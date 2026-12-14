@@ -1,19 +1,8 @@
 # Battles: what is left
 
-Steps 1 to 10 are built and stated in the spec ([Battles](../spec/battles.md), [Studio screens](../spec/studio-screens.md) and the pages they link); the original design is [archived](archive/33-battles.md).
+Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [Studio screens](../spec/studio-screens.md), [Trainers](../spec/trainers.md), [Event scripts](../spec/event-scripts.md) and the pages they link); the original design is [archived](archive/33-battles.md).
 
-One step is left:
-
-| # | Step | The sample after it |
-|---|---|---|
-| 11 | **Battle scripts**: built (Mega Evolution, the level cap, a trainer described by hand, a battle's own script and Studio's words for it: [Battles](../spec/battles.md#mega-evolution), [Battle scripts](../spec/battles.md#battle-scripts), [Trainers](../spec/trainers.md), [Event scripts](../spec/event-scripts.md)); the sample's battle is left | the arena's last battle |
-
-## Step 11: battle scripts
-
-- The sample: the arena's last battle (Palbolsky's), its battle script
-  written, and its reward.
-
-## Left from steps 1 to 10
+## Left from steps 1 to 11
 
 - **An event found by its Studio name**: the reference's scripts look for
   an event by its name (common event 3's Nuzlocke branch walks the player
