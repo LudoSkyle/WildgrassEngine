@@ -20,7 +20,8 @@ extends RefCounted
 ## and `pitch`; none: it fades out over `values`' `seconds`), `music` (the
 ## battle's music goes on at `values`' `pitch`), `wait` (`values`'
 ## `seconds`). `sound` (`what` the audio role an effect plays: the
-## player's escape).
+## player's escape). `swap` (two of a side changed places, `what` `shift`
+## or `ally_switch`, `values`' `other` the one at its place before).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

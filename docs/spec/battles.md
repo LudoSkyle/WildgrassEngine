@@ -2027,6 +2027,69 @@ its targets, its fallback to the place next to the one aimed at, its
 places dealt to each trainer in turn, its wall at a single battle's
 factor outside a double, its lines for three.
 
+### BTL-129 A triple's end may shift to the middle, and one left on each side, two places apart, both do
+
+In a triple, the player's Pokémon at an end may shift to the middle as its
+action (`WgBattleChoice.shift()`, `WgBattle.can_shift()`): never from the
+middle, nor while an effect holds it in (Wrap, Mean Look), asking says
+nothing; refused, it chooses again. A shift goes after the switches, the
+items and the Mega Evolutions, as a move of priority 0 by speed, two
+shifts by speed. "{pokemon} moved to the center!" (a foe's, a wild one's
+too, "The opposing {pokemon} moved to the center!"): it takes the middle
+and the middle's Pokémon, fainted or not, its place; fainted first,
+nothing. Both have just shifted until the turn's end: a move of the one
+that shifted aimed at its own new place has no target. At a triple's
+turn's end, with one Pokémon on the field on each side, two places apart,
+both shift to the middle, the player's first, its words said; never
+while the player has one to send in.
+
+Ally Switch: its user and the one ally next to it change places, "{pokemon}
+and {other} switched places!"; with no ally next to it, or two (a
+triple's middle), "But it failed!". Neither has shifted. The screen shows
+each at the other's place at once (a `swap` event).
+
+- **Given** a triple, **when** the player's first shifts, **then**
+  "Plainmon moved to the center!", Leafmon at place 0, Plainmon in the
+  middle; the far end's then takes the middle back the other way.
+- **Given** the middle, a held end, a fainted one or a double, **when** a
+  shift is asked, **then** it may not; nothing is said asking.
+- **Given** a shift, a switch and moves of priority 1 and 0, **when** the
+  turn is ordered, **then** the switch, the priority 1 move, then the
+  shift and the priority 0 move by speed.
+- **Given** a foe's shift, **when** done, **then** "The opposing Flamon moved
+  to the center!".
+- **Given** one that just shifted, **when** it aims at its own new place,
+  **then** its move has no target; elsewhere, its target as ever.
+- **Given** one Pokémon on each side at places 0 and 2, **when** the turn
+  ends, **then** both shift to the middle, the player's first; one place
+  apart, two on a side, a double, or one to send in: none moves.
+- **Given** Ally Switch in a double, **when** used, **then** both change
+  places, "Plainmon and Leafmon switched places!", and the screen shows
+  each at the other's place; from a triple's middle or alone, "But it
+  failed!"; from a triple's end, with the middle.
+
+Tests: `tests/battle/triple_shift_test.gd::test_an_end_shifts_to_the_middle_and_the_middle_to_that_end`,
+`tests/battle/triple_shift_test.gd::test_both_have_just_shifted_until_the_turn_s_end`,
+`tests/battle/triple_shift_test.gd::test_a_foe_s_shift_and_a_wild_one_s_is_the_opposing_one_s`,
+`tests/battle/triple_shift_test.gd::test_only_an_end_of_a_triple_not_held_may_shift`,
+`tests/battle/triple_shift_test.gd::test_a_shift_goes_after_a_switch_as_a_move_of_priority_0_by_speed`,
+`tests/battle/triple_shift_test.gd::test_a_fainted_one_does_not_shift_with_the_middle_fainted_it_does`,
+`tests/battle/triple_shift_test.gd::test_one_just_shifted_aims_at_no_one_at_its_own_new_place`,
+`tests/battle/triple_shift_test.gd::test_one_left_on_each_side_two_places_apart_both_shift_to_the_middle`,
+`tests/battle/triple_shift_test.gd::test_one_place_apart_or_more_than_one_on_a_side_none_moves`,
+`tests/battle/triple_shift_test.gd::test_while_the_player_has_one_to_send_in_none_shifts_at_the_turn_s_end`,
+`tests/battle/triple_shift_test.gd::test_ally_switch_swaps_its_user_and_the_one_ally_beside_it`,
+`tests/battle/triple_shift_test.gd::test_ally_switch_fails_from_a_triple_s_middle_or_alone`,
+`tests/battle/double_screen_test.gd::test_two_changing_places_show_each_at_the_other_s_place_at_once`,
+`tests/studio/triple_words_test.gd::test_a_shift_s_and_ally_switch_s_words_are_studio_s_lines`
+
+Why: the reference's Shift, its order, its words, its "just shifted"
+target, its centering at a turn's end; its Ally Switch with one ally next
+to it.
+Why: Better than the reference: an ally trainer's Pokémon beside the
+player shifts with the player's words; the reference calls it "the
+opposing" one.
+
 ### BTL-108 A battle's result turns its story flag on and the others off
 
 The `battle` config's `result_flags`: a flag for each result (`won`,

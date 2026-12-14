@@ -1002,6 +1002,12 @@ msgstr "Go! {pokemon} and {other}!"
 msgid "wg.battle.go.three"
 msgstr "Go! {pokemon}, {other}, and {third}!"
 
+msgid "wg.battle.shift"
+msgstr "{pokemon} moved to the center!"
+
+msgid "wg.battle.shift.foe"
+msgstr "The opposing {pokemon} moved to the center!"
+
 msgid "wg.battle.come_back"
 msgstr "{pokemon}, come back!"
 
@@ -1847,6 +1853,15 @@ msgstr "The wild {pokemon} is ready to help {other}!"
 
 msgid "wg.battle.helping_hand.foe"
 msgstr "The opposing {pokemon} is ready to help {other}!"
+
+msgid "wg.battle.ally_switch"
+msgstr "{pokemon} and {other} switched places!"
+
+msgid "wg.battle.ally_switch.wild"
+msgstr "The wild {pokemon} and {other} switched places!"
+
+msgid "wg.battle.ally_switch.foe"
+msgstr "The opposing {pokemon} and {other} switched places!"
 
 msgid "wg.battle.endured"
 msgstr "{pokemon} endured the hit!"

@@ -460,3 +460,39 @@ func test_a_move_refused_between_two_shows_the_moves_again_in_their_box() -> voi
 	assert_str(await _world.play(_double(_foes()))).is_equal("won")
 	assert_array(_world.heard).contains(["But there was no PP left for the move!"])
 	assert_array(shown).is_equal([true, true, true])
+
+
+func test_two_changing_places_show_each_at_the_other_s_place_at_once() -> void:
+	_party()
+	var battle := _double(_foes())
+	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
+	var first: WgBattler = battle.sides[0][0]
+	var second: WgBattler = battle.sides[0][1]
+	first.position = 0
+	second.position = 1
+	screen._shown[0] = first
+	screen._shown[2] = second
+	screen._bar(0).shown = true
+	screen._bar(2).shown = true
+	first.position = 1
+	second.position = 0
+	var event := WgBattleEvent.of(&"swap", first)
+	event.what = &"ally_switch"
+	event.values = {"other": second}
+	await screen._play([event])
+	assert_object(screen._shown[0]).is_same(second)
+	assert_object(screen._shown[2]).is_same(first)
+	assert_object(screen._picture(0).texture).is_same(screen._textures[second])
+	assert_object(screen._picture(2).texture).is_same(screen._textures[first])
+	for slot: int in [0, 2]:
+		assert_bool(screen._picture(slot).visible).is_true()
+		assert_vector(screen._picture(slot).position).is_equal(screen._anchor(slot))
+	assert_object(screen._bar(0).battler).is_same(second)
+	assert_object(screen._bar(2).battler).is_same(first)
+	# One fainted: its place's picture and bar hidden.
+	second.hp = 0
+	await screen._play([event])
+	assert_object(screen._shown[0]).is_same(first)
+	assert_bool(screen._picture(2).visible).is_false()
+	assert_bool(screen._bar(2).shown).is_false()
+	assert_object(screen._bar(0).battler).is_same(first)

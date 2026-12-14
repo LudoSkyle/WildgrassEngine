@@ -80,6 +80,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"foresight": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
 	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
 	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),
+	&"ally_switch": preload("res://addons/wildgrass/battle/procedures/ally_switch.gd"),
 	&"mirror_move": preload("res://addons/wildgrass/battle/procedures/mirror_move.gd"),
 	&"heal": preload("res://addons/wildgrass/battle/procedures/heal.gd"),
 	&"heal_bell": preload("res://addons/wildgrass/battle/procedures/heal_bell.gd"),

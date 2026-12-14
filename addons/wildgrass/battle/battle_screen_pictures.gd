@@ -1,6 +1,7 @@
 ## The Pokémon's pictures on the battle screen (feature 33): a status's
 ## tint, going and coming back; a form changed in battle, a Mega
-## Evolution's with its sound and cry (step 11). Each takes the screen.
+## Evolution's with its sound and cry (step 11); two changing places. Each
+## takes the screen.
 extends RefCounted
 
 
@@ -53,3 +54,31 @@ static func show_form(screen: WgBattleScreen, battler: WgBattler) -> void:
 	var slot := screen._shown.find(battler)
 	if slot >= 0:
 		screen._set_picture(slot, screen._textures[battler])
+
+
+## Two Pokémon of a side changed places (a `swap` event: Ally Switch, a
+## triple's Shift): each picture and bar at once at the other's slot; one
+## alone, to its new place's slot.
+static func swap(screen: WgBattleScreen, event: WgBattleEvent) -> void:
+	var battler := event.battler
+	var other: WgBattler = event.values.get("other")
+	var from := screen._shown.find(battler)
+	var to := screen._shown.find(other) if other != null else -1
+	if to < 0:
+		to = battler.side + 2 * clampi(battler.position, 0, 1)
+	if from < 0 or to == from:
+		return
+	screen._shown[from] = other
+	screen._shown[to] = battler
+	for slot: int in [from, to]:
+		var shown := screen._shown[slot]
+		var sprite := screen._picture(slot)
+		if sprite != null:
+			sprite.visible = shown != null and shown.is_alive()
+			sprite.position = screen._anchor(slot)
+		screen._set_picture(slot, screen._textures.get(shown) if shown != null else null)
+		var bar := screen._bar(slot)
+		if bar != null and shown != null and shown.is_alive():
+			bar.show_battler(shown)
+		elif bar != null:
+			bar.shown = false

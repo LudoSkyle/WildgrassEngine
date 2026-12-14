@@ -78,6 +78,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.endured": "100019:514",
 	"wg.battle.center_of_attention": "100019:670",
 	"wg.battle.helping_hand": "100019:1050",
+	"wg.battle.ally_switch": "100019:1143",
 	"wg.battle.telepathy": "100019:469",
 	"wg.battle.sea_of_fire.hurt": "100019:1162",
 	"wg.battle.quick_guard": "100019:800",
@@ -163,6 +164,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.go.weak": "100018:25",
 	"wg.battle.go.two": "100018:13",
 	"wg.battle.go.three": "100018:14",
+	"wg.battle.shift": "100059:316",
+	"wg.battle.shift.foe": "100059:318",
 	"wg.battle.come_back.switch": "100018:26",
 	"wg.battle.come_back": "100018:27",
 	"wg.battle.come_back.enough": "100018:28",
@@ -397,6 +400,7 @@ static func values() -> Dictionary[String, Dictionary]:
 		elif (
 			key == "wg.battle.go.two"
 			or key.begins_with("wg.battle.helping_hand")
+			or key.begins_with("wg.battle.ally_switch")
 			or key.begins_with("wg.battle.pledge.waiting")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}

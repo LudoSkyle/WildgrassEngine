@@ -462,6 +462,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBanner.show(self, event)
 			&"form":
 				await _change_form(event)
+			&"swap":
+				_ScreenPictures.swap(self, event)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
 				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):

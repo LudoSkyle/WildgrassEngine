@@ -49,7 +49,7 @@ static func can(battle: WgBattle, what: String, mind: WgBattler) -> bool:
 ## AI), one draw over the moves, as before the AI. With no move: Struggle.
 ## A wild foe that runs away runs, unless held.
 static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
-	if _runs_away(battle, battler) and not _held(battle, battler):
+	if _runs_away(battle, battler) and not held_unsaid(battle, battler):
 		return WgBattleChoice.run()
 	var foe_side := 1 - battler.side
 	var weighed: Array[Array] = []
@@ -179,7 +179,7 @@ static func _switches(
 	battle: WgBattle, battler: WgBattler, moves_weights: Array[float]
 ) -> Array[Array]:
 	var found: Array[Array] = []
-	if _held(battle, battler):
+	if held_unsaid(battle, battler):
 		return found
 	var best: float = moves_weights.max() if not moves_weights.is_empty() else 0.0
 	if best > _danger(battle, battler):
@@ -219,7 +219,7 @@ static func _may_switch(battle: WgBattle, battler: WgBattler) -> bool:
 ## fled from battle!", the battle over, `foe_fled`. As the reference's,
 ## nothing else stops it (asleep, flinching).
 static func run_away(battle: WgBattle, battler: WgBattler) -> void:
-	if not _runs_away(battle, battler) or _held(battle, battler):
+	if not _runs_away(battle, battler) or held_unsaid(battle, battler):
 		return
 	battle.say("wg.battle.fled", {"pokemon": battler.name()}, battler)
 	battle._finish(&"foe_fled")
@@ -231,7 +231,7 @@ static func _runs_away(battle: WgBattle, battler: WgBattler) -> bool:
 
 ## True if an effect holds `battler` in (Wrap, Mean Look), its words
 ## unsaid, no speed tie drawn; a Ghost never.
-static func _held(battle: WgBattle, battler: WgBattler) -> bool:
+static func held_unsaid(battle: WgBattle, battler: WgBattler) -> bool:
 	if battler.has_type(&"ghost"):
 		return false
 	var said := battle.events.size()

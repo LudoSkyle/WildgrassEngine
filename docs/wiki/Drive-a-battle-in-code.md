@@ -70,7 +70,7 @@ A battle made in code does nothing around it: no transition, no music, no money,
 
 A double in code: `setup.double = true`, two foes or more in the setup's foe side. Each of the player's Pokémon on the field chooses in turn, `needs()["battler"]` the one choosing; `take_back()` undoes the last choice (an item goes back to the bag); `play_turn()` once `has_chosen()`. A move on one target asks its place, `WgBattleChoice.use(index, side, position)`; `choosable_targets(user, move)` lists who it may aim at (none: it needs no aim).
 
-A triple in code: `setup.triple = true`. A move on one, or on all, next to its user reaches the places one apart from its own: the middle reaches all three, an end not the far end; `choosable_targets()` lists those. Beside an ally, or against two trainers, the places are dealt to each one's Pokémon in turn (the player's at the ends, the ally's in the middle).
+A triple in code: `setup.triple = true`. A move on one, or on all, next to its user reaches the places one apart from its own: the middle reaches all three, an end not the far end; `choosable_targets()` lists those. Beside an ally, or against two trainers, the places are dealt to each one's Pokémon in turn (the player's at the ends, the ally's in the middle). A Pokémon at an end may shift to the middle as its action, `WgBattleChoice.shift()` (`can_shift(battler)` says if it may); once one is left on each side, two places apart, both shift to the middle at the turn's end. A `swap` event tells the screen two changed places.
 
 A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bags.assign([trainer.bag.duplicate()])` gives its AI its items (see [Add a trainer](Add-a-trainer)). Two trainers: both in `trainers`, a bag each in `trainer_bags`, the foe's side holding the first's Pokémon then the second's, and `setup.trainer_indexes[1]` saying whose each one is (`[0, 0, 1]`), before `create()`; with `double` on, each sends its own to its place.
 
@@ -107,6 +107,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `WgBattleChoice.use(index, side, position)` | its move `index` (-1: Struggle) on the foe (`side` 1, `position` 0) |
 | `WgBattleChoice.switch_to(index)` | sends out the party's Pokémon `index` |
 | `WgBattleChoice.run()` | tries to run away, at once |
+| `WgBattleChoice.shift()` | in a triple, an end's Pokémon to the middle, the middle's to that end |
 | `WgBattleChoice.use_item(id, index, move_index)` | an item from the bag on the party's Pokémon `index` (-1: none, a ball), a move's PP `move_index` |
 | `WgBattleChoice.force(move, side, position)` | a move an effect forces, no PP spent |
 
@@ -129,6 +130,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`; empty while it goes on |
 | `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
 | `usable_moves(battler)` | the moves it may choose |
+| `can_shift(battler)` | it may shift to a triple's middle this turn: at an end, nothing holding it in |
 | `can_mega_evolve(battler)`, `mega_used` | it may Mega Evolve this turn; the trainers who did (`player`, `ally`, `foe0`…) |
 | `turn`, `prize`, `flee_tries`, `sides`, `leveled`, `caught`, `caught_ball` | its state: the turn, money won, run tries, battlers, Pokémon that levelled, the foe caught and its ball |
 | `weather`, `terrain`, `side_effects`, `field_effects` | effects on the field |

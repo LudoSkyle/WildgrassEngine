@@ -712,6 +712,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.go` | Go! {pokemon}! | `100018:12` |
 | `wg.battle.go.two` | Go! {pokemon} and {other}! (a double) | `100018:13` |
 | `wg.battle.go.three` | Go! {pokemon}, {other}, and {third}! (a triple) | `100018:14` |
+| `wg.battle.shift` | {pokemon} moved to the center! (a triple's Shift) | `100059:316` |
+| `wg.battle.shift.foe` | The opposing {pokemon} moved to the center! (a wild one's too) | `100059:318` |
 | `wg.battle.go.in_charge` | You're in charge, {pokemon}! | `100018:22` |
 | `wg.battle.go.for_it` | Go for it, {pokemon}! | `100018:23` |
 | `wg.battle.go.little_more` | Just a little more! Hang in there, {pokemon}! | `100018:24` |
@@ -913,6 +915,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.endured` | {pokemon} endured the hit! | `100019:514` |
 | `wg.battle.center_of_attention` | {pokemon} became the center of attention! | `100019:670` |
 | `wg.battle.helping_hand` | {pokemon} is ready to help {other}! | `100019:1050` |
+| `wg.battle.ally_switch` | {pokemon} and {other} switched places! | `100019:1143` |
 | `wg.battle.telepathy` | {pokemon} avoids attacks by its ally Pokémon! | `100019:469` |
 | `wg.battle.sea_of_fire.hurt` | {pokemon} is hurt by the sea of fire! | `100019:1162` |
 | `wg.battle.quick_guard` | Quick Guard protected {pokemon}! | `100019:800` |
