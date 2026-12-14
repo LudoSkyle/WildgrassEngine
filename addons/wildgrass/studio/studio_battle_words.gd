@@ -16,6 +16,13 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
 ## Where the events keep Studio's `game_temp`.
 const GAME_TEMP := &"studio_game_temp"
+## The setting naming the folder of the game's battle scripts (step 11), and
+## its default; a battle script's file, by its number.
+const BATTLE_SCRIPTS_SETTING := "wildgrass/studio/battle_scripts"
+const BATTLE_SCRIPTS := "res://studio/battle_scripts"
+const BATTLE_SCRIPT_FILE := "%05d.gd"
+## Where a list's run keeps its scripts' `@name`s.
+const IVARS := &"studio_ivars"
 ## The reference's numbers of how a battle ended, given to
 ## `game_temp.battle_proc`.
 const ENDINGS: Dictionary[StringName, int] = {
@@ -31,6 +38,21 @@ var game_temp: _GameTemp:
 		if not events.has_meta(GAME_TEMP):
 			events.set_meta(GAME_TEMP, _GameTemp.new(events))
 		return events.get_meta(GAME_TEMP)
+
+## What the reference's scripts keep in `@name` (step 11): shared by the
+## scripts of one list as it runs (`ivars.reward = …`, then
+## `receive_pokemon_sequence(ivars.reward)`); a script outside a list, its
+## own.
+var ivars: Dictionary:
+	get:
+		var run := _run()
+		if run == null:
+			return _own_ivars
+		if not run.has_meta(IVARS):
+			run.set_meta(IVARS, {})
+		return run.get_meta(IVARS)
+
+var _own_ivars := {}
 
 
 ## The reference's `start_trainer_battle`: a battle against Studio's trainer
@@ -145,7 +167,8 @@ func battle_info_of(trainer_id: int, second_trainer_id := 0, friend_trainer_id :
 ## `game_temp` (`battle_can_lose`, `battle_proc`); the player's team its
 ## `parties[0][0]`, its music its `battle_bgm`, else the trainer's. A foe
 ## described by hand (`add_party(1, …)`, step 11) fights where Studio's
-## trainers are 0, the first, then the second; `max_level` caps the levels.
+## trainers are 0, the first, then the second; `max_level` caps the levels;
+## `battle_id` gives it the game's battle script (`battle_script_of`).
 func setup_start_battle(info: BattleInfo) -> void:
 	var run := _run()
 	if run == null:
@@ -179,7 +202,49 @@ func setup_start_battle(info: BattleInfo) -> void:
 	}
 	if not team.is_empty():
 		rules["team"] = team
+	var script := battle_script_of(info.battle_id)
+	if script != null:
+		rules["battle_script"] = script
 	do_after(_play_described.bind(rules))
+
+
+## A new one of the game's battle script `number` (step 11): its file in the
+## `wildgrass/studio/battle_scripts` setting's folder, `00003.gd`; null for
+## a number below 0, or none there (logged once).
+func battle_script_of(number: int) -> WgBattleScript:
+	if number < 0:
+		return null
+	var folder := str(ProjectSettings.get_setting(BATTLE_SCRIPTS_SETTING, BATTLE_SCRIPTS))
+	var path := folder.path_join(BATTLE_SCRIPT_FILE % number)
+	var found := load(path) as GDScript if ResourceLoader.exists(path) else null
+	var made: Variant = found.new() if found != null and found.can_instantiate() else null
+	if not made is WgBattleScript:
+		_unsupported("a battle script the game has not written: %s" % path)
+		return null
+	return made
+
+
+## The reference's `BattleInfo.add_trainer(info, bank, trainer_id)`:
+## Studio's trainer `trainer_id` (`trainer_<id>`) on the foe's side (`bank`
+## 1), described by hand (`info.add_party`): its Pokémon made, a list the
+## script may change (`info.parties[1][…]`), the rest its own (step 11).
+## The friend's side (0) is not read.
+func add_trainer(info: BattleInfo, bank: int, trainer_id: int) -> void:
+	var battles: WgBattlesService = _events().battles
+	var trainer: WgTrainer = (
+		battles.trainers.find(StringName(_StudioEvents.TRAINER_ID % trainer_id))
+		if battles != null and battles.trainers != null
+		else null
+	)
+	var maker: WgPokemonService = _events().pokemon
+	if bank != 1 or trainer == null or maker == null:
+		_unsupported("add_trainer: a friend, or a trainer the game has not (%d)" % trainer_id)
+		return
+	var party := []
+	for pokemon in trainer.make_party(maker):
+		party.append(_StudioPokemon.new(pokemon, _events().texts))
+	info.add_party(bank, party)
+	info.foes[-1]["trainer"] = trainer
 
 
 ## Variable `number` (`gv[number]`, `$game_variables[number]`): 0 if never set.
@@ -262,6 +327,8 @@ func _play_trainer(command: WgEventTrainerBattle, won: StringName) -> void:
 ## `graphics/battlers/` one, by its name in any case; its words Studio's
 ## lines if they name one.
 func _described(foe: Dictionary, foe_party: Array) -> WgTrainer:
+	if foe.get("trainer") is WgTrainer:
+		return _copied(foe["trainer"], foe_party)
 	var trainer := WgTrainer.new()
 	trainer.name = str(foe.get("name", ""))
 	trainer.title = str(foe.get("klass", ""))
@@ -278,6 +345,18 @@ func _described(foe: Dictionary, foe_party: Array) -> WgTrainer:
 	trainer.won_text = _studio_text(str(foe.get("defeat_text", "")))
 	trainer.lost_text = _studio_text(str(foe.get("victory_text", "")))
 	return trainer
+
+
+## Studio's trainer `trainer` (`add_trainer`) with the Pokémon `foe_party`
+## holds, each as the list holds it: a copy each battle.
+static func _copied(trainer: WgTrainer, foe_party: Array) -> WgTrainer:
+	var made := trainer.duplicate() as WgTrainer
+	made.party = []
+	for pokemon: Variant in foe_party:
+		if _ready(pokemon) != null:
+			made.party.append({"pokemon": _ready(pokemon)})
+	made.bag = trainer.bag.duplicate()
+	return made
 
 
 ## The game's `graphics/battlers/<name>.png`, else its name in lower case;
@@ -355,6 +434,8 @@ class BattleInfo:
 	var max_level := 0
 	## The foes described by hand (`add_party(1, …)`), in order.
 	var foes: Array[Dictionary] = []
+	## The game's battle script (step 11); below 0, none.
+	var battle_id := -1
 
 	## The reference's `add_party`: a party for side `bank`, the player's
 	## (0) or the foe's (1). The foe's describes a trainer (step 11):

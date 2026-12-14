@@ -196,6 +196,9 @@ var interface_folder := "res://graphics/interface/"
 ## Where the game's translations of Studio's scripts are (feature 22);
 ## empty: none read, none written.
 var scripts_folder := ""
+## Where the game's battle scripts are (feature 33, step 11); empty: none
+## read, none written.
+var battle_scripts_folder := ""
 ## Gives the texture of a picture written, by its path. Default: `load()`,
 ## once Godot imported it.
 var texture_of := Callable()
@@ -215,6 +218,11 @@ var configs: _StudioMapConfigs
 var messages: _StudioMessages:
 	get:
 		return _events_reader().messages
+## The reader of the maps' events, the messages it imports: it writes
+## Studio's battle scripts to translate (`write_battle_scripts`).
+var events: _StudioEvents:
+	get:
+		return _events_reader()
 
 var _tile_set: TileSet
 ## Source id of each Tiled tileset, by its file name.

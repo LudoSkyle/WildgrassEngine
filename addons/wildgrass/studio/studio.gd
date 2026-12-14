@@ -31,6 +31,8 @@ const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battl
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
+## What the game's battle scripts extend (feature 33, step 11).
+const BATTLE_SCRIPT := "res://addons/wildgrass/studio/studio_battle_script.gd"
 ## The project setting turning the layer on: `auto` (when the project has
 ## `project.studio`), `on`, `off`.
 const SETTING := "wildgrass/studio/enabled"

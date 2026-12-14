@@ -138,6 +138,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `add_pokemon(pokemon_or_id, level := 5, shiny := false)` | a Pokémon to the party, else a box; `shiny`: true always, 0 never, `n` one chance in `n` |
 | `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`…) |
 | `add_rename_pokemon(pokemon_or_id, level := 5, shiny := false, letters := 12)` | added, then its nickname asked |
+| `await receive_pokemon_sequence(pokemon_or_id, level := 5, shiny := false)` | added, then Studio's `receivedCreature` jingle, "received" (8999:15), its nickname asked until confirmed (8999:16, 17), the box it went to (8999:18); the import keeps these lines for a script that says it |
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
 | `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp` |
 | `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
@@ -152,7 +153,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
 | `game_temp.temp_team` | the team the party screen last chose (`game_temp` is one for the game, every script shares it) |
-| `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)` | the player's name and gender |
+| `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)`, `game_trainer.playing_girl` | the player's name and gender; true while a girl is played |
 | `game_trainer.set_badge(n, region = 1, value = true)`, `has_badge(n, region = 1)`, `badge_obtained(…)`, `badge_counter()` | the badges, 8 a region (see [Give badges](Give-badges)) |
 
 **Battles.** A word prepares the battle, played once the script ends, after its messages, as Studio's: what the script sets after the word applies to it. Studio's trainer `n` is the game's `trainer_n`.
@@ -165,6 +166,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `trainer_eye_sequence(phrase, {"eye_bgm": …})` | the event's trainer walks up to the player, then says `phrase` (`"10, 28 …"` a line of Studio's files); `eye_bgm` a music file the game has, or a trainer's number for its encounter music; none, the `audio` config's `trainer_eye` |
 | `battle_info_of(n, second := 0, friend := 0)`, `setup_start_battle(info)` | a battle described, then played: `info.parties[0][0] = game_temp.temp_team` gives it the team chosen, `info.battle_bgm` its music, `info.max_level = 32` its level cap (the party given nothing back) |
 | `info.add_party(1, [pokemon_from_hash({…})], "Marie", "Scientist", "dp_scientist_F", {&"mega_glasses": 1}, 255, 4, "17, 225 …", "17, 226 …")` | a foe described by hand where the trainer is 0 (`battle_info_of(0)`): its Pokémon, name, class, picture in `graphics/battlers/` (any case), bag, money per level, AI level, then what it says once it won and once it lost |
+| `add_trainer(info, 1, n)` | Studio's trainer `n` on the foe's side, described by hand: its Pokémon a list to change (`info.parties[1][0].pop_back()`), the rest its own |
+| `info.battle_id = 3` | the battle plays the game's battle script 3 (see [Battle scripts](#battle-scripts)); none written, it plays without, logged once |
 | `game_temp.battle_can_lose = true` | after the word: losing does not send the player back, the list goes on |
 | `game_temp.battle_proc = func(n): …` | after the word: called once the battle ends, `n` 0 won, 1 fled, 2 lost, -1 caught; not if none was played |
 | `game_temp.battleback_name = "back_ice"` | the battles' background until the next warp, from `graphics/battlebacks/`; `""` the map's |
@@ -188,6 +191,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | Word | Does |
 |---|---|
 | `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
+| `ivars.reward = …`, `ivars.reward` | what Studio's scripts keep in `@reward`: one for the event's list as it runs, its next scripts reading it |
 | `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list |
 | `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off, back as it was, back on the player's cell; `update()` needs nothing |
 | `await shop.open_shop(goods, prices, options)`, `await shop.pokemon_shop_open(goods, prices, params, options)`, `await shop.sell_items()`, `shop.has_items_to_sell()` | a shop opened, the script waiting until it closes; `TMP1` then -1 (nothing shown), 0, 1, 2 (items or species bought), 3 (sold out). Goods by symbol or Studio's number; `{"show_background": false}` hides the background ([Open a shop](Open-a-shop)) |
@@ -195,6 +199,43 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `wild_battle.check_fishing_chances(rod)`, `any_fish(rod, start)`, `any_hidden_pokemon(rod, start)` | a fish bites; a rod, Rock Smash (`&"rock"`) or Headbutt (`&"headbutt"`) finds a Pokémon |
 | `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
 | `gm.autoplay()` | the map's music and ambience again, the ride's music while the player rides; a map naming none keeps the one playing |
+
+## Battle scripts
+
+Studio's battle scripts (`Data/Events/Battle/00003 PalbolskyBattle.rb`) say what happens at a battle's moments. You write each once, as for the events' scripts, as a `WgBattleScript` ([Drive a battle in code](Drive-a-battle-in-code#a-battles-own-script)) with Studio's words; an event's `info.battle_id = 3` plays it.
+
+| What | Where |
+|---|---|
+| A battle script written | `res://studio/battle_scripts/00003.gd`, its number on five digits; the folder named in *wildgrass/studio/battle_scripts* |
+| A battle script to write | `res://studio/battle_scripts/to_translate/00003.gd`: the Ruby quoted, Studio's comments left out; written again at each import until a `func` is written in it |
+
+The maps import ends saying how many wait. A written one's lines of Studio's files (`"17, 206 …"`) are imported as the messages' words. Its moments, each given the battle:
+
+| Studio's event | Moment |
+|---|---|
+| `:logic_init` | `prepare(battle)`: an effect added (`battle.side_effects[0].append(…)`) |
+| `:pre_battle_begin` | `before_sending(battle)`, after the challenge words |
+| `:battle_begin` | `on_begin(battle)`, everyone sent out |
+| `:after_attack` | `after_attack(battle, user, move)`; `battle.blows` says each target hit, critical and effectiveness |
+| `:battle_phase_end` | `on_turn_end(battle)`: Studio never calls it, the engine does |
+
+Studio's words there:
+
+| Word | Does |
+|---|---|
+| `show_message(battle, "17, 206 …", …)` | lines, each waiting for Confirm |
+| `show_event_message(battle, "17, 212 …")` | the foe's trainer comes in to say them, then goes |
+| `bgs_play(battle, "BGS_Crowd_BW2", 100, 100)`, `bgs_fade(battle, 1000)` | an ambience (any case), faded out in milliseconds |
+| `bgm_pitch(battle, 110)` | the music goes on quicker, from where it is |
+| `wait(battle, 0.5)` | a pause, in seconds |
+
+```gdscript
+extends "res://addons/wildgrass/studio/studio_battle_script.gd"
+
+
+func on_begin(battle: WgBattle) -> void:
+	show_event_message(battle, "17, 212 :[name=Palbolsky]:My first Pokémon...")
+```
 
 ## From Ruby to GDScript
 
@@ -207,6 +248,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `open_shop(…)`, `pokemon_shop_open(…)`, `add_limited_shop(…)`, `PFM.game_state.shop.refill_pokemon_shop(…)`, `GamePlay::Bag.new(:shop).main` | `await shop.open_shop(…)`, `await shop.pokemon_shop_open(…)`, `shop.add_limited_shop(…)`, `shop.refill_pokemon_shop(…)`, `await shop.sell_items()` |
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
+| `@reward = party.last.dup` | `ivars.reward = info.parties[1][0].back()` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
 | `:town_map` | `&"town_map"` |
 | `@choices` | `memory.choices` |

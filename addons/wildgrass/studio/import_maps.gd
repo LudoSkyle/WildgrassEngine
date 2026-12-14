@@ -20,6 +20,7 @@ func _initialize() -> void:
 		return
 	var importer := _StudioMaps.new(args[0])
 	importer.scripts_folder = "res://studio/scripts"
+	importer.battle_scripts_folder = "res://studio/battle_scripts"
 	var wanted: Array[String] = []
 	wanted.assign(args.slice(1))
 	if wanted.is_empty():
@@ -156,6 +157,15 @@ func _initialize() -> void:
 				% look
 			)
 		)
+	print(
+		(
+			"%d battle scripts to translate in %s/to_translate/"
+			% [
+				importer.events.write_battle_scripts(importer.battle_scripts_folder),
+				importer.battle_scripts_folder
+			]
+		)
+	)
 	var translations := importer.write_translations()
 	if not translations.is_empty():
 		print(

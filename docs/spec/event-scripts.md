@@ -789,6 +789,104 @@ Tests: `tests/studio/battle_words_test.gd::test_a_foe_described_by_hand_is_fough
 Why: the arena's Marie is described in her script, not in Studio's
 trainers.
 
+### SCR-070 In a Studio project, a battle's `battle_id` plays the game's battle script, written with Studio's words
+
+`info.battle_id = 3` gives the battle the game's battle script 3
+(`studio/battle_scripts/00003.gd`, the `wildgrass/studio/battle_scripts`
+setting's folder), a new one each battle; none there, the battle plays
+without, logged once. A battle script extends `studio_battle_script.gd`, a
+`WgBattleScript` with Studio's words: `show_message(battle, texts…)` (lines
+waiting for Confirm), `show_event_message(battle, texts…)` (its trainer
+coming in to say them), `bgs_play(battle, name, volume, pitch)` and
+`bgs_fade(battle, milliseconds)` (the ambience, Studio's name in any case),
+`bgm_pitch(battle, pitch)` (the music, from where it is, Studio's 100 its
+own); each text a line of Studio's files (`"17, 206 …"`) or words.
+
+- **Given** a script setting `battle_id` 3 and the game's battle script 3
+  speaking as the battle begins, **when** the battle is played, **then**
+  its trainer comes in and says its line, held.
+- **Given** `battle_id` 4 and no such script, **then** the battle is
+  played without, a problem logged.
+
+Tests: `tests/studio/battle_scripts_test.gd::test_a_battle_id_plays_the_game_s_battle_script`,
+`tests/studio/battle_scripts_test.gd::test_a_battle_id_with_no_script_plays_without_logged`,
+`tests/studio/battle_scripts_test.gd::test_studio_s_words_are_the_engine_s_events`
+
+Why: better than the reference: a battle script's turn end is called.
+The reference's sample script says its last words and quickens its music
+at a moment its battles never reach.
+
+### SCR-071 In a Studio project, `add_trainer` describes Studio's trainer, its party a list the script edits
+
+`add_trainer(info, 1, 9)` (the reference's `BattleInfo.add_trainer`) adds
+Studio's trainer 9 to the foe's side: its Pokémon made, a list the script
+may change (`info.parties[1][0]`), the rest its own (name, class,
+pictures, bag, AI, money, words). The friend's side (0) is not read.
+
+- **Given** Studio's trainer 9 with five Pokémon, **when** a script adds
+  it, takes its fourth out and plays the battle, **then** the trainer
+  fought is trainer 9's name and pictures, with the four Pokémon left.
+
+Tests: `tests/studio/battle_scripts_test.gd::test_add_trainer_describes_studio_s_trainer_its_party_a_list_to_edit`
+
+### SCR-072 In a Studio project, a list's scripts share the reference's `@name`s
+
+`ivars` holds what the reference's scripts keep in `@name`: shared by
+the scripts of one list as it runs, from one script to the next.
+
+- **Given** a list whose first script sets `ivars.reward` and whose second
+  reads it, **when** it runs, **then** the second reads the first's.
+- **Given** another list, **then** it does not see it.
+
+Tests: `tests/studio/battle_scripts_test.gd::test_a_list_s_scripts_share_their_ivars`
+
+### SCR-073 In a Studio project, `receive_pokemon_sequence` gives a Pokémon, says so and asks its nickname
+
+As `add_pokemon` (PKM-051), then Studio's `received_creature` jingle,
+"{player} received {pokemon}!" (8999:15); "Would you like to give your
+Pokémon a nickname?" (8999:16): yes, the naming screen, then "So, you've
+decided its nickname will be {nickname}?" (8999:17) unless unchanged, no
+taking the name back and asking again; sent to a box, "{nickname} was
+sent to {box}." (8999:18). A Pokémon of a party described by hand is
+given as the list holds it, untouched by the battle it fought in.
+
+- **Given** a trainer's Pokémon kept aside (`ivars`), the battle fought,
+  its move used, and the party full, **when** it is received and named
+  "Lati", **then** a box holds Lati, its PP full, after the jingle and the
+  four lines.
+
+Tests: `tests/studio/battle_scripts_test.gd::test_receive_pokemon_sequence_gives_names_and_its_pp_are_full`
+
+Why: better than the reference: the arena's reward has its PP full. The
+reference's copy shares its moves with the battle's, which spent them.
+
+### SCR-074 In a Studio project, `game_trainer.playing_girl` says whether a girl is played
+
+- **Given** the player defined a girl, **when** a script reads
+  `game_trainer.playing_girl`, **then** it is true; a boy, false.
+
+Tests: `tests/studio/battle_scripts_test.gd::test_playing_girl_is_the_player_s_gender`
+
+### SCR-075 In a Studio project, each of Studio's battle scripts gets a file to write; a written one's lines are kept
+
+Each `Data/Events/Battle/<number> <name>.rb` without the game's
+`studio/battle_scripts/<number>.gd` gets
+`studio/battle_scripts/to_translate/<number>.gd`: its Ruby quoted, the
+modules' names hidden, Studio's comments left out. A written one's lines
+of Studio's files (`"17, 206 …"`) are imported as the messages' words,
+and the text variables its Ruby sets (`[PLAYER]`). A script written that
+calls `receive_pokemon_sequence` has Studio's lines 8999:15 to 18
+imported.
+
+- **Given** battle scripts 2 and 3, 3 written, **when** the maps are
+  imported, **then** 2 has its file to write, and 3's lines are in the
+  messages' words.
+- **Given** an event's script written calling `receive_pokemon_sequence`,
+  **when** it is taken, **then** lines 8999:15 to 18 are in the messages'
+  words.
+
+Tests: `tests/studio/battle_scripts_test.gd::test_each_battle_script_gets_a_file_to_write_a_written_one_s_lines_kept`
+
 ### SCR-066 In a Studio project, the battles' background a script names is the engine's
 
 `game_temp.battleback_name = 'back_ice'` is Change Map Settings'

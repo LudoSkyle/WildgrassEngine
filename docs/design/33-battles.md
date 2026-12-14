@@ -6,17 +6,12 @@ One step is left:
 
 | # | Step | The sample after it |
 |---|---|---|
-| 11 | **Battle scripts**: Studio's words for Palbolsky's script (Mega Evolution, the level cap, a trainer described by hand and a battle's own script are built: [Battles](../spec/battles.md#mega-evolution), [Battle scripts](../spec/battles.md#battle-scripts), [Trainers](../spec/trainers.md)) | the arena's last battle |
+| 11 | **Battle scripts**: built (Mega Evolution, the level cap, a trainer described by hand, a battle's own script and Studio's words for it: [Battles](../spec/battles.md#mega-evolution), [Battle scripts](../spec/battles.md#battle-scripts), [Trainers](../spec/trainers.md), [Event scripts](../spec/event-scripts.md)); the sample's battle is left | the arena's last battle |
 
 ## Step 11: battle scripts
 
-- **Studio's words for a battle's script**: `BattleInfo.battle_id` naming
-  the game's battle script written by hand, the import writing those to
-  write and keeping the lines they say; `BattleInfo.add_trainer`, its
-  party a list a script edits; `receive_pokemon_sequence` (the reward, its
-  PP full); the reference's `@name` shared by a list's scripts;
-  `$trainer.playing_girl`.
-- The sample: the arena's last battle (Palbolsky's) and its reward.
+- The sample: the arena's last battle (Palbolsky's), its battle script
+  written, and its reward.
 
 ## Left from steps 1 to 10
 

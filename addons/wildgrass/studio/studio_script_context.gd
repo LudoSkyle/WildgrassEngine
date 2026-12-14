@@ -147,6 +147,7 @@ const _StudioShopWords := preload("res://addons/wildgrass/studio/studio_shop_wor
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 const _StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
 const _StudioGameSystem := preload("res://addons/wildgrass/studio/studio_game_system.gd")
+const _StudioReceiving := preload("res://addons/wildgrass/studio/studio_receiving.gd")
 ## Studio's system tags by name, as its scripts write them
 ## (`<module>::SystemTags::TGrass` is `SystemTags.TGrass`).
 const SystemTags := _StudioSystemTags.SystemTags  # gdlint: ignore=constant-name
@@ -829,33 +830,21 @@ func add_rename_pokemon(
 	pokemon_or_id: Variant, level := 5, shiny: Variant = false, letters := 12
 ) -> _StudioPokemon:
 	var added := add_pokemon(pokemon_or_id, level, shiny)
-	if added == null:
-		return null
-	var events := _events()
-	var pokemon := _StudioPokemon.engine_of(added)
-	var screens: WgScreensService = events.walkers.screens if events.walkers != null else null
-	if screens == null or str(screens.scene_path(&"naming")).is_empty():
-		_unsupported("the naming screen (add_rename_pokemon)")
-		return added
-	var called := events.texts.label(pokemon.display_name())
-	var screen := (
-		screens.open(
-			&"naming",
-			{
-				"max": letters,
-				"name": called,
-				"phrase": events.texts.label("wg.naming.nickname", {"pokemon": called}),
-				"pokemon": pokemon
-			}
-		)
-		as WgNamingScreen
-	)
-	if screen == null:
-		return added
-	if not screen.is_closed():
-		await screen.closed
-	if not screen.result.is_empty() and screen.result != called:
-		pokemon.nickname = screen.result
+	if added != null:
+		await _StudioReceiving.rename(self, _StudioPokemon.engine_of(added), letters)
+	return added
+
+
+## The reference's `receive_pokemon_sequence` (step 11): adds a Pokémon as
+## `add_pokemon`, then says so, asks its nickname until confirmed and says
+## the box it was sent to (`studio_receiving.gd`). A Pokémon given is given
+## as it is: one of a party described by hand, untouched by its battle.
+func receive_pokemon_sequence(
+	pokemon_or_id: Variant, level := 5, shiny: Variant = false
+) -> _StudioPokemon:
+	var added := add_pokemon(pokemon_or_id, level, shiny)
+	if added != null:
+		await _StudioReceiving.sequence(self, _StudioPokemon.engine_of(added))
 	return added
 
 
