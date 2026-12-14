@@ -163,6 +163,22 @@ func test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_
 	assert_array(_world.fake_audio.played).contains(["music battle_13 1.0"])
 
 
+func test_a_gym_leader_s_or_a_wild_troop_changes_nothing_in_a_trainer_battle_word() -> void:
+	_trainer(13, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var event := _event()
+	for troop: int in [4, 1]:
+		await _play(
+			[_script("start_trainer_battle(13, {troop_id = %d})" % troop)] as Array[WgEventCommand],
+			event,
+			["ui_accept", "ui_accept"]
+		)
+	assert_int(_battles.size()).is_equal(2)
+	for battle: WgBattle in _battles:
+		assert_str(battle.setup.kind).is_equal("trainer")
+		assert_str(battle.setup.trainers[0].id).is_equal("trainer_13")
+
+
 func test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on() -> void:
 	_trainer(10, 100)
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])

@@ -6,8 +6,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 
 - **The Nuzlocke mode itself**: today only common event 3's branch, after
   a battle lost, is played.
-- **A gym leader's or the Elite Four's troop** (`troop_id` of the battle
-  words) is not read.
 - **Triple battles** (three against three). The reference plays them:
   - A trainer whose battle kind is three, or three trainers on the foe's
     side, makes a triple; its scripts start one with a third trainer, and

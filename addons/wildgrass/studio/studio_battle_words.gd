@@ -62,7 +62,8 @@ var _own_ivars := {}
 ## and `game_temp.battle_can_lose` false. Once it ended, variables 8, 35 and
 ## 36 are back to 0 and, if won, `enable` ("B") is on, then
 ## `game_temp.battle_proc` is called. `bgm`: its music, else the trainer's.
-## `troop_id` (a gym leader's, the Elite Four's) is not read.
+## `troop_id` (4 a gym leader's, 5 the Elite Four's) changes nothing, as in
+## the reference; nor does a wild troop (1, 30).
 func start_trainer_battle(trainer_id: int, options := {}) -> void:
 	_trainer_battle([trainer_id], options)
 
