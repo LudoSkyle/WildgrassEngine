@@ -179,6 +179,8 @@ None is called once the battle is over. What a moment shows, it adds as events, 
 |---|---|
 | `speak(battle, keys, values)` | the foe's first trainer slides in from the right, the bars going; each line waits for Confirm; it slides back out |
 | `say_held(battle, keys, values)` | lines waiting for Confirm, nothing moving |
+
+A line naming its speaker, `[speaker=Name]` (and `[speaker_color=#ff8000]`), as a dialogue's, shows the name, translated, in a window over the box while it is said.
 | `play_ambience(battle, name, volume, pitch)`, `fade_ambience(battle, seconds)` | an ambience of the `ambience` folder, and its fading |
 | `music_pitch(battle, pitch)` | the battle's music goes on at `pitch`, from where it is |
 | `wait(battle, seconds)` | the screen waits |

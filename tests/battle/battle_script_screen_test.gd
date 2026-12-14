@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 
 # A battle's script on the battle screen (feature 33, step 11): its lines
-# waiting for Confirm, its trainer coming in to say them and going, its
-# ambience, its waits, its music's pitch.
+# waiting for Confirm, their speaker named, its trainer coming in to say
+# them and going, its ambience, its waits, its music's pitch.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
@@ -100,6 +100,61 @@ func test_a_held_line_waits_for_confirm() -> void:
 	screen.advance(0.1)
 	assert_bool(done[0]).is_true()
 	assert_bool(screen._node(screen.prompt).visible).is_false()
+
+
+func test_a_line_s_speaker_is_named_over_the_box_while_it_shows() -> void:
+	var screen := _on_the_menu()
+	var heard: Array[String] = []
+	screen.said.connect(func(text: String) -> void: heard.append(text))
+	var line := WgBattleEvent.message("[speaker=Palbolsky][speaker_color=#ff8000]Listen!")
+	line.what = &"held"
+	var done := _play_for(screen, [line], 1.0)
+	var window := screen.get_node(screen.speaker) as Control
+	var written := screen.get_node(screen.speaker_name) as Label
+	var shown_box := screen.get_node(screen.box) as Control
+	assert_bool(done[0]).is_false()
+	assert_bool(window.visible).is_true()
+	assert_str(written.text).is_equal("Palbolsky")
+	assert_object(written.get_theme_color(&"font_color")).is_equal(Color("ff8000"))
+	assert_float(window.position.x).is_equal(shown_box.position.x)
+	assert_float(window.position.y + window.size.y).is_equal(shown_box.position.y)
+	assert_str((screen.get_node(screen.message) as Label).text).is_equal("Listen!")
+	assert_array(heard).is_equal(["Listen!"])
+	_world.press("ui_accept")
+	screen.advance(0.1)
+	assert_bool(done[0]).is_true()
+	assert_bool(window.visible).is_false()
+	# The next line, its speaker none: no name.
+	var plain := WgBattleEvent.message("The crowd roars!")
+	plain.what = &"held"
+	_play_for(screen, [plain], 0.5)
+	assert_bool(window.visible).is_false()
+	assert_str((screen.get_node(screen.message) as Label).text).is_equal("The crowd roars!")
+	_world.press("ui_accept")
+	screen.advance(0.1)
+	# A shorter name: a window as narrow as it.
+	var wide := window.size.x
+	var short := WgBattleEvent.message("[speaker=Al]Go!")
+	short.what = &"held"
+	_play_for(screen, [short], 0.5)
+	assert_float(window.size.x).is_less(wide)
+	assert_float(window.size.x).is_equal(window.get_combined_minimum_size().x)
+
+
+func test_a_speaker_s_name_is_said_in_the_player_s_language() -> void:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message("Crowd", "Foule")
+	TranslationServer.add_translation(french)
+	TranslationServer.set_locale("fr")
+	var screen := _on_the_menu()
+	var line := WgBattleEvent.message("[speaker=Crowd]Go!")
+	line.what = &"held"
+	_play_for(screen, [line], 0.5)
+	var written := (screen.get_node(screen.speaker_name) as Label).text
+	TranslationServer.remove_translation(french)
+	TranslationServer.set_locale("en")
+	assert_str(written).is_equal("Foule")
 
 
 func test_the_trainer_comes_in_to_speak_and_goes() -> void:
