@@ -9,6 +9,7 @@ const _Weighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Procedure := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
 
 ## A status cure's weight by the status it cures; poison and burn weigh
 ## `1 − HP share / 4`, as the reference's.
@@ -318,9 +319,12 @@ static func aim(battle: WgBattle, move: WgMove, user: WgBattler) -> WgBattler:
 
 
 ## The foe `battler` aims at: the other side's first standing on the
-## field, else its first.
+## field next to it (a triple's far end out of reach), else its first.
 static func _target_of(battle: WgBattle, battler: WgBattler) -> WgBattler:
 	var foes := battle.foes_of(battler)
+	var near := _BattleTargets.near(battler, foes)
+	if not near.is_empty():
+		return near[0]
 	return foes[0] if not foes.is_empty() else battle.active(1 - battler.side)
 
 

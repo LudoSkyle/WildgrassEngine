@@ -206,8 +206,11 @@ func is_over() -> bool:
 	return not result.is_empty()
 
 
-## How many of each side stand on the field: 2 in a double, else 1.
+## How many of each side stand on the field: 3 in a triple, 2 in a
+## double, else 1.
 func places() -> int:
+	if setup.triple:
+		return 3
 	return 2 if setup.double else 1
 
 
@@ -299,7 +302,8 @@ func foes_of(battler: WgBattler) -> Array[WgBattler]:
 	return fighting().filter(func(other: WgBattler) -> bool: return other.side != battler.side)
 
 
-## The allies of `battler` on the field, alive: its partner in a double.
+## The allies of `battler` on the field, alive: its partner in a double,
+## the two others in a triple.
 func allies_of(battler: WgBattler) -> Array[WgBattler]:
 	return _BattleTargets.allies_of(self, battler)
 
@@ -742,11 +746,15 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 ## "Go! {pokemon}!" or another word by the foe's HP; that share is kept for
 ## its recall (the reference draws them by HP modulo 5 and 2: two never
 ## show). Two sent together (a double's start): "Go! {pokemon} and
-## {other}!".
+## {other}!"; three (a triple's): "Go! {pokemon}, {other}, and {third}!".
 func _say_go(sent: Array[WgBattler]) -> void:
 	var share := _foe_share()
 	for battler in sent:
 		battler.foe_share_seen = share
+	if sent.size() > 2:
+		var values := {"pokemon": sent[0].name(), "other": sent[1].name(), "third": sent[2].name()}
+		say("wg.battle.go.three", values)
+		return
 	if sent.size() > 1:
 		say("wg.battle.go.two", {"pokemon": sent[0].name(), "other": sent[1].name()})
 		return

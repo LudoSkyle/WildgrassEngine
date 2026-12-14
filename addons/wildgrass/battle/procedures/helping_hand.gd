@@ -10,7 +10,7 @@ const _HelpingHand := preload("res://addons/wildgrass/battle/effects/helping_han
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if not battle.setup.double or targets.all(_helping):
+	if battle.places() < 2 or targets.all(_helping):
 		battle.say("wg.battle.failed")
 		return false
 	return super(battle, user, move, targets)

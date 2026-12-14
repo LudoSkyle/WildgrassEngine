@@ -70,6 +70,8 @@ A battle made in code does nothing around it: no transition, no music, no money,
 
 A double in code: `setup.double = true`, two foes or more in the setup's foe side. Each of the player's Pokémon on the field chooses in turn, `needs()["battler"]` the one choosing; `take_back()` undoes the last choice (an item goes back to the bag); `play_turn()` once `has_chosen()`. A move on one target asks its place, `WgBattleChoice.use(index, side, position)`; `choosable_targets(user, move)` lists who it may aim at (none: it needs no aim).
 
+A triple in code: `setup.triple = true`. A move on one, or on all, next to its user reaches the places one apart from its own: the middle reaches all three, an end not the far end; `choosable_targets()` lists those. Beside an ally, or against two trainers, the places are dealt to each one's Pokémon in turn (the player's at the ends, the ally's in the middle).
+
 A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bags.assign([trainer.bag.duplicate()])` gives its AI its items (see [Add a trainer](Add-a-trainer)). Two trainers: both in `trainers`, a bag each in `trainer_bags`, the foe's side holding the first's Pokémon then the second's, and `setup.trainer_indexes[1]` saying whose each one is (`[0, 0, 1]`), before `create()`; with `double` on, each sends its own to its place.
 
 ## `WgBattleSetup`
@@ -92,6 +94,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
+| `triple` | three against three: the first three able of each side come out; `double` then unread. The screen draws two places for now | `false` |
 | `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
 | `battle_script` | the battle's own script (`WgBattleScript`, below) | none |
 
@@ -119,7 +122,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `choose(choice)` | the choice of the Pokémon choosing; running and balls act at once |
 | `take_back()` | undoes the last choice this turn, an item back in the bag; false if none |
 | `has_chosen()` | every choice is made, or forced |
-| `places()` | the places of each side: 1, 2 in a double |
+| `places()` | the places of each side: 1, 2 in a double, 3 in a triple |
 | `allies_of(battler)`, `choosable_targets(user, move)` | its partner on the field; who a move may aim at (empty: it asks none) |
 | `play_turn()` | the foe chooses, every action in order, the end of the turn |
 | `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn); for an offer, the player's switch (-1: none), then the trainer's Pokémon |

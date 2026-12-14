@@ -351,6 +351,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.teach.new": "9004:1",
 	"wg.wild.appeared": "100018:1",
 	"wg.wild.appeared.two": "100073:2",
+	"wg.wild.appeared.three": "100073:3",
 	"wg.repel.linger": "100022:47",
 	"wg.repel.off": "100039:0",
 	"wg.repel.again": "100039:1",
@@ -405,6 +406,8 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.teach.did_not": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
 	"wg.wild.appeared": {"PKNAME(0000)": "name"},
 	"wg.wild.appeared.two": {"PKNAME(0000)": "name", "PKNAME(0001)": "other"},
+	"wg.wild.appeared.three":
+	{"PKNAME(0000)": "name", "PKNAME(0001)": "other", "PKNAME(0002)": "third"},
 	"wg.battle.already_chosen": {"PKNICK(0001)": "pokemon"},
 	"wg.naming.nickname": {"PKNAME(0000)": "pokemon"},
 	"wg.bag.used": {"TRNAME(0000)": "player", "ITEM2(0001)": "item"},

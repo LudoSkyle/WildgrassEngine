@@ -692,6 +692,7 @@ The words before a quest's name on the banner over the map.
 |---|---|---|
 | `wg.wild.appeared` | A wild {name} appeared! | `100018:1` |
 | `wg.wild.appeared.two` | A wild {name} and {other} appeared! (a double) | `100073:2` |
+| `wg.wild.appeared.three` | A wild {name}, {other} and {third} appeared! (a triple) | `100073:3` |
 | `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
 | `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
 | `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
@@ -710,6 +711,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 |---|---|---|
 | `wg.battle.go` | Go! {pokemon}! | `100018:12` |
 | `wg.battle.go.two` | Go! {pokemon} and {other}! (a double) | `100018:13` |
+| `wg.battle.go.three` | Go! {pokemon}, {other}, and {third}! (a triple) | `100018:14` |
 | `wg.battle.go.in_charge` | You're in charge, {pokemon}! | `100018:22` |
 | `wg.battle.go.for_it` | Go for it, {pokemon}! | `100018:23` |
 | `wg.battle.go.little_more` | Just a little more! Hang in there, {pokemon}! | `100018:24` |
@@ -740,6 +742,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.trainer.challenge.two` | You are challenged by {title} {name} and {other_title} {other_name}! (two trainers) | `100018:10` |
 | `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
 | `wg.battle.trainer.sent_out.two` | {title} {name} sent out {pokemon} and {other}! (a double) | `100018:16` |
+| `wg.battle.trainer.sent_out.three` | {title} {name} sent out {pokemon}, {other}, and {third}! (a triple) | `100018:17` |
 | `wg.battle.player.sent_out` | {player} sent out {pokemon}! (beside an ally) | `100018:18` |
 | `wg.battle.trainer.withdrew` | {title} {name} withdrew {pokemon}! | `100018:31` |
 | `wg.battle.trainer.switch_offer` | {title} {name} is about to send in {pokemon}. Will you switch your Pokémon? | `100018:21` |
