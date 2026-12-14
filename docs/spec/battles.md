@@ -1841,11 +1841,14 @@ it. In a Studio project the value is variable 36, `trainer_%d`.
   **then** two Pokémon of it; none named, one; a table of three, three.
 - **Given** the engine built, **when** its services are linked, **then**
   the encounters ask the battles' `wild_ally`.
+- **Given** a Studio project, **when** its maps are imported, **then**
+  `battle.json` names variable 36 and `trainer_%d`.
 
 Tests: `tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_in_the_wild_its_trainer_named_by_a_variable`,
 `tests/battle/double_trainers_screen_test.gd::test_no_ally_in_the_wild_for_0_one_foe_or_an_unknown_trainer`,
 `tests/wild/tables_test.gd::test_a_trainer_beside_the_player_makes_a_single_table_a_double`,
-`tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`
+`tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`,
+`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
 Why: the reference's wild battles read variable 36 (`Allied_Trainer_ID`)
 to draw two Pokémon and add the ally's party; with one Pokémon its battle
