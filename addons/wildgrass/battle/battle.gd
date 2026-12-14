@@ -457,6 +457,8 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	_send_out(next, position)
 	_BattleGo.say_go(self, [next])
 	_BattleField.enter(self, gone, next)
+	if _fainted_own() == null:
+		_BattleShift.center(self)
 	return _take_events()
 
 
