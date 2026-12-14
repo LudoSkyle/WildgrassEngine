@@ -508,8 +508,8 @@ Tests: `tests/battle/procedure_hindrances_test.gd::test_mean_look_holds_its_targ
 
 ### MOV-044 Smack Down grounds a Flying type for Ground moves, and brings a flying one down
 
-Its charge lost; nothing said on a Pokémon on the ground. Thousand
-Arrows hits a Flying type.
+Its charge lost; nothing said on a Pokémon on the ground. Grounded, it is
+hit as WTR-035 says. Thousand Arrows hits a Flying type.
 
 - **Given** a Flying foe hit by Smack Down, **when** Earthquake is used,
   **then** it is hit.
