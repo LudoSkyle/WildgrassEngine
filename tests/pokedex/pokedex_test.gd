@@ -84,6 +84,7 @@ func test_a_pokedex_numbers_its_species_from_its_start_and_skips_unknown_ones() 
 	var kanto := _world.pokedex.find(&"kanto")
 	assert_int(kanto.number_of(&"rattata")).is_equal(12)
 	assert_int(kanto.number_of(&"mew")).is_equal(0)
+	assert_int(_dex(&"johto", [&"mew"], 7).number_of(&"mew")).is_equal(7)
 	assert_array(_world.pokedex.entries(&"kanto")).is_equal(
 		[
 			{"species": &"pikachu", "form": 0, "number": 10},
@@ -234,6 +235,33 @@ func test_the_player_s_pokedexes_start_from_the_config_and_grow() -> void:
 	assert_str(pokedex.dex).is_equal("national")
 	pokedex.dex = &"elsewhere"
 	assert_str(pokedex.dex).is_equal("kanto")
+
+
+func test_a_pokedex_lists_its_species_numbered_from_0_too() -> void:
+	var kanto := _dex(&"kanto", [&"bulbasaur", &"ivysaur"], 0)
+	assert_bool(kanto.has(&"bulbasaur")).is_true()
+	assert_bool(kanto.has(&"ivysaur")).is_true()
+	assert_bool(kanto.has(&"mew")).is_false()
+	assert_int(kanto.number_of(&"ivysaur")).is_equal(1)
+	assert_int(kanto.number_of(&"mew")).is_equal(0)
+	assert_int(_dex(&"johto", [&"mew"], 7).number_of(&"mew")).is_equal(7)
+
+
+func test_a_pokedex_taken_from_the_player_leaves_the_last_one() -> void:
+	_world.sandbox.write_json("config/pokedex.json", {"dexes": ["kanto"]})
+	_world.pokedex.register(_dex(&"kanto", [&"bulbasaur"]))
+	var pokedex := _world.pokedex
+	pokedex.add_dex(&"national")
+	pokedex.dex = &"kanto"
+	assert_bool(pokedex.remove_dex(&"sinnoh")).is_false()
+	assert_bool(pokedex.remove_dex(&"kanto")).is_true()
+	assert_array(pokedex.dexes).is_equal([&"national"])
+	assert_str(pokedex.dex).is_equal("national")
+	assert_bool(pokedex.remove_dex(&"national")).is_false()
+	assert_array(pokedex.dexes).is_equal([&"national"])
+
+	pokedex.restore(pokedex.state())
+	assert_array(pokedex.dexes).is_equal([&"national"])
 
 
 func test_an_empty_list_of_pokedexes_is_corrected() -> void:

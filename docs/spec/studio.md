@@ -1011,6 +1011,33 @@ Tests: `tests/studio/script_context_party_test.gd::test_studio_s_bag_is_changed_
 
 Tests: `tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`
 
+### STU-107 Studio's Pokédex words mark a species seen, show a Pokédex, take one and count the species seen
+
+`pokedex.mark_seen(id, form, forced)` marks it while switch 100 is on and
+the species is in the Pokédex shown or switch 99 is on, at any time when
+forced. `pokedex.variant = id` shows that Pokédex and gives it to the
+player; an unknown one changes nothing. `pokedex.delete_seen_variant(id)`
+takes one, the last left. `pokedex.pokemon_seen()` counts the species
+seen in every Pokédex.
+
+- **Given** switch 100 off, **when** Latios is marked seen forced, form 1,
+  **then** its form 1 is seen; Rattata, not forced, is not.
+- **Given** switch 100 on and the regional Pokédex shown, **when** Latias,
+  not in it, is marked seen, **then** it is not, until switch 99 is on.
+- **Given** the variant set to `tower_dex`, **then** it is shown and the
+  player has the regional one and it; the regional one deleted, it alone.
+- **Given** Latias, Latios and Rattata seen, **then** `pokemon_seen()` is 3.
+
+Tests: `tests/studio/script_context_pokedex_test.gd::test_a_species_forced_is_seen_with_the_pokedex_off_or_out_of_the_one_shown`,
+`tests/studio/script_context_pokedex_test.gd::test_a_species_not_forced_needs_the_pokedex_on_and_in_the_one_shown_or_switch_99`,
+`tests/studio/script_context_pokedex_test.gd::test_the_variant_shown_becomes_the_player_s_an_unknown_one_changing_nothing`,
+`tests/studio/script_context_pokedex_test.gd::test_a_variant_deleted_leaves_the_player_s_list_but_not_the_last`,
+`tests/studio/script_context_pokedex_test.gd::test_the_species_seen_are_counted_in_every_pokedex`
+
+Why: `seen_variants.delete_if` becomes `delete_seen_variant`, a script's
+list being a copy; the reference may take the player's last Pokédex, the
+engine keeps one to show.
+
 ### STU-079 The player hands its Pokémon over and takes them back on its Pokémon centre sheet
 
 With no such sheet, the player does not pose and it is reported.

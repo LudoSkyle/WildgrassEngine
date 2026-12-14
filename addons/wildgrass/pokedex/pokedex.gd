@@ -227,6 +227,17 @@ func add_dex(id: StringName) -> bool:
 	return true
 
 
+## Takes Pokédex `id` from the player; false if it is not theirs or their
+## last one. The one shown, if it was, is then the first left.
+func remove_dex(id: StringName) -> bool:
+	var held := dexes
+	if id not in held or held.size() == 1:
+		return false
+	held.erase(id)
+	_dexes = held
+	return true
+
+
 ## True if `event` presses the config's action `key` (`list`, `forms`,
 ## `cry`); an action Godot does not have is logged once, an empty one does
 ## nothing.

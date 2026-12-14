@@ -91,6 +91,8 @@ var berries: WgBerriesService
 var shops: WgShopsService
 ## The quests (feature 7), for the words of scripts.
 var quests: WgQuestsService
+## The Pokédex (feature 13), for the words of scripts.
+var pokedex: WgPokedexService
 ## The party, the Pokémon maker and the trainer, for scripts' words
 ## (feature 23); null without them.
 var party: WgPartyService
