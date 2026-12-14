@@ -63,10 +63,12 @@ static func welcome(screen: WgBattleScreen) -> void:
 		await screen.say(
 			screen._label(
 				screen.box_sent_text,
-				{
-					"pokemon": screen._label(pokemon.display_name()),
-					"box": boxes.name(int(kept["box"])) if boxes != null else ""
-				}
+				screen._labels(
+					{
+						"pokemon": pokemon.display_name(),
+						"box": boxes.name(int(kept["box"])) if boxes != null else ""
+					}
+				)
 			)
 		)
 
