@@ -1,5 +1,5 @@
 ## An attack to fall on a position of a side two turns later (feature 33,
-## step 5, Future Sight's): at the end of its third turn, whoever is there
+## step 5, Future Sight's; an effect of that place): at the end of its third turn, whoever is there
 ## takes it, its accuracy, immunity and damage counted then, from its user
 ## as it is then.
 extends WgBattleEffect

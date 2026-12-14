@@ -128,6 +128,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `can_mega_evolve(battler)`, `mega_used` | it may Mega Evolve this turn; the trainers who did (`player`, `ally`, `foe0`…) |
 | `turn`, `prize`, `flee_tries`, `sides`, `leveled`, `caught`, `caught_ball` | its state: the turn, money won, run tries, battlers, Pokémon that levelled, the foe caught and its ball |
 | `weather`, `terrain`, `side_effects`, `field_effects` | effects on the field |
+| `place_effects_at(side, position)` | the effects of a place: whoever stands there feels them, through a switch (Future Sight's attack) |
 | `blows` | the blows of the move being played: `{target, critical, effectiveness}` each (what a battle's script reads after an attack) |
 | `scripted(moment, values)` | calls the battle's script's `moment`, given the battle then `values`; nothing once it is over |
 | `say(key, values, about)`, `hurt(battler, amount)`, `damage(…)`, `cure(battler, told)`, `struggle()`, `use_move(…)`, `each_effects(battlers)` | what procedures and effects use |
@@ -194,7 +195,8 @@ var _spoken := false
 
 
 func prepare(battle: WgBattle) -> void:
-	# The crowd doubles the player's stats (an effect on the player's side).
+	# The crowd doubles the player's stats (an effect on the player's side;
+	# `battle.place_effects_at(0, 0)` for its first place only).
 	battle.side_effects[0].append(Cheering.new())
 
 

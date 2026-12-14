@@ -237,6 +237,9 @@ func test_a_foreseen_attack_falls_two_turns_later() -> void:
 	var events := _turn(battle)
 	assert_array(World.keys(events)).contains(["wg.battle.foresaw"])
 	assert_array(_lost(events, foe)).is_empty()
+	# An effect of the foe's place.
+	assert_int(battle.place_effects_at(1, 0).size()).is_equal(1)
+	assert_array(battle.side_effects[1]).is_empty()
 	events = _turn(battle)
 	assert_array(World.keys(events)).contains(["wg.battle.failed"])
 	assert_array(World.keys(events)).not_contains(["wg.battle.foresaw"])

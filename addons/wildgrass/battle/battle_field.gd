@@ -13,7 +13,7 @@ const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
 
 ## Every effect on `battlers` (each once), in the reference's order: the battlers by
 ## their raw speed (`by_speed()`, a tie drawn), their own effects, then their statuses;
-## their sides'; the weather, the terrain, the field's; then their
+## their places'; their sides'; the weather, the terrain, the field's; then their
 ## abilities, then their items. Not `drawn`, the battlers as given, nothing
 ## drawn (a question asked again and again: `move_refusal()`).
 static func each_effects(
@@ -32,6 +32,11 @@ static func each_effects(
 	for battler in ordered:
 		if battler.status_effect != null and not battler.status_effect.is_dead():
 			found.append(battler.status_effect)
+	for battler in ordered:
+		if battler.position >= 0:
+			for effect: WgBattleEffect in battle.place_effects_at(battler.side, battler.position):
+				if not effect.is_dead():
+					found.append(effect)
 	for side in 2:
 		if ordered.any(func(battler: WgBattler) -> bool: return battler.side == side):
 			for effect: WgBattleEffect in battle.side_effects[side]:
@@ -305,11 +310,16 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 
 
 ## Every counter goes down, as the reference's: the field's, the sides',
-## then the battlers'. An effect ended says so (`on_delete`) and is gone.
+## the places', then the battlers'. An effect ended says so (`on_delete`)
+## and is gone.
 static func count_down(battle: WgBattle) -> void:
 	battle.field_effects = _counted(battle, battle.field_effects)
 	for side in 2:
 		battle.side_effects[side] = _counted(battle, battle.side_effects[side])
+	for side in 2:
+		var places: Array = battle.place_effects[side]
+		for position in places.size():
+			places[position] = _counted(battle, places[position])
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
 			battler.effects = _counted(battle, battler.effects)

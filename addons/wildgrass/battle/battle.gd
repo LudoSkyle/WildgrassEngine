@@ -102,6 +102,10 @@ var caught: WgBattler
 var caught_ball: WgItem
 ## Each side's effects (Mist…), the player's then the foe's.
 var side_effects: Array[Array] = [[], []]
+## Each place's effects, by side then position (Future Sight's attack;
+## `place_effects_at()`): whoever stands there feels them; they stay when
+## its Pokémon is switched.
+var place_effects: Array[Array] = [[[], [], []], [[], [], []]]
 ## The field's effects, every Pokémon's (Mud Sport…).
 var field_effects: Array[WgBattleEffect] = []
 ## The weather (rain…); null: none.
@@ -459,6 +463,12 @@ func say(base_key: String, values := {}, about: WgBattler = null) -> void:
 	events.append(
 		WgBattleEvent.message(about.key(base_key) if about != null else base_key, values, about)
 	)
+
+
+## The effects of `side`'s place `position` (`place_effects`), to read or
+## add to.
+func place_effects_at(side: int, position: int) -> Array:
+	return place_effects[side][position]
 
 
 ## Every effect on `battlers`, in the reference's order (`battle_field.gd`).

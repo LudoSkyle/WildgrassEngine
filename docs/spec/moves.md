@@ -365,7 +365,8 @@ Tests: `tests/battle/procedure_turns_test.gd::test_a_rampage_lasts_its_turns_the
 
 ### MOV-031 A foreseen attack falls two turns later, its accuracy counted then
 
-Used again on a position already foreseen, it fails.
+An effect of the target's place (BTL-123): whoever stands there when it
+falls takes it. Used again on a position already foreseen, it fails.
 
 - **Given** Future Sight, **when** it is used, **then** "foresaw an
   attack!" and no damage; two turns later, "took the Future Sight

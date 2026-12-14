@@ -14,7 +14,7 @@ func deal_effect(
 		if _foreseen(battle, target):
 			battle.say("wg.battle.failed")
 			continue
-		battle.side_effects[target.side].append(
+		battle.place_effects_at(target.side, target.position).append(
 			_FutureAttack.new(user, move, target, battle.config.future_turns)
 		)
 		battle.say("wg.battle.foresaw", {"pokemon": user.name()}, user)
@@ -22,8 +22,7 @@ func deal_effect(
 
 
 static func _foreseen(battle: WgBattle, target: WgBattler) -> bool:
-	for effect: WgBattleEffect in battle.side_effects[target.side]:
-		var attack := effect as _FutureAttack
-		if attack != null and attack.position == target.position:
+	for effect: WgBattleEffect in battle.place_effects_at(target.side, target.position):
+		if effect is _FutureAttack:
 			return true
 	return false
