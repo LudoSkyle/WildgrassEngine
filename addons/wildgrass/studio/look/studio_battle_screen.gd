@@ -42,6 +42,10 @@ const WINDOW_BUILDER: Array[int] = [16, 10, 288, 30, 16, 10, 16, 10]
 const TEXT_AT := Vector2(16, 198)
 const TEXT_WIDTH := 288
 const TEXT_COLOR := 10
+## A message's speaker's window, the reference's name window: Studio's
+## `message` skin, at the window's left, above it by the window builder's
+## top and bottom and a line (10 + 10 + 16), the name in font 0.
+const SPEAKER_AT := Vector2(0, 152)
 ## Where a single battle's bars stand: the player's under the box, the
 ## foe's at the top right (a double's: `double_bars`, the reference's too).
 const BARS: Array[Vector2] = [Vector2(2, 198), Vector2(184, 9)]
@@ -157,6 +161,7 @@ var _ending := false
 static func _prepare(services: WgServices) -> void:
 	var look_config := _Look.config_of(services.config)
 	_Look.text_theme(look_config)
+	_Look.message_theme(look_config)
 	for font_id: String in ["0", "20"]:
 		_Look.font(look_config, font_id)
 	var language := TranslationServer.get_locale().get_slice("_", 0)
@@ -211,6 +216,7 @@ func advance(delta: float) -> void:
 			shown_bar.slide(seconds)
 	super.advance(delta)
 	_Frame.follow_shadow_of(get_node_or_null(message))
+	_Frame.follow_shadow_of(get_node_or_null(speaker_name))
 	_motion.place()
 	_fade.place()
 	for arrow: _Arrow in _arrows.values():
@@ -377,6 +383,7 @@ func _build() -> void:
 	balls.setup(_frame)
 	add_child(balls)
 	move_child(balls, get_node(box).get_index())
+	_build_speaker()
 	_Description.build(self)
 	_LastItem.build(self)
 	_Mega.build(self)
@@ -384,6 +391,28 @@ func _build() -> void:
 	_run_screen.setup(_frame)
 	add_child(_run_screen)
 	move_child(_run_screen, get_node(box).get_index())
+
+
+## The speaker's window dressed as the reference's name window.
+func _build_speaker() -> void:
+	var window := get_node_or_null(speaker) as Control
+	if window == null:
+		return
+	window.remove_theme_stylebox_override(&"panel")
+	window.theme = _Look.message_theme(look)
+	window.theme_type_variation = &"StudioName"
+	var written := get_node_or_null(speaker_name) as Label
+	if written != null:
+		written.label_settings = null
+		written.custom_minimum_size.y = _Look.line_height(look, "0")
+		written.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_Look.add_shadow(written, look)
+
+
+## Where the reference puts a battle message's name window.
+func _place_speaker(window: Control) -> void:
+	window.reset_size()
+	window.position = SPEAKER_AT
 
 
 ## Studio's experience screen, over the battle under the box.

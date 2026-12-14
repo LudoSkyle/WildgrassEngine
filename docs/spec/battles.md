@@ -1641,6 +1641,32 @@ seconds)`, `wait(battle, seconds)` and `music_pitch(battle, pitch)`: an
 Tests: `tests/battle/battle_script_test.gd::test_its_sounds_and_waits_are_events`,
 `tests/battle/battle_script_screen_test.gd::test_its_ambience_its_wait_and_its_music_s_pitch_play`
 
+### BTL-122 A line's speaker is named over the box while it is said
+
+A battle's line naming its speaker (`[speaker=Name]`, a dialogue's
+property, `[speaker_color=#rrggbb]` its colour) shows the name, through
+the game's translations, in the screen's `speaker` window, its left edge
+the box's, standing on it; Studio's look draws it as the reference's name
+window, its `message` skin at (0, 152), the name in font 0 and its
+shadow. The properties leave the words said; the window goes once the
+line has, and fits each name.
+
+- **Given** a held line `[speaker=Palbolsky][speaker_color=#ff8000]Listen!`,
+  **when** it shows, **then** the window shows "Palbolsky" in that
+  colour, standing on the box at its left, the box saying "Listen!";
+  Confirm hides it.
+- **Given** the next line without a speaker, **when** it shows, **then**
+  no window; a shorter name after a longer one, **then** a narrower
+  window.
+- **Given** the player's language naming the speaker otherwise, **then**
+  its translation is shown.
+- **Given** Studio's look, **then** the window stands at (0, 152) in the
+  `StudioName` skin, the name in font 0, its shadow following it.
+
+Tests: `tests/battle/battle_script_screen_test.gd::test_a_line_s_speaker_is_named_over_the_box_while_it_shows`,
+`tests/battle/battle_script_screen_test.gd::test_a_speaker_s_name_is_said_in_the_player_s_language`,
+`tests/studio/battle_speaker_look_test.gd::test_a_speaker_s_name_window_is_the_reference_s_above_the_message_window`
+
 ## The end
 
 ### BTL-072 Won once the foe has no Pokémon able to fight, lost once the player has none

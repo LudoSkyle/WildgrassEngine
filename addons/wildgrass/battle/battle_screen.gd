@@ -101,6 +101,10 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 @export var box: NodePath = ^"Box"
 ## The `Label` of the box's messages.
 @export var message: NodePath = ^"Box/Message"
+## The window of a message's speaker (`[speaker=Name]`), over the box, and
+## its `Label`; optional.
+@export var speaker: NodePath = ^"Speaker"
+@export var speaker_name: NodePath = ^"Speaker/Name"
 ## The `Label` beside the menu: "What will {pokemon} do?".
 @export var prompt: NodePath = ^"Box/Prompt"
 ## The menu, its four `Label`s and its cursor.
@@ -470,6 +474,14 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				await _ScreenScript.play(self, event)
 
 
+## Places the speaker's `window` over the box, against its left edge.
+func _place_speaker(window: Control) -> void:
+	var shown_box := _node(box) as Control
+	window.reset_size()
+	if shown_box != null:
+		window.position = shown_box.position - Vector2(0.0, window.size.y)
+
+
 ## A run of experience from `start` (its gains said, its experience, levels
 ## and moves learnt) played as one: the index after it. The engine's look
 ## plays each event: `start`. A Variant: a look awaits in it while this one
@@ -495,8 +507,10 @@ func _words_at(events: Array[WgBattleEvent], at: int) -> Array:
 ## other tags are taken out); it goes on at Confirm, or by itself after the
 ## `battle` config's `message_seconds`; `held` (a battle's script's, step
 ## 11), only at Confirm, the prompt shown. Confirm while it is written
-## writes it all.
+## writes it all. Its speaker (`[speaker=Name]`) is named over the box
+## while it shows.
 func say(text: String, held := false) -> void:
+	text = _ScreenScript.show_speaker(self, text)
 	var split := _MessageTags.split(text, dialogue.tag_names() if dialogue != null else [], [])
 	text = split["text"]
 	said.emit(text)
@@ -533,6 +547,7 @@ func say(text: String, held := false) -> void:
 			waited += seconds
 	phase = &"playing"
 	_node(prompt).visible = false
+	_node(speaker).visible = false
 	if _box_goes():
 		_show_box(false)
 

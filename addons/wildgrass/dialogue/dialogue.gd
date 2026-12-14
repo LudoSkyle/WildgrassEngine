@@ -28,6 +28,7 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
+const _Properties := preload("res://addons/wildgrass/dialogue/message_properties.gd")
 
 const OPTIONS: Array[String] = [
 	"speaker",
@@ -59,9 +60,9 @@ const OPTIONS: Array[String] = [
 ## `[portrait=name,x,opacity,mirror]` (all but the name optional; again for
 ## more); `[inset=name]`, a picture inside the frame, the text beside it;
 ## and `[money]`, the player's money shown beside the box.
-const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align", "portrait", "inset"]
-const FLAGS: Array[String] = ["money"]
-const ALIGNS: Array[String] = ["left", "center", "right"]
+const PROPERTIES: Array[String] = _Properties.PROPERTIES
+const FLAGS: Array[String] = _Properties.FLAGS
+const ALIGNS: Array[String] = _Properties.ALIGNS
 const PLACES: Array[String] = ["bottom", "top", "middle"]
 const DIRECTIONS: Dictionary[String, Vector2i] = {
 	"up": Vector2i.UP,
@@ -69,8 +70,6 @@ const DIRECTIONS: Dictionary[String, Vector2i] = {
 	"left": Vector2i.LEFT,
 	"right": Vector2i.RIGHT,
 }
-
-static var _properties: RegEx
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The box on screen, or null.
@@ -416,7 +415,7 @@ func _next() -> void:
 			var given: Variant = request.options["values"][value_name]
 			given_values[str(value_name)] = given if given is int or given is bool else str(given)
 		var values := _texts.named(given_values)
-		var text := _take_properties(_texts.format(translated, true, values), request.options)
+		var text := _Properties.take(_texts.format(translated, true, values), request.options, log)
 		if request.options.has("speaker"):
 			request.options["speaker"] = _texts.format(
 				_translated(str(request.options["speaker"])), false, values
@@ -543,79 +542,6 @@ func _on_screen_opened(screen_name: StringName, _screen: WgScreen) -> void:
 func _on_map_changed(_map: WgMap) -> void:
 	if not _maps.is_crossing and (is_open() or _current != null):
 		close()
-
-
-## `text` without the properties it sets in its own words, which go into
-## `options`; the last of each wins.
-func _take_properties(text: String, options: Dictionary) -> String:
-	var result := ""
-	var from := 0
-	for found: RegExMatch in _property_pattern().search_all(text):
-		result += text.substr(from, found.get_start() - from)
-		from = found.get_end()
-		var value := found.get_string(2)
-		match found.get_string(1):
-			"":
-				# A flag: `[money]`.
-				options[found.get_string(3)] = true
-			"speaker":
-				options["speaker"] = value
-			"speaker_color":
-				if Color.html_is_valid(value):
-					options["speaker_color"] = Color.html(value)
-				else:
-					log.warn(&"dialogue", "speaker_color %s is not a colour" % value)
-			"align":
-				if value in ALIGNS:
-					options["align"] = value
-				else:
-					log.warn(&"dialogue", "align %s is not left, center or right" % value)
-			"portrait":
-				var asked := _portrait_of(value)
-				if not asked.is_empty():
-					var listed: Array = WgMessageBox.portraits_of(options.get("portrait"))
-					listed.append(asked)
-					options["portrait"] = listed
-			"inset":
-				if value.strip_edges().is_empty():
-					log.warn(&"dialogue", "inset has no picture")
-				else:
-					options["inset"] = value.strip_edges()
-	return result + text.substr(from)
-
-
-## `[portrait=name,x,opacity,mirror]` as the `portrait` option; empty, logged,
-## without a name.
-func _portrait_of(value: String) -> Dictionary:
-	var parts := value.split(",")
-	var asked := {"picture": parts[0].strip_edges()}
-	if str(asked["picture"]).is_empty():
-		log.warn(&"dialogue", "portrait %s has no picture" % value)
-		return {}
-	var x := parts[1].strip_edges() if parts.size() > 1 else ""
-	if x.is_valid_int():
-		asked["x"] = x.to_int()
-	elif not x.is_empty():
-		log.warn(&"dialogue", "portrait %s: x %s is not a number" % [value, x])
-	var opacity := parts[2].strip_edges() if parts.size() > 2 else ""
-	if opacity.is_valid_int() and opacity.to_int() >= 0 and opacity.to_int() <= 255:
-		asked["opacity"] = opacity.to_int()
-	elif not opacity.is_empty():
-		log.warn(&"dialogue", "portrait %s: opacity %s is not 0 to 255" % [value, opacity])
-	var mirror := parts[3].strip_edges() if parts.size() > 3 else ""
-	if mirror == "mirror":
-		asked["mirror"] = true
-	elif not mirror.is_empty():
-		log.warn(&"dialogue", "portrait %s: %s is not mirror" % [value, mirror])
-	return asked
-
-
-static func _property_pattern() -> RegEx:
-	if _properties == null:
-		_properties = RegEx.create_from_string(
-			"\\[(?:(%s)=([^\\]]*)|(%s))\\]" % ["|".join(PROPERTIES), "|".join(FLAGS)]
-		)
-	return _properties
 
 
 ## The choices as `{"text", "disabled"}`; checks `default` and `cancel`.

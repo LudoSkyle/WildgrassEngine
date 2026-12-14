@@ -50,9 +50,6 @@ One step is left:
   when its holder is grounded (Gravity, Smack Down, an Iron Ball), and a
   Flying type under Gravity or an Iron Ball too. The reference lets them
   hit both; it waits for one change of the types' factors.
-- **A speaker in a battle's message**: a battle's script's line naming
-  its speaker (`[speaker=Palbolsky]`) shows no name; the reference's
-  battle box shows it.
 - **An effect tied to a place**: an effect's stat modifier does not know
   whose stat it is, so a battle's script doubling the player's first
   place's stats (the reference's crowd) doubles its side's, the same in a
