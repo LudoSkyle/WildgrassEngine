@@ -764,6 +764,31 @@ Tests: `tests/studio/battle_words_test.gd::test_a_battle_described_is_played_its
 Why: the reference's arena gives a battle the team the player chose
 (TRN-076).
 
+### SCR-069 In a Studio project, a script describes its foe by hand and caps the battle's levels
+
+`info.add_party(1, party, name, klass, battler, bag, base_money, ai_level,
+victory_text, defeat_text)` describes a trainer (TRN-077):
+- `party`: Pokémon made by `pokemon_from_hash`;
+- `battler`: the picture in `graphics/battlers/`, by its name in any case;
+- `bag`: the items it may use, `{id: count}`;
+- `base_money`: its money per level;
+- `victory_text`: what it says once it won;
+- `defeat_text`: what it says once it lost.
+
+Either text may name a line of Studio's files (`"17, 225 …"`).
+`info.max_level` caps the levels (TRN-078).
+
+- **Given** a description of Marie, her Scizor holding its Mega stone,
+  Mega Glasses in her bag, AI 4, money 255, and a cap of 32, **when** it is
+  played, **then** her name, class and picture are shown. Her Scizor
+  fights at 32 and Mega Evolves. Once the battle is won, her defeat text is
+  said and the party is as before.
+
+Tests: `tests/studio/battle_words_test.gd::test_a_foe_described_by_hand_is_fought_capped_its_words_hers`
+
+Why: the arena's Marie is described in her script, not in Studio's
+trainers.
+
 ### SCR-066 In a Studio project, the battles' background a script names is the engine's
 
 `game_temp.battleback_name = 'back_ice'` is Change Map Settings'

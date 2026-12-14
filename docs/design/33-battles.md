@@ -6,14 +6,12 @@ One step is left:
 
 | # | Step | The sample after it |
 |---|---|---|
-| 11 | **Battle scripts and the level cap**: Palbolsky's script, the arena's level cap (Mega Evolution is built: [Battles](../spec/battles.md#mega-evolution)) | the arena's last battles |
+| 11 | **Battle scripts**: Palbolsky's script (Mega Evolution, the level cap and a trainer described by hand are built: [Battles](../spec/battles.md#mega-evolution), [Trainers](../spec/trainers.md)) | the arena's last battle |
 
-## Step 11: battle scripts and the level cap
+## Step 11: battle scripts
 
 - **Battle scripts**: Palbolsky's script and the hooks it needs.
-- **The arena's level cap** (32): a level-capped battle (Marie) writes
-  nothing back to the party.
-- The sample: the arena's last battles.
+- The sample: the arena's last battle (Palbolsky's) and its reward.
 
 ## Left from steps 1 to 10
 

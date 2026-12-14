@@ -334,6 +334,79 @@ func test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it(
 	assert_array(_world.fake_audio.played).contains(["music xy_trainer_battle 1.0"])
 
 
+func test_a_foe_described_by_hand_is_fought_capped_its_words_hers() -> void:
+	_megamon()
+	var folder := _world.sandbox.root + "graphics/battlers/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(folder + "dp_scientist_f.png")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	var own := _world.make(&"plainmon", [&"tackle"], 100)
+	_world.add_party([own])
+	var before := own.to_data()
+	await _play(
+		(
+			[
+				_script(
+					(
+						"var bi = battle_info_of(0)\n"
+						+ "bi.max_level = 32\n"
+						+ 'var razor = pokemon_from_hash({id = &"megamon", level = 33, '
+						+ 'given_name = "Razor", item = &"megastone", trainer_name = "Marie"})\n'
+						+ 'bi.add_party(1, [razor], "Marie", "Scientist", "dp_scientist_F", '
+						+ '{&"mega_bracelet": 1}, 255, 4, "I predicted you.", "Chaos theory...")\n'
+						+ "game_temp.battle_can_lose = true\n"
+						+ "setup_start_battle(bi)"
+					)
+				),
+			]
+			as Array[WgEventCommand]
+		),
+		_event(),
+		_accepts(80)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var marie: WgTrainer = _battles[0].setup.trainers[0]
+	(
+		assert_array(
+			[marie.name, marie.title, marie.ai, marie.money, marie.won_text, marie.lost_text]
+		)
+		. is_equal(["Marie", "Scientist", 4, 255, "Chaos theory...", "I predicted you."])
+	)
+	assert_object(marie.picture).is_not_null()
+	assert_dict(marie.bag).is_equal({&"mega_bracelet": 1})
+	var razor: WgBattler = _battles[0].sides[1][0]
+	assert_array([razor.level, razor.mega, razor.pokemon.nickname]).is_equal([32, true, "Razor"])
+	assert_int(_battles[0].sides[0][0].level).is_equal(32)
+	assert_dict(own.to_data()).is_equal(before)
+
+
+## Megamon, whose Megastone Mega Evolves it into its form 30, and the Mega
+## Bracelet allowing it.
+func _megamon() -> void:
+	var species := WgSpecies.new()
+	species.id = &"megamon"
+	species.name = "Megamon"
+	for form_id: int in [0, 30]:
+		var form := WgSpeciesForm.new()
+		form.form = form_id
+		form.types.assign([&"normal"])
+		for stat in WgPokemon.STATS:
+			form.base_stats[stat] = 100
+		if form_id == 0:
+			form.evolutions.append(
+				{"species": &"", "form": 30, "conditions": [{"type": "mega", "value": "megastone"}]}
+			)
+		form.female_rate = -1.0
+		species.forms.append(form)
+	_world.species.register(species)
+	for id: StringName in [&"mega_bracelet", &"megastone"]:
+		var item := WgItem.new()
+		item.id = id
+		item.name = String(id).capitalize()
+		item.data = {"allows_mega": id == &"mega_bracelet"}
+		_world.items.register(item)
+
+
 func test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks() -> void:
 	_trainer(13, 5)
 	var event := _event(Vector2i(5, 2))
