@@ -2,7 +2,7 @@
 ## a side for the `battle` config's `wall_turns` (`light_clay_turns` with
 ## a Light Clay), the damage of the moves of its category on that side's
 ## Pokémon times the config's `wall_factor` (`double_wall_factor` in a
-## double battle), unless a critical hit or an Infiltrator's, as the
+## double battle, not a triple), unless a critical hit or an Infiltrator's, as the
 ## reference's. Aurora Veil takes physical and
 ## special moves, but not those Reflect or Light Screen on its side
 ## already takes: they don't add up, as the main games' (the reference's
@@ -36,7 +36,9 @@ func _init(battle: WgBattle, wall: StringName, on_side: int, turns: int) -> void
 	name = wall
 	side = on_side
 	counter = turns
-	_factor = battle.config.double_wall_factor if battle.setup.double else battle.config.wall_factor
+	_factor = (
+		battle.config.double_wall_factor if battle.places() == 2 else battle.config.wall_factor
+	)
 	current_battle = battle
 
 

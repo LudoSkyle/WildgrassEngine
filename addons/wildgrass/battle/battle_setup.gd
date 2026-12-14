@@ -7,6 +7,9 @@ var kind: StringName = &"wild"
 ## Two of each side on the field at once (step 8): a wild double, a
 ## trainer fighting double, two trainers.
 var double := false
+## Three of each side (a triple, as the reference's): `double` then
+## unread.
+var triple := false
 ## The player's Pokémon (side 0), then the foe's (side 1), in party order.
 var sides: Array[Array] = [[], []]
 ## The foe's trainers (step 7; two at step 8): their words, their money;

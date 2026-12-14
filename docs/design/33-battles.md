@@ -12,17 +12,16 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
     side, makes a triple; its scripts start one with a third trainer, and
     a second ally beside the player (variables 37 and 38, read with 8, 35
     and 36 by its trainer battle command).
-  - Its middle place reaches every foe; the side places only the foes in
-    front and next to them (a move hitting one foe, the allies an ally
-    move can help, Ally Switch failing from the middle).
+  - Ally Switch (not in the engine) fails from the middle.
   - A Pokémon may shift to the middle as its action (its "Shift" choice).
     Once a single Pokémon is left on each side, two places apart, both
     move to the middle by themselves at the end of the turn.
   - Its screen draws smaller HP bars, the camera and the throw of a ball
     by place.
-  - Today the engine plays one or two at a time: a third trainer or a
-    second ally is not read, and an imported trainer of kind three fights
-    one at a time.
+  - Today a triple is played in code (`setup.triple`, BTL-128): the
+    screen draws two places, a third trainer or a second ally is not
+    read, an encounter brings two at most, and an imported trainer of
+    kind three fights one at a time.
 
 ## Waiting on moves and effects of other features
 

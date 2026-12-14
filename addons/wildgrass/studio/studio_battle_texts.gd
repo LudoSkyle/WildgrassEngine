@@ -162,6 +162,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.go.little_more": "100018:24",
 	"wg.battle.go.weak": "100018:25",
 	"wg.battle.go.two": "100018:13",
+	"wg.battle.go.three": "100018:14",
 	"wg.battle.come_back.switch": "100018:26",
 	"wg.battle.come_back": "100018:27",
 	"wg.battle.come_back.enough": "100018:28",
@@ -175,6 +176,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.trainer.challenge.two": "100018:10",
 	"wg.battle.trainer.sent_out": "100018:15",
 	"wg.battle.trainer.sent_out.two": "100018:16",
+	"wg.battle.trainer.sent_out.three": "100018:17",
 	"wg.battle.player.sent_out": "100018:18",
 	"wg.battle.trainer.withdrew": "100018:31",
 	"wg.battle.trainer.switch_offer": "100018:21",
@@ -350,13 +352,14 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"TRNAME(0000)": "player", "NUM6(0001)": "money"}
 		elif key.begins_with("wg.battle.trainer."):
 			# French says the class and the name in one code; two trainers
-			# (step 8), the second's after.
+			# (step 8), the second's after; three Pokémon, a triple's.
 			all[key] = {
 				"010E(0000)": "title",
 				"TRNAME(0001)": "name",
 				"019E(0000)": "title name",
 				"PKNICK(0002)": "pokemon",
 				"PKNICK(0003)": "other",
+				"PKNICK(0004)": "third",
 				"010E(0002)": "other_title",
 				"TRNAME(0003)": "other_name",
 				"019E(0002)": "other_title other_name"
@@ -397,6 +400,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.pledge.waiting")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
+		elif key == "wg.battle.go.three":
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other", "PKNICK(0002)": "third"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
 		elif key == "wg.box.sent":

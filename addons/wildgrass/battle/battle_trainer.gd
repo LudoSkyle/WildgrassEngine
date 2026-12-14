@@ -59,22 +59,36 @@ static func bench(battle: WgBattle, battler: WgBattler) -> Array[WgBattler]:
 	return found
 
 
-## The first of `side` able to fight, not out: with two trainers on the
-## side (step 8), the first of the one whose place is `position`; null
-## with none.
+## The first of `side` able to fight, not out, of the trainer whose place
+## is `position` (`owner_of()`); null with none.
 static func first_able(battle: WgBattle, side: int, position: int) -> WgBattler:
-	var split := battle.sides[side].any(
-		func(battler: WgBattler) -> bool: return battler.trainer_index > 0
-	)
+	var owner := owner_of(battle, side, position)
 	for battler: WgBattler in battle.sides[side]:
 		if (
-			(not split or battler.trainer_index == position)
+			battler.trainer_index == owner
 			and battler.is_alive()
 			and not battler.on_field()
 			and not battler.pokemon.is_egg()
 		):
 			return battler
 	return null
+
+
+## The trainer whose Pokémon stands at `position` of `side`, as the
+## reference deals its places: each trainer's Pokémon in turn, by party
+## order (two trainers in a double, one place each; a triple beside an
+## ally, the player's at the ends, the ally's in the middle); the first
+## with none.
+static func owner_of(battle: WgBattle, side: int, position: int) -> int:
+	var parties: Dictionary[int, int] = {}
+	for battler: WgBattler in battle.sides[side]:
+		parties[battler.trainer_index] = parties.get(battler.trainer_index, 0) + 1
+	var dealt: Array[int] = []
+	for round: int in parties.values().max() if not parties.is_empty() else 0:
+		for index: int in parties:
+			if round < parties[index]:
+				dealt.append(index)
+	return dealt[position] if position < dealt.size() else 0
 
 
 ## Before its first Pokémon comes: its picture in, "You are challenged by
@@ -104,24 +118,49 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 		battle.say("wg.wild.appeared", {"name": _species(battler)})
 
 
-## The foes `sent` came as the battle starts: one alone as `came()`; two
-## (a double, step 8) in one line, "{title} {name} sent out {pokemon} and
-## {other}!", or "A wild {name} and {other} appeared!"; two trainers', each
-## its own as `came()`, one under the other, as the reference's.
+## The foes `sent` came as the battle starts, as the reference's: wild,
+## one alone as `came()`, two or three in one line ("A wild {name} and
+## {other} appeared!"); a trainer's, one line each, its own in it: one as
+## `came()`, two or three, "{title} {name} sent out {pokemon} and
+## {other}!" (step 8), one line under the other.
 static func came_all(battle: WgBattle, sent: Array[WgBattler]) -> void:
-	if sent.size() == 1 or battle.setup.trainers.size() > 1:
-		for index in sent.size():
-			came(battle, sent[index], true)
-			_joined(battle, index)
+	if not has_trainer(battle):
+		if sent.size() == 1:
+			came(battle, sent[0], true)
+			return
+		var names: Array[String] = []
+		for each in sent:
+			names.append(_species(each))
+		var wild := ["wg.wild.appeared.two", "wg.wild.appeared.three"]
+		battle.say(wild[mini(sent.size(), 3) - 2], _listed(names, "name"))
 		return
-	var trainer := trainer_of(battle, sent[0])
-	if trainer != null:
-		var values := _who(trainer)
-		values["pokemon"] = sent[0].name()
-		values["other"] = sent[1].name()
-		battle.say("wg.battle.trainer.sent_out.two", values)
-	else:
-		battle.say("wg.wild.appeared.two", {"name": _species(sent[0]), "other": _species(sent[1])})
+	var line := 0
+	for index in battle.setup.trainers.size():
+		var own := sent.filter(func(each: WgBattler) -> bool: return each.trainer_index == index)
+		if own.is_empty():
+			continue
+		var names: Array[String] = []
+		for each: WgBattler in own:
+			names.append(each.name())
+		var values := _who(trainer_of(battle, own[0]))
+		values.merge(_listed(names, "pokemon"))
+		var said := [
+			"wg.battle.trainer.sent_out",
+			"wg.battle.trainer.sent_out.two",
+			"wg.battle.trainer.sent_out.three"
+		]
+		battle.say(said[mini(own.size(), 3) - 1], values)
+		_joined(battle, line)
+		line += 1
+
+
+## The words' values of `names`: the first `first`, then `other` and
+## `third`.
+static func _listed(names: Array[String], first: String) -> Dictionary:
+	var values := {first: names[0]}
+	for index in range(1, mini(names.size(), 3)):
+		values[["", "other", "third"][index]] = names[index]
+	return values
 
 
 ## The name of `battler`'s species.
@@ -159,7 +198,7 @@ static func asks_switch(battle: WgBattle) -> bool:
 	var own := battle.active(0)
 	if (
 		not has_trainer(battle)
-		or battle.setup.double
+		or battle.places() > 1
 		or not battle.setup.offers_switch
 		or own == null
 		or not own.is_alive()

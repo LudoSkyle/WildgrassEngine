@@ -19,14 +19,14 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 ## True if it may work this turn.
 func usable(battle: WgBattle, user: WgBattler) -> bool:
-	if not battle.setup.double:
+	if battle.places() < 2:
 		return false
 	var last := -1
 	for other in battle.fighting():
 		last = maxi(last, other.attack_order)
 	if user.attack_order == last:
 		return false
-	for ally in _BattleTargets.allies_of(battle, user):
+	for ally in _BattleTargets.near(user, _BattleTargets.allies_of(battle, user)):
 		if ally.effect(&"center_of_attention") != null:
 			return false
 	return true

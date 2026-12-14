@@ -366,6 +366,9 @@ msgstr "A wild {name} appeared!"
 msgid "wg.wild.appeared.two"
 msgstr "A wild {name} and {other} appeared!"
 
+msgid "wg.wild.appeared.three"
+msgstr "A wild {name}, {other} and {third} appeared!"
+
 msgid "wg.weather.clear"
 msgstr "Clear"
 
@@ -996,6 +999,9 @@ msgstr "Go! {pokemon}!"
 msgid "wg.battle.go.two"
 msgstr "Go! {pokemon} and {other}!"
 
+msgid "wg.battle.go.three"
+msgstr "Go! {pokemon}, {other}, and {third}!"
+
 msgid "wg.battle.come_back"
 msgstr "{pokemon}, come back!"
 
@@ -1121,6 +1127,9 @@ msgstr "{title} {name} sent out {pokemon}!"
 
 msgid "wg.battle.trainer.sent_out.two"
 msgstr "{title} {name} sent out {pokemon} and {other}!"
+
+msgid "wg.battle.trainer.sent_out.three"
+msgstr "{title} {name} sent out {pokemon}, {other}, and {third}!"
 
 msgid "wg.battle.player.sent_out"
 msgstr "{player} sent out {pokemon}!"

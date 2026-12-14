@@ -1966,6 +1966,67 @@ Why: Better than the reference: a ball refused in a locked zone is said
 in the bag, which stays open, as the other refusals of a ball, rather
 than closing the bag and giving the ball back.
 
+### BTL-128 A triple puts three of each side on the field, a move on one next to it reaching the places next to its user
+
+The setup's `triple`: three of each side, places 0 to 2 (`places()` 3).
+Two places are next to each other one apart at most, on either side: the
+middle reaches every place, an end not the far end. As the reference's
+targets:
+- a move on one or all next to it (`adjacent_foe`, `adjacent_pokemon`,
+  their `adjacent_all_` kinds, `user_or_adjacent_ally`) reaches the
+  places next to its user; one on every foe, a random foe, any other, or
+  every Pokémon reaches all of them; `adjacent_ally`, every ally;
+- a target that fell leaves the move to the one next to its place on its
+  side (the lower place first), else any of that side it may reach; none
+  there, the move has none;
+- Follow Me draws only the moves of the foes next to its user, and fails
+  only when an ally next to it used it this turn; Helping Hand works;
+- a wall cuts the damage by the single battle's `wall_factor`;
+- the AI aims a move on one at a place it reaches.
+
+Three come out in one line each side: "A wild {name}, {other} and {third}
+appeared!", "Go! {pokemon}, {other}, and {third}!"; a trainer's three,
+"{title} {name} sent out {pokemon}, {other}, and {third}!". Beside an ally
+or against two trainers, the places are dealt to each trainer's Pokémon
+in turn: the player's at the ends, the ally's in the middle; each foe
+trainer says its own in one line.
+
+- **Given** a wild triple, **when** it starts, **then** the three foes,
+  "A wild Flamon, Aquamon and Icemon appeared!", the player's three, "Go!
+  Plainmon, Leafmon, and Birdmon!"; the third at place 2.
+- **Given** each kind of move on one, **when** the player at each place
+  chooses it, **then** the places next to it are offered (the far end
+  never for an end), every ally for `adjacent_ally`.
+- **Given** Surf from an end, **when** used, **then** it reaches the two
+  foes and the ally next to it; a move on every foe, all three.
+- **Given** the middle foe fallen, **when** a move aimed at it is used
+  from the middle, **then** the foe at place 0 is hit; from an end with
+  the two next to it fallen, none.
+- **Given** a foe at the far end as the center of attention, **when** the
+  player's end aims at the foe before it, **then** it is not drawn.
+- **Given** a trainer of three, **when** the battle starts, **then** "Triplets
+  Mia sent out Flamon, Aquamon, and Icemon!"; won, the money of three
+  places.
+- **Given** an ally beside the player, **when** a triple starts, **then**
+  the player's first two at the ends, the ally's first in the middle.
+
+Tests: `tests/battle/triple_battle_test.gd::test_three_of_each_side_come_each_side_in_one_line`,
+`tests/battle/triple_battle_test.gd::test_a_move_on_one_next_to_it_is_offered_the_places_next_to_its_user`,
+`tests/battle/triple_battle_test.gd::test_a_move_on_several_reaches_those_next_to_its_user_or_all`,
+`tests/battle/triple_battle_test.gd::test_a_fallen_target_gives_way_to_the_one_next_to_its_place_then_any_in_reach`,
+`tests/battle/triple_battle_test.gd::test_the_center_of_attention_draws_only_the_moves_of_those_next_to_it`,
+`tests/battle/triple_battle_test.gd::test_follow_me_and_helping_hand_work_in_a_triple_follow_me_once_beside`,
+`tests/battle/triple_battle_test.gd::test_a_wall_in_a_triple_by_the_single_battle_s_factor_as_the_reference`,
+`tests/battle/triple_battle_test.gd::test_a_foe_at_an_end_aims_only_at_the_places_next_to_it`,
+`tests/battle/triple_battle_test.gd::test_a_trainer_sends_three_in_one_line_and_wins_three_places_money`,
+`tests/battle/triple_battle_test.gd::test_beside_an_ally_the_places_are_dealt_in_turn_its_own_in_the_middle`,
+`tests/studio/triple_words_test.gd::test_a_triple_s_words_are_studio_s_lines`
+
+Why: the reference's triple: its places next to each other one apart,
+its targets, its fallback to the place next to the one aimed at, its
+places dealt to each trainer in turn, its wall at a single battle's
+factor outside a double, its lines for three.
+
 ### BTL-108 A battle's result turns its story flag on and the others off
 
 The `battle` config's `result_flags`: a flag for each result (`won`,

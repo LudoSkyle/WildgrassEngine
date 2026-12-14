@@ -398,8 +398,8 @@ const _SKY_REACHING: Array[String] = [
 @export var wall_turns := 5
 @export var light_clay_turns := 8
 ## The damage on a side behind a wall, times this (the reference: 0.5 in
-## a single battle); in a double battle, times `double_wall_factor` (the
-## reference: 2/3).
+## a single battle and a triple); in a double battle, times
+## `double_wall_factor` (the reference: 2/3).
 @export var wall_factor := 0.5
 @export var double_wall_factor := 2.0 / 3.0
 ## Mud Sport and Water Sport: their turns, counting the turn they are
