@@ -56,6 +56,7 @@ What commands cannot say, a script says. A script is GDScript written in the Ins
 | `player` | the player (`Wildgrass.maps.traveller`) |
 | `moving` | in a route step's script: the walker that moves; null in a list |
 | `character(number)` | a character as commands name them: -1 the player, 0 this event, else an event of its map |
+| `event_titled(title)` | the first event, by number, of its map whose `title` is `title`, erased or not; null if none |
 | `memory` | a `Dictionary` kept for the whole list |
 | `party`, `trainer` | `Wildgrass.party`, `Wildgrass.trainer` |
 | `engine` | the `Wildgrass` autoload: every service, for what has no word |
