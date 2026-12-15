@@ -7,6 +7,7 @@ This page covers growing: experience and levels (`WgExperience`, the level limit
 A Pokémon's level follows its experience along its form's curve (`growth_rate`), up to the **level limit**. `Wildgrass.party` grows, teaches and evolves the party's Pokémon, each step on its screen with its words:
 
 - `grow(pokemon, levels)`: for each level, the `level_up` sound, "{pokemon} grew to Lv. {level}!", the `level_up` window with each stat as "new (+gain)" until confirmed, then that level's moves taught; then, gained or not, whether it evolves by level (the player may cancel). It stops at the level limit.
+- `give_experience(pokemon, amount)`: gives that much experience a level at a time, as an `experience` item does: for each level, the `level_up` sound, "{pokemon} grew to Lv. {level}!" (`wg.party.grew_by_experience`), no stats window, that level's moves taught, then whether it evolves by level; evolved, it goes on growing. What goes past the level limit is lost.
 - `teach(pokemon, move)`: learnt at once with fewer than four moves; else the player is asked which to forget on the `move_teaching` screen, or gives up.
 - `evolve(pokemon, evolution)`: the `evolution` screen; cancel stops it unless forced. Evolved: its new species and form, its ability by index, the HP it had lost still lost; the held item that made it evolve is used up; caught in the Pokédex; its level's moves and its evolution moves taught.
 - **The engine calls them itself**: after a battle won (experience, EVs, levels, then evolutions), and for a Rare Candy, a TM or an evolution stone used from the bag (see [Make an item usable](Make-an-item-usable)). Call them for what your game adds.
@@ -21,7 +22,7 @@ A Pokémon's level follows its experience along its form's curve (`growth_rate`)
 | Moves never forgotten, Everstone, evolution rules | `res://config/party.json` or `.tres` | `WgPartyConfig` |
 | Your own evolution checks | e.g. `res://scripts/evolution_checks.gd` | a script named by the party config's `evolution_checks` |
 | Their sounds | `res://config/audio.json` | roles `level_up` (a jingle), `evolve` and `evolved` (music), `buzzer` |
-| Their words | your translations | `wg.party.grew`, `wg.level_up.*`, `wg.teach.*`, `wg.evolution.*` |
+| Their words | your translations | `wg.party.grew`, `wg.party.grew_by_experience`, `wg.level_up.*`, `wg.teach.*`, `wg.evolution.*` |
 
 ## Steps
 
@@ -163,7 +164,7 @@ func wears_scarf(pokemon: WgPokemon, _party: WgPartyService) -> bool:
 | `move_teaching` | `res://addons/wildgrass/party/move_teaching_screen.tscn` (`WgMoveTeachingScreen`) | `{pokemon, move}`; `choose()` returns the index of a known move, -1 for the new one or cancel; `mark(index)`, `refuse()`; signal `chosen(index)` |
 | `evolution` | `res://addons/wildgrass/party/evolution_screen.tscn` (`WgEvolutionScreen`) | `{pokemon, into, into_form, forced, background}`; `run()` plays it and returns true once evolved; signal `ended(evolved)` |
 
-Each is set by the project setting of its id: *wildgrass/screens/level_up*, *wildgrass/screens/move_teaching*, *wildgrass/screens/evolution* (see [Replace a screen](Replace-a-screen)). With no `evolution` screen, a Pokémon evolves at once. The level-up window's stat words are its `stat_texts` (`wg.level_up.hp` …); the evolution's messages are `evolving_text`, `stopped_text`, `evolved_text`. The messages of growing and teaching are keys held by `Wildgrass.party`: `grew_text` (`wg.party.grew`), `learned_text`, `wants_text`, `which_text`, `forget_text`, `forgot_text`, `give_up_text`, `did_not_text` (`wg.teach.*`); set one to another key to change it.
+Each is set by the project setting of its id: *wildgrass/screens/level_up*, *wildgrass/screens/move_teaching*, *wildgrass/screens/evolution* (see [Replace a screen](Replace-a-screen)). With no `evolution` screen, a Pokémon evolves at once. The level-up window's stat words are its `stat_texts` (`wg.level_up.hp` …); the evolution's messages are `evolving_text`, `stopped_text`, `evolved_text`. The messages of growing and teaching are keys held by `Wildgrass.party`: `grew_text` (`wg.party.grew`), `grew_by_experience_text` (`wg.party.grew_by_experience`), `learned_text`, `wants_text`, `which_text`, `forget_text`, `forgot_text`, `give_up_text`, `did_not_text` (`wg.teach.*`); set one to another key to change it.
 
 ## See also
 

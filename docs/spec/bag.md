@@ -336,9 +336,9 @@ Tests: `tests/party/item_use_test.gd::test_a_tm_teaches_its_move_to_one_that_lea
 `tests/party/item_use_test.gd::test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left`,
 `tests/party/item_use_test.gd::test_rare_candies_ask_how_many_and_grow_as_many_levels`
 
-### BAG-025 In a Studio project, an item of a kind the engine lacks says it would have no effect
+### BAG-025 An Exp. Candy gives its experience through the party
 
-See STU-061.
+See PKM-092 and STU-061.
 
 ## The bag screen
 
