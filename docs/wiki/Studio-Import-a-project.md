@@ -104,6 +104,8 @@ Rules:
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
 | `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `config/particles.json` | the set of particles named by variable 9, `terrain_N` ([Show an emotion](Show-an-emotion)) |
+| `config/reflections.json` | the reflections drawn under the tiles, off on the maps entered while switch 51 is on ([Add life to a map](Add-life-to-a-map)) |
 | `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
 | `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
 | `config/berries.json` | the berry trees' sheets |
@@ -154,7 +156,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `landing_particle` | String | `water_dust` on the pond, the sea and the four rapids; the `dust` of `config/movement.json` elsewhere |
 | `particles` | String | `terrain_N` for terrain tag N: the particles Studio gives that terrain, written in `res://particles/terrain_N/` |
 
-An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
+An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
 
 Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
 

@@ -161,6 +161,8 @@ const INVISIBLE := "invisible_"
 ## shown by no sprite neither.
 const PARTICLE_OFF := "[particle=off]"
 const SPRITE_OFF := "[sprite=off]"
+## An event that shows its reflection; one without has none.
+const REFLECTION_ON := "[reflection=on]"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
@@ -499,6 +501,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	# the reference's, never planted, shows nothing and is stepped on.
 	node.invisible_blocker = name.contains(INVISIBLE) or is_berry_tree(event)
 	node.ground_particles = not (name.contains(PARTICLE_OFF) or name.contains(SPRITE_OFF))
+	node.reflects = name.contains(REFLECTION_ON)
 	var given: Array = event.get("pages", [])
 	var pages: Array[WgEventPage] = []
 	for page: Dictionary in given:

@@ -200,6 +200,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	ride.changed.connect(followers.put_back.unbind(1))
 	player_look.ride = ride
 	reflections = make(&"reflections", WgReflectionsService, [config, walkers, tiles])
+	reflections.story = story
 	var audio_host := Node.new()
 	audio_host.name = "Audio"
 	parent.add_child(audio_host)

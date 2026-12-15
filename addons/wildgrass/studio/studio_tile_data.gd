@@ -3,6 +3,14 @@
 ## `terrain_tag.tsx` gives its tile, and the data layers the TileSet carries.
 extends RefCounted
 
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+
+## Variable 9 names the terrain whose particles are read where the ground
+## names none, before terrain 0's.
+const PARTICLES := {"set_value": "variable_9", "set_format": "terrain_%d"}
+## The reference's reflections: under the tiles, seen through the water's
+## clear pixels; switch 51 turns them off on the maps entered while it is on.
+const REFLECTIONS := {"style": "under_tiles", "off_condition": "switch_51"}
 ## A system tag is this plus its tile in `systemtags.tsx`.
 const TAG_BASE := 384
 ## System tags by number: their name, given as data `system_tag`.
@@ -178,6 +186,12 @@ const DATA: Dictionary[String, int] = {
 	"landing_particle": TYPE_STRING,
 	"particles": TYPE_STRING,
 }
+
+
+## Gives `registry` the reference's particles and reflections configs.
+static func add_configs(registry: _ConfigRegistry) -> void:
+	registry.add_source(&"particles", func() -> Dictionary: return PARTICLES.duplicate())
+	registry.add_source(&"reflections", func() -> Dictionary: return REFLECTIONS.duplicate())
 
 
 ## Gives each tile of `systemtags.tsx`'s source its tag's data; setting it
