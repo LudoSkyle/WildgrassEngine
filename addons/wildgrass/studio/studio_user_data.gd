@@ -20,7 +20,8 @@ func _init(events: WgEventsService) -> void:
 ## What `key` keeps: a number, a text, true for a flag, a Pokémon as Studio's
 ## scripts see it, null if nothing (a flag kept false reads null too, false
 ## alike in a test). A Pokémon is the party's one of the same code if there
-## is one, else a copy of the one kept: keep it again to keep a change.
+## is one, else the roaming one, else a copy of the one kept: keep it again
+## to keep a change.
 func value(key: String) -> Variant:
 	var events: WgEventsService = _events.get_ref()
 	var story := events.story
@@ -60,8 +61,8 @@ func set_value(key: String, kept: Variant) -> void:
 	story.set_value(named, kept if data == null and kind != TYPE_BOOL else null)
 
 
-## The party's Pokémon of the kept one's code, else the kept one made again;
-## null if the text holds none.
+## The party's Pokémon of the kept one's code, else the roaming one, else
+## the kept one made again; null if the text holds none.
 func _pokemon(events: WgEventsService, text: String) -> WgPokemon:
 	var data: Variant = JSON.parse_string(text)
 	if not data is Dictionary:
@@ -71,6 +72,29 @@ func _pokemon(events: WgEventsService, text: String) -> WgPokemon:
 		for member in events.party.all():
 			if member.code == made.code:
 				return member
+	var roaming: WgRoamer = (
+		events.encounters.roaming.find(made) if events.encounters != null else null
+	)
+	if roaming != null:
+		return roaming.pokemon
 	if events.pokemon != null:
 		events.pokemon.bind(made)
 	return made
+
+
+## A battle against `roamer` is over (the roaming Pokémon's `fought`): each
+## Pokémon kept of its code keeps it as the battle left it, as the
+## reference's, whose `$user_data` holds the roaming Pokémon itself; so a
+## fainted one, roaming no more, still reads fainted.
+func keep_roamer(roamer: WgRoamer, _result: StringName) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events == null:
+		return
+	var story := events.story
+	var values: Dictionary = story.state().get("values", {})
+	for value_name: String in values:
+		if not value_name.begins_with(POKEMON_PREFIX):
+			continue
+		var data: Variant = JSON.parse_string(str(values[value_name]))
+		if data is Dictionary and int((data as Dictionary).get("code", -1)) == roamer.pokemon.code:
+			story.set_value(StringName(value_name), JSON.stringify(roamer.pokemon.to_data()))
