@@ -375,18 +375,21 @@ func turn(direction: Vector2i) -> void:
 	_face(direction)
 
 
-## Faces `target`'s cell, along the axis it is furthest on.
+## Faces `target`'s cell (`direction_toward()`); on the walker's own cell,
+## stays as it is.
 func turn_toward(target: Node2D) -> void:
-	var offset := walkers.tiles.cell_of(target.global_position) - _cell
-	if offset == Vector2i.ZERO:
-		return
-	turn(
-		(
-			Vector2i(signi(offset.x), 0)
-			if absi(offset.x) >= absi(offset.y)
-			else Vector2i(0, signi(offset.y))
-		)
-	)
+	var way := direction_toward(walkers.tiles.cell_of(target.global_position))
+	if way != Vector2i.ZERO:
+		turn(way)
+
+
+## The way toward `cell`, along the axis it is furthest on, the vertical on
+## a tie, as the reference; ZERO on the walker's own cell.
+func direction_toward(cell: Vector2i) -> Vector2i:
+	var offset := cell - _cell
+	if absi(offset.x) > absi(offset.y):
+		return Vector2i(signi(offset.x), 0)
+	return Vector2i(0, signi(offset.y))
 
 
 ## Its ground line below its origin, in pixels: `ground_offset`, or half the

@@ -565,10 +565,24 @@ Tests: `tests/walking/scripted_walk_test.gd::test_walk_to_gives_up_without_a_pat
 
 ### MVE-050 `turn_toward` faces along the axis the other is furthest on
 
-- **Given** someone three cells right and one up, **when** a walker turns
-  toward them, **then** it faces right.
+The vertical on a tie, as the reference; on the walker's own cell, it
+stays as it is. A move route's turn toward the player, or away from it,
+goes the same way (`direction_toward`).
 
-Tests: `tests/walking/scripted_walk_test.gd::test_turn_toward_faces_along_the_longer_axis`
+- **Given** someone three cells right and one up, then four left on its
+  row, **when** a walker turns toward them, **then** it faces right, then
+  left.
+- **Given** someone three cells left and three up, then three right and
+  three down, **when** a walker turns toward them, **then** it faces up,
+  then down; on its own cell, it stays facing down, nothing logged.
+
+- **Given** events three left and three up of the player, and four left
+  and one up, **when** a route turns them toward the player, then away,
+  **then** they face down and right, then up and left; one on the
+  player's cell stays as it was, nothing logged.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_turn_toward_faces_along_the_longer_axis`,
+`tests/events/moves_test.gd::test_a_route_turns_toward_the_player_or_away_the_vertical_on_a_tie`
 
 ## Talking
 
