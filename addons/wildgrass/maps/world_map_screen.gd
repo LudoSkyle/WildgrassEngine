@@ -4,7 +4,8 @@
 ## species lives on best and its cells; "Unknown Zone" with none there.
 ## Mode `view` (the town map) marks every roaming Pokémon spotted and shows
 ## each one's zone, its icon on one of the zone's cells drawn at random, and
-## a script's markers.
+## a script's markers; on the player's world map, or on argument
+## `world_map` when there is one by that id.
 ##
 ## The directions move the cursor a cell, within the map; `zoom_action`
 ## halves the map, `next_map_action` goes to the next world map visited.
@@ -99,6 +100,9 @@ func _on_open(args: Dictionary) -> void:
 			services.encounters.roaming.spot()
 		var shown := zones.player_world_map()
 		id = shown.id if shown != null else &""
+		var asked := StringName(str(args.get("world_map", "")))
+		if not asked.is_empty() and zones.world_map(asked) != null:
+			id = asked
 	show_map(id)
 
 

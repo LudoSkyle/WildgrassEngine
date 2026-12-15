@@ -2,7 +2,8 @@
 ## maps (`Data/Studio/worldmaps/`), read the first time they are asked for:
 ## sources of the zones service. A zone's name is its line of the zone
 ## names' texts, its banner `panel_<panelId>` (none for panel 0); its maps,
-## world maps and the world maps' cells, numbers in Studio, by their ids.
+## world maps and the world maps' cells, numbers in Studio, by their ids;
+## a world map keeps its number for Studio's scripts (`number_of`).
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
@@ -14,6 +15,8 @@ const MAPS := "Studio/maps/"
 ## A world map's picture, in Studio's interface pictures.
 const PICTURES := "interface/"
 const NAME_TEXTS := 100010
+## The meta keeping a world map's number in Studio.
+const NUMBER := &"studio_number"
 ## The weather a zone forces (`forcedWeather`), by Studio's number.
 const WEATHERS: Array[StringName] = [&"none", &"rain", &"sunny", &"sandstorm", &"snow", &"fog"]
 
@@ -92,6 +95,7 @@ func read_world_map(id: StringName) -> WgWorldMap:
 	var data := _world_map_records[id]
 	var world_map := WgWorldMap.new()
 	world_map.id = id
+	world_map.set_meta(NUMBER, int(data["id"]))
 	var region: Dictionary = data.get("regionName") if data.get("regionName") is Dictionary else {}
 	var file := int(region.get("csvFileId", 0))
 	world_map.name = (
@@ -109,6 +113,11 @@ func read_world_map(id: StringName) -> WgWorldMap:
 			var number := int(cells[x]) if x < cells.size() and cells[x] is float else -1
 			world_map.grid.append(_zone_ids.get(number, &""))
 	return world_map
+
+
+## Studio's number of `world_map`; -1 if none.
+static func number_of(world_map: WgWorldMap) -> int:
+	return int(world_map.get_meta(NUMBER, -1)) if world_map != null else -1
 
 
 ## The ids of the project's world maps.

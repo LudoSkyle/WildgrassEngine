@@ -10,16 +10,15 @@ One screen, `world_map`, with two modes:
   game's menu entry. It shows where the player stands.
 
 Fly's mode (`fly`) is left for later; the screen keeps room for it. The
-engine's screen is built (MVE-109..114, DEX-046). Studio's look still greys
-the Pokédex entry's habitat key (SSC-054), and the Town Map item closes the
-bag and logs `world_map` as a missing word.
+engine's screen is built (MVE-109..114, MVE-116, DEX-046), and Studio's words
+(STU-125..129): the Town Map item opens it. Studio's look still greys the
+Pokédex entry's habitat key (SSC-054).
 
-Two pull requests remain, in this order:
+One pull request remains:
 
 | # | Piece | What it brings |
 |---|---|---|
 | 3 | **Studio's look** | `WgStudioWorldMapScreen`, exact to the reference; SSC-054's key no longer greyed |
-| 4 | **Studio's words** | `world_map(:view)` and the world map's script words; the Town Map item works |
 
 ## What the reference does
 
@@ -77,16 +76,6 @@ Two pull requests remain, in this order:
   copied by the importer.
 - **SSC-054** changes: the habitat key is shown like the others.
 
-### Piece 4: Studio's words
-
-- In a new file next to `studio_script_context.gd` (which is at 939/1000
-  lines):
-  - `world_map(:view)` opens the screen in view mode (`:fly`, for now,
-    logs once and opens view);
-  - `$env.set_worldmap_position(x, y, id)`, `$env.reset_worldmap_position`;
-  - the markers' words.
-- **The Town Map item's** common event then works.
-
 ## Where the reference is wrong, and what we do
 
 - **Hidden buttons stay clickable in the Dex.** The Pokédex's hidden key
@@ -131,10 +120,8 @@ Two pull requests remain, in this order:
 - Studio's look: every place and timing (the cursor's 5 frames and 30-frame
   blink, the 202-frame pulse, the scrolling and centring with Ruby's floor
   division).
-- Studio's import of the Sample's world maps.
 
 ## Docs
 
-- Spec pages: Pokédex, Studio screens, Studio.
-- Wiki: Set up zones, Set up the Pokédex, a new page for the world map,
-  Draw screens as Studio, and Write scripts by hand.
+- Spec page: Studio screens (SSC-054 and the look's).
+- Wiki: Draw screens as Studio.

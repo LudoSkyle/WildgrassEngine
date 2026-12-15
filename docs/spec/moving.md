@@ -1279,6 +1279,17 @@ a habitat; a marker without its picture is left out.
 Tests: `tests/maps/world_map_screen_test.gd::test_the_town_map_spots_every_roamer_and_shows_each_one_s_zone_and_icon`,
 `tests/maps/world_map_screen_test.gd::test_the_town_map_shows_a_script_s_markers_the_species_habitat_does_not`
 
+### MVE-116 The town map opens on the world map asked, else the player's
+
+Argument `world_map`: a script's (STU-126); an id no world map has shows
+the player's.
+
+- **Given** the player in the cave, on the south, **when** the town map
+  opens asked the north, **then** it shows the north; asked a world map
+  that is not, the south.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_the_town_map_opens_on_the_world_map_asked_else_the_player_s`
+
 ### MVE-114 A wrong mode, or a habitat without a species, closes at once
 
 - **Given** the mode `fly`, **when** the world map opens, **then** it
