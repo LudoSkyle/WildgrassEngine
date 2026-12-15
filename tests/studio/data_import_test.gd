@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
+const StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 
 var _world: World
 var _importer: StudioData
@@ -826,6 +827,8 @@ func test_world_maps_become_the_game_s_their_names_keyed_their_pictures_copied()
 	# A picture Studio has not: none.
 	var other := load(_world.sandbox.root + "world_maps/worldmap_1.tres") as WgWorldMap
 	assert_str(other.image_path).is_empty()
+	# Each keeps its number for Studio's scripts.
+	assert_array([StudioZones.number_of(island), StudioZones.number_of(other)]).is_equal([0, 1])
 	_importer.write_translations()
 	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")).contains(
 		"world_map.worldmap_0.name,the Isle of Making,L'Île du Making"

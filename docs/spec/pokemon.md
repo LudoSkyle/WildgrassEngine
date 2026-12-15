@@ -1021,7 +1021,8 @@ Tests: `tests/studio/zones_test.gd::test_a_studio_zone_s_maps_world_maps_cell_an
 
 Its files are read in order, as the reference: `worldmap_0.json` wins over
 `0.json`. A cell's number no zone has is no zone; its name is the region's
-text; imported, its picture is copied and its name keyed.
+text; imported, its picture is copied, its name keyed and its number in
+Studio kept, for Studio's scripts (STU-126).
 
 - **Given** `0.json` and `worldmap_0.json` both `worldmap_0`, **when** it
   is read, **then** it is the second's.
