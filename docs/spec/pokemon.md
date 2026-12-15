@@ -1005,3 +1005,26 @@ its name a key.
 Tests: `tests/studio/zones_test.gd::test_a_studio_zone_is_named_by_its_line_with_its_panel_as_banner`,
 `tests/studio/zones_test.gd::test_a_broken_zone_file_is_logged_once`,
 `tests/studio/data_import_test.gd::test_zones_become_the_game_s_their_names_keyed`
+
+### PKM-093 A Studio zone's maps, world maps, cell and wild groups are the engine's, by their ids
+
+A number Studio has no map or world map for is left out; no position, no
+cell.
+
+- **Given** Studio's zone on maps 20 and 99, world maps 1, 0 and 5,
+  **when** it is read, **then** its maps `map020`, its world maps
+  `worldmap_1` and `worldmap_0`.
+
+Tests: `tests/studio/zones_test.gd::test_a_studio_zone_s_maps_world_maps_cell_and_groups_by_their_ids`
+
+### PKM-094 A Studio world map: the later file of its id wins, its cells the zones' ids
+
+Its files are read in order, as the reference: `worldmap_0.json` wins over
+`0.json`. A cell's number no zone has is no zone; its name is the region's
+text; imported, its picture is copied and its name keyed.
+
+- **Given** `0.json` and `worldmap_0.json` both `worldmap_0`, **when** it
+  is read, **then** it is the second's.
+
+Tests: `tests/studio/zones_test.gd::test_a_studio_world_map_the_later_file_of_its_id_winning_its_cells_zones`,
+`tests/studio/data_import_test.gd::test_world_maps_become_the_game_s_their_names_keyed_their_pictures_copied`

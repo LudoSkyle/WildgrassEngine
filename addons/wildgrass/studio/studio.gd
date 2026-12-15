@@ -637,6 +637,7 @@ func install(services: WgServices) -> void:
 	services.pokedex.add_source(_species.read_dex, _species.dex_ids)
 	services.encounters.add_source(_encounters.read, _encounters.ids)
 	services.zones.add_source(_zones.read, _zones.ids)
+	services.zones.add_world_map_source(_zones.read_world_map, _zones.world_map_ids)
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
 	if services.battles != null:
 		services.battles.trainers.add_source(_trainers.read_in_place, _trainers.ids)

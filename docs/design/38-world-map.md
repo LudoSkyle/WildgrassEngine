@@ -18,37 +18,11 @@ Four pull requests, in this order:
 
 | # | Piece | What it brings |
 |---|---|---|
-| 1 | **Data** | world maps imported; a zone's world maps, cell, maps and wild groups; the zones visited and the world maps visited, saved |
 | 2 | **The screen** | `WgWorldMapScreen` in both modes, in Godot's default theme; the Pokédex entry's `habitat` key |
 | 3 | **Studio's look** | `WgStudioWorldMapScreen`, exact to the reference; SSC-054's key no longer greyed |
 | 4 | **Studio's words** | `world_map(:view)` and the world map's script words; the Town Map item works |
 
 ## What the reference does
-
-### Its data
-
-- **A world map**: `id`, `db_symbol`, `image` (under
-  `graphics/interface`), `grid[y][x]` (a zone id, or -1 for none), and
-  `region_name` (a text).
-- **A zone**: its `maps`, its `worldmaps` (ids), its `position` (a cell,
-  optional), its `warp`, its `wild_groups`.
-- **The game state**: the zones visited, the world maps visited, the
-  current zone, and the master zone (the last one entered with a panel).
-  On entering a zone, it is marked visited, and so is its first world map,
-  which becomes the player's.
-- **The map shown for the player**: the world map a script set, else the
-  zone's first world map, else 0.
-- **The player's cell**: the cell a script set, else the master zone's (or
-  else the current zone's) `position`, else the first cell of the grid
-  holding that zone, scanning row by row. On a world map other than the
-  player's, there is no marker and the cursor starts at (0, 0).
-- **The map shown for a species**: the world maps of every zone whose wild
-  groups hold the species. The most frequent one wins; on a tie, the first
-  one seen. With none, the player's map is shown.
-- **A species' cells**: every cell of a zone whose groups hold the species
-  (no filter on form, tool, time or condition), and every cell of a zone
-  where a roaming Pokémon of the species stands. A roamer found this way is
-  marked spotted.
 
 ### The screen (320 × 240)
 
@@ -96,35 +70,6 @@ Four pull requests, in this order:
   - a script's own markers (`worldmap/icons/<name>`) stand at their cells.
 
 ## What we do
-
-### Piece 1: the data
-
-- **`WgWorldMap`**, a resource: `id`, `name` (a text key), `image` (a
-  path), `grid` (a `PackedInt32Array` row by row, with its width).
-  - Registered in `Wildgrass.zones` (`world_map(id)`, `world_map_ids()`),
-    with a source as zones have.
-  - Studio's importer writes them from `Data/Studio/worldmaps`, keyed by
-    `dbSymbol`, the later file winning as in the reference.
-- **`WgZone`** gains:
-  - `world_maps: Array[int]`;
-  - `position: Vector2i` (-1, -1 for none);
-  - `maps: Array[StringName]`, the engine's map ids;
-  - `encounters: Array[StringName]`, its wild groups as the engine's
-    encounter tables.
-  - Studio's zones fill them.
-- **Visited**: `Wildgrass.zones` keeps the zones visited and the world
-  maps visited, saved with the game. Entering a zone marks it, and marks
-  its first world map, which becomes the player's.
-- **Script settings**: `set_world_map_position(cell, map)` and the
-  markers per world map, also saved; a warp clears the position, as in the
-  reference.
-- **The lookups**:
-  - `zones.habitat(species, map)`: the cells, roamers counted and marked
-    spotted;
-  - `zones.best_world_map(species)`;
-  - `zones.player_world_map()`;
-  - `zones.player_cell(map)`.
-  - All follow the reference's rules above, with no condition filter.
 
 ### Piece 2: the screen
 
@@ -196,9 +141,6 @@ Four pull requests, in this order:
 
 ## Tests
 
-- Each lookup: the most frequent world map and its tie, a roamer's cells,
-  the player's cell from a position, from the grid, or set by a script.
-- Visited zones and maps saved.
 - The screen in both modes: keys, the next visited map, "Unknown Zone".
 - Studio's look: every place and timing (the cursor's 5 frames and 30-frame
   blink, the 202-frame pulse, the scrolling and centring with Ruby's floor
@@ -207,6 +149,6 @@ Four pull requests, in this order:
 
 ## Docs
 
-- Spec pages: maps (zones), Pokédex, Studio screens, Studio.
+- Spec pages: Pokédex, Studio screens, Studio.
 - Wiki: Set up zones, Set up the Pokédex, a new page for the world map,
   Draw screens as Studio, and Write scripts by hand.

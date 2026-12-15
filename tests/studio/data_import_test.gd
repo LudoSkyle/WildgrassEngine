@@ -797,6 +797,41 @@ func test_types_and_their_names() -> void:
 	assert_array([fire.name, fire.factor_against(&"grass")]).is_equal(["type.fire.name", 2.0])
 
 
+func test_world_maps_become_the_game_s_their_names_keyed_their_pictures_copied() -> void:
+	_world.sandbox.write_json("Data/Studio/zones/zone_4.json", {"id": 4, "dbSymbol": "zone_4"})
+	_world.sandbox.write_json(
+		"Data/Studio/worldmaps/worldmap_0.json",
+		{
+			"id": 0,
+			"dbSymbol": "worldmap_0",
+			"image": "worldmap/worldmaps/world_map",
+			"grid": [[4, -1]],
+			"regionName": {"csvFileId": 9, "csvTextIndex": 1}
+		}
+	)
+	_world.sandbox.write_json(
+		"Data/Studio/worldmaps/worldmap_1.json",
+		{"id": 1, "dbSymbol": "worldmap_1", "image": "worldmap/worldmaps/none", "grid": [[4]]}
+	)
+	_texts(100009, {0: "Kanto,Kanto", 1: "the Isle of Making,L'Île du Making"})
+	_world.sandbox.write("graphics/interface/worldmap/worldmaps/world_map.png", "map")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/graphics/")
+	assert_int(_importer.write_world_maps()).is_equal(2)
+	var island := load(_world.sandbox.root + "world_maps/worldmap_0.tres") as WgWorldMap
+	var game := _world.sandbox.root + "game/graphics/interface/worldmap/worldmaps/"
+	assert_array([island.id, island.name, island.width, island.grid, island.image_path]).is_equal(
+		[&"worldmap_0", "world_map.worldmap_0.name", 2, [&"zone_4", &""], game + "world_map.png"]
+	)
+	assert_str(FileAccess.get_file_as_string(game + "world_map.png")).is_equal("map")
+	# A picture Studio has not: none.
+	var other := load(_world.sandbox.root + "world_maps/worldmap_1.tres") as WgWorldMap
+	assert_str(other.image_path).is_empty()
+	_importer.write_translations()
+	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")).contains(
+		"world_map.worldmap_0.name,the Isle of Making,L'Île du Making"
+	)
+
+
 func test_ribbons_become_the_game_s_their_texts_keyed_an_empty_title_none() -> void:
 	_texts(
 		100075,

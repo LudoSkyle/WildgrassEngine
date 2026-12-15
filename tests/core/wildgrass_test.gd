@@ -110,6 +110,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"weather",
 			&"pokedex",
 			&"encounters",
+			&"zones",
 			&"nuzlocke",
 			&"followers",
 			&"ride",
@@ -613,6 +614,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgWeatherConfig",
 			"WgWeatherLayer",
 			"WgWeatherService",
+			"WgWorldMap",
 			"WgZone",
 			"WgZonesService"
 		]

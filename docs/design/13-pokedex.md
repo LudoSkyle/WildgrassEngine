@@ -4,4 +4,4 @@ The rest is built and stated in [the spec](../spec/pokedex.md); the original des
 
 ## Where a species lives
 
-Studio's world maps and zones: with encounters and zones.
+The world map's `habitat` mode: see design 38 (`38-world-map.md`).
