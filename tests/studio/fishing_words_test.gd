@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const WalkerSheet := preload("res://addons/wildgrass/walking/walker_sheet.gd")
 
 var _world: World
 var _sheets: Dictionary[StringName, Texture2D] = {}
@@ -46,9 +47,14 @@ func _drawings(ticks: int) -> Array[int]:
 	var shown: Array[int] = []
 	for tick in ticks:
 		if tick % 6 == 0:
-			shown.append((_world.player.get(&"_sheet_cell") as Vector2i).x)
+			shown.append(_sheet().cell.x)
 		_ticks(1)
 	return shown
+
+
+## The player's sheet animation.
+func _sheet() -> WalkerSheet:
+	return _world.player.get(&"_sheet_animation") as WalkerSheet
 
 
 func _lowered() -> float:
@@ -64,11 +70,11 @@ func test_on_foot_it_fishes_lower_its_drawings_0_to_3_each_6_frames_the_last_hel
 	assert_array(_drawings(36)).is_equal([0, 1, 2, 3, 3, 3])
 	assert_bool(_world.player.is_sheet_animating()).is_false()
 	# Ended, the last is kept while it stands.
-	assert_int((_world.player.get(&"_held_cell") as Vector2i).x).is_equal(3)
+	assert_int(_sheet().held_cell.x).is_equal(3)
 	await _world.run_script("gp.leave_fishing_state()")
 	assert_array(_drawings(18)).is_equal([3, 2, 1])
 	_ticks(5)
-	assert_int((_world.player.get(&"_sheet_cell") as Vector2i).x).is_equal(0)
+	assert_int(_sheet().cell.x).is_equal(0)
 	assert_that(_looks().held).is_equal(&"fish")
 	assert_float(_lowered()).is_equal(4.0)
 	_ticks(1)
