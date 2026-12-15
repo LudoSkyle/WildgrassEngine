@@ -234,12 +234,14 @@ scene going on after it would be lost at the next load.
 
 ### SAV-066 Nothing is written in a battle, where saving is off, or before a first save
 
-- **Given** a battle open, the story flag `save_disabled`, or no file in
-  the game's slot (a game never saved, or no slot), **when** the map
-  changes, **then** nothing is written and nothing logged: autosave
-  starts only after the player's first save.
+- **Given** a battle open, the story flag `save_disabled`, or a game not
+  yet in its file (never saved, no slot, or a new game in a slot holding
+  another game's file), **when** the map changes, **then** nothing is
+  written and nothing logged: autosave starts only after the player's
+  first save, or a load.
 
-Tests: `tests/save/autosave_test.gd::test_nothing_is_written_where_saving_is_off_in_a_battle_or_before_a_first_save`
+Tests: `tests/save/autosave_test.gd::test_nothing_is_written_where_saving_is_off_in_a_battle_or_before_a_first_save`,
+`tests/save/autosave_test.gd::test_a_reload_a_load_and_a_new_game_s_first_map_are_no_change`
 
 ### SAV-067 Off by the player or by the game, nothing is written
 

@@ -152,7 +152,7 @@ To draw the cards your way, extend it and override `_make_card(slot, summary)` (
 
 With `"autosave": true` in the `save` config (`Wildgrass.services.autosave`, a `WgAutosave`), the options screen gets an option **Autosave** (On / Off), **Off at first**: the player chooses. With it on, the game saves itself at each change of map, a door or a map's edge, into the game's slot. It says nothing and plays no `save` sound: it is the normal save (the slots show it with its time), written quietly (the signal `written_quietly(slot)`, not `written`).
 
-**Autosave only starts after the player's first save.** It never makes a file: a new game, or a game never saved, is written only when the player saves it once; from then on each change of map writes it.
+**Autosave only starts after the player's first save.** It never makes a file, and never overwrites another game's: a new game, even in a slot holding an older game, is written only when the player saves it once; from then on each change of map writes it. A game loaded is already in its file: it autosaves at once.
 
 It does not save:
 

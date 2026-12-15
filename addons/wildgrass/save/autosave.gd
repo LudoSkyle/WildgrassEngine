@@ -6,8 +6,9 @@
 ## after its warp would be lost. A wait over many changes writes once.
 ##
 ## It never writes in a battle, while the story flag `save_disabled` is
-## set, or before the player saved the game once (no file in its slot); it
-## logs nothing then. The map a game is loaded on, a new game's first map
+## set, or before the game played is in its file (saved by the player once,
+## or loaded): a new game never overwrites another's file. It logs nothing
+## then. The map a game is loaded on, a new game's first map
 ## and a reload of the same map are no change.
 class_name WgAutosave
 extends RefCounted
@@ -23,6 +24,9 @@ var _story: WgStoryService
 var _options: WgOptionsService
 ## The map the player was last on; empty after the title.
 var _last_map: StringName = &""
+## True once the game played is in its file: saved by the player, or
+## loaded. A new game in a slot holding another game's file is not.
+var _in_file := false
 
 
 func _init(
@@ -41,6 +45,9 @@ func _init(
 	_options = options
 	maps.map_changed.connect(_on_map_changed)
 	maps.cleared.connect(_on_cleared)
+	save.written.connect(_on_in_file)
+	save.loaded.connect(_on_in_file)
+	save.new_game_started.connect(_on_new_game)
 
 
 ## True when the game and the player both want the game saved.
@@ -57,7 +64,8 @@ func player_free() -> bool:
 ## not off, the game saved once in its slot.
 func may_write() -> bool:
 	return (
-		_save.slot > 0
+		_in_file
+		and _save.slot > 0
 		and _save.has(_save.slot)
 		and not _save.refused_now.call()
 		and not _story.has(&"save_disabled")
@@ -85,3 +93,12 @@ func _on_map_changed(_map: WgMap) -> void:
 func _on_cleared() -> void:
 	_last_map = &""
 	waiting = false
+
+
+func _on_in_file(_slot: int) -> void:
+	_in_file = true
+
+
+func _on_new_game(_slot: int) -> void:
+	_last_map = &""
+	_in_file = false

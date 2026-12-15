@@ -102,12 +102,31 @@ func test_a_reload_a_load_and_a_new_game_s_first_map_are_no_change() -> void:
 	assert_bool(await _world.save.load_game(2)).is_true()
 	assert_str(_world.maps.current_id).is_equal("cave")
 	assert_bool(_autosave().waiting).is_false()
-	# Back at the title, a new game's first map.
-	_world.maps.clear()
+	# A new game in slot 1, its file another game's: its first map is no
+	# change, and its next ones write nothing until the player saves it.
 	_world.save.new_game(1)
 	await _world.maps.go_to(&"town", &"Spawn")
 	assert_bool(_autosave().waiting).is_false()
+	await _world.maps.go_to(&"cave", &"Spawn")
+	_autosave().advance()
 	assert_array(_quiet).is_empty()
+	assert_str(_saved_map()).is_equal("town")
+	_world.save.write(1)
+	await _world.maps.go_to(&"town", &"Spawn")
+	_autosave().advance()
+	assert_array(_quiet).is_equal([1])
+	# Back at the title (the maps dropped), a game's first map.
+	_quiet.clear()
+	_world.maps.clear()
+	await _world.maps.go_to(&"cave", &"Spawn")
+	assert_bool(_autosave().waiting).is_false()
+	assert_array(_quiet).is_empty()
+	# A new game never saved, then slot 2 loaded: in its file, it autosaves.
+	_world.save.new_game(1)
+	assert_bool(await _world.save.load_game(2)).is_true()
+	await _world.maps.go_to(&"town", &"Spawn")
+	_autosave().advance()
+	assert_array(_quiet).is_equal([2])
 
 
 func test_the_save_waits_for_the_player_to_be_free_and_writes_once() -> void:
