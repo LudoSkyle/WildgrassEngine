@@ -47,6 +47,30 @@ const BUTTONS: Dictionary[String, Array] = {
 	"button_r2": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]],
 }
 
+## Studio's buttons as its scripts name them (`Input.press?(:B)`): the
+## action of each. B is also the run's: Studio's movement runs on
+## `ui_cancel` (`studio.gd`).
+const BUTTON_ACTIONS: Dictionary[StringName, String] = {
+	&"A": "ui_accept",
+	&"B": "ui_cancel",
+	&"X": "ui_focus_next",
+	&"Y": "ui_focus_prev",
+	&"UP": "ui_up",
+	&"DOWN": "ui_down",
+	&"LEFT": "ui_left",
+	&"RIGHT": "ui_right",
+	&"L": "button_l",
+	&"R": "button_r",
+	&"L2": "button_l2",
+	&"R2": "button_r2",
+}
+
+
+## The action of Studio's button `button` (`&"B"`, `:b` alike); "" if it
+## has none.
+static func action_of(button: Variant) -> String:
+	return BUTTON_ACTIONS.get(StringName(str(button).to_upper()), "")
+
 
 ## The joypad event of `button`, an entry of `BUTTONS`.
 static func button_event(button: Variant) -> InputEvent:

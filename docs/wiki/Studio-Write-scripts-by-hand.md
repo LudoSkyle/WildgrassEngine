@@ -166,6 +166,10 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`, a name or Studio's number; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
+| `input.press(&"B")`, `input.trigger(&"UP")` | Studio's button held, or pressed this frame, on its action (A `ui_accept`, B `ui_cancel`, the run's too, X `ui_focus_next`, Y `ui_focus_prev`, the directions, L, R, L2, R2); START and SELECT never, said in the log |
+| `game_temp.message_window_showing` | a message's box is open |
+| `gp.charset_base` | the player's appearance set, `set_appearance_set()`'s; "" if none |
+| `set_appearance(name)`, in a route's step | the character moving shows the game's character sheet `name`; on the player, a sheet of its own look changes nothing, its look already showing it by its state and ride |
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
 | `game_temp.temp_team` | the team the party screen last chose (`game_temp` is one for the game, every script shares it) |
@@ -275,6 +279,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `@choices` | `memory.choices` |
 | `<module>::TJN.force_update_tone` | `force_update_tone()` |
 | `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
+| `Input.press?(:B)`, `Input.trigger?(:UP)` | `input.press(&"B")`, `input.trigger(&"UP")`: Godot keeps `Input` for itself |
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |

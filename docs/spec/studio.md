@@ -1400,6 +1400,46 @@ Tests: `tests/studio/pokemon_words_test.gd::test_storage_any_pokemon_asks_of_eac
 
 Tests: `tests/studio/pokemon_words_test.gd::test_has_skill_knows_a_move_by_studio_s_number_too`
 
+### STU-121 `input.press` and `input.trigger` read Studio's buttons on their actions
+
+Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
+(the run's too), X `ui_focus_next`, Y `ui_focus_prev`, the directions,
+L, R, L2, R2; a name in either case. A button with none (START, SELECT)
+is never held, said once in the log.
+
+- **Given** `ui_up` just pressed, **when** a script asks, **then** UP is
+  triggered and held; a frame on, held only; START never, logged once.
+
+Tests: `tests/studio/forced_bike_words_test.gd::test_studio_s_buttons_read_on_their_actions_as_studio_s_keys_give_them`
+
+### STU-122 `game_temp.message_window_showing` while a message's box is open
+
+- **Given** a message said, **when** a script asks, **then** true; the
+  box closed, false.
+
+Tests: `tests/studio/forced_bike_words_test.gd::test_message_window_showing_while_a_message_s_box_is_open`
+
+### STU-123 `gp.charset_base` is the player's appearance set
+
+Empty until `set_appearance_set()`, and on any other character.
+
+- **Given** `gp.set_appearance_set("player")`, **when** a script reads
+  it, **then** "player"; an event's, empty.
+
+Tests: `tests/studio/forced_bike_words_test.gd::test_charset_base_is_the_player_s_appearance_set_none_on_another`
+
+### STU-124 `set_appearance` in a route's step shows a sheet; the player's own look's changes nothing
+
+On the player, a sheet of its own look (`<charset_base>_<m or f>_<walk,
+cycle_roll, cycle_stop…>`) is the one its look shows by its state and ride
+already; another sheet is shown until its state changes. On an event, as a
+route's Change Graphic, its direction kept; an empty name hides it.
+
+- **Given** the player's look `player`, **when** a route's step sets
+  `player_m_cycle_roll`, **then** nothing changes; `biker`, it is shown.
+
+Tests: `tests/studio/forced_bike_words_test.gd::test_set_appearance_of_the_player_s_own_look_changes_nothing_another_sheet_shown`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

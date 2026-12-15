@@ -5,8 +5,16 @@ extends "res://addons/wildgrass/studio/studio_screen_words.gd"
 
 const _Pokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _Party := preload("res://addons/wildgrass/studio/studio_party.gd")
+const _Input := preload("res://addons/wildgrass/studio/studio_input.gd")
+const _Character := preload("res://addons/wildgrass/studio/studio_character.gd")
 ## Studio's variable of the Pokémon chosen in the party menu (`Party_Menu_Sel`).
 const CHOSEN := &"variable_43"
+
+## Studio's keys, as its scripts read them (`Input`): `input.press(&"B")`,
+## `input.trigger(&"UP")`.
+var input: _Input:
+	get:
+		return _Input.new(_events())
 
 
 ## The reference's `pokemon_index`: the Pokémon chosen in the party menu
@@ -43,3 +51,12 @@ func hm_bar_animation_on_map(pokemon: Variant) -> void:
 	var screen := screens.open(&"field_move", {"pokemon": shown as WgPokemon})
 	if screen != null and not screen.is_closed():
 		await screen.closed
+
+
+## The reference's `set_appearance`, in a route's step: the character moving
+## (else this event) shows the game's character sheet `character_name` (see
+## `studio_character.gd`).
+func set_appearance(character_name: String, character_hue := 0) -> void:
+	var found: WgWalker = moving if moving != null else this
+	if found != null:
+		_Character.new(found, _events()).set_appearance(character_name, character_hue)

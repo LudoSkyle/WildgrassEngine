@@ -97,6 +97,17 @@ var opacity: int:
 		if shown != null:
 			shown.modulate.a = clampi(value, 0, 255) / 255.0
 
+## The player's appearance set (`charset_base`): the base of its look's
+## sheets, `set_appearance_set()`'s; "" if none, or on another character.
+var charset_base: String:
+	get:
+		var events: WgEventsService = _events.get_ref()
+		if events == null or events.story == null or not _is_player():
+			return ""
+		if not events.story.has_value(_StudioBattlePlayer.APPEARANCE_SET):
+			return ""
+		return str(events.story.value(_StudioBattlePlayer.APPEARANCE_SET))
+
 var _events: WeakRef
 
 
@@ -279,6 +290,41 @@ func set_appearance_set(base: Variant) -> void:
 			sheets[&"card"] = card
 		look.set(who, sheets)
 	looks.set_look(look)
+
+
+## Shows the game's character sheet `character_name` (`set_appearance`):
+## on an event, as a route's Change Graphic, its direction and drawing
+## kept; on the player, until its state changes. A sheet of the player's
+## own look (`<charset_base>_<m or f>_<walk, cycle_roll…>`) changes
+## nothing: the look shows it by itself, by the player's state and ride.
+func set_appearance(character_name: String, _character_hue := 0) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events == null:
+		return
+	if _is_player() and _own_look(character_name):
+		return
+	var setting := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/"))
+	var sheet := (
+		_sheet(setting.trim_suffix("/") + "/characters/%s.png" % character_name)
+		if not character_name.is_empty()
+		else null
+	)
+	if walker is WgEvent:
+		(walker as WgEvent).show_graphic(sheet, walker.facing, (walker as WgEvent).pattern)
+	elif _is_player() and events.player_look != null:
+		events.player_look.show_graphic(sheet)
+	else:
+		var sprite := walker.get_node_or_null(walker.sprite)
+		if sprite is WgCharacterSprite:
+			(sprite as WgCharacterSprite).sheet = sheet
+
+
+func _own_look(character_name: String) -> bool:
+	for gender: String in ["m", "f"]:
+		for suffix: String in _StudioMaps._StudioEvents.LOOK_SHEETS:
+			if character_name == "%s_%s_%s" % [charset_base, gender, suffix]:
+				return true
+	return false
 
 
 ## The sheet at `path`: imported, else read from its file; null if none.
