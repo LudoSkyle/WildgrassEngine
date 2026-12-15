@@ -112,7 +112,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 		end(battle)
 	elif name == &"grassy_terrain":
 		for battler in _BattleField.by_speed(battle, battle.fighting()):
-			if _BattleField.on_terrain(battle, battler):
+			if _BattleField.on_terrain(battle, battler) and _BattleHealth.can_heal(battle, battler):
 				@warning_ignore("integer_division")
 				_BattleHealth.heal(battle, battler, battler.max_hp / 16)
 

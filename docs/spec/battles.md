@@ -2086,6 +2086,37 @@ Why: the reference shows the graveyard only inside its Hall of Fame,
 which the engine has not; a script shows it alone, so a game opens it
 where it wants (a Hall of Fame later).
 
+### BTL-135 Under Heal Block, a battle's heals give nothing, some saying so; the bag's items and Regenerator heal all the same
+
+Every heal of a battle asks one gate, as the reference's: none at full
+HP, none under Heal Block unless the bag's or Regenerator's.
+- Said, full HP or not, "{pokemon} was prevented from healing due to
+  Heal Block!": a heal move's target (Heal Pulse's); Rain Dish and Ice
+  Body after their banner, each turn of their weather; Water Absorb,
+  Volt Absorb and Dry Skin hit by their type, after their banner, the
+  move taken all the same (RCT-004).
+- Unsaid, as nothing happened: Leftovers, Grassy Terrain, Dry Skin in
+  the rain (no banner), a drain.
+- Never refused: the bag's items, Regenerator.
+
+- **Given** Rain Dish under Heal Block in the rain, **when** the turn
+  ends, **then** its banner and "…was prevented from healing due to Heal
+  Block!", no HP.
+- **Given** Leftovers under Heal Block, **when** the turn ends, **then**
+  nothing said, no HP.
+- **Given** the player's Pokémon under Heal Block, **when** a Potion is
+  used on it, **then** it gets its HP back.
+
+Tests: `tests/battle/heal_block_test.gd::test_a_heal_move_s_target_under_heal_block_heals_nothing_full_or_not`,
+`tests/battle/heal_block_test.gd::test_rain_dish_and_ice_body_under_heal_block_show_their_banner_and_heal_nothing`,
+`tests/battle/heal_block_test.gd::test_water_absorb_volt_absorb_dry_skin_under_heal_block_take_the_move_heal_nothing`,
+`tests/battle/heal_block_test.gd::test_a_drain_under_heal_block_heals_nothing_unsaid`,
+`tests/battle/heal_block_test.gd::test_leftovers_under_heal_block_give_nothing_unsaid`,
+`tests/battle/heal_block_test.gd::test_grassy_terrain_under_heal_block_gives_nothing_unsaid`,
+`tests/battle/heal_block_test.gd::test_dry_skin_in_the_rain_under_heal_block_does_nothing_unsaid`,
+`tests/battle/heal_block_test.gd::test_regenerator_heals_its_holder_under_heal_block`,
+`tests/battle/heal_block_test.gd::test_a_bag_s_potion_heals_under_heal_block`
+
 ### BTL-132 A wild encounter of three starts a triple; a horde fights three at a time, a fallen one's place taken by the next
 
 As the reference's: a group of three, or a script's wild battle of

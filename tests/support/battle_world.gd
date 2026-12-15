@@ -230,8 +230,9 @@ func _init(parent: Node, map_config := {}) -> void:
 	_move(&"double_kick", &"normal", WgMove.Category.PHYSICAL, 30, {"effect": &"2hits"})
 	_move(&"double_edge", &"normal", WgMove.Category.PHYSICAL, 120, {"effect": &"recoil"})
 	_move(&"ram_charge", &"normal", WgMove.Category.PHYSICAL, 90, {"effect": &"recoil"})
-	_move(&"giga_drain", &"grass", WgMove.Category.SPECIAL, 75, {"effect": &"absorb"})
-	_move(&"draining_kiss", &"normal", WgMove.Category.SPECIAL, 50, {"effect": &"absorb"})
+	var drain := {"effect": &"absorb", "flags": [&"heal"]}
+	_move(&"giga_drain", &"grass", WgMove.Category.SPECIAL, 75, drain)
+	_move(&"draining_kiss", &"normal", WgMove.Category.SPECIAL, 50, drain)
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
 	_procedure_moves()
 	_hindrance_moves()
@@ -356,7 +357,8 @@ static func keys(events: Array[WgBattleEvent]) -> Array[String]:
 
 
 ## The moves of step 5c: Protect and its kind, Wrap, Mean Look, Smack
-## Down, Foresight, Follow Me, Mirror Move; a few with the flags they stop.
+## Down, Foresight, Follow Me, Mirror Move, Disable, Heal Block; a few with
+## the flags they stop.
 func _hindrance_moves() -> void:
 	var status := WgMove.Category.STATUS
 	var physical := WgMove.Category.PHYSICAL
@@ -406,6 +408,13 @@ func _hindrance_moves() -> void:
 		0,
 		{"effect": &"disable", "flags": [&"protectable", &"bypasses_substitute"]}
 	)
+	_move(
+		&"heal_block",
+		&"psychic",
+		status,
+		0,
+		{"effect": &"heal_block", "target": &"adjacent_all_foe", "flags": [&"protectable"]}
+	)
 	_move(&"lick", &"ghost", physical, 30, {"flags": hit})
 	_move(
 		&"follow_me",
@@ -430,13 +439,13 @@ func _side_moves() -> void:
 	var status := WgMove.Category.STATUS
 	var own := {"accuracy": 0, "target": &"user"}
 	for id: StringName in [&"recover", &"soft_boiled"]:
-		_move(id, &"normal", status, 0, own.merged({"effect": &"heal"}))
+		_move(id, &"normal", status, 0, own.merged({"effect": &"heal", "flags": [&"heal"]}))
 	_move(
 		&"heal_pulse",
 		&"psychic",
 		status,
 		0,
-		{"accuracy": 0, "target": &"any_other_pokemon", "effect": &"heal"}
+		{"accuracy": 0, "target": &"any_other_pokemon", "effect": &"heal", "flags": [&"heal"]}
 	)
 	var party := {"accuracy": 0, "target": &"all_ally", "effect": &"heal_bell"}
 	_move(&"heal_bell", &"normal", status, 0, party)

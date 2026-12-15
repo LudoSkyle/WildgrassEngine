@@ -95,6 +95,8 @@ A procedure whose `played_move` type no effect may change (Hidden Power's) sets 
 
 What a procedure uses on the battle: `battle.say(key, values, about)` (a message; with `about`, its key gets `.wild` or `.foe` for the foe's side), `battle.hurt(battler, amount)`, `battle.damage(user, target, move, critical)`, `battle.cure(battler)`, `battle.each_effects(battlers)`, `battle.random` (draws), `battle.config` (the `battle` config). On a battler: `hp`, `max_hp`, `status`, `stages`, `types`, `has_type()`, `effect(name)`, `add_effect()`, `name()`. See [Drive a battle in code](Drive-a-battle-in-code).
 
+To give HP back, go through `res://addons/wildgrass/battle/battle_health.gd`, never `hp` itself: `heal(battle, battler, amount)` heals, or says "…was prevented from healing due to Heal Block!" under Heal Block; a heal that stays silent when refused asks `can_heal(battle, battler)` first. The bag's items and Regenerator pass `blockable` false, as Heal Block never refuses them. Every heal of a battle goes through this one gate.
+
 ## How a trainer weighs it
 
 A trainer's AI weighs each move (see [Add a trainer](Add-a-trainer)). Its power and effectiveness come from your procedure's `power_of()` and `effectiveness_of()`, so Facade above needs nothing more. A move whose worth is elsewhere gets a weighing of its own, from an AI level:
@@ -167,6 +169,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `smack_down` | grounds the target |
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
 | `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
+| `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
 | `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle) |
 | `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |
