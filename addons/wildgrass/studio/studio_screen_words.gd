@@ -9,7 +9,7 @@ const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd
 ## The PC's boxes as Studio's scripts see them (`$storage`).
 var storage: _StudioStorage:
 	get:
-		return _StudioStorage.new(party.boxes if party != null else null)
+		return _StudioStorage.new(party.boxes if party != null else null, _events().texts)
 
 
 ## Opens the PC's box screen (`start_pc`), its sounds its own (`pc_on`,

@@ -148,17 +148,23 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `add_pokemon(pokemon_or_id, level := 5, shiny := false)` | a Pokémon to the party, else a box; `shiny`: true always, 0 never, `n` one chance in `n` |
 | `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`…) |
 | `add_rename_pokemon(pokemon_or_id, level := 5, shiny := false, letters := 12)` | added, then its nickname asked |
+| `store_pokemon(pokemon_or_id, level := 5, shiny := false)` | to a box even with room in the party, the stored switch set; null if the boxes are full |
+| `add_egg(id)` | an egg of a species, of Studio's hash or of a Pokémon given: it holds nothing and hatches after its form's steps; where `add_pokemon` sends one |
+| `await rename_pokemon(index_or_pokemon, letters := 12)` | the nickname of the party's Pokémon at an index, or of one given, asked on the naming screen |
+| `pokemon_hidden_power(index_or_pokemon)` | its Hidden Power's type, read from its IVs as the reference reads them |
 | `await receive_pokemon_sequence(pokemon_or_id, level := 5, shiny := false)` | added, then Studio's `receivedCreature` jingle, "received" (8999:15), its nickname asked until confirmed (8999:16, 17), the box it went to (8999:18); the import keeps these lines for a script that says it |
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
 | `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp` |
 | `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
 | `open_pokemon_storage_system()` | the same screen without `pcStart` (`GamePlay.open_pokemon_storage_system`) |
 | `storage.any_pokemon_alive()` | a Pokémon of the boxes or the battle boxes can fight (`$storage.any_pokemon_alive?`) |
+| `storage.any_pokemon(test)` | `test` holds for a Pokémon of the boxes, each as Studio sees it; the battle boxes not looked at (`$storage.any_pokemon?`) |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
-| on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
+| on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()`, `pokemon` | its number, species, values; true while an egg, while it cannot fight; its status ended; the engine's Pokémon |
 | on such a Pokémon: `skills_set`, each move `null` or with `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |
+| on such a Pokémon: `forget_skill(move, delete_from_learnt := false)` | `move` forgotten, the next ones moving up; with `true`, no longer among the moves it has learnt |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
-| `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`; with `true`, the first one's index; false if none |
+| `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`, a name or Studio's number; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
@@ -270,6 +276,9 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `<module>::TJN.force_update_tone` | `force_update_tone()` |
 | `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
+| `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
+| `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
+| `data_type(type).name`, `data_move(:hidden_power).name` | `engine.texts.label(engine.types.find(type).name)`, `engine.texts.label(engine.moves.find(&"hidden_power").name)` |
 | `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |
 | `list.map { \|x\| … }`, `.each do … end` | `list.map(func(x): …)`, `for x in list:` |
 | keyword arguments `f(1, volume: 80)` | a Dictionary last: `f(1, {"volume": 80})` |

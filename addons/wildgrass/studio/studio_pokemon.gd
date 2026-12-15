@@ -3,6 +3,26 @@
 ## the engine depends on it.
 extends RefCounted
 
+## A Hidden Power's types, in the reference's order (`TYPES_TABLE`).
+const HIDDEN_POWER_TYPES: Array[StringName] = [
+	&"fighting",
+	&"flying",
+	&"poison",
+	&"ground",
+	&"rock",
+	&"bug",
+	&"ghost",
+	&"steel",
+	&"fire",
+	&"water",
+	&"grass",
+	&"electric",
+	&"psychic",
+	&"ice",
+	&"dragon",
+	&"dark",
+]
+
 ## The engine's Pokémon.
 var pokemon: WgPokemon
 ## Its species' national number.
@@ -85,6 +105,23 @@ func dead() -> bool:
 func cure() -> void:
 	pokemon.status = &""
 	pokemon.status_count = 0
+
+
+## Forgets `move`, the moves after it moving up (`forget_skill`); with
+## `delete_from_learnt`, it is no longer among the moves it has known.
+func forget_skill(move: StringName, delete_from_learnt := false) -> void:
+	pokemon.forget(move)
+	if delete_from_learnt:
+		pokemon.learnt_moves.erase(move)
+
+
+## Its Hidden Power's type, read from its IVs as the reference reads them:
+## the lowest bit of each, HP first, Special Defense last.
+func hidden_power() -> StringName:
+	var bits := 0
+	for at in WgPokemon.STATS.size():
+		bits += (int(pokemon.ivs.get(WgPokemon.STATS[at], 0)) & 1) << at
+	return HIDDEN_POWER_TYPES[bits * (HIDDEN_POWER_TYPES.size() - 1) / 63]
 
 
 ## `pokemon` itself, or the one Studio's view shows; null for anything else.

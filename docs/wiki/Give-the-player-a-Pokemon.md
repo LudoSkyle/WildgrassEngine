@@ -123,6 +123,7 @@ Growing, learning and evolving: see [Make Pokémon grow](Make-Pokemon-grow).
 | Call | Does |
 |---|---|
 | `receive(pokemon)` | the party, else a box; `{where, box}` |
+| `store(pokemon)` | a box even with room in the party, caught in the Pokédex unless an egg, the stored flag set; its box, -1 if the boxes are full |
 | `can_receive()` | the party or a box has room |
 | `add(pokemon)` | the party only, seen and caught in the Pokédex unless an egg; false if full or already in it |
 | `remove(index)`, `swap(a, b)` | takes one out (the others close up); swaps two |
