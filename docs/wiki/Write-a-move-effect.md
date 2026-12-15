@@ -170,6 +170,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
 | `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
 | `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
+| `leech_seed` | seeds each target, not a Grass type, one seeded already or one behind a doll; at each end of turn the seed drains 1/8 of its holder's max HP for the seeder, or the one on its place |
 | `substitute` | its user trades a quarter of its max HP for a doll taking the others' blows and keeping off their statuses, stat changes and item thefts; fails at a quarter of its HP or less, or with a doll already |
 | `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle) |
 | `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |

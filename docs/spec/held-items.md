@@ -401,15 +401,23 @@ Tests: `tests/battle/held_items_turn_test.gd::test_quick_claw_goes_not_above_a_h
 
 ### HLD-040 Big Root gives back 1.3 times as much of its holder's draining moves, the damage the same
 
-Only its holder's moves; nothing drawn.
+Only its holder's moves, and a seed's drain (Leech Seed, MOV-089) to its
+holder; nothing drawn.
 
 - **Given** a holder of Big Root at 1 HP using Giga Drain, **when** it
   hits, **then** the same damage, and 1.3 times the HP drained without
   it, rounded down.
+- **Given** a holder of Big Root at 1 HP that seeded the foe, **when** the
+  turn ends, **then** the foe loses 1/8 of its max HP, the holder gets
+  1.3 times that, rounded down.
 
 Tests: `tests/battle/held_items_turn_test.gd::test_big_root_gives_back_more_of_its_holder_s_drain`,
 `tests/battle/held_items_turn_test.gd::test_big_root_strengthens_only_its_holder_s_move`,
-`tests/battle/held_items_turn_test.gd::test_a_drain_draws_nothing_on_a_speed_tie`
+`tests/battle/held_items_turn_test.gd::test_a_drain_draws_nothing_on_a_speed_tie`,
+`tests/battle/leech_seed_test.gd::test_big_root_gives_the_seeder_1_3_times_the_part_the_seeded_losing_the_same`
+
+Why: Better than the reference: its seed drains with no move, so Big
+Root leaves it as it is, where the main games give 1.3 times as much.
 
 ### HLD-041 White Herb brings its holder's lowered stages back to 0 after an action, then is used up
 
