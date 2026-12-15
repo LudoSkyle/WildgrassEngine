@@ -1,6 +1,7 @@
 ## Its holder bound by `move` of `user` (feature 33, step 5c: Wrap, Fire
 ## Spin…): at each end of turn it loses 1/8 of its max HP (the `battle`
-## config's `bind_part`), "{pokemon} is hurt by Wrap!"; it can neither run
+## config's `bind_part`; its user holding a Binding Band, 1/6:
+## `binding_band_part`), "{pokemon} is hurt by Wrap!"; it can neither run
 ## away nor switch out, "{pokemon} can't escape!". Its turns over: "{pokemon}
 ## was freed from Wrap!". It ends, silently, once its user leaves the field.
 extends WgBattleEffect
@@ -31,7 +32,10 @@ func on_end_turn_event(battle: WgBattle) -> void:
 		return
 	battle.say("wg.battle.hurt_by", {"pokemon": holder.name(), "move": move.name}, holder)
 	@warning_ignore("integer_division")
-	battle.hurt(holder, maxi(holder.max_hp / battle.config.bind_part, 1))
+	var part := battle.config.bind_part
+	if user != null and user.held_item == &"binding_band":
+		part = battle.config.binding_band_part
+	battle.hurt(holder, maxi(holder.max_hp / part, 1))
 
 
 func escape_refusal(battle: WgBattle, battler: WgBattler, _running: bool) -> bool:

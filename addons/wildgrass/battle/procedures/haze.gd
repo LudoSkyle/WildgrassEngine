@@ -1,5 +1,6 @@
 ## `haze` (feature 33, step 5d): Haze; every Pokémon on the field, its
-## user first, loses its stages, "{pokemon}'s stat changes were removed!";
+## user first, its allies included (as the main games; the reference: its
+## foes only), loses its stages, "{pokemon}'s stat changes were removed!";
 ## it fails when none has any, as the reference's. Clear Smog (the
 ## sample's `haze` too) hits, then its target loses its stages, never
 ## failing, as the main games: the reference's `haze` deals it no damage.
@@ -10,7 +11,9 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if move.category != WgMove.Category.STATUS:
 		return super(battle, user, move, targets)
 	var all: Array[WgBattler] = [user]
-	all.append_array(battle.foes_of(user))
+	for other in battle.fighting():
+		if other != user:
+			all.append(other)
 	if not all.any(_staged):
 		battle.say("wg.battle.failed")
 		return false

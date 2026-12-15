@@ -220,10 +220,10 @@ func test_clear_smog_hits_then_takes_its_target_s_stages_never_failing() -> void
 
 
 func test_splash_and_celebrate_do_nothing_and_say_so() -> void:
-	for id: StringName in [&"splash", &"celebrate"]:
-		var battle := _plain([id])
+	for case: Array in [[&"splash", "wg.battle.nothing"], [&"celebrate", "wg.battle.celebrate"]]:
+		var battle := _plain([case[0]])
 		var keys := World.keys(_turn(battle))
-		assert_array(keys).contains(["wg.battle.used", "wg.battle.nothing"])
+		assert_array(keys).contains(["wg.battle.used", case[1]])
 		assert_array(keys).not_contains(["wg.battle.failed"])
 
 

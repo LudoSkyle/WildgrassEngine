@@ -164,20 +164,20 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `outrage` | 2 or 3 turns (`rampage_turns`), then the user is confused |
 | `future_sight` | hits the target's place two turns later (`future_turns`) |
 | `protect` | protects the user this turn (Protect, Detect, Endure, Spiky Shield, King's Shield…) |
-| `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn |
-| `cantflee` | the target can neither run nor switch out |
+| `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn (a Binding Band, a Grip Claw held: `binding_band_part`, `grip_claw_turns`) |
+| `cantflee` | the target can neither run nor switch out; Fairy Lock: no one can, during the next turn |
 | `smack_down` | grounds the target |
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
 | `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
 | `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
-| `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle) |
-| `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |
+| `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle); in a row, drawn as Protect |
+| `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder), to the target (Spotlight); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |
-| `mirror_move` | uses the target's last move (Mirror Move) or the last one used (Copycat) |
+| `mirror_move` | uses the target's last move (Mirror Move) or the last one used in the battle, its user's own included (Copycat) |
 | `heal` | the target gets back half its max HP |
 | `heal_bell` | cures the party's statuses |
-| `haze` | every stage back to 0 |
-| `splash` | "But nothing happened!" |
+| `haze` | every stage back to 0, every Pokémon's on the field |
+| `splash` | "But nothing happened!"; Celebrate: "Congratulations, {player}!" |
 | `add_type` | adds a type to the target (Trick-or-Treat, Forest's Curse) |
 | `reflect` | Reflect, Light Screen, Aurora Veil on the user's side (`wall_turns`) |
 | `brick_break` | breaks the target's walls, then hits |

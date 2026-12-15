@@ -13,6 +13,9 @@ const MOST_STAGE := 6
 ## side ends in `.wild` or `.foe` (`key()`).
 const KEYS := "wg.battle."
 
+## The uses remembered by any battler so far (`history`'s `order`).
+static var _remembered := 0
+
 ## The party's Pokémon it stands for.
 var pokemon: WgPokemon
 ## 0: the player's side; 1: the foe's.
@@ -81,7 +84,9 @@ var met: Array[WgBattler] = []
 ## A foe that fainted has given its experience (step 3).
 var experience_given := false
 ## The moves it used, in order (the reference's history): `{move, turn,
-## success}`, `success` true if it reached a target.
+## success, order}`, `success` true if it reached a target, `order` the
+## count of uses remembered before it, by any battler, plus one (the last
+## move of a battle: Copycat's).
 var history: Array[Dictionary] = []
 
 ## True if the last blow it took was a critical hit (Anger Point).
@@ -251,7 +256,8 @@ func all_effects() -> Array[WgBattleEffect]:
 
 ## Keeps in its `history` that it used `move` on `turn`.
 func remember(move: WgMove, on_turn: int, success: bool) -> void:
-	history.append({"move": move, "turn": on_turn, "success": success})
+	_remembered += 1
+	history.append({"move": move, "turn": on_turn, "success": success, "order": _remembered})
 
 
 ## Its last use in its `history` (`success`: its last successful one);

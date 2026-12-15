@@ -10,6 +10,7 @@ const _Procedure := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
+const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 
 ## A status cure's weight by the status it cures; poison and burn weigh
 ## `1 − HP share / 4`, as the reference's.
@@ -57,7 +58,7 @@ static func choice_for(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 ## AI), one draw over the moves, as before the AI. With no move: Struggle.
 ## A wild foe that runs away runs, unless held.
 static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
-	if _runs_away(battle, battler) and not held_unsaid(battle, battler):
+	if _runs_away(battle, battler) and not held_unsaid(battle, battler, true):
 		return WgBattleChoice.run()
 	var foe_side := 1 - battler.side
 	var weighed: Array[Array] = []
@@ -225,7 +226,7 @@ static func _may_switch(battle: WgBattle, battler: WgBattler) -> bool:
 ## fled from battle!", the battle over, `foe_fled`. As the reference's,
 ## nothing else stops it (asleep, flinching).
 static func run_away(battle: WgBattle, battler: WgBattler) -> void:
-	if not _runs_away(battle, battler) or held_unsaid(battle, battler):
+	if not _runs_away(battle, battler) or held_unsaid(battle, battler, true):
 		return
 	battle.say("wg.battle.fled", {"pokemon": battler.name()}, battler)
 	battle._finish(&"foe_fled")
@@ -236,9 +237,11 @@ static func _runs_away(battle: WgBattle, battler: WgBattler) -> bool:
 
 
 ## True if an effect holds `battler` in (Wrap, Mean Look), its words
-## unsaid, no speed tie drawn; a Ghost never.
-static func held_unsaid(battle: WgBattle, battler: WgBattler) -> bool:
-	if battler.has_type(&"ghost"):
+## unsaid, no speed tie drawn, running away (`running`) or switching out;
+## a Ghost never, nor one switching out with a Shed Shell
+## (`free_to_switch()` of `battle_choosing.gd`).
+static func held_unsaid(battle: WgBattle, battler: WgBattler, running := false) -> bool:
+	if battler.has_type(&"ghost") or _BattleChoosing.free_to_switch(battle, battler, running):
 		return false
 	var said := battle.events.size()
 	var held := false

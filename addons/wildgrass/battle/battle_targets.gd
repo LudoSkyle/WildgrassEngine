@@ -32,6 +32,16 @@ static func allies_of(battle: WgBattle, battler: WgBattler) -> Array[WgBattler]:
 	return found
 
 
+## True if `move` of `user` needs an ally next to it and has none (the
+## `battle` config's `ally_only_moves`: Aromatic Mist, Hold Hands), as the
+## main games: it fails.
+static func lacks_ally(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
+	return (
+		String(move.id) in battle.config.ally_only_moves
+		and near(user, allies_of(battle, user)).is_empty()
+	)
+
+
 ## Those of `others` next to `battler`: one place apart at most, as the
 ## reference reads places, on either side (a triple's middle reaches all,
 ## its ends never each other's far end).

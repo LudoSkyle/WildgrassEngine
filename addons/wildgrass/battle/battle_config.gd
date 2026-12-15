@@ -415,6 +415,23 @@ const _SKY_REACHING: Array[String] = [
 @export var bind_turns: Array[int] = [4, 5]
 ## A Pokémon bound loses its max HP / this at each end of turn.
 @export var bind_part := 8
+## Its user holding a Binding Band: its max HP / this instead (the main
+## games'; the reference: `bind_part`).
+@export var binding_band_part := 6
+## Its user holding a Grip Claw: bound this many turns (the main games';
+## the reference: `bind_turns`).
+@export var grip_claw_turns := 7
+## The held items that let their holder switch out whatever holds it in
+## (Wrap, Mean Look, Arena Trap), not run away: Shed Shell, as the main
+## games (the reference: none).
+@export var free_switch_items: Array[String] = ["shed_shell"]
+## The moves that, once they hit, lift their target's protection (Protect,
+## Detect…) for the rest of the turn, as the main games (the reference:
+## none).
+@export var protect_lifting: Array[String] = ["phantom_force", "shadow_force", "hyperspace_fury"]
+## The moves that fail with no ally next to their user, as the main games
+## (the reference: in a single battle, they aim at the foe).
+@export var ally_only_moves: Array[String] = ["aromatic_mist", "hold_hands"]
 ## Reflect and Light Screen: their turns on a side, counting the turn they
 ## are raised; with a Light Clay held, `light_clay_turns`.
 @export var wall_turns := 5
@@ -665,6 +682,12 @@ func _validate() -> PackedStringArray:
 	if bind_part < 1:
 		problems.append("bind_part must be 1 or more, got %d; using 8" % bind_part)
 		bind_part = 8
+	if binding_band_part < 1:
+		problems.append("binding_band_part must be 1 or more, got %d; using 6" % binding_band_part)
+		binding_band_part = 6
+	if grip_claw_turns < 1:
+		problems.append("grip_claw_turns must be 1 or more, got %d; using 7" % grip_claw_turns)
+		grip_claw_turns = 7
 	if wall_turns < 1:
 		problems.append("wall_turns must be 1 or more, got %d; using 5" % wall_turns)
 		wall_turns = 5

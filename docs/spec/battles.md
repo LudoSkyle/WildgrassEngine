@@ -2231,7 +2231,8 @@ player has one to send in, once it is in.
 
 Ally Switch: its user and the one ally next to it change places, "{pokemon}
 and {other} switched places!"; with no ally next to it, or two (a
-triple's middle), "But it failed!". Neither has shifted. The screen
+triple's middle), "But it failed!"; in a row, drawn as Protect (MOV-128).
+Neither has shifted. The screen
 shows both moves (a `swap` event, BTL-130).
 
 - **Given** a triple, **when** the player's first shifts, **then**

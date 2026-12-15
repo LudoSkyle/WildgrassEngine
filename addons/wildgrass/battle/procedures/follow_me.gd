@@ -3,11 +3,14 @@
 ## became the center of attention!": it draws its foes' moves on one
 ## (`effects/center_of_attention.gd`). "But it failed!" in a single
 ## battle, when its user acts last this turn, or when its ally did it
-## this turn, as the reference's.
+## this turn, as the reference's. Spotlight (`ON_TARGET`) makes its
+## target the center of attention instead, as the main games.
 extends WgMoveProcedure
 
 const _CenterOfAttention := preload("res://addons/wildgrass/battle/effects/center_of_attention.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
+## The moves whose target becomes the center of attention, not their user.
+const ON_TARGET: Array[StringName] = [&"spotlight"]
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
@@ -33,8 +36,12 @@ func usable(battle: WgBattle, user: WgBattler) -> bool:
 
 
 func deal_effect(
-	battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
-	user.add_effect(_CenterOfAttention.new(move))
-	battle.say("wg.battle.center_of_attention", {"pokemon": user.name()}, user)
-	return true
+	var centers: Array[WgBattler] = [user]
+	if move.id in ON_TARGET:
+		centers = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
+	for center in centers:
+		center.add_effect(_CenterOfAttention.new(move))
+		battle.say("wg.battle.center_of_attention", {"pokemon": center.name()}, center)
+	return not centers.is_empty()

@@ -172,6 +172,10 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
+| `binding_band_part`, `grip_claw_turns` | `6`, `7` | its user holding a Binding Band: max HP / this each turn; a Grip Claw: bound this many turns (the reference: `bind_part`, `bind_turns`) |
+| `free_switch_items` | `["shed_shell"]` | held items that let their holder switch out though held, not run away (the reference: none) |
+| `protect_lifting` | Phantom Force, Shadow Force, Hyperspace Fury | moves that lift their target's protection for the rest of the turn once they hit (the reference: none) |
+| `ally_only_moves` | Aromatic Mist, Hold Hands | moves that fail with no ally next to their user (the reference: aimed at the foe in a single battle) |
 | `wall_turns`, `light_clay_turns`, `wall_factor`, `double_wall_factor` | `5`, `8`, `0.5`, `2/3` | Reflect and Light Screen; their factor in a double battle |
 | `sport_turns`, `sport_factor` | `5`, `0.5` | Mud Sport and Water Sport |
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |

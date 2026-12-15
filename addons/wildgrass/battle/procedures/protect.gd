@@ -45,13 +45,14 @@ func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	return _BattleFormulas.chance(battle, 100.0 / pow(battle.config.protect_divisor, row))
 
 
-## Its user's row of successes of this kind since it came out.
-static func successes(user: WgBattler) -> int:
+## Its user's row of successes of this kind (`kind`: the moves' procedure)
+## since it came out.
+static func successes(user: WgBattler, kind := &"protect") -> int:
 	var row := 0
 	for index in range(user.history.size() - 1, -1, -1):
 		var used: Dictionary = user.history[index]
 		var past := used["move"] as WgMove
-		if int(used["turn"]) <= user.came_out or past.effect != &"protect" or not used["success"]:
+		if int(used["turn"]) <= user.came_out or past.effect != kind or not used["success"]:
 			break
 		row += 1
 	return row
