@@ -3,9 +3,11 @@
 ## that comes onto it, said by its tile data.
 ## - `step_particle` (PackedStringArray): the particle shown as a walker
 ##   steps, jumps or is put onto the cell; one name, or four by the way it
-##   faces: down, left, right, up.
+##   faces: down, left, right, up; or eight, two a way, the walker's leading
+##   foot changing at each one shown.
 ## - `step_print` (bool): that particle is a print, left only by a walker
 ##   whose `prints` is on.
+## - `no_bike_particle` (bool): none for a walker on a bike (`cycles`).
 ## - `landing_particle` (String): what a jump landing on the cell shows,
 ##   instead of the movement config's `landing_particle`.
 ## On water (`water`), only a swimmer shows them; a walker hidden, or whose
@@ -21,6 +23,9 @@ const WAYS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vec
 ## The particles service, held weakly: it holds this.
 var _particles: WeakRef
 var _walkers: _Walkers
+## A walker's instance id -> true when its next print leads with the other
+## foot.
+var _feet: Dictionary[int, bool] = {}
 
 
 func _init(particles: WgParticlesService, hooks: _Hooks, walkers: _Walkers) -> void:
@@ -51,11 +56,18 @@ func particle_for(walker: WgWalker, cell: Vector2i, how: StringName) -> StringNa
 		)
 	var names: Variant = tiles.data(cell, &"step_particle")
 	var listed := PackedStringArray(names) if names is PackedStringArray else PackedStringArray()
-	if listed.is_empty() or (tiles.data(cell, &"step_print") == true and not walker.prints):
+	if (
+		listed.is_empty()
+		or (tiles.data(cell, &"step_print") == true and not walker.prints)
+		or (tiles.data(cell, &"no_bike_particle") == true and walker.cycles)
+	):
 		return &""
-	return StringName(
-		listed[0] if listed.size() < WAYS.size() else listed[maxi(WAYS.find(walker.facing), 0)]
-	)
+	if listed.size() < WAYS.size():
+		return StringName(listed[0])
+	var way := maxi(WAYS.find(walker.facing), 0)
+	if listed.size() < WAYS.size() * 2:
+		return StringName(listed[way])
+	return StringName(listed[way * 2 + (1 if _feet.get(walker.get_instance_id(), false) else 0)])
 
 
 func _on_walker_moved(walker: WgWalker, cell: Vector2i, how: StringName) -> void:
@@ -77,6 +89,19 @@ func _show(walker: WgWalker, cell: Vector2i, how: StringName, state: StringName)
 	if state == &"stay":
 		# Put there again, it keeps the one it shows.
 		for item in particles.shown:
-			if item.walker == walker and item.cell == cell and item.id == id and not item.ended:
+			if (
+				item.walker == walker
+				and item.cell == cell
+				and item.options.get("ground", false)
+				and not item.ended
+			):
 				return
-	particles.show(walker, id, {"state": state})
+	var key := walker.get_instance_id()
+	for gone: int in _feet.keys():
+		if not is_instance_id_valid(gone):
+			_feet.erase(gone)
+	_feet[key] = not _feet.get(key, false)
+	var layer := _walkers.tiles.layer_at(
+		cell, &"landing_particle" if how == &"landed" else &"step_particle"
+	)
+	particles.show(walker, id, {"state": state, "ground": true, "layer": layer})

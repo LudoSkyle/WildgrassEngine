@@ -71,8 +71,6 @@ var berries: WgBerriesService
 ## Shops (feature 34).
 var shops: WgShopsService
 var weather: WgWeatherService
-var grass: WgGrassService
-var footprints: WgFootprintsService
 ## The player's ride: on foot, surfing, on a bike (feature 36).
 var ride: WgRideService
 var reflections: WgReflectionsService
@@ -200,8 +198,6 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.ride = ride
 	ride.changed.connect(followers.put_back.unbind(1))
 	player_look.ride = ride
-	grass = make(&"grass", WgGrassService, [hooks, walkers, tiles])
-	footprints = make(&"footprints", WgFootprintsService, [paths, config, maps, walkers, tiles])
 	reflections = make(&"reflections", WgReflectionsService, [config, walkers, tiles])
 	var audio_host := Node.new()
 	audio_host.name = "Audio"
@@ -350,7 +346,6 @@ func _register_configs() -> void:
 	config.register(&"weather", WgWeatherConfig, "weather")
 	config.register(&"berries", WgBerriesConfig, "berries")
 	config.register(&"shops", WgShopsConfig, "shops")
-	config.register(&"footprints", WgFootprintsConfig, "footprints")
 	config.register(&"ride", WgRideConfig, "ride")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"particles", WgParticlesConfig, "particles")

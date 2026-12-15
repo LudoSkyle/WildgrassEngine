@@ -390,27 +390,20 @@ func test_turn_tile_turns_every_tile_of_the_cell_setting_the_data_tag_and_pictur
 	)
 
 
-func test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before() -> void:
-	var cells := {}
-	for x in range(1, 9):
-		cells[Vector2i(x, 5)] = T.SAND
-	_world.map(cells, Vector2i(10, 10))
+func test_on_a_bike_the_player_cycles_its_prints_as_they_were() -> void:
+	_world.map({}, Vector2i(10, 10))
 	var player := _player(Vector2i(1, 5))
 	_ride.ride(&"bike")
-	player.step(RIGHT)
-	player.advance(0.5)
-	assert_array(_world.footprints.prints).is_empty()
+	assert_array([player.cycles, player.prints]).is_equal([true, true])
 	_ride.ride(&"acro_bike")
-	assert_bool(player.prints).is_false()
+	assert_bool(player.cycles).is_true()
 	_ride.get_off()
-	player.step(RIGHT)
-	player.advance(0.5)
-	assert_int(_world.footprints.prints.size()).is_equal(2)
+	assert_bool(player.cycles).is_false()
 	# Surfing is no bike.
 	_ride.restore({"mode": "surf"})
-	assert_bool(player.prints).is_true()
+	assert_bool(player.cycles).is_false()
 	_ride.reset()
-	# A player that left none leaves none after its ride.
+	# A player that leaves none still leaves none, on a bike or off it.
 	player.prints = false
 	_ride.ride(&"bike")
 	_ride.get_off()

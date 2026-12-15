@@ -745,12 +745,15 @@ func test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set() -> vo
 	var steps := {}
 	var landings := {}
 	var prints := []
+	var no_bike := []
 	for tag: int in [386, 387, 399, 403, 445, 405, 393, 389, 390, 398, 407]:
 		var data := _tag_data(tags, tag)
 		steps[tag] = Array(data.get_custom_data("step_particle"))
 		landings[tag] = data.get_custom_data("landing_particle")
 		if data.get_custom_data("step_print"):
 			prints.append(tag)
+		if data.get_custom_data("no_bike_particle"):
+			no_bike.append(tag)
 	assert_dict(steps).is_equal(
 		{
 			389: ["grass"],
@@ -766,8 +769,10 @@ func test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set() -> vo
 			393: []
 		}
 	)
-	# The sand's prints are left only by a walker leaving prints.
-	assert_array(prints).is_equal([398])
+	# The sand's and the snow's prints are left only by a walker leaving
+	# prints; on a bike, the sand shows none.
+	assert_array(prints).is_equal([398, 407])
+	assert_array(no_bike).is_equal([398])
 	# A jump lands in water on the reference's water tags.
 	(
 		assert_array([landings[399], landings[405], landings[393], landings[387], landings[389]])
@@ -782,7 +787,7 @@ func test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set() -> vo
 				Array(_tag_data(tags, 384).get_custom_data("decides"))
 			]
 		)
-		. is_equal([["step_particle", "step_print", "landing_particle"], []])
+		. is_equal([["step_particle", "step_print", "no_bike_particle", "landing_particle"], []])
 	)
 
 

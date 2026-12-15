@@ -602,15 +602,16 @@ Tests: `tests/ride/bikes_test.gd::test_blacking_out_gets_the_player_off_its_bike
 ### RID-036 On a bike the player leaves no prints in sand
 
 As in the reference, the player on a bike or the Acro Bike leaves no
-footprints; off it, its `prints` is as it was before.
+footprints in sand: on one, its `cycles` is on, and sand's particles are
+for no bike (`no_bike_particle`). Its `prints` is left as it is: the snow
+keeps its prints.
 
-- **Given** sand, **when** the player rides across it, **then** no prints;
-  on foot again, a pair a cell.
-- **Given** the player surfing, **then** its `prints` is on.
+- **Given** the player, **when** it gets on the bike, then on the Acro
+  Bike, **then** its `cycles` is on; off it, or surfing, off.
 - **Given** a player whose `prints` is off, **when** it rides then gets
   off, **then** its `prints` stays off.
 
-Tests: `tests/ride/bikes_test.gd::test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before`
+Tests: `tests/ride/bikes_test.gd::test_on_a_bike_the_player_cycles_its_prints_as_they_were`
 
 ## The Acro Bike
 

@@ -52,10 +52,13 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 ## Its ground line below its origin, in pixels: its feet, where water mirrors
 ## it.
 @export var ground_offset := 8.0
-## Leaves prints in sand.
+## Leaves prints: shows the particles of the ground that are prints (tile
+## data `step_print`), as the reference's `can_make_footprint`.
 @export var prints := true
-## Rustles the tall grass it walks into.
-@export var rustles := true
+## On a bike: shows none of the particles of a ground that has none for a
+## bike (tile data `no_bike_particle`), as the reference's sand. The player
+## while it rides one.
+@export var cycles := false
 ## Shows the particles of the ground it comes onto (tile data
 ## `step_particle`) and the dust of its landings.
 @export var ground_particles := true

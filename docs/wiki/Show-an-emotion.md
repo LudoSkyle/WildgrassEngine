@@ -10,17 +10,23 @@ A particle is a `WgParticle` resource with three states, `enter`, `stay` and `le
 - **An action can jump to another state** (`"state": &"leave"`): that is how a particle ends on its own.
 - It is drawn among the walkers, sorted with them, on the cell where the character stood or was stepping to. It goes with its map, back at the title, and is not saved; a battle, over the map, leaves it.
 - A character showing no picture (its `Sprite` hidden or missing) shows no particle.
+- **A character gone** (freed, its map left behind) takes its particles to `leave`: a print left in sand fades out after it; one following the character (`place` `character`) ends at once.
 
 ## Particles of the ground
 
 The ground shows particles by itself, set on its tiles ([Set up tiles](Set-up-tiles)):
 
-- **A walker coming onto a cell** shows the particle its tile data `step_particle` names, at once, on that cell: as a step or a jump starts toward it. Four names: the one of the way the walker faces (down, left, right, up), as sand's prints.
-- **A print** (`step_print` on) is left only by a walker whose `prints` are on: not by the player on a bike.
+- **A walker coming onto a cell** shows the particle its tile data `step_particle` names, at once, on that cell: as a step or a jump starts toward it. One name: always that one. Four names: the one of the way the walker faces (down, left, right, up). Eight names: two for each way, the walker's leading foot changing at each (down with the left foot ahead, down with the right, then left…), as sand's prints.
+- **A print** (`step_print` on) is left only by a walker whose `prints` are on.
+- **No particle for a bike** (`no_bike_particle` on): a walker riding a bike (its `cycles` on, [Make the player walk](Make-the-player-walk)) shows none of the cell's; the player's prints vanish from the sand while it rides, not from the snow.
 - **On water**, only a swimmer shows them.
 - **A jump's landing** shows the cell's `landing_particle`, or the `movement` config's (`landing_particle`, [Make the player walk](Make-the-player-walk)); none if both are empty.
-- **A walker put on a cell** (`place_at()`, a warp's arrival, a map shown) shows its cell's particle already in `stay`, silent.
+- **A walker put on a cell** (`place_at()`, a warp's arrival, a map shown) shows its cell's particle already in `stay`, silent; put again on a cell where it still shows one, it keeps that one.
 - **Hidden walkers show none**, nor a walker whose `ground_particles` is off.
+
+**The tile that names it.** The top tile that sets `step_particle` names it, or the top tile naming it in its `decides` ([Set up tiles](Set-up-tiles)): a jetty over sand that decides it, naming none, leaves no print. Its layer is the particle's ground: the `ground` place and the `tile` and `ground_tile` actions read it.
+
+**The engine's own.** A particle neither the set nor `res://particles/` has may be the engine's: its eight prints, `footprint_down_0` to `footprint_up_1`, drawn in code for the map's cells. A pair of dark feet, held while the walker stands on the cell, then half a second more before fading over half a second.
 
 **Sets.** A tile's data `particles` names a set: its particles are read from `res://particles/<set>/<id>.tres` first, then from the default set, then from `res://particles/<id>.tres`. The default set is chosen by a story value, in the `particles` config (below). A swamp's puddle splashes mud where a road's puddle splashes water, both named `puddle`.
 
@@ -84,12 +90,15 @@ Each action is a Dictionary of these keys, done in this order:
 | `state` | the state it goes to from the next tick: `&"enter"`, `&"stay"`, `&"leave"` |
 | `zoom` | its scale; 1: as drawn |
 | `texture` | its picture, whole, its bottom centre on its place |
-| `place` | `&"center"`: the bottom of the cell it was shown on (the default); `&"grass"`: the same, drawn under the character standing above it; `&"character"`: the character's feet, following it |
+| `ground_tile` | the tile that named it shows the tile this many atlas cells away (a `Vector2i`): a tuft parting; `Vector2i(0, 0)`: its own again. It shows its own again when the particle ends; one particle at a time turns a tile |
+| `tile` | its picture is a tile of its ground's TileSet: `{"source": 1, "offset": Vector2i(0, 0)}`, the tile at the coordinates the cell shows now plus `offset`, in that atlas source (`-1` or none: the cell's own). It follows the tile while `ground_tile` turns it: the front strip of a tuft drawn over the walker's legs |
+| `place` | `&"center"`: the bottom of the cell it was shown on (the default); `&"grass"`: the same, drawn under the character standing above it; `&"character"`: the character's feet, following it; `&"ground"`: its middle on the cell's middle, just above the ground layer that named it, under every walker: a print |
 | `angle` | degrees, counterclockwise |
 | `z` | drawn as if this many pixels lower than its character: over what stands below |
 | `z_index` | its canvas depth, in place of its character's: below the ground tiles' (`-2` under a Studio map's `-1`), it shows only through their clear pixels |
 | `offset_y`, `offset_x` | raised, moved left, in pixels |
 | `opacity` | 0 to 255 |
+| `color` | a `Color` its picture is multiplied by: `Color(0, 0, 0, 0.26)`, black at 26 % |
 | `sound` | an effect played: its name, or `[name, volume 0 to 100, pitch 100 as recorded]` |
 | `player_sound` | the same, only when shown over the player |
 | `wait` | ticks it stands still, its counter too |
@@ -113,7 +122,7 @@ The `particles` config (`res://config/particles.json`) picks the default set:
 | `set_value` | none | the story value whose number, above 0, names the set; none, or 0: no default set |
 | `set_format` | `%d` | the set's name from that number: `terrain_%d` and 2 read `res://particles/terrain_2/` |
 
-`show()`'s options: `offset_y`, `offset_x`, added to those its actions set; `state`, the one it starts in (`&"enter"`).
+`show()`'s options: `offset_y`, `offset_x`, added to those its actions set; `state`, the one it starts in (`&"enter"`); `layer`, the `TileMapLayer` that is its ground.
 
 ## See also
 

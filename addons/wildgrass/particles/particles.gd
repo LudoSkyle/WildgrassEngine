@@ -6,6 +6,9 @@
 ## its own particles: those of the set its tile data `particles` names
 ## (`res://particles/<set>/<id>.tres`) win there, as a marsh's muddy
 ## puddles; the ground's particles show by themselves (`ground_particles.gd`).
+## A particle the game lacks may be one of the engine's own, drawn in code
+## (`prints.gd`): its prints in sand.
+## A particle whose character is gone leaves, then ends.
 class_name WgParticlesService
 extends RefCounted
 
@@ -15,6 +18,7 @@ const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _GroundParticles := preload("res://addons/wildgrass/particles/ground_particles.gd")
+const _Prints := preload("res://addons/wildgrass/particles/prints.gd")
 
 ## A tick: RPG Maker's 60 a second.
 const TICK := 1.0 / 60.0
@@ -23,6 +27,8 @@ const ORDER: Array[String] = [
 	"state",
 	"zoom",
 	"texture",
+	"ground_tile",
+	"tile",
 	"place",
 	"angle",
 	"z",
@@ -30,6 +36,7 @@ const ORDER: Array[String] = [
 	"offset_y",
 	"offset_x",
 	"opacity",
+	"color",
 	"sound",
 	"player_sound",
 	"wait",
@@ -42,8 +49,24 @@ const ROWS: Array[String] = ["down", "left", "right", "up"]
 ## One particle shown.
 class Shown:
 	extends RefCounted
+	## Its character; null once gone.
 	var walker: WgWalker
 	var particle: WgParticle
+	## The tile layer whose tile named it, and that tile's cell in it; null:
+	## none.
+	var layer: TileMapLayer
+	var layer_cell := Vector2i.ZERO
+	## Its picture a tile of `layer`'s TileSet (action `tile`): its source
+	## (-1: the cell's own) and how far from the cell's tile, followed.
+	var shows_tile := false
+	var tile_source := -1
+	var tile_offset := Vector2i.ZERO
+	## Its character's depth, kept once its character is gone.
+	var walker_z := 0
+	## The tile it turns (`ground_tile`), its key; empty: none. Refused once,
+	## it turns none: another particle turns it.
+	var turned := ""
+	var turn_refused := false
 	## The id it was shown by; empty if shown as a `WgParticle`.
 	var id := &""
 	var options: Dictionary
@@ -80,6 +103,12 @@ var _ground: _GroundParticles
 ## Each particle by its id, or `<set>/<id>`, loaded once; null: none.
 var _loaded: Dictionary[String, WgParticle] = {}
 var _time := 0.0
+## Each tile turned by a particle's `ground_tile`, by "<layer id>:<cell>":
+## [the particle turning it, its own atlas coordinates].
+var _turned: Dictionary[String, Array] = {}
+## The holder of the particles drawn on a ground, by its layer's id: just
+## above it, under the rest of the map.
+var _grounds: Dictionary[int, Node2D] = {}
 
 
 func _init(
@@ -94,8 +123,8 @@ func _init(
 
 ## The particle `id`: the set `set_name`'s if it has one
 ## (`res://particles/<set>/<id>.tres`), else `default_set()`'s, else the plain
-## one (`res://particles/<id>.tres`); each loaded once. Null, reported, if
-## none.
+## one (`res://particles/<id>.tres`), else the engine's own prints; each
+## loaded once. Null, reported, if none.
 func particle(id: StringName, set_name := "") -> WgParticle:
 	for named: String in [set_name, default_set()]:
 		if not named.is_empty():
@@ -105,6 +134,8 @@ func particle(id: StringName, set_name := "") -> WgParticle:
 	var key := String(id)
 	if not _loaded.has(key):
 		_load(key)
+		if _loaded[key] == null and key.begins_with("footprint_"):
+			_own_prints()
 		if _loaded[key] == null:
 			log.error(
 				&"particles",
@@ -123,8 +154,9 @@ func default_set() -> String:
 
 ## Shows `what` (a `WgParticle`, or its id) on `walker`'s cell, its first
 ## tick at once. Options: `offset_y`, `offset_x` (added to the offsets its
-## actions set), `state` (the one it starts in: `&"enter"`). Null for a
-## walker that shows nothing, a particle missing.
+## actions set), `state` (the one it starts in: `&"enter"`), `layer` (the
+## tile layer whose tile names it, which its `ground` place and its tiles
+## are of). Null for a walker that shows nothing, a particle missing.
 func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
 	var made := (
 		what as WgParticle
@@ -154,6 +186,13 @@ func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
 	item.options = options
 	item.cell = walker.destination
 	item.state = StringName(str(options.get("state", &"enter")))
+	item.walker_z = walker.z_index
+	var layer: Variant = options.get("layer")
+	if layer is TileMapLayer and is_instance_valid(layer):
+		item.layer = layer
+		item.layer_cell = item.layer.local_to_map(
+			item.layer.to_local(_walkers.tiles.center_of(item.cell))
+		)
 	item.node = Node2D.new()
 	item.node.name = "Particle"
 	item.sprite = Sprite2D.new()
@@ -191,9 +230,18 @@ func clear() -> void:
 func _tick(item: Shown) -> void:
 	if item.ended:
 		return
-	if not is_instance_valid(item.node) or not is_instance_valid(item.walker):
+	if not is_instance_valid(item.node):
 		_end(item)
 		return
+	if not is_instance_valid(item.walker):
+		# Its character gone: it leaves where it was, unless it followed it.
+		item.walker = null
+		if item.place == &"character":
+			_end(item)
+			return
+		if item.state != &"leave":
+			item.state = &"leave"
+			item.counter = 0
 	if item.wait > 0:
 		item.wait -= 1
 		_place(item)
@@ -226,7 +274,7 @@ func _flow(item: Shown) -> bool:
 		&"enter":
 			item.state = &"stay"
 		&"stay":
-			if item.walker.destination != item.cell:
+			if not is_instance_valid(item.walker) or item.walker.destination != item.cell:
 				item.state = &"leave"
 		_:
 			return false
@@ -246,6 +294,7 @@ func _do(item: Shown, action: Dictionary) -> void:
 				item.sprite.scale = Vector2.ONE * float(value)
 			"texture":
 				var texture := value as Texture2D
+				item.shows_tile = false
 				item.sprite.texture = texture
 				item.sprite.region_enabled = false
 				if texture != null:
@@ -264,6 +313,15 @@ func _do(item: Shown, action: Dictionary) -> void:
 				item.offset.x = float(value) + float(item.options.get("offset_x", 0))
 			"opacity":
 				item.sprite.modulate.a = clampf(float(value) / 255.0, 0.0, 1.0)
+			"color":
+				item.sprite.self_modulate = value
+			"ground_tile":
+				_turn(item, value)
+			"tile":
+				var tile: Dictionary = value
+				item.shows_tile = true
+				item.tile_source = int(tile.get("source", -1))
+				item.tile_offset = tile.get("offset", Vector2i.ZERO)
 			"sound":
 				_play(value)
 			"player_sound":
@@ -280,6 +338,18 @@ func _do(item: Shown, action: Dictionary) -> void:
 				item.foot = Vector2(floorf(rect.size.x / 2.0), rect.size.y)
 
 
+## The engine's own prints, drawn once for the map's cells, where the game
+## has none of its own.
+func _own_prints() -> void:
+	var size := 16 if _walkers.maps == null else _walkers.maps.tile_size()
+	var own := _Prints.make({}, size)
+	for print_name in own:
+		if not _loaded.has(print_name):
+			_load(print_name)
+		if _loaded[print_name] == null:
+			_loaded[print_name] = own[print_name]
+
+
 ## Its picture as a character sheet: the cell its character shows.
 func _show_chara(item: Shown) -> void:
 	var texture := item.sprite.texture
@@ -294,13 +364,27 @@ func _show_chara(item: Shown) -> void:
 
 
 ## Where it shows: its foot on its place, sorted among the walkers at its
-## character's depth (or the `z_index` an action set) and `z` lower.
+## character's depth (or the `z_index` an action set) and `z` lower; on a
+## `ground` place, its middle on its cell's, just above the ground layer
+## that named it.
 func _place(item: Shown) -> void:
 	var tiles := _walkers.tiles
 	var half := float(_walkers.maps.tile_size()) / 2.0
 	var anchor: Vector2
 	var sort_y: float
-	if item.place == &"character":
+	if item.walker != null:
+		item.walker_z = item.walker.z_index
+	if item.shows_tile:
+		_show_tile(item)
+	if item.place == &"ground" and is_instance_valid(item.layer):
+		var holder := _holder(item.layer)
+		if item.node.get_parent() != holder:
+			item.node.reparent(holder, false)
+		item.node.global_position = tiles.center_of(item.cell)
+		item.sprite.position = Vector2.ZERO
+		item.sprite.offset = -(_size(item.sprite) / 2.0).floor() - item.offset
+		return
+	if item.place == &"character" and item.walker != null:
 		var at := item.walker.global_position
 		anchor = at + item.walker.look_offset + Vector2(0.0, half)
 		sort_y = at.y + item.z
@@ -310,11 +394,12 @@ func _place(item: Shown) -> void:
 		var z := item.z
 		if (
 			item.place == &"grass"
+			and item.walker != null
 			and anchor.y < item.walker.global_position.y + item.walker.look_offset.y + half
 		):
 			z = -1.0
 		sort_y = center.y + z
-	item.node.z_index = item.walker.z_index if item.z_index == null else int(item.z_index)
+	item.node.z_index = item.walker_z if item.z_index == null else int(item.z_index)
 	item.node.global_position = Vector2(anchor.x, sort_y)
 	item.sprite.position = anchor - item.node.global_position
 	item.sprite.offset = -(item.foot + item.offset)
@@ -351,8 +436,86 @@ func _set_at(cell: Vector2i) -> String:
 
 func _end(item: Shown) -> void:
 	item.ended = true
+	if not item.turned.is_empty():
+		if is_instance_valid(item.layer):
+			_turn(item, Vector2i.ZERO)
+		_turned.erase(item.turned)
 	if is_instance_valid(item.node):
 		item.node.queue_free()
+
+
+## The tile that named `item` shows its own coordinates moved by `offset`
+## (zero: its own again), unless another particle turns it.
+func _turn(item: Shown, offset: Vector2i) -> void:
+	if not is_instance_valid(item.layer) or item.turn_refused:
+		return
+	var key := "%d:%s" % [item.layer.get_instance_id(), item.layer_cell]
+	var held: Array = _turned.get(key, [])
+	if not held.is_empty() and held[0] != item:
+		item.turn_refused = true
+		return
+	var layer := item.layer
+	var own: Vector2i = (
+		held[1] if not held.is_empty() else layer.get_cell_atlas_coords(item.layer_cell)
+	)
+	if offset == Vector2i.ZERO:
+		_turned.erase(key)
+		item.turned = ""
+	else:
+		_turned[key] = [item, own]
+		item.turned = key
+	var source := layer.get_cell_source_id(item.layer_cell)
+	if source != -1:
+		layer.set_cell(
+			item.layer_cell, source, own + offset, layer.get_cell_alternative_tile(item.layer_cell)
+		)
+
+
+## Its picture, the tile of its layer's TileSet its `tile` action names,
+## from the tile its cell shows now; none if there is no such tile.
+func _show_tile(item: Shown) -> void:
+	item.sprite.texture = null
+	if not is_instance_valid(item.layer):
+		return
+	var layer := item.layer
+	var source_id := (
+		item.tile_source if item.tile_source != -1 else layer.get_cell_source_id(item.layer_cell)
+	)
+	var coords := layer.get_cell_atlas_coords(item.layer_cell) + item.tile_offset
+	if source_id == -1 or not layer.tile_set.has_source(source_id):
+		return
+	var source := layer.tile_set.get_source(source_id) as TileSetAtlasSource
+	if source == null or not source.has_tile(coords):
+		return
+	var region := source.get_tile_texture_region(coords)
+	item.sprite.texture = source.texture
+	item.sprite.region_enabled = true
+	item.sprite.region_rect = Rect2(region)
+	item.foot = Vector2(floorf(region.size.x / 2.0), region.size.y)
+
+
+## The holder of the particles on `layer`'s ground: a sibling just after it,
+## at its depth.
+func _holder(layer: TileMapLayer) -> Node2D:
+	var id := layer.get_instance_id()
+	if _grounds.has(id) and is_instance_valid(_grounds[id]):
+		return _grounds[id]
+	for gone: int in _grounds.keys():
+		if not is_instance_valid(_grounds[gone]):
+			_grounds.erase(gone)
+	var holder := Node2D.new()
+	holder.name = "GroundParticles"
+	holder.z_index = layer.z_index
+	layer.add_sibling(holder)
+	_grounds[id] = holder
+	return holder
+
+
+## The size of the picture `sprite` shows.
+static func _size(sprite: Sprite2D) -> Vector2:
+	if sprite.region_enabled:
+		return sprite.region_rect.size
+	return sprite.texture.get_size() if sprite.texture != null else Vector2.ZERO
 
 
 ## The reference shows no particle on a character with no picture.

@@ -10,11 +10,9 @@ They come with their features.
 
 Studio's ground tags name the reference's particles (`step_particle`), as
 its grass, puddles, sand and the rest do: see [the spec](../spec/event-scripts.md),
-SCR-083. Two are left:
+SCR-083; the engine's tall grass and footprints are such particles
+(MVE-076 to 081). One is left:
 
-- **The engine's tall grass and footprints** become ground particles, one
-  tool: `prints` the reference's `can_make_footprint` alone, the sand
-  naming the bike itself.
 - **Reflections.** The reference draws a walker's reflection under the
   tiles, seen through the water's clear pixels, for the player unless a
   switch turns it off, and for an event named `[reflection=on]`. The
@@ -23,6 +21,7 @@ SCR-083. Two are left:
 ## Pixel sizes for cells other than 16 px
 
 These still assume cells of 16 px: the walker's `ground_offset` (8), the
-oval drawn when the footprints have no picture (3 × 4), and the flyer's
+engine's own prints (`tools/migrate_ground_life.gd` makes others for a
+game's cell size), and the flyer's
 `lift` (14) and `shadow_offset` (6). Until then, a game with other cells
 sets them itself.
