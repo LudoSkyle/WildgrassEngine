@@ -67,7 +67,7 @@ A new map makes it unspotted. A handler may also change its `terrain` or `area`.
 | `remove(pokemon)` | stops it roaming; false if it did not |
 | `find(pokemon)` | its `WgRoamer` (by its code), or null if it does not roam |
 | `all()` | every roaming Pokémon |
-| `spot()` | marks every one spotted: a world map showed where they are |
+| `spot(roamer)` | marks every one spotted: a world map showed where they are; given one, only it ([Name places](Name-places)) |
 | `appearing(terrain, area)` | the one coming out on the map on screen, its chance drawn, or null; `Wildgrass.encounters.roll()` asks it |
 | `arrived()`, `ended(roamer, result)`, `drop_fainted()`, `move(roamer)` | what the engine calls on arriving on a map and after a battle |
 | `MOVE_HOOK`, `move_as_the_reference(map, roamer, here)` | the hook's name, the engine's handler |

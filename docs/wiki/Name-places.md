@@ -1,4 +1,4 @@
-This page covers places: zones that name a group of maps, the banner that slides down when the player arrives in a new place, and a banner of your own.
+This page covers places: zones that name a group of maps, the banner that slides down when the player arrives in a new place, a banner of your own, and the world maps the zones are drawn on.
 
 > **Example:** the town, its houses and its Pokémon Center all belong to the zone `bell_town`, named "Bell Town". Leaving Route 1 for the town, a wooden banner reading "Bell Town" slides down at the top left; going into a house shows nothing, since the name is the same.
 
@@ -19,8 +19,9 @@ A zone is a `WgZone` resource: what several maps share, first of all a place's n
 | A zone | `res://zones/<id>.tres` | `WgZone` resource |
 | Its name | your translations | a text key, `zone.bell_town.name` |
 | A banner of your own | `res://screens/location_banner.tscn` (any path) | scene, root extending `WgLocationBanner` |
+| A world map | `res://world_maps/<id>.tres` | `WgWorldMap` resource |
 
-The folder is the project setting *wildgrass/paths/zones*. A Studio project's zones are written by the import, their banner style `panel_<number>`: see [Studio: import a project](Studio-Import-a-project).
+The folders are the project settings *wildgrass/paths/zones* and *wildgrass/paths/world_maps*. A Studio project's zones and world maps are written by the import, a zone's banner style `panel_<number>`: see [Studio: import a project](Studio-Import-a-project).
 
 ## Steps
 
@@ -29,6 +30,8 @@ The folder is the project setting *wildgrass/paths/zones*. A Studio project's zo
    - `name`: `zone.bell_town.name`, a key your translations give ([Translate your game](Translate-your-game));
    - `banner`: `wood`, the style your banner draws (the engine's draws every style alike);
    - `shows_banner`: on. Off: arriving shows no banner, though the place keeps its name.
+   - `world_maps`: the world maps it is drawn on, `kanto` first; `position`: the player's cell on them while in it, (-1, -1) for the zone's first cell;
+   - `maps`: the maps it covers, and `encounters`: its encounter tables' ids, for where a species lives (below);
    - `weather`: empty. A weather's id (`rain`) puts it on as the player enters the zone, at full power, and it stays after; `none` takes the weather off ([Add weather](Add-weather)). A Studio zone's forced weather becomes it.
 2. **Put the maps in it.** On the root of `town.tscn` and of each of its houses, set `zone` to `bell_town`.
 3. **Try it.** Walk from Route 1 (zone `route_1`) into town: the banner slides in over `slide_seconds`, stays `stay_seconds`, slides up. A new name while it shows slides it in again.
@@ -84,3 +87,35 @@ The engine's banner is a `PanelContainer` named `Panel` with a `Label` named `Na
 - [Add a map](Add-a-map): the map's `zone` field.
 - [Replace a screen](Replace-a-screen): replacing a screen by a project setting.
 - [Set up a quest](Set-up-a-quest): the other banner over the map.
+
+## World maps
+
+A world map is a `WgWorldMap` resource: a region's picture cut into cells of 8 × 8 pixels, each cell a zone or none. A screen of yours draws it; `Wildgrass.zones` keeps where the player is on it and where a species lives.
+
+| `WgWorldMap` field | Meaning |
+|---|---|
+| `id` | its id, `kanto` |
+| `name` | a text key: the region's name |
+| `image_path` | its picture |
+| `width` | how many cells a row has |
+| `grid` | the zone of each cell, row by row; empty for none |
+
+`height()` is its rows, `zone_at(cell)` the zone of a cell (empty outside), `cells_of(zone)` a zone's cells, row by row.
+
+- **Entering a zone** visits it, and visits its first world map, which becomes the player's.
+- **The player's cell**: the zone's `position`, else its first cell. The zone is the last one entered with a banner, else the current one.
+- **Where a species lives**: every cell of a zone whose encounter tables hold it, whatever their conditions, and of a zone where one of its roaming Pokémon stands; that roaming Pokémon is then spotted ([Make a Pokémon roam](Make-a-Pokemon-roam)).
+
+| Call | Does |
+|---|---|
+| `world_map(id)`, `world_map_ids()` | a world map by id (null, logged once, if unknown); every id, in natural order (`map_2` before `map_10`) |
+| `register_world_map(world_map)`, `add_world_map_source(read, ids)` | world maps made in code, or from elsewhere |
+| `is_visited(zone)`, `is_world_map_visited(id)` | whether the player entered that zone, or a zone on that world map |
+| `player_world_map()` | the world map the player is on: the script's, else the current zone's first, else the first known |
+| `player_cell(id)` | the player's cell on world map `id`; (-1, -1) if it is not the player's |
+| `set_world_map_position(cell, id)`, `reset_world_map_position()` | puts the player at a cell, on world map `id` or its zone's, until the next warp; gives the zone's back |
+| `add_world_map_marker(icon, id, cell, origin_x, origin_y)`, `remove_world_map_marker(icon, id, cell)`, `world_map_markers(id)` | a script's pictures on a world map: `center` on the cell's centre, `base` on its edge |
+| `habitat(species, id)` | the cells where `species` lives on world map `id` |
+| `best_world_map(species)` | the world map most of its zones are on; with none, the player's |
+
+All of it is saved with the game.

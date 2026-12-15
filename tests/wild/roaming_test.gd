@@ -206,6 +206,14 @@ func test_spot_marks_every_roamer() -> void:
 	assert_bool(second.spotted).is_true()
 
 
+func test_spot_given_a_roamer_marks_only_it() -> void:
+	var first := _latias([&"route_20"])
+	var second := _roaming.add(_world.pokemon.make(&"rattata", 9), [&"route_7"])
+	_roaming.spot(second)
+	assert_bool(first.spotted).is_false()
+	assert_bool(second.spotted).is_true()
+
+
 func test_after_a_battle_it_keeps_what_was_done_to_it_and_goes_elsewhere() -> void:
 	var roamer := _latias([&"route_5", &"route_20"])
 	roamer.map = &"route_5"

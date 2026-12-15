@@ -20,7 +20,7 @@ func pokemon_index(method: StringName, argument: Variant = null, _index: Variant
 	var found: Variant = false
 	match method:
 		&"has_skill":
-			found = _Party.new(party, null).has_skill(argument, true)
+			found = _Party.new(party, null, _events().moves).has_skill(argument, true)
 		_:
 			_unsupported("pokemon_index with %s" % method)
 	return int(found) if found is int else -1

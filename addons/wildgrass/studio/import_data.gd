@@ -41,6 +41,7 @@ func _initialize() -> void:
 		)
 	)
 	print("%d ribbons written" % importer.write_ribbons())
+	print("%d world maps written" % importer.write_world_maps())
 	print("%d trainers written" % importer.write_trainers())
 	print("%d quests written" % importer.write_quests())
 	var boxes := importer.write_boxes_config()

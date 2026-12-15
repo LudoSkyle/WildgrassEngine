@@ -22,7 +22,7 @@ Rules:
 | What | Where | Format |
 |---|---|---|
 | The Studio project you import from | anywhere; you give its `Data` folder to the commands | Studio's folders: `Data/`, `graphics/`, `audio/`, `Fonts/` beside each other |
-| Species, types, moves, abilities, natures, items, zones, wild groups, quests, ribbons, trainers | `res://pokemon/`, `res://types/`, `res://moves/`, `res://abilities/`, `res://natures/`, `res://items/`, `res://zones/`, `res://encounters/`, `res://quests/`, `res://ribbons/`, `res://trainers/` | one `<id>.tres` each, `id` Studio's dbSymbol |
+| Species, types, moves, abilities, natures, items, zones, world maps, wild groups, quests, ribbons, trainers | `res://pokemon/`, `res://types/`, `res://moves/`, `res://abilities/`, `res://natures/`, `res://items/`, `res://zones/`, `res://world_maps/`, `res://encounters/`, `res://quests/`, `res://ribbons/`, `res://trainers/` | one `<id>.tres` each, `id` Studio's dbSymbol |
 | Their words, every language | `res://locale/data.csv` | a translation file Godot imports (`data.<lang>.translation`) |
 | Species' pictures, item icons, ribbons, trainers' pictures | `res://graphics/` (Studio's sub-folders kept) | PNG, as Studio has them |
 | Trainers' musics | `res://audio/music/` | as Studio has them |
@@ -206,7 +206,7 @@ So: change a map, a resource or a look in Godot only if you will not import it a
 When the Godot project is itself a Studio project (Studio's folders and `project.godot` side by side), the layer installs as the engine starts and gives it, while it runs, what the data command would have written:
 
 - **Configs** from `Data/configs/*.json`, each the source of an engine config: `display`, `language`, `save`, `options`, `dialogue`, `bag`, `boxes`, `title`, `pokemon`, `party`, `summary`, `look`, `quest_banner`, `pokedex`, `audio`, `berries`, `daytime`, `battle`, `movement` (see [Configure the engine](Configure-the-engine)).
-- **Data** from `Data/Studio/`: items, quests, species, types, moves, abilities, natures, ribbons, Pokédexes, wild groups, zones, trainers, read when first asked for.
+- **Data** from `Data/Studio/`: items, quests, species, types, moves, abilities, natures, ribbons, Pokédexes, wild groups, zones and world maps, trainers, read when first asked for.
 - **Texts** from `Data/Text/Dialogs/*.csv`, in the language shown; `{text:file:line}` in any text says line `line` of file `file`; Studio's text codes (`[VAR PKNICK(0000)]`, `[WAIT n]`…) become the engine's. Most of the engine's `wg.*` keys are said with Studio's own lines; the others are the game's to give. In those lines, Studio's French article codes before a name (`[VAR 1401(0002)][VAR ITEM2(0002)]`) become the name's article: give the `wg.article.*` words and your items' genders (see [Articles](Translate-your-game#articles)); a name with no gender says none, as Studio does. The game's own dialogs say none either. Studio's French lines write the article before a Pokémon's name by hand ("Le [VAR PKNICK(0000)] sauvage"): it is said as written.
 - **Keys** added to the input map, as above. Studio's gender switch (switch 1) is the trainer's gender.
 - **The script context**: *wildgrass/events/script_context* is set to Studio's, unless the game set its own.

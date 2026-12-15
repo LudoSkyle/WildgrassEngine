@@ -1327,6 +1327,79 @@ The word of Studio's `TJN.force_update_tone`, as TIM-063 says.
 
 Tests: `tests/studio/event_words_test.gd::test_force_update_tone_shows_the_hour_s_tone_at_once`
 
+### STU-114 `store_pokemon` sends a Pokémon to a box, the party having room
+
+As `add_pokemon` makes it (a species and a level, or a Pokémon given);
+the stored switch set, the Pokédex told. Null, logged, with a level out
+of bounds or the boxes full.
+
+- **Given** an empty party, **when** a script stores a level 30 Togepi,
+  **then** it is in box 1, the party still empty, the stored switch on.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_store_pokemon_sends_one_to_a_box_with_room_in_the_party_the_switch_set`
+
+### STU-115 `add_egg` gives an egg of a species, of Studio's hash or of a Pokémon given
+
+It holds nothing and hatches after its form's steps; a hash keeps its
+ability; it goes where `add_pokemon` sends one. Null for an unknown
+species.
+
+- **Given** Studio's hash of a level 1 Togepi with Super Luck holding an
+  Oran Berry, **when** a script adds it as an egg, **then** the party's
+  first is an egg of 2560 steps with Super Luck, holding nothing.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_add_egg_gives_an_egg_of_studio_s_hash_holding_nothing_its_steps_its_form_s`
+
+### STU-116 `rename_pokemon` asks the nickname of the party's Pokémon at an index
+
+On the naming screen, as `add_rename_pokemon` asks it, the letters given
+at most; an index with no Pokémon is logged.
+
+- **Given** a party of two, **when** a script renames the second with 5
+  letters, **then** the naming screen takes 5 and the second is named.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_rename_pokemon_asks_the_nickname_of_the_party_s_pokemon_at_an_index`
+
+### STU-117 `pokemon_hidden_power` reads the Hidden Power's type from the IVs
+
+The lowest bit of each IV, HP first, Special Defense last, makes a number
+0 to 63, scaled to the 16 types of the reference's table, Fighting to
+Dark. Of the party's Pokémon at an index, or of a Pokémon given; empty if
+none.
+
+- **Given** IVs all even but Speed, **when** a script asks, **then**
+  Flying; all odd, Dark; HP and Defense odd, Flying.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_the_hidden_power_s_type_read_from_each_iv_s_lowest_bit_hp_first`
+
+### STU-118 A Pokémon's `forget_skill` forgets a move, and that it learnt it if asked
+
+The moves after it move up; with `delete_from_learnt`, it is no longer
+among the moves it has known.
+
+- **Given** a Pokémon knowing Tackle, Growl, Surf and Dive, **when** a
+  script makes it forget Surf, deleting it from the learnt, **then** it
+  knows Tackle and Dive and has not learnt Surf.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_forget_skill_moves_the_next_ones_up_and_forgets_it_was_learnt_if_asked`
+
+### STU-119 `storage.any_pokemon` asks of each Pokémon of the boxes, not the battle boxes
+
+Each as Studio's view of it, as the reference's `any_pokemon?`.
+
+- **Given** a Porygon in a battle box only, **when** a script asks for a
+  Porygon, **then** false; one in a box, true.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_storage_any_pokemon_asks_of_each_one_of_the_boxes_not_the_battle_boxes`
+
+### STU-120 `has_skill` knows a move by Studio's number too
+
+- **Given** Dive, Studio's 291, known by the party's second, **when** a
+  script asks for 291, **then** true, and its index 1, as
+  `pokemon_index` finds it; a number no move has, false.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_has_skill_knows_a_move_by_studio_s_number_too`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
