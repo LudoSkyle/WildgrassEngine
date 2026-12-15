@@ -395,14 +395,9 @@ func _turn(kind: int) -> void:
 			var player := _player()
 			if player == null:
 				return
-			var off := player.cell - walker.cell
-			if off == Vector2i.ZERO:
+			way = walker.direction_toward(player.cell)
+			if way == Vector2i.ZERO:
 				return
-			way = (
-				Vector2i(signi(off.x), 0)
-				if absi(off.x) > absi(off.y)
-				else Vector2i(0, signi(off.y))
-			)
 			if kind == WgMoveStep.Kind.TURN_AWAY_FROM_PLAYER:
 				way = -way
 		_:
