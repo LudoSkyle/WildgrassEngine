@@ -81,6 +81,7 @@ Rules:
 | Written | From Studio |
 |---|---|
 | species, types, moves, abilities, natures, items, zones, encounter tables (`WgEncounterTable`), quests | `Data/Studio/<kind>/`; each text a key (`item.potion.name`) with its words in `data.csv` |
+| moves Studio ships with values none of the main games has | the main games' value instead, while the field still holds Studio's (`addons/wildgrass/studio/studio_main_games.gd`) |
 | ribbons | Studio's own list of ribbons, named by its text files, pictures from `graphics/interface/ribbons/` |
 | trainers (`WgTrainer`) | `Data/Studio/trainers/`: party, bag, AI level, base money, two at a time (`vsType` 2), three at a time (`vsType` 3); name, class, won and lost texts as keys (`trainer.trainer_10.name`, `trainer_class.scout.name`); picture and artworks from `graphics/battlers/`, bar and mugshot from `graphics/battlebacks/vs_bar/`, musics from `audio/bgm/`. Studio's scripts name a trainer by its number: `trainer_<number>`; a trainer whose `dbSymbol` is not that is a problem the import prints |
 | `res://pokemon/index.json` | the species' index the engine reads |

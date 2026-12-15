@@ -8,6 +8,7 @@ extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _StudioMainGames := preload("res://addons/wildgrass/studio/studio_main_games.gd")
 
 const SPECIES := "Studio/pokemon/"
 const TYPES := "Studio/types/"
@@ -220,9 +221,10 @@ func read_dex(id: StringName) -> WgDex:
 	return dex
 
 
-## The move of `id`, or null if the project has none.
+## The move of `id`, or null if the project has none; with the main games'
+## values where Studio's data differs (`studio_main_games.gd`).
 func read_move(id: StringName) -> WgMove:
-	var data := _file(MOVES, id, "move")
+	var data := _StudioMainGames.fixed_move(_file(MOVES, id, "move"))
 	if data.is_empty():
 		return null
 	var move := WgMove.new()
