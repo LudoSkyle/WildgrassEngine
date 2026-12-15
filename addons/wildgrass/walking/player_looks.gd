@@ -35,6 +35,10 @@ var _state: StringName = &"walk"
 var _depth := 0
 ## The pace of the player's steps while a state is held; 0: theirs.
 var _held_pace := 0.0
+## A release waiting for the sheet animation under way to end, and what it
+## calls then.
+var _release_waits := false
+var _then := Callable()
 
 
 func _init(maps: _Maps, trainer: WgTrainerService) -> void:
@@ -65,19 +69,38 @@ func show_graphic(sheet: Texture2D) -> void:
 ## steps at `pace` cells a second, over its ride's. It changes the state: a
 ## sheet a list set before goes, one set while it is held shows until the
 ## state changes again. Not saved: the script that holds it lets it go as
-## it runs; a new game or a load lets it go.
+## it runs; a new game or a load lets it go. A release waiting
+## (`release(true)`) is called off: it never lets this one go.
 func hold(state: StringName, pace := 0.0) -> void:
 	held = state
 	_held_pace = pace
+	_release_waits = false
+	_then = Callable()
 	advance()
 
 
 ## Lets the held state go: the walk's, the swamp's or the ride's again, at
-## their pace. Nothing if none is held.
-func release() -> void:
-	held = &""
-	_held_pace = 0.0
-	advance()
+## their pace, then calls `then` (if valid). `after_sheet`: once the sheet
+## animation under way on the player ends (`play()`), at once if none runs;
+## a `hold()` meanwhile calls it off, `then` never called. Nothing to let go
+## if none is held.
+func release(after_sheet := false, then := Callable()) -> void:
+	var player := _maps.traveller as WgWalker
+	if after_sheet and player != null and player.is_sheet_animating():
+		_release_waits = true
+		_then = then
+		return
+	_let_go(then)
+
+
+## Plays `columns` of the held state's sheet on the row the player faces,
+## `ticks` of 60 a second each, if a state is held and the look has a sheet
+## of its own for it; `hold_last`: its last drawing kept while the player
+## stands (`WgWalker.animate_sheet`).
+func play(columns: Array, ticks: int, hold_last := false) -> void:
+	var player := _maps.traveller as WgWalker
+	if player != null and not held.is_empty() and _has_own(held):
+		_play_columns(player, columns, ticks, {"hold_last": hold_last})
 
 
 ## The `step_pace` filter, after the ride's: the player's steps at the held
@@ -91,6 +114,9 @@ func held_pace(pace: float, walker: WgWalker, _direction: Vector2i, _running: bo
 func advance() -> void:
 	var player := _maps.traveller as WgWalker
 	if player == null:
+		return
+	if _release_waits and not player.is_sheet_animating():
+		_let_go(_then)
 		return
 	# Running only while it runs: stopped, it stands as it walks.
 	var state: StringName = &"run" if player.is_running and player.is_moving else &"walk"
@@ -185,6 +211,8 @@ func restore(saved: Dictionary) -> void:
 	look = null
 	held = &""
 	_held_pace = 0.0
+	_release_waits = false
+	_then = Callable()
 	if saved.get("boy") is Dictionary or saved.get("girl") is Dictionary:
 		look = WgPlayerLook.new()
 		for who: String in ["boy", "girl"]:
@@ -208,8 +236,20 @@ func reset() -> void:
 	graphic_set = false
 	held = &""
 	_held_pace = 0.0
+	_release_waits = false
+	_then = Callable()
 	_state = &"walk"
 	apply()
+
+
+func _let_go(then: Callable) -> void:
+	held = &""
+	_held_pace = 0.0
+	_release_waits = false
+	_then = Callable()
+	advance()
+	if then.is_valid():
+		then.call()
 
 
 ## True if the look has a sheet of its own for `state`.

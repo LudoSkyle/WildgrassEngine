@@ -116,7 +116,8 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 ## moving and standing, the Acro Bike rearing up and on its back wheel
 ## (feature 36), on a swamp's border walking and running, sinking into the
 ## deep swamp, climbing a rocky wall up and down (the states the Studio
-## words `enter_in_climbing_up_state()` and `…_down_state()` hold).
+## words `enter_in_climbing_up_state()` and `…_down_state()` hold), fishing
+## on foot and surfing (`enter_in_fishing_state()`).
 const LOOK_SHEETS: Dictionary[String, Array] = {
 	"walk": ["walk"],
 	"run": ["run"],
@@ -131,6 +132,8 @@ const LOOK_SHEETS: Dictionary[String, Array] = {
 	"deep_swamp_sinking": ["sinking"],
 	"rockclimb_up": ["climb_up"],
 	"rockclimb_down": ["climb_down"],
+	"fish": ["fish"],
+	"surf_fish": ["surf_fish"],
 }
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).

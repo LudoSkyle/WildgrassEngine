@@ -743,6 +743,40 @@ half-way.
 
 Tests: `tests/walking/held_look_test.gd::test_a_new_game_or_a_load_lets_the_held_state_go_never_saved`
 
+### MNU-084 A held state's drawings play in turn, the last kept while the player stands
+
+`play(columns, ticks, hold_last)` shows those drawings of the held state's
+sheet on the row the player faces, `ticks` of 60 a second each, the first
+at once; with `hold_last`, the last stays shown while the player stands,
+until it moves or another animation starts or stops. Nothing held, or no
+sheet of the look's own for it, nothing plays.
+
+- **Given** `fish` held, **when** its drawings 0 to 3 play 6 ticks each,
+  holding the last, **then** 0, 1, 2, 3 at ticks 0, 6, 12, 18, and 3
+  still at 30; not held, the walk's first drawing once it ends.
+
+Tests: `tests/walking/held_look_test.gd::test_played_its_drawings_show_in_turn_the_last_held_while_it_stands`,
+`tests/walking/held_look_test.gd::test_played_without_a_sheet_of_its_own_nothing_plays`
+
+### MNU-085 A release after the sheet waits for its drawings; a new hold calls it off
+
+`release(true, then)` lets the held state go once the sheet animation
+under way on the player ends, at once if none runs, then calls `then`. A
+`hold()` while it waits, a new game or a load calls it off: `then` is
+never called.
+
+- **Given** `fish` held, its drawings 3 to 0 playing 6 ticks each and the
+  last again, **when** it is released after the sheet, **then** still
+  `fish` at tick 23, the walk and `then` called at tick 24.
+- **Given** that release waiting, **when** `climb_up` is held at tick 6,
+  **then** `climb_up` stays after the drawings end; `then` is never
+  called.
+
+Tests: `tests/walking/held_look_test.gd::test_a_release_after_the_sheet_waits_for_its_drawings_then_calls_back`,
+`tests/walking/held_look_test.gd::test_a_release_after_the_sheet_with_none_running_lets_go_at_once`,
+`tests/walking/held_look_test.gd::test_a_hold_while_a_release_waits_calls_it_off`,
+`tests/walking/held_look_test.gd::test_a_new_game_or_a_load_calls_a_waiting_release_off`
+
 ### MNU-054 An event gives or takes money, by a number or a variable, never below nothing
 
 - **Given** an empty bag, **when** 10 is taken, 3000 given, 500 taken,

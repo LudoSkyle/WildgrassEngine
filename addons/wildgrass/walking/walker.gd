@@ -196,6 +196,9 @@ var _before_pose := {}
 var _sheet_time := 0.0
 ## The cell of its sheet the animation shows.
 var _sheet_cell := Vector2i.ZERO
+## The cell a sheet animation that ended `hold_last` keeps showing while it
+## stands; x -1: none.
+var _held_cell := Vector2i(-1, -1)
 ## The frame its next step from rest starts on: one foot, then the other.
 var _next_foot := 1
 
@@ -279,13 +282,17 @@ func advance(delta: float) -> void:
 ## cell's row. Options: `repeat` (true: for ever; n: n times; else once),
 ## `last_frame_delay` (the last cell holds its ticks too, when it repeats),
 ## `reset_at_end` (the first cell shown at the end; else the last stays,
-## its column the one it shows at rest), `sheet` (a pose: that sheet shown
-## meanwhile, its own and the way it faced back at the end). Not saved.
+## its column the one it shows at rest), `hold_last` (the last cell shown
+## at the end, kept while it stands, until it moves or another animation
+## starts or stops: a pose held, as the reference's player fishing),
+## `sheet` (a pose: that sheet shown meanwhile, its own and the way it
+## faced back at the end). Not saved.
 func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
 	if cells.is_empty():
 		stop_sheet_animation()
 		return
 	_end_pose()
+	_held_cell = Vector2i(-1, -1)
 	var pose := options.get("sheet") as Texture2D
 	var shown := _sprite as WgCharacterSprite
 	if pose != null and shown != null:
@@ -297,6 +304,7 @@ func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
 		"repeat": options.get("repeat", false),
 		"last_frame_delay": bool(options.get("last_frame_delay", false)),
 		"reset_at_end": bool(options.get("reset_at_end", false)),
+		"hold_last": bool(options.get("hold_last", false)),
 		"counter": -1,
 		"index": 0,
 	}
@@ -334,6 +342,7 @@ func is_posing() -> bool:
 ## Ends the sheet animation where it is: its walking animation back.
 func stop_sheet_animation() -> void:
 	_sheet_animation = {}
+	_held_cell = Vector2i(-1, -1)
 	_end_pose()
 	if is_node_ready():
 		_animate()
@@ -785,6 +794,11 @@ func _animate() -> void:
 	if is_sheet_animating():
 		_show_cell(_sheet_cell)
 		return
+	if _held_cell.x >= 0:
+		if not is_moving and not is_jumping:
+			_show_cell(_held_cell)
+			return
+		_held_cell = Vector2i(-1, -1)
 	var state := "idle"
 	if is_jumping:
 		state = "jump"
@@ -888,6 +902,8 @@ func _tick_sheet() -> void:
 		_show_sheet_cell(cells[0])
 	else:
 		_rest_on(_sheet_cell.x)
+		if animation["hold_last"]:
+			_held_cell = _sheet_cell
 	_sheet_animation = {}
 	wait_for_sheet = false
 	_end_pose()
