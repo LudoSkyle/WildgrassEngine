@@ -565,6 +565,40 @@ func test_the_weight_and_the_height_take_the_language_s_decimal_point() -> void:
 	TranslationServer.remove_translation(translation)
 
 
+func test_a_language_may_write_the_weight_in_pounds_and_the_height_in_feet_and_inches() -> void:
+	var translation := Translation.new()
+	translation.locale = "en_US"
+	translation.add_message("wg.pokedex.weight", "Weight: {pounds} lbs.")
+	translation.add_message("wg.pokedex.height", "Height: {feet}'{inches}\"")
+	TranslationServer.add_translation(translation)
+	_world.texts.language = "en_US"
+	_world.pokedex.catch(&"bulbasaur")
+	_open()
+	_press("ui_accept")
+	var entry := _entry()
+	# 6.9 kg, 15.211878 lb rounded up, with one figure; 0.7 m, 27.56 inches cut down.
+	assert_str(_label(entry, "Details/Weight")).is_equal("Weight: 15.2 lbs.")
+	assert_str(_label(entry, "Details/Height")).is_equal("Height: 2'03\"")
+	entry.size_decimals = 2
+	var form := WgSpeciesForm.new()
+	form.weight = 6.9
+	form.height = 2.0
+	assert_str(entry.weight_words(form)).is_equal("Weight: 15.22 lbs.")
+	assert_str(entry.height_words(form)).is_equal("Height: 6'06\"")
+	form.weight = 10.0
+	form.height = 0.3
+	assert_str(entry.weight_words(form)).is_equal("Weight: 22.05 lbs.")
+	assert_str(entry.height_words(form)).is_equal("Height: 0'11\"")
+	form.weight = 100.0
+	form.height = 2.54
+	assert_str(entry.weight_words(form)).is_equal("Weight: 220.47 lbs.")
+	assert_str(entry.height_words(form)).is_equal("Height: 8'04\"")
+	# A whole hundredth stays.
+	form.weight = 500.0
+	assert_str(entry.weight_words(form)).is_equal("Weight: 1102.31 lbs.")
+	TranslationServer.remove_translation(translation)
+
+
 func test_up_and_down_may_go_round_the_species_seen() -> void:
 	_world.pokedex.see(&"ivysaur")
 	_world.pokedex.see(&"charmander")

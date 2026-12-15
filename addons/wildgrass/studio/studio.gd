@@ -462,10 +462,13 @@ const LABEL_SINGULAR: Array[String] = [
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.
 const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
-## The labels whose line writes a number as `printf` does (`%.2f`): that
-## number is the placeholder given, the engine writing it.
-const LABEL_FORMATS: Dictionary[String, String] = {
-	"wg.pokedex.weight": "weight", "wg.pokedex.height": "height"
+## The labels whose line writes numbers as `printf` does (`%.2f`): a line
+## ending in its unit (any case) takes the metric placeholder, another the
+## imperial ones in order, as the reference tells them; the engine writes
+## them.
+const LABEL_FORMATS: Dictionary[String, Array] = {
+	"wg.pokedex.weight": ["kg", "weight", "pounds"],
+	"wg.pokedex.height": ["m", "height", "feet", "inches"]
 }
 ## The labels whose line the placeholder given follows, as the reference
 ## writes the number after it: "In Bag: 3", "In stock : 2".
@@ -944,7 +947,11 @@ func _label_codes(label: String, line: String) -> String:
 	if LABEL_NUMBERS.has(label):
 		said = _last_number.sub(said, "{%s}" % LABEL_NUMBERS[label])
 	if LABEL_FORMATS.has(label):
-		said = _printf.sub(said, "{%s}" % LABEL_FORMATS[label])
+		var formats: Array = LABEL_FORMATS[label]
+		var unit: String = formats[0]
+		var metric := line.to_lower().ends_with(unit)
+		for slot: String in [formats[1]] if metric else formats.slice(2):
+			said = _printf.sub(said, "{%s}" % slot)
 	if LABEL_COUNTS.has(label):
 		said = "%s {%s}" % [said.rstrip(" "), LABEL_COUNTS[label]]
 	if label in LABEL_ARTICLES:
