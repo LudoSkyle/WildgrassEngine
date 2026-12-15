@@ -195,7 +195,7 @@ A route's step can make its character wait.
 Tests: `tests/events/emotions_test.gd::test_a_list_shows_a_particle_and_waits_after_its_script`,
 `tests/events/emotions_test.gd::test_a_route_s_step_making_its_character_wait_takes_its_tick`
 
-### SCR-077 A walker coming onto a ground shows the particle its tile names
+### SCR-078 A walker coming onto a ground shows the particle its tile names
 
 A tile's `step_particle` names one particle, or four by the way the walker
 faces (down, left, right, up). It shows at once as a step or a jump starts,
@@ -214,7 +214,7 @@ Tests: `tests/particles/ground_particles_test.gd::test_a_step_onto_a_puddle_show
 Why: the reference ties each particle to a system tag in its code; the
 engine reads it from the tile, so a game names its own. Chosen 15/12/2026.
 
-### SCR-078 A print needs a walker leaving prints, water a swimmer; a walker hidden or with its ground particles off shows none
+### SCR-079 A print needs a walker leaving prints, water a swimmer; a walker hidden or with its ground particles off shows none
 
 - **Given** snow whose particle is a print (`step_print`), **when** a walker
   whose `prints` is off steps onto it, **then** none shows; a puddle still
@@ -233,7 +233,7 @@ Why: the reference's pond splashes only under a surfer, its sand keeps no
 print of a bike; on water the engine asks a swimmer of any walker, and a
 bike turns the player's `prints` off.
 
-### SCR-079 A walker put on a cell shows its particle already there, silent
+### SCR-080 A walker put on a cell shows its particle already there, silent
 
 Put there at once (`place_at()`, the traveller arriving), or standing on
 a map shown: the particle starts at its `stay`, with no sound; put there
@@ -253,7 +253,7 @@ the player; the engine does so for any walker put somewhere and for those
 of a map shown, so a character standing in a puddle is in it. Chosen
 15/12/2026.
 
-### SCR-080 A jump's landing shows the movement config's dust, or its cell's own
+### SCR-081 A jump's landing shows the movement config's dust, or its cell's own
 
 - **Given** the movement config's `landing_particle` `dust`, **when** the
   player jumps a ledge onto a puddle, **then** the puddle shows as the jump
@@ -265,7 +265,7 @@ of a map shown, so a character standing in a puddle is in it. Chosen
 Tests: `tests/particles/ground_particles_test.gd::test_a_jump_shows_the_particle_of_its_landing_cell_then_the_landing_dust`,
 `tests/particles/ground_particles_test.gd::test_a_landing_shows_its_cells_own_particle_and_none_with_no_dust`
 
-### SCR-081 A ground's own particles are found before the plain ones
+### SCR-082 A ground's own particles are found before the plain ones
 
 A tile's `particles` names a set: there, a particle is looked for in
 `res://particles/<set>/` first, then in the default set, then as itself.
@@ -585,7 +585,7 @@ Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_wit
 `tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`,
 `tests/studio/particles_test.gd::test_a_terrain_s_particles_are_written_in_its_set`
 
-### SCR-082 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
+### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
 
 Grass, tall grass, sand (by way, a print), snow (by way, shown on a bike
 too), wet sand, a puddle, the pond,

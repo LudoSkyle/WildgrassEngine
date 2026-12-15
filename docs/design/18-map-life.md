@@ -10,7 +10,7 @@ They come with their features.
 
 Studio's ground tags name the reference's particles (`step_particle`), as
 its grass, puddles, sand and the rest do: see [the spec](../spec/event-scripts.md),
-SCR-082. Two are left:
+SCR-083. Two are left:
 
 - **The engine's tall grass and footprints** become ground particles, one
   tool: `prints` the reference's `can_make_footprint` alone, the sand
