@@ -1,6 +1,8 @@
 # Feature 38 — The world map: where a species lives, the town map
 
-Status: agreed (2026-12-15), the zoom's anchor to be checked on a capture.
+Status: agreed (2026-12-15); implemented (#531, #533, #537 and the Studio
+look's pull request). The spec states what the engine does: the world
+map's page and Studio's screens (SSC-126 to SSC-133).
 
 One screen, `world_map`, with two modes:
 
@@ -10,15 +12,10 @@ One screen, `world_map`, with two modes:
   game's menu entry. It shows where the player stands.
 
 Fly's mode (`fly`) is left for later; the screen keeps room for it. The
-engine's screen is built (MVE-109..114, MVE-116, DEX-046), and Studio's words
-(STU-125..129): the Town Map item opens it. Studio's look still greys the
-Pokédex entry's habitat key (SSC-054).
-
-One pull request remains:
-
-| # | Piece | What it brings |
-|---|---|---|
-| 3 | **Studio's look** | `WgStudioWorldMapScreen`, exact to the reference; SSC-054's key no longer greyed |
+engine's screen is built (MVE-109..114, MVE-116, DEX-046), Studio's words
+(STU-125..129): the Town Map item opens it, and Studio's look
+(SSC-126..133), the Pokédex entry's habitat key no longer greyed
+(SSC-054).
 
 ## What the reference does
 
@@ -90,15 +87,12 @@ One pull request remains:
 
 ## Decisions (2026-12-15)
 
-1. **The zoom's anchor: a fact to check.** At 0.5 the reference draws the
-   four layers at half size in the same area. Whether from the top-left
-   corner or from the centre is in native code. The top-left is assumed
-   until a capture of Studio's town map zoomed out settles it.
-   - What the capture should show: with the cursor on the map's top-left
-     cell, zoomed out, that cell at the area's corner (49, 37) means the
-     top-left; at about (113, 79), a quarter of the area in, means the
-     centre.
-   - Piece 3 is not closed on this point until the capture is in.
+1. **The zoom's anchor: the centre**, as measured on Studio's town
+   map. At 0.5 the four layers shrink toward the area's middle,
+   (177.5, 121) on the screen: the map's top-left cell at (113, 79), the
+   cell (16, 10) at (177, 119) against (177, 117) at 1; `x` at
+   `⌊113.5 + x / 2⌋`, `y` at `79 + y / 2`. Back to 1, the same image.
+   A larger map scrolled and zoomed was not measured.
 2. **The roamers' icons** stand on a random cell of their zone, drawn
    each time the map opens, as the reference. Kept.
 3. **Fly** is not in this feature. The `fly` mode, its purple tint and

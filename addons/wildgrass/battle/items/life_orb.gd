@@ -6,6 +6,8 @@
 ## hurt by its {item}!" (19:1044-1046) before it may faint (a fainted
 ## holder loses nothing), and the mark is cleared; not once the battle is
 ## over (its blow won it). Leaving the field clears the mark too. No banner.
+## A blow a doll (Substitute) took marks it too, as the main games since
+## the fifth generation; the reference's never does.
 extends WgItemEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -35,6 +37,12 @@ func on_post_damage(
 	):
 		return
 	marked = true
+
+
+func on_post_substitute_damage(
+	battle: WgBattle, target: WgBattler, taken: int, launcher: WgBattler, move: WgMove
+) -> void:
+	on_post_damage(battle, target, taken, launcher, move)
 
 
 func on_post_damage_death(

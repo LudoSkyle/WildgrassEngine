@@ -82,6 +82,11 @@ var transition := 0
 ## other; null: `play()` takes the `battle` config's `player_picture`,
 ## through the `battle_player_picture` hook.
 var player_picture: Texture2D
+## A doll's pictures (Substitute), from the front and from behind; null:
+## `play()` takes the `battle` config's, and with none there the Pokémon
+## keeps its own.
+var substitute_front: Texture2D
+var substitute_back: Texture2D
 ## Its own script (step 11), called at its moments; null: none.
 var battle_script: WgBattleScript
 

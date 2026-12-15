@@ -1004,6 +1004,24 @@ Tests: `tests/studio/script_context_test.gd::test_event_calling_tells_whether_an
 Tests: `tests/studio/script_context_test.gd::test_text_variables_fill_messages_until_reset`,
 `tests/studio/script_context_test.gd::test_coded_variables_and_plural_branches_as_messages_name_them`
 
+### STU-159 `text.NUMXR` gives every number code its value, until reset
+
+The reference's `Text::NUMXR` is a pattern matching every
+`[VAR NUMn(000i)]`: set to a value, every number code of a message says
+it. Here `NUM1` to `NUM7`, each index 0 to 7 (`{num1_0}` to `{num7_7}`),
+as the importer writes them; `reset_variables()` and
+`unset_variable(text.NUMXR)` take them all back.
+
+- **Given** `text.set_variable(text.NUMXR, 1250)`, **when** the daycare's
+  "costs {num5_1} $" is formatted, **then** "costs 1250 $"; `{num1_0}`
+  and `{num7_7}` say 1250, `{num8_0}` and `{num1_8}` stay.
+- **Given** the variables reset, **when** the next message is formatted,
+  **then** `{num5_1}` stays.
+- **Given** `NUMXR` and `[TEAM]` set, **when** `NUMXR` is unset, **then**
+  the number codes stay, `{team}` says "Fire".
+
+Tests: `tests/studio/script_context_test.gd::test_numxr_gives_every_number_code_its_value_until_reset`
+
 ### STU-075 `choice` asks with the next message into its variable; `ext_text` reads a dialog line by its key
 
 A choice's value is its place from 1; Studio's colour codes are stripped
@@ -1295,6 +1313,41 @@ Tests: `tests/studio/fishing_words_test.gd::test_on_foot_it_fishes_lower_its_dra
 `tests/studio/fishing_words_test.gd::test_a_new_game_mid_pose_lets_it_go_and_stands_the_player_at_its_cell`,
 `tests/studio/fishing_words_test.gd::test_a_map_change_mid_pose_keeps_it_and_the_leave_still_stands_it_up`,
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_and_fishing_sheets`
+
+### STU-144 The action key with nothing answering dives, as the reference's common event 29
+
+In a Studio project, the action key that no event answers runs common
+event 29 (`DIVE`) when the player stands on terrain tag 6 whose system tag
+is `TSea` or `TUnderWater`, surfing or not, or surfs over `TUnderWater`
+off a bridge. It answers before the ride's surf (the reference's order:
+dive, headbutt, surf); a project without common event 29 never dives.
+
+- **Given** the player surfing over under water, **when** the action key
+  is pressed, **then** common event 29 runs; on foot, on a bridge or over
+  the sea, it does not.
+- **Given** terrain tag 6 on the sea or under water, **when** the action
+  key is pressed, surfing or not, **then** common event 29 runs; on the
+  ground, or for another character, it does not.
+- **Given** an event in front answering the key, **then** it alone runs.
+- **Given** no common event 29, **then** nothing runs; with it, the
+  `interact` filters after it see the key answered.
+
+Tests: `tests/studio/dive_test.gd::test_surfing_over_under_water_the_action_key_runs_common_event_29`,
+`tests/studio/dive_test.gd::test_on_terrain_tag_6_the_sea_or_under_water_the_player_dives_surfing_or_not`,
+`tests/studio/dive_test.gd::test_an_event_answering_the_key_wins`,
+`tests/studio/dive_test.gd::test_it_runs_before_the_ride_s_surf_and_without_common_event_29_never`
+
+### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
+
+`gp.system_tag` and `gp.terrain_tag` give the tags of the cell the
+character stands on (0 where there is none); `gp.front_system_tag` and
+`gm.system_tag_here` read their cells through the same reader.
+
+- **Given** the player on under water of terrain tag 6, facing the sea,
+  **when** a script asks, **then** the four words agree; on a cell with
+  no tag, both give 0.
+
+Tests: `tests/studio/dive_test.gd::test_a_cell_s_tags_read_by_every_word_alike`
 
 ### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
 
@@ -2109,3 +2162,67 @@ Studio's text of quests' goals (100070) at the number it gives.
   1, "Ring the bell".
 
 Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`
+
+
+## Studio's mining game
+
+### STU-172 `mining_game` without the Explorer Kit only says the wall's or the rock's words
+
+As the reference: the rock's words for an event whose name holds
+`miningrock`, the wall's otherwise, then two frames, and nothing more.
+
+- **Given** no Explorer Kit and an event `§miningrock1`, **when** its
+  script says `await mining_game()`, **then** "It seems the rock could be
+  mined.", the list waiting 2/60 s, no game and the event kept.
+
+Tests: `tests/studio/mining_words_test.gd::test_without_the_explorer_kit_the_wall_or_the_rock_is_only_said`
+
+### STU-173 With the Explorer Kit, `mining_game` asks; yes plays a game, then the event is erased for good
+
+The game is the mining game (MIN-012) of `wanted`: nothing, a number of
+items, or their ids; to `music`, Studio's file, the `mining` sound's by
+default. `{"delete_after": false}`, in `music`'s place or after it, keeps
+the event.
+
+- **Given** the kit, **when** `mining_game(3)` is answered no, **then**
+  nothing is played; yes, a game of three items, then two frames, and the
+  event erased for good.
+- **Given** three items asked and `delete_after` false, **when** the game
+  is over, **then** those three were buried, and the event is kept.
+
+Tests: `tests/studio/mining_words_test.gd::test_with_the_kit_no_plays_nothing_yes_a_game_then_the_event_erased`,
+`tests/studio/mining_words_test.gd::test_a_game_kept_on_asked_its_items_named`
+
+### STU-174 `mining` reads and sets the mining game's record and modes by Studio's names
+
+`mining` is the reference's `PFM.game_state.mining_game`: `first_time`,
+`dynamite_unlocked`, `hard_mode`, `nb_game_launched`, `nb_game_success`,
+`nb_game_failed`, `nb_items_dug`, `nb_pickaxe_hit`, `nb_mace_hit`,
+`nb_dynamite_hit`.
+
+- **Given** a record, **when** a script reads it and sets the modes,
+  **then** it reads the engine's numbers, and the modes are set.
+
+Tests: `tests/studio/mining_words_test.gd::test_mining_reads_and_sets_the_record_and_the_modes_by_studio_s_names`
+
+### STU-175 The mining game's words are file 9005's lines, its text variables the engine's
+
+`[NB_ITEM]` is the items' count, `[NAME_ITEM]` the item's name.
+
+- **Given** file 9005, **when** the game says its ping and an item
+  obtained, **then** Studio's lines, the count and the name in place, in
+  English and in French.
+
+Tests: `tests/studio/mining_texts_test.gd::test_the_mining_words_are_file_9005_s_lines_their_variables_the_engine_s`
+
+### STU-176 The mining game's music and sounds are the reference's own files
+
+`mining` is `audio/bgm/mining_game`; the effects are those of
+`audio/se/mining_game/` (`mining_dug` its `fully_reveal`, `mining_fall`
+its `collapse`), the tool taken `audio/se/choose`.
+
+- **Given** an import, **when** the sounds are named, **then** `mining`
+  is the music `audio/bgm/mining_game`, `mining_dug` the effect
+  `audio/se/mining_game/fully_reveal`.
+
+Tests: `tests/studio/sounds_test.gd::test_the_mining_game_s_music_and_sounds_are_the_reference_s_own_files`

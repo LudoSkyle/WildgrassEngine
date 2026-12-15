@@ -16,6 +16,7 @@ const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_follower
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 const _StudioPcTexts := preload("res://addons/wildgrass/studio/studio_pc_texts.gd")
 const _StudioWorldMapTexts := preload("res://addons/wildgrass/studio/studio_world_map_texts.gd")
+const _StudioMiningTexts := preload("res://addons/wildgrass/studio/studio_mining_texts.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
@@ -469,8 +470,7 @@ const LABEL_SINGULAR: Array[String] = [
 const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
 ## The labels whose line writes numbers as `printf` does (`%.2f`): a line
 ## ending in its unit (any case) takes the metric placeholder, another the
-## imperial ones in order, as the reference tells them; the engine writes
-## them.
+## imperial ones in order, as the reference tells them; the engine writes them.
 const LABEL_FORMATS: Dictionary[String, Array] = {
 	"wg.pokedex.weight": ["kg", "weight", "pounds"],
 	"wg.pokedex.height": ["m", "height", "feet", "inches"]
@@ -609,9 +609,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
 	_config.add_source(&"daytime", _daytime)
-	_config.add_source(
-		&"battle", func() -> Dictionary: return _StudioBattleConfig.BATTLE.duplicate(true)
-	)
+	_config.add_source(&"battle", _StudioBattleConfig.battle.bind(_paths))
 	_config.add_source(
 		&"nuzlocke", func() -> Dictionary: return _StudioBattleConfig.NUZLOCKE.duplicate(true)
 	)
@@ -627,6 +625,7 @@ func install(services: WgServices) -> void:
 	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
 	_followers = _StudioFollowers.new(services)
+	preload("res://addons/wildgrass/studio/studio_dive.gd").install(services)
 	_clock = _StudioClock.new(
 		services.daytime, services.story, services.maps, services.events, services.save
 	)
@@ -780,8 +779,7 @@ func _bag() -> Dictionary:
 	return given
 
 
-## Studio's boxes (feature 33): its fifteen names, the current box's
-## variable.
+## Studio's boxes (feature 33): its fifteen names, the current box's variable.
 func _boxes() -> Dictionary:
 	var given := _StudioData.BOXES_CONFIG.duplicate(true)
 	var names := []
@@ -907,6 +905,7 @@ func _add_translations() -> void:
 	var labels: Dictionary[String, String] = LABELS.merged(_StudioBattleTexts.labels())
 	labels.merge(_StudioPcTexts.LABELS)
 	labels.merge(_StudioWorldMapTexts.LABELS)
+	labels.merge(_StudioMiningTexts.LABELS)
 	for label: String in labels:
 		var place := labels[label].split(":")
 		var cells := texts.cells(int(place[0]), int(place[1]))
@@ -944,7 +943,7 @@ func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(
 		label, _battle_values.get(label, _StudioPcTexts.VALUES.get(label, {}))
 	)
-	var said := _StudioCodes.genders(line)
+	var said := _StudioCodes.genders(_StudioMiningTexts.said(label, line))
 	# A plural branch on a value the label names: that value's choice.
 	said = _StudioCodes.plurals(
 		said,

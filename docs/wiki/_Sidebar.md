@@ -52,6 +52,7 @@
 - [Make an item usable](Make-an-item-usable)
 - [Set up the bag](Set-up-the-bag)
 - [Plant berries](Plant-berries)
+- [Set up the mining game](Set-up-the-mining-game)
 - [Open a shop](Open-a-shop)
 
 **Sound and screen**
