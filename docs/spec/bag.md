@@ -677,6 +677,25 @@ See MNU-003.
 
 See STU-077.
 
+### BAG-060 A locked bag reads empty and takes nothing out; an item given is kept, none bought
+
+While the story's `bag_locked` is set, every count reads 0, no item is
+held, in a pocket or found, and nothing is taken out, as the reference's.
+An item given is kept, shown again once unlocked; a shop sells nothing,
+saying the bag takes no more (`wg.shop.full`). The money is not locked.
+
+- **Given** 2 Potions and `bag_locked`, **when** an Antidote is given and
+  a Potion taken out, **then** the bag reads empty and nothing is taken;
+  unlocked, 2 Potions and the Antidote.
+- **Given** `bag_locked` and money for 5 Poké Balls, **when** the shop
+  counts how many may be bought, **then** none; unlocked, 5.
+
+Tests: `tests/bag/bag_test.gd::test_a_locked_bag_reads_empty_keeps_what_is_given_and_takes_nothing_out`,
+`tests/shops/shops_test.gd::test_nothing_may_be_bought_while_the_bag_is_locked`
+
+Why: Better than the reference: it drops an item given while locked, and
+its shop takes the money for nothing. Chosen by Ludovic, 2026-12-15.
+
 ## Studio's look
 
 ### BAG-048 In a Studio project, the bag is drawn as Studio's, its moves even

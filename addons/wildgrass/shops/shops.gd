@@ -99,11 +99,11 @@ func lines(goods: Variant, prices := {}) -> Array[Dictionary]:
 
 ## How many of `line`'s item the player may buy now: what the money pays
 ## for, no more than the bag still takes, nor than is left; one at most of
-## an item not consumed. 0 when the bag takes no more.
+## an item not consumed. 0 when the bag takes no more, or is locked.
 func most(line: Dictionary) -> int:
 	var id: StringName = line["id"]
 	var item := _items.item(id)
-	if item == null or not _bag.can_add(id):
+	if item == null or _bag.is_locked() or not _bag.can_add(id):
 		return 0
 	var counted := _bag.money / maxi(int(line["price"]), 1)
 	if not item.consumed:
