@@ -57,6 +57,8 @@ var pending := {}
 ## The steps the Repel has left, and the item used; saved.
 var repel_steps := 0
 var repel_item: StringName = &""
+## The roaming Pokémon: one comes out instead of a wild Pokémon where it is.
+var roaming: WgRoaming
 
 var _config: _ConfigRegistry
 var _maps: _Maps
@@ -73,6 +75,8 @@ var _warned: Dictionary[String, bool] = {}
 ## area"` -> steps left; drawn again on arriving and after an encounter.
 var _countdowns: Dictionary[String, int] = {}
 var _repel_ended := false
+## A game just loaded: its map's arrival moves no roamer, as the reference's.
+var _loaded := false
 
 
 func _init(
@@ -97,6 +101,7 @@ func _init(
 	_maps = maps
 	_story = story
 	_species = species
+	roaming = WgRoaming.new(hooks, maps, _rng)
 	_catalog = _Catalog.new(
 		paths, logger, &"encounters", WgEncounterTable, &"encounters", "encounter table"
 	)
@@ -305,15 +310,19 @@ func end_repel() -> void:
 			repel_steps = int(found.data.get("steps", 0))
 
 
-## The Repel, as the save keeps it.
+## The Repel and the roaming Pokémon, as the save keeps them.
 func state() -> Dictionary:
-	return {"repel_steps": repel_steps, "repel_item": String(repel_item)}
+	return {
+		"repel_steps": repel_steps, "repel_item": String(repel_item), "roamers": roaming.state()
+	}
 
 
 func restore(saved: Dictionary) -> void:
 	repel_steps = int(saved.get("repel_steps", 0))
 	repel_item = StringName(str(saved.get("repel_item", "")))
 	_repel_ended = false
+	roaming.restore(saved.get("roamers", []))
+	_loaded = not saved.is_empty()
 
 
 func reset() -> void:
@@ -493,7 +502,8 @@ func _favour(made: Dictionary, leader: WgPokemon, ability: String) -> float:
 
 
 ## What a step of `walker` brings out: a wild Pokémon, or {} (feature 31,
-## the reference's countdown). Each terrain of the map's step tables has
+## the reference's countdown). A roaming Pokémon there comes out first, a
+## Repel not keeping it away (`roamer_of`). Each terrain of the map's step tables has
 ## its countdown; every step `counted` (not a jump, nor a slide) counts all
 ## of them down, wherever the walker is. On the step one reaches zero, a
 ## Pokémon of that terrain comes out if the walker stands on it; otherwise
@@ -517,7 +527,27 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 			_countdowns[key] = _countdown_of(key)
 	if not (hit or forced == 1):
 		return {}
+	var roamer := roaming.appearing(at[0], at[1])
+	if roamer != null:
+		return roamer_of(roamer, at[0])
 	return draw(at[0], &"", at[1])
+
+
+## The wild Pokémon `roamer` comes out as, out of `terrain`: its Pokémon
+## itself, fought as it is, running away as soon as it may.
+func roamer_of(roamer: WgRoamer, terrain: StringName) -> Dictionary:
+	var pokemon := roamer.pokemon
+	return {
+		"species": pokemon.species,
+		"form": pokemon.form,
+		"level": pokemon.level,
+		"gender": pokemon.gender,
+		"pokemon": pokemon,
+		"foe_flees": true,
+		"roamer": roamer,
+		"terrain": terrain,
+		"tool": &"",
+	}
 
 
 ## Steps left on the countdown of `terrain` and `area` on the current map;
@@ -527,10 +557,16 @@ func countdown(terrain: StringName, area := 0) -> int:
 	return _countdowns.get("%s %d" % [terrain, area], -1)
 
 
-## A new map: its countdowns drawn as it is walked. A method, not a lambda:
-## the maps would keep this alive.
+## A new map: its countdowns drawn as it is walked; the roamers may go
+## elsewhere, but on a loaded game's map. A method, not a lambda: the maps
+## would keep this alive.
 func _on_map_changed(_map: WgMap) -> void:
 	_countdowns.clear()
+	if _loaded:
+		_loaded = false
+		roaming.drop_fainted()
+	else:
+		roaming.arrived()
 
 
 ## Draws every countdown again: after an encounter, as the reference.
@@ -591,8 +627,9 @@ func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
 
 ## A wild Pokémon comes out: the hook `wild_encounter` may change it or return
 ## {} to cancel it; then it is counted, seen in the Pokédex, and `start` is
-## awaited. False if cancelled, or if the party has no Pokémon able to
-## fight, as the reference.
+## awaited. A roaming one's battle over, the roaming Pokémon are told
+## (`WgRoaming.ended`). False if cancelled, or if the party has no Pokémon
+## able to fight, as the reference.
 func meet(pokemon: Dictionary) -> bool:
 	if party != null and lead() == null:
 		return false
@@ -605,7 +642,10 @@ func meet(pokemon: Dictionary) -> bool:
 	redraw()
 	encountered.emit(met)
 	_pokedex.see(met["species"], int(met.get("form", 0)))
-	await start.call(met)
+	var result: Variant = await start.call(met)
+	var roamer: Variant = met.get("roamer")
+	if roamer is WgRoamer:
+		roaming.ended(roamer, StringName(str(result)) if result != null else &"")
 	return true
 
 
