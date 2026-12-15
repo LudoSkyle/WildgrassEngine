@@ -904,6 +904,93 @@ stepping during the script, it waits on its leader's cell
 
 Tests: `tests/walking/followers_test.gd::test_moved_by_a_script_its_leader_still_it_stays_where_the_script_left_it`
 
+## The swamp
+
+A cell's tile data `swamp` gives its depth: 1, a swamp's border; 2, the
+deep swamp. As in the reference, a walker reads it from the cell it steps
+or jumps into as the step starts, and keeps it until its next one: placed
+elsewhere, it keeps the depth it had.
+
+### MVE-124 A swamp slows every walker, running or not, its legs at their own pace
+
+The `movement` config's `swamp_paces` give the border's pace, then the
+deep swamp's, through the same `step_pace` reckoning as running or a
+bike. As in the reference, which slows a character to its speed 2 on the
+border and 1 in the deep swamp (walking is 3) whatever its state, and
+draws its legs by its own speed.
+
+- **Given** a walker on the ground, **when** it walks, then runs, into
+  the border, **then** both steps go at the border's pace, its legs at
+  the walk's then the run's cadence; into the deep swamp, at the deep
+  one's; out of the swamp, at its own again.
+
+Tests: `tests/walking/swamp_test.gd::test_a_swamp_slows_every_walker_running_or_not_its_legs_keeping_their_pace`
+
+### MVE-125 In a swamp, a walker's shadow does not show; its own choice is kept
+
+As in the reference, which turns the shadow off in either swamp and back
+on out of it, a shadow an event turned off itself staying off.
+
+- **Given** a walker on the border, **when** it jumps in place, **then**
+  its shadow does not show; on the ground, it does, its `shadow_shown`
+  untouched.
+
+Tests: `tests/walking/swamp_test.gd::test_in_a_swamp_its_shadow_does_not_show_and_its_own_choice_is_kept`
+
+### MVE-126 The player shows `swamp` on the border, `swamp_run` running there, `sinking` in the deep swamp
+
+The look's states, as the reference's `_swamp`, `_swamp_run` and
+`_deep_swamp_sinking` sheets. The reference's `_swamp_deep` sheet is
+shown by none of its states: the engine leaves it aside too. Into the deep
+swamp, the sheet it came with shows until it arrives.
+
+- **Given** a look with these sheets, **when** the player walks onto the
+  border, **then** it shows `swamp`; running there, `swamp_run`; stopped,
+  `swamp` again.
+
+Tests: `tests/walking/swamp_test.gd::test_the_player_shows_its_swamp_sheets_walking_or_running`
+
+### MVE-127 Into the deep swamp the player sinks, its drawings 3 to 0; out of it, the step waits while it rises, 0 to 3
+
+As in the reference: arrived from elsewhere, its `sinking` sheet plays
+its drawings 3, 2, 1 and 0, one each 6 ticks, and it takes no step for 24
+ticks; deeper on, no new sinking. Stepping out of it, the step stays where
+it starts while the sheet plays 0, 1, 2 and 3, one each 6 ticks, and goes
+on the tick after. With no `sinking` sheet of its own, nothing plays.
+
+- **Given** the player stepping from the border into the deep swamp,
+  **then** under way it shows `swamp`; arrived, `sinking`, its drawings 3
+  to 0 six ticks apart, waiting meanwhile, then still on 0.
+- **Given** the player in the deep swamp, **when** it steps out, **then**
+  for 24 ticks it shows `sinking`'s drawings 0 to 3 and stays where it
+  was, then moves on.
+- **Given** a look without `sinking`, **then** nothing sinks nor waits.
+
+Tests: `tests/walking/swamp_test.gd::test_into_the_deep_swamp_it_sinks_once_arrived_its_drawings_3_to_0`,
+`tests/walking/swamp_test.gd::test_out_of_the_deep_swamp_the_step_waits_while_it_rises_its_drawings_0_to_3`,
+`tests/walking/swamp_test.gd::test_without_a_sinking_sheet_nothing_sinks_nor_waits`
+
+### MVE-128 A step into the deep swamp may hold the player, for a few turns
+
+At each step into the deep swamp, the walkers' chance (`random`, fixed by
+`seed()`) holds the player with the `movement` config's
+`swamp_stuck_chance`, for a number of turns picked within
+`swamp_stuck_turns`: each direction pressed that it does not face only
+turns it, and counts; once they are done, it walks. As in the reference,
+which holds it half the time for 4 to 7 such turns.
+
+- **Given** a chance of 1 and two turns, **when** the player steps into
+  the deep swamp, **then** pressing the way it faces does nothing; up,
+  then right, turn it; then it walks.
+- **Given** a chance of 0, **then** it walks on at once; seeded alike,
+  the walkers' chance draws alike.
+- **Given** a negative pace, a chance above 1 or turns whose most is
+  under their fewest, **then** each is said and set right.
+
+Tests: `tests/walking/swamp_test.gd::test_stuck_in_the_deep_swamp_turns_it_does_not_face_free_it`,
+`tests/walking/swamp_test.gd::test_the_walkers_chance_holds_the_player_as_the_config_says`,
+`tests/walking/swamp_test.gd::test_the_swamp_s_config_is_checked`
+
 ## Tall grass
 
 ### MVE-076 Tall grass is drawn over the legs of whoever stands in it

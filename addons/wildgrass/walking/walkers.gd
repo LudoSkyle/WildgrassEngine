@@ -62,6 +62,9 @@ var auto_run := false
 ## True while a battle is played: nobody but the traveller moves by
 ## themselves then, whatever the config says.
 var in_battle: Callable = func() -> bool: return false
+## The walkers' chance: whether a step into the deep swamp holds the player,
+## and for how many turns. `seed()` fixes it.
+var random := RandomNumberGenerator.new()
 
 var _events: WeakRef
 ## Who drives each driven walker (`drive()`).
@@ -162,6 +165,11 @@ static func _is_set(found: Variant) -> bool:
 		if typeof(found) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT]
 		else not str(found).is_empty()
 	)
+
+
+## Fixes the walkers' chance (`random`), for a test or a replay.
+func seed(value: int) -> void:
+	random.seed = value
 
 
 ## The walker standing or stepping into `cell` on `level`, or null. Walkers
