@@ -17,3 +17,9 @@ extends Resource
 @export var hidden := false
 ## Its arguments as written, for the game's quest book.
 @export var args: Array = []
+## Who it names in the quest book (`speak_to`, `beat_npc`: the character's
+## name); empty: its target.
+@export var name := ""
+## Its line in the quest book, instead of its kind's (a text or a key);
+## empty: its kind's, `wg.quests.goal.<kind>`.
+@export var text := ""

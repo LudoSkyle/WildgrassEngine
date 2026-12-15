@@ -550,6 +550,40 @@ The words before a quest's name on the banner over the map.
 | `wg.quests.finished` | Completed | `9000:148` |
 | `wg.quests.failed` | Failed | `9000:149` |
 
+The quest book: its categories, its keys' hints, its parts, an earning's and a goal's words. A goal of a kind not listed reads `wg.quests.goal.<kind>`.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.quests.primary` | Main Quests (the category of the main quests) | `9006:5` |
+| `wg.quests.secondary` | Side Quests | `9006:6` |
+| `wg.quests.finished_list` | Completed (the quests finished) | `9006:7` |
+| `wg.quests.failed_list` | Failed Quests | `9006:9` |
+| `wg.quests.select` | Select (the confirm key's hint) | `9006:0` |
+| `wg.quests.quit` | Quit (the cancel key's hint, folded) | `9000:115` |
+| `wg.quests.back` | Back (the cancel key's hint, unfolded) | `9006:4` |
+| `wg.quests.description` | Description (a part unfolded, on the view key) | `9006:1` |
+| `wg.quests.earnings` | Earnings | `9006:2` |
+| `wg.quests.goals` | Goals | `9006:3` |
+| `wg.quests.money` | Money (an earning of money) | — |
+| `wg.quests.any_pokemon` | Pokémon (a Pokémon to catch of no species) | — |
+| `wg.quests.goal.speak_to` | Speak to {name} | `9000:53` |
+| `wg.quests.goal.obtain_item` | Find {amount} {name} ({found}) | `9000:52` |
+| `wg.quests.goal.see_pokemon` | See a {name} | `9000:54` |
+| `wg.quests.goal.beat_pokemon` | Defeat {amount} {name} ({found}) | `9000:55` |
+| `wg.quests.goal.catch_pokemon` | Catch {amount} {name} ({found}) | `9000:56` |
+| `wg.quests.goal.beat_npc` | Beat {name} | `9000:58` |
+| `wg.quests.goal.beat_npc_many` | Beat {name} {amount} times ({found}) | `9000:57` |
+| `wg.quests.goal.obtain_egg` | Find an egg | `9000:60` |
+| `wg.quests.goal.obtain_egg_many` | Find {amount} eggs ({found}) | `9000:59` |
+| `wg.quests.goal.hatch_egg` | Hatch an egg | `9000:62` |
+| `wg.quests.goal.hatch_egg_many` | Hatch {amount} eggs ({found}) | `9000:61` |
+| `wg.quests.goal.type` | " of type {type}" (after the Pokémon to catch) | `9000:63` |
+| `wg.quests.goal.nature` | " with the nature {nature}" | `9000:64` |
+| `wg.quests.goal.level` | " at level {level}" | `9000:65` |
+| `wg.quests.goal.min_level` | " of level {level} at least" | `9000:66` |
+| `wg.quests.goal.to_max_level` | " up to level {level}" (after the least level) | `9000:67` |
+| `wg.quests.goal.max_level` | " of level {level} at most" | `9000:68` |
+
 **Choosing a game**
 
 | Key | English | Studio line |
