@@ -13,6 +13,7 @@ extends RefCounted
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 
 ## The moves that can't miss in a weather (the reference's Blizzard).
 const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
@@ -34,9 +35,15 @@ const ADDED_STATUSES: Array[StringName] = [
 ## (Hidden Power's, as the reference's).
 var type_kept := false
 
-
 ## Plays the move on `targets`; true if it reached one (the reference's
 ## successful use, kept in its user's `history`).
+
+## True if the move goes on with every target after its blows, whether a
+## doll (Substitute) took them or not, as the reference's multi-hit moves
+## and drains; else a target whose doll took its blow is left out.
+var goes_past_dolls := false
+
+
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if not _may_be_used(battle, user, move):
 		battle.say("wg.battle.failed")
@@ -54,6 +61,14 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		return false
 	if not deal_damage(battle, user, move, reached):
 		return true
+	# A target whose doll took the blow gets nothing after it; none left,
+	# the chain stops, as the reference's (Substitute).
+	if move.category != WgMove.Category.STATUS and not goes_past_dolls:
+		reached = reached.filter(
+			func(target: WgBattler) -> bool: return not _doll_hit(battle, target)
+		)
+		if reached.is_empty():
+			return true
 	# Its added effect drawn for each target (the reference: once for all);
 	# on its user, once for all (step 8).
 	var affected: Array[WgBattler] = []
@@ -265,10 +280,17 @@ func deal_status(
 	return true
 
 
-## Its stages, each of the move's `stat_changes`.
+## Its stages, each of the move's `stat_changes`. A status move changing
+## only stages, on a target behind a doll: "But it failed!" for it.
 func deal_stats(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+	var changed := stat_targets(user, targets)
+	if move.category == WgMove.Category.STATUS and move.statuses.is_empty():
+		for target: WgBattler in changed.duplicate():
+			if _Substitute.meets(user, target, move) and not move.stat_changes.is_empty():
+				battle.say("wg.battle.failed")
+				changed.erase(target)
 	for change: Dictionary in move.stat_changes:
-		for target in stat_targets(user, targets):
+		for target in changed:
 			_BattleStatuses.change_stage(
 				battle,
 				target,
@@ -338,5 +360,13 @@ static func _ability_immune(
 static func _blocked(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	for effect in battle.each_effects([user, target]):
 		if effect.on_move_prevention_target(battle, user, target, move):
+			return true
+	return false
+
+
+## True if a doll took a blow of this action on `target`.
+static func _doll_hit(battle: WgBattle, target: WgBattler) -> bool:
+	for blow: Dictionary in battle.blows:
+		if blow.get("target") == target and blow.has("substitute"):
 			return true
 	return false

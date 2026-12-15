@@ -409,6 +409,31 @@ func test_the_boxes_names_keyed_with_their_words_and_the_current_box_s_variable(
 	assert_str(_importer.write_boxes_config()).is_empty()
 
 
+func test_the_doll_s_pictures_copied_into_the_game_named_in_its_battle_config() -> void:
+	assert_str(_importer.write_battle_pictures()).is_empty()
+	_world.sandbox.write("graphics/pokedex/pokefront/substitute.png", "front")
+	_world.sandbox.write("graphics/pokedex/pokeback/substitute.png", "back")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/graphics/")
+	_world.sandbox.write_json("config/battle.json", {"no_escape_flag": "switch_41"})
+	var path := _importer.write_battle_pictures()
+	assert_str(path).is_equal(_world.sandbox.root + "config/battle.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var game := _world.sandbox.root + "game/graphics/pokedex/"
+	(
+		assert_dict(written)
+		. is_equal(
+			{
+				"no_escape_flag": "switch_41",
+				"substitute_front": game + "pokefront/substitute.png",
+				"substitute_back": game + "pokeback/substitute.png",
+			}
+		)
+	)
+	assert_str(FileAccess.get_file_as_string(game + "pokeback/substitute.png")).is_equal("back")
+	# The game's own kept.
+	assert_str(_importer.write_battle_pictures()).is_empty()
+
+
 func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() -> void:
 	_world.sandbox.set_setting("wildgrass/paths/audio", _world.sandbox.root + "game/audio/")
 	_world.sandbox.write_json(
@@ -446,6 +471,9 @@ func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() 
 				"key_item": {"kind": "jingle", "name": "key.ogg", "volume": 90.0, "pitch": 110.0},
 				"stat_rise":
 				{"kind": "effect", "name": "rise.mp3", "volume": 100.0, "pitch": 100.0},
+				# The mining game's, its own file: the cursor's sound.
+				"mining_tool":
+				{"kind": "effect", "name": "choose.wav", "volume": 100.0, "pitch": 100.0},
 			}
 		)
 	)

@@ -102,6 +102,51 @@ func test_of_four_names_the_one_of_the_way_the_walker_faces_shows() -> void:
 	)
 
 
+func test_a_print_shows_on_the_cell_left_as_the_step_starts_fading_by_steps_of_19_ticks() -> void:
+	# The reference's sand print (`:sand_r`'s `leave`): 125, then down by
+	# steps, each held 19 ticks (its opacity, its wait started, 17 waited).
+	var sand := _particle("snow_right")
+	sand.leave = WgParticleState.new()
+	sand.leave.ticks = 19
+	sand.leave.actions = [{"opacity": 125, "place": &"center", "z": -16.0}]
+	for opacity: int in [115, 100, 85, 70, 55, 40, 25, 10, 0]:
+		sand.leave.actions.append_array([{"wait": 17}, {"opacity": opacity}])
+	_world.particles._loaded["snow_right"] = sand
+	_field({Vector2i(5, 5): T.SNOW, Vector2i(6, 5): T.SNOW})
+	_player.facing = Vector2i.RIGHT
+	_player.place_at(Vector2i(5, 5))
+	var left: WgParticlesService.Shown = _world.particles.shown[0]
+	_player.step(Vector2i.RIGHT)
+	var seen := []
+	var last := -1
+	for tick in range(1, 180):
+		_world.particles.advance(TICK)
+		var now := -1 if left.ended else roundi(left.sprite.modulate.a * 255)
+		if now != last:
+			seen.append([tick, now])
+			last = now
+	assert_that(left.cell).is_equal(Vector2i(5, 5))
+	(
+		assert_array(seen)
+		. is_equal(
+			[
+				[1, 255],
+				[2, 125],
+				[21, 115],
+				[40, 100],
+				[59, 85],
+				[78, 70],
+				[97, 55],
+				[116, 40],
+				[135, 25],
+				[154, 10],
+				[173, 0],
+				[174, -1],
+			]
+		)
+	)
+
+
 func test_a_print_is_left_only_by_a_walker_whose_prints_are_on() -> void:
 	_field({Vector2i(6, 5): T.SNOW, Vector2i(4, 5): T.PUDDLE})
 	_player.prints = false

@@ -375,7 +375,7 @@ func test_the_entry_of_a_species_caught_its_details_in_the_info_panel() -> void:
 	)
 	assert_array(cells).is_equal([Rect2(0, 80, 48, 16), Rect2(0, 144, 48, 16)])
 	assert_str(_text(entry, "Description")).is_equal("The form's own words.")
-	assert_array(_keys(entry)).is_equal(["(: habitat)", "(: forms)", "(: cry)", ": cancel"])
+	assert_array(_keys(entry)).is_equal([": habitat", "(: forms)", "(: cry)", ": cancel"])
 	var places := ["Catch", "Number", "Form", "Genus", "Weight", "Height", "Type1", "Type2"].map(
 		func(path: String) -> Vector2: return _node(entry, "Info/" + path).position
 	)
@@ -475,10 +475,10 @@ func test_the_entry_goes_round_silent_cries_at_its_key_and_shows_the_forms_key()
 	var entry := _entry()
 	assert_array([entry.cry_on_open, entry.wraps, entry.quiet_moves]).is_equal([false, true, true])
 	assert_object((entry.get_node("Cry") as AudioStreamPlayer).stream).is_null()
-	assert_array(_keys(entry)).is_equal(["(: habitat)", ": forms", ": cry", ": cancel"])
+	assert_array(_keys(entry)).is_equal([": habitat", ": forms", ": cry", ": cancel"])
 	_press("ui_focus_next")
 	assert_str(_text(entry, "Info/Form")).is_equal("MON ZERO")
-	assert_array(_keys(entry)).is_equal(["(: habitat)", ": forms", "(: cry)", ": cancel"])
+	assert_array(_keys(entry)).is_equal([": habitat", ": forms", "(: cry)", ": cancel"])
 	_press("ui_up")
 	assert_str((_node(entry, "Face/Name").get_child(0) as Label).text).is_equal("MON 5")
 

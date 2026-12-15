@@ -264,6 +264,8 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 		WgStudioShopScreen,
 		WgStudioShortcutsScreen,
 		WgStudioBattleScreen,
+		# The town map's; from the Pokédex, none (SSC-133).
+		WgStudioWorldMapScreen,
 		# Not the reference's own screens: a window, a page of the list's, and
 		# the evolution's, its transition not studied yet.
 		WgStudioLevelUpScreen,
@@ -276,6 +278,7 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 		made.free()
 	assert_array(crossfades).is_equal(
 		[
+			16.0,
 			16.0,
 			16.0,
 			16.0,

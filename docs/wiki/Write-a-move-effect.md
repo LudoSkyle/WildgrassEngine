@@ -170,6 +170,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
 | `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
 | `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
+| `substitute` | its user trades a quarter of its max HP for a doll taking the others' blows and keeping off their statuses, stat changes and item thefts; fails at a quarter of its HP or less, or with a doll already |
 | `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle); in a row, drawn as Protect |
 | `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder), to the target (Spotlight); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |

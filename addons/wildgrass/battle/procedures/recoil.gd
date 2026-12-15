@@ -1,8 +1,9 @@
 ## `recoil` (feature 33): `basic`, then its user loses the damage it dealt
 ## each target / its factor (the `battle` config's `recoil_factors`, else
-## `recoil_factor`), at least 1. One of `HALF_MAX_HP` (Mind Blown) costs
-## its user half its max HP, rounded up, whether it hits or not, and fails
-## with a Pokémon of Damp on the field, as the main games.
+## `recoil_factor`), at least 1; none after a blow a doll took, as the
+## reference's (`RECOIL_FROM_A_DOLL` of the formulas). One of `HALF_MAX_HP`
+## (Mind Blown) costs its user half its max HP, rounded up, whether it hits
+## or not, and fails with a Pokémon of Damp on the field, as the main games.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
@@ -36,6 +37,9 @@ func deal_damage(
 		landed = true
 		if move.id in HALF_MAX_HP:
 			continue
+		if _BattleFormulas.doll_took(battle) and not _BattleFormulas.RECOIL_FROM_A_DOLL:
+			continue
+		dealt = _BattleFormulas.dealt_for(battle, dealt, true)
 		_BattleHealth.recoil(
 			battle,
 			user,

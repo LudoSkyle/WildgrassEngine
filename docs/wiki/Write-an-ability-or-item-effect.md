@@ -105,12 +105,14 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `damage_from_move(battle, target, amount, user, move, said)` | the blow is dealt (Focus Sash, Sturdy) | the damage |
 | `on_post_damage(battle, target, lost, launcher, move)` | after a blow, target standing (Rocky Helmet) | |
 | `on_post_damage_death(battle, target, lost, launcher, move)` | after a blow that made it faint (Moxie) | |
+| `on_post_substitute_damage(battle, target, taken, launcher, move)` | the launcher's effects only, after its blow a doll took (Life Orb); nothing else after a blow is asked | |
 | `on_pre_drain(battle, user, target, move)` | a drain (Big Root) | a factor |
 | `effect_chance_modifier(move)` | the added effect's chance | a factor |
 | `stat_modifier(stat)` | the holder's stat (paralysis, Guts) | a factor |
 | `on_status_prevention(battle, target, status, launcher, move)` | a status is to be given | `PREVENT` keeps it out |
 | `on_post_status_change(battle, status, target, launcher, move)` | a status was given (Synchronize) | |
 | `on_stat_change(battle, target, stat, stages, launcher, move)` | a stage is to change (Contrary) | the stages |
+| `on_stat_change_prevention(battle, target, stat, stages, launcher, move)` | a stage is to change, up or down (a doll) | `PREVENT` keeps it, unsaid |
 | `on_stat_decrease_prevention(battle, target, stat, stages, launcher, move)` | a stage is to fall (Clear Body, Mist) | `PREVENT` keeps it |
 | `on_stat_change_post(battle, target, stat, stages, launcher, move)` | a stage changed (Defiant) | |
 | `on_post_item_change(battle, target, item, launcher, move)` | a held item changed hands (Unburden) | |

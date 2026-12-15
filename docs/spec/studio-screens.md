@@ -18,8 +18,9 @@ fonts, windowskins and the message box are on the Studio look's page.
 
 The bag, the move to forget, naming, the options, the party, the
 Pokédex's list, saving, loading, the summary, the trainer card, the shop,
-the shortcuts and the battle: 16. Not the level-up window, the Pokédex's entry, the
-evolution, nor the menu, which slides.
+the shortcuts, the town map and the battle: 16. Not the level-up window,
+the Pokédex's entry, the evolution, nor the menu, which slides; nor the
+world map from the Pokédex (SSC-133).
 
 - **Given** each of Studio's screens, **then** its crossfade is 16 ticks, or
   none for those four; the menu's way back is 8.
@@ -594,8 +595,9 @@ Tests: `tests/studio/pokedex_look_test.gd::test_the_face_shows_the_species_under
 
 - **Given** a species not seen, **when** it is under the cursor, **then**
   "(: infos)" greyed; with no other list, no key for it.
-- **Given** an entry, **then** the habitat greyed, the forms with one form
-  greyed, the cry of a form without one greyed.
+- **Given** an entry, **then** the forms with one form greyed, the cry of
+  a form without one greyed; the habitat as the others, its world map
+  drawn as Studio's (SSC-126).
 
 Tests: `tests/studio/pokedex_look_test.gd::test_the_keys_hide_what_does_nothing`,
 `tests/studio/pokedex_look_test.gd::test_the_entry_of_a_species_caught_its_details_in_the_info_panel`,
@@ -1209,6 +1211,142 @@ At the whole pixel it has reached, as the reference.
   x 3, 2, 2, 1, 1, 1, 2, 2.
 
 Tests: `tests/studio/quest_book_look_test.gd::test_the_arrow_steps_two_pixels_left_and_back_each_half_second`
+
+## The world map
+
+The engine's world map (feature 38) as the reference draws it, on 320 ×
+240; every number read from the reference's code. Its pictures are the
+interface folder's `worldmap/*` and the `pokedex/key_short` keys, copied
+by the import with the three folders of markers.
+
+### SSC-126 The world map's parts stand where the reference puts them
+
+The background `worldmap/background_animated`, `worldmap/background_map`
+over it; the area, 257 × 168 at (49, 37), clipping the map, the zones,
+the markers and the cursor (`worldmap/cursor`'s first 8 × 8 drawing);
+`worldmap/frame` over them, and the info box over all: the zone under the
+cursor centred in 132 from (10, 18), "..." on none; the region upper-case,
+bold, at the end of 150 from x 150; Studio's Y key (cell 1) at (40, 221)
+and "Next map" at (60, 221), X (cell 21) at (190, 221) and "Zoom +/-" at
+(210, 221), in colour 10. In `view`, the town map item's icon at
+(13, 106).
+
+- **Given** the player's world map, **when** the town map opens, **then**
+  each part there, in that order.
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_parts_stand_where_the_reference_puts_them`
+
+### SSC-127 Zoomed out, the area's contents shrink by half toward its middle
+
+What is at `x` in the area shows at `⌊64.5 + x / 2⌋`, `y` at
+`⌊42.5 + y / 2⌋`, half size: on the screen, `⌊113.5 + x / 2⌋` and
+`79 + y / 2` for a map not scrolled, as measured on the
+reference's town map. Back to 1, the same image as before.
+
+- **Given** the cursor on (16, 10), **then** it at (177, 117) and the map
+  at (49, 37); **when** zoomed out, **then** (177, 119) and (113, 79),
+  half size; **when** back, **then** (177, 117) and (49, 37).
+
+Not measured on the reference: a larger map scrolled and zoomed out, and
+the half pixels of an odd place; the engine holds to the same rule.
+
+Tests: `tests/studio/world_map_look_test.gd::test_zoomed_out_the_area_shrinks_toward_its_middle_as_measured`
+
+### SSC-128 A smaller map is centred; on a larger one the cursor stays 120 right and 76 down
+
+As the reference: a map narrower than 256 or lower than 168 moves in by
+half the difference, rounded down; a larger one moves with the cursor,
+within its edges, the cursor's corner 120 right and 76 down of the
+area's. The cursor goes over the map's picture, eight pixels a cell.
+
+- **Given** a map 121 × 80, **when** it opens, **then** it at (68, 44)
+  in the area, 67.5 rounded down as the reference's; the cursor over 15
+  cells across, the picture's.
+- **Given** a map 512 × 336, **when** it opens on (40, 30), **then** the
+  cursor at (120, 76), there still a cell right; on (63, 41), at
+  (249, 160); on (2, 2), at (16, 16).
+
+Tests: `tests/studio/world_map_look_test.gd::test_a_map_smaller_than_the_room_is_centred_in_it`,
+`tests/studio/world_map_look_test.gd::test_on_a_larger_map_the_cursor_stays_120_right_and_76_down`
+
+### SSC-129 The cursor crosses a cell in five frames, on the directions held, diagonals too
+
+A direction pressed is read on the next frame, with those held, as the
+reference's `dir8`: down before up; with one of them, left before right;
+alone, right before left. The cursor moves 2 pixels a frame, the zone
+named at once; no direction is taken until it stands.
+
+- **Given** the cursor on (3, 2), **when** right is pressed, **then** it
+  at x 24, 26, 28, 30, 32; a key pressed meanwhile not taken.
+- **Given** the cursor, **when** right is held ten frames, **then** two
+  cells; down and right, a cell down and right; up, down, left and right,
+  down and left.
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_cursor_crosses_a_cell_in_five_frames_taking_no_key_meanwhile`,
+`tests/studio/world_map_look_test.gd::test_held_the_directions_move_on_diagonals_too_down_and_left_first`
+
+### SSC-130 The cursor blinks every half second; the background drifts half a pixel a frame
+
+The cursor's second drawing from the 30th frame, its first again at the
+60th; the background half a pixel right and down each frame, round every
+16.
+
+- **Given** the town map, **when** frames pass, **then** the second
+  drawing on frame 30, the first on 60, the second again on 90; the
+  background at -15.5 on frame 1, at 0 on 32.
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_cursor_blinks_every_half_second_the_background_drifts`
+
+Why: Better than the reference: each opening starts as the town map's;
+the reference's Pokédex keeps its map's blink and drift from one showing
+to the next.
+
+### SSC-131 The zones' cells, each its cut of `worldmap/zones`, pulse red
+
+Each cell the cut its neighbours below, left, right and above ask, as the
+reference's sixteen; red at `(300 + c) / 500`, `c` from 0 up to 100, down
+to -1 and up again, 202 frames round. A roamer's icon
+(`worldmap/pokemons_icons/<its sheet's name>`) centred on one of its
+cells.
+
+- **Given** the cells (0, 0), (0, 1), (1, 1), **when** the town map
+  opens, **then** the cuts (0, 1),
+  (1, 3), (2, 4); the red at 301, 400, 299, 300 / 500 on frames 1, 100,
+  201, 202.
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_zones_each_their_cut_pulse_red`
+
+### SSC-132 The player's marker is its look's; a script's stand by their origins
+
+The player's `worldmap/player_icons/<appearance set>_<m or f>`, else
+`default`, centred on its cell, on its own world map only; a script's
+`worldmap/icons/<name>` centred, or its left, right, top or bottom on the
+cell's.
+
+- **Given** the appearance set `hero_01_red`, **when** the town map
+  opens, **then** `hero_01_red_m`,
+  16 × 18, at (20, 11) for the cell (3, 2).
+- **Given** a 12 × 10 marker centred on (5, 5), right and down on (6, 6),
+  left and up on (7, 7), **when** the town map opens, **then** at
+  (38, 39), (44, 46), (56, 56).
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_player_s_marker_its_look_s_and_a_script_s_by_their_origins`
+
+### SSC-133 A species' habitat shows at once, its icon in the box, "Unknown Zone" with no cell
+
+From the Pokédex entry, no crossfade, as the reference's Pokédex shows its
+map; the town map crossfades in 16 ticks. The species' icon centred at
+(28, 123), a drawing every 10 frames; "Unknown Zone" in a `message`
+window 200 × 30 at (76, 77), its words centred in 170.
+
+- **Given** Rattata's entry, **when** its habitat opens, **then** its icon
+  at (12, 107), its second drawing after 10 frames; given Zubat's, no
+  cell, "Unknown Zone".
+- **Given** Studio's entry, **when** the habitat key is pressed, **then**
+  its species' habitat at once; cancel comes back to the entry.
+
+Tests: `tests/studio/world_map_look_test.gd::test_a_species_habitat_shows_at_once_its_icon_unknown_without_a_zone`,
+`tests/studio/world_map_look_test.gd::test_studio_s_entry_opens_its_species_habitat_at_once_cancel_comes_back`
 
 ## The battle
 

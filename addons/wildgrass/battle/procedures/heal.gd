@@ -12,6 +12,9 @@ const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 ## The moves that heal three quarters from a Mega Launcher.
 const LAUNCHED: Array[StringName] = [&"heal_pulse"]
 
+## The moves a doll keeps off, its flag or not, as the reference's.
+const DOLL_STOPS: Array[StringName] = [&"heal_pulse", &"floral_healing"]
+
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	var hurt := false
@@ -32,6 +35,14 @@ func deal_effect(
 			var amount := target.max_hp * 3 / 4 if launched else amount_of(battle, target)
 			_BattleHealth.heal(battle, target, amount)
 	return true
+
+
+## Heal Pulse does nothing to a target behind a doll, as the reference's:
+## "It doesn't affect…".
+func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	if target != user and target.effect(&"substitute") != null and move.id in DOLL_STOPS:
+		return true
+	return super(battle, user, target, move)
 
 
 ## The HP `target` gets back: half its max HP.

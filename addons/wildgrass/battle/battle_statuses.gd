@@ -77,8 +77,9 @@ static func can_have(target: WgBattler, status: StringName) -> bool:
 
 
 ## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words:
-## first turned by its effects (Contrary), then its preventions; once
-## changed, its effects told (Defiant). True if it changed.
+## first turned by its effects (Contrary), then its preventions (a doll's,
+## either way; Mist's, down); once changed, its effects told (Defiant).
+## True if it changed.
 static func change_stage(
 	battle: WgBattle,
 	target: WgBattler,
@@ -91,6 +92,12 @@ static func change_stage(
 		return false
 	for effect in battle.each_effects([target]):
 		stages = effect.on_stat_change(battle, target, stat, stages, launcher, move)
+	for effect in battle.each_effects([target]):
+		if (
+			effect.on_stat_change_prevention(battle, target, stat, stages, launcher, move)
+			== WgBattleEffect.PREVENT
+		):
+			return false
 	if stages < 0:
 		for effect in battle.each_effects([target]):
 			if (
