@@ -14,8 +14,15 @@ var _result := [null]
 
 func before_test() -> void:
 	_world = World.new(self)
-	_world.trainer.reset()
-	_world.pokemon.reset()
+	add_pichu(_world)
+
+
+## Pichu's species, its moves and a nature, in `world`: tackle and growl
+## at level 1, cut at 2, spark at 3, zap at 11 (twice), surf by TM, glow by
+## evolving, kiss from an egg; and the teaching's screens.
+static func add_pichu(world: World) -> void:
+	world.trainer.reset()
+	world.pokemon.reset()
 	var species := WgSpecies.new()
 	species.id = &"pichu"
 	species.name = "Pichu"
@@ -50,7 +57,7 @@ func before_test() -> void:
 		)
 	)
 	species.forms.append(form)
-	_world.species.register(species)
+	world.species.register(species)
 	for id: StringName in [
 		&"tackle", &"growl", &"cut", &"spark", &"surf", &"zap", &"glow", &"kiss"
 	]:
@@ -62,14 +69,14 @@ func before_test() -> void:
 		move.accuracy = 100
 		move.type = &"electric"
 		move.description = "%s's words." % id
-		_world.moves.register(move)
+		world.moves.register(move)
 	var nature := WgNature.new()
 	nature.id = &"hardy"
-	_world.natures.register(nature)
-	_world.screens.register(
+	world.natures.register(nature)
+	world.screens.register(
 		&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn"
 	)
-	_world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
+	world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
 
 
 func after_test() -> void:

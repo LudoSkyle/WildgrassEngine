@@ -109,6 +109,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `trainer_card` | `party/trainer_card_screen.tscn` | `WgTrainerCardScreen` | [Show the trainer card](Show-the-trainer-card) |
 | `level_up` | `party/level_up_screen.tscn` | `WgLevelUpScreen` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `move_teaching` | `party/move_teaching_screen.tscn` | `WgMoveTeachingScreen` | [Make Pokémon grow](Make-Pokemon-grow) |
+| `move_reminder` | `party/move_reminder_screen.tscn` | `WgMoveReminderScreen` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `evolution` | `party/evolution_screen.tscn` | `WgEvolutionScreen` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `field_move` | `party/field_move_screen.tscn` | `WgFieldMoveScreen` | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `boxes` | `party/boxes_screen.tscn` | `WgBoxesScreen` | [Use the PC](Use-the-PC) |
