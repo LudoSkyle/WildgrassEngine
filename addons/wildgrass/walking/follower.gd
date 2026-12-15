@@ -9,6 +9,8 @@ var species: StringName = &""
 var form := 0
 var shiny := false
 var female := false
+## The party's Pokémon it is, if one (`WgFollowersService.follow_party`).
+var party_pokemon: WgPokemon
 
 ## Who it follows: the traveller, or the follower before it in the line.
 var leader: WgWalker:
@@ -32,10 +34,14 @@ var _cue := -1
 var _replay_step := -1
 var _replaying := false
 var _sliding_replay := false
+## The leader's step count when a script first stepped it out of the line;
+## -1: in line.
+var _stray_cue := -1
 
 
 func _init() -> void:
 	through = true
+	step_started.connect(_on_own_step)
 
 
 ## Moves on with its leader: a replay keeps exactly to the leader's step.
@@ -77,6 +83,7 @@ func stop() -> void:
 func wait_at(at: Vector2i, on_level: int, direction: Vector2i) -> void:
 	_replaying = false
 	_last = {}
+	_stray_cue = -1
 	# Hidden first: put there, it shows nothing of the ground.
 	hide()
 	place_at(at, on_level, direction)
@@ -95,6 +102,7 @@ func _on_leader_step(from: Vector2i, to: Vector2i) -> void:
 	}
 	if not is_inside_tree() or walkers.is_scripted(self):
 		return
+	_stray_cue = -1
 	if is_moving:
 		_progress = 1.0
 		_move(0.0)
@@ -150,6 +158,10 @@ func _keep_in_place() -> void:
 		or walkers.is_scripted(self)
 	):
 		return
+	# Its leader still where it was when a script stepped it away: it stays
+	# where the script left it, as the reference's follower a route moved.
+	if _stray_cue >= 0 and leader.step_count == _stray_cue:
+		return
 	var at := leader.cell
 	if _cell == at:
 		# Waiting there: on its leader's level, as a loaded game puts it.
@@ -161,6 +173,15 @@ func _keep_in_place() -> void:
 		return
 	if visible:
 		turn_toward(leader)
+
+
+## A step of its own, not a replay: the first takes it out of the line,
+## shown.
+func _on_own_step(_from: Vector2i, _to: Vector2i) -> void:
+	var replay := _replaying and step_count == _replay_step
+	if not replay and _stray_cue < 0 and is_instance_valid(leader):
+		_stray_cue = leader.step_count
+		show()
 
 
 func _legs_still() -> bool:

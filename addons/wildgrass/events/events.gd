@@ -330,10 +330,13 @@ func bumped(walker: WgWalker, direction: Vector2i) -> void:
 		start(event)
 
 
-## The character a command names, for a list run by `event`.
+## The character a command names, for a list run by `event`: -1 the
+## player, unless the filter hook `command_player(player, event)` names
+## another.
 func character(number: int, event: WgEvent) -> WgWalker:
 	if number < 0:
-		return maps.traveller as WgWalker
+		var player := maps.traveller as WgWalker
+		return _hooks.filter(&"command_player", player, [event]) as WgWalker
 	if number == 0:
 		return event
 	var map: WgMap = _map_of(event) if event != null else maps.current

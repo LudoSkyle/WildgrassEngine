@@ -698,6 +698,28 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_
 Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the_line_off_and_back_as_it_was`,
 `tests/studio/script_context_characters_test.gd::test_reset_follower_puts_the_player_s_line_back`
 
+### SCR-084 Studio's words read who follows, as Studio's Pokémon
+
+`follow_me.player_pokemon_entities()`, `player_pokemon_lets_go_entity()`,
+`follower_entities()`, `in_lets_go_mode()`; `storage.lets_go_follower`
+reads and sets the one chosen (a view, a Pokémon or null).
+
+- **Given** two following, **when** the words are read, **then** the first
+  entity is the line's first; in Let's Go mode the one chosen alone.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_the_follow_me_words_read_who_follows_as_studio_s_pokemon`
+
+### SCR-085 `gp.follower` is who the player leads, else the line's first
+
+`move_toward_player()` steps a character closer; `return_to_previous_state()`
+changes nothing, the player's look already following its ride.
+
+- **Given** an event the player leads, **when** `gp.follower` is read,
+  **then** it is that event, and the line follows it.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_gp_follower_is_who_the_player_leads_else_the_line_s_first`,
+`tests/studio/follow_me_words_test.gd::test_move_toward_player_takes_a_step_closer_along_the_longer_way`
+
 ### SCR-049 Studio's words wait for a GIF, hold its loop and move it on
 
 - **Given** an animation shown on picture 2, **when**

@@ -1,0 +1,138 @@
+## Studio's followers as the reference keeps them, on the engine's line
+## (`Wildgrass.followers`): its switch 19 is the line on (`enabled`), its
+## switch 29 the Let's Go mode (`follow_chosen`), both ways; its variable 19
+## how many of the party follow (`pokemon_count`), read as it is set, on a
+## new game and on a load. The party follows (`follow_party`). Variable 21
+## above 0 has the commands naming the player (-1) move the line's follower
+## `n - 1` instead. In Let's Go mode the party screen offers Follow or
+## Unfollow on a Pokémon not an egg, before Give. The Studio layer's;
+## nothing of the engine depends on it.
+extends RefCounted
+
+const ENABLED := &"switch_19"
+const LETS_GO := &"switch_29"
+const PEOPLE := &"variable_18"
+const POKEMON := &"variable_19"
+const FRIENDS := &"variable_20"
+const SELECTED := &"variable_21"
+## The party screen's choices: Studio's texts 23:164 and 23:165.
+const FOLLOW := &"studio_follow"
+const UNFOLLOW := &"studio_unfollow"
+const FOLLOW_TEXT := "{text:100023:164}"
+const UNFOLLOW_TEXT := "{text:100023:165}"
+const HOOK := &"wildgrass_studio_followers"
+
+const _StudioFollowerTalk := preload("res://addons/wildgrass/studio/studio_follower_talk.gd")
+
+var _followers: WeakRef
+var _story: WeakRef
+var _party: WeakRef
+var _events: WeakRef
+var _hooks: WeakRef
+var _talk: _StudioFollowerTalk
+
+
+## Binds `services`' followers, story and party; talking to the line's
+## Pokémon is Studio's too (`studio_follower_talk.gd`).
+func _init(services: WgServices) -> void:
+	var followers := services.followers
+	var story := services.story
+	_followers = weakref(followers)
+	_story = weakref(story)
+	_party = weakref(services.party)
+	_events = weakref(services.events)
+	_hooks = weakref(services.hooks)
+	_talk = _StudioFollowerTalk.new(followers, services.events)
+	services.hooks.add(&"interact", &"wildgrass_studio", _talk.on_interact)
+	story.hold_flag(
+		ENABLED,
+		func() -> bool: return followers.enabled,
+		func(on: bool) -> void: followers.enabled = on
+	)
+	story.hold_flag(
+		LETS_GO,
+		func() -> bool: return followers.follow_chosen,
+		func(on: bool) -> void: followers.follow_chosen = on
+	)
+	story.changed.connect(_on_story_changed)
+	services.hooks.add(&"command_player", HOOK, _command_player)
+	services.party.add_choice(FOLLOW, FOLLOW_TEXT, _follow, LETS_GO, &"give", _can_follow)
+	services.party.add_choice(UNFOLLOW, UNFOLLOW_TEXT, _unfollow, LETS_GO, &"give", _is_followed)
+	if services.save != null:
+		services.save.new_game_started.connect(_on_new_game.unbind(1))
+		services.save.loaded.connect(_on_loaded.unbind(1))
+	_on_loaded()
+
+
+## Studio's own again: the switches, the hook and the choices given back.
+func release() -> void:
+	var story: WgStoryService = _story.get_ref()
+	if story != null:
+		story.release_flag(ENABLED)
+		story.release_flag(LETS_GO)
+	var hooks: WgHooksService = _hooks.get_ref()
+	if hooks != null:
+		hooks.remove(&"command_player", HOOK)
+	var party: WgPartyService = _party.get_ref()
+	if party != null:
+		party.remove_choice(FOLLOW)
+		party.remove_choice(UNFOLLOW)
+
+
+## A new game: the line off, as switch 19 starts; the party following,
+## none of it until variable 19 says how many.
+func _on_new_game() -> void:
+	var followers: WgFollowersService = _followers.get_ref()
+	followers.enabled = false
+	_on_loaded()
+
+
+func _on_loaded() -> void:
+	var followers: WgFollowersService = _followers.get_ref()
+	followers.follow_party = true
+	followers.pokemon_count = int((_story.get_ref() as WgStoryService).value(POKEMON))
+
+
+func _on_story_changed(value_name: StringName) -> void:
+	var story: WgStoryService = _story.get_ref()
+	match value_name:
+		POKEMON:
+			(_followers.get_ref() as WgFollowersService).pokemon_count = int(story.value(POKEMON))
+		PEOPLE, FRIENDS:
+			var events: WgEventsService = _events.get_ref()
+			if int(story.value(value_name)) > 0 and events != null:
+				events.report_unsupported(
+					(
+						"Studio's followers of %s (%s)"
+						% [value_name, "its actors" if value_name == PEOPLE else "the other party"]
+					)
+				)
+
+
+## The reference's `get_character(-1)`: with variable 21 above 0, the
+## line's follower `n - 1`, else the player; the player if there is none.
+func _command_player(player: WgWalker, _event: WgEvent) -> WgWalker:
+	var story: WgStoryService = _story.get_ref()
+	var followers: WgFollowersService = _followers.get_ref()
+	var selected := int(story.value(SELECTED)) if story != null else 0
+	if selected <= 0 or followers == null:
+		return player
+	var found := followers.at(selected - 1)
+	return found if found != null else player
+
+
+func _can_follow(pokemon: WgPokemon) -> bool:
+	return not pokemon.is_egg() and not _is_followed(pokemon)
+
+
+func _is_followed(pokemon: WgPokemon) -> bool:
+	var followers: WgFollowersService = _followers.get_ref()
+	return not pokemon.is_egg() and followers != null and followers.chosen == pokemon
+
+
+func _follow(pokemon: WgPokemon) -> void:
+	(_followers.get_ref() as WgFollowersService).chosen = pokemon
+
+
+func _unfollow(_pokemon: WgPokemon) -> void:
+	(_followers.get_ref() as WgFollowersService).chosen = null
