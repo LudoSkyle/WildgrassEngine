@@ -88,6 +88,7 @@ Rules:
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
 | `config/audio.json` | the sound design: each sound copied into its kind's folder; roles not in it, the reference's own files: `tm` `audio/me/rosa_tmobtained.ogg`, the ball's `ball_bounce`, `ball_deflect` `audio/se/pokerebond`, `ball_shake` `audio/se/pokemove`, `ball_caught`, `ball_break` `audio/se/pokeopenbreak`, the dowsing machine's `dowsing` `audio/se/nintendo`, the mining game's `mining` `audio/bgm/mining_game` and its effects `audio/se/mining_game/*` |
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
+| `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
 
 `import_maps.gd`:
@@ -198,7 +199,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
-| `audio.json`, `boxes.json`, `summary.json`, `weather.json` | only the fields the game's file lacks are added |
+| `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
 | `project.godot` *Input Map* | only the keys an action lacks |
 | a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |
 | a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |

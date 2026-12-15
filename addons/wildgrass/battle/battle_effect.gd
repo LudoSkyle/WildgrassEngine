@@ -130,6 +130,19 @@ func on_status_prevention(
 	return &""
 
 
+## `stat` of `target` is to change by `stages`, up or down: `PREVENT`
+## keeps it, unsaid (a doll, `substitute.gd`).
+func on_stat_change_prevention(
+	_battle: WgBattle,
+	_target: WgBattler,
+	_stat: StringName,
+	_stages: int,
+	_launcher: WgBattler,
+	_move: WgMove
+) -> StringName:
+	return &""
+
+
 ## `stat` of `target` is to be lowered by `stages`: `PREVENT` keeps it
 ## (Mist, step 4; its message given).
 func on_stat_decrease_prevention(
@@ -318,6 +331,15 @@ func on_move_ability_immunity(
 ## After each action, and after each entry onto the field (`enter()` of
 ## `battle_field.gd`): Water Veil's cure, White Herb.
 func on_post_action_event(_battle: WgBattle) -> void:
+	pass
+
+
+## `target`'s doll (Substitute) took `taken` of a blow of `launcher`'s
+## `move`: asked of `launcher`'s effects alone (Life Orb), as nothing else
+## after a blow follows (`on_post_damage` is not asked).
+func on_post_substitute_damage(
+	_battle: WgBattle, _target: WgBattler, _taken: int, _launcher: WgBattler, _move: WgMove
+) -> void:
 	pass
 
 

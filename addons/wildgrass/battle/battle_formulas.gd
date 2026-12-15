@@ -5,6 +5,15 @@
 ## them.
 extends RefCounted
 
+const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
+
+## The reference gives no recoil after a blow a doll took (Substitute), the
+## main games do: true gives theirs, the doll's damage counted.
+const RECOIL_FROM_A_DOLL := false
+## The reference gives no drain's HP after a blow a doll took, the main
+## games do: true gives theirs, the doll's damage counted.
+const DRAIN_FROM_A_DOLL := true
+
 
 ## True `percent` times in 100, on the generic draw.
 static func chance(battle: WgBattle, percent: float) -> bool:
@@ -153,6 +162,8 @@ static func hurt_by_move(
 	effectiveness: float,
 	told := true
 ) -> int:
+	if doll_blow(battle, user, move, target, amount, critical, effectiveness):
+		return 0
 	battle.blows.append({"target": target, "critical": critical, "effectiveness": effectiveness})
 	var said: Array[WgBattleEvent] = []
 	if critical:
@@ -176,6 +187,49 @@ static func hurt_by_move(
 	)
 	after_blow(battle, user, move, target, lost, critical)
 	return lost
+
+
+## True if `target`'s doll (Substitute) takes the blow of `move` of `user`,
+## as the reference's: `amount`, at most the doll's HP, goes to the doll,
+## with no critical hit's nor effectiveness' words, nothing after the
+## blow (`after_blow()`), and the blow is kept in `battle.blows` with the
+## doll's damage (`substitute`); the user's effects are told
+## (`on_post_substitute_damage`: Life Orb). A user with Infiltrator hits
+## through it.
+static func doll_blow(
+	battle: WgBattle,
+	user: WgBattler,
+	move: WgMove,
+	target: WgBattler,
+	amount: int,
+	critical: bool,
+	effectiveness: float
+) -> bool:
+	if not _Substitute.meets(user, target, move) or user.ability == &"infiltrator":
+		return false
+	var doll := target.effect(&"substitute") as _Substitute
+	var taken := mini(amount, doll.hp)
+	var blow := {"target": target, "critical": critical, "effectiveness": effectiveness}
+	blow["substitute"] = taken
+	battle.blows.append(blow)
+	doll.take(battle, taken)
+	for effect in battle.each_effects([user]):
+		if effect.holder == user:
+			effect.on_post_substitute_damage(battle, target, taken, user, move)
+	return true
+
+
+## True if the action's last blow went to a doll.
+static func doll_took(battle: WgBattle) -> bool:
+	return not battle.blows.is_empty() and (battle.blows.back() as Dictionary).has("substitute")
+
+
+## The damage the action's last blow dealt, for a recoil or a drain: `lost`,
+## or, when a doll took it, the doll's if `from_a_doll`, else 0.
+static func dealt_for(battle: WgBattle, lost: int, from_a_doll: bool) -> int:
+	if not doll_took(battle):
+		return lost
+	return int((battle.blows.back() as Dictionary)["substitute"]) if from_a_doll else 0
 
 
 ## After a blow of `move` of `user` took `lost` HP from `target`

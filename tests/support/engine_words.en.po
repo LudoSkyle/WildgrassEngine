@@ -1422,6 +1422,9 @@ msgstr "Grouped"
 msgid "wg.battle.failed"
 msgstr "But it failed!"
 
+msgid "wg.battle.substitute.weak"
+msgstr "But it does not have enough HP left to make a substitute!"
+
 msgid "wg.battle.got_away"
 msgstr "You got away safely!"
 
@@ -3221,6 +3224,42 @@ msgstr "The wild {pokemon} can’t use {move} because of Heal Block!"
 
 msgid "wg.battle.heal_move_blocked.foe"
 msgstr "The opposing {pokemon} can’t use {move} because of Heal Block!"
+
+msgid "wg.battle.substitute.put_in"
+msgstr "{pokemon} put in a substitute!"
+
+msgid "wg.battle.substitute.put_in.wild"
+msgstr "The wild {pokemon} put in a substitute!"
+
+msgid "wg.battle.substitute.put_in.foe"
+msgstr "The opposing {pokemon} put in a substitute!"
+
+msgid "wg.battle.substitute.already"
+msgstr "{pokemon} already has a substitute!"
+
+msgid "wg.battle.substitute.already.wild"
+msgstr "The wild {pokemon} already has a substitute!"
+
+msgid "wg.battle.substitute.already.foe"
+msgstr "The opposing {pokemon} already has a substitute!"
+
+msgid "wg.battle.substitute.took"
+msgstr "The substitute took damage for {pokemon}!"
+
+msgid "wg.battle.substitute.took.wild"
+msgstr "The substitute took damage for the wild {pokemon}!"
+
+msgid "wg.battle.substitute.took.foe"
+msgstr "The substitute took damage for the opposing {pokemon}!"
+
+msgid "wg.battle.substitute.faded"
+msgstr "{pokemon}’s substitute faded!"
+
+msgid "wg.battle.substitute.faded.wild"
+msgstr "The wild {pokemon}’s substitute faded!"
+
+msgid "wg.battle.substitute.faded.foe"
+msgstr "The opposing {pokemon}’s substitute faded!"
 
 msgid "wg.battle.quick_claw"
 msgstr "{pokemon}’s {item} let it move first!"

@@ -2,8 +2,8 @@
 ## ribbons, items, zones, quests, wild groups and trainers into this Godot
 ## project, as its own resources and translations, with the species'
 ## pictures and cries, the items', ribbons' and trainers' pictures, the
-## trainers' musics and the sound design's files (features 23, 22, 15, 26
-## and 33):
+## doll's (Substitute), the trainers' musics and the sound design's files
+## (features 23, 22, 15, 26 and 33):
 ##   godot --headless --path <game> \
 ##     -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
 ## A resource already there is written over.
@@ -55,6 +55,9 @@ func _initialize() -> void:
 				% translations
 			)
 		)
+	var dolls := importer.write_battle_pictures()
+	if not dolls.is_empty():
+		print("the doll's pictures (Substitute): %s" % dolls)
 	print("%d pictures, cries and icons copied; Godot imports them and the words" % importer.copied)
 	var audio := importer.write_audio_config()
 	var output: Array = []

@@ -3,8 +3,14 @@
 ## hit and random factor; they stop once a target or its user faints. The
 ## effectiveness is said at the last blow that lands (the reference says it
 ## at the last one drawn only: never when the target faints before), then
-## "Hit {count} time(s)!". Its added effect once, after, if its user stands.
+## "Hit {count} time(s)!". Its added effect once, after, if its user stands,
+## its targets kept whether a doll took their blows or not (Substitute).
+## Once a doll faded, the next blows hit its Pokémon.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
+
+
+func _init() -> void:
+	goes_past_dolls = true
 
 
 func deal_damage(

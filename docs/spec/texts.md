@@ -841,6 +841,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.gained.boosted` | {pokemon} gained a boosted {exp} Exp. Points! | `100018:44` |
 | `wg.battle.gained.shared` | The rest of your team gained Exp. Points thanks to the Exp. Share! | `100018:45` |
 | `wg.battle.failed` | But it failed! | `100018:74` |
+| `wg.battle.substitute.weak` | But it does not have enough HP left to make a substitute! | `100018:129` |
 | `wg.battle.got_away` | You got away safely! | `100018:75` |
 | `wg.battle.no_escape` | You couldn't get away! | `100018:76` |
 | `wg.battle.cannot_escape` | You can't escape! | `100018:77` |
@@ -924,6 +925,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.heal_block_ended` | {pokemon}’s Heal Block wore off! | `100019:887` |
 | `wg.battle.heal_prevented` | {pokemon} was prevented from healing due to Heal Block! | `100019:890` |
 | `wg.battle.heal_move_blocked` | {pokemon} can’t use {move} because of Heal Block! | `100019:893` |
+| `wg.battle.substitute.put_in` | {pokemon} put in a substitute! | `100019:785` |
+| `wg.battle.substitute.already` | {pokemon} already has a substitute! | `100019:788` |
+| `wg.battle.substitute.took` | The substitute took damage for {pokemon}! | `100019:791` |
+| `wg.battle.substitute.faded` | {pokemon}’s substitute faded! | `100019:794` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
