@@ -614,6 +614,37 @@ Tests: `tests/battle/procedure_disable_test.gd::test_disable_refuses_its_target_
 `tests/battle/procedure_disable_test.gd::test_disable_reads_a_move_that_failed_and_fails_on_a_target_already_disabled`,
 `tests/battle/procedure_disable_test.gd::test_disable_fails_on_a_last_move_its_target_does_not_know_struggle_among_them`
 
+### MOV-086 Heal Block keeps each adjacent foe from healing for 5 turns, and refuses its heal moves
+
+"{pokemon} was prevented from healing!" for each target. Nothing makes it
+fail, and it goes through a substitute. A second use renews the 5 turns
+and says it again. The turns count at the end of each turn; the block
+leaves with its holder, unsaid. Under it, the heals of a battle give
+nothing (BTL-135), and its holder's moves flagged `heal` (Recover, the
+drains…) are refused:
+- chosen: "{pokemon} can't use {move} because of Heal Block!", and the
+  player chooses again;
+- used, chosen before the block came: the same words, nothing used, its
+  PP kept.
+
+As it ends, "{pokemon}'s Heal Block wore off!".
+
+- **Given** Heal Block used on a foe, then again the next turn, **when**
+  4 more turns end, **then** "The wild …'s Heal Block wore off!" once,
+  at the last.
+- **Given** the player's Pokémon under Heal Block, **when** Giga Drain is
+  chosen, **then** "…can't use Giga Drain because of Heal Block!".
+
+Tests: `tests/battle/heal_block_test.gd::test_heal_block_blocks_5_turns_a_second_renews_them_its_end_said_once`,
+`tests/battle/heal_block_test.gd::test_heal_block_leaves_with_its_holder_unsaid`,
+`tests/battle/heal_block_test.gd::test_heal_block_refuses_heal_moves_chosen_with_their_name_or_used_their_pp_kept`
+
+Why: Better than the reference: chosen, its words leave the move's name
+blank ("…can't use  because of Heal Block!").
+
+Why: Better than the reference: it never says the block ended, although
+Studio has the line.
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

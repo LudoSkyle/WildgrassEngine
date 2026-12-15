@@ -174,6 +174,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | on such a Pokémon: `can_learn(move)` | null if it knows `move`, false as an egg or for a move its form learns only from an egg, else true; a condition reads null as false |
 | `await skill_learn(index_or_pokemon, move)`, `enseigner_capacite(…)` | the party's Pokémon at an index (below 0 from the end), or one given, taught `move` as a level teaches it: its questions, the move teaching screen; true if learnt; a move it knows, false, nothing said |
 | `await npc_trade_sequence(index, pokemon)` | the party's Pokémon at an index (below 0 from the end) traded for `pokemon`: it takes its place, seen and caught, "{given} is being traded with {received}!" (`wg.party.traded`), then the evolution a trade makes, forced; no Pokémon there, logged |
+| `await take_screenshot(filename, scale)` | a photo of the map as it shows, without the message box, written as a PNG in the game's folder (the project's from the editor; exported, the executable's, on macOS the one holding the app); `%d` in `filename` is the first free number from 0; `scale` 1 to 3; a folder it cannot write to: `user://` instead, logged |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`, a name or Studio's number; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
@@ -296,6 +297,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `gm.data[gp.x, gp.y, 1]`, `gm.data[gp.x, gp.y, 1] += 1` | `gm.data(gp.x, gp.y, 1)`, `gm.set_data(gp.x, gp.y, 1, gm.data(gp.x, gp.y, 1) + 1)` |
 | `if gp.search_item` (a condition) | `return gp.search_item()` |
 | `ge(38).set_appearance($user_data[:player_team][0].character_name)` | `ge(38).set_appearance(user_data.value("player_team.0").character_name)` |
+| a branch's condition opening a screen or asking, true or false once answered | `await` the word in it (`not await <word>()`): the branch waits for the answer, as the reference's |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | `@reward = party.last.dup` | `ivars.reward = info.parties[1][0].back()` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
@@ -308,6 +310,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `$actors[i].skills_set.any? { \|skill\| skill.db_symbol == :surf }` | `actors.at(i).skills_set.any(func(skill: Variant) -> bool: return skill.db_symbol == &"surf")` |
 | `$actors[gv[43]].can_learn?(:surf)`, `skill_learn(gv[43], :surf)` | `actors.at(gv(43)).can_learn(&"surf")`, `await skill_learn(gv(43), &"surf")` |
 | `pokemon = <module>::Pokemon.new(:porygon, 30, false, false, -1, { trainer_id: 86548, captured_in: 11, captured_at: Time.new(2023, 7, 3, 15, 3) })`, `npc_trade_sequence(gv[<module>::Var::Party_Menu_Sel], pokemon)` | `var pokemon = pokemon_from_hash({"id": &"porygon", "level": 30, "trainer_id": 86548, "captured_in": 11, "captured_at": Time.get_unix_time_from_datetime_dict({"year": 2023, "month": 7, "day": 3, "hour": 15, "minute": 3})})`, `await npc_trade_sequence(gv(43), pokemon)` |
+| `take_screenshot("technical_demo.png", scale = 2)` | `await take_screenshot("technical_demo.png", 2)` |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
 | `data_type(type).name`, `data_move(:hidden_power).name` | `engine.texts.label(engine.types.find(type).name)`, `engine.texts.label(engine.moves.find(&"hidden_power").name)` |
