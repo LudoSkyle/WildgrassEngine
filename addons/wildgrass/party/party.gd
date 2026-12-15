@@ -381,6 +381,24 @@ func teach(pokemon: WgPokemon, move: StringName) -> bool:
 	return false
 
 
+## Opens the `move_reminder` screen for `pokemon` (feature 29), as the
+## reference's move reminder: the moves `WgPokemon.remindable_moves(mode)`
+## offers, one chosen taught by `teach()`. True once one is learnt, the
+## screen closed; false if it closes first. No screen: logged, false.
+func remind(pokemon: WgPokemon, mode := 0) -> bool:
+	var screen: WgMoveReminderScreen = (
+		screens.open(&"move_reminder", {"pokemon": pokemon, "mode": mode}) as WgMoveReminderScreen
+		if screens != null and pokemon != null
+		else null
+	)
+	if screen == null:
+		log.warn(&"party", "no move reminder to open")
+		return false
+	if not screen.is_closed():
+		await screen.closed
+	return screen.learnt
+
+
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
 

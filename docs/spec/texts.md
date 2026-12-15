@@ -657,6 +657,7 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.teach.learned` | {pokemon} learned {move}! | `100022:106` |
 | `wg.teach.wants` | {pokemon} wants to learn the move {move}. However, {pokemon} already knows four moves. Should a move be deleted and replaced with {move}? | `100022:99` |
 | `wg.teach.which` | Which move should be forgotten? | `100022:100` |
+| `wg.reminder.which` | Which move should {pokemon} learn? | — |
 | `wg.teach.forget` | You're good with having it forget {move}? | `100011:313` |
 | `wg.teach.forgot` | 1, 2, and... ... ... Ta-da! {pokemon} forgot how to use {old}. And... {pokemon} learned {move}! | `100022:101` |
 | `wg.teach.give_up` | Give up on learning the move {move}? | `100022:102` |
@@ -892,6 +893,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body, Disable) | `100019:592` |
 | `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |
 | `wg.battle.disable_ended` | {pokemon}’s move is no longer disabled! | `100019:598` |
+| `wg.battle.heal_blocked` | {pokemon} was prevented from healing! | `100019:884` |
+| `wg.battle.heal_block_ended` | {pokemon}’s Heal Block wore off! | `100019:887` |
+| `wg.battle.heal_prevented` | {pokemon} was prevented from healing due to Heal Block! | `100019:890` |
+| `wg.battle.heal_move_blocked` | {pokemon} can’t use {move} because of Heal Block! | `100019:893` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |

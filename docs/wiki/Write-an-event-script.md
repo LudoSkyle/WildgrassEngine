@@ -9,12 +9,13 @@ What commands cannot say, a script says. A script is GDScript written in the Ins
 | Where | Field | What |
 |---|---|---|
 | `WgEventScript`, a command | `source` | statements; the list waits until they end (`await` allowed) |
-| `WgEventIf`, `kind` `SCRIPT` | `source` | one expression, `true` or `false` |
+| `WgEventIf`, `kind` `SCRIPT` | `source` | one expression, `true` or `false`; a branch's may `await` (a screen, a question): the list waits for its answer |
 | `WgMoveStep`, `kind` `CALL` | `call` | statements, run at once; the route does not wait |
 
 - The engine wraps a script in a class extending the **script context**, `WgScriptContext` by default, and compiles it once. Its words (`say`, `flag`, `give_item`…) are that class's methods.
 - **The scripts of one list share one context**: `memory` carries what one script leaves for the next.
-- A script that does not compile is logged once with its map, event, page and command, and skipped; a condition that does not compile, waits, or answers neither `true` nor `false` is false.
+- A script that does not compile is logged once with its map, event, page and command, and skipped; a condition that does not compile, or answers neither `true` nor `false`, is false.
+- **A branch's condition may wait**, as the reference's interpreter waits for a condition opening a screen: `not await ask("Teach it?", ["Yes", "No"])` runs once, its list holding until it answers, then the branch is taken; the other lists go on. Its event erased, its map left or a game loaded meanwhile, nothing is branched. Anywhere else (a term of `ALL` or `ANY`) a condition that waits is false, logged.
 - A map's scripts are compiled together while its screen is covered by the transition, so their first run holds no frame.
 - Typing warnings (untyped variables, unsafe calls) never stop a script.
 
