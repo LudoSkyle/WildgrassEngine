@@ -81,7 +81,7 @@ Wildgrass.encounters.register(table)
 
 ## Several at once
 
-A table whose `count` is above 1 brings that many: the first is drawn as usual, then the others from the same table (its entries that many times over, the first's copy taken out, none drawn twice). Each has its own level. If too few can come out (a Repel), none comes. The others are in the wild Pokémon's `others`; a group of two fights a double battle, of three a triple, a bigger one its first three (hordes are not there yet).
+A table whose `count` is above 1 brings that many: the first is drawn as usual, then the others from the same table (its entries that many times over, the first's copy taken out, none drawn twice). Each has its own level. If too few can come out (a Repel), none comes. The others are in the wild Pokémon's `others`; a group of two fights a double battle, of three a triple; a horde of five fights three at a time, each that falls replaced by one waiting ("A wild {name} appeared!").
 
 ## The lead
 

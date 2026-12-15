@@ -235,9 +235,10 @@ func seed(value: int) -> void:
 ## `can_flee`, true, and `can_lose`, false, from the event that starts it;
 ## `foe_flees`, false, a foe running away as soon as it may); a double
 ## against it and the first of its `others` (step 8), a triple against it
-## and the first two (a horde's others left, logged), the trainers
-## `wild_allies()` names beside the player in it, as many as the foes
-## leave places for; played on the battle
+## and the first two; a horde, its first three on the field and the others
+## each coming as one falls; the trainers `wild_allies()` names beside the
+## player in it, as many as the foes leave places for; played
+## on the battle
 ## screen; its result (`won`, `lost`, `fled`, `foe_fled`…), or &"" if it
 ## could not be played. The engine's `Wildgrass.encounters.start`.
 ## The `battle` config's `no_escape_flag` keeps the player from running
@@ -252,9 +253,6 @@ func start_wild(found: Dictionary) -> StringName:
 		return &""
 	var foes: Array[WgPokemon] = [made]
 	var others: Array = found.get("others", [])
-	if others.size() > 2:
-		log.warn(&"battle", "no horde yet: the first three of %d fight" % (others.size() + 1))
-	others = others.slice(0, 2)
 	for each: Variant in others:
 		var other := _wild_pokemon(each) if each is Dictionary else null
 		if other != null:

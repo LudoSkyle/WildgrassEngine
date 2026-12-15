@@ -68,7 +68,7 @@ Each is set once, on a tile or as a node: nothing is drawn by hand. Tall grass a
    { "tint": "#99ccff73", "lift": 5 }
    ```
 
-   Set each walker's `ground_offset` (8) to where its feet are, if its sprite is not 16 pixels' cells. For the reference's reflections instead, draw your water translucent and skip `reflects`:
+   A walker's feet are half a cell below its origin, whatever the size of the map's cells; set its `ground_offset` in pixels if its sprite puts them elsewhere. For the reference's reflections instead, draw your water translucent and skip `reflects`:
 
    ```json
    { "style": "under_tiles", "off_condition": "switch_51" }
@@ -117,7 +117,7 @@ Then delete `res://config/footprints.json`, and in your code read the particles 
 | Field | Default | Meaning |
 |---|---|---|
 | `species`, `form` | empty, `0` | the Pokémon; its `character` sheet, wings beating on columns 0 and 2 |
-| `lift` | `14` | pixels its picture is drawn above its shadow |
+| `lift` | `-1` | pixels its picture is drawn above its shadow. -1: it follows the cell, seven eighths of it, 14 for cells of 16; another negative is refused, logged |
 | `zone` | `(0, 0, 10, 10)` | the cells it keeps within: top-left cell and size, counted in its parent's cells |
 | `pace` | `2.5` | cells a second |
 | `rest` | `(0.3, 1.6)` | seconds it hovers between legs, at least and at most |
@@ -127,7 +127,7 @@ Then delete `res://config/footprints.json`, and in your code read the particles 
 | `cry_volume` | `0.45` | its cry's volume, 0 to 1 |
 | `drift` | `0` | the wind: `1` east, `-1` west; 0: it flies legs of one to three cells by itself |
 | `shadow_land`, `shadow_water` | translucent black, dark turquoise | its shadow's colour on land and over `reflects` water |
-| `shadow_offset` | `6` | where its shadow lies below its origin |
+| `shadow_offset` | `-1` | pixels its shadow lies below its origin. -1: it follows the cell, three eighths of it, 6 for cells of 16; another negative is refused, logged. Its shadow's outline and its bob follow the cell too, to whole pixels |
 
 It makes its `Sprite` (a `Sprite2D`) and `Shadow` (a `Polygon2D`) unless its scene has them. It has no body: nothing bumps into it or talks to it. It reads the engine's services, or the `services` you set before it enters the tree.
 

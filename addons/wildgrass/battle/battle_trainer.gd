@@ -112,14 +112,14 @@ static func challenge(battle: WgBattle) -> void:
 
 
 ## The foe `battler` came: the trainer sent it out, else a wild Pokémon
-## appeared (`first`, the battle's start, only).
-static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
+## appeared, as the battle starts or in place of one of a horde.
+static func came(battle: WgBattle, battler: WgBattler) -> void:
 	var trainer := trainer_of(battle, battler)
 	if trainer != null:
 		var values := _who(trainer)
 		values["pokemon"] = battler.name()
 		battle.say("wg.battle.trainer.sent_out", values)
-	elif first:
+	else:
 		battle.say("wg.wild.appeared", {"name": _species(battler)})
 
 
@@ -131,7 +131,7 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 static func came_all(battle: WgBattle, sent: Array[WgBattler]) -> void:
 	if not has_trainer(battle):
 		if sent.size() == 1:
-			came(battle, sent[0], true)
+			came(battle, sent[0])
 			return
 		var names: Array[String] = []
 		for each in sent:

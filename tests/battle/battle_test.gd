@@ -104,7 +104,13 @@ func test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn() -> void:
 		assert_array(said.slice(said.find("faint flamon")))
 		. is_equal(
 			# The move went through once its foe fell: the screen's bars go.
-			["faint flamon", "wg.battle.fainted.wild", "moved plainmon", "send_out aquamon"]
+			[
+				"faint flamon",
+				"wg.battle.fainted.wild",
+				"moved plainmon",
+				"send_out aquamon",
+				"wg.wild.appeared",
+			]
 		)
 	)
 	assert_bool(battle.is_over()).is_false()
