@@ -700,7 +700,7 @@ its shop takes the money for nothing. Chosen by Ludovic, 2026-12-15.
 
 ### BAG-048 In a Studio project, the bag is drawn as Studio's, its moves even
 
-See SSC-013, SSC-011, SSC-012, SSC-018 and SSC-020.
+See SSC-013, SSC-011, SSC-012, SSC-018, SSC-020 and SSC-115.
 
 ## Berry trees
 
