@@ -231,6 +231,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `wild_battle.add_roaming_pokemon(chance, proc_id, pokemon)`, `remove_roaming_pokemon(pokemon)`, `roaming(pokemon)`, `roaming_pokemons()`, `each_roaming_pokemon(block)`, `on_map_viewed()` | a Pokémon (or Studio's hash) made to roam by the reference's route `proc_id` (the `routes` of `studio_wild_battle.gd`: 0 and 1 as the reference's, a game may add its own), and the rest of the reference's roaming words (see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 | `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
 | `gm.autoplay()` | the map's music and ambience again, the ride's music while the player rides; a map naming none keeps the one playing |
+| `gm.data(x, y, z)`, `gm.set_data(x, y, z, id)` | Studio's tile id on a cell of the map shown, on its layer `z` (0 to 2), as Studio's map file numbers it (from 384; 0 off the map); set, the cell's pictures, passage and tags turn into the id's, as a cracked floor turns, until the map is shown again. An id the map does not use, of another priority, or more pictures than the old: the id reads the new, what is drawn not wholly, logged |
 
 ## Battle scripts
 
@@ -284,6 +285,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `$game_player`, `$bag`, `$pokedex`, `$actors`, `$quests`, `$user_data`, `$scene`, `$game_system`, `$trainer`, `$game_temp` | `gp`, `bag`, `pokedex`, `actors`, `quests`, `user_data`, `scene`, `game_system`, `game_trainer`, `game_temp` |
 | `open_shop(…)`, `pokemon_shop_open(…)`, `add_limited_shop(…)`, `PFM.game_state.shop.refill_pokemon_shop(…)`, `GamePlay::Bag.new(:shop).main` | `await shop.open_shop(…)`, `await shop.pokemon_shop_open(…)`, `shop.add_limited_shop(…)`, `shop.refill_pokemon_shop(…)`, `await shop.sell_items()` |
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
+| `gm.data[gp.x, gp.y, 1]`, `gm.data[gp.x, gp.y, 1] += 1` | `gm.data(gp.x, gp.y, 1)`, `gm.set_data(gp.x, gp.y, 1, gm.data(gp.x, gp.y, 1) + 1)` |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | `@reward = party.last.dup` | `ivars.reward = info.parties[1][0].back()` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |

@@ -1471,6 +1471,77 @@ route's Change Graphic, its direction kept; an empty name hides it.
 
 Tests: `tests/studio/forced_bike_words_test.gd::test_set_appearance_of_the_player_s_own_look_changes_nothing_another_sheet_shown`
 
+### STU-133 `gm.data(x, y, z)` reads Studio's tile id on the map shown
+
+`gm.data[x, y, z]` written by hand: the id the import kept (SMP-039), in
+the map's own cells, `z` from 0 to 2; 0 off the map (the reference's nil)
+and for a map kept without them.
+
+- **Given** map 2 shown, **when** a script reads a cell's ids, **then**
+  Studio's, by z; off the map, 0; with no map shown, 0.
+
+Tests: `tests/studio/map_tiles_test.gd::test_the_import_keeps_each_cell_s_id_and_what_each_id_draws`,
+`tests/studio/map_tiles_test.gd::test_off_the_map_gm_data_reads_0_and_set_data_does_nothing`
+
+### STU-134 `gm.set_data(x, y, z, id)` turns the cell into the id's, its pictures, passage and tags
+
+`gm.data[x, y, z] = id` written by hand, as the soot floor of map 008:
+the id is read at once; each picture of the old id on the cell becomes
+the new id's on the layer showing it, as Studio stacks a cell's layers
+into its tiles (the tiles above on the layers above, a tile's pictures
+from its lowest layer up; a picture a tile repeats of one above, on the
+layer showing it), and the special layers show the
+passage and tags the cell's ids now give, as the reference reads them
+(the passages together, a tag the top layer's first): each through
+`WgTilesService.set_tile()` (MAP-062), as a cracked floor turns. The same
+id again: nothing. Off the map: nothing.
+
+- **Given** the ashen ground's id, **when** the next is set, **then** the
+  ground's picture turns into the grass's and the id reads the new; the
+  cell's other layer and its neighbours are left.
+- **Given** a cell with a tag, a wall's passage or a terrain tag, **when**
+  an id without them, or with another tag, is set, **then** the special
+  layers follow: the wall goes, the cell walked; back to the first, the
+  first tag again.
+- **Given** two layers showing the same picture, one tile each, **when**
+  the lower tile is set, **then** the lower layer turns; the upper tile,
+  the upper layer.
+- **Given** a tile of two pictures on two layers, **when** an id of the
+  same pictures is set, **then** each layer stays; two pictures alike
+  that one layer shows: it turns once, the other told.
+
+Tests: `tests/studio/map_tiles_test.gd::test_set_data_turns_the_cell_s_picture_into_the_id_s_as_the_soot_floor`,
+`tests/studio/map_tiles_test.gd::test_a_tile_below_turns_the_layer_below_one_above_the_layer_above`,
+`tests/studio/map_tiles_test.gd::test_a_tile_s_pictures_turn_from_its_lowest_layer_up_each_on_its_own`,
+`tests/studio/map_tiles_test.gd::test_a_tile_repeating_a_picture_of_those_above_turns_the_top_layer_left`,
+`tests/studio/map_tiles_test.gd::test_set_data_turns_the_cell_s_passage_and_tags_with_its_pictures`,
+`tests/studio/map_tiles_test.gd::test_off_the_map_gm_data_reads_0_and_set_data_does_nothing`
+
+### STU-135 What `gm.set_data` cannot draw is told; the id read changes
+
+A known gap, not a choice: the reference draws any id with its picture,
+passage and priority together. Here an id the map has none of (Studio's
+tiles are only those its cells use), a new id of another priority (its
+picture stays at the old one's), more pictures than the old, an old
+picture no layer shows any more, or a tag a bridge's layer gives: the id
+read changes, what is drawn not wholly; each told once.
+
+- **Given** each of those, **when** set, **then** the id reads the new,
+  the picture as said, and each is told.
+
+Tests: `tests/studio/map_tiles_test.gd::test_what_set_data_cannot_draw_is_reported_the_id_read_changed`
+
+### STU-136 The map shown again has Studio's tiles back
+
+As the reference reloads its map on a transfer to a map not linked and on
+loading a game, and as a cracked floor: the ids set and their pictures go
+with the map shown.
+
+- **Given** an id set, **when** the map is shown again, **then** its ids
+  and pictures are the import's.
+
+Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

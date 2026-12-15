@@ -13,6 +13,8 @@ const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_rec
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
 const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
+const _StudioMapTiles := preload("res://addons/wildgrass/studio/studio_map_tiles.gd")
+const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
@@ -180,6 +182,7 @@ func import_map(symbol: String) -> bool:
 		firsts.append(entry)
 	firsts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["first"] > b["first"])
 	_crack_pictures(symbol, record, firsts)
+	var studio_tiles := _studio_tiles(symbol, record, firsts)
 	var width: int = map["width"]
 	var height: int = map["height"]
 	var regular: Array[Dictionary] = []
@@ -268,6 +271,8 @@ func import_map(symbol: String) -> bool:
 				node.y_sort_enabled = true
 				node.y_sort_origin = CELL * priority - 1
 				entities.add_child(node)
+	if not studio_tiles.is_empty():
+		root.set_meta(_StudioMapTiles.META, studio_tiles)
 	for event in _events_reader().events_of(int(record.get("id", 0))):
 		entities.add_child(_events_reader().build_event(event, CELL))
 	root.add_child(entities)
@@ -458,6 +463,15 @@ func _special_values(
 func _paint(
 	node: TileMapLayer, cell: Vector2i, raw: int, firsts: Array[Dictionary], symbol: String
 ) -> void:
+	var tile := _tile_of(raw, firsts, symbol)
+	if tile.x >= 0:
+		node.set_cell(cell, tile.x, Vector2i(tile.y, tile.z), tile.w)
+
+
+## The engine's tile of `raw` (a gid, flips in its top nibble): its source,
+## atlas coords and alternative, as `WgTilesService.tile_of()`; none:
+## (-1, -1, -1, -1).
+func _tile_of(raw: int, firsts: Array[Dictionary], symbol: String) -> Vector4i:
 	var gid := raw & 0x0FFFFFFF
 	var flips := (raw >> 28) & 15
 	for entry in firsts:
@@ -468,22 +482,45 @@ func _paint(
 		var animated: Array = tsx["animated"]
 		var row := animated.bsearch(index)
 		if entry.has("animated_source") and row < animated.size() and animated[row] == index:
-			node.set_cell(
-				cell,
-				entry["animated_source"],
-				_animated_tile(entry["animated_source"], row, tsx["animations"][index]),
-				_alternative(flips)
-			)
-			return
+			var frame := _animated_tile(entry["animated_source"], row, tsx["animations"][index])
+			return Vector4i(entry["animated_source"], frame.x, frame.y, _alternative(flips))
 		var source := _tile_set.get_source(entry["source"]) as TileSetAtlasSource
 		var coords := Vector2i(index % int(entry["columns"]), index / int(entry["columns"]))
 		if coords.x >= source.get_atlas_grid_size().x or coords.y >= source.get_atlas_grid_size().y:
 			problems.append("%s: tile %d is outside %s" % [symbol, index, entry["name"]])
-			return
+			return Vector4i(-1, -1, -1, -1)
 		if not source.has_tile(coords):
 			source.create_tile(coords)
-		node.set_cell(cell, entry["source"], coords, _alternative(flips))
-		return
+		return Vector4i(entry["source"], coords.x, coords.y, _alternative(flips))
+	return Vector4i(-1, -1, -1, -1)
+
+
+## Studio's tiles of map `symbol` (`gm.data`), from its map file's table and
+## Studio's `tileMetadata`; {} for a map Studio gives none (no `layerData`).
+func _studio_tiles(symbol: String, record: Dictionary, firsts: Array[Dictionary]) -> Dictionary:
+	var meta: Variant = record.get("tileMetadata")
+	if not meta is Dictionary or not (meta as Dictionary).has("layerData"):
+		return {}
+	var reader := _MarshalReader.new()
+	var map: Variant = reader.read_file(
+		data_folder.path_join("Map%03d.rxdata" % int(record.get("id", 0)))
+	)
+	var data: Variant = (map as Dictionary).get("data") if map is Dictionary else null
+	var table: Variant = (data as Dictionary).get("data") if data is Dictionary else null
+	var specials := {}
+	for name: String in SPECIAL_NODES:
+		var source := _sources.get(_StudioTiled.SPECIAL[name], -1) as int
+		if source >= 0:
+			var atlas := _tile_set.get_source(source) as TileSetAtlasSource
+			specials[SPECIAL_NODES[name]] = Vector2i(source, atlas.get_atlas_grid_size().x)
+	return _StudioMapTiles.build(
+		symbol,
+		table if table is PackedByteArray else PackedByteArray(),
+		meta,
+		_tile_of.bind(firsts, symbol),
+		specials,
+		problems
+	)
 
 
 ## The pictures of the cracked floors of map `symbol` turn into their holes'

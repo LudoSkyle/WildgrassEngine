@@ -856,9 +856,9 @@ is the line's follower at `index`, null past its end.
 
 Tests: `tests/walking/followers_pokemon_test.gd::test_the_party_s_first_count_alive_follow_in_its_order`
 
-Why: the reference takes the first places and drops the fainted, so a
-fainted lead hides the line. Better than the reference: the first alive
-follow.
+Why: Better than the reference: the first alive follow; the reference
+takes the first places and drops the fainted, so a fainted lead hides
+the line.
 
 ### MVE-120 With `follow_chosen`, `chosen` alone follows, kept while it cannot
 

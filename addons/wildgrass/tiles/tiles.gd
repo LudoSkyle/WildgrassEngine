@@ -219,8 +219,7 @@ func turn_tile(cell: Vector2i, data_name: StringName) -> bool:
 		return false
 	var turned := false
 	for layer: TileMapLayer in _layers_of(map):
-		var at := layer.local_to_map(layer.to_local(point))
-		var tile := layer.get_cell_tile_data(at)
+		var tile := layer.get_cell_tile_data(layer.local_to_map(layer.to_local(point)))
 		if tile == null:
 			continue
 		var offset: Variant = (
@@ -229,18 +228,46 @@ func turn_tile(cell: Vector2i, data_name: StringName) -> bool:
 			else null
 		)
 		if offset is Vector2i and offset != Vector2i.ZERO:
-			layer.set_cell(
-				at,
-				layer.get_cell_source_id(at),
-				layer.get_cell_atlas_coords(at) + (offset as Vector2i),
-				layer.get_cell_alternative_tile(at)
-			)
+			var by := offset as Vector2i
+			_put(layer, point, tile_of(cell, layer) + Vector4i(0, by.x, by.y, 0))
 			turned = true
 		if _data_index_of(layer.tile_set, COVERS) != -1 and tile.get_custom_data(COVERS) == true:
 			break
 	if turned:
 		forget_layers()
 	return turned
+
+
+## The tile layers of the map on `cell`, top first, as `data()` reads them;
+## none off the maps.
+func layers_at(cell: Vector2i) -> Array[TileMapLayer]:
+	var map := _maps.map_at(center_of(cell))
+	return _layers_of(map).duplicate() if map != null else [] as Array[TileMapLayer]
+
+
+## The tile `layer` shows on `cell`: (its source, its atlas coords x and y,
+## its alternative); (-1, -1, -1, -1) for none.
+func tile_of(cell: Vector2i, layer: TileMapLayer) -> Vector4i:
+	var at := layer.local_to_map(layer.to_local(center_of(cell)))
+	var coords := layer.get_cell_atlas_coords(at)
+	return Vector4i(
+		layer.get_cell_source_id(at), coords.x, coords.y, layer.get_cell_alternative_tile(at)
+	)
+
+
+## Puts `tile` (as `tile_of()` gives it; a source below 0 empties the cell)
+## on `cell` of `layer`, as `turn_tile()` turns one. Read again at once.
+## Not kept: the map shown again has its tiles back.
+func set_tile(cell: Vector2i, layer: TileMapLayer, tile: Vector4i) -> void:
+	_put(layer, center_of(cell), tile)
+	forget_layers()
+
+
+## `layer`'s cell under `point` shows `tile`; a source below 0 empties it,
+## as Godot's `set_cell()` does.
+func _put(layer: TileMapLayer, point: Vector2, tile: Vector4i) -> void:
+	var at := layer.local_to_map(layer.to_local(point))
+	layer.set_cell(at, tile.x, Vector2i(tile.y, tile.z), tile.w)
 
 
 ## [the value, the layer whose tile sets it (null: none)].

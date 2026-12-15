@@ -90,6 +90,9 @@ Give each layer the type in the table: a `jump` of another type is no ledge. `re
 | `data(cell, name)` | the tile data; unset: the type's empty value (`false`, `0`, `""`); null if no tile of the cell has that layer, or the cell is empty |
 | `layer_at(cell, name)` | the layer whose tile `data()` reads that data from; null if none sets it |
 | `turn_tile(cell, name)` | the top tile setting that Vector2i data becomes the tile that far in its atlas (a cracked floor's hole), seen at once; false if none |
+| `layers_at(cell)` | the layers of the cell's map, top first, as `data()` reads them; none off the maps |
+| `tile_of(cell, layer)` | the tile the layer shows there: `Vector4i(source, atlas x, atlas y, alternative)`; `(-1, -1, -1, -1)` for none |
+| `set_tile(cell, layer, tile)` | puts that tile there (a source below 0 empties the cell), read again at once, as `turn_tile` does; not kept, the map shown again has its tiles back |
 | `forget_layers()` | forget what was read: call it after changing a cell or a layer in code, to be seen in the same frame |
 
 `level` is 0 unless given. A direction other than up, down, left, right, or a level the `map` config lacks, is logged and refused.

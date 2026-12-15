@@ -329,6 +329,48 @@ func test_data_comes_from_the_first_tile_from_the_top_that_sets_it() -> void:
 	assert_that(_tiles.data(Vector2i(1, 1), &"water")).is_equal(false)
 
 
+func test_a_tile_set_on_a_cell_is_read_at_once_and_none_empties_it() -> void:
+	var map := _map()
+	var low := T.layer(map, _set, {Vector2i(1, 1): T.GROUND, Vector2i(2, 1): T.GROUND}, -2)
+	var high := T.layer(map, _set, {Vector2i(1, 1): T.FLOWER}, -1)
+	var found := _tiles.layers_at(Vector2i(1, 1))
+	assert_int(found.size()).is_equal(2)
+	assert_object(found[0]).is_same(high)
+	assert_object(found[1]).is_same(low)
+	assert_that(_tiles.tile_of(Vector2i(1, 1), low)).is_equal(Vector4i(0, 0, 0, 0))
+	assert_that(_tiles.tile_of(Vector2i(3, 1), low)).is_equal(Vector4i(-1, -1, -1, -1))
+	# Read before, read again at once after.
+	assert_bool(_tiles.is_solid(Vector2i(2, 1))).is_false()
+	_tiles.set_tile(Vector2i(2, 1), low, Vector4i(0, T.WALL.x, T.WALL.y, 0))
+	assert_bool(_tiles.is_solid(Vector2i(2, 1))).is_true()
+	assert_that(_tiles.tile_of(Vector2i(2, 1), low)).is_equal(Vector4i(0, 1, 0, 0))
+	_tiles.set_tile(Vector2i(2, 1), low, Vector4i(-1, -1, -1, -1))
+	assert_bool(_tiles.is_solid(Vector2i(2, 1))).is_false()
+	assert_that(_tiles.tile_of(Vector2i(2, 1), low).x).is_equal(-1)
+	# Its alternative too; the layer below left.
+	var flipped := TileSetAtlasSource.TRANSFORM_FLIP_H
+	assert_that(_tiles.data(Vector2i(1, 1), &"sand")).is_equal(false)
+	_tiles.set_tile(Vector2i(1, 1), high, Vector4i(0, T.SAND.x, T.SAND.y, flipped))
+	assert_that(_tiles.tile_of(Vector2i(1, 1), high)).is_equal(Vector4i(0, 2, 0, flipped))
+	assert_that(_tiles.data(Vector2i(1, 1), &"sand")).is_equal(true)
+	assert_that(_tiles.tile_of(Vector2i(1, 1), low)).is_equal(Vector4i(0, 0, 0, 0))
+
+
+func test_the_layers_at_a_cell_are_its_own_map_s_none_off_the_maps() -> void:
+	_map()
+	var neighbour := _map(Vector2(160, 0), true)
+	var far := T.layer(neighbour, _set, {Vector2i(1, 1): T.GROUND})
+	var found := _tiles.layers_at(Vector2i(11, 1))
+	assert_int(found.size()).is_equal(1)
+	assert_object(found[0]).is_same(far)
+	assert_that(_tiles.tile_of(Vector2i(11, 1), far)).is_equal(Vector4i(0, 0, 0, 0))
+	assert_array(_tiles.layers_at(Vector2i(1, 1))).is_empty()
+	assert_array(_tiles.layers_at(Vector2i(-5, -5))).is_empty()
+	# The list is the caller's: the service's own stays whole.
+	found.clear()
+	assert_int(_tiles.layers_at(Vector2i(11, 1)).size()).is_equal(1)
+
+
 func test_a_tile_above_leaving_a_text_unset_lets_the_one_below_answer() -> void:
 	var map := _map()
 	T.layer(map, _set, {Vector2i(1, 1): T.MIRE}, -2)
