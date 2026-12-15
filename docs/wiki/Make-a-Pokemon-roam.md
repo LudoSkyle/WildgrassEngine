@@ -77,6 +77,18 @@ The signal `fought(roamer, result)` is sent after each battle against one (`caug
 
 A `WgRoamer` has `pokemon`, `chance`, `maps`, `terrain`, `area`, `map` (where it is) and `spotted`; `is_at(map, terrain, area)` says whether it may come out there. `Wildgrass.encounters.roamer_of(roamer, terrain)` is the wild Pokémon it comes out as: `pokemon`, `foe_flees` and `roamer` beside the usual keys, which the hook `wild_encounter` sees too.
 
+## In a Studio project
+
+Studio's scripts use the reference's words, on `wild_battle`: `add_roaming_pokemon(chance, proc_id, pokemon)` makes a Pokémon (or Studio's hash) roam by the route `proc_id`. The reference's two routes are there: 0, map 1's grass of terrain tag 1; 1, maps 5 and 20's grass of terrain tag 0. Each route gives Studio's map numbers, its zone type and its terrain tag (the area). A game adds its own to the `routes` of `studio_wild_battle.gd`, once, before its scripts run:
+
+```gdscript
+const StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
+
+StudioWildBattle.routes[2] = {"maps": [7, 8], "zone_type": 2, "tag": 0}
+```
+
+`remove_roaming_pokemon`, `roaming`, `roaming_pokemons`, `each_roaming_pokemon` and `on_map_viewed` do as the reference's. A Pokémon kept in `user_data` reads as the roaming one of its code while it roams. After a battle against it, it is kept as the battle left it, so a fainted one still reads fainted: wherever Studio's scripts run, the game's script context being Studio's or made from it.
+
 ## See also
 
 - [Add wild Pokémon](Add-wild-Pokemon): the tiles, the tables, the steps.

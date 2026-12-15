@@ -4,9 +4,16 @@
 extends WgImportModule
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
+const _CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
 
 ## The Studio layer; null until `start()`.
 var service: _Studio
+## Studio's `$user_data`, kept as each battle against a roaming Pokémon
+## leaves it, where Studio's scripts run (`runs_studio_scripts`); null
+## elsewhere.
+var user_data: _StudioUserData
+var _fought: Signal
 
 
 func _init() -> void:
@@ -19,7 +26,9 @@ func path_defaults() -> Dictionary[StringName, String]:
 
 
 ## Makes the layer (a game may replace it: the setting
-## `wildgrass/services/studio`) and installs it on a Studio project.
+## `wildgrass/services/studio`) and installs it on a Studio project; where
+## Studio's scripts run, keeps their `$user_data` as each battle against a
+## roaming Pokémon leaves it.
 func start(services: WgServices) -> void:
 	service = (
 		services.make(
@@ -29,6 +38,10 @@ func start(services: WgServices) -> void:
 	)
 	if service.is_project():
 		service.install(services)
+	if runs_studio_scripts() and services.encounters != null:
+		user_data = _StudioUserData.new(services.events)
+		_fought = services.encounters.roaming.fought
+		_fought.connect(user_data.keep_roamer)
 
 
 func is_installed() -> bool:
@@ -38,3 +51,18 @@ func is_installed() -> bool:
 func stop() -> void:
 	if service != null:
 		service.uninstall()
+	if user_data != null and _fought.get_object() != null:
+		_fought.disconnect(user_data.keep_roamer)
+	user_data = null
+
+
+## True if the game's events run Studio's scripts: its script context is
+## Studio's, or one made from it (a Studio project, or a game made of one).
+static func runs_studio_scripts() -> bool:
+	var path := str(ProjectSettings.get_setting(WgScriptContext.SETTING, ""))
+	var script: Script = load(path) as Script if ResourceLoader.exists(path) else null
+	while script != null:
+		if script.resource_path == _CONTEXT:
+			return true
+		script = script.get_base_script()
+	return false

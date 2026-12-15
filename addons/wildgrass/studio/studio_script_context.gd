@@ -223,10 +223,10 @@ var pokedex: _StudioPokedex:
 	get:
 		return _StudioPokedex.new(_events().pokedex, _events().story)
 ## The wild encounters, as the reference's scripts fish and smash rocks
-## (`$wild_battle`, feature 31).
+## and make Pokémon roam (`$wild_battle`, feature 31).
 var wild_battle: _StudioWildBattle:
 	get:
-		return _StudioWildBattle.new(_events().encounters, player)
+		return _StudioWildBattle.new(_events().encounters, player, _events(), pokemon_from_hash)
 ## The quests, by Studio's numbers (`$quests`, feature 7); null without
 ## them.
 var quests: _StudioQuestWords:
