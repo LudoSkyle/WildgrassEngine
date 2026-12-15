@@ -248,9 +248,10 @@ func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
 			continue
 		var index := _data_index_of(layer.tile_set, data_name)
 		if index != -1:
-			var default: Variant = type_convert(
-				null, layer.tile_set.get_custom_data_layer_type(index)
-			)
+			var type := layer.tile_set.get_custom_data_layer_type(index)
+			# Null turned into a String is "<null>", not the empty text an
+			# unset tile answers.
+			var default: Variant = "" if type == TYPE_STRING else type_convert(null, type)
 			if not known:
 				known = true
 				fallback = default
