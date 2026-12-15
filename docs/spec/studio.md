@@ -1215,7 +1215,7 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_gets_on_the_bike_and_of
 `tests/studio/bike_words_test.gd::test_held_on_the_bike_the_player_stays_on_it`,
 `tests/studio/bike_words_test.gd::test_leaving_the_bike_on_foot_or_surfing_logs_nothing`
 
-### STU-137 The player climbs a rocky wall as the reference's climbing states
+### STU-140 The player climbs a rocky wall as the reference's climbing states
 
 `gp.enter_in_climbing_up_state` and `enter_in_climbing_down_state` hold
 the player's look's `climb_up` or `climb_down` (Studio's `_rockclimb_up`
@@ -1244,7 +1244,7 @@ Tests: `tests/studio/climb_words_test.gd::test_the_player_climbs_up_or_down_at_t
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_sheets`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
 
-### STU-138 `gm.system_tag_here` reads a cell's system tag from the map's origin
+### STU-141 `gm.system_tag_here` reads a cell's system tag from the map's origin
 
 `gm.system_tag_here(x, y, SystemTags.RClimb)` holds if the current map's
 cell (`x`, `y`) has that tag (the tile data `system_tag`).
@@ -1254,7 +1254,7 @@ cell (`x`, `y`) has that tag (the tile data `system_tag`).
 
 Tests: `tests/studio/climb_words_test.gd::test_a_cell_s_system_tag_is_read_from_the_map_s_origin`
 
-### STU-139 `particles.add_particle` plays a particle on a character's cell
+### STU-142 `particles.add_particle` plays a particle on a character's cell
 
 `particles.add_particle(gp, :rock_climb)` shows the particle on the cell
 the character stands on (`Wildgrass.particles.show()`); anything but a
