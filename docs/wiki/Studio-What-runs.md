@@ -141,7 +141,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 | In a message: big text without Studio's font 1, a picture from a cache with no folder, a day-care Pokémon's name, a city or a face whose picture is missing, a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
 | In a message: an actor's name | `message: an actor's name` | written as `{actor_n}`: a value the game gives ([Translate your game](Translate-your-game)) |
 | A route's script step not written | `route script <method>` | nothing; warns `a route's script to write:` and its Ruby |
-| A Studio word in a script the engine cannot do yet (the party screen's other modes, the fishing pose, a bike) | — | warns `not handled yet: …` |
+| A Studio word in a script the engine cannot do yet (the party screen's other modes, a bike) | — | warns `not handled yet: …` |
 | A map's music at a volume or pitch other than 100 | an import problem | played at 100 |
 
 ## Check it

@@ -365,6 +365,7 @@ func _register_screens() -> void:
 	screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
 	screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
 	screens.register(&"field_move", "res://addons/wildgrass/party/field_move_screen.tscn")
+	screens.register(&"graveyard", "res://addons/wildgrass/battle/graveyard_screen.tscn")
 	screens.register(&"boxes", "res://addons/wildgrass/party/boxes_screen.tscn")
 	screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
 	screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")

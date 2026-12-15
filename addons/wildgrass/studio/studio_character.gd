@@ -13,6 +13,10 @@ const DIRECTIONS: Dictionary[int, Vector2i] = {
 ## The player's pace climbing, in cells a second: the reference's speed 5,
 ## a step in 4 frames of 60 a second.
 const CLIMB_PACE := 15.0
+## Fishing, the player's drawings change each 6 frames of 60 a second, and
+## on foot it stands 8 Studio screen units lower, as the reference's.
+const FISHING_TICKS := 6
+const FISHING_LOWER := 8
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
@@ -163,13 +167,36 @@ func search_item() -> bool:
 	return false
 
 
-## The reference's fishing pose: none yet, the player as it stands.
+## The reference's `enter_in_fishing_state`: the player's look holds `fish`
+## (`surf_fish` while it surfs; Studio's `_fish` and `_surf_fish` sheets),
+## its drawings 0 to 3 a step each `FISHING_TICKS`, the last held. On foot,
+## it gets off its bike and stands `FISHING_LOWER` units lower
+## (`offset_screen_y`). Nothing on another character.
 func enter_in_fishing_state() -> void:
-	pass
+	var events: WgEventsService = _events.get_ref()
+	if not _is_player() or events.player_look == null:
+		return
+	var ride := _player_ride()
+	var surfs := ride != null and ride.surfing()
+	if not surfs:
+		offset_screen_y = FISHING_LOWER
+		if ride != null and ride.riding():
+			ride.get_off()
+	events.player_look.hold(&"surf_fish" if surfs else &"fish")
+	events.player_look.play([0, 1, 2, 3], FISHING_TICKS, true)
 
 
+## The reference's `leave_fishing_state`: the player's drawings 3 to 0, a
+## step each `FISHING_TICKS`, then its look lets the state go, back to the
+## walk's or the surf's (it got off its bike), and it stands at its cell again
+## (`offset_screen_y` 0).
 func leave_fishing_state() -> void:
-	pass
+	var events: WgEventsService = _events.get_ref()
+	if not _is_player() or events.player_look == null:
+		return
+	events.player_look.play([3, 2, 1, 0, 0], FISHING_TICKS)
+	# The walker's own, not this word's: the script may end before the pose.
+	events.player_look.release(true, walker.set_indexed.bind(^"look_offset:y", 0.0))
 
 
 ## The reference's `surfing?`: it swims (feature 36), the player while it

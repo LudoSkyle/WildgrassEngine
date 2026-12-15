@@ -3213,6 +3213,9 @@ msgstr "The weirdness disappeared from the battlefield!"
 msgid "wg.menu.trainer_card"
 msgstr "{player}"
 
+msgid "wg.graveyard.memory"
+msgstr "In memory of:"
+
 msgid "wg.card.id"
 msgstr "ID No. {id}"
 

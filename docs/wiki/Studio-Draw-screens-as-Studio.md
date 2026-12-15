@@ -57,6 +57,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `move_teaching` | `studio_move_teaching_screen` | `WgStudioMoveTeachingScreen` | the move to forget, over the blurred map |
 | `evolution` | `studio_evolution_screen` | `WgStudioEvolutionScreen` | the front pictures over a battle background chosen by the system tag under the player |
 | `field_move` | `studio_field_move_screen` | `WgStudioFieldMoveScreen` | the field move bar: five bands, the player handing its Pokémon over (its look's `pokecenter` sheet), the strobes, the front picture crossing ([Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `graveyard` | `studio_graveyard_screen` | `WgStudioGraveyardScreen` | the Nuzlocke mode's graveyard: the Hall of Fame's black background and text window, the words in font 0, white with no shadow ([Tune battles](Tune-battles#the-nuzlocke-mode)) |
 | `options` | `studio_options_screen` | `WgStudioOptionsScreen` | the description window, four option buttons, the list scrolling |
 | `save` | `studio_save_screen` | `WgStudioSaveScreen` | a row of save cards; confirm writes at once |
 | `save_slots` | `studio_save_slots_screen` | `WgStudioSaveSlotsScreen` | the load screen: a row of cards going round; confirm plays at once |
