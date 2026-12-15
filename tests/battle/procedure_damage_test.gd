@@ -22,6 +22,20 @@ class Shield:
 		return target == holder
 
 
+## An effect turning every move of its holder to Fire.
+class Firing:
+	extends WgBattleEffect
+
+	func on_move_type_change(
+		_battle: WgBattle,
+		_user: WgBattler,
+		_targets: Array[WgBattler],
+		_move: WgMove,
+		_type: StringName
+	) -> StringName:
+		return &"fire"
+
+
 ## A procedure keeping why it failed.
 class Recorder:
 	extends WgMoveProcedure
@@ -399,6 +413,59 @@ func test_stored_power_counts_its_user_s_raised_stages() -> void:
 	own.stages[&"speed"] = 1
 	battle.sides[1][0].stages[&"attack"] = 6
 	assert_int(_power(battle, &"stored_power")).is_equal(80)
+
+
+## The six IVs: 31 for those of `odd`, 30 for the others.
+static func _ivs(odd: Array) -> Dictionary:
+	var ivs := {}
+	for stat in WgPokemon.STATS:
+		ivs[stat] = 31 if stat in odd else 30
+	return ivs
+
+
+## A battle of Hidden Power from a plainmon of `ivs` on a `foe`.
+func _hidden_power(ivs: Dictionary, foe := &"plainmon") -> WgBattle:
+	return _battle(
+		[_world.make(&"plainmon", [&"hidden_power"], 50, {"ivs": ivs})],
+		[_world.make(foe, [&"splash"])]
+	)
+
+
+func test_hidden_power_takes_the_type_its_user_s_ivs_make_its_power_its_own() -> void:
+	# Each IV's lowest bit, HP first: none odd, 0, Fighting; Speed's
+	# alone, 8, Flying; Special Attack's alone, 16, Ground; all, Dark.
+	for case: Array in [
+		[[], &"fighting"],
+		[[&"speed"], &"flying"],
+		[[&"special_attack"], &"ground"],
+		[WgPokemon.STATS, &"dark"],
+	]:
+		var battle := _hidden_power(_ivs(case[0]))
+		var move := _world.moves.find(&"hidden_power")
+		var played := _procedure(battle, &"hidden_power").played_move(
+			battle, battle.sides[0][0], move
+		)
+		assert_array([played.type, played.power]).is_equal([case[1], 60])
+	assert_str(_world.moves.find(&"hidden_power").type).is_equal("normal")
+
+
+func test_hidden_power_s_type_is_one_no_effect_changes() -> void:
+	# Fighting: a Ghost takes nothing, though its user's effect turns its
+	# moves to Fire, as Tackle's.
+	var fighting := _hidden_power(_ivs([]), &"spookmon")
+	(fighting.sides[0][0] as WgBattler).add_effect(Firing.new())
+	_use(fighting)
+	assert_int(fighting.sides[1][0].hp).is_equal(fighting.sides[1][0].max_hp)
+	var tackle := _battle(
+		[_world.make(&"plainmon", [&"tackle"])], [_world.make(&"spookmon", [&"splash"])]
+	)
+	(tackle.sides[0][0] as WgBattler).add_effect(Firing.new())
+	_use(tackle)
+	assert_int(tackle.sides[1][0].hp).is_less(tackle.sides[1][0].max_hp)
+	# Dark: it hits a Ghost, which its own Normal would not.
+	var dark := _hidden_power(_ivs(WgPokemon.STATS), &"spookmon")
+	_use(dark)
+	assert_int(dark.sides[1][0].hp).is_less(dark.sides[1][0].max_hp)
 
 
 func test_punishment_counts_its_target_s_raised_stages_up_to_7() -> void:

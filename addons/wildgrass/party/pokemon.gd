@@ -224,7 +224,8 @@ func knows(move: StringName) -> bool:
 
 
 ## Learns `move` as when it grows: past `MOVES`, the first one is forgotten.
-## False if it knows it, or the move is unknown.
+## False if it knows it, or the move is unknown. Its form follows its moves
+## (`follow_moves()`).
 func learn(move: StringName) -> bool:
 	if knows(move) or not _bound():
 		return false
@@ -236,24 +237,59 @@ func learn(move: StringName) -> bool:
 		moves.remove_at(0)
 	if move not in learnt_moves:
 		learnt_moves.append(move)
+	follow_moves()
 	return true
 
 
+## Forgets `move`, the moves after it moving up; its form follows its moves.
 func forget(move: StringName) -> void:
 	moves = moves.filter(func(slot: WgMoveSlot) -> bool: return slot.move != move)
+	follow_moves()
+
+
+## Puts `move` in place of the move at `index`, with its full PP, among the
+## moves it has known; its form follows its moves. False if there is no
+## move at `index`, or `move` is unknown.
+func replace_move(index: int, move: StringName) -> bool:
+	if index < 0 or index >= moves.size() or not _bound():
+		return false
+	var found: WgMove = maker.move_of(move)
+	if found == null:
+		return false
+	moves[index] = WgMoveSlot.of(move, found.pp)
+	if move not in learnt_moves:
+		learnt_moves.append(move)
+	follow_moves()
+	return true
 
 
 ## Takes form `value` if its species has it, its ability following the
-## form's (the same of its abilities); false, unchanged, otherwise.
+## form's (the same of its abilities); false, unchanged, otherwise. A
+## species whose form follows its moves takes the form they give, as the
+## reference's.
 func set_form(value: int) -> bool:
 	var found := species_data()
 	if found == null or found.find_form(value) == null:
 		return false
 	form = value
-	var data := form_data()
-	if ability_index >= 0 and data != null and ability_index < data.abilities.size():
-		ability = data.abilities[ability_index]
+	_follow_form()
+	follow_moves()
 	return true
+
+
+## Takes the form its moves give if its species' form follows them
+## (`move_form_rules` of `WgPokemonService`: Keldeo, by Secret Sword), as
+## the reference works it out whenever one is learnt, forgotten or
+## replaced; form 0 if its species has not that form. Its ability follows.
+func follow_moves() -> void:
+	if maker == null or not maker.move_form_rules.has(species):
+		return
+	var found := species_data()
+	if found == null:
+		return
+	var ruled := int(maker.move_form_rules[species].call(self))
+	form = ruled if found.find_form(ruled) != null else 0
+	_follow_form()
 
 
 ## Its level, within 1 and the level limit; its experience that level's.
@@ -491,6 +527,13 @@ static func _plain(value: Variant) -> Variant:
 			listed.append(_plain(item))
 		return listed
 	return value
+
+
+## Its ability, by its place, the form's.
+func _follow_form() -> void:
+	var data := form_data()
+	if ability_index >= 0 and data != null and ability_index < data.abilities.size():
+		ability = data.abilities[ability_index]
 
 
 func _bound() -> bool:

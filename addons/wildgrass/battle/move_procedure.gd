@@ -21,6 +21,10 @@ const ADDED_STATUSES: Array[StringName] = [
 	&"poison", &"toxic", &"sleep", &"freeze", &"paralysis", &"burn", &"flinch", &"confusion"
 ]
 
+## True if the type `played_move()` gives is final, no effect changing it
+## (Hidden Power's, as the reference's).
+var type_kept := false
+
 
 ## Plays the move on `targets`; true if it reached one (the reference's
 ## successful use, kept in its user's `history`).

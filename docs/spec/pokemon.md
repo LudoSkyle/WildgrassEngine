@@ -487,6 +487,29 @@ An ability given stays.
 
 Tests: `tests/party/pokemon_test.gd::test_set_form_to_one_its_species_has_its_ability_following`
 
+### PKM-095 Keldeo's form follows Secret Sword, learnt, forgotten or replaced, its ability following
+
+As the reference works it out again: form 1 while it knows Secret Sword,
+form 0 otherwise. A move put in place of another takes its full PP and is
+among the moves it has known.
+
+- **Given** Keldeo, **when** it learns Secret Sword, **then** form 1 and
+  form 1's ability; forgotten, form 0; put in place of its second move,
+  form 1 again.
+
+Tests: `tests/party/pokemon_test.gd::test_keldeo_s_form_follows_secret_sword_learnt_forgotten_or_replaced`
+
+### PKM-096 Made or set, Keldeo takes the form its moves give; one its species has not is form 0
+
+The reference works the form out as the Pokémon learns its moves and
+whenever its form is set, so a form given gives way to the moves.
+
+- **Given** no Secret Sword, **when** Keldeo is made with form 1,
+  **then** form 0; made knowing it, form 1; its form set to 1 without it,
+  form 0.
+
+Tests: `tests/party/pokemon_test.gd::test_keldeo_made_or_set_takes_the_form_its_moves_give_form_0_if_its_species_has_not_it`
+
 ### PKM-038 A Pokémon written by hand works once the engine binds it
 
 - **Given** a Pichu written in the inspector, **when** the party takes it,

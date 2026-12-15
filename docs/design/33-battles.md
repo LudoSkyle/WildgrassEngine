@@ -9,11 +9,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
   Fame to show them.
 - **Hordes**: the reference puts a group's five on the foe's side, three
   at a time on the field; the engine brings its first three (BTL-132).
-- **Keldeo's form**: the reference works it out again whenever Keldeo
-  learns or forgets Secret Sword; the engine keeps the form it has.
-- **Hidden Power's type**: the reference gives the move, in battle, the
-  type the user's IVs make; the engine has nothing giving it that type
-  and fights it with the move's own.
 
 ## Waiting on moves and effects of other features
 

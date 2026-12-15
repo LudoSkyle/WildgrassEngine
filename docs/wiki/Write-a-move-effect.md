@@ -89,6 +89,8 @@ func deal_effect(
 | `status_targets(user, targets)`, `stat_targets(user, targets)` | who gets the statuses, the stages | the targets |
 | `has_added_effect(user, move)` | Sheer Force takes its effect off | statuses or stages of an attack |
 
+A procedure whose `played_move` type no effect may change (Hidden Power's) sets `type_kept = true` in its `_init()`.
+
 `on_failure`'s `reason` is `usable_by_user` (the user could not move), `no_target`, `immunity`, `blocked` or `accuracy`.
 
 What a procedure uses on the battle: `battle.say(key, values, about)` (a message; with `about`, its key gets `.wild` or `.foe` for the foe's side), `battle.hurt(battler, amount)`, `battle.damage(user, target, move, critical)`, `battle.cure(battler)`, `battle.each_effects(battlers)`, `battle.random` (draws), `battle.config` (the `battle` config). On a battler: `hp`, `max_hp`, `status`, `stages`, `types`, `has_type()`, `effect(name)`, `add_effect()`, `name()`. See [Drive a battle in code](Drive-a-battle-in-code).
@@ -154,6 +156,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail |
 | `thunder`, `hurricane` | sure to hit in rain, 50 accuracy in harsh sunlight |
 | `weather_ball` | type and power by the weather |
+| `hidden_power` | the type the user's IVs make, which no effect changes |
 | `growth` | its stats up, two stages in harsh sunlight |
 | `reload` | the user recharges next turn |
 | `outrage` | 2 or 3 turns (`rampage_turns`), then the user is confused |

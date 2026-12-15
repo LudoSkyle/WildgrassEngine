@@ -335,10 +335,7 @@ func teach(pokemon: WgPokemon, move: StringName) -> bool:
 			screen.mark(-1)
 			wants = true
 			continue
-		pokemon.forget(old)
-		pokemon.moves.insert(picked, WgMoveSlot.of(move, _maker.move_of(move).pp))
-		if move not in pokemon.learnt_moves:
-			pokemon.learnt_moves.append(move)
+		pokemon.replace_move(picked, move)
 		changed.emit()
 		values["old"] = forgetting["old"]
 		_close(screen)

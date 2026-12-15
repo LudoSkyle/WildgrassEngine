@@ -263,6 +263,7 @@ func _procedure_moves() -> void:
 		[&"low_kick", &"normal", physical, 0, &"low_kick"],
 		[&"heavy_slam", &"normal", physical, 0, &"heavy_slam"],
 		[&"stored_power", &"normal", special, 20, &"stored_power"],
+		[&"hidden_power", &"normal", special, 60, &"hidden_power"],
 		[&"punishment", &"normal", physical, 0, &"stored_power"],
 		[&"jump_kick", &"normal", physical, 100, &"jump_kick"],
 		[&"explosion", &"normal", physical, 250, &"explosion"],
