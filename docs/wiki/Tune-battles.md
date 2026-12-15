@@ -174,9 +174,9 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
 | `wall_turns`, `light_clay_turns`, `wall_factor`, `double_wall_factor` | `5`, `8`, `0.5`, `2/3` | Reflect and Light Screen; their factor in a double battle |
-| `sport_turns`, `sport_factor` | `5`, `0.5` | Mud Sport and Water Sport |
+| `sport_turns`, `sport_factor` | `5`, `1/3` (`0.5`) | Mud Sport and Water Sport |
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
-| `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.5` | the terrain |
+| `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.3` (`1.5`) | the terrain |
 | `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
 | `copycat_excluded` | | moves Copycat does not use |
