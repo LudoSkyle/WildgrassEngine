@@ -187,7 +187,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `terrain` | starts its terrain (`terrain_turns`) |
 | `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 160 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |
 | `u_turn` | `basic`, then the user switches out |
-| `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away |
+| `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away (Roar and Whirlwind from either side); none with Suction Cups or Ingrain |
 | `thief` | takes the target's item |
 | `trick` | swaps items |
 | `pluck` | eats the target's berry |

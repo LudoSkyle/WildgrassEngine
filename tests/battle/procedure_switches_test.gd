@@ -178,8 +178,8 @@ func test_roar_drags_a_trainer_s_pokemon_out_held_or_not() -> void:
 	assert_array(keys).contains(["wg.battle.failed"])
 
 
-func test_a_wild_foe_s_roar_drags_one_of_the_player_s_out() -> void:
-	var battle := _battle(_party([&"growl"], 3), _party([&"roar"], 1))
+func test_a_wild_foe_s_roar_among_several_drags_one_of_the_player_s_out() -> void:
+	var battle := _battle(_party([&"growl"], 3), _party([&"roar"], 2))
 	var own: WgBattler = battle.sides[0][0]
 	var keys := _turn(battle)
 	assert_array(keys).contains(["wg.battle.dragged_out"])
@@ -187,14 +187,14 @@ func test_a_wild_foe_s_roar_drags_one_of_the_player_s_out() -> void:
 	assert_object(battle.active(0)).is_not_same(own)
 	assert_str(String(battle.needs()["kind"])).is_equal("choice")
 	# Alone: it fails.
-	battle = _battle(_party([&"growl"], 1), _party([&"roar"], 1))
+	battle = _battle(_party([&"growl"], 1), _party([&"roar"], 2))
 	assert_array(_turn(battle)).contains(["wg.battle.failed"])
 
 
 func test_the_one_dragged_out_is_drawn_by_the_battle_s_seed() -> void:
 	var drawn: Array[int] = []
 	for seed: int in [1, 2, 3, 4, 5, 6, 7, 8]:
-		var battle := _world.battle(_party([&"growl"], 4), _party([&"roar"], 1), seed)
+		var battle := _world.battle(_party([&"growl"], 4), _party([&"roar"], 2), seed)
 		battle.config.critical_rates.assign([0])
 		battle.start()
 		battle.choose(WgBattleChoice.use(0))
@@ -225,3 +225,64 @@ func test_dragon_tail_knocking_out_drags_no_one() -> void:
 	first.hp = 1
 	var keys := _turn(battle)
 	assert_array(keys).not_contains(["wg.battle.dragged_out.foe"])
+
+
+func test_a_lone_wild_foe_s_roar_or_whirlwind_ends_the_battle() -> void:
+	for id: StringName in [&"roar", &"whirlwind"]:
+		var battle := _battle(_party([&"growl"], 3), _party([id], 1))
+		_turn(battle)
+		assert_str(String(battle.result)).is_equal("blown_away")
+		# The player's Pokémon of a higher level: it fails.
+		battle = _battle(_party([&"growl"], 3, 51), _party([id], 1))
+		assert_array(_turn(battle)).contains(["wg.battle.failed"])
+		assert_bool(battle.is_over()).is_false()
+	# Dragon Tail from a lone wild foe still drags one of the player's out.
+	var tail := _battle(_party([&"growl"], 3), _party([&"dragon_tail"], 1))
+	var own: WgBattler = tail.sides[0][0]
+	assert_array(_turn(tail)).contains(["wg.battle.dragged_out"])
+	assert_bool(tail.is_over()).is_false()
+	assert_bool(own.on_field()).is_false()
+
+
+func test_the_player_s_roar_or_whirlwind_fails_among_several_wild_foes() -> void:
+	for id: StringName in [&"roar", &"whirlwind"]:
+		var battle := _battle(_party([id], 1), _party([&"growl"], 2))
+		assert_array(_turn(battle)).contains(["wg.battle.failed"])
+		assert_bool(battle.is_over()).is_false()
+	# Dragon Tail still blows a wild foe away.
+	var tail := _battle(_party([&"dragon_tail"], 1), _party([&"growl"], 2))
+	_turn(tail)
+	assert_str(String(tail.result)).is_equal("blown_away")
+
+
+func test_suction_cups_or_ingrain_keep_a_pokemon_from_leaving() -> void:
+	var cups := {"ability": &"suction_cups"}
+	for id: StringName in [&"roar", &"whirlwind", &"dragon_tail", &"circle_throw"]:
+		var foes := [_world.make(&"plainmon", [&"growl"], 50, cups), _world.make(&"plainmon")]
+		var battle := _battle(_party([id], 1), foes, &"trainer")
+		var first: WgBattler = battle.sides[1][0]
+		var keys := _turn(battle)
+		assert_bool(first.on_field()).is_true()
+		assert_array(keys).not_contains(["wg.battle.dragged_out.foe"])
+		if id in [&"roar", &"whirlwind"]:
+			assert_array(keys).contains(["wg.battle.failed"])
+		else:
+			assert_bool(first.hp < first.max_hp).is_true()
+	# Rooted by Ingrain, the same.
+	var rooted := _battle(_party([&"roar"], 1), _party([&"growl"], 2), &"trainer")
+	var ingrain := WgBattleEffect.new()
+	ingrain.name = &"ingrain"
+	(rooted.sides[1][0] as WgBattler).add_effect(ingrain)
+	assert_array(_turn(rooted)).contains(["wg.battle.failed"])
+	# A lone wild one with Suction Cups is not blown away.
+	var wild := _battle(_party([&"roar"], 1), [_world.make(&"plainmon", [&"growl"], 50, cups)])
+	assert_array(_turn(wild)).contains(["wg.battle.failed"])
+	assert_bool(wild.is_over()).is_false()
+	# Mold Breaker drags it out.
+	var breaker := {"ability": &"mold_breaker"}
+	var broken := _battle(
+		[_world.make(&"plainmon", [&"roar"], 50, breaker)],
+		[_world.make(&"plainmon", [&"growl"], 50, cups), _world.make(&"plainmon")],
+		&"trainer"
+	)
+	assert_array(_turn(broken)).contains(["wg.battle.dragged_out.foe"])

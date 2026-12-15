@@ -318,7 +318,7 @@ func test_intimidate_under_the_foe_s_mist_lowers_nothing() -> void:
 func test_intimidate_on_one_dragged_in_by_roar() -> void:
 	var battle := _battle(
 		[_mon({}, [&"splash"]), _mon({"ability": &"intimidate"}, [&"splash"], 50, &"aquamon")],
-		[_mon({}, [&"roar"])]
+		[_mon({}, [&"roar"]), _mon()]
 	)
 	battle.start()
 	var said := _said(_turn(battle))

@@ -917,14 +917,14 @@ its own result.
 
 ### MOV-072 Roar drags another of its target's party out, drawn, even when held
 
-"… was dragged out!"; with no one to come, it fails. A wild foe's Roar
-drags the player's out too.
+"… was dragged out!"; with no one to come, it fails. A wild foe's Roar,
+one of several wild Pokémon, drags the player's out too (MOV-125).
 
 - **Given** a trainer's Pokémon held by Mean Look, **when** Roar is used,
   **then** "The opposing … was dragged out!" and the other comes.
 
 Tests: `tests/battle/procedure_switches_test.gd::test_roar_drags_a_trainer_s_pokemon_out_held_or_not`,
-`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_drags_one_of_the_player_s_out`,
+`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_among_several_drags_one_of_the_player_s_out`,
 `tests/battle/procedure_switches_test.gd::test_the_one_dragged_out_is_drawn_by_the_battle_s_seed`
 
 Why: the reference's Roar fails silently on a held Pokémon, and never
@@ -940,6 +940,50 @@ Knocking its target out, it drags no one.
 Tests: `tests/battle/procedure_switches_test.gd::test_dragon_tail_hits_then_blows_a_wild_foe_away`,
 `tests/battle/procedure_switches_test.gd::test_dragon_tail_on_a_higher_level_only_hits_said_nothing_more`,
 `tests/battle/procedure_switches_test.gd::test_dragon_tail_knocking_out_drags_no_one`
+
+### MOV-125 Roar and Whirlwind end a battle against a lone wild Pokémon from either side, and the player's fail among several
+
+A lone wild Pokémon's Roar or Whirlwind on the player's Pokémon ends the
+battle `blown_away`, as the player's on it (MOV-071), and fails on one
+of a higher level. Among several wild Pokémon, the player's side's Roar
+and Whirlwind fail, and a wild one's drags one of the player's out
+(MOV-072). Dragon Tail and Circle Throw are as they were (MOV-073).
+
+- **Given** a lone wild foe using Roar or Whirlwind, **when** it is
+  used on the player's Pokémon of its level, **then** the battle ends;
+  of a higher level, "But it failed!". Its Dragon Tail drags the
+  player's Pokémon out.
+- **Given** two wild foes, **when** the player's Pokémon uses Roar or
+  Whirlwind, **then** "But it failed!"; Dragon Tail still blows one
+  away.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_a_lone_wild_foe_s_roar_or_whirlwind_ends_the_battle`,
+`tests/battle/procedure_switches_test.gd::test_the_player_s_roar_or_whirlwind_fails_among_several_wild_foes`,
+`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_among_several_drags_one_of_the_player_s_out`
+
+Why: Better than the reference: it has a wild Pokémon's Roar drag the
+player's Pokémon out even alone, and the player's blow away one of
+several; the main games end the battle, and fail among several (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-126 Suction Cups and Ingrain keep a Pokémon from being made to leave
+
+Roar and Whirlwind fail on a Pokémon with Suction Cups (unless their
+user breaks the mold) or rooted by Ingrain, a wild one included; Dragon
+Tail and Circle Throw only hit it (`HELD_FAST_BY` of `roar.gd`).
+
+- **Given** a trainer's Pokémon with Suction Cups, **when** Roar or
+  Whirlwind is used on it, **then** "But it failed!" and it stays;
+  Dragon Tail or Circle Throw hits it, and it stays.
+- **Given** one rooted by Ingrain, **when** Roar is used, **then** it
+  fails; **given** a Mold Breaker user, **then** one with Suction Cups is
+  dragged out.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_suction_cups_or_ingrain_keep_a_pokemon_from_leaving`
+
+Why: Better than the reference: it drags out a Pokémon with Suction Cups
+or rooted by Ingrain; the main games keep it in (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
 
 ### MOV-074 Thief takes its target's item when its user holds none, said by both Pokémon's sides
 

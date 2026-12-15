@@ -317,7 +317,9 @@ func test_speed_boost_spares_u_turn_and_roar_s_coming_out_not_a_faint_s_replacem
 	_turn(turned)
 	assert_int(coming.stages[&"speed"]).is_equal(1)
 	# Dragged out by a foe's Roar: spared that turn.
-	var roared := _battle([_mon(), _mon(&"plainmon", boost)], [_mon(&"plainmon", {}, [&"roar"])])
+	var roared := _battle(
+		[_mon(), _mon(&"plainmon", boost)], [_mon(&"plainmon", {}, [&"roar"]), _mon()]
+	)
 	var dragged: WgBattler = roared.sides[0][1]
 	_turn(roared)
 	assert_bool(dragged.on_field()).is_true()

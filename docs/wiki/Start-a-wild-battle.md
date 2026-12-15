@@ -23,7 +23,7 @@ The result:
 | `lost` | the player has no Pokémon able to fight |
 | `fled` | the player ran away, or used a fleeing item |
 | `caught` | a ball caught the foe |
-| `blown_away` | a move (Roar, Whirlwind) blew the wild Pokémon away |
+| `blown_away` | a move (Roar, Whirlwind) blew the wild Pokémon away, or the lone wild Pokémon's blew the player's away |
 | `foe_fled` | the foe ran away ("The wild … fled from battle!", `foe_flees`) |
 | empty | it could not be played: no species, no party, or no battle screen |
 
