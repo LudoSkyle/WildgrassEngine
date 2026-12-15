@@ -128,8 +128,8 @@ var pockets: Array[StringName] = []
 ## The id of the pocket shown.
 var pocket: StringName = &""
 
-## The cursor of each pocket.
-var _cursors: Dictionary[StringName, int] = {}
+## The cursor's line in the pocket shown.
+var _cursor := 0
 ## While searching: the letters as typed, the letters looked for (a letter
 ## forgiven is empty: any), and the cursor in what is found.
 var _searching := false
@@ -197,7 +197,7 @@ func _on_open(args: Dictionary) -> void:
 	var first := StringName(args.get("pocket", left.get("pocket", "")))
 	pocket = first if first in pockets else pockets[0]
 	if StringName(left.get("pocket", "")) == pocket:
-		_cursors[pocket] = int(left["line"])
+		_cursor = int(left["line"])
 	var tree := get_node_or_null(list) as Tree
 	if tree != null and tree.columns > 1:
 		tree.set_column_expand(1, false)
@@ -226,7 +226,7 @@ func _on_close() -> void:
 		bag.registered_changed.disconnect(refresh)
 	# Closed before showing a pocket: nothing to keep.
 	if not pocket.is_empty() and bag.config().remember_place:
-		bag.set_place(mode, pocket, _cursors.get(pocket, 0))
+		bag.set_place(mode, pocket, _cursor)
 
 
 ## Left and right turn a pocket at a time, held or not.
@@ -329,7 +329,7 @@ func _draw_list() -> void:
 	if _searching:
 		_found_line = clampi(_found_line, 0, _shown.size())
 	else:
-		_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, _shown.size())
+		_cursor = clampi(_cursor, 0, _shown.size())
 	var name_label := get_node_or_null(pocket_name) as Label
 	if name_label != null:
 		name_label.text = texts.label(
@@ -429,18 +429,19 @@ func _move(step: int) -> void:
 
 ## The cursor's line in the list shown: the pocket's, or what is found.
 func _line() -> int:
-	return _found_line if _searching else _cursors[pocket]
+	return _found_line if _searching else _cursor
 
 
 func _set_line(line: int) -> void:
 	if _searching:
 		_found_line = line
 	else:
-		_cursors[pocket] = line
+		_cursor = line
 
 
 func _turn(step: int) -> void:
 	pocket = pockets[wrapi(pockets.find(pocket) + step, 0, pockets.size())]
+	_cursor = 0
 	_first = 0
 	refresh()
 
@@ -644,7 +645,7 @@ func _end_search(id: StringName) -> void:
 	_first = 0
 	if not id.is_empty():
 		pocket = bag.item(id).pocket
-		_cursors[pocket] = bag.items(pocket).find(id)
+		_cursor = bag.items(pocket).find(id)
 	refresh()
 
 

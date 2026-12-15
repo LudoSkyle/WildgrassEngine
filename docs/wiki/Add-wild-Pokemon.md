@@ -171,7 +171,8 @@ A wild Pokémon is a Dictionary: `species`, `form`, `level`, `shiny_rate`, `gend
 | `lead()`, `frequency_factor()` | the lead, and the factor it gives the countdowns |
 | `use_repel(id)`, `repel_steps`, `repel_item`, `repel_ended()`, `end_repel()` | the Repel: use one; steps left and its item; true once after the step it wore off; say so or offer another |
 | `repel_linger_text`, `repel_off_text`, `repel_again_text` | the Repel's three text keys |
-| `state()`, `restore(saved)`, `reset()` | the Repel as the save keeps it (the engine's `encounters` save part) |
+| `roaming`, `roamer_of(roamer, terrain)` | the roaming Pokémon (`WgRoaming`), and the wild Pokémon one comes out as (see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
+| `state()`, `restore(saved)`, `reset()` | the Repel and the roaming Pokémon as the save keeps them (the engine's `encounters` save part) |
 
 The signal `encountered(pokemon)` is sent for each one that comes out.
 
@@ -184,6 +185,7 @@ In a debug build, the pause menu's **Debug → Engine** page has **Encounters: c
 ## See also
 
 - [Start a wild battle](Start-a-wild-battle): what follows a wild Pokémon.
+- [Make a Pokémon roam](Make-a-Pokemon-roam): one Pokémon from map to map, in place of a wild one.
 - [Set up tiles](Set-up-tiles): custom data layers.
 - [Add a Pokémon](Add-a-Pokemon): the species, its held items' chances.
 - [Add a map](Add-a-map): the map scene.

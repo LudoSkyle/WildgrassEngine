@@ -933,6 +933,9 @@ msgstr "No associated title"
 msgid "wg.party.grew"
 msgstr "{pokemon} grew to Lv. {level}!"
 
+msgid "wg.party.grew_by_experience"
+msgstr "{pokemon} grew to Lv. {level}!"
+
 msgid "wg.level_up.hp"
 msgstr "MAX HP"
 
@@ -1073,6 +1076,9 @@ msgstr "Information"
 
 msgid "wg.battle.button.description"
 msgstr "Description"
+
+msgid "wg.battle.shift.button"
+msgstr "SHIFT"
 
 msgid "wg.battle.mega.button"
 msgstr "Mega Evolution"

@@ -34,6 +34,8 @@ var fetch := Callable()
 var no_pokemon_text := "wg.bag.no_pokemon"
 ## Said as a Pokémon grows a level (feature 29): `{pokemon}`, `{level}`.
 var grew_text := "wg.party.grew"
+## Said as experience given grows it a level: `{pokemon}`, `{level}`.
+var grew_by_experience_text := "wg.party.grew_by_experience"
 ## Learning a move (feature 29): `{pokemon}`, `{move}`, `{old}`.
 var learned_text := "wg.teach.learned"
 var wants_text := "wg.teach.wants"
@@ -139,8 +141,32 @@ func grow(pokemon: WgPokemon, levels := 1) -> int:
 	return gained
 
 
-## What a level gained shows: the sound, the message, the stats, the moves.
-func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
+## Gives `pokemon` `amount` experience, a level at a time, as an
+## experience item does: each level gained, the `level_up` sound,
+## `grew_by_experience_text` said, no stats shown, that level's moves
+## taught, then whether it evolves by level (`evolve()`, the player may
+## cancel); evolved, it goes on growing. What goes past the level limit is
+## lost. Returns the levels gained.
+func give_experience(pokemon: WgPokemon, amount: int) -> int:
+	var gained := 0
+	var left := amount
+	while left > 0 and pokemon.experience_to_next() > 0:
+		var step := mini(left, pokemon.experience_to_next())
+		left -= step
+		var grown := pokemon.gain_experience(step)
+		if grown.is_empty():
+			continue
+		gained += 1
+		await _grown(pokemon, grown[0], grew_by_experience_text)
+		var evolution := evolution_of(pokemon)
+		if not evolution.is_empty():
+			await evolve(pokemon, evolution)
+	return gained
+
+
+## What a level gained shows: the sound, the message, the stats (unless
+## `said` is another than `grew_text`), the moves.
+func _grown(pokemon: WgPokemon, stats: Dictionary, said := grew_text) -> void:
 	changed.emit()
 	if audio != null:
 		audio.play(&"level_up")
@@ -154,11 +180,12 @@ func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
 		var named: String = (
 			texts.label(pokemon.display_name()) if texts != null else pokemon.display_name()
 		)
-		await dialogue.say(grew_text, {"values": {"pokemon": named, "level": str(pokemon.level)}})
-	var given := {"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}
-	var opened: WgScreen = screens.open(&"level_up", given) if screens != null else null
-	if opened != null and not opened.is_closed():
-		await opened.closed
+		await dialogue.say(said, {"values": {"pokemon": named, "level": str(pokemon.level)}})
+	if said == grew_text:
+		var given := {"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}
+		var opened: WgScreen = screens.open(&"level_up", given) if screens != null else null
+		if opened != null and not opened.is_closed():
+			await opened.closed
 	var form := pokemon.form_data()
 	for move in form.moves_at(pokemon.level) if form != null else ([] as Array[StringName]):
 		await teach(pokemon, move)

@@ -98,13 +98,13 @@ To draw them your way, inherit the scenes and override `_make_card()`, `_show_ro
 | `entries(id := dex)` | each `{species, form, number}`, in order; an unknown species skipped, logged once |
 | `number_of(species, id := dex)` | its number in that Pokédex; 0 if not listed |
 | `dexes`, `dex` | the player's Pokédexes; the one shown (set it to choose) |
-| `add_dex(id)` | gives one more, last |
+| `add_dex(id)`, `remove_dex(id)` | gives one more, last; takes one, the player's last one staying |
 | `find(id)`, `national()` | a `WgDex`; the engine's national one |
 | `register(dex)`, `add_source(read, ids)` | Pokédexes made in code, or from elsewhere |
 | `is_action(event, key)` | the config's `list`, `forms` or `cry` key pressed |
 | `config()` | the `WgPokedexConfig` |
 
-Signals `seen(id, form, first)` and `caught(id, form, first)`. On a `WgDex`: `number_of(species)`, `has(species)`. The save screen's cards get `pokedex`, the species seen in the Pokédex shown (the `save_summary` hook).
+Signals `seen(id, form, first)` and `caught(id, form, first)`. On a `WgDex`: `number_of(species)`, `has(species)` (true for a species numbered 0). The save screen's cards get `pokedex`, the species seen in the Pokédex shown (the `save_summary` hook).
 
 ## Check it
 

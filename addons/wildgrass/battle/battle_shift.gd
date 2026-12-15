@@ -9,6 +9,8 @@ const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 
 ## A triple's middle place.
 const MIDDLE := 1
+## A Shift's priority among the moves, as the reference's: before any.
+const PRIORITY := 7
 
 
 ## True if `battler` may shift this turn: in a triple, at an end, alive on
@@ -52,18 +54,22 @@ static func swap(battle: WgBattle, battler: WgBattler, other: WgBattler, what: S
 	battle.events.append(event)
 
 
-## At a triple's turn's end: none has just shifted any more, then, with
-## one Pokémon on the field on each side, two places apart, both shift to
-## the middle, the player's first; never while the player has one to send
-## in (`waiting`).
+## At a triple's turn's end: none has just shifted any more, then the
+## Pokémon `center()`; never while the player has one to send in
+## (`waiting`): `center()` once it is in, as the reference sends it first.
 static func end_turn(battle: WgBattle, waiting: bool) -> void:
 	if battle.places() != 3:
 		return
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
 			battler.shifted = false
-	if waiting:
-		return
+	if not waiting:
+		center(battle)
+
+
+## With one Pokémon on the field on each side, two places apart (a
+## triple's only), both shift to the middle, the player's first.
+static func center(battle: WgBattle) -> void:
 	var standing: Array[WgBattler] = []
 	for side in 2:
 		var own := battle.fighting().filter(

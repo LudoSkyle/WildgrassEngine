@@ -150,6 +150,7 @@ const EFFECTS: Dictionary[StringName, StringName] = {
 	&"pp_increase": &"pp_up",
 	&"ev_boost": &"ev",
 	&"level_increase": &"level_increase",
+	&"exp_give": &"experience",
 	&"repel": &"repel",
 	&"event": &"event",
 	&"stat_boost": &"stat_boost",
@@ -238,6 +239,8 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 				"kind": &"level_increase",
 				"fields": {"levels": int(data.get("level_count", 1)), "friendship": friendship}
 			}
+		&"experience":
+			return {"kind": &"experience", "fields": {"experience": int(data.get("exp_count", 0))}}
 		&"repel":
 			return {"kind": &"repel", "fields": {"steps": int(data.get("repel_count", 0))}}
 		&"event":

@@ -6,14 +6,20 @@ extends RefCounted
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
+const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 
 
 ## `battler` doing `choice` this turn: its move (none but a move's), its
-## priority (a wild foe's running, `_BattleAi.FLEEING_PRIORITY`), its
-## speed, its tie's draw, the effects letting it go first (Quick Claw).
+## priority (a wild foe's running, `_BattleAi.FLEEING_PRIORITY`; a Shift,
+## before any move), its speed, its tie's draw, the effects letting it go
+## first (Quick Claw).
 static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 	var move := move_of(battle, battler, choice)
-	var priority := _BattleAi.FLEEING_PRIORITY if choice.kind == &"run" else 0
+	var priority := 0
+	if choice.kind == &"run":
+		priority = _BattleAi.FLEEING_PRIORITY
+	elif choice.kind == &"shift":
+		priority = _BattleShift.PRIORITY
 	return {
 		"battler": battler,
 		"choice": choice,

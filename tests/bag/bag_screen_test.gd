@@ -18,8 +18,7 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping_its_cursor(
-) -> void:
+func test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_the_cursor_at_the_top() -> void:
 	_world.bag.add(&"potion", 3)
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
@@ -58,13 +57,18 @@ func test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping
 	_world.press("ui_right")
 	assert_str(_world.pocket_name(screen)).is_equal("Key Items")
 	assert_array(_world.rows(screen)).is_equal([["Bell", ""]])
+	assert_str(screen.selected()).is_equal("bell")
+	_world.press("ui_down")
 	_world.press("ui_right")
 	assert_array(_world.rows(screen)).is_empty()
 	assert_str(screen.selected()).is_empty()
 	assert_object(_icon(screen)).is_null()
 	assert_str(_description(screen)).is_empty()
+	_world.press("ui_left")
+	assert_str(screen.selected()).is_equal("bell")
 	_world.press("ui_right")
-	assert_str(screen.selected()).is_equal("antidote")
+	_world.press("ui_right")
+	assert_str(screen.selected()).is_equal("potion")
 	_world.press("ui_left")
 	assert_str(_world.pocket_name(screen)).is_equal("Berries")
 
@@ -95,16 +99,19 @@ func test_a_long_pocket_fills_four_rows_as_the_cursor_moves() -> void:
 	assert_array(_view(screen)[0]).is_equal(["Drink 4", "[Drink 5]", "Drink 6", "Drink 7"])
 	# The same rows, filled again.
 	assert_array((screen.get_node("Box/List") as Tree).get_root().get_children()).is_equal(rows)
-	# Another pocket starts at its own cursor; a short one hides the bar.
+	# Another pocket starts at its top; a short one hides the bar.
 	_world.bag.add(&"bell")
 	_world.press("ui_right")
 	assert_array(_view(screen)).is_equal([["[Bell]", "Cancel"], []])
 	_world.press("ui_left")
+	assert_array(_view(screen)[0]).is_equal(["[Drink 0]", "Drink 1", "Drink 2", "Drink 3"])
+	for _step in 5:
+		_world.press("ui_down")
 	assert_array(_view(screen)[0]).is_equal(["Drink 2", "Drink 3", "Drink 4", "[Drink 5]"])
 	# The bag changing keeps the view where it was.
 	_world.bag.add(&"drink_9")
 	assert_array(_view(screen)[0]).is_equal(["Drink 2", "Drink 3", "Drink 4", "[Drink 5]"])
-	# A long pocket turned to shows from its top when its cursor fits.
+	# A long pocket turned to shows from its top.
 	for index in 6:
 		_world.item(StringName("berry_%d" % index), "Berry %d" % index, &"berries", "")
 		_world.bag.add(StringName("berry_%d" % index))
@@ -113,12 +120,11 @@ func test_a_long_pocket_fills_four_rows_as_the_cursor_moves() -> void:
 	for _step in 3:
 		_world.press("ui_down")
 	_world.press("ui_right")
-	assert_array(_view(screen)[0]).is_equal(["Drink 2", "Drink 3", "Drink 4", "[Drink 5]"])
+	assert_array(_view(screen)[0]).is_equal(["[Drink 0]", "Drink 1", "Drink 2", "Drink 3"])
 	_world.press("ui_left")
-	assert_array(_view(screen)[0]).is_equal(["Berry 0", "Berry 1", "Berry 2", "[Berry 3]"])
+	assert_array(_view(screen)[0]).is_equal(["[Berry 0]", "Berry 1", "Berry 2", "Berry 3"])
 	# Round past the top: the Cancel line, last, in view.
-	for _step in 4:
-		_world.press("ui_up")
+	_world.press("ui_up")
 	assert_array(_view(screen)).is_equal(
 		[["Berry 3", "Berry 4", "Berry 5", "[Cancel]"], [3.0, 4.0, 7.0]]
 	)

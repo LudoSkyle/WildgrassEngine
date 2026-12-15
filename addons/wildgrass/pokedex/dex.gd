@@ -14,12 +14,17 @@ extends Resource
 
 ## The number of `species` in this Pokédex; 0 if it is not listed.
 func number_of(species: StringName) -> int:
+	var place := _place(species)
+	return start + place if place >= 0 else 0
+
+
+## True if it lists `species`, numbered 0 too.
+func has(species: StringName) -> bool:
+	return _place(species) >= 0
+
+
+func _place(species: StringName) -> int:
 	for index in creatures.size():
 		if StringName(str(creatures[index].get("species", ""))) == species:
-			return start + index
-	return 0
-
-
-## True if it lists `species`.
-func has(species: StringName) -> bool:
-	return number_of(species) > 0
+			return index
+	return -1

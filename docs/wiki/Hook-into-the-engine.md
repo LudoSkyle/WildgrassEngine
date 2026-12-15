@@ -92,6 +92,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `step_taken` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's input is about to step `direction`: return true to take the step, nothing walked (the Acro Bike hops instead, or waits to) |
 | `walker_facing` | `way: Vector2i`, `walker: WgWalker` | the way a walker faces as it turns, steps or jumps toward `way`; return another to keep it from turning so (the ride keeps the player on a rail facing along it) |
 | `wild_encounter` | `pokemon: Dictionary` | the wild Pokémon about to appear, changed; `{}` cancels it (see [Add wild Pokémon](Add-wild-Pokemon)) |
+| `roamer_move` | `map: StringName`, `roamer: WgRoamer`, `here: StringName` | the map a roaming Pokémon goes to, the player on `here`; the engine's `wildgrass_roaming` is the reference's rule (see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 | `quest_match` | `matches: bool`, `objective: WgQuestObjective`, `target: Variant` | whether what was recorded counts toward the objective (see [Set up a quest](Set-up-a-quest)) |
 | `battle_player_picture` | `picture: Texture2D`, `battle: WgBattle` | the player's picture from behind as a battle plays, the `battle` config's `player_picture` or null; another for a hero whose look changed (see [Tune battles](Tune-battles)) |
 | `evolution_check` | `value: Variant` (null), `pokemon: WgPokemon`, `condition: Dictionary` | true or false for an evolution condition the engine does not know; the value unchanged otherwise (see [Make Pokémon grow](Make-Pokemon-grow)) |
@@ -112,6 +113,7 @@ Add yours under one of these names to replace the engine's.
 | `map_loaded` | `wildgrass_tall_grass` |
 | `map_leaving` | `wildgrass_tiles`, `wildgrass_followers` |
 | `blacked_out` | `wildgrass_ride` (off the bike) |
+| `roamer_move` | `wildgrass_roaming` (the reference's rule, see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 | `text_value` | `wildgrass_story` (story values as `{name}`) |
 
 A Studio project adds `wildgrass_studio` to `text_tokens`, `path_cost` and `battle_player_picture`.

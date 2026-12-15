@@ -98,6 +98,11 @@ visible = false
 position = Vector2(262, 143)
 centered = false
 
+[node name="Foe3" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(260, 150)
+centered = false
+
 [node name="Own" type="Sprite2D" parent="."]
 position = Vector2(78, 184)
 centered = false
@@ -105,6 +110,11 @@ centered = false
 [node name="Own2" type="Sprite2D" parent="."]
 visible = false
 position = Vector2(118, 189)
+centered = false
+
+[node name="Own3" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(175, 200)
 centered = false
 
 [node name="Player" type="Sprite2D" parent="."]
@@ -145,6 +155,20 @@ offset_right = 296.0
 offset_bottom = 36.0
 
 [node name="OwnBar2" parent="." instance=ExtResource("2")]
+visible = false
+offset_left = 4.0
+offset_top = 86.0
+offset_right = 138.0
+offset_bottom = 130.0
+
+[node name="FoeBar3" parent="." instance=ExtResource("2")]
+visible = false
+offset_left = 162.0
+offset_top = 4.0
+offset_right = 296.0
+offset_bottom = 36.0
+
+[node name="OwnBar3" parent="." instance=ExtResource("2")]
 visible = false
 offset_left = 4.0
 offset_top = 86.0
@@ -227,6 +251,44 @@ offset_bottom = 29.0
 auto_translate_mode = 2
 label_settings = SubResource("Choice")
 
+[node name="OwnBanner3" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 106.0
+offset_right = 312.0
+offset_bottom = 136.0
+mouse_filter = 2
+script = ExtResource("3")
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Text" type="Label" parent="OwnBanner3"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 128.0
+offset_bottom = 29.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
+[node name="FoeBanner3" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 52.0
+offset_right = 142.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("3")
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Text" type="Label" parent="FoeBanner3"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 128.0
+offset_bottom = 29.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
 [node name="FoeItemBanner" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 8.0
@@ -295,6 +357,44 @@ script = ExtResource("3")
 theme_override_styles/panel = SubResource("Menu")
 
 [node name="Text" type="Label" parent="FoeItemBanner2"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 128.0
+offset_bottom = 29.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
+[node name="OwnItemBanner3" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 106.0
+offset_right = 312.0
+offset_bottom = 136.0
+mouse_filter = 2
+script = ExtResource("3")
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Text" type="Label" parent="OwnItemBanner3"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 128.0
+offset_bottom = 29.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
+[node name="FoeItemBanner3" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 52.0
+offset_right = 142.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("3")
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Text" type="Label" parent="FoeItemBanner3"]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 1.0
@@ -522,6 +622,26 @@ label_settings = SubResource("Choice")
 clip_text = true
 
 [node name="Own2" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 166.0
+offset_top = 24.0
+offset_right = 302.0
+offset_bottom = 42.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+clip_text = true
+
+[node name="Foe3" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 166.0
+offset_top = 4.0
+offset_right = 302.0
+offset_bottom = 22.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+clip_text = true
+
+[node name="Own3" type="Label" parent="Box/Targets"]
 layout_mode = 0
 offset_left = 166.0
 offset_top = 24.0

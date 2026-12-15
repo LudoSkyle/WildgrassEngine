@@ -171,3 +171,14 @@ func test_a_shift_s_and_ally_switch_s_words_are_studio_s_lines() -> void:
 		_world.texts.language = ["en", "fr"][language]
 		for key: String in expected:
 			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])
+
+
+func test_the_shift_button_s_word_is_studio_s_line() -> void:
+	_write(100032, {4: ["SHIFT", "DÉPLACER"]}, 5)
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	for language: int in 2:
+		_world.texts.language = ["en", "fr"][language]
+		assert_str(_world.texts.label("wg.battle.shift.button")).is_equal(
+			["SHIFT", "DÉPLACER"][language]
+		)

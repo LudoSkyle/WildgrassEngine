@@ -59,7 +59,7 @@ func _watch(screen: WgBattleScreen) -> void:
 			var prompt := screen.get_node(screen.prompt) as Label
 			_picks.append([screen.phase, prompt.text if screen.phase == &"menu" else "", index])
 			if screen.phase == &"targets":
-				for path in screen.target_labels:
+				for path in WgBattleScreen._ScreenPlaces.grid_labels(screen):
 					var label := screen.get_node(path) as Label
 					_grid.append([label.text, label.modulate.a < 1.0])
 	)
@@ -116,7 +116,9 @@ func test_both_wild_foes_slide_in_together_each_place_the_reference_s() -> void:
 				ended.append_array(
 					[
 						screen._bar(2).experience,
-						screen._shown.map(func(shown: WgBattler) -> bool: return shown != null),
+						screen._shown.slice(0, 4).map(
+							func(shown: WgBattler) -> bool: return shown != null
+						),
 						label.visible,
 						screen._picture(3).offset.y
 					]
@@ -462,7 +464,7 @@ func test_a_move_refused_between_two_shows_the_moves_again_in_their_box() -> voi
 	assert_array(shown).is_equal([true, true, true])
 
 
-func test_two_changing_places_show_each_at_the_other_s_place_at_once() -> void:
+func test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once() -> void:
 	_party()
 	var battle := _double(_foes())
 	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
