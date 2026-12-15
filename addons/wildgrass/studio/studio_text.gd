@@ -8,6 +8,12 @@ const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd
 
 ## How many plural branches a text has at most, as the reference's.
 const PLURALS := 8
+## The reference's `Text::NUMXR`: every number code (`[VAR NUM1(0000)]` to
+## `[VAR NUM7(0007)]`) at once, as its pattern matches them.
+const NUMXR := "[VAR NUMXR]"
+## The number codes `NUMXR` sets: `NUM1` to `NUM7`, each index 0 to 7.
+const NUMBER_CODES := 7
+const NUMBER_INDEXES := 8
 
 var _texts: WeakRef
 ## The variables set, for `reset_variables()`.
@@ -18,14 +24,15 @@ func _init(texts: WgTextsService) -> void:
 	_texts = weakref(texts)
 
 
-## Gives `token` (`[TEAM]`) its `value`, shown as text.
+## Gives `token` (`[TEAM]`) its `value`, shown as text; `NUMXR`, every
+## number code.
 func set_variable(token: String, value: Variant) -> void:
 	var texts: WgTextsService = _texts.get_ref()
 	if texts == null:
 		return
-	var name := name_of(token)
-	texts.set_value(name, str(value))
-	_set[name] = true
+	for name in _names_of(token):
+		texts.set_value(name, str(value))
+		_set[name] = true
 
 
 ## The reference's `set_pknick`: `[VAR PKNICK(000n)]`, `index` n, says
@@ -62,9 +69,10 @@ func set_plural(value_or_index: Variant = true, value := true) -> void:
 ## Takes `token`'s value back.
 func unset_variable(token: String) -> void:
 	var texts: WgTextsService = _texts.get_ref()
-	if texts != null:
-		texts.set_value(name_of(token), null)
-	_set.erase(name_of(token))
+	for name in _names_of(token):
+		if texts != null:
+			texts.set_value(name, null)
+		_set.erase(name)
 
 
 ## Takes back every variable set.
@@ -74,6 +82,19 @@ func reset_variables() -> void:
 		if texts != null:
 			texts.set_value(name, null)
 	_set.clear()
+
+
+## The placeholders `token` names: its own (`name_of()`), or with `NUMXR`
+## every number code's.
+static func _names_of(token: String) -> Array[StringName]:
+	var names: Array[StringName] = []
+	if token != NUMXR:
+		names.append(name_of(token))
+		return names
+	for code in range(1, NUMBER_CODES + 1):
+		for index in NUMBER_INDEXES:
+			names.append(StringName("num%d_%d" % [code, index]))
+	return names
 
 
 ## The placeholder `token` is in messages: `[TEAM]` is `team`, and

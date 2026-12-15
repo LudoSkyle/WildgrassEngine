@@ -1004,6 +1004,24 @@ Tests: `tests/studio/script_context_test.gd::test_event_calling_tells_whether_an
 Tests: `tests/studio/script_context_test.gd::test_text_variables_fill_messages_until_reset`,
 `tests/studio/script_context_test.gd::test_coded_variables_and_plural_branches_as_messages_name_them`
 
+### STU-159 `text.NUMXR` gives every number code its value, until reset
+
+The reference's `Text::NUMXR` is a pattern matching every
+`[VAR NUMn(000i)]`: set to a value, every number code of a message says
+it. Here `NUM1` to `NUM7`, each index 0 to 7 (`{num1_0}` to `{num7_7}`),
+as the importer writes them; `reset_variables()` and
+`unset_variable(text.NUMXR)` take them all back.
+
+- **Given** `text.set_variable(text.NUMXR, 1250)`, **when** the daycare's
+  "costs {num5_1} $" is formatted, **then** "costs 1250 $"; `{num1_0}`
+  and `{num7_7}` say 1250, `{num8_0}` and `{num1_8}` stay.
+- **Given** the variables reset, **when** the next message is formatted,
+  **then** `{num5_1}` stays.
+- **Given** `NUMXR` and `[TEAM]` set, **when** `NUMXR` is unset, **then**
+  the number codes stay, `{team}` says "Fire".
+
+Tests: `tests/studio/script_context_test.gd::test_numxr_gives_every_number_code_its_value_until_reset`
+
 ### STU-075 `choice` asks with the next message into its variable; `ext_text` reads a dialog line by its key
 
 A choice's value is its place from 1; Studio's colour codes are stripped

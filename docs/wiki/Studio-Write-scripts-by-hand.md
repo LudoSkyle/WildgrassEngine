@@ -215,7 +215,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `choice(variable_id, cancel_type, "12, 14 Tower", …)` | the next message asks these choices; the one taken, from 1, into `variable_id`; `"12, 14 …"` is line 14 of Studio's file 12 |
 | `ext_text(file, line)` | that line of Studio's texts, in the language shown |
 | `say(words)`, `ask(words, choices)` | the engine's: Studio's markers are read in its dialog files only, so a script's own words use the engine's tags, `\img[713,icon]` as `[picture=icons/713]`, `\spd[1]` as `[speed=60/s]`: `say("[picture=icons/713]It is perfect to store a\n             Bike.")` ([Show a message](Show-a-message)) |
-| `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show |
+| `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show; `text.NUMXR` as the token sets every number code (`[VAR NUM5(0001)]`…) |
 | `text.set_pknick(pokemon, n := 0)` | `[VAR PKNICK(000n)]` says the Pokémon's name (a Pokémon of `actors`, or a text) |
 | `scene.message_window.windowskin_overwrite`, `nameskin_overwrite`, `auto_skip`, `position_overwrite` | the next message only: its frame's skin, its name's skin, going on once written, its place (`&"top"`, `&"middle"`, `&"bottom"`) |
 | `game_system.windowskin_name` | the frame of every message of the events from now on, until changed (`"m_22"`); `null` or `""` gives the player's frame back; read, that skin, else the player's frame. A message's own frame wins; kept by the save, a new game starts without it |
@@ -296,6 +296,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `gm.data[gp.x, gp.y, 1]`, `gm.data[gp.x, gp.y, 1] += 1` | `gm.data(gp.x, gp.y, 1)`, `gm.set_data(gp.x, gp.y, 1, gm.data(gp.x, gp.y, 1) + 1)` |
 | `if gp.search_item` (a condition) | `return gp.search_item()` |
+| `<module>::Text.set_variable(<module>::Text::NUMXR, gv[44].to_s)` | `text.set_variable(text.NUMXR, str(gv(44)))` |
 | a branch's condition opening a screen or asking, true or false once answered | `await` the word in it (`not await <word>()`): the branch waits for the answer, as the reference's |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | `@reward = party.last.dup` | `ivars.reward = info.parties[1][0].back()` |
