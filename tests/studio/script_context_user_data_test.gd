@@ -164,3 +164,45 @@ func test_without_a_party_nor_a_maker_a_pokemon_reads_as_its_copy() -> void:
 	var read: StudioPokemon = _kept.value("rotom")
 	assert_bool(read.pokemon == _world.party.at(0)).is_false()
 	assert_int(read.pokemon.code).is_equal(123456)
+
+
+func test_a_pokemon_s_character_name_its_shiny_or_female_sheet_first_else_000() -> void:
+	var form := _world.species.find(&"rotom").forms[0]
+	var made := _rotom()
+	made.gender = WgPokemon.Gender.MALE
+	made.set_shiny(false)
+	var seen := StudioPokemon.new(made, _world.texts)
+	assert_str(seen.character_name).is_equal("000")
+	var folder := "res://graphics/characters/"
+	form.pictures[&"character"] = folder + "479.png"
+	form.pictures[&"character_female"] = folder + "479f.png"
+	form.pictures[&"character_shiny"] = folder + "479s.png"
+	assert_str(seen.character_name).is_equal("479")
+	made.gender = WgPokemon.Gender.FEMALE
+	assert_str(seen.character_name).is_equal("479f")
+	made.set_shiny(true)
+	assert_str(seen.character_name).is_equal("479s")
+	form.pictures[&"character_shiny_female"] = folder + "479sf.png"
+	assert_str(seen.character_name).is_equal("479sf")
+	made.gender = WgPokemon.Gender.MALE
+	var sheet := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	sheet.resource_path = folder + "loaded.png"
+	form.pictures[&"character_shiny"] = sheet
+	assert_str(seen.character_name).is_equal("loaded")
+
+
+func test_a_kept_pokemon_s_sheet_shows_on_an_event() -> void:
+	var characters := _world.sandbox.root + "graphics/characters/"
+	DirAccess.make_dir_recursive_absolute(characters)
+	Image.create(64, 64, false, Image.FORMAT_RGBA8).save_png(characters + "479.png")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	_world.species.find(&"rotom").forms[0].pictures[&"character"] = characters + "479.png"
+	_kept.set_value("player_team.0", _rotom())
+	var event := _world.event_at(Vector2i(2, 3), 4)
+	var sprite := event.get_node(event.sprite) as WgCharacterSprite
+	var before := sprite.sheet
+	await _world.run_script(
+		'ge(4).set_appearance(user_data.value("player_team.0").character_name)', event
+	)
+	assert_object(sprite.sheet).is_not_null()
+	assert_object(sprite.sheet).is_not_same(before)
