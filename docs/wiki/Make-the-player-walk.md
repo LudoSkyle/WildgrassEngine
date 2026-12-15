@@ -60,7 +60,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | `through` | off | blocks no walker and no walker blocks it |
 | `pace` | `0` | its walking pace in cells a second; 0: the config's `walk_pace`. Running keeps `run_pace` |
 | `reflects` | on | shows its reflection in water ([Add life to a map](Add-life-to-a-map)); a Studio event only with `[reflection=on]` in its name |
-| `ground_offset` | `8` | its feet below its origin, in pixels: where water mirrors it |
+| `ground_offset` | `-1` | its feet below its origin, in pixels: where water mirrors it. -1: it follows the cell, half of it, 8 for cells of 16; another negative is refused, logged |
 | `prints` | on | shows the ground's prints (tile data `step_print`): leaves prints in sand ([Show an emotion](Show-an-emotion)) |
 | `cycles` | off | rides a bike: shows none of a ground's particles marked `no_bike_particle`. The engine sets it on the player as it gets on a bike, off as it gets off |
 | `always_stepping` | off | its walk plays all the time, standing too (a Pokémon) |

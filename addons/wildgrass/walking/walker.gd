@@ -50,8 +50,10 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 ## Shows its reflection over water; off for a Pokémon flying.
 @export var reflects := true
 ## Its ground line below its origin, in pixels: its feet, where water mirrors
-## it.
-@export var ground_offset := 8.0
+## it. -1: it follows the cell, half the map's cell, 8 for cells of 16
+## (`ground_line()`). Any other negative is refused: a problem logged, -1's
+## used.
+@export var ground_offset := -1.0
 ## Leaves prints: shows the particles of the ground that are prints (tile
 ## data `step_print`), as the reference's `can_make_footprint`.
 @export var prints := true
@@ -376,6 +378,12 @@ func turn_toward(target: Node2D) -> void:
 			else Vector2i(0, signi(offset.y))
 		)
 	)
+
+
+## Its ground line below its origin, in pixels: `ground_offset`, or half the
+## map's cell while that is -1.
+func ground_line() -> float:
+	return walkers.tiles.length(ground_offset, 0.5, "%s's ground_offset" % name)
 
 
 ## The depth of the swamp on `at`: its tile data `swamp`; 0 for none.

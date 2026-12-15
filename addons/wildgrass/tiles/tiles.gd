@@ -41,6 +41,14 @@ var _colliding: Dictionary[String, Array] = {}
 var _physics: Dictionary[String, Array] = {}
 ## "TileSet id:name" -> the index of that custom data layer, or -1.
 var _data_index: Dictionary[String, int] = {}
+## The lengths refused (`length()`), each logged once.
+var _refused: Dictionary[String, bool] = {}
+
+
+## A length in pixels a game may set, for cells of `cell` pixels: `pixels`
+## when 0 or more; -1, `share` of the cell, rounded to whole pixels.
+static func length_in(cell: float, pixels: float, share: float) -> float:
+	return pixels if pixels >= 0.0 else roundf(cell * share)
 
 
 func _init(logger: _Log, config: _ConfigRegistry, hooks: _Hooks, maps: _Maps) -> void:
@@ -64,6 +72,17 @@ func _on_map_changed(_map: WgMap) -> void:
 ## The side of a cell, in pixels.
 func tile_size() -> int:
 	return _tile_size()
+
+
+## As `length_in()` for the map's cells. Any negative other than -1 is
+## refused: a problem logged once for `what`, the cell's share used.
+func length(pixels: float, share: float, what: String) -> float:
+	if pixels < 0.0 and pixels != -1.0 and not _refused.has(what):
+		_refused[what] = true
+		_log.warn(
+			&"tiles", "%s must be -1 or at least 0, got %s; it follows the cell" % [what, pixels]
+		)
+	return length_in(tile_size(), pixels, share)
 
 
 ## The world cell holding `global_position`.

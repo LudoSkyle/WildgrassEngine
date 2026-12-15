@@ -130,7 +130,7 @@ func _draw_over(walker: WgWalker, glass: Sprite2D, picture: Dictionary, map: WgM
 	var tick := int(floor(_clock * SWAYS_PER_SECOND))
 	var axis := centre.x + SWAY[tick % SWAY.size()]
 	# Mirrored about the ground line: a point at y goes to 2 * ground - y.
-	var middle := 2.0 * (walker.global_position.y + walker.ground_offset) - centre.y - config().lift
+	var middle := 2.0 * (walker.global_position.y + walker.ground_line()) - centre.y - config().lift
 	var top := middle - size.y / 2.0
 	var left := axis - size.x / 2.0
 	if not _layers.has(map.get_instance_id()):
