@@ -152,6 +152,21 @@ func test_text_variables_fill_messages_until_reset() -> void:
 	assert_str(_world.texts.format("{team}")).is_equal("{team}")
 
 
+func test_numxr_gives_every_number_code_its_value_until_reset() -> void:
+	# The daycare's price, as common event 16 says it.
+	await _world.run_script("text.set_variable(text.NUMXR, 1250)")
+	var price := "The daycare costs {num5_1} $."
+	assert_str(_world.texts.format(price)).is_equal("The daycare costs 1250 $.")
+	assert_str(_world.texts.format("{num1_0} {num7_7} {num8_0} {num1_8}")).is_equal(
+		"1250 1250 {num8_0} {num1_8}"
+	)
+	await _world.run_script("text.reset_variables()")
+	assert_str(_world.texts.format(price)).is_equal("The daycare costs {num5_1} $.")
+	await _world.run_script('text.set_variable(text.NUMXR, 3)\ntext.set_variable("[TEAM]", "Fire")')
+	await _world.run_script("text.unset_variable(text.NUMXR)")
+	assert_str(_world.texts.format("{num3_2} {team}")).is_equal("{num3_2} Fire")
+
+
 func test_coded_variables_and_plural_branches_as_messages_name_them() -> void:
 	await _world.run_script(
 		(
