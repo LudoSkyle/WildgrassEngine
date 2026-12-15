@@ -657,6 +657,7 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.teach.learned` | {pokemon} learned {move}! | `100022:106` |
 | `wg.teach.wants` | {pokemon} wants to learn the move {move}. However, {pokemon} already knows four moves. Should a move be deleted and replaced with {move}? | `100022:99` |
 | `wg.teach.which` | Which move should be forgotten? | `100022:100` |
+| `wg.reminder.which` | Which move should {pokemon} learn? | — |
 | `wg.teach.forget` | You're good with having it forget {move}? | `100011:313` |
 | `wg.teach.forgot` | 1, 2, and... ... ... Ta-da! {pokemon} forgot how to use {old}. And... {pokemon} learned {move}! | `100022:101` |
 | `wg.teach.give_up` | Give up on learning the move {move}? | `100022:102` |

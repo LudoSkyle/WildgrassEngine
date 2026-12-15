@@ -1649,6 +1649,39 @@ Tests: `tests/studio/screenshot_words_test.gd::test_the_photo_is_written_its_sca
 Why: Better than the reference: the picture is written; the reference's
 snapshot returns nothing and raises.
 
+### STU-157 `move_reminder` reminds the Pokémon chosen in the party menu, or one given, of a move
+
+`move_reminder(pokemon, mode)` (`maitre_capacites`), as map 3's Move
+Reminder says it: `WgPartyService.remind()` (PKM-101); by default the
+party's Pokémon at variable 43 (never set: the first, as the reference
+reads 0); then two frames; true if a move was learnt. No such Pokémon:
+logged, false.
+
+- **Given** variable 43 at 1, **when** `move_reminder` runs and is
+  cancelled, **then** the second Pokémon's moves were offered, false.
+- **Given** variable 43 never set, then the second Pokémon as Studio
+  sees it and mode 2, **when** each runs, **then** the first, then the
+  second with every level's moves, from an egg and by evolving.
+- **Given** Growl chosen and learnt, **then** true, Growl known.
+- **Given** variable 43 at 3 and two Pokémon, **then** false, logged.
+
+Tests: `tests/studio/move_reminder_words_test.gd::test_the_reminder_is_called_for_the_pokemon_chosen_in_the_party_menu`,
+`tests/studio/move_reminder_words_test.gd::test_never_chosen_it_is_the_first_a_pokemon_given_or_a_mode_too`,
+`tests/studio/move_reminder_words_test.gd::test_a_move_learnt_answers_true`,
+`tests/studio/move_reminder_words_test.gd::test_no_pokemon_there_is_logged_and_false`
+
+### STU-158 `can_move_reminder_be_called` holds for the Pokémon chosen, no egg, with a move to be reminded of
+
+`can_move_reminder_be_called(mode)` (`can_move_reminder_be_called?`,
+`maitre_capacites_appelable?`): variable 43 within the party, its Pokémon
+no egg, and `remindable_moves(mode)` not empty.
+
+- **Given** no party, then a Pichu at 1, one at 10 and an egg, **when**
+  variable 43 is -1, 0, 1, 2, 3, **then** false, false, true, false,
+  false; the Pichu at 1 holds in mode 1.
+
+Tests: `tests/studio/move_reminder_words_test.gd::test_it_can_be_called_for_a_pokemon_chosen_with_a_move_to_remind`
+
 ### STU-121 `input.press` and `input.trigger` read Studio's buttons on their actions
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
