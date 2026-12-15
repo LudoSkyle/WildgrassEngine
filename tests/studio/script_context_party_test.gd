@@ -559,7 +559,7 @@ func test_a_pokemon_from_studio_s_hash() -> void:
 		assert_array(
 			_world.logged_lines("not handled yet: the key 'captured_in' of a Pokémon's hash")
 		)
-		. has_size(1)
+		. is_empty()
 	)
 	assert_bool(_world.holds('pokemon_from_hash({id = &"mew", level = 5}) == null', null)).is_true()
 	assert_array(_world.logged_lines("no species 'mew' to make")).has_size(1)

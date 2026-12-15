@@ -164,6 +164,8 @@ const BUTTONS: Dictionary[int, StringName] = {
 }
 ## Event name tags.
 const INVISIBLE := "invisible_"
+## The name of an invisible event, as the reference's tag.
+const INVISIBLE_NAME := "OBJ_INVISIBLE"
 ## An event that pushes no particle of the ground as it moves, nor dust; one
 ## shown by no sprite neither.
 const PARTICLE_OFF := "[particle=off]"
@@ -317,6 +319,12 @@ func berry_commons() -> Array[int]:
 					_berry_commons.append(number)
 					break
 	return _berry_commons
+
+
+## True if an event named `name` is invisible, as the reference names one:
+## `OBJ_INVISIBLE`, or with the tag `invisible_`.
+static func is_invisible(name: String) -> bool:
+	return name == INVISIBLE_NAME or name.contains(INVISIBLE)
 
 
 ## True if a page of `event` calls a common event that tends a berry tree.
@@ -506,7 +514,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.title = name
 	# A berry tree's place is solid and faced, planted or not (feature 28):
 	# the reference's, never planted, shows nothing and is stepped on.
-	node.invisible_blocker = name.contains(INVISIBLE) or is_berry_tree(event)
+	node.invisible_blocker = is_invisible(name) or is_berry_tree(event)
 	node.ground_particles = not (name.contains(PARTICLE_OFF) or name.contains(SPRITE_OFF))
 	node.reflects = name.contains(REFLECTION_ON)
 	var given: Array = event.get("pages", [])

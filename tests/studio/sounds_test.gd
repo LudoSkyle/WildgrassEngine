@@ -490,3 +490,13 @@ func test_a_berry_s_jingle_is_receive_berry_s_and_a_tm_s_the_reference_s_own_fil
 	var none := func(_kind: String, design_name: String) -> String:
 		return "" if design_name.ends_with("rosa_tmobtained.ogg") else design_name
 	assert_bool(StudioSounds.named_sounds(design, none).has("tm")).is_false()
+
+
+func test_the_dowsing_machine_s_sound_is_the_reference_s_own_file() -> void:
+	var played := func(_kind: String, design_name: String) -> String: return design_name
+	assert_that(StudioSounds.named_sounds({}, played)["dowsing"]).is_equal(
+		{"kind": "effect", "name": "audio/se/nintendo", "volume": 100.0, "pitch": 100.0}
+	)
+	var none := func(_kind: String, design_name: String) -> String:
+		return "" if design_name.ends_with("nintendo") else design_name
+	assert_bool(StudioSounds.named_sounds({}, none).has("dowsing")).is_false()
