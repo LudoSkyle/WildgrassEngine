@@ -42,7 +42,8 @@ const FAINT_SOUND := "audio/se/Down"
 const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
 ## Sounds not in the sound design, the reference playing these files: a
 ## ball thrown's (feature 33), a knocked away ball bouncing; the dowsing
-## machine's, an item found (`gp.search_item`).
+## machine's, an item found (`gp.search_item`); the mining game's, its music
+## (`kind`: an effect unless said).
 const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},
 	"ball_shake": {"name": "audio/se/pokemove", "pitch": 100.0},
@@ -50,6 +51,17 @@ const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_break": {"name": "audio/se/pokeopenbreak", "pitch": 100.0},
 	"ball_deflect": {"name": "audio/se/pokerebond", "pitch": 100.0},
 	"dowsing": {"name": "audio/se/nintendo", "pitch": 100.0},
+	"mining": {"name": "audio/bgm/mining_game", "pitch": 100.0, "kind": "music"},
+	"mining_ping": {"name": "audio/se/mining_game/ping", "pitch": 100.0},
+	"mining_pickaxe": {"name": "audio/se/mining_game/pickaxe", "pitch": 100.0},
+	"mining_mace": {"name": "audio/se/mining_game/mace", "pitch": 100.0},
+	"mining_dynamite": {"name": "audio/se/mining_game/dynamite", "pitch": 100.0},
+	"mining_iron": {"name": "audio/se/mining_game/iron", "pitch": 100.0},
+	"mining_reveal": {"name": "audio/se/mining_game/reveal", "pitch": 100.0},
+	"mining_dug": {"name": "audio/se/mining_game/fully_reveal", "pitch": 100.0},
+	"mining_win": {"name": "audio/se/mining_game/win", "pitch": 100.0},
+	"mining_fall": {"name": "audio/se/mining_game/collapse", "pitch": 100.0},
+	"mining_tool": {"name": "audio/se/choose", "pitch": 100.0},
 }
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {
@@ -176,10 +188,11 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 	for role: String in FILE_SOUNDS:
 		if sounds.has(role):
 			continue
-		var found: String = played.call("effect", str(FILE_SOUNDS[role]["name"]))
+		var kind := str(FILE_SOUNDS[role].get("kind", "effect"))
+		var found: String = played.call(kind, str(FILE_SOUNDS[role]["name"]))
 		if not found.is_empty():
 			sounds[role] = {
-				"kind": "effect",
+				"kind": kind,
 				"name": found,
 				"volume": 100.0,
 				"pitch": float(FILE_SOUNDS[role]["pitch"])

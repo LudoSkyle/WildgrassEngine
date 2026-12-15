@@ -381,8 +381,7 @@ func _bag() -> Dictionary:
 	return given
 
 
-## Studio's boxes (feature 33): its fifteen names, the current box's
-## variable.
+## Studio's boxes (feature 33): its fifteen names, the current box's variable.
 func _boxes() -> Dictionary:
 	var given := _StudioData.BOXES_CONFIG.duplicate(true)
 	var names := []
