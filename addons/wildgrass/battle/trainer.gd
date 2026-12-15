@@ -25,6 +25,9 @@ const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
 ## It fights two at a time (step 8): its first two come together, each
 ## replaced by its next.
 @export var double := false
+## It fights three at a time, alone (a triple): its first three come
+## together, each replaced by its next; `double` then unread.
+@export var triple := false
 ## Its AI's level, 0 to 7: what it sees and may do (the `battle` config's
 ## `ai_levels`).
 @export_range(0, 7) var ai := 1

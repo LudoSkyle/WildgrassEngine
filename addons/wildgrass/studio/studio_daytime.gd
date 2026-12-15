@@ -22,6 +22,9 @@ const MOMENT_VALUES := {
 	"dawn": {"variable_17": 2},
 	"day": {"variable_17": 3},
 }
+## The game's own clock's pace: a minute each 600 frames at 60 a second
+## (switch 7 off; the Studio clock, feature 16).
+const MINUTES_PER_SECOND := 0.1
 ## Its hours, as the night, the evening, the day and the morning start.
 const DEFAULT_HOURS: Array[int] = [22, 19, 11, 7]
 const WINTER_HOURS: Array[int] = [17, 16, 12, 10]
@@ -96,6 +99,7 @@ const NEW_GAME_SET := "default"
 static func config() -> Dictionary:
 	return {
 		"on_flag": ON_FLAG,
+		"minutes_per_second": MINUTES_PER_SECOND,
 		"moment_flags": MOMENT_FLAGS.duplicate(true),
 		"moment_values": MOMENT_VALUES.duplicate(true),
 		"moments":

@@ -290,7 +290,7 @@ no Studio line is the game's to give, in a Studio project too.
 
 A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 `{slot}`, `{place}`, `{time}`, `{name}`, `{dex}`, `{seen}`, `{caught}`,
-`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name),
+`{height}`, `{weight}`, `{feet}`, `{inches}`, `{pounds}`, `{key:action}`, `{player}` (the trainer's name),
 `{id}`, `{money}`, `{badges}`, `{day}`, `{month}`, `{year}` (the trainer
 card);
 the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
@@ -610,6 +610,7 @@ The words before a quest's name on the banner over the map.
 | Key | English | Studio |
 |---|---|---|
 | `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
+| `wg.party.grew_by_experience` | {pokemon} grew to Lv. {level}! | `100018:62` |
 | `wg.level_up.hp` | MAX HP | `100022:121` |
 | `wg.level_up.attack` | ATTACK | `100022:122` |
 | `wg.level_up.defense` | DEFENSE | `100022:123` |
@@ -752,6 +753,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
 | `wg.battle.trainer.challenge` | You are challenged by {title} {name}! | `100018:8` |
 | `wg.battle.trainer.challenge.two` | You are challenged by {title} {name} and {other_title} {other_name}! (two trainers) | `100018:10` |
+| `wg.battle.trainer.challenge.three` | You are challenged by {title} {name}, {other_title} {other_name} and {third_title} {third_name}! (three trainers) | `100073:0` |
 | `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
 | `wg.battle.trainer.sent_out.two` | {title} {name} sent out {pokemon} and {other}! (a double) | `100018:16` |
 | `wg.battle.trainer.sent_out.three` | {title} {name} sent out {pokemon}, {other}, and {third}! (a triple) | `100018:17` |

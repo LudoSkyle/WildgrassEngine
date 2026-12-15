@@ -657,3 +657,46 @@ lines 0 and 1 of 100039.
   read, **then** each is the project's line, the name filled in.
 
 Tests: `tests/studio/wild_words_test.gd::test_the_wild_one_s_and_the_repel_s_words_are_studio_s_lines`
+
+### ENC-060 Studio's scripts make a Pokémon roam by the reference's routes
+
+`$wild_battle.add_roaming_pokemon(chance, proc_id, pokemon)` takes a
+Pokémon or Studio's hash; its route, by `proc_id`, is one of the
+reference's two (0: map 1, zone type 1, terrain tag 1; 1: maps 5 and 20,
+zone type 1, terrain tag 0), its map numbers the map config's, its zone
+type a terrain (1 grass, 2 tall grass, 3 cave…), its terrain tag the area.
+A map unnumbered is logged and left out; an unknown route adds none,
+logged. `remove_roaming_pokemon`, `roaming?`, `roaming_pokemons`,
+`each_roaming_pokemon` and `on_map_viewed` do as the reference's.
+
+- **Given** route 1 and only map 20 numbered (`harbour`), **when** a
+  script makes Latias roam, **then** it roams `harbour`'s grass, area 0,
+  and map 5 is logged.
+
+Tests: `tests/studio/roaming_words_test.gd::test_the_reference_s_routes_by_proc_id_its_map_numbers_and_zone_types`,
+`tests/studio/roaming_words_test.gd::test_a_route_s_map_unnumbered_is_logged_an_unknown_route_adds_none`,
+`tests/studio/roaming_words_test.gd::test_removed_listed_each_and_spotted_by_the_world_map`
+
+Why: Better than the reference: its unknown route keeps the Pokémon on no
+map, listed but never met.
+
+### ENC-061 Studio's `$user_data` reads a roaming Pokémon as it is, and fainted after its last battle
+
+A Pokémon kept that roams reads as the roaming one; after each battle
+against a roaming Pokémon, every Pokémon kept of its code is kept as the
+battle left it, so one fainted, roaming no more, reads fainted. This
+holds wherever Studio's scripts run: the game's script context is Studio's
+or made from it, a Studio project or not.
+
+- **Given** Latias kept and roaming, **when** a battle leaves it at 7 HP,
+  **then** it reads 7 HP; fainted, it reads fainted; healed and made to
+  roam again, it reads healed.
+
+Tests: `tests/studio/roaming_words_test.gd::test_user_data_reads_the_roaming_pokemon_itself_and_after_its_battle_the_fainted_one`,
+`tests/studio/roaming_words_test.gd::test_a_kept_pokemon_of_another_code_or_outside_user_data_is_left_as_it_was`,
+`tests/studio/module_test.gd::test_where_studio_s_scripts_run_user_data_keeps_each_battle_against_a_roamer`,
+`tests/studio/module_test.gd::test_elsewhere_nothing_listens_to_the_roamers`
+
+Why: the reference's `$user_data` holds the roaming Pokémon itself; the
+engine keeps a Pokémon as its data in the story, so it reads the roaming
+one, and the battle's end writes it.

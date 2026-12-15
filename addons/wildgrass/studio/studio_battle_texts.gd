@@ -177,6 +177,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.lost.dropped": "100018:57",
 	"wg.battle.trainer.challenge": "100018:8",
 	"wg.battle.trainer.challenge.two": "100018:10",
+	"wg.battle.trainer.challenge.three": "100073:0",
 	"wg.battle.trainer.sent_out": "100018:15",
 	"wg.battle.trainer.sent_out.two": "100018:16",
 	"wg.battle.trainer.sent_out.three": "100018:17",
@@ -354,6 +355,19 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"TRNAME(0000)": "player", "PKNICK(0001)": "pokemon"}
 		elif key == "wg.battle.trainer.prize":
 			all[key] = {"TRNAME(0000)": "player", "NUM6(0001)": "money"}
+		elif key == "wg.battle.trainer.challenge.three":
+			# Each trainer's class at its own index, as the reference fills them.
+			all[key] = {
+				"010E(0000)": "title",
+				"TRNAME(0001)": "name",
+				"019E(0000)": "title name",
+				"010E(0001)": "other_title",
+				"TRNAME(0002)": "other_name",
+				"019E(0001)": "other_title other_name",
+				"010E(0002)": "third_title",
+				"TRNAME(0003)": "third_name",
+				"019E(0002)": "third_title third_name"
+			}
 		elif key.begins_with("wg.battle.trainer."):
 			# French says the class and the name in one code; two trainers
 			# (step 8), the second's after; three Pokémon, a triple's.

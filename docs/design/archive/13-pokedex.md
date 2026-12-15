@@ -172,8 +172,8 @@ A Pokédex of the game's own wins over Studio's.
 - Where a species lives (Studio's world maps and zones): with encounters
   and zones.
 - Times caught and fought: with catching and battles.
-- Searching and sorting the list (the reference has neither: its key for
-  searching says so and does nothing).
+- Searching and sorting the list: not built, the reference has none (its
+  list's search key is hidden and silent). Ludovic, 2026-12-15.
 
 ## Tests
 

@@ -156,6 +156,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	maps.story = story
 	walkers.bag = bag
 	bag.texts = texts
+	bag.story = story
 	encounters = make(
 		&"encounters",
 		WgEncountersService,

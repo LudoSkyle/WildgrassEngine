@@ -9,6 +9,7 @@ const Sandbox := preload("res://tests/support/sandbox.gd")
 const RecordingDisplay := preload("res://tests/support/recording_display.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 const FOLDER := "res://addons/wildgrass/studio/"
+const StudioModule := preload("res://addons/wildgrass/studio/wildgrass_module.gd")
 
 var _sandbox: Sandbox
 
@@ -71,6 +72,38 @@ func test_another_project_leaves_the_layer_uninstalled() -> void:
 	assert_bool(engine.module(&"studio").is_installed()).is_false()
 
 
+func test_where_studio_s_scripts_run_user_data_keeps_each_battle_against_a_roamer() -> void:
+	# A game made of a Studio project: not one itself, its context Studio's
+	# or made from it.
+	var context := _sandbox.write(
+		"game_context.gd", 'extends "res://addons/wildgrass/studio/studio_script_context.gd"\n'
+	)
+	for path: String in ["res://addons/wildgrass/studio/studio_script_context.gd", context]:
+		_sandbox.set_setting(WgScriptContext.SETTING, path)
+		var engine := _start_engine()
+		add_child(engine)
+		var module := engine.module(&"studio") as StudioModule
+		assert_bool(module.is_installed()).is_false()
+		assert_object(module.user_data).is_not_null()
+		var fought := engine.encounters.roaming.fought
+		assert_bool(fought.is_connected(module.user_data.keep_roamer)).is_true()
+		module.stop()
+		assert_object(module.user_data).is_null()
+		assert_array(fought.get_connections()).is_empty()
+		remove_child(engine)
+
+
+func test_elsewhere_nothing_listens_to_the_roamers() -> void:
+	# No context, or the engine's own.
+	for path: String in ["", "res://addons/wildgrass/events/script_context.gd"]:
+		_sandbox.set_setting(WgScriptContext.SETTING, path)
+		var engine := _start_engine()
+		add_child(engine)
+		assert_object((engine.module(&"studio") as StudioModule).user_data).is_null()
+		assert_array(engine.encounters.roaming.fought.get_connections()).is_empty()
+		remove_child(engine)
+
+
 func test_the_layer_declares_exactly_its_public_classes_in_its_folder() -> void:
 	var names: Array[String] = []
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
@@ -105,6 +138,7 @@ func test_the_layer_declares_exactly_its_public_classes_in_its_folder() -> void:
 			"WgStudioSaveSlotsScreen",
 			"WgStudioService",
 			"WgStudioShopScreen",
+			"WgStudioShortcutsScreen",
 			"WgStudioSummaryScreen",
 			"WgStudioTrainerCardScreen"
 		]

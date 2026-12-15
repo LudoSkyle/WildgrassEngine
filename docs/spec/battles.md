@@ -936,6 +936,32 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_message_goes_on_by_itself_aft
 
 Tests: `tests/battle/battle_screen_test.gd::test_a_message_s_pause_holds_its_writing_and_is_never_shown`
 
+### BTL-131 A message of three lines writes its third at Confirm, the box sliding up a line
+
+The box shows two lines. A message of more, as the reference's: its first
+two written, the prompt shown, it waits for Confirm alone; then the box's
+text slides up a line at the dialogue's `scroll_speed` (60 pixels a
+second), its top line leaving at the top of the text, the window staying
+whole; the next line is written under the one before; and so on. For
+both looks.
+
+- **Given** three trainers' sent-out lines, **when** they are said,
+  **then** the first two written, the prompt shown; at Confirm, the three
+  lines, the third unwritten, slide up 6 pixels a tick of 0.1 s, cut at
+  the text's top; then the second line above the third, written from its
+  start, the box back in its place.
+- **Given** Studio's box, **when** a third line comes up, **then** the
+  text and its shadow are cut, its window is not; after, nothing is cut.
+- **Given** a pause in a line gone up, **when** the next line is written,
+  **then** it is not held again.
+
+Tests: `tests/battle/triple_trainers_screen_test.gd::test_a_third_line_comes_up_at_confirm_the_box_sliding_a_line`,
+`tests/battle/battle_screen_test.gd::test_a_pause_of_a_line_gone_up_holds_the_writing_no_more`,
+`tests/studio/battle_triple_look_test.gd::test_a_third_line_slides_its_window_kept_its_shadow_cut_with_its_text`
+
+Why: the reference's message window: its two lines, its next one waiting
+for the key, its text going up a line at 60 pixels a second.
+
 ### BTL-060 A Pokémon whose form changes in battle shows its new form's picture
 
 - **Given** a foe that changes form, **when** the change plays, **then**
@@ -1311,7 +1337,7 @@ Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_doubled
 
 One line for each pair: "A wild Rattata and Pidgey appeared!", "Go!
 Pikachu and Eevee!". With only one able, it fights both alone, its other
-place empty. A group of more than two brings its first two, logged.
+place empty. A group of three starts a triple (BTL-132).
 
 - **Given** an encounter of Flamon with Birdmon, **when** its battle
   starts, **then** both foes slide in at once, then Plainmon and Aquamon
@@ -1965,6 +1991,26 @@ zone the last one with a panel. Its rules chosen by Ludovic, 2026-12-14.
 Why: Better than the reference: a ball refused in a locked zone is said
 in the bag, which stays open, as the other refusals of a ball, rather
 than closing the bag and giving the ball back.
+
+### BTL-132 A wild encounter that brings two others starts a triple; more, its first three, logged
+
+As the reference's: a group of three, or a script's wild battle of
+three, fights three at a time; a group of more (a horde) brings its first
+three, the others left, logged. Pokémon ready each keep what the battle
+did to them (BTL-109).
+
+- **Given** an encounter of Flamon with Birdmon, Icemon and Aquamon,
+  **when** its battle starts, **then** "A wild Flamon, Birdmon and Icemon
+  appeared!", a triple of those three; "no horde yet: the first three of
+  4 fight" logged.
+- **Given** three Pokémon ready, **when** the battle is won, **then** each
+  has fainted.
+
+Tests: `tests/battle/triple_trainers_screen_test.gd::test_an_encounter_bringing_three_others_fights_its_first_three_the_rest_logged`,
+`tests/battle/triple_trainers_screen_test.gd::test_three_pokemon_ready_each_keeps_what_the_battle_did_to_it`
+
+Why: the reference's horde puts every one of its Pokémon on the foe's
+side, three on the field; the engine has no horde yet.
 
 ### BTL-128 A triple puts three of each side on the field, a move on one next to it reaching the places next to its user
 

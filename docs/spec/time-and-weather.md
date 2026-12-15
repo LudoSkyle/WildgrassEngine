@@ -47,6 +47,63 @@ Tests: `tests/daytime/daytime_test.gd::test_the_game_s_own_hour_is_saved_and_a_n
 
 Tests: `tests/daytime/daytime_test.gd::test_a_forced_hour_wins`
 
+### TIM-053 The source may change while the game runs, its minutes never going back
+
+`source = "real"` or `source = "game"` takes the hour from there,
+saved with the game; the game's own clock goes on from the hour the
+player's clock showed. `minutes()` goes on from where it was, so what
+grows on it never stops nor jumps. Another source is refused, logged.
+
+- **Given** the player's clock, **when** the source becomes `game` and
+  30 game minutes pass, **then** the hour is still the player's clock's
+  and the minutes 30 more; back to `real`, they go on from there.
+- **Given** `sundial`, **then** refused, logged, the source unchanged.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_source_set_while_running_keeps_the_minutes_going_on`
+
+### TIM-054 The game's own clock may be set; its minutes go on as they were
+
+`set_clock(at)` shows hour `at` from now, the next time it shows it; with
+the player's clock it does nothing, logged. `tone_at_once = true` then
+shows the new hour's tone at once.
+
+- **Given** the game's own hour at noon, **when** the clock is set to 7,
+  **then** it shows 7:00 on day 1, the minutes still 720; 90 minutes
+  later, 8:30; set to 31, 7:00.
+- **Given** the tone of 6:00 shown outside, **when** 7:00's is asked at
+  once, **then** it shows on the next frame.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_game_s_clock_set_goes_on_from_there_its_minutes_untouched`,
+`tests/daytime/tone_sets_test.gd::test_a_tone_asked_at_once_shows_without_changing_over_time`
+
+### TIM-055 Paused, the game's own time stands still
+
+- **Given** the game's own hour at noon, paused, **when** 90 seconds pass,
+  **then** still noon; unpaused, 13:30 after 90 more.
+
+Tests: `tests/daytime/daytime_test.gd::test_paused_the_game_s_own_time_stands_still`
+
+### TIM-056 Each minute of the clock is told once
+
+`clock_minute_changed(minute)` as the clock's minute of the day changes,
+time going on or the clock set; not for the first minute read.
+
+- **Given** noon, **when** the game's time goes on by 0.5, 0.6 and 0.2
+  minutes, then the clock is set to 23:59, **then** 721, then 1439.
+- **Given** a tenth of a minute a second, **when** ten seconds pass,
+  **then** the next minute is told, the floats' error no matter.
+
+Tests: `tests/daytime/daytime_test.gd::test_each_minute_of_the_clock_is_told_once`
+
+### TIM-057 The source, the clock set and the pause are saved; a new game forgets them
+
+- **Given** the source set to `game`, the clock to 19:30 and paused,
+  **when** saved, a new game started then the save loaded, **then** the
+  new game takes the config's source, unpaused, and the loaded one is as
+  saved; a saved source unknown is the config's.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_source_clock_and_pause_are_saved_a_new_game_forgets_them`
+
 ## Moments
 
 ### TIM-005 Between two marks the tint and the light glide; two marks of one moment hold
@@ -299,6 +356,88 @@ Tests: `tests/studio/daytime_test.gd::test_the_platinum_set_glides_each_hour_its
 Why: the reference gives this set no hours of its own: its moments keep
 the default ones, and its night switch comes two hours after its tones
 show the night. Ours follow its tones. Chosen 2026-12-08.
+
+### TIM-058 Its switch 7 takes the player's clock; off, the game's own clock runs at the reference's pace
+
+A new game, switch 7 off, starts at midnight on day 1 of the game's
+calendar (variables 13, 15 and 16 at 1); the game's own clock goes a
+minute each ten seconds (`minutes_per_second` 0.1). Switch 7 on, the
+hour is the player's clock; off again, the game's clock goes on from its
+hour. A new game or a game loaded takes the switch's.
+
+- **Given** a new game, **then** the game's own clock at 0:00 and day 1;
+  61 minutes later, variables 10 and 11 say 1 and 1.
+- **Given** switch 7 on, **then** variables 10, 13, 16 and 15 are the
+  player's clock's hour, day of the week (0 for Sunday), day and month;
+  off, the game's clock goes on from that hour.
+- **Given** switch 7 on, **when** the player's clock's minute changes,
+  **then** the variables are written again.
+- **Given** a save older than the clock's source, switch 7 off, **when**
+  loaded, **then** the game's own clock; with switches 7 and 8 on, the
+  player's clock, the game's own time paused.
+
+Tests: `tests/studio/studio_clock_test.gd::test_a_new_game_runs_the_game_s_clock_from_midnight_on_day_1`,
+`tests/studio/studio_clock_test.gd::test_switch_7_takes_the_player_s_clock_and_back`,
+`tests/studio/studio_clock_test.gd::test_with_the_player_s_clock_each_minute_writes_it_again`,
+`tests/studio/studio_clock_test.gd::test_a_new_game_or_a_game_loaded_takes_its_switches_clock`
+
+### TIM-059 A script writing variable 10 or 11 sets the game's own clock
+
+- **Given** the game's own clock, **when** a script sets variable 10 to
+  12 and 11 to 30, **then** it is 12:30, and two minutes later variable
+  11 says 32; set back to 7:00, the calendar stays on its day.
+- **Given** a minute and a half gone, **when** the clock writes its
+  minute, **then** the half goes on: half a minute later, 0:02.
+
+Tests: `tests/studio/studio_clock_test.gd::test_a_script_writing_the_hour_sets_the_game_s_clock`,
+`tests/studio/studio_clock_test.gd::test_a_part_of_a_minute_goes_on_once_its_minute_is_written`
+
+### TIM-060 Past midnight, the game's calendar goes a day on as the reference's
+
+Variable 13 counts the days of the week 1 to 7, then 14 the weeks to
+0xFFFF; 16 the days of the month 1 to 28, then 15 the months 1 to 13.
+
+- **Given** 23:59, **when** a minute passes, **then** 0:00, day of the
+  week 2, day of the month 2; from the 7th day, the 28th and the 13th
+  month, the first of each and a week more; past week 0xFFFE, week 0;
+  from the 6th day and the 27th, the 7th and the 28th.
+
+Tests: `tests/studio/studio_clock_test.gd::test_past_midnight_the_game_s_calendar_goes_a_day_on`
+
+### TIM-061 Its switch 8 stops the time
+
+- **Given** 9:00 and switch 8 on, **when** five minutes pass, **then**
+  still 9:00; off, 9:05 five minutes later.
+- **Given** switch 8 on with the player's clock, **when** its minute
+  changes, **then** no variable written, no timed event turned on.
+
+Tests: `tests/studio/studio_clock_test.gd::test_switch_8_stops_the_time`,
+`tests/studio/studio_clock_test.gd::test_time_stopped_no_timed_event_turns_on`
+
+### TIM-062 A timed event due turns its local switch on, each minute and as the player arrives
+
+An event's timed event (`trigger_event_in`) is a time in the reference's
+`current_time` minutes and a letter. Each minute, and as the player
+arrives on a map, those of the map shown that are due turn their local
+switch on and are forgotten. `current_time` counts minute + hour × 60 +
+((day of the month − 1) mod 7) × 1440 + week × 10080, or the player's
+clock's minutes in its time zone with switch 7.
+
+- **Given** event 20 due now and event 19 in three minutes, **when** the
+  player arrives, **then** event 20's local switch C is on and its timed
+  event forgotten; event 19's B is on three minutes later, not before.
+
+Tests: `tests/studio/studio_clock_test.gd::test_a_timed_event_due_turns_its_local_switch_on_each_minute_or_on_arrival`,
+`tests/studio/studio_clock_test.gd::test_current_time_counts_as_the_reference`
+
+### TIM-063 `TJN.force_update_tone` shows the hour's tone at once, the player's clock read again
+
+- **Given** the game's own clock, **when** a script forces the tone,
+  **then** the next tone shows at once.
+- **Given** switch 7 on and variable 10 set to 99, **when** a script
+  forces the tone, **then** variable 10 is the player's clock's hour.
+
+Tests: `tests/studio/studio_clock_test.gd::test_force_update_tone_shows_the_tone_at_once_the_player_s_clock_read_again`
 
 ### TIM-027 A Studio map is outside when its zone lets the player fly from it and does not keep warps out
 

@@ -12,6 +12,10 @@
 class_name WgPokedexEntryScreen
 extends WgScreen
 
+## A kilogram in pounds, and a metre in inches, as the reference counts
+## them.
+const POUNDS_PER_KILOGRAM := 2.20462
+const INCHES_PER_METRE := 39.3701
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
 const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
@@ -48,9 +52,10 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_group("Texts")
 ## `{number}`, `{name}`.
 @export var title_text := "{number}  {name}"
-## `{weight}`, in kilograms, written as the language writes a number.
+## `{weight}` in kilograms, or `{pounds}`, written as the language writes
+## a number: the language's line chooses its unit.
 @export var weight_text := "wg.pokedex.weight"
-## `{height}`, in metres.
+## `{height}` in metres, or `{feet}` and `{inches}` (two figures).
 @export var height_text := "wg.pokedex.height"
 ## What the language writes between a number's units and its decimals.
 @export var decimal_text := "wg.decimal_point"
@@ -145,6 +150,33 @@ func number_text(value: float, decimals: int) -> String:
 	return written.replace(".", texts.label(decimal_text)) if decimals > 0 else written
 
 
+## The weight of `form` in `weight_text`: in kilograms, or in pounds
+## rounded up to the hundredth, each with `size_decimals` figures.
+func weight_words(form: WgSpeciesForm) -> String:
+	var pounds := ceilf(form.weight * POUNDS_PER_KILOGRAM * 100.0) / 100.0
+	return texts.label(
+		weight_text,
+		{
+			"weight": number_text(form.weight, size_decimals),
+			"pounds": number_text(pounds, size_decimals)
+		}
+	)
+
+
+## The height of `form` in `height_text`: in metres with `size_decimals`
+## figures, or in whole feet and inches, the inches cut down.
+func height_words(form: WgSpeciesForm) -> String:
+	var inches := int(form.height * INCHES_PER_METRE)
+	return texts.label(
+		height_text,
+		{
+			"height": number_text(form.height, size_decimals),
+			"feet": str(int(inches / 12.0)),
+			"inches": "%02d" % (inches % 12)
+		}
+	)
+
+
 ## Shows `shown` (`shown_row()`): its fields, and the engine's nodes.
 func _show_entry(shown: Dictionary) -> void:
 	var found := species.find(shown["species"])
@@ -169,22 +201,8 @@ func _show_entry(shown: Dictionary) -> void:
 		names.append(texts.label(type.name) if type != null else str(id))
 	_write(type_names, " / ".join(names) if caught else unknown_text)
 	var known := caught and form != null
-	_write(
-		weight_label,
-		(
-			texts.label(weight_text, {"weight": number_text(form.weight, size_decimals)})
-			if known
-			else unknown_text
-		)
-	)
-	_write(
-		height_label,
-		(
-			texts.label(height_text, {"height": number_text(form.height, size_decimals)})
-			if known
-			else unknown_text
-		)
-	)
+	_write(weight_label, weight_words(form) if known else unknown_text)
+	_write(height_label, height_words(form) if known else unknown_text)
 	var text := (
 		form.description if form != null and not form.description.is_empty() else found.description
 	)

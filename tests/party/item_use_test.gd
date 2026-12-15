@@ -88,6 +88,7 @@ func before_test() -> void:
 		&"rare_candy", "Rare Candy", &"level_increase", {"levels": 1, "friendship": 5}
 	)
 	candy.plural = "Rare Candies"
+	_item(&"exp_candy", "Exp. Candy", &"experience", {"experience": 400}).plural = "Exp. Candies"
 	_item(&"fire_stone", "Fire Stone", &"stone", {})
 
 
@@ -870,3 +871,79 @@ func test_rare_candies_ask_how_many_and_grow_as_many_levels() -> void:
 	var egg := _make(&"pichu")
 	egg.steps_left = 10
 	assert_array([(await _use_candies(&"rare_candy", egg, 1))[0], egg.level]).is_equal([0, 10])
+
+
+func test_exp_candies_ask_how_many_and_give_it_a_level_at_a_time_no_stats_shown() -> void:
+	var opened: Array[StringName] = []
+	var record := func(named: StringName, _screen: WgScreen) -> void: opened.append(named)
+	_world.screens.screen_opened.connect(record)
+	var pichu := _make(&"pichu")
+	var before := pichu.experience
+	_world.bag.add(&"exp_candy", 3)
+	assert_bool(_world.items.pokemon_use_of(_world.items.item(&"exp_candy"))["stays"]).is_true()
+	assert_array(await _use_candies(&"exp_candy", pichu, 1)).is_equal(
+		[
+			2,
+			[
+				"How many Exp. Candies would you like to use?",
+				"Pichu grew to Lv. 11!",
+				"Pichu grew to Lv. 12!"
+			]
+		]
+	)
+	# The stats not shown.
+	assert_array([pichu.level, pichu.experience - before, &"level_up" in opened]).is_equal(
+		[12, 800, false]
+	)
+	# Cancelled: none used.
+	assert_array(await _use_candies(&"exp_candy", pichu, null)).is_equal(
+		[0, ["How many Exp. Candies would you like to use?"]]
+	)
+	assert_int(pichu.experience - before).is_equal(800)
+
+
+func test_an_exp_candy_evolves_it_on_the_way_and_it_goes_on_growing() -> void:
+	var eevee := _make(&"eevee")
+	eevee.form_data().evolutions.append(
+		{"species": &"pichu", "form": 0, "conditions": [{"type": &"min_level", "value": 11}]}
+	)
+	_world.bag.add(&"exp_candy", 2)
+	assert_array(await _use_candies(&"exp_candy", eevee, 1)).is_equal(
+		[
+			2,
+			[
+				"How many Exp. Candies would you like to use?",
+				"Eevee grew to Lv. 11!",
+				"Pichu grew to Lv. 12!"
+			]
+		]
+	)
+	assert_array([eevee.species, eevee.level]).is_equal([&"pichu", 12])
+
+
+func test_an_exp_candy_works_below_the_limit_what_goes_past_it_lost() -> void:
+	var item := _world.items.item(&"exp_candy")
+	var can: Callable = _world.items.pokemon_use_of(item)["can"]
+	var pichu := _make(&"pichu")
+	var egg := _make(&"pichu")
+	egg.steps_left = 10
+	assert_array([can.call(item, pichu), can.call(item, egg)]).is_equal([true, false])
+	assert_int((await _use_candies(&"exp_candy", egg, 1))[0]).is_equal(0)
+	# 331 to the limit: one candy, not asked, the rest lost.
+	_world.pokemon.level_limit = 11
+	_world.bag.add(&"exp_candy", 5)
+	assert_array(await _use_candies(&"exp_candy", pichu, 3)).is_equal(
+		[1, ["Pichu grew to Lv. 11!"]]
+	)
+	(
+		assert_array(
+			[
+				pichu.level,
+				pichu.experience_to_limit(),
+				pichu.experience_to_next(),
+				can.call(item, pichu)
+			]
+		)
+		. is_equal([11, 0, 0, false])
+	)
+	assert_int((await _use_candies(&"exp_candy", pichu, 1))[0]).is_equal(0)

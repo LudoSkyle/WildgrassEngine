@@ -29,6 +29,7 @@ const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
+const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -339,6 +340,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.party.no_more_four": "100023:119",
 	"wg.party.no_more_five": "100023:120",
 	"wg.party.grew": "100022:128",
+	"wg.party.grew_by_experience": "100018:62",
 	"wg.level_up.hp": "100022:121",
 	"wg.level_up.attack": "100022:122",
 	"wg.level_up.defense": "100022:123",
@@ -402,6 +404,7 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
 	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
 	"wg.party.grew": {"PKNICK(0000)": "pokemon", "NUM3(0001)": "level"},
+	"wg.party.grew_by_experience": {"010C(0000)": "pokemon", "NUM3(0001)": "level"},
 	"wg.teach.learned": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
 	"wg.teach.wants": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
 	"wg.teach.forget": {"MOVE(0000)": "move"},
@@ -464,10 +467,13 @@ const LABEL_SINGULAR: Array[String] = [
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.
 const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
-## The labels whose line writes a number as `printf` does (`%.2f`): that
-## number is the placeholder given, the engine writing it.
-const LABEL_FORMATS: Dictionary[String, String] = {
-	"wg.pokedex.weight": "weight", "wg.pokedex.height": "height"
+## The labels whose line writes numbers as `printf` does (`%.2f`): a line
+## ending in its unit (any case) takes the metric placeholder, another the
+## imperial ones in order, as the reference tells them; the engine writes
+## them.
+const LABEL_FORMATS: Dictionary[String, Array] = {
+	"wg.pokedex.weight": ["kg", "weight", "pounds"],
+	"wg.pokedex.height": ["m", "height", "feet", "inches"]
 }
 ## The labels whose line the placeholder given follows, as the reference
 ## writes the number after it: "In Bag: 3", "In stock : 2".
@@ -509,6 +515,7 @@ var _gender_story: WeakRef
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
 var _follower_talk: _StudioFollowerTalk
+var _clock: _StudioClock
 
 ## The battles' placeholders (feature 33).
 var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
@@ -574,7 +581,8 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 ## Plugs the project into the engine's `services`: its configs as sources,
 ## its texts, its items, pockets, quests, species, types, moves, abilities,
 ## natures, ribbons, Pokédexes, wild groups and zones, its words for events'
-## scripts; its gender switch is the trainer's gender. Done once.
+## scripts; its gender switch is the trainer's gender; its clock's switches
+## and variables are the day and night's (`studio_clock.gd`). Done once.
 func install(services: WgServices) -> void:
 	if installed:
 		return
@@ -621,6 +629,9 @@ func install(services: WgServices) -> void:
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
 	_follower_talk = _StudioFollowerTalk.new(services.followers, services.events)
 	_hooks.add(&"interact", &"wildgrass_studio", _follower_talk.on_interact)
+	_clock = _StudioClock.new(
+		services.daytime, services.story, services.maps, services.events, services.save
+	)
 	services.items.add_source(_items.read, _items.ids)
 	services.quests.add_source(_quests.read_all)
 	services.species.add_source(_species.read_species, _species.species_ids)
@@ -947,7 +958,11 @@ func _label_codes(label: String, line: String) -> String:
 	if LABEL_NUMBERS.has(label):
 		said = _last_number.sub(said, "{%s}" % LABEL_NUMBERS[label])
 	if LABEL_FORMATS.has(label):
-		said = _printf.sub(said, "{%s}" % LABEL_FORMATS[label])
+		var formats: Array = LABEL_FORMATS[label]
+		var unit: String = formats[0]
+		var metric := line.to_lower().ends_with(unit)
+		for slot: String in [formats[1]] if metric else formats.slice(2):
+			said = _printf.sub(said, "{%s}" % slot)
 	if LABEL_COUNTS.has(label):
 		said = "%s {%s}" % [said.rstrip(" "), LABEL_COUNTS[label]]
 	if label in LABEL_ARTICLES:

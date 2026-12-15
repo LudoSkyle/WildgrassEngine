@@ -182,3 +182,40 @@ func test_the_shift_button_s_word_is_studio_s_line() -> void:
 		assert_str(_world.texts.label("wg.battle.shift.button")).is_equal(
 			["SHIFT", "DÉPLACER"][language]
 		)
+
+
+func test_three_trainers_challenge_in_studio_s_line_each_class_at_its_place() -> void:
+	_write(
+		100073,
+		{
+			0:
+			[
+				(
+					"You are challenged by [VAR 010E(0000)] [VAR TRNAME(0001)],"
+					+ " [VAR 010E(0001)] [VAR TRNAME(0002)] and [VAR 010E(0002)]"
+					+ " [VAR TRNAME(0003)]!"
+				),
+				"[VAR 019E(0000)], [VAR 019E(0001)] et [VAR 019E(0002)] veulent se battre !"
+			]
+		},
+		4
+	)
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {
+		"title": "Gamin",
+		"name": "Léo",
+		"other_title": "Fillette",
+		"other_name": "Mia",
+		"third_title": "Montagnard",
+		"third_name": "Hugo",
+	}
+	var expected := [
+		"You are challenged by Gamin Léo, Fillette Mia and Montagnard Hugo!",
+		"Gamin Léo, Fillette Mia et Montagnard Hugo veulent se battre !"
+	]
+	for language: int in 2:
+		_world.texts.language = ["en", "fr"][language]
+		assert_str(_world.texts.label("wg.battle.trainer.challenge.three", values)).is_equal(
+			expected[language]
+		)

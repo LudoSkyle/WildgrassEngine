@@ -89,3 +89,10 @@ func test_the_species_seen_are_counted_in_every_pokedex() -> void:
 	_world.pokedex.catch(&"rattata")
 	assert_bool(_world.holds("pokedex.pokemon_seen() == 3", null)).is_true()
 	assert_bool(_world.holds("pokedex.pokemon_seen() <= 2", null)).is_false()
+
+
+func test_the_species_caught_are_counted_and_set() -> void:
+	_world.pokedex.count_caught(&"latios")
+	assert_bool(_world.holds('pokedex.creature_caught_count(&"latios") == 1', null)).is_true()
+	await _world.run_script('pokedex.set_creature_caught_count(&"latios", 4)')
+	assert_int(_world.pokedex.times_caught(&"latios")).is_equal(4)

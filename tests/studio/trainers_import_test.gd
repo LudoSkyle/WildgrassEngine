@@ -386,3 +386,14 @@ func test_a_studio_project_read_in_place_gives_its_trainers_their_files_read_the
 	assert_int(john.picture.get_height()).is_equal(3)
 	assert_bool(john.has_meta(StudioTrainers.FILES)).is_false()
 	assert_array(_world.battles.trainers.ids()).contains([&"trainer_13"])
+
+
+func test_a_trainer_of_kind_three_fights_three_at_a_time_one_of_two_two() -> void:
+	_trainer(1, {"vsType": 3})
+	_trainer(2, {"vsType": 2})
+	_importer.write_trainers()
+	var three := load(_world.sandbox.root + "trainers/trainer_1.tres") as WgTrainer
+	var two := load(_world.sandbox.root + "trainers/trainer_2.tres") as WgTrainer
+	assert_array([three.triple, three.double, two.triple, two.double]).is_equal(
+		[true, false, false, true]
+	)

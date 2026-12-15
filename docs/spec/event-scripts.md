@@ -819,8 +819,8 @@ Tests: `tests/studio/events_test.gd::test_a_battle_background_is_the_engine_s_th
 `start_trainer_battle(13)` turns its event's local switch `A` off at
 once, puts 13 in variable 8 and `game_temp.battle_can_lose` false, and
 prepares the battle (SCR-060) against `trainer_13`, read from the
-variables as it starts (TRN-074). Once it ended, variables 8, 35 and 36
-are 0, `B` is on if it was won, then `game_temp.battle_proc` is called
+variables as it starts (TRN-074). Once it ended, variables 8 and 35 to
+38 are 0, `B` is on if it was won, then `game_temp.battle_proc` is called
 with the reference's number of how it ended (0 won, 1 fled or blown away,
 2 lost, -1 caught, 3 a wild foe that ran away, BTL-125) and forgotten.
 `bgm` is its music, else the trainer's; `disable` and `enable` name other
@@ -869,6 +869,18 @@ all where none is drawn.
 Tests: `tests/studio/battle_words_test.gd::test_two_trainers_fight_side_by_side`,
 `tests/studio/battle_words_test.gd::test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none`
 
+### SCR-077 In a Studio project, three trainers fight together, three at a time
+
+`start_triple_trainer_battle(3, 4, 7)` puts the third trainer in
+variable 37, as the reference's, the friend's variable 36 left as it is.
+
+- **Given** variable 38 at 5 and `start_triple_trainer_battle(3, 4, 7)`,
+  then the script reads variables 37 and 36, **when** played, **then**
+  `trainer_3`, `trainer_4` and `trainer_7` fight together, a triple; 37
+  was 7 and 36 was 0; variables 8 and 35 to 38 are 0 after.
+
+Tests: `tests/studio/battle_words_test.gd::test_three_trainers_fight_together_three_at_a_time_their_variables_0_after`
+
 ### SCR-063 In a Studio project, a wild battle word fights a species, two together, or a Pokémon made
 
 `call_battle_wild` is played once the script ends, `battle_can_lose`
@@ -908,14 +920,19 @@ Tests: `tests/studio/battle_words_test.gd::test_a_trainer_walks_up_its_eye_music
 
 `battle_info_of(1)` describes a battle against `trainer_1`, the player's
 party in `parties[0][0]`; `setup_start_battle(info)` plays it once the
-script ends, as the script left `game_temp`.
+script ends, as the script left `game_temp`. Its fourth number, as the
+reference's, is a third trainer: `battle_info_of(1, 2, 0, 3)`, a triple.
 
 - **Given** the party screen's team the second of two Pokémon, the
   description's party that team, its music `xy_trainer_battle` and
   `battle_can_lose` true, **when** played, **then** only that Pokémon
   fights for the player, the music plays and the battle may be lost.
+- **Given** `setup_start_battle(battle_info_of(1, 2, 0, 3))`, **when**
+  played, **then** `trainer_1`, `trainer_2` and `trainer_3` fight
+  together, a triple.
 
-Tests: `tests/studio/battle_words_test.gd::test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it`
+Tests: `tests/studio/battle_words_test.gd::test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it`,
+`tests/studio/battle_words_test.gd::test_a_battle_described_with_a_third_trainer_is_a_triple`
 
 Why: the reference's arena gives a battle the team the player chose
 (TRN-076).
@@ -932,15 +949,20 @@ victory_text, defeat_text)` describes a trainer (TRN-077):
 - `defeat_text`: what it says once it lost.
 
 Either text may name a line of Studio's files (`"17, 225 …"`).
-`info.max_level` caps the levels (TRN-078).
+`info.max_level` caps the levels (TRN-078). Trainers described one after
+another fight in Studio's places: the first, the second, then the third,
+the friend's place skipped.
 
 - **Given** a description of Marie, her Scizor holding its Mega stone,
   Mega Glasses in her bag, AI 4, money 255, and a cap of 32, **when** it is
   played, **then** her name, class and picture are shown. Her Scizor
   fights at 32 and Mega Evolves. Once the battle is won, her defeat text is
   said and the party is as before.
+- **Given** three trainers described, Ann, Bob and Cid, **when** played,
+  **then** the three fight together, a triple.
 
-Tests: `tests/studio/battle_words_test.gd::test_a_foe_described_by_hand_is_fought_capped_its_words_hers`
+Tests: `tests/studio/battle_words_test.gd::test_a_foe_described_by_hand_is_fought_capped_its_words_hers`,
+`tests/studio/battle_words_test.gd::test_three_foes_described_by_hand_fight_together_three_at_a_time`
 
 Why: the arena's Marie is described in her script, not in Studio's
 trainers.

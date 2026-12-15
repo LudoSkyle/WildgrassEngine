@@ -6,7 +6,7 @@ This page covers the Pokédex: what the player has seen and caught, regional Pok
 
 `Wildgrass.pokedex` (a `WgPokedexService`) records every species seen and caught, **form by form**, whatever Pokédex the player has. A Pokédex (`WgDex`) is only a list: the species of a region in its order, numbered from its `start`.
 
-- **Recorded by the engine:** a wild Pokémon met is seen, and each foe as it comes on the battle field (each of a trainer's Pokémon); a Pokémon received, caught or evolved is caught (so seen too), unless it is an egg; each foe knocked out in battle is counted defeated.
+- **Recorded by the engine:** a wild Pokémon met is seen, and each foe as it comes on the battle field (each of a trainer's Pokémon); a Pokémon received, caught or evolved is caught (so seen too), unless it is an egg; each foe knocked out in battle is counted defeated; each Pokémon taken in (party or box) or evolved into counts its species caught once more.
 - `national` is the engine's own Pokédex, every species by national number, unless you make one with that id.
 - The player's Pokédexes are a list (`dexes`), from the config at a new game; the screen shows one at a time (`dex`). Both are saved with what was seen (part `pokedex`).
 - A species out of the Pokédex shown counts nowhere in it, until a Pokédex that lists it is shown.
@@ -81,7 +81,7 @@ The Pokédexes' folder is the project setting *wildgrass/paths/dex*.
 | `quiet_moves` | moving makes no `cursor` sound | `false` |
 | `max_form` | the highest form the `forms` key offers | `29` |
 | `size_decimals` | figures after the point of weight and height | `1` |
-| `weight_text`, `height_text`, `decimal_text` | `wg.pokedex.weight` (`{weight}`), `wg.pokedex.height` (`{height}`), `wg.decimal_point` | |
+| `weight_text`, `height_text`, `decimal_text` | `wg.pokedex.weight` (`{weight}` in kilograms or `{pounds}`), `wg.pokedex.height` (`{height}` in metres, or `{feet}` and `{inches}`, two figures), `wg.decimal_point` | each language's line chooses its units: `Height: {feet}'{inches}"` |
 
 To draw them your way, inherit the scenes and override `_make_card()`, `_show_row(card, row)`, `_show_selected(card, selected)`, `_show_species(row)`, `_first_in_view(at, first)`, `_entry_args()` on the list, `_show_entry(row)` on the entry; `rows()` gives each row's `{species, form, number, seen, caught}`. Then set *wildgrass/screens/pokedex* to your scene (see [Replace a screen](Replace-a-screen)).
 
@@ -94,6 +94,7 @@ To draw them your way, inherit the scenes and override `_make_card()`, `_show_ro
 | `forms_seen(id)`, `forms_caught(id)` | the forms, sorted |
 | `forget(id)` | as never seen |
 | `defeat(id)`, `defeated(id)` | how many of that species the player knocked out |
+| `count_caught(id)`, `times_caught(id)`, `set_times_caught(id, count)` | how many of that species the player caught (taken in or evolved into, never an egg); the party counts them |
 | `seen_count(id := dex)`, `caught_count(id := dex)` | species of that Pokédex seen, caught |
 | `entries(id := dex)` | each `{species, form, number}`, in order; an unknown species skipped, logged once |
 | `number_of(species, id := dex)` | its number in that Pokédex; 0 if not listed |

@@ -17,8 +17,8 @@ fonts, windowskins and the message box are on the Studio look's page.
 ### SSC-001 Studio's screens crossfade in 16 ticks; its menu takes them back in 8
 
 The bag, the move to forget, naming, the options, the party, the
-Pokédex's list, saving, loading, the summary, the trainer card, the shop
-and the battle: 16. Not the level-up window, the Pokédex's entry, the
+Pokédex's list, saving, loading, the summary, the trainer card, the shop,
+the shortcuts and the battle: 16. Not the level-up window, the Pokédex's entry, the
 evolution, nor the menu, which slides.
 
 - **Given** each of Studio's screens, **then** its crossfade is 16 ticks, or
@@ -238,6 +238,25 @@ Tests: `tests/studio/bag_look_test.gd::test_an_item_s_choices_in_button_windows_
 Tests: `tests/studio/bag_look_test.gd::test_opened_by_name_alone_it_is_the_engine_s_bag_drawn_as_studio_s`,
 `tests/studio/bag_look_test.gd::test_a_game_that_never_declared_the_look_gets_it_declared`
 
+### SSC-115 The shortcuts: a row per key over the map blurred, up the highest, the quit key alone
+
+Each row a `shop/button_list` centred, up at y 60, then 98, 136 and 174:
+the item's icon at (3, 2), its name centred in (37, 8), 92 wide, in
+colour 10, `ｘ` and the count held right in (130, 8), 38 wide, in colour 0,
+for any item registered; the key's picture at (168, 9). A key with no
+item says Studio's item 0, without icon or count. A click on a row uses
+its item; on the quit key, closes.
+
+- **Given** 3 Potions on left, **when** the shortcuts open, **then** the
+  left row at (71, 98) shows the Potion's icon, "Potion" centred, "ｘ3";
+  up, with none, says "None".
+- **Given** the Bicycle on right, **when** its row is clicked, **then** it
+  is used and the screen closes.
+
+Tests: `tests/studio/shortcuts_look_test.gd::test_a_row_per_key_up_the_highest_centred_each_with_its_key_s_picture`,
+`tests/studio/shortcuts_look_test.gd::test_a_key_s_item_its_icon_its_name_centred_in_colour_10_its_count_after_an_x`,
+`tests/studio/shortcuts_look_test.gd::test_a_click_on_a_row_uses_its_item_and_on_the_quit_key_closes`
+
 ## Built as the game starts
 
 ### SSC-021 Each screen's look is built as the game starts, its first opening reading nothing
@@ -249,7 +268,8 @@ Tests: `tests/studio/bag_look_test.gd::test_its_look_is_built_as_the_game_starts
 `tests/studio/party_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/summary_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/options_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
-`tests/studio/trainer_card_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`
+`tests/studio/trainer_card_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/shortcuts_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`
 
 Why: the reference reads its pictures at a screen's first opening; the
 bag opened first in 19 to 25 ms, now 6 to 10 ms, as the next ones.

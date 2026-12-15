@@ -287,6 +287,21 @@ func gain_experience(amount: int) -> Array[Dictionary]:
 	return grown
 
 
+## The experience it lacks for the next level; 0 at the level limit or not
+## bound.
+func experience_to_next() -> int:
+	if not _bound() or level >= maker.level_limit:
+		return 0
+	return maxi(WgExperience.total(_curve(), level + 1) - experience, 0)
+
+
+## The experience it lacks to reach the level limit; 0 there or not bound.
+func experience_to_limit() -> int:
+	if not _bound():
+		return 0
+	return maxi(WgExperience.total(_curve(), maker.level_limit) - experience, 0)
+
+
 ## How far its experience is from its level's to the next's, 0 to 1 (1 at
 ## the level limit).
 func experience_share() -> float:

@@ -280,3 +280,15 @@ func test_a_text_s_party_placeholder_is_a_pokemon_s_name_empty_without_one() -> 
 		. is_equal("Zap, Eevee; [] [] []")
 	)
 	assert_array(_world.logged).is_empty()
+
+
+func test_each_pokemon_taken_in_counts_its_species_caught_an_egg_not() -> void:
+	_world.party.add(_made(&"eevee"))
+	_world.party.add(_made(&"eevee"))
+	var egg := _made(&"ralts")
+	egg.steps_left = 10
+	_world.party.add(egg)
+	(
+		assert_array([_world.pokedex.times_caught(&"eevee"), _world.pokedex.times_caught(&"ralts")])
+		. is_equal([2, 0])
+	)

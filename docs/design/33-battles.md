@@ -7,15 +7,13 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 - **The Nuzlocke graveyard's screen**: the reference's Hall of Fame shows
   the Pokémon the mode buried; the engine keeps them, with no Hall of
   Fame to show them.
-- **Triple battles** (three against three). The reference plays them:
-  - A trainer whose battle kind is three, or three trainers on the foe's
-    side, makes a triple; its scripts start one with a third trainer, and
-    a second ally beside the player (variables 37 and 38, read with 8, 35
-    and 36 by its trainer battle command).
-  - Today a triple is played in code (`setup.triple`, BTL-128) and on
-    the screen (BTL-130): a third trainer or a second ally is not read,
-    an encounter brings two at most, and an imported trainer of kind
-    three fights one at a time.
+- **A second ally in a triple**: the reference's scripts put a second
+  trainer beside the player (variable 38, `start_triple_trainer_battle_with_friend`),
+  its Pokémon in the third place, its picture beside the first ally's,
+  and a wild encounter beside two allies brings three. The engine has
+  one ally at most (TRN-061); variable 38 is not read.
+- **Hordes**: the reference puts a group's five on the foe's side, three
+  at a time on the field; the engine brings its first three (BTL-132).
 
 ## Waiting on moves and effects of other features
 
