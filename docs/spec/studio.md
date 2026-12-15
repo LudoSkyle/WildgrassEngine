@@ -1241,7 +1241,7 @@ nothing.
 Tests: `tests/studio/climb_words_test.gd::test_the_player_climbs_up_or_down_at_the_reference_s_speed_5_another_character_never`,
 `tests/studio/climb_words_test.gd::test_on_a_bike_it_climbs_at_the_climb_s_pace_then_rides_on`,
 `tests/studio/climb_words_test.gd::test_leaving_keeps_the_script_s_shadow_and_without_a_climb_changes_nothing`,
-`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_sheets`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_and_fishing_sheets`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
 
 ### STU-141 `gm.system_tag_here` reads a cell's system tag from the map's origin
@@ -1264,6 +1264,37 @@ character shows nothing.
   then on a number, **then** one shows, on the player's cell.
 
 Tests: `tests/studio/climb_words_test.gd::test_a_particle_plays_on_the_character_s_cell`
+
+### STU-143 The player fishes as the reference's fishing states
+
+`gp.enter_in_fishing_state` holds the player's look's `fish` (`surf_fish`
+while it surfs; Studio's `_fish` and `_surf_fish` sheets) and plays its
+drawings 0, 1, 2, 3, one each 6 frames of 60 a second, the last held. On
+foot, the player gets off its bike and stands 8 of Studio's screen units
+lower (`offset_screen_y`, a quarter of a cell); surfing, it floats as it
+is. `leave_fishing_state` plays 3, 2, 1, 0, one each 6 frames, then lets
+the state go, back to its walk's or its surf's (the bike stays put away),
+and stands the player at its cell (`offset_screen_y` 0), as the
+reference's. A map change meanwhile changes nothing; a new game lets the
+pose go and stands the player at its cell. On another character they do
+nothing; leaving without fishing changes nothing.
+
+- **Given** the player on foot, **when** a script fishes, **then** `fish`,
+  4 px lower, its drawings 0, 1, 2, 3 at ticks 0, 6, 12, 18, 3 kept;
+  left, 3, 2, 1, 0 at ticks 0, 6, 12, 18, then at tick 24 the walk, at
+  its cell.
+- **Given** the player surfing or on the bike, **when** it fishes and
+  leaves, **then** `surf_fish` then the surf; off the bike, then the walk.
+- **Given** a look set from `hero`, **then** `hero_m_fish` and
+  `hero_m_surf_fish` are its `fish` and `surf_fish`.
+
+Tests: `tests/studio/fishing_words_test.gd::test_on_foot_it_fishes_lower_its_drawings_0_to_3_each_6_frames_the_last_held`,
+`tests/studio/fishing_words_test.gd::test_surfing_it_fishes_on_its_surf_fish_sheet_where_it_floats_then_surfs_on`,
+`tests/studio/fishing_words_test.gd::test_on_a_bike_it_gets_off_to_fish_and_leaving_walks_on`,
+`tests/studio/fishing_words_test.gd::test_another_character_never_fishes_and_leaving_unfished_changes_nothing`,
+`tests/studio/fishing_words_test.gd::test_a_new_game_mid_pose_lets_it_go_and_stands_the_player_at_its_cell`,
+`tests/studio/fishing_words_test.gd::test_a_map_change_mid_pose_keeps_it_and_the_leave_still_stands_it_up`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_and_fishing_sheets`
 
 ### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
 
@@ -2019,3 +2050,29 @@ marker of that name off the cell (MVE-105).
 
 Tests: `tests/studio/world_map_words_test.gd::test_env_puts_a_script_s_markers_and_takes_them_off`
 
+
+## Studio's quest book
+
+### STU-170 `quest_book` opens the quest book, the script waiting until it closes, then two frames
+
+As the reference's `quest_book` (`livre_quetes`, `quest_ui`): the quest
+book (SCR-088), the list then waiting two frames. Without screens, it is
+reported unsupported.
+
+- **Given** a script `await quest_book()`, **when** it runs, **then** the
+  book is open and the script waits; closed, the script ends and the list
+  waits 2/60 s.
+
+Tests: `tests/studio/quest_book_words_test.gd::test_quest_book_opens_the_book_the_list_waiting_until_it_closes_then_two_frames`
+
+### STU-171 A Studio quest's goals name whom to speak to or beat, and its own goals say Studio's text
+
+The import keeps the character's name written in a `speak_to` or
+`beat_npc` goal as its `name`, and a `custom` goal's line as its `text`,
+Studio's text of quests' goals (100070) at the number it gives.
+
+- **Given** quest 0's goal to speak to Malo and quest 2's own goal 1,
+  **when** the book says them, **then** "Speak to Malo" and Studio's line
+  1, "Ring the bell".
+
+Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`

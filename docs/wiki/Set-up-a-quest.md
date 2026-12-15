@@ -91,12 +91,38 @@ Any other kind (`speak_to`, `beat_npc`, `custom`…) is yours: `complete(id, ind
 | `forget(id)` | as never started |
 | `claim(id)` | gives the earnings once; nothing is given while one would not fit (a full bag, a full party) |
 | `is_active`, `is_finished`, `is_failed`, `is_claimed`, `progress`, `is_done`, `is_revealed` | what the game asks |
+| `in_state(state)` | the quests `ACTIVE`, `FINISHED` or `FAILED`, in the order they came to it (started, finished, failed); kept in the save |
 | `register(quest)`, `add_source(callable)`, `ids()`, `quest(id)` | quests made in code, every quest known |
 | `add_earning(kind, giver, check)` | a kind of earning of your own |
 
-Signals `started`, `objective_done`, `finished`, `failed`, `forgotten`: draw your own quest book from them. The hook `quest_match` filters what a recorded target matches (see [Hook into the engine](Hook-into-the-engine)).
+Signals `started`, `objective_done`, `finished`, `failed`, `forgotten`: what changes, for your own screens. The hook `quest_match` filters what a recorded target matches (see [Hook into the engine](Hook-into-the-engine)).
 
-`WgQuestsService.pokemon_meets(pokemon, conditions)` says whether a Pokémon meets an objective's `conditions`, for a quest book of yours.
+`WgQuestsService.pokemon_meets(pokemon, conditions)` says whether a Pokémon meets an objective's `conditions`.
+
+## The quest book
+
+The screen `quests` (a `WgQuestBookScreen`) shows the player's quests in four categories: main, side, finished, failed. Open it with `Wildgrass.screens.open(&"quests")`; in a Studio project, a script's `quest_book` opens it.
+
+| Key | Folded | Unfolded |
+|---|---|---|
+| left, right | the previous or next category, never round | the earnings' previous or next page, round, past four |
+| up, down | the list moves under the quest chosen, always first | the goals' lines move, four in view |
+| confirm | unfolds the quest chosen | — |
+| view key (`view_action`, Tab) | — | turns the part shown: description, earnings, goals |
+| cancel | closes, with the `cancel` sound | folds |
+
+No other key makes a sound. The first goal still to do shows under every part; a goal done is marked `✓`.
+
+Each goal says its line: its own `text` if it has one (a text or a key), else its kind's, `wg.quests.goal.<kind>`, with `{name}`, `{amount}` and `{found}`. A `speak_to` or `beat_npc` goal says its `name` (the character's), else its target. For a kind of your own, give the key `wg.quests.goal.<your kind>` in your translations.
+
+```gdscript
+var goal := WgQuestObjective.new()
+goal.kind = &"speak_to"
+goal.target = "elder"
+goal.name = "the Elder"   # "Speak to the Elder"
+```
+
+The earnings show their icon, name and count: money (`wg.quests.money`, the screen's `money_icon`), an item, a Pokémon or an egg. To draw the book your way, extend it (`_make_card()`, `_show_category()`, `_show_list()`, `_show_unfolded()`, `_show_view()`) and see [Replace a screen](Replace-a-screen).
 
 ## The banner
 

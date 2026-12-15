@@ -54,6 +54,16 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 
    The look needs a sheet for that state (`climb_up` in `boy` and `girl`); without one it shows the `walk` sheet.
 
+   A pose plays its drawings and lets go once they end, as the player fishing:
+
+   ```gdscript
+   Wildgrass.player_look.hold(&"fish")
+   Wildgrass.player_look.play([0, 1, 2, 3], 6, true)  # a drawing each 6 ticks, the last kept
+   # … the bite …
+   Wildgrass.player_look.play([3, 2, 1, 0, 0], 6)
+   Wildgrass.player_look.release(true, func() -> void: print("back on its feet"))
+   ```
+
 ## The look in code
 
 | Call or field | Does |
@@ -61,7 +71,8 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 | `set_look(look)` | shows `look` from now (null: the scene's own sheet); a sheet a scene set goes |
 | `show_graphic(sheet)` | shows `sheet` (null: nothing) until a look is set or, with a look, the state changes |
 | `hold(state, pace)` | shows `state` over every other until `release()`; `pace` above 0: the player's steps at it, over its ride's |
-| `release()` | lets the held state go; nothing if none is held |
+| `release(after_sheet, then)` | lets the held state go, then calls `then`; `after_sheet`: once the drawings playing end. A `hold()` meanwhile, a new game or a load calls it off, `then` never called |
+| `play(columns, ticks, hold_last)` | plays those drawings of the held state's sheet, `ticks` of 60 a second each; `hold_last`: the last kept while the player stands. Nothing without a held state and a sheet for it |
 | `look`, `graphic`, `graphic_set`, `held` | the look; the sheet set and whether one is; the state held, empty for none |
 | `apply()` | shows now the sheet it should |
 | `WgPlayerLook.sheet(girl, state)` | the sheet of a state; a `_stop` state with none, its ride's; else the `walk` one |

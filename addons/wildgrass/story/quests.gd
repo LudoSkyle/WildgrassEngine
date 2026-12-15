@@ -33,7 +33,8 @@ var _sources: Array[Callable] = []
 var _quests: Dictionary[StringName, WgQuest] = {}
 var _givers: Dictionary[StringName, Callable] = {}
 var _checks: Dictionary[StringName, Callable] = {}
-## Id -> {"state", "progress": Array[int], "revealed": Array[bool], "claimed"}.
+## Id -> {"state", "progress": Array[int], "revealed": Array[bool], "claimed"};
+## each quest moved to the end as its state changes (`in_state()`).
 var _progress: Dictionary[StringName, Dictionary] = {}
 
 
@@ -92,6 +93,7 @@ func start(id: StringName) -> bool:
 	for objective in found.objectives:
 		revealed.append(not objective.hidden)
 		counted.append(0)
+	_progress.erase(id)
 	_progress[id] = {"state": ACTIVE, "progress": counted, "revealed": revealed, "claimed": false}
 	started.emit(id)
 	_check_finished(id)
@@ -140,9 +142,21 @@ func reveal(id: StringName, index: int) -> void:
 func fail(id: StringName) -> bool:
 	if not is_active(id):
 		return false
-	_progress[id]["state"] = FAILED
+	_set_state(id, FAILED)
 	failed.emit(id)
 	return true
+
+
+## The quests in `state` (`ACTIVE`, `FINISHED`, `FAILED`), as the reference
+## lists them: in the order they came to it, started, finished or failed. A
+## save made before that order was kept lists them in the order started.
+func in_state(state: String) -> Array[StringName]:
+	_read_all()
+	var listed: Array[StringName] = []
+	for id: StringName in _progress:
+		if _progress[id]["state"] == state and _quests.has(id):
+			listed.append(id)
+	return listed
 
 
 func is_active(id: StringName) -> bool:
@@ -291,13 +305,21 @@ func _count(id: StringName, index: int, amount: int) -> void:
 	_check_finished(id)
 
 
+## Moves quest `id` to the end of the order, in `state`.
+func _set_state(id: StringName, state: String) -> void:
+	var entry: Dictionary = _progress[id]
+	_progress.erase(id)
+	entry["state"] = state
+	_progress[id] = entry
+
+
 func _check_finished(id: StringName) -> void:
 	if not is_active(id):
 		return
 	for index in _quests[id].objectives.size():
 		if not is_done(id, index):
 			return
-	_progress[id]["state"] = FINISHED
+	_set_state(id, FINISHED)
 	finished.emit(id)
 
 
