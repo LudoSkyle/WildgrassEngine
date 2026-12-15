@@ -1330,3 +1330,19 @@ the main games, from Generation VIII on, its allies' too (Bulbapedia and
 Poképédia saying so with the generation; the fandom wiki's page gives the
 earlier user alone with no generation).
 
+
+### MOV-122 Moongeist Beam and Sunsteel Strike ignore their target's ability
+
+`BREAKING_MOVES` of `battle.gd`: while one is played, its user breaks the
+mold (`battle_abilities.gd`'s `breaks_the_mold`) with no banner, as a
+Mold Breaker; `mold_breaking_user` is null again once it is played.
+
+- **Given** a full-HP Sturdy, **when** Sunsteel Strike would knock it out,
+  **then** it faints; from Iron Head, it endures the hit at 1 HP.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_sunsteel_strike_ignores_its_target_s_ability`
+
+Why: Better than the reference: its Moongeist Beam and Sunsteel Strike
+are plain damaging moves; the main games, they ignore the target's ability
+as Mold Breaker does (Bulbapedia, Poképédia and the Pokémon fandom wiki
+saying so).

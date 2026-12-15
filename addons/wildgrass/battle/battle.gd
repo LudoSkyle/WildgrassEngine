@@ -32,6 +32,9 @@ const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 
+## The moves that ignore their targets' abilities, as Mold Breaker
+## (Moongeist Beam, Sunsteel Strike), as the main games.
+const BREAKING_MOVES: Array[StringName] = [&"moongeist_beam", &"sunsteel_strike"]
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
 	&"sleep": _Sleep,
@@ -127,6 +130,9 @@ var mega_used: Array[StringName] = []
 ## The blows of the move being played, for the battle's script (step 11):
 ## `{target, critical, effectiveness}` each.
 var blows: Array[Dictionary] = []
+## The user of the move being played when that move ignores its targets'
+## abilities (`BREAKING_MOVES`), as the main games; null otherwise.
+var mold_breaking_user: WgBattler
 
 ## The choice of each of the player's Pokémon this turn, in the order
 ## made; after a failed escape or a ball, those not chosen yet do nothing.
@@ -720,8 +726,10 @@ func use_move(
 		return
 	var played := _BattleField.played(self, procedure, user, move, targets)
 	_spread = targets.size() > 1
+	mold_breaking_user = user if played.id in BREAKING_MOVES else null
 	var reached := procedure.proceed(self, user, played, targets)
 	_spread = false
+	mold_breaking_user = null
 	user.remember(move, turn, reached)
 	# Gone through: the screen's bars go (step 8, the reference's).
 	if reached:
