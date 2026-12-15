@@ -43,12 +43,13 @@ const TITLES := "titles/"
 ## Studio's player walks at RPG Maker's speed 3 and runs at speed 4 (cells a
 ## second: 60 × 2^speed / 128); a character's drawings change every
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
-## each speed as the cadence. Jumps stay the engine's.
-## On the map, its X opens the menu (`_StudioKeys.MENU`, with Escape) and
-## its B held runs.
+## each speed as the cadence. Jumps stay the engine's; a jump lands in its
+## `dust` particle. On the map, its X opens the menu (`_StudioKeys.MENU`,
+## with Escape) and its B held runs.
 const MOVEMENT := {
 	"walk_pace": 3.75,
 	"run_pace": 7.5,
+	"landing_particle": "dust",
 	"actions": {"menu": "menu", "run": "ui_cancel"},
 	"cadence":
 	[
@@ -63,6 +64,9 @@ const MOVEMENT := {
 ## The reference's Pokédex: the list opening on the species seen, the
 ## menu's entry shown while its switch 100 is on.
 const POKEDEX := {"seen_only": true, "condition": "switch_100"}
+## Variable 9 names the terrain whose particles are read where the ground
+## names none, before terrain 0's.
+const PARTICLES := {"set_value": "variable_9", "set_format": "terrain_%d"}
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
@@ -617,6 +621,7 @@ func install(services: WgServices) -> void:
 	)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
+	_config.add_source(&"particles", func() -> Dictionary: return PARTICLES.duplicate(true))
 	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)

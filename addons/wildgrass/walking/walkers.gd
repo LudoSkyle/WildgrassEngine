@@ -9,6 +9,11 @@ extends RefCounted
 signal walker_left(walker: WgWalker, cell: Vector2i, direction: Vector2i, running: bool)
 ## A walker's step is halfway into `cell`: it is in it now.
 signal walker_entered(walker: WgWalker, cell: Vector2i)
+## A walker comes to `cell`, `how`: `&"step"`, a step (or a slide) starts
+## toward it; `&"jump"`, a jump starts toward it; `&"landed"`, a jump ended
+## on it; `&"placed"`, it was put there at once (`place_at()`, the
+## traveller's arrival).
+signal walker_moved(walker: WgWalker, cell: Vector2i, how: StringName)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")

@@ -56,6 +56,9 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 @export var prints := true
 ## Rustles the tall grass it walks into.
 @export var rustles := true
+## Shows the particles of the ground it comes onto (tile data
+## `step_particle`) and the dust of its landings.
+@export var ground_particles := true
 ## Its walk plays all the time, standing too, at the same cadence whatever its
 ## pace, as Pokémon do on the map; still while it slides.
 @export var always_stepping := false
@@ -458,6 +461,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	if is_jumping and _shadow != null and shadow_shown and not swims:
 		_shadow.show()
 	step_started.emit(_cell, landing)
+	walkers.walker_moved.emit(self, landing, &"jump" if is_jumping else &"step")
 	return true
 
 
@@ -481,6 +485,7 @@ func _finish_step() -> void:
 	var counted := not is_jumping and not is_sliding
 	# A hop in place is no move: nothing on its cell reacts again.
 	var moved := _to_cell != _cell
+	var landed := is_jumping
 	_cell = _to_cell
 	level = _to_level
 	_place_z()
@@ -498,6 +503,8 @@ func _finish_step() -> void:
 	):
 		is_sliding = false
 	step_finished.emit(_cell)
+	if landed:
+		walkers.walker_moved.emit(self, _cell, &"landed")
 	if _is_traveller() and moved:
 		_crossing = true
 		walkers.maps.cross()
@@ -562,6 +569,7 @@ func place_at(at: Vector2i, on_level := level, direction := Vector2i.ZERO) -> vo
 	if direction != Vector2i.ZERO:
 		_face(direction)
 	placed.emit(_cell)
+	walkers.walker_moved.emit(self, _cell, &"placed")
 
 
 ## Its `z_index`: `ON_TOP_Z` on top, else twice its level, one less below
@@ -588,6 +596,7 @@ func _on_traveller_arrived(direction: Vector2i, _point: Node2D) -> void:
 		return
 	_settle()
 	_face(direction)
+	walkers.walker_moved.emit(self, _cell, &"placed")
 
 
 func _on_map_changed(_map: WgMap) -> void:
@@ -643,6 +652,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 	if _shadow != null and shadow_shown and not swims:
 		_shadow.show()
 	step_started.emit(_cell, landing)
+	walkers.walker_moved.emit(self, landing, &"jump")
 	return true
 
 

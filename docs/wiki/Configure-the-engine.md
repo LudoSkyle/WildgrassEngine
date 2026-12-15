@@ -102,6 +102,7 @@ screens/title="res://screens/title_screen.tscn"
 | `weather` | `WgWeatherConfig` | [Add weather](Add-weather) |
 | `footprints` | `WgFootprintsConfig` | [Add life to a map](Add-life-to-a-map) |
 | `reflections` | `WgReflectionsConfig` | [Add life to a map](Add-life-to-a-map) |
+| `particles` | `WgParticlesConfig` | [Show an emotion](Show-an-emotion) |
 | `pokemon` | `WgPokemonConfig` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `party` | `WgPartyConfig` | [Give the player a Pokémon](Give-the-player-a-Pokemon) |
 | `boxes` | `WgBoxesConfig` | [Store Pokémon in boxes](Store-Pokemon-in-boxes) |

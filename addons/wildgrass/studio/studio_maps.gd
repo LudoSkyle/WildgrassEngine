@@ -15,6 +15,7 @@ const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_even
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 ## The engine's cell, and Studio's tiles: 16 px pictures drawn doubled.
 const CELL := _StudioTiled.CELL
 ## The scene nodes of the special layers, in tree order: the last is read
@@ -26,8 +27,6 @@ const SPECIAL_NODES: Dictionary[String, String] = {
 	"systemtags_bridge1": "SystemTagsBridge1",
 	"systemtags_bridge2": "SystemTagsBridge2",
 }
-## A system tag is this plus its tile in `systemtags.tsx`.
-const TAG_BASE := 384
 ## The passage bits: each blocks a side, both ways.
 const BLOCKS: Dictionary[int, Vector2i] = {
 	0x01: Vector2i.DOWN, 0x02: Vector2i.LEFT, 0x04: Vector2i.RIGHT, 0x08: Vector2i.UP
@@ -42,140 +41,9 @@ const FLIP_V := 4
 const FLIP_D := 2
 
 ## System tags by number: their name, given as data `system_tag`.
-const TAG_NAMES: Dictionary[int, String] = {
-	384: "empty",
-	385: "ice",
-	386: "wet_sand",
-	387: "waterfall",
-	388: "headbutt",
-	389: "grass",
-	390: "tall_grass",
-	391: "cave",
-	392: "jump_right",
-	393: "rapids_left",
-	394: "rapids_down",
-	395: "rapids_up",
-	396: "rapids_right",
-	397: "mountain",
-	398: "sand",
-	399: "pond",
-	400: "jump_left",
-	401: "stop_slide",
-	402: "bridge_up_down",
-	403: "puddle",
-	404: "bridge_left_right",
-	405: "sea",
-	406: "under_water",
-	407: "snow",
-	408: "jump_down",
-	409: "cracked_soil",
-	410: "hole",
-	411: "acro_bike_up_down",
-	412: "acro_bike_left_right",
-	413: "mach_bike",
-	414: "acro_bike",
-	415: "slopes_left",
-	416: "jump_up",
-	417: "stairs_left",
-	418: "stairs_down",
-	419: "stairs_up",
-	420: "stairs_right",
-	421: "swamp_border",
-	422: "deep_swamp",
-	423: "slopes_right",
-	424: "height_0",
-	425: "height_1",
-	426: "height_2",
-	427: "height_3",
-	428: "height_4",
-	429: "height_5",
-	430: "height_6",
-	431: "road",
-	432: "rocket_left",
-	433: "rocket_down",
-	434: "rocket_up",
-	435: "rocket_right",
-	436: "rocket_rotating_left",
-	437: "rocket_rotating_down",
-	438: "rocket_rotating_up",
-	439: "rocket_rotating_right",
-	445: "whirlpool",
-	446: "rock_climb",
-}
-## The tags an encounter group names, as the Studio layer names them; every
-## other tag is regular ground (`WgEncounterTable.GROUND`), as the
-## reference's.
-const ENCOUNTERS: Dictionary[int, String] = {
-	385: "ice",
-	388: "headbutt",
-	389: "grass",
-	390: "tall_grass",
-	391: "cave",
-	397: "mountain",
-	398: "sand",
-	399: "pond",
-	403: "puddle",
-	405: "ocean",
-	406: "under_water",
-	407: "snow",
-}
-const JUMPS: Dictionary[int, Vector2i] = {
-	392: Vector2i.RIGHT, 400: Vector2i.LEFT, 408: Vector2i.DOWN, 416: Vector2i.UP
-}
-## Water (feature 36): the pond, the sea, under water, the rapids, the
-## waterfall and the whirlpool; a swimmer's, a wall to a walker.
-const WATER: Array[int] = [399, 405, 406, 393, 394, 395, 396, 387, 445]
-## The water whose cell runs its own common event when a swimmer walks into
-## it (the `ride` config's `water_events`).
-const WATER_EVENTS: Dictionary[int, String] = {387: "waterfall", 445: "whirlpool"}
-## The rapids: the way their current pushes a walker.
-const CURRENTS: Dictionary[int, Vector2i] = {
-	393: Vector2i.LEFT, 394: Vector2i.DOWN, 395: Vector2i.UP, 396: Vector2i.RIGHT
-}
-## The bikes (feature 36): the taller grass and both swamps no bike enters;
-## the Mach Bike's slope, its way down down; the cracked floor, turning
-## into the hole once stepped on, and the hole.
-const NO_BIKE: Array[int] = [390, 421, 422]
-const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
-const CRACKS: Dictionary[int, int] = {409: 410}
-const HOLE := 410
-## A bridge's deck: crossed up and down, or left and right.
-const BRIDGES: Array[int] = [402, 404]
-## The Acro Bike's rails, by their axis: decks above the ground ridden on a
-## bike; and its hop spot.
-const RAILS: Dictionary[int, Vector2i] = {411: Vector2i(0, 1), 412: Vector2i(1, 0)}
-const HOP := 414
-## The height tags; from height 2 up, a walker on them stands above the
-## ground, as at a bridge's end.
-const HEIGHT_0 := 424
-const HEIGHT_6 := 430
-## The engine's level of a bridge's deck.
-const DECK := 1
+const TAG_NAMES := _StudioTileData.TAG_NAMES
 ## The key of an animated tileset's own source, after its file name.
 const ANIMATED := "#animated"
-## The data layers the TileSet carries, and their type.
-const DATA: Dictionary[String, int] = {
-	"covers": TYPE_BOOL,
-	"ice": TYPE_BOOL,
-	"jump": TYPE_VECTOR2I,
-	"encounter": TYPE_STRING,
-	"system_tag": TYPE_STRING,
-	"terrain_tag": TYPE_INT,
-	"bush": TYPE_BOOL,
-	"counter": TYPE_BOOL,
-	"floor": TYPE_INT,
-	"ramp": TYPE_BOOL,
-	"encounter_area": TYPE_INT,
-	"water": TYPE_BOOL,
-	"water_event": TYPE_STRING,
-	"current": TYPE_VECTOR2I,
-	"no_bike": TYPE_BOOL,
-	"slope": TYPE_VECTOR2I,
-	"cracks_to": TYPE_VECTOR2I,
-	"hole": TYPE_BOOL,
-	"hop": TYPE_BOOL,
-	"rail": TYPE_VECTOR2I,
-}
 
 ## Problems met, each a line: a map or a tileset missing, a layer unread.
 var problems: Array[String] = []
@@ -458,19 +326,25 @@ func tile_set() -> TileSet:
 		# hold a copy.
 		_tile_set.take_over_path(path)
 	# The data layers, those a TileSet saved by an older importer lacks too.
-	for data: String in DATA:
+	for data: String in _StudioTileData.DATA:
 		if _tile_set.get_custom_data_layer_by_name(data) == -1:
 			_tile_set.add_custom_data_layer()
 			var at := _tile_set.get_custom_data_layers_count() - 1
 			_tile_set.set_custom_data_layer_name(at, data)
-			_tile_set.set_custom_data_layer_type(at, DATA[data])
+			_tile_set.set_custom_data_layer_type(at, _StudioTileData.DATA[data])
 	var known: Variant = _tile_set.get_meta(&"studio_sources", {})
 	if known is Dictionary:
 		for name: String in known:
 			_sources[name] = int(known[name])
 	# The tags' data again: setting it twice changes nothing.
+	if _sources.has("terrain_tag.tsx") and _tile_set.has_source(_sources["terrain_tag.tsx"]):
+		_StudioTileData.write_terrains(
+			_tile_set.get_source(_sources["terrain_tag.tsx"]) as TileSetAtlasSource
+		)
 	if _sources.has("systemtags.tsx") and _tile_set.has_source(_sources["systemtags.tsx"]):
-		_make_tags(_tile_set.get_source(_sources["systemtags.tsx"]) as TileSetAtlasSource)
+		_StudioTileData.write_tags(
+			_tile_set.get_source(_sources["systemtags.tsx"]) as TileSetAtlasSource
+		)
 	return _tile_set
 
 
@@ -624,7 +498,7 @@ func _crack_pictures(symbol: String, record: Dictionary, firsts: Array[Dictionar
 		return
 	var listed: Array = tiles
 	for index in listed.size():
-		var cracks: Variant = CRACKS.get(_tag_of(listed[index]))
+		var cracks: Variant = _StudioTileData.CRACKS.get(_tag_of(listed[index]))
 		if cracks == null:
 			continue
 		var next: Array = listed[index + 1] if index + 1 < listed.size() else []
@@ -719,13 +593,9 @@ func _add_source(tile_set: TileSet, name: String, tsx: Dictionary) -> int:
 		"passages.tsx":
 			_make_passages(source)
 		"systemtags.tsx":
-			_make_tags(source)
+			_StudioTileData.write_tags(source)
 		"terrain_tag.tsx":
-			for index in _tiles_in(source):
-				var data := _tile(source, index)
-				data.set_custom_data("terrain_tag", index)
-				# A wild group's terrain tag is its table's area (feature 31).
-				data.set_custom_data("encounter_area", index)
+			_StudioTileData.write_terrains(source)
 	return id
 
 
@@ -820,51 +690,6 @@ func _make_passages(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("bush", true)
 		if passage & COUNTER:
 			data.set_custom_data("counter", true)
-
-
-func _make_tags(source: TileSetAtlasSource) -> void:
-	for index: int in [0] + _tiles_in(source):
-		var tag := TAG_BASE + index
-		var data := _tile(source, index)
-		if tag == TAG_BASE:
-			data.set_custom_data("covers", true)
-		if TAG_NAMES.has(tag):
-			data.set_custom_data("system_tag", TAG_NAMES[tag])
-		# Every tag names its terrain: the topmost decides, as the reference's.
-		data.set_custom_data("encounter", ENCOUNTERS.get(tag, String(WgEncounterTable.GROUND)))
-		if tag == 385:
-			data.set_custom_data("ice", true)
-		if JUMPS.has(tag):
-			data.set_custom_data("jump", JUMPS[tag])
-		if tag in WATER:
-			data.set_custom_data("water", true)
-		if WATER_EVENTS.has(tag):
-			data.set_custom_data("water_event", WATER_EVENTS[tag])
-		if CURRENTS.has(tag):
-			data.set_custom_data("current", CURRENTS[tag])
-		if tag in NO_BIKE:
-			data.set_custom_data("no_bike", true)
-		if SLOPES.has(tag):
-			data.set_custom_data("slope", SLOPES[tag])
-		if CRACKS.has(tag):
-			data.set_custom_data(
-				"cracks_to", _coords(source, CRACKS[tag] - TAG_BASE) - _coords(source, index)
-			)
-		if tag == HOLE:
-			data.set_custom_data("hole", true)
-		# A bridge's deck is a floor above the ground; a height from 2 up is
-		# the ramp to it: a walker steps onto the deck from there, and off it
-		# back there, as in Studio.
-		if tag in BRIDGES:
-			data.set_custom_data("floor", DECK)
-		if RAILS.has(tag):
-			data.set_custom_data("floor", DECK)
-			data.set_custom_data("rail", RAILS[tag])
-		if tag == HOP:
-			data.set_custom_data("hop", true)
-		if tag >= HEIGHT_0 + 2 and tag <= HEIGHT_6:
-			data.set_custom_data("floor", DECK)
-			data.set_custom_data("ramp", true)
 
 
 ## A map's music and ambience, by the name of the file copied; with none,

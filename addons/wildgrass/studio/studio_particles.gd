@@ -1,15 +1,18 @@
 ## Studio's particles (`Data/Animations/Particles.dat`) as the engine's
 ## (feature 22, step 6): each particle of terrain 0 named by a symbol (the
 ## emotions, the dust, the sand…) written as `res://particles/<name>.tres`,
-## its pictures copied to `res://graphics/particles/`, its sounds to the
-## effects (`audio/effects/particles/`). A numbered one (the grass: the
-## engine's own), one of another terrain, an action the engine has not:
-## reported and left.
+## one of terrain N as `res://particles/terrain_N/<name>.tres` (the set the
+## ground of that terrain tag names, `studio_tile_data.gd`), its pictures
+## copied to `res://graphics/particles/`, its sounds to the effects
+## (`audio/effects/particles/`). The grass's numbered ones take the names
+## its tags show them by (1 `grass`, 2 `tall_grass`); another numbered one,
+## an action the engine has not: reported and left.
 extends RefCounted
 
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
 ## Studio's places, as the engine names them.
 const PLACES: Dictionary[StringName, StringName] = {
@@ -62,14 +65,19 @@ func _init(data_folder: String) -> void:
 			_zoom = float((settings as Dictionary).get("characterTileZoom", _zoom))
 
 
-## The particles the engine takes: name -> Studio's Hash of states.
+## The particles the engine takes: their path from the particles' folder
+## (`<name>`, or `terrain_N/<name>`) -> Studio's Hash of states.
 func named() -> Dictionary:
 	var found := {}
-	if _data.is_empty() or not _data[0] is Dictionary:
-		return found
-	for key: Variant in _data[0]:
-		if key is StringName:
-			found[key] = _data[0][key]
+	for terrain in _data.size():
+		if not _data[terrain] is Dictionary:
+			continue
+		var table: Dictionary = _data[terrain]
+		for key: Variant in table:
+			var name := _name_of(key)
+			if not name.is_empty():
+				var folder := "" if terrain == 0 else (_StudioTileData.TERRAIN_SET % terrain) + "/"
+				found[folder + name] = table[key]
 	return found
 
 
@@ -78,8 +86,9 @@ func write_media() -> Array[String]:
 	var written: Array[String] = []
 	var copies := {}
 	var sounds := {}
-	for name: StringName in named():
-		for action in _actions(named()[name]):
+	var taken := named()
+	for name: String in taken:
+		for action in _actions(taken[name]):
 			if action.get(&"file") != null:
 				var source := _root.path_join("graphics/particles/%s.png" % action[&"file"])
 				if FileAccess.file_exists(source):
@@ -110,33 +119,17 @@ func write_media() -> Array[String]:
 
 ## Writes each particle taken; how many. The pictures must be imported.
 func write_particles() -> int:
-	for index in _data.size():
-		if index > 0 and _data[index] is Dictionary and not (_data[index] as Dictionary).is_empty():
-			problems.append(
-				(
-					"particles of terrain %d left: %s"
-					% [
-						index,
-						", ".join(
-							(_data[index] as Dictionary).keys().map(
-								func(key: Variant) -> String: return str(key)
-							)
-						)
-					]
-				)
-			)
-	if not _data.is_empty() and _data[0] is Dictionary:
-		for key: Variant in _data[0]:
-			if not key is StringName:
-				problems.append(
-					"particle %s of terrain 0 left: numbered (the engine's grass)" % key
-				)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(particles_folder))
+	for terrain in _data.size():
+		for key: Variant in _data[terrain] if _data[terrain] is Dictionary else {}:
+			if _name_of(key).is_empty():
+				problems.append("particle %s of terrain %d left: numbered" % [key, terrain])
 	var count := 0
 	var taken := named()
-	for name: StringName in taken:
-		var made := particle(name, taken[name])
-		if _StudioSave.save(made, particles_folder.path_join("%s.tres" % name)) == OK:
+	for name: String in taken:
+		var made := particle(StringName(name), taken[name])
+		var path := particles_folder.path_join("%s.tres" % name)
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+		if _StudioSave.save(made, path) == OK:
 			count += 1
 	return count
 
@@ -177,6 +170,9 @@ func _action(name: StringName, action: Dictionary) -> Dictionary:
 			made["place"] = PLACES.get(value, &"center")
 		elif key == &"add_z":
 			made["z"] = float(value) * _zoom
+		elif key == &"set_z":
+			# The reference's ground tiles are at 0, Studio's imported at -1.
+			made["z_index"] = int(value) - 1
 		elif key == &"rect" and value is Array and (value as Array).size() == 4:
 			made["rect"] = Rect2i(int(value[0]), int(value[1]), int(value[2]), int(value[3]))
 		elif key in [&"se_play", &"se_player_play"]:
@@ -234,3 +230,11 @@ static func _actions(states: Dictionary) -> Array[Dictionary]:
 			if action is Dictionary:
 				found.append(action)
 	return found
+
+
+## The name a particle of Studio's is taken by: its symbol, or its number's
+## name; empty if none.
+static func _name_of(key: Variant) -> String:
+	if key is StringName:
+		return String(key)
+	return _StudioTileData.NUMBERED.get(key, "") if key is int else ""

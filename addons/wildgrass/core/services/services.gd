@@ -188,7 +188,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	followers = make(&"followers", WgFollowersService, [log, hooks, maps, walkers, species])
 	followers.watch_party(party)
 	events.followers = followers
-	particles = make(&"particles", WgParticlesService, [paths, log, walkers])
+	particles = make(&"particles", WgParticlesService, [paths, log, walkers, hooks, config])
+	particles.story = story
 	maps.cleared.connect(particles.clear)
 	events.particles = particles
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
@@ -352,6 +353,7 @@ func _register_configs() -> void:
 	config.register(&"footprints", WgFootprintsConfig, "footprints")
 	config.register(&"ride", WgRideConfig, "ride")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
+	config.register(&"particles", WgParticlesConfig, "particles")
 	config.register(&"debug", WgDebugConfig, "debug")
 
 

@@ -1,6 +1,6 @@
 # Surfing and the bikes: what is left
 
-The rest is built and stated in [the spec](../spec/riding.md); the original design is [archived](archive/36-surf-and-bikes.md). These four were left out of it, each for a feature of its own.
+The rest is built and stated in [the spec](../spec/riding.md); the original design is [archived](archive/36-surf-and-bikes.md). These three were left out of it, each for a feature of its own.
 
 ## The swamp's sinking
 
@@ -14,15 +14,6 @@ deep swamp plays the frames 0 to 3, then it walks.
 
 The engine imports both tags (`swamp_border`, `deep_swamp`) and keeps the
 bikes off them; a walker crosses them as any ground.
-
-## Puddles splashing
-
-Each step onto a puddle tag pushes the `puddle` particle under the walker,
-with its sound (`step_Puddle`), as grass, sand, snow and the pond push
-theirs.
-
-The engine imports the tag (`puddle`) and the particle
-(`res://particles/puddle.tres`); nothing plays it on a step.
 
 ## The fishing sheets
 

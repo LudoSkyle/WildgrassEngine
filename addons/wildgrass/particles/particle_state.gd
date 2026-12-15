@@ -17,6 +17,8 @@ extends Resource
 ## - `angle`: degrees, counterclockwise;
 ## - `z`: drawn as if this many pixels lower than its character (over
 ##   what stands below);
+## - `z_index`: its canvas depth, in place of its character's: under the
+##   map's tiles when below theirs, seen through their clear pixels;
 ## - `offset_y`, `offset_x`: raised, moved left, pixels (the options'
 ##   added);
 ## - `opacity`: 0 to 255;

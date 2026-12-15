@@ -77,8 +77,9 @@ func stop() -> void:
 func wait_at(at: Vector2i, on_level: int, direction: Vector2i) -> void:
 	_replaying = false
 	_last = {}
-	place_at(at, on_level, direction)
+	# Hidden first: put there, it shows nothing of the ground.
 	hide()
+	place_at(at, on_level, direction)
 
 
 func _on_leader_step(from: Vector2i, to: Vector2i) -> void:
@@ -136,6 +137,7 @@ func _replay(step: Dictionary, seconds: float) -> void:
 	_replay_step = step_count
 	_cue = leader.step_count
 	step_started.emit(_cell, to)
+	walkers.walker_moved.emit(self, to, &"jump" if is_jumping else &"step")
 
 
 ## Standing still beside its leader standing still, it faces it; elsewhere,
