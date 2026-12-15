@@ -94,7 +94,11 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGH
 @export var results: Array[StringName] = []
 
 
+## A script condition (`SCRIPT`) may wait (`_Run.branch_on_script()`); any
+## other, or one of `ALL` or `ANY`, answers at once.
 func run(running: _Run) -> bool:
+	if kind == Kind.SCRIPT:
+		return running.branch_on_script(source, negate)
 	return running.flow.branch(holds(running))
 
 
