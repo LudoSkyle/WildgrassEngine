@@ -259,6 +259,12 @@ var nuzlocke: WgNuzlockeService:
 	set(_value):
 		_refuse_replace(&"nuzlocke")
 
+var mining: WgMiningService:
+	get:
+		return services.mining
+	set(_value):
+		_refuse_replace(&"mining")
+
 var audio: WgAudioService:
 	get:
 		return services.audio

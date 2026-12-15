@@ -64,6 +64,8 @@ var encounters: WgEncountersService
 ## Battles and the moves' procedures (feature 33).
 var battles: WgBattlesService
 var nuzlocke: WgNuzlockeService
+## The mining game, its record.
+var mining: WgMiningService
 var audio: WgAudioService
 var daytime: WgDaytimeService
 ## Berry trees (feature 28).
@@ -136,6 +138,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	ribbons = make(&"ribbons", WgRibbonsService, [paths, log])
 	battles = make(&"battles", WgBattlesService, [log, config, types, moves, paths])
 	nuzlocke = make(&"nuzlocke", WgNuzlockeService, [log, config])
+	mining = make(&"mining", WgMiningService, [log, config])
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
 	trainer = make(&"trainer", WgTrainerService, [log, texts, config, hooks])
@@ -199,6 +202,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	ride.start_common = events.start_common
 	ride.story = story
 	events.ride = ride
+	events.mining = mining
 	ride.changed.connect(followers.put_back.unbind(1))
 	player_look.ride = ride
 	hooks.add(&"step_pace", &"wildgrass_player_look", player_look.held_pace, 1)
@@ -280,6 +284,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	nuzlocke.pokedex = pokedex
 	nuzlocke.maker = pokemon
 	nuzlocke.follow(maps, zones)
+	mining.screens = screens
+	mining.audio = audio
 	encounters.start = battles.start_wild
 	encounters.allied = battles.wild_allies
 	events.encounters = encounters
@@ -347,6 +353,7 @@ func _register_configs() -> void:
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"battle", WgBattleConfig, "battle")
 	config.register(&"nuzlocke", WgNuzlockeConfig, "nuzlocke")
+	config.register(&"mining", WgMiningConfig, "mining")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
 	config.register(&"weather", WgWeatherConfig, "weather")
@@ -393,6 +400,7 @@ func _register_screens() -> void:
 	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
 	screens.register(&"world_map", "res://addons/wildgrass/maps/world_map_screen.tscn")
 	screens.register(&"quests", "res://addons/wildgrass/story/quest_book_screen.tscn")
+	screens.register(&"mining", "res://addons/wildgrass/mining/mining_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
 	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
 	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")
@@ -418,6 +426,7 @@ func _add_parts() -> void:
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
 	save.add_part(&"zones", zones.state, zones.restore, zones.reset)
 	save.add_part(&"nuzlocke", nuzlocke.state, nuzlocke.restore, nuzlocke.reset)
+	save.add_part(&"mining", mining.state, mining.restore, mining.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
 	save.add_part(

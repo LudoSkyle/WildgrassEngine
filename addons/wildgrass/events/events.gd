@@ -133,6 +133,8 @@ var particles: WgParticlesService
 var player_look: WgPlayerLookService
 ## The player's ride, for the `ride` command (feature 36).
 var ride: WgRideService
+## The mining game, for scripts' words.
+var mining: WgMiningService
 ## Said as an item of kind `event` is used (feature 32): `{item}` is its
 ## name, `{player}` the player's.
 var item_used_text := "wg.bag.used"
