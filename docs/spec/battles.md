@@ -2045,8 +2045,8 @@ player has one to send in, once it is in.
 
 Ally Switch: its user and the one ally next to it change places, "{pokemon}
 and {other} switched places!"; with no ally next to it, or two (a
-triple's middle), "But it failed!". Neither has shifted. The screen shows
-each at the other's place at once (a `swap` event).
+triple's middle), "But it failed!". Neither has shifted. The screen
+shows both moves (a `swap` event, BTL-130).
 
 - **Given** a triple, **when** the player's first shifts, **then**
   "Plainmon moved to the center!", Leafmon at place 0, Plainmon in the
@@ -2066,8 +2066,8 @@ each at the other's place at once (a `swap` event).
   field fallen, once the next one is sent in.
 - **Given** Ally Switch in a double, **when** used, **then** both change
   places, "Plainmon and Leafmon switched places!", and the screen shows
-  each at the other's place; from a triple's middle or alone, "But it
-  failed!"; from a triple's end, with the middle.
+  each at the other's place, its bar at once; from a triple's middle or
+  alone, "But it failed!"; from a triple's end, with the middle.
 
 Tests: `tests/battle/triple_shift_test.gd::test_an_end_shifts_to_the_middle_and_the_middle_to_that_end`,
 `tests/battle/triple_shift_test.gd::test_both_have_just_shifted_until_the_turn_s_end`,
@@ -2083,7 +2083,7 @@ Tests: `tests/battle/triple_shift_test.gd::test_an_end_shifts_to_the_middle_and_
 `tests/battle/triple_shift_test.gd::test_two_of_the_player_s_to_send_in_none_shifts_before_both_are`,
 `tests/battle/triple_shift_test.gd::test_ally_switch_swaps_its_user_and_the_one_ally_beside_it`,
 `tests/battle/triple_shift_test.gd::test_ally_switch_fails_from_a_triple_s_middle_or_alone`,
-`tests/battle/double_screen_test.gd::test_two_changing_places_show_each_at_the_other_s_place_at_once`,
+`tests/battle/double_screen_test.gd::test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once`,
 `tests/studio/triple_words_test.gd::test_a_shift_s_and_ally_switch_s_words_are_studio_s_lines`
 
 Why: the reference's Shift, its order, its words, its "just shifted"
@@ -2095,6 +2095,87 @@ opposing" one.
 Why: the reference leaves a Shift's order against a switch, an item or a
 Mega Evolution to its sort (each says the other goes first); the engine
 plays the Shift after them, as the Shift's own comparison says.
+
+### BTL-130 A triple's screen: six places where the reference puts them, the targets three a row, the X key's Shift
+
+In a triple each of the six places has its picture, its bar and its
+banners where the reference puts them (`triple_anchors`, `triple_bars`,
+`triple_banners`, by slot `side + 2 × place`): the player's Pokémon at
+(45, 160), (110, 180) and (175, 200), the foes' at (130, 110), (195, 130)
+and (260, 150); the player's bars at (2, 193), (108, 196) and (214, 199),
+the foes' at (2, 5), (108, 8) and (214, 11); the player's banners at
+(2, 59), (2, 94) and (2, 129), the foes' at (177, 80), (177, 115) and
+(177, 150). The player's picture as the battle starts stands as a
+double's. In the engine's look, each bar is compact (`compact()`): 104
+wide, its gauges and its name 30 narrower, no HP in figures. No camera
+moves.
+
+The targets: three a row, the foes on top, the player's below, each left
+to right as they stand, those the move cannot reach dimmed. Left and
+right go one place on, from a row's end to the other row; up and down go
+to the other row.
+
+The `battle` config's `description_action` (X) is a triple's Shift, not
+the last item: the one choosing, at an end, the decision sound, then it
+shifts (`WgBattleChoice.shift()`); at the middle, nothing; one that may
+not shift, the sound and nothing more.
+
+A Shift, after its words: the one moving called back, then the middle's
+if it stands; the one moving sent out at the middle, then the other at
+its old place if it stands. Ally Switch, before its words: the picture
+at the user's old place blurs in blocks, from 1 pixel to 10 in 0.25 s,
+becomes its ally's, and back in 0.25 s; then the one at the ally's old
+place becomes the user's. Each bar shows its place's Pokémon at once.
+
+- **Given** a wild triple, **when** all six are out, **then** each
+  picture and bar at its place, each bar 104 wide without HP in figures;
+  Pound from the left: the six targets, Flamon, Birdmon and Icemon above,
+  the far foe, the user and the far ally dimmed.
+- **Given** a triple, **when** its screen opens, **then** the player's
+  picture where a double's stands.
+- **Given** the menu, **then** the player's three bars hidden, the foes'
+  shown; the bars' key shows the player's three.
+- **Given** an ability's banner for each place, **then** each at its
+  place; a ball at the foe at the far end, thrown from the player's
+  first place's height, at that foe.
+- **Given** the targets, **when** right, left, up or down is pressed from
+  each, **then** right from the top row's end the bottom row's start,
+  left from the first the last; up and down the other row.
+- **Given** Plainmon at the left choosing, **when** X is pressed, **then**
+  the decision sound and Aquamon chooses; at the middle, X does nothing;
+  the turn played, "Plainmon moved to the center!", its picture and bar
+  at the middle.
+- **Given** a Shift, **when** shown, **then** two calls back, then two
+  sendings out, each with its cry, each at its new place; the middle
+  fainted, one of each, its old place empty; a foe's, out of its ball
+  at its place, with no throw.
+- **Given** Ally Switch, **when** shown, **then** the picture at the
+  user's old place blurs first, then the other, 1 second in all, each
+  the other's at the end, with no ball; each bar its place's Pokémon.
+
+Tests: `tests/battle/triple_screen_test.gd::test_each_of_the_six_at_the_reference_s_place_its_bar_compact`,
+`tests/battle/triple_screen_test.gd::test_the_player_s_picture_stands_as_a_double_s`,
+`tests/battle/triple_screen_test.gd::test_the_cursor_goes_round_the_six_as_the_reference_s`,
+`tests/battle/triple_screen_test.gd::test_the_x_key_shifts_an_end_s_pokemon_never_the_middle_s`,
+`tests/battle/triple_screen_test.gd::test_a_held_end_s_x_key_sounds_and_nothing_more`,
+`tests/battle/triple_screen_test.gd::test_a_shift_calls_both_back_then_sends_them_out_at_their_new_places`,
+`tests/battle/triple_screen_test.gd::test_a_shift_to_a_fainted_middle_sends_out_only_the_one_moving`,
+`tests/battle/triple_screen_test.gd::test_ally_switch_blurs_each_picture_in_blocks_the_ally_s_first`,
+`tests/battle/triple_screen_test.gd::test_a_foe_s_shift_comes_out_of_its_balls_with_no_throw`,
+`tests/battle/triple_screen_test.gd::test_the_player_s_three_bars_hidden_while_choosing_shown_on_the_bars_key`,
+`tests/battle/triple_screen_test.gd::test_each_place_s_banner_at_the_reference_s_place`,
+`tests/battle/triple_screen_test.gd::test_a_ball_at_the_foe_at_the_far_end_goes_there`,
+`tests/studio/triple_words_test.gd::test_the_shift_button_s_word_is_studio_s_line`,
+`tests/battle/double_screen_test.gd::test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once`
+
+Why: the reference's triple: its places, its targets' grid and how its
+cursor goes round, its X key's Shift, its Shift's calls back and
+sendings out, its Ally Switch's mosaic.
+Why: the engine's own look, Ludovic's choice of 2026-12-15: compact bars
+without figures, the banners as the reference's, no camera.
+Why: Better than the reference: after Ally Switch, its bars keep the
+Pokémon each showed until their next change; here each shows its
+place's Pokémon at once.
 
 ### BTL-108 A battle's result turns its story flag on and the others off
 

@@ -6,7 +6,9 @@
 ## `battle/bars_hp` (a row of six by the HP left) under `battle/battlebar_`
 ## in the game's language; the player's its HP in figures and its
 ## experience gauge (`battle/bars_exp`, filled across all its 88 pixels);
-## a foe's the ball of a species caught, a shiny one's star. Shown or
+## a foe's the ball of a species caught, a shiny one's star. A triple's
+## (`compact()`) as the reference's `_3v3` bar: 104 wide, its HP gauge 63,
+## its experience 58. Shown or
 ## hidden, it slides in from its edge of the screen or out to it (a foe's
 ## the top, the player's side's the bottom) in `SLIDE`, a whole pixel at a
 ## time, as the screen's clock goes (`slide()`).
@@ -44,6 +46,15 @@ const FOE_STAR_AT := Vector2(119, -4)
 const OWN_STAR_AT := Vector2(6, 10)
 ## The reference's slide, in and out.
 const SLIDE := 0.2
+## A triple's bar: its pictures `_3v3`; its gauges, its HP in figures, its
+## ball caught, gender, level and a foe's star where the reference's go.
+const TRIPLE_HP_WIDTH := 63
+const TRIPLE_EXPERIENCE_WIDTH := 58
+const TRIPLE_HP_TEXT_AT := Vector2(36, 17)
+const TRIPLE_CAUGHT_AT := Vector2(89, 10)
+const TRIPLE_GENDER_AT := Vector2(71, -3)
+const TRIPLE_LEVEL_AT := Vector2(80, -6)
+const TRIPLE_FOE_STAR_AT := Vector2(90, 24)
 
 ## The Pokédex (`Wildgrass.pokedex`): a foe's species caught shows a ball.
 var pokedex: WgPokedexService
@@ -65,6 +76,8 @@ var _star: TextureRect
 var _in := 1.0
 ## Its place, kept while it slides.
 var _home := Vector2.ZERO
+## A triple's bar: the `_3v3` pictures' suffix.
+var _suffix := ""
 
 
 ## Builds its pictures and texts with `frame`, the screen's.
@@ -106,6 +119,20 @@ func setup(frame: _Frame, dex: WgPokedexService) -> void:
 	status_label = ^"None"
 	fill = ^"None"
 	experience_fill = ^"None"
+
+
+## A triple's bar, the reference's `_3v3`.
+func compact() -> void:
+	_suffix = "_3v3"
+	gauge = TRIPLE_HP_WIDTH
+	_hp_word.texture = _frame.picture("battle/battlebar_3v3_")
+	(get_node(^"Experience/Frame") as TextureRect).texture = _frame.picture(
+		"battle/battlebar_exp_3v3"
+	)
+	(get_node(^"Hp") as Control).position = TRIPLE_HP_TEXT_AT
+	_caught.position = TRIPLE_CAUGHT_AT
+	_gender.position = TRIPLE_GENDER_AT
+	(get_node(^"Level") as Control).position = TRIPLE_LEVEL_AT
 
 
 ## The time moves by `seconds`: it goes in or out by them; once out,
@@ -150,7 +177,7 @@ func refresh() -> void:
 	var pokemon := battler.pokemon
 	var foe := battler.side == 1
 	var kind := "enemy" if foe else ("ally" if battler.trainer_index > 0 else "actor")
-	_background.texture = _frame.picture("battle/battlebar_" + kind)
+	_background.texture = _frame.picture("battle/battlebar_" + kind + _suffix)
 	var gauge := FOE_HP_AT if foe else OWN_HP_AT
 	_hp_back.position = gauge
 	_hp_word.position = gauge + HP_WORD_SHIFT
@@ -162,7 +189,8 @@ func refresh() -> void:
 	_status.visible = WgStudioPartyPlace.STATUS_ROWS.has(battler.status)
 	_caught.visible = foe and pokedex.is_caught(pokemon.species, pokemon.form)
 	_star.visible = pokemon.is_shiny()
-	_star.position = FOE_STAR_AT if foe else OWN_STAR_AT
+	var foe_star := TRIPLE_FOE_STAR_AT if not _suffix.is_empty() else FOE_STAR_AT
+	_star.position = foe_star if foe else OWN_STAR_AT
 	var written_level := get_node(^"Level") as Label
 	written_level.text = _Frame.figures(level)
 	for written: NodePath in [^"Name", ^"Level"]:
@@ -175,9 +203,9 @@ func show_hp(value: int) -> void:
 	super.show_hp(value)
 	var most := maxi(battler.max_hp, 1)
 	var rate := clampf(float(value) / most, 0.0, 1.0)
-	var bars := _frame.picture("battle/bars_hp")
-	_hp_back.texture = _cut(bars, Rect2(0, 0, HP_WIDTH, HP_ROW))
-	var width := gauge_width(value, most)
+	var bars := _frame.picture("battle/bars_hp" + _suffix)
+	_hp_back.texture = _cut(bars, Rect2(0, 0, gauge, HP_ROW))
+	var width := gauge_width(value, most, gauge)
 	_hp_fill.texture = _cut(bars, Rect2(0, HP_ROW * (1 + hp_state(rate)), width, HP_ROW))
 	var written := get_node(^"Hp") as Label
 	written.text = "%s ▓ %s" % [_Frame.figures(value), _Frame.figures(most)]
@@ -185,20 +213,21 @@ func show_hp(value: int) -> void:
 
 
 ## The experience gauge filled across all its 88 pixels as the share
-## grows, a pixel at least once begun.
+## grows, a pixel at least once begun; a triple's across its 58.
 func show_experience(value: int) -> void:
 	super.show_experience(value)
-	var bars := _frame.picture("battle/bars_exp")
-	_experience_back.texture = _cut(bars, Rect2(0, 0, EXPERIENCE_WIDTH, EXPERIENCE_ROW))
-	var width := experience_width(experience_share(value))
+	var bars := _frame.picture("battle/bars_exp" + _suffix)
+	var most := EXPERIENCE_WIDTH if _suffix.is_empty() else TRIPLE_EXPERIENCE_WIDTH
+	_experience_back.texture = _cut(bars, Rect2(0, 0, most, EXPERIENCE_ROW))
+	var width := experience_width(experience_share(value), most)
 	_experience_fill.texture = _cut(bars, Rect2(0, EXPERIENCE_ROW, width, EXPERIENCE_ROW))
 
 
 ## The experience gauge's width for a share of the level: across all its
 ## 88 pixels, a pixel at least once begun. Better than the reference: it
 ## fills the 58 pixels of a triple battle's gauge in its 88.
-static func experience_width(share: float) -> int:
-	return ceili(EXPERIENCE_WIDTH * clampf(share, 0.0, 1.0))
+static func experience_width(share: float, most := EXPERIENCE_WIDTH) -> int:
+	return ceili(most * clampf(share, 0.0, 1.0))
 
 
 ## The row of the HP gauge for an HP share: one for each sixth, the full

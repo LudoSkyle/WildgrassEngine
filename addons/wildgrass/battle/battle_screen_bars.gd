@@ -5,9 +5,13 @@
 ## experience grows or it comes in. Each takes the screen.
 extends RefCounted
 
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 
-## Hides each place's picture and bar; in a double, each bar at its
-## `double_bars` place; a foe's without its HP in figures nor experience.
+
+## Hides each place's picture and bar; in a double or a triple, each bar at
+## its `double_bars` or `triple_bars` place, a triple's compact
+## (`WgBattleBar.compact()`); a foe's without its HP in figures nor
+## experience.
 static func setup(screen: WgBattleScreen) -> void:
 	for slot in screen.pictures.size():
 		if screen._picture(slot) != null:
@@ -18,8 +22,11 @@ static func setup(screen: WgBattleScreen) -> void:
 		# At once, unlike `shown`: in its place, as the reference's.
 		bar.visible = false
 		bar.texts = screen.texts
-		if screen.battle.setup.double and slot < screen.double_bars.size():
-			bar.position = screen.double_bars[slot]
+		var placed: Variant = _ScreenPlaces.bar(screen, slot)
+		if placed != null:
+			bar.position = placed
+		if screen.battle.places() == 3:
+			bar.compact()
 		for path: NodePath in [bar.hp_label, bar.experience_gauge] if slot % 2 == 1 else []:
 			var hidden := bar.get_node_or_null(path) as CanvasItem
 			if hidden != null:

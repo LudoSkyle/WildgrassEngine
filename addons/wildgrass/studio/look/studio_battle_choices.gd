@@ -6,7 +6,7 @@ extends RefCounted
 
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
-const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 const _Formulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 ## The moves' buttons, as many as the moves from the bottom up: a row of
@@ -41,6 +41,17 @@ const NAME_AT := Vector2(41, 16)
 const GENDER_GAP := 5
 const EFFICIENCY_AT := Vector2(18, 35)
 const EFFICIENCY_WIDTH := 102
+## A triple's targets: three a row, `battle/target_bar_*_3v3`, from (3, 32),
+## 105 apart across, 104 down; in each, the icon at (6, 0), the name at
+## (8, 34), the gender 4 lower, the efficiency at (1, 51); the arrow 2 to
+## the right and 12 down.
+const TRIPLE_TARGET := Vector2(3, 32)
+const TRIPLE_STEP := Vector2(105, 104)
+const TRIPLE_ICON_AT := Vector2(6, 0)
+const TRIPLE_NAME_AT := Vector2(8, 34)
+const TRIPLE_GENDER_DOWN := 4
+const TRIPLE_EFFICIENCY_AT := Vector2(1, 51)
+const TRIPLE_ARROW := Vector2(2, 12)
 ## The icon of a Pokémon the move cannot reach, at 128 of 255.
 const UNREACHED := 128.0 / 255.0
 
@@ -64,7 +75,7 @@ static func build_targets(screen: WgStudioBattleScreen, box: Control) -> void:
 	var panel := _panel(box, screen.targets_panel)
 	frame.sprite(panel, "battle/background", -box.position).name = "Background"
 	for at in screen.target_labels.size():
-		var button := frame.sprite(panel, "", TARGETS[at] - box.position)
+		var button := frame.sprite(panel, "", TARGETS[mini(at, TARGETS.size() - 1)] - box.position)
 		button.name = String(screen.target_labels[at]).get_file()
 		frame.sprite(button, "", ICON_AT).name = "Icon"
 		_text(frame, button, NAME_AT, 0, false).name = "Name"
@@ -112,18 +123,27 @@ static func light_moves(screen: WgStudioBattleScreen, at: int) -> void:
 		button.modulate.a = 1.0 if index == at else MOVE_DIMMED
 
 
-## Each place's bar: a foe's, a partner's or the player's; the Pokémon
-## standing there, its icon dimmed if `move` cannot reach it, else the
-## move's efficiency on it. A place without a Pokémon: nothing; a fainted
-## one's: its bar alone.
+## Each place's bar: a foe's, a partner's or the player's (a triple's,
+## its own); the Pokémon standing there, its icon dimmed if `move` cannot
+## reach it, else the move's efficiency on it. A place without a Pokémon:
+## nothing; a fainted one's: its bar alone.
 static func show_targets(screen: WgStudioBattleScreen, move: WgMove) -> void:
 	var frame := screen._frame
-	for at in screen.target_labels.size():
+	var labels := _ScreenPlaces.grid_labels(screen)
+	var triple := _ScreenPlaces.row(screen) == 3
+	for path: NodePath in screen.target_labels:
+		(screen.get_node(path) as CanvasItem).visible = path in labels
+	for at in labels.size():
 		var battler := screen.battle.active(
-			_ScreenChoice.GRID_SIDES[at], _ScreenChoice.GRID_POSITIONS[at]
+			_ScreenPlaces.grid_side(screen, at), _ScreenPlaces.grid_position(screen, at)
 		)
-		var button := screen.get_node(screen.target_labels[at]) as TextureRect
-		button.texture = frame.picture("battle/target_bar_" + _kind(battler)) if battler else null
+		var button := screen.get_node(labels[at]) as TextureRect
+		var suffix := "_3v3" if triple else ""
+		button.texture = (
+			frame.picture("battle/target_bar_" + _kind(battler) + suffix) if battler else null
+		)
+		if triple:
+			_place_triple(screen, button, at)
 		var standing := battler != null and battler.is_alive()
 		var reached := battler in screen._targets
 		for part: NodePath in [^"Icon", ^"Name", ^"Gender", ^"Efficiency"]:
@@ -140,7 +160,8 @@ static func show_targets(screen: WgStudioBattleScreen, move: WgMove) -> void:
 		gender.texture = _Frame.cell(
 			frame.picture("battlebar_gender"), int(battler.pokemon.gender), 3, 1
 		)
-		gender.position.x = NAME_AT.x + _Text.width_of(screen.look, written) + GENDER_GAP
+		var name_at := (button.get_node(^"Name") as Control).position
+		gender.position.x = name_at.x + _Text.width_of(screen.look, written) + GENDER_GAP
 		_write(
 			button.get_node(^"Efficiency"),
 			screen._label(screen.efficiency_texts[_efficiency(screen.battle, move, battler)])
@@ -155,7 +176,26 @@ static func arrow_place(screen: WgStudioBattleScreen, cursor: NodePath, at: int)
 	if cursor == screen.move_cursor:
 		var count := mini(screen._choosing.moves.size(), MOVE_BUTTONS.size())
 		return MOVE_BUTTONS[MOVE_BUTTONS.size() - count + at] + MOVE_ARROW - box_at
+	if _ScreenPlaces.row(screen) == 3:
+		return _triple_at(at) + TRIPLE_ARROW - box_at
 	return TARGETS[at] + TARGET_ARROW - box_at
+
+
+## A triple's target button `at` of the grid, as the reference's.
+static func _triple_at(at: int) -> Vector2:
+	return TRIPLE_TARGET + TRIPLE_STEP * Vector2(at % 3, at / 3)
+
+
+## A triple's target `button`, the grid's `at`: at its place, its parts
+## at the reference's.
+static func _place_triple(screen: WgStudioBattleScreen, button: Control, at: int) -> void:
+	button.position = _triple_at(at) - (screen.get_node(screen.box) as Control).position
+	(button.get_node(^"Icon") as Control).position = TRIPLE_ICON_AT
+	(button.get_node(^"Name") as Control).position = TRIPLE_NAME_AT
+	(button.get_node(^"Gender") as Control).position.y = TRIPLE_NAME_AT.y + TRIPLE_GENDER_DOWN
+	var efficiency := button.get_node(^"Efficiency") as Control
+	efficiency.position = TRIPLE_EFFICIENCY_AT
+	efficiency.set_meta(&"centred_in", Vector2(TRIPLE_EFFICIENCY_AT.x, EFFICIENCY_WIDTH))
 
 
 ## The move's efficiency on `target`, as the reference words it: 0 twice

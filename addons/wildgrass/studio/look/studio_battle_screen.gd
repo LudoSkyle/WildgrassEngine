@@ -95,6 +95,16 @@ const PICTURES: Array[String] = [
 	"battle/target_bar_enemy",
 	"battle/target_bar_ally",
 	"battle/target_bar_player",
+	"battle/battlebar_actor_3v3",
+	"battle/battlebar_ally_3v3",
+	"battle/battlebar_enemy_3v3",
+	"battle/battlebar_3v3_",
+	"battle/battlebar_exp_3v3",
+	"battle/bars_hp_3v3",
+	"battle/bars_exp_3v3",
+	"battle/target_bar_enemy_3v3",
+	"battle/target_bar_ally_3v3",
+	"battle/target_bar_player_3v3",
 	"battle/button_x",
 	"battle/button_y",
 	"battle/description_box",
@@ -135,6 +145,8 @@ var button_texts: Array[String] = ["wg.battle.button.information", "wg.battle.bu
 ## "Use".
 @export var no_item_text := "wg.bag.no_item"
 @export var use_text := "wg.bag.use"
+## A triple's X button on the menu: "Shift".
+@export var shift_text := "wg.battle.shift.button"
 
 var look: WgStudioLookConfig
 

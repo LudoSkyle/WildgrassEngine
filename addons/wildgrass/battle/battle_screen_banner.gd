@@ -8,13 +8,14 @@
 extends RefCounted
 
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 
 const SLIDE := 0.1
 const STAY := 1.2
 
 
-## Hides each place's banners; in a double, each at its `double_banners`
-## place.
+## Hides each place's banners; in a double or a triple, each at its
+## `double_banners` or `triple_banners` place.
 static func setup(screen: WgBattleScreen) -> void:
 	for paths: Array[NodePath] in [screen.banners, screen.item_banners]:
 		for slot in paths.size():
@@ -22,8 +23,9 @@ static func setup(screen: WgBattleScreen) -> void:
 			if banner == null:
 				continue
 			banner.visible = false
-			if screen.battle.setup.double and slot < screen.double_banners.size():
-				banner.position = screen.double_banners[slot]
+			var placed: Variant = _ScreenPlaces.banner(screen, slot)
+			if placed != null:
+				banner.position = placed
 
 
 ## Shows `event`'s banner (`ability` or `item`) from now, by its Pokémon's

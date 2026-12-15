@@ -70,7 +70,7 @@ A battle made in code does nothing around it: no transition, no music, no money,
 
 A double in code: `setup.double = true`, two foes or more in the setup's foe side. Each of the player's Pokémon on the field chooses in turn, `needs()["battler"]` the one choosing; `take_back()` undoes the last choice (an item goes back to the bag); `play_turn()` once `has_chosen()`. A move on one target asks its place, `WgBattleChoice.use(index, side, position)`; `choosable_targets(user, move)` lists who it may aim at (none: it needs no aim).
 
-A triple in code: `setup.triple = true`. A move on one, or on all, next to its user reaches the places one apart from its own: the middle reaches all three, an end not the far end; `choosable_targets()` lists those. Beside an ally, or against two trainers, the places are dealt to each one's Pokémon in turn (the player's at the ends, the ally's in the middle). A Pokémon at an end may shift to the middle as its action, before any move, `WgBattleChoice.shift()` (`can_shift(battler)` says if it may); once one is left on each side, two places apart, both shift to the middle at the turn's end. A `swap` event tells the screen two changed places.
+A triple in code: `setup.triple = true`. A move on one, or on all, next to its user reaches the places one apart from its own: the middle reaches all three, an end not the far end; `choosable_targets()` lists those. Beside an ally, or against two trainers, the places are dealt to each one's Pokémon in turn (the player's at the ends, the ally's in the middle). A Pokémon at an end may shift to the middle as its action, before any move, `WgBattleChoice.shift()` (`can_shift(battler)` says if it may); once one is left on each side, two places apart, both shift to the middle at the turn's end. A `swap` event tells the screen two changed places. On the battle screen, the six places stand as the reference's (`triple_anchors`, `triple_bars`, `triple_banners`), the targets three a row, and the `description_action` key (X) shifts the one choosing instead of showing the last item.
 
 A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bags.assign([trainer.bag.duplicate()])` gives its AI its items (see [Add a trainer](Add-a-trainer)). Two trainers: both in `trainers`, a bag each in `trainer_bags`, the foe's side holding the first's Pokémon then the second's, and `setup.trainer_indexes[1]` saying whose each one is (`[0, 0, 1]`), before `create()`; with `double` on, each sends its own to its place.
 
@@ -94,7 +94,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
-| `triple` | three against three: the first three able of each side come out; `double` then unread. The screen draws two places for now | `false` |
+| `triple` | three against three: the first three able of each side come out; `double` then unread | `false` |
 | `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
 | `battle_script` | the battle's own script (`WgBattleScript`, below) | none |
 
