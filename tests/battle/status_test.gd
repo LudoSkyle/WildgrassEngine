@@ -133,7 +133,7 @@ func test_sleep_counts_down_at_each_try_and_snore_is_still_used() -> void:
 	assert_str(own.status).is_empty()
 
 
-func test_sleep_lasts_one_to_four_tries() -> void:
+func test_sleep_lasts_one_to_three_tries() -> void:
 	var battle := _quiet()
 	var own: WgBattler = battle.sides[0][0]
 	var counts := {}
@@ -141,7 +141,7 @@ func test_sleep_lasts_one_to_four_tries() -> void:
 		BattleStatuses.give_status(battle, own, &"sleep")
 		counts[own.status_count] = true
 		battle.cure(own)
-	assert_array(counts.keys()).contains_exactly_in_any_order([2, 3, 4, 5])
+	assert_array(counts.keys()).contains_exactly_in_any_order([2, 3, 4])
 
 
 func test_freeze_stops_until_it_thaws_or_a_thawing_move_is_used() -> void:
@@ -389,7 +389,9 @@ func test_a_fang_draws_for_each_target_apart_or_not() -> void:
 	var fang := _world.moves.find(&"fire_fang")
 	var procedure := _world.battles.procedure_for(fang)
 	var play := func() -> void: procedure.deal_status(battle, own, fang, foes)
-	# Burnt or flinched at even odds: they differ half of the time.
+	# Drawn once, as the reference: burnt or flinched at even odds, they
+	# differ half of the time.
+	battle.config.fang_apart = false
 	assert_int(_differ(battle, foes, 600, play)).is_between(240, 360)
 	# Its chance was drawn before (`effect_working()`): one of the two each
 	# time, whatever its chance.

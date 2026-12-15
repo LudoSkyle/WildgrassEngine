@@ -1,6 +1,6 @@
 ## Confusion (feature 33): 2 to 5 turns (`confusion_min`, `confusion_max`),
 ## one less at each end of turn; at its last, it ends as its holder tries to
-## act. Before, 1 in 2 (`confusion_chance`) it hurts itself instead: a
+## act. Before, 1 in 3 (`confusion_chance`) it hurts itself instead: a
 ## typeless physical blow of 40 power, the formula of any move (the
 ## reference leaves out its +2 and its random factor). Not while asleep or
 ## frozen.
@@ -8,7 +8,7 @@ extends WgBattleEffect
 
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
-var _chance := 50
+var _chance := 33
 var _power := 40
 
 

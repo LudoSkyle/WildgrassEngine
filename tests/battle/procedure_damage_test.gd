@@ -684,7 +684,7 @@ func test_wrong_move_numbers_are_reset() -> void:
 	var config := WgBattleConfig.new()
 	var problems := config.take_from(own, WgBattleConfig.new())
 	assert_int(problems.size()).is_equal(4)
-	assert_array(config.multi_hit_counts).is_equal([2, 2, 2, 3, 3, 5, 4, 3])
+	assert_array(config.multi_hit_counts).is_equal(WgBattleConfig.MAIN_GAMES_MULTI_HIT)
 	assert_float(config.recoil_factor).is_equal(4.0)
 	assert_float(config.drain_factor).is_equal(2.0)
 	assert_bool(config.recoil_factors.has("double_edge")).is_false()
@@ -693,7 +693,7 @@ func test_wrong_move_numbers_are_reset() -> void:
 	own.multi_hit_counts.assign([])
 	config = WgBattleConfig.new()
 	assert_int(config.take_from(own, WgBattleConfig.new()).size()).is_equal(1)
-	assert_array(config.multi_hit_counts).is_equal([2, 2, 2, 3, 3, 5, 4, 3])
+	assert_array(config.multi_hit_counts).is_equal(WgBattleConfig.MAIN_GAMES_MULTI_HIT)
 
 
 func test_freeze_dry_is_super_effective_on_water_whatever_its_type() -> void:
@@ -721,3 +721,7 @@ func test_freeze_dry_is_super_effective_on_water_whatever_its_type() -> void:
 			}
 		)
 	)
+	var blow := _battle(
+		[_world.make(&"plainmon", [&"freeze_dry"])], [_world.make(&"aquamon", [&"splash"])]
+	)
+	assert_array(World.said(_use(blow))).contains(["wg.battle.super_effective.wild"])
