@@ -1,19 +1,6 @@
 # Surfing and the bikes: what is left
 
-The rest is built and stated in [the spec](../spec/riding.md); the original design is [archived](archive/36-surf-and-bikes.md). These three were left out of it, each for a feature of its own.
-
-## The swamp's sinking
-
-The reference has two swamp tags. On the swamp's border a walker goes
-slower (speed 2, where walking is 3) and loses its shadow; the player
-takes the `_swamp` sheet, `_swamp_run` when running. In the deep swamp it
-goes at speed 1 and sinks: the `_deep_swamp_sinking` sheet plays its
-frames 3 to 0, one every 6 frames. Half the time it is then stuck: 4 to 7
-presses in a new direction only turn it before it moves again. Leaving the
-deep swamp plays the frames 0 to 3, then it walks.
-
-The engine imports both tags (`swamp_border`, `deep_swamp`) and keeps the
-bikes off them; a walker crosses them as any ground.
+The rest is built and stated in [the spec](../spec/riding.md); the original design is [archived](archive/36-surf-and-bikes.md). These two were left out of it, each for a feature of its own; the swamp's sinking is built ([the spec](../spec/moving.md#the-swamp)).
 
 ## The fishing sheets
 

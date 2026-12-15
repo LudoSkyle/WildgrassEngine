@@ -100,7 +100,7 @@ Rules:
 | emotions (`res://particles/`) | Studio's particles |
 | `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
 | `config/title.json` `start_map`, `start_cell`, `start_direction` | Studio's start |
-| `config/movement.json` | Studio's walk and run paces and the walking cadence; the `menu` and `run` actions |
+| `config/movement.json` | Studio's walk and run paces and the walking cadence; the swamps' paces and the deep swamp's hold, half the time for 4 to 7 turns; the `menu` and `run` actions |
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
 | `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
@@ -141,6 +141,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `water_event` | String | `waterfall`, `whirlpool` |
 | `current` | Vector2i | the four rapids: left, down, up, right |
 | `no_bike` | bool | tall grass, the swamp border, the deep swamp |
+| `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |

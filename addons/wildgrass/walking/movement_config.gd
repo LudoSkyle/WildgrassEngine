@@ -1,4 +1,5 @@
-## The `movement` config: paces, jumps, the tap that turns, input actions.
+## The `movement` config: paces, jumps, the swamp, the tap that turns, input
+## actions.
 class_name WgMovementConfig
 extends WgConfig
 
@@ -27,6 +28,15 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 @export var jump_pace := 5.0
 ## Height of a jump's arc, in game pixels.
 @export var jump_height := 8.0
+## Paces in a swamp, in cells per second, by its depth (its cell's tile
+## data `swamp`): the border's, 1, then the deep swamp's, 2, running or
+## not. A walker's legs keep the pace it would have out of it.
+@export var swamp_paces: Array[float] = [2.0, 1.0]
+## The chance that a step into the deep swamp leaves the player stuck.
+@export_range(0.0, 1.0) var swamp_stuck_chance := 0.5
+## How many turns free the player stuck, picked between `x` and `y`: each
+## a direction pressed that it does not face, which only turns it.
+@export var swamp_stuck_turns := Vector2i(4, 7)
 ## How fast a walker's drawings go as its pace goes: [pace, drawings a
 ## second] pairs, by pace, read between them (beyond the ends, the nearest
 ## end's). Empty: each sprite's own speed at the walk pace, sped up with the
@@ -48,6 +58,12 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## pause menu and of the registered items' shortcuts (Studio's Y). Unset
 ## keys keep theirs; an empty one is no key.
 @export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()
+
+
+## The pace in a swamp `depth` deep (1, its border; 2, deep); 0 out of
+## one, or for a depth `swamp_paces` does not give.
+func swamp_pace(depth: int) -> float:
+	return swamp_paces[depth - 1] if depth > 0 and depth <= swamp_paces.size() else 0.0
 
 
 ## Drawings a second at `pace` as `cadence` says; 0 with no cadence.
@@ -82,6 +98,20 @@ func _validate() -> PackedStringArray:
 	if hold_seconds < 0.0:
 		problems.append("hold_seconds cannot be negative, got %s; using 0.12" % hold_seconds)
 		hold_seconds = 0.12
+	for index in swamp_paces.size():
+		if swamp_paces[index] <= 0.0:
+			problems.append(
+				"swamp_paces: %s must be positive; using the walk pace" % swamp_paces[index]
+			)
+			swamp_paces[index] = walk_pace
+	if swamp_stuck_chance < 0.0 or swamp_stuck_chance > 1.0:
+		problems.append("swamp_stuck_chance must be 0 to 1, got %s" % swamp_stuck_chance)
+		swamp_stuck_chance = clampf(swamp_stuck_chance, 0.0, 1.0)
+	if swamp_stuck_turns.x < 0 or swamp_stuck_turns.y < swamp_stuck_turns.x:
+		problems.append(
+			"swamp_stuck_turns: %s is no fewest and most, 0 or more" % swamp_stuck_turns
+		)
+		swamp_stuck_turns = Vector2i(4, 7)
 	var kept: Array = []
 	for pair: Variant in cadence:
 		if (

@@ -2,7 +2,9 @@
 ## turn, hold to walk, the last direction pressed wins, run while held (or
 ## always, with `auto_run`); the filter hooks `hold_seconds` and `can_run`
 ## have their say (a ride's, feature 36), and `step_taken` may take the step
-## (the Acro Bike hopping instead); the
+## (the Acro Bike hopping instead); stuck in the deep swamp, it only turns
+## until enough turns free it (the `movement` config's `swamp_stuck_chance`
+## and `swamp_stuck_turns`, at each step into it, as the reference's); the
 ## interact action talks to what the walker faces, the menu action opens the
 ## pause menu, the shortcuts action the registered items' shortcuts.
 class_name WgPlayerInput
@@ -23,6 +25,10 @@ var _held_for := 0.0
 ## Ignored until released: the way back through the door just used.
 var _blocked := Vector2i.ZERO
 var _walker: WgWalker
+## Turns still needed to free the walker stuck in the deep swamp.
+var _stuck := 0
+## The walker's steps when it was last checked for the deep swamp.
+var _steps := -1
 
 
 func _drive(walker: WgWalker, delta: float) -> void:
@@ -46,7 +52,16 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		if _held[index] != _blocked:
 			wanted = _held[index]
 			break
+	_check_swamp(walker)
 	if _hands_over(walker) or wanted == Vector2i.ZERO:
+		_active = Vector2i.ZERO
+		_held_for = 0.0
+		return
+	if _stuck > 0:
+		# Stuck: a direction it does not face counts a turn, and only turns it.
+		if wanted != walker.facing:
+			_stuck -= 1
+			walker.turn(wanted)
 		_active = Vector2i.ZERO
 		_held_for = 0.0
 		return
@@ -65,6 +80,23 @@ func _drive(walker: WgWalker, delta: float) -> void:
 			return
 		var run := walkers.auto_run or walkers.is_held("run")
 		walker.step(_active, run and bool(walkers.hooks.filter(&"can_run", true, [walker])))
+
+
+## At each step into the deep swamp, whether it holds the walker, and for
+## how many turns, by the walkers' chance; out of it, free.
+func _check_swamp(walker: WgWalker) -> void:
+	if walker.step_count == _steps:
+		return
+	var first := _steps < 0
+	_steps = walker.step_count
+	_stuck = 0
+	if first:
+		return
+	var movement := walker.walkers.movement()
+	var random := walker.walkers.random
+	if walker.swamp == 2 and random.randf() < movement.swamp_stuck_chance:
+		var turns := movement.swamp_stuck_turns
+		_stuck = random.randi_range(turns.x, turns.y)
 
 
 ## Ignores `direction` until its key is released: the way back into a passage

@@ -40,6 +40,14 @@ func test_studio_s_reflections_are_under_the_tiles_off_by_switch_51() -> void:
 	)
 
 
+func test_studio_s_swamps_are_the_reference_s_speeds_and_holds() -> void:
+	_studio = StudioProject.install(_world)
+	var movement := _world.config.get_config(&"movement") as WgMovementConfig
+	assert_array(movement.swamp_paces).is_equal([1.875, 0.9375])
+	assert_float(movement.swamp_stuck_chance).is_equal(0.5)
+	assert_vector(movement.swamp_stuck_turns).is_equal(Vector2i(4, 7))
+
+
 func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 	_studio = StudioProject.install(_world)
 	var ride := _world.config.get_config(&"ride") as WgRideConfig

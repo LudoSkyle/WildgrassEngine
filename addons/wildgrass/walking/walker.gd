@@ -111,6 +111,10 @@ var shadow_shown := true:
 		shadow_shown = value
 		if is_node_ready():
 			_lift()
+## How deep the swamp it steps into is, read from the cell's tile data
+## `swamp` as each step or jump starts, as the reference's: 0 out of one, 1
+## its border, 2 the deep swamp. Its shadow does not show meanwhile.
+var swamp := 0
 ## True: it takes no step of its own, imposed or not, while a sheet
 ## animation that ends runs (see `animate_sheet`); false again once one ends.
 var wait_for_sheet := false
@@ -162,6 +166,10 @@ var _to_level := 0
 var _length := 1
 var _progress := 0.0
 var _pace := 0.0
+## The pace its legs keep: its pace out of the swamp it walks in.
+var _stride_pace := 0.0
+## True: the step under way waits while a sheet animation that ends runs.
+var _step_held := false
 var _heading := Vector2i.ZERO
 ## The way down of the slope it stands on (tile data `slope`); zero: none.
 var _slope := Vector2i.ZERO
@@ -231,6 +239,8 @@ func _process(delta: float) -> void:
 ## Moves on by `delta` seconds: the step under way, then the next ones that a
 ## slide or the controller starts, with the time left.
 func advance(delta: float) -> void:
+	# Held while the animation runs as the frame starts: it moves on the next.
+	_step_held = _step_held and is_sheet_animation_ending()
 	_advance_sheet(delta)
 	var left := delta
 	for _round in 64:
@@ -292,6 +302,13 @@ func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
 	_tick_sheet()
 	if is_node_ready():
 		_animate()
+
+
+## Holds the step under way where it is while the sheet animation that ends
+## runs (`animate_sheet`), as the reference's player rising out of the deep
+## swamp; the step goes on once it ends.
+func hold_step_for_sheet() -> void:
+	_step_held = true
 
 
 ## True while a sheet animation runs.
@@ -361,6 +378,12 @@ func turn_toward(target: Node2D) -> void:
 	)
 
 
+## The depth of the swamp on `at`: its tile data `swamp`; 0 for none.
+func swamp_at(at: Vector2i) -> int:
+	var depth: Variant = walkers.tiles.data(at, &"swamp")
+	return depth if depth is int else 0
+
+
 ## True if a step in `direction` would start now: free, or a ledge to jump.
 func can_step(direction: Vector2i) -> bool:
 	var tiles := walkers.tiles
@@ -394,11 +417,16 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 	return false
 
 
-## The pace of a step `direction`: running, its own, else the config's, as
-## the `step_pace` filter hook says.
+## The pace of a step `direction`: into a swamp, the swamp's (the
+## `movement` config's `swamp_paces`), else running, its own, else the
+## config's, as the `step_pace` filter hook says.
 func _step_pace(direction: Vector2i, run: bool) -> float:
 	var config := walkers.movement()
 	var base := config.run_pace if run else (pace if pace > 0.0 else config.walk_pace)
+	_stride_pace = base
+	var swamped := config.swamp_pace(swamp_at(_cell + direction))
+	if swamped > 0.0:
+		base = swamped
 	return float(walkers.hooks.filter(&"step_pace", base, [self, direction, run]))
 
 
@@ -461,7 +489,8 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 		)
 	):
 		is_sliding = true
-	if is_jumping and _shadow != null and shadow_shown and not swims:
+	swamp = swamp_at(landing)
+	if is_jumping and _shadow != null and shadow_shown and not swims and swamp == 0:
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	walkers.walker_moved.emit(self, landing, &"jump" if is_jumping else &"step")
@@ -470,6 +499,8 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 
 ## Moves the step on by `delta`; returns the time left once it ends, else 0.
 func _move(delta: float) -> float:
+	if _step_held:
+		return 0.0
 	_progress += delta * _pace / _length
 	if not _entered and _progress >= 1.0 - 0.5 / _length:
 		_entered = true
@@ -644,6 +675,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 	_entered = false
 	_length = 1
 	_pace = 1.0 / seconds
+	_stride_pace = _pace
 	_progress = 0.0
 	_jump_height = height
 	_heading = Vector2i(signi(offset.x), signi(offset.y))
@@ -652,7 +684,8 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 	_to_cell = landing
 	_to_level = level
 	walkers.hold(self, landing, level)
-	if _shadow != null and shadow_shown and not swims:
+	swamp = swamp_at(landing)
+	if _shadow != null and shadow_shown and not swims and swamp == 0:
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	walkers.walker_moved.emit(self, landing, &"jump")
@@ -775,7 +808,7 @@ func _animate() -> void:
 			scale = _cadence(
 				state + suffix,
 				(
-					_pace
+					_legs_pace()
 					/ (
 						walkers.movement().run_pace
 						if state == "run"
@@ -793,7 +826,7 @@ func _animate() -> void:
 		_play(
 			"walk" + suffix,
 			(
-				_cadence("walk" + suffix, _pace / walkers.movement().walk_pace)
+				_cadence("walk" + suffix, _legs_pace() / walkers.movement().walk_pace)
 				if is_moving and not always_stepping
 				else 1.0
 			)
@@ -895,10 +928,16 @@ func _rest_on(_column: int) -> void:
 	pass
 
 
+## The pace its legs keep: in a swamp, the one it would have out of it, as
+## the reference's, whose drawings go by the walker's own speed.
+func _legs_pace() -> float:
+	return _stride_pace if swamp > 0 and _stride_pace > 0.0 else _pace
+
+
 ## The speed `animation_name` plays at while moving: the movement config's
 ## cadence at its pace, else `scale` (the pace's ratio to the walk's).
 func _cadence(animation_name: String, scale: float) -> float:
-	var drawings := walkers.movement().drawings_at(_pace)
+	var drawings := walkers.movement().drawings_at(_legs_pace())
 	var own := _sprite.sprite_frames.get_animation_speed(animation_name)
 	return drawings / own if drawings > 0.0 and own > 0.0 else scale
 

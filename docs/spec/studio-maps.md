@@ -398,6 +398,35 @@ its axis, on a deck (`floor` 1); `hop`.
 Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
 
+### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
+
+The border (421) is `swamp` 1, the deep swamp (422) `swamp` 2. The
+layer gives, and the import writes into `movement.json` (its other
+fields kept, as an imported game runs without the layer), the reference's
+speeds 2 and 1 as `swamp_paces` 1.875 and 0.9375, and its hold:
+`swamp_stuck_chance` 0.5, `swamp_stuck_turns` 4 to 7. The player's look
+takes Studio's `_swamp`, `_swamp_run` and `_deep_swamp_sinking` sheets as
+`swamp`, `swamp_run` and `sinking`, copied with the maps' sheets; its
+`_swamp_deep` sheet, shown by none of the reference's states, is left
+aside.
+
+- **Given** the tags, **when** imported, **then** the border's `swamp` is
+  1, the deep swamp's 2, grass's 0.
+- **Given** the layer installed, **then** the `movement` config's swamp
+  paces are 1.875 and 0.9375, its chance 0.5 and its turns 4 to 7; **when**
+  the paces are imported into a `movement.json`, **then** they are
+  written there too.
+- **Given** a look set from `hero`, **when** its sheets are read,
+  **then** `hero_m_swamp`, `hero_m_swamp_run` and
+  `hero_m_deep_swamp_sinking` are its `swamp`, `swamp_run` and
+  `sinking`, and a list setting `player` copies them with the others.
+
+Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots`,
+`tests/studio/surfing_test.gd::test_studio_s_swamps_are_the_reference_s_speeds_and_holds`,
+`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_swamp_sheets`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
 ### SMP-033 A map no one warps out of is imported so
 
 A Studio zone may forbid warping out of its maps (`isWarpDisallowed`):

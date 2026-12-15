@@ -292,7 +292,8 @@ func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
 ## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
 ## `<base>_f_walk`, `<base>_f_run` of the game's characters, as the
 ## reference's names them, its surf and bike ones too (`_surf`,
-## `_cycle_roll`, `_cycle_stop`, feature 36), and the trainer card's
+## `_cycle_roll`, `_cycle_stop`, feature 36), its swamp ones (`_swamp`,
+## `_swamp_run`, `_deep_swamp_sinking`), and the trainer card's
 ## pictures, `<base>_m` and `<base>_f` of `interface/tcard/`, else `<base>`
 ## for both (feature 35);
 ## its picture in battle, `battlers/<base>`, read as a battle starts

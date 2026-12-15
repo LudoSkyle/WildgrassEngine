@@ -96,7 +96,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `follower` | who follows it: the one it leads, else the line's follower behind it; null if none |
 | `move_toward_player()` | a step toward the player along the longer way, either at random when they are as long |
 | `return_to_previous_state()` | nothing: the player's look already follows its ride, its surfing or its walk |
-| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing, `_cycle_roll_to_wheel` and `_cycle_wheel` for the Acro Bike's wheelie ([Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing, `_cycle_roll_to_wheel` and `_cycle_wheel` for the Acro Bike's wheelie ([Surf and ride a bike](Surf-and-ride-a-bike)); `_swamp`, `_swamp_run` and `_deep_swamp_sinking` in a swamp ([Make the player walk](Make-the-player-walk)) |
 | `enter_in_giving_pokemon_state()`, `enter_in_taking_pokemon_state()` | the player hands its Pokémon over at a counter, or takes them back |
 | `offset_screen_x`, `offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`, `shadow_disabled`, `front_system_tag` | where it shows from its cell, its shadow, the system tag of the cell it faces |
 | `opacity` | how much it shows, 0 to 255, until its page is set again |

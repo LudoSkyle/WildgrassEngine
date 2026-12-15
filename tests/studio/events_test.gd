@@ -520,6 +520,9 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			"player_m_cycle_stop",
 			"player_m_cycle_roll_to_wheel",
 			"player_m_cycle_wheel",
+			"player_m_swamp",
+			"player_m_swamp_run",
+			"player_m_deep_swamp_sinking",
 			"player_f_walk",
 			"player_f_run",
 			"player_f_pokecenter",
@@ -527,7 +530,10 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			"player_f_cycle_roll",
 			"player_f_cycle_stop",
 			"player_f_cycle_roll_to_wheel",
-			"player_f_cycle_wheel"
+			"player_f_cycle_wheel",
+			"player_f_swamp",
+			"player_f_swamp_run",
+			"player_f_deep_swamp_sinking"
 		]
 	)
 
