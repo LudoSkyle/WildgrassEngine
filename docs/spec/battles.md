@@ -1692,14 +1692,19 @@ before the first Pokémon come out; `on_begin` once every first Pokémon is
 out, before the first choice; `after_attack` after each Pokémon's move,
 used or failed, its user fainted or not, before the battle ends, the
 move's blows in `battle.blows` (`{target, critical, effectiveness}`
-each); `on_turn_end` at each turn's end, after its effects and counters,
-before the foe's fainted Pokémon are replaced; never once the battle is
-over.
+each); `before_others_choose` each turn once the player chose, before
+the foes' and allies' minds choose, `battle.turn` the turn's number;
+`after_actions` once the turn's actions are played, before its end's
+effects; `on_turn_end` at each turn's end, after its effects and
+counters, before the foe's fainted Pokémon are replaced; never once the
+battle is over.
 
 - **Given** a trainer's battle with a script, **when** it starts and a
   turn is played, **then** `prepare`, the challenge, `before_sending`,
-  the first sent out, `on_begin`; the player's move, `after_attack` with
-  its user and move, the foe's, `after_attack`; then `on_turn_end`.
+  the first sent out, `on_begin`; `before_others_choose` on turn 1, the
+  player's move, `after_attack` with its user and move, the foe's,
+  `after_attack`, `after_actions`; then `on_turn_end`; the next turn's
+  `before_others_choose` on turn 2.
 - **Given** a critical, super effective blow, **then** `battle.blows`
   holds it, critical, its effectiveness 2.
 - **Given** the foe's last Pokémon knocked out, **then** `after_attack`
@@ -1717,6 +1722,31 @@ Tests: `tests/battle/battle_script_test.gd::test_its_hooks_are_called_at_the_bat
 `tests/battle/battle_script_test.gd::test_in_a_wild_battle_before_sending_comes_first`,
 `tests/battle/battle_script_test.gd::test_a_battle_over_as_it_starts_does_not_begin`,
 `tests/battle/battle_script_screen_test.gd::test_start_trainer_gives_the_battle_its_script`
+
+### BTL-133 A battle's script may choose what a foe or an ally does
+
+`choice_of(battle, battler)`, asked each turn for each foe and ally on the
+field after `before_others_choose`, gives what it does instead of what its
+mind would choose; null, its mind chooses. One that goes on with a move
+(Outrage) is not asked. `bench(battle, battler)` gives those of its
+trainer that could come in its place; `can_be_replaced(battle, battler)`
+is false while an effect holds it in (Wrap, Mean Look), a Ghost never.
+
+- **Given** a script switching the foe's Pokémon to the last of its bench,
+  **when** a turn is played, **then** Plainmon goes, Flamon comes and
+  takes the player's move, no foe's move used; the next turn, Flamon goes
+  for Leafmon.
+- **Given** the foe alone, the script giving nothing, **then** its mind
+  uses its move.
+- **Given** the foe's Pokémon, **when** the player's Mean Look hits it,
+  **then** it can no longer be replaced.
+
+Tests: `tests/battle/battle_script_test.gd::test_a_script_chooses_for_the_foe_instead_of_its_mind`,
+`tests/battle/battle_script_test.gd::test_a_script_reads_whether_a_foe_can_be_replaced`
+
+Why: the reference's battle events let a battle's script give an AI its
+actions for the turn (`AI_force_action`), as the sample's demo trainer
+switching each turn.
 
 ### BTL-120 A script's trainer comes in to say its lines, which wait for Confirm
 
