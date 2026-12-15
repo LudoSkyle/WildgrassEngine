@@ -250,6 +250,18 @@ func test_the_look_takes_studio_s_swamp_sheets() -> void:
 	assert_object(look.boy[&"swamp"]).is_not_same(look.boy[&"swamp_run"])
 
 
+func test_the_look_takes_studio_s_climbing_sheets() -> void:
+	var folder := _world.sandbox.root + "graphics/characters/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	for name: String in ["hero_m_walk", "hero_m_rockclimb_up", "hero_m_rockclimb_down"]:
+		Image.create(64, 64, false, Image.FORMAT_RGBA8).save_png(folder + name + ".png")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	await _world.run_script('gp.set_appearance_set("hero")')
+	var look := _world.player_look.look
+	assert_array(look.boy.keys()).is_equal([&"walk", &"climb_up", &"climb_down"])
+	assert_object(look.boy[&"climb_up"]).is_not_same(look.boy[&"climb_down"])
+
+
 func _value(number: int) -> int:
 	return int(_world.story.value(StringName("variable_%d" % number)))
 

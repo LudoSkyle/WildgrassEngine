@@ -6,13 +6,15 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 
 `Wildgrass.player_look` (a `WgPlayerLookService`) sets the `sheet` of the player's `Sprite`, a `WgCharacterSprite`, each frame once every walker has moved. It shows, in this order of priority:
 
-1. **a sheet a scene set** (`show_graphic()`), until a look is set or, with a look, until the player starts or stops running;
-2. **the look** (`set_look()`), a `WgPlayerLook` resource: the sheet of the player's state, `walk` or `run`, or riding `surf`, `bike`, `acro_bike` and a bike standing `bike_stop`, `acro_bike_stop`, the Acro Bike's `wheelie` and `wheelie_start` ([Surf and ride a bike](Surf-and-ride-a-bike)), in a swamp `swamp`, `swamp_run` and, deep, `sinking` (its four drawings played sinking in and rising out, [Make the player walk](Make-the-player-walk)), for the trainer played, `Wildgrass.trainer.girl` ([Set up the introduction](Set-up-the-introduction)); a state with no sheet shows the `walk` one;
-3. **the player scene's own sheet**, with no look.
+1. **a sheet a scene set** (`show_graphic()`), until a look is set or, with a look, until the player's state changes (it starts or stops running, a state is held or let go);
+2. **a state a script holds** (`hold()`), until it lets it go (`release()`): its sheet over the walk's, the swamp's and the ride's, and, with a pace, the player's steps at that pace, over its ride's;
+3. **the look** (`set_look()`), a `WgPlayerLook` resource: the sheet of the player's state, `walk` or `run`, or riding `surf`, `bike`, `acro_bike` and a bike standing `bike_stop`, `acro_bike_stop`, the Acro Bike's `wheelie` and `wheelie_start` ([Surf and ride a bike](Surf-and-ride-a-bike)), in a swamp `swamp`, `swamp_run` and, deep, `sinking` (its four drawings played sinking in and rising out, [Make the player walk](Make-the-player-walk)), for the trainer played, `Wildgrass.trainer.girl` ([Set up the introduction](Set-up-the-introduction)); a state with no sheet shows the `walk` one;
+4. **the player scene's own sheet**, with no look.
 
 - The player runs only while it moves running: standing, it shows its `walk` sheet.
 - Changing sheet keeps the animation, its frame and progress: the feet do not jump.
 - The look and the sheet set are saved with the game (the part `look`); a new game shows the scene's own sheet.
+- A held state is not saved: the script that holds it lets it go as it runs. A new game or a load lets it go.
 - The player's `Sprite` must be a `WgCharacterSprite` ([Make the player walk](Make-the-player-walk)); with any other sprite, nothing changes.
 
 ## Where things go
@@ -42,6 +44,15 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
    ```
 
    `show_graphic(null)` shows nothing at all. An event does the same with the command `WgEventPlayerGraphic` ([Event commands](Event-commands)).
+5. **Hold a state for a scene**, a climb up a rocky wall for instance, then let it go:
+
+   ```gdscript
+   Wildgrass.player_look.hold(&"climb_up", 15.0)  # its sheet, its steps at 15 cells a second
+   # … the climb's steps …
+   Wildgrass.player_look.release()
+   ```
+
+   The look needs a sheet for that state (`climb_up` in `boy` and `girl`); without one it shows the `walk` sheet.
 
 ## The look in code
 
@@ -49,7 +60,9 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 |---|---|
 | `set_look(look)` | shows `look` from now (null: the scene's own sheet); a sheet a scene set goes |
 | `show_graphic(sheet)` | shows `sheet` (null: nothing) until a look is set or, with a look, the state changes |
-| `look`, `graphic`, `graphic_set` | the look; the sheet set and whether one is |
+| `hold(state, pace)` | shows `state` over every other until `release()`; `pace` above 0: the player's steps at it, over its ride's |
+| `release()` | lets the held state go; nothing if none is held |
+| `look`, `graphic`, `graphic_set`, `held` | the look; the sheet set and whether one is; the state held, empty for none |
 | `apply()` | shows now the sheet it should |
 | `WgPlayerLook.sheet(girl, state)` | the sheet of a state; a `_stop` state with none, its ride's; else the `walk` one |
 | `WgPlayerLook.own_sheet(girl, state)` | the sheet of a state, or null |

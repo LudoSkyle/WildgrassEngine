@@ -509,33 +509,25 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			command(355, ["$game_player.set_appearance_set('player')"])
 		]
 	]
-	assert_array(StudioEvents.sheets_of([], lists)).is_equal(
-		[
-			"hero",
-			"player_m_walk",
-			"player_m_run",
-			"player_m_pokecenter",
-			"player_m_surf",
-			"player_m_cycle_roll",
-			"player_m_cycle_stop",
-			"player_m_cycle_roll_to_wheel",
-			"player_m_cycle_wheel",
-			"player_m_swamp",
-			"player_m_swamp_run",
-			"player_m_deep_swamp_sinking",
-			"player_f_walk",
-			"player_f_run",
-			"player_f_pokecenter",
-			"player_f_surf",
-			"player_f_cycle_roll",
-			"player_f_cycle_stop",
-			"player_f_cycle_roll_to_wheel",
-			"player_f_cycle_wheel",
-			"player_f_swamp",
-			"player_f_swamp_run",
-			"player_f_deep_swamp_sinking"
-		]
-	)
+	var expected := ["hero"]
+	for who: String in ["m", "f"]:
+		for suffix: String in [
+			"walk",
+			"run",
+			"pokecenter",
+			"surf",
+			"cycle_roll",
+			"cycle_stop",
+			"cycle_roll_to_wheel",
+			"cycle_wheel",
+			"swamp",
+			"swamp_run",
+			"deep_swamp_sinking",
+			"rockclimb_up",
+			"rockclimb_down"
+		]:
+			expected.append("player_%s_%s" % [who, suffix])
+	assert_array(StudioEvents.sheets_of([], lists)).is_equal(expected)
 
 
 func test_no_ruby_is_translated_a_script_without_its_file_stays_raw() -> void:

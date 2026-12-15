@@ -115,7 +115,8 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 ## each one is: its walk, its run, its Pokémon centre pose, surfing, a bike
 ## moving and standing, the Acro Bike rearing up and on its back wheel
 ## (feature 36), on a swamp's border walking and running, sinking into the
-## deep swamp.
+## deep swamp, climbing a rocky wall up and down (the states the Studio
+## words `enter_in_climbing_up_state()` and `…_down_state()` hold).
 const LOOK_SHEETS: Dictionary[String, Array] = {
 	"walk": ["walk"],
 	"run": ["run"],
@@ -128,6 +129,8 @@ const LOOK_SHEETS: Dictionary[String, Array] = {
 	"swamp": ["swamp"],
 	"swamp_run": ["swamp_run"],
 	"deep_swamp_sinking": ["sinking"],
+	"rockclimb_up": ["climb_up"],
+	"rockclimb_down": ["climb_down"],
 }
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).

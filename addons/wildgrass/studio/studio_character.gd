@@ -10,6 +10,9 @@ extends RefCounted
 const DIRECTIONS: Dictionary[int, Vector2i] = {
 	2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP
 }
+## The player's pace climbing, in cells a second: the reference's speed 5,
+## a step in 4 frames of 60 a second.
+const CLIMB_PACE := 15.0
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
@@ -168,6 +171,28 @@ func leave_surfing_state() -> void:
 	pass
 
 
+## The reference's climbing states (`enter_in_climbing_up_state`,
+## `enter_in_climbing_down_state`): the player's look holds `climb_up` or
+## `climb_down` (Studio's `_rockclimb_up` and `_rockclimb_down` sheets), its
+## steps at `CLIMB_PACE`, over its ride's. Nothing on another character.
+func enter_in_climbing_up_state() -> void:
+	_climb(&"climb_up")
+
+
+func enter_in_climbing_down_state() -> void:
+	_climb(&"climb_down")
+
+
+## The reference's `leave_climbing_state`: the player's look lets its held
+## state go, back to the walk's or its ride's, at their pace. The shadow
+## stays as the script set it, as the reference's, whose own call to show
+## it again changes nothing.
+func leave_climbing_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if _is_player() and events.player_look != null:
+		events.player_look.release()
+
+
 ## A step the way it faces; nothing while it moves (the surf's own step).
 func move_forward() -> void:
 	walker.step(walker.facing)
@@ -191,6 +216,12 @@ func move_toward_player() -> void:
 ## surfing or its walk (`return_to_previous_state`).
 func return_to_previous_state() -> void:
 	pass
+
+
+func _climb(state: StringName) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if _is_player() and events.player_look != null:
+		events.player_look.hold(state, CLIMB_PACE)
 
 
 func _is_player() -> bool:

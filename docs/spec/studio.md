@@ -1215,6 +1215,56 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_gets_on_the_bike_and_of
 `tests/studio/bike_words_test.gd::test_held_on_the_bike_the_player_stays_on_it`,
 `tests/studio/bike_words_test.gd::test_leaving_the_bike_on_foot_or_surfing_logs_nothing`
 
+### STU-140 The player climbs a rocky wall as the reference's climbing states
+
+`gp.enter_in_climbing_up_state` and `enter_in_climbing_down_state` hold
+the player's look's `climb_up` or `climb_down` (Studio's `_rockclimb_up`
+and `_rockclimb_down` sheets), its steps at the reference's speed 5 (a
+step in 4 frames: 15 cells a second), over its bike's. On a bike it stays
+on it, as the reference's, which goes back to its ride's state.
+`leave_climbing_state` lets it go, back to its walk's or ride's sheet and
+pace; the shadow stays as the script set it, as the reference's. On
+another character they do nothing; leaving without climbing changes
+nothing.
+
+- **Given** an event, **when** a script makes it climb, **then** nothing
+  holds; `gp.enter_in_climbing_up_state()` holds `climb_up` at 15,
+  `enter_in_climbing_down_state()` `climb_down`; left, nothing, at 3.75.
+- **Given** the player on the bike, **when** it climbs, **then** at 15,
+  still on the bike; left, at the bike's pace.
+- **Given** the shadow hidden by the script and a sheet an event gave,
+  **when** a script leaves the climb, **then** both stay, at 3.75.
+- **Given** a look set from `hero`, **then** `hero_m_rockclimb_up` and
+  `hero_m_rockclimb_down` are its `climb_up` and `climb_down`, and a list
+  setting `player` copies them with the others.
+
+Tests: `tests/studio/climb_words_test.gd::test_the_player_climbs_up_or_down_at_the_reference_s_speed_5_another_character_never`,
+`tests/studio/climb_words_test.gd::test_on_a_bike_it_climbs_at_the_climb_s_pace_then_rides_on`,
+`tests/studio/climb_words_test.gd::test_leaving_keeps_the_script_s_shadow_and_without_a_climb_changes_nothing`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_sheets`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-141 `gm.system_tag_here` reads a cell's system tag from the map's origin
+
+`gm.system_tag_here(x, y, SystemTags.RClimb)` holds if the current map's
+cell (`x`, `y`) has that tag (the tile data `system_tag`).
+
+- **Given** a rocky wall on (3, 4), **when** a script asks, **then** it
+  holds there for `RClimb`, not on (4, 4), not for `TGrass`.
+
+Tests: `tests/studio/climb_words_test.gd::test_a_cell_s_system_tag_is_read_from_the_map_s_origin`
+
+### STU-142 `particles.add_particle` plays a particle on a character's cell
+
+`particles.add_particle(gp, :rock_climb)` shows the particle on the cell
+the character stands on (`Wildgrass.particles.show()`); anything but a
+character shows nothing.
+
+- **Given** the particle `rock_climb`, **when** a script adds it on `gp`,
+  then on a number, **then** one shows, on the player's cell.
+
+Tests: `tests/studio/climb_words_test.gd::test_a_particle_plays_on_the_character_s_cell`
+
 ### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
 
 The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76

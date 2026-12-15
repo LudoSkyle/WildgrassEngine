@@ -5,8 +5,8 @@
 ## four drawings played one way or back), in a swamp `swamp`, `swamp_run`
 ## or, deep, `sinking` (sinking into it at its first step, its drawings 3 to
 ## 0; rising out of it at the step out, its drawings 0 to 3, the step
-## waiting, as the reference's), and of the
-## trainer played, again whenever either changes), or a sheet a list set
+## waiting, as the reference's), a state a script holds (`hold()`), and of
+## the trainer played, again whenever either changes), or a sheet a list set
 ## (RPG Maker's Change Actor Graphic: shown until a look is set, or, with a
 ## look, until its state changes, as the reference's). Kept by the save.
 class_name WgPlayerLookService
@@ -21,6 +21,8 @@ var ride: WgRideService
 ## The sheet a list set, while `graphic_set`; null: nothing shown.
 var graphic: Texture2D
 var graphic_set := false
+## The state a script holds (`hold()`), shown over every other; empty: none.
+var held: StringName = &""
 
 var _maps: _Maps
 var _trainer: WgTrainerService
@@ -31,6 +33,8 @@ var _state: StringName = &"walk"
 ## The swamp's depth the look shows: into the deep swamp, the one it came
 ## from until it arrives.
 var _depth := 0
+## The pace of the player's steps while a state is held; 0: theirs.
+var _held_pace := 0.0
 
 
 func _init(maps: _Maps, trainer: WgTrainerService) -> void:
@@ -53,6 +57,33 @@ func show_graphic(sheet: Texture2D) -> void:
 	graphic = sheet
 	graphic_set = true
 	apply()
+
+
+## Holds `state` until `release()`, as the reference's player states a
+## script enters and leaves (climbing a rocky wall): its sheet over the
+## walk's, the swamp's and the ride's, and, `pace` above 0, the player's
+## steps at `pace` cells a second, over its ride's. It changes the state: a
+## sheet a list set before goes, one set while it is held shows until the
+## state changes again. Not saved: the script that holds it lets it go as
+## it runs; a new game or a load lets it go.
+func hold(state: StringName, pace := 0.0) -> void:
+	held = state
+	_held_pace = pace
+	advance()
+
+
+## Lets the held state go: the walk's, the swamp's or the ride's again, at
+## their pace. Nothing if none is held.
+func release() -> void:
+	held = &""
+	_held_pace = 0.0
+	advance()
+
+
+## The `step_pace` filter, after the ride's: the player's steps at the held
+## pace.
+func held_pace(pace: float, walker: WgWalker, _direction: Vector2i, _running: bool) -> float:
+	return _held_pace if _held_pace > 0.0 and walker == _maps.traveller else pace
 
 
 ## Each frame, once every walker has moved: its state from the player's
@@ -81,6 +112,8 @@ func advance() -> void:
 			state = &"wheelie"
 		elif not ride.wheelie.is_empty():
 			state = &"wheelie_start"
+	if not held.is_empty():
+		state = held
 	if state == _state:
 		apply()
 		return
@@ -150,6 +183,8 @@ func state() -> Dictionary:
 
 func restore(saved: Dictionary) -> void:
 	look = null
+	held = &""
+	_held_pace = 0.0
 	if saved.get("boy") is Dictionary or saved.get("girl") is Dictionary:
 		look = WgPlayerLook.new()
 		for who: String in ["boy", "girl"]:
@@ -171,6 +206,8 @@ func reset() -> void:
 	look = null
 	graphic = null
 	graphic_set = false
+	held = &""
+	_held_pace = 0.0
 	_state = &"walk"
 	apply()
 
