@@ -1,9 +1,16 @@
 ## The `battle` config (feature 33): the numbers of the battles' formulas.
-## The defaults are the reference's; a game may take the main games' (in
-## brackets) or its own.
+## The defaults are the reference's, but where the main games differ, at
+## least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying so
+## and none saying otherwise (critical hits, sleep, confusion, multi-hit
+## blows, fangs); a game may take the other numbers (in brackets) or its own.
 class_name WgBattleConfig
 extends WgConfig
 
+## The main games' blows of a `multi_hit` move, drawn one in twenty: 2
+## and 3 seven times each, 4 and 5 three times.
+const MAIN_GAMES_MULTI_HIT: Array[int] = [
+	2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5
+]
 const _SKY_REACHING: Array[String] = [
 	"gust",
 	"gravity",
@@ -23,8 +30,9 @@ const _SKY_REACHING: Array[String] = [
 ## Same type attack bonus.
 @export var stab := 1.5
 ## A critical hit's chance by its stage, out of 100 000; past the last
-## stage, the last (the main games': 4167, 12 500, 50 000, 100 000).
-@export var critical_rates: Array[int] = [0, 6250, 12500, 50000, 100000]
+## stage, the last (the main games' since Generation VII; the reference's:
+## 6250, 12 500, 50 000, 100 000).
+@export var critical_rates: Array[int] = [0, 4167, 12500, 50000, 100000]
 @export var critical_factor := 1.5
 ## A move reaching more than one Pokémon in a double battle deals this
 ## much to each (step 8; the main games' 0.75).
@@ -43,16 +51,18 @@ const _SKY_REACHING: Array[String] = [
 ## A burnt Pokémon's physical damage, times this.
 @export var burn_damage := 0.5
 ## Sleep's count drawn from `sleep_min` to `sleep_max`, one less each try to
-## act: asleep `sleep_min - 1` to `sleep_max - 1` turns (2 to 4: 1 to 3).
+## act: asleep `sleep_min - 1` to `sleep_max - 1` turns, 1 to 3 as the main
+## games since Generation V (the reference's: 2 to 5, 1 to 4 turns).
 @export var sleep_min := 2
-@export var sleep_max := 5
+@export var sleep_max := 4
 ## The percent chance a frozen Pokémon thaws at each try to act.
 @export var thaw_chance := 20
 ## Confusion's turns, drawn from `confusion_min` to `confusion_max`.
 @export var confusion_min := 2
 @export var confusion_max := 5
-## The percent chance a confused Pokémon hurts itself (33).
-@export var confusion_chance := 50
+## The percent chance a confused Pokémon hurts itself: 1 in 3, as the main
+## games since Generation VII (the reference's: 50).
+@export var confusion_chance := 33
 ## The power of the blow a confused Pokémon gives itself.
 @export var confusion_power := 40
 
@@ -323,10 +333,10 @@ const _SKY_REACHING: Array[String] = [
 @export var struggle_recoil := 4
 
 @export_group("Moves")
-## A `multi_hit` move's blows: one of these, drawn (the reference's: 2 and
-## 3 three times in eight, 4 and 5 once; the main games': 2 and 3 35 %
-## each, 4 and 5 15 %).
-@export var multi_hit_counts: Array[int] = [2, 2, 2, 3, 3, 5, 4, 3]
+## A `multi_hit` move's blows: one of these, drawn: 2 and 3 35 % each, 4
+## and 5 15 %, as the main games since Generation V (the reference's: 2,
+## 2, 2, 3, 3, 5, 4, 3, 2 and 3 three times in eight, 4 and 5 once).
+@export var multi_hit_counts: Array[int] = MAIN_GAMES_MULTI_HIT.duplicate()
 ## A `recoil` move's user loses the damage it dealt / its move's factor
 ## here, else / `recoil_factor` (the reference's).
 @export var recoil_factors: Dictionary[String, float] = {
@@ -361,7 +371,7 @@ const _SKY_REACHING: Array[String] = [
 ## A fang move's status and flinch each drawn on its chance (the main
 ## games'); else the chance drawn once, then one of the two (the
 ## reference's).
-@export var fang_apart := false
+@export var fang_apart := true
 ## A two-turn move's stages on its first turn (Skull Bash's Defense).
 @export var charge_stages: Dictionary[String, Dictionary] = {"skull_bash": {"defense": 1}}
 ## The two-turn moves that put their user out of reach on their first
@@ -564,8 +574,8 @@ func _validate() -> PackedStringArray:
 		random_min = 85
 		random_max = 100
 	if critical_rates.is_empty():
-		problems.append("critical_rates must not be empty; using the reference's")
-		critical_rates.assign([0, 6250, 12500, 50000, 100000])
+		problems.append("critical_rates must not be empty; using the main games'")
+		critical_rates.assign([0, 4167, 12500, 50000, 100000])
 	for name: String in ["poison_fraction", "burn_fraction", "toxic_fraction", "struggle_recoil"]:
 		if int(get(name)) < 1:
 			problems.append(
@@ -575,12 +585,12 @@ func _validate() -> PackedStringArray:
 	if sleep_min < 1 or sleep_max < sleep_min:
 		problems.append(
 			(
-				"sleep_min to sleep_max must be 1 or more and in order, got %d to %d; using 2 to 5"
+				"sleep_min to sleep_max must be 1 or more and in order, got %d to %d; using 2 to 4"
 				% [sleep_min, sleep_max]
 			)
 		)
 		sleep_min = 2
-		sleep_max = 5
+		sleep_max = 4
 	if confusion_min < 1 or confusion_max < confusion_min:
 		problems.append(
 			(
@@ -623,8 +633,8 @@ func _validate() -> PackedStringArray:
 		multi_hit_counts.is_empty()
 		or multi_hit_counts.any(func(count: int) -> bool: return count < 1)
 	):
-		problems.append("multi_hit_counts must give counts of 1 or more; using the reference's")
-		multi_hit_counts.assign([2, 2, 2, 3, 3, 5, 4, 3])
+		problems.append("multi_hit_counts must give counts of 1 or more; using the main games'")
+		multi_hit_counts.assign(MAIN_GAMES_MULTI_HIT)
 	if rampage_turns.is_empty() or rampage_turns.any(func(turns: int) -> bool: return turns < 1):
 		problems.append("rampage_turns must give turns of 1 or more; using 2 and 3")
 		rampage_turns.assign([2, 3])

@@ -81,7 +81,7 @@ neither. The engine draws for each, as the main games.
 
 - **Given** a game's config with `recoil_factor` 0 and empty
   `multi_hit_counts`, **when** it is read, **then** each is reported and
-  the defaults, 4 and the reference's counts, are used.
+  the defaults, 4 and the main games' counts, are used.
 
 Tests: `tests/battle/procedure_damage_test.gd::test_wrong_move_numbers_are_reset`,
 `tests/battle/procedure_turns_test.gd::test_wrong_turn_numbers_are_reset`,
@@ -93,16 +93,22 @@ Tests: `tests/battle/procedure_damage_test.gd::test_wrong_move_numbers_are_reset
 
 ### MOV-006 A multi-hit move hits as many times as drawn, and says how many
 
-Drawn among the `battle` config's `multi_hit_counts` (the reference's);
-a two-hit move always twice. "Hit 1 time!", "Hit 4 times!".
+Drawn among the `battle` config's `multi_hit_counts`: 2 or 3 blows 35 %
+each, 4 or 5 15 %, as the main games; a two-hit move always twice. "Hit 1
+time!", "Hit 4 times!".
 
 - **Given** Double Slap drawn to 4, **when** it is used, **then** four
   blows and "Hit 4 times!".
 
 Tests: `tests/battle/procedure_hits_test.gd::test_a_multi_hit_move_hits_as_many_times_as_drawn_and_says_how_many`,
 `tests/battle/procedure_hits_test.gd::test_the_blows_are_drawn_from_the_config_s_counts`,
-`tests/battle/procedure_hits_test.gd::test_a_two_hits_move_always_hits_twice`
+`tests/battle/procedure_hits_test.gd::test_a_two_hits_move_always_hits_twice`,
+`tests/battle/damage_test.gd::test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree`
 
+Why: Better than the reference: it draws 2 and 3 three times in eight, 4
+and 5 once, the main games' before Generation V. The counts are in the
+`battle` config, so a game may take the reference's. The main games'
+where at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki say so and none says otherwise: Ludovic, 2026-12-15.
 Why: the reference reads the English plural from a value its battle's
 start left; the engine reads it from the count.
 
@@ -185,13 +191,14 @@ Tests: `tests/battle/procedure_damage_test.gd::test_a_jump_kick_that_reaches_not
 Tests: `tests/battle/procedure_damage_test.gd::test_stomp_hits_a_minimized_target_twice_as_hard_and_surely`,
 `tests/battle/procedure_damage_test.gd::test_heavy_slam_s_power_grows_as_its_target_is_lighter`
 
-### MOV-014 A fang burns or makes flinch, never both; drawn apart, it may do both
+### MOV-014 A fang's burn and flinch are drawn apart, both may come; drawn once, never both
 
-The `battle` config's `fang_apart` draws each on its own chance (the
-main games'); by default one draw, then even odds (the reference's).
+The `battle` config's `fang_apart`, on by default, draws each on its own
+chance (the main games'); off, one draw, then even odds (the
+reference's).
 
-- **Given** Fire Fang, **when** its effect works, **then** a burn or a
-  flinch, never both.
+- **Given** Fire Fang drawn apart, **when** used, **then** a burn and a
+  flinch may both come; drawn once, a burn or a flinch, never both.
 
 Tests: `tests/battle/procedure_damage_test.gd::test_a_fang_burns_or_makes_flinch_never_both`,
 `tests/battle/procedure_damage_test.gd::test_a_fang_drawn_apart_may_do_both`,
