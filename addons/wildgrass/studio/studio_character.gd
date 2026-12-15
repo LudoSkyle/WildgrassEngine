@@ -474,6 +474,18 @@ func leave_acro_bike_state() -> void:
 	leave_cycling_state()
 
 
+## The player back to walking (`enter_in_walking_state`): it stops
+## running, and gets off its bike (refused, logged, while held on it). Its
+## surfing goes on: it ends once the player stands on land.
+func enter_in_walking_state() -> void:
+	if not _is_player():
+		return
+	walker.is_running = false
+	var ride := _player_ride()
+	if ride != null and ride.riding():
+		ride.get_off()
+
+
 ## Before flying, an Escape Rope or Teleport: the player back on the
 ## ground, no more held on its bike, which it keeps. Surfing ends where the
 ## warp lands it.

@@ -79,6 +79,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `Var.<Name>`, `Sw.<Name>` | Studio's names of its variables and switches: `Var.TMP5` is 30, `Sw.Gender` is 1 |
 | `SystemTags.<Name>` | Studio's system tags: `SystemTags.TGrass` is 389 |
 | `set_self_switch(on, letter, event_id := 0, map_id := 0)`, `get_self_switch(letter, event_id := 0, map_id := 0)` | local switch `letter` of an event (0: this one) of the map numbered `map_id` (0: the map the list started on) |
+| `get_local_variable(name)`, `get_local_variable(name, operation, value)`, `get_local_variable(event_id, name, …)`, `get_local_variable(map_id, event_id, name, …)`, `set_local_variable(value, name, event_id := 0, map_id := 0)` | an event's own variable, 0 until set, saved with the game; `operation` first changes it: `&"set"`, `&"del"`, `&"add"`, `&"sub"`, `&"mul"`, `&"div"` (whole numbers round down), `&"mod"`, `&"count"`, `&"uncount"`; it returns what it holds after |
 
 **Characters.** `gp` is the player, `ge()` this event, `ge(n)` event `n` of the map, `get_character(n)` (-1 the player, 0 this event); null if there is none. An event looked up by its name (`$game_map.events.values.find { |e| e&.event&.name == "§ Computer" }`) is `event_titled("§ Computer")`: the import keeps each event's name as its `title`.
 
@@ -101,6 +102,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `cycling()`, `enter_in_cycling_state()`, `enter_in_acro_bike_state()`, `leave_cycling_state()`, `leave_acro_bike_state()` | the player rides a bike (the Acro Bike too), gets on one, gets off it; off is refused while held on it; on another character, nothing |
 | `await falling_hole_warp()` | the player down the holes of the map shown (the `ride` config's `hole_warps`), waiting until it is there |
 | `player_move_on_cracked_floor_update()` | the player treads where it landed: a cracked floor turns, a hole lets it fall again |
+| `enter_in_walking_state()` | the player on foot, walking: no more running, off its bike (refused while held on it); surfing goes on; on another character, nothing |
 | `fly_reset_attributes()` | before flying or an Escape Rope: the player back on the ground, no more held on its bike, which it keeps |
 | `enter_in_fishing_state()`, `leave_fishing_state()` | accepted, do nothing yet |
 
@@ -115,7 +117,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `player_spotted_rect(reach, side)`, `trainer_spotted_rect(reach, side)` | the same in a band `side` cells wide each side; then common event 2 starts (`trainer_spotted_rect` as `trainer_spotted`) |
 | `player_spotted_directional({"up": 3, "down": 4})` | the reach of this event's facing |
 | `detect_player(reach, direction)`, `detect_player_rect(across, along)`, `detect_player_circle(distance_squared)` | the player on a line, in a rectangle, in a circle around this event |
-| `event_calling(common, event_id)` | event `event_id` starts by calling common event `common` |
+| `event_calling(common, event_id)` | event `event_id` starts by calling common event `common`, past its comments and its switches and variables set |
+| `front_event_calling(common)` | the same for the event the player faces, at its height; a list running for no event (a common event the party menu started) then runs for that one: `ge()` is it, its local switches its own |
 
 **Items and berries.** An item is named by its id (`&"potion"`) or by Studio's number.
 
@@ -164,6 +167,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 
 | Word | Does |
 |---|---|
+| `data_trainer(n).name`, `data_trainer(n).trainer_class` | trainer `n`'s name and class in the language shown; empty for a trainer unknown |
 | `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches); `troop_id` changes nothing. Variables 8, 35 and 36 hold the trainers until it ends |
 | `start_double_trainer_battle(n, second, options := {})`, `start_double_trainer_battle_with_friend(n, second, friend, options := {})` | two trainers side by side; a friend beside the player (a second trainer 0: one foe) |
 | `call_battle_wild(&"rattata", 30)`, `call_battle_wild(&"metapod", 12, &"kakuna", 12)`, `call_battle_wild(pokemon, null)` | a wild battle: a species and level (`true` after them: shiny), two together, or a Pokémon the script made or kept, which keeps what the battle did to it |
@@ -243,6 +247,8 @@ func on_begin(battle: WgBattle) -> void:
 
 ## From Ruby to GDScript
 
+Where Studio's script only reads or writes what an engine service holds, write the engine's own call through `engine` (`engine.bag`, `engine.party`…): the engine has no Studio word for it. The table gives those met so far.
+
 | Ruby | GDScript |
 |---|---|
 | `gv[26]`, `$game_variables[26]`; `gv[26] = 3` | `gv(26)`; `set_gv(26, 3)` |
@@ -256,6 +262,8 @@ func on_begin(battle: WgBattle) -> void:
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
 | `:town_map` | `&"town_map"` |
 | `@choices` | `memory.choices` |
+| `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
+| `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |
 | `list.map { \|x\| … }`, `.each do … end` | `list.map(func(x): …)`, `for x in list:` |
 | keyword arguments `f(1, volume: 80)` | a Dictionary last: `f(1, {"volume": 80})` |
