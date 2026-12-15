@@ -16,8 +16,8 @@ foe (+2).
 - A procedure takes the name of Studio's move data (its battle method
   without `s_`): `disable`, `leech_seed`, `payday`, `substitute`,
   `heal_block`. Each is one file in `battle/procedures/`, registered in
-  `PROCEDURES`. Of batch 1, Disable and Heal Block have one today: the two
-  other status moves fail, and Pay Day hits as `basic`.
+  `PROCEDURES`. Of batch 1, Disable, Heal Block and Substitute have one
+  today: Leech Seed fails, and Pay Day hits as `basic`.
 - An effect is one file in `battle/effects/`, as `disable.gd` already
   is.
 - The end of the turn already runs in the reference's order: by kind of
@@ -34,8 +34,9 @@ foe (+2).
       healing due to Heal Block!" when Heal Block refuses.
     - A heal the reference keeps silent asks `can_heal` before calling
       `heal()`, and says nothing.
-  - **The substitute's test** says whether a move reaches a target
-    behind its doll. It does not when all three hold:
+  - **The substitute's test** (`meets()` of `effects/substitute.gd`)
+    says whether a move reaches a target behind its doll. It does not
+    when all three hold:
     - the target has the doll;
     - the user is not the target;
     - the move lacks the `bypasses_substitute` flag (Studio's
@@ -44,103 +45,20 @@ foe (+2).
 
 ## Batch 1
 
-Disable and Heal Block are built (MOV-084 to MOV-086, BTL-135). Three
-pull requests are left, in this order: each reads what the ones before
-it built.
+Disable, Heal Block and Substitute are built (MOV-084 to MOV-087,
+BTL-135 to BTL-140). Two pull requests are left, Leech Seed then Pay
+Day; both read the doll.
 
 **Cursed Body, waiting on Ludovic:** the reference's acts only on a
 blow that made contact, the engine's on any blow (RCT-052), as the main
 games. It stays as it is until he chooses.
 
-### 1. Substitute
+**After a blow a doll took:** a drain gives HP, as the main games; no
+recoil, as the reference's, since only one of the three wikis says the
+main games give it. Each is one line, `RECOIL_FROM_A_DOLL` and
+`DRAIN_FROM_A_DOLL` in `battle_formulas.gd`, with its test (BTL-137).
 
-**As the reference — the move:**
-- Its PP are spent first.
-- It fails when:
-  - the max HP is below 4: "X used Substitute!", then 18:74;
-  - the HP are at a quarter of the max or less: 18:129 "But it does not
-    have enough HP left to make a substitute!";
-  - there is already a doll: 19:788 "{pokemon} already has a
-    substitute!".
-- Otherwise:
-  - the user loses ⌊max HP / 4⌋, with no hook;
-  - the doll gets that many HP;
-  - Bind on the user ends;
-  - it says 19:785 "{pokemon} put in a substitute!";
-  - the picture becomes the doll.
-
-**As the reference — a blow** from another Pokémon's move without the
-flag:
-- Its damage, capped at the doll's HP, goes to the doll. It says 19:791
-  "The substitute took damage for {pokemon}!", or 19:794 "{pokemon}'s
-  substitute faded!" with the Pokémon's picture back.
-- None of these follow:
-  - the critical and effectiveness words;
-  - recoil;
-  - a drain's heal;
-  - added effects;
-  - the reactions to damage (Cursed Body, Rocky Helmet, the contact
-    abilities).
-
-**As the reference — the rest:**
-- A status condition from such a move says 19:24 "But it failed to
-  affect {pokemon}!".
-- A stat change from such a move is refused.
-- The holder's own move shows the Pokémon's picture, then the doll
-  again. With no animations, as the engine plays, each change is
-  instant.
-- A switch ends the doll silently.
-- The engine's moves that test the doll themselves, as the reference's
-  do:
-  - Leech Seed;
-  - Smack Down;
-  - Dragon Tail (no drag);
-  - Heal Pulse;
-  - Thief, Trick and Pluck (the item is kept);
-  - the type-adding moves;
-  - Rattled.
-
-  Every other move goes through, Heal Block included.
-
-**Built from:**
-- the battle screen's `form` path, for the picture;
-- the status and stat prevention hooks;
-- `battle.blows`.
-
-`_BattleFormulas.hurt_by_move` gains the doll's branch: the doll takes
-the blow, `after_blow()` is skipped, and the blow stays in
-`battle.blows`, marked as taken by the doll.
-
-**Decided in design 33:**
-- Intimidate skips a foe behind a doll; the reference lowers its Attack.
-- Life Orb's recoil comes after hitting a doll too: it reads the
-  action's blows.
-
-**Departure:** a stat move on a doll that changes nothing says 18:74
-"But it failed!".
-- Why: Better than the reference: after "X used Leer!", nothing is said.
-
-**The doll's picture:**
-- The `battle` config gets `substitute_front` and `substitute_back`:
-  paths, like `player_picture`.
-  - Studio's import fills them with the pictures the reference uses,
-    which Studio's projects carry: `graphics/pokedex/pokefront/substitute.png`
-    and `graphics/pokedex/pokeback/substitute.png`.
-  - A game with its own art names its own files there. Pokémon Mirage,
-    for one, would point them at its pack's `pokefront/substitute.png`
-    and `pokeback/substitute.png`.
-- Empty: the Pokémon's picture stays, and the words still come.
-
-**Spec:**
-- MOV-087: the move.
-- BTL-136: the doll takes the blow.
-- BTL-137: what it keeps off.
-- BTL-138: its picture.
-- ABL-012 and ABL-014: Intimidate.
-- HLD-008 and HLD-009: Life Orb.
-- One requirement for each engine move that tests the doll.
-
-### 2. Leech Seed, with Big Root
+### 1. Leech Seed, with Big Root
 
 **As the reference — the move:**
 - It says 19:210 "It doesn't affect {pokemon}..." on a Grass type, on
@@ -176,7 +94,7 @@ band:
 - MOV-089: the drain.
 - HLD-040: Big Root.
 
-### 3. Pay Day
+### 2. Pay Day
 
 **As the reference:**
 - Only a Pokémon of the player's party scatters coins, and only once its

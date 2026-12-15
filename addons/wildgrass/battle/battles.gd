@@ -81,6 +81,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"foresight": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
 	&"disable": preload("res://addons/wildgrass/battle/procedures/disable.gd"),
 	&"heal_block": preload("res://addons/wildgrass/battle/procedures/heal_block.gd"),
+	&"substitute": preload("res://addons/wildgrass/battle/procedures/substitute.gd"),
 	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
 	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),
 	&"ally_switch": preload("res://addons/wildgrass/battle/procedures/ally_switch.gd"),
@@ -599,6 +600,10 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		battle.setup.transition = int(_value(chosen_transition))
 	if battle.setup.player_picture == null:
 		battle.setup.player_picture = player_picture(battle)
+	if battle.setup.substitute_front == null:
+		battle.setup.substitute_front = _paths.texture(config().substitute_front)
+	if battle.setup.substitute_back == null:
+		battle.setup.substitute_back = _paths.texture(config().substitute_back)
 	var transition: WgBattleTransition = null
 	if not str(screens.scene_path(&"battle_transition")).is_empty():
 		transition = screens.open(&"battle_transition", {"battle": battle}) as WgBattleTransition

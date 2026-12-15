@@ -91,7 +91,8 @@ Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_strengthens_the_hold
 
 Said before the next action: "{pokemon} is hurt by its Life Orb!". A
 multi-hit move costs it once. Only a blow dealt to another by one of the
-holder's moves counts, standing or knocked out.
+holder's moves counts, standing or knocked out, or taken by its doll
+(Substitute).
 
 - **Given** a faster holder of Life Orb using Tackle, **when** the turn is
   played, **then** "used", the blow, a tenth of its max HP lost and its
@@ -99,7 +100,12 @@ holder's moves counts, standing or knocked out.
 
 Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_hurts_its_holder_a_tenth_once_its_action_is_over`,
 `tests/battle/held_items_blow_test.gd::test_life_orb_hurts_once_for_a_multi_hit_move`,
-`tests/battle/held_items_blow_test.gd::test_life_orb_marks_only_another_s_blow_by_the_holder_s_move`
+`tests/battle/held_items_blow_test.gd::test_life_orb_marks_only_another_s_blow_by_the_holder_s_move`,
+`tests/battle/procedure_substitute_test.gd::test_life_orb_hurts_its_holder_after_a_blow_a_doll_took_as_the_main_games`
+
+Why: Better than the reference: a blow on a doll costs nothing, so Life
+Orb's strength comes free against one, as the main games have not given
+it since the fifth generation.
 
 ### HLD-009 Life Orb costs nothing with no blow dealt, with Magic Guard, or for a move Sheer Force strengthened
 

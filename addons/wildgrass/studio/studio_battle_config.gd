@@ -40,6 +40,22 @@ const BATTLE := {
 	},
 }
 
+## A doll's pictures (Substitute) inside the project's graphics folder,
+## where it keeps its Pokémon's.
+const SUBSTITUTE := {
+	"substitute_front": "pokedex/pokefront/substitute.png",
+	"substitute_back": "pokedex/pokeback/substitute.png",
+}
+
 ## The reference's Nuzlocke mode (feature 33): on while switch 16 is, a
 ## defeat allowed while switch 46 is.
 const NUZLOCKE := {"on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}
+
+
+## The battle config's source: `BATTLE`, and `SUBSTITUTE` in the project's
+## graphics folder (`paths`).
+static func battle(paths: WgPathsService) -> Dictionary:
+	var given := BATTLE.duplicate(true)
+	for field: String in SUBSTITUTE:
+		given[field] = paths.resolve(&"graphics", str(SUBSTITUTE[field]))
+	return given

@@ -2117,6 +2117,113 @@ Tests: `tests/battle/heal_block_test.gd::test_a_heal_move_s_target_under_heal_bl
 `tests/battle/heal_block_test.gd::test_regenerator_heals_its_holder_under_heal_block`,
 `tests/battle/heal_block_test.gd::test_a_bag_s_potion_heals_under_heal_block`
 
+### BTL-136 A doll takes the blows of another's moves without the `bypasses_substitute` flag
+
+The doll's test: its holder is the target, the user is another, and the
+move lacks the flag (Studio's `isAuthentic`, sound moves among them). A
+user with Infiltrator hits through it. The blow's damage, at most the
+doll's HP, goes to the doll, with no critical hit's nor effectiveness'
+words: "The substitute took damage for {pokemon}!"; emptied, the doll
+fades, the Pokémon's picture back, "{pokemon}'s substitute faded!". A
+one-hit KO move empties it. A multi-hit move's next blows, once it
+faded, hit the Pokémon. The blow is kept in the action's blows, as the
+doll's. A holder fainting shows its own picture first.
+
+- **Given** the player's Pokémon behind a doll of 1 HP, **when** the foe's
+  Tackle hits it, **then** "…'s substitute faded!" and no HP lost.
+- **Given** a foe with Infiltrator, **when** its Tackle hits a doll's
+  holder, **then** the holder loses HP, the doll none.
+
+Tests: `tests/battle/procedure_substitute_test.gd::test_the_doll_takes_the_others_blows_with_no_effectiveness_words`,
+`tests/battle/procedure_substitute_test.gd::test_an_emptied_doll_fades_its_damage_at_most_its_hp_the_pokemon_shown`,
+`tests/battle/procedure_substitute_test.gd::test_a_move_with_the_flag_or_an_infiltrator_hits_through_the_doll`,
+`tests/battle/procedure_substitute_test.gd::test_the_doll_s_test_meets_another_s_move_without_the_flag`,
+`tests/battle/procedure_substitute_test.gd::test_a_one_hit_ko_on_the_doll_empties_it_only`,
+`tests/battle/procedure_substitute_test.gd::test_a_multi_hit_move_s_next_blows_hit_the_pokemon_once_its_doll_faded`,
+`tests/battle/procedure_substitute_test.gd::test_a_doll_s_holder_fainting_shows_its_own_picture_first`
+
+### BTL-137 Behind a doll, nothing else of the blow follows, and another's statuses and stat changes are kept off
+
+After a blow the doll took, as the reference's but for the drain:
+- the move's chain stops there: no added effect, no change to its
+  user's stages (Close Combat), no switch (U-turn), no drag (Dragon
+  Tail), no grounding (Smack Down); a multi-hit move and a drain go on,
+  their statuses meeting the doll;
+- nothing after a blow asks (Rattled, Cursed Body, Rocky Helmet, the
+  contact abilities);
+- no recoil, Struggle's neither (`RECOIL_FROM_A_DOLL` of the formulas);
+- a drain gives back its share of the doll's damage (`DRAIN_FROM_A_DOLL`).
+
+Why: Better than the reference: the main games drain HP from a doll since
+the third generation; the reference's drains nothing.
+
+Intimidate, no move, still lowers the Attack of a Pokémon behind a doll.
+
+Such a move's status, confusion too, says "But it failed to affect
+{pokemon}!"; its stat
+changes are refused, unsaid. A status move only changing stages says
+"But it failed!". The holder's own moves change its stages.
+
+Why: Better than the reference: after "X used Leer!" on a doll, nothing
+is said.
+
+- **Given** a foe behind a doll, **when** Double-Edge hits it, **then**
+  its user loses nothing.
+- **Given** the player's Pokémon behind a doll, **when** the foe uses
+  Thunder Wave, **then** "But it failed to affect…", no paralysis.
+
+Tests: `tests/battle/procedure_substitute_test.gd::test_the_doll_keeps_off_another_s_status_saying_so`,
+`tests/battle/procedure_substitute_test.gd::test_the_doll_keeps_off_another_s_stat_changes_its_holder_s_own_kept`,
+`tests/battle/procedure_substitute_test.gd::test_a_blow_the_doll_took_carries_neither_its_added_effect_nor_its_user_s_drop`,
+`tests/battle/procedure_substitute_test.gd::test_dragon_tail_drags_and_smack_down_grounds_no_one_behind_a_doll`,
+`tests/battle/procedure_substitute_test.gd::test_u_turn_switches_no_one_after_a_blow_the_doll_took`,
+`tests/battle/procedure_substitute_test.gd::test_a_multi_hit_move_s_added_effect_still_meets_the_doll_as_the_reference`,
+`tests/battle/procedure_substitute_test.gd::test_the_doll_keeps_off_another_s_confusion`,
+`tests/battle/procedure_substitute_test.gd::test_no_recoil_after_a_blow_the_doll_took_as_the_reference`,
+`tests/battle/procedure_substitute_test.gd::test_a_drain_after_a_blow_the_doll_took_heals_from_its_damage_as_the_main_games`,
+`tests/battle/procedure_substitute_test.gd::test_intimidate_lowers_a_foe_behind_a_doll_as_the_reference`,
+`tests/battle/procedure_substitute_test.gd::test_the_damage_a_recoil_or_a_drain_reads_after_a_doll`
+
+### BTL-138 A doll shows the battle config's doll picture in its Pokémon's place, the Pokémon's own when none
+
+The `battle` config's `substitute_front` (a foe's) and `substitute_back`
+(the player's side's): a texture's path or a picture's file, read as the
+battle is played unless the battle has its own (`WgBattleSetup`). Its
+holder's own move shows the Pokémon, then the doll again. Empty: the
+Pokémon's picture stays, the words said all the same. Studio's are its
+project's `graphics/pokedex/pokefront/substitute.png` and
+`pokeback/substitute.png`; the data import copies them into the game and
+names them in its `battle.json`, a name the game set kept.
+
+- **Given** a config naming both pictures, **when** the player's Pokémon
+  puts in a doll, **then** the back one shows in its place.
+
+Tests: `tests/battle/substitute_picture_test.gd::test_a_doll_shows_the_battle_s_doll_picture_its_own_when_none`,
+`tests/battle/substitute_picture_test.gd::test_play_reads_the_doll_s_pictures_from_the_battle_config`,
+`tests/battle/substitute_picture_test.gd::test_studio_s_doll_is_its_project_s_pokemon_pictures_substitute`,
+`tests/studio/data_import_test.gd::test_the_doll_s_pictures_copied_into_the_game_named_in_its_battle_config`,
+`tests/battle/procedure_substitute_test.gd::test_the_holder_s_own_move_shows_it_then_the_doll_and_leaving_ends_the_doll`
+
+### BTL-139 Heal Pulse does not affect another behind a doll, its flag or not
+
+"It doesn't affect…", as an immune target. Recover heals a doll's holder
+all the same.
+
+- **Given** a foe behind a doll, **when** Heal Pulse is used on it,
+  **then** no HP back.
+
+Tests: `tests/battle/procedure_substitute_test.gd::test_heal_pulse_does_not_affect_another_behind_a_doll_recover_its_holder`
+
+### BTL-140 No other takes, swaps or eats an item from behind a doll
+
+Thief, Pluck, Trick and their kind, whatever their flag; the holder's own
+moves may.
+
+- **Given** a foe holding Leftovers behind a doll, **when** the player's
+  Pokémon would take it, **then** the item stays.
+
+Tests: `tests/battle/procedure_substitute_test.gd::test_no_other_takes_or_moves_an_item_from_behind_a_doll`
+
 ### BTL-132 A wild encounter of three starts a triple; a horde fights three at a time, a fallen one's place taken by the next
 
 As the reference's: a group of three, or a script's wild battle of

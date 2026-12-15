@@ -149,6 +149,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
 | `background_kept_condition` | empty | a story condition keeping the background an event chose (`WgEventBattleBackground`) across a warp; empty: a warp forgets it |
 | `player_picture` | empty | the player's picture from behind on the battle screen, its frames one under the other, each as wide as high (the first standing, the next its throw): a texture's path or a picture's file; the battle's own (`setup.player_picture`) comes first, and the `battle_player_picture` hook may give another (see [Hook into the engine](Hook-into-the-engine)); empty: none |
+| `substitute_front`, `substitute_back` | empty | a doll's pictures (Substitute) in its Pokémon's place, a foe's from the front, the player's side's from behind: a texture's path or a picture's file; empty: the Pokémon's own, the words said all the same. Studio's are its project's `pokedex/pokefront/substitute.png` and `pokeback/substitute.png`, which the data import copies into the game; the battle's own (`setup.substitute_front`, `_back`) come first |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |
 

@@ -125,16 +125,24 @@ static func show_face(
 
 
 ## A bold text in Studio's color 10, in a box at `at` `width` wide and
-## `height` high (`centred` in it, else at its start), as the reference
-## writes it: each copy a `Label`, the shadow's first, then the ink's.
+## `height` high (`centred` in it, at its end if `right`, else at its
+## start), as the reference writes it: each copy a `Label`, the shadow's
+## first, then the ink's.
 static func add_bold(
-	frame: _Frame, parent: Control, at: Vector2, width: int, height: int, centred := false
+	frame: _Frame,
+	parent: Control,
+	at: Vector2,
+	width: int,
+	height: int,
+	centred := false,
+	right := false
 ) -> Control:
 	var look := frame.look
 	var group := Control.new()
 	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	group.set_meta(&"box", Rect2(at, Vector2(width, height)))
 	group.set_meta(&"centred", centred)
+	group.set_meta(&"right", right)
 	parent.add_child(group)
 	var font := bold_font(look)
 	var size := _Look.font_size(look, "0")
@@ -166,5 +174,7 @@ static func set_bold(group: Control, text: String, look: WgStudioLookConfig) -> 
 	var box: Rect2 = group.get_meta(&"box")
 	if group.get_meta(&"centred", false):
 		group.position.x = _Text.centred_x(box.position.x, int(box.size.x), bold_width(look, text))
+	elif group.get_meta(&"right", false):
+		group.position.x = box.position.x + box.size.x - bold_width(look, text)
 	for copy: Node in group.get_children():
 		(copy as Label).text = text
