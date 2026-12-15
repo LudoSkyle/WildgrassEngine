@@ -10,31 +10,12 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 
 ## Waiting on moves and effects of other features
 
-What step 1 to 8's effects will do once these come:
-- Substitute: Intimidate skips a foe behind one; Life Orb's recoil after
-  hitting one.
-- Attract and Taunt: Oblivious's cures after an action.
-- Rest and Yawn: their own checks against Sweet Veil.
-- The move Disable (its effect is built, given by Cursed Body).
-- Leech Seed: Big Root strengthens its drain, where the reference leaves
-  it as it is.
-- Heal Block: Water Absorb and Volt Absorb take the move and heal nothing,
-  where the reference lets the move hit; Leftovers and the other heals
-  refuse it.
-- Pay Day and Happy Hour: their money added to the money won.
-- A berry asking for a move (Leppa): its own rule; eaten with no effect
-  today (Pluck).
-- The Red Card (U-turn reads its target's), the Eject Button, Emergency
-  Exit, Cheek Pouch, Suction Cups, Rough Skin, Iron Barbs, Black Sludge,
-  the spikes (they read "grounded").
-- Gastro Acid, Klutz, Embargo, Magic Room: with the first of them that a
-  game needs.
-- Badges: the money lost reads the `battle` config's `badges_variable`
-  (empty: 0 badges) until the engine has badges.
+The moves and effects that step 1 to 8's effects wait for now come with
+[design 39](39-moves.md), batch by batch.
 
 ## Not in this feature
 
 Each its own feature: the procedures used by a single move (about 200
-moves), the rest of the abilities and items, move animations (none: the
+moves, [design 39](39-moves.md)), the rest of the abilities and items, move animations (none: the
 reference's "battle animations off" plays a complete battle), roaming Pokémon (a battle against one sets `foe_flees`), the
 Safari Zone, contests, Z-moves, Dynamax, the PC's screen.
