@@ -281,7 +281,7 @@ no Studio line is the game's to give, in a Studio project too.
 
 A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 `{slot}`, `{place}`, `{time}`, `{name}`, `{dex}`, `{seen}`, `{caught}`,
-`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name),
+`{height}`, `{weight}`, `{feet}`, `{inches}`, `{pounds}`, `{key:action}`, `{player}` (the trainer's name),
 `{id}`, `{money}`, `{badges}`, `{day}`, `{month}`, `{year}` (the trainer
 card);
 the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,

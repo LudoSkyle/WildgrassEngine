@@ -26,8 +26,6 @@ they have.
 
 - **The habitat and the world map**: the reference's first key on the
   entry, greyed until a world map exists.
-- **Imperial units**, which the reference writes when the weight's text
-  does not end in kilograms.
 
 ## The summary: an egg's memo
 

@@ -309,15 +309,23 @@ Tests: `tests/studio/layer_test.gd::test_the_party_screen_s_lines_say_studio_s_c
 
 ### STU-023 The Pokédex's words are Studio's, its weight and height taking the number Studio writes with printf
 
-`%.2f` and `%d` are given the number already written in the language.
+`%.2f` and `%d` are given the number already written in the language. A
+weight line not ending in "kg", any case, is in pounds; a height line not
+ending in "m" gives its first number the feet and its second the inches,
+as the reference tells them (a full stop after the unit makes it
+imperial there too).
 
 - **Given** "Weight: %.2f kg" and "Taille : %d m", **when** 6.90 and 0,70
   are given, **then** "Weight: 6.90 kg", "Poids : 6,90 kg" and
   "Taille : 0,70 m".
+- **Given** "Weight: %.2f lbs." and `Height: %d'%02d"`, **then** "Weight:
+  15.22 lbs." and `Height: 2'03"`; "Poids : %.2f KG" and "Taille : %.2f M"
+  stay in kilograms and metres.
 - **Given** Studio's Pokédex lines, **then** its buttons, seen and caught
   are lines 6 to 21 of file 9000, and its number says "No. 007".
 
-Tests: `tests/studio/layer_test.gd::test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_printf`,
+Tests: `tests/studio/pokedex_words_test.gd::test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_printf`,
+`tests/studio/pokedex_words_test.gd::test_a_weight_or_height_line_not_ending_in_its_unit_is_imperial_as_the_reference_tells`,
 `tests/studio/layer_test.gd::test_the_pokedex_s_look_says_studio_s_words`
 
 ### STU-024 The money beside the box says Studio's words, each language its own

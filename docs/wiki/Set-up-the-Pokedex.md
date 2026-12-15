@@ -81,7 +81,7 @@ The Pokédexes' folder is the project setting *wildgrass/paths/dex*.
 | `quiet_moves` | moving makes no `cursor` sound | `false` |
 | `max_form` | the highest form the `forms` key offers | `29` |
 | `size_decimals` | figures after the point of weight and height | `1` |
-| `weight_text`, `height_text`, `decimal_text` | `wg.pokedex.weight` (`{weight}`), `wg.pokedex.height` (`{height}`), `wg.decimal_point` | |
+| `weight_text`, `height_text`, `decimal_text` | `wg.pokedex.weight` (`{weight}` in kilograms or `{pounds}`), `wg.pokedex.height` (`{height}` in metres, or `{feet}` and `{inches}`, two figures), `wg.decimal_point` | each language's line chooses its units: `Height: {feet}'{inches}"` |
 
 To draw them your way, inherit the scenes and override `_make_card()`, `_show_row(card, row)`, `_show_selected(card, selected)`, `_show_species(row)`, `_first_in_view(at, first)`, `_entry_args()` on the list, `_show_entry(row)` on the entry; `rows()` gives each row's `{species, form, number, seen, caught}`. Then set *wildgrass/screens/pokedex* to your scene (see [Replace a screen](Replace-a-screen)).
 
