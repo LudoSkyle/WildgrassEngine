@@ -1528,6 +1528,40 @@ A condition reads null as false.
 Tests: `tests/studio/move_lesson_words_test.gd::test_can_learn_is_true_false_or_null_as_the_reference_answers`,
 `tests/studio/move_lesson_words_test.gd::test_a_condition_reads_can_learn_s_null_as_false`
 
+### STU-154 `npc_trade_sequence` trades the party's Pokémon at an index for one a script made
+
+As the reference: `npc_trade_sequence(index, pokemon)` trades the party's
+Pokémon at `index` (below 0, from the end) for `pokemon` (PKM-097, its
+line a key, `wg.party.traded`), then the evolution a trade makes, not to
+be cancelled. No Pokémon at `index`: nothing, logged.
+
+Why: Better than the reference: the line is a key, so it can be
+translated; the reference's is in English only.
+
+- **Given** two Boldore, the second Rocky, variable 43 at 1, **when** a
+  script trades `gv(43)` for a Porygon made from Melon Husk's hash,
+  **then** Porygon, Amogus, takes Rocky's place, the first stays, and
+  "Rocky is being traded with Amogus!" is said.
+- **Given** index -1, **then** the last is traded; index 5, nothing, logged.
+
+Tests: `tests/studio/npc_trade_words_test.gd::test_the_pokemon_made_from_the_hash_takes_the_chosen_one_s_place`,
+`tests/studio/npc_trade_words_test.gd::test_an_index_below_0_counts_from_the_end_and_none_there_is_logged`
+
+### STU-155 A Pokémon's hash names the zone it was caught in by Studio's number
+
+`captured_in` in `pokemon_from_hash`: the zone Studio numbers so (its
+number kept on the zone imported, PKM-085); a number no zone has, none.
+The hash's `trainer_id`, `trainer_name`, `given_name`, `captured_at`
+(seconds, `Time.get_unix_time_from_datetime_dict`), `captured_level` and
+`ability` are the Pokémon's.
+
+- **Given** zones 3 and 11, **when** a hash says `captured_in: 11`, **then**
+  the Pokémon was caught in zone 11, with the hash's trainer, name, date,
+  level and ability; 99, nowhere.
+
+Tests: `tests/studio/npc_trade_words_test.gd::test_the_pokemon_made_from_the_hash_takes_the_chosen_one_s_place`,
+`tests/studio/npc_trade_words_test.gd::test_a_zone_number_no_zone_has_leaves_it_caught_nowhere`
+
 ### STU-121 `input.press` and `input.trigger` read Studio's buttons on their actions
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
