@@ -12,11 +12,13 @@ var tint_time_set: StringName:
 
 var _party: WeakRef
 var _daytime: WeakRef
+var _bag: WeakRef
 
 
-func _init(party: WgPartyService, daytime: WgDaytimeService) -> void:
+func _init(party: WgPartyService, daytime: WgDaytimeService, bag: WgBagService = null) -> void:
 	_party = weakref(party)
 	_daytime = weakref(daytime)
+	_bag = weakref(bag)
 
 
 ## Each one's HP, status and PP restored.
@@ -24,6 +26,14 @@ func heal_party() -> void:
 	var party: WgPartyService = _party.get_ref()
 	if party != null:
 		party.heal()
+
+
+## The player's money raised by `amount` (`PFM.game_state.add_money`), or
+## lowered for a negative one, never below 0.
+func add_money(amount: int) -> void:
+	var bag: WgBagService = _bag.get_ref()
+	if bag != null:
+		bag.add_money(amount)
 
 
 ## How many are alive among the first `among` (all with -1).

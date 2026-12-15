@@ -5,7 +5,7 @@
 ## developer writes each Studio script in GDScript with them (the importer
 ## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_battle_words.gd"
+extends "res://addons/wildgrass/studio/studio_event_words.gd"
 
 # Studio's own spelling, which its scripts write: not CONSTANT_CASE.
 # gdlint: disable=enum-element-name
@@ -253,7 +253,7 @@ var actors: _StudioActors:
 ## The party's words, as Studio's scripts call them (`$pokemon_party`).
 var pokemon_party: _StudioParty:
 	get:
-		return _StudioParty.new(party, _events().daytime)
+		return _StudioParty.new(party, _events().daytime, _events().bag)
 ## What Studio's scripts keep for the game, in the story (`$user_data`):
 ## `user_data.value("elm_egg")`, `user_data.set_value("player_team.0", …)`.
 var user_data: _StudioUserData:
@@ -327,27 +327,6 @@ func ge(id := 0) -> _StudioCharacter:
 func get_character(id: int) -> _StudioCharacter:
 	var found := character(id)
 	return _StudioCharacter.new(found, _events()) if found != null else null
-
-
-## True if event `event_id` of the map starts by calling common event
-## `common`, past its comments and its switches and variables set, as the
-## reference's `event_calling`: common event 3 asks so whether the nurse
-## stands there (feature 33).
-func event_calling(common: int, event_id: int) -> bool:
-	var event := character(event_id) as WgEvent
-	if event == null or event.page == null:
-		return false
-	for command in event.page.commands:
-		if (
-			command is WgEventComment
-			or command is WgEventSetSwitches
-			or command is WgEventSetVariables
-		):
-			continue
-		return (
-			command is WgEventCallCommon and (command as WgEventCallCommon).common_event == common
-		)
-	return false
 
 
 ## Turns local switch `letter` of event `event_id` (0: this one) of the map
@@ -768,19 +747,6 @@ func cry_pokemon(id: Variant, options := {}) -> void:
 ## A keyword argument of Studio's, given as a String or a StringName key.
 static func _option(options: Dictionary, key: String, default: Variant) -> Variant:
 	return options.get(key, options.get(StringName(key), default))
-
-
-## The engine's map Studio numbers `map_id`: empty for 0, or if the map
-## config's numbers have none (logged).
-func _map_named(map_id: int) -> StringName:
-	if map_id == 0:
-		return &""
-	var named: StringName = _events().maps.map_of_number(map_id)
-	if named.is_empty():
-		_events().log.error(
-			&"events", "no map numbered %d: give it in the map config's numbers" % map_id
-		)
-	return named
 
 
 ## A Pokémon made from Studio's hash (`PFM::Pokemon.generate_from_hash`):
