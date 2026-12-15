@@ -13,7 +13,6 @@ const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
-const _StudioDive := preload("res://addons/wildgrass/studio/studio_dive.gd")
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 const _StudioPcTexts := preload("res://addons/wildgrass/studio/studio_pc_texts.gd")
 const _StudioWorldMapTexts := preload("res://addons/wildgrass/studio/studio_world_map_texts.gd")
@@ -628,7 +627,7 @@ func install(services: WgServices) -> void:
 	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
 	_followers = _StudioFollowers.new(services)
-	_StudioDive.install(services)
+	preload("res://addons/wildgrass/studio/studio_dive.gd").install(services)
 	_clock = _StudioClock.new(
 		services.daytime, services.story, services.maps, services.events, services.save
 	)
