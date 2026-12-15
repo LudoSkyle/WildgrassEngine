@@ -44,8 +44,8 @@ Tests: `tests/battle/abilities_items_test.gd::test_an_item_s_banner_is_an_item_e
 
 ### HLD-004 Leftovers give back a sixteenth of the max HP at the end of each turn, at least 1, and say so
 
-Not at full HP, nor to a holder fainted or off the field. A foe's are said
-with the wild line.
+Not at full HP, nor to a holder fainted or off the field, nor under Heal
+Block, unsaid (BTL-135). A foe's are said with the wild line.
 
 - **Given** the player's Pokémon below full HP holding Leftovers, **when**
   the turn ends, **then** it gets back a sixteenth of its max HP, then
@@ -55,7 +55,8 @@ with the wild line.
 Tests: `tests/battle/abilities_items_test.gd::test_leftovers_give_back_a_16th_at_the_end_of_turn_said`,
 `tests/battle/abilities_items_test.gd::test_leftovers_at_full_hp_do_nothing_and_give_at_least_1`,
 `tests/battle/abilities_items_test.gd::test_a_foe_s_leftovers_are_said_as_the_wild_one_s`,
-`tests/battle/abilities_items_test.gd::test_leftovers_of_a_fainted_holder_do_nothing`
+`tests/battle/abilities_items_test.gd::test_leftovers_of_a_fainted_holder_do_nothing`,
+`tests/battle/heal_block_test.gd::test_leftovers_under_heal_block_give_nothing_unsaid`
 
 ### HLD-005 An item used up is gone after the battle too; one given in the battle leaves the holder's own to come back
 

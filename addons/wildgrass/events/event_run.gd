@@ -1,3 +1,6 @@
+# gdlint: disable=max-public-methods
+# What every command calls on the list running it: one object, as the
+# reference's interpreter is.
 ## A list of commands running (feature 21): where it is, what it waits for,
 ## the branches taken. The events service owns it and advances it each
 ## frame, so it goes on after its event's map is freed by a warp.
@@ -215,13 +218,49 @@ func check_script(source: String) -> bool:
 	if made == null:
 		return false
 	var answer: Variant = made.call(&"check")
+	return _answer_of(answer, "at once")
+
+
+## Branches on `source`, a branch's script condition, turned over if
+## `negate`: at once if it answers at once, true (the run goes on). One that
+## waits (opens a screen, asks a question) holds the list, as the
+## reference's interpreter waits for a condition's answer: false, the list
+## branching once it answers, the condition run once. Ended or set up again
+## meanwhile, nothing branches.
+func branch_on_script(source: String, negate: bool) -> bool:
+	var made := _script(source, true)
+	if made == null:
+		return flow.branch(negate)
+	var answer: Variant = made.call(&"check")
+	if answer is Object and (answer as Object).is_class("GDScriptFunctionState"):
+		_branch_once_answered(made, answer, negate)
+		return false
+	return flow.branch(_answer_of(answer) != negate)
+
+
+## The list waiting at the branch, its answer once it comes; none if the
+## list ended or was set up again meanwhile. `made` is held while it waits:
+## its condition runs on it.
+func _branch_once_answered(made: WgScriptContext, asked: Object, negate: bool) -> void:
+	var mine := _start_wait()
+	var answer: Variant = await asked
+	made = null
+	if mine != _wait_number or not _running:
+		return
+	flow.branch(_answer_of(answer) != negate)
+	index += 1
+	_end_wait(mine)
+
+
+## `answer` if true or false; else false, logged.
+func _answer_of(answer: Variant, when := "") -> bool:
 	if answer is bool:
 		return answer
 	log.error(
 		&"events",
 		(
-			"%s: a script condition answers %s, not true or false at once"
-			% [_place(), type_string(typeof(answer))]
+			"%s: a script condition answers %s, not true or false%s"
+			% [_place(), type_string(typeof(answer)), " " + when if not when.is_empty() else ""]
 		)
 	)
 	return false

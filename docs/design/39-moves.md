@@ -16,8 +16,8 @@ foe (+2).
 - A procedure takes the name of Studio's move data (its battle method
   without `s_`): `disable`, `leech_seed`, `payday`, `substitute`,
   `heal_block`. Each is one file in `battle/procedures/`, registered in
-  `PROCEDURES`. Of batch 1, only Disable has one today: the three other
-  status moves fail, and Pay Day hits as `basic`.
+  `PROCEDURES`. Of batch 1, Disable and Heal Block have one today: the two
+  other status moves fail, and Pay Day hits as `basic`.
 - An effect is one file in `battle/effects/`, as `disable.gd` already
   is.
 - The end of the turn already runs in the reference's order: by kind of
@@ -44,57 +44,15 @@ foe (+2).
 
 ## Batch 1
 
-Disable is built (MOV-084, MOV-085). Four pull requests are left, in
-this order: each reads what the ones before it built.
+Disable and Heal Block are built (MOV-084 to MOV-086, BTL-135). Three
+pull requests are left, in this order: each reads what the ones before
+it built.
 
 **Cursed Body, waiting on Ludovic:** the reference's acts only on a
 blow that made contact, the engine's on any blow (RCT-052), as the main
 games. It stays as it is until he chooses.
 
-### 1. Heal Block
-
-**As the reference:**
-- It hits every adjacent foe, saying 19:884 "{pokemon} was prevented
-  from healing!", for 5 turns. Nothing makes it fail, and it goes
-  through a substitute.
-- A second use renews the 5 turns and says its line again.
-- Moves flagged `heal` are refused at choice and at use, with 19:893
-  "{pokemon} can't use {move} because of Heal Block!". This includes
-  the drain moves.
-- Heals in battle:
-  - refused with 19:890: Rain Dish, Ice Body, Dry Skin hit by a Water
-    move;
-  - refused silently: Leftovers, Dry Skin in the rain, Grassy Terrain,
-    Leech Seed, a drain;
-  - never refused: the bag's items, Regenerator.
-
-**Built from:**
-- Assault Vest's pattern (`choice_item.gd`) for the refusals;
-- the `heal` flag, which the moves' data carries already;
-- the name `heal_block`, which the AI reads already.
-
-Every heal path routes through `can_heal`, and each path has its own
-test.
-
-**Decided in design 33:** Water Absorb and Volt Absorb under Heal Block
-take the move and heal nothing; the reference lets the move hit. They
-show their banner, then 19:890, as the reference's Dry Skin does.
-
-**Departures:**
-- At choice, the move's name is said.
-  - Why: Better than the reference: its line leaves the name blank
-    ("…can't use  because of Heal Block!").
-- Its end says 19:887 "{pokemon}'s Heal Block wore off!".
-  - Why: Better than the reference: Studio has the line, and the
-    reference never says it.
-
-**Spec:**
-- MOV-086: Heal Block and its 5 turns.
-- BTL-135: the heals refused, with or without words.
-- RCT-004: the Heal Block case.
-- HLD-004: Leftovers under Heal Block.
-
-### 2. Substitute
+### 1. Substitute
 
 **As the reference — the move:**
 - Its PP are spent first.
@@ -182,7 +140,7 @@ the blow, `after_blow()` is skipped, and the blow stays in
 - HLD-008 and HLD-009: Life Orb.
 - One requirement for each engine move that tests the doll.
 
-### 3. Leech Seed, with Big Root
+### 2. Leech Seed, with Big Root
 
 **As the reference — the move:**
 - It says 19:210 "It doesn't affect {pokemon}..." on a Grass type, on
@@ -218,7 +176,7 @@ band:
 - MOV-089: the drain.
 - HLD-040: Big Root.
 
-### 4. Pay Day
+### 3. Pay Day
 
 **As the reference:**
 - Only a Pokémon of the player's party scatters coins, and only once its

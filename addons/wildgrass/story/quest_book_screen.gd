@@ -29,7 +29,8 @@ const VIEWS: Array[StringName] = [DESCRIPTION, EARNINGS, GOALS]
 ## The kinds of goal said differently when more than one is asked.
 const COUNTED_KINDS: Array[StringName] = [&"beat_npc", &"obtain_egg", &"hatch_egg"]
 
-## The cards made: the quests in view at once.
+## The cards made: the quests in view at once; 0: none, a look making its
+## own.
 @export var shown_rows := 7
 ## Earnings on a page.
 @export var earnings_per_page := 4
@@ -129,7 +130,7 @@ func _on_open(_args: Dictionary) -> void:
 	for each in CATEGORIES:
 		_indexes[each] = 0
 	var box := get_node_or_null(list)
-	for slot in maxi(shown_rows, 1):
+	for slot in shown_rows:
 		var card := _make_card()
 		_cards.append(card)
 		if box != null:

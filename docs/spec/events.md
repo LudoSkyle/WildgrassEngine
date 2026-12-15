@@ -752,6 +752,49 @@ Tests: `tests/events/conditions_test.gd::test_conditions_held_together_turned_ov
 
 Tests: `tests/events/conditions_test.gd::test_a_cell_and_another_event_s_local_switch`
 
+### EVT-143 A branch's script condition may wait: its list holds until it answers, the condition run once
+
+As the reference's interpreter, a branch's condition that opens a screen
+or asks a question (Studio's `!move_reminder`) holds its list until it
+answers; then the branch is taken, turned over if asked. It runs once. A
+parallel list waiting so holds only itself: the other lists go on, the
+player too. Its list ended or forgotten meanwhile (its event erased, its
+map left, a game loaded), or set up again, nothing is branched. A condition
+answering at once branches at once. Anywhere else (a term of `ALL` or
+`ANY`, a condition asked outside a list) a condition that waits is false
+and logged, as SCR-002.
+
+- **Given** a branch on a condition that waits, **when** the list runs
+  five frames, **then** nothing is branched and the list waits; **when**
+  it answers true, **then** the branch is taken, the command after it
+  runs, and the condition ran once.
+- **Given** the same turned over, **when** it answers true, **then** the
+  else is taken.
+- **Given** a condition answering false at once, turned over, **when**
+  the list runs one frame, **then** the branch is taken in it.
+- **Given** a branch's condition that does not compile, turned over,
+  **when** the list runs, **then** the branch is taken (SCR-003: false).
+- **Given** a parallel event waiting on it beside another counting
+  frames, **when** six frames run, **then** the other counted six, the
+  first branched nothing; **when** it answers, **then** it branches.
+- **Given** its event erased, its map left, or a game loaded while it
+  waits, **when** it answers, **then** nothing is branched.
+- **Given** its list set up again with two commands while it waits,
+  **when** it answers, **then** both run, nothing is branched.
+- **Given** a condition that waits asked outside a list, or as a term of
+  `ALL`, **when** asked, **then** false, "not true or false at once"
+  logged.
+
+Tests: `tests/events/waiting_condition_test.gd::test_a_branch_waits_for_its_script_condition_asked_once_then_branches`,
+`tests/events/waiting_condition_test.gd::test_turned_over_a_condition_that_waits_takes_the_other_way`,
+`tests/events/waiting_condition_test.gd::test_a_condition_answering_at_once_branches_at_once`,
+`tests/events/waiting_condition_test.gd::test_a_branch_s_condition_that_does_not_compile_is_false_turned_over_true`,
+`tests/events/waiting_condition_test.gd::test_in_a_parallel_list_the_list_waits_the_others_go_on`,
+`tests/events/waiting_condition_test.gd::test_its_event_erased_or_its_map_left_while_it_waits_nothing_branches`,
+`tests/events/waiting_condition_test.gd::test_a_game_loaded_while_it_waits_nothing_branches`,
+`tests/events/waiting_condition_test.gd::test_a_list_set_up_again_while_it_waits_runs_its_new_list_whole`,
+`tests/events/waiting_condition_test.gd::test_a_condition_that_waits_anywhere_else_is_false_at_once_logged`
+
 ## The screen and the sound
 
 ### EVT-066 Tone, flash and shake start, and the list goes on
@@ -832,6 +875,43 @@ Its tone, the day's share, the scroll, the pictures under way.
   it was.
 
 Tests: `tests/screen/screen_test.gd::test_kept_by_the_save_through_json`
+
+### EVT-142 The picture of the map is drawn off screen, the screens over the map left out, in game pixels
+
+`WgScreenService.picture_of_map(scale)`: a viewport of the window's world,
+its size and its canvas transform draws the map once, off screen, with a
+copy of each canvas layer of the group `wg_in_picture` the window draws:
+the tone, the pictures and the flash, as the reference's viewports 1 to
+3, and any layer a game or a later feature puts over the map and in the
+group (a layer of another viewport, or not a layer, is not); it is read
+once drawn, then `scale` times as large, each pixel a square
+(below 1: 1). The screens (the message box, the menus) belong to the
+window's viewport only: they are not in the picture, and the window shows
+them on every frame. A frozen screen's still is not in it either: the
+reference's freeze is no viewport. Null where nothing can be read: no
+view, out of the tree, headless.
+
+- **Given** a 4 × 2 picture, **when** taken at 3, 0 and -2, **then**
+  12 × 6, its halves where they were; 4 × 2; 4 × 2.
+- **Given** the window's view moved, **when** the picture is taken,
+  **then** its viewport has the window's world, size, canvas transform
+  and texture filter, draws once, holds the tone, the pictures and the
+  flash in their order, and is gone after.
+- **Given** a layer of the group in the window's tree, a layer out of the
+  group, one of the group in another viewport, a node of the group not a
+  layer, **when** the picture is taken, even while another is, **then**
+  the tone, the pictures, the flash and the first layer, nothing else.
+- **Given** a message box shown, **when** the picture takes three frames,
+  **then** the box shows on each, and on the frames around them.
+- **Given** no view, nothing read, out of the tree, or headless, **when**
+  taken, **then** null.
+
+Tests: `tests/screen/map_picture_test.gd::test_the_picture_is_as_many_times_as_large_each_pixel_a_square_below_one_once`,
+`tests/screen/map_picture_test.gd::test_with_no_view_or_nothing_read_there_is_no_picture`,
+`tests/screen/map_picture_test.gd::test_the_map_is_drawn_off_screen_by_a_viewport_of_the_window_s_world_and_view`,
+`tests/screen/map_picture_test.gd::test_a_layer_of_the_group_drawn_by_the_window_is_in_the_picture_another_is_not`,
+`tests/screen/map_picture_test.gd::test_the_screens_show_on_every_frame_while_the_picture_is_taken`,
+`tests/screen/map_picture_test.gd::test_out_of_the_tree_or_headless_there_is_no_picture`
 
 ## Animated pictures
 

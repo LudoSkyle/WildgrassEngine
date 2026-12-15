@@ -1057,6 +1057,159 @@ In the `sell` mode, the selling price (`wg.money.amount`) ends at 140,
 
 Tests: `tests/studio/bag_look_test.gd::test_selling_its_price_ends_at_140_of_the_compact_info_and_its_key_says_sell`
 
+## The quest book
+
+The engine's quest book (feature 7) as the reference draws it, on 320 ×
+240: the background drifting, each category's list of seven buttons under
+`quest/frame`, the category's window, the scroll bar, the arrow and the
+key buttons; every number read from the reference's code. Its pictures are
+the interface folder's `quest/*`, copied by the import.
+
+### SSC-116 The quest book's parts stand where the reference puts them
+
+The category's window at (28, 4), its name centred by its ink in 88 from
+x 33, in colour 10, its line placed as the reference places a box 0 high
+at y 17; its arrows at (18, 10) and (128, 10), the left one hidden on the
+main quests, the right one on the failed ones. The buttons from (19, 41),
+28 apart, each `quest/win_active` cut 20 high, its border 17 down, the
+quest's name at (26, 5) in colour 10. The scroll bar at (310, 38), shown
+from two quests, its button at y 42 + 153 × index / (count − 1); the arrow
+at (3, 46), shown while the category has a quest. The keys "Select" and
+"Quit".
+
+- **Given** three main quests, **when** the book opens, **then** Q0 to Q2
+  at y 41, 69, 97; the other four buttons hidden.
+- **Given** eight, **then** seven show, the seventh's top at y 209, under
+  the frame's bottom bar from 214, as the reference; given one, no scroll
+  bar.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_the_parts_stand_where_the_reference_puts_them`,
+`tests/studio/quest_book_look_test.gd::test_eight_quests_show_seven_the_seventh_s_top_under_the_frame`,
+`tests/studio/quest_book_look_test.gd::test_one_quest_shows_no_scroll_bar`
+
+### SSC-117 The quests finished on `quest/win_finished`, the failed ones on `quest/win_active`
+
+As the reference; each list but the one shown waits see-through.
+
+- **Given** a quest finished and one failed, **when** the book opens,
+  **then** no main list, no arrow; the finished list's buttons on
+  `quest/win_finished`, the failed one's on `quest/win_active`.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_the_finished_quests_on_their_window_the_failed_on_the_active_one`
+
+### SSC-118 Up and down slide the list a button at a time
+
+Down: each button rises 28, the first fading out then going last at y 209,
+hidden; the last, given the quest coming in, fading in from see-through.
+Up: the last, given the quest before, falls from y 13 to 41 fading in; the
+one before it falls fading out. Each 0.25 s, eased as the reference's
+smooth moves (`1 − cos(π/2 × t^1.5)^5`), positions rounded down; keys do
+nothing meanwhile.
+
+- **Given** nine quests, **when** down, **then** Q1 to Q6 on top, the old
+  first last and hidden, the scroll bar's button 19 lower; down again, Q7
+  comes in.
+- **Given** the list moved down, **when** up, **then** Q0 back on top.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_down_slides_each_button_up_the_first_fading_out_to_the_last_place`,
+`tests/studio/quest_book_look_test.gd::test_up_brings_the_quest_before_down_from_above_the_sixth_fading_out`
+
+### SSC-119 Held, the list goes on as soon as it stands still, faster from the third and sixth steps
+
+0.25 s a button, then 0.15 from the third step in a row, 0.05 from the
+sixth; a frame with neither key held starts the count again.
+
+- **Given** twelve quests, **when** down is held, **then** paces 0.25,
+  0.25, 0.15, 0.15, 0.15, 0.05…; released and pressed again, 0.25.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_held_down_the_list_goes_on_faster_from_the_third_and_sixth_steps`
+
+### SSC-120 Left and right slide the list out, wait, then slide the next one in
+
+The category's name, its arrows, the scroll bar and the arrow change at
+once. After 0.01 s, the list shown moves 320 out, fading, in 0.5 s; a 0.5
+s wait; the new list moves in from 320 the other side, from see-through,
+in 0.5 s. A category without quests skips its part, the wait kept after a
+list going out.
+
+- **Given** main and side quests, **when** right, **then** the main list at
+  −320 by 0.51 s, the side list at 0, opaque, by 1.51 s; left, back.
+- **Given** a side quest only, **when** right then right again, **then** the
+  side list in by 0.51 s; out, busy until 1.01 s.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_left_and_right_slide_the_list_out_a_wait_then_the_next_in`,
+`tests/studio/quest_book_look_test.gd::test_into_a_category_without_quests_the_list_goes_out_the_wait_kept`
+
+### SSC-121 Confirm unfolds the first button, the others moving down
+
+In 0.5 s: its picture's cut from 20 to 107 high, its border from 17 to
+104, the buttons below 87 down; what shows under it uncovered from y 61
+to 148: the description at (27, 62) broken in 272, the goal still to do at
+(27, 129) in colour 10. After 0.12 s, the goals' window at (27, 62) opens
+from 1 to 64 high in 0.28 s. The keys: the next part's name and "Back".
+
+- **Given** eight quests, **when** confirmed, **then** the buttons at y 41,
+  156, 184, 212, 240, 268, 296.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_confirm_unfolds_the_first_button_the_others_and_the_seventh_moving_down`
+
+Why: Better than the reference: it moves the second to the sixth button
+only; the seventh stays at y 209 (5 pixels over `quest/frame`'s bottom bar
+from 214) over the fourth, moved to 212. Here the seventh moves too.
+
+### SSC-122 The view key turns the description, the earnings and the goals; the earnings four a page
+
+The earnings' window at (25, 63), its four cases at (28, 64), (162, 64),
+(28, 99), (162, 99), each its window even empty: the icon at (1, 1), "x"
+and the count at (35, 3) in colour 10, the name at (34, 17) in colour 24.
+Money shows the icon of Studio's item 223.
+
+- **Given** a quest of 500 money and four potions' earnings, **when** its
+  earnings show, **then** "x500", "Money", the Amulet Coin's icon; right,
+  "x4", "Potion", the other cases empty.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_the_view_key_turns_the_description_the_earnings_the_goals`,
+`tests/studio/quest_book_look_test.gd::test_the_earnings_four_a_page_money_with_item_223_s_icon`
+
+Why: Better than the reference: it counts `size / 4 + 1` pages, an empty
+one last when the earnings fill their pages (8, 12…); here as many as they
+fill, as the engine's look.
+
+### SSC-123 The goals move a line at a time, each arrow shown while they can move its way
+
+The goals in one text broken in 272, 16 a line, moved 16 a step; the
+arrows `quest/arrow_choice` turned up about their top right corner at
+(257, 3) and down about their bottom left one at (257, 59) in the goals'
+window. No mark on a goal done, as the reference.
+
+- **Given** six goals, **when** down, **then** the text 16 up, both arrows;
+  down twice more, 32 up, the up arrow only.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_the_goals_lines_move_a_line_at_a_time_their_arrows_while_they_can`
+
+Why: Better than the reference: its arrows show from 8 goals on, though
+the lines move from 5.
+
+### SSC-124 Cancel folds the quest back, the part shown kept, then closes with the cancel sound
+
+Folding plays unfolding backwards, the goals' window shutting after 0.12 s
+and hidden at 0.4 s.
+
+- **Given** a quest unfolded on its earnings, **when** cancel, **then** by
+  0.5 s all back, the earnings still the part; cancel again closes, the
+  cancel sound played.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_cancel_folds_it_back_the_part_kept_then_closes_with_its_sound`
+
+### SSC-125 The arrow steps two pixels left and back each half second
+
+At the whole pixel it has reached, as the reference.
+
+- **Given** the arrow, **when** eight sixteenths of a second pass, **then**
+  x 3, 2, 2, 1, 1, 1, 2, 2.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_the_arrow_steps_two_pixels_left_and_back_each_half_second`
+
 ## The battle
 
 ### SSC-090 The battle's message box is Studio's window across the bottom, its text 16 in and 10 down, gone between messages
