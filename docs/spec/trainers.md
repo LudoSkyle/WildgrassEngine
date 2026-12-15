@@ -90,14 +90,15 @@ the main games say both each time. Chosen by Ludovic, 2026-12-08.
 ### TRN-009 A trainer's battle with no trainer says a wild Pokémon's words
 
 A battle set up by hand as a trainer's, with no trainer: the wild
-Pokémon's appearance, its next foe unsaid, no money.
+Pokémon's appearance, its next foe appearing as a wild one (BTL-132), no
+money.
 
 - **Given** a setup of kind `trainer` with no trainer, **when** it starts,
   **then** a wild Pokémon's appearance is said, and nothing of a
   trainer at the end.
 
 Tests: `tests/battle/trainer_battle_test.gd::test_a_trainer_s_battle_with_no_trainer_says_a_wild_one_s_words`,
-`tests/battle/trainer_battle_test.gd::test_with_no_trainer_the_next_foe_comes_unsaid`
+`tests/battle/trainer_battle_test.gd::test_with_no_trainer_the_next_foe_appears_as_a_wild_one`
 
 ### TRN-010 In a Studio project, its words are Studio's lines
 
@@ -453,15 +454,16 @@ share it gives; a cure weighs by the status.
 Tests: `tests/battle/battle_ai_test.gd::test_from_level_6_an_hp_item_at_a_tenth_of_its_hp_twice_what_it_gives`,
 `tests/battle/battle_ai_test.gd::test_from_level_6_a_cure_for_its_status_weighs_by_the_status`
 
-### TRN-040 A trainer's fallen Pokémon is replaced by the one with the best blow
+### TRN-040 A fallen Pokémon is replaced by the one with the best blow
 
-At every level; a wild Pokémon's by the next in order. The same after
-U-turn.
+At every level; a wild Pokémon of a horde's with the wild's mind, as the
+reference's: one with no damaging move never comes while another can.
+The same after U-turn.
 
 - **Given** a trainer's Normal and Water Pokémon on the bench against a
   Fire one, **when** its Pokémon faints, **then** the Water one comes.
 
-Tests: `tests/battle/battle_ai_test.gd::test_a_fallen_trainer_s_pokemon_is_replaced_by_its_best_blow_a_wild_one_s_first`,
+Tests: `tests/battle/battle_ai_test.gd::test_a_fallen_pokemon_is_replaced_by_its_best_blow_a_wild_one_s_as_the_wild_weighs`,
 `tests/battle/battle_ai_test.gd::test_a_trainer_s_pokemon_leaving_by_u_turn_is_replaced_by_its_best_blow`
 
 ## The event command

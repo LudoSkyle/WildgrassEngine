@@ -129,7 +129,7 @@ func test_a_trainer_s_battle_with_no_trainer_says_a_wild_one_s_words() -> void:
 	assert_int(battle.prize).is_equal(0)
 
 
-func test_with_no_trainer_the_next_foe_comes_unsaid() -> void:
+func test_with_no_trainer_the_next_foe_appears_as_a_wild_one() -> void:
 	var battle := _battle(
 		[_world.make(&"plainmon", [&"tackle"], 100)],
 		[_world.make(&"flamon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 5)],
@@ -137,8 +137,10 @@ func test_with_no_trainer_the_next_foe_comes_unsaid() -> void:
 	)
 	battle.start()
 	var said := World.said(_turn(battle))
-	assert_array(said).contains(["send_out aquamon"])
-	assert_array(said).not_contains(["wg.wild.appeared", "wg.battle.trainer.sent_out"])
+	var sent := said.find("send_out aquamon")
+	assert_int(sent).is_greater(-1)
+	assert_str(said[sent + 1]).is_equal("wg.wild.appeared")
+	assert_array(said).not_contains(["wg.battle.trainer.sent_out"])
 
 
 func test_its_next_pokemon_comes_at_the_end_of_the_turn_sent_out_with_its_words() -> void:
