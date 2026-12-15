@@ -10,7 +10,6 @@ extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
 
 const _GameTemp := preload("res://addons/wildgrass/studio/studio_game_temp.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
-const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 ## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
 const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"

@@ -724,9 +724,12 @@ Tests: `tests/party/grow_test.gd::test_it_evolves_on_the_way_and_grows_on_as_its
 
 - **Given** Pichu learning Zap at 11, **when** it grows to 11, **then**
   "Pichu learned Zap!".
+- **Given** Pichu's form, **when** asked whether it learns a move in the
+  ways given, **then** Surf from a TM, not Zap; with none given, in any
+  way but from an egg: Glow by evolving, not Kiss.
 
 Tests: `tests/party/teach_test.gd::test_growing_a_level_teaches_that_level_s_moves`,
-`tests/party/teach_test.gd::test_a_form_s_moves_at_a_level_by_evolution_and_by_tm`
+`tests/party/teach_test.gd::test_a_form_s_moves_at_a_level_by_evolution_and_in_some_ways`
 
 ### PKM-060 With fewer than four moves, it learns at once and says so
 

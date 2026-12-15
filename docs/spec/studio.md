@@ -1431,6 +1431,53 @@ Tests: `tests/studio/pokemon_words_test.gd::test_storage_any_pokemon_asks_of_eac
 
 Tests: `tests/studio/pokemon_words_test.gd::test_has_skill_knows_a_move_by_studio_s_number_too`
 
+### STU-137 `skill_learn` teaches the party's Pokémon at an index, or one given, as a level does
+
+`skill_learn(index_or_pokemon, move)` (`enseigner_capacite`), as maps 3
+and 7's teachers say it: through `WgPartyService.teach()`, its questions
+and the move teaching screen; then two frames; true if learnt. An index
+below 0 counts from the end; no such Pokémon, logged, false.
+
+- **Given** two Pokémon of one move, **when** the second is taught Surf,
+  **then** it learns it, "learned" said, true; the first keeps its own.
+- **Given** the last at -1, the first as Studio sees it, the engine's
+  Pokémon, **when** each is taught, **then** each learns it.
+- **Given** four moves, **when** none is to be forgotten and the move
+  given up, **then** nothing learnt, "did not learn" said, false.
+- **Given** no Pokémon 4, **when** it is taught, **then** false, logged.
+
+Tests: `tests/studio/move_lesson_words_test.gd::test_skill_learn_teaches_the_party_s_pokemon_at_an_index_and_says_so`,
+`tests/studio/move_lesson_words_test.gd::test_skill_learn_counts_from_the_end_below_0_and_takes_a_pokemon_given`,
+`tests/studio/move_lesson_words_test.gd::test_with_four_moves_skill_learn_asks_and_may_be_given_up`,
+`tests/studio/move_lesson_words_test.gd::test_skill_learn_for_no_pokemon_is_logged_and_false`
+
+### STU-138 A move known already is not learnt again, nothing said
+
+- **Given** a Pokémon knowing Surf, **when** `skill_learn` teaches it
+  Surf, **then** false, nothing said, its moves as they were.
+
+Tests: `tests/studio/move_lesson_words_test.gd::test_a_move_known_already_is_not_learnt_again_nothing_said`
+
+Why: Better than the reference: a move already known is not learnt
+again; the reference says it is learnt, and with four moves offers to
+forget one for it.
+
+### STU-139 A Pokémon's `can_learn` answers true, false or null as the reference
+
+`can_learn(move)` (`can_learn?`): null if it knows the move; false as an
+egg, or for a move its form learns in no way but from an egg; else true.
+A condition reads null as false.
+
+- **Given** Togepi knowing Tackle, learning Surf from a tutor, Dive from a
+  TM, Kiss from an egg, **when** each is asked, and Fly, **then** true,
+  true, null for Tackle, false, false; an egg, false.
+- **Given** variable 43 at 0, **when** the teacher's condition
+  `gv(43) >= 0 and actors.at(gv(43)).can_learn(&"surf")` is checked,
+  **then** it holds; for Tackle (null) or Kiss, not; at -1, not.
+
+Tests: `tests/studio/move_lesson_words_test.gd::test_can_learn_is_true_false_or_null_as_the_reference_answers`,
+`tests/studio/move_lesson_words_test.gd::test_a_condition_reads_can_learn_s_null_as_false`
+
 ### STU-121 `input.press` and `input.trigger` read Studio's buttons on their actions
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`

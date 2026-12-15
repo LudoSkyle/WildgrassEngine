@@ -97,6 +97,14 @@ func forget_skill(move: StringName, delete_from_learnt := false) -> void:
 		pokemon.learnt_moves.erase(move)
 
 
+## Whether it can learn `move` (`can_learn?`), as the reference answers:
+## null if it knows it, false as an egg or for a move its form learns in no
+## way but from an egg, else true. A condition reads null as false:
+## `if actors.at(i).can_learn(&"surf"):` is not taken for a move it knows.
+func can_learn(move: StringName) -> Variant:
+	return pokemon.can_learn(move)
+
+
 ## Its Hidden Power's type, read from its IVs as the battle reads them.
 func hidden_power() -> StringName:
 	return _HiddenPower.type_of(pokemon.ivs)
