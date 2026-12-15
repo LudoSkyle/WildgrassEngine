@@ -273,6 +273,26 @@ func add_run_option(walkers: WgWalkersService) -> void:
 	)
 
 
+## Saving at each change of map (`WgAutosave`), off at first: added only
+## when the game's `save` config turns `autosave` on. An `order` that does
+## not name it hides it: warned.
+func add_autosave_option(game_autosaves: bool) -> void:
+	if not game_autosaves:
+		return
+	add_option(
+		&"autosave",
+		{
+			"name": "wg.options.autosave",
+			"description": "wg.options.autosave_help",
+			"values": [true, false],
+			"texts": ["wg.options.on", "wg.options.off"],
+			"default": false,
+		}
+	)
+	if not "autosave" in config().order:
+		log.warn(&"options", "the game autosaves, but the options' order hides the option")
+
+
 ## The battle style, as Studio's option (feature 33, step 7c): "Switch",
 ## the player asked to switch when the trainer's Pokémon fainted, or "Set";
 ## `battles.offers_switch`.

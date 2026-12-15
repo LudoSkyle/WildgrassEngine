@@ -77,6 +77,8 @@ var reflections: WgReflectionsService
 var zones: WgZonesService
 ## Tells over the map each quest started, finished or failed (feature 7).
 var quest_informer: _QuestInformer
+## Saves the game at each change of map, when the game and the player want it.
+var autosave: WgAutosave
 ## The debug tools.
 var debug: WgDebugService
 ## The engine's debug tools, on the `engine` page.
@@ -216,6 +218,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	menu.bag = bag
 	walkers.menu = menu
 	options = make(&"options", WgOptionsService, [paths, log, config])
+	autosave = WgAutosave.new(save, maps, events, screens, story, options)
 	_add_entries()
 	title = make(
 		&"title",

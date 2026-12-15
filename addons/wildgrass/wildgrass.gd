@@ -455,6 +455,7 @@ func _ready() -> void:
 	options.add_volume_options(audio.config().buses)
 	options.add_run_option(walkers)
 	options.add_battle_style_option(battles)
+	options.add_autosave_option(save.config().autosave)
 	_Clock.declare_shader_global()
 	clock.updates_shader_global = true
 	_Daytime.declare_shader_globals()
@@ -490,6 +491,7 @@ func _process(delta: float) -> void:
 	screens.advance(delta)
 	clock.advance(delta)
 	events.advance(delta)
+	services.autosave.advance()
 	screen.advance(delta)
 	daytime.tint_share = screen.day_share
 	daytime.advance(delta)

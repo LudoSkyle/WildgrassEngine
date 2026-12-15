@@ -3,6 +3,8 @@ class_name WgSaveService
 extends RefCounted
 
 signal written(slot: int)
+## A quiet write's (`write(slot, true)`, the autosave's): no sound follows it.
+signal written_quietly(slot: int)
 signal loaded(slot: int)
 signal new_game_started(slot: int)
 signal erased(slot: int)
@@ -22,6 +24,9 @@ var slot := 0
 ## it). A parallel list goes on under the battle screen; the reference runs
 ## none during a battle, so none saves one half fought.
 var refused_now: Callable = func() -> bool: return false
+## True while a game is restored (`load_game`): its own warp is no change of
+## map for the autosave.
+var is_loading := false
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -137,8 +142,9 @@ func summary_now(game_slot := slot) -> Variant:
 
 ## Writes the game in `game_slot`, else in `slot`, else in the first empty
 ## one. False, logged, leaving the old file as it was, if it cannot, or
-## while a battle is open (`refused_now`).
-func write(game_slot := 0) -> bool:
+## while a battle is open (`refused_now`). `quietly` (the autosave's):
+## `written_quietly` instead of `written`, which plays the `save` sound.
+func write(game_slot := 0, quietly := false) -> bool:
 	if refused_now.call():
 		log.warn(&"save", "the game is not written while a battle is open")
 		return false
@@ -170,7 +176,10 @@ func write(game_slot := 0) -> bool:
 	if not _write_file(path_of(target), JSON.stringify(game, "\t", false)):
 		return false
 	slot = target
-	written.emit(target)
+	if quietly:
+		written_quietly.emit(target)
+	else:
+		written.emit(target)
 	return true
 
 
@@ -200,12 +209,14 @@ func load_game(game_slot: int) -> bool:
 		if not has_part(StringName(str(key))):
 			_kept[key] = parts[key]
 	slot = game_slot
+	is_loading = true
 	for part: Dictionary in _parts:
 		var key := str(part["name"])
 		if parts.has(key) and parts[key] is Dictionary:
 			await (part["restore"] as Callable).call(parts[key])
 		else:
 			(part["reset"] as Callable).call()
+	is_loading = false
 	_hooks.run(&"game_loaded", [game_slot])
 	loaded.emit(game_slot)
 	return true

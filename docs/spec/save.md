@@ -194,6 +194,60 @@ Why: in the reference no map list runs during a battle, so none can save
 one half fought. The engine's lists stand still too (EVT-139); this
 guards a game's own code.
 
+## Autosave
+
+The `save` config's `autosave`, off by default, and the player's option
+`autosave` (MNU-080), off at first. Why: the reference has no autosave.
+Better than the reference: a player who wants it loses nothing at a
+crash; with the setting off, as by default and in a Studio project,
+nothing changes.
+
+### SAV-063 Each change of map writes the game's slot quietly
+
+- **Given** the setting and the option on, the game saved once in slot 1,
+  **when** the player warps or crosses a map's edge, **then** slot 1 holds
+  the new map, `written_quietly` is emitted, not `written`: no `save`
+  sound, no message.
+
+Tests: `tests/save/autosave_test.gd::test_a_warp_writes_the_game_s_slot_quietly`,
+`tests/save/autosave_test.gd::test_a_crossing_writes_it_too`
+
+### SAV-064 A load, a new game's first map and a reload are no change
+
+- **Given** the setting and the option on, **when** a game is loaded, a
+  new game goes to its first map, or the same map is entered again,
+  **then** nothing is written.
+
+Tests: `tests/save/autosave_test.gd::test_a_reload_a_load_and_a_new_game_s_first_map_are_no_change`
+
+### SAV-065 The save waits for the player to be free, then writes once
+
+- **Given** a change of map while the main list runs or a screen is open,
+  **when** both end, **then** the game is written once, even after several
+  changes; saving off by then, nothing is.
+
+Tests: `tests/save/autosave_test.gd::test_the_save_waits_for_the_player_to_be_free_and_writes_once`,
+`tests/core/wildgrass_test.gd::test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames`
+
+Why: a game file keeps no running list; saved at a door's warp, the
+scene going on after it would be lost at the next load.
+
+### SAV-066 Nothing is written in a battle, where saving is off, or before a first save
+
+- **Given** a battle open, the story flag `save_disabled`, or no file in
+  the game's slot (a game never saved, or no slot), **when** the map
+  changes, **then** nothing is written and nothing logged: autosave
+  starts only after the player's first save.
+
+Tests: `tests/save/autosave_test.gd::test_nothing_is_written_where_saving_is_off_in_a_battle_or_before_a_first_save`
+
+### SAV-067 Off by the player or by the game, nothing is written
+
+- **Given** the option off, or the setting off, **when** the map changes,
+  **then** nothing is written.
+
+Tests: `tests/save/autosave_test.gd::test_off_by_the_player_or_by_the_game_nothing_is_written`
+
 ## The summary
 
 ### SAV-018 A slot's summary is what its card shows, with what the game adds

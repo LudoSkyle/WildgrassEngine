@@ -13,7 +13,8 @@ const DEFAULT_SPEEDS: Array[float] = [0.5, 1.0, 2.0]
 	"music_volume",
 	"effects_volume",
 	"cries_volume",
-	"language"
+	"language",
+	"autosave"
 ]
 ## How fast each value of `message_speed` writes, times the `dialogue`
 ## config's letters per second, the slowest first: its values are 1 to

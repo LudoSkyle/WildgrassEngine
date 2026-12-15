@@ -22,6 +22,7 @@ The engine's options:
 | `language` | the languages that can be chosen | the language shown | `Wildgrass.texts.language` (see [Translate your game](Translate-your-game)) |
 | `auto_run` | on, off | off | the player runs without holding the run key; shown only if `order` names it |
 | `battle_style` | switch, set | switch | whether the player is asked to switch when a trainer's Pokémon faints (`Wildgrass.battles.offers_switch`, see [Add a trainer](Add-a-trainer)) |
+| `autosave` | on, off | off | the game saves itself at each change of map, once the player saved it; added only when the `save` config's `autosave` is on (see [Save the game](Save-the-game)) |
 
 ## Where things go
 
@@ -92,7 +93,7 @@ An option without values, or whose default is not among them, is refused, logged
 
 | Field | Default | Meaning |
 |---|---|---|
-| `order` | `message_speed`, `message_frame`, `music_volume`, `effects_volume`, `cries_volume`, `language` | the options shown, in order |
+| `order` | `message_speed`, `message_frame`, `battle_style`, `music_volume`, `effects_volume`, `cries_volume`, `language`, `autosave` | the options shown, in order |
 | `message_speeds` | `[0.5, 1.0, 2.0]` | each speed, times the `dialogue` config's letters per second, the slowest first |
 | `message_speed` | `2` | the speed a player starts with, 1 for the first |
 

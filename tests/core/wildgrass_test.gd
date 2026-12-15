@@ -318,6 +318,17 @@ func test_the_screen_draws_the_day_s_tone_each_frame() -> void:
 	assert_float(engine.daytime.tint_share).is_equal(1.0)
 
 
+func test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames() -> void:
+	_sandbox.write_json("config/save.json", {"autosave": true})
+	var engine := _start_engine()
+	add_child(engine)
+	assert_bool(engine.options.has_option(&"autosave")).is_true()
+	engine.services.autosave.waiting = true
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(engine.services.autosave.waiting).is_false()
+
+
 func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:
 	var engine := _start_engine()
 	add_child(engine)
@@ -372,6 +383,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgAnimatedPicture",
 			"WgAudioConfig",
 			"WgAudioService",
+			"WgAutosave",
 			"WgBagConfig",
 			"WgBagScreen",
 			"WgBagService",
