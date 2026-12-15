@@ -32,6 +32,15 @@ func before_test() -> void:
 	ally_switch.effect = &"ally_switch"
 	ally_switch.pp = 15
 	_world.moves.register(ally_switch)
+	var blast := WgMove.new()
+	blast.id = &"blast"
+	blast.name = "Blast"
+	blast.type = &"normal"
+	blast.category = WgMove.Category.SPECIAL
+	blast.power = 40
+	blast.pp = 10
+	blast.target = &"all_foe"
+	_world.moves.register(blast)
 
 
 func after_test() -> void:
@@ -143,27 +152,33 @@ func test_only_an_end_of_a_triple_not_held_may_shift() -> void:
 	assert_bool(double.can_shift(double.active(0, 1))).is_false()
 
 
-func test_a_shift_goes_after_a_switch_as_a_move_of_priority_0_by_speed() -> void:
+func test_a_shift_goes_after_a_switch_before_any_move_two_by_speed() -> void:
 	var battle := _started()
 	var own := battle.active(0, 0)
 	var foe := battle.active(1, 0)
 	var shift := BattleOrder.action(battle, own, WgBattleChoice.shift())
-	assert_int(shift["priority"]).is_equal(0)
+	assert_int(shift["priority"]).is_equal(7)
 	var switch := BattleOrder.action(battle, foe, WgBattleChoice.switch_to(0))
 	assert_bool(BattleOrder.before(switch, shift)).is_true()
 	assert_bool(BattleOrder.before(shift, switch)).is_false()
+	# Before a move of any priority, however fast.
 	var quick := BattleOrder.action(battle, foe, WgBattleChoice.use(0))
-	quick["priority"] = 1
-	assert_bool(BattleOrder.before(quick, shift)).is_true()
-	var slow := BattleOrder.action(battle, foe, WgBattleChoice.use(0))
-	slow["priority"] = 0
-	slow["speed"] = shift["speed"] - 1
-	assert_bool(BattleOrder.before(shift, slow)).is_true()
-	slow["speed"] = shift["speed"] + 1
-	assert_bool(BattleOrder.before(slow, shift)).is_true()
+	quick["priority"] = 5
+	quick["speed"] = shift["speed"] + 100
+	assert_bool(BattleOrder.before(shift, quick)).is_true()
+	assert_bool(BattleOrder.before(quick, shift)).is_false()
 	var other := BattleOrder.action(battle, battle.active(0, 2), WgBattleChoice.shift())
 	other["speed"] = shift["speed"] + 1
 	assert_bool(BattleOrder.before(other, shift)).is_true()
+	assert_bool(BattleOrder.before(shift, other)).is_false()
+	# Played: the shift before a foe's faster move.
+	var played := _started()
+	played.active(1, 0).pokemon.moves.assign(_team([&"flamon"], [&"quick_attack"])[0].moves)
+	played.choose(WgBattleChoice.shift())
+	played.choose(WgBattleChoice.use(0))
+	played.choose(WgBattleChoice.use(0))
+	var said := World.said(played.play_turn())
+	assert_int(said.find("wg.battle.shift")).is_less(said.find("wg.battle.used"))
 
 
 func test_a_fainted_one_does_not_shift_with_the_middle_fainted_it_does() -> void:
@@ -293,15 +308,6 @@ func test_ally_switch_fails_from_a_triple_s_middle_or_alone() -> void:
 
 
 func test_while_the_player_has_one_to_send_in_none_shifts_at_the_turn_s_end() -> void:
-	var blast := WgMove.new()
-	blast.id = &"blast"
-	blast.name = "Blast"
-	blast.type = &"normal"
-	blast.category = WgMove.Category.SPECIAL
-	blast.power = 40
-	blast.pp = 10
-	blast.target = &"all_foe"
-	_world.moves.register(blast)
 	var own := _team([&"plainmon", &"leafmon", &"birdmon", &"mudmon"], [&"splash"], 100)
 	var battle := _triple(own, _team([&"flamon"], [&"blast"], 100))
 	battle.active(1, 0).position = 2
@@ -316,3 +322,46 @@ func test_while_the_player_has_one_to_send_in_none_shifts_at_the_turn_s_end() ->
 	assert_str(battle.needs()["kind"]).is_equal("replace")
 	assert_int(battle.sides[0][0].position).is_equal(0)
 	assert_int(battle.sides[1][0].position).is_equal(2)
+
+
+func test_the_player_s_next_one_sent_in_then_both_shift_to_the_middle() -> void:
+	var own := _team([&"plainmon", &"leafmon", &"birdmon", &"mudmon"], [&"splash"], 5)
+	var battle := _triple(own, _team([&"flamon"], [&"blast"], 100))
+	battle.active(1, 0).position = 2
+	for gone: WgBattler in [battle.active(0, 1), battle.active(0, 2)]:
+		gone.hp = 0
+		gone.position = -1
+	var plainmon := battle.active(0, 0)
+	plainmon.hp = 1
+	battle.choose(WgBattleChoice.use(0))
+	var turn := World.said(battle.play_turn())
+	assert_bool(plainmon.is_alive()).is_false()
+	assert_array(turn).not_contains(["wg.battle.shift"])
+	assert_str(battle.needs()["kind"]).is_equal("replace")
+	var said := World.said(battle.replace(3))
+	var mudmon: WgBattler = battle.sides[0][3]
+	assert_int(mudmon.position).is_equal(1)
+	assert_int(battle.sides[1][0].position).is_equal(1)
+	assert_array(said).contains(["wg.battle.shift", "wg.battle.shift.foe"])
+
+
+func test_two_of_the_player_s_to_send_in_none_shifts_before_both_are() -> void:
+	var own := _team([&"plainmon", &"leafmon", &"birdmon", &"mudmon", &"aquamon"], [&"splash"], 5)
+	var battle := _triple(own, _team([&"flamon"], [&"blast"], 100))
+	battle.active(1, 0).position = 2
+	var leafmon := battle.active(0, 1)
+	leafmon.hp = 0
+	leafmon.position = -1
+	battle.active(0, 0).hp = 1
+	battle.active(0, 2).hp = 1
+	battle.choose(WgBattleChoice.use(0))
+	battle.choose(WgBattleChoice.use(0))
+	battle.play_turn()
+	var mudmon: WgBattler = battle.sides[0][3]
+	battle.replace(3)
+	assert_int(mudmon.position).is_equal(0)
+	assert_int(battle.sides[1][0].position).is_equal(2)
+	assert_str(battle.needs()["kind"]).is_equal("replace")
+	battle.replace(4)
+	assert_int(mudmon.position).is_equal(0)
+	assert_int(battle.sides[0][4].position).is_equal(2)
