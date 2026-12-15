@@ -141,6 +141,7 @@ const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
+const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
 const _StudioShopWords := preload("res://addons/wildgrass/studio/studio_shop_words.gd")
@@ -217,6 +218,10 @@ var gm: _StudioMap:
 var bag: _StudioBag:
 	get:
 		return _StudioBag.new(_events().bag, _events().items, _events().story)
+## The Pokédex, as Studio's scripts mark and switch it (`$pokedex`).
+var pokedex: _StudioPokedex:
+	get:
+		return _StudioPokedex.new(_events().pokedex, _events().story)
 ## The wild encounters, as the reference's scripts fish and smash rocks
 ## (`$wild_battle`, feature 31).
 var wild_battle: _StudioWildBattle:

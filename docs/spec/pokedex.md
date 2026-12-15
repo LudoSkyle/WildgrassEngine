@@ -156,11 +156,14 @@ Tests: `tests/pokedex/pokedex_test.gd::test_the_national_one_is_every_species_by
 
 ### DEX-015 A species' number is its place in the Pokédex shown; 0 if not listed
 
+A Pokédex numbered from 0 still lists its first species.
+
 - **Given** a Pokédex from 4 listing Ivysaur and Pikachu, **when** their
   numbers are asked, **then** Pikachu is 5 there and 25 in the national
   one, Mew 0 there.
 
-Tests: `tests/pokedex/pokedex_test.gd::test_a_species_number_is_the_pokedex_s_the_national_one_by_national_number`
+Tests: `tests/pokedex/pokedex_test.gd::test_a_species_number_is_the_pokedex_s_the_national_one_by_national_number`,
+`tests/pokedex/pokedex_test.gd::test_a_pokedex_lists_its_species_numbered_from_0_too`
 
 ### DEX-016 Seen and caught are counted among a Pokédex's species only
 
@@ -194,6 +197,17 @@ unless another of the player's is chosen.
   one; choosing one the player lacks shows Kanto.
 
 Tests: `tests/pokedex/pokedex_test.gd::test_the_player_s_pokedexes_start_from_the_config_and_grow`
+
+### DEX-042 A Pokédex taken from the player leaves at least one
+
+`remove_dex` takes one of the player's; their last one, or one they lack,
+stays as it is. The one shown, taken, is the first left.
+
+- **Given** Kanto and the national one, Kanto shown, **when** Kanto is
+  taken, **then** the national one alone, shown; taking it too does
+  nothing, and the save keeps it so.
+
+Tests: `tests/pokedex/pokedex_test.gd::test_a_pokedex_taken_from_the_player_leaves_the_last_one`
 
 ### DEX-019 A config with no Pokédex gives the national one
 
@@ -421,6 +435,10 @@ A broken file is logged; a game's own Pokédexes stay.
   only one.
 
 Tests: `tests/studio/species_test.gd::test_studio_s_pokedexes_become_the_engine_s_the_regional_one_shown_first`
+
+### DEX-043 In a Studio project, a script's `$pokedex` marks a species seen and switches the Pokédex shown
+
+See STU-107.
 
 ### DEX-040 Without a regional one, the national; the list of the species seen; the menu's entry by switch 100
 

@@ -1135,10 +1135,10 @@ import copies the pictures under `interface/battle/` it draws.
 - **Given** the look prepared, **when** a battle opens, **then** nothing
   more read.
 - **Given** a Studio project, **when** the look is imported, **then** its
-  thirty battle pictures copied.
+  battle pictures copied, a triple's `_3v3` ones too.
 
 Tests: `tests/studio/battle_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
-`tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+`tests/studio/battle_look_import_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
 
 ### SSC-095 The moves stand on their types' rows from the bottom up, the chosen one 10 to the left with its PP
 
@@ -1634,7 +1634,7 @@ Tests: `tests/studio/battle_experience_look_test.gd::test_its_numbers_as_the_ref
 `tests/studio/battle_experience_look_test.gd::test_a_level_reached_last_leaves_no_arrow`,
 `tests/studio/battle_experience_look_test.gd::test_a_battle_won_shows_its_screen_not_each_gain_s_line_nor_the_level_up_screen`,
 `tests/studio/battle_experience_look_test.gd::test_a_trainer_s_next_pokemon_sent_out_after_its_screen`,
-`tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+`tests/studio/battle_look_import_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
 
 Why: As the reference's. The engine's look keeps each gain's line and
 the level's screen: the battle screen hands Studio's a run through its
@@ -1664,7 +1664,7 @@ Tests: `tests/studio/battle_last_item_look_test.gd::test_the_x_button_on_the_men
 `tests/studio/battle_last_item_look_test.gd::test_x_shows_the_last_item_over_the_bars_where_the_reference_writes_it`,
 `tests/studio/battle_last_item_look_test.gd::test_confirm_or_x_again_uses_it_cancel_takes_it_away`,
 `tests/studio/battle_last_item_look_test.gd::test_none_kept_none_left_or_the_bars_up_the_x_key_does_nothing`,
-`tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+`tests/studio/battle_look_import_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
 
 Why: As the reference's.
 
@@ -1859,3 +1859,39 @@ Tests: `tests/studio/battle_mega_look_test.gd::test_the_mega_evolution_plays_the
 `tests/studio/battle_mega_look_test.gd::test_without_its_pictures_the_engine_s_form_change`,
 `tests/studio/battle_mega_look_test.gd::test_the_importer_copies_the_animation_s_pictures`
 
+
+### SSC-114 A triple's bars, targets and X button are the reference's `_3v3` ones
+
+In a triple (BTL-130), each bar is the reference's `_3v3`: its
+background `battle/battlebar_<kind>_3v3`, "HP" `battle/battlebar_3v3_<language>`,
+the HP gauge 63 wide from `battle/bars_hp_3v3`, the experience 58 wide
+from `battle/bars_exp_3v3` in `battle/battlebar_exp_3v3`; the HP in
+figures at (36, 17), a foe's ball caught at (89, 10), the gender at
+(71, -3), the level at (80, -6), a foe's star at (90, 24). The targets:
+`battle/target_bar_<kind>_3v3`, three a row from (3, 32), 105 apart
+across and 104 down, the icon at (6, 0), the name at (8, 34), the
+gender 4 lower, the efficiency centred in 102 from (1, 51); the arrow 2
+right and 12 down of the chosen. The X button on the menu:
+`battle/button_y`'s picture, X's key, "SHIFT" (`wg.battle.shift.button`);
+hidden while the middle's Pokémon chooses.
+
+- **Given** a wild triple, **when** the player chooses, **then** the six
+  bars at their places on their `_3v3` pictures, each part where the
+  reference puts it.
+- **Given** half the HP and half the level's experience, **then** a gauge
+  of `ceil(63 × share)` and one of 29.
+- **Given** a move on one, **when** its targets show, **then** six bars at
+  (3, 32) to (213, 136), the arrow by the first it reaches.
+- **Given** the menu, **then** "SHIFT" on `battle/button_y` for the left
+  one; the middle's, none.
+- **Given** a held end, **when** X is pressed, **then** the menu stays
+  as it is.
+
+Tests: `tests/studio/battle_triple_look_test.gd::test_the_bars_are_the_reference_s_3v3_ones_where_it_puts_them`,
+`tests/studio/battle_triple_look_test.gd::test_the_gauges_are_63_and_58_pixels_wide`,
+`tests/studio/battle_triple_look_test.gd::test_the_targets_three_a_row_on_the_3v3_bars`,
+`tests/studio/battle_triple_look_test.gd::test_the_x_button_says_shift_but_for_the_middle_s_pokemon`,
+`tests/studio/battle_triple_look_test.gd::test_a_held_end_s_x_key_leaves_the_menu_as_it_is`
+
+Why: the reference's triple: its `_3v3` bars and targets, its Shift on
+the X button with the Y button's picture.

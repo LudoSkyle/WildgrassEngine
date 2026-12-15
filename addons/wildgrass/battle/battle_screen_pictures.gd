@@ -4,6 +4,8 @@
 ## takes the screen.
 extends RefCounted
 
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
+
 
 ## The status tint of each Pokémon shown, going and coming back.
 static func tint_pictures(screen: WgBattleScreen) -> void:
@@ -65,7 +67,7 @@ static func swap(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var from := screen._shown.find(battler)
 	var to := screen._shown.find(other) if other != null else -1
 	if to < 0:
-		to = battler.side + 2 * clampi(battler.position, 0, 1)
+		to = _ScreenPlaces.slot(screen, battler.side, battler.position)
 	if from < 0 or to == from:
 		return
 	screen._shown[from] = other

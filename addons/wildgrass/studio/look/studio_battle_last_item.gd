@@ -4,13 +4,16 @@
 ## `battle/background`, shows `battle/last_item_box` at y 61, the item's
 ## name at (14, 74), its icon at (240, 63), how many the bag holds at
 ## (287, 74), its description at (14, 95), 284 wide, and "Use" at
-## (151, 149) after the X key at (129, 149), all in colour 0. Each takes
-## the screen.
+## (151, 149) after the X key at (129, 149), all in colour 0. In a
+## triple the button is the reference's Shift: `battle/button_y`'s picture,
+## "Shift", hidden while the middle's Pokémon chooses. Each takes the
+## screen.
 extends RefCounted
 
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
+const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 
 ## The X button on the menu, under the Y button.
 const BUTTON := Vector2(12, 214)
@@ -59,12 +62,20 @@ static func build(screen: WgStudioBattleScreen) -> void:
 	_write(use, frame.texts.label(screen.use_text))
 
 
-## The X button says the last item's name, "None" without one.
+## The X button says the last item's name, "None" without one; in a
+## triple, "Shift", but for the middle's Pokémon.
 static func show_button(screen: WgStudioBattleScreen) -> void:
+	var word := screen.get_node(screen.menu).get_node(^"ButtonX/Word")
+	if screen.battle.places() == 3:
+		var button := word.get_parent() as TextureRect
+		button.texture = screen._frame.picture("battle/button_y")
+		var own := screen._choosing
+		button.visible = own == null or own.position != _BattleShift.MIDDLE
+		_write(word, screen._label(screen.shift_text))
+		return
 	var bag := screen.battle.procedures.bag
 	var id := bag.last_battle_item() if bag != null else &""
 	var item := bag.item(id) if not id.is_empty() else null
-	var word := screen.get_node(screen.menu).get_node(^"ButtonX/Word")
 	_write(word, screen._label(item.name if item != null else screen.no_item_text))
 
 

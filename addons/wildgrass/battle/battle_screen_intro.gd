@@ -44,8 +44,8 @@ const SENT_WORDS: Array[String] = [
 ]
 ## The words calling a Pokémon back.
 const BACK_WORDS: Array[String] = ["wg.battle.come_back", "wg.battle.trainer.withdrew"]
-## Where the player's picture's feet stand: alone, beside another Pokémon
-## (a double).
+## Where the player's picture's feet stand: alone, beside other Pokémon
+## (a double, a triple).
 const PLAYER_AT := Vector2(78, 188)
 const PLAYER_AT_DOUBLE := Vector2(58, 188)
 ## The ally's picture's feet: a step right of the player's in a double.
@@ -68,7 +68,7 @@ static func setup(screen: WgBattleScreen) -> void:
 	_stand(
 		screen.get_node_or_null(screen.player_sprite) as Sprite2D,
 		shown.player_picture,
-		(PLAYER_AT_DOUBLE if shown.double else PLAYER_AT) + shift
+		(PLAYER_AT_DOUBLE if screen.battle.places() > 1 else PLAYER_AT) + shift
 	)
 	_stand(
 		screen.get_node_or_null(screen.ally_sprite) as Sprite2D,
