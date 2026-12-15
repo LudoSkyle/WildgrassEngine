@@ -491,7 +491,8 @@ Tests: `tests/wild/roaming_test.gd::test_after_a_battle_it_keeps_what_was_done_t
 
 ### ENC-055 Arriving on its map once spotted sends it to another of its maps
 
-A battle against it spots it (so does `spot()`, a world map seen); each
+A battle against it spots it (so does `spot()`, a world map seen, and
+`spot(roamer)` for one); each
 arrival on a map, and each battle against a roaming Pokémon, sends a
 spotted one on the player's map to another of its maps, drawn, unspotted.
 A roaming Pokémon not spotted, or on another map, stays. The hook
@@ -504,6 +505,7 @@ A roaming Pokémon not spotted, or on another map, stays. The hook
 
 Tests: `tests/wild/roaming_test.gd::test_arriving_on_its_map_once_spotted_sends_it_to_another`,
 `tests/wild/roaming_test.gd::test_spot_marks_every_roamer`,
+`tests/wild/roaming_test.gd::test_spot_given_a_roamer_marks_only_it`,
 `tests/wild/roaming_test.gd::test_after_a_battle_it_keeps_what_was_done_to_it_and_goes_elsewhere`,
 `tests/wild/roaming_test.gd::test_a_battle_cancelled_by_the_hook_changes_nothing`,
 `tests/wild/roaming_test.gd::test_the_hook_roamer_move_chooses_where_it_goes`

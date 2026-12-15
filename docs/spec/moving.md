@@ -2,7 +2,7 @@
 
 This page states what the engine does for whoever moves on the maps today:
 the walkers, the player, the characters, the followers and the life under
-their feet, and why where it differs from the reference. How to use them:
+their feet, the places they are in and the world maps, and why where it differs from the reference. How to use them:
 the wiki's [Make the player walk](../wiki/Make-the-player-walk.md),
 [Make an NPC move](../wiki/Make-an-NPC-move.md),
 [Add a follower](../wiki/Add-a-follower.md) and
@@ -1063,3 +1063,96 @@ Tests: `tests/maps/zones_test.gd::test_crossing_into_a_linked_map_of_another_zon
   it is asked to draw the style `forest` with the name "Wood".
 
 Tests: `tests/maps/zones_test.gd::test_a_games_banner_draws_its_styles_and_a_wrong_scene_is_logged`
+
+## World maps
+
+### MVE-101 A world map is found registered, else in its folder, else from a source; its ids in natural order
+
+Its cells are its zones row by row; a cell outside it, or a short row's
+end, is no zone. An unknown one is logged and null.
+
+- **Given** North registered, `worldmap_10` in `world_maps/`, `worldmap_2`
+  from a source, **when** the ids are asked for, **then** North, South,
+  `worldmap_2`, `worldmap_10`; `moon` is null and logged once.
+
+Tests: `tests/maps/world_maps_test.gd::test_world_maps_registered_then_the_folder_s_then_a_source_s_in_natural_order`,
+`tests/maps/world_maps_test.gd::test_a_world_map_s_cells_row_by_row_none_outside`
+
+### MVE-102 Entering a zone visits it and makes its first world map the player's
+
+The player's world map is the one a script set, else the current zone's
+first, else the first known. A map in no zone keeps the last zone; a zone
+on no world map shows the first known.
+
+- **Given** the route on North and South, **when** the player enters it,
+  **then** it is visited, North is visited and the player's, South not
+  visited.
+
+Tests: `tests/maps/world_maps_test.gd::test_entering_a_zone_visits_it_and_makes_its_first_world_map_the_player_s`
+
+### MVE-103 The player's cell is its zone's position, else the zone's first cell
+
+The zone is the last entered that shows a banner, else the current one.
+With no position, its first cell, row by row, on the world map of the last
+zone entered that has one, as the reference; not found, (0, 0). On a world
+map not the player's, there is no cell.
+
+- **Given** the player in the hall (no banner) after the town, **when**
+  its cell is asked for, **then** the town's first cell.
+- **Given** the player in the lake (on no world map) after the cave,
+  **when** its cell on North is asked for, **then** the lake's cell on
+  South.
+
+Tests: `tests/maps/world_maps_test.gd::test_the_player_s_cell_its_zone_s_position_else_its_first_cell`,
+`tests/maps/world_maps_test.gd::test_the_first_cell_is_looked_for_on_the_last_world_map_entered_as_the_reference`
+
+### MVE-104 A script's cell and world map hold until a warp
+
+A crossing keeps them; the warp into a loaded game's map too.
+
+- **Given** a script's cell (7, 3), **when** the player crosses into a
+  linked map, **then** it holds; **when** the player warps, **then** the
+  zone's cell is back.
+
+Tests: `tests/maps/world_maps_test.gd::test_a_script_s_cell_and_world_map_hold_until_a_warp_not_a_crossing`,
+`tests/maps/world_maps_test.gd::test_a_loaded_game_keeps_the_script_s_cell_through_the_warp_into_its_map`
+
+### MVE-105 A script's markers stand by world map; taken off by picture and cell
+
+- **Given** two stars and a flag on North, **when** the star at (1, 1) is
+  taken off, **then** the other star and the flag stay.
+
+Tests: `tests/maps/world_maps_test.gd::test_a_script_s_markers_by_world_map_taken_off_by_icon_and_cell`
+
+### MVE-106 A species lives in the zones whose tables hold it, and where its roamer stands
+
+Every table of the zone counts, whatever its conditions, as the reference.
+The first roamer of the species found in a zone is marked spotted.
+
+- **Given** Rattata in the route's and the cave's tables, **when** its
+  cells on South are asked for, **then** the cave's two and the route's
+  one, row by row.
+- **Given** two Latias roaming in the cave, **when** Latias's cells are
+  asked for, **then** the cave's, the first Latias spotted, the second
+  not.
+
+Tests: `tests/maps/world_maps_test.gd::test_where_a_species_lives_the_zones_whose_tables_hold_it`,
+`tests/maps/world_maps_test.gd::test_a_roamer_s_zone_is_its_habitat_the_first_of_its_species_there_spotted`,
+`tests/wild/roaming_test.gd::test_spot_given_a_roamer_marks_only_it`
+
+### MVE-107 The world map that shows a species best is the one most of its zones are on
+
+On a tie, the first seen, zones in natural order; with none, the player's.
+
+- **Given** Rattata in the route (North, South) and the cave (South),
+  **when** its best world map is asked for, **then** South.
+
+Tests: `tests/maps/world_maps_test.gd::test_the_world_map_that_shows_a_species_best`
+
+### MVE-108 The zones and world maps visited, the player's cell and the markers are saved
+
+- **Given** the cave and the hall visited, a script's cell and a marker,
+  **when** the game is saved and loaded, **then** all come back; a new
+  game has none.
+
+Tests: `tests/maps/world_maps_test.gd::test_saved_restored_and_reset`

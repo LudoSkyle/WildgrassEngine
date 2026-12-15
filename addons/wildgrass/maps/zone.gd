@@ -1,4 +1,5 @@
-## What the maps of a zone share (`WgMap.zone`): its name and its banner.
+## What the maps of a zone share (`WgMap.zone`): its name and its banner,
+## where it is on the world maps, its wild Pokémon.
 class_name WgZone
 extends Resource
 
@@ -14,3 +15,14 @@ extends Resource
 ## enters the zone, and kept after it, as the reference's forced weather:
 ## `none` takes it off; empty, the weather on stays.
 @export var weather: StringName = &""
+## The world maps it is on (`WgWorldMap`'s ids); entering it makes the first
+## the player's.
+@export var world_maps: Array[StringName] = []
+## The player's cell on the world map while in it; (-1, -1): its first cell
+## on the grid.
+@export var position := Vector2i(-1, -1)
+## The maps it covers.
+@export var maps: Array[StringName] = []
+## Its wild Pokémon: encounter tables' ids, all of them whatever their
+## conditions (`WgZonesService.habitat`).
+@export var encounters: Array[StringName] = []

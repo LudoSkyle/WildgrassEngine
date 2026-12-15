@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# The importer's face: one write per kind of data, called in turn.
 ## A Studio project's data written as a Godot project's own, so that the
 ## game reads no Studio file: its species, types, moves, abilities, natures
 ## and items as resources in the engine's folders (`res://pokemon/<id>.tres`,
@@ -46,6 +48,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"species": [&"name", &"genus", &"description"],
 	&"item": [&"name", &"plural", &"description"],
 	&"zone": [&"name"],
+	&"world_map": [&"name"],
 	&"quest": [&"name", &"description"],
 	&"ribbon": [&"name", &"description", &"title"],
 	&"encounters": [],
@@ -190,6 +193,12 @@ func write_trainers() -> int:
 ## Writes every zone (feature 30), its name keyed; returns how many.
 func write_zones() -> int:
 	return _write(&"zones", &"zone", _zones.ids(), _zones.read)
+
+
+## Writes every world map (feature 38), its region's name keyed, its
+## picture copied; returns how many.
+func write_world_maps() -> int:
+	return _write(&"world_maps", &"world_map", _zones.world_map_ids(), _world_map_with_picture)
 
 
 ## Writes every quest of the project (feature 7), its name and description
@@ -587,6 +596,16 @@ func _ribbon_with_picture(id: StringName) -> WgRibbon:
 		return null
 	ribbon.picture_path = _into_graphics(ribbon.picture_path)
 	return ribbon
+
+
+## The world map of `id`, its picture copied into the game's
+## `graphics/interface/`; a picture Studio has not is left out.
+func _world_map_with_picture(id: StringName) -> WgWorldMap:
+	var world_map := _zones.read_world_map(id)
+	if world_map == null:
+		return null
+	world_map.image_path = _into_graphics(world_map.image_path)
+	return world_map
 
 
 ## Copies `source` to `target`, unless it is there already the same; false

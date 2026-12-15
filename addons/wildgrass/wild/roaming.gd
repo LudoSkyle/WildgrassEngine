@@ -82,11 +82,12 @@ func all() -> Array[WgRoamer]:
 	return _roamers.duplicate()
 
 
-## The player saw where each roams (a world map): arriving on its map then
-## sends it to another.
-func spot() -> void:
-	for roamer in _roamers:
-		roamer.spotted = true
+## The player saw where each roams (a world map), or only `roamer` (a
+## species' habitat): arriving on its map then sends it to another.
+func spot(roamer: WgRoamer = null) -> void:
+	for each in _roamers:
+		if roamer == null or each == roamer:
+			each.spotted = true
 
 
 ## The first roamer coming out on a step that brings a wild Pokémon out on

@@ -41,6 +41,7 @@ func use_data_folder() -> String:
 	set_setting("wildgrass/paths/audio", root + "audio/")
 	set_setting("wildgrass/paths/weather", root + "weather/")
 	set_setting("wildgrass/paths/zones", root + "zones/")
+	set_setting("wildgrass/paths/world_maps", root + "world_maps/")
 	return root + "Data/"
 
 
