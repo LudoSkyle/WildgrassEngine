@@ -608,6 +608,7 @@ func _main_games_moves() -> void:
 	_move(&"twineedle", &"bug", physical, 25, poison.merged({"effect": &"2hits"}))
 	_move(&"mind_blown", &"fire", WgMove.Category.SPECIAL, 150, {"effect": &"recoil"})
 	_move(&"first_impression", &"bug", physical, 90)
+	_move(&"sunsteel_strike", &"steel", physical, 100)
 	var sleep := {
 		"effect": &"status", "accuracy": 0, "statuses": [{"status": &"sleep", "chance": 100}]
 	}

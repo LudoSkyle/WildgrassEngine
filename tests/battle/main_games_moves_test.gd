@@ -334,3 +334,16 @@ func test_howl_raises_its_user_s_allies_attack_too_but_a_soundproof_s() -> void:
 			}
 		)
 	)
+
+
+func test_sunsteel_strike_ignores_its_target_s_ability() -> void:
+	var left := {}
+	for id: StringName in [&"sunsteel_strike", &"iron_head"]:
+		var battle := _battle(
+			[_world.make(&"plainmon", [id], 100)],
+			[_world.make(&"plainmon", [&"splash"], 5, {"ability": &"sturdy"})]
+		)
+		_use(battle)
+		left[id] = battle.sides[1][0].hp
+		assert_object(battle.mold_breaking_user).is_null()
+	assert_dict(left).is_equal({&"sunsteel_strike": 0, &"iron_head": 1})
