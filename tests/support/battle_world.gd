@@ -618,6 +618,18 @@ func _main_games_moves() -> void:
 	)
 	_move(&"sleep_powder", &"grass", status, 0, sleep.merged({"flags": [&"powder"]}))
 	_move(
+		&"howl",
+		&"normal",
+		status,
+		0,
+		{
+			"effect": &"self_stat",
+			"accuracy": 0,
+			"flags": [&"sound"],
+			"stat_changes": [{"stat": &"attack", "stages": 1}]
+		}
+	)
+	_move(
 		&"cotton_spore",
 		&"grass",
 		status,

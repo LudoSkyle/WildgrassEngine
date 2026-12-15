@@ -278,14 +278,20 @@ Tests: `tests/battle/procedure_damage_test.gd::test_false_swipe_leaves_1_hp_even
 
 ### MOV-022 Some moves' power follows the HP: Flail grows as its user's falls, Eruption and Wring Out follow theirs
 
-At least 1.
+At least 1. Flail and Reversal count their user's HP in 48ths of its max
+HP, rounded down: 33 and more 20, 17 40, 10 80, 5 100, 2 150, else 200.
 
 - **Given** Flail's user at 4 % of its HP, **when** its power is counted,
-  **then** 200; Eruption at 1 HP, 1.
+  **then** 200; at 69 %, 20; at 68 %, 40; Eruption at 1 HP, 1.
 
 Tests: `tests/battle/procedure_damage_test.gd::test_flail_s_power_grows_as_its_user_s_hp_falls`,
 `tests/battle/procedure_damage_test.gd::test_eruption_s_power_follows_its_user_s_hp_at_least_1`,
 `tests/battle/procedure_damage_test.gd::test_wring_out_s_power_follows_its_target_s_hp_at_least_1`
+
+Why: Better than the reference: its Flail and Reversal step at 70 %, 35 %,
+20 %, 10 % and 4 %; the main games count 48ths (Bulbapedia and Poképédia
+for Flail; for Reversal, which shares its formula, Bulbapedia, Poképédia
+rounding it to whole percents).
 
 ### MOV-023 Low Kick's power grows with its target's weight; Heavy Slam's as its target is lighter than its user
 
@@ -1281,3 +1287,20 @@ Why: Better than the reference: its Overcoat and Safety Goggles keep off a
 weather's damage, Effect Spore and Rage Powder only; the main games, every powder move
 (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
 so, none saying otherwise).
+
+### MOV-121 Howl raises its allies' Attack too, not a Soundproof's
+
+`WITH_ALLIES` of `self_stat.gd`: its stages on its user, then on each ally
+on the field; a sound move, it doesn't touch an ally of Soundproof.
+
+- **Given** a double, **when** Howl is used, **then** its user's Attack
+  and its ally's rise by 1; an ally of Soundproof, not; Power-Up Punch
+  raises its user's alone.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_howl_raises_its_user_s_allies_attack_too_but_a_soundproof_s`
+
+Why: Better than the reference: its Howl raises its user's Attack alone;
+the main games, from Generation VIII on, its allies' too (Bulbapedia and
+Poképédia saying so with the generation; the fandom wiki's page gives the
+earlier user alone with no generation).
+

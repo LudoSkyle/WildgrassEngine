@@ -301,3 +301,36 @@ func test_a_powder_move_doesn_t_affect_an_overcoat_or_safety_goggles() -> void:
 			and not ("overcoat" in key and "mold_breaker" in key)
 		)
 		assert_array(found[key]).override_failure_message(key).is_equal([kept_off, not kept_off])
+
+
+func test_howl_raises_its_user_s_allies_attack_too_but_a_soundproof_s() -> void:
+	var raised := {}
+	for ally_ability: StringName in [&"", &"soundproof"]:
+		for id: StringName in [&"howl", &"power_up_punch"]:
+			var battle := _world.battle(
+				[
+					_world.make(&"plainmon", [id]),
+					_world.make(&"leafmon", [&"splash"], 50, {"ability": ally_ability})
+				],
+				[_world.make(&"plainmon", [&"splash"], 100), _world.make(&"flamon", [&"splash"])]
+			)
+			battle.setup.double = true
+			battle.config.critical_rates.assign([0])
+			battle.start()
+			battle.choose(WgBattleChoice.use(0))
+			battle.choose(WgBattleChoice.use(0))
+			battle.play_turn()
+			raised["%s %s" % [id, ally_ability]] = [
+				battle.active(0, 0).stages[&"attack"], battle.active(0, 1).stages[&"attack"]
+			]
+	(
+		assert_dict(raised)
+		. is_equal(
+			{
+				"howl ": [1, 1],
+				"howl soundproof": [1, 0],
+				"power_up_punch ": [1, 0],
+				"power_up_punch soundproof": [1, 0],
+			}
+		)
+	)

@@ -130,7 +130,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 |---|---|
 | `basic` | damage, then its added effect drawn on `effect_chance` |
 | `stat`, `status` | no damage; the move's statuses and stages on its targets |
-| `self_stat`, `self_status` | as `basic`, its stages or its status on its user |
+| `self_stat`, `self_status` | as `basic`, its stages or its status on its user; Howl's on its allies too, not a Soundproof |
 | `struggle` | `basic`, the user loses max HP / `struggle_recoil`, a Magic Guard too |
 | `multi_hit` | 2 to 5 blows, drawn from `multi_hit_counts`; Twineedle's added effect drawn after each |
 | `2hits` | two blows |
@@ -146,7 +146,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `hp_eq_level` | damage equal to the user's level |
 | `super_fang` | half the target's HP |
 | `ohko` | a one-hit KO; chance: level difference + `ohko_chance`, 10 less for Sheer Cold from a user not of the Ice type |
-| `flail` | power by the user's HP left: 20 to 200 |
+| `flail` | power by the user's HP left in 48ths: 20 to 200 |
 | `eruption` | power times the user's HP share |
 | `wring_out` | 120 times the target's HP share |
 | `low_kick` | power by the target's weight |
