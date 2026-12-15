@@ -1011,6 +1011,39 @@ A walker on another map gets a new one there.
 Tests: `tests/life/reflections_test.gd::test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect`,
 `tests/life/reflections_test.gd::test_a_walker_on_another_map_gets_a_new_reflection_there`
 
+### MVE-116 Under the tiles, a reflection is the picture upside down about its bottom, a cell lower a level
+
+The `reflections` config's `style` `under_tiles` draws as the reference
+does: its picture turned 180° and mirrored, upside down about the bottom
+of its picture, `(z-1)*32` lower at the reference's scale, one cell for
+each level the walker stands on, under the lowest tile layer of its map
+(the reference's z -1000), whole, untinted, still. Water need not be
+marked: the tiles above hide it but through their clear pixels. Who
+reflects, what turns it off and its life with its walker and map are the
+`over_water` style's.
+
+- **Given** a walker on the ground whose picture spans y 40 to 64, **when**
+  it is drawn under the tiles, **then** its reflection spans 64 to 88,
+  untinted, in the map's first child, one depth below its lowest layer;
+  on level 1, 16 px lower.
+- **Given** a walker hidden, or that does not reflect, **then** it shows
+  none; back in `over_water`, it gets the over-water reflection.
+
+Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
+`tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
+
+### MVE-117 A map entered while the `off_condition` holds shows no reflection
+
+As the reference reads its switch 51 when a map's characters are drawn,
+the condition is read as the player enters a map, for both styles: turned
+on or off there, it changes nothing until the next map.
+
+- **Given** `off_condition` `switch_51` on, **when** the switch turns off
+  on that map, **then** still none; on the next map, reflections show,
+  and the switch turned on there changes nothing.
+
+Tests: `tests/life/reflections_test.gd::test_its_off_condition_is_read_as_a_map_is_entered`
+
 ## Pokémon flying
 
 ### MVE-085 A flying Pokémon beats its wings in the row of its way, above its shadow

@@ -597,7 +597,7 @@ Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_wit
 `tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`,
 `tests/studio/particles_test.gd::test_a_terrain_s_particles_are_written_in_its_set`
 
-### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
+### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none; its reflections are the reference's
 
 Grass, tall grass, sand (by way, a print, none on a bike), snow (by way,
 a print, shown on a bike too), wet sand, a puddle, the pond,
@@ -620,6 +620,10 @@ bike, the snow's a print too, the
   under its own.
 - **Given** an event `[particle=off] Froslass`, **when** imported,
   **then** its `ground_particles` is off.
+- **Given** an event `[reflection=on] Lapras` and one `Chansey`, **when**
+  imported, **then** only the first reflects, as in the reference.
+- **Given** the Studio layer installed, **then** the `reflections` config
+  draws under the tiles and switch 51 turns them off.
 - **Given** variable 9 at 1, **when** the Studio layer is installed,
   **then** the default set is `terrain_1`.
 
@@ -627,6 +631,8 @@ Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
 `tests/studio/events_test.gd::test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground`,
+`tests/studio/events_test.gd::test_only_an_event_named_with_reflection_on_shows_its_reflection`,
+`tests/studio/surfing_test.gd::test_studio_s_reflections_are_under_the_tiles_off_by_switch_51`,
 `tests/studio/particles_test.gd::test_the_grass_s_numbered_particles_are_written_by_its_tags_names`,
 `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`
