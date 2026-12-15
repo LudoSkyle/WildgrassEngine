@@ -29,6 +29,7 @@ const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
+const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -510,6 +511,7 @@ var _gender_story: WeakRef
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
 var _follower_talk: _StudioFollowerTalk
+var _clock: _StudioClock
 
 ## The battles' placeholders (feature 33).
 var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
@@ -575,7 +577,8 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 ## Plugs the project into the engine's `services`: its configs as sources,
 ## its texts, its items, pockets, quests, species, types, moves, abilities,
 ## natures, ribbons, Pokédexes, wild groups and zones, its words for events'
-## scripts; its gender switch is the trainer's gender. Done once.
+## scripts; its gender switch is the trainer's gender; its clock's switches
+## and variables are the day and night's (`studio_clock.gd`). Done once.
 func install(services: WgServices) -> void:
 	if installed:
 		return
@@ -621,6 +624,9 @@ func install(services: WgServices) -> void:
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
 	_follower_talk = _StudioFollowerTalk.new(services.followers, services.events)
 	_hooks.add(&"interact", &"wildgrass_studio", _follower_talk.on_interact)
+	_clock = _StudioClock.new(
+		services.daytime, services.story, services.maps, services.events, services.save
+	)
 	services.items.add_source(_items.read, _items.ids)
 	services.quests.add_source(_quests.read_all)
 	services.species.add_source(_species.read_species, _species.species_ids)

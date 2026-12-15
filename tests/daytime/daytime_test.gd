@@ -18,6 +18,10 @@ func _settings(fields: Dictionary) -> void:
 	assert_array(Array(_world.daytime.config().load_data(fields, "test"))).is_empty()
 
 
+func _logged(text: String) -> Array[String]:
+	return _world.logged.filter(func(line: String) -> bool: return line.contains(text))
+
+
 func _color(color: Color) -> String:
 	return "%.2f %.2f %.2f" % [color.r, color.g, color.b]
 
@@ -186,3 +190,88 @@ func test_each_moment_sets_its_story_flags_and_clears_the_others() -> void:
 		assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")])
 		. is_equal([false, false, false])
 	)
+
+
+func test_the_source_set_while_running_keeps_the_minutes_going_on() -> void:
+	var daytime := _world.daytime
+	var real_minutes := daytime.minutes()
+	daytime.source = "game"
+	assert_str(daytime.source).is_equal("game")
+	assert_float(daytime.minutes()).is_equal_approx(real_minutes, 0.1)
+	var now := Time.get_time_dict_from_system()
+	assert_float(daytime.hour()).is_between(float(now["hour"]), float(now["hour"]) + 1.0)
+	_settings({"minutes_per_second": 1.0})
+	daytime.advance(30.0)
+	assert_float(daytime.minutes()).is_equal_approx(real_minutes + 30.0, 0.1)
+	daytime.source = "real"
+	assert_float(daytime.minutes()).is_equal_approx(real_minutes + 30.0, 0.1)
+	daytime.source = "sundial"
+	assert_str(daytime.source).is_equal("real")
+	assert_array(_logged("no clock source sundial")).has_size(1)
+
+
+func test_the_game_s_clock_set_goes_on_from_there_its_minutes_untouched() -> void:
+	var daytime := _world.daytime
+	_settings({"source": "game", "start_hour": 12.0, "minutes_per_second": 1.0})
+	daytime.set_clock(7.0)
+	assert_float(daytime.hour()).is_equal(7.0)
+	assert_float(daytime.minutes()).is_equal(720.0)
+	assert_int(daytime.day()).is_equal(1)
+	daytime.advance(90.0)
+	assert_float(daytime.hour()).is_equal(8.5)
+	daytime.set_clock(31.0)
+	assert_float(daytime.hour()).is_equal(7.0)
+	daytime.source = "real"
+	daytime.set_clock(3.0)
+	assert_array(_logged("set_clock: the hour is the player's clock")).has_size(1)
+
+
+func test_paused_the_game_s_own_time_stands_still() -> void:
+	var daytime := _world.daytime
+	_settings({"source": "game", "start_hour": 12.0, "minutes_per_second": 1.0})
+	daytime.paused = true
+	daytime.advance(90.0)
+	assert_float(daytime.hour()).is_equal(12.0)
+	daytime.paused = false
+	daytime.advance(90.0)
+	assert_float(daytime.hour()).is_equal(13.5)
+
+
+func test_each_minute_of_the_clock_is_told_once() -> void:
+	var daytime := _world.daytime
+	_settings({"source": "game", "start_hour": 12.0, "minutes_per_second": 1.0})
+	var told: Array[int] = []
+	daytime.clock_minute_changed.connect(func(minute: int) -> void: told.append(minute))
+	daytime.advance(0.0)
+	daytime.advance(0.5)
+	daytime.advance(0.6)
+	daytime.advance(0.2)
+	daytime.set_clock(23.99)
+	daytime.advance(0.0)
+	assert_array(told).is_equal([721, 1439])
+	# A tenth of a minute a second, ten seconds make a whole minute.
+	_settings({"start_hour": 0.0, "minutes_per_second": 0.1})
+	daytime.reset()
+	daytime.advance(0.0)
+	for second in 10:
+		daytime.advance(1.0)
+	assert_array(told).is_equal([721, 1439, 1])
+
+
+func test_the_source_clock_and_pause_are_saved_a_new_game_forgets_them() -> void:
+	var daytime := _world.daytime
+	_settings({"source": "real", "start_hour": 8.0, "minutes_per_second": 1.0})
+	daytime.source = "game"
+	daytime.set_clock(19.5)
+	daytime.paused = true
+	var saved := JSON.parse_string(JSON.stringify(daytime.state())) as Dictionary
+	daytime.reset()
+	assert_str(daytime.source).is_equal("real")
+	assert_bool(daytime.paused).is_false()
+	daytime.restore(saved)
+	assert_str(daytime.source).is_equal("game")
+	assert_float(daytime.hour()).is_equal_approx(19.5, 0.001)
+	assert_bool(daytime.paused).is_true()
+	daytime.restore({"minutes": 60.0, "source": "sundial"})
+	assert_str(daytime.source).is_equal("real")
+	assert_bool(daytime.paused).is_false()
