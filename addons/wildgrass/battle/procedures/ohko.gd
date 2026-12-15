@@ -8,7 +8,10 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 ## All its HP, "It's a one-hit KO!" said before the target faints; held
 ## back (Endure), only the target's words; then the effects after a blow.
+## Behind a doll, the doll takes its max HP (`doll_blow()`).
 func hit(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, _told := true) -> int:
+	if _BattleFormulas.doll_blow(battle, user, move, target, target.max_hp, false, 1.0):
+		return 0
 	var said: Array[WgBattleEvent] = []
 	var amount := _BattleFormulas.held_back(battle, user, move, target, target.max_hp, said)
 	if amount >= target.hp:
