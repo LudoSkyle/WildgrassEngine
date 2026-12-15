@@ -1,14 +1,18 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
 ## and a trade (feature 29), the quest book (feature 7), a photo of the map's
-## (feature 21), the credits and the game written at once (feature 11). The
-## script context extends it, through the moves' words, its own file being
-## full. The Studio layer's; nothing of the engine depends on it.
+## (feature 21), the mining game's, the credits and the game written at once (feature 11).
+## The script context extends it, through the moves' words, its own file being full. The
+## Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
 
 const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd")
 const _StudioEnv := preload("res://addons/wildgrass/studio/studio_env.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
+const _StudioMining := preload("res://addons/wildgrass/studio/studio_mining.gd")
+
+## The mining game's music in Studio's project, the reference's own.
+const MINING_MUSIC := "audio/bgm/mining_game"
 
 ## Where `take_screenshot` writes: the game's folder (`game_folder()`);
 ## set, that folder (a test's).
@@ -27,6 +31,13 @@ var env: _StudioEnv:
 	get:
 		var zones: WgZonesService = _events().zones
 		return _StudioEnv.new(zones) if zones != null else null
+
+## The mining game's record and modes as Studio's scripts see them
+## (`PFM.game_state.mining_game`); null without the mining game.
+var mining: _StudioMining:
+	get:
+		var found: WgMiningService = _events().mining
+		return _StudioMining.new(found) if found != null else null
 
 
 ## Opens the PC's box screen (`start_pc`), its sounds its own (`pc_on`,
@@ -187,6 +198,34 @@ func quest_ui() -> void:
 ## `world_map`, by its French name.
 func carte_du_monde(mode: Variant = &"view", id := -1) -> void:
 	await world_map(mode, id)
+
+
+## Offers a game of mining (`mining_game`), as the reference: without the
+## Explorer Kit, the wall's words (a rock's, for an event whose name holds
+## `miningrock`) and nothing more; with it, the question, and yes, a game
+## (`WgMiningService.play()`) of `wanted` (none, a number of items, or
+## their ids) to `music` (Studio's file in its music; the reference's: the
+## sound `mining`), then two frames, and the event erased for good unless
+## `options`' `delete_after` is false. `options` may come in `music`'s place.
+func mining_game(wanted: Variant = null, music: Variant = MINING_MUSIC, options := {}) -> void:
+	var settings: Dictionary = music if music is Dictionary else options
+	var played := str(music).get_file() if music is String and music != MINING_MUSIC else ""
+	var events := _events()
+	if events.mining == null or events.dialogue == null:
+		_unsupported("the mining game (no mining or dialogue)")
+		return
+	var rock := this != null and this.title.to_lower().contains("miningrock")
+	if not has_item(&"explorer_kit"):
+		await say("wg.mining.rock" if rock else "wg.mining.wall")
+		wait_after(2.0 / 60.0)
+		return
+	var asked := "wg.mining.ask_rock" if rock else "wg.mining.ask_wall"
+	if not await events.dialogue.confirm(asked, events.message_options()):
+		return
+	await events.mining.play(wanted, StringName(played))
+	wait_after(2.0 / 60.0)
+	if settings.get("delete_after", true):
+		erase_forever()
 
 
 ## Rolls the credits, as the reference's

@@ -317,6 +317,12 @@ const _SKY_REACHING: Array[String] = [
 ## battle's own (`WgBattleSetup.player_picture`), then the
 ## `battle_player_picture` hook, come first. Empty: none.
 @export var player_picture := ""
+## A doll's pictures (Substitute) on the battle screen, from the front (a
+## foe's) and from behind (the player's side's): a texture's path, or a
+## picture's file. Empty, or none there: the Pokémon keeps its own, its
+## words still said.
+@export var substitute_front := ""
+@export var substitute_back := ""
 
 @export_group("Struggle")
 ## A Pokémon struggling loses max HP / this.

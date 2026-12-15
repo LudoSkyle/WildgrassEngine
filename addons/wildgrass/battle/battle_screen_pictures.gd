@@ -40,22 +40,37 @@ static func tint_pictures(screen: WgBattleScreen) -> void:
 
 ## A battler's form changed (`event`, a `form` event): its new picture; a
 ## Mega Evolution's (`what` `mega`, step 11) sounds `mega_evolve` first,
-## and its cry after.
+## and its cry after. A doll's (`what` `substitute`, Substitute) shows the
+## doll instead, and `what` `own` its own again.
 static func change_form(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var battler := event.battler
 	if event.what == &"mega":
 		screen._sound(&"mega_evolve")
-	show_form(screen, battler)
+	show_form(screen, battler, event.what == &"substitute")
 	if event.what == &"mega":
 		screen._cry(battler)
 
 
-## `battler`'s picture of its form, shown at once if it is on the field.
-static func show_form(screen: WgBattleScreen, battler: WgBattler) -> void:
-	screen._textures[battler] = battler.picture(&"back" if battler.side == 0 else &"front")
+## `battler`'s picture of its form, or its doll's (`doll`), shown at once
+## if it is on the field.
+static func show_form(screen: WgBattleScreen, battler: WgBattler, doll := false) -> void:
+	screen._textures[battler] = picture(screen, battler, doll)
 	var slot := screen._shown.find(battler)
 	if slot >= 0:
 		screen._set_picture(slot, screen._textures[battler])
+
+
+## `battler`'s picture on `screen`: its form's, from behind on the
+## player's side; with `doll`, the battle's doll (Substitute,
+## `WgBattleSetup.substitute_front` or `_back`), its own if none.
+static func picture(screen: WgBattleScreen, battler: WgBattler, doll := false) -> Texture2D:
+	var back := battler.side == 0
+	if doll:
+		var setup := screen.battle.setup
+		var shown := setup.substitute_back if back else setup.substitute_front
+		if shown != null:
+			return shown
+	return battler.picture(&"back" if back else &"front")
 
 
 ## Two Pokémon of a side changed places (a `swap` event: Ally Switch, a

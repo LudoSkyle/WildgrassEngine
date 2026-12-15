@@ -350,7 +350,7 @@ func _on_open(args: Dictionary) -> void:
 		shown.visible = shown.texture != null
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
-			_textures[battler] = battler.picture(&"back" if side == 0 else &"front")
+			_textures[battler] = _ScreenPictures.picture(self, battler)
 	_ScreenBars.setup(self)
 	_node(ball).visible = false
 	_ScreenTrainer.setup(self)
