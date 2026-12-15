@@ -8,6 +8,7 @@ const World := preload("res://tests/support/battle_world.gd")
 const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const HealBlock := preload("res://addons/wildgrass/battle/effects/heal_block.gd")
+const Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 
@@ -73,6 +74,23 @@ func test_heal_block_blocks_5_turns_a_second_renews_them_its_end_said_once() -> 
 		ended.append("wg.battle.heal_block_ended.wild" in _turn(battle, 1))
 	assert_array(ended).is_equal([false, false, false, true, false])
 	assert_object(foe.effect(&"heal_block")).is_null()
+
+
+func test_heal_block_fails_on_a_foe_behind_a_doll_an_infiltrator_s_goes_through() -> void:
+	var battle := _battle([_mon([&"heal_block"])], [_mon()])
+	var own: WgBattler = battle.sides[0][0]
+	var foe: WgBattler = battle.sides[1][0]
+	var doll := Substitute.new(battle, foe)
+	foe.add_effect(doll)
+	var doll_hp := doll.hp
+	var said := _turn(battle)
+	assert_array(said).contains(["wg.battle.failed"])
+	assert_array(said).not_contains(["wg.battle.heal_blocked.wild"])
+	assert_object(foe.effect(&"heal_block")).is_null()
+	assert_int(doll.hp).is_equal(doll_hp)
+	own.ability = &"infiltrator"
+	assert_array(_turn(battle)).contains(["wg.battle.heal_blocked.wild"])
+	assert_object(foe.effect(&"heal_block")).is_not_null()
 
 
 func test_heal_block_leaves_with_its_holder_unsaid() -> void:
