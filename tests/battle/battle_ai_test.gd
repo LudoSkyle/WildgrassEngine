@@ -488,8 +488,8 @@ func test_a_multi_hit_move_weighs_its_blows_from_level_3() -> void:
 	)
 
 
-func test_mean_look_and_foresight_weigh_low_on_a_target_that_has_them() -> void:
-	var battle := _against([&"mean_look", &"foresight"], 1)
+func test_mean_look_foresight_and_disable_weigh_low_on_a_target_that_has_them() -> void:
+	var battle := _against([&"mean_look", &"foresight", &"disable"], 1)
 	var own := battle.active(0)
 	assert_float(_weight(battle, &"mean_look")).is_equal_approx(exp(0.1) * 0.85, 0.000001)
 	own.add_effect(Held.new(battle.active(1)))
@@ -501,6 +501,11 @@ func test_mean_look_and_foresight_weigh_low_on_a_target_that_has_them() -> void:
 	seen.name = &"foresight"
 	own.add_effect(seen)
 	assert_float(_weight(battle, &"foresight")).is_between(0.25, 0.5)
+	assert_float(_weight(battle, &"disable")).is_equal_approx(exp(0.1) * 0.85, 0.000001)
+	var disabled := WgBattleEffect.new()
+	disabled.name = &"disable"
+	own.add_effect(disabled)
+	assert_float(_weight(battle, &"disable")).is_between(0.25, 0.5)
 
 
 func test_a_game_s_weighing_replaces_the_engine_s_from_its_level() -> void:

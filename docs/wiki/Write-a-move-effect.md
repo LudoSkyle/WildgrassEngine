@@ -166,6 +166,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `cantflee` | the target can neither run nor switch out |
 | `smack_down` | grounds the target |
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
+| `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
 | `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle) |
 | `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |

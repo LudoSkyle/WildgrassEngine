@@ -587,6 +587,33 @@ The `battle` config's `copycat_excluded`.
 
 Tests: `tests/battle/procedure_hindrances_test.gd::test_copycat_uses_the_last_move_tried_unless_excluded`
 
+### MOV-084 Disable refuses its target's last move tried for 4 turns
+
+Its target's last move tried, worked or not, even before a switch:
+"{pokemon}'s {move} was disabled!", then that move is refused as a
+Cursed Body's disable (HLD-035 to HLD-037). It goes through a substitute.
+
+- **Given** a foe that used Tackle, **when** Disable hits it, **then**
+  "…'s Tackle was disabled!" and the foe can choose no Tackle.
+
+Tests: `tests/battle/procedure_disable_test.gd::test_disable_refuses_its_target_s_last_move_tried_and_fails_if_none`,
+`tests/battle/procedure_disable_test.gd::test_disable_reads_a_move_that_failed_and_fails_on_a_target_already_disabled`
+
+### MOV-085 Disable fails on a target that tried no move, is already disabled, or doesn't know its last move
+
+"But it failed!", after its accuracy. A last move the target doesn't
+know is Struggle, or a move that is not in its moves.
+
+Why: Better than the reference: it says "…'s Struggle was disabled!",
+and nothing is ever refused.
+
+- **Given** a foe whose last move was Struggle, **when** Disable hits it,
+  **then** "But it failed!" and no disable.
+
+Tests: `tests/battle/procedure_disable_test.gd::test_disable_refuses_its_target_s_last_move_tried_and_fails_if_none`,
+`tests/battle/procedure_disable_test.gd::test_disable_reads_a_move_that_failed_and_fails_on_a_target_already_disabled`,
+`tests/battle/procedure_disable_test.gd::test_disable_fails_on_a_last_move_its_target_does_not_know_struggle_among_them`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

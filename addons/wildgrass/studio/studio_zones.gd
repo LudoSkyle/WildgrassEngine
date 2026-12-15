@@ -60,6 +60,7 @@ func read(id: StringName) -> WgZone:
 		return null
 	var zone := WgZone.new()
 	zone.id = id
+	zone.set_meta(NUMBER, int(data["id"]))
 	zone.name = "{text:%d:%d}" % [NAME_TEXTS, int(data["id"])]
 	zone.banner = StringName("panel_%d" % int(data.get("panelId", 0)))
 	# Studio's panel 0: none (feature 30).
@@ -115,9 +116,17 @@ func read_world_map(id: StringName) -> WgWorldMap:
 	return world_map
 
 
-## Studio's number of `world_map`; -1 if none.
-static func number_of(world_map: WgWorldMap) -> int:
+## Studio's number of `world_map`, or of a zone; -1 if none.
+static func number_of(world_map: Resource) -> int:
 	return int(world_map.get_meta(NUMBER, -1)) if world_map != null else -1
+
+
+## The id of the zone Studio numbers `number` among `zones`'; empty if none.
+static func zone_numbered(zones: WgZonesService, number: int) -> StringName:
+	for id in zones.ids() if zones != null else ([] as Array[StringName]):
+		if number_of(zones.find(id)) == number:
+			return id
+	return &""
 
 
 ## The ids of the project's world maps.

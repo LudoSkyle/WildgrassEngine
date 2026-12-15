@@ -1,4 +1,5 @@
-## Disable (feature 33, step 6f; Cursed Body gives it), as the reference's:
+## Disable (feature 33, step 6f; Cursed Body and the move Disable give
+## it), as the reference's:
 ## its holder's `move` refused for 4 turns, counted at the end of each
 ## turn. Chosen, "{pokemon}'s {move} is disabled!" (19:595-597); used
 ## anyway, the same words and nothing more. As it ends, "{pokemon}'s move

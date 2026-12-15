@@ -1528,6 +1528,40 @@ A condition reads null as false.
 Tests: `tests/studio/move_lesson_words_test.gd::test_can_learn_is_true_false_or_null_as_the_reference_answers`,
 `tests/studio/move_lesson_words_test.gd::test_a_condition_reads_can_learn_s_null_as_false`
 
+### STU-154 `npc_trade_sequence` trades the party's Pokémon at an index for one a script made
+
+As the reference: `npc_trade_sequence(index, pokemon)` trades the party's
+Pokémon at `index` (below 0, from the end) for `pokemon` (PKM-097, its
+line a key, `wg.party.traded`), then the evolution a trade makes, not to
+be cancelled. No Pokémon at `index`: nothing, logged.
+
+Why: Better than the reference: the line is a key, so it can be
+translated; the reference's is in English only.
+
+- **Given** two Boldore, the second Rocky, variable 43 at 1, **when** a
+  script trades `gv(43)` for a Porygon made from Melon Husk's hash,
+  **then** Porygon, Amogus, takes Rocky's place, the first stays, and
+  "Rocky is being traded with Amogus!" is said.
+- **Given** index -1, **then** the last is traded; index 5, nothing, logged.
+
+Tests: `tests/studio/npc_trade_words_test.gd::test_the_pokemon_made_from_the_hash_takes_the_chosen_one_s_place`,
+`tests/studio/npc_trade_words_test.gd::test_an_index_below_0_counts_from_the_end_and_none_there_is_logged`
+
+### STU-155 A Pokémon's hash names the zone it was caught in by Studio's number
+
+`captured_in` in `pokemon_from_hash`: the zone Studio numbers so (its
+number kept on the zone imported, PKM-085); a number no zone has, none.
+The hash's `trainer_id`, `trainer_name`, `given_name`, `captured_at`
+(seconds, `Time.get_unix_time_from_datetime_dict`), `captured_level` and
+`ability` are the Pokémon's.
+
+- **Given** zones 3 and 11, **when** a hash says `captured_in: 11`, **then**
+  the Pokémon was caught in zone 11, with the hash's trainer, name, date,
+  level and ability; 99, nowhere.
+
+Tests: `tests/studio/npc_trade_words_test.gd::test_the_pokemon_made_from_the_hash_takes_the_chosen_one_s_place`,
+`tests/studio/npc_trade_words_test.gd::test_a_zone_number_no_zone_has_leaves_it_caught_nowhere`
+
 ### STU-156 `take_screenshot` writes a photo of the map in the game's folder
 
 `take_screenshot(filename, scale)`, as map 3's technical demo says it:
@@ -1676,6 +1710,69 @@ with the map shown.
   and pictures are the import's.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
+
+### STU-150 `gp.search_item` finds an invisible event at most 10 columns and 7 rows away
+
+The dowsing machine (common event 19 of the sample) asks `gp.search_item`,
+as the reference: over the events of the maps shown (the map's first, by
+number, then its neighbours'), the first invisible one whose column is at
+most 10 from the player's and whose row at most 7 (both bounds included,
+`dx <= 10 && dy <= 7`). Found, it plays the `dowsing` sound, turns the
+player toward it (`turn_toward`, MVE-050: along the axis it is further
+on, the rows on a tie), and holds; none found, it does not, nothing played. An event on the player's
+own cell is found, the player not turned.
+
+- **Given** an invisible event 10 columns right, left, or 7 rows down, up,
+  or 10 and 7 away, **when** the player searches, **then** it is found,
+  the player turned toward it, `dowsing` played; 11 columns or 8 rows
+  away, it is not, nothing played.
+- **Given** one 3 left and 2 down, 3 right and 3 down, 2 left and 2 up,
+  **then** the player turns left, down, up; on the player's cell, the
+  player stays as it was.
+- **Given** event 1 asking `gp.search_item()` as a condition, **then** it
+  holds only once one is in reach.
+
+Tests: `tests/studio/dowsing_test.gd::test_an_invisible_event_10_columns_or_7_rows_away_is_found_not_11_or_8`,
+`tests/studio/dowsing_test.gd::test_the_player_turns_toward_it_along_its_further_axis_the_rows_on_a_tie`,
+`tests/studio/dowsing_test.gd::test_the_condition_holds_when_one_is_found`
+
+### STU-151 The lowest number in reach is the one found, not the nearest
+
+As the reference, which goes through the map's events by number and
+takes the first in reach.
+
+- **Given** event 3 five rows down and event 7 a column left, **when**
+  the player searches, **then** event 3 is found, the player turned down.
+
+Tests: `tests/studio/dowsing_test.gd::test_the_lowest_number_in_reach_is_the_one_found_not_the_nearest`
+
+### STU-152 Only an invisible event, not one deleted for good, is found
+
+Invisible: named `OBJ_INVISIBLE`, or with `invisible_` in its name. One
+deleted for good (an item picked up, its local flag `deleted`) is not
+found; one erased until the map is built again is, as the reference.
+
+- **Given** an event named `Item` in reach, **when** the player
+  searches, **then** nothing is found; with one named `OBJ_INVISIBLE`,
+  then the first renamed `a invisible_coins` and numbered lower, **then**
+  the second, then the first is found.
+- **Given** an invisible event deleted for good, **when** the player
+  searches, **then** nothing is found nor played; with one erased,
+  **then** it is found.
+
+Tests: `tests/studio/dowsing_test.gd::test_only_an_invisible_event_is_found_obj_invisible_or_tagged`,
+`tests/studio/dowsing_test.gd::test_one_deleted_for_good_is_not_found_one_erased_for_now_is`
+
+### STU-153 An event named `OBJ_INVISIBLE` is imported an invisible blocker
+
+As one with `invisible_` in its name: it blocks its cell with nothing
+shown and is faced (EVT-003). The sample's map 020 has one (event 15).
+
+- **Given** events named `OBJ_INVISIBLE`, `invisible_coins`,
+  `OBJ_INVISIBLE2` and `Coins`, **when** imported, **then** the first two
+  are invisible blockers, the others not.
+
+Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_invisible_in_its_name_an_invisible_blocker`
 
 ## Studio's PC
 

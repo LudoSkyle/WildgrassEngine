@@ -1,8 +1,8 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
-## (feature 29), a photo of the map's (feature 21). The script context
-## extends it, through the moves' words, its own file being full. The
-## Studio layer's; nothing of the engine depends on it.
+## and a trade (feature 29), a photo of the map's (feature 21). The script
+## context extends it, through the moves' words, its own file being full.
+## The Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
 
 const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd")
@@ -90,6 +90,20 @@ func skill_learn(index_or_pokemon: Variant, move: StringName) -> bool:
 	var learnt := await party.teach(seen, move)
 	wait_after(2.0 / 60.0)
 	return learnt
+
+
+## Trades the party's Pokémon at `index` (counted from the end below 0) for
+## `pokemon`, a Pokémon made by a script (`npc_trade_sequence`), as the
+## reference: `WgPartyService.trade()`, the line said a key
+## (`wg.party.traded`), then the evolution a trade makes, not to be
+## cancelled. No Pokémon at `index`: nothing, logged.
+func npc_trade_sequence(index: int, pokemon: Variant) -> void:
+	var received := _StudioPokemon.engine_of(pokemon)
+	var place := index + party.size() if index < 0 and party != null else index
+	if party == null or party.at(place) == null or received == null:
+		_events().log.error(&"events", "npc_trade_sequence: no Pokémon %d, or none to give" % index)
+		return
+	await party.trade(place, received)
 
 
 ## Writes a photo of the map as it shows (`take_screenshot`), as the

@@ -16,8 +16,8 @@ foe (+2).
 - A procedure takes the name of Studio's move data (its battle method
   without `s_`): `disable`, `leech_seed`, `payday`, `substitute`,
   `heal_block`. Each is one file in `battle/procedures/`, registered in
-  `PROCEDURES`. None of the five has one today: the four status moves
-  fail, and Pay Day hits as `basic`.
+  `PROCEDURES`. Of batch 1, only Disable has one today: the three other
+  status moves fail, and Pay Day hits as `basic`.
 - An effect is one file in `battle/effects/`, as `disable.gd` already
   is.
 - The end of the turn already runs in the reference's order: by kind of
@@ -44,45 +44,14 @@ foe (+2).
 
 ## Batch 1
 
-Five pull requests, in this order: each reads what the ones before it
-built.
+Disable is built (MOV-084, MOV-085). Four pull requests are left, in
+this order: each reads what the ones before it built.
 
-### 1. Disable
+**Cursed Body, waiting on Ludovic:** the reference's acts only on a
+blow that made contact, the engine's on any blow (RCT-052), as the main
+games. It stays as it is until he chooses.
 
-**As the reference:**
-- Disable fails (18:74 "But it failed!") when the target has used no
-  move, or is already disabled.
-- Otherwise it disables the target's last move used, whether it worked
-  or not, even one used before a switch. It says 19:592 "{pokemon}'s
-  {move} was disabled!".
-- It lasts 4 turns, the same effect Cursed Body gives. The move is
-  refused at choice and at use (19:595), and its end says 19:598.
-- A switch ends it silently.
-- It goes through a substitute (data flag).
-
-**Built from:**
-- `effects/disable.gd` as it is: the choice, the use, the end, the
-  4 turns;
-- `battler.last_used()`; the history already outlives a switch, as the
-  reference's does;
-- the `_unstackable` AI weighing.
-
-**Departure:** a Disable that would block nothing fails, with 18:74.
-That covers Struggle, and a move the target doesn't know (one called by
-Mirror Move).
-- Why: Better than the reference: it says "…'s Struggle was disabled!"
-  and nothing is ever blocked.
-
-**Cursed Body becomes exact:** it acts only on a blow that made contact,
-as the reference's does. RCT-052 says so, and its test changes.
-
-**Spec:**
-- MOV-084: Disable disables the last move.
-- MOV-085: when Disable fails.
-- HLD-035 to HLD-037, the effect, move next to them.
-- RCT-052: the contact.
-
-### 2. Heal Block
+### 1. Heal Block
 
 **As the reference:**
 - It hits every adjacent foe, saying 19:884 "{pokemon} was prevented
@@ -121,11 +90,11 @@ show their banner, then 19:890, as the reference's Dry Skin does.
 
 **Spec:**
 - MOV-086: Heal Block and its 5 turns.
-- BTL-134: the heals refused, with or without words.
+- BTL-135: the heals refused, with or without words.
 - RCT-004: the Heal Block case.
 - HLD-004: Leftovers under Heal Block.
 
-### 3. Substitute
+### 2. Substitute
 
 **As the reference — the move:**
 - Its PP are spent first.
@@ -206,14 +175,14 @@ the blow, `after_blow()` is skipped, and the blow stays in
 
 **Spec:**
 - MOV-087: the move.
-- BTL-135: the doll takes the blow.
-- BTL-136: what it keeps off.
-- BTL-137: its picture.
+- BTL-136: the doll takes the blow.
+- BTL-137: what it keeps off.
+- BTL-138: its picture.
 - ABL-012 and ABL-014: Intimidate.
 - HLD-008 and HLD-009: Life Orb.
 - One requirement for each engine move that tests the doll.
 
-### 4. Leech Seed, with Big Root
+### 3. Leech Seed, with Big Root
 
 **As the reference — the move:**
 - It says 19:210 "It doesn't affect {pokemon}..." on a Grass type, on
@@ -249,7 +218,7 @@ band:
 - MOV-089: the drain.
 - HLD-040: Big Root.
 
-### 5. Pay Day
+### 4. Pay Day
 
 **As the reference:**
 - Only a Pokémon of the player's party scatters coins, and only once its
