@@ -1593,6 +1593,44 @@ The hash's `trainer_id`, `trainer_name`, `given_name`, `captured_at`
 Tests: `tests/studio/npc_trade_words_test.gd::test_the_pokemon_made_from_the_hash_takes_the_chosen_one_s_place`,
 `tests/studio/npc_trade_words_test.gd::test_a_zone_number_no_zone_has_leaves_it_caught_nowhere`
 
+### STU-156 `take_screenshot` writes a photo of the map in the game's folder
+
+`take_screenshot(filename, scale)`, as map 3's technical demo says it:
+the screen's picture of the map (EVT-142), `scale` times as large, a
+whole number kept within 1 to 3 as the reference keeps it, another 1; a
+PNG named `filename`, by default `map_screenshot%d.png`, `%d` the first
+number from 0 no file has. The game's folder: from the editor, the
+project's; exported, the executable's, on macOS the one holding the app.
+A folder it cannot write to: `user://` instead, logged where; nothing to
+read (headless): logged, nothing written. The script goes on.
+
+- **Given** scales 0, 2, 4 and 2.0 of a 4 × 2 picture, **when** each is
+  taken, **then** 4 × 2, 8 × 4, 12 × 6 and 4 × 2, nothing logged.
+- **Given** scales 0, -1, 1, 3, 4, 2.0 and "2", **when** each is taken,
+  **then** the screen is asked 1, 1, 1, 3, 3, 1 and 1 times as large.
+- **Given** `shot1.png` there, **when** `shot%d.png` is taken twice,
+  **then** `shot0.png` then `shot2.png`, `shot1.png` untouched.
+- **Given** `shot.png` there, **when** `shot.png` is taken, **then** it is
+  written over, as the reference does.
+- **Given** a folder that is not there, **when** a photo is taken,
+  **then** it is in `user://`, logged once.
+- **Given** no picture, **when** one is taken, **then** nothing written,
+  logged.
+- **Given** the editor, an executable, an app on macOS, **when** the
+  game's folder is asked, **then** the project's, the executable's, the
+  one holding the app.
+
+Tests: `tests/studio/screenshot_words_test.gd::test_the_photo_is_written_its_scale_kept_within_one_to_three`,
+`tests/studio/screenshot_words_test.gd::test_the_scale_asked_of_the_screen_is_kept_within_one_to_three`,
+`tests/studio/screenshot_words_test.gd::test_a_name_without_a_number_is_written_over`,
+`tests/studio/screenshot_words_test.gd::test_its_number_is_the_first_from_zero_no_file_has`,
+`tests/studio/screenshot_words_test.gd::test_a_folder_it_cannot_write_to_gives_way_to_user_s_logged`,
+`tests/studio/screenshot_words_test.gd::test_with_nothing_to_read_nothing_is_written_logged`,
+`tests/studio/screenshot_words_test.gd::test_the_game_s_folder_is_the_project_s_the_executable_s_or_the_one_holding_the_app`
+
+Why: Better than the reference: the picture is written; the reference's
+snapshot returns nothing and raises.
+
 ### STU-121 `input.press` and `input.trigger` read Studio's buttons on their actions
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
