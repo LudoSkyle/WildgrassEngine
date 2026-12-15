@@ -327,6 +327,25 @@ func test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames() 
 	await await_idle_frame()
 	await await_idle_frame()
 	assert_bool(engine.services.autosave.waiting).is_false()
+	# A quiet write's thread done, the frames say it.
+	var quiet: Array[int] = []
+	engine.save.written_quietly.connect(func(slot: int) -> void: quiet.append(slot))
+	assert_bool(engine.save.write_quietly(1)).is_true()
+	for _frame in 120:
+		if not engine.save.is_writing():
+			break
+		await await_idle_frame()
+	assert_array(quiet).is_equal([1])
+
+
+func test_an_engine_ended_finishes_the_quiet_write_under_way() -> void:
+	var engine := _Engine.new()
+	engine.log.echo = false
+	var quiet: Array[int] = []
+	engine.save.written_quietly.connect(func(slot: int) -> void: quiet.append(slot))
+	assert_bool(engine.save.write_quietly(1)).is_true()
+	engine.free()
+	assert_array(quiet).is_equal([1])
 
 
 func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:

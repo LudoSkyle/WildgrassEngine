@@ -250,6 +250,50 @@ Tests: `tests/save/autosave_test.gd::test_nothing_is_written_where_saving_is_off
 
 Tests: `tests/save/autosave_test.gd::test_off_by_the_player_or_by_the_game_nothing_is_written`
 
+### SAV-068 The quiet write's file is made on a thread, from a copy
+
+The autosave's write (`write_quietly`) reads every part's state at once,
+then checks it, makes its text and writes its file on a thread; the frames
+say it done (`written_quietly`).
+
+- **Given** a quiet write started with one Pokémon in the party, **when**
+  a second joins right after, **then** the file holds one.
+
+Tests: `tests/save/autosave_test.gd::test_the_file_is_written_on_a_thread_from_a_copy_the_party_changed_meanwhile_not_in_it`,
+`tests/core/wildgrass_test.gd::test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames`
+
+Why: with full boxes (450 Pokémon) a write takes 60 ms or more, a frame
+held at a map's edge; on the thread, about 24 ms are left, the boxes'
+states read.
+
+### SAV-069 One write at a time
+
+- **Given** a quiet write under way, **when** the game is saved, written
+  quietly again, loaded, started anew, left for the title or erased, or
+  the engine ends, **then** the quiet write is finished and said first.
+
+Tests: `tests/save/autosave_test.gd::test_one_write_at_a_time_a_save_a_load_or_a_new_game_waits_for_the_quiet_one`,
+`tests/core/wildgrass_test.gd::test_an_engine_ended_finishes_the_quiet_write_under_way`
+
+### SAV-070 A write cut short leaves the old file whole
+
+The file is written beside the old one, then put in its place.
+
+- **Given** half a file left beside a game by a crash, **when** the game
+  is loaded, **then** the old one is; a file that cannot be made leaves the
+  old one, the problem logged, nothing said written.
+
+Tests: `tests/save/autosave_test.gd::test_a_write_cut_short_leaves_the_old_file_whole`
+
+### SAV-071 Where threads cannot run, the quiet write is made at once
+
+`threaded` false (no `threads` feature: a web export without them).
+
+- **Given** threads off, **when** the autosave writes, **then** the file
+  is in place and `written_quietly` said at once.
+
+Tests: `tests/save/autosave_test.gd::test_where_threads_cannot_run_the_quiet_write_is_made_at_once`
+
 ## The summary
 
 ### SAV-018 A slot's summary is what its card shows, with what the game adds

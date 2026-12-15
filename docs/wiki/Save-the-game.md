@@ -150,7 +150,7 @@ To draw the cards your way, extend it and override `_make_card(slot, summary)` (
 
 ## Autosave
 
-With `"autosave": true` in the `save` config (`Wildgrass.services.autosave`, a `WgAutosave`), the options screen gets an option **Autosave** (On / Off), **Off at first**: the player chooses. With it on, the game saves itself at each change of map, a door or a map's edge, into the game's slot. It says nothing and plays no `save` sound: it is the normal save (the slots show it with its time), written quietly (the signal `written_quietly(slot)`, not `written`).
+With `"autosave": true` in the `save` config (`Wildgrass.services.autosave`, a `WgAutosave`), the options screen gets an option **Autosave** (On / Off), **Off at first**: the player chooses. With it on, the game saves itself at each change of map, a door or a map's edge, into the game's slot. It says nothing and plays no `save` sound: it is the normal save (the slots show it with its time), written quietly (the signal `written_quietly(slot)`, not `written`). Its file is made on a thread, so a full PC does not hold the game: the parts are read at once, the rest is done beside the game. One write at a time: a save, a load or a new game first waits for it. A file is always written beside the old one, then put in its place: a crash meanwhile leaves the old game whole.
 
 **Autosave only starts after the player's first save.** It never makes a file, and never overwrites another game's: a new game, even in a slot holding an older game, is written only when the player saves it once; from then on each change of map writes it. A game loaded is already in its file: it autosaves at once.
 
@@ -167,7 +167,9 @@ The option is listed last in the options' default `order`. A game with its own `
 | Call | Does |
 |---|---|
 | `slot` | the slot of the game played; 0: none yet |
-| `write(slot = 0, quietly = false)` | writes the game; false, logged, if it cannot; `quietly`: `written_quietly` instead of `written` (no `save` sound) |
+| `write(slot = 0)` | writes the game; false, logged, if it cannot |
+| `write_quietly(slot = 0)` | the autosave's write: the parts read now, the file made on a thread (at once where `threaded` is false, as on a web export without threads); `written_quietly(slot)` once in place, no `save` sound |
+| `is_writing()`, `finish_writing()` | whether a quiet write runs; waits for it (a save, a load, a new game, the title and the engine's end do) |
 | `load_game(slot)` | awaited: plays that game; false, logged, restoring nothing, if it cannot |
 | `new_game(slot = 0)` | resets every part; the slot (0: the first free one) is the game's |
 | `reset()` | resets every part, no game played: back at the title |

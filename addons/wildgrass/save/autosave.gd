@@ -79,7 +79,7 @@ func advance() -> void:
 		return
 	waiting = false
 	if is_on() and may_write():
-		_save.write(_save.slot, true)
+		_save.write_quietly(_save.slot)
 
 
 func _on_map_changed(_map: WgMap) -> void:
