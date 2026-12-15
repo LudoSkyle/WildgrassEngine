@@ -6,8 +6,8 @@
 ## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int),
 ## jump, current, slope, cracks_to, rail (Vector2i), message (String),
 ## encounter (String), encounter_area (int), water_event, landing_particle,
-## particles, system_tag (String), step_particle, decides
-## (PackedStringArray).
+## particles, system_tag (String), terrain_tag (int), step_particle,
+## decides (PackedStringArray).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
@@ -80,6 +80,11 @@ const BOG := Vector2i(8, 4)
 const DEEP_BOG := Vector2i(9, 4)
 ## A rocky wall to climb: Studio's system tag `rock_climb`.
 const ROCK_WALL := Vector2i(0, 5)
+## Studio's open sea and water under which one dives (tile data `water`,
+## `system_tag` `sea` and `under_water`); a terrain tag 6 tile, its data only.
+const OPEN_SEA := Vector2i(1, 5)
+const UNDER_WATER := Vector2i(2, 5)
+const TERRAIN_6 := Vector2i(3, 5)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -124,7 +129,8 @@ static func tile_set(size := 16) -> TileSet:
 		["particles", TYPE_STRING],
 		["decides", TYPE_PACKED_STRING_ARRAY],
 		["swamp", TYPE_INT],
-		["system_tag", TYPE_STRING]
+		["system_tag", TYPE_STRING],
+		["terrain_tag", TYPE_INT]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -176,7 +182,10 @@ static func tile_set(size := 16) -> TileSet:
 		PLANKS,
 		BOG,
 		DEEP_BOG,
-		ROCK_WALL
+		ROCK_WALL,
+		OPEN_SEA,
+		UNDER_WATER,
+		TERRAIN_6
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -257,6 +266,11 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, BOG, "swamp", 1)
 	_data(source, DEEP_BOG, "swamp", 2)
 	_data(source, ROCK_WALL, "system_tag", "rock_climb")
+	for sea: Vector2i in [OPEN_SEA, UNDER_WATER]:
+		_data(source, sea, "water", true)
+	_data(source, OPEN_SEA, "system_tag", "sea")
+	_data(source, UNDER_WATER, "system_tag", "under_water")
+	_data(source, TERRAIN_6, "terrain_tag", 6)
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
 	_data(source, HOP, "hop", true)
