@@ -129,10 +129,16 @@ const LOOK_SHEETS: Dictionary[String, Array] = {
 ## The reference's troops of a wild battle (Battle Processing).
 const WILD_TROOPS: Array[int] = [1, 30]
 ## The variables a trainer battle of another troop reads its trainers from
-## (the trainer, a second one, one beside the player), and the id a number
-## names (`trainer_<number>`, step 10). The reference's third trainer and
-## second ally (37, 38) wait for triples.
-const TRAINER_VARIABLES: Array[int] = [8, 35, 36]
+## (the trainer, a second one, one beside the player, a third), and the id
+## a number names (`trainer_<number>`, step 10). The reference's second ally
+## (38) waits for a second ally beside the player.
+const TRAINER_VARIABLE := 8
+const WITH_VARIABLE := 35
+const ALLY_VARIABLE := 36
+const THIRD_VARIABLE := 37
+const SECOND_ALLY_VARIABLE := 38
+## Every one of them, back to 0 once a trainer battle word's battle ended.
+const TRAINER_VARIABLES: Array[int] = [8, 35, 36, 37, 38]
 const TRAINER_ID := "trainer_%d"
 const WEATHERS: Array[StringName] = [&"none", &"rain", &"storm", &"snow"]
 ## RPG Maker's directions.
@@ -225,6 +231,17 @@ var _commands: _Commands
 
 
 ## The code of a command of Studio's list; 0 for anything else.
+## `command` reads its trainers from the reference's variables, Studio's
+## trainers by their number.
+static func by_variables(command: WgEventTrainerBattle) -> void:
+	command.by_variables = true
+	command.trainer_variable = TRAINER_VARIABLE
+	command.with_variable = WITH_VARIABLE
+	command.third_variable = THIRD_VARIABLE
+	command.ally_variable = ALLY_VARIABLE
+	command.id_format = TRAINER_ID
+
+
 static func code_of(command: Variant) -> int:
 	return int((command as Dictionary).get("code", 0)) if command is Dictionary else 0
 

@@ -25,8 +25,9 @@ const LOST_TEXTS := 100047
 const FILES := &"studio_files"
 ## The meta holding its class's id, which keys its class's words.
 const CLASS := &"studio_class"
-## Studio's `vsType` of a trainer fighting two at a time.
+## Studio's `vsType` of a trainer fighting two at a time, three at a time.
 const DOUBLE := 2
+const TRIPLE := 3
 ## Studio's move left as it is, and its move taken away.
 const UNSET := "__undef__"
 const REMOVED := "__remove__"
@@ -93,6 +94,7 @@ func read(id: StringName) -> WgTrainer:
 	trainer.ai = clampi(int(data.get("ai", 1)), 0, 7)
 	trainer.money = int(data.get("baseMoney", 0))
 	trainer.double = int(data.get("vsType", 1)) == DOUBLE
+	trainer.triple = int(data.get("vsType", 1)) == TRIPLE
 	var party: Variant = data.get("party", [])
 	for row: Variant in party if party is Array else []:
 		if row is Dictionary:

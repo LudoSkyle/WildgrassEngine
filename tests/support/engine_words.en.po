@@ -1134,6 +1134,9 @@ msgstr "You are challenged by {title} {name}!"
 msgid "wg.battle.trainer.challenge.two"
 msgstr "You are challenged by {title} {name} and {other_title} {other_name}!"
 
+msgid "wg.battle.trainer.challenge.three"
+msgstr "You are challenged by {title} {name}, {other_title} {other_name} and {third_title} {third_name}!"
+
 msgid "wg.battle.trainer.sent_out"
 msgstr "{title} {name} sent out {pokemon}!"
 

@@ -727,6 +727,28 @@ func test_a_message_s_pause_holds_its_writing_and_is_never_shown() -> void:
 	screen.close()
 
 
+func test_a_pause_of_a_line_gone_up_holds_the_writing_no_more() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var given := {"battle": _world.wild(_world.make(&"flamon", [&"tackle"], 5))}
+	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
+	_world.dialogue.letters_per_second = 10.0
+	screen.say("Go[pause=0.5]!\nOn\nUp")
+	var shown := screen.get_node(screen.message) as Label
+	screen.advance(1.5)
+	assert_array([shown.text, shown.visible_characters]).is_equal(["Go!\nOn", -1])
+	assert_bool(screen.waits_confirm).is_true()
+	_world.press("ui_accept")
+	for _tick in 40:
+		if shown.text == "On\nUp":
+			break
+		screen.advance(0.05)
+	assert_array([shown.text, shown.visible_characters]).is_equal(["On\nUp", 3])
+	# Its pause long written, the third line goes on at once.
+	screen.advance(0.25)
+	assert_int(shown.visible_characters).is_equal(-1)
+	screen.close()
+
+
 ## The screen on the moves of Plainmon knowing Tackle; without `panel`,
 ## the scene's description panel taken away.
 func _on_the_moves(panel := true) -> WgBattleScreen:

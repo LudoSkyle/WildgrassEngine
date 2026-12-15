@@ -205,7 +205,7 @@ func test_two_trainers_at_the_screen_s_thirds_a_picture_in_place_of_an_artwork_o
 	var small_only := _joey([null, _picture(120, 60)])
 	var both := _screen([big_only, small_only])
 	var feet := []
-	for path in both.trainer_pictures:
+	for path: NodePath in both.trainer_pictures.slice(0, 2):
 		feet.append((both.get_node(path) as Node2D).position.y)
 	assert_array(feet).is_equal([240.0, 240.0])
 

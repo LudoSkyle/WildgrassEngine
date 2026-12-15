@@ -753,6 +753,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
 | `wg.battle.trainer.challenge` | You are challenged by {title} {name}! | `100018:8` |
 | `wg.battle.trainer.challenge.two` | You are challenged by {title} {name} and {other_title} {other_name}! (two trainers) | `100018:10` |
+| `wg.battle.trainer.challenge.three` | You are challenged by {title} {name}, {other_title} {other_name} and {third_title} {third_name}! (three trainers) | `100073:0` |
 | `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
 | `wg.battle.trainer.sent_out.two` | {title} {name} sent out {pokemon} and {other}! (a double) | `100018:16` |
 | `wg.battle.trainer.sent_out.three` | {title} {name} sent out {pokemon}, {other}, and {third}! (a triple) | `100018:17` |

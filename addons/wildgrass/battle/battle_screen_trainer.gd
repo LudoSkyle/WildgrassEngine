@@ -39,11 +39,12 @@ const RETURN := 0.4
 ## A trainer's `picture` in place of its artworks stands on the box.
 const ON_BOX := 188.0
 ## As the first games': where a trainer's picture's feet stand, alone or
-## the first of two, the second `NEXT` from it; it goes right in
+## the first of two, or of three, each next `NEXT` from it; it goes right in
 ## `FIRST_LEAVE`, its width off the screen; it comes back at the end from
 ## `FIRST_BACK` right of its place in `FIRST_RETURN`, a pixel at a time.
 const FIRST_AT := Vector2(242, 108)
 const FIRST_AT_TWO := Vector2(202, 103)
+const FIRST_AT_THREE := Vector2(160, 103)
 const NEXT := Vector2(60, 10)
 const FIRST_LEAVE := 0.8
 const FIRST_BACK := 160.0
@@ -113,12 +114,16 @@ static func _first_games(screen: WgBattleScreen) -> void:
 		sprite.position = places[index] - Vector2(_ScreenIntro.SLIDE_X, 0.0)
 
 
-## Where the trainers' pictures stand as the first games': one, or two
-## side by side.
+## Where the trainers' pictures stand as the first games': one, or two or
+## three side by side.
 static func first_places(count: int) -> Array[Vector2]:
 	if count < 2:
 		return [FIRST_AT]
-	return [FIRST_AT_TWO, FIRST_AT_TWO + NEXT]
+	var first := FIRST_AT_TWO if count == 2 else FIRST_AT_THREE
+	var places: Array[Vector2] = []
+	for index in mini(count, 3):
+		places.append(first + NEXT * index)
+	return places
 
 
 ## Draws the VS at the screen's clock while it shows.
@@ -129,12 +134,14 @@ static func update(screen: WgBattleScreen) -> void:
 
 
 ## Where the artworks stand across the screen: one trainer in the middle,
-## two at its thirds.
+## two at its thirds, three at its quarters.
 static func positions(count: int) -> Array[float]:
 	var width := int(SCREEN.x)
-	if count < 2:
-		return [float(width / 2)]
-	return [float(width / 3), float(2 * (width / 3))]
+	var parts := clampi(count, 1, 3) + 1
+	var places: Array[float] = []
+	for index in range(1, parts):
+		places.append(float(index * (width / parts)))
+	return places
 
 
 ## Plays the trainers' move `what`, all together: `in`, the small artworks

@@ -94,14 +94,15 @@ static func owner_of(battle: WgBattle, side: int, position: int) -> int:
 ## Before its first Pokémon comes: its picture in, "You are challenged by
 ## {title} {name}!", the battle's script's `before_sending` (step 11), its
 ## picture out; two trainers (step 8), "You are challenged by {title}
-## {name} and {other_title} {other_name}!". A wild battle: the script's
-## `before_sending` only.
+## {name} and {other_title} {other_name}!"; three, "You are challenged by
+## {title} {name}, {other_title} {other_name} and {third_title}
+## {third_name}!". A wild battle: the script's `before_sending` only.
 static func challenge(battle: WgBattle) -> void:
 	if not has_trainer(battle):
 		battle.scripted(&"before_sending")
 		return
 	_picture(battle, &"in")
-	battle.say(_two("wg.battle.trainer.challenge", battle), _all(battle))
+	battle.say(_many("wg.battle.trainer.challenge", battle), _all(battle))
 	battle.scripted(&"before_sending")
 	_picture(battle, &"out")
 
@@ -259,7 +260,8 @@ static func used_item(battle: WgBattle, user: WgBattler, item: String) -> void:
 
 ## The battle ended `how`. Won: its picture back, "You defeated {title}
 ## {name}!" (two trainers, step 8: "You beat {title} {name} and
-## {other_title} {other_name}!"), each one's `won_text`, the money won
+## {other_title} {other_name}!"; three, "You defeated {title} {name}!"
+## for each, one under the other), each one's `won_text`, the money won
 ## (`battle.prize`) and its words. Lost: its picture back, each one's
 ## `lost_text` (the screen then says what the player loses).
 static func finish(battle: WgBattle, how: StringName) -> void:
@@ -268,8 +270,12 @@ static func finish(battle: WgBattle, how: StringName) -> void:
 	var values := _all(battle)
 	values["player"] = battle.setup.player
 	_picture(battle, &"back")
-	if how == &"won":
-		battle.say(_two("wg.battle.trainer.defeated", battle), values)
+	if how == &"won" and battle.setup.trainers.size() > 2:
+		for index in battle.setup.trainers.size():
+			battle.say("wg.battle.trainer.defeated", _who(battle.setup.trainers[index]))
+			_joined(battle, index)
+	elif how == &"won":
+		battle.say(_many("wg.battle.trainer.defeated", battle), values)
 	for trainer in battle.setup.trainers:
 		var text := trainer.won_text if how == &"won" else trainer.lost_text
 		if how in [&"won", &"lost"] and not text.is_empty():
@@ -313,16 +319,18 @@ static func _who(trainer: WgTrainer) -> Dictionary:
 
 
 ## The words' values of the battle's trainers: the first's `title`,
-## `name`; the second's `other_title`, `other_name`.
+## `name`; the second's `other_title`, `other_name`; the third's
+## `third_title`, `third_name`.
 static func _all(battle: WgBattle) -> Dictionary:
 	var trainers := battle.setup.trainers
 	var values := _who(trainers[0])
-	if trainers.size() > 1:
-		values["other_title"] = trainers[1].title
-		values["other_name"] = trainers[1].name
+	for index in range(1, mini(trainers.size(), 3)):
+		var which: String = ["", "other", "third"][index]
+		values[which + "_title"] = trainers[index].title
+		values[which + "_name"] = trainers[index].name
 	return values
 
 
-## `key`, or its `.two` with two trainers.
-static func _two(key: String, battle: WgBattle) -> String:
-	return key + ".two" if battle.setup.trainers.size() > 1 else key
+## `key`, its `.two` with two trainers, its `.three` with three.
+static func _many(key: String, battle: WgBattle) -> String:
+	return key + ["", "", ".two", ".three"][mini(battle.setup.trainers.size(), 3)]

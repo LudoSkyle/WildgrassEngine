@@ -102,6 +102,10 @@ func _play(commands: Array[WgEventCommand], event: WgEvent, inputs: Array) -> Ev
 				and not _world.inputs.is_empty()
 			):
 				_world.press(_world.inputs.pop_front())
+			elif (top as WgBattleScreen).waits_confirm:
+				# A third line to come: the key.
+				_world.press("ui_accept")
+				top.call(&"advance", FRAME * 6)
 			else:
 				top.call(&"advance", FRAME * 6)
 		elif top != null and top == _world.dialogue.box and top.visible:
@@ -249,6 +253,41 @@ func test_two_trainers_fight_side_by_side() -> void:
 	assert_array(ids).is_equal([&"trainer_3", &"trainer_4"])
 
 
+func test_three_trainers_fight_together_three_at_a_time_their_variables_0_after() -> void:
+	for number: int in [3, 4, 7]:
+		_trainer(number, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.story.set_value(&"variable_36", 0)
+	_world.story.set_value(&"variable_38", 5)
+	await _play(
+		(
+			[
+				_script(
+					(
+						"start_triple_trainer_battle(3, 4, 7)\n"
+						+ 'set_value(&"variable_9", gv(37))\n'
+						+ 'set_value(&"variable_10", gv(36))'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		),
+		_event(),
+		_accepts(40)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var ids := []
+	for trainer in _battles[0].setup.trainers:
+		ids.append(trainer.id)
+	assert_array(ids).is_equal([&"trainer_3", &"trainer_4", &"trainer_7"])
+	assert_bool(_battles[0].setup.triple).is_true()
+	# At once: the third in 37, none beside the player; after: all back to 0.
+	var values := []
+	for number: int in [9, 10, 8, 35, 36, 37, 38]:
+		values.append(int(_world.story.value(StringName("variable_%d" % number))))
+	assert_array(values).is_equal([7, 0, 0, 0, 0, 0, 0])
+
+
 func test_a_wild_battle_word_of_a_species_or_two_together() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.story.set_value(&"variable_6", 0)
@@ -348,6 +387,40 @@ func test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it(
 		[[chosen], true, &"trainer_1"]
 	)
 	assert_array(_world.fake_audio.played).contains(["music xy_trainer_battle 1.0"])
+
+
+func test_a_battle_described_with_a_third_trainer_is_a_triple() -> void:
+	for number: int in [1, 2, 3]:
+		_trainer(number, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	await _play(
+		[_script("setup_start_battle(battle_info_of(1, 2, 0, 3))")] as Array[WgEventCommand],
+		_event(),
+		_accepts(40)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var ids := []
+	for trainer in _battles[0].setup.trainers:
+		ids.append(trainer.id)
+	assert_array(ids).is_equal([&"trainer_1", &"trainer_2", &"trainer_3"])
+	assert_bool(_battles[0].setup.triple).is_true()
+
+
+func test_three_foes_described_by_hand_fight_together_three_at_a_time() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var lines := ["var bi = battle_info_of(0)"]
+	for name: String in ["Ann", "Bob", "Cid"]:
+		lines.append(
+			'bi.add_party(1, [pokemon_from_hash({id = &"plainmon", level = 5})], "%s")' % name
+		)
+	lines.append("setup_start_battle(bi)")
+	await _play([_script("\n".join(lines))] as Array[WgEventCommand], _event(), _accepts(40))
+	assert_int(_battles.size()).is_equal(1)
+	var names := []
+	for trainer: WgTrainer in _battles[0].setup.trainers:
+		names.append(trainer.name)
+	assert_array(names).is_equal(["Ann", "Bob", "Cid"])
+	assert_bool(_battles[0].setup.triple).is_true()
 
 
 func test_a_foe_described_by_hand_is_fought_capped_its_words_hers() -> void:

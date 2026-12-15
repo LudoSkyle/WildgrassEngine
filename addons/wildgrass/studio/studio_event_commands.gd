@@ -204,11 +204,7 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			# Another troop: a trainer battle, its trainers in the reference's
 			# variables as it starts; no local switch of its event changed.
 			var trainer_battle := WgEventTrainerBattle.new()
-			trainer_battle.by_variables = true
-			trainer_battle.trainer_variable = _StudioEvents.TRAINER_VARIABLES[0]
-			trainer_battle.with_variable = _StudioEvents.TRAINER_VARIABLES[1]
-			trainer_battle.ally_variable = _StudioEvents.TRAINER_VARIABLES[2]
-			trainer_battle.id_format = _StudioEvents.TRAINER_ID
+			_StudioEvents.by_variables(trainer_battle)
 			trainer_battle.can_lose = p.size() > 2 and bool(p[2])
 			trainer_battle.disable = ""
 			trainer_battle.enable = ""

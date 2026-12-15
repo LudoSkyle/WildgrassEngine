@@ -379,7 +379,7 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s() -> void:
 		)
 		. is_equal([false, true, true])
 	)
-	# Another troop's trainers read from variables 8, 35 and 36 as it
+	# Another troop's trainers read from variables 8, 35, 37 and 36 as it
 	# starts, by Studio's number; no local switch changed.
 	var trainer := built[2] as WgEventTrainerBattle
 	(
@@ -388,6 +388,7 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s() -> void:
 				trainer.by_variables,
 				trainer.trainer_variable,
 				trainer.with_variable,
+				trainer.third_variable,
 				trainer.ally_variable,
 				trainer.id_format,
 				trainer.can_lose,
@@ -396,7 +397,7 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s() -> void:
 				trainer.enable
 			]
 		)
-		. is_equal([true, 8, 35, 36, "trainer_%d", true, false, "", ""])
+		. is_equal([true, 8, 35, 37, 36, "trainer_%d", true, false, "", ""])
 	)
 
 

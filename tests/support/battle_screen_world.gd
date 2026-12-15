@@ -126,6 +126,10 @@ func run(starting: Callable) -> StringName:
 			if inputs.is_empty():
 				break
 			press(inputs.pop_front())
+		elif top is WgBattleScreen and _prompted(top as WgBattleScreen):
+			# A message waiting for the key: a line to come, or held.
+			press("ui_accept")
+			(top as WgBattleScreen).advance(0.1)
 		elif top is WgBattleScreen:
 			(top as WgBattleScreen).advance(0.1)
 		elif top is WgBattleTransition:
@@ -163,6 +167,11 @@ func run(starting: Callable) -> StringName:
 			break
 	_suite.assert_bool(ended[0]).override_failure_message("the battle did not end").is_true()
 	return ended[1]
+
+
+## True if `screen`'s message waits for the key alone.
+static func _prompted(screen: WgBattleScreen) -> bool:
+	return screen.phase == &"message" and screen.waits_confirm
 
 
 ## The audio service, what the battle asks of it recorded instead of played.

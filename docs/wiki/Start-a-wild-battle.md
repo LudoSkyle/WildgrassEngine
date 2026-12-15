@@ -4,7 +4,7 @@ This page covers wild battles: how one starts (a step, a tool, an event, code), 
 
 ## Principle
 
-`Wildgrass.battles.start_wild(found)` plays a wild battle against one Pokémon, or two when it brings another in its `others` (a double), and returns how it ended. The engine sets it as `Wildgrass.encounters.start`, so every wild Pokémon that comes out fights (see [Add wild Pokémon](Add-wild-Pokemon)).
+`Wildgrass.battles.start_wild(found)` plays a wild battle against one Pokémon, or two when it brings another in its `others` (a double), three when it brings two (a triple), and returns how it ended. The engine sets it as `Wildgrass.encounters.start`, so every wild Pokémon that comes out fights (see [Add wild Pokémon](Add-wild-Pokemon)).
 
 A battle, in order:
 

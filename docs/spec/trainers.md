@@ -516,13 +516,15 @@ Tests: `tests/battle/trainer_event_test.gd::test_its_switches_left_empty_change_
 
 ### TRN-074 By variables, its trainers are the values its variables hold as the battle starts
 
-`by_variables` reads `trainer_variable`, `with_variable` and
-`ally_variable` as the command runs, each value `n` naming the trainer
-`id_format % n`: the first always, a second one or an ally of 0, none.
+`by_variables` reads `trainer_variable`, `with_variable`,
+`third_variable` and `ally_variable` as the command runs, each value `n`
+naming the trainer `id_format % n`: the first always, a second one, a
+third or an ally of 0, none.
 
 - **Given** variable 8 at 7 and `trainer_%d`, **when** the command runs,
   **then** the battle is against `trainer_7`; with variable 35 at 3, an
-  unknown `trainer_3` beside it: no battle.
+  unknown `trainer_3` beside it: no battle; the same with variable 37 at
+  3 instead.
 
 Tests: `tests/battle/trainer_event_test.gd::test_by_variables_its_trainers_are_the_values_named_as_the_battle_starts`
 
@@ -909,6 +911,113 @@ Tests: `tests/battle/recall_screen_test.gd::test_the_ally_s_picture_stands_a_ste
 Why: Step 8 showed no ally on the screen; the reference shows the
 trainers of the player's side together.
 
+## Fighting three at a time
+
+A trainer whose `triple` is on fights three at a time; `start_trainer`'s
+`third`, with its `with`, brings three trainers together (the event
+command's `trainer_battle` passes its `third_trainer` on), as the
+reference's triple battles. The three-against-three battle itself:
+[Battles](battles.md), BTL-128.
+
+### TRN-079 Three trainers challenge together, then each sends its first to its own place
+
+The first trainer's Pokémon stand on the left, the second's in the
+middle, the third's on the right; each is said by its own trainer, one
+line each, the three lines in one box, as the reference's (its third
+coming up at Confirm, BTL-131).
+
+- **Given** Amy (Flamon, Aquamon), Lou (Icemon) and Kim (Birdmon),
+  **when** the battle starts, **then** "You are challenged by Twins Amy,
+  Ace Lou and Kid Kim!", then Flamon, Icemon and Birdmon come, each said
+  by its trainer in one box, each at its trainer's place.
+
+Tests: `tests/battle/triple_trainers_test.gd::test_three_challenge_together_then_each_sends_its_first_to_its_place`
+
+### TRN-080 Beaten together, each is said defeated, one line each, and the money of three places is won
+
+- **Given** Amy (10), Lou (20) and Kim (30) whose last were levels 5, 6
+  and 7, **when** all fall, **then** "You defeated Twins Amy!", "You
+  defeated Ace Lou!" and "You defeated Kid Kim!" in one box, each one's
+  text, and 380 is won.
+
+Tests: `tests/battle/triple_trainers_test.gd::test_beaten_together_each_one_defeated_in_one_box_then_the_money_of_three_places`
+
+Why: the reference says no line at all once its trainers are beaten;
+the engine's line for one, said for each, keeps a Studio project's words
+Studio's, as their three sent-out lines.
+
+### TRN-081 A lone trainer of three sends its first three together, the money of each place won
+
+Its places stay its own: its next comes to a place fallen; with two
+Pokémon, its third place stays empty.
+
+- **Given** Amy alone, of three, with four Pokémon, **when** the battle
+  starts, **then** "You are challenged by Twins Amy!", then "Twins Amy
+  sent out Flamon, Icemon, and Aquamon!"; once Flamon fell, the fourth
+  comes to its place; won, 150 (three places at level 5).
+- **Given** Amy of three with two Pokémon, **when** the battle starts,
+  **then** "Twins Amy sent out Flamon and Icemon!", the third place empty;
+  won, the money of two places.
+
+Tests: `tests/battle/triple_trainers_test.gd::test_a_lone_trainer_of_three_sends_its_three_together_and_wins_the_money_of_three`,
+`tests/battle/triple_trainers_test.gd::test_a_lone_trainer_of_three_with_two_leaves_its_third_place_empty`
+
+### TRN-082 On the screen, three trainers stand at the screen's quarters, a lone one in the middle
+
+As the reference's VS: one in the middle, three at x 80, 160 and 240. A
+battle opening as the first games' places them as the reference's: three
+from (160, 103), each next 60 right and 10 down; a lone trainer of three
+at (242, 108).
+
+- **Given** Amy, Lou and Kim, **when** they challenge, **then** their
+  pictures stand at x 80, 160 and 240, the challenge, the sent-out lines
+  and the three defeated lines heard, the money in the bag.
+- **Given** Amy of three alone, **when** she challenges, **then** one
+  picture in the middle; "Twins Amy sent out Flamon, Birdmon, and
+  Icemon!".
+- **Given** three trainers in a battle opening as the first games',
+  **then** their pictures at (160, 103), (220, 113) and (280, 123).
+
+Tests: `tests/battle/triple_trainers_screen_test.gd::test_three_trainers_come_together_each_picture_at_a_quarter_of_the_screen`,
+`tests/battle/triple_trainers_screen_test.gd::test_a_lone_trainer_of_three_stands_in_the_middle_and_sends_its_three_together`,
+`tests/battle/first_games_trainer_screen_test.gd::test_three_trainers_side_by_side_from_the_left`
+
+### TRN-083 A triple comes of three trainers or a lone one of three; a trainer of three beside another fights double
+
+`start_trainer` plays a triple when three trainers fight together, or
+when its lone trainer's `triple` is on; an ally beside a lone trainer of
+three stands in the middle, the player's at the ends (BTL-128).
+
+- **Given** Amy of three with Lou, not of three, **when** the battle
+  starts, **then** it is a double.
+- **Given** Amy of three and Lou beside the player, **when** the battle
+  starts, **then** the player's Plainmon, Lou's Aquamon and the player's
+  Leafmon stand at places 0, 1 and 2.
+
+Tests: `tests/battle/triple_trainers_screen_test.gd::test_a_trainer_of_three_beside_a_plain_one_fights_double`,
+`tests/battle/triple_trainers_screen_test.gd::test_beside_an_ally_a_trainer_of_three_deals_the_player_s_at_the_ends`
+
+Why: Better than the reference: a trainer of three first and another
+second make its triple of two trainers, the second's picture half off the
+screen, and the same two the other way round its double; the engine
+fights them double either way.
+
+Why: Better than the reference: beside an ally, the reference says no
+line for the Pokémon in the third place; the engine says each one sent
+out, the player's second as its first.
+
+### TRN-084 In a Studio project, three trainers' challenge is Studio's line
+
+- **Given** Studio's line 0 of file 73, **when** three trainers
+  challenge, **then** "You are challenged by Gamin Léo, Fillette Mia and
+  Montagnard Hugo!", in French "Gamin Léo, Fillette Mia et Montagnard
+  Hugo veulent se battre !": each trainer's class at its own place.
+
+Tests: `tests/studio/triple_words_test.gd::test_three_trainers_challenge_in_studio_s_line_each_class_at_its_place`
+
+Why: the reference's challenge of three, its line 73 0, each class filled
+at its own index where its line of two takes the first and the third.
+
 ## Its mind in a double
 
 ### TRN-068 From AI level 5, a move on one target aims at the foe it weighs most on
@@ -944,14 +1053,16 @@ catalog as its source.
   (`trainer.trainer_10.name`), his class `trainer_class.scout.name`, and
   their words in each language; a text line saying nothing is no text.
 - **Given** a trainer whose `vsType` is 2, **when** it is imported,
-  **then** it fights two at a time.
+  **then** it fights two at a time; one whose `vsType` is 3, three at a
+  time.
 - **Given** a Studio project read in place, **when** the catalog is
   asked for `trainer_13`, **then** Studio's John comes, his picture read
   from Studio's file.
 
 Tests: `tests/studio/trainers_import_test.gd::test_a_trainer_becomes_the_game_s_its_texts_keyed_its_class_once`,
 `tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`,
-`tests/studio/trainers_import_test.gd::test_a_studio_project_read_in_place_gives_its_trainers_their_files_read_there`
+`tests/studio/trainers_import_test.gd::test_a_studio_project_read_in_place_gives_its_trainers_their_files_read_there`,
+`tests/studio/trainers_import_test.gd::test_a_trainer_of_kind_three_fights_three_at_a_time_one_of_two_two`
 
 Why: the reference says a won text, Studio's file 48, as its
 `defeat_text`; the engine's texts are from the player's side, so file 48
