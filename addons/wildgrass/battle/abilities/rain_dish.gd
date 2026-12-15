@@ -1,8 +1,9 @@
 ## Rain Dish (feature 33, step 6c) and Ice Body (step 6e), as the
 ## reference's: at the end of turn in the rain (Rain Dish) or hail (Ice
 ## Body) felt, a holder not at full HP shows its banner and gets back 1/16
-## of its max HP (at least 1), "{pokemon}'s HP was restored.". Hail spares
-## Ice Body (`weather.gd`).
+## of its max HP (at least 1), "{pokemon}'s HP was restored."; under Heal
+## Block, its banner and "{pokemon} was prevented from healing due to Heal
+## Block!" each turn. Hail spares Ice Body (`weather.gd`).
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -16,7 +17,7 @@ const WEATHERS: Dictionary[StringName, StringName] = {
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
-	if not holder.is_alive() or holder.hp >= holder.max_hp:
+	if not holder.is_alive() or not _BattleHealth.can_heal(battle, holder, false):
 		return
 	if _BattleAbilities.weather_of(self) != WEATHERS.get(name, &"-"):
 		return

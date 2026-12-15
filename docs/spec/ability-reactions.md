@@ -44,11 +44,21 @@ Tests: `tests/battle/abilities_stages_test.gd::test_a_change_of_stages_is_told_b
 ### RCT-004 Water Absorb and Volt Absorb take their type's moves, status ones too, and heal a quarter of the max HP
 
 At full HP: "…'s HP is full!". Not its own move, nor a mold breaker's.
+Under Heal Block, full HP or not: its banner, then "…was prevented from
+healing due to Heal Block!", the move taken all the same (BTL-135).
 
 - **Given** Volt Absorb at 10 HP, **when** Thunder Wave is aimed at it,
   **then** its banner, a quarter healed, and no paralysis.
+- **Given** Water Absorb under Heal Block, **when** Water Gun is aimed at
+  it, **then** its banner, "The wild …was prevented from healing due to
+  Heal Block!", and no damage.
 
-Tests: `tests/battle/abilities_first_test.gd::test_water_and_volt_absorb_take_their_type_and_heal_a_quarter`
+Tests: `tests/battle/abilities_first_test.gd::test_water_and_volt_absorb_take_their_type_and_heal_a_quarter`,
+`tests/battle/heal_block_test.gd::test_water_absorb_volt_absorb_dry_skin_under_heal_block_take_the_move_heal_nothing`
+
+Why: Better than the reference: under Heal Block, its Water Absorb and
+Volt Absorb lose their immunity and the move hits, while its Dry Skin
+keeps it; the engine's three keep it alike.
 
 ### RCT-005 Sap Sipper takes Grass moves, but Aromatherapy, for a stage of Attack
 

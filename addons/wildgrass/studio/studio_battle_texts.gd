@@ -121,6 +121,10 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.disabled": "100019:592",
 	"wg.battle.is_disabled": "100019:595",
 	"wg.battle.disable_ended": "100019:598",
+	"wg.battle.heal_blocked": "100019:884",
+	"wg.battle.heal_block_ended": "100019:887",
+	"wg.battle.heal_prevented": "100019:890",
+	"wg.battle.heal_move_blocked": "100019:893",
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
 	"wg.battle.fled": "100019:767",
@@ -339,6 +343,7 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.cannot_use",
 					"wg.battle.disabled",
 					"wg.battle.is_disabled",
+					"wg.battle.heal_move_blocked",
 				]
 			)
 		):
