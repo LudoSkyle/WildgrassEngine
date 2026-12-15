@@ -79,6 +79,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"cantflee": preload("res://addons/wildgrass/battle/procedures/cant_flee.gd"),
 	&"smack_down": preload("res://addons/wildgrass/battle/procedures/smack_down.gd"),
 	&"foresight": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
+	&"disable": preload("res://addons/wildgrass/battle/procedures/disable.gd"),
 	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
 	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),
 	&"ally_switch": preload("res://addons/wildgrass/battle/procedures/ally_switch.gd"),

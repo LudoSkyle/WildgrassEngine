@@ -45,6 +45,8 @@ var forget_text := "wg.teach.forget"
 var forgot_text := "wg.teach.forgot"
 var give_up_text := "wg.teach.give_up"
 var did_not_text := "wg.teach.did_not"
+## Said as a Pokémon is traded with someone's: `{given}`, `{received}`.
+var traded_text := "wg.party.traded"
 ## What it says and plays as a Pokémon grows, evolves or learns, and the
 ## bag an item is used from: given by the engine.
 var dialogue: WgDialogueService
@@ -438,6 +440,35 @@ func add(pokemon: WgPokemon) -> bool:
 	_count_egg(pokemon)
 	changed.emit()
 	return true
+
+
+## Trades the party's Pokémon at `index` for `received`, as the reference's
+## trade with someone (a coroutine): `received` takes its place, bound, the
+## Pokédex told (seen and caught, no catch counted), `traded_text` said; then
+## `received` evolves if a trade makes it (`trade`, else `trade_with` the
+## species given), the evolution not to be cancelled. The Pokémon given, now
+## out of the party; null, nothing done, with none at `index` or `received`
+## in the party already.
+func trade(index: int, received: WgPokemon) -> WgPokemon:
+	var given := at(index)
+	if given == null or received == null or _pokemon.has(received):
+		return null
+	_pokemon[index] = received
+	_maker.bind(received)
+	received.fetch_picture(&"icon", fetch)
+	_pokedex.catch(received.species, received.form)
+	changed.emit()
+	await _say(
+		dialogue,
+		traded_text,
+		{"given": _label(given.display_name()), "received": _label(received.display_name())}
+	)
+	var evolution := evolution_of(received, &"trade")
+	if evolution.is_empty():
+		evolution = evolution_of(received, &"trade_with", given.species)
+	if not evolution.is_empty():
+		await evolve(received, evolution, true)
+	return given
 
 
 ## A Pokémon received has somewhere to go: the party has room, or a box.

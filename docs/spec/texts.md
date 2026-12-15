@@ -647,6 +647,7 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 |---|---|---|
 | `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
 | `wg.party.grew_by_experience` | {pokemon} grew to Lv. {level}! | `100018:62` |
+| `wg.party.traded` | {given} is being traded with {received}! | — |
 | `wg.level_up.hp` | MAX HP | `100022:121` |
 | `wg.level_up.attack` | ATTACK | `100022:122` |
 | `wg.level_up.defense` | DEFENSE | `100022:123` |
@@ -888,7 +889,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hurt_by_item` | {pokemon} is hurt by its {item}! (Life Orb) | `100019:1044` |
 | `wg.battle.rocky_helmet` | {pokemon} was hurt by the Rocky Helmet! | `100019:424` |
 | `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
-| `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body) | `100019:592` |
+| `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body, Disable) | `100019:592` |
 | `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |
 | `wg.battle.disable_ended` | {pokemon}’s move is no longer disabled! | `100019:598` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
