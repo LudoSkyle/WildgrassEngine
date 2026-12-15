@@ -308,7 +308,7 @@ func restore(saved: Dictionary) -> void:
 	follow_chosen = bool(saved.get("chosen_only", false))
 	var party: WgPartyService = _party.get_ref() if _party != null else null
 	var place := int(saved.get("chosen", -1))
-	chosen = party.at(place) if party != null and place >= 0 and place < party.size() else null
+	chosen = party.at(place) if party != null else null
 	follow_party = bool(saved.get("party", false))
 	var found: Variant = saved.get("pokemon")
 	if found is Dictionary and not follow_party:

@@ -291,6 +291,21 @@ func test_the_party_s_first_count_alive_follow_in_its_order() -> void:
 	assert_object(_world.followers.at(-1)).is_null()
 	_world.followers.pokemon_count = 9
 	assert_array(_shown()).is_equal([first, second, third])
+	# The same look, another Pokémon: it follows in its place.
+	var twin := _member()
+	_world.party.put(0, twin)
+	twin.gender = first.gender
+	twin.set_shiny(first.is_shiny())
+	_world.party.swap(0, 0)
+	assert_object(_shown()[0]).is_same(twin)
+	_world.party.put(0, first)
+	# Its species changed (an evolution): made again, here with no picture.
+	first.species = &"ghost"
+	_world.party.swap(0, 0)
+	assert_array(_shown()).is_empty()
+	first.species = &"vulpix"
+	_world.party.swap(0, 0)
+	assert_array(_shown()).is_equal([first, second, third])
 	# Better than the reference: a fainted lead does not hide the line.
 	first.set_hp(0)
 	_world.party.swap(0, 0)

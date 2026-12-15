@@ -148,9 +148,15 @@ func test_with_variable_21_the_player_s_route_moves_that_follower_instead() -> v
 	assert_bool(second.visible).is_true()
 	_world.story.set_value(&"variable_21", 0)
 	assert_object(_world.events.character(-1, null)).is_same(_world.player)
+	_world.story.set_value(&"variable_21", 2)
+	_binding.release()
+	assert_object(_world.events.character(-1, null)).is_same(_world.player)
+	_binding = StudioFollowers.new(_world.services)
 
 
 func test_the_follow_me_words_read_who_follows_as_studio_s_pokemon() -> void:
+	_world.story.set_value(&"variable_19", 1)
+	assert_bool(_world.holds("follow_me.player_pokemon_entities().size() == 1", null)).is_true()
 	_world.story.set_value(&"variable_19", 2)
 	assert_bool(_world.holds("follow_me.in_lets_go_mode()", null)).is_false()
 	# One list's scripts share their memory, as map 015's do.
@@ -216,6 +222,10 @@ func test_gp_follower_is_who_the_player_leads_else_the_line_s_first() -> void:
 	assert_bool(_world.holds("gp.follower.walker == ge(16).walker", null)).is_false()
 	assert_object(_follower_of(_world.player)).is_same(_world.followers.at(0))
 	assert_object(_world.followers.at(0).leader).is_same(_world.player)
+	# The line turned off for a scene: the player leads no one either.
+	await _world.run_script("gp.set_follower(get_character(0))", event)
+	await _world.run_script("follow_me.smart_disable()")
+	assert_object(_world.walkers.led_by(_world.player)).is_null()
 
 
 ## The walker following `leader`, as Studio's `follower` sees it.

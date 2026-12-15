@@ -114,10 +114,9 @@ func _on_story_changed(value_name: StringName) -> void:
 func _command_player(player: WgWalker, _event: WgEvent) -> WgWalker:
 	var story: WgStoryService = _story.get_ref()
 	var followers: WgFollowersService = _followers.get_ref()
-	var selected := int(story.value(SELECTED)) if story != null else 0
-	if selected <= 0 or followers == null:
+	if story == null or followers == null:
 		return player
-	var found := followers.at(selected - 1)
+	var found := followers.at(int(story.value(SELECTED)) - 1)
 	return found if found != null else player
 
 
