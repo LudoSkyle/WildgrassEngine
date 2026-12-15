@@ -172,8 +172,11 @@ func test_forced_always_or_never_and_a_jump_counts_no_step() -> void:
 	_world.walkers.encounter_at(_player, false)
 	assert_int(_met.size()).is_equal(1)
 	_node.steps = 30
+	# A drawn count above 1: the steps after count down without reaching 0.
+	_world.encounters.seed(7)
 	_world.encounters.redraw()
 	var left := _world.encounters.countdown(&"grass")
+	assert_int(left).is_greater(1)
 	_player.place_at(Vector2i(8, 5))
 	_step(Vector2i.DOWN)
 	assert_array([_player.cell, _world.encounters.countdown(&"grass")]).is_equal(
@@ -215,8 +218,11 @@ func test_none_comes_out_while_the_map_changes() -> void:
 
 func test_a_slide_on_ice_counts_no_step() -> void:
 	_node.steps = 30
+	# A drawn count above 1: the step after the slide does not reach 0.
+	_world.encounters.seed(7)
 	_world.encounters.redraw()
 	var left := _world.encounters.countdown(&"grass")
+	assert_int(left).is_greater(1)
 	_player.place_at(Vector2i(2, 7))
 	_player.step(Vector2i.RIGHT)
 	_player.advance(3.0)
