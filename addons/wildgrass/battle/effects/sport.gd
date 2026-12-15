@@ -13,7 +13,7 @@ const ENDED: Dictionary[StringName, String] = {
 ## The type of the moves it weakens.
 var type: StringName = &""
 
-var _factor := 0.5
+var _factor := 1.0 / 3.0
 
 
 func _init(battle: WgBattle, sport: StringName, weakened: StringName) -> void:

@@ -166,14 +166,14 @@ func test_each_terrain_strengthens_its_type_for_a_grounded_user_by_the_config() 
 			assert_float(
 				terrain.mod1_multiplier(battle.sides[0][0], battle.sides[1][0], move, false)
 			)
-			. is_equal(1.5)
+			. is_equal(1.3)
 		)
-		battle.config.terrain_boost = 1.3
+		battle.config.terrain_boost = 1.5
 		(
 			assert_float(
 				terrain.mod1_multiplier(battle.sides[0][0], battle.sides[1][0], move, false)
 			)
-			. is_equal(1.3)
+			. is_equal(1.5)
 		)
 		# A user off the ground: nothing.
 		battle.sides[0][0].ability = &"levitate"
@@ -183,7 +183,7 @@ func test_each_terrain_strengthens_its_type_for_a_grounded_user_by_the_config() 
 			)
 			. is_equal(1.0)
 		)
-		battle.config.terrain_boost = 1.5
+		battle.config.terrain_boost = 1.3
 
 
 func test_misty_halves_dragon_moves_and_grassy_earthquake_against_the_grounded() -> void:

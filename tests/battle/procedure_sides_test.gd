@@ -446,4 +446,4 @@ func test_the_config_s_side_numbers_are_checked() -> void:
 	assert_float(config.wall_factor).is_equal(0.5)
 	assert_float(config.double_wall_factor).is_equal_approx(2.0 / 3.0, 0.0001)
 	assert_int(config.sport_turns).is_equal(5)
-	assert_float(config.sport_factor).is_equal(0.5)
+	assert_float(config.sport_factor).is_equal_approx(1.0 / 3.0, 0.0001)

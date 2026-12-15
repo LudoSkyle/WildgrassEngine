@@ -384,6 +384,12 @@ const _SKY_REACHING: Array[String] = [
 	"phantom_force": [],
 	"shadow_force": [],
 }
+## The moves only a species may use, else "But it failed!", as the main
+## games: a move's id -> its species' id, `/` and a form to ask for one
+## (Dark Void, Darkrai's; Hyperspace Fury, Hoopa Unbound's).
+@export var one_species_moves: Dictionary[String, String] = {
+	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1"
+}
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake underground, Gust and
 ## Twister in the air, Surf and Whirlpool underwater.
@@ -436,16 +442,16 @@ const _SKY_REACHING: Array[String] = [
 ## are raised; with a Light Clay held, `light_clay_turns`.
 @export var wall_turns := 5
 @export var light_clay_turns := 8
-## The damage on a side behind a wall, times this (the reference: 0.5 in
-## a single battle and a triple); in a double battle, times
-## `double_wall_factor` (the reference: 2/3).
+## The damage on a side behind a wall, times this (0.5) in a single
+## battle; in a double battle, and behind Reflect or Light Screen in a
+## triple as the main games, times `double_wall_factor` (2/3).
 @export var wall_factor := 0.5
 @export var double_wall_factor := 2.0 / 3.0
 ## Mud Sport and Water Sport: their turns, counting the turn they are
-## used, and the power of the moves they weaken, times this (the
-## reference: 0.5; the main games: 1/3).
+## used, and the power of the moves they weaken, times this (the main
+## games: 1/3; the reference: 0.5).
 @export var sport_turns := 5
-@export var sport_factor := 0.5
+@export var sport_factor := 1.0 / 3.0
 ## The weather's turns, counting the turn it starts; with its rock held
 ## (Damp Rock…), `weather_rock_turns`.
 @export var weather_turns := 5
@@ -455,8 +461,8 @@ const _SKY_REACHING: Array[String] = [
 @export var terrain_turns := 5
 @export var terrain_extender_turns := 8
 ## A terrain's moves (Electric on electric terrain…) of a grounded user,
-## times this (the reference: 1.5; the main games: 1.3).
-@export var terrain_boost := 1.5
+## times this (the main games: 1.3; the reference: 1.5).
+@export var terrain_boost := 1.3
 ## Moonlight and its kind give back this part of the max HP (x / y), with
 ## no weather, in harsh sunlight, in another weather.
 @export var heal_weather_part := Vector2i(1, 2)
@@ -706,8 +712,8 @@ func _validate() -> PackedStringArray:
 		problems.append("sport_turns must be 1 or more, got %d; using 5" % sport_turns)
 		sport_turns = 5
 	if sport_factor < 0.0 or sport_factor > 1.0:
-		problems.append("sport_factor must be from 0 to 1, got %s; using 0.5" % sport_factor)
-		sport_factor = 0.5
+		problems.append("sport_factor must be from 0 to 1, got %s; using 1/3" % sport_factor)
+		sport_factor = 1.0 / 3.0
 	for turns: Array in [
 		["weather_turns", 5],
 		["weather_rock_turns", 8],

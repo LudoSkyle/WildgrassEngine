@@ -77,7 +77,7 @@ static func _lost(events: Array[WgBattleEvent], battler: WgBattler) -> Array[int
 # --- The Pledges --------------------------------------------------------------
 
 
-func test_two_pledges_join_the_first_waits_the_second_hits_with_160() -> void:
+func test_two_pledges_join_the_first_waits_the_second_hits_with_150() -> void:
 	var battle := _double(
 		[&"plainmon", &"crowmon"], [[&"fire_pledge", &"splash"], [&"water_pledge", &"splash"]]
 	)
@@ -108,7 +108,7 @@ func test_two_pledges_join_the_first_waits_the_second_hits_with_160() -> void:
 	var target := battle.active(1, 0)
 	var joined := _world.moves.find(second.moves[0].move)
 	assert_array(_lost(events, target)).is_equal(
-		[battle.damage(second, target, joined, false, 160)]
+		[battle.damage(second, target, joined, false, 150)]
 	)
 	assert_object(BattleStatuses.side_effect(battle, 0, &"rainbow")).is_not_null()
 	# Its power its own again, the AI weighing it.
@@ -166,11 +166,11 @@ func test_grass_and_water_leave_a_swamp_its_side_s_speed_a_quarter() -> void:
 	assert_int(own_speed).is_equal(speed)
 
 
-func test_a_rainbow_makes_added_effects_twice_as_likely_but_a_flinch() -> void:
+func test_a_rainbow_makes_added_effects_twice_as_likely_a_flinch_too() -> void:
 	var rainbow := PledgeField.new(&"rainbow", 0)
 	var moves := _world.moves
 	assert_float(rainbow.effect_chance_modifier(moves.find(&"ember"))).is_equal(2.0)
-	assert_float(rainbow.effect_chance_modifier(moves.find(&"bite"))).is_equal(1.0)
+	assert_float(rainbow.effect_chance_modifier(moves.find(&"bite"))).is_equal(2.0)
 	var swamp := PledgeField.new(&"swamp", 0)
 	assert_float(swamp.effect_chance_modifier(moves.find(&"ember"))).is_equal(1.0)
 	assert_float(rainbow.stat_modifier(&"speed")).is_equal(1.0)

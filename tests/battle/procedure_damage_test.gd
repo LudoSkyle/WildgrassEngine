@@ -346,10 +346,11 @@ func test_flail_s_power_grows_as_its_user_s_hp_falls() -> void:
 	var own: WgBattler = battle.sides[0][0]
 	own.max_hp = 100
 	var powers := []
-	for hp: int in [71, 70, 36, 35, 21, 20, 11, 10, 5, 4, 1]:
+	for hp: int in [71, 69, 68, 36, 35, 21, 20, 11, 10, 5, 4, 1]:
 		own.hp = hp
 		powers.append(_power(battle, &"flail"))
-	assert_array(powers).is_equal([20, 40, 40, 80, 80, 100, 100, 150, 150, 200, 200])
+	# By 48ths: 33 and more, 17, 10, 5, 2.
+	assert_array(powers).is_equal([20, 20, 40, 40, 80, 80, 100, 100, 150, 150, 200, 200])
 
 
 func test_eruption_s_power_follows_its_user_s_hp_at_least_1() -> void:
