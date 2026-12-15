@@ -10,16 +10,25 @@ const ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 
 var _world: World
 var _screen: Screen
+## The engine's own view's layers, out of the picture's group while a test
+## runs: only the test's view draws the picture.
+var _engine_layers: Array[Node] = []
 
 
 func before_test() -> void:
 	_world = World.new(self)
 	_screen = Screen.new(_world.logger, _world.config)
+	_engine_layers = get_tree().get_nodes_in_group(ScreenView.IN_PICTURE)
+	for layer in _engine_layers:
+		layer.remove_from_group(ScreenView.IN_PICTURE)
 
 
 func after_test() -> void:
 	_world.root.free()
 	_world.cleanup()
+	for layer in _engine_layers:
+		if is_instance_valid(layer):
+			layer.add_to_group(ScreenView.IN_PICTURE)
 
 
 ## A `width` × `height` picture, its left half red, its right half blue.
@@ -85,6 +94,44 @@ func test_the_map_is_drawn_off_screen_by_a_viewport_of_the_window_s_world_and_vi
 	assert_that(picture.get_size()).is_equal(Vector2i(8, 4))
 	await get_tree().process_frame
 	assert_object(view.get_node_or_null("MapPicture")).is_null()
+
+
+func test_a_layer_of_the_group_drawn_by_the_window_is_in_the_picture_another_is_not() -> void:
+	var view := _view()
+	var lights := CanvasLayer.new()
+	lights.name = "Lights"
+	lights.layer = 15
+	lights.add_to_group(ScreenView.IN_PICTURE)
+	_world.root.add_child(lights)
+	var screens := CanvasLayer.new()
+	screens.name = "Screens"
+	_world.root.add_child(screens)
+	var other := SubViewport.new()
+	var elsewhere := CanvasLayer.new()
+	elsewhere.name = "Elsewhere"
+	elsewhere.add_to_group(ScreenView.IN_PICTURE)
+	other.add_child(elsewhere)
+	_world.root.add_child(other)
+	var not_a_layer := Node2D.new()
+	not_a_layer.add_to_group(ScreenView.IN_PICTURE)
+	_world.root.add_child(not_a_layer)
+	var held: Array = []
+	view.read_picture = func(rig: SubViewport) -> Image:
+		held.append(rig.get_children().map(func(layer: CanvasLayer) -> String: return layer.name))
+		if held.size() == 1:
+			held.append(await _screen.picture_of_map(1) != null)
+		return _halves(4, 2)
+	await _screen.picture_of_map(1)
+	(
+		assert_array(held)
+		. is_equal(
+			[
+				["Tone", "Pictures", "Flash", "Lights"],
+				["Tone", "Pictures", "Flash", "Lights"],
+				true,
+			]
+		)
+	)
 
 
 func test_the_screens_show_on_every_frame_while_the_picture_is_taken() -> void:
