@@ -142,11 +142,14 @@ const TERRAIN_SET := "terrain_%d"
 ## ground, as at a bridge's end.
 const HEIGHT_0 := 424
 const HEIGHT_6 := 430
+## The ground's particles a tag decides even unset (`decides`).
+const GROUND_DATA: Array[String] = ["step_particle", "step_print", "landing_particle"]
 ## The engine's level of a bridge's deck.
 const DECK := 1
 ## The data layers the TileSet carries, and their type.
 const DATA: Dictionary[String, int] = {
 	"covers": TYPE_BOOL,
+	"decides": TYPE_PACKED_STRING_ARRAY,
 	"ice": TYPE_BOOL,
 	"jump": TYPE_VECTOR2I,
 	"encounter": TYPE_STRING,
@@ -181,6 +184,10 @@ static func write_tags(source: TileSetAtlasSource) -> void:
 		var data := _tile(source, index)
 		if tag == TAG_BASE:
 			data.set_custom_data("covers", true)
+		else:
+			# The topmost tag shows the particles, as the reference's: a
+			# bridge's none over the pond's, its water still below.
+			data.set_custom_data("decides", PackedStringArray(GROUND_DATA))
 		if TAG_NAMES.has(tag):
 			data.set_custom_data("system_tag", TAG_NAMES[tag])
 		# Every tag names its terrain: the topmost decides, as the reference's.

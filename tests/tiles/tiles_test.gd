@@ -338,6 +338,15 @@ func test_a_tile_above_leaving_a_text_unset_lets_the_one_below_answer() -> void:
 	assert_that(_tiles.data(Vector2i(1, 1), &"encounter")).is_equal("")
 
 
+func test_a_tile_deciding_a_data_unset_hides_the_ones_below_for_it_only() -> void:
+	var map := _map()
+	T.layer(map, _set, {Vector2i(1, 1): T.WAVES}, -2)
+	T.layer(map, _set, {Vector2i(1, 1): T.PLANKS}, -1)
+	assert_that(_tiles.data(Vector2i(1, 1), &"step_particle")).is_equal(PackedStringArray())
+	assert_that(_tiles.data(Vector2i(1, 1), &"landing_particle")).is_equal("")
+	assert_that(_tiles.data(Vector2i(1, 1), &"water")).is_equal(true)
+
+
 func test_the_top_is_the_highest_effective_z_index_then_the_last_in_the_tree() -> void:
 	var map := _map()
 	var under := Node2D.new()

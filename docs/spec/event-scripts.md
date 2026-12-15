@@ -598,7 +598,8 @@ names the default set, `terrain_N`.
 - **Given** Studio's tags, **when** imported, **then** the puddle's tile
   names `puddle`, the sand's names `sand_d` to `sand_u` as a print, the
   sea's lands in `water_dust`, and a cell of terrain tag 3 names the set
-  `terrain_3`.
+  `terrain_3`; every tag but none decides its ground's particles, so a
+  bridge over the pond shows none.
 - **Given** Studio's particle 1, **when** imported, **then** it is
   `grass.tres`; a numbered one it does not name is reported.
 - **Given** a particle's `set_z` -1, **when** imported, **then** its

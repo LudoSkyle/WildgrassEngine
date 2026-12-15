@@ -5,8 +5,8 @@
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
 ## hole, hop, step_print (bool), floor (int), jump, current, slope, cracks_to,
 ## rail (Vector2i), message (String), encounter (String), encounter_area
-## (int), water_event, landing_particle, particles (String), step_particle
-## (PackedStringArray).
+## (int), water_event, landing_particle, particles (String), step_particle,
+## decides (PackedStringArray).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
@@ -72,6 +72,8 @@ const SNOW := Vector2i(4, 4)
 const MIRE := Vector2i(5, 4)
 ## Water rippling under a swimmer, its landings splashing.
 const WAVES := Vector2i(6, 4)
+## A deck deciding its particles: none, over what lies below.
+const PLANKS := Vector2i(7, 4)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -115,7 +117,8 @@ static func tile_set(size := 16) -> TileSet:
 		["step_particle", TYPE_PACKED_STRING_ARRAY],
 		["step_print", TYPE_BOOL],
 		["landing_particle", TYPE_STRING],
-		["particles", TYPE_STRING]
+		["particles", TYPE_STRING],
+		["decides", TYPE_PACKED_STRING_ARRAY]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -163,7 +166,8 @@ static func tile_set(size := 16) -> TileSet:
 		PUDDLE,
 		SNOW,
 		MIRE,
-		WAVES
+		WAVES,
+		PLANKS
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -256,6 +260,7 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, WAVES, "water", true)
 	_data(source, WAVES, "step_particle", PackedStringArray(["ripple"]))
 	_data(source, WAVES, "landing_particle", "water_dust")
+	_data(source, PLANKS, "decides", PackedStringArray(["step_particle", "landing_particle"]))
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
 	# A rustling state that says it rustles too: a tuft rustling is not started again.

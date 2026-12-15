@@ -774,6 +774,16 @@ func test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set() -> vo
 		. is_equal(["water_dust", "water_dust", "water_dust", "", ""])
 	)
 	assert_str(_world.tiles.data(Vector2i(2, 2), &"particles")).is_equal("terrain_3")
+	# Every tag but none decides them, its own unset over a lower tag's.
+	(
+		assert_array(
+			[
+				Array(_tag_data(tags, 405).get_custom_data("decides")),
+				Array(_tag_data(tags, 384).get_custom_data("decides"))
+			]
+		)
+		. is_equal([["step_particle", "step_print", "landing_particle"], []])
+	)
 
 
 func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() -> void:

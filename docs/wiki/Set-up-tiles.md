@@ -50,6 +50,7 @@ A bridge's deck is level 1:
 | `floor` | int | the level of the deck the tile carries | this page |
 | `ramp` | bool | a bridge's ramp or stairs, to its `floor` | this page |
 | `covers` | bool | hides the data of every tile below it (a jetty over the sea is no water) | this page |
+| `decides` | PackedStringArray | the data it answers for even left unset, hiding the tiles below for those only (Studio's tags decide their ground's particles: a bridge shows none over the pond, its water still below) | this page |
 | `jump` | Vector2i | a ledge, jumped in this direction | [Make the player walk](Make-the-player-walk) |
 | `ice` | bool | a step onto it slides on | [Make the player walk](Make-the-player-walk) |
 | `water` | bool | water: only a swimmer steps onto it, and never off it | [Surf and ride a bike](Surf-and-ride-a-bike) |
