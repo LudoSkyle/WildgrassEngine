@@ -626,6 +626,10 @@ bike, the snow's a print too, the
   draws under the tiles and switch 51 turns them off.
 - **Given** variable 9 at 1, **when** the Studio layer is installed,
   **then** the default set is `terrain_1`.
+- **Given** a game's `particles.json` and `reflections.json` with fields of
+  their own, **when** its maps are imported, **then** each keeps them and
+  gets the layer's: variable 9 names the set, the reflections draw under
+  the tiles, off by switch 51; an imported game runs without the layer.
 
 Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`,
@@ -633,6 +637,7 @@ Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and
 `tests/studio/events_test.gd::test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground`,
 `tests/studio/events_test.gd::test_only_an_event_named_with_reflection_on_shows_its_reflection`,
 `tests/studio/surfing_test.gd::test_studio_s_reflections_are_under_the_tiles_off_by_switch_51`,
+`tests/studio/maps_data_test.gd::test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept`,
 `tests/studio/particles_test.gd::test_the_grass_s_numbered_particles_are_written_by_its_tags_names`,
 `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`

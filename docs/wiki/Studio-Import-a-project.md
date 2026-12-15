@@ -104,6 +104,8 @@ Rules:
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
 | `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `config/particles.json` | the set of particles named by variable 9, `terrain_N` ([Show an emotion](Show-an-emotion)) |
+| `config/reflections.json` | the reflections drawn under the tiles, off on the maps entered while switch 51 is on ([Add life to a map](Add-life-to-a-map)) |
 | `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
 | `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
 | `config/berries.json` | the berry trees' sheets |

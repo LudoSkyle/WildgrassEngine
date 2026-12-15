@@ -186,6 +186,26 @@ func test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept() -> vo
 	)
 
 
+# An imported game's particles take their set from variable 9, and its
+# reflections are the reference's, as the Studio layer gives them.
+func test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/particles.json", {"set_format": "mine_%d"})
+	_world.sandbox.write_json("config/reflections.json", {"tint": "#102030"})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_particles_config(configs)).is_equal(
+		configs + "/particles.json"
+	)
+	assert_str(_importer.configs.write_reflections(configs)).is_equal(configs + "/reflections.json")
+	(
+		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/particles.json")))
+		. is_equal({"set_value": "variable_9", "set_format": "terrain_%d"})
+	)
+	(
+		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/reflections.json")))
+		. is_equal({"tint": "#102030", "style": "under_tiles", "off_condition": "switch_51"})
+	)
+
+
 # An imported game's Pokédex lists the species seen and shows in the menu
 # while the reference's switch 100 is on.
 func test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept() -> void:
