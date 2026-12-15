@@ -77,8 +77,9 @@ const TIME_SLACK := 0.000001
 @export var fallen_text := "wg.mining.fallen"
 ## An item given: `{item}`, its name.
 @export var obtained_text := "wg.mining.obtained"
-## Each tool's name, the theme's look writing it: `wg.mining.<tool>`.
-@export var tool_text := "wg.mining.%s"
+## The start of each tool's name, the theme's look writing it: its key
+## `wg.mining.<tool>`.
+@export var tool_text := "wg.mining."
 
 var grid: WgMiningGrid
 var mining: WgMiningService
@@ -299,7 +300,9 @@ func _draw() -> void:
 	draw_rect(Rect2(4, 8, 200, 12), Color.WHITE, false)
 	var at := Vector2(wall_at.x + grid.width * cell_size + 8, wall_at.y + 16)
 	for each in tools:
-		var shown := services.texts.label(tool_text % each) if services.texts != null else str(each)
+		var shown := (
+			services.texts.label(tool_text + str(each)) if services.texts != null else str(each)
+		)
 		var mark := "> " if each == tool else "  "
 		draw_string(font, at, mark + shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		at.y += 20

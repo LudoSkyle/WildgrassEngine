@@ -5,12 +5,14 @@ extends GdUnitTestSuite
 # the modes as Studio's scripts read and set them.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
 var _world: World
 
 
 func before_test() -> void:
+	StudioWords.add()
 	_world = World.new(self)
 	var kit := WgItem.new()
 	kit.id = &"explorer_kit"
@@ -20,6 +22,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	StudioWords.remove()
 	_world.root.free()
 	_world.cleanup()
 

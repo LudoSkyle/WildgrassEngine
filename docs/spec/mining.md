@@ -188,13 +188,16 @@ before its end.
 
 Tests: `tests/mining/mining_screen_test.gd::test_the_arrows_move_the_cursor_from_the_wall_s_middle_held_at_its_edges`
 
+The engine's look draws an 18 × 18 frame, white edged with black, a pixel
+out of the cell all round, as the reference places its cursor.
+
 Why: the reference starts with the mouse and shows its keys' cursor only
 after a first key; the engine has no mouse on any screen, so the cursor
 is there from the start. Chosen by Ludovic, 2026-12-15.
 
-Why: a departure for now: the reference draws its keys' cursor with an
-image the engine does not have yet; the engine draws an 18 × 18 frame,
-white edged with black, around the cell, until that image is known.
+Why: Better than the reference: with no image the reference shows no
+cursor, and with no mouse the grid could not be read; the engine draws
+its frame. Chosen by Ludovic, 2026-12-15.
 
 ### MIN-016 The view key takes the next tool, round, the dynamite once unlocked
 

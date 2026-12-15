@@ -180,3 +180,15 @@ msgstr ": Cancel"
 
 msgid "wg.pc.key_move"
 msgstr ": Move"
+
+msgid "wg.mining.ask_wall"
+msgstr "The wall is bulging slightly. Try digging into it?"
+
+msgid "wg.mining.wall"
+msgstr "The wall is bulging slightly."
+
+msgid "wg.mining.ask_rock"
+msgstr "It seems the rock could be mined. Try mining into it?"
+
+msgid "wg.mining.rock"
+msgstr "It seems the rock could be mined."

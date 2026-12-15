@@ -80,6 +80,17 @@ func test_a_patch_spreads_from_its_cell_its_neighbours_taken_less_often_ring_aft
 		sixes += 1 if layer == 6 else 0
 	assert_int(sixes).is_greater(1)
 	assert_bool(grid.layers.has(0)).is_false()
+	# Less often each ring: a patch stays small. Its 6 laid one patch in six,
+	# it never covers half the wall; a patch taking every ring would.
+	for seed_value in 6:
+		var wide := _config()
+		wide.layers.assign([6, 4, 4, 4, 4, 4])
+		var walled := _grid(wide, seed_value)
+		walled.build(wide, [], 0, false)
+		var covered := 0
+		for layer in walled.layers:
+			covered += 1 if layer == 6 else 0
+		assert_int(covered).is_less(104)
 
 
 func test_items_are_drawn_by_chance_none_twice_but_one_that_repeats() -> void:
