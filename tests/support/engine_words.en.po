@@ -261,6 +261,60 @@ msgstr " up to level {level}"
 msgid "wg.quests.goal.max_level"
 msgstr " of level {level} at most"
 
+msgid "wg.mining.ask_wall"
+msgstr "The wall is bulging slightly. Try digging into it?"
+
+msgid "wg.mining.wall"
+msgstr "The wall is bulging slightly."
+
+msgid "wg.mining.ask_rock"
+msgstr "It seems the rock could be mined. Try mining into it?"
+
+msgid "wg.mining.rock"
+msgstr "It seems the rock could be mined."
+
+msgid "wg.mining.ping"
+msgstr "Something pinged in the wall! {count} confirmed!"
+
+msgid "wg.mining.kit"
+msgstr "Oh? There is a message hidden in the Explorer Kit."
+
+msgid "wg.mining.kit_motto"
+msgstr "\"To exhume treasures!\""
+
+msgid "wg.mining.kit_tools"
+msgstr "I placed a pickaxe and a mace in your Explorer Kit!"
+
+msgid "wg.mining.kit_dynamite"
+msgstr "I placed a pickaxe, a mace and some dynamites in your Explorer Kit!"
+
+msgid "wg.mining.kit_use"
+msgstr "Using those, you can touch the walls to dig up various items!"
+
+msgid "wg.mining.kit_hurry"
+msgstr "Try to dig up everything before the wall collapses!"
+
+msgid "wg.mining.kit_luck"
+msgstr "You can do it! Good luck youth!"
+
+msgid "wg.mining.fallen"
+msgstr "The wall has collapsed!"
+
+msgid "wg.mining.dug_out"
+msgstr "Everything has been dug up!"
+
+msgid "wg.mining.obtained"
+msgstr "You obtain the item {item}."
+
+msgid "wg.mining.pickaxe"
+msgstr "Pickaxe"
+
+msgid "wg.mining.mace"
+msgstr "Mace"
+
+msgid "wg.mining.dynamite"
+msgstr "Dynamite"
+
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 
