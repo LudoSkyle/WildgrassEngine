@@ -190,3 +190,15 @@ func test_a_wrong_set_is_corrected() -> void:
 	assert_that(settings.tone_sets["loud"]["tones"]).is_equal([[0.0, Vector4(255, -255, 0, 255)]])
 	assert_that(settings.tone_sets["loud"]["keys"]).is_equal([[0.0, "day"]])
 	assert_str(settings.tone_set).is_empty()
+
+
+func test_a_tone_asked_at_once_shows_without_changing_over_time() -> void:
+	var daytime := _world.daytime
+	_outside()
+	daytime.tone_set = &"steps"
+	daytime.forced_hour = 6.0
+	daytime.advance(0.0)
+	daytime.forced_hour = 7.0
+	daytime.tone_at_once = true
+	daytime.advance(0.0)
+	assert_that(daytime.map_tone()).is_equal(Vector4(17, -17, -34, 0))

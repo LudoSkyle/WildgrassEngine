@@ -6,6 +6,9 @@ extends RefCounted
 
 ## The hour crossed a mark of another moment.
 signal moment_changed(old: StringName, new: StringName)
+## The clock's minute of the day, 0 to 1439, is another: the game's own time
+## or the player's clock went on, or the clock was set (`set_clock`).
+signal clock_minute_changed(minute: int)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -17,6 +20,8 @@ const LIGHT_GLOBAL := &"night_light"
 ## How long a set's tone takes to change at a mark, as the reference: 20
 ## ticks.
 const TONE_SECONDS := 20.0 / 60.0
+## What a minute counted in floats may lack and still be whole.
+const MINUTE_SLACK := 0.000001
 
 ## The story whose flags say the moment (`moment_flags`), given by the
 ## engine.
@@ -30,6 +35,27 @@ var story: WgStoryService:
 var forced_hour := -1.0
 ## Minutes that win over `minutes()`; -1: none. Not saved: tests, debug.
 var forced_minutes := -1.0
+## The game's own time stands still while true; the player's clock goes
+## on. Kept in the save.
+var paused := false
+## Where the hour comes from now: `real`, the player's clock, or `game`, an
+## hour of the game's own; the config's `source` until set. Set while the
+## game runs, it is kept in the save: `minutes()` goes on from where it
+## was, never going back, and the game's own clock goes on from the hour
+## the player's clock showed. Another value is refused, logged.
+var source: String:
+	get:
+		return _source if not _source.is_empty() else config().source
+	set(value):
+		_set_source(value)
+## The clock's minute of the day, 0 to 1439: 1110 at half past six in the
+## evening.
+var clock_minute: int:
+	get:
+		return _minute_of_day()
+## The next tone of the screen shows at once, not over `TONE_SECONDS`: set
+## after the clock was set; on another map, a new game or a game loaded.
+var tone_at_once := true
 ## How much of the tint and light show, 0 to 1: a scene's tone of the screen
 ## replaces them while it lasts (`Wildgrass.screen`).
 var tint_share := 1.0
@@ -52,6 +78,15 @@ var _flagged: StringName = &""
 var _config: _ConfigRegistry
 ## The game's own time, in minutes since day 0 at midnight.
 var _minutes := -1.0
+## The source set while the game runs (`source`); empty: the config's.
+var _source := ""
+## Minutes added to the game's own time for its clock (`set_clock`).
+var _clock_shift := 0.0
+## Minutes added to the player's clock's for `minutes()`, which so never goes
+## back once the source changed.
+var _real_shift := 0.0
+## The clock's minute of the day last told; -1: none yet.
+var _clock_minute := -1
 var _moment: StringName = &""
 var _maps: WgMapsService
 ## The tone shown, the one it goes from and to, the seconds left to get
@@ -61,7 +96,6 @@ var _tone_from := Vector4.ZERO
 var _tone_to := Vector4.ZERO
 var _tone_left := 0.0
 var _toned_map: WgMap
-var _tone_at_once := true
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, hooks: _Hooks) -> void:
@@ -74,12 +108,38 @@ func config() -> WgDaytimeConfig:
 	return _config.get_config(&"daytime") as WgDaytimeConfig
 
 
+## Takes the hour from `new_source` (see `source`).
+func _set_source(new_source: String) -> void:
+	if new_source not in ["real", "game"]:
+		log.error(&"daytime", "no clock source %s: real or game" % new_source)
+		return
+	if new_source != source:
+		var before := minutes()
+		if new_source == "game":
+			var shown := hour()
+			_minutes = before
+			_clock_shift = fposmod(shown * 60.0 - before, 1440.0)
+		else:
+			_real_shift = before - Time.get_unix_time_from_system() / 60.0
+	_source = new_source
+
+
+## The game's own clock shows hour `at`, 0 to 24, from now and goes on from
+## there, the next time it shows it; `minutes()` goes on as it was. With the
+## player's clock, nothing: logged.
+func set_clock(at: float) -> void:
+	if source != "game":
+		log.warn(&"daytime", "set_clock: the hour is the player's clock")
+		return
+	_clock_shift = fposmod(at * 60.0 - _game_minutes(), 1440.0)
+
+
 ## The hour, 0 to 24: 18.5 at half past six.
 func hour() -> float:
 	if forced_hour >= 0.0:
 		return fmod(forced_hour, 24.0)
-	if config().source == "game":
-		return fmod(_game_minutes() / 60.0, 24.0)
+	if source == "game":
+		return fmod(_clock_minutes() / 60.0, 24.0)
 	var now := Time.get_time_dict_from_system()
 	return now["hour"] + now["minute"] / 60.0 + now["second"] / 3600.0
 
@@ -91,16 +151,16 @@ func hour() -> float:
 func minutes() -> float:
 	if forced_minutes >= 0.0:
 		return forced_minutes
-	if config().source == "game":
+	if source == "game":
 		return _game_minutes()
-	return Time.get_unix_time_from_system() / 60.0
+	return Time.get_unix_time_from_system() / 60.0 + _real_shift
 
 
 ## The days gone by since the game started (`game`), else the day of the year
 ## from 1.
 func day() -> int:
-	if config().source == "game":
-		return int(_game_minutes() / 1440.0)
+	if source == "game":
+		return int(_clock_minutes() / 1440.0)
 	var today := Time.get_date_dict_from_system()
 	var first := Time.get_unix_time_from_datetime_dict(
 		{"year": today["year"], "month": 1, "day": 1}
@@ -110,7 +170,7 @@ func day() -> int:
 
 ## 0 for Monday to 6 for Sunday.
 func weekday() -> int:
-	if config().source == "game":
+	if source == "game":
 		return day() % 7
 	return (int(Time.get_date_dict_from_system()["weekday"]) + 6) % 7
 
@@ -165,8 +225,9 @@ func map_light() -> float:
 ## Moves the game's own hour on by `delta` seconds of the game clock, tints
 ## the maps, and tells when the moment changes.
 func advance(delta: float) -> void:
-	if config().source == "game":
+	if source == "game" and not paused:
 		_minutes = _game_minutes() + maxf(delta, 0.0) * config().minutes_per_second
+	_tell_clock_minute()
 	_apply()
 	_tone_toward(delta)
 	var now := moment()
@@ -202,6 +263,23 @@ func _flag_moment(now: StringName) -> void:
 
 func _on_story_restored() -> void:
 	_flagged = &""
+
+
+func _minute_of_day() -> int:
+	if forced_hour < 0.0 and source == "game":
+		return int(fposmod(floorf(_clock_minutes() + MINUTE_SLACK), 1440.0))
+	return int(floorf(hour() * 60.0 + MINUTE_SLACK)) % 1440
+
+
+## Tells the clock's minute of the day once it is another.
+func _tell_clock_minute() -> void:
+	var minute := _minute_of_day()
+	if minute == _clock_minute:
+		return
+	var told := _clock_minute >= 0
+	_clock_minute = minute
+	if told:
+		clock_minute_changed.emit(minute)
 
 
 ## The moment of the last mark reached at `at`.
@@ -249,8 +327,8 @@ func tone(at := -1.0) -> Vector4:
 func _tone_toward(delta: float) -> void:
 	var map: WgMap = _maps.current if _maps != null else null
 	var target := tone() if map != null and map.outside and is_on() else Vector4.ZERO
-	if _tone_at_once or map != _toned_map:
-		_tone_at_once = false
+	if tone_at_once or map != _toned_map:
+		tone_at_once = false
 		_toned_map = map
 		_tone_to = target
 		_tone_left = 0.0
@@ -281,30 +359,55 @@ func _set_shader_globals(color: Color, strength: float) -> void:
 	RenderingServer.global_shader_parameter_set(LIGHT_GLOBAL, strength)
 
 
-## The game's own time: a part of the saved game.
-## The game's own time and its set of tones: a part of the saved game.
+## The game's own time, its clock, its source and its set of tones: a part
+## of the saved game.
 func state() -> Dictionary:
-	return {"minutes": _game_minutes(), "tone_set": String(tone_set)}
+	return {
+		"minutes": _game_minutes(),
+		"tone_set": String(tone_set),
+		"source": _source,
+		"clock_shift": _clock_shift,
+		"real_shift": _real_shift,
+		"paused": paused,
+	}
 
 
 func restore(saved: Dictionary) -> void:
 	_minutes = maxf(float(saved.get("minutes", config().start_hour * 60.0)), 0.0)
+	_source = ""
+	var saved_source := str(saved.get("source", ""))
+	if saved_source in ["real", "game"]:
+		_source = saved_source
+	_clock_shift = fposmod(float(saved.get("clock_shift", 0.0)), 1440.0)
+	_real_shift = float(saved.get("real_shift", 0.0))
+	paused = bool(saved.get("paused", false))
+	_clock_minute = -1
 	tone_set = &""
 	tone_set = StringName(str(saved.get("tone_set", config().tone_set)))
-	_tone_at_once = true
+	tone_at_once = true
 
 
 ## A new game: its own hour at `start_hour`, the config's set of tones.
 func reset() -> void:
 	_minutes = config().start_hour * 60.0
+	_source = ""
+	_clock_shift = 0.0
+	_real_shift = 0.0
+	paused = false
+	_clock_minute = -1
 	tone_set = StringName(config().tone_set)
-	_tone_at_once = true
+	tone_at_once = true
 
 
 func _game_minutes() -> float:
 	if _minutes < 0.0:
 		_minutes = config().start_hour * 60.0
 	return _minutes
+
+
+## The game's own time as its clock shows it.
+func _clock_minutes() -> float:
+	return _game_minutes() + _clock_shift
 
 
 ## The moments' marks before and after `at` and how far between them,

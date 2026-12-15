@@ -1,9 +1,11 @@
 ## Studio's words for events' scripts about events themselves: the one the
-## player faces calling a common event, the events' own variables, and the
-## trainers' data. The script context extends it, its own file being full.
-## The Studio layer's; nothing of the engine depends on it.
+## player faces calling a common event, the events' own variables and timed
+## events, the clock's tone, and the trainers' data. The script context
+## extends it, its own file being full. The Studio layer's; nothing of the
+## engine depends on it.
 extends "res://addons/wildgrass/studio/studio_battle_words.gd"
 
+const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 const _StudioTrainerData := preload("res://addons/wildgrass/studio/studio_trainer_data.gd")
 
 
@@ -100,6 +102,40 @@ func set_local_variable(value: Variant, id_var: Variant, id_event := 0, id_map :
 	var name := _local_variable(str(id_var), id_event, id_map)
 	if not name.is_empty():
 		_story().set_value(name, value)
+
+
+## Studio's `current_time`, in minutes: the game's calendar's, or the
+## player's clock's with switch 7 (see `studio_clock.gd`).
+func current_time() -> int:
+	return _StudioClock.current_time(_story())
+
+
+## Turns local switch `letter` of event `event_id` (0: this one) of the map
+## numbered `map_id` (0: this one) off now, and on once `minutes` of
+## `current_time` have passed, the player on that map (`trigger_event_in`).
+func trigger_event_in(minutes: int, letter: String, event_id := 0, map_id := 0) -> void:
+	var at := _local_variable(String(_StudioClock.TIMED_AT), event_id, map_id)
+	if at.is_empty():
+		return
+	_story().set_value(at, current_time() + minutes)
+	_story().set_value(_local_variable(String(_StudioClock.TIMED_LETTER), event_id, map_id), letter)
+	set_local(letter, false, event_id, _map_named(map_id))
+
+
+## The minutes left until the timed event of event `event_id` (0: this
+## one) of the map numbered `map_id` turns its switch on; 0 if none
+## (`timed_event_remaining_time`).
+func timed_event_remaining_time(event_id := 0, map_id := 0) -> int:
+	var at := _local_variable(String(_StudioClock.TIMED_AT), event_id, map_id)
+	if at.is_empty() or not _story().has_value(at):
+		return 0
+	return int(_story().value(at)) - current_time()
+
+
+## The tone of the hour shown at once, the player's clock read again with
+## switch 7 (`TJN.force_update_tone`).
+func force_update_tone() -> void:
+	_StudioClock.force_update_tone(_story(), _events().daytime)
 
 
 ## Studio's trainer `id` as its data (`data_trainer`): its `name` and its

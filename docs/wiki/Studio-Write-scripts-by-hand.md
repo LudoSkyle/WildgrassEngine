@@ -118,6 +118,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `player_spotted_directional({"up": 3, "down": 4})` | the reach of this event's facing |
 | `detect_player(reach, direction)`, `detect_player_rect(across, along)`, `detect_player_circle(distance_squared)` | the player on a line, in a rectangle, in a circle around this event |
 | `event_calling(common, event_id)` | event `event_id` starts by calling common event `common`, past its comments and its switches and variables set |
+| `trigger_event_in(minutes, letter, event_id := 0, map_id := 0)`, `timed_event_remaining_time(event_id := 0, map_id := 0)`, `current_time()` | local switch `letter` of an event (0: this one) of the map numbered `map_id` off now, on once `minutes` of Studio's clock passed, the player on that map; the minutes left (0: none); Studio's clock in minutes |
+| `force_update_tone()` | the hour's tone shown at once; with switch 7, the player's clock read again into variables 10 to 16 (see the clock in [Import a project](Studio-Import-a-project)) |
 | `front_event_calling(common)` | the same for the event the player faces, at its height; a list running for no event (a common event the party menu started) then runs for that one: `ge()` is it, its local switches its own |
 
 **Items and berries.** An item is named by its id (`&"potion"`) or by Studio's number.
@@ -263,6 +265,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
 | `:town_map` | `&"town_map"` |
 | `@choices` | `memory.choices` |
+| `<module>::TJN.force_update_tone` | `force_update_tone()` |
 | `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |
