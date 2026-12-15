@@ -129,6 +129,19 @@ func test_a_particle_enters_tick_by_tick_stays_then_ends() -> void:
 	assert_array(_world.particles.shown).is_empty()
 
 
+func test_a_particle_s_z_index_replaces_its_character_s_depth() -> void:
+	var event := _event(Vector2i(3, 3))
+	event.z_index = 1
+	var made := WgParticle.new()
+	made.enter = _state(2, [{"texture": _picture}, {"z_index": -2}])
+	made.stay = _state(1, [])
+	made.leave = _state(1, [])
+	var shown := _world.particles.show(event, made)
+	assert_int(shown.node.z_index).is_equal(1)
+	_tick(1)
+	assert_int(shown.node.z_index).is_equal(-2)
+
+
 func test_a_particle_stays_while_its_character_stays_and_leaves_once_it_moves() -> void:
 	var event := _event(Vector2i(3, 3))
 	var made := WgParticle.new()

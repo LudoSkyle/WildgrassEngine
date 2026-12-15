@@ -170,6 +170,9 @@ func _action(name: StringName, action: Dictionary) -> Dictionary:
 			made["place"] = PLACES.get(value, &"center")
 		elif key == &"add_z":
 			made["z"] = float(value) * _zoom
+		elif key == &"set_z":
+			# The reference's ground tiles are at 0, Studio's imported at -1.
+			made["z_index"] = int(value) - 1
 		elif key == &"rect" and value is Array and (value as Array).size() == 4:
 			made["rect"] = Rect2i(int(value[0]), int(value[1]), int(value[2]), int(value[3]))
 		elif key in [&"se_play", &"se_player_play"]:

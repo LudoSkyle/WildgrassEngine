@@ -87,6 +87,7 @@ Each action is a Dictionary of these keys, done in this order:
 | `place` | `&"center"`: the bottom of the cell it was shown on (the default); `&"grass"`: the same, drawn under the character standing above it; `&"character"`: the character's feet, following it |
 | `angle` | degrees, counterclockwise |
 | `z` | drawn as if this many pixels lower than its character: over what stands below |
+| `z_index` | its canvas depth, in place of its character's: below the ground tiles' (`-2` under a Studio map's `-1`), it shows only through their clear pixels |
 | `offset_y`, `offset_x` | raised, moved left, in pixels |
 | `opacity` | 0 to 255 |
 | `sound` | an effect played: its name, or `[name, volume 0 to 100, pitch 100 as recorded]` |

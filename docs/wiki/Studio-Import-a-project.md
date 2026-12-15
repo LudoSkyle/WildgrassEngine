@@ -153,7 +153,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `landing_particle` | String | `water_dust` on the pond, the sea and the four rapids; the `dust` of `config/movement.json` elsewhere |
 | `particles` | String | `terrain_N` for terrain tag N: the particles Studio gives that terrain, written in `res://particles/terrain_N/` |
 
-An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config).
+An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
 
 Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
 

@@ -26,6 +26,7 @@ const ORDER: Array[String] = [
 	"place",
 	"angle",
 	"z",
+	"z_index",
 	"offset_y",
 	"offset_x",
 	"opacity",
@@ -56,6 +57,8 @@ class Shown:
 	var wait := 0
 	var place: StringName = &"center"
 	var z := 0.0
+	## The canvas depth an action set, in place of its character's; null: none.
+	var z_index: Variant = null
 	## Its foot in its picture, and the offset an action set.
 	var foot := Vector2.ZERO
 	var offset := Vector2.ZERO
@@ -253,6 +256,8 @@ func _do(item: Shown, action: Dictionary) -> void:
 				item.sprite.rotation_degrees = -float(value)
 			"z":
 				item.z = float(value)
+			"z_index":
+				item.z_index = int(value)
 			"offset_y":
 				item.offset.y = float(value) + float(item.options.get("offset_y", 0))
 			"offset_x":
@@ -289,7 +294,7 @@ func _show_chara(item: Shown) -> void:
 
 
 ## Where it shows: its foot on its place, sorted among the walkers at its
-## character's depth and `z` lower.
+## character's depth (or the `z_index` an action set) and `z` lower.
 func _place(item: Shown) -> void:
 	var tiles := _walkers.tiles
 	var half := float(_walkers.maps.tile_size()) / 2.0
@@ -309,7 +314,7 @@ func _place(item: Shown) -> void:
 		):
 			z = -1.0
 		sort_y = center.y + z
-	item.node.z_index = item.walker.z_index
+	item.node.z_index = item.walker.z_index if item.z_index == null else int(item.z_index)
 	item.node.global_position = Vector2(anchor.x, sort_y)
 	item.sprite.position = anchor - item.node.global_position
 	item.sprite.offset = -(item.foot + item.offset)

@@ -33,7 +33,7 @@ func before_test() -> void:
 					&"se_play": "audio/particles/se_exclamation"
 				},
 				null,
-				{&"oy_offset": 2, &"add_z": 64},
+				{&"oy_offset": 2, &"add_z": 64, &"set_z": -1},
 			]
 		},
 		&"stay": stay,
@@ -51,7 +51,7 @@ func before_test() -> void:
 					&"rect": [32, 16, 16, 16],
 					&"position": &"character_pos",
 					&"se_play": "audio/particles/music",
-					&"set_z": 3
+					&"on_chara_move_end": {&"state": &"leave"}
 				}
 			]
 		},
@@ -124,14 +124,15 @@ func test_the_particles_named_are_written_with_their_pictures_and_sounds() -> vo
 			"sound": "particles/se_exclamation"
 		}
 	)
-	assert_dict(made.enter.actions[2]).is_equal({"offset_y": 2, "z": 32.0})
+	# Studio's absolute depth below its ground tiles, as the reference's below its own.
+	assert_dict(made.enter.actions[2]).is_equal({"offset_y": 2, "z": 32.0, "z_index": -2})
 	(
 		assert_array([made.stay.ticks, made.stay.actions, made.leave.ticks, made.leave.actions])
 		. is_equal([2, [{"state": &"leave"}], 1, []])
 	)
 	var music := load(_root + "game/particles/music.tres") as WgParticle
 	var shown: Dictionary = music.enter.actions[0]
-	assert_array([shown.get("place"), shown.has("sound"), shown.has("set_z")]).is_equal(
+	assert_array([shown.get("place"), shown.has("sound"), shown.has("on_chara_move_end")]).is_equal(
 		[&"character", false, false]
 	)
 
@@ -159,7 +160,7 @@ func test_what_the_engine_does_not_take_is_reported() -> void:
 			[
 				"particle 3 of terrain 0 left: numbered",
 				"particle music: no sound audio/particles/music",
-				"particle music: its set_z left",
+				"particle music: its on_chara_move_end left",
 			]
 		)
 	)

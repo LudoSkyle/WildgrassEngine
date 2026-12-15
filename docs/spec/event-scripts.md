@@ -177,9 +177,12 @@ Tests: `tests/events/emotions_test.gd::test_a_particle_enters_tick_by_tick_stays
 - **Given** a particle placed on its character with a player's sound,
   **when** it is shown on an event and on the player, **then** only the
   player's plays the sound, and the event's follows it.
+- **Given** a particle whose action sets its `z_index`, **when** that
+  tick plays, **then** it is drawn at that depth, not its character's.
 
 Tests: `tests/events/emotions_test.gd::test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only`,
-`tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`
+`tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`,
+`tests/events/emotions_test.gd::test_a_particle_s_z_index_replaces_its_character_s_depth`
 
 ### SCR-015 A list shows a particle and waits after its script
 
@@ -598,6 +601,9 @@ names the default set, `terrain_N`.
   `terrain_3`.
 - **Given** Studio's particle 1, **when** imported, **then** it is
   `grass.tres`; a numbered one it does not name is reported.
+- **Given** a particle's `set_z` -1, **when** imported, **then** its
+  `z_index` is -2: under Studio's ground tiles, at -1, as the reference's
+  under its own.
 - **Given** an event `[particle=off] Froslass`, **when** imported,
   **then** its `ground_particles` is off.
 - **Given** variable 9 at 1, **when** the Studio layer is installed,
@@ -608,6 +614,7 @@ Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
 `tests/studio/events_test.gd::test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground`,
 `tests/studio/particles_test.gd::test_the_grass_s_numbered_particles_are_written_by_its_tags_names`,
+`tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`
 
 ## Studio's script words
