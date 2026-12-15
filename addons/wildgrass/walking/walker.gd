@@ -928,14 +928,14 @@ func _rest_on(_column: int) -> void:
 	pass
 
 
-## The speed `animation_name` plays at while moving: the movement config's
-## cadence at its pace, else `scale` (the pace's ratio to the walk's).
 ## The pace its legs keep: in a swamp, the one it would have out of it, as
 ## the reference's, whose drawings go by the walker's own speed.
 func _legs_pace() -> float:
 	return _stride_pace if swamp > 0 and _stride_pace > 0.0 else _pace
 
 
+## The speed `animation_name` plays at while moving: the movement config's
+## cadence at its pace, else `scale` (the pace's ratio to the walk's).
 func _cadence(animation_name: String, scale: float) -> float:
 	var drawings := walkers.movement().drawings_at(_legs_pace())
 	var own := _sprite.sprite_frames.get_animation_speed(animation_name)
