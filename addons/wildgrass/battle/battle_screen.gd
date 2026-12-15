@@ -41,6 +41,8 @@ const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.g
 const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
 const _ScreenGrowth := preload("res://addons/wildgrass/battle/battle_screen_growth.gd")
 const _ScreenMessage := preload("res://addons/wildgrass/battle/battle_screen_message.gd")
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
+const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -64,24 +66,32 @@ const EXPERIENCE_FILL := 2.0
 ## A gain said starts a run of experience: its key starts so.
 const GAINED_KEY := "wg.battle.gained"
 ## Where each side's Pokémon stands: the middle of its picture's bottom
-## (a double's: `double_anchors`).
+## (a double's: `double_anchors`; a triple's: `triple_anchors`).
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 
 @export_group("Nodes")
 ## A `TextureRect` showing the background given; hidden when none.
 @export var background: NodePath = ^"Background"
-## Each place's `Sprite2D`, by slot (the side, and 2 more for the second
-## place, step 8): the player's, the foe's, the player's second, the
-## foe's second.
-@export var pictures: Array[NodePath] = [^"Own", ^"Foe", ^"Own2", ^"Foe2"]
+## Each place's `Sprite2D`, by slot (the side, and 2 more for each place
+## after the first, step 8): the player's, the foe's, the player's second,
+## the foe's second, the player's third, the foe's third (a triple's).
+@export var pictures: Array[NodePath] = [^"Own", ^"Foe", ^"Own2", ^"Foe2", ^"Own3", ^"Foe3"]
 ## Each place's `WgBattleBar`, by slot.
-@export var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2"]
+@export
+var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"OwnBar3", ^"FoeBar3"]
 ## Each place's `WgBattleBanner` of an ability (step 6), by slot, hidden
 ## until shown; and of a held item, at the same place, the one shown last
 ## over the other.
-@export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner", ^"OwnBanner2", ^"FoeBanner2"]
+@export var banners: Array[NodePath] = [
+	^"OwnBanner", ^"FoeBanner", ^"OwnBanner2", ^"FoeBanner2", ^"OwnBanner3", ^"FoeBanner3"
+]
 @export var item_banners: Array[NodePath] = [
-	^"OwnItemBanner", ^"FoeItemBanner", ^"OwnItemBanner2", ^"FoeItemBanner2"
+	^"OwnItemBanner",
+	^"FoeItemBanner",
+	^"OwnItemBanner2",
+	^"FoeItemBanner2",
+	^"OwnItemBanner3",
+	^"FoeItemBanner3",
 ]
 ## The ball thrown and opened: a `WgBattleBall`.
 @export var ball: NodePath = ^"Ball"
@@ -126,10 +136,15 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 ## when it may, lit once asked (the `battle` config's `mega_action`).
 @export var mega_button: NodePath = ^"Box/Moves/Mega"
 ## A double's targets (step 8), their four `Label`s (the foes on top, the
-## player's side below) and their cursor.
+## player's side below), then a triple's third places' two; their cursor.
 @export var targets_panel: NodePath = ^"Box/Targets"
 @export var target_labels: Array[NodePath] = [
-	^"Box/Targets/Foe1", ^"Box/Targets/Foe2", ^"Box/Targets/Own1", ^"Box/Targets/Own2"
+	^"Box/Targets/Foe1",
+	^"Box/Targets/Foe2",
+	^"Box/Targets/Own1",
+	^"Box/Targets/Own2",
+	^"Box/Targets/Foe3",
+	^"Box/Targets/Own3",
 ]
 @export var target_cursor: NodePath = ^"Box/Targets/Cursor"
 ## The chosen move's description (step 9), over the screen: its `Name`,
@@ -202,6 +217,34 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 @export var double_banners: Array[Vector2] = [
 	Vector2(2, 59), Vector2(177, 115), Vector2(2, 94), Vector2(177, 150)
 ]
+## Where each place's Pokémon stands in a triple, by slot, the
+## reference's; where its bar goes, the reference's too, the foes' at the
+## top, the player's side's at the bottom, each a step lower than the one
+## before; where its banners go, the reference's.
+@export var triple_anchors: Array[Vector2] = [
+	Vector2(45, 160),
+	Vector2(130, 110),
+	Vector2(110, 180),
+	Vector2(195, 130),
+	Vector2(175, 200),
+	Vector2(260, 150),
+]
+@export var triple_bars: Array[Vector2] = [
+	Vector2(2, 193),
+	Vector2(2, 5),
+	Vector2(108, 196),
+	Vector2(108, 8),
+	Vector2(214, 199),
+	Vector2(214, 11),
+]
+@export var triple_banners: Array[Vector2] = [
+	Vector2(2, 59),
+	Vector2(177, 80),
+	Vector2(2, 94),
+	Vector2(177, 115),
+	Vector2(2, 129),
+	Vector2(177, 150),
+]
 ## A target the move cannot reach, dimmed.
 @export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
 ## The sky and the ground drawn when no background is given, and the
@@ -258,7 +301,7 @@ var mega_asked := false
 ## Each battler's picture, read as it opened.
 var _textures: Dictionary[WgBattler, Texture2D] = {}
 ## The battler each slot's picture shows.
-var _shown: Array[WgBattler] = [null, null, null, null]
+var _shown: Array[WgBattler] = [null, null, null, null, null, null]
 ## The player's Pokémon choosing, the targets it may choose.
 var _choosing: WgBattler
 var _targets: Array[WgBattler] = []
@@ -463,7 +506,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"form":
 				await _change_form(event)
 			&"swap":
-				_ScreenPictures.swap(self, event)
+				await _ScreenSwap.play(self, event)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
 				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
@@ -517,9 +560,9 @@ func say(text: String, held := false) -> void:
 
 
 ## True if the box goes between messages, the player's bars under it seen:
-## a double's (step 8).
+## a double's (step 8), a triple's.
 func _box_goes() -> bool:
-	return battle != null and battle.setup.double
+	return battle != null and battle.places() > 1
 
 
 ## `battler` changed its form (Schooling): its picture, shown at once if
@@ -530,7 +573,7 @@ func _change_form(event: WgBattleEvent) -> void:
 
 ## The slot of the place a `send_out` event's battler comes to.
 func _slot_out(event: WgBattleEvent) -> int:
-	return event.battler.side + 2 * clampi(int(event.values.get("position", 0)), 0, 1)
+	return _ScreenPlaces.slot(self, event.battler.side, int(event.values.get("position", 0)))
 
 
 ## A Pokémon sent out (`_ScreenIntro.send_out()`).
@@ -692,11 +735,10 @@ func _bar(slot: int) -> WgBattleBar:
 	return get_node_or_null(bars[slot]) as WgBattleBar if slot < bars.size() else null
 
 
-## Where the Pokémon of `slot` stands: its side's place, a double's own.
+## Where the Pokémon of `slot` stands: its side's place, a double's or a
+## triple's own.
 func _anchor(slot: int) -> Vector2:
-	if battle != null and battle.setup.double and slot < double_anchors.size():
-		return double_anchors[slot]
-	return ANCHORS[slot % 2]
+	return _ScreenPlaces.anchor(self, slot)
 
 
 ## The slot `battler` is shown in, else its side's first.
@@ -768,8 +810,11 @@ func _show_targets(_move: WgMove) -> void:
 
 
 ## The place the cursor of `what` (`menu`, `moves`, `targets`) goes to
-## from `at` on `event`, in the box's 2×2 grid; -1: none.
-func _next_place(_what: StringName, at: int, event: InputEvent) -> int:
+## from `at` on `event`, in the box's 2×2 grid (a triple's targets: 3×2);
+## -1: none.
+func _next_place(what: StringName, at: int, event: InputEvent) -> int:
+	if what == &"targets":
+		return _ScreenPlaces.grid_step(self, at, event)
 	return _ScreenChoice.grid_step(self, at, event)
 
 

@@ -194,6 +194,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.menu.bag": "100032:1",
 	"wg.battle.menu.pokemon": "100032:2",
 	"wg.battle.menu.run": "100032:3",
+	"wg.battle.shift.button": "100032:4",
 	"wg.battle.target.super_effective": "8999:23",
 	"wg.battle.target.no_effect": "8999:24",
 	"wg.battle.target.not_very_effective": "8999:25",

@@ -10,11 +10,12 @@ const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.g
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
 const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 
-## The target places in the box's 2×2 grid, by place: the foes on top, the
-## player's side below, each left to right as they stand.
-const GRID_SIDES: Array[int] = [1, 1, 0, 0]
-const GRID_POSITIONS: Array[int] = [0, 1, 0, 1]
+## A triple's targets in the engine's look: three columns, each this far
+## from the one before, its label this wide.
+const TRIPLE_COLUMN := 100.0
+const TRIPLE_LABEL := 88.0
 
 
 ## The player chooses until the logic has their actions (or the battle
@@ -41,6 +42,8 @@ static func choose(screen: WgBattleScreen) -> void:
 				await _ScreenParty.bag(screen)
 			_ScreenLastItem.PICKED:
 				await _ScreenParty.use(screen, _ScreenLastItem.item_of(screen))
+			_ScreenLastItem.SHIFTED:
+				await screen._play(battle.choose(WgBattleChoice.shift()))
 			2:
 				var index := await _ScreenParty.party(screen, false)
 				if index >= 0:
@@ -143,9 +146,9 @@ static func type_name(screen: WgBattleScreen, move: WgMove) -> String:
 
 
 ## The target of `own`'s move `index`, `[side, position]`; [] if
-## cancelled. Asked in a double when the move may hit more than one
-## (step 8): the box's grid, the Pokémon it cannot reach dimmed, a place
-## with none standing empty; else the only one, or the foe in front.
+## cancelled. Asked in a double or a triple when the move may hit more
+## than one (step 8): the box's grid, the Pokémon it cannot reach dimmed, a
+## place with none standing empty; else the only one, or the foe in front.
 static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array[int]:
 	var battle := screen.battle
 	var slot: WgMoveSlot = own.moves[index] if index < own.moves.size() else null
@@ -158,34 +161,45 @@ static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array
 			place = [only.side, only.position]
 		return place
 	screen._targets = choosable
-	screen._target_at = grid_place(choosable[0])
+	screen._target_at = _ScreenPlaces.grid_place(screen, choosable[0])
 	screen._show_targets(move)
 	screen._node(screen.prompt).visible = false
 	screen._node(screen.menu).visible = false
 	screen._node(screen.message).visible = false
 	screen._node(screen.targets_panel).visible = true
-	screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
+	screen._show_cursor(screen.target_cursor, _ScreenPlaces.grid_labels(screen), screen._target_at)
 	screen.phase = &"targets"
 	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
 	screen._node(screen.targets_panel).visible = false
 	var place: Array[int] = []
 	if chosen >= 0:
-		place = [GRID_SIDES[chosen], GRID_POSITIONS[chosen]]
+		place = [
+			_ScreenPlaces.grid_side(screen, chosen), _ScreenPlaces.grid_position(screen, chosen)
+		]
 	return place
 
 
 ## The targets' labels: each place's Pokémon standing there, the ones the
-## move cannot reach dimmed.
+## move cannot reach dimmed; a triple's in three columns, its third
+## places' labels shown.
 static func show_targets(screen: WgBattleScreen) -> void:
-	for at in 4:
-		var battler := screen.battle.active(GRID_SIDES[at], GRID_POSITIONS[at])
-		var standing := battler != null and battler.is_alive()
-		screen._set_text(
-			screen.target_labels[at], screen._label(battler.name()) if standing else ""
+	var labels := _ScreenPlaces.grid_labels(screen)
+	var row := _ScreenPlaces.row(screen)
+	for at in labels.size():
+		var battler := screen.battle.active(
+			_ScreenPlaces.grid_side(screen, at), _ScreenPlaces.grid_position(screen, at)
 		)
-		var label := screen._node(screen.target_labels[at])
+		var standing := battler != null and battler.is_alive()
+		screen._set_text(labels[at], screen._label(battler.name()) if standing else "")
+		var label := screen._node(labels[at])
 		label.modulate = Color.WHITE if battler in screen._targets else screen.unreachable
+		label.visible = true
+		if row == 3 and label is Control:
+			var placed := label as Control
+			var first := screen._node(labels[0 if at < row else row]) as Control
+			placed.position.x = first.position.x + TRIPLE_COLUMN * (at % row)
+			placed.size.x = TRIPLE_LABEL
 
 
 ## The place `at` of the menu's, the moves' or the targets' 2×2 grid the
@@ -196,11 +210,6 @@ static func grid_step(screen: WgBattleScreen, at: int, event: InputEvent) -> int
 	if screen.dialogue.is_action(event, "up") or screen.dialogue.is_action(event, "down"):
 		return at ^ 2
 	return -1
-
-
-## The grid's place of `battler`.
-static func grid_place(battler: WgBattler) -> int:
-	return (2 if battler.side == 0 else 0) + battler.position
 
 
 ## The player's keys on the menu, the moves or the targets.
@@ -251,7 +260,9 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 				screen._sound(&"cancel")
 				screen.picked.emit(-1)
 			elif _moved(screen, event, &"targets"):
-				screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
+				screen._show_cursor(
+					screen.target_cursor, _ScreenPlaces.grid_labels(screen), screen._target_at
+				)
 
 
 ## Whether `event` is the `battle` config's `bars_action` (step 8): the
@@ -282,7 +293,9 @@ static func _moved(screen: WgBattleScreen, event: InputEvent, what: StringName) 
 				return false
 			screen._move_at = to
 		_:
-			var there := screen.battle.active(GRID_SIDES[to], GRID_POSITIONS[to])
+			var there := screen.battle.active(
+				_ScreenPlaces.grid_side(screen, to), _ScreenPlaces.grid_position(screen, to)
+			)
 			if there == null or there not in screen._targets:
 				screen._sound(&"buzzer")
 				return false
