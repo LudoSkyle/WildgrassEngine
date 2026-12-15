@@ -39,8 +39,6 @@ const Audio := preload("res://addons/wildgrass/audio/audio.gd")
 const Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 const Berries := preload("res://addons/wildgrass/berries/berries.gd")
 const Weather := preload("res://addons/wildgrass/weather/weather.gd")
-const TallGrass := preload("res://addons/wildgrass/life/tall_grass.gd")
-const Footprints := preload("res://addons/wildgrass/life/footprints.gd")
 const Reflections := preload("res://addons/wildgrass/life/reflections.gd")
 const Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const Debug := preload("res://addons/wildgrass/debug/debug.gd")
@@ -212,14 +210,6 @@ var shops: WgShopsService:
 var weather: WgWeatherService:
 	get:
 		return services.weather
-
-var grass: WgGrassService:
-	get:
-		return services.grass
-
-var footprints: WgFootprintsService:
-	get:
-		return services.footprints
 
 var reflections: WgReflectionsService:
 	get:

@@ -67,16 +67,14 @@ A bridge's deck is level 1:
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |
 | `encounter_area` | int | the area of the terrain, for several tables on one map | [Add wild Pokémon](Add-wild-Pokemon) |
 | `terrain_tag` | int | a number an event reads into a variable | [Event commands](Event-commands) |
-| `step_particle` | PackedStringArray | the particle a walker coming onto it shows: one name, or four, for a walker facing down, left, right, up | [Show an emotion](Show-an-emotion) |
+| `step_particle` | PackedStringArray | the particle a walker coming onto it shows: one name; four, for a walker facing down, left, right, up; or eight, two for each way, one for each leading foot | [Show an emotion](Show-an-emotion) |
 | `step_print` | bool | its `step_particle` is a print: left only by a walker whose `prints` are on | [Show an emotion](Show-an-emotion) |
+| `no_bike_particle` | bool | a walker on a bike shows none of its particles (sand) | [Show an emotion](Show-an-emotion) |
 | `landing_particle` | String | the particle a jump landing on it shows, instead of the `movement` config's | [Show an emotion](Show-an-emotion) |
 | `particles` | String | the set its particles are read from first (`terrain_1`: `res://particles/terrain_1/`) | [Show an emotion](Show-an-emotion) |
-| `front_source` | int | tall grass: the atlas source of its front strip | [Add life to a map](Add-life-to-a-map) |
-| `rustle` | Array | tall grass: the atlas coordinates it rustles through | [Add life to a map](Add-life-to-a-map) |
-| `footprints` | bool | sand that keeps prints | [Add life to a map](Add-life-to-a-map) |
 | `reflects` | bool | water that mirrors walkers | [Add life to a map](Add-life-to-a-map) |
 
-Give each layer the type in the table: a `jump` of another type is no ledge. `footprints` and `reflects` are read on the tile drawn on top at the cell, not the first that sets them; `front_source` and `rustle` on each layer's own tile. Any other name is yours: read it with `Wildgrass.tiles.data(cell, &"lava")`, or in a story condition with `on:lava` ([Set story flags](Set-story-flags)).
+Give each layer the type in the table: a `jump` of another type is no ledge. `reflects` is read on the tile drawn on top at the cell, not the first that sets it. Any other name is yours: read it with `Wildgrass.tiles.data(cell, &"lava")`, or in a story condition with `on:lava` ([Set story flags](Set-story-flags)).
 
 ## The tiles in code
 
@@ -89,6 +87,7 @@ Give each layer the type in the table: a `jump` of another type is no ledge. `fo
 | `is_ledge(cell, direction, level)`, `can_jump(cell, direction, level, walker)` | the next cell is a ledge jumped that way; it can be jumped, with a cell to land on |
 | `level_after(cell, direction, level)` | the walker's level after that step |
 | `data(cell, name)` | the tile data; unset: the type's empty value (`false`, `0`, `""`); null if no tile of the cell has that layer, or the cell is empty |
+| `layer_at(cell, name)` | the layer whose tile `data()` reads that data from; null if none sets it |
 | `turn_tile(cell, name)` | the top tile setting that Vector2i data becomes the tile that far in its atlas (a cracked floor's hole), seen at once; false if none |
 | `forget_layers()` | forget what was read: call it after changing a cell or a layer in code, to be seen in the same frame |
 
@@ -96,8 +95,8 @@ Give each layer the type in the table: a `jump` of another type is no ledge. `fo
 
 ```gdscript
 var cell := Wildgrass.tiles.cell_of(player.global_position)
-if Wildgrass.tiles.data(cell, &"footprints") == true:
-	print("sand under the player")
+if Wildgrass.tiles.data(cell, &"step_print") == true:
+	print("the player leaves prints here")
 ```
 
 The filter hook `can_step(allowed, cell, direction, level, walker)` has the last word on every step: the engine's water rule is there, and a game adds its own ([Hook into the engine](Hook-into-the-engine)).

@@ -289,18 +289,6 @@ var weather: WgWeatherService:
 	set(_value):
 		_refuse_replace(&"weather")
 
-var grass: WgGrassService:
-	get:
-		return services.grass
-	set(_value):
-		_refuse_replace(&"grass")
-
-var footprints: WgFootprintsService:
-	get:
-		return services.footprints
-	set(_value):
-		_refuse_replace(&"footprints")
-
 var reflections: WgReflectionsService:
 	get:
 		return services.reflections
@@ -507,8 +495,6 @@ func _process(delta: float) -> void:
 	daytime.advance(delta)
 	screen.day_tone = daytime.map_tone()
 	berries.advance(delta)
-	grass.advance(delta)
-	footprints.advance(delta)
 	ride.advance(delta)
 	reflections.advance(delta)
 	audio.advance(delta)

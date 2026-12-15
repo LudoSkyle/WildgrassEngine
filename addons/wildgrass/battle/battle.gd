@@ -380,6 +380,7 @@ func play_turn() -> Array[WgBattleEvent]:
 		battler.acted = false
 		battler.attack_order = -1
 	_meet()
+	scripted(&"before_others_choose")
 	var actions: Array[Dictionary] = []
 	for own in _own_on_field():
 		var own_choice: WgBattleChoice = _forced(own) if own.is_alive() else null
@@ -393,7 +394,7 @@ func play_turn() -> Array[WgBattleEvent]:
 				var forced := _forced(other)
 				actions.append(
 					_BattleOrder.action(
-						self, other, forced if forced != null else _BattleAi.choose(self, other)
+						self, other, forced if forced != null else _BattleAi.choice_for(self, other)
 					)
 				)
 	_BattleMega.add_actions(self, actions)
@@ -420,6 +421,7 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 		if _switch_as_asked():
 			_rest = actions.slice(index + 1)
 			return
+	scripted(&"after_actions")
 	_choices.clear()
 	_turn_lost = false
 	if not is_over():

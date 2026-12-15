@@ -113,6 +113,28 @@ func test_a_print_is_left_only_by_a_walker_whose_prints_are_on() -> void:
 	assert_array(_shown()).is_equal([[_player, &"puddle", Vector2i(4, 5), &"stay"]])
 
 
+func test_a_ground_for_no_bike_shows_none_to_a_walker_on_one_snow_still_does() -> void:
+	_field({Vector2i(6, 5): T.SAND, Vector2i(4, 5): T.SNOW})
+	_player.cycles = true
+	_player.step(Vector2i.RIGHT)
+	assert_array(_shown()).is_empty()
+	_player.advance(1.0)
+	_player.place_at(Vector2i(5, 5))
+	_player.step(Vector2i.LEFT)
+	assert_array(_shown()).is_equal([[_player, &"snow_left", Vector2i(4, 5), &"enter"]])
+
+
+func test_of_eight_names_the_walker_s_leading_foot_changes_at_each() -> void:
+	_field({Vector2i(6, 5): T.SAND, Vector2i(7, 5): T.SAND})
+	_player.step(Vector2i.RIGHT)
+	_player.advance(1.0)
+	_player.step(Vector2i.RIGHT)
+	(
+		assert_array(_shown().map(func(entry: Array) -> StringName: return entry[1]))
+		. is_equal([&"footprint_right_0", &"footprint_right_1"])
+	)
+
+
 func test_a_walker_whose_ground_particles_are_off_shows_none() -> void:
 	_field({Vector2i(6, 5): T.PUDDLE})
 	_player.ground_particles = false

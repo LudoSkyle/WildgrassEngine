@@ -126,10 +126,11 @@ const STEP_PARTICLES: Dictionary[int, Array] = {
 	445: ["whirlpool_d", "whirlpool_l", "whirlpool_r", "whirlpool_u"],
 }
 ## The tags whose particle is a print (`step_print`): left only by a walker
-## leaving prints, not by the player on a bike, as the reference's sand.
-## Snow's are no print: the reference leaves them under a bike too, and
-## Studio turns no walker's prints off but the bike's.
-const PRINTS: Array[int] = [398]
+## leaving prints, as the reference's sand and snow.
+const PRINTS: Array[int] = [398, 407]
+## The tags whose particle shows on foot only (`no_bike_particle`), as the
+## reference's sand; its snow's shows under a bike too.
+const NO_BIKE_PARTICLES: Array[int] = [398]
 ## Studio's numbered particles, by the names its grass tags show them by.
 const NUMBERED: Dictionary[int, String] = {1: "grass", 2: "tall_grass"}
 ## The tags a jump lands in water on: the reference's `water_dust` there,
@@ -143,7 +144,9 @@ const TERRAIN_SET := "terrain_%d"
 const HEIGHT_0 := 424
 const HEIGHT_6 := 430
 ## The ground's particles a tag decides even unset (`decides`).
-const GROUND_DATA: Array[String] = ["step_particle", "step_print", "landing_particle"]
+const GROUND_DATA: Array[String] = [
+	"step_particle", "step_print", "no_bike_particle", "landing_particle"
+]
 ## The engine's level of a bridge's deck.
 const DECK := 1
 ## The data layers the TileSet carries, and their type.
@@ -171,6 +174,7 @@ const DATA: Dictionary[String, int] = {
 	"rail": TYPE_VECTOR2I,
 	"step_particle": TYPE_PACKED_STRING_ARRAY,
 	"step_print": TYPE_BOOL,
+	"no_bike_particle": TYPE_BOOL,
 	"landing_particle": TYPE_STRING,
 	"particles": TYPE_STRING,
 }
@@ -216,6 +220,7 @@ static func write_tags(source: TileSetAtlasSource) -> void:
 		data.set_custom_data("step_particle", PackedStringArray(STEP_PARTICLES.get(tag, [])))
 		data.set_custom_data("landing_particle", "water_dust" if tag in WATER_LANDINGS else "")
 		data.set_custom_data("step_print", tag in PRINTS)
+		data.set_custom_data("no_bike_particle", tag in NO_BIKE_PARTICLES)
 
 
 ## Gives each tile of `terrain_tag.tsx`'s source its terrain tag: the area

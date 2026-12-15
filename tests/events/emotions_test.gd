@@ -129,6 +129,34 @@ func test_a_particle_enters_tick_by_tick_stays_then_ends() -> void:
 	assert_array(_world.particles.shown).is_empty()
 
 
+func test_a_particle_whose_character_is_gone_leaves_unless_it_followed_it() -> void:
+	var on_cell := _long(&"center")
+	var on_it := _long(&"character")
+	var left_by := _world.walker(Vector2i(3, 3), null, World.frames(["walk_down"]))
+	var followed := _world.walker(Vector2i(6, 3), null, World.frames(["walk_down"]))
+	var shown := _world.particles.show(left_by, on_cell)
+	var following := _world.particles.show(followed, on_it)
+	left_by.free()
+	followed.free()
+	_world.particles.advance(TICK)
+	# Mid-`enter`, it leaves at once where it was; one following its
+	# character ends.
+	assert_array([shown.state, shown.walker, shown.ended]).is_equal([&"leave", null, false])
+	assert_bool(following.ended).is_true()
+	for _tick_count in 30:
+		_world.particles.advance(TICK)
+	assert_bool(shown.ended).is_true()
+
+
+## A particle of 30 ticks in each state, placed `place`.
+func _long(place: StringName) -> WgParticle:
+	var made := WgParticle.new()
+	made.enter = _state(30, [{"texture": _picture, "place": place}])
+	made.stay = _state(30, [], true)
+	made.leave = _state(30, [])
+	return made
+
+
 func test_a_particle_s_z_index_replaces_its_character_s_depth() -> void:
 	var event := _event(Vector2i(3, 3))
 	event.z_index = 1

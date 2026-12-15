@@ -3,7 +3,7 @@
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
-## hole, hop, step_print (bool), floor (int), jump, current, slope, cracks_to,
+## hole, hop, step_print, no_bike_particle (bool), floor (int), jump, current, slope, cracks_to,
 ## rail (Vector2i), message (String), encounter (String), encounter_area
 ## (int), water_event, landing_particle, particles (String), step_particle,
 ## decides (PackedStringArray).
@@ -102,9 +102,6 @@ static func tile_set(size := 16) -> TileSet:
 		["grass", TYPE_BOOL],
 		["encounter", TYPE_STRING],
 		["encounter_area", TYPE_INT],
-		["front_source", TYPE_INT],
-		["rustle", TYPE_ARRAY],
-		["footprints", TYPE_BOOL],
 		["reflects", TYPE_BOOL],
 		["water_event", TYPE_STRING],
 		["current", TYPE_VECTOR2I],
@@ -116,6 +113,7 @@ static func tile_set(size := 16) -> TileSet:
 		["rail", TYPE_VECTOR2I],
 		["step_particle", TYPE_PACKED_STRING_ARRAY],
 		["step_print", TYPE_BOOL],
+		["no_bike_particle", TYPE_BOOL],
 		["landing_particle", TYPE_STRING],
 		["particles", TYPE_STRING],
 		["decides", TYPE_PACKED_STRING_ARRAY]
@@ -173,7 +171,8 @@ static func tile_set(size := 16) -> TileSet:
 	source.create_tile(TREE, Vector2i(3, 3))
 	tiles.add_source(source, 0)
 	var fronts := TileSetAtlasSource.new()
-	fronts.texture = source.texture
+	# A picture of its own: a strip read from the tufts' source shows.
+	fronts.texture = ImageTexture.create_from_image(source.texture.get_image())
 	fronts.texture_region_size = Vector2i(size, size)
 	for coords: Vector2i in [TUFT, TUFT_PARTING, TUFT_PARTED]:
 		fronts.create_tile(coords)
@@ -210,7 +209,12 @@ static func tile_set(size := 16) -> TileSet:
 		source, RAILED_RAMP, 3, [Vector2(6, -8), Vector2(8, -8), Vector2(8, 8), Vector2(6, 8)], k
 	)
 	_data(source, SAND, "sand", true)
-	_data(source, SAND, "footprints", true)
+	var feet := PackedStringArray()
+	for way: String in ["down", "left", "right", "up"]:
+		feet.append_array(["footprint_%s_0" % way, "footprint_%s_1" % way])
+	_data(source, SAND, "step_particle", feet)
+	_data(source, SAND, "step_print", true)
+	_data(source, SAND, "no_bike_particle", true)
 	_data(source, WATER, "water", true)
 	_data(source, WATER, "reflects", true)
 	_data(source, JETTY, "covers", true)
@@ -261,10 +265,8 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, WAVES, "step_particle", PackedStringArray(["ripple"]))
 	_data(source, WAVES, "landing_particle", "water_dust")
 	_data(source, PLANKS, "decides", PackedStringArray(["step_particle", "landing_particle"]))
-	_data(source, TUFT, "front_source", 1)
-	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
-	# A rustling state that says it rustles too: a tuft rustling is not started again.
-	_data(source, TUFT_PARTING, "rustle", [TUFT_PARTED])
+	for tuft: Vector2i in [TUFT, TUFT_PARTING, TUFT_PARTED]:
+		_data(source, tuft, "step_particle", PackedStringArray(["tall_grass"]))
 	return tiles
 
 

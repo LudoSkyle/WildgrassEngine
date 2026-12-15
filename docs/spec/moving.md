@@ -159,7 +159,7 @@ Tests: `tests/walking/walker_test.gd::test_a_ledge_is_jumped_its_way_in_one_step
 `walker_left(walker, cell, direction, running)` as a step starts, running
 only for a one-cell run; `walker_entered(walker, cell)` once the walker is
 halfway into its last cell: halfway for a step, three quarters of a jump.
-Tall grass and footprints listen to them.
+The particles of the ground listen to them.
 
 - **Given** a walker, **when** it runs a step right, **then** left at once
   with running true, and entered at 0.0625 s of its 0.125, not before.
@@ -844,71 +844,135 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_an
 
 ### MVE-076 Tall grass is drawn over the legs of whoever stands in it
 
-The front strips are built once, among the map's entities, on the tufts'
-cells.
+A tuft names a particle of the ground, `tall_grass`, whose picture is the
+tuft's bottom strip (action `tile`, from the strips' atlas source), drawn
+over the walker standing in it, and a step after it has left. As in the
+reference, the strip shows only with the particle: an empty tuft is drawn
+whole. The engine has no tall grass of its own: a game writes its
+particle.
 
-- **Given** a map with two tufts, **when** it loads, twice, **then** one
-  front layer is among its entities, y-sorted, on those two cells.
+- **Given** a particle whose picture is the tile one cell right, **when**
+  shown on a tuft, **then** it shows the parting tuft, from the tufts'
+  own source.
+- **Given** a walker in a tuft, **when** its particle shows, **then** the
+  strip of the tile the tuft shows is drawn on its cell, over the walker;
+  it is still there 17 ticks after the walker left, gone at 18.
 
-Tests: `tests/life/tall_grass_test.gd::test_the_front_strips_are_built_among_the_entities_on_the_tufts_cells`,
-`tests/life/tall_grass_test.gd::test_a_new_map_gets_its_own_front_strips_once_the_old_map_is_gone`
+Tests: `tests/particles/tall_grass_test.gd::test_its_front_strip_is_the_tuft_s_own_over_the_walker_in_it`,
+`tests/particles/tall_grass_test.gd::test_a_tile_picture_is_the_tile_its_offset_away_in_the_cell_s_own_source`,
+`tests/particles/tall_grass_test.gd::test_the_front_strip_leaves_a_step_after_its_walker`
 
-### MVE-077 A tuft rustles as a walker comes halfway into it, once while rustling
+Why: the reference's tall grass is a particle of its tag; the engine's is
+a particle a tile names, so a game draws its own grass. Its strip was
+always shown before: it now follows the reference. Chosen 15/12/2026.
 
-Off the grass nothing rustles; a walker whose `rustles` is off, or
-hidden, leaves it alone; a rustle whose map is gone is dropped.
+### MVE-077 A tuft rustles as a walker comes halfway into it, once at a time
+
+Its particle waits 7 ticks, then turns the tuft through its rustle 4 ticks
+a frame (action `ground_tile`) and back, as the reference's 4 ticks a
+frame. Off the grass nothing rustles; a
+walker whose `ground_particles` is off, or hidden, leaves it alone; a
+rustle whose map is gone is dropped; one cut short puts the tuft back.
 
 - **Given** a walker stepping into a tuft, **when** it is halfway, **then**
   the tuft goes through its rustle, its front strip too, and stands again.
+- **Given** a tuft rustling, **when** a second walker steps into it,
+  **then** the rustle goes on, unturned by the second.
 
-Tests: `tests/life/tall_grass_test.gd::test_a_walker_entering_makes_the_tuft_rustle_then_stand_again`,
-`tests/life/tall_grass_test.gd::test_it_rustles_halfway_into_the_cell_and_once_while_rustling`,
-`tests/life/tall_grass_test.gd::test_a_cell_without_grass_never_rustles`,
-`tests/life/tall_grass_test.gd::test_a_walker_that_rustles_nothing_or_is_hidden_leaves_the_tuft_alone`,
-`tests/life/tall_grass_test.gd::test_a_rustle_whose_map_is_gone_is_dropped`
+Tests: `tests/particles/tall_grass_test.gd::test_a_walker_entering_makes_the_tuft_rustle_halfway_in_then_stand_again`,
+`tests/particles/tall_grass_test.gd::test_a_tuft_rustles_once_at_a_time`,
+`tests/particles/tall_grass_test.gd::test_a_cell_without_grass_never_rustles`,
+`tests/particles/tall_grass_test.gd::test_a_walker_showing_no_ground_particles_or_hidden_leaves_the_tuft_alone`,
+`tests/particles/tall_grass_test.gd::test_a_rustle_whose_map_is_gone_is_dropped`,
+`tests/particles/tall_grass_test.gd::test_a_rustle_cut_short_puts_the_tuft_back`
+
+Why: Better than the reference: the reference draws each rustle as a
+picture over the tuft, two walkers two rustles; the engine turns the
+tuft's own tile, so the strip over the walker follows the rustle, and a
+second walker leaves the first's rustle whole instead of starting another
+over it. Chosen 15/12/2026.
 
 ## Footprints
 
-### MVE-078 Leaving sand leaves a pair of prints, one foot each side, the leading foot changing each step
+### MVE-078 Coming onto sand leaves a pair of prints, one foot each side, the leading foot changing each step
 
-Halfway through the step, above the ground layer; each walker has its own
-leading foot.
+Sand names eight prints: one for each way and leading foot. As in the
+reference, the print is the particle of the cell the walker comes onto,
+chosen as its step starts, and seen as its step off that cell starts;
+being put on sand, or landing a jump there, leaves one too. It lies just
+above the ground layer that named it (place `ground`), black at 26 %
+(action `color`); each walker has its own leading foot.
 
 - **Given** a walker on sand, **when** it steps twice, **then** two pairs
-  lie on the cells it left, zigzagging.
+  lie on the cells it came onto, zigzagging.
 
-Tests: `tests/life/footprints_test.gd::test_leaving_sand_leaves_a_pair_each_side_of_the_way_above_the_ground`,
-`tests/life/footprints_test.gd::test_the_leading_foot_changes_each_step_for_each_walker`
+Tests: `tests/particles/prints_test.gd::test_leaving_sand_leaves_a_pair_each_side_of_the_way_above_the_ground`,
+`tests/particles/prints_test.gd::test_the_leading_foot_changes_each_step_for_each_walker`
 
-### MVE-079 A print holds for half its life, then fades, even once its walker is gone
+Why: the engine's own prints keep the look they had, a pair of feet
+changing its leading foot; when they show now follows the reference, a
+print seen as the step off its cell starts rather than halfway through
+it. Chosen 15/12/2026.
 
-- **Given** a print of 1 s life, **when** its walker is freed and 0.75 s
-  pass, **then** it is half as dark; at 1 s it is gone.
+### MVE-079 A print holds half a second once its walker has left, then fades, even once its walker is gone
 
-Tests: `tests/life/footprints_test.gd::test_a_print_holds_for_half_its_life_then_fades_even_without_its_walker`,
-`tests/life/footprints_test.gd::test_prints_gone_with_their_map_leave_at_the_next_advance`
+As every particle, it fades tick by tick, in steps of 1/60 s, as the
+reference's. A walker freed takes its particles to `leave`.
 
-### MVE-080 No prints off sand, under a jetty, after a jump, or from a walker hidden or leaving none
+- **Given** a print, **when** its walker is freed, **then** it is whole at
+  0.45 s, half as dark at 0.75 s, gone at 1.05 s.
 
-The tile drawn on top decides.
+Tests: `tests/particles/prints_test.gd::test_a_print_holds_for_half_its_life_then_fades_even_without_its_walker`,
+`tests/particles/prints_test.gd::test_prints_gone_with_their_map_leave_at_the_next_advance`
 
-- **Given** a jetty over sand, **when** a walker steps off it, **then** no
+Why: the reference never frees a character while its map stays; the
+engine does (a follower put away), and a print left in sand fades as if
+its walker had walked on.
+
+### MVE-080 No prints off sand, under a jetty, or from a walker hidden, leaving none or on a bike
+
+The tile drawn on top decides (`decides`). As in the reference, the player
+on a bike leaves none in sand, and still does in snow.
+
+- **Given** a jetty over sand, **when** a walker steps onto it, **then** no
   print is left.
+- **Given** a walker whose `cycles` is on, **when** it steps onto sand,
+  **then** no print is left.
 
-Tests: `tests/life/footprints_test.gd::test_no_prints_off_sand_under_a_jetty_after_a_jump_or_without_the_data`,
-`tests/life/footprints_test.gd::test_no_prints_from_a_walker_that_leaves_none_or_is_hidden`
+Tests: `tests/particles/prints_test.gd::test_no_prints_off_sand_under_a_jetty_or_without_the_data`,
+`tests/particles/prints_test.gd::test_no_prints_from_a_walker_that_leaves_none_is_hidden_or_cycles`
 
-### MVE-081 The `footprints` config's picture gives each print its direction and foot
+### MVE-081 The engine's own prints show when the game has none
 
-A missing picture is reported once and an oval drawn; impossible values
-are reset.
+The eight `footprint_<way>_<foot>` particles the game's folders lack are
+the engine's own, drawn in code for the map's cells: a pair of dark ovals,
+a second as the walker leaves.
 
-- **Given** a picture of eight prints, **when** a walker steps down, up,
-  left and right, **then** each pair takes its direction's two cells.
+- **Given** a game with its own `footprint_down_0` only, **when** the
+  others are read, **then** they are the engine's, pictures twice the
+  map's 16 px cells, lasting 60 ticks; the game's own stays.
 
-Tests: `tests/life/footprints_test.gd::test_the_configs_picture_gives_each_print_its_direction_and_foot`,
-`tests/life/footprints_test.gd::test_a_missing_picture_is_reported_once_and_the_oval_drawn`,
-`tests/life/footprints_test.gd::test_a_wrong_config_is_corrected`
+Tests: `tests/particles/prints_test.gd::test_the_engine_s_own_prints_are_read_when_the_game_has_none`
+
+### MVE-115 A tool moves a game from the former footprints and tall grass to particles of the ground
+
+Run on a TileSet: sand (`footprints`) names the eight prints, a print, no
+particle for a bike; a tuft (`front_source`, `rustle`) and the tiles it
+rustles through name a tall grass particle the tool writes, one for each
+strip and rustle; every tile decides its ground's particles; the former
+data layers go. A `footprints` config of its own makes the game's prints
+from its picture, life and darkness; none, the engine's own.
+
+- **Given** a TileSet of sand, a tuft and a reed, **when** it is moved,
+  **then** the sand names the eight prints, the tuft and its frames
+  `tall_grass`, the reed `tall_grass_2`, and no print file is written.
+- **Given** a config of a picture, life 2 s and darkness 0.5, **then** the
+  game's prints take that picture's cells, 120 ticks, black at 50 %.
+
+Tests: `tests/tools/migrate_ground_life_test.gd::test_sand_names_the_eight_prints_left_on_foot`,
+`tests/tools/migrate_ground_life_test.gd::test_a_tuft_and_the_tiles_it_turns_through_name_its_grass_each_strip_its_own`,
+`tests/tools/migrate_ground_life_test.gd::test_every_tile_decides_its_ground_and_the_former_data_go`,
+`tests/tools/migrate_ground_life_test.gd::test_a_config_of_its_own_makes_the_game_s_prints_from_its_picture`
 
 ## Reflections
 

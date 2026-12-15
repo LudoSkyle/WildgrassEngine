@@ -244,6 +244,9 @@ The maps import ends saying how many wait. A written one's lines of Studio's fil
 | `:pre_battle_begin` | `before_sending(battle)`, after the challenge words |
 | `:battle_begin` | `on_begin(battle)`, everyone sent out |
 | `:after_attack` | `after_attack(battle, user, move)`; `battle.blows` says each target hit, critical and effectiveness |
+| `:trainer_dialog` | `before_others_choose(battle)`: `$game_temp.battle_turn` is `battle.turn` |
+| `:AI_force_action` | `choice_of(battle, battler)`, asked for each Pokémon an AI controls rather than once an AI: `battler.side` and `battler.trainer_index` say whose (Studio's AI 0 is the first ally's if any, else the first foe's); `bench(battle, battler)` is the rest of its party able to come; return `WgBattleChoice.switch_to(other.party_index)`, or null for its mind's |
+| `:after_action_dialog` | `after_actions(battle)`, every action played, before the turn's end |
 | `:battle_phase_end` | `on_turn_end(battle)`: Studio never calls it, the engine does |
 
 Studio's words there:

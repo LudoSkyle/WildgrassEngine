@@ -42,6 +42,14 @@ static func can(battle: WgBattle, what: String, mind: WgBattler) -> bool:
 	return level < levels.size() and what in levels[level]
 
 
+## What `battler` does this turn: the battle's script's choice for it
+## (`WgBattleScript.choice_of()`), else its mind's (`choose()`).
+static func choice_for(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
+	var script := battle.setup.battle_script
+	var chosen: WgBattleChoice = script.choice_of(battle, battler) if script != null else null
+	return chosen if chosen != null else choose(battle, battler)
+
+
 ## What `battler` does this turn: each usable move weighed on its target
 ## (itself for a move on its own side; at a level that weighs targets, on
 ## each foe it may aim at, step 8), a switch and an item when its level
