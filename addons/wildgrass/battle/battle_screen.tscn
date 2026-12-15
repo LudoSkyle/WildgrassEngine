@@ -127,6 +127,11 @@ visible = false
 position = Vector2(118, 188)
 centered = false
 
+[node name="Ally2" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(178, 188)
+centered = false
+
 [node name="Ball" type="Panel" parent="."]
 layout_mode = 0
 offset_right = 12.0

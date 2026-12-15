@@ -222,6 +222,7 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 				written["defeat_common_event"],
 				written["transition_variable"],
 				written["wild_ally_variable"],
+				written["wild_second_ally_variable"],
 				written["wild_ally_format"]
 			]
 		)
@@ -236,6 +237,7 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 				3.0,
 				"variable_31",
 				"variable_36",
+				"variable_38",
 				"trainer_%d"
 			]
 		)

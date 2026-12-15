@@ -250,18 +250,18 @@ Tests: `tests/studio/maps_data_test.gd::test_the_pictures_messages_show_are_copi
 
 Studio's "can escape" flag is left out. Another troop than 1 and 30 is a
 trainer battle (`WgEventTrainerBattle`, TRN-074): its trainers read as it
-starts from variables 8, 35, 37 and 36 (the first, a second, a third, a
-friend), each `trainer_<number>`, its "can lose" kept, no local switch of
-its event changed.
+starts from variables 8, 35, 37, 36 and 38 (the first, a second, a
+third, a friend, a second friend), each `trainer_<number>`, its "can
+lose" kept, no local switch of its event changed.
 
 - **Given** battles with troops 1, 30, 5 and 2, **when** written, **then**
   two wild battles, the second one that can be lost, and two trainer
-  battles by variables 8, 35, 37 and 36, the first one that can be lost.
+  battles by variables 8, 35, 37, 36 and 38, the first one that can be
+  lost.
 
 Tests: `tests/studio/events_test.gd::test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s`
 
-Why: the reference reads only whether the troop is a wild one; its
-second ally (variable 38) waits for a second ally beside the player.
+Why: the reference reads only whether the troop is a wild one.
 
 ### SMP-035 A battle's branches read how its battle ended
 

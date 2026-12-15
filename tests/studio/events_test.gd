@@ -399,6 +399,7 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s() -> void:
 				trainer.with_variable,
 				trainer.third_variable,
 				trainer.ally_variable,
+				trainer.second_ally_variable,
 				trainer.id_format,
 				trainer.can_lose,
 				(built[3] as WgEventTrainerBattle).can_lose,
@@ -406,7 +407,7 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s() -> void:
 				trainer.enable
 			]
 		)
-		. is_equal([true, 8, 35, 37, 36, "trainer_%d", true, false, "", ""])
+		. is_equal([true, 8, 35, 37, 36, 38, "trainer_%d", true, false, "", ""])
 	)
 
 

@@ -2,7 +2,7 @@
 ## (feature 33, steps 4 and 9), as the reference's: the screen from black;
 ## a wild battle's foes, or a trainer's opening as the first games', and
 ## the player's picture sliding in from either side; the player's picture,
-## and its ally's, leaving as their first Pokémon are thrown, their words
+## and its allies', leaving as their first Pokémon are thrown, their words
 ## said meanwhile; each Pokémon out of its ball, and back into it as its
 ## words are said. Each takes the screen; it holds nothing.
 extends RefCounted
@@ -48,14 +48,16 @@ const BACK_WORDS: Array[String] = ["wg.battle.come_back", "wg.battle.trainer.wit
 ## (a double, a triple).
 const PLAYER_AT := Vector2(78, 188)
 const PLAYER_AT_DOUBLE := Vector2(58, 188)
-## The ally's picture's feet: a step right of the player's in a double.
+## The ally's picture's feet: a step right of the player's in a double; a
+## second ally's a step further.
 const ALLY_AT := Vector2(118, 188)
+const ALLY_STEP := Vector2(60, 0)
 ## Time sums drift: a frame counted this close to its time.
 const EPSILON := 0.0001
 
 
 ## The screen as it opens: black over all; the player's picture
-## (`WgBattleSetup.player_picture`) at its place, and its ally's (its
+## (`WgBattleSetup.player_picture`) at its place, and its allies' (each
 ## trainer's `picture`, cut in frames as the player's) beside it, their
 ## first frame, to the right off the screen unless the battle opens on the
 ## VS.
@@ -70,11 +72,14 @@ static func setup(screen: WgBattleScreen) -> void:
 		shown.player_picture,
 		(PLAYER_AT_DOUBLE if screen.battle.places() > 1 else PLAYER_AT) + shift
 	)
-	_stand(
-		screen.get_node_or_null(screen.ally_sprite) as Sprite2D,
-		shown.ally.picture if shown.ally != null else null,
-		ALLY_AT + shift
-	)
+	var paths: Array[NodePath] = [screen.ally_sprite, screen.second_ally_sprite]
+	for index in paths.size():
+		var ally: WgTrainer = shown.allies[index] if index < shown.allies.size() else null
+		_stand(
+			screen.get_node_or_null(paths[index]) as Sprite2D,
+			ally.picture if ally != null else null,
+			ALLY_AT + ALLY_STEP * index + shift
+		)
 
 
 ## `sprite` showing `picture`, its first frame, its feet at `at`; hidden
@@ -100,10 +105,10 @@ static func on_vs(battle: WgBattle) -> bool:
 	return not battle.setup.trainers.is_empty() and battle.setup.transition == 0
 
 
-## The pictures of the player's side shown: the player's, its ally's.
+## The pictures of the player's side shown: the player's, its allies'.
 static func _pictures(screen: WgBattleScreen) -> Array[Sprite2D]:
 	var shown: Array[Sprite2D] = []
-	for path: NodePath in [screen.player_sprite, screen.ally_sprite]:
+	for path: NodePath in [screen.player_sprite, screen.ally_sprite, screen.second_ally_sprite]:
 		var sprite := screen.get_node_or_null(path) as Sprite2D
 		if sprite != null and sprite.texture != null:
 			shown.append(sprite)
@@ -220,7 +225,7 @@ static func _sent_after(screen: WgBattleScreen, event: WgBattleEvent, seconds: f
 	await send_out(screen, event)
 
 
-## The player's picture and its ally's leaving to the left in `LEAVE`,
+## The player's picture and its allies' leaving to the left in `LEAVE`,
 ## each its width off the screen, a frame of their throw at each `FRAME`;
 ## gone after.
 static func _leave(screen: WgBattleScreen) -> void:

@@ -166,6 +166,10 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`, a name or Studio's number; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
+| `input.press(&"B")`, `input.trigger(&"UP")` | Studio's button held, or pressed this frame, on its action (A `ui_accept`, B `ui_cancel`, the run's too, X `ui_focus_next`, Y `ui_focus_prev`, the directions, L, R, L2, R2); START and SELECT never, said in the log |
+| `game_temp.message_window_showing` | a message's box is open |
+| `gp.charset_base` | the player's appearance set, `set_appearance_set()`'s; "" if none |
+| `set_appearance(name)`, in a route's step | the character moving shows the game's character sheet `name`; on the player, a sheet of its own look changes nothing, its look already showing it by its state and ride |
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
 | `game_temp.temp_team` | the team the party screen last chose (`game_temp` is one for the game, every script shares it) |
@@ -177,12 +181,13 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | Word | Does |
 |---|---|
 | `data_trainer(n).name`, `data_trainer(n).trainer_class` | trainer `n`'s name and class in the language shown; empty for a trainer unknown |
-| `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches); `troop_id` changes nothing. Variables 8, 35 and 36 hold the trainers until it ends |
+| `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches); `troop_id` changes nothing. Variables 8 and 35 to 38 hold the trainers until it ends |
 | `start_double_trainer_battle(n, second, options := {})`, `start_double_trainer_battle_with_friend(n, second, friend, options := {})` | two trainers side by side; a friend beside the player (a second trainer 0: one foe) |
 | `start_triple_trainer_battle(n, second, third, options := {})` | three trainers side by side, three at a time (the third in variable 37) |
+| `start_triple_trainer_battle_with_friend(n, second, third, friend, second_friend, options := {})` | three trainers against the player and two friends beside them, three at a time (the friends in variables 36 and 38) |
 | `call_battle_wild(&"rattata", 30)`, `call_battle_wild(&"metapod", 12, &"kakuna", 12)`, `call_battle_wild(pokemon, null)` | a wild battle: a species and level (`true` after them: shiny), two together, or a Pokémon the script made or kept, which keeps what the battle did to it |
 | `trainer_eye_sequence(phrase, {"eye_bgm": …})` | the event's trainer walks up to the player, then says `phrase` (`"10, 28 …"` a line of Studio's files); `eye_bgm` a music file the game has, or a trainer's number for its encounter music; none, the `audio` config's `trainer_eye` |
-| `battle_info_of(n, second := 0, friend := 0, third := 0)`, `setup_start_battle(info)` | a battle described, then played (three trainers: a triple): `info.parties[0][0] = game_temp.temp_team` gives it the team chosen, `info.battle_bgm` its music, `info.max_level = 32` its level cap (the party given nothing back) |
+| `battle_info_of(n, second := 0, friend := 0, third := 0, second_friend := 0)`, `setup_start_battle(info)` | a battle described, then played (three trainers, or two friends: a triple): `info.parties[0][0] = game_temp.temp_team` gives it the team chosen, `info.battle_bgm` its music, `info.max_level = 32` its level cap (the party given nothing back) |
 | `info.add_party(1, [pokemon_from_hash({…})], "Marie", "Scientist", "dp_scientist_F", {&"mega_glasses": 1}, 255, 4, "17, 225 …", "17, 226 …")` | a foe described by hand where the trainer is 0 (`battle_info_of(0)`): its Pokémon, name, class, picture in `graphics/battlers/` (any case), bag, money per level, AI level, then what it says once it won and once it lost |
 | `add_trainer(info, 1, n)` | Studio's trainer `n` on the foe's side, described by hand: its Pokémon a list to change (`info.parties[1][0].pop_back()`), the rest its own |
 | `info.battle_id = 3` | the battle plays the game's battle script 3 (see [Battle scripts](#battle-scripts)); none written, it plays without, logged once |
@@ -275,6 +280,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `@choices` | `memory.choices` |
 | `<module>::TJN.force_update_tone` | `force_update_tone()` |
 | `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
+| `Input.press?(:B)`, `Input.trigger?(:UP)` | `input.press(&"B")`, `input.trigger(&"UP")`: Godot keeps `Input` for itself |
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |

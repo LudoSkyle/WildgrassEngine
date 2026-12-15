@@ -1906,6 +1906,12 @@ its AI, a copy of its bag. One wild Pokémon is fought alone. An unknown
 trainer, or one with no Pokémon, is logged and the battle fought without
 it. In a Studio project the value is variable 36, `trainer_%d`.
 
+Its `wild_second_ally_variable` names a second trainer the same way (in
+a Studio project, variable 38): while it names one, the first named or
+not, every wild encounter brings three Pokémon, fought three at a time,
+the trainers named beside the player (TRN-085). Beside two Pokémon, one
+place is left beside the player: the first named comes alone.
+
 - **Given** variable 36 at 5 and `trainer_5` with an Aquamon, **when**
   two wild Pokémon come out, **then** Lou fights beside the player: "Red
   sent out Plainmon! Ace Lou sent out Aquamon!", and the battle is won,
@@ -1915,20 +1921,38 @@ it. In a Studio project the value is variable 36, `trainer_%d`.
   logged.
 - **Given** a trainer named, **when** a single table is drawn from,
   **then** two Pokémon of it; none named, one; a table of three, three.
+- **Given** variables 36 at 5 and 38 at 6, **when** three wild Pokémon
+  come out, **then** Lou and Kim fight beside the player: "Red sent out
+  Plainmon!", "Ace Lou sent out Aquamon!" and "Kid Kim sent out
+  Leafmon!" in one box, a triple won.
+- **Given** 38 alone named, **when** three come out, **then** Kim beside
+  the player; **given** both named and two wild Pokémon, **then** Lou
+  alone.
+- **Given** a second trainer named, the first or not, **when** a single
+  table is drawn from, **then** three Pokémon of it.
 - **Given** the engine built, **when** its services are linked, **then**
-  the encounters ask the battles' `wild_ally`.
+  the encounters ask the battles' `wild_allies`.
 - **Given** a Studio project, **when** its maps are imported, **then**
-  `battle.json` names variable 36 and `trainer_%d`.
+  `battle.json` names variables 36 and 38 and `trainer_%d`.
 
 Tests: `tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_in_the_wild_its_trainer_named_by_a_variable`,
 `tests/battle/double_trainers_screen_test.gd::test_no_ally_in_the_wild_for_0_one_foe_or_an_unknown_trainer`,
 `tests/wild/tables_test.gd::test_a_trainer_beside_the_player_makes_a_single_table_a_double`,
+`tests/battle/triple_allies_screen_test.gd::test_in_the_wild_two_allies_named_fight_three_beside_the_player`,
+`tests/battle/triple_allies_screen_test.gd::test_in_the_wild_the_second_ally_alone_or_two_foes_the_first_beside`,
+`tests/wild/tables_test.gd::test_a_second_trainer_beside_the_player_makes_a_single_table_a_triple`,
 `tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`,
 `tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
 Why: the reference's wild battles read variable 36 (`Allied_Trainer_ID`)
 to draw two Pokémon and add the ally's party; with one Pokémon its battle
-is a single one, the ally never sent.
+is a single one, the ally never sent. Variable 38
+(`Second_Allied_Trainer_ID`) draws three and adds its party too.
+
+Why: Better than the reference: beside two wild Pokémon with both
+trainers named, the reference puts three parties on the player's side
+for two places; the engine keeps the second place for the first named.
+
 ### BTL-127 The Nuzlocke mode buries the knocked out, locks a zone after its first wild battle, and makes a defeat a blackout
 
 While the `nuzlocke` config's `on_flag` is on, each battle played:

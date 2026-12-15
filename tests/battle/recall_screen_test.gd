@@ -185,8 +185,9 @@ func _beside_lou(picture: Texture2D, kind := &"trainer") -> WgBattleScreen:
 		amy.title = "Twins"
 		amy.name = "Amy"
 		battle.setup.trainers.append(amy)
-	battle.setup.ally = WgTrainer.new()
-	battle.setup.ally.picture = picture
+	var ally := WgTrainer.new()
+	ally.picture = picture
+	battle.setup.allies.assign([ally])
 	return _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
 
 

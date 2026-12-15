@@ -27,6 +27,7 @@ const BATTLE := {
 	"transition_variable": "variable_31",
 	"background_kept_condition": "switch_49",
 	"wild_ally_variable": "variable_36",
+	"wild_second_ally_variable": "variable_38",
 	"wild_ally_format": "trainer_%d",
 	"result_flags":
 	{

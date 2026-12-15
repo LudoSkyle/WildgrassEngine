@@ -48,8 +48,8 @@ func _beside(own: Array, beside: Array, foe: Array, ally_bag := {}) -> WgBattle:
 	setup.player = "Red"
 	setup.trainers.assign([_trainer("Twins", "Amy")])
 	setup.trainer_bags.assign([{}])
-	setup.ally = _trainer("Ace", "Lou", 4)
-	setup.ally_bag.assign(ally_bag)
+	setup.allies.assign([_trainer("Ace", "Lou", 4)])
+	setup.ally_bags.assign([ally_bag])
 	for index in own.size() + beside.size():
 		setup.trainer_indexes[0].append(0 if index < own.size() else 1)
 	var battle := _world.battles.create(setup)
@@ -236,12 +236,12 @@ func test_the_ally_uses_its_own_bag_by_its_name_none_back_in_the_player_s() -> v
 	)
 	battle.start()
 	var lou := battle.active(0, 1)
-	assert_object(BattleTrainer.trainer_of(battle, lou)).is_same(battle.setup.ally)
+	assert_object(BattleTrainer.trainer_of(battle, lou)).is_same(battle.setup.allies[0])
 	assert_object(BattleTrainer.trainer_of(battle, battle.active(0, 0))).is_null()
 	battle.choose(WgBattleChoice.use(0))
 	var events := battle.play_turn()
 	assert_str(_message(events, "wg.battle.item.used").values["player"]).is_equal("Lou")
-	assert_dict(battle.setup.ally_bag).is_empty()
+	assert_dict(battle.setup.ally_bags[0]).is_empty()
 	# An item of its with no effect goes back to no one's bag.
 	lou.stages[&"attack"] = 6
 	BattleBag.use_item(battle, lou, WgBattleChoice.use_item(&"x_attack", lou.party_index))

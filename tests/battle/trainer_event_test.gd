@@ -259,6 +259,7 @@ func test_by_variables_its_trainers_are_the_values_named_as_the_battle_starts() 
 	command.with_variable = 35
 	command.third_variable = 37
 	command.ally_variable = 36
+	command.second_ally_variable = 38
 	command.id_format = "trainer_%d"
 	command.trainer = &"trainer_0"
 	var peek := Peek.new()
@@ -269,9 +270,11 @@ func test_by_variables_its_trainers_are_the_values_named_as_the_battle_starts() 
 	_world.story.set_value(&"variable_8", 7)
 	assert_bool(await _play(running)).is_true()
 	assert_array(peek.seen).is_equal([&"won"])
-	# A second one named, or a third: one unknown, no battle.
-	for number: StringName in [&"variable_35", &"variable_37"]:
-		_world.story.set_value(&"variable_35", 0)
+	# A second one named, a third, a second ally: one unknown, no battle.
+	var others: Array[StringName] = [&"variable_35", &"variable_37", &"variable_38"]
+	for number in others:
+		for each in others:
+			_world.story.set_value(each, 0)
 		_world.story.set_value(number, 3)
 		_world.party.at(0).hp = _world.party.at(0).max_hp()
 		peek.seen.clear()
