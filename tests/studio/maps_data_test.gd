@@ -146,6 +146,12 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 		. is_equal([3.75, 7.5, 1.0, 3.75, "dust"])
 	)
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
+	(
+		assert_array(
+			[written["swamp_paces"], written["swamp_stuck_chance"], written["swamp_stuck_turns"]]
+		)
+		. is_equal([[1.875, 0.9375], 0.5, {"x": 4.0, "y": 7.0}])
+	)
 
 
 # An imported game surfs as the reference: its common events, switch 4.

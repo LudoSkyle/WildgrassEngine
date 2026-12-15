@@ -75,6 +75,12 @@ func _ticks(player: WgWalker, ticks: int) -> void:
 		_world.services.player_look.advance()
 
 
+func _held(player: WgWalker, action: String, ticks: int) -> void:
+	Input.action_press(action)
+	_ticks(player, ticks)
+	Input.action_release(action)
+
+
 static func _sheet() -> Texture2D:
 	return ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
 
@@ -205,28 +211,26 @@ func test_without_a_sinking_sheet_nothing_sinks_nor_waits() -> void:
 func test_stuck_in_the_deep_swamp_turns_it_does_not_face_free_it() -> void:
 	var movement := _world.walkers.movement()
 	movement.swamp_stuck_chance = 1.0
-	movement.swamp_stuck_turns = Vector2i(2, 2)
+	movement.swamp_stuck_turns = Vector2i(3, 3)
 	var player := _player(Vector2i(4, 5), WgPlayerInput.new())
 	player.advance(0.01)
 	player.step(RIGHT)
 	player.advance(2.0)
 	assert_vector(player.cell).is_equal(Vector2i(5, 5))
-	Input.action_press("ui_right")
-	player.advance(1.0)
-	# Facing it already: nothing counts, it stays.
+	# Facing it already: held, nothing counts, it stays.
+	_held(player, "ui_right", 60)
 	assert_vector(player.cell).is_equal(Vector2i(5, 5))
-	Input.action_release("ui_right")
-	Input.action_press("ui_up")
-	player.advance(0.5)
+	# Another key held only turns it, and counts once.
+	_held(player, "ui_up", 60)
 	assert_vector(player.facing).is_equal(UP)
 	assert_vector(player.cell).is_equal(Vector2i(5, 5))
-	Input.action_release("ui_up")
-	Input.action_press("ui_right")
-	player.advance(0.02)
+	_held(player, "ui_right", 60)
 	assert_vector(player.facing).is_equal(RIGHT)
 	assert_bool(player.is_moving).is_false()
-	# Two turns: free.
-	player.advance(1.0)
+	assert_vector(player.cell).is_equal(Vector2i(5, 5))
+	# The third turn frees it.
+	_held(player, "ui_up", 1)
+	_held(player, "ui_right", 60)
 	assert_bool(player.is_moving or player.cell != Vector2i(5, 5)).is_true()
 
 
@@ -249,13 +253,16 @@ func test_the_walkers_chance_holds_the_player_as_the_config_says() -> void:
 
 func test_the_swamp_s_config_is_checked() -> void:
 	var movement := WgMovementConfig.new()
-	var problems := movement.load_data(
-		{
-			"swamp_paces": [0.0, 1.5],
-			"swamp_stuck_chance": 2.0,
-			"swamp_stuck_turns": {"x": 5, "y": 3},
-		},
-		"test"
+	var problems := (
+		movement
+		. load_data(
+			{
+				"swamp_paces": [0.0, 1.5],
+				"swamp_stuck_chance": 2.0,
+				"swamp_stuck_turns": {"x": 5, "y": 3},
+			},
+			"test"
+		)
 	)
 	assert_int(problems.size()).is_equal(3)
 	assert_array(movement.swamp_paces).is_equal([movement.walk_pace, 1.5])

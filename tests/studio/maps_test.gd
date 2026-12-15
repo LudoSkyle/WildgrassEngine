@@ -267,6 +267,11 @@ func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_h
 		func(tag: int) -> bool: return _tag_data(tags, tag).get_custom_data("no_bike")
 	)
 	assert_array(no_bike).is_equal([true, true, true, false, false])
+	# The swamp's border and the deep swamp, their depths.
+	var swamps: Array = [421, 422, 389].map(
+		func(tag: int) -> int: return _tag_data(tags, tag).get_custom_data("swamp")
+	)
+	assert_array(swamps).is_equal([1, 2, 0])
 	(
 		assert_array(
 			[

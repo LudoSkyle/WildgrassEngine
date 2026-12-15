@@ -767,7 +767,7 @@ func _lift() -> void:
 	if _shadow != null:
 		if _shadow is Node2D:
 			(_shadow as Node2D).position = _shadow_rest + shadow_offset
-		if not is_jumping or not shadow_shown or swamp > 0:
+		if not is_jumping or not shadow_shown:
 			_shadow.hide()
 
 

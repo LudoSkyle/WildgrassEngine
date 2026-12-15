@@ -3,10 +3,10 @@
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
-## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int), jump, current, slope, cracks_to,
-## rail (Vector2i), message (String), encounter (String), encounter_area
-## (int), water_event, landing_particle, particles (String), step_particle,
-## decides (PackedStringArray).
+## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int),
+## jump, current, slope, cracks_to, rail (Vector2i), message (String),
+## encounter (String), encounter_area (int), water_event, landing_particle,
+## particles (String), step_particle, decides (PackedStringArray).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
