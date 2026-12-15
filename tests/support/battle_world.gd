@@ -422,6 +422,13 @@ func _hindrance_moves() -> void:
 		0,
 		{"effect": &"heal_block", "target": &"adjacent_all_foe", "flags": [&"protectable"]}
 	)
+	_move(
+		&"substitute",
+		&"normal",
+		status,
+		0,
+		{"accuracy": 0, "target": &"user", "effect": &"substitute", "flags": [&"snatchable"]}
+	)
 	_move(&"lick", &"ghost", physical, 30, {"flags": hit})
 	_move(
 		&"follow_me",

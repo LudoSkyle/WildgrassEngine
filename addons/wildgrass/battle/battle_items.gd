@@ -73,10 +73,12 @@ static func helmet_damage(battler: WgBattler) -> int:
 ## holding one, not one the `battle` config's `held_for_good` or
 ## `held_by_species` keeps on it, nor its own Mega Stone (its form's
 ## evolution by that `mega` item, step 6fc); a Sticky Hold keeps it from
-## any other launcher not breaking the mold (step 6e'''a). Later: a
-## Substitute.
+## any other launcher not breaking the mold (step 6e'''a); a doll
+## (Substitute) keeps it from any other, as the reference's.
 static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -> bool:
 	if not holder.is_alive() or holder.held_item.is_empty():
+		return false
+	if holder.effect(&"substitute") != null and launcher != holder:
 		return false
 	var item := String(holder.held_item)
 	if (

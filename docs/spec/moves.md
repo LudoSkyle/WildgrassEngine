@@ -681,6 +681,32 @@ blank ("…can't use  because of Heal Block!").
 Why: Better than the reference: it never says the block ended, although
 Studio has the line.
 
+### MOV-087 Substitute trades a quarter of its user's max HP for a doll that takes the others' blows
+
+Its PP spent and "{pokemon} used Substitute!" said, it fails:
+- with a max HP below 4: "But it failed!";
+- with a quarter of its max HP or less left: "But it does not have
+  enough HP left to make a substitute!";
+- with a doll already: "{pokemon} already has a substitute!".
+
+Else its user loses a quarter of its max HP, rounded down, with nothing
+after the loss; its doll gets as many HP and shows in its place (BTL-138);
+Bind on it ends; "{pokemon} put in a substitute!". The doll takes the
+others' blows (BTL-136) and keeps off what BTL-137 lists; it leaves with
+its holder, unsaid.
+
+- **Given** a Pokémon with 100 max HP and 26 HP, **when** it uses
+  Substitute, **then** it has 1 HP and a doll of 25.
+- **Given** the same with 25 HP, **when** it uses Substitute, **then**
+  "But it does not have enough HP left to make a substitute!", nothing
+  lost.
+
+Tests: `tests/battle/procedure_substitute_test.gd::test_substitute_trades_a_quarter_of_its_max_hp_for_a_doll_shown_in_its_place`,
+`tests/battle/procedure_substitute_test.gd::test_substitute_ends_bind_on_its_user`,
+`tests/battle/procedure_substitute_test.gd::test_substitute_fails_at_a_quarter_of_max_hp_left_or_with_a_doll_already`,
+`tests/battle/procedure_substitute_test.gd::test_substitute_fails_below_4_max_hp`,
+`tests/battle/procedure_substitute_test.gd::test_the_holder_s_own_move_shows_it_then_the_doll_and_leaving_ends_the_doll`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

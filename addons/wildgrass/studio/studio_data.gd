@@ -24,6 +24,7 @@ const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encount
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _StudioTrainers := preload("res://addons/wildgrass/studio/studio_trainers.gd")
+const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -350,6 +351,22 @@ func write_boxes_config() -> String:
 	var given := BOXES_CONFIG.duplicate(true)
 	given["names"] = names
 	return _write_or_add(_paths.resolve(&"config", "boxes.json"), given)
+
+
+## Studio's doll pictures (Substitute, `_StudioBattleConfig.SUBSTITUTE`)
+## copied into the game's graphics and named in its battle config
+## (`battle.json`), a field the game set kept; one Studio has not is left
+## out. Returns its path, or "" if nothing was written.
+func write_battle_pictures() -> String:
+	var given := {}
+	for field: String in _StudioBattleConfig.SUBSTITUTE:
+		var picture := str(_StudioBattleConfig.SUBSTITUTE[field])
+		var copied_to := _into_graphics(_paths.resolve(&"graphics", picture))
+		if not copied_to.is_empty():
+			given[field] = copied_to
+	if given.is_empty():
+		return ""
+	return _write_or_add(_paths.resolve(&"config", "battle.json"), given)
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing or broken.

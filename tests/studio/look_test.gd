@@ -573,6 +573,11 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		"interface/quest/quest_bg",
 		"interface/quest/frame",
 		"interface/quest/win_failed",
+		"interface/worldmap/cursor",
+		"interface/worldmap/player_icons/default",
+		"interface/worldmap/pokemons_icons/243_0",
+		"interface/worldmap/icons/question_mark",
+		"interface/worldmap/worldmaps/world_map",
 		"battlebacks/back_cave"
 	]:
 		DirAccess.make_dir_recursive_absolute(
@@ -668,6 +673,31 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	(
 		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/quest/")))
 		. contains_exactly_in_any_order(["quest_bg.png", "frame.png"])
+	)
+	# The world map's (feature 38): its cursor, and every marker in its
+	# folder; not the world maps' own pictures, the data's.
+	(
+		assert_array(
+			Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/worldmap/"))
+		)
+		. contains_exactly(["cursor.png"])
+	)
+	for folder: String in ["player_icons", "pokemons_icons", "icons"]:
+		(
+			assert_int(
+				(
+					DirAccess
+					. get_files_at(_world.sandbox.root + "game/interface/worldmap/" + folder)
+					. size()
+				)
+			)
+			. is_equal(1)
+		)
+	(
+		assert_bool(
+			DirAccess.dir_exists_absolute(_world.sandbox.root + "game/interface/worldmap/worldmaps")
+		)
+		. is_false()
 	)
 	var banner: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/quest_banner.json")

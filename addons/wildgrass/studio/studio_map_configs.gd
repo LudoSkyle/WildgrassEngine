@@ -181,6 +181,11 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/quest/arrow_choice": "quest/arrow_choice",
 	"interface/quest/prize_back": "quest/prize_back",
 	"interface/quest/prize_button": "quest/prize_button",
+	"interface/worldmap/background_animated": "worldmap/background_animated",
+	"interface/worldmap/background_map": "worldmap/background_map",
+	"interface/worldmap/cursor": "worldmap/cursor",
+	"interface/worldmap/frame": "worldmap/frame",
+	"interface/worldmap/zones": "worldmap/zones",
 	"transitions/spritesheets/rby_wild": "transitions/rby_wild",
 	"transitions/spritesheets/gold_wild": "transitions/gold_wild",
 	"transitions/spritesheets/crystal_wild": "transitions/crystal_wild",
@@ -479,7 +484,8 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## windowskins into `skins_folder`, the interface pictures its screens
 ## use (`INTERFACE_PICTURES`) into `interface_folder`, every trainer
 ## card picture into its `tcard/` (feature 35), every PC picture into its
-## `pc/` (feature 37) and every battle background
+## `pc/` (feature 37), the world map's markers into its `worldmap/`
+## (feature 38) and every battle background
 ## into `battlebacks/` beside it (feature 33), writes the `look`
 ## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
@@ -493,6 +499,23 @@ func write_look(
 		[root.path_join("graphics/interface/tcard"), interface_folder.path_join("tcard"), ".png"],
 		# The PC's every picture: its 16 wallpapers and their names' (feature 37).
 		[root.path_join("graphics/interface/pc"), interface_folder.path_join("pc"), ".png"],
+		# The world map's markers: the player's, the roamers' and a script's
+		# (feature 38).
+		[
+			root.path_join("graphics/interface/worldmap/player_icons"),
+			interface_folder.path_join("worldmap/player_icons"),
+			".png"
+		],
+		[
+			root.path_join("graphics/interface/worldmap/pokemons_icons"),
+			interface_folder.path_join("worldmap/pokemons_icons"),
+			".png"
+		],
+		[
+			root.path_join("graphics/interface/worldmap/icons"),
+			interface_folder.path_join("worldmap/icons"),
+			".png"
+		],
 		# The Mega Evolution's animation (feature 33, step 11).
 		[
 			root.path_join("graphics/animations/mega-evolution"),

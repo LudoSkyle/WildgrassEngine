@@ -15,7 +15,7 @@ other looks ([introduction](24-introduction.md)).
 
 ## Roaming Pokémon on the world map
 
-With Studio's world maps ([Pokédex](13-pokedex.md), where a species
+With Studio's world maps ([the world map](archive/38-world-map.md), where a species
 lives): a roaming Pokémon shows where it is (its `WgRoamer.map`, at a cell
 of a zone holding that map, drawn), its icon alone; the world map seen in
 its view mode spots them all (`Wildgrass.encounters.roaming.spot()`), and

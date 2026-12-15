@@ -141,4 +141,4 @@ The directions move the cursor a cell, naming the zone under it (`...` on none);
 
 `mode`, `species`, `world_map`, `cursor`, `player_cell`, `cells` and `roamers` say what it shows; `show_map(id)`, `move(step)`, `toggle_zoom()` and `next_map()` act. To draw it your way, inherit the scene and override `_draw_map()`, `_draw_markers(layer)`, `_draw_cursor()` or `cursor_limit()`, then set *wildgrass/screens/world_map* to it ([Replace a screen](Replace-a-screen)).
 
-A menu entry of your game opens it in `view` ([Add a menu entry](Add-a-menu-entry)). In a Studio project, the Town Map's script `world_map(:view)` opens it, and `$env`'s words put the player and markers on it ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
+A menu entry of your game opens it in `view` ([Add a menu entry](Add-a-menu-entry)). In a Studio project, the Town Map's script `world_map(:view)` opens it, and `$env`'s words put the player and markers on it ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)). Studio's look draws it as Studio does: `studio_world_map_screen` ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
