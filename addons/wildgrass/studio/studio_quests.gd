@@ -13,6 +13,8 @@ const FOLDER := "Studio/quests/"
 ## Studio texts of quest names and descriptions.
 const NAME_TEXTS := 100045
 const DESCRIPTION_TEXTS := 100046
+## Studio texts of the quests' own objectives (`custom`).
+const GOAL_TEXTS := 100070
 ## Where each kind of objective writes its target and its amount: [index of
 ## the target or -1, index of the amount or -1].
 const ARGS: Dictionary[String, Array] = {
@@ -216,6 +218,10 @@ func _quest(data: Dictionary) -> WgQuest:
 			objective.amount = maxi(int(objective.args[places[1]]), 1)
 		if kind == "catch_pokemon":
 			_ask_catch(objective)
+		elif kind in ["speak_to", "beat_npc"] and objective.args.size() > 1:
+			objective.name = str(objective.args[1])
+		elif kind == "custom" and objective.args.size() > 1:
+			objective.text = "{text:%d:%d}" % [GOAL_TEXTS, int(objective.args[1])]
 		built.objectives.append(objective)
 	for written: Dictionary in data.get("earnings", []):
 		var earning := WgQuestEarning.new()

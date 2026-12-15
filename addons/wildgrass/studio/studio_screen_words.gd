@@ -1,13 +1,17 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
-## and a trade (feature 29). The script context
-## extends it, through the moves' words, its own file being full. The
-## Studio layer's; nothing of the engine depends on it.
+## and a trade (feature 29), the quest book (feature 7), a photo of the map's
+## (feature 21). The script context extends it, through the moves' words, its
+## own file being full. The Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
 
 const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd")
 const _StudioEnv := preload("res://addons/wildgrass/studio/studio_env.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
+
+## Where `take_screenshot` writes: the game's folder (`game_folder()`);
+## set, that folder (a test's).
+static var screenshot_folder := ""
 
 ## The PC's boxes as Studio's scripts see them (`$storage`).
 var storage: _StudioStorage:
@@ -102,9 +106,81 @@ func npc_trade_sequence(index: int, pokemon: Variant) -> void:
 	await party.trade(place, received)
 
 
+## Writes a photo of the map as it shows (`take_screenshot`), as the
+## reference means to: `WgScreenService.picture_of_map()`, `scale` times as
+## large (a whole number, kept within 1 to 3; another, 1), as a PNG named
+## `filename` in the game's folder; `%d` in it, the first number from 0 no
+## file has. A folder it cannot write to: `user://` instead, logged where.
+## Nothing to read (headless): logged, nothing written.
+func take_screenshot(filename := "map_screenshot%d.png", scale: Variant = 1) -> void:
+	var events := _events()
+	var times: int = clampi(scale, 1, 3) if scale is int else 1
+	var image: Image = null
+	if events.screen != null:
+		image = await events.screen.picture_of_map(times)
+	if image == null:
+		events.log.warn(&"events", "take_screenshot: no picture of the map to take")
+		return
+	var folder := (
+		screenshot_folder
+		if not screenshot_folder.is_empty()
+		else game_folder(OS.get_executable_path(), OS.has_feature("editor"))
+	)
+	var path := _free_name(folder, filename)
+	if image.save_png(path) != OK:
+		path = _free_name(OS.get_user_data_dir(), filename)
+		events.log.warn(
+			&"events", "take_screenshot: %s not writable, written in %s" % [folder, path]
+		)
+		image.save_png(path)
+
+
+## The game's folder: from the editor, the project's; exported, the
+## executable's, on macOS the folder holding the app, not inside it.
+static func game_folder(executable: String, from_editor: bool) -> String:
+	if from_editor:
+		return ProjectSettings.globalize_path("res://").trim_suffix("/")
+	var folder := executable.get_base_dir()
+	var bundle := folder.find(".app/Contents/MacOS")
+	return folder.left(bundle).get_base_dir() if bundle >= 0 else folder
+
+
+## `filename` in `folder`; `%d` in it, the first number from 0 no file has.
+static func _free_name(folder: String, filename: String) -> String:
+	if not filename.contains("%d"):
+		return folder.path_join(filename)
+	var number := 0
+	while FileAccess.file_exists(folder.path_join(filename.replace("%d", str(number)))):
+		number += 1
+	return folder.path_join(filename.replace("%d", str(number)))
+
+
 ## `skill_learn`, by its French name.
 func enseigner_capacite(index_or_pokemon: Variant, move: StringName) -> bool:
 	return await skill_learn(index_or_pokemon, move)
+
+
+## Opens the quest book (`quest_book`, `livre_quetes`, `quest_ui`) and
+## waits until it closes, then two frames, as the reference. Without
+## screens, reported.
+func quest_book() -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the quest book (no screens)")
+		return
+	var screen := screens.open(&"quests", {})
+	if screen != null and not screen.is_closed():
+		await screen.closed
+	wait_after(2.0 / 60.0)
+
+
+func livre_quetes() -> void:
+	await quest_book()
+
+
+func quest_ui() -> void:
+	await quest_book()
 
 
 ## `world_map`, by its French name.

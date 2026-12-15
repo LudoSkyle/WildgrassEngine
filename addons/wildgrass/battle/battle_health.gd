@@ -1,18 +1,39 @@
 ## A battle's HP given back (feature 33): healing, draining, recoil. Each
-## takes the battle; `WgBattle.hurt()` takes HP.
+## takes the battle; `WgBattle.hurt()` takes HP. `can_heal()` is the one gate
+## of every heal in battle (design 39): moves, held items, abilities,
+## terrain, drains.
 extends RefCounted
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 
+## Whether `battler` may get HP back: not at full HP, nor under Heal Block
+## unless not `blockable` (the bag's items, Regenerator), as the
+## reference's. A heal the reference keeps silent asks it first.
+static func can_heal(_battle: WgBattle, battler: WgBattler, blockable := true) -> bool:
+	return not (blockable and blocked(battler)) and battler.hp < battler.max_hp
+
+
+## Whether Heal Block keeps `battler` from healing.
+static func blocked(battler: WgBattler) -> bool:
+	return battler.effect(&"heal_block") != null
+
+
 ## `battler` gets back `amount` HP (at least 1, up to its most; a fainted
 ## one too, revived), then `said` about it (none if ""). The HP given; 0 if
-## full.
+## full, or under Heal Block unless not `blockable`: "{pokemon} was
+## prevented from healing due to Heal Block!" (19:890), full or not.
 static func heal(
-	battle: WgBattle, battler: WgBattler, amount: int, said := "wg.battle.hp_restored"
+	battle: WgBattle,
+	battler: WgBattler,
+	amount: int,
+	said := "wg.battle.hp_restored",
+	blockable := true
 ) -> int:
-	if battler.hp >= battler.max_hp:
+	if not can_heal(battle, battler, blockable):
+		if blockable and blocked(battler):
+			battle.say("wg.battle.heal_prevented", {"pokemon": battler.name()}, battler)
 		return 0
 	var event := WgBattleEvent.of(&"hp", battler)
 	event.from = battler.hp
@@ -27,7 +48,7 @@ static func heal(
 ## `user` gets back `dealt` / `factor` HP of the damage its `move` gave
 ## `target`, times the effects' of both (`on_pre_drain`: Big Root, nothing
 ## drawn), at least 1, then "{target} had its energy drained!"; nothing
-## when full, as the reference's. The HP given.
+## when full or under Heal Block, as the reference's. The HP given.
 static func drain(
 	battle: WgBattle,
 	user: WgBattler,
@@ -36,7 +57,7 @@ static func drain(
 	factor: float,
 	move: WgMove = null
 ) -> int:
-	if dealt <= 0 or not user.is_alive() or user.hp >= user.max_hp:
+	if dealt <= 0 or not user.is_alive() or not can_heal(battle, user):
 		return 0
 	var multiplier := 1.0
 	for effect in _BattleField.each_effects(battle, [user, target], false):

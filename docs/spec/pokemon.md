@@ -805,6 +805,101 @@ left and right within a row; keys do nothing until it waits for a choice.
 
 Tests: `tests/party/teach_test.gd::test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_reference`
 
+## The move reminder
+
+### PKM-099 A form's moves learnt in some ways are listed once, in its order, those by level up to a level
+
+`WgSpeciesForm.learnable(hows, up_to_level)`; with no ways given, any but
+from an egg, as `learns()` reads them.
+
+- **Given** Pichu's form, **when** its moves by level up to 2, at any
+  level, up to 0 are asked, **then** Tackle, Growl, Cut; those and Spark,
+  Zap once; none.
+- **Given** no ways and level 1, **then** Tackle, Growl, Surf, Glow; from
+  an egg or by evolving, Glow, Kiss.
+
+Tests: `tests/party/move_reminder_test.gd::test_a_form_s_moves_learnt_in_some_ways_up_to_a_level_once_in_order`
+
+### PKM-100 A Pokémon is reminded of its moves by level up to its own, then those it learnt, then from an egg or by evolving
+
+`WgPokemon.remindable_moves(mode)`, as the reference's: mode 0, by level
+at its level or below, then `learnt_moves`; mode 1, then from an egg or by
+evolving; mode 2, the same at every level. Each once; not those it knows.
+
+- **Given** Pichu at 10 knowing Tackle, having learnt Surf, Tackle and
+  Cut, **when** each mode is asked, **then** Growl, Cut, Spark, Surf; then
+  Glow and Kiss; with Zap among those by level. At 11, Zap too.
+- **Given** a Pokémon of no form that learnt Surf, **then** Surf.
+
+Tests: `tests/party/move_reminder_test.gd::test_the_moves_reminded_by_level_then_learnt_then_from_an_egg_or_evolving`
+
+### PKM-101 The move reminder shows the Pokémon and its moves five at a time, the one under the cursor told
+
+`WgPartyService.remind(pokemon, mode)` opens the `move_reminder` screen.
+Up and down go round from the last to the first; past five, the list
+keeps the cursor in its middle, but at its ends, as the reference's.
+
+- **Given** Pichu reminded of three moves, **when** it opens, **then**
+  "Pichu", "Lv. 10", Growl, Cut, Spark, Growl's power and words; up goes
+  to Spark, down back to Growl.
+- **Given** seven moves, **when** down is pressed seven times, **then**
+  the list starts at 0, 0, 0, 1, 2, 2, 2, and back to the first; up from
+  it, the last, the list at Spark.
+- **Given** four moves, **when** up is pressed, **then** Surf, the list
+  showing all four from Growl.
+
+Tests: `tests/party/move_reminder_test.gd::test_the_screen_shows_the_pokemon_and_the_moves_the_first_s_details`,
+`tests/party/move_reminder_test.gd::test_five_shown_at_a_time_the_cursor_in_their_middle_but_at_the_ends`,
+`tests/party/move_reminder_test.gd::test_four_moves_all_shown_the_keys_waiting_while_one_is_taught`
+
+### PKM-102 A move chosen is taught; learnt, the reminder closes, true; cancel closes it, false
+
+Taught by `teach()` (PKM-060 to PKM-065); meanwhile the reminder's keys
+wait. Given up, the reminder stays open as it was.
+
+- **Given** Cut chosen, **when** "Pichu learned Cut!" is read, **then**
+  the reminder closed, true, Cut known.
+- **Given** four moves and Surf chosen, **when** it is given up, **then**
+  the reminder open, its cursor where it was; cancel then answers false.
+- **Given** Surf chosen, **when** down is pressed while "Pichu learned
+  Surf!" shows, **then** the cursor stays; read, true.
+
+Tests: `tests/party/move_reminder_test.gd::test_a_move_chosen_and_learnt_closes_it_true`,
+`tests/party/move_reminder_test.gd::test_a_move_given_up_leaves_it_open_its_keys_back_after`,
+`tests/party/move_reminder_test.gd::test_four_moves_all_shown_the_keys_waiting_while_one_is_taught`,
+`tests/party/move_reminder_test.gd::test_the_screen_shows_the_pokemon_and_the_moves_the_first_s_details`
+
+### PKM-103 With no move to be reminded of, confirm only buzzes
+
+- **Given** a Pokémon with none, **when** confirm and down are pressed,
+  **then** nothing taught, the reminder open, the rows empty.
+
+Tests: `tests/party/move_reminder_test.gd::test_with_no_move_to_remind_confirm_only_buzzes`
+
+Why: Better than the reference: confirm with no move does nothing; the
+reference's raises.
+
+### PKM-104 Left alone three seconds, the reminder asks which move to learn, until a key
+
+`wg.reminder.which`: "Which move should {pokemon} learn?". The time
+waits while a move is taught.
+
+- **Given** the reminder open, **when** 2.99 seconds pass, **then**
+  nothing asked; past 3, "Which move should Pichu learn?"; a key hides it
+  and counts again.
+
+Tests: `tests/party/move_reminder_test.gd::test_left_alone_three_seconds_it_asks_which_move_until_a_key`
+
+Why: Better than the reference: the question is a key, so it can be
+translated; the reference's is in English only.
+
+### PKM-105 With no move reminder to open, or no Pokémon, it is logged and false
+
+- **Given** no `move_reminder` screen, **when** Pichu or none is
+  reminded, **then** false, logged each time.
+
+Tests: `tests/party/move_reminder_test.gd::test_with_no_reminder_to_open_it_is_logged_and_false`
+
 ## Evolution
 
 ### PKM-067 It evolves into the first evolution whose conditions all hold

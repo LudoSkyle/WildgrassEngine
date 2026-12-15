@@ -87,13 +87,24 @@ func evolution_moves() -> Array[StringName]:
 ## `tutor`, `evolution`, `egg`); with none given, in any but from an egg,
 ## as Studio's `can_learn?` reads its moves.
 func learns(move: StringName, hows: Array[StringName] = []) -> bool:
-	return moves.any(
-		func(each: Dictionary) -> bool:
-			var how: StringName = each.get("how", &"")
-			return (
-				each.get("move") == move and (how in hows if not hows.is_empty() else how != &"egg")
-			)
-	)
+	return move in learnable(hows)
+
+
+## The moves it learns in one of the ways `hows` (with none given, in any
+## but from an egg), each once, in its order; by level, only those at
+## `up_to_level` or below.
+func learnable(hows: Array[StringName] = [], up_to_level: float = INF) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for each: Dictionary in moves:
+		var how: StringName = each.get("how", &"")
+		if (how not in hows) if not hows.is_empty() else (how == &"egg"):
+			continue
+		if how == &"level" and int(each.get("level", 0)) > up_to_level:
+			continue
+		var move := StringName(str(each.get("move", "")))
+		if move not in found:
+			found.append(move)
+	return found
 
 
 ## The picture of `kind` asked, else without `_female`, else without

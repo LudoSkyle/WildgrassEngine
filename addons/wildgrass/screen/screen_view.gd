@@ -15,10 +15,18 @@ const TONE_LAYER := 10
 const PICTURE_LAYER := 20
 const FLASH_LAYER := 30
 const STILL_LAYER := 90
+## A canvas layer in this group, drawn by the window's viewport, is in the
+## map's picture (`WgScreenService.picture_of_map`): a copy of it is drawn
+## there. The tone, the pictures and the flash are; a game's or a later
+## layer over the map joins it where it is made.
+const IN_PICTURE := &"wg_in_picture"
 
 var screen: _Screen
 ## Takes what shows, for a frozen screen; a test gives its own.
 var capture := Callable()
+## Reads the map's picture from the viewport drawing it off screen, given
+## it (a coroutine); a test gives its own.
+var read_picture := Callable()
 
 var _tone: ColorRect
 var _pictures: Node2D
@@ -39,12 +47,12 @@ func _init(shown: _Screen) -> void:
 	tone_material.shader = _ToneShader
 	tone_material.set_shader_parameter(&"use_screen", true)
 	_tone.material = tone_material
-	_layer(TONE_LAYER, "Tone").add_child(_tone)
+	_layer(TONE_LAYER, "Tone", true).add_child(_tone)
 	_pictures = Node2D.new()
 	_pictures.name = "Pictures"
-	_layer(PICTURE_LAYER, "Pictures").add_child(_pictures)
+	_layer(PICTURE_LAYER, "Pictures", true).add_child(_pictures)
 	_flash = _full_rect(ColorRect.new())
-	_layer(FLASH_LAYER, "Flash").add_child(_flash)
+	_layer(FLASH_LAYER, "Flash", true).add_child(_flash)
 	_still = _full_rect(TextureRect.new())
 	# The still is the window's size: it is drawn at the screen's, never its own.
 	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -54,6 +62,7 @@ func _init(shown: _Screen) -> void:
 	_still.material = still_material
 	_layer(STILL_LAYER, "Still").add_child(_still)
 	screen.clamp_scroll = _clamp_scroll
+	screen.take_picture = _take_picture
 
 
 func _process(_delta: float) -> void:
@@ -153,6 +162,52 @@ func _capture() -> Texture2D:
 	return WgScreensService.picture_shown(get_viewport()) if is_inside_tree() else null
 
 
+## The map as it shows, drawn once off screen at the game's resolution: a
+## viewport of the same world, size and canvas transform, with the tone,
+## the pictures and the flash, not the screens nor a frozen screen's still,
+## which only the window's viewport draws; read once drawn. Null out of the
+## tree, or where nothing can be read (headless).
+func _take_picture() -> Image:
+	if not is_inside_tree():
+		return null
+	var rig := _picture_viewport(get_viewport())
+	var image: Image = null
+	if read_picture.is_valid():
+		image = await read_picture.call(rig)
+	else:
+		image = await _read_picture(rig)
+	rig.queue_free()
+	return image
+
+
+## A viewport drawing what `shown` draws of the map, once, off screen: a
+## copy of each layer of `IN_PICTURE` that `shown` draws. A child of this
+## view: its canvas transform reaches the world's canvas once in the tree.
+func _picture_viewport(shown: Viewport) -> SubViewport:
+	var rig := SubViewport.new()
+	rig.name = "MapPicture"
+	rig.world_2d = shown.world_2d
+	rig.size = Vector2i(shown.get_visible_rect().size)
+	rig.canvas_item_default_texture_filter = shown.canvas_item_default_texture_filter
+	rig.snap_2d_transforms_to_pixel = shown.snap_2d_transforms_to_pixel
+	rig.snap_2d_vertices_to_pixel = shown.snap_2d_vertices_to_pixel
+	rig.render_target_update_mode = SubViewport.UPDATE_ONCE
+	for layer: Node in get_tree().get_nodes_in_group(IN_PICTURE):
+		if layer is CanvasLayer and layer.get_viewport() == shown:
+			rig.add_child(layer.duplicate())
+	add_child(rig)
+	rig.canvas_transform = shown.canvas_transform
+	return rig
+
+
+## `rig`'s picture once drawn; null headless.
+func _read_picture(rig: SubViewport) -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	await RenderingServer.frame_post_draw
+	return rig.get_texture().get_image()
+
+
 ## The shake moves the view sideways past the map's edges, as the
 ## reference's; the scroll moves it within them.
 func _place_camera() -> void:
@@ -189,10 +244,12 @@ func _clamp_scroll(wanted: Vector2) -> Vector2:
 	return shown - centre
 
 
-func _layer(at: int, layer_name: String) -> CanvasLayer:
+func _layer(at: int, layer_name: String, in_picture := false) -> CanvasLayer:
 	var layer := CanvasLayer.new()
 	layer.layer = at
 	layer.name = layer_name
+	if in_picture:
+		layer.add_to_group(IN_PICTURE)
 	add_child(layer)
 	return layer
 

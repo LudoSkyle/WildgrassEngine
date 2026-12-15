@@ -177,12 +177,13 @@ static func _heal_refusal(battle: WgBattle, battler: WgBattler, item: WgItem) ->
 
 
 ## Its HP (`hp`, plus `hp_rate` of its most), its statuses and confusion, as
-## feature 23's on a Pokémon.
+## feature 23's on a Pokémon. Heal Block refuses nothing of it, as the
+## reference's.
 static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	var amount := _ItemRules.hp_healed(item.data, battler.max_hp)
 	var statuses := _ItemRules.statuses(item.data)
 	if amount > 0:
-		_BattleHealth.heal(battle, battler, amount)
+		_BattleHealth.heal(battle, battler, amount, "wg.battle.hp_restored", false)
 	if not battler.status.is_empty() and battler.status in statuses:
 		battle.cure(battler, true)
 	var confused := battler.effect(&"confusion")

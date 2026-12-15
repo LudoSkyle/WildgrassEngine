@@ -1628,6 +1628,77 @@ The hash's `trainer_id`, `trainer_name`, `given_name`, `captured_at`
 Tests: `tests/studio/npc_trade_words_test.gd::test_the_pokemon_made_from_the_hash_takes_the_chosen_one_s_place`,
 `tests/studio/npc_trade_words_test.gd::test_a_zone_number_no_zone_has_leaves_it_caught_nowhere`
 
+### STU-156 `take_screenshot` writes a photo of the map in the game's folder
+
+`take_screenshot(filename, scale)`, as map 3's technical demo says it:
+the screen's picture of the map (EVT-142), `scale` times as large, a
+whole number kept within 1 to 3 as the reference keeps it, another 1; a
+PNG named `filename`, by default `map_screenshot%d.png`, `%d` the first
+number from 0 no file has. The game's folder: from the editor, the
+project's; exported, the executable's, on macOS the one holding the app.
+A folder it cannot write to: `user://` instead, logged where; nothing to
+read (headless): logged, nothing written. The script goes on.
+
+- **Given** scales 0, 2, 4 and 2.0 of a 4 × 2 picture, **when** each is
+  taken, **then** 4 × 2, 8 × 4, 12 × 6 and 4 × 2, nothing logged.
+- **Given** scales 0, -1, 1, 3, 4, 2.0 and "2", **when** each is taken,
+  **then** the screen is asked 1, 1, 1, 3, 3, 1 and 1 times as large.
+- **Given** `shot1.png` there, **when** `shot%d.png` is taken twice,
+  **then** `shot0.png` then `shot2.png`, `shot1.png` untouched.
+- **Given** `shot.png` there, **when** `shot.png` is taken, **then** it is
+  written over, as the reference does.
+- **Given** a folder that is not there, **when** a photo is taken,
+  **then** it is in `user://`, logged once.
+- **Given** no picture, **when** one is taken, **then** nothing written,
+  logged.
+- **Given** the editor, an executable, an app on macOS, **when** the
+  game's folder is asked, **then** the project's, the executable's, the
+  one holding the app.
+
+Tests: `tests/studio/screenshot_words_test.gd::test_the_photo_is_written_its_scale_kept_within_one_to_three`,
+`tests/studio/screenshot_words_test.gd::test_the_scale_asked_of_the_screen_is_kept_within_one_to_three`,
+`tests/studio/screenshot_words_test.gd::test_a_name_without_a_number_is_written_over`,
+`tests/studio/screenshot_words_test.gd::test_its_number_is_the_first_from_zero_no_file_has`,
+`tests/studio/screenshot_words_test.gd::test_a_folder_it_cannot_write_to_gives_way_to_user_s_logged`,
+`tests/studio/screenshot_words_test.gd::test_with_nothing_to_read_nothing_is_written_logged`,
+`tests/studio/screenshot_words_test.gd::test_the_game_s_folder_is_the_project_s_the_executable_s_or_the_one_holding_the_app`
+
+Why: Better than the reference: the picture is written; the reference's
+snapshot returns nothing and raises.
+
+### STU-157 `move_reminder` reminds the Pokémon chosen in the party menu, or one given, of a move
+
+`move_reminder(pokemon, mode)` (`maitre_capacites`), as map 3's Move
+Reminder says it: `WgPartyService.remind()` (PKM-101); by default the
+party's Pokémon at variable 43 (never set: the first, as the reference
+reads 0); then two frames; true if a move was learnt. No such Pokémon:
+logged, false.
+
+- **Given** variable 43 at 1, **when** `move_reminder` runs and is
+  cancelled, **then** the second Pokémon's moves were offered, false.
+- **Given** variable 43 never set, then the second Pokémon as Studio
+  sees it and mode 2, **when** each runs, **then** the first, then the
+  second with every level's moves, from an egg and by evolving.
+- **Given** Growl chosen and learnt, **then** true, Growl known.
+- **Given** variable 43 at 3 and two Pokémon, **then** false, logged.
+
+Tests: `tests/studio/move_reminder_words_test.gd::test_the_reminder_is_called_for_the_pokemon_chosen_in_the_party_menu`,
+`tests/studio/move_reminder_words_test.gd::test_never_chosen_it_is_the_first_a_pokemon_given_or_a_mode_too`,
+`tests/studio/move_reminder_words_test.gd::test_a_move_learnt_answers_true`,
+`tests/studio/move_reminder_words_test.gd::test_no_pokemon_there_is_logged_and_false`
+
+### STU-158 `can_move_reminder_be_called` holds for the Pokémon chosen, no egg, with a move to be reminded of
+
+`can_move_reminder_be_called(mode)` (`can_move_reminder_be_called?`,
+`maitre_capacites_appelable?`): variable 43 within the party, its Pokémon
+no egg, and `remindable_moves(mode)` not empty.
+
+- **Given** no party, then a Pichu at 1, one at 10 and an egg, **when**
+  variable 43 is -1, 0, 1, 2, 3, **then** false, false, true, false,
+  false; the Pichu at 1 holds in mode 1.
+
+Tests: `tests/studio/move_reminder_words_test.gd::test_it_can_be_called_for_a_pokemon_chosen_with_a_move_to_remind`
+
 ### STU-121 `input.press` and `input.trigger` read Studio's buttons on their actions
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
@@ -2047,3 +2118,29 @@ marker of that name off the cell (MVE-105).
 
 Tests: `tests/studio/world_map_words_test.gd::test_env_puts_a_script_s_markers_and_takes_them_off`
 
+
+## Studio's quest book
+
+### STU-170 `quest_book` opens the quest book, the script waiting until it closes, then two frames
+
+As the reference's `quest_book` (`livre_quetes`, `quest_ui`): the quest
+book (SCR-088), the list then waiting two frames. Without screens, it is
+reported unsupported.
+
+- **Given** a script `await quest_book()`, **when** it runs, **then** the
+  book is open and the script waits; closed, the script ends and the list
+  waits 2/60 s.
+
+Tests: `tests/studio/quest_book_words_test.gd::test_quest_book_opens_the_book_the_list_waiting_until_it_closes_then_two_frames`
+
+### STU-171 A Studio quest's goals name whom to speak to or beat, and its own goals say Studio's text
+
+The import keeps the character's name written in a `speak_to` or
+`beat_npc` goal as its `name`, and a `custom` goal's line as its `text`,
+Studio's text of quests' goals (100070) at the number it gives.
+
+- **Given** quest 0's goal to speak to Malo and quest 2's own goal 1,
+  **when** the book says them, **then** "Speak to Malo" and Studio's line
+  1, "Ring the bell".
+
+Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`

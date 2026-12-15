@@ -174,6 +174,93 @@ msgstr "Completed"
 msgid "wg.quests.failed"
 msgstr "Failed"
 
+msgid "wg.quests.primary"
+msgstr "Main Quests"
+
+msgid "wg.quests.secondary"
+msgstr "Side Quests"
+
+msgid "wg.quests.finished_list"
+msgstr "Completed"
+
+msgid "wg.quests.failed_list"
+msgstr "Failed Quests"
+
+msgid "wg.quests.select"
+msgstr "Select"
+
+msgid "wg.quests.quit"
+msgstr "Quit"
+
+msgid "wg.quests.back"
+msgstr "Back"
+
+msgid "wg.quests.description"
+msgstr "Description"
+
+msgid "wg.quests.earnings"
+msgstr "Earnings"
+
+msgid "wg.quests.goals"
+msgstr "Goals"
+
+msgid "wg.quests.money"
+msgstr "Money"
+
+msgid "wg.quests.any_pokemon"
+msgstr "Pokémon"
+
+msgid "wg.quests.goal.speak_to"
+msgstr "Speak to {name}"
+
+msgid "wg.quests.goal.obtain_item"
+msgstr "Find {amount} {name} ({found})"
+
+msgid "wg.quests.goal.see_pokemon"
+msgstr "See a {name}"
+
+msgid "wg.quests.goal.beat_pokemon"
+msgstr "Defeat {amount} {name} ({found})"
+
+msgid "wg.quests.goal.catch_pokemon"
+msgstr "Catch {amount} {name} ({found})"
+
+msgid "wg.quests.goal.beat_npc"
+msgstr "Beat {name}"
+
+msgid "wg.quests.goal.beat_npc_many"
+msgstr "Beat {name} {amount} times ({found})"
+
+msgid "wg.quests.goal.obtain_egg"
+msgstr "Find an egg"
+
+msgid "wg.quests.goal.obtain_egg_many"
+msgstr "Find {amount} eggs ({found})"
+
+msgid "wg.quests.goal.hatch_egg"
+msgstr "Hatch an egg"
+
+msgid "wg.quests.goal.hatch_egg_many"
+msgstr "Hatch {amount} eggs ({found})"
+
+msgid "wg.quests.goal.type"
+msgstr " of type {type}"
+
+msgid "wg.quests.goal.nature"
+msgstr " with the nature {nature}"
+
+msgid "wg.quests.goal.level"
+msgstr " at level {level}"
+
+msgid "wg.quests.goal.min_level"
+msgstr " of level {level} at least"
+
+msgid "wg.quests.goal.to_max_level"
+msgstr " up to level {level}"
+
+msgid "wg.quests.goal.max_level"
+msgstr " of level {level} at most"
+
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 
@@ -980,6 +1067,9 @@ msgstr "{pokemon} wants to learn the move {move}. However, {pokemon} already kno
 
 msgid "wg.teach.which"
 msgstr "Which move should be forgotten?"
+
+msgid "wg.reminder.which"
+msgstr "Which move should {pokemon} learn?"
 
 msgid "wg.teach.forget"
 msgstr "You're good with having it forget {move}?"
@@ -3054,6 +3144,42 @@ msgstr "The wild {pokemon}’s move is no longer disabled!"
 msgid "wg.battle.disable_ended.foe"
 msgstr "The opposing {pokemon}’s move is no longer disabled!"
 
+msgid "wg.battle.heal_blocked"
+msgstr "{pokemon} was prevented from healing!"
+
+msgid "wg.battle.heal_blocked.wild"
+msgstr "The wild {pokemon} was prevented from healing!"
+
+msgid "wg.battle.heal_blocked.foe"
+msgstr "The opposing {pokemon} was prevented from healing!"
+
+msgid "wg.battle.heal_block_ended"
+msgstr "{pokemon}’s Heal Block wore off!"
+
+msgid "wg.battle.heal_block_ended.wild"
+msgstr "The wild {pokemon}’s Heal Block wore off!"
+
+msgid "wg.battle.heal_block_ended.foe"
+msgstr "The opposing {pokemon}’s Heal Block wore off!"
+
+msgid "wg.battle.heal_prevented"
+msgstr "{pokemon} was prevented from healing due to Heal Block!"
+
+msgid "wg.battle.heal_prevented.wild"
+msgstr "The wild {pokemon} was prevented from healing due to Heal Block!"
+
+msgid "wg.battle.heal_prevented.foe"
+msgstr "The opposing {pokemon} was prevented from healing due to Heal Block!"
+
+msgid "wg.battle.heal_move_blocked"
+msgstr "{pokemon} can’t use {move} because of Heal Block!"
+
+msgid "wg.battle.heal_move_blocked.wild"
+msgstr "The wild {pokemon} can’t use {move} because of Heal Block!"
+
+msgid "wg.battle.heal_move_blocked.foe"
+msgstr "The opposing {pokemon} can’t use {move} because of Heal Block!"
+
 msgid "wg.battle.quick_claw"
 msgstr "{pokemon}’s {item} let it move first!"
 
@@ -3125,6 +3251,9 @@ msgstr "The weirdness disappeared from the battlefield!"
 
 msgid "wg.menu.trainer_card"
 msgstr "{player}"
+
+msgid "wg.graveyard.memory"
+msgstr "In memory of:"
 
 msgid "wg.card.id"
 msgstr "ID No. {id}"
