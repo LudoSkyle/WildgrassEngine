@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
+const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 
 var _world: World
 
@@ -25,6 +26,10 @@ func _event(cell: Vector2i, number: int, commands: Array[WgEventCommand]) -> WgE
 	var event := _world.event_at(cell, number)
 	event.pages[0].commands.assign(commands)
 	return event
+
+
+func _gv(n: int) -> int:
+	return int(_world.story.value(StringName("variable_%d" % n)))
 
 
 func _calls(common: int) -> WgEventCallCommon:
@@ -210,3 +215,40 @@ func test_a_surfing_player_walks_again_still_surfing_nothing_logged() -> void:
 	assert_bool(_world.services.ride.surfing()).is_true()
 	assert_bool(_world.player.is_running).is_false()
 	assert_array(_world.logged_lines("get_off")).is_empty()
+
+
+func test_a_timed_event_turns_its_switch_off_then_on_once_its_minutes_passed() -> void:
+	_world.maps.current_id = &"field"
+	_world.maps._ids[_world.maps.current] = &"field"
+	var clock := _StudioClock.new(_world.daytime, _world.story, _world.maps, _world.events)
+	assert_bool(_world.daytime.config().load_data({"minutes_per_second": 1.0}, "t").is_empty())
+	var rock := _world.event_at(Vector2i(2, 2), 19)
+	var froslass := _world.event_at(Vector2i(3, 2), 4)
+	_world.story.set_flag(_world.story.local(rock, &"B"))
+	_world.story.set_flag(&"hub/event_4:C")
+	_world.story.set_value(&"variable_11", 5)
+	await _world.run_script(
+		(
+			'trigger_event_in(60, "B")\nset_gv(1, timed_event_remaining_time())\n'
+			+ "set_gv(2, timed_event_remaining_time(4))\n"
+			+ 'set_gv(3, current_time())\ntrigger_event_in(3, "C", 4, 19)'
+		),
+		rock
+	)
+	assert_bool(_world.story.has(_world.story.local(rock, &"B"))).is_false()
+	assert_array([_gv(1), _gv(2), _gv(3)]).is_equal([60, 0, 5])
+	assert_bool(_world.story.has(&"hub/event_4:C")).is_false()
+	assert_int(int(_world.story.value(&"hub/event_4:timed_at"))).is_equal(8)
+	assert_str(str(_world.story.value(&"hub/event_4:timed_letter"))).is_equal("C")
+	_world.daytime.advance(0.0)
+	for minute in 60:
+		_world.daytime.advance(1.0)
+	assert_bool(_world.story.has(_world.story.local(rock, &"B"))).is_true()
+	assert_bool(_world.story.has(_world.story.local(froslass, &"C"))).is_false()
+	assert_object(clock).is_not_null()
+
+
+func test_force_update_tone_shows_the_hour_s_tone_at_once() -> void:
+	_world.daytime.advance(0.0)
+	await _world.run_script("force_update_tone()")
+	assert_bool(_world.daytime.tone_at_once).is_true()

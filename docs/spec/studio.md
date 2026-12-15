@@ -1299,6 +1299,29 @@ Tests: `tests/studio/event_words_test.gd::test_the_player_walks_again_off_its_bi
 Why: Better than the reference: it puts a surfing player in its walking
 state over the water.
 
+### STU-112 `trigger_event_in` turns an event's local switch off, and on once its minutes passed
+
+Its time is counted in Studio's `current_time`; the clock turns the
+switch on as TIM-062 says. `timed_event_remaining_time` tells the minutes
+left, 0 for none; the same words name an event of the map and a map by
+Studio's numbers.
+
+- **Given** event 19 with its local switch B on, **when** its script
+  asks at 0:05 for B in 60 minutes and for event 4 of map 19's C in 3,
+  **then** B and that C are off, 60 minutes are left, none for event 4
+  here; at 1:05, B is on, event 4's C waits for the player on map 19.
+
+Tests: `tests/studio/event_words_test.gd::test_a_timed_event_turns_its_switch_off_then_on_once_its_minutes_passed`
+
+### STU-113 `force_update_tone` shows the hour's tone at once
+
+The word of Studio's `TJN.force_update_tone`, as TIM-063 says.
+
+- **Given** the tone shown, **when** a script forces it, **then** the
+  next one shows at once.
+
+Tests: `tests/studio/event_words_test.gd::test_force_update_tone_shows_the_hour_s_tone_at_once`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
