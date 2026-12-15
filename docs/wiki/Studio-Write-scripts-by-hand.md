@@ -170,6 +170,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `env.add_worldmap_custom_icon(name, id, x, y, ox := &"center", oy := &"center")`, `env.remove_worldmap_custom_icon(name, id, x, y)` | a script's marker, picture `name` of `interface/worldmap/icons/`, on cell (x, y) of world map `id`; every marker `name` taken off that cell |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()`, `pokemon` | its number, species, values; true while an egg, while it cannot fight; its status ended; the engine's Pokémon |
+| on such a Pokémon: `character_name` | its sheet among the game's characters, for `set_appearance`: its shiny female, shiny, female sheet, else its own; none, "000" |
 | on such a Pokémon: `skills_set`, each move `null` or with `db_symbol`, `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |
 | on such a Pokémon: `forget_skill(move, delete_from_learnt := false)` | `move` forgotten, the next ones moving up; with `true`, no longer among the moves it has learnt |
 | on such a Pokémon: `can_learn(move)` | null if it knows `move`, false as an egg or for a move its form learns only from an egg, else true; a condition reads null as false |
@@ -298,6 +299,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `gm.data[gp.x, gp.y, 1]`, `gm.data[gp.x, gp.y, 1] += 1` | `gm.data(gp.x, gp.y, 1)`, `gm.set_data(gp.x, gp.y, 1, gm.data(gp.x, gp.y, 1) + 1)` |
 | `if gp.search_item` (a condition) | `return gp.search_item()` |
+| `ge(38).set_appearance($user_data[:player_team][0].character_name)` | `ge(38).set_appearance(user_data.value("player_team.0").character_name)` |
 | `<module>::Text.set_variable(<module>::Text::NUMXR, gv[44].to_s)` | `text.set_variable(text.NUMXR, str(gv(44)))` |
 | a branch's condition opening a screen or asking, true or false once answered | `await` the word in it (`not await <word>()`): the branch waits for the answer, as the reference's |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
