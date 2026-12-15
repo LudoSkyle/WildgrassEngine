@@ -419,6 +419,10 @@ centered = false
 visible = false
 centered = false
 
+[node name="Trainer3" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
 [node name="Box" type="Panel" parent="."]
 layout_mode = 0
 offset_top = 188.0

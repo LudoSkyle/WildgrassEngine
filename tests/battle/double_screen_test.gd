@@ -237,24 +237,13 @@ func test_a_wild_double_from_an_encounter_with_others_its_first_two_both_seen() 
 		"species": &"flamon",
 		"level": 2,
 		"nature": &"hardy",
-		"others":
-		[
-			{"species": &"birdmon", "level": 2, "nature": &"hardy"},
-			{"species": &"icemon", "level": 2, "nature": &"hardy"}
-		]
+		"others": [{"species": &"birdmon", "level": 2, "nature": &"hardy"}]
 	}
 	var result := await _world.run(
 		func() -> StringName: return await _world.battles.start_wild(found)
 	)
 	assert_str(result).is_equal("won")
 	assert_str(_world.heard[0]).is_equal("A wild Flamon and Birdmon appeared!")
-	# A third: not yet, said in the log.
-	(
-		assert_bool(
-			_world.logged.any(func(line: String) -> bool: return line.contains("no triple"))
-		)
-		. is_true()
-	)
 	assert_array([_world.pokedex.is_seen(&"flamon"), _world.pokedex.is_seen(&"birdmon")]).is_equal(
 		[true, true]
 	)

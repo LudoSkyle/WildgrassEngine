@@ -17,6 +17,9 @@ extends WgEventCommand
 ## A second trainer's id, fighting beside the first, two at a time (step
 ## 8); empty: none.
 @export var with_trainer: StringName
+## A third trainer's id, fighting beside the two others, three at a time
+## (a triple); empty: none.
+@export var third_trainer: StringName
 ## A trainer's id fighting beside the player, two at a time (step 8);
 ## empty: none.
 @export var ally_trainer: StringName
@@ -27,11 +30,12 @@ extends WgEventCommand
 @export_group("By variables")
 ## The trainers are read from variables as the battle starts, each value
 ## `n` naming the trainer `id_format % n`: `trainer_variable`'s always,
-## `with_variable`'s and `ally_variable`'s unless 0 (none). A variable 0:
-## not read.
+## `with_variable`'s, `third_variable`'s and `ally_variable`'s unless 0
+## (none). A variable 0: not read.
 @export var by_variables := false
 @export var trainer_variable := 0
 @export var with_variable := 0
+@export var third_variable := 0
 @export var ally_variable := 0
 @export var id_format := "%d"
 
@@ -48,17 +52,25 @@ func run(running: _Run) -> bool:
 	return true
 
 
-## Its battle's rules for `_Run.meet()` (`trainer`, `with`, `ally`,
-## `can_lose`, `music`), its trainers read now if by variables.
+## Its battle's rules for `_Run.meet()` (`trainer`, `with`, `third`,
+## `ally`, `can_lose`, `music`), its trainers read now if by variables.
 func rules(running: _Run) -> Dictionary:
-	var ids := [trainer, with_trainer, ally_trainer]
+	var ids := [trainer, with_trainer, third_trainer, ally_trainer]
 	if by_variables:
 		ids = [
 			_by_variable(running, trainer_variable, true),
 			_by_variable(running, with_variable, false),
+			_by_variable(running, third_variable, false),
 			_by_variable(running, ally_variable, false)
 		]
-	return {"trainer": ids[0], "can_lose": can_lose, "music": music, "with": ids[1], "ally": ids[2]}
+	return {
+		"trainer": ids[0],
+		"can_lose": can_lose,
+		"music": music,
+		"with": ids[1],
+		"third": ids[2],
+		"ally": ids[3]
+	}
 
 
 ## Static: a defeat that sends the player back ends the list, which lets

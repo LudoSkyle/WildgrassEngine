@@ -38,6 +38,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `party` | its Pokémon, in order (below) | one row |
    | `money` | the money won: this times its last Pokémon's level (fighting double, each place's last) | `16` |
    | `double` | it fights two at a time: its first two come together (below) | off |
+   | `triple` | it fights three at a time, alone: its first three come together (below) | off |
    | `ai` | its AI level, 0 to 7 (below) | `1` |
    | `bag` | the items it may use in battle and how many (below) | empty |
    | `won_text` | said once the player won; empty: nothing | `trainer.joey.won` |
@@ -67,6 +68,8 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    For a rival the player may lose to, `start_trainer(&"rival_1", {"can_lose": true})`: losing sends no one back, and the story goes on either way. `{"music": &"rival_theme"}` gives this battle its own music.
 
    **Two trainers together**: `start_trainer(&"amy", {"with": &"lou"})`, or the command's `with_trainer`. They challenge together ("You are challenged by Twins Amy and Ace Lou!"), fight two at a time, each sending its own to its place (Amy's on the left; their two lines in one box), each with its AI level and its bag. Once one has no Pokémon left, its place stays empty. Beaten, both are named, each says its `won_text`, and the money is each place's trainer's `money` times its last Pokémon's level. The music is the first's. A trainer alone fighting two at a time: its `double` on.
+
+   **Three trainers together**: `start_trainer(&"amy", {"with": &"lou", "third": &"kim"})`, or the command's `with_trainer` and `third_trainer`: a triple, three at a time. They challenge together ("You are challenged by Twins Amy, Ace Lou and Kid Kim!"), each sends its own to its place, left to right (three lines in one box: the third comes up at Confirm), and, beaten, each is said defeated, one line each. A trainer alone fighting three at a time: its `triple` on; beside it an ally (`ally`) stands in the middle, the player's at the ends. A trainer of three beside another one fights double.
 
    **Beside an ally**: `start_trainer(&"amy", {"ally": &"lou"})`, or the command's `ally_trainer`: Lou fights beside the player, two at a time ("Red sent out Plainmon!" and "Ace Lou sent out Aquamon!", one under the other in one box). The player chooses for their own; Lou's Pokémon think at Lou's AI level, use Lou's bag, and are replaced from Lou's party. The battle is lost once the player's own are down; only theirs gain experience. On the screen, Lou's `picture` stands beside the player's from behind, cut in frames as the player's, and leaves with it. Not for wild battles yet.
 4. **Hide the battle once won** from a script: give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).

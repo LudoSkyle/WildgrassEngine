@@ -167,10 +167,26 @@ func test_it_comes_back_from_the_right_at_the_end_a_pixel_at_a_time() -> void:
 func test_two_trainers_side_by_side() -> void:
 	var screen := _screen([_trainer("Amy", _picture(64, 64)), _trainer("May", _picture(48, 64))])
 	var places: Array[Vector2] = []
-	for path: NodePath in screen.trainer_pictures:
+	for path: NodePath in screen.trainer_pictures.slice(0, 2):
 		places.append((screen.get_node(path) as Sprite2D).position)
 	assert_array(places).is_equal([Vector2(202 - 360, 103), Vector2(262 - 360, 113)])
 	assert_array(ScreenTrainer.first_places(1)).is_equal([Vector2(242, 108)])
+
+
+func test_three_trainers_side_by_side_from_the_left() -> void:
+	var screen := _screen(
+		[
+			_trainer("Amy", _picture(64, 64)),
+			_trainer("May", _picture(48, 64)),
+			_trainer("Kim", _picture(48, 64))
+		]
+	)
+	var places: Array[Vector2] = []
+	for path: NodePath in screen.trainer_pictures:
+		places.append((screen.get_node(path) as Sprite2D).position)
+	assert_array(places).is_equal(
+		[Vector2(160 - 360, 103), Vector2(220 - 360, 113), Vector2(280 - 360, 123)]
+	)
 
 
 func test_a_trainer_with_no_picture_shows_none_and_the_battle_opens_the_same() -> void:

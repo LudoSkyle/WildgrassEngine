@@ -197,3 +197,32 @@ func test_a_held_end_s_x_key_leaves_the_menu_as_it_is() -> void:
 	_world.press("ui_focus_next")
 	assert_str(screen.phase).is_equal(&"menu")
 	assert_object(screen._choosing).is_same(plainmon)
+
+
+func test_a_third_line_slides_its_window_kept_its_shadow_cut_with_its_text() -> void:
+	var screen := _choosing()
+	var written := screen.get_node(screen.message) as Label
+	var done := [false]
+	var saying := func() -> void:
+		await screen.say("One!\nTwo!\nThree!")
+		done[0] = true
+	saying.call()
+	var during := []
+	for _step in 200:
+		if done[0]:
+			break
+		if screen.waits_confirm:
+			screen._confirmed = true
+		screen.advance(0.1)
+		if written.material != null and during.is_empty():
+			for part: Node in written.get_children():
+				during.append([part.name, (part as CanvasItem).use_parent_material])
+	assert_bool(done[0]).is_true()
+	assert_str(written.text).is_equal("Two!\nThree!")
+	# The window stays whole; the text and its shadow leave at the text's top.
+	assert_array(during).is_not_empty()
+	for part: Array in during:
+		assert_bool(part[1]).is_equal(part[0] != &"Window")
+	assert_object(written.material).is_null()
+	for part: Node in written.get_children():
+		assert_bool((part as CanvasItem).use_parent_material).is_false()

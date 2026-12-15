@@ -102,8 +102,8 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 ## A `ColorRect` over all: the screen comes from black (step 9).
 @export var fade: NodePath = ^"Fade"
 ## Each trainer's big artwork (steps 7c and 9): the first's, the second's
-## (two trainers, step 8).
-@export var trainer_pictures: Array[NodePath] = [^"Trainer", ^"Trainer2"]
+## (two trainers, step 8), the third's (three, a triple's).
+@export var trainer_pictures: Array[NodePath] = [^"Trainer", ^"Trainer2", ^"Trainer3"]
 ## The VS of a trainer's battle (step 9), a `WgBattleVs` under the trainers'
 ## artworks.
 @export var vs: NodePath = ^"Vs"
@@ -291,6 +291,9 @@ var sent_away := false
 ## `menu`, `moves` or `targets` (the player's choice), `description` (a
 ## move's, over the moves), `last_item` (over the menu).
 var phase: StringName = &"playing"
+## True while its message, written, waits for Confirm alone: a line to come,
+## or held (step 11).
+var waits_confirm := false
 ## True: plays `fast_factor` times faster, as the fast key held.
 var fast := false
 ## Seconds since it opened, sped up: the tints' clock.

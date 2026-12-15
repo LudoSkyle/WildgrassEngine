@@ -21,6 +21,8 @@ const GAME_TEMP := &"studio_game_temp"
 const BATTLE_SCRIPTS_SETTING := "wildgrass/studio/battle_scripts"
 const BATTLE_SCRIPTS := "res://studio/battle_scripts"
 const BATTLE_SCRIPT_FILE := "%05d.gd"
+## Where `BattleInfo.trainers` holds the friend, by the reference's order.
+const ALLY_AT := 2
 ## Where a list's run keeps its scripts' `@name`s.
 const IVARS := &"studio_ivars"
 ## The reference's numbers of how a battle ended, given to
@@ -59,19 +61,25 @@ var _own_ivars := {}
 ## The reference's `start_trainer_battle`: a battle against Studio's trainer
 ## `trainer_id` (`trainer_<id>`), played once the script ends. At once, its
 ## event's local switch `disable` ("A") is off, the trainer in variable 8
-## and `game_temp.battle_can_lose` false. Once it ended, variables 8, 35 and
-## 36 are back to 0 and, if won, `enable` ("B") is on, then
+## and `game_temp.battle_can_lose` false. Once it ended, variables 8 and 35
+## to 38 are back to 0 and, if won, `enable` ("B") is on, then
 ## `game_temp.battle_proc` is called. `bgm`: its music, else the trainer's.
 ## `troop_id` (4 a gym leader's, 5 the Elite Four's) changes nothing, as in
 ## the reference; nor does a wild troop (1, 30).
 func start_trainer_battle(trainer_id: int, options := {}) -> void:
-	_trainer_battle([trainer_id], options)
+	_trainer_battle({_StudioEvents.TRAINER_VARIABLE: trainer_id}, options)
 
 
 ## The reference's `start_double_trainer_battle`: as `start_trainer_battle`,
 ## the second trainer in variable 35, fighting beside the first.
 func start_double_trainer_battle(trainer_id: int, second_trainer_id: int, options := {}) -> void:
-	_trainer_battle([trainer_id, second_trainer_id], options)
+	_trainer_battle(
+		{
+			_StudioEvents.TRAINER_VARIABLE: trainer_id,
+			_StudioEvents.WITH_VARIABLE: second_trainer_id
+		},
+		options
+	)
 
 
 ## The reference's `start_double_trainer_battle_with_friend`: as
@@ -80,7 +88,30 @@ func start_double_trainer_battle(trainer_id: int, second_trainer_id: int, option
 func start_double_trainer_battle_with_friend(
 	trainer_id: int, second_trainer_id: int, friend_trainer_id: int, options := {}
 ) -> void:
-	_trainer_battle([trainer_id, second_trainer_id, friend_trainer_id], options)
+	_trainer_battle(
+		{
+			_StudioEvents.TRAINER_VARIABLE: trainer_id,
+			_StudioEvents.WITH_VARIABLE: second_trainer_id,
+			_StudioEvents.ALLY_VARIABLE: friend_trainer_id
+		},
+		options
+	)
+
+
+## The reference's `start_triple_trainer_battle`: as
+## `start_double_trainer_battle`, the third trainer in variable 37, the
+## three fighting together, three at a time.
+func start_triple_trainer_battle(
+	trainer_id: int, second_trainer_id: int, third_trainer_id: int, options := {}
+) -> void:
+	_trainer_battle(
+		{
+			_StudioEvents.TRAINER_VARIABLE: trainer_id,
+			_StudioEvents.WITH_VARIABLE: second_trainer_id,
+			_StudioEvents.THIRD_VARIABLE: third_trainer_id
+		},
+		options
+	)
 
 
 ## The reference's `trainer_eye_sequence`: its event's trainer walks up to
@@ -151,12 +182,14 @@ func call_battle_wild(id: Variant, level: Variant, ...args: Array) -> void:
 
 ## A battle as the reference's scripts describe it
 ## (`BattleInfo.from_old_settings(trainer_id, second_trainer_id,
-## friend_trainer_id)`): Studio's trainers (0: none), the player's party
-## (`parties[0][0]`, a team may replace it), its music (`battle_bgm`).
-## Played by `setup_start_battle`.
-func battle_info_of(trainer_id: int, second_trainer_id := 0, friend_trainer_id := 0) -> BattleInfo:
+## friend_trainer_id, third_trainer_id)`): Studio's trainers (0: none), the
+## player's party (`parties[0][0]`, a team may replace it), its music
+## (`battle_bgm`). Played by `setup_start_battle`.
+func battle_info_of(
+	trainer_id: int, second_trainer_id := 0, friend_trainer_id := 0, third_trainer_id := 0
+) -> BattleInfo:
 	var info := BattleInfo.new()
-	info.trainers.assign([trainer_id, second_trainer_id, friend_trainer_id])
+	info.trainers.assign([trainer_id, second_trainer_id, friend_trainer_id, third_trainer_id])
 	var team := []
 	for pokemon: WgPokemon in party.all() if party != null else []:
 		team.append(_StudioPokemon.new(pokemon, _events().texts))
@@ -169,7 +202,7 @@ func battle_info_of(trainer_id: int, second_trainer_id := 0, friend_trainer_id :
 ## `game_temp` (`battle_can_lose`, `battle_proc`); the player's team its
 ## `parties[0][0]`, its music its `battle_bgm`, else the trainer's. A foe
 ## described by hand (`add_party(1, …)`, step 11) fights where Studio's
-## trainers are 0, the first, then the second; `max_level` caps the levels;
+## trainers are 0, the first, then the second, then the third; `max_level` caps the levels;
 ## `battle_id` gives it the game's battle script (`battle_script_of`).
 func setup_start_battle(info: BattleInfo) -> void:
 	var run := _run()
@@ -186,7 +219,7 @@ func setup_start_battle(info: BattleInfo) -> void:
 		var number := info.trainers[at]
 		if number != 0:
 			ids.append(StringName(_StudioEvents.TRAINER_ID % number))
-		elif at < 2 and not described.is_empty():
+		elif at != ALLY_AT and not described.is_empty():
 			ids.append(described.pop_front())
 		else:
 			ids.append(&"")
@@ -198,7 +231,8 @@ func setup_start_battle(info: BattleInfo) -> void:
 	var rules := {
 		"trainer": ids[0],
 		"with": ids[1],
-		"ally": ids[2],
+		"ally": ids[ALLY_AT],
+		"third": ids[3] if ids.size() > 3 else &"",
 		"music": StringName(info.battle_bgm),
 		"max_level": info.max_level,
 	}
@@ -283,9 +317,9 @@ func _studio_text(text: String) -> String:
 	return plain
 
 
-## Studio's trainers `ids` (the first, the second, the friend; 0: none) in
-## variables 8, 35 and 36, their battle played once the script ends.
-func _trainer_battle(ids: Array[int], options: Dictionary) -> void:
+## Studio's trainers by the variable each goes in (0: none), their battle
+## played once the script ends.
+func _trainer_battle(ids: Dictionary, options: Dictionary) -> void:
 	var run := _run()
 	if run == null:
 		_unsupported("a trainer battle in a route's step")
@@ -295,15 +329,11 @@ func _trainer_battle(ids: Array[int], options: Dictionary) -> void:
 	# As the reference: off at once, whatever the battle.
 	if not disable.is_empty():
 		run.set_local_switch(disable, false)
-	for index in ids.size():
-		set_gv(_StudioEvents.TRAINER_VARIABLES[index], ids[index])
+	for number: int in ids:
+		set_gv(number, ids[number])
 	game_temp.battle_can_lose = false
 	var command := WgEventTrainerBattle.new()
-	command.by_variables = true
-	command.trainer_variable = _StudioEvents.TRAINER_VARIABLES[0]
-	command.with_variable = _StudioEvents.TRAINER_VARIABLES[1]
-	command.ally_variable = _StudioEvents.TRAINER_VARIABLES[2]
-	command.id_format = _StudioEvents.TRAINER_ID
+	_StudioEvents.by_variables(command)
 	command.music = StringName(str(options.get("bgm", "")))
 	var won := run.local_switch(enable) if not enable.is_empty() else &""
 	do_after(_play_trainer.bind(command, won))
@@ -430,8 +460,9 @@ class BattleInfo:
 	var parties: Array = [[], []]
 	## Its music; empty: the trainer's.
 	var battle_bgm := ""
-	## Studio's trainers: the first, the second, the friend (0: none).
-	var trainers: Array[int] = [0, 0, 0]
+	## Studio's trainers: the first, the second, the friend, the third (0:
+	## none).
+	var trainers: Array[int] = [0, 0, 0, 0]
 	## The level cap (step 11): 0, none.
 	var max_level := 0
 	## The foes described by hand (`add_party(1, …)`), in order.

@@ -233,7 +233,8 @@ func seed(value: int) -> void:
 ## what the battle did to it (HP, status, PP), as the reference's;
 ## `can_flee`, true, and `can_lose`, false, from the event that starts it;
 ## `foe_flees`, false, a foe running away as soon as it may); a double
-## against it and the first of its `others` (step 8), the trainer
+## against it and the first of its `others` (step 8), a triple against it
+## and the first two (a horde's others left, logged), the trainer
 ## `wild_ally()` names beside the player in it; played on the battle
 ## screen; its result (`won`, `lost`, `fled`, `foe_fled`…), or &"" if it
 ## could not be played. The engine's `Wildgrass.encounters.start`.
@@ -249,16 +250,16 @@ func start_wild(found: Dictionary) -> StringName:
 		return &""
 	var foes: Array[WgPokemon] = [made]
 	var others: Array = found.get("others", [])
-	if others.size() > 1:
-		log.warn(
-			&"battle", "no triple nor horde yet: the first two of %d fight" % (others.size() + 1)
-		)
-	if not others.is_empty() and others[0] is Dictionary:
-		var other := _wild_pokemon(others[0])
+	if others.size() > 2:
+		log.warn(&"battle", "no horde yet: the first three of %d fight" % (others.size() + 1))
+	others = others.slice(0, 2)
+	for each: Variant in others:
+		var other := _wild_pokemon(each) if each is Dictionary else null
 		if other != null:
 			foes.append(other)
 	var setup := WgBattleSetup.wild(party.all(), foes)
 	setup.double = foes.size() > 1
+	setup.triple = foes.size() > 2
 	var ally := wild_ally() if setup.double else &""
 	if not ally.is_empty() and not _add_ally(setup, ally):
 		log.warn(&"battle", "no ally in the wild: %s unknown or with no Pokémon" % ally)
@@ -277,8 +278,9 @@ func start_wild(found: Dictionary) -> StringName:
 	if story != null and not flag.is_empty():
 		story.clear_flag(flag)
 	var ready: Array = [found.get("pokemon")]
-	if not others.is_empty() and others[0] is Dictionary:
-		ready.append((others[0] as Dictionary).get("pokemon"))
+	for each: Variant in others:
+		if each is Dictionary:
+			ready.append((each as Dictionary).get("pokemon"))
 	for battler: WgBattler in battle.sides[1]:
 		if battler.pokemon in ready:
 			battler.write_back()
@@ -289,23 +291,27 @@ func start_wild(found: Dictionary) -> StringName:
 ## made fresh, played on the battle screen; its result (`won`, `lost`), or
 ## &"" if it could not be played: an unknown trainer, one with no Pokémon,
 ## a party with none able to fight. A trainer whose `double` is on fights
-## two at a time (step 8). `options`: `with` (none), a second trainer's id,
-## the two fighting together, two at a time, each its own in its place
-## (step 8); `ally` (none), a trainer's id fighting beside the player, two
-## at a time, its Pokémon in the second place (step 8); `team` (the
+## two at a time (step 8), one whose `triple` is on three at a time.
+## `options`: `with` (none), a second trainer's id, the two fighting
+## together, two at a time, each its own in its place (step 8); `third`
+## (none), a third trainer's, the three together, three at a time; `ally`
+## (none), a trainer's id fighting beside the player, two at a time, its
+## Pokémon in the second place (step 8), or against a trainer of three, in
+## the middle, the player's at the ends; `team` (the
 ## party's), the Pokémon fighting for the player, as a team the party
 ## screen chose; `can_lose` (false), losing then not sending the player back;
 ## `music` (none), its battle's music (`play`); `max_level` (0, none), the
 ## level cap (step 11): every Pokémon above it fights at it, the party's
 ## as copies, and no experience is gained. No running away, no ball;
-## the money won (`battle.prize`) goes to the bag. `id`, `with` and `ally`
-## may each be a trainer described by hand (`WgTrainer`), in no
+## the money won (`battle.prize`) goes to the bag. `id`, `with`, `third`
+## and `ally` may each be a trainer described by hand (`WgTrainer`), in no
 ## `trainers` folder (step 11); `battle_script` (none), the battle's own
 ## script (`WgBattleScript`, step 11).
 func start_trainer(id: Variant, options := {}) -> StringName:
 	var ids: Array = [id]
-	if not str(options.get("with", "")).is_empty():
-		ids.append(options["with"])
+	for key: String in ["with", "third"]:
+		if not str(options.get(key, "")).is_empty():
+			ids.append(options[key])
 	var cap := int(options.get("max_level", 0))
 	var team: Array = options.get("team", party.all() if party != null else [])
 	if cap > 0:
@@ -343,6 +349,8 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 			)
 		)
 		return &""
+	var foes := setup.trainers.size()
+	setup.triple = foes == 3 or (foes == 1 and setup.trainers[0].triple)
 	setup.double = ids.size() > 1 or setup.trainers[0].double
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
