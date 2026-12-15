@@ -126,7 +126,7 @@ All of it is saved with the game.
 The screen `world_map` (a `WgWorldMapScreen`, *wildgrass/screens/world_map*) shows a world map in Godot's theme. Open it with `Wildgrass.screens.open(&"world_map", {"mode": &"view"})`, or `{"mode": &"habitat", "species": &"rattata"}`:
 
 - **`habitat`**, opened by a Pokédex entry's `habitat` key ([Set up the Pokédex](Set-up-the-Pokedex)): the world map the species lives on best, its cells shown; "Unknown Zone" with none there.
-- **`view`**, the town map: the player's world map. Opening it marks every roaming Pokémon spotted; each one's zone shows, its icon on one of the zone's cells drawn at random, and a script's markers too.
+- **`view`**, the town map: the player's world map, or the one argument `world_map` names (`{"mode": &"view", "world_map": &"worldmap_1"}`). Opening it marks every roaming Pokémon spotted; each one's zone shows, its icon on one of the zone's cells drawn at random, and a script's markers too.
 
 The directions move the cursor a cell, naming the zone under it (`...` on none); `zoom_action` halves the map; `next_map_action` goes to the next world map visited. Cancel closes. On the town map, no key makes a sound.
 
@@ -141,4 +141,4 @@ The directions move the cursor a cell, naming the zone under it (`...` on none);
 
 `mode`, `species`, `world_map`, `cursor`, `player_cell`, `cells` and `roamers` say what it shows; `show_map(id)`, `move(step)`, `toggle_zoom()` and `next_map()` act. To draw it your way, inherit the scene and override `_draw_map()`, `_draw_markers(layer)`, `_draw_cursor()` or `cursor_limit()`, then set *wildgrass/screens/world_map* to it ([Replace a screen](Replace-a-screen)).
 
-A menu entry of your game opens it in `view` ([Add a menu entry](Add-a-menu-entry)).
+A menu entry of your game opens it in `view` ([Add a menu entry](Add-a-menu-entry)). In a Studio project, the Town Map's script `world_map(:view)` opens it, and `$env`'s words put the player and markers on it ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).

@@ -98,6 +98,8 @@ var pokedex: WgPokedexService
 var party: WgPartyService
 ## The wild encounters an event's wild battle meets (feature 31).
 var encounters: WgEncountersService
+## The zones and the world maps (feature 38), for the words of scripts.
+var zones: WgZonesService
 ## The battles an event's trainer battle plays (feature 33, step 7), held
 ## weakly: they hold the events.
 var battles: WgBattlesService:

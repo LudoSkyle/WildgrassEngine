@@ -946,7 +946,7 @@ leaves it silent, as the engine's Pokémon is.
 Tests: `tests/studio/follower_talk_test.gd::test_talked_to_it_turns_toward_the_player_and_common_event_5_runs`,
 `tests/studio/follower_talk_test.gd::test_without_common_event_5_it_says_nothing_and_without_the_layer_too`
 
-### STU-125 Switches 19 and 29 are the line on and Let's Go mode; variable 19 its count
+### STU-130 Switches 19 and 29 are the line on and Let's Go mode; variable 19 its count
 
 Both ways; variable 19 read as it is set, on a new game and on a load; a
 new game turns the line off, as switch 19 starts. Variables 18 and 20
@@ -957,7 +957,7 @@ new game turns the line off, as switch 19 starts. Variables 18 and 20
 
 Tests: `tests/studio/follow_me_words_test.gd::test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count`
 
-### STU-126 In Let's Go mode the party screen offers Follow or Unfollow before Give
+### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
 Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one
 followed, none on an egg.
@@ -967,7 +967,7 @@ followed, none on an egg.
 
 Tests: `tests/studio/follow_me_words_test.gd::test_in_let_s_go_mode_the_party_screen_offers_follow_or_unfollow_before_give`
 
-### STU-127 With variable 21 above 0, the player's commands move that follower
+### STU-132 With variable 21 above 0, the player's commands move that follower
 
 A route on the player (-1) moves the line's follower `n - 1`, the player
 still; with none there, the player.
@@ -1654,3 +1654,65 @@ sample game (the key bar's words 3 to 5 ms, the panel's texts 6, the PC's
 sound 2 to 3); spread, it holds it 11 to 12 ms, no frame after over
 10 ms, and the item view's first showing 5 to 9 ms where its icons read at
 once held it 19 to 65 ms.
+
+## Studio's world map
+
+### STU-125 `world_map` opens the town map, the script waiting until it closes, then two frames
+
+As the reference's `world_map` (`carte_du_monde`): the town map (MVE-113),
+the list then waiting two frames. Without screens, it is reported
+unsupported.
+
+- **Given** a script `await world_map(&"view")`, **when** it runs,
+  **then** the town map is open and the script waits; closed, the script
+  ends and the list waits 2/60 s.
+
+Tests: `tests/studio/world_map_words_test.gd::test_world_map_opens_the_town_map_the_list_waiting_until_it_closes_then_two_frames`
+
+### STU-126 A world map is named by its number in Studio
+
+`world_map`'s second argument and `$env`'s words name a world map by the
+number Studio gives it, kept by the import (PKM-094). A number no world map
+has is logged; `world_map` then shows the player's.
+
+- **Given** world maps 0 the isle and 1 the far land, **when** a script
+  runs `await carte_du_monde(&"view", 0)`, **then** the isle is shown;
+  with 7, the far land, and "no world map numbered 7" logged.
+
+Tests: `tests/studio/world_map_words_test.gd::test_a_world_map_s_number_opens_that_one_and_its_french_name_too`,
+`tests/studio/data_import_test.gd::test_world_maps_become_the_game_s_their_names_keyed_their_pictures_copied`
+
+### STU-127 Fly's mode is reported, the town map opened
+
+`world_map(:fly)`, or a text of three letters as the reference reads it,
+is Fly's mode, not built yet (design 38): reported once, the town map
+opened. Any other mode is the town map's.
+
+- **Given** `world_map("fly")`, **when** it runs, **then** "not handled
+  yet: the world map's fly mode" is logged once and the town map opens.
+
+Tests: `tests/studio/world_map_words_test.gd::test_fly_s_mode_is_reported_and_the_map_opened_in_view`
+
+### STU-128 `$env` puts the player elsewhere on the world map until reset
+
+`env.set_worldmap_position(x, y, id)` puts the player's cell, and its
+world map when `id` is given (MVE-104); `env.reset_worldmap_position()`
+gives them back. Without zones, `env` is null.
+
+- **Given** `env.set_worldmap_position(3, 1, 0)`, **when** the town map
+  asks, **then** the player is on the isle at (3, 1); reset, back.
+
+Tests: `tests/studio/world_map_words_test.gd::test_env_puts_the_player_elsewhere_on_the_world_map_until_reset`,
+`tests/studio/world_map_words_test.gd::test_without_zones_env_is_null`
+
+### STU-129 `$env` puts a script's markers on a world map and takes them off
+
+`env.add_worldmap_custom_icon(name, id, x, y, ox, oy)`, centred by
+default; `env.remove_worldmap_custom_icon(name, id, x, y)` takes every
+marker of that name off the cell (MVE-105).
+
+- **Given** two stars and a flag added, **when** a star is removed,
+  **then** one star stays on the isle, the flag on the far land.
+
+Tests: `tests/studio/world_map_words_test.gd::test_env_puts_a_script_s_markers_and_takes_them_off`
+

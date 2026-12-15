@@ -162,6 +162,9 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `open_pokemon_storage_system()` | the same screen without `pcStart` (`GamePlay.open_pokemon_storage_system`) |
 | `storage.any_pokemon_alive()` | a Pokémon of the boxes or the battle boxes can fight (`$storage.any_pokemon_alive?`) |
 | `storage.any_pokemon(test)` | `test` holds for a Pokémon of the boxes, each as Studio sees it; the battle boxes not looked at (`$storage.any_pokemon?`) |
+| `await world_map(mode := &"view", id := -1)`, `carte_du_monde(…)` | the town map (see [Name places](Name-places)), on world map `id`, its number in Studio, else the player's; the script waits until it closes; Fly's mode (`"fly"`) not built yet, reported, the town map opened |
+| `env.set_worldmap_position(x, y, id := null)`, `env.reset_worldmap_position()` | the player's cell on the world map, and its world map if given, until the next warp; given back (`$env`) |
+| `env.add_worldmap_custom_icon(name, id, x, y, ox := &"center", oy := &"center")`, `env.remove_worldmap_custom_icon(name, id, x, y)` | a script's marker, picture `name` of `interface/worldmap/icons/`, on cell (x, y) of world map `id`; every marker `name` taken off that cell |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()`, `pokemon` | its number, species, values; true while an egg, while it cannot fight; its status ended; the engine's Pokémon |
 | on such a Pokémon: `skills_set`, each move `null` or with `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |

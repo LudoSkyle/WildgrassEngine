@@ -245,6 +245,15 @@ func test_the_town_map_shows_a_script_s_markers_the_species_habitat_does_not() -
 	assert_array(screen.get_node("Area/Layers/Markers").get_children()).is_empty()
 
 
+func test_the_town_map_opens_on_the_world_map_asked_else_the_player_s() -> void:
+	await _world.maps.go_to(&"cave", &"Spawn")
+	var screen := _open({"mode": &"view", "world_map": &"north"})
+	assert_str(screen.world_map.id).is_equal("north")
+	screen.close()
+	screen = _open({"mode": &"view", "world_map": &"nowhere"})
+	assert_str(screen.world_map.id).is_equal("south")
+
+
 func test_a_wrong_mode_or_a_habitat_without_species_closes_at_once() -> void:
 	for args: Dictionary in [{"mode": &"fly"}, {"mode": &"habitat"}]:
 		var screen := _open(args)

@@ -12,7 +12,7 @@ Built: switch 19 is `enabled`, switch 29 `follow_chosen` (Let's Go mode),
 variable 19 `pokemon_count`, variable 21 a follower moved by the player's
 commands (the `command_player` hook), the party screen's Follow and
 Unfollow through `party.add_choice()`, the script words map 015 reads
-(STU-125 to STU-127, SCR-085 and SCR-086 in [the spec](../spec/studio.md)).
+(STU-130 to STU-132, SCR-085 and SCR-086 in [the spec](../spec/studio.md)).
 The engine keeps one service: `WgFollowersService` follows several of the
 party, or the one chosen; someone the player leads walks ahead of the line.
 
