@@ -37,6 +37,14 @@ const MOVES: Dictionary[String, Dictionary] = {
 	"ice_hammer": {"battleEngineMethod": ["s_basic", "s_self_stat"]},
 	# A special move on the target's Defense, as Psyshock.
 	"secret_sword": {"battleEngineMethod": ["s_basic", "s_psyshock"]},
+	# 5 PP from Generation IX on.
+	"recover": {"pp": [10, 5]},
+	"soft_boiled": {"pp": [10, 5]},
+	"milk_drink": {"pp": [10, 5]},
+	"slack_off": {"pp": [10, 5]},
+	# A power of 95 from Generation IX on.
+	"luster_purge": {"power": [70, 95]},
+	"mist_ball": {"power": [70, 95]},
 }
 
 
