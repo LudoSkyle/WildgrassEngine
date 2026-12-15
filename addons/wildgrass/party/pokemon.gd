@@ -236,6 +236,26 @@ func can_learn(move: StringName, hows: Array[StringName] = []) -> Variant:
 	return found != null and found.learns(move, hows)
 
 
+## The moves a move reminder offers it, as the reference's: those its form
+## learns by level at its level or below (`mode` 2: at any level), then
+## those it has learnt (`learnt_moves`), then (`mode` 1 or 2) those its
+## form learns from an egg or by evolving; each once, not those it knows.
+func remindable_moves(mode := 0) -> Array[StringName]:
+	var form := form_data()
+	var offered: Array[StringName] = []
+	offered.append_array(
+		form.learnable([&"level"], INF if mode == 2 else level) if form != null else []
+	)
+	offered.append_array(learnt_moves)
+	if mode in [1, 2] and form != null:
+		offered.append_array(form.learnable([&"egg", &"evolution"]))
+	var found: Array[StringName] = []
+	for move in offered:
+		if move not in found and not knows(move):
+			found.append(move)
+	return found
+
+
 ## Learns `move` as when it grows: past `MOVES`, the first one is forgotten.
 ## False if it knows it, or the move is unknown. Its form follows its moves
 ## (`follow_moves()`).
