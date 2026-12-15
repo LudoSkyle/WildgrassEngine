@@ -134,6 +134,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokedex.mark_seen(id, form := 0, forced := false)` | a species seen; unless forced, only while switch 100 is on and for a species of the Pokédex shown (any with switch 99) |
 | `pokedex.variant`, `pokedex.seen_variants`, `pokedex.delete_seen_variant(id)` | the Pokédex shown (set it to show and give one), the player's, one taken |
 | `pokedex.creature_caught(id, form := -1)` | whether that species was caught; with a form, that form |
+| `pokedex.creature_caught_count(id)`, `pokedex.set_creature_caught_count(id, count)` | how many of that species were caught; set it |
 | `pokedex.pokemon_seen()` | the species seen, in every Pokédex |
 | `init_berry(map_id, event_id, berry, stage := 4)`, `plant_berry(event_id, berry)`, `take_berries(event_id := 0)` | a berry tree set, planted, picked |
 | `berry_here(event_id := 0)`, `berry_stage(event_id := 0)`, `berry_number(event_id := 0)`, `berry_tag(event_id := 0)`, `choose_berry()` | what grows there; the bag opened on its berries (-1: none chosen) |

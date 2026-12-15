@@ -1020,7 +1020,7 @@ Tests: `tests/studio/script_context_party_test.gd::test_studio_s_bag_is_changed_
 
 Tests: `tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`
 
-### STU-107 Studio's Pokédex words mark a species seen, tell one caught, show a Pokédex, take one and count the species seen
+### STU-107 Studio's Pokédex words mark a species seen, tell one caught, show a Pokédex, take one and count the species seen and caught
 
 `pokedex.mark_seen(id, form, forced)` marks it while switch 100 is on and
 the species is in the Pokédex shown or switch 99 is on, at any time when
@@ -1028,7 +1028,9 @@ forced. `pokedex.creature_caught(id, form)` tells whether it was caught,
 any form unless one is given. `pokedex.variant = id` shows that Pokédex and gives it to the
 player; an unknown one changes nothing. `pokedex.delete_seen_variant(id)`
 takes one, the last left. `pokedex.pokemon_seen()` counts the species
-seen in every Pokédex.
+seen in every Pokédex. `pokedex.creature_caught_count(id)` tells how many
+of a species were caught, `pokedex.set_creature_caught_count(id, count)`
+sets it.
 
 - **Given** switch 100 off, **when** Latios is marked seen forced, form 1,
   **then** its form 1 is seen; Rattata, not forced, is not.
@@ -1040,13 +1042,16 @@ seen in every Pokédex.
 - **Given** the variant set to `tower_dex`, **then** it is shown and the
   player has the regional one and it; the regional one deleted, it alone.
 - **Given** Latias, Latios and Rattata seen, **then** `pokemon_seen()` is 3.
+- **Given** one Latios caught, **then** `creature_caught_count` is 1; set
+  to 4, it is 4.
 
 Tests: `tests/studio/script_context_pokedex_test.gd::test_a_species_forced_is_seen_with_the_pokedex_off_or_out_of_the_one_shown`,
 `tests/studio/script_context_pokedex_test.gd::test_a_species_not_forced_needs_the_pokedex_on_and_in_the_one_shown_or_switch_99`,
 `tests/studio/script_context_pokedex_test.gd::test_the_variant_shown_becomes_the_player_s_an_unknown_one_changing_nothing`,
 `tests/studio/script_context_pokedex_test.gd::test_a_variant_deleted_leaves_the_player_s_list_but_not_the_last`,
 `tests/studio/script_context_pokedex_test.gd::test_a_species_caught_is_told_any_form_or_one`,
-`tests/studio/script_context_pokedex_test.gd::test_the_species_seen_are_counted_in_every_pokedex`
+`tests/studio/script_context_pokedex_test.gd::test_the_species_seen_are_counted_in_every_pokedex`,
+`tests/studio/script_context_pokedex_test.gd::test_the_species_caught_are_counted_and_set`
 
 Why: `seen_variants.delete_if` becomes `delete_seen_variant`, a script's
 list being a copy.

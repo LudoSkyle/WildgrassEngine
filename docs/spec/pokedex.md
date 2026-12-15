@@ -115,6 +115,26 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_ball_from_the_bag_catches_the
 `tests/battle/battle_screen_test.gd::test_a_full_party_boxes_the_caught_one_no_nickname_no_entry_with_the_pokedex_closed`,
 `tests/battle/battle_screen_test.gd::test_a_species_already_caught_no_entry_its_name_kept_no_nickname`
 
+### DEX-045 Each Pokémon taken in or evolved counts its species caught; an egg does not
+
+Received in the party or a box, caught in battle once, or evolved into:
+one more of its species. A script may read and set it; an unknown species
+counts none.
+
+- **Given** nothing caught, **when** two Eevee and a Ralts egg are taken
+  in, **then** 2 Eevee are caught, no Ralts.
+- **Given** Nincada in the party, **when** it evolves into Ninjask,
+  **then** one Ninjask is caught.
+
+Tests: `tests/party/party_test.gd::test_each_pokemon_taken_in_counts_its_species_caught_an_egg_not`,
+`tests/party/boxes_test.gd::test_the_party_receives_while_it_has_room_then_the_boxes_the_flag_says_where`,
+`tests/party/evolution_test.gd::test_evolving_changes_its_species_and_ability_by_index_keeps_the_hp_lost_and_teaches`,
+`tests/pokedex/pokedex_test.gd::test_each_species_caught_is_counted_set_at_0_at_least_an_unknown_one_not`
+
+Why: Better than the reference: counted whether the player has the
+Pokédex or not, as what is seen and caught; the reference counts none
+before its Pokédex is given.
+
 ### DEX-011 Each foe knocked out counts as defeated; one caught does not
 
 - **Given** a wild Flamon, **when** the player's Pokémon knocks it out,
@@ -229,12 +249,12 @@ Tests: `tests/pokedex/pokedex_test.gd::test_the_screens_keys_keep_the_defaults_u
 
 ## Saved
 
-### DEX-021 The save keeps what was seen, caught and defeated, and the player's Pokédexes
+### DEX-021 The save keeps what was seen, caught and defeated, how many caught, and the player's Pokédexes
 
 A new game has nothing seen and the config's Pokédexes; a save from before
-battles counts none defeated.
+battles counts none defeated, one from before the count none caught.
 
-- **Given** Rattata's two forms seen, form 0 caught, two defeated, Kanto
+- **Given** Rattata's two forms seen, form 0 caught once, two defeated, Kanto
   given and shown, **when** the game is saved, a new one started and the
   save loaded, **then** all of it is back.
 
