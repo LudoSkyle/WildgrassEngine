@@ -1,8 +1,9 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
 ## and a trade (feature 29), the quest book (feature 7), a photo of the map's
-## (feature 21). The script context extends it, through the moves' words, its
-## own file being full. The Studio layer's; nothing of the engine depends on it.
+## (feature 21), the credits and the game written at once (feature 11). The
+## script context extends it, through the moves' words, its own file being
+## full. The Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
 
 const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd")
@@ -186,3 +187,48 @@ func quest_ui() -> void:
 ## `world_map`, by its French name.
 func carte_du_monde(mode: Variant = &"view", id := -1) -> void:
 	await world_map(mode, id)
+
+
+## Rolls the credits, as the reference's
+## `$scene.call_scene(<module>::CreditScene)`: opens the `credits` screen
+## and waits until it closes; then, the reference's credits ending on its
+## title, the list ends and the game goes back to its title once this script
+## has ended (a `force_save` after it writes the game first). Without
+## screens, reported.
+func credits() -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the credits (no screens)")
+		return
+	var screen := screens.open(&"credits", {})
+	if screen != null and not screen.is_closed():
+		await screen.closed
+	var run := _run()
+	var title: WgTitleService = events.title
+	if title == null:
+		_unsupported("the title after the credits (no title)")
+		return
+	do_after(
+		func() -> void:
+			if run != null:
+				run.finish()
+			title.back()
+	)
+
+
+## Writes the game at once, as the reference's `force_save`: no sound and
+## no screen, in the slot played, else the first empty one, even with
+## saving turned off; not while a battle is open (logged). Without saved
+## games, reported.
+func force_save() -> void:
+	var save: WgSaveService = _events().save
+	if save == null:
+		_unsupported("writing the game (no saved games)")
+		return
+	save.write_quietly()
+
+
+## `force_save`, by its French name.
+func forcer_sauvegarde() -> void:
+	force_save()

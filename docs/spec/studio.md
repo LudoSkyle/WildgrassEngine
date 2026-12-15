@@ -2076,3 +2076,51 @@ Studio's text of quests' goals (100070) at the number it gives.
   1, "Ring the bell".
 
 Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`
+
+
+## Studio's credits
+
+### STU-161 Studio's `credits_config` becomes the engine's `credits` config
+
+Its splash, an image of the titles' folder; its music, the project's file;
+its line height, scroll speed, leaders' spacing, chief's title and name,
+leaders (a title and a name each; anything else left out) and text. With
+no file, the config stays empty.
+
+- **Given** Studio's credits with a splash `team` and three leaders, one
+  not a leader, **when** the project is installed, **then** the config's
+  splash is `graphics/titles/team.png` and it has two leaders.
+
+Tests: `tests/studio/credits_test.gd::test_studio_s_credits_config_becomes_the_engine_s`,
+`tests/studio/credits_test.gd::test_no_credits_config_leaves_the_engine_s_empty`
+
+### STU-162 `credits` rolls the credits, then the game goes back to its title once the script has ended
+
+As the reference's `$scene.call_scene(<module>::CreditScene)`, whose scene
+ends on the title: the `credits` screen (MNU-086), the script waiting
+until it closes; once the script has ended, its list ends and the game
+goes back to its title (the maps dropped, every part reset). A
+`force_save` after it writes the game first; written on a thread, the
+title waits until the file is in place. With nothing to show, the credits
+end at once. Without the title, it is reported and the script goes on.
+
+- **Given** a switch on, a script `await credits()`, `force_save()`, then
+  a second switch set, **when** the credits end, **then** the game in slot
+  1 has the first switch and not the second, the list ended and the title
+  is open.
+
+Tests: `tests/studio/credits_test.gd::test_the_credits_then_force_save_write_the_game_as_they_end_then_the_title_follows`,
+`tests/studio/credits_test.gd::test_without_a_title_the_credits_end_the_script_goes_on_reported`,
+`tests/studio/credits_test.gd::test_with_threads_the_title_waits_for_the_game_written`,
+`tests/studio/credits_test.gd::test_a_script_s_credits_with_nothing_to_show_end_at_once`
+
+### STU-163 `force_save` writes the game at once, with no sound, even with saving off
+
+As the reference's `force_save` (`forcer_sauvegarde`): quietly, in the slot
+played, else the first empty one; not while a battle is open.
+
+- **Given** saving turned off, **when** `forcer_sauvegarde()` runs,
+  **then** slot 1 holds the game and no `written` was said; with slot 2
+  played, `force_save()` writes slot 2.
+
+Tests: `tests/studio/credits_test.gd::test_force_save_writes_with_no_sound_even_with_saving_off_its_french_name_too`

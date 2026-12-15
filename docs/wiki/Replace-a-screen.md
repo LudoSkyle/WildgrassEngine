@@ -1,6 +1,6 @@
 This page covers screens: every screen the engine opens, its default scene and class, replacing one with your own scene, and writing a new screen.
 
-> **Example:** a game draws its pause menu on a parchment scroll: it inherits the engine's menu scene, restyles it, and points the setting *wildgrass/screens/menu* to it. It also adds a Credits screen of its own.
+> **Example:** a game draws its pause menu on a parchment scroll: it inherits the engine's menu scene, restyles it, and points the setting *wildgrass/screens/menu* to it. It also adds a thank-you screen of its own.
 
 ## Principle
 
@@ -56,7 +56,7 @@ A screen is a scene whose root is a `WgScreen` (a `Control`). `Wildgrass.screens
 1. Make a scene: a `Control` root, full rect, a `Label` child. Attach this script:
 
    ```gdscript
-   # res://screens/credits_screen.gd
+   # res://screens/thanks_screen.gd
    extends WgScreen
 
 
@@ -73,13 +73,13 @@ A screen is a scene whose root is a `WgScreen` (a `Control`). `Wildgrass.screens
 2. Register it once (an `engine_ready` hook, see [Hook into the engine](Hook-into-the-engine)), then open it and wait for it:
 
    ```gdscript
-   Wildgrass.screens.register(&"credits", "res://screens/credits_screen.tscn")
+   Wildgrass.screens.register(&"thanks", "res://screens/thanks_screen.tscn")
    ```
 
    ```gdscript
-   var credits := Wildgrass.screens.open(&"credits", {"text": "Thanks for playing!"})
-   if credits != null and not credits.is_closed():
-   	await credits.closed
+   var thanks := Wildgrass.screens.open(&"thanks", {"text": "Thanks for playing!"})
+   if thanks != null and not thanks.is_closed():
+   	await thanks.closed
    ```
 
 3. **The map stands still under it**, as under a scene of the reference: no event list, route or event starting by itself moves on, nor the screen's tone, flash, shake and pictures, until it closes. A screen that shows over the map and lets it go on (a banner, a picture beside a message) sets `stills_map = false` in its `_init()`. The engine's message box, item shown, field move's bar and map transitions leave the map going.
@@ -93,6 +93,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `title` | `title/title_screen.tscn` | `WgTitleScreen` | [Set up the title screen](Set-up-the-title-screen) |
 | `splash` | `title/splash_screen.tscn` | `WgSplashScreen` | [Set up the title screen](Set-up-the-title-screen) |
 | `language_choice` | `title/language_choice_screen.tscn` | `WgLanguageChoiceScreen` | [Set up the title screen](Set-up-the-title-screen) |
+| `credits` | `title/credits_screen.tscn` | `WgCreditsScreen` | [Set up the title screen](Set-up-the-title-screen) |
 | `save` | `save/save_screen.tscn` | `WgSaveScreen` | [Save the game](Save-the-game) |
 | `save_slots` | `save/save_slots_screen.tscn` | `WgSaveSlotsScreen` | [Save the game](Save-the-game) |
 | `menu` | `menu/menu_screen.tscn` | `WgMenuScreen` | [Add a menu entry](Add-a-menu-entry) |
