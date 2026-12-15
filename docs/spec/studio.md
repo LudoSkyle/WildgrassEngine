@@ -1242,26 +1242,17 @@ Studio's `class_name` is `trainer_class`, GDScript keeping the word.
 
 Tests: `tests/studio/event_words_test.gd::test_a_trainer_s_data_gives_its_name_and_its_class_in_the_language_shown`
 
-### STU-110 `pokemon_party.add_money` gives or takes money, never below 0 nor above the bag's most
-
-- **Given** no money, **when** a script adds 2000, then -500, then -9000,
-  **then** 2000, 1500, 0; adding more than the bag's most leaves its most.
-
-Tests: `tests/studio/event_words_test.gd::test_money_given_and_taken_never_below_0_nor_above_the_bag_s_most`
-
-Why: Better than the reference: it adds with no limit; the bag keeps its
-most, as for any money won.
-
-### STU-111 `enter_in_walking_state` puts the player on foot, walking; surfing goes on
+### STU-110 `enter_in_walking_state` puts the player on foot, walking; surfing goes on
 
 The player stops running and gets off its bike, refused while held on it
 as `leave_cycling_state` is. On another character it does nothing.
 
 - **Given** the player running on its bike, **when** a script calls it on
   an event, **then** nothing changes; on the player, it walks, off its
-  bike.
+  bike; surfing, it stops running and still surfs, nothing logged.
 
-Tests: `tests/studio/event_words_test.gd::test_the_player_walks_again_off_its_bike_another_character_untouched`
+Tests: `tests/studio/event_words_test.gd::test_the_player_walks_again_off_its_bike_another_character_untouched`,
+`tests/studio/event_words_test.gd::test_a_surfing_player_walks_again_still_surfing_nothing_logged`
 
 Why: Better than the reference: it puts a surfing player in its walking
 state over the water.

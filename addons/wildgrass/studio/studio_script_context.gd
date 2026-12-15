@@ -253,7 +253,7 @@ var actors: _StudioActors:
 ## The party's words, as Studio's scripts call them (`$pokemon_party`).
 var pokemon_party: _StudioParty:
 	get:
-		return _StudioParty.new(party, _events().daytime, _events().bag)
+		return _StudioParty.new(party, _events().daytime)
 ## What Studio's scripts keep for the game, in the story (`$user_data`):
 ## `user_data.value("elm_egg")`, `user_data.set_value("player_team.0", …)`.
 var user_data: _StudioUserData:

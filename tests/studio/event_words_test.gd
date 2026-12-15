@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 
 # Studio's words for events' scripts about events themselves: the event the
 # player faces calling a common event (the field moves' common events ask
-# so), the events' own variables, the trainers' data; with them the money
-# given and the player back to walking.
+# so), the events' own variables, the trainers' data; with them the player
+# back to walking.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
@@ -111,6 +111,7 @@ func test_event_calling_reads_an_event_by_its_number() -> void:
 
 func test_a_local_variable_counts_from_0_for_this_event_or_another_by_its_number() -> void:
 	_world.maps.current_id = &"field"
+	_world.maps._ids[_world.maps.current] = &"field"
 	var counter := _world.event_at(Vector2i(2, 3), 21)
 	var rock := _world.event_at(Vector2i(4, 3), 4)
 	assert_bool(_world.holds('get_local_variable(&"boulders") == 0', counter)).is_true()
@@ -127,7 +128,8 @@ func test_a_local_variable_counts_from_0_for_this_event_or_another_by_its_number
 	await _world.run_script('set_local_variable(5, &"boulders")', rock)
 	assert_int(int(_world.story.value(_world.story.local(rock, &"boulders")))).is_equal(5)
 	assert_bool(_world.holds('get_local_variable(&"boulders") == 5', rock)).is_true()
-	assert_bool(_world.holds('get_local_variable(&"boulders") == 0', counter)).is_true()
+	# Written by its number, event 21 reads it as its own (map 007's boulders).
+	assert_bool(_world.holds('get_local_variable(&"boulders") == 2', counter)).is_true()
 
 
 func test_a_local_variable_s_operations_and_another_map_s_by_its_number() -> void:
@@ -159,10 +161,12 @@ func test_a_local_variable_s_unknown_operation_or_map_is_logged_and_changes_noth
 	await _world.run_script(
 		(
 			'set_local_variable(4, &"n")\nget_local_variable(&"n", &"toggle")\n'
-			+ 'get_local_variable(42, 3, &"n", &"set", 1)\nset_local_variable(5, "")'
+			+ 'get_local_variable(42, 3, &"n", &"set", 1)\nset_local_variable(5, "")\n'
+			+ 'get_local_variable(&"never", &"toggle")'
 		),
 		event
 	)
+	assert_bool(_world.story.has_value(_world.story.local(event, &"never"))).is_false()
 	assert_bool(_world.story.has_value(_world.story.local(event, &""))).is_false()
 	assert_int(int(_world.story.value(_world.story.local(event, &"n")))).is_equal(4)
 	assert_array(_world.logged_lines("operation toggle")).has_size(1)
@@ -186,17 +190,6 @@ func test_a_trainer_s_data_gives_its_name_and_its_class_in_the_language_shown() 
 	assert_str(str(_world.story.value(&"variable_1"))).is_equal("|")
 
 
-func test_money_given_and_taken_never_below_0_nor_above_the_bag_s_most() -> void:
-	await _world.run_script("pokemon_party.add_money(2000)")
-	assert_int(_world.bag.money).is_equal(2000)
-	await _world.run_script("pokemon_party.add_money(-500)")
-	assert_int(_world.bag.money).is_equal(1500)
-	await _world.run_script("pokemon_party.add_money(-9000)")
-	assert_int(_world.bag.money).is_equal(0)
-	await _world.run_script("pokemon_party.add_money(999999999)")
-	assert_int(_world.bag.money).is_equal(_world.items.bag_config().max_money)
-
-
 func test_the_player_walks_again_off_its_bike_another_character_untouched() -> void:
 	var event := _world.event_at(Vector2i(2, 2), 4)
 	_world.services.ride.ride(&"bike")
@@ -208,3 +201,12 @@ func test_the_player_walks_again_off_its_bike_another_character_untouched() -> v
 	await _world.run_script("gp.enter_in_walking_state()", event)
 	assert_bool(_world.player.is_running).is_false()
 	assert_that(_world.services.ride.mode).is_equal(&"")
+
+
+func test_a_surfing_player_walks_again_still_surfing_nothing_logged() -> void:
+	_world.services.ride.restore({"mode": "surf"})
+	_world.player.is_running = true
+	await _world.run_script("gp.enter_in_walking_state()")
+	assert_bool(_world.services.ride.surfing()).is_true()
+	assert_bool(_world.player.is_running).is_false()
+	assert_array(_world.logged_lines("get_off")).is_empty()

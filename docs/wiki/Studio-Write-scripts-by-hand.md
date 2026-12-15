@@ -150,7 +150,6 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
 | on such a Pokémon: `skills_set`, each move `null` or with `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |
-| `pokemon_party.add_money(amount)` | money given, or taken for a negative amount, never below 0 nor above the bag's most |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
@@ -244,6 +243,8 @@ func on_begin(battle: WgBattle) -> void:
 
 ## From Ruby to GDScript
 
+Where Studio's script only reads or writes what an engine service holds, write the engine's own call through `engine` (`engine.bag`, `engine.party`…): the engine has no Studio word for it. The table gives those met so far.
+
 | Ruby | GDScript |
 |---|---|
 | `gv[26]`, `$game_variables[26]`; `gv[26] = 3` | `gv(26)`; `set_gv(26, 3)` |
@@ -258,6 +259,7 @@ func on_begin(battle: WgBattle) -> void:
 | `:town_map` | `&"town_map"` |
 | `@choices` | `memory.choices` |
 | `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
+| `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |
 | `list.map { \|x\| … }`, `.each do … end` | `list.map(func(x): …)`, `for x in list:` |
 | keyword arguments `f(1, volume: 80)` | a Dictionary last: `f(1, {"volume": 80})` |

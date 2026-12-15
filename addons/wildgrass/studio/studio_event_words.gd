@@ -89,6 +89,7 @@ func get_local_variable(...args: Array) -> Variant:
 			held -= 1
 		_:
 			_unsupported("get_local_variable's operation %s" % operation)
+			return held
 	_story().set_value(name, held)
 	return _story().value(name)
 
