@@ -466,7 +466,7 @@ func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s
 	)
 
 
-func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> void:
+func test_an_experience_item_gives_its_count() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/items/exp_candy_xs.json",
 		{
@@ -474,25 +474,13 @@ func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> 
 			"dbSymbol": "exp_candy_xs",
 			"socket": 1,
 			"isMapUsable": true,
-			"klass": "ExpGiveItem"
+			"klass": "ExpGiveItem",
+			"expCount": 100
 		}
 	)
-	_world.bag.add(&"exp_candy_xs")
-	assert_bool(_world.bag.can_use(&"exp_candy_xs")).is_true()
-	var got := []
-	var using := func() -> void: got.append(await _world.bag.use(&"exp_candy_xs"))
-	using.call()
-	_world.dialogue.box.set_process(false)
-	_world.dialogue.box.advance(10.0)
-	assert_str(_world.dialogue.box.shown_text()).is_equal("It won't have any effect.")
-	var event := InputEventAction.new()
-	event.action = "ui_accept"
-	event.pressed = true
-	_world.screens.handle_input(event)
-	for _frame in 3:
-		await get_tree().process_frame
-	assert_array(got).is_equal([false])
-	assert_int(_world.bag.count(&"exp_candy_xs")).is_equal(1)
+	var candy := _world.items.item(&"exp_candy_xs")
+	assert_array([candy.kind, candy.data["experience"]]).is_equal([&"experience", 100])
+	assert_bool(_world.items.pokemon_use_of(candy).is_empty()).is_false()
 
 
 func test_a_ball_names_its_sheet_in_battle_a_missing_one_reported() -> void:

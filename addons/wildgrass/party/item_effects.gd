@@ -2,9 +2,10 @@
 ## fields in the item's `data`: `heal` (`hp`, `hp_rate`, `statuses`, among
 ## the Pokémon's and `fainted`), `pp` (`pp`, on a move), `all_pp` (`pp`, on
 ## every move), `pp_up` (`max`, on a move), `ev` (`stat`, `count`), `nature`
-## (`nature`). Each may change the Pokémon's `friendship` (signed). `add_to()`
-## gives them to the items, and makes the kinds not made yet say so; `heal()`…
-## make a kind's use for another kind, with a reader of its fields.
+## (`nature`), `level_increase` (`levels`), `experience` (`experience`). Each
+## may change the Pokémon's `friendship` (signed). `add_to()` gives them to
+## the items; `heal()`… make a kind's use for another kind, with a reader of
+## its fields.
 class_name WgItemEffectsService
 extends RefCounted
 
@@ -28,10 +29,6 @@ const CURED: Dictionary[StringName, String] = {
 	&"freeze": "wg.use.cured_freeze",
 	&"sleep": "wg.use.woke_up",
 }
-## Kinds that work on a Pokémon not made yet (experience, with battles):
-## used, they say they would have no effect.
-const NOT_YET: Array[StringName] = [&"exp_give"]
-
 ## What the uses say.
 var hp_text := "wg.use.hp"
 var pp_text := "wg.use.pp"
@@ -40,7 +37,6 @@ var how_many_text := "wg.use.how_many"
 var ev_up_text := "wg.use.ev_up"
 var ev_down_text := "wg.use.ev_down"
 var nature_text := "wg.use.nature"
-var no_effect_text := "wg.bag.no_effect"
 ## The questions of the uses on a move.
 var which_pp_text := "wg.party.which_move_pp"
 var which_pp_up_text := "wg.party.which_move_pp_up"
@@ -71,12 +67,6 @@ func _init(
 	_bag = bag
 
 
-## A kind not made yet: `It won't have any effect.`, nothing used.
-func _not_yet(_id: StringName) -> bool:
-	await _say(no_effect_text, {})
-	return false
-
-
 ## Gives the engine's kinds to `items`.
 func add_to(items: WgItemsService) -> void:
 	items.add_pokemon_use(&"heal", heal())
@@ -88,8 +78,7 @@ func add_to(items: WgItemsService) -> void:
 	items.add_pokemon_use(&"tech", tech())
 	items.add_pokemon_use(&"stone", stone())
 	items.add_pokemon_use(&"level_increase", level_increase())
-	for kind in NOT_YET:
-		items.add_use(kind, _not_yet)
+	items.add_pokemon_use(&"experience", experience())
 
 
 ## A TM (feature 29): teaches its move (`data.move`) to a Pokémon whose
@@ -178,6 +167,44 @@ func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	for _time in taken:
 		_ItemRules.change_friendship(pokemon, fields)
 	await party.grow(pokemon, taken * per)
+	return taken
+
+
+## An experience item: `experience` given per item. On a Pokémon not an egg,
+## below the level limit. How many: asked from 1 to the fewest of those
+## held and those the experience left to the limit takes, cancel using
+## none; then it is given (`Wildgrass.party.give_experience()`), each level
+## said, evolving on the way. The party screen stays open while the bag
+## holds one more.
+func experience(read := Callable()) -> Dictionary:
+	return {"can": _experience_can, "use": _experience_use.bind(read), "stays": true}
+
+
+func _experience_can(_item: WgItem, pokemon: WgPokemon) -> bool:
+	return not pokemon.is_egg() and party != null and pokemon.experience_to_limit() > 0
+
+
+func _experience_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	if not _experience_can(item, pokemon):
+		return 0
+	var per := maxi(int(_fields(item, read).get("experience", 0)), 1)
+	var most := maxi(
+		mini(
+			ceili(float(pokemon.experience_to_limit()) / per),
+			int(_bag.count(item.id)) if _bag != null else 1
+		),
+		1
+	)
+	var taken := 1
+	if most > 1:
+		var asked: Variant = await _dialogue.ask_number(
+			how_many_text,
+			{"min": 1, "max": most, "default": 1, "values": {"item": item.name_for(2)}}
+		)
+		if asked == null:
+			return 0
+		taken = int(asked)
+	await party.give_experience(pokemon, taken * per)
 	return taken
 
 

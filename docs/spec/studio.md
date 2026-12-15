@@ -764,12 +764,12 @@ Dream Ball catches almost always. Chosen by Ludovic, 2026-12-06.
 
 Tests: `tests/studio/items_test.gd::test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s`
 
-### STU-061 An item of a kind not made yet says it would have no effect and is not used
+### STU-061 A Studio experience item is the engine's `experience`, its count its experience
 
-- **Given** an Exp. Candy in the bag, **when** it is used, **then** the
-  box says "It won't have any effect." and the bag still has it.
+- **Given** Studio's Exp. Candy XS, `expCount` 100, **when** read,
+  **then** its kind is `experience`, 100 experience, used on a Pokémon.
 
-Tests: `tests/studio/items_test.gd::test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used`
+Tests: `tests/studio/items_test.gd::test_an_experience_item_gives_its_count`
 
 ## Moves, abilities and natures
 

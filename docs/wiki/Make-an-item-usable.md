@@ -75,6 +75,7 @@ On a Pokémon (the party screen opens):
 | `ev` | `stat` (`hp`, `attack`, `defense`, `special_attack`, `special_defense`, `speed`), `count` (signed), `friendship` | asks how many; never past the `pokemon` config's `max_ev` (252) and `max_ev_total` (510), nor below 0 |
 | `nature` | `nature` (a nature id), `friendship` | changes the Pokémon's nature |
 | `level_increase` | `levels` (1), `friendship` | asks how many, then grows: each level shown, moves learned, evolving on the way |
+| `experience` | `experience` | asks how many, then gives that much experience a level at a time: each level said (`wg.party.grew_by_experience`), no stats shown, moves learned, evolving on the way; what goes past the level limit is lost |
 | `tech` | `move` (a move id) | teaches the move to a Pokémon whose form learns it by TM; the party screen stays open for another |
 | `stone` | none: its id | evolves a Pokémon one of whose evolutions needs this item; the screen stays open while one more is held |
 
@@ -87,7 +88,6 @@ On the map:
 | `repel` | `steps` | no wild Pokémon for that many steps; one still working says so and none is used (see [Add wild Pokémon](Add-wild-Pokemon)) |
 | `event` | `common_event` (a number), `condition` (a story condition; empty: always) | says "`{player}` used the `{item}`." (`wg.bag.used`), the bag and menu close, then the common event runs; the condition failing says `wg.bag.not_now` and uses nothing |
 | `watering_can` | none | waters the berry tree faced, never used up (see [Plant berries](Plant-berries)) |
-| `exp_give` | | not made yet: says `wg.bag.no_effect` |
 
 An `event` item: an Old Rod with `{"common_event": 5, "condition": "faces:water"}` runs common event 5 only when the cell faced has the tile data `water` set ([Set up tiles](Set-up-tiles), [Set story flags](Set-story-flags)). No such common event: logged, nothing used. A `consumed` one is used up before its event runs.
 
@@ -105,7 +105,7 @@ The dictionary given to `add_pokemon_use(id_or_kind, use)`:
 | `notes` | | the party screen's three notes: able, unable, `null`'s |
 | `stays` | | `true`: the party screen stays open while the bag holds one more |
 
-`Wildgrass.item_effects` gives the engine's: `heal(read)`, `pp(read)`, `all_pp(read)`, `pp_up(read)`, `ev(read)`, `nature(read)`, `level_increase(read)`, `tech()`, `stone()`; `read` (optional) gives an item's fields, its `data` without it.
+`Wildgrass.item_effects` gives the engine's: `heal(read)`, `pp(read)`, `all_pp(read)`, `pp_up(read)`, `ev(read)`, `nature(read)`, `level_increase(read)`, `experience(read)`, `tech()`, `stone()`; `read` (optional) gives an item's fields, its `data` without it.
 
 ## The words
 
@@ -120,10 +120,11 @@ The dictionary given to `add_pokemon_use(id_or_kind, use)`:
 | `wg.party.which_move_pp`, `wg.party.which_move_pp_up` | which move | |
 | `wg.party.apt`, `wg.party.not_apt`, `wg.party.learned` | a TM's or a stone's notes | |
 | `wg.bag.no_effect` | it would not help | |
+| `wg.party.grew_by_experience` | a level grown by an `experience` item | `{pokemon}`, `{level}` |
 | `wg.bag.no_pokemon` | an item for a Pokémon, with an empty party | |
 | `wg.bag.used`, `wg.bag.not_now` | an `event` item | `{player}`, `{item}` |
 
-The variables of `Wildgrass.item_effects` (`hp_text`, `pp_text`, `pp_up_text`, `how_many_text`, `ev_up_text`, `ev_down_text`, `nature_text`, `no_effect_text`, `which_pp_text`, `which_pp_up_text`, `apt_notes`) name other keys.
+The variables of `Wildgrass.item_effects` (`hp_text`, `pp_text`, `pp_up_text`, `how_many_text`, `ev_up_text`, `ev_down_text`, `nature_text`, `which_pp_text`, `which_pp_up_text`, `apt_notes`) name other keys.
 
 ## The uses in code
 

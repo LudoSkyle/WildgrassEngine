@@ -610,6 +610,7 @@ The words before a quest's name on the banner over the map.
 | Key | English | Studio |
 |---|---|---|
 | `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
+| `wg.party.grew_by_experience` | {pokemon} grew to Lv. {level}! | `100018:62` |
 | `wg.level_up.hp` | MAX HP | `100022:121` |
 | `wg.level_up.attack` | ATTACK | `100022:122` |
 | `wg.level_up.defense` | DEFENSE | `100022:123` |
