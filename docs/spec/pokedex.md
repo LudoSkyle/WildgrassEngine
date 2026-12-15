@@ -424,6 +424,21 @@ Tests: `tests/pokedex/pokedex_screen_test.gd::test_the_weight_and_the_height_tak
 
 Why: the reference writes "310.00 kg" in French.
 
+### DEX-044 A language may write the weight in pounds and the height in feet and inches
+
+The language's line chooses: `{weight}` in kilograms or `{pounds}`, rounded
+up to the hundredth then written with the screen's figures; `{height}` in
+metres or `{feet}` and `{inches}`, the inches cut down and written in two
+figures. A kilogram is 2.20462 pounds, a metre 39.3701 inches, as the
+reference counts them.
+
+- **Given** "Weight: {pounds} lbs." and `Height: {feet}'{inches}"`, **when**
+  Bulbasaur's entry shows (6.9 kg, 0.7 m), **then** "Weight: 15.2 lbs."
+  and `Height: 2'03"`; with two figures, 15.22; 10 kg is 22.05, 100 kg
+  220.47, 500 kg 1102.31; 2 m is 6'06", 0.3 m 0'11", 2.54 m 8'04".
+
+Tests: `tests/pokedex/pokedex_screen_test.gd::test_a_language_may_write_the_weight_in_pounds_and_the_height_in_feet_and_inches`
+
 ## A Studio project
 
 ### DEX-039 Studio's Pokédexes are the engine's; the regional one is the player's

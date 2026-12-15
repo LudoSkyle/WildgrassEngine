@@ -24,11 +24,15 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The keys an item can be registered on, in the order offered.
 const KEYS: Array[StringName] = [&"up", &"left", &"down", &"right"]
+## The story flag that locks the bag (feature 10): see `is_locked()`.
+const LOCKED_FLAG := &"bag_locked"
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The items' names as shown, to sort by name; their labels as written
 ## without it.
 var texts: _Texts
+## The story, whose `LOCKED_FLAG` locks the bag.
+var story: WgStoryService
 var money: int:
 	get:
 		return _money
@@ -82,6 +86,14 @@ func add_tags(dialogue: _Dialogue, screens: _ScreenRegistry) -> void:
 	dialogue.add_tag(&"take", _take_tag)
 	dialogue.message_finished.connect(_close_reveal)
 	dialogue.closed.connect(_close_reveal)
+
+
+## True while the story's `bag_locked` is set: the bag reads empty
+## (`count()` 0, no items held, in a pocket or found) and takes nothing out,
+## as the reference's; an item given is kept, shown again once unlocked.
+## Money is not locked.
+func is_locked() -> bool:
+	return story != null and story.has(LOCKED_FLAG)
 
 
 ## True if `count` of `id` would fit: a known item, not past `maxCount`, nor
@@ -144,23 +156,27 @@ func item(id: StringName) -> WgItem:
 	return _items.item(id)
 
 
+## How many of `id` are held; 0 while locked.
 func count(id: StringName) -> int:
-	return _counts.get(id, 0)
+	return 0 if is_locked() else _counts.get(id, 0)
 
 
 func has(id: StringName, at_least := 1) -> bool:
 	return count(id) >= at_least
 
 
-## Every item held, in the order received or sorted.
+## Every item held, in the order received or sorted; none while locked.
 func held() -> Array[StringName]:
-	return _order.duplicate()
+	return [] if is_locked() else _order.duplicate()
 
 
 ## The items held in a pocket, in the order received or sorted; in a
-## `registered` pocket, the items registered that are held.
+## `registered` pocket, the items registered that are held. None while
+## locked.
 func items(pocket: StringName) -> Array[StringName]:
 	var found: Array[StringName] = []
+	if is_locked():
+		return found
 	if _is_registered_pocket(pocket):
 		for id in registered():
 			if has(id):

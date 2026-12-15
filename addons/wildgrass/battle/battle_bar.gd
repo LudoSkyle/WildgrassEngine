@@ -10,6 +10,9 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The gauge's width in pixels.
 const GAUGE := 92
+## A triple's compact bar (`compact()`): its width, the reference's, and
+## its height without the HP in figures.
+const COMPACT := Vector2(104, 34)
 
 @export_group("Nodes")
 @export var name_label: NodePath = ^"Name"
@@ -53,6 +56,8 @@ var hp := 0
 ## experience is played (step 3).
 var level := 1
 var experience := 0
+## The HP and experience gauges' width: `GAUGE`, less on a compact bar.
+var gauge := GAUGE
 ## Whether the battle shows the bar: the engine's look shows it at once
 ## (`visible`); another may take its time (`_shown_changed()`).
 var shown := false:
@@ -68,6 +73,34 @@ func show_battler(shown: WgBattler) -> void:
 	level = shown.level
 	experience = shown.pokemon.experience
 	refresh()
+
+
+## A triple's bar, `COMPACT`: as wide as the reference's, its gauges as
+## much shorter, its name too, its level and gender as much to the left,
+## without the HP in figures, the experience under the HP gauge.
+func compact() -> void:
+	var less := size.x - COMPACT.x
+	if less <= 0.0:
+		return
+	size = COMPACT
+	gauge = GAUGE - int(less)
+	for path: NodePath in [gender_label, level_label]:
+		var moved := get_node_or_null(path) as Control
+		if moved != null:
+			moved.position.x -= less
+	var named := get_node_or_null(name_label) as Control
+	if named != null:
+		named.size.x -= less
+	var fill_rect := get_node_or_null(fill) as Control
+	if fill_rect != null and fill_rect.get_parent() is Control:
+		(fill_rect.get_parent() as Control).size.x -= less
+	var hp_shown := get_node_or_null(hp_label) as CanvasItem
+	if hp_shown != null:
+		hp_shown.visible = false
+	var frame := get_node_or_null(experience_gauge) as Control
+	if frame != null and fill_rect != null:
+		frame.size.x -= less
+		frame.position.y = (fill_rect.get_parent() as Control).position.y + 8.0
 
 
 ## The bar shown or hidden as `shown` says: at once.
@@ -109,7 +142,7 @@ func show_hp(value: int) -> void:
 	var share := clampf(float(value) / most, 0.0, 1.0)
 	var shown := get_node_or_null(fill) as ColorRect
 	if shown != null:
-		shown.size.x = gauge_width(value, most)
+		shown.size.x = gauge_width(value, most, gauge)
 		shown.color = gauge_colors[gauge_state(share)] if gauge_colors.size() >= 3 else shown.color
 	_set_text(hp_label, _label(hp_text, {"hp": value, "max": most}))
 
@@ -121,7 +154,7 @@ func show_experience(value: int) -> void:
 	var shown := get_node_or_null(experience_fill) as ColorRect
 	if battler == null or shown == null:
 		return
-	shown.size.x = roundi(GAUGE * experience_share(value))
+	shown.size.x = roundi(gauge * experience_share(value))
 
 
 ## The share of the gauge `value` experience fills at the level shown.
@@ -136,11 +169,11 @@ func experience_share(value: int) -> float:
 	return clampf(float(value - low) / maxi(high - low, 1), 0.0, 1.0)
 
 
-## The gauge's width for `value` HP of `most`.
-static func gauge_width(value: int, most: int) -> int:
+## The gauge's width for `value` HP of `most`, `width` wide at most.
+static func gauge_width(value: int, most: int, width := GAUGE) -> int:
 	if value <= 0 or most <= 0:
 		return 0
-	return maxi(ceili(GAUGE * float(value) / most), 1)
+	return maxi(ceili(width * float(value) / most), 1)
 
 
 ## 0: red (under a sixth), 1: yellow (under half), 2: green.

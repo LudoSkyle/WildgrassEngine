@@ -125,3 +125,12 @@ func test_the_stocks_are_saved_and_restored_an_old_save_has_none() -> void:
 	assert_bool(_world.shops.has(&"collector")).is_false()
 	_world.shops.restore({"stocks": "broken"})
 	assert_bool(_world.shops.has(&"collector")).is_false()
+
+
+func test_nothing_may_be_bought_while_the_bag_is_locked() -> void:
+	var ball := {"id": &"poke_ball", "price": 200, "count": WgShopsService.UNLIMITED}
+	_world.bag.add_money(1000)
+	_world.story.set_flag(&"bag_locked")
+	assert_int(_world.shops.most(ball)).is_equal(0)
+	_world.story.clear_flag(&"bag_locked")
+	assert_int(_world.shops.most(ball)).is_equal(5)

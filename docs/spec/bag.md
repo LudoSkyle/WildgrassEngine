@@ -336,27 +336,28 @@ Tests: `tests/party/item_use_test.gd::test_a_tm_teaches_its_move_to_one_that_lea
 `tests/party/item_use_test.gd::test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left`,
 `tests/party/item_use_test.gd::test_rare_candies_ask_how_many_and_grow_as_many_levels`
 
-### BAG-025 In a Studio project, an item of a kind the engine lacks says it would have no effect
+### BAG-025 An Exp. Candy gives its experience through the party
 
-See STU-061.
+See PKM-092 and STU-061.
 
 ## The bag screen
 
 ### BAG-026 Every pocket shows, an empty one too; the cursor and the pockets go round
 
 Each item with its count, one not consumed without. Up and down wrap
-through a last Cancel line; left and right turn the pockets, wrapping;
-each pocket keeps its cursor while open. The screen follows the bag. A
-config without pockets is logged, and the screen closes.
+through a last Cancel line; left and right turn the pockets, wrapping, the
+cursor on the first line of the pocket turned to. The screen follows the
+bag. A config without pockets is logged, and the screen closes.
 
 - **Given** 3 Potions and an Antidote, **when** the bag opens, **then**
   "Potion ×3", "Antidote ×1"; down twice is the Cancel line, details empty;
   down again, the Potion.
 - **Given** the cursor on the Antidote, **when** the pockets are turned
-  round, **then** Key Items shows "Bell" with no count, Berries nothing but
-  Cancel, and Medicine is back on the Antidote.
+  round, **then** Key Items shows "Bell" with no count, on it; from its
+  Cancel line, Berries shows nothing but Cancel, back to Key Items on the
+  Bell, and round to Medicine on the Potion.
 
-Tests: `tests/bag/bag_screen_test.gd::test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping_its_cursor`,
+Tests: `tests/bag/bag_screen_test.gd::test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_the_cursor_at_the_top`,
 `tests/bag/bag_screen_test.gd::test_an_empty_pocket_has_its_cancel_line_alone`,
 `tests/bag/bag_screen_test.gd::test_it_follows_the_bag_while_open`,
 `tests/bag/bag_screen_test.gd::test_a_bag_with_no_pocket_is_logged_and_shows_nothing`
@@ -675,6 +676,25 @@ See MNU-003.
 ### BAG-047 In a Studio project, a script's `$bag` changes and counts the bag silently
 
 See STU-077.
+
+### BAG-060 A locked bag reads empty and takes nothing out; an item given is kept, none bought
+
+While the story's `bag_locked` is set, every count reads 0, no item is
+held, in a pocket or found, and nothing is taken out, as the reference's.
+An item given is kept, shown again once unlocked; a shop sells nothing,
+saying the bag takes no more (`wg.shop.full`). The money is not locked.
+
+- **Given** 2 Potions and `bag_locked`, **when** an Antidote is given and
+  a Potion taken out, **then** the bag reads empty and nothing is taken;
+  unlocked, 2 Potions and the Antidote.
+- **Given** `bag_locked` and money for 5 Poké Balls, **when** the shop
+  counts how many may be bought, **then** none; unlocked, 5.
+
+Tests: `tests/bag/bag_test.gd::test_a_locked_bag_reads_empty_keeps_what_is_given_and_takes_nothing_out`,
+`tests/shops/shops_test.gd::test_nothing_may_be_bought_while_the_bag_is_locked`
+
+Why: Better than the reference: it drops an item given while locked, and
+its shop takes the money for nothing. Chosen by Ludovic, 2026-12-15.
 
 ## Studio's look
 

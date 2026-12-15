@@ -12,14 +12,10 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
     side, makes a triple; its scripts start one with a third trainer, and
     a second ally beside the player (variables 37 and 38, read with 8, 35
     and 36 by its trainer battle command).
-  - Its screen draws smaller HP bars, the camera and the throw of a ball
-    by place; its Shift button replaces the last item's at an end, and a
-    shift sends both back and out again (BTL-129 plays it in code, the
-    screen swaps them at once). Ally Switch's mosaic is not drawn.
-  - Today a triple is played in code (`setup.triple`, BTL-128): the
-    screen draws two places, a third trainer or a second ally is not
-    read, an encounter brings two at most, and an imported trainer of
-    kind three fights one at a time.
+  - Today a triple is played in code (`setup.triple`, BTL-128) and on
+    the screen (BTL-130): a third trainer or a second ally is not read,
+    an encounter brings two at most, and an imported trainer of kind
+    three fights one at a time.
 
 ## Waiting on moves and effects of other features
 

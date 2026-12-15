@@ -259,10 +259,14 @@ no article.
 - **Given** French `m` for Flamon, **when** the battle screen says a
   level gained or a caught Flamon sent to a box with
   `{article:definite:pokemon}{pokemon}`, **then** "le Flamon".
+- **Given** Studio's French line of a foe's Shift, its article's code
+  before the Pokémon’s name, **when** a foe’s Pikachu shifts, **then**
+  "Pikachu ennemi s’est déplacé au milieu !", no article.
 
 Tests: `tests/texts/placeholder_test.gd::test_a_species_and_a_trainer_class_take_the_gender_beside_their_name`,
 `tests/battle/battle_screen_test.gd::test_the_box_s_line_takes_the_article_of_the_caught_one_s_species`,
-`tests/battle/battle_screen_test.gd::test_the_level_s_line_takes_the_article_of_the_pokemon_s_species`
+`tests/battle/battle_screen_test.gd::test_the_level_s_line_takes_the_article_of_the_pokemon_s_species`,
+`tests/studio/triple_words_test.gd::test_a_shift_s_and_ally_switch_s_words_are_studio_s_lines`
 
 Why: Studio's French lines write the article before a Pokémon's name by
 hand, masculine and never elided ("Le [VAR PKNICK(0000)] sauvage", "du …
@@ -270,6 +274,11 @@ ennemi", a nickname's too), and none before a trainer's; the engine says
 them as written, as the reference ("Le Évoli sauvage"). Chosen by
 Ludovic, 2026-12-14: these lines stay as Studio writes them; the genders
 are there for a game's own lines.
+Why: other French lines of Studio's, 2488 of them (100059 and 100066's
+among them), write an article's code before a Pokémon's name; the
+engine gives that name no gender, so it says no article, as the
+reference ("Pikachu ennemi s’est déplacé au milieu !"). Chosen by
+Ludovic, 2026-12-15.
 
 ## Every key the engine writes
 
@@ -281,7 +290,7 @@ no Studio line is the game's to give, in a Studio project too.
 
 A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 `{slot}`, `{place}`, `{time}`, `{name}`, `{dex}`, `{seen}`, `{caught}`,
-`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name),
+`{height}`, `{weight}`, `{feet}`, `{inches}`, `{pounds}`, `{key:action}`, `{player}` (the trainer's name),
 `{id}`, `{money}`, `{badges}`, `{day}`, `{month}`, `{year}` (the trainer
 card);
 the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
@@ -601,6 +610,7 @@ The words before a quest's name on the banner over the map.
 | Key | English | Studio |
 |---|---|---|
 | `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
+| `wg.party.grew_by_experience` | {pokemon} grew to Lv. {level}! | `100018:62` |
 | `wg.level_up.hp` | MAX HP | `100022:121` |
 | `wg.level_up.attack` | ATTACK | `100022:122` |
 | `wg.level_up.defense` | DEFENSE | `100022:123` |
@@ -736,6 +746,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.target.effective` | Effective (a target's line, by the move's efficiency on it) | `8999:22` |
 | `wg.battle.button.information` | Information (Studio's Y button on the menu: the player's bars) | — |
 | `wg.battle.button.description` | Description (Studio's X button on the moves: the move's description) | — |
+| `wg.battle.shift.button` | SHIFT (Studio's X button on a triple's menu) | `100032:4` |
 | `wg.battle.mega.button` | Mega Evolution (the Mega button on the moves) | — |
 | `wg.battle.lost.no_more` | {player} has no more Pokémon that can fight! | `100018:56` |
 | `wg.battle.lost.dropped` | {player} panicked and dropped ${money}... | `100018:57` |

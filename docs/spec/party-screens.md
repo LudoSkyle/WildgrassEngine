@@ -249,7 +249,7 @@ Tests: `tests/party/item_use_test.gd::test_an_item_without_a_use_on_a_pokemon_is
 
 Tests: `tests/party/item_use_test.gd::test_the_party_says_able_unable_learned_and_stays_open_after_a_tm`
 
-### PTY-024 After a TM, a stone or a Rare Candy worked, the screen stays while the bag holds one more
+### PTY-024 After a TM, a stone, a Rare Candy or an Exp. Candy worked, the screen stays while the bag holds one more
 
 Its places are told again.
 
@@ -262,7 +262,8 @@ Its places are told again.
 Tests: `tests/party/item_use_test.gd::test_the_party_says_able_unable_learned_and_stays_open_after_a_tm`,
 `tests/party/item_use_test.gd::test_a_consumed_tm_stays_while_one_is_left_and_closes_with_the_last`,
 `tests/party/item_use_test.gd::test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left`,
-`tests/party/item_use_test.gd::test_the_party_stays_after_a_rare_candy_while_the_bag_holds_one_more`
+`tests/party/item_use_test.gd::test_the_party_stays_after_a_rare_candy_while_the_bag_holds_one_more`,
+`tests/party/item_use_test.gd::test_exp_candies_ask_how_many_and_give_it_a_level_at_a_time_no_stats_shown`
 
 Why: the reference always closes back to the bag, so a second Pokémon
 can't be chosen.

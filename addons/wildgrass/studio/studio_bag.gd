@@ -4,9 +4,10 @@
 extends RefCounted
 
 ## The flag a locked bag sets (feature 10).
-const LOCKED_FLAG := &"bag_locked"
+const LOCKED_FLAG := WgBagService.LOCKED_FLAG
 
-## True while the menu's Bag is hidden.
+## True while the menu's Bag is hidden and the bag reads empty
+## (`WgBagService.is_locked()`).
 var locked: bool:
 	get:
 		return _story != null and bool(_story.has(LOCKED_FLAG))

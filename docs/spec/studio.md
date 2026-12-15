@@ -309,15 +309,23 @@ Tests: `tests/studio/layer_test.gd::test_the_party_screen_s_lines_say_studio_s_c
 
 ### STU-023 The Pokédex's words are Studio's, its weight and height taking the number Studio writes with printf
 
-`%.2f` and `%d` are given the number already written in the language.
+`%.2f` and `%d` are given the number already written in the language. A
+weight line not ending in "kg", any case, is in pounds; a height line not
+ending in "m" gives its first number the feet and its second the inches,
+as the reference tells them (a full stop after the unit makes it
+imperial there too).
 
 - **Given** "Weight: %.2f kg" and "Taille : %d m", **when** 6.90 and 0,70
   are given, **then** "Weight: 6.90 kg", "Poids : 6,90 kg" and
   "Taille : 0,70 m".
+- **Given** "Weight: %.2f lbs." and `Height: %d'%02d"`, **then** "Weight:
+  15.22 lbs." and `Height: 2'03"`; "Poids : %.2f KG" and "Taille : %.2f M"
+  stay in kilograms and metres.
 - **Given** Studio's Pokédex lines, **then** its buttons, seen and caught
   are lines 6 to 21 of file 9000, and its number says "No. 007".
 
-Tests: `tests/studio/layer_test.gd::test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_printf`,
+Tests: `tests/studio/pokedex_words_test.gd::test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_printf`,
+`tests/studio/pokedex_words_test.gd::test_a_weight_or_height_line_not_ending_in_its_unit_is_imperial_as_the_reference_tells`,
 `tests/studio/layer_test.gd::test_the_pokedex_s_look_says_studio_s_words`
 
 ### STU-024 The money beside the box says Studio's words, each language its own
@@ -764,12 +772,12 @@ Dream Ball catches almost always. Chosen by Ludovic, 2026-12-06.
 
 Tests: `tests/studio/items_test.gd::test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s`
 
-### STU-061 An item of a kind not made yet says it would have no effect and is not used
+### STU-061 A Studio experience item is the engine's `experience`, its count its experience
 
-- **Given** an Exp. Candy in the bag, **when** it is used, **then** the
-  box says "It won't have any effect." and the bag still has it.
+- **Given** Studio's Exp. Candy XS, `expCount` 100, **when** read,
+  **then** its kind is `experience`, 100 experience, used on a Pokémon.
 
-Tests: `tests/studio/items_test.gd::test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used`
+Tests: `tests/studio/items_test.gd::test_an_experience_item_gives_its_count`
 
 ## Moves, abilities and natures
 
@@ -951,7 +959,8 @@ Comments and switches before the call do not count; a message does.
   **when** asked, **then** yes; for common event 3, an event that says
   something first, one with no call or no event, no.
 
-Tests: `tests/studio/script_context_test.gd::test_event_calling_tells_whether_an_event_starts_by_calling_a_common_event`
+Tests: `tests/studio/script_context_test.gd::test_event_calling_tells_whether_an_event_starts_by_calling_a_common_event`,
+`tests/studio/event_words_test.gd::test_event_calling_reads_an_event_by_its_number`
 
 ### STU-074 Text variables and plural branches fill messages until reset
 
@@ -1222,6 +1231,73 @@ itself.
 Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on`,
 `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+
+### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
+
+The event on the cell the player faces, at the player's height, is asked
+as `event_calling` asks one. A list running for no event, a common event
+the party menu started, then runs for that one: `ge()` is it, its local
+switches are its own, erasing erases it. A list running for an event keeps
+its own.
+
+- **Given** the player facing an event that calls common event 21 after a
+  comment and switches and variables set, **when** asked for 21, **then**
+  yes; for 12, facing elsewhere, an event saying something first, one on another level
+  or one erased, no.
+- **Given** a list run for no event, **when** it asks while the player
+  faces event 4, **then** its local switch A is event 4's and `ge()` is
+  it; a list run for event 7 still has event 7.
+
+Tests: `tests/studio/event_words_test.gd::test_front_event_calling_finds_the_faced_event_past_comments_and_switches_set`,
+`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_or_on_another_level`,
+`tests/studio/event_words_test.gd::test_a_list_run_for_no_event_then_runs_for_the_faced_one`,
+`tests/studio/event_words_test.gd::test_a_list_run_for_an_event_keeps_it_when_another_is_faced`
+
+### STU-109 An event's local variables are story values, 0 until set, saved with the game
+
+`get_local_variable` reads and changes them, `set_local_variable` sets
+one, named as the local switches are: by this event, another of the map by
+its number, or one of the map Studio numbers. Its operations are Studio's;
+a whole number divided rounds down. An unknown operation or map number is
+logged and changes nothing.
+
+- **Given** nothing set, **when** event 4 adds 1 twice to event 21's
+  "boulders", **then** it holds 2, event 21 reading it as its own; event
+  4's own is apart.
+- **Given** 10, **when** taken 3, multiplied by 4, divided by 5 and so on,
+  **then** each operation gives Studio's result: 7, 28, 5; -7 divided by 2
+  is -4.
+- **Given** operation "toggle" or map 42 unnumbered, **then** an error is
+  logged and nothing is set; a variable with no name is never set.
+
+Tests: `tests/studio/event_words_test.gd::test_a_local_variable_counts_from_0_for_this_event_or_another_by_its_number`,
+`tests/studio/event_words_test.gd::test_a_local_variable_s_operations_and_another_map_s_by_its_number`,
+`tests/studio/event_words_test.gd::test_a_local_variable_s_unknown_operation_or_map_is_logged_and_changes_nothing`
+
+### STU-110 `data_trainer` gives a trainer's name and class in the language shown
+
+Studio's `class_name` is `trainer_class`, GDScript keeping the word.
+
+- **Given** trainer 3, Youngster Joey, **when** a message says its class
+  and its name, **then** "Youngster Joey"; an unknown trainer gives empty
+  words.
+
+Tests: `tests/studio/event_words_test.gd::test_a_trainer_s_data_gives_its_name_and_its_class_in_the_language_shown`
+
+### STU-111 `enter_in_walking_state` puts the player on foot, walking; surfing goes on
+
+The player stops running and gets off its bike, refused while held on it
+as `leave_cycling_state` is. On another character it does nothing.
+
+- **Given** the player running on its bike, **when** a script calls it on
+  an event, **then** nothing changes; on the player, it walks, off its
+  bike; surfing, it stops running and still surfs, nothing logged.
+
+Tests: `tests/studio/event_words_test.gd::test_the_player_walks_again_off_its_bike_another_character_untouched`,
+`tests/studio/event_words_test.gd::test_a_surfing_player_walks_again_still_surfing_nothing_logged`
+
+Why: Better than the reference: it puts a surfing player in its walking
+state over the water.
 
 ## Studio's PC
 
