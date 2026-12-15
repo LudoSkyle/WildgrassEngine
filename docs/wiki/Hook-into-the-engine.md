@@ -87,6 +87,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `bump` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's step was refused, once a push: return true to take it, a moment of yours instead of the bump (no sound, no `bumped`) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `map_move_usable` | `usable: bool`, `pokemon: WgPokemon`, `common_event: int` | whether a move used from the party may run its common event; false: "It won't have any effect.", the party screen stays (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `followers_shown` | `shown: bool`, `map: WgMap` | whether the followers show on this map (see [Add a follower](Add-a-follower)) |
+| `command_player` | `player: WgWalker`, `event: WgEvent` | the character an event's command means by the player (-1): a route, a place, an animation on it; Studio's variable 21 names a follower |
 | `slide_facing` | `facing: Vector2i`, `walker: WgWalker` | where a walker pushed by a current faces as it slides on (the current's way by default) |
 | `slope_holds` | `holds: bool`, `walker: WgWalker`, `slope: Vector2i` | true holds a walker on a slope instead of sliding down it (the ride holds the player on the bike pressing up) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `step_taken` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's input is about to step `direction`: return true to take the step, nothing walked (the Acro Bike hops instead, or waits to) |

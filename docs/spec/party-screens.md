@@ -88,6 +88,17 @@ Tests: `tests/party/party_screen_test.gd::test_confirm_asks_what_to_do_with_its_
 Why: the reference shows a choice that can't be taken, greyed; the engine
 hides it, in every game. Chosen by Ludovic, 2026-12-02.
 
+### PTY-060 A game's choices show where it puts them, on the Pokémon they suit
+
+`party.add_choice()`: shown while its story condition holds and its test
+is true of the Pokémon, before the engine's choice it names (`summary`,
+`move`, `give`, `take`), else last; taken, its callable gets the Pokémon.
+
+- **Given** a choice before Give for any Pokémon not an egg, **when**
+  Pichu is confirmed, **then** Move, it, Give, Take; on an egg, not shown.
+
+Tests: `tests/party/party_screen_test.gd::test_a_game_s_choices_show_where_it_puts_them_on_the_pokemon_they_suit`
+
 ### PTY-008 An egg is offered neither its moves, Give nor Take
 
 - **Given** an egg knowing Cut and another Pokémon, **when** the egg is

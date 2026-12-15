@@ -124,6 +124,8 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **The follower's speech**: talked to, the line's Pokémon turns toward the player and common event 5 runs.
 
+**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give. A new game starts with the line off, as switch 19 is.
+
 **Screens**: fifteen drawn as Studio's ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## What waits

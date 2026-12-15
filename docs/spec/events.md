@@ -475,6 +475,13 @@ See MSG-075.
 
 ## Moving
 
+### EVT-141 A command's player is the one the `command_player` hook names
+
+- **Given** a handler naming a follower, **when** a command names
+  character -1, **then** it is the follower.
+
+Tests: `tests/walking/followers_test.gd::test_a_command_names_the_player_unless_the_hook_names_another`
+
 ### EVT-038 A route imposed moves its character, then lets go
 
 A list can wait for the routes it imposed; one that only changes looks
