@@ -39,6 +39,12 @@ var battleback_name := "":
 		var path := setting.trim_suffix("/") + "/battlebacks/%s.png" % value
 		events.battles.background = _StudioCharacter._sheet(path)
 
+## True while a message's box is open (`message_window_showing`).
+var message_window_showing: bool:
+	get:
+		var events := _events()
+		return events != null and events.dialogue != null and events.dialogue.is_open()
+
 ## The events keeping it, not kept by it: they hold it.
 var _events_ref: WeakRef
 
