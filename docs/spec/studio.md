@@ -1395,8 +1395,8 @@ Tests: `tests/studio/pokemon_words_test.gd::test_storage_any_pokemon_asks_of_eac
 ### STU-120 `has_skill` knows a move by Studio's number too
 
 - **Given** Dive, Studio's 291, known by the party's second, **when** a
-  script asks for 291, **then** true, and its index 1; a number no move
-  has, false.
+  script asks for 291, **then** true, and its index 1, as
+  `pokemon_index` finds it; a number no move has, false.
 
 Tests: `tests/studio/pokemon_words_test.gd::test_has_skill_knows_a_move_by_studio_s_number_too`
 

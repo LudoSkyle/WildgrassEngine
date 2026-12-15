@@ -211,7 +211,8 @@ func test_has_skill_knows_a_move_by_studio_s_number_too() -> void:
 				asks.call('pokemon_party.has_skill(&"dive")'),
 				asks.call("pokemon_party.has_skill(57)"),
 				asks.call("pokemon_party.has_skill(999)"),
+				asks.call('pokemon_index(&"has_skill", 291) == 1'),
 			]
 		)
-		. is_equal([true, true, true, false, false])
+		. is_equal([true, true, true, false, false, true])
 	)
