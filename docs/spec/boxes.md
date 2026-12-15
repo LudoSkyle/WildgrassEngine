@@ -65,6 +65,16 @@ received.
 
 Tests: `tests/party/boxes_test.gd::test_the_party_receives_while_it_has_room_then_the_boxes_the_flag_says_where`
 
+### BOX-024 A Pokémon stored goes to a box, the party having room or not
+
+The stored flag set, caught in the Pokédex unless an egg; -1 with the
+boxes full, the flag untouched.
+
+- **Given** an empty party, **when** a Pokémon is stored, **then** it is
+  in box 1 and the stored flag is on.
+
+Tests: `tests/party/boxes_test.gd::test_the_party_stores_in_a_box_while_it_has_room_the_flag_set_the_pokedex_told`
+
 ### BOX-006 An event's `give_pokemon` to a full party sends it to a box
 
 - **Given** a full party, **when** a script gives a level 7 Pichu,

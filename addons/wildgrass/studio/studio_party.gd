@@ -12,11 +12,13 @@ var tint_time_set: StringName:
 
 var _party: WeakRef
 var _daytime: WeakRef
+var _moves: WeakRef
 
 
-func _init(party: WgPartyService, daytime: WgDaytimeService) -> void:
+func _init(party: WgPartyService, daytime: WgDaytimeService, moves: WgMovesService = null) -> void:
 	_party = weakref(party)
 	_daytime = weakref(daytime)
+	_moves = weakref(moves)
 
 
 ## Each one's HP, status and PP restored.
@@ -47,13 +49,15 @@ func full() -> bool:
 
 
 ## The reference's `has_skill?`: true if a Pokémon of the party knows
-## `move` (feature 36); with `index`, the first one's index; false if none.
-## Not an egg: the reference's counts one, which could then use the move.
+## `move` (feature 36), a name or Studio's number; with `index`, the first
+## one's index; false if none. Not an egg: the reference's counts one, which
+## could then use the move.
 func has_skill(move: Variant, index := false) -> Variant:
 	var party: WgPartyService = _party.get_ref()
 	var all: Array[WgPokemon] = party.all() if party != null else []
+	var named := _move_named(move)
 	for at in all.size():
-		if not all[at].is_egg() and all[at].knows(StringName(str(move))):
+		if not all[at].is_egg() and all[at].knows(named):
 			return at if index else true
 	return false
 
@@ -82,3 +86,15 @@ func has_pokemon(
 		):
 			return true
 	return false
+
+
+## A move's name: `move` itself, or the move of Studio's number `move`;
+## empty if none has it.
+func _move_named(move: Variant) -> StringName:
+	if not move is int:
+		return StringName(str(move))
+	var moves: WgMovesService = _moves.get_ref()
+	for found in moves.all() if moves != null else []:
+		if found.number == move:
+			return found.id
+	return &""

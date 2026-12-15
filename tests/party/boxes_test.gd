@@ -96,6 +96,26 @@ func test_the_party_receives_while_it_has_room_then_the_boxes_the_flag_says_wher
 	)
 
 
+func test_the_party_stores_in_a_box_while_it_has_room_the_flag_set_the_pokedex_told() -> void:
+	_world.party.config().stored_flag = "stored"
+	assert_int(_world.party.store(_world.make(&"leafmon"))).is_equal(0)
+	assert_int(_world.party.size()).is_equal(0)
+	assert_object(_world.boxes.at(0, 0).species).is_equal(&"leafmon")
+	assert_bool(_world.story.has(&"stored")).is_true()
+	assert_bool(_world.pokedex.is_caught(&"leafmon")).is_true()
+	var egg := _world.make(&"flamon")
+	egg.steps_left = 10
+	assert_int(_world.party.store(egg)).is_equal(0)
+	assert_bool(_world.pokedex.is_caught(&"flamon")).is_false()
+	assert_int(_world.party.store(null)).is_equal(-1)
+	_world.story.clear_flag(&"stored")
+	_world.boxes.config().grows = false
+	while _world.boxes.can_store():
+		_world.boxes.store(_world.make(&"aquamon"))
+	assert_int(_world.party.store(_world.make(&"aquamon"))).is_equal(-1)
+	assert_bool(_world.story.has(&"stored")).is_false()
+
+
 func test_the_current_box_written_to_its_story_value() -> void:
 	_world.boxes.config().current_value = "box"
 	_world.boxes.store(_world.make(&"aquamon"))

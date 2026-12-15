@@ -426,17 +426,27 @@ func receive(pokemon: WgPokemon) -> Dictionary:
 		if story != null and not flag.is_empty():
 			story.clear_flag(flag)
 		return {"where": &"party", "box": -1}
-	var box := boxes.store(pokemon) if boxes != null else -1
+	var box := store(pokemon)
 	if box < 0:
 		log.warn(&"party", "%s not received: the party and the boxes are full" % pokemon.species)
 		return {"where": &"none", "box": -1}
+	return {"where": &"box", "box": box}
+
+
+## Sends `pokemon` to a box, never the party: counted in the Pokédex, the
+## `party` config's `stored_flag` set. The box, or -1 if the boxes are full.
+func store(pokemon: WgPokemon) -> int:
+	var box := boxes.store(pokemon) if boxes != null and pokemon != null else -1
+	if box < 0:
+		return -1
 	if not pokemon.is_egg():
 		_pokedex.catch(pokemon.species, pokemon.form)
 		_pokedex.count_caught(pokemon.species)
 	_count_egg(pokemon)
+	var flag := StringName(config().stored_flag)
 	if story != null and not flag.is_empty():
 		story.set_flag(flag)
-	return {"where": &"box", "box": box}
+	return box
 
 
 ## A quest's earning (feature 7): a Pokémon of `data`, a species, or a
