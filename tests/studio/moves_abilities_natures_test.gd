@@ -234,3 +234,60 @@ func test_the_max_level_is_studio_s() -> void:
 	_world.sandbox.write_json("Data/configs/settings_config.json", {"pokemonMaxLevel": 120})
 	_studio = StudioProject.install(_world)
 	assert_int((_world.config.get_config(&"pokemon") as WgPokemonConfig).max_level).is_equal(120)
+
+
+func _move(id: String, number: int, data: Dictionary) -> void:
+	var file := {"klass": "Move", "id": number, "dbSymbol": id}
+	file.merge(data, true)
+	_world.sandbox.write_json("Data/Studio/moves/%s.json" % id, file)
+
+
+func test_a_move_takes_the_main_games_values_where_studio_ships_others() -> void:
+	_move(
+		"ice_hammer",
+		665,
+		{
+			"battleEngineMethod": "s_basic",
+			"battleStageMod": [{"battleStage": "SPD_STAGE", "modificator": -1}],
+		}
+	)
+	_move(
+		"aromatic_mist",
+		597,
+		{
+			"category": "status",
+			"battleEngineAimedTarget": "adjacent_ally",
+			"battleStageMod": [{"battleStage": "ATS_STAGE", "modificator": 1}],
+		}
+	)
+	_move("sonic_boom", 49, {"category": "physical", "isKingRockUtility": true})
+	_move("psychic_fangs", 706, {"isBite": false, "isDirect": true})
+	_move("night_daze", 539, {"battleEngineAimedTarget": "adjacent_all_pokemon"})
+	_studio = StudioProject.install(_world)
+	var ice_hammer := _world.moves.find(&"ice_hammer")
+	assert_str(ice_hammer.effect).is_equal("self_stat")
+	assert_that(ice_hammer.stat_changes).is_equal([{"stat": &"speed", "stages": -1}])
+	assert_that(_world.moves.find(&"aromatic_mist").stat_changes).is_equal(
+		[{"stat": &"special_defense", "stages": 1}]
+	)
+	var sonic_boom := _world.moves.find(&"sonic_boom")
+	assert_int(sonic_boom.category).is_equal(WgMove.Category.SPECIAL)
+	assert_array(sonic_boom.flags).is_equal([&"flinch_item"])
+	assert_array(_world.moves.find(&"psychic_fangs").flags).contains_exactly_in_any_order(
+		[&"contact", &"bite"]
+	)
+	assert_str(_world.moves.find(&"night_daze").target).is_equal("adjacent_pokemon")
+
+
+func test_a_project_s_own_value_is_kept() -> void:
+	_move(
+		"aromatic_mist", 597, {"battleStageMod": [{"battleStage": "ATS_STAGE", "modificator": 2}]}
+	)
+	_move("ice_hammer", 665, {"battleEngineMethod": "s_recoil"})
+	_move("tackle", 33, {"battleEngineMethod": "s_basic", "category": "physical"})
+	_studio = StudioProject.install(_world)
+	assert_that(_world.moves.find(&"aromatic_mist").stat_changes).is_equal(
+		[{"stat": &"special_attack", "stages": 2}]
+	)
+	assert_str(_world.moves.find(&"ice_hammer").effect).is_equal("recoil")
+	assert_str(_world.moves.find(&"tackle").effect).is_equal("basic")

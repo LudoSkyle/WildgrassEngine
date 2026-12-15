@@ -816,6 +816,29 @@ Tests: `tests/studio/moves_abilities_natures_test.gd::test_an_ability_s_texts_fo
 Tests: `tests/studio/moves_abilities_natures_test.gd::test_every_one_is_listed_and_a_game_s_wins`,
 `tests/studio/moves_abilities_natures_test.gd::test_a_file_that_is_not_its_own_is_refused`
 
+### STU-190 A Studio move takes the main games' values where Studio ships others, a project's own value kept
+
+Twelve moves: Sonic Boom special; Aromatic Mist raises its ally's Special
+Defense; Night Daze on one adjacent target; Psychic Fangs a biting move;
+Blizzard, Gust and Whirlwind wind moves; False Swipe and Low Kick moved by
+a King's Rock; Celebrate on its user; Ice Hammer lowering its user's Speed
+(`self_stat`, as Hammer Arm); Secret Sword on the target's Defense
+(`psyshock`). Each fix holds only while the field holds the value Studio
+ships.
+
+- **Given** Studio's Ice Hammer, Aromatic Mist, Sonic Boom, Psychic Fangs
+  and Night Daze, **when** read, **then** `self_stat`, special defense +1,
+  special, a bite, one adjacent target.
+- **Given** an Aromatic Mist raising special attack by 2, an Ice Hammer of
+  `recoil`, **when** read, **then** kept as they are; a move with no fix,
+  as Studio ships it.
+
+Tests: `tests/studio/moves_abilities_natures_test.gd::test_a_move_takes_the_main_games_values_where_studio_ships_others`,
+`tests/studio/moves_abilities_natures_test.gd::test_a_project_s_own_value_is_kept`
+
+Why: Better than the reference: its data keeps these values, which none of
+the main games has (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying so for the last game each move is in, none saying otherwise).
+
 ## Quests' banner
 
 ### STU-065 The quests' banner looks as the reference draws it
