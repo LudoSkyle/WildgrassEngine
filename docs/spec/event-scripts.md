@@ -179,10 +179,14 @@ Tests: `tests/events/emotions_test.gd::test_a_particle_enters_tick_by_tick_stays
   player's plays the sound, and the event's follows it.
 - **Given** a particle whose action sets its `z_index`, **when** that
   tick plays, **then** it is drawn at that depth, not its character's.
+- **Given** two particles mid-`enter`, one on its character's cell, one
+  following it, **when** their characters are freed, **then** the first
+  leaves at once where it was, the second ends.
 
 Tests: `tests/events/emotions_test.gd::test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only`,
 `tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`,
-`tests/events/emotions_test.gd::test_a_particle_s_z_index_replaces_its_character_s_depth`
+`tests/events/emotions_test.gd::test_a_particle_s_z_index_replaces_its_character_s_depth`,
+`tests/events/emotions_test.gd::test_a_particle_whose_character_is_gone_leaves_unless_it_followed_it`
 
 ### SCR-015 A list shows a particle and waits after its script
 
@@ -197,41 +201,49 @@ Tests: `tests/events/emotions_test.gd::test_a_list_shows_a_particle_and_waits_af
 
 ### SCR-078 A walker coming onto a ground shows the particle its tile names
 
-A tile's `step_particle` names one particle, or four by the way the walker
-faces (down, left, right, up). It shows at once as a step or a jump starts,
+A tile's `step_particle` names one particle, four by the way the walker
+faces (down, left, right, up), or eight, two a way, by the walker's
+leading foot, changing at each. It shows at once as a step or a jump starts,
 on the cell it goes to, followers too; a ground naming none shows none.
 
 - **Given** a puddle naming `puddle`, **when** the player steps onto it,
   **then** `puddle` enters there at once.
 - **Given** snow naming four prints, **when** the player steps left onto
   it, **then** the left one shows.
+- **Given** sand naming eight, **when** the player steps down three times,
+  **then** the first down, the second, then the first again show.
 
 Tests: `tests/particles/ground_particles_test.gd::test_a_step_onto_a_puddle_shows_its_particle_at_once_on_the_cell_it_goes_to`,
 `tests/particles/ground_particles_test.gd::test_a_ground_naming_none_shows_none`,
 `tests/particles/ground_particles_test.gd::test_of_four_names_the_one_of_the_way_the_walker_faces_shows`,
+`tests/particles/ground_particles_test.gd::test_of_eight_names_the_walker_s_leading_foot_changes_at_each`,
 `tests/particles/ground_particles_test.gd::test_a_follower_stepping_onto_a_puddle_shows_it_on_its_cell`
 
 Why: the reference ties each particle to a system tag in its code; the
 engine reads it from the tile, so a game names its own. Chosen 15/12/2026.
 
-### SCR-079 A print needs a walker leaving prints, water a swimmer; a walker hidden or with its ground particles off shows none
+### SCR-079 A print needs a walker leaving prints, water a swimmer, sand a walker off a bike; a walker hidden or with its ground particles off shows none
 
 - **Given** snow whose particle is a print (`step_print`), **when** a walker
   whose `prints` is off steps onto it, **then** none shows; a puddle still
   splashes.
 - **Given** water naming a ripple, **when** a walker that does not swim is
   put on it, **then** none shows; a swimmer stepping onto it shows it.
+- **Given** sand whose particles are for no bike (`no_bike_particle`),
+  **when** a walker whose `cycles` is on steps onto it, **then** none
+  shows; on snow, its print still does.
 - **Given** a walker whose `ground_particles` is off, or a follower waiting
   hidden, **then** none shows.
 
 Tests: `tests/particles/ground_particles_test.gd::test_a_print_is_left_only_by_a_walker_whose_prints_are_on`,
 `tests/particles/ground_particles_test.gd::test_on_water_only_a_swimmer_shows_them`,
 `tests/particles/ground_particles_test.gd::test_a_walker_whose_ground_particles_are_off_shows_none`,
+`tests/particles/ground_particles_test.gd::test_a_ground_for_no_bike_shows_none_to_a_walker_on_one_snow_still_does`,
 `tests/particles/ground_particles_test.gd::test_a_follower_stepping_onto_a_puddle_shows_it_on_its_cell`
 
 Why: the reference's pond splashes only under a surfer, its sand keeps no
-print of a bike; on water the engine asks a swimmer of any walker, and a
-bike turns the player's `prints` off.
+print of a bike; on water the engine asks a swimmer of any walker, and
+sand marks its particles as none for a walker on a bike.
 
 ### SCR-080 A walker put on a cell shows its particle already there, silent
 
@@ -587,8 +599,8 @@ Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_wit
 
 ### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
 
-Grass, tall grass, sand (by way, a print), snow (by way, shown on a bike
-too), wet sand, a puddle, the pond,
+Grass, tall grass, sand (by way, a print, none on a bike), snow (by way,
+a print, shown on a bike too), wet sand, a puddle, the pond,
 a waterfall, a whirlpool (by way) name their particle, Studio's numbered
 grass particles 1 and 2 written as `grass` and `tall_grass`; a jump lands in `water_dust` on the pond, the sea and the
 rapids, else in `dust`; a terrain tag names its set, `terrain_N`. An event
@@ -596,7 +608,8 @@ named with `[particle=off]` or `[sprite=off]` shows none. Variable 9
 names the default set, `terrain_N`.
 
 - **Given** Studio's tags, **when** imported, **then** the puddle's tile
-  names `puddle`, the sand's names `sand_d` to `sand_u` as a print, the
+  names `puddle`, the sand's names `sand_d` to `sand_u` as a print for no
+bike, the snow's a print too, the
   sea's lands in `water_dust`, and a cell of terrain tag 3 names the set
   `terrain_3`; every tag but none decides its ground's particles, so a
   bridge over the pond shows none.

@@ -194,9 +194,15 @@ func data(cell: Vector2i, data_name: StringName) -> Variant:
 	var known: Dictionary = _data.get_or_add(data_name, {})
 	if known.has(cell):
 		return known[cell]
-	var found: Variant = _read_data(cell, data_name)
+	var found: Variant = _read_data(cell, data_name)[0]
 	known[cell] = found
 	return found
+
+
+## The layer whose tile decides the data `data_name` of `cell`, as `data()`
+## reads it; null if none sets it.
+func layer_at(cell: Vector2i, data_name: StringName) -> TileMapLayer:
+	return _read_data(cell, data_name)[1]
 
 
 ## Turns the tiles of `cell` into others: each, from the top, whose tile
@@ -237,11 +243,12 @@ func turn_tile(cell: Vector2i, data_name: StringName) -> bool:
 	return turned
 
 
-func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
+## [the value, the layer whose tile sets it (null: none)].
+func _read_data(cell: Vector2i, data_name: StringName) -> Array:
 	var point := center_of(cell)
 	var map := _maps.map_at(point)
 	if map == null:
-		return null
+		return [null, null]
 	var fallback: Variant = null
 	var known := false
 	for layer: TileMapLayer in _layers_of(map):
@@ -259,12 +266,12 @@ func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
 				fallback = default
 			var value: Variant = tile.get_custom_data_by_layer_id(index)
 			if value != default or _decides(layer.tile_set, tile, data_name):
-				return value
+				return [value, layer]
 		if _data_index_of(layer.tile_set, COVERS) != -1:
 			var covers: Variant = tile.get_custom_data(COVERS)
 			if covers is bool and covers:
 				break
-	return fallback
+	return [fallback, null]
 
 
 ## Whether `tile` answers for `data_name` even at its default: its name in

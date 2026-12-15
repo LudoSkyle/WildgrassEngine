@@ -1,37 +1,67 @@
-This page covers what makes a map feel alive: tall grass that hides legs and rustles, footprints in sand, reflections in water, Pokémon flying over the map, and things that twinkle.
+This page covers what makes a map feel alive: tall grass that hides legs and rustles, footprints in sand, moving a game from the engine's former footprints and tall grass, reflections in water, Pokémon flying over the map, and things that twinkle.
 
 > **Example:** on the beach route, the player's legs disappear in the tall grass, which shivers at each step; on the sand, a trail of prints follows the player and fades; at the water's edge the player is mirrored; a Wingull flies over the sea, its shadow turning turquoise over the water; a shell on the sand twinkles.
 
 ## Principle
 
-Each is set once, on a tile or as a node: nothing is drawn by hand. Grass, prints and reflections are tile data ([Set up tiles](Set-up-tiles)). Prints and reflections are read on **the tile drawn on top** of the cell (the highest *Z Index*, the last in the tree between equals): a jetty drawn over the sea is no water, a flower over sand keeps no prints. Tall grass is read on every layer.
+Each is set once, on a tile or as a node: nothing is drawn by hand. Tall grass and prints are particles of the ground ([Show an emotion](Show-an-emotion)), named by tile data; reflections are tile data too ([Set up tiles](Set-up-tiles)). Reflections are read on **the tile drawn on top** of the cell (the highest *Z Index*, the last in the tree between equals): a jetty drawn over the sea is no water.
 
-- **Tall grass** (`Wildgrass.grass`, a `WgGrassService`): as a map loads, the engine builds a front layer of each tuft's bottom strip among the map's entities, drawn over whoever stands in it. A walker coming halfway into a tuft makes it rustle.
-- **Footprints** (`Wildgrass.footprints`, a `WgFootprintsService`): a walker leaving a cell of sand puts a pair of prints there, the leading foot changing each step. A print darkens the ground for half its life, then fades.
+- **Tall grass**: a tuft names the particle `tall_grass` in its `step_particle`. A walker stepping into it shows it: the tuft's bottom strip, drawn over the walker's legs, and halfway into the cell the tuft rustles, turning through its rustle's tiles. One rustle at a time on a tuft.
+- **Prints**: sand names eight prints in its `step_particle`, two for each way, one for each leading foot. A walker coming onto the sand leaves a pair there, the leading foot changing each step; it holds while the walker stands on it, half a second more, then fades over half a second, even once its walker is gone.
 - **Reflections** (`Wildgrass.reflections`, a `WgReflectionsService`): a walker over water shows its current picture flipped below its feet, cut to the water, swaying a pixel.
-- Every walker does it, unless its `rustles`, `prints` or `reflects` is off ([Make the player walk](Make-the-player-walk)); a hidden walker does none. A jump or a warp leaves no prints.
+- Every walker does it, unless its `ground_particles`, `prints` or `reflects` is off ([Make the player walk](Make-the-player-walk)); a hidden walker does none. The player on a bike leaves no prints in sand.
 
 ## Where things go
 
 | What | Where | Format |
 |---|---|---|
-| Grass, sand, water | tile data of your TileSets | `front_source`, `rustle`, `footprints`, `reflects` |
+| Grass, sand, water | tile data of your TileSets | `step_particle`, `step_print`, `no_bike_particle`, `reflects` |
+| The tall grass's particle | `res://particles/tall_grass.tres` | `WgParticle`, written by the conversion tool below |
 | The tufts' front strips | a second atlas source of the same TileSet | the same size and cells as the tufts' picture (the same cell size), only each tuft's bottom strip drawn |
-| The prints' picture | `res://graphics/footprints.png` (any path), named in the config | 8 cells of `cell` pixels side by side (8×1 cells): two feet each for down, left, right, up, the left or upper foot first |
-| The footprints config | `res://config/footprints.json` or `.tres` | `WgFootprintsConfig` |
+| Your own prints | `res://particles/footprint_<way>_<foot>.tres`, way `down`, `left`, `right`, `up`, foot `0` or `1` | `WgParticle`; none: the engine's own |
 | The reflections config | `res://config/reflections.json` or `.tres` | `WgReflectionsConfig` |
 | A flying Pokémon, a twinkle | nodes in a map scene | `WgFlyer`, `WgTwinkle` |
 
 ## Steps
 
-1. **Tall grass.** In the TileSet, add the custom data layers `front_source` (*int*) and `rustle` (*Array*). Add a second atlas to the TileSet, its *ID* `1`, from a picture laid out as the tufts' but holding only their bottom strips. On each tuft tile, set `front_source` to `1`; on the tuft that rustles, `rustle` to the atlas coordinates it goes through, `[Vector2i(7, 0), Vector2i(8, 0), Vector2i(8, 0), Vector2i(7, 0)]`. Each is shown `rustle_seconds` (0.07), then the tuft goes back to its own.
-2. **Sand.** A custom data layer `footprints` (*bool*), on for the sand tiles. Prints are a dark oval made by the engine; for your own picture:
+1. **Tall grass.** Add a second atlas to the TileSet, its *ID* `1`, from a picture laid out as the tufts' but holding only their bottom strips. Say the tuft is at `(6, 0)` in its atlas and rustles through `(7, 0)`, `(8, 0)`, `(8, 0)`, `(7, 0)`: one cell right, two, two, one. On the tuft's tile and on those it rustles through, set `step_particle` to `["tall_grass"]`. Then write the particle, `res://particles/tall_grass.tres`. The engine has none of its own: write it once with this script (*File → New Script…*, then *File → Run* in the script editor):
 
-   ```json
-   { "texture": "res://graphics/footprints.png", "cell": 8, "life_seconds": 1.0, "darkness": 0.26 }
+   ```gdscript
+   @tool
+   extends EditorScript
+
+   func _run() -> void:
+   	# The tuft's bottom strip, from atlas 1, at the tile the tuft shows now,
+   	# drawn 2 px lower than its walker: over its legs.
+   	var strip := {"tile": {"source": 1}, "place": &"center", "z": 2}
+   	# Enter: still for 7 ticks, about half a step, the strip shown; then the
+   	# tuft turns through its rustle, 4 ticks a tile, and stands again.
+   	var first := {"wait": 7}
+   	first.merge(strip)
+   	var actions: Array = [first]
+   	for turn: Vector2i in [Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 0), Vector2i(1, 0)]:
+   		actions.append({"ground_tile": turn})
+   		actions.append_array([null, null, null])
+   	actions.append({"ground_tile": Vector2i(0, 0)})
+   	var enter := WgParticleState.new()
+   	enter.ticks = actions.size()
+   	enter.actions = actions
+   	# Stay: the strip, while the walker stands in the tuft.
+   	var stay := WgParticleState.new()
+   	stay.loop = true
+   	stay.actions = [strip]
+   	# Leave: the strip 15 ticks more, a step, the walker's legs still in it.
+   	var leave := WgParticleState.new()
+   	leave.ticks = 15
+   	var grass := WgParticle.new()
+   	grass.enter = enter
+   	grass.stay = stay
+   	grass.leave = leave
+   	ResourceSaver.save(grass, "res://particles/tall_grass.tres")
    ```
 
-   The picture's colour does not count: each print is drawn black, `darkness` opaque.
+   A tuft without a front strip leaves out `strip`; one that does not rustle, the `ground_tile` actions. Each tuft of another strip or rustle gets its own particle (`tall_grass_2`…), named by its tiles.
+2. **Sand.** On the sand tiles, `step_particle` the eight names `["footprint_down_0", "footprint_down_1", "footprint_left_0", "footprint_left_1", "footprint_right_0", "footprint_right_1", "footprint_up_0", "footprint_up_1"]`, `step_print` and `no_bike_particle` on. The engine's own prints show, a pair of dark feet; for your own, make particles of these names in `res://particles/`: theirs win. A print's `place` is `&"ground"`, its `color` darkens what is below.
 3. **Water.** A custom data layer `reflects` (*bool*), on for the water one sees oneself in. Tune the reflection:
 
    ```json
@@ -42,21 +72,37 @@ Each is set once, on a tile or as a node: nothing is drawn by hand. Grass, print
 4. **A Pokémon flying.** Add a `WgFlyer` directly under the map's root, at its starting cell. Set `species` (`wingull`; its `character` sheet is used, [Add a Pokémon](Add-a-Pokemon)) and `zone`, the cells it keeps within. For a flock carried by the wind, give several flyers the same `seed` and `drift` `1` (east) or `-1` (west).
 5. **A twinkle.** Add a `WgTwinkle` node and put the shining `Sprite2D` inside it: it swells and pales by turns.
 
-## The configs
+## Migrate from footprints and tall grass
 
-| `footprints` field | Default | Meaning |
-|---|---|---|
-| `texture` | empty | the prints' picture; empty: an oval made in code |
-| `cell` | `8` | a cell's side in the picture, in pixels |
-| `life_seconds` | `1` | how long a print lasts; it fades over the second half |
-| `darkness` | `0.26` | how much a print darkens the ground, 0 to 1 |
+The engine once drew prints and tall grass by itself, from the tile data `footprints`, `front_source` and `rustle` and the `footprints` config. They are particles now; the engine's `footprints` and `grass` services, a walker's `rustles` and the `footprints` config are gone. A tool in the engine's repository, `tools/migrate_ground_life.gd`, moves a TileSet over, one at a time. Give its path in the engine's folder, from your game's folder:
+
+```bash
+godot --headless --path . -s /path/to/WildgrassEngine/tools/migrate_ground_life.gd -- res://maps/tiles.tres res://config/footprints.json
+```
+
+- Each sand tile (`footprints` on) gets the eight prints' names, `step_print` and `no_bike_particle`.
+- The `footprints` config, if given and it sets a picture, life, darkness or cell, becomes your own eight prints in `res://particles/` (a third argument names another folder); with none, the engine's own show, the same as before.
+- Each tuft (`front_source` or `rustle`) names a tall grass particle the tool writes: `tall_grass`, then `tall_grass_2`… for tufts of another strip or rustle. The tiles it rustles through name it too.
+- Every tile gets `decides` for the ground's particles: as before, the tile drawn on top says whether a print is left (a jetty over sand leaves none).
+- The former data layers are taken off the TileSet, and the TileSet saved. It prints what it did.
+
+What one sees changes, as the reference draws them:
+
+- **The front strip is no longer always there.** It shows only while a walker is in the tuft, and for a step after it leaves; an empty tuft is drawn whole.
+- **A print appears as the walker's step off the cell starts**, no longer halfway through it: the pair is the particle of the cell it came onto, left as it goes on. Being put on sand, or landing a jump on it, leaves a pair too.
+- **A print fades in steps of 1/60 s**, as every particle plays.
+- **`rustles` is gone: `ground_particles` replaces it.** Off, a walker shows none of the ground's particles: no rustle, no print, no splash.
+- **One rustle at a time on a tuft**: a walker coming into a tuft still rustling does not start it again.
+- **A walker on a bike** leaves no prints in sand through its `cycles`, its `prints` left as it is.
+
+Then delete `res://config/footprints.json`, and in your code read the particles service, `Wildgrass.particles`, where you read those two services: `Wildgrass.particles.shown` lists the prints and rustles showing.
+
+## The configs
 
 | `reflections` field | Default | Meaning |
 |---|---|---|
 | `tint` | `(0.6, 0.8, 1, 0.45)`, `"#99ccff73"` | multiplies the reflection: paler, bluer, translucent |
 | `lift` | `5` | pixels the reflection rises back toward the feet (the empty rows at the bottom of a sheet) |
-
-A missing footprints picture is reported once and the oval drawn. A `life_seconds` not positive, a `darkness` outside 0 to 1, are logged and reset.
 
 ## The flyer's fields
 
@@ -89,11 +135,9 @@ It makes its `Sprite` (a `Sprite2D`) and `Shadow` (a `Polygon2D`) unless its sce
 
 | Call or field | Does |
 |---|---|
-| `Wildgrass.grass.rustle_seconds` | how long each state of a rustle lasts (`0.07`) |
-| `Wildgrass.grass.front_of(layer)` | the front layer built for a grass layer, or null |
-| `Wildgrass.footprints.prints`, `ground_at(point)` | every print shown; the layer drawn on top at a point |
+| `Wildgrass.particles.shown` | every particle shown, prints and rustles among them |
 | `Wildgrass.reflections.of(walker)` | a walker's reflection, a `Sprite2D`, or null |
-| `config()` | the footprints' or the reflections' config |
+| `Wildgrass.reflections.config()` | the reflections' config |
 
 `WgFlyer.advance(delta)` and `WgTwinkle.advance(delta)` move them on by hand (a test).
 
