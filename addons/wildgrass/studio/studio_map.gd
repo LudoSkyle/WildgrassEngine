@@ -5,13 +5,12 @@
 extends RefCounted
 
 const _StudioMapTiles := preload("res://addons/wildgrass/studio/studio_map_tiles.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
 ## Studio's map units in a cell.
 const CELL_UNITS := 128.0
 ## No tile: a special layer's cell left empty.
 const NONE := Vector4i(-1, -1, -1, -1)
-
-const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
 var _events: WeakRef
 
