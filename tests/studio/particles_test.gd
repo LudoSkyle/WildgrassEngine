@@ -64,7 +64,7 @@ func before_test() -> void:
 	)
 	file.store_buffer(
 		Writer.bytes_of(
-			[{1: grass, &"exclamation": exclamation, &"music": music}, {&"puddle": grass}]
+			[{1: grass, 3: grass, &"exclamation": exclamation, &"music": music}, {&"puddle": grass}]
 		)
 	)
 	file.close()
@@ -102,7 +102,7 @@ func test_the_particles_named_are_written_with_their_pictures_and_sounds() -> vo
 			_root + "game/graphics/particles/emotions.png"
 		]
 	)
-	assert_int(importer.write_particles()).is_equal(2)
+	assert_int(importer.write_particles()).is_equal(4)
 	var made := load(_root + "game/particles/exclamation.tres") as WgParticle
 	var first: Dictionary = made.enter.actions[0]
 	(
@@ -136,6 +136,19 @@ func test_the_particles_named_are_written_with_their_pictures_and_sounds() -> vo
 	)
 
 
+func test_a_terrain_s_particles_are_written_in_its_set() -> void:
+	var importer := _importer()
+	importer.write_particles()
+	assert_object(load(_root + "game/particles/terrain_1/puddle.tres") as WgParticle).is_not_null()
+	assert_bool(FileAccess.file_exists(_root + "game/particles/puddle.tres")).is_false()
+
+
+func test_the_grass_s_numbered_particles_are_written_by_its_tags_names() -> void:
+	_importer().write_particles()
+	assert_object(load(_root + "game/particles/grass.tres") as WgParticle).is_not_null()
+	assert_bool(FileAccess.file_exists(_root + "game/particles/3.tres")).is_false()
+
+
 func test_what_the_engine_does_not_take_is_reported() -> void:
 	var importer := _importer()
 	importer.write_media()
@@ -144,8 +157,7 @@ func test_what_the_engine_does_not_take_is_reported() -> void:
 		assert_array(importer.problems)
 		. contains_exactly_in_any_order(
 			[
-				"particles of terrain 1 left: puddle",
-				"particle 1 of terrain 0 left: numbered (the engine's grass)",
+				"particle 3 of terrain 0 left: numbered",
 				"particle music: no sound audio/particles/music",
 				"particle music: its set_z left",
 			]

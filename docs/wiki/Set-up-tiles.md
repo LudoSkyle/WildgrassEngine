@@ -66,6 +66,10 @@ A bridge's deck is level 1:
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |
 | `encounter_area` | int | the area of the terrain, for several tables on one map | [Add wild Pokémon](Add-wild-Pokemon) |
 | `terrain_tag` | int | a number an event reads into a variable | [Event commands](Event-commands) |
+| `step_particle` | PackedStringArray | the particle a walker coming onto it shows: one name, or four, for a walker facing down, left, right, up | [Show an emotion](Show-an-emotion) |
+| `step_print` | bool | its `step_particle` is a print: left only by a walker whose `prints` are on | [Show an emotion](Show-an-emotion) |
+| `landing_particle` | String | the particle a jump landing on it shows, instead of the `movement` config's | [Show an emotion](Show-an-emotion) |
+| `particles` | String | the set its particles are read from first (`terrain_1`: `res://particles/terrain_1/`) | [Show an emotion](Show-an-emotion) |
 | `front_source` | int | tall grass: the atlas source of its front strip | [Add life to a map](Add-life-to-a-map) |
 | `rustle` | Array | tall grass: the atlas coordinates it rustles through | [Add life to a map](Add-life-to-a-map) |
 | `footprints` | bool | sand that keeps prints | [Add life to a map](Add-life-to-a-map) |

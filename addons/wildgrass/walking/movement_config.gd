@@ -41,6 +41,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 @export var patience := 2.0
 ## Cells a path search visits at most.
 @export var path_cells := 400
+## The particle a jump's landing shows (the reference's dust), unless its
+## cell's tile data `landing_particle` names another; empty: none.
+@export var landing_particle := ""
 ## Input map action of each direction, of running, of interacting, of the
 ## pause menu and of the registered items' shortcuts (Studio's Y). Unset
 ## keys keep theirs; an empty one is no key.

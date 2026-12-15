@@ -2,18 +2,24 @@
 
 The rest is built and stated in [the spec](../spec/moving.md); the original design is [archived](archive/18-map-life.md).
 
-## Surfing, bikes, puddles splashing
+## Surfing and bikes
 
 They come with their features.
 
 ## Studio's tile system tags as tile data
 
-The tile importer writes Studio's tall grass, sand and water tags into the
-tile data life reads: `front_source` and `rustle` for tall grass,
-`footprints` for sand, `reflects` for water. The pictures come from Studio's
-`graphics/particles` (`tall-grass`, `floor_print`…). Today an imported
-Studio map has none of this data: no grass strip, no prints, no
-reflections.
+Studio's ground tags name the reference's particles (`step_particle`), as
+its grass, puddles, sand and the rest do: see [the spec](../spec/event-scripts.md),
+SCR-082. Two are left:
+
+- **Snow.** The reference leaves snow's prints even on a bike, sand's not.
+  The engine's bike turns `prints` off, so snow waits for `prints` to be
+  the reference's `can_make_footprint` alone, sand naming the bike itself.
+  The engine's tall grass and footprints then become ground particles too.
+- **Reflections.** The reference draws a walker's reflection under the
+  tiles, seen through the water's clear pixels, for the player unless a
+  switch turns it off, and for an event named `[reflection=on]`. The
+  engine's `reflects` learns to draw it so.
 
 ## Pixel sizes for cells other than 16 px
 

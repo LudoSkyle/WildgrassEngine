@@ -3,9 +3,10 @@
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
-## hole, hop (bool), floor (int), jump, current, slope, cracks_to, rail (Vector2i),
-## message (String), encounter (String), encounter_area (int), water_event
-## (String).
+## hole, hop, step_print (bool), floor (int), jump, current, slope, cracks_to,
+## rail (Vector2i), message (String), encounter (String), encounter_area
+## (int), water_event, landing_particle, particles (String), step_particle
+## (PackedStringArray).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
@@ -63,6 +64,14 @@ const HOP := Vector2i(0, 4)
 ## ridden on a bike (feature 36).
 const RAIL_UD := Vector2i(1, 4)
 const RAIL_LR := Vector2i(2, 4)
+## A puddle splashing (`step_particle`).
+const PUDDLE := Vector2i(3, 4)
+## Snow keeping prints, one by way (`step_particle`, `step_print`).
+const SNOW := Vector2i(4, 4)
+## A marsh's puddle: its particles are the set `mud`'s first.
+const MIRE := Vector2i(5, 4)
+## Water rippling under a swimmer, its landings splashing.
+const WAVES := Vector2i(6, 4)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -102,7 +111,11 @@ static func tile_set(size := 16) -> TileSet:
 		["cracks_to", TYPE_VECTOR2I],
 		["hole", TYPE_BOOL],
 		["hop", TYPE_BOOL],
-		["rail", TYPE_VECTOR2I]
+		["rail", TYPE_VECTOR2I],
+		["step_particle", TYPE_PACKED_STRING_ARRAY],
+		["step_print", TYPE_BOOL],
+		["landing_particle", TYPE_STRING],
+		["particles", TYPE_STRING]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -146,7 +159,11 @@ static func tile_set(size := 16) -> TileSet:
 		SLOPE,
 		HOP,
 		RAIL_UD,
-		RAIL_LR
+		RAIL_LR,
+		PUDDLE,
+		SNOW,
+		MIRE,
+		WAVES
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -226,6 +243,19 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, RAIL_LR, "floor", 1)
 	_data(source, RAIL_LR, "rail", Vector2i(1, 0))
 	_data(source, SLOPE, "slope", Vector2i.DOWN)
+	_data(source, PUDDLE, "step_particle", PackedStringArray(["puddle"]))
+	_data(
+		source,
+		SNOW,
+		"step_particle",
+		PackedStringArray(["snow_down", "snow_left", "snow_right", "snow_up"])
+	)
+	_data(source, SNOW, "step_print", true)
+	_data(source, MIRE, "step_particle", PackedStringArray(["puddle"]))
+	_data(source, MIRE, "particles", "mud")
+	_data(source, WAVES, "water", true)
+	_data(source, WAVES, "step_particle", PackedStringArray(["ripple"]))
+	_data(source, WAVES, "landing_particle", "water_dust")
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
 	# A rustling state that says it rustles too: a tuft rustling is not started again.

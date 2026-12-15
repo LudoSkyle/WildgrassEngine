@@ -8,8 +8,21 @@ A particle is a `WgParticle` resource with three states, `enter`, `stay` and `le
 
 - **It plays `enter`, then `stay`.** `stay` plays again and again while the character stays on the cell it was shown on; once the character has left it, `leave` plays. A state over that is not followed (a `leave` over) ends the particle, unless it loops.
 - **An action can jump to another state** (`"state": &"leave"`): that is how a particle ends on its own.
-- It is drawn among the walkers, sorted with them, on the cell where the character stood or was stepping to. It goes with its map, back at the title, and is not saved.
+- It is drawn among the walkers, sorted with them, on the cell where the character stood or was stepping to. It goes with its map, back at the title, and is not saved; a battle, over the map, leaves it.
 - A character showing no picture (its `Sprite` hidden or missing) shows no particle.
+
+## Particles of the ground
+
+The ground shows particles by itself, set on its tiles ([Set up tiles](Set-up-tiles)):
+
+- **A walker coming onto a cell** shows the particle its tile data `step_particle` names, at once, on that cell: as a step or a jump starts toward it. Four names: the one of the way the walker faces (down, left, right, up), as sand's prints.
+- **A print** (`step_print` on) is left only by a walker whose `prints` are on: not by the player on a bike.
+- **On water**, only a swimmer shows them.
+- **A jump's landing** shows the cell's `landing_particle`, or the `movement` config's (`landing_particle`, [Make the player walk](Make-the-player-walk)); none if both are empty.
+- **A walker put on a cell** (`place_at()`, a warp's arrival, a map shown) shows its cell's particle already in `stay`, silent.
+- **Hidden walkers show none**, nor a walker whose `ground_particles` is off.
+
+**Sets.** A tile's data `particles` names a set: its particles are read from `res://particles/<set>/<id>.tres` first, then from the default set, then from `res://particles/<id>.tres`. The default set is chosen by a story value, in the `particles` config (below). A swamp's puddle splashes mud where a road's puddle splashes water, both named `puddle`.
 
 ## Where things go
 
@@ -87,9 +100,17 @@ Each action is a Dictionary of these keys, done in this order:
 | Call or field | Does |
 |---|---|
 | `show(walker, particle, options)` | shows `particle` (a `WgParticle`, or its id) over `walker`, its first tick at once; returns it, or null |
-| `particle(id)` | the particle of `res://particles/<id>.tres`, read once; null, logged, if missing |
+| `particle(id, set_name)` | the particle of `res://particles/<set_name>/<id>.tres`, else of `default_set()`'s, else of `res://particles/<id>.tres`, read once; null, logged, if none |
+| `default_set()` | the set read when a cell names none, or lacks the particle; empty: none |
 | `shown` | every particle shown, oldest first |
 | `clear()` | ends every particle |
+
+The `particles` config (`res://config/particles.json`) picks the default set:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `set_value` | none | the story value whose number, above 0, names the set; none, or 0: no default set |
+| `set_format` | `%d` | the set's name from that number: `terrain_%d` and 2 read `res://particles/terrain_2/` |
 
 `show()`'s options: `offset_y`, `offset_x`, added to those its actions set; `state`, the one it starts in (`&"enter"`).
 
