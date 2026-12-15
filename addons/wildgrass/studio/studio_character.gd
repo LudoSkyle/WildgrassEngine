@@ -16,6 +16,9 @@ const CLIMB_PACE := 15.0
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
+const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+## How far the dowsing machine finds an invisible event: columns, rows.
+const SEARCH_REACH := Vector2i(10, 7)
 
 ## The engine's character.
 var walker: WgWalker
@@ -133,6 +136,31 @@ var _events: WeakRef
 func _init(moved: WgWalker, events: WgEventsService) -> void:
 	walker = moved
 	_events = weakref(events)
+
+
+## The dowsing machine (`search_item`), as the reference's: the first
+## invisible event (`OBJ_INVISIBLE`, or tagged `invisible_`) of the maps
+## shown, by number, the map's own first, not deleted for good, at most 10
+## columns and 7 rows away: the `dowsing` sound, the player turned toward it
+## (along the axis it is further on, the rows on a tie), true. None: false.
+func search_item() -> bool:
+	var events: WgEventsService = _events.get_ref()
+	if events == null:
+		return false
+	for event: WgEvent in events.shown():
+		var offset := events.tiles.cell_of(event.global_position) - walker.cell
+		if (
+			not _StudioEvents.is_invisible(event.title)
+			or events.story.has(events.story.local(event, WgEventsService.DELETED))
+			or absi(offset.x) > SEARCH_REACH.x
+			or absi(offset.y) > SEARCH_REACH.y
+		):
+			continue
+		if events.audio != null:
+			events.audio.play(&"dowsing")
+		walker.turn_toward(event)
+		return true
+	return false
 
 
 ## The reference's fishing pose: none yet, the player as it stands.

@@ -1673,6 +1673,69 @@ with the map shown.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
 
+### STU-150 `gp.search_item` finds an invisible event at most 10 columns and 7 rows away
+
+The dowsing machine (common event 19 of the sample) asks `gp.search_item`,
+as the reference: over the events of the maps shown (the map's first, by
+number, then its neighbours'), the first invisible one whose column is at
+most 10 from the player's and whose row at most 7 (both bounds included,
+`dx <= 10 && dy <= 7`). Found, it plays the `dowsing` sound, turns the
+player toward it (`turn_toward`, MVE-050: along the axis it is further
+on, the rows on a tie), and holds; none found, it does not, nothing played. An event on the player's
+own cell is found, the player not turned.
+
+- **Given** an invisible event 10 columns right, left, or 7 rows down, up,
+  or 10 and 7 away, **when** the player searches, **then** it is found,
+  the player turned toward it, `dowsing` played; 11 columns or 8 rows
+  away, it is not, nothing played.
+- **Given** one 3 left and 2 down, 3 right and 3 down, 2 left and 2 up,
+  **then** the player turns left, down, up; on the player's cell, the
+  player stays as it was.
+- **Given** event 1 asking `gp.search_item()` as a condition, **then** it
+  holds only once one is in reach.
+
+Tests: `tests/studio/dowsing_test.gd::test_an_invisible_event_10_columns_or_7_rows_away_is_found_not_11_or_8`,
+`tests/studio/dowsing_test.gd::test_the_player_turns_toward_it_along_its_further_axis_the_rows_on_a_tie`,
+`tests/studio/dowsing_test.gd::test_the_condition_holds_when_one_is_found`
+
+### STU-151 The lowest number in reach is the one found, not the nearest
+
+As the reference, which goes through the map's events by number and
+takes the first in reach.
+
+- **Given** event 3 five rows down and event 7 a column left, **when**
+  the player searches, **then** event 3 is found, the player turned down.
+
+Tests: `tests/studio/dowsing_test.gd::test_the_lowest_number_in_reach_is_the_one_found_not_the_nearest`
+
+### STU-152 Only an invisible event, not one deleted for good, is found
+
+Invisible: named `OBJ_INVISIBLE`, or with `invisible_` in its name. One
+deleted for good (an item picked up, its local flag `deleted`) is not
+found; one erased until the map is built again is, as the reference.
+
+- **Given** an event named `Item` in reach, **when** the player
+  searches, **then** nothing is found; with one named `OBJ_INVISIBLE`,
+  then the first renamed `a invisible_coins` and numbered lower, **then**
+  the second, then the first is found.
+- **Given** an invisible event deleted for good, **when** the player
+  searches, **then** nothing is found nor played; with one erased,
+  **then** it is found.
+
+Tests: `tests/studio/dowsing_test.gd::test_only_an_invisible_event_is_found_obj_invisible_or_tagged`,
+`tests/studio/dowsing_test.gd::test_one_deleted_for_good_is_not_found_one_erased_for_now_is`
+
+### STU-153 An event named `OBJ_INVISIBLE` is imported an invisible blocker
+
+As one with `invisible_` in its name: it blocks its cell with nothing
+shown and is faced (EVT-003). The sample's map 020 has one (event 15).
+
+- **Given** events named `OBJ_INVISIBLE`, `invisible_coins`,
+  `OBJ_INVISIBLE2` and `Coins`, **when** imported, **then** the first two
+  are invisible blockers, the others not.
+
+Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_invisible_in_its_name_an_invisible_blocker`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

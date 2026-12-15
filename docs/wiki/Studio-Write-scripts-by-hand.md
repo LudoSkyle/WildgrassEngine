@@ -179,6 +179,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `input.press(&"B")`, `input.trigger(&"UP")` | Studio's button held, or pressed this frame, on its action (A `ui_accept`, B `ui_cancel`, the run's too, X `ui_focus_next`, Y `ui_focus_prev`, the directions, L, R, L2, R2); START and SELECT never, said in the log |
 | `game_temp.message_window_showing` | a message's box is open |
 | `gp.charset_base` | the player's appearance set, `set_appearance_set()`'s; "" if none |
+| `gp.search_item()` | the dowsing machine: true if an event named `OBJ_INVISIBLE` or with `invisible_` in its name, not deleted for good, is at most 10 columns and 7 rows away; the first by number, the player turned toward it, the `dowsing` sound played |
 | `set_appearance(name)`, in a route's step | the character moving shows the game's character sheet `name`; on the player, a sheet of its own look changes nothing, its look already showing it by its state and ride |
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
@@ -292,6 +293,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `open_shop(…)`, `pokemon_shop_open(…)`, `add_limited_shop(…)`, `PFM.game_state.shop.refill_pokemon_shop(…)`, `GamePlay::Bag.new(:shop).main` | `await shop.open_shop(…)`, `await shop.pokemon_shop_open(…)`, `shop.add_limited_shop(…)`, `shop.refill_pokemon_shop(…)`, `await shop.sell_items()` |
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `gm.data[gp.x, gp.y, 1]`, `gm.data[gp.x, gp.y, 1] += 1` | `gm.data(gp.x, gp.y, 1)`, `gm.set_data(gp.x, gp.y, 1, gm.data(gp.x, gp.y, 1) + 1)` |
+| `if gp.search_item` (a condition) | `return gp.search_item()` |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | `@reward = party.last.dup` | `ivars.reward = info.parties[1][0].back()` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
