@@ -124,6 +124,8 @@ goal.name = "the Elder"   # "Speak to the Elder"
 
 The earnings show their icon, name and count: money (`wg.quests.money`, the screen's `money_icon`), an item, a Pokémon or an egg. To draw the book your way, extend it (`_make_card()`, `_show_category()`, `_show_list()`, `_show_unfolded()`, `_show_view()`) and see [Replace a screen](Replace-a-screen).
 
+To draw the book as Studio does, point *wildgrass/screens/quests* to `res://addons/wildgrass/studio/look/studio_quest_book_screen.tscn` ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+
 ## The banner
 
 The banner is the screen `quest_banner` (a `WgQuestBanner`). It waits for the map to show (no battle, menu or transition over it); `Wildgrass.quests.check_up()` shows what waits at once. Back to the title, what waited is forgotten. To draw it your way, see [Replace a screen](Replace-a-screen).

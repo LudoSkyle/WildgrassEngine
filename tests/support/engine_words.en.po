@@ -3195,6 +3195,42 @@ msgstr "The wild {pokemon}’s move is no longer disabled!"
 msgid "wg.battle.disable_ended.foe"
 msgstr "The opposing {pokemon}’s move is no longer disabled!"
 
+msgid "wg.battle.heal_blocked"
+msgstr "{pokemon} was prevented from healing!"
+
+msgid "wg.battle.heal_blocked.wild"
+msgstr "The wild {pokemon} was prevented from healing!"
+
+msgid "wg.battle.heal_blocked.foe"
+msgstr "The opposing {pokemon} was prevented from healing!"
+
+msgid "wg.battle.heal_block_ended"
+msgstr "{pokemon}’s Heal Block wore off!"
+
+msgid "wg.battle.heal_block_ended.wild"
+msgstr "The wild {pokemon}’s Heal Block wore off!"
+
+msgid "wg.battle.heal_block_ended.foe"
+msgstr "The opposing {pokemon}’s Heal Block wore off!"
+
+msgid "wg.battle.heal_prevented"
+msgstr "{pokemon} was prevented from healing due to Heal Block!"
+
+msgid "wg.battle.heal_prevented.wild"
+msgstr "The wild {pokemon} was prevented from healing due to Heal Block!"
+
+msgid "wg.battle.heal_prevented.foe"
+msgstr "The opposing {pokemon} was prevented from healing due to Heal Block!"
+
+msgid "wg.battle.heal_move_blocked"
+msgstr "{pokemon} can’t use {move} because of Heal Block!"
+
+msgid "wg.battle.heal_move_blocked.wild"
+msgstr "The wild {pokemon} can’t use {move} because of Heal Block!"
+
+msgid "wg.battle.heal_move_blocked.foe"
+msgstr "The opposing {pokemon} can’t use {move} because of Heal Block!"
+
 msgid "wg.battle.quick_claw"
 msgstr "{pokemon}’s {item} let it move first!"
 
