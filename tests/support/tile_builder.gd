@@ -3,10 +3,10 @@
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
-## hole, hop, step_print, no_bike_particle (bool), floor (int), jump, current, slope, cracks_to,
-## rail (Vector2i), message (String), encounter (String), encounter_area
-## (int), water_event, landing_particle, particles (String), step_particle,
-## decides (PackedStringArray).
+## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int),
+## jump, current, slope, cracks_to, rail (Vector2i), message (String),
+## encounter (String), encounter_area (int), water_event, landing_particle,
+## particles (String), step_particle, decides (PackedStringArray).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
@@ -74,6 +74,9 @@ const MIRE := Vector2i(5, 4)
 const WAVES := Vector2i(6, 4)
 ## A deck deciding its particles: none, over what lies below.
 const PLANKS := Vector2i(7, 4)
+## A swamp's border, then the deep swamp (tile data `swamp` 1 and 2).
+const BOG := Vector2i(8, 4)
+const DEEP_BOG := Vector2i(9, 4)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -116,7 +119,8 @@ static func tile_set(size := 16) -> TileSet:
 		["no_bike_particle", TYPE_BOOL],
 		["landing_particle", TYPE_STRING],
 		["particles", TYPE_STRING],
-		["decides", TYPE_PACKED_STRING_ARRAY]
+		["decides", TYPE_PACKED_STRING_ARRAY],
+		["swamp", TYPE_INT]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -165,7 +169,9 @@ static func tile_set(size := 16) -> TileSet:
 		SNOW,
 		MIRE,
 		WAVES,
-		PLANKS
+		PLANKS,
+		BOG,
+		DEEP_BOG
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -243,6 +249,8 @@ static func tile_set(size := 16) -> TileSet:
 		_data(source, rapids[0], "water", true)
 		_data(source, rapids[0], "current", rapids[1])
 	_data(source, MUD, "no_bike", true)
+	_data(source, BOG, "swamp", 1)
+	_data(source, DEEP_BOG, "swamp", 2)
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
 	_data(source, HOP, "hop", true)

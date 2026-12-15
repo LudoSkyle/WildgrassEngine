@@ -2,7 +2,10 @@
 ## sheet of its state, `walk` or `run`, or its ride's, `surf`, `bike`,
 ## `acro_bike`, a bike standing `bike_stop`, `acro_bike_stop`, the Acro
 ## Bike's wheelie `wheelie`, rearing up or coming down `wheelie_start` (its
-## four drawings played one way or back), and of the
+## four drawings played one way or back), in a swamp `swamp`, `swamp_run`
+## or, deep, `sinking` (sinking into it at its first step, its drawings 3 to
+## 0; rising out of it at the step out, its drawings 0 to 3, the step
+## waiting, as the reference's), and of the
 ## trainer played, again whenever either changes), or a sheet a list set
 ## (RPG Maker's Change Actor Graphic: shown until a look is set, or, with a
 ## look, until its state changes, as the reference's). Kept by the save.
@@ -25,6 +28,9 @@ var _trainer: WgTrainerService
 var _owner: WgWalker
 var _own: Texture2D
 var _state: StringName = &"walk"
+## The swamp's depth the look shows: into the deep swamp, the one it came
+## from until it arrives.
+var _depth := 0
 
 
 func _init(maps: _Maps, trainer: WgTrainerService) -> void:
@@ -57,6 +63,14 @@ func advance() -> void:
 		return
 	# Running only while it runs: stopped, it stands as it walks.
 	var state: StringName = &"run" if player.is_running and player.is_moving else &"walk"
+	var depth := player.swamp
+	if depth == 2 and player.is_moving and _state != &"sinking":
+		depth = _depth
+	_depth = depth
+	if depth == 1:
+		state = &"swamp_run" if state == &"run" else &"swamp"
+	elif depth == 2:
+		state = &"sinking"
 	# Riding: the ride's state; a bike standing, its `_stop` one. Surfing
 	# has one state: a sheet a list set stays as the player swims.
 	if ride != null and not ride.mode.is_empty():
@@ -79,6 +93,10 @@ func advance() -> void:
 		_roll_wheel(player, ride.wheelie == &"lowering", ride.config().wheelie_seconds)
 	elif was == &"wheelie_start":
 		player.stop_sheet_animation()
+	elif state == &"sinking" and _has_own(&"sinking"):
+		# Sinking in, its drawings 3 to 0, a step each 6 ticks; it waits.
+		_play_columns(player, [3, 2, 1, 0, 0], 6)
+		player.wait_for_sheet = true
 
 
 ## Shows the sheet it should on the player's sprite now.
@@ -169,14 +187,33 @@ func _has_own(state: StringName) -> bool:
 ## the player faces; backwards, coming down. Its last drawing holds till the
 ## end.
 func _roll_wheel(player: WgWalker, backwards: bool, seconds: float) -> void:
+	var ticks := maxi(roundi(seconds / 4.0 / WgWalker.SHEET_TICK), 1)
+	_play_columns(player, [3, 2, 1, 0, 0] if backwards else [0, 1, 2, 3, 3], ticks)
+
+
+## The step out of the deep swamp waits while the player rises out of it on
+## its `sinking` sheet, its drawings 0 to 3, a step each 6 ticks.
+func _on_step_started(from: Vector2i, _to: Vector2i) -> void:
+	var player := _owner
+	if player == null or player.swamp == 2 or player.swamp_at(from) != 2:
+		return
+	if not _has_own(&"sinking"):
+		return
+	var girl := bool(_trainer.girl) if _trainer != null else false
+	_play_columns(player, [0, 1, 2, 3, 3], 6, {"sheet": look.sheet(girl, &"sinking")})
+	player.hold_step_for_sheet()
+
+
+## Plays `columns` of the player's sheet on the row it faces, `ticks` each.
+func _play_columns(player: WgWalker, columns: Array, ticks: int, options := {}) -> void:
 	var shown := player.get_node_or_null(player.sprite) as WgCharacterSprite
 	if shown == null:
 		return
 	var row := shown.rows_order.find(WgWalker.DIRECTION_NAMES[player.facing])
 	var cells: Array[Vector2i] = []
-	for column: int in [3, 2, 1, 0, 0] if backwards else [0, 1, 2, 3, 3]:
+	for column: int in columns:
 		cells.append(Vector2i(column, maxi(row, 0)))
-	player.animate_sheet(cells, maxi(roundi(seconds / 4.0 / WgWalker.SHEET_TICK), 1))
+	player.animate_sheet(cells, ticks, options)
 
 
 func _sprite() -> WgCharacterSprite:
@@ -185,8 +222,11 @@ func _sprite() -> WgCharacterSprite:
 		return null
 	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite
 	if player != _owner:
+		if is_instance_valid(_owner) and _owner.step_started.is_connected(_on_step_started):
+			_owner.step_started.disconnect(_on_step_started)
 		_owner = player
 		_own = sprite.sheet if sprite != null else null
+		player.step_started.connect(_on_step_started)
 	return sprite
 
 

@@ -235,6 +235,21 @@ func test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides() -> void:
 	assert_object(look.boy[&"bike"]).is_not_same(look.boy[&"bike_stop"])
 
 
+# The reference's swamp sheets; its `_swamp_deep` is shown by no state.
+func test_the_look_takes_studio_s_swamp_sheets() -> void:
+	var folder := _world.sandbox.root + "graphics/characters/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	for name: String in [
+		"hero_m_walk", "hero_m_swamp", "hero_m_swamp_run", "hero_m_deep_swamp_sinking"
+	]:
+		Image.create(64, 64, false, Image.FORMAT_RGBA8).save_png(folder + name + ".png")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	await _world.run_script('gp.set_appearance_set("hero")')
+	var look := _world.player_look.look
+	assert_array(look.boy.keys()).is_equal([&"walk", &"swamp", &"swamp_run", &"sinking"])
+	assert_object(look.boy[&"swamp"]).is_not_same(look.boy[&"swamp_run"])
+
+
 func _value(number: int) -> int:
 	return int(_world.story.value(StringName("variable_%d" % number)))
 

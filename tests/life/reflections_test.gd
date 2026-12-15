@@ -203,3 +203,62 @@ func test_a_walker_on_another_map_gets_a_new_reflection_there() -> void:
 	_walker.free()
 	_world.reflections.show_all()
 	assert_bool(glass.is_queued_for_deletion()).is_true()
+
+
+## The reference's style, under every tile.
+func _under_tiles() -> void:
+	(_world.config.get_config(&"reflections") as WgReflectionsConfig).style = "under_tiles"
+
+
+func test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level(
+) -> void:
+	_under_tiles()
+	_map.z_index = 2
+	# On the ground: no water is needed, the tiles above hide it.
+	_ground.set_cell(Vector2i(3, 4), 0, T.GROUND)
+	var glass := _glass()
+	assert_bool(glass.visible).is_true()
+	assert_array([glass.flip_v, glass.flip_h]).is_equal([true, false])
+	assert_that(glass.modulate).is_equal(Color.WHITE)
+	# Whole, uncut: its picture spans y 40 to 64, its reflection 64 to 88.
+	assert_that(glass.region_rect).is_equal(Rect2(0, 0, 16, 24))
+	assert_that(glass.global_position).is_equal(Vector2(56, 76))
+	# The map's first child, one below its lowest tile layer.
+	var holder := glass.get_parent() as Node2D
+	assert_object(holder.get_parent()).is_same(_map)
+	assert_int(holder.get_index()).is_equal(0)
+	assert_bool(holder.z_as_relative).is_false()
+	assert_int(holder.z_index).is_equal(2 + _ground.z_index - 1)
+	_walker.level = 1
+	assert_that(_glass().global_position).is_equal(Vector2(56, 92))
+	# It does not sway.
+	_world.reflections.advance(0.25)
+	assert_that(_glass().global_position).is_equal(Vector2(56, 92))
+
+
+func test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none() -> void:
+	_under_tiles()
+	_walker.reflects = false
+	assert_object(_glass()).is_null()
+	_walker.reflects = true
+	_walker.hide()
+	assert_object(_glass()).is_null()
+	_walker.show()
+	var glass := _glass()
+	assert_bool(glass.visible).is_true()
+	(_world.config.get_config(&"reflections") as WgReflectionsConfig).style = "over_water"
+	assert_object(_glass()).is_not_same(glass)
+
+
+func test_its_off_condition_is_read_as_a_map_is_entered() -> void:
+	(_world.config.get_config(&"reflections") as WgReflectionsConfig).off_condition = "switch_51"
+	_world.story.set_flag(&"switch_51")
+	assert_object(_glass()).is_null()
+	# Off on that map, whatever the switch now.
+	_world.story.clear_flag(&"switch_51")
+	assert_object(_glass()).is_null()
+	var next := _world.map({Vector2i(3, 3): T.GROUND, Vector2i(3, 4): T.WATER}, Vector2i(10, 10))
+	_walker.reparent(next.entities_node())
+	assert_bool(_glass().visible).is_true()
+	_world.story.set_flag(&"switch_51")
+	assert_bool(_glass().visible).is_true()

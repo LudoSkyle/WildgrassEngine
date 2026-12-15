@@ -160,6 +160,9 @@ func test_the_part_saves_the_line_and_puts_it_back_hidden() -> void:
 			"enabled": false,
 			"people": [friend_path],
 			"party": false,
+			"count": 1,
+			"chosen_only": false,
+			"chosen": -1,
 			"pokemon": {"species": "vulpix", "form": 1, "shiny": true, "female": true}
 		}
 	)
@@ -253,3 +256,145 @@ func test_the_line_is_put_back_on_the_player_s_cell_hidden() -> void:
 	_world.followers.put_back()
 	assert_that(pokemon.cell).is_equal(_player.cell)
 	assert_bool(pokemon.visible).is_false()
+
+
+## The party's Pokémon the line shows, in order.
+func _shown() -> Array:
+	return _world.followers.line.map(func(shown: WgFollower) -> Variant: return shown.party_pokemon)
+
+
+func test_the_party_s_first_count_alive_follow_in_its_order() -> void:
+	var first := _member()
+	var egg := _member()
+	egg.steps_left = 5
+	var fainted := _member()
+	fainted.set_hp(0)
+	var second := _member(1)
+	var third := _member(0, true, true)
+	for member: WgPokemon in [first, egg, fainted, second, third]:
+		_world.party.add(member)
+	assert_array(_world.party.alive(2)).is_equal([first, second])
+	assert_array(_world.party.alive()).is_equal([first, second, third])
+	assert_array(_world.party.alive(0)).is_empty()
+	_world.followers.follow_party = true
+	assert_int(_world.followers.pokemon_count).is_equal(1)
+	assert_array(_shown()).is_equal([first])
+	var leading := _world.followers.pokemon
+	_world.followers.pokemon_count = 3
+	assert_array(_world.followers.followed()).is_equal([first, second, third])
+	assert_array(_shown()).is_equal([first, second, third])
+	# The one already following walks on; those joining wait on the cell.
+	assert_object(_world.followers.at(0)).is_same(leading)
+	assert_object(_sheet(_world.followers.at(1))).is_same(_alolan)
+	assert_object(_sheet(_world.followers.at(2))).is_same(_shiny_female)
+	assert_object(_world.followers.at(3)).is_null()
+	assert_object(_world.followers.at(-1)).is_null()
+	_world.followers.pokemon_count = 9
+	assert_array(_shown()).is_equal([first, second, third])
+	# The same look, another Pokémon: it follows in its place.
+	var twin := _member()
+	_world.party.put(0, twin)
+	twin.gender = first.gender
+	twin.set_shiny(first.is_shiny())
+	_world.party.swap(0, 0)
+	assert_object(_shown()[0]).is_same(twin)
+	_world.party.put(0, first)
+	# Its species changed (an evolution): made again, here with no picture.
+	first.species = &"ghost"
+	_world.party.swap(0, 0)
+	assert_array(_shown()).is_empty()
+	first.species = &"vulpix"
+	_world.party.swap(0, 0)
+	assert_array(_shown()).is_equal([first, second, third])
+	# Better than the reference: a fainted lead does not hide the line.
+	first.set_hp(0)
+	_world.party.swap(0, 0)
+	_world.followers.pokemon_count = 1
+	assert_array(_shown()).is_equal([second])
+	_world.followers.pokemon_count = -2
+	assert_int(_world.followers.pokemon_count).is_equal(0)
+	assert_array(_world.followers.line).is_empty()
+	_world.followers.follow_party = false
+	_world.followers.pokemon_count = 2
+	assert_array(_world.followers.followed()).is_empty()
+	assert_array(_world.followers.line).is_empty()
+
+
+func test_the_chosen_one_follows_alone_kept_while_fainted_or_away() -> void:
+	var first := _member()
+	var chosen := _member(1)
+	_world.party.add(first)
+	_world.party.add(chosen)
+	_world.followers.follow_party = true
+	_world.followers.follow_chosen = true
+	assert_array(_world.followers.line).is_empty()
+	_world.followers.chosen = chosen
+	assert_array(_shown()).is_equal([chosen])
+	chosen.set_hp(0)
+	_world.party.swap(0, 0)
+	assert_array(_world.followers.line).is_empty()
+	assert_object(_world.followers.chosen).is_same(chosen)
+	_world.party.heal()
+	assert_array(_shown()).is_equal([chosen])
+	_world.party.remove(1)
+	assert_array(_world.followers.line).is_empty()
+	assert_object(_world.followers.chosen).is_same(chosen)
+	_world.party.add(chosen)
+	assert_array(_shown()).is_equal([chosen])
+	chosen.steps_left = 3
+	_world.party.swap(0, 0)
+	assert_array(_world.followers.line).is_empty()
+	chosen.steps_left = 0
+	_world.followers.follow_chosen = false
+	assert_array(_shown()).is_equal([first])
+	_world.followers.chosen = null
+	_world.followers.follow_chosen = true
+	assert_array(_world.followers.line).is_empty()
+
+
+func test_the_count_and_the_chosen_one_are_saved_by_its_place() -> void:
+	var first := _member()
+	var chosen := _member(1)
+	_world.party.add(first)
+	_world.party.add(chosen)
+	_world.followers.follow_party = true
+	_world.followers.pokemon_count = 2
+	_world.followers.chosen = chosen
+	_world.followers.follow_chosen = true
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_world.followers.state()))
+	assert_array([int(saved["count"]), saved["chosen_only"], int(saved["chosen"])]).is_equal(
+		[2, true, 1]
+	)
+	assert_bool(saved.has("pokemon")).is_false()
+	_world.followers.reset()
+	(
+		assert_array(
+			[
+				_world.followers.pokemon_count,
+				_world.followers.follow_chosen,
+				_world.followers.chosen,
+				_world.followers.follow_party
+			]
+		)
+		. is_equal([1, false, null, false])
+	)
+	_world.followers.restore(saved)
+	assert_object(_world.followers.chosen).is_same(chosen)
+	assert_array(_shown()).is_equal([chosen])
+	_world.followers.follow_chosen = false
+	assert_array(_shown()).is_equal([first, chosen])
+	# A save made before them: one follows, none chosen.
+	_world.followers.restore({"party": true})
+	(
+		assert_array(
+			[
+				_world.followers.pokemon_count,
+				_world.followers.follow_chosen,
+				_world.followers.chosen
+			]
+		)
+		. is_equal([1, false, null])
+	)
+	assert_array(_shown()).is_equal([first])
+	_world.followers.restore({"party": true, "chosen": 5})
+	assert_object(_world.followers.chosen).is_null()

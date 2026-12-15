@@ -169,6 +169,15 @@ func test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground
 	assert_array(shown).is_equal([false, false, true])
 
 
+func test_only_an_event_named_with_reflection_on_shows_its_reflection() -> void:
+	var shown: Array = []
+	for name: String in ["[reflection=on] Lapras", "Chansey"]:
+		var made := _events.build_event(event([page([])], name), 16)
+		shown.append(made.reflects)
+		made.free()
+	assert_array(shown).is_equal([true, false])
+
+
 func test_commands_are_the_engine_s_one_to_one_with_their_indent() -> void:
 	var branch := _built(111, [0, 12, 1], 1) as WgEventIf
 	assert_array([branch.kind, branch.number, branch.on, branch.indent]).is_equal(
@@ -511,6 +520,9 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			"player_m_cycle_stop",
 			"player_m_cycle_roll_to_wheel",
 			"player_m_cycle_wheel",
+			"player_m_swamp",
+			"player_m_swamp_run",
+			"player_m_deep_swamp_sinking",
 			"player_f_walk",
 			"player_f_run",
 			"player_f_pokecenter",
@@ -518,7 +530,10 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			"player_f_cycle_roll",
 			"player_f_cycle_stop",
 			"player_f_cycle_roll_to_wheel",
-			"player_f_cycle_wheel"
+			"player_f_cycle_wheel",
+			"player_f_swamp",
+			"player_f_swamp_run",
+			"player_f_deep_swamp_sinking"
 		]
 	)
 

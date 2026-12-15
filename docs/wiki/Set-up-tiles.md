@@ -57,6 +57,7 @@ A bridge's deck is level 1:
 | `water_event` | String | what a swimmer walking into it runs (`waterfall`…) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `current` | Vector2i | rapids: a walker ending a step on it slides that way, as on ice | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `no_bike` | bool | no bike steps on it (tall grass, swamps) | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `swamp` | int | a swamp: 1 its border, 2 the deep swamp; slows walkers, the player sinking into the deep one | [Make the player walk](Make-the-player-walk) |
 | `slope` | Vector2i | its way down: a walker on it slides down, but the player on the bike pressing up | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `cracks_to` | Vector2i | a cracked floor: the offset in its atlas of the tile it becomes once the player steps on it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `hole` | bool | a hole the player falls through (the `ride` config's `hole_event`) | [Surf and ride a bike](Surf-and-ride-a-bike) |

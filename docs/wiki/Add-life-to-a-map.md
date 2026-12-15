@@ -8,7 +8,7 @@ Each is set once, on a tile or as a node: nothing is drawn by hand. Tall grass a
 
 - **Tall grass**: a tuft names the particle `tall_grass` in its `step_particle`. A walker stepping into it shows it: the tuft's bottom strip, drawn over the walker's legs, and halfway into the cell the tuft rustles, turning through its rustle's tiles. One rustle at a time on a tuft.
 - **Prints**: sand names eight prints in its `step_particle`, two for each way, one for each leading foot. A walker coming onto the sand leaves a pair there, the leading foot changing each step; it holds while the walker stands on it, half a second more, then fades over half a second, even once its walker is gone.
-- **Reflections** (`Wildgrass.reflections`, a `WgReflectionsService`): a walker over water shows its current picture flipped below its feet, cut to the water, swaying a pixel.
+- **Reflections** (`Wildgrass.reflections`, a `WgReflectionsService`): a walker shows its current picture flipped below its feet. Two styles, the `reflections` config's `style`: `over_water`, drawn over the water that `reflects`, cut to it, tinted, swaying; or `under_tiles`, the reference's, drawn under every tile of the map, seen only through the clear pixels of the tiles above (a translucent water), untinted. Both are off on a map the player enters while the config's `off_condition` holds a pixel.
 - Every walker does it, unless its `ground_particles`, `prints` or `reflects` is off ([Make the player walk](Make-the-player-walk)); a hidden walker does none. The player on a bike leaves no prints in sand.
 
 ## Where things go
@@ -68,7 +68,13 @@ Each is set once, on a tile or as a node: nothing is drawn by hand. Tall grass a
    { "tint": "#99ccff73", "lift": 5 }
    ```
 
-   Set each walker's `ground_offset` (8) to where its feet are, if its sprite is not 16 pixels' cells.
+   Set each walker's `ground_offset` (8) to where its feet are, if its sprite is not 16 pixels' cells. For the reference's reflections instead, draw your water translucent and skip `reflects`:
+
+   ```json
+   { "style": "under_tiles", "off_condition": "switch_51" }
+   ```
+
+   Each reflection is then its walker's picture upside down below the bottom of its picture, a cell lower for each level it stands on, under the lowest tile layer of the map: the ground's opaque pixels hide it, the water's clear ones show it. `off_condition` is read as the player enters a map: switch 51 turned on there takes effect on the next map.
 4. **A Pokémon flying.** Add a `WgFlyer` directly under the map's root, at its starting cell. Set `species` (`wingull`; its `character` sheet is used, [Add a Pokémon](Add-a-Pokemon)) and `zone`, the cells it keeps within. For a flock carried by the wind, give several flyers the same `seed` and `drift` `1` (east) or `-1` (west).
 5. **A twinkle.** Add a `WgTwinkle` node and put the shining `Sprite2D` inside it: it swells and pales by turns.
 
@@ -101,8 +107,10 @@ Then delete `res://config/footprints.json`, and in your code read the particles 
 
 | `reflections` field | Default | Meaning |
 |---|---|---|
-| `tint` | `(0.6, 0.8, 1, 0.45)`, `"#99ccff73"` | multiplies the reflection: paler, bluer, translucent |
-| `lift` | `5` | pixels the reflection rises back toward the feet (the empty rows at the bottom of a sheet) |
+| `style` | `over_water` | `over_water`: over `reflects` water, cut to it; `under_tiles`: under every tile, as the reference |
+| `off_condition` | empty | a story condition (`switch_51`) holding as the player enters a map: no reflection there; empty: never |
+| `tint` | `(0.6, 0.8, 1, 0.45)`, `"#99ccff73"` | `over_water`: multiplies the reflection, paler, bluer, translucent |
+| `lift` | `5` | `over_water`: pixels the reflection rises back toward the feet (the empty rows at the bottom of a sheet) |
 
 ## The flyer's fields
 

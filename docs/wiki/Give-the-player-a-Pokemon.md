@@ -78,6 +78,8 @@ Species whose form follows the Pokémon when none is given are in `Wildgrass.pok
 Wildgrass.pokemon.form_rules[&"spinda"] = func(made: WgPokemon) -> int: return made.code % 4
 ```
 
+Species whose form follows their moves are in `Wildgrass.pokemon.move_form_rules`: Keldeo is form 1 while it knows Secret Sword. The form is worked out again whenever a move is learnt, forgotten or replaced, when it is made, and when its form is set, as the reference does; a form the species has not is form 0.
+
 Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: seed it for a game that must draw the same each time.
 
 ## What a Pokémon holds
@@ -110,7 +112,9 @@ Its stats, each division rounded down: HP is `(IV + 2 × base + EV / 4) × level
 | `heal()` | HP, status and PP restored |
 | `is_shiny()`, `set_shiny(shiny)`, `is_egg()`, `is_alive()` | what it is (an egg is never alive) |
 | `knows(move)`, `learn(move)`, `forget(move)` | its moves; `learn` past four forgets the first |
+| `replace_move(index, move)` | `move` in place of the one at `index`, with its full PP |
 | `set_form(form)` | another form its species has, its ability following |
+| `follow_moves()` | the form its moves give, for a species of `move_form_rules`; the four above call it |
 | `set_level(level)` | within 1 and the level limit, its experience that level's |
 | `species_data()`, `form_data()`, `nature_data()` | its `WgSpecies`, `WgSpeciesForm`, `WgNature` |
 | `picture(kind)`, `cry()` | its picture as its form, shininess and gender want (an egg: its egg picture); its cry |

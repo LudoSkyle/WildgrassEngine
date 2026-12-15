@@ -11,6 +11,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 - **`Wildgrass.tiles.can_step()` decides each step** ([Set up tiles](Set-up-tiles)); walkers never share a cell. A step refused is a bump: the walker faces that way and plays its walk in place.
 - **The traveller, on its own**: steps onto a contact door and goes through it, steps off an exit door, crosses into a linked map, sets off triggers and wild Pokémon. Nothing is read while a screen is open, a warp runs, or the player slides.
 - **Its level** (0: the ground, 1: a bridge's deck) changes as the tiles say; it is drawn at `z_index` twice its level.
+- **A swamp** (the tile data `swamp`: 1 its border, 2 deep) slows every walker to `swamp_paces`, running or not, its legs keeping their own pace, and hides its shadow. The player shows its look's `swamp`, `swamp_run` and `sinking` sheets ([Change the player's look](Change-the-player-look)); into the deep swamp it sinks, its `sinking` drawings 3 to 0, and out of it the step waits while it rises, 0 to 3; a step into it may hold it (`swamp_stuck_chance`): each direction pressed that it does not face only turns it, until `swamp_stuck_turns` are done. `Wildgrass.walkers.seed()` fixes that chance.
 
 ## Where things go
 
@@ -58,7 +59,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | `slides` | on | slides on ice |
 | `through` | off | blocks no walker and no walker blocks it |
 | `pace` | `0` | its walking pace in cells a second; 0: the config's `walk_pace`. Running keeps `run_pace` |
-| `reflects` | on | shows its reflection in water ([Add life to a map](Add-life-to-a-map)) |
+| `reflects` | on | shows its reflection in water ([Add life to a map](Add-life-to-a-map)); a Studio event only with `[reflection=on]` in its name |
 | `ground_offset` | `8` | its feet below its origin, in pixels: where water mirrors it |
 | `prints` | on | shows the ground's prints (tile data `step_print`): leaves prints in sand ([Show an emotion](Show-an-emotion)) |
 | `cycles` | off | rides a bike: shows none of a ground's particles marked `no_bike_particle`. The engine sets it on the player as it gets on a bike, off as it gets off |
@@ -104,6 +105,9 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `landing_particle` | none | the particle a jump's landing shows (the reference's `dust`), unless the cell's `landing_particle` names another ([Show an emotion](Show-an-emotion)) |
 | `cadence` | none | `[pace, drawings a second]` pairs, read between them; none: the sprite's own speed, scaled with the pace |
 | `hold_seconds` | `0.12` | how long a direction is held, from a standstill, before walking |
+| `swamp_paces` | `[2, 1]` | cells a second on a swamp's border, then in the deep swamp, running or not |
+| `swamp_stuck_chance` | `0.5` | the chance a step into the deep swamp holds the player |
+| `swamp_stuck_turns` | `{"x": 4, "y": 7}` | the fewest and most turns that free it |
 | `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
 | `patience` | `2` | seconds a scripted walk waits for a cell before giving up ([Make an NPC move](Make-an-NPC-move)) |
 | `path_cells` | `400` | cells a path search visits at most |
@@ -111,7 +115,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 
 `actions`: `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right`, `run` `run`, `interact` `ui_accept`, `menu` `ui_cancel`, `shortcuts` `ui_focus_prev`. Set only those you change; an empty one is no key; one missing from the input map is logged once. See [Change the controls](Change-the-controls).
 
-A pace or a length not positive, a negative `patience` or `hold_seconds`, a `path_cells` below 1 are logged and reset.
+A pace or a length not positive, a negative `patience` or `hold_seconds`, a `path_cells` below 1, a `swamp_stuck_chance` outside 0 to 1, `swamp_stuck_turns` whose most is under their fewest are logged and reset.
 
 The option `auto_run` (off by default) makes the player run without the key ([Add an option](Add-an-option)); in code, `Wildgrass.walkers.auto_run`.
 

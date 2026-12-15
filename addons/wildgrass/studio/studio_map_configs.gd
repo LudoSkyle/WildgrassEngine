@@ -223,6 +223,7 @@ const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
 const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 ## Problems met, each a line: the importer's list, appended to.
@@ -347,11 +348,12 @@ func write_berries(events: _StudioEvents, config_folder: String) -> String:
 	return path if _write_json(path, given) else ""
 
 
-## Writes Studio's paces and cadence (`_Studio.MOVEMENT`) into the game's
-## movement config (`movement.json`, its other fields kept). Returns its
-## path, or "".
+## Writes Studio's paces and cadence (`_Studio.MOVEMENT`) and its swamps'
+## (`_StudioTileData.SWAMP_MOVEMENT`) into the game's movement config
+## (`movement.json`, its other fields kept). Returns its path, or "".
 func write_movement(config_folder: String) -> String:
-	return _merge_config(config_folder, "movement.json", _Studio.MOVEMENT, "the paces")
+	var given: Dictionary = _Studio.MOVEMENT.merged(_StudioTileData.SWAMP_MOVEMENT)
+	return _merge_config(config_folder, "movement.json", given, "the paces")
 
 
 ## Writes the reference's switches and variables for battles
@@ -380,6 +382,25 @@ func write_nuzlocke(config_folder: String) -> String:
 ## or "".
 func write_ride(config_folder: String) -> String:
 	return _merge_config(config_folder, "ride.json", _Studio.RIDE, "the surfing events")
+
+
+## Writes the reference's particles' set (`_StudioTileData.PARTICLES`:
+## variable 9 names it, `terrain_N`) into the game's `particles` config, its
+## other fields kept: an imported game runs without the Studio layer.
+## Returns its path, or "".
+func write_particles_config(config_folder: String) -> String:
+	return _merge_config(
+		config_folder, "particles.json", _StudioTileData.PARTICLES, "the particles' set"
+	)
+
+
+## Writes the reference's reflections (`_StudioTileData.REFLECTIONS`: under
+## the tiles, off by switch 51) into the game's `reflections` config, its
+## other fields kept. Returns its path, or "".
+func write_reflections(config_folder: String) -> String:
+	return _merge_config(
+		config_folder, "reflections.json", _StudioTileData.REFLECTIONS, "the reflections"
+	)
 
 
 ## Writes the reference's Pokédex (`_Studio.POKEDEX`: the list of the

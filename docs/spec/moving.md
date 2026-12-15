@@ -818,6 +818,8 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_a_games_scene_and_its_own_
 ### MVE-074 With `follow_party`, the party's first able to fight follows, as the party changes
 
 Off by default; an egg or a fainted Pokémon is passed over; saved.
+`pokemon_count` (1 by default) says how many follow
+([MVE-119](#mve-119-the-party-s-first-pokemon_count-alive-follow-in-its-order)).
 
 - **Given** `follow_party` on, **when** the first two fall out (an egg, a
   fainted one), **then** the third follows; all out, nobody follows.
@@ -839,6 +841,155 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_an
 `tests/walking/followers_pokemon_test.gd::test_the_line_is_put_back_on_the_player_s_cell_hidden`,
 `tests/walking/followers_test.gd::test_followers_are_left_out_of_the_map_part`,
 `tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
+
+### MVE-119 The party's first `pokemon_count` alive follow, in its order
+
+Eggs and fainted ones passed over; 0: none. Those already following in
+their place walk on; those joining wait on the player's cell. `at(index)`
+is the line's follower at `index`, null past its end.
+
+- **Given** a party of one alive, an egg, a fainted one and two alive,
+  **when** `pokemon_count` is 3, **then** the three alive follow, in the
+  party's order, the first still walking.
+- **Given** the first fainted, **when** one follows, **then** the second
+  alive does.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_party_s_first_count_alive_follow_in_its_order`
+
+Why: the reference takes the first places and drops the fainted, so a
+fainted lead hides the line. Better than the reference: the first alive
+follow.
+
+### MVE-120 With `follow_chosen`, `chosen` alone follows, kept while it cannot
+
+None follows while it is fainted, an egg or out of the party; it is kept,
+and follows again once it can.
+
+- **Given** `follow_chosen` on and a chosen Pokémon, **when** it faints,
+  **then** nobody follows; healed, it follows again; out of the party and
+  back, the same.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_chosen_one_follows_alone_kept_while_fainted_or_away`
+
+### MVE-121 The count, the mode and the chosen one are saved, the chosen one by its place
+
+Restored after the party; a save made before them restores one following,
+none chosen; a place past the party's end, none chosen.
+
+- **Given** two following and the second chosen in that mode, **when** the
+  game is saved and loaded, **then** the second follows alone again.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_count_and_the_chosen_one_are_saved_by_its_place`
+
+### MVE-122 Someone the traveller leads walks ahead of the line
+
+The line follows the last of those the traveller leads, down the walkers
+led one by another (`Wildgrass.walkers.lead()`), and the traveller again
+once it leads no one.
+
+- **Given** a line of two, **when** the player leads a guide, **then** the
+  first follows the guide; let go, the player.
+
+Tests: `tests/walking/followers_test.gd::test_a_walker_the_traveller_leads_walks_ahead_of_the_line`
+
+### MVE-123 Moved by a script, its leader still, a follower stays where it was left
+
+Its leader stepping, it goes on from the cell its leader leaves; its leader
+stepping during the script, it waits on its leader's cell
+([MVE-067](#mve-067-out-of-place-a-follower-waits-hidden-on-its-leader-s-cell-and-level)).
+
+- **Given** a follower walked a cell away by a script, **when** the walk
+  ends, **then** it stays there, shown; walked back, it replays its
+  leader's next step.
+
+Tests: `tests/walking/followers_test.gd::test_moved_by_a_script_its_leader_still_it_stays_where_the_script_left_it`
+
+## The swamp
+
+A cell's tile data `swamp` gives its depth: 1, a swamp's border; 2, the
+deep swamp. As in the reference, a walker reads it from the cell it steps
+or jumps into as the step starts, and keeps it until its next one: placed
+elsewhere, it keeps the depth it had.
+
+### MVE-124 A swamp slows every walker, running or not, its legs at their own pace
+
+The `movement` config's `swamp_paces` give the border's pace, then the
+deep swamp's, through the same `step_pace` reckoning as running or a
+bike. As in the reference, which slows a character to its speed 2 on the
+border and 1 in the deep swamp (walking is 3) whatever its state, and
+draws its legs by its own speed.
+
+- **Given** a walker on the ground, **when** it walks, then runs, into
+  the border, **then** both steps go at the border's pace, its legs at
+  the walk's then the run's cadence; into the deep swamp, at the deep
+  one's; out of the swamp, at its own again.
+
+Tests: `tests/walking/swamp_test.gd::test_a_swamp_slows_every_walker_running_or_not_its_legs_keeping_their_pace`
+
+### MVE-125 In a swamp, a walker's shadow does not show; its own choice is kept
+
+As in the reference, which turns the shadow off in either swamp and back
+on out of it, a shadow an event turned off itself staying off.
+
+- **Given** a walker on the border, **when** it jumps in place, **then**
+  its shadow does not show; on the ground, it does, its `shadow_shown`
+  untouched.
+
+Tests: `tests/walking/swamp_test.gd::test_in_a_swamp_its_shadow_does_not_show_and_its_own_choice_is_kept`
+
+### MVE-126 The player shows `swamp` on the border, `swamp_run` running there, `sinking` in the deep swamp
+
+The look's states, as the reference's `_swamp`, `_swamp_run` and
+`_deep_swamp_sinking` sheets. The reference's `_swamp_deep` sheet is
+shown by none of its states: the engine leaves it aside too. Into the deep
+swamp, the sheet it came with shows until it arrives.
+
+- **Given** a look with these sheets, **when** the player walks onto the
+  border, **then** it shows `swamp`; running there, `swamp_run`; stopped,
+  `swamp` again.
+
+Tests: `tests/walking/swamp_test.gd::test_the_player_shows_its_swamp_sheets_walking_or_running`
+
+### MVE-127 Into the deep swamp the player sinks, its drawings 3 to 0; out of it, the step waits while it rises, 0 to 3
+
+As in the reference: arrived from elsewhere, its `sinking` sheet plays
+its drawings 3, 2, 1 and 0, one each 6 ticks, and it takes no step for 24
+ticks; deeper on, no new sinking. Stepping out of it, the step stays where
+it starts while the sheet plays 0, 1, 2 and 3, one each 6 ticks, and goes
+on the tick after. With no `sinking` sheet of its own, nothing plays.
+
+- **Given** the player stepping from the border into the deep swamp,
+  **then** under way it shows `swamp`; arrived, `sinking`, its drawings 3
+  to 0 six ticks apart, waiting meanwhile, then still on 0.
+- **Given** the player in the deep swamp, **when** it steps out, **then**
+  for 24 ticks it shows `sinking`'s drawings 0 to 3 and stays where it
+  was, then moves on.
+- **Given** a look without `sinking`, **then** nothing sinks nor waits.
+
+Tests: `tests/walking/swamp_test.gd::test_into_the_deep_swamp_it_sinks_once_arrived_its_drawings_3_to_0`,
+`tests/walking/swamp_test.gd::test_out_of_the_deep_swamp_the_step_waits_while_it_rises_its_drawings_0_to_3`,
+`tests/walking/swamp_test.gd::test_without_a_sinking_sheet_nothing_sinks_nor_waits`
+
+### MVE-128 A step into the deep swamp may hold the player, for a few turns
+
+At each step into the deep swamp, the walkers' chance (`random`, fixed by
+`seed()`) holds the player with the `movement` config's
+`swamp_stuck_chance`, for a number of turns picked within
+`swamp_stuck_turns`: each direction pressed that it does not face only
+turns it, and counts; once they are done, it walks. As in the reference,
+which holds it half the time for 4 to 7 such turns.
+
+- **Given** a chance of 1 and two turns, **when** the player steps into
+  the deep swamp, **then** pressing the way it faces does nothing; up,
+  then right, turn it; then it walks.
+- **Given** a chance of 0, **then** it walks on at once; seeded alike,
+  the walkers' chance draws alike.
+- **Given** a negative pace, a chance above 1 or turns whose most is
+  under their fewest, **then** each is said and set right.
+
+Tests: `tests/walking/swamp_test.gd::test_stuck_in_the_deep_swamp_turns_it_does_not_face_free_it`,
+`tests/walking/swamp_test.gd::test_the_walkers_chance_holds_the_player_as_the_config_says`,
+`tests/walking/swamp_test.gd::test_the_swamp_s_config_is_checked`
 
 ## Tall grass
 
@@ -1010,6 +1161,39 @@ A walker on another map gets a new one there.
 
 Tests: `tests/life/reflections_test.gd::test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect`,
 `tests/life/reflections_test.gd::test_a_walker_on_another_map_gets_a_new_reflection_there`
+
+### MVE-117 Under the tiles, a reflection is the picture upside down about its bottom, a cell lower a level
+
+The `reflections` config's `style` `under_tiles` draws as the reference
+does: its picture turned 180° and mirrored, upside down about the bottom
+of its picture, `(z-1)*32` lower at the reference's scale, one cell for
+each level the walker stands on, under the lowest tile layer of its map
+(the reference's z -1000), whole, untinted, still. Water need not be
+marked: the tiles above hide it but through their clear pixels. Who
+reflects, what turns it off and its life with its walker and map are the
+`over_water` style's.
+
+- **Given** a walker on the ground whose picture spans y 40 to 64, **when**
+  it is drawn under the tiles, **then** its reflection spans 64 to 88,
+  untinted, in the map's first child, one depth below its lowest layer;
+  on level 1, 16 px lower.
+- **Given** a walker hidden, or that does not reflect, **then** it shows
+  none; back in `over_water`, it gets the over-water reflection.
+
+Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
+`tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
+
+### MVE-118 A map entered while the `off_condition` holds shows no reflection
+
+As the reference reads its switch 51 when a map's characters are drawn,
+the condition is read as the player enters a map, for both styles: turned
+on or off there, it changes nothing until the next map.
+
+- **Given** `off_condition` `switch_51` on, **when** the switch turns off
+  on that map, **then** still none; on the next map, reflections show,
+  and the switch turned on there changes nothing.
+
+Tests: `tests/life/reflections_test.gd::test_its_off_condition_is_read_as_a_map_is_entered`
 
 ## Pokémon flying
 

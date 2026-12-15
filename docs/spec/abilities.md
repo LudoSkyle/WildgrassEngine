@@ -566,8 +566,8 @@ Tests: `tests/battle/abilities_hooks_test.gd::test_keen_eye_keeps_its_accuracy_a
 ### ABL-053 A move is played as a copy whose type its user's and targets' effects may change
 
 The game's move and the one the user's history keeps stay as they were.
-Weather Ball takes the weather's type the same way. A move that finds no
-target is not played.
+Weather Ball takes the weather's type the same way; no effect changes
+Hidden Power's (MOV-083). A move that finds no target is not played.
 
 - **Given** an effect turning Tackle to Fire, **when** it is used on a
   Ghost, **then** it hits, and Tackle is still Normal.

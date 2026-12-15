@@ -179,7 +179,8 @@ static func weather_felt(battle: WgBattle) -> StringName:
 ## The move `user` plays as it uses `move` (`procedure`'s) on `targets`,
 ## as the reference's: the procedure's (`played_move()`: Weather Ball), its
 ## type then changed by the effects of the user and its targets
-## (`on_move_type_change()`: Liquid Voice), in a copy, never `move`; then
+## (`on_move_type_change()`: Liquid Voice) unless the procedure keeps it
+## (`type_kept`: Hidden Power), in a copy, never `move`; then
 ## those effects are told before its accuracy (`on_pre_accuracy_check()`:
 ## Protean).
 static func played(
@@ -194,8 +195,9 @@ static func played(
 	asked.append_array(targets)
 	var effects := each_effects(battle, asked)
 	var type := found.type
-	for effect in effects:
-		type = effect.on_move_type_change(battle, user, targets, found, type)
+	if not procedure.type_kept:
+		for effect in effects:
+			type = effect.on_move_type_change(battle, user, targets, found, type)
 	if type != found.type:
 		if found == move:
 			found = move.duplicate() as WgMove

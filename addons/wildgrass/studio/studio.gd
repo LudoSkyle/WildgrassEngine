@@ -12,7 +12,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
-const _StudioFollowerTalk := preload("res://addons/wildgrass/studio/studio_follower_talk.gd")
+const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 const _StudioPcTexts := preload("res://addons/wildgrass/studio/studio_pc_texts.gd")
 const _StudioWorldMapTexts := preload("res://addons/wildgrass/studio/studio_world_map_texts.gd")
@@ -31,6 +31,7 @@ const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
 const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -65,9 +66,6 @@ const MOVEMENT := {
 ## The reference's Pokédex: the list opening on the species seen, the
 ## menu's entry shown while its switch 100 is on.
 const POKEDEX := {"seen_only": true, "condition": "switch_100"}
-## Variable 9 names the terrain whose particles are read where the ground
-## names none, before terrain 0's.
-const PARTICLES := {"set_value": "variable_9", "set_format": "terrain_%d"}
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
@@ -515,7 +513,7 @@ var _keys_done := {}
 var _gender_story: WeakRef
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
-var _follower_talk: _StudioFollowerTalk
+var _followers: _StudioFollowers
 var _clock: _StudioClock
 
 ## The battles' placeholders (feature 33).
@@ -580,10 +578,9 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 
 
 ## Plugs the project into the engine's `services`: its configs as sources,
-## its texts, its items, pockets, quests, species, types, moves, abilities,
-## natures, ribbons, Pokédexes, wild groups and zones, its words for events'
-## scripts; its gender switch is the trainer's gender; its clock's switches
-## and variables are the day and night's (`studio_clock.gd`). Done once.
+## its texts, items, pockets, quests, species, types, moves, abilities,
+## natures, ribbons, Pokédexes, wild groups, zones, words for events' scripts;
+## its gender's, clock's and followers' switches are the engine's. Done once.
 func install(services: WgServices) -> void:
 	if installed:
 		return
@@ -619,7 +616,7 @@ func install(services: WgServices) -> void:
 	)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
-	_config.add_source(&"particles", func() -> Dictionary: return PARTICLES.duplicate(true))
+	_StudioTileData.add_configs(_config)
 	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
@@ -628,8 +625,7 @@ func install(services: WgServices) -> void:
 	_hooks.add(&"path_cost", &"wildgrass_studio", path_cost)
 	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
-	_follower_talk = _StudioFollowerTalk.new(services.followers, services.events)
-	_hooks.add(&"interact", &"wildgrass_studio", _follower_talk.on_interact)
+	_followers = _StudioFollowers.new(services)
 	_clock = _StudioClock.new(
 		services.daytime, services.story, services.maps, services.events, services.save
 	)
@@ -674,6 +670,8 @@ func uninstall() -> void:
 	if story != null:
 		story.release_flag(_StudioTrainer.GENDER_SWITCH)
 	_gender_story = null
+	if _followers != null:
+		_followers.release()
 
 
 ## Studio's gender switch read from the trainer and written to it: one

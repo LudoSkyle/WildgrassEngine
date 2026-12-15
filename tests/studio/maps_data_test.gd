@@ -146,6 +146,12 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 		. is_equal([3.75, 7.5, 1.0, 3.75, "dust"])
 	)
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
+	(
+		assert_array(
+			[written["swamp_paces"], written["swamp_stuck_chance"], written["swamp_stuck_turns"]]
+		)
+		. is_equal([[1.875, 0.9375], 0.5, {"x": 4.0, "y": 7.0}])
+	)
 
 
 # An imported game surfs as the reference: its common events, switch 4.
@@ -183,6 +189,26 @@ func test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept() -> vo
 	)
 	assert_dict(written).is_equal(
 		{"duplicates_free": true, "on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}
+	)
+
+
+# An imported game's particles take their set from variable 9, and its
+# reflections are the reference's, as the Studio layer gives them.
+func test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/particles.json", {"set_format": "mine_%d"})
+	_world.sandbox.write_json("config/reflections.json", {"tint": "#102030"})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_particles_config(configs)).is_equal(
+		configs + "/particles.json"
+	)
+	assert_str(_importer.configs.write_reflections(configs)).is_equal(configs + "/reflections.json")
+	(
+		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/particles.json")))
+		. is_equal({"set_value": "variable_9", "set_format": "terrain_%d"})
+	)
+	(
+		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/reflections.json")))
+		. is_equal({"tint": "#102030", "style": "under_tiles", "off_condition": "switch_51"})
 	)
 
 

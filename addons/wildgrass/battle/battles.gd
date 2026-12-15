@@ -69,6 +69,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"thunder": _Thunder,
 	&"hurricane": _Thunder,
 	&"weather_ball": preload("res://addons/wildgrass/battle/procedures/weather_ball.gd"),
+	&"hidden_power": preload("res://addons/wildgrass/battle/procedures/hidden_power.gd"),
 	&"growth": preload("res://addons/wildgrass/battle/procedures/growth.gd"),
 	&"reload": preload("res://addons/wildgrass/battle/procedures/reload.gd"),
 	&"outrage": preload("res://addons/wildgrass/battle/procedures/outrage.gd"),

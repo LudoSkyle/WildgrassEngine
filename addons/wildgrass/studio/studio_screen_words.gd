@@ -10,7 +10,10 @@ const _StudioEnv := preload("res://addons/wildgrass/studio/studio_env.gd")
 ## The PC's boxes as Studio's scripts see them (`$storage`).
 var storage: _StudioStorage:
 	get:
-		return _StudioStorage.new(party.boxes if party != null else null, _events().texts)
+		return _StudioStorage.new(
+			party.boxes if party != null else null, _events().texts, _events().followers
+		)
+
 ## The player's place on the world map and a script's markers, as Studio's
 ## scripts set them (`$env`); null without zones.
 var env: _StudioEnv:
