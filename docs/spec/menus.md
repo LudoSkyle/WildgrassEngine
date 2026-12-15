@@ -698,6 +698,51 @@ The look is saved with the game; a new game shows the player's own sheet.
 Tests: `tests/events/introduction_test.gd::test_a_graphic_set_shows_until_the_look_is_set_or_its_state_changes`,
 `tests/events/introduction_test.gd::test_the_look_is_saved_and_a_new_game_shows_the_player_s_own_sheet`
 
+### MNU-081 A state a script holds shows over the walk's, the swamp's and the ride's until it lets it go
+
+`Wildgrass.player_look.hold(state)` shows the look's sheet of `state`
+until `release()`, as the reference's player states a script enters and
+leaves (climbing a rocky wall). Holding it changes the state: a sheet an
+event gave before goes; one given while it is held shows until the state
+changes again. Let go, the walk's, the swamp's or the ride's again; with
+nothing held, `release()` changes nothing.
+
+- **Given** a look with `climb_up` and `bike`, **when** a script holds
+  `climb_up`, then the player gets on the bike, **then** `climb_up` shows;
+  let go, `bike`.
+- **Given** a sheet an event gave, **when** a state is held, **then** the
+  held state's sheet; a sheet given then shows until it is let go, then
+  the walk's.
+- **Given** a sheet an event gave and nothing held, **when** a script lets
+  go, **then** the sheet stays.
+
+Tests: `tests/walking/held_look_test.gd::test_a_held_state_shows_over_the_walk_and_the_ride_until_released`,
+`tests/walking/held_look_test.gd::test_a_sheet_set_before_goes_one_set_while_held_shows_until_released`,
+`tests/walking/held_look_test.gd::test_a_release_with_nothing_held_changes_nothing`
+
+### MNU-082 Held with a pace, the player steps at it, over its ride's
+
+`hold(state, pace)`: the player's steps go at `pace` cells a second (the
+`step_pace` filter, after the ride's), another character's as they were;
+let go, or held with no pace, at its own or its ride's.
+
+- **Given** the player on the bike, **when** a state is held at 7,
+  **then** its steps go at 7, another walker's at its own; let go, at the
+  bike's.
+
+Tests: `tests/walking/held_look_test.gd::test_held_with_a_pace_the_player_steps_at_it_over_its_ride_s`
+
+### MNU-083 A held state is not saved; a new game or a load lets it go
+
+The script that holds it lets it go as it runs, and cannot be saved
+half-way.
+
+- **Given** a state held at 15, **when** the look is saved and read back,
+  or a new game starts, **then** nothing is held, at the player's own
+  pace.
+
+Tests: `tests/walking/held_look_test.gd::test_a_new_game_or_a_load_lets_the_held_state_go_never_saved`
+
 ### MNU-054 An event gives or takes money, by a number or a variable, never below nothing
 
 - **Given** an empty bag, **when** 10 is taken, 3000 given, 500 taken,

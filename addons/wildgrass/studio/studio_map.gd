@@ -11,6 +11,8 @@ const CELL_UNITS := 128.0
 ## No tile: a special layer's cell left empty.
 const NONE := Vector4i(-1, -1, -1, -1)
 
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
+
 var _events: WeakRef
 
 
@@ -24,6 +26,18 @@ func autoplay() -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events != null and events.audio != null:
 		events.audio.play_map_sounds()
+
+
+## The reference's `system_tag_here?`: true if the current map's cell (`x`,
+## `y`), counted from its origin, has the system tag `tag`
+## (`SystemTags.RClimb`).
+func system_tag_here(x: int, y: int, tag: int) -> bool:
+	var events: WgEventsService = _events.get_ref()
+	var named: Variant = _StudioTileData.TAG_NAMES.get(tag)
+	if events == null or events.tiles == null or events.maps.traveller == null or named == null:
+		return false
+	var origin := events.map_origin_of(events.maps.traveller)
+	return str(events.tiles.data(origin + Vector2i(x, y), &"system_tag")) == named
 
 
 func scroll_up(distance: float) -> void:

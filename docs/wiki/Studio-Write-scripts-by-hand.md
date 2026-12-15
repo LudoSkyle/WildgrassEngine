@@ -96,11 +96,12 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `follower` | who follows it: the one it leads, else the line's follower behind it; null if none |
 | `move_toward_player()` | a step toward the player along the longer way, either at random when they are as long |
 | `return_to_previous_state()` | nothing: the player's look already follows its ride, its surfing or its walk |
-| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing, `_cycle_roll_to_wheel` and `_cycle_wheel` for the Acro Bike's wheelie ([Surf and ride a bike](Surf-and-ride-a-bike)); `_swamp`, `_swamp_run` and `_deep_swamp_sinking` in a swamp ([Make the player walk](Make-the-player-walk)) |
+| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing, `_cycle_roll_to_wheel` and `_cycle_wheel` for the Acro Bike's wheelie ([Surf and ride a bike](Surf-and-ride-a-bike)); `_swamp`, `_swamp_run` and `_deep_swamp_sinking` in a swamp ([Make the player walk](Make-the-player-walk)); `_rockclimb_up` and `_rockclimb_down` climbing |
 | `enter_in_giving_pokemon_state()`, `enter_in_taking_pokemon_state()` | the player hands its Pokémon over at a counter, or takes them back |
 | `offset_screen_x`, `offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`, `shadow_disabled`, `front_system_tag` | where it shows from its cell, its shadow, the system tag of the cell it faces |
 | `opacity` | how much it shows, 0 to 255, until its page is set again |
 | `surfing()`, `set_surfing()`, `enter_in_surfing_state()`, `leave_surfing_state()` | the player surfs: `gp.enter_in_surfing_state()` takes it onto the water ahead, its step included; `set_surfing()` makes another character swim, and on the player does nothing; `leave_surfing_state()` does nothing, surfing ends once the player stands on land |
+| `enter_in_climbing_up_state()`, `enter_in_climbing_down_state()`, `leave_climbing_state()` | the player climbs a rocky wall: its look holds `climb_up` or `climb_down`, its steps at the reference's speed 5 (15 cells a second), on its bike too; left, its walk's or ride's again. The shadow stays as the script sets it with `shadow_disabled` ([Change the player look](Change-the-player-look)) |
 | `move_forward()` | a step the way it faces; nothing while it moves |
 | `cycling()`, `enter_in_cycling_state()`, `enter_in_acro_bike_state()`, `leave_cycling_state()`, `leave_acro_bike_state()` | the player rides a bike (the Acro Bike too), gets on one, gets off it; off is refused while held on it; on another character, nothing |
 | `await falling_hole_warp()` | the player down the holes of the map shown (the `ride` config's `hole_warps`), waiting until it is there |
@@ -224,6 +225,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list; a Pokémon kept reads as the party's or the roaming one of its code, as it is now |
 | `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off (switch 98 remembers it was on, the player leads no one), back as it was, back on the player's cell; `update()` needs nothing |
 | `follow_me.in_lets_go_mode()`, `player_pokemon_entities()`, `player_pokemon_lets_go_entity()`, `follower_entities()` | switch 29; the first of variable 19's count alive; the one chosen in Let's Go mode, if it can follow; those following as the mode says: each as Studio sees a Pokémon. Studio's actors (variable 18) and the other party (variable 20) follow no one, said in the log |
+| `particles.add_particle(gp, :rock_climb)` | the particle on the cell the character stands on, where it plays (`Wildgrass.particles.show()`) |
 | `storage.lets_go_follower`, `storage.lets_go_follower = pokemon` | the one chosen in Let's Go mode (a Pokémon as Studio sees it, or null); set to one, its engine Pokémon or null |
 | `await shop.open_shop(goods, prices, options)`, `await shop.pokemon_shop_open(goods, prices, params, options)`, `await shop.sell_items()`, `shop.has_items_to_sell()` | a shop opened, the script waiting until it closes; `TMP1` then -1 (nothing shown), 0, 1, 2 (items or species bought), 3 (sold out). Goods by symbol or Studio's number; `{"show_background": false}` hides the background ([Open a shop](Open-a-shop)) |
 | `shop.add_limited_shop(shop, items, quantities, options)`, `add_items_to_limited_shop`, `remove_items_from_limited_shop`, `shop_list(shop)`; `shop.add_new_pokemon_shop(shop, ids, prices, params, quantities, options)` (also `create_new_pokemon_shop`), `add_pokemon_to_shop` (also `refill_pokemon_shop`), `remove_pokemon_from_shop`, `pokemon_shop_list(shop)` | the limited shops, saved with the game; `{"shop_rewrite": true}` empties one first, `{"pkm_rewrite": true}` puts a Pokémon in place of its species and form's |
@@ -232,6 +234,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
 | `gm.autoplay()` | the map's music and ambience again, the ride's music while the player rides; a map naming none keeps the one playing |
 | `gm.data(x, y, z)`, `gm.set_data(x, y, z, id)` | Studio's tile id on a cell of the map shown, on its layer `z` (0 to 2), as Studio's map file numbers it (from 384; 0 off the map); set, the cell's pictures, passage and tags turn into the id's, as a cracked floor turns, until the map is shown again. An id the map does not use, of another priority, or more pictures than the old: the id reads the new, what is drawn not wholly, logged |
+| `gm.system_tag_here(x, y, tag)` | true if the cell (`x`, `y`) of the map has the system tag `tag` (`SystemTags.RClimb`) |
 
 ## Battle scripts
 
@@ -299,6 +302,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
 | `data_type(type).name`, `data_move(:hidden_power).name` | `engine.texts.label(engine.types.find(type).name)`, `engine.texts.label(engine.moves.find(&"hidden_power").name)` |
 | `<module>::FollowMe` | `follow_me` |
+| `<module>::Particles` | `particles` |
 | `gp.follower.is_a?(Game_Event)`, `gp.follower != ge(16)`, `@followers[0] != @follower` | `gp.follower.walker is WgEvent`, `gp.follower.walker != ge(16).walker`, `memory["followers"][0].pokemon != memory["follower"].pokemon`: each word gives a new view, compare what it shows |
 | `list[0]` on an empty list (`nil` in Ruby) | `list[0] if not list.is_empty() else null` |
 | `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |

@@ -139,6 +139,7 @@ const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
+const _StudioParticleWords := preload("res://addons/wildgrass/studio/studio_particle_words.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
@@ -242,6 +243,11 @@ var shop: _StudioShopWords:
 var follow_me: _StudioFollowMe:
 	get:
 		return _StudioFollowMe.new(_events())
+## The particles, as Studio's scripts show them on a character:
+## `particles.add_particle(gp, :rock_climb)`.
+var particles: _StudioParticleWords:
+	get:
+		return _StudioParticleWords.new(_events())
 ## The map's scene, as Studio's scripts reach into it (`$scene`):
 ## `scene.spriteset.sprite_picture(2).gif_done()`.
 var scene: _StudioScene:
