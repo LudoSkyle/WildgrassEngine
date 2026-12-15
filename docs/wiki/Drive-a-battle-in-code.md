@@ -179,6 +179,9 @@ A trainer who talks while it fights, the crowd cheering the player: extend `WgBa
 | `before_sending(battle)` | once the trainer has challenged the player, its picture still there, before the first Pokémon come out |
 | `on_begin(battle)` | once every first Pokémon is out, before the first choice |
 | `after_attack(battle, user, move)` | after each Pokémon's move, used or failed, `user` fainted or not, before the battle may end; its blows in `battle.blows` |
+| `before_others_choose(battle)` | each turn, once the player chose, before the foes' and allies' minds choose; `battle.turn` the turn's number, 1 the first |
+| `choice_of(battle, battler)` | each turn, for each foe and ally on the field: a `WgBattleChoice` it makes instead of what its mind would choose (`WgBattleChoice.switch_to(other.party_index)`, `use(…)`), or null for its mind's; `bench(battle, battler)` lists those that could come in its place, `can_be_replaced(battle, battler)` is false while Wrap or Mean Look holds it in |
+| `after_actions(battle)` | once every action of the turn is played, before its end's effects |
 | `on_turn_end(battle)` | at each turn's end, after its effects, before the foe's fainted Pokémon are replaced |
 
 None is called once the battle is over. What a moment shows, it adds as events, which the screen plays in their turn:

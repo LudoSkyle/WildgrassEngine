@@ -27,6 +27,12 @@ class Recorder:
 		_mark(battle, "after_attack %s %s" % [user.pokemon.species, move.id])
 		blows.append_array(battle.blows)
 
+	func before_others_choose(battle: WgBattle) -> void:
+		_mark(battle, "before_others_choose %d" % battle.turn)
+
+	func after_actions(battle: WgBattle) -> void:
+		_mark(battle, "after_actions")
+
 	func on_turn_end(battle: WgBattle) -> void:
 		_mark(battle, "on_turn_end")
 
@@ -119,17 +125,30 @@ func test_its_hooks_are_called_at_the_battle_s_moments_in_order() -> void:
 		assert_array(_landmarks(turn))
 		. is_equal(
 			[
+				"script.before_others_choose",
 				"used Tackle",
 				"script.after_attack",
 				"used Tackle",
 				"script.after_attack",
+				"script.after_actions",
 				"script.on_turn_end",
 			]
 		)
 	)
-	assert_array(recorder.calls.slice(3)).is_equal(
-		["after_attack sparkmon tackle", "after_attack plainmon tackle", "on_turn_end"]
+	(
+		assert_array(recorder.calls.slice(3))
+		. is_equal(
+			[
+				"before_others_choose 1",
+				"after_attack sparkmon tackle",
+				"after_attack plainmon tackle",
+				"after_actions",
+				"on_turn_end",
+			]
+		)
 	)
+	_turn(battle, WgBattleChoice.use(0))
+	assert_str(recorder.calls[8]).is_equal("before_others_choose 2")
 
 
 func test_after_an_attack_the_move_s_blows_are_kept() -> void:
@@ -201,3 +220,58 @@ func test_its_sounds_and_waits_are_events() -> void:
 	assert_dict(events[1].values).is_equal({"seconds": 0.5})
 	assert_dict(events[2].values).is_equal({"seconds": 1.0})
 	assert_dict(events[3].values).is_equal({"pitch": 1.1})
+
+
+## The foe's first switching each turn to the last of its bench, as a
+## script chooses for it.
+class Switcher:
+	extends WgBattleScript
+
+	var asked: Array[String] = []
+
+	func choice_of(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
+		asked.append(String(battler.pokemon.species))
+		var others := bench(battle, battler)
+		return (
+			WgBattleChoice.switch_to(others.back().party_index) if not others.is_empty() else null
+		)
+
+
+func test_a_script_chooses_for_the_foe_instead_of_its_mind() -> void:
+	var switcher := Switcher.new()
+	var own := _world.make(&"sparkmon", [&"tackle"], 51)
+	var foes := [
+		_world.make(&"plainmon", [&"tackle"], 50),
+		_world.make(&"leafmon", [&"tackle"], 50),
+		_world.make(&"flamon", [&"tackle"], 50),
+	]
+	var battle := _battle([own], foes, switcher, [])
+	var turn := _turn(battle, WgBattleChoice.use(0))
+	# Plainmon goes, Flamon comes, and takes the player's Tackle.
+	assert_array(switcher.asked).is_equal(["plainmon"])
+	assert_str(String(battle.active(1).pokemon.species)).is_equal("flamon")
+	var used := turn.filter(
+		func(event: WgBattleEvent) -> bool: return event.key.begins_with("wg.battle.used")
+	)
+	assert_int(used.size()).is_equal(1)
+	# Flamon goes for the last of its bench, Leafmon.
+	_turn(battle, WgBattleChoice.use(0))
+	assert_str(String(battle.active(1).pokemon.species)).is_equal("leafmon")
+	# Alone, nothing chosen for it: its mind uses its move.
+	var alone := _battle([own], [_world.make(&"plainmon", [&"tackle"], 50)], Switcher.new(), [])
+	var moved := _turn(alone, WgBattleChoice.use(0)).filter(
+		func(event: WgBattleEvent) -> bool: return event.key.begins_with("wg.battle.used")
+	)
+	assert_int(moved.size()).is_equal(2)
+
+
+func test_a_script_reads_whether_a_foe_can_be_replaced() -> void:
+	var own := _world.make(&"sparkmon", [&"mean_look"], 51)
+	var foes := [
+		_world.make(&"plainmon", [&"tackle"], 50), _world.make(&"leafmon", [&"tackle"], 50)
+	]
+	var battle := _battle([own], foes, WgBattleScript.new(), [])
+	assert_bool(WgBattleScript.can_be_replaced(battle, battle.active(1))).is_true()
+	# Held by Mean Look: it cannot go.
+	_turn(battle, WgBattleChoice.use(0))
+	assert_bool(WgBattleScript.can_be_replaced(battle, battle.active(1))).is_false()
