@@ -264,13 +264,13 @@ func test_follow_me_turns_the_line_off_and_back_as_it_was() -> void:
 	_world.followers.enabled = false
 	await _world.run_script("follow_me.smart_disable()\nfollow_me.smart_enable()")
 	assert_bool(_world.followers.enabled).is_true()
-	_world.story.clear_flag(&"follow_me_was_on")
+	_world.story.clear_flag(&"switch_98")
 	_world.followers.enabled = false
 	await _world.run_script("follow_me.smart_disable()\nfollow_me.smart_enable()")
 	assert_bool(_world.followers.enabled).is_false()
 	_world.followers.enabled = true
 	await _world.run_script("follow_me.smart_disable()")
-	assert_bool(_world.story.has(&"follow_me_was_on")).is_true()
+	assert_bool(_world.story.has(&"switch_98")).is_true()
 	_world.followers.enabled = false
 	await _world.run_script(
 		"follow_me.update()\nfollow_me.reset_position()\nfollow_me.smart_enable()"

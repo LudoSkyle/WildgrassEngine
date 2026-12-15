@@ -597,7 +597,7 @@ Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_wit
 `tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`,
 `tests/studio/particles_test.gd::test_a_terrain_s_particles_are_written_in_its_set`
 
-### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
+### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none; its reflections are the reference's
 
 Grass, tall grass, sand (by way, a print, none on a bike), snow (by way,
 a print, shown on a bike too), wet sand, a puddle, the pond,
@@ -620,13 +620,24 @@ bike, the snow's a print too, the
   under its own.
 - **Given** an event `[particle=off] Froslass`, **when** imported,
   **then** its `ground_particles` is off.
+- **Given** an event `[reflection=on] Lapras` and one `Chansey`, **when**
+  imported, **then** only the first reflects, as in the reference.
+- **Given** the Studio layer installed, **then** the `reflections` config
+  draws under the tiles and switch 51 turns them off.
 - **Given** variable 9 at 1, **when** the Studio layer is installed,
   **then** the default set is `terrain_1`.
+- **Given** a game's `particles.json` and `reflections.json` with fields of
+  their own, **when** its maps are imported, **then** each keeps them and
+  gets the layer's: variable 9 names the set, the reflections draw under
+  the tiles, off by switch 51; an imported game runs without the layer.
 
 Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
 `tests/studio/events_test.gd::test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground`,
+`tests/studio/events_test.gd::test_only_an_event_named_with_reflection_on_shows_its_reflection`,
+`tests/studio/surfing_test.gd::test_studio_s_reflections_are_under_the_tiles_off_by_switch_51`,
+`tests/studio/maps_data_test.gd::test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept`,
 `tests/studio/particles_test.gd::test_the_grass_s_numbered_particles_are_written_by_its_tags_names`,
 `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`
@@ -697,6 +708,28 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_
 
 Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the_line_off_and_back_as_it_was`,
 `tests/studio/script_context_characters_test.gd::test_reset_follower_puts_the_player_s_line_back`
+
+### SCR-085 Studio's words read who follows, as Studio's Pokémon
+
+`follow_me.player_pokemon_entities()`, `player_pokemon_lets_go_entity()`,
+`follower_entities()`, `in_lets_go_mode()`; `storage.lets_go_follower`
+reads and sets the one chosen (a view, a Pokémon or null).
+
+- **Given** two following, **when** the words are read, **then** the first
+  entity is the line's first; in Let's Go mode the one chosen alone.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_the_follow_me_words_read_who_follows_as_studio_s_pokemon`
+
+### SCR-086 `gp.follower` is who the player leads, else the line's first
+
+`move_toward_player()` steps a character closer; `return_to_previous_state()`
+changes nothing, the player's look already following its ride.
+
+- **Given** an event the player leads, **when** `gp.follower` is read,
+  **then** it is that event, and the line follows it.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_gp_follower_is_who_the_player_leads_else_the_line_s_first`,
+`tests/studio/follow_me_words_test.gd::test_move_toward_player_takes_a_step_closer_along_the_longer_way`
 
 ### SCR-049 Studio's words wait for a GIF, hold its loop and move it on
 

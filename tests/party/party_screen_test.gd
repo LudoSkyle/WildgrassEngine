@@ -951,3 +951,48 @@ func test_give_is_offered_for_an_item_held_with_a_pokemon_not_an_egg_in_the_menu
 	_press("ui_accept")
 	assert_bool(hold.is_closed()).is_true()
 	assert_str(hold.result).is_equal("potion")
+
+
+func test_a_game_s_choices_show_where_it_puts_them_on_the_pokemon_they_suit() -> void:
+	_party([[&"pichu", {"held": &"potion"}], [&"ralts", {"egg": 100}]])
+	var taken: Array[WgPokemon] = []
+	_world.party.add_choice(
+		&"follow",
+		"Follow",
+		func(pokemon: WgPokemon) -> void: taken.append(pokemon),
+		"",
+		&"give",
+		func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg()
+	)
+	_world.party.add_choice(&"last", "Last", func(_pokemon: WgPokemon) -> void: pass)
+	_world.party.add_choice(
+		&"flagged", "Flagged", func(_pokemon: WgPokemon) -> void: pass, "lets_go", &"move"
+	)
+	_open()
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Move", "Follow", "Give", "Take", "Last"])
+	_press("ui_cancel")
+	await _settle()
+	_world.story.set_flag(&"lets_go")
+	_press("ui_right")
+	_press("ui_accept")
+	_write()
+	# An egg: the test refuses it, and no Give to come before.
+	assert_array(_choices()).is_equal(["Flagged", "Move", "Last"])
+	_press("ui_cancel")
+	await _settle()
+	_press("ui_left")
+	await _choose("Follow")
+	await _settle()
+	assert_array(taken).is_equal([_world.party.at(0)])
+	assert_bool(_world.party.remove_choice(&"follow")).is_true()
+	assert_bool(_world.party.remove_choice(&"follow")).is_false()
+	(
+		assert_array(
+			_world.party.choices(_world.party.at(0)).map(
+				func(choice: Dictionary) -> StringName: return choice["id"]
+			)
+		)
+		. is_equal([&"last", &"flagged"])
+	)

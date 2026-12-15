@@ -92,7 +92,10 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `look_to(target)` | turns toward event `target` of the map shown, or toward a character, along the longer gap |
 | `animate_from_charset(lines, duration, options)`, `cancel_charset_animation()`, `wait_charset_animation()` | plays rows of its sheet (0 down, 1 left, 2 right, 3 up) over `duration` ticks (60 a second); options `reverse`, `repeat`, `last_frame_delay`, `reset_at_end` |
 | `emotion(type, wait := 34, params := {})` | an emotion over it (`res://particles/<type>.tres`) |
-| `set_follower(other)`, `reset_follower()` | `other` follows it a step behind; its followers let go |
+| `set_follower(other)`, `reset_follower()` | `other` follows it a step behind; its followers let go. The player's line walks behind the one it leads |
+| `follower` | who follows it: the one it leads, else the line's follower behind it; null if none |
+| `move_toward_player()` | a step toward the player along the longer way, either at random when they are as long |
+| `return_to_previous_state()` | nothing: the player's look already follows its ride, its surfing or its walk |
 | `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing, `_cycle_roll_to_wheel` and `_cycle_wheel` for the Acro Bike's wheelie ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `enter_in_giving_pokemon_state()`, `enter_in_taking_pokemon_state()` | the player hands its Pokémon over at a counter, or takes them back |
 | `offset_screen_x`, `offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`, `shadow_disabled`, `front_system_tag` | where it shows from its cell, its shadow, the system tag of the cell it faces |
@@ -219,7 +222,9 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
 | `ivars.reward = …`, `ivars.reward` | what Studio's scripts keep in `@reward`: one for the event's list as it runs, its next scripts reading it |
 | `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list; a Pokémon kept reads as the party's or the roaming one of its code, as it is now |
-| `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off, back as it was, back on the player's cell; `update()` needs nothing |
+| `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off (switch 98 remembers it was on, the player leads no one), back as it was, back on the player's cell; `update()` needs nothing |
+| `follow_me.in_lets_go_mode()`, `player_pokemon_entities()`, `player_pokemon_lets_go_entity()`, `follower_entities()` | switch 29; the first of variable 19's count alive; the one chosen in Let's Go mode, if it can follow; those following as the mode says: each as Studio sees a Pokémon. Studio's actors (variable 18) and the other party (variable 20) follow no one, said in the log |
+| `storage.lets_go_follower`, `storage.lets_go_follower = pokemon` | the one chosen in Let's Go mode (a Pokémon as Studio sees it, or null); set to one, its engine Pokémon or null |
 | `await shop.open_shop(goods, prices, options)`, `await shop.pokemon_shop_open(goods, prices, params, options)`, `await shop.sell_items()`, `shop.has_items_to_sell()` | a shop opened, the script waiting until it closes; `TMP1` then -1 (nothing shown), 0, 1, 2 (items or species bought), 3 (sold out). Goods by symbol or Studio's number; `{"show_background": false}` hides the background ([Open a shop](Open-a-shop)) |
 | `shop.add_limited_shop(shop, items, quantities, options)`, `add_items_to_limited_shop`, `remove_items_from_limited_shop`, `shop_list(shop)`; `shop.add_new_pokemon_shop(shop, ids, prices, params, quantities, options)` (also `create_new_pokemon_shop`), `add_pokemon_to_shop` (also `refill_pokemon_shop`), `remove_pokemon_from_shop`, `pokemon_shop_list(shop)` | the limited shops, saved with the game; `{"shop_rewrite": true}` empties one first, `{"pkm_rewrite": true}` puts a Pokémon in place of its species and form's |
 | `wild_battle.check_fishing_chances(rod)`, `any_fish(rod, start)`, `any_hidden_pokemon(rod, start)` | a fish bites; a rod, Rock Smash (`&"rock"`) or Headbutt (`&"headbutt"`) finds a Pokémon |
@@ -291,6 +296,9 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
 | `data_type(type).name`, `data_move(:hidden_power).name` | `engine.texts.label(engine.types.find(type).name)`, `engine.texts.label(engine.moves.find(&"hidden_power").name)` |
+| `<module>::FollowMe` | `follow_me` |
+| `gp.follower.is_a?(Game_Event)`, `gp.follower != ge(16)`, `@followers[0] != @follower` | `gp.follower.walker is WgEvent`, `gp.follower.walker != ge(16).walker`, `memory["followers"][0].pokemon != memory["follower"].pokemon`: each word gives a new view, compare what it shows |
+| `list[0]` on an empty list (`nil` in Ruby) | `list[0] if not list.is_empty() else null` |
 | `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |
 | `list.map { \|x\| … }`, `.each do … end` | `list.map(func(x): …)`, `for x in list:` |
 | keyword arguments `f(1, volume: 80)` | a Dictionary last: `f(1, {"volume": 80})` |

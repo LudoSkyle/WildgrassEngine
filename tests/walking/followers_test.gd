@@ -595,3 +595,65 @@ func test_a_neighbour_dropped_on_a_crossing_does_not_take_the_line() -> void:
 	assert_bool(is_instance_valid(follower)).is_true()
 	assert_object(follower.get_parent()).is_same(_world.maps.current.entities_node())
 	assert_that(follower.cell).is_equal(Vector2i(2, 7))
+
+
+func test_a_walker_the_traveller_leads_walks_ahead_of_the_line() -> void:
+	_field()
+	var first := _follower()
+	var second := _follower()
+	var guide := _world.walker(Vector2i(5, 3))
+	_world.walkers.lead(_player, guide)
+	assert_array([first.leader, second.leader]).is_equal([guide, first])
+	var other := _world.walker(Vector2i(5, 2))
+	_world.walkers.lead(guide, other)
+	assert_object(first.leader).is_same(other)
+	# One of the line led: the line goes on behind the one before it.
+	_world.walkers.lead(other, second)
+	assert_array([first.leader, second.leader]).is_equal([other, first])
+	_world.walkers.let_go(other)
+	_world.walkers.let_go(_player)
+	assert_array([first.leader, second.leader]).is_equal([_player, first])
+
+
+func test_moved_by_a_script_its_leader_still_it_stays_where_the_script_left_it() -> void:
+	_field()
+	var follower := _follower()
+	_step(RIGHT)
+	_world.walkers.walk(follower, [LEFT])
+	_tick(0.0)
+	_tick(0.25)
+	_tick(0.25)
+	assert_that(follower.cell).is_equal(Vector2i(4, 5))
+	assert_bool(follower.visible).is_true()
+	_world.walkers.walk(follower, [RIGHT])
+	_tick(0.0)
+	_tick(0.25)
+	_tick(0.25)
+	assert_that(follower.cell).is_equal(Vector2i(5, 5))
+	# Back in its place, it replays its leader's steps again.
+	_step(RIGHT)
+	assert_that(follower.cell).is_equal(Vector2i(6, 5))
+	_world.walkers.walk(follower, [UP])
+	_tick(0.0)
+	_tick(0.25)
+	_tick(0.25)
+	assert_that(follower.cell).is_equal(Vector2i(6, 4))
+	# Out of its place as its leader steps: it shows on the cell its leader
+	# leaves.
+	_step(RIGHT)
+	assert_that(follower.cell).is_equal(Vector2i(7, 5))
+	assert_bool(follower.visible).is_true()
+
+
+func test_a_command_names_the_player_unless_the_hook_names_another() -> void:
+	_field()
+	var follower := _follower()
+	assert_object(_world.events.character(-1, null)).is_same(_player)
+	_world.hooks.add(
+		&"command_player",
+		&"line",
+		func(player: WgWalker, event: WgEvent) -> WgWalker:
+			return follower if player == _player and event == null else null
+	)
+	assert_object(_world.events.character(-1, null)).is_same(follower)
+	assert_object(_world.events.character(0, null)).is_null()

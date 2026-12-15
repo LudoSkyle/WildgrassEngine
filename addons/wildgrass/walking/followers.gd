@@ -43,16 +43,42 @@ var species: _SpeciesData
 ## The scene of the line's Pokémon, a WgFollower; empty: the engine's, made
 ## in code. The project setting `wildgrass/followers/pokemon_scene` sets it.
 var pokemon_scene := ""
-## True: the line's Pokémon is the party's first alive, not an egg,
-## followed again each time the party changes (`watch_party()`); none
-## alive, none follows. Off by default; kept by the save.
+## True: the line's Pokémon are the party's (`followed()`), followed again
+## each time the party changes (`watch_party()`). Off by default; kept by
+## the save.
 var follow_party := false:
 	set(value):
 		if follow_party == value:
 			return
 		follow_party = value
-		_follow_party_first()
-## The line's Pokémon, or null.
+		_follow_from_party()
+## With `follow_party`: how many of the party follow, the first alive and
+## not eggs, in the party's order; 0: none. 1 by default; kept by the save.
+var pokemon_count := 1:
+	set(value):
+		value = maxi(0, value)
+		if pokemon_count == value:
+			return
+		pokemon_count = value
+		_follow_from_party()
+## With `follow_party` and `follow_chosen`: the one of the party that
+## follows alone, or null. Kept while it is fainted or out of the party,
+## when it does not follow; kept by the save (its place in the party).
+var chosen: WgPokemon:
+	set(value):
+		if chosen == value:
+			return
+		chosen = value
+		_follow_from_party()
+## With `follow_party`: true, only `chosen` follows, not the first
+## `pokemon_count`. Off by default; kept by the save.
+var follow_chosen := false:
+	set(value):
+		if follow_chosen == value:
+			return
+		follow_chosen = value
+		_follow_from_party()
+## The line's first Pokémon, or null.
 var pokemon: WgFollower:
 	get:
 		return _pokemon[0] if not _pokemon.is_empty() and is_instance_valid(_pokemon[0]) else null
@@ -60,7 +86,7 @@ var pokemon: WgFollower:
 var _people: Array[WgFollower] = []
 ## The party watched, held weakly: it outlives no one.
 var _party: WeakRef
-## The Pokémon, if one follows: none or one.
+## The Pokémon following, in line.
 var _pokemon: Array[WgFollower] = []
 
 
@@ -80,6 +106,7 @@ func _init(
 	hooks.add(&"map_leaving", &"wildgrass_followers", _on_map_leaving)
 	maps.map_changed.connect(_on_map_changed)
 	maps.cleared.connect(_take_out)
+	walkers.led_changed.connect(_relink.unbind(1))
 
 
 ## Out of the tree (back at the title, off a map), nothing else would free
@@ -112,13 +139,43 @@ func remove(follower: WgFollower) -> void:
 	line_changed.emit()
 
 
-## Puts `species_id`'s Pokémon at the end of the line, in place of the one
+## The line's follower at `index`, the first behind the traveller at 0;
+## null if there is none.
+func at(index: int) -> WgFollower:
+	var found := line
+	return found[index] if index >= 0 and index < found.size() else null
+
+
+## With `follow_party`, the party's Pokémon that follow, in line: `chosen`
+## alone with `follow_chosen` (none if it is fainted, an egg or out of the
+## party), else the first `pokemon_count` alive and not eggs. Empty without
+## `follow_party`.
+func followed() -> Array[WgPokemon]:
+	# Better than the reference: it counts the first alive, where the
+	# reference's takes the first places and drops the fainted, so a fainted
+	# lead does not hide the line.
+	var found: Array[WgPokemon] = []
+	var party: WgPartyService = _party.get_ref() if _party != null else null
+	if not follow_party or party == null:
+		return found
+	if follow_chosen:
+		if chosen != null and chosen.is_alive() and party.all().has(chosen):
+			found.append(chosen)
+		return found
+	return party.alive(pokemon_count)
+
+
+## Puts `species_id`'s Pokémon at the end of the line, in place of those
 ## following; null, logged and nobody following for an unknown species or
 ## one with no `character` picture.
 func follow_pokemon(
 	species_id: StringName, form := 0, shiny := false, female := false
 ) -> WgFollower:
 	stop_pokemon()
+	return _add_pokemon(species_id, form, shiny, female)
+
+
+func _add_pokemon(species_id: StringName, form: int, shiny: bool, female: bool) -> WgFollower:
 	var species_form := species.form(species_id, form) if species.has(species_id) else null
 	if species_form == null:
 		log.error(&"followers", "no species '%s' to follow" % species_id)
@@ -142,18 +199,27 @@ func follow_pokemon(
 ## Watches `party` (the party service) for `follow_party`.
 func watch_party(party: WgPartyService) -> void:
 	_party = weakref(party)
-	party.connect(&"changed", _follow_party_first)
-	_follow_party_first()
+	party.connect(&"changed", _follow_from_party)
+	_follow_from_party()
 
 
 ## No Pokémon follows any more.
 func stop_pokemon() -> void:
-	var following := pokemon
-	_pokemon.clear()
-	if following == null:
+	_stop_pokemon_from(0)
+
+
+## The Pokémon from `index` on leave the line, freed.
+func _stop_pokemon_from(index: int) -> void:
+	var leaving := _pokemon.slice(index)
+	_pokemon.resize(mini(index, _pokemon.size()))
+	var left := false
+	for following: Variant in leaving:
+		if is_instance_valid(following):
+			_leave(following)
+			(following as WgFollower).free()
+			left = true
+	if not left:
 		return
-	_leave(following)
-	following.free()
 	_relink()
 	line_changed.emit()
 
@@ -201,9 +267,16 @@ func state() -> Dictionary:
 			log.warn(&"followers", "%s was made in code: it is not saved" % (follower as Node).name)
 			continue
 		people.append(path)
-	var saved := {"enabled": enabled, "people": people, "party": follow_party}
+	var saved := {
+		"enabled": enabled,
+		"people": people,
+		"party": follow_party,
+		"count": pokemon_count,
+		"chosen_only": follow_chosen,
+		"chosen": _place_of(chosen)
+	}
 	var following := pokemon
-	if following != null:
+	if following != null and not follow_party:
 		saved["pokemon"] = {
 			"species": str(following.species),
 			"form": following.form,
@@ -213,7 +286,8 @@ func state() -> Dictionary:
 	return saved
 
 
-## Puts back the line `state()` saw, on the traveller's cell, hidden.
+## Puts back the line `state()` saw, on the traveller's cell, hidden. The
+## party restored first gives `chosen` back by its place.
 func restore(saved: Dictionary) -> void:
 	reset()
 	enabled = bool(saved.get("enabled", true))
@@ -230,6 +304,11 @@ func restore(saved: Dictionary) -> void:
 			if made != null:
 				made.free()
 			log.error(&"followers", "the saved follower '%s' is not a WgFollower scene" % path)
+	pokemon_count = int(saved.get("count", 1))
+	follow_chosen = bool(saved.get("chosen_only", false))
+	var party: WgPartyService = _party.get_ref() if _party != null else null
+	var place := int(saved.get("chosen", -1))
+	chosen = party.at(place) if party != null else null
 	follow_party = bool(saved.get("party", false))
 	var found: Variant = saved.get("pokemon")
 	if found is Dictionary and not follow_party:
@@ -251,30 +330,51 @@ func reset() -> void:
 	_pokemon.clear()
 	enabled = true
 	follow_party = false
+	pokemon_count = 1
+	follow_chosen = false
+	chosen = null
 	line_changed.emit()
 
 
-## With `follow_party`: the party's first alive follows, unless it already
-## does; none alive, none follows.
-func _follow_party_first() -> void:
+## With `follow_party`: `followed()` in line. Those already following in
+## their place keep walking; from the first that differs, the line's
+## Pokémon are made again.
+func _follow_from_party() -> void:
 	var party: WgPartyService = _party.get_ref() if _party != null else null
 	if not follow_party or party == null:
 		return
-	var first: WgPokemon = party.first_alive()
-	if first == null:
-		stop_pokemon()
-		return
-	var female := first.gender == WgPokemon.Gender.FEMALE
-	var following := pokemon
-	if (
-		following != null
-		and following.species == first.species
-		and following.form == first.form
-		and following.shiny == first.is_shiny()
-		and following.female == female
-	):
-		return
-	follow_pokemon(first.species, first.form, first.is_shiny(), female)
+	var wanted := followed()
+	var kept := 0
+	while kept < wanted.size() and kept < _pokemon.size() and _shows(_pokemon[kept], wanted[kept]):
+		kept += 1
+	_stop_pokemon_from(kept)
+	for index in range(kept, wanted.size()):
+		var member := wanted[index]
+		var female := member.gender == WgPokemon.Gender.FEMALE
+		var made := _add_pokemon(member.species, member.form, member.is_shiny(), female)
+		if made == null:
+			return
+		made.party_pokemon = member
+
+
+## True if `follower` shows `member` as it is now.
+func _shows(follower: Variant, member: WgPokemon) -> bool:
+	if not is_instance_valid(follower):
+		return false
+	var shown := follower as WgFollower
+	return (
+		shown.party_pokemon == member
+		and shown.species == member.species
+		and shown.form == member.form
+		and shown.shiny == member.is_shiny()
+		and shown.female == (member.gender == WgPokemon.Gender.FEMALE)
+	)
+
+
+## `pokemon`'s place in the watched party, -1 if it is not there.
+func _place_of(member: WgPokemon) -> int:
+	var party: WgPartyService = _party.get_ref() if _party != null else null
+	return party.all().find(member) if party != null and member != null else -1
 
 
 func _joined(follower: WgFollower) -> void:
@@ -294,10 +394,20 @@ func _leave(follower: WgFollower) -> void:
 		follower.get_parent().remove_child(follower)
 
 
-## Each follower follows the one before it, the first the traveller.
+## Each follower follows the one before it, the first the traveller, or
+## the last of those it leads (`Wildgrass.walkers.lead()`): someone the
+## traveller leads walks ahead of the line.
 func _relink() -> void:
 	var ahead := maps.traveller as WgWalker
-	for follower: WgFollower in line:
+	var everyone := line
+	var seen: Array[WgWalker] = []
+	while ahead != null and ahead not in seen:
+		seen.append(ahead)
+		var led := walkers.led_by(ahead)
+		if led == null or (led is WgFollower and led in everyone):
+			break
+		ahead = led
+	for follower: WgFollower in everyone:
 		follower.leader = ahead
 		ahead = follower
 

@@ -58,7 +58,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | `slides` | on | slides on ice |
 | `through` | off | blocks no walker and no walker blocks it |
 | `pace` | `0` | its walking pace in cells a second; 0: the config's `walk_pace`. Running keeps `run_pace` |
-| `reflects` | on | shows its reflection in water ([Add life to a map](Add-life-to-a-map)) |
+| `reflects` | on | shows its reflection in water ([Add life to a map](Add-life-to-a-map)); a Studio event only with `[reflection=on]` in its name |
 | `ground_offset` | `8` | its feet below its origin, in pixels: where water mirrors it |
 | `prints` | on | shows the ground's prints (tile data `step_print`): leaves prints in sand ([Show an emotion](Show-an-emotion)) |
 | `cycles` | off | rides a bike: shows none of a ground's particles marked `no_bike_particle`. The engine sets it on the player as it gets on a bike, off as it gets off |

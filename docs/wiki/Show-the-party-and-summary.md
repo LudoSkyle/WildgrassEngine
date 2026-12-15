@@ -78,6 +78,15 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 | Give | not an egg | opens the bag on the items it can hold (`WgItem.holdable`), in the pockets of `hold_pockets`; the one held goes back to the bag |
 | Take | not an egg, holding an item | puts it back in the bag |
 
+**Add a choice of yours** with `Wildgrass.party.add_choice(id, text, callable, condition, before, test)`, the way the pause menu takes entries ([Add a menu entry](Add-a-menu-entry)): `text` a text key; `callable(pokemon)` awaited once taken; shown while the story `condition` holds and `test(pokemon)`, if given, is true; before the engine's choice `before` (`&"summary"`, `&"move"`, `&"give"`, `&"take"`), else last. `remove_choice(id)` takes it back.
+
+```gdscript
+Wildgrass.party.add_choice(
+	&"follow", "my_game.follow", func(pokemon: WgPokemon) -> void: Wildgrass.followers.chosen = pokemon,
+	"lets_go", &"give", func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg()
+)
+```
+
 ## The summary's pages
 
 | Page | Shows |

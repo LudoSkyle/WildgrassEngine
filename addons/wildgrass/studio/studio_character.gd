@@ -108,6 +108,22 @@ var charset_base: String:
 			return ""
 		return str(events.story.value(_StudioBattlePlayer.APPEARANCE_SET))
 
+## The character following this one (`follower`), Studio's view of it:
+## the one it leads (`Wildgrass.walkers.lead()`), else the line's follower
+## behind it; null if none.
+var follower: Variant:
+	get:
+		var events: WgEventsService = _events.get_ref()
+		if events == null:
+			return null
+		var found: WgWalker = events.walkers.led_by(walker) if events.walkers != null else null
+		if found == null and events.followers != null:
+			for behind: WgFollower in events.followers.line:
+				if behind.leader == walker:
+					found = behind
+					break
+		return (get_script() as GDScript).new(found, events) if found != null else null
+
 var _events: WeakRef
 
 
@@ -155,6 +171,26 @@ func leave_surfing_state() -> void:
 ## A step the way it faces; nothing while it moves (the surf's own step).
 func move_forward() -> void:
 	walker.step(walker.facing)
+
+
+## A step toward the player, as a move route's: along the longer way, either
+## at random when they are as long; none on the player's cell.
+func move_toward_player() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events == null:
+		return
+	var step := WgMoveStep.new()
+	step.kind = WgMoveStep.Kind.MOVE_TOWARD_PLAYER
+	var route := WgMoveRoute.new()
+	route.steps.append(step)
+	route.skippable = true
+	events.routes.force_route(walker, route)
+
+
+## Nothing to put back: the player's look already follows its ride, its
+## surfing or its walk (`return_to_previous_state`).
+func return_to_previous_state() -> void:
+	pass
 
 
 func _is_player() -> bool:

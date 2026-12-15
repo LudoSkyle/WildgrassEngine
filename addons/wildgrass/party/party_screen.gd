@@ -442,20 +442,33 @@ func _ask_what() -> void:
 			if move != null and move.map_use > 0:
 				choices.append(texts.label(move.name))
 				acts.append(_use_move.bind(move.map_use))
+	# The engine's choices' ids, for those a game adds (`party.add_choice()`).
+	var ids: Array[StringName] = []
+	ids.resize(choices.size())
 	if screens != null and not screens.scene_path(&"summary").is_empty():
 		choices.append(summary_choice)
 		acts.append(_summary)
+		ids.append(&"summary")
 	# A choice that can't be taken isn't shown (the reference greys it).
 	if mode == &"menu":
 		if party.size() > 1:
 			choices.append(move_choice)
 			acts.append(_pick.bind(Step.MOVE_WHERE, move_where_text))
+			ids.append(&"move")
 		if not pokemon.is_egg():
 			choices.append(give_choice)
 			acts.append(_give)
+			ids.append(&"give")
 			if not pokemon.held_item.is_empty():
 				choices.append(take_choice)
 				acts.append(_take)
+				ids.append(&"take")
+		for added: Dictionary in party.choices(pokemon):
+			var at := ids.find(added["before"])
+			at = at if at >= 0 and not StringName(added["before"]).is_empty() else ids.size()
+			choices.insert(at, added["text"])
+			acts.insert(at, (added["callable"] as Callable).bind(pokemon))
+			ids.insert(at, added["id"])
 	if mode == &"choose":
 		choices.push_front(select_choice)
 		acts.push_front(_select)

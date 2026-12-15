@@ -16,6 +16,7 @@ const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _EvolutionConditions := preload("res://addons/wildgrass/party/evolution_conditions.gd")
+const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 
@@ -60,6 +61,8 @@ var _maker: _PokemonMaker
 var _pokedex: _Pokedex
 var _pokemon: Array[WgPokemon] = []
 var _team: Array[WgPokemon] = []
+## The choices a game adds to the party screen's, made once asked.
+var _choices: _Entries
 
 
 func _init(
@@ -78,6 +81,38 @@ func _init(
 
 func config() -> WgPartyConfig:
 	return _config.get_config(&"party") as WgPartyConfig
+
+
+## Adds a choice to those the party screen opened from the pause menu offers
+## on a Pokémon: `text` (a text key), `callable(pokemon: WgPokemon)` awaited
+## once taken, shown while the story `condition` holds and `test(pokemon)`,
+## if given, is true; before the engine's choice `before` (`summary`, `move`,
+## `give`, `take`), else after them. An id taken again replaces that choice.
+func add_choice(
+	id: StringName,
+	text: String,
+	callable: Callable,
+	condition := "",
+	before: StringName = &"",
+	test := Callable()
+) -> void:
+	_choice_entries().add(id, text, callable, condition, before, test)
+
+
+func remove_choice(id: StringName) -> bool:
+	return _choice_entries().remove(id)
+
+
+## The choices added that show on `pokemon` now, in order: each {"id",
+## "text", "callable", "before"}.
+func choices(pokemon: WgPokemon) -> Array[Dictionary]:
+	return _choice_entries().shown(pokemon)
+
+
+func _choice_entries() -> _Entries:
+	if _choices == null:
+		_choices = _Entries.new(story)
+	return _choices
 
 
 ## Opens the party screen to choose (feature 25) and returns the index of
@@ -558,6 +593,18 @@ func alive_count(among := -1) -> int:
 		if _pokemon[index].is_alive():
 			count += 1
 	return count
+
+
+## The first `count` with HP left, not eggs, in the party's order (all of
+## them with -1).
+func alive(count := -1) -> Array[WgPokemon]:
+	var found: Array[WgPokemon] = []
+	for member: WgPokemon in _pokemon:
+		if count >= 0 and found.size() >= count:
+			break
+		if member.is_alive():
+			found.append(member)
+	return found
 
 
 ## Each one's HP, status and PP restored; told, a fainted one able again.

@@ -818,6 +818,8 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_a_games_scene_and_its_own_
 ### MVE-074 With `follow_party`, the party's first able to fight follows, as the party changes
 
 Off by default; an egg or a fainted Pokémon is passed over; saved.
+`pokemon_count` (1 by default) says how many follow
+([MVE-119](#mve-119-the-party-s-first-pokemon_count-alive-follow-in-its-order)).
 
 - **Given** `follow_party` on, **when** the first two fall out (an egg, a
   fainted one), **then** the third follows; all out, nobody follows.
@@ -839,6 +841,68 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_an
 `tests/walking/followers_pokemon_test.gd::test_the_line_is_put_back_on_the_player_s_cell_hidden`,
 `tests/walking/followers_test.gd::test_followers_are_left_out_of_the_map_part`,
 `tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
+
+### MVE-119 The party's first `pokemon_count` alive follow, in its order
+
+Eggs and fainted ones passed over; 0: none. Those already following in
+their place walk on; those joining wait on the player's cell. `at(index)`
+is the line's follower at `index`, null past its end.
+
+- **Given** a party of one alive, an egg, a fainted one and two alive,
+  **when** `pokemon_count` is 3, **then** the three alive follow, in the
+  party's order, the first still walking.
+- **Given** the first fainted, **when** one follows, **then** the second
+  alive does.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_party_s_first_count_alive_follow_in_its_order`
+
+Why: the reference takes the first places and drops the fainted, so a
+fainted lead hides the line. Better than the reference: the first alive
+follow.
+
+### MVE-120 With `follow_chosen`, `chosen` alone follows, kept while it cannot
+
+None follows while it is fainted, an egg or out of the party; it is kept,
+and follows again once it can.
+
+- **Given** `follow_chosen` on and a chosen Pokémon, **when** it faints,
+  **then** nobody follows; healed, it follows again; out of the party and
+  back, the same.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_chosen_one_follows_alone_kept_while_fainted_or_away`
+
+### MVE-121 The count, the mode and the chosen one are saved, the chosen one by its place
+
+Restored after the party; a save made before them restores one following,
+none chosen; a place past the party's end, none chosen.
+
+- **Given** two following and the second chosen in that mode, **when** the
+  game is saved and loaded, **then** the second follows alone again.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_count_and_the_chosen_one_are_saved_by_its_place`
+
+### MVE-122 Someone the traveller leads walks ahead of the line
+
+The line follows the last of those the traveller leads, down the walkers
+led one by another (`Wildgrass.walkers.lead()`), and the traveller again
+once it leads no one.
+
+- **Given** a line of two, **when** the player leads a guide, **then** the
+  first follows the guide; let go, the player.
+
+Tests: `tests/walking/followers_test.gd::test_a_walker_the_traveller_leads_walks_ahead_of_the_line`
+
+### MVE-123 Moved by a script, its leader still, a follower stays where it was left
+
+Its leader stepping, it goes on from the cell its leader leaves; its leader
+stepping during the script, it waits on its leader's cell
+([MVE-067](#mve-067-out-of-place-a-follower-waits-hidden-on-its-leader-s-cell-and-level)).
+
+- **Given** a follower walked a cell away by a script, **when** the walk
+  ends, **then** it stays there, shown; walked back, it replays its
+  leader's next step.
+
+Tests: `tests/walking/followers_test.gd::test_moved_by_a_script_its_leader_still_it_stays_where_the_script_left_it`
 
 ## Tall grass
 
@@ -1010,6 +1074,39 @@ A walker on another map gets a new one there.
 
 Tests: `tests/life/reflections_test.gd::test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect`,
 `tests/life/reflections_test.gd::test_a_walker_on_another_map_gets_a_new_reflection_there`
+
+### MVE-117 Under the tiles, a reflection is the picture upside down about its bottom, a cell lower a level
+
+The `reflections` config's `style` `under_tiles` draws as the reference
+does: its picture turned 180° and mirrored, upside down about the bottom
+of its picture, `(z-1)*32` lower at the reference's scale, one cell for
+each level the walker stands on, under the lowest tile layer of its map
+(the reference's z -1000), whole, untinted, still. Water need not be
+marked: the tiles above hide it but through their clear pixels. Who
+reflects, what turns it off and its life with its walker and map are the
+`over_water` style's.
+
+- **Given** a walker on the ground whose picture spans y 40 to 64, **when**
+  it is drawn under the tiles, **then** its reflection spans 64 to 88,
+  untinted, in the map's first child, one depth below its lowest layer;
+  on level 1, 16 px lower.
+- **Given** a walker hidden, or that does not reflect, **then** it shows
+  none; back in `over_water`, it gets the over-water reflection.
+
+Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
+`tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
+
+### MVE-118 A map entered while the `off_condition` holds shows no reflection
+
+As the reference reads its switch 51 when a map's characters are drawn,
+the condition is read as the player enters a map, for both styles: turned
+on or off there, it changes nothing until the next map.
+
+- **Given** `off_condition` `switch_51` on, **when** the switch turns off
+  on that map, **then** still none; on the next map, reflections show,
+  and the switch turned on there changes nothing.
+
+Tests: `tests/life/reflections_test.gd::test_its_off_condition_is_read_as_a_map_is_entered`
 
 ## Pokémon flying
 

@@ -14,6 +14,8 @@ signal walker_entered(walker: WgWalker, cell: Vector2i)
 ## on it; `&"placed"`, it was put there at once (`place_at()`, the
 ## traveller's arrival).
 signal walker_moved(walker: WgWalker, cell: Vector2i, how: StringName)
+## `leader` leads another walker, or no one any more (`lead()`, `let_go()`).
+signal led_changed(leader: WgWalker)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -535,6 +537,7 @@ func lead(leader: WgWalker, follower: WgWalker) -> void:
 		_lead_calls[leader] = calls
 		leader.step_started.connect(calls[0])
 		leader.placed.connect(calls[1])
+	led_changed.emit(leader)
 
 
 ## `leader` leads no one any more.
@@ -550,6 +553,8 @@ func let_go(leader: WgWalker) -> void:
 	if is_instance_valid(leader) and not calls.is_empty():
 		leader.step_started.disconnect(calls[0])
 		leader.placed.disconnect(calls[1])
+	if is_instance_valid(leader):
+		led_changed.emit(leader)
 
 
 ## The walker `leader` leads, or null.

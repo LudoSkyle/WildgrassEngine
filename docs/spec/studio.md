@@ -946,6 +946,37 @@ leaves it silent, as the engine's Pokémon is.
 Tests: `tests/studio/follower_talk_test.gd::test_talked_to_it_turns_toward_the_player_and_common_event_5_runs`,
 `tests/studio/follower_talk_test.gd::test_without_common_event_5_it_says_nothing_and_without_the_layer_too`
 
+### STU-130 Switches 19 and 29 are the line on and Let's Go mode; variable 19 its count
+
+Both ways; variable 19 read as it is set, on a new game and on a load; a
+new game turns the line off, as switch 19 starts. Variables 18 and 20
+(people of Studio's actors, the other party) are logged.
+
+- **Given** variable 19 at 2, **when** switch 29 turns on, **then**
+  nobody follows until one is chosen.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count`
+
+### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
+
+Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one
+followed, none on an egg.
+
+- **Given** switch 29 on, **when** Follow is taken on the first, **then**
+  it follows alone and is offered Unfollow.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_in_let_s_go_mode_the_party_screen_offers_follow_or_unfollow_before_give`
+
+### STU-132 With variable 21 above 0, the player's commands move that follower
+
+A route on the player (-1) moves the line's follower `n - 1`, the player
+still; with none there, the player.
+
+- **Given** variable 21 at 2, **when** a route steps the player down,
+  **then** the second follower steps down and stays there.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_with_variable_21_the_player_s_route_moves_that_follower_instead`
+
 ## Studio's script words
 
 The words below run in events' scripts with the layer installed; the
