@@ -40,14 +40,16 @@ const FAINT_SOUND := "audio/se/Down"
 ## The jingle of a TM received: not in the sound design, the reference
 ## plays this file.
 const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
-## The sounds of a ball thrown (feature 33): not in the sound design, the
-## reference plays these files; a knocked away ball bounces.
-const BALL_SOUNDS: Dictionary[String, Dictionary] = {
+## Sounds not in the sound design, the reference playing these files: a
+## ball thrown's (feature 33), a knocked away ball bouncing; the dowsing
+## machine's, an item found (`gp.search_item`).
+const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},
 	"ball_shake": {"name": "audio/se/pokemove", "pitch": 100.0},
 	"ball_caught": {"name": "audio/se/pokeopenbreak", "pitch": 180.0},
 	"ball_break": {"name": "audio/se/pokeopenbreak", "pitch": 100.0},
 	"ball_deflect": {"name": "audio/se/pokerebond", "pitch": 100.0},
+	"dowsing": {"name": "audio/se/nintendo", "pitch": 100.0},
 }
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {
@@ -171,15 +173,15 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 		var tm: String = played.call("jingle", TM_SOUND)
 		if not tm.is_empty():
 			sounds["tm"] = {"kind": "jingle", "name": tm, "volume": 100.0, "pitch": 100.0}
-	for role: String in BALL_SOUNDS:
+	for role: String in FILE_SOUNDS:
 		if sounds.has(role):
 			continue
-		var found: String = played.call("effect", str(BALL_SOUNDS[role]["name"]))
+		var found: String = played.call("effect", str(FILE_SOUNDS[role]["name"]))
 		if not found.is_empty():
 			sounds[role] = {
 				"kind": "effect",
 				"name": found,
 				"volume": 100.0,
-				"pitch": float(BALL_SOUNDS[role]["pitch"])
+				"pitch": float(FILE_SOUNDS[role]["pitch"])
 			}
 	return sounds

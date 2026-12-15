@@ -921,6 +921,43 @@ stay.
 
 Tests: `tests/party/evolution_screen_test.gd::test_cancel_stops_it_before_the_white_goes_unless_forced`
 
+### PKM-097 A trade puts the Pokémon received in the place of the one given
+
+`WgPartyService.trade(index, received)`, as the reference's trade with
+someone: `received` takes the place of the party's Pokémon at `index`,
+which is given back; the Pokédex counts it seen and caught, no catch
+counted; `traded_text` (`wg.party.traded`: `{given}`, `{received}`) is
+said. None at `index`, or `received` in the party already: null, nothing
+changed.
+
+- **Given** Porygon and Rocky the Boldore, **when** Rocky is traded for
+  Amogus the Shelmet, **then** Rocky is given back, the party is Porygon
+  and Amogus, "Rocky is being traded with Amogus!" is said, Shelmet seen
+  and caught, no Shelmet counted caught.
+- **Given** a party of one, **when** index -1 or 1 is traded, or a
+  Pokémon of the party received, **then** null, nothing changed, nothing
+  said, Porygon not seen.
+
+Tests: `tests/party/trade_test.gd::test_the_received_takes_the_given_s_place_seen_and_caught_no_catch_counted`,
+`tests/party/trade_test.gd::test_with_no_pokemon_at_the_index_or_the_received_in_the_party_nothing_changes`
+
+### PKM-098 The Pokémon received evolves by the trade, the evolution not to be cancelled
+
+As the reference: its evolution by `trade`, else by `trade_with` the
+species given, forced (PKM-077), on the evolution screen. The evolution
+counts the new species caught, as an evolution does; the trade, none.
+
+- **Given** a Porygon holding an Upgrade (it evolves by trade holding
+  one), **when** it is received, the player cancelling on the evolution
+  screen, **then** it evolves into Porygon2, its Upgrade given up; one
+  Porygon2 counted caught, no Porygon.
+- **Given** a Shelmet (it evolves traded with a Karrablast), **when** it
+  is received for a Boldore, **then** it stays; for a Karrablast, it
+  evolves into Accelgor.
+
+Tests: `tests/party/trade_test.gd::test_the_received_evolves_by_the_trade_on_the_evolution_screen_not_cancelled`,
+`tests/party/trade_test.gd::test_the_received_evolves_traded_with_the_species_its_evolution_names`
+
 ### PKM-078 In a Studio project, Studio's conditions are the engine's, its "day" the morning and the day
 
 - **Given** Studio's `dayNight` 3, **when** it is read, **then** the
@@ -1031,6 +1068,8 @@ its name a key.
 
 - **Given** Studio's zone 0 with panel 0, **when** it is read, **then** it
   shows no banner and keeps its name.
+- **Given** Studio's zones 2 and 0, **when** imported, **then** each keeps
+  Studio's number (STU-155).
 
 Tests: `tests/studio/zones_test.gd::test_a_studio_zone_is_named_by_its_line_with_its_panel_as_banner`,
 `tests/studio/zones_test.gd::test_a_broken_zone_file_is_logged_once`,

@@ -439,7 +439,8 @@ Tests: `tests/options/options_test.gd::test_the_engine_s_options_apply_to_the_di
 Its folders `bgm`, `bgs`, `me`, `se`; `decision` → `confirm`, and `menu`
 unless the project names one; `receiveKeyItem` → `key_item`,
 `receiveBerry` → `berry`; `tm`, not in the sound design, the reference's
-own file `audio/me/rosa_tmobtained.ogg`; every other
+own file `audio/me/rosa_tmobtained.ogg`; `dowsing`, the dowsing machine's
+item found, the reference's `audio/se/nintendo` (STU-150); every other
 one under its own name in snake case, the background musics as music;
 one with no name left out.
 
@@ -454,12 +455,15 @@ one with no name left out.
   rides' `bike` and `surf` (feature 36), and there is no `mach_bike`.
 - **Given** Studio's `megaEvolve`, **then** it is the battle's
   `mega_evolve` (feature 33).
+- **Given** no sound design, **then** `dowsing` plays the reference's
+  `audio/se/nintendo`; left out when that file is not found.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engine_s_named_sounds`,
 `tests/studio/layer_test.gd::test_a_menu_sound_the_project_names_is_kept`,
 `tests/studio/surfing_test.gd::test_studio_s_ride_musics_are_the_rides_roles_the_mach_bike_s_the_bike_s`,
 `tests/studio/sounds_test.gd::test_a_berry_s_jingle_is_receive_berry_s_and_a_tm_s_the_reference_s_own_file`,
-`tests/studio/sounds_test.gd::test_the_mega_evolution_s_sound_is_the_mega_evolve_role`
+`tests/studio/sounds_test.gd::test_the_mega_evolution_s_sound_is_the_mega_evolve_role`,
+`tests/studio/sounds_test.gd::test_the_dowsing_machine_s_sound_is_the_reference_s_own_file`
 
 ### SND-036 A Studio sound is found whatever the case of its name
 
