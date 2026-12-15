@@ -1224,7 +1224,7 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_th
 `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
-### STU-107 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
+### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 
 The event on the cell the player faces, at the player's height, is asked
 as `event_calling` asks one. A list running for no event, a common event
@@ -1245,7 +1245,7 @@ Tests: `tests/studio/event_words_test.gd::test_front_event_calling_finds_the_fac
 `tests/studio/event_words_test.gd::test_a_list_run_for_no_event_then_runs_for_the_faced_one`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_an_event_keeps_it_when_another_is_faced`
 
-### STU-108 An event's local variables are story values, 0 until set, saved with the game
+### STU-109 An event's local variables are story values, 0 until set, saved with the game
 
 `get_local_variable` reads and changes them, `set_local_variable` sets
 one, named as the local switches are: by this event, another of the map by
@@ -1266,7 +1266,7 @@ Tests: `tests/studio/event_words_test.gd::test_a_local_variable_counts_from_0_fo
 `tests/studio/event_words_test.gd::test_a_local_variable_s_operations_and_another_map_s_by_its_number`,
 `tests/studio/event_words_test.gd::test_a_local_variable_s_unknown_operation_or_map_is_logged_and_changes_nothing`
 
-### STU-109 `data_trainer` gives a trainer's name and class in the language shown
+### STU-110 `data_trainer` gives a trainer's name and class in the language shown
 
 Studio's `class_name` is `trainer_class`, GDScript keeping the word.
 
@@ -1276,7 +1276,7 @@ Studio's `class_name` is `trainer_class`, GDScript keeping the word.
 
 Tests: `tests/studio/event_words_test.gd::test_a_trainer_s_data_gives_its_name_and_its_class_in_the_language_shown`
 
-### STU-110 `enter_in_walking_state` puts the player on foot, walking; surfing goes on
+### STU-111 `enter_in_walking_state` puts the player on foot, walking; surfing goes on
 
 The player stops running and gets off its bike, refused while held on it
 as `leave_cycling_state` is. On another character it does nothing.
