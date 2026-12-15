@@ -170,6 +170,19 @@ func test_can_learn_is_true_false_or_null_as_the_reference_answers() -> void:
 	assert_that(unhatched.can_learn(&"surf")).is_equal(false)
 
 
+func test_the_teacher_s_check_of_a_move_known_reads_each_skill_s_db_symbol() -> void:
+	_togepi([&"tackle", &"growl"])
+	var event := _world.event_at(Vector2i(2, 2))
+	_world.story.set_value(&"variable_43", 0)
+	var asked := (
+		"actors.at(gv(43)).skills_set.any(func(skill: Variant) -> bool: "
+		+ 'return skill.db_symbol == &"%s")'
+	)
+	assert_bool(_world.holds(asked % "tackle", event)).is_true()
+	assert_bool(_world.holds(asked % "growl", event)).is_true()
+	assert_bool(_world.holds(asked % "surf", event)).is_false()
+
+
 func test_a_condition_reads_can_learn_s_null_as_false() -> void:
 	_togepi([&"tackle"])
 	var event := _world.event_at(Vector2i(2, 2))

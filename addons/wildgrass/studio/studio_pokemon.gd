@@ -56,8 +56,8 @@ var given_name: String:
 	set(value):
 		pokemon.nickname = "" if value == name else value
 
-## Its moves as Studio's scripts see them (`skills_set`): each one's `pp`
-## and `ppmax`.
+## Its moves as Studio's scripts see them (`skills_set`): each one's
+## `db_symbol`, `pp` and `ppmax`.
 var skills_set: Array:
 	get:
 		var seen := []
@@ -124,11 +124,14 @@ func _label(text: String) -> String:
 	return str(texts.label(text)) if texts != null else text
 
 
-## A move as Studio's scripts see it (`PFM::Skill`): its PP, within 0 and
-## its most (`ppmax`).
+## A move as Studio's scripts see it (`PFM::Skill`): the move, its PP,
+## within 0 and its most (`ppmax`).
 class Skill:
 	extends RefCounted
 
+	var db_symbol: StringName:
+		get:
+			return _slot.move
 	var pp: int:
 		get:
 			return _slot.pp

@@ -609,8 +609,12 @@ Tests: `tests/party/party_test.gd::test_a_text_s_party_placeholder_is_a_pokemon_
   "Sparky", number 25; `actors.at(-1).egg()`.
 - **Given** Sparky's first move at 1 PP, **when** a script sets each of
   its `skills_set` to its `ppmax` + 5, **then** it has its most PP.
+- **Given** the Pokémon chosen knowing Growl, **when** a teacher asks
+  whether one of its `skills_set` has the `db_symbol` Growl, or Surf,
+  **then** yes, no.
 
-Tests: `tests/studio/script_context_party_test.gd::test_actors_as_studio_s_scripts_see_the_party`
+Tests: `tests/studio/script_context_party_test.gd::test_actors_as_studio_s_scripts_see_the_party`,
+`tests/studio/move_lesson_words_test.gd::test_the_teacher_s_check_of_a_move_known_reads_each_skill_s_db_symbol`
 
 ### PKM-049 `pokemon_party` counts, heals and looks for a species by name or number
 

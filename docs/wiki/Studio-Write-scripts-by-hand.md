@@ -167,7 +167,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `env.add_worldmap_custom_icon(name, id, x, y, ox := &"center", oy := &"center")`, `env.remove_worldmap_custom_icon(name, id, x, y)` | a script's marker, picture `name` of `interface/worldmap/icons/`, on cell (x, y) of world map `id`; every marker `name` taken off that cell |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()`, `pokemon` | its number, species, values; true while an egg, while it cannot fight; its status ended; the engine's Pokémon |
-| on such a Pokémon: `skills_set`, each move `null` or with `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |
+| on such a Pokémon: `skills_set`, each move `null` or with `db_symbol`, `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |
 | on such a Pokémon: `forget_skill(move, delete_from_learnt := false)` | `move` forgotten, the next ones moving up; with `true`, no longer among the moves it has learnt |
 | on such a Pokémon: `can_learn(move)` | null if it knows `move`, false as an egg or for a move its form learns only from an egg, else true; a condition reads null as false |
 | `await skill_learn(index_or_pokemon, move)`, `enseigner_capacite(…)` | the party's Pokémon at an index (below 0 from the end), or one given, taught `move` as a level teaches it: its questions, the move teaching screen; true if learnt; a move it knows, false, nothing said |
@@ -295,6 +295,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `data_trainer(3).class_name` | `data_trainer(3).trainer_class`: GDScript keeps `class_name` for itself |
 | `Input.press?(:B)`, `Input.trigger?(:UP)` | `input.press(&"B")`, `input.trigger(&"UP")`: Godot keeps `Input` for itself |
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
+| `$actors[i].skills_set.any? { \|skill\| skill.db_symbol == :surf }` | `actors.at(i).skills_set.any(func(skill: Variant) -> bool: return skill.db_symbol == &"surf")` |
 | `$actors[gv[43]].can_learn?(:surf)`, `skill_learn(gv[43], :surf)` | `actors.at(gv(43)).can_learn(&"surf")`, `await skill_learn(gv(43), &"surf")` |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
