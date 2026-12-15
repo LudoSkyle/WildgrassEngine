@@ -10,7 +10,7 @@ One screen, `world_map`, with two modes:
   game's menu entry. It shows where the player stands.
 
 Fly's mode (`fly`) is left for later; the screen keeps room for it. The
-engine's screen is built (MVE-109..115, DEX-046), and Studio's words
+engine's screen is built (MVE-109..114, MVE-116, DEX-046), and Studio's words
 (STU-125..129): the Town Map item opens it. Studio's look still greys the
 Pokédex entry's habitat key (SSC-054).
 
