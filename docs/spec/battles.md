@@ -484,8 +484,8 @@ Tests: `tests/battle/turn_test.gd::test_a_wild_foe_picks_among_its_moves_with_pp
 ### BTL-019 A foe's fainted Pokémon is replaced by its next at the end of the turn
 
 - **Given** a wild foe with a second Pokémon, **when** its first faints,
-  **then** the second is sent out at the end of the turn, and the battle
-  goes on.
+  **then** the second is sent out at the end of the turn, "A wild {name}
+  appeared!" (BTL-132), and the battle goes on.
 
 Tests: `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`
 
@@ -2046,25 +2046,31 @@ Why: Better than the reference: a ball refused in a locked zone is said
 in the bag, which stays open, as the other refusals of a ball, rather
 than closing the bag and giving the ball back.
 
-### BTL-132 A wild encounter that brings two others starts a triple; more, its first three, logged
+### BTL-132 A wild encounter of three starts a triple; a horde fights three at a time, a fallen one's place taken by the next
 
 As the reference's: a group of three, or a script's wild battle of
-three, fights three at a time; a group of more (a horde) brings its first
-three, the others left, logged. Pokémon ready each keep what the battle
-did to them (BTL-109).
+three, fights three at a time; a group of more (a horde of five) puts
+them all on the foe's side, its first three on the field, the others
+waiting. At the end of a turn, a wild Pokémon that fell is replaced by
+one waiting, chosen as the wild's mind weighs it (TRN-040), with "A wild
+{name} appeared!"; the battle is won once all have fallen. Trainers
+beside the player take the places the three leave. Pokémon ready each
+keep what the battle did to them (BTL-109).
 
-- **Given** an encounter of Flamon with Birdmon, Icemon and Aquamon,
+- **Given** a horde of Flamon, Birdmon, Icemon, Aquamon and Mudmon,
   **when** its battle starts, **then** "A wild Flamon, Birdmon and Icemon
-  appeared!", a triple of those three; "no horde yet: the first three of
-  4 fight" logged.
+  appeared!", a triple; once those three fall, "A wild Aquamon
+  appeared!" and "A wild Mudmon appeared!", and the battle is won when
+  they fall too.
 - **Given** three Pokémon ready, **when** the battle is won, **then** each
   has fainted.
 
-Tests: `tests/battle/triple_trainers_screen_test.gd::test_an_encounter_bringing_three_others_fights_its_first_three_the_rest_logged`,
+Tests: `tests/battle/triple_trainers_screen_test.gd::test_a_horde_of_five_fights_three_at_a_time_a_fallen_one_s_place_taken`,
 `tests/battle/triple_trainers_screen_test.gd::test_three_pokemon_ready_each_keeps_what_the_battle_did_to_it`
 
-Why: the reference's horde puts every one of its Pokémon on the foe's
-side, three on the field; the engine has no horde yet.
+Why: Better than the reference: a wild Pokémon coming in place of one of
+its horde says "{trainer} sent out {pokemon}!" there, with no trainer to
+name; here, "A wild {name} appeared!".
 
 ### BTL-128 A triple puts three of each side on the field, a move on one next to it reaching the places next to its user
 

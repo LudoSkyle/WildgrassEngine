@@ -7,8 +7,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 - **The Nuzlocke graveyard's screen**: the reference's Hall of Fame shows
   the Pokémon the mode buried; the engine keeps them, with no Hall of
   Fame to show them.
-- **Hordes**: the reference puts a group's five on the foe's side, three
-  at a time on the field; the engine brings its first three (BTL-132).
 
 ## Waiting on moves and effects of other features
 
@@ -38,6 +36,5 @@ What step 1 to 8's effects will do once these come:
 
 Each its own feature: the procedures used by a single move (about 200
 moves), the rest of the abilities and items, move animations (none: the
-reference's "battle animations off" plays a complete battle), hordes,
-roaming Pokémon (a battle against one sets `foe_flees`), the
+reference's "battle animations off" plays a complete battle), roaming Pokémon (a battle against one sets `foe_flees`), the
 Safari Zone, contests, Z-moves, Dynamax, the PC's screen.

@@ -814,7 +814,7 @@ func test_from_level_6_a_cure_for_its_status_weighs_by_the_status() -> void:
 # --- Who comes next ----------------------------------------------------------------
 
 
-func test_a_fallen_trainer_s_pokemon_is_replaced_by_its_best_blow_a_wild_one_s_first() -> void:
+func test_a_fallen_pokemon_is_replaced_by_its_best_blow_a_wild_one_s_as_the_wild_weighs() -> void:
 	var bench := [
 		_world.make(&"plainmon", [&"tackle"]),
 		_world.make(&"aquamon", [&"water_gun"]),
@@ -839,8 +839,15 @@ func test_a_fallen_trainer_s_pokemon_is_replaced_by_its_best_blow_a_wild_one_s_f
 	)
 	assert_float(bench_wave).is_greater(_weight(status, &"tackle"))
 	assert_object(BattleAi.replacement(status, status.active(1))).is_same(status.sides[1][2])
-	var wild := _battle([_world.make(&"flamon", [&"tackle"])], foe.duplicate(), -1)
-	assert_object(BattleAi.replacement(wild, wild.active(1))).is_same(wild.sides[1][1])
+	# A wild one, with the wild's mind: one with no blow never comes,
+	# though first.
+	var wild_foe: Array = [
+		_world.make(&"plainmon", [&"tackle"]),
+		_world.make(&"plainmon", [&"thunder_wave"]),
+		_world.make(&"aquamon", [&"water_gun"]),
+	]
+	var wild := _battle([_world.make(&"flamon", [&"tackle"])], wild_foe, -1)
+	assert_object(BattleAi.replacement(wild, wild.active(1))).is_same(wild.sides[1][2])
 	# Played: it faints, the Water one comes.
 	first.hp = 1
 	battle.choose(WgBattleChoice.use(0))

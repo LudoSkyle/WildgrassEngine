@@ -111,14 +111,12 @@ static func usable(battle: WgBattle, battler: WgBattler) -> Array[int]:
 
 ## Who comes in place of `gone` (fainted, or leaving: U-turn), the
 ## reference's `request_switch`: the bench Pokémon whose best damaging
-## move weighs most on its foe, a tie drawn; null with none. With no
-## trainer, the first able one, as before the AI.
+## move weighs most on its foe, a tie drawn; null with none. A horde's
+## wild Pokémon weighs with the wild's mind (`level_of()`).
 static func replacement(battle: WgBattle, gone: WgBattler) -> WgBattler:
 	var bench := _BattleTrainer.bench(battle, gone)
 	if bench.is_empty():
 		return null
-	if _BattleTrainer.trainer_of(battle, gone) == null:
-		return bench[0]
 	var weighed: Array[Array] = []
 	for each in bench:
 		weighed.append([_best_blow(battle, each, _target_of(battle, gone)), each])

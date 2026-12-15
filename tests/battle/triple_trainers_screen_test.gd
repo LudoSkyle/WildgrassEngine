@@ -209,10 +209,11 @@ func test_a_third_line_comes_up_at_confirm_the_box_sliding_a_line() -> void:
 	assert_int(after[1]).is_greater_equal(second.length() + 1)
 
 
-func test_an_encounter_bringing_three_others_fights_its_first_three_the_rest_logged() -> void:
+func test_a_horde_of_five_fights_three_at_a_time_a_fallen_one_s_place_taken() -> void:
 	_party()
+	_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept", "ui_accept"])
 	var found := {"species": &"flamon", "level": 2, "others": []}
-	for id: StringName in [&"birdmon", &"icemon", &"aquamon"]:
+	for id: StringName in [&"birdmon", &"icemon", &"aquamon", &"mudmon"]:
 		(found["others"] as Array).append({"species": id, "level": 2})
 	var seen := []
 	_world.opened = func(screen: WgBattleScreen) -> void: seen.append(screen.battle)
@@ -221,15 +222,25 @@ func test_an_encounter_bringing_three_others_fights_its_first_three_the_rest_log
 	)
 	assert_str(result).is_equal("won")
 	assert_str(_world.heard[0]).is_equal("A wild Flamon, Birdmon and Icemon appeared!")
+	var battle := seen[0] as WgBattle
 	var foes := []
-	for pokemon: WgPokemon in (seen[0] as WgBattle).setup.sides[1]:
+	for pokemon: WgPokemon in battle.setup.sides[1]:
 		foes.append(pokemon.species)
-	assert_array(foes).is_equal([&"flamon", &"birdmon", &"icemon"])
-	assert_bool((seen[0] as WgBattle).setup.triple).is_true()
-	var logged := false
-	for line: String in _world.logged:
-		logged = logged or line.contains("no horde yet: the first three of 4 fight")
-	assert_bool(logged).is_true()
+	assert_array(foes).is_equal([&"flamon", &"birdmon", &"icemon", &"aquamon", &"mudmon"])
+	assert_bool(battle.setup.triple).is_true()
+	# The three fall to Blast; the two others come, each in a fallen one's
+	# place, then fall in turn.
+	var came := _world.heard.filter(
+		func(line: String) -> bool:
+			return line in ["A wild Aquamon appeared!", "A wild Mudmon appeared!"]
+	)
+	assert_int(came.size()).is_equal(2)
+	for battler: WgBattler in battle.sides[1]:
+		assert_bool(battler.is_alive()).is_false()
+	(
+		assert_array(_world.logged.filter(func(line: String) -> bool: return "horde" in line))
+		. is_empty()
+	)
 
 
 func test_three_pokemon_ready_each_keeps_what_the_battle_did_to_it() -> void:

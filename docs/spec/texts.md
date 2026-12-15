@@ -708,7 +708,7 @@ The words before a quest's name on the banner over the map.
 
 | Key | English | Studio line |
 |---|---|---|
-| `wg.wild.appeared` | A wild {name} appeared! | `100018:1` |
+| `wg.wild.appeared` | A wild {name} appeared! (alone, or in place of one of its horde) | `100018:1` |
 | `wg.wild.appeared.two` | A wild {name} and {other} appeared! (a double) | `100073:2` |
 | `wg.wild.appeared.three` | A wild {name}, {other} and {third} appeared! (a triple) | `100073:3` |
 | `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
