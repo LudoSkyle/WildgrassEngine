@@ -16,6 +16,9 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 ## The moves that can't miss in a weather (the reference's Blizzard).
 const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
+## The moves super effective on a type whatever their own (Freeze-Dry on
+## Water), as the main games.
+const SUPER_EFFECTIVE_ON: Dictionary[StringName, StringName] = {&"freeze_dry": &"water"}
 ## The statuses an added effect gives that Sheer Force takes off.
 const ADDED_STATUSES: Array[StringName] = [
 	&"poison", &"toxic", &"sleep", &"freeze", &"paralysis", &"burn", &"flinch", &"confusion"
@@ -159,11 +162,17 @@ func damage_of(
 
 
 ## How hard it hits each of `target`'s types, in their order (its
-## immunity, its damage, its effectiveness).
+## immunity, its damage, its effectiveness); twice on the type of
+## `SUPER_EFFECTIVE_ON`.
 func type_factors_of(
 	battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove
 ) -> Array[float]:
-	return _BattleFormulas.type_factors(battle, move.type, target)
+	var factors := _BattleFormulas.type_factors(battle, move.type, target)
+	if SUPER_EFFECTIVE_ON.has(move.id):
+		for index in factors.size():
+			if target.types[index] == SUPER_EFFECTIVE_ON[move.id]:
+				factors[index] = 2.0
+	return factors
 
 
 ## How hard it hits `target`, its types against the target's (1: its

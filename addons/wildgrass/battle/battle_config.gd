@@ -374,6 +374,15 @@ const _SKY_REACHING: Array[String] = [
 	"phantom_force": [],
 	"shadow_force": [],
 }
+## The moves that deal twice their damage to a Pokémon out of reach by
+## one of these, as the main games: Earthquake underground, Gust and
+## Twister in the air, Surf and Whirlpool underwater.
+@export var out_of_reach_doubled: Dictionary[String, Array] = {
+	"dig": ["earthquake"],
+	"fly": ["gust", "twister"],
+	"bounce": ["gust", "twister"],
+	"dive": ["surf", "whirlpool"],
+}
 ## The procedures of the moves that reach a Pokémon out of reach.
 @export var reaching_procedures: Array[String] = [
 	"weather", "terrain", "spike", "toxic_spike", "stealth_rock", "fairy_lock", "sky_drop"

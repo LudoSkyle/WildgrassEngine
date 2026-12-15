@@ -694,3 +694,30 @@ func test_wrong_move_numbers_are_reset() -> void:
 	config = WgBattleConfig.new()
 	assert_int(config.take_from(own, WgBattleConfig.new()).size()).is_equal(1)
 	assert_array(config.multi_hit_counts).is_equal([2, 2, 2, 3, 3, 5, 4, 3])
+
+
+func test_freeze_dry_is_super_effective_on_water_whatever_its_type() -> void:
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"freeze_dry", &"ice_beam"])],
+		[_world.make(&"aquamon", [&"splash"]), _world.make(&"reedmon", [&"splash"])]
+	)
+	var user: WgBattler = battle.sides[0][0]
+	var found := {}
+	for id: StringName in [&"freeze_dry", &"ice_beam"]:
+		var move := _world.moves.find(id)
+		for foe: WgBattler in [battle.sides[1][0], battle.sides[1][1], user]:
+			var key := "%s %s" % [id, foe.pokemon.species]
+			found[key] = _procedure(battle, id).effectiveness_of(battle, user, foe, move)
+	(
+		assert_dict(found)
+		. is_equal(
+			{
+				"freeze_dry aquamon": 2.0,
+				"freeze_dry reedmon": 4.0,
+				"freeze_dry plainmon": 1.0,
+				"ice_beam aquamon": 1.0,
+				"ice_beam reedmon": 2.0,
+				"ice_beam plainmon": 1.0,
+			}
+		)
+	)

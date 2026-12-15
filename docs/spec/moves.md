@@ -319,6 +319,22 @@ other moves' (ABL-053).
 
 Tests: `tests/battle/procedure_damage_test.gd::test_hidden_power_s_type_is_one_no_effect_changes`
 
+### MOV-110 Freeze-Dry is super effective on Water whatever its own type
+
+`WgMoveProcedure.SUPER_EFFECTIVE_ON` gives a move twice the damage on a
+type, in place of its own type's factor on it: Freeze-Dry on Water.
+
+- **Given** Freeze-Dry, **when** it hits a Water Pokémon, **then** twice
+  the damage; a Water and Grass one, four times; a Normal one, once. Ice
+  Beam on the same Pokémon keeps the type chart's.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_freeze_dry_is_super_effective_on_water_whatever_its_type`
+
+Why: Better than the reference: it gives Freeze-Dry an Ice move's
+factor on Water; the main games make it super effective (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
 ## Over several turns
 
 ### MOV-025 A two-turn move charges with its words, then hits the next turn, chosen by no one
@@ -341,12 +357,19 @@ Skull Bash charges in sight, its Defense raised.
 - **Given** a Pokémon that used Fly, **when** Tackle is aimed at it,
   **then** it avoids it.
 - **Given** one that used Dig, **when** Earthquake is used, **then** it is
-  hit.
+  hit, twice as hard as in sight; so are one in the air by Gust or Twister,
+  one underwater by Surf or Whirlpool (the `battle` config's
+  `out_of_reach_doubled`).
 
-Tests: `tests/battle/procedure_turns_test.gd::test_a_two_turn_move_s_user_is_out_of_reach_of_most_moves`,
+Tests: `tests/battle/procedure_turns_test.gd::test_some_moves_deal_twice_their_damage_to_a_pokemon_out_of_reach`,
+`tests/battle/procedure_turns_test.gd::test_a_two_turn_move_s_user_is_out_of_reach_of_most_moves`,
 `tests/battle/procedure_turns_test.gd::test_some_moves_reach_a_pokemon_out_of_reach`,
 `tests/battle/procedure_turns_test.gd::test_a_pokemon_out_of_reach_keeps_off_only_what_aims_at_it`,
 `tests/battle/procedure_weather_test.gd::test_a_weather_move_is_not_kept_off_by_a_foe_out_of_reach`
+
+Why: Better than the reference: it only lets these moves reach, with
+their plain damage; the main games double it (at least two of Bulbapedia,
+Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
 
 ### MOV-027 A ball cannot be thrown at a Pokémon out of reach
 

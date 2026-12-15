@@ -203,6 +203,7 @@ func _init(parent: Node, map_config := {}) -> void:
 		90,
 		{"effect_chance": 10, "statuses": [{"status": &"freeze", "chance": 100}]}
 	)
+	_move(&"freeze_dry", &"ice", WgMove.Category.SPECIAL, 70)
 	_move(&"flame_wheel", &"fire", WgMove.Category.PHYSICAL, 60, {"flags": [&"thaws"]})
 	_move(
 		&"rest_up",
@@ -270,6 +271,11 @@ func _procedure_moves() -> void:
 		[&"explosion", &"normal", physical, 250, &"explosion"],
 		[&"fly", &"normal", physical, 90, &"2turns"],
 		[&"dig", &"normal", physical, 80, &"2turns"],
+		[&"bounce", &"flying", physical, 85, &"2turns"],
+		[&"dive", &"water", physical, 80, &"2turns"],
+		[&"gust", &"flying", special, 40, &""],
+		[&"twister", &"dragon", special, 40, &""],
+		[&"surf", &"water", special, 90, &""],
 		[&"skull_bash", &"normal", physical, 130, &"2turns"],
 		[&"earthquake", &"ground", physical, 100, &""],
 		[&"hyper_beam", &"normal", special, 150, &"reload"],
