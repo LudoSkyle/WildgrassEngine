@@ -59,7 +59,7 @@ const FLAGS: Array[StringName] = [
 ## -7 to 7: the higher acts first.
 @export var priority := 0
 ## Its critical hit's stage: 0 never; then the `battle` config's
-## `critical_rates` (1: 1 in 16, 2: 1 in 8, 3: 1 in 2, 4 and more: always).
+## `critical_rates` (1: 1 in 24, 2: 1 in 8, 3: 1 in 2, 4 and more: always).
 @export var critical_rate := 1
 ## Whom it aims: `user`, `adjacent_pokemon`, `adjacent_foe`,
 ## `adjacent_all_foe`, `adjacent_all_pokemon`, `adjacent_ally`,

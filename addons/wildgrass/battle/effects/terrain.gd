@@ -53,7 +53,7 @@ func _init(terrain: StringName, terrain_turns: int, battle: WgBattle = null) -> 
 func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
 	var battle := current_battle
 	if move.type == BOOSTED.get(name, &"") and _BattleField.on_terrain(battle, user):
-		return battle.config.terrain_boost if battle != null else 1.5
+		return battle.config.terrain_boost if battle != null else 1.3
 	if (
 		(name == &"misty_terrain" and move.type == &"dragon")
 		or (name == &"grassy_terrain" and move.id in GRASSY_HALVED)

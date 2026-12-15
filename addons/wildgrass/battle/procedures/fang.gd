@@ -1,7 +1,8 @@
-## `a_fang` (feature 33): `basic`, its status or a flinch. As the reference,
-## its `effect_chance` drawn, then one of the two at even odds; with the
-## `battle` config's `fang_apart`, each drawn on its own (the main games':
-## both may come). Each target has its own draws.
+## `a_fang` (feature 33): `basic`, its status and a flinch. With the
+## `battle` config's `fang_apart` (the default, the main games'), each drawn
+## on its `effect_chance`, both may come; without it, as the reference, the
+## chance drawn once, then one of the two at even odds. Each target has its
+## own draws.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 

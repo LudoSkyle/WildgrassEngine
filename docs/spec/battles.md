@@ -578,16 +578,21 @@ Tests: `tests/battle/damage_test.gd::test_a_plain_hit_follows_the_formula_and_th
 
 Tests: `tests/battle/damage_test.gd::test_a_critical_hit_is_half_again_and_ignores_the_stages_against_its_user`
 
-### BTL-027 Critical hits by stage: never, 1 in 16, 1 in 8, 1 in 2, then always
+### BTL-027 Critical hits by stage: never, 1 in 24, 1 in 8, 1 in 2, then always
 
 - **Given** Tackle and Slash, **when** each is tried 16,000 times, **then**
-  about 1,000 and 2,000 critical hits.
+  about 667 and 2,000 critical hits.
+- **Given** a game's config with no `critical_rates`, **when** it is read,
+  **then** it is reported and the main games' rates are used.
 
-Tests: `tests/battle/damage_test.gd::test_critical_hits_by_stage`
+Tests: `tests/battle/damage_test.gd::test_critical_hits_by_stage`,
+`tests/battle/damage_test.gd::test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree`,
+`tests/battle/damage_test.gd::test_no_critical_rates_is_reported_and_the_main_games_used`
 
-Why: the reference's numbers, in the `battle` config, so a game may take
-the main games' (1 in 24 at the first stage). Chosen by Ludovic,
-2026-12-04.
+Why: Better than the reference: 1 in 16 at the first stage, the main
+games' before Generation VII. The numbers are in the `battle` config, so a
+game may take the reference's. The main games' where at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki say so and none says otherwise: Ludovic,
+2026-12-15.
 
 ### BTL-028 A burn halves physical damage
 
@@ -686,16 +691,18 @@ Tests: `tests/battle/status_test.gd::test_a_status_can_make_its_holder_faint_and
 
 Tests: `tests/battle/status_test.gd::test_a_fully_paralysed_pokemon_does_not_act`
 
-### BTL-039 Sleep lasts 1 to 4 tries to act, counted down at each; Snore works asleep
+### BTL-039 Sleep lasts 1 to 3 tries to act, counted down at each; Snore works asleep
 
 - **Given** a Pokémon asleep for three tries, **when** it tries to act,
   **then** "fast asleep" twice, then it wakes up and acts.
 
 Tests: `tests/battle/status_test.gd::test_sleep_counts_down_at_each_try_and_snore_is_still_used`,
-`tests/battle/status_test.gd::test_sleep_lasts_one_to_four_tries`
+`tests/battle/status_test.gd::test_sleep_lasts_one_to_three_tries`,
+`tests/battle/damage_test.gd::test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree`
 
-Why: the reference's numbers (the main games: 1 to 3), in the `battle`
-config. Chosen by Ludovic, 2026-12-04.
+Why: Better than the reference: 1 to 4, the main games' before Generation
+V. The numbers are in the `battle` config, so a game may take the
+reference's. The main games' where at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki say so and none says otherwise: Ludovic, 2026-12-15.
 
 ### BTL-040 A frozen Pokémon thaws one time in five, or by using a thawing move
 
@@ -751,7 +758,7 @@ Tests: `tests/battle/status_test.gd::test_one_status_at_a_time`
 
 Tests: `tests/battle/status_test.gd::test_a_damaging_move_s_status_kept_out_says_nothing_but_for_sleep`
 
-### BTL-044 A confused Pokémon hurts itself one time in two, by a 40-power typeless physical blow
+### BTL-044 A confused Pokémon hurts itself one time in three, by a 40-power typeless physical blow
 
 2 to 5 turns, then it snaps out and acts.
 
@@ -759,12 +766,14 @@ Tests: `tests/battle/status_test.gd::test_a_damaging_move_s_status_kept_out_says
   **then** "It hurt itself in its confusion!" and it loses 19 HP, as a
   40-power blow with the formula's `+ 2`.
 
-Tests: `tests/battle/status_test.gd::test_confusion_hurts_its_holder_then_ends`
+Tests: `tests/battle/status_test.gd::test_confusion_hurts_its_holder_then_ends`,
+`tests/battle/damage_test.gd::test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree`
 
 Why: the reference's self-hit has no `+ 2` and no random factor; the
-engine gives it any move's formula. Its chance stays the reference's
-(the main games: 1 in 3), in the `battle` config. Chosen by Ludovic,
-2026-12-04.
+engine gives it any move's formula.
+Why: Better than the reference: one time in two, the main games' before
+Generation VII. The chance is in the `battle` config, so a game may take
+the reference's. The main games' where at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki say so and none says otherwise: Ludovic, 2026-12-15.
 
 ### BTL-045 Confusion is given once, and not tried while its holder sleeps
 

@@ -48,7 +48,7 @@ The folder is the project setting *wildgrass/paths/moves*.
 | `accuracy` | percent; 0: never misses | `0` |
 | `pp` | its PP | `0` |
 | `priority` | -7 to 7: the higher acts first | `0` |
-| `critical_rate` | 0: never critical; 1: 1 in 16, 2: 1 in 8, 3: 1 in 2, 4 and more: always (the `battle` config's `critical_rates`) | `1` |
+| `critical_rate` | 0: never critical; 1: 1 in 24, 2: 1 in 8, 3: 1 in 2, 4 and more: always (the `battle` config's `critical_rates`) | `1` |
 | `target` | whom it aims (below) | `adjacent_pokemon` |
 | `flags` | among the flags below | `[]` |
 | `effect` | its battle procedure; empty: `basic` | `""` |

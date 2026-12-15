@@ -135,8 +135,8 @@ func test_critical_hits_by_stage() -> void:
 			if BattleFormulas.is_critical(battle, user, target, move):
 				count += 1
 		counts[move_id] = count
-	# Stage 1: 1 in 16, 1000 of 16 000; stage 2: 1 in 8, 2000.
-	assert_int(counts[&"tackle"]).is_between(850, 1150)
+	# Stage 1: 1 in 24, 667 of 16 000; stage 2: 1 in 8, 2000.
+	assert_int(counts[&"tackle"]).is_between(550, 790)
 	assert_int(counts[&"slash"]).is_between(1800, 2200)
 	var never := _world.moves.find(&"tackle").duplicate() as WgMove
 	never.critical_rate = 0
@@ -187,3 +187,24 @@ func test_accuracy_and_evasion_are_one_stage_bounded() -> void:
 			and BattleFormulas.hits(battle, BattleFormulas.chance_of_hit(battle, user, user, move))
 		)
 	assert_bool(always).is_true()
+
+
+func test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree() -> void:
+	var config := WgBattleConfig.new()
+	assert_array(config.critical_rates).is_equal([0, 4167, 12500, 50000, 100000])
+	assert_array([config.sleep_min, config.sleep_max, config.confusion_chance]).is_equal([2, 4, 33])
+	var blows := {}
+	for count in config.multi_hit_counts:
+		blows[count] = blows.get(count, 0) + 1
+	assert_dict(blows).is_equal({2: 7, 3: 7, 4: 3, 5: 3})
+	assert_bool(config.fang_apart).is_true()
+	assert_float(config.sport_factor).is_equal_approx(1.0 / 3.0, 0.0001)
+	assert_float(config.terrain_boost).is_equal(1.3)
+
+
+func test_no_critical_rates_is_reported_and_the_main_games_used() -> void:
+	var own := WgBattleConfig.new()
+	own.critical_rates.assign([])
+	var config := WgBattleConfig.new()
+	assert_int(config.take_from(own, WgBattleConfig.new()).size()).is_equal(1)
+	assert_array(config.critical_rates).is_equal([0, 4167, 12500, 50000, 100000])

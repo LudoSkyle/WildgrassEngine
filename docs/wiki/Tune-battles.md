@@ -25,7 +25,6 @@ This page covers the battles' settings: every field of the `battle` config, the 
 
    ```json
    {
-   	"critical_rates": [0, 4167, 12500, 50000, 100000],
    	"paralysis_speed": 0.5,
    	"burn_fraction": 16,
    	"fast_action": "fast_forward"
@@ -44,7 +43,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 |---|---|---|
 | `random_min`, `random_max` | `85`, `100` | the random factor, in percent |
 | `stab` | `1.5` | same-type attack bonus |
-| `critical_rates` | `[0, 6250, 12500, 50000, 100000]` | a critical hit's chance by stage, out of 100 000 (newer games: 4167, 12 500, 50 000, 100 000) |
+| `critical_rates` | `[0, 4167, 12500, 50000, 100000]` | a critical hit's chance by stage, out of 100 000 (the reference: 6250, 12 500, 50 000, 100 000) |
 | `critical_factor` | `1.5` | a critical hit's damage factor |
 | `spread_factor` | `0.75` | in a double, a move that hits several deals this share to each |
 
@@ -57,10 +56,10 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `poison_fraction`, `burn_fraction` | `8`, `8` | max HP / this lost each turn (newer burn: 16) |
 | `toxic_fraction` | `16` | Toxic: max HP × n / this, n growing |
 | `burn_damage` | `0.5` | a burnt Pokémon's physical damage factor |
-| `sleep_min`, `sleep_max` | `2`, `5` | sleep's count: asleep 1 to 4 turns |
+| `sleep_min`, `sleep_max` | `2`, `4` | sleep's count: asleep 1 to 3 turns (the reference: `2`, `5`, 1 to 4) |
 | `thaw_chance` | `20` | percent chance to thaw at each try |
 | `confusion_min`, `confusion_max` | `2`, `5` | confusion's turns |
-| `confusion_chance` | `50` | percent chance to hurt itself (newer: 33) |
+| `confusion_chance` | `33` | percent chance to hurt itself (the reference: 50) |
 | `confusion_power` | `40` | the power of that blow |
 
 **Running away**
@@ -158,12 +157,12 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | Field | Default | Meaning |
 |---|---|---|
 | `struggle_recoil` | `4` | Struggle: max HP / this lost |
-| `multi_hit_counts` | `[2, 2, 2, 3, 3, 5, 4, 3]` | `multi_hit`'s blows, one drawn |
+| `multi_hit_counts` | 2 and 3 seven times each, 4 and 5 three times | `multi_hit`'s blows, one drawn (the reference: `[2, 2, 2, 3, 3, 5, 4, 3]`) |
 | `recoil_factors`, `recoil_factor` | by move; `4.0` | `recoil`: damage / this lost |
 | `drain_factors`, `drain_factor` | by move; `2.0` | `absorb`: damage / this healed |
 | `fixed_damages` | `{"sonic_boom": 20, "dragon_rage": 40}` | `fixed_damage` by move |
 | `ohko_chance` | `30` | a one-hit KO's chance: level difference + this |
-| `fang_apart` | `false` | a fang's status and flinch drawn apart |
+| `fang_apart` | `true` | a fang's status and flinch drawn apart (the reference: `false`, one draw, then one of the two) |
 | `charge_stages` | `{"skull_bash": {"defense": 1}}` | a two-turn move's stages on its first turn |
 | `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
 | `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
@@ -174,9 +173,9 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
 | `wall_turns`, `light_clay_turns`, `wall_factor`, `double_wall_factor` | `5`, `8`, `0.5`, `2/3` | Reflect and Light Screen; their factor in a double battle |
-| `sport_turns`, `sport_factor` | `5`, `0.5` | Mud Sport and Water Sport |
+| `sport_turns`, `sport_factor` | `5`, `1/3` (`0.5`) | Mud Sport and Water Sport |
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
-| `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.5` | the terrain |
+| `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.3` (`1.5`) | the terrain |
 | `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
 | `copycat_excluded` | | moves Copycat does not use |
