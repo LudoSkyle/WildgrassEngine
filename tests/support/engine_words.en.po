@@ -357,6 +357,15 @@ msgstr "Weight: {weight} kg"
 msgid "wg.pokedex.height"
 msgstr "Height: {height} m"
 
+msgid "wg.world_map.unknown_zone"
+msgstr "Unknown Zone"
+
+msgid "wg.world_map.next_map"
+msgstr "Next map"
+
+msgid "wg.world_map.zoom"
+msgstr "Zoom +/-"
+
 msgid "wg.decimal_point"
 msgstr "."
 

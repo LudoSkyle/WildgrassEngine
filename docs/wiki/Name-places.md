@@ -116,6 +116,29 @@ A world map is a `WgWorldMap` resource: a region's picture cut into cells of 8 �
 | `set_world_map_position(cell, id)`, `reset_world_map_position()` | puts the player at a cell, on world map `id` or its zone's, until the next warp; gives the zone's back |
 | `add_world_map_marker(icon, id, cell, origin_x, origin_y)`, `remove_world_map_marker(icon, id, cell)`, `world_map_markers(id)` | a script's pictures on a world map: `center` on the cell's centre, `base` on its edge |
 | `habitat(species, id)` | the cells where `species` lives on world map `id` |
+| `roamer_cells(roamer, id)` | the cells of world map `id` where a roaming Pokémon stands; nothing marked spotted |
 | `best_world_map(species)` | the world map most of its zones are on; with none, the player's |
 
 All of it is saved with the game.
+
+### The world map screen
+
+The screen `world_map` (a `WgWorldMapScreen`, *wildgrass/screens/world_map*) shows a world map in Godot's theme. Open it with `Wildgrass.screens.open(&"world_map", {"mode": &"view"})`, or `{"mode": &"habitat", "species": &"rattata"}`:
+
+- **`habitat`**, opened by a Pokédex entry's `habitat` key ([Set up the Pokédex](Set-up-the-Pokedex)): the world map the species lives on best, its cells shown; "Unknown Zone" with none there.
+- **`view`**, the town map: the player's world map. Opening it marks every roaming Pokémon spotted; each one's zone shows, its icon on one of the zone's cells drawn at random, and a script's markers too.
+
+The directions move the cursor a cell, naming the zone under it (`...` on none); `zoom_action` halves the map; `next_map_action` goes to the next world map visited. Cancel closes. On the town map, no key makes a sound.
+
+| Field | Meaning | Default |
+|---|---|---|
+| `cell_size` | a cell's side in the picture's pixels | `8` |
+| `zoom_action`, `next_map_action` | input actions; empty: the key does nothing | `ui_focus_next`, `ui_focus_prev` |
+| `zoomed_out` | the map's scale zoomed out | `0.5` |
+| `cells_color` | the colour of the cells shown | red |
+| `markers_folder` | where a marker's picture `<icon>.png` is, in the game's pictures | `interface/worldmap/icons/` |
+| `unknown_text`, `next_map_text`, `zoom_text` | `wg.world_map.unknown_zone`, `wg.world_map.next_map`, `wg.world_map.zoom` | |
+
+`mode`, `species`, `world_map`, `cursor`, `player_cell`, `cells` and `roamers` say what it shows; `show_map(id)`, `move(step)`, `toggle_zoom()` and `next_map()` act. To draw it your way, inherit the scene and override `_draw_map()`, `_draw_markers(layer)`, `_draw_cursor()` or `cursor_limit()`, then set *wildgrass/screens/world_map* to it ([Replace a screen](Replace-a-screen)).
+
+A menu entry of your game opens it in `view` ([Add a menu entry](Add-a-menu-entry)).

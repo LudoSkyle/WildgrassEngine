@@ -170,7 +170,8 @@ func _show_entry(shown: Dictionary) -> void:
 
 
 ## The key buttons as the reference's: the habitat, the forms, the cry,
-## back; greyed, the habitat (no world map yet), the forms with a single one
+## back; greyed, the habitat (no world map drawn as Studio's yet: its key
+## does nothing, `shows_habitat` off), the forms with a single one
 ## to show, the cry for a form without one.
 func _show_keys(form: WgSpeciesForm) -> void:
 	var greyed: Array[bool] = [

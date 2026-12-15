@@ -4,9 +4,12 @@ class_name WgPokedexConfig
 extends WgConfig
 
 ## The Pokédex screens' own keys: `list`, Studio's Y on the list; `forms`,
-## Studio's X, and `cry`, Studio's Y, on the entry.
+## Studio's X, `cry`, Studio's Y, and `habitat`, Studio's A, on the entry.
 const DEFAULT_ACTIONS: Dictionary[String, String] = {
-	"list": "ui_focus_prev", "forms": "ui_focus_next", "cry": "ui_focus_prev"
+	"list": "ui_focus_prev",
+	"forms": "ui_focus_next",
+	"cry": "ui_focus_prev",
+	"habitat": "ui_accept"
 }
 
 ## The ids of the Pokédexes a new game has, in order; the first is shown.

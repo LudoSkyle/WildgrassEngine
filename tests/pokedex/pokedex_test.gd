@@ -278,7 +278,7 @@ func test_the_screens_keys_keep_the_defaults_unless_given_and_drop_unknown_ones(
 	)
 	var config := _world.pokedex.config()
 	assert_dict(config.actions).is_equal(
-		{"list": "", "forms": "test_forms", "cry": "ui_focus_prev"}
+		{"list": "", "forms": "test_forms", "cry": "ui_focus_prev", "habitat": "ui_accept"}
 	)
 	assert_array(_world.logged).is_equal(["WARN pokedex.json: actions: unknown key 'zoom'"])
 

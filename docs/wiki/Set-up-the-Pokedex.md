@@ -58,7 +58,7 @@ The Pokédexes' folder is the project setting *wildgrass/paths/dex*.
 | `condition` | the menu entry shows while this story condition holds; empty: always | `""` |
 | `switch` | the input action showing the next Pokédex; empty: none | `""` |
 | `seen_only` | the list opens on the species seen only, and its `list` key shows every species | `false` |
-| `actions` | the screens' own keys: `list` (on the list), `forms` and `cry` (on the entry), each an input action; empty: the key does nothing | `{"list": "ui_focus_prev", "forms": "ui_focus_next", "cry": "ui_focus_prev"}` |
+| `actions` | the screens' own keys: `list` (on the list), `forms`, `cry` and `habitat` (on the entry), each an input action; empty: the key does nothing | `{"list": "ui_focus_prev", "forms": "ui_focus_next", "cry": "ui_focus_prev", "habitat": "ui_accept"}` |
 
 ## The screens
 
@@ -72,7 +72,7 @@ The Pokédexes' folder is the project setting *wildgrass/paths/dex*.
 | `quiet_moves` | moving makes no `cursor` sound | `false` |
 | `row_text`, `unknown_row_text`, `header_text` | `{number}  {name}`, `{number}  -----`, `wg.pokedex.header` (`{dex}`, `{seen}`, `{caught}`) | |
 
-**The entry** (`pokedex_entry`): the picture, number, name and genus; once caught, the types, weight, height and description, else `?????`. Up and down go to the species seen before or after; the `forms` key shows the next form seen (and its female picture); the `cry` key plays its cry; cancel goes back to the list.
+**The entry** (`pokedex_entry`): the picture, number, name and genus; once caught, the types, weight, height and description, else `?????`. Up and down go to the species seen before or after; the `forms` key shows the next form seen (and its female picture); the `cry` key plays its cry; the `habitat` key opens the world map where it lives ([Name places](Name-places)), the `buzzer` sound with no world map; cancel goes back to the list.
 
 | Field | Meaning | Default |
 |---|---|---|
@@ -80,6 +80,7 @@ The Pokédexes' folder is the project setting *wildgrass/paths/dex*.
 | `wraps` | up and down go round | `false` |
 | `quiet_moves` | moving makes no `cursor` sound | `false` |
 | `max_form` | the highest form the `forms` key offers | `29` |
+| `shows_habitat` | the `habitat` key opens the world map; off, it does nothing | `true` |
 | `size_decimals` | figures after the point of weight and height | `1` |
 | `weight_text`, `height_text`, `decimal_text` | `wg.pokedex.weight` (`{weight}` in kilograms or `{pounds}`), `wg.pokedex.height` (`{height}` in metres, or `{feet}` and `{inches}`, two figures), `wg.decimal_point` | each language's line chooses its units: `Height: {feet}'{inches}"` |
 
@@ -102,7 +103,7 @@ To draw them your way, inherit the scenes and override `_make_card()`, `_show_ro
 | `add_dex(id)`, `remove_dex(id)` | gives one more, last; takes one, the player's last one staying |
 | `find(id)`, `national()` | a `WgDex`; the engine's national one |
 | `register(dex)`, `add_source(read, ids)` | Pokédexes made in code, or from elsewhere |
-| `is_action(event, key)` | the config's `list`, `forms` or `cry` key pressed |
+| `is_action(event, key)` | the config's `list`, `forms`, `cry` or `habitat` key pressed |
 | `config()` | the `WgPokedexConfig` |
 
 Signals `seen(id, form, first)` and `caught(id, form, first)`. On a `WgDex`: `number_of(species)`, `has(species)` (true for a species numbered 0). The save screen's cards get `pokedex`, the species seen in the Pokédex shown (the `save_summary` hook).

@@ -1156,3 +1156,68 @@ Tests: `tests/maps/world_maps_test.gd::test_the_world_map_that_shows_a_species_b
   game has none.
 
 Tests: `tests/maps/world_maps_test.gd::test_saved_restored_and_reset`
+
+### MVE-109 A species' habitat opens on the world map it lives on best, its cells shown
+
+The cursor starts on the player's cell, on the player's world map; else
+at (0, 0), no marker. With no cell on the world map shown, "Unknown Zone"
+shows, even if the species lives on another.
+
+- **Given** Rattata in the cave and the route, the player in the town on
+  North, **when** its habitat opens, **then** South, its three cells, the
+  cursor at (0, 0) on the cave, no marker.
+- **Given** Magikarp only in the lake, on no world map, **when** its habitat
+  opens, **then** North, no cell, "Unknown Zone".
+
+Tests: `tests/maps/world_map_screen_test.gd::test_a_species_habitat_opens_on_the_world_map_it_lives_on_best`,
+`tests/maps/world_map_screen_test.gd::test_a_species_living_on_no_cell_of_it_shows_unknown_zone`
+
+### MVE-110 The next key goes to the next world map visited, round; none, it stays
+
+The species' cells and "Unknown Zone" are shown again; the cursor goes to
+the player's cell there.
+
+- **Given** North and South visited, Zubat in the cave on South, **when**
+  the key is pressed, **then** North, "Unknown Zone"; again, South.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_the_next_key_goes_to_the_next_world_map_visited_its_cells_shown_again`
+
+### MVE-111 The cursor moves a cell within the map, naming the zone under it
+
+A cell of no zone is "...". Moving, zooming and the next key make no
+sound; the zoom halves the map, and back. An empty action does nothing.
+
+- **Given** the cursor on the town's (1, 0), **when** right is pressed
+  twice, **then** (3, 0), "Route"; right again, it stays.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_the_cursor_moves_a_cell_within_the_map_naming_its_zone_quietly`,
+`tests/maps/world_map_screen_test.gd::test_the_zoom_key_halves_the_map_and_back_quietly`
+
+### MVE-112 In a habitat, confirm and cancel sound; on the town map, they make none
+
+Cancel closes, back to the entry; confirm does nothing.
+
+- **Given** the town map, **when** confirm then cancel are pressed,
+  **then** no sound, and it closes.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_in_habitat_cancel_and_confirm_sound_in_view_they_do_not`,
+`tests/maps/world_map_screen_test.gd::test_the_entry_s_habitat_key_opens_the_world_map_on_its_species`
+
+### MVE-113 The town map spots every roamer and shows its zone, its icon on one of its cells
+
+The icon is centred on a cell of its zone drawn at each opening; a
+Pokémon without an icon shows none. A script's markers show there, not on
+a habitat; a marker without its picture is left out.
+
+- **Given** Latias roaming the cave, **when** the town map opens, **then**
+  Latias is spotted, the cave's cells shown, its icon on one of them.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_the_town_map_spots_every_roamer_and_shows_each_one_s_zone_and_icon`,
+`tests/maps/world_map_screen_test.gd::test_the_town_map_shows_a_script_s_markers_the_species_habitat_does_not`
+
+### MVE-114 A wrong mode, or a habitat without a species, closes at once
+
+- **Given** the mode `fly`, **when** the world map opens, **then** it
+  closes.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_a_wrong_mode_or_a_habitat_without_species_closes_at_once`

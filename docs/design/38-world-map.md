@@ -9,16 +9,15 @@ One screen, `world_map`, with two modes:
 - **`view`**: the town map, opened by Studio's Town Map item or by a
   game's menu entry. It shows where the player stands.
 
-Fly's mode (`fly`) is left for later; the screen keeps room for it. Today
-the engine has no world map: the Pokédex entry's habitat key is greyed
-(SSC-054), and the Town Map item closes the bag and logs `world_map` as a
-missing word.
+Fly's mode (`fly`) is left for later; the screen keeps room for it. The
+engine's screen is built (MVE-109..114, DEX-046). Studio's look still greys
+the Pokédex entry's habitat key (SSC-054), and the Town Map item closes the
+bag and logs `world_map` as a missing word.
 
-Four pull requests, in this order:
+Two pull requests remain, in this order:
 
 | # | Piece | What it brings |
 |---|---|---|
-| 2 | **The screen** | `WgWorldMapScreen` in both modes, in Godot's default theme; the Pokédex entry's `habitat` key |
 | 3 | **Studio's look** | `WgStudioWorldMapScreen`, exact to the reference; SSC-054's key no longer greyed |
 | 4 | **Studio's words** | `world_map(:view)` and the world map's script words; the Town Map item works |
 
@@ -70,18 +69,6 @@ Four pull requests, in this order:
   - a script's own markers (`worldmap/icons/<name>`) stand at their cells.
 
 ## What we do
-
-### Piece 2: the screen
-
-- **`WgWorldMapScreen`** (`world_map`), with arguments `mode` (`habitat`,
-  `view`) and `species` (habitat). It draws with Godot's default theme and
-  works without Studio.
-- **The Pokédex config** gains the action `habitat` (Studio's A). On an
-  entry it opens the screen with the decision sound; an unseen species
-  gets the buzzer, as in the reference. Cancel comes back to the entry.
-- **A game's menu** may add an entry that opens the screen in `view`
-  mode; the wiki shows how. The Sample's own entry is the sample-scripts
-  session's.
 
 ### Piece 3: Studio's look
 
@@ -141,7 +128,6 @@ Four pull requests, in this order:
 
 ## Tests
 
-- The screen in both modes: keys, the next visited map, "Unknown Zone".
 - Studio's look: every place and timing (the cursor's 5 frames and 30-frame
   blink, the 202-frame pulse, the scrolling and centring with Ruby's floor
   division).
