@@ -237,6 +237,7 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 		):
 			pokemon.held_item = &""
 	_pokedex.catch(pokemon.species, pokemon.form)
+	_pokedex.count_caught(pokemon.species)
 	changed.emit()
 	var form := pokemon.form_data()
 	var taught: Array[StringName] = (
@@ -388,8 +389,8 @@ func read_term(read: Variant, term: String, _node: Node) -> Variant:
 
 
 ## Adds `pokemon` at the end, bound, the Pokédex told (seen and caught,
-## unless an egg). False if the party is full (logged: the PC is a feature
-## of its own) or already has it.
+## one more of its species counted, unless an egg). False if the party is
+## full (logged: the PC is a feature of its own) or already has it.
 func add(pokemon: WgPokemon) -> bool:
 	if pokemon == null or _pokemon.has(pokemon):
 		return false
@@ -400,6 +401,7 @@ func add(pokemon: WgPokemon) -> bool:
 	pokemon.fetch_picture(&"icon", fetch)
 	if not pokemon.is_egg():
 		_pokedex.catch(pokemon.species, pokemon.form)
+		_pokedex.count_caught(pokemon.species)
 	_pokemon.append(pokemon)
 	_count_egg(pokemon)
 	changed.emit()
@@ -430,6 +432,7 @@ func receive(pokemon: WgPokemon) -> Dictionary:
 		return {"where": &"none", "box": -1}
 	if not pokemon.is_egg():
 		_pokedex.catch(pokemon.species, pokemon.form)
+		_pokedex.count_caught(pokemon.species)
 	_count_egg(pokemon)
 	if story != null and not flag.is_empty():
 		story.set_flag(flag)

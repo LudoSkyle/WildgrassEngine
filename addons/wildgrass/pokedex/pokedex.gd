@@ -42,6 +42,8 @@ var _seen: Dictionary[StringName, Array] = {}
 var _caught: Dictionary[StringName, Array] = {}
 ## Species id -> how many the player defeated in battle (feature 33).
 var _defeated: Dictionary[StringName, int] = {}
+## Species id -> how many the player caught (feature 13).
+var _times_caught: Dictionary[StringName, int] = {}
 var _dexes: Array[StringName] = []
 var _dex: StringName = &""
 var _national: WgDex
@@ -266,15 +268,40 @@ func defeated(id: StringName) -> int:
 	return _defeated.get(id, 0)
 
 
-## Everything seen, caught and defeated, and the player's Pokédexes, as JSON holds them.
+## Counts one more of species `id` caught (the reference's "captured"): the
+## party counts each Pokémon it takes in, in the party or a box, and each it
+## evolves, never an egg. Nothing shows it; a script or a game may read it.
+func count_caught(id: StringName) -> void:
+	if _species.find(id) != null:
+		_times_caught[id] = _times_caught.get(id, 0) + 1
+
+
+## How many of species `id` the player caught.
+func times_caught(id: StringName) -> int:
+	return _times_caught.get(id, 0)
+
+
+## Sets how many of species `id` the player caught (0 at least); an
+## unknown species changes nothing.
+func set_times_caught(id: StringName, count: int) -> void:
+	if _species.find(id) != null:
+		_times_caught[id] = maxi(count, 0)
+
+
+## Everything seen, caught and defeated, how many caught, and the player's
+## Pokédexes, as JSON holds them.
 func state() -> Dictionary:
 	var beaten := {}
 	for id: StringName in _defeated:
 		beaten[str(id)] = _defeated[id]
+	var taken := {}
+	for id: StringName in _times_caught:
+		taken[str(id)] = _times_caught[id]
 	return {
 		"seen": _forms_state(_seen),
 		"caught": _forms_state(_caught),
 		"defeated": beaten,
+		"times_caught": taken,
 		"dexes": dexes.map(func(id: StringName) -> String: return str(id)),
 		"dex": str(dex)
 	}
@@ -289,6 +316,11 @@ func restore(saved: Dictionary) -> void:
 	if beaten is Dictionary:
 		for id: Variant in beaten:
 			_defeated[StringName(str(id))] = int(beaten[id])
+	# A save from before it has none.
+	var taken: Variant = saved.get("times_caught", {})
+	if taken is Dictionary:
+		for id: Variant in taken:
+			_times_caught[StringName(str(id))] = int(taken[id])
 	for id: Variant in saved.get("dexes", []) if saved.get("dexes") is Array else []:
 		_dexes.append(StringName(str(id)))
 	_dex = StringName(str(saved.get("dex", "")))
@@ -299,6 +331,7 @@ func reset() -> void:
 	_seen.clear()
 	_caught.clear()
 	_defeated.clear()
+	_times_caught.clear()
 	_dexes.clear()
 	_dex = &""
 

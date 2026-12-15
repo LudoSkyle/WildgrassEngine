@@ -57,6 +57,16 @@ func creature_caught(id: StringName, form := -1) -> bool:
 	return _pokedex.is_caught(id, form)
 
 
+## How many of species `id` were caught (`creature_caught_count`).
+func creature_caught_count(id: StringName) -> int:
+	return _pokedex.times_caught(id)
+
+
+## Sets how many of species `id` were caught (`set_creature_caught_count`).
+func set_creature_caught_count(id: StringName, count: int) -> void:
+	_pokedex.set_times_caught(id, count)
+
+
 ## How many species were seen, in any Pokédex.
 func pokemon_seen() -> int:
 	return _pokedex.seen_count(&"national")
