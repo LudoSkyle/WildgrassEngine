@@ -1195,13 +1195,31 @@ on or off there, it changes nothing until the next map.
 
 Tests: `tests/life/reflections_test.gd::test_its_off_condition_is_read_as_a_map_is_entered`
 
+### MVE-129 A walker's ground line is half the map's cell, unless the game sets it
+
+Over water, the reflection is mirrored about it. `ground_offset` -1, its
+default, follows the cell: 8 px below the walker's origin for cells of 16,
+12 for 24, 16 for 32. A value the game sets, 0 included, stays as it is;
+any other negative is refused, logged once, and follows the cell.
+
+- **Given** cells of 32, **when** a walker's ground line is read, **then**
+  it is 16; with `ground_offset` 5, it is 5; with -3, a problem is logged
+  and it is 16.
+
+Tests: `tests/life/cell_sizes_test.gd::test_for_cells_of_16_nothing_moves_by_a_pixel`,
+`tests/life/cell_sizes_test.gd::test_for_cells_of_32_they_double`,
+`tests/life/cell_sizes_test.gd::test_for_cells_of_24_they_round_to_whole_pixels`,
+`tests/life/cell_sizes_test.gd::test_for_cells_of_20_the_halves_round_away`,
+`tests/life/cell_sizes_test.gd::test_a_length_the_game_set_stays_0_included`,
+`tests/life/cell_sizes_test.gd::test_another_negative_is_refused_logged_once_and_follows_the_cell`
+
 ## Pokémon flying
 
 ### MVE-085 A flying Pokémon beats its wings in the row of its way, above its shadow
 
 - **Given** a flyer heading left, **when** time passes, **then** it shows
-  the left row, its two wing drawings by turns, 14 px up, its shadow
-  under it.
+  the left row, its two wing drawings by turns, 14 px up for cells of 16,
+  its shadow under it.
 
 Tests: `tests/life/flyer_test.gd::test_its_picture_beats_its_wings_in_the_row_of_its_way_above_its_shadow`
 
@@ -1243,6 +1261,27 @@ Not over a jetty.
   shadow is dark turquoise; over land or a jetty, translucent black.
 
 Tests: `tests/life/flyer_test.gd::test_its_shadow_turns_turquoise_over_water`
+
+### MVE-130 A flyer's height, shadow and bob follow the map's cell, unless the game sets them
+
+Its picture is seven eighths of a cell above its origin and bobs an eighth
+of a cell; its shadow lies three eighths of a cell below, seven eighths of
+a cell wide, three eighths tall; each to whole pixels. For cells of 16:
+14, 2, 6, 14 and 6 px, as ever. `lift` and `shadow_offset` -1, their
+default, follow the cell; a value the game sets, 0 included, stays as it
+is; any other negative is refused, logged once, and follows the cell. The
+shadow takes the colour of the ground under it, where it lies.
+
+- **Given** cells of 24, **when** a flyer is drawn, **then** its picture
+  is 21 px up, bobbing 3 px, its shadow 9 px down and 22 px wide.
+
+Tests: `tests/life/cell_sizes_test.gd::test_for_cells_of_16_nothing_moves_by_a_pixel`,
+`tests/life/cell_sizes_test.gd::test_for_cells_of_32_they_double`,
+`tests/life/cell_sizes_test.gd::test_for_cells_of_24_they_round_to_whole_pixels`,
+`tests/life/cell_sizes_test.gd::test_for_cells_of_20_the_halves_round_away`,
+`tests/life/cell_sizes_test.gd::test_a_length_the_game_set_stays_0_included`,
+`tests/life/cell_sizes_test.gd::test_another_negative_is_refused_logged_once_and_follows_the_cell`,
+`tests/life/cell_sizes_test.gd::test_its_shadow_s_colour_is_the_ground_s_under_the_shadow_itself`
 
 ### MVE-090 A twinkle swells and pales by turns around its scene's size and opacity
 

@@ -13,6 +13,7 @@ extends Node2D
 
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const _TileReader := preload("res://addons/wildgrass/life/tile_reader.gd")
+const _Tiles := preload("res://addons/wildgrass/tiles/tiles.gd")
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 const MAX_STRIDE := 3
@@ -22,19 +23,32 @@ const CRY_RETRY := 1.0
 ## from the other side, in cells.
 const EDGE := 1.5
 ## Its pace varies by a quarter, its way waves a cell around its row, its
-## picture bobs two pixels.
+## picture bobs an eighth of a cell, two pixels for cells of 16.
 const GUST_SWING := 0.25
 const GUST_BEAT := 0.5
 const LANE_SWING := 1.0
 const LANE_BEAT := 0.3
-const BOB := 2.0
+const BOB := 0.125
 const BOB_BEAT := 2.2
+## Its shadow's outline for cells of 16 pixels, scaled to the map's.
+const SHADOW: Array[Vector2] = [
+	Vector2(-7, 0),
+	Vector2(-5, -2),
+	Vector2(0, -3),
+	Vector2(5, -2),
+	Vector2(7, 0),
+	Vector2(5, 2),
+	Vector2(0, 3),
+	Vector2(-5, 2),
+]
 
 ## Its species, and the form.
 @export var species: StringName = &""
 @export var form := 0
-## How high its picture is drawn above its shadow, in pixels.
-@export var lift := 14.0
+## How high its picture is drawn above its shadow, in pixels. -1: it follows
+## the cell, seven eighths of the map's cell, 14 for cells of 16. Any other
+## negative is refused: a problem logged, -1's used.
+@export var lift := -1.0
 ## The cells it keeps within: top left corner and size.
 @export var zone := Rect2i(0, 0, 10, 10)
 ## Cells per second.
@@ -54,8 +68,12 @@ const BOB_BEAT := 2.2
 ## Its shadow's colour on land and over water.
 @export var shadow_land := Color(0.0, 0.0, 0.0, 0.26)
 @export var shadow_water := Color(0.0, 0.33, 0.4, 0.33)
-## Where its shadow lies below its origin, in pixels.
-@export var shadow_offset := 6.0
+## Where its shadow lies below its origin, in pixels. -1: it follows the cell,
+## three eighths of the map's cell, 6 for cells of 16. Any other negative is
+## refused: a problem logged, -1's used. The shadow itself, drawn unless the
+## scene has one, is seven eighths of a cell wide, three eighths tall, to
+## whole pixels.
+@export var shadow_offset := -1.0
 
 ## The services it reads: `species`, `audio`, `dialogue`, `maps` and
 ## `tiles`. The engine's unless set before entering the tree.
@@ -91,27 +109,19 @@ func _ready() -> void:
 		sprite = Sprite2D.new()
 		sprite.name = "Sprite"
 		add_child(sprite)
-	sprite.position = Vector2(0.0, -lift)
+	sprite.position = Vector2(0.0, -_lift())
 	sprite.region_enabled = true
 	shadow = get_node_or_null(^"Shadow") as Polygon2D
 	if shadow == null:
 		shadow = Polygon2D.new()
 		shadow.name = "Shadow"
-		shadow.polygon = PackedVector2Array(
-			[
-				Vector2(-7, 0),
-				Vector2(-5, -2),
-				Vector2(0, -3),
-				Vector2(5, -2),
-				Vector2(7, 0),
-				Vector2(5, 2),
-				Vector2(0, 3),
-				Vector2(-5, 2)
-			]
-		)
+		var outline := PackedVector2Array()
+		for point: Vector2 in SHADOW:
+			outline.append((point * _grid() / 16.0).round())
+		shadow.polygon = outline
 		add_child(shadow)
 		move_child(shadow, 0)
-	shadow.position = Vector2(0.0, shadow_offset)
+	shadow.position = Vector2(0.0, _shadow_line())
 	var found: WgSpeciesForm = services.species.form(species, form) if services != null else null
 	sprite.texture = found.picture(&"character") if found != null else null
 	if seed != 0:
@@ -198,7 +208,9 @@ func _float(delta: float) -> void:
 	if heading.x < 0 and x < left:
 		x += right - left
 	position = Vector2(x, _lane + LANE_SWING * _grid() * sin(_gust * LANE_BEAT))
-	sprite.position = Vector2(0.0, -lift + BOB * sin((_clock + _bob) * BOB_BEAT))
+	sprite.position = Vector2(
+		0.0, -_lift() + roundf(BOB * _grid()) * sin((_clock + _bob) * BOB_BEAT)
+	)
 
 
 ## Its cry now and then, over the player, never during a message; out of
@@ -248,9 +260,23 @@ func _shade() -> void:
 	var node: Node = get_parent()
 	while node != null and not node is WgMap:
 		node = node.get_parent()
-	var under := global_position + Vector2(0.0, shadow_offset + 1.0)
+	var under := global_position + Vector2(0.0, _shadow_line() + 1.0)
 	var water: bool = node != null and _TileReader.top_data(node, under, "reflects", false) == true
 	shadow.color = shadow_water if water else shadow_land
+
+
+func _lift() -> float:
+	return _length(lift, 7.0 / 8.0, "lift")
+
+
+func _shadow_line() -> float:
+	return _length(shadow_offset, 3.0 / 8.0, "shadow_offset")
+
+
+func _length(pixels: float, share: float, what: String) -> float:
+	if services == null:
+		return _Tiles.length_in(_grid(), pixels, share)
+	return services.tiles.length(pixels, share, "%s's %s" % [name, what])
 
 
 func _grid() -> float:
