@@ -756,7 +756,7 @@ func test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set() -> vo
 			389: ["grass"],
 			390: ["tall_grass"],
 			398: ["sand_d", "sand_l", "sand_r", "sand_u"],
-			407: [],
+			407: ["snow_d", "snow_l", "snow_r", "snow_u"],
 			386: ["wetsand"],
 			387: ["waterfall"],
 			399: ["pond"],

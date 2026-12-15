@@ -584,7 +584,8 @@ Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_wit
 
 ### SCR-082 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
 
-Grass, tall grass, sand (by way, a print), wet sand, a puddle, the pond,
+Grass, tall grass, sand (by way, a print), snow (by way, shown on a bike
+too), wet sand, a puddle, the pond,
 a waterfall, a whirlpool (by way) name their particle, Studio's numbered
 grass particles 1 and 2 written as `grass` and `tall_grass`; a jump lands in `water_dust` on the pond, the sea and the
 rapids, else in `dust`; a terrain tag names its set, `terrain_N`. An event

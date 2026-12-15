@@ -148,7 +148,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |
 | `terrain_tag` | int | the terrain tag |
 | `encounter_area` | int | the terrain tag, for wild encounters |
-| `step_particle` | PackedStringArray | the grass, the tall grass, the sand (four, one per way), the wet sand, the pond, the puddle, the waterfall, the whirlpool (four): their particles; Studio's particles 1 and 2 are written as `grass` and `tall_grass` |
+| `step_particle` | PackedStringArray | the grass, the tall grass, the sand and the snow (four each, one per way), the wet sand, the pond, the puddle, the waterfall, the whirlpool (four): their particles; Studio's particles 1 and 2 are written as `grass` and `tall_grass` |
 | `step_print` | bool | the sand: its prints are left only by a walker leaving prints, not on a bike |
 | `landing_particle` | String | `water_dust` on the pond, the sea and the four rapids; the `dust` of `config/movement.json` elsewhere |
 | `particles` | String | `terrain_N` for terrain tag N: the particles Studio gives that terrain, written in `res://particles/terrain_N/` |

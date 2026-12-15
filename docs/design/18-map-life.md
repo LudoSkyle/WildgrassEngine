@@ -12,10 +12,9 @@ Studio's ground tags name the reference's particles (`step_particle`), as
 its grass, puddles, sand and the rest do: see [the spec](../spec/event-scripts.md),
 SCR-082. Two are left:
 
-- **Snow.** The reference leaves snow's prints even on a bike, sand's not.
-  The engine's bike turns `prints` off, so snow waits for `prints` to be
-  the reference's `can_make_footprint` alone, sand naming the bike itself.
-  The engine's tall grass and footprints then become ground particles too.
+- **The engine's tall grass and footprints** become ground particles, one
+  tool: `prints` the reference's `can_make_footprint` alone, the sand
+  naming the bike itself.
 - **Reflections.** The reference draws a walker's reflection under the
   tiles, seen through the water's clear pixels, for the player unless a
   switch turns it off, and for an event named `[reflection=on]`. The

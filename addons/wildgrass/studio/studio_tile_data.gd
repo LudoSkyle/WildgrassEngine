@@ -118,6 +118,7 @@ const STEP_PARTICLES: Dictionary[int, Array] = {
 	389: ["grass"],
 	390: ["tall_grass"],
 	398: ["sand_d", "sand_l", "sand_r", "sand_u"],
+	407: ["snow_d", "snow_l", "snow_r", "snow_u"],
 	386: ["wetsand"],
 	387: ["waterfall"],
 	399: ["pond"],
@@ -126,6 +127,8 @@ const STEP_PARTICLES: Dictionary[int, Array] = {
 }
 ## The tags whose particle is a print (`step_print`): left only by a walker
 ## leaving prints, not by the player on a bike, as the reference's sand.
+## Snow's are no print: the reference leaves them under a bike too, and
+## Studio turns no walker's prints off but the bike's.
 const PRINTS: Array[int] = [398]
 ## Studio's numbered particles, by the names its grass tags show them by.
 const NUMBERED: Dictionary[int, String] = {1: "grass", 2: "tall_grass"}
