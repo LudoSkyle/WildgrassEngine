@@ -56,6 +56,30 @@ var given_name: String:
 	set(value):
 		pokemon.nickname = "" if value == name else value
 
+## The name of its sheet among the game's characters (`character_name`),
+## for `set_appearance`: as the reference's, its form's shiny female sheet,
+## shiny one, female one, then its own, the first given; none, "000".
+var character_name: String:
+	get:
+		var form_data := pokemon.form_data()
+		var female := pokemon.gender == WgPokemon.Gender.FEMALE
+		var shiny_now := pokemon.is_shiny()
+		var keys: Array[StringName] = []
+		if shiny_now and female:
+			keys.append(&"character_shiny_female")
+		if shiny_now:
+			keys.append(&"character_shiny")
+		if female:
+			keys.append(&"character_female")
+		keys.append(&"character")
+		for key in keys if form_data != null else []:
+			var held: Variant = form_data.pictures.get(key)
+			# A sheet loaded reads as its path too.
+			var path := str(held)
+			if held != null and not path.is_empty():
+				return path.get_file().get_basename()
+		return "000"
+
 ## Its moves as Studio's scripts see them (`skills_set`): each one's
 ## `db_symbol`, `pp` and `ppmax`.
 var skills_set: Array:
