@@ -326,6 +326,20 @@ func play_effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 		audio.effect(sound_name, volume, pitch)
 
 
+## Shows the Nuzlocke mode's graveyard (feature 33) and waits until it
+## closes: at once with the mode off or nobody buried. Without screens,
+## reported.
+func show_graveyard() -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the graveyard (no screens)")
+		return
+	var screen := screens.open(&"graveyard")
+	if screen != null and not screen.is_closed():
+		await screen.closed
+
+
 func _events() -> WgEventsService:
 	return _events_ref.get_ref() as WgEventsService if _events_ref != null else null
 

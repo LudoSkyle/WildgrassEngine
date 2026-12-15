@@ -994,6 +994,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.bag.out_of_sight` | It's no good! It's impossible to aim at a Pokémon that's not in sight! | `100020:52` |
 | `wg.bag.no_room` | There's no room left for another Pokémon! (a ball, the party and the boxes full) | — |
 | `wg.bag.catch_locked` | You can't catch any more Pokémon here! (a ball in a zone the Nuzlocke mode locked) | `8999:20` |
+| `wg.graveyard.memory` | In memory of: (before a buried Pokémon's name, its graveyard) | `9004:0` |
 | `wg.bag.two_foes` | It's no good! It's impossible to aim unless there is only one Pokémon! (a ball in a double) | `100020:50` |
 | `wg.bag.not_focused` | It's impossible to aim without being focused! (a ball after the other chose) | `100020:53` |
 

@@ -1990,7 +1990,8 @@ While the `nuzlocke` config's `on_flag` is on, each battle played:
 - refuses a revive on a fainted Pokémon, and a ball in a locked zone
   (`wg.bag.catch_locked`, the ball kept);
 - at its end, takes each knocked out Pokémon of the party (not an egg) to
-  the graveyard, its held item back in the bag;
+  the graveyard, after those buried before, in the party's order, its
+  held item back in the bag;
 - after a wild battle, locks the zone for every Pokémon met beside the
   player or against it, unless the zone is locked already. With
   `duplicates_free`, a species caught before does not lock it, unless
@@ -2006,7 +2007,7 @@ are switch 16 and switch 46, and the map import writes them into
   Potion, a Plainmon at 1 HP, an egg at 0 HP and a knocked out Aquamon,
   **when** a battle ends, **then** the party is the Plainmon and the
   egg, the graveyard the Flamon then the Aquamon, and the Potion is in
-  the bag.
+  the bag; a knocked out Plainmon of a later battle comes after them.
 - **Given** the mode off, **when** a battle that may be lost ends with a
   knocked out Pokémon, **then** nothing is buried or locked, and the
   battle may be lost.
@@ -2029,7 +2030,7 @@ are switch 16 and switch 46, and the map import writes them into
   **then** the mode reads switch 16 and switch 46; `nuzlocke.json` keeps
   its other fields.
 
-Tests: `tests/battle/nuzlocke_test.gd::test_the_knocked_out_leave_the_party_for_the_graveyard_their_items_in_the_bag`,
+Tests: `tests/battle/nuzlocke_test.gd::test_the_knocked_out_leave_the_party_for_the_graveyard_after_those_before_items_in_the_bag`,
 `tests/battle/nuzlocke_test.gd::test_off_the_mode_buries_none_locks_nothing_changes_no_battle`,
 `tests/battle/nuzlocke_test.gd::test_the_first_wild_battle_locks_its_zone_a_trainer_s_does_not`,
 `tests/battle/nuzlocke_test.gd::test_with_the_duplicates_clause_a_species_caught_before_locks_only_when_caught_again`,
@@ -2045,6 +2046,45 @@ zone the last one with a panel. Its rules chosen by Ludovic, 2026-12-14.
 Why: Better than the reference: a ball refused in a locked zone is said
 in the bag, which stays open, as the other refusals of a ball, rather
 than closing the bag and giving the ball back.
+
+### BTL-134 The graveyard parades the buried, the first buried first, then closes by itself
+
+As the reference's Hall of Fame shows them: on a black background, each
+buried Pokémon's front picture in grey (each colour's luma) at y 100,
+under its window at y 80 saying "In memory of: {name}" (its nickname,
+else its species), the words white, centred, with no shadow.
+- The first slides from the right (picture x 422, window x 320) to the
+  middle (112, 10) in 1 second, then stays 2.
+- Each next one slides in while the one in the middle slides out to the
+  left (-198, -300), in 1 second, then stays 2.
+- The last slides out, 1 second passes, and the screen closes: 3 × n + 2
+  seconds for n buried. Keys wait meanwhile.
+- The moves are linear; the window's x is a whole number, cut toward 0.
+
+With the mode off or nobody buried, it closes at once. A script's
+`show_graveyard()` opens it and waits until it closes. Studio's look
+draws the Hall of Fame's black background and text window.
+
+- **Given** a Flamon called Blaze buried, then an Aquamon, **when** the
+  graveyard opens, **then** "In memory of: Blaze" then "In memory of:
+  Aquamon", both pictures grey; half a second in, Blaze's picture is at
+  x 267 and its window at 165; at 3.75 seconds, its picture at -120.5,
+  its window at -222, and the Aquamon's picture at 189.5; it closes at
+  8 seconds.
+- **Given** the mode off, or nobody buried, **when** it opens, **then** it
+  closes at once.
+- **Given** a script `await show_graveyard()`, **when** it runs, **then**
+  the graveyard shows and the script goes on once it closes.
+
+Tests: `tests/battle/graveyard_screen_test.gd::test_the_graveyard_parades_the_first_buried_first_in_grey_under_its_words`,
+`tests/battle/graveyard_screen_test.gd::test_each_slides_in_one_second_stays_two_and_the_last_leaves_one_second_before_the_end`,
+`tests/battle/graveyard_screen_test.gd::test_with_the_mode_off_or_nobody_buried_it_closes_at_once`,
+`tests/battle/graveyard_screen_test.gd::test_show_graveyard_shows_it_and_the_list_waits_until_it_closes`,
+`tests/studio/graveyard_look_test.gd::test_studio_s_graveyard_draws_the_hall_of_fame_s_background_and_windows`
+
+Why: the reference shows the graveyard only inside its Hall of Fame,
+which the engine has not; a script shows it alone, chosen by Ludovic,
+2026-12-15.
 
 ### BTL-132 A wild encounter of three starts a triple; a horde fights three at a time, a fallen one's place taken by the next
 

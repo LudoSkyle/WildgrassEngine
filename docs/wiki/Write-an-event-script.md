@@ -82,6 +82,7 @@ What commands cannot say, a script says. A script is GDScript written in the Ins
 | `wait_for_sheet(number := 0)` | the list waits, once the script ends, until character `number`'s sheet animation ends (-2: every one's); in a route step, the walker moving waits for its own |
 | `show_particle(number, particle, options := {})` | shows a particle over character `number` (see [Show an emotion](Show-an-emotion)) |
 | `play_effect(name, volume := 1.0, pitch := 1.0)` | plays a sound effect |
+| `show_graveyard()` | shows the Nuzlocke mode's graveyard (see [Tune battles](Tune-battles#the-nuzlocke-mode)); `await` it to wait until it closes |
 
 ```gdscript
 memory["asked"] = true
