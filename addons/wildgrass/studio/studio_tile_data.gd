@@ -198,6 +198,22 @@ const DATA: Dictionary[String, int] = {
 }
 
 
+## The system tag on world cell `cell`, its number (`SystemTags.TSea`), as
+## the reference's `system_tag`: the tile data `system_tag` read back; 0 for
+## none. Every Studio word reading a tag reads it here.
+static func system_tag_at(tiles: WgTilesService, cell: Vector2i) -> int:
+	var named: Variant = tiles.data(cell, &"system_tag") if tiles != null else null
+	var tag: Variant = TAG_NAMES.find_key(str(named)) if named != null else null
+	return int(tag) if tag != null else 0
+
+
+## The terrain tag on world cell `cell`, as the reference's `terrain_tag`:
+## the tile data `terrain_tag`; 0 for none.
+static func terrain_tag_at(tiles: WgTilesService, cell: Vector2i) -> int:
+	var tag: Variant = tiles.data(cell, &"terrain_tag") if tiles != null else null
+	return int(tag) if tag != null else 0
+
+
 ## Gives `registry` the reference's particles and reflections configs.
 static func add_configs(registry: _ConfigRegistry) -> void:
 	registry.add_source(&"particles", func() -> Dictionary: return PARTICLES.duplicate())

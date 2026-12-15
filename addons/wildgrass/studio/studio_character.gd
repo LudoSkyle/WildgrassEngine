@@ -16,6 +16,7 @@ const CLIMB_PACE := 15.0
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
 ## The engine's character.
 var walker: WgWalker
@@ -74,16 +75,16 @@ var offset_shadow_screen_y: Variant:
 ## reference's tags; 0 if none.
 var front_system_tag: int:
 	get:
-		var events: WgEventsService = _events.get_ref()
-		var tiles: WgTilesService = events.tiles if events != null else null
-		var named: Variant = (
-			tiles.data(walker.cell + walker.facing, &"system_tag") if tiles != null else null
-		)
-		return (
-			_StudioMaps.TAG_NAMES.find_key(str(named))
-			if named != null and _StudioMaps.TAG_NAMES.find_key(str(named)) != null
-			else 0
-		)
+		return _StudioTileData.system_tag_at(_tiles(), walker.cell + walker.facing)
+## The number of the system tag (`SystemTags.TSea`) and the terrain tag of
+## its own cell, as the reference's `system_tag` and `terrain_tag`; 0 if
+## none.
+var system_tag: int:
+	get:
+		return _StudioTileData.system_tag_at(_tiles(), walker.cell)
+var terrain_tag: int:
+	get:
+		return _StudioTileData.terrain_tag_at(_tiles(), walker.cell)
 var shadow_disabled: bool:
 	get:
 		return not walker.shadow_shown
@@ -222,6 +223,11 @@ func _climb(state: StringName) -> void:
 	var events: WgEventsService = _events.get_ref()
 	if _is_player() and events.player_look != null:
 		events.player_look.hold(state, CLIMB_PACE)
+
+
+func _tiles() -> WgTilesService:
+	var events: WgEventsService = _events.get_ref()
+	return events.tiles if events != null else null
 
 
 func _is_player() -> bool:

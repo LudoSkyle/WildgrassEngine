@@ -1265,6 +1265,41 @@ character shows nothing.
 
 Tests: `tests/studio/climb_words_test.gd::test_a_particle_plays_on_the_character_s_cell`
 
+### STU-144 The action key with nothing answering dives, as the reference's common event 29
+
+In a Studio project, the action key that no event answers runs common
+event 29 (`DIVE`) when the player stands on terrain tag 6 whose system tag
+is `TSea` or `TUnderWater`, surfing or not, or surfs over `TUnderWater`
+off a bridge. It answers before the ride's surf (the reference's order:
+dive, headbutt, surf); a project without common event 29 never dives.
+
+- **Given** the player surfing over under water, **when** the action key
+  is pressed, **then** common event 29 runs; on foot, on a bridge or over
+  the sea, it does not.
+- **Given** terrain tag 6 on the sea or under water, **when** the action
+  key is pressed, surfing or not, **then** common event 29 runs; on the
+  ground, or for another character, it does not.
+- **Given** an event in front answering the key, **then** it alone runs.
+- **Given** no common event 29, **then** nothing runs; with it, the
+  `interact` filters after it see the key answered.
+
+Tests: `tests/studio/dive_test.gd::test_surfing_over_under_water_the_action_key_runs_common_event_29`,
+`tests/studio/dive_test.gd::test_on_terrain_tag_6_the_sea_or_under_water_the_player_dives_surfing_or_not`,
+`tests/studio/dive_test.gd::test_an_event_answering_the_key_wins`,
+`tests/studio/dive_test.gd::test_it_runs_before_the_ride_s_surf_and_without_common_event_29_never`
+
+### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
+
+`gp.system_tag` and `gp.terrain_tag` give the tags of the cell the
+character stands on (0 where there is none); `gp.front_system_tag` and
+`gm.system_tag_here` read their cells through the same reader.
+
+- **Given** the player on under water of terrain tag 6, facing the sea,
+  **when** a script asks, **then** the four words agree; on a cell with
+  no tag, both give 0.
+
+Tests: `tests/studio/dive_test.gd::test_a_cell_s_tags_read_by_every_word_alike`
+
 ### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
 
 The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76
