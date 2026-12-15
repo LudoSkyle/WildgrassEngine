@@ -399,6 +399,13 @@ func _hindrance_moves() -> void:
 		{"effect": &"smack_down", "target": &"adjacent_all_foe"}
 	)
 	_move(&"foresight", &"normal", status, 0, {"accuracy": 0, "effect": &"foresight"})
+	_move(
+		&"disable",
+		&"normal",
+		status,
+		0,
+		{"effect": &"disable", "flags": [&"protectable", &"bypasses_substitute"]}
+	)
 	_move(&"lick", &"ghost", physical, 30, {"flags": hit})
 	_move(
 		&"follow_me",

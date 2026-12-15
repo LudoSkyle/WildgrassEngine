@@ -98,7 +98,9 @@ static func register(battles: WgBattlesService) -> void:
 	battles.register_ai_weighing(
 		&"2hits", {"weigh": _two_hits, "effectiveness": true, "power": false, "always": false}, 3
 	)
-	for effect: Array in [[&"cantflee", &"cant_escape"], [&"foresight", &"foresight"]]:
+	for effect: Array in [
+		[&"cantflee", &"cant_escape"], [&"foresight", &"foresight"], [&"disable", &"disable"]
+	]:
 		battles.register_ai_weighing(
 			effect[0],
 			{
