@@ -1011,7 +1011,7 @@ A walker on another map gets a new one there.
 Tests: `tests/life/reflections_test.gd::test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect`,
 `tests/life/reflections_test.gd::test_a_walker_on_another_map_gets_a_new_reflection_there`
 
-### MVE-116 Under the tiles, a reflection is the picture upside down about its bottom, a cell lower a level
+### MVE-117 Under the tiles, a reflection is the picture upside down about its bottom, a cell lower a level
 
 The `reflections` config's `style` `under_tiles` draws as the reference
 does: its picture turned 180° and mirrored, upside down about the bottom
@@ -1032,7 +1032,7 @@ reflects, what turns it off and its life with its walker and map are the
 Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
 `tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
 
-### MVE-117 A map entered while the `off_condition` holds shows no reflection
+### MVE-118 A map entered while the `off_condition` holds shows no reflection
 
 As the reference reads its switch 51 when a map's characters are drawn,
 the condition is read as the player enters a map, for both styles: turned
