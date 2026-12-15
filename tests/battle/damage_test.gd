@@ -198,6 +198,8 @@ func test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree() -> vo
 		blows[count] = blows.get(count, 0) + 1
 	assert_dict(blows).is_equal({2: 7, 3: 7, 4: 3, 5: 3})
 	assert_bool(config.fang_apart).is_true()
+	assert_float(config.sport_factor).is_equal_approx(1.0 / 3.0, 0.0001)
+	assert_float(config.terrain_boost).is_equal(1.3)
 
 
 func test_no_critical_rates_is_reported_and_the_main_games_used() -> void:

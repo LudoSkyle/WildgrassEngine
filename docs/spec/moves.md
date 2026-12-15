@@ -758,14 +758,20 @@ Why: the reference breaks them after its blow, and says each end twice.
 
 ### MOV-058 Mud Sport and Water Sport weaken Electric or Fire moves for 5 turns, whoever uses them
 
-On the field already, it fails. The turns and factor are the `battle`
-config's.
+Their power times 1/3 (the reference's: half). On the field already, it
+fails. The turns and factor are the `battle` config's.
 
 - **Given** Mud Sport, **when** either side uses Thunder Shock, **then**
   less damage; Ember, the same.
 
 Tests: `tests/battle/procedure_sides_test.gd::test_mud_sport_weakens_every_electric_move_for_5_turns`,
-`tests/battle/procedure_sides_test.gd::test_water_sport_weakens_fire_by_the_config_s_factor`
+`tests/battle/procedure_sides_test.gd::test_water_sport_weakens_fire_by_the_config_s_factor`,
+`tests/battle/damage_test.gd::test_the_config_s_defaults_are_the_main_games_where_the_wikis_agree`
+
+Why: Better than the reference: its sports halve the moves' power; the
+main games, from Generation V on, leave a third (Bulbapedia and
+Poképédia saying so, Water Sport's fandom page silent; Mud Sport's gives
+the earlier half with no generation).
 
 ### MOV-059 At the end of the turn, the weather ends, then the terrain, the field's effects, the sides', the battlers'
 

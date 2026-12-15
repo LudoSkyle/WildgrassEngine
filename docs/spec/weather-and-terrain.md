@@ -275,15 +275,21 @@ Tests: `tests/battle/terrain_at_work_test.gd::test_a_terrain_reaches_the_grounde
 
 ## The terrains
 
-### WTR-023 Electric, Grassy and Psychic Terrain strengthen their type's moves by half for a user on the ground
+### WTR-023 Electric, Grassy and Psychic Terrain strengthen their type's moves by 30 % for a user on the ground
 
-The factor is the `battle` config's `terrain_boost`. Other moves, or a
-user off the ground, unchanged.
+The factor is the `battle` config's `terrain_boost`, 1.3 (the reference's:
+1.5). Other moves, or a user off the ground, unchanged.
 
 - **Given** Electric Terrain, **when** Thunder Shock hits, **then** more
   damage; Tackle, the same.
 
 Tests: `tests/battle/terrain_at_work_test.gd::test_each_terrain_strengthens_its_type_for_a_grounded_user_by_the_config`
+
+Why: Better than the reference: its terrains strengthen their moves by
+half; the main games, by 30 % from Generation VIII on (Bulbapedia and
+Poképédia saying so with the generation; the fandom wiki silent for
+Psychic Terrain, giving the earlier half with no generation for Electric
+and Grassy Terrain).
 
 ### WTR-024 Misty Terrain halves Dragon moves, and Grassy Terrain Earthquake, against a target on the ground
 
