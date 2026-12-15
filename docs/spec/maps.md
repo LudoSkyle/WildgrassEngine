@@ -601,15 +601,24 @@ Tests: `tests/tiles/tiles_test.gd::test_a_ramp_entered_from_the_side_can_be_left
 
 ### MAP-057 A cell's tile data is the first tile's from the top that sets it
 
-A value other than the layer's default sets it; a tile that `covers`
-hides the data below; with no TileSet holding that data, it is null.
+A value other than the layer's default sets it, an empty text included
+as unset; so does a tile naming that data in its `decides`, even at the
+default; a tile that `covers` hides the data below; with no TileSet
+holding that data, it is null.
 
 - **Given** a flower over sand, **when** the cell's `sand` is asked,
   **then** it is true.
 - **Given** a jetty that covers, over water, **when** the cell's `water`
   is asked, **then** it is false.
+- **Given** a tile leaving `particles` empty over a marsh's, **when** the
+  cell's `particles` is asked, **then** it is the marsh's.
+- **Given** planks deciding `step_particle` and `landing_particle` over
+  waves, **when** asked, **then** both are empty, and `water` is the
+  waves'.
 
-Tests: `tests/tiles/tiles_test.gd::test_data_comes_from_the_first_tile_from_the_top_that_sets_it`
+Tests: `tests/tiles/tiles_test.gd::test_data_comes_from_the_first_tile_from_the_top_that_sets_it`,
+`tests/tiles/tiles_test.gd::test_a_tile_above_leaving_a_text_unset_lets_the_one_below_answer`,
+`tests/tiles/tiles_test.gd::test_a_tile_deciding_a_data_unset_hides_the_ones_below_for_it_only`
 
 ### MAP-058 The top is the highest effective z-index, then the last in the tree
 

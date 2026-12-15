@@ -101,6 +101,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `run_pace` | `8` | cells a second, running |
 | `jump_pace` | `5` | cells a second of a ledge's jump (two cells) |
 | `jump_height` | `8` | pixels a jump's arc rises |
+| `landing_particle` | none | the particle a jump's landing shows (the reference's `dust`), unless the cell's `landing_particle` names another ([Show an emotion](Show-an-emotion)) |
 | `cadence` | none | `[pace, drawings a second]` pairs, read between them; none: the sprite's own speed, scaled with the pace |
 | `hold_seconds` | `0.12` | how long a direction is held, from a standstill, before walking |
 | `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
@@ -136,7 +137,7 @@ player.step(Vector2i.UP, false, false)  # backing away: keeps its facing
 player.jump_by(Vector2i(2, 0), 0.3)     # two cells right, 0.3 s in the air
 ```
 
-Signals: `turned(direction)`, `step_started(from, to)`, `step_finished(cell)`, `bumped(direction)` (once per push), `placed(at)`. `Wildgrass.walkers` emits `walker_left(walker, cell, direction, running)` as any walker starts a step and `walker_entered(walker, cell)` halfway into its cell. To walk characters along a route or to a cell, see [Make an NPC move](Make-an-NPC-move). `WgPlayerInput.block(direction)` ignores a direction until its key is released.
+Signals: `turned(direction)`, `step_started(from, to)`, `step_finished(cell)`, `bumped(direction)` (once per push), `placed(at)`. `Wildgrass.walkers` emits `walker_left(walker, cell, direction, running)` as any walker starts a step and `walker_entered(walker, cell)` halfway into its cell. `walker_moved(walker, cell, how)` tells where a walker comes: `&"step"` or `&"jump"` as it starts toward `cell`, `&"landed"` as a jump ends there, `&"placed"` when it is put there at once. To walk characters along a route or to a cell, see [Make an NPC move](Make-an-NPC-move). `WgPlayerInput.block(direction)` ignores a direction until its key is released.
 
 The filter hook `step_pace(pace, walker, direction, running)` changes a step's pace (a bike); `can_step` lets a step through or not ([Hook into the engine](Hook-into-the-engine)).
 

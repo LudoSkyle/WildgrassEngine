@@ -139,10 +139,11 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 				written["walk_pace"],
 				written["run_pace"],
 				written["patience"],
-				written["cadence"][2][0]
+				written["cadence"][2][0],
+				written["landing_particle"]
 			]
 		)
-		. is_equal([3.75, 7.5, 1.0, 3.75])
+		. is_equal([3.75, 7.5, 1.0, 3.75, "dust"])
 	)
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
 

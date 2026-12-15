@@ -177,9 +177,12 @@ Tests: `tests/events/emotions_test.gd::test_a_particle_enters_tick_by_tick_stays
 - **Given** a particle placed on its character with a player's sound,
   **when** it is shown on an event and on the player, **then** only the
   player's plays the sound, and the event's follows it.
+- **Given** a particle whose action sets its `z_index`, **when** that
+  tick plays, **then** it is drawn at that depth, not its character's.
 
 Tests: `tests/events/emotions_test.gd::test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only`,
-`tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`
+`tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`,
+`tests/events/emotions_test.gd::test_a_particle_s_z_index_replaces_its_character_s_depth`
 
 ### SCR-015 A list shows a particle and waits after its script
 
@@ -191,6 +194,93 @@ A route's step can make its character wait.
 
 Tests: `tests/events/emotions_test.gd::test_a_list_shows_a_particle_and_waits_after_its_script`,
 `tests/events/emotions_test.gd::test_a_route_s_step_making_its_character_wait_takes_its_tick`
+
+### SCR-078 A walker coming onto a ground shows the particle its tile names
+
+A tile's `step_particle` names one particle, or four by the way the walker
+faces (down, left, right, up). It shows at once as a step or a jump starts,
+on the cell it goes to, followers too; a ground naming none shows none.
+
+- **Given** a puddle naming `puddle`, **when** the player steps onto it,
+  **then** `puddle` enters there at once.
+- **Given** snow naming four prints, **when** the player steps left onto
+  it, **then** the left one shows.
+
+Tests: `tests/particles/ground_particles_test.gd::test_a_step_onto_a_puddle_shows_its_particle_at_once_on_the_cell_it_goes_to`,
+`tests/particles/ground_particles_test.gd::test_a_ground_naming_none_shows_none`,
+`tests/particles/ground_particles_test.gd::test_of_four_names_the_one_of_the_way_the_walker_faces_shows`,
+`tests/particles/ground_particles_test.gd::test_a_follower_stepping_onto_a_puddle_shows_it_on_its_cell`
+
+Why: the reference ties each particle to a system tag in its code; the
+engine reads it from the tile, so a game names its own. Chosen 15/12/2026.
+
+### SCR-079 A print needs a walker leaving prints, water a swimmer; a walker hidden or with its ground particles off shows none
+
+- **Given** snow whose particle is a print (`step_print`), **when** a walker
+  whose `prints` is off steps onto it, **then** none shows; a puddle still
+  splashes.
+- **Given** water naming a ripple, **when** a walker that does not swim is
+  put on it, **then** none shows; a swimmer stepping onto it shows it.
+- **Given** a walker whose `ground_particles` is off, or a follower waiting
+  hidden, **then** none shows.
+
+Tests: `tests/particles/ground_particles_test.gd::test_a_print_is_left_only_by_a_walker_whose_prints_are_on`,
+`tests/particles/ground_particles_test.gd::test_on_water_only_a_swimmer_shows_them`,
+`tests/particles/ground_particles_test.gd::test_a_walker_whose_ground_particles_are_off_shows_none`,
+`tests/particles/ground_particles_test.gd::test_a_follower_stepping_onto_a_puddle_shows_it_on_its_cell`
+
+Why: the reference's pond splashes only under a surfer, its sand keeps no
+print of a bike; on water the engine asks a swimmer of any walker, and a
+bike turns the player's `prints` off.
+
+### SCR-080 A walker put on a cell shows its particle already there, silent
+
+Put there at once (`place_at()`, the traveller arriving), or standing on
+a map shown: the particle starts at its `stay`, with no sound; put there
+again, it keeps the one it shows.
+
+- **Given** a puddle, **when** the player is put on it twice, **then** one
+  `puddle` shows, from its `stay`, and no sound plays.
+- **Given** a map shown with two walkers on puddles, **then** each shows
+  its puddle already there.
+
+Tests: `tests/particles/ground_particles_test.gd::test_a_walker_put_on_a_cell_shows_its_particle_already_there_silent`,
+`tests/particles/ground_particles_test.gd::test_the_traveller_arriving_shows_the_particle_of_its_cell_already_there`,
+`tests/particles/ground_particles_test.gd::test_a_map_shown_shows_the_particles_of_its_walkers_cells_already_there`
+
+Why: the reference starts its particles at their `stay` while it warps
+the player; the engine does so for any walker put somewhere and for those
+of a map shown, so a character standing in a puddle is in it. Chosen
+15/12/2026.
+
+### SCR-081 A jump's landing shows the movement config's dust, or its cell's own
+
+- **Given** the movement config's `landing_particle` `dust`, **when** the
+  player jumps a ledge onto a puddle, **then** the puddle shows as the jump
+  starts, and `dust` as it lands.
+- **Given** water whose `landing_particle` is `water_dust` and no dust in
+  the config, **when** a swimmer jumps onto it, then off it, **then**
+  `water_dust` shows once.
+
+Tests: `tests/particles/ground_particles_test.gd::test_a_jump_shows_the_particle_of_its_landing_cell_then_the_landing_dust`,
+`tests/particles/ground_particles_test.gd::test_a_landing_shows_its_cells_own_particle_and_none_with_no_dust`
+
+### SCR-082 A ground's own particles are found before the plain ones
+
+A tile's `particles` names a set: there, a particle is looked for in
+`res://particles/<set>/` first, then in the default set, then as itself.
+The default set is the `particles` config's: the number its story value
+`set_value` holds, above 0, put into `set_format`. Particles live with
+their map, so a battle, over the map, leaves them as they were.
+
+- **Given** a marsh's puddle naming the set `mud`, **when** the player
+  steps onto it, **then** `mud/puddle` shows, not `puddle`.
+- **Given** `set_value` `variable_9`, `set_format` `terrain_%d` and the
+  variable at 2, **when** the player is put on a puddle naming no set,
+  **then** `terrain_2/puddle` shows; at 3, with no such set, `puddle`;
+  at 0, no default set.
+
+Tests: `tests/particles/ground_particles_test.gd::test_a_ground_s_own_set_wins_then_the_default_set_then_the_plain_one`
 
 ### SCR-016 A character's sheet is animated cell by cell, then rests on its last
 
@@ -484,14 +574,49 @@ Tests: `tests/studio/maps_data_test.gd::test_the_pictures_and_sounds_events_use_
 
 ### SCR-040 In a Studio project, its particles are written with their pictures and sounds
 
-What the engine does not take is reported.
+Those of terrain N go in the set `terrain_N`. What the engine does not
+take is reported.
 
 - **Given** Studio's particles, **when** they are imported, **then** each
   named one is the engine's, with its picture and sound.
 
 Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/particles_test.gd::test_what_the_engine_does_not_take_is_reported`,
-`tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`
+`tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`,
+`tests/studio/particles_test.gd::test_a_terrain_s_particles_are_written_in_its_set`
+
+### SCR-083 In a Studio project, its ground tags show the reference's particles, and `[particle=off]` none
+
+Grass, tall grass, sand (by way, a print), snow (by way, shown on a bike
+too), wet sand, a puddle, the pond,
+a waterfall, a whirlpool (by way) name their particle, Studio's numbered
+grass particles 1 and 2 written as `grass` and `tall_grass`; a jump lands in `water_dust` on the pond, the sea and the
+rapids, else in `dust`; a terrain tag names its set, `terrain_N`. An event
+named with `[particle=off]` or `[sprite=off]` shows none. Variable 9
+names the default set, `terrain_N`.
+
+- **Given** Studio's tags, **when** imported, **then** the puddle's tile
+  names `puddle`, the sand's names `sand_d` to `sand_u` as a print, the
+  sea's lands in `water_dust`, and a cell of terrain tag 3 names the set
+  `terrain_3`; every tag but none decides its ground's particles, so a
+  bridge over the pond shows none.
+- **Given** Studio's particle 1, **when** imported, **then** it is
+  `grass.tres`; a numbered one it does not name is reported.
+- **Given** a particle's `set_z` -1, **when** imported, **then** its
+  `z_index` is -2: under Studio's ground tiles, at -1, as the reference's
+  under its own.
+- **Given** an event `[particle=off] Froslass`, **when** imported,
+  **then** its `ground_particles` is off.
+- **Given** variable 9 at 1, **when** the Studio layer is installed,
+  **then** the default set is `terrain_1`.
+
+Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set`,
+`tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`,
+`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
+`tests/studio/events_test.gd::test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground`,
+`tests/studio/particles_test.gd::test_the_grass_s_numbered_particles_are_written_by_its_tags_names`,
+`tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
+`tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`
 
 ## Studio's script words
 

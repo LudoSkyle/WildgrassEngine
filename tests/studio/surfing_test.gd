@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 # Studio's surfing (feature 36): its events as the ride config's, the
-# rides' music.
+# rides' music; variable 9, the default set of particles.
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -24,6 +24,12 @@ func after_test() -> void:
 	EngineWords.reset()
 	_world.root.free()
 	_world.cleanup()
+
+
+func test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none() -> void:
+	_studio = StudioProject.install(_world)
+	_world.story.set_value(&"variable_9", 1)
+	assert_str(_world.particles.default_set()).is_equal("terrain_1")
 
 
 func test_studio_s_surfing_events_are_the_ride_config_s() -> void:

@@ -14,6 +14,7 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, 
 const EDGE_PROBE := 2.0
 ## Tile data that hides the data of the tiles below.
 const COVERS := &"covers"
+const DECIDES := &"decides"
 
 var _log: _Log
 var _config: _ConfigRegistry
@@ -185,9 +186,10 @@ func level_after(cell: Vector2i, direction: Vector2i, level := 0) -> int:
 
 
 ## The tile data `data_name` of `cell`: the first tile from the top that sets
-## it (a value other than its type's default) decides; a tile that sets
-## `covers` hides the tiles below. Unset: the type's default, or null if no
-## TileSet of the cell has that data.
+## it (a value other than its type's default, or its name in the tile's
+## `decides`) decides; a tile that sets `covers` hides the tiles below.
+## Unset: the type's default, or null if no TileSet of the cell has that
+## data.
 func data(cell: Vector2i, data_name: StringName) -> Variant:
 	var known: Dictionary = _data.get_or_add(data_name, {})
 	if known.has(cell):
@@ -248,20 +250,31 @@ func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
 			continue
 		var index := _data_index_of(layer.tile_set, data_name)
 		if index != -1:
-			var default: Variant = type_convert(
-				null, layer.tile_set.get_custom_data_layer_type(index)
-			)
+			var type := layer.tile_set.get_custom_data_layer_type(index)
+			# Null turned into a String is "<null>", not the empty text an
+			# unset tile answers.
+			var default: Variant = "" if type == TYPE_STRING else type_convert(null, type)
 			if not known:
 				known = true
 				fallback = default
 			var value: Variant = tile.get_custom_data_by_layer_id(index)
-			if value != default:
+			if value != default or _decides(layer.tile_set, tile, data_name):
 				return value
 		if _data_index_of(layer.tile_set, COVERS) != -1:
 			var covers: Variant = tile.get_custom_data(COVERS)
 			if covers is bool and covers:
 				break
 	return fallback
+
+
+## Whether `tile` answers for `data_name` even at its default: its name in
+## the tile's `decides`.
+func _decides(tile_set: TileSet, tile: TileData, data_name: StringName) -> bool:
+	var index := _data_index_of(tile_set, DECIDES)
+	if index == -1:
+		return false
+	var names: Variant = tile.get_custom_data_by_layer_id(index)
+	return names is PackedStringArray and String(data_name) in names
 
 
 func _covered(map: WgMap, point: Vector2, layer_number: int) -> bool:

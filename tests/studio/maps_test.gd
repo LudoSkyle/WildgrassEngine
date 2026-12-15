@@ -739,6 +739,53 @@ func test_on_the_ground_a_walker_goes_under_the_deck_where_the_ground_lets_it() 
 	assert_bool(tiles.can_step(Vector2i(2, 1), Vector2i.LEFT, 0)).is_false()
 
 
+func test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set() -> void:
+	_world.import_map()
+	var tags := _tags(_importer.tile_set())
+	var steps := {}
+	var landings := {}
+	var prints := []
+	for tag: int in [386, 387, 399, 403, 445, 405, 393, 389, 390, 398, 407]:
+		var data := _tag_data(tags, tag)
+		steps[tag] = Array(data.get_custom_data("step_particle"))
+		landings[tag] = data.get_custom_data("landing_particle")
+		if data.get_custom_data("step_print"):
+			prints.append(tag)
+	assert_dict(steps).is_equal(
+		{
+			389: ["grass"],
+			390: ["tall_grass"],
+			398: ["sand_d", "sand_l", "sand_r", "sand_u"],
+			407: ["snow_d", "snow_l", "snow_r", "snow_u"],
+			386: ["wetsand"],
+			387: ["waterfall"],
+			399: ["pond"],
+			403: ["puddle"],
+			445: ["whirlpool_d", "whirlpool_l", "whirlpool_r", "whirlpool_u"],
+			405: [],
+			393: []
+		}
+	)
+	# The sand's prints are left only by a walker leaving prints.
+	assert_array(prints).is_equal([398])
+	# A jump lands in water on the reference's water tags.
+	(
+		assert_array([landings[399], landings[405], landings[393], landings[387], landings[389]])
+		. is_equal(["water_dust", "water_dust", "water_dust", "", ""])
+	)
+	assert_str(_world.tiles.data(Vector2i(2, 2), &"particles")).is_equal("terrain_3")
+	# Every tag but none decides them, its own unset over a lower tag's.
+	(
+		assert_array(
+			[
+				Array(_tag_data(tags, 405).get_custom_data("decides")),
+				Array(_tag_data(tags, 384).get_custom_data("decides"))
+			]
+		)
+		. is_equal([["step_particle", "step_print", "landing_particle"], []])
+	)
+
+
 func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() -> void:
 	_world.import_map()
 	var tile_set := _importer.tile_set()
@@ -749,6 +796,8 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("current"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("no_bike"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("hole"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("step_particle"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("particles"))
 	_importer.save_tile_set()
 	var again := StudioMaps.new(_data, _world.sandbox.root + "maps")
 	var reloaded := again.tile_set()
@@ -776,6 +825,21 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 			]
 		)
 		. is_equal([true, "waterfall", Vector2i.RIGHT, true, true])
+	)
+	# The ground's particles, and the terrain tags' sets (feature 22, step 6).
+	assert_array(_tag_data(tags, 403).get_custom_data("step_particle")).is_equal(["puddle"])
+	var terrains := (
+		reloaded.get_source(again.tile_set().get_meta(&"studio_sources")["terrain_tag.tsx"])
+		as TileSetAtlasSource
+	)
+	var columns := terrains.get_atlas_grid_size().x
+	(
+		assert_str(
+			terrains.get_tile_data(Vector2i(3 % columns, 3 / columns), 0).get_custom_data(
+				"particles"
+			)
+		)
+		. is_equal("terrain_3")
 	)
 
 

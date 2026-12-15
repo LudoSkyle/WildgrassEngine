@@ -2,13 +2,19 @@
 ## a `WgParticle` says, tick by tick, at RPG Maker's 60 a second, drawn on a
 ## character's cell among the walkers. `show()` starts one; it enters, stays
 ## while its character stays on that cell, then leaves; a state over that
-## does not loop ends it. Gone with its map; not saved.
+## does not loop ends it. Gone with its map; not saved. A ground may have
+## its own particles: those of the set its tile data `particles` names
+## (`res://particles/<set>/<id>.tres`) win there, as a marsh's muddy
+## puddles; the ground's particles show by themselves (`ground_particles.gd`).
 class_name WgParticlesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _GroundParticles := preload("res://addons/wildgrass/particles/ground_particles.gd")
 
 ## A tick: RPG Maker's 60 a second.
 const TICK := 1.0 / 60.0
@@ -20,6 +26,7 @@ const ORDER: Array[String] = [
 	"place",
 	"angle",
 	"z",
+	"z_index",
 	"offset_y",
 	"offset_x",
 	"opacity",
@@ -37,6 +44,8 @@ class Shown:
 	extends RefCounted
 	var walker: WgWalker
 	var particle: WgParticle
+	## The id it was shown by; empty if shown as a `WgParticle`.
+	var id := &""
 	var options: Dictionary
 	## Holds it among the walkers, at the depth it sorts at.
 	var node: Node2D
@@ -48,6 +57,8 @@ class Shown:
 	var wait := 0
 	var place: StringName = &"center"
 	var z := 0.0
+	## The canvas depth an action set, in place of its character's; null: none.
+	var z_index: Variant = null
 	## Its foot in its picture, and the offset an action set.
 	var foot := Vector2.ZERO
 	var offset := Vector2.ZERO
@@ -57,31 +68,57 @@ class Shown:
 var log: _Log
 ## Plays the particles' sounds; set once the audio service exists.
 var audio: WgAudioService
+## Reads the story value naming the default set; set as the services are built.
+var story: WgStoryService
 ## Every particle shown, oldest first.
 var shown: Array[Shown] = []
 
 var _paths: _Paths
 var _walkers: _Walkers
-var _loaded: Dictionary[StringName, WgParticle] = {}
+var _config: _ConfigRegistry
+var _ground: _GroundParticles
+## Each particle by its id, or `<set>/<id>`, loaded once; null: none.
+var _loaded: Dictionary[String, WgParticle] = {}
 var _time := 0.0
 
 
-func _init(paths: _Paths, logger: _Log, walkers: _Walkers) -> void:
+func _init(
+	paths: _Paths, logger: _Log, walkers: _Walkers, hooks: _Hooks, config_registry: _ConfigRegistry
+) -> void:
 	_paths = paths
 	log = logger
+	_config = config_registry
 	_walkers = walkers
+	_ground = _GroundParticles.new(self, hooks, walkers)
 
 
-## The particle `id` (`res://particles/<id>.tres`), loaded once; null,
-## reported, if missing.
-func particle(id: StringName) -> WgParticle:
-	if not _loaded.has(id):
-		var path := _paths.resolve(&"particles", "%s.tres" % id)
-		var found: WgParticle = load(path) as WgParticle if ResourceLoader.exists(path) else null
-		if found == null:
-			log.error(&"particles", "no particle '%s' (%s)" % [id, path])
-		_loaded[id] = found
-	return _loaded[id]
+## The particle `id`: the set `set_name`'s if it has one
+## (`res://particles/<set>/<id>.tres`), else `default_set()`'s, else the plain
+## one (`res://particles/<id>.tres`); each loaded once. Null, reported, if
+## none.
+func particle(id: StringName, set_name := "") -> WgParticle:
+	for named: String in [set_name, default_set()]:
+		if not named.is_empty():
+			var found := _load("%s/%s" % [named, id])
+			if found != null:
+				return found
+	var key := String(id)
+	if not _loaded.has(key):
+		_load(key)
+		if _loaded[key] == null:
+			log.error(
+				&"particles",
+				"no particle '%s' (%s)" % [id, _paths.resolve(&"particles", key + ".tres")]
+			)
+	return _loaded[key]
+
+
+## The set read where the ground names none, or lacks the particle: the
+## `particles` config's, from its story value; empty: none.
+func default_set() -> String:
+	var settings := _config.get_config(&"particles") as WgParticlesConfig
+	var number: Variant = story.value(StringName(settings.set_value))
+	return settings.set_format % number if number is int and number > 0 else ""
 
 
 ## Shows `what` (a `WgParticle`, or its id) on `walker`'s cell, its first
@@ -92,7 +129,14 @@ func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
 	var made := (
 		what as WgParticle
 		if what is WgParticle
-		else (particle(StringName(str(what))) if what != null else null)
+		else (
+			particle(
+				StringName(str(what)),
+				_set_at(walker.destination if walker != null else Vector2i.ZERO)
+			)
+			if what != null
+			else null
+		)
 	)
 	if (
 		made == null
@@ -106,6 +150,7 @@ func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
 	var item := Shown.new()
 	item.walker = walker
 	item.particle = made
+	item.id = StringName(str(what)) if not what is WgParticle else &""
 	item.options = options
 	item.cell = walker.destination
 	item.state = StringName(str(options.get("state", &"enter")))
@@ -211,6 +256,8 @@ func _do(item: Shown, action: Dictionary) -> void:
 				item.sprite.rotation_degrees = -float(value)
 			"z":
 				item.z = float(value)
+			"z_index":
+				item.z_index = int(value)
 			"offset_y":
 				item.offset.y = float(value) + float(item.options.get("offset_y", 0))
 			"offset_x":
@@ -247,7 +294,7 @@ func _show_chara(item: Shown) -> void:
 
 
 ## Where it shows: its foot on its place, sorted among the walkers at its
-## character's depth and `z` lower.
+## character's depth (or the `z_index` an action set) and `z` lower.
 func _place(item: Shown) -> void:
 	var tiles := _walkers.tiles
 	var half := float(_walkers.maps.tile_size()) / 2.0
@@ -267,7 +314,7 @@ func _place(item: Shown) -> void:
 		):
 			z = -1.0
 		sort_y = center.y + z
-	item.node.z_index = item.walker.z_index
+	item.node.z_index = item.walker.z_index if item.z_index == null else int(item.z_index)
 	item.node.global_position = Vector2(anchor.x, sort_y)
 	item.sprite.position = anchor - item.node.global_position
 	item.sprite.offset = -(item.foot + item.offset)
@@ -285,6 +332,21 @@ func _play(sound: Variant) -> void:
 		)
 	else:
 		audio.effect(StringName(str(sound)))
+
+
+## The particle `key` (an id, or `<set>/<id>`), loaded once; null if none.
+func _load(key: String) -> WgParticle:
+	if not _loaded.has(key):
+		var full := _paths.resolve(&"particles", key + ".tres")
+		_loaded[key] = load(full) as WgParticle if ResourceLoader.exists(full) else null
+	return _loaded[key]
+
+
+## The set of particles the ground at `cell` names (tile data `particles`);
+## empty if none.
+func _set_at(cell: Vector2i) -> String:
+	var named: Variant = _walkers.tiles.data(cell, &"particles") if _walkers.tiles != null else null
+	return named if named is String else ""
 
 
 func _end(item: Shown) -> void:
