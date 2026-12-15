@@ -2083,8 +2083,8 @@ Tests: `tests/battle/graveyard_screen_test.gd::test_the_graveyard_parades_the_fi
 `tests/studio/graveyard_look_test.gd::test_studio_s_graveyard_draws_the_hall_of_fame_s_background_and_windows`
 
 Why: the reference shows the graveyard only inside its Hall of Fame,
-which the engine has not; a script shows it alone, chosen by Ludovic,
-2026-12-15.
+which the engine has not; a script shows it alone, so a game opens it
+where it wants (a Hall of Fame later).
 
 ### BTL-132 A wild encounter of three starts a triple; a horde fights three at a time, a fallen one's place taken by the next
 
