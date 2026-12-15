@@ -190,6 +190,8 @@ The `nuzlocke` config (`WgNuzlockeConfig`, `config/nuzlocke.json`) turns it on b
 
 The zone is the last one entered that shows its banner, so a house without one keeps its town's. The locks and the graveyard are saved with the game.
 
+The graveyard keeps the first buried first, each battle's in the party's order. The screen `graveyard` (`WgGraveyardScreen`) parades them as the reference's Hall of Fame does: on a black background, each one's front picture in grey under a window "In memory of: {name}" (`wg.graveyard.memory` before the name), sliding in from the right in 1 second, staying 2, sliding out to the left as the next comes; the last one gone, a second, and it closes by itself, keys waiting meanwhile. A script shows it with `await show_graveyard()`, code with `Wildgrass.screens.open(&"graveyard")`; with the mode off or nobody buried it closes at once. Its steps and places are the screen's exports (`slide`, `stay`, `last_stay`, `picture_y`, `picture_right`…). The engine's scene draws a plain window; Studio's look (`wildgrass/screens/graveyard` set to `res://addons/wildgrass/studio/look/studio_graveyard_screen.tscn`) draws the Hall of Fame's `hall_of_fame/black_background` and `hall_of_fame/text_window`.
+
 | Field | Default | |
 |---|---|---|
 | `on_flag` | `""` | the story flag turning the mode on; empty: never |

@@ -60,7 +60,8 @@ func _fought(own: Array, kind := &"wild", caught := false) -> WgBattle:
 	return made
 
 
-func test_the_knocked_out_leave_the_party_for_the_graveyard_their_items_in_the_bag() -> void:
+func test_the_knocked_out_leave_the_party_for_the_graveyard_after_those_before_items_in_the_bag(
+) -> void:
 	var fallen := _world.make(&"flamon", [&"tackle"], 5)
 	fallen.hp = 0
 	fallen.held_item = &"potion"
@@ -77,6 +78,12 @@ func test_the_knocked_out_leave_the_party_for_the_graveyard_their_items_in_the_b
 	assert_array(_nuzlocke.graveyard).is_equal([fallen, last])
 	assert_str(fallen.held_item).is_empty()
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
+	# A later battle's buried come after, the first buried first.
+	var later := _world.make(&"plainmon", [&"tackle"], 5)
+	later.hp = 0
+	_world.add_party([later])
+	_nuzlocke.after(_fought(_world.party.all()))
+	assert_array(_nuzlocke.graveyard).is_equal([fallen, last, later])
 
 
 func test_off_the_mode_buries_none_locks_nothing_changes_no_battle() -> void:

@@ -17,7 +17,8 @@ var party: WgPartyService
 var bag: WgBagService
 var pokedex: WgPokedexService
 var maker: WgPokemonService
-## The Pokémon the mode took from the party, in the order they fell; saved.
+## The Pokémon the mode took from the party, the first buried first, each
+## battle's in the party's order; saved.
 var graveyard: Array[WgPokemon] = []
 
 var _config: _ConfigRegistry
@@ -78,10 +79,12 @@ func after(battle: WgBattle) -> void:
 
 
 ## Each knocked out Pokémon of the party leaves it for the graveyard, its
-## held item back in the bag.
+## held item back in the bag: after those buried before, in the party's
+## order, as the reference's.
 func _bury() -> void:
 	if party == null:
 		return
+	var at := graveyard.size()
 	for index in range(party.size() - 1, -1, -1):
 		var pokemon := party.at(index)
 		if pokemon.is_egg() or pokemon.hp > 0:
@@ -89,7 +92,7 @@ func _bury() -> void:
 		if not pokemon.held_item.is_empty() and bag != null:
 			bag.add(pokemon.held_item)
 		pokemon.held_item = &""
-		graveyard.insert(0, party.remove(index))
+		graveyard.insert(at, party.remove(index))
 
 
 ## Locks the zone after a wild battle, unless locked already; with the
