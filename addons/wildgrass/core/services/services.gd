@@ -170,6 +170,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.texts = texts
 	events.party = party
 	events.quests = quests
+	events.pokedex = pokedex
 	events.pokemon = pokemon
 	events.trainer = trainer
 	events.species = species

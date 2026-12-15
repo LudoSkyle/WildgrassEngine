@@ -3,15 +3,22 @@
 ## shows it over the screen (`last_item`), the box hidden and the player's
 ## bars seen; Confirm or the key again uses it, Cancel takes it away. None
 ## kept, none left in the bag or no panel: the buzzer. It fades in and out
-## in `FADE` seconds, the keys waiting for it. Each takes the screen.
+## in `FADE` seconds, the keys waiting for it. In a triple, the key is
+## the reference's Shift instead: no panel; the one choosing, at a side
+## place, goes to the middle (`WgBattleChoice.shift()`), the decision sound
+## first; nothing at the middle, nothing more if it cannot move. Each takes
+## the screen.
 extends RefCounted
 
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
+const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 
 ## The reference's fade, in and out.
 const FADE := 0.1
 ## What the menu picks to use it.
 const PICKED := 4
+## What the menu picks to shift, in a triple.
+const SHIFTED := 5
 
 
 ## The keys on the menu or while the item shows; true if it took `event`.
@@ -33,7 +40,10 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> bool:
 		return true
 	if not _key(screen, event):
 		return false
-	_open(screen)
+	if screen.battle.places() == 3:
+		_shift(screen)
+	else:
+		_open(screen)
 	return true
 
 
@@ -65,6 +75,15 @@ static func _open(screen: WgBattleScreen) -> void:
 	screen.phase = &"last_item"
 	_ScreenBars.own(screen, true)
 	screen._sound(&"confirm")
+
+
+static func _shift(screen: WgBattleScreen) -> void:
+	var own := screen._choosing
+	if own == null or own.position == _BattleShift.MIDDLE:
+		return
+	screen._sound(&"confirm")
+	if _BattleShift.can_shift(screen.battle, own):
+		screen.picked.emit(SHIFTED)
 
 
 static func _close(screen: WgBattleScreen) -> void:

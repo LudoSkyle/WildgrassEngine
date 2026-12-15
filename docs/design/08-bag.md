@@ -6,9 +6,3 @@ The rest is built and stated in [the spec](../spec/bag.md); the original design 
 
 A mark on the items registered, in the bag's list, and the look of the
 shortcuts screen: with Studio's bag.
-
-## A cursor back at the top when a pocket turns
-
-Mirage's bag: turning to a pocket puts the cursor on its first line, where
-the engine (as the reference) keeps each pocket's cursor. With Mirage's bag
-screen.

@@ -345,18 +345,19 @@ See PKM-092 and STU-061.
 ### BAG-026 Every pocket shows, an empty one too; the cursor and the pockets go round
 
 Each item with its count, one not consumed without. Up and down wrap
-through a last Cancel line; left and right turn the pockets, wrapping;
-each pocket keeps its cursor while open. The screen follows the bag. A
-config without pockets is logged, and the screen closes.
+through a last Cancel line; left and right turn the pockets, wrapping, the
+cursor on the first line of the pocket turned to. The screen follows the
+bag. A config without pockets is logged, and the screen closes.
 
 - **Given** 3 Potions and an Antidote, **when** the bag opens, **then**
   "Potion ×3", "Antidote ×1"; down twice is the Cancel line, details empty;
   down again, the Potion.
 - **Given** the cursor on the Antidote, **when** the pockets are turned
-  round, **then** Key Items shows "Bell" with no count, Berries nothing but
-  Cancel, and Medicine is back on the Antidote.
+  round, **then** Key Items shows "Bell" with no count, on it; from its
+  Cancel line, Berries shows nothing but Cancel, back to Key Items on the
+  Bell, and round to Medicine on the Potion.
 
-Tests: `tests/bag/bag_screen_test.gd::test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping_its_cursor`,
+Tests: `tests/bag/bag_screen_test.gd::test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_the_cursor_at_the_top`,
 `tests/bag/bag_screen_test.gd::test_an_empty_pocket_has_its_cancel_line_alone`,
 `tests/bag/bag_screen_test.gd::test_it_follows_the_bag_while_open`,
 `tests/bag/bag_screen_test.gd::test_a_bag_with_no_pocket_is_logged_and_shows_nothing`

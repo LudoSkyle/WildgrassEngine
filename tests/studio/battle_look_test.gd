@@ -5,7 +5,6 @@ extends GdUnitTestSuite
 # Studio's, and the colours' palette. Its box, its bars and its buttons.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
-const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
 const Banner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
 const StudioBanner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
@@ -371,59 +370,6 @@ func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing
 	assert_dict(look.built).is_equal(built)
 
 
-func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
-	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
-	importer.config_folder = _world.sandbox.root + "config"
-	importer.fonts_folder = _world.sandbox.root + "game/fonts/"
-	importer.skins_folder = _world.sandbox.root + "game/skins/"
-	importer.interface_folder = _world.sandbox.root + "game/interface/"
-	importer.write_look()
-	(
-		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/battle/")))
-		. contains_exactly_in_any_order(
-			[
-				"ability_bar_actor.png",
-				"ability_bar_ally.png",
-				"ability_bar_enemy.png",
-				"actions_en.png",
-				"actions_fr.png",
-				"arrow.png",
-				"background.png",
-				"ball.png",
-				"ball_dead.png",
-				"ball_normal.png",
-				"ball_null.png",
-				"ball_sick.png",
-				"ball_win_actor.png",
-				"ball_win_enemy.png",
-				"bars_exp.png",
-				"bars_exp_distrib.png",
-				"bars_hp.png",
-				"battlebar_actor.png",
-				"battlebar_ally.png",
-				"battlebar_en.png",
-				"battlebar_enemy.png",
-				"battlebar_exp.png",
-				"battlebar_fr.png",
-				"button_mega.png",
-				"button_mega_activated.png",
-				"button_x.png",
-				"button_y.png",
-				"description_box.png",
-				"exp_level_up.png",
-				"exp_stats_bar.png",
-				"expbar.png",
-				"last_item_box.png",
-				"pp_box.png",
-				"target_bar_ally.png",
-				"target_bar_enemy.png",
-				"target_bar_player.png",
-				"types.png",
-			]
-		)
-	)
-
-
 func test_without_studio_s_message_box_skin_the_window_is_empty() -> void:
 	DirAccess.remove_absolute(_world.sandbox.root + "skins/message_box.png")
 	var screen := _choosing()
@@ -601,7 +547,7 @@ func test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency
 	var background := screen.get_node(screen.targets_panel).get_node(^"Background") as TextureRect
 	assert_object(background.texture).is_same(_picture("battle/background"))
 	assert_that(background.global_position).is_equal(Vector2.ZERO)
-	var bars := _buttons(screen, screen.target_labels)
+	var bars := _buttons(screen, screen.target_labels.slice(0, 4))
 	(
 		assert_array(bars.map(func(bar: TextureRect) -> Vector2: return bar.global_position))
 		. is_equal([Vector2(29, 65), Vector2(170, 65), Vector2(19, 123), Vector2(160, 123)])

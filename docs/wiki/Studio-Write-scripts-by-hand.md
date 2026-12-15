@@ -128,6 +128,10 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `bag.add_item(id, count := 1)`, `bag.remove_item(id, count := 999)` | silently; 999 takes them all |
 | `bag.contain_item(id, quantity := 1)`, `bag.has_item(id, quantity := 1)`, `bag.item_quantity(id)`, `bag.item_id(id)` | what the bag holds; an item's id from Studio's number |
 | `bag.locked` | the menu's Bag hidden while true |
+| `pokedex.mark_seen(id, form := 0, forced := false)` | a species seen; unless forced, only while switch 100 is on and for a species of the Pokédex shown (any with switch 99) |
+| `pokedex.variant`, `pokedex.seen_variants`, `pokedex.delete_seen_variant(id)` | the Pokédex shown (set it to show and give one), the player's, one taken |
+| `pokedex.creature_caught(id, form := -1)` | whether that species was caught; with a form, that form |
+| `pokedex.pokemon_seen()` | the species seen, in every Pokédex |
 | `init_berry(map_id, event_id, berry, stage := 4)`, `plant_berry(event_id, berry)`, `take_berries(event_id := 0)` | a berry tree set, planted, picked |
 | `berry_here(event_id := 0)`, `berry_stage(event_id := 0)`, `berry_number(event_id := 0)`, `berry_tag(event_id := 0)`, `choose_berry()` | what grows there; the bag opened on its berries (-1: none chosen) |
 
@@ -244,7 +248,7 @@ func on_begin(battle: WgBattle) -> void:
 | `gv[26]`, `$game_variables[26]`; `gv[26] = 3` | `gv(26)`; `set_gv(26, 3)` |
 | `gs[12]`, `$game_switches[12]`; `gs[12] = true` | `gs(12)`; `set_gs(12, true)` |
 | `<module>::Var::TMP5`, `<module>::Sw::Gender`, `<module>::SystemTags::TGrass` | `Var.TMP5`, `Sw.Gender`, `SystemTags.TGrass` |
-| `$game_player`, `$bag`, `$actors`, `$quests`, `$user_data`, `$scene`, `$game_system`, `$trainer`, `$game_temp` | `gp`, `bag`, `actors`, `quests`, `user_data`, `scene`, `game_system`, `game_trainer`, `game_temp` |
+| `$game_player`, `$bag`, `$pokedex`, `$actors`, `$quests`, `$user_data`, `$scene`, `$game_system`, `$trainer`, `$game_temp` | `gp`, `bag`, `pokedex`, `actors`, `quests`, `user_data`, `scene`, `game_system`, `game_trainer`, `game_temp` |
 | `open_shop(…)`, `pokemon_shop_open(…)`, `add_limited_shop(…)`, `PFM.game_state.shop.refill_pokemon_shop(…)`, `GamePlay::Bag.new(:shop).main` | `await shop.open_shop(…)`, `await shop.pokemon_shop_open(…)`, `shop.add_limited_shop(…)`, `shop.refill_pokemon_shop(…)`, `await shop.sell_items()` |
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
