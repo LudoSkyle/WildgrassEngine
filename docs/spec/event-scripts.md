@@ -517,6 +517,121 @@ Tests: `tests/studio/script_context_quests_test.gd::test_a_quest_is_started_its_
 `tests/studio/script_context_quests_test.gd::test_a_quest_fails_and_an_objective_of_another_quest_or_none_is_refused`,
 `tests/studio/script_context_quests_test.gd::test_a_number_no_quest_has_is_logged`
 
+## The quest book
+
+The screen `quests`, opened by Studio's `quest_book` (STU-170). The
+engine's look is in Godot's theme.
+
+### SCR-087 Each state lists its quests in the order they came to it
+
+Active quests in the order started, a failed one started again last;
+finished and failed ones in the order they ended. The order is saved. A
+save made before it was kept lists its quests as saved, in the order
+started; a quest the game no longer knows is not listed.
+
+- **Given** `cave`, `bell`, `lake`, `ruins` started, then `lake` finished,
+  `bell` failed, `cave` finished, `ruins` failed, **when** they are listed,
+  **then** finished: `lake`, `cave`; failed: `bell`, `ruins`; started
+  again, `ruins` then `bell` are active.
+
+Tests: `tests/story/quests_test.gd::test_each_state_lists_its_quests_in_the_order_they_came_to_it`,
+`tests/story/quests_test.gd::test_an_older_save_lists_its_quests_as_saved_and_one_no_longer_known_not_at_all`
+
+### SCR-088 The book shows four categories, main, side, finished, failed, never round
+
+Left and right go from one to the next, quietly; past the first or the
+last, nothing. The main and side quests are the active ones, as each
+quest says.
+
+- **Given** a main and a side quest, **when** right is pressed four
+  times, **then** the book shows "Side Quests", "Completed", "Failed
+  Quests", and stays there.
+
+Tests: `tests/story/quest_book_screen_test.gd::test_the_quests_are_listed_by_category_in_the_order_they_came_to_it`,
+`tests/story/quest_book_screen_test.gd::test_left_and_right_go_through_the_categories_never_round_quietly`
+
+### SCR-089 The quest chosen is always first, the list running under it
+
+Up and down move the list a quest, quietly, stopping at its ends; held,
+they go again. Each category keeps its place. The bar shows with more
+than one quest. A category without quests shows none, and confirm does
+nothing there.
+
+- **Given** nine quests, **when** down is pressed, **then** the second is
+  first and chosen, the list showing seven from it.
+
+Tests: `tests/story/quest_book_screen_test.gd::test_up_and_down_move_the_list_under_the_quest_chosen_stopping_at_its_ends`,
+`tests/story/quest_book_screen_test.gd::test_a_category_without_quests_shows_none_and_unfolds_nothing`,
+`tests/story/quest_book_screen_test.gd::test_up_and_down_go_again_while_held_only_folded`
+
+### SCR-090 Confirm unfolds the quest chosen; the view key turns its parts; cancel folds, then closes
+
+The parts are its description, its earnings and its goals, in that
+order, round; the view key names the next. The part shown stays for the
+next unfolding. Cancel folds the quest quietly; folded, it closes the book
+with the `cancel` sound, the only key that sounds, as the reference. While
+a look animates, keys are taken and do nothing.
+
+- **Given** a quest unfolded on its description, **when** the view key is
+  pressed, **then** its earnings show, the key named "Goals".
+
+Tests: `tests/story/quest_book_screen_test.gd::test_confirm_unfolds_the_view_key_turns_its_parts_cancel_folds_then_closes`,
+`tests/story/quest_book_screen_test.gd::test_while_a_look_animates_keys_are_taken_and_do_nothing`
+
+### SCR-091 The goals shown leave the hidden ones out; the next one to do shows under every part
+
+The engine's look marks each goal done (`done_mark`); a look may mark
+none, as the reference's.
+
+- **Given** a goal done, one hidden and one to do, **when** the quest
+  unfolds, **then** two goals show, the first marked, and the one to do
+  under each part.
+
+Tests: `tests/story/quest_book_screen_test.gd::test_the_goals_shown_leave_the_hidden_out_each_done_marked_the_next_under_each_part`
+
+### SCR-092 Each kind of goal says its line, counted at most to its amount
+
+`wg.quests.goal.<kind>`, `_many` for more than one fight, egg found or
+hatched, with `{name}`, `{amount}` and `{found}`; a Pokémon to catch
+says its species (or `wg.quests.any_pokemon`) then each of its
+conditions. A goal's own `text` wins; a character's `name` is said
+instead of its target.
+
+- **Given** five Poké Balls of two found, **when** the goal is said,
+  **then** "Find 2 Poké Ball (2)".
+
+Tests: `tests/story/quest_book_screen_test.gd::test_each_kind_of_goal_says_its_line`
+
+Why: Better than the reference: it writes "Creature" in English for every
+language; the engine's is a key.
+
+### SCR-093 Unfolded, up and down move the goals' lines until the last shows, each arrow while they can go its way
+
+Four lines show at once; unfolded again, from the first.
+
+- **Given** five goals, **when** down is pressed twice, **then** the
+  second to the fifth show, the up arrow only.
+
+Tests: `tests/story/quest_book_screen_test.gd::test_the_goals_lines_move_until_the_last_shows_each_arrow_while_they_can_go_its_way`
+
+Why: Better than the reference: its arrows show from eight goals on,
+though its lines move from five.
+
+### SCR-094 The earnings show their name, icon and count, four a page, turned round past four
+
+Money (`wg.quests.money`, the look's icon), an item, a Pokémon, an egg;
+a kind of the game's shows its name.
+
+- **Given** six earnings, **when** right is pressed on them, **then** the
+  last two show; again, the first four.
+
+Tests: `tests/story/quest_book_screen_test.gd::test_the_earnings_show_their_name_icon_and_count_four_a_page`,
+`tests/story/quest_book_screen_test.gd::test_earnings_filling_their_pages_get_no_empty_page_and_four_do_not_turn`
+
+Why: Better than the reference: it counts one page more than the earnings
+fill when they fill their pages (8, 12…), an empty one; and it writes
+"Money" in English for every language.
+
 ## Studio's events
 
 ### SCR-035 In a Studio project, each event is written with every page, its condition, look and trigger

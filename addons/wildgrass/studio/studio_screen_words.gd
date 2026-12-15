@@ -1,7 +1,7 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
-## (feature 29). The script context
-## extends it, through the moves' words, its own file being full. The
+## (feature 29), the quest book (feature 7). The script context extends
+## it, through the moves' words, its own file being full. The
 ## Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
 
@@ -91,6 +91,29 @@ func skill_learn(index_or_pokemon: Variant, move: StringName) -> bool:
 ## `skill_learn`, by its French name.
 func enseigner_capacite(index_or_pokemon: Variant, move: StringName) -> bool:
 	return await skill_learn(index_or_pokemon, move)
+
+
+## Opens the quest book (`quest_book`, `livre_quetes`, `quest_ui`) and
+## waits until it closes, then two frames, as the reference. Without
+## screens, reported.
+func quest_book() -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the quest book (no screens)")
+		return
+	var screen := screens.open(&"quests", {})
+	if screen != null and not screen.is_closed():
+		await screen.closed
+	wait_after(2.0 / 60.0)
+
+
+func livre_quetes() -> void:
+	await quest_book()
+
+
+func quest_ui() -> void:
+	await quest_book()
 
 
 ## `world_map`, by its French name.

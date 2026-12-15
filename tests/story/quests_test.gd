@@ -242,3 +242,51 @@ func test_a_forgotten_quest_is_as_never_started_and_says_so() -> void:
 	assert_int(_world.quests.progress(&"bell", 0)).is_equal(0)
 	assert_bool(_world.quests.start(&"bell")).is_true()
 	assert_bool(_world.quests.is_done(&"bell", 0)).is_false()
+
+
+func test_each_state_lists_its_quests_in_the_order_they_came_to_it() -> void:
+	var quests := _world.quests
+	for id: StringName in [&"cave", &"lake", &"ruins"]:
+		quests.register(_quest(id, [_objective(&"custom", "1")]))
+	for id: StringName in [&"cave", &"bell", &"lake", &"ruins"]:
+		quests.start(id)
+	quests.complete(&"lake", 0)
+	quests.fail(&"bell")
+	quests.complete(&"cave", 0)
+	quests.fail(&"ruins")
+	assert_array(quests.in_state(WgQuestsService.FINISHED)).is_equal([&"lake", &"cave"])
+	assert_array(quests.in_state(WgQuestsService.FAILED)).is_equal([&"bell", &"ruins"])
+	assert_array(quests.in_state(WgQuestsService.ACTIVE)).is_empty()
+	# Started again: last.
+	quests.start(&"ruins")
+	quests.start(&"bell")
+	assert_array(quests.in_state(WgQuestsService.ACTIVE)).is_equal([&"ruins", &"bell"])
+	# Kept through a save, its keys unsorted as the save writes them.
+	var saved: Variant = JSON.parse_string(JSON.stringify(quests.state(), "", false))
+	quests.reset()
+	quests.restore(saved)
+	assert_array(quests.in_state(WgQuestsService.FINISHED)).is_equal([&"lake", &"cave"])
+	assert_array(quests.in_state(WgQuestsService.ACTIVE)).is_equal([&"ruins", &"bell"])
+
+
+func test_an_older_save_lists_its_quests_as_saved_and_one_no_longer_known_not_at_all() -> void:
+	var quests := _world.quests
+	# Quests a source gives, read only once asked for.
+	quests.add_source(
+		func() -> Array[WgQuest]:
+			return [
+				_quest(&"cave", [_objective(&"custom", "1")]),
+				_quest(&"lake", [_objective(&"custom", "1")])
+			]
+	)
+	var entry := func(state: String) -> Dictionary:
+		return {"state": state, "progress": [1], "revealed": [true], "claimed": false}
+	# Saved before the order was kept: in the order started.
+	var older := {
+		"cave": entry.call("finished"),
+		"gone": entry.call("finished"),
+		"lake": entry.call("finished"),
+	}
+	quests.restore(older)
+	assert_array(quests.in_state(WgQuestsService.FINISHED)).is_equal([&"cave", &"lake"])
+	assert_array(_world.logged).is_empty()

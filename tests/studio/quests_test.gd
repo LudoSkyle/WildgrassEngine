@@ -83,6 +83,12 @@ func before_test() -> void:
 						"textFormatMethodName": "text_hatch_egg",
 						"hiddenByDefault": false
 					},
+					{
+						"objectiveMethodName": "objective_custom",
+						"objectiveMethodArgs": [0, 1],
+						"textFormatMethodName": "text_custom",
+						"hiddenByDefault": false
+					},
 				],
 				"earnings": [],
 			}
@@ -94,6 +100,9 @@ func before_test() -> void:
 			"en,fr\nTo the Tower!,Direction la Tour !\n[~ 1],[~ 1]\nA "
 			+ "ghost's regrets,Les regrets d'un fantôme\n"
 		)
+	)
+	_world.sandbox.write(
+		"Data/Text/Dialogs/100070.csv", "en,fr\nFind the key,Trouver la clé\nRing the bell,Sonner\n"
 	)
 	_studio = StudioProject.install(_world)
 
@@ -137,7 +146,8 @@ func test_studio_quests_are_read_as_they_are() -> void:
 			"beat_npc 1 x2",
 			"catch_pokemon froslass x1 hidden",
 			"obtain_item potion x3",
-			"hatch_egg  x2"
+			"hatch_egg  x2",
+			"custom 0 x1"
 		]
 	)
 
@@ -304,3 +314,16 @@ func test_a_studio_project_gives_the_banner_its_look() -> void:
 	var banner := _world.config.get_config(&"quest_banner") as WgQuestBannerConfig
 	assert_str(banner.background).ends_with("quest/quest_bg.png")
 	assert_bool(banner.pixel_font).is_true()
+
+
+func test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text() -> void:
+	var goals := _world.quests.quest(&"quest_2").objectives
+	assert_array([_world.quests.quest(&"quest_0").objectives[0].name, goals[0].name]).is_equal(
+		["Malo", "Jules"]
+	)
+	assert_array([goals[2].name, goals[2].text, goals[4].name]).is_equal(["", "", ""])
+	assert_str(goals[4].text).is_equal("{text:100070:1}")
+	var book := _world.screens.open(&"quests", {}) as WgQuestBookScreen
+	assert_array([book.goal_text(&"quest_0", 0), book.goal_text(&"quest_2", 4)]).is_equal(
+		["Speak to Malo", "Ring the bell"]
+	)

@@ -1884,3 +1884,29 @@ marker of that name off the cell (MVE-105).
 
 Tests: `tests/studio/world_map_words_test.gd::test_env_puts_a_script_s_markers_and_takes_them_off`
 
+
+## Studio's quest book
+
+### STU-170 `quest_book` opens the quest book, the script waiting until it closes, then two frames
+
+As the reference's `quest_book` (`livre_quetes`, `quest_ui`): the quest
+book (SCR-088), the list then waiting two frames. Without screens, it is
+reported unsupported.
+
+- **Given** a script `await quest_book()`, **when** it runs, **then** the
+  book is open and the script waits; closed, the script ends and the list
+  waits 2/60 s.
+
+Tests: `tests/studio/quest_book_words_test.gd::test_quest_book_opens_the_book_the_list_waiting_until_it_closes_then_two_frames`
+
+### STU-171 A Studio quest's goals name whom to speak to or beat, and its own goals say Studio's text
+
+The import keeps the character's name written in a `speak_to` or
+`beat_npc` goal as its `name`, and a `custom` goal's line as its `text`,
+Studio's text of quests' goals (100070) at the number it gives.
+
+- **Given** quest 0's goal to speak to Malo and quest 2's own goal 1,
+  **when** the book says them, **then** "Speak to Malo" and Studio's line
+  1, "Ring the bell".
+
+Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`
