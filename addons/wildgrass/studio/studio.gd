@@ -580,10 +580,9 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 
 
 ## Plugs the project into the engine's `services`: its configs as sources,
-## its texts, its items, pockets, quests, species, types, moves, abilities,
-## natures, ribbons, Pokédexes, wild groups and zones, its words for events'
-## scripts; its gender switch is the trainer's gender; its clock's and its
-## followers' switches and variables are the engine's. Done once.
+## its texts, items, pockets, quests, species, types, moves, abilities,
+## natures, ribbons, Pokédexes, wild groups, zones, words for events' scripts;
+## its gender's, clock's and followers' switches are the engine's. Done once.
 func install(services: WgServices) -> void:
 	if installed:
 		return

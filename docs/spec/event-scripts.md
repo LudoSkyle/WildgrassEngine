@@ -698,7 +698,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_
 Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the_line_off_and_back_as_it_was`,
 `tests/studio/script_context_characters_test.gd::test_reset_follower_puts_the_player_s_line_back`
 
-### SCR-084 Studio's words read who follows, as Studio's Pokémon
+### SCR-085 Studio's words read who follows, as Studio's Pokémon
 
 `follow_me.player_pokemon_entities()`, `player_pokemon_lets_go_entity()`,
 `follower_entities()`, `in_lets_go_mode()`; `storage.lets_go_follower`
@@ -709,7 +709,7 @@ reads and sets the one chosen (a view, a Pokémon or null).
 
 Tests: `tests/studio/follow_me_words_test.gd::test_the_follow_me_words_read_who_follows_as_studio_s_pokemon`
 
-### SCR-085 `gp.follower` is who the player leads, else the line's first
+### SCR-086 `gp.follower` is who the player leads, else the line's first
 
 `move_toward_player()` steps a character closer; `return_to_previous_state()`
 changes nothing, the player's look already following its ride.

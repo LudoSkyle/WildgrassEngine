@@ -819,7 +819,7 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_a_games_scene_and_its_own_
 
 Off by default; an egg or a fainted Pokémon is passed over; saved.
 `pokemon_count` (1 by default) says how many follow
-([MVE-109](#mve-109-the-party-s-first-pokemon_count-alive-follow-in-its-order)).
+([MVE-116](#mve-116-the-party-s-first-pokemon_count-alive-follow-in-its-order)).
 
 - **Given** `follow_party` on, **when** the first two fall out (an egg, a
   fainted one), **then** the third follows; all out, nobody follows.
@@ -842,7 +842,7 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_an
 `tests/walking/followers_test.gd::test_followers_are_left_out_of_the_map_part`,
 `tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
 
-### MVE-109 The party's first `pokemon_count` alive follow, in its order
+### MVE-116 The party's first `pokemon_count` alive follow, in its order
 
 Eggs and fainted ones passed over; 0: none. Those already following in
 their place walk on; those joining wait on the player's cell. `at(index)`
@@ -860,7 +860,7 @@ Why: the reference takes the first places and drops the fainted, so a
 fainted lead hides the line. Better than the reference: the first alive
 follow.
 
-### MVE-110 With `follow_chosen`, `chosen` alone follows, kept while it cannot
+### MVE-117 With `follow_chosen`, `chosen` alone follows, kept while it cannot
 
 None follows while it is fainted, an egg or out of the party; it is kept,
 and follows again once it can.
@@ -871,7 +871,7 @@ and follows again once it can.
 
 Tests: `tests/walking/followers_pokemon_test.gd::test_the_chosen_one_follows_alone_kept_while_fainted_or_away`
 
-### MVE-111 The count, the mode and the chosen one are saved, the chosen one by its place
+### MVE-118 The count, the mode and the chosen one are saved, the chosen one by its place
 
 Restored after the party; a save made before them restores one following,
 none chosen; a place past the party's end, none chosen.
@@ -881,7 +881,7 @@ none chosen; a place past the party's end, none chosen.
 
 Tests: `tests/walking/followers_pokemon_test.gd::test_the_count_and_the_chosen_one_are_saved_by_its_place`
 
-### MVE-112 Someone the traveller leads walks ahead of the line
+### MVE-119 Someone the traveller leads walks ahead of the line
 
 The line follows the last of those the traveller leads, down the walkers
 led one by another (`Wildgrass.walkers.lead()`), and the traveller again
@@ -892,7 +892,7 @@ once it leads no one.
 
 Tests: `tests/walking/followers_test.gd::test_a_walker_the_traveller_leads_walks_ahead_of_the_line`
 
-### MVE-113 Moved by a script, its leader still, a follower stays where it was left
+### MVE-120 Moved by a script, its leader still, a follower stays where it was left
 
 Its leader stepping, it goes on from the cell its leader leaves; its leader
 stepping during the script, it waits on its leader's cell
