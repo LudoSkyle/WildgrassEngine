@@ -149,7 +149,7 @@ func test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it() -> 
 	_world.add_party([_world.make(&"plainmon", [&"pound"], 100)])
 	var bags := []
 	_world.opened = func(screen: WgBattleScreen) -> void:
-		bags.append(screen.battle.setup.ally_bag.duplicate())
+		bags.append(screen.battle.setup.ally_bags[0].duplicate())
 	# Plainmon alone chooses: FIGHT, Pound, the first foe.
 	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept"])
 	assert_str(await _start(&"amy", {"ally": &"lou"})).is_equal("won")
@@ -190,7 +190,8 @@ func test_beside_an_ally_in_the_wild_its_trainer_named_by_a_variable() -> void:
 	var lou := _lou_as(&"trainer_5")
 	_world.add_party([_world.make(&"plainmon", [&"pound"], 100)])
 	var allies := []
-	_world.opened = func(screen: WgBattleScreen) -> void: allies.append(screen.battle.setup.ally)
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		allies.append_array(screen.battle.setup.allies)
 	# Plainmon alone chooses: FIGHT, Pound, the first foe.
 	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept"])
 	assert_str(await _wild_beside(5)).is_equal("won")
@@ -203,14 +204,15 @@ func test_no_ally_in_the_wild_for_0_one_foe_or_an_unknown_trainer() -> void:
 	_lou_as(&"trainer_5")
 	_world.add_party([_world.make(&"plainmon", [&"pound"], 100)])
 	var allies := []
-	_world.opened = func(screen: WgBattleScreen) -> void: allies.append(screen.battle.setup.ally)
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		allies.append_array(screen.battle.setup.allies)
 	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept"])
 	assert_str(await _wild_beside(0)).is_equal("won")
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	assert_str(await _wild_beside(5, {"others": []})).is_equal("won")
 	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept"])
 	assert_str(await _wild_beside(7)).is_equal("won")
-	assert_array(allies).is_equal([null, null, null])
+	assert_array(allies).is_empty()
 	assert_array(_world.logged).contains(
 		["WARN no ally in the wild: trainer_7 unknown or with no Pokémon"]
 	)

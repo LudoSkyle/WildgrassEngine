@@ -7,13 +7,13 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 - **The Nuzlocke graveyard's screen**: the reference's Hall of Fame shows
   the Pokémon the mode buried; the engine keeps them, with no Hall of
   Fame to show them.
-- **A second ally in a triple**: the reference's scripts put a second
-  trainer beside the player (variable 38, `start_triple_trainer_battle_with_friend`),
-  its Pokémon in the third place, its picture beside the first ally's,
-  and a wild encounter beside two allies brings three. The engine has
-  one ally at most (TRN-061); variable 38 is not read.
 - **Hordes**: the reference puts a group's five on the foe's side, three
   at a time on the field; the engine brings its first three (BTL-132).
+- **Keldeo's form**: the reference works it out again whenever Keldeo
+  learns or forgets Secret Sword; the engine keeps the form it has.
+- **Hidden Power's type**: the reference gives the move, in battle, the
+  type the user's IVs make; the engine has nothing giving it that type
+  and fights it with the move's own.
 
 ## Waiting on moves and effects of other features
 
@@ -43,6 +43,6 @@ What step 1 to 8's effects will do once these come:
 
 Each its own feature: the procedures used by a single move (about 200
 moves), the rest of the abilities and items, move animations (none: the
-reference's "battle animations off" plays a complete battle), triples
-and hordes, roaming Pokémon (a battle against one sets `foe_flees`), the
+reference's "battle animations off" plays a complete battle), hordes,
+roaming Pokémon (a battle against one sets `foe_flees`), the
 Safari Zone, contests, Z-moves, Dynamax, the PC's screen.

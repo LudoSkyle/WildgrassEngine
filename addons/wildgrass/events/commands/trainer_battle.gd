@@ -23,6 +23,9 @@ extends WgEventCommand
 ## A trainer's id fighting beside the player, two at a time (step 8);
 ## empty: none.
 @export var ally_trainer: StringName
+## A second trainer's id beside the player, three at a time (a triple);
+## empty: none.
+@export var second_ally_trainer: StringName
 ## The local switch turned off once a battle was played; empty: none.
 @export var disable := "A"
 ## The local switch turned on when the battle is won; empty: none.
@@ -30,13 +33,14 @@ extends WgEventCommand
 @export_group("By variables")
 ## The trainers are read from variables as the battle starts, each value
 ## `n` naming the trainer `id_format % n`: `trainer_variable`'s always,
-## `with_variable`'s, `third_variable`'s and `ally_variable`'s unless 0
-## (none). A variable 0: not read.
+## `with_variable`'s, `third_variable`'s, `ally_variable`'s and
+## `second_ally_variable`'s unless 0 (none). A variable 0: not read.
 @export var by_variables := false
 @export var trainer_variable := 0
 @export var with_variable := 0
 @export var third_variable := 0
 @export var ally_variable := 0
+@export var second_ally_variable := 0
 @export var id_format := "%d"
 
 
@@ -53,15 +57,17 @@ func run(running: _Run) -> bool:
 
 
 ## Its battle's rules for `_Run.meet()` (`trainer`, `with`, `third`,
-## `ally`, `can_lose`, `music`), its trainers read now if by variables.
+## `ally`, `second_ally`, `can_lose`, `music`), its trainers read now if by
+## variables.
 func rules(running: _Run) -> Dictionary:
-	var ids := [trainer, with_trainer, third_trainer, ally_trainer]
+	var ids := [trainer, with_trainer, third_trainer, ally_trainer, second_ally_trainer]
 	if by_variables:
 		ids = [
 			_by_variable(running, trainer_variable, true),
 			_by_variable(running, with_variable, false),
 			_by_variable(running, third_variable, false),
-			_by_variable(running, ally_variable, false)
+			_by_variable(running, ally_variable, false),
+			_by_variable(running, second_ally_variable, false)
 		]
 	return {
 		"trainer": ids[0],
@@ -69,7 +75,8 @@ func rules(running: _Run) -> Dictionary:
 		"music": music,
 		"with": ids[1],
 		"third": ids[2],
-		"ally": ids[3]
+		"ally": ids[3],
+		"second_ally": ids[4]
 	}
 
 

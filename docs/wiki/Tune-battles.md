@@ -87,6 +87,7 @@ An event's list can then branch on how its battle ended:
 | Field | Default | Meaning |
 |---|---|---|
 | `wild_ally_variable`, `wild_ally_format` | empty, `%d` | a story value naming the trainer who walks with the player: its value `n` names the trainer `wild_ally_format % n` (0: none). While it names one, every wild encounter brings two Pokémon, fought two at a time with the trainer beside the player (see [Start a wild battle](Start-a-wild-battle)) |
+| `wild_second_ally_variable` | empty | a story value naming a second trainer the same way: while it names one, every wild encounter brings three Pokémon, fought three at a time with the trainers named beside the player |
 
 **Experience**
 

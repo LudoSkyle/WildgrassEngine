@@ -279,7 +279,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	nuzlocke.maker = pokemon
 	nuzlocke.follow(maps, zones)
 	encounters.start = battles.start_wild
-	encounters.allied = battles.wild_ally
+	encounters.allied = battles.wild_allies
 	events.encounters = encounters
 	events.battles = battles
 	encounters.items = items

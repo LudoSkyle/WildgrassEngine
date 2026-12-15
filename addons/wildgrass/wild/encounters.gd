@@ -36,9 +36,10 @@ var last := {}
 ## battle (`Wildgrass.battles.start_wild`); `announce` only says it
 ## appeared.
 var start: Callable
-## Whether a trainer fights beside the player in the wild (`func() ->
-## StringName`, the battles service's `wild_ally`): a table then brings at
-## least two Pokémon. None: never.
+## The trainers beside the player in the wild (`func() ->
+## Array[StringName]`, the battles service's `wild_allies`: the first's id,
+## the second's, each empty for none): a table then brings at least two
+## Pokémon, three with a second, as the reference's. None: never.
 var allied: Callable
 ## The party, whose lead changes what comes out (feature 31), and the
 ## weather some of its abilities need: given by the engine.
@@ -165,7 +166,8 @@ func tables_for(terrain: StringName, tool := &"", area := 0) -> Array[WgEncounte
 ## (feature 31). A table of a `count` above 1 brings `others` with it, the
 ## rest of its double, triple or horde, each as the first without
 ## `terrain` and `tool`; or no one if too few can. A trainer beside the
-## player (`allied`) makes a single table's a double.
+## player (`allied`) makes a single table's a double, a second one beside
+## it a triple.
 func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	var rules := config()
 	var leader := lead()
@@ -183,8 +185,10 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	var chosen: Dictionary = pool[at][0]
 	var drawn_from: WgEncounterTable = pool[at][2]
 	var wanted := drawn_from.count
-	if wanted < 2 and allied.is_valid() and not str(allied.call()).is_empty():
-		wanted = 2
+	var allies: Array = allied.call() if allied.is_valid() else []
+	for place in allies.size():
+		if not str(allies[place]).is_empty():
+			wanted = maxi(wanted, place + 2)
 	var others := _others(drawn_from, wanted, pool[at][3], tool, leader, ability, highest)
 	if others.size() < wanted - 1:
 		return {}

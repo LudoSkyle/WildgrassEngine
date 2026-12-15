@@ -517,14 +517,15 @@ Tests: `tests/battle/trainer_event_test.gd::test_its_switches_left_empty_change_
 ### TRN-074 By variables, its trainers are the values its variables hold as the battle starts
 
 `by_variables` reads `trainer_variable`, `with_variable`,
-`third_variable` and `ally_variable` as the command runs, each value `n`
-naming the trainer `id_format % n`: the first always, a second one, a
-third or an ally of 0, none.
+`third_variable`, `ally_variable` and `second_ally_variable` as the
+command runs, each value `n` naming the trainer `id_format % n`: the
+first always, a second one, a third, an ally or a second ally of 0,
+none.
 
 - **Given** variable 8 at 7 and `trainer_%d`, **when** the command runs,
   **then** the battle is against `trainer_7`; with variable 35 at 3, an
-  unknown `trainer_3` beside it: no battle; the same with variable 37 at
-  3 instead.
+  unknown `trainer_3` beside it: no battle; the same with variable 37 or
+  38 at 3 instead.
 
 Tests: `tests/battle/trainer_event_test.gd::test_by_variables_its_trainers_are_the_values_named_as_the_battle_starts`
 
@@ -820,8 +821,8 @@ Tests: `tests/studio/double_words_test.gd::test_a_double_s_words_are_studio_s_li
 beside the player, two at a time, as the reference's battles with a
 friend: the player's first in the first place, the ally's first in the
 second. The ally is a trainer like any other: its mind at its AI level,
-its bag, its Pokémon replaced from its own. A wild battle beside an ally
-is not done yet.
+its bag, its Pokémon replaced from its own. In the wild: BTL-126. A
+second ally: TRN-085.
 
 ### TRN-061 Beside an ally, the player's first and the ally's come, each said by its own
 
@@ -1017,6 +1018,38 @@ Tests: `tests/studio/triple_words_test.gd::test_three_trainers_challenge_in_stud
 
 Why: the reference's challenge of three, its line 73 0, each class filled
 at its own index where its line of two takes the first and the third.
+
+### TRN-085 Two allies beside the player fight three at a time, each its own in its place
+
+`start_trainer`'s `second_ally` (the command's `second_ally_trainer`)
+brings a second trainer beside the player and the first, as the
+reference's battles with two friends: a triple whatever the foes, the
+player's, the first ally's and the second's Pokémon dealt in turn to the
+three places, each said by its own in one box. Each ally is a trainer
+like the first: its mind, its bag, its own Mega Evolution, its Pokémon
+replaced from its own. Their pictures stand a step apart: the first
+ally's at (118, 188), the second's at (178, 188), the screen's
+`second_ally_sprite` node (`Ally2`), leaving with the player's.
+
+- **Given** Lou and Kim beside the player against Amy alone, **when**
+  the battle starts, **then** a triple: Plainmon, Aquamon and Leafmon at
+  places 0, 1 and 2, "Red sent out Plainmon!", "Ace Lou sent out
+  Aquamon!" and "Kid Kim sent out Leafmon!" in one box, Lou's picture at
+  (118, 188) and Kim's at (178, 188); the battle is won.
+- **Given** one ally, **then** no second picture.
+- **Given** two allies, **then** each its Pokémon's trainer, its own bag
+  and its own Mega Evolution.
+- **Given** the player's Pokémon shifted to the middle and the ally's to
+  an end, **when** the ally's falls, **then** the ally's next comes there.
+
+Tests: `tests/battle/triple_allies_screen_test.gd::test_two_allies_beside_the_player_each_its_own_in_its_place`,
+`tests/battle/triple_allies_screen_test.gd::test_beside_one_ally_the_second_s_picture_stays_hidden`,
+`tests/battle/triple_battle_test.gd::test_two_allies_each_its_own_place_its_bag_its_mega`,
+`tests/battle/triple_battle_test.gd::test_an_ally_s_pokemon_shifted_to_an_end_fallen_its_own_next_comes`
+
+Why: Better than the reference: beside two friends, the reference names
+only the player's Pokémon and the first friend's as they come, never the
+second friend's; the engine says each one sent out by its own.
 
 ## Its mind in a double
 

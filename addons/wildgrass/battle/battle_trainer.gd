@@ -16,11 +16,13 @@ static func has_trainer(battle: WgBattle) -> bool:
 
 
 ## The trainer of `battler`: a foe's, the one its `trainer_index` says
-## (two trainers, step 8); on the player's side, the ally's (step 8); null
+## (two trainers, step 8); on the player's side, its ally's (step 8); null
 ## for the player's own and in a wild battle.
 static func trainer_of(battle: WgBattle, battler: WgBattler) -> WgTrainer:
 	if battler != null and battler.side == 0:
-		return battle.setup.ally if battler.trainer_index > 0 else null
+		var allies := battle.setup.allies
+		var at := battler.trainer_index - 1
+		return allies[at] if at >= 0 and at < allies.size() else null
 	var trainers := battle.setup.trainers
 	if battler == null or trainers.is_empty():
 		return null
@@ -34,10 +36,12 @@ static func is_player_s(battler: WgBattler) -> bool:
 
 
 ## The items `battler`'s trainer may still use (step 7b): its bag in the
-## setup's `trainer_bags`, the ally's `ally_bag`; none, an empty one.
+## setup's `trainer_bags`, an ally's in `ally_bags`; none, an empty one.
 static func bag_of(battle: WgBattle, battler: WgBattler) -> Dictionary:
 	if battler != null and battler.side == 0:
-		return battle.setup.ally_bag if battler.trainer_index > 0 else {}
+		var bags := battle.setup.ally_bags
+		var at := battler.trainer_index - 1
+		return bags[at] if at >= 0 and at < bags.size() else {}
 	var bags := battle.setup.trainer_bags
 	var index := battler.trainer_index if battler != null else 0
 	return bags[index] if index < bags.size() else {}

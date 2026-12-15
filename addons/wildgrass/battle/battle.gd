@@ -186,7 +186,7 @@ func start() -> Array[WgBattleEvent]:
 		_BattleTrainer.challenge(self)
 		_BattleTrainer.came_all(self, _send_first(1))
 	var own := _send_first(0)
-	if setup.ally != null:
+	if not setup.allies.is_empty():
 		_BattleTrainer.came_beside(self, own)
 	elif not own.is_empty():
 		_BattleGo.say_go(self, own)

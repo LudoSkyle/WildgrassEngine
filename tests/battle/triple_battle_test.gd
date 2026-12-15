@@ -11,6 +11,8 @@ const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.g
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 const BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
+const BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
+const BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const HelpingHand := preload("res://addons/wildgrass/battle/effects/helping_hand.gd")
 
 var _world: World
@@ -323,6 +325,67 @@ func test_a_trainer_sends_three_in_one_line_and_wins_three_places_money() -> voi
 	assert_int(BattleTrainer.prize(battle)).is_equal(10 * 5 * 3)
 
 
+func test_two_allies_each_its_own_place_its_bag_its_mega() -> void:
+	var lou := WgTrainer.new()
+	lou.name = "Lou"
+	var kim := WgTrainer.new()
+	kim.name = "Kim"
+	var own := _team([&"plainmon"])
+	var setup := WgBattleSetup.wild(
+		own + _team([&"aquamon"]) + _team([&"icemon"]), _team([&"flamon", &"mudmon", &"birdmon"])
+	)
+	setup.triple = true
+	setup.allies.assign([lou, kim])
+	setup.ally_bags.assign([{&"potion": 1}, {&"x_attack": 2}])
+	setup.trainer_indexes[0].assign([0, 1, 2])
+	var battle := _world.battles.create(setup)
+	battle.start()
+	var seen := []
+	for place in 3:
+		var battler := battle.active(0, place)
+		var trainer := BattleTrainer.trainer_of(battle, battler)
+		seen.append(
+			[
+				String(battler.pokemon.species),
+				trainer.name if trainer != null else "",
+				BattleTrainer.bag_of(battle, battler),
+				BattleMega.trainer_key(battler)
+			]
+		)
+	(
+		assert_array(seen)
+		. is_equal(
+			[
+				["plainmon", "", {}, &"player"],
+				["aquamon", "Lou", {&"potion": 1}, &"ally"],
+				["icemon", "Kim", {&"x_attack": 2}, &"ally2"],
+			]
+		)
+	)
+
+
+func test_an_ally_s_pokemon_shifted_to_an_end_fallen_its_own_next_comes() -> void:
+	var ally := WgTrainer.new()
+	ally.name = "Lou"
+	var own := _team([&"plainmon", &"leafmon"])
+	var beside := _team([&"aquamon", &"icemon"])
+	var setup := WgBattleSetup.wild(own + beside, _team([&"flamon", &"mudmon", &"birdmon"]))
+	setup.triple = true
+	setup.allies.assign([ally])
+	setup.trainer_indexes[0].assign([0, 0, 1, 1])
+	var battle := _world.battles.create(setup)
+	battle.start()
+	var plainmon := battle.active(0, 0)
+	BattleShift.shift(battle, plainmon)
+	var aquamon := battle.active(0, 0)
+	assert_str(String(aquamon.pokemon.species)).is_equal("aquamon")
+	aquamon.hp = 0
+	battle._end_turn()
+	# At the end the player's stood at: the ally's next, not the player's.
+	assert_str(String(battle.active(0, 0).pokemon.species)).is_equal("icemon")
+	assert_object(battle.active(0, 1)).is_same(plainmon)
+
+
 func test_beside_an_ally_the_places_are_dealt_in_turn_its_own_in_the_middle() -> void:
 	var ally := WgTrainer.new()
 	ally.title = "Ace"
@@ -331,7 +394,7 @@ func test_beside_an_ally_the_places_are_dealt_in_turn_its_own_in_the_middle() ->
 	var beside := _team([&"aquamon", &"icemon"])
 	var setup := WgBattleSetup.wild(own + beside, _team([&"flamon", &"mudmon", &"birdmon"]))
 	setup.triple = true
-	setup.ally = ally
+	setup.allies.assign([ally])
 	setup.player = "Red"
 	setup.trainer_indexes[0].assign([0, 0, 1, 1])
 	var battle := _world.battles.create(setup)

@@ -314,9 +314,10 @@ func test_an_ally_mega_evolves_with_its_own_bag_its_name_said_once_for_it() -> v
 	setup.player = "Red"
 	setup.trainers.assign([_trainer(0)])
 	setup.trainer_bags.assign([{}])
-	setup.ally = _trainer(4)
-	setup.ally.name = "Lou"
-	setup.ally_bag.assign({&"mega_glasses": 1})
+	var ally := _trainer(4)
+	ally.name = "Lou"
+	setup.allies.assign([ally])
+	setup.ally_bags.assign([{&"mega_glasses": 1}])
 	setup.trainer_indexes[0].assign([0, 1])
 	var battle := _world.battles.create(setup)
 	battle.seed_all(1)

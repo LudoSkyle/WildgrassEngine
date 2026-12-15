@@ -97,8 +97,10 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 @export var ball: NodePath = ^"Ball"
 ## The player's picture from behind (step 9), a `Sprite2D`.
 @export var player_sprite: NodePath = ^"Player"
-## The ally's picture beside it (step 9), a `Sprite2D`.
+## The ally's picture beside it (step 9), a `Sprite2D`; a second ally's
+## beside that one (a triple's).
 @export var ally_sprite: NodePath = ^"Ally"
+@export var second_ally_sprite: NodePath = ^"Ally2"
 ## A `ColorRect` over all: the screen comes from black (step 9).
 @export var fade: NodePath = ^"Fade"
 ## Each trainer's big artwork (steps 7c and 9): the first's, the second's
