@@ -74,6 +74,15 @@ func test_a_variant_deleted_leaves_the_player_s_list_but_not_the_last() -> void:
 	assert_bool(_world.holds('pokedex.seen_variants == [&"tower_dex"]', null)).is_true()
 
 
+func test_a_species_caught_is_told_any_form_or_one() -> void:
+	_world.pokedex.catch(&"latios", 1)
+	_world.pokedex.see(&"latias")
+	assert_bool(_world.holds('pokedex.creature_caught(&"latios")', null)).is_true()
+	assert_bool(_world.holds('pokedex.creature_caught(&"latios", 1)', null)).is_true()
+	assert_bool(_world.holds('pokedex.creature_caught(&"latios", 0)', null)).is_false()
+	assert_bool(_world.holds('pokedex.creature_caught(&"latias")', null)).is_false()
+
+
 func test_the_species_seen_are_counted_in_every_pokedex() -> void:
 	_world.pokedex.see(&"latias")
 	_world.pokedex.see(&"latios", 1)

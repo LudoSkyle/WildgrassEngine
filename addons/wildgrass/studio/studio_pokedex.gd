@@ -1,5 +1,5 @@
 ## The Pokédex as Studio's scripts call it (`$pokedex`): a species marked
-## seen, the Pokédex shown (`variant`) and the player's (`seen_variants`),
+## seen or asked whether caught, the Pokédex shown (`variant`) and the player's (`seen_variants`),
 ## the species seen counted. A species is its symbol. The Studio layer's;
 ## nothing of the engine depends on it.
 extends RefCounted
@@ -49,6 +49,12 @@ func mark_seen(id: StringName, form := 0, forced := false) -> void:
 ## last one stays.
 func delete_seen_variant(id: StringName) -> void:
 	_pokedex.remove_dex(id)
+
+
+## True if species `id` was caught (`creature_caught?`); with `form`, that
+## form.
+func creature_caught(id: StringName, form := -1) -> bool:
+	return _pokedex.is_caught(id, form)
 
 
 ## How many species were seen, in any Pokédex.
