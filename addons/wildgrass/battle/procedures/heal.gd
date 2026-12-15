@@ -1,6 +1,8 @@
 ## `heal` (feature 33, step 5d): Recover and its kind, Heal Pulse; each
 ## target gets back half its max HP (at least 1), "{pokemon}'s HP was
-## restored."; one at full HP, "{pokemon}'s HP is full!". With no one to
+## restored."; one at full HP, "{pokemon}'s HP is full!"; one under Heal
+## Block (Heal Pulse's target), full or not, "{pokemon} was prevented from
+## healing due to Heal Block!". With no one to
 ## heal, the move failed in its user's history (the reference counts it a
 ## success).
 extends WgMoveProcedure
@@ -19,7 +21,7 @@ func deal_effect(
 	battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		if target.hp >= target.max_hp:
+		if not _BattleHealth.blocked(target) and not _BattleHealth.can_heal(battle, target):
 			battle.say("wg.battle.hp_full", {"pokemon": target.name()}, target)
 		else:
 			_BattleHealth.heal(battle, target, amount_of(battle, target))

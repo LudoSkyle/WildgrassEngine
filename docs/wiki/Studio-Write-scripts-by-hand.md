@@ -296,6 +296,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `gm.data[gp.x, gp.y, 1]`, `gm.data[gp.x, gp.y, 1] += 1` | `gm.data(gp.x, gp.y, 1)`, `gm.set_data(gp.x, gp.y, 1, gm.data(gp.x, gp.y, 1) + 1)` |
 | `if gp.search_item` (a condition) | `return gp.search_item()` |
+| a branch's condition opening a screen or asking, true or false once answered | `await` the word in it (`not await <word>()`): the branch waits for the answer, as the reference's |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | `@reward = party.last.dup` | `ivars.reward = info.parties[1][0].back()` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
