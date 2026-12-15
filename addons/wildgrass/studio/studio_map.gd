@@ -32,11 +32,10 @@ func autoplay() -> void:
 ## (`SystemTags.RClimb`).
 func system_tag_here(x: int, y: int, tag: int) -> bool:
 	var events: WgEventsService = _events.get_ref()
-	var named: Variant = _StudioTileData.TAG_NAMES.get(tag)
-	if events == null or events.tiles == null or events.maps.traveller == null or named == null:
+	if events == null or events.maps.traveller == null:
 		return false
 	var origin := events.map_origin_of(events.maps.traveller)
-	return str(events.tiles.data(origin + Vector2i(x, y), &"system_tag")) == named
+	return _StudioTileData.system_tag_at(events.tiles, origin + Vector2i(x, y)) == tag
 
 
 func scroll_up(distance: float) -> void:

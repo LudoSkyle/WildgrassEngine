@@ -627,6 +627,7 @@ func install(services: WgServices) -> void:
 	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
 	_followers = _StudioFollowers.new(services)
+	preload("res://addons/wildgrass/studio/studio_dive.gd").install(services)
 	_clock = _StudioClock.new(
 		services.daytime, services.story, services.maps, services.events, services.save
 	)
