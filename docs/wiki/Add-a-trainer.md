@@ -71,10 +71,12 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
 
    **Three trainers together**: `start_trainer(&"amy", {"with": &"lou", "third": &"kim"})`, or the command's `with_trainer` and `third_trainer`: a triple, three at a time. They challenge together ("You are challenged by Twins Amy, Ace Lou and Kid Kim!"), each sends its own to its place, left to right (three lines in one box: the third comes up at Confirm), and, beaten, each is said defeated, one line each. A trainer alone fighting three at a time: its `triple` on; beside it an ally (`ally`) stands in the middle, the player's at the ends. A trainer of three beside another one fights double.
 
-   **Beside an ally**: `start_trainer(&"amy", {"ally": &"lou"})`, or the command's `ally_trainer`: Lou fights beside the player, two at a time ("Red sent out Plainmon!" and "Ace Lou sent out Aquamon!", one under the other in one box). The player chooses for their own; Lou's Pokémon think at Lou's AI level, use Lou's bag, and are replaced from Lou's party. The battle is lost once the player's own are down; only theirs gain experience. On the screen, Lou's `picture` stands beside the player's from behind, cut in frames as the player's, and leaves with it. Not for wild battles yet.
+   **Beside an ally**: `start_trainer(&"amy", {"ally": &"lou"})`, or the command's `ally_trainer`: Lou fights beside the player, two at a time ("Red sent out Plainmon!" and "Ace Lou sent out Aquamon!", one under the other in one box). The player chooses for their own; Lou's Pokémon think at Lou's AI level, use Lou's bag, and are replaced from Lou's party. The battle is lost once the player's own are down; only theirs gain experience. On the screen, Lou's `picture` stands beside the player's from behind, cut in frames as the player's, and leaves with it. In the wild, see [Start a wild battle](Start-a-wild-battle).
+
+   **Beside two allies**: add `second_ally` (`{"ally": &"lou", "second_ally": &"kim"}`), or the command's `second_ally_trainer`: a triple, the player's, Lou's and Kim's Pokémon in turn in the three places, each said by its own in one box. Each ally thinks, uses its bag and Mega Evolves on its own; Kim's picture stands a step right of Lou's (the screen's `Ally2` node).
 4. **Hide the battle once won** from a script: give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
 
-**A trainer made in code**: `start_trainer` also takes a `WgTrainer` you built, in no `trainers` folder, as do `with` and `ally`:
+**A trainer made in code**: `start_trainer` also takes a `WgTrainer` you built, in no `trainers` folder, as do `with`, `third`, `ally` and `second_ally`:
 
 ```gdscript
 var marie := WgTrainer.new()
@@ -165,7 +167,7 @@ Wildgrass.battles.trainers.register(trainer)
 | `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
 | `trainers.find(id)` | the trainer, or null (logged once) |
 | `trainers.ids()` | every trainer known |
-| `start_trainer(id, options)` | its battle (`id` an id, or a `WgTrainer` made in code); `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id or `WgTrainer`, fighting beside it), `ally` (none: a trainer's id or `WgTrainer` fighting beside the player), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team), `max_level` (`0`, none: the level cap, the party given nothing back), `battle_script` (none: the battle's own script, see [Drive a battle in code](Drive-a-battle-in-code)) |
+| `start_trainer(id, options)` | its battle (`id` an id, or a `WgTrainer` made in code); `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id or `WgTrainer`, fighting beside it), `ally` (none: a trainer's id or `WgTrainer` fighting beside the player), `second_ally` (none: a second one beside them, three at a time), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team), `max_level` (`0`, none: the level cap, the party given nothing back), `battle_script` (none: the battle's own script, see [Drive a battle in code](Drive-a-battle-in-code)) |
 | `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
 
 ## See also

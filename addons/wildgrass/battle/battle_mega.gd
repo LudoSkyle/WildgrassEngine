@@ -62,10 +62,12 @@ static func can_evolve(battle: WgBattle, battler: WgBattler) -> bool:
 	return mega_form(battle, battler) >= 0 and not tool_of(battle, battler).is_empty()
 
 
-## Who Mega Evolves once a battle: the player, the ally, each foe trainer.
+## Who Mega Evolves once a battle: the player, each ally, each foe trainer.
 static func trainer_key(battler: WgBattler) -> StringName:
-	if battler.side == 0:
+	if battler.side == 0 and battler.trainer_index < 2:
 		return &"player" if battler.trainer_index == 0 else &"ally"
+	if battler.side == 0:
+		return StringName("ally%d" % battler.trainer_index)
 	return StringName("foe%d" % battler.trainer_index)
 
 

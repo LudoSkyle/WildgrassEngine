@@ -227,6 +227,19 @@ func test_a_bad_shiny_rate_is_corrected() -> void:
 	assert_int(settings.shiny_rate).is_equal(4096)
 
 
+func test_a_second_trainer_beside_the_player_makes_a_single_table_a_triple() -> void:
+	var rows: Array[Dictionary] = []
+	for species: StringName in [&"rattata", &"pidgey", &"zubat"]:
+		rows.append({"species": species, "min_level": 2, "weight": 1})
+	_node.tables.append(_table(&"route", rows))
+	var allies: Array[StringName] = [&"", &"trainer_6"]
+	_world.encounters.allied = func() -> Array[StringName]: return allies
+	# The second named, the first or not, as the reference's: three.
+	assert_array(_world.encounters.draw(&"grass")["others"]).has_size(2)
+	allies[0] = &"trainer_5"
+	assert_array(_world.encounters.draw(&"grass")["others"]).has_size(2)
+
+
 func test_a_trainer_beside_the_player_makes_a_single_table_a_double() -> void:
 	_node.tables.append(
 		_table(
@@ -237,14 +250,14 @@ func test_a_trainer_beside_the_player_makes_a_single_table_a_double() -> void:
 			]
 		)
 	)
-	var ally := [&""]
-	_world.encounters.allied = func() -> StringName: return ally[0]
+	var allies: Array[StringName] = [&"", &""]
+	_world.encounters.allied = func() -> Array[StringName]: return allies
 	assert_bool(_world.encounters.draw(&"grass").has("others")).is_false()
-	ally[0] = &"trainer_5"
+	allies[0] = &"trainer_5"
 	for _draw in 20:
 		var pokemon := _world.encounters.draw(&"grass")
 		assert_array(pokemon["others"]).has_size(1)
 		assert_str(pokemon["others"][0]["table"]).is_equal("route")
-	# A double's table stays a double.
+	# A table of three stays one of three.
 	_node.tables[0].count = 3
 	assert_array(_world.encounters.draw(&"grass")["others"]).has_size(2)

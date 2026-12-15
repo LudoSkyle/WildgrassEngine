@@ -874,12 +874,26 @@ Tests: `tests/studio/battle_words_test.gd::test_two_trainers_fight_side_by_side`
 `start_triple_trainer_battle(3, 4, 7)` puts the third trainer in
 variable 37, as the reference's, the friend's variable 36 left as it is.
 
-- **Given** variable 38 at 5 and `start_triple_trainer_battle(3, 4, 7)`,
-  then the script reads variables 37 and 36, **when** played, **then**
+- **Given** `start_triple_trainer_battle(3, 4, 7)`, then the script
+  reads variables 37 and 36, **when** played, **then**
   `trainer_3`, `trainer_4` and `trainer_7` fight together, a triple; 37
   was 7 and 36 was 0; variables 8 and 35 to 38 are 0 after.
 
 Tests: `tests/studio/battle_words_test.gd::test_three_trainers_fight_together_three_at_a_time_their_variables_0_after`
+
+### SCR-084 In a Studio project, three trainers fight beside two friends
+
+`start_triple_trainer_battle_with_friend(3, 4, 7, 5, 6)` puts the third
+trainer in variable 37, the friend in 36 and the second friend in 38, as
+the reference's; the battle reads them (TRN-074) and the two friends
+fight beside the player (TRN-085).
+
+- **Given** `start_triple_trainer_battle_with_friend(3, 4, 7, 5, 6)`, then
+  the script reads variable 38, **when** played, **then** `trainer_3`,
+  `trainer_4` and `trainer_7` fight `trainer_5` and `trainer_6` beside the
+  player, a triple; 38 was 6; variables 8 and 35 to 38 are 0 after.
+
+Tests: `tests/studio/battle_words_test.gd::test_three_trainers_and_two_friends_fight_three_at_a_time_their_variables_0_after`
 
 ### SCR-063 In a Studio project, a wild battle word fights a species, two together, or a Pokémon made
 
@@ -921,7 +935,8 @@ Tests: `tests/studio/battle_words_test.gd::test_a_trainer_walks_up_its_eye_music
 `battle_info_of(1)` describes a battle against `trainer_1`, the player's
 party in `parties[0][0]`; `setup_start_battle(info)` plays it once the
 script ends, as the script left `game_temp`. Its fourth number, as the
-reference's, is a third trainer: `battle_info_of(1, 2, 0, 3)`, a triple.
+reference's, is a third trainer: `battle_info_of(1, 2, 0, 3)`, a triple;
+its third and fifth, two friends: `battle_info_of(1, 0, 4, 0, 5)`.
 
 - **Given** the party screen's team the second of two Pokémon, the
   description's party that team, its music `xy_trainer_battle` and
@@ -930,9 +945,13 @@ reference's, is a third trainer: `battle_info_of(1, 2, 0, 3)`, a triple.
 - **Given** `setup_start_battle(battle_info_of(1, 2, 0, 3))`, **when**
   played, **then** `trainer_1`, `trainer_2` and `trainer_3` fight
   together, a triple.
+- **Given** `setup_start_battle(battle_info_of(1, 0, 4, 0, 5))`, **when**
+  played, **then** `trainer_4` and `trainer_5` fight beside the player, a
+  triple.
 
 Tests: `tests/studio/battle_words_test.gd::test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it`,
-`tests/studio/battle_words_test.gd::test_a_battle_described_with_a_third_trainer_is_a_triple`
+`tests/studio/battle_words_test.gd::test_a_battle_described_with_a_third_trainer_is_a_triple`,
+`tests/studio/battle_words_test.gd::test_a_battle_described_with_two_friends_puts_both_beside_the_player`
 
 Why: the reference's arena gives a battle the team the player chose
 (TRN-076).
@@ -951,7 +970,7 @@ victory_text, defeat_text)` describes a trainer (TRN-077):
 Either text may name a line of Studio's files (`"17, 225 …"`).
 `info.max_level` caps the levels (TRN-078). Trainers described one after
 another fight in Studio's places: the first, the second, then the third,
-the friend's place skipped.
+the friends' places skipped.
 
 - **Given** a description of Marie, her Scizor holding its Mega stone,
   Mega Glasses in her bag, AI 4, money 255, and a cap of 32, **when** it is

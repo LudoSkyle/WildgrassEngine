@@ -243,6 +243,7 @@ static func by_variables(command: WgEventTrainerBattle) -> void:
 	command.with_variable = WITH_VARIABLE
 	command.third_variable = THIRD_VARIABLE
 	command.ally_variable = ALLY_VARIABLE
+	command.second_ally_variable = SECOND_ALLY_VARIABLE
 	command.id_format = TRAINER_ID
 
 

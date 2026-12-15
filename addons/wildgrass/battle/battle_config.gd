@@ -75,8 +75,11 @@ const _SKY_REACHING: Array[String] = [
 ## A story value naming the trainer who fights beside the player in the
 ## wild (the reference's variable 36): its value `n` names the trainer
 ## `wild_ally_format % n`, 0 none. While it names one, a wild encounter
-## brings two Pokémon, fought two at a time beside it. Empty: never.
+## brings two Pokémon, fought two at a time beside it. Empty: never. The
+## second, a second trainer beside it (the reference's variable 38): while
+## it names one, an encounter brings three, fought three at a time.
 @export var wild_ally_variable := ""
+@export var wild_second_ally_variable := ""
 @export var wild_ally_format := "%d"
 
 @export_group("Experience")

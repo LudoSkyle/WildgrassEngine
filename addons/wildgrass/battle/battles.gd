@@ -234,8 +234,9 @@ func seed(value: int) -> void:
 ## `can_flee`, true, and `can_lose`, false, from the event that starts it;
 ## `foe_flees`, false, a foe running away as soon as it may); a double
 ## against it and the first of its `others` (step 8), a triple against it
-## and the first two (a horde's others left, logged), the trainer
-## `wild_ally()` names beside the player in it; played on the battle
+## and the first two (a horde's others left, logged), the trainers
+## `wild_allies()` names beside the player in it, as many as the foes
+## leave places for; played on the battle
 ## screen; its result (`won`, `lost`, `fled`, `foe_fled`…), or &"" if it
 ## could not be played. The engine's `Wildgrass.encounters.start`.
 ## The `battle` config's `no_escape_flag` keeps the player from running
@@ -260,9 +261,12 @@ func start_wild(found: Dictionary) -> StringName:
 	var setup := WgBattleSetup.wild(party.all(), foes)
 	setup.double = foes.size() > 1
 	setup.triple = foes.size() > 2
-	var ally := wild_ally() if setup.double else &""
-	if not ally.is_empty() and not _add_ally(setup, ally):
-		log.warn(&"battle", "no ally in the wild: %s unknown or with no Pokémon" % ally)
+	for ally: StringName in wild_allies():
+		# Beside the player, as many as the foes leave places for.
+		if ally.is_empty() or setup.allies.size() >= foes.size() - 1:
+			continue
+		if not _add_ally(setup, ally):
+			log.warn(&"battle", "no ally in the wild: %s unknown or with no Pokémon" % ally)
 	var flag := StringName(config().no_escape_flag)
 	setup.can_flee = (
 		bool(found.get("can_flee", true))
@@ -297,14 +301,16 @@ func start_wild(found: Dictionary) -> StringName:
 ## (none), a third trainer's, the three together, three at a time; `ally`
 ## (none), a trainer's id fighting beside the player, two at a time, its
 ## Pokémon in the second place (step 8), or against a trainer of three, in
-## the middle, the player's at the ends; `team` (the
+## the middle, the player's at the ends; `second_ally` (none), a second
+## one beside them, three at a time, the player's, the ally's and its own
+## Pokémon dealt in turn to the three places; `team` (the
 ## party's), the Pokémon fighting for the player, as a team the party
 ## screen chose; `can_lose` (false), losing then not sending the player back;
 ## `music` (none), its battle's music (`play`); `max_level` (0, none), the
 ## level cap (step 11): every Pokémon above it fights at it, the party's
 ## as copies, and no experience is gained. No running away, no ball;
-## the money won (`battle.prize`) goes to the bag. `id`, `with`, `third`
-## and `ally` may each be a trainer described by hand (`WgTrainer`), in no
+## the money won (`battle.prize`) goes to the bag. `id`, `with`, `third`,
+## `ally` and `second_ally` may each be a trainer described by hand (`WgTrainer`), in no
 ## `trainers` folder (step 11); `battle_script` (none), the battle's own
 ## script (`WgBattleScript`, step 11).
 func start_trainer(id: Variant, options := {}) -> StringName:
@@ -336,10 +342,11 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 	var able := setup.sides[0].any(
 		func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg() and pokemon.hp > 0
 	)
-	var ally_id: Variant = options.get("ally", "")
-	if not str(ally_id).is_empty():
-		ids.append(ally_id)
-		able = able and _add_ally(setup, ally_id, cap)
+	for key: String in ["ally", "second_ally"]:
+		var ally_id: Variant = options.get(key, "")
+		if not str(ally_id).is_empty():
+			ids.append(ally_id)
+			able = able and _add_ally(setup, ally_id, cap)
 	if setup.trainers.is_empty() or not able:
 		log.warn(
 			&"battle",
@@ -350,7 +357,9 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 		)
 		return &""
 	var foes := setup.trainers.size()
-	setup.triple = foes == 3 or (foes == 1 and setup.trainers[0].triple)
+	setup.triple = (
+		foes == 3 or setup.allies.size() == 2 or (foes == 1 and setup.trainers[0].triple)
+	)
 	setup.double = ids.size() > 1 or setup.trainers[0].double
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
@@ -378,15 +387,17 @@ static func _trainer_name(id: Variant) -> String:
 	return str((id as WgTrainer).name) if id is WgTrainer else str(id)
 
 
-## The trainer who fights beside the player in the wild, as the `battle`
-## config's `wild_ally_variable` names it now; empty: none.
-func wild_ally() -> StringName:
+## The trainers who fight beside the player in the wild, as the `battle`
+## config's `wild_ally_variable` and `wild_second_ally_variable` name them
+## now: the first's id, the second's, each empty for none.
+func wild_allies() -> Array[StringName]:
 	var rules := config()
-	if story == null:
-		return &""
-	# None named: an unset value, 0.
-	var value := int(story.value(StringName(rules.wild_ally_variable)))
-	return StringName(rules.wild_ally_format % value) if value > 0 else &""
+	var named: Array[StringName] = []
+	for variable: String in [rules.wild_ally_variable, rules.wild_second_ally_variable]:
+		# None named: no story, an unset value, 0.
+		var value := int(story.value(StringName(variable))) if story != null else 0
+		named.append(StringName(rules.wild_ally_format % value) if value > 0 else &"")
+	return named
 
 
 ## Puts the trainer `id` names beside the player in `setup` (step 8): its
@@ -401,13 +412,14 @@ func _add_ally(setup: WgBattleSetup, id: Variant, cap := 0) -> bool:
 		return false
 	for pokemon in made:
 		_BattleCap.capped(pokemon, cap)
-	setup.ally = ally
-	setup.ally_bag = ally.bag.duplicate()
-	setup.trainer_indexes[0].resize(setup.sides[0].size())
-	setup.trainer_indexes[0].fill(0)
+	setup.allies.append(ally)
+	setup.ally_bags.append(ally.bag.duplicate())
+	var owners := setup.trainer_indexes[0]
+	while owners.size() < setup.sides[0].size():
+		owners.append(0)
 	setup.sides[0].append_array(made)
 	for _at in made.size():
-		setup.trainer_indexes[0].append(1)
+		owners.append(setup.allies.size())
 	return true
 
 

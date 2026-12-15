@@ -91,7 +91,7 @@ The result:
 
 The `battle` config's `no_escape_flag`, a story flag, also keeps the player from running away; the battle clears it once over.
 
-A trainer may walk with the player: while the story value the `battle` config's `wild_ally_variable` names holds a trainer's number, every wild encounter brings two Pokémon (a single table's too), and the trainer fights beside the player, two at a time, its Pokémon after the party's, its AI and its own bag (see [Tune battles](Tune-battles)). A wild battle against one Pokémon (a rod, an event's) is fought alone. An unknown trainer, or one with no Pokémon, is logged and the battle fought without it.
+A trainer may walk with the player: while the story value the `battle` config's `wild_ally_variable` names holds a trainer's number, every wild encounter brings two Pokémon (a single table's too), and the trainer fights beside the player, two at a time, its Pokémon after the party's, its AI and its own bag (see [Tune battles](Tune-battles)). A wild battle against one Pokémon (a rod, an event's) is fought alone. An unknown trainer, or one with no Pokémon, is logged and the battle fought without it. While `wild_second_ally_variable` names a second trainer, the first named or not, every encounter brings three Pokémon, fought three at a time, the trainers named beside the player; beside two wild Pokémon only the first named comes.
 
 ## What the player does
 

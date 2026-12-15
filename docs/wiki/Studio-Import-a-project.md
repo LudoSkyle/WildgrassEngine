@@ -173,7 +173,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
-| `battle` | `wild_ally_variable`, `wild_ally_format` | `variable_36`, `trainer_%d` (Studio's trainer fighting beside the player in the wild) |
+| `battle` | `wild_ally_variable`, `wild_second_ally_variable`, `wild_ally_format` | `variable_36`, `variable_38`, `trainer_%d` (Studio's trainers fighting beside the player in the wild) |
 | `nuzlocke` | `on_flag`, `defeat_allowed_flag` | `switch_16` (the Nuzlocke mode on), `switch_46` (a defeat allowed in it) |
 | `pokedex` | `condition` | `switch_100` |
 | `boxes` | `current_value` | `variable_4` |
