@@ -3,8 +3,10 @@
 ## marks. It cries as it shows, and at the config's `cry` key. Up and down go
 ## to the species seen before or after; the config's `forms` key shows the
 ## next form seen (and a form's female picture), the `buzzer` sound with no
-## other; cancel goes back. A game's scene extends it (`_show_entry()`) and
-## points `wildgrass/screens/pokedex_entry` to it.
+## other; its `habitat` key opens the world map where the species lives
+## (`world_map`, mode `habitat`), the `buzzer` sound with no world map;
+## cancel goes back. A game's scene extends it (`_show_entry()`) and points
+## `wildgrass/screens/pokedex_entry` to it.
 ##
 ## Opened by the Pokédex; arguments: `rows` and `index` (the list's). It
 ## reads the engine's `species`, `types`, `pokedex`, `texts` and `dialogue`
@@ -35,6 +37,9 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var max_form := 29
 ## The figures after the decimal point of the weight and the height.
 @export var size_decimals := 1
+## The `habitat` key opens the world map; false: the key does nothing (a
+## look whose world map is not drawn yet).
+@export var shows_habitat := true
 
 @export_group("Nodes")
 @export var picture: NodePath = ^"Picture"
@@ -110,6 +115,8 @@ func _on_input(event: InputEvent) -> bool:
 		_next_form()
 	elif pokedex != null and pokedex.is_action(event, "cry"):
 		cry()
+	elif shows_habitat and pokedex != null and pokedex.is_action(event, "habitat"):
+		_open_habitat()
 	else:
 		return false
 	return true
@@ -239,6 +246,18 @@ func _forms_of(shown: Dictionary) -> Array[Dictionary]:
 		):
 			options.append({"form": number, "female": true})
 	return options
+
+
+## Opens the world map where the species shown lives; the `buzzer` sound
+## with no world map, or for a species not seen.
+func _open_habitat() -> void:
+	var zones := services.zones
+	if zones == null or zones.world_map_ids().is_empty() or not row().get("seen", false):
+		take_quietly()
+		if services.audio != null:
+			services.audio.play(&"buzzer")
+		return
+	services.screens.open(&"world_map", {"mode": &"habitat", "species": row()["species"]})
 
 
 ## To the next of `forms`; the `buzzer` sound with no other.

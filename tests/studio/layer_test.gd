@@ -620,7 +620,7 @@ func test_the_bag_s_and_the_catch_s_words_are_studio_s_lines() -> void:
 
 func test_the_pokedex_s_look_says_studio_s_words() -> void:
 	var rows := PackedStringArray(["en"])
-	for line in 22:
+	for line in 34:
 		rows.append("word %d" % line)
 	_world.sandbox.write("Data/Text/Dialogs/9000.csv", "\n".join(rows) + "\n")
 	TranslationServer.clear()
@@ -643,6 +643,11 @@ func test_the_pokedex_s_look_says_studio_s_words() -> void:
 			"word 21"
 		]
 	)
+	# The world map's: its lines 31 to 33.
+	var world_map := ["unknown_zone", "next_map", "zoom"].map(
+		func(key: String) -> String: return _world.texts.label("wg.world_map." + key)
+	)
+	assert_array(world_map).is_equal(["word 31", "word 32", "word 33"])
 	# The entry's number: Studio's line with its three figures.
 	var numbers := PackedStringArray(["en"])
 	for line in 7:

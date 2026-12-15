@@ -688,13 +688,21 @@ The words before a quest's name on the banner over the map.
 | `wg.pokedex.button_infos` | : infos (Studio's list: the entry) | `9000:6` |
 | `wg.pokedex.button_list` | : alt. list (Studio's list: the other half) | `9000:8` |
 | `wg.pokedex.button_quit` | : cancel (Studio's list) | `9000:9` |
-| `wg.pokedex.button_habitat` | : habitat (Studio's entry, greyed while there is no world map) | `9000:10` |
+| `wg.pokedex.button_habitat` | : habitat (Studio's entry, greyed until Studio's world map look) | `9000:10` |
 | `wg.pokedex.button_forms` | : forms (Studio's entry) | `9000:11` |
 | `wg.pokedex.button_cry` | : cry (Studio's entry) | `9000:12` |
 | `wg.pokedex.button_back` | : cancel (Studio's entry) | `9000:13` |
 | `wg.pokedex.number` | No. {number} (Studio's entry, before the form's name) | `100050:6` |
 | `wg.pokedex.seen` | SEEN: (Studio's list) | `9000:20` |
 | `wg.pokedex.caught` | OBTAINED: (Studio's list) | `9000:21` |
+
+**The world map**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.world_map.unknown_zone` | Unknown Zone (a species living on no cell of the map shown) | `9000:31` |
+| `wg.world_map.next_map` | Next map (its key's hint) | `9000:32` |
+| `wg.world_map.zoom` | Zoom +/- (its key's hint) | `9000:33` |
 
 **Wild Pokémon**
 

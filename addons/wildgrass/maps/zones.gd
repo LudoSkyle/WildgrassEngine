@@ -229,6 +229,21 @@ func world_map_markers(id: StringName) -> Array[Dictionary]:
 	return found
 
 
+## The cells of world map `id` where `roamer` stands: those of every zone
+## covering its map, row by row. Nothing is marked spotted.
+func roamer_cells(roamer: WgRoamer, id: StringName) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	var shown := _world_maps.find(id, false) as WgWorldMap if not id.is_empty() else null
+	if shown == null or roamer == null or roamer.map.is_empty():
+		return found
+	for index in shown.grid.size():
+		var zone_id := shown.grid[index]
+		var zone := _catalog.find(zone_id, false) as WgZone if not zone_id.is_empty() else null
+		if zone != null and roamer.map in zone.maps:
+			found.append(Vector2i(index % shown.width, index / shown.width))
+	return found
+
+
 ## Where `species` lives on world map `id`, as the reference: each cell of
 ## a zone where one of its roamers stands, marked spotted, and each of a
 ## zone whose tables hold it, with no condition checked. Row by row.

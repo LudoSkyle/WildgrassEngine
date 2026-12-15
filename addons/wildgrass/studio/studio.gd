@@ -15,6 +15,7 @@ const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioFollowerTalk := preload("res://addons/wildgrass/studio/studio_follower_talk.gd")
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 const _StudioPcTexts := preload("res://addons/wildgrass/studio/studio_pc_texts.gd")
+const _StudioWorldMapTexts := preload("res://addons/wildgrass/studio/studio_world_map_texts.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
@@ -904,9 +905,9 @@ func _trainer_config() -> Dictionary:
 func _add_translations() -> void:
 	var by_column: Dictionary[String, Translation] = {}
 	var columns := (_config.get_config(&"studio") as WgStudioConfig).columns
-	var labels: Dictionary[String, String] = LABELS.merged(_StudioBattleTexts.labels()).merged(
-		_StudioPcTexts.LABELS
-	)
+	var labels: Dictionary[String, String] = LABELS.merged(_StudioBattleTexts.labels())
+	labels.merge(_StudioPcTexts.LABELS)
+	labels.merge(_StudioWorldMapTexts.LABELS)
 	for label: String in labels:
 		var place := labels[label].split(":")
 		var cells := texts.cells(int(place[0]), int(place[1]))

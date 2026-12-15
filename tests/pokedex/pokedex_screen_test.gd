@@ -659,6 +659,17 @@ func test_a_game_may_place_the_view_its_own_way_the_first_cards_empty() -> void:
 	assert_int(screen.filled).is_equal(filled + 6)
 
 
+func test_the_entry_s_habitat_key_buzzes_with_no_world_map() -> void:
+	var sounds := _sounds()
+	_world.pokedex.see(&"bulbasaur")
+	var row := {"species": &"bulbasaur", "form": 0, "number": 1, "seen": true}
+	var entry := _world.screens.open(&"pokedex_entry", {"rows": [row], "index": 0})
+	sounds.played.clear()
+	_press("ui_accept")
+	assert_object(_world.screens.top()).is_same(entry)
+	assert_array(sounds.played).is_equal([&"buzzer"])
+
+
 class Sounds:
 	extends WgAudioService
 	var played: Array[StringName] = []

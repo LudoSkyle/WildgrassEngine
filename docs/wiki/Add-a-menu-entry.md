@@ -43,12 +43,12 @@ The engine's entries, in order:
 
 
    func _open_town_map() -> bool:
-   	await Wildgrass.menu.show_screen(&"town_map")
+   	await Wildgrass.menu.show_screen(&"world_map", {"mode": &"view"})
    	return false
    ```
 
    The arguments: the id, the text, the callable, the condition (`""`: always), and the entry it goes before (`&"exit"` by default; at the end if that entry is not there). An id added again replaces that entry in its place. `show_screen(id, args)` hides the menu, opens the screen, and waits until it closes; the menu then shows again.
-2. **Write the screen it opens** (see [Replace a screen](Replace-a-screen)), and register it as `town_map`.
+2. **The screen it opens**: here the engine's town map, `world_map` in `view` (see [Name places](Name-places)). A screen of yours is written as any (see [Replace a screen](Replace-a-screen)) and registered under its own name.
 3. **Give it a key**, if you want one. Add the input action `open_town_map` (*M*) in *Project Settings → Input Map*, then `res://config/menu.json`:
 
    ```json
