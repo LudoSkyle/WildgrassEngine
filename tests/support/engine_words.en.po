@@ -951,6 +951,9 @@ msgstr "{pokemon} grew to Lv. {level}!"
 msgid "wg.party.grew_by_experience"
 msgstr "{pokemon} grew to Lv. {level}!"
 
+msgid "wg.party.traded"
+msgstr "{given} is being traded with {received}!"
+
 msgid "wg.level_up.hp"
 msgstr "MAX HP"
 
