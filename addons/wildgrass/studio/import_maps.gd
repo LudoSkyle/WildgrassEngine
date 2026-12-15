@@ -158,6 +158,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_quest_book_screen.tscn, "
 					+ "wildgrass/screens/world_map to "
 					+ "res://addons/wildgrass/studio/look/studio_world_map_screen.tscn, "
+					+ "wildgrass/screens/mining to "
+					+ "res://addons/wildgrass/studio/look/studio_mining_screen.tscn, "
 					+ "wildgrass/screens/shortcuts to "
 					+ "res://addons/wildgrass/studio/look/studio_shortcuts_screen.tscn "
 					+ "and wildgrass/screens/location_banner to "

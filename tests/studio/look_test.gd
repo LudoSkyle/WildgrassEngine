@@ -578,6 +578,10 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		"interface/worldmap/pokemons_icons/243_0",
 		"interface/worldmap/icons/question_mark",
 		"interface/worldmap/worldmaps/world_map",
+		"interface/mining_game/tiles",
+		"interface/mining_game/black_screen",
+		"interface/mining_game/items/heart_scale",
+		"interface/mining_game/irons/square",
 		"battlebacks/back_cave"
 	]:
 		DirAccess.make_dir_recursive_absolute(
@@ -699,6 +703,22 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		)
 		. is_false()
 	)
+	# The mining game's every picture, its items' and irons'.
+	for copied: Array in [
+		["", ["black_screen.png", "tiles.png"]],
+		["items/", ["heart_scale.png"]],
+		["irons/", ["square.png"]],
+	]:
+		(
+			assert_array(
+				Array(
+					DirAccess.get_files_at(
+						_world.sandbox.root + "game/interface/mining_game/" + copied[0]
+					)
+				)
+			)
+			. contains_exactly_in_any_order(copied[1])
+		)
 	var banner: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/quest_banner.json")
 	)
