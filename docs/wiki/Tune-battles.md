@@ -164,6 +164,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `fang_apart` | `true` | a fang's status and flinch drawn apart (the reference: `false`, one draw, then one of the two) |
 | `charge_stages` | `{"skull_bash": {"defense": 1}}` | a two-turn move's stages on its first turn |
 | `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
+| `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1` | the moves only a species (and form, after `/`) may use; another fails |
 | `out_of_reach_doubled` | Earthquake on Dig, Gust and Twister on Fly and Bounce, Surf and Whirlpool on Dive | the moves dealing twice their damage to a Pokémon hidden by each |
 | `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
 | `rampage_turns` | `[2, 3]` | Outrage's turns |

@@ -1,6 +1,7 @@
 ## Bulletproof and Soundproof (feature 33, step 6e), as the reference's:
 ## another's ball or bomb move (Bulletproof) or sound move (Soundproof),
-## status moves too, doesn't affect the holder: its banner, then "It
+## status moves too, doesn't affect the holder; Overcoat a powder move, as
+## the main games: its banner, then "It
 ## doesn't affect {pokemon}..." (19:210), unless the move's user breaks
 ## the mold. Before the accuracy's draw, as the other immunities (the
 ## reference draws it first).
@@ -12,6 +13,7 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 const FLAGS: Dictionary[StringName, StringName] = {
 	&"bulletproof": &"ballistic",
 	&"soundproof": &"sound",
+	&"overcoat": &"powder",
 }
 
 

@@ -1,9 +1,26 @@
 ## `recoil` (feature 33): `basic`, then its user loses the damage it dealt
 ## each target / its factor (the `battle` config's `recoil_factors`, else
-## `recoil_factor`), at least 1.
+## `recoil_factor`), at least 1. One of `HALF_MAX_HP` (Mind Blown) costs
+## its user half its max HP, rounded up, whether it hits or not, and fails
+## with a Pokémon of Damp on the field, as the main games.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+const _Explosion := preload("res://addons/wildgrass/battle/procedures/explosion.gd")
+## The moves whose user loses half its max HP, hit or missed.
+const HALF_MAX_HP: Array[StringName] = [&"mind_blown"]
+
+
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+	if (
+		move.id in HALF_MAX_HP
+		and _Explosion._damp(battle)
+		and not _BattleAbilities.breaks_the_mold(battle, user)
+	):
+		battle.say("wg.battle.failed")
+		return false
+	return super(battle, user, move, targets)
 
 
 func deal_damage(
@@ -16,11 +33,30 @@ func deal_damage(
 		if not target.is_alive():
 			continue
 		var dealt := hit(battle, user, move, target)
+		landed = true
+		if move.id in HALF_MAX_HP:
+			continue
 		_BattleHealth.recoil(
 			battle,
 			user,
 			dealt,
 			battle.config.recoil_factors.get(String(move.id), battle.config.recoil_factor)
 		)
-		landed = true
+	if landed and move.id in HALF_MAX_HP:
+		_half_lost(battle, user)
 	return landed
+
+
+func on_failure(
+	battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler], reason: StringName
+) -> void:
+	if move.id in HALF_MAX_HP and reason not in [&"no_target", &"usable_by_user"]:
+		_half_lost(battle, user)
+
+
+## Its user loses half its max HP, rounded up, with no words; not a Magic
+## Guard.
+static func _half_lost(battle: WgBattle, user: WgBattler) -> void:
+	if user.is_alive() and _BattleAbilities.hurt_indirectly(user):
+		@warning_ignore("integer_division")
+		battle.hurt(user, (user.max_hp + 1) / 2)

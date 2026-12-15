@@ -384,6 +384,12 @@ const _SKY_REACHING: Array[String] = [
 	"phantom_force": [],
 	"shadow_force": [],
 }
+## The moves only a species may use, else "But it failed!", as the main
+## games: a move's id -> its species' id, `/` and a form to ask for one
+## (Dark Void, Darkrai's; Hyperspace Fury, Hoopa Unbound's).
+@export var one_species_moves: Dictionary[String, String] = {
+	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1"
+}
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake underground, Gust and
 ## Twister in the air, Surf and Whirlpool underwater.

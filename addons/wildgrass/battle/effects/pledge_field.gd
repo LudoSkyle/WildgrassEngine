@@ -1,6 +1,7 @@
 ## What two Pledges joined leave on a side (feature 33, step 8) for 4 turns,
 ## counting the turn it comes, as the reference's: a rainbow (the added
-## effects of its side's moves twice as likely, but a flinch), a sea of
+## effects of its side's moves twice as likely, a flinch too as the main
+## games), a sea of
 ## fire (at each end of turn, each of its side's Pokémon but a Fire type
 ## loses 1/8 of its max HP, at least 1; not a Magic Guard), a swamp (its
 ## side's Speed × 1/4). Its words as it comes and as it ends, by side.
@@ -25,13 +26,8 @@ func said_coming() -> String:
 	return "wg.battle.%s%s" % [name, "" if side == 0 else ".foe"]
 
 
-func effect_chance_modifier(move: WgMove) -> float:
-	if name != &"rainbow":
-		return 1.0
-	for given: Dictionary in move.statuses:
-		if StringName(str(given.get("status", ""))) == &"flinch":
-			return 1.0
-	return 2.0
+func effect_chance_modifier(_move: WgMove) -> float:
+	return 2.0 if name == &"rainbow" else 1.0
 
 
 func stat_modifier(stat: StringName) -> float:

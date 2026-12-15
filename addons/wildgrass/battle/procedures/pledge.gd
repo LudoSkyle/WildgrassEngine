@@ -3,7 +3,8 @@
 ## the same turn join: the first waits, "{pokemon} is waiting for
 ## {other}'s move..." (a success in its history, not gone through); the
 ## second says "The two moves have
-## become one! It's a combined move!", hits with a power of 160, its type
+## become one! It's a combined move!", hits with a power of 150 as the
+## main games (the reference: 160), its type
 ## kept, and leaves for 4 turns a rainbow on its user's side (Water and
 ## Fire), a sea of fire (Fire and Grass) or a swamp (Grass and Water) on
 ## its target's (`effects/pledge_field.gd`), as the reference's. Alone, a
@@ -19,7 +20,7 @@ const FIELDS: Dictionary[StringName, Array] = {
 	&"swamp": [&"grass_pledge", &"water_pledge"],
 }
 ## The power of the second, joined.
-const JOINED_POWER := 160
+const JOINED_POWER := 150
 
 ## What the move being played leaves, joined; empty when alone.
 var _joined: StringName = &""
