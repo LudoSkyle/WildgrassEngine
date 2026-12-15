@@ -1,11 +1,13 @@
 ## Studio's words for events' scripts that open the engine's screens: the
-## PC's (feature 37), the world map's (feature 38). The script context
+## PC's (feature 37), the world map's (feature 38), a move's teaching
+## (feature 29). The script context
 ## extends it, through the moves' words, its own file being full. The
 ## Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
 
 const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd")
 const _StudioEnv := preload("res://addons/wildgrass/studio/studio_env.gd")
+const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 
 ## The PC's boxes as Studio's scripts see them (`$storage`).
 var storage: _StudioStorage:
@@ -66,6 +68,29 @@ func world_map(mode: Variant = &"view", id := -1) -> void:
 	if screen != null and not screen.is_closed():
 		await screen.closed
 	wait_after(2.0 / 60.0)
+
+
+## Teaches `move` to the party's Pokémon `index_or_pokemon` (counted from
+## the end below 0), or to a Pokémon given (`skill_learn`), as a level or a
+## TM does: `WgPartyService.teach()`, its questions and the move teaching
+## screen; then two frames, as the reference. True if learnt; a move it
+## knows already, false, nothing said. No such Pokémon: logged, false.
+func skill_learn(index_or_pokemon: Variant, move: StringName) -> bool:
+	var seen := _StudioPokemon.engine_of(index_or_pokemon)
+	if seen == null and index_or_pokemon is int and party != null:
+		var index: int = index_or_pokemon
+		seen = party.at(index + party.size() if index < 0 else index)
+	if seen == null:
+		_events().log.error(&"events", "skill_learn: no Pokémon %s" % str(index_or_pokemon))
+		return false
+	var learnt := await party.teach(seen, move)
+	wait_after(2.0 / 60.0)
+	return learnt
+
+
+## `skill_learn`, by its French name.
+func enseigner_capacite(index_or_pokemon: Variant, move: StringName) -> bool:
+	return await skill_learn(index_or_pokemon, move)
 
 
 ## `world_map`, by its French name.

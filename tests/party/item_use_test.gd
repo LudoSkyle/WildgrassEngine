@@ -40,6 +40,7 @@ func before_test() -> void:
 		form.female_rate = -1.0
 		if id == &"pichu":
 			form.moves.append({"move": &"work_up", "how": &"tm", "level": 0})
+			form.moves.append({"move": &"swift", "how": &"level", "level": 99})
 			form.evolutions.append(
 				{
 					"species": &"eevee",
@@ -83,6 +84,7 @@ func before_test() -> void:
 	_item(&"adamant_mint", "Adamant Mint", &"nature", {"nature": &"adamant"})
 	_item(&"tm01", "TM01 Work Up", &"tech", {"move": &"work_up"}).consumed = false
 	_item(&"tr01", "TR01 Work Up", &"tech", {"move": &"work_up"})
+	_item(&"tm02", "TM02 Swift", &"tech", {"move": &"swift"})
 	_item(&"thunder_stone", "Thunder Stone", &"stone", {})
 	var candy := _item(
 		&"rare_candy", "Rare Candy", &"level_increase", {"levels": 1, "friendship": 5}
@@ -583,6 +585,9 @@ func test_a_tm_teaches_its_move_to_one_that_learns_it_by_tm_never_an_egg() -> vo
 	assert_array([can.call(tm, pichu), can.call(tm, _make(&"eevee")), can.call(tm, egg)]).is_equal(
 		[true, false, false]
 	)
+	# A move it learns by level, not from a TM: unable.
+	var swift := _world.items.item(&"tm02")
+	assert_bool(can.call(swift, pichu)).is_false()
 	assert_array(await _apply(&"tm01", pichu)).is_equal([true, 1, ["Pichu learned Work Up!"]])
 	assert_bool(pichu.knows(&"work_up")).is_true()
 	# Known: "learned", neither able nor unable; out of its TMs too, as the

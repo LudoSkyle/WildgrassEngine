@@ -90,13 +90,7 @@ func tech() -> Dictionary:
 
 
 func _tech_can(item: WgItem, pokemon: WgPokemon) -> Variant:
-	var move := StringName(str(item.data.get("move", "")))
-	if pokemon.is_egg():
-		return false
-	if pokemon.knows(move):
-		return null
-	var form := pokemon.form_data()
-	return form != null and form.learns_by_tm(move)
+	return pokemon.can_learn(StringName(str(item.data.get("move", ""))), [&"tm"])
 
 
 func _tech_use(item: WgItem, pokemon: WgPokemon) -> int:

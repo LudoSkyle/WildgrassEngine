@@ -223,6 +223,19 @@ func knows(move: StringName) -> bool:
 	return moves.any(func(slot: WgMoveSlot) -> bool: return slot.move == move)
 
 
+## Whether it can learn `move` in the ways `hows` (as `WgSpeciesForm.learns()`:
+## with none given, in any but from an egg), as the reference answers: null
+## if it knows it, false as an egg or for a move its form learns not so,
+## else true.
+func can_learn(move: StringName, hows: Array[StringName] = []) -> Variant:
+	if is_egg():
+		return false
+	if knows(move):
+		return null
+	var found := form_data()
+	return found != null and found.learns(move, hows)
+
+
 ## Learns `move` as when it grows: past `MOVES`, the first one is forgotten.
 ## False if it knows it, or the move is unknown. Its form follows its moves
 ## (`follow_moves()`).

@@ -83,10 +83,16 @@ func evolution_moves() -> Array[StringName]:
 	return found
 
 
-## True if it learns `move` from a TM.
-func learns_by_tm(move: StringName) -> bool:
+## True if it learns `move` in one of the ways `hows` (`level`, `tm`,
+## `tutor`, `evolution`, `egg`); with none given, in any but from an egg,
+## as Studio's `can_learn?` reads its moves.
+func learns(move: StringName, hows: Array[StringName] = []) -> bool:
 	return moves.any(
-		func(each: Dictionary) -> bool: return each.get("how") == &"tm" and each.get("move") == move
+		func(each: Dictionary) -> bool:
+			var how: StringName = each.get("how", &"")
+			return (
+				each.get("move") == move and (how in hows if not hows.is_empty() else how != &"egg")
+			)
 	)
 
 

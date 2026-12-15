@@ -157,17 +157,32 @@ func _names(pokemon: WgPokemon) -> Array:
 	return pokemon.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)
 
 
-func test_a_form_s_moves_at_a_level_by_evolution_and_by_tm() -> void:
+func test_a_form_s_moves_at_a_level_by_evolution_and_in_some_ways() -> void:
 	var form := _world.species.find(&"pichu").forms[0]
 	assert_array(form.moves_at(1)).is_equal([&"tackle", &"growl"])
 	assert_array(form.moves_at(11)).is_equal([&"zap"])
 	assert_array(form.moves_at(4)).is_empty()
 	assert_array(form.evolution_moves()).is_equal([&"glow"])
+	var tm: Array[StringName] = [&"tm"]
+	(
+		assert_array([form.learns(&"surf", tm), form.learns(&"zap", tm), form.learns(&"kiss", tm)])
+		. is_equal([true, false, false])
+	)
+	# In any way but from an egg; or in those given.
 	(
 		assert_array(
-			[form.learns_by_tm(&"surf"), form.learns_by_tm(&"zap"), form.learns_by_tm(&"kiss")]
+			[&"surf", &"zap", &"glow", &"kiss", &"fly"].map(
+				func(move: StringName) -> bool: return form.learns(move)
+			)
 		)
-		. is_equal([true, false, false])
+		. is_equal([true, true, true, false, false])
+	)
+	var both: Array[StringName] = [&"egg", &"evolution"]
+	(
+		assert_array(
+			[form.learns(&"kiss", both), form.learns(&"glow", both), form.learns(&"zap", both)]
+		)
+		. is_equal([true, true, false])
 	)
 
 
