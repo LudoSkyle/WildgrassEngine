@@ -1,6 +1,12 @@
-## Reflections: a walker over water one sees oneself in (tile data
-## `reflects`, the topmost tile deciding) shows its current picture flipped
-## below its ground line, cut to the water it falls in.
+## Reflections: a walker that `reflects` shows its current picture flipped
+## below it, drawn as the `reflections` config's `style` says.
+## - `over_water`: over water one sees oneself in (tile data `reflects`, the
+##   topmost tile deciding), below its ground line, cut to the water it
+##   falls in, tinted, swaying.
+## - `under_tiles`, the reference's: turned upside down about the bottom of
+##   its picture, a cell lower for each level it stands on, under every tile
+##   of its map: seen only through the clear pixels of the tiles above.
+## Both are off on a map entered while the config's `off_condition` holds.
 class_name WgReflectionsService
 extends RefCounted
 
@@ -11,6 +17,8 @@ const _TileReader := preload("res://addons/wildgrass/life/tile_reader.gd")
 const SWAY: Array[float] = [0.0, 1.0, 0.0, -1.0]
 const SWAYS_PER_SECOND := 4.0
 
+## Reads `off_condition`; none: never off.
+var story: WgStoryService
 var _config: _ConfigRegistry
 var _walkers: WgWalkersService
 var _tiles: WgTilesService
@@ -21,6 +29,12 @@ var _glasses: Dictionary[int, Sprite2D] = {}
 var _holders: Dictionary[TileMapLayer, Node2D] = {}
 ## The tile layers of each map, by its instance id, gathered once a frame.
 var _layers: Dictionary[int, Array] = {}
+## The holder of reflections under the tiles of each map, by its instance id.
+var _unders: Dictionary[int, Node2D] = {}
+## The map the player was last seen on, by its instance id, and whether
+## reflections are off there.
+var _entered := 0
+var _off := false
 
 
 func _init(
@@ -55,19 +69,59 @@ func show_all() -> void:
 				_glasses[id].queue_free()
 			_glasses.erase(id)
 	_layers.clear()
+	_enter()
 	for walker: WgWalker in _walkers.all():
 		_show(walker)
 	_layers.clear()
+
+
+## On a map just entered, reads whether its reflections are off.
+func _enter() -> void:
+	var current: WgMap = _walkers.maps.current if _walkers.maps != null else null
+	var id := current.get_instance_id() if current != null else 0
+	if id == _entered:
+		return
+	_entered = id
+	var condition := config().off_condition
+	_off = not condition.is_empty() and story != null and story.check(condition)
 
 
 func _show(walker: WgWalker) -> void:
 	var glass := of(walker)
 	var picture := _picture(walker)
 	var map := _map_of(walker)
-	if not walker.reflects or picture.is_empty() or map == null:
+	if _off or not walker.reflects or picture.is_empty() or map == null:
 		if glass != null:
 			glass.hide()
 		return
+	if config().style == "under_tiles":
+		_draw_under(walker, glass, picture, map)
+	else:
+		_draw_over(walker, glass, picture, map)
+
+
+## The reference's: upside down about the bottom of its picture, a cell lower
+## for each level, under every tile of `map`.
+func _draw_under(walker: WgWalker, glass: Sprite2D, picture: Dictionary, map: WgMap) -> void:
+	var sprite: Node2D = picture["sprite"]
+	var frame: Rect2 = picture["frame"]
+	var scale := sprite.global_scale
+	var size := frame.size * scale.abs()
+	var centre := _centre(sprite, frame.size)
+	var bottom := centre.y + size.y / 2.0 + walker.level * _tiles.tile_size()
+	glass = _glass_in(walker, glass, _under(map))
+	glass.texture = picture["texture"]
+	glass.modulate = Color.WHITE
+	glass.flip_v = true
+	glass.flip_h = picture["flip_h"]
+	glass.scale = scale.abs()
+	glass.region_enabled = true
+	glass.region_rect = frame
+	glass.global_position = Vector2(centre.x, bottom + size.y / 2.0)
+
+
+## Over the water it falls in, cut to it, tinted, swaying.
+func _draw_over(walker: WgWalker, glass: Sprite2D, picture: Dictionary, map: WgMap) -> void:
 	var sprite: Node2D = picture["sprite"]
 	var frame: Rect2 = picture["frame"]
 	var scale := sprite.global_scale
@@ -89,14 +143,7 @@ func _show(walker: WgWalker) -> void:
 			glass.hide()
 		return
 	var rect: Rect2 = pool["rect"]
-	var holder := _holder(pool["layer"])
-	if glass == null or glass.get_parent() != holder:
-		if glass != null:
-			glass.queue_free()
-		glass = Sprite2D.new()
-		holder.add_child(glass)
-		_glasses[walker.get_instance_id()] = glass
-	glass.show()
+	glass = _glass_in(walker, glass, _holder(pool["layer"]))
 	glass.texture = picture["texture"]
 	glass.modulate = config().tint
 	glass.flip_v = true
@@ -113,6 +160,19 @@ func _show(walker: WgWalker) -> void:
 		from_left = frame.size.x - from_left - width
 	glass.region_rect = Rect2(frame.position.x + from_left, frame.end.y - far, width, far - near)
 	glass.global_position = rect.get_center()
+
+
+## `walker`'s reflection in `holder`, shown: `glass` if it is there, else a
+## new one.
+func _glass_in(walker: WgWalker, glass: Sprite2D, holder: Node2D) -> Sprite2D:
+	if glass == null or glass.get_parent() != holder:
+		if glass != null:
+			glass.queue_free()
+		glass = Sprite2D.new()
+		holder.add_child(glass)
+		_glasses[walker.get_instance_id()] = glass
+	glass.show()
+	return glass
 
 
 ## The picture `walker` shows now: {sprite, texture, frame, flip_h}, or {}.
@@ -250,3 +310,39 @@ func _holder(water: TileMapLayer) -> Node2D:
 	water.add_sibling(holder)
 	_holders[water] = holder
 	return holder
+
+
+## The holder of reflections under every tile layer of `map`: its first
+## child, drawn one below the lowest of them.
+func _under(map: WgMap) -> Node2D:
+	var id := map.get_instance_id()
+	if _unders.has(id) and is_instance_valid(_unders[id]):
+		return _unders[id]
+	for gone: int in _unders.keys():
+		if not is_instance_valid(_unders[gone]):
+			_unders.erase(gone)
+	var lowest := 0
+	var layers := _TileReader.layers_under(map)
+	for index in layers.size():
+		var z := _absolute_z(layers[index])
+		lowest = z if index == 0 else mini(lowest, z)
+	var holder := Node2D.new()
+	holder.name = "Reflections"
+	holder.z_as_relative = false
+	holder.z_index = lowest - 1
+	map.add_child(holder)
+	map.move_child(holder, 0)
+	_unders[id] = holder
+	return holder
+
+
+## The depth `item` is drawn at, its parents' added while it is relative.
+static func _absolute_z(item: CanvasItem) -> int:
+	var z := 0
+	var node: Node = item
+	while node is CanvasItem:
+		z += (node as CanvasItem).z_index
+		if not (node as CanvasItem).z_as_relative:
+			break
+		node = node.get_parent()
+	return z

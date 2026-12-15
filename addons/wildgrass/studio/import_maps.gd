@@ -65,6 +65,12 @@ func _initialize() -> void:
 	var ride := importer.configs.write_ride(importer.config_folder)
 	if not ride.is_empty():
 		print("the surfing events, waterfall and whirlpool, switch 4: %s" % ride)
+	var particle_set := importer.configs.write_particles_config(importer.config_folder)
+	if not particle_set.is_empty():
+		print("the particles' set named by variable 9: %s" % particle_set)
+	var reflections := importer.configs.write_reflections(importer.config_folder)
+	if not reflections.is_empty():
+		print("the reflections under the tiles, off by switch 51: %s" % reflections)
 	var pokedex := importer.configs.write_pokedex(importer.config_folder)
 	if not pokedex.is_empty():
 		print("the Pokédex's list of the species seen and its menu switch: %s" % pokedex)

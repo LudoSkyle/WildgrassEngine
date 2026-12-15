@@ -32,6 +32,14 @@ func test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_na
 	assert_str(_world.particles.default_set()).is_equal("terrain_1")
 
 
+func test_studio_s_reflections_are_under_the_tiles_off_by_switch_51() -> void:
+	_studio = StudioProject.install(_world)
+	var reflections := _world.config.get_config(&"reflections") as WgReflectionsConfig
+	assert_array([reflections.style, reflections.off_condition]).is_equal(
+		["under_tiles", "switch_51"]
+	)
+
+
 func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 	_studio = StudioProject.install(_world)
 	var ride := _world.config.get_config(&"ride") as WgRideConfig
