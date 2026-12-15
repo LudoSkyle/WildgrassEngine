@@ -2162,3 +2162,67 @@ Studio's text of quests' goals (100070) at the number it gives.
   1, "Ring the bell".
 
 Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`
+
+
+## Studio's mining game
+
+### STU-172 `mining_game` without the Explorer Kit only says the wall's or the rock's words
+
+As the reference: the rock's words for an event whose name holds
+`miningrock`, the wall's otherwise, then two frames, and nothing more.
+
+- **Given** no Explorer Kit and an event `§miningrock1`, **when** its
+  script says `await mining_game()`, **then** "It seems the rock could be
+  mined.", the list waiting 2/60 s, no game and the event kept.
+
+Tests: `tests/studio/mining_words_test.gd::test_without_the_explorer_kit_the_wall_or_the_rock_is_only_said`
+
+### STU-173 With the Explorer Kit, `mining_game` asks; yes plays a game, then the event is erased for good
+
+The game is the mining game (MIN-012) of `wanted`: nothing, a number of
+items, or their ids; to `music`, Studio's file, the `mining` sound's by
+default. `{"delete_after": false}`, in `music`'s place or after it, keeps
+the event.
+
+- **Given** the kit, **when** `mining_game(3)` is answered no, **then**
+  nothing is played; yes, a game of three items, then two frames, and the
+  event erased for good.
+- **Given** three items asked and `delete_after` false, **when** the game
+  is over, **then** those three were buried, and the event is kept.
+
+Tests: `tests/studio/mining_words_test.gd::test_with_the_kit_no_plays_nothing_yes_a_game_then_the_event_erased`,
+`tests/studio/mining_words_test.gd::test_a_game_kept_on_asked_its_items_named`
+
+### STU-174 `mining` reads and sets the mining game's record and modes by Studio's names
+
+`mining` is the reference's `PFM.game_state.mining_game`: `first_time`,
+`dynamite_unlocked`, `hard_mode`, `nb_game_launched`, `nb_game_success`,
+`nb_game_failed`, `nb_items_dug`, `nb_pickaxe_hit`, `nb_mace_hit`,
+`nb_dynamite_hit`.
+
+- **Given** a record, **when** a script reads it and sets the modes,
+  **then** it reads the engine's numbers, and the modes are set.
+
+Tests: `tests/studio/mining_words_test.gd::test_mining_reads_and_sets_the_record_and_the_modes_by_studio_s_names`
+
+### STU-175 The mining game's words are file 9005's lines, its text variables the engine's
+
+`[NB_ITEM]` is the items' count, `[NAME_ITEM]` the item's name.
+
+- **Given** file 9005, **when** the game says its ping and an item
+  obtained, **then** Studio's lines, the count and the name in place, in
+  English and in French.
+
+Tests: `tests/studio/mining_texts_test.gd::test_the_mining_words_are_file_9005_s_lines_their_variables_the_engine_s`
+
+### STU-176 The mining game's music and sounds are the reference's own files
+
+`mining` is `audio/bgm/mining_game`; the effects are those of
+`audio/se/mining_game/` (`mining_dug` its `fully_reveal`, `mining_fall`
+its `collapse`), the tool taken `audio/se/choose`.
+
+- **Given** an import, **when** the sounds are named, **then** `mining`
+  is the music `audio/bgm/mining_game`, `mining_dug` the effect
+  `audio/se/mining_game/fully_reveal`.
+
+Tests: `tests/studio/sounds_test.gd::test_the_mining_game_s_music_and_sounds_are_the_reference_s_own_files`
