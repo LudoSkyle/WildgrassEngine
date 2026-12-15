@@ -17,15 +17,15 @@ func by_action(walker: WgWalker) -> bool:
 	var events := _events()
 	if events.main.is_running():
 		return false
-	for at in events.walkers.faced_cells(walker):
-		for event in _at(at, walker.level):
+	for faced in events.walkers.faced_cells(walker):
+		for event in at(faced, walker.level):
 			if (
 				(event.page.trigger == WgEventPage.Trigger.ACTION or _touched_by(event))
 				and not event.is_stepped_on()
 			):
 				events.start(event)
 				return true
-	for event in _at(walker.cell, walker.level):
+	for event in at(walker.cell, walker.level):
 		if event.page.trigger == WgEventPage.Trigger.ACTION and event.is_stepped_on():
 			events.start(event)
 			return true
@@ -38,7 +38,7 @@ func touch_here(walker: WgWalker) -> bool:
 	var events := _events()
 	if events.main.is_running():
 		return false
-	for event in _at(walker.cell, walker.level):
+	for event in at(walker.cell, walker.level):
 		if _touched_by(event) and event.is_stepped_on():
 			events.start(event)
 			return true
@@ -51,7 +51,7 @@ func touch_there(walker: WgWalker, direction: Vector2i) -> bool:
 	var events := _events()
 	if events.main.is_running():
 		return false
-	for event in _at(walker.cell + direction, walker.level):
+	for event in at(walker.cell + direction, walker.level):
 		if _touched_by(event) and not event.is_stepped_on():
 			events.start(event)
 			return true
@@ -61,7 +61,7 @@ func touch_there(walker: WgWalker, direction: Vector2i) -> bool:
 ## The events showing on `cell`, on any map shown. A moving event is on the
 ## cell its step goes to from the step's start, never on the one it leaves;
 ## one in the air is on none.
-func _at(cell: Vector2i, level: int) -> Array[WgEvent]:
+func at(cell: Vector2i, level: int) -> Array[WgEvent]:
 	var found: Array[WgEvent] = []
 	for event in _events().shown():
 		if (

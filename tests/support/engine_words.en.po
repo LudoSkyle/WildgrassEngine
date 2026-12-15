@@ -933,6 +933,9 @@ msgstr "No associated title"
 msgid "wg.party.grew"
 msgstr "{pokemon} grew to Lv. {level}!"
 
+msgid "wg.party.grew_by_experience"
+msgstr "{pokemon} grew to Lv. {level}!"
+
 msgid "wg.level_up.hp"
 msgstr "MAX HP"
 

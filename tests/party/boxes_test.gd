@@ -86,6 +86,7 @@ func test_the_party_receives_while_it_has_room_then_the_boxes_the_flag_says_wher
 	assert_dict(_world.party.receive(boxed)).is_equal({"where": &"box", "box": 0})
 	assert_bool(_world.story.has(&"stored")).is_true()
 	assert_bool(_world.pokedex.is_caught(&"leafmon")).is_true()
+	assert_int(_world.pokedex.times_caught(&"leafmon")).is_equal(1)
 	_world.boxes.config().grows = false
 	for index in 3:
 		_world.party.receive(_world.make(&"aquamon"))

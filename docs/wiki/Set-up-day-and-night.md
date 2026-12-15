@@ -88,10 +88,15 @@ The set chosen is `Wildgrass.daytime.tone_set`, saved with the game; a set the c
 | `moment(at)`, `tint(at)`, `light(at)`, `tone(at)` | at hour `at`, now if not given |
 | `map_tint()`, `map_light()`, `map_tone()` | what the current map shows now: white, 0 and no tone inside |
 | `forced_hour`, `forced_minutes` | win over the hour and the minutes; `-1`: none. Not saved |
+| `source` | where the hour comes from now, `real` or `game`; set while the game runs, saved. `minutes()` never goes back, and the game's own clock goes on from the hour the player's clock showed |
+| `set_clock(at)` | the game's own clock shows hour `at` from now (the next time it shows it); `minutes()` goes on as it was |
+| `paused` | the game's own time stands still while true; saved |
+| `clock_minute` | the clock's minute of the day, 0 to 1439 (read only) |
+| `tone_at_once` | set to `true`, the next tone of the screen shows at once: after the clock was set |
 | `tone_set` | the set of tones chosen |
 | `canvas_modulate`, `tint_share` | the `CanvasModulate` under the maps' host that tints them; how much of the day's tint and light a scene's tone leaves, 0 to 1 (set by the engine) |
 
-Signal `moment_changed(old, new)` as the hour crosses into another moment. The game's own hour and the set of tones are saved (the part `daytime`); a new game starts at `start_hour` with the config's `tone_set`.
+Signal `moment_changed(old, new)` as the hour crosses into another moment; `clock_minute_changed(minute)` each minute of the clock. The game's own hour, its clock set, the source set, the pause and the set of tones are saved (the part `daytime`); a new game starts at `start_hour` with the config's `source` and `tone_set`.
 
 ## Lights at night
 

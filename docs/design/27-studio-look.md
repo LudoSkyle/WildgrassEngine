@@ -11,11 +11,6 @@ take a click: the options' quit key, the Pokédex's buttons, the save
 screens' cards and keys. Each should take it as the pause menu does, on
 the look's own buttons and cards.
 
-## The bag
-
-- **A locked bag's counts**: the reference's locked bag reads every count
-  as 0 (an engine part, feature 8).
-
 ## The options: `battle_animation`
 
 The reference's battle animation option, hidden while the engine's
@@ -26,8 +21,6 @@ they have.
 
 - **The habitat and the world map**: the reference's first key on the
   entry, greyed until a world map exists.
-- **Imperial units**, which the reference writes when the weight's text
-  does not end in kilograms.
 
 ## The summary: an egg's memo
 

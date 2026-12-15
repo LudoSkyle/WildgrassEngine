@@ -967,6 +967,31 @@ Tests: `tests/party/item_use_test.gd::test_rare_candies_ask_how_many_and_grow_as
 Why: the reference starts at 0 (one used, given back), and cancelling
 does not cancel.
 
+### PKM-092 Exp. Candies ask how many, from 1, and give their experience a level at a time, no stats shown
+
+On a Pokémon not an egg, below the level limit. No more than those held
+and those the experience left to the limit takes (one: not asked); cancel
+uses none; what goes past the limit is lost. Each level gained: the
+`level_up` sound, "{pokemon} grew to Lv. {level}!"
+(`wg.party.grew_by_experience`, Studio's `100018:62`), that level's moves,
+then its evolution by level, which the player may cancel; evolved, it goes
+on growing. No friendship given.
+
+- **Given** three Exp. Candies of 400 on Pichu level 10, **when** the
+  player takes two, **then** "Pichu grew to Lv. 11!", "Pichu grew to Lv.
+  12!", 800 experience, no stats window.
+- **Given** Eevee evolving at level 11, **when** two such candies are
+  used, **then** "Eevee grew to Lv. 11!", it evolves, "Pichu grew to Lv.
+  12!".
+
+Tests: `tests/party/item_use_test.gd::test_exp_candies_ask_how_many_and_give_it_a_level_at_a_time_no_stats_shown`,
+`tests/party/item_use_test.gd::test_an_exp_candy_evolves_it_on_the_way_and_it_goes_on_growing`,
+`tests/party/item_use_test.gd::test_an_exp_candy_works_below_the_limit_what_goes_past_it_lost`
+
+Why: Better than the reference: it asks from 0 (one used, given back) and
+cancelling does not cancel; here as the Rare Candy. Its words and no stats
+window are the reference's. Chosen by Ludovic, 2026-12-15.
+
 ## Zones
 
 ### PKM-085 A Studio zone is named by Studio's line, its panel its banner; panel 0 shows none

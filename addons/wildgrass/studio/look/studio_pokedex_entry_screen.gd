@@ -156,14 +156,8 @@ func _show_entry(shown: Dictionary) -> void:
 		)
 		_put("Info/Genus", texts.label(found.genus))
 	if caught:
-		_put(
-			"Info/Weight",
-			texts.label(weight_text, {"weight": number_text(form.weight, size_decimals)})
-		)
-		_put(
-			"Info/Height",
-			texts.label(height_text, {"height": number_text(form.height, size_decimals)})
-		)
+		_put("Info/Weight", weight_words(form))
+		_put("Info/Height", height_words(form))
 		for at in TYPE_AT.size():
 			var cell := part("Info/Type%d" % (at + 1)) as TextureRect
 			cell.texture = _type_cell(form.types[at] if at < form.types.size() else &"")

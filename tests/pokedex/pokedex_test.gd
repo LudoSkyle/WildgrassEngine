@@ -310,6 +310,7 @@ func test_saved_and_restored_whole_a_new_game_seeing_nothing() -> void:
 	pokedex.see(&"mew")
 	pokedex.defeat(&"rattata")
 	pokedex.defeat(&"rattata")
+	pokedex.count_caught(&"rattata")
 	pokedex.add_dex(&"kanto")
 	pokedex.dex = &"kanto"
 	assert_bool(_world.save.write(1)).is_true()
@@ -322,6 +323,7 @@ func test_saved_and_restored_whole_a_new_game_seeing_nothing() -> void:
 			"seen": {"rattata": [0.0, 1.0], "mew": [0.0]},
 			"caught": {"rattata": [0.0]},
 			"defeated": {"rattata": 2.0},
+			"times_caught": {"rattata": 1.0},
 			"dexes": ["national", "kanto"],
 			"dex": "kanto"
 		}
@@ -329,6 +331,7 @@ func test_saved_and_restored_whole_a_new_game_seeing_nothing() -> void:
 	_world.save.new_game(2)
 	assert_bool(pokedex.is_seen(&"rattata")).is_false()
 	assert_int(pokedex.defeated(&"rattata")).is_equal(0)
+	assert_int(pokedex.times_caught(&"rattata")).is_equal(0)
 	assert_array(pokedex.dexes).is_equal([&"national"])
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_array(pokedex.forms_seen(&"rattata")).is_equal([0, 1])
@@ -336,7 +339,26 @@ func test_saved_and_restored_whole_a_new_game_seeing_nothing() -> void:
 	assert_bool(pokedex.is_seen(&"mew")).is_true()
 	assert_int(pokedex.defeated(&"rattata")).is_equal(2)
 	assert_int(pokedex.defeated(&"mew")).is_equal(0)
+	assert_int(pokedex.times_caught(&"rattata")).is_equal(1)
 	assert_str(pokedex.dex).is_equal("kanto")
-	# A save from before battles counts none defeated.
+	# A save from before battles counts none defeated, nor caught.
 	pokedex.restore({"seen": {}, "caught": {}, "dexes": ["national"], "dex": "national"})
 	assert_int(pokedex.defeated(&"rattata")).is_equal(0)
+	assert_int(pokedex.times_caught(&"rattata")).is_equal(0)
+
+
+func test_each_species_caught_is_counted_set_at_0_at_least_an_unknown_one_not() -> void:
+	var pokedex := _world.pokedex
+	pokedex.count_caught(&"rattata")
+	pokedex.count_caught(&"rattata")
+	pokedex.count_caught(&"glitch")
+	assert_array([pokedex.times_caught(&"rattata"), pokedex.times_caught(&"glitch")]).is_equal(
+		[2, 0]
+	)
+	pokedex.set_times_caught(&"rattata", 5)
+	pokedex.set_times_caught(&"glitch", 5)
+	assert_array([pokedex.times_caught(&"rattata"), pokedex.times_caught(&"glitch")]).is_equal(
+		[5, 0]
+	)
+	pokedex.set_times_caught(&"rattata", -3)
+	assert_int(pokedex.times_caught(&"rattata")).is_equal(0)

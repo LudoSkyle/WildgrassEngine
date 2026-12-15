@@ -585,3 +585,25 @@ func test_the_config_s_info_is_compact_or_wide() -> void:
 	var says_info := func(line: String) -> bool:
 		return line.contains("info: compact or wide, got 'large'")
 	assert_array(_world.logged.filter(says_info)).has_size(1)
+
+
+func test_a_locked_bag_reads_empty_keeps_what_is_given_and_takes_nothing_out() -> void:
+	var bag := _world.bag
+	bag.add(&"potion", 2)
+	bag.add_money(500)
+	_world.story.set_flag(&"bag_locked")
+	assert_bool(bag.is_locked()).is_true()
+	(
+		assert_array([bag.count(&"potion"), bag.has(&"potion"), bag.held(), bag.items(&"medicine")])
+		. is_equal([0, false, [], []])
+	)
+	# Given while locked: kept, not shown; nothing taken out; the money not locked.
+	assert_bool(bag.receive(&"antidote")).is_true()
+	assert_bool(bag.remove(&"potion")).is_false()
+	assert_array([bag.count(&"antidote"), bag.money]).is_equal([0, 500])
+	assert_array(bag.state()["items"]).is_equal([["potion", 2], ["antidote", 1]])
+	_world.story.clear_flag(&"bag_locked")
+	assert_array([bag.count(&"potion"), bag.count(&"antidote"), bag.held()]).is_equal(
+		[2, 1, [&"potion", &"antidote"]]
+	)
+	assert_array(bag.items(&"medicine")).is_equal([&"potion", &"antidote"])

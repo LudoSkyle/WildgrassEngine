@@ -434,6 +434,7 @@ func test_evolving_changes_its_species_and_ability_by_index_keeps_the_hp_lost_an
 		. is_equal([&"tackle", &"screech", &"fury_cutter"])
 	)
 	assert_bool(_world.pokedex.is_caught(&"ninjask", 0)).is_true()
+	assert_int(_world.pokedex.times_caught(&"ninjask")).is_equal(1)
 	# Nothing left behind: no Poké Ball.
 	assert_int(_world.party.size()).is_equal(1)
 	# A fainted one stays so; an unknown species leaves it as it is.

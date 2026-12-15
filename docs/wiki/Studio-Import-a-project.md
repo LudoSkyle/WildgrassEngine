@@ -172,6 +172,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `pokedex` | `condition` | `switch_100` |
 | `boxes` | `current_value` | `variable_4` |
 | `daytime` | `on_flag`, `moment_flags`, `moment_values` | `switch_10` (the day and night on, the game's own: off, no tone and nothing set), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |
+| the clock | `daytime`'s source, pause and clock | `switch_7` (the player's clock; off, the game's own, a minute each ten seconds), `switch_8` (the time stopped); `variable_10` hour, `variable_11` minute, `variable_13` day of the week, `variable_14` week, `variable_15` month, `variable_16` day of the month, written each minute; a script writing 10 or 11 sets the game's clock. The game's calendar: weeks of 7 days, months of 28, years of 13 months |
 | `party` | `chosen_value`, `stored_flag` | `variable_43` (the Pokémon chosen), `switch_9` (a Pokémon sent to a box) |
 | the trainer | its gender | `switch_1` (on: a girl) |
 

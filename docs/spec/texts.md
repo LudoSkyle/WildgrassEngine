@@ -290,7 +290,7 @@ no Studio line is the game's to give, in a Studio project too.
 
 A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 `{slot}`, `{place}`, `{time}`, `{name}`, `{dex}`, `{seen}`, `{caught}`,
-`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name),
+`{height}`, `{weight}`, `{feet}`, `{inches}`, `{pounds}`, `{key:action}`, `{player}` (the trainer's name),
 `{id}`, `{money}`, `{badges}`, `{day}`, `{month}`, `{year}` (the trainer
 card);
 the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
@@ -610,6 +610,7 @@ The words before a quest's name on the banner over the map.
 | Key | English | Studio |
 |---|---|---|
 | `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
+| `wg.party.grew_by_experience` | {pokemon} grew to Lv. {level}! | `100018:62` |
 | `wg.level_up.hp` | MAX HP | `100022:121` |
 | `wg.level_up.attack` | ATTACK | `100022:122` |
 | `wg.level_up.defense` | DEFENSE | `100022:123` |
