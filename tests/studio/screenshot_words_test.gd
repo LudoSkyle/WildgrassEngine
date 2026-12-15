@@ -6,7 +6,8 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Words := preload("res://addons/wildgrass/studio/studio_screen_words.gd")
-const FALLBACK := "wg_photo_fallback_test%d.png"
+# Its own name for each run: suites of other checkouts share `user://`.
+var _fallback := "wg_photo_fallback_test_%d_" % OS.get_process_id() + "%d.png"
 
 var _world: World
 var _folder: String
@@ -36,7 +37,7 @@ func before_test() -> void:
 func after_test() -> void:
 	Words.screenshot_folder = ""
 	for number in 3:
-		var left := OS.get_user_data_dir().path_join(FALLBACK % number)
+		var left := OS.get_user_data_dir().path_join(_fallback % number)
 		if FileAccess.file_exists(left):
 			DirAccess.remove_absolute(left)
 	_world.root.free()
@@ -85,8 +86,8 @@ func test_its_number_is_the_first_from_zero_no_file_has() -> void:
 
 func test_a_folder_it_cannot_write_to_gives_way_to_user_s_logged() -> void:
 	Words.screenshot_folder = _folder.path_join("missing/deeper")
-	await _world.run_script('take_screenshot("%s")' % FALLBACK)
-	var written := OS.get_user_data_dir().path_join(FALLBACK % 0)
+	await _world.run_script('take_screenshot("%s")' % _fallback)
+	var written := OS.get_user_data_dir().path_join(_fallback % 0)
 	assert_that(_size_of(written)).is_equal(Vector2i(4, 2))
 	(
 		assert_array(

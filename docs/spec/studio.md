@@ -1010,6 +1010,23 @@ Tests: `tests/studio/follow_me_words_test.gd::test_with_variable_21_the_player_s
 The words below run in events' scripts with the layer installed; the
 others are on the events', the Pokémon's and the trainers' pages.
 
+### STU-160 A Pokémon's `character_name` names its sheet among the game's characters, shiny or female first
+
+As the reference's: its form's shiny female sheet, shiny one, female one,
+then its own, the first given; none, "000". `set_appearance` shows it,
+as the player's team's script sets three events' looks.
+
+- **Given** a form with no sheet, **then** "000"; given its own, female
+  and shiny sheets, **then** "479"; female, "479f"; shiny female, "479s";
+  given the shiny female one too, "479sf"; a sheet loaded, its file's
+  name.
+- **Given** a Pokémon kept in `user_data`, **when**
+  `ge(4).set_appearance(user_data.value("player_team.0").character_name)`
+  runs, **then** event 4 shows the sheet.
+
+Tests: `tests/studio/script_context_user_data_test.gd::test_a_pokemon_s_character_name_its_shiny_or_female_sheet_first_else_000`,
+`tests/studio/script_context_user_data_test.gd::test_a_kept_pokemon_s_sheet_shows_on_an_event`
+
 ### STU-073 `event_calling` tells whether an event starts by calling a common event
 
 Comments and switches before the call do not count; a message does.
