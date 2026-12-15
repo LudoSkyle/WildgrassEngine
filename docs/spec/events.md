@@ -833,6 +833,35 @@ Its tone, the day's share, the scroll, the pictures under way.
 
 Tests: `tests/screen/screen_test.gd::test_kept_by_the_save_through_json`
 
+### EVT-142 The picture of the map is drawn off screen, the screens over the map left out, in game pixels
+
+`WgScreenService.picture_of_map(scale)`: a viewport of the window's world,
+its size and its canvas transform draws the map once, off screen, with the
+tone, the pictures and the flash, as the reference's viewports 1 to 3; it
+is read once drawn, then `scale` times as large, each pixel a square
+(below 1: 1). The screens (the message box, the menus) belong to the
+window's viewport only: they are not in the picture, and the window shows
+them on every frame. A frozen screen's still is not in it either: the
+reference's freeze is no viewport. Null where nothing can be read: no
+view, out of the tree, headless.
+
+- **Given** a 4 × 2 picture, **when** taken at 3, 0 and -2, **then**
+  12 × 6, its halves where they were; 4 × 2; 4 × 2.
+- **Given** the window's view moved, **when** the picture is taken,
+  **then** its viewport has the window's world, size, canvas transform
+  and texture filter, draws once, holds the tone, the pictures and the
+  flash in their order, and is gone after.
+- **Given** a message box shown, **when** the picture takes three frames,
+  **then** the box shows on each, and on the frames around them.
+- **Given** no view, nothing read, out of the tree, or headless, **when**
+  taken, **then** null.
+
+Tests: `tests/screen/map_picture_test.gd::test_the_picture_is_as_many_times_as_large_each_pixel_a_square_below_one_once`,
+`tests/screen/map_picture_test.gd::test_with_no_view_or_nothing_read_there_is_no_picture`,
+`tests/screen/map_picture_test.gd::test_the_map_is_drawn_off_screen_by_a_viewport_of_the_window_s_world_and_view`,
+`tests/screen/map_picture_test.gd::test_the_screens_show_on_every_frame_while_the_picture_is_taken`,
+`tests/screen/map_picture_test.gd::test_out_of_the_tree_or_headless_there_is_no_picture`
+
 ## Animated pictures
 
 ### EVT-075 A picture may be an animation, which plays by the reference's clock

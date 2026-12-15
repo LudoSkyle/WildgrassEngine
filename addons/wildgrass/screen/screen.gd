@@ -55,6 +55,10 @@ var frozen := false
 var transition_texture: Texture2D
 var transition_progress := 0.0
 
+## Takes the picture of the map as it shows, in game pixels, the screens
+## over it left out, drawn off screen (set by its view, a coroutine): an
+## Image, or null where none can be read (headless).
+var take_picture := Callable()
 ## True while the map stands still (a battle played, given by the engine):
 ## its tone, flash, shake, scroll and pictures wait.
 var paused: Callable = func() -> bool: return false
@@ -83,6 +87,24 @@ var _held: Dictionary[int, bool] = {}
 func _init(logger: _Log, config_registry: _ConfigRegistry) -> void:
 	log = logger
 	_config = config_registry
+
+
+## The map as it shows now, in game pixels, without the screens over it
+## (the message box, the menus), `scale` times as large, each pixel a
+## square (below 1: 1); a coroutine. Null where nothing can be read
+## (headless, no view): a game's photo of the map, Studio's
+## `take_screenshot`.
+func picture_of_map(scale := 1) -> Image:
+	if not take_picture.is_valid():
+		return null
+	var image: Image = await take_picture.call()
+	if image == null or image.is_empty():
+		return null
+	if scale > 1:
+		image.resize(
+			image.get_width() * scale, image.get_height() * scale, Image.INTERPOLATE_NEAREST
+		)
+	return image
 
 
 ## Tones the map toward `target` over `seconds`; zero: back to the day's

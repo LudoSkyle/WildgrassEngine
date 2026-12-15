@@ -58,6 +58,7 @@ This page covers what a scene does to the whole screen: tone the map, flash, sha
 | `tone`, `flash_color`, `shake`, `scroll_offset`, `frozen`, `transition_progress` | the state shown now |
 | `day_share` | how much of the day's tint shows: 0 under a tone, 1 without |
 | `reset()` | no tone, flash, shake, scroll, picture; not frozen |
+| `await picture_of_map(scale)` | the map as it shows now, drawn once off screen without the message box or the screens over it (they stay shown), with its tone, pictures and flash, in game pixels, `scale` times as large (below 1: 1): an `Image` to save; null headless |
 
 Pictures over the map are the same service's: see [Show a picture](Show-a-picture). A door's fade between maps is the map's transition (see [Connect maps with doors](Connect-maps-with-doors)).
 

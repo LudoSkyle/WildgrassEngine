@@ -19,6 +19,9 @@ const STILL_LAYER := 90
 var screen: _Screen
 ## Takes what shows, for a frozen screen; a test gives its own.
 var capture := Callable()
+## Reads the map's picture from the viewport drawing it off screen, given
+## it (a coroutine); a test gives its own.
+var read_picture := Callable()
 
 var _tone: ColorRect
 var _pictures: Node2D
@@ -54,6 +57,7 @@ func _init(shown: _Screen) -> void:
 	_still.material = still_material
 	_layer(STILL_LAYER, "Still").add_child(_still)
 	screen.clamp_scroll = _clamp_scroll
+	screen.take_picture = _take_picture
 
 
 func _process(_delta: float) -> void:
@@ -151,6 +155,49 @@ func _draw_still() -> void:
 ## What shows now, as a texture; null where it cannot be read (headless).
 func _capture() -> Texture2D:
 	return WgScreensService.picture_shown(get_viewport()) if is_inside_tree() else null
+
+
+## The map as it shows, drawn once off screen at the game's resolution: a
+## viewport of the same world, size and canvas transform, with the tone,
+## the pictures and the flash, not the screens nor a frozen screen's still,
+## which only the window's viewport draws; read once drawn. Null out of the
+## tree, or where nothing can be read (headless).
+func _take_picture() -> Image:
+	if not is_inside_tree():
+		return null
+	var rig := _picture_viewport(get_viewport())
+	add_child(rig)
+	var image: Image = null
+	if read_picture.is_valid():
+		image = await read_picture.call(rig)
+	else:
+		image = await _read_picture(rig)
+	rig.queue_free()
+	return image
+
+
+## A viewport drawing what `shown` draws of the map, once, off screen.
+func _picture_viewport(shown: Viewport) -> SubViewport:
+	var rig := SubViewport.new()
+	rig.name = "MapPicture"
+	rig.world_2d = shown.world_2d
+	rig.size = Vector2i(shown.get_visible_rect().size)
+	rig.canvas_transform = shown.canvas_transform
+	rig.canvas_item_default_texture_filter = shown.canvas_item_default_texture_filter
+	rig.snap_2d_transforms_to_pixel = shown.snap_2d_transforms_to_pixel
+	rig.snap_2d_vertices_to_pixel = shown.snap_2d_vertices_to_pixel
+	rig.render_target_update_mode = SubViewport.UPDATE_ONCE
+	for layer: CanvasLayer in [_tone.get_parent(), _pictures.get_parent(), _flash.get_parent()]:
+		rig.add_child(layer.duplicate())
+	return rig
+
+
+## `rig`'s picture once drawn; null headless.
+func _read_picture(rig: SubViewport) -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	await RenderingServer.frame_post_draw
+	return rig.get_texture().get_image()
 
 
 ## The shake moves the view sideways past the map's edges, as the

@@ -172,6 +172,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | on such a Pokémon: `forget_skill(move, delete_from_learnt := false)` | `move` forgotten, the next ones moving up; with `true`, no longer among the moves it has learnt |
 | on such a Pokémon: `can_learn(move)` | null if it knows `move`, false as an egg or for a move its form learns only from an egg, else true; a condition reads null as false |
 | `await skill_learn(index_or_pokemon, move)`, `enseigner_capacite(…)` | the party's Pokémon at an index (below 0 from the end), or one given, taught `move` as a level teaches it: its questions, the move teaching screen; true if learnt; a move it knows, false, nothing said |
+| `await take_screenshot(filename, scale)` | a photo of the map as it shows, without the message box, written as a PNG in the game's folder (the project's from the editor; exported, the executable's, on macOS the one holding the app); `%d` in `filename` is the first free number from 0; `scale` 1 to 3; a folder it cannot write to: `user://` instead, logged |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`, a name or Studio's number; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
@@ -302,6 +303,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `$actors[i].skills_set.any? { \|skill\| skill.db_symbol == :surf }` | `actors.at(i).skills_set.any(func(skill: Variant) -> bool: return skill.db_symbol == &"surf")` |
 | `$actors[gv[43]].can_learn?(:surf)`, `skill_learn(gv[43], :surf)` | `actors.at(gv(43)).can_learn(&"surf")`, `await skill_learn(gv(43), &"surf")` |
+| `take_screenshot("technical_demo.png", scale = 2)` | `await take_screenshot("technical_demo.png", 2)` |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
 | `data_type(type).name`, `data_move(:hidden_power).name` | `engine.texts.label(engine.types.find(type).name)`, `engine.texts.label(engine.moves.find(&"hidden_power").name)` |
