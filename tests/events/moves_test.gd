@@ -335,6 +335,24 @@ func test_a_route_changes_pace_look_through_and_more() -> void:
 	assert_bool((event.get_node("Sprite") as CanvasItem).visible).is_false()
 
 
+func test_a_route_turns_toward_the_player_or_away_the_vertical_on_a_tie() -> void:
+	var tied := _event(Vector2i(2, 5), Events.page(), 1)
+	var level := _event(Vector2i(1, 7), Events.page(), 2)
+	# On the player's cell: as it was, nothing logged.
+	var under := _event(Vector2i(5, 8), Events.page(), 3)
+	for event: WgEvent in [tied, level, under]:
+		_world.events.routes.force_route(event, route([K.TURN_TOWARD_PLAYER]))
+	_run(0.2)
+	assert_array([tied.facing, level.facing, under.facing]).is_equal(
+		[Vector2i.DOWN, Vector2i.RIGHT, Vector2i.DOWN]
+	)
+	assert_array(_world.logged).is_empty()
+	for event: WgEvent in [tied, level]:
+		_world.events.routes.force_route(event, route([K.TURN_AWAY_FROM_PLAYER]))
+	_run(0.2)
+	assert_array([tied.facing, level.facing]).is_equal([Vector2i.UP, Vector2i.LEFT])
+
+
 func test_a_route_jump_takes_rpg_maker_s_ticks() -> void:
 	var event := _event(Vector2i(2, 2), Events.page())
 	# Speed 3, two cells: (10 + 2 - 3) × 2 = 18 ticks in the air.

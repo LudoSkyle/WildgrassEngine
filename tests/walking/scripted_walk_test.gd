@@ -228,6 +228,22 @@ func test_turn_toward_faces_along_the_longer_axis() -> void:
 	other.position = _world.tiles.center_of(Vector2i(4, 9))
 	walker.turn_toward(other)
 	assert_that(walker.facing).is_equal(DOWN)
+	other.position = _world.tiles.center_of(Vector2i(1, 6))
+	walker.turn_toward(other)
+	assert_that(walker.facing).is_equal(LEFT)
+	# On a tie, the vertical, as the reference.
+	other.position = _world.tiles.center_of(Vector2i(2, 2))
+	walker.turn_toward(other)
+	assert_that(walker.facing).is_equal(UP)
+	other.position = _world.tiles.center_of(Vector2i(8, 8))
+	walker.turn_toward(other)
+	assert_that(walker.facing).is_equal(DOWN)
+	# On its own cell: as it was, nothing logged.
+	other.position = _world.tiles.center_of(Vector2i(5, 5))
+	walker.turn_toward(other)
+	assert_that(walker.facing).is_equal(DOWN)
+	assert_array(_world.logged).is_empty()
+	assert_that(walker.direction_toward(Vector2i(5, 5))).is_equal(Vector2i.ZERO)
 
 
 func test_a_walker_may_step_into_a_cell_another_is_leaving() -> void:
