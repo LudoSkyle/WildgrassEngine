@@ -742,6 +742,33 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.world_map.next_map` | Next map (its key's hint) | `9000:32` |
 | `wg.world_map.zoom` | Zoom +/- (its key's hint) | `9000:33` |
 
+**The mining game**
+
+The wall's or the rock's words (the rock's when the event's name holds
+`miningrock`), the ping, the Explorer Kit's words on the first game, the
+end, and the tools' names on the engine's own look.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.mining.ask_wall` | The wall is bulging slightly. Try digging into it? | `9005:0` |
+| `wg.mining.wall` | The wall is bulging slightly. (without the Explorer Kit) | `9005:1` |
+| `wg.mining.ask_rock` | It seems the rock could be mined. Try mining into it? | `9005:2` |
+| `wg.mining.rock` | It seems the rock could be mined. | `9005:3` |
+| `wg.mining.ping` | Something pinged in the wall! {count} confirmed! | `9005:4` |
+| `wg.mining.kit` | Oh? There is a message hidden in the Explorer Kit. | `9005:6` |
+| `wg.mining.kit_motto` | "To exhume treasures!" | `9005:7` |
+| `wg.mining.kit_tools` | I placed a pickaxe and a mace in your Explorer Kit! | `9005:8` |
+| `wg.mining.kit_dynamite` | I placed a pickaxe, a mace and some dynamites in your Explorer Kit! (the dynamite unlocked) | `9005:9` |
+| `wg.mining.kit_use` | Using those, you can touch the walls to dig up various items! | `9005:10` |
+| `wg.mining.kit_hurry` | Try to dig up everything before the wall collapses! | `9005:11` |
+| `wg.mining.kit_luck` | You can do it! Good luck youth! | `9005:12` |
+| `wg.mining.fallen` | The wall has collapsed! | `9005:13` |
+| `wg.mining.dug_out` | Everything has been dug up! | `9005:14` |
+| `wg.mining.obtained` | You obtain the item {item}. | `9005:15` |
+| `wg.mining.pickaxe` | Pickaxe | — |
+| `wg.mining.mace` | Mace | — |
+| `wg.mining.dynamite` | Dynamite | — |
+
 **Wild Pokémon**
 
 | Key | English | Studio line |

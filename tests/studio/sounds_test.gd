@@ -500,3 +500,23 @@ func test_the_dowsing_machine_s_sound_is_the_reference_s_own_file() -> void:
 	var none := func(_kind: String, design_name: String) -> String:
 		return "" if design_name.ends_with("nintendo") else design_name
 	assert_bool(StudioSounds.named_sounds({}, none).has("dowsing")).is_false()
+
+
+func test_the_mining_game_s_music_and_sounds_are_the_reference_s_own_files() -> void:
+	var asked: Array = []
+	var played := func(kind: String, design_name: String) -> String:
+		asked.append([kind, design_name])
+		return design_name
+	var sounds := StudioSounds.named_sounds({}, played)
+	assert_that(sounds["mining"]).is_equal(
+		{"kind": "music", "name": "audio/bgm/mining_game", "volume": 100.0, "pitch": 100.0}
+	)
+	assert_that(sounds["mining_dug"]).is_equal(
+		{
+			"kind": "effect",
+			"name": "audio/se/mining_game/fully_reveal",
+			"volume": 100.0,
+			"pitch": 100.0
+		}
+	)
+	assert_array(asked).contains([["music", "audio/bgm/mining_game"]])
