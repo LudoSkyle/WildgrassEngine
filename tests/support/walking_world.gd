@@ -276,6 +276,7 @@ func _init(parent: Node, map_config := {}) -> void:
 		&"summary",
 		&"level_up",
 		&"move_teaching",
+		&"move_reminder",
 		&"evolution",
 		&"battle",
 		&"battle_transition",

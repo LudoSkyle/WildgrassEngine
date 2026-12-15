@@ -1,6 +1,7 @@
 ## Studio's words for events' scripts of the moves used on the map (feature
-## 36): the script context extends it, its own file being full. The Studio
-## layer's; nothing of the engine depends on it.
+## 36) and of the move reminder (feature 29): the script context extends
+## it, its own file being full. The Studio layer's; nothing of the engine
+## depends on it.
 extends "res://addons/wildgrass/studio/studio_screen_words.gd"
 
 const _Pokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
@@ -60,3 +61,45 @@ func set_appearance(character_name: String, character_hue := 0) -> void:
 	var found: WgWalker = moving if moving != null else this
 	if found != null:
 		_Character.new(found, _events()).set_appearance(character_name, character_hue)
+
+
+## The reference's `move_reminder` (`maitre_capacites`): the move reminder
+## (`WgPartyService.remind()`) for `pokemon` (as Studio's scripts see it,
+## or the engine's), by default the one chosen in the party menu (variable
+## 43; never set, the first); `mode` 1 adds the moves from an egg and by
+## evolving, 2 those of every level too. Then two frames. True if a move
+## was learnt. No such Pokémon: logged, false.
+func move_reminder(pokemon: Variant = null, mode := 0) -> bool:
+	var seen := _StudioPokemon.engine_of(pokemon) if pokemon != null else _chosen()
+	if seen == null or party == null:
+		_events().log.error(&"events", "move_reminder: no Pokémon %s" % str(pokemon))
+		return false
+	var learnt := await party.remind(seen, mode)
+	wait_after(2.0 / 60.0)
+	return learnt
+
+
+## The reference's `can_move_reminder_be_called?`
+## (`maitre_capacites_appelable?`): the Pokémon chosen in the party menu
+## (variable 43) is in the party, no egg, and has a move to be reminded of
+## (`WgPokemon.remindable_moves(mode)`).
+func can_move_reminder_be_called(mode := 0) -> bool:
+	var seen := _chosen()
+	return seen != null and not seen.is_egg() and not seen.remindable_moves(mode).is_empty()
+
+
+## `move_reminder`, by its French name.
+func maitre_capacites(pokemon: Variant = null, mode := 0) -> bool:
+	return await move_reminder(pokemon, mode)
+
+
+## `can_move_reminder_be_called`, by its French name.
+func maitre_capacites_appelable(mode := 0) -> bool:
+	return can_move_reminder_be_called(mode)
+
+
+## The party's Pokémon chosen in the party menu (variable 43, never set:
+## 0); null out of the party.
+func _chosen() -> WgPokemon:
+	var index := int(value(CHOSEN)) if _story().has_value(CHOSEN) else 0
+	return party.at(index) if party != null else null
