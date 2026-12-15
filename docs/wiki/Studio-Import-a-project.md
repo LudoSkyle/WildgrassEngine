@@ -94,7 +94,7 @@ Rules:
 
 | Written | From Studio |
 |---|---|
-| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience, zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events |
+| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience, zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
 | the TileSet and its textures | Studio's tilesets, halved to 16 px |
 | common events | the project's common events |
 | emotions (`res://particles/`) | Studio's particles |

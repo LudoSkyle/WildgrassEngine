@@ -628,6 +628,26 @@ Tests: `tests/tiles/tiles_test.gd::test_data_comes_from_the_first_tile_from_the_
 
 Tests: `tests/tiles/tiles_test.gd::test_the_top_is_the_highest_effective_z_index_then_the_last_in_the_tree`
 
+### MAP-062 A game sets a cell's tile on a layer, read again at once; a cell's layers are its map's
+
+`set_tile()` puts a tile on a cell of a layer, its source, atlas coords
+and alternative as `tile_of()` reads them, or empties the cell; what the
+cell blocks and its data are read again at once. `turn_tile()` turns a
+tile the same way. `layers_at()` gives the layers of the cell's map, top
+first, as `data()` reads them; none off the maps. Not kept: the map shown
+again has its tiles back.
+
+- **Given** a cell of ground, **when** a wall is set on it, **then** it is
+  solid at once; emptied, it is not, and its tile reads none.
+- **Given** a flower over ground, **when** sand is set on the flower's
+  layer, flipped, **then** that layer reads the flipped sand and the cell's
+  `sand` is true; the ground below is left.
+- **Given** a neighbour map, **when** a cell of it is asked, **then** its
+  own layers; a cell off the maps, none.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_tile_set_on_a_cell_is_read_at_once_and_none_empties_it`,
+`tests/tiles/tiles_test.gd::test_the_layers_at_a_cell_are_its_own_map_s_none_off_the_maps`
+
 ### MAP-059 The `fly_flag` is on where one flies out of the map shown, the `dig_flag` where one digs out
 
 Feature 36. As the player arrives on a map, by a warp or walking into a

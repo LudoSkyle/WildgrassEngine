@@ -457,6 +457,39 @@ that is no hole, or a picture of another tileset, is told and drawn whole.
 Tests: `tests/studio/maps_test.gd::test_a_cracked_floor_s_picture_turns_into_the_next_of_studio_s_tiles_its_hole_s`,
 `tests/studio/maps_test.gd::test_a_cracked_floor_with_no_hole_next_or_one_of_another_tileset_stays_drawn_whole`
 
+### SMP-039 Each map keeps Studio's tile ids, as the reference reads them, and what each draws
+
+Feature 22. Studio compiles a Tiled map into its own tiles (the record's
+`tileMetadata`): each, the Tiled tiles drawn together, its passage,
+priority, system tag and terrain tag; each cell, up to three of them, its
+z layers. The reference numbers them (from 384, the animated ones below)
+in the map's file (`MapNNN.rxdata`). The import pairs that table with
+Studio's cells and keeps, in the map's scene, each cell's id by z and what
+each id draws: its values and its pictures as the engine's tiles, flips
+kept (`gm.data`, STU-133). A map Studio gives no cells keeps none.
+
+- **Given** map 2 with Studio's tiles and its file's table, **when**
+  imported, **then** each cell's id reads back by z, 0 where Studio puts
+  none, and an id's entry holds its passage, priority, tags and pictures,
+  a flipped one with its alternative.
+- **Given** a map with no `layerData`, **then** none is kept.
+
+Tests: `tests/studio/map_tiles_test.gd::test_the_import_keeps_each_cell_s_id_and_what_each_id_draws`,
+`tests/studio/map_tiles_test.gd::test_a_map_studio_gives_no_cells_keeps_none_and_reads_0`
+
+### SMP-040 A map file that disagrees with Studio's tiles is told, and none is kept
+
+A file missing or unread, a table of other sizes, an id on a cell Studio
+gives no tile there, or one id for two of Studio's tiles: told, and the
+map keeps no ids (`gm.data` reads 0).
+
+- **Given** no map file, an id where Studio has no tile, one id for two
+  tiles, or cells not the map's size, **when** imported, **then** each is
+  told and none kept.
+
+Tests: `tests/studio/map_tiles_test.gd::test_a_map_file_unread_or_disagreeing_with_studio_s_tiles_is_reported_keeping_none`,
+`tests/studio/map_tiles_test.gd::test_studio_s_cells_not_the_map_s_size_are_reported`
+
 ### SMP-036 The musics and battle backgrounds scripts name are copied, a name cut over two lines whole
 
 A battle word's `bgm:` or `eye_bgm:`, a battle's `battle_bgm = …` and
