@@ -150,7 +150,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | Word | Does |
 |---|---|
 | `add_pokemon(pokemon_or_id, level := 5, shiny := false)` | a Pokémon to the party, else a box; `shiny`: true always, 0 never, `n` one chance in `n` |
-| `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`…) |
+| `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`, `trainer_id`, `trainer_name`, `captured_at` in seconds, `captured_level`, `captured_in` a zone's number in Studio…) |
 | `add_rename_pokemon(pokemon_or_id, level := 5, shiny := false, letters := 12)` | added, then its nickname asked |
 | `store_pokemon(pokemon_or_id, level := 5, shiny := false)` | to a box even with room in the party, the stored switch set; null if the boxes are full |
 | `add_egg(id)` | an egg of a species, of Studio's hash or of a Pokémon given: it holds nothing and hatches after its form's steps; where `add_pokemon` sends one |
@@ -172,6 +172,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | on such a Pokémon: `forget_skill(move, delete_from_learnt := false)` | `move` forgotten, the next ones moving up; with `true`, no longer among the moves it has learnt |
 | on such a Pokémon: `can_learn(move)` | null if it knows `move`, false as an egg or for a move its form learns only from an egg, else true; a condition reads null as false |
 | `await skill_learn(index_or_pokemon, move)`, `enseigner_capacite(…)` | the party's Pokémon at an index (below 0 from the end), or one given, taught `move` as a level teaches it: its questions, the move teaching screen; true if learnt; a move it knows, false, nothing said |
+| `await npc_trade_sequence(index, pokemon)` | the party's Pokémon at an index (below 0 from the end) traded for `pokemon`: it takes its place, seen and caught, "{given} is being traded with {received}!" (`wg.party.traded`), then the evolution a trade makes, forced; no Pokémon there, logged |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`, a name or Studio's number; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
@@ -302,6 +303,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `PFM.game_state.add_money(2000)` | `engine.bag.add_money(2000)`: the engine's own, never below 0 nor above the bag's most |
 | `$actors[i].skills_set.any? { \|skill\| skill.db_symbol == :surf }` | `actors.at(i).skills_set.any(func(skill: Variant) -> bool: return skill.db_symbol == &"surf")` |
 | `$actors[gv[43]].can_learn?(:surf)`, `skill_learn(gv[43], :surf)` | `actors.at(gv(43)).can_learn(&"surf")`, `await skill_learn(gv(43), &"surf")` |
+| `pokemon = <module>::Pokemon.new(:porygon, 30, false, false, -1, { trainer_id: 86548, captured_in: 11, captured_at: Time.new(2023, 7, 3, 15, 3) })`, `npc_trade_sequence(gv[<module>::Var::Party_Menu_Sel], pokemon)` | `var pokemon = pokemon_from_hash({"id": &"porygon", "level": 30, "trainer_id": 86548, "captured_in": 11, "captured_at": Time.get_unix_time_from_datetime_dict({"year": 2023, "month": 7, "day": 3, "hour": 15, "minute": 3})})`, `await npc_trade_sequence(gv(43), pokemon)` |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |
 | `data_type(type).name`, `data_move(:hidden_power).name` | `engine.texts.label(engine.types.find(type).name)`, `engine.texts.label(engine.moves.find(&"hidden_power").name)` |

@@ -142,6 +142,7 @@ const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me
 const _StudioParticleWords := preload("res://addons/wildgrass/studio/studio_particle_words.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
+const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
@@ -927,6 +928,8 @@ func _hash_options(hash: Dictionary) -> Dictionary:
 					options["shiny"] = true
 			"no_shiny":
 				pass
+			"captured_in":
+				options["caught_in"] = _StudioZones.zone_numbered(_events().zones, int(value))
 			"captured_with", "ball":
 				if name == "captured_with" or not _has_option(hash, "captured_with"):
 					options["ball"] = value

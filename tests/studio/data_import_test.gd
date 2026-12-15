@@ -135,6 +135,8 @@ func test_zones_become_the_game_s_their_names_keyed() -> void:
 		assert_array([route.id, route.name, route.banner, route.shows_banner, intro.shows_banner])
 		. is_equal([&"zone_2", "zone.zone_2.name", &"panel_7", true, false])
 	)
+	# Studio's number kept, for a Pokémon caught in a zone a script numbers.
+	assert_array([StudioZones.number_of(route), StudioZones.number_of(intro)]).is_equal([2, 0])
 	_importer.write_translations()
 	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")).contains(
 		"zone.zone_2.name,Seaside Route,Route Bordemer"
