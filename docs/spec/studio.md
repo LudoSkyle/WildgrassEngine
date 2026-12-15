@@ -1241,7 +1241,7 @@ nothing.
 Tests: `tests/studio/climb_words_test.gd::test_the_player_climbs_up_or_down_at_the_reference_s_speed_5_another_character_never`,
 `tests/studio/climb_words_test.gd::test_on_a_bike_it_climbs_at_the_climb_s_pace_then_rides_on`,
 `tests/studio/climb_words_test.gd::test_leaving_keeps_the_script_s_shadow_and_without_a_climb_changes_nothing`,
-`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_sheets`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_and_fishing_sheets`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
 
 ### STU-141 `gm.system_tag_here` reads a cell's system tag from the map's origin
@@ -1264,6 +1264,37 @@ character shows nothing.
   then on a number, **then** one shows, on the player's cell.
 
 Tests: `tests/studio/climb_words_test.gd::test_a_particle_plays_on_the_character_s_cell`
+
+### STU-143 The player fishes as the reference's fishing states
+
+`gp.enter_in_fishing_state` holds the player's look's `fish` (`surf_fish`
+while it surfs; Studio's `_fish` and `_surf_fish` sheets) and plays its
+drawings 0, 1, 2, 3, one each 6 frames of 60 a second, the last held. On
+foot, the player gets off its bike and stands 8 of Studio's screen units
+lower (`offset_screen_y`, a quarter of a cell); surfing, it floats as it
+is. `leave_fishing_state` plays 3, 2, 1, 0, one each 6 frames, then lets
+the state go, back to its walk's or its surf's (the bike stays put away),
+and stands the player at its cell (`offset_screen_y` 0), as the
+reference's. A map change meanwhile changes nothing; a new game lets the
+pose go and stands the player at its cell. On another character they do
+nothing; leaving without fishing changes nothing.
+
+- **Given** the player on foot, **when** a script fishes, **then** `fish`,
+  4 px lower, its drawings 0, 1, 2, 3 at ticks 0, 6, 12, 18, 3 kept;
+  left, 3, 2, 1, 0 at ticks 0, 6, 12, 18, then at tick 24 the walk, at
+  its cell.
+- **Given** the player surfing or on the bike, **when** it fishes and
+  leaves, **then** `surf_fish` then the surf; off the bike, then the walk.
+- **Given** a look set from `hero`, **then** `hero_m_fish` and
+  `hero_m_surf_fish` are its `fish` and `surf_fish`.
+
+Tests: `tests/studio/fishing_words_test.gd::test_on_foot_it_fishes_lower_its_drawings_0_to_3_each_6_frames_the_last_held`,
+`tests/studio/fishing_words_test.gd::test_surfing_it_fishes_on_its_surf_fish_sheet_where_it_floats_then_surfs_on`,
+`tests/studio/fishing_words_test.gd::test_on_a_bike_it_gets_off_to_fish_and_leaving_walks_on`,
+`tests/studio/fishing_words_test.gd::test_another_character_never_fishes_and_leaving_unfished_changes_nothing`,
+`tests/studio/fishing_words_test.gd::test_a_new_game_mid_pose_lets_it_go_and_stands_the_player_at_its_cell`,
+`tests/studio/fishing_words_test.gd::test_a_map_change_mid_pose_keeps_it_and_the_leave_still_stands_it_up`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_climbing_and_fishing_sheets`
 
 ### STU-144 The action key with nothing answering dives, as the reference's common event 29
 
