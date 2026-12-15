@@ -9,6 +9,9 @@ extends WgConfig
 @export var file := "saves/game"
 ## True: the save screen may write in another slot than the game's.
 @export var save_anywhere := false
+## True: the game saves itself at each change of map, the player's option
+## `autosave` on (off at first); see `WgAutosave`.
+@export var autosave := false
 
 
 func _validate() -> PackedStringArray:

@@ -365,6 +365,20 @@ Switch asks the player to switch when a trainer's Pokémon is knocked out
 
 Tests: `tests/options/options_test.gd::test_the_battle_style_switch_first_and_at_first_asks_to_switch_set_does_not`
 
+### MNU-080 Autosave, added when the game autosaves, off at first, listed last
+
+- **Given** the `save` config's `autosave` on, **when** the engine starts,
+  **then** the option `autosave` (On / Off) is there, off, last in the
+  default order; the setting off, there is none. A game's `order` without
+  it hides it, warned: "the game autosaves, but the options' order hides
+  the option".
+
+Tests: `tests/save/autosave_test.gd::test_the_option_is_added_only_when_the_game_autosaves_last_off_at_first`,
+`tests/save/autosave_test.gd::test_an_order_that_hides_the_option_is_warned`,
+`tests/core/wildgrass_test.gd::test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames`
+
+See [Save](save.md#autosave).
+
 ### MNU-025 A value shows its text, else its format, else itself
 
 - **Given** the volume at 35 with the format `"%d%%"`, **when** its text is

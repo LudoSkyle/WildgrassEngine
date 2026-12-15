@@ -194,6 +194,106 @@ Why: in the reference no map list runs during a battle, so none can save
 one half fought. The engine's lists stand still too (EVT-139); this
 guards a game's own code.
 
+## Autosave
+
+The `save` config's `autosave`, off by default, and the player's option
+`autosave` (MNU-080), off at first. Why: the reference has no autosave.
+Better than the reference: a player who wants it loses nothing at a
+crash; with the setting off, as by default and in a Studio project,
+nothing changes.
+
+### SAV-063 Each change of map writes the game's slot quietly
+
+- **Given** the setting and the option on, the game saved once in slot 1,
+  **when** the player warps or crosses a map's edge, **then** slot 1 holds
+  the new map, `written_quietly` is emitted, not `written`: no `save`
+  sound, no message.
+
+Tests: `tests/save/autosave_test.gd::test_a_warp_writes_the_game_s_slot_quietly`,
+`tests/save/autosave_test.gd::test_a_crossing_writes_it_too`
+
+### SAV-064 A load, a new game's first map and a reload are no change
+
+- **Given** the setting and the option on, **when** a game is loaded, a
+  new game goes to its first map, or the same map is entered again,
+  **then** nothing is written.
+
+Tests: `tests/save/autosave_test.gd::test_a_reload_a_load_and_a_new_game_s_first_map_are_no_change`
+
+### SAV-065 The save waits for the player to be free, then writes once
+
+- **Given** a change of map while the main list runs or a screen is open,
+  **when** both end, **then** the game is written once, even after several
+  changes; saving off by then, nothing is.
+
+Tests: `tests/save/autosave_test.gd::test_the_save_waits_for_the_player_to_be_free_and_writes_once`,
+`tests/core/wildgrass_test.gd::test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames`
+
+Why: a game file keeps no running list; saved at a door's warp, the
+scene going on after it would be lost at the next load.
+
+### SAV-066 Nothing is written in a battle, where saving is off, or before a first save
+
+- **Given** a battle open, the story flag `save_disabled`, or a game not
+  yet in its file (never saved, no slot, or a new game in a slot holding
+  another game's file), **when** the map changes, **then** nothing is
+  written and nothing logged: autosave starts only after the player's
+  first save, or a load.
+
+Tests: `tests/save/autosave_test.gd::test_nothing_is_written_where_saving_is_off_in_a_battle_or_before_a_first_save`,
+`tests/save/autosave_test.gd::test_a_reload_a_load_and_a_new_game_s_first_map_are_no_change`
+
+### SAV-067 Off by the player or by the game, nothing is written
+
+- **Given** the option off, or the setting off, **when** the map changes,
+  **then** nothing is written.
+
+Tests: `tests/save/autosave_test.gd::test_off_by_the_player_or_by_the_game_nothing_is_written`
+
+### SAV-068 The quiet write's file is made on a thread, from a copy
+
+The autosave's write (`write_quietly`) reads every part's state at once,
+then checks it, makes its text and writes its file on a thread; the frames
+say it done (`written_quietly`).
+
+- **Given** a quiet write started with one Pokémon in the party, **when**
+  a second joins right after, **then** the file holds one.
+
+Tests: `tests/save/autosave_test.gd::test_the_file_is_written_on_a_thread_from_a_copy_the_party_changed_meanwhile_not_in_it`,
+`tests/core/wildgrass_test.gd::test_a_game_that_autosaves_gets_the_option_and_its_waits_end_with_frames`
+
+Why: with full boxes (450 Pokémon) a write takes 60 ms or more, a frame
+held at a map's edge; on the thread, about 24 ms are left, the boxes'
+states read.
+
+### SAV-069 One write at a time
+
+- **Given** a quiet write under way, **when** the game is saved, written
+  quietly again, loaded, started anew, left for the title or erased, or
+  the engine ends, **then** the quiet write is finished and said first.
+
+Tests: `tests/save/autosave_test.gd::test_one_write_at_a_time_a_save_a_load_or_a_new_game_waits_for_the_quiet_one`,
+`tests/core/wildgrass_test.gd::test_an_engine_ended_finishes_the_quiet_write_under_way`
+
+### SAV-070 A write cut short leaves the old file whole
+
+The file is written beside the old one, then put in its place.
+
+- **Given** half a file left beside a game by a crash, **when** the game
+  is loaded, **then** the old one is; a file that cannot be made leaves the
+  old one, the problem logged, nothing said written.
+
+Tests: `tests/save/autosave_test.gd::test_a_write_cut_short_leaves_the_old_file_whole`
+
+### SAV-071 Where threads cannot run, the quiet write is made at once
+
+`threaded` false (no `threads` feature: a web export without them).
+
+- **Given** threads off, **when** the autosave writes, **then** the file
+  is in place and `written_quietly` said at once.
+
+Tests: `tests/save/autosave_test.gd::test_where_threads_cannot_run_the_quiet_write_is_made_at_once`
+
 ## The summary
 
 ### SAV-018 A slot's summary is what its card shows, with what the game adds

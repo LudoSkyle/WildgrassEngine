@@ -3,6 +3,9 @@ class_name WgSaveService
 extends RefCounted
 
 signal written(slot: int)
+## A quiet write's (`write_quietly`, the autosave's), its file in place: no
+## sound follows it.
+signal written_quietly(slot: int)
 signal loaded(slot: int)
 signal new_game_started(slot: int)
 signal erased(slot: int)
@@ -22,6 +25,12 @@ var slot := 0
 ## it). A parallel list goes on under the battle screen; the reference runs
 ## none during a battle, so none saves one half fought.
 var refused_now: Callable = func() -> bool: return false
+## True while a game is restored (`load_game`): its own warp is no change of
+## map for the autosave.
+var is_loading := false
+## False: a quiet write is made at once, not on a thread. Off where
+## threads cannot run (a web export without them: no `threads` feature).
+var threaded := OS.has_feature("threads")
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -34,6 +43,10 @@ var _kept: Dictionary = {}
 ## asked about and acted on reads its file once (the reference reads each
 ## file once an opening; the slots screen read each twice, then again).
 var _summaries: Dictionary[int, Array] = {}
+## The quiet write under way, on its thread; null when none.
+var _writer: Thread
+## The slot of the quiet write under way.
+var _writing_slot := 0
 
 
 func _init(
@@ -137,46 +150,72 @@ func summary_now(game_slot := slot) -> Variant:
 
 ## Writes the game in `game_slot`, else in `slot`, else in the first empty
 ## one. False, logged, leaving the old file as it was, if it cannot, or
-## while a battle is open (`refused_now`).
+## while a battle is open (`refused_now`). A quiet write under way is
+## finished first: never two writers at once.
 func write(game_slot := 0) -> bool:
-	if refused_now.call():
-		log.warn(&"save", "the game is not written while a battle is open")
+	finish_writing()
+	var target := _target(game_slot)
+	if target == 0:
 		return false
-	var target := game_slot if game_slot > 0 else (slot if slot > 0 else first_empty())
-	if not _valid(target):
-		log.error(&"save", "no slot %d to write in (slots %d)" % [target, config().slots])
+	var problem := _write_game(path_of(target), _game(target))
+	if not problem.is_empty():
+		log.error(&"save", problem)
 		return false
-	var parts := _kept.duplicate(true)
-	for part: Dictionary in _parts:
-		var state: Variant = (part["state"] as Callable).call()
-		var problem := _not_json(state) if state is Dictionary else "it is not a dictionary"
-		if not problem.is_empty():
-			log.error(&"save", "part '%s' cannot be written: %s" % [part["name"], problem])
-			return false
-		parts[str(part["name"])] = state
-	var shown: Variant = summary_now(target)
-	var unwritable := _not_json(shown) if shown is Dictionary else "it is not a dictionary"
-	if not unwritable.is_empty():
-		log.error(&"save", "the summary cannot be written: %s" % unwritable)
-		return false
-	var game := {
-		"format": FORMAT,
-		"game_version": str(ProjectSettings.get_setting("application/config/version", "")),
-		"saved_at": Time.get_datetime_string_from_system(),
-		"summary": shown,
-		"parts": parts,
-	}
 	_summaries.erase(target)
-	if not _write_file(path_of(target), JSON.stringify(game, "\t", false)):
-		return false
 	slot = target
 	written.emit(target)
 	return true
 
 
+## Writes the game as `write` does, quietly (the autosave's): no sound, and
+## `written_quietly` once the file is in place. The parts' states are read
+## now; their check, their text and the file are made on a thread where
+## threads can run (`threaded`), else at once. True once started; false,
+## logged, if it cannot start. One quiet write at a time: a write under
+## way is finished first.
+func write_quietly(game_slot := 0) -> bool:
+	finish_writing()
+	var target := _target(game_slot)
+	if target == 0:
+		return false
+	# A copy nothing else holds: the thread reads no part's own data.
+	var game := _game(target).duplicate(true)
+	_writing_slot = target
+	if not threaded:
+		_end_writing(_write_game(path_of(target), game))
+		return true
+	_writer = Thread.new()
+	_writer.start(_write_game.bind(path_of(target), game))
+	return true
+
+
+## True while a quiet write runs on its thread.
+func is_writing() -> bool:
+	return _writer != null
+
+
+## Waits for a quiet write under way, then says it (`written_quietly`, or
+## its problem logged). A load, a new game, going back to the title, an
+## erasure and the engine's end call it.
+func finish_writing() -> void:
+	if _writer == null:
+		return
+	var problem: String = _writer.wait_to_finish()
+	_writer = null
+	_end_writing(problem)
+
+
+## Called each frame (by the engine's node): a quiet write whose thread is
+## done is said.
+func advance() -> void:
+	if _writer != null and not _writer.is_alive():
+		finish_writing()
+
+
 ## Plays the game of `game_slot`: reads it, upgrades it, restores every part.
 ## False, logged, restoring nothing, if it cannot.
 func load_game(game_slot: int) -> bool:
+	finish_writing()
 	if not has(game_slot):
 		log.error(&"save", "slot %d holds no game" % game_slot)
 		return false
@@ -200,12 +239,14 @@ func load_game(game_slot: int) -> bool:
 		if not has_part(StringName(str(key))):
 			_kept[key] = parts[key]
 	slot = game_slot
+	is_loading = true
 	for part: Dictionary in _parts:
 		var key := str(part["name"])
 		if parts.has(key) and parts[key] is Dictionary:
 			await (part["restore"] as Callable).call(parts[key])
 		else:
 			(part["reset"] as Callable).call()
+	is_loading = false
 	_hooks.run(&"game_loaded", [game_slot])
 	loaded.emit(game_slot)
 	return true
@@ -214,6 +255,7 @@ func load_game(game_slot: int) -> bool:
 ## Empties every part for a new game in `game_slot`, else the first empty
 ## slot, writing nothing.
 func new_game(game_slot := 0) -> void:
+	finish_writing()
 	_kept = {}
 	for part: Dictionary in _parts:
 		(part["reset"] as Callable).call()
@@ -224,6 +266,7 @@ func new_game(game_slot := 0) -> void:
 
 ## Empties every part and forgets the game played: back to the title.
 func reset() -> void:
+	finish_writing()
 	_kept = {}
 	slot = 0
 	for part: Dictionary in _parts:
@@ -232,6 +275,7 @@ func reset() -> void:
 
 ## Removes the game of a slot. The game played keeps its slot.
 func erase(game_slot: int) -> bool:
+	finish_writing()
 	if not has(game_slot):
 		return false
 	var error := DirAccess.remove_absolute(path_of(game_slot))
@@ -289,24 +333,72 @@ func _read(game_slot: int, report: bool) -> Dictionary:
 	return {}
 
 
-## Writes `text` beside the file, then puts it in its place.
-func _write_file(path: String, text: String) -> bool:
+## The slot to write in, or 0, logged, if none may be.
+func _target(game_slot: int) -> int:
+	if refused_now.call():
+		log.warn(&"save", "the game is not written while a battle is open")
+		return 0
+	var target := game_slot if game_slot > 0 else (slot if slot > 0 else first_empty())
+	if not _valid(target):
+		log.error(&"save", "no slot %d to write in (slots %d)" % [target, config().slots])
+		return 0
+	return target
+
+
+## The game as it is now: every part's state and the summary.
+func _game(target: int) -> Dictionary:
+	var parts := _kept.duplicate(true)
+	for part: Dictionary in _parts:
+		parts[str(part["name"])] = (part["state"] as Callable).call()
+	return {
+		"format": FORMAT,
+		"game_version": str(ProjectSettings.get_setting("application/config/version", "")),
+		"saved_at": Time.get_datetime_string_from_system(),
+		"summary": summary_now(target),
+		"parts": parts,
+	}
+
+
+## Checks `game` and writes it at `path`: its problem, or "". It reads
+## nothing of the service's: a quiet write runs it on a thread.
+func _write_game(path: String, game: Dictionary) -> String:
+	var parts: Dictionary = game["parts"]
+	for key: String in parts:
+		var state: Variant = parts[key]
+		var problem := _not_json(state) if state is Dictionary else "it is not a dictionary"
+		if not problem.is_empty():
+			return "part '%s' cannot be written: %s" % [key, problem]
+	var shown: Variant = game["summary"]
+	var unwritable := _not_json(shown) if shown is Dictionary else "it is not a dictionary"
+	if not unwritable.is_empty():
+		return "the summary cannot be written: %s" % unwritable
+	return _write_file(path, JSON.stringify(game, "\t", false))
+
+
+func _end_writing(problem: String) -> void:
+	if not problem.is_empty():
+		log.error(&"save", problem)
+		return
+	_summaries.erase(_writing_slot)
+	slot = _writing_slot
+	written_quietly.emit(_writing_slot)
+
+
+## Writes `text` beside the file, then puts it in its place: a quit or a
+## crash meanwhile leaves the old file whole. Its problem, or "".
+static func _write_file(path: String, text: String) -> String:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
-		log.error(
-			&"save", "cannot write %s: %s" % [temporary, error_string(FileAccess.get_open_error())]
-		)
-		return false
+		return "cannot write %s: %s" % [temporary, error_string(FileAccess.get_open_error())]
 	file.store_string(text)
 	file.close()
 	var error := DirAccess.rename_absolute(temporary, path)
 	if error != OK:
-		log.error(&"save", "cannot replace %s: %s" % [path, error_string(error)])
 		DirAccess.remove_absolute(temporary)
-		return false
-	return true
+		return "cannot replace %s: %s" % [path, error_string(error)]
+	return ""
 
 
 ## Why JSON cannot hold `value` as it is, or "".

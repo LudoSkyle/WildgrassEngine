@@ -120,6 +120,12 @@ msgstr "Auto Run"
 msgid "wg.options.auto_run_help"
 msgstr "You can activate the automatic run without having to press the Back key."
 
+msgid "wg.options.autosave"
+msgstr "Autosave"
+
+msgid "wg.options.autosave_help"
+msgstr "The game is saved at each change of map, once you have saved it."
+
 msgid "wg.options.on"
 msgstr "ON"
 

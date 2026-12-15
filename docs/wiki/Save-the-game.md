@@ -39,6 +39,7 @@ The saves folder is the project setting *wildgrass/paths/saves* (`user://`). A g
    | `slots` | `0` | how many games; 0: as many as the player wants; 1: a single game |
    | `file` | `"saves/game"` | the file, in the saves folder: slot 2 is `saves/game-2.json`; a single game's `saves/game.json` |
    | `save_anywhere` | `false` | the save screen asks which file to write; false: the game's own |
+   | `autosave` | `false` | the game saves itself at each change of map, if the player turns the option on (see below) |
 
 2. **Let the player save.** The pause menu's *Save* entry opens the `save` screen: it asks, writes, says "saved". The story flag `save_disabled` hides the entry (a cave where saving is off).
 3. **Save or load in code:**
@@ -147,12 +148,28 @@ Its fields are its words (`wg.save.question`, `wg.save.overwrite`, `wg.save.save
 
 To draw the cards your way, extend it and override `_make_card(slot, summary)` (a `Control` per card) and `_show_selected(card, selected)`; to ask your way, `_ask_new_game(slot)` (true starts one), `_ask_action(slot)` (`&"continue"`, `&"erase"`, `&"cancel"`, or `&"new_game"`), `_ask_erase(slot)`. Signal `chosen(slot, action)`.
 
+## Autosave
+
+With `"autosave": true` in the `save` config (`Wildgrass.services.autosave`, a `WgAutosave`), the options screen gets an option **Autosave** (On / Off), **Off at first**: the player chooses. With it on, the game saves itself at each change of map, a door or a map's edge, into the game's slot. It says nothing and plays no `save` sound: it is the normal save (the slots show it with its time), written quietly (the signal `written_quietly(slot)`, not `written`). Its file is made on a thread, so a full PC does not hold the game: the parts are read at once, the rest is done beside the game. One write at a time: a save, a load or a new game first waits for it. A file is always written beside the old one, then put in its place: a crash meanwhile leaves the old game whole.
+
+**Autosave only starts after the player's first save.** It never makes a file, and never overwrites another game's: a new game, even in a slot holding an older game, is written only when the player saves it once; from then on each change of map writes it. A game loaded is already in its file: it autosaves at once.
+
+It does not save:
+
+- in a battle, or while saving is off (the story flag `save_disabled`); it logs nothing then;
+- on the map a game is loaded on, on a new game's first map, or on a reload of the same map: no change of map;
+- while a list runs or a screen is open: it waits until the player is free, then writes once, even after several changes of map. A cutscene going on after a door is not cut: a saved game keeps no running list.
+
+The option is listed last in the options' default `order`. A game with its own `order` adds `"autosave"` to it; otherwise the option is hidden and a warning is logged at start.
+
 ## The saves in code
 
 | Call | Does |
 |---|---|
 | `slot` | the slot of the game played; 0: none yet |
 | `write(slot = 0)` | writes the game; false, logged, if it cannot |
+| `write_quietly(slot = 0)` | the autosave's write: the parts read now, the file made on a thread (at once where `threaded` is false, as on a web export without threads); `written_quietly(slot)` once in place, no `save` sound |
+| `is_writing()`, `finish_writing()` | whether a quiet write runs; waits for it (a save, a load, a new game, the title and the engine's end do) |
 | `load_game(slot)` | awaited: plays that game; false, logged, restoring nothing, if it cannot |
 | `new_game(slot = 0)` | resets every part; the slot (0: the first free one) is the game's |
 | `reset()` | resets every part, no game played: back at the title |
@@ -161,7 +178,7 @@ To draw the cards your way, extend it and override `_make_card(slot, summary)` (
 | `summary(slot)`, `summary_now()` | a slot's summary (`{}` if free, `{"damaged": true}` if unreadable); the game played's, now |
 | `add_part(name, state, restore, reset, check)`, `has_part(name)`, `part_names()` | the parts |
 | `path_of(slot)`, `config()` | a slot's file; the `save` config |
-| signals `written(slot)`, `loaded(slot)`, `new_game_started(slot)`, `erased(slot)` | what happened |
+| signals `written(slot)`, `written_quietly(slot)`, `loaded(slot)`, `new_game_started(slot)`, `erased(slot)` | what happened |
 
 ## Check it
 

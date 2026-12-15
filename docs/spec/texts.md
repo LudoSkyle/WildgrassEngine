@@ -518,6 +518,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.key_quit` | : quit | `9000:115` |
 | `wg.options.auto_run` | Auto Run | `100042:66` |
 | `wg.options.auto_run_help` | You can activate the automatic run without having to press the Back key. | `100042:67` |
+| `wg.options.autosave` | Autosave (the game's `save.autosave` on) | — |
+| `wg.options.autosave_help` | The game is saved at each change of map, once you have saved it. | — |
 | `wg.options.on` | ON | `100042:9` |
 | `wg.options.off` | OFF | `100042:10` |
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
