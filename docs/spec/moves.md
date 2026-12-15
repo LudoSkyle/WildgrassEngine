@@ -296,6 +296,29 @@ Tests: `tests/battle/procedure_damage_test.gd::test_low_kick_s_power_grows_with_
 Tests: `tests/battle/procedure_damage_test.gd::test_stored_power_counts_its_user_s_raised_stages`,
 `tests/battle/procedure_damage_test.gd::test_punishment_counts_its_target_s_raised_stages_up_to_7`
 
+### MOV-082 Hidden Power takes the type its user's IVs make, its power its own
+
+As the reference's: the lowest bit of each IV, HP, Attack, Defense, Speed,
+Special Attack, Special Defense, makes a number from 0 to 63, which picks
+one of 16 types from Fighting to Dark. The game's move stays as it is.
+
+- **Given** IVs all even, **when** Hidden Power is played, **then**
+  Fighting; Speed's alone odd, Flying; Special Attack's alone, Ground;
+  all odd, Dark; power 60 each time.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_hidden_power_takes_the_type_its_user_s_ivs_make_its_power_its_own`
+
+### MOV-083 No effect changes Hidden Power's type
+
+The reference gives it the IVs' type alone, where its effects change
+other moves' (ABL-053).
+
+- **Given** a Fighting Hidden Power from a user whose effect turns its
+  moves to Fire, **when** it is used on a Ghost, **then** nothing; a Dark
+  one hits the Ghost.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_hidden_power_s_type_is_one_no_effect_changes`
+
 ## Over several turns
 
 ### MOV-025 A two-turn move charges with its words, then hits the next turn, chosen by no one

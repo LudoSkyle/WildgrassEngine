@@ -508,6 +508,60 @@ func test_unown_s_form_follows_its_code_meowstic_s_its_gender() -> void:
 	assert_int(_maker.make(&"meowstic", 5).form).is_equal(0)
 
 
+## Keldeo of two forms, form 1's abilities its own; Secret Sword a move.
+func _keldeo() -> void:
+	var keldeo := _species(&"keldeo", -1.0, 2)
+	keldeo.forms[1].abilities.assign([&"justified", &"justified", &"justified"])
+	var move := WgMove.new()
+	move.id = &"secret_sword"
+	move.pp = 10
+	_world.moves.register(move)
+
+
+func test_keldeo_s_form_follows_secret_sword_learnt_forgotten_or_replaced() -> void:
+	_keldeo()
+	_maker.rolls = _rolls(0)
+	var keldeo := _maker.make(&"keldeo", 5)
+	assert_array([keldeo.form, keldeo.ability]).is_equal([0, &"static"])
+	assert_bool(keldeo.learn(&"secret_sword")).is_true()
+	assert_array([keldeo.form, keldeo.ability]).is_equal([1, &"justified"])
+	keldeo.forget(&"secret_sword")
+	assert_array([keldeo.form, keldeo.ability]).is_equal([0, &"static"])
+	assert_bool(keldeo.replace_move(1, &"secret_sword")).is_true()
+	(
+		assert_array(keldeo.moves.map(func(slot: WgMoveSlot) -> Array: return [slot.move, slot.pp]))
+		. is_equal([[&"thunder_shock", 30], [&"secret_sword", 10], [&"tail_whip", 30]])
+	)
+	assert_array([keldeo.form, keldeo.ability]).is_equal([1, &"justified"])
+	assert_bool(&"nasty_plot" in keldeo.learnt_moves).is_false()
+	assert_bool(keldeo.replace_move(1, &"nasty_plot")).is_true()
+	assert_array([keldeo.form, keldeo.ability]).is_equal([0, &"static"])
+	assert_bool(&"nasty_plot" in keldeo.learnt_moves).is_true()
+	for refused: Array in [[-1, &"charm"], [3, &"charm"], [0, &"missingno"]]:
+		assert_bool(keldeo.replace_move(refused[0], refused[1])).is_false()
+	assert_int(keldeo.moves.size()).is_equal(3)
+
+
+func test_keldeo_made_or_set_takes_the_form_its_moves_give_form_0_if_its_species_has_not_it(
+) -> void:
+	_keldeo()
+	_maker.rolls = _rolls(0)
+	var made := _maker.make(&"keldeo", 5, {"form": 1})
+	assert_array([made.form, made.ability]).is_equal([0, &"static"])
+	_maker.rolls = _rolls(0)
+	var sworded := _maker.make(&"keldeo", 5, {"moves": [&"secret_sword"]})
+	assert_array([sworded.form, sworded.ability]).is_equal([1, &"justified"])
+	assert_bool(made.set_form(1)).is_true()
+	assert_int(made.form).is_equal(0)
+	# A rule giving a form the species has not: form 0.
+	_maker.move_form_rules[&"pichu"] = func(_pokemon: WgPokemon) -> int: return 1
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 5)
+	pichu.form = 3
+	assert_bool(pichu.learn(&"nasty_plot")).is_true()
+	assert_int(pichu.form).is_equal(0)
+
+
 func test_the_zone_it_is_caught_in_is_the_current_one() -> void:
 	var zone := WgZone.new()
 	zone.id = &"pallet"

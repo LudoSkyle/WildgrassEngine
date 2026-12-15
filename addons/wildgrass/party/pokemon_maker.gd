@@ -29,6 +29,13 @@ var form_rules: Dictionary[StringName, Callable] = {
 	&"meowstic":
 	func(pokemon: WgPokemon) -> int: return 1 if pokemon.gender == WgPokemon.Gender.FEMALE else 0,
 }
+## Species whose form follows their moves, worked out again whenever one is
+## learnt, forgotten or replaced, as it is made too (`follow_moves()` of
+## `WgPokemon`): `{species: Callable(pokemon) -> form}`. Keldeo is form 1
+## while it knows Secret Sword.
+var move_form_rules: Dictionary[StringName, Callable] = {
+	&"keldeo": func(pokemon: WgPokemon) -> int: return 1 if pokemon.knows(&"secret_sword") else 0,
+}
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Every draw; a test or a judge seeds it.
@@ -154,6 +161,8 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 		pokemon.ability_index = index
 		pokemon.ability = data.abilities[index] if index < data.abilities.size() else &""
 	pokemon.pokerus = int(options.get("pokerus", 0))
+	# 9. Its form, if its moves give it.
+	pokemon.follow_moves()
 	return pokemon
 
 

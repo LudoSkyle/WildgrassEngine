@@ -3,25 +3,7 @@
 ## the engine depends on it.
 extends RefCounted
 
-## A Hidden Power's types, in the reference's order (`TYPES_TABLE`).
-const HIDDEN_POWER_TYPES: Array[StringName] = [
-	&"fighting",
-	&"flying",
-	&"poison",
-	&"ground",
-	&"rock",
-	&"bug",
-	&"ghost",
-	&"steel",
-	&"fire",
-	&"water",
-	&"grass",
-	&"electric",
-	&"psychic",
-	&"ice",
-	&"dragon",
-	&"dark",
-]
+const _HiddenPower := preload("res://addons/wildgrass/battle/procedures/hidden_power.gd")
 
 ## The engine's Pokémon.
 var pokemon: WgPokemon
@@ -115,13 +97,9 @@ func forget_skill(move: StringName, delete_from_learnt := false) -> void:
 		pokemon.learnt_moves.erase(move)
 
 
-## Its Hidden Power's type, read from its IVs as the reference reads them:
-## the lowest bit of each, HP first, Special Defense last.
+## Its Hidden Power's type, read from its IVs as the battle reads them.
 func hidden_power() -> StringName:
-	var bits := 0
-	for at in WgPokemon.STATS.size():
-		bits += (int(pokemon.ivs.get(WgPokemon.STATS[at], 0)) & 1) << at
-	return HIDDEN_POWER_TYPES[bits * (HIDDEN_POWER_TYPES.size() - 1) / 63]
+	return _HiddenPower.type_of(pokemon.ivs)
 
 
 ## `pokemon` itself, or the one Studio's view shows; null for anything else.
