@@ -86,7 +86,7 @@ Rules:
 | `res://pokemon/index.json` | the species' index the engine reads |
 | `config/pokemon.json` | highest level, effort limits (when Studio's settings give a highest level) |
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
-| `config/audio.json` | the sound design: each sound copied into its kind's folder |
+| `config/audio.json` | the sound design: each sound copied into its kind's folder; roles not in it, the reference's own files: `tm` `audio/me/rosa_tmobtained.ogg`, the ball's `ball_bounce`, `ball_deflect` `audio/se/pokerebond`, `ball_shake` `audio/se/pokemove`, `ball_caught`, `ball_break` `audio/se/pokeopenbreak`, the dowsing machine's `dowsing` `audio/se/nintendo` |
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
 
@@ -157,7 +157,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `landing_particle` | String | `water_dust` on the pond, the sea and the four rapids; the `dust` of `config/movement.json` elsewhere |
 | `particles` | String | `terrain_N` for terrain tag N: the particles Studio gives that terrain, written in `res://particles/terrain_N/` |
 
-An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
+An event named `OBJ_INVISIBLE`, or whose name holds `invisible_`, blocks its cell with nothing shown and is faced (`invisible_blocker`); the dowsing machine finds it (`gp.search_item()`). An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
 
 Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
 
