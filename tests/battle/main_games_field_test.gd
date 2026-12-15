@@ -390,6 +390,8 @@ func test_phantom_force_and_hyperspace_fury_lift_their_target_s_protection() -> 
 		var battle := _battle(
 			[_world.make(&"plainmon", [id])], [_world.make(&"plainmon", [&"splash"])]
 		)
+		# Any species may use Hyperspace Fury here (MOV-113 aside).
+		battle.config.one_species_moves.clear()
 		var own: WgBattler = battle.sides[0][0]
 		var foe: WgBattler = battle.sides[1][0]
 		var move := _world.moves.find(id)
@@ -410,6 +412,7 @@ func test_phantom_force_and_hyperspace_fury_lift_their_target_s_protection() -> 
 	var guarded := _battle(
 		[_world.make(&"plainmon", [&"hyperspace_fury"])], [_world.make(&"plainmon", [&"splash"])]
 	)
+	guarded.config.one_species_moves.clear()
 	var target: WgBattler = guarded.sides[1][0]
 	target.add_effect(ProtectEffect.new(&"wide_guard"))
 	guarded.blows.clear()
