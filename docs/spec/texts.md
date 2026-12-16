@@ -983,6 +983,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.taunt.ended` | {pokemon}’s taunt wore off! | `100019:574` |
 | `wg.battle.rest.stays_awake` | {pokemon} stays awake! (Rest) | `100019:451` |
 | `wg.battle.rest.healthy` | {pokemon} slept and became healthy! | `100019:638` |
+| `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
+| `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |

@@ -926,6 +926,56 @@ Why: Better than the reference: its Early Bird halves Rest's count
 down to waking at once. Bulbapedia, Poképédia and the fandom wiki say it
 sleeps one turn fewer, one turn.
 
+### MOV-142 Yawn makes its target drowsy; it falls asleep at the end of the next turn
+
+"{pokemon} grew drowsy!"; at the end of the next turn, "{pokemon} fell
+asleep!", Yawn's user giving it.
+
+- **Given** a foe hit by Yawn, **when** that turn ends, **then** it is
+  awake; **when** the next one ends, **then** "The wild … fell asleep!".
+
+Tests: `tests/battle/yawn_test.gd::test_its_target_grows_drowsy_then_falls_asleep_at_the_end_of_the_next_turn`
+
+### MOV-143 Yawn fails to affect a target with a status, drowsy, behind a doll, with Insomnia or Vital Spirit, or Leaf Guard in the sun
+
+"But it failed to affect {pokemon}!". A doll as the substitute's test
+says.
+
+- **Given** a paralysed foe, a drowsy one or one behind a doll, **when**
+  Yawn is used on it, **then** "But it failed to affect the wild …!".
+- **Given** Leaf Guard out of the sun, **when** Yawn is used on it,
+  **then** it grows drowsy.
+
+Tests: `tests/battle/yawn_test.gd::test_it_fails_to_affect_a_target_with_a_status_drowsy_or_behind_a_doll`,
+`tests/battle/yawn_test.gd::test_insomnia_vital_spirit_or_leaf_guard_in_the_sun_it_fails_to_affect`,
+`tests/battle/yawn_test.gd::test_leaf_guard_out_of_the_sun_grows_drowsy`
+
+### MOV-144 Yawn fails on a target with Sweet Veil, its own or an ally's
+
+The Sweet Veil's banner, then "But it failed!".
+
+- **Given** a foe with Sweet Veil, or beside one, **when** Yawn is used
+  on it, **then** the banner and "But it failed!", no drowsiness.
+
+Tests: `tests/battle/yawn_test.gd::test_a_sweet_veil_its_own_or_an_ally_s_its_banner_then_it_fails`
+
+Why: Better than the reference: it looks at the Sweet Veils of its
+target's side, as the main games; the reference's looks at its user's
+foes, so a Yawn on an ally looks at the wrong side. Bulbapedia and
+Poképédia say Sweet Veil keeps sleep off its holder and its allies.
+
+### MOV-145 A drowsy Pokémon with a status, or on Electric or Misty Terrain, by then stays awake
+
+Its drowsiness ends unsaid. An Insomnia gained by then, or an ally's
+Sweet Veil, keeps it awake with its banner and words.
+
+- **Given** a drowsy foe paralysed, or on Electric Terrain, **when** the
+  next turn ends, **then** no sleep, no words, no drowsiness left.
+
+Tests: `tests/battle/yawn_test.gd::test_a_status_or_electric_terrain_by_then_ends_it_unsaid`,
+`tests/battle/yawn_test.gd::test_insomnia_gained_by_then_keeps_it_awake_with_its_words`,
+`tests/battle/yawn_test.gd::test_an_ally_s_sweet_veil_by_then_keeps_it_awake_with_its_words`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

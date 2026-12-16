@@ -188,8 +188,11 @@ Why: the reference lets an effect with no launcher through.
 
 - **Given** Sweet Veil, **when** a foe puts it to sleep, **then** its
   banner and "… surrounded itself with a veil of sweetness!".
+- **Given** an ally with Sweet Veil, **when** a foe puts the Pokémon to
+  sleep, **then** the ally's banner and the same words.
 
-Tests: `tests/battle/abilities_first_test.gd::test_sweet_veil_keeps_its_side_awake_with_a_launcher`
+Tests: `tests/battle/abilities_first_test.gd::test_sweet_veil_keeps_its_side_awake_with_a_launcher`,
+`tests/battle/yawn_test.gd::test_an_ally_s_sweet_veil_keeps_sleep_off_its_side`
 
 ### RCT-018 Own Tempo keeps confusion off, even with no launcher; Inner Focus keeps flinching off, given by another
 
