@@ -79,7 +79,11 @@ Mental Herb ends every mental effect on its holder after an action
 (HLD-048, HLD-049), as the main games, where the reference's ends only
 the first; Oblivious cures before it, as the reference's.
 
-Aroma Veil comes next.
+Aroma Veil keeps a mental effect's move off its holder and its allies,
+Disable and Heal Block too, and Cursed Body off them (RCT-067, RCT-068),
+as the main games, where the reference's keeps off its holder only, the
+moves Studio flags as mental. An ally's ability is asked too when a move
+reaches a target (`_ability_immune()`).
 
 ## Later batches
 
