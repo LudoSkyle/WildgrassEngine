@@ -205,11 +205,18 @@ static func _got_away(battle: WgBattle) -> void:
 ## True if an effect of a battler on the field keeps `battler` from
 ## running away (`running`) or switching out (Wrap, Mean Look, a foe's
 ## Arena Trap), its words said; the player then chooses again. A Ghost is
-## never held, as the main games'.
+## never held, as the main games', nor one switching out holding one of
+## the `battle` config's `free_switch_items` (Shed Shell).
 static func held(battle: WgBattle, battler: WgBattler, running: bool) -> bool:
-	if battler.has_type(&"ghost"):
+	if battler.has_type(&"ghost") or free_to_switch(battle, battler, running):
 		return false
 	for effect in battle.each_effects(battle.fighting()):
 		if effect.escape_refusal(battle, battler, running):
 			return true
 	return false
+
+
+## True if `battler`, switching out (not `running`), holds one of the
+## `battle` config's `free_switch_items` (Shed Shell): nothing holds it in.
+static func free_to_switch(battle: WgBattle, battler: WgBattler, running: bool) -> bool:
+	return not running and String(battler.held_item) in battle.config.free_switch_items

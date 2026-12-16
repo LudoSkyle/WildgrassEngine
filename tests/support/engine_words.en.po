@@ -2940,6 +2940,12 @@ msgstr "Electricity's power was weakened!"
 msgid "wg.battle.mud_sport.ended"
 msgstr "The effects of Mud Sport have faded."
 
+msgid "wg.battle.fairy_lock"
+msgstr "No one will be able to run away during the next turn!"
+
+msgid "wg.battle.celebrate"
+msgstr "Congratulations, {player}!"
+
 msgid "wg.battle.rain"
 msgstr "It started to rain!"
 

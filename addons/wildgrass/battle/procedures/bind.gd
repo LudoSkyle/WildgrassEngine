@@ -1,6 +1,7 @@
 ## `bind` (feature 33, step 5c): `basic`; once it has hit, each target not
 ## yet bound is bound for 4 or 5 turns (the `battle` config's
-## `bind_turns`, one draw for all), "{pokemon} was squeezed by {user}!"
+## `bind_turns`, one draw for all; its user holding a Grip Claw,
+## `grip_claw_turns`), "{pokemon} was squeezed by {user}!"
 ## (the key `wg.battle.bind.<move>`; `.by_foe` for the player's Pokémon
 ## bound by a trainer's). See the effect `bound`.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
@@ -21,6 +22,8 @@ func deal_effect(
 ) -> bool:
 	var turns := battle.config.bind_turns
 	var drawn := turns[battle.random.randi_range(0, turns.size() - 1)]
+	if user.held_item == &"grip_claw":
+		drawn = battle.config.grip_claw_turns
 	for target in targets:
 		if not target.is_alive() or target.effect(&"bind") != null:
 			continue

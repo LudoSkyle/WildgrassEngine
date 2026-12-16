@@ -886,6 +886,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.water_sport.ended` | The effects of Water Sport have faded. | `100018:119` |
 | `wg.battle.mud_sport` | Electricity's power was weakened! | `100018:120` |
 | `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
+| `wg.battle.fairy_lock` | No one will be able to run away during the next turn! | `100018:258` |
+| `wg.battle.celebrate` | Congratulations, {player}! | `100018:267` |
 | `wg.battle.rain` | It started to rain! | `100018:88` |
 | `wg.battle.rain.ended` | The rain stopped. | `100018:93` |
 | `wg.battle.sunny` | The sunlight turned harsh! | `100018:87` |

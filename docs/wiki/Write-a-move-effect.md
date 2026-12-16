@@ -164,22 +164,22 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `outrage` | 2 or 3 turns (`rampage_turns`), then the user is confused |
 | `future_sight` | hits the target's place two turns later (`future_turns`) |
 | `protect` | protects the user this turn (Protect, Detect, Endure, Spiky Shield, King's Shield…) |
-| `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn |
-| `cantflee` | the target can neither run nor switch out |
+| `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn (a Binding Band, a Grip Claw held: `binding_band_part`, `grip_claw_turns`) |
+| `cantflee` | the target can neither run nor switch out; Fairy Lock: no one can, during the next turn |
 | `smack_down` | grounds the target, a Flying type or a Levitate |
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
 | `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
 | `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
 | `leech_seed` | seeds each target, not a Grass type, one seeded already or one behind a doll; at each end of turn the seed drains 1/8 of its holder's max HP for the seeder, or the one on its place |
 | `substitute` | its user trades a quarter of its max HP for a doll taking the others' blows and keeping off their statuses, stat changes and item thefts; fails at a quarter of its HP or less, or with a doll already |
-| `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle) |
-| `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |
+| `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle); in a row, drawn as Protect |
+| `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder), to the target (Spotlight); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |
-| `mirror_move` | uses the target's last move (Mirror Move) or the last one used (Copycat) |
+| `mirror_move` | uses the target's last move (Mirror Move) or the last one used in the battle, its user's own included (Copycat) |
 | `heal` | the target gets back half its max HP; three quarters from Heal Pulse of a Mega Launcher |
 | `heal_bell` | cures the party's statuses |
-| `haze` | every stage back to 0 |
-| `splash` | "But nothing happened!" |
+| `haze` | every stage back to 0, every Pokémon's on the field |
+| `splash` | "But nothing happened!"; Celebrate: "Congratulations, {player}!" |
 | `add_type` | adds a type to the target (Trick-or-Treat, Forest's Curse) |
 | `reflect` | Reflect, Light Screen, Aurora Veil on the user's side (`wall_turns`) |
 | `brick_break` | breaks the target's walls, then hits |
@@ -189,7 +189,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `terrain` | starts its terrain (`terrain_turns`) |
 | `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 150 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |
 | `u_turn` | `basic`, then the user switches out |
-| `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away |
+| `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away (Roar and Whirlwind from either side); none with Suction Cups or Ingrain |
 | `thief` | takes the target's item |
 | `trick` | swaps items |
 | `pluck` | eats the target's berry |
