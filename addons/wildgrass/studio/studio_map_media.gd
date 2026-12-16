@@ -162,7 +162,9 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 		kinds[_StudioEvents.EVENT_SOUNDS[code][2]] = _StudioEvents.EVENT_SOUNDS[code][1]
 	for entry: Array in _StudioEvents.event_sounds_of(lists):
 		var source := _StudioEvents.sound_file(data_folder, entry[0], entry[1])
-		var target := audio_folder.path_join(kinds[entry[0]]).path_join(source.get_file())
+		var target := audio_folder.path_join(kinds[entry[0]]).path_join(
+			_StudioSounds.game_file(source)
+		)
 		if (
 			not source.is_empty()
 			and _StudioSounds.is_played(source)
@@ -348,12 +350,12 @@ func _picture_file(kind: String, name: String, gif_first := false) -> String:
 
 ## Where the sound `key` copied from `source` goes in the game.
 func _sound_path(key: String, source: String, audio_folder: String) -> String:
-	return audio_folder.path_join(SOUNDS[key][0]).path_join(source.get_file())
+	return audio_folder.path_join(SOUNDS[key][0]).path_join(_StudioSounds.game_file(source))
 
 
 ## Where the sound effect copied from `source` goes in the game.
 func _effect_path(source: String, audio_folder: String) -> String:
-	return audio_folder.path_join(EFFECTS[0]).path_join(source.get_file())
+	return audio_folder.path_join(EFFECTS[0]).path_join(_StudioSounds.game_file(source))
 
 
 func _tiles_folder() -> String:

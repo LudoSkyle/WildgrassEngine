@@ -54,6 +54,32 @@ Why: Godot reads PCM and float WAVs only; the reference plays MS ADPCM
 through its sound library, and a Studio project has such files, played
 where they are.
 
+### SND-046 A file is read as what its bytes hold; a name in another format finds the file of that name
+
+A file not imported is read by its first bytes, as the reference's sound
+library reads it: an Ogg page, a RIFF `WAVE`, an ID3 tag or an MPEG audio
+frame of layer I to III (an MP3; an ADTS frame, AAC, is not), FLAC and
+MIDI (not played); its extension when they say none. A name given with an
+extension whose file is not there is looked for as its other formats, as
+a name without one.
+
+- **Given** an Ogg named `.mp3`, a WAV named `.ogg`, an MP3 with or
+  without its tag named `.ogg` or `.wav`, an AAC frame, a RIFF of another
+  kind, a file of one byte or none, **when** each is read, **then** ogg,
+  wav, mp3; then its extension for the last four.
+- **Given** a WAV named `.ogg` and an MP3 named `.ogg`, **when** each is
+  loaded, **then** a WAV stream and an MP3 stream.
+- **Given** only `pickaxe.mp3`, **when** `pickaxe.ogg` is looked for,
+  **then** `pickaxe.mp3`; `both.wav` beside `both.ogg`, `both.wav`; a name
+  with no file, itself.
+
+Tests: `tests/audio/audio_test.gd::test_a_file_s_format_is_what_its_bytes_hold_else_its_extension`,
+`tests/audio/audio_test.gd::test_a_file_not_imported_is_read_by_what_its_bytes_hold`,
+`tests/audio/audio_test.gd::test_a_sound_named_in_another_format_than_its_file_s_is_found_by_its_name`
+
+Why: Better than the reference: a script naming a sound by its file still
+finds it once the import has named that file by what it holds.
+
 ### SND-004 Each kind of sound plays on its own bus, added when the game lacks it
 
 - **Given** a game whose bus layout has `Master` only, **when** the sound
@@ -561,6 +587,42 @@ said.
 
 Tests: `tests/studio/maps_data_test.gd::test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_game`,
 `tests/studio/maps_data_test.gd::test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is_silent`
+
+### SND-047 The import names each sound by what its bytes hold
+
+Studio's file holding another format than its extension says (an MP3
+named `.ogg`) is written with its bytes' extension, and named so wherever
+the game names it: the sound design, the cries, the trainers' musics, the
+maps' music and ambience, their events' and routes' sounds, the
+particles'. Its format, not its extension, says whether Godot plays it. A
+game imported before: a role it named as Studio's file is named by its
+bytes, its volume and pitch kept; the copy left under Studio's name, the
+same bytes, is removed with its `.import`; a file of the game's own, of
+other bytes or another name, is kept.
+
+- **Given** Studio's `pickaxe.ogg` holding an MP3 and `dynamite.ogg` an
+  Ogg, **when** the sound design is imported, **then** `pickaxe.mp3` and
+  `dynamite.ogg`.
+- **Given** a game whose `audio.json` names `pickaxe.ogg`, its copy left,
+  **when** it is imported again, **then** it names `pickaxe.mp3` at its own
+  volume, and `pickaxe.ogg` and its `.import` are gone; its `mine.ogg`
+  stays.
+- **Given** a map's music, an event's sound, a route's, a battle music, a
+  cry, a trainer's music and a particle's, each an MP3 named `.ogg`,
+  **when** they are imported, **then** each `.mp3`, and named so.
+
+Tests: `tests/studio/sounds_test.gd::test_a_sound_is_named_and_played_by_what_its_bytes_hold`,
+`tests/studio/sounds_test.gd::test_an_mp3_named_ogg_is_written_mp3_an_earlier_copy_of_it_removed_not_another`,
+`tests/studio/sounds_test.gd::test_the_sound_design_s_mp3_named_ogg_is_written_mp3_and_a_game_imported_before_renamed`,
+`tests/studio/sounds_test.gd::test_an_event_s_sound_music_and_route_s_sound_named_by_their_bytes`,
+`tests/studio/sounds_test.gd::test_a_map_s_events_sounds_and_a_cry_and_a_particle_s_are_written_by_their_bytes`,
+`tests/studio/sounds_test.gd::test_a_particle_s_sound_is_taken_and_written_by_its_bytes`,
+`tests/studio/maps_data_test.gd::test_a_map_s_music_holding_an_mp3_named_ogg_is_named_mp3`,
+`tests/studio/trainers_import_test.gd::test_a_music_holding_an_mp3_named_ogg_is_copied_and_named_mp3`
+
+Why: Godot imports a file by its extension and refuses an MP3 named
+`.ogg`, which the reference plays by what it holds (the mining game's
+sounds).
 
 ### SND-045 A role prepared is read then, and played as read
 

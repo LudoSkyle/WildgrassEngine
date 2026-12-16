@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Wavs := preload("res://tests/support/adpcm_wavs.gd")
+const Bytes := preload("res://tests/support/sound_bytes.gd")
 const Events := preload("res://tests/studio/events_test.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
 const WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
@@ -126,6 +127,263 @@ func test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes() ->
 		if StudioSounds.is_decoded(_root + "audio/se/" + file):
 			decoded.append(file)
 	assert_array(decoded).is_equal(["adpcm.wav", "ext_pcm.wav", "ext_float.wav"])
+
+
+func test_a_sound_is_named_and_played_by_what_its_bytes_hold() -> void:
+	var files := {
+		"pickaxe.ogg": Bytes.mp3(),
+		"music.ogg": Bytes.tagged_mp3(),
+		"dynamite.ogg": Bytes.ogg(),
+		"held.wav": Bytes.ogg(),
+		"adpcm.mp3": Wavs.bytes(Wavs.MONO),
+		"song.mid": Bytes.mp3(),
+		"real.mid": "MThd".to_ascii_buffer(),
+		"Plain.OGG": "x".to_ascii_buffer(),
+	}
+	var seen := {}
+	for file: String in files:
+		var source := _file("audio/se/" + file, files[file])
+		seen[file] = [
+			StudioSounds.game_file(source),
+			StudioSounds.is_played(source),
+			StudioSounds.is_decoded(source)
+		]
+	(
+		assert_dict(seen)
+		. is_equal(
+			{
+				"pickaxe.ogg": ["pickaxe.mp3", true, false],
+				"music.ogg": ["music.mp3", true, false],
+				"dynamite.ogg": ["dynamite.ogg", true, false],
+				"held.wav": ["held.ogg", true, false],
+				"adpcm.mp3": ["adpcm.wav", true, true],
+				"song.mid": ["song.mp3", true, false],
+				"real.mid": ["real.mid", false, false],
+				"Plain.OGG": ["Plain.OGG", true, false],
+			}
+		)
+	)
+
+
+func test_an_mp3_named_ogg_is_written_mp3_an_earlier_copy_of_it_removed_not_another() -> void:
+	var source := _file("audio/se/pickaxe.ogg", Bytes.mp3())
+	var effects := _root + "game/audio/effects/"
+	var stale := Bytes.write(effects + "pickaxe.ogg", Bytes.mp3())
+	_world.sandbox.write("game/audio/effects/pickaxe.ogg.import", "[remap]")
+	assert_int(StudioSounds.write(source, effects + "pickaxe.mp3")).is_equal(OK)
+	(
+		assert_array(
+			[
+				FileAccess.get_file_as_bytes(effects + "pickaxe.mp3") == Bytes.mp3(),
+				FileAccess.file_exists(stale),
+				FileAccess.file_exists(stale + ".import")
+			]
+		)
+		. is_equal([true, false, false])
+	)
+	# The game's own file of that name, other bytes: kept; another name: kept.
+	var own := Bytes.write(effects + "ping.ogg", Bytes.ogg())
+	var other := Bytes.write(effects + "ring.ogg", Bytes.mp3())
+	var ping := _file("audio/se/ping.ogg", Bytes.mp3())
+	assert_int(StudioSounds.write(ping, effects + "ping.mp3")).is_equal(OK)
+	var bell := _file("audio/se/bell.ogg", Bytes.mp3())
+	var copy := Bytes.write(effects + "bell.ogg", Bytes.mp3())
+	StudioSounds.drop_stale_copy(bell, effects + "ring.mp3")
+	(
+		assert_array(
+			[
+				FileAccess.file_exists(own),
+				FileAccess.file_exists(other),
+				FileAccess.file_exists(copy)
+			]
+		)
+		. is_equal([true, true, true])
+	)
+
+
+func test_the_sound_design_s_mp3_named_ogg_is_written_mp3_and_a_game_imported_before_renamed(
+) -> void:
+	var importer := StudioData.new(_root + "Data")
+	_world.sandbox.set_setting("wildgrass/paths/audio", _root + "game/audio/")
+	_world.sandbox.write_json(
+		"Data/configs/sound_design_config.json",
+		{
+			"soundEffects":
+			{
+				"decision": {"name": "audio/se/pickaxe.ogg", "pitch": 100, "volume": 90},
+				"buzzer": {"name": "audio/se/ping", "pitch": 100, "volume": 100},
+				"cancel": {"name": "audio/se/dynamite", "pitch": 100, "volume": 100}
+			}
+		}
+	)
+	_file("audio/se/pickaxe.ogg", Bytes.mp3())
+	_file("audio/se/dynamite.ogg", Bytes.ogg())
+	_file("audio/se/ping.ogg", Bytes.mp3())
+	importer.write_audio_config()
+	var config := _root + "game/audio/"
+	var effects := config + "effects/"
+	var written: Dictionary = (
+		JSON.parse_string(FileAccess.get_file_as_string(_root + "config/audio.json"))["sounds"]
+	)
+	(
+		assert_array(
+			[written["confirm"]["name"], written["buzzer"]["name"], written["cancel"]["name"]]
+		)
+		. is_equal(["pickaxe.mp3", "ping.mp3", "dynamite.ogg"])
+	)
+	assert_bool(FileAccess.get_file_as_bytes(effects + "pickaxe.mp3") == Bytes.mp3()).is_true()
+	assert_bool(FileAccess.file_exists(effects + "pickaxe.ogg")).is_false()
+	# A game an import named as Studio's file: named by its bytes, its volume
+	# kept, the copy left removed; a name of its own kept, one its bytes' kept
+	# as it is, its file not written again.
+	DirAccess.remove_absolute(effects + "pickaxe.mp3")
+	DirAccess.remove_absolute(effects + "dynamite.ogg")
+	Bytes.write(effects + "pickaxe.ogg", Bytes.mp3())
+	_world.sandbox.write_json(
+		"config/audio.json",
+		{
+			"sounds":
+			{
+				"confirm": {"kind": "effect", "name": "pickaxe.ogg", "volume": 40.0},
+				"buzzer": {"kind": "effect", "name": "mine.ogg"},
+				"cancel": {"kind": "effect", "name": "dynamite.ogg"}
+			}
+		}
+	)
+	importer.write_audio_config()
+	written = (
+		JSON.parse_string(FileAccess.get_file_as_string(_root + "config/audio.json"))["sounds"]
+	)
+	assert_array([written["confirm"], written["buzzer"], written["cancel"]]).is_equal(
+		[
+			{"kind": "effect", "name": "pickaxe.mp3", "volume": 40.0},
+			{"kind": "effect", "name": "mine.ogg"},
+			{"kind": "effect", "name": "dynamite.ogg"}
+		]
+	)
+	assert_bool(FileAccess.file_exists(effects + "dynamite.ogg")).is_false()
+	(
+		assert_array(
+			[
+				FileAccess.file_exists(effects + "pickaxe.mp3"),
+				FileAccess.file_exists(effects + "pickaxe.ogg")
+			]
+		)
+		. is_equal([true, false])
+	)
+	assert_str(_world.audio.path_of(&"effects", &"pickaxe.ogg")).is_equal(effects + "pickaxe.mp3")
+
+
+func test_an_event_s_sound_music_and_route_s_sound_named_by_their_bytes() -> void:
+	var events := StudioEvents.new(_root + "Data")
+	_file("audio/se/door.ogg", Bytes.mp3())
+	_file("audio/bgm/fight.ogg", Bytes.tagged_mp3())
+	_file("audio/se/step.ogg", Bytes.mp3())
+	var route := Events.move_route(
+		[[44, {"class": "RPG::AudioFile", "name": "step", "volume": 100, "pitch": 100}]]
+	)
+	var built := events.build_commands(
+		[
+			Events.command(250, [{"name": "door"}]),
+			Events.command(132, [{"name": "fight"}]),
+			Events.command(209, [-1, route])
+		]
+	)
+	(
+		assert_array(
+			[
+				(built[0] as WgEventSound).sound,
+				(built[1] as WgEventBattleMusic).music,
+				(built[2] as WgEventMoveRoute).route.steps[0].sound
+			]
+		)
+		. is_equal([&"door.mp3", &"fight.mp3", &"step.mp3"])
+	)
+
+
+func test_a_map_s_events_sounds_and_a_cry_and_a_particle_s_are_written_by_their_bytes() -> void:
+	var data := _root + "Data/"
+	var importer := StudioMaps.new(data, _root + "maps")
+	importer.audio_folder = _root + "game/audio"
+	_world.sandbox.write_json(
+		"Data/Studio/maps/map001.json",
+		{
+			"klass": "Map",
+			"id": 1,
+			"dbSymbol": "map001",
+			"tiledFilename": "001 Test",
+			"bgm": {"name": "town", "volume": 100, "pitch": 100}
+		}
+	)
+	_file("audio/bgm/town.ogg", Bytes.tagged_mp3())
+	_file("audio/se/door.ogg", Bytes.mp3())
+	_file("audio/se/step.ogg", Bytes.mp3())
+	var route := Events.move_route(
+		[[44, {"class": "RPG::AudioFile", "name": "step", "volume": 100, "pitch": 100}]]
+	)
+	var plays := Events.event(
+		[Events.page([Events.command(250, [{"name": "door"}]), Events.command(209, [-1, route])])]
+	)
+	var file := FileAccess.open(data + "Map001.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::Map", "events": {1: plays}}))
+	file.close()
+	var game := _root + "game/audio/"
+	assert_array(importer.write_sounds(["map001"])).is_equal([game + "music/town.mp3"])
+	assert_array(importer.write_media(["map001"])).is_equal([game + "effects/door.mp3"])
+	assert_array(importer.write_effects(["map001"])).is_equal([game + "effects/step.mp3"])
+	# A cry.
+	var species := StudioData.new(_root + "Data")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _root + "game/graphics/")
+	_world.sandbox.set_setting("wildgrass/paths/audio", game)
+	_world.sandbox.write_json(
+		"Data/Studio/pokemon/pichu.json",
+		{
+			"klass": "Specie",
+			"id": 172,
+			"dbSymbol": "pichu",
+			"forms":
+			[
+				{
+					"form": 0,
+					"formTextId": {"name": 0, "description": 0},
+					"type1": "electric",
+					"type2": "__undef__",
+					"resources": {"cry": "0172.ogg"}
+				}
+			]
+		}
+	)
+	_file("audio/se/cries/0172.ogg", Bytes.mp3())
+	assert_int(species.write_species()).is_equal(1)
+	assert_bool(FileAccess.file_exists(game + "cries/0172.mp3")).is_true()
+	assert_bool(FileAccess.file_exists(game + "cries/0172.ogg")).is_false()
+
+
+func test_a_particle_s_sound_is_taken_and_written_by_its_bytes() -> void:
+	var leave := {&"max_counter": 1, &"data": [], &"loop": false}
+	var beep := {
+		&"enter":
+		{
+			&"max_counter": 1,
+			&"loop": false,
+			&"data": [{&"se_play": "audio/particles/beep"}, {&"se_play": "audio/particles/odd"}]
+		},
+		&"stay": leave,
+		&"leave": leave
+	}
+	var file := FileAccess.open(
+		_world.sandbox.write("Data/Animations/Particles.dat", ""), FileAccess.WRITE
+	)
+	file.store_buffer(Writer.bytes_of([{&"beep": beep}]))
+	file.close()
+	_file("audio/particles/beep.ogg", Bytes.mp3())
+	# Named as MIDI, an MP3: taken.
+	_file("audio/particles/odd.mid", Bytes.mp3())
+	var importer := StudioParticles.new(_root + "Data")
+	importer.sounds_folder = _root + "game/audio/effects/particles"
+	importer.pictures_folder = _root + "game/graphics/particles"
+	var folder := _root + "game/audio/effects/particles/"
+	assert_array(importer.write_media()).is_equal([folder + "beep.mp3", folder + "odd.mp3"])
 
 
 func test_a_wav_with_an_extensible_header_is_written_plain_once_and_a_copy_left_written_again(

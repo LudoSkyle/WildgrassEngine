@@ -62,7 +62,7 @@ func step_of(command: Dictionary) -> WgMoveStep:
 					events.raw_counts.get("route: a sound with no file Godot plays", 0) + 1
 				)
 			else:
-				step.sound = StringName(source.get_file())
+				step.sound = StringName(_StudioSounds.game_file(source))
 			step.volume = int(sound.get("volume", 100))
 			step.pitch = int(sound.get("pitch", 100))
 		WgMoveStep.Kind.CALL:

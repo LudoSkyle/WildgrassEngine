@@ -15,7 +15,7 @@ This page covers sound: music and ambience, jingles, effects and cries, the name
 
 A Pokémon's cry is its species' (see [Add a Pokémon](Add-a-Pokemon)); one plays at a time.
 
-- **A sound is its file's name** without the extension, in its kind's folder: `pallet_town` finds `music/pallet_town.ogg`, else `.mp3`, else `.wav`. A path inside the folder (`towns/pallet`) or a full path (`res://…`) works too. A missing file is reported once and plays nothing. MIDI files do not play.
+- **A sound is its file's name** without the extension, in its kind's folder: `pallet_town` finds `music/pallet_town.ogg`, else `.mp3`, else `.wav`. A path inside the folder (`towns/pallet`) or a full path (`res://…`) works too. A name with an extension whose file is not there finds the file of that name in another format (`pickaxe.ogg` finds `pickaxe.mp3`). A file not imported is read as what its bytes hold, whatever its extension. A missing file is reported once and plays nothing. MIDI files do not play.
 - **Music:** asking for the music already playing goes on with it, at the volume and pitch asked; coming back to the one fading out brings it back where it was. Music asked for during a jingle starts once the jingle ends.
 - **Named sounds** (roles): the `audio` config gives each role a file. The engine plays its roles itself (a cursor, a door, a save…); all are silent until given a name. Add your own roles and play them by name.
 - Each kind plays on an audio bus: `Music` (music, jingles), `Effects` (ambience, effects), `Cries`. The engine adds the buses your layout lacks. The options `music_volume`, `effects_volume` and `cries_volume` set their volumes (see [Add an option](Add-an-option)).
