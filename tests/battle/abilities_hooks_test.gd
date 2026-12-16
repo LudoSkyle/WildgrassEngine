@@ -376,9 +376,11 @@ func test_sturdy_leaves_1_hp_from_full_its_words_after_the_hp() -> void:
 
 func test_oblivious_keeps_attract_captivate_and_taunt_off_not_encore() -> void:
 	var moves := [&"attract", &"captivate", &"taunt", &"encore"]
-	var battle := _battle(
-		[_mon(&"plainmon", {}, moves)], [_mon(&"plainmon", {"ability": &"oblivious"})]
-	)
+	var lover := _mon(&"plainmon", {}, moves)
+	var loved := _mon(&"plainmon", {"ability": &"oblivious"})
+	lover.gender = WgPokemon.Gender.MALE
+	loved.gender = WgPokemon.Gender.FEMALE
+	var battle := _battle([lover], [loved])
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	var oblivious := _ability(battle, foe)

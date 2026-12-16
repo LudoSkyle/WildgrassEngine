@@ -781,6 +781,49 @@ Tests: `tests/battle/pay_day_test.gd::test_each_use_scatters_its_user_s_level_ti
 `tests/battle/pay_day_test.gd::test_a_foe_s_or_an_ally_trainer_s_pay_day_scatters_none_and_says_nothing`,
 `tests/battle/pay_day_test.gd::test_a_blow_a_doll_took_scatters_none`
 
+### MOV-091 Attract makes a target of the other gender fall in love with its user
+
+"{pokemon} fell in love!". "It doesn't affect…" on a target of the same
+gender, one genderless (or a genderless user), or one in love already,
+before its ability is asked (Oblivious, RCT-019). It goes past a doll. A
+target holding a Destiny Knot makes the user fall in love with it too:
+the item's banner, then the same words; not if the user is in love
+already.
+
+- **Given** a male Pokémon's Attract, **when** it hits a female foe,
+  **then** "The wild … fell in love!".
+- **Given** the foe holding a Destiny Knot, **when** it falls in love,
+  **then** its banner and "… fell in love!" for the user.
+
+Tests: `tests/battle/attract_test.gd::test_attract_makes_a_foe_of_the_other_gender_fall_in_love_with_its_user`,
+`tests/battle/attract_test.gd::test_the_same_gender_a_genderless_one_or_one_in_love_already_isn_t_affected`,
+`tests/battle/attract_test.gd::test_attract_goes_past_a_doll`,
+`tests/battle/attract_test.gd::test_a_destiny_knot_makes_its_user_fall_in_love_too_unless_it_is_already`
+
+### MOV-092 In love, half the time a Pokémon can't use a move aimed at the one it loves
+
+Trying a move aimed at the one it loves, "{pokemon} is in love with
+{loved}!", then half the time "{pokemon} is immobilized by love!" and
+the move is not used. A move aimed elsewhere draws nothing, as the
+reference's. The love is over, unsaid, as the loved one leaves the field
+or faints; taken by a cure, "{pokemon} got over its infatuation.".
+
+- **Given** a foe in love, **when** it uses Tackle on the one it loves,
+  **then** "The wild … is in love with …!", and on a draw under 50 "The
+  wild … is immobilized by love!" and no Tackle.
+- **Given** the loved one switched out, **then** the love is over,
+  nothing said.
+
+Tests: `tests/battle/attract_test.gd::test_in_love_half_the_time_it_can_t_use_a_move_aimed_at_the_one_it_loves`,
+`tests/battle/attract_test.gd::test_a_move_not_aimed_at_the_loved_one_is_not_stopped_nor_drawn_as_the_reference`,
+`tests/battle/attract_test.gd::test_in_love_its_turn_says_so_before_its_move`,
+`tests/battle/attract_test.gd::test_the_love_ends_unsaid_as_the_loved_one_leaves_or_faints_as_the_main_games`,
+`tests/battle/attract_test.gd::test_a_cure_taking_it_says_it_got_over_it`
+
+Why: Better than the reference: the love ends as the loved one leaves or
+faints, as the main games; the reference's stays, keeping another's
+Attract off. Poképédia and the Pokémon fandom wiki say so.
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

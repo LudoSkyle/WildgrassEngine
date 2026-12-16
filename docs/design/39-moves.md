@@ -62,6 +62,14 @@ recoil, as the reference's, since only one of the three wikis says the
 main games give it. Each is one line, `RECOIL_FROM_A_DOLL` and
 `DRAIN_FROM_A_DOLL` in `battle_formulas.gd`, with its test (BTL-137).
 
+## Batch 2
+
+Attract is built (MOV-091, MOV-092): as the reference's, but the love
+ends as the loved one leaves or faints, as the main games. A move aimed
+elsewhere stays free, as the reference's: one wiki only says otherwise.
+Taunt, the mental list with Oblivious's cure, Mental Herb and Aroma Veil
+come next, one pull request each.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
