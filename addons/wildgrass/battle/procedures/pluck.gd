@@ -4,7 +4,8 @@
 ## user, forced as the reference's; the target loses it for good
 ## (`use_up()`, if it was its own). A berry whose use asks for a move
 ## (Leppa) restores the user's move `battle_items.gd`'s `eat()` picks
-## (design 39); the user's Cheek Pouch heals it once.
+## (design 39); the user's Cheek Pouch heals it once. A user knocked out
+## by the blow (Rough Skin) eats nothing, as the reference's.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
@@ -20,6 +21,8 @@ func effect_working(
 func deal_effect(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
+	if not user.is_alive():
+		return true
 	for target in targets:
 		var berry := _BattleBag.item_of(battle, target.held_item)
 		if (

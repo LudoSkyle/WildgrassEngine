@@ -3246,6 +3246,15 @@ msgstr "The wild {pokemon} is hurt by its {item}!"
 msgid "wg.battle.hurt_by_item.foe"
 msgstr "The opposing {pokemon} is hurt by its {item}!"
 
+msgid "wg.battle.rough_skin"
+msgstr "{pokemon} was hurt!"
+
+msgid "wg.battle.rough_skin.wild"
+msgstr "The wild {pokemon} was hurt!"
+
+msgid "wg.battle.rough_skin.foe"
+msgstr "The opposing {pokemon} was hurt!"
+
 msgid "wg.battle.rocky_helmet"
 msgstr "{pokemon} was hurt by the Rocky Helmet!"
 

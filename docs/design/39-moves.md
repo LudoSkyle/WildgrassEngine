@@ -119,6 +119,13 @@ the drainer instead, full or not (`drain()` asks `on_drain_prevention`
 before `can_heal`), as the reference's; Leech Seed's too and not a
 drainer with Magic Guard, as the main games.
 
+## Batch 5
+
+Rough Skin and Iron Barbs are built (RCT-074, RCT-075), one effect, as
+Rocky Helmet: as the reference's, but not on a user with Magic Guard, as
+the main games. Pluck's user knocked out by them eats nothing, as the
+reference's (MOV-077).
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

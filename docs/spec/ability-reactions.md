@@ -386,6 +386,40 @@ Tests: `tests/battle/liquid_ooze_test.gd::test_a_drainer_with_magic_guard_neithe
 Why: Better than the reference: all three wikis say Magic Guard takes
 damage only from attacks; the reference's hurts it.
 
+### RCT-074 Rough Skin and Iron Barbs take 1/8 of its HP from a contact move's user, after the blow
+
+As the reference's: each blow of a contact move on the holder: the
+banner, the user's HP, then "{pokemon} was hurt!", at least 1 HP, before
+it may faint; a holder knocked out by the blow too.
+Not a move making no contact.
+
+- **Given** Rough Skin, or Iron Barbs, **when** a Plainmon's Jab hits it,
+  **then** the holder's HP, the banner, the user's HP, "was hurt!", 1/8
+  of its HP lost.
+- **Given** a wild Plainmon of 7 HP, **when** its Jab hits Rough Skin,
+  **then** the wild line, 1 HP lost.
+- **Given** the user at 1 HP, **when** its Jab hits, **then** the words,
+  then it faints; the holder knocked out by the Jab, still 1/8 lost.
+- **Given** Tackle, or the holder's own Jab, **when** it hits, **then**
+  nothing.
+
+Tests: `tests/battle/rough_skin_test.gd::test_a_contact_move_s_user_loses_an_eighth_after_the_banner`,
+`tests/battle/rough_skin_test.gd::test_a_wild_user_s_line_is_the_wild_one_at_least_one_hp`,
+`tests/battle/rough_skin_test.gd::test_it_may_knock_the_user_out_and_works_from_a_holder_knocked_out`,
+`tests/battle/rough_skin_test.gd::test_no_contact_its_holder_s_own_blow_or_a_user_with_magic_guard_nothing`
+
+### RCT-075 Rough Skin and Iron Barbs spare a user with Magic Guard
+
+As Rocky Helmet.
+
+- **Given** a Plainmon with Magic Guard, **when** its Jab hits Rough
+  Skin, **then** no banner, no words, its HP as before.
+
+Tests: `tests/battle/rough_skin_test.gd::test_no_contact_its_holder_s_own_blow_or_a_user_with_magic_guard_nothing`
+
+Why: Better than the reference: all three wikis say Magic Guard takes
+damage only from attacks; the reference's hurts it.
+
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 
 Its banner only; not against a mold breaker.

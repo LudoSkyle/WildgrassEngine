@@ -119,6 +119,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.protean": "100019:899",
 	"wg.battle.hurt_by_item": "100019:1044",
 	"wg.battle.rocky_helmet": "100019:424",
+	"wg.battle.rough_skin": "100019:430",
 	"wg.battle.cannot_use": "100019:911",
 	"wg.battle.disabled": "100019:592",
 	"wg.battle.is_disabled": "100019:595",
