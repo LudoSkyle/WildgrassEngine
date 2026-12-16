@@ -306,6 +306,81 @@ msgstr "Dynamite"
 msgid "wg.slot_machine.quit"
 msgstr "Quit"
 
+msgid "wg.voltorb.title"
+msgstr "Voltorb Flip"
+
+msgid "wg.voltorb.welcome"
+msgstr "Welcome to Voltorb Flip!"
+
+msgid "wg.voltorb.invite"
+msgstr "Play Voltorb Flip at level {level}?"
+
+msgid "wg.voltorb.play"
+msgstr "Play"
+
+msgid "wg.voltorb.info"
+msgstr "Info"
+
+msgid "wg.voltorb.leave"
+msgstr "Leave"
+
+msgid "wg.voltorb.info_question"
+msgstr "What do you want to know?"
+
+msgid "wg.voltorb.rules"
+msgstr "Rules"
+
+msgid "wg.voltorb.clues"
+msgstr "Clues"
+
+msgid "wg.voltorb.memo"
+msgstr "The memo"
+
+msgid "wg.voltorb.back"
+msgstr "Back"
+
+msgid "wg.voltorb.rules_said"
+msgstr "Turn the cards up: each multiplies the round's coins by its points. A Voltorb loses them all. Turn up every card worth 2 or 3 to win the round."
+
+msgid "wg.voltorb.clues_said"
+msgstr "Each column and each row tells the points of its cards and how many Voltorbs hide in it."
+
+msgid "wg.voltorb.memo_said"
+msgstr "Choose one of the memo's marks, then a card face down to mark it or take its mark off. The memo's last row puts it away."
+
+msgid "wg.voltorb.quit_question"
+msgstr "Quitting now pockets {coins} coins. Quit now?"
+
+msgid "wg.voltorb.yes"
+msgstr "Yes"
+
+msgid "wg.voltorb.no"
+msgstr "No"
+
+msgid "wg.voltorb.pocketed"
+msgstr "You pocketed {coins} coins!"
+
+msgid "wg.voltorb.level_down"
+msgstr "The game went down to level {level}."
+
+msgid "wg.voltorb.won"
+msgstr "You won!"
+
+msgid "wg.voltorb.all_found"
+msgstr "Every card worth 2 or 3 points is turned up..."
+
+msgid "wg.voltorb.won_coins"
+msgstr "You won {coins} coins!"
+
+msgid "wg.voltorb.level_up"
+msgstr "The game went up to level {level}: the coins are higher."
+
+msgid "wg.voltorb.lost"
+msgstr "You lost every coin of the round..."
+
+msgid "wg.voltorb.level_label"
+msgstr "L{level}"
+
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 

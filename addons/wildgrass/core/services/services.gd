@@ -406,6 +406,7 @@ func _register_screens() -> void:
 	screens.register(&"mining", "res://addons/wildgrass/mining/mining_screen.tscn")
 	screens.register(&"picture_puzzle", "res://addons/wildgrass/games/picture_puzzle_screen.tscn")
 	screens.register(&"slot_machine", "res://addons/wildgrass/games/slot_machine_screen.tscn")
+	screens.register(&"voltorb_flip", "res://addons/wildgrass/games/voltorb_flip_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
 	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
 	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")

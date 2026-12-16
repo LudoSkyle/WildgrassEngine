@@ -124,6 +124,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `location_banner` | `maps/location_banner.tscn` | `WgLocationBanner` | [Name places](Name-places) |
 | `picture_puzzle` | `games/picture_puzzle_screen.tscn` | `WgPicturePuzzleScreen` | [Set up a picture puzzle](Set-up-a-picture-puzzle) |
 | `slot_machine` | `games/slot_machine_screen.tscn` | `WgSlotMachineScreen` | [Set up a slot machine](Set-up-a-slot-machine) |
+| `voltorb_flip` | `games/voltorb_flip_screen.tscn` | `WgVoltorbFlipScreen` | [Set up Voltorb Flip](Set-up-Voltorb-Flip) |
 | `quest_banner` | `story/quest_banner.tscn` | `WgQuestBanner` | [Set up a quest](Set-up-a-quest) |
 
 The two banners are not screens: they show over the map without taking a key or stopping anyone, and their scene's root must be a `WgLocationBanner` or a `WgQuestBanner`. They are replaced the same way, through *wildgrass/screens/location_banner* and *wildgrass/screens/quest_banner*.
