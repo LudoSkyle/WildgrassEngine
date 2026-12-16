@@ -1514,7 +1514,8 @@ Why: the reference swaps when only one side's item can change hands.
 ### MOV-077 Pluck eats its target's berry for good, its effect on its user
 
 Not another item, nor one held for good. A berry asking for a move
-restores one of its eater's moves (HLD-050).
+restores one of its eater's moves (HLD-050). A user knocked out by the
+blow (Rough Skin) eats nothing, as the reference's.
 
 - **Given** an Oran Berry held by a trainer's Pokémon, **when** Pluck
   hits, **then** "stole and ate its target's Oran Berry!", its user healed,
@@ -1523,7 +1524,8 @@ restores one of its eater's moves (HLD-050).
 Tests: `tests/battle/procedure_held_items_test.gd::test_pluck_eats_the_target_s_berry_for_good`,
 `tests/battle/procedure_held_items_test.gd::test_a_foe_s_pluck_takes_the_player_s_berry_for_good`,
 `tests/battle/procedure_held_items_test.gd::test_pluck_eats_no_other_item_nor_one_held_for_good`,
-`tests/battle/procedure_held_items_test.gd::test_a_berry_asking_for_a_move_restores_the_plucker_s_move`
+`tests/battle/procedure_held_items_test.gd::test_a_berry_asking_for_a_move_restores_the_plucker_s_move`,
+`tests/battle/rough_skin_test.gd::test_pluck_s_user_knocked_out_by_it_eats_nothing`
 
 ## In a double battle
 

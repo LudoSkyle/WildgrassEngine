@@ -962,6 +962,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.hurt_by_item` | {pokemon} is hurt by its {item}! (Life Orb) | `100019:1044` |
 | `wg.battle.rocky_helmet` | {pokemon} was hurt by the Rocky Helmet! | `100019:424` |
+| `wg.battle.rough_skin` | {pokemon} was hurt! (Rough Skin's, Iron Barbs's contact) | `100019:430` |
 | `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
 | `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body, Disable) | `100019:592` |
 | `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |

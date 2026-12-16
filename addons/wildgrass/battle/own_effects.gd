@@ -23,6 +23,7 @@ const _PowerFactor := preload("res://addons/wildgrass/battle/abilities/power_fac
 const _FlagGuard := preload("res://addons/wildgrass/battle/abilities/flag_guard.gd")
 const _PoisonPoint := preload("res://addons/wildgrass/battle/abilities/poison_point.gd")
 const _BlowStage := preload("res://addons/wildgrass/battle/abilities/blow_stage.gd")
+const _RoughSkin := preload("res://addons/wildgrass/battle/abilities/rough_skin.gd")
 const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.gd")
 const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
 const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.gd")
@@ -83,6 +84,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"aroma_veil": preload("res://addons/wildgrass/battle/abilities/aroma_veil.gd"),
 	&"cheek_pouch": preload("res://addons/wildgrass/battle/abilities/cheek_pouch.gd"),
 	&"liquid_ooze": preload("res://addons/wildgrass/battle/abilities/liquid_ooze.gd"),
+	&"rough_skin": _RoughSkin,
+	&"iron_barbs": _RoughSkin,
 	&"water_veil": preload("res://addons/wildgrass/battle/abilities/water_veil.gd"),
 	&"storm_drain": _SapSipper,
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),
