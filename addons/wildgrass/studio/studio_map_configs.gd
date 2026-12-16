@@ -119,6 +119,8 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/summary/ribbons": "summary/ribbons",
 	"interface/summary/ribbon_selector": "summary/ribbon_selector",
 	"interface/summary/title_ribbon_selector": "summary/title_ribbon_selector",
+	"interface/summary/remind": "summary/remind",
+	"interface/summary/remind_selector": "summary/remind_selector",
 	"interface/contest/star": "contest/star",
 	"interface/contest/hearts": "contest/hearts",
 	"interface/conditions": "conditions",

@@ -16,8 +16,8 @@ foe (+2).
 - A procedure takes the name of Studio's move data (its battle method
   without `s_`): `disable`, `leech_seed`, `payday`, `substitute`,
   `heal_block`. Each is one file in `battle/procedures/`, registered in
-  `PROCEDURES`. Of batch 1, Disable, Heal Block and Substitute have one
-  today: Leech Seed fails, and Pay Day hits as `basic`.
+  `PROCEDURES`. Of batch 1, all but Pay Day have one today; Pay Day
+  hits as `basic`.
 - An effect is one file in `battle/effects/`, as `disable.gd` already
   is.
 - The end of the turn already runs in the reference's order: by kind of
@@ -45,9 +45,9 @@ foe (+2).
 
 ## Batch 1
 
-Disable, Heal Block and Substitute are built (MOV-084 to MOV-087,
-BTL-135 to BTL-140). Two pull requests are left, Leech Seed then Pay
-Day; both read the doll.
+Disable, Heal Block, Substitute and Leech Seed are built (MOV-084 to
+MOV-089, BTL-135 to BTL-140). One pull request is left, Pay Day; it
+reads the doll.
 
 **Cursed Body, waiting on Ludovic:** the reference's acts only on a
 blow that made contact, the engine's on any blow (RCT-052), as the main
@@ -58,43 +58,7 @@ recoil, as the reference's, since only one of the three wikis says the
 main games give it. Each is one line, `RECOIL_FROM_A_DOLL` and
 `DRAIN_FROM_A_DOLL` in `battle_formulas.gd`, with its test (BTL-137).
 
-### 1. Leech Seed, with Big Root
-
-**As the reference — the move:**
-- It says 19:210 "It doesn't affect {pokemon}..." on a Grass type, on
-  one already seeded, or on one behind a doll.
-- Otherwise it says 19:607 "{pokemon} was seeded!".
-
-**As the reference — at each end of turn,** in the seeded Pokémon's own
-band:
-- With Magic Guard, nothing happens, silently.
-- Otherwise it says 19:610 "{pokemon}'s health is sapped by Leech
-  Seed!", and the seeded Pokémon loses ⌊max HP / 8⌋, at least 1.
-- The Pokémon now on the seeder's place is healed by as much, even when
-  the seeded one had fewer HP left. Only if it heals, 19:905 "{pokemon}
-  had its energy drained!" is said of the seeded one. A full HP bar or
-  Heal Block says nothing.
-- The seeded Pokémon's switch ends it.
-
-**Built from:**
-- `effects/bound.gd`, as a model;
-- `_BattleHealth.drain()`, given the move;
-- `battle.active(side, place)`;
-- `can_heal`;
-- the substitute's test.
-
-**Decided in design 33:** Big Root strengthens the drain (× 1.3).
-- The effect passes its move to the drain, so `big_root.gd` stays as it
-  is.
-- The reference passes none, so its Big Root leaves the drain as it is.
-- HLD-040 gets the case, with its Why.
-
-**Spec:**
-- MOV-088: the seeding.
-- MOV-089: the drain.
-- HLD-040: Big Root.
-
-### 2. Pay Day
+### 1. Pay Day
 
 **As the reference:**
 - Only a Pokémon of the player's party scatters coins, and only once its

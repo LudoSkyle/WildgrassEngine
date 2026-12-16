@@ -886,6 +886,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.water_sport.ended` | The effects of Water Sport have faded. | `100018:119` |
 | `wg.battle.mud_sport` | Electricity's power was weakened! | `100018:120` |
 | `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
+| `wg.battle.fairy_lock` | No one will be able to run away during the next turn! | `100018:258` |
+| `wg.battle.celebrate` | Congratulations, {player}! | `100018:267` |
 | `wg.battle.rain` | It started to rain! | `100018:88` |
 | `wg.battle.rain.ended` | The rain stopped. | `100018:93` |
 | `wg.battle.sunny` | The sunlight turned harsh! | `100018:87` |
@@ -929,6 +931,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.substitute.already` | {pokemon} already has a substitute! | `100019:788` |
 | `wg.battle.substitute.took` | The substitute took damage for {pokemon}! | `100019:791` |
 | `wg.battle.substitute.faded` | {pokemon}’s substitute faded! | `100019:794` |
+| `wg.battle.leech_seed.seeded` | {pokemon} was seeded! | `100019:607` |
+| `wg.battle.leech_seed.sapped` | {pokemon}’s health is sapped by Leech Seed! | `100019:610` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
@@ -1206,3 +1210,4 @@ project does).
 | `wg.summary.button_contest` | : contest | `9000:169` |
 | `wg.summary.button_ribbons` | : ribbons | `9000:170` |
 | `wg.summary.button_title` | : title | `9000:171` |
+| `wg.reminder.button_previous` | : previous | — |

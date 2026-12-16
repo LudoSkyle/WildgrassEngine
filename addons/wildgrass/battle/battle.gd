@@ -31,6 +31,7 @@ const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
+const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -719,8 +720,9 @@ func use_move(
 		user.moves[slot].pp = maxi(user.moves[slot].pp - 1, 0)
 	say("wg.battle.used", {"pokemon": user.name(), "move": move.name}, user)
 	targets = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
-	if targets.is_empty():
-		say("wg.battle.nothing")
+	var alone := _BattleTargets.lacks_ally(self, user, move)
+	if targets.is_empty() or alone:
+		say("wg.battle.failed" if alone else "wg.battle.nothing")
 		procedure.on_failure(self, user, move, targets, &"no_target")
 		user.remember(move, turn, false)
 		return
@@ -730,10 +732,22 @@ func use_move(
 	var reached := procedure.proceed(self, user, played, targets)
 	_spread = false
 	mold_breaking_user = null
+	if reached and String(move.id) in config.protect_lifting:
+		_lift_protections()
 	user.remember(move, turn, reached)
 	# Gone through: the screen's bars go (step 8, the reference's).
 	if reached:
 		events.append(WgBattleEvent.of(&"moved", user))
+
+
+## Each Pokémon the move hit (`blows`) loses its protection for the rest of
+## the turn, as the main games (the `battle` config's `protect_lifting`:
+## Phantom Force…); Quick Guard and Wide Guard stay.
+func _lift_protections() -> void:
+	for blow: Dictionary in blows:
+		var shield := (blow["target"] as WgBattler).effect(&"protect") as _ProtectEffect
+		if shield != null and shield.kind not in _ProtectEffect.UNLIFTED:
+			shield.kill()
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:

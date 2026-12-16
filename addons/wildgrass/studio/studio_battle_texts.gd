@@ -129,6 +129,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.substitute.already": "100019:788",
 	"wg.battle.substitute.took": "100019:791",
 	"wg.battle.substitute.faded": "100019:794",
+	"wg.battle.leech_seed.seeded": "100019:607",
+	"wg.battle.leech_seed.sapped": "100019:610",
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
 	"wg.battle.fled": "100019:767",
@@ -268,6 +270,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.water_sport.ended": "100018:119",
 	"wg.battle.mud_sport": "100018:120",
 	"wg.battle.mud_sport.ended": "100018:121",
+	"wg.battle.fairy_lock": "100018:258",
+	"wg.battle.celebrate": "100018:267",
 	"wg.battle.rain": "100018:88",
 	"wg.battle.rain.ended": "100018:93",
 	"wg.battle.sunny": "100018:87",
@@ -416,6 +420,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "TRNAME(0001)": "trainer"}
 		elif key.begins_with("wg.battle.mega.evolved"):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"}
+		elif key == "wg.battle.celebrate":
+			all[key] = {"TRNAME(0000)": "player"}
 		elif key == "wg.battle.item.used":
 			all[key] = {"TRNAME(0000)": "player", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.fled":

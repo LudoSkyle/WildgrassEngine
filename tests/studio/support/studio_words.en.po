@@ -139,6 +139,9 @@ msgstr ": ribbons"
 msgid "wg.summary.button_title"
 msgstr ": title"
 
+msgid "wg.reminder.button_previous"
+msgstr ": previous"
+
 msgid "wg.card.started_word"
 msgstr "Adventure started on:"
 

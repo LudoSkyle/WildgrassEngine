@@ -512,7 +512,8 @@ Tests: `tests/battle/procedure_hindrances_test.gd::test_endure_leaves_1_hp_again
 ### MOV-039 Wrap binds for 4 or 5 turns: hurt an eighth each end of turn, then freed
 
 Its binding words once; "is hurt by Wrap!" each turn; "was freed from
-Wrap!" at the end; at least 1 HP.
+Wrap!" at the end; at least 1 HP. A Binding Band or a Grip Claw held by
+its user changes both (MOV-134).
 
 - **Given** Wrap for two turns, **when** they are played, **then** bound,
   hurt, hurt, then freed.
@@ -533,6 +534,8 @@ The player's Pokémon bound by a trainer's has its own line.
 Tests: `tests/battle/procedure_hindrances_test.gd::test_wrap_s_words_name_the_bound_pokemon_s_side_and_its_binder_s`
 
 ### MOV-041 A Pokémon bound or held can neither run away nor switch out, and the player chooses again
+
+One holding a Shed Shell may switch out (MOV-135).
 
 - **Given** the player's Pokémon bound, **when** the player chooses Run or
   a switch, **then** "can't escape!" and nothing is played.
@@ -614,9 +617,10 @@ history. Else: "But it failed!".
 Tests: `tests/battle/procedure_hindrances_test.gd::test_mirror_move_uses_its_target_s_last_move_without_its_pp_nor_being_stopped`,
 `tests/battle/procedure_hindrances_test.gd::test_mirror_move_fails_on_a_move_not_mirrorable_or_too_old`
 
-### MOV-048 Copycat uses the last move tried by another, unless excluded
+### MOV-048 Copycat uses the last move tried in the battle, unless excluded
 
-The `battle` config's `copycat_excluded`.
+The `battle` config's `copycat_excluded`. The last move tried by a
+Pokémon on the field, its user's own included (MOV-132).
 
 - **Given** the foe's Jab excluded, **when** Copycat follows it, **then**
   "But it failed!".
@@ -714,6 +718,51 @@ Tests: `tests/battle/procedure_substitute_test.gd::test_substitute_trades_a_quar
 `tests/battle/procedure_substitute_test.gd::test_substitute_fails_below_4_max_hp`,
 `tests/battle/procedure_substitute_test.gd::test_the_holder_s_own_move_shows_it_then_the_doll_and_leaving_ends_the_doll`
 
+### MOV-088 Leech Seed seeds its target, but not a Grass type, one seeded already, or one behind a doll
+
+"{pokemon} was seeded!". It doesn't affect a Grass type, a Pokémon
+seeded already, or one behind a doll (Substitute, MOV-087) its move meets:
+"It doesn't affect {pokemon}...". A user with Infiltrator seeds one
+behind a doll. The seed leaves with its holder.
+
+- **Given** a foe of the Grass type, **when** Leech Seed is used on it,
+  **then** "It doesn't affect the wild …...", and no seed.
+- **Given** a foe behind a doll, **when** a user with Infiltrator uses
+  Leech Seed on it, **then** "The wild … was seeded!".
+
+Tests: `tests/battle/leech_seed_test.gd::test_leech_seed_seeds_the_foe_then_drains_it_at_the_turn_s_end`,
+`tests/battle/leech_seed_test.gd::test_leech_seed_doesn_t_affect_a_grass_type_one_seeded_or_one_behind_a_doll`,
+`tests/battle/leech_seed_test.gd::test_an_infiltrator_s_leech_seed_seeds_one_behind_a_doll_as_the_main_games`,
+`tests/battle/leech_seed_test.gd::test_the_seed_leaves_with_its_holder`
+
+Why: Better than the reference: its Leech Seed never reaches a Pokémon
+behind a doll, Infiltrator or not, where the main games' Infiltrator
+goes through the doll.
+
+### MOV-089 A seed drains 1/8 of its holder's max HP at each end of turn, for its seeder or the one on its place
+
+At each end of turn, in its holder's own place among those on the field,
+"{pokemon}'s health is sapped by Leech Seed!", then its holder loses 1/8
+of its max HP, at least 1. Its seeder, still on the field, else the
+Pokémon on the seeder's place, gets back as much, even past what the
+holder had left; "{pokemon} had its energy drained!" only if it heals: a
+full HP bar or Heal Block says nothing. Nothing happens, unsaid, with
+Magic Guard or with no one alive on that place.
+
+- **Given** a seeded foe and the player's Pokémon at 1 HP, **when** the
+  turn ends, **then** "The wild …'s health is sapped by Leech Seed!", the
+  foe loses 1/8 of its max HP, the player's Pokémon gets as much, "The
+  wild … had its energy drained!".
+- **Given** the seeder switched out, **when** the turn ends, **then** the
+  Pokémon that came in gets the HP.
+
+Tests: `tests/battle/leech_seed_test.gd::test_leech_seed_seeds_the_foe_then_drains_it_at_the_turn_s_end`,
+`tests/battle/leech_seed_test.gd::test_a_full_or_heal_blocked_seeder_heals_nothing_unsaid_the_foe_still_drained`,
+`tests/battle/leech_seed_test.gd::test_the_seeder_gets_the_whole_part_past_what_the_seeded_had_left`,
+`tests/battle/leech_seed_test.gd::test_magic_guard_keeps_the_seeded_from_any_drain_unsaid`,
+`tests/battle/leech_seed_test.gd::test_the_one_on_the_seeder_s_place_gets_the_hp_once_it_left`,
+`tests/battle/leech_seed_test.gd::test_no_one_alive_on_the_seeder_s_place_drains_nothing`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails
@@ -752,7 +801,7 @@ Why: the reference cures any status, sleep and freeze too.
 
 ### MOV-052 Haze takes every stage away, its user's first, said for each that had any
 
-None has any: "But it failed!".
+Every Pokémon on the field's, its allies' too (MOV-127). None has any: "But it failed!".
 
 - **Given** the foe alone with a stage, **when** Haze is used, **then**
   only the foe's "stat changes were removed!".
@@ -771,6 +820,8 @@ Why: the data gives Clear Smog Haze's procedure, which in the reference
 deals no damage.
 
 ### MOV-054 Splash and Celebrate do nothing, and say so
+
+Celebrate says its own words (MOV-137).
 
 - **Given** Splash, **when** it is used, **then** "But nothing
   happened!", not a failure.
@@ -962,14 +1013,14 @@ its own result.
 
 ### MOV-072 Roar drags another of its target's party out, drawn, even when held
 
-"… was dragged out!"; with no one to come, it fails. A wild foe's Roar
-drags the player's out too.
+"… was dragged out!"; with no one to come, it fails. A wild foe's Roar,
+one of several wild Pokémon, drags the player's out too (MOV-125).
 
 - **Given** a trainer's Pokémon held by Mean Look, **when** Roar is used,
   **then** "The opposing … was dragged out!" and the other comes.
 
 Tests: `tests/battle/procedure_switches_test.gd::test_roar_drags_a_trainer_s_pokemon_out_held_or_not`,
-`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_drags_one_of_the_player_s_out`,
+`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_among_several_drags_one_of_the_player_s_out`,
 `tests/battle/procedure_switches_test.gd::test_the_one_dragged_out_is_drawn_by_the_battle_s_seed`
 
 Why: the reference's Roar fails silently on a held Pokémon, and never
@@ -985,6 +1036,218 @@ Knocking its target out, it drags no one.
 Tests: `tests/battle/procedure_switches_test.gd::test_dragon_tail_hits_then_blows_a_wild_foe_away`,
 `tests/battle/procedure_switches_test.gd::test_dragon_tail_on_a_higher_level_only_hits_said_nothing_more`,
 `tests/battle/procedure_switches_test.gd::test_dragon_tail_knocking_out_drags_no_one`
+
+### MOV-125 Roar and Whirlwind end a battle against a lone wild Pokémon from either side, and the player's fail among several
+
+A lone wild Pokémon's Roar or Whirlwind on the player's Pokémon ends the
+battle `blown_away`, as the player's on it (MOV-071), and fails on one
+of a higher level. Among several wild Pokémon, the player's side's Roar
+and Whirlwind fail, and a wild one's drags one of the player's out
+(MOV-072). Dragon Tail and Circle Throw are as they were (MOV-073).
+
+- **Given** a lone wild foe using Roar or Whirlwind, **when** it is
+  used on the player's Pokémon of its level, **then** the battle ends;
+  of a higher level, "But it failed!". Its Dragon Tail drags the
+  player's Pokémon out.
+- **Given** two wild foes, **when** the player's Pokémon uses Roar or
+  Whirlwind, **then** "But it failed!"; Dragon Tail still blows one
+  away.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_a_lone_wild_foe_s_roar_or_whirlwind_ends_the_battle`,
+`tests/battle/procedure_switches_test.gd::test_the_player_s_roar_or_whirlwind_fails_among_several_wild_foes`,
+`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_among_several_drags_one_of_the_player_s_out`
+
+Why: Better than the reference: it has a wild Pokémon's Roar drag the
+player's Pokémon out even alone, and the player's blow away one of
+several; the main games end the battle, and fail among several (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-126 Suction Cups and Ingrain keep a Pokémon from being made to leave
+
+Roar and Whirlwind fail on a Pokémon with Suction Cups (unless their
+user breaks the mold) or rooted by Ingrain, a wild one included; Dragon
+Tail and Circle Throw only hit it (`HELD_FAST_BY` of `roar.gd`).
+
+- **Given** a trainer's Pokémon with Suction Cups, **when** Roar or
+  Whirlwind is used on it, **then** "But it failed!" and it stays;
+  Dragon Tail or Circle Throw hits it, and it stays.
+- **Given** one rooted by Ingrain, **when** Roar is used, **then** it
+  fails; **given** a Mold Breaker user, **then** one with Suction Cups is
+  dragged out.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_suction_cups_or_ingrain_keep_a_pokemon_from_leaving`
+
+Why: Better than the reference: it drags out a Pokémon with Suction Cups
+or rooted by Ingrain; the main games keep it in (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-127 Haze takes the stages of every Pokémon on the field, its user's allies too
+
+- **Given** a double, the user's ally at Attack +2 and a foe at evasion
+  -1, **when** Haze is used, **then** every Pokémon on the field is back
+  at 0. Clear Smog still takes its target's only.
+
+Tests: `tests/battle/main_games_field_test.gd::test_haze_takes_the_stages_of_every_pokemon_away_its_allies_too`
+
+Why: Better than the reference: it leaves its user's allies' stages; the
+main games take them too (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-128 Ally Switch after a row of successes is drawn as Protect
+
+A chance of 1 in 3 to the row's power (the `battle` config's
+`protect_divisor`, `protect_row_most`), the row its own: Protect after
+it is not drawn against.
+
+- **Given** Ally Switch that worked, **when** it is used again the next
+  turn with a divisor of a million, **then** "But it failed!"; **given**
+  Ally Switch then Protect, **then** Protect works.
+
+Tests: `tests/battle/main_games_field_test.gd::test_ally_switch_after_a_row_of_successes_is_drawn_as_protect`
+
+Why: Better than the reference: it never fails in a row; the main games
+divide its chance by 3 for each use in a row (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-129 Spotlight makes its target the center of attention
+
+As Follow Me (MOV-078), but its target draws the moves, not its user
+(`ON_TARGET` of `follow_me.gd`).
+
+- **Given** Spotlight aimed at its user's ally, **when** both foes use
+  Tackle, **then** "Leafmon became the center of attention!", the ally is
+  hit and the user is not.
+
+Tests: `tests/battle/main_games_field_test.gd::test_spotlight_makes_its_target_the_center_of_attention`
+
+Why: Better than the reference: it makes its user the center; the main
+games make its target (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-130 Aromatic Mist and Hold Hands fail with no ally next to their user
+
+The `battle` config's `ally_only_moves`: "But it failed!", nothing done.
+Another move on an ally still aims at the foe in a single battle.
+
+- **Given** a single battle, **when** Aromatic Mist or Hold Hands is
+  used, **then** "But it failed!" and the foe's stages are as they were;
+  **given** an ally next to it, **then** Aromatic Mist raises the ally's
+  Special Defense.
+
+Tests: `tests/battle/main_games_field_test.gd::test_aromatic_mist_and_hold_hands_fail_with_no_ally_next_to_their_user`
+
+Why: Better than the reference: in a single battle it aims them at the
+foe; the main games make them fail (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-131 Psychic Terrain lets an ally's priority move through
+
+It keeps off a foe's only.
+
+- **Given** Psychic Terrain, **when** an ally's Aqua Jet is aimed at a
+  Pokémon on the ground, **then** it is not kept off; a foe's is. Misty
+  Terrain still keeps an ally's status move off.
+
+Tests: `tests/battle/main_games_field_test.gd::test_psychic_terrain_lets_an_ally_s_priority_move_through`
+
+Why: Better than the reference: it keeps off an ally's too; the main
+games only the target's foes' (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-132 Copycat copies its user's own move when it is the last in the battle
+
+The latest move remembered by a Pokémon on the field, its user included;
+one that a Copycat called is the last, not the Copycat. Mirror Move still
+takes its target's.
+
+- **Given** the user's Jab after the foe's Growl, **when** Copycat is
+  used first the next turn, **then** it uses Jab.
+
+Tests: `tests/battle/main_games_field_test.gd::test_copycat_copies_its_user_s_own_move_when_the_last_in_the_battle`,
+`tests/battle/procedure_hindrances_test.gd::test_copycat_uses_the_last_move_tried_unless_excluded`
+
+Why: Better than the reference: it never copies its user's own; the main
+games copy the last move used in the battle, the user's included (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-133 Fairy Lock keeps every Pokémon from running away or switching out during the next turn only
+
+"No one will be able to run away during the next turn!"; then "… can't
+escape!" for a run or a switch asked that turn; a Ghost may still. It
+holds no one alone (`FIELD_LOCKS` of `cant_flee.gd`): Mean Look still does.
+
+- **Given** Fairy Lock used, **when** the player asks a switch or to run
+  the next turn, **then** "can't escape!"; the turn after, the switch is
+  chosen.
+
+Tests: `tests/battle/main_games_field_test.gd::test_fairy_lock_keeps_every_pokemon_in_during_the_next_turn_only`
+
+Why: Better than the reference: it holds its targets while its user stays
+out; the main games lock the field for the next turn only (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-134 A Binding Band makes a binding hurt a sixth, a Grip Claw makes it last 7 turns
+
+Held by the binding's user (the `battle` config's `binding_band_part`,
+`grip_claw_turns`).
+
+- **Given** Wrap from a user holding a Binding Band, **when** the turn
+  ends, **then** the target loses a sixth of its max HP; with a Grip
+  Claw, an eighth, bound for 7 turns; with neither, an eighth, the turns
+  drawn.
+
+Tests: `tests/battle/main_games_field_test.gd::test_binding_band_and_grip_claw_make_a_binding_harder_and_longer`,
+`tests/battle/main_games_field_test.gd::test_the_config_s_binding_items_numbers_are_checked`
+
+Why: Better than the reference: neither item does anything; the main
+games make the binding hurt a sixth, and last 7 turns (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-135 A Shed Shell lets its holder switch out though held, not run away
+
+The `battle` config's `free_switch_items`; the AI's switches and a wild
+foe's running read it too.
+
+- **Given** the player's Pokémon held by Mean Look with a Shed Shell,
+  **when** the player asks to run, **then** "can't escape!"; a switch is
+  chosen. Without it, the switch is refused.
+
+Tests: `tests/battle/main_games_field_test.gd::test_shed_shell_lets_its_holder_switch_out_held_not_run_away`
+
+Why: Better than the reference: it does nothing; the main games let its
+holder switch out whatever traps it (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-136 Phantom Force, Shadow Force and Hyperspace Fury lift their target's protection once they hit
+
+The `battle` config's `protect_lifting`: a Pokémon they hit loses its
+Protect (Detect, King's Shield…) for the rest of the turn; Quick Guard
+and Wide Guard stay. Phantom Force charging lifts nothing.
+
+- **Given** a foe protected, **when** Phantom Force (its second turn) or
+  Hyperspace Fury hits it, **then** its protection is gone; Surf, a move
+  not kept off either, leaves it.
+
+Tests: `tests/battle/main_games_field_test.gd::test_phantom_force_and_hyperspace_fury_lift_their_target_s_protection`
+
+Why: Better than the reference: they only go through; the main games
+remove the target's protection for the rest of the turn (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-137 Celebrate congratulates the player
+
+"Congratulations, {player}!" (`WORDS` of `splash.gd`); Splash still says
+"But nothing happened!".
+
+- **Given** Celebrate, **when** it is used, **then** "Congratulations,
+  Ash!".
+
+Tests: `tests/battle/main_games_field_test.gd::test_celebrate_congratulates_the_player_splash_says_nothing_happened`,
+`tests/battle/procedure_sides_test.gd::test_splash_and_celebrate_do_nothing_and_say_so`
+
+Why: Better than the reference: it says "But nothing happened!"; the
+main games congratulate the player (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
 
 ### MOV-074 Thief takes its target's item when its user holds none, said by both Pokémon's sides
 
@@ -1052,6 +1315,8 @@ Tests: `tests/battle/procedure_held_items_test.gd::test_pluck_eats_the_target_s_
 ## In a double battle
 
 ### MOV-078 Follow Me and Rage Powder draw to their user a foe's move aimed at one Pokémon of its side, until the end of the turn
+
+Spotlight draws them to its target (MOV-129).
 
 "{pokemon} became the center of attention!". Not a move on every foe, nor
 one aimed at the foe's own side; never Snipe Shot, a move of two turns,

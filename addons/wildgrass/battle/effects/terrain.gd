@@ -10,8 +10,8 @@
 ##   Magnitude halved against them (the reference never halves them);
 ## - misty: no status nor confusion for them; Dragon moves halved against
 ##   them;
-## - psychic: their Psychic moves × `terrain_boost`; no priority move hits
-##   them.
+## - psychic: their Psychic moves × `terrain_boost`; no foe's priority
+##   move hits them (an ally's does, as the main games).
 extends WgBattleEffect
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -99,7 +99,9 @@ func on_move_prevention_target(
 			kept = status and (move.id == &"yawn" or not move.statuses.is_empty())
 		&"psychic_terrain":
 			kept = (
-				_BattleField.priority_of(battle, user, move) >= 1 and &"protectable" in move.flags
+				user.side != target.side
+				and _BattleField.priority_of(battle, user, move) >= 1
+				and &"protectable" in move.flags
 			)
 	if kept:
 		battle.say(PROTECTED[name], {"pokemon": target.name()}, target)

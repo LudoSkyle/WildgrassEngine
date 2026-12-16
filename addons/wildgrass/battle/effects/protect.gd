@@ -12,6 +12,9 @@ extends WgBattleEffect
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+## The protections a move lifting them leaves (the `battle` config's
+## `protect_lifting`).
+const UNLIFTED: Array[StringName] = [&"quick_guard", &"wide_guard"]
 ## The targets of a move aimed at one Pokémon (the reference's).
 const ONE_TARGET: Array[StringName] = [
 	&"any_other_pokemon",

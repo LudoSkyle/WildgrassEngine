@@ -2940,6 +2940,12 @@ msgstr "Electricity's power was weakened!"
 msgid "wg.battle.mud_sport.ended"
 msgstr "The effects of Mud Sport have faded."
 
+msgid "wg.battle.fairy_lock"
+msgstr "No one will be able to run away during the next turn!"
+
+msgid "wg.battle.celebrate"
+msgstr "Congratulations, {player}!"
+
 msgid "wg.battle.rain"
 msgstr "It started to rain!"
 
@@ -3242,6 +3248,24 @@ msgstr "The wild {pokemon} already has a substitute!"
 
 msgid "wg.battle.substitute.already.foe"
 msgstr "The opposing {pokemon} already has a substitute!"
+
+msgid "wg.battle.leech_seed.seeded"
+msgstr "{pokemon} was seeded!"
+
+msgid "wg.battle.leech_seed.seeded.wild"
+msgstr "The wild {pokemon} was seeded!"
+
+msgid "wg.battle.leech_seed.seeded.foe"
+msgstr "The opposing {pokemon} was seeded!"
+
+msgid "wg.battle.leech_seed.sapped"
+msgstr "{pokemon}’s health is sapped by Leech Seed!"
+
+msgid "wg.battle.leech_seed.sapped.wild"
+msgstr "The wild {pokemon}’s health is sapped by Leech Seed!"
+
+msgid "wg.battle.leech_seed.sapped.foe"
+msgstr "The opposing {pokemon}’s health is sapped by Leech Seed!"
 
 msgid "wg.battle.substitute.took"
 msgstr "The substitute took damage for {pokemon}!"

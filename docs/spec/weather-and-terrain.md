@@ -330,7 +330,7 @@ Tests: `tests/battle/terrain_at_work_test.gd::test_misty_keeps_every_status_and_
 
 ### WTR-028 Psychic Terrain keeps a raised-priority move off a Pokémon on the ground, said
 
-A Gale Wings move too, while it has its priority.
+A Gale Wings move too, while it has its priority; a foe's only (MOV-131).
 
 - **Given** Psychic Terrain, **when** Aqua Jet is aimed at a foe on the
   ground, **then** "The wild … is protected by the Psychic Terrain!" and no

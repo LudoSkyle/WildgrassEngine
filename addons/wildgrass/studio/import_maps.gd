@@ -156,6 +156,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_graveyard_screen.tscn, "
 					+ "wildgrass/screens/quests to "
 					+ "res://addons/wildgrass/studio/look/studio_quest_book_screen.tscn, "
+					+ "wildgrass/screens/move_reminder to "
+					+ "res://addons/wildgrass/studio/look/studio_move_reminder_screen.tscn, "
 					+ "wildgrass/screens/world_map to "
 					+ "res://addons/wildgrass/studio/look/studio_world_map_screen.tscn, "
 					+ "wildgrass/screens/mining to "
