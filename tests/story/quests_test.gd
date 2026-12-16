@@ -290,3 +290,35 @@ func test_an_older_save_lists_its_quests_as_saved_and_one_no_longer_known_not_at
 	quests.restore(older)
 	assert_array(quests.in_state(WgQuestsService.FINISHED)).is_equal([&"cave", &"lake"])
 	assert_array(_world.logged).is_empty()
+
+
+func test_a_save_loaded_records_and_claims_at_once_one_no_longer_known_nothing() -> void:
+	var quests := _world.quests
+	# Quests a source gives, not yet read when the save is loaded.
+	quests.add_source(
+		func() -> Array[WgQuest]:
+			return [
+				_quest(
+					&"cave",
+					[_objective(&"defeat_pokemon", "zubat", 2)],
+					[_earning(&"money", [100])]
+				)
+			]
+	)
+	var given: Array[String] = []
+	quests.add_earning(&"money", func(amount: int) -> void: given.append("money %d" % amount))
+	var entry := func(state: String, counted: int) -> Dictionary:
+		return {"state": state, "progress": [counted], "revealed": [true], "claimed": false}
+	quests.restore(
+		{
+			"cave": entry.call("active", 1),
+			"gone": entry.call("active", 0),
+			"lost": entry.call("finished", 1)
+		}
+	)
+	quests.record(&"defeat_pokemon", "zubat")
+	assert_array([quests.progress(&"cave", 0), quests.is_finished(&"cave")]).is_equal([2, true])
+	assert_array([quests.claim(&"cave"), quests.claim(&"lost"), given]).is_equal(
+		[true, false, ["money 100"]]
+	)
+	assert_array(_world.logged).is_equal(["ERROR unknown quest 'lost'"])
