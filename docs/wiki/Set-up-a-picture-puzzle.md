@@ -48,4 +48,4 @@ The engine's own screen draws the frame's cells in Godot's theme, its middle bro
 
 ## In a Studio project
 
-A script's `puzzle_alpha(id, switch)` does what the reference does: switch `switch` (97 by default) off, the puzzle on the interface picture `puzzle_ruines <id>` (1 by default), and the switch on once won (see [Write scripts by hand](Studio-Write-scripts-by-hand)). The import copies every `puzzle_ruines` picture of `graphics/interface/` and gives the roles above the reference's own files.
+A script's `puzzle_alpha(id, switch)` does what the reference does: switch `switch` (97 by default) off, the puzzle on the interface picture `puzzle_ruines <id>` (1 by default), and the switch on once won (see [Write scripts by hand](Studio-Write-scripts-by-hand)). The import copies every `puzzle_ruines` picture of `graphics/interface/` and gives the roles above the reference's own files. Studio's look draws the puzzle as the reference: the screen `picture_puzzle` set to `studio_picture_puzzle_screen`, its pictures `puzzle_ruines fond`, `fond2`, `curseur` and `curseur_b` (see [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).

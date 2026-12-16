@@ -2,7 +2,7 @@
 
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
-saving and loading, naming, the growing screens, the shop, the credits, the battle's
+saving and loading, naming, the growing screens, the shop, the credits, the picture puzzle, the battle's
 box, bars, buttons, moves and targets, the move reminder, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
@@ -1660,6 +1660,47 @@ credits.
   chief shows at the engine's time.
 
 Tests: `tests/studio/credits_look_test.gd::test_the_text_scrolls_and_the_names_show_at_the_engine_s_times`
+
+## The picture puzzle
+
+### SSC-164 The background picture tiles the screen, the frame's picture stands at (112, 72) under the pieces
+
+As the reference's ruins puzzle: `puzzle_ruines fond` repeated over the
+320 × 240 screen, `puzzle_ruines fond2` at (112, 72), then the pieces,
+then the cursor over all.
+
+- **Given** the puzzle opened, **when** it is drawn, **then** the
+  background tiles 320 × 240 from the corner, the frame's picture at
+  (112, 72), the pieces over them, the cursor over the pieces.
+
+Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_background_tiles_the_screen_the_frame_s_picture_under_the_places`
+
+### SSC-165 Each piece is its 24-pixel square of the picture, on its cell from (88, 48)
+
+- **Given** the puzzle opened, **when** a piece is drawn, **then** it is
+  its square of the picture, at (88 + 24 × column, 48 + 24 × row) of its
+  cell.
+
+Tests: `tests/studio/picture_puzzle_look_test.gd::test_each_piece_is_its_square_of_the_picture_on_its_cell`
+
+### SSC-166 The cursor is `puzzle_ruines curseur` on its cell, see-through while it blinks off
+
+- **Given** the cursor on the top left cell, **when** 20 frames pass,
+  **then** it is see-through; 21 more, shown; a step moves it 24 pixels
+  once its 7 frames are over.
+
+Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_cursor_shows_its_picture_on_its_cell_see_through_as_it_blinks_off`
+
+### SSC-167 A piece held goes over the others with the cursor, the cursor `puzzle_ruines curseur_b`
+
+- **Given** a piece taken, **when** the cursor steps down, **then** the
+  piece is drawn over the others on the cursor's cell, the cursor
+  `curseur_b`; laid, the cursor is `curseur` again.
+- **Given** the game starting, **when** the screen is prepared, **then**
+  its four pictures are read.
+
+Tests: `tests/studio/picture_puzzle_look_test.gd::test_a_piece_held_goes_over_the_others_with_the_cursor_its_picture_the_holding_one`,
+`tests/studio/picture_puzzle_look_test.gd::test_the_pictures_are_read_as_the_game_starts`
 
 ## The battle
 
