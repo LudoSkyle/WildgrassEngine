@@ -2274,7 +2274,8 @@ targets:
   there, the move has none;
 - Follow Me draws only the moves of the foes next to its user, and fails
   only when an ally next to it used it this turn; Helping Hand works;
-- a wall cuts the damage by the single battle's `wall_factor`;
+- Reflect and Light Screen cut the damage by the double battle's
+  `double_wall_factor`, Aurora Veil by the single battle's `wall_factor`;
 - the AI aims a move on one at a place it reaches.
 
 Three come out in one line each side: "A wild {name}, {other} and {third}
@@ -2309,7 +2310,7 @@ Tests: `tests/battle/triple_battle_test.gd::test_three_of_each_side_come_each_si
 `tests/battle/triple_battle_test.gd::test_a_fallen_target_gives_way_to_the_one_next_to_its_place_then_any_in_reach`,
 `tests/battle/triple_battle_test.gd::test_the_center_of_attention_draws_only_the_moves_of_those_next_to_it`,
 `tests/battle/triple_battle_test.gd::test_follow_me_and_helping_hand_work_in_a_triple_follow_me_once_beside`,
-`tests/battle/triple_battle_test.gd::test_a_wall_in_a_triple_by_the_single_battle_s_factor_as_the_reference`,
+`tests/battle/triple_battle_test.gd::test_reflect_in_a_triple_by_the_double_s_factor_aurora_veil_by_the_single_s`,
 `tests/battle/triple_battle_test.gd::test_a_foe_at_an_end_aims_only_at_the_places_next_to_it`,
 `tests/battle/triple_battle_test.gd::test_a_trainer_sends_three_in_one_line_and_wins_three_places_money`,
 `tests/battle/triple_battle_test.gd::test_beside_an_ally_the_places_are_dealt_in_turn_its_own_in_the_middle`,
@@ -2317,8 +2318,12 @@ Tests: `tests/battle/triple_battle_test.gd::test_three_of_each_side_come_each_si
 
 Why: the reference's triple: its places next to each other one apart,
 its targets, its fallback to the place next to the one aimed at, its
-places dealt to each trainer in turn, its wall at a single battle's
-factor outside a double, its lines for three.
+places dealt to each trainer in turn, its lines for three.
+
+Why: Better than the reference: its walls cut a triple's damage as a
+single battle's; the main games' Reflect and Light Screen, as a double
+battle's (Bulbapedia and Poképédia saying so, the fandom wiki silent).
+Aurora Veil, which no main game has in a triple, keeps the reference's.
 
 ### BTL-129 A triple's end may shift to the middle, and one left on each side, two places apart, both do
 

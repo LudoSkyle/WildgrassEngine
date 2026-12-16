@@ -278,14 +278,20 @@ Tests: `tests/battle/procedure_damage_test.gd::test_false_swipe_leaves_1_hp_even
 
 ### MOV-022 Some moves' power follows the HP: Flail grows as its user's falls, Eruption and Wring Out follow theirs
 
-At least 1.
+At least 1. Flail and Reversal count their user's HP in 48ths of its max
+HP, rounded down: 33 and more 20, 17 40, 10 80, 5 100, 2 150, else 200.
 
 - **Given** Flail's user at 4 % of its HP, **when** its power is counted,
-  **then** 200; Eruption at 1 HP, 1.
+  **then** 200; at 69 %, 20; at 68 %, 40; Eruption at 1 HP, 1.
 
 Tests: `tests/battle/procedure_damage_test.gd::test_flail_s_power_grows_as_its_user_s_hp_falls`,
 `tests/battle/procedure_damage_test.gd::test_eruption_s_power_follows_its_user_s_hp_at_least_1`,
 `tests/battle/procedure_damage_test.gd::test_wring_out_s_power_follows_its_target_s_hp_at_least_1`
+
+Why: Better than the reference: its Flail and Reversal step at 70 %, 35 %,
+20 %, 10 % and 4 %; the main games count 48ths (Bulbapedia and Poképédia
+for Flail; for Reversal, which shares its formula, Bulbapedia, Poképédia
+rounding it to whole percents).
 
 ### MOV-023 Low Kick's power grows with its target's weight; Heavy Slam's as its target is lighter than its user
 
@@ -326,6 +332,22 @@ other moves' (ABL-053).
 
 Tests: `tests/battle/procedure_damage_test.gd::test_hidden_power_s_type_is_one_no_effect_changes`
 
+### MOV-110 Freeze-Dry is super effective on Water whatever its own type
+
+`WgMoveProcedure.SUPER_EFFECTIVE_ON` gives a move twice the damage on a
+type, in place of its own type's factor on it: Freeze-Dry on Water.
+
+- **Given** Freeze-Dry, **when** it hits a Water Pokémon, **then** twice
+  the damage; a Water and Grass one, four times; a Normal one, once. Ice
+  Beam on the same Pokémon keeps the type chart's.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_freeze_dry_is_super_effective_on_water_whatever_its_type`
+
+Why: Better than the reference: it gives Freeze-Dry an Ice move's
+factor on Water; the main games make it super effective (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
 ## Over several turns
 
 ### MOV-025 A two-turn move charges with its words, then hits the next turn, chosen by no one
@@ -348,12 +370,19 @@ Skull Bash charges in sight, its Defense raised.
 - **Given** a Pokémon that used Fly, **when** Tackle is aimed at it,
   **then** it avoids it.
 - **Given** one that used Dig, **when** Earthquake is used, **then** it is
-  hit.
+  hit, twice as hard as in sight; so are one in the air by Gust or Twister,
+  one underwater by Surf or Whirlpool (the `battle` config's
+  `out_of_reach_doubled`).
 
-Tests: `tests/battle/procedure_turns_test.gd::test_a_two_turn_move_s_user_is_out_of_reach_of_most_moves`,
+Tests: `tests/battle/procedure_turns_test.gd::test_some_moves_deal_twice_their_damage_to_a_pokemon_out_of_reach`,
+`tests/battle/procedure_turns_test.gd::test_a_two_turn_move_s_user_is_out_of_reach_of_most_moves`,
 `tests/battle/procedure_turns_test.gd::test_some_moves_reach_a_pokemon_out_of_reach`,
 `tests/battle/procedure_turns_test.gd::test_a_pokemon_out_of_reach_keeps_off_only_what_aims_at_it`,
 `tests/battle/procedure_weather_test.gd::test_a_weather_move_is_not_kept_off_by_a_foe_out_of_reach`
+
+Why: Better than the reference: it only lets these moves reach, with
+their plain damage; the main games double it (at least two of Bulbapedia,
+Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
 
 ### MOV-027 A ball cannot be thrown at a Pokémon out of reach
 
@@ -1106,7 +1135,7 @@ Tests: `tests/battle/double_effects_test.gd::test_helping_hand_gives_the_ally_s_
 `tests/battle/double_effects_test.gd::test_an_ally_already_helped_is_not_helped_twice`,
 `tests/studio/double_words_test.gd::test_follow_me_and_helping_hand_say_studio_s_lines`
 
-### MOV-080 Two Pledges of different kinds used the same turn by a side's two join: the first waits, the second hits with a power of 160
+### MOV-080 Two Pledges of different kinds used the same turn by a side's two join: the first waits, the second hits with a power of 150
 
 The first says "{pokemon} is waiting for {other}'s move...", a success
 in its history that did not go through (the bars stay); the second, "The two moves have become one! It's a combined move!", its
@@ -1115,11 +1144,11 @@ battle: each a plain move.
 
 - **Given** Fire Pledge and Water Pledge chosen by the player's two,
   **when** the turn is played, **then** the faster waits and the slower
-  hits as a move of 160.
+  hits as a move of 150.
 - **Given** two Fire Pledges, **when** the turn is played, **then** each
   hits on its own.
 
-Tests: `tests/battle/double_pledges_test.gd::test_two_pledges_join_the_first_waits_the_second_hits_with_160`,
+Tests: `tests/battle/double_pledges_test.gd::test_two_pledges_join_the_first_waits_the_second_hits_with_150`,
 `tests/battle/double_pledges_test.gd::test_two_pledges_of_a_kind_another_move_or_a_single_battle_do_not_join`,
 `tests/battle/double_pledges_test.gd::test_a_pledge_joins_no_ally_that_plans_none_or_came_out_since`,
 `tests/studio/double_words_test.gd::test_the_pledges_and_telepathy_say_studio_s_lines`
@@ -1127,10 +1156,14 @@ Tests: `tests/battle/double_pledges_test.gd::test_two_pledges_join_the_first_wai
 Why: better than the reference: it also joined two identical Pledges,
 and a trainer's Pokémon waiting said a wild one's line.
 
+Why: Better than the reference: its joined Pledge hits with 160; the main
+games, 150 (at least two of Bulbapedia, Poképédia and the Pokémon fandom
+wiki saying so, none saying otherwise).
+
 ### MOV-081 Two Pledges joined leave a rainbow, a sea of fire or a swamp for 4 turns
 
 Water and Fire: a rainbow on the user's side, its added effects twice as
-likely but a flinch. Fire and Grass: a sea of fire on the target's side,
+likely, a flinch too. Fire and Grass: a sea of fire on the target's side,
 each of its Pokémon but a Fire type losing 1/8 of its max HP at each end
 of turn, not a Magic Guard. Grass and Water: a swamp on the target's
 side, its Speed × 1/4. One already there is not laid again; each said as
@@ -1144,9 +1177,224 @@ it comes and as it ends, by side.
 Tests: `tests/battle/double_pledges_test.gd::test_fire_and_grass_leave_a_sea_of_fire_on_the_target_s_side_for_4_turns`,
 `tests/battle/double_pledges_test.gd::test_a_sea_of_fire_spares_a_magic_guard`,
 `tests/battle/double_pledges_test.gd::test_grass_and_water_leave_a_swamp_its_side_s_speed_a_quarter`,
-`tests/battle/double_pledges_test.gd::test_a_rainbow_makes_added_effects_twice_as_likely_but_a_flinch`,
+`tests/battle/double_pledges_test.gd::test_a_rainbow_makes_added_effects_twice_as_likely_a_flinch_too`,
 `tests/battle/double_pledges_test.gd::test_a_field_already_there_is_not_laid_again`,
 `tests/studio/double_words_test.gd::test_the_pledges_and_telepathy_say_studio_s_lines`
 
 Why: better than the reference: its sea of fire hurt a Magic Guard too,
 which every other harm not from a move spares.
+
+Why: Better than the reference: its rainbow leaves a flinch's chance as
+it is; the main games double it too (at least two of Bulbapedia,
+Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
+
+## As the main games
+
+Where the reference plays a move its own way and the main games another.
+
+### MOV-111 Toxic from a Poison type cannot miss
+
+`WgMoveProcedure.SURE_FROM_TYPE`: a move that can't miss from a user of a
+type.
+
+- **Given** Toxic, **when** a Poison type uses it, **then** it cannot
+  miss; a Normal type, its 90 in 100; Will-O-Wisp from the Poison type,
+  its own 85.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_toxic_from_a_poison_type_cannot_miss`
+
+Why: Better than the reference: it draws Toxic's accuracy whoever uses it;
+the main games make it sure from a Poison type (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
+### MOV-112 First Impression works on its user's first turn out only
+
+`WgMoveProcedure.FIRST_TURN_ONLY`: after its user's first turn out, "But
+it failed!".
+
+- **Given** First Impression, **when** its user uses it on its first turn
+  out, **then** it hits; on the next, "But it failed!", no damage; Tackle
+  then hits.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_first_impression_works_on_its_user_s_first_turn_out_only`
+
+Why: Better than the reference: it lets First Impression hit on any turn;
+the main games, on its user's first turn out only (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
+### MOV-113 Dark Void and Hyperspace Fury fail but from their own species
+
+The `battle` config's `one_species_moves`: a move's id, its species' id,
+`/` and a form to ask for one (Dark Void, `darkrai`; Hyperspace Fury,
+`hoopa/1`, Hoopa Unbound). From another, "But it failed!".
+
+- **Given** Dark Void Flamon's alone, **when** a Plainmon uses it,
+  **then** "But it failed!", its target awake; Flamon's puts it to sleep;
+  Hypnosis from either works.
+- **Given** Hyperspace Fury a Schoolmon's of form 1, **when** one of form
+  0 uses it, **then** "But it failed!"; of form 1, it hits.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_a_move_of_one_species_fails_from_another`
+
+Why: Better than the reference: it lets any Pokémon use Dark Void and
+Hyperspace Fury; the main games, Darkrai and Hoopa Unbound alone (at least
+two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none
+saying otherwise).
+
+### MOV-114 Sheer Cold is 10 less likely from a user not of the Ice type
+
+`LESS_LIKELY_BUT_FROM` of `ohko.gd`: the level's difference plus the
+`battle` config's `ohko_chance`, less 10 from a user not of the type.
+
+- **Given** two Pokémon of the same level, **when** an Ice type aims Sheer
+  Cold, **then** 30 in 100; a Normal type, 20; Guillotine from the Normal
+  type, 30.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_sheer_cold_is_10_less_likely_from_a_user_not_of_the_ice_type`
+
+Why: Better than the reference: its Sheer Cold is as likely from any user;
+the main games, 10 less from one not of the Ice type (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
+### MOV-115 Twineedle draws its added effect after each blow
+
+`EFFECT_EACH_BLOW` of `multi_hit.gd`: its added effect drawn after each
+blow on a target still standing, not once more after; Sheer Force takes it
+off.
+
+- **Given** Twineedle and Double Kick each lowering the Speed by 1,
+  always, **when** each hits twice, **then** Twineedle's target's Speed is
+  -2, Double Kick's -1.
+- **Given** Twineedle sure to poison, **when** it hits, **then** the
+  poisoning comes between the two blows.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_twineedle_draws_its_added_effect_after_each_blow`,
+`tests/battle/main_games_moves_test.gd::test_twineedle_s_poison_can_come_after_its_first_blow`
+
+Why: Better than the reference: it draws Twineedle's poisoning once after
+both blows; the main games, after each (at least two of Bulbapedia,
+Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
+
+### MOV-116 Mind Blown costs its user half its max HP, hit or kept off; Damp stops it
+
+`HALF_MAX_HP` of `recoil.gd`: its user loses half its max HP, rounded up,
+with no words, once it hits, misses or is kept off (not with no target
+left); not a Magic Guard. A Pokémon of Damp on the field: "But it
+failed!", as Explosion. Double-Edge keeps its recoil, a third of its
+damage.
+
+- **Given** Mind Blown, **when** it hits, **then** its user loses half its
+  max HP, rounded up, no recoil's words; kept off by Protect, the same.
+- **Given** a foe of Damp, **when** Mind Blown is used, **then** "But it
+  failed!", no HP lost; from a Magic Guard, none lost either.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_mind_blown_costs_half_its_user_s_max_hp_hit_or_kept_off`,
+`tests/battle/main_games_moves_test.gd::test_a_recoil_move_but_mind_blown_still_costs_a_part_of_its_damage`
+
+Why: Better than the reference: it costs Mind Blown's user a quarter of
+the damage dealt, nothing when kept off, and Damp lets it through; the
+main games, half its max HP whatever, and Damp stops it (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
+### MOV-117 Struggle costs a Magic Guard a quarter of its max HP too
+
+Struggle's quarter is not a recoil a Magic Guard spares.
+
+- **Given** a Magic Guard with no PP left, **when** it struggles, **then**
+  it loses a quarter of its max HP; Double-Edge before cost it nothing.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_struggle_costs_a_magic_guard_a_quarter_too`
+
+Why: Better than the reference: a Magic Guard struggles for free; the main
+games cost it its quarter (at least two of Bulbapedia, Poképédia and the
+Pokémon fandom wiki saying so, none saying otherwise).
+
+### MOV-118 Heal Pulse from a Mega Launcher heals three quarters
+
+`LAUNCHED` of `heal.gd`: three quarters of the target's max HP from a user
+of Mega Launcher.
+
+- **Given** a foe at 1 HP, **when** Heal Pulse from a Mega Launcher heals
+  it, **then** it gets back three quarters of its max HP; without, half;
+  Recover from a Mega Launcher, half.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_heal_pulse_from_a_mega_launcher_heals_three_quarters`
+
+Why: Better than the reference: its Heal Pulse heals half whoever uses it;
+the main games, three quarters from a Mega Launcher (at least two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki saying so, none saying
+otherwise).
+
+### MOV-119 Smack Down and Thousand Arrows ground a Pokémon of Levitate
+
+A Pokémon of Levitate is grounded as a Flying type (MOV-044); Thousand
+Arrows reaches it (`REACHING` of `levitate.gd`). Earthquake still does
+not.
+
+- **Given** a foe of Levitate, **when** Smack Down or Thousand Arrows hits
+  it, **then** it is on the ground, and Earthquake hits it next.
+- **Given** a foe of Levitate, **when** Earthquake is used, **then** "It
+  doesn't affect…", the foe still off the ground.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_smack_down_and_thousand_arrows_ground_a_levitate`,
+`tests/battle/main_games_moves_test.gd::test_earthquake_still_doesn_t_reach_a_levitate`
+
+Why: Better than the reference: its Smack Down leaves a Pokémon of
+Levitate off the ground, and Thousand Arrows doesn't reach it; the main
+games ground it (at least two of Bulbapedia, Poképédia and the Pokémon
+fandom wiki saying so, none saying otherwise).
+
+### MOV-120 A powder move doesn't affect an Overcoat or a holder of Safety Goggles
+
+Overcoat keeps off another's powder move, status moves too, its banner
+then "It doesn't affect…" (`flag_guard.gd`), unless the user breaks the
+mold. Safety Goggles do it with no banner (`items/safety_goggles.gd`).
+
+- **Given** Sleep Powder or Cotton Spore, **when** it is aimed at an
+  Overcoat or a holder of Safety Goggles, **then** "It doesn't affect…",
+  nothing done; from a Mold Breaker, the Overcoat is touched, the Goggles
+  not; Hypnosis touches both.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_a_powder_move_doesn_t_affect_an_overcoat_or_safety_goggles`
+
+Why: Better than the reference: its Overcoat and Safety Goggles keep off a
+weather's damage, Effect Spore and Rage Powder only; the main games, every powder move
+(at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-121 Howl raises its allies' Attack too, not a Soundproof's
+
+`WITH_ALLIES` of `self_stat.gd`: its stages on its user, then on each ally
+on the field; a sound move, it doesn't touch an ally of Soundproof.
+
+- **Given** a double, **when** Howl is used, **then** its user's Attack
+  and its ally's rise by 1; an ally of Soundproof, not; Power-Up Punch
+  raises its user's alone.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_howl_raises_its_user_s_allies_attack_too_but_a_soundproof_s`
+
+Why: Better than the reference: its Howl raises its user's Attack alone;
+the main games, from Generation VIII on, its allies' too (Bulbapedia and
+Poképédia saying so with the generation; the fandom wiki's page gives the
+earlier user alone with no generation).
+
+
+### MOV-122 Moongeist Beam and Sunsteel Strike ignore their target's ability
+
+`BREAKING_MOVES` of `battle.gd`: while one is played, its user breaks the
+mold (`battle_abilities.gd`'s `breaks_the_mold`) with no banner, as a
+Mold Breaker; `mold_breaking_user` is null again once it is played.
+
+- **Given** a full-HP Sturdy, **when** Sunsteel Strike would knock it out,
+  **then** it faints; from Iron Head, it endures the hit at 1 HP.
+
+Tests: `tests/battle/main_games_moves_test.gd::test_sunsteel_strike_ignores_its_target_s_ability`
+
+Why: Better than the reference: its Moongeist Beam and Sunsteel Strike
+are plain damaging moves; the main games, they ignore the target's ability
+as Mold Breaker does (Bulbapedia, Poképédia and the Pokémon fandom wiki
+saying so).

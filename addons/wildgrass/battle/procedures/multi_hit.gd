@@ -4,9 +4,14 @@
 ## effectiveness is said at the last blow that lands (the reference says it
 ## at the last one drawn only: never when the target faints before), then
 ## "Hit {count} time(s)!". Its added effect once, after, if its user stands,
-## its targets kept whether a doll took their blows or not (Substitute).
-## Once a doll faded, the next blows hit its Pokémon.
+## its targets kept whether a doll took their blows or not (Substitute);
+## drawn after each blow on a target still standing for one of
+## `EFFECT_EACH_BLOW` (Twineedle), as the main games. Once a doll faded,
+## the next blows hit its Pokémon.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
+
+## The moves whose added effect is drawn after each blow.
+const EFFECT_EACH_BLOW: Array[StringName] = [&"twineedle"]
 
 
 func _init() -> void:
@@ -35,8 +40,16 @@ func deal_damage(
 				effectiveness_of(battle, user, target, move),
 				count == planned or dealt >= target.hp
 			)
+			if move.id in EFFECT_EACH_BLOW and target.is_alive():
+				_effect_on(battle, user, move, target)
 	battle.say("wg.battle.hit_times", {"count": count, "plural": count != 1})
 	return user.is_alive()
+
+
+func effect_working(
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
+) -> bool:
+	return move.id not in EFFECT_EACH_BLOW and super(battle, user, move, targets)
 
 
 ## How many blows: one of the config's `multi_hit_counts`, drawn.
@@ -50,3 +63,13 @@ static func _all_alive(targets: Array[WgBattler]) -> bool:
 		if not target.is_alive():
 			return false
 	return true
+
+
+## Its added effect drawn on `target` after a blow, as `proceed()` would
+## (Sheer Force takes it off).
+func _effect_on(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler) -> void:
+	var one: Array[WgBattler] = [target]
+	if user.ability == &"sheer_force" and has_added_effect(user, move):
+		return
+	if super.effect_working(battle, user, move, one) and deal_status(battle, user, move, one):
+		deal_stats(battle, user, move, one)

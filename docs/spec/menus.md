@@ -600,6 +600,83 @@ See STU-010.
 
 See STU-019.
 
+## The credits
+
+### MNU-086 The credits show the config's splash, its chief, its leaders two by two, then its text; an empty part is left out
+
+As the reference's credits scene, from the `credits` config: a quarter
+second, then the splash zooms in from three times its size as it fades in
+(0.25 s), stays 1.5 s and leaves the same way; the chief's title over its
+name in the middle, then the leaders two by two (the first above the
+middle, the second below it, `leader_spacing` away), each shown 2 s
+between waits of 0.1 s and 0.15 s; with no leaders, a wait of 0.1 s; then
+the text. Titles take the first title's look, names the text's. With no
+splash, chief, leaders or text, that part is left out; with nothing to
+show, the credits close at once, the music left as it is, so that a game
+without credits never holds a script. A splash that cannot be read is
+reported and left out.
+Each text may be a key of the game's translations. A line height below 1
+or a speed not above 0 is reported, 16 and 30 used.
+
+- **Given** a splash of 40 × 20, **when** the credits open, **then** it is
+  centred, hidden until 0.25 s, at zoom 2 and half shown at 0.375 s, whole
+  from 0.5 s to 2.0 s, gone at 2.25 s.
+- **Given** a chief and three leaders, **when** they show, **then** three
+  groups in turn: the chief, the first two leaders, the third.
+
+Tests: `tests/title/credits_screen_test.gd::test_the_splash_zooms_in_and_fades_in_stays_then_leaves_after_a_quarter_second`,
+`tests/title/credits_screen_test.gd::test_the_chief_then_the_leaders_two_by_two_show_two_seconds_each_in_the_middle`,
+`tests/title/credits_screen_test.gd::test_with_nothing_to_show_it_closes_at_once_the_music_left_as_it_is`,
+`tests/title/credits_screen_test.gd::test_each_text_may_be_a_key_of_the_game_s_translations`,
+`tests/title/credits_screen_test.gd::test_a_line_height_or_a_speed_not_above_zero_is_reported_and_the_default_used`
+
+### MNU-087 A line's hashes make its title, two bars its two columns
+
+A line opening with `#`, `##` or `###` (more count as three) and a space is
+a title of that kind; a hash word with nothing after it ends a title, unless
+it ends the text. A line with ` || ` shows its first part ending 10 pixels
+left of the middle and its last starting 10 pixels right of it. An empty
+line keeps its height; a last line break adds no line.
+
+- **Given** `#a# b`, **when** read, **then** a second title `b`; `One ||
+  Two || Three` gives `One` and `Three`.
+
+Tests: `tests/title/credits_screen_test.gd::test_a_line_s_hashes_make_its_title_and_two_bars_its_two_columns`
+
+### MNU-088 The text scrolls up in whole pixels until its last line has left the top, then the credits close
+
+Each line is `line_height` pixels below the one before, the first just
+below the screen; the text moves up `speed` pixels a second, by whole
+pixels, over every line's height and the screen's.
+
+- **Given** three lines of 10 pixels at 20 pixels a second, **when** 0.06 s
+  of scrolling went by, **then** the text is a pixel up; once the last line
+  has left, the credits close.
+
+Tests: `tests/title/credits_screen_test.gd::test_the_text_scrolls_up_whole_pixels_until_its_last_line_has_left_then_it_closes`
+
+### MNU-089 Confirm or a click closes the credits before the text scrolls, not after
+
+As the reference's, whose keys are no longer read once the text scrolls.
+Every key is taken meanwhile.
+
+- **Given** the chief shown, **when** confirm is pressed, **then** the
+  credits close; **given** the text scrolling, **when** confirm or a click
+  comes, **then** nothing.
+
+Tests: `tests/title/credits_screen_test.gd::test_confirm_or_a_click_closes_it_before_the_text_scrolls_not_after`
+
+### MNU-090 A quarter second in, the music playing stops and the config's plays
+
+- **Given** a town's music and the config's `credits_theme`, **when** 0.25 s
+  went by, **then** `credits_theme` plays; with none, the music stops.
+
+Tests: `tests/title/credits_screen_test.gd::test_the_music_stops_after_a_quarter_second_and_the_config_s_plays`
+
+### MNU-091 In a Studio project, the credits are Studio's
+
+See STU-161.
+
 ## A new game, a game continued
 
 ### MNU-046 Play with no game saved starts a new game in slot 1, behind a fade to black

@@ -293,3 +293,34 @@ func test_nothing_is_forced_before_the_battle_starts() -> void:
 		[_world.make(&"plainmon", [&"fly"])], [_world.make(&"plainmon", [&"splash"])]
 	)
 	assert_bool(battle.has_chosen()).is_false()
+
+
+## What a foe's `by` takes from the player's Pokémon hidden by `hide`, then
+## from one in sight; no random factor.
+func _hidden_and_seen(hide: StringName, by: StringName) -> Array[int]:
+	var found: Array[int] = []
+	for used: StringName in [hide, &"splash"]:
+		var battle := _battle([_world.make(&"plainmon", [used])], [_world.make(&"plainmon", [by])])
+		battle.config.random_min = 100
+		var lost := _lost(_turn(battle), battle.sides[0][0])
+		found.append(lost[0] if not lost.is_empty() else 0)
+	return found
+
+
+func test_some_moves_deal_twice_their_damage_to_a_pokemon_out_of_reach() -> void:
+	for pair: Array in [
+		[&"dig", &"earthquake"],
+		[&"fly", &"gust"],
+		[&"bounce", &"twister"],
+		[&"dive", &"surf"],
+		[&"dive", &"whirlpool"],
+	]:
+		var lost := _hidden_and_seen(pair[0], pair[1])
+		assert_int(lost[1]).is_greater(0)
+		assert_int(lost[0]).override_failure_message(str(pair, lost)).is_equal(2 * lost[1])
+	# Earthquake does not reach a flyer; Thunder does, its damage its own.
+	assert_int(_hidden_and_seen(&"fly", &"earthquake")[0]).is_equal(0)
+	_world.moves.find(&"thunder").accuracy = 0
+	var reached := _hidden_and_seen(&"fly", &"thunder")
+	assert_int(reached[0]).is_greater(0)
+	assert_int(reached[0]).is_equal(reached[1])

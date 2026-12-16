@@ -248,16 +248,19 @@ func test_follow_me_and_helping_hand_work_in_a_triple_follow_me_once_beside() ->
 	assert_object(ends[1].effect(HelpingHand.MARK)).is_not_null()
 
 
-func test_a_wall_in_a_triple_by_the_single_battle_s_factor_as_the_reference() -> void:
+func test_reflect_in_a_triple_by_the_double_s_factor_aurora_veil_by_the_single_s() -> void:
 	var battle := _started()
 	var own := battle.active(0, 0)
 	var foe := battle.active(1, 0)
 	var tackle := _world.moves.find(&"tackle")
-	var before := battle.damage(foe, own, tackle, false)
+	var on_own := battle.damage(foe, own, tackle, false)
+	var on_foe := battle.damage(own, foe, tackle, false)
 	battle.config.wall_factor = 1.0
-	battle.config.double_wall_factor = 0.0
+	battle.config.double_wall_factor = 0.5
 	BattleStatuses.add_side_effect(battle, 0, Wall.new(battle, &"reflect", 0, 5))
-	assert_int(battle.damage(foe, own, tackle, false)).is_equal(before)
+	BattleStatuses.add_side_effect(battle, 1, Wall.new(battle, &"aurora_veil", 1, 5))
+	assert_int(battle.damage(foe, own, tackle, false)).is_less(on_own)
+	assert_int(battle.damage(own, foe, tackle, false)).is_equal(on_foe)
 
 
 func test_a_foe_at_an_end_aims_only_at_the_places_next_to_it() -> void:

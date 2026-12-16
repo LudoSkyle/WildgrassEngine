@@ -165,6 +165,8 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `fang_apart` | `true` | a fang's status and flinch drawn apart (the reference: `false`, one draw, then one of the two) |
 | `charge_stages` | `{"skull_bash": {"defense": 1}}` | a two-turn move's stages on its first turn |
 | `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
+| `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1` | the moves only a species (and form, after `/`) may use; another fails |
+| `out_of_reach_doubled` | Earthquake on Dig, Gust and Twister on Fly and Bounce, Surf and Whirlpool on Dive | the moves dealing twice their damage to a Pokémon hidden by each |
 | `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
 | `rampage_turns` | `[2, 3]` | Outrage's turns |
 | `future_turns` | `3` | Future Sight hits this many turns on, counting its own |
@@ -172,7 +174,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
-| `wall_turns`, `light_clay_turns`, `wall_factor`, `double_wall_factor` | `5`, `8`, `0.5`, `2/3` | Reflect and Light Screen; their factor in a double battle |
+| `wall_turns`, `light_clay_turns`, `wall_factor`, `double_wall_factor` | `5`, `8`, `0.5`, `2/3` | Reflect and Light Screen; their factor in a double battle (and a triple, Aurora Veil's but) |
 | `sport_turns`, `sport_factor` | `5`, `1/3` (`0.5`) | Mud Sport and Water Sport |
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
 | `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.3` (`1.5`) | the terrain |

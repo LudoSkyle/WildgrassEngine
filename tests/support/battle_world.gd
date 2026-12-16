@@ -203,6 +203,7 @@ func _init(parent: Node, map_config := {}) -> void:
 		90,
 		{"effect_chance": 10, "statuses": [{"status": &"freeze", "chance": 100}]}
 	)
+	_move(&"freeze_dry", &"ice", WgMove.Category.SPECIAL, 70)
 	_move(&"flame_wheel", &"fire", WgMove.Category.PHYSICAL, 60, {"flags": [&"thaws"]})
 	_move(
 		&"rest_up",
@@ -229,6 +230,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_move(&"bullet_seed", &"grass", WgMove.Category.PHYSICAL, 25, {"effect": &"multi_hit"})
 	_move(&"double_kick", &"normal", WgMove.Category.PHYSICAL, 30, {"effect": &"2hits"})
 	_move(&"double_edge", &"normal", WgMove.Category.PHYSICAL, 120, {"effect": &"recoil"})
+	_main_games_moves()
 	_move(&"ram_charge", &"normal", WgMove.Category.PHYSICAL, 90, {"effect": &"recoil"})
 	var drain := {"effect": &"absorb", "flags": [&"heal"]}
 	_move(&"giga_drain", &"grass", WgMove.Category.SPECIAL, 75, drain)
@@ -270,6 +272,11 @@ func _procedure_moves() -> void:
 		[&"explosion", &"normal", physical, 250, &"explosion"],
 		[&"fly", &"normal", physical, 90, &"2turns"],
 		[&"dig", &"normal", physical, 80, &"2turns"],
+		[&"bounce", &"flying", physical, 85, &"2turns"],
+		[&"dive", &"water", physical, 80, &"2turns"],
+		[&"gust", &"flying", special, 40, &""],
+		[&"twister", &"dragon", special, 40, &""],
+		[&"surf", &"water", special, 90, &""],
 		[&"skull_bash", &"normal", physical, 130, &"2turns"],
 		[&"earthquake", &"ground", physical, 100, &""],
 		[&"hyper_beam", &"normal", special, 150, &"reload"],
@@ -598,3 +605,54 @@ func _ability_moves() -> void:
 	_move(&"flare_strike", &"fire", physical, 40, self_burning)
 	# Step 6e'''b: Liquid Voice.
 	_move(&"hyper_voice", &"normal", WgMove.Category.SPECIAL, 90, {"flags": [&"sound"]})
+
+
+## The moves the main games' fixes are tried on.
+func _main_games_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var status := WgMove.Category.STATUS
+	var poison := {"effect_chance": 20, "statuses": [{"status": &"poison", "chance": 100}]}
+	_move(&"twineedle", &"bug", physical, 25, poison.merged({"effect": &"2hits"}))
+	_move(&"mind_blown", &"fire", WgMove.Category.SPECIAL, 150, {"effect": &"recoil"})
+	_move(&"first_impression", &"bug", physical, 90)
+	_move(&"sunsteel_strike", &"steel", physical, 100)
+	var sleep := {
+		"effect": &"status", "accuracy": 0, "statuses": [{"status": &"sleep", "chance": 100}]
+	}
+	_move(&"dark_void", &"normal", status, 0, sleep)
+	_move(
+		&"hyperspace_fury",
+		&"normal",
+		physical,
+		100,
+		{
+			"accuracy": 0,
+			"effect": &"self_stat",
+			"stat_changes": [{"stat": &"defense", "stages": -1}]
+		}
+	)
+	_move(&"sleep_powder", &"grass", status, 0, sleep.merged({"flags": [&"powder"]}))
+	_move(
+		&"howl",
+		&"normal",
+		status,
+		0,
+		{
+			"effect": &"self_stat",
+			"accuracy": 0,
+			"flags": [&"sound"],
+			"stat_changes": [{"stat": &"attack", "stages": 1}]
+		}
+	)
+	_move(
+		&"cotton_spore",
+		&"grass",
+		status,
+		0,
+		{
+			"effect": &"stat",
+			"accuracy": 0,
+			"flags": [&"powder"],
+			"stat_changes": [{"stat": &"speed", "stages": -2}]
+		}
+	)

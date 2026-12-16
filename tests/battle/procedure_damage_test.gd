@@ -346,10 +346,11 @@ func test_flail_s_power_grows_as_its_user_s_hp_falls() -> void:
 	var own: WgBattler = battle.sides[0][0]
 	own.max_hp = 100
 	var powers := []
-	for hp: int in [71, 70, 36, 35, 21, 20, 11, 10, 5, 4, 1]:
+	for hp: int in [71, 69, 68, 36, 35, 21, 20, 11, 10, 5, 4, 1]:
 		own.hp = hp
 		powers.append(_power(battle, &"flail"))
-	assert_array(powers).is_equal([20, 40, 40, 80, 80, 100, 100, 150, 150, 200, 200])
+	# By 48ths: 33 and more, 17, 10, 5, 2.
+	assert_array(powers).is_equal([20, 20, 40, 40, 80, 80, 100, 100, 150, 150, 200, 200])
 
 
 func test_eruption_s_power_follows_its_user_s_hp_at_least_1() -> void:
@@ -694,3 +695,34 @@ func test_wrong_move_numbers_are_reset() -> void:
 	config = WgBattleConfig.new()
 	assert_int(config.take_from(own, WgBattleConfig.new()).size()).is_equal(1)
 	assert_array(config.multi_hit_counts).is_equal(WgBattleConfig.MAIN_GAMES_MULTI_HIT)
+
+
+func test_freeze_dry_is_super_effective_on_water_whatever_its_type() -> void:
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"freeze_dry", &"ice_beam"])],
+		[_world.make(&"aquamon", [&"splash"]), _world.make(&"reedmon", [&"splash"])]
+	)
+	var user: WgBattler = battle.sides[0][0]
+	var found := {}
+	for id: StringName in [&"freeze_dry", &"ice_beam"]:
+		var move := _world.moves.find(id)
+		for foe: WgBattler in [battle.sides[1][0], battle.sides[1][1], user]:
+			var key := "%s %s" % [id, foe.pokemon.species]
+			found[key] = _procedure(battle, id).effectiveness_of(battle, user, foe, move)
+	(
+		assert_dict(found)
+		. is_equal(
+			{
+				"freeze_dry aquamon": 2.0,
+				"freeze_dry reedmon": 4.0,
+				"freeze_dry plainmon": 1.0,
+				"ice_beam aquamon": 1.0,
+				"ice_beam reedmon": 2.0,
+				"ice_beam plainmon": 1.0,
+			}
+		)
+	)
+	var blow := _battle(
+		[_world.make(&"plainmon", [&"freeze_dry"])], [_world.make(&"aquamon", [&"splash"])]
+	)
+	assert_array(World.said(_use(blow))).contains(["wg.battle.super_effective.wild"])

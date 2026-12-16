@@ -11,9 +11,12 @@ const BREAKERS: Array[StringName] = [&"mold_breaker", &"teravolt", &"turboblaze"
 
 ## True if `launcher` ignores the ability asking (Thick Fat, Clear Body…):
 ## it has one of `BREAKERS`, whose banner shows once a move, the first time
-## asked, as the reference's `can_be_lowered_or_canceled?`. False with no
-## launcher.
+## asked, as the reference's `can_be_lowered_or_canceled?`; or it is
+## playing one of the battle's `BREAKING_MOVES` (Moongeist Beam), with no
+## banner, as the main games. False with no launcher.
 static func breaks_the_mold(battle: WgBattle, launcher: WgBattler) -> bool:
+	if launcher != null and battle != null and battle.mold_breaking_user == launcher:
+		return true
 	if launcher == null or launcher.ability not in BREAKERS:
 		return false
 	var breaker := (

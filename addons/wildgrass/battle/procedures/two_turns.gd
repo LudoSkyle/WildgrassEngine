@@ -24,7 +24,9 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if battle.config.out_of_reach_moves.has(String(move.id)):
 		user.add_effect(
 			_OutOfReach.new(
-				battle.config.out_of_reach_moves[String(move.id)], battle.config.reaching_procedures
+				battle.config.out_of_reach_moves[String(move.id)],
+				battle.config.reaching_procedures,
+				battle.config.out_of_reach_doubled.get(String(move.id), [])
 			)
 		)
 	return true

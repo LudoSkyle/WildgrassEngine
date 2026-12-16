@@ -130,11 +130,11 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 |---|---|
 | `basic` | damage, then its added effect drawn on `effect_chance` |
 | `stat`, `status` | no damage; the move's statuses and stages on its targets |
-| `self_stat`, `self_status` | as `basic`, its stages or its status on its user |
-| `struggle` | `basic`, the user loses max HP / `struggle_recoil` |
-| `multi_hit` | 2 to 5 blows, drawn from `multi_hit_counts` |
+| `self_stat`, `self_status` | as `basic`, its stages or its status on its user; Howl's on its allies too, not a Soundproof |
+| `struggle` | `basic`, the user loses max HP / `struggle_recoil`, a Magic Guard too |
+| `multi_hit` | 2 to 5 blows, drawn from `multi_hit_counts`; Twineedle's added effect drawn after each |
 | `2hits` | two blows |
-| `recoil` | `basic`, the user loses damage / `recoil_factors` (else `recoil_factor`) |
+| `recoil` | `basic`, the user loses damage / `recoil_factors` (else `recoil_factor`); Mind Blown, half its max HP, hit or kept off, and Damp stops it |
 | `absorb` | `basic`, the user gets back damage / `drain_factors` (else `drain_factor`) |
 | `stomp` | ×2 power and sure to hit against a Minimized target |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
@@ -145,8 +145,8 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `fixed_damage` | `fixed_damages` of the move (Sonic Boom 20, Dragon Rage 40), else 1 |
 | `hp_eq_level` | damage equal to the user's level |
 | `super_fang` | half the target's HP |
-| `ohko` | a one-hit KO; chance: level difference + `ohko_chance` |
-| `flail` | power by the user's HP left: 20 to 200 |
+| `ohko` | a one-hit KO; chance: level difference + `ohko_chance`, 10 less for Sheer Cold from a user not of the Ice type |
+| `flail` | power by the user's HP left in 48ths: 20 to 200 |
 | `eruption` | power times the user's HP share |
 | `wring_out` | 120 times the target's HP share |
 | `low_kick` | power by the target's weight |
@@ -166,7 +166,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `protect` | protects the user this turn (Protect, Detect, Endure, Spiky Shield, King's Shield…) |
 | `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn |
 | `cantflee` | the target can neither run nor switch out |
-| `smack_down` | grounds the target |
+| `smack_down` | grounds the target, a Flying type or a Levitate |
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
 | `disable` | the target's last move tried is refused for 4 turns; fails if none, already disabled, or a move the target doesn't know (Struggle) |
 | `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
@@ -176,7 +176,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |
 | `mirror_move` | uses the target's last move (Mirror Move) or the last one used (Copycat) |
-| `heal` | the target gets back half its max HP |
+| `heal` | the target gets back half its max HP; three quarters from Heal Pulse of a Mega Launcher |
 | `heal_bell` | cures the party's statuses |
 | `haze` | every stage back to 0 |
 | `splash` | "But nothing happened!" |
@@ -187,7 +187,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `weather` | starts its weather (`weather_turns`) |
 | `heal_weather` | heals by the weather (`heal_weather_*_part`) |
 | `terrain` | starts its terrain (`terrain_turns`) |
-| `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 160 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |
+| `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 150 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |
 | `u_turn` | `basic`, then the user switches out |
 | `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away |
 | `thief` | takes the target's item |
