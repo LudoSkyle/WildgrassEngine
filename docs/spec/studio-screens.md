@@ -20,10 +20,11 @@ The bag, the move to forget, naming, the options, the party, the
 Pokédex's list, saving, loading, the summary, the trainer card, the shop,
 the shortcuts, the town map and the battle: 16. Not the level-up window,
 the Pokédex's entry, the evolution, nor the menu, which slides; nor the
-world map from the Pokédex (SSC-133).
+world map from the Pokédex (SSC-133), nor the mining game, behind its own
+curtain (SSC-140).
 
 - **Given** each of Studio's screens, **then** its crossfade is 16 ticks, or
-  none for those four; the menu's way back is 8.
+  none for those four and the mining game; the menu's way back is 8.
 - **Given** the bag crossfading opened from the menu, **when** it is
   cancelled, **then** after 7 ticks it still shows, and on the 8th the menu
   shows, sliding in.
@@ -1347,6 +1348,147 @@ window 200 × 30 at (76, 77), its words centred in 170.
 
 Tests: `tests/studio/world_map_look_test.gd::test_a_species_habitat_shows_at_once_its_icon_unknown_without_a_zone`,
 `tests/studio/world_map_look_test.gd::test_studio_s_entry_opens_its_species_habitat_at_once_cancel_comes_back`
+
+## The mining game
+
+The engine's mining game ([mining](mining.md)) as the reference draws it,
+on 320 × 240; every number read from the reference's code. Its pictures
+are the interface folder's `mining_game/*`, the items' in
+`mining_game/items/`, the irons' in `mining_game/irons/`, all copied by
+the import. No crossfade, as the reference: its own curtain opens it.
+
+### SSC-134 The mining game's parts stand where the reference puts them, in its order
+
+Bottom to top: the background (`background2` with the dynamite unlocked);
+the tools' buttons, each half of its tool's sheet (`pickaxe`, `mace`,
+`dynamite`, the second half lit for the tool in hand), at (273, 76) and
+(273, 156) for two tools, (273, 52), (273, 116) and (273, 180) for three;
+the flash; the items and irons; the 16 × 13 tiles, each 16 × 16 from
+(0, 32); the cracks; the tool's spark, the iron's, the tool; the cursor;
+the curtain over all.
+
+- **Given** a game, **when** it opens, **then** each part there, in that
+  order, the pickaxe lit, a cell of 2 layers the tiles' third cut; with
+  the dynamite unlocked, the other background and three buttons.
+- **Given** a wall of 6 layers, **when** the pickaxe hits (8, 6), **then**
+  its tile shows the cut for 4, the cells beside it for 5, the others 6.
+- **Given** the importer, **when** it writes the look, **then** the
+  `mining_game` folder's every picture is copied, its items' and irons'
+  folders too.
+
+Tests: `tests/studio/mining_look_test.gd::test_the_parts_stand_where_the_reference_puts_them_in_its_order`,
+`tests/studio/mining_look_test.gd::test_the_tiles_show_each_cell_s_layers_left_after_a_blow`,
+`tests/studio/look_test.gd::test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames`
+
+### SSC-135 The cracks count the wall's give spent, a row a point
+
+The first, `crack_begin` (9 rows) at (206, 0), shows from the first point
+spent, its last row at 9; the others, `cracks` (7 rows), at
+(182 − 24 (k − 1), 2), crack k from point 10 + 6 (k − 1), a row a point,
+its last row kept. At 61, the last stops at its fourth row.
+
+- **Given** a game, **when** 0, 1, 9, 10, 16, 23 and 61 points are spent,
+  **then** each crack hidden or on its row, as the reference's.
+
+Tests: `tests/studio/mining_look_test.gd::test_the_cracks_count_the_give_spent_a_row_a_point`
+
+### SSC-136 Items and irons lie under the tiles, turned as they lie
+
+Each piece's picture, drawn unturned, turned its quarters clockwise, its
+turned box's corner on its top left cell; a bare cell (the tiles' first
+cut, empty) shows it. A piece dug out looks the same.
+
+- **Given** an item of 2 × 3 cells turned 0 to 3 times, **when** the game
+  opens, **then** each cell of its picture lands on one of its own.
+- **Given** an iron at (12, 10), **then** its picture `irons/square` at
+  (192, 192).
+
+Tests: `tests/studio/mining_look_test.gd::test_items_and_irons_lie_under_the_tiles_turned_as_they_lie`
+
+### SSC-137 A tool taken lights its button and flashes around it
+
+The buttons change at once; `button_anim`'s row of the tool, at its
+button's corner less (6, 8), shows its first column at 0.01 s, its second
+at 0.05 s and again at 0.09 s, and goes at 0.13 s, as the reference's,
+which meant its third column at 0.09 s. A tool taken during a flash starts
+it again.
+
+- **Given** a game, **when** the mace is taken, **then** its button lit,
+  the flash at (267, 148) on those frames.
+- **Given** a flash, **when** the next tool is taken two frames in,
+  **then** the flash goes on for it, the first's end ignored.
+- **Given** a game, **when** it opens, **then** no flash.
+- **Given** time stepped by 2.5 ms, **when** each blow, spark and flash
+  runs, **then** each step at its second, not at the frame after.
+
+Tests: `tests/studio/mining_look_test.gd::test_a_tool_taken_lights_its_button_and_flashes_around_it`,
+`tests/studio/mining_look_test.gd::test_each_step_comes_at_the_reference_s_second_not_at_the_frame`
+
+### SSC-138 A blow swings the tool over the cell, or throws the dynamite
+
+The tool's sheet (`<tool>_sprite`, two drawings) from the cell's corner
+plus (14, −20), shown at once on the drawing it was left on. The pickaxe
+and the mace: raised at 0.01 s, 8 left and down at 0.04 s, struck back at
+0.17 s, 3 right at 0.24 s, back at 0.35 s, gone at 0.45 s. The dynamite:
+at 0.01 s, 15 left and down thrown at 0.10 s, 3 further at 0.17 s, 6 back
+at 0.28 s, 3 further at 0.39 s, gone at 0.49 s. The keys wait for it.
+
+- **Given** the pickaxe on (8, 6), **when** it hits, **then** the tool at
+  (142, 108) and on each frame as above; the next blow shows it struck
+  until its first step.
+- **Given** the dynamite, **when** it hits, **then** on each frame as
+  above.
+
+Tests: `tests/studio/mining_look_test.gd::test_a_pickaxe_swings_over_the_cell_its_spark_on_an_item`,
+`tests/studio/mining_look_test.gd::test_the_dynamite_is_thrown_its_steps_its_time`,
+`tests/studio/mining_look_test.gd::test_each_step_comes_at_the_reference_s_second_not_at_the_frame`
+
+### SSC-139 A blow sparks on its cell: the item's, a blink on nothing, the iron's when bare
+
+The spark from the cell's corner less (17, 17). On an item, the tool's
+`<tool>_anim` cuts 1 to 4 at 0.01, 0.04, 0.10 and 0.12 s, gone at 0.16 s,
+back at 0.19 s, gone at 0.22 s. On nothing, cut 0 at 0.01 s, gone at
+0.04 s, back at 0.10 s, gone at 0.16 s, back at 0.19 s, gone at 0.22 s; on
+a bare iron, `iron_hit` blinking so; on an iron under earth, the tool's
+spark blinking so on the cut it was left on, as the reference's.
+
+- **Given** a wall of 6 layers, **when** the pickaxe hits a cell over
+  nothing, then an item, then an iron under earth, then the iron bare,
+  **then** the spark's cuts on each frame as above, the iron's under earth
+  its fourth.
+
+Tests: `tests/studio/mining_look_test.gd::test_a_pickaxe_swings_over_the_cell_its_spark_on_an_item`,
+`tests/studio/mining_look_test.gd::test_a_spark_blinks_on_nothing_an_iron_sparks_its_own_when_bare`,
+`tests/studio/mining_look_test.gd::test_each_step_comes_at_the_reference_s_second_not_at_the_frame`
+
+### SSC-140 A black curtain falls and rises as the game opens, and falls with the wall
+
+`black_background` from 240 above slides down in half a second over what
+was shown, the map standing still under it; the wall shows, and it slides
+back up in half a second; the ping comes after. The wall's give spent, it
+slides down in half a second and stays, its words over it.
+
+- **Given** a game, **when** it opens, **then** the curtain at −240, −120
+  after a quarter second, 0 after a half, the wall shown; −120, then gone,
+  the ping a second later; one long wait, gone all the same.
+- **Given** a game, **when** its give is spent, **then** the curtain at
+  −240, −120, 0, "The wall has collapsed!" over it.
+
+Tests: `tests/studio/mining_look_test.gd::test_a_curtain_falls_and_rises_as_the_game_opens`,
+`tests/studio/mining_look_test.gd::test_the_curtain_falls_with_the_wall_in_half_a_second_and_stays`
+
+### SSC-141 The cursor is the look's `keyboard_cursor`, else the engine's frame
+
+A pixel up and left of the cell's corner, from the start (MIN-015). The
+reference's pictures hold no `keyboard_cursor`: without it, the engine's
+18 × 18 frame.
+
+- **Given** no `keyboard_cursor`, **when** the cursor moves left and up,
+  **then** the frame at (111, 111).
+- **Given** a `keyboard_cursor`, **then** it at (127, 127).
+
+Tests: `tests/studio/mining_look_test.gd::test_without_the_look_s_cursor_the_engine_s_frame_moves_with_the_arrows`,
+`tests/studio/mining_look_test.gd::test_the_look_s_keyboard_cursor_stands_a_pixel_out_of_the_cell`
 
 ## The battle
 

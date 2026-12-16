@@ -107,6 +107,8 @@ var battles: WgBattlesService:
 		return _battles.get_ref() as WgBattlesService if _battles != null else null
 	set(value):
 		_battles = weakref(value) if value != null else null
+## The saved games, for the words of scripts that write the game.
+var save: WgSaveService
 ## The title a list goes back to (`WgEventReturnToTitle`), held weakly: it
 ## holds the maps the events hold.
 var title: WgTitleService:

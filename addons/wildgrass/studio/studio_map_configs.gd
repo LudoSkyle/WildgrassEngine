@@ -485,7 +485,8 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## use (`INTERFACE_PICTURES`) into `interface_folder`, every trainer
 ## card picture into its `tcard/` (feature 35), every PC picture into its
 ## `pc/` (feature 37), the world map's markers into its `worldmap/`
-## (feature 38) and every battle background
+## (feature 38), every mining game picture into its `mining_game/` and
+## every battle background
 ## into `battlebacks/` beside it (feature 33), writes the `look`
 ## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
@@ -514,6 +515,22 @@ func write_look(
 		[
 			root.path_join("graphics/interface/worldmap/icons"),
 			interface_folder.path_join("worldmap/icons"),
+			".png"
+		],
+		# The mining game's every picture, its items' and irons'.
+		[
+			root.path_join("graphics/interface/mining_game"),
+			interface_folder.path_join("mining_game"),
+			".png"
+		],
+		[
+			root.path_join("graphics/interface/mining_game/items"),
+			interface_folder.path_join("mining_game/items"),
+			".png"
+		],
+		[
+			root.path_join("graphics/interface/mining_game/irons"),
+			interface_folder.path_join("mining_game/irons"),
 			".png"
 		],
 		# The Mega Evolution's animation (feature 33, step 11).

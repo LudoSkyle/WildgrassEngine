@@ -30,6 +30,7 @@ const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battl
 const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 const _StudioLabels := preload("res://addons/wildgrass/studio/studio_labels.gd")
+const _StudioTitle := preload("res://addons/wildgrass/studio/studio_title.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -38,8 +39,6 @@ const BATTLE_SCRIPT := "res://addons/wildgrass/studio/studio_battle_script.gd"
 ## The project setting turning the layer on: `auto` (when the project has
 ## `project.studio`), `on`, `off`.
 const SETTING := "wildgrass/studio/enabled"
-## The title's images, inside the graphics folder.
-const TITLES := "titles/"
 ## Studio's player walks at RPG Maker's speed 3 and runs at speed 4 (cells a
 ## second: 60 × 2^speed / 128); a character's drawings change every
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
@@ -198,7 +197,8 @@ func install(services: WgServices) -> void:
 	)
 	_config.add_source(&"bag", _bag)
 	_config.add_source(&"boxes", _boxes)
-	_config.add_source(&"title", _title)
+	_config.add_source(&"title", _StudioTitle.title_config.bind(config_file, _paths))
+	_config.add_source(&"credits", _StudioTitle.credits_config.bind(config_file, _paths))
 	_config.add_source(&"pokemon", _pokemon)
 	_config.add_source(&"party", _party)
 	_config.add_source(&"summary", _summary)
@@ -386,33 +386,6 @@ func _boxes() -> Dictionary:
 	for number in _StudioData.BOX_COUNT:
 		names.append("{text:%d:%d}" % [_StudioData.BOX_NAMES, number])
 	given["names"] = names
-	return given
-
-
-## Studio's splashes, its language at first launch, its controls' delay, its
-## game's name, its title images when they exist; no prompt.
-func _title() -> Dictionary:
-	var given := _fields(
-		"scene_title_config",
-		{"isLanguageSelectionEnabled": "choose_language", "controlWaitTime": "controls_delay"}
-	)
-	var splashes: Variant = config_file("scene_title_config").get("additionalSplashes")
-	if splashes is Array:
-		given["splashes"] = (splashes as Array).map(
-			func(splash: Variant) -> String:
-				return _paths.resolve(&"graphics", TITLES + "%s.png" % splash)
-		)
-	given.merge(_fields("infos_config", {"gameTitle": "name"}))
-	given["show_prompt"] = false
-	var music := str(config_file("scene_title_config").get("bgmName", ""))
-	if not music.is_empty():
-		given["music"] = _paths.resolve(&"studio", music)
-	for field: String in ["background", "logo"]:
-		var path := _paths.resolve(
-			&"graphics", TITLES + ("title" if field == "logo" else field) + ".png"
-		)
-		if _paths.exists(path):
-			given[field] = path
 	return given
 
 

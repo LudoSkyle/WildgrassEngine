@@ -233,6 +233,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	)
 	title.audio = audio
 	events.title = title
+	events.save = save
 	# Before a game's own handlers: a new game may shut the menu itself.
 	hooks.add(&"new_game", &"wildgrass_menu", menu.unlock.unbind(1))
 	hooks.add(&"game_loaded", &"wildgrass_menu", menu.unlock.unbind(1))
@@ -344,6 +345,7 @@ func _register_configs() -> void:
 	config.register(&"movement", WgMovementConfig, "movement")
 	config.register(&"dialogue", WgDialogueConfig, "dialogue")
 	config.register(&"title", WgTitleConfig, "title")
+	config.register(&"credits", WgCreditsConfig, "credits")
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")
 	config.register(&"boxes", WgBoxesConfig, "boxes")
@@ -395,6 +397,7 @@ func _register_screens() -> void:
 	screens.register(&"splash", "res://addons/wildgrass/title/splash_screen.tscn")
 	screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
 	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
+	screens.register(&"credits", "res://addons/wildgrass/title/credits_screen.tscn")
 	screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	screens.register(&"trainer_card", "res://addons/wildgrass/party/trainer_card_screen.tscn")
 	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")

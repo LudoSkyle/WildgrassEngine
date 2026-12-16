@@ -656,9 +656,10 @@ Tests: `tests/battle/procedure_disable_test.gd::test_disable_refuses_its_target_
 
 ### MOV-086 Heal Block keeps each adjacent foe from healing for 5 turns, and refuses its heal moves
 
-"{pokemon} was prevented from healing!" for each target. Nothing makes it
-fail, and it goes through a substitute. A second use renews the 5 turns
-and says it again. The turns count at the end of each turn; the block
+"{pokemon} was prevented from healing!" for each target. A target behind
+a doll (Substitute, MOV-087) says "But it failed!" and is not blocked,
+unless the user has Infiltrator. A second use renews the 5 turns and says
+it again. The turns count at the end of each turn; the block
 leaves with its holder, unsaid. Under it, the heals of a battle give
 nothing (BTL-135), and its holder's moves flagged `heal` (Recover, the
 drains…) are refused:
@@ -674,8 +675,11 @@ As it ends, "{pokemon}'s Heal Block wore off!".
   at the last.
 - **Given** the player's Pokémon under Heal Block, **when** Giga Drain is
   chosen, **then** "…can't use Giga Drain because of Heal Block!".
+- **Given** a foe behind a doll, **when** Heal Block is used on it,
+  **then** "But it failed!" and the foe still heals.
 
 Tests: `tests/battle/heal_block_test.gd::test_heal_block_blocks_5_turns_a_second_renews_them_its_end_said_once`,
+`tests/battle/heal_block_test.gd::test_heal_block_fails_on_a_foe_behind_a_doll_an_infiltrator_s_goes_through`,
 `tests/battle/heal_block_test.gd::test_heal_block_leaves_with_its_holder_unsaid`,
 `tests/battle/heal_block_test.gd::test_heal_block_refuses_heal_moves_chosen_with_their_name_or_used_their_pp_kept`
 
@@ -684,6 +688,9 @@ blank ("…can't use  because of Heal Block!").
 
 Why: Better than the reference: it never says the block ended, although
 Studio has the line.
+
+Why: Better than the reference: it blocks a foe behind a doll, which the
+main games' Heal Block fails on.
 
 ### MOV-087 Substitute trades a quarter of its user's max HP for a doll that takes the others' blows
 
