@@ -535,6 +535,8 @@ func _finish_step() -> void:
 	):
 		is_sliding = false
 	step_finished.emit(_cell)
+	if _is_traveller():
+		walkers.traveller_moved(self, counted)
 	if landed:
 		walkers.walker_moved.emit(self, _cell, &"landed")
 	if _is_traveller() and moved:

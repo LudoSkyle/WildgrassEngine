@@ -211,6 +211,12 @@ var boxes: WgBoxesService:
 	set(_value):
 		_refuse_replace(&"boxes")
 
+var daycare: WgDaycareService:
+	get:
+		return services.daycare
+	set(_value):
+		_refuse_replace(&"daycare")
+
 var item_effects: WgItemEffectsService:
 	get:
 		return services.item_effects

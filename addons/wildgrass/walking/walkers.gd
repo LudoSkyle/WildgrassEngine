@@ -16,6 +16,10 @@ signal walker_entered(walker: WgWalker, cell: Vector2i)
 signal walker_moved(walker: WgWalker, cell: Vector2i, how: StringName)
 ## `leader` leads another walker, or no one any more (`lead()`, `let_go()`).
 signal led_changed(leader: WgWalker)
+## The traveller's move ended: a step, a jump or a slide, its own or a
+## script's. `counted` as the reference counts the player's steps
+## (`traveller_moved()`).
+signal traveller_stepped(counted: bool)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -413,6 +417,17 @@ func walk_to(walker: WgWalker, cell: Vector2i, options := {}) -> bool:
 	if path == null:
 		return false
 	return await walk(walker, path, options)
+
+
+## The traveller `walker` ended a move, `walked` if it was a step (not a
+## jump nor a slide): `traveller_stepped`, counted if it walked of its own,
+## no script running and nothing said, as the reference counts the
+## player's steps.
+func traveller_moved(walker: WgWalker, walked: bool) -> void:
+	var running := events != null and events.main != null and events.main.is_running()
+	traveller_stepped.emit(
+		walked and not is_scripted(walker) and not running and screens.stack().is_empty()
+	)
 
 
 ## True while a script walks `walker`: its controller waits.

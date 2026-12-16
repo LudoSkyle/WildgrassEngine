@@ -137,6 +137,7 @@ const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_
 const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
 const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
+const _StudioDaycare := preload("res://addons/wildgrass/studio/studio_daycare.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
 const _StudioParticleWords := preload("res://addons/wildgrass/studio/studio_particle_words.gd")
@@ -266,6 +267,10 @@ var actors: _StudioActors:
 var pokemon_party: _StudioParty:
 	get:
 		return _StudioParty.new(party, _events().daytime, _events().moves)
+## The day care's words, as Studio's scripts call them (`$daycare`).
+var daycare: _StudioDaycare:
+	get:
+		return _StudioDaycare.new(_events().daycare, _events().texts)
 ## What Studio's scripts keep for the game, in the story (`$user_data`):
 ## `user_data.value("elm_egg")`, `user_data.set_value("player_team.0", …)`.
 var user_data: _StudioUserData:

@@ -2,6 +2,8 @@
 ## feature 23). The Studio layer's; nothing of the engine depends on it.
 extends RefCounted
 
+const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
+
 ## The set of tones of the day (`tint_time_set`, feature 16):
 ## `Wildgrass.daytime.tone_set`.
 var tint_time_set: StringName:
@@ -46,6 +48,31 @@ func empty() -> bool:
 func full() -> bool:
 	var party: WgPartyService = _party.get_ref()
 	return party != null and bool(party.is_full())
+
+
+## Takes `pokemon` (Studio's or the engine's) in, as the reference's
+## `add_pokemon`: the party if it has room, else a box. True in the party,
+## the box's number in a box, false if it had nowhere to go.
+func add_pokemon(pokemon: Variant) -> Variant:
+	var party: WgPartyService = _party.get_ref()
+	var given := _StudioPokemon.engine_of(pokemon)
+	if party == null:
+		return false
+	var received := party.receive(given)
+	match received["where"]:
+		&"party":
+			return true
+		&"box":
+			return received["box"]
+	return false
+
+
+## Takes out the Pokémon at `index`, the others closing up
+## (`remove_pokemon`).
+func remove_pokemon(index: int) -> void:
+	var party: WgPartyService = _party.get_ref()
+	if party != null:
+		party.remove(index)
 
 
 ## The reference's `has_skill?`: true if a Pokémon of the party knows
