@@ -53,4 +53,4 @@ The engine's own screen draws, in Godot's theme, each reel's three symbols seen 
 
 ## In a Studio project
 
-A script's `casino(&"slotmachine", speed)` does what the reference does: nothing while the coin case, variable 41, is empty; else the machine on it (see [Write scripts by hand](Studio-Write-scripts-by-hand)).
+A script's `casino(&"slotmachine", speed)` does what the reference does: nothing while the coin case, variable 41, is empty; else the machine on it (see [Write scripts by hand](Studio-Write-scripts-by-hand)). The import copies the `casino` pictures of `graphics/interface/`. Studio's look draws the machine as the reference: the screen `slot_machine` set to `studio_slot_machine_screen` (see [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).

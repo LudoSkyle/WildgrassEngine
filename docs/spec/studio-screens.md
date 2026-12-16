@@ -2,7 +2,7 @@
 
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
-saving and loading, naming, the growing screens, the shop, the credits, the picture puzzle, the battle's
+saving and loading, naming, the growing screens, the shop, the credits, the picture puzzle, the slot machine, the battle's
 box, bars, buttons, moves and targets, the move reminder, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
@@ -1701,6 +1701,68 @@ Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_cursor_shows_its_pict
 
 Tests: `tests/studio/picture_puzzle_look_test.gd::test_a_piece_held_goes_over_the_others_with_the_cursor_its_picture_the_holding_one`,
 `tests/studio/picture_puzzle_look_test.gd::test_the_pictures_are_read_as_the_game_starts`
+
+## The slot machine
+
+### SSC-168 `casino/base` lies under the key buttons, the numbers and the reels; the quit button shows alone
+
+As the reference's casino: `casino/base` at the top left, not drifting;
+the key buttons' bar at the bottom, only its fourth button shown, the
+quit word (`wg.slot_machine.quit`, Studio's 9000:115) beside the cancel
+key's picture; the engine's own quit button not built.
+
+- **Given** a slot machine open, **when** it is drawn, **then** the base,
+  the keys, the coins, the bet and the reels stand in that order, the
+  three first key buttons hidden.
+
+Tests: `tests/studio/slot_machine_look_test.gd::test_the_base_lies_under_the_keys_the_numbers_and_the_reels`,
+`tests/studio/slot_machine_look_test.gd::test_the_quit_button_shows_alone_with_its_word`
+
+### SSC-169 The coins show on seven digits at (114, 188), the bet or the win on three at (174, 188)
+
+Each digit is its picture `casino/n0` to `n9`, the units rightmost, each
+as wide as `casino/n0`, zeros shown on the left; they follow the numbers
+as they roll (GAM-016).
+
+- **Given** 4250 coins, **when** the machine opens, **then** `0004250` and
+  `001`; a bet of 2 paid, a frame later, `0004248` and `002`.
+
+Tests: `tests/studio/slot_machine_look_test.gd::test_the_coins_show_on_seven_digits_the_bet_on_three`
+
+### SSC-170 Each reel shows its three symbols from (104 + 40 × reel, 64), at 224 of 255
+
+Each reel is its seven symbols, `casino/v1` to `v7`, 22 pixels apart,
+then its first three again, seen through a 28 × 66 window that clips
+them; the band moves up as the reel turns, so the reel goes round as the
+reference's.
+
+- **Given** a machine open, **when** its reels are drawn, **then** each
+  reel's ten pictures follow its order, round; 3 frames after a bet, the
+  first band stands 148 pixels up.
+
+Tests: `tests/studio/slot_machine_look_test.gd::test_each_reel_shows_its_symbols_a_little_see_through_turning_round`
+
+### SSC-171 The quit button clicked while a bet may be paid shows pressed, and released on it leaves
+
+As the reference's: the click only counts while betting; pressed, the
+button shows its sheet's pressed row; released on it, the machine is left
+(GAM-017), elsewhere it only shows released.
+
+- **Given** the reels turning, **when** the quit button is clicked,
+  **then** nothing; betting, released off it, nothing; released on it,
+  the machine closes.
+
+Tests: `tests/studio/slot_machine_look_test.gd::test_the_quit_button_clicked_shows_pressed_released_on_it_leaves_while_betting`
+
+### SSC-172 The look's import copies the casino's pictures
+
+The import copies `graphics/interface/casino/base`, `n0` to `n9` and `v1`
+to `v7` to the look's interface folder, under `casino/`.
+
+- **Given** the machine's pictures, **when** the import's table is read,
+  **then** each casino picture comes from its own file.
+
+Tests: `tests/studio/slot_machine_look_test.gd::test_its_casino_pictures_are_imported_with_the_look`
 
 ## The battle
 
