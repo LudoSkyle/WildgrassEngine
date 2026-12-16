@@ -4,7 +4,8 @@
 ## health is sapped by Leech Seed!" (19:610), the holder loses 1/8 of its max
 ## HP, at least 1, and the drainer gets back as much, even past what the
 ## holder had left (`_BattleHealth.drain()`, given the move: Big Root's
-## × 1.3), "{pokemon} had its energy drained!" (19:905) only if it heals.
+## × 1.3), "{pokemon} had its energy drained!" (19:905) only if it heals;
+## the holder's Liquid Ooze hurts the drainer instead.
 ## Nothing with Magic Guard, nor with no one alive on that place. Gone when
 ## its holder leaves.
 extends WgBattleEffect

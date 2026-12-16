@@ -48,7 +48,9 @@ static func heal(
 ## `user` gets back `dealt` / `factor` HP of the damage its `move` gave
 ## `target`, times the effects' of both (`on_pre_drain`: Big Root, nothing
 ## drawn), at least 1, then "{target} had its energy drained!"; nothing
-## when full or under Heal Block, as the reference's. The HP given.
+## when full or under Heal Block, as the reference's. Before that, both's
+## effects may keep the heal off (`on_drain_prevention`: Liquid Ooze),
+## full or not. The HP given.
 static func drain(
 	battle: WgBattle,
 	user: WgBattler,
@@ -57,12 +59,19 @@ static func drain(
 	factor: float,
 	move: WgMove = null
 ) -> int:
-	if dealt <= 0 or not user.is_alive() or not can_heal(battle, user):
+	if dealt <= 0 or not user.is_alive():
 		return 0
+	var effects := _BattleField.each_effects(battle, [user, target], false)
 	var multiplier := 1.0
-	for effect in _BattleField.each_effects(battle, [user, target], false):
+	for effect in effects:
 		multiplier *= effect.on_pre_drain(battle, user, target, move)
-	var given := heal(battle, user, maxi(floori(dealt * multiplier / factor), 1), "")
+	var amount := maxi(floori(dealt * multiplier / factor), 1)
+	for effect in effects:
+		if effect.on_drain_prevention(battle, user, target, amount) == WgBattleEffect.PREVENT:
+			return 0
+	if not can_heal(battle, user):
+		return 0
+	var given := heal(battle, user, amount, "")
 	battle.say("wg.battle.drained", {"pokemon": target.name()}, target)
 	return given
 
