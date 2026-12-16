@@ -85,6 +85,15 @@ as the main games, where the reference's keeps off its holder only, the
 moves Studio flags as mental. An ally's ability is asked too when a move
 reaches a target (`_ability_immune()`).
 
+## Batch 3
+
+Rest is built (MOV-138 to MOV-141), with its own checks, as the
+reference's: Insomnia, Vital Spirit, Sweet Veil, full HP, Electric and
+Misty Terrain. As the main games, an ally's Sweet Veil and Leaf Guard in
+the sun make it fail too, and Early Bird keeps its user asleep one turn.
+
+Yawn comes next.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

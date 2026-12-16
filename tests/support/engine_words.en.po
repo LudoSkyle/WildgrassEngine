@@ -3414,6 +3414,24 @@ msgstr "The wild {pokemon}’s taunt wore off!"
 msgid "wg.battle.taunt.ended.foe"
 msgstr "The opposing {pokemon}’s taunt wore off!"
 
+msgid "wg.battle.rest.stays_awake"
+msgstr "{pokemon} stays awake!"
+
+msgid "wg.battle.rest.stays_awake.wild"
+msgstr "The wild {pokemon} stays awake!"
+
+msgid "wg.battle.rest.stays_awake.foe"
+msgstr "The opposing {pokemon} stays awake!"
+
+msgid "wg.battle.rest.healthy"
+msgstr "{pokemon} slept and became healthy!"
+
+msgid "wg.battle.rest.healthy.wild"
+msgstr "The wild {pokemon} slept and became healthy!"
+
+msgid "wg.battle.rest.healthy.foe"
+msgstr "The opposing {pokemon} slept and became healthy!"
+
 msgid "wg.battle.substitute.took"
 msgstr "The substitute took damage for {pokemon}!"
 

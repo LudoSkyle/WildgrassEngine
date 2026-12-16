@@ -866,6 +866,66 @@ Tests: `tests/battle/taunt_test.gd::test_a_status_move_chosen_is_refused_with_it
 `tests/battle/taunt_test.gd::test_taunted_with_only_status_moves_it_struggles`,
 `tests/battle/taunt_test.gd::test_a_taunted_pokemon_s_damaging_move_goes_on`
 
+### MOV-138 Rest puts its user to sleep for two turns, its status before replaced, all its HP back
+
+"{pokemon} fell asleep!", then its HP, then "{pokemon} slept and became
+healthy!". Asleep two turns after Rest, it acts on the third.
+
+- **Given** a poisoned Pokémon at 10 HP, **when** it uses Rest, **then**
+  it is asleep, no longer poisoned, at full HP, its words said.
+- **Given** it, **when** the next turns come, **then** fast asleep twice,
+  then it wakes and acts.
+
+Tests: `tests/battle/rest_test.gd::test_its_user_falls_asleep_its_status_replaced_then_all_its_hp_back`,
+`tests/battle/rest_test.gd::test_asleep_two_turns_it_acts_on_the_third`
+
+### MOV-139 Rest fails at full HP, with Insomnia, Vital Spirit or Sweet Veil, or on Electric or Misty Terrain
+
+"{pokemon} stays awake!", after the ability's banner for an ability; on
+the terrain, its own words ("… surrounds itself with electrified
+terrain!", "… is protected by the mist!"). Heal Block refuses it as a move
+healing.
+
+- **Given** a Pokémon at full HP, **when** it uses Rest, **then** "…
+  stays awake!", no banner, still awake.
+- **Given** Insomnia, **when** it uses Rest, **then** its banner and "…
+  stays awake!", its HP unchanged.
+- **Given** Psychic Terrain, **when** it uses Rest, **then** it sleeps.
+
+Tests: `tests/battle/rest_test.gd::test_at_full_hp_it_stays_awake_no_banner`,
+`tests/battle/rest_test.gd::test_insomnia_vital_spirit_or_sweet_veil_its_banner_then_it_stays_awake`,
+`tests/battle/rest_test.gd::test_on_electric_or_misty_terrain_it_fails_with_the_terrain_s_words`,
+`tests/battle/rest_test.gd::test_heal_block_refuses_it`
+
+### MOV-140 Rest fails beside an ally's Sweet Veil, and with Leaf Guard in the sun
+
+The Sweet Veil's or the Leaf Guard's banner, then "{pokemon} stays
+awake!".
+
+- **Given** an ally with Sweet Veil, **when** the Pokémon uses Rest,
+  **then** the ally's banner and "… stays awake!".
+- **Given** Leaf Guard, **when** it uses Rest in the sun, **then** it
+  stays awake; out of the sun, it sleeps.
+
+Tests: `tests/battle/rest_test.gd::test_an_ally_s_sweet_veil_keeps_it_awake_as_the_main_games`,
+`tests/battle/rest_test.gd::test_leaf_guard_in_the_sun_keeps_it_awake_as_the_main_games`
+
+Why: Better than the reference: its Rest looks at its user's own Sweet
+Veil only, and not at Leaf Guard. Bulbapedia and Poképédia say an ally's
+Sweet Veil keeps a Pokémon from falling asleep, Rest included; Bulbapedia
+and the fandom wiki say Leaf Guard in the sun makes Rest fail.
+
+### MOV-141 Early Bird keeps Rest's user asleep one turn
+
+- **Given** Early Bird, **when** it uses Rest, **then** fast asleep once,
+  then it wakes on the next turn.
+
+Tests: `tests/battle/rest_test.gd::test_early_bird_keeps_it_asleep_one_turn_as_the_main_games`
+
+Why: Better than the reference: its Early Bird halves Rest's count
+down to waking at once. Bulbapedia, Poképédia and the fandom wiki say it
+sleeps one turn fewer, one turn.
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails
