@@ -233,3 +233,157 @@ Tests: `tests/games/slot_machine_screen_test.gd::test_the_last_reel_stopped_pays
 Tests: `tests/games/slot_machine_screen_test.gd::test_the_last_coin_lost_the_machine_closes_once_the_numbers_are_still`,
 `tests/games/slot_machine_screen_test.gd::test_opened_without_coins_it_closes_at_once`,
 `tests/games/slot_machine_screen_test.gd::test_cancel_or_the_quit_button_leaves_while_betting_only`
+
+## Voltorb Flip
+
+### GAM-018 A board is drawn at its level: its Voltorbs first, four a line at most, then 24 points
+
+As the reference: the places shuffled; each takes a Voltorb, up to
+`5 + 2 × level`, while its column and its row hold fewer than 4, else is
+worth 1; then the points left to 24 go one at a time to the first card of
+the order still under 3, a card worth 2 taking one only by the level's
+chance (0, 50, 60, 60, 70, 70 percent). Where no card takes a point the
+reference fails; the order is gone through again.
+Why: Better than the reference: a board is always drawn.
+
+- **Given** a level, **when** a board is drawn, **then** it holds
+  `5 + 2 × level` Voltorbs at most, never 5 in a line, its points summing
+  24; one seed draws one board.
+- **Given** no chance of a 3, **when** the points are spread, **then** no
+  card is worth 3; at 100, the first cards are.
+
+Tests: `tests/games/voltorb_flip_board_test.gd::test_a_board_holds_its_level_s_voltorbs_and_24_points_four_voltorbs_a_line_at_most`,
+`tests/games/voltorb_flip_board_test.gd::test_one_seed_draws_one_board`,
+`tests/games/voltorb_flip_board_test.gd::test_the_places_are_shuffled_any_order_drawn_one_keeping_its_place_too`,
+`tests/games/voltorb_flip_board_test.gd::test_a_card_worth_2_takes_a_third_point_by_its_level_s_chance`,
+`tests/games/voltorb_flip_board_test.gd::test_no_card_taking_a_point_the_order_is_gone_through_again`
+
+### GAM-019 Each column and row tells its points and its Voltorbs
+
+A card's place is its column times 5 plus its row. The product of the
+cards shown is 0 with none worth points shown; the round is won once it
+equals the whole board's.
+
+- **Given** a board, **when** its lines are read, **then** each column and
+  row sums its points and counts its Voltorbs.
+
+Tests: `tests/games/voltorb_flip_board_test.gd::test_lines_tell_their_points_and_voltorbs_a_card_s_place_is_its_column_then_row`,
+`tests/games/voltorb_flip_board_test.gd::test_the_product_of_the_points_shown_is_0_without_one_1_for_cards_worth_1`
+
+### GAM-020 Opened, the game welcomes, then asks to play at its level, from 1: play, info or leave
+
+The level is 1 each time the game opens, the board veiled while asked.
+Play turns the cards face down, then deals the level's board and unveils
+it, a frame each; info asks for the rules, the clues or the memo, said
+until back; leave or cancel closes. The coins are the story value given
+(`coins` unless given).
+
+- **Given** the game opened, **when** the welcome is read, **then** "Play
+  Voltorb Flip at level 1?", with Play, Info and Leave.
+- **Given** a round ended, **when** Play is chosen, **then** the cards turn
+  down in 16 frames, then the new board is dealt.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_it_opens_veiled_welcomes_then_asks_to_play_at_level_1`,
+`tests/games/voltorb_flip_screen_test.gd::test_info_says_the_rules_clues_and_memo_then_back_asks_to_play`,
+`tests/games/voltorb_flip_screen_test.gd::test_play_deals_a_board_of_its_level_unveiled_two_frames_later`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_new_round_turns_the_cards_down_then_deals_at_the_level`,
+`tests/games/voltorb_flip_screen_test.gd::test_the_coins_are_the_story_value_given`
+
+### GAM-021 The cursor moves a cell every 10 frames while a direction is held, right first
+
+A step takes 9 frames, no key read meanwhile; right comes before left,
+down and up. Column 5 is the memo, row 5 the quit button: left or right
+from it go to the board's corner or the memo's last row. No sound plays;
+every key is taken quietly, none going again.
+
+- **Given** right held, **when** 10 frames pass, **then** the cursor is
+  one cell on; right and down held, it goes right.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_the_cursor_moves_a_cell_a_step_in_9_frames_held_every_10_silently`,
+`tests/games/voltorb_flip_screen_test.gd::test_the_cursor_reaches_the_memo_and_the_quit_button_and_stops_at_the_edges`,
+`tests/games/voltorb_flip_screen_test.gd::test_keys_are_taken_quietly_none_going_again`
+
+### GAM-022 Confirm turns a card up in 16 frames; its points play, then multiply the round's coins in 20
+
+The face changes at the 9th frame. Once turned, its points play for 25
+frames, `voltorb_points` first; the round's coins, 1 from the first card,
+roll to the product in 20 frames, landing on it.
+Why: Better than the reference: its steps added up went past the value
+(0 to 24 gave 25).
+A card face up does nothing.
+
+- **Given** a card worth 3 turned first, **when** its turn and effect end,
+  **then** the round's coins roll from 1 to 3.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_a_card_turns_up_in_16_frames_its_face_at_the_9th`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_card_s_points_play_for_25_frames_then_multiply_the_round_s_coins_in_20`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_card_worth_1_leaves_the_coins_at_1_the_round_s_first`,
+`tests/games/voltorb_flip_screen_test.gd::test_confirm_on_a_card_face_up_does_nothing`
+
+### GAM-023 A Voltorb loses the round: the blast, 40 frames, its sound, every card up, 120 frames
+
+The blast lasts 43 frames, the music remembered and fading in 0.5 s at
+its 2nd, `voltorb_blast` at its 13th. Then `voltorb_lost`, the round's
+coins rolling to 0, every card turned up without effect, the lost line,
+the level down, the music back. The level goes down to the cards worth
+points turned, if fewer, never under 1, said only when it drops.
+Why: Better than the reference: it counted the Voltorb turned too.
+
+- **Given** level 4 and two cards worth points turned, **when** a Voltorb
+  is turned, **then** the level goes to 2, said.
+- **Given** a Voltorb turned first at level 1, **when** the round is lost,
+  **then** the level stays 1, unsaid.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_a_voltorb_blasts_then_the_round_is_lost_the_level_down_to_the_cards_turned`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_voltorb_first_leaves_the_level_at_1_said_only_when_it_drops`
+
+### GAM-024 A card whose column and row hide 5 Voltorbs comes after the suspense
+
+The music remembered and fading in 0.5 s, 20 frames, `voltorb_suspense`,
+200 frames; then the card turns, the music back.
+
+- **Given** a card whose lines hide 6 Voltorbs, **when** it is confirmed,
+  **then** it turns once the suspense ends; a Voltorb loses, points play
+  on.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_a_card_whose_lines_hide_5_voltorbs_comes_after_the_suspense`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_card_worth_points_after_the_suspense_plays_on`
+
+### GAM-025 Every card worth 2 or 3 turned wins: the coins paid, every card up, the level up to 5
+
+`voltorb_won` plays with the won lines; the coins roll up by the round's
+in 20 frames, the round's to 0 in 20, every card turns up, and the level
+goes up, said, never over 5.
+
+- **Given** 100 coins and a round of 6, **when** its last card worth 2 or 3
+  is turned, **then** 106 coins, level 2.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_every_card_worth_2_or_3_turned_the_round_is_won_paid_and_the_level_up`,
+`tests/games/voltorb_flip_screen_test.gd::test_the_level_goes_up_to_5_at_most`
+
+### GAM-026 Cancel or the quit button asks to quit: yes pockets the round's coins, the level down as when lost
+
+No plays on. Yes says the coins pocketed, rolls them up, turns every card
+up, and sets the level as a Voltorb does (GAM-023).
+Why: Better than the reference: it put the level back to 1.
+
+- **Given** level 3 and one card worth 3 turned, **when** the player
+  quits, **then** 3 coins pocketed, level 1, said.
+- **Given** level 2 and two cards turned, **when** the player quits,
+  **then** level 2, unsaid.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_cancel_asks_to_quit_yes_pockets_the_round_s_coins_the_level_down_to_the_cards_turned`,
+`tests/games/voltorb_flip_screen_test.gd::test_quitting_keeps_the_level_when_as_many_cards_were_turned`,
+`tests/games/voltorb_flip_screen_test.gd::test_no_to_quitting_plays_on`
+
+### GAM-027 The memo marks the cards face down with its four marks; its last row puts it away
+
+Confirm on one of the memo's first four rows chooses its mark; on a card
+face down, it then sets the mark or takes it off, the card left down. A
+card turned up loses its marks; one face up takes none.
+
+- **Given** the third mark chosen, **when** a card face down is confirmed
+  twice, **then** its mark is set, then off.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_the_memo_marks_cards_face_down_its_last_row_puts_it_away`,
+`tests/games/voltorb_flip_screen_test.gd::test_the_memo_marks_no_card_face_up_and_cancel_asks_to_quit_while_marking`

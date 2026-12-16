@@ -2313,13 +2313,12 @@ Tests: `tests/studio/picture_puzzle_words_test.gd::test_the_look_s_import_copies
 
 ## Studio's casino
 
-### STU-194 `casino(&"slotmachine")` opens the slot machine on the coin case; Voltorb Flip is reported
+### STU-194 `casino(&"slotmachine")` opens the slot machine on the coin case
 
 As the reference's `casino(kind = :voltorb_flip, speed = 2)`: nothing while
 the coin case, variable 41, is empty; `slotmachine` opens the slot machine
 (GAM-010) on it, its reels turning `speed` pixels a frame, and once it
-closes, two frames. Voltorb Flip, not built yet, is reported; another kind
-does nothing.
+closes, two frames.
 
 - **Given** 30 coins in variable 41, **when** a script says
   `await casino(&"slotmachine", 3)`, **then** the slot machine pays its bets
@@ -2330,8 +2329,44 @@ does nothing.
 
 Tests: `tests/studio/casino_words_test.gd::test_the_slot_machine_opens_on_the_coin_case_at_its_speed_then_two_frames`,
 `tests/studio/casino_words_test.gd::test_without_a_coin_nothing_opens_nor_waits`,
-`tests/studio/casino_words_test.gd::test_the_slot_machine_s_speed_is_2_by_default`,
-`tests/studio/casino_words_test.gd::test_voltorb_flip_is_reported_by_default_another_kind_does_nothing`
+`tests/studio/casino_words_test.gd::test_the_slot_machine_s_speed_is_2_by_default`
+
+### STU-195 `casino()` opens Voltorb Flip on the coin case; another kind does nothing
+
+Voltorb Flip (GAM-018) is the casino's game by default; once it closes,
+two frames. Another kind opens nothing and waits for nothing.
+
+- **Given** 30 coins in variable 41, **when** a script says
+  `await casino()`, **then** Voltorb Flip opens on variable 41; closed,
+  the list waits 2/60 s.
+- **Given** `casino(&"roulette")`, **when** it runs, **then** nothing
+  opens nor waits.
+
+Tests: `tests/studio/casino_words_test.gd::test_voltorb_flip_by_default_opens_on_the_coin_case_another_kind_does_nothing`
+
+### STU-196 Voltorb Flip's lines take the number Studio writes with printf
+
+Its lines are Studio's `9000` lines 123 to 145, Yes and No lines 95 and
+96. In the lines asking to play, to quit, the coins pocketed or won, the
+level changed and the level's label, every `%d` (or other printf number)
+is the value: the level or the round's coins. Other lines keep theirs.
+
+- **Given** "Play Voltorb Flip level %d ?", **when** it is said at level
+  3, **then** "Play Voltorb Flip level 3 ?".
+
+Tests: `tests/studio/voltorb_flip_words_test.gd::test_voltorb_flip_s_lines_take_the_number_studio_writes_with_printf`,
+`tests/studio/voltorb_flip_words_test.gd::test_every_voltorb_flip_line_holding_a_number_takes_its_value`
+
+### STU-197 Voltorb Flip's sounds are the reference's own files, at its volumes
+
+`voltorb_points`, `voltorb_blast` and `voltorb_lost` are the effects
+`audio/se/voltorbflip/volt_card_play`, `volt_boom` and `volt_fail` at 120;
+`voltorb_suspense` and `voltorb_won` `volt_suspense` and `volt_extra_pay`.
+
+- **Given** an import, **when** the sounds are named, **then**
+  `voltorb_blast` is the effect `volt_boom` at volume 120.
+
+Tests: `tests/studio/voltorb_flip_words_test.gd::test_voltorb_flip_s_sounds_are_the_reference_s_files_at_its_volumes`
 
 ## Studio's credits
 

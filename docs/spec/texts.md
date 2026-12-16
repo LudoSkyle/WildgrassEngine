@@ -777,6 +777,38 @@ The quit button's words on the engine's own look and on Studio's.
 |---|---|---|
 | `wg.slot_machine.quit` | Quit | `9000:115` |
 
+**Voltorb Flip**
+
+Its title, its questions and its messages; Studio's `%d` is the value named.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.voltorb.title` | Voltorb Flip | `9000:123` |
+| `wg.voltorb.welcome` | Welcome to Voltorb Flip! | `9000:124` |
+| `wg.voltorb.invite` | Play Voltorb Flip at level {level}? | `9000:125` |
+| `wg.voltorb.play` | Play | `9000:126` |
+| `wg.voltorb.info` | Info | `9000:127` |
+| `wg.voltorb.leave` | Leave | `9000:128` |
+| `wg.voltorb.info_question` | What do you want to know? | `9000:129` |
+| `wg.voltorb.rules` | Rules | `9000:130` |
+| `wg.voltorb.clues` | Clues | `9000:131` |
+| `wg.voltorb.memo` | The memo | `9000:132` |
+| `wg.voltorb.back` | Back | `9000:133` |
+| `wg.voltorb.rules_said` | Turn the cards up: each multiplies the round's coins by its points. A Voltorb loses them all. Turn up every card worth 2 or 3 to win the round. | `9000:134` |
+| `wg.voltorb.clues_said` | Each column and each row tells the points of its cards and how many Voltorbs hide in it. | `9000:135` |
+| `wg.voltorb.memo_said` | Choose one of the memo's marks, then a card face down to mark it or take its mark off. The memo's last row puts it away. | `9000:136` |
+| `wg.voltorb.quit_question` | Quitting now pockets {coins} coins. Quit now? | `9000:137` |
+| `wg.voltorb.yes` | Yes | `9000:95` |
+| `wg.voltorb.no` | No | `9000:96` |
+| `wg.voltorb.pocketed` | You pocketed {coins} coins! | `9000:138` |
+| `wg.voltorb.level_down` | The game went down to level {level}. | `9000:139` |
+| `wg.voltorb.won` | You won! | `9000:140` |
+| `wg.voltorb.all_found` | Every card worth 2 or 3 points is turned up... | `9000:141` |
+| `wg.voltorb.won_coins` | You won {coins} coins! | `9000:142` |
+| `wg.voltorb.level_up` | The game went up to level {level}: the coins are higher. | `9000:143` |
+| `wg.voltorb.lost` | You lost every coin of the round... | `9000:144` |
+| `wg.voltorb.level_label` | L{level} | `9000:145` |
+
 **Wild Pokémon**
 
 | Key | English | Studio line |

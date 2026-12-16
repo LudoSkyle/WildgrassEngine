@@ -43,8 +43,8 @@ const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
 ## Sounds not in the sound design, the reference playing these files: a
 ## ball thrown's (feature 33), a knocked away ball bouncing; the dowsing
 ## machine's, an item found (`gp.search_item`); the mining game's, its music;
-## the picture puzzle's (`kind`: an effect unless said; `volume`: 100 unless
-## said).
+## the picture puzzle's; Voltorb Flip's (`kind`: an effect unless said;
+## `volume`: 100 unless said).
 const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},
 	"ball_shake": {"name": "audio/se/pokemove", "pitch": 100.0},
@@ -67,6 +67,12 @@ const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"puzzle_carry": {"name": "audio/se/hitlow", "pitch": 100.0, "volume": 80.0},
 	"puzzle_lay": {"name": "audio/se/hitlow", "pitch": 100.0},
 	"puzzle_won": {"name": "audio/me/rosa_yourpokemonevolved", "pitch": 100.0, "kind": "jingle"},
+	"voltorb_points":
+	{"name": "audio/se/voltorbflip/volt_card_play", "pitch": 100.0, "volume": 120.0},
+	"voltorb_blast": {"name": "audio/se/voltorbflip/volt_boom", "pitch": 100.0, "volume": 120.0},
+	"voltorb_lost": {"name": "audio/se/voltorbflip/volt_fail", "pitch": 100.0, "volume": 120.0},
+	"voltorb_suspense": {"name": "audio/se/voltorbflip/volt_suspense", "pitch": 100.0},
+	"voltorb_won": {"name": "audio/se/voltorbflip/volt_extra_pay", "pitch": 100.0},
 }
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {

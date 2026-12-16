@@ -21,6 +21,31 @@ const LABELS: Dictionary[String, String] = {
 	"wg.money.title": "100011:6",
 	"wg.money.amount": MONEY_LINE,
 	"wg.slot_machine.quit": "9000:115",
+	"wg.voltorb.title": "9000:123",
+	"wg.voltorb.welcome": "9000:124",
+	"wg.voltorb.invite": "9000:125",
+	"wg.voltorb.play": "9000:126",
+	"wg.voltorb.info": "9000:127",
+	"wg.voltorb.leave": "9000:128",
+	"wg.voltorb.info_question": "9000:129",
+	"wg.voltorb.rules": "9000:130",
+	"wg.voltorb.clues": "9000:131",
+	"wg.voltorb.memo": "9000:132",
+	"wg.voltorb.back": "9000:133",
+	"wg.voltorb.rules_said": "9000:134",
+	"wg.voltorb.clues_said": "9000:135",
+	"wg.voltorb.memo_said": "9000:136",
+	"wg.voltorb.quit_question": "9000:137",
+	"wg.voltorb.yes": "9000:95",
+	"wg.voltorb.no": "9000:96",
+	"wg.voltorb.pocketed": "9000:138",
+	"wg.voltorb.level_down": "9000:139",
+	"wg.voltorb.won": "9000:140",
+	"wg.voltorb.all_found": "9000:141",
+	"wg.voltorb.won_coins": "9000:142",
+	"wg.voltorb.level_up": "9000:143",
+	"wg.voltorb.lost": "9000:144",
+	"wg.voltorb.level_label": "9000:145",
 	"wg.naming.hint": "9000:162",
 	"wg.naming.phrase": "9000:163",
 	"wg.naming.player": "100043:0",
@@ -377,6 +402,17 @@ const LABEL_FORMATS: Dictionary[String, Array] = {
 	"wg.pokedex.weight": ["kg", "weight", "pounds"],
 	"wg.pokedex.height": ["m", "height", "feet", "inches"]
 }
+## The labels whose line writes its number as `printf` does (`%d`): the
+## value named, as Voltorb Flip's.
+const LABEL_PRINTF: Dictionary[String, String] = {
+	"wg.voltorb.invite": "level",
+	"wg.voltorb.quit_question": "coins",
+	"wg.voltorb.pocketed": "coins",
+	"wg.voltorb.level_down": "level",
+	"wg.voltorb.won_coins": "coins",
+	"wg.voltorb.level_up": "level",
+	"wg.voltorb.level_label": "level",
+}
 ## The labels whose line the placeholder given follows, as the reference
 ## writes the number after it: "In Bag: 3", "In stock : 2".
 const LABEL_COUNTS: Dictionary[String, String] = {
@@ -477,6 +513,8 @@ func _label_codes(label: String, line: String) -> String:
 		var metric := line.to_lower().ends_with(unit)
 		for slot: String in [formats[1]] if metric else formats.slice(2):
 			said = _printf.sub(said, "{%s}" % slot)
+	if LABEL_PRINTF.has(label):
+		said = _printf.sub(said, "{%s}" % LABEL_PRINTF[label], true)
 	if LABEL_COUNTS.has(label):
 		said = "%s {%s}" % [said.rstrip(" "), LABEL_COUNTS[label]]
 	if label in LABEL_ARTICLES:

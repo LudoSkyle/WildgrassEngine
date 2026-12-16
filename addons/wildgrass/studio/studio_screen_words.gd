@@ -258,8 +258,8 @@ func puzzle_alpha(id := 1, switch := 97) -> void:
 ## The casino's game `kind`, as the reference's `casino`: nothing while
 ## the coin case (variable 41) is empty; `slotmachine` opens the
 ## `slot_machine` screen on it, its reels turning `speed` pixels a frame,
-## and waits until it closes, then 2 frames. Voltorb Flip, not built yet,
-## is reported; another kind does nothing.
+## `voltorb_flip` the `voltorb_flip` screen; the script waits until it
+## closes, then 2 frames. Another kind does nothing.
 func casino(kind: Variant = &"voltorb_flip", speed := 2) -> void:
 	var events := _events()
 	var screens := events.walkers.screens if events.walkers != null else null
@@ -268,16 +268,16 @@ func casino(kind: Variant = &"voltorb_flip", speed := 2) -> void:
 		return
 	if int(value(COIN_CASE)) <= 0:
 		return
+	var screen: WgScreen = null
 	match str(kind):
 		"slotmachine":
-			var screen := screens.open(&"slot_machine", {"coins": COIN_CASE, "speed": speed})
-			if screen != null and not screen.is_closed():
-				await screen.closed
+			screen = screens.open(&"slot_machine", {"coins": COIN_CASE, "speed": speed})
 		"voltorb_flip":
-			_unsupported("Voltorb Flip (not built yet)")
-			return
+			screen = screens.open(&"voltorb_flip", {"coins": COIN_CASE})
 		_:
 			return
+	if screen != null and not screen.is_closed():
+		await screen.closed
 	wait_after(2.0 / 60.0)
 
 
