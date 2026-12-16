@@ -2874,6 +2874,15 @@ msgstr "The wild {pokemon} stole and ate its target's {item}!"
 msgid "wg.battle.ate_berry.foe"
 msgstr "The opposing {pokemon} stole and ate its target's {item}!"
 
+msgid "wg.battle.berry_pp"
+msgstr "{pokemon} restored PP to its {move} move using {item}!"
+
+msgid "wg.battle.berry_pp.wild"
+msgstr "The wild {pokemon} restored PP to its {move} move using {item}!"
+
+msgid "wg.battle.berry_pp.foe"
+msgstr "The opposing {pokemon} restored PP to its {move} move using {item}!"
+
 msgid "wg.battle.hp_full"
 msgstr "{pokemon}'s HP is full!"
 

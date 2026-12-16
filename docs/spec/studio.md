@@ -357,8 +357,14 @@ number (STU-106).
   a Sitrus Berry (`f`) restoring Pichu, "La Baie Sitrus de Pichu restaure
   son énergie !", Leftovers, "Les Restes de Pichu restaurent son
   énergie !".
+- **Given** Studio's Leppa Berry line (19:917), **when** a Leppa Berry
+  (`f`) restores Pichu's Rugissement, **then** "La Baie Mepo de Pichu
+  restaure les PP de sa capacité Rugissement !"; Leftovers, "Les Restes
+  de Pichu restaurent les PP de sa capacité Rugissement !"; the wild line
+  in English names the move.
 
-Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_agree_with_the_item_its_wild_line_too`
+Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_agree_with_the_item_its_wild_line_too`,
+`tests/studio/held_item_words_test.gd::test_leppa_berry_s_words_agree_with_the_item_and_name_the_move`
 
 ### STU-105 A Mega Evolution's words are Studio's, the stone and the tool with their articles
 

@@ -516,3 +516,50 @@ a Disable left with them still uses it.
 Tests: `tests/battle/mental_herb_test.gd::test_nothing_mental_the_herb_kept`,
 `tests/battle/mental_herb_test.gd::test_a_love_oblivious_cured_leaves_the_herb_held`,
 `tests/battle/mental_herb_test.gd::test_oblivious_cures_first_the_herb_then_what_is_left_as_the_reference`
+
+### HLD-050 Leppa Berry gives 10 PP back to a move at 0 PP at the end of a turn, then is used up
+
+As the reference's: at the end of a turn, a holder with a move at 0 PP
+eats it, "{pokemon} restored PP to its {move} move using {item}!", no
+banner, the berry gone after the battle too. A move gets back 10 PP, at
+most its most. Eaten through Pluck, it restores its eater's move
+(MOV-077).
+
+- **Given** a holder of Leppa Berry with Growl at 0 PP of 40, **when** a
+  turn ends, **then** "restored PP to its Growl move using Leppa Berry!",
+  Growl at 10 PP, the berry gone.
+- **Given** the same with Growl at 1 PP, **when** a turn ends, **then**
+  nothing, the berry held; **when** Growl is used and the turn ends,
+  **then** Growl at 10 PP, the berry gone.
+- **Given** Growl at 0 PP of 5, **when** a turn ends, **then** Growl at
+  5 PP.
+- **Given** a wild holder, **when** a turn ends, **then** the wild line.
+- **Given** a game whose items do not list Leppa Berry, **when** a turn
+  ends, **then** nothing, the berry held.
+
+Tests: `tests/battle/leppa_berry_test.gd::test_at_the_end_of_a_turn_a_move_at_0_pp_gets_10_back_then_the_berry_is_gone`,
+`tests/battle/leppa_berry_test.gd::test_it_waits_for_a_move_to_drop_to_0_pp`,
+`tests/battle/leppa_berry_test.gd::test_a_move_s_pp_come_back_at_most_to_its_most`,
+`tests/battle/leppa_berry_test.gd::test_a_wild_holder_s_line_is_the_wild_one`,
+`tests/battle/leppa_berry_test.gd::test_a_berry_the_game_does_not_list_stays_held`
+
+Why: Better than the reference: it keeps the PP at the move's most,
+where the reference computes that cap then drops it; the bag's Leppa
+Berry already stops there (`pp_restored()`).
+
+### HLD-051 Leppa Berry's move is the first at 0 PP, else the one with the fewest PP of those missing some, else the one with the fewest
+
+As the reference, a tie to the first; only Bulbapedia gives another for
+a berry eaten by force (the first move missing some PP). Eaten through
+Pluck, the user's move it just used may be one missing some.
+
+- **Given** moves at 3/5, 2/10, 0/5 and 0/5 PP, **when** the berry picks
+  one, **then** the third.
+- **Given** moves at 5/5, 4/10, 4/8 and 1/1 PP, **when** the berry picks
+  one, **then** the second.
+- **Given** moves at 5/5, 3/3 and 3/3 PP, **when** the berry picks one,
+  **then** the second.
+- **Given** no move, **when** the berry is eaten, **then** nothing said.
+
+Tests: `tests/battle/leppa_berry_test.gd::test_the_first_at_0_pp_else_the_fewest_of_those_missing_some_else_the_fewest`,
+`tests/battle/leppa_berry_test.gd::test_eaten_by_one_with_no_move_it_says_nothing`

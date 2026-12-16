@@ -232,11 +232,13 @@ func test_pluck_eats_no_other_item_nor_one_held_for_good() -> void:
 	assert_object(_said(_turn(battle), "wg.battle.ate_berry")).is_null()
 
 
-func test_a_berry_asking_for_a_move_is_only_eaten() -> void:
+func test_a_berry_asking_for_a_move_restores_the_plucker_s_move() -> void:
 	var battle := _battle(_mon([&"pluck"]), _mon([&"growl"], &"leppa_berry"))
 	var user: WgBattler = battle.sides[0][0]
+	user.moves[0].max_pp = 30
 	user.moves[0].pp = 1
 	var keys := World.keys(_turn(battle))
-	assert_array(keys).contains(["wg.battle.ate_berry"])
-	assert_int(user.moves[0].pp).is_equal(0)
+	assert_int(keys.find("wg.battle.berry_pp")).is_greater(keys.find("wg.battle.ate_berry"))
+	assert_int(keys.find("wg.battle.ate_berry")).is_greater(-1)
+	assert_int(user.moves[0].pp).is_equal(10)
 	assert_str(String(battle.sides[1][0].held_item)).is_empty()
