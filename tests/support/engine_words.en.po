@@ -3273,6 +3273,42 @@ msgstr "Coins were scattered everywhere!"
 msgid "wg.battle.pay_day.picked_up"
 msgstr "{player} picked up ${money}!"
 
+msgid "wg.battle.attract.fell"
+msgstr "{pokemon} fell in love!"
+
+msgid "wg.battle.attract.fell.wild"
+msgstr "The wild {pokemon} fell in love!"
+
+msgid "wg.battle.attract.fell.foe"
+msgstr "The opposing {pokemon} fell in love!"
+
+msgid "wg.battle.attract.in_love"
+msgstr "{pokemon} is in love with {loved}!"
+
+msgid "wg.battle.attract.in_love.wild"
+msgstr "The wild {pokemon} is in love with {loved}!"
+
+msgid "wg.battle.attract.in_love.foe"
+msgstr "The opposing {pokemon} is in love with {loved}!"
+
+msgid "wg.battle.attract.immobilized"
+msgstr "{pokemon} is immobilized by love!"
+
+msgid "wg.battle.attract.immobilized.wild"
+msgstr "The wild {pokemon} is immobilized by love!"
+
+msgid "wg.battle.attract.immobilized.foe"
+msgstr "The opposing {pokemon} is immobilized by love!"
+
+msgid "wg.battle.attract.over"
+msgstr "{pokemon} got over its infatuation."
+
+msgid "wg.battle.attract.over.wild"
+msgstr "The wild {pokemon} got over its infatuation."
+
+msgid "wg.battle.attract.over.foe"
+msgstr "The opposing {pokemon} got over its infatuation."
+
 msgid "wg.battle.substitute.took"
 msgstr "The substitute took damage for {pokemon}!"
 

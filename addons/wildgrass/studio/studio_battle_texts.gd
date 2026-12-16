@@ -133,6 +133,10 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.leech_seed.sapped": "100019:610",
 	"wg.battle.pay_day.scattered": "100018:128",
 	"wg.battle.pay_day.picked_up": "100018:61",
+	"wg.battle.attract.fell": "100019:327",
+	"wg.battle.attract.in_love": "100019:333",
+	"wg.battle.attract.immobilized": "100019:336",
+	"wg.battle.attract.over": "100019:339",
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
 	"wg.battle.fled": "100019:767",
@@ -343,6 +347,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNAME(0000)": "pokemon", "MOVE(0000)": "move"}
 		elif key.begins_with("wg.battle.bind."):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "user"}
+		elif key.begins_with("wg.battle.attract.in_love"):
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "loved"}
 		elif (
 			key.begins_with("wg.battle.melted")
 			or key.begins_with("wg.battle.took_attack")
