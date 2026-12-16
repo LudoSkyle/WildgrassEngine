@@ -54,6 +54,7 @@
 - [Plant berries](Plant-berries)
 - [Set up the mining game](Set-up-the-mining-game)
 - [Set up a picture puzzle](Set-up-a-picture-puzzle)
+- [Set up a slot machine](Set-up-a-slot-machine)
 - [Open a shop](Open-a-shop)
 
 **Sound and screen**

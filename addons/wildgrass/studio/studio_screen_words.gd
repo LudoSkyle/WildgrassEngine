@@ -1,8 +1,8 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
 ## and a trade (feature 29), the quest book (feature 7), a photo of the map's
-## (feature 21), the mining game's, the picture puzzle's, the credits and the game written at
-## once (feature 11).
+## (feature 21), the mining game's, the picture puzzle's, the casino's, the credits and the
+## game written at once (feature 11).
 ## The script context extends it, through the moves' words, its own file being full. The
 ## Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
@@ -15,6 +15,8 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
 ## The mining game's music in Studio's project, the reference's own.
 const MINING_MUSIC := "audio/bgm/mining_game"
+## The coin case, Studio's variable 41.
+const COIN_CASE := &"variable_41"
 
 ## Where `take_screenshot` writes: the game's folder (`game_folder()`);
 ## set, that folder (a test's).
@@ -250,6 +252,32 @@ func puzzle_alpha(id := 1, switch := 97) -> void:
 		await screen.closed
 	if (screen as WgPicturePuzzleScreen).won:
 		set_flag(StringName("switch_%d" % switch), true)
+	wait_after(2.0 / 60.0)
+
+
+## The casino's game `kind`, as the reference's `casino`: nothing while
+## the coin case (variable 41) is empty; `slotmachine` opens the
+## `slot_machine` screen on it, its reels turning `speed` pixels a frame,
+## and waits until it closes, then 2 frames. Voltorb Flip, not built yet,
+## is reported; another kind does nothing.
+func casino(kind: Variant = &"voltorb_flip", speed := 2) -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the casino (no screens)")
+		return
+	if int(value(COIN_CASE)) <= 0:
+		return
+	match str(kind):
+		"slotmachine":
+			var screen := screens.open(&"slot_machine", {"coins": COIN_CASE, "speed": speed})
+			if screen != null and not screen.is_closed():
+				await screen.closed
+		"voltorb_flip":
+			_unsupported("Voltorb Flip (not built yet)")
+			return
+		_:
+			return
 	wait_after(2.0 / 60.0)
 
 

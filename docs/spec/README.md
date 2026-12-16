@@ -76,7 +76,7 @@ Domains with a page:
 | [Boxes](boxes.md) | BOX | the PC's boxes |
 | [The PC](pc.md) | PCS | the PC's box screen |
 | [Mining](mining.md) | MIN | the mining game: the wall, its items and irons, the tools, a game and its record |
-| [Games](games.md) | GAM | the small games: the picture puzzle |
+| [Games](games.md) | GAM | the small games: the picture puzzle, the slot machine |
 | [Riding](riding.md) | RID | the water, surfing, the bikes |
 | [Wild encounters](encounters.md) | ENC | where, how often and who comes out, the Repel, the tools |
 | [Battles](battles.md) | BTL | a battle one against one, its turn, screen and end |
