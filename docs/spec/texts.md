@@ -769,6 +769,14 @@ end, and the tools' names on the engine's own look.
 | `wg.mining.mace` | Mace | — |
 | `wg.mining.dynamite` | Dynamite | — |
 
+**The slot machine**
+
+The quit button's words on the engine's own look and on Studio's.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.slot_machine.quit` | Quit | `9000:115` |
+
 **Wild Pokémon**
 
 | Key | English | Studio line |

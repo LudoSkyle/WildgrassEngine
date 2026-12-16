@@ -303,6 +303,9 @@ msgstr "Mace"
 msgid "wg.mining.dynamite"
 msgstr "Dynamite"
 
+msgid "wg.slot_machine.quit"
+msgstr "Quit"
+
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 

@@ -1,7 +1,7 @@
 # Games
 
 This page states what the engine does for its small games today (the
-picture puzzle), and why where it differs from the reference. How to use
+picture puzzle, the slot machine), and why where it differs from the reference. How to use
 them: the wiki's [Set up a picture puzzle](../wiki/Set-up-a-picture-puzzle.md).
 Studio's words for them are on [Studio layer](studio.md).
 
@@ -125,3 +125,111 @@ Tests: `tests/games/picture_puzzle_screen_test.gd::test_cancel_gives_up_at_once`
   draws no pieces.
 
 Tests: `tests/games/picture_puzzle_screen_test.gd::test_the_picture_is_a_texture_or_a_picture_s_file_none_without`
+
+## The slot machine
+
+### GAM-010 Each reel is the seven symbols shuffled once as it opens; the bet starts at 1
+
+As the reference: three reels, each the seven symbols in an order drawn
+as the machine opens; each still on its first three symbols; the bet 1;
+the coins shown as the story value holding them (`coins` unless given).
+
+- **Given** a machine opened twice with one seed, **when** its reels are
+  read, **then** each holds the seven symbols, in the same order both
+  times; the bet is 1.
+- **Given** the coins held in `variable_41`, **when** a bet is paid,
+  **then** that value pays it, `coins` untouched.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_each_reel_is_its_seven_symbols_shuffled_all_still_the_bet_1_the_coins_shown`,
+`tests/games/slot_machine_screen_test.gd::test_the_coins_are_the_story_value_given`,
+`tests/games/slot_machine_screen_test.gd::test_a_reel_may_keep_a_symbol_in_its_place_as_any_order_is_drawn`
+
+### GAM-011 Up and down set the bet from 1 to 3, round, held or not
+
+The bet's number shows at once; each change plays `cursor`. Only up and
+down go again while held, and only while betting. Every key is taken
+quietly: the engine's key sound plays for none.
+
+- **Given** the bet 1, **when** up is pressed three times, **then** 2, 3,
+  then 1; down, 3.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_the_bet_goes_up_and_down_from_1_to_3_round_its_number_shown_at_once`,
+`tests/games/slot_machine_screen_test.gd::test_every_key_is_taken_quietly`
+
+### GAM-012 Confirm pays the bet and spins the reels; a bet the coins cannot pay sounds the buzzer
+
+Paid, `confirm` plays and the coins shown roll down to the coins left.
+
+- **Given** 100 coins and a bet of 3, **when** confirm is pressed, **then**
+  97 coins, the reels turning.
+- **Given** 2 coins and a bet of 3, **when** confirm is pressed, **then**
+  `buzzer`, nothing paid.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_confirm_pays_the_bet_and_spins_the_reels_the_coins_rolling_down`,
+`tests/games/slot_machine_screen_test.gd::test_a_bet_the_coins_cannot_pay_sounds_the_buzzer_only`
+
+### GAM-013 The reels turn `speed` pixels a frame; left, up and right stop the first, second and third
+
+A reel stopped goes on down to its next symbol, `speed` pixels a frame at
+most. Each stop plays `cursor`; a reel already stopped, cancel and
+confirm do nothing while the reels turn.
+
+- **Given** reels turning 3 pixels a frame, **when** left is pressed after
+  4 frames, **then** the first reel stops 22 pixels after its start, 4
+  frames later; the others turn on.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_the_reels_turn_at_their_speed_and_stop_on_the_next_symbol_down`,
+`tests/games/slot_machine_screen_test.gd::test_left_up_and_right_stop_the_first_second_and_third_reel_each_once`
+
+### GAM-014 A bet of 1 plays the middle row, 2 the three rows, 3 the diagonals too
+
+- **Given** a full row of the fifth symbol at the top, **when** 1 then 2
+  coins are bet, **then** 0, then 6; a full diagonal pays at 3 only.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_a_bet_of_2_plays_the_three_rows_of_3_the_diagonals_too`
+
+### GAM-015 The rows played pay their best: a full row its symbol's, else one cherry 2, two 4, mixed sevens 90
+
+As the reference's: a full row of the second symbol pays 3, the third
+300, the fourth 12, the fifth 6, the seventh 300; of the first, the reels
+spin again for free unless another full row pays; of the sixth, the cherry,
+nothing. Without a full row, a row of one cherry pays 2, of two 4, of two
+of one seven and one of the other 90.
+
+- **Given** a full row of cherries, **when** it is paid, **then** 0.
+- **Given** a full row of the first symbol and one of the fourth, **when**
+  2 coins are bet, **then** 12; alone, a free spin.
+- **Given** a machine whose pays are changed, **when** its rows are paid,
+  **then** its own pays count: a full row without a pay pays nothing, and
+  each row's best is kept.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_a_full_row_pays_its_symbol_s_a_full_row_of_cherries_nothing`,
+`tests/games/slot_machine_screen_test.gd::test_without_a_full_row_one_cherry_pays_2_two_4_mixed_sevens_90`,
+`tests/games/slot_machine_screen_test.gd::test_a_full_row_of_the_first_symbol_spins_again_unless_another_full_row_pays`,
+`tests/games/slot_machine_screen_test.gd::test_a_free_spin_sets_the_reels_turning_again_no_coin_paid`,
+`tests/games/slot_machine_screen_test.gd::test_a_row_pays_its_best_by_the_machine_s_own_pays`
+
+### GAM-016 The last reel stopped pays at once: the win shown, rolling back to the bet, the coins rolling up
+
+The numbers roll 3 a frame; the bet may be paid again once every reel is
+still and both numbers are.
+
+- **Given** 300 won on a bet of 2, **when** the third reel stops, **then**
+  300 shown, rolling to 2 in 100 frames, the coins to theirs; the next
+  frame, a bet may be paid. Nothing won shows 0.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_the_last_reel_stopped_pays_the_win_shown_then_rolling_back_to_the_bet`,
+`tests/games/slot_machine_screen_test.gd::test_nothing_won_shows_0_rolling_back_to_the_bet`,
+`tests/games/slot_machine_screen_test.gd::test_a_bet_waits_for_both_numbers_still`,
+`tests/games/slot_machine_screen_test.gd::test_a_bet_waits_for_every_reel_still`
+
+### GAM-017 No coin left, the machine closes; cancel or the quit button leaves while betting
+
+- **Given** the last coin lost, **when** the numbers are still, **then** the
+  machine closes the next frame; opened without a coin, at once.
+- **Given** the reels turning, **when** the quit button is clicked,
+  **then** nothing; betting, `cancel` plays and it closes; cancel too.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_the_last_coin_lost_the_machine_closes_once_the_numbers_are_still`,
+`tests/games/slot_machine_screen_test.gd::test_opened_without_coins_it_closes_at_once`,
+`tests/games/slot_machine_screen_test.gd::test_cancel_or_the_quit_button_leaves_while_betting_only`

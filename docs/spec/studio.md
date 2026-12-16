@@ -2311,6 +2311,28 @@ the look's interface folder, whatever its letters' case.
 
 Tests: `tests/studio/picture_puzzle_words_test.gd::test_the_look_s_import_copies_every_picture_puzzle_s_picture_only`
 
+## Studio's casino
+
+### STU-194 `casino(&"slotmachine")` opens the slot machine on the coin case; Voltorb Flip is reported
+
+As the reference's `casino(kind = :voltorb_flip, speed = 2)`: nothing while
+the coin case, variable 41, is empty; `slotmachine` opens the slot machine
+(GAM-010) on it, its reels turning `speed` pixels a frame, and once it
+closes, two frames. Voltorb Flip, not built yet, is reported; another kind
+does nothing.
+
+- **Given** 30 coins in variable 41, **when** a script says
+  `await casino(&"slotmachine", 3)`, **then** the slot machine pays its bets
+  from variable 41, its reels turning 3 pixels a frame; closed, the list
+  waits 2/60 s.
+- **Given** no coin, **when** the casino is called, **then** nothing opens
+  and nothing waits.
+
+Tests: `tests/studio/casino_words_test.gd::test_the_slot_machine_opens_on_the_coin_case_at_its_speed_then_two_frames`,
+`tests/studio/casino_words_test.gd::test_without_a_coin_nothing_opens_nor_waits`,
+`tests/studio/casino_words_test.gd::test_the_slot_machine_s_speed_is_2_by_default`,
+`tests/studio/casino_words_test.gd::test_voltorb_flip_is_reported_by_default_another_kind_does_nothing`
+
 ## Studio's credits
 
 ### STU-161 Studio's `credits_config` becomes the engine's `credits` config

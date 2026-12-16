@@ -20,6 +20,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.yes": "100011:27",
 	"wg.money.title": "100011:6",
 	"wg.money.amount": MONEY_LINE,
+	"wg.slot_machine.quit": "9000:115",
 	"wg.naming.hint": "9000:162",
 	"wg.naming.phrase": "9000:163",
 	"wg.naming.player": "100043:0",
