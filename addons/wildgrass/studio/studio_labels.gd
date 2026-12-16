@@ -376,8 +376,9 @@ const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
 ## The labels whose plural branches say their singular, their `.wild` and
 ## `.foe` lines too: the player is one (feature 33's "{player} used
 ## {item}.", a plural in French); a held item is one (Quick Claw's and
-## White Herb's words, step 6fc); the trainer is one (step 7; two at step
-## 8); one item bought at a time, one refused (feature 34).
+## White Herb's words, step 6fc; Leppa Berry's, design 39); the trainer
+## is one (step 7; two at step 8); one item bought at a time, one refused
+## (feature 34).
 const LABEL_SINGULAR: Array[String] = [
 	"wg.shop.one",
 	"wg.shop.cannot_sell",
@@ -385,6 +386,7 @@ const LABEL_SINGULAR: Array[String] = [
 	"wg.battle.quick_claw",
 	"wg.battle.white_herb",
 	"wg.battle.restored_with_item",
+	"wg.battle.berry_pp",
 	"wg.battle.mega.reacting",
 	"wg.battle.trainer.challenge",
 	"wg.battle.trainer.sent_out",

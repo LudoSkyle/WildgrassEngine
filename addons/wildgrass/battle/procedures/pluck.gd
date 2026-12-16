@@ -2,9 +2,9 @@
 ## has hit, the user eats its target's berry, "{pokemon} stole and ate its
 ## target's {item}!": the berry's use (as the bag's in a battle) on the
 ## user, forced as the reference's; the target loses it for good
-## (`use_up()`, if it was its own). A berry
-## whose use asks for a move (Leppa) is only eaten, no move chosen
-## (step 6).
+## (`use_up()`, if it was its own). A berry whose use asks for a move
+## (Leppa) restores the user's move `battle_items.gd`'s `eat()` picks
+## (design 39).
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")

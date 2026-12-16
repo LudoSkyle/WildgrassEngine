@@ -51,14 +51,49 @@ static func gather_honey(battle: WgBattle) -> void:
 			battler.kept_item = HONEY
 
 
-## `battler` eats `berry`: its use (as the bag's in a battle), no move
-## chosen (Pluck, Persim Berry).
+## `battler` eats `berry`: its use (as the bag's in a battle; Pluck,
+## Persim Berry). One asking for a move (Leppa Berry, design 39) restores
+## the PP of the move `berry_move()` picks, at most its most: "{pokemon}
+## restored PP to its {move} move using {item}!" (19:917), as the
+## reference's.
 static func eat(battle: WgBattle, battler: WgBattler, berry: WgItem) -> void:
 	var use := battle.procedures.item_use_of(berry.kind)
 	if use.is_empty():
 		return
-	var used: Callable = use["use"]
-	used.call(battle, battler, berry, -1)
+	if not use.get("move", false):
+		var used: Callable = use["use"]
+		used.call(battle, battler, berry, -1)
+		return
+	var index := berry_move(battler)
+	if index < 0:
+		return
+	var slot := battler.moves[index]
+	slot.pp = _ItemRules.pp_restored(berry.data, slot)
+	var move := _BattleBag.move_name(battle, slot.move)
+	var words := {"pokemon": battler.name(), "item": berry.name, "move": move}
+	battle.say("wg.battle.berry_pp", words, battler)
+
+
+## The move a berry asking for one restores, as the reference's: the first
+## at 0 PP, else the one with the fewest PP of those missing some, else the
+## one with the fewest; -1 with none. The first at 0 PP is the first with
+## the fewest of those missing some.
+static func berry_move(battler: WgBattler) -> int:
+	var best := -1
+	for index in battler.moves.size():
+		var slot := battler.moves[index]
+		if best < 0 or _before(slot, battler.moves[best]):
+			best = index
+	return best
+
+
+## True if `slot` comes before `other` for a berry: missing PP first, then
+## fewer PP.
+static func _before(slot: WgMoveSlot, other: WgMoveSlot) -> bool:
+	var missing := slot.pp < slot.max_pp
+	if missing != (other.pp < other.max_pp):
+		return missing
+	return slot.pp < other.pp
 
 
 ## The HP a Rocky Helmet takes from `battler` touching its holder: 1/6 of

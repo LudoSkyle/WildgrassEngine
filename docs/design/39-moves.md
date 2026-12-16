@@ -98,6 +98,13 @@ says. Its Sweet Veil is its target's side's, as the main games. A
 status's preventions now ask the target's allies' abilities too
 (`give_status()`), so an ally's Sweet Veil keeps sleep off (RCT-017).
 
+## Batch 4
+
+Leppa Berry is built (HLD-050, HLD-051), as the reference's: at the end
+of a turn, a move at 0 PP gets back 10 PP, at most its most. A berry
+asking for a move eaten through Pluck restores its eater's move, the one
+`battle_items.gd`'s `eat()` picks.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

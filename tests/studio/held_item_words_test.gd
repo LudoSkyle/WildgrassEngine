@@ -33,6 +33,7 @@ const ITEMS := {
 	"bracelet": ["Bracelet", "m"],
 	"elixir": ["Élixir", "m"],
 	"mega_glasses": ["Méga-Lunettes", "fp"],
+	"leppa_berry": ["Baie Mepo", "f"],
 }
 
 var _world: World
@@ -100,6 +101,48 @@ func test_a_held_item_s_words_agree_with_the_item_its_wild_line_too() -> void:
 				"Mouchoir Soie du Pichu sauvage lui permet d’agir en premier !",
 				"La Baie Sitrus de Pichu restaure son énergie !",
 				"Les Restes de Pichu restaurent son énergie !",
+			]
+		)
+	)
+
+
+func test_leppa_berry_s_words_agree_with_the_item_and_name_the_move() -> void:
+	var lines := {
+		917:
+		[
+			"[VAR PKNICK(0000)] restored PP to its [VAR MOVE(0002)] move using [VAR ITEM2(0001)]!",
+			(
+				"[VAR 1401(0001)][VAR ITEM2(0001)] de [VAR PKNICK(0000)] "
+				+ "restaure[VAR NUMBRNCH(0001,0200)]nt les PP de sa capacité [VAR MOVE(0002)] !"
+			)
+		],
+		918:
+		[
+			(
+				"The wild [VAR PKNICK(0000)] restored PP to its [VAR MOVE(0002)] move "
+				+ "using [VAR ITEM2(0001)]!"
+			),
+			"x"
+		],
+	}
+	_install(lines, 920)
+	_world.texts.language = "en"
+	var values := {"pokemon": "Pichu", "item": "Leppa Berry", "move": "Growl"}
+	assert_str(_world.texts.label("wg.battle.berry_pp.wild", values)).is_equal(
+		"The wild Pichu restored PP to its Growl move using Leppa Berry!"
+	)
+	_world.texts.language = "fr"
+	var said: Array[String] = []
+	for item: String in ["leppa_berry", "leftovers"]:
+		said.append(
+			_said("wg.battle.berry_pp", {"pokemon": "Pichu", "item": item, "move": "Rugissement"})
+		)
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				"La Baie Mepo de Pichu restaure les PP de sa capacité Rugissement !",
+				"Les Restes de Pichu restaurent les PP de sa capacité Rugissement !",
 			]
 		)
 	)
