@@ -128,7 +128,7 @@ Other members of `WgBattleEffect`: `counter` (turns left, one less each end of t
 
 ## The engine's held items
 
-`leftovers`, `life_orb`, `choice_band`, `choice_specs`, `choice_scarf`, `assault_vest`, `wide_lens`, `sea_incense`, `sharp_beak`, `electric_gem`, `focus_sash`, `rocky_helmet`, `quick_claw`, `big_root`, `white_herb`, `mental_herb`, `persim_berry`, `leppa_berry`.
+`leftovers`, `life_orb`, `choice_band`, `choice_specs`, `choice_scarf`, `assault_vest`, `wide_lens`, `sea_incense`, `sharp_beak`, `electric_gem`, `focus_sash`, `rocky_helmet`, `quick_claw`, `big_root`, `white_herb`, `mental_herb`, `persim_berry`, `leppa_berry`, `black_sludge`.
 
 Replacing one of these ids with your own script replaces the engine's effect.
 

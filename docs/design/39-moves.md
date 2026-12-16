@@ -110,6 +110,10 @@ berry (`eat()` tells the eater's effects, `on_berry_eaten`), its banner
 and a third of its HP, as the reference's, but once through Pluck and
 after the berry's effect, as the main games.
 
+Black Sludge is built (HLD-052, HLD-053), as the reference's: a Poison
+type gets 1/16 of its HP back, its banner first, as `can_heal` allows;
+another holder loses 1/8, unless Magic Guard.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
