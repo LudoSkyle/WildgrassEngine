@@ -423,6 +423,13 @@ func _hindrance_moves() -> void:
 		{"effect": &"heal_block", "target": &"adjacent_all_foe", "flags": [&"protectable"]}
 	)
 	_move(
+		&"leech_seed",
+		&"grass",
+		status,
+		0,
+		{"accuracy": 0, "effect": &"leech_seed", "flags": [&"protectable"]}
+	)
+	_move(
 		&"substitute",
 		&"normal",
 		status,
