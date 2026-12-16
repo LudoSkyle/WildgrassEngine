@@ -157,7 +157,7 @@ An import module adds its own kinds: the Studio module adds `data` (`res://Data/
 
 Each is `Wildgrass.<name>`, typed (`Wildgrass.party` is a `WgPartyService`). These are replaceable through *wildgrass/services/&lt;name&gt;*:
 
-`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `player_look`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. The whole set is a `WgServices`; a screen reads it as `services`.
+`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `player_look`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. The whole set is a `WgServices`; a screen reads it as `services`.
 
 ## The window
 

@@ -51,6 +51,8 @@ var pokemon: WgPokemonService
 var party: WgPartyService
 ## Where the Pokémon go when the party is full (feature 33).
 var boxes: WgBoxesService
+## The day care: Pokémon left to grow and breed.
+var daycare: WgDaycareService
 ## The engine's ways an item works on a Pokémon (feature 8).
 var item_effects: WgItemEffectsService
 ## What scenes do to the screen: tone, flash, shake, scroll, pictures.
@@ -148,7 +150,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party = make(&"party", WgPartyService, [log, config, pokemon, pokedex, hooks])
 	boxes = make(&"boxes", WgBoxesService, [log, config, pokemon])
 	party.boxes = boxes
+	daycare = make(&"daycare", WgDaycareService, [log, pokemon, bag])
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
+	walkers.traveller_stepped.connect(daycare.step)
 	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
@@ -174,6 +178,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.dialogue = dialogue
 	events.texts = texts
 	events.party = party
+	events.daycare = daycare
 	events.quests = quests
 	events.pokedex = pokedex
 	events.zones = zones
@@ -425,6 +430,7 @@ func _add_parts() -> void:
 	save.add_part(&"pokemon", pokemon.state, pokemon.restore, pokemon.reset)
 	save.add_part(&"party", party.state, party.restore, party.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
+	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)

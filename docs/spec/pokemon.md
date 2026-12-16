@@ -2,11 +2,12 @@
 
 This page states what the engine does for Pokémon today: their species and
 types, natures, a Pokémon and the party, growing (levels, moves, TMs,
-evolution), the zones and the eggs; and why where it differs from the
-reference. How to use them: the wiki's
+evolution), the zones, the eggs and the day care; and why where it differs
+from the reference. How to use them: the wiki's
 [Add a Pokémon](../wiki/Add-a-Pokemon.md),
 [Give the player a Pokémon](../wiki/Give-the-player-a-Pokemon.md),
-[Make Pokémon grow](../wiki/Make-Pokemon-grow.md).
+[Make Pokémon grow](../wiki/Make-Pokemon-grow.md),
+[Run a day care](../wiki/Run-a-day-care.md).
 
 ## Species and types
 
@@ -1193,3 +1194,200 @@ Studio kept, for Studio's scripts (STU-126).
 
 Tests: `tests/studio/zones_test.gd::test_a_studio_world_map_the_later_file_of_its_id_winning_its_cells_zones`,
 `tests/studio/data_import_test.gd::test_world_maps_become_the_game_s_their_names_keyed_their_pictures_copied`
+
+## The day care
+
+How to use it: the wiki's [Run a day care](../wiki/Run-a-day-care.md).
+These choices were decided for the game.
+
+### PKM-106 A day care holds two Pokémon; one never used is empty, with no chance of an egg
+
+Day cares go by number; a third Pokémon, or none, is refused.
+
+- **Given** day care 5 never used, **when** it is asked about, **then** it
+  is empty and not full, its chance 0, no egg, nothing to take back.
+- **Given** a mother then a father left in it, **when** a third is left,
+  **then** it is refused; the second is at index 1, none at 2 or -1.
+
+Why: Better than the reference: a day care never used is empty, its
+chance 0; the reference failed there.
+
+Tests: `tests/party/daycare_test.gd::test_a_day_care_takes_two_then_is_full_one_never_used_is_empty_with_no_chance`
+
+### PKM-107 Taking one back costs 100 by level gained plus one, the other moving up
+
+Its chance of an egg goes with it; an egg already laid stays, as it was
+made, to be taken.
+
+- **Given** a mother left at level 30 now 33 and a father at 30, **when**
+  each is priced, **then** 400 and 100; the mother taken back, the father
+  is at index 0, the chance 0.
+- **Given** an egg laid, **when** its father, who passed it Quick Attack
+  and has since forgotten it, is taken back, **then** the egg is still
+  there, Quick Attack known.
+
+Why: Better than the reference: the egg is made as it is laid, so it can
+still be taken; taking the egg after a parent left crashed there.
+
+Tests: `tests/party/daycare_test.gd::test_taking_one_back_costs_100_by_level_gained_plus_one_the_other_moving_up`,
+`tests/party/daycare_test.gd::test_the_egg_is_made_as_it_is_laid_and_waits_once_a_parent_left`
+
+### PKM-108 The chance of an egg goes by species, original trainer and the Oval Charm
+
+In 100: one species, 70 of two trainers, 50 of one; two species, 50 and 20.
+With the Oval Charm in the bag, 88, 80, 80 and 40. Ditto is another
+species.
+
+- **Given** a mother and a father of another species of another trainer,
+  **when** they are left, **then** 50; with the charm, 80.
+
+Why: Better than the reference: the main games go by the species, not by a
+shared egg group (Bulbapedia's and Poképédia's breeding pages, fandom's);
+the reference gave two species of one group the chance of one species.
+
+Tests: `tests/party/daycare_test.gd::test_the_chance_of_an_egg_goes_by_species_trainer_and_the_oval_charm`
+
+### PKM-109 No egg from one gender, one of none without Ditto, two Dittos, or no shared group
+
+Nor from the egg group that never breeds, nor from Manaphy or Phione but
+with Ditto; with Ditto, any other group.
+
+- **Given** two females, two males, two of no gender, a male with one of
+  no gender, two Dittos, **when** each pair is left, **then** 0.
+- **Given** a male of a group of its own with Ditto, **when** they are
+  left, **then** 20.
+
+Why: Better than the reference: a Pokémon breeds with one of the other
+gender, or Ditto (Bulbapedia's, Poképédia's and fandom's breeding pages);
+the reference let two of no gender, or a male and one of no gender, breed.
+
+Tests: `tests/party/daycare_test.gd::test_no_egg_from_one_gender_one_of_none_without_ditto_two_dittos_or_no_shared_group`
+
+### PKM-110 Each step gives them one experience point, a level teaching its moves without a word
+
+Over four moves, the first is forgotten; none past the level limit.
+
+- **Given** one 2 points from level 20, where it learns Slash, **when** the
+  player takes two steps, **then** it is level 20, its first move gone for
+  Slash, no screen open; one at the level limit gains nothing.
+
+Tests: `tests/party/daycare_test.gd::test_each_step_raises_them_one_point_a_level_teaching_its_moves_unsaid`
+
+### PKM-111 A step walked counts; on each 256th, each move tries to lay
+
+Only the player's step walked counts: not a jump, nor a slide, nor one
+while a script runs or a screen is open; but every move of the player
+raises the Pokémon, and while the count stays on a 256th each tries to
+lay. A lone Pokémon, or a chance of 0, never lays.
+
+- **Given** 255 steps counted, **when** a jump, then a step, **then** 256
+  and an egg.
+- **Given** the menu open, **when** the player moves, **then** the count
+  stays, the Pokémon gain their point.
+
+Tests: `tests/party/daycare_test.gd::test_a_counted_step_adds_up_and_each_move_on_a_256th_tries_to_lay`,
+`tests/party/daycare_test.gd::test_no_egg_in_a_thousand_tries_at_a_chance_of_0`,
+`tests/party/daycare_test.gd::test_the_player_s_walk_counts_not_a_jump_a_script_nor_an_open_screen`
+
+### PKM-112 The egg is the mother's baby at level 1, holding nothing, hatching in its steps
+
+Ditto's partner, of either gender, is the mother. Manaphy with Ditto lays
+Phione; Nidoran♀ and Nidoran♂, Volbeat and Illumise, one of the two drawn;
+a mother whose baby needs an incense lays it if a parent holds it, else
+her own species.
+
+- **Given** Ditto and a male Pikachu, **when** they lay, **then** Pichu.
+- **Given** Tauros and Miltank, **when** they lay, **then** Miltank only.
+
+Why: Better than the reference: only Nidoran and Volbeat with Illumise
+are drawn (Bulbapedia's gender counterparts, Poképédia's breeding page);
+the reference drew Tauros and Miltank too.
+
+Tests: `tests/party/daycare_test.gd::test_the_egg_is_the_mother_s_baby_at_level_1_holding_nothing_hatching_in_its_steps`,
+`tests/party/daycare_test.gd::test_phione_with_ditto_nidoran_and_volbeat_drawn_not_miltank_an_incense_s_baby`
+
+### PKM-113 The egg comes in the mother's ball; of one species, either parent's
+
+With Ditto, the other's; a Master Ball, a Cherish Ball or a Strange Ball
+is never passed, a Poké Ball instead.
+
+- **Given** a mother in an Ultra Ball and a father of her species in a
+  Great Ball, **when** they lay 30 times, **then** both balls.
+
+Why: Better than the reference: of one species, the father's ball may be
+passed too, and the Strange Ball is not (Bulbapedia's and Poképédia's
+breeding pages); the reference always took the mother's.
+
+Tests: `tests/party/daycare_test.gd::test_the_egg_comes_in_the_mother_s_ball_of_one_species_either_s_not_a_master_ball`
+
+### PKM-114 An Everstone passes its holder's nature; the mother's ability slot passes 8 in 10, her hidden one 6
+
+Both holding one, either nature is drawn. A slot not passed is drawn as a
+new Pokémon's.
+
+- **Given** the father holding an Everstone, **when** they lay, **then**
+  his nature.
+
+Tests: `tests/party/daycare_test.gd::test_an_everstone_passes_its_holder_s_nature_one_of_two_drawn`,
+`tests/party/daycare_test.gd::test_the_mother_s_ability_slot_passes_8_in_10_its_hidden_one_6`
+
+### PKM-115 The egg knows the level moves both parents know, the egg moves either knows, Volt Tackle
+
+Volt Tackle when the baby is Pichu and a parent holds a Light Ball.
+
+- **Given** a mother knowing Tackle and Slash, a father Slash and Quick
+  Attack, an egg move, **when** they lay, **then** Tackle, Slash, Quick
+  Attack.
+
+Tests: `tests/party/daycare_test.gd::test_the_egg_knows_level_moves_both_parents_know_egg_moves_either_volt_tackle`
+
+### PKM-116 Three values are passed, five with a Destiny Knot; a power item passes its stat
+
+Each of the three is drawn as the reference: HP only first, Defense never
+last; each from a parent drawn. Both holding a power item, one of them is
+drawn.
+
+- **Given** a father holding a Power Weight, **when** they lay, **then**
+  the egg has his HP value.
+
+Why: Better than the reference: with a power item on each parent, one of
+them passes its stat (Bulbapedia's and Poképédia's breeding pages); the
+reference passed both.
+
+Tests: `tests/party/daycare_test.gd::test_three_values_pass_hp_only_first_defense_not_last_five_with_a_destiny_knot`,
+`tests/party/daycare_test.gd::test_a_power_item_passes_its_stat_one_of_two_when_both_hold_one`
+
+### PKM-117 The save keeps each day care, its egg and the steps
+
+A day care in a save that is not one, or a Pokémon that is not, is left
+out.
+
+- **Given** day care 3 with an egg, 256 steps, **when** the game is saved
+  and loaded, **then** the same, its prices and chance too.
+
+Tests: `tests/party/daycare_test.gd::test_the_save_keeps_each_day_care_its_egg_and_the_steps`
+
+### PKM-118 `daycare` is the day care as Studio's scripts call it
+
+`store`, `retrieve_pokemon` (`retreive_pokemon`, `withdraw_pokemon`),
+`price`, `get_pokemon`, `full`, `empty`, `has_egg` (`layed_egg`),
+`retrieve_egg`, `retrieve_egg_rate`; the day care gone, nothing.
+
+- **Given** Ma the Mama in the party, **when** a script leaves it in day
+  care 0, **then** its price 100, its name "Mama", given name "Ma".
+- **Given** an egg laid, **when** a script takes it, **then** an egg, none
+  left.
+
+Tests: `tests/studio/daycare_words_test.gd::test_a_pokemon_of_the_party_is_left_named_priced_then_taken_out`,
+`tests/studio/daycare_words_test.gd::test_an_egg_laid_is_told_its_chance_too_then_taken`,
+`tests/studio/daycare_words_test.gd::test_a_day_care_the_game_no_longer_has_holds_nothing_and_takes_nothing`
+
+### PKM-119 `pokemon_party.add_pokemon` takes one in, a full party sending it to a box; `remove_pokemon` takes one out
+
+True in the party, the box's number in a box, false if none.
+
+- **Given** a full party, **when** a script adds the Pokémon taken back,
+  **then** box 0.
+
+Tests: `tests/studio/daycare_words_test.gd::test_two_left_fill_it_each_word_takes_one_back_to_the_party`,
+`tests/studio/daycare_words_test.gd::test_a_full_party_sends_it_to_a_box_its_number_given`

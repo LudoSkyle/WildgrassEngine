@@ -96,6 +96,8 @@ var pokedex: WgPokedexService
 ## The party, the Pokémon maker and the trainer, for scripts' words
 ## (feature 23); null without them.
 var party: WgPartyService
+## The day care, for the words of scripts.
+var daycare: WgDaycareService
 ## The wild encounters an event's wild battle meets (feature 31).
 var encounters: WgEncountersService
 ## The zones and the world maps (feature 38), for the words of scripts.
