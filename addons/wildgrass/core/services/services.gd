@@ -153,6 +153,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	daycare = make(&"daycare", WgDaycareService, [log, pokemon, bag])
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
+	walkers.traveller_stepped.connect(party.egg_step)
+	walkers.party = party
 	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
@@ -379,6 +381,7 @@ func _register_screens() -> void:
 	screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
 	screens.register(&"move_reminder", "res://addons/wildgrass/party/move_reminder_screen.tscn")
 	screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
+	screens.register(&"hatching", "res://addons/wildgrass/party/hatching_screen.tscn")
 	screens.register(&"field_move", "res://addons/wildgrass/party/field_move_screen.tscn")
 	screens.register(&"graveyard", "res://addons/wildgrass/battle/graveyard_screen.tscn")
 	screens.register(&"boxes", "res://addons/wildgrass/party/boxes_screen.tscn")

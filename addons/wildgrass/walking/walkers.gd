@@ -16,9 +16,9 @@ signal walker_entered(walker: WgWalker, cell: Vector2i)
 signal walker_moved(walker: WgWalker, cell: Vector2i, how: StringName)
 ## `leader` leads another walker, or no one any more (`lead()`, `let_go()`).
 signal led_changed(leader: WgWalker)
-## The traveller's move ended: a step, a jump or a slide, its own or a
-## script's. `counted` as the reference counts the player's steps
-## (`traveller_moved()`).
+## The traveller's step or slide ended, its own or a script's; not a
+## jump, as the reference's. `counted` as the reference counts the
+## player's steps (`traveller_moved()`).
 signal traveller_stepped(counted: bool)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -60,6 +60,8 @@ var bag: _Bag
 var menu: _Menu
 ## The wild encounters, set by the engine: a step in grass may bring one.
 var encounters: WgEncountersService
+## The party, whose eggs hatched on a step play there (`encounter_at`).
+var party: WgPartyService
 ## The player runs as it walks, the run action not held (the `auto_run`
 ## option, feature 10).
 var auto_run := false
@@ -346,20 +348,21 @@ func trigger_at(walker: WgWalker) -> void:
 ## held until it is over. Not while it interacts, a script walks it, a screen
 ## is open or the map changes. A step not `counted` (a jump, a slide) counts
 ## no countdown down (feature 31). The Repel worn off on this step is said
-## first.
+## first, then the eggs hatched play (`play_hatched()` of the party), as the
+## reference's.
 func encounter_at(walker: WgWalker, counted := true) -> void:
 	if (
-		encounters == null
-		or walker != maps.traveller
+		walker != maps.traveller
 		or is_scripted(walker)
 		or is_busy(walker)
 		or maps.is_changing
 		or not screens.stack().is_empty()
 	):
 		return
-	var pokemon: Dictionary = encounters.roll(walker, counted)
-	var repel_ended: bool = encounters.repel_ended()
-	if pokemon.is_empty() and not repel_ended:
+	var pokemon: Dictionary = encounters.roll(walker, counted) if encounters != null else {}
+	var repel_ended: bool = encounters != null and encounters.repel_ended()
+	var hatched := party != null and party.has_hatched()
+	if pokemon.is_empty() and not repel_ended and not hatched:
 		return
 	walker.is_sliding = false
 	_interactions += 1
@@ -368,6 +371,8 @@ func encounter_at(walker: WgWalker, counted := true) -> void:
 	# The Repel wore off on this step: said first, as the reference's.
 	if repel_ended:
 		await encounters.end_repel()
+	if hatched:
+		await party.play_hatched()
 	if not pokemon.is_empty():
 		await encounters.meet(pokemon)
 	if _busy.has(walker) and _busy[walker][1] == number:
@@ -422,8 +427,10 @@ func walk_to(walker: WgWalker, cell: Vector2i, options := {}) -> bool:
 ## The traveller `walker` ended a move, `walked` if it was a step (not a
 ## jump nor a slide): `traveller_stepped`, counted if it walked of its own,
 ## no script running and nothing said, as the reference counts the
-## player's steps.
-func traveller_moved(walker: WgWalker, walked: bool) -> void:
+## player's steps. A jump (`jumped`) ends no step there: nothing.
+func traveller_moved(walker: WgWalker, walked: bool, jumped := false) -> void:
+	if jumped:
+		return
 	var running := events != null and events.main != null and events.main.is_running()
 	traveller_stepped.emit(
 		walked and not is_scripted(walker) and not running and screens.stack().is_empty()

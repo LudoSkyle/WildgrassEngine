@@ -63,6 +63,8 @@ var _maker: _PokemonMaker
 var _pokedex: _Pokedex
 var _pokemon: Array[WgPokemon] = []
 var _team: Array[WgPokemon] = []
+## The eggs hatched whose screen has not played yet, in order.
+var _hatched: Array[WgPokemon] = []
 ## The choices a game adds to the party screen's, made once asked.
 var _choices: _Entries
 
@@ -287,6 +289,53 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 	_close(screen)
 	_leave_behind(pokemon)
 	return true
+
+
+## A step of the player ended (`traveller_stepped`): one `counted`, as the
+## reference counts it, brings each egg of the party a step closer, two
+## when the first Pokémon has a `faster_hatching` ability. One at 0 hatches
+## there: caught by the player (`hatch()` of the Pokémon maker), seen and
+## caught in the Pokédex, defeated and caught once more as the reference
+## counts it, its friendship the config's, the quests told (`hatch_egg`);
+## its screen waits for `play_hatched()`.
+func egg_step(counted: bool) -> void:
+	if not counted:
+		return
+	var first := at(0)
+	var faster := first != null and String(first.ability) in config().faster_hatching
+	var eggs := _pokemon.filter(func(pokemon: WgPokemon) -> bool: return pokemon.is_egg())
+	for pokemon: WgPokemon in eggs:
+		pokemon.steps_left -= 2 if faster else 1
+		if pokemon.steps_left > 0:
+			continue
+		_maker.hatch(pokemon)
+		_pokedex.catch(pokemon.species, pokemon.form)
+		_pokedex.defeat(pokemon.species)
+		_pokedex.count_caught(pokemon.species)
+		pokemon.friendship = config().hatched_friendship
+		if quests != null:
+			quests.record(&"hatch_egg", pokemon)
+		_hatched.append(pokemon)
+	if not eggs.is_empty():
+		changed.emit()
+
+
+## True while an egg hatched waits for its screen (`play_hatched()`).
+func has_hatched() -> bool:
+	return not _hatched.is_empty()
+
+
+## Plays the screen of each egg hatched, in order, a coroutine: the
+## `hatching` screen, its nickname asked there; none known, nothing shows.
+func play_hatched() -> void:
+	while not _hatched.is_empty():
+		var pokemon: WgPokemon = _hatched.pop_front()
+		if screens == null or str(screens.scene_path(&"hatching")).is_empty():
+			continue
+		var screen := screens.open(&"hatching", {"pokemon": pokemon}) as WgHatchingScreen
+		if screen != null and not screen.is_closed():
+			await screen.run()
+		_close(screen)
 
 
 ## What `pokemon`, just evolved, leaves behind (`left_behind`): a copy of
@@ -712,6 +761,7 @@ func state() -> Dictionary:
 ## not told again.
 func restore(saved: Dictionary) -> void:
 	_pokemon.clear()
+	_hatched.clear()
 	var listed: Variant = saved.get("pokemon", [])
 	for data: Variant in listed if listed is Array else []:
 		if not data is Dictionary:
@@ -729,4 +779,5 @@ func restore(saved: Dictionary) -> void:
 ## A new game: nobody.
 func reset() -> void:
 	_pokemon.clear()
+	_hatched.clear()
 	changed.emit()

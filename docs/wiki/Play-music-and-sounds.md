@@ -89,7 +89,8 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `save` | jingle | the game is written |
 | `item`, `key_item`, `tm`, `berry` | jingle | an item is received: `key_item` for a pocket that reveals, else `tm` for an item of kind `tech`, else `berry` for a berry (its `data` has `berry`), else `item`; one with no sound named plays `item` |
 | `level_up` | jingle | a Pokémon grows a level |
-| `evolve`, `evolved` | music | a Pokémon starts evolving; it has evolved |
+| `evolve`, `evolved` | music | a Pokémon starts evolving or hatching; it has evolved or hatched |
+| `egg_move` | effect | an egg hatching rocks (see [Run a day care](Run-a-day-care#eggs-hatching)) |
 | `wild_battle`, `wild_victory` | music | a wild battle, won (see [Tune battles](Tune-battles)) |
 | `trainer_battle`, `trainer_victory` | music | a trainer's battle, won, when the trainer has none (see [Add a trainer](Add-a-trainer)) |
 | `trainer_eye` | music | a trainer that saw the player walks up, when it has no `eye_music`; over the map's music |

@@ -268,6 +268,14 @@ func _catch(pokemon: WgPokemon, options: Dictionary) -> void:
 	pokemon.nickname = str(options.get("nickname", ""))
 
 
+## Ends the egg `pokemon`, as the reference's: no step left, caught now at
+## its level in the zone the player is in, by the player; its ball and
+## name kept.
+func hatch(pokemon: WgPokemon) -> void:
+	pokemon.steps_left = 0
+	_catch(pokemon, {"ball": pokemon.ball, "nickname": pokemon.nickname})
+
+
 ## Given, else drawn by the species' rate; its rate wins at -1, 0 and 100.
 func _gender(data: WgSpeciesForm, options: Dictionary) -> WgPokemon.Gender:
 	var gender := (
