@@ -2,7 +2,7 @@
 
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
-saving and loading, naming, the growing screens, the shop, the battle's
+saving and loading, naming, the growing screens, the shop, the credits, the battle's
 box, bars, buttons, moves and targets, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
@@ -1489,6 +1489,66 @@ reference's pictures hold no `keyboard_cursor`: without it, the engine's
 
 Tests: `tests/studio/mining_look_test.gd::test_without_the_look_s_cursor_the_engine_s_frame_moves_with_the_arrows`,
 `tests/studio/mining_look_test.gd::test_the_look_s_keyboard_cursor_stands_a_pixel_out_of_the_cell`
+
+## The credits
+
+### SSC-159 A line or a name is font 0 in colour 10 with its shadow; a title, font 20 outlined, in colour 11, 12 or 13
+
+As the reference's credits: a title opened with `#` in colour 11, `##`
+12, `###` 13, the chief's and the leaders' titles 11; outlined a pixel
+in its colour's outline (row 0 of the windowskins' `_colors.png`, the
+look's shadow colour past it), without shadow.
+
+- **Given** the text "Ann" and "Bobby", **when** the credits open,
+  **then** each in font 0, colour 10, with its shadow.
+- **Given** `#`, `##` and `###` titles, **then** each in font 20, colour
+  11, 12 and 13, outlined in row 0's, no shadow; a line under them not
+  outlined.
+
+Tests: `tests/studio/credits_look_test.gd::test_a_line_is_font_0_in_colour_10_shadowed_centred_by_its_ink_on_the_middle`,
+`tests/studio/credits_look_test.gd::test_a_title_is_font_20_outlined_in_its_colour_unshadowed_11_12_13_by_its_hashes`
+
+### SSC-160 A text is centred by its ink on the middle; a line's two columns end 10 left of it and start 10 right of it
+
+The middle is 160; the first line's box stands at the screen's foot, each
+next one a line below.
+
+- **Given** "Ann" inked 17 wide, **when** the credits open, **then** it
+  starts at 151; "Bobby", 29 wide, at 145, a line below.
+- **Given** "Left || Right", **then** "Left" ends at 150 and "Right"
+  starts at 170, on the same row.
+
+Tests: `tests/studio/credits_look_test.gd::test_a_line_is_font_0_in_colour_10_shadowed_centred_by_its_ink_on_the_middle`,
+`tests/studio/credits_look_test.gd::test_two_columns_end_10_left_of_the_middle_and_start_10_right_of_it`
+
+### SSC-161 The chief's title a line above the middle and its name on it; the leaders' the spacing above and below
+
+- **Given** the chief "Boss" and "Dee", two leaders and a spacing of 20,
+  **when** the credits open, **then** "Boss" outlined in colour 11, its
+  box at 104, "Dee" in colour 10 at 120; the first leader's at 84 and 100,
+  the second's at 124 and 140, each centred.
+
+Tests: `tests/studio/credits_look_test.gd::test_the_chief_s_and_leaders_titles_are_outlined_their_names_lines_about_the_middle`
+
+### SSC-162 The splash turns about its middle rounded down, on the screen's middle
+
+As the reference's picture, its origin half its size rounded down.
+
+- **Given** a splash of 41 × 21, **when** it shows, **then** it turns
+  about (20, 10), at (140, 110).
+
+Tests: `tests/studio/credits_look_test.gd::test_the_splash_turns_about_its_middle_rounded_down_as_the_reference_s_origin`
+
+### SSC-163 What the credits show and when stays the engine's
+
+The splash, the names, the scroll and the keys as MNU-086 and the menus'
+credits.
+
+- **Given** the chief and two lines, **when** the text has scrolled half
+  its time, **then** it stands as the engine's, above its start; the
+  chief shows at the engine's time.
+
+Tests: `tests/studio/credits_look_test.gd::test_the_text_scrolls_and_the_names_show_at_the_engine_s_times`
 
 ## The battle
 
