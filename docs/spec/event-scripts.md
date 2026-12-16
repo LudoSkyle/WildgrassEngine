@@ -460,10 +460,15 @@ The progress goes through the save and back.
 
 - **Given** `bell` in the folder and `race` from a source, **when** they
   are asked, **then** both are found, and every quest known is listed.
+- **Given** a save loaded with `cave` active, its quests not yet read,
+  **when** a Zubat defeated is recorded at once, **then** `cave` counts it
+  and finishes, and is claimed; a quest the game no longer knows counts
+  nothing, and claiming it gives nothing, logged.
 
 Tests: `tests/story/quests_test.gd::test_quests_are_registered_else_resources_of_the_quests_folder_else_a_source_s`,
 `tests/story/quests_test.gd::test_every_quest_known_is_listed`,
 `tests/story/quests_test.gd::test_progress_goes_through_json_and_back`,
+`tests/story/quests_test.gd::test_a_save_loaded_records_and_claims_at_once_one_no_longer_known_nothing`,
 `tests/story/quests_test.gd::test_wrong_calls_are_logged`
 
 ### SCR-031 A banner tells over the map each quest started, finished or failed

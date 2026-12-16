@@ -119,10 +119,13 @@ func add(id: StringName, index: int, amount := 1) -> void:
 
 ## Counts `amount` of `kind` toward `target` for every active quest's
 ## revealed objectives that match: `target` a name, or a Pokémon
-## (`WgPokemon`) whose species is the name.
+## (`WgPokemon`) whose species is the name. The quests are read first: a
+## save loaded holds their progress only; one the game no longer knows
+## counts nothing.
 func record(kind: StringName, target: Variant, amount := 1) -> void:
+	_read_all()
 	for id: StringName in _progress.keys():
-		if not is_active(id):
+		if not is_active(id) or not _quests.has(id):
 			continue
 		var objectives := _quests[id].objectives
 		for index in objectives.size():
@@ -190,15 +193,19 @@ func is_revealed(id: StringName, index: int) -> bool:
 
 ## Gives the earnings of a finished quest, once: true the first time. Nothing
 ## is given, and it stays to claim, while an earning would not fit. A kind
-## nobody gives is logged, the others given.
+## nobody gives is logged, the others given; a quest the game no longer
+## knows, logged, gives nothing.
 func claim(id: StringName) -> bool:
 	if not is_finished(id) or _progress[id]["claimed"]:
 		return false
-	for earning in _quests[id].earnings:
+	var found := _known(id)
+	if found == null:
+		return false
+	for earning in found.earnings:
 		if _checks.has(earning.kind) and not _checks[earning.kind].callv(earning.args):
 			return false
 	_progress[id]["claimed"] = true
-	for earning in _quests[id].earnings:
+	for earning in found.earnings:
 		if _givers.has(earning.kind):
 			_givers[earning.kind].callv(earning.args)
 		else:
