@@ -84,6 +84,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"leech_seed": preload("res://addons/wildgrass/battle/procedures/leech_seed.gd"),
 	&"payday": preload("res://addons/wildgrass/battle/procedures/payday.gd"),
 	&"attract": preload("res://addons/wildgrass/battle/procedures/attract.gd"),
+	&"taunt": preload("res://addons/wildgrass/battle/procedures/taunt.gd"),
 	&"substitute": preload("res://addons/wildgrass/battle/procedures/substitute.gd"),
 	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
 	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),

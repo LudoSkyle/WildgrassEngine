@@ -67,8 +67,12 @@ main games give it. Each is one line, `RECOIL_FROM_A_DOLL` and
 Attract is built (MOV-091, MOV-092): as the reference's, but the love
 ends as the loved one leaves or faints, as the main games. A move aimed
 elsewhere stays free, as the reference's: one wiki only says otherwise.
-Taunt, the mental list with Oblivious's cure, Mental Herb and Aroma Veil
-come next, one pull request each.
+
+Taunt is built (MOV-093, MOV-094): as the reference's, but a turn more
+on one that acted already that turn, as the main games.
+
+The mental list with Oblivious's cure, Mental Herb and Aroma Veil come
+next, one pull request each.
 
 ## Later batches
 
