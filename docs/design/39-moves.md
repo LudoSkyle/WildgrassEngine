@@ -126,6 +126,12 @@ Rocky Helmet: as the reference's, but not on a user with Magic Guard, as
 the main games. Pluck's user knocked out by them eats nothing, as the
 reference's (MOV-077).
 
+Red Card is built (HLD-054, HLD-055), as the reference's: a `dragged`
+request of `switch_requests`, the card used up; nothing when its user
+has no one to come, rampages, already leaves or takes added effects off
+with Sheer Force. U-turn into it leaves that way only, as the main games
+(MOV-146).
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

@@ -1211,6 +1211,28 @@ Tests: `tests/battle/procedure_switches_test.gd::test_u_turn_leaves_even_held_by
 
 Tests: `tests/battle/procedure_switches_test.gd::test_a_trainer_s_u_turn_draws_who_comes_at_once`
 
+### MOV-146 U-turn into a Red Card: its user dragged out at random instead, the player not asked
+
+Its target's Red Card (HLD-054) makes the user leave first: one of its
+trainer's drawn comes, "{pokemon} was dragged out!", and U-turn's own
+leaving is dropped; the player is not asked who comes. As the
+reference, U-turn's user holding a Red Card itself stays.
+
+- **Given** the player's U-turn hitting a wild Red Card holder, **when**
+  it lands, **then** the banner, "was dragged out!", the wild one acts,
+  no choice asked.
+- **Given** U-turn on a foe with no card, **when** it lands, **then** the
+  player chooses who comes (MOV-068).
+- **Given** U-turn's user holding a Red Card, **when** it lands, **then**
+  it stays, no choice asked.
+
+Tests: `tests/battle/red_card_test.gd::test_u_turn_into_it_the_user_is_dragged_out_no_choice_asked`,
+`tests/battle/red_card_test.gd::test_u_turn_s_user_holding_a_red_card_stays`
+
+Why: Better than the reference: its U-turn does not look at its target's
+Red Card; Poképédia (U-turn, Volt Switch) and pokemon.fandom.com (Volt
+Switch) say the target's card wins, its user replaced at random.
+
 ### MOV-071 Roar blows a wild foe of a level not above its user's away, and ends the battle
 
 A higher level: "But it failed!".

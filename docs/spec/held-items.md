@@ -595,3 +595,72 @@ Tests: `tests/battle/black_sludge_test.gd::test_another_holder_loses_an_eighth_i
 `tests/battle/black_sludge_test.gd::test_magic_guard_keeps_its_damage_off`,
 `tests/battle/black_sludge_test.gd::test_a_poison_type_no_more_is_hurt`,
 `tests/battle/black_sludge_test.gd::test_at_least_one_hp_either_way`
+
+### HLD-054 Red Card drags the user of a blow on its standing holder out, then is used up
+
+As the reference: after the blow, its banner, the card gone after the
+battle too; once the action is over, one of the user's trainer's drawn
+to come, "{pokemon} was dragged out!", the player not asked, then the
+turn goes on. No words of its own. Not on a holder the blow knocked out,
+nor for a status move, nor the holder's own blow; once for a move that
+hits more than once. A user knocked out by the blow's effects (recoil,
+Rough Skin) is still replaced by the one drawn. U-turn into it: MOV-146.
+
+- **Given** a wild Red Card holder, **when** the player's Pokémon hits
+  it with Tackle, **then** its HP, its banner, then the player's second
+  Pokémon "was dragged out!", the wild one acts, the card gone.
+- **Given** a trainer's Pokémon hitting the player's holder, **when** the
+  blow lands, **then** "The opposing … was dragged out!".
+- **Given** the holder at 1 HP, **when** Tackle knocks it out, **then**
+  nothing; **given** Growl, **then** nothing; **given** the holder's own
+  Tackle, **then** nothing, the card held.
+- **Given** Double Kick, **when** it hits twice, **then** one banner, one
+  dragged out.
+- **Given** the user at 1 HP using Double-Edge, **when** its recoil knocks
+  it out, **then** the banner, its faint, then the one drawn "was dragged
+  out!", the player not asked.
+- **Given** the user at 1 HP using Jab on a holder with Rough Skin,
+  **when** Rough Skin knocks it out, **then** the card's banner after its
+  faint, then the one drawn "was dragged out!".
+- **Given** a trainer's Pokémon at 1 HP using Double-Edge on the player's
+  holder, **when** its recoil knocks it out, **then** its experience
+  given, the one drawn "was dragged out!", the battle goes on.
+- **Given** Outrage's first turn on a holder, **when** it hits, **then**
+  its user dragged out, its rampage gone with it.
+
+Tests: `tests/battle/red_card_test.gd::test_a_blow_on_the_holder_drags_its_user_out_then_the_turn_goes_on`,
+`tests/battle/red_card_test.gd::test_a_trainer_s_pokemon_is_dragged_out_too_its_words_the_foe_s`,
+`tests/battle/red_card_test.gd::test_not_a_status_move_nor_a_holder_knocked_out`,
+`tests/battle/red_card_test.gd::test_the_holder_s_own_blow_nothing`,
+`tests/battle/red_card_test.gd::test_a_multi_hit_move_drags_once`,
+`tests/battle/red_card_test.gd::test_a_user_knocked_out_by_its_recoil_is_still_replaced_by_the_one_drawn`,
+`tests/battle/red_card_test.gd::test_a_user_knocked_out_by_rough_skin_first_is_still_replaced`,
+`tests/battle/red_card_test.gd::test_a_trainer_s_user_knocked_out_by_its_recoil_still_gives_its_experience`,
+`tests/battle/red_card_test.gd::test_outrage_s_first_turn_drags_its_user_out_unlocked`
+
+### HLD-055 Red Card stays held when its user has no one to come, rampages, already leaves or takes added effects off with Sheer Force
+
+As the reference: no banner, the card kept, when the user is a wild
+Pokémon alone or a trainer's last, is in the middle of its rampage
+(Outrage), already leaves (a second card hit by the same move), or used
+a move whose added effects its Sheer Force took off. A user with Guard
+Dog stays, after the banner, the card used up all the same.
+
+- **Given** a lone wild Pokémon hitting the player's holder, or the
+  player's last hitting a wild one, **when** the blow lands, **then**
+  nothing, the card held.
+- **Given** Outrage's second turn on a holder, **when** it hits, **then**
+  nothing, the user stays.
+- **Given** two wild holders hit by one move, **when** it lands, **then**
+  one banner, one dragged out, one card kept.
+- **Given** Sheer Force and Ember, **when** it hits, **then** nothing;
+  **given** Sheer Force and Tackle, or Ember without it, **then**
+  dragged out.
+- **Given** Guard Dog, **when** Tackle hits, **then** the banner, the
+  card gone, the user stays.
+
+Tests: `tests/battle/red_card_test.gd::test_with_no_one_to_come_nothing_the_card_kept`,
+`tests/battle/red_card_test.gd::test_a_user_in_the_middle_of_its_rampage_stays_the_card_kept`,
+`tests/battle/red_card_test.gd::test_a_user_already_leaving_meets_a_second_card_that_stays`,
+`tests/battle/red_card_test.gd::test_sheer_force_taking_off_an_added_effect_keeps_it_from_acting`,
+`tests/battle/red_card_test.gd::test_a_user_with_guard_dog_stays_the_card_used_up`
