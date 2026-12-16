@@ -218,6 +218,13 @@ func _init(parent: Node, map_config := {}) -> void:
 		}
 	)
 	_move(
+		&"yawn",
+		&"normal",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"yawn", "accuracy": 0, "flags": [&"protectable", &"reflectable"]}
+	)
+	_move(
 		&"rest",
 		&"psychic",
 		WgMove.Category.STATUS,

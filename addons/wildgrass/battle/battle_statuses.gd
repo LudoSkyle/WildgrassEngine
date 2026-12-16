@@ -4,6 +4,7 @@
 ## ends a status.
 extends RefCounted
 
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _Confusion := preload("res://addons/wildgrass/battle/effects/confusion.gd")
 const _Flinch := preload("res://addons/wildgrass/battle/effects/flinch.gd")
 
@@ -36,6 +37,17 @@ static func give_status(
 		if (
 			effect.on_status_prevention(battle, target, status, launcher, move)
 			== WgBattleEffect.PREVENT
+		):
+			return false
+	# Its allies' abilities too (Sweet Veil); each looks at `target` itself.
+	for ally in battle.allies_of(target):
+		var guard := _BattleField.ability_of(battle, ally)
+		if (
+			guard != null
+			and (
+				guard.on_status_prevention(battle, target, status, launcher, move)
+				== WgBattleEffect.PREVENT
+			)
 		):
 			return false
 	if status in [&"confusion", &"flinch"]:

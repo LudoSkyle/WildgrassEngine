@@ -92,7 +92,11 @@ reference's: Insomnia, Vital Spirit, Sweet Veil, full HP, Electric and
 Misty Terrain. As the main games, an ally's Sweet Veil and Leaf Guard in
 the sun make it fail too, and Early Bird keeps its user asleep one turn.
 
-Yawn comes next.
+Yawn is built (MOV-142 to MOV-145): drowsy, then asleep at the end of
+the next turn, as the reference's, its doll as the substitute's test
+says. Its Sweet Veil is its target's side's, as the main games. A
+status's preventions now ask the target's allies' abilities too
+(`give_status()`), so an ally's Sweet Veil keeps sleep off (RCT-017).
 
 ## Later batches
 
