@@ -3267,6 +3267,12 @@ msgstr "The wild {pokemon}’s health is sapped by Leech Seed!"
 msgid "wg.battle.leech_seed.sapped.foe"
 msgstr "The opposing {pokemon}’s health is sapped by Leech Seed!"
 
+msgid "wg.battle.pay_day.scattered"
+msgstr "Coins were scattered everywhere!"
+
+msgid "wg.battle.pay_day.picked_up"
+msgstr "{player} picked up ${money}!"
+
 msgid "wg.battle.substitute.took"
 msgstr "The substitute took damage for {pokemon}!"
 

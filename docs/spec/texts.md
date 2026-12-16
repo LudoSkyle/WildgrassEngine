@@ -933,6 +933,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.substitute.faded` | {pokemon}’s substitute faded! | `100019:794` |
 | `wg.battle.leech_seed.seeded` | {pokemon} was seeded! | `100019:607` |
 | `wg.battle.leech_seed.sapped` | {pokemon}’s health is sapped by Leech Seed! | `100019:610` |
+| `wg.battle.pay_day.scattered` | Coins were scattered everywhere! (Pay Day) | `100018:128` |
+| `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |

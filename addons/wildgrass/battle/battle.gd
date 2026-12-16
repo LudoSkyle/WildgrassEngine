@@ -83,8 +83,10 @@ var turn := 0
 ## &"" while it goes on; then `won`, `lost`, `fled`, `caught` (step 4),
 ## `blown_away` (roared away, step 5f), `foe_fled` (the wild foe ran away).
 var result: StringName = &""
-## The money won from the trainer once won (step 7).
+## The money won from the trainer once won (step 7), or the coins picked up.
 var prize := 0
+## The coins Pay Day scattered (design 39), paid as the battle ends.
+var coins := 0
 ## The trainer's Pokémon coming next while the player is asked to switch
 ## (step 7c); null otherwise.
 var offered: WgBattler

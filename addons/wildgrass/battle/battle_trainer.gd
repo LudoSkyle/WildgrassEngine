@@ -267,9 +267,11 @@ static func used_item(battle: WgBattle, user: WgBattler, item: String) -> void:
 ## {other_title} {other_name}!"; three, "You defeated {title} {name}!"
 ## for each, one under the other), each one's `won_text`, the money won
 ## (`battle.prize`) and its words. Lost: its picture back, each one's
-## `lost_text` (the screen then says what the player loses).
+## `lost_text` (the screen then says what the player loses). With no
+## trainer, the coins Pay Day scattered (`battle.coins`), if any.
 static func finish(battle: WgBattle, how: StringName) -> void:
 	if not has_trainer(battle):
+		_pick_up(battle, how)
 		return
 	var values := _all(battle)
 	values["player"] = battle.setup.player
@@ -295,20 +297,40 @@ static func finish(battle: WgBattle, how: StringName) -> void:
 
 ## The money won, as the reference's: for each place of the foe's side,
 ## its trainer's `money` times the level of its Pokémon last there (a
-## single battle's one, a double's two, step 8); twice if one of the
-## player's Pokémon that met a foe holds one of the `battle` config's
-## `prize_items` (the Amulet Coin).
+## single battle's one, a double's two, step 8), and the coins Pay Day
+## scattered; all twice if `doubled()`.
 static func prize(battle: WgBattle) -> int:
-	var money := 0
+	var money := battle.coins
 	for position in battle.places():
 		var last := battle.active(1, position)
 		var trainer := trainer_of(battle, last)
 		if trainer != null:
 			money += trainer.money * last.level
+	return money * 2 if doubled(battle) else money
+
+
+## True if one of the player's Pokémon that met a foe holds one of the
+## `battle` config's `prize_items` (the Amulet Coin): the money won is
+## twice as much.
+static func doubled(battle: WgBattle) -> bool:
 	for own: WgBattler in battle.sides[0]:
 		if not own.met.is_empty() and String(own.held_item) in battle.config.prize_items:
-			return money * 2
-	return money
+			return true
+	return false
+
+
+## A wild battle won, its foe fled or caught: the coins Pay Day scattered,
+## after the experience, "{player} picked up ${money}!" (18:61), paid as
+## the money won (`battle.prize`). Twice as much if `doubled()`, as the
+## main games; the reference's are never doubled. Run from, lost, or
+## roared away: none, as the reference's.
+static func _pick_up(battle: WgBattle, how: StringName) -> void:
+	if battle.coins <= 0 or how not in [&"won", &"foe_fled", &"caught"]:
+		return
+	battle.prize = battle.coins * 2 if doubled(battle) else battle.coins
+	battle.say(
+		"wg.battle.pay_day.picked_up", {"player": battle.setup.player, "money": battle.prize}
+	)
 
 
 ## The trainer's picture moves (`in`, `out`, `back`): a `trainer` event.
