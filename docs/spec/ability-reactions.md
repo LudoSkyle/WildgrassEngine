@@ -286,6 +286,53 @@ Tests: `tests/battle/aroma_veil_test.gd::test_cursed_body_disables_nothing_under
 Why: Better than the reference: Bulbapedia and Poképédia say Aroma Veil
 keeps Cursed Body off; the reference's lets it disable.
 
+### RCT-069 Cheek Pouch gives a third of its holder's HP back once it has eaten a berry, after the berry's effect
+
+Held (Leppa Berry, Persim Berry) or eaten through Pluck: its banner, then
+"{pokemon} had its HP restored.", once. At full HP, its banner, then
+"{pokemon}'s HP is full!", as the reference's.
+
+- **Given** Cheek Pouch holding Leppa Berry, Growl at 0 PP, **when** a
+  turn ends, **then** the berry's words, its banner, "had its HP
+  restored.", a third of its HP back.
+- **Given** Cheek Pouch holding Persim Berry, **when** Confuse Ray hits
+  it, **then** "snapped out of its confusion.", then its banner and its
+  HP.
+- **Given** Cheek Pouch using Pluck on an Oran Berry, **when** it eats
+  it, **then** the berry's 10 HP, then its banner once and a third of
+  its HP.
+- **Given** the same at full HP, **when** a turn ends, **then** its
+  banner, then "HP is full!".
+
+Tests: `tests/battle/cheek_pouch_test.gd::test_after_a_held_berry_s_effect_its_banner_then_a_third_of_its_hp`,
+`tests/battle/cheek_pouch_test.gd::test_after_persim_berry_s_cure_not_before`,
+`tests/battle/cheek_pouch_test.gd::test_through_pluck_it_heals_once_after_the_berry`,
+`tests/battle/cheek_pouch_test.gd::test_at_full_hp_its_banner_then_its_hp_is_full`
+
+Why: Better than the reference: it heals once through Pluck and after
+the berry's effect, as the main games; the reference's heals twice
+through Pluck (as its berry is eaten, then again), and before Persim
+Berry's cure. All three wikis give one third once per berry; Bulbapedia
+and fandom say after the berry's effect.
+
+### RCT-070 Cheek Pouch does nothing under Heal Block, for a berry with no use, or for the bag's
+
+As the reference: under Heal Block, no banner and no words; a berry with
+no use isn't eaten for an effect; a berry from the bag isn't eaten by
+the holder. Another ability, nothing.
+
+- **Given** Cheek Pouch under Heal Block holding Leppa Berry, **when** the
+  berry is eaten, **then** neither its banner nor "prevented from
+  healing", its HP as before.
+- **Given** Cheek Pouch using Pluck on a berry with no use, **when** it
+  eats it, **then** nothing more.
+- **Given** Cheek Pouch, **when** the player gives it an Oran Berry from
+  the bag, **then** the berry's 10 HP only.
+
+Tests: `tests/battle/cheek_pouch_test.gd::test_under_heal_block_nothing_not_even_its_banner`,
+`tests/battle/cheek_pouch_test.gd::test_a_berry_with_no_use_is_not_eaten_for_it`,
+`tests/battle/cheek_pouch_test.gd::test_another_ability_or_the_bag_s_berry_heals_nothing_more`
+
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 
 Its banner only; not against a mold breaker.

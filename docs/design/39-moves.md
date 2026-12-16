@@ -105,6 +105,11 @@ of a turn, a move at 0 PP gets back 10 PP, at most its most. A berry
 asking for a move eaten through Pluck restores its eater's move, the one
 `battle_items.gd`'s `eat()` picks.
 
+Cheek Pouch is built (RCT-069, RCT-070): once its holder has eaten a
+berry (`eat()` tells the eater's effects, `on_berry_eaten`), its banner
+and a third of its HP, as the reference's, but once through Pluck and
+after the berry's effect, as the main games.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
