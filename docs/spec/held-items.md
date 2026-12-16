@@ -543,14 +543,15 @@ Tests: `tests/battle/leppa_berry_test.gd::test_at_the_end_of_a_turn_a_move_at_0_
 `tests/battle/leppa_berry_test.gd::test_a_wild_holder_s_line_is_the_wild_one`,
 `tests/battle/leppa_berry_test.gd::test_a_berry_the_game_does_not_list_stays_held`
 
-Why: the reference clamps the PP to the move's most, then drops the
-clamped value; the bag's Leppa Berry already stops there
-(`pp_restored()`).
+Why: Better than the reference: it keeps the PP at the move's most,
+where the reference computes that cap then drops it; the bag's Leppa
+Berry already stops there (`pp_restored()`).
 
 ### HLD-051 Leppa Berry's move is the first at 0 PP, else the one with the fewest PP of those missing some, else the one with the fewest
 
-As the reference's, a tie to the first. Eaten through Pluck, the user's
-move it just used may be one missing some.
+As the reference, a tie to the first; only Bulbapedia gives another for
+a berry eaten by force (the first move missing some PP). Eaten through
+Pluck, the user's move it just used may be one missing some.
 
 - **Given** moves at 3/5, 2/10, 0/5 and 0/5 PP, **when** the berry picks
   one, **then** the third.
@@ -562,6 +563,3 @@ move it just used may be one missing some.
 
 Tests: `tests/battle/leppa_berry_test.gd::test_the_first_at_0_pp_else_the_fewest_of_those_missing_some_else_the_fewest`,
 `tests/battle/leppa_berry_test.gd::test_eaten_by_one_with_no_move_it_says_nothing`
-
-Why: the reference's choice; only Bulbapedia gives another for a berry
-eaten by force (the first move missing some PP).
