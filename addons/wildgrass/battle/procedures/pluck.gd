@@ -4,7 +4,7 @@
 ## user, forced as the reference's; the target loses it for good
 ## (`use_up()`, if it was its own). A berry whose use asks for a move
 ## (Leppa) restores the user's move `battle_items.gd`'s `eat()` picks
-## (design 39).
+## (design 39); the user's Cheek Pouch heals it once.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")

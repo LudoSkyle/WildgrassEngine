@@ -55,15 +55,24 @@ static func gather_honey(battle: WgBattle) -> void:
 ## Persim Berry). One asking for a move (Leppa Berry, design 39) restores
 ## the PP of the move `berry_move()` picks, at most its most: "{pokemon}
 ## restored PP to its {move} move using {item}!" (19:917), as the
-## reference's.
+## reference's. Then, whatever the berry did, `battler`'s effects are told
+## it ate it (`on_berry_eaten`: Cheek Pouch); a berry with no use isn't
+## eaten, as the reference's.
 static func eat(battle: WgBattle, battler: WgBattler, berry: WgItem) -> void:
 	var use := battle.procedures.item_use_of(berry.kind)
 	if use.is_empty():
 		return
-	if not use.get("move", false):
+	if use.get("move", false):
+		_restore_pp(battle, battler, berry)
+	else:
 		var used: Callable = use["use"]
 		used.call(battle, battler, berry, -1)
-		return
+	for effect in battle.each_effects([battler]):
+		effect.on_berry_eaten(battle, battler, berry)
+
+
+## `battler`'s move `berry_move()` picks gets back `berry`'s PP.
+static func _restore_pp(battle: WgBattle, battler: WgBattler, berry: WgItem) -> void:
 	var index := berry_move(battler)
 	if index < 0:
 		return

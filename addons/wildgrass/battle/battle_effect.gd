@@ -193,6 +193,13 @@ func on_post_item_change(
 	pass
 
 
+## `eater` ate `berry`, after the berry did what it does (`eat()` of
+## `battle_items.gd`: Pluck, Persim Berry, Leppa Berry; not the bag's).
+## Asked of `eater`'s effects (Cheek Pouch).
+func on_berry_eaten(_battle: WgBattle, _eater: WgBattler, _berry: WgItem) -> void:
+	pass
+
+
 ## `battler` tries to run away (`running`) or to switch out: true keeps it
 ## in (Wrap, Mean Look, a foe's Arena Trap), its words given. Asked of its
 ## effects and of its foes' on the field.
