@@ -71,8 +71,11 @@ elsewhere stays free, as the reference's: one wiki only says otherwise.
 Taunt is built (MOV-093, MOV-094): as the reference's, but a turn more
 on one that acted already that turn, as the main games.
 
-The mental list with Oblivious's cure, Mental Herb and Aroma Veil come
-next, one pull request each.
+The mental list is `battle_mental.gd`; Oblivious cures from it a love or
+a taunt it has after each action (RCT-066), what it keeps off, where the
+reference's cures the whole list.
+
+Mental Herb and Aroma Veil come next, one pull request each.
 
 ## Later batches
 

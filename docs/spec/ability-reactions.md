@@ -213,6 +213,32 @@ Tests: `tests/battle/abilities_hooks_test.gd::test_oblivious_keeps_attract_capti
 Why: the reference gives Oblivious another ability's list (Encore,
 Torment, Heal Block and Disable, not Captivate).
 
+### RCT-066 Oblivious cures a love or a taunt it has after each action
+
+One it has anyway (a mold breaker's Attract, or the ability gained
+after): after each action, its banner, then each one's words as it ends
+("… got over its infatuation.", "…'s taunt wore off!"), at once. Not
+Disable, Heal Block, Encore nor Torment, which it doesn't keep off
+(RCT-019). The mental list (Attract's love, Encore, Taunt, Torment, Heal
+Block, Disable) ends any of its effects at once, each saying so.
+
+- **Given** Oblivious, **when** a mold breaker's Attract makes it fall in
+  love, **then** after that action its banner and "The wild … got over
+  its infatuation.".
+- **Given** Oblivious and Disable, **when** an action ends, **then** it
+  keeps Disable, no banner.
+
+Tests: `tests/battle/oblivious_cure_test.gd::test_a_mold_breaker_s_attract_is_cured_after_its_action_its_banner_then_its_words`,
+`tests/battle/oblivious_cure_test.gd::test_a_taunt_it_has_is_cured_after_the_next_action`,
+`tests/battle/oblivious_cure_test.gd::test_it_cures_neither_disable_nor_heal_block_as_the_main_games`,
+`tests/battle/oblivious_cure_test.gd::test_nothing_to_cure_no_banner`,
+`tests/battle/oblivious_cure_test.gd::test_the_mental_list_ends_each_one_named_at_once_saying_so`
+
+Why: Better than the reference: it cures what it keeps off, a love and a
+taunt, as the main games; the reference's cures the whole mental list,
+Aroma Veil's, so it would end a Disable at once that RCT-019 lets
+through. Bulbapedia says it cures a love and a taunt.
+
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 
 Its banner only; not against a mold breaker.
