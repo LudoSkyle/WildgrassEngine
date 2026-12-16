@@ -140,6 +140,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.taunt.fell": "100019:568",
 	"wg.battle.taunt.refused": "100019:571",
 	"wg.battle.taunt.ended": "100019:574",
+	"wg.battle.rest.stays_awake": "100019:451",
+	"wg.battle.rest.healthy": "100019:638",
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
 	"wg.battle.fled": "100019:767",

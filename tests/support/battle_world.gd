@@ -218,6 +218,13 @@ func _init(parent: Node, map_config := {}) -> void:
 		}
 	)
 	_move(
+		&"rest",
+		&"psychic",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"rest", "accuracy": 0, "target": &"user", "flags": [&"heal"]}
+	)
+	_move(
 		&"splash",
 		&"water",
 		WgMove.Category.STATUS,
