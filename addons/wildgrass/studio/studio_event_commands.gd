@@ -355,7 +355,7 @@ func _sound_command(code: int, sound: Dictionary) -> WgEventSound:
 		var what := "%s: a sound with no file Godot plays" % _StudioEvents.COMMANDS[code]
 		events.raw_counts[what] = events.raw_counts.get(what, 0) + 1
 		return null
-	made.sound = StringName(source.get_file())
+	made.sound = StringName(_StudioSounds.game_file(source))
 	return made
 
 
@@ -374,7 +374,7 @@ func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
 		var what := "%s: a sound with no file Godot plays" % _StudioEvents.COMMANDS[132]
 		events.raw_counts[what] = events.raw_counts.get(what, 0) + 1
 		return null
-	made.music = StringName(source.get_file())
+	made.music = StringName(_StudioSounds.game_file(source))
 	return made
 
 

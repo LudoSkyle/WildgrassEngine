@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Bytes := preload("res://tests/support/sound_bytes.gd")
 
 var _world: World
 var _missing: Array[String] = []
@@ -153,8 +154,79 @@ func test_a_sound_s_file_is_looked_for_as_ogg_then_mp3_then_wav() -> void:
 	assert_str(_world.audio.path_of(&"effects", &"y")).is_equal(root + "y.mp3")
 
 
+func test_a_sound_named_in_another_format_than_its_file_s_is_found_by_its_name() -> void:
+	var root := _world.sandbox.root + "audio/effects/"
+	for file: String in ["pickaxe.mp3", "both.ogg", "both.wav"]:
+		_world.sandbox.write("audio/effects/" + file, "x")
+	assert_str(_world.audio.path_of(&"effects", &"pickaxe.ogg")).is_equal(root + "pickaxe.mp3")
+	assert_str(_world.audio.path_of(&"effects", &"both.wav")).is_equal(root + "both.wav")
+	assert_str(_world.audio.path_of(&"effects", &"gone.mp3")).is_equal(root + "gone.mp3")
+	assert_str(_world.audio.path_of(&"effects", &"sub/gone.ogg")).is_equal(root + "sub/gone.ogg")
+
+
+func test_a_file_s_format_is_what_its_bytes_hold_else_its_extension() -> void:
+	var root := _world.sandbox.root + "bytes/"
+	var riff := "RIFF....AVI ".to_ascii_buffer()
+	var files := {
+		"ogg.mp3": Bytes.ogg(),
+		"riff.ogg": riff,
+		"wave.ogg": FileAccess.get_file_as_bytes(_world.sandbox.root + "audio/effects/a.wav"),
+		"id3.ogg": Bytes.tagged_mp3(),
+		"frame.wav": Bytes.mp3(1),
+		"layer1.ogg": PackedByteArray([0xFF, 0xFF, 0x90, 0x64]),
+		"aac.OGG": PackedByteArray([0xFF, 0xF1, 0x50, 0x80]),
+		"sync.ogg": PackedByteArray([0xFF, 0xDB]),
+		"fe.ogg": PackedByteArray([0xFE, 0xFB]),
+		"flac.ogg": "fLaC".to_ascii_buffer(),
+		"midi.ogg": "MThd".to_ascii_buffer(),
+		"short.ogg": PackedByteArray([0xFF]),
+		"empty.wav": PackedByteArray(),
+	}
+	var formats := {}
+	for file: String in files:
+		formats[file] = WgAudioService.format_of(Bytes.write(root + file, files[file]))
+	formats["gone.Mp3"] = WgAudioService.format_of(root + "gone.Mp3")
+	(
+		assert_dict(formats)
+		. is_equal(
+			{
+				"ogg.mp3": "ogg",
+				"riff.ogg": "ogg",
+				"wave.ogg": "wav",
+				"id3.ogg": "mp3",
+				"frame.wav": "mp3",
+				"layer1.ogg": "mp3",
+				"aac.OGG": "ogg",
+				"sync.ogg": "ogg",
+				"fe.ogg": "ogg",
+				"flac.ogg": "flac",
+				"midi.ogg": "mid",
+				"short.ogg": "ogg",
+				"empty.wav": "wav",
+				"gone.Mp3": "mp3",
+			}
+		)
+	)
+
+
+func test_a_file_not_imported_is_read_by_what_its_bytes_hold() -> void:
+	var root := _world.sandbox.root + "bytes/"
+	var wave := FileAccess.get_file_as_bytes(_world.sandbox.root + "audio/effects/a.wav")
+	assert_object(WgAudioService.load_stream(Bytes.write(root + "wave.ogg", wave))).is_instanceof(
+		AudioStreamWAV
+	)
+	var mp3 := WgAudioService.load_stream(Bytes.write(root + "pickaxe.ogg", Bytes.mp3()))
+	assert_object(mp3).is_instanceof(AudioStreamMP3)
+	(
+		assert_object(
+			WgAudioService.load_stream(Bytes.write(root + "song.mp3", "MThd".to_ascii_buffer()))
+		)
+		. is_null()
+	)
+
+
 func test_a_missing_sound_is_reported_once_and_midi_is_not_played() -> void:
-	_wav("audio/music/old.mid", 0.01)
+	Bytes.write(_world.sandbox.root + "audio/music/old.mid", "MThd".to_ascii_buffer())
 	_world.audio.effect(&"gone")
 	_world.audio.effect(&"gone")
 	_world.audio.play_music(&"old.mid")

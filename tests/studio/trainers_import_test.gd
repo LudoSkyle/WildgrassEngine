@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Bytes := preload("res://tests/support/sound_bytes.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const StudioTrainers := preload("res://addons/wildgrass/studio/studio_trainers.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
@@ -304,6 +305,34 @@ func test_its_pictures_and_musics_copied_into_the_game_as_studio_finds_them() ->
 			"music win.ogg: no file Godot plays, left out",
 			"music lose.mid: no file Godot plays, left out"
 		]
+	)
+
+
+func test_a_music_holding_an_mp3_named_ogg_is_copied_and_named_mp3() -> void:
+	_scout()
+	_trainer(
+		9,
+		{
+			"resources":
+			{
+				"sprite": "",
+				"musics": {"encounter": "", "victory": "", "defeat": "", "bgm": "mining.ogg"}
+			}
+		}
+	)
+	Bytes.write(_world.sandbox.root + "audio/bgm/mining.ogg", Bytes.mp3())
+	assert_int(_importer.write_trainers()).is_equal(1)
+	var text := FileAccess.get_file_as_string(_world.sandbox.root + "trainers/trainer_9.tres")
+	assert_str(text).contains('music = &"mining.mp3"')
+	var music := _world.sandbox.root + "game/audio/music/"
+	(
+		assert_array(
+			[
+				FileAccess.file_exists(music + "mining.mp3"),
+				FileAccess.file_exists(music + "mining.ogg")
+			]
+		)
+		. is_equal([true, false])
 	)
 
 

@@ -590,13 +590,18 @@ func path_of(kind: StringName, sound_name: StringName) -> String:
 	if text.begins_with("res://") or text.begins_with("user://") or text.is_absolute_path():
 		return text
 	var base := _paths.resolve(&"audio", config().folders.get(str(kind), str(kind)) + "/" + text)
-	if not text.get_extension().is_empty():
-		return base
+	var given := text.get_extension()
+	if not given.is_empty():
+		if ResourceLoader.exists(base) or FileAccess.file_exists(base):
+			return base
+		# Named as another format than its file's (an import that named it by
+		# its bytes): the file of the name in a format played.
+		base = base.get_basename()
 	for format in FORMATS:
 		var path := base + "." + format
 		if ResourceLoader.exists(path) or FileAccess.file_exists(path):
 			return path
-	return base + "." + FORMATS[0]
+	return base + "." + (given if not given.is_empty() else FORMATS[0])
 
 
 ## The stream of a sound, loaded once; null, reported once, if missing.
@@ -623,7 +628,7 @@ static func load_stream(path: String) -> AudioStream:
 		return load(path) as AudioStream
 	if not FileAccess.file_exists(path):
 		return null
-	match path.get_extension().to_lower():
+	match format_of(path):
 		"ogg":
 			return AudioStreamOggVorbis.load_from_file(path)
 		"mp3":
@@ -631,6 +636,31 @@ static func load_stream(path: String) -> AudioStream:
 		"wav":
 			return _WavDecoder.load_stream(path)
 	return null
+
+
+## The format of the sound file at `path`, read from its first bytes as a
+## player reads it: "ogg", "wav", "mp3" (an ID3 tag or an MPEG audio frame,
+## layer I to III), "flac", "mid"; its extension in lower case when they
+## say none, or for a file that cannot be read.
+static func format_of(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var head := file.get_buffer(12) if file != null else PackedByteArray()
+	var opens := func(magic: String, at := 0) -> bool:
+		return head.slice(at, at + magic.length()).get_string_from_ascii() == magic
+	if opens.call("OggS"):
+		return "ogg"
+	if opens.call("RIFF") and opens.call("WAVE", 8):
+		return "wav"
+	if opens.call("ID3"):
+		return "mp3"
+	# An MPEG frame's sync, its layer bits not 0 (ADTS, AAC's frames).
+	if head.size() >= 2 and head[0] == 0xFF and head[1] & 0xE0 == 0xE0 and head[1] & 0x06 != 0:
+		return "mp3"
+	if opens.call("fLaC"):
+		return "flac"
+	if opens.call("MThd"):
+		return "mid"
+	return path.get_extension().to_lower()
 
 
 static func _set_loop(stream: AudioStream) -> void:

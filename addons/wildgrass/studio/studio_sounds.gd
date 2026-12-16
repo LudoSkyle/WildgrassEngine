@@ -99,12 +99,40 @@ static func design_file(data: String, design_name: String) -> String:
 	)
 
 
+## The name of Studio's sound `source` in the game: its file's, its
+## extension its bytes' format (`WgAudioService.format_of`) where they say
+## another (the reference plays a file by what it holds: an MP3 named
+## `.ogg`).
+static func game_file(source: String) -> String:
+	var format := WgAudioService.format_of(source)
+	if format == source.get_extension().to_lower():
+		return source.get_file()
+	return source.get_file().get_basename() + "." + format
+
+
+## Removes from beside `target` the copy of `source` an earlier import left
+## under the source's own name, when `target` is named otherwise
+## (`game_file`): only a file of the same bytes, never one of the game's.
+static func drop_stale_copy(source: String, target: String) -> void:
+	if (
+		target.get_file() == source.get_file()
+		or target.get_file().get_basename() != source.get_file().get_basename()
+	):
+		return
+	var stale := ProjectSettings.globalize_path(target.get_base_dir().path_join(source.get_file()))
+	if not FileAccess.file_exists(stale) or FileAccess.get_md5(stale) != FileAccess.get_md5(source):
+		return
+	DirAccess.remove_absolute(stale)
+	if FileAccess.file_exists(stale + ".import"):
+		DirAccess.remove_absolute(stale + ".import")
+
+
 ## Whether the game plays Studio's sound `source` once written into it: an
-## Ogg, an MP3 or a WAV, unless that WAV's codec is one Godot does not read
-## and the import does not decode. An extensible header is played when it
-## holds PCM or float.
+## Ogg, an MP3 or a WAV by its bytes, unless that WAV's codec is one Godot
+## does not read and the import does not decode. An extensible header is
+## played when it holds PCM or float.
 static func is_played(source: String) -> bool:
-	var format := source.get_extension().to_lower()
+	var format := WgAudioService.format_of(source)
 	if format != "wav":
 		return format in PLAYED_FORMATS
 	var codec := _WavDecoder.codec_of(source)
@@ -117,7 +145,7 @@ static func is_played(source: String) -> bool:
 ## import writes again: decoded (Microsoft ADPCM), or its header written
 ## plain (an extensible one holding PCM or float).
 static func is_decoded(source: String) -> bool:
-	if source.get_extension().to_lower() != "wav":
+	if WgAudioService.format_of(source) != "wav":
 		return false
 	var codec := _WavDecoder.codec_of(source)
 	return codec == _WavDecoder.MS_ADPCM or (codec == _WavDecoder.EXTENSIBLE and is_played(source))
@@ -126,9 +154,11 @@ static func is_decoded(source: String) -> bool:
 ## Writes Studio's sound `source` into the game at `target` as Godot plays
 ## it: copied, decoded to 16-bit PCM or its header written plain
 ## (`is_decoded`). Unless it is there already: newer than `source`, and not
-## a copy an older import left as it was. OK if written, ERR_ALREADY_EXISTS
-## if there already.
+## a copy an older import left as it was. An earlier copy under the source's
+## own name, `target` named by its bytes, removed (`drop_stale_copy`). OK if
+## written, ERR_ALREADY_EXISTS if there already.
 static func write(source: String, target: String) -> Error:
+	drop_stale_copy(source, target)
 	var path := ProjectSettings.globalize_path(target)
 	var decoded := is_decoded(source)
 	if (

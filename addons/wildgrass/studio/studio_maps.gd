@@ -18,6 +18,7 @@ const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
+const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 ## The engine's cell, and Studio's tiles: 16 px pictures drawn doubled.
 const CELL := _StudioTiled.CELL
 ## The scene nodes of the special layers, in tree order: the last is read
@@ -740,7 +741,7 @@ func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
 		if found.has("problem"):
 			problems.append("%s: %s" % [symbol, found["problem"]])
 		elif found.has("source"):
-			sound_name = StringName((found["source"] as String).get_file())
+			sound_name = StringName(_StudioSounds.game_file(found["source"]))
 			var settings: Dictionary = record[key]
 			if int(settings.get("volume", 100)) != 100 or int(settings.get("pitch", 100)) != 100:
 				problems.append(

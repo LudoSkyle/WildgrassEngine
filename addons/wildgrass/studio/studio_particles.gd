@@ -97,7 +97,7 @@ func write_media() -> Array[String]:
 				if action.get(key) != null:
 					var source := _sound_file(action[key])
 					if not source.is_empty() and _StudioSounds.is_played(source):
-						sounds[source] = sounds_folder.path_join(source.get_file())
+						sounds[source] = sounds_folder.path_join(_StudioSounds.game_file(source))
 	for source: String in sounds:
 		if _StudioSounds.write(source, sounds[source]) == OK:
 			written.append(sounds[source])
@@ -208,7 +208,7 @@ func _sound(value: Variant) -> Variant:
 ## engine does not take.
 func _sound_file(value: Variant) -> String:
 	var file := _StudioSounds.design_file(_data_folder, str(value[0] if value is Array else value))
-	return file if file.get_extension() in SOUND_FORMATS else ""
+	return file if WgAudioService.format_of(file) in SOUND_FORMATS else ""
 
 
 ## The picture at `path`: imported, else read from its file; null if none.

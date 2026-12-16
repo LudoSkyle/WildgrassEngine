@@ -10,6 +10,7 @@ const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Events := preload("res://tests/studio/events_test.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
+const Bytes := preload("res://tests/support/sound_bytes.gd")
 
 var _world: World
 var _data := ""
@@ -72,6 +73,20 @@ func test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_
 		_world.sandbox.root + "audio/ambience/wind.ogg"
 	)
 	assert_array(_importer.problems).is_empty()
+
+
+func test_a_map_s_music_holding_an_mp3_named_ogg_is_named_mp3() -> void:
+	Bytes.write(_world.sandbox.root + "audio/bgm/mining.ogg", Bytes.tagged_mp3())
+	_write_sounds(1, ["mining", 100, 100], ["", 100, 100])
+	_importer.audio_folder = _world.sandbox.root + "audio"
+	assert_array(_importer.write_sounds(["map001"])).is_equal(
+		[_world.sandbox.root + "audio/music/mining.mp3"]
+	)
+	var map := _world.import_map()
+	assert_that(map.music).is_equal(&"mining.mp3")
+	assert_str(_world.audio.path_of(&"music", map.music)).is_equal(
+		_world.sandbox.root + "audio/music/mining.mp3"
+	)
 
 
 func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is_silent() -> void:

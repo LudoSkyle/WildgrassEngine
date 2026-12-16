@@ -267,7 +267,10 @@ func write_bag_config() -> String:
 ## left out and said. A game with its own gets only the roles it lacks
 ## (feature 33's ball sounds) that have a file, nothing said, its own kept,
 ## a file it has already kept as it is, and its files an earlier import
-## left in MS ADPCM written again decoded. Returns its path, or "".
+## left in MS ADPCM written again decoded. Each file is named by its bytes'
+## format (`game_file`: an MP3 named `.ogg` is written `.mp3`); a role an
+## earlier import named as Studio's file is named so again. Returns its
+## path, or "".
 func write_audio_config() -> String:
 	var path := _paths.resolve(&"config", "audio.json")
 	var game := _Paths.new(false)
@@ -280,8 +283,8 @@ func write_audio_config() -> String:
 			if source.is_empty() or not _StudioSounds.is_played(source):
 				# Said only if the role is written.
 				return MISSING_SOUND + design_name + ("" if source.is_empty() else MISSING_FORMAT)
-			sources[source.get_file()] = source
-			return source.get_file()
+			sources[_StudioSounds.game_file(source)] = source
+			return _StudioSounds.game_file(source)
 	)
 	var given := {}
 	var sounds := found
@@ -297,8 +300,20 @@ func write_audio_config() -> String:
 			if not own.has(role):
 				sounds[role] = found[role]
 				continue
-			# Its own kept, but a copy left as Godot cannot read it written again.
+			# Its own kept, but named as its file's bytes where an earlier
+			# import named it as Studio's file (an MP3 named `.ogg`).
 			var name := str(found[role]["name"])
+			var mine: Dictionary = own[role] if own[role] is Dictionary else {}
+			if (
+				sources.has(name)
+				and str(mine.get("name", "")) == sources[name].get_file()
+				and name != sources[name].get_file()
+			):
+				# Its own config named again, its file written below.
+				mine["name"] = name
+				sounds[role] = mine
+				continue
+			# A copy left as Godot cannot read it written again.
 			var target := game.resolve(
 				&"audio", folders[SOUND_FOLDERS[str(found[role]["kind"])]] + "/" + name
 			)
@@ -530,7 +545,7 @@ func _species_with_files(id: StringName) -> WgSpecies:
 		for key: StringName in form.pictures.keys():
 			var source := str(form.pictures[key])
 			var target := (
-				game.resolve(&"audio", CRIES + source.get_file())
+				game.resolve(&"audio", CRIES + _StudioSounds.game_file(source))
 				if key == &"cry"
 				else game.resolve(&"graphics", source.trim_prefix(graphics))
 			)
@@ -562,9 +577,11 @@ func _trainer_with_files(id: StringName) -> WgTrainer:
 	for field: StringName in files:
 		var source := str(files[field])
 		if field in _StudioTrainers.MUSICS.values():
-			var target := game.resolve(&"audio", music_folder + "/" + source.get_file())
+			var target := game.resolve(
+				&"audio", music_folder + "/" + _StudioSounds.game_file(source)
+			)
 			if _copy(source, target):
-				trainer.set(field, StringName(source.get_file()))
+				trainer.set(field, StringName(target.get_file()))
 			continue
 		var picture := _into_graphics(source)
 		if not picture.is_empty():
@@ -626,10 +643,12 @@ func _world_map_with_picture(id: StringName) -> WgWorldMap:
 
 
 ## Copies `source` to `target`, unless it is there already the same; false
-## if `source` is not there.
+## if `source` is not there. A sound named by its bytes' format: its copy
+## under its own name removed (`drop_stale_copy`).
 func _copy(source: String, target: String) -> bool:
 	if not FileAccess.file_exists(source):
 		return false
+	_StudioSounds.drop_stale_copy(source, target)
 	if _StudioSounds.is_decoded(source):
 		var done := _StudioSounds.write(source, target)
 		if done == OK:
