@@ -164,6 +164,7 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"mental_herb": preload("res://addons/wildgrass/battle/items/mental_herb.gd"),
 	&"persim_berry": preload("res://addons/wildgrass/battle/items/cure_berry.gd"),
 	&"leppa_berry": preload("res://addons/wildgrass/battle/items/leppa_berry.gd"),
+	&"black_sludge": preload("res://addons/wildgrass/battle/items/black_sludge.gd"),
 }
 
 

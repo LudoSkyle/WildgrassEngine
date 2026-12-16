@@ -563,3 +563,35 @@ Pluck, the user's move it just used may be one missing some.
 
 Tests: `tests/battle/leppa_berry_test.gd::test_the_first_at_0_pp_else_the_fewest_of_those_missing_some_else_the_fewest`,
 `tests/battle/leppa_berry_test.gd::test_eaten_by_one_with_no_move_it_says_nothing`
+
+### HLD-052 Black Sludge gives a Poison type 1/16 of its HP back at the end of a turn, its banner first
+
+As the reference: its banner, then "{pokemon} had its HP restored.", at
+least 1 HP. At full HP or under Heal Block, nothing.
+
+- **Given** a Poison type at 1 HP holding Black Sludge, **when** a turn
+  ends, **then** its banner, its HP, then "had its HP restored.", 1/16
+  of its HP back.
+- **Given** the same at full HP, or under Heal Block, **when** a turn
+  ends, **then** nothing, not even "prevented from healing".
+
+Tests: `tests/battle/black_sludge_test.gd::test_a_poison_holder_gets_a_sixteenth_back_its_banner_then_its_words`,
+`tests/battle/black_sludge_test.gd::test_a_poison_holder_at_full_hp_or_under_heal_block_nothing`,
+`tests/battle/black_sludge_test.gd::test_at_least_one_hp_either_way`
+
+### HLD-053 Black Sludge takes 1/8 of its HP from any other holder at the end of a turn, unless Magic Guard
+
+As the reference: its HP, then "{pokemon} is hurt by its {item}!", at
+least 1 HP, before it may faint; no banner. The holder's types as they
+are now (a Poison type no more is hurt).
+
+- **Given** a Normal type holding Black Sludge, **when** a turn ends,
+  **then** 1/8 of its HP lost, then "is hurt by its Black Sludge!".
+- **Given** the same at 1 HP, **when** a turn ends, **then** it faints.
+- **Given** Magic Guard, **when** a turn ends, **then** nothing.
+
+Tests: `tests/battle/black_sludge_test.gd::test_another_holder_loses_an_eighth_its_words_no_banner`,
+`tests/battle/black_sludge_test.gd::test_its_words_name_the_item_and_may_knock_the_holder_out`,
+`tests/battle/black_sludge_test.gd::test_magic_guard_keeps_its_damage_off`,
+`tests/battle/black_sludge_test.gd::test_a_poison_type_no_more_is_hurt`,
+`tests/battle/black_sludge_test.gd::test_at_least_one_hp_either_way`
