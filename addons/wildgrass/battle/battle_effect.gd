@@ -89,6 +89,16 @@ func on_pre_drain(_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move
 	return 1.0
 
 
+## `user` is to get back `amount` HP drained from `target` (by a move, or
+## Leech Seed's end of turn), whether it can heal or not: `PREVENT` keeps
+## the heal off (Liquid Ooze), its words given. Asked of both's effects,
+## as the reference's `on_drain_prevention`.
+func on_drain_prevention(
+	_battle: WgBattle, _user: WgBattler, _target: WgBattler, _amount: int
+) -> StringName:
+	return &""
+
+
 ## `user` tries to use `move`: `PREVENT` stops it (its message given).
 ## Asked of the user's own effects only.
 func on_move_prevention_user(
