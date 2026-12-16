@@ -1215,6 +1215,15 @@ msgstr "Huh? {pokemon} stopped evolving!"
 msgid "wg.evolution.evolved"
 msgstr "Congratulations! Your {pokemon} evolved into {species}!"
 
+msgid "wg.hatching.oh"
+msgstr "Oh?"
+
+msgid "wg.hatching.hatched"
+msgstr "{pokemon} hatched from the Egg!"
+
+msgid "wg.hatching.nickname"
+msgstr "Would you like to give a nickname to the newly hatched {pokemon}?"
+
 msgid "wg.repel.linger"
 msgstr "Since a repellent's effects still linger, you can't use this now."
 

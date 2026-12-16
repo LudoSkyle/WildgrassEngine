@@ -559,7 +559,7 @@ func test_the_save_keeps_each_day_care_its_egg_and_the_steps() -> void:
 	assert_bool(_world.save.has_part(&"daycare")).is_true()
 
 
-func test_the_player_s_walk_counts_not_a_jump_a_script_nor_an_open_screen() -> void:
+func test_the_player_s_walk_counts_not_a_jump_a_slide_a_script_nor_an_open_screen() -> void:
 	var daycare := _daycare()
 	var raised := _world.make(&"mama", [&"tackle"], 10)
 	daycare.store(0, raised)
@@ -573,8 +573,11 @@ func test_the_player_s_walk_counts_not_a_jump_a_script_nor_an_open_screen() -> v
 	other.step(Vector2i.RIGHT)
 	other.advance(1.0)
 	assert_array([daycare.steps, raised.experience - before]).is_equal([1, 1])
+	# A jump ends no step: nothing; a slide raises them, uncounted.
 	player.jump_by(Vector2i.ZERO, 0.3)
 	player.advance(1.0)
+	assert_array([daycare.steps, raised.experience - before]).is_equal([1, 1])
+	_world.walkers.traveller_moved(player, false)
 	assert_array([daycare.steps, raised.experience - before]).is_equal([1, 2])
 	_world.walkers.traveller_moved(player, true)
 	assert_int(daycare.steps).is_equal(2)

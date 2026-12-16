@@ -24,6 +24,7 @@ const ROLES: Dictionary[String, String] = {
 	"level_up": "jingle",
 	"evolve": "music",
 	"evolved": "music",
+	"egg_move": "effect",
 	"battle_start": "effect",
 	"wild_battle": "music",
 	"wild_victory": "music",

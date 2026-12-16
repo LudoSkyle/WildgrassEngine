@@ -107,8 +107,8 @@ Wildgrass.species.register(species)
 | `growth_rate` | its experience curve: 0 fast, 1 normal, 2 slow, 3 parabolic, 4 erratic, 5 fluctuating (see [Make Pokémon grow](Make-Pokemon-grow)) | `0` |
 | `base_friendship` | its friendship when made, 0 to 255 | `0` |
 | `female_rate` | percent of females; `-1`: no gender, `0`: always male, `100`: always female | `50.0` |
-| `egg_groups`, `baby`, `baby_form` | breeding data, kept for your game; the engine does not breed yet | `[]`, `""`, `0` |
-| `hatch_steps` | an egg's steps to hatch, given to an egg made by a quest | `0` |
+| `egg_groups`, `baby`, `baby_form` | who it breeds with, and the species its eggs are (see [Run a day care](Run-a-day-care)) | `[]`, `""`, `0` |
+| `hatch_steps` | an egg's steps to hatch, given to an egg laid at a day care or made by a quest; each step walked counts one (see [Run a day care](Run-a-day-care#eggs-hatching)) | `0` |
 | `held_items` | `[{"item": "light_ball", "chance": 5}]`: what it holds when made, chance in percent | `[]` |
 | `abilities` | ability ids: the first, the second, then the hidden one (see [Add an ability](Add-an-ability)) | `[]` |
 | `evolutions` | `[{"species": "raichu", "form": 0, "conditions": [{"type": "stone", "value": "thunder_stone"}]}]` (see [Make Pokémon grow](Make-Pokemon-grow)) | `[]` |
