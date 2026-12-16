@@ -49,9 +49,9 @@ Disable, Heal Block, Substitute and Leech Seed are built (MOV-084 to
 MOV-089, BTL-135 to BTL-140). One pull request is left, Pay Day; it
 reads the doll.
 
-**Cursed Body, waiting on Ludovic:** the reference's acts only on a
-blow that made contact, the engine's on any blow (RCT-052), as the main
-games. It stays as it is until he chooses.
+**Cursed Body:** it acts on any blow, contact or not (RCT-052), as the
+main games, where the reference's acts only on a blow that made
+contact: the three wikis agree.
 
 **After a blow a doll took:** a drain gives HP, as the main games; no
 recoil, as the reference's, since only one of the three wikis says the

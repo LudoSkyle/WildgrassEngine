@@ -265,6 +265,21 @@ func test_cursed_body_disables_the_move_that_hit_three_times_in_ten() -> void:
 	assert_int(edges.size()).is_equal(2)
 
 
+func test_cursed_body_disables_a_move_that_made_no_contact_as_the_main_games() -> void:
+	var battle := _battle([_mon(&"", [&"water_gun"])], [_mon(&"", [&"splash"], &"cursed_body")])
+	var own := _own(battle)
+	var foe := _foe(battle)
+	assert_bool(BattleField.makes_contact(own, _move(&"water_gun"))).is_false()
+	var disabled := false
+	for turn in 60:
+		foe.hp = foe.max_hp
+		if "wg.battle.disabled" in _told(_turn(battle)):
+			disabled = true
+			break
+	assert_bool(disabled).is_true()
+	assert_str(own.effect(&"disable").get(&"move_id")).is_equal("water_gun")
+
+
 func test_cursed_body_draws_nothing_when_it_cannot_disable() -> void:
 	var battle := _battle([_mon(&"", [&"tackle"])], [_mon(&"", [&"splash"], &"cursed_body")])
 	var own := _own(battle)
