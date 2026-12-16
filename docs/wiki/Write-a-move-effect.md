@@ -172,6 +172,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `heal_block` | each target heals nothing for 5 turns and can't use its moves flagged `heal`; a second use renews the turns |
 | `leech_seed` | seeds each target, not a Grass type, one seeded already or one behind a doll; at each end of turn the seed drains 1/8 of its holder's max HP for the seeder, or the one on its place |
 | `attract` | its target, of the other gender and not in love already, falls in love with its user: half the time, it can't use a move aimed at it; over as the loved one leaves; a Destiny Knot gives the user the same love |
+| `taunt` | its target, not taunted already, can't use a status move for 3 turns, 4 if it acted already this turn |
 | `payday` | `basic`; once it hurt a target, its doll not taking the blow, a Pokémon of the player's party scatters its level × 5 in coins, paid as the battle ends: with a trainer's money, or picked up after a wild battle won, its foe fled or caught |
 | `substitute` | its user trades a quarter of its max HP for a doll taking the others' blows and keeping off their statuses, stat changes and item thefts; fails at a quarter of its HP or less, or with a doll already |
 | `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle); in a row, drawn as Protect |

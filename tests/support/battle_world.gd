@@ -575,10 +575,11 @@ func _ability_moves() -> void:
 	_move(&"sand_attack", &"ground", status, 0, lowering)
 	_move(&"wing_attack", &"flying", physical, 60, {"flags": [&"contact", &"protectable"]})
 	_move(&"soak", &"water", status, 0, {"effect": &"stat"})
-	for mental: StringName in [&"captivate", &"taunt", &"encore"]:
+	for mental: StringName in [&"captivate", &"encore"]:
 		_move(mental, &"normal", status, 0, {"effect": &"stat", "flags": [&"mental"]})
 	var loving := [&"mental", &"protectable", &"reflectable", &"bypasses_substitute"]
 	_move(&"attract", &"normal", status, 0, {"effect": &"attract", "flags": loving})
+	_move(&"taunt", &"dark", status, 0, {"effect": &"taunt", "flags": loving})
 	# Step 6d'.
 	var touching := {"flags": [&"contact", &"protectable"]}
 	_move(&"scratch", &"normal", physical, 40, touching)

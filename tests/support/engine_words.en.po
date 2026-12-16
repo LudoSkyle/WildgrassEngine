@@ -3309,6 +3309,33 @@ msgstr "The wild {pokemon} got over its infatuation."
 msgid "wg.battle.attract.over.foe"
 msgstr "The opposing {pokemon} got over its infatuation."
 
+msgid "wg.battle.taunt.fell"
+msgstr "{pokemon} fell for the taunt!"
+
+msgid "wg.battle.taunt.fell.wild"
+msgstr "The wild {pokemon} fell for the taunt!"
+
+msgid "wg.battle.taunt.fell.foe"
+msgstr "The opposing {pokemon} fell for the taunt!"
+
+msgid "wg.battle.taunt.refused"
+msgstr "{pokemon} can’t use {move} after the taunt!"
+
+msgid "wg.battle.taunt.refused.wild"
+msgstr "The wild {pokemon} can’t use {move} after the taunt!"
+
+msgid "wg.battle.taunt.refused.foe"
+msgstr "The opposing {pokemon} can’t use {move} after the taunt!"
+
+msgid "wg.battle.taunt.ended"
+msgstr "{pokemon}’s taunt wore off!"
+
+msgid "wg.battle.taunt.ended.wild"
+msgstr "The wild {pokemon}’s taunt wore off!"
+
+msgid "wg.battle.taunt.ended.foe"
+msgstr "The opposing {pokemon}’s taunt wore off!"
+
 msgid "wg.battle.substitute.took"
 msgstr "The substitute took damage for {pokemon}!"
 

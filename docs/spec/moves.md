@@ -824,6 +824,48 @@ Why: Better than the reference: the love ends as the loved one leaves or
 faints, as the main games; the reference's stays, keeping another's
 Attract off. Poképédia and the Pokémon fandom wiki say so.
 
+### MOV-093 Taunt keeps its target from its status moves for three of its turns
+
+"{pokemon} fell for the taunt!". It lasts 3 turns, counted at each end
+of turn; 4 when its target had acted already in the turn Taunt came, so
+it is held three of its own turns either way. As it ends, "{pokemon}'s
+taunt wore off!"; gone, unsaid, when its holder leaves. "It doesn't
+affect…" one taunted already, or one whose ability keeps it off
+(Oblivious, RCT-019). It goes past a doll.
+
+- **Given** a foe slower than Taunt's user, **when** Taunt hits it,
+  **then** it can't use Splash; at the third turn's end, "The wild …'s
+  taunt wore off!".
+- **Given** a foe faster than Taunt's user, **then** the taunt wears off
+  at the fourth turn's end.
+
+Tests: `tests/battle/taunt_test.gd::test_taunt_keeps_its_target_from_its_status_moves_three_turns`,
+`tests/battle/taunt_test.gd::test_on_one_that_acted_already_this_turn_it_lasts_a_turn_more_as_the_main_games`,
+`tests/battle/taunt_test.gd::test_one_taunted_already_or_behind_a_doll`,
+`tests/battle/taunt_test.gd::test_the_taunt_leaves_with_its_holder_unsaid`
+
+Why: Better than the reference: on one that acted already this turn it
+lasts a turn more, as the main games, so it keeps three of its own turns
+too; the reference's lasts 3 turns from the one it came in. Bulbapedia
+and the Pokémon fandom wiki say so; Poképédia says three turns, with no
+word of that turn.
+
+### MOV-094 A taunted Pokémon's status move is refused, or stopped if chosen before
+
+Chosen, "{pokemon} can't use {move} after the taunt!" and the choice is
+not taken; chosen before the taunt came, the same words and the move is
+not used. With only status moves left, it uses Struggle.
+
+- **Given** the player's Pokémon taunted, **when** Splash is chosen,
+  **then** "… can't use Splash after the taunt!" and no choice.
+- **Given** a foe that chose Splash, **when** Taunt hits it first,
+  **then** its Splash is stopped with the same words.
+
+Tests: `tests/battle/taunt_test.gd::test_a_status_move_chosen_is_refused_with_its_words`,
+`tests/battle/taunt_test.gd::test_a_status_move_chosen_before_the_taunt_is_stopped_with_its_words`,
+`tests/battle/taunt_test.gd::test_taunted_with_only_status_moves_it_struggles`,
+`tests/battle/taunt_test.gd::test_a_taunted_pokemon_s_damaging_move_goes_on`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails
