@@ -714,6 +714,51 @@ Tests: `tests/battle/procedure_substitute_test.gd::test_substitute_trades_a_quar
 `tests/battle/procedure_substitute_test.gd::test_substitute_fails_below_4_max_hp`,
 `tests/battle/procedure_substitute_test.gd::test_the_holder_s_own_move_shows_it_then_the_doll_and_leaving_ends_the_doll`
 
+### MOV-088 Leech Seed seeds its target, but not a Grass type, one seeded already, or one behind a doll
+
+"{pokemon} was seeded!". It doesn't affect a Grass type, a Pokémon
+seeded already, or one behind a doll (Substitute, MOV-087) its move meets:
+"It doesn't affect {pokemon}...". A user with Infiltrator seeds one
+behind a doll. The seed leaves with its holder.
+
+- **Given** a foe of the Grass type, **when** Leech Seed is used on it,
+  **then** "It doesn't affect the wild …...", and no seed.
+- **Given** a foe behind a doll, **when** a user with Infiltrator uses
+  Leech Seed on it, **then** "The wild … was seeded!".
+
+Tests: `tests/battle/leech_seed_test.gd::test_leech_seed_seeds_the_foe_then_drains_it_at_the_turn_s_end`,
+`tests/battle/leech_seed_test.gd::test_leech_seed_doesn_t_affect_a_grass_type_one_seeded_or_one_behind_a_doll`,
+`tests/battle/leech_seed_test.gd::test_an_infiltrator_s_leech_seed_seeds_one_behind_a_doll_as_the_main_games`,
+`tests/battle/leech_seed_test.gd::test_the_seed_leaves_with_its_holder`
+
+Why: Better than the reference: its Leech Seed never reaches a Pokémon
+behind a doll, Infiltrator or not, where the main games' Infiltrator
+goes through the doll.
+
+### MOV-089 A seed drains 1/8 of its holder's max HP at each end of turn, for its seeder or the one on its place
+
+At each end of turn, in its holder's own place among those on the field,
+"{pokemon}'s health is sapped by Leech Seed!", then its holder loses 1/8
+of its max HP, at least 1. Its seeder, still on the field, else the
+Pokémon on the seeder's place, gets back as much, even past what the
+holder had left; "{pokemon} had its energy drained!" only if it heals: a
+full HP bar or Heal Block says nothing. Nothing happens, unsaid, with
+Magic Guard or with no one alive on that place.
+
+- **Given** a seeded foe and the player's Pokémon at 1 HP, **when** the
+  turn ends, **then** "The wild …'s health is sapped by Leech Seed!", the
+  foe loses 1/8 of its max HP, the player's Pokémon gets as much, "The
+  wild … had its energy drained!".
+- **Given** the seeder switched out, **when** the turn ends, **then** the
+  Pokémon that came in gets the HP.
+
+Tests: `tests/battle/leech_seed_test.gd::test_leech_seed_seeds_the_foe_then_drains_it_at_the_turn_s_end`,
+`tests/battle/leech_seed_test.gd::test_a_full_or_heal_blocked_seeder_heals_nothing_unsaid_the_foe_still_drained`,
+`tests/battle/leech_seed_test.gd::test_the_seeder_gets_the_whole_part_past_what_the_seeded_had_left`,
+`tests/battle/leech_seed_test.gd::test_magic_guard_keeps_the_seeded_from_any_drain_unsaid`,
+`tests/battle/leech_seed_test.gd::test_the_one_on_the_seeder_s_place_gets_the_hp_once_it_left`,
+`tests/battle/leech_seed_test.gd::test_no_one_alive_on_the_seeder_s_place_drains_nothing`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

@@ -3243,6 +3243,24 @@ msgstr "The wild {pokemon} already has a substitute!"
 msgid "wg.battle.substitute.already.foe"
 msgstr "The opposing {pokemon} already has a substitute!"
 
+msgid "wg.battle.leech_seed.seeded"
+msgstr "{pokemon} was seeded!"
+
+msgid "wg.battle.leech_seed.seeded.wild"
+msgstr "The wild {pokemon} was seeded!"
+
+msgid "wg.battle.leech_seed.seeded.foe"
+msgstr "The opposing {pokemon} was seeded!"
+
+msgid "wg.battle.leech_seed.sapped"
+msgstr "{pokemon}’s health is sapped by Leech Seed!"
+
+msgid "wg.battle.leech_seed.sapped.wild"
+msgstr "The wild {pokemon}’s health is sapped by Leech Seed!"
+
+msgid "wg.battle.leech_seed.sapped.foe"
+msgstr "The opposing {pokemon}’s health is sapped by Leech Seed!"
+
 msgid "wg.battle.substitute.took"
 msgstr "The substitute took damage for {pokemon}!"
 

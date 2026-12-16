@@ -1,5 +1,7 @@
 ## Big Root (feature 33, step 6fc), as the reference's: a drain by one of
-## the holder's moves gives back × 1.3 (`on_pre_drain`).
+## the holder's moves gives back × 1.3 (`on_pre_drain`). A seed's drain to
+## the holder too (Leech Seed), as the main games: the seed passes its
+## move, where the reference's passes none.
 extends WgItemEffect
 
 ## The drain, times this.
