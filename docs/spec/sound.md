@@ -481,6 +481,8 @@ one with no name left out.
   rides' `bike` and `surf` (feature 36), and there is no `mach_bike`.
 - **Given** Studio's `megaEvolve`, **then** it is the battle's
   `mega_evolve` (feature 33).
+- **Given** Studio's `eggMove`, **then** it is the hatching's `egg_move`
+  effect (feature 26).
 - **Given** no sound design, **then** `dowsing` plays the reference's
   `audio/se/nintendo`; left out when that file is not found.
 
@@ -489,6 +491,7 @@ Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engin
 `tests/studio/surfing_test.gd::test_studio_s_ride_musics_are_the_rides_roles_the_mach_bike_s_the_bike_s`,
 `tests/studio/sounds_test.gd::test_a_berry_s_jingle_is_receive_berry_s_and_a_tm_s_the_reference_s_own_file`,
 `tests/studio/sounds_test.gd::test_the_mega_evolution_s_sound_is_the_mega_evolve_role`,
+`tests/studio/hatching_look_test.gd::test_studio_s_egg_sound_is_the_egg_move_role`,
 `tests/studio/sounds_test.gd::test_the_dowsing_machine_s_sound_is_the_reference_s_own_file`
 
 ### SND-036 A Studio sound is found whatever the case of its name
