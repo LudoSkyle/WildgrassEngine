@@ -1275,19 +1275,22 @@ Tests: `tests/party/daycare_test.gd::test_each_step_raises_them_one_point_a_leve
 
 ### PKM-111 A step walked counts; on each 256th, each move tries to lay
 
-Only the player's step walked counts: not a jump, nor a slide, nor one
-while a script runs or a screen is open; but every move of the player
+Only the player's step walked counts: not a slide, nor one while a script
+runs or a screen is open; but each of the player's steps and slides
 raises the Pokémon, and while the count stays on a 256th each tries to
-lay. A lone Pokémon, or a chance of 0, never lays.
+lay. A jump ends no step, as the reference's: it does nothing. A lone
+Pokémon, or a chance of 0, never lays.
 
 - **Given** 255 steps counted, **when** a jump, then a step, **then** 256
   and an egg.
 - **Given** the menu open, **when** the player moves, **then** the count
   stays, the Pokémon gain their point.
+- **Given** a Pokémon left, **when** the player jumps, **then** it gains
+  nothing; when the player slides, it gains its point.
 
 Tests: `tests/party/daycare_test.gd::test_a_counted_step_adds_up_and_each_move_on_a_256th_tries_to_lay`,
 `tests/party/daycare_test.gd::test_no_egg_in_a_thousand_tries_at_a_chance_of_0`,
-`tests/party/daycare_test.gd::test_the_player_s_walk_counts_not_a_jump_a_script_nor_an_open_screen`
+`tests/party/daycare_test.gd::test_the_player_s_walk_counts_not_a_jump_a_slide_a_script_nor_an_open_screen`
 
 ### PKM-112 The egg is the mother's baby at level 1, holding nothing, hatching in its steps
 
@@ -1391,3 +1394,81 @@ True in the party, the box's number in a box, false if none.
 
 Tests: `tests/studio/daycare_words_test.gd::test_two_left_fill_it_each_word_takes_one_back_to_the_party`,
 `tests/studio/daycare_words_test.gd::test_a_full_party_sends_it_to_a_box_its_number_given`
+
+## Eggs hatching
+
+How to use it: the wiki's [Run a day care](../wiki/Run-a-day-care.md#eggs-hatching).
+These choices were decided for the game.
+
+### PKM-120 Each step counted brings each egg of the party a step closer, two behind a lead with a hatching ability
+
+The steps counted as PKM-111 counts them: not a slide, a jump, one while a
+script runs or a screen is open. The lead's ability among the party
+config's `faster_hatching` (Magma Armor, Flame Body, Steam Engine) takes a
+second step, never below none; only the first of the party counts, as the
+reference's.
+
+- **Given** eggs 3 and 5 steps away, **when** a step is counted, **then**
+  2 and 4, the other Pokémon untouched; a step not counted, nothing.
+- **Given** a Flame Body lead, **when** a step is counted, **then** an egg
+  4 steps away is 2 away, one 1 step away hatches; Flame Body second, one
+  step.
+
+Tests: `tests/party/hatching_test.gd::test_a_counted_step_brings_each_egg_closer_not_the_others_nor_an_uncounted_one`,
+`tests/party/hatching_test.gd::test_a_lead_with_a_hatching_ability_counts_two_never_below_none`
+
+### PKM-121 An egg with no step left hatches the player's, counted by the Pokédex and the quests
+
+As the reference's: caught here and now by the player, in the zone the
+player is in, its ball and name kept; seen and caught in the Pokédex,
+defeated and caught once more; its friendship the party config's
+`hatched_friendship`, 120; the quests told `hatch_egg`. It is done on the
+step, so that a save after it keeps it; its screen waits.
+
+- **Given** an egg 1 step away, another trainer's, **when** a step is
+  counted, **then** it is no egg, the player's, friendship 120, Togepi
+  seen and caught, defeated 1, caught 1, `hatch_egg` told.
+
+Tests: `tests/party/hatching_test.gd::test_at_none_left_it_hatches_the_player_s_counted_and_waits_for_its_screen`
+
+### PKM-122 The hatching plays at the step's end: the Repel's words first, then each egg in turn, then a wild battle
+
+As the reference's. A jump ends no step: nothing hatches. The `hatching`
+screen unknown, nothing shows.
+
+- **Given** a Repel wearing off and an egg hatching on a step where a wild
+  Pokémon comes out, **when** the step ends, **then** the Repel's words,
+  the hatching, the battle.
+- **Given** two eggs hatched on one step, **when** the step ends, **then**
+  one hatching, then the other.
+
+Tests: `tests/party/hatching_test.gd::test_after_a_step_the_repel_s_words_then_the_hatching_then_the_battle`,
+`tests/party/hatching_test.gd::test_two_hatched_play_in_turn_no_nickname_on_no_nor_left_as_it_was`
+
+### PKM-123 The hatching screen says "Oh?", rocks, glows and shows the Pokémon, then asks for a nickname
+
+The `evolve` music plays, then `evolved` as it shows; the music before
+comes back as it closes. The `egg_move` sound at each of three swings. Its
+egg is its form's egg picture, else the game's. Keys do nothing while it
+plays. Yes opens the `naming` screen, 12 letters; a name left as it was
+names nothing.
+
+- **Given** Togepi hatched, **when** its screen plays and the player says
+  Yes and names it Spiky, **then** "Oh?", "Togepi hatched from the Egg!",
+  the question, then Spiky.
+
+Tests: `tests/party/hatching_test.gd::test_its_screen_says_plays_and_asks_a_nickname_given_on_yes`,
+`tests/party/hatching_test.gd::test_two_hatched_play_in_turn_no_nickname_on_no_nor_left_as_it_was`,
+`tests/party/hatching_test.gd::test_the_game_s_egg_picture_when_its_form_has_none`
+
+### PKM-124 The hatching screen draws as the reference's frames
+
+The egg rocks on its base 3 seconds, 10° each way; glows orange from
+frame 181 to 361 as the screen warms from 211 to 331; at 362 a white
+flash a third of a second and the Pokémon, white, its white going from
+392 to 432. With no Pokémon, it closes.
+
+- **Given** the screen, **when** drawn at 0.5 s, **then** the egg leans
+  10°; at 6.1 s, the Pokémon, the flash at 0.8.
+
+Tests: `tests/party/hatching_test.gd::test_its_animation_rocks_glows_warms_flashes_and_shows_it_whitened`

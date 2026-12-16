@@ -10,7 +10,7 @@ A Pokémon of the player is a `WgPokemon` resource: its species and form, level,
 - A Pokémon is **bound** to the game's data (its species, nature, moves) when made, received or loaded. Its stats, HP and moves need it bound.
 - `Wildgrass.party.receive()` is the way to give one: the party if it has room, else a box (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)). Received, it is seen and caught in the Pokédex, unless it is an egg.
 - The party, the boxes and the level limit are saved with the game (parts `party`, `boxes`, `pokemon`); each Pokémon as plain data.
-- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Eggs do not hatch yet.
+- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Each step the player walks brings it a step closer; at none it hatches (see [Run a day care](Run-a-day-care#eggs-hatching)).
 
 ## Where things go
 
@@ -166,6 +166,8 @@ Signal `changed`: a Pokémon came, left or moved. The save screen's cards get ea
 | `chosen_value` | story value that gets the index of the Pokémon chosen on the party screen, -1 if none | `"party_chosen"` |
 | `actions` | input actions of the party screen's keys `move` and `move_item`; empty: none | `""` each |
 | `hold_pockets` | the bag's pockets shown to choose an item to hold; empty: all | `[]` |
+| `faster_hatching` | the lead's abilities that bring eggs two steps closer at each step | `["magma_armor", "flame_body", "steam_engine"]` |
+| `hatched_friendship` | the friendship of a Pokémon just hatched | `120` |
 | `kept_moves`, `everstone`, `evolutions_of`, `evolution_checks`, `left_behind` | growing and evolving: see [Make Pokémon grow](Make-Pokemon-grow) | |
 
 ## See also

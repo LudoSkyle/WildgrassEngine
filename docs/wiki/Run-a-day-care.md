@@ -6,8 +6,8 @@ This page covers the day care: Pokémon left to grow as the player walks, the eg
 
 `Wildgrass.daycare` (a `WgDaycareService`) holds day cares by number, two Pokémon in each. A day care never used is empty, with no chance of an egg.
 
-- **Each move of the player** gives every Pokémon left one experience point. A level reached teaches its moves without a word (over four, the first is forgotten); none past the level limit.
-- **A step walked counts**: not a jump nor a slide, nor one while a script runs or a screen is open. Every 256 counted steps, two that can breed try to lay, at their chance; while the count stays on a 256th, each move tries again.
+- **Each step or slide of the player** (not a jump) gives every Pokémon left one experience point. A level reached teaches its moves without a word (over four, the first is forgotten); none past the level limit.
+- **A step walked counts**: not a jump nor a slide, nor one while a script runs or a screen is open. Every 256 counted steps, two that can breed try to lay, at their chance; while the count stays on a 256th, each step or slide tries again.
 - **The chance**, in 100: one species, 70 of two original trainers, 50 of one; two species, 50 and 20. With the Oval Charm in the bag: 88, 80, 80, 40. Ditto counts as another species.
 - **Who breeds**: a male and a female sharing an egg group, or Ditto with any Pokémon that breeds. Two of one gender, one of no gender without Ditto, two Dittos, the group that never breeds (Undiscovered), Manaphy and Phione but with Ditto: no egg.
 - **The egg** is made as it is laid, from the parents then: the mother's baby (Ditto's partner is the mother) at level 1, holding nothing, its steps to hatch its species'. It waits to be taken, even after a parent left.
@@ -21,7 +21,16 @@ This page covers the day care: Pokémon left to grow as the player walks, the eg
 - **Taking one back** costs 100 by level gained there, plus 100. The other moves up.
 - The day cares and the steps are saved with the game (part `daycare`).
 
-Eggs do not hatch yet.
+## Eggs hatching
+
+Each egg of the party hatches by itself as the player walks, whether laid at a day care or given another way.
+
+- **Each step counted** (as above: walked, no script running, no screen open) brings each egg of the party a step closer (`steps_left`). With a lead whose ability is in the party config's `faster_hatching` (Magma Armor, Flame Body, Steam Engine), two steps; only the first of the party counts.
+- **At none left**, it hatches on that step: the player's, caught there and then, its ball and name kept; seen and caught in the Pokédex, defeated and caught once more; its friendship the party config's `hatched_friendship` (120); the quests told `hatch_egg`.
+- **Its screen plays at the end of the step**: after the Repel's words if it wore off, before a wild battle; two eggs hatched together play in turn. A step that goes through a door or sets off an event plays it at the end of the next step.
+- **The `hatching` screen** (`WgHatchingScreen`): "Oh?" (`wg.hatching.oh`) over the egg, which rocks three times (sound `egg_move`), glows and warms the screen; a white flash and the Pokémon, whitened, then its colours; "{pokemon} hatched from the Egg!" (`wg.hatching.hatched`) and whether to give it a nickname (`wg.hatching.nickname`), on the `naming` screen. The music `evolve`, then `evolved`; the music before comes back. Replace it as any screen (see [Replace a screen](Replace-a-screen)).
+
+`Wildgrass.party.egg_step(counted)` counts a step (the walkers call it); `has_hatched()` tells an egg hatched waits for its screen; `await play_hatched()` plays them.
 
 ## Where things go
 
@@ -69,7 +78,7 @@ Eggs do not hatch yet.
 | `is_full(id)`, `is_empty(id)` | two left; none |
 | `has_egg(id)`, `take_egg(id)` | an egg waits; takes it, null if none |
 | `egg_rate(id)` | the chance in 100 of an egg at each try |
-| `step(counted)` | one move of the player: the walkers call it; `counted`, a step walked |
+| `step(counted)` | one step or slide of the player: the walkers call it; `counted`, a step walked |
 | `steps` | the steps counted |
 
 | Property | Meaning | Default |

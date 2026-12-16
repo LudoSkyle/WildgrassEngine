@@ -35,6 +35,12 @@ extends WgConfig
 ## copy of it but its name, held item, status and ribbons, in that item.
 ## Nincada's Shedinja, as the main games' and the reference's.
 @export var left_behind: Dictionary = {"ninjask": {"species": "shedinja", "item": "poke_ball"}}
+## The abilities of the party's first Pokémon that make its eggs hatch
+## twice as fast, as the reference's: Magma Armor, Flame Body, Steam
+## Engine.
+@export var faster_hatching: Array[String] = ["magma_armor", "flame_body", "steam_engine"]
+## A Pokémon's friendship as it hatches: the reference's 120.
+@export var hatched_friendship := 120
 
 
 func _validate() -> PackedStringArray:
