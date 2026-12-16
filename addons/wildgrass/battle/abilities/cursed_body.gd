@@ -1,8 +1,9 @@
 ## Cursed Body (feature 33, step 6f), as the reference's but on any move,
-## as the games: a move of another that hit the holder, the holder still
-## standing, its user standing and without a move disabled, 3 times in 10:
-## the holder's banner, that move disabled for 4 turns (Disable's effect)
-## and "{pokemon}'s {move} was disabled!" (19:592-594). Not Struggle.
+## contact or not, as the main games: a move of another that hit the
+## holder, the holder still standing, its user standing and without a
+## move disabled, 3 times in 10: the holder's banner, that move disabled
+## for 4 turns (Disable's effect) and "{pokemon}'s {move} was disabled!"
+## (19:592-594). Not Struggle.
 extends WgAbilityEffect
 
 const _Disable := preload("res://addons/wildgrass/battle/effects/disable.gd")

@@ -536,15 +536,23 @@ Tests: `tests/battle/abilities_after_blow_test.gd::test_moxie_gains_attack_makin
 
 ### RCT-052 Cursed Body disables the move that hit its Pokémon three times in ten
 
-Its banner and "…'s Tackle was disabled!". Nothing drawn when it can't
-disable: its own move, Struggle, a move already disabled, a user
-knocked out.
+Its banner and "…'s Tackle was disabled!". Any move that hit, whether it
+made contact or not. Nothing drawn when it can't disable: its own move,
+Struggle, a move already disabled, a user knocked out.
 
 - **Given** Cursed Body, **when** Tackle hits it on a draw under 30,
   **then** Tackle is disabled.
+- **Given** Cursed Body, **when** Water Gun, no contact, hits it,
+  **then** Water Gun can be disabled.
 
 Tests: `tests/battle/held_items_choice_test.gd::test_cursed_body_disables_the_move_that_hit_three_times_in_ten`,
-`tests/battle/held_items_choice_test.gd::test_cursed_body_draws_nothing_when_it_cannot_disable`
+`tests/battle/held_items_choice_test.gd::test_cursed_body_draws_nothing_when_it_cannot_disable`,
+`tests/battle/held_items_choice_test.gd::test_cursed_body_disables_a_move_that_made_no_contact_as_the_main_games`
+
+Why: Better than the reference: it disables a move that made no contact
+too, as the main games; the reference's acts only on a move that made
+contact. Bulbapedia, Poképédia and the Pokémon fandom wiki all say any
+damaging move.
 
 ## Items taken or kept
 
