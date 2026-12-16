@@ -61,12 +61,17 @@ static func prepare(services: WgServices) -> void:
 	_Look.image(look, look.skins_folder, "_colors")
 
 
-## Font 0 as the reference makes it bold: each letter a pixel wider; made
-## once for the look.
-static func bold_font(look: WgStudioLookConfig) -> Font:
+## Font `font_id` (0 unless said) at `size` (its own unless said) as the
+## reference makes it bold: each letter a pixel wider; made once for the
+## look.
+static func bold_font(look: WgStudioLookConfig, font_id := "0", size := 0) -> Font:
 	var key := "pokedex bold font " + look.fonts_folder
+	if font_id != "0" or size > 0:
+		key += " %s %d" % [font_id, size]
 	if not look.built.has(key):
-		var plain := _Look.font(look, "0")
+		var plain := _Look.font_at(
+			look, font_id, size if size > 0 else _Look.font_size(look, font_id)
+		)
 		var made: FontVariation = null
 		if plain != null:
 			made = FontVariation.new()
@@ -84,9 +89,11 @@ static func types_sheet(look: WgStudioLookConfig, language: String) -> Texture2D
 
 
 ## How wide the reference makes `text` in bold: from its first letter's ink
-## to its last's, each letter a pixel wider, the last one's ink too.
-static func bold_width(look: WgStudioLookConfig, text: String) -> int:
-	return _Text.width_of(look, text) + text.length()
+## to its last's, each letter a pixel wider, the last one's ink too; in font
+## `font_id` at `size` (its own unless said).
+static func bold_width(look: WgStudioLookConfig, text: String, font_id := "0", size := 0) -> int:
+	var used := size if size > 0 else _Look.font_size(look, font_id)
+	return _Text.ink_width(_Look.font_at(look, font_id, used), used, text) + text.length()
 
 
 ## The face panel on `parent`: `pokedex/winsprite`, the picture, the name
@@ -124,10 +131,11 @@ static func show_face(
 	set_bold(face.get_node(^"Name") as Control, written, look)
 
 
-## A bold text in Studio's color 10, in a box at `at` `width` wide and
-## `height` high (`centred` in it, at its end if `right`, else at its
-## start), as the reference writes it: each copy a `Label`, the shadow's
-## first, then the ink's.
+## A bold text in Studio's color `color` (10 unless said), in a box at `at`
+## `width` wide and `height` high (`centred` in it, at its end if `right`,
+## else at its start), as the reference writes it: each copy a `Label`, the
+## shadow's first, then the ink's; in font `font_id` at `size` (its own
+## unless said).
 static func add_bold(
 	frame: _Frame,
 	parent: Control,
@@ -135,7 +143,10 @@ static func add_bold(
 	width: int,
 	height: int,
 	centred := false,
-	right := false
+	right := false,
+	color := WORDS_COLOR,
+	font_id := "0",
+	size := 0
 ) -> Control:
 	var look := frame.look
 	var group := Control.new()
@@ -143,13 +154,16 @@ static func add_bold(
 	group.set_meta(&"box", Rect2(at, Vector2(width, height)))
 	group.set_meta(&"centred", centred)
 	group.set_meta(&"right", right)
+	group.set_meta(&"font", font_id)
 	parent.add_child(group)
-	var font := bold_font(look)
-	var size := _Look.font_size(look, "0")
-	var plain := _Look.font(look, "0")
+	if size <= 0:
+		size = _Look.font_size(look, font_id)
+	var font := bold_font(look, font_id, size)
+	group.set_meta(&"size", size)
+	var plain := _Look.font_at(look, font_id, size)
 	var ascent := roundi(plain.get_ascent(size)) if plain != null else size
 	group.position = Vector2(at.x, _Frame.text_top(at.y, height, size, ascent))
-	var pair := frame.color_pair(WORDS_COLOR)
+	var pair := frame.color_pair(color)
 	var offsets: Array[Vector2i] = BOLD_SHADOW + BOLD_INK
 	for place in offsets.size():
 		var offset: Vector2i = offsets[place]
@@ -172,9 +186,12 @@ static func add_bold(
 ## Writes `text` in bold text `group` of `look`, placed in its box.
 static func set_bold(group: Control, text: String, look: WgStudioLookConfig) -> void:
 	var box: Rect2 = group.get_meta(&"box")
+	var width := bold_width(
+		look, text, str(group.get_meta(&"font", "0")), int(group.get_meta(&"size", 0))
+	)
 	if group.get_meta(&"centred", false):
-		group.position.x = _Text.centred_x(box.position.x, int(box.size.x), bold_width(look, text))
+		group.position.x = _Text.centred_x(box.position.x, int(box.size.x), width)
 	elif group.get_meta(&"right", false):
-		group.position.x = box.position.x + box.size.x - bold_width(look, text)
+		group.position.x = box.position.x + box.size.x - width
 	for copy: Node in group.get_children():
 		(copy as Label).text = text

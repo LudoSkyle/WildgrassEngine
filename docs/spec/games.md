@@ -387,3 +387,21 @@ card turned up loses its marks; one face up takes none.
 
 Tests: `tests/games/voltorb_flip_screen_test.gd::test_the_memo_marks_cards_face_down_its_last_row_puts_it_away`,
 `tests/games/voltorb_flip_screen_test.gd::test_the_memo_marks_no_card_face_up_and_cancel_asks_to_quit_while_marking`
+
+### GAM-028 The screen shows as it stands before each question, the veil over the board as it asks to play
+
+- **Given** a round ended, **when** the game asks to play again, **then**
+  the veil is shown while the question is.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_board_lies_under_it_all_the_veil_over_it_all_while_asking_to_play`
+
+### GAM-029 Once a message ends, the directions are held as they stand
+
+As the reference reads them each frame: one pressed during the message
+and still held moves the cursor; one let go is no longer held.
+
+- **Given** right pressed while the game asks to quit, **when** No is
+  chosen, **then** the cursor moves right that frame.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_a_direction_held_when_a_message_ends_moves_the_cursor_as_the_reference_reads_it`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_direction_let_go_during_a_message_is_no_longer_held`

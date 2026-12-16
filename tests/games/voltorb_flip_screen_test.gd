@@ -68,6 +68,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Input.action_release("ui_right")
 	_world.root.free()
 	_world.cleanup()
 
@@ -676,6 +677,19 @@ func test_a_direction_let_go_during_a_message_is_no_longer_held() -> void:
 	_frames(screen, 30)
 	assert_object(screen.cursor).is_equal(at)
 	assert_int(screen.step).is_equal(STEP.PLAY)
+
+
+func test_a_direction_held_when_a_message_ends_moves_the_cursor_as_the_reference_reads_it() -> void:
+	var screen := await _playing()
+	_world.press("ui_cancel")
+	_frames(screen, 2)
+	_world.write()
+	Input.action_press("ui_right")
+	_world.press("ui_cancel")
+	await get_tree().process_frame
+	Input.action_release("ui_right")
+	assert_int(screen.step).is_equal(STEP.PLAY)
+	assert_object(screen.cursor).is_equal(Vector2i(1, 0))
 
 
 func test_play_deals_the_level_s_board() -> void:
