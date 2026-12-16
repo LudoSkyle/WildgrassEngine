@@ -3,7 +3,7 @@
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
 saving and loading, naming, the growing screens, the shop, the battle's
-box, bars, buttons, moves and targets, and how long Studio's
+box, bars, buttons, moves and targets, the move reminder, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
 [Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
@@ -18,7 +18,7 @@ fonts, windowskins and the message box are on the Studio look's page.
 
 The bag, the move to forget, naming, the options, the party, the
 Pokédex's list, saving, loading, the summary, the trainer card, the shop,
-the shortcuts, the town map and the battle: 16. Not the level-up window,
+the shortcuts, the town map, the move reminder and the battle: 16. Not the level-up window,
 the Pokédex's entry, the evolution, nor the menu, which slides; nor the
 world map from the Pokédex (SSC-133), nor the mining game, behind its own
 curtain (SSC-140).
@@ -834,6 +834,117 @@ Tests: `tests/studio/growing_look_test.gd::test_studio_s_screen_where_the_refere
   own; a picture missing from the battle backgrounds, none.
 
 Tests: `tests/studio/growing_look_test.gd::test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own`
+
+## The move reminder
+
+### SSC-150 The reminder lies over the drifting background, `summary/remind` at its corner, and comes in 16 ticks
+
+- **Given** the reminder, **when** it opens, **then** the background, then
+  `summary/remind` at (0, 0), the rows, the keys and the bottom line over
+  them; it crossfades in 16 ticks.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_picture_lies_over_the_background_under_the_top_and_the_keys`
+
+### SSC-151 Its keys are select, next, previous and quit, on confirm, down, up and cancel
+
+`wg.summary.button_select`, `wg.summary.button_next`,
+`wg.reminder.button_previous` and `wg.summary.button_quit`, each beside
+its key's cell of `pokedex/key_short`.
+
+- **Given** the reminder, **when** it opens, **then** ": select", ": next",
+  ": previous", ": quit"; the cells of confirm, down, up and cancel.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_keys_are_select_next_previous_and_quit_on_confirm_down_up_cancel`
+
+Why: Better than the reference: down says ": next", where the
+reference's says the summary's ": moves"; up says a key, where the
+reference's writes ": previous" in English in every language.
+
+### SSC-152 The top shows the Pokémon's name, gender, level and icon where the reference does, its icon's drawings going round
+
+The name at (11, 8) in colour 9, the gender's mark 13 + its width from
+the left at y 10; the level's word at (11, 22) in colour 9, the level
+3 past it in colour 11; the icon's middle at (94, 20), each drawing for
+the party's time; asleep or fainted, still.
+
+- **Given** a female Pichu at level 12, **when** its reminder opens,
+  **then** its name, the sheet's third mark beside it, "12" past the
+  level's word, the icon's first drawing; a sixth of a second later its
+  second; asleep, the first still.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_top_shows_its_name_gender_level_and_icon_as_the_reference`,
+`tests/studio/move_reminder_look_test.gd::test_an_asleep_pokemon_s_icon_stands_still`
+
+### SSC-153 The stats stand on the summary's grid, the nature's raised one in colour 22, its lowered one in 23
+
+The nature's line, then HP, Attack and Defense down the first column,
+Special Attack, Special Defense and Speed down the second; each value
+right-aligned in colour 1, HP's "HP / max"; HP's word never coloured.
+
+- **Given** a Lonely Pichu, **when** its reminder opens, **then** Attack's
+  word in colour 22, Defense's in 23, HP's and Speed's in 0.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_stats_on_the_reference_s_grid_the_nature_s_coloured_hp_never`
+
+### SSC-154 Five rows of moves, 32 apart from (12, 42): the selector, type, name and PP
+
+Each row: `summary/remind_selector` at (-2, 0) under the cursor; the
+type's cell at (0, 17); the name at (2, 0); the PP word at (34, 16) and
+the move's PP centred by its ink in 60 from 34, in colour 1.
+
+- **Given** five moves to remind, **when** the reminder opens, **then** five
+  rows, the first selected, Growl's PP "11".
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_five_rows_32_apart_from_12_42_each_its_selector_type_name_and_pp`
+
+### SSC-155 The move under the cursor shows its details on the summary's grid, 71 lower
+
+Its type and category at (175, 92) and (175, 108), its power and
+accuracy right-aligned (the "none" word for 0), its description from
+(114, 122); with no move, the words alone.
+
+- **Given** Cut under the cursor, **then** "40", "90" and its words;
+  **when** down is pressed, **then** Growl: "none" twice, a status move's
+  category.
+- **Given** no move to remind, **then** no row, no detail, the words.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_move_under_the_cursor_shows_its_details_71_lower_than_the_summary_s`,
+`tests/studio/move_reminder_look_test.gd::test_with_no_move_to_remind_nothing_shows_but_the_words`
+
+### SSC-156 The list follows the cursor in its middle, but at its ends; with five moves or fewer it stands still
+
+- **Given** six moves, **when** down is pressed three times, **then** the
+  list one down, the cursor on its third row; twice more, its last row;
+  once more, the first move on the first row; up, the last again.
+- **Given** five moves, **when** down is pressed four times, **then** the
+  list never moves.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_six_moves_the_list_follows_the_cursor_in_its_middle_but_at_its_ends`,
+`tests/studio/move_reminder_look_test.gd::test_five_moves_the_list_stands_still`
+
+### SSC-157 Left alone, it asks on the bottom line, the three first keys hidden; a key or the mouse moving takes it away
+
+- **Given** the reminder, **when** 3 seconds pass, **then** nothing; past
+  them, "Which move should Pichu learn?" on `team/win_txt` at (0, 217),
+  quit's key alone; **when** down is pressed, or the mouse moves, **then**
+  it goes, the keys back.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_left_alone_it_asks_on_the_bottom_line_the_three_first_keys_hidden`
+
+### SSC-158 A key button clicked shows pressed; released on it, it does its key's action
+
+- **Given** the reminder, **when** next is clicked, **then** it shows
+  pressed, then the cursor on the second move; previous twice, round to
+  the last, the list following; released off the key, nothing; quit
+  closes; select teaches the move under the cursor, the keys doing
+  nothing meanwhile.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_a_key_clicked_shows_pressed_released_on_it_does_its_key_s_action`,
+`tests/studio/move_reminder_look_test.gd::test_confirm_clicked_teaches_the_move_under_the_cursor`
+
+Why: Better than the reference: a click on next or previous moves the
+cursor the key would; the reference's moves the list's alone, so a
+later select teaches another move than the one shown.
 
 ## The field move bar
 

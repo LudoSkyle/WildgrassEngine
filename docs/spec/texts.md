@@ -1210,3 +1210,4 @@ project does).
 | `wg.summary.button_contest` | : contest | `9000:169` |
 | `wg.summary.button_ribbons` | : ribbons | `9000:170` |
 | `wg.summary.button_title` | : title | `9000:171` |
+| `wg.reminder.button_previous` | : previous | — |

@@ -253,6 +253,7 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 	for script: GDScript in [
 		WgStudioBagScreen,
 		WgStudioMoveTeachingScreen,
+		WgStudioMoveReminderScreen,
 		WgStudioNamingScreen,
 		WgStudioOptionsScreen,
 		WgStudioPartyScreen,
@@ -280,6 +281,7 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 		made.free()
 	assert_array(crossfades).is_equal(
 		[
+			16.0,
 			16.0,
 			16.0,
 			16.0,

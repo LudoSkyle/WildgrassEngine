@@ -9,7 +9,7 @@ The engine's screens are plain and replaceable ([Replace a screen](Replace-a-scr
 - A screen is used once its setting *wildgrass/screens/<id>* names its scene. Nothing changes until you set it; you may set some and not others.
 - They are drawn with the **`look` config** (a `WgStudioLookConfig`): Studio's fonts, its windowskins cut in nine, and the pictures of `graphics/interface/`. The maps import writes it and copies the files; a Studio project read in place gets it from its `Data/` folder.
 - Every font and picture is read once, then kept for the game.
-- Studio's screens come and go as Studio's do: the party, bag, summary, Pokédex list, options, save, load, naming, trainer card, shortcuts, move-teaching, shop, quest book, town map and battle screens crossfade over 16 ticks from what was shown; back to the menu, 8 ticks; the menu slides instead.
+- Studio's screens come and go as Studio's do: the party, bag, summary, Pokédex list, options, save, load, naming, trainer card, shortcuts, move-teaching, move reminder, shop, quest book, town map and battle screens crossfade over 16 ticks from what was shown; back to the menu, 8 ticks; the menu slides instead.
 - Their words are the engine's keys (`wg.bag.key_quit`…): each scene names them in the Inspector, under *Texts*.
 
 ## Where things go
@@ -55,6 +55,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `pokedex_entry` | `studio_pokedex_entry_screen` | `WgStudioPokedexEntryScreen` | a species' entry |
 | `level_up` | `studio_level_up_screen` | `WgStudioLevelUpScreen` | the stats' window, 140 × 180, on the right |
 | `move_teaching` | `studio_move_teaching_screen` | `WgStudioMoveTeachingScreen` | the move to forget, over the blurred map |
+| `move_reminder` | `studio_move_reminder_screen` | `WgStudioMoveReminderScreen` | the move reminder: the Pokémon's name, gender, level, icon and stats (the nature's in colours 22 and 23), five rows of moves following the cursor, the move's details; left alone, its question on the bottom line; each key button clickable |
 | `evolution` | `studio_evolution_screen` | `WgStudioEvolutionScreen` | the front pictures over a battle background chosen by the system tag under the player |
 | `field_move` | `studio_field_move_screen` | `WgStudioFieldMoveScreen` | the field move bar: five bands, the player handing its Pokémon over (its look's `pokecenter` sheet), the strobes, the front picture crossing ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `graveyard` | `studio_graveyard_screen` | `WgStudioGraveyardScreen` | the Nuzlocke mode's graveyard: the Hall of Fame's black background and text window, the words in font 0, white with no shadow ([Tune battles](Tune-battles#the-nuzlocke-mode)) |
@@ -83,6 +84,7 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 | `WgStudioBoxesScreen` | `key_select_text`, `key_quit_text`, `key_details_text`, `key_swap_text`, `key_previous_text`, `key_next_text`, `key_clear_text`, `key_options_text`, `key_cancel_text`, `key_move_text` (`wg.pc.key_…`) |
 | `WgStudioBoxDetails` | `no_item_text` (`wg.summary.no_item`) |
 | `WgStudioSummaryScreen` | `button_next_text`, `button_memo_text`, `button_stats_text`, `button_moves_text`, `button_quit_text`, `button_select_text`, `button_switch_text`, `button_confirm_text`, `button_cancel_text`, `button_contest_text`, `button_ribbons_text`, `button_title_text` (`wg.summary.button_…`) |
+| `WgStudioMoveReminderScreen` | `button_select_text`, `button_next_text`, `button_quit_text` (`wg.summary.button_…`), `button_previous_text` (`wg.reminder.button_previous`), `nature_text`, `stat_texts` (`wg.summary.…`); the rest the engine's reminder's |
 | `WgStudioPokedexScreen` | `button_infos_text`, `button_list_text`, `button_quit_text`, `seen_text`, `caught_text` |
 | `WgStudioPokedexEntryScreen` | `number_word` (`wg.pokedex.number`), `button_habitat_text`, `button_forms_text`, `button_cry_text`, `button_back_text` |
 | `WgStudioOptionsScreen` | `key_quit_text` (`wg.options.key_quit`) |
