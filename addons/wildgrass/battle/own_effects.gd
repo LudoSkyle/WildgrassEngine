@@ -80,6 +80,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"levitate": preload("res://addons/wildgrass/battle/abilities/levitate.gd"),
 	&"sturdy": preload("res://addons/wildgrass/battle/abilities/sturdy.gd"),
 	&"oblivious": preload("res://addons/wildgrass/battle/abilities/oblivious.gd"),
+	&"aroma_veil": preload("res://addons/wildgrass/battle/abilities/aroma_veil.gd"),
 	&"water_veil": preload("res://addons/wildgrass/battle/abilities/water_veil.gd"),
 	&"storm_drain": _SapSipper,
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),

@@ -239,6 +239,50 @@ taunt, as the main games; the reference's cures the whole mental list,
 Aroma Veil's, so it would end a Disable at once that RCT-019 lets
 through. Bulbapedia says it cures a love and a taunt.
 
+### RCT-067 Aroma Veil keeps a mental effect's move off its holder and its allies
+
+Attract, Encore, Taunt, Torment (Studio's mental moves), Disable and Heal
+Block, aimed at the holder or one of its allies: the holder's banner and
+"It doesn't affect …"; not against a mold breaker. Not a move giving
+nothing mental, nor a foe's Pokémon beside a veil on the other side.
+
+- **Given** a foe with Aroma Veil, **when** Taunt, Disable, Encore or
+  Attract is aimed at it, **then** its banner, "It doesn't affect …", no
+  effect.
+- **Given** a foe with Aroma Veil and its ally, **when** Taunt is aimed at
+  the ally and Heal Block at both, **then** three banners, none taunted
+  nor blocked.
+- **Given** Aroma Veil, **when** Growl, or a mold breaker's Taunt, is
+  aimed at it, **then** it works.
+
+Tests: `tests/battle/aroma_veil_test.gd::test_a_taunt_doesn_t_affect_its_holder_its_banner_then_no_effect`,
+`tests/battle/aroma_veil_test.gd::test_disable_doesn_t_affect_its_holder_as_the_main_games`,
+`tests/battle/aroma_veil_test.gd::test_encore_studio_s_mental_flag_doesn_t_affect_its_holder`,
+`tests/battle/aroma_veil_test.gd::test_attract_doesn_t_affect_its_holder`,
+`tests/battle/aroma_veil_test.gd::test_its_allies_are_kept_off_too_heal_block_as_well_as_the_main_games`,
+`tests/battle/aroma_veil_test.gd::test_a_foe_s_ally_without_it_is_not_kept_off`,
+`tests/battle/aroma_veil_test.gd::test_a_move_giving_nothing_mental_still_affects_it`,
+`tests/battle/aroma_veil_test.gd::test_a_mold_breaker_s_taunt_goes_through`
+
+Why: Better than the reference: it keeps them off its allies too, and
+Disable and Heal Block as well, as the main games; the reference's keeps
+off its holder only, and only the moves Studio flags as mental. All three
+wikis say its allies; Bulbapedia and Poképédia say Disable and Heal Block.
+
+### RCT-068 Cursed Body disables nothing on a Pokémon under an Aroma Veil
+
+Its own or an ally's: nothing said, nothing drawn. Beside another
+ability, it disables as before.
+
+- **Given** a user with Aroma Veil, or beside one, **when** its move hits
+  a Cursed Body, **then** nothing, however many times.
+
+Tests: `tests/battle/aroma_veil_test.gd::test_cursed_body_disables_nothing_under_a_veil_its_own_or_an_ally_s`,
+`tests/battle/aroma_veil_test.gd::test_cursed_body_still_disables_beside_another_ability`
+
+Why: Better than the reference: Bulbapedia and Poképédia say Aroma Veil
+keeps Cursed Body off; the reference's lets it disable.
+
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 
 Its banner only; not against a mold breaker.

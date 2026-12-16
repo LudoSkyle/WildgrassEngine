@@ -1,7 +1,10 @@
 ## The mental effects (design 39, batch 2), as the reference's list:
 ## Attract's love, Encore, Taunt, Torment, Heal Block and Disable. Mental
-## Herb cures them; Oblivious cures those it keeps off.
+## Herb cures them; Oblivious cures those it keeps off; Aroma Veil keeps
+## them off its holder and its allies.
 extends RefCounted
+
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 const EFFECTS: Array[StringName] = [
 	&"attract", &"encore", &"taunt", &"torment", &"heal_block", &"disable"
@@ -24,3 +27,19 @@ static func cure(battle: WgBattle, battler: WgBattler, names: Array[StringName])
 		effect.kill()
 		battler.effects.erase(effect)
 		effect.on_delete(battle)
+
+
+## True if `move` gives one of them: a mental move (Studio's flag: Attract,
+## Encore, Taunt, Torment), Disable or Heal Block.
+static func gives_one(move: WgMove) -> bool:
+	return move.has_flag(&"mental") or move.effect in EFFECTS
+
+
+## The Aroma Veil keeping them off `battler`, its own or an ally's; null
+## if none.
+static func veil_of(battle: WgBattle, battler: WgBattler) -> WgAbilityEffect:
+	for one: WgBattler in [battler] + battle.allies_of(battler):
+		var own := _BattleField.ability_of(battle, one)
+		if own != null and own.name == &"aroma_veil":
+			return own
+	return null

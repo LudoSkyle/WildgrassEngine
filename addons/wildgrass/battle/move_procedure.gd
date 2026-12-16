@@ -343,7 +343,8 @@ func stat_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBattle
 
 
 ## True if an ability of `target` keeps `move` off it (Levitate, Sturdy),
-## its banner shown; never on a move its user aims at itself.
+## or one of its allies' (Aroma Veil), its banner shown; never on a move
+## its user aims at itself. Each ability looks at `target` itself.
 static func _ability_immune(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> bool:
@@ -351,6 +352,10 @@ static func _ability_immune(
 		return false
 	for effect in battle.each_effects([target]):
 		if effect.on_move_ability_immunity(battle, user, target, move):
+			return true
+	for ally in battle.allies_of(target):
+		var veil := _BattleField.ability_of(battle, ally)
+		if veil != null and veil.on_move_ability_immunity(battle, user, target, move):
 			return true
 	return false
 
