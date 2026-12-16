@@ -53,6 +53,7 @@
 - [Set up the bag](Set-up-the-bag)
 - [Plant berries](Plant-berries)
 - [Set up the mining game](Set-up-the-mining-game)
+- [Set up a picture puzzle](Set-up-a-picture-puzzle)
 - [Open a shop](Open-a-shop)
 
 **Sound and screen**

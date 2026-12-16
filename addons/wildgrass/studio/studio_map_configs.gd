@@ -487,8 +487,8 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## use (`INTERFACE_PICTURES`) into `interface_folder`, every trainer
 ## card picture into its `tcard/` (feature 35), every PC picture into its
 ## `pc/` (feature 37), the world map's markers into its `worldmap/`
-## (feature 38), every mining game picture into its `mining_game/` and
-## every battle background
+## (feature 38), every mining game picture into its `mining_game/`, every
+## picture puzzle's (`puzzle_ruines *`) into it, and every battle background
 ## into `battlebacks/` beside it (feature 33), writes the `look`
 ## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
@@ -535,6 +535,8 @@ func write_look(
 			interface_folder.path_join("mining_game/irons"),
 			".png"
 		],
+		# The picture puzzles' every picture: their pictures, frame and cursors.
+		[root.path_join("graphics/interface"), interface_folder, ".png", "puzzle_ruines "],
 		# The Mega Evolution's animation (feature 33, step 11).
 		[
 			root.path_join("graphics/animations/mega-evolution"),
@@ -551,8 +553,9 @@ func write_look(
 		if not DirAccess.dir_exists_absolute(copied[0]):
 			continue
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copied[1]))
+		var prefix: String = copied[3] if copied.size() > 3 else ""
 		for file: String in DirAccess.get_files_at(copied[0]):
-			if file.to_lower().ends_with(copied[2]):
+			if file.to_lower().ends_with(copied[2]) and file.to_lower().begins_with(prefix):
 				_copy_if_changed(str(copied[0]).path_join(file), str(copied[1]).path_join(file))
 	for source: String in INTERFACE_PICTURES:
 		var from := root.path_join("graphics").path_join(source + ".png")

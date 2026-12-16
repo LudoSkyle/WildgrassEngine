@@ -1,7 +1,8 @@
 ## Studio's words for events' scripts that open the engine's screens: the
 ## PC's (feature 37), the world map's (feature 38), a move's teaching
 ## and a trade (feature 29), the quest book (feature 7), a photo of the map's
-## (feature 21), the mining game's, the credits and the game written at once (feature 11).
+## (feature 21), the mining game's, the picture puzzle's, the credits and the game written at
+## once (feature 11).
 ## The script context extends it, through the moves' words, its own file being full. The
 ## Studio layer's; nothing of the engine depends on it.
 extends WgScriptContext
@@ -10,6 +11,7 @@ const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd
 const _StudioEnv := preload("res://addons/wildgrass/studio/studio_env.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _StudioMining := preload("res://addons/wildgrass/studio/studio_mining.gd")
+const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
 ## The mining game's music in Studio's project, the reference's own.
 const MINING_MUSIC := "audio/bgm/mining_game"
@@ -226,6 +228,29 @@ func mining_game(wanted: Variant = null, music: Variant = MINING_MUSIC, options 
 	wait_after(2.0 / 60.0)
 	if settings.get("delete_after", true):
 		erase_forever()
+
+
+## The ruins' picture puzzle `id`, as the reference's `puzzle_alpha`:
+## switch `switch` off, the `picture_puzzle` screen opened with the look's
+## interface picture `puzzle_ruines <id>`, and, the puzzle won, the switch
+## on once it closes; then 2 frames' wait. Without screens, reported.
+func puzzle_alpha(id := 1, switch := 97) -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the picture puzzle (no screens)")
+		return
+	set_flag(StringName("switch_%d" % switch), false)
+	var look := _Look.config_of(screens.services.config if screens.services != null else null)
+	var picture := _Look.picture(look, look.interface_folder, "puzzle_ruines %d" % id)
+	var screen := screens.open(&"picture_puzzle", {"picture": picture})
+	if screen == null:
+		return
+	if not screen.is_closed():
+		await screen.closed
+	if (screen as WgPicturePuzzleScreen).won:
+		set_flag(StringName("switch_%d" % switch), true)
+	wait_after(2.0 / 60.0)
 
 
 ## Rolls the credits, as the reference's

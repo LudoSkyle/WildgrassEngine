@@ -98,7 +98,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `caught` | jingle | a Pokémon is caught |
 | `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `mega_evolve` | effect | in a battle, as their names say |
 
-Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the mining game's `mining`, `mining_ping` and the others ([Set up the mining game](Set-up-the-mining-game)), the battle's `ability`.
+Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the mining game's `mining`, `mining_ping` and the others ([Set up the mining game](Set-up-the-mining-game)), the picture puzzle's `puzzle_step` and the others ([Set up a picture puzzle](Set-up-a-picture-puzzle)), the battle's `ability`.
 
 ## The `audio` config
 

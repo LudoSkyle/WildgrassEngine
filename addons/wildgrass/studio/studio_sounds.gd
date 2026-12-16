@@ -42,8 +42,9 @@ const FAINT_SOUND := "audio/se/Down"
 const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
 ## Sounds not in the sound design, the reference playing these files: a
 ## ball thrown's (feature 33), a knocked away ball bouncing; the dowsing
-## machine's, an item found (`gp.search_item`); the mining game's, its music
-## (`kind`: an effect unless said).
+## machine's, an item found (`gp.search_item`); the mining game's, its music;
+## the picture puzzle's (`kind`: an effect unless said; `volume`: 100 unless
+## said).
 const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},
 	"ball_shake": {"name": "audio/se/pokemove", "pitch": 100.0},
@@ -62,6 +63,10 @@ const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"mining_win": {"name": "audio/se/mining_game/win", "pitch": 100.0},
 	"mining_fall": {"name": "audio/se/mining_game/collapse", "pitch": 100.0},
 	"mining_tool": {"name": "audio/se/choose", "pitch": 100.0},
+	"puzzle_step": {"name": "audio/se/psn", "pitch": 100.0, "volume": 80.0},
+	"puzzle_carry": {"name": "audio/se/hitlow", "pitch": 100.0, "volume": 80.0},
+	"puzzle_lay": {"name": "audio/se/hitlow", "pitch": 100.0},
+	"puzzle_won": {"name": "audio/me/rosa_yourpokemonevolved", "pitch": 100.0, "kind": "jingle"},
 }
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {
@@ -224,7 +229,7 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 			sounds[role] = {
 				"kind": kind,
 				"name": found,
-				"volume": 100.0,
+				"volume": float(FILE_SOUNDS[role].get("volume", 100.0)),
 				"pitch": float(FILE_SOUNDS[role]["pitch"])
 			}
 	return sounds
