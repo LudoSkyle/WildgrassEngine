@@ -2272,6 +2272,45 @@ its `collapse`), the tool taken `audio/se/choose`.
 
 Tests: `tests/studio/sounds_test.gd::test_the_mining_game_s_music_and_sounds_are_the_reference_s_own_files`
 
+## Studio's picture puzzle
+
+### STU-191 `puzzle_alpha` opens the puzzle on `puzzle_ruines <id>`, its switch off, then on once won
+
+As the reference's `puzzle_alpha(id = 1, switch = 97)`: the switch goes
+off, the picture puzzle (GAM-001) opens on the look's interface picture
+`puzzle_ruines <id>`, and once it closes the switch is on if it was won;
+then two frames.
+
+- **Given** switch 97 on, **when** a script says `await puzzle_alpha(2)`,
+  **then** the switch is off while the puzzle `puzzle_ruines 2` is open;
+  won, it is on once it closes, the list waiting 2/60 s.
+- **Given** `puzzle_alpha(1, 12)`, **when** the puzzle is given up,
+  **then** switch 12 stays off, switch 97 untouched.
+
+Tests: `tests/studio/picture_puzzle_words_test.gd::test_the_puzzle_opens_on_its_picture_its_switch_off_then_on_once_won`,
+`tests/studio/picture_puzzle_words_test.gd::test_the_puzzle_given_up_leaves_its_switch_off_its_first_picture_by_default`
+
+### STU-192 The picture puzzle's sounds are the reference's own files, at its volumes
+
+`puzzle_step` is `audio/se/psn` at 80, `puzzle_carry` `audio/se/hitlow` at
+80, `puzzle_lay` `audio/se/hitlow`, the jingle `puzzle_won`
+`audio/me/rosa_yourpokemonevolved`; a piece taken has none.
+
+- **Given** an import, **when** the sounds are named, **then**
+  `puzzle_step` is the effect `psn` at volume 80, `puzzle_won` the jingle.
+
+Tests: `tests/studio/picture_puzzle_words_test.gd::test_the_puzzle_s_sounds_are_the_reference_s_files_at_its_volumes`
+
+### STU-193 The look's import copies every picture puzzle's picture
+
+Every `graphics/interface/puzzle_ruines *` picture of the project goes to
+the look's interface folder, whatever its letters' case.
+
+- **Given** `puzzle_ruines 1`, `Puzzle_Ruines fond2` and other pictures,
+  **when** the look is imported, **then** only those two are copied.
+
+Tests: `tests/studio/picture_puzzle_words_test.gd::test_the_look_s_import_copies_every_picture_puzzle_s_picture_only`
+
 ## Studio's credits
 
 ### STU-161 Studio's `credits_config` becomes the engine's `credits` config
