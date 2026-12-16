@@ -114,6 +114,11 @@ Black Sludge is built (HLD-052, HLD-053), as the reference's: a Poison
 type gets 1/16 of its HP back, its banner first, as `can_heal` allows;
 another holder loses 1/8, unless Magic Guard.
 
+Liquid Ooze is built (RCT-071 to RCT-073): a drain from its holder hurts
+the drainer instead, full or not (`drain()` asks `on_drain_prevention`
+before `can_heal`), as the reference's; Leech Seed's too and not a
+drainer with Magic Guard, as the main games.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

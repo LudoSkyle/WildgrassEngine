@@ -333,6 +333,59 @@ Tests: `tests/battle/cheek_pouch_test.gd::test_under_heal_block_nothing_not_even
 `tests/battle/cheek_pouch_test.gd::test_a_berry_with_no_use_is_not_eaten_for_it`,
 `tests/battle/cheek_pouch_test.gd::test_another_ability_or_the_bag_s_berry_heals_nothing_more`
 
+### RCT-071 Liquid Ooze hurts the drainer instead, as much as it would have got back, full or not
+
+A draining move's user, as the reference's: its banner, the user's HP,
+then "{pokemon} sucked up the liquid ooze!", before it may faint; as much
+as it would have got back, Big Root's × 1.3 too; at full HP or under
+Heal Block too, unsaid; its holder knocked out by the blow too. The
+blow's own damage stays.
+
+- **Given** a Plainmon at full HP using Giga Drain on Liquid Ooze,
+  **when** it hits, **then** the holder's HP, the banner, the user's HP,
+  "sucked up the liquid ooze!", half the damage lost, no "energy
+  drained".
+- **Given** the same holding Big Root, **when** it hits, **then** 1.3
+  times as much lost.
+- **Given** the user at 1 HP, **when** it hits, **then** the words, then
+  it faints.
+- **Given** the holder at 2 HP, **when** the blow knocks it out, **then**
+  the user still loses 1 HP.
+- **Given** Liquid Ooze's holder using Giga Drain, **when** it hits,
+  **then** it gets its HP back as any other.
+
+Tests: `tests/battle/liquid_ooze_test.gd::test_a_drain_hurts_its_user_instead_full_or_not`,
+`tests/battle/liquid_ooze_test.gd::test_big_root_makes_it_hurt_more`,
+`tests/battle/liquid_ooze_test.gd::test_it_may_knock_the_drainer_out_its_words_first`,
+`tests/battle/liquid_ooze_test.gd::test_a_holder_knocked_out_by_the_blow_still_hurts_the_drainer`,
+`tests/battle/liquid_ooze_test.gd::test_its_holder_draining_another_gets_its_hp_back`
+
+### RCT-072 Liquid Ooze hurts Leech Seed's drainer too, even under Heal Block
+
+- **Given** Liquid Ooze seeded by a Plainmon, **when** the turn ends,
+  **then** "health is sapped by Leech Seed!", the holder's HP, the
+  banner, the drainer's HP, "sucked up the liquid ooze!".
+- **Given** the drainer under Heal Block, **when** the turn ends,
+  **then** it loses as much, nothing said of Heal Block.
+
+Tests: `tests/battle/liquid_ooze_test.gd::test_leech_seed_s_drain_hurts_its_drainer_too`,
+`tests/battle/liquid_ooze_test.gd::test_under_heal_block_it_still_hurts_unsaid`
+
+Why: Better than the reference: Leech Seed's drain is soured too, as the
+main games; the reference's needs a move, so the seed's drainer gets its
+HP. Bulbapedia and Poképédia list Leech Seed.
+
+### RCT-073 Liquid Ooze spares a drainer with Magic Guard, which gets nothing back either
+
+- **Given** a Plainmon with Magic Guard at 1 HP using Giga Drain on
+  Liquid Ooze, **when** it hits, **then** no banner, no words, its HP as
+  before.
+
+Tests: `tests/battle/liquid_ooze_test.gd::test_a_drainer_with_magic_guard_neither_loses_nor_gets_hp`
+
+Why: Better than the reference: all three wikis say Magic Guard takes
+damage only from attacks; the reference's hurts it.
+
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 
 Its banner only; not against a mold breaker.

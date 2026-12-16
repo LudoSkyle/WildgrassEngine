@@ -1042,6 +1042,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.recoil` | {pokemon} is damaged by the recoil! | `100019:378` |
 | `wg.battle.hp_restored` | {pokemon}'s HP was restored. | `100019:387` |
 | `wg.battle.drained` | {pokemon} had its energy drained! | `100019:905` |
+| `wg.battle.liquid_ooze` | {pokemon} sucked up the liquid ooze! (Liquid Ooze's drainer) | `100019:457` |
 | `wg.battle.crashed` | {pokemon} kept going and crashed! | `100019:908` |
 | `wg.battle.charge.fly` | {pokemon} flew up high! | `100019:529` |
 | `wg.battle.charge.bounce` | {pokemon} sprang up! | `100019:544` |

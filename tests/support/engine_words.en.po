@@ -1878,6 +1878,15 @@ msgstr "The wild {pokemon} restored its health using its {item}!"
 msgid "wg.battle.restored_with_item.foe"
 msgstr "The opposing {pokemon} restored its health using its {item}!"
 
+msgid "wg.battle.liquid_ooze"
+msgstr "{pokemon} sucked up the liquid ooze!"
+
+msgid "wg.battle.liquid_ooze.wild"
+msgstr "The wild {pokemon} sucked up the liquid ooze!"
+
+msgid "wg.battle.liquid_ooze.foe"
+msgstr "The opposing {pokemon} sucked up the liquid ooze!"
+
 msgid "wg.battle.drained"
 msgstr "{pokemon} had its energy drained!"
 

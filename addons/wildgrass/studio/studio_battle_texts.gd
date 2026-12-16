@@ -54,6 +54,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.pumped": "100019:1007",
 	"wg.battle.mist.protected": "100019:845",
 	"wg.battle.drained": "100019:905",
+	"wg.battle.liquid_ooze": "100019:457",
 	"wg.battle.crashed": "100019:908",
 	"wg.battle.charge.fly": "100019:529",
 	"wg.battle.charge.bounce": "100019:544",
