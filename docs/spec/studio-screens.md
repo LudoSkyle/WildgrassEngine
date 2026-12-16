@@ -1764,6 +1764,100 @@ to `v7` to the look's interface folder, under `casino/`.
 
 Tests: `tests/studio/slot_machine_look_test.gd::test_its_casino_pictures_are_imported_with_the_look`
 
+## Voltorb Flip
+
+### SSC-173 `voltorbflip/empty_board` lies under it all; `transparent_black` over it all while asking to play
+
+As the reference's: the board's picture at the top left, everything else
+over it; the black veil last, shown while the game asks to play, from the
+moment it asks (GAM-028).
+
+- **Given** a round quit, **when** the game asks to play again, **then**
+  the veil shows as the question is written.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_board_lies_under_it_all_the_veil_over_it_all_while_asking_to_play`
+
+### SSC-174 The title, the coins, the round's coins and the level are written in bold, font 20 at 22
+
+The title upper case, centred in (0, 0, 320, 35), Studio's color 10; the
+coins on seven figures at the end of (227, 172, 81, 24), the round's on
+five at the end of (248, 203, 60, 24), the level's label
+(`wg.voltorb.level_label`) at the start of (203, 203, 24, 24), color 7;
+each in font 20's file at size 22, made bold as the reference's.
+
+- **Given** 100 coins at level 1, **when** a round is dealt, **then**
+  `VOLTORB FLIP`, `0000100`, `00000` and `L1`.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_title_coins_round_s_coins_and_level_are_written_in_bold_font_20_at_22`
+
+### SSC-175 Each column and row shows its points and its Voltorbs in `voltorbflip/numbers`
+
+Column `i`'s counter at (18 + 32 i, 204), row `i`'s at (178, 44 + 32 i): the
+points' tens, their units 7 right, the Voltorbs 7 right and 13 below, each
+a figure of the sheet's ten.
+
+- **Given** a column worth 7 with one Voltorb, **when** it is drawn,
+  **then** `0`, `7`, then `1` below.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_each_line_shows_its_points_and_voltorbs_in_the_numbers`
+
+### SSC-176 A card narrows its back in 8 frames, then widens its face in 8, turning about (14, 14)
+
+Each card of `voltorbflip/tiles` (its back, a Voltorb, 1, 2, 3) at
+(9 + 32 x, 45 + 32 y), as wide as its turn stands (GAM-022): narrowing
+an eighth a frame, then its other side from nothing.
+
+- **Given** a card confirmed, **when** 4 frames pass, **then** its back
+  is half as wide; 9 frames in, its face shows, as wide as nothing; 16, whole.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_a_card_narrows_its_back_in_8_frames_then_widens_its_face`
+
+### SSC-177 The memo's marks show on the cards, its rows lit as chosen, the cursor in memo mode
+
+Each card's four marks of `voltorbflip/markers` 3 pixels up and left of
+it; the memo's rows (`voltorbflip/memo_tiles`) from (202, 46), 23 apart,
+the one chosen lit; its last row (`voltorbflip/memo_button`) lit while no
+mark is chosen; the cursor's second frame while one is.
+
+- **Given** the third mark chosen, **when** a card is marked, **then** its
+  third mark shows, the third row lit, the last one not.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_memo_s_marks_show_on_the_cards_its_rows_and_the_cursor_as_chosen`
+
+### SSC-178 The cursor glides to its cell in 8 frames, its first frame still
+
+From (6 + 32 x, 42 + 32 y) on the board, (199, 44 + 23 y) on the memo,
+(166, 202) on the quit button, an eighth of the way a frame, whole pixels.
+
+- **Given** the cursor moved right, **when** 2 frames pass, **then** it
+  stands 4 pixels on; 9, on its new cell.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_cursor_glides_to_its_cell_in_8_frames_the_first_one_still`
+
+### SSC-179 A card's points and a Voltorb's blast play over it, from the look's `voltorbflip_number` and `voltorbflip_explode`
+
+The points' 4 frames, the blast's 8, each cut in whole pixels; drawn from
+the card's corner, up and left by a quarter of a frame and (1, 2) for the
+points, (4, 5) for the blast; under the veil only.
+
+- **Given** a card worth 2 turned, **when** its points play, **then** the
+  first 46 × 47 frame, then the second from its 7th frame.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_a_card_s_points_and_a_voltorb_s_blast_play_over_it_frame_by_frame`,
+`tests/studio/voltorb_flip_look_test.gd::test_it_draws_nothing_in_godot_s_theme`
+
+### SSC-180 The look's import copies Voltorb Flip's pictures
+
+`graphics/interface/voltorbflip/` (the board, tiles, markers, memo tiles
+and button, numbers) and `transparent_black` under their names,
+`graphics/animations/voltorbflip_number` and `voltorbflip_explode` beside
+them.
+
+- **Given** the game's pictures, **when** the import's table is read,
+  **then** each comes from its own file.
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_its_pictures_are_imported_with_the_look`
+
 ## The battle
 
 ### SSC-090 The battle's message box is Studio's window across the bottom, its text 16 in and 10 down, gone between messages

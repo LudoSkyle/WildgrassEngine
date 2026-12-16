@@ -168,6 +168,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_picture_puzzle_screen.tscn, "
 					+ "wildgrass/screens/slot_machine to "
 					+ "res://addons/wildgrass/studio/look/studio_slot_machine_screen.tscn, "
+					+ "wildgrass/screens/voltorb_flip to "
+					+ "res://addons/wildgrass/studio/look/studio_voltorb_flip_screen.tscn, "
 					+ "wildgrass/screens/shortcuts to "
 					+ "res://addons/wildgrass/studio/look/studio_shortcuts_screen.tscn "
 					+ "and wildgrass/screens/location_banner to "

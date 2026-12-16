@@ -44,4 +44,4 @@ The engine's own screen draws, in Godot's theme, each card as `?` face down and 
 
 ## In a Studio project
 
-A script's `casino()` does what the reference does: nothing while the coin case, variable 41, is empty; else Voltorb Flip on it (see [Write scripts by hand](Studio-Write-scripts-by-hand)). Its lines are Studio's, their `%d` the level or the coins, and its sounds the reference's own files.
+A script's `casino()` does what the reference does: nothing while the coin case, variable 41, is empty; else Voltorb Flip on it (see [Write scripts by hand](Studio-Write-scripts-by-hand)). Its lines are Studio's, their `%d` the level or the coins, and its sounds the reference's own files. Its look is Studio's (`WgStudioVoltorbFlipScreen`, see [Draw screens as Studio](Studio-Draw-screens-as-Studio)): the import copies its pictures and shows the setting to point `wildgrass/screens/voltorb_flip` to. The mouse is not read yet: play with the keys.

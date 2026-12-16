@@ -661,21 +661,26 @@ func _say(text: String, values := {}) -> void:
 	_talked()
 
 
+## Asks `text`, the screen shown as it stands first (the veil over the
+## board as it asks to play).
 func _ask(text: String, choices: Array, values := {}) -> int:
 	_talking = true
+	_show()
 	var chosen := await services.dialogue.ask(text, choices, {"values": values})
 	_talked()
 	return chosen
 
 
-## A message said: the directions let go meanwhile, which the message took,
-## are no longer held.
+## A message said: the directions are held as they stand, as the reference
+## reads them each frame; the message took their presses and releases.
 func _talked() -> void:
 	_talking = false
-	for key: String in _held.duplicate():
+	for key: String in ["left", "right", "up", "down"]:
 		var action: String = services.dialogue.config().actions[key]
-		if not Input.is_action_pressed(action):
+		if not InputMap.has_action(action) or not Input.is_action_pressed(action):
 			_held.erase(key)
+		elif key not in _held:
+			_held.append(key)
 
 
 func _story_coins() -> int:
