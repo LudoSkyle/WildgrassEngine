@@ -75,7 +75,11 @@ The mental list is `battle_mental.gd`; Oblivious cures from it a love or
 a taunt it has after each action (RCT-066), what it keeps off, where the
 reference's cures the whole list.
 
-Mental Herb and Aroma Veil come next, one pull request each.
+Mental Herb ends every mental effect on its holder after an action
+(HLD-048, HLD-049), as the main games, where the reference's ends only
+the first; Oblivious cures before it, as the reference's.
+
+Aroma Veil comes next.
 
 ## Later batches
 

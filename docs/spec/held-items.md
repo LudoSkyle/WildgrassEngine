@@ -480,3 +480,39 @@ Tests: `tests/battle/held_items_turn_test.gd::test_a_mega_stone_never_leaves_its
 ### HLD-047 In a Studio project, a held item's lines are said for one item, its wild line too
 
 See STU-026.
+
+### HLD-048 Mental Herb ends every mental effect on its holder after an action, then is used up
+
+A love, Encore, Taunt, Torment, Heal Block or Disable: after that action
+its banner, the herb gone, then each one's own words as it ends, at once.
+No line of the herb's own.
+
+- **Given** a holder of Mental Herb under Taunt, Disable, Heal Block and
+  a love, **when** an action ends, **then** the herb's banner, then
+  "…'s taunt wore off!", the Disable's, the Heal Block's and "… got over
+  its infatuation.", none left, the herb gone.
+
+Tests: `tests/battle/mental_herb_test.gd::test_it_ends_every_mental_effect_after_the_action_its_banner_then_each_one_s_words`
+
+Why: Better than the reference: it ends them all, as the main games;
+the reference's ends only the first it finds. Bulbapedia and Poképédia
+say it cures all of them.
+
+### HLD-049 Mental Herb is kept with nothing mental on its holder; Oblivious cures first
+
+Oblivious's cure (RCT-066) comes before the herb after an action, as the
+reference's: a love or a taunt Oblivious ends leaves the herb held, but
+a Disable left with them still uses it.
+
+- **Given** a holder of Mental Herb with nothing mental, **when** an
+  action ends, **then** nothing, the herb still held.
+- **Given** a holder of Mental Herb with Oblivious and a love, **when** an
+  action ends, **then** Oblivious's banner, "… got over its
+  infatuation.", the herb still held.
+- **Given** the same with a Taunt and a Disable, **when** an action ends,
+  **then** Oblivious's banner, "…'s taunt wore off!", then the herb's
+  banner and the Disable's end.
+
+Tests: `tests/battle/mental_herb_test.gd::test_nothing_mental_the_herb_kept`,
+`tests/battle/mental_herb_test.gd::test_a_love_oblivious_cured_leaves_the_herb_held`,
+`tests/battle/mental_herb_test.gd::test_oblivious_cures_first_the_herb_then_what_is_left_as_the_reference`
