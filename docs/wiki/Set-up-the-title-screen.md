@@ -29,6 +29,7 @@ A **new game** fades to black over `fade_seconds`, resets every part of the game
 | The title's music | `res://audio/music/` | a music name (see [Play music and sounds](Play-music-and-sounds)) |
 | Your own title screen | `res://screens/title_screen.tscn` | a scene inheriting `res://addons/wildgrass/title/title_screen.tscn` |
 | Its words | your translations | keys `wg.title.play`, `wg.title.options`, `wg.title.quit`, `wg.title.prompt` |
+| The credits | `res://config/credits.json` or `.tres` | `WgCreditsConfig` |
 
 ## Steps
 
@@ -63,7 +64,7 @@ A **new game** fades to black over `fade_seconds`, resets every part of the game
    	return false
    ```
 
-   The text is a key of your translations, or plain text. The callable is awaited: it returns true to close the title (it started a game), false to come back to it. A fourth argument is a story condition (the choice shows while it holds); a fifth, the choice it goes before (`&"quit"` by default).
+   The engine's `credits` screen rolls the `credits` config (see [The credits config](#the-credits-config)). The text is a key of your translations, or plain text. The callable is awaited: it returns true to close the title (it started a game), false to come back to it. A fourth argument is a story condition (the choice shows while it holds); a fifth, the choice it goes before (`&"quit"` by default).
 5. **Let the player go back to the title** from the pause menu:
 
    ```gdscript
@@ -108,6 +109,34 @@ A **new game** fades to black over `fade_seconds`, resets every part of the game
 
 A new game with no `start_map`, a start map that does not exist, or no traveller is refused and logged on the `title` channel; the title stays.
 
+## The credits config
+
+`WgCreditsConfig`, what the `credits` screen shows. Empty, a part is left out; with nothing to show (the default), the screen closes at once, the music left as it is. Each text is a key of your translations, or plain text.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `text` | `""` | the text that scrolls, a line each, centred: `# `, `## `, `### ` open a title of the first, second or third kind; `Left \|\| Right` makes two columns; an empty line keeps its height |
+| `line_height` | `16` | each line's height, in pixels |
+| `speed` | `30.0` | the scroll's speed, in pixels a second |
+| `splash` | `""` | an image shown first, zooming in from three times its size and out again |
+| `music` | `""` | the music started a quarter second in; empty: the music playing stops |
+| `chief_title`, `chief_name` | `""` | the project's chief, a title over a name in the middle |
+| `leaders` | `[]` | each `{"title": …, "name": …}`, shown two by two, above and below the middle |
+| `leader_spacing` | `48` | how far from the middle each leader of a pair stands, in pixels |
+
+```json
+{
+	"splash": "res://graphics/titles/team.png",
+	"music": "ending",
+	"chief_title": "Game by",
+	"chief_name": "Sam",
+	"leaders": [{"title": "Art", "name": "Ann"}, {"title": "Music", "name": "Bob"}],
+	"text": "# Thanks\nEveryone who played || and you\n"
+}
+```
+
+From a script, open it as any screen: `await Wildgrass.screens.open(&"credits").closed`. It never goes to the title by itself.
+
 ## The screens
 
 **`title`** (`WgTitleScreen`). Stages: arrival (the `Veil` fades out over `fade_in_seconds`, 0.5; then `_arrival()` plays over `arrival_seconds`, 0.6; confirm cuts it short), prompt (`Prompt` shows `blink_on_seconds`, 0.7, hides `blink_off_seconds`, 0.4; its text the key `prompt_text`, `wg.title.prompt`), choices (up and down move round, confirm runs one, cancel goes back to the prompt). While a choice's screen is open over it, the nodes of `hidden_under_choice` (`Logo`, `Name`, `Prompt`) hide. Its nodes: `Veil`, `Background`, `Logo`, `Name`, `Prompt`, `Choices`, and the list `Choices/Margin/List`, each a field of the *Nodes* group.
@@ -115,6 +144,8 @@ A new game with no `start_map`, a start map that does not exist, or no traveller
 **`splash`** (`WgSplashScreen`): `fade_in_seconds` 0.4, `stay_seconds` 1.0, `fade_out_seconds` 0.4, its picture in the `Image` node. Opened with `{"texture": …}`. A missing image is reported once and skipped.
 
 **`language_choice`** (`WgLanguageChoiceScreen`): a column of the languages by their names; up and down move round, confirm picks one, there is no cancel. Opened with `{"languages": […]}`; signal `chosen(code)`.
+
+**`credits`** (`WgCreditsScreen`): a quarter second, the splash (`splash_fade` 0.25 in and out, `splash_stay` 1.5, from `splash_zoom` 3), the chief, then each pair of leaders (`name_before` 0.1, `name_shown` 2, `name_after` 0.15; with no leaders, `no_leaders_wait` 0.1), then the text scrolls up by whole pixels until its last line has left the top, and it closes. Confirm or a click closes it before the text scrolls, not after, as the reference's. The lines are copies of its hidden labels `Line`, `Title1`, `Title2`, `Title3` (the chief's and leaders' titles take `Title1`, their names `Line`); the columns stand `column_gap` (10) pixels from the middle. Its nodes: `Splash`, `Names`, `Scroll`.
 
 **`save_slots`**: the choice of a game *Play* opens when a game is saved. Its settings (a row of cards, an Options card…): see [Save the game](Save-the-game).
 
