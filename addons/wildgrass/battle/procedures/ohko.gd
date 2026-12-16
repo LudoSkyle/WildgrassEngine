@@ -2,8 +2,13 @@
 ## said before it faints (the reference, after). No critical hit, no
 ## effectiveness. Its chance is the user's level less the target's, plus
 ## the `battle` config's `ohko_chance`; none against a higher level ("But
-## it failed to affect…"). Sheer Cold does nothing to an Ice type.
+## it failed to affect…"). Sheer Cold does nothing to an Ice type, and is
+## 10 less likely from a user not of the Ice type, as the main games
+## (`LESS_LIKELY_BUT_FROM`).
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
+
+## The moves 10 less likely from a user not of a type.
+const LESS_LIKELY_BUT_FROM: Dictionary[StringName, StringName] = {&"sheer_cold": &"ice"}
 
 
 ## All its HP, "It's a one-hit KO!" said before the target faints; held
@@ -27,7 +32,12 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 	)
 
 
-func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, _move: WgMove) -> float:
+func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
 	if user.level < target.level:
 		return 0.0
-	return float(user.level - target.level + battle.config.ohko_chance)
+	var less := (
+		10
+		if LESS_LIKELY_BUT_FROM.has(move.id) and not user.has_type(LESS_LIKELY_BUT_FROM[move.id])
+		else 0
+	)
+	return float(user.level - target.level + battle.config.ohko_chance - less)

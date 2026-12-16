@@ -390,6 +390,21 @@ const _SKY_REACHING: Array[String] = [
 	"phantom_force": [],
 	"shadow_force": [],
 }
+## The moves only a species may use, else "But it failed!", as the main
+## games: a move's id -> its species' id, `/` and a form to ask for one
+## (Dark Void, Darkrai's; Hyperspace Fury, Hoopa Unbound's).
+@export var one_species_moves: Dictionary[String, String] = {
+	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1"
+}
+## The moves that deal twice their damage to a Pokémon out of reach by
+## one of these, as the main games: Earthquake underground, Gust and
+## Twister in the air, Surf and Whirlpool underwater.
+@export var out_of_reach_doubled: Dictionary[String, Array] = {
+	"dig": ["earthquake"],
+	"fly": ["gust", "twister"],
+	"bounce": ["gust", "twister"],
+	"dive": ["surf", "whirlpool"],
+}
 ## The procedures of the moves that reach a Pokémon out of reach.
 @export var reaching_procedures: Array[String] = [
 	"weather", "terrain", "spike", "toxic_spike", "stealth_rock", "fairy_lock", "sky_drop"
@@ -416,9 +431,9 @@ const _SKY_REACHING: Array[String] = [
 ## are raised; with a Light Clay held, `light_clay_turns`.
 @export var wall_turns := 5
 @export var light_clay_turns := 8
-## The damage on a side behind a wall, times this (the reference: 0.5 in
-## a single battle and a triple); in a double battle, times
-## `double_wall_factor` (the reference: 2/3).
+## The damage on a side behind a wall, times this (0.5) in a single
+## battle; in a double battle, and behind Reflect or Light Screen in a
+## triple as the main games, times `double_wall_factor` (2/3).
 @export var wall_factor := 0.5
 @export var double_wall_factor := 2.0 / 3.0
 ## Mud Sport and Water Sport: their turns, counting the turn they are
