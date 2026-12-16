@@ -82,6 +82,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"disable": preload("res://addons/wildgrass/battle/procedures/disable.gd"),
 	&"heal_block": preload("res://addons/wildgrass/battle/procedures/heal_block.gd"),
 	&"leech_seed": preload("res://addons/wildgrass/battle/procedures/leech_seed.gd"),
+	&"payday": preload("res://addons/wildgrass/battle/procedures/payday.gd"),
 	&"substitute": preload("res://addons/wildgrass/battle/procedures/substitute.gd"),
 	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
 	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),

@@ -125,10 +125,18 @@ Tests: `tests/battle/trainer_battle_test.gd::test_won_it_is_defeated_says_its_wo
 
 ### TRN-012 The money won is its money × the level of its Pokémon last on the field
 
+The coins Pay Day scattered (MOV-090) join it before a prize item doubles
+it (TRN-013); a trainer of no money still gives them.
+
 - **Given** a trainer of money 20 whose last Pokémon is level 7, **when**
   it is beaten, **then** the player gets 140.
+- **Given** the same trainer and 50 coins scattered, **when** it is
+  beaten by a Pokémon holding an Amulet Coin, **then** the player gets
+  (140 + 50) × 2 = 380.
 
-Tests: `tests/battle/trainer_battle_test.gd::test_won_it_is_defeated_says_its_words_and_gives_its_money_by_its_last_level`
+Tests: `tests/battle/trainer_battle_test.gd::test_won_it_is_defeated_says_its_words_and_gives_its_money_by_its_last_level`,
+`tests/battle/pay_day_test.gd::test_a_trainer_s_battle_adds_them_to_its_money_before_an_amulet_coin_doubles_it`,
+`tests/battle/pay_day_test.gd::test_a_trainer_of_no_money_still_gives_the_coins`
 
 ### TRN-013 A prize item doubles the money when its holder met a foe
 
@@ -141,6 +149,32 @@ by a Pokémon that stayed on the bench counts for nothing.
   same trainer is beaten, **then** the player gets 50.
 
 Tests: `tests/battle/trainer_battle_test.gd::test_a_prize_item_held_by_one_that_met_a_foe_doubles_the_money_not_one_on_the_bench`
+
+### TRN-086 A wild battle won, its foe fled or caught, the coins are picked up
+
+After the experience, "{player} picked up ${money}!", the coins Pay Day
+scattered (MOV-090) going to the bag as the money won. Twice as much if
+a prize item counts (TRN-013). Run from, lost, or roared away: none,
+unsaid; no coins, nothing said.
+
+- **Given** 100 coins scattered, **when** the wild foe is knocked out,
+  runs away or is caught, **then** "Red picked up $100!" and 100 to the
+  bag.
+- **Given** 100 coins scattered, **when** the player runs, loses or is
+  roared away, **then** nothing.
+- **Given** the payer holding an Amulet Coin, **when** the wild foe is
+  knocked out, **then** "Red picked up $200!".
+
+Tests: `tests/battle/pay_day_test.gd::test_a_wild_battle_won_picks_them_up_after_the_experience`,
+`tests/battle/pay_day_test.gd::test_a_wild_battle_pays_them_won_its_foe_fled_or_caught_not_run_from_lost_or_roared_away`,
+`tests/battle/pay_day_test.gd::test_no_coins_nothing_picked_up_nor_said`,
+`tests/battle/pay_day_test.gd::test_an_amulet_coin_doubles_the_coins_picked_up_as_the_main_games`
+
+Why: Better than the reference: a prize item doubles the coins picked up
+too, as the main games; the reference's doubles them only in a trainer's
+battle. Bulbapedia and Poképédia both say Pay Day's money is doubled,
+with no exception for a wild battle; the prize's own rule (TRN-013)
+counts the holder.
 
 ### TRN-014 The money won stops at the bag's most
 

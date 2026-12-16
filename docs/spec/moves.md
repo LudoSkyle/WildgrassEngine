@@ -763,6 +763,24 @@ Tests: `tests/battle/leech_seed_test.gd::test_leech_seed_seeds_the_foe_then_drai
 `tests/battle/leech_seed_test.gd::test_the_one_on_the_seeder_s_place_gets_the_hp_once_it_left`,
 `tests/battle/leech_seed_test.gd::test_no_one_alive_on_the_seeder_s_place_drains_nothing`
 
+### MOV-090 Pay Day of the player's Pokémon scatters its level × 5 in coins
+
+Once its blow hurt a target whose doll did not take it, a Pokémon of the
+player's party adds its level × 5 to the battle's coins and says "Coins
+were scattered everywhere!", once a use. A foe's, or an ally trainer's,
+scatters none and says nothing. The coins are paid as the battle ends
+(TRN-012, TRN-086).
+
+- **Given** the player's level 20 Pokémon, **when** it uses Pay Day twice
+  on a foe, **then** "Coins were scattered everywhere!" each time and 200
+  coins.
+- **Given** a foe behind a doll, **when** the doll takes Pay Day's blow,
+  **then** no coins, unsaid.
+
+Tests: `tests/battle/pay_day_test.gd::test_each_use_scatters_its_user_s_level_times_five_and_says_so`,
+`tests/battle/pay_day_test.gd::test_a_foe_s_or_an_ally_trainer_s_pay_day_scatters_none_and_says_nothing`,
+`tests/battle/pay_day_test.gd::test_a_blow_a_doll_took_scatters_none`
+
 ## Healing and the side
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails

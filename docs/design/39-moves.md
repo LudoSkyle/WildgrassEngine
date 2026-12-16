@@ -16,8 +16,7 @@ foe (+2).
 - A procedure takes the name of Studio's move data (its battle method
   without `s_`): `disable`, `leech_seed`, `payday`, `substitute`,
   `heal_block`. Each is one file in `battle/procedures/`, registered in
-  `PROCEDURES`. Of batch 1, all but Pay Day have one today; Pay Day
-  hits as `basic`.
+  `PROCEDURES`. Each of batch 1 has one.
 - An effect is one file in `battle/effects/`, as `disable.gd` already
   is.
 - The end of the turn already runs in the reference's order: by kind of
@@ -45,9 +44,14 @@ foe (+2).
 
 ## Batch 1
 
-Disable, Heal Block, Substitute and Leech Seed are built (MOV-084 to
-MOV-089, BTL-135 to BTL-140). One pull request is left, Pay Day; it
-reads the doll.
+Batch 1 is built: Disable, Heal Block, Substitute, Leech Seed and Pay
+Day (MOV-084 to MOV-090, BTL-135 to BTL-140, TRN-012, TRN-086).
+
+**Pay Day's coins:** as the reference's, but a prize item doubles the
+coins picked up after a wild battle too, as the main games, where the
+reference's doubles them only in a trainer's battle. A capture, a foe
+that ran away and the level the coins are counted at stay as the
+reference's: only one of the three wikis says otherwise.
 
 **Cursed Body:** it acts on any blow, contact or not (RCT-052), as the
 main games, where the reference's acts only on a blow that made
@@ -57,32 +61,6 @@ contact: the three wikis agree.
 recoil, as the reference's, since only one of the three wikis says the
 main games give it. Each is one line, `RECOIL_FROM_A_DOLL` and
 `DRAIN_FROM_A_DOLL` in `battle_formulas.gd`, with its test (BTL-137).
-
-### 1. Pay Day
-
-**As the reference:**
-- Only a Pokémon of the player's party scatters coins, and only once its
-  blow has hurt a target. A blow on a doll scatters none.
-- Each use adds the user's level × 5, and says 18:128 "Coins were
-  scattered everywhere!".
-- In a trainer battle, the coins join the prize before it is doubled
-  (Amulet Coin, Luck Incense), and the prize's line 18:60 says the sum.
-- In a wild battle won, fled from by the foe, or ended by a capture, the
-  coins come after the experience, not doubled, with 18:61 "{player}
-  picked up ${money}!".
-- Running away or losing gives nothing.
-
-**Built from:**
-- `battle.prize` and its payment, which already serves wild battles;
-- `prize_items`;
-- the bag's cap.
-
-New: `battle.coins`, and the wild line.
-
-**Spec:**
-- MOV-090: the coins.
-- TRN-086: their payment in a wild battle.
-- TRN-011: the coins in the prize.
 
 ## Later batches
 

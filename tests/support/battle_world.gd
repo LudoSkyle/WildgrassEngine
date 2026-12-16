@@ -429,6 +429,7 @@ func _hindrance_moves() -> void:
 		0,
 		{"accuracy": 0, "effect": &"leech_seed", "flags": [&"protectable"]}
 	)
+	_move(&"pay_day", &"normal", physical, 40, {"effect": &"payday"})
 	_move(
 		&"substitute",
 		&"normal",
