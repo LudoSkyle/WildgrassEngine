@@ -57,6 +57,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `move_teaching` | `studio_move_teaching_screen` | `WgStudioMoveTeachingScreen` | the move to forget, over the blurred map |
 | `move_reminder` | `studio_move_reminder_screen` | `WgStudioMoveReminderScreen` | the move reminder: the Pokémon's name, gender, level, icon and stats (the nature's in colours 22 and 23), five rows of moves following the cursor, the move's details; left alone, its question on the bottom line; each key button clickable |
 | `evolution` | `studio_evolution_screen` | `WgStudioEvolutionScreen` | the front pictures over a battle background chosen by the system tag under the player |
+| `hatching` | `studio_hatching_screen` | `WgStudioHatchingScreen` | an egg hatching ([Run a day care](Run-a-day-care#eggs-hatching)): the egg, then the Pokémon, each standing on the screen's centre, over the evolution's background |
 | `field_move` | `studio_field_move_screen` | `WgStudioFieldMoveScreen` | the field move bar: five bands, the player handing its Pokémon over (its look's `pokecenter` sheet), the strobes, the front picture crossing ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `graveyard` | `studio_graveyard_screen` | `WgStudioGraveyardScreen` | the Nuzlocke mode's graveyard: the Hall of Fame's black background and text window, the words in font 0, white with no shadow ([Tune battles](Tune-battles#the-nuzlocke-mode)) |
 | `options` | `studio_options_screen` | `WgStudioOptionsScreen` | the description window, four option buttons, the list scrolling |

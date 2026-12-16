@@ -835,6 +835,28 @@ Tests: `tests/studio/growing_look_test.gd::test_studio_s_screen_where_the_refere
 
 Tests: `tests/studio/growing_look_test.gd::test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own`
 
+### SSC-181 An egg hatching stands on the screen's centre, the egg rocking on its base
+
+As the reference places them: each picture's bottom middle on (160, 120),
+half its width rounded down to its left.
+
+- **Given** an egg picture 33 by 48 and a front picture 40 by 30, **when**
+  the hatching opens, **then** the egg at (144, 72), rocking about
+  (16.5, 48), the Pokémon at (140, 90).
+
+Tests: `tests/studio/hatching_look_test.gd::test_the_egg_and_the_pokemon_stand_on_the_centre_the_egg_rocking_on_its_base`
+
+### SSC-182 An egg hatching is over the evolution's background, unless one is given
+
+The reference's background out of battle, chosen as SSC-076 chooses the
+evolution's.
+
+- **Given** the player outside on no tag, **when** the hatching opens,
+  **then** `back_grass`; inside, `back_building`; a background given, that
+  one.
+
+Tests: `tests/studio/hatching_look_test.gd::test_its_background_is_the_evolution_s_by_where_the_player_stands_unless_given`
+
 ## The move reminder
 
 ### SSC-150 The reminder lies over the drifting background, `summary/remind` at its corner, and comes in 16 ticks

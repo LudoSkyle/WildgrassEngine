@@ -140,6 +140,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn, "
 					+ "wildgrass/screens/evolution to "
 					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn, "
+					+ "wildgrass/screens/hatching to "
+					+ "res://addons/wildgrass/studio/look/studio_hatching_screen.tscn, "
 					+ "wildgrass/screens/field_move to "
 					+ "res://addons/wildgrass/studio/look/studio_field_move_screen.tscn, "
 					+ "wildgrass/screens/options to "
