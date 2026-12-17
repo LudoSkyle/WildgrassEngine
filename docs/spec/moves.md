@@ -1424,10 +1424,14 @@ Pokémon's own stays. Gone once it leaves the field, its ability back.
   ability effect, it is hurt indirectly.
 - **Given** the player suppressed, **when** it leaves and comes back,
   **then** its Levitate back.
+- **Given** the player suppressed, **when** it Mega Evolves, **then** its
+  ability still none, its Mega one its own; once it left and came back,
+  its Mega ability.
 
 Tests: `tests/battle/gastro_acid_test.gd::test_its_target_s_ability_is_suppressed_with_its_words`,
 `tests/battle/gastro_acid_test.gd::test_every_direct_read_goes_without_it`,
-`tests/battle/gastro_acid_test.gd::test_its_ability_is_back_once_it_left_the_field`
+`tests/battle/gastro_acid_test.gd::test_its_ability_is_back_once_it_left_the_field`,
+`tests/battle/mega_test.gd::test_suppressed_it_mega_evolves_still_without_and_has_its_mega_ability_back_after`
 
 ### MOV-167 Gastro Acid does not affect one already suppressed nor an unchangeable ability
 

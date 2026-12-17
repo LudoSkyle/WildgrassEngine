@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_world.gd")
 const BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
+const AbilitySuppressed := preload("res://addons/wildgrass/battle/effects/ability_suppressed.gd")
 
 var _world: World
 
@@ -196,6 +197,20 @@ func test_once_a_battle_for_each_trainer_and_it_stays_mega_called_back() -> void
 	assert_int(first.form).is_equal(30)
 	assert_str(String(first.ability)).is_equal("intimidate")
 	assert_array(first.types).is_equal([&"fire"])
+
+
+func test_suppressed_it_mega_evolves_still_without_and_has_its_mega_ability_back_after() -> void:
+	_world.bag.add(&"mega_bracelet")
+	var battle := _battle([_mega(), _mega()], [_world.make(&"plainmon", [&"splash"])])
+	var first: WgBattler = battle.sides[0][0]
+	first.add_effect(AbilitySuppressed.new())
+	_turn(battle, _mega_choice())
+	assert_int(first.form).is_equal(30)
+	assert_str(String(first.ability)).is_empty()
+	assert_str(String(first.own_ability)).is_equal("intimidate")
+	_turn(battle, WgBattleChoice.switch_to(1))
+	_turn(battle, WgBattleChoice.switch_to(1))
+	assert_str(String(first.ability)).is_equal("intimidate")
 
 
 func test_a_move_of_mega_moves_mega_evolves_with_no_stone_its_trainer_s_wish() -> void:
