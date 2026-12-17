@@ -457,6 +457,7 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.pc.release_ask` | Do you want to release {pokemon}? | `9007:11` (`%<name>s` read as `{pokemon}`) |
 | `wg.pc.released` | {pokemon} was released. | `100033:102` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
 | `wg.pc.bye` | Bye-bye, {pokemon}! | `100033:103` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
+| `wg.pc.release_fused` | You cannot release the fused {pokemon}. | `100033:108` (names Kyurem itself) |
 | `wg.pc.box_options` | What to do with {box}? | `9007:0` (`%<box>s` read as `{box}`) |
 | `wg.pc.name` | Name | `100033:45` |
 | `wg.pc.wallpaper` | Wallpaper | `100033:44` |

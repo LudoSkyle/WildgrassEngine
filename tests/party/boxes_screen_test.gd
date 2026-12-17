@@ -516,6 +516,33 @@ func test_release_asks_then_says_goodbye_the_pokemon_and_its_item_gone() -> void
 	assert_int(_world.bag.count(&"potion")).is_equal(0)
 
 
+func test_a_fused_pokemon_of_the_species_kept_is_not_released_and_that_is_said() -> void:
+	_world.fill_party([&"pichu"])
+	var fused := _world.stored(0, 1, &"ralts")
+	fused.fusion = _world.made(&"eevee")
+	var other := _world.stored(0, 2, &"eevee")
+	other.fusion = _world.made(&"pichu")
+	_world.stored(0, 3, &"ralts")
+	var screen := _world.open()
+	assert_array(screen.unreleasable_fused).is_equal([&"kyurem"])
+	screen.unreleasable_fused = [&"ralts"]
+	screen.index = 1
+	await _world.choose("Release")
+	_world.write()
+	assert_str(_world.box_text()).is_equal("You cannot release the fused Ralts.")
+	await _world.answer()
+	assert_object(_world.boxes.at(0, 1)).is_same(fused)
+	# Fused but of another species, or of that species but not fused: asked.
+	for slot: int in [2, 3]:
+		screen.index = slot
+		await _world.choose("Release")
+		_world.write()
+		assert_str(_world.box_text()).starts_with("Do you want to release")
+		_world.press("ui_down")
+		_world.press("ui_accept")
+		await _world.settle()
+
+
 func test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing() -> void:
 	_world.bag.add(&"oran_berry")
 	_world.fill_party([&"pichu"])

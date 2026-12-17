@@ -98,6 +98,10 @@ const _BoxItems := preload("res://addons/wildgrass/party/box_items.gd")
 	Color(0.25, 0.45, 0.3), Color(0.45, 0.35, 0.2), Color(0.25, 0.35, 0.55), Color(0.5, 0.3, 0.45)
 ]
 
+## The species whose Pokémon, fused, cannot be released: Kyurem, as the
+## reference's PC, whose partner would be lost with it.
+@export var unreleasable_fused: Array[StringName] = [&"kyurem"]
+
 ## Impossible choices (Take without an item, Release, removing a box)
 ## shown greyed, never taken, as the reference; left out when false.
 @export var grey_impossible := false
@@ -117,6 +121,9 @@ const _BoxItems := preload("res://addons/wildgrass/party/box_items.gd")
 @export_multiline var release_text := "wg.pc.release_ask"
 @export_multiline var released_text := "wg.pc.released"
 @export_multiline var bye_text := "wg.pc.bye"
+## Said in place of the question for a fused Pokémon of
+## `unreleasable_fused`; `{pokemon}`.
+@export_multiline var release_fused_text := "wg.pc.release_fused"
 ## `{pokemon}`, `{item}`; `{item2}` given in place of `{item}`.
 @export_multiline var given_text := "wg.party.given"
 @export_multiline var swapped_text := "wg.party.swapped_item"
@@ -699,9 +706,14 @@ func _take() -> void:
 
 
 ## Releases the Pokémon under the cursor, in a box or a battle box, asked
-## first; its item goes with it, as the reference's.
+## first; its item goes with it, as the reference's. A fused Pokémon of
+## `unreleasable_fused` is not: that is said.
 func _release() -> void:
-	var values := {"values": {"pokemon": pokemon_under_cursor().display_name()}}
+	var pokemon := pokemon_under_cursor()
+	var values := {"values": {"pokemon": pokemon.display_name()}}
+	if pokemon.is_fused() and pokemon.species in unreleasable_fused:
+		await dialogue.say(release_fused_text, values)
+		return
 	if not await _agree(release_text, values["values"]):
 		return
 	await dialogue.say(released_text, values)

@@ -122,10 +122,11 @@ func test_the_pc_s_words_are_studio_s_lines_its_names_and_counts_the_engine_s() 
 	)
 	_write_lines(
 		100033,
-		104,
+		109,
 		{
 			88: "You need to keep a healthy Pokémon!,Il vous faut un Pokémon en forme !",
 			102: "[VAR PKNICK(0000)] was released.,[VAR PKNICK(0000)] a été relâché.",
+			108: "You cannot release the fused Kyurem.,Kyurem fusiorbé ne peut pas être relâché !",
 		}
 	)
 	TranslationServer.clear()
@@ -142,6 +143,7 @@ func test_the_pc_s_words_are_studio_s_lines_its_names_and_counts_the_engine_s() 
 				label.call("wg.pc.release_count_ask", {"count": 2}),
 				label.call("wg.pc.keep_healthy"),
 				label.call("wg.pc.released", {"pokemon": "Pichu"}),
+				label.call("wg.pc.release_fused", {"pokemon": "Kyurem"}),
 			]
 		)
 		. is_equal(
@@ -154,6 +156,7 @@ func test_the_pc_s_words_are_studio_s_lines_its_names_and_counts_the_engine_s() 
 				"Do you want to release 2 Pokemon?",
 				"You need to keep a healthy Pokémon!",
 				"Pichu was released.",
+				"You cannot release the fused Kyurem.",
 			]
 		)
 	)
