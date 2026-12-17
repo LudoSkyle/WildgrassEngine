@@ -11,6 +11,7 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 | `menu` | the pause menu's **Pokémon** entry (shown while `party:any` holds) | its moves with a map use, Summary, Move, Give, Take |
 | `choose` | `Wildgrass.party.choose()` | Select, Summary, Cancel |
 | `team` | `Wildgrass.party.choose({"mode": &"team", …})` | Enter or Withdraw, Summary, Confirm, Cancel |
+| `fuse`, `separate` | `Wildgrass.party.choose({"mode": &"fuse", …})` | no question: confirm picks the Pokémon at once |
 | `give` | the bag's Give | Give, Summary, Cancel |
 | `use` | an item used from the bag (`Wildgrass.party.use_item(id)`) | Use, Summary, Cancel; each place says Able or Unable |
 | `battle`, `battle_item` | a battle | Switch; an item used on a Pokémon |
@@ -55,6 +56,14 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
    ```
 
    Add `"leave": false` to either to keep cancel from closing the screen.
+
+   **Fuse or separate**, as Kyurem with Zekrom or Reshiram: the player picks a Pokémon of species `base`, then one of the `partners` species, which leaves the party and gives the first its form (`fusion_forms` of `Wildgrass.pokemon`: Kyurem, Necrozma and Calyrex, as the reference). `separate` puts it back at the party's end, the first back to form 0, while the party has room. Both answer -1; the save keeps the Pokémon fused in (`fusion`).
+
+   ```gdscript
+   await Wildgrass.party.choose({"mode": &"fuse", "base": &"kyurem", "partners": [&"zekrom", &"reshiram"]})
+   await Wildgrass.party.choose({"mode": &"separate", "base": &"kyurem"})
+   # Or at once, no screen: Wildgrass.party.fuse(kyurem, zekrom), Wildgrass.party.separate(kyurem)
+   ```
 4. **Show the contest and ribbons pages**, if your game has them, in `res://config/summary.json`:
 
    ```json

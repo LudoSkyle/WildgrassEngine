@@ -5,7 +5,7 @@
 ## developer writes each Studio script in GDScript with them (the importer
 ## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_event_words.gd"
+extends "res://addons/wildgrass/studio/studio_party_words.gd"
 
 # Studio's own spelling, which its scripts write: not CONSTANT_CASE.
 # gdlint: disable=enum-element-name
@@ -135,7 +135,6 @@ enum Sw {
 const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
 const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
 const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
-const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioDaycare := preload("res://addons/wildgrass/studio/studio_daycare.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
@@ -276,51 +275,6 @@ var daycare: _StudioDaycare:
 var user_data: _StudioUserData:
 	get:
 		return _StudioUserData.new(_events())
-
-
-## Opens the party screen as Studio's `call_party_menu` (feature 25): `:map`
-## (or none) to choose a Pokémon, its index into variable `id_var` (-1:
-## none); `:select` for a team of variable 6's count, `extend_data` the
-## species that can't enter (ids or numbers), the team in `$game_temp`, -1
-## into `id_var`; `:menu` as from the menu. Another party than the player's
-## shows the player's; the other modes are not handled yet. Then two ticks'
-## wait, as the reference.
-func call_party_menu(
-	id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null
-) -> void:
-	if shown != null and not shown is _StudioActors:
-		_unsupported("the party screen showing another party than the player's")
-	var asked := StringName(str(mode)) if mode != null else &"map"
-	var chosen := -1
-	match asked:
-		&"map":
-			chosen = await party.choose({"mode": &"choose"})
-		&"menu":
-			await party.choose({"mode": &"menu"})
-		&"select":
-			await party.choose(
-				{"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)}
-			)
-		_:
-			_unsupported("the party screen's mode %s" % asked)
-	set_gv(int(id_var), chosen)
-	wait_after(2.0 / 60.0)
-
-
-## `listed` (species ids or Studio's numbers) as species ids.
-func _species_ids(listed: Variant) -> Array[StringName]:
-	var ids: Array[StringName] = []
-	if not listed is Array:
-		return ids
-	var species: WgSpeciesService = _events().species
-	for entry: Variant in listed:
-		if entry is int and species != null:
-			var found: WgSpecies = species.of_number(entry)
-			if found != null:
-				ids.append(found.id)
-		else:
-			ids.append(StringName(str(entry)))
-	return ids
 
 
 ## Switch `number` (`gs[number]`, `$game_switches[number]`).

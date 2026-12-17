@@ -438,6 +438,13 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.party.no_more_three` | No more than three Pokémon may enter. | `100023:118` |
 | `wg.party.no_more_four` | No more than four Pokémon may enter. | `100023:119` |
 | `wg.party.no_more_five` | No more than five Pokémon may enter. | `100023:120` |
+| `wg.party.no_effect` | But it had no effect! | `100018:70` |
+| `wg.party.fuse_which` | Fuse with which Pokémon? | `100022:155` |
+| `wg.party.cannot_fuse` | It cannot be fused with that Pokémon. | `100022:151` |
+| `wg.party.cannot_fuse_fainted` | It cannot be fused with that fainted Pokémon. | `100022:152` |
+| `wg.party.cannot_fuse_egg` | It cannot be fused with an Egg. | `100022:153` |
+| `wg.party.no_room_to_separate` | You have no room to separate the Pokémon. | `100022:154` |
+| `wg.party.changed_form` | {pokemon} changed Forme! | `100022:157` (`PKNAME(0000)`) |
 
 **The PC**
 

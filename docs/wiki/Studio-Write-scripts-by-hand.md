@@ -158,7 +158,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokemon_hidden_power(index_or_pokemon)` | its Hidden Power's type, read from its IVs as the reference reads them |
 | `await receive_pokemon_sequence(pokemon_or_id, level := 5, shiny := false)` | added, then Studio's `receivedCreature` jingle, "received" (8999:15), its nickname asked until confirmed (8999:16, 17), the box it went to (8999:18); the import keeps these lines for a script that says it |
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
-| `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp` |
+| `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp`; `&"absofusion"`, `extend_data` `[&"kyurem", [&"zekrom", &"reshiram"]]`, fuses one into the first; `&"separate"`, `extend_data` `&"kyurem"`, separates it |
 | `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
 | `open_pokemon_storage_system()` | the same screen without `pcStart` (`GamePlay.open_pokemon_storage_system`) |
 | `storage.any_pokemon_alive()` | a Pokémon of the boxes or the battle boxes can fight (`$storage.any_pokemon_alive?`) |

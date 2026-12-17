@@ -37,6 +37,15 @@ var move_form_rules: Dictionary[StringName, Callable] = {
 	&"keldeo": func(pokemon: WgPokemon) -> int: return 1 if pokemon.knows(&"secret_sword") else 0,
 }
 
+## The forms a fusion gives, as the reference's (`fuse()` of
+## `WgPartyService`): `{species: {species fused into it: form}}`; separated,
+## form 0.
+var fusion_forms: Dictionary[StringName, Dictionary] = {
+	&"kyurem": {&"zekrom": 1, &"reshiram": 2},
+	&"necrozma": {&"solgaleo": 1, &"lunala": 2},
+	&"calyrex": {&"glastrier": 1, &"spectrier": 2},
+}
+
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Every draw; a test or a judge seeds it.
 var random := RandomNumberGenerator.new()

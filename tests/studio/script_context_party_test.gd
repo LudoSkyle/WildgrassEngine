@@ -759,18 +759,49 @@ func test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_te
 func test_call_party_menu_s_other_modes_are_told_not_handled() -> void:
 	_party_data()
 	_world.party.add(_world.pokemon.make(&"pikachu", 5))
-	await _world.run_script(
-		'set_gv(43, 0)\nawait call_party_menu(43, actors, &"separate", &"kyurem")'
-	)
+	await _world.run_script('set_gv(43, 0)\nawait call_party_menu(43, actors, &"hold", &"potion")')
 	assert_int(_world.story.value(&"variable_43")).is_equal(-1)
 	(
 		assert_array(
 			_world.logged.filter(
-				func(line: String) -> bool: return line.contains("the party screen's mode separate")
+				func(line: String) -> bool: return line.contains("the party screen's mode hold")
 			)
 		)
 		. is_not_empty()
 	)
+
+
+func test_call_party_menu_s_absofusion_and_separate_open_the_fuse_and_separate_modes() -> void:
+	_party_data()
+	_world.party.add(_world.pokemon.make(&"pikachu", 5))
+	var opened: Array = []
+	var ended := []
+	for source: String in [
+		'await call_party_menu(43, actors, &"absofusion", [25, [&"eevee", 133]])',
+		'await call_party_menu(44, actors, &"separate", 133)',
+		'await call_party_menu(45, actors, &"absofusion")',
+	]:
+		_running("set_gv(%d, 0)\n%s" % [43 + opened.size(), source], ended)
+		await _settle()
+		var screen := _world.screens.top() as WgPartyScreen
+		opened.append([screen.mode, screen.base, screen.partners])
+		_world.press("ui_cancel")
+		await _settle()
+	(
+		assert_array(opened)
+		. is_equal(
+			[
+				[&"fuse", &"pikachu", [&"eevee", &"eevee"]],
+				[&"separate", &"eevee", []],
+				[&"fuse", &"", []],
+			]
+		)
+	)
+	assert_array(ended).is_equal([true, true, true])
+	var chosen: Array = []
+	for number: int in [43, 44, 45]:
+		chosen.append(_world.story.value(StringName("variable_%d" % number)))
+	assert_array(chosen).is_equal([-1, -1, -1])
 
 
 ## What the bag announces as given, as `"id count"`, from now on.

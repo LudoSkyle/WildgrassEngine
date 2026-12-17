@@ -337,15 +337,100 @@ Tests: `tests/party/party_screen_test.gd::test_a_team_of_no_pokemon_or_more_than
 ### PTY-031 In a Studio project, `call_party_menu` chooses into its variable, or a team into `temp_team`
 
 The script waits for the screen, then 2 ticks, as the reference. `:select` makes a team of variable 6's
-count, species excluded by Studio's numbers; the modes not handled yet are
-logged, the variable -1.
+count, species excluded by Studio's numbers; `:absofusion` opens the `fuse`
+mode, `extend_data` `[species, [species fused into it]]`, and `:separate`
+the `separate` mode, `extend_data` the species, by ids or Studio's numbers,
+the variable -1 (PTY-061 to PTY-066); the modes not handled yet are logged,
+the variable -1.
 
 - **Given** `call_party_menu(45)`, **when** the second Pokémon is
   selected, **then** variable 45 is 1 and the script goes on.
 
 Tests: `tests/studio/script_context_party_test.gd::test_call_party_menu_chooses_into_its_variable_and_the_list_waits`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp`,
-`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_are_told_not_handled`
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_are_told_not_handled`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_absofusion_and_separate_open_the_fuse_and_separate_modes`
+
+## Fusions
+
+As the reference's absofusion: Kyurem with Zekrom (form 1) or Reshiram
+(form 2), Necrozma with Solgaleo (1) or Lunala (2), Calyrex with Glastrier
+(1) or Spectrier (2), the `fusion_forms` of `WgPokemonService`.
+
+### PTY-061 A fusion gives the form, keeps the Pokémon fused in and takes it out of the party
+
+`fuse(pokemon, partner)` of the party; its ability follows the form. One
+out of the party fuses too, as the reference.
+
+- **Given** Kyurem and Zekrom in the party, **when** they fuse, **then**
+  Kyurem is form 1, Teravolt, holds Zekrom as its `fusion`, and Zekrom is
+  out of the party; with Reshiram, form 2.
+- **Given** a Kyurem fused already, a Pokémon with no fusion, a form taken
+  already or one its species has not, **when** it fuses, **then** false,
+  nothing changed.
+
+Tests: `tests/party/fusion_test.gd::test_kyurem_takes_zekrom_s_or_reshiram_s_form_and_keeps_it_out_of_the_party`,
+`tests/party/fusion_test.gd::test_a_fusion_is_refused_once_fused_with_itself_or_with_no_new_form`,
+`tests/party/fusion_test.gd::test_the_fusions_are_the_reference_s`
+
+### PTY-062 Separated, the first is back to form 0 and the other at the party's end
+
+Bound, its icon asked for, not counted by the Pokédex again; refused with
+the party full.
+
+- **Given** a fused Kyurem in a party of 2, **when** it is separated,
+  **then** Kyurem is form 0, Pressure, and Zekrom is third.
+- **Given** a fused Kyurem in a full party, **when** it is separated,
+  **then** false, nothing changed.
+
+Tests: `tests/party/fusion_test.gd::test_separated_kyurem_is_back_to_form_0_and_zekrom_at_the_end_not_caught_again`,
+`tests/party/fusion_test.gd::test_no_separation_with_the_party_full`
+
+### PTY-063 The save keeps the Pokémon fused in
+
+- **Given** a fused Kyurem saved and loaded, **when** it is separated,
+  **then** its Zekrom comes back as it was, bound; a save from before
+  fusions has none.
+
+Tests: `tests/party/fusion_test.gd::test_the_fused_pokemon_is_kept_through_json_and_bound_once_separated_after_a_load`
+
+### PTY-064 The `fuse` mode: first a Pokémon of `base`, then one of the `partners`
+
+Confirm asks nothing. The first must be of species `base`, not fused,
+fainted nor an egg: "But it had no effect!". Then "Fuse with which
+Pokémon?", said and on the line; the first again or another species: "It
+cannot be fused with that Pokémon."; fainted (checked first): "… that
+fainted Pokémon."; an egg: "… with an Egg.". Fused, "{pokemon} changed
+Forme!" and the screen closes, -1 chosen; said even if no form changed,
+as the reference. Cancel closes, nothing fused.
+
+- **Given** Kyurem, Pichu, a fainted Zekrom, a Reshiram egg and Zekrom,
+  **when** Kyurem is picked, then each other, **then** each is refused
+  as above until Zekrom: "Kyurem changed Forme!".
+
+Tests: `tests/party/fusion_test.gd::test_the_fuse_mode_s_first_pick_is_a_kyurem_not_fused_fainted_nor_an_egg`,
+`tests/party/fusion_test.gd::test_the_fuse_mode_then_refuses_kyurem_itself_others_fainted_ones_and_eggs`,
+`tests/party/fusion_test.gd::test_the_first_pick_again_is_refused_even_among_the_partners_and_done_is_said_anyway`,
+`tests/party/fusion_test.gd::test_cancel_after_kyurem_is_picked_closes_nothing_fused`
+
+### PTY-065 The `separate` mode separates a fused Pokémon of `base` while the party has room
+
+Another species, one not fused, fainted or an egg: "But it had no
+effect!"; the party full: "You have no room to separate the Pokémon.".
+
+- **Given** a fused Kyurem in a party of 5, **when** it is picked,
+  **then** "Kyurem changed Forme!", the screen closes, Zekrom is sixth.
+
+Tests: `tests/party/fusion_test.gd::test_the_separate_mode_separates_a_fused_kyurem_while_the_party_has_room`,
+`tests/party/fusion_test.gd::test_the_separate_mode_refuses_one_fused_of_another_species`
+
+### PTY-066 `choose()` opens the fusion modes with `base` and `partners`
+
+- **Given** `choose({"mode": &"fuse", "base": &"kyurem", "partners":
+  [&"zekrom", &"reshiram"]})`, **when** Reshiram is fused, **then** it
+  answers -1 and Kyurem is form 2.
+
+Tests: `tests/party/fusion_test.gd::test_the_party_chooses_through_the_fuse_mode_and_answers_none`
 
 ## In a battle
 

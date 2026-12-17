@@ -123,7 +123,10 @@ func _choice_entries() -> _Entries:
 ## the Pokémon chosen, -1 if none; the config's `chosen_value` gets it too.
 ## `options`: `mode`, `choose` (one Pokémon, the default) or `team` (a
 ## team of `count`, 1 to 6, `excluded` species ids, given by
-## `chosen_team()`; -1 returned); `leave`, false: cancel does not close.
+## `chosen_team()`; -1 returned), `fuse` (a Pokémon of species `base`
+## fused with one of the `partners` species, `fuse()`; -1 returned) or
+## `separate` (a Pokémon of species `base` separated, `separate()`; -1
+## returned); `leave`, false: cancel does not close.
 func choose(options := {}) -> int:
 	_team.clear()
 	var given := options.duplicate()
@@ -657,6 +660,43 @@ func swap(a: int, b: int) -> bool:
 	var first := _pokemon[a]
 	_pokemon[a] = _pokemon[b]
 	_pokemon[b] = first
+	changed.emit()
+	return true
+
+
+## Fuses `partner` into `pokemon`, as the reference's absofusion: `pokemon`
+## takes the form `fusion_forms` of `WgPokemonService` gives with
+## `partner`'s species, keeps `partner` as its `fusion`, and `partner`
+## leaves the party. False, nothing done, if `pokemon` is fused already,
+## or its form would not change: no form for that species, its species not
+## having it, or that form taken already.
+func fuse(pokemon: WgPokemon, partner: WgPokemon) -> bool:
+	if pokemon == null or partner == null or pokemon.is_fused():
+		return false
+	var forms: Dictionary = _maker.fusion_forms.get(pokemon.species, {})
+	if not forms.has(partner.species) or int(forms[partner.species]) == pokemon.form:
+		return false
+	if not pokemon.set_form(int(forms[partner.species])):
+		return false
+	pokemon.fusion = partner
+	_pokemon.erase(partner)
+	changed.emit()
+	return true
+
+
+## Separates the Pokémon fused into `pokemon`, as the reference's: `pokemon`
+## back to form 0, the other back at the party's end, bound; not obtained
+## again. False, nothing done, if `pokemon` is not fused or the party is
+## full.
+func separate(pokemon: WgPokemon) -> bool:
+	if pokemon == null or not pokemon.is_fused() or is_full():
+		return false
+	var partner := pokemon.fusion
+	pokemon.fusion = null
+	pokemon.set_form(0)
+	_maker.bind(partner)
+	partner.fetch_picture(&"icon", fetch)
+	_pokemon.append(partner)
 	changed.emit()
 	return true
 
