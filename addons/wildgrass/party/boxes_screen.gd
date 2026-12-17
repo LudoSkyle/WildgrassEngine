@@ -55,6 +55,7 @@ enum Mode { ONE, QUICK, GROUPED }
 enum View { POKEMON, ITEM, BATTLE }
 
 const _BoxMoves := preload("res://addons/wildgrass/party/box_moves.gd")
+const _BoxItems := preload("res://addons/wildgrass/party/box_items.gd")
 
 @export_group("Nodes")
 ## The `Control` the box's places go in.
@@ -192,6 +193,7 @@ var _name_column := 0
 var _wallpaper_was := 0
 var _busy := false
 var _moves: _BoxMoves
+var _box_items: _BoxItems
 
 
 ## Reads its sounds as the game starts: opening reads none.
@@ -215,6 +217,7 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	_moves = _BoxMoves.new(party, boxes)
+	_box_items = _BoxItems.new(self, _fill)
 	if _box_places.is_empty():
 		_build()
 	box = clampi(boxes.current, 0, boxes.count() - 1)
@@ -684,50 +687,15 @@ func _summary() -> void:
 	_fill()
 
 
-## Gives the Pokémon an item chosen in the bag, the one it held back in
-## the bag; an egg holds nothing.
+## Gives the Pokémon an item chosen in the bag (`box_items.gd`).
 func _give() -> void:
-	var pokemon := pokemon_under_cursor()
-	if pokemon.is_egg():
-		await dialogue.say(egg_text)
-		return
-	if bag == null or screens == null:
-		return
-	var opened := (
-		screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets})
-		as WgBagScreen
-	)
-	if opened == null:
-		return
-	if not opened.is_closed():
-		await opened.closed
-	var given := opened.result
-	var held := pokemon.held_item
-	if given.is_empty() or given == held or not bag.remove(given, 1):
-		return
-	pokemon.held_item = given
-	_fill()
-	var values := {"pokemon": pokemon.display_name(), "item": _item_name(given)}
-	if not held.is_empty():
-		bag.add(held, 1)
-		values = {
-			"pokemon": pokemon.display_name(), "item": _item_name(held), "item2": _item_name(given)
-		}
-	await dialogue.say(swapped_text if not held.is_empty() else given_text, {"values": values})
+	await _box_items.give(pokemon_under_cursor())
 
 
-## Puts the Pokémon's item back in the bag.
+## Puts the Pokémon's item back in the bag, else the buzzer.
 func _take() -> void:
-	var pokemon := pokemon_under_cursor()
-	var held := pokemon.held_item
-	if bag == null or not bag.add(held, 1):
+	if not await _box_items.take(pokemon_under_cursor()):
 		_buzz()
-		return
-	pokemon.held_item = &""
-	_fill()
-	await dialogue.say(
-		taken_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held)}}
-	)
 
 
 ## Releases the Pokémon under the cursor, in a box or a battle box, asked
@@ -962,11 +930,6 @@ func _choose(text: String, choices: Array, values: Dictionary, cancel: int) -> i
 ## message box (`Wildgrass.dialogue.confirm()`); a look asks its own way.
 func _agree(text: String, values: Dictionary) -> bool:
 	return await dialogue.confirm(text, {"values": values})
-
-
-func _item_name(id: StringName) -> String:
-	var item := items.item(id) if items != null else null
-	return item.name if item != null else String(id)
 
 
 func _ask(text: String, values := {}) -> void:

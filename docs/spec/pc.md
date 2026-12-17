@@ -173,8 +173,13 @@ Tests: `tests/party/boxes_screen_test.gd::test_the_summary_browses_the_box_s_pok
   bag; Take puts the Berry back in the bag.
 - **Given** an egg, **when** Give is chosen, **then** "An Egg cannot hold
   an item." and nothing is given.
+- **Given** a Pokémon holding an Oran Berry, **when** the bag is left
+  without an item, or the Oran Berry chosen again, or no bag screen opens,
+  **then** nothing changes and nothing is said; **given** an item the bag
+  cannot take, **when** Take is chosen, **then** the buzzer, the item kept.
 
-Tests: `tests/party/boxes_screen_test.gd::test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing`
+Tests: `tests/party/boxes_screen_test.gd::test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing`,
+`tests/party/boxes_screen_test.gd::test_an_item_given_or_taken_that_cannot_be_changes_nothing`
 
 ### PCS-012 Release asks, then says goodbye; the Pokémon and its item are gone
 
