@@ -1342,6 +1342,42 @@ a bind; Leech Seed gone silently. Its target's evasion down one.
 
 Tests: `tests/battle/defog_test.gd::test_it_frees_its_user_from_a_bind_and_leech_seed`
 
+### MOV-162 Court Change swaps the effects on the two sides, then its words
+
+As the reference: the effects on the player's side go to the foe's and
+the foe's to the player's, in their order, then "… swapped the battle
+effects affecting each side of the field!", said even with none to swap.
+
+- **Given** Spikes, Toxic Spikes and Reflect on the player's side,
+  Stealth Rock, Sticky Web, Mist and a rainbow on the foe's, **when** the
+  player's Court Change is used, **then** its words after "used", the
+  foe's four on the player's side, the player's three on the foe's, in
+  their order, each knowing its new side.
+- **Given** nothing on either side, **when** the foe's Court Change is
+  used, **then** "The opposing … swapped …".
+
+Tests: `tests/battle/court_change_test.gd::test_it_swaps_the_effects_on_the_two_sides_each_taking_its_new_one`
+
+### MOV-163 Each effect Court Change swaps guards and speaks for its new side
+
+Each effect swapped takes its new side: whom it guards, its words.
+
+- **Given** the foe's Mist swapped to the player's side, **when** the foe
+  lowers the player's accuracy, **then** "… is protected by the mist!",
+  no stage lost.
+- **Given** the player's Reflect swapped to the foe's side, **then** it
+  weakens the player's physical moves on the foe, not the foe's.
+- **Given** the foe's Stealth Rock swapped to the player's side, **when**
+  the player's Rapid Spin lands, **then** its words for the player's
+  side.
+
+Tests: `tests/battle/court_change_test.gd::test_each_effect_swapped_guards_and_speaks_for_its_new_side`
+
+Why: Better than the reference: as the main games, where Court Change
+swaps the effects on either side of the field; the reference's keeps each
+one's old side, a Reflect taken across guarding no one and its words
+naming the other team.
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

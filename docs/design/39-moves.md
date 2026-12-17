@@ -191,8 +191,11 @@ takes Toxic Spikes away the same way.
 Defog is built (MOV-160, MOV-161): Rapid Spin's leave taken on each side,
 and on its targets' side Reflect, Light Screen, Aurora Veil and Mist.
 Follow-ups: the fog it clears in the reference is no battle weather here
-yet; Safeguard, which it blows away too, is not built. Court Change and
-Tidy Up come next, one each.
+yet; Safeguard, which it blows away too, is not built.
+
+Court Change is built (MOV-162, MOV-163): the two sides' effects swapped,
+each effect that knows its side taking its new one through the
+`on_side_swap()` hook (its words, whom it guards). Tidy Up comes next.
 
 ## Later batches
 

@@ -21,6 +21,11 @@ func _init(field: StringName, on_side: int) -> void:
 	counter = TURNS
 
 
+## Court Change took it across.
+func on_side_swap(to: int) -> void:
+	side = to
+
+
 ## Its words as it comes.
 func said_coming() -> String:
 	return "wg.battle.%s%s" % [name, "" if side == 0 else ".foe"]

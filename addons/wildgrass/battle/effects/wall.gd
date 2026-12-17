@@ -43,6 +43,11 @@ func _init(battle: WgBattle, wall: StringName, on_side: int, turns: int) -> void
 	current_battle = battle
 
 
+## Court Change took it across.
+func on_side_swap(to: int) -> void:
+	side = to
+
+
 func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, critical: bool) -> float:
 	if target.side != side or critical or user.ability == &"infiltrator":
 		return 1.0

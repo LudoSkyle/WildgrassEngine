@@ -592,6 +592,8 @@ func _switch_moves() -> void:
 		"stat_changes": [{"stat": &"evasion", "stages": -1}],
 	}
 	_move(&"defog", &"flying", WgMove.Category.STATUS, 0, defog)
+	var court := {"accuracy": 0, "target": &"user", "effect": &"court_change"}
+	_move(&"court_change", &"normal", WgMove.Category.STATUS, 0, court)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 

@@ -116,6 +116,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"sticky_web": preload("res://addons/wildgrass/battle/procedures/sticky_web.gd"),
 	&"rapid_spin": preload("res://addons/wildgrass/battle/procedures/rapid_spin.gd"),
 	&"defog": preload("res://addons/wildgrass/battle/procedures/defog.gd"),
+	&"court_change": preload("res://addons/wildgrass/battle/procedures/court_change.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

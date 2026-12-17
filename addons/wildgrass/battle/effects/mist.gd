@@ -13,6 +13,11 @@ func _init(_battle: WgBattle, on_side: int) -> void:
 	counter = 5
 
 
+## Court Change took it across.
+func on_side_swap(to: int) -> void:
+	side = to
+
+
 func on_stat_decrease_prevention(
 	battle: WgBattle,
 	target: WgBattler,

@@ -19,6 +19,11 @@ func rapid_spin_affected() -> bool:
 	return true
 
 
+## Court Change took it across.
+func on_side_swap(to: int) -> void:
+	side = to
+
+
 ## Taken away: its words.
 func on_delete(battle: WgBattle) -> void:
 	battle.say("wg.battle.sticky_web.gone" + ("" if side == 0 else ".foe"))
