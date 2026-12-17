@@ -192,7 +192,8 @@ func power_of(_battle: WgBattle, _user: WgBattler, _target: WgBattler, move: WgM
 func damage_of(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove, critical: bool
 ) -> int:
-	return battle.damage(
+	return _BattleFormulas.damage(
+		battle,
 		user,
 		target,
 		move,

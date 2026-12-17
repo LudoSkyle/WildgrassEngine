@@ -10,6 +10,7 @@ const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const Intimidate := preload("res://addons/wildgrass/battle/abilities/intimidate.gd")
 const Leftovers := preload("res://addons/wildgrass/battle/items/leftovers.gd")
 const Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -443,8 +444,8 @@ func test_rain_strengthens_water_and_weakens_fire_the_sun_the_other_way_round() 
 				battle.weather = Weather.new(weather, 5)
 			var target: WgBattler = battle.sides[1][0]
 			var move_data: WgMove = _world.moves.find(move)
-			dealt["%s %s" % [weather, move]] = battle.damage(
-				battle.sides[0][0], target, move_data, false
+			dealt["%s %s" % [weather, move]] = BattleFormulas.damage(
+				battle, battle.sides[0][0], target, move_data, false
 			)
 	assert_int(dealt["rain water_gun"]).is_greater(dealt[" water_gun"])
 	assert_int(dealt["rain ember"]).is_less(dealt[" ember"])

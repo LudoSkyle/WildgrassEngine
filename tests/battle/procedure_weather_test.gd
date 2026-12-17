@@ -9,6 +9,7 @@ const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 const Sport := preload("res://addons/wildgrass/battle/effects/sport.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -306,7 +307,7 @@ func test_a_pledge_alone_is_a_plain_special_move_of_80() -> void:
 		var own: WgBattler = battle.sides[0][0]
 		var foe: WgBattler = battle.sides[1][0]
 		var move := _world.moves.find(id)
-		var expected := battle.damage(own, foe, move, false)
+		var expected := BattleFormulas.damage(battle, own, foe, move, false)
 		assert_int(_lost_in_turn(battle, foe)).is_equal(expected)
 	var warned := _world.logged.filter(
 		func(line: String) -> bool: return line.contains("no move procedure")

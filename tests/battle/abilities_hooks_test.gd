@@ -96,9 +96,11 @@ func test_hustle_strengthens_attack_and_its_physical_moves_miss_more() -> void:
 	# Not the moves against it.
 	assert_float(_chance(battle, foe, own, &"tackle")).is_equal(100.0)
 	assert_float(hustle.chance_of_hit_multiplier(foe, own, _move(battle, &"tackle"))).is_equal(1.0)
-	var plain := battle.damage(own, foe, _move(battle, &"tackle"), false)
+	var plain := BattleFormulas.damage(battle, own, foe, _move(battle, &"tackle"), false)
 	own.ability = &""
-	assert_int(plain).is_greater(battle.damage(own, foe, _move(battle, &"tackle"), false))
+	assert_int(plain).is_greater(
+		BattleFormulas.damage(battle, own, foe, _move(battle, &"tackle"), false)
+	)
 
 
 func test_sand_veil_makes_moves_miss_it_more_in_a_sandstorm() -> void:
@@ -193,11 +195,11 @@ func test_sniper_s_critical_hits_hit_harder_once_more() -> void:
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	var slash := _move(battle, &"tackle")
-	var sniped := battle.damage(own, foe, slash, true)
-	var plain_hit := battle.damage(own, foe, slash, false)
+	var sniped := BattleFormulas.damage(battle, own, foe, slash, true)
+	var plain_hit := BattleFormulas.damage(battle, own, foe, slash, false)
 	own.ability = &""
-	var critical := battle.damage(own, foe, slash, true)
-	assert_int(battle.damage(own, foe, slash, false)).is_equal(plain_hit)
+	var critical := BattleFormulas.damage(battle, own, foe, slash, true)
+	assert_int(BattleFormulas.damage(battle, own, foe, slash, false)).is_equal(plain_hit)
 	assert_int(sniped).is_equal(floori(critical * 1.5))
 
 

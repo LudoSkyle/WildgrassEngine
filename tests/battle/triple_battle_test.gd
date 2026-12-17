@@ -14,6 +14,7 @@ const BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const HelpingHand := preload("res://addons/wildgrass/battle/effects/helping_hand.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -253,14 +254,14 @@ func test_reflect_in_a_triple_by_the_double_s_factor_aurora_veil_by_the_single_s
 	var own := battle.active(0, 0)
 	var foe := battle.active(1, 0)
 	var tackle := _world.moves.find(&"tackle")
-	var on_own := battle.damage(foe, own, tackle, false)
-	var on_foe := battle.damage(own, foe, tackle, false)
+	var on_own := BattleFormulas.damage(battle, foe, own, tackle, false)
+	var on_foe := BattleFormulas.damage(battle, own, foe, tackle, false)
 	battle.config.wall_factor = 1.0
 	battle.config.double_wall_factor = 0.5
 	BattleStatuses.add_side_effect(battle, 0, Wall.new(battle, &"reflect", 0, 5))
 	BattleStatuses.add_side_effect(battle, 1, Wall.new(battle, &"aurora_veil", 1, 5))
-	assert_int(battle.damage(foe, own, tackle, false)).is_less(on_own)
-	assert_int(battle.damage(own, foe, tackle, false)).is_equal(on_foe)
+	assert_int(BattleFormulas.damage(battle, foe, own, tackle, false)).is_less(on_own)
+	assert_int(BattleFormulas.damage(battle, own, foe, tackle, false)).is_equal(on_foe)
 
 
 func test_a_foe_at_an_end_aims_only_at_the_places_next_to_it() -> void:

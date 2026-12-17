@@ -408,8 +408,8 @@ func test_steelworker_strengthens_steel_always() -> void:
 	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(1.0)
 	var plain := _battle([_mon()], [_mon()])
 	var iron_head := _move(battle, &"iron_head")
-	assert_int(battle.damage(own, foe, iron_head, false)).is_greater(
-		plain.damage(plain.sides[0][0], plain.sides[1][0], iron_head, false)
+	assert_int(BattleFormulas.damage(battle, own, foe, iron_head, false)).is_greater(
+		BattleFormulas.damage(plain, plain.sides[0][0], plain.sides[1][0], iron_head, false)
 	)
 
 
@@ -520,11 +520,11 @@ func test_marvel_scale_strengthens_defense_with_a_status_unless_the_mold_is_brok
 	var foe: WgBattler = battle.sides[1][0]
 	var tackle := _move(battle, &"tackle")
 	var water_gun := _move(battle, &"water_gun")
-	var before := battle.damage(own, foe, tackle, false)
-	var special := battle.damage(own, foe, water_gun, false)
+	var before := BattleFormulas.damage(battle, own, foe, tackle, false)
+	var special := BattleFormulas.damage(battle, own, foe, water_gun, false)
 	Statuses.give_status(battle, foe, &"poison")
-	assert_int(battle.damage(own, foe, tackle, false)).is_less(before)
-	assert_int(battle.damage(own, foe, water_gun, false)).is_equal(special)
+	assert_int(BattleFormulas.damage(battle, own, foe, tackle, false)).is_less(before)
+	assert_int(BattleFormulas.damage(battle, own, foe, water_gun, false)).is_equal(special)
 	var effect := _ability(battle, foe)
 	(
 		assert_float(effect.defense_multiplier(own, foe, _move(battle, &"psyshock"), &"defense"))
@@ -532,7 +532,7 @@ func test_marvel_scale_strengthens_defense_with_a_status_unless_the_mold_is_brok
 	)
 	assert_float(effect.defense_multiplier(foe, own, tackle, &"defense")).is_equal(1.0)
 	own.ability = &"mold_breaker"
-	assert_int(battle.damage(own, foe, tackle, false)).is_equal(before)
+	assert_int(BattleFormulas.damage(battle, own, foe, tackle, false)).is_equal(before)
 
 
 # --- Taking a move -------------------------------------------------------------------

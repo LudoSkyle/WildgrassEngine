@@ -8,6 +8,7 @@ const World := preload("res://tests/support/battle_world.gd")
 const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -50,7 +51,7 @@ func _turn(battle: WgBattle, slot := 0) -> Array[String]:
 func _damage(
 	battle: WgBattle, user: WgBattler, target: WgBattler, id: StringName, critical := false
 ) -> int:
-	return battle.damage(user, target, _world.moves.find(id), critical)
+	return BattleFormulas.damage(battle, user, target, _world.moves.find(id), critical)
 
 
 ## An Aurora Veil on the player's side of a battle no longer kept.

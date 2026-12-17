@@ -1,8 +1,8 @@
 ## A battle's formulas and draws (feature 33), as the reference's and their
 ## rounding: a stat as it counts now, its stages' factors, types,
 ## accuracy, critical hits, the generic draw; then a move's hit on its
-## target, with its words. Each takes the battle; `WgBattle.damage()` uses
-## them.
+## target, with its words, and its damage (`damage()`). Each takes the
+## battle.
 extends RefCounted
 
 const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
@@ -260,3 +260,81 @@ static func held_back(
 	for effect in battle.each_effects([target]):
 		amount = effect.damage_from_move(battle, target, amount, user, move, said)
 	return amount
+
+
+## The damage of `move` of `user` on `target` in `battle`, the
+## reference's formula and its rounding at each step: at least 1, at most
+## the target's HP. `power`: the move's, unless given; `defended`: the
+## target's stat it hits (Psyshock's defense), else its category's;
+## `defense_stages` false leaves that stat's stages out (Sacred Sword);
+## `factors`: how hard it hits each of the target's types, else as its
+## effects say (`type_factors()`). A move reaching several deals the
+## `battle` config's `spread_factor` of it (a double, step 8).
+static func damage(
+	battle: WgBattle,
+	user: WgBattler,
+	target: WgBattler,
+	move: WgMove,
+	critical: bool,
+	power := -1,
+	defended := &"",
+	defense_stages := true,
+	factors: Array[float] = []
+) -> int:
+	var physical := move.category == WgMove.Category.PHYSICAL
+	var attack_stat := &"attack" if physical else &"special_attack"
+	var defense_stat := (
+		defended if not defended.is_empty() else &"defense" if physical else &"special_defense"
+	)
+	var attack_stage: int = user.stages.get(attack_stat, 0)
+	var defense_stage: int = target.stages.get(defense_stat, 0) if defense_stages else 0
+	if critical:
+		attack_stage = maxi(attack_stage, 0)
+		defense_stage = mini(defense_stage, 0)
+	var attack := floori(user.basis(attack_stat) * stage_factor(attack_stage))
+	for effect in battle.each_effects([user]):
+		attack = floori(attack * effect.stat_modifier(attack_stat))
+	var defense := floori(target.basis(defense_stat) * stage_factor(defense_stage))
+	for effect in battle.each_effects([target]):
+		defense = floori(defense * effect.stat_modifier(defense_stat))
+	var both := battle.each_effects([user, target])
+	for effect in both:
+		attack = floori(attack * effect.attack_multiplier(user, target, move, attack_stat))
+		defense = floori(defense * effect.defense_multiplier(user, target, move, defense_stat))
+	defense = maxi(defense, 1)
+	var mod1 := 1.0
+	var own_power := move.power if power < 0 else power
+	var base_power := own_power
+	if battle._spread:
+		mod1 *= battle.config.spread_factor
+	for effect in both:
+		mod1 *= effect.mod1_multiplier(user, target, move, critical)
+		base_power = floori(
+			base_power * effect.base_power_multiplier(user, target, move, own_power)
+		)
+	@warning_ignore("integer_division")
+	var dealt := user.level * 2 / 5 + 2
+	dealt = floori(dealt * base_power)
+	@warning_ignore("integer_division")
+	dealt = floori(dealt * attack) / 50
+	dealt = floori(float(dealt) / defense)
+	dealt = floori(dealt * mod1) + 2
+	if critical:
+		dealt = floori(dealt * battle.config.critical_factor)
+		# Sniper: × 1.5 more, as the reference's.
+		if user.ability == &"sniper":
+			dealt = floori(dealt * 1.5)
+	for effect in both:
+		dealt = floori(dealt * effect.mod2_multiplier(user, target, move))
+	dealt *= battle.damage_random.randi_range(battle.config.random_min, battle.config.random_max)
+	@warning_ignore("integer_division")
+	dealt /= 100
+	if not move.type.is_empty() and user.has_type(move.type):
+		# Adaptability: × 2, as the reference's (step 6e).
+		dealt = floori(dealt * (2.0 if user.ability == &"adaptability" else battle.config.stab))
+	if factors.is_empty():
+		factors = type_factors(battle, move.type, target)
+	for factor in factors:
+		dealt = floori(dealt * factor)
+	dealt = floori(dealt * mod3(both, user, target, move, factors))
+	return clampi(dealt, 1, maxi(target.hp, 1))

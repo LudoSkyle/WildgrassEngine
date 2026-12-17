@@ -26,7 +26,9 @@ func _pair(user: StringName, target: StringName) -> WgBattle:
 
 
 func _damage(battle: WgBattle, move: StringName, critical := false) -> int:
-	return battle.damage(battle.sides[0][0], battle.sides[1][0], _world.moves.find(move), critical)
+	return BattleFormulas.damage(
+		battle, battle.sides[0][0], battle.sides[1][0], _world.moves.find(move), critical
+	)
 
 
 func test_a_plain_hit_follows_the_formula_and_the_random_factor() -> void:

@@ -8,6 +8,7 @@ const World := preload("res://tests/support/battle_world.gd")
 const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -210,11 +211,11 @@ func test_a_sandstorm_makes_a_rock_type_s_special_defense_1_5() -> void:
 	var foe: WgBattler = battle.sides[1][0]
 	var special := _move(battle, &"water_gun")
 	var physical := _move(battle, &"tackle")
-	var before := battle.damage(own, foe, special, false)
-	var hit := battle.damage(own, foe, physical, false)
+	var before := BattleFormulas.damage(battle, own, foe, special, false)
+	var hit := BattleFormulas.damage(battle, own, foe, physical, false)
 	battle.weather = Weather.new(&"sandstorm", 5)
-	assert_int(battle.damage(own, foe, special, false)).is_less(before)
-	assert_int(battle.damage(own, foe, physical, false)).is_equal(hit)
+	assert_int(BattleFormulas.damage(battle, own, foe, special, false)).is_less(before)
+	assert_int(BattleFormulas.damage(battle, own, foe, physical, false)).is_equal(hit)
 	var sand := battle.weather as Weather
 	assert_float(sand.defense_multiplier(own, foe, special, &"special_defense")).is_equal(1.5)
 	assert_float(sand.defense_multiplier(foe, own, special, &"special_defense")).is_equal(1.0)
@@ -256,9 +257,12 @@ func test_under_air_lock_the_weather_counts_its_turns_and_does_nothing_else() ->
 	# Rain's factors neither.
 	var rain := _battle([_mon()], [_mon(&"plainmon", {"ability": &"air_lock"})], &"rain")
 	var water := _move(rain, &"water_gun")
-	var under := rain.damage(rain.sides[0][0], rain.sides[1][0], water, false)
+	var under := BattleFormulas.damage(rain, rain.sides[0][0], rain.sides[1][0], water, false)
 	rain.weather = null
-	assert_int(rain.damage(rain.sides[0][0], rain.sides[1][0], water, false)).is_equal(under)
+	(
+		assert_int(BattleFormulas.damage(rain, rain.sides[0][0], rain.sides[1][0], water, false))
+		. is_equal(under)
+	)
 	# Its holder fainted: the weather is felt again.
 	var held := _battle([_mon()], [_mon(&"plainmon", {"ability": &"air_lock"})], &"rain")
 	held.sides[1][0].hp = 0
