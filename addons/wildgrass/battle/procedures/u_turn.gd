@@ -5,7 +5,8 @@
 ## Card, as the reference's. Already made to leave (its target's Red
 ## Card), it leaves that way only, as the main games. It stays when a
 ## target leaves by its Eject Button, as the main games, or still holds
-## one (knocked out, no one to come), as the reference's.
+## one (knocked out, no one to come), as the reference's; and when a
+## target is to leave by its Emergency Exit or Wimp Out, as the main games.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 
@@ -22,6 +23,9 @@ func deal_effect(
 		return true
 	if targets.any(func(target: WgBattler) -> bool: return target.held_item == &"eject_button"):
 		return true
+	for effect in battle.each_effects(targets):
+		if effect.holder in targets and effect.leaves_after_action(battle):
+			return true
 	if not battle.switch_requests.any(
 		func(asked: Dictionary) -> bool: return asked["who"] == user or asked["who"] in targets
 	):

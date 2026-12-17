@@ -1,0 +1,71 @@
+## Emergency Exit and Wimp Out (design 39, batch 5), as the reference's:
+## once the action is over, a holder that a move's blows brought from above
+## half its HP to half or less shows its banner and leaves. In a trainer
+## battle, its trainer chooses who comes (a request of `switch_requests`:
+## the player is asked), its move still to come lost; once in the battle,
+## as the reference's. In a wild battle it flees, "{pokemon} fled from
+## battle!", and the battle is over (`foe_fled`; the player's own:
+## `fled`). The blows of one move count together, the ability asked after
+## the last. Not on a holder already at half or less before (the
+## reference: any blow leaving it there), as the main games. Nothing when
+## a trainer's holder has no one to come or rampages, when the holder is
+## out of reach (Fly) or already leaves, when it holds an Eject Button, for
+## Dragon Tail's blow, or when the user's Sheer Force took its move's added
+## effects off. Damage that is no move's (weather, poison) does not count.
+extends WgAbilityEffect
+
+const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+
+## The holder's HP before the action's first blow on it; -1: no blow.
+var _before := -1
+## True once it made its holder leave a trainer battle.
+var _used := false
+
+
+func on_post_damage(
+	battle: WgBattle, target: WgBattler, lost: int, launcher: WgBattler, move: WgMove
+) -> void:
+	if target != holder or move.effect == &"dragon_tail":
+		return
+	if holder.effect(&"out_of_reach") != null:
+		return
+	if (
+		launcher.ability == &"sheer_force"
+		and battle.procedures.procedure_for(move).has_added_effect(launcher, move)
+	):
+		return
+	if _before < 0:
+		_before = holder.hp + lost
+
+
+func on_post_damage_death(
+	_battle: WgBattle, target: WgBattler, _lost: int, _launcher: WgBattler, _move: WgMove
+) -> void:
+	if target == holder:
+		_before = -1
+
+
+func leaves_after_action(battle: WgBattle) -> bool:
+	if _before * 2 <= holder.max_hp or holder.hp * 2 > holder.max_hp:
+		return false
+	if _used or battle.is_over():
+		return false
+	if holder.held_item == &"eject_button":
+		return false
+	if battle.switch_requests.any(func(asked: Dictionary) -> bool: return asked["who"] == holder):
+		return false
+	return battle.setup.kind != &"trainer" or _BattleTrainer.replaceable(battle, holder)
+
+
+func on_post_action_event(battle: WgBattle) -> void:
+	var leaves := leaves_after_action(battle)
+	_before = -1
+	if not leaves:
+		return
+	show_banner(battle)
+	if battle.setup.kind == &"trainer":
+		_used = true
+		battle.switch_requests.append({"who": holder})
+		return
+	battle.say("wg.battle.fled", {"pokemon": holder.name()}, holder)
+	battle._finish(&"foe_fled" if holder.side == 1 else &"fled")

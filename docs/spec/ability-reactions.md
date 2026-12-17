@@ -420,6 +420,99 @@ Tests: `tests/battle/rough_skin_test.gd::test_no_contact_its_holder_s_own_blow_o
 Why: Better than the reference: all three wikis say Magic Guard takes
 damage only from attacks; the reference's hurts it.
 
+### RCT-076 Emergency Exit and Wimp Out make a trainer's holder leave once a move brought it to half its HP
+
+As the reference: once the action is over, its banner, then it leaves,
+its trainer choosing who comes (the player asked); its move still to
+come is lost. The blows of one move count together, the ability asked
+after the last. Once in a battle. Not when it has no one to come or
+rampages.
+
+Damage that is no move's (weather, poison) does not count yet: the
+engine asks the ability after a move's blows only, where the main games
+count any damage.
+
+- **Given** a trainer's holder just above half its HP, **when** Tackle
+  brings it to half or less, **then** its HP, its banner, another of the
+  trainer's comes, its Growl not used.
+- **Given** the player's holder, **when** the same, **then** the player
+  is asked who comes, the holder's move not used.
+- **Given** Double Kick, **when** its blows bring it there, **then** one
+  banner, after "Hit 2 times!".
+- **Given** the trainer's last, or the holder in its rampage, **when** it
+  is brought to half, **then** nothing.
+- **Given** the holder knocked out by Double Kick's second blow after a
+  first leaving it above half, **when** it comes back at half, **then**
+  nothing.
+- **Given** the holder back on the field after leaving, **when** it is
+  brought to half again, **then** nothing.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_a_trainer_s_holder_brought_to_half_leaves_its_move_lost`,
+`tests/battle/emergency_exit_test.gd::test_the_player_s_holder_brought_to_half_leaves_the_player_choosing`,
+`tests/battle/emergency_exit_test.gd::test_a_multi_hit_move_counts_its_blows_together_asked_after_the_last`,
+`tests/battle/emergency_exit_test.gd::test_no_one_to_come_or_a_rampage_keeps_it_in`,
+`tests/battle/emergency_exit_test.gd::test_once_in_a_battle`,
+`tests/battle/emergency_exit_test.gd::test_knocked_out_by_a_later_blow_brought_back_at_half_it_stays`
+
+### RCT-077 Emergency Exit's wild holder flees, the battle over; the player's own too
+
+As the reference: in a wild battle, its banner, "{pokemon} fled from
+battle!", the battle over: `foe_fled` for a wild holder, `fled` for the
+player's own. Not once the battle is already over.
+
+- **Given** a wild holder brought to half, **when** the action is over,
+  **then** its banner, "The wild … fled from battle!", `foe_fled`.
+- **Given** the player's holder in a wild battle, **then** "fled from
+  battle!", `fled`.
+- **Given** the player's last knocked out by its own recoil as it brings
+  the holder to half, **then** no banner, the battle `lost`.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_a_wild_holder_flees_and_the_battle_is_over`,
+`tests/battle/emergency_exit_test.gd::test_a_battle_already_over_is_not_fled`
+
+### RCT-078 Emergency Exit is not asked out of reach, with an Eject Button, for Dragon Tail, or against Sheer Force
+
+As the reference: not for a blow on a holder out of reach (Dig), nor on a
+holder with an Eject Button (it leaves by the button, if it does), nor
+for Dragon Tail's blow, even one that drags no one out (Ingrain), nor
+when the user's Sheer Force took its move's added effects off.
+
+- **Given** the holder in Dig, **when** Earthquake brings it to half,
+  **then** nothing.
+- **Given** an Eject Button, **when** it is brought to half, **then** the
+  button's banner only; a wild holder alone does not flee.
+- **Given** Dragon Tail, **when** it brings the holder to half, **then**
+  dragged out, no banner; rooted, **then** nothing.
+- **Given** Sheer Force and Ember, **then** nothing; Sheer Force and
+  Tackle, or Ember alone, **then** it leaves.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_out_of_reach_it_stays`,
+`tests/battle/emergency_exit_test.gd::test_an_eject_button_or_dragon_tail_makes_it_leave_their_way_only`,
+`tests/battle/emergency_exit_test.gd::test_a_wild_holder_with_an_eject_button_does_not_flee`,
+`tests/battle/emergency_exit_test.gd::test_dragon_tail_s_blow_on_a_rooted_holder_keeps_it_in`,
+`tests/battle/emergency_exit_test.gd::test_sheer_force_taking_off_an_added_effect_keeps_it_in`
+
+### RCT-079 Emergency Exit asks for a fall from above half to half or less
+
+A holder already at half or less before the move stays; the blows of
+one move are counted from its HP before the first.
+
+- **Given** a holder at half, **when** Tackle hits it, **then** nothing;
+  **when** its own Tackle lands, **then** nothing.
+- **Given** a holder hit once and still above half, then set at half,
+  **when** Tackle hits it, **then** nothing.
+- **Given** a holder at full HP, **when** Tackle leaves it above half,
+  **then** nothing.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_only_a_blow_bringing_it_from_above_half_counts`,
+`tests/battle/emergency_exit_test.gd::test_not_the_holder_s_own_blow_nor_a_blow_from_half_after_an_earlier_one`
+
+Why: Better than the reference: its test of the HP before falls through,
+so any blow leaving the holder at half or less makes it leave;
+Poképédia (Emergency Exit: not when already below half) and
+pokemon.fandom.com (Emergency Exit, Wimp Out: when its HP "becomes" half
+or less) say it takes the fall.
+
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 
 Its banner only; not against a mold breaker.
