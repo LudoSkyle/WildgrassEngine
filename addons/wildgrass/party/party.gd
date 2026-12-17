@@ -669,7 +669,10 @@ func swap(a: int, b: int) -> bool:
 ## `partner`'s species, keeps `partner` as its `fusion`, and `partner`
 ## leaves the party. False, nothing done, if `pokemon` is fused already,
 ## or its form would not change: no form for that species, its species not
-## having it, or that form taken already.
+## having it, or that form taken already. Its moves change as `fusion_moves`
+## says: Kyurem's Scary Face and Glaciate.
+# Better than the reference: the main games' Kyurem changes those moves,
+# where the reference's changes none.
 func fuse(pokemon: WgPokemon, partner: WgPokemon) -> bool:
 	if pokemon == null or partner == null or pokemon.is_fused():
 		return false
@@ -678,6 +681,7 @@ func fuse(pokemon: WgPokemon, partner: WgPokemon) -> bool:
 		return false
 	if not pokemon.set_form(int(forms[partner.species])):
 		return false
+	_change_moves(pokemon, _fusion_moves(pokemon, partner))
 	pokemon.fusion = partner
 	_pokemon.erase(partner)
 	changed.emit()
@@ -687,18 +691,50 @@ func fuse(pokemon: WgPokemon, partner: WgPokemon) -> bool:
 ## Separates the Pokémon fused into `pokemon`, as the reference's: `pokemon`
 ## back to form 0, the other back at the party's end, bound; not obtained
 ## again. False, nothing done, if `pokemon` is not fused or the party is
-## full.
+## full. The moves its fusion changed change back.
+# Better than the reference: as the main games' Kyurem.
 func separate(pokemon: WgPokemon) -> bool:
 	if pokemon == null or not pokemon.is_fused() or is_full():
 		return false
 	var partner := pokemon.fusion
 	pokemon.fusion = null
 	pokemon.set_form(0)
+	var back := {}
+	var changed_moves := _fusion_moves(pokemon, partner)
+	for move: StringName in changed_moves:
+		back[changed_moves[move]] = move
+	_change_moves(pokemon, back)
+	# As the main games since Generation VIII: a move learnt again while
+	# fused is known once, at its first place.
+	var known: Array[StringName] = []
+	pokemon.moves = pokemon.moves.filter(
+		func(slot: WgMoveSlot) -> bool:
+			if slot.move in changed_moves and slot.move in known:
+				return false
+			known.append(slot.move)
+			return true
+	)
 	_maker.bind(partner)
 	partner.fetch_picture(&"icon", fetch)
 	_pokemon.append(partner)
 	changed.emit()
 	return true
+
+
+## The moves `pokemon` changes, fused with `partner`: `{move: move it
+## becomes}`.
+func _fusion_moves(pokemon: WgPokemon, partner: WgPokemon) -> Dictionary:
+	return (_maker.fusion_moves.get(pokemon.species, {}) as Dictionary).get(partner.species, {})
+
+
+## Each of `pokemon`'s moves named in `changes` becomes the move named, at
+## its place, its PP full, as the main games' fusions; it is not learnt.
+func _change_moves(pokemon: WgPokemon, changes: Dictionary) -> void:
+	for index in pokemon.moves.size():
+		var move := pokemon.moves[index].move
+		var found: WgMove = _maker.move_of(changes[move]) if changes.has(move) else null
+		if found != null:
+			pokemon.moves[index] = WgMoveSlot.of(found.id, found.pp)
 
 
 ## The Pokémon at `index`; null if none.

@@ -25,6 +25,19 @@ func before_test() -> void:
 	var nature := WgNature.new()
 	nature.id = &"hardy"
 	_world.natures.register(nature)
+	for id: StringName in [
+		&"tackle",
+		&"scary_face",
+		&"glaciate",
+		&"fusion_bolt",
+		&"fusion_flare",
+		&"freeze_shock",
+		&"ice_burn"
+	]:
+		var move := WgMove.new()
+		move.id = id
+		move.pp = 10 if id == &"scary_face" else 5
+		_world.moves.register(move)
 	_asked.clear()
 
 
@@ -75,6 +88,19 @@ func _party(made: Array) -> Array[WgPokemon]:
 		_world.party.add(pokemon)
 		added.append(pokemon)
 	return added
+
+
+## `pokemon`'s moves set to `moves`, each with `pp` left of its 5.
+static func _teach(pokemon: WgPokemon, moves: Array[StringName], pp := 3) -> void:
+	pokemon.moves.clear()
+	for move in moves:
+		var slot := WgMoveSlot.of(move, 5)
+		slot.pp = pp
+		pokemon.moves.append(slot)
+
+
+static func _moves(pokemon: WgPokemon) -> Array:
+	return pokemon.moves.map(func(slot: WgMoveSlot) -> Array: return [slot.move, slot.pp])
 
 
 ## A Kyurem fused with a Zekrom, out of the party.
@@ -370,6 +396,73 @@ func test_the_fusions_are_the_reference_s() -> void:
 				&"kyurem": {&"zekrom": 1, &"reshiram": 2},
 				&"necrozma": {&"solgaleo": 1, &"lunala": 2},
 				&"calyrex": {&"glastrier": 1, &"spectrier": 2},
+			}
+		)
+	)
+
+
+func test_fused_kyurem_s_scary_face_and_glaciate_become_its_partner_s_moves() -> void:
+	var kyurem := _make(&"kyurem")
+	_teach(kyurem, [&"tackle", &"scary_face", &"glaciate"])
+	kyurem.learnt_moves.clear()
+	assert_bool(_world.party.fuse(kyurem, _make(&"zekrom"))).is_true()
+	# Their PP full, as moves of their own; the move it had kept as it was.
+	assert_array(_moves(kyurem)).is_equal(
+		[[&"tackle", 3], [&"fusion_bolt", 5], [&"freeze_shock", 5]]
+	)
+	assert_array(kyurem.learnt_moves).is_empty()
+	var white := _make(&"kyurem")
+	_teach(white, [&"glaciate", &"scary_face"])
+	assert_bool(_world.party.fuse(white, _make(&"reshiram"))).is_true()
+	assert_array(_moves(white)).is_equal([[&"ice_burn", 5], [&"fusion_flare", 5]])
+	# A move the game does not have is not taken: the move known stays.
+	_world.pokemon.fusion_moves[&"kyurem"][&"zekrom"][&"tackle"] = &"nowhere"
+	var third := _make(&"kyurem")
+	_teach(third, [&"tackle"])
+	_world.party.fuse(third, _make(&"zekrom"))
+	assert_array(_moves(third)).is_equal([[&"tackle", 3]])
+
+
+func test_separated_kyurem_gets_its_moves_back_one_scary_face_at_its_first_place() -> void:
+	var kyurem := _make(&"kyurem")
+	_teach(kyurem, [&"scary_face", &"tackle", &"glaciate"])
+	_world.party.fuse(kyurem, _make(&"zekrom"))
+	# Learnt again while fused, as the main games allow since Generation VIII.
+	kyurem.moves[1] = WgMoveSlot.of(&"scary_face", 10)
+	kyurem.moves[1].pp = 2
+	assert_bool(_world.party.separate(kyurem)).is_true()
+	assert_array(_moves(kyurem)).is_equal([[&"scary_face", 10], [&"glaciate", 5]])
+	var other := _make(&"kyurem")
+	_teach(other, [&"tackle", &"tackle", &"glaciate"])
+	_world.party.fuse(other, _make(&"reshiram"))
+	other.moves.insert(0, WgMoveSlot.of(&"scary_face", 10))
+	_world.party.separate(other)
+	assert_array(_moves(other)).is_equal(
+		[[&"scary_face", 10], [&"tackle", 3], [&"tackle", 3], [&"glaciate", 5]]
+	)
+
+
+func test_calyrex_s_moves_do_not_change_fused_nor_separated() -> void:
+	var calyrex := _make(&"calyrex")
+	_teach(calyrex, [&"scary_face", &"glaciate"])
+	calyrex.form = 0
+	_species(&"calyrex", [&"unnerve", &"as_one"])
+	assert_bool(_world.party.fuse(calyrex, _make(&"glastrier"))).is_true()
+	assert_array(_moves(calyrex)).is_equal([[&"scary_face", 3], [&"glaciate", 3]])
+	assert_bool(_world.party.separate(calyrex)).is_true()
+	assert_array(_moves(calyrex)).is_equal([[&"scary_face", 3], [&"glaciate", 3]])
+
+
+func test_the_moves_a_fusion_changes_are_the_main_games_kyurem_s() -> void:
+	(
+		assert_dict(_world.pokemon.fusion_moves)
+		. is_equal(
+			{
+				&"kyurem":
+				{
+					&"zekrom": {&"scary_face": &"fusion_bolt", &"glaciate": &"freeze_shock"},
+					&"reshiram": {&"scary_face": &"fusion_flare", &"glaciate": &"ice_burn"},
+				},
 			}
 		)
 	)

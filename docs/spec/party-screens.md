@@ -386,6 +386,30 @@ the party full.
 Tests: `tests/party/fusion_test.gd::test_separated_kyurem_is_back_to_form_0_and_zekrom_at_the_end_not_caught_again`,
 `tests/party/fusion_test.gd::test_no_separation_with_the_party_full`
 
+### PTY-067 Kyurem's Scary Face and Glaciate become its partner's moves, and back
+
+Fused with Zekrom, Kyurem's Scary Face becomes Fusion Bolt and its
+Glaciate Freeze Shock; with Reshiram, Fusion Flare and Ice Burn (the
+`fusion_moves` of `Wildgrass.pokemon`). Each takes its place, its PP full,
+and is not learnt; a move the game does not have is not taken. Separated,
+each goes back; a Scary Face learnt again while fused is then known once,
+at its first place, as the main games since Generation VIII. Necrozma's
+and Calyrex's moves do not change.
+
+Why: Better than the reference: the main games' Kyurem changes those
+moves, where the reference's changes none.
+
+- **Given** a Kyurem knowing Tackle, Scary Face and Glaciate, **when** it
+  is fused with Zekrom, **then** it knows Tackle, Fusion Bolt and Freeze
+  Shock.
+- **Given** that Kyurem, Scary Face learnt again in place of Tackle,
+  **when** it is separated, **then** it knows Scary Face and Glaciate.
+
+Tests: `tests/party/fusion_test.gd::test_fused_kyurem_s_scary_face_and_glaciate_become_its_partner_s_moves`,
+`tests/party/fusion_test.gd::test_separated_kyurem_gets_its_moves_back_one_scary_face_at_its_first_place`,
+`tests/party/fusion_test.gd::test_calyrex_s_moves_do_not_change_fused_nor_separated`,
+`tests/party/fusion_test.gd::test_the_moves_a_fusion_changes_are_the_main_games_kyurem_s`
+
 ### PTY-063 The save keeps the Pokémon fused in
 
 - **Given** a fused Kyurem saved and loaded, **when** it is separated,
