@@ -158,9 +158,11 @@ static func add_side_effect(battle: WgBattle, side: int, added: WgBattleEffect) 
 	battle.side_effects[side].append(added)
 
 
-## Takes `removed` out of `effects` (a side's, a battler's) at once, its
-## words said (`on_delete`): Rapid Spin, a Poison type on Toxic Spikes.
+## Takes `removed` out of `effects` (a side's, a battler's) at once, ended
+## (a doll's picture back) and its words said (`on_delete`): Rapid Spin, a
+## Poison type on Toxic Spikes.
 static func remove_effect(battle: WgBattle, effects: Array, removed: WgBattleEffect) -> void:
+	removed.kill()
 	effects.erase(removed)
 	removed.on_delete(battle)
 

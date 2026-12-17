@@ -1378,6 +1378,36 @@ swaps the effects on either side of the field; the reference's keeps each
 one's old side, a Reflect taken across guarding no one and its words
 naming the other team.
 
+### MOV-164 Tidy Up frees each Pokémon on the field and takes the hazards off each side
+
+As the reference: its stages first (its user's Attack and Speed up one),
+then for each Pokémon on the field, the player's first, a bind ("… was
+freed from Wrap!") and Leech Seed (silently) taken away, then the hazards
+on its side, each with its words. Walls and Mist kept.
+
+- **Given** the player wrapped by a faster foe, Spikes and Mist on the
+  player's side, Stealth Rock and Reflect on the foe's, **when** the
+  player's Tidy Up is used, **then** its Attack and Speed +1, "… was freed
+  from Wrap!", the spikes' words, then the foe's side's stones'; Mist and
+  Reflect kept.
+- **Given** the foe wrapped and the player seeded, **when** the player's
+  Tidy Up is used, **then** "The opposing … was freed …", no seed, nothing
+  sapped.
+
+Tests: `tests/battle/tidy_up_test.gd::test_its_stages_then_its_user_freed_its_side_then_the_foe_s`,
+`tests/battle/tidy_up_test.gd::test_it_frees_the_foe_too_and_takes_its_user_s_seed`
+
+### MOV-165 Tidy Up takes every doll away, silently
+
+As the reference: each Pokémon on the field loses its doll, no words, its
+own picture back.
+
+- **Given** a doll on each side, **when** the player's Tidy Up is used,
+  **then** none left, no "… substitute faded!", each one's last picture
+  its own.
+
+Tests: `tests/battle/tidy_up_test.gd::test_it_takes_every_doll_away_silently_each_picture_back`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

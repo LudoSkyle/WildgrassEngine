@@ -195,7 +195,11 @@ yet; Safeguard, which it blows away too, is not built.
 
 Court Change is built (MOV-162, MOV-163): the two sides' effects swapped,
 each effect that knows its side taking its new one through the
-`on_side_swap()` hook (its words, whom it guards). Tidy Up comes next.
+`on_side_swap()` hook (its words, whom it guards).
+
+Tidy Up is built (MOV-164, MOV-165): for each Pokémon on the field what
+Rapid Spin takes away and its doll, then the hazards on its side;
+`remove_effect()` now ends the effect first (a doll's picture back).
 
 ## Later batches
 
