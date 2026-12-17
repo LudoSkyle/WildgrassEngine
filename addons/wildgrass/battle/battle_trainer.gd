@@ -47,6 +47,15 @@ static func bag_of(battle: WgBattle, battler: WgBattler) -> Dictionary:
 	return bags[index] if index < bags.size() else {}
 
 
+## True if one of `battler`'s trainer's can come in its place and no
+## rampage of its own holds it (Outrage): Red Card's and Eject Button's
+## test, as the reference's.
+static func replaceable(battle: WgBattle, battler: WgBattler) -> bool:
+	if battler.effect(&"forced_move") != null:
+		return false
+	return not bench(battle, battler).is_empty()
+
+
 ## Those of `battler`'s side that could come in its place: of its trainer
 ## (two trainers each send their own, step 8), alive, not out, not an egg,
 ## in party order.

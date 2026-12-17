@@ -19,7 +19,7 @@ const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 func on_post_damage(
 	battle: WgBattle, target: WgBattler, _lost: int, launcher: WgBattler, move: WgMove
 ) -> void:
-	if target != holder or not _replaceable(battle, launcher):
+	if target != holder or not _BattleTrainer.replaceable(battle, launcher):
 		return
 	if (
 		launcher.ability == &"sheer_force"
@@ -32,11 +32,3 @@ func on_post_damage(
 	_Items.use_up(battle, holder)
 	if launcher.ability != &"guard_dog" and launcher.ability not in _Roar.HELD_FAST_BY:
 		battle.switch_requests.append({"who": launcher, "dragged": true})
-
-
-## True if one of `launcher`'s trainer's can come in its place and no
-## rampage of its own holds it.
-static func _replaceable(battle: WgBattle, launcher: WgBattler) -> bool:
-	if launcher.effect(&"forced_move") != null:
-		return false
-	return not _BattleTrainer.bench(battle, launcher).is_empty()
