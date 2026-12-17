@@ -199,6 +199,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `trick` | swaps items |
 | `pluck` | eats the target's berry |
 | `spike` | lays a layer of spikes on the foes' side |
+| `toxic_spike` | lays a layer of poison spikes on the foes' side |
 
 The numbers in the table are fields of the `battle` config (see [Tune battles](Tune-battles)).
 

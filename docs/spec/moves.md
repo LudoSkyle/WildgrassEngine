@@ -1149,6 +1149,54 @@ Tests: `tests/battle/spikes_test.gd::test_one_coming_in_loses_an_eighth_a_sixth_
 `tests/battle/spikes_test.gd::test_spikes_hurt_before_intimidate_and_one_knocked_out_scares_none`,
 `tests/battle/spikes_test.gd::test_each_coming_in_is_hurt_in_a_double`
 
+### MOV-152 Toxic Spikes lay a layer of poison spikes on the foes' side, two at most
+
+As the reference: "Poison spikes were scattered all around the opposing
+team's feet!" (the player's: "your team's"); a third "But it failed!".
+It reaches the side whatever its foes do: Protect, Dig, a doll.
+
+- **Given** the player's Toxic Spikes, **when** used twice, **then** two
+  layers on the foe's side, none on the player's; a third time, "But it
+  failed!".
+- **Given** a foe in Protect, in Dig or behind a doll, **when** Toxic
+  Spikes is used, **then** the layer is laid.
+
+Tests: `tests/battle/toxic_spikes_test.gd::test_toxic_spikes_lay_up_to_two_layers_on_the_foes_side`,
+`tests/battle/toxic_spikes_test.gd::test_toxic_spikes_are_laid_whatever_the_foe_does`
+
+### MOV-153 Toxic Spikes poison a grounded Pokémon coming in on their side; a grounded Poison type takes them away
+
+As the reference: poisoned under one layer, badly poisoned under two, as
+any status given: one with a status already, "… cannot be poisoned!";
+Immunity's banner and words. Not one off the ground (a Flying type,
+Levitate, an Air Balloon; an Iron Ball holds it down), nor a Steel type,
+nor with Heavy-Duty Boots; Magic Guard keeps no status off. A grounded
+Poison type coming in takes them away, its boots or not: "The poison
+spikes disappeared from around your team's feet!" (the foe's: "the
+opposing team's").
+
+- **Given** one, two layers on the player's side, **when** a Plainmon
+  switches in, **then** it is poisoned, badly poisoned; layers on the
+  foe's side, **then** nothing.
+- **Given** a Flying type, Levitate, an Air Balloon, a Steel type or
+  Heavy-Duty Boots, **then** nothing, the spikes kept; a Flying type with
+  an Iron Ball, or Magic Guard, poisoned.
+- **Given** a Toximon, with Heavy-Duty Boots or not, **when** it switches
+  in, **then** the spikes gone with their words, no status; with an Air
+  Balloon, **then** the spikes kept; a trainer's coming in on its side,
+  **then** "… the opposing team's feet!".
+- **Given** a burnt Plainmon, **then** "… cannot be poisoned!", still
+  burnt; Immunity, **then** its banner and those words.
+- **Given** Emergency Exit poisoned as it comes in, **when** the poison
+  brings it to half at the end of the turn, **then** its banner, the
+  player asked who comes (RCT-080).
+
+Tests: `tests/battle/toxic_spikes_test.gd::test_one_layer_poisons_one_coming_in_two_badly`,
+`tests/battle/toxic_spikes_test.gd::test_off_the_ground_a_steel_type_or_heavy_duty_boots_keep_it_off`,
+`tests/battle/toxic_spikes_test.gd::test_a_grounded_poison_type_coming_in_takes_them_away`,
+`tests/battle/toxic_spikes_test.gd::test_one_with_a_status_or_immunity_is_not_poisoned_with_its_words`,
+`tests/battle/toxic_spikes_test.gd::test_emergency_exit_poisoned_coming_in_leaves_once_the_poison_brings_it_to_half`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once
