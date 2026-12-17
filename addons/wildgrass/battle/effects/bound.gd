@@ -37,7 +37,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	battle.say("wg.battle.hurt_by", {"pokemon": holder.name(), "move": move.name}, holder)
 	@warning_ignore("integer_division")
 	var part := battle.config.bind_part
-	if user != null and user.held_item == &"binding_band":
+	if user != null and user.active_item() == &"binding_band":
 		part = battle.config.binding_band_part
 	battle.hurt(holder, maxi(holder.max_hp / part, 1))
 

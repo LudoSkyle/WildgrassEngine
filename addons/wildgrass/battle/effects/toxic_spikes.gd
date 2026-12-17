@@ -43,6 +43,6 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 	if with.has_type(&"poison"):
 		_BattleStatuses.remove_effect(battle, battle.side_effects[with.side], self)
 		return
-	if with.has_type(&"steel") or with.held_item == &"heavy_duty_boots":
+	if with.has_type(&"steel") or with.active_item() == &"heavy_duty_boots":
 		return
 	_BattleStatuses.give_status(battle, with, &"poison" if layers == 1 else &"toxic")

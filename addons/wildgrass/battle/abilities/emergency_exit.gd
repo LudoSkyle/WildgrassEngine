@@ -63,7 +63,7 @@ func leaves_after_action(battle: WgBattle) -> bool:
 		return false
 	if _used or battle.is_over():
 		return false
-	if holder.held_item == &"eject_button":
+	if holder.active_item() == &"eject_button":
 		return false
 	if battle.switch_requests.any(func(asked: Dictionary) -> bool: return asked["who"] == holder):
 		return false

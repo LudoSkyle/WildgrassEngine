@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# What a battle reads of a Pokémon: it stays one class.
 ## A Pokémon in a battle (feature 33): its party's Pokémon, and what the
 ## battle adds (stages, effects). Built at the start, it writes back at the
 ## end what a battle keeps: HP, status, PP, held item.
@@ -36,6 +38,8 @@ var max_hp := 0
 var status: StringName = &""
 ## Sleep's count, kept with the Pokémon as the reference's.
 var status_count := 0
+## What it holds: read it for what is held (Thief, Trick, Mega Evolution,
+## the experience's and the money's items); `active_item()` for what works.
 var held_item: StringName = &""
 ## What its Pokémon holds after the battle: its own, unless a move took it
 ## for good (the player's Thief on a wild one, Pluck) or gave it one (the
@@ -234,6 +238,13 @@ func add_type(type: StringName) -> void:
 func reset_stages() -> void:
 	for stat in STAGED:
 		stages[stat] = 0
+
+
+## The item whose effect works, as the reference's `battle_item_db_symbol`:
+## none under Klutz (its ability as read: back once suppressed), its held
+## item else.
+func active_item() -> StringName:
+	return &"" if ability == &"klutz" else held_item
 
 
 ## Its effect of that name, else null.

@@ -708,3 +708,33 @@ Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_keeps_honey_below_h
 Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_draws_nothing_holding_an_item_or_without_the_ability`,
 `tests/battle/honey_gather_test.gd::test_honey_gather_reads_the_pokemon_s_own_ability`,
 `tests/battle/honey_gather_test.gd::test_an_egg_draws_but_finds_no_honey`
+
+## Klutz
+
+### ABL-068 A Pokémon with Klutz holds its item but its effect does not work; suppressed, it works again
+
+As the reference: every effect of its held item and every direct read of
+it go without it (`active_item()` of `battler.gd`), until its ability is
+suppressed.
+
+- **Given** the player with Klutz holding Leftovers, **when** a turn
+  ends, **then** no HP back; once its ability is suppressed, its
+  Leftovers heal it; once the suppression is gone, no more.
+- **Given** the player with Klutz holding Air Balloon, **when** its
+  grounding is read, **then** grounded; once its ability is suppressed,
+  lifted.
+- **Given** a Flying type with Klutz holding Iron Ball, **when** its
+  grounding is read, **then** not grounded; once its ability is
+  suppressed, grounded.
+
+Tests: `tests/battle/klutz_test.gd::test_its_item_s_effect_works_not_but_once_klutz_is_suppressed`,
+`tests/battle/klutz_test.gd::test_a_direct_read_goes_without_it_too`
+
+### ABL-069 A Klutz Pokémon's item can still be taken
+
+As the reference: Thief takes it, as any held item.
+
+- **Given** a foe with Klutz holding an item, **when** the player's
+  Thief hits, **then** the item is stolen, its words said.
+
+Tests: `tests/battle/klutz_test.gd::test_it_still_holds_it_thief_takes_it`

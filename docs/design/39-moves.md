@@ -208,6 +208,14 @@ so `ability_of()` and every direct read go through it with no call site
 changed; the Pokémon's own stays in `own_ability`. Follow-up: Baton Pass,
 not built, would pass the suppression on, as the reference's.
 
+Klutz is built (ABL-068, ABL-069). The item gate is the battler's
+`active_item()`, as the reference's `battle_item_db_symbol`: none under
+Klutz, its held item else; every read of an item's effect goes through it
+(`item_of()`, Iron Ball and Air Balloon's grounding, Heavy-Duty Boots,
+Light Clay, Grip Claw, Safety Goggles…), while `held_item` stays for what
+is held (Thief, Trick, Mega Evolution, experience and money items).
+Embargo and Magic Room will add their checks to `active_item()`.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

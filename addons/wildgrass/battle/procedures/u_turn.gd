@@ -19,9 +19,9 @@ func effect_working(
 func deal_effect(
 	battle: WgBattle, user: WgBattler, _move: WgMove, targets: Array[WgBattler]
 ) -> bool:
-	if user.held_item == &"red_card":
+	if user.active_item() == &"red_card":
 		return true
-	if targets.any(func(target: WgBattler) -> bool: return target.held_item == &"eject_button"):
+	if targets.any(func(target: WgBattler) -> bool: return target.active_item() == &"eject_button"):
 		return true
 	for effect in battle.each_effects(targets):
 		if effect.holder in targets and effect.leaves_after_action(battle):

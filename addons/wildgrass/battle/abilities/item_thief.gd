@@ -64,8 +64,8 @@ func _conjures(battle: WgBattle, target: WgBattler, lost: int, move: WgMove) -> 
 		if lost / factor >= holder.hp:
 			return false
 	if _BattleField.makes_contact(holder, move):
-		if target.held_item == &"sticky_barb":
+		if target.active_item() == &"sticky_barb":
 			return false
-		if target.held_item == &"rocky_helmet" and _Items.helmet_damage(holder) >= holder.hp:
+		if target.active_item() == &"rocky_helmet" and _Items.helmet_damage(holder) >= holder.hp:
 			return false
 	return true

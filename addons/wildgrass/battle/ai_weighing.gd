@@ -238,7 +238,7 @@ static func _weather_with_item(
 ) -> float:
 	var weight := _weather(battle, move, user, target)
 	var rock: StringName = _Weather.ROCKS.get(_WeatherMove.WEATHERS.get(move.id, &""), &"")
-	return weight * 1.1 if not rock.is_empty() and user.held_item == rock else weight
+	return weight * 1.1 if not rock.is_empty() and user.active_item() == rock else weight
 
 
 ## Electric Terrain…: 0.8, low when its terrain is on already.
@@ -252,13 +252,13 @@ static func _terrain_with_item(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
 ) -> float:
 	var weight := _terrain(battle, move, user, target)
-	return weight * 1.1 if user.held_item == &"terrain_extender" else weight
+	return weight * 1.1 if user.active_item() == &"terrain_extender" else weight
 
 
 ## A multi-hit move: its kind, times the power of the blows it may land.
 static func _multi_hit(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
 	var hits := MULTI_HITS
-	if user.held_item == &"loaded_dice":
+	if user.active_item() == &"loaded_dice":
 		hits = LOADED_DICE_HITS
 	if user.ability == &"skill_link":
 		hits = SKILL_LINK_HITS

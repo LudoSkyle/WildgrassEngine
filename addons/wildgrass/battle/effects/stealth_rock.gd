@@ -36,7 +36,7 @@ func on_delete(battle: WgBattle) -> void:
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
 	# Asked of the side's effects only as one comes in on it.
-	if not _BattleAbilities.hurt_indirectly(with) or with.held_item == &"heavy_duty_boots":
+	if not _BattleAbilities.hurt_indirectly(with) or with.active_item() == &"heavy_duty_boots":
 		return
 	var factor := _BattleFormulas.type_factor(battle, TYPE, with)
 	var said: Array[WgBattleEvent] = [

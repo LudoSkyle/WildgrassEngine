@@ -25,7 +25,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[Wg
 		return false
 	var turns := (
 		battle.config.light_clay_turns
-		if user.held_item == &"light_clay"
+		if user.active_item() == &"light_clay"
 		else battle.config.wall_turns
 	)
 	_BattleStatuses.add_side_effect(battle, user.side, _Wall.new(battle, move.id, user.side, turns))

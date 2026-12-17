@@ -73,7 +73,7 @@ static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> boo
 		return false
 	var turns_on := (
 		battle.config.weather_rock_turns
-		if user != null and user.held_item == ROCKS.get(weather, &"")
+		if user != null and user.active_item() == ROCKS.get(weather, &"")
 		else battle.config.weather_turns
 	)
 	if battle.weather != null:
@@ -122,7 +122,7 @@ func spares(battler: WgBattler) -> bool:
 		spared.is_empty()
 		or types.any(battler.has_type)
 		or battler.ability in abilities
-		or battler.held_item == SPARED_ITEM
+		or battler.active_item() == SPARED_ITEM
 		or battler.effect(&"out_of_reach") != null
 	)
 
