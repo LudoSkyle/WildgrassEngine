@@ -489,6 +489,23 @@ Tests: `tests/battle/turn_test.gd::test_a_wild_foe_picks_among_its_moves_with_pp
 
 Tests: `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`
 
+### BTL-141 A Pokémon knocked out as it comes in gives its experience; a trainer's next comes at once
+
+As the main games: knocked out as it comes in (Spikes), a foe gives its
+experience then and there, and its trainer's next comes in its place;
+the player is asked for another; the last one ends the battle.
+
+- **Given** spikes on the foe's side and its three next at 1 HP, **when**
+  its first faints, **then** each next comes and faints, each giving its
+  experience before the next comes, and the fourth stays.
+- **Given** the player's next at 1 HP, **when** it comes in, **then** the
+  player is asked again; the last, the battle `lost`; the foe's last,
+  `won`.
+
+Tests: `tests/battle/spikes_test.gd::test_a_trainer_s_one_knocked_out_coming_in_gives_its_experience_and_the_next_comes`,
+`tests/battle/spikes_test.gd::test_the_player_s_one_knocked_out_coming_in_is_replaced_again`,
+`tests/battle/spikes_test.gd::test_the_last_knocked_out_coming_in_ends_the_battle`
+
 ### BTL-020 The same seed plays the same battle
 
 Its draws come from seeded generators.

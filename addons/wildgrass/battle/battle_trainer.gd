@@ -8,6 +8,7 @@
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 
 
 ## True in a trainer's battle: its setup has the foe's trainers.
@@ -225,12 +226,19 @@ static func asks_switch(battle: WgBattle) -> bool:
 
 
 ## The trainer sends `next` in place of its fainted `foe`, saying so.
+## Knocked out as it comes in (Spikes), it has given its experience
+## (`enter()`) and another comes, as the main games.
 static func send_next(battle: WgBattle, foe: WgBattler, next: WgBattler) -> void:
 	var position := foe.position
 	foe.position = -1
 	battle._send_out(next, position)
 	came(battle, next)
 	_BattleField.enter(battle, foe, next)
+	if next.is_alive():
+		return
+	var again := _BattleAi.replacement(battle, next)
+	if again != null:
+		send_next(battle, next, again)
 
 
 ## The player's answer to "Switch?": the party's Pokémon at `index` comes

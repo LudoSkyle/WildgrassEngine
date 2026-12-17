@@ -154,6 +154,15 @@ after the action; U-turn asks its targets' `leaves_after_action()`
 (MOV-149). Follow-up: damage that is no move's (weather, poison) does
 not count yet; `battle.hurt()` asks no effect.
 
+Spikes is built (MOV-150, MOV-151), as the reference's: a side effect
+for the battle, its layers hurting a grounded Pokémon in `on_switch_event`.
+A Pokémon knocked out as it comes in ends the battle when it is the last,
+and a trainer's next comes at once (BTL-141), through `enter()` of
+`battle_field.gd` and `send_next()` of `battle_trainer.gd`. Follow-ups:
+nothing removes the spikes yet (Rapid Spin, Defog); Toxic Spikes,
+Stealth Rock and Sticky Web come one each, after `battle.hurt()` asks
+the effects (Emergency Exit's follow-up above).
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

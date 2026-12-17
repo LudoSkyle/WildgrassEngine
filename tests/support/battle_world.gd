@@ -573,6 +573,10 @@ func _switch_moves() -> void:
 	_move(&"circle_throw", &"fighting", physical, 60, tail)
 	_move(&"thief", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"thief"})
 	_move(&"trick", &"normal", WgMove.Category.STATUS, 0, {"effect": &"trick"})
+	var spikes := {
+		"accuracy": 0, "target": &"all_foe", "effect": &"spike", "flags": [&"reflectable"]
+	}
+	_move(&"spikes", &"ground", WgMove.Category.STATUS, 0, spikes)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 

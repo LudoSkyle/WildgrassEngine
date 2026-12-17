@@ -970,6 +970,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hurt_by_item` | {pokemon} is hurt by its {item}! (Life Orb) | `100019:1044` |
 | `wg.battle.rocky_helmet` | {pokemon} was hurt by the Rocky Helmet! | `100019:424` |
 | `wg.battle.rough_skin` | {pokemon} was hurt! (Rough Skin's, Iron Barbs's contact) | `100019:430` |
+| `wg.battle.spikes.hurt` | {pokemon} is hurt by the spikes! | `100019:854` |
 | `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
 | `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body, Disable) | `100019:592` |
 | `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |
@@ -1120,6 +1121,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
 | `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |
 | `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
+| `wg.battle.spikes` | Spikes were scattered all around your team’s feet! | `100018:154` |
+| `wg.battle.spikes.foe` | Spikes were scattered all around the opposing team’s feet! | `100018:155` |
 | `wg.battle.ball.shake_0` | Oh no! The Pokémon broke free! | `100018:63` |
 | `wg.battle.ball.shake_1` | Aww! It appeared to be caught! | `100018:64` |
 | `wg.battle.ball.shake_2` | Aargh! Almost had it! | `100018:65` |
