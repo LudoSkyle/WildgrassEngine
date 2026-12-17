@@ -13,9 +13,22 @@ const MOST := 2
 ## Its layers, 1 to `MOST`.
 var layers := 1
 
+## Its side: 0 the player's, 1 the foe's.
+var side := 0
 
-func _init() -> void:
+
+func _init(on_side := 0) -> void:
 	name = &"toxic_spikes"
+	side = on_side
+
+
+func rapid_spin_affected() -> bool:
+	return true
+
+
+## Taken away: its words.
+func on_delete(battle: WgBattle) -> void:
+	battle.say("wg.battle.toxic_spikes.gone" + ("" if side == 0 else ".foe"))
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
@@ -23,8 +36,7 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 	if not battle.is_grounded(with):
 		return
 	if with.has_type(&"poison"):
-		kill()
-		battle.say("wg.battle.toxic_spikes.gone" + ("" if with.side == 0 else ".foe"))
+		_BattleStatuses.remove_effect(battle, battle.side_effects[with.side], self)
 		return
 	if with.has_type(&"steel") or with.held_item == &"heavy_duty_boots":
 		return

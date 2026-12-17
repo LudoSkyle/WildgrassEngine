@@ -65,7 +65,7 @@ func _turn(battle: WgBattle) -> Array[String]:
 
 ## Stealth Rock on `side`.
 static func _lay(battle: WgBattle, side: int) -> void:
-	battle.side_effects[side].append(StealthRock.new())
+	battle.side_effects[side].append(StealthRock.new(side))
 
 
 ## The player's first switches to its second: the HP it lost, and what is said.

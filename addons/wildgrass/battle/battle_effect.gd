@@ -238,9 +238,16 @@ func type_factor(_type: StringName, _defending: StringName) -> float:
 	return -1.0
 
 
-## Once it has ended, at the end of a turn (Mist's words).
+## Once it has ended, at the end of a turn (Mist's words), or once taken
+## away (`remove_effect()` of `battle_statuses.gd`: Rapid Spin).
 func on_delete(_battle: WgBattle) -> void:
 	pass
+
+
+## True if Rapid Spin takes it away: a bind or Leech Seed on its user, the
+## hazards on its side.
+func rapid_spin_affected() -> bool:
+	return false
 
 
 ## The end of turn's event of this effect (poison's damage…).

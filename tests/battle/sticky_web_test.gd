@@ -48,7 +48,7 @@ func _turn(battle: WgBattle) -> Array[String]:
 
 ## A sticky web on `side`.
 static func _lay(battle: WgBattle, side: int) -> void:
-	battle.side_effects[side].append(StickyWeb.new())
+	battle.side_effects[side].append(StickyWeb.new(side))
 
 
 ## The player's first switches to its second: what is said.

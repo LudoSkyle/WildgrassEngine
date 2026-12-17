@@ -2820,6 +2820,12 @@ msgstr "Spikes were scattered all around your team’s feet!"
 msgid "wg.battle.spikes.foe"
 msgstr "Spikes were scattered all around the opposing team’s feet!"
 
+msgid "wg.battle.spikes.gone"
+msgstr "The spikes disappeared from around your team’s feet!"
+
+msgid "wg.battle.spikes.gone.foe"
+msgstr "The spikes disappeared from around the opposing team’s feet!"
+
 msgid "wg.battle.toxic_spikes"
 msgstr "Poison spikes were scattered all around your team’s feet!"
 
@@ -2838,11 +2844,23 @@ msgstr "Pointed stones float in the air around your team!"
 msgid "wg.battle.stealth_rock.foe"
 msgstr "Pointed stones float in the air around the opposing team!"
 
+msgid "wg.battle.stealth_rock.gone"
+msgstr "The pointed stones disappeared from around your team!"
+
+msgid "wg.battle.stealth_rock.gone.foe"
+msgstr "The pointed stones disappeared from around the opposing team!"
+
 msgid "wg.battle.sticky_web"
 msgstr "A sticky web spreads out beneath your team’s feet!"
 
 msgid "wg.battle.sticky_web.foe"
 msgstr "A sticky web has been laid out beneath the opposing team’s feet!"
+
+msgid "wg.battle.sticky_web.gone"
+msgstr "The sticky web has disappeared from beneath your feet!"
+
+msgid "wg.battle.sticky_web.gone.foe"
+msgstr "The sticky web has disappeared from beneath the opposing team’s feet!"
 
 msgid "wg.battle.ball.shake_0"
 msgstr "Oh no! The Pokémon broke free!"

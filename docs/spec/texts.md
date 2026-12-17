@@ -1126,14 +1126,20 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
 | `wg.battle.spikes` | Spikes were scattered all around your team’s feet! | `100018:154` |
 | `wg.battle.spikes.foe` | Spikes were scattered all around the opposing team’s feet! | `100018:155` |
+| `wg.battle.spikes.gone` | The spikes disappeared from around your team’s feet! | `100018:156` |
+| `wg.battle.spikes.gone.foe` | The spikes disappeared from around the opposing team’s feet! | `100018:157` |
 | `wg.battle.toxic_spikes` | Poison spikes were scattered all around your team’s feet! | `100018:158` |
 | `wg.battle.toxic_spikes.foe` | Poison spikes were scattered all around the opposing team’s feet! | `100018:159` |
 | `wg.battle.toxic_spikes.gone` | The poison spikes disappeared from around your team’s feet! | `100018:160` |
 | `wg.battle.toxic_spikes.gone.foe` | The poison spikes disappeared from around the opposing team’s feet! | `100018:161` |
 | `wg.battle.stealth_rock` | Pointed stones float in the air around your team! | `100018:162` |
 | `wg.battle.stealth_rock.foe` | Pointed stones float in the air around the opposing team! | `100018:163` |
+| `wg.battle.stealth_rock.gone` | The pointed stones disappeared from around your team! | `100018:164` |
+| `wg.battle.stealth_rock.gone.foe` | The pointed stones disappeared from around the opposing team! | `100018:165` |
 | `wg.battle.sticky_web` | A sticky web spreads out beneath your team’s feet! | `100018:214` |
 | `wg.battle.sticky_web.foe` | A sticky web has been laid out beneath the opposing team’s feet! | `100018:215` |
+| `wg.battle.sticky_web.gone` | The sticky web has disappeared from beneath your feet! | `100018:216` |
+| `wg.battle.sticky_web.gone.foe` | The sticky web has disappeared from beneath the opposing team’s feet! | `100018:217` |
 | `wg.battle.ball.shake_0` | Oh no! The Pokémon broke free! | `100018:63` |
 | `wg.battle.ball.shake_1` | Aww! It appeared to be caught! | `100018:64` |
 | `wg.battle.ball.shake_2` | Aargh! Almost had it! | `100018:65` |

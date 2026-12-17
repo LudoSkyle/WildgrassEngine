@@ -1270,6 +1270,40 @@ Tests: `tests/battle/sticky_web_test.gd::test_one_coming_in_on_the_ground_is_cau
 `tests/battle/sticky_web_test.gd::test_off_the_ground_or_with_heavy_duty_boots_it_is_not_caught`,
 `tests/battle/sticky_web_test.gd::test_clear_body_keeps_its_speed_and_defiant_answers_it`
 
+### MOV-158 Rapid Spin takes the hazards off its user's side after its damage
+
+As the reference: once its blow has landed, Spikes, Toxic Spikes, Stealth
+Rock and Sticky Web on its user's side are gone, each with its words in
+the order they were laid ("The spikes disappeared from around your
+team's feet!"; the foe's: "the opposing team's"). Nothing else on the
+side (Mist), nor the foes' hazards. Nothing when its blow lands on none
+(a Ghost type, Protect) or on a doll.
+
+- **Given** the four hazards and Mist on the player's side, the four on
+  the foe's, **when** the player's Rapid Spin hits, **then** after its HP
+  the four words in order, Mist kept, the foe's four kept; the foe's
+  Rapid Spin, **then** "… the opposing team's …" each.
+- **Given** each hazard laid by its move on the foe's side, **when** the
+  foe's Rapid Spin hits, **then** its words for the foe's side.
+- **Given** a Ghost type, Protect, a doll, **when** Rapid Spin is used,
+  **then** the hazards kept, no words.
+
+Tests: `tests/battle/rapid_spin_test.gd::test_it_takes_the_hazards_off_its_side_after_its_damage_each_with_its_words`,
+`tests/battle/rapid_spin_test.gd::test_each_hazard_laid_by_its_move_is_taken_off_with_its_side_s_words`,
+`tests/battle/rapid_spin_test.gd::test_nothing_taken_off_when_its_blow_lands_on_none_or_on_a_doll`
+
+### MOV-159 Rapid Spin frees its user from a bind and from Leech Seed
+
+As the reference: once its blow has landed, "… was freed from Wrap!" for
+a bind; Leech Seed gone silently, nothing sapped at the end of the turn.
+
+- **Given** the player wrapped by a faster foe, **when** its Rapid Spin
+  hits, **then** "… was freed from Wrap!" after its move, no bind.
+- **Given** the player seeded by a faster foe, **when** its Rapid Spin
+  hits, **then** no seed, nothing sapped.
+
+Tests: `tests/battle/rapid_spin_test.gd::test_it_frees_its_user_from_a_bind_and_leech_seed`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

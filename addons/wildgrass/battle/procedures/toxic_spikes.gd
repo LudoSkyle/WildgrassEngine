@@ -14,7 +14,7 @@ func proceed(battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[W
 		battle.say("wg.battle.failed")
 		return false
 	if spikes == null:
-		_BattleStatuses.add_side_effect(battle, side, _ToxicSpikes.new())
+		_BattleStatuses.add_side_effect(battle, side, _ToxicSpikes.new(side))
 	else:
 		spikes.layers += 1
 	battle.say("wg.battle.toxic_spikes" + ("" if side == 0 else ".foe"))

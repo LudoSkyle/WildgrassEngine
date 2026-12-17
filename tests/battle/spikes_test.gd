@@ -50,7 +50,7 @@ func _turn(battle: WgBattle, index := 0) -> Array[String]:
 
 ## `layers` of spikes on `side`.
 static func _lay(battle: WgBattle, side: int, layers := 1) -> void:
-	var spikes := Spikes.new()
+	var spikes := Spikes.new(side)
 	spikes.layers = layers
 	battle.side_effects[side].append(spikes)
 

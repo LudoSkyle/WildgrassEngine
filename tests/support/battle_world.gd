@@ -583,6 +583,8 @@ func _switch_moves() -> void:
 	_move(&"stealth_rock", &"rock", WgMove.Category.STATUS, 0, stealth_rock)
 	var sticky_web := spikes.merged({"effect": &"sticky_web"}, true)
 	_move(&"sticky_web", &"bug", WgMove.Category.STATUS, 0, sticky_web)
+	var spin := {"flags": [&"contact", &"protectable"], "effect": &"rapid_spin"}
+	_move(&"rapid_spin", &"normal", physical, 20, spin)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 
