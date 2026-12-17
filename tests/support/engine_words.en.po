@@ -1458,6 +1458,9 @@ msgstr "{pokemon} was released."
 msgid "wg.pc.bye"
 msgstr "Bye-bye, {pokemon}!"
 
+msgid "wg.pc.release_fused"
+msgstr "You cannot release the fused {pokemon}."
+
 msgid "wg.pc.box_options"
 msgstr "What to do with {box}?"
 

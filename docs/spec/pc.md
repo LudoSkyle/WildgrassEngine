@@ -173,8 +173,13 @@ Tests: `tests/party/boxes_screen_test.gd::test_the_summary_browses_the_box_s_pok
   bag; Take puts the Berry back in the bag.
 - **Given** an egg, **when** Give is chosen, **then** "An Egg cannot hold
   an item." and nothing is given.
+- **Given** a Pokémon holding an Oran Berry, **when** the bag is left
+  without an item, or the Oran Berry chosen again, or no bag screen opens,
+  **then** nothing changes and nothing is said; **given** an item the bag
+  cannot take, **when** Take is chosen, **then** the buzzer, the item kept.
 
-Tests: `tests/party/boxes_screen_test.gd::test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing`
+Tests: `tests/party/boxes_screen_test.gd::test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing`,
+`tests/party/boxes_screen_test.gd::test_an_item_given_or_taken_that_cannot_be_changes_nothing`
 
 ### PCS-012 Release asks, then says goodbye; the Pokémon and its item are gone
 
@@ -184,6 +189,20 @@ Tests: `tests/party/boxes_screen_test.gd::test_give_and_take_work_on_a_box_s_pok
   Ralts!"; its item does not reach the bag.
 
 Tests: `tests/party/boxes_screen_test.gd::test_release_asks_then_says_goodbye_the_pokemon_and_its_item_gone`
+
+### PCS-044 A fused Kyurem is not released; that is said
+
+As the reference's PC: Release on a fused Pokémon of the screen's
+`unreleasable_fused` (Kyurem) says "You cannot release the fused Kyurem."
+and asks nothing. A Pokémon of that species not fused, or fused of
+another species, is asked as any. Released with others in a group, it
+goes as they do, as the reference's.
+
+- **Given** a fused Kyurem in a box, **when** Release is chosen, **then**
+  "You cannot release the fused Kyurem." and it stays.
+
+Tests: `tests/party/boxes_screen_test.gd::test_a_fused_pokemon_of_the_species_kept_is_not_released_and_that_is_said`,
+`tests/studio/studio_pc_test.gd::test_the_pc_s_words_are_studio_s_lines_its_names_and_counts_the_engine_s`
 
 ## Moving a Pokémon
 

@@ -516,6 +516,33 @@ func test_release_asks_then_says_goodbye_the_pokemon_and_its_item_gone() -> void
 	assert_int(_world.bag.count(&"potion")).is_equal(0)
 
 
+func test_a_fused_pokemon_of_the_species_kept_is_not_released_and_that_is_said() -> void:
+	_world.fill_party([&"pichu"])
+	var fused := _world.stored(0, 1, &"ralts")
+	fused.fusion = _world.made(&"eevee")
+	var other := _world.stored(0, 2, &"eevee")
+	other.fusion = _world.made(&"pichu")
+	_world.stored(0, 3, &"ralts")
+	var screen := _world.open()
+	assert_array(screen.unreleasable_fused).is_equal([&"kyurem"])
+	screen.unreleasable_fused = [&"ralts"]
+	screen.index = 1
+	await _world.choose("Release")
+	_world.write()
+	assert_str(_world.box_text()).is_equal("You cannot release the fused Ralts.")
+	await _world.answer()
+	assert_object(_world.boxes.at(0, 1)).is_same(fused)
+	# Fused but of another species, or of that species but not fused: asked.
+	for slot: int in [2, 3]:
+		screen.index = slot
+		await _world.choose("Release")
+		_world.write()
+		assert_str(_world.box_text()).starts_with("Do you want to release")
+		_world.press("ui_down")
+		_world.press("ui_accept")
+		await _world.settle()
+
+
 func test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing() -> void:
 	_world.bag.add(&"oran_berry")
 	_world.fill_party([&"pichu"])
@@ -549,6 +576,42 @@ func test_give_and_take_work_on_a_box_s_pokemon_an_egg_holds_nothing() -> void:
 	await _world.choose("Give")
 	_world.write()
 	assert_str(_world.box_text()).is_equal("An Egg cannot hold an item.")
+
+
+func test_an_item_given_or_taken_that_cannot_be_changes_nothing() -> void:
+	_world.bag.add(&"oran_berry")
+	_world.fill_party([&"pichu"])
+	var stored := _world.stored(0, 1, &"ralts", {"held": &"oran_berry"})
+	var unknown := _world.stored(0, 2, &"ralts", {"held": &"mystery_item"})
+	var sounds := _world.sounds()
+	var screen := _world.open()
+	screen.index = 1
+	# The bag left without an item, then the item held chosen again.
+	await _world.choose("Give")
+	_world.press("ui_cancel")
+	await _world.settle()
+	await _world.choose("Give")
+	_world.press("ui_accept")
+	await _world.settle()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array([stored.held_item, _world.bag.count(&"oran_berry")]).is_equal([&"oran_berry", 1])
+	# Taken back, said, no buzzer; an item the bag cannot take, the buzzer.
+	await _world.choose("Take")
+	_world.write()
+	assert_str(_world.box_text()).is_equal("Received the Oran Berry from Ralts.")
+	await _world.answer()
+	assert_array(sounds.played).is_equal([&"pc_on"])
+	screen.index = 2
+	await _world.choose("Take")
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(sounds.played).is_equal([&"pc_on", &"buzzer"])
+	assert_str(unknown.held_item).is_equal("mystery_item")
+	# Without a bag screen, nothing is given.
+	_world.screens.register(&"bag", "")
+	screen.index = 1
+	await _world.choose("Give")
+	assert_str(stored.held_item).is_empty()
+	assert_bool(_world.dialogue.is_open()).is_false()
 
 
 func test_the_box_s_choices_remove_only_an_empty_box_while_another_is_left() -> void:

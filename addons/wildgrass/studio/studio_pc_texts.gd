@@ -13,6 +13,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.pc.release_ask": "9007:11",
 	"wg.pc.released": "100033:102",
 	"wg.pc.bye": "100033:103",
+	"wg.pc.release_fused": "100033:108",
 	"wg.pc.box_options": "9007:0",
 	"wg.pc.name": "100033:45",
 	"wg.pc.wallpaper": "100033:44",
