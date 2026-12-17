@@ -1,7 +1,7 @@
 # Feature 40 — Dynamic lights: a dark map, lights that follow characters
 
-Status: proposed. It follows the reference; one point is better than it
-(a light whose character is gone, below).
+Status: approved, not implemented yet. It follows the reference; one
+point is better than it (a light whose character is gone, below).
 
 The sample project's dark cave (its maps 19 and 21) needs this feature.
 The map goes dark, and lights follow the player, a follower or events. A
@@ -189,8 +189,8 @@ scripts call it as `<module>::DynamicLight` or `dynamic_light`.
 
 - The 16 light scripts and the 3 flicker scripts, in one Sample batch.
   - The flicker scripts' `@flickering` goes in the script's `memory`.
-- `6b1dc0df0455` quotes the game state's field by its reference name.
-  It is rewritten to quote `<module>::` and to call `dynamic_light.saved(14)`.
+- The script `6b1dc0df0455.gd` quotes the game state's field by its
+  reference name. It is rewritten to quote `<module>::` and to call `dynamic_light.saved(14)`.
 
 ## Not here
 
