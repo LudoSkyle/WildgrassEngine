@@ -102,6 +102,7 @@ screens/title="res://screens/title_screen.tscn"
 | `weather` | `WgWeatherConfig` | [Add weather](Add-weather) |
 | `reflections` | `WgReflectionsConfig` | [Add life to a map](Add-life-to-a-map) |
 | `particles` | `WgParticlesConfig` | [Show an emotion](Show-an-emotion) |
+| `lights` | `WgLightsConfig` | [Light a dark map](Light-a-dark-map) |
 | `pokemon` | `WgPokemonConfig` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `party` | `WgPartyConfig` | [Give the player a Pokémon](Give-the-player-a-Pokemon) |
 | `boxes` | `WgBoxesConfig` | [Store Pokémon in boxes](Store-Pokemon-in-boxes) |
@@ -157,7 +158,7 @@ An import module adds its own kinds: the Studio module adds `data` (`res://Data/
 
 Each is `Wildgrass.<name>`, typed (`Wildgrass.party` is a `WgPartyService`). These are replaceable through *wildgrass/services/&lt;name&gt;*:
 
-`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `player_look`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. The whole set is a `WgServices`; a screen reads it as `services`.
+`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `lights`, `player_look`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. The whole set is a `WgServices`; a screen reads it as `services`.
 
 ## The window
 

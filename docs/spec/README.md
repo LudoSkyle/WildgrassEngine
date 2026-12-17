@@ -89,6 +89,7 @@ Domains with a page:
 | [Trainers](trainers.md) | TRN | trainers, their sight, battle and AI |
 | [Sound](sound.md) | SND | sounds, music, volumes |
 | [Time and weather](time-and-weather.md) | TIM | the hour, day and night, tones, outside, the weather on the maps |
+| [Lights](lights.md) | LGT | a dark map, lights that follow its characters |
 | [Studio layer](studio.md) | STU | a Studio project: the layer, its configs, words, texts and data |
 | [Studio maps](studio-maps.md) | SMP | a Studio project's maps and their events' commands |
 | [Studio look](studio-look.md) | SLK | Studio's fonts, windowskins, message box and place banner |
