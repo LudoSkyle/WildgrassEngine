@@ -2838,6 +2838,12 @@ msgstr "Pointed stones float in the air around your team!"
 msgid "wg.battle.stealth_rock.foe"
 msgstr "Pointed stones float in the air around the opposing team!"
 
+msgid "wg.battle.sticky_web"
+msgstr "A sticky web spreads out beneath your team’s feet!"
+
+msgid "wg.battle.sticky_web.foe"
+msgstr "A sticky web has been laid out beneath the opposing team’s feet!"
+
 msgid "wg.battle.ball.shake_0"
 msgstr "Oh no! The Pokémon broke free!"
 
@@ -3329,6 +3335,15 @@ msgstr "Pointed stones dug into the wild {pokemon}!"
 
 msgid "wg.battle.stealth_rock.hurt.foe"
 msgstr "Pointed stones dug into the opposing {pokemon}!"
+
+msgid "wg.battle.sticky_web.caught"
+msgstr "{pokemon} was caught in a sticky web!"
+
+msgid "wg.battle.sticky_web.caught.wild"
+msgstr "The wild {pokemon} was caught in a sticky web!"
+
+msgid "wg.battle.sticky_web.caught.foe"
+msgstr "The opposing {pokemon} was caught in a sticky web!"
 
 msgid "wg.battle.rocky_helmet"
 msgstr "{pokemon} was hurt by the Rocky Helmet!"

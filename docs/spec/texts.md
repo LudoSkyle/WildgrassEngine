@@ -973,6 +973,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.rough_skin` | {pokemon} was hurt! (Rough Skin's, Iron Barbs's contact) | `100019:430` |
 | `wg.battle.spikes.hurt` | {pokemon} is hurt by the spikes! | `100019:854` |
 | `wg.battle.stealth_rock.hurt` | Pointed stones dug into {pokemon}! | `100019:857` |
+| `wg.battle.sticky_web.caught` | {pokemon} was caught in a sticky web! | `100019:1222` |
 | `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
 | `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body, Disable) | `100019:592` |
 | `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |
@@ -1131,6 +1132,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.toxic_spikes.gone.foe` | The poison spikes disappeared from around the opposing team’s feet! | `100018:161` |
 | `wg.battle.stealth_rock` | Pointed stones float in the air around your team! | `100018:162` |
 | `wg.battle.stealth_rock.foe` | Pointed stones float in the air around the opposing team! | `100018:163` |
+| `wg.battle.sticky_web` | A sticky web spreads out beneath your team’s feet! | `100018:214` |
+| `wg.battle.sticky_web.foe` | A sticky web has been laid out beneath the opposing team’s feet! | `100018:215` |
 | `wg.battle.ball.shake_0` | Oh no! The Pokémon broke free! | `100018:63` |
 | `wg.battle.ball.shake_1` | Aww! It appeared to be caught! | `100018:64` |
 | `wg.battle.ball.shake_2` | Aargh! Almost had it! | `100018:65` |
