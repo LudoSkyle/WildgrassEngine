@@ -7,11 +7,13 @@
 ## come (a wild Pokémon, a trainer's last), is in the middle of its
 ## rampage (Outrage), had its move's added effects taken off by its Sheer
 ## Force, or already leaves. A user with Guard Dog stays, the card used up
-## all the same.
+## all the same; one with Suction Cups (`HELD_FAST_BY` of `roar.gd`) too,
+## as the main games (the reference drags it out).
 extends WgItemEffect
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
+const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 
 
 func on_post_damage(
@@ -28,7 +30,7 @@ func on_post_damage(
 		return
 	show_banner(battle)
 	_Items.use_up(battle, holder)
-	if launcher.ability != &"guard_dog":
+	if launcher.ability != &"guard_dog" and launcher.ability not in _Roar.HELD_FAST_BY:
 		battle.switch_requests.append({"who": launcher, "dragged": true})
 
 

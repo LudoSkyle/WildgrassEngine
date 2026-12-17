@@ -664,3 +664,18 @@ Tests: `tests/battle/red_card_test.gd::test_with_no_one_to_come_nothing_the_card
 `tests/battle/red_card_test.gd::test_a_user_already_leaving_meets_a_second_card_that_stays`,
 `tests/battle/red_card_test.gd::test_sheer_force_taking_off_an_added_effect_keeps_it_from_acting`,
 `tests/battle/red_card_test.gd::test_a_user_with_guard_dog_stays_the_card_used_up`
+
+### HLD-056 Red Card does not drag out a user with Suction Cups; the card is used up all the same
+
+After the blow, its banner, the card gone; the user stays, as one with
+Guard Dog (HLD-055). As the reference, the card is used up.
+
+- **Given** a user with Suction Cups, **when** Tackle hits the holder,
+  **then** the banner, the card gone, the user stays.
+
+Tests: `tests/battle/red_card_test.gd::test_a_user_with_suction_cups_stays_the_card_used_up`
+
+Why: Better than the reference: it drags a user with Suction Cups out;
+Poképédia (Suction Cups) and pokemon.fandom.com (Suction Cups, the
+games' own description) say Suction Cups negates the items that force a
+switch.

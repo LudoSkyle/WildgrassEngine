@@ -150,6 +150,15 @@ func test_a_user_with_guard_dog_stays_the_card_used_up() -> void:
 	assert_str(String(battle.sides[1][0].held_item)).is_equal("")
 
 
+func test_a_user_with_suction_cups_stays_the_card_used_up() -> void:
+	var battle := _battle(_party([&"tackle"], 2, {"ability": &"suction_cups"}), [_holder()])
+	var said := _turn(battle)
+	assert_array(said).contains(["item toximon"])
+	assert_array(said).not_contains(["wg.battle.dragged_out"])
+	assert_bool((battle.sides[0][0] as WgBattler).on_field()).is_true()
+	assert_str(String(battle.sides[1][0].held_item)).is_equal("")
+
+
 func test_a_user_already_leaving_meets_a_second_card_that_stays() -> void:
 	var battle := _world.battle(
 		_party([&"wave"], 1) + _party([&"splash"], 2), [_holder(), _holder()]
