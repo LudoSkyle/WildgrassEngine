@@ -73,9 +73,9 @@ func _with_and_without(
 ) -> Array[int]:
 	var move := _move(battle, id)
 	var kept := holder.ability
-	var with := battle.damage(user, target, move, false)
+	var with := BattleFormulas.damage(battle, user, target, move, false)
 	holder.ability = &""
-	var without := battle.damage(user, target, move, false)
+	var without := BattleFormulas.damage(battle, user, target, move, false)
 	holder.ability = kept
 	return [with, without]
 

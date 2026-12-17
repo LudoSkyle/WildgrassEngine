@@ -55,7 +55,9 @@ func _turn(battle: WgBattle, slot := 0) -> Array[String]:
 
 ## The damage of `id` from the player's on the foe.
 func _damage(battle: WgBattle, id: StringName) -> int:
-	return battle.damage(battle.sides[0][0], battle.sides[1][0], battle.moves.find(id), false)
+	return Formulas.damage(
+		battle, battle.sides[0][0], battle.sides[1][0], battle.moves.find(id), false
+	)
 
 
 # --- On the ground ---------------------------------------------------------------

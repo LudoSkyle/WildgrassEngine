@@ -8,6 +8,7 @@ const World := preload("res://tests/support/battle_world.gd")
 const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const TypeChange := preload("res://addons/wildgrass/battle/effects/type_change.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -316,7 +317,8 @@ func test_psyshock_and_sacred_sword_count_the_target_s_types_as_its_effects_say(
 		# Identified: its Ghost type hit ×1, its Rock type ×0.5.
 		var by: Array[StringName] = [&"normal"]
 		foe.add_effect(TypeChange.new(&"foresight", &"ghost", by))
-		var neutral := battle.damage(
+		var neutral := BattleFormulas.damage(
+			battle,
 			own,
 			foe,
 			move,

@@ -6,7 +6,8 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 func damage_of(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove, critical: bool
 ) -> int:
-	return battle.damage(
+	return _BattleFormulas.damage(
+		battle,
 		user,
 		target,
 		move,

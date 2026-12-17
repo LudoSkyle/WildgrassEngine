@@ -60,7 +60,7 @@ static func _lost(events: Array[WgBattleEvent], battler: WgBattler) -> Array[int
 func _damage(
 	battle: WgBattle, user: WgBattler, target: WgBattler, id: StringName, critical := false
 ) -> int:
-	return battle.damage(user, target, _world.moves.find(id), critical)
+	return BattleFormulas.damage(battle, user, target, _world.moves.find(id), critical)
 
 
 # --- Recover and its kind ---------------------------------------------------
@@ -414,7 +414,7 @@ func test_water_sport_weakens_fire_by_the_config_s_factor() -> void:
 	battle.config.sport_factor = 0.25
 	battle.config.sport_turns = 2
 	# Power 40 × 0.25: 10.
-	var weakened := battle.damage(own, foe, _world.moves.find(&"ember"), false, 10)
+	var weakened := BattleFormulas.damage(battle, own, foe, _world.moves.find(&"ember"), false, 10)
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.water_sport"])
 	assert_int(battle.field_effects[0].counter).is_equal(1)
 	assert_int(_damage(battle, own, foe, &"ember")).is_equal(weakened)

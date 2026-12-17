@@ -11,6 +11,7 @@ const HelpingHand := preload("res://addons/wildgrass/battle/effects/helping_hand
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const SelfStat := preload("res://addons/wildgrass/battle/procedures/self_stat.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -223,7 +224,7 @@ func test_helping_hand_gives_the_ally_s_move_half_again_its_power() -> void:
 	battle.start()
 	var helped := battle.active(0, 1)
 	var target := battle.active(1, 0)
-	var expected := battle.damage(helped, target, _move(&"tackle"), false, 60)
+	var expected := BattleFormulas.damage(battle, helped, target, _move(&"tackle"), false, 60)
 	battle.choose(WgBattleChoice.use(0, 0, 1))
 	battle.choose(WgBattleChoice.use(1, 1, 0))
 	var events := battle.play_turn()
@@ -296,15 +297,15 @@ func test_a_wall_s_damage_in_a_double_by_the_config_s_double_factor() -> void:
 	var own := battle.active(0, 0)
 	var foe := battle.active(1, 0)
 	var tackle := _move(&"tackle")
-	var before := battle.damage(foe, own, tackle, false)
+	var before := BattleFormulas.damage(battle, foe, own, tackle, false)
 	battle.config.wall_factor = 0.0
 	battle.config.double_wall_factor = 1.0
 	BattleStatuses.add_side_effect(battle, 0, Wall.new(battle, &"reflect", 0, 5))
-	assert_int(battle.damage(foe, own, tackle, false)).is_equal(before)
+	assert_int(BattleFormulas.damage(battle, foe, own, tackle, false)).is_equal(before)
 	BattleStatuses.side_effect(battle, 0, &"reflect").kill()
 	battle.config.double_wall_factor = 0.5
 	BattleStatuses.add_side_effect(battle, 0, Wall.new(battle, &"reflect", 0, 5))
-	assert_int(battle.damage(foe, own, tackle, false)).is_less(before)
+	assert_int(BattleFormulas.damage(battle, foe, own, tackle, false)).is_less(before)
 
 
 # --- The added effect on its user ---------------------------------------------

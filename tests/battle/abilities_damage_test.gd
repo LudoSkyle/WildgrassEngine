@@ -9,6 +9,7 @@ const World := preload("res://tests/support/battle_world.gd")
 const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const Statuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const FlashFire := preload("res://addons/wildgrass/battle/abilities/flash_fire.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -84,9 +85,9 @@ func _with_and_without(
 ) -> Array[int]:
 	var move := _move(battle, id)
 	var kept := holder.ability
-	var with := battle.damage(user, target, move, false, power)
+	var with := BattleFormulas.damage(battle, user, target, move, false, power)
 	holder.ability = &""
-	var without := battle.damage(user, target, move, false, power)
+	var without := BattleFormulas.damage(battle, user, target, move, false, power)
 	holder.ability = kept
 	return [with, without]
 

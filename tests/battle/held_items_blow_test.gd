@@ -139,12 +139,14 @@ func test_life_orb_strengthens_the_holder_s_moves_after_the_critical_hit() -> vo
 	var own := _own(battle)
 	var foe := _foe(battle)
 	var tackle := _move(&"tackle")
-	var plain := battle.damage(own, foe, tackle, false)
-	var critical := battle.damage(own, foe, tackle, true)
+	var plain := BattleFormulas.damage(battle, own, foe, tackle, false)
+	var critical := BattleFormulas.damage(battle, own, foe, tackle, true)
 	own.held_item = &"life_orb"
-	assert_int(battle.damage(own, foe, tackle, false)).is_equal(floori(plain * 1.3))
-	assert_int(battle.damage(own, foe, tackle, true)).is_equal(floori(critical * 1.3))
-	assert_int(battle.damage(foe, own, tackle, false)).is_equal(plain)
+	assert_int(BattleFormulas.damage(battle, own, foe, tackle, false)).is_equal(floori(plain * 1.3))
+	assert_int(BattleFormulas.damage(battle, own, foe, tackle, true)).is_equal(
+		floori(critical * 1.3)
+	)
+	assert_int(BattleFormulas.damage(battle, foe, own, tackle, false)).is_equal(plain)
 
 
 func test_life_orb_hurts_its_holder_a_tenth_once_its_action_is_over() -> void:
@@ -282,9 +284,9 @@ func test_sea_incense_and_sharp_beak_strengthen_their_type_as_played() -> void:
 	var played := _move(&"tackle").duplicate() as WgMove
 	played.type = &"water"
 	assert_float(effect.base_power_multiplier(own, foe, played, 40)).is_equal(1.2)
-	var boosted := battle.damage(own, foe, water_gun, false)
+	var boosted := BattleFormulas.damage(battle, own, foe, water_gun, false)
 	own.held_item = &""
-	assert_int(battle.damage(own, foe, water_gun, false)).is_less(boosted)
+	assert_int(BattleFormulas.damage(battle, own, foe, water_gun, false)).is_less(boosted)
 	own.held_item = &"sharp_beak"
 	effect = BattleField.item_of(battle, own)
 	assert_float(effect.base_power_multiplier(own, foe, _move(&"wing_attack"), 60)).is_equal(1.2)
@@ -299,15 +301,15 @@ func test_the_gem_strengthens_its_first_move_of_its_type_and_is_used_up() -> voi
 	var own := _own(battle)
 	var foe := _foe(battle)
 	var shock := _move(&"thunder_shock")
-	var plain := battle.damage(own, foe, shock, false)
+	var plain := BattleFormulas.damage(battle, own, foe, shock, false)
 	own.held_item = &"electric_gem"
 	own.kept_item = &"electric_gem"
 	battle.events.clear()
-	assert_int(battle.damage(own, foe, shock, false)).is_equal(floori(plain * 1.3))
+	assert_int(BattleFormulas.damage(battle, own, foe, shock, false)).is_equal(floori(plain * 1.3))
 	assert_array(_told(battle.events)).is_equal(["item 0 electric_gem"])
 	assert_str(own.held_item).is_equal("")
 	assert_str(own.kept_item).is_equal("")
-	assert_int(battle.damage(own, foe, shock, false)).is_equal(plain)
+	assert_int(BattleFormulas.damage(battle, own, foe, shock, false)).is_equal(plain)
 
 
 func test_the_gem_is_kept_on_another_type_another_s_move_or_an_immunity() -> void:
@@ -316,8 +318,8 @@ func test_the_gem_is_kept_on_another_type_another_s_move_or_an_immunity() -> voi
 	)
 	var own := _own(battle)
 	var foe := _foe(battle)
-	battle.damage(own, foe, _move(&"tackle"), false)
-	battle.damage(foe, own, _move(&"thunder_shock"), false)
+	BattleFormulas.damage(battle, own, foe, _move(&"tackle"), false)
+	BattleFormulas.damage(battle, foe, own, _move(&"thunder_shock"), false)
 	var told := _told(_turn(battle))
 	assert_str(own.held_item).is_equal("electric_gem")
 	assert_array(told).not_contains(["item 0 electric_gem"])

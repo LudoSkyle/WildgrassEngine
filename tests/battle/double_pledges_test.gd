@@ -108,7 +108,7 @@ func test_two_pledges_join_the_first_waits_the_second_hits_with_150() -> void:
 	var target := battle.active(1, 0)
 	var joined := _world.moves.find(second.moves[0].move)
 	assert_array(_lost(events, target)).is_equal(
-		[battle.damage(second, target, joined, false, 150)]
+		[BattleFormulas.damage(battle, second, target, joined, false, 150)]
 	)
 	assert_object(BattleStatuses.side_effect(battle, 0, &"rainbow")).is_not_null()
 	# Its power its own again, the AI weighing it.
