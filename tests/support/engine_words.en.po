@@ -2820,6 +2820,18 @@ msgstr "Spikes were scattered all around your team’s feet!"
 msgid "wg.battle.spikes.foe"
 msgstr "Spikes were scattered all around the opposing team’s feet!"
 
+msgid "wg.battle.toxic_spikes"
+msgstr "Poison spikes were scattered all around your team’s feet!"
+
+msgid "wg.battle.toxic_spikes.foe"
+msgstr "Poison spikes were scattered all around the opposing team’s feet!"
+
+msgid "wg.battle.toxic_spikes.gone"
+msgstr "The poison spikes disappeared from around your team’s feet!"
+
+msgid "wg.battle.toxic_spikes.gone.foe"
+msgstr "The poison spikes disappeared from around the opposing team’s feet!"
+
 msgid "wg.battle.ball.shake_0"
 msgstr "Oh no! The Pokémon broke free!"
 

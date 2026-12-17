@@ -166,6 +166,11 @@ nothing removes the spikes yet (Rapid Spin, Defog); Toxic Spikes,
 Stealth Rock and Sticky Web come one each, Emergency Exit asked by
 their damage as by Spikes' (RCT-081).
 
+Toxic Spikes is built (MOV-152, MOV-153), as Spikes: a side effect, its
+two layers poisoning in `on_switch_event` through `give_status()`, a
+grounded Poison type taking them away (`kill()`). Follow-up as Spikes':
+nothing else removes them yet.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
