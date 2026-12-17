@@ -597,6 +597,8 @@ func _switch_moves() -> void:
 	var tidy := court.merged({"effect": &"tidy_up"}, true)
 	tidy["stat_changes"] = [{"stat": &"attack", "stages": 1}, {"stat": &"speed", "stages": 1}]
 	_move(&"tidy_up", &"normal", WgMove.Category.STATUS, 0, tidy)
+	var gastro := {"flags": [&"protectable", &"reflectable"], "effect": &"gastro_acid"}
+	_move(&"gastro_acid", &"poison", WgMove.Category.STATUS, 0, gastro)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 

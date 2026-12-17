@@ -205,6 +205,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `rapid_spin` | damage, then frees its user from a bind and Leech Seed, and takes the hazards off its side |
 | `defog` | its stages, then frees its user as `rapid_spin`, takes the hazards off each side and the walls and Mist off its targets' side |
 | `court_change` | swaps the effects on the two sides, each taking its new side |
+| `gastro_acid` | suppresses each target's ability until it leaves the field; not one already suppressed nor one of `UNCHANGEABLE` |
 | `tidy_up` | its stages, then takes off each Pokémon on the field what `rapid_spin` would and its doll, and the hazards off each side |
 
 The numbers in the table are fields of the `battle` config (see [Tune battles](Tune-battles)).

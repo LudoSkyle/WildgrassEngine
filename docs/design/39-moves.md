@@ -201,6 +201,13 @@ Tidy Up is built (MOV-164, MOV-165): for each Pokémon on the field what
 Rapid Spin takes away and its doll, then the hazards on its side;
 `remove_effect()` now ends the effect first (a doll's picture back).
 
+Batch 6 starts with Gastro Acid (MOV-166, MOV-167). The gate is the
+battler's `ability` itself: it reads none while the effect
+`ability_suppressed` holds, as the reference's `battle_ability_db_symbol`,
+so `ability_of()` and every direct read go through it with no call site
+changed; the Pokémon's own stays in `own_ability`. Follow-up: Baton Pass,
+not built, would pass the suppression on, as the reference's.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
