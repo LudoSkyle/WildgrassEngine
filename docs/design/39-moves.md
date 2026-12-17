@@ -186,8 +186,13 @@ Rapid Spin is built (MOV-158, MOV-159): what an effect's
 `rapid_spin_affected()` says it takes leave of, at once through
 `remove_effect()` of `battle_statuses.gd`, which says its words
 (`on_delete`): each hazard knows its side for them, and a Poison type
-takes Toxic Spikes away the same way. Defog, Court Change and Tidy Up
-come next, one each.
+takes Toxic Spikes away the same way.
+
+Defog is built (MOV-160, MOV-161): Rapid Spin's leave taken on each side,
+and on its targets' side Reflect, Light Screen, Aurora Veil and Mist.
+Follow-ups: the fog it clears in the reference is no battle weather here
+yet; Safeguard, which it blows away too, is not built. Court Change and
+Tidy Up come next, one each.
 
 ## Later batches
 

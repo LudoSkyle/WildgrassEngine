@@ -239,13 +239,13 @@ func type_factor(_type: StringName, _defending: StringName) -> float:
 
 
 ## Once it has ended, at the end of a turn (Mist's words), or once taken
-## away (`remove_effect()` of `battle_statuses.gd`: Rapid Spin).
+## away (`remove_effect()` of `battle_statuses.gd`: Rapid Spin, Defog).
 func on_delete(_battle: WgBattle) -> void:
 	pass
 
 
-## True if Rapid Spin takes it away: a bind or Leech Seed on its user, the
-## hazards on its side.
+## True if Rapid Spin or Defog takes it away: a bind or Leech Seed on its
+## user, the hazards on a side.
 func rapid_spin_affected() -> bool:
 	return false
 

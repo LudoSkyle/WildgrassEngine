@@ -585,6 +585,13 @@ func _switch_moves() -> void:
 	_move(&"sticky_web", &"bug", WgMove.Category.STATUS, 0, sticky_web)
 	var spin := {"flags": [&"contact", &"protectable"], "effect": &"rapid_spin"}
 	_move(&"rapid_spin", &"normal", physical, 20, spin)
+	var defog := {
+		"accuracy": 0,
+		"flags": [&"protectable", &"reflectable"],
+		"effect": &"defog",
+		"stat_changes": [{"stat": &"evasion", "stages": -1}],
+	}
+	_move(&"defog", &"flying", WgMove.Category.STATUS, 0, defog)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 
