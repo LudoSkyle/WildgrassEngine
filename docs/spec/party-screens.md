@@ -393,8 +393,10 @@ Glaciate Freeze Shock; with Reshiram, Fusion Flare and Ice Burn (the
 `fusion_moves` of `Wildgrass.pokemon`). Each takes its place, its PP full,
 and is not learnt; a move the game does not have is not taken. Separated,
 each goes back; a Scary Face learnt again while fused is then known once,
-at its first place, as the main games since Generation VIII. Necrozma's
-and Calyrex's moves do not change.
+at its first place, as the main games since Generation VIII. The sources
+disagree on which Scary Face is kept (the first, or the one that was the
+fusion move); this keeps the first. Necrozma's and Calyrex's moves do not
+change.
 
 Why: Better than the reference: the main games' Kyurem changes those
 moves, where the reference's changes none.
