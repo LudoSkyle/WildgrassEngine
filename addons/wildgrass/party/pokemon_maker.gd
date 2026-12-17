@@ -45,6 +45,16 @@ var fusion_forms: Dictionary[StringName, Dictionary] = {
 	&"necrozma": {&"solgaleo": 1, &"lunala": 2},
 	&"calyrex": {&"glastrier": 1, &"spectrier": 2},
 }
+## The moves a fusion changes, as the main games' Kyurem's:
+## `{species: {species fused into it: {move it knows: move it becomes}}}`;
+## separated, each back.
+var fusion_moves: Dictionary[StringName, Dictionary] = {
+	&"kyurem":
+	{
+		&"zekrom": {&"scary_face": &"fusion_bolt", &"glaciate": &"freeze_shock"},
+		&"reshiram": {&"scary_face": &"fusion_flare", &"glaciate": &"ice_burn"},
+	},
+}
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Every draw; a test or a judge seeds it.
