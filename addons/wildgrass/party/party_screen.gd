@@ -22,7 +22,11 @@
 ## take closes with it as `chosen`, and for an item that asks a move
 ## (`asks_move`) the move of `battle_moves`, `func(index) ->
 ## Array[WgMoveSlot]`, chosen on the summary, as `chosen_move`; nothing is
-## used here, the battle uses it); `leave` (true): false,
+## used here, the battle uses it) or `fuse` (as the reference's absofusion:
+## Confirm picks a Pokémon of species `base`, then one of the `partners`
+## species to fuse into it, `fuse()` of the party; closes once fused) or
+## `separate` (Confirm on a fused Pokémon of species `base` separates it,
+## `separate()` of the party; closes once separated); `leave` (true): false,
 ## cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index.
@@ -108,6 +112,17 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 @export var egg_battle_text := "wg.party.egg_cannot_battle"
 ## A place's note in a team: not in it, its species excluded, its rank.
 @export var not_entered_text := "wg.party.not_entered"
+## The `fuse` and `separate` modes: a Pokémon that can't be fused or
+## separated; which to fuse with; the second one refused: not of the
+## `partners`, or the first again; fainted; an egg; the party full to
+## separate; done, `{pokemon}` the first's name.
+@export_multiline var unfit_text := "wg.party.no_effect"
+@export var fuse_which_text := "wg.party.fuse_which"
+@export_multiline var cannot_fuse_text := "wg.party.cannot_fuse"
+@export_multiline var fainted_fuse_text := "wg.party.cannot_fuse_fainted"
+@export_multiline var egg_fuse_text := "wg.party.cannot_fuse_egg"
+@export_multiline var no_room_text := "wg.party.no_room_to_separate"
+@export_multiline var changed_form_text := "wg.party.changed_form"
 @export var banned_text := "wg.party.banned"
 @export var rank_texts: Array[String] = [
 	"wg.party.rank_first",
@@ -170,6 +185,12 @@ var team: Array[WgPokemon] = []
 ## In the `team` mode: how many Pokémon, and the species that can't enter.
 var count := 0
 var excluded: Array[StringName] = []
+## In the `fuse` and `separate` modes: the species fused into, and those
+## fused into it.
+var base: StringName = &""
+var partners: Array[StringName] = []
+## In the `fuse` mode: the first Pokémon picked, null until then.
+var fusing: WgPokemon = null
 ## False: cancel does not close.
 var leave := true
 ## In the `battle` mode: the index of the Pokémon in the battle, -1 if none;
@@ -204,6 +225,9 @@ func _on_open(args: Dictionary) -> void:
 	refusal = args.get("refusal", Callable())
 	battle_moves = args.get("battle_moves", Callable())
 	asks_move = bool(args.get("asks_move", false))
+	base = StringName(str(args.get("base", "")))
+	for species: Variant in args.get("partners", []):
+		partners.append(StringName(str(species)))
 	if mode == &"team":
 		count = int(args.get("count", 0))
 		for species: Variant in args.get("excluded", []):
@@ -352,9 +376,13 @@ func _back() -> void:
 func _confirm() -> void:
 	match step:
 		Step.NORMAL:
-			if mode == &"battle_item":
+			var act: Callable = (
+				{&"battle_item": _use_in_battle, &"fuse": _fuse, &"separate": _separate}
+				. get(mode, Callable())
+			)
+			if act.is_valid():
 				_busy = true
-				await _use_in_battle()
+				await act.call()
 				_busy = false
 			else:
 				_ask_what()
@@ -550,6 +578,50 @@ func _validate() -> void:
 	if team.size() < count:
 		await dialogue.say(needs_texts[count - 1])
 		return
+	close()
+
+
+## The `fuse` mode, as the reference's: the first Pokémon picked of species
+## `base`, not fused, fainted nor an egg; then one of the `partners`
+## species, not fainted nor an egg, fused into it.
+func _fuse() -> void:
+	var pokemon := party.at(index)
+	if fusing == null:
+		if pokemon.species != base or pokemon.is_fused() or pokemon.is_egg() or pokemon.hp <= 0:
+			await dialogue.say(unfit_text)
+			return
+		fusing = pokemon
+		await dialogue.say(fuse_which_text)
+		_ask(fuse_which_text)
+		return
+	if pokemon == fusing or pokemon.species not in partners:
+		await dialogue.say(cannot_fuse_text)
+	elif pokemon.hp <= 0:
+		await dialogue.say(fainted_fuse_text)
+	elif pokemon.is_egg():
+		await dialogue.say(egg_fuse_text)
+	else:
+		party.fuse(fusing, pokemon)
+		await _changed_form(fusing)
+
+
+## The `separate` mode, as the reference's: a fused Pokémon of species
+## `base`, not fainted nor an egg, separated while the party has room.
+func _separate() -> void:
+	var pokemon := party.at(index)
+	if pokemon.species != base or not pokemon.is_fused() or pokemon.is_egg() or pokemon.hp <= 0:
+		await dialogue.say(unfit_text)
+	elif party.is_full():
+		await dialogue.say(no_room_text)
+	else:
+		party.separate(pokemon)
+		await _changed_form(pokemon)
+
+
+## Says `pokemon` changed form, then closes: the reference says it even
+## when its form could not change.
+func _changed_form(pokemon: WgPokemon) -> void:
+	await dialogue.say(changed_form_text, {"values": {"pokemon": pokemon.display_name()}})
 	close()
 
 

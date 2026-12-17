@@ -86,9 +86,19 @@ const MOST_FRIENDSHIP := 255
 @export var ribbons: Array[StringName] = []
 ## The ribbon whose title it carries, among `ribbons`; empty: none.
 @export var title_ribbon: StringName = &""
+## The Pokémon fused into it (Kyurem's Zekrom or Reshiram, Necrozma's
+## Solgaleo or Lunala, Calyrex's Glastrier or Spectrier), out of the party
+## until separated (`fuse()` and `separate()` of `WgPartyService`); null:
+## none.
+@export var fusion: WgPokemon = null
 
 ## The service it is bound to; null until bound.
 var maker: WgPokemonService = null
+
+
+## True while another Pokémon is fused into it (`fusion`).
+func is_fused() -> bool:
+	return fusion != null
 
 
 func is_shiny() -> bool:
@@ -481,7 +491,7 @@ func cry() -> AudioStream:
 
 
 ## Everything it is, as a Dictionary JSON holds: each field by name, its
-## moves as `[move, pp, max_pp]`.
+## moves as `[move, pp, max_pp]`, the Pokémon fused into it as its own.
 func to_data() -> Dictionary:
 	var data := {}
 	for property in _fields():
@@ -490,6 +500,8 @@ func to_data() -> Dictionary:
 			data[field] = moves.map(
 				func(slot: WgMoveSlot) -> Array: return [String(slot.move), slot.pp, slot.max_pp]
 			)
+		elif field == "fusion":
+			data[field] = fusion.to_data() if fusion != null else null
 		else:
 			data[field] = _plain(get(field))
 	return data
@@ -513,6 +525,9 @@ static func from_data(data: Dictionary) -> WgPokemon:
 				pokemon.set(field, str(value))
 			TYPE_STRING_NAME:
 				pokemon.set(field, StringName(str(value)))
+			TYPE_OBJECT:
+				if value is Dictionary:
+					pokemon.set(field, WgPokemon.from_data(value))
 			TYPE_DICTIONARY:
 				var kept: Dictionary = pokemon.get(field)
 				kept.clear()

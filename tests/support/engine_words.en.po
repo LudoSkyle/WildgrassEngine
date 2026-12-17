@@ -972,6 +972,27 @@ msgstr "No more than four Pokémon may enter."
 msgid "wg.party.no_more_five"
 msgstr "No more than five Pokémon may enter."
 
+msgid "wg.party.no_effect"
+msgstr "But it had no effect!"
+
+msgid "wg.party.fuse_which"
+msgstr "Fuse with which Pokémon?"
+
+msgid "wg.party.cannot_fuse"
+msgstr "It cannot be fused with that Pokémon."
+
+msgid "wg.party.cannot_fuse_fainted"
+msgstr "It cannot be fused with that fainted Pokémon."
+
+msgid "wg.party.cannot_fuse_egg"
+msgstr "It cannot be fused with an Egg."
+
+msgid "wg.party.no_room_to_separate"
+msgstr "You have no room to separate the Pokémon."
+
+msgid "wg.party.changed_form"
+msgstr "{pokemon} changed Forme!"
+
 msgid "wg.pokemon.egg"
 msgstr "Egg"
 
