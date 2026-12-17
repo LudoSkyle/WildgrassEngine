@@ -679,3 +679,47 @@ Why: Better than the reference: it drags a user with Suction Cups out;
 Poképédia (Suction Cups) and pokemon.fandom.com (Suction Cups, the
 games' own description) say Suction Cups negates the items that force a
 switch.
+
+### HLD-057 Eject Button makes its holder leave after a blow on it, its trainer choosing who comes, then is used up
+
+As the reference: after the blow, its banner, the button gone after the
+battle too; once the action is over, the holder leaves, the player asked
+who comes, a trainer's choosing as for U-turn; its own move this turn,
+still to come, is lost. No words of its own. Not on a holder the blow
+knocked out, nor for a status move. A holder knocked out by a later hit
+of the same move is replaced once.
+
+- **Given** the player's slower holder, **when** a wild foe's Tackle hits
+  it, **then** its HP, its banner, the player asked who comes; once
+  chosen, the holder's Growl is not used, the button gone.
+- **Given** a trainer's slower holder, **when** the player's Tackle hits
+  it, **then** its banner, another of the trainer's comes, its Growl not
+  used.
+- **Given** the holder at 1 HP, **when** Tackle knocks it out, **then**
+  nothing; **given** Growl, **then** nothing.
+- **Given** Double Kick, **when** its second hit knocks the holder out,
+  **then** one banner, the player asked once.
+
+Tests: `tests/battle/eject_button_test.gd::test_the_player_s_holder_hit_leaves_the_player_choosing_its_move_lost`,
+`tests/battle/eject_button_test.gd::test_a_trainer_s_holder_hit_leaves_its_trainer_choosing_its_move_lost`,
+`tests/battle/eject_button_test.gd::test_not_a_status_move_nor_a_holder_knocked_out`,
+`tests/battle/eject_button_test.gd::test_a_holder_knocked_out_by_a_later_hit_is_replaced_once`
+
+### HLD-058 Eject Button stays held when its holder has no one to come or rampages; Sheer Force keeps it off
+
+As the reference: no banner, the button kept, when the holder is a wild
+Pokémon alone or its trainer's last, is in the middle of its rampage
+(Outrage), or the user's move had its added effects taken off by its
+Sheer Force.
+
+- **Given** a lone wild holder, or the player's last, **when** Tackle
+  hits it, **then** nothing, the button held.
+- **Given** the holder in its rampage, **when** it is hit, **then**
+  nothing, it stays.
+- **Given** Sheer Force and Ember, **when** it hits, **then** nothing;
+  **given** Ember without it, or Sheer Force and Tackle, **then** the
+  holder leaves.
+
+Tests: `tests/battle/eject_button_test.gd::test_with_no_one_to_come_nothing_the_button_kept`,
+`tests/battle/eject_button_test.gd::test_a_holder_in_the_middle_of_its_rampage_stays_the_button_kept`,
+`tests/battle/eject_button_test.gd::test_sheer_force_taking_off_an_added_effect_keeps_it_from_acting`

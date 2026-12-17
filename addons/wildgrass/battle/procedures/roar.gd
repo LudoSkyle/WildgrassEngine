@@ -7,7 +7,8 @@
 ## lone wild Pokémon end the battle from either side, as the main games;
 ## with several wild Pokémon, the player's side's fail and a wild one's
 ## drag one of the player's out. With no one to come, or a target of a
-## higher level, Roar fails, said (the reference: nothing).
+## higher level, Roar fails, said (the reference: nothing). A target
+## already leaving (its Eject Button) is not dragged, as the reference's.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
@@ -39,6 +40,10 @@ func deal_effect(
 ) -> bool:
 	for target in targets:
 		if not target.is_alive() or _held_fast(battle, user, target):
+			continue
+		if battle.switch_requests.any(
+			func(asked: Dictionary) -> bool: return asked["who"] == target
+		):
 			continue
 		if _blown_away(battle, user, target, move):
 			battle.switch_requests.append({"who": target, "away": true})
