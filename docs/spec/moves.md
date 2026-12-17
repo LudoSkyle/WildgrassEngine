@@ -1301,7 +1301,8 @@ so, none saying otherwise).
 
 Roar and Whirlwind fail on a Pokémon with Suction Cups (unless their
 user breaks the mold) or rooted by Ingrain, a wild one included; Dragon
-Tail and Circle Throw only hit it (`HELD_FAST_BY` of `roar.gd`).
+Tail and Circle Throw only hit it (`HELD_FAST_BY` of `roar.gd`). Red
+Card: HLD-056.
 
 - **Given** a trainer's Pokémon with Suction Cups, **when** Roar or
   Whirlwind is used on it, **then** "But it failed!" and it stays;

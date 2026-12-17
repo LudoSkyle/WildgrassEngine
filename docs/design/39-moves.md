@@ -132,6 +132,9 @@ has no one to come, rampages, already leaves or takes added effects off
 with Sheer Force. U-turn into it leaves that way only, as the main games
 (MOV-146).
 
+Suction Cups keeps a Red Card's target in, as the main games, the card
+used up all the same (HLD-056).
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
