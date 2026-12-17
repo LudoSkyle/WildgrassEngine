@@ -1304,6 +1304,44 @@ a bind; Leech Seed gone silently, nothing sapped at the end of the turn.
 
 Tests: `tests/battle/rapid_spin_test.gd::test_it_frees_its_user_from_a_bind_and_leech_seed`
 
+### MOV-160 Defog blows the hazards off each side and its target's walls away
+
+As the reference: its stages first (its target's evasion down one), then
+the hazards on each side, the player's first, each with its words in the
+order they were laid, then on its targets' side Reflect, Light Screen,
+Aurora Veil and Mist, each with its words as it ends. Its user's side
+keeps its walls and Mist. A doll keeps its target's evasion ("But it
+failed!") but not its side's walls and hazards; Mist keeps it, then is
+blown away. Protect keeps it all.
+
+- **Given** the four hazards, the three walls and Mist on each side,
+  **when** the player's Defog is used, **then** the foe's Mist keeps its
+  evasion, then the player's hazards' words, the foe's, then the foe's
+  walls' and Mist's; the player's walls and Mist kept, the foe's side
+  empty.
+- **Given** them on the player's side, **when** the foe's Defog is used,
+  **then** each one's words for the player's side, in order.
+- **Given** a foe behind a doll with them on its side, **when** Defog is
+  used, **then** "But it failed!", its evasion kept, its side empty.
+- **Given** Protect, **when** Defog is used, **then** nothing gone.
+
+Tests: `tests/battle/defog_test.gd::test_it_blows_the_hazards_off_each_side_and_the_walls_off_its_target_s`,
+`tests/battle/defog_test.gd::test_the_foe_s_blows_the_player_s_walls_away_with_their_words`,
+`tests/battle/defog_test.gd::test_a_doll_or_mist_keeps_the_evasion_but_not_the_walls`,
+`tests/battle/defog_test.gd::test_nothing_blown_away_through_protect`
+
+### MOV-161 Defog frees its user from a bind and from Leech Seed
+
+As the reference, as Rapid Spin (MOV-159): "… was freed from Wrap!" for
+a bind; Leech Seed gone silently. Its target's evasion down one.
+
+- **Given** the player wrapped by a faster foe, **when** its Defog is
+  used, **then** "… was freed from Wrap!", no bind, the foe's evasion -1.
+- **Given** the player seeded by a faster foe, **when** its Defog is
+  used, **then** no seed, nothing sapped.
+
+Tests: `tests/battle/defog_test.gd::test_it_frees_its_user_from_a_bind_and_leech_seed`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once
