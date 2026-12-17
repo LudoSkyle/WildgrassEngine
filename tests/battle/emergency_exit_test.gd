@@ -3,6 +3,9 @@ extends GdUnitTestSuite
 # Emergency Exit and Wimp Out (design 39, batch 5); U-turn into them.
 
 const World := preload("res://tests/support/battle_world.gd")
+const Statuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+const Spikes := preload("res://addons/wildgrass/battle/effects/spikes.gd")
+const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 
 var _world: World
 
@@ -13,6 +16,10 @@ func before_test() -> void:
 	button.id = &"eject_button"
 	button.name = "Eject Button"
 	_world.items.register(button)
+	var sludge := WgItem.new()
+	sludge.id = &"black_sludge"
+	sludge.name = "Black Sludge"
+	_world.items.register(sludge)
 
 
 func after_test() -> void:
@@ -288,3 +295,226 @@ func test_knocked_out_by_a_later_blow_brought_back_at_half_it_stays() -> void:
 	battle.choose(WgBattleChoice.switch_to(0))
 	assert_array(World.said(battle.play_turn())).not_contains(["ability toximon"])
 	assert_bool(own.on_field()).is_true()
+
+
+## A Plainmon with Emergency Exit (and `more`), using `move`: no Poison type.
+func _plain_holder(move := &"growl", more := {}) -> WgPokemon:
+	return _world.make(&"plainmon", [move], 50, {"ability": &"emergency_exit"}.merged(more))
+
+
+## Poisoned, just above half its HP after the poison's eighth.
+static func _poisoned(battle: WgBattle, battler: WgBattler) -> void:
+	Statuses.give_status(battle, battler, &"poison")
+	@warning_ignore("integer_division")
+	battler.hp = battler.max_hp / 2 + battler.max_hp / 8 - 1
+	battle.events.clear()
+
+
+func test_a_trainer_s_holder_brought_to_half_by_poison_leaves_at_the_end_of_the_turn() -> void:
+	var battle := _battle(_party([&"splash"], 1), [_plain_holder()] + _party([&"splash"], 1))
+	var holder: WgBattler = battle.sides[1][0]
+	_poisoned(battle, holder)
+	var said := _turn(battle)
+	assert_int(said.find("ability plainmon")).is_greater(said.find("wg.battle.hurt_by_poison.foe"))
+	assert_bool(holder.on_field()).is_false()
+	assert_bool((battle.sides[1][1] as WgBattler).on_field()).is_true()
+	assert_bool(battle.is_over()).is_false()
+
+
+func test_the_player_s_holder_leaving_at_the_end_of_the_turn_plays_it_once() -> void:
+	var battle := _battle(
+		[_plain_holder()] + _party([&"splash"], 1), _party([&"splash"], 1, {"hp": 400})
+	)
+	var own: WgBattler = battle.sides[0][0]
+	Statuses.give_status(battle, battle.sides[1][0], &"poison")
+	_poisoned(battle, own)
+	var said := _turn(battle)
+	assert_int(said.count("wg.battle.hurt_by_poison")).is_equal(1)
+	assert_int(said.count("wg.battle.hurt_by_poison.foe")).is_equal(1)
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+	var turn := battle.turn
+	var after := World.said(battle.replace(1))
+	assert_array(after).not_contains(["wg.battle.hurt_by_poison", "wg.battle.hurt_by_poison.foe"])
+	assert_int(battle.turn).is_equal(turn)
+	assert_bool(own.on_field()).is_false()
+	assert_str(String(battle.needs()["kind"])).is_equal("choice")
+
+
+func test_a_wild_holder_brought_to_half_by_poison_flees() -> void:
+	var battle := _battle(_party([&"splash"], 1), [_plain_holder()], &"wild")
+	_poisoned(battle, battle.sides[1][0])
+	assert_array(_turn(battle)).contains(["ability plainmon", "wg.battle.fled.wild"])
+	assert_str(String(battle.result)).is_equal("foe_fled")
+
+
+func test_poison_from_half_or_out_of_reach_keeps_it_in() -> void:
+	var battle := _battle(_party([&"splash"], 1), [_plain_holder()] + _party([&"splash"], 1))
+	var holder: WgBattler = battle.sides[1][0]
+	Statuses.give_status(battle, holder, &"poison")
+	@warning_ignore("integer_division")
+	holder.hp = holder.max_hp / 2
+	assert_array(_turn(battle)).not_contains(["ability plainmon"])
+	assert_bool(holder.on_field()).is_true()
+	# Wild: its Dig keeps it from fleeing.
+	battle = _battle([_plain_holder(&"dig")], _party([&"splash"], 1), &"wild")
+	_poisoned(battle, battle.sides[0][0])
+	assert_array(_turn(battle)).not_contains(["ability plainmon"])
+	assert_bool(battle.is_over()).is_false()
+
+
+func test_black_sludge_after_the_abilities_makes_it_leave_too() -> void:
+	var foes := [_plain_holder(&"growl", {"held_item": &"black_sludge"})] + _party([&"splash"], 1)
+	var battle := _battle(_party([&"splash"], 1), foes)
+	var holder: WgBattler = battle.sides[1][0]
+	@warning_ignore("integer_division")
+	holder.hp = holder.max_hp / 2 + holder.max_hp / 8 - 1
+	assert_array(_turn(battle)).contains(["ability plainmon"])
+	assert_bool(holder.on_field()).is_false()
+
+
+func test_its_own_recoil_or_doll_makes_it_leave_after_its_move() -> void:
+	for move: StringName in [&"double_edge", &"substitute"]:
+		var foes := [_plain_holder(move)] + _party([&"splash"], 1)
+		var battle := _battle(_party([&"splash"], 1, {"hp": 400}), foes)
+		var holder: WgBattler = battle.sides[1][0]
+		@warning_ignore("integer_division")
+		holder.hp = holder.max_hp / 2 + holder.max_hp / 8
+		var said := _turn(battle)
+		assert_int(said.find("ability plainmon")).is_greater(said.find("moved plainmon"))
+		assert_bool(holder.on_field()).is_false()
+
+
+func test_spikes_bringing_it_to_half_as_it_comes_in_make_it_leave_at_once() -> void:
+	# Chosen: the turn goes on once the player has chosen who comes.
+	# Chosen in its place, another holder leaves at once too.
+	var battle := _battle(
+		_party([&"splash"], 1) + [_plain_holder(), _plain_holder()] + _party([&"splash"], 1),
+		_party([&"growl"], 1),
+		&"trainer",
+		false
+	)
+	var spikes := Spikes.new()
+	spikes.layers = 3
+	battle.side_effects[0].append(spikes)
+	var holder: WgBattler = battle.sides[0][1]
+	for index: int in [1, 2]:
+		var each: WgBattler = battle.sides[0][index]
+		@warning_ignore("integer_division")
+		each.hp = each.max_hp / 2 + each.max_hp / 8
+	battle.choose(WgBattleChoice.switch_to(1))
+	assert_array(World.said(battle.play_turn())).contains(["ability plainmon"])
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+	var again := World.said(battle.replace(2))
+	assert_array(again).contains(["ability plainmon"])
+	assert_array(again).not_contains(["wg.battle.used.foe"])
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+	assert_array(World.said(battle.replace(3))).contains(["wg.battle.used.foe"])
+	assert_bool(holder.on_field()).is_false()
+	# In place of a fainted one: the player is asked again.
+	battle = _battle(
+		_party([&"splash"], 1) + [_plain_holder()] + _party([&"splash"], 1),
+		_party([&"tackle"], 1),
+		&"trainer",
+		false
+	)
+	battle.side_effects[0].append(spikes)
+	holder = battle.sides[0][1]
+	@warning_ignore("integer_division")
+	holder.hp = holder.max_hp / 2 + holder.max_hp / 8
+	(battle.sides[0][0] as WgBattler).hp = 1
+	_turn(battle)
+	assert_array(World.said(battle.replace(1))).contains(["ability plainmon"])
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+	var turn := battle.turn
+	assert_array(World.said(battle.replace(2))).not_contains(["wg.battle.used.foe"])
+	assert_int(battle.turn).is_equal(turn)
+	assert_str(String(battle.needs()["kind"])).is_equal("choice")
+
+
+func test_a_trainer_s_holder_coming_in_on_spikes_leaves_and_another_comes() -> void:
+	var foes := _party([&"splash"], 1)
+	for _index in 2:
+		foes.append(_plain_holder())
+	var battle := _battle(_party([&"tackle"], 1), foes)
+	var spikes := Spikes.new()
+	spikes.layers = 3
+	battle.side_effects[1].append(spikes)
+	(battle.sides[1][0] as WgBattler).hp = 1
+	for index: int in [1, 2]:
+		var holder: WgBattler = battle.sides[1][index]
+		@warning_ignore("integer_division")
+		holder.hp = holder.max_hp / 2 + holder.max_hp / 8
+	var said := _turn(battle)
+	assert_int(said.count("ability plainmon")).is_equal(2)
+	assert_bool(battle.is_over()).is_false()
+	(
+		assert_int(battle.sides[1].filter(func(b: WgBattler) -> bool: return b.on_field()).size())
+		. is_equal(1)
+	)
+
+
+func test_knocked_out_by_a_later_blow_brought_back_whole_it_leaves_once_brought_to_half() -> void:
+	var battle := _battle(
+		[_holder()] + _party([&"growl"], 1), _party([&"double_kick"], 2), &"trainer", false
+	)
+	var own: WgBattler = battle.sides[0][0]
+	# Double Kick takes 22 a blow: 31 of 60, then 9, then none.
+	own.max_hp = 60
+	own.hp = 31
+	_turn(battle)
+	battle.replace(1)
+	own.hp = own.max_hp
+	battle.choose(WgBattleChoice.switch_to(0))
+	assert_array(World.said(battle.play_turn())).contains(["ability toximon"])
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+
+
+func test_poison_then_a_sandstorm_knocking_it_out_brings_one_other() -> void:
+	var foes := [_plain_holder()] + _party([&"splash"], 2)
+	var battle := _battle(_party([&"splash"], 1), foes)
+	battle.weather = Weather.new(&"sandstorm", 5)
+	var holder: WgBattler = battle.sides[1][0]
+	Statuses.give_status(battle, holder, &"poison")
+	# Of 3: the poison takes 1 to half, the sandstorm the last.
+	holder.max_hp = 3
+	holder.hp = 2
+	var said := _turn(battle)
+	assert_array(said).contains(["ability plainmon", "faint plainmon"])
+	assert_int(said.count("send_out plainmon")).is_equal(1)
+	assert_bool(holder.is_alive()).is_false()
+	var standing := battle.sides[1].filter(func(b: WgBattler) -> bool: return b.on_field())
+	assert_int(standing.size()).is_equal(1)
+
+
+func test_rough_skin_s_damage_on_it_waits_for_its_move_s_last_blow() -> void:
+	(_world.moves.find(&"double_kick") as WgMove).flags.append(&"contact")
+	var foes := [_world.make(&"toximon", [&"splash"], 50, {"ability": &"rough_skin"})]
+	var battle := _battle([_plain_holder(&"double_kick")] + _party([&"splash"], 1), foes)
+	var holder: WgBattler = battle.sides[0][0]
+	@warning_ignore("integer_division")
+	holder.hp = holder.max_hp / 2 + holder.max_hp / 8
+	var said := _turn(battle)
+	assert_int(said.find("ability plainmon")).is_greater(said.find("wg.battle.hit_times"))
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+
+
+func test_a_trainer_s_holder_coming_in_on_spikes_as_the_player_says_no_leaves_at_once() -> void:
+	var foes := _party([&"splash"], 1) + [_plain_holder(), _plain_holder()]
+	var battle := _battle(_party([&"tackle"], 2), foes)
+	var trainer := WgTrainer.new()
+	trainer.title = "Youngster"
+	trainer.name = "Joey"
+	battle.setup.trainers.assign([trainer])
+	var spikes := Spikes.new()
+	spikes.layers = 3
+	battle.side_effects[1].append(spikes)
+	(battle.sides[1][0] as WgBattler).hp = 1
+	for index: int in [1, 2]:
+		var holder: WgBattler = battle.sides[1][index]
+		@warning_ignore("integer_division")
+		holder.hp = holder.max_hp / 2 + holder.max_hp / 8
+	_turn(battle)
+	assert_str(String(battle.needs()["kind"])).is_equal("offer")
+	# The first leaves at once, the second stays, none to come.
+	assert_int(World.said(battle.replace(-1)).count("ability plainmon")).is_equal(2)
+	assert_bool(battle.is_over()).is_false()

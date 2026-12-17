@@ -374,6 +374,13 @@ func on_post_damage(
 	pass
 
 
+## `target` lost `lost` HP to what is no move's blow (the weather, a
+## status, recoil, Spikes) and still stands: Emergency Exit. A move's blow
+## is `on_post_damage`'s.
+func on_post_hurt(_battle: WgBattle, _target: WgBattler, _lost: int) -> void:
+	pass
+
+
 ## After a blow of `move` of `launcher` made `target` faint (Moxie).
 func on_post_damage_death(
 	_battle: WgBattle, _target: WgBattler, _lost: int, _launcher: WgBattler, _move: WgMove

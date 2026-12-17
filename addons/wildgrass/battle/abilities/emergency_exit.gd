@@ -11,13 +11,19 @@
 ## a trainer's holder has no one to come or rampages, when the holder is
 ## out of reach (Fly) or already leaves, when it holds an Eject Button, for
 ## Dragon Tail's blow, or when the user's Sheer Force took its move's added
-## effects off. Damage that is no move's (weather, poison) does not count.
+## effects off. Damage that is no move's counts too (`on_post_hurt`: the
+## weather, a status, recoil, Spikes), as the reference's: in the middle of
+## an action, once it is over; else (the end of the turn, coming in) at
+## once, its trainer's choice made with the fainted's replacements.
 extends WgAbilityEffect
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 
 ## The holder's HP before the action's first blow on it; -1: no blow.
 var _before := -1
+## The turn `_before` was taken: one of a turn before (its holder knocked
+## out since, never asked) is not asked; coming in asks it, forgetting it.
+var _turn := 0
 ## True once it made its holder leave a trainer battle.
 var _used := false
 
@@ -34,19 +40,26 @@ func on_post_damage(
 		and battle.procedures.procedure_for(move).has_added_effect(launcher, move)
 	):
 		return
+	_mark(battle, lost)
+
+
+## Only its holder's own damage is told it (`each_effects([battler])`).
+func on_post_hurt(battle: WgBattle, _target: WgBattler, lost: int) -> void:
+	if holder.effect(&"out_of_reach") != null:
+		return
+	_mark(battle, lost)
+	if battle._acting == null:
+		on_post_action_event(battle)
+
+
+func _mark(battle: WgBattle, lost: int) -> void:
 	if _before < 0:
 		_before = holder.hp + lost
-
-
-func on_post_damage_death(
-	_battle: WgBattle, target: WgBattler, _lost: int, _launcher: WgBattler, _move: WgMove
-) -> void:
-	if target == holder:
-		_before = -1
+		_turn = battle.turn
 
 
 func leaves_after_action(battle: WgBattle) -> bool:
-	if _before * 2 <= holder.max_hp or holder.hp * 2 > holder.max_hp:
+	if _turn != battle.turn or _before * 2 <= holder.max_hp or holder.hp * 2 > holder.max_hp:
 		return false
 	if _used or battle.is_over():
 		return false

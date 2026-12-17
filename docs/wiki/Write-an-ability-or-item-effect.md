@@ -106,6 +106,7 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `damage_from_move(battle, target, amount, user, move, said)` | the blow is dealt (Focus Sash, Sturdy) | the damage |
 | `on_post_damage(battle, target, lost, launcher, move)` | after a blow, target standing (Rocky Helmet) | |
 | `on_post_damage_death(battle, target, lost, launcher, move)` | after a blow that made it faint (Moxie) | |
+| `on_post_hurt(battle, target, lost)` | after damage that is no move's blow (the weather, a status, recoil, Spikes), target standing (Emergency Exit) | |
 | `on_post_substitute_damage(battle, target, taken, launcher, move)` | the launcher's effects only, after its blow a doll took (Life Orb); nothing else after a blow is asked | |
 | `on_pre_drain(battle, user, target, move)` | a drain (Big Root) | a factor |
 | `effect_chance_modifier(move)` | the added effect's chance | a factor |
