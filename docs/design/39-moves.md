@@ -135,6 +135,25 @@ with Sheer Force. U-turn into it leaves that way only, as the main games
 Suction Cups keeps a Red Card's target in, as the main games, the card
 used up all the same (HLD-056).
 
+Eject Button is built (HLD-057, HLD-058), as the reference's: a request
+of `switch_requests` for its holder, its trainer choosing; the test of
+who can be replaced is `replaceable()` of `battle_trainer.gd`, shared
+with Red Card. U-turn's user stays when its target leaves by it, as the
+main games (MOV-147); Dragon Tail drags out no one already leaving
+(MOV-148).
+
+Follow-up: in a double battle, a spread move hitting two of the player's
+Eject Button holders uses both buttons up, but only the first holder
+leaves: `_switch_as_asked()` of `battle.gd` drops the other requests
+once it waits for the player's choice. Its fix grows `battle.gd`.
+
+Emergency Exit and Wimp Out are built (RCT-076 to RCT-079), one effect:
+marked by a move's blows, asked in `on_post_action_event` so that a
+multi-hit move counts as one and a wild holder's flight ends the battle
+after the action; U-turn asks its targets' `leaves_after_action()`
+(MOV-149). Follow-up: damage that is no move's (weather, poison) does
+not count yet; `battle.hurt()` asks no effect.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

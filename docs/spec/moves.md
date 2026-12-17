@@ -1233,6 +1233,57 @@ Why: Better than the reference: its U-turn does not look at its target's
 Red Card; Poképédia (U-turn, Volt Switch) and pokemon.fandom.com (Volt
 Switch) say the target's card wins, its user replaced at random.
 
+### MOV-147 U-turn into an Eject Button: the target leaves by it, U-turn's user stays
+
+A target leaving by its Eject Button (HLD-057) keeps U-turn's user in:
+no choice asked. As the reference, a target still holding one (its
+trainer's last, or knocked out by the blow) keeps the user in too.
+
+- **Given** the player's U-turn on a trainer's holder, **when** it lands,
+  **then** the banner, another of the trainer's comes, the user stays.
+- **Given** U-turn on a trainer's last holding one, **when** it lands,
+  **then** nothing, the user stays.
+
+Tests: `tests/battle/eject_button_test.gd::test_u_turn_into_it_the_holder_leaves_and_the_user_stays`,
+`tests/battle/eject_button_test.gd::test_u_turn_into_a_button_still_held_the_user_stays`
+
+Why: Better than the reference: its U-turn looks for the button once it
+is used up, so both leave; Poképédia (Eject Button, before Pokémon
+Champions) and pokemon.fandom.com (Volt Switch) say the user stays.
+
+### MOV-148 Dragon Tail on an Eject Button holder: it leaves by its button only
+
+As the reference: a target already leaving (its Eject Button) is not
+dragged out as well; its trainer's choice comes, no "was dragged out!".
+
+- **Given** the player's Dragon Tail on a trainer's holder, **when** it
+  lands, **then** the banner, one of the trainer's comes, nothing
+  dragged out.
+
+Tests: `tests/battle/eject_button_test.gd::test_dragon_tail_into_it_the_holder_leaves_by_its_button_only`
+
+### MOV-149 U-turn into Emergency Exit or Wimp Out: the holder leaves, U-turn's user stays
+
+A target brought to half by U-turn (RCT-076) leaves, or flees in a wild
+battle; U-turn's user stays, no choice asked. Not brought there, or
+knocked out, the user leaves as any.
+
+- **Given** the player's U-turn bringing a trainer's holder to half,
+  **when** it lands, **then** its banner, another of the trainer's comes,
+  the user stays; Wimp Out the same.
+- **Given** U-turn leaving it above half, or knocking it out, **then**
+  the player is asked who comes.
+- **Given** a wild holder, **then** it flees, the battle over.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_u_turn_into_it_the_holder_leaves_and_the_user_stays`,
+`tests/battle/emergency_exit_test.gd::test_u_turn_knocking_it_out_leaves_as_any`
+
+Why: Better than the reference: its user stays for an Emergency Exit
+target above half before the blow, whether it falls to half or not, and
+leaves for Wimp Out; Poképédia (U-turn, Emergency Exit) and
+pokemon.fandom.com (Volt Switch) say the user stays when the target
+leaves by either ability.
+
 ### MOV-071 Roar blows a wild foe of a level not above its user's away, and ends the battle
 
 A higher level: "But it failed!".
