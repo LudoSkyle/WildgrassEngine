@@ -83,8 +83,8 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `on_post_action_event(battle)` | after each action, and each entry on the field | |
 | `leaves_after_action(battle)` | U-turn landed: will its target leave once the action is over (Emergency Exit)? | true: U-turn's user stays |
 | `on_end_turn_event(battle)` | at the end of each turn | |
-| `on_delete(battle)` | once the effect has ended, or once taken away (Rapid Spin, Defog) | |
-| `rapid_spin_affected()` | Rapid Spin or Defog lands: does it take this away (a bind, Leech Seed, a hazard)? | true |
+| `on_delete(battle)` | once the effect has ended, or once taken away (Rapid Spin, Defog, Tidy Up) | |
+| `rapid_spin_affected()` | Rapid Spin, Defog or Tidy Up lands: does it take this away (a bind, Leech Seed, a hazard)? | true |
 | `on_side_swap(to)` | Court Change took this side's effect to the other side (`to`) | |
 | `forced_choice(battle)` | the holder's action, chosen by no one (a recharge) | a `WgBattleChoice`, or null |
 | `on_move_disabled_check(battle, user, move)` | the move is offered (Choice items, Disable) | events saying why not; `[]`: allowed |
