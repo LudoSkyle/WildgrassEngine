@@ -351,6 +351,12 @@ func on_post_action_event(_battle: WgBattle) -> void:
 	pass
 
 
+## True if its battler is to leave once the action is over
+## (`on_post_action_event`): Emergency Exit. U-turn asks its targets'.
+func leaves_after_action(_battle: WgBattle) -> bool:
+	return false
+
+
 ## `target`'s doll (Substitute) took `taken` of a blow of `launcher`'s
 ## `move`: asked of `launcher`'s effects alone (Life Orb), as nothing else
 ## after a blow follows (`on_post_damage` is not asked).
