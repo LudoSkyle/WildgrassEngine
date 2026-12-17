@@ -8,6 +8,7 @@ const _Clock := preload("res://addons/wildgrass/core/clock/clock.gd")
 const _Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 const _ReflectionsDriver := preload("res://addons/wildgrass/life/reflections_driver.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
+const _LightsView := preload("res://addons/wildgrass/lights/lights_view.gd")
 const _AfterWalkers := preload("res://addons/wildgrass/walking/after_walkers.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 
@@ -301,6 +302,13 @@ var weather: WgWeatherService:
 	set(_value):
 		_refuse_replace(&"weather")
 
+## The dark of a map and the lights on its characters (feature 40).
+var lights: WgLightsService:
+	get:
+		return services.lights
+	set(_value):
+		_refuse_replace(&"lights")
+
 var reflections: WgReflectionsService:
 	get:
 		return services.reflections
@@ -351,8 +359,11 @@ func _init() -> void:
 	services.build(self, screen_layer)
 	map_host = maps.host as Node2D
 	add_child(_ScreenView.new(screen))
+	add_child(_LightsView.new(lights))
 	var after_walkers := _AfterWalkers.new()
-	after_walkers.calls = [particles.advance, func(_delta: float) -> void: player_look.advance()]
+	after_walkers.calls = [
+		particles.advance, func(_delta: float) -> void: player_look.advance(), lights.advance
+	]
 	add_child(after_walkers)
 	var reflections_driver := _ReflectionsDriver.new()
 	reflections_driver.name = "Reflections"

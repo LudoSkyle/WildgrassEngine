@@ -1,7 +1,8 @@
 # Feature 40 — Dynamic lights: a dark map, lights that follow characters
 
-Status: approved, not implemented yet. It follows the reference; one
-point is better than it (a light whose character is gone, below).
+Status: approved. Piece 1, the engine's service, is built: see
+`docs/spec/lights.md` and the wiki page *Light a dark map*. Piece 2 and
+the sample's scripts are not built yet.
 
 The sample project's dark cave (its maps 19 and 21) needs this feature.
 The map goes dark, and lights follow the player, a follower or events. A
@@ -108,58 +109,7 @@ scripts call it as `<module>::DynamicLight` or `dynamic_light`.
 
 ### Piece 1: the engine's service, `Wildgrass.lights` (`WgLightsService`)
 
-- **API:** `start()`, `start_after_warp(callable)`, `stop()`,
-  `stop_after_warp()`, `is_started()`, `add(character, kind, animation,
-  zoom_tick, opacity_tick, scale := 1.0) -> int`, `switch(n, on)`,
-  `light(n)`.
-  - `light(n)` gives a `WgLight`, with `on`, `step()` and
-    `scale_to(scale, ticks)`.
-- **Characters:** they are numbered as the reference (0 the player, `-n`
-  the n-th follower, `+n` the event of that id on the current map).
-  - The number is looked up again each tick, never kept as a node,
-    since a warp frees the events.
-  - A follower not shown hides its light.
-- **Growing lights:** every light can grow, its scale 1 by default.
-  - With a scale of 1 this is the reference's plain light, so the saved
-    `type` becomes the saved `scale`.
-- **Kinds and animations** come from a config, `lights` (`res://config/lights.json`):
-  - `kinds`: each has a `mode` (`normal` or `direction`), a `mask` and a
-    `color`. These are pictures under the graphics folder.
-  - `animations`: each has a `zoom` list and an `opacity` list.
-  - The defaults are the reference's three kinds, with their pictures'
-    Studio names, and its three animations, worked out as above.
-- **Ticks:** 60 a second, after the walkers move (`AfterWalkers`), as
-  `screen.gd` steps them.
-  - The lights don't step while the map is stilled, as the reference's
-    map scene doesn't update.
-- **The mask** is a `CanvasLayer` at 15, between the screen tone (10)
-  and the pictures (20), as the reference draws its light viewport over
-  the toned map.
-  - It holds a `SubViewport` of the game's size, cleared black, with a
-    `Sprite2D` per light.
-  - A full-screen `TextureRect` shows that viewport. Its material is
-    `blend_mul` with `COLOR.rgb = clamp(2.0 * tex.rgb - 1.0, 0.0, 1.0)`,
-    the reference's blend worked out.
-  - It joins `wg_in_picture`, so a photo of the map has the dark too.
-- **The colour picture** is a `Sprite2D` in the map, under the character
-  (z one below) when facing up, else at `ON_TOP_Z + 1`.
-- **Turns:** Godot turns clockwise, so left is −90° and right is 90°.
-- **Starting after a warp:** `start_after_warp` runs on `maps.map_changed`
-  after a warp or a reload, not after a crossing; the reference's "warp
-  end" is a teleport.
-- **The state saved** is a save part, `lights`.
-  - It holds whether the service is started, then per light its `add`
-    arguments, whether it is on, and its target scale.
-  - Restored, it starts the service and adds the lights again, as the
-    reference does on its map scene's start.
-  - The map is kept alive through a battle or a menu, so nothing is
-    restored there.
-  - A new game, and going back to the title, clear it.
-- **A light whose character is gone** (an event of the map left, a
-  follower not shown) is hidden until its character is back. Its number
-  stays.
-  - Why: Better than the reference: the reference keeps drawing it at
-    the old event's place on the new map.
+Built; see `docs/spec/lights.md`.
 
 ### Piece 2: Studio
 
@@ -200,17 +150,6 @@ scripts call it as `<module>::DynamicLight` or `dynamic_light`.
 
 ## Tests
 
-Engine:
-- the counters, zoom and opacity per tick, against the reference's lists;
-- a growing light's steps;
-- `add`'s -1 and -2;
-- where each light is placed and how it is turned;
-- the mask's colour on a known map colour (white, grey, black);
-- `start_after_warp` and `stop_after_warp` on a warp, and not on a
-  crossing;
-- the save part, including an old save without it;
-- a light whose event is gone.
-
 Studio:
 - each word against the sample's scripts;
 - the pictures copied.
@@ -219,6 +158,4 @@ Mutations on all of it.
 
 ## Docs
 
-- A spec page, `docs/spec/lights.md`.
-- A wiki page, *Light a dark map*.
 - The Studio wiki's table of words.

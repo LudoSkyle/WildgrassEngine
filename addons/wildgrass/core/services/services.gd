@@ -59,6 +59,8 @@ var item_effects: WgItemEffectsService
 var screen: WgScreenService
 ## Particles over characters: emotions (feature 22).
 var particles: WgParticlesService
+## The dark of a map and the lights on its characters (feature 40).
+var lights: WgLightsService
 ## How the player looks: its sheets (feature 24).
 var player_look: WgPlayerLookService
 var pokedex: WgPokedexService
@@ -203,6 +205,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	particles.story = story
 	maps.cleared.connect(particles.clear)
 	events.particles = particles
+	lights = make(&"lights", WgLightsService, [log, paths, config, maps, followers, events])
+	maps.cleared.connect(lights.reset)
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
 	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
@@ -273,6 +277,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	# is open, as the reference's scenes.
 	events.paused = is_map_still
 	screen.paused = is_map_still
+	lights.paused = is_map_still
 	walkers.in_battle = battles.is_playing
 	battles.encounters = encounters
 	battles.quests = quests
@@ -371,6 +376,7 @@ func _register_configs() -> void:
 	config.register(&"ride", WgRideConfig, "ride")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"particles", WgParticlesConfig, "particles")
+	config.register(&"lights", WgLightsConfig, "lights")
 	config.register(&"debug", WgDebugConfig, "debug")
 
 
@@ -447,6 +453,7 @@ func _add_parts() -> void:
 	save.add_part(
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)
+	save.add_part(&"lights", lights.state, lights.restore, lights.reset)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
 	save.add_part(&"audio", audio.state, audio.restore_state, audio.reset_state)

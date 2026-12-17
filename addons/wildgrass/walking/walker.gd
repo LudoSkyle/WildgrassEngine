@@ -121,6 +121,11 @@ var swamp := 0
 ## True: it takes no step of its own, imposed or not, while a sheet
 ## animation that ends runs (see `animate_sheet`); false again once one ends.
 var wait_for_sheet := false
+## How far what it shows is moved from its rest, in game pixels:
+## `look_offset`, the ride's bob and the height of a jump under way.
+var lifted: Vector2:
+	get:
+		return _lifted()
 
 ## The walkers service: the engine's, unless set before entering the tree.
 var walkers: _Walkers
@@ -752,18 +757,22 @@ func _diagonal_via(direction: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 
+func _lifted() -> Vector2:
+	var height := 0.0
+	if is_jumping:
+		height = (
+			(_jump_height if _jump_height > 0.0 else walkers.movement().jump_height)
+			* 4.0
+			* _progress
+			* (1.0 - _progress)
+		)
+	return look_offset + bob_offset - Vector2(0.0, height)
+
+
 ## Raises the sprite along the jump's arc; shows the shadow while in the air.
 func _lift() -> void:
 	if _sprite != null:
-		var height := 0.0
-		if is_jumping:
-			height = (
-				(_jump_height if _jump_height > 0.0 else walkers.movement().jump_height)
-				* 4.0
-				* _progress
-				* (1.0 - _progress)
-			)
-		_sprite.position = _sprite_rest + look_offset + bob_offset - Vector2(0.0, height)
+		_sprite.position = _sprite_rest + lifted
 	if _shadow != null:
 		if _shadow is Node2D:
 			(_shadow as Node2D).position = _shadow_rest + shadow_offset

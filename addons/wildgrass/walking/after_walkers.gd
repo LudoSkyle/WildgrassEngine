@@ -1,5 +1,6 @@
 ## Runs what must follow every walker's move each frame, as the reference
-## updates them after its characters: the particles, the player's look.
+## updates them after its characters: the particles, the player's look,
+## the lights.
 ## Processed late.
 extends Node
 

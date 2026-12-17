@@ -68,7 +68,8 @@ func test_the_autoload_provides_every_service() -> void:
 		engine.zones,
 		engine.debug,
 		engine.particles,
-		engine.player_look
+		engine.player_look,
+		engine.lights
 	]:
 		assert_object(service).is_not_null()
 	assert_bool(engine.config.is_registered(&"display")).is_true()
@@ -81,6 +82,7 @@ func test_the_autoload_provides_every_service() -> void:
 	assert_bool(engine.config.is_registered(&"reflections")).is_true()
 	assert_bool(engine.config.is_registered(&"pokemon")).is_true()
 	assert_bool(engine.config.is_registered(&"party")).is_true()
+	assert_bool(engine.config.is_registered(&"lights")).is_true()
 	var driver := engine.get_node("Reflections")
 	assert_object(driver.get(&"reflections")).is_same(engine.reflections)
 	assert_int(driver.process_priority).is_greater(0)
@@ -92,6 +94,15 @@ func test_the_autoload_provides_every_service() -> void:
 		[engine.particles.get_instance_id()]
 	)
 	assert_int(after.process_priority).is_greater(0)
+	# The lights tick once every walker has moved, and are drawn after.
+	var lights_id := func(call: Callable) -> int:
+		return call.get_object_id() if call.get_object() == engine.lights else 0
+	assert_array((after.get(&"calls") as Array).map(lights_id)).contains(
+		[engine.lights.get_instance_id()]
+	)
+	var lights_view := engine.get_node("Lights")
+	assert_object(lights_view.get(&"lights")).is_same(engine.lights)
+	assert_int(lights_view.process_priority).is_greater(after.process_priority)
 	assert_array(engine.save.part_names()).is_equal(
 		[
 			&"story",
@@ -115,6 +126,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"followers",
 			&"ride",
 			&"map",
+			&"lights",
 			&"screen",
 			&"look",
 			&"audio",
@@ -537,6 +549,9 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgLanguageChoiceScreen",
 			"WgLanguageConfig",
 			"WgLevelUpScreen",
+			"WgLight",
+			"WgLightsConfig",
+			"WgLightsService",
 			"WgLocationBanner",
 			"WgLogConfig",
 			"WgLogService",
@@ -823,12 +838,12 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 			and property["name"] != "data"
 		):
 			names.append(property["name"])
-	assert_int(names.size()).is_equal(52)
+	assert_int(names.size()).is_equal(53)
 	for service_name in names:
 		var kept: Object = engine.get(service_name)
 		engine.set(service_name, null)
 		assert_object(engine.get(service_name)).is_same(kept)
-	assert_int(errors.size()).is_equal(53)
+	assert_int(errors.size()).is_equal(54)
 
 
 func test_a_missing_asset_is_logged_once() -> void:
