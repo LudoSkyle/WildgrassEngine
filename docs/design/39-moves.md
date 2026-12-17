@@ -142,6 +142,11 @@ with Red Card. U-turn's user stays when its target leaves by it, as the
 main games (MOV-147); Dragon Tail drags out no one already leaving
 (MOV-148).
 
+Follow-up: in a double battle, a spread move hitting two of the player's
+Eject Button holders uses both buttons up, but only the first holder
+leaves: `_switch_as_asked()` of `battle.gd` drops the other requests
+once it waits for the player's choice. Its fix grows `battle.gd`.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

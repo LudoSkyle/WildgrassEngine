@@ -1261,6 +1261,7 @@ dragged out as well; its trainer's choice comes, no "was dragged out!".
   dragged out.
 
 Tests: `tests/battle/eject_button_test.gd::test_dragon_tail_into_it_the_holder_leaves_by_its_button_only`
+
 ### MOV-071 Roar blows a wild foe of a level not above its user's away, and ends the battle
 
 A higher level: "But it failed!".
