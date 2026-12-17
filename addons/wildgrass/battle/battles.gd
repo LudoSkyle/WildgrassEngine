@@ -112,6 +112,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"pluck": preload("res://addons/wildgrass/battle/procedures/pluck.gd"),
 	&"spike": preload("res://addons/wildgrass/battle/procedures/spikes.gd"),
 	&"toxic_spike": preload("res://addons/wildgrass/battle/procedures/toxic_spikes.gd"),
+	&"stealth_rock": preload("res://addons/wildgrass/battle/procedures/stealth_rock.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

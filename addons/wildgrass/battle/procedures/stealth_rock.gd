@@ -1,0 +1,17 @@
+## `stealth_rock` (design 39, batch 5): Stealth Rock, as the reference's:
+## pointed stones on the foes' side, "Pointed stones float in the air
+## around the opposing team!"; once, a second "But it failed!". It reaches
+## its side whatever its foes do (Protect, Dig, a doll).
+extends WgMoveProcedure
+
+const _StealthRock := preload("res://addons/wildgrass/battle/effects/stealth_rock.gd")
+
+
+func proceed(battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]) -> bool:
+	var side := 1 - user.side
+	if _BattleStatuses.side_effect(battle, side, &"stealth_rock") != null:
+		battle.say("wg.battle.failed")
+		return false
+	_BattleStatuses.add_side_effect(battle, side, _StealthRock.new())
+	battle.say("wg.battle.stealth_rock" + ("" if side == 0 else ".foe"))
+	return true
