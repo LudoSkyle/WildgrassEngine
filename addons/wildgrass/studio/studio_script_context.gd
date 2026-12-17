@@ -146,6 +146,7 @@ const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
+const _StudioLightWords := preload("res://addons/wildgrass/studio/studio_light_words.gd")
 const _StudioShopWords := preload("res://addons/wildgrass/studio/studio_shop_words.gd")
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 const _StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
@@ -235,6 +236,12 @@ var quests: _StudioQuestWords:
 	get:
 		var found: WgQuestsService = _events().quests
 		return _StudioQuestWords.new(found) if found != null else null
+## The dynamic lights, as Studio's scripts call them (`dynamic_light`,
+## `<module>::DynamicLight`, feature 40); null without them.
+var dynamic_light: _StudioLightWords:
+	get:
+		var found: WgLightsService = _events().lights
+		return _StudioLightWords.new(found) if found != null else null
 ## The shops, as Studio's scripts open and stock them (feature 34):
 ## `await shop.open_shop([&"potion"])`.
 var shop: _StudioShopWords:

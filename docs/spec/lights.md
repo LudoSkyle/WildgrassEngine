@@ -212,3 +212,42 @@ the title, clear them.
 
 Tests: `tests/lights/lights_test.gd::test_the_save_part_starts_again_the_lights_as_they_were_added`,
 `tests/lights/lights_test.gd::test_the_lights_are_a_part_of_the_save_after_the_map_and_cleared_at_the_title`
+
+## Studio
+
+### LGT-014 Studio's scripts call the lights by Studio's words
+
+`dynamic_light`, for both `dynamic_light` and `<module>::DynamicLight`:
+`start()`, or `start(func(dl))` waiting for the end of the next warp then
+calling the function with these words; `stop()`, `stop_delay()`,
+`started()`; `add(character, kind, animation, zoom_tick, opacity_tick,
+scale)`, Studio's `type:` of a growing light left out; `switch_on(n)`,
+`switch_off(n)`; `light_sprite(n)`, a light with `on`, `update()` and
+`scale_to(scale, ticks)`, or null; `saved(n)`, light `n` as the save keeps
+it, or null. Without the lights, `dynamic_light` is null.
+
+- **Given** a script `dynamic_light.start(func(dl): dl.add(0, 2, 2, 0, 0,
+  0.45))`, **when** the next warp ends, **then** a light on the player
+  grows to 0.45.
+- **Given** light 0 shown, **when** a script says
+  `dynamic_light.switch_off(0)`, **then** `light_sprite(0).on` is false.
+
+Tests: `tests/studio/script_context_lights_test.gd::test_start_adds_lights_on_the_player_and_events_and_says_it_started`,
+`tests/studio/script_context_lights_test.gd::test_start_with_a_callable_adds_its_lights_at_the_end_of_the_next_warp`,
+`tests/studio/script_context_lights_test.gd::test_switch_on_and_off_show_a_light_and_light_sprite_tells_and_steps_it`,
+`tests/studio/script_context_lights_test.gd::test_scale_to_grows_a_light_over_its_ticks_or_at_once`,
+`tests/studio/script_context_lights_test.gd::test_saved_gives_a_light_as_the_game_keeps_it_or_null`,
+`tests/studio/script_context_lights_test.gd::test_stop_clears_the_lights_and_stop_delay_waits_for_the_warp`,
+`tests/studio/script_context_lights_test.gd::test_without_lights_the_word_is_null`
+
+### LGT-015 The import copies every picture of the lights
+
+The look's import copies Studio's `graphics/particles/dynamic_light/`
+whole into the game's `graphics/particles/dynamic_light/`, as no particle
+names these pictures: the default kinds' and a game's own.
+
+- **Given** a Studio project with `circle_320`, `flash_light_mask` and
+  `wall_light_48` in that folder, **when** the look is imported, **then**
+  the three are in the game's.
+
+Tests: `tests/studio/script_context_lights_test.gd::test_the_look_s_import_copies_every_dynamic_light_picture`

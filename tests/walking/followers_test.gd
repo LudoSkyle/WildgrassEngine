@@ -444,6 +444,7 @@ func test_the_line_off_the_map_is_freed_with_the_service() -> void:
 	_world.followers.enabled = false
 	# The events' scripts and the lights hold the followers too.
 	_world.events.followers = null
+	_world.events.lights = null
 	_world.services.lights = null
 	_world.services.followers = null
 	assert_bool(is_instance_valid(follower)).is_false()

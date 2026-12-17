@@ -95,4 +95,5 @@ The reference's animations: 0 steady; 1 a flame, its zoom and opacity waving ove
 
 - **Better than the reference:** a light grows all the way to its target, as a load puts it; the reference's stops one step short.
 - **Better than the reference:** a light whose character has left the map is hidden; the reference keeps drawing it where the old event was.
+- **From Studio:** the import copies Studio's `graphics/particles/dynamic_light/` whole, and Studio's scripts call the lights as `dynamic_light` ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)). A project's own kinds, written in its Ruby, go in its `config/lights.json`.
 - The engine's own night light (`WgNightLight`, [Set up day and night](Set-up-day-and-night)) is another thing: a light that shows at night only.

@@ -25,7 +25,11 @@ var _paths: _Paths
 var _config: _ConfigRegistry
 var _maps: WgMapsService
 var _followers: WgFollowersService
-var _events: WgEventsService
+## The events service, held weakly: it holds the lights for scripts' words.
+var _events_ref: WeakRef
+var _events: WgEventsService:
+	get:
+		return _events_ref.get_ref()
 var _lights: Array[WgLight] = []
 var _started := false
 ## The dark shows: from `start()` (or the end of the warp after
@@ -56,7 +60,7 @@ func _init(
 	_config = config_registry
 	_maps = maps
 	_followers = followers
-	_events = events
+	_events_ref = weakref(events)
 	_maps.map_changed.connect(_on_map_changed.unbind(1))
 
 
@@ -283,7 +287,7 @@ func _made(
 func _event(number: int) -> WgEvent:
 	if not _is_on_map(_events_by_id.get(number)):
 		_events_by_id.clear()
-		for each in _events.events_of(_maps.current):
+		for each: WgEvent in _events.events_of(_maps.current):
 			_events_by_id[each.event_id] = each
 	return _events_by_id[number] as WgEvent if _is_on_map(_events_by_id.get(number)) else null
 

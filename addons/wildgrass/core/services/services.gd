@@ -207,6 +207,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.particles = particles
 	lights = make(&"lights", WgLightsService, [log, paths, config, maps, followers, events])
 	maps.cleared.connect(lights.reset)
+	events.lights = lights
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
 	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
