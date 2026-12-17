@@ -171,6 +171,11 @@ two layers poisoning in `on_switch_event` through `give_status()`, a
 grounded Poison type taking them away (`kill()`). Follow-up as Spikes':
 nothing else removes them yet.
 
+Stealth Rock is built (MOV-154, MOV-155), as Spikes: a side effect, its
+damage Rock's factor on the one coming in (`type_factor()` of
+`battle_formulas.gd`) times 1/8. Follow-up as Spikes': nothing removes
+them yet.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

@@ -1197,6 +1197,43 @@ Tests: `tests/battle/toxic_spikes_test.gd::test_one_layer_poisons_one_coming_in_
 `tests/battle/toxic_spikes_test.gd::test_one_with_a_status_or_immunity_is_not_poisoned_with_its_words`,
 `tests/battle/toxic_spikes_test.gd::test_emergency_exit_poisoned_coming_in_leaves_once_the_poison_brings_it_to_half`
 
+### MOV-154 Stealth Rock lays pointed stones on the foes' side, once
+
+As the reference: "Pointed stones float in the air around the opposing
+team!" (the player's: "your team!"); a second "But it failed!". It
+reaches the side whatever its foes do: Protect, Dig, a doll.
+
+- **Given** the player's Stealth Rock, **when** used, **then** the stones
+  on the foe's side, none on the player's; a second time, "But it
+  failed!".
+- **Given** a foe in Protect, in Dig or behind a doll, **when** Stealth
+  Rock is used, **then** the stones are laid.
+
+Tests: `tests/battle/stealth_rock_test.gd::test_stealth_rock_is_laid_once_on_the_foes_side`,
+`tests/battle/stealth_rock_test.gd::test_stealth_rock_is_laid_whatever_the_foe_does`
+
+### MOV-155 Stealth Rock hurts a Pokémon coming in on its side by 1/8 times how hard Rock hits it
+
+As the reference: 1/8 of its max HP times Rock's factor on its types,
+1/32 to 1/2, at least 1; "Pointed stones dug into …!" after its HP. On
+the ground or not; not with Magic Guard or Heavy-Duty Boots.
+
+- **Given** the stones on the player's side, **when** a Normal, Steel,
+  Steel and Ground, Fire, Fire and Flying type switches in, **then** it
+  loses 1/8, 1/16, 1/32, 1/4, 1/2 of its HP; with 5 max HP, 1.
+- **Given** a Flying type, **then** 1/4; Magic Guard or Heavy-Duty Boots,
+  **then** nothing.
+- **Given** the stones on the foe's side, **when** the player's switches
+  in, **then** nothing; **when** a trainer's next comes in, **then** "…
+  the opposing …!", its HP lost.
+- **Given** Emergency Exit brought to half as it comes in, **then** its
+  banner, the player asked who comes before the foe's move (RCT-081).
+
+Tests: `tests/battle/stealth_rock_test.gd::test_one_coming_in_loses_an_eighth_times_how_hard_rock_hits_it`,
+`tests/battle/stealth_rock_test.gd::test_off_the_ground_too_but_not_with_magic_guard_or_heavy_duty_boots`,
+`tests/battle/stealth_rock_test.gd::test_only_one_coming_in_on_their_side_is_hurt_a_trainer_s_too`,
+`tests/battle/stealth_rock_test.gd::test_emergency_exit_brought_to_half_as_it_comes_in_leaves_at_once`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

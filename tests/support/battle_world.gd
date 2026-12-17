@@ -579,6 +579,8 @@ func _switch_moves() -> void:
 	_move(&"spikes", &"ground", WgMove.Category.STATUS, 0, spikes)
 	var toxic_spikes := spikes.merged({"effect": &"toxic_spike"}, true)
 	_move(&"toxic_spikes", &"poison", WgMove.Category.STATUS, 0, toxic_spikes)
+	var stealth_rock := spikes.merged({"effect": &"stealth_rock"}, true)
+	_move(&"stealth_rock", &"rock", WgMove.Category.STATUS, 0, stealth_rock)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 
