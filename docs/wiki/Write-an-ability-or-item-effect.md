@@ -7,10 +7,11 @@ This page covers what abilities and held items do in battle: the effects the eng
 Everything that changes a battle is an **effect** (`WgBattleEffect`): a status, confusion, the weather, a wall, an ability, a held item. The battle asks every effect at each moment of a turn through its **hooks** (below); each hook's default changes nothing, so an effect overrides only what it changes.
 
 - An ability's effect is a `WgAbilityEffect`; a held item's, a `WgItemEffect`. Both extend `WgBattleEffect`.
+- A held item works through `battler.active_item()`: none under Klutz (or a suppressed Klutz's ability back), else the item held. Read `held_item` only for what is held (stealing, trading, Mega Evolution, experience).
 - They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's.
 - The battle makes one for a battler when first asked, and again when its ability or item changes. It never counts down. Its `name` is the id, its `holder` the battler, its `current_battle` the battle.
 - An ability or an item with neither an effect nor a rule below does nothing in battle.
-- The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `quick_feet`, `sticky_hold`, `heavy_metal`, `guts`, `stalwart`, `propeller_tail`, and those a sandstorm or hail does not hurt (`sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`). Wild encounters read the lead's abilities too (see [Add wild Pokémon](Add-wild-Pokemon)).
+- The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `quick_feet`, `sticky_hold`, `heavy_metal`, `guts`, `stalwart`, `propeller_tail`, `klutz`, and those a sandstorm or hail does not hurt (`sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`). Wild encounters read the lead's abilities too (see [Add wild Pokémon](Add-wild-Pokemon)).
 
 ## Where things go
 

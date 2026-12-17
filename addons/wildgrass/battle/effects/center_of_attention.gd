@@ -32,6 +32,6 @@ func draws(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 		and (
 			user.has_type(&"grass")
 			or user.ability == &"overcoat"
-			or user.held_item == &"safety_goggles"
+			or user.active_item() == &"safety_goggles"
 		)
 	)

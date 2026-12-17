@@ -20,7 +20,7 @@ func deal_effect(
 ) -> bool:
 	for target in targets:
 		fall(battle, target, user)
-		if target.held_item == &"destiny_knot" and user.effect(&"attract") == null:
+		if target.active_item() == &"destiny_knot" and user.effect(&"attract") == null:
 			var banner := WgBattleEvent.of(&"item", target)
 			banner.what = target.held_item
 			battle.events.append(banner)
