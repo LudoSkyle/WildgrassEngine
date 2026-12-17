@@ -576,6 +576,12 @@ func write_look(
 			interface_folder.path_join("../battlebacks").simplify_path(),
 			".png"
 		],
+		# The dynamic lights' every picture, which no particle names (feature 40).
+		[
+			root.path_join("graphics/particles/dynamic_light"),
+			interface_folder.path_join("../particles/dynamic_light").simplify_path(),
+			".png"
+		],
 	]:
 		if not DirAccess.dir_exists_absolute(copied[0]):
 			continue

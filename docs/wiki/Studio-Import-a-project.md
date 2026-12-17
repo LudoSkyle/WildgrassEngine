@@ -34,6 +34,7 @@ Rules:
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
 | Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them; a WAV Godot cannot read written so it can (Microsoft ADPCM decoded, an extensible header holding PCM or float written plain), another left out and said; a file holding another format than its extension says (an MP3 named `.ogg`) written and named with its own, a copy an earlier import left under the old name removed |
 | Emotions | `res://particles/`, `res://graphics/particles/`, `res://audio/effects/particles/` | `WgParticle` |
+| The dynamic lights' pictures | `res://graphics/particles/dynamic_light/` | PNG, the whole folder ([Light a dark map](Light-a-dark-map)) |
 | Studio's fonts, windowskins, screen pictures | `res://fonts/`, `res://graphics/windowskins/`, `res://graphics/interface/` | TTF, PNG |
 | Configs | `res://config/*.json` | see [What each command writes](#what-each-command-writes) |
 | The events report | `res://maps/events.txt` | text, see [Studio: what runs](Studio-What-runs) |

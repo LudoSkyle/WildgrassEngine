@@ -1,8 +1,8 @@
 # Feature 40 — Dynamic lights: a dark map, lights that follow characters
 
-Status: approved. Piece 1, the engine's service, is built: see
-`docs/spec/lights.md` and the wiki page *Light a dark map*. Piece 2 and
-the sample's scripts are not built yet.
+Status: built. The engine's service and Studio's words and pictures: see
+`docs/spec/lights.md` and the wiki page *Light a dark map*. The sample's
+16 light scripts and 3 flicker scripts are written in the sample project.
 
 The sample project's dark cave (its maps 19 and 21) needs this feature.
 The map goes dark, and lights follow the player, a follower or events. A
@@ -113,49 +113,15 @@ Built; see `docs/spec/lights.md`.
 
 ### Piece 2: Studio
 
-- **Words**, in their own file `studio_light_words.gd`, since
-  `studio_script_context.gd` is full. They are what the sample's scripts
-  call:
-  - `dynamic_light`, for both `dynamic_light` and `<module>::DynamicLight`;
-  - `.start(func(dl))`, `.stop()`, `.stop_delay()` and `.started()`;
-  - `.add(character, kind, animation, zoom, opacity, scale)`;
-  - `.switch_on(n)` and `.switch_off(n)`;
-  - `.light_sprite(n)`, with `.on`, `.update()` and `.scale_to()`;
-  - `.saved(n)`, the game state's entry `n` or null.
-- **The pictures:** the importer copies Studio's
-  `graphics/particles/dynamic_light/` whole into
-  `res://graphics/particles/dynamic_light/`.
-  - It goes in the folders `write_look()` copies (`studio_map_configs.gd`).
-  - The particle importer copies only the pictures a particle names,
-    and no particle names these.
-  - The default kinds name them as `particles/dynamic_light/circle_320`
-    and so on.
+Built; see `docs/spec/lights.md`.
+
 - **The sample's two extra kinds** (3 and 4) are its own Ruby, which the
   import does not read.
   - The sample writes them in its `config/lights.json`, as it writes its
     other configs.
-
-### Then the sample's scripts
-
-- The 16 light scripts and the 3 flicker scripts, in one Sample batch.
-  - The flicker scripts' `@flickering` goes in the script's `memory`.
-- The script `6b1dc0df0455.gd` quotes the game state's field by its
-  reference name. It is rewritten to quote `<module>::` and to call `dynamic_light.saved(14)`.
 
 ## Not here
 
 - Lights that are not on a character (the reference has none).
 - Godot's own `Light2D` (`WgNightLight`) stays as it is; this feature
   does not use it.
-
-## Tests
-
-Studio:
-- each word against the sample's scripts;
-- the pictures copied.
-
-Mutations on all of it.
-
-## Docs
-
-- The Studio wiki's table of words.
