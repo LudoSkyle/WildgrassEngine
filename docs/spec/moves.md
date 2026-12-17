@@ -1234,6 +1234,42 @@ Tests: `tests/battle/stealth_rock_test.gd::test_one_coming_in_loses_an_eighth_ti
 `tests/battle/stealth_rock_test.gd::test_only_one_coming_in_on_their_side_is_hurt_a_trainer_s_too`,
 `tests/battle/stealth_rock_test.gd::test_emergency_exit_brought_to_half_as_it_comes_in_leaves_at_once`
 
+### MOV-156 Sticky Web lays a sticky web on the foes' side, once
+
+As the reference: "A sticky web has been laid out beneath the opposing
+team's feet!" (the player's: "A sticky web spreads out beneath your
+team's feet!"); a second "But it failed!". It reaches the side whatever
+its foes do: Protect, Dig, a doll.
+
+- **Given** the player's Sticky Web, **when** used, **then** the web on
+  the foe's side, none on the player's; a second time, "But it failed!".
+- **Given** a foe in Protect, in Dig or behind a doll, **when** Sticky Web
+  is used, **then** the web is laid.
+
+Tests: `tests/battle/sticky_web_test.gd::test_sticky_web_is_laid_once_on_the_foes_side`,
+`tests/battle/sticky_web_test.gd::test_sticky_web_is_laid_whatever_the_foe_does`
+
+### MOV-157 Sticky Web lowers the Speed of a grounded Pokémon coming in on its side
+
+As the reference: "… was caught in a sticky web!", then its Speed -1,
+lowered by no one: Clear Body keeps it off, Defiant answers it. Not one
+off the ground (a Flying type, Levitate, an Air Balloon; an Iron Ball
+holds it down), nor with Heavy-Duty Boots; Magic Guard keeps no stage.
+
+- **Given** the web on the player's side, **when** a Plainmon switches
+  in, **then** caught, then its Speed -1; the web on the foe's side,
+  **then** nothing; a trainer's next coming in on its side, **then** "The
+  opposing … was caught …!", its Speed -1.
+- **Given** a Flying type, Levitate, an Air Balloon or Heavy-Duty Boots,
+  **then** nothing; a Flying type with an Iron Ball, or Magic Guard, its
+  Speed -1.
+- **Given** Clear Body, **then** caught, then its banner, "… stats were
+  not lowered!"; Defiant, **then** its Speed -1, its Attack +2.
+
+Tests: `tests/battle/sticky_web_test.gd::test_one_coming_in_on_the_ground_is_caught_its_speed_lowered`,
+`tests/battle/sticky_web_test.gd::test_off_the_ground_or_with_heavy_duty_boots_it_is_not_caught`,
+`tests/battle/sticky_web_test.gd::test_clear_body_keeps_its_speed_and_defiant_answers_it`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

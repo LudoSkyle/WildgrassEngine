@@ -176,6 +176,12 @@ damage Rock's factor on the one coming in (`type_factor()` of
 `battle_formulas.gd`) times 1/8. Follow-up as Spikes': nothing removes
 them yet.
 
+Sticky Web is built (MOV-156, MOV-157), as Spikes: a side effect, its
+Speed -1 through `change_stage()` with no launcher. Follow-ups: nothing
+removes the hazards yet (Rapid Spin, Defog, Court Change); Mirror Armor,
+which the reference lets send the drop back to the web's user, is not
+built.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
