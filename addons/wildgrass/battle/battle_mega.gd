@@ -116,8 +116,9 @@ static func evolve(battle: WgBattle, battler: WgBattler) -> void:
 	battler.change_form(form)
 	var data := battler.form_data()
 	if data != null and not data.abilities.is_empty():
+		# Both from its data: `ability` reads none while suppressed.
 		battler.ability = data.abilities[0]
-		battler.own_ability = battler.ability
+		battler.own_ability = data.abilities[0]
 	var event := WgBattleEvent.of(&"form", battler)
 	event.what = &"mega"
 	battle.events.append(event)

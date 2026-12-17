@@ -1408,6 +1408,46 @@ own picture back.
 
 Tests: `tests/battle/tidy_up_test.gd::test_it_takes_every_doll_away_silently_each_picture_back`
 
+### MOV-166 Gastro Acid suppresses its target's ability until it leaves the field
+
+As the reference: each target takes the effect `ability_suppressed`,
+"{pokemon}'s Ability was suppressed!"; while it holds, its ability reads
+none (`ability` of `battler.gd`), so its ability's effect and every
+direct read (Levitate's grounding, Magic Guard's) go without it; its
+Pokémon's own stays. Gone once it leaves the field, its ability back.
+
+- **Given** a foe with Speed Boost, **when** the player's Gastro Acid
+  hits, **then** "The opposing …'s Ability was suppressed!", its ability
+  none, its own Speed Boost, its Speed no longer raised.
+- **Given** the player with Levitate, then with Magic Guard, **when** a
+  faster foe's Gastro Acid hits, **then** it is grounded, it has no
+  ability effect, it is hurt indirectly.
+- **Given** the player suppressed, **when** it leaves and comes back,
+  **then** its Levitate back.
+- **Given** the player suppressed, **when** it Mega Evolves, **then** its
+  ability still none, its Mega one its own; once it left and came back,
+  its Mega ability.
+
+Tests: `tests/battle/gastro_acid_test.gd::test_its_target_s_ability_is_suppressed_with_its_words`,
+`tests/battle/gastro_acid_test.gd::test_every_direct_read_goes_without_it`,
+`tests/battle/gastro_acid_test.gd::test_its_ability_is_back_once_it_left_the_field`,
+`tests/battle/mega_test.gd::test_suppressed_it_mega_evolves_still_without_and_has_its_mega_ability_back_after`
+
+### MOV-167 Gastro Acid does not affect one already suppressed nor an unchangeable ability
+
+As the reference: "It doesn't affect {pokemon}…" on a target already
+suppressed, or holding one of `UNCHANGEABLE` of `battle_abilities.gd`
+(Schooling, Multitype, Stance Change…), or a Dark type for a Prankster's.
+
+- **Given** the foe suppressed, **when** Gastro Acid hits it again,
+  **then** it does not affect it, nothing said of its ability.
+- **Given** a foe with Schooling, **when** Gastro Acid is used, **then**
+  it does not affect it, its Schooling kept.
+- **Given** a Prankster's Gastro Acid, **when** it is used on a Dark
+  type, **then** it does not affect it.
+
+Tests: `tests/battle/gastro_acid_test.gd::test_not_on_one_already_suppressed_nor_on_an_unchangeable_ability`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

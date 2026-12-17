@@ -41,7 +41,13 @@ var held_item: StringName = &""
 ## for good (the player's Thief on a wild one, Pluck) or gave it one (the
 ## player's Thief).
 var kept_item: StringName = &""
-var ability: StringName = &""
+## Its ability in battle: none while suppressed (Gastro Acid), as the
+## reference's `battle_ability_db_symbol`, so that every read, its effect's
+## (`ability_of()`) and the direct ones (Levitate's, Magic Guard's), goes
+## without it. Its Pokémon's is `own_ability`.
+var ability: StringName = &"":
+	get:
+		return &"" if effect(&"ability_suppressed") != null else ability
 ## The ability it has back as it leaves the field: its Pokémon's, its Mega
 ## form's once Mega Evolved (step 11).
 var own_ability: StringName = &""

@@ -7,6 +7,31 @@ const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_brea
 
 ## The abilities that ignore those that can be ignored.
 const BREAKERS: Array[StringName] = [&"mold_breaker", &"teravolt", &"turboblaze"]
+## The abilities no move takes away nor suppresses (Gastro Acid), as the
+## reference's.
+const UNCHANGEABLE: Array[StringName] = [
+	&"as_one",
+	&"battle_bond",
+	&"comatose",
+	&"commander",
+	&"disguise",
+	&"gulp_missile",
+	&"hadron_engine",
+	&"hunger_switch",
+	&"ice_face",
+	&"imposter",
+	&"multitype",
+	&"orichalcum_pulse",
+	&"power_construct",
+	&"protosynthesis",
+	&"quark_drive",
+	&"rks_system",
+	&"schooling",
+	&"shields_down",
+	&"stance_change",
+	&"zen_mode",
+	&"zero_to_hero",
+]
 
 
 ## True if `launcher` ignores the ability asking (Thick Fat, Clear Body…):
