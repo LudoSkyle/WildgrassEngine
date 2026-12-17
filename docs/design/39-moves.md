@@ -182,6 +182,13 @@ removes the hazards yet (Rapid Spin, Defog, Court Change); Mirror Armor,
 which the reference lets send the drop back to the web's user, is not
 built.
 
+Rapid Spin is built (MOV-158, MOV-159): what an effect's
+`rapid_spin_affected()` says it takes leave of, at once through
+`remove_effect()` of `battle_statuses.gd`, which says its words
+(`on_delete`): each hazard knows its side for them, and a Poison type
+takes Toxic Spikes away the same way. Defog, Court Change and Tidy Up
+come next, one each.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

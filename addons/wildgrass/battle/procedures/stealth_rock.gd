@@ -12,6 +12,6 @@ func proceed(battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[W
 	if _BattleStatuses.side_effect(battle, side, &"stealth_rock") != null:
 		battle.say("wg.battle.failed")
 		return false
-	_BattleStatuses.add_side_effect(battle, side, _StealthRock.new())
+	_BattleStatuses.add_side_effect(battle, side, _StealthRock.new(side))
 	battle.say("wg.battle.stealth_rock" + ("" if side == 0 else ".foe"))
 	return true

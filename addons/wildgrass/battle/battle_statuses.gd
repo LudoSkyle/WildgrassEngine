@@ -158,6 +158,13 @@ static func add_side_effect(battle: WgBattle, side: int, added: WgBattleEffect) 
 	battle.side_effects[side].append(added)
 
 
+## Takes `removed` out of `effects` (a side's, a battler's) at once, its
+## words said (`on_delete`): Rapid Spin, a Poison type on Toxic Spikes.
+static func remove_effect(battle: WgBattle, effects: Array, removed: WgBattleEffect) -> void:
+	effects.erase(removed)
+	removed.on_delete(battle)
+
+
 ## Confusion, with its words; or a flinch, only before the target acts.
 static func _give_effect(battle: WgBattle, target: WgBattler, status: StringName) -> bool:
 	if status == &"confusion":

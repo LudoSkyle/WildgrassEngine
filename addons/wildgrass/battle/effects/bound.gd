@@ -23,6 +23,10 @@ func _init(by: WgBattler, used: WgMove, turns: int) -> void:
 	counter = turns
 
 
+func rapid_spin_affected() -> bool:
+	return true
+
+
 func is_dead() -> bool:
 	return super() or user == null or not user.on_field() or not user.is_alive()
 

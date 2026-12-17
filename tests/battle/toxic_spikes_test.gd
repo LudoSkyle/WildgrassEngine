@@ -49,7 +49,7 @@ func _turn(battle: WgBattle) -> Array[String]:
 
 ## `layers` of poison spikes on `side`.
 static func _lay(battle: WgBattle, side: int, layers := 1) -> ToxicSpikes:
-	var spikes := ToxicSpikes.new()
+	var spikes := ToxicSpikes.new(side)
 	spikes.layers = layers
 	battle.side_effects[side].append(spikes)
 	return spikes

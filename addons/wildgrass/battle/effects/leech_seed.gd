@@ -44,6 +44,10 @@ func drainer(battle: WgBattle) -> WgBattler:
 	return battle.active(side, position)
 
 
+func rapid_spin_affected() -> bool:
+	return true
+
+
 func on_end_turn_event(battle: WgBattle) -> void:
 	var by := drainer(battle)
 	if by == null or not by.is_alive() or not holder.is_alive():

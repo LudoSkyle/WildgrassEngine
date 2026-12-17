@@ -11,9 +11,22 @@ const MOST := 3
 ## Its layers, 1 to `MOST`.
 var layers := 1
 
+## Its side: 0 the player's, 1 the foe's.
+var side := 0
 
-func _init() -> void:
+
+func _init(on_side := 0) -> void:
 	name = &"spikes"
+	side = on_side
+
+
+func rapid_spin_affected() -> bool:
+	return true
+
+
+## Taken away: its words.
+func on_delete(battle: WgBattle) -> void:
+	battle.say("wg.battle.spikes.gone" + ("" if side == 0 else ".foe"))
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:

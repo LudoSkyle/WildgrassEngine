@@ -11,9 +11,22 @@ const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.
 ## The type of its stones.
 const TYPE := &"rock"
 
+## Its side: 0 the player's, 1 the foe's.
+var side := 0
 
-func _init() -> void:
+
+func _init(on_side := 0) -> void:
 	name = &"stealth_rock"
+	side = on_side
+
+
+func rapid_spin_affected() -> bool:
+	return true
+
+
+## Taken away: its words.
+func on_delete(battle: WgBattle) -> void:
+	battle.say("wg.battle.stealth_rock.gone" + ("" if side == 0 else ".foe"))
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:

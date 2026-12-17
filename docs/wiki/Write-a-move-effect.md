@@ -202,6 +202,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `toxic_spike` | lays a layer of poison spikes on the foes' side |
 | `stealth_rock` | lays pointed stones on the foes' side |
 | `sticky_web` | lays a sticky web on the foes' side |
+| `rapid_spin` | damage, then frees its user from a bind and Leech Seed, and takes the hazards off its side |
 
 The numbers in the table are fields of the `battle` config (see [Tune battles](Tune-battles)).
 
