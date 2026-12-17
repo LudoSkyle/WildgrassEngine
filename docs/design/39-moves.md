@@ -147,12 +147,15 @@ Eject Button holders uses both buttons up, but only the first holder
 leaves: `_switch_as_asked()` of `battle.gd` drops the other requests
 once it waits for the player's choice. Its fix grows `battle.gd`.
 
-Emergency Exit and Wimp Out are built (RCT-076 to RCT-079), one effect:
+Emergency Exit and Wimp Out are built (RCT-076 to RCT-081), one effect:
 marked by a move's blows, asked in `on_post_action_event` so that a
 multi-hit move counts as one and a wild holder's flight ends the battle
 after the action; U-turn asks its targets' `leaves_after_action()`
-(MOV-149). Follow-up: damage that is no move's (weather, poison) does
-not count yet; `battle.hurt()` asks no effect.
+(MOV-149). Damage that is no move's reaches it through `on_post_hurt`,
+which `battle.hurt()` asks: in an action, it waits for the action's end;
+else it asks at once, and `battle.gd` plays the switch requests made at
+the end of the turn with the fainted's replacements, and those made as
+one comes in once it is in.
 
 Spikes is built (MOV-150, MOV-151), as the reference's: a side effect
 for the battle, its layers hurting a grounded Pokémon in `on_switch_event`.
@@ -160,8 +163,8 @@ A Pokémon knocked out as it comes in ends the battle when it is the last,
 and a trainer's next comes at once (BTL-141), through `enter()` of
 `battle_field.gd` and `send_next()` of `battle_trainer.gd`. Follow-ups:
 nothing removes the spikes yet (Rapid Spin, Defog); Toxic Spikes,
-Stealth Rock and Sticky Web come one each, after `battle.hurt()` asks
-the effects (Emergency Exit's follow-up above).
+Stealth Rock and Sticky Web come one each, Emergency Exit asked by
+their damage as by Spikes' (RCT-081).
 
 ## Later batches
 

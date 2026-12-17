@@ -428,9 +428,7 @@ come is lost. The blows of one move count together, the ability asked
 after the last. Once in a battle. Not when it has no one to come or
 rampages.
 
-Damage that is no move's (weather, poison) does not count yet: the
-engine asks the ability after a move's blows only, where the main games
-count any damage.
+Damage that is no move's counts too (RCT-080, RCT-081).
 
 - **Given** a trainer's holder just above half its HP, **when** Tackle
   brings it to half or less, **then** its HP, its banner, another of the
@@ -443,7 +441,8 @@ count any damage.
   is brought to half, **then** nothing.
 - **Given** the holder knocked out by Double Kick's second blow after a
   first leaving it above half, **when** it comes back at half, **then**
-  nothing.
+  nothing; **when** it comes back whole, **then** brought to half by
+  the next turn's Double Kick, it leaves.
 - **Given** the holder back on the field after leaving, **when** it is
   brought to half again, **then** nothing.
 
@@ -452,7 +451,8 @@ Tests: `tests/battle/emergency_exit_test.gd::test_a_trainer_s_holder_brought_to_
 `tests/battle/emergency_exit_test.gd::test_a_multi_hit_move_counts_its_blows_together_asked_after_the_last`,
 `tests/battle/emergency_exit_test.gd::test_no_one_to_come_or_a_rampage_keeps_it_in`,
 `tests/battle/emergency_exit_test.gd::test_once_in_a_battle`,
-`tests/battle/emergency_exit_test.gd::test_knocked_out_by_a_later_blow_brought_back_at_half_it_stays`
+`tests/battle/emergency_exit_test.gd::test_knocked_out_by_a_later_blow_brought_back_at_half_it_stays`,
+`tests/battle/emergency_exit_test.gd::test_knocked_out_by_a_later_blow_brought_back_whole_it_leaves_once_brought_to_half`
 
 ### RCT-077 Emergency Exit's wild holder flees, the battle over; the player's own too
 
@@ -512,6 +512,66 @@ so any blow leaving the holder at half or less makes it leave;
 Poképédia (Emergency Exit: not when already below half) and
 pokemon.fandom.com (Emergency Exit, Wimp Out: when its HP "becomes" half
 or less) say it takes the fall.
+
+### RCT-080 Damage that is no move's brings Emergency Exit's holder to half too
+
+As the reference: the weather, a status, Black Sludge, its own recoil,
+its doll's cost, confusion. In the middle of an action (its own recoil,
+its doll), once the action is over; at the end of the turn, once all of
+its effects are done, its trainer choosing who comes with the fainted's
+replacements, the turn not played again; a wild holder flees. Not from
+half or less, nor out of reach (RCT-078, RCT-079).
+
+- **Given** a trainer's holder poisoned just above half, **when** the
+  poison brings it to half, **then** its banner after the poison's
+  words, another of the trainer's comes, the battle goes on.
+- **Given** the player's holder, **when** the same, **then** the poison's
+  words once, the player asked who comes, then asked for the next turn's
+  choice, the turn's count unchanged.
+- **Given** a wild holder, **when** the same, **then** it flees,
+  `foe_fled`.
+- **Given** a poisoned holder at half, or in Dig (a wild battle: it
+  does not flee), **when** the poison hurts it, **then** nothing.
+- **Given** a trainer's holder of 3 HP at 2, poisoned, in a sandstorm,
+  **when** the poison brings it to half and the sandstorm knocks it out,
+  **then** its banner, it faints, one other of the trainer's comes.
+- **Given** the holder's Double Kick on Rough Skin, **when** the first
+  blow's Rough Skin brings it to half, **then** its banner after "Hit 2
+  times!".
+- **Given** Black Sludge on a holder that is not Poison type, **when** it
+  brings it to half, **then** it leaves.
+- **Given** Double-Edge's recoil or Substitute's doll, **when** it brings
+  the holder to half, **then** its banner after its move, it leaves.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_a_trainer_s_holder_brought_to_half_by_poison_leaves_at_the_end_of_the_turn`,
+`tests/battle/emergency_exit_test.gd::test_the_player_s_holder_leaving_at_the_end_of_the_turn_plays_it_once`,
+`tests/battle/emergency_exit_test.gd::test_a_wild_holder_brought_to_half_by_poison_flees`,
+`tests/battle/emergency_exit_test.gd::test_poison_from_half_or_out_of_reach_keeps_it_in`,
+`tests/battle/emergency_exit_test.gd::test_black_sludge_after_the_abilities_makes_it_leave_too`,
+`tests/battle/emergency_exit_test.gd::test_its_own_recoil_or_doll_makes_it_leave_after_its_move`,
+`tests/battle/emergency_exit_test.gd::test_poison_then_a_sandstorm_knocking_it_out_brings_one_other`,
+`tests/battle/emergency_exit_test.gd::test_rough_skin_s_damage_on_it_waits_for_its_move_s_last_blow`
+
+### RCT-081 Spikes bringing Emergency Exit's holder to half as it comes in make it leave at once
+
+As the reference: its banner as it comes in, then it leaves, its trainer
+choosing who comes; a turn still being played goes on after.
+
+- **Given** the player switching to a holder just above half on three
+  layers of Spikes, **when** it comes in, **then** its banner, the player
+  asked who comes; another such holder chosen, its banner, the player
+  asked again before the foe's move; then the foe's move used.
+- **Given** the same holder coming in for a fainted one, **when** it
+  comes in, **then** its banner, the player asked again, the turn not
+  played again, then asked for the next turn's choice.
+- **Given** a trainer's two holders on Spikes after its first is knocked
+  out, **when** they come in, **then** both banners, one of them on the
+  field, the battle going on; **when** the player, asked to switch
+  before they come, says no, **then** the same at once.
+
+Tests: `tests/battle/emergency_exit_test.gd::test_spikes_bringing_it_to_half_as_it_comes_in_make_it_leave_at_once`,
+`tests/battle/emergency_exit_test.gd::test_a_trainer_s_holder_coming_in_on_spikes_leaves_and_another_comes`,
+`tests/battle/emergency_exit_test.gd::test_a_trainer_s_holder_coming_in_on_spikes_as_the_player_says_no_leaves_at_once`
 
 ### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
 

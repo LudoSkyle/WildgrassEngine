@@ -257,6 +257,7 @@ static func answer(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
 	if next != null:
 		battle._switch(battle.active(0), next)
 	send_next(battle, battle.active(1), coming)
+	battle._switch_as_asked()
 	battle._check_over()
 	return battle._take_events()
 

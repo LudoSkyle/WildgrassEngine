@@ -146,9 +146,11 @@ var _struggle: WgMove
 ## Pokémon out; null at the end of a turn.
 var _acting: WgBattler
 ## The player's Pokémon leaving in the middle of a turn (U-turn), and the
-## actions left: the turn goes on once the player has chosen who comes.
+## actions left: the turn goes on once the player has chosen who comes;
+## not once the turn is over (`_mid_turn` false: Emergency Exit).
 var _leaving: WgBattler
 var _rest: Array[Dictionary] = []
+var _mid_turn := false
 ## The move being played reaches more than one Pokémon (step 8).
 var _spread := false
 
@@ -384,6 +386,7 @@ func play_turn() -> Array[WgBattleEvent]:
 	if is_over() or _leaving != null or offered != null or not has_chosen():
 		return _take_events()
 	turn += 1
+	_mid_turn = true
 	for battler in fighting():
 		battler.last_battle_turn = turn
 		battler.acted = false
@@ -459,15 +462,17 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	if _leaving != null:
 		_leaving = null
 		_switch(gone, next)
-		var rest := _rest
-		_rest = []
-		_play_actions(rest)
+		if not _switch_as_asked() and _mid_turn:
+			var rest := _rest
+			_rest = []
+			_play_actions(rest)
 		return _take_events()
 	var position := gone.position
 	gone.position = -1
 	_send_out(next, position)
 	_BattleGo.say_go(self, [next])
 	_BattleField.enter(self, gone, next)
+	_switch_as_asked()
 	if _fainted_own() == null:
 		_BattleShift.center(self)
 	return _take_events()
@@ -514,7 +519,8 @@ func scripted(moment: StringName, values := []) -> void:
 ## Swipe on a Pokémon at 1 HP); it may faint.
 ## `hit`: a move's, by its effectiveness (the event's `what`). `said`
 ## comes between the HP and a faint, as the reference's (a critical hit's
-## words). The HP lost.
+## words). Not a move's blow (no `hit`), its effects are told if it stands
+## (`on_post_hurt`). The HP lost.
 func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent] = []) -> int:
 	if not battler.is_alive():
 		return 0
@@ -528,6 +534,9 @@ func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent
 	events.append_array(said)
 	if battler.hp == 0:
 		_faint(battler)
+	elif hit.is_empty():
+		for effect in each_effects([battler]):
+			effect.on_post_hurt(self, battler, lost)
 	return lost
 
 
@@ -797,7 +806,12 @@ func _end_turn() -> void:
 				offered = next
 			elif next != null:
 				_BattleTrainer.send_next(self, gone, next)
-	_BattleShift.end_turn(self, _fainted_own() != null)
+	# Who is to leave (Emergency Exit), but not if fainted since.
+	var standing := func(asked: Dictionary) -> bool: return (asked["who"] as WgBattler).is_alive()
+	switch_requests.assign(switch_requests.filter(standing))
+	_switch_as_asked()
+	_mid_turn = false
+	_BattleShift.end_turn(self, _fainted_own() != null or _leaving != null)
 	_check_over()
 
 
