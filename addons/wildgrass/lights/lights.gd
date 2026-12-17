@@ -90,6 +90,7 @@ func stop() -> void:
 	_started = false
 	_shown = false
 	_waiting = false
+	_then = Callable()
 	_stopping = false
 
 

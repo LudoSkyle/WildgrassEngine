@@ -186,6 +186,7 @@ reload, not of a crossing, then calls `then`, which adds them;
 there. Meanwhile the lights already shown hold still. At each warp's end
 the lights take a tick, as the reference's. `start()` clears what was
 running; `stop()` clears the lights and the dark, and a start waiting.
+The function is let go once called or stopped.
 
 - **Given** a start waiting, **when** the player crosses to a neighbour
   map, **then** nothing starts; **when** a warp ends, **then** the lights
@@ -195,7 +196,8 @@ running; `stop()` clears the lights and the dark, and a start waiting.
 
 Tests: `tests/lights/lights_test.gd::test_start_after_warp_starts_at_the_end_of_a_warp_not_of_a_crossing`,
 `tests/lights/lights_test.gd::test_stop_after_warp_holds_the_lights_then_stops_them_at_the_warp_s_end`,
-`tests/lights/lights_test.gd::test_stop_clears_the_lights_and_the_dark_and_start_clears_what_ran`
+`tests/lights/lights_test.gd::test_stop_clears_the_lights_and_the_dark_and_start_clears_what_ran`,
+`tests/lights/lights_test.gd::test_a_start_after_a_warp_lets_go_of_its_function_once_called_or_stopped`
 
 ### LGT-013 The lights are saved as they were added
 

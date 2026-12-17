@@ -368,6 +368,25 @@ func test_stop_clears_the_lights_and_the_dark_and_start_clears_what_ran() -> voi
 	assert_bool(_lights.is_shown()).is_false()
 
 
+func test_a_start_after_a_warp_lets_go_of_its_function_once_called_or_stopped() -> void:
+	var kept := _start_holding()
+	# Asked as a bool: an assertion on the object would hold it.
+	assert_bool(kept.get_ref() != null).is_true()
+	_warp()
+	assert_object(kept.get_ref()).is_null()
+	kept = _start_holding()
+	_lights.stop()
+	assert_object(kept.get_ref()).is_null()
+
+
+## Starts the lights after a warp with a function holding an object; that
+## object, held weakly.
+func _start_holding() -> WeakRef:
+	var held := RefCounted.new()
+	_lights.start_after_warp((func(_held: RefCounted) -> void: pass).bind(held))
+	return weakref(held)
+
+
 func test_the_save_part_starts_again_the_lights_as_they_were_added() -> void:
 	_lights.start()
 	_lights.add(0, 1, 1, 5, 7)
