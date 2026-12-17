@@ -288,7 +288,8 @@ static func start(battle: WgBattle) -> void:
 ## and item. Then `who`, gone, has its own ability (`own_ability`) and its form's
 ## types back (a traced ability, Protean's type: step 6e'''b), once its
 ## own effects acted (a traced Regenerator heals it); not once the battle
-## is over. Last, as after an action, every effect on the field is told
+## is over. `with` knocked out as it comes in (Spikes): the battle may be
+## over, its experience given. Last, as after an action, every effect on the field is told
 ## (`on_post_action_event`: a White Herb after an Intimidate, step 6fc),
 ## the battlers in their order on the field: nothing drawn, so a battle's
 ## draws are the same as before.
@@ -302,6 +303,8 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 		if not with.is_alive() and (effect == with.ability_effect or effect == with.item_effect):
 			continue
 		effect.on_switch_event(battle, who, with)
+	if not with.is_alive():
+		battle._check_over()
 	if who != null and who != with:
 		who.ability = who.own_ability
 		var form := who.form_data()

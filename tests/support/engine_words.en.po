@@ -2811,6 +2811,12 @@ msgstr "Your team is no longer protected by mist!"
 msgid "wg.battle.mist.ended.foe"
 msgstr "The opposing team is no longer protected by mist!"
 
+msgid "wg.battle.spikes"
+msgstr "Spikes were scattered all around your team’s feet!"
+
+msgid "wg.battle.spikes.foe"
+msgstr "Spikes were scattered all around the opposing team’s feet!"
+
 msgid "wg.battle.ball.shake_0"
 msgstr "Oh no! The Pokémon broke free!"
 
@@ -3284,6 +3290,15 @@ msgstr "The wild {pokemon} was hurt!"
 
 msgid "wg.battle.rough_skin.foe"
 msgstr "The opposing {pokemon} was hurt!"
+
+msgid "wg.battle.spikes.hurt"
+msgstr "{pokemon} is hurt by the spikes!"
+
+msgid "wg.battle.spikes.hurt.wild"
+msgstr "The wild {pokemon} is hurt by the spikes!"
+
+msgid "wg.battle.spikes.hurt.foe"
+msgstr "The opposing {pokemon} is hurt by the spikes!"
 
 msgid "wg.battle.rocky_helmet"
 msgstr "{pokemon} was hurt by the Rocky Helmet!"

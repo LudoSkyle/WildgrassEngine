@@ -1107,6 +1107,48 @@ the earlier half with no generation).
 Tests: `tests/battle/procedure_weather_test.gd::test_the_weather_ends_then_the_terrain_the_field_s_the_sides_the_battlers_as_the_reference`,
 `tests/battle/procedure_sides_test.gd::test_the_field_s_effects_end_before_the_sides_as_the_reference_s`
 
+### MOV-150 Spikes lay a layer of spikes on the foes' side, three at most
+
+As the reference: "Spikes were scattered all around the opposing team's
+feet!" (the player's: "your team's"); a fourth "But it failed!". It
+reaches the side whatever its foes do: Protect, Dig, a doll.
+
+- **Given** the player's Spikes, **when** used three times, **then** three
+  layers on the foe's side, none on the player's; a fourth time, "But it
+  failed!".
+- **Given** a foe in Protect, in Dig or behind a doll, **when** Spikes is
+  used, **then** the layer is laid.
+
+Tests: `tests/battle/spikes_test.gd::test_spikes_lay_up_to_three_layers_on_the_foes_side`,
+`tests/battle/spikes_test.gd::test_spikes_are_laid_whatever_the_foe_does`
+
+### MOV-151 Spikes hurt a grounded Pokémon coming in on their side: 1/8, 1/6, 1/4
+
+As the reference: of its max HP by one, two or three layers, at least 1;
+"… is hurt by the spikes!" after its HP. Not one off the ground (a
+Flying type, Levitate, an Air Balloon; an Iron Ball holds it down), nor
+with Magic Guard or Heavy-Duty Boots. Before its ability: knocked out,
+its Intimidate scares none.
+
+- **Given** one, two, three layers on the player's side, **when** a
+  Plainmon switches in, **then** it loses 1/8, 1/6, 1/4 of its HP; with 5
+  max HP, 1.
+- **Given** spikes on the foe's side, **when** the player's switches in,
+  **then** nothing.
+- **Given** a Flying type, Levitate, an Air Balloon, Magic Guard or
+  Heavy-Duty Boots, **then** nothing; a Flying type with an Iron Ball,
+  hurt.
+- **Given** Intimidate, **when** it comes in, **then** the spikes first;
+  knocked out by them, no Intimidate.
+- **Given** a double, **when** both foes are replaced, **then** each is
+  hurt.
+
+Tests: `tests/battle/spikes_test.gd::test_one_coming_in_loses_an_eighth_a_sixth_a_quarter_at_least_one`,
+`tests/battle/spikes_test.gd::test_only_one_coming_in_on_their_side_is_hurt`,
+`tests/battle/spikes_test.gd::test_one_off_the_ground_magic_guard_or_heavy_duty_boots_is_not_hurt`,
+`tests/battle/spikes_test.gd::test_spikes_hurt_before_intimidate_and_one_knocked_out_scares_none`,
+`tests/battle/spikes_test.gd::test_each_coming_in_is_hurt_in_a_double`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once
