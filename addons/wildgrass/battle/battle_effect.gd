@@ -250,6 +250,12 @@ func rapid_spin_affected() -> bool:
 	return false
 
 
+## Court Change took it to `to`'s side (0 the player's, 1 the foe's): one
+## that knows its side takes the new one (its words, whom it guards).
+func on_side_swap(_to: int) -> void:
+	pass
+
+
 ## The end of turn's event of this effect (poison's damage…).
 func on_end_turn_event(_battle: WgBattle) -> void:
 	pass

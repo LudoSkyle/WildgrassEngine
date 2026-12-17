@@ -123,6 +123,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.spikes.hurt": "100019:854",
 	"wg.battle.stealth_rock.hurt": "100019:857",
 	"wg.battle.sticky_web.caught": "100019:1222",
+	"wg.battle.court_change": "100059:1970",
 	"wg.battle.cannot_use": "100019:911",
 	"wg.battle.disabled": "100019:592",
 	"wg.battle.is_disabled": "100019:595",

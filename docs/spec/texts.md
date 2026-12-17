@@ -974,6 +974,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.spikes.hurt` | {pokemon} is hurt by the spikes! | `100019:854` |
 | `wg.battle.stealth_rock.hurt` | Pointed stones dug into {pokemon}! | `100019:857` |
 | `wg.battle.sticky_web.caught` | {pokemon} was caught in a sticky web! | `100019:1222` |
+| `wg.battle.court_change` | {pokemon} swapped the battle effects affecting each side of the field! | `100059:1970` |
 | `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
 | `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body, Disable) | `100019:592` |
 | `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |

@@ -85,6 +85,7 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `on_end_turn_event(battle)` | at the end of each turn | |
 | `on_delete(battle)` | once the effect has ended, or once taken away (Rapid Spin, Defog) | |
 | `rapid_spin_affected()` | Rapid Spin or Defog lands: does it take this away (a bind, Leech Seed, a hazard)? | true |
+| `on_side_swap(to)` | Court Change took this side's effect to the other side (`to`) | |
 | `forced_choice(battle)` | the holder's action, chosen by no one (a recharge) | a `WgBattleChoice`, or null |
 | `on_move_disabled_check(battle, user, move)` | the move is offered (Choice items, Disable) | events saying why not; `[]`: allowed |
 | `on_speed_bypass_check(battle, user, move)` | the turn's order is drawn (Quick Claw) | events said if it goes first; `[]`: no |
