@@ -1,8 +1,8 @@
 # Feature 40 — Dynamic lights: a dark map, lights that follow characters
 
-Status: approved. Piece 1, the engine's service, and Piece 2, Studio's
-words and pictures, are built: see `docs/spec/lights.md` and the wiki page
-*Light a dark map*. The sample's scripts are not written yet.
+Status: built. The engine's service and Studio's words and pictures: see
+`docs/spec/lights.md` and the wiki page *Light a dark map*. The sample's
+16 light scripts and 3 flicker scripts are written in the sample project.
 
 The sample project's dark cave (its maps 19 and 21) needs this feature.
 The map goes dark, and lights follow the player, a follower or events. A
@@ -119,13 +119,6 @@ Built; see `docs/spec/lights.md`.
   import does not read.
   - The sample writes them in its `config/lights.json`, as it writes its
     other configs.
-
-### Then the sample's scripts
-
-- The 16 light scripts and the 3 flicker scripts, in one Sample batch.
-  - The flicker scripts' `@flickering` goes in the script's `memory`.
-- The script `6b1dc0df0455.gd` quotes the game state's field by its
-  reference name. It is rewritten to quote `<module>::` and to call `dynamic_light.saved(14)`.
 
 ## Not here
 
