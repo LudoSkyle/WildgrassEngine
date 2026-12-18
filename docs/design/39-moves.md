@@ -142,10 +142,10 @@ with Red Card. U-turn's user stays when its target leaves by it, as the
 main games (MOV-147); Dragon Tail drags out no one already leaving
 (MOV-148).
 
-Follow-up: in a double battle, a spread move hitting two of the player's
-Eject Button holders uses both buttons up, but only the first holder
-leaves: `_switch_as_asked()` of `battle.gd` drops the other requests
-once it waits for the player's choice. Its fix grows `battle.gd`.
+In a double battle, a spread move hitting two of the player's Eject
+Button holders makes both leave, as the reference's: `_switch_as_asked()`
+of `battle.gd` keeps the requests left while it waits for the player's
+choice, and plays them once it is made (HLD-057).
 
 Emergency Exit and Wimp Out are built (RCT-076 to RCT-081), one effect:
 marked by a move's blows, asked in `on_post_action_event` so that a

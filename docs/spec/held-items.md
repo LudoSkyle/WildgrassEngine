@@ -687,7 +687,8 @@ battle too; once the action is over, the holder leaves, the player asked
 who comes, a trainer's choosing as for U-turn; its own move this turn,
 still to come, is lost. No words of its own. Not on a holder the blow
 knocked out, nor for a status move. A holder knocked out by a later hit
-of the same move is replaced once.
+of the same move is replaced once. In a double, two of the player's
+holders hit by one move both leave, the player asked for each in turn.
 
 - **Given** the player's slower holder, **when** a wild foe's Tackle hits
   it, **then** its HP, its banner, the player asked who comes; once
@@ -699,11 +700,15 @@ of the same move is replaced once.
   nothing; **given** Growl, **then** nothing.
 - **Given** Double Kick, **when** its second hit knocks the holder out,
   **then** one banner, the player asked once.
+- **Given** a double, the player's two holders, **when** a foe's move on
+  both hits them, **then** two banners; the player asked who comes in the
+  first's place, then in the second's.
 
 Tests: `tests/battle/eject_button_test.gd::test_the_player_s_holder_hit_leaves_the_player_choosing_its_move_lost`,
 `tests/battle/eject_button_test.gd::test_a_trainer_s_holder_hit_leaves_its_trainer_choosing_its_move_lost`,
 `tests/battle/eject_button_test.gd::test_not_a_status_move_nor_a_holder_knocked_out`,
-`tests/battle/eject_button_test.gd::test_a_holder_knocked_out_by_a_later_hit_is_replaced_once`
+`tests/battle/eject_button_test.gd::test_a_holder_knocked_out_by_a_later_hit_is_replaced_once`,
+`tests/battle/eject_button_test.gd::test_in_a_double_both_of_the_player_s_holders_hit_by_one_move_leave_in_turn`
 
 ### HLD-058 Eject Button stays held when its holder has no one to come or rampages; Sheer Force keeps it off
 
