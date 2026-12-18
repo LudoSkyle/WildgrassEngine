@@ -781,6 +781,44 @@ Tests: `tests/battle/pay_day_test.gd::test_each_use_scatters_its_user_s_level_ti
 `tests/battle/pay_day_test.gd::test_a_foe_s_or_an_ally_trainer_s_pay_day_scatters_none_and_says_nothing`,
 `tests/battle/pay_day_test.gd::test_a_blow_a_doll_took_scatters_none`
 
+### MOV-174 Happy Hour doubles the money won till the battle ends
+
+As the reference: whoever uses it, the player's Pokémon or a foe, "Everyone
+is caught up in the happy atmosphere!", and Happy Hour stays on the field
+till the battle ends. A trainer's money won, with Pay Day's coins
+(TRN-012), is then doubled, twice again with a prize item (TRN-013). The
+coins picked up after a wild battle (TRN-086) are not, as the reference.
+
+- **Given** the player's Pokémon using Happy Hour, **when** it beats a
+  trainer of money 20 whose last Pokémon is level 7, **then** the player
+  gets 280; 560 with an Amulet Coin.
+- **Given** a foe's Happy Hour, **when** the player beats it, **then** the
+  money is doubled too.
+- **Given** 50 coins scattered and Happy Hour on, **when** the wild foe is
+  knocked out, **then** "Red picked up $50!"; $100 with an Amulet Coin.
+- **Given** Magic Room on the field and not Happy Hour, **when** a trainer
+  is beaten, **then** the money is not doubled.
+
+Tests: `tests/battle/happy_hour_test.gd::test_it_comes_on_the_field_with_its_words_till_the_battle_ends`,
+`tests/battle/happy_hour_test.gd::test_a_trainer_s_money_is_doubled_and_doubled_again_by_an_amulet_coin`,
+`tests/battle/happy_hour_test.gd::test_pay_day_s_coins_are_doubled_with_a_trainer_s_money`,
+`tests/battle/happy_hour_test.gd::test_the_coins_picked_up_after_a_wild_battle_are_not_doubled_as_the_reference`,
+`tests/battle/happy_hour_test.gd::test_the_foe_s_use_doubles_it_too`,
+`tests/battle/happy_hour_test.gd::test_without_it_the_money_is_not_doubled`,
+`tests/battle/happy_hour_test.gd::test_another_field_effect_neither_doubles_it_nor_holds_it_back`
+
+### MOV-175 Happy Hour used while it is on does nothing more
+
+As close to the reference as the engine goes: the reference says
+nothing at all, the engine says its use before any move's procedure, so
+"… used Happy Hour!" and then nothing; the move does not go through and
+the money is doubled once.
+
+- **Given** Happy Hour on, **when** it is used again, **then** "… used
+  Happy Hour!" only.
+
+Tests: `tests/battle/happy_hour_test.gd::test_used_again_it_does_nothing_more`
+
 ### MOV-091 Attract makes a target of the other gender fall in love with its user
 
 "{pokemon} fell in love!". "It doesn't affect…" on a target of the same

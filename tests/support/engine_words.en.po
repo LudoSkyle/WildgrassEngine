@@ -3123,6 +3123,9 @@ msgstr "It created a bizarre area in which Pokémon’s held items lose their ef
 msgid "wg.battle.magic_room.ended"
 msgstr "Magic Room wore off, and held items’ effects returned to normal!"
 
+msgid "wg.battle.happy_hour"
+msgstr "Everyone is caught up in the happy atmosphere!"
+
 msgid "wg.battle.fairy_lock"
 msgstr "No one will be able to run away during the next turn!"
 

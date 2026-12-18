@@ -126,7 +126,8 @@ Tests: `tests/battle/trainer_battle_test.gd::test_won_it_is_defeated_says_its_wo
 ### TRN-012 The money won is its money × the level of its Pokémon last on the field
 
 The coins Pay Day scattered (MOV-090) join it before a prize item doubles
-it (TRN-013); a trainer of no money still gives them.
+it (TRN-013), and Happy Hour (MOV-174); a trainer of no money still gives
+them.
 
 - **Given** a trainer of money 20 whose last Pokémon is level 7, **when**
   it is beaten, **then** the player gets 140.
@@ -154,7 +155,7 @@ Tests: `tests/battle/trainer_battle_test.gd::test_a_prize_item_held_by_one_that_
 
 After the experience, "{player} picked up ${money}!", the coins Pay Day
 scattered (MOV-090) going to the bag as the money won. Twice as much if
-a prize item counts (TRN-013). Run from, lost, or roared away: none,
+a prize item counts (TRN-013); Happy Hour does not double them (MOV-174). Run from, lost, or roared away: none,
 unsaid; no coins, nothing said.
 
 - **Given** 100 coins scattered, **when** the wild foe is knocked out,
