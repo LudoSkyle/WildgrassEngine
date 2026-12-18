@@ -132,6 +132,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.is_disabled": "100019:595",
 	"wg.battle.disable_ended": "100019:598",
 	"wg.battle.heal_blocked": "100019:884",
+	"wg.battle.aroma_veil.protected": "100019:1183",
 	"wg.battle.heal_block_ended": "100019:887",
 	"wg.battle.heal_prevented": "100019:890",
 	"wg.battle.heal_move_blocked": "100019:893",

@@ -437,6 +437,13 @@ func _hindrance_moves() -> void:
 		{"effect": &"heal_block", "target": &"adjacent_all_foe", "flags": [&"protectable"]}
 	)
 	_move(
+		&"psychic_noise",
+		&"psychic",
+		WgMove.Category.SPECIAL,
+		75,
+		{"effect": &"psychic_noise", "flags": [&"protectable", &"bypasses_substitute"]}
+	)
+	_move(
 		&"leech_seed",
 		&"grass",
 		status,

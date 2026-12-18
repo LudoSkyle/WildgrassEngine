@@ -692,6 +692,45 @@ Studio has the line.
 Why: Better than the reference: it blocks a foe behind a doll, which the
 main games' Heal Block fails on.
 
+### MOV-176 Psychic Noise's blow puts each target it hurt under Heal Block for 2 turns
+
+As the reference: after its blow, each target it hurt, still able to
+fight, is under Heal Block (MOV-086), "{pokemon} was prevented from
+healing!": its heals give nothing (`can_heal()`, BTL-135) and its moves
+flagged `heal` are refused. It lasts 2 turns counting the one it came, its
+end said. A target under Heal Block already keeps the longer of the two,
+the words said again.
+
+- **Given** the player's Psychic Noise on a foe, **when** it hits,
+  **then** the foe loses HP, "The wild … was prevented from healing!",
+  and at the next turn's end "The wild …'s Heal Block wore off!".
+- **Given** a foe under Heal Block for 4 more turns, **when** Psychic
+  Noise hits it, **then** 4 turns still; for 1, 2.
+- **Given** a foe knocked out by it, **then** nothing more.
+
+Tests: `tests/battle/psychic_noise_test.gd::test_its_blow_then_heal_block_for_two_turns_with_its_words_as_the_main_games`,
+`tests/battle/psychic_noise_test.gd::test_a_longer_heal_block_is_kept_a_shorter_lengthened_its_words_again`,
+`tests/battle/psychic_noise_test.gd::test_a_target_knocked_out_by_it_gets_none`
+
+Why: Better than the reference: its block lasts 3 turns, counted as Heal
+Block's 5. Poképédia (Dissonance Psy, "pendant deux tours") and the
+Pokémon fandom wiki ("For two turns") both say two.
+
+### MOV-177 An Aroma Veil keeps Psychic Noise's Heal Block off, not its blow
+
+As the reference: an Aroma Veil, the target's or an ally's, keeps the
+block off, its banner then "{pokemon} is protected by Aroma Veil!"; the
+blow still hurts. A user that breaks the mold (Mold Breaker) goes past it.
+
+- **Given** two foes, one with Aroma Veil, **when** the player's two
+  Psychic Noises hit each, **then** both lose HP, and for each the banner
+  and "The wild … is protected by Aroma Veil!", no block.
+- **Given** the player's Pokémon with Mold Breaker, **when** its Psychic
+  Noise hits a foe with Aroma Veil, **then** the foe is blocked.
+
+Tests: `tests/battle/psychic_noise_test.gd::test_an_aroma_veil_keeps_it_off_its_holder_and_allies_its_blow_still_hurts`,
+`tests/battle/psychic_noise_test.gd::test_a_mold_breaker_goes_past_an_aroma_veil`
+
 ### MOV-087 Substitute trades a quarter of its user's max HP for a doll that takes the others' blows
 
 Its PP spent and "{pokemon} used Substitute!" said, it fails:

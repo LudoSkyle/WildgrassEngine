@@ -260,6 +260,15 @@ Safeguard, not built, would let an Infiltrator through with its banner,
 as the reference's; Transform and Sky Drop, not built, never go past the
 doll, Infiltrator or not, as the reference's.
 
+Psychic Noise is built (MOV-176, MOV-177). As the reference, its
+procedure is `basic`'s, then Heal Block's effect on each target it hurt,
+so its heals go through `can_heal()` as Heal Block's; Aroma Veil keeps
+it off in the procedure, not as an immunity, the blow still landing. Its
+block lasts 2 turns counting the one it came, Heal Block's count, as the
+main games, not the reference's 3. One under Heal Block already keeps
+the longer, as the reference's two blocks side by side, its end said
+once.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
