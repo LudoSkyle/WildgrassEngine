@@ -12,7 +12,7 @@ const _LeechSeed := preload("res://addons/wildgrass/battle/effects/leech_seed.gd
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	if target.has_type(&"grass") or target.effect(&"leech_seed") != null:
 		return true
-	if _Substitute.meets(user, target, move) and user.ability != &"infiltrator":
+	if _Substitute.meets(user, target, move):
 		return true
 	return super(battle, user, target, move)
 

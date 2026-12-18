@@ -738,3 +738,46 @@ As the reference: Thief takes it, as any held item.
   Thief hits, **then** the item is stolen, its words said.
 
 Tests: `tests/battle/klutz_test.gd::test_it_still_holds_it_thief_takes_it`
+
+## Infiltrator
+
+### ABL-070 Infiltrator goes past a doll with any of its holder's moves
+
+The doll's test (BTL-136) does not meet a move of a Pokémon with
+Infiltrator: its blow hurts the Pokémon behind the doll, and its status,
+confusion, stat changes, Yawn, Leech Seed and Heal Block reach it, an added
+effect too, with no doll's words.
+
+- **Given** the player's Pokémon behind a doll, **when** a foe with
+  Infiltrator uses Thunder Wave, **then** it is paralyzed.
+- **Given** the same, **when** the foe uses Growl, **then** its Attack
+  goes down one stage.
+- **Given** the same, **when** the foe's Ember hits with its burn drawn,
+  **then** it loses HP, the doll none, and is burned.
+
+Tests: `tests/battle/infiltrator_test.gd::test_the_doll_s_test_meets_no_move_of_an_infiltrator`,
+`tests/battle/infiltrator_test.gd::test_an_infiltrator_s_status_move_reaches_one_behind_a_doll_as_the_main_games`,
+`tests/battle/infiltrator_test.gd::test_an_infiltrator_s_confusion_reaches_one_behind_a_doll`,
+`tests/battle/infiltrator_test.gd::test_an_infiltrator_s_stat_move_lowers_one_behind_a_doll`,
+`tests/battle/infiltrator_test.gd::test_an_infiltrator_s_blow_past_the_doll_carries_its_added_effect`,
+`tests/battle/infiltrator_test.gd::test_an_infiltrator_s_yawn_makes_one_behind_a_doll_drowsy`
+
+Why: Better than the reference: its Infiltrator goes past the doll with a
+blow's damage only, the doll still keeping off the move's status and stat
+changes. Poképédia and the Pokémon fandom wiki both say Infiltrator's
+moves reach a Pokémon behind a doll, from generation 6.
+
+### ABL-071 Infiltrator lowers stats past Mist
+
+Mist on a side keeps off no stat drop of a foe with Infiltrator, its
+words unsaid; another foe's still meets it.
+
+- **Given** Mist on the player's side, **when** a foe with Infiltrator
+  uses Growl, **then** the Attack goes down, no Mist's words; without
+  Infiltrator, "… is protected by the mist!" and nothing.
+
+Tests: `tests/battle/infiltrator_test.gd::test_an_infiltrator_lowers_stats_past_mist_as_the_main_games`
+
+Why: Better than the reference: its Mist keeps off an Infiltrator's stat
+drops. Poképédia and the Pokémon fandom wiki both list Mist among what
+Infiltrator ignores.

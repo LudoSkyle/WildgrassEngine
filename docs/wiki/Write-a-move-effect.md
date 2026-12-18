@@ -177,7 +177,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `yawn` | its target, without a status nor drowsy, grows drowsy and falls asleep at the end of the next turn |
 | `payday` | `basic`; once it hurt a target, its doll not taking the blow, a Pokémon of the player's party scatters its level × 5 in coins, paid as the battle ends: with a trainer's money, or picked up after a wild battle won, its foe fled or caught |
 | `happy_hour` | whoever uses it, a trainer's money won is doubled till the battle ends, not the coins picked up after a wild battle; used while it is on, nothing more |
-| `substitute` | its user trades a quarter of its max HP for a doll taking the others' blows and keeping off their statuses, stat changes and item thefts; fails at a quarter of its HP or less, or with a doll already |
+| `substitute` | its user trades a quarter of its max HP for a doll taking the others' blows and keeping off their statuses, stat changes and item thefts (an Infiltrator's moves go past it, but for its thefts: `meets()` of `effects/substitute.gd`); fails at a quarter of its HP or less, or with a doll already |
 | `ally_switch` | its user and the one ally next to it change places (Ally Switch); fails with none, or two (a triple's middle); in a row, drawn as Protect |
 | `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder), to the target (Spotlight); fails one against one |
 | `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |

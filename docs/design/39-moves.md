@@ -248,6 +248,18 @@ battle are not doubled for it: of the wikis, only Poképédia says they
 are. Used again, as the reference's, it does nothing more; the engine
 still says its use, having no check before it.
 
+Infiltrator is built (ABL-070, ABL-071). The doll's test (`meets()` of
+the substitute) asks the user's ability itself, so every reader of it
+goes past the doll for Infiltrator; the three checks of their own (the
+blow, Leech Seed, Heal Block) are gone. Unlike the reference, whose
+Infiltrator goes past the doll with its damage only, its status, stages
+and Yawn go through too, and past Mist, as the main games. Kept as the
+reference: a doll still keeps an Infiltrator's Thief or Trick off its
+holder's item (`can_lose()`) and Heal Pulse off its holder. Follow-up:
+Safeguard, not built, would let an Infiltrator through with its banner,
+as the reference's; Transform and Sky Drop, not built, never go past the
+doll, Infiltrator or not, as the reference's.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

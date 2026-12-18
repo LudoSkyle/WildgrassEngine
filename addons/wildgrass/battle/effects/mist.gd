@@ -1,6 +1,7 @@
 ## Mist (feature 33): on a side for 5 turns, the other side lowers none of
 ## its stats, as the reference's (Guard Spec gives it, step 4; the move,
-## step 5). Its words as it ends.
+## step 5), but a launcher with Infiltrator, as the main games. Its words
+## as it ends.
 extends WgBattleEffect
 
 ## Its side: 0 the player's, 1 the foe's.
@@ -26,7 +27,12 @@ func on_stat_decrease_prevention(
 	launcher: WgBattler,
 	_move: WgMove
 ) -> StringName:
-	if target.side != side or launcher == null or launcher.side == side:
+	if (
+		target.side != side
+		or launcher == null
+		or launcher.side == side
+		or launcher.ability == &"infiltrator"
+	):
 		return &""
 	battle.say("wg.battle.mist.protected", {"pokemon": target.name()}, target)
 	return PREVENT

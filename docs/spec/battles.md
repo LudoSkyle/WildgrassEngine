@@ -2147,7 +2147,7 @@ Tests: `tests/battle/heal_block_test.gd::test_a_heal_move_s_target_under_heal_bl
 
 The doll's test: its holder is the target, the user is another, and the
 move lacks the flag (Studio's `isAuthentic`, sound moves among them). A
-user with Infiltrator hits through it. The blow's damage, at most the
+user with Infiltrator goes through it with any move (ABL-070). The blow's damage, at most the
 doll's HP, goes to the doll, with no critical hit's nor effectiveness'
 words: "The substitute took damage for {pokemon}!"; emptied, the doll
 fades, the Pokémon's picture back, "{pokemon}'s substitute faded!". A

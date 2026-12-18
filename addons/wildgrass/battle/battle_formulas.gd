@@ -195,7 +195,7 @@ static func hurt_by_move(
 ## blow (`after_blow()`), and the blow is kept in `battle.blows` with the
 ## doll's damage (`substitute`); the user's effects are told
 ## (`on_post_substitute_damage`: Life Orb). A user with Infiltrator hits
-## through it.
+## through it (the doll's test).
 static func doll_blow(
 	battle: WgBattle,
 	user: WgBattler,
@@ -205,7 +205,7 @@ static func doll_blow(
 	critical: bool,
 	effectiveness: float
 ) -> bool:
-	if not _Substitute.meets(user, target, move) or user.ability == &"infiltrator":
+	if not _Substitute.meets(user, target, move):
 		return false
 	var doll := target.effect(&"substitute") as _Substitute
 	var taken := mini(amount, doll.hp)
