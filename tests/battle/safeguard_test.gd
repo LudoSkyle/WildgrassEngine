@@ -95,16 +95,15 @@ func test_a_foe_s_an_ally_s_or_no_one_s_status_is_kept_off_its_own_is_not() -> v
 	assert_bool(Statuses.give_status(battle, foe, &"burn", own)).is_true()
 
 
-func test_a_damaging_move_s_status_or_flinch_is_kept_off_unsaid() -> void:
-	for move: StringName in [&"fire_fang", &"astonish"]:
-		var battle := _battle([_mon([&"splash"])], [_mon([move])])
-		battle.active(0).stages[&"speed"] = -1
-		_guard(battle, 0)
-		var said := _turn(battle)
-		assert_array(said).not_contains(["wg.battle.safeguard.protected"])
-		assert_str(String(battle.active(0).status)).is_empty()
-		assert_object(battle.active(0).effect(&"flinch")).is_null()
-		assert_array(said).contains(["wg.battle.used"])
+func test_a_damaging_move_s_status_is_kept_off_unsaid_a_flinch_goes_through() -> void:
+	var battle := _battle([_mon([&"splash"])], [_mon([&"fire_fang"])])
+	battle.active(0).stages[&"speed"] = -1
+	_guard(battle, 0)
+	var said := _turn(battle)
+	assert_array(said).not_contains(["wg.battle.safeguard.protected"])
+	assert_str(String(battle.active(0).status)).is_empty()
+	assert_array(said).contains(["wg.battle.flinched"])
+	assert_array(said).not_contains(["wg.battle.used"])
 
 
 func test_yawn_fails_on_its_target_s_side_but_an_infiltrator_s() -> void:

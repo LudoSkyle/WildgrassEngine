@@ -1,9 +1,14 @@
-## Safeguard (design 39): on a side for 5 turns, no status, confusion or
-## flinch given to a Pokémon on it but by itself, as the reference's: a
-## foe's, an ally's, or one with no launcher (Toxic Spikes) is kept off,
-## "{pokemon} is protected by Safeguard!" for a status move or none, as
-## the terrains' (`give_status()`). Yawn's sleep, once due, goes through;
-## an Infiltrator goes past it, its banner shown. Its words as it ends.
+## Safeguard (design 39): on a side for 5 turns, no status or confusion
+## given to a Pokémon on it but by itself, as the reference's: a foe's, an
+## ally's, or one with no launcher (Toxic Spikes, Baton Pass's confusion)
+## is kept off, "{pokemon} is protected by Safeguard!" for a status move
+## or none, as the terrains' (`give_status()`). Yawn's sleep, once due,
+## goes through; an Infiltrator goes past it, its banner shown. Its words
+## as it ends.
+## Why: Better than the reference: a flinch goes through, as the main
+## games; Poképédia's Safeguard keeps off the major statuses, the Pokémon
+## fandom wiki's the five status conditions, neither a flinch. The
+## reference's keeps it off.
 extends WgBattleEffect
 
 const _Drowsiness := preload("res://addons/wildgrass/battle/effects/drowsiness.gd")
@@ -27,7 +32,7 @@ func on_status_prevention(
 	battle: WgBattle, target: WgBattler, status: StringName, launcher: WgBattler, move: WgMove
 ) -> StringName:
 	# Asked only for a Pokémon on its side (`each_effects()`).
-	if target == launcher:
+	if target == launcher or status == &"flinch":
 		return &""
 	var drowsy := target.effect(&"drowsiness") as _Drowsiness
 	if status == &"sleep" and drowsy != null and drowsy.due:
