@@ -1,6 +1,7 @@
 ## The world map (feature 38), in Godot's theme: the player's world map
 ## and its cells, the cursor naming the zone under it. Mode `habitat`
-## (from a Pokédex entry, argument `species`) shows the world map the
+## (from a Pokédex entry, argument `species`, with the `form` and
+## `female` shown) shows the world map the
 ## species lives on best and its cells; "Unknown Zone" with none there.
 ## Mode `view` (the town map) marks every roaming Pokémon spotted and shows
 ## each one's zone, its icon on one of the zone's cells drawn at random, and
@@ -62,6 +63,9 @@ const NO_CELL := Vector2i(-1, -1)
 var mode: StringName = VIEW
 ## The species shown, in `habitat`.
 var species: StringName = &""
+## The species' form and whether female, in `habitat`: its icon's.
+var form := 0
+var female := false
 ## The world map shown; null if there is none.
 var world_map: WgWorldMap
 ## The cell under the cursor.
@@ -82,6 +86,8 @@ func _on_open(args: Dictionary) -> void:
 	zones = services.zones
 	mode = StringName(str(args.get("mode", VIEW)))
 	species = StringName(str(args.get("species", "")))
+	form = int(args.get("form", 0))
+	female = bool(args.get("female", false))
 	if (
 		zones == null
 		or services.dialogue == null

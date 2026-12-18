@@ -123,9 +123,9 @@ All of it is saved with the game.
 
 ### The world map screen
 
-The screen `world_map` (a `WgWorldMapScreen`, *wildgrass/screens/world_map*) shows a world map in Godot's theme. Open it with `Wildgrass.screens.open(&"world_map", {"mode": &"view"})`, or `{"mode": &"habitat", "species": &"rattata"}`:
+The screen `world_map` (a `WgWorldMapScreen`, *wildgrass/screens/world_map*) shows a world map in Godot's theme. Open it with `Wildgrass.screens.open(&"world_map", {"mode": &"view"})`, or `{"mode": &"habitat", "species": &"rattata"}` (with `form` and `female` for the icon a look shows):
 
-- **`habitat`**, opened by a Pokédex entry's `habitat` key ([Set up the Pokédex](Set-up-the-Pokedex)): the world map the species lives on best, its cells shown; "Unknown Zone" with none there.
+- **`habitat`**, opened by a Pokédex entry's `habitat` key ([Set up the Pokédex](Set-up-the-Pokedex)): the world map the species lives on best, its cells shown, the entry's form and gender passed on; "Unknown Zone" with none there.
 - **`view`**, the town map: the player's world map, or the one argument `world_map` names (`{"mode": &"view", "world_map": &"worldmap_1"}`). Opening it marks every roaming Pokémon spotted; each one's zone shows, its icon on one of the zone's cells drawn at random, and a script's markers too.
 
 The directions move the cursor a cell, naming the zone under it (`...` on none); `zoom_action` halves the map; `next_map_action` goes to the next world map visited. Cancel closes. On the town map, no key makes a sound.
