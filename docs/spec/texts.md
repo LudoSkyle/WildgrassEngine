@@ -960,6 +960,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
 | `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
 | `wg.battle.frisked` | {pokemon} frisked {target} and found its {item}! | `100019:439` |
+| `wg.battle.two_abilities` | {pokemon} has two Abilities! | `100059:2062` |
+| `wg.battle.unnerve` | The opposing team is too nervous to eat Berries! | `100018:183` |
+| `wg.battle.unnerve.foe` | Your team is too nervous to eat Berries! | `100018:182` |
 | `wg.battle.stats_not_lowered` | {pokemon}'s stats were not lowered! (Clear Body) | `100019:198` |
 | `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
 | `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |

@@ -19,8 +19,17 @@ func on_post_damage_death(
 ) -> void:
 	if launcher != holder or target == holder or not holder.is_alive():
 		return
-	var stat: StringName = BOOSTED.get(name, &"attack")
-	if holder.stages[stat] >= WgBattler.MOST_STAGE or not _BattleField.can_go_on(battle):
+	var stat := boosted()
+	if (
+		stat.is_empty()
+		or holder.stages[stat] >= WgBattler.MOST_STAGE
+		or not _BattleField.can_go_on(battle)
+	):
 		return
 	show_banner(battle)
 	_BattleStatuses.change_stage(battle, holder, stat, 1, holder)
+
+
+## The stat it raises; none: nothing.
+func boosted() -> StringName:
+	return BOOSTED.get(name, &"attack")

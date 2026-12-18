@@ -781,3 +781,42 @@ Tests: `tests/battle/infiltrator_test.gd::test_an_infiltrator_lowers_stats_past_
 Why: Better than the reference: its Mist keeps off an Infiltrator's stat
 drops. Poképédia and the Pokémon fandom wiki both list Mist among what
 Infiltrator ignores.
+
+## Unnerve and As One
+
+### ABL-072 Unnerve says the other team is too nervous to eat Berries as its holder comes in
+
+As the reference's: its banner, then "The opposing team is too nervous to
+eat Berries!" (a foe's: "Your team is too nervous to eat Berries!"); not
+as its holder leaves. What it keeps uneaten is the healing berries'
+(HLD-059).
+
+- **Given** the player's Pokémon with Unnerve, **when** the battle
+  starts, **then** its banner and "The opposing team is too nervous to
+  eat Berries!", once.
+- **Given** a foe with Unnerve, **when** the battle starts, **then** its
+  banner and "Your team is too nervous to eat Berries!".
+- **Given** the holder switched out, **when** the other comes in,
+  **then** nothing of it.
+
+Tests: `tests/battle/unnerve_test.gd::test_unnerve_says_the_other_team_is_too_nervous_as_its_holder_comes_in`,
+`tests/battle/unnerve_test.gd::test_leaving_says_nothing`
+
+### ABL-073 As One says it has two Abilities as its holder comes in, and raises its form's stat making a foe faint
+
+As the reference's: its banner, then "{pokemon} has two Abilities!", not
+Unnerve's words. Making a foe faint while the battle goes on, as Moxie:
+Attack for its form 1 (Ice Rider), Special Attack for its form 2 (Shadow
+Rider), nothing for another. Its foes' healing berries stay uneaten
+(HLD-061).
+
+- **Given** a wild foe with As One, **when** the battle starts, **then**
+  its banner and "The wild {pokemon} has two Abilities!" once, no
+  Unnerve words.
+- **Given** the player's As One of form 1, 2 or 0, **when** Tackle makes
+  a trainer's first Pokémon faint, **then** Attack +1, Special Attack +1,
+  or nothing and no banner.
+
+Tests: `tests/battle/unnerve_test.gd::test_as_one_says_it_has_two_abilities_not_unnerve_s_words`,
+`tests/battle/unnerve_test.gd::test_as_one_raises_its_form_s_stat_making_a_foe_faint`,
+`tests/battle/unnerve_test.gd::test_leaving_says_nothing`
