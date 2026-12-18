@@ -3381,6 +3381,24 @@ msgstr "The wild {pokemon}’s Ability was suppressed!"
 msgid "wg.battle.ability_suppressed.foe"
 msgstr "The opposing {pokemon}’s Ability was suppressed!"
 
+msgid "wg.battle.embargo"
+msgstr "{pokemon} can’t use items anymore!"
+
+msgid "wg.battle.embargo.wild"
+msgstr "The wild {pokemon} can’t use items anymore!"
+
+msgid "wg.battle.embargo.foe"
+msgstr "The opposing {pokemon} can’t use items anymore!"
+
+msgid "wg.battle.embargo.ended"
+msgstr "{pokemon} can use items again!"
+
+msgid "wg.battle.embargo.ended.wild"
+msgstr "The wild {pokemon} can use items again!"
+
+msgid "wg.battle.embargo.ended.foe"
+msgstr "The opposing {pokemon} can use items again!"
+
 msgid "wg.battle.rocky_helmet"
 msgstr "{pokemon} was hurt by the Rocky Helmet!"
 

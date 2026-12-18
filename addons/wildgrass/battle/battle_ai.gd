@@ -292,8 +292,7 @@ static func _usable_item(battle: WgBattle, battler: WgBattler, id: String) -> bo
 	var use := battle.procedures.item_use_of(item.kind) if item != null else {}
 	if use.is_empty():
 		return false
-	var refusal: Callable = use["refusal"]
-	return str(refusal.call(battle, battler, item)).is_empty()
+	return _BattleBag.refusal_of(battle, use, item, battler).is_empty()
 
 
 static func _item(battle: WgBattle, id: String) -> WgItem:

@@ -241,9 +241,12 @@ func reset_stages() -> void:
 
 
 ## The item whose effect works, as the reference's `battle_item_db_symbol`:
-## none under Klutz (its ability as read: back once suppressed), its held
-## item else.
+## none while one of its effects prevents it (Embargo) or under Klutz (its
+## ability as read: back once suppressed), its held item else.
 func active_item() -> StringName:
+	for found in effects:
+		if not found.is_dead() and found.on_held_item_use_prevention():
+			return &""
 	return &"" if ability == &"klutz" else held_item
 
 

@@ -87,7 +87,12 @@ static func _switching_to(battle: WgBattle, next: WgBattler) -> bool:
 static func _choose_item(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> void:
 	var refusal := _BattleBag.item_refusal(battle, choice.item, choice.party_index)
 	if not refusal.is_empty():
-		battle.say(refusal, {"player": battle.setup.player})
+		var on: WgBattler = (
+			battle.sides[0][choice.party_index]
+			if choice.party_index >= 0 and choice.party_index < battle.sides[0].size()
+			else own
+		)
+		battle.say(refusal, {"player": battle.setup.player, "pokemon": on.name()})
 		return
 	var item := _BattleBag.item_of(battle, choice.item)
 	if item.consumed:

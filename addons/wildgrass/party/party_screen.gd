@@ -741,7 +741,7 @@ func _use_on() -> void:
 func _use_in_battle() -> void:
 	var refused := str(refusal.call(index)) if refusal.is_valid() else ""
 	if not refused.is_empty():
-		await dialogue.say(refused)
+		await dialogue.say(refused, {"values": {"pokemon": party.at(index).display_name()}})
 		return
 	if asks_move:
 		var slots: Array = battle_moves.call(index) if battle_moves.is_valid() else []

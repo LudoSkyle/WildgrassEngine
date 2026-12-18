@@ -93,6 +93,20 @@ static func _refusal_on(
 	var battler: WgBattler = battle.sides[0][party_index]
 	if battler.pokemon.is_egg():
 		return "wg.bag.no_effect"
+	return refusal_of(battle, use, item, battler)
+
+
+## Why `item`, of the use `use`, cannot be used on `battler`, "" if it can:
+## under Embargo, "{pokemon} can't use items anymore!" (19:727), as the
+## reference's; else its use's refusal. Asked of the player's choice and
+## of the AI's.
+## Why: Better than the reference: its AI still uses a healing item on a
+## Pokémon under Embargo; the main games let no trainer use an item on it.
+static func refusal_of(
+	battle: WgBattle, use: Dictionary, item: WgItem, battler: WgBattler
+) -> String:
+	if battler.effect(&"embargo") != null:
+		return "wg.battle.embargo"
 	var refusal: Callable = use["refusal"]
 	return str(refusal.call(battle, battler, item))
 

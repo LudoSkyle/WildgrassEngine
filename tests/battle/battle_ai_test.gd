@@ -13,6 +13,7 @@ const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 const Held := preload("res://addons/wildgrass/battle/effects/held.gd")
+const Embargo := preload("res://addons/wildgrass/battle/effects/embargo.gd")
 const Procedure := preload("res://addons/wildgrass/battle/move_procedure.gd")
 
 var _world: World
@@ -877,3 +878,22 @@ func test_a_trainer_s_pokemon_leaving_by_u_turn_is_replaced_by_its_best_blow() -
 		battle.choose(WgBattleChoice.use(0))
 		battle.play_turn()
 		assert_str(battle.active(1).pokemon.species).is_equal("aquamon")
+
+
+func test_no_item_on_one_under_embargo() -> void:
+	_item(&"x_attack", &"stat_boost", {"stat": &"attack", "count": 2})
+	_item(&"potion", &"heal", {"hp": 20})
+	_steady(0.01)
+	var battle := _against([&"steady_dance"], 6)
+	var foe := battle.active(1)
+	foe.hp = foe.max_hp / 10
+	foe.came_out = battle.turn + 5
+	# Each alone is used, as the foe's trainer may.
+	battle.setup.trainer_bags[0][&"x_attack"] = 1
+	assert_bool(_chosen(battle).has(&"x_attack")).is_true()
+	battle.setup.trainer_bags[0].clear()
+	battle.setup.trainer_bags[0][&"potion"] = 1
+	assert_bool(_chosen(battle).has(&"potion")).is_true()
+	battle.setup.trainer_bags[0][&"x_attack"] = 1
+	foe.add_effect(Embargo.new(5))
+	assert_dict(_chosen(battle)).is_equal({&"steady_dance": 30})
