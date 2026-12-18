@@ -234,6 +234,26 @@ func test_the_animation_whitens_alternates_and_shows_the_new_one() -> void:
 	assert_bool(_world.screens.open(&"evolution", {"pokemon": nincada}).is_closed()).is_true()
 
 
+func test_without_a_background_it_is_black_hiding_what_is_under_it() -> void:
+	var nincada := _nincada()
+	var args := {"pokemon": nincada, "into": _world.species.find(&"ninjask")}
+	var screen := _world.screens.open(&"evolution", args)
+	var backdrop := screen.get_node("Backdrop") as ColorRect
+	# Under the rest, opaque, over the whole screen: nothing of the battle
+	# under it shows.
+	(
+		assert_array(
+			[backdrop.visible, backdrop.get_index(), backdrop.color, backdrop.size == screen.size]
+		)
+		. is_equal([true, 0, Color.BLACK, true])
+	)
+	screen.close()
+	args["background"] = _sheet
+	screen = _world.screens.open(&"evolution", args)
+	assert_bool((screen.get_node("Backdrop") as CanvasItem).visible).is_false()
+	assert_object((screen.get_node("Background") as TextureRect).texture).is_same(_sheet)
+
+
 ## The audio service as the screen asks it: what it was asked, in order.
 class FakeAudio:
 	extends WgAudioService

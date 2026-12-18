@@ -99,6 +99,34 @@ func test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lo
 		assert_str(own.species).override_failure_message(case[0]).is_equal(case[3])
 
 
+func test_its_evolutions_come_over_the_battle_screen_which_closes_after_the_last() -> void:
+	_world.species.find(&"plainmon").forms[0].evolutions.assign(
+		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]
+	)
+	var party := [
+		_world.make(&"plainmon", [&"tackle"], 6), _world.make(&"plainmon", [&"tackle"], 6)
+	]
+	_world.add_party(party)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.sides[1][0].hp = 1
+	battle.leveled.append_array(party)
+	var shown: Array[WgBattleScreen] = []
+	_world.opened = func(screen: WgBattleScreen) -> void: shown.append(screen)
+	# Whether the battle screen is still open as each one evolves.
+	var open: Array[bool] = []
+	var evolving := func() -> void: open.append(not shown[0].is_closed())
+	_world.party.changed.connect(evolving)
+	assert_str(await _world.play(battle)).is_equal("won")
+	_world.party.changed.disconnect(evolving)
+	(
+		assert_array(party.map(func(pokemon: WgPokemon) -> StringName: return pokemon.species))
+		. is_equal([&"aquamon", &"aquamon"])
+	)
+	assert_array(open).contains_exactly([true, true])
+	assert_bool(shown[0].is_closed()).is_true()
+
+
 func test_the_map_stands_still_from_a_battle_s_start_to_its_evolutions_after() -> void:
 	_world.species.find(&"plainmon").forms[0].evolutions.assign(
 		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]

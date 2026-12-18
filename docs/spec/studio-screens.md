@@ -64,6 +64,22 @@ Tests: `tests/studio/pokedex_look_test.gd::test_an_entry_shown_alone_crossfades_
 Why: the reference opens it as a screen of its own, through its screens'
 16-frame transition, its keys only the cry and quit.
 
+### SSC-185 Evolutions one after another go from one to the next, then away with the battle
+
+After a battle (BTL-075), each evolution opens as the one before closes,
+under it fading away: 16 ticks from one to the next, the battle beneath
+never shown; the last closes with the battle, 16 ticks to the map.
+
+- **Given** a screen beneath and an evolution over it, **when** it closes
+  and the next opens in that frame, **then** 16 ticks from one to the
+  other, the next on top all along; **when** the last closes with the one
+  beneath, **then** 16 ticks, then none left.
+
+Tests: `tests/studio/growing_look_test.gd::test_evolutions_one_after_another_go_from_one_to_the_next_then_away_with_what_is_beneath`
+
+Why: the reference keeps the battle from fading back between two
+evolutions: battle, each evolution, then the map, 16 frames each.
+
 ## The pause menu
 
 ### SSC-002 A button per entry down the right edge, its icon's row and its text; the chosen one 6 pixels left

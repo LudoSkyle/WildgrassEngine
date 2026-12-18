@@ -1009,6 +1009,17 @@ Tests: `tests/party/evolution_screen_test.gd::test_it_says_plays_and_evolves_onc
 Why: the reference evolves it as the screen opens; cancelled, its effects
 stay.
 
+### PKM-125 Without a background, the engine's evolution screen is black, hiding what is under it
+
+The battle's screen after a battle (BTL-075), as the reference never
+shows it behind; a background given shows instead.
+
+- **Given** the engine's evolution screen, **when** it opens without a
+  background, **then** a black rect over the whole screen, under the
+  pictures; with one, that background and no black.
+
+Tests: `tests/party/evolution_screen_test.gd::test_without_a_background_it_is_black_hiding_what_is_under_it`
+
 ### PKM-077 Cancel stops it before the white goes, unless forced
 
 - **Given** Nincada evolving, **when** the player cancels at 1.5 s,

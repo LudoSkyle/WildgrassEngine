@@ -1863,10 +1863,19 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transitio
 
 ### BTL-075 After a battle won or fled, a Pokémon that gained a level evolves; never after one lost
 
+Over the battle screen, which closes after the last: from the battle to
+each evolution in turn, then to the map.
+
 - **Given** a Pokémon that reached its evolving level, **when** the
   battle is fled, **then** it evolves; lost, it does not.
+- **Given** two Pokémon evolving after a battle won, **when** each
+  evolves, **then** the battle screen is still open; it closes after.
 
-Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lost`
+Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lost`,
+`tests/battle/battle_start_end_test.gd::test_its_evolutions_come_over_the_battle_screen_which_closes_after_the_last`
+
+Why: the reference keeps the battle from fading back between two
+evolutions; it goes from the battle to each, then to the map.
 
 ### BTL-076 A foe knocked out counts as defeated in the Pokédex, and as beaten for the quests
 

@@ -675,13 +675,13 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		audio.restore()
 	if blacked_out and not point.is_empty():
 		await _send_back(point)
+	# After a defeat none is able, healed after: none evolves. Over the
+	# battle, as the reference's: from it to each evolution, then the map.
+	await _evolve(battle)
 	if screen != null and not screen.is_closed():
 		screen.close()
 	if blacked_out and point.is_empty():
 		party.heal()
-	else:
-		# After a defeat none is able: none evolves.
-		await _evolve(battle)
 	return battle.result
 
 
@@ -785,7 +785,7 @@ func _send_back(point: Dictionary) -> void:
 
 ## Each Pokémon that gained a level in `battle` and is able evolves if it
 ## can, as the reference's: after a battle won or fled (feature 29's
-## screen, over the map).
+## screen, over the battle's, which closes with the last).
 func _evolve(battle: WgBattle) -> void:
 	if party == null:
 		return
