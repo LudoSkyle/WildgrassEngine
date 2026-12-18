@@ -252,6 +252,13 @@ func on_held_item_use_prevention() -> bool:
 	return false
 
 
+## The effect `to` takes in its holder's place by Baton Pass, as the
+## reference's `baton_switch_transfer`: a new one (Leech Seed, a doll,
+## Embargo…), or null: not passed.
+func on_baton_pass(_battle: WgBattle, _to: WgBattler) -> WgBattleEffect:
+	return null
+
+
 ## True if Rapid Spin or Defog takes it away: a bind or Leech Seed on its
 ## user, the hazards on a side.
 func rapid_spin_affected() -> bool:

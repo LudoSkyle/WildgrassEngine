@@ -7,3 +7,8 @@ extends WgBattleEffect
 
 func _init() -> void:
 	name = &"ability_suppressed"
+
+
+## Passed by Baton Pass, as the reference's.
+func on_baton_pass(_battle: WgBattle, _to: WgBattler) -> WgBattleEffect:
+	return (get_script() as GDScript).new() as WgBattleEffect

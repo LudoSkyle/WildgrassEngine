@@ -32,6 +32,7 @@ const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
+const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -696,12 +697,14 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 		_BattleGo.come_back(self, gone)
 	else:
 		_BattleTrainer.withdrew(self, gone)
+	var passing := _BatonPass.taken(gone)
 	_recall(gone)
 	_send_out(next, position)
 	if _BattleTrainer.is_player_s(next):
 		_BattleGo.say_go(self, [next])
 	else:
 		_BattleTrainer.came(self, next)
+	_BatonPass.given(self, passing, next)
 	_BattleField.enter(self, gone, next)
 
 
@@ -837,10 +840,12 @@ func _switch_as_asked() -> bool:
 			else bench[random.randi_range(0, bench.size() - 1)]
 		)
 		var position := who.position
+		var passing := _BatonPass.taken(who)
 		_recall(who)
 		_send_out(next, position)
 		if request.get("dragged", false):
 			say("wg.battle.dragged_out", {"pokemon": next.name()}, next)
+		_BatonPass.given(self, passing, next)
 		_BattleField.enter(self, who, next)
 	switch_requests.clear()
 	return false
