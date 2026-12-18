@@ -723,3 +723,87 @@ Sheer Force.
 Tests: `tests/battle/eject_button_test.gd::test_with_no_one_to_come_nothing_the_button_kept`,
 `tests/battle/eject_button_test.gd::test_a_holder_in_the_middle_of_its_rampage_stays_the_button_kept`,
 `tests/battle/eject_button_test.gd::test_sheer_force_taking_off_an_added_effect_keeps_it_from_acting`
+
+### HLD-059 A healing berry gives its HP back once its holder is low after a blow or at a turn's end, then is used up
+
+As the reference's: Oran Berry gives 10 HP, Berry Juice 20, Sitrus Berry
+a quarter of the max HP, Figy, Wiki, Mago, Aguav and Iapapa Berry a
+third. It is eaten once its holder, standing, is at half its max HP or
+less (a quarter for the five that confuse) right after a blow of
+another's move, or at a turn's end: "{pokemon} restored its health using
+its {item}!", no banner, then the berry is used up. Its holder's own
+blow leaves it to the turn's end; Pluck's blow leaves it to Pluck. A
+berry the game does not list stays held.
+
+- **Given** a holder of each at a quarter of its max HP, **when** a turn
+  ends, **then** its HP back, its words, the berry gone.
+- **Given** Oran Berry at half the max HP, **when** a turn ends, **then**
+  it is eaten; **given** one HP more, **then** it is kept.
+- **Given** a Tackle leaving its holder at half its max HP, **when** it
+  hits, **then** the berry is eaten before the holder moves.
+- **Given** a low holder using Tackle, **when** it hits, **then** the
+  berry is eaten at the turn's end.
+- **Given** Pluck hitting the holder, **when** it hits, **then** Pluck
+  eats the berry.
+- **Given** a game whose items do not list Oran Berry, **when** a turn
+  ends with its holder low, **then** nothing, the berry held.
+
+Tests: `tests/battle/healing_berry_test.gd::test_each_gives_its_hp_at_a_turn_s_end_once_low_with_its_words_used_up`,
+`tests/battle/healing_berry_test.gd::test_it_is_eaten_at_half_its_hp_a_confusing_one_at_a_quarter_or_half_with_gluttony`,
+`tests/battle/healing_berry_test.gd::test_a_blow_leaving_its_holder_low_makes_it_eat_at_once`,
+`tests/battle/healing_berry_test.gd::test_its_holder_s_own_blow_leaves_it_to_the_turn_s_end`,
+`tests/battle/healing_berry_test.gd::test_pluck_s_blow_leaves_it_for_pluck`,
+`tests/battle/healing_berry_test.gd::test_a_berry_the_game_does_not_list_stays_held`
+
+### HLD-060 Figy, Wiki, Mago, Aguav and Iapapa Berry confuse a holder that dislikes their flavor; Gluttony and Ripen change them
+
+As the reference's: after its heal, a berry whose flavor (spicy, dry,
+sweet, bitter, sour) its eater's nature dislikes confuses it. Gluttony
+makes these five eaten at half the max HP. Ripen doubles what a healing
+berry gives, Berry Juice's too, as the reference's; Enigma Berry's as
+well, as the main games. Cheek Pouch heals its eater too.
+
+- **Given** a Modest holder of Figy Berry, **when** it eats it, **then**
+  its HP back, then it is confused; **given** a Hardy one, or a Modest one
+  holding Wiki Berry, **then** not confused.
+- **Given** Gluttony and Figy Berry at half the max HP, **when** a turn
+  ends, **then** it is eaten.
+- **Given** Ripen and Oran Berry, **when** it is eaten, **then** 20 HP
+  back; Sitrus Berry, half the max HP; Enigma Berry, half the max HP.
+- **Given** Cheek Pouch and Oran Berry, **when** it is eaten, **then**
+  10 HP, then Cheek Pouch's banner and a third of the max HP.
+
+Tests: `tests/battle/healing_berry_test.gd::test_a_disliked_flavor_confuses_its_holder_after_the_heal`,
+`tests/battle/healing_berry_test.gd::test_it_is_eaten_at_half_its_hp_a_confusing_one_at_a_quarter_or_half_with_gluttony`,
+`tests/battle/healing_berry_test.gd::test_ripen_doubles_it_enigma_berry_s_too`,
+`tests/battle/healing_berry_test.gd::test_cheek_pouch_heals_its_eater_too`
+
+Why: Better than the reference: Ripen doubles Enigma Berry's quarter as
+any healing berry's, as Poképédia (every berry but those curing a status)
+and fandom (a berry's effect doubled) say; the reference leaves it out.
+
+### HLD-061 Enigma Berry is eaten after a super effective blow; Heal Block lets a berry be eaten for nothing; Unnerve keeps it
+
+As the reference's: Enigma Berry gives a quarter of the max HP once a
+super effective blow of another's move hurts its holder, standing, whatever
+its HP; never at a turn's end, nor after a one-hit knockout held back.
+Under Heal Block, a healing berry is eaten, "{pokemon} was prevented from
+healing due to Heal Block!", no HP. A foe with Unnerve or As One on the
+field keeps it uneaten.
+
+- **Given** a Fire holder of Enigma Berry, **when** Tackle hits it, or a
+  turn ends with it low, **then** it is kept; **when** Water Gun hits it,
+  **then** it is eaten.
+- **Given** a holder of Enigma Berry using Water Gun on a Fire foe,
+  **when** it hits, **then** the berry is kept.
+- **Given** a holder of Enigma Berry enduring Guillotine, **when** it
+  hits, **then** the berry is kept.
+- **Given** a low holder of Oran Berry under Heal Block, **when** a turn
+  ends, **then** the Heal Block line, no HP, the berry gone.
+- **Given** a foe with Unnerve or As One, **when** a turn ends with the
+  holder low, **then** the berry is kept.
+
+Tests: `tests/battle/healing_berry_test.gd::test_enigma_berry_is_eaten_after_a_super_effective_blow_only`,
+`tests/battle/healing_berry_test.gd::test_a_one_hit_knockout_held_back_leaves_enigma_berry_uneaten`,
+`tests/battle/healing_berry_test.gd::test_under_heal_block_it_is_eaten_its_hp_not_given_as_the_reference`,
+`tests/battle/healing_berry_test.gd::test_a_foe_with_unnerve_or_as_one_keeps_it_uneaten`
