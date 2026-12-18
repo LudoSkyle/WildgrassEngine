@@ -1,8 +1,8 @@
 ## A Pokémon evolving drawn as Studio draws it (feature 29): the front
 ## pictures centred on (160, 120) over the battle background the reference
 ## picks out of battle, by the system tag under the player (`BACKS`), else
-## grass outside and a building inside. Point `wildgrass/screens/evolution`
-## to its scene.
+## grass outside and a building inside. A screen of its own there, mixed in
+## and out over 16 ticks. Point `wildgrass/screens/evolution` to its scene.
 class_name WgStudioEvolutionScreen
 extends WgEvolutionScreen
 
@@ -51,6 +51,10 @@ static func background_name(tag: String, outside: bool) -> String:
 	if BACKS.has(tag):
 		return BACKS[tag]
 	return OUTSIDE if outside else INSIDE
+
+
+func _init() -> void:
+	crossfade = _Look.CROSSFADE
 
 
 func _on_open(args: Dictionary) -> void:

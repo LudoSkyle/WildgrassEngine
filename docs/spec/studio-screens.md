@@ -18,13 +18,14 @@ fonts, windowskins and the message box are on the Studio look's page.
 
 The bag, the move to forget, naming, the options, the party, the
 Pokédex's list, saving, loading, the summary, the trainer card, the shop,
-the shortcuts, the town map, the move reminder and the battle: 16. Not the level-up window,
-the Pokédex's entry from its list (SSC-184), the evolution, nor the menu, which slides; nor the
+the shortcuts, the town map, the move reminder, the battle and the
+evolution: 16. Not the level-up window, the Pokédex's entry from its list
+(SSC-184), nor the menu, which slides; nor the
 world map from the Pokédex (SSC-133), nor the mining game, behind its own
 curtain (SSC-140).
 
 - **Given** each of Studio's screens, **then** its crossfade is 16 ticks, or
-  none for those four and the mining game; the menu's way back is 8.
+  none for those three and the mining game; the menu's way back is 8.
 - **Given** the bag crossfading opened from the menu, **when** it is
   cancelled, **then** after 7 ticks it still shows, and on the 8th the menu
   shows, sliding in.

@@ -38,8 +38,9 @@ events' to do, not the box's.
 
 ## Crossfades not yet the reference's
 
-- **The evolution**: after a battle, the reference keeps the battle from
-  fading back between two evolutions; here the evolution opens at once.
+- **The evolutions after a battle**: the reference keeps the battle from
+  fading back, going from it to each evolution in turn, then to the map;
+  here the battle fades back to the map, each evolution in and out of it.
 
 ## Not yet checked against Studio's pictures
 
