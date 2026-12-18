@@ -246,3 +246,42 @@ func test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_thei
 	)
 	assert_object(StudioEvolution.background_picture(look, "back_cave")).is_not_null()
 	assert_object(StudioEvolution.background_picture(look, "back_sea")).is_null()
+
+
+func test_evolutions_one_after_another_go_from_one_to_the_next_then_away_with_what_is_beneath(
+) -> void:
+	_world.screens.set_scene(
+		&"evolution", "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn"
+	)
+	var pichu := _pichu([&"tackle"])
+	var args := {"pokemon": pichu, "into": _world.species.find(&"pichu")}
+	# Beneath, as the battle's screen: one of 16 ticks too.
+	var beneath := _world.screens.open(&"evolution", args)
+	_world.screens.advance(1.0)
+	var first := _world.screens.open(&"evolution", args)
+	_world.screens.advance(1.0)
+	# The first closes and the next opens in that frame, under the first
+	# fading away: from one to the other over 16 ticks, the one beneath
+	# never on top.
+	first.close()
+	var second := _world.screens.open(&"evolution", args)
+	assert_array([_world.screens.top() == second, first.visible]).is_equal([true, false])
+	# Its first step taken in this frame, as the reference's first after its
+	# freeze.
+	var ticks := 1
+	while _world.screens.is_crossfading():
+		assert_object(_world.screens.top()).is_same(second)
+		_world.screens.advance(1.0 / 60.0)
+		ticks += 1
+	assert_array([ticks, first.is_closed()]).is_equal([16, true])
+	# The last closes with the one beneath: 16 ticks from it to the map.
+	second.close()
+	beneath.close()
+	assert_bool(beneath.is_closed()).is_true()
+	ticks = 1
+	while _world.screens.is_crossfading():
+		assert_object(_world.screens.top()).is_same(second)
+		_world.screens.advance(1.0 / 60.0)
+		ticks += 1
+	assert_int(ticks).is_equal(16)
+	assert_array(_world.screens.stack()).is_empty()

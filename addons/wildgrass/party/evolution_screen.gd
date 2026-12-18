@@ -6,8 +6,8 @@
 ## and "Congratulations! Your {pokemon} evolved into {species}!". Cancel,
 ## unless forced, before the white goes: "Huh? {pokemon} stopped
 ## evolving!". The music before comes back as it closes. The engine's
-## scene over the map; a game points `wildgrass/screens/evolution` to its
-## own.
+## scene, black without a background, hides what is under it (the battle
+## after one); a game points `wildgrass/screens/evolution` to its own.
 ##
 ## `Wildgrass.screens.open(&"evolution", {pokemon, into, into_form,
 ## forced})`: the Pokémon, the species (`WgSpecies`) and form it evolves
@@ -38,6 +38,8 @@ const LIGHT := 0.2
 @export var evolved_text := "wg.evolution.evolved"
 
 @export_group("Nodes")
+## Under the background, opaque: shown when no `background` is given.
+@export var backdrop: NodePath = ^"Backdrop"
 @export var background: NodePath = ^"Background"
 ## The Pokémon before and after, each a `TextureRect` whose material has a
 ## `white` parameter (`evolution_white.gdshader`).
@@ -74,6 +76,9 @@ func _on_open(args: Dictionary) -> void:
 	var shown := get_node_or_null(background) as TextureRect
 	if shown != null and args.get("background") is Texture2D:
 		shown.texture = args["background"]
+	var under := get_node_or_null(backdrop) as CanvasItem
+	if under != null:
+		under.visible = not args.get("background") is Texture2D
 	var female := pokemon.gender == WgPokemon.Gender.FEMALE
 	var after := (
 		into.find_form(into_form) if into.find_form(into_form) != null else into.find_form(0)

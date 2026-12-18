@@ -36,12 +36,6 @@ reference's waits the 5 frames (255 / 2880 s, 0.089 s): a character the
 next command moves starts 5 frames sooner here. Waiting there is the
 events' to do, not the box's.
 
-## Crossfades not yet the reference's
-
-- **The evolutions after a battle**: the reference keeps the battle from
-  fading back, going from it to each evolution in turn, then to the map;
-  here the battle fades back to the map, each evolution in and out of it.
-
 ## Not yet checked against Studio's pictures
 
 Built from the reference's code, no picture of Studio's taken yet:
