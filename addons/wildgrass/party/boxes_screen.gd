@@ -56,6 +56,8 @@ enum View { POKEMON, ITEM, BATTLE }
 
 const _BoxMoves := preload("res://addons/wildgrass/party/box_moves.gd")
 const _BoxItems := preload("res://addons/wildgrass/party/box_items.gd")
+const _BoxMenu := preload("res://addons/wildgrass/party/box_menu.gd")
+const _BoxGroup := preload("res://addons/wildgrass/party/box_group.gd")
 
 @export_group("Nodes")
 ## The `Control` the box's places go in.
@@ -196,11 +198,11 @@ var _selection: Array[Vector3i] = []
 var _row_end := 0
 ## The column the cursor left the box's top row from, for the box's name.
 var _name_column := 0
-## The wallpaper the box had while one is chosen.
-var _wallpaper_was := 0
 var _busy := false
 var _moves: _BoxMoves
 var _box_items: _BoxItems
+var _box_menu: _BoxMenu
+var _group: _BoxGroup
 
 
 ## Reads its sounds as the game starts: opening reads none.
@@ -225,6 +227,8 @@ func _on_open(args: Dictionary) -> void:
 		return
 	_moves = _BoxMoves.new(party, boxes)
 	_box_items = _BoxItems.new(self, _fill)
+	_box_menu = _BoxMenu.new(self)
+	_group = _BoxGroup.new(self)
 	if _box_places.is_empty():
 		_build()
 	box = clampi(boxes.current, 0, boxes.count() - 1)
@@ -261,7 +265,7 @@ func _on_input(event: InputEvent) -> bool:
 	if _busy:
 		return true
 	if step == Step.WALLPAPER:
-		return _choose_wallpaper(event)
+		return _box_menu.choose_wallpaper(event)
 	if dialogue.is_action(event, "cancel"):
 		_back()
 	elif dialogue.is_action(event, "confirm"):
@@ -475,7 +479,7 @@ func _back() -> void:
 
 func _confirm() -> void:
 	if zone == Zone.NAME:
-		await _hold(_box_options)
+		await _hold(_box_menu.ask)
 	elif view == View.ITEM:
 		_confirm_item()
 	elif step == Step.MOVE or (mode == Mode.QUICK and not _selection.is_empty()):
@@ -521,9 +525,9 @@ func _ask_group() -> void:
 	var choices: Array = [move_choice]
 	var acts: Array[Callable] = [_pick_group]
 	if screens != null and not screens.scene_path(&"summary").is_empty():
-		_offer(choices, acts, summary_choice, _summary_group, true)
+		_offer(choices, acts, summary_choice, _group.summary, true)
 	var in_boxes := _selection.all(func(place: Vector3i) -> bool: return place.x != Zone.PARTY)
-	_offer(choices, acts, release_choice, _release_group, in_boxes and party.alive_count() > 0)
+	_offer(choices, acts, release_choice, _group.release, in_boxes and party.alive_count() > 0)
 	var picked := await _choose(
 		selected_count_text, choices, {"count": _selection.size()}, choices.size()
 	)
@@ -584,7 +588,7 @@ func _move_marked() -> void:
 ## the place under it, several into free places.
 func _lay_down() -> void:
 	if _selection.size() > 1:
-		await _lay_group()
+		await _group.lay_down()
 		return
 	var from := _selection[0]
 	var lifted := _moves.at(from)
@@ -595,86 +599,6 @@ func _lay_down() -> void:
 		return
 	_moves.apply(from, _place(zone, index), lifted, under)
 	_reset()
-	_fill()
-
-
-## Lays the Pokémon picked down from the cursor into free places of its
-## zone, the places they leave free too, in order of their places (boxes,
-## then the party or the battle boxes): in a box or a battle box, from the
-## place under the cursor on, wrapping; in the party, after the last.
-## Refused, the buzzer, the move going on, if the places lack; said, if the
-## party would be left empty or lose its last able Pokémon.
-func _lay_group() -> void:
-	var picked := _selection.duplicate()
-	picked.sort()
-	var lifted: Array[WgPokemon] = []
-	for place: Vector3i in picked:
-		lifted.append(_moves.at(place))
-	var after := party.all()
-	for place: Vector3i in picked:
-		if place.x == Zone.PARTY:
-			after.erase(_moves.at(place))
-	var slots: Array[int] = []
-	if zone == Zone.PARTY:
-		after.append_array(lifted)
-		if after.size() > party.config().size:
-			_buzz()
-			return
-	else:
-		slots = _free_slots()
-		if slots.size() < lifted.size():
-			_buzz()
-			return
-	if not _moves.keeps_healthy(after):
-		await dialogue.say(keep_healthy_text)
-		return
-	_reset()
-	for taken in picked.size():
-		var place: Vector3i = picked[taken]
-		if place.x == Zone.PARTY:
-			party.remove(party.all().find(lifted[taken]))
-		else:
-			_moves.take(place)
-	for laid in lifted.size():
-		if zone == Zone.PARTY:
-			party.put(party.size(), lifted[laid])
-		else:
-			_moves.put(_place(zone, slots[laid]), lifted[laid])
-	_fill()
-
-
-## The places of the box or the battle box under the cursor free from it
-## on, wrapping: empty, or left by a Pokémon picked.
-func _free_slots() -> Array[int]:
-	var slots: Array[int] = []
-	var count := _slots_in(zone)
-	for step_on in count:
-		var place := _place(zone, (index + step_on) % count)
-		if _moves.at(place) == null or place in _selection:
-			slots.append(place.z)
-	return slots
-
-
-## The summary of the first Pokémon marked, the marked to browse.
-func _summary_group() -> void:
-	var picked := _selection.duplicate()
-	picked.sort()
-	var list: Array[WgPokemon] = []
-	for place: Vector3i in picked:
-		list.append(_moves.at(place))
-	var opened := screens.open(&"summary", {"pokemon": list[0], "list": list})
-	if opened != null and not opened.is_closed():
-		await opened.closed
-
-
-## Releases the Pokémon marked, all in boxes or battle boxes, asked first.
-func _release_group() -> void:
-	if not await _agree(release_count_text, {"count": _selection.size()}):
-		return
-	var picked := _selection.duplicate()
-	_reset()
-	for place: Vector3i in picked:
-		_moves.take(place)
 	_fill()
 
 
@@ -719,89 +643,6 @@ func _release() -> void:
 	await dialogue.say(released_text, values)
 	_moves.take(_place(zone, index))
 	await dialogue.say(bye_text, values)
-
-
-## Asks what to do with the box shown, and does it. A Pokémon being moved
-## is put back first, the marks cleared.
-func _box_options() -> void:
-	_reset()
-	_fill()
-	var choices: Array = [name_choice, wallpaper_choice, add_choice, sort_choice, sort_all_choice]
-	var acts: Array[Callable] = [_rename, _start_wallpaper, _add_box, _sort, boxes.sort_all]
-	_offer(choices, acts, remove_choice, _remove_box, boxes.filled(box) == 0 and boxes.count() > 1)
-	var picked := await _choose(box_text, choices, {"box": boxes.name(box)}, choices.size())
-	if picked >= 0 and picked < acts.size():
-		await acts[picked].call()
-
-
-## Names the box shown on the naming screen; left as it was shown, it
-## keeps its name (a key, said in the language played).
-func _rename() -> void:
-	var shown := boxes.name(box)
-	var given := await _ask_name(shown)
-	if given != shown and not given.is_empty():
-		boxes.rename(box, given)
-
-
-## Adds a box after the last, named on the naming screen, and shows it.
-func _add_box() -> void:
-	var shown := boxes.name(boxes.count())
-	var given := await _ask_name(shown)
-	_show_box(boxes.add_box(given if given != shown else ""))
-
-
-## The name typed on the naming screen, from `shown`; `shown` without one.
-func _ask_name(shown: String) -> String:
-	var opened := (
-		(
-			screens.open(&"naming", {"name": shown, "max": 12, "phrase": texts.label(name_phrase)})
-			as WgNamingScreen
-		)
-		if screens != null
-		else null
-	)
-	if opened == null:
-		return shown
-	if not opened.is_closed():
-		await opened.closed
-	return opened.result
-
-
-func _sort() -> void:
-	boxes.sort(box)
-
-
-func _remove_box() -> void:
-	if not await _agree(remove_text, {"box": boxes.name(box)}):
-		return
-	if boxes.remove_box(box):
-		_show_box(boxes.current)
-
-
-func _start_wallpaper() -> void:
-	step = Step.WALLPAPER
-	_wallpaper_was = boxes.wallpaper(box)
-	_ask(wallpaper_text, {"box": boxes.name(box)})
-	_show_keys()
-
-
-## Left and right show the wallpapers, wrapping; confirm keeps the one
-## shown, cancel puts back the one it had.
-func _choose_wallpaper(event: InputEvent) -> bool:
-	var shown := boxes.wallpaper(box)
-	var count := boxes.config().wallpapers
-	if dialogue.is_action(event, "left"):
-		boxes.set_wallpaper(box, wrapi(shown - 2, 0, count) + 1)
-	elif dialogue.is_action(event, "right"):
-		boxes.set_wallpaper(box, wrapi(shown, 0, count) + 1)
-	elif dialogue.is_action(event, "confirm"):
-		_reset()
-	elif dialogue.is_action(event, "cancel"):
-		boxes.set_wallpaper(box, _wallpaper_was)
-		_reset()
-	else:
-		return false
-	return true
 
 
 ## Confirm in the item view: lifts the item of the Pokémon under the

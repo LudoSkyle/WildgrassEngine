@@ -748,6 +748,10 @@ func test_wallpaper_shows_each_with_left_and_right_keeps_one_or_puts_back_the_ol
 	up.action = "ui_up"
 	up.pressed = true
 	assert_bool(screen._on_input(up)).is_false()
+	# Cancel puts back the one it had, not the first.
+	_world.press("ui_right")
+	_world.press("ui_cancel")
+	assert_int(_world.boxes.wallpaper(0)).is_equal(2)
 
 
 func test_sort_packs_this_box_or_all_boxes() -> void:
