@@ -267,8 +267,16 @@ func test_the_entry_s_habitat_key_opens_the_world_map_on_its_species() -> void:
 	assert_object(screen).is_not_null()
 	assert_str(screen.mode).is_equal("habitat")
 	assert_str(screen.species).is_equal("rattata")
+	assert_array([screen.form, screen.female]).is_equal([0, false])
 	_press("ui_cancel")
 	assert_object(_world.screens.top()).is_instanceof(WgPokedexEntryScreen)
+	# The form and gender shown go with it, for its icon.
+	var entry := _world.screens.top() as WgPokedexEntryScreen
+	entry.forms = [{"form": 0, "female": false}, {"form": 1, "female": true}]
+	entry.form_shown = 1
+	_press("ui_accept")
+	screen = _world.screens.top() as WgWorldMapScreen
+	assert_array([screen.species, screen.form, screen.female]).is_equal([&"rattata", 1, true])
 
 
 func test_the_entry_s_habitat_key_does_nothing_when_its_look_shows_no_habitat() -> void:

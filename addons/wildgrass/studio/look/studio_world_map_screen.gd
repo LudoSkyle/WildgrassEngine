@@ -468,15 +468,15 @@ func _show_blink(drawing: int) -> void:
 		cut.region.position.y = drawing * cut.region.size.y
 
 
-## The info box's icon: the species' (its drawings in turn) in the
-## Pokédex, else the town map's.
+## The info box's icon: the species' of the form and gender shown (its
+## drawings in turn) in the Pokédex, else the town map's.
 func _show_icon() -> void:
 	_icon_sheet = null
 	_icon.texture = null
 	_map_icon.texture = null
 	if mode == HABITAT:
-		var form := services.species.form(species) if services.species != null else null
-		_icon_sheet = form.picture(&"icon") if form != null else null
+		var shown := services.species.form(species, form) if services.species != null else null
+		_icon_sheet = shown.picture(&"icon", false, female) if shown != null else null
 		_icon_clock = 0.0
 		_animate_icon(0.0)
 	elif services.items != null:

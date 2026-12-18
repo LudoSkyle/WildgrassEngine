@@ -414,11 +414,13 @@ Tests: `tests/pokedex/pokedex_screen_test.gd::test_the_entry_cries_as_it_shows`,
 
 ### DEX-046 The entry's `habitat` key opens the world map where the species lives
 
-With no world map, the `buzzer` sound. A look whose world map is not drawn
+The form and gender shown go with it (`form`, `female`), for its icon. With no world map, the `buzzer` sound. A look whose world map is not drawn
 yet turns it off (`shows_habitat`): the key does nothing.
 
 - **Given** Rattata's entry, **when** the `habitat` key is pressed,
   **then** the world map opens in `habitat` on Rattata; cancel comes back.
+- **Given** its form 1 female shown, **when** the key is pressed,
+  **then** the world map has form 1, female.
 
 Tests: `tests/maps/world_map_screen_test.gd::test_the_entry_s_habitat_key_opens_the_world_map_on_its_species`,
 `tests/maps/world_map_screen_test.gd::test_the_entry_s_habitat_key_does_nothing_when_its_look_shows_no_habitat`,

@@ -376,6 +376,28 @@ func test_a_species_habitat_shows_at_once_its_icon_unknown_without_a_zone() -> v
 	assert_float(_open(&"main", Vector2i.ZERO).crossfade).is_equal_approx(16.0 / 60.0, 0.0001)
 
 
+func test_a_species_habitat_s_icon_is_its_form_and_gender_s() -> void:
+	var rattata := _world.species.find(&"rattata")
+	var other := WgSpeciesForm.new()
+	other.form = 1
+	var sheets: Array[Texture2D] = []
+	for width: int in [96, 128]:
+		sheets.append(
+			ImageTexture.create_from_image(Image.create(width, 32, false, Image.FORMAT_RGBA8))
+		)
+	other.pictures[&"icon"] = sheets[0]
+	other.pictures[&"icon_female"] = sheets[1]
+	rattata.forms.append(other)
+	var icons: Array[Texture2D] = []
+	for gender: bool in [false, true]:
+		var screen := _world.screens.open(
+			&"world_map", {"mode": &"habitat", "species": &"rattata", "form": 1, "female": gender}
+		)
+		icons.append(((_node(screen, "Icon") as TextureRect).texture as AtlasTexture).atlas)
+		screen.close()
+	assert_array(icons).is_equal(sheets)
+
+
 func test_studio_s_entry_opens_its_species_habitat_at_once_cancel_comes_back() -> void:
 	_world.screens.set_scene(
 		&"pokedex_entry", "res://addons/wildgrass/studio/look/studio_pokedex_entry_screen.tscn"

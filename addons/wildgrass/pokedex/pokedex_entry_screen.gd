@@ -308,14 +308,22 @@ func _buzz() -> void:
 		services.audio.play(&"buzzer")
 
 
-## Opens the world map where the species shown lives; the `buzzer` sound
+## Opens the world map where the species shown lives, its form and gender
+## shown with it; the `buzzer` sound
 ## with no world map, or for a species not seen.
 func _open_habitat() -> void:
 	var zones := services.zones
 	if zones == null or zones.world_map_ids().is_empty() or not row().get("seen", false):
 		_buzz()
 		return
-	services.screens.open(&"world_map", {"mode": &"habitat", "species": row()["species"]})
+	var shown := shown_row()
+	var args := {
+		"mode": &"habitat",
+		"species": shown["species"],
+		"form": int(shown.get("form", 0)),
+		"female": shown["female"],
+	}
+	services.screens.open(&"world_map", args)
 
 
 ## To the next of `forms`; the `buzzer` sound with no other.

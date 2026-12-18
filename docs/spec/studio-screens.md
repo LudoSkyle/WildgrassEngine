@@ -1496,7 +1496,8 @@ Tests: `tests/studio/world_map_look_test.gd::test_the_player_s_marker_its_look_s
 ### SSC-133 A species' habitat shows at once, its icon in the box, "Unknown Zone" with no cell
 
 From the Pokédex entry, no crossfade, as the reference's Pokédex shows its
-map; the town map crossfades in 16 ticks. The species' icon centred at
+map; the town map crossfades in 16 ticks. The species' icon, of the form
+and gender shown (the female one if it has one), centred at
 (28, 123), a drawing every 10 frames; "Unknown Zone" in a `message`
 window 200 × 30 at (76, 77), its words centred in 170.
 
@@ -1505,8 +1506,11 @@ window 200 × 30 at (76, 77), its words centred in 170.
   cell, "Unknown Zone".
 - **Given** Studio's entry, **when** the habitat key is pressed, **then**
   its species' habitat at once; cancel comes back to the entry.
+- **Given** Rattata's form 1, **when** its habitat opens, male then
+  female, **then** that form's icon, then its female one.
 
 Tests: `tests/studio/world_map_look_test.gd::test_a_species_habitat_shows_at_once_its_icon_unknown_without_a_zone`,
+`tests/studio/world_map_look_test.gd::test_a_species_habitat_s_icon_is_its_form_and_gender_s`,
 `tests/studio/world_map_look_test.gd::test_studio_s_entry_opens_its_species_habitat_at_once_cancel_comes_back`
 
 ## The mining game
