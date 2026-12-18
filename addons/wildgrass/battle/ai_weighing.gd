@@ -109,7 +109,10 @@ static func register(battles: WgBattlesService) -> void:
 		1
 	)
 	for effect: Array in [
-		[&"cantflee", &"cant_escape"], [&"foresight", &"foresight"], [&"disable", &"disable"]
+		[&"cantflee", &"cant_escape"],
+		[&"foresight", &"foresight"],
+		[&"disable", &"disable"],
+		[&"aqua_ring", &"aqua_ring"],
 	]:
 		battles.register_ai_weighing(
 			effect[0],
@@ -290,8 +293,8 @@ static func _blows(
 	)
 
 
-## A move whose effect does not add up (Mean Look, Foresight): low when its
-## target has it already.
+## A move whose effect does not add up (Mean Look, Foresight, Aqua Ring):
+## low when its target has it already.
 static func _unstackable(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler, effect: StringName
 ) -> float:

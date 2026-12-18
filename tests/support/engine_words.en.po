@@ -2811,6 +2811,24 @@ msgstr "The wild {pokemon} is protected by Safeguard!"
 msgid "wg.battle.safeguard.protected.foe"
 msgstr "The opposing {pokemon} is protected by Safeguard!"
 
+msgid "wg.battle.aqua_ring"
+msgstr "{pokemon} surrounded itself with a veil of water!"
+
+msgid "wg.battle.aqua_ring.wild"
+msgstr "The wild {pokemon} surrounded itself with a veil of water!"
+
+msgid "wg.battle.aqua_ring.foe"
+msgstr "The opposing {pokemon} surrounded itself with a veil of water!"
+
+msgid "wg.battle.aqua_ring.restored"
+msgstr "Aqua Ring restored {pokemon}'s HP!"
+
+msgid "wg.battle.aqua_ring.restored.wild"
+msgstr "Aqua Ring restored the wild {pokemon}'s HP!"
+
+msgid "wg.battle.aqua_ring.restored.foe"
+msgstr "Aqua Ring restored the opposing {pokemon}'s HP!"
+
 msgid "wg.battle.mist"
 msgstr "Your team became shrouded in mist!"
 

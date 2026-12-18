@@ -1435,6 +1435,40 @@ Why: Better than the reference: only "The fog lifted." is said. The
 reference then says its own line, Studio's 18:98, which is the
 sandstorm's "The sandstorm is raging.", a wrong index.
 
+### MOV-183 Aqua Ring wraps its user in a veil of water; used again, it fails
+
+As the reference: "{pokemon} surrounded itself with a veil of water!";
+used while its user has one, "But it failed!", the first kept. It passes
+by Baton Pass (MOV-172) and is gone when its holder leaves. A trainer's
+Pokémon weighs it low when it has one (TRN-034).
+
+- **Given** the player's Pokémon, **when** it uses Aqua Ring, **then**
+  "… surrounded itself with a veil of water!"; used again, "But it
+  failed!".
+
+Tests: `tests/battle/aqua_ring_test.gd::test_it_wraps_its_user_then_gives_back_a_16th_at_each_end_of_turn`,
+`tests/battle/aqua_ring_test.gd::test_used_again_it_fails`
+
+### MOV-184 Aqua Ring gives back 1/16 of its holder's max HP at each end of turn
+
+As the reference: at least 1, × 1.3 (rounded down) with a Big Root it
+can use, "Aqua Ring restored {pokemon}'s HP!". Nothing at full HP, even
+under Heal Block, nor to a fainted holder; under Heal Block, "… was
+prevented from healing due to Heal Block!", nothing given.
+
+- **Given** the player's Pokémon at 1 HP, **when** it uses Aqua Ring,
+  **then** at that turn's end it gets back 1/16 of its max HP, with the
+  words, and again at the next.
+- **Given** a Big Root, **then** 1/16 plus 30% of it.
+- **Given** full HP under Heal Block, **then** nothing said; at 1 HP
+  under it, its words, no HP.
+
+Tests: `tests/battle/aqua_ring_test.gd::test_it_wraps_its_user_then_gives_back_a_16th_at_each_end_of_turn`,
+`tests/battle/aqua_ring_test.gd::test_nothing_at_full_hp_heal_block_s_words_under_it`,
+`tests/battle/aqua_ring_test.gd::test_a_big_root_gives_back_30_percent_more`,
+`tests/battle/aqua_ring_test.gd::test_at_least_1_back`,
+`tests/battle/aqua_ring_test.gd::test_a_fainted_holder_gets_nothing_back`
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and
@@ -1891,7 +1925,7 @@ chooses, a trainer's draws), and the one coming in takes, after its
 each effect that passes (`on_baton_pass()`): Leech Seed (the same seeder,
 the same place drained to), a new doll of a quarter of its own max HP,
 Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
-Mean Look's hold. Others (Heal Block, Taunt…) stay behind; one ended but
+Mean Look's hold, Aqua Ring. Others (Heal Block, Taunt…) stay behind; one ended but
 not yet taken away passes not. A switch of the player's own passes
 nothing.
 
@@ -1899,7 +1933,7 @@ nothing.
   Baton Pass and the second is chosen, **then** the second has +2 Attack
   and is confused, "… became confused!" after its "Go!".
 - **Given** it seeded, under Embargo (3 turns), Focus Energy, held by Mean
-  Look, with a doll and Heal Block, **when** it passes, **then** the one
+  Look, with a doll, Heal Block and Aqua Ring, **when** it passes, **then** the one
   coming has all but Heal Block, Embargo with 2 turns once the turn ends,
   a doll of a quarter of its max HP, shown.
 - **Given** its ability suppressed, **when** it passes, **then** the one

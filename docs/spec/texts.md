@@ -1113,6 +1113,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.pumped` | {pokemon} used the {item} to get pumped! | `100019:1007` |
 | `wg.battle.mist.protected` | {pokemon} is protected by the mist! | `100019:845` |
 | `wg.battle.safeguard.protected` | {pokemon} is protected by Safeguard! | `100019:842` |
+| `wg.battle.aqua_ring` | {pokemon} surrounded itself with a veil of water! | `100019:601` |
+| `wg.battle.aqua_ring.restored` | Aqua Ring restored {pokemon}'s HP! | `100019:604` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
 | `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
 | `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |
