@@ -23,13 +23,16 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 
 
 ## The substitute's test (design 39): true if `move` of `user` meets
-## `target`'s doll: `target` has one, `user` is another, and `move` lacks
-## the `bypasses_substitute` flag (the reference's `authentic`, sound moves
-## among them).
+## `target`'s doll: `target` has one, `user` is another without
+## Infiltrator, and `move` lacks the `bypasses_substitute` flag (the
+## reference's `authentic`, sound moves among them). Infiltrator goes past
+## the doll with any move, its damage, status, stages and effects, as the
+## main games; the reference's, with its damage only.
 static func meets(user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	return (
 		target.effect(&"substitute") != null
 		and user != target
+		and user.ability != &"infiltrator"
 		and move != null
 		and not &"bypasses_substitute" in move.flags
 	)

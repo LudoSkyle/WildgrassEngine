@@ -13,7 +13,7 @@ func deal_effect(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		if _Substitute.meets(user, target, move) and user.ability != &"infiltrator":
+		if _Substitute.meets(user, target, move):
 			battle.say("wg.battle.failed")
 			continue
 		var blocking := target.effect(&"heal_block")
