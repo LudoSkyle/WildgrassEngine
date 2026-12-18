@@ -238,8 +238,9 @@ the switch's events, the reference after) and given right before the
 newcomer's switch events: the stages, confusion again, then each effect's
 `on_baton_pass()`. Of the reference's passing effects, those built here
 pass: Leech Seed, the doll, Focus Energy, Gastro Acid's suppression,
-Embargo, Mean Look's hold; Aqua Ring, Perish Song, Lock-On, Laser Focus,
-Curse, Dragon Cheer and Magnet Rise will answer the hook as they come.
+Embargo, Mean Look's hold, Aqua Ring (MOV-183, MOV-184); Perish Song,
+Lock-On, Laser Focus, Curse, Dragon Cheer and Magnet Rise will answer the
+hook as they come.
 
 Happy Hour is built (MOV-174, MOV-175). As the reference, a mark on the
 field till the battle ends, whoever used it; `times()` of

@@ -12,6 +12,7 @@ const Held := preload("res://addons/wildgrass/battle/effects/held.gd")
 const LeechSeed := preload("res://addons/wildgrass/battle/effects/leech_seed.gd")
 const Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 const HealBlock := preload("res://addons/wildgrass/battle/effects/heal_block.gd")
+const AquaRing := preload("res://addons/wildgrass/battle/effects/aqua_ring.gd")
 
 var _world: World
 
@@ -85,6 +86,7 @@ func test_the_effects_that_pass_and_those_that_do_not() -> void:
 	own.add_effect(Held.new(foe))
 	own.add_effect(Substitute.new(battle, own))
 	own.add_effect(HealBlock.new())
+	own.add_effect(AquaRing.new())
 	_turn(battle)
 	# Held by Mean Look, it leaves all the same.
 	assert_str(String(battle.needs()["kind"])).is_equal("replace")
@@ -96,6 +98,8 @@ func test_the_effects_that_pass_and_those_that_do_not() -> void:
 	# Its turns left (3), one less at this turn's end.
 	assert_int(next.effect(&"embargo").counter).is_equal(2)
 	assert_object(next.effect(&"focus_energy")).is_not_null()
+	assert_object(next.effect(&"aqua_ring")).is_not_null()
+	assert_object(next.effect(&"aqua_ring").holder).is_same(next)
 	assert_object((next.effect(&"cant_escape") as Held).user).is_same(foe)
 	# A new doll, a quarter of its own max HP, shown in its place.
 	assert_int((next.effect(&"substitute") as Substitute).hp).is_equal(next.max_hp / 4)

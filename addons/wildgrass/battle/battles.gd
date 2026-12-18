@@ -100,6 +100,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"add_type": preload("res://addons/wildgrass/battle/procedures/add_type.gd"),
 	&"reflect": preload("res://addons/wildgrass/battle/procedures/reflect.gd"),
 	&"safe_guard": preload("res://addons/wildgrass/battle/procedures/safe_guard.gd"),
+	&"aqua_ring": preload("res://addons/wildgrass/battle/procedures/aqua_ring.gd"),
 	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
 	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
 	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),

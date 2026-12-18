@@ -506,6 +506,13 @@ func _side_moves() -> void:
 	_move(&"light_screen", &"psychic", status, 0, wall)
 	_move(&"aurora_veil", &"ice", status, 0, wall)
 	_move(
+		&"aqua_ring",
+		&"water",
+		status,
+		0,
+		{"accuracy": 0, "target": &"user", "effect": &"aqua_ring"}
+	)
+	_move(
 		&"safeguard",
 		&"normal",
 		status,

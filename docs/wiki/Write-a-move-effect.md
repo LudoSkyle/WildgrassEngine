@@ -189,6 +189,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `splash` | "But nothing happened!"; Celebrate: "Congratulations, {player}!" |
 | `add_type` | adds a type to the target (Trick-or-Treat, Forest's Curse) |
 | `reflect` | Reflect, Light Screen, Aurora Veil on the user's side (`wall_turns`) |
+| `aqua_ring` | Aqua Ring on the user: 1/16 of its max HP back at each end of turn |
 | `safe_guard` | Safeguard on the user's side for 5 turns: no status given to it but by oneself |
 | `brick_break` | breaks the target's walls, then hits |
 | `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |
