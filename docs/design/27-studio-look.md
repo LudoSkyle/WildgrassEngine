@@ -40,8 +40,6 @@ events' to do, not the box's.
 
 - **The evolution**: after a battle, the reference keeps the battle from
   fading back between two evolutions; here the evolution opens at once.
-- **The Pokédex's entry opened by an event**: a screen of its own there,
-  16 ticks; here at once.
 
 ## Not yet checked against Studio's pictures
 

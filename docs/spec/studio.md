@@ -1159,6 +1159,22 @@ list being a copy.
 Why: Better than the reference: the player's last Pokédex stays, where the
 reference may take it and leave none to show.
 
+### STU-198 A script shows a species' Pokédex page alone with `show_pokemon`, the list waiting
+
+`show_pokemon(id, form)` takes a species' symbol or national number and a
+form; `show_pokemon(pokemon)` a Pokémon, its form and gender. The list
+waits until the page closes, then two frames. An unknown species is
+logged, nothing shown.
+
+- **Given** `show_pokemon(381, 1)`, **then** Latios's page alone, form 1;
+  closed, the list goes on two frames later.
+- **Given** a female Latias of form 1 in the party, **when**
+  `show_pokemon(actors.at(0))` runs, **then** form 1, female; Rattata by
+  its symbol; Mew, unknown, logged and the list goes on.
+
+Tests: `tests/studio/script_context_pokedex_test.gd::test_show_pokemon_shows_a_species_page_alone_the_list_waiting_then_two_frames`,
+`tests/studio/script_context_pokedex_test.gd::test_show_pokemon_of_a_pokemon_shows_its_form_and_gender_an_unknown_species_logged`
+
 ### STU-079 The player hands its Pokémon over and takes them back on its Pokémon centre sheet
 
 With no such sheet, the player does not pose and it is reported.

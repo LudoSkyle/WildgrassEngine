@@ -424,6 +424,32 @@ Tests: `tests/maps/world_map_screen_test.gd::test_the_entry_s_habitat_key_opens_
 `tests/maps/world_map_screen_test.gd::test_the_entry_s_habitat_key_does_nothing_when_its_look_shows_no_habitat`,
 `tests/pokedex/pokedex_screen_test.gd::test_the_entry_s_habitat_key_buzzes_with_no_world_map`
 
+### DEX-047 A species shown alone is one page, its form and gender as given
+
+Opened with `species` (and `form`, `female`) instead of the list's rows,
+as a script opens it: the Pokédex says whether it was seen and caught;
+cancel closes, the `cry` key cries a species seen, the `forms` and
+`habitat` keys buzz, up and down are not taken. A species not seen cries
+never; an unknown one opens nothing.
+
+- **Given** Bulbasaur caught, its form 1 seen, **when** it is shown alone,
+  form 0, female, **then** one row, number 1, seen and caught, only that
+  form, its female picture; shown with form 1 (and a list's
+  index, not read), form 1's name.
+- **Given** Ivysaur not seen, **when** it is shown alone, **then** its
+  number and name, its details unknown; no cry as it opens nor at the
+  key.
+- **Given** the page alone, **when** down, the `forms` key, then the
+  `habitat` key are pressed, **then** down is not taken, the same
+  species, two buzzers; cancel closes it.
+
+Tests: `tests/pokedex/pokedex_screen_test.gd::test_a_species_shown_alone_is_one_page_its_form_and_gender_as_given`,
+`tests/pokedex/pokedex_screen_test.gd::test_a_species_not_seen_shows_alone_as_not_caught_and_an_unknown_one_opens_nothing`,
+`tests/pokedex/pokedex_screen_test.gd::test_alone_cancel_closes_cry_cries_a_species_seen_forms_and_habitat_buzz`
+
+Why: the reference's page opened by an event is a page of its own, with
+no list to go round, its cry key silent for a species not seen.
+
 ### DEX-036 The `forms` key goes through the forms seen, and the female picture
 
 Up to `max_form` (29); a female picture where the species is not all one

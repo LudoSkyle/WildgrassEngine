@@ -670,6 +670,90 @@ func test_the_entry_s_habitat_key_buzzes_with_no_world_map() -> void:
 	assert_array(sounds.played).is_equal([&"buzzer"])
 
 
+func _alone(args: Dictionary) -> WgPokedexEntryScreen:
+	return _world.screens.open(&"pokedex_entry", args) as WgPokedexEntryScreen
+
+
+func test_a_species_shown_alone_is_one_page_its_form_and_gender_as_given() -> void:
+	_two_forms()
+	_world.pokedex.catch(&"bulbasaur")
+	_world.pokedex.see(&"bulbasaur", 1)
+	var entry := _alone({"species": &"bulbasaur", "form": 0, "female": true})
+	assert_bool(entry.alone).is_true()
+	assert_array(entry.rows).is_equal(
+		[
+			{
+				"species": &"bulbasaur",
+				"form": 0,
+				"female": true,
+				"number": 1,
+				"seen": true,
+				"caught": true
+			}
+		]
+	)
+	# Only the form given, even with another seen.
+	assert_array(entry.forms).is_equal([{"form": 0, "female": true}])
+	var form := _world.species.find(&"bulbasaur").forms[0]
+	assert_object((entry.get_node("Picture") as TextureRect).texture).is_same(
+		form.pictures[&"front_female"]
+	)
+	assert_str(_label(entry, "Title")).is_equal("001  Bulbasaur")
+	entry.close()
+	# A list's index given with it is not read.
+	entry = _alone({"species": &"bulbasaur", "form": 1, "index": 3})
+	assert_dict(entry.shown_row()).contains_key_value("form", 1)
+	assert_str(_label(entry, "Title")).is_equal("001  Bulbasaur One")
+
+
+func test_a_species_not_seen_shows_alone_as_not_caught_and_an_unknown_one_opens_nothing() -> void:
+	var entry := _alone({"species": &"ivysaur"})
+	assert_array([entry.row()["seen"], entry.row()["caught"]]).is_equal([false, false])
+	assert_str(_label(entry, "Title")).is_equal("002  Ivysaur")
+	assert_str(_label(entry, "Details/Types")).is_equal("?????")
+	entry.close()
+	var unknown := _alone({"species": &"mew"})
+	assert_bool(unknown.is_closed()).is_true()
+
+
+func test_alone_cancel_closes_cry_cries_a_species_seen_forms_and_habitat_buzz() -> void:
+	var sounds := _sounds()
+	var cry := AudioStreamWAV.new()
+	cry.mix_rate = 8000
+	var data := PackedByteArray()
+	data.resize(4000)
+	cry.data = data
+	for id: StringName in [&"bulbasaur", &"ivysaur"]:
+		_world.species.find(id).forms[0].pictures[&"cry"] = cry
+	_world.pokedex.see(&"bulbasaur")
+	_world.pokedex.see(&"charmander")
+	var entry := _alone({"species": &"bulbasaur"})
+	entry.cry_on_open = false
+	var player := entry.get_node("Cry") as AudioStreamPlayer
+	player.stop()
+	# Up and down are not the page's.
+	var down := InputEventAction.new()
+	down.action = "ui_down"
+	down.pressed = true
+	# Not taken: left to what lies under it.
+	assert_bool(_world.screens.handle_input(down)).is_false()
+	assert_str(entry.row()["species"]).is_equal("bulbasaur")
+	_press("ui_focus_prev")
+	assert_bool(player.playing).is_true()
+	_press("ui_focus_next")
+	_press("ui_accept")
+	assert_object(_world.screens.top()).is_same(entry)
+	assert_array(sounds.played).is_equal([&"buzzer", &"buzzer"])
+	_press("ui_cancel")
+	assert_bool(entry.is_closed()).is_true()
+	# Not seen: it cries neither as it opens nor at the cry key.
+	entry = _alone({"species": &"ivysaur"})
+	player = entry.get_node("Cry") as AudioStreamPlayer
+	assert_bool(player.playing).is_false()
+	_press("ui_focus_prev")
+	assert_bool(player.playing).is_false()
+
+
 class Sounds:
 	extends WgAudioService
 	var played: Array[StringName] = []

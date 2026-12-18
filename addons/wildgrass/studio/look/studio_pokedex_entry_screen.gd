@@ -9,7 +9,9 @@
 ## bottom, a key that does nothing greyed. As
 ## the reference, it cries at the cry key only, its moves go round silent
 ## and the weight and height have two decimals. Its pictures come from the
-## look's `interface_folder` (`WgStudioLookConfig`).
+## look's `interface_folder` (`WgStudioLookConfig`). Opened alone (by a
+## script), it is the reference's single page: a screen of its own, mixed in
+## and out over 16 ticks, its keys the cry and quit only.
 class_name WgStudioPokedexEntryScreen
 extends WgPokedexEntryScreen
 
@@ -44,6 +46,8 @@ const NUMBER_GAP := 5
 @export var button_forms_text := "wg.pokedex.button_forms"
 @export var button_cry_text := "wg.pokedex.button_cry"
 @export var button_back_text := "wg.pokedex.button_back"
+## Quitting the page opened alone.
+@export var button_quit_text := "wg.pokedex.button_quit"
 
 var look: WgStudioLookConfig
 
@@ -64,6 +68,8 @@ func _on_open(args: Dictionary) -> void:
 	_frame = _Frame.new(look, services.texts)
 	_build()
 	_frame.advance(float(args.get("drift", 0.0)))
+	# Alone, a screen of its own; from the list, a page of it, at once.
+	crossfade = _Look.CROSSFADE if args.has("species") else 0.0
 	super._on_open(args)
 
 
@@ -171,8 +177,12 @@ func _show_entry(shown: Dictionary) -> void:
 
 ## The key buttons as the reference's: the habitat, the forms, the cry,
 ## back; greyed, the forms with a single one to show, the cry for a form
-## without one.
+## without one. Alone, the cry and quit, none greyed.
 func _show_keys(form: WgSpeciesForm) -> void:
+	if alone:
+		var words := [null, null, button_cry_text, button_quit_text]
+		_frame.set_keys(words, _Frame.KEY_CELLS)
+		return
 	var greyed: Array[bool] = [
 		false, forms.size() < 2, form == null or not form.has_picture(&"cry"), false
 	]
