@@ -10,6 +10,11 @@ func _init(turns: int) -> void:
 	counter = turns
 
 
+## Passed by Baton Pass, as the reference's: its turns left.
+func on_baton_pass(_battle: WgBattle, _to: WgBattler) -> WgBattleEffect:
+	return (get_script() as GDScript).new(counter) as WgBattleEffect
+
+
 func on_held_item_use_prevention() -> bool:
 	return true
 

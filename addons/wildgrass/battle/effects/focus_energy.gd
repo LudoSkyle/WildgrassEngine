@@ -8,5 +8,10 @@ func _init(_battle: WgBattle, battler: WgBattler) -> void:
 	holder = battler
 
 
+## Passed by Baton Pass, as the reference's.
+func on_baton_pass(battle: WgBattle, to: WgBattler) -> WgBattleEffect:
+	return (get_script() as GDScript).new(battle, to) as WgBattleEffect
+
+
 func critical_count_modifier(user: WgBattler, _target: WgBattler, _move: WgMove) -> int:
 	return 2 if user == holder else 0

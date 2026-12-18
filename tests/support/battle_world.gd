@@ -567,6 +567,8 @@ func _switch_moves() -> void:
 	var hit := {"flags": [&"contact", &"protectable"], "effect": &"u_turn"}
 	_move(&"u_turn", &"normal", physical, 70, hit)
 	_move(&"volt_switch", &"electric", WgMove.Category.SPECIAL, 70, {"effect": &"u_turn"})
+	var baton := {"accuracy": 0, "target": &"user", "effect": &"baton_pass"}
+	_move(&"baton_pass", &"normal", WgMove.Category.STATUS, 0, baton)
 	var roar := {"accuracy": 0, "priority": -6, "effect": &"roar"}
 	_move(&"roar", &"normal", WgMove.Category.STATUS, 0, roar)
 	_move(&"whirlwind", &"normal", WgMove.Category.STATUS, 0, roar)

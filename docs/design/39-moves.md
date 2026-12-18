@@ -230,6 +230,16 @@ it takes the battle: `active_item(battle)`, every call site passing it
 move toggles it, once per use. The bag's items still work under it, as
 the reference's.
 
+Baton Pass is built (MOV-172, MOV-173), the first of the last row. As
+the reference, its user leaves marked (`baton_pass`); what passes is
+taken before it is recalled (the engine resets a leaving Pokémon before
+the switch's events, the reference after) and given right before the
+newcomer's switch events: the stages, confusion again, then each effect's
+`on_baton_pass()`. Of the reference's passing effects, those built here
+pass: Leech Seed, the doll, Focus Energy, Gastro Acid's suppression,
+Embargo, Mean Look's hold; Aqua Ring, Perish Song, Lock-On, Laser Focus,
+Curse, Dragon Cheer and Magnet Rise will answer the hook as they come.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

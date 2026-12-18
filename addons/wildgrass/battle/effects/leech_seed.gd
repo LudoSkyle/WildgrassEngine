@@ -28,12 +28,14 @@ var seeder: WgBattler:
 var _seeder: WeakRef
 
 
-func _init(by: WgBattler, used: WgMove) -> void:
+## Seeded by `by`'s `used`, drained to `by`'s place, or `at_side`'s
+## `at_position` if given (passed by Baton Pass).
+func _init(by: WgBattler, used: WgMove, at_side := -1, at_position := -1) -> void:
 	name = &"leech_seed"
 	_seeder = weakref(by)
 	move = used
-	side = by.side
-	position = by.position
+	side = by.side if at_side < 0 else at_side
+	position = by.position if at_position < 0 else at_position
 
 
 ## Who gets the HP: the seeder on the field, else the one on its place.
@@ -42,6 +44,12 @@ func drainer(battle: WgBattle) -> WgBattler:
 	if by != null and by.on_field() and by.is_alive():
 		return by
 	return battle.active(side, position)
+
+
+## Passed by Baton Pass, as the reference's: the same seeder, drained to
+## the same place.
+func on_baton_pass(_battle: WgBattle, _to: WgBattler) -> WgBattleEffect:
+	return (get_script() as GDScript).new(seeder, move, side, position) as WgBattleEffect
 
 
 func rapid_spin_affected() -> bool:

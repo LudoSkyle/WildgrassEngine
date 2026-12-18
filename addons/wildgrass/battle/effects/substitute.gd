@@ -45,6 +45,13 @@ func take(battle: WgBattle, amount: int) -> void:
 	battle.say("wg.battle.substitute.faded", {"pokemon": holder.name()}, holder)
 
 
+## Passed by Baton Pass, as the reference's: a new doll, a quarter of
+## `to`'s max HP, shown in its place.
+func on_baton_pass(battle: WgBattle, to: WgBattler) -> WgBattleEffect:
+	battle.events.append(picture(to, true))
+	return (get_script() as GDScript).new(battle, to) as WgBattleEffect
+
+
 ## Gone: faded, its holder recalled or fainted; the Pokémon's picture back.
 func kill() -> void:
 	if is_dead():

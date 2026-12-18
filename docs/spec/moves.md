@@ -1700,6 +1700,47 @@ leaves for Wimp Out; Poképédia (U-turn, Emergency Exit) and
 pokemon.fandom.com (Volt Switch) say the user stays when the target
 leaves by either ability.
 
+### MOV-172 Baton Pass: its user leaves, the one coming takes its stages, its confusion and the effects that pass
+
+As the reference: its user leaves as after U-turn, even held (the player
+chooses, a trainer's draws), and the one coming in takes, after its
+"Go!": every stage; confusion again, its words said, a new count; then
+each effect that passes (`on_baton_pass()`): Leech Seed (the same seeder,
+the same place drained to), a new doll of a quarter of its own max HP,
+Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
+Mean Look's hold. Others (Heal Block, Taunt…) stay behind; one ended but
+not yet taken away passes not. A switch of the player's own passes
+nothing.
+
+- **Given** the player's Pokémon at +2 Attack, confused, **when** it uses
+  Baton Pass and the second is chosen, **then** the second has +2 Attack
+  and is confused, "… became confused!" after its "Go!".
+- **Given** it seeded, under Embargo (3 turns), Focus Energy, held by Mean
+  Look, with a doll and Heal Block, **when** it passes, **then** the one
+  coming has all but Heal Block, Embargo with 2 turns once the turn ends,
+  a doll of a quarter of its max HP, shown.
+- **Given** its ability suppressed, **when** it passes, **then** the one
+  coming has no ability, its own kept.
+- **Given** a trainer's Pokémon at +3 Defense, **when** it uses Baton
+  Pass, **then** the one drawn has +3 Defense.
+
+Tests: `tests/battle/baton_pass_test.gd::test_the_one_coming_takes_its_stages_and_its_confusion`,
+`tests/battle/baton_pass_test.gd::test_the_effects_that_pass_and_those_that_do_not`,
+`tests/battle/baton_pass_test.gd::test_gastro_acid_s_suppression_passes_on`,
+`tests/battle/baton_pass_test.gd::test_a_trainer_s_baton_pass_draws_who_comes_at_once`,
+`tests/battle/baton_pass_test.gd::test_an_effect_ended_but_not_yet_taken_away_passes_not`,
+`tests/battle/baton_pass_test.gd::test_a_switch_of_its_own_passes_nothing`
+
+### MOV-173 Baton Pass fails with no one to come
+
+As the reference: "But it failed!", its user stays; a wild Pokémon's
+always.
+
+- **Given** the player's last Pokémon, or a wild one, **when** it uses
+  Baton Pass, **then** "But it failed!".
+
+Tests: `tests/battle/baton_pass_test.gd::test_it_fails_with_no_one_to_come_a_wild_one_s_too`
+
 ### MOV-071 Roar blows a wild foe of a level not above its user's away, and ends the battle
 
 A higher level: "But it failed!".

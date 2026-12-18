@@ -15,6 +15,11 @@ func _init(by: WgBattler) -> void:
 	_user = weakref(by)
 
 
+## Passed by Baton Pass, as the reference's: held by the same user.
+func on_baton_pass(_battle: WgBattle, _to: WgBattler) -> WgBattleEffect:
+	return (get_script() as GDScript).new(user) as WgBattleEffect
+
+
 func is_dead() -> bool:
 	return super() or user == null or not user.on_field() or not user.is_alive()
 

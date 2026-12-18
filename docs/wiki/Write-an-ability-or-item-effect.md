@@ -87,6 +87,7 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `on_delete(battle)` | once the effect has ended, or once taken away (Rapid Spin, Defog, Tidy Up) | |
 | `rapid_spin_affected()` | Rapid Spin, Defog or Tidy Up lands: does it take this away (a bind, Leech Seed, a hazard)? | true |
 | `on_side_swap(to)` | Court Change took this side's effect to the other side (`to`) | |
+| `on_baton_pass(battle, to)` | its holder leaves by Baton Pass: the effect `to`, coming in, takes (Leech Seed, a doll, Embargo…) | an effect, or null: not passed |
 | `on_held_item_use_prevention()` | an item is read (`active_item(battle)`): does this stop it working, its holder's (Embargo) or every battler's from the field (Magic Room)? | true |
 | `forced_choice(battle)` | the holder's action, chosen by no one (a recharge) | a `WgBattleChoice`, or null |
 | `on_move_disabled_check(battle, user, move)` | the move is offered (Choice items, Disable) | events saying why not; `[]`: allowed |
