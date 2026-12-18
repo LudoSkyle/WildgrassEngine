@@ -1,5 +1,5 @@
 ## Studio's words for events' scripts that open the engine's screens: the
-## PC's (feature 37), the world map's (feature 38), a move's teaching
+## PC's (feature 37), a Pokédex page's, the world map's (feature 38), a move's teaching
 ## and a trade (feature 29), the quest book (feature 7), a photo of the map's
 ## (feature 21), the mining game's, the picture puzzle's, the casino's, the credits and the
 ## game written at once (feature 11).
@@ -307,6 +307,41 @@ func credits() -> void:
 				run.finish()
 			title.back()
 	)
+
+
+## Shows a species' Pokédex page alone (`show_pokemon`) and waits until
+## it closes, then two frames, as the reference. `pokemon_id`: a Pokémon,
+## its species, form and gender shown; else a species' symbol or national
+## number, its form `form`. An unknown species is logged; without screens,
+## reported.
+func show_pokemon(pokemon_id: Variant, form := 0) -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events.walkers != null else null
+	if screens == null:
+		_unsupported("the Pokédex's page (no screens)")
+		return
+	var args := {"species": &"", "form": form}
+	var given := _StudioPokemon.engine_of(pokemon_id)
+	if given != null:
+		args = {
+			"species": given.species,
+			"form": given.form,
+			"female": given.gender == WgPokemon.Gender.FEMALE
+		}
+	elif events.species != null:
+		var found: WgSpecies = (
+			events.species.of_number(pokemon_id)
+			if pokemon_id is int
+			else events.species.find(StringName(str(pokemon_id)))
+		)
+		args["species"] = found.id if found != null else &""
+	if StringName(args["species"]).is_empty():
+		events.log.error(&"events", "show_pokemon: no species '%s'" % pokemon_id)
+		return
+	var screen := screens.open(&"pokedex_entry", args)
+	if screen != null and not screen.is_closed():
+		await screen.closed
+	wait_after(2.0 / 60.0)
 
 
 ## Writes the game at once, as the reference's `force_save`: no sound and

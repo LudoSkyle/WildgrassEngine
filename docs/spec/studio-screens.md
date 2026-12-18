@@ -19,7 +19,7 @@ fonts, windowskins and the message box are on the Studio look's page.
 The bag, the move to forget, naming, the options, the party, the
 Pokédex's list, saving, loading, the summary, the trainer card, the shop,
 the shortcuts, the town map, the move reminder and the battle: 16. Not the level-up window,
-the Pokédex's entry, the evolution, nor the menu, which slides; nor the
+the Pokédex's entry from its list (SSC-184), the evolution, nor the menu, which slides; nor the
 world map from the Pokédex (SSC-133), nor the mining game, behind its own
 curtain (SSC-140).
 
@@ -50,6 +50,18 @@ Tests: `tests/studio/menu_look_test.gd::test_an_entry_ending_the_menu_takes_its_
 
 Why: the reference stops its menu there and calls a bare transition,
 whose length is its graphics module's default: 8 frames.
+
+### SSC-184 A Pokédex page shown alone crossfades in 16 ticks, its keys the cry and quit
+
+From the list, a page of it, the entry shows at once.
+
+- **Given** a species shown alone, **when** it opens, **then** a 16-tick
+  crossfade, its keys hidden but the cry and quit; from the list, none.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_an_entry_shown_alone_crossfades_in_16_ticks_its_keys_the_cry_and_quit`
+
+Why: the reference opens it as a screen of its own, through its screens'
+16-frame transition, its keys only the cry and quit.
 
 ## The pause menu
 

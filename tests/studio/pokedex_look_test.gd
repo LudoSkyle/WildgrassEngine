@@ -492,6 +492,24 @@ func test_the_entry_drifts_on_from_the_list_s_background() -> void:
 	assert_vector(_node(_entry(), "Background").position).is_equal(drifted)
 
 
+func test_an_entry_shown_alone_crossfades_in_16_ticks_its_keys_the_cry_and_quit() -> void:
+	_four()
+	var entry := (
+		_world.screens.open(&"pokedex_entry", {"species": &"mon1"}) as WgStudioPokedexEntryScreen
+	)
+	assert_float(entry.crossfade * 60.0).is_equal_approx(16.0, 0.001)
+	assert_bool(_world.screens.is_crossfading()).is_true()
+	assert_str(_text(entry, "Info/Form")).is_equal("MON 1")
+	assert_array(_keys(entry)).is_equal(["", "", ": cry", ": cancel"])
+	_world.screens.advance(1.0)
+	_press("ui_cancel")
+	assert_bool(entry.is_closed()).is_true()
+	# From the list, a page of it: at once.
+	_open()
+	_press("ui_accept")
+	assert_float(_entry().crossfade).is_equal(0.0)
+
+
 func test_the_bold_text_is_four_inks_over_seven_shadows_centred_by_its_ink() -> void:
 	_four()
 	var screen := _open()

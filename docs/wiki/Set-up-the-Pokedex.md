@@ -72,7 +72,7 @@ The Pokédexes' folder is the project setting *wildgrass/paths/dex*.
 | `quiet_moves` | moving makes no `cursor` sound | `false` |
 | `row_text`, `unknown_row_text`, `header_text` | `{number}  {name}`, `{number}  -----`, `wg.pokedex.header` (`{dex}`, `{seen}`, `{caught}`) | |
 
-**The entry** (`pokedex_entry`): the picture, number, name and genus; once caught, the types, weight, height and description, else `?????`. Up and down go to the species seen before or after; the `forms` key shows the next form seen (and its female picture); the `cry` key plays its cry; the `habitat` key opens the world map where it lives ([Name places](Name-places)), the `buzzer` sound with no world map; cancel goes back to the list.
+**The entry** (`pokedex_entry`): the picture, number, name and genus; once caught, the types, weight, height and description, else `?????`. Up and down go to the species seen before or after; the `forms` key shows the next form seen (and its female picture); the `cry` key plays its cry; the `habitat` key opens the world map where it lives ([Name places](Name-places)), the `buzzer` sound with no world map; cancel goes back to the list. Opened alone, with `species` (and `form`, `female`) instead of the list, as a script does, it is that one page: cancel closes it, the `cry` key cries a species seen, the `forms` and `habitat` keys buzz.
 
 | Field | Meaning | Default |
 |---|---|---|

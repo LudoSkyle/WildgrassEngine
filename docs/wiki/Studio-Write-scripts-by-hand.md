@@ -142,6 +142,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokedex.creature_caught(id, form := -1)` | whether that species was caught; with a form, that form |
 | `pokedex.creature_caught_count(id)`, `pokedex.set_creature_caught_count(id, count)` | how many of that species were caught; set it |
 | `pokedex.pokemon_seen()` | the species seen, in every Pokédex |
+| `await show_pokemon(id, form := 0)`, `await show_pokemon(pokemon)` | a species' Pokédex page alone, by symbol or national number, or a Pokémon's with its form and gender; the script waiting until it closes, then two frames. Its keys: the cry (a species seen) and quit |
 | `init_berry(map_id, event_id, berry, stage := 4)`, `plant_berry(event_id, berry)`, `take_berries(event_id := 0)` | a berry tree set, planted, picked |
 | `berry_here(event_id := 0)`, `berry_stage(event_id := 0)`, `berry_number(event_id := 0)`, `berry_tag(event_id := 0)`, `choose_berry()` | what grows there; the bag opened on its berries (-1: none chosen) |
 

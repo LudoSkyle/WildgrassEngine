@@ -2,9 +2,10 @@ extends GdUnitTestSuite
 
 # Studio's words for events' scripts on the Pokédex (`$pokedex`, feature 13):
 # a species marked seen, the Pokédex shown and the player's, the species seen
-# counted.
+# counted; a species' page shown alone (`show_pokemon`).
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
+const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
 var _world: World
 
@@ -21,6 +22,9 @@ func before_test() -> void:
 	_world.sandbox.write_json("config/pokedex.json", {"dexes": ["regional"]})
 	_world.pokedex.register(_dex(&"regional", [&"rattata"]))
 	_world.pokedex.register(_dex(&"tower_dex", [&"latias", &"latios"]))
+	_world.screens.register(
+		&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
+	)
 
 
 func after_test() -> void:
@@ -96,3 +100,56 @@ func test_the_species_caught_are_counted_and_set() -> void:
 	assert_bool(_world.holds('pokedex.creature_caught_count(&"latios") == 1', null)).is_true()
 	await _world.run_script('pokedex.set_creature_caught_count(&"latios", 4)')
 	assert_int(_world.pokedex.times_caught(&"latios")).is_equal(4)
+
+
+## Runs `source` as a list would, without waiting; its run, `[ended]` once
+## done.
+func _start(source: String, ended: Array) -> _Run:
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], null)
+	var running := func() -> void:
+		await run.run_script(source)
+		ended.append(true)
+	running.call()
+	return run
+
+
+func test_show_pokemon_shows_a_species_page_alone_the_list_waiting_then_two_frames() -> void:
+	var ended := []
+	var run := _start("await show_pokemon(381, 1)", ended)
+	await get_tree().process_frame
+	var entry := _world.screens.top() as WgPokedexEntryScreen
+	assert_array([entry.alone, entry.row()["species"], entry.row()["form"]]).is_equal(
+		[true, &"latios", 1]
+	)
+	assert_array(ended).is_empty()
+	entry.close()
+	for _frame in 3:
+		await get_tree().process_frame
+	assert_array(ended).is_equal([true])
+	assert_float(run.wait_left).is_equal_approx(2.0 / 60.0, 0.0001)
+
+
+func test_show_pokemon_of_a_pokemon_shows_its_form_and_gender_an_unknown_species_logged() -> void:
+	var latias := _world.pokemon.make(&"latias", 5)
+	latias.form = 1
+	latias.gender = WgPokemon.Gender.FEMALE
+	_world.party.receive(latias)
+	_start("await show_pokemon(actors.at(0))", [])
+	await get_tree().process_frame
+	var entry := _world.screens.top() as WgPokedexEntryScreen
+	assert_dict(entry.row()).contains_key_value("species", &"latias")
+	assert_dict(entry.row()).contains_key_value("form", 1)
+	assert_dict(entry.row()).contains_key_value("female", true)
+	entry.close()
+	_start('await show_pokemon(&"rattata")', [])
+	await get_tree().process_frame
+	assert_dict((_world.screens.top() as WgPokedexEntryScreen).row()).contains_key_value(
+		"species", &"rattata"
+	)
+	_world.screens.top().close()
+	var ended := []
+	_start('await show_pokemon(&"mew")', ended)
+	await get_tree().process_frame
+	assert_array(ended).is_equal([true])
+	assert_array(_world.logged_lines("show_pokemon: no species 'mew'")).has_size(1)

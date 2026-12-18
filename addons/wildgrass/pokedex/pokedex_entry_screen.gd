@@ -8,9 +8,12 @@
 ## cancel goes back. A game's scene extends it (`_show_entry()`) and points
 ## `wildgrass/screens/pokedex_entry` to it.
 ##
-## Opened by the Pokédex; arguments: `rows` and `index` (the list's). It
-## reads the engine's `species`, `types`, `pokedex`, `texts` and `dialogue`
-## in its `services`.
+## Opened by the Pokédex; arguments: `rows` and `index` (the list's). Or
+## alone, by a script or a game (`species`, with `form` and `female`): that
+## page only, as the reference's single page: cancel closes, the cry key
+## cries a species seen; the forms and habitat keys buzz, up and down are not
+## taken. It reads the engine's `species`, `types`, `pokedex`, `texts` and
+## `dialogue` in its `services`.
 class_name WgPokedexEntryScreen
 extends WgScreen
 
@@ -80,6 +83,8 @@ var index := 0
 var forms: Array[Dictionary] = []
 ## The one of `forms` shown.
 var form_shown := 0
+## Opened alone (`species`), not as a page of the list.
+var alone := false
 
 
 func _on_open(args: Dictionary) -> void:
@@ -88,8 +93,12 @@ func _on_open(args: Dictionary) -> void:
 	pokedex = services.pokedex
 	dialogue = services.dialogue
 	texts = services.texts
+	alone = args.has("species")
 	rows.assign(args.get("rows", []))
 	index = int(args.get("index", 0))
+	if alone and species != null:
+		rows.assign(_alone_rows(args))
+		index = 0
 	if (
 		species == null
 		or types == null
@@ -105,6 +114,8 @@ func _on_open(args: Dictionary) -> void:
 
 
 func _on_input(event: InputEvent) -> bool:
+	if alone:
+		return _on_input_alone(event)
 	if dialogue.is_action(event, "cancel"):
 		close()
 	elif dialogue.is_action(event, "up"):
@@ -218,12 +229,15 @@ func _show_entry(shown: Dictionary) -> void:
 
 func _show() -> void:
 	forms = _forms_of(row())
+	if alone:
+		forms = [{"form": int(row().get("form", 0)), "female": bool(row().get("female", false))}]
 	form_shown = 0
 	for at in forms.size():
 		if forms[at]["form"] == int(row().get("form", 0)) and not forms[at]["female"]:
 			form_shown = at
 	_show_entry(shown_row())
-	if cry_on_open:
+	# A species not seen, shown alone, cries never.
+	if cry_on_open and row().get("seen", false):
 		cry()
 
 
@@ -248,14 +262,58 @@ func _forms_of(shown: Dictionary) -> Array[Dictionary]:
 	return options
 
 
+## Alone: cancel closes, the cry key cries a species seen (else nothing),
+## the forms and habitat keys buzz; nothing else is taken.
+func _on_input_alone(event: InputEvent) -> bool:
+	if dialogue.is_action(event, "cancel"):
+		close()
+	elif pokedex != null and pokedex.is_action(event, "cry"):
+		if row().get("seen", false):
+			cry()
+		else:
+			take_quietly()
+	elif (
+		pokedex != null
+		and (pokedex.is_action(event, "forms") or pokedex.is_action(event, "habitat"))
+	):
+		_buzz()
+	else:
+		return false
+	return true
+
+
+## The single row of species `species` shown alone, its `form` and
+## `female` given, seen and caught as the Pokédex has it; none for a species
+## unknown.
+func _alone_rows(args: Dictionary) -> Array[Dictionary]:
+	var id := StringName(str(args.get("species", "")))
+	if species.find(id) == null:
+		return []
+	return [
+		{
+			"species": id,
+			"form": int(args.get("form", 0)),
+			"female": bool(args.get("female", false)),
+			"number": pokedex.number_of(id) if pokedex != null else 0,
+			"seen": pokedex != null and pokedex.is_seen(id),
+			"caught": pokedex != null and pokedex.is_caught(id),
+		}
+	]
+
+
+## The `buzzer` alone: the key taken without its own sound.
+func _buzz() -> void:
+	take_quietly()
+	if services.audio != null:
+		services.audio.play(&"buzzer")
+
+
 ## Opens the world map where the species shown lives; the `buzzer` sound
 ## with no world map, or for a species not seen.
 func _open_habitat() -> void:
 	var zones := services.zones
 	if zones == null or zones.world_map_ids().is_empty() or not row().get("seen", false):
-		take_quietly()
-		if services.audio != null:
-			services.audio.play(&"buzzer")
+		_buzz()
 		return
 	services.screens.open(&"world_map", {"mode": &"habitat", "species": row()["species"]})
 
