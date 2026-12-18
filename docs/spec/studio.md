@@ -58,11 +58,11 @@ Tests: `tests/studio/layer_test.gd::test_installed_once_only`
 
 ### STU-005 The layer's public classes are all in its own folder
 
-Twenty-five classes, from `WgStudioBagScreen` to
-`WgStudioTrainerCardScreen`, and no other global class has its file there.
+Its classes are those the test lists, from `WgStudioBagScreen` to
+`WgStudioWorldMapScreen`, and no other global class has its file there.
 
 - **Given** the project's global classes, **when** those whose file is in
-  the layer's folder are listed, **then** they are exactly the twenty-five.
+  the layer's folder are listed, **then** they are exactly the test's list.
 
 Tests: `tests/studio/module_test.gd::test_the_layer_declares_exactly_its_public_classes_in_its_folder`
 
@@ -77,7 +77,7 @@ names a class of it, comments aside.
 
 - **Given** every `.gd`, `.tscn` and `.tres` under `addons/wildgrass/`
   outside the layer, **when** their lines are read, **then** none names
-  `addons/wildgrass/studio` or one of the layer's twenty-five classes.
+  `addons/wildgrass/studio` or one of the layer's classes (STU-005).
 
 Tests: `tests/studio/module_test.gd::test_no_engine_file_outside_the_layer_names_it_or_one_of_its_classes`
 
