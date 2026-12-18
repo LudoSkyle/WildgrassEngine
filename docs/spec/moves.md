@@ -1448,6 +1448,45 @@ suppressed, or holding one of `UNCHANGEABLE` of `battle_abilities.gd`
 
 Tests: `tests/battle/gastro_acid_test.gd::test_not_on_one_already_suppressed_nor_on_an_unchangeable_ability`
 
+### MOV-168 Embargo stops its target's item working for 5 turns, its own words as it ends
+
+As the reference: "{pokemon} can't use items anymore!"; while it holds,
+its held item works not (`active_item()` of `battler.gd`), its effect nor
+a direct read; it still holds it. On its fifth turn's end, "{pokemon} can
+use items again!". Gone once it leaves the field. "But it failed!" on one
+already under it, its count not started again.
+
+- **Given** a foe holding Leftovers, **when** the player's Embargo hits,
+  **then** "The opposing … can't use items anymore!", its Leftovers heal
+  it not; at its fifth turn's end, "The opposing … can use items again!",
+  and they heal it the next.
+- **Given** the foe under Embargo, **when** Embargo is used on it again,
+  **then** "But it failed!".
+- **Given** the player's Pokémon under Embargo, **when** it is switched
+  out and back, **then** its item works again.
+
+Tests: `tests/battle/embargo_test.gd::test_its_target_s_item_works_not_for_5_turns_with_its_words`,
+`tests/battle/embargo_test.gd::test_it_fails_on_one_already_under_it`,
+`tests/battle/embargo_test.gd::test_it_is_gone_as_its_holder_leaves_the_field`
+
+### MOV-169 No item of the bag is used on a Pokémon under Embargo, by the player nor the AI
+
+As the reference, the player's: "{pokemon} can't use items anymore!",
+the item kept in the bag; the party screen says it too.
+
+Why: Better than the reference: its AI still uses a healing item on a
+Pokémon under Embargo; the main games let no trainer use an item on it.
+
+- **Given** the player's Pokémon under Embargo, **when** the player uses
+  a Potion on it, **then** "… can't use items anymore!", the Potion still
+  in the bag.
+- **Given** a foe under Embargo whose trainer holds an X Attack and a
+  Potion, **when** the AI chooses, **then** it uses neither.
+
+Tests: `tests/battle/embargo_test.gd::test_no_item_of_the_bag_is_used_on_it`,
+`tests/battle/battle_ai_test.gd::test_no_item_on_one_under_embargo`,
+`tests/party/party_screen_test.gd::test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the_move`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

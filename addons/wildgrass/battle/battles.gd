@@ -119,6 +119,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"court_change": preload("res://addons/wildgrass/battle/procedures/court_change.gd"),
 	&"tidy_up": preload("res://addons/wildgrass/battle/procedures/tidy_up.gd"),
 	&"gastro_acid": preload("res://addons/wildgrass/battle/procedures/gastro_acid.gd"),
+	&"embargo": preload("res://addons/wildgrass/battle/procedures/embargo.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

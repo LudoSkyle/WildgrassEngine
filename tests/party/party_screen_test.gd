@@ -698,7 +698,7 @@ func test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the
 	cut.pp = 4
 	cut.max_pp = 30
 	var refusal := func(index: int) -> String:
-		return "It won't have any effect." if index == 1 else ""
+		return "{pokemon} can't use items anymore!" if index == 1 else ""
 	var moves := func(_index: int) -> Array[WgMoveSlot]: return [tackle, cut] as Array[WgMoveSlot]
 	var screen: WgPartyScreen = _world.screens.open(
 		&"party",
@@ -716,7 +716,8 @@ func test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the
 	_press("ui_accept")
 	await _settle()
 	_write()
-	assert_str(_box_text()).is_equal("It won't have any effect.")
+	# Said with the Pokémon's name (Embargo's words).
+	assert_str(_box_text()).is_equal("Eevee can't use items anymore!")
 	_press("ui_accept")
 	await _settle()
 	assert_bool(screen.is_closed()).is_false()

@@ -244,6 +244,13 @@ func on_delete(_battle: WgBattle) -> void:
 	pass
 
 
+## True if its holder's item works not while it holds (Embargo), as the
+## reference's: `active_item()` of `battler.gd` reads none. Asked of its
+## holder's own effects.
+func on_held_item_use_prevention() -> bool:
+	return false
+
+
 ## True if Rapid Spin or Defog takes it away: a bind or Leech Seed on its
 ## user, the hazards on a side.
 func rapid_spin_affected() -> bool:

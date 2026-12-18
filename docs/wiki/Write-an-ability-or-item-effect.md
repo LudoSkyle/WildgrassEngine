@@ -7,7 +7,7 @@ This page covers what abilities and held items do in battle: the effects the eng
 Everything that changes a battle is an **effect** (`WgBattleEffect`): a status, confusion, the weather, a wall, an ability, a held item. The battle asks every effect at each moment of a turn through its **hooks** (below); each hook's default changes nothing, so an effect overrides only what it changes.
 
 - An ability's effect is a `WgAbilityEffect`; a held item's, a `WgItemEffect`. Both extend `WgBattleEffect`.
-- A held item works through `battler.active_item()`: none under Klutz (or a suppressed Klutz's ability back), else the item held. Read `held_item` only for what is held (stealing, trading, Mega Evolution, experience).
+- A held item works through `battler.active_item()`: none while one of the battler's effects prevents it (Embargo) or under Klutz (or a suppressed Klutz's ability back), else the item held. Read `held_item` only for what is held (stealing, trading, Mega Evolution, experience).
 - They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's.
 - The battle makes one for a battler when first asked, and again when its ability or item changes. It never counts down. Its `name` is the id, its `holder` the battler, its `current_battle` the battle.
 - An ability or an item with neither an effect nor a rule below does nothing in battle.
@@ -87,6 +87,7 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `on_delete(battle)` | once the effect has ended, or once taken away (Rapid Spin, Defog, Tidy Up) | |
 | `rapid_spin_affected()` | Rapid Spin, Defog or Tidy Up lands: does it take this away (a bind, Leech Seed, a hazard)? | true |
 | `on_side_swap(to)` | Court Change took this side's effect to the other side (`to`) | |
+| `on_held_item_use_prevention()` | the holder's item is read (`active_item()`): does this stop it working (Embargo)? | true |
 | `forced_choice(battle)` | the holder's action, chosen by no one (a recharge) | a `WgBattleChoice`, or null |
 | `on_move_disabled_check(battle, user, move)` | the move is offered (Choice items, Disable) | events saying why not; `[]`: allowed |
 | `on_speed_bypass_check(battle, user, move)` | the turn's order is drawn (Quick Claw) | events said if it goes first; `[]`: no |

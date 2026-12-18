@@ -125,6 +125,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.sticky_web.caught": "100019:1222",
 	"wg.battle.court_change": "100059:1970",
 	"wg.battle.ability_suppressed": "100019:565",
+	"wg.battle.embargo": "100019:727",
+	"wg.battle.embargo.ended": "100019:730",
 	"wg.battle.cannot_use": "100019:911",
 	"wg.battle.disabled": "100019:592",
 	"wg.battle.is_disabled": "100019:595",

@@ -216,6 +216,13 @@ Light Clay, Grip Claw, Safety Goggles…), while `held_item` stays for what
 is held (Thief, Trick, Mega Evolution, experience and money items).
 Embargo and Magic Room will add their checks to `active_item()`.
 
+Embargo is built (MOV-168, MOV-169). Its effect answers the
+`on_held_item_use_prevention()` hook, as the reference's, and
+`active_item()` reads none while one of the battler's effects does. The
+bag's refusal on a Pokémon under it (`refusal_of()` of `battle_bag.gd`)
+is asked of the player's choice and of the AI's. Follow-up: Baton Pass,
+not built, would pass it on, as the reference's.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

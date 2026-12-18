@@ -599,6 +599,8 @@ func _switch_moves() -> void:
 	_move(&"tidy_up", &"normal", WgMove.Category.STATUS, 0, tidy)
 	var gastro := {"flags": [&"protectable", &"reflectable"], "effect": &"gastro_acid"}
 	_move(&"gastro_acid", &"poison", WgMove.Category.STATUS, 0, gastro)
+	var embargo := {"flags": [&"protectable", &"reflectable"], "effect": &"embargo"}
+	_move(&"embargo", &"dark", WgMove.Category.STATUS, 0, embargo)
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
 
 
