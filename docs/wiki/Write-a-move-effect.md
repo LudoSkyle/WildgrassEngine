@@ -189,6 +189,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `splash` | "But nothing happened!"; Celebrate: "Congratulations, {player}!" |
 | `add_type` | adds a type to the target (Trick-or-Treat, Forest's Curse) |
 | `reflect` | Reflect, Light Screen, Aurora Veil on the user's side (`wall_turns`) |
+| `safe_guard` | Safeguard on the user's side for 5 turns: no status given to it but by oneself |
 | `brick_break` | breaks the target's walls, then hits |
 | `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |
 | `weather` | starts its weather (`weather_turns`) |
@@ -206,7 +207,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `stealth_rock` | lays pointed stones on the foes' side |
 | `sticky_web` | lays a sticky web on the foes' side |
 | `rapid_spin` | damage, then frees its user from a bind and Leech Seed, and takes the hazards off its side |
-| `defog` | its stages, then frees its user as `rapid_spin`, takes the hazards off each side and the walls and Mist off its targets' side |
+| `defog` | its stages, then frees its user as `rapid_spin`, takes the hazards off each side and the walls, Mist and Safeguard off its targets' side |
 | `court_change` | swaps the effects on the two sides, each taking its new side |
 | `gastro_acid` | suppresses each target's ability until it leaves the field; not one already suppressed nor one of `UNCHANGEABLE` |
 | `embargo` | for 5 turns its target's item works not and no item of the bag is used on it; fails on one already under it |

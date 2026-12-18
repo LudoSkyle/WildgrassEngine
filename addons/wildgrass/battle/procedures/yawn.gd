@@ -7,7 +7,11 @@
 ## substitute's test), with Insomnia or Vital Spirit, or with Leaf Guard in
 ## the sun. Electric and Misty Terrain keep it off (`terrain.gd`). The
 ## Sweet Veil on its target's side, as the main games; the reference's
-## looks at its user's foes.
+## looks at its user's foes. Safeguard on its target's side: "But it
+## failed!", but for an Infiltrator.
+## Why: Better than the reference: an Infiltrator's Yawn goes past
+## Safeguard, as Poképédia's and Pokémon Wiki's Infiltrator ignores it; the
+## reference's Yawn fails there all the same.
 extends WgMoveProcedure
 
 const _Drowsiness := preload("res://addons/wildgrass/battle/effects/drowsiness.gd")
@@ -23,6 +27,9 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 			veil.show_banner(battle)
 			battle.say("wg.battle.failed")
 			return false
+	if user.ability != &"infiltrator" and _guarded(battle, targets):
+		battle.say("wg.battle.failed")
+		return false
 	return super(battle, user, move, targets)
 
 
@@ -54,6 +61,14 @@ func _kept_off(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 		or target.ability in KEEPING_AWAKE
 		or (target.ability == &"leaf_guard" and _BattleField.weather_felt(battle) == &"sunny")
 	)
+
+
+## True if a target's side has Safeguard.
+static func _guarded(battle: WgBattle, targets: Array[WgBattler]) -> bool:
+	for target in targets:
+		if _BattleStatuses.side_effect(battle, target.side, &"safeguard") != null:
+			return true
+	return false
 
 
 ## The Sweet Veil on `target`'s side: its own or an ally's; null if none.

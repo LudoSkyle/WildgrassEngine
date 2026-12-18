@@ -2802,6 +2802,15 @@ msgstr "The wild {pokemon} is protected by the mist!"
 msgid "wg.battle.mist.protected.foe"
 msgstr "The opposing {pokemon} is protected by the mist!"
 
+msgid "wg.battle.safeguard.protected"
+msgstr "{pokemon} is protected by Safeguard!"
+
+msgid "wg.battle.safeguard.protected.wild"
+msgstr "The wild {pokemon} is protected by Safeguard!"
+
+msgid "wg.battle.safeguard.protected.foe"
+msgstr "The opposing {pokemon} is protected by Safeguard!"
+
 msgid "wg.battle.mist"
 msgstr "Your team became shrouded in mist!"
 
@@ -2813,6 +2822,18 @@ msgstr "Your team is no longer protected by mist!"
 
 msgid "wg.battle.mist.ended.foe"
 msgstr "The opposing team is no longer protected by mist!"
+
+msgid "wg.battle.safeguard"
+msgstr "Your team cloaked itself in a mystical veil!"
+
+msgid "wg.battle.safeguard.foe"
+msgstr "The opposing team cloaked itself in a mystical veil!"
+
+msgid "wg.battle.safeguard.ended"
+msgstr "Your team is no longer protected by Safeguard!"
+
+msgid "wg.battle.safeguard.ended.foe"
+msgstr "The opposing team is no longer protected by Safeguard!"
 
 msgid "wg.battle.spikes"
 msgstr "Spikes were scattered all around your team’s feet!"

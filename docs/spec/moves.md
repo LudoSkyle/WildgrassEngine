@@ -1386,16 +1386,16 @@ Tests: `tests/battle/rapid_spin_test.gd::test_it_frees_its_user_from_a_bind_and_
 As the reference: its stages first (its target's evasion down one), then
 the hazards on each side, the player's first, each with its words in the
 order they were laid, then on its targets' side Reflect, Light Screen,
-Aurora Veil and Mist, each with its words as it ends. Its user's side
-keeps its walls and Mist. A doll keeps its target's evasion ("But it
+Aurora Veil, Mist and Safeguard, each with its words as it ends. Its
+user's side keeps its walls, Mist and Safeguard. A doll keeps its target's evasion ("But it
 failed!") but not its side's walls and hazards; Mist keeps it, then is
 blown away. Protect keeps it all.
 
-- **Given** the four hazards, the three walls and Mist on each side,
-  **when** the player's Defog is used, **then** the foe's Mist keeps its
-  evasion, then the player's hazards' words, the foe's, then the foe's
-  walls' and Mist's; the player's walls and Mist kept, the foe's side
-  empty.
+- **Given** the four hazards, the three walls, Mist and Safeguard on
+  each side, **when** the player's Defog is used, **then** the foe's Mist
+  keeps its evasion, then the player's hazards' words, the foe's, then
+  the foe's walls', Mist's and Safeguard's; the player's walls, Mist and
+  Safeguard kept, the foe's side empty.
 - **Given** them on the player's side, **when** the foe's Defog is used,
   **then** each one's words for the player's side, in order.
 - **Given** a foe behind a doll with them on its side, **when** Defog is
@@ -1484,6 +1484,96 @@ own picture back.
   its own.
 
 Tests: `tests/battle/tidy_up_test.gd::test_it_takes_every_doll_away_silently_each_picture_back`
+
+### MOV-178 Safeguard guards its user's side for 5 turns, its words as it comes and ends
+
+As the reference: "Your team cloaked itself in a mystical veil!" (the
+foe's: "The opposing team…"), for 5 turns counting the one it came,
+"Your team is no longer protected by Safeguard!" as it ends. Used again
+while it is up: "But it failed!". Defog blows it away on its targets'
+side (MOV-160); Court Change takes it across, guarding its new side
+(MOV-162). A trainer's Pokémon weighs it low when its side has it
+(TRN-034).
+
+- **Given** the player's Safeguard, **when** the foe's Confuse Ray comes
+  each turn, **then** "Your team cloaked itself in a mystical veil!",
+  then each turn "… is protected by Safeguard!", and at the fifth turn's
+  end "Your team is no longer protected by Safeguard!".
+- **Given** the foe's Safeguard up, **when** it is used again, **then**
+  "But it failed!", the first kept.
+- **Given** the foe's Safeguard, **when** the player's Court Change is
+  used, **then** it guards the player's side.
+
+Tests: `tests/battle/safeguard_test.gd::test_it_guards_its_user_s_side_for_5_turns_then_ends_with_its_words`,
+`tests/battle/safeguard_test.gd::test_a_foe_s_raised_with_its_words_and_again_while_up_it_fails`,
+`tests/battle/safeguard_test.gd::test_court_change_takes_it_across_guarding_its_new_side`
+
+### MOV-179 Safeguard keeps every status and confusion off its side, but one's own
+
+As the reference: a status or confusion given to a Pokémon on its side
+by a foe, an ally or no one (Toxic Spikes, Baton Pass's confusion, a
+rampage stopped at its last turn) is kept off, "{pokemon} is protected by
+Safeguard!" for a status move or none, unsaid for a damaging move's (as
+the terrains', WTR-026). What a Pokémon gives itself goes through: Rest,
+a rampage's confusion at its end. A flinch goes through.
+
+- **Given** Safeguard on the player's side, **when** a burn is given to
+  its Pokémon by a foe, an ally or no one, **then** "… is protected by
+  Safeguard!", no burn; given by itself, confusion goes through.
+- **Given** Safeguard on the player's side, **when** the foe's Fire Fang
+  (its burn and its flinch sure) hits first, **then** no burn, nothing
+  said of it, and the player's Pokémon flinches.
+- **Given** Safeguard on the player's side, **when** its Rest is used,
+  or its Outrage ends, **then** asleep, confused.
+
+Tests: `tests/battle/safeguard_test.gd::test_a_foe_s_an_ally_s_or_no_one_s_status_is_kept_off_its_own_is_not`,
+`tests/battle/safeguard_test.gd::test_a_damaging_move_s_status_is_kept_off_unsaid_a_flinch_goes_through`,
+`tests/battle/safeguard_test.gd::test_rest_and_a_rampage_s_fatigue_go_through`
+
+Why: Better than the reference: a flinch goes through, as the main
+games. Poképédia's Safeguard (Rune Protect) keeps off the major
+statuses, the Pokémon fandom wiki's the five status conditions (Status
+condition), neither a flinch; the reference's keeps it off.
+
+Kept as the reference, no wiki saying otherwise: Baton Pass's confusion
+is kept off the one coming in (Poképédia's Baton Pass only says it
+passes confusion); a rampage stopped at its last turn, its confusion
+given by no one, is kept off, at its end, given by its user, goes
+through (Poképédia's Outrage and the fandom wiki's say nothing of
+Safeguard).
+
+### MOV-180 Yawn fails on a side under Safeguard; a drowsiness from before still puts to sleep
+
+As the reference: Yawn on a target whose side has Safeguard: "But it
+failed!". A Pokémon drowsy before Safeguard came still falls asleep when
+its drowsiness is due; any other sleep is kept off. An Infiltrator's Yawn
+goes through. Poképédia's Safeguard (Rune Protect) says the same of a
+Yawn used before it.
+
+- **Given** Safeguard on the foe's side, **when** the player's Yawn is
+  used, **then** "But it failed!", no drowsiness; with Infiltrator, the
+  foe grows drowsy.
+- **Given** the player's Yawn, then the foe's Safeguard, **when** the next
+  turn ends, **then** the foe falls asleep.
+
+Tests: `tests/battle/safeguard_test.gd::test_yawn_fails_on_its_target_s_side_but_an_infiltrator_s`,
+`tests/battle/safeguard_test.gd::test_yawn_s_sleep_once_due_goes_through_other_sleep_does_not`,
+`tests/battle/safeguard_test.gd::test_yawn_before_it_still_puts_its_target_to_sleep`
+
+Why: Better than the reference: an Infiltrator's Yawn goes past
+Safeguard, as Poképédia's (Infiltration) and the Pokémon fandom wiki's
+(Infiltrator) Infiltrator ignores Safeguard; the reference's Yawn fails
+there all the same.
+
+### MOV-181 An Infiltrator goes past Safeguard, its banner shown
+
+As the reference: a status given by a Pokémon with Infiltrator goes past
+Safeguard, the Infiltrator's banner shown, nothing more said.
+
+- **Given** Safeguard on the foe's side, **when** the player's Pokémon
+  with Infiltrator burns the foe, **then** its banner, and the burn.
+
+Tests: `tests/battle/safeguard_test.gd::test_an_infiltrator_goes_past_it_its_banner_shown`
 
 ### MOV-166 Gastro Acid suppresses its target's ability until it leaves the field
 

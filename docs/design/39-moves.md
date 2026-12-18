@@ -190,8 +190,9 @@ takes Toxic Spikes away the same way.
 
 Defog is built (MOV-160, MOV-161): Rapid Spin's leave taken on each side,
 and on its targets' side Reflect, Light Screen, Aurora Veil and Mist.
-Follow-ups: the fog it clears in the reference is no battle weather here
-yet; Safeguard, which it blows away too, is not built.
+Follow-up: the fog it clears in the reference is no battle weather here
+yet. Safeguard, built since (MOV-178 to MOV-181), is blown away with the
+walls.
 
 Court Change is built (MOV-162, MOV-163): the two sides' effects swapped,
 each effect that knows its side taking its new one through the
@@ -255,10 +256,11 @@ blow, Leech Seed, Heal Block) are gone. Unlike the reference, whose
 Infiltrator goes past the doll with its damage only, its status, stages
 and Yawn go through too, and past Mist, as the main games. Kept as the
 reference: a doll still keeps an Infiltrator's Thief or Trick off its
-holder's item (`can_lose()`) and Heal Pulse off its holder. Follow-up:
-Safeguard, not built, would let an Infiltrator through with its banner,
-as the reference's; Transform and Sky Drop, not built, never go past the
-doll, Infiltrator or not, as the reference's.
+holder's item (`can_lose()`) and Heal Pulse off its holder. Safeguard,
+built since, lets an Infiltrator through with its banner, as the
+reference's, and its Yawn too, as the main games (MOV-180). Follow-up:
+Transform and Sky Drop, not built, never go past the doll, Infiltrator or
+not, as the reference's.
 
 Psychic Noise is built (MOV-176, MOV-177). As the reference, its
 procedure is `basic`'s, then Heal Block's effect on each target it hurt,

@@ -1110,6 +1110,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |
 | `wg.battle.pumped` | {pokemon} used the {item} to get pumped! | `100019:1007` |
 | `wg.battle.mist.protected` | {pokemon} is protected by the mist! | `100019:845` |
+| `wg.battle.safeguard.protected` | {pokemon} is protected by Safeguard! | `100019:842` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
 | `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
 | `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |
@@ -1135,6 +1136,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
 | `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |
 | `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
+| `wg.battle.safeguard` | Your team cloaked itself in a mystical veil! | `100018:138` |
+| `wg.battle.safeguard.foe` | The opposing team cloaked itself in a mystical veil! | `100018:139` |
+| `wg.battle.safeguard.ended` | Your team is no longer protected by Safeguard! | `100018:140` |
+| `wg.battle.safeguard.ended.foe` | The opposing team is no longer protected by Safeguard! | `100018:141` |
 | `wg.battle.spikes` | Spikes were scattered all around your team’s feet! | `100018:154` |
 | `wg.battle.spikes.foe` | Spikes were scattered all around the opposing team’s feet! | `100018:155` |
 | `wg.battle.spikes.gone` | The spikes disappeared from around your team’s feet! | `100018:156` |
