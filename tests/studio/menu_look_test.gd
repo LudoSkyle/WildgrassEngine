@@ -267,13 +267,12 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 		WgStudioBattleScreen,
 		# The town map's; from the Pokédex, none (SSC-133).
 		WgStudioWorldMapScreen,
+		WgStudioEvolutionScreen,
 		# The mining game's: the reference's opens behind its own curtain.
 		WgStudioMiningScreen,
-		# Not the reference's own screens: a window, a page of the list's, and
-		# the evolution's, its transition not studied yet.
+		# Not the reference's own screens: a window and a page of the list's.
 		WgStudioLevelUpScreen,
 		WgStudioPokedexEntryScreen,
-		WgStudioEvolutionScreen,
 		WgStudioMenuScreen,
 	]:
 		var made := script.new() as WgScreen
@@ -296,7 +295,7 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 			16.0,
 			16.0,
 			16.0,
-			0.0,
+			16.0,
 			0.0,
 			0.0,
 			0.0,
