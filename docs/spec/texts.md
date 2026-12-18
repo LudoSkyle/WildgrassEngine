@@ -952,6 +952,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hail` | It started to hail! | `100018:90` |
 | `wg.battle.hail.raging` | The hail is crashing down. | `100018:99` |
 | `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
+| `wg.battle.fog` | Fog crept up as thick as soup! (said only when a game starts it: the map's is on unsaid) | `100018:91` |
+| `wg.battle.fog.ended` | The fog lifted. (Defog) | `100018:96` |
 | `wg.battle.sandstorm.buffeted` | {pokemon} is buffeted by the sandstorm! | `100019:396` |
 | `wg.battle.hail.buffeted` | {pokemon} is buffeted by the hail! | `100019:399` |
 | `wg.battle.electric_terrain.protected` | {pokemon} surrounds itself with electrified terrain! | `100019:1207` |

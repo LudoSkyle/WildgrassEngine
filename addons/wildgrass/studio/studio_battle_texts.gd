@@ -333,6 +333,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.hail": "100018:90",
 	"wg.battle.hail.raging": "100018:99",
 	"wg.battle.hail.ended": "100018:95",
+	"wg.battle.fog": "100018:91",
+	"wg.battle.fog.ended": "100018:96",
 	"wg.battle.weather_gone": "100018:97",
 	"wg.battle.electric_terrain": "100060:226",
 	"wg.battle.electric_terrain.ended": "100060:227",

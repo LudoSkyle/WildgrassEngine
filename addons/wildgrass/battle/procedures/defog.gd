@@ -1,8 +1,9 @@
 ## `defog` (design 39, batch 5): Defog, as the reference's: its stages (the
-## target's evasion), then what holds its user takes leave (a bind, Leech
-## Seed), then the hazards on each side, the player's first, and on its
-## targets' side Reflect, Light Screen, Aurora Veil, Mist and Safeguard,
-## each with its words. A doll keeps its target's evasion, not its side's walls.
+## target's evasion), then the fog lifted ("The fog lifted."), then what
+## holds its user takes leave (a bind, Leech Seed), then the hazards on
+## each side, the player's first, and on its targets' side Reflect, Light
+## Screen, Aurora Veil, Mist and Safeguard, each with its words. A doll
+## keeps its target's evasion, not its side's walls.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 ## What it blows away on its targets' side only.
@@ -14,6 +15,9 @@ const SCATTERED: Array[StringName] = [
 func deal_effect(
 	battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
+	if battle.weather != null and battle.weather.name == &"fog":
+		battle.weather = null
+		battle.say("wg.battle.fog.ended")
 	for effect: WgBattleEffect in user.effects.duplicate():
 		if effect.rapid_spin_affected():
 			_BattleStatuses.remove_effect(battle, user.effects, effect)

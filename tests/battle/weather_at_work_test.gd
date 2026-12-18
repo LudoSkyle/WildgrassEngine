@@ -100,8 +100,15 @@ func test_play_takes_the_weather_shown_on_a_map_outside() -> void:
 		_world.weather.register(shown)
 		map.weather = shown.id
 		assert_str(String(battles._map_weather())).is_equal(
-			{&"rain": "rain", &"sun": "sunny", &"sandstorm": "sandstorm", &"hail": "hail"}.get(
-				category, ""
+			(
+				{
+					&"rain": "rain",
+					&"sun": "sunny",
+					&"sandstorm": "sandstorm",
+					&"hail": "hail",
+					&"fog": "fog"
+				}
+				. get(category, "")
 			)
 		)
 	map.weather = &"shown_rain"
@@ -472,3 +479,42 @@ func test_moonlight_under_air_lock_heals_as_with_no_weather() -> void:
 	_turn(battle)
 	var part := battle.config.heal_weather_part
 	assert_int(own.hp).is_equal(1 + own.max_hp * part.x / part.y)
+
+
+# --- Fog -----------------------------------------------------------------------------
+
+
+func test_fog_lasts_the_battle_unsaid_hurting_no_one_nor_changing_accuracy() -> void:
+	var battle := _world.battle([_mon(&"plainmon", {}, [&"thunder"])], [_mon()], 1, &"wild")
+	battle.setup.weather = &"fog"
+	var said := World.said(battle.start())
+	assert_array(said).not_contains(["wg.battle.fog"])
+	var own: WgBattler = battle.sides[0][0]
+	var foe: WgBattler = battle.sides[1][0]
+	var thunder := _procedure(battle, &"thunder")
+	assert_float(thunder.chance_of_hit(battle, own, foe, _move(battle, &"thunder"))).is_equal(70.0)
+	for _turn_index in 3:
+		said = World.said(_turn(battle))
+		assert_array(said).not_contains(["wg.battle.fog.ended"])
+	assert_str(String(battle.weather.name)).is_equal("fog")
+	assert_int(own.hp).is_equal(own.max_hp)
+	# Started by a game: its words.
+	var started := _battle([_mon()], [_mon()])
+	assert_bool(Weather.start(started, &"fog", null)).is_true()
+	assert_array(World.said(started.events)).contains(["wg.battle.fog"])
+
+
+func test_in_fog_moonlight_heals_a_quarter_and_weather_ball_hits_at_100_normal() -> void:
+	var battle := _battle([_mon(&"plainmon", {}, [&"moonlight"])], [_mon()], &"fog", -1)
+	var own: WgBattler = battle.sides[0][0]
+	own.hp = 1
+	_turn(battle)
+	var part := battle.config.heal_weather_other_part
+	assert_int(own.hp).is_equal(1 + own.max_hp * part.x / part.y)
+	var ball := _battle([_mon(&"plainmon", {}, [&"weather_ball"])], [_mon()], &"fog", -1)
+	var user: WgBattler = ball.sides[0][0]
+	var played := _procedure(ball, &"weather_ball").played_move(
+		ball, user, _move(ball, &"weather_ball")
+	)
+	assert_str(String(played.type)).is_equal("normal")
+	assert_int(played.power).is_equal(100)

@@ -3183,6 +3183,12 @@ msgstr "The hail is crashing down."
 msgid "wg.battle.hail.ended"
 msgstr "The hail stopped."
 
+msgid "wg.battle.fog"
+msgstr "Fog crept up as thick as soup!"
+
+msgid "wg.battle.fog.ended"
+msgstr "The fog lifted."
+
 msgid "wg.battle.sandstorm.buffeted"
 msgstr "{pokemon} is buffeted by the sandstorm!"
 

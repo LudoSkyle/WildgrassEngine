@@ -11,6 +11,7 @@ const StickyWeb := preload("res://addons/wildgrass/battle/effects/sticky_web.gd"
 const Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 const Safeguard := preload("res://addons/wildgrass/battle/effects/safeguard.gd")
+const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 
 const GONE: Array[String] = [
 	"wg.battle.spikes.gone",
@@ -168,3 +169,20 @@ func test_nothing_blown_away_through_protect() -> void:
 	assert_array(said).not_contains(GONE)
 	assert_array(battle.side_effects[0]).has_size(9)
 	assert_array(battle.side_effects[1]).has_size(9)
+
+
+func test_it_lifts_the_fog_first_with_its_words() -> void:
+	var battle := _battle(_party([&"defog"]), _party([&"splash"]))
+	battle.weather = Weather.new(&"fog", -1)
+	_lay_all(battle, 1)
+	var said := _turn(battle)
+	var lifted := said.find("wg.battle.fog.ended")
+	assert_int(lifted).is_greater(said.find("wg.battle.used"))
+	assert_int(said.find(GONE[0] + ".foe")).is_greater(lifted)
+	assert_object(battle.weather).is_null()
+	# Any other weather stays.
+	battle = _battle(_party([&"defog"]), _party([&"splash"]))
+	battle.weather = Weather.new(&"rain", 5)
+	said = _turn(battle)
+	assert_array(said).not_contains(["wg.battle.fog.ended", "wg.battle.rain.ended"])
+	assert_str(String(battle.weather.name)).is_equal("rain")

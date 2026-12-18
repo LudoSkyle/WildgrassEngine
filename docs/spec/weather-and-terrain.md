@@ -15,8 +15,8 @@ and [Tune battles](../wiki/Tune-battles.md).
 
 ### WTR-001 A battle on a map outside starts in the weather shown there, unsaid, for the whole battle
 
-Rain, harsh sunlight, a sandstorm or hail, by the weather's category;
-fog or none, no weather; a map inside, none. A weather already set on
+Rain, harsh sunlight, a sandstorm, hail or fog (WTR-036), by the
+weather's category; none, no weather; a map inside, none. A weather already set on
 the battle stays. Whatever the battle's weather becomes, the map's is
 the same after.
 
@@ -102,6 +102,26 @@ A physical move deals as much; hail raises nothing.
   deals less to it, Tackle as much.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_makes_a_rock_type_s_special_defense_1_5`
+
+## Fog
+
+### WTR-036 Fog, the map's, lasts the battle and changes nothing but what reads any weather
+
+As the reference: a battle on a map outside in the fog starts in it,
+unsaid ("Fog crept up as thick as soup!" only when a game starts it
+itself), and it never ends but by Defog (MOV-182). It hurts no one and
+changes no move's accuracy. What reads any weather reads it: Moonlight,
+Morning Sun and Synthesis heal a quarter, Weather Ball hits at 100, its
+type still Normal.
+
+- **Given** a battle started in the fog, **when** three turns pass,
+  **then** nothing said of it, no one hurt, Thunder's chance still 70,
+  and the fog still on.
+- **Given** the fog, **when** Moonlight is used, **then** a quarter of
+  its user's HP back; Weather Ball, Normal at 100.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_fog_lasts_the_battle_unsaid_hurting_no_one_nor_changing_accuracy`,
+`tests/battle/weather_at_work_test.gd::test_in_fog_moonlight_heals_a_quarter_and_weather_ball_hits_at_100_normal`
 
 ## Air Lock and Cloud Nine
 

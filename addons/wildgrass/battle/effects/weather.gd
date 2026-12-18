@@ -7,7 +7,9 @@
 ## with its words, as the reference's. Rain makes Water moves ×1.5 and Fire
 ## moves ×0.5, harsh sunlight the other way round; a sandstorm makes a Rock
 ## type's Special Defense ×1.5. Unless `felt` is false (Air Lock, Cloud
-## Nine: `battle_field.gd`), when it only counts its turns.
+## Nine: `battle_field.gd`), when it only counts its turns. Fog, the map's
+## only, changes nothing but what reads any weather (Moonlight's heal,
+## Weather Ball's power), as the reference's; Defog lifts it.
 extends WgBattleEffect
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -24,6 +26,7 @@ const STARTED: Dictionary[StringName, String] = {
 	&"sunny": "wg.battle.sunny",
 	&"sandstorm": "wg.battle.sandstorm",
 	&"hail": "wg.battle.hail",
+	&"fog": "wg.battle.fog",
 }
 ## At each end of turn but its last.
 const RAGING: Dictionary[StringName, String] = {
