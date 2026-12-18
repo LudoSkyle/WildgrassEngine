@@ -2121,8 +2121,9 @@ Why: the reference swaps when only one side's item can change hands.
 
 ### MOV-077 Pluck eats its target's berry for good, its effect on its user
 
-Not another item, nor one held for good. A berry asking for a move
-restores one of its eater's moves (HLD-050). A user knocked out by the
+Not another item, nor one held for good. A healing berry acts by its
+own rule on its eater (HLD-062); a berry asking for a move restores one
+of its eater's moves (HLD-050). A user knocked out by the
 blow (Rough Skin) eats nothing, as the reference's.
 
 - **Given** an Oran Berry held by a trainer's Pokémon, **when** Pluck

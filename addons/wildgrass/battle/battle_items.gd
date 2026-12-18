@@ -11,6 +11,7 @@ const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energ
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
@@ -51,22 +52,25 @@ static func gather_honey(battle: WgBattle) -> void:
 			battler.kept_item = HONEY
 
 
-## `battler` eats `berry`: its use (as the bag's in a battle; Pluck,
-## Persim Berry). One asking for a move (Leppa Berry, design 39) restores
-## the PP of the move `berry_move()` picks, at most its most: "{pokemon}
-## restored PP to its {move} move using {item}!" (19:917), as the
-## reference's. Then, whatever the berry did, `battler`'s effects are told
+## `battler` eats `berry`: its own rule if its effect has one (the healing
+## berries, design 39: `eaten_by_force()`), else its use (as the bag's in
+## a battle; Pluck, Persim Berry). One asking for a move (Leppa Berry,
+## design 39) restores the PP of the move `berry_move()` picks, at most its
+## most: "{pokemon} restored PP to its {move} move using {item}!" (19:917),
+## as the reference's. Then, whatever the berry did, `battler`'s effects are told
 ## it ate it (`on_berry_eaten`: Cheek Pouch); a berry with no use isn't
 ## eaten, as the reference's.
 static func eat(battle: WgBattle, battler: WgBattler, berry: WgItem) -> void:
-	var use := battle.procedures.item_use_of(berry.kind)
-	if use.is_empty():
-		return
-	if use.get("move", false):
-		_restore_pp(battle, battler, berry)
-	else:
-		var used: Callable = use["use"]
-		used.call(battle, battler, berry, -1)
+	var own := _BattleField.item_effect_for(battle, berry.id, battler)
+	if own == null or not own.eaten_by_force(battle):
+		var use := battle.procedures.item_use_of(berry.kind)
+		if use.is_empty():
+			return
+		if use.get("move", false):
+			_restore_pp(battle, battler, berry)
+		else:
+			var used: Callable = use["use"]
+			used.call(battle, battler, berry, -1)
 	for effect in battle.each_effects([battler]):
 		effect.on_berry_eaten(battle, battler, berry)
 

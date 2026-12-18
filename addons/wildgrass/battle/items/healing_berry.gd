@@ -86,13 +86,27 @@ func eat(battle: WgBattle) -> void:
 	var berry := _BattleBag.item_of(battle, name)
 	if berry == null:
 		return
+	_eaten(battle)
+	for effect in battle.each_effects([holder]):
+		effect.on_berry_eaten(battle, holder, berry)
+
+
+## Eaten through Pluck or Bug Bite, its holder the user, as the
+## reference's: whatever its HP, Unnerve or not.
+func eaten_by_force(battle: WgBattle) -> bool:
+	_eaten(battle)
+	return true
+
+
+## Its HP, then the berry used up if its holder holds one (the
+## reference's, a plucker's own too), then its flavor.
+func _eaten(battle: WgBattle) -> void:
 	var eater := holder
 	if _BattleHealth.heal(battle, eater, healed(), "") > 0:
 		var words := {"pokemon": eater.name(), "item": _Items.item_name(battle, name)}
 		battle.say("wg.battle.restored_with_item", words, eater)
 	var flavor: StringName = FLAVORS.get(name, &"")
-	_Items.use_up(battle, eater)
+	if eater.held_item == name:
+		_Items.use_up(battle, eater)
 	if not flavor.is_empty() and eater.pokemon.nature_data().disliked_flavor == flavor:
 		_BattleStatuses.give_status(battle, eater, &"confusion", eater)
-	for effect in battle.each_effects([eater]):
-		effect.on_berry_eaten(battle, eater, berry)

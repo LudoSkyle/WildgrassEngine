@@ -144,6 +144,14 @@ static func item_of(battle: WgBattle, battler: WgBattler) -> WgItemEffect:
 	return battler.item_effect
 
 
+## A new effect of the item `symbol` for `battler`, whatever it holds;
+## null if the item has none.
+static func item_effect_for(
+	battle: WgBattle, symbol: StringName, battler: WgBattler
+) -> WgItemEffect:
+	return _made(battle, &"item", symbol, battler) as WgItemEffect
+
+
 static func _made(
 	battle: WgBattle, kind: StringName, symbol: StringName, battler: WgBattler
 ) -> WgBattleEffect:

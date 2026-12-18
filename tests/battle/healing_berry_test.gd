@@ -264,3 +264,61 @@ func test_a_one_hit_knockout_held_back_leaves_enigma_berry_uneaten() -> void:
 	assert_array(said).contains(["wg.battle.endured.wild"])
 	assert_int(foe.hp).is_equal(1)
 	assert_str(String(foe.held_item)).is_equal("enigma_berry")
+
+
+## A plainmon knowing Pluck (`more`) against a level-100 foe holding
+## `berry` (`foe_more`), started, the player's faster.
+func _plucked(berry: StringName, more := {}, foe_more := {}) -> WgBattle:
+	var held := {"held_item": berry}
+	held.merge(foe_more)
+	var own := _world.make(&"plainmon", [&"pluck"], 50, more)
+	var battle := _world.battle([own], [_world.make(&"plainmon", [&"splash"], 100, held)], 1)
+	battle.config.critical_rates.assign([0])
+	battle.start()
+	battle.sides[0][0].stages[&"speed"] = 6
+	return battle
+
+
+func test_a_plucked_healing_berry_heals_its_user_by_its_own_rule() -> void:
+	var battle := _plucked(&"figy_berry", {"nature": &"modest"})
+	var user := battle.active(0, 0)
+	user.hp = user.max_hp - user.max_hp / 3 - 1
+	var said := _turn(battle)
+	assert_int(user.hp).is_equal(user.max_hp - 1)
+	var eaten := said.find("wg.battle.ate_berry")
+	assert_int(said.find("wg.battle.restored_with_item")).is_greater(eaten)
+	assert_int(said.find("wg.battle.confused")).is_greater(
+		said.find("wg.battle.restored_with_item")
+	)
+	assert_str(String(battle.active(1, 0).held_item)).is_empty()
+
+
+func test_a_plucked_berry_heals_whatever_the_hp_unnerve_or_not_with_ripen() -> void:
+	var battle := _plucked(&"oran_berry", {"ability": &"ripen"}, {"ability": &"unnerve"})
+	var user := battle.active(0, 0)
+	user.hp = user.max_hp - 25
+	_turn(battle)
+	assert_int(user.hp).is_equal(user.max_hp - 5)
+	var full := _plucked(&"sitrus_berry")
+	var said := _turn(full)
+	assert_array(said).contains(["wg.battle.ate_berry"])
+	assert_array(said).not_contains(["wg.battle.restored_with_item"])
+	assert_str(String(full.active(1, 0).held_item)).is_empty()
+
+
+func test_a_plucked_enigma_berry_heals_with_no_super_effective_blow() -> void:
+	var battle := _plucked(&"enigma_berry")
+	var user := battle.active(0, 0)
+	user.hp = 1
+	_turn(battle)
+	assert_int(user.hp).is_equal(1 + user.max_hp / 4)
+
+
+func test_the_plucker_s_own_item_stays_but_the_same_berry_as_the_reference() -> void:
+	var other := _plucked(&"oran_berry", {"held_item": &"sitrus_berry"})
+	_turn(other)
+	assert_str(String(other.active(0, 0).held_item)).is_equal("sitrus_berry")
+	var same := _plucked(&"oran_berry", {"held_item": &"oran_berry"})
+	same.active(0, 0).hp = same.active(0, 0).max_hp
+	_turn(same)
+	assert_str(String(same.active(0, 0).held_item)).is_empty()

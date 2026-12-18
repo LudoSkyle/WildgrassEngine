@@ -11,3 +11,10 @@ func show_banner(battle: WgBattle) -> void:
 	var event := WgBattleEvent.of(&"item", holder)
 	event.what = name
 	battle.events.append(event)
+
+
+## Eaten whole by its holder another way than its own (Pluck, Bug Bite):
+## the berry's own rule on its holder, true if it has one; else the
+## item's use acts (`eat()` of `battle_items.gd`).
+func eaten_by_force(_battle: WgBattle) -> bool:
+	return false
