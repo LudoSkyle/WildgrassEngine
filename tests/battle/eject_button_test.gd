@@ -169,3 +169,39 @@ func test_dragon_tail_into_it_the_holder_leaves_by_its_button_only() -> void:
 	for foe: WgBattler in battle.sides[1]:
 		out += int(foe.on_field())
 	assert_int(out).is_equal(1)
+
+
+func test_in_a_double_both_of_the_player_s_holders_hit_by_one_move_leave_in_turn() -> void:
+	var wave := WgMove.new()
+	wave.id = &"wave"
+	wave.name = "Wave"
+	wave.type = &"water"
+	wave.category = WgMove.Category.SPECIAL
+	wave.power = 20
+	wave.accuracy = 0
+	wave.pp = 10
+	wave.target = &"adjacent_all_foe"
+	_world.moves.register(wave)
+	var foes := [_world.make(&"plainmon", [&"wave"], 50), _world.make(&"plainmon", [&"splash"], 50)]
+	var battle := _world.battle([_holder(), _holder()] + _party([&"growl"], 2), foes, 1)
+	battle.setup.double = true
+	battle.config.critical_rates.assign([0])
+	battle.start()
+	for battler: WgBattler in battle.sides[1]:
+		battler.stages[&"speed"] = 6
+	var first := battle.active(0, 0)
+	var second := battle.active(0, 1)
+	battle.choose(WgBattleChoice.use(0))
+	battle.choose(WgBattleChoice.use(0))
+	var said := World.said(battle.play_turn())
+	assert_int(said.count("item toximon")).is_equal(2)
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+	assert_int(battle.needs().get("position", -1)).is_equal(0)
+	battle.replace(2)
+	assert_bool(first.on_field()).is_false()
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
+	assert_int(battle.needs().get("position", -1)).is_equal(1)
+	battle.replace(3)
+	assert_bool(second.on_field()).is_false()
+	assert_bool((battle.sides[0][2] as WgBattler).on_field()).is_true()
+	assert_bool((battle.sides[0][3] as WgBattler).on_field()).is_true()

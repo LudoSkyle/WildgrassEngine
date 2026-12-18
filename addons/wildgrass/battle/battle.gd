@@ -819,7 +819,8 @@ func _end_turn() -> void:
 
 
 ## Makes the switches the action just played asked for; true if the turn
-## waits for the player's choice (its Pokémon leaving).
+## waits for the player's choice (its Pokémon leaving), the requests left
+## kept for after it (two Eject Buttons on one move).
 func _switch_as_asked() -> bool:
 	while not switch_requests.is_empty() and not is_over():
 		var request: Dictionary = switch_requests.pop_front()
@@ -832,7 +833,6 @@ func _switch_as_asked() -> bool:
 			continue
 		if _BattleTrainer.is_player_s(who) and not request.get("dragged", false):
 			_leaving = who
-			switch_requests.clear()
 			return true
 		var next: WgBattler = (
 			_BattleAi.replacement(self, who)
