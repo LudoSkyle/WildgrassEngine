@@ -235,7 +235,8 @@ The end is looked at on the frame after a blow, before anything else.
 
 - **Given** a last item bared, **when** the blow ends, **then**
   `mining_win`, "Everything has been dug up!", and for each item "You
-  obtain the item …", the item received by the bag; the screen closes, a
+  obtain the item …", the item received by the bag as any gift (its
+  jingle, a TM's or a berry's own: SND-025); the screen closes, a
   game won counted.
 
 Tests: `tests/mining/mining_screen_test.gd::test_every_item_dug_out_wins_each_said_and_given_then_the_screen_closes`

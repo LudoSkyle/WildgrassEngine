@@ -241,6 +241,10 @@ func test_every_item_dug_out_wins_each_said_and_given_then_the_screen_closes() -
 	var screen := await _playing(grid)
 	var closed := _closing(screen)
 	var mining := _world.services.mining
+	var gifts: Array[String] = []
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
 	_world.press("ui_accept")
 	screen.advance(0.2)
 	assert_int(mining.won).is_equal(0)
@@ -256,6 +260,8 @@ func test_every_item_dug_out_wins_each_said_and_given_then_the_screen_closes() -
 	_world.write()
 	assert_str(_world.box_text()).is_equal("You obtain the item Fire Stone.")
 	assert_int(_world.bag.count(&"fire_stone")).is_equal(1)
+	# Received as any gift: its jingle, a TM's or a berry's own (SND-025).
+	assert_array(gifts).is_equal(["fire_stone 1"])
 	assert_bool(closed[0]).is_false()
 	_world.press("ui_accept")
 	await get_tree().process_frame
