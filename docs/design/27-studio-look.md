@@ -38,10 +38,6 @@ events' to do, not the box's.
 
 ## Crossfades not yet the reference's
 
-- **The menu ended by its entry** (saved, the language changed, a move
-  used on the map): the reference's bare transition there has a length
-  its native code sets, not read; here the 8 ticks of coming back. To
-  measure on a burst of Studio's screen.
 - **The evolution**: after a battle, the reference keeps the battle from
   fading back between two evolutions; here the evolution opens at once.
 - **The Pokédex's entry opened by an event**: a screen of its own there,

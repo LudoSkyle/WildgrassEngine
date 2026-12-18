@@ -330,6 +330,32 @@ func test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once() 
 	assert_object(_world.screens.top()).is_same(screen)
 
 
+func test_an_entry_ending_the_menu_takes_its_screen_into_the_map_in_8_ticks_no_slide() -> void:
+	_world.menu.add_entry(
+		&"saved",
+		"Saved",
+		func() -> bool:
+			await _world.menu.show_screen(&"bag")
+			return true,
+		"",
+		&"bag"
+	)
+	var screen := _opened()
+	_press("ui_accept")
+	_after(screen, 0.25)
+	var bag := _world.screens.top()
+	bag.crossfade = 16.0 / 60.0
+	_press("ui_cancel")
+	for _tick in 7:
+		_world.screens.advance(1.0 / 60.0)
+	assert_array([_world.screens.top() == bag, screen.is_closed()]).is_equal([true, false])
+	_world.screens.advance(1.0 / 60.0)
+	# The menu gone with the bag, without sliding back in.
+	assert_array([screen.is_closed(), screen.visible, _world.screens.stack().is_empty()]).is_equal(
+		[true, false, true]
+	)
+
+
 func test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first() -> void:
 	_world.menu.add_entry(&"done", "Done", func() -> bool: return true, "", &"bag")
 	var screen := _opened()

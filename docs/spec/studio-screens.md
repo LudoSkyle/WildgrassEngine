@@ -36,6 +36,21 @@ Why: the reference mixes a screen in over 16 ticks, its screens'
 default; its menu slides instead and holds nothing, and an entry's screen
 goes back to it in 8, measured on Studio's pictures.
 
+### SSC-183 An entry that ends the menu takes its screen into the map in 8 ticks, the menu not sliding back
+
+Saved, the language changed, a move used on the map: the entry's screen
+crossfades away in the menu's 8 ticks, and the menu closes with it,
+neither sliding in nor out.
+
+- **Given** an entry whose bag, crossfading, ends the menu, **when** the
+  bag is cancelled, **then** after 7 ticks the bag still shows and the
+  menu is open; on the 8th both are gone, the menu never shown again.
+
+Tests: `tests/studio/menu_look_test.gd::test_an_entry_ending_the_menu_takes_its_screen_into_the_map_in_8_ticks_no_slide`
+
+Why: the reference stops its menu there and calls a bare transition,
+whose length is its graphics module's default: 8 frames.
+
 ## The pause menu
 
 ### SSC-002 A button per entry down the right edge, its icon's row and its text; the chosen one 6 pixels left
