@@ -18,7 +18,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[Wg
 		return false
 	var turns := (
 		battle.config.terrain_extender_turns
-		if user.active_item() == &"terrain_extender"
+		if user.active_item(battle) == &"terrain_extender"
 		else battle.config.terrain_turns
 	)
 	if battle.terrain != null:

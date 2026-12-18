@@ -73,7 +73,7 @@ static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> boo
 		return false
 	var turns_on := (
 		battle.config.weather_rock_turns
-		if user != null and user.active_item() == ROCKS.get(weather, &"")
+		if user != null and user.active_item(battle) == ROCKS.get(weather, &"")
 		else battle.config.weather_turns
 	)
 	if battle.weather != null:
@@ -114,7 +114,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 
 
 ## True if a sandstorm or hail spares `battler`.
-func spares(battler: WgBattler) -> bool:
+func spares(battle: WgBattle, battler: WgBattler) -> bool:
 	var spared: Dictionary = SPARED.get(name, {})
 	var types: Array = spared.get("types", [])
 	var abilities: Array = spared.get("abilities", [])
@@ -122,7 +122,7 @@ func spares(battler: WgBattler) -> bool:
 		spared.is_empty()
 		or types.any(battler.has_type)
 		or battler.ability in abilities
-		or battler.active_item() == SPARED_ITEM
+		or battler.active_item(battle) == SPARED_ITEM
 		or battler.effect(&"out_of_reach") != null
 	)
 
@@ -132,7 +132,7 @@ func _hurt_all(battle: WgBattle) -> void:
 	for battler in _BattleField.by_speed(battle, battle.fighting()):
 		if battle.is_over():
 			return
-		if spares(battler):
+		if spares(battle, battler):
 			continue
 		battle.say("wg.battle.%s.buffeted" % name, {"pokemon": battler.name()}, battler)
 		@warning_ignore("integer_division")

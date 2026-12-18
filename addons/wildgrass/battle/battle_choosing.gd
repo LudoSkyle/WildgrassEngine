@@ -224,4 +224,4 @@ static func held(battle: WgBattle, battler: WgBattler, running: bool) -> bool:
 ## True if `battler`, switching out (not `running`), holds one of the
 ## `battle` config's `free_switch_items` (Shed Shell): nothing holds it in.
 static func free_to_switch(battle: WgBattle, battler: WgBattler, running: bool) -> bool:
-	return not running and String(battler.active_item()) in battle.config.free_switch_items
+	return not running and String(battler.active_item(battle)) in battle.config.free_switch_items

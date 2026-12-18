@@ -223,6 +223,13 @@ bag's refusal on a Pokémon under it (`refusal_of()` of `battle_bag.gd`)
 is asked of the player's choice and of the AI's. Follow-up: Baton Pass,
 not built, would pass it on, as the reference's.
 
+Magic Room is built (MOV-170, MOV-171), closing batch 6. As the
+reference's `terrain_effects`, the gate asks the field's effects too, so
+it takes the battle: `active_item(battle)`, every call site passing it
+(a site missing it does not parse). Its effect answers the same hook; its
+move toggles it, once per use. The bag's items still work under it, as
+the reference's.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come

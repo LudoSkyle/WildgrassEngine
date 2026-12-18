@@ -137,8 +137,10 @@ static func ability_of(battle: WgBattle, battler: WgBattler) -> WgAbilityEffect:
 
 ## The effect of `battler`'s held item, as `ability_of()`.
 static func item_of(battle: WgBattle, battler: WgBattler) -> WgItemEffect:
-	if battler.item_effect == null or battler.item_effect.name != battler.active_item():
-		battler.item_effect = _made(battle, &"item", battler.active_item(), battler) as WgItemEffect
+	if battler.item_effect == null or battler.item_effect.name != battler.active_item(battle):
+		battler.item_effect = (
+			_made(battle, &"item", battler.active_item(battle), battler) as WgItemEffect
+		)
 	return battler.item_effect
 
 
@@ -213,7 +215,7 @@ static func played(
 ## Telekinesis lift it.
 static func is_grounded(battle: WgBattle, battler: WgBattler) -> bool:
 	if (
-		battler.active_item() == &"iron_ball"
+		battler.active_item(battle) == &"iron_ball"
 		or battler.effect(&"ingrain") != null
 		or battler.effect(&"smack_down") != null
 		or _has_gravity(battle)
@@ -222,7 +224,7 @@ static func is_grounded(battle: WgBattle, battler: WgBattler) -> bool:
 	return not (
 		battler.has_type(&"flying")
 		or battler.ability == &"levitate"
-		or battler.active_item() == &"air_balloon"
+		or battler.active_item(battle) == &"air_balloon"
 		or battler.effect(&"magnet_rise") != null
 		or battler.effect(&"telekinesis") != null
 	)

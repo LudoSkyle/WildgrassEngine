@@ -244,9 +244,10 @@ func on_delete(_battle: WgBattle) -> void:
 	pass
 
 
-## True if its holder's item works not while it holds (Embargo), as the
-## reference's: `active_item()` of `battler.gd` reads none. Asked of its
-## holder's own effects.
+## True if its holder's item works not while it holds (Embargo), or every
+## battler's (Magic Room, on the field), as the reference's: `active_item()`
+## of `battler.gd` reads none. Asked of the field's effects and of the
+## battler's own.
 func on_held_item_use_prevention() -> bool:
 	return false
 

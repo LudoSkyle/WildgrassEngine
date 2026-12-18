@@ -39,7 +39,7 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 	if (
 		not battle.is_grounded(with)
 		or not _BattleAbilities.hurt_indirectly(with)
-		or with.active_item() == &"heavy_duty_boots"
+		or with.active_item(battle) == &"heavy_duty_boots"
 	):
 		return
 	var said: Array[WgBattleEvent] = [

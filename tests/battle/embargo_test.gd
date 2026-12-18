@@ -54,7 +54,7 @@ func test_its_target_s_item_works_not_for_5_turns_with_its_words() -> void:
 	foe.hp = foe.max_hp / 2
 	var said := _turn(battle)
 	assert_int(said.find("wg.battle.embargo.foe")).is_greater(said.find("wg.battle.used"))
-	assert_that(foe.active_item()).is_equal(&"")
+	assert_that(foe.active_item(battle)).is_equal(&"")
 	assert_that(foe.held_item).is_equal(&"leftovers")
 	assert_object(BattleField.item_of(battle, foe)).is_null()
 	assert_array(said).not_contains(["wg.battle.restored_with_item.foe"])
@@ -66,7 +66,7 @@ func test_its_target_s_item_works_not_for_5_turns_with_its_words() -> void:
 	said = _turn(battle, WgBattleChoice.use(1))
 	assert_array(said).contains(["wg.battle.embargo.ended.foe"])
 	assert_int(foe.hp).is_equal(foe.max_hp / 2)
-	assert_that(foe.active_item()).is_equal(&"leftovers")
+	assert_that(foe.active_item(battle)).is_equal(&"leftovers")
 	said = _turn(battle, WgBattleChoice.use(1))
 	assert_array(said).contains(["wg.battle.restored_with_item.foe"])
 
@@ -88,18 +88,18 @@ func test_it_is_gone_as_its_holder_leaves_the_field() -> void:
 	var battle := _battle(own, [_mon([&"embargo"])], &"trainer", false)
 	_turn(battle)
 	var first: WgBattler = battle.sides[0][0]
-	assert_that(first.active_item()).is_equal(&"")
+	assert_that(first.active_item(battle)).is_equal(&"")
 	_turn(battle, WgBattleChoice.switch_to(1))
 	_turn(battle, WgBattleChoice.switch_to(1))
 	var back: WgBattler = battle.sides[0][0]
 	assert_object(back.effect(&"embargo")).is_null()
-	assert_that(back.active_item()).is_equal(&"leftovers")
+	assert_that(back.active_item(battle)).is_equal(&"leftovers")
 	# One ended, not yet taken away, holds it back no longer.
 	var ended := Embargo.new(5)
 	back.add_effect(ended)
-	assert_that(back.active_item()).is_equal(&"")
+	assert_that(back.active_item(battle)).is_equal(&"")
 	ended.kill()
-	assert_that(back.active_item()).is_equal(&"leftovers")
+	assert_that(back.active_item(battle)).is_equal(&"leftovers")
 
 
 func test_no_item_of_the_bag_is_used_on_it() -> void:

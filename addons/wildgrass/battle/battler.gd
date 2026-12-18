@@ -240,10 +240,16 @@ func reset_stages() -> void:
 		stages[stat] = 0
 
 
-## The item whose effect works, as the reference's `battle_item_db_symbol`:
-## none while one of its effects prevents it (Embargo) or under Klutz (its
-## ability as read: back once suppressed), its held item else.
-func active_item() -> StringName:
+## The item whose effect works in `battle`, as the reference's
+## `battle_item_db_symbol`: none while one of its effects or of the field's
+## prevents it (Embargo, Magic Room) or under Klutz (its ability as read:
+## back once suppressed), its held item else. No `battle` (a read out of
+## one): no field read.
+func active_item(battle: WgBattle) -> StringName:
+	if battle != null:
+		for found in battle.field_effects:
+			if not found.is_dead() and found.on_held_item_use_prevention():
+				return &""
 	for found in effects:
 		if not found.is_dead() and found.on_held_item_use_prevention():
 			return &""

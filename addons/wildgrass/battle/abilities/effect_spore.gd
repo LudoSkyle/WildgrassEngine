@@ -21,7 +21,7 @@ func on_post_damage(
 	if (
 		launcher.has_type(&"grass")
 		or launcher.ability == &"overcoat"
-		or launcher.active_item() == &"safety_goggles"
+		or launcher.active_item(battle) == &"safety_goggles"
 	):
 		return
 	var drawn := battle.random.randi_range(0, 9)

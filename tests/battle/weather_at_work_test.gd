@@ -165,8 +165,8 @@ func test_a_sandstorm_spares_rock_ground_steel_its_abilities_goggles_and_out_of_
 	var reached := _battle([_mon()], [_mon()], &"sandstorm")
 	var away: WgBattler = reached.sides[0][0]
 	away.add_effect(OutOfReach.new([], []))
-	assert_bool((reached.weather as Weather).spares(away)).is_true()
-	assert_bool((reached.weather as Weather).spares(reached.sides[1][0])).is_false()
+	assert_bool((reached.weather as Weather).spares(reached, away)).is_true()
+	assert_bool((reached.weather as Weather).spares(reached, reached.sides[1][0])).is_false()
 
 
 func test_hail_spares_ice_types_and_its_abilities_but_not_rock() -> void:
@@ -190,8 +190,8 @@ func test_hail_spares_ice_types_and_its_abilities_but_not_rock() -> void:
 	var reached := _battle([_mon()], [_mon()], &"hail")
 	var away: WgBattler = reached.sides[0][0]
 	away.add_effect(OutOfReach.new([], []))
-	assert_bool((reached.weather as Weather).spares(away)).is_true()
-	assert_bool((reached.weather as Weather).spares(reached.sides[1][0])).is_false()
+	assert_bool((reached.weather as Weather).spares(reached, away)).is_true()
+	assert_bool((reached.weather as Weather).spares(reached, reached.sides[1][0])).is_false()
 
 
 func test_rain_and_sun_hurt_no_one_and_the_last_turn_says_only_its_end() -> void:
