@@ -1,8 +1,9 @@
 ## An egg hatching drawn as Studio draws it (feature 26): over the battle
 ## background the reference picks out of battle, as the evolution's
 ## (`WgStudioEvolutionScreen`), the egg and the Pokémon each standing on
-## the screen's centre, the egg rocking on its base. Point
-## `wildgrass/screens/hatching` to its scene.
+## the screen's centre, the egg rocking on its base. A screen of its own
+## there, mixed in and out over 16 ticks. Point `wildgrass/screens/hatching`
+## to its scene.
 class_name WgStudioHatchingScreen
 extends WgHatchingScreen
 
@@ -13,6 +14,10 @@ const _Evolution := preload("res://addons/wildgrass/studio/look/studio_evolution
 ## Reads the backgrounds, at the game's start.
 static func _prepare(services: WgServices) -> void:
 	_Evolution._prepare(services)
+
+
+func _init() -> void:
+	crossfade = _Look.CROSSFADE
 
 
 func _on_open(args: Dictionary) -> void:
