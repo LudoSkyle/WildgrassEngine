@@ -954,6 +954,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
 | `wg.battle.fog` | Fog crept up as thick as soup! (said only when a game starts it: the map's is on unsaid) | `100018:91` |
 | `wg.battle.fog.ended` | The fog lifted. (Defog) | `100018:96` |
+| `wg.battle.perish_song` | All Pokémon that hear the song will faint in three turns! | `100018:125` |
 | `wg.battle.sandstorm.buffeted` | {pokemon} is buffeted by the sandstorm! | `100019:396` |
 | `wg.battle.hail.buffeted` | {pokemon} is buffeted by the hail! | `100019:399` |
 | `wg.battle.electric_terrain.protected` | {pokemon} surrounds itself with electrified terrain! | `100019:1207` |
@@ -1115,6 +1116,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.safeguard.protected` | {pokemon} is protected by Safeguard! | `100019:842` |
 | `wg.battle.aqua_ring` | {pokemon} surrounded itself with a veil of water! | `100019:601` |
 | `wg.battle.aqua_ring.restored` | Aqua Ring restored {pokemon}'s HP! | `100019:604` |
+| `wg.battle.perish_song.count` | {pokemon}'s perish count fell to {count}! | `100019:863` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
 | `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
 | `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |

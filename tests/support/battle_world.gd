@@ -520,6 +520,18 @@ func _side_moves() -> void:
 		{"accuracy": 0, "target": &"all_ally", "effect": &"safe_guard"}
 	)
 	_move(
+		&"perish_song",
+		&"normal",
+		status,
+		0,
+		{
+			"accuracy": 0,
+			"target": &"all_pokemon",
+			"effect": &"perish_song",
+			"flags": [&"sound", &"bypasses_substitute"]
+		}
+	)
+	_move(
 		&"brick_break",
 		&"fighting",
 		WgMove.Category.PHYSICAL,

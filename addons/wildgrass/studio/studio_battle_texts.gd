@@ -56,6 +56,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.safeguard.protected": "100019:842",
 	"wg.battle.aqua_ring": "100019:601",
 	"wg.battle.aqua_ring.restored": "100019:604",
+	"wg.battle.perish_song.count": "100019:863",
 	"wg.battle.drained": "100019:905",
 	"wg.battle.liquid_ooze": "100019:457",
 	"wg.battle.crashed": "100019:908",
@@ -337,6 +338,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.hail.ended": "100018:95",
 	"wg.battle.fog": "100018:91",
 	"wg.battle.fog.ended": "100018:96",
+	"wg.battle.perish_song": "100018:125",
 	"wg.battle.weather_gone": "100018:97",
 	"wg.battle.electric_terrain": "100060:226",
 	"wg.battle.electric_terrain.ended": "100060:227",
@@ -500,6 +502,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
 		elif key == "wg.battle.go.three":
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other", "PKNICK(0002)": "third"}
+		elif key.begins_with("wg.battle.perish_song.count"):
+			all[key] = {"PKNICK(0000)": "pokemon", "NUM1(0001)": "count"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
 		elif key == "wg.box.sent":
