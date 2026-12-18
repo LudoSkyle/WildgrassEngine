@@ -190,8 +190,8 @@ takes Toxic Spikes away the same way.
 
 Defog is built (MOV-160, MOV-161): Rapid Spin's leave taken on each side,
 and on its targets' side Reflect, Light Screen, Aurora Veil and Mist.
-Follow-up: the fog it clears in the reference is no battle weather here
-yet. Safeguard, built since (MOV-178 to MOV-181), is blown away with the
+The fog, a battle weather since (WTR-036), it lifts first (MOV-182).
+Safeguard, built since (MOV-178 to MOV-181), is blown away with the
 walls.
 
 Court Change is built (MOV-162, MOV-163): the two sides' effects swapped,

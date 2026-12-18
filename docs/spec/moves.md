@@ -1419,6 +1419,22 @@ a bind; Leech Seed gone silently. Its target's evasion down one.
 
 Tests: `tests/battle/defog_test.gd::test_it_frees_its_user_from_a_bind_and_leech_seed`
 
+### MOV-182 Defog lifts the fog first, "The fog lifted."
+
+As the reference: after its stages, the fog (WTR-036) is gone, "The fog
+lifted.", before the rest it blows away. Another weather stays.
+
+- **Given** the fog and the hazards on the foe's side, **when** the
+  player's Defog is used, **then** "The fog lifted." before the hazards'
+  words, and no weather.
+- **Given** rain, **when** Defog is used, **then** the rain stays, unsaid.
+
+Tests: `tests/battle/defog_test.gd::test_it_lifts_the_fog_first_with_its_words`
+
+Why: Better than the reference: only "The fog lifted." is said. The
+reference then says its own line, Studio's 18:98, which is the
+sandstorm's "The sandstorm is raging.", a wrong index.
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and

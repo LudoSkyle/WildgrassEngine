@@ -34,6 +34,7 @@ const BATTLE_WEATHERS: Dictionary[StringName, StringName] = {
 	&"sun": &"sunny",
 	&"sandstorm": &"sandstorm",
 	&"hail": &"hail",
+	&"fog": &"fog",
 }
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
@@ -687,8 +688,8 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 
 
 ## The battle's name of the weather shown on the current map, if it is
-## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`;
-## empty for none or fog.
+## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`,
+## `fog`; empty for none.
 func _map_weather() -> StringName:
 	var map: WgMap = maps.current if maps != null else null
 	if weather == null or map == null or not map.outside:
