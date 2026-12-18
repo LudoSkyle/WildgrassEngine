@@ -10,6 +10,7 @@ const StealthRock := preload("res://addons/wildgrass/battle/effects/stealth_rock
 const StickyWeb := preload("res://addons/wildgrass/battle/effects/sticky_web.gd")
 const Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
+const Safeguard := preload("res://addons/wildgrass/battle/effects/safeguard.gd")
 
 const GONE: Array[String] = [
 	"wg.battle.spikes.gone",
@@ -22,6 +23,7 @@ const ENDED: Array[String] = [
 	"wg.battle.light_screen.ended",
 	"wg.battle.aurora_veil.ended",
 	"wg.battle.mist.ended",
+	"wg.battle.safeguard.ended",
 ]
 
 var _world: World
@@ -63,7 +65,8 @@ func _turn(battle: WgBattle) -> Array[String]:
 	return World.said(events)
 
 
-## The four hazards on `side`, then its walls and Mist, in that order.
+## The four hazards on `side`, then its walls, Mist and Safeguard, in that
+## order.
 static func _lay_all(battle: WgBattle, side: int) -> void:
 	for made: WgBattleEffect in [
 		Spikes.new(side),
@@ -74,6 +77,7 @@ static func _lay_all(battle: WgBattle, side: int) -> void:
 		Wall.new(battle, &"light_screen", side, 5),
 		Wall.new(battle, &"aurora_veil", side, 5),
 		Mist.new(battle, side),
+		Safeguard.new(side),
 	]:
 		battle.side_effects[side].append(made)
 
@@ -106,11 +110,13 @@ func test_it_blows_the_hazards_off_each_side_and_the_walls_off_its_target_s() ->
 	assert_int(last).is_greater(-1)
 	assert_int(_in_order(said, ENDED, ".foe", said.find(GONE[3] + ".foe"))).is_greater(-1)
 	assert_array(said).not_contains(ENDED)
-	# Its own side keeps its walls and Mist.
+	# Its own side keeps its walls, Mist and Safeguard.
 	var own: Array[StringName] = []
 	for effect: WgBattleEffect in battle.side_effects[0]:
 		own.append(effect.name)
-	assert_array(own).contains_exactly([&"reflect", &"light_screen", &"aurora_veil", &"mist"])
+	assert_array(own).contains_exactly(
+		[&"reflect", &"light_screen", &"aurora_veil", &"mist", &"safeguard"]
+	)
 	assert_array(battle.side_effects[1]).is_empty()
 
 
@@ -160,5 +166,5 @@ func test_nothing_blown_away_through_protect() -> void:
 	_lay_all(battle, 1)
 	var said := _turn(battle)
 	assert_array(said).not_contains(GONE)
-	assert_array(battle.side_effects[0]).has_size(8)
-	assert_array(battle.side_effects[1]).has_size(8)
+	assert_array(battle.side_effects[0]).has_size(9)
+	assert_array(battle.side_effects[1]).has_size(9)

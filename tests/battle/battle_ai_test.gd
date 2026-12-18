@@ -12,6 +12,7 @@ const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.g
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
+const Safeguard := preload("res://addons/wildgrass/battle/effects/safeguard.gd")
 const Held := preload("res://addons/wildgrass/battle/effects/held.gd")
 const Embargo := preload("res://addons/wildgrass/battle/effects/embargo.gd")
 const Procedure := preload("res://addons/wildgrass/battle/move_procedure.gd")
@@ -507,6 +508,16 @@ func test_mean_look_foresight_and_disable_weigh_low_on_a_target_that_has_them() 
 	disabled.name = &"disable"
 	own.add_effect(disabled)
 	assert_float(_weight(battle, &"disable")).is_between(0.25, 0.5)
+
+
+func test_safeguard_weighs_low_when_its_side_has_it() -> void:
+	var battle := _against([&"safeguard"], 1)
+	assert_float(_weight(battle, &"safeguard")).is_equal_approx(exp(0.1) * 0.85, 0.000001)
+	BattleStatuses.add_side_effect(battle, 0, Safeguard.new(0))
+	assert_float(_weight(battle, &"safeguard")).is_equal_approx(exp(0.1) * 0.85, 0.000001)
+	BattleStatuses.add_side_effect(battle, 1, Safeguard.new(1))
+	for i in 10:
+		assert_float(_weight(battle, &"safeguard")).is_between(0.25, 0.5)
 
 
 func test_a_game_s_weighing_replaces_the_engine_s_from_its_level() -> void:

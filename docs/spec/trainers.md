@@ -403,7 +403,7 @@ Tests: `tests/battle/battle_ai_test.gd::test_a_status_move_whose_status_cannot_w
 ### TRN-034 The procedures the engine has weigh their moves as the reference's
 
 Healing, Heal Bell, the walls, weather and terrain, multi-hit moves, Mean
-Look, Foresight and Disable.
+Look, Foresight, Disable and Safeguard.
 
 - **Given** a trainer's Pokémon at a quarter of its HP, **when** it weighs
   Recover, **then** 1.5, and Recover is chosen.
@@ -413,7 +413,8 @@ Tests: `tests/battle/battle_ai_test.gd::test_a_healing_move_weighs_the_hp_its_us
 `tests/battle/battle_ai_test.gd::test_a_wall_weighs_nothing_up_more_when_a_foe_has_a_move_it_weakens`,
 `tests/battle/battle_ai_test.gd::test_a_weather_or_terrain_move_weighs_0_8_low_when_on_more_with_its_item`,
 `tests/battle/battle_ai_test.gd::test_a_multi_hit_move_weighs_its_blows_from_level_3`,
-`tests/battle/battle_ai_test.gd::test_mean_look_foresight_and_disable_weigh_low_on_a_target_that_has_them`
+`tests/battle/battle_ai_test.gd::test_mean_look_foresight_and_disable_weigh_low_on_a_target_that_has_them`,
+`tests/battle/battle_ai_test.gd::test_safeguard_weighs_low_when_its_side_has_it`
 
 Why: the reference weighs Reflect and Light Screen the wrong way round:
 low when every foe has a move they weaken. The engine weighs a wall low

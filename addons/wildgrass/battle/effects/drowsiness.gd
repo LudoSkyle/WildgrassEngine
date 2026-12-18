@@ -1,6 +1,7 @@
 ## Yawn's drowsiness (design 39, batch 3), as the reference's: at the end
 ## of the next turn, its holder falls asleep (`give_status()`, Yawn's user
-## the launcher: Insomnia, Sweet Veil… keep it awake with their words). It
+## the launcher: Insomnia, Sweet Veil… keep it awake with their words;
+## Safeguard, raised since, does not). It
 ## ends unsaid when its holder has a status by then, or stands on Electric
 ## or Misty Terrain; gone when its holder leaves.
 extends WgBattleEffect
@@ -10,6 +11,9 @@ const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.
 
 ## The terrains that end it.
 const WAKING_TERRAINS: Array[StringName] = [&"electric_terrain", &"misty_terrain"]
+
+## True once its sleep is given, its last turn: Safeguard lets it through.
+var due := false
 
 ## Yawn's user.
 var _origin: WeakRef
@@ -35,4 +39,5 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	):
 		kill()
 		return
+	due = true
 	_BattleStatuses.give_status(battle, holder, &"sleep", _origin.get_ref() as WgBattler)

@@ -98,6 +98,16 @@ static func register(battles: WgBattlesService) -> void:
 	battles.register_ai_weighing(
 		&"2hits", {"weigh": _two_hits, "effectiveness": true, "power": false, "always": false}, 3
 	)
+	battles.register_ai_weighing(
+		&"safe_guard",
+		{
+			"weigh": _unstackable_side.bind(&"safeguard"),
+			"effectiveness": false,
+			"power": true,
+			"always": true
+		},
+		1
+	)
 	for effect: Array in [
 		[&"cantflee", &"cant_escape"], [&"foresight", &"foresight"], [&"disable", &"disable"]
 	]:
@@ -288,6 +298,18 @@ static func _unstackable(
 	return (
 		low_odd(battle)
 		if target.effect(effect) != null
+		else kind_weight(battle, move, user, target)
+	)
+
+
+## Safeguard: low when its target's side has it already, as the
+## reference's.
+static func _unstackable_side(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler, effect: StringName
+) -> float:
+	return (
+		low_odd(battle)
+		if _BattleStatuses.side_effect(battle, target.side, effect) != null
 		else kind_weight(battle, move, user, target)
 	)
 

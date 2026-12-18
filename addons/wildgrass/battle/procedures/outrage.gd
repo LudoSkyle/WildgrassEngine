@@ -24,10 +24,10 @@ func deal_effect(
 		if drawn > 1:
 			user.add_effect(_ForcedMove.new(move, targets[0], drawn))
 		else:
-			_calm_down(battle, user)
+			_calm_down(battle, user, user)
 	elif rampage.counter <= 1:
 		rampage.kill()
-		_calm_down(battle, user)
+		_calm_down(battle, user, user)
 	return true
 
 
@@ -46,7 +46,9 @@ func on_failure(
 		_calm_down(battle, user)
 
 
-## Confused by fatigue, unless it already is.
-static func _calm_down(battle: WgBattle, user: WgBattler) -> void:
+## Confused by fatigue, unless it already is: by itself at its last turn
+## (Safeguard lets it through), by nothing when stopped, as the
+## reference's.
+static func _calm_down(battle: WgBattle, user: WgBattler, launcher: WgBattler = null) -> void:
 	if user.is_alive() and user.effect(&"confusion") == null:
-		_BattleStatuses.give_status(battle, user, &"confusion")
+		_BattleStatuses.give_status(battle, user, &"confusion", launcher)

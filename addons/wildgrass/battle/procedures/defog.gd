@@ -1,12 +1,14 @@
 ## `defog` (design 39, batch 5): Defog, as the reference's: its stages (the
 ## target's evasion), then what holds its user takes leave (a bind, Leech
 ## Seed), then the hazards on each side, the player's first, and on its
-## targets' side Reflect, Light Screen, Aurora Veil and Mist, each with
-## its words. A doll keeps its target's evasion, not its side's walls.
+## targets' side Reflect, Light Screen, Aurora Veil, Mist and Safeguard,
+## each with its words. A doll keeps its target's evasion, not its side's walls.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 ## What it blows away on its targets' side only.
-const SCATTERED: Array[StringName] = [&"reflect", &"light_screen", &"aurora_veil", &"mist"]
+const SCATTERED: Array[StringName] = [
+	&"reflect", &"light_screen", &"aurora_veil", &"mist", &"safeguard"
+]
 
 
 func deal_effect(
