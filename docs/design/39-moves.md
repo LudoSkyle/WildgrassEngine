@@ -277,7 +277,9 @@ Heal Block they are eaten for nothing, as the reference's; Enigma Berry
 (`enigma_berry.gd`) waits for a super effective blow. Gluttony, Ripen,
 Unnerve and As One are read by their id. Ripen doubles Enigma Berry's
 quarter too, as the main games; the reference's leaves it out.
-Follow-up: Unnerve's and As One's words as they come in are not said.
+Unnerve's and As One's words as they come in are said (ABL-072,
+ABL-073), as the reference's: As One says it has two Abilities, not
+Unnerve's line, and raises its form's stat as Moxie.
 
 A healing berry eaten through Pluck or Bug Bite acts by its own rule on
 its eater (HLD-062), as the reference's: `eat()` of `battle_items.gd`

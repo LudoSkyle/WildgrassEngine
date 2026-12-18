@@ -46,6 +46,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"turboblaze": _MoldBreaker,
 	&"anticipation": preload("res://addons/wildgrass/battle/abilities/anticipation.gd"),
 	&"frisk": preload("res://addons/wildgrass/battle/abilities/frisk.gd"),
+	&"unnerve": preload("res://addons/wildgrass/battle/abilities/unnerve.gd"),
+	&"as_one": preload("res://addons/wildgrass/battle/abilities/as_one.gd"),
 	&"regenerator": preload("res://addons/wildgrass/battle/abilities/regenerator.gd"),
 	&"shed_skin": _ShedSkin,
 	&"hydration": _ShedSkin,

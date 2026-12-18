@@ -3219,6 +3219,21 @@ msgstr "The wild {pokemon} shuddered!"
 msgid "wg.battle.shuddered.foe"
 msgstr "The opposing {pokemon} shuddered!"
 
+msgid "wg.battle.two_abilities"
+msgstr "{pokemon} has two Abilities!"
+
+msgid "wg.battle.two_abilities.wild"
+msgstr "The wild {pokemon} has two Abilities!"
+
+msgid "wg.battle.two_abilities.foe"
+msgstr "The opposing {pokemon} has two Abilities!"
+
+msgid "wg.battle.unnerve"
+msgstr "The opposing team is too nervous to eat Berries!"
+
+msgid "wg.battle.unnerve.foe"
+msgstr "Your team is too nervous to eat Berries!"
+
 msgid "wg.battle.frisked"
 msgstr "{pokemon} frisked {target} and found its {item}!"
 
