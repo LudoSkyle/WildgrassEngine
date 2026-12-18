@@ -3462,6 +3462,15 @@ msgstr "The wild {pokemon} was prevented from healing!"
 msgid "wg.battle.heal_blocked.foe"
 msgstr "The opposing {pokemon} was prevented from healing!"
 
+msgid "wg.battle.aroma_veil.protected"
+msgstr "{pokemon} is protected by Aroma Veil!"
+
+msgid "wg.battle.aroma_veil.protected.wild"
+msgstr "The wild {pokemon} is protected by Aroma Veil!"
+
+msgid "wg.battle.aroma_veil.protected.foe"
+msgstr "The opposing {pokemon} is protected by Aroma Veil!"
+
 msgid "wg.battle.heal_block_ended"
 msgstr "{pokemon}’s Heal Block wore off!"
 
