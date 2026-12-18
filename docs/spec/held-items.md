@@ -807,3 +807,28 @@ Tests: `tests/battle/healing_berry_test.gd::test_enigma_berry_is_eaten_after_a_s
 `tests/battle/healing_berry_test.gd::test_a_one_hit_knockout_held_back_leaves_enigma_berry_uneaten`,
 `tests/battle/healing_berry_test.gd::test_under_heal_block_it_is_eaten_its_hp_not_given_as_the_reference`,
 `tests/battle/healing_berry_test.gd::test_a_foe_with_unnerve_or_as_one_keeps_it_uneaten`
+
+### HLD-062 A healing berry eaten through Pluck or Bug Bite acts by its own rule on its eater
+
+As the reference's: the user gets the berry's HP whatever its own HP
+(none at full HP), "{pokemon} restored its health using its {item}!",
+its Ripen doubling it, its nature's dislike confusing it; a foe's Unnerve
+does not keep it, nor does Enigma Berry wait for a super effective blow.
+The user keeps an item of its own, but loses the same berry if it holds
+one, as the reference's.
+
+- **Given** a Modest user of Pluck on a Figy Berry, **when** it hits,
+  **then** "stole and ate", a third of its max HP, then it is confused.
+- **Given** a user with Ripen on an Oran Berry held by a foe with
+  Unnerve, **when** it hits, **then** 20 HP; **given** a user at full HP
+  on a Sitrus Berry, **then** no HP, the berry gone.
+- **Given** a user low on an Enigma Berry, **when** Pluck hits, **then**
+  a quarter of its max HP.
+- **Given** a user holding Sitrus Berry, **when** it plucks an Oran
+  Berry, **then** it still holds its own; holding an Oran Berry, **then**
+  it holds nothing.
+
+Tests: `tests/battle/healing_berry_test.gd::test_a_plucked_healing_berry_heals_its_user_by_its_own_rule`,
+`tests/battle/healing_berry_test.gd::test_a_plucked_berry_heals_whatever_the_hp_unnerve_or_not_with_ripen`,
+`tests/battle/healing_berry_test.gd::test_a_plucked_enigma_berry_heals_with_no_super_effective_blow`,
+`tests/battle/healing_berry_test.gd::test_the_plucker_s_own_item_stays_but_the_same_berry_as_the_reference`

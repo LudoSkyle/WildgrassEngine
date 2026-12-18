@@ -2,9 +2,11 @@
 ## has hit, the user eats its target's berry, "{pokemon} stole and ate its
 ## target's {item}!": the berry's use (as the bag's in a battle) on the
 ## user, forced as the reference's; the target loses it for good
-## (`use_up()`, if it was its own). A berry whose use asks for a move
-## (Leppa) restores the user's move `battle_items.gd`'s `eat()` picks
-## (design 39); the user's Cheek Pouch heals it once. A user knocked out
+## (`use_up()`, if it was its own). A healing berry acts by its own rule
+## on the user (`eaten_by_force()`: its heal whatever the HP, its flavor,
+## the user's Ripen); a berry whose use asks for a move (Leppa) restores
+## the user's move `battle_items.gd`'s `eat()` picks (design 39); the
+## user's Cheek Pouch heals it once. A user knocked out
 ## by the blow (Rough Skin) eats nothing, as the reference's.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 

@@ -99,7 +99,7 @@ func test_through_pluck_it_heals_once_after_the_berry() -> void:
 	assert_int(told.count("ability 0 cheek_pouch")).is_equal(1)
 	var banner := told.find("ability 0 cheek_pouch")
 	assert_array(told.slice(banner - 1, banner + 2)).is_equal(
-		["wg.battle.hp_restored", "ability 0 cheek_pouch", "wg.battle.hp_restored"]
+		["wg.battle.restored_with_item", "ability 0 cheek_pouch", "wg.battle.hp_restored"]
 	)
 	@warning_ignore("integer_division")
 	assert_int(own.hp).is_equal(1 + 10 + own.max_hp / 3)
