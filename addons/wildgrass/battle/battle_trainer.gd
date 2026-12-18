@@ -316,7 +316,7 @@ static func finish(battle: WgBattle, how: StringName) -> void:
 ## The money won, as the reference's: for each place of the foe's side,
 ## its trainer's `money` times the level of its Pokémon last there (a
 ## single battle's one, a double's two, step 8), and the coins Pay Day
-## scattered; all twice if `doubled()`.
+## scattered; all times `times()`.
 static func prize(battle: WgBattle) -> int:
 	var money := battle.coins
 	for position in battle.places():
@@ -324,7 +324,18 @@ static func prize(battle: WgBattle) -> int:
 		var trainer := trainer_of(battle, last)
 		if trainer != null:
 			money += trainer.money * last.level
-	return money * 2 if doubled(battle) else money
+	return money * times(battle)
+
+
+## How many times a trainer's money won is paid, as the reference's: twice
+## if `doubled()`, twice again if Happy Hour is on the field, whoever used
+## it.
+static func times(battle: WgBattle) -> int:
+	var many := 2 if doubled(battle) else 1
+	for effect: WgBattleEffect in battle.field_effects:
+		if effect.name == &"happy_hour":
+			return many * 2
+	return many
 
 
 ## True if one of the player's Pokémon that met a foe holds one of the
@@ -340,8 +351,9 @@ static func doubled(battle: WgBattle) -> bool:
 ## A wild battle won, its foe fled or caught: the coins Pay Day scattered,
 ## after the experience, "{player} picked up ${money}!" (18:61), paid as
 ## the money won (`battle.prize`). Twice as much if `doubled()`, as the
-## main games; the reference's are never doubled. Run from, lost, or
-## roared away: none, as the reference's.
+## main games; the reference's are never doubled. Happy Hour doubles them
+## not, as the reference's. Run from, lost, or roared away: none, as the
+## reference's.
 static func _pick_up(battle: WgBattle, how: StringName) -> void:
 	if battle.coins <= 0 or how not in [&"won", &"foe_fled", &"caught"]:
 		return

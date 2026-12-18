@@ -939,6 +939,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
 | `wg.battle.magic_room` | It created a bizarre area in which Pokémon’s held items lose their effects! (Magic Room) | `100018:186` |
 | `wg.battle.magic_room.ended` | Magic Room wore off, and held items’ effects returned to normal! | `100018:187` |
+| `wg.battle.happy_hour` | Everyone is caught up in the happy atmosphere! | `100018:255` |
 | `wg.battle.fairy_lock` | No one will be able to run away during the next turn! | `100018:258` |
 | `wg.battle.celebrate` | Congratulations, {player}! | `100018:267` |
 | `wg.battle.rain` | It started to rain! | `100018:88` |

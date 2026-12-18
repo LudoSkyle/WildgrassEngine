@@ -509,6 +509,8 @@ func _side_moves() -> void:
 	_move(&"mud_sport", &"ground", status, 0, sport)
 	var room := {"accuracy": 0, "target": &"all_pokemon", "effect": &"magic_room"}
 	_move(&"magic_room", &"psychic", status, 0, room)
+	var hour := {"accuracy": 0, "target": &"user", "effect": &"happy_hour"}
+	_move(&"happy_hour", &"normal", status, 0, hour)
 	_move(&"water_sport", &"water", status, 0, sport)
 
 

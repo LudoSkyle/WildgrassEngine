@@ -240,6 +240,14 @@ pass: Leech Seed, the doll, Focus Energy, Gastro Acid's suppression,
 Embargo, Mean Look's hold; Aqua Ring, Perish Song, Lock-On, Laser Focus,
 Curse, Dragon Cheer and Magnet Rise will answer the hook as they come.
 
+Happy Hour is built (MOV-174, MOV-175). As the reference, a mark on the
+field till the battle ends, whoever used it; `times()` of
+`battle_trainer.gd` doubles the money won for it as for a prize item, the
+two making four. As the reference, the coins picked up after a wild
+battle are not doubled for it: of the wikis, only Poképédia says they
+are. Used again, as the reference's, it does nothing more; the engine
+still says its use, having no check before it.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
