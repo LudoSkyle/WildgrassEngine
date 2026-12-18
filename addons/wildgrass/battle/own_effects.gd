@@ -28,6 +28,7 @@ const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.
 const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
 const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.gd")
 const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergency_exit.gd")
+const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 
@@ -171,6 +172,15 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"mental_herb": preload("res://addons/wildgrass/battle/items/mental_herb.gd"),
 	&"persim_berry": preload("res://addons/wildgrass/battle/items/cure_berry.gd"),
 	&"leppa_berry": preload("res://addons/wildgrass/battle/items/leppa_berry.gd"),
+	&"oran_berry": _HealingBerry,
+	&"sitrus_berry": _HealingBerry,
+	&"berry_juice": _HealingBerry,
+	&"figy_berry": _HealingBerry,
+	&"wiki_berry": _HealingBerry,
+	&"mago_berry": _HealingBerry,
+	&"aguav_berry": _HealingBerry,
+	&"iapapa_berry": _HealingBerry,
+	&"enigma_berry": preload("res://addons/wildgrass/battle/items/enigma_berry.gd"),
 	&"black_sludge": preload("res://addons/wildgrass/battle/items/black_sludge.gd"),
 	&"red_card": preload("res://addons/wildgrass/battle/items/red_card.gd"),
 	&"eject_button": preload("res://addons/wildgrass/battle/items/eject_button.gd"),

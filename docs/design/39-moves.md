@@ -269,6 +269,18 @@ main games, not the reference's 3. One under Heal Block already keeps
 the longer, as the reference's two blocks side by side, its end said
 once.
 
+The healing berries are built (HLD-059 to HLD-061), closing the last
+row. As the reference, `healing_berry.gd` eats Oran, Sitrus, Berry
+Juice and the five confusing berries once a blow of another's move or a
+turn's end leaves their holder low, their HP through `heal()`, so under
+Heal Block they are eaten for nothing, as the reference's; Enigma Berry
+(`enigma_berry.gd`) waits for a super effective blow. Gluttony, Ripen,
+Unnerve and As One are read by their id. Ripen doubles Enigma Berry's
+quarter too, as the main games; the reference's leaves it out.
+Follow-ups: Unnerve's and As One's words as they come in are not said;
+a healing berry eaten through Pluck or Bug Bite heals by its item's data
+(`battle_items.eat()`), with no confusion nor Ripen.
+
 ## Later batches
 
 Each batch is read from the reference first, as batch 1 was. These come
