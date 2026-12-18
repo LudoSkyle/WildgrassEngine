@@ -3117,6 +3117,12 @@ msgstr "Electricity's power was weakened!"
 msgid "wg.battle.mud_sport.ended"
 msgstr "The effects of Mud Sport have faded."
 
+msgid "wg.battle.magic_room"
+msgstr "It created a bizarre area in which Pokémon’s held items lose their effects!"
+
+msgid "wg.battle.magic_room.ended"
+msgstr "Magic Room wore off, and held items’ effects returned to normal!"
+
 msgid "wg.battle.fairy_lock"
 msgstr "No one will be able to run away during the next turn!"
 

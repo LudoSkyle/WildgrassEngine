@@ -51,13 +51,13 @@ func test_its_item_s_effect_works_not_but_once_klutz_is_suppressed() -> void:
 	var battle := _battle(_mon([&"splash"], &"klutz", &"leftovers"), _mon([&"splash"], &"", &""))
 	var own: WgBattler = battle.sides[0][0]
 	own.hp = own.max_hp / 2
-	assert_that(own.active_item()).is_equal(&"")
+	assert_that(own.active_item(battle)).is_equal(&"")
 	assert_object(BattleField.item_of(battle, own)).is_null()
 	_turn(battle)
 	assert_int(own.hp).is_equal(own.max_hp / 2)
 	# Suppressed (Gastro Acid), its Leftovers work again.
 	own.add_effect(AbilitySuppressed.new())
-	assert_that(own.active_item()).is_equal(&"leftovers")
+	assert_that(own.active_item(battle)).is_equal(&"leftovers")
 	var said := _turn(battle)
 	assert_array(said).contains(["wg.battle.restored_with_item"])
 	assert_int(own.hp).is_greater(own.max_hp / 2)

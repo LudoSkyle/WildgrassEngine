@@ -1487,6 +1487,42 @@ Tests: `tests/battle/embargo_test.gd::test_no_item_of_the_bag_is_used_on_it`,
 `tests/battle/battle_ai_test.gd::test_no_item_on_one_under_embargo`,
 `tests/party/party_screen_test.gd::test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the_move`
 
+### MOV-170 Magic Room stops every held item working for 5 turns, its words as it comes and ends
+
+As the reference: once per use, whatever its targets (past Protect, one
+room in a double), "It created a bizarre area in which Pokémon's held
+items lose their effects!"; while it is on the field, every battler's
+held item works not (`active_item()` of `battler.gd`), its effect nor a
+direct read; each still holds its own, and the bag's items still work.
+On its fifth turn's end, "Magic Room wore off, and held items' effects
+returned to normal!".
+
+- **Given** both sides holding Leftovers, **when** the player's Magic
+  Room is used, **then** its words, neither heals; at its fifth turn's
+  end its ending words once, and both heal the next.
+- **Given** a Pokémon holding Air Balloon, **when** Magic Room is on,
+  **then** it is grounded.
+- **Given** the player's two Pokémon using Magic Room in a double against
+  two Protects, **when** the turn is played, **then** the first makes the
+  room and the second ends it.
+- **Given** Magic Room on, **when** the player chooses a Potion, **then**
+  it is not refused.
+
+Tests: `tests/battle/magic_room_test.gd::test_every_item_works_not_for_5_turns_with_its_words`,
+`tests/battle/magic_room_test.gd::test_a_direct_read_goes_without_it_and_one_ended_holds_back_no_more`,
+`tests/battle/magic_room_test.gd::test_one_use_in_a_double_makes_one_room_past_a_protect`,
+`tests/battle/magic_room_test.gd::test_the_bag_s_items_still_work_under_it`
+
+### MOV-171 Magic Room used while it is on ends it
+
+As the reference: "Magic Room wore off, and held items' effects returned
+to normal!", and not its starting words; used again, it comes back.
+
+- **Given** Magic Room on, **when** it is used again, **then** its ending
+  words once, every item works again.
+
+Tests: `tests/battle/magic_room_test.gd::test_used_again_it_ends_with_its_ending_words_only`
+
 ## Weather and terrain moves
 
 ### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once

@@ -22,7 +22,7 @@ func deal_effect(
 ) -> bool:
 	var turns := battle.config.bind_turns
 	var drawn := turns[battle.random.randi_range(0, turns.size() - 1)]
-	if user.active_item() == &"grip_claw":
+	if user.active_item(battle) == &"grip_claw":
 		drawn = battle.config.grip_claw_turns
 	for target in targets:
 		if not target.is_alive() or target.effect(&"bind") != null:
