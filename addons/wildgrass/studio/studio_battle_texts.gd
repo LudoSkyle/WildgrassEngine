@@ -183,6 +183,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.uproar.calmed": "100019:718",
 	"wg.battle.bide.storing": "100019:745",
 	"wg.battle.bide.unleashed": "100019:748",
+	"wg.battle.after_you": "100019:1140",
+	"wg.battle.quash": "100019:1137",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one

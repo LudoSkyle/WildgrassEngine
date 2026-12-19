@@ -1033,6 +1033,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.uproar.calmed` | {pokemon} calmed down. (an uproar's end) | `100019:718` |
 | `wg.battle.bide.storing` | {pokemon} is storing energy! (Bide's first two turns) | `100019:745` |
 | `wg.battle.bide.unleashed` | {pokemon} unleashed its energy! (Bide's third turn) | `100019:748` |
+| `wg.battle.after_you` | {pokemon} took the kind offer! (After You's target moving next) | `100019:1140` |
+| `wg.battle.quash` | {pokemon}’s move was postponed! (Quash's target moving last) | `100019:1137` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

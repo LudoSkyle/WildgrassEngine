@@ -188,6 +188,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
 | `plate_types`, `memory_types`, `drive_types` | the main games' plates, memories and drives | the type each gives Judgment and Multitype, Multi-Attack and RKS System, Techno Blast |
 | `copycat_excluded` | | moves Copycat does not use |
+| `instruct_excluded` | | moves Instruct does not have used again (with those of the `charge` or `recharge` flag) |
 
 ## The Nuzlocke mode
 

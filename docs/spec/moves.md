@@ -1167,6 +1167,76 @@ moves' do).
 Tests: `tests/battle/forced_row_moves_test.gd::test_a_paused_forced_move_waits_while_its_holder_cannot_act`,
 `tests/battle/forced_row_moves_test.gd::test_a_forced_move_without_pause_counts_down_its_holder_asleep`
 
+### MOV-262 Pursuit hits first, doubled, a Pokémon about to switch out
+
+As the reference: aimed at a Pokémon whose switch is chosen this turn, it
+goes before every switch, item and Mega Evolution, at twice its power;
+aimed at one staying, it keeps its place and its power. The turn's actions
+left, which these moves change, stop once the battle is over.
+
+- **Given** the player switching out, **when** the foe uses Pursuit,
+  **then** the Pokémon leaving is hit first, then the switch comes.
+
+Tests: `tests/battle/order_moves_test.gd::test_pursuit_hits_first_a_pokemon_switching_out`,
+`tests/battle/order_moves_test.gd::test_pursuit_doubles_on_a_pokemon_yet_to_switch_out`,
+`tests/battle/order_moves_test.gd::test_pursuit_on_a_pokemon_staying_keeps_its_place`,
+`tests/battle/order_moves_test.gd::test_only_a_pursuit_aimed_at_one_switching_goes_first`,
+`tests/battle/order_moves_test.gd::test_the_actions_left_are_found_moved_and_added`,
+`tests/battle/order_moves_test.gd::test_no_action_is_played_once_the_battle_is_over`
+
+### MOV-263 Round has its allies' Rounds follow it, doubled
+
+As the reference: twice its power if an ally used Round this turn, a
+failed one too. Once it hits, its allies' Rounds are played next, the
+slowest first; a foe's Round and its allies' other moves keep their place.
+
+- **Given** two allies using Round, the second slower than the foes,
+  **when** the first sings, **then** the second follows at once, at 120
+  power.
+
+Tests: `tests/battle/order_moves_test.gd::test_round_has_its_allies_rounds_follow_doubled`,
+`tests/battle/order_moves_test.gd::test_round_doubles_after_an_ally_s_this_turn_even_failed`,
+`tests/battle/order_moves_test.gd::test_a_round_that_misses_leaves_its_allies_in_place`,
+`tests/battle/order_moves_test.gd::test_round_s_allies_follow_the_slowest_first`,
+`tests/battle/order_moves_test.gd::test_round_leaves_a_foe_s_round_and_its_allies_other_moves_in_place`,
+`tests/battle/order_moves_test.gd::test_round_s_effect_takes_no_draw_whatever_its_chance`
+
+### MOV-264 After You has its target move next, Quash last
+
+As the reference: After You plays its target's move next, "{pokemon} took
+the kind offer!"; Quash plays it last, "{pokemon}'s move was postponed!".
+"But it failed!" if the target already moved this turn; a target not using
+a move this turn (switching, an item) changes nothing, unsaid. In a single
+battle they succeed alike.
+
+- **Given** a slow ally, **when** After You is used on it, **then** it
+  moves right after.
+
+Tests: `tests/battle/order_moves_test.gd::test_after_you_has_its_target_move_next`,
+`tests/battle/order_moves_test.gd::test_after_you_fails_on_a_target_that_already_moved`,
+`tests/battle/order_moves_test.gd::test_after_you_on_a_target_not_moving_changes_nothing_unsaid`,
+`tests/battle/order_moves_test.gd::test_quash_has_its_target_move_last`
+
+### MOV-265 Instruct has its target use its last move again at once
+
+As the reference: its target uses its last move again, played next, on the
+place it aimed at, as a move chosen (its PP spent, anything able to stop
+it); Fake Out and First Impression so used fail. "But it failed!" if the
+target has used no move, has a move forced on it or is out of reach, or
+its last move was charged or recharged, is one of the `battle` config's
+`instruct_excluded`, is no longer among its moves or has no PP.
+
+- **Given** an ally that tackled a foe, **when** Instruct is used on it,
+  **then** it tackles the same foe again at once, one more PP spent.
+
+Tests: `tests/battle/order_moves_test.gd::test_instruct_has_its_target_use_its_last_move_again_at_once`,
+`tests/battle/order_moves_test.gd::test_instruct_fails_on_a_target_yet_to_move`,
+`tests/battle/order_moves_test.gd::test_instruct_refuses_a_move_it_may_not_have_used_again`,
+`tests/battle/order_moves_test.gd::test_fake_out_instructed_fails_even_on_its_first_turn`,
+`tests/battle/order_moves_test.gd::test_fake_out_instructed_in_battle_fails_on_its_first_turn`,
+`tests/battle/order_moves_test.gd::test_a_move_s_aimed_place_is_kept_in_its_history`,
+`tests/battle/order_moves_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

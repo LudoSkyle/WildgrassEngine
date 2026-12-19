@@ -96,6 +96,8 @@ A procedure whose `played_move` type no effect may change (Hidden Power's) sets 
 
 `on_failure`'s `reason` is `usable_by_user` (the user could not move), `no_target`, `immunity`, `blocked` or `accuracy`.
 
+The turn's actions left are changed through `res://addons/wildgrass/battle/battle_order.gd`: `play_next(battle, battler)`, `play_last(battle, battler)`, `add_next(battle, battler, slot, side, position)` (its move used again, as chosen), `queued_move(battle, battler)`, `switching(battle, battler)`.
+
 What a procedure uses on the battle: `battle.say(key, values, about)` (a message; with `about`, its key gets `.wild` or `.foe` for the foe's side), `battle.hurt(battler, amount)`, `battle.damage(user, target, move, critical)`, `battle.cure(battler)`, `battle.each_effects(battlers)`, `battle.random` (draws), `battle.config` (the `battle` config). On a battler: `hp`, `max_hp`, `status`, `stages`, `types`, `has_type()`, `effect(name)`, `add_effect()`, `name()`. See [Drive a battle in code](Drive-a-battle-in-code).
 
 To give HP back, go through `res://addons/wildgrass/battle/battle_health.gd`, never `hp` itself: `heal(battle, battler, amount)` heals, or says "…was prevented from healing due to Heal Block!" under Heal Block; a heal that stays silent when refused asks `can_heal(battle, battler)` first. The bag's items and Regenerator pass `blockable` false, as Heal Block never refuses them. Every heal of a battle goes through this one gate.
@@ -202,6 +204,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `rollout`, `ice_ball` | five turns forced, each blow doubling the next; once more after Defense Curl |
 | `uproar` | three turns forced; wakes every Pokémon and keeps them awake three turns |
 | `bide` | three turns forced; the third deals twice the HP lost to moves since the first |
+| `pursuit` | first and doubled against a Pokémon switching out |
+| `round` | doubled after an ally's Round this turn; its allies' Rounds play next |
+| `after_you`, `quash` | its target's move played next, or last |
+| `instruct` | its target uses its last move again at once (`instruct_excluded`) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

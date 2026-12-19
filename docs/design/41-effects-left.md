@@ -50,7 +50,7 @@ it, and no second way is added.**
 | Allies' abilities | `each_effects()` adds the allies' ability effects that reach allies (the reference's `affect_allies`); Sweet Veil and Aroma Veil move to it | 31 | 32, 36, 40, 41 |
 | The item used up | the last item its holder used up or ate, kept apart from an item given or taken | 13 | 41 |
 | The battle's place | a setup field drawn from the map's tags, the terrain first | 12 | 17, 21 |
-| Calling another move | one helper: no PP, unstoppable, its replacement line (18:126 "Waggling a finger let it use {move}!"…), a random target when none; one exclusion table per caller in `battle_config.gd`, as `copycat_excluded` | 15 | 17 |
+| Calling another move | one helper: no PP, unstoppable, its replacement line (18:126 "Waggling a finger let it use {move}!"…), a random target when none; one exclusion table per caller in `battle_config.gd`, as `copycat_excluded` | 17 | — |
 | Setting types | a setter on `WgBattler` that clears the added type and keeps Transform's `_own_types` right; a "types can't change" gate reading Multitype and RKS System (batch 8) | 10 | 21, 27 |
 | Changing an ability | `change_ability()` with `UNCHANGEABLE` and one list of abilities a receiver can't copy, the reference's own (Trace's `UNCOPIABLE` can't serve); its banner and words | 22 | 40 |
 | Toggling a field or side effect | find it, refuse or end it, or add it with its turns | 25 | 26 |
@@ -464,6 +464,20 @@ move again, through the calling helper, which comes with this batch.
 Visible choices:
 - After You and Quash on a target that is not using a move: the reference
   succeeds silently; the main games fail.
+
+Batch 15 is built (MOV-262 to MOV-265), as the reference throughout: no
+two wikis settle After You and Quash on a target not using a move, nor
+failing in a single battle, nor After You on a target moving next anyway,
+so each stays the reference's. The turn's actions left are `_rest` of the
+battle, played from the front; `battle_order.gd` finds a Pokémon's move
+there, plays it next or last, or adds one next. A Pursuit aimed at a
+Pokémon switching out is marked as the actions are sorted. Round's allies
+follow the slowest first, as the reference's sort does. Instruct queues
+an ordinary move, as the reference's: its PP spent, stoppable, so the
+calling helper comes with batch 17; a move's history keeps the place it
+aimed at (`side`, `position`), and Instruct's mark (`effects/instructed.gd`)
+makes Fake Out fail. Its exclusions are the `battle` config's
+`instruct_excluded`, with the `charge` and `recharge` flags.
 
 ### Batch 16: Counter, Mirror Coat, Metal Burst, Destiny Bond, Focus Punch, Beak Blast, Shell Trap
 
