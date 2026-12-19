@@ -827,6 +827,8 @@ Its title, its questions and its messages; Studio's `%d` is the value named.
 | `wg.wild.appeared` | A wild {name} appeared! (alone, or in place of one of its horde) | `100018:1` |
 | `wg.wild.appeared.two` | A wild {name} and {other} appeared! (a double) | `100073:2` |
 | `wg.wild.appeared.three` | A wild {name}, {other} and {third} appeared! (a triple) | `100073:3` |
+| `wg.field_moves.nothing_here` | There doesn't seem to be anything here... (Sweet Scent, no wild Pokémon) | `100039:7` |
+| `wg.field_moves.scent_faded` | The sweet scent faded for some reason... (Sweet Scent, under a weather) | `100039:8` |
 | `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
 | `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
 | `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
