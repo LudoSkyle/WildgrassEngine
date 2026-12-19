@@ -38,6 +38,15 @@ static func tint_pictures(screen: WgBattleScreen) -> void:
 		sprite.modulate.a = alpha
 
 
+## A battler gone out of reach (`event`, a `reach` event, `what` `out`:
+## Fly, Dig, Sky Drop…) is hidden, as the reference's, till it is back
+## (`back`); its bar stays.
+static func reach(screen: WgBattleScreen, event: WgBattleEvent) -> void:
+	var slot := screen._shown.find(event.battler)
+	if slot >= 0:
+		screen._picture(slot).modulate.a = 0.0 if event.what == &"out" else 1.0
+
+
 ## A battler's form changed (`event`, a `form` event): its new picture; a
 ## Mega Evolution's (`what` `mega`, step 11) sounds `mega_evolve` first,
 ## and its cry after. A doll's (`what` `substitute`, Substitute) shows the

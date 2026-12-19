@@ -37,17 +37,19 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		{"pokemon": user.name(), "target": target.name()},
 		user
 	)
+	battle.show_reach()
 	return true
 
 
 func on_failure(
-	_battle: WgBattle,
+	battle: WgBattle,
 	user: WgBattler,
 	_move: WgMove,
 	_targets: Array[WgBattler],
 	_reason: StringName
 ) -> void:
 	_SkyDrop.end(user)
+	battle.show_reach()
 
 
 ## True if `user` may carry `target` up: of the other side, not out of
@@ -80,6 +82,7 @@ func deal_damage(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	_SkyDrop.end(user)
+	battle.show_reach()
 	for target in targets:
 		battle.say("wg.battle.freed_from_sky_drop", {"pokemon": target.name()}, target)
 	return super(battle, user, move, targets)

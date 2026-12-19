@@ -513,6 +513,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBanner.show(self, event)
 			&"form":
 				await _change_form(event)
+			&"reach":
+				_ScreenPictures.reach(self, event)
 			&"swap":
 				await _ScreenSwap.play(self, event)
 			&"trainer":
@@ -610,7 +612,8 @@ func _hp(event: WgBattleEvent) -> void:
 	)
 
 
-## It cries, sinks and fades; its bar goes.
+## It cries, sinks and fades (from hidden, out of reach, unseen); its bar
+## goes.
 func _faint(battler: WgBattler) -> void:
 	var side := battler.side
 	var slot := _shown.find(battler)
@@ -622,11 +625,12 @@ func _faint(battler: WgBattler) -> void:
 	elif side == 0 and battle.result == &"lost":
 		_ScreenTrainer.lost_music(self)
 	var from := sprite.position
+	var alpha := sprite.modulate.a
 	await _animate(
 		FAINT,
 		func(t: float) -> void:
 			sprite.position = from + Vector2(0.0, FAINT_SINK * t)
-			sprite.modulate.a = 1.0 - t
+			sprite.modulate.a = alpha * (1.0 - t)
 	)
 	sprite.visible = false
 	_bar(slot if slot >= 0 else side).shown = false

@@ -43,4 +43,6 @@ func escape_refusal(battle: WgBattle, battler: WgBattler, _running: bool) -> boo
 func on_battler_fainted(battle: WgBattle, fainted: WgBattler) -> void:
 	if fainted != carrier:
 		return
+	kill()
+	battle.show_reach()
 	battle.say("wg.battle.crashed", {"pokemon": holder.name()}, holder)

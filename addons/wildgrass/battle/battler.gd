@@ -77,6 +77,8 @@ var stages: Dictionary[StringName, int] = {}
 ## Its status's effect, and its other effects (confusion, flinch…).
 var status_effect: WgBattleEffect
 var effects: Array[WgBattleEffect] = []
+## Out of reach as the screen was last told (`WgBattle.show_reach()`).
+var hidden := false
 ## The turn it last was on the field.
 var last_battle_turn := -1
 ## The turn it came out on (0: at the start).

@@ -57,6 +57,7 @@ func deal_effect(
 			var away := target.effect(&"out_of_reach")
 			if away != null:
 				away.kill()
+			battle.show_reach()
 			battle.say("wg.battle.crashed", {"pokemon": target.name()}, target)
 		if rise != null:
 			_BattleStatuses.remove_effect(battle, target.effects, rise)

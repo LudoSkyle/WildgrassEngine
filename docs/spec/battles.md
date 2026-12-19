@@ -1219,6 +1219,51 @@ as the main games do (open, the Pokémon in, closed, falling and
 bouncing, broken then the Pokémon back); the engine's look keeps its
 plain ball, its rocking and its sparkle.
 
+### BTL-142 A Pokémon out of reach is hidden till it comes back
+
+As the reference: a Pokémon gone out of reach (Fly, Bounce, Dig, Dive,
+Phantom Force, Shadow Force; Sky Drop's carrier and the one it carries)
+is unseen once its words are said, its bar kept, and seen again as it
+comes back: before its blow, its charge lost, brought down by Smack
+Down, or dropped (Sky Drop's target before "kept going and crashed!").
+Fainting or dragged out hidden, it is not shown back; the next one sent
+out is seen.
+
+- **Given** the player's Pokémon using Fly, Bounce, Dig or Dive, **when**
+  its first turn plays, **then** it is hidden after its words; **when**
+  the second plays, **then** it is shown after "used", before its blow.
+- **Given** Skull Bash, **then** nothing is hidden.
+- **Given** a Pokémon hidden that falls asleep, **when** its turn comes,
+  **then** it is shown, before the foe's blow.
+- **Given** a foe flying hit by Smack Down, **then** it is shown after the
+  blow, before "fell straight down".
+- **Given** Sky Drop, **then** its user and its target are hidden after its
+  words; the next turn, its user then its target are shown, before
+  "was freed" and the blow; its user fainting, its target is shown before
+  "kept going and crashed!", and so are both when its user falls asleep,
+  by the turn's end or before its second turn.
+- **Given** a Pokémon underground knocked out by Earthquake, **then** it is
+  not shown back.
+- **Given** a foe flying blown away by Whirlwind, **then** it is not shown
+  back, and the one dragged out is seen.
+- **Given** the screen, **when** a Pokémon goes out of reach, **then** its
+  picture is unseen and its bar stays; **when** it is back, it is seen;
+  fainting hidden, it stays unseen as it sinks.
+
+Tests: `tests/battle/out_of_reach_test.gd::test_each_move_out_of_reach_hides_its_user_after_its_words_and_shows_it_before_its_blow`,
+`tests/battle/out_of_reach_test.gd::test_a_charge_in_plain_sight_hides_nothing`,
+`tests/battle/out_of_reach_test.gd::test_kept_from_its_blow_it_comes_back`,
+`tests/battle/out_of_reach_test.gd::test_brought_down_by_smack_down_it_comes_back_before_it_crashes`,
+`tests/battle/out_of_reach_test.gd::test_sky_drop_hides_both_and_shows_each_before_its_part_of_the_blow`,
+`tests/battle/out_of_reach_test.gd::test_its_carrier_fainting_the_one_carried_comes_back_before_it_crashes`,
+`tests/battle/out_of_reach_test.gd::test_fainting_hidden_it_is_not_shown_back`,
+`tests/battle/out_of_reach_test.gd::test_its_carrier_kept_from_its_blow_both_come_back`,
+`tests/battle/out_of_reach_test.gd::test_dragged_out_hidden_it_is_not_shown_back_and_the_next_one_is_seen`,
+`tests/battle/out_of_reach_screen_test.gd::test_out_of_reach_its_picture_is_unseen_till_it_is_back_its_bar_kept`,
+`tests/battle/out_of_reach_screen_test.gd::test_one_not_shown_changes_no_picture`,
+`tests/battle/out_of_reach_screen_test.gd::test_fainting_hidden_it_stays_unseen`,
+`tests/battle/sky_drop_test.gd::test_asleep_or_frozen_by_the_turn_s_end_its_carrier_drops_its_target`
+
 ## Experience
 
 ### BTL-062 A foe knocked out gives its experience to the whole able party: whole shares to who fought, halves to the others

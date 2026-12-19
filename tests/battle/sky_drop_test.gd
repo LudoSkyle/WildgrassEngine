@@ -215,7 +215,7 @@ func test_asleep_or_frozen_by_the_turn_s_end_its_carrier_drops_its_target() -> v
 		own.status = status
 		own.effect(&"sky_drop").on_end_turn_event(battle)
 		assert_array(World.said(battle.events)).is_equal(
-			["wg.battle.crashed", "wg.battle.crashed.wild"]
+			["reach plainmon", "reach leafmon", "wg.battle.crashed", "wg.battle.crashed.wild"]
 		)
 		assert_object(own.effect(&"forced_move")).is_null()
 		assert_object(foe.effect(&"out_of_reach")).is_null()

@@ -89,6 +89,20 @@ static func first_in_priority(
 	return []
 
 
+## Each Pokémon gone out of reach since last told, or back: a `reach`
+## event, `what` `out` or `back` (`WgBattle.show_reach()`).
+static func reach(battle: WgBattle) -> void:
+	for side: Array in battle.sides:
+		for battler: WgBattler in side:
+			var away := battler.effect(&"out_of_reach") != null
+			if away == battler.hidden:
+				continue
+			battler.hidden = away
+			var event := WgBattleEvent.of(&"reach", battler)
+			event.what = &"out" if away else &"back"
+			battle.events.append(event)
+
+
 ## `battlers` by their raw speed, fastest first; a tie drawn (`ordered()`).
 static func by_speed(battle: WgBattle, battlers: Array[WgBattler]) -> Array[WgBattler]:
 	var speeds: Array[int] = []
