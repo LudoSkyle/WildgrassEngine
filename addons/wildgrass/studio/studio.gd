@@ -13,6 +13,7 @@ const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
+const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioDive := preload("res://addons/wildgrass/studio/studio_dive.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
@@ -44,11 +45,17 @@ const SETTING := "wildgrass/studio/enabled"
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
 ## each speed as the cadence. Jumps stay the engine's; a jump lands in its
 ## `dust` particle. On the map, its X opens the menu (`_StudioKeys.MENU`,
-## with Escape) and its B held runs.
+## with Escape) and its B held runs. While switch 2 is on as a map is built,
+## each character shows the reference's shadow (`_StudioEvents.SHADOW_SHEET`'s first of
+## 4 × 4 cells, a pixel under its feet).
 const MOVEMENT := {
 	"walk_pace": 3.75,
 	"run_pace": 7.5,
 	"landing_particle": "dust",
+	"shadow": "res://graphics/characters/" + _StudioEvents.SHADOW_SHEET + ".png",
+	"shadow_flag": "switch_2",
+	"shadow_grid": {"x": 4, "y": 4},
+	"shadow_drop": 1.0,
 	"actions": {"menu": "menu", "run": "ui_cancel"},
 	"cadence":
 	[
