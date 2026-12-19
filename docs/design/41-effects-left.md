@@ -818,6 +818,15 @@ Visible choices:
 - Unaware: the attacker's raised Attack counts on a critical hit in the
   reference.
 
+Batch 37 is built (ABL-102 to ABL-112), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+neither visible choice departs. Tangled Feet, Serene Grace and Super Luck
+are `abilities/odds.gd`; Simple and Wonder Guard have their own scripts.
+No Guard and Unaware are read by id in `battle_formulas.gd` (the chance of
+hit, the damage's stages), Scrappy in its `type_factors()` (which now
+takes the move's user), Rock Head in `battle_health.gd`'s recoil, Light
+Metal in `weight()` of `battler.gd`.
+
 ### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
 
 The turn's order (last, a move last), the blow count (a second blow ×0.25
