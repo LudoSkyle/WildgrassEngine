@@ -199,6 +199,12 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.spite": "100019:641",
 	"wg.battle.grudge": "100019:632",
 	"wg.battle.grudge.taken": "100019:635",
+	"wg.battle.encore": "100019:559",
+	"wg.battle.encore.ended": "100019:562",
+	"wg.battle.torment": "100019:577",
+	"wg.battle.torment.refused": "100019:580",
+	"wg.battle.imprison": "100019:586",
+	"wg.battle.imprison.refused": "100019:589",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -493,6 +499,7 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.mimic",
 					"wg.battle.sketch",
 					"wg.battle.grudge.taken",
+					"wg.battle.imprison.refused",
 				]
 			)
 		):
