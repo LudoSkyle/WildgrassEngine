@@ -17,6 +17,8 @@ func effect_working(
 
 func deal_stats(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	for target in targets:
+		if target.is_alive():
+			continue
 		_BattleStatuses.change_stage(battle, user, &"attack", RAISED, user, move)
 		var ability := _BattleField.ability_of(battle, user)
 		if ability is _Moxie:

@@ -640,12 +640,14 @@ doubles its damage).
 ### MOV-233 Fell Stinger raises its user's Attack by 3 for each target its blow made faint
 
 As the reference: then Moxie's stage, Chilling Neigh's or Grim Neigh's
-(RCT-051), so a user at +3 reaches +6 and Moxie stays quiet.
+(RCT-051), so a user at +3 reaches +6 and Moxie stays quiet. A target
+left standing gives nothing (a move on several).
 
 - **Given** Fell Stinger making a foe faint, **when** the blow is over,
   **then** Attack +3.
 
 Tests: `tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_raises_attack_by_3_when_its_blow_makes_a_target_faint`,
+`tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_counts_only_the_targets_that_fainted`,
 `tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_raises_attack_before_moxie_does`
 
 ### MOV-234 Flame Burst hurts each ally next to its target by 1/16

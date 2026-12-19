@@ -224,6 +224,35 @@ func test_fell_stinger_raises_attack_by_3_when_its_blow_makes_a_target_faint() -
 	assert_int((standing.sides[0][0] as WgBattler).stages[&"attack"]).is_equal(0)
 
 
+func test_fell_stinger_counts_only_the_targets_that_fainted() -> void:
+	_move(&"fell_stinger").target = &"adjacent_all_foe"
+	var foes := [_world.make(&"plainmon", [&"splash"], 2), _world.make(&"plainmon", [&"splash"])]
+	foes.append(_world.make(&"plainmon", [&"splash"], 2))
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"fell_stinger"], 100, {"ability": &"moxie"})],
+		foes,
+		1,
+		&"trainer"
+	)
+	battle.setup.double = true
+	battle.config.critical_rates.assign([0])
+	battle.start()
+	var own: WgBattler = battle.sides[0][0]
+	var side: Array = battle.sides[1]
+	var standing: WgBattler = side[1]
+	standing.max_hp = 999
+	standing.hp = 999
+	_turn(battle)
+	assert_bool((side[0] as WgBattler).is_alive()).is_false()
+	assert_bool(standing.is_alive()).is_true()
+	assert_int(own.stages[&"attack"]).is_equal(4)
+	# Its stages read each target's faint, whoever is handed over.
+	own.stages[&"attack"] = 0
+	var both: Array[WgBattler] = [side[0], standing]
+	_procedure(battle, _move(&"fell_stinger")).deal_stats(battle, own, _move(&"fell_stinger"), both)
+	assert_int(own.stages[&"attack"]).is_equal(4)
+
+
 func test_fell_stinger_raises_attack_before_moxie_does() -> void:
 	var battle := _trainer([&"fell_stinger"], &"moxie")
 	var own: WgBattler = battle.sides[0][0]
