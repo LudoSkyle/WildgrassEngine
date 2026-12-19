@@ -80,3 +80,38 @@ drawn in the frame's way of asking:
 - `WgSaveScreen` gains two hooks, `_confirm(text)` and
   `_tell(text, written)`, the message box's by default, for a game's
   screen to ask and say its own way.
+
+## The menu style
+
+Studio's sliding menu is the look's pause menu. The owner wanted the older
+one too, a column in a window, with Studio's as the default. The way to an
+entry's screen stays as it is: the menu slides out, then the screen.
+
+Built: MNU-092, SSC-190.
+
+### The option
+
+- The `options` config gains `menu_styles`: the pause menus a player picks
+  from, each `{"name": its words, "scene": the menu's scene}`, the first
+  the one a player starts with. A style without a scene is logged and
+  skipped.
+- `WgOptions.add_menu_style_option(screens)` adds `menu_style` when there
+  are two or more: picking one points the `menu` screen to its scene
+  (`screens.set_scene`). The engine adds it after the battle style, and
+  the default order lists it there.
+- Its words: `wg.options.menu_style` and its help; each style's name is
+  the game's key (the Sample's: Modern, Classic).
+
+### The column
+
+`WgStudioColumnMenuScreen` extends `WgMenuScreen`; its scene is
+`studio/look/studio_column_menu_screen.tscn`:
+
+- a 96-pixel window of the player's message frame, flush with the top
+  right corner, fitting the entries shown, 16 pixels a line with 8 above
+  and below;
+- the entries at 18 in the window, Studio's cursor at 6 beside the
+  chosen one;
+- each opening starts on the first entry; up and down go round.
+
+Approved from a picture of the Sample.

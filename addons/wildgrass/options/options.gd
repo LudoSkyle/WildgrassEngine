@@ -310,6 +310,27 @@ func add_battle_style_option(battles: WgBattlesService) -> void:
 	)
 
 
+## The pause menu's style (`menu_style`): the scene `screens` opens as
+## the menu, among the config's `menu_styles`. Added only when it lists two
+## or more.
+func add_menu_style_option(screens: WgScreensService) -> void:
+	var styles := config().menu_styles
+	if styles.size() < 2:
+		return
+	add_option(
+		&"menu_style",
+		{
+			"name": "wg.options.menu_style",
+			"description": "wg.options.menu_style_help",
+			"values": styles.map(func(style: Dictionary) -> String: return str(style["scene"])),
+			"texts":
+			styles.map(func(style: Dictionary) -> String: return str(style.get("name", ""))),
+			"default": str(styles[0]["scene"]),
+			"apply": _apply_menu_style.bind(screens),
+		}
+	)
+
+
 func _apply(id: StringName) -> void:
 	var apply: Variant = _options[id].get("apply")
 	if apply is Callable and (apply as Callable).is_valid():
@@ -342,6 +363,10 @@ func _apply_run(value: Variant, walkers: WgWalkersService) -> void:
 
 func _apply_battle_style(value: Variant, battles: WgBattlesService) -> void:
 	battles.offers_switch = bool(value)
+
+
+func _apply_menu_style(scene: Variant, screens: WgScreensService) -> void:
+	screens.set_scene(&"menu", str(scene))
 
 
 func _frame_styles() -> Array:

@@ -160,6 +160,33 @@ Tests: `tests/studio/menu_look_test.gd::test_the_pointer_chooses_and_a_click_run
 
 Tests: `tests/studio/menu_look_test.gd::test_its_blur_covers_the_game_its_opacity_in_whole_steps`
 
+### SSC-190 The column menu: the entries in a window of the player's frame in the top right corner, Studio's cursor, the first entry at each opening
+
+Studio's `studio_column_menu_screen.tscn`, the pause menu as an older
+game draws it: a window 96 wide in the skin of the message frame the
+player picked (the look's first while none is), flush with the top right
+corner, 8 pixels above and below a line of 16 pixels per entry shown, so
+it fits them. The entries' names start at x 18, Studio's cursor at x 6,
+its ink at 9, in the middle of the chosen line. Each opening starts on
+the first entry; up and down go round, confirm runs the entry, cancel
+closes, as the engine's menu.
+
+- **Given** the menu opened, **then** its window is (width − 96, 0), 96
+  by 16 + 16 a line, the lines 16 apart from (18, 8), each its entry's
+  name.
+- **Given** the frame `m_3` picked, **then** the window is drawn in
+  `m_3`, the cursor in Studio's `cursor`.
+- **Given** the menu, **when** down twice, **then** the third entry, the
+  cursor at (6, 40); up three times, the last; cancel closes it, and
+  opened again it is on the first.
+
+Tests: `tests/studio/column_menu_look_test.gd::test_a_column_of_the_entries_in_a_window_fitting_them_in_the_top_right_corner`,
+`tests/studio/column_menu_look_test.gd::test_its_window_is_the_player_s_message_frame_and_studio_s_cursor`,
+`tests/studio/column_menu_look_test.gd::test_the_cursor_goes_round_and_each_opening_starts_on_the_first_entry`
+
+Why: the reference has only its sliding buttons; the owner keeps the
+older column, drawn with Studio's pictures, for players who pick it.
+
 ## The bag
 
 ### SSC-009 The bag's pictures stand where the reference draws them

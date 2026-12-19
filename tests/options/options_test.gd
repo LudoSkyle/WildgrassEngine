@@ -219,6 +219,49 @@ func test_the_battle_style_switch_first_and_at_first_asks_to_switch_set_does_not
 	assert_bool(_world.battles.offers_switch).is_true()
 
 
+# The game's menus listed in the config, the first at first; the one
+# picked is the menu the screens open, from then on.
+func test_the_menu_style_lists_the_config_s_menus_and_opens_the_one_picked() -> void:
+	var studio := "res://addons/wildgrass/studio/look/studio_menu_screen.tscn"
+	var column := "res://addons/wildgrass/studio/look/studio_column_menu_screen.tscn"
+	_world.sandbox.write_json(
+		"config/options.json",
+		{
+			"menu_styles":
+			[
+				{"name": "Modern", "scene": studio},
+				{"name": "Lost"},
+				{"name": "Classic", "scene": column}
+			]
+		}
+	)
+	var options := _world.options
+	options.add_engine_options(_world.dialogue, _world.texts)
+	options.add_menu_style_option(_world.screens)
+	assert_array(options.values_of(&"menu_style")).is_equal([studio, column])
+	assert_str(options.text_of(&"menu_style")).is_equal("Modern")
+	assert_str(_world.screens.scene_path(&"menu")).is_equal(studio)
+	assert_str(_world.texts.label(options.option(&"menu_style")["name"])).is_equal("MENU STYLE")
+	assert_bool(options.shown().has(&"menu_style")).is_true()
+	options.set_value(&"menu_style", column)
+	assert_str(_world.screens.scene_path(&"menu")).is_equal(column)
+	assert_str(options.text_of(&"menu_style")).is_equal("Classic")
+	assert_array(_world.logged).is_equal(
+		['WARN options.json: a menu style needs a scene, got { "name": "Lost" }; skipped']
+	)
+
+
+# One menu or none: nothing to pick, no option, the menu the project's.
+func test_one_menu_style_or_none_adds_no_option() -> void:
+	for styles: Array in [[], [{"name": "Modern", "scene": "res://menu.tscn"}]]:
+		(_world.config.get_config(&"options") as WgOptionsConfig).menu_styles = styles
+		_world.options.add_menu_style_option(_world.screens)
+		assert_bool(_world.options.option(&"menu_style").is_empty()).is_true()
+	assert_str(_world.screens.scene_path(&"menu")).is_equal(
+		"res://addons/wildgrass/menu/menu_screen.tscn"
+	)
+
+
 func test_a_value_shows_its_text_else_its_format_else_itself() -> void:
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 	_auto_run(_world.options)

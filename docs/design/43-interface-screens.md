@@ -1,12 +1,8 @@
 # Interface screens: what is left
 
-The item received and the save confirmation are built
+The item received, the save confirmation and the menu style are built
 (`archive/43-interface-screens.md`). Left, one pull request each:
 
-- **Menu style.** A game setting chooses the pause menu: Studio's
-  (the default) or the older one, a column of entries in a window against
-  the top right corner, drawn with Studio's pictures. The way to an entry's
-  screen stays as it is: the menu slides out, then the screen, no fade.
 - **Debug screen.** The debug pages drawn as Studio's screens: the
   drifting background, a title band, the list in a message-frame window
   with Studio's cursor, the keys at the bottom.

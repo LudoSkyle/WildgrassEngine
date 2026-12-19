@@ -492,6 +492,7 @@ func _ready() -> void:
 	options.add_volume_options(audio.config().buses)
 	options.add_run_option(walkers)
 	options.add_battle_style_option(battles)
+	options.add_menu_style_option(screens)
 	options.add_autosave_option(save.config().autosave)
 	_Clock.declare_shader_global()
 	clock.updates_shader_global = true

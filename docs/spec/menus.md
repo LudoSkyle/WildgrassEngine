@@ -365,6 +365,26 @@ Switch asks the player to switch when a trainer's Pokémon is knocked out
 
 Tests: `tests/options/options_test.gd::test_the_battle_style_switch_first_and_at_first_asks_to_switch_set_does_not`
 
+### MNU-092 The menu style picks the pause menu among the config's, the first at first
+
+The `options` config's `menu_styles` lists the menus a player picks from,
+each `{"name", "scene"}`; with two or more, the option `menu_style` is
+added, after the battle style in the default order, its values their
+scenes, shown by their names. The menu picked is the one the screens open
+as `menu` from then on (MNU-062). A style without a scene is skipped,
+said; with fewer than two, no option, the menu the project's.
+
+- **Given** a modern menu, a style without a scene and a classic one,
+  **when** the option is added, **then** it holds the modern and the classic, the modern at first
+  and opened as the menu; the style without a scene is said; Classic picked,
+  the classic opens.
+- **Given** one style or none, **when** the options are added, **then**
+  there is no option and the menu
+  is the engine's.
+
+Tests: `tests/options/options_test.gd::test_the_menu_style_lists_the_config_s_menus_and_opens_the_one_picked`,
+`tests/options/options_test.gd::test_one_menu_style_or_none_adds_no_option`
+
 ### MNU-080 Autosave, added when the game autosaves, off at first, listed last
 
 - **Given** the `save` config's `autosave` on, **when** the engine starts,
