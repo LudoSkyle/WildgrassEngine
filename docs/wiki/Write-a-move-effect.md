@@ -144,6 +144,11 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `hex` | ×2 power on a target with a status, ×2 damage on Comatose |
 | `smelling_salt` | ×2 power on a paralysed target, then cures it |
 | `wakeup_slap` | ×2 power on a target asleep, then wakes it |
+| `electro_ball` | power by how many times faster the user is: 150, 120, 80, 60 or 40 |
+| `gyro_ball` | power 25 × the target's Speed / the user's, from 1 to 150 |
+| `return` | power = friendship / 2.5, at least 1 |
+| `frustration` | power = (255 − friendship) / 2.5, at least 1 |
+| `acrobatics` | ×2 power from a user holding nothing, or a gem it uses up |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
