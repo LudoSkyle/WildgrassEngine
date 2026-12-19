@@ -959,8 +959,9 @@ Tests: `tests/battle/ally_abilities_test.gd::test_flower_veil_keeps_a_grass_poke
 `tests/battle/ally_abilities_test.gd::test_flower_veil_lets_a_pokemon_give_itself_a_status_or_none_given`,
 `tests/battle/ally_abilities_test.gd::test_flower_veil_does_not_hold_against_a_mold_breaker`
 
-Why: its banner is its holder's, as every ability's in the engine; the
-reference shows the guarded Pokémon's own ability instead, a slip.
+Why: Better than the reference: its banner is its holder's, as every
+ability's in the engine; the reference shows the guarded Pokémon's own
+ability instead, a slip.
 
 ### ABL-131 Queenly Majesty and Dazzling keep a move of priority 1 or more off their holder
 
