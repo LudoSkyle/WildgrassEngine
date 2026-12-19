@@ -4,13 +4,15 @@
 ## Heal Block or not. Asleep two turns, it acts on the third. It fails,
 ## "{pokemon} stays awake!" (19:451): with Insomnia, Vital Spirit, Sweet
 ## Veil or Comatose, the ability's banner first; at full HP. On Electric or Misty
-## Terrain, it fails with the terrain's words. Heal Block refuses it as a
+## Terrain, it fails with the terrain's words; while a Pokémon makes an
+## uproar, "But the uproar kept {pokemon} awake!" (19:709). Heal Block refuses it as a
 ## move healing (its `heal` flag). As the main games: an ally's Sweet Veil
 ## and Leaf Guard in the sun make it fail too, and Early Bird keeps its
 ## user asleep one turn, where the reference's lets it act at once.
 extends WgMoveProcedure
 
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
+const _Uproar := preload("res://addons/wildgrass/battle/procedures/uproar.gd")
 
 ## Its sleep's count: one less at each try to act, it acts at 0.
 const TURNS := 3
@@ -30,13 +32,18 @@ func effect_working(
 		battle.say("wg.battle.rest.stays_awake", {"pokemon": user.name()}, user)
 		return false
 	var terrain := battle.terrain
-	return (
-		terrain == null
-		or (
+	if (
+		terrain != null
+		and (
 			terrain.on_status_prevention(battle, user, &"sleep", user, move)
-			!= WgBattleEffect.PREVENT
+			== WgBattleEffect.PREVENT
 		)
-	)
+	):
+		return false
+	if _Uproar.roaring(battle):
+		battle.say("wg.battle.uproar.kept_awake", {"pokemon": user.name()}, user)
+		return false
+	return true
 
 
 func deal_effect(

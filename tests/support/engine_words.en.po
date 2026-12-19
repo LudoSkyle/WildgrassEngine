@@ -4070,3 +4070,66 @@ msgstr "Time: {time}"
 
 msgid "wg.card.started"
 msgstr "Started on {day}/{month}/{year}"
+
+msgid "wg.battle.uproar.caused"
+msgstr "{pokemon} caused an uproar!"
+
+msgid "wg.battle.uproar.caused.wild"
+msgstr "The wild {pokemon} caused an uproar!"
+
+msgid "wg.battle.uproar.caused.foe"
+msgstr "The opposing {pokemon} caused an uproar!"
+
+msgid "wg.battle.uproar.woke"
+msgstr "The uproar woke {pokemon}!"
+
+msgid "wg.battle.uproar.woke.wild"
+msgstr "The uproar woke the wild {pokemon}!"
+
+msgid "wg.battle.uproar.woke.foe"
+msgstr "The uproar woke the opposing {pokemon}!"
+
+msgid "wg.battle.uproar.kept_awake"
+msgstr "But the uproar kept {pokemon} awake!"
+
+msgid "wg.battle.uproar.kept_awake.wild"
+msgstr "But the uproar kept the wild {pokemon} awake!"
+
+msgid "wg.battle.uproar.kept_awake.foe"
+msgstr "But the uproar kept the opposing {pokemon} awake!"
+
+msgid "wg.battle.uproar.making"
+msgstr "{pokemon} is making an uproar!"
+
+msgid "wg.battle.uproar.making.wild"
+msgstr "The wild {pokemon} is making an uproar!"
+
+msgid "wg.battle.uproar.making.foe"
+msgstr "The opposing {pokemon} is making an uproar!"
+
+msgid "wg.battle.uproar.calmed"
+msgstr "{pokemon} calmed down."
+
+msgid "wg.battle.uproar.calmed.wild"
+msgstr "The wild {pokemon} calmed down."
+
+msgid "wg.battle.uproar.calmed.foe"
+msgstr "The opposing {pokemon} calmed down."
+
+msgid "wg.battle.bide.storing"
+msgstr "{pokemon} is storing energy!"
+
+msgid "wg.battle.bide.storing.wild"
+msgstr "The wild {pokemon} is storing energy!"
+
+msgid "wg.battle.bide.storing.foe"
+msgstr "The opposing {pokemon} is storing energy!"
+
+msgid "wg.battle.bide.unleashed"
+msgstr "{pokemon} unleashed its energy!"
+
+msgid "wg.battle.bide.unleashed.wild"
+msgstr "The wild {pokemon} unleashed its energy!"
+
+msgid "wg.battle.bide.unleashed.foe"
+msgstr "The opposing {pokemon} unleashed its energy!"

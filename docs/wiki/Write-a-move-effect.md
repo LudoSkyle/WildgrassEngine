@@ -6,7 +6,7 @@ This page covers what a move does once used: the procedure its `effect` names, t
 
 A move's `effect` (a `WgMove` field, see [Add a move](Add-a-move)) names its **procedure**: a script extending `WgMoveProcedure` that plays the move once it is used. Empty means `basic`.
 
-- The battle has already checked that the user can act, used its PP and said "… used …!". The procedure does the rest.
+- The battle has already checked that the user can act, used its PP and said "… used …!" (the procedure's `say_used()`: Bide says its own words). The procedure does the rest.
 - A procedure the engine does not have is logged once (channel `battle`): a move with power then hits as `basic`, one without fails ("But it failed!").
 - `Wildgrass.battles.register_procedure(name, script)` adds a procedure, or replaces one of the engine's: a game's wins. `procedure_for(move)` returns the one a move plays; `WgBattlesService.PROCEDURES` lists the engine's.
 - One procedure object is made per name and shared by every move and every battle: keep nothing in its variables. What must last goes on a battler (an effect, see [Write an ability or item effect](Write-an-ability-or-item-effect)).
@@ -81,6 +81,7 @@ func deal_effect(
 | `type_factors_of(battle, user, target, move)` | how hard it hits each of the target's types | the type chart |
 | `effectiveness_of(battle, user, target, move)` | the product of those | |
 | `is_critical(battle, user, target, move)` | a critical hit | drawn by its stage |
+| `say_used(battle, user, move)` | | "{pokemon} used {move}!" (`wg.battle.used`), before the targets are looked at |
 | `on_failure(battle, user, move, targets, reason)` | | nothing |
 | `deal_damage(battle, user, move, targets)` | false stops the chain | nothing (a status move) |
 | `effect_working(battle, user, move, targets)` | its added effect happens | always |
@@ -198,6 +199,9 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `bestow` | gives the user's item to a target holding none |
 | `recycle` | its user holds its `used_up_item` again |
 | `belch` | fails till its user ate a berry (`ate_berry`) |
+| `rollout`, `ice_ball` | five turns forced, each blow doubling the next; once more after Defense Curl |
+| `uproar` | three turns forced; wakes every Pokémon and keeps them awake three turns |
+| `bide` | three turns forced; the third deals twice the HP lost to moves since the first |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

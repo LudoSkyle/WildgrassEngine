@@ -440,6 +440,20 @@ Visible choices:
 - Uproar: the reference keeps everyone awake after an Uproar stopped
   early, and says "calmed down." on any failure.
 
+Batch 14 is built (MOV-258 to MOV-261), as the reference throughout: no
+two wikis settle Bide against a Ghost or Protect, sleep ending Bide, nor
+the hush after an Uproar stopped early, so each stays the reference's
+(Bide typeless past Protect, every pause, the hush kept). Their effects
+are `forced_move.gd`'s, its name kept, `effects/rollout.gd`,
+`effects/uproar.gd` and `effects/bide.gd`; with `pauses`, a forced move's
+turns wait while its holder is asleep, frozen or flinched (Outrage's and
+the two-turn moves' don't). Uproar's hush is the field's
+`effects/uproar_quiet.gd`; Rest asks `roaring()` of `procedures/uproar.gd`,
+as the reference's. Bide stores and aims by the blows taken
+(`damage_taken`): a Pokémon whose move missed its user is not its target,
+where the reference's reads the moves aimed. A procedure says its own
+"used" line by `say_used()`; Bide's are its storing and unleashing words.
+
 ### Batch 15: Pursuit, Round, After You, Quash, Instruct
 
 The action queue comes with this batch. Pursuit hits a Pokémon leaving

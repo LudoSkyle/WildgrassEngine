@@ -19,6 +19,7 @@ const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _Feint := preload("res://addons/wildgrass/battle/procedures/feint.gd")
+const _Rollout := preload("res://addons/wildgrass/battle/procedures/rollout.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
 const _TypeByItem := preload("res://addons/wildgrass/battle/procedures/type_by_item.gd")
@@ -109,6 +110,10 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"bestow": preload("res://addons/wildgrass/battle/procedures/bestow.gd"),
 	&"recycle": preload("res://addons/wildgrass/battle/procedures/recycle.gd"),
 	&"belch": preload("res://addons/wildgrass/battle/procedures/belch.gd"),
+	&"rollout": _Rollout,
+	&"ice_ball": _Rollout,
+	&"uproar": preload("res://addons/wildgrass/battle/procedures/uproar.gd"),
+	&"bide": preload("res://addons/wildgrass/battle/procedures/bide.gd"),
 	&"foul_play": preload("res://addons/wildgrass/battle/procedures/foul_play.gd"),
 	&"photon_geyser": preload("res://addons/wildgrass/battle/procedures/photon_geyser.gd"),
 	&"flying_press": preload("res://addons/wildgrass/battle/procedures/flying_press.gd"),

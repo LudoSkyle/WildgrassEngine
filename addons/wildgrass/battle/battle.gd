@@ -694,7 +694,7 @@ func use_move(
 			return
 	if slot >= 0 and slot < user.moves.size():
 		user.moves[slot].pp = maxi(user.moves[slot].pp - 1, 0)
-	say("wg.battle.used", {"pokemon": user.name(), "move": move.name}, user)
+	procedure.say_used(self, user, move)
 	targets = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
 	var alone := _BattleTargets.lacks_ally(self, user, move)
 	if targets.is_empty() or alone:

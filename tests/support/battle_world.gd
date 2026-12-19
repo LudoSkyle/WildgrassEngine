@@ -270,6 +270,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_sure_effect_moves()
 	_place_moves()
 	_held_item_moves()
+	_forced_row_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -515,6 +516,30 @@ func _held_item_moves() -> void:
 	)
 	var burp := {"effect": &"belch", "flags": [&"protectable"]}
 	_move(&"belch", &"poison", WgMove.Category.SPECIAL, 120, burp)
+
+
+## Forced uses in a row (design 41, batch 14): Rollout, Ice Ball, Uproar,
+## Bide, and Defense Curl.
+func _forced_row_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var hit := [&"contact", &"protectable"]
+	_move(&"rollout", &"rock", physical, 30, {"effect": &"rollout", "flags": hit})
+	_move(&"ice_ball", &"ice", physical, 30, {"effect": &"ice_ball", "flags": hit})
+	var loud := {
+		"effect": &"uproar",
+		"target": &"random_foe",
+		"flags": [&"protectable", &"sound", &"bypasses_substitute"],
+	}
+	_move(&"uproar", &"normal", WgMove.Category.SPECIAL, 90, loud)
+	var wait := {"effect": &"bide", "accuracy": 0, "priority": 1, "flags": hit}
+	_move(&"bide", &"normal", physical, 0, wait)
+	var curl := {
+		"effect": &"self_stat",
+		"accuracy": 0,
+		"target": &"user",
+		"stat_changes": [{"stat": &"defense", "stages": 1}],
+	}
+	_move(&"defense_curl", &"normal", WgMove.Category.STATUS, 0, curl)
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
