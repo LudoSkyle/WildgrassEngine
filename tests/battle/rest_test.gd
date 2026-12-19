@@ -95,7 +95,7 @@ func test_at_full_hp_it_stays_awake_no_banner() -> void:
 
 
 func test_insomnia_vital_spirit_or_sweet_veil_its_banner_then_it_stays_awake() -> void:
-	for ability: StringName in [&"insomnia", &"vital_spirit", &"sweet_veil"]:
+	for ability: StringName in [&"insomnia", &"vital_spirit", &"sweet_veil", &"comatose"]:
 		var battle := _battle([_mon([&"rest"], ability)], [_mon([&"splash"])])
 		var said := _turn(battle)
 		var banner := said.find("ability plainmon")

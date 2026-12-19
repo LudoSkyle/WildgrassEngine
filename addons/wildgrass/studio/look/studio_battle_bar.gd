@@ -241,7 +241,11 @@ func _text(at: Vector2, font: String, height: int) -> Label:
 	return _frame.label(self, at, 0, HORIZONTAL_ALIGNMENT_LEFT, TEXT_COLOR, font, false, height)
 
 
+## `region` of `sheet`; none for a region of no width, as an atlas of no
+## width draws its whole sheet.
 static func _cut(sheet: Texture2D, region: Rect2) -> Texture2D:
+	if region.size.x <= 0.0:
+		return null
 	var cut := AtlasTexture.new()
 	cut.atlas = sheet
 	cut.region = region

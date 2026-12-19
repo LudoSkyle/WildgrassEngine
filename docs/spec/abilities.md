@@ -881,3 +881,19 @@ As the reference: Trick-or-Treat and Forest's Curse don't affect it.
 
 Tests: `tests/battle/type_by_item_test.gd::test_a_holder_of_multitype_or_rks_system_keeps_its_types`,
 `tests/battle/type_by_item_test.gd::test_silvally_keeps_its_electric_memory`
+
+### ABL-077 Comatose acts asleep and keeps every major status off
+
+As the reference: its holder acts asleep for every reader (Snore, Dream
+Eater, Wake-Up Slap; `acts_asleep()` of `WgBattle`), never asleep.
+A major status given it (Rest, Yawn too), "But it failed!", no banner,
+even from a mold breaker. Nothing is said as it comes in.
+
+- **Given** a foe of Comatose, **when** a burn, a poison, a paralysis, a
+  freeze or a sleep is given it, even by Mold Breaker, **then** "But it
+  failed!" and no status.
+
+Tests: `tests/battle/gated_moves_test.gd::test_comatose_keeps_every_major_status_off_even_from_a_mold_breaker`,
+`tests/battle/gated_moves_test.gd::test_comatose_acts_asleep_for_dream_eater_and_wake_up_slap`,
+`tests/battle/rest_test.gd::test_insomnia_vital_spirit_or_sweet_veil_its_banner_then_it_stays_awake`,
+`tests/battle/yawn_test.gd::test_insomnia_vital_spirit_or_leaf_guard_in_the_sun_it_fails_to_affect`

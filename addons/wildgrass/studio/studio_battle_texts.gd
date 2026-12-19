@@ -128,6 +128,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.pickpocketed": "100019:460",
 	"wg.battle.traced": "100019:381",
 	"wg.battle.protean": "100019:899",
+	"wg.battle.burned_out": "100059:1856",
 	"wg.battle.hurt_by_item": "100019:1044",
 	"wg.battle.rocky_helmet": "100019:424",
 	"wg.battle.rough_skin": "100019:430",
