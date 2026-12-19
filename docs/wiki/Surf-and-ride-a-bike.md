@@ -12,7 +12,7 @@ This page covers the player's ride: water on the map, surfing onto it and back t
   - walking into water, while the `surf_on_bump` condition holds: the same, with no bump sound;
   - surfing, walking into land it could stand on: the way onto that cell opens, for the player only, until its next step ends; then `land_event` runs, or with none the engine steps it ashore;
   - surfing, walking into a cell whose tile data `water_event` names an entry of `water_events` (a waterfall): that common event runs.
-- **Surfing** keeps the bike ridden before it: landing, the player is back on it. A warp onto land ends surfing.
+- **Surfing** keeps the bike ridden before it: landing, the player is back on it. A warp onto land ends surfing; a step through walls onto land does not (a ramp taking the surfer over land, back into the water).
 - **Surf in the party**: a move whose map use is the `surf_event` is refused with "It won't have any effect." unless the player could start surfing; the screen stays open.
 - The ride is saved with the game (part `ride`) and read in conditions as `ride:surf`, `ride:bike`, `ride:acro_bike`, or `ride:` on foot ([Set story flags](Set-story-flags)).
 

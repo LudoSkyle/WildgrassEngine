@@ -81,12 +81,19 @@ func remove_pokemon(index: int) -> void:
 ## could then use the move.
 func has_skill(move: Variant, index := false) -> Variant:
 	var party: WgPartyService = _party.get_ref()
-	var all: Array[WgPokemon] = party.all() if party != null else []
-	var named := _move_named(move)
-	for at in all.size():
-		if not all[at].is_egg() and all[at].knows(named):
+	var count := party.all().size() if party != null else 0
+	for at in count:
+		if knows(at, move):
 			return at if index else true
 	return false
+
+
+## True if the party's Pokémon at `at`, not an egg, knows `move` (a name or
+## Studio's number); false past the party's end.
+func knows(at: int, move: Variant) -> bool:
+	var party: WgPartyService = _party.get_ref()
+	var all: Array[WgPokemon] = party.all() if party != null else []
+	return at >= 0 and at < all.size() and not all[at].is_egg() and all[at].knows(_move_named(move))
 
 
 ## True if a Pokémon of species `id` (a name, or Studio's number) is in the

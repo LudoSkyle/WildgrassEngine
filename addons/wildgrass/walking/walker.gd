@@ -398,6 +398,8 @@ func can_step(direction: Vector2i) -> bool:
 ## Starts a step in `direction`, running or not, facing it unless `face` is
 ## false. A diagonal step goes where either way round the corner is free,
 ## facing to the side only when it faced the other side, as RPG Maker's.
+## Across side stairs (tile data `stairs`), a step sideways goes up or down them
+## diagonally; onto stairs going on nowhere above, it is refused, no bump.
 ## Returns false if refused: moving already, a warp under way, or something
 ## in the way (then `bumped`, unless the `bump` filter hook takes it).
 func step(direction: Vector2i, run := false, face := true) -> bool:
@@ -410,6 +412,9 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 		if door != null and door.kind == WgDoor.Kind.EXIT and door.direction == direction:
 			walkers.maps.use(door)
 			return true
+	var way := _across_stairs(direction)
+	if way != direction:
+		return way != Vector2i.ZERO and _start_step(way, _step_pace(way, run), run)
 	if _start_step(direction, _step_pace(direction, run), run):
 		return true
 	if _is_traveller() and walkers.events != null:
@@ -564,6 +569,27 @@ func _finish_step() -> void:
 func current_at(at: Vector2i) -> Vector2i:
 	var found: Variant = walkers.tiles.data(at, &"current")
 	return found if found is Vector2i else Vector2i.ZERO
+
+
+## The way side stairs on `at` go up (its tile data `stairs`, left or
+## right); zero: none.
+func _stairs_at(at: Vector2i) -> Vector2i:
+	var found: Variant = walkers.tiles.data(at, &"stairs")
+	return found if found is Vector2i else Vector2i.ZERO
+
+
+## Where a step `direction` goes across side stairs, as the reference's: a
+## step sideways onto stairs going up that way climbs them diagonally,
+## refused (zero) unless they go on above; one off stairs going up the other
+## way goes down diagonally (stairs go only left or right). Any other
+## step, its own way.
+func _across_stairs(direction: Vector2i) -> Vector2i:
+	if _stairs_at(_cell + direction) == direction:
+		var up := direction + Vector2i.UP
+		return up if _stairs_at(_cell + up) == direction else Vector2i.ZERO
+	if _stairs_at(_cell) == -direction:
+		return direction + Vector2i.DOWN
+	return direction
 
 
 ## The way down a slope on `at` (its tile data `slope`, feature 36); zero:

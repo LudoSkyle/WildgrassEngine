@@ -20,8 +20,7 @@ func on_pre_accuracy_check(
 	if holder.types.size() == 1 and holder.types[0] == move.type:
 		return
 	show_banner(battle)
-	holder.add_type(&"")
-	holder.types.assign([move.type])
+	holder.set_types([move.type])
 	var found := battle.types.find(move.type) if battle.types != null else null
 	battle.say(
 		"wg.battle.protean",
