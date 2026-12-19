@@ -83,6 +83,15 @@ func test_the_look_of_the_appearance_set_kept_takes_its_sheets_too() -> void:
 	assert_array(boy.keys()).contains_exactly(["walk", "run", "surf", "card"])
 
 
+func test_a_sheet_saved_stays_only_those_lacking_are_found() -> void:
+	var parts := _parts("hero")
+	parts["look"]["boy"]["run"] = "res://elsewhere/sprint.png"
+	var boy: Dictionary = _upgraded(parts)["look"]["boy"]
+	assert_array([boy["run"], boy["surf"]]).is_equal(
+		["res://elsewhere/sprint.png", _folder + "hero_m_surf.png"]
+	)
+
+
 func test_a_girl_s_walk_alone_gives_the_appearance_set() -> void:
 	var parts := _parts("hero")
 	parts["look"]["boy"] = {}

@@ -36,14 +36,15 @@ static func sheet_paths(base: String) -> Dictionary:
 	return made
 
 
-## The `save_upgrade` hook: the saved look's sheets found again from its
-## appearance set, the base of its walk's (`<base>_m_walk`, `<base>_f_walk`)
-## and kept in the story too (a game saved before it was). A look of other
-## sheets, or another base than the story's, is left as saved.
+## The `save_upgrade` hook: the sheets the saved look lacks found again
+## from its appearance set, the base of its walk's (`<base>_m_walk`,
+## `<base>_f_walk`), kept in the story too (a game saved before it was); a
+## sheet saved stays. A look of other sheets, or another base than the
+## story's, is left as saved.
 static func upgrade(parts: Dictionary, _version: String) -> Dictionary:
-	var look: Variant = parts.get("look")
-	if not look is Dictionary:
+	if not parts.get("look") is Dictionary:
 		return parts
+	var look: Dictionary = parts["look"]
 	var base := _base_of(look)
 	var story: Dictionary = parts.get("story") if parts.get("story") is Dictionary else {}
 	var values: Dictionary = story.get("values") if story.get("values") is Dictionary else {}
@@ -51,8 +52,13 @@ static func upgrade(parts: Dictionary, _version: String) -> Dictionary:
 	if base.is_empty() or not (kept.is_empty() or kept == base):
 		return parts
 	var paths := sheet_paths(base)
-	look["boy"] = paths["boy"]
-	look["girl"] = paths["girl"]
+	for who: String in ["boy", "girl"]:
+		var saved: Dictionary = look.get(who) if look.get(who) is Dictionary else {}
+		var found: Dictionary = paths[who]
+		for state: String in found:
+			if not saved.has(state):
+				saved[state] = found[state]
+		look[who] = saved
 	if parts.get("story") is Dictionary:
 		values[String(_StudioBattlePlayer.APPEARANCE_SET)] = base
 		story["values"] = values
