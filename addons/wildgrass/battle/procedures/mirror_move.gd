@@ -1,12 +1,15 @@
 ## `mirror_move` (feature 33, step 5c): uses another move, saying "{pokemon}
-## used …!" again, without its PP and without being stopped again; it goes
-## in the user's history before this one. Mirror Move: its target's last
+## used …!" again, as any move calling another (`call_move()` of
+## `calling.gd`): without its PP, without being stopped again, at a target
+## drawn; it goes in the user's history before this one. Mirror Move: its target's last
 ## move tried, this turn or the last, if `mirrorable`. Copycat: the last
 ## move tried in the battle by a Pokémon on the field, its user's own
 ## included, as the main games (a move called by another, the one
-## called), unless in the `battle` config's `copycat_excluded`. None: "But
+## called), unless in the `battle` config's `calling.copycat_excluded`. None: "But
 ## it failed!".
 extends WgMoveProcedure
+
+const _Calling := preload("res://addons/wildgrass/battle/procedures/calling.gd")
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
@@ -14,7 +17,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if copied == null:
 		battle.say("wg.battle.failed")
 		return false
-	battle.use_move(user, copied, -1, 1 - user.side, 0, false)
+	_Calling.call_move(battle, user, copied)
 	return true
 
 
@@ -27,7 +30,7 @@ func copied_move(
 		var found := last.get("move") as WgMove
 		return (
 			found
-			if found != null and not String(found.id) in battle.config.copycat_excluded
+			if found != null and not String(found.id) in battle.config.calling.copycat_excluded
 			else null
 		)
 	if targets.is_empty():
@@ -53,12 +56,17 @@ static func _last_in_battle(battle: WgBattle) -> Dictionary:
 	return last
 
 
-## `battler`'s last move tried: the one it called, if a move of this
-## procedure called one that turn (remembered just before it).
+## `battler`'s last move tried: the one it called, if a move calling
+## another (Metronome, Mirror Move…) called one that turn (remembered just
+## before it, `called`).
 static func _last_tried(battler: WgBattler) -> Dictionary:
 	var tried := battler.last_used()
 	var size := battler.history.size()
-	if tried.is_empty() or (tried["move"] as WgMove).effect != &"mirror_move" or size < 2:
+	if size < 2:
 		return tried
 	var called: Dictionary = battler.history[size - 2]
-	return called if int(called["turn"]) == int(tried["turn"]) else tried
+	return (
+		called
+		if called.get("called", false) and int(called["turn"]) == int(tried["turn"])
+		else tried
+	)

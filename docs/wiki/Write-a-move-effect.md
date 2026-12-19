@@ -8,7 +8,8 @@ A move's `effect` (a `WgMove` field, see [Add a move](Add-a-move)) names its **p
 
 - The battle has already checked that the user can act, used its PP and said "… used …!" (the procedure's `say_used()`: Bide says its own words). The procedure does the rest.
 - A procedure the engine does not have is logged once (channel `battle`): a move with power then hits as `basic`, one without fails ("But it failed!").
-- `Wildgrass.battles.register_procedure(name, script)` adds a procedure, or replaces one of the engine's: a game's wins. `procedure_for(move)` returns the one a move plays; `WgBattlesService.PROCEDURES` lists the engine's.
+- `Wildgrass.battles.register_procedure(name, script)` adds a procedure, or replaces one of the engine's: a game's wins. `procedure_for(move)` returns the one a move plays; `WgBattlesService.PROCEDURES` lists the engine's, with the `PROCEDURES` of `more_procedures.gd` (design 41 from batch 17 on).
+- A move calling another (Metronome, Mirror Move…) plays it by `call_move(battle, user, called, used_line)` of `procedures/calling.gd`: no PP, nothing stopping it, a target drawn (a foe if it may), remembered before its caller, `used_line` (a key given `{move}`) said in place of "used".
 - One procedure object is made per name and shared by every move and every battle: keep nothing in its variables. What must last goes on a battler (an effect, see [Write an ability or item effect](Write-an-ability-or-item-effect)).
 
 How `proceed()` plays a move on its targets, any link able to stop the rest:
@@ -208,12 +209,17 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `pursuit` | first and doubled against a Pokémon switching out |
 | `round` | doubled after an ally's Round this turn; its allies' Rounds play next |
 | `after_you`, `quash` | its target's move played next, or last |
-| `instruct` | its target uses its last move again at once (`instruct_excluded`) |
+| `instruct` | its target uses its last move again at once (`calling.instruct_excluded`) |
 | `counter`, `mirror_coat`, `metal_burst` | hits back the last foe whose physical (special, any) move took HP from the user this turn: twice (1.5 times) the HP lost |
 | `destiny_bond` | a foe's move knocking its user out knocks that foe out too |
 | `focus_punch` | focuses at the start of the turn; fails once its user lost HP this turn |
 | `beak_blast` | heats up at the start of the turn; a contact move on its user burns the attacker |
 | `shell_trap` | set at the start of the turn; a foe's physical blow sets it off, played next, else it fails |
+| `metronome` | calls a move drawn from the data, "Waggling a finger let it use {move}!" (`calling.metronome_excluded`) |
+| `assist` | calls a move of another of its party (`calling.assist_excluded`) |
+| `sleep_talk` | while its user acts asleep, calls one of its own moves (`calling.sleep_talk_excluded`) |
+| `nature_power` | calls the battle's place's move, "Nature Power turned into {move}!" (`calling.nature_power_moves`) |
+| `me_first` | uses first the move its target is to use, 1.5 times its damage, sure to hit (`calling.me_first_excluded`) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

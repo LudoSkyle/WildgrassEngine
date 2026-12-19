@@ -909,6 +909,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.magnitude.8` | Magnitude 8! | `100018:112` |
 | `wg.battle.magnitude.9` | Magnitude 9! | `100018:113` |
 | `wg.battle.magnitude.10` | Magnitude 10! | `100018:114` |
+| `wg.battle.metronome` | Waggling a finger let it use {move}! | `100018:126` |
+| `wg.battle.nature_power` | Nature Power turned into {move}! | `100018:127` |
 | `wg.battle.nothing` | But nothing happened! | `100018:106` |
 | `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
 | `wg.battle.one_hit_ko` | It's a one-hit KO! | `100018:100` |

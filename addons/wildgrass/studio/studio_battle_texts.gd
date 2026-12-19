@@ -340,6 +340,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.magnitude.8": "100018:112",
 	"wg.battle.magnitude.9": "100018:113",
 	"wg.battle.magnitude.10": "100018:114",
+	"wg.battle.metronome": "100018:126",
+	"wg.battle.nature_power": "100018:127",
 	"wg.battle.one_hit_ko": "100018:100",
 	"wg.battle.no_effect_at_all": "100018:70",
 	"wg.battle.unnerve": "100018:183",
@@ -595,6 +597,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "NUM1(0001)": "count"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
+		elif key in ["wg.battle.metronome", "wg.battle.nature_power"]:
+			all[key] = {"MOVE(0000)": "move"}
 		elif key == "wg.box.sent":
 			all[key] = {"PKNICK(0000)": "pokemon", "BOX(0001)": "box"}
 		else:
