@@ -28,8 +28,9 @@ const LOOP_TICKS := 120
 @export var animations: Array[Dictionary] = default_animations()
 ## The story flag Flash sets (feature 42); empty: none. While it holds, the
 ## player's lights grow `flash_scale` times, in `flash_ticks` ticks; it is
-## cleared as the player leaves the map (a warp or a load, not a crossing),
-## the lights back at once.
+## cleared as a warp takes the player onto another map, the lights back at
+## once. A crossing into a neighbour, a transfer onto the same map and a load
+## keep it.
 @export var flash_flag := ""
 @export var flash_scale := 2.0
 @export var flash_ticks := 30

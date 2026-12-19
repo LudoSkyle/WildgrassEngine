@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # player's lights until the player leaves the map.
 
 const World := preload("res://tests/support/walking_world.gd")
+const MapBuilder := preload("res://tests/support/map_builder.gd")
 
 const TICK := WgLightsService.TICK
 
@@ -89,15 +90,54 @@ func test_the_flag_grows_the_player_s_lights_only_in_the_config_s_ticks() -> voi
 	assert_array([_lights.light(0).flash, _lights.light(2).flash]).is_equal([1.0, 1.0])
 
 
-func test_a_warp_clears_the_flag_a_crossing_keeps_it() -> void:
+## Maps `cave` and `other`, saved; the player in the cave, its light lit.
+func _cave() -> void:
+	var build := MapBuilder.new(_world.sandbox)
+	for id: String in ["cave", "other"]:
+		var made := build.map(&"", Vector2i(8, 8))
+		MapBuilder.spawn(made, "Spawn", _world.tiles.center_of(Vector2i(2, 2)))
+		build.save(id, made)
+	await _world.maps.go_to(&"cave", &"Spawn")
 	_lights.start()
 	_lights.add(0, 0)
+
+
+func test_a_warp_onto_another_map_clears_the_flag_the_same_map_or_a_crossing_keeps_it() -> void:
+	await _cave()
 	_world.story.set_flag(&"flash")
 	_warp(true)
 	assert_bool(_world.story.has(&"flash")).is_true()
-	_warp()
+	# A ladder or a hole onto the same map, a reload: still the cave.
+	await _world.maps.transfer(&"cave", Vector2i(4, 4), Vector2i.DOWN, &"none", 0.0)
+	assert_bool(_world.story.has(&"flash")).is_true()
+	await _world.maps.reload(&"none")
+	assert_bool(_world.story.has(&"flash")).is_true()
+	_lights.advance(TICK * 4)
+	assert_float(_lights.light(0).flash).is_equal(2.0)
+	await _world.maps.go_to(&"other", &"Spawn")
 	assert_bool(_world.story.has(&"flash")).is_false()
 	assert_float(_lights.light(0).flash).is_equal(1.0)
+	# Crossed into a neighbour, Flash lights it: a warp within it keeps it.
+	_world.story.set_flag(&"flash")
+	_world.maps.current_id = &"beside"
+	_warp(true)
+	_warp()
+	assert_bool(_world.story.has(&"flash")).is_true()
+
+
+func test_a_game_loaded_in_a_lit_cave_keeps_flash_though_the_map_comes_back_first() -> void:
+	await _cave()
+	_world.story.set_flag(&"flash")
+	_world.save.write(1)
+	await _world.maps.go_to(&"other", &"Spawn")
+	assert_bool(_world.story.has(&"flash")).is_false()
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_str(_world.maps.current_id).is_equal("cave")
+	assert_bool(_world.story.has(&"flash")).is_true()
+	assert_float(_lights.light(0).flash).is_equal(2.0)
+	# Then leaving the cave clears it.
+	await _world.maps.go_to(&"other", &"Spawn")
+	assert_bool(_world.story.has(&"flash")).is_false()
 
 
 func test_a_load_gives_the_flash_back_at_once_and_no_flag_grows_nothing() -> void:

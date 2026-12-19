@@ -44,6 +44,9 @@ var _events: WgEventsService:
 	get:
 		return _events_ref.get_ref()
 var _lights: Array[WgLight] = []
+## The map Flash lit, by id: leaving it for another clears the flag; empty
+## after a load, until the arrival on the map loaded.
+var _flash_map := &""
 var _started := false
 ## The dark shows: from `start()` (or the end of the warp after
 ## `start_after_warp()`) to `stop()`.
@@ -261,10 +264,17 @@ func reset() -> void:
 ## The end of a warp or a reload, not of a crossing: the reference's
 ## lights start or stop there, then take a tick.
 func _on_map_changed() -> void:
+	var here := _maps.current_id
 	if _maps.is_crossing:
+		# Into a neighbour, as the main games' caves: Flash lights it too.
+		if is_flashing():
+			_flash_map = here
 		return
 	if is_flashing():
-		story.clear_flag(StringName(config().flash_flag))
+		if _flash_map.is_empty():
+			_flash_map = here
+		elif here != _flash_map:
+			story.clear_flag(StringName(config().flash_flag))
 	_events_by_id.clear()
 	if _waiting:
 		var then := _then
@@ -309,11 +319,13 @@ func is_flashing() -> bool:
 ## `flash_ticks` as the flag turns on; back at once as it turns off.
 func _on_story_changed(name: StringName) -> void:
 	if name == StringName(config().flash_flag):
+		_flash_map = _maps.current_id
 		_flash(config().flash_ticks)
 
 
 ## A load, or a new game: the player's lights as the flag holds, at once.
 func _on_story_restored() -> void:
+	_flash_map = &""
 	_flash(0)
 
 

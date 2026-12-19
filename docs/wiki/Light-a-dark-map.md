@@ -73,7 +73,7 @@ This page covers dynamic lights: a map gone dark, where lights follow the player
 |---|---|---|
 | `kinds` | the reference's three | each kind by its number: `mode` (`normal`, centred, or `direction`, before its character and turned its way), `mask` (the picture of the light) and `color` (a picture drawn in the map, or empty), paths under the graphics folder |
 | `animations` | the reference's three | each animation by its number: its `zoom` list and its `opacity` list (0 to 255) |
-| `flash_flag` | empty | the story flag Flash sets: while it holds, the player's lights grow `flash_scale` times in `flash_ticks` ticks; a warp or a load clears it (not a crossing), the lights back at once. Empty: Flash grows nothing |
+| `flash_flag` | empty | the story flag Flash sets: while it holds, the player's lights grow `flash_scale` times in `flash_ticks` ticks; a warp onto another map clears it, the lights back at once (a crossing, a transfer onto the same map and a load keep it). Empty: Flash grows nothing |
 | `flash_scale`, `flash_ticks` | `2.0`, `30` | how much the player's lights grow under Flash, and in how many ticks |
 
 The reference's animations: 0 steady; 1 a flame, its zoom and opacity waving over 120 ticks; 2 a light breathing, its zoom waving. A kind without a mode or a mask, or an animation without its two lists, gives the defaults back, said in the log.
