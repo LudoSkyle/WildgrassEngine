@@ -364,6 +364,7 @@ func _register_configs() -> void:
 	config.register(&"bag", WgBagConfig, "bag")
 	config.register(&"save", WgSaveConfig, "save")
 	config.register(&"options", WgOptionsConfig, "options")
+	config.register(&"controls", WgControlsConfig, "controls")
 	config.register(&"menu", WgMenuConfig, "menu")
 	config.register(&"map", WgMapConfig, "map")
 	config.register(&"movement", WgMovementConfig, "movement")

@@ -456,6 +456,8 @@ const _SKY_REACHING: Array[String] = [
 @export var spiky_shield_part := 8
 ## King's Shield: a user with contact gets these Attack stages.
 @export var kings_shield_attack := -1
+## Spite: the PP it cuts from its target's last move, at most those left.
+@export var spite_pp := 4
 ## Bind and its kind: the turns a Pokémon is bound, one of these drawn.
 @export var bind_turns: Array[int] = [4, 5]
 ## A Pokémon bound loses its max HP / this at each end of turn.

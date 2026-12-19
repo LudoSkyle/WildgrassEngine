@@ -20,7 +20,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | The player scene | `res://player.tscn` (any path) | scene, root `WgWalker` |
 | Its sheet | `res://graphics/characters/` (any path) | a 4×4 character sheet: columns are steps, rows face down, left, right, up |
 | The movement config | `res://config/movement.json` or `.tres` | `WgMovementConfig` |
-| The run key | *Project Settings → Input Map* | an action named `run` |
+| The run key | *Project Settings → Input Map* | an action named `run` (made by the engine with *Shift* if missing) |
 
 ## Steps
 
@@ -31,7 +31,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
    - optionally `Shadow`, a `Sprite2D` shown only while jumping.
 
    Save it as `res://player.tscn`.
-2. **Add the run action.** *Project → Project Settings → Input Map*, add `run` and bind a key. The arrows are Godot's `ui_up`, `ui_down`, `ui_left`, `ui_right`.
+2. **Choose the run key, if not Shift.** The engine makes the `run` action with *Shift* and the pad's B. For another key, *Project → Project Settings → Input Map*, add `run` and bind it. The arrows are Godot's `ui_up`, `ui_down`, `ui_left`, `ui_right`.
 3. **Make it the traveller**, before the first map:
 
    ```gdscript
@@ -120,7 +120,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `shadow_drop` | `0` | pixels its bottom lies under the walker's ground line |
 | `actions` | below | the input action of each key |
 
-`actions`: `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right`, `run` `run`, `interact` `ui_accept`, `menu` `ui_cancel`, `shortcuts` `ui_focus_prev`. Set only those you change; an empty one is no key; one missing from the input map is logged once. See [Change the controls](Change-the-controls).
+`actions`: `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right`, `run` `run`, `interact` `ui_accept`, `menu` `menu`, `shortcuts` `ui_focus_prev`. Set only those you change; an empty one is no key; one missing from the input map is logged once. See [Change the controls](Change-the-controls).
 
 A pace or a length not positive, a negative `patience` or `hold_seconds`, a `path_cells` below 1, a `swamp_stuck_chance` outside 0 to 1, `swamp_stuck_turns` whose most is under their fewest, a `shadow_grid` below 1 are logged and reset; a `shadow` that is no picture is logged once.
 
