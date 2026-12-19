@@ -627,9 +627,11 @@ func test_up_or_down_held_on_the_choices_goes_again_every_rest() -> void:
 	_world.screens.input_taken.connect(
 		func(event: InputEvent) -> void: quiet.append(event.has_meta(&"quiet"))
 	)
-	_world.fill_party([&"eevee", &"pichu"])
+	# A box's Pokémon holding an item, the party able: Move, Give, Take, Release.
+	_world.fill_party([&"eevee"])
+	_world.stored(0, 0, &"pichu", {"held": &"potion"})
 	var screen := _open()
-	_press(screen, "ui_right", 6)
+	assert_str(_world.where(screen)).is_equal("box 0")
 	_press(screen, "ui_accept")
 	quiet.clear()
 	_world.press("ui_down")
