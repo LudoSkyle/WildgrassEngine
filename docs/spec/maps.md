@@ -635,7 +635,8 @@ and alternative as `tile_of()` reads them, or empties the cell; what the
 cell blocks and its data are read again at once. `turn_tile()` turns a
 tile the same way. `layers_at()` gives the layers of the cell's map, top
 first, as `data()` reads them; none off the maps. Not kept: the map shown
-again has its tiles back (`keep_tile()` keeps one, MAP-064).
+again has its tiles back (`keep_tile()` keeps one, MAP-064; the Set Tile
+command, MAP-065).
 
 - **Given** a cell of ground, **when** a wall is set on it, **then** it is
   solid at once; emptied, it is not, and its tile reads none.
@@ -660,16 +661,36 @@ layer, nothing is kept.
 - **Given** a wall kept on the town's `Ground` at (3, 2) and one only set
   at (4, 2), **when** the player goes to the field and back, **then**
   (3, 2) shows the wall, (4, 2) ground.
+- **Given** a game saved with a wall kept, then a second wall kept,
+  **when** it is loaded, even from another map, **then** the town shows
+  the first wall only.
 - **Given** the tiles' save part restored, **when** the town is built,
   **then** the wall shows; a change on a layer `Roof` the field has not is
   logged as the field is built and dropped.
 
 Tests: `tests/tiles/kept_tiles_test.gd::test_a_tile_kept_shows_again_when_the_map_is_built_again`,
-`tests/tiles/kept_tiles_test.gd::test_the_save_keeps_them_a_layer_gone_logged_and_dropped`
+`tests/tiles/kept_tiles_test.gd::test_the_save_keeps_them_a_layer_gone_logged_and_dropped`,
+`tests/tiles/kept_tiles_test.gd::test_a_game_saved_and_loaded_shows_the_tiles_kept_even_onto_the_map_shown`
 
 Why: the main games keep some tile changes (a tree cut for good, a boulder
 broken); the reference keeps none. A game chooses which: the Sample's ash
 grass comes back, as the reference's and Emerald's (design 42).
+
+### MAP-065 The Set Tile command puts a tile on a layer of the event's map, kept or not
+
+`WgEventSetTile`: `cell` counted from the event's map's origin (the
+player's map for a common event), `layer` the layer's node name, `tile`
+its source, atlas coords and alternative (a source below 0 empties it);
+`kept` (on) as `keep_tile()` (MAP-064), off as `set_tile()`. A layer the
+map has not is logged.
+
+- **Given** the command on (5, 5) of `Ground`, kept, **when** it runs,
+  **then** the wall shows there and is kept; not kept on (6, 5), it shows
+  and is not kept.
+- **Given** a layer `Roof` the map has not, **then** "set tile: no layer
+  Roof on the map" is logged, kept or not.
+
+Tests: `tests/tiles/kept_tiles_test.gd::test_the_set_tile_command_counts_from_the_map_and_keeps_or_not`
 
 ### MAP-059 The `fly_flag` is on where one flies out of the map shown, the `dig_flag` where one digs out
 

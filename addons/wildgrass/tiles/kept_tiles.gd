@@ -53,9 +53,12 @@ func put_on(map: Node, map_id: StringName) -> void:
 		)
 
 
-## The `tiles` part of a saved game.
+## The `tiles` part of a saved game, keyed by texts.
 func state() -> Dictionary:
-	return {"kept": all()}
+	var kept := {}
+	for map_id: StringName in _changes:
+		kept[str(map_id)] = _changes[map_id].duplicate(true)
+	return {"kept": kept}
 
 
 ## Puts the changes saved back, before the maps are built; a change not of

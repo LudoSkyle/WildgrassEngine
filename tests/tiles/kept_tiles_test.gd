@@ -95,10 +95,12 @@ func test_a_tile_kept_on_a_neighbour_counts_from_it_and_its_events_from_their_ma
 func test_the_save_keeps_them_a_layer_gone_logged_and_dropped() -> void:
 	_world.tiles.keep_tile(Vector2i(3, 2), "Ground", WALL)
 	var saved := _world.tiles.kept.state()
+	# Texts only: the save writes no other key.
+	assert_int(typeof((saved["kept"] as Dictionary).keys()[0])).is_equal(TYPE_STRING)
 	_world.tiles.kept.reset()
 	assert_dict(_world.tiles.kept.all()).is_empty()
 	await _go(&"field")
-	saved["kept"][&"field"] = {"Roof:1,1": [0, 1, 0, 0]}
+	saved["kept"]["field"] = {"Roof:1,1": [0, 1, 0, 0]}
 	_world.tiles.kept.restore(JSON.parse_string(JSON.stringify(saved)))
 	await _go(&"town")
 	assert_that(_world.tiles.tile_of(Vector2i(3, 2), _ground())).is_equal(WALL)
@@ -107,6 +109,22 @@ func test_the_save_keeps_them_a_layer_gone_logged_and_dropped() -> void:
 	assert_dict(_world.tiles.kept.all()).is_equal(
 		{&"town": {"Ground:3,2": [0, 1, 0, 0]}, &"field": {}}
 	)
+
+
+func test_a_game_saved_and_loaded_shows_the_tiles_kept_even_onto_the_map_shown() -> void:
+	_world.tiles.keep_tile(Vector2i(3, 2), "Ground", WALL)
+	assert_bool(_world.save.write(1)).is_true()
+	_world.tiles.keep_tile(Vector2i(5, 2), "Ground", WALL)
+	# Loaded onto the town shown: the town built again, the change after the
+	# save gone.
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_that(_world.tiles.tile_of(Vector2i(3, 2), _ground())).is_equal(WALL)
+	assert_that(_world.tiles.tile_of(Vector2i(5, 2), _ground())).is_equal(Vector4i(0, 0, 0, 0))
+	await _go(&"field")
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_str(_world.maps.current_id).is_equal("town")
+	assert_that(_world.tiles.tile_of(Vector2i(3, 2), _ground())).is_equal(WALL)
+	assert_dict(_world.tiles.kept.all()).is_equal({&"town": {"Ground:3,2": [0, 1, 0, 0]}})
 
 
 func test_the_set_tile_command_counts_from_the_map_and_keeps_or_not() -> void:
