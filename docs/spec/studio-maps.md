@@ -398,19 +398,30 @@ its axis, on a deck (`floor` 1); `hop`.
 Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
 
-### SMP-041 The side stairs tags go up left and right
+### SMP-041 The stairs tags go their way and slow a step a speed
 
 The reference's side stairs going up left (417) and up right (420) get
-the engine's `stairs` data, `left` and `right` (MVE-131); the stairs
-going up and down (418, 419) none. Studio's sample draws them as single
-columns on the edge of higher ground: a step sideways onto one climbs a
-row, off it comes down one, and the column's lower end, which no step
-reaches in the reference, stays out of reach.
+the engine's `stairs` data, `left` and `right` (MVE-131); its stairs
+going down (418) and up (419), `down` and `up`. Studio's sample draws the
+side stairs as single columns on the edge of higher ground: a step
+sideways onto one climbs a row, off it comes down one, and the column's
+lower end, which no step reaches in the reference, stays out of reach.
+
+On stairs, the reference's walker goes a speed lower from speed 2 up
+(MVE-132): the layer gives, and the import writes into `movement.json`,
+`stairs_factor` 0.5 (a speed lower, half the cells a second) and
+`stairs_slowest` 0.9375 (speed 1, not slowed).
 
 - **Given** the tags, **when** imported, **then** 417's `stairs` is left,
-  420's right, 418's none.
+  420's right, 418's down, 419's up, the swamp's none.
+- **Given** the layer installed, **then** the `movement` config's
+  `stairs_factor` is 0.5 and its `stairs_slowest` 0.9375; **when** the
+  paces are imported into a `movement.json`, **then** they are written
+  there too.
 
-Tests: `tests/studio/maps_test.gd::test_the_side_stairs_tags_go_up_left_and_right`
+Tests: `tests/studio/maps_test.gd::test_the_stairs_tags_go_their_way`,
+`tests/studio/surfing_test.gd::test_studio_s_stairs_slow_a_step_a_speed_from_speed_2`,
+`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
 
 ### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
 

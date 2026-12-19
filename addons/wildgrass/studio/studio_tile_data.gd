@@ -13,12 +13,15 @@ const PARTICLES := {"set_value": "variable_9", "set_format": "terrain_%d"}
 const REFLECTIONS := {"style": "under_tiles", "off_condition": "switch_51"}
 ## The reference's swamps: its border (421) and the deep swamp (422), their
 ## depths; its speeds 2 and 1 in them as paces, half the time held in the
-## deep swamp for 4 to 7 turns.
+## deep swamp for 4 to 7 turns. On stairs, a speed lower from speed 2 up:
+## half the pace, unless at speed 1's.
 const SWAMPS: Dictionary[int, int] = {421: 1, 422: 2}
-const SWAMP_MOVEMENT := {
+const GROUND_MOVEMENT := {
 	"swamp_paces": [1.875, 0.9375],
 	"swamp_stuck_chance": 0.5,
 	"swamp_stuck_turns": {"x": 4, "y": 7},
+	"stairs_factor": 0.5,
+	"stairs_slowest": 0.9375,
 }
 ## A system tag is this plus its tile in `systemtags.tsx`.
 const TAG_BASE := 384
@@ -118,8 +121,11 @@ const CURRENTS: Dictionary[int, Vector2i] = {
 ## into the hole once stepped on, and the hole.
 const NO_BIKE: Array[int] = [390, 421, 422]
 const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
-## The side stairs, by the way they go up: left (417) and right (420).
-const STAIRS: Dictionary[int, Vector2i] = {417: Vector2i.LEFT, 420: Vector2i.RIGHT}
+## The stairs, by their way: the side stairs going up left (417) and right
+## (420), the others down (418) and up (419).
+const STAIRS: Dictionary[int, Vector2i] = {
+	417: Vector2i.LEFT, 418: Vector2i.DOWN, 419: Vector2i.UP, 420: Vector2i.RIGHT
+}
 const CRACKS: Dictionary[int, int] = {409: 410}
 const HOLE := 410
 ## A bridge's deck: crossed up and down, or left and right.
@@ -221,7 +227,7 @@ static func terrain_tag_at(tiles: WgTilesService, cell: Vector2i) -> int:
 static func add_configs(registry: _ConfigRegistry) -> void:
 	registry.add_source(&"particles", func() -> Dictionary: return PARTICLES.duplicate())
 	registry.add_source(&"reflections", func() -> Dictionary: return REFLECTIONS.duplicate())
-	registry.add_source(&"movement", func() -> Dictionary: return SWAMP_MOVEMENT.duplicate(true))
+	registry.add_source(&"movement", func() -> Dictionary: return GROUND_MOVEMENT.duplicate(true))
 
 
 ## Gives each tile of `systemtags.tsx`'s source its tag's data; setting it

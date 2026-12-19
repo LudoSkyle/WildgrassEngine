@@ -48,6 +48,12 @@ func test_studio_s_swamps_are_the_reference_s_speeds_and_holds() -> void:
 	assert_vector(movement.swamp_stuck_turns).is_equal(Vector2i(4, 7))
 
 
+func test_studio_s_stairs_slow_a_step_a_speed_from_speed_2() -> void:
+	_studio = StudioProject.install(_world)
+	var movement := _world.config.get_config(&"movement") as WgMovementConfig
+	assert_array([movement.stairs_factor, movement.stairs_slowest]).is_equal([0.5, 0.9375])
+
+
 func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 	_studio = StudioProject.install(_world)
 	var ride := _world.config.get_config(&"ride") as WgRideConfig

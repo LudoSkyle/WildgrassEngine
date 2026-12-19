@@ -85,9 +85,11 @@ const ROCK_WALL := Vector2i(0, 5)
 const OPEN_SEA := Vector2i(1, 5)
 const UNDER_WATER := Vector2i(2, 5)
 const TERRAIN_6 := Vector2i(3, 5)
-## Side stairs going up left, and going up right (tile data `stairs`).
+## Side stairs going up left, and going up right, and stairs going up
+## (tile data `stairs`).
 const STAIRS_LEFT := Vector2i(4, 5)
 const STAIRS_RIGHT := Vector2i(5, 5)
+const STAIRS_UP := Vector2i(6, 5)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -191,7 +193,8 @@ static func tile_set(size := 16) -> TileSet:
 		UNDER_WATER,
 		TERRAIN_6,
 		STAIRS_LEFT,
-		STAIRS_RIGHT
+		STAIRS_RIGHT,
+		STAIRS_UP
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -279,6 +282,7 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, TERRAIN_6, "terrain_tag", 6)
 	_data(source, STAIRS_LEFT, "stairs", Vector2i.LEFT)
 	_data(source, STAIRS_RIGHT, "stairs", Vector2i.RIGHT)
+	_data(source, STAIRS_UP, "stairs", Vector2i.UP)
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
 	_data(source, HOP, "hop", true)
