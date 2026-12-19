@@ -35,6 +35,7 @@ const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.g
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
+const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -698,7 +699,7 @@ func use_move(
 		if not user.is_alive():
 			return
 	if slot >= 0 and slot < user.moves.size():
-		user.moves[slot].pp = maxi(user.moves[slot].pp - 1, 0)
+		user.moves[slot].pp = maxi(user.moves[slot].pp - _Presence.pp_cost(self, user), 0)
 	if used_line.is_empty():
 		procedure.say_used(self, user, move)
 	else:

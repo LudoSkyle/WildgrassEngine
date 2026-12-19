@@ -642,6 +642,69 @@ Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_playe
 Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
 `tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
 
+### ABL-118 Pressure says so as its holder comes in, and each move of a foe costs 1 PP more
+
+Its banner, then "… is exerting its pressure!"; while a foe standing on
+the field has Pressure, any move of its Pokémon costs 2 PP, down to 0.
+
+- **Given** a foe of Pressure, **when** it comes in, **then** its banner
+  and its words; **when** its holder leaves, **then** nothing.
+- **Given** a foe of Pressure, **when** Tackle is used against it,
+  **then** 2 PP spent; its own Tackle, 1.
+- **Given** the Pressure holder fainted, **when** a move is used, **then**
+  1 PP; with 1 PP left, **then** 0.
+
+Tests: `tests/battle/presence_abilities_test.gd::test_pressure_shows_its_banner_and_words_as_its_holder_comes_in`,
+`tests/battle/presence_abilities_test.gd::test_pressure_says_nothing_as_its_holder_leaves`,
+`tests/battle/presence_abilities_test.gd::test_pressure_makes_a_foe_s_move_cost_2_pp`,
+`tests/battle/presence_abilities_test.gd::test_pressure_counts_only_a_foe_standing_on_the_field`,
+`tests/battle/presence_abilities_test.gd::test_a_last_pp_spent_under_pressure_leaves_none`
+
+Why: as the reference's, any move of a foe costs the PP more; the main
+games count it only on a move aimed at the holder, with no two wikis to
+settle it.
+
+### ABL-119 Download raises Attack or Special Attack as its holder comes in, by a foe's defenses
+
+A foe standing is drawn; its banner, then Attack +1 if that foe's Defense
+is lower than its Special Defense, else Special Attack +1.
+
+- **Given** a foe of lowered Defense, **when** Download comes in, **then**
+  its banner and Attack +1.
+- **Given** a foe of equal or higher Defense, **when** Download comes in,
+  **then** Special Attack +1.
+
+Tests: `tests/battle/presence_abilities_test.gd::test_download_raises_attack_against_the_lower_defense`,
+`tests/battle/presence_abilities_test.gd::test_download_raises_special_attack_otherwise`
+
+Why: as the reference's, one foe drawn; the main games add up every
+foe's defenses, with no two wikis to settle it.
+
+### ABL-120 Forewarn names a foe's strongest move as its holder comes in
+
+Each foe's strongest move by its power, the strongest of them, a tie
+drawn: its banner, then "It was alerted to …'s …!"; nothing when that
+power is 0.
+
+- **Given** a foe of Tackle, Double-Edge and Water Gun, **when** Forewarn
+  comes in, **then** its banner, then Double-Edge named with its foe.
+- **Given** a foe of Splash and Thunder Wave, **when** Forewarn comes in,
+  **then** nothing.
+- **Given** a foe of Forewarn, **when** it comes in, **then** the
+  player's move named.
+- **Given** two foes, one of Tackle, one of Double-Edge, **when** Forewarn
+  comes in, whatever the draw, **then** Double-Edge and its foe named.
+
+Tests: `tests/battle/presence_abilities_test.gd::test_forewarn_names_the_foe_s_strongest_move`,
+`tests/battle/presence_abilities_test.gd::test_forewarn_says_nothing_against_moves_of_no_power`,
+`tests/battle/presence_abilities_test.gd::test_a_foe_s_forewarn_names_the_player_s_move`,
+`tests/battle/presence_abilities_test.gd::test_forewarn_names_the_strongest_move_whatever_the_draw`,
+`tests/battle/presence_abilities_test.gd::test_forewarn_names_the_foe_of_the_strongest_move_in_a_double`
+
+Why: as the reference's, by the move's power alone; the main games
+weigh a one-hit KO move at 150 and a counter at 120, with no two wikis
+to settle it.
+
 ## Forms
 
 ### ABL-058 A battler can change form in battle; its Pokémon keeps its own
