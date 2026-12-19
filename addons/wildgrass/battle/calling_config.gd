@@ -1,7 +1,7 @@
-## The moves calling another (design 41, batch 17), in the `battle`
-## config's `calling`: the moves each caller never calls (Copycat's and
-## Instruct's too), as the reference's lists, and Nature Power's move by the
-## battle's place.
+## The moves calling or copying another (design 41, batches 17 and 18), in
+## the `battle` config's `calling`: the moves each caller never calls
+## (Copycat's and Instruct's too), as the reference's lists, those Mimic and
+## Sketch never copy, and Nature Power's move by the battle's place.
 class_name WgCallingConfig
 extends Resource
 
@@ -157,6 +157,10 @@ extends Resource
 	"uproar",
 	"electro_shot",
 ]
+## The moves Mimic never copies, as the reference's.
+@export var mimic_excluded: Array[String] = ["chatter", "metronome", "sketch", "struggle", "mimic"]
+## The moves Sketch never copies, as the main games (the reference: none).
+@export var sketch_excluded: Array[String] = ["chatter", "struggle"]
 ## The moves Me First never copies, as the reference's.
 @export var me_first_excluded: Array[String] = [
 	"me_first",

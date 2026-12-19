@@ -1455,6 +1455,76 @@ Tests: `tests/battle/calling_moves_test.gd::test_rest_called_by_sleep_talk_fails
 Why: Better than the reference: two wikis agree Rest called while asleep
 heals nothing; it fails, as Poképédia says.
 
+### MOV-277 Mimic takes its target's last move till it leaves the field
+
+Mimic's slot becomes the move its target tried last, with 5 PP, as the
+reference: "{pokemon} learned {move}!". Its user leaving the field has
+Mimic back, its PP kept. "But it failed!" when its target tried no move
+yet, or on a move of `calling.mimic_excluded` (the reference's list).
+Called by another, it changes no slot.
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Mimic, **then**
+  its Mimic slot is Jab with 5 PP, till it switches out.
+
+Tests: `tests/battle/copied_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/copied_moves_test.gd::test_mimic_takes_the_target_s_last_move_with_five_pp`,
+`tests/battle/copied_moves_test.gd::test_mimic_gives_its_slot_back_as_its_user_leaves_and_keeps_its_pp`,
+`tests/battle/copied_moves_test.gd::test_mimic_fails_on_a_target_that_tried_nothing_or_a_move_left_out`,
+`tests/battle/copied_moves_test.gd::test_mimic_called_by_another_changes_no_slot`,
+`tests/battle/copied_moves_test.gd::test_unmimic_without_a_copy_changes_nothing`
+
+### MOV-278 Sketch takes its target's last move for good
+
+Sketch's slot becomes for good the move its target tried last, with all
+its PP, in its Pokémon's moves too: "{pokemon} sketched {move}!". "But
+it failed!" when its target tried no move yet, its user is transformed or
+doesn't know Sketch, or on Chatter or Struggle (`calling.sketch_excluded`).
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Sketch, **then**
+  Sketch is Jab with its full PP, after the battle too.
+- **Given** a foe that used Chatter, **when** a Pokémon uses Sketch,
+  **then** "But it failed!".
+
+Tests: `tests/battle/copied_moves_test.gd::test_sketch_takes_the_target_s_last_move_for_good`,
+`tests/battle/copied_moves_test.gd::test_sketch_writes_only_the_slot_it_took_the_place_of`,
+`tests/battle/copied_moves_test.gd::test_sketch_fails_on_chatter_and_struggle_as_the_main_games`,
+`tests/battle/copied_moves_test.gd::test_sketch_fails_on_a_target_that_tried_nothing`,
+`tests/battle/copied_moves_test.gd::test_sketch_fails_from_a_user_transformed_or_not_knowing_it`
+
+Why: Better than the reference: two wikis agree Sketch cannot copy Chatter
+or Struggle; the reference has no list.
+
+### MOV-279 Spite cuts 4 PP from its target's last move
+
+Spite takes `spite_pp` PP (4) from the move its target tried last, at most
+those left: "It reduced the PP of {pokemon}'s {move} by {count}!". A
+move its target doesn't know (called by another) drains its first slot,
+as the reference. "But it failed!" when its target tried no move yet or
+has no PP left in that slot.
+
+- **Given** a foe whose Jab has 9 PP after using it, **when** a Pokémon uses
+  Spite, **then** Jab has 5 PP.
+
+Tests: `tests/battle/copied_moves_test.gd::test_spite_cuts_four_pp_from_the_target_s_last_move`,
+`tests/battle/copied_moves_test.gd::test_spite_cuts_at_most_the_pp_left_as_the_config_says`,
+`tests/battle/copied_moves_test.gd::test_spite_fails_on_a_target_that_tried_nothing_or_without_pp_left`,
+`tests/battle/copied_moves_test.gd::test_spite_on_a_move_not_known_drains_the_first_slot_as_the_reference`
+
+### MOV-280 Grudge drains the move that knocks its user out
+
+After Grudge, "{pokemon} wants its target to bear a grudge!", the move
+knocking its user out loses all its PP after the blow: "{pokemon}'s
+{move} lost all of its PP due to the grudge!", said too for a move
+called by another, as the reference. It ends as its user tries a move.
+
+- **Given** a Pokémon that used Grudge, **when** a foe's Jab knocks it out,
+  **then** Jab has no PP left.
+
+Tests: `tests/battle/copied_moves_test.gd::test_grudge_drains_the_move_that_knocks_its_user_out`,
+`tests/battle/copied_moves_test.gd::test_grudge_ends_as_its_user_tries_a_move`,
+`tests/battle/copied_moves_test.gd::test_grudge_s_holder_fainting_otherwise_drains_nothing`,
+`tests/battle/copied_moves_test.gd::test_grudge_s_drain_says_it_and_drains_the_first_slot_of_its_move`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

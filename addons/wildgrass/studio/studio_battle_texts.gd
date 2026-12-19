@@ -194,6 +194,11 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.shell_trap.failed": "100059:1888",
 	"wg.battle.destiny_bond": "100019:626",
 	"wg.battle.destiny_bond.taken": "100019:629",
+	"wg.battle.mimic": "100019:688",
+	"wg.battle.sketch": "100019:691",
+	"wg.battle.spite": "100019:641",
+	"wg.battle.grudge": "100019:632",
+	"wg.battle.grudge.taken": "100019:635",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -485,10 +490,15 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
 					"wg.battle.taunt.refused",
+					"wg.battle.mimic",
+					"wg.battle.sketch",
+					"wg.battle.grudge.taken",
 				]
 			)
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
+		elif key.begins_with("wg.battle.spite"):
+			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move", "NUM1(0002)": "count"}
 		elif key.begins_with("wg.battle.type_added") or key.begins_with("wg.battle.protean"):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
 		elif key.begins_with("wg.battle.traced"):
