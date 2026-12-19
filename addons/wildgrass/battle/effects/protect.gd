@@ -51,8 +51,11 @@ func on_move_prevention_target(
 	return true
 
 
-## True if it keeps `move` of `user` off.
+## True if it keeps `move` of `user` off; never one going past every
+## protection (`goes_past_protection` of its procedure: Feint).
 func stops(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
+	if battle.procedures.procedure_for(move).goes_past_protection:
+		return false
 	match kind:
 		&"quick_guard":
 			return _BattleField.priority_of(battle, user, move) > 0
@@ -61,6 +64,15 @@ func stops(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 		&"king_s_shield", &"mat_block":
 			return &"protectable" in move.flags and move.category != WgMove.Category.STATUS
 	return &"protectable" in move.flags
+
+
+## Lifted for the rest of the turn (Feint, Phantom Force); Quick Guard and
+## Wide Guard only if `guards`. True if it was.
+func lift(guards: bool) -> bool:
+	if not guards and kind in UNLIFTED:
+		return false
+	kill()
+	return true
 
 
 func _punish(battle: WgBattle, user: WgBattler) -> void:

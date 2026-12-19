@@ -102,7 +102,8 @@ func _items_world() -> Translation:
 	for spec: Array in [
 		[&"stardust", "Stardust", "Stardusts", &"items", &"", 90],
 		[&"intriguing_stone", "Intriguing Stone", "", &"key_items", &"", 697],
-		[&"hm03", "HM03", "", &"tms", &"tech", 422]
+		# A TM's name ends with its move, as the import writes it.
+		[&"hm03", "HM03 Surf", "", &"tms", &"tech", 422]
 	]:
 		var item := WgItem.new()
 		item.id = spec[0]
@@ -212,6 +213,9 @@ func test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words(
 			]
 		)
 	)
+	# The TM's move said once, as the reference's message; its name without
+	# the move, as the reference's `item_name`.
+	assert_bool(_world.holds('item_name(&"hm03") == "HM03"', event)).is_true()
 	# Two key items not consumed, held twice as in Studio.
 	(
 		assert_array(

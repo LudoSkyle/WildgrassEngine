@@ -118,6 +118,8 @@ const CURRENTS: Dictionary[int, Vector2i] = {
 ## into the hole once stepped on, and the hole.
 const NO_BIKE: Array[int] = [390, 421, 422]
 const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
+## The side stairs, by the way they go up: left (417) and right (420).
+const STAIRS: Dictionary[int, Vector2i] = {417: Vector2i.LEFT, 420: Vector2i.RIGHT}
 const CRACKS: Dictionary[int, int] = {409: 410}
 const HOLE := 410
 ## A bridge's deck: crossed up and down, or left and right.
@@ -186,6 +188,7 @@ const DATA: Dictionary[String, int] = {
 	"no_bike": TYPE_BOOL,
 	"swamp": TYPE_INT,
 	"slope": TYPE_VECTOR2I,
+	"stairs": TYPE_VECTOR2I,
 	"cracks_to": TYPE_VECTOR2I,
 	"hole": TYPE_BOOL,
 	"hop": TYPE_BOOL,
@@ -253,6 +256,8 @@ static func write_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("swamp", SWAMPS[tag])
 		if SLOPES.has(tag):
 			data.set_custom_data("slope", SLOPES[tag])
+		if STAIRS.has(tag):
+			data.set_custom_data("stairs", STAIRS[tag])
 		if CRACKS.has(tag):
 			data.set_custom_data(
 				"cracks_to", _coords(source, CRACKS[tag] - TAG_BASE) - _coords(source, index)

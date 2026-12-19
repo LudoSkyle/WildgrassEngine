@@ -290,20 +290,16 @@ func _on_choice_input(event: InputEvent) -> bool:
 
 
 ## As the engine's, each choice then written by a `Label` of its own over
-## its button: Studio's choices have their shadow, which a `Button` does not
-## draw.
+## its button, in the colour its words give: Studio's choices have their
+## shadow, which a `Button` does not draw.
 func _open_choices() -> void:
 	super._open_choices()
 	_pace.start()
 	for button in _buttons:
-		for state: StringName in [
-			&"font_color",
-			&"font_pressed_color",
-			&"font_hover_color",
-			&"font_focus_color",
-			&"font_hover_pressed_color",
-			&"font_disabled_color"
-		]:
+		# The colour its words give, the button's until now.
+		var given := button.has_theme_color_override(&"font_color")
+		var color := button.get_theme_color(&"font_color") if given else Color.TRANSPARENT
+		for state: StringName in _MessageTags.CHOICE_COLORS + [&"font_disabled_color"]:
 			button.add_theme_color_override(state, Color.TRANSPARENT)
 		var written := Label.new()
 		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -313,6 +309,8 @@ func _open_choices() -> void:
 		written.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if button.disabled:
 			written.add_theme_color_override(&"font_color", DISABLED_COLOR)
+		elif given:
+			written.add_theme_color_override(&"font_color", color)
 		button.add_child(written)
 		_Look.add_shadow(written, look)
 
