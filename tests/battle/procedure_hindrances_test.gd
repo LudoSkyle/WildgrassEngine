@@ -510,10 +510,10 @@ func test_copycat_uses_the_last_move_tried_unless_excluded() -> void:
 	assert_int(World.keys(events).count("wg.battle.used")).is_equal(2)
 	assert_array(_lost(events, battle.sides[1][0])).has_size(1)
 	battle = _plain([&"copycat"], [&"jab"])
-	battle.config.copycat_excluded.append("jab")
+	battle.config.calling.copycat_excluded.append("jab")
 	battle.sides[0][0].stages[&"speed"] = -6
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.failed"])
-	battle.config.copycat_excluded.erase("jab")
+	battle.config.calling.copycat_excluded.erase("jab")
 	# Never its own last move.
 	battle = _plain([&"jab", &"copycat"])
 	_turn(battle, 0)

@@ -1224,7 +1224,7 @@ place it aimed at, as a move chosen (its PP spent, anything able to stop
 it); Fake Out and First Impression so used fail. "But it failed!" if the
 target has used no move, has a move forced on it or is out of reach, or
 its last move was charged or recharged, is one of the `battle` config's
-`instruct_excluded`, is no longer among its moves or has no PP.
+`calling.instruct_excluded`, is no longer among its moves or has no PP.
 
 - **Given** an ally that tackled a foe, **when** Instruct is used on it,
   **then** it tackles the same foe again at once, one more PP spent.
@@ -1330,6 +1330,130 @@ Tests: `tests/battle/answer_moves_test.gd::test_beak_blast_burns_a_foe_touching_
 `tests/battle/answer_moves_test.gd::test_shell_trap_set_off_by_a_foe_s_physical_move_goes_next`,
 `tests/battle/answer_moves_test.gd::test_shell_trap_not_set_off_fails_unsaid_used`,
 `tests/battle/answer_moves_test.gd::test_shell_trap_is_not_set_off_by_an_ally_or_sheer_force`
+
+### MOV-270 Metronome calls a move drawn from every move of the data
+
+Metronome calls a move drawn from every move of the data but those of the
+`battle` config's `calling.metronome_excluded` (the reference's list, Destiny
+Bond spelled right), unfinished ones included, as the reference. "Waggling a
+finger let it use {move}!" comes in place of the move's "used". None left:
+"But it failed!".
+
+- **Given** Jab the only move left to draw, **when** a Pokémon uses
+  Metronome, **then** it says it waggles a finger to use Jab, and Jab hits.
+
+Tests: `tests/battle/calling_moves_test.gd::test_the_calling_procedures_are_given_to_the_service`,
+`tests/battle/calling_moves_test.gd::test_metronome_uses_a_move_of_the_data_said_in_place_of_used`,
+`tests/battle/calling_moves_test.gd::test_metronome_draws_among_the_moves_left_only`,
+`tests/battle/calling_moves_test.gd::test_metronome_fails_with_every_move_left_out`,
+`tests/battle/calling_moves_test.gd::test_metronome_s_move_of_two_turns_plays_its_second_without_pp`,
+`tests/battle/calling_moves_test.gd::test_metronome_s_lists_spell_destiny_bond`,
+`tests/battle/calling_moves_test.gd::test_metronome_is_usable_its_move_looked_for_as_it_plays`
+
+### MOV-271 A move called spends no PP, is not stopped and aims at a foe drawn
+
+A move another calls (Metronome, Assist, Sleep Talk, Nature Power, Me
+First, Mirror Move, Copycat) spends no PP and nothing stops it again; it is
+remembered, marked called, before its caller, and Copycat copies it rather
+than its caller. It aims at one it may reach drawn at random, a foe if it
+may, as the reference. Its own conditions still hold (`usable()` of its
+procedure: Fling with no item fails), and so do the caller's (one of
+`one_species_moves`), for every caller. A move of two turns plays its
+second, still without PP.
+
+- **Given** a double battle, **when** Metronome calls Jab, **then** Jab hits
+  a foe drawn, never the ally.
+
+Tests: `tests/battle/calling_moves_test.gd::test_a_move_called_aims_at_a_foe_drawn_never_the_ally`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_on_its_user_s_side_reaches_its_user`,
+`tests/battle/calling_moves_test.gd::test_copycat_copies_the_move_metronome_called_not_metronome`,
+`tests/battle/calling_moves_test.gd::test_mirror_move_after_a_call_still_copies_its_target_s_last_move`,
+`tests/battle/calling_moves_test.gd::test_a_caller_keeps_the_tests_of_every_move`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_on_an_ally_alone_aims_at_a_foe_in_a_single_battle`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_on_its_user_or_an_ally_draws_either`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_with_one_target_draws_nothing`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_keeps_its_own_conditions`,
+`tests/battle/calling_moves_test.gd::test_the_move_last_tried_is_the_one_called_that_turn_only`
+
+Why: Better than the reference: the reference skips every test of the
+move Assist, Sleep Talk or Nature Power calls, its own failures too (Fling
+with no item, Last Resort); the engine's `usable()` of the move called
+still runs, as the main games, while nothing stops it and it spends no PP,
+as the reference.
+
+### MOV-272 Assist calls a move of another of its party
+
+Assist calls a move drawn from the moves of the others of its user's party
+(its trainer's, fainted ones included), each counted once, but those of
+`calling.assist_excluded`. None: "But it failed!".
+
+- **Given** a party member knowing Jab, **when** its partner uses Assist,
+  **then** Jab hits.
+
+Tests: `tests/battle/calling_moves_test.gd::test_assist_uses_a_move_of_another_of_its_party`,
+`tests/battle/calling_moves_test.gd::test_assist_draws_from_a_fainted_one_too`,
+`tests/battle/calling_moves_test.gd::test_assist_fails_with_none_of_its_party_s_moves_to_call`,
+`tests/battle/calling_moves_test.gd::test_assist_counts_a_move_known_twice_once`,
+`tests/battle/calling_moves_test.gd::test_assist_without_the_moves_service_calls_nothing`
+
+### MOV-273 Sleep Talk calls one of its user's moves while it sleeps
+
+Sleep Talk works only while its user acts asleep (asleep, or of Comatose);
+it calls a move drawn from its user's own but those of
+`calling.sleep_talk_excluded`, its user still asleep. Awake, or with none to
+call: "But it failed!".
+
+- **Given** a sleeping Pokémon knowing Jab, **when** it uses Sleep Talk,
+  **then** Jab hits and it sleeps on.
+
+Tests: `tests/battle/calling_moves_test.gd::test_sleep_talk_uses_one_of_its_user_s_moves_while_asleep`,
+`tests/battle/calling_moves_test.gd::test_sleep_talk_fails_from_a_user_awake_or_with_none_to_call`,
+`tests/battle/calling_moves_test.gd::test_sleep_talk_works_from_a_user_of_comatose`
+
+### MOV-274 Nature Power calls the move of the battle's place
+
+Nature Power calls the move of the battle's place (`current_place()`: the
+terrain first) in `calling.nature_power_moves`, the reference's table: Tri
+Attack on plain ground, Energy Ball in grass, Thunderbolt on Electric
+Terrain… "Nature Power turned into {move}!" comes in place of its "used". A
+place not in the table: "But it failed!".
+
+- **Given** a battle in grass, **when** a Pokémon uses Nature Power,
+  **then** it turns into Energy Ball.
+
+Tests: `tests/battle/calling_moves_test.gd::test_nature_power_turns_into_the_move_of_the_battle_s_place`,
+`tests/battle/calling_moves_test.gd::test_nature_power_on_plain_ground_or_a_terrain`,
+`tests/battle/calling_moves_test.gd::test_nature_power_fails_in_a_place_not_in_its_table`
+
+### MOV-275 Me First uses its target's move first, harder and sure to hit
+
+Me First uses the move its target chose this turn and has yet to use, with
+1.5 times its damage and sure to hit, as the reference, a status move too.
+"But it failed!" once its target moved, or on a move of
+`calling.me_first_excluded`.
+
+- **Given** a slower foe about to use Jab, **when** a Pokémon uses Me First,
+  **then** its Jab deals 1.5 times the damage and the foe's Jab follows.
+
+Tests: `tests/battle/calling_moves_test.gd::test_me_first_uses_its_target_s_move_first_one_and_a_half_times_as_hard`,
+`tests/battle/calling_moves_test.gd::test_me_first_s_move_never_misses`,
+`tests/battle/calling_moves_test.gd::test_me_first_fails_once_its_target_moved_or_on_a_move_left_out`,
+`tests/battle/calling_moves_test.gd::test_me_first_copies_a_status_move_as_the_reference`,
+`tests/battle/calling_moves_test.gd::test_me_first_without_a_target_copies_nothing`,
+`tests/battle/calling_moves_test.gd::test_me_first_s_mark_multiplies_the_damage`
+
+### MOV-276 Rest called while its user sleeps fails
+
+Rest called by Sleep Talk, its user asleep, says "But it failed!": no
+sleep anew, no HP back.
+
+- **Given** a sleeping Pokémon at half HP knowing Rest, **when** Sleep
+  Talk calls Rest, **then** "But it failed!" and its HP stay.
+
+Tests: `tests/battle/calling_moves_test.gd::test_rest_called_by_sleep_talk_fails_its_user_asleep`
+
+Why: Better than the reference: two wikis agree Rest called while asleep
+heals nothing; it fails, as Poképédia says.
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
@@ -1801,7 +1925,7 @@ Tests: `tests/battle/procedure_hindrances_test.gd::test_mirror_move_uses_its_tar
 
 ### MOV-048 Copycat uses the last move tried in the battle, unless excluded
 
-The `battle` config's `copycat_excluded`. The last move tried by a
+The `battle` config's `calling.copycat_excluded`. The last move tried by a
 Pokémon on the field, its user's own included (MOV-132).
 
 - **Given** the foe's Jab excluded, **when** Copycat follows it, **then**

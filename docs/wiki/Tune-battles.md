@@ -187,8 +187,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
 | `plate_types`, `memory_types`, `drive_types` | the main games' plates, memories and drives | the type each gives Judgment and Multitype, Multi-Attack and RKS System, Techno Blast |
-| `copycat_excluded` | | moves Copycat does not use |
-| `instruct_excluded` | | moves Instruct does not have used again (with those of the `charge` or `recharge` flag) |
+| `calling` | a `WgCallingConfig` | the moves calling another: `metronome_excluded`, `assist_excluded`, `sleep_talk_excluded`, `me_first_excluded`, `copycat_excluded` (the moves each never calls, the reference's lists), `instruct_excluded` (the moves Instruct does not have used again, with those of the `charge` or `recharge` flag), `nature_power_moves` (Nature Power's move by the battle's place: Tri Attack on plain ground and in a building, Energy Ball in grass, Thunderbolt on Electric Terrain…; a place not there fails) |
 
 ## The Nuzlocke mode
 

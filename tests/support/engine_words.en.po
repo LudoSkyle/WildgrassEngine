@@ -1914,6 +1914,12 @@ msgstr "Magnitude 9!"
 msgid "wg.battle.magnitude.10"
 msgstr "Magnitude 10!"
 
+msgid "wg.battle.metronome"
+msgstr "Waggling a finger let it use {move}!"
+
+msgid "wg.battle.nature_power"
+msgstr "Nature Power turned into {move}!"
+
 msgid "wg.battle.one_hit_ko"
 msgstr "It's a one-hit KO!"
 
