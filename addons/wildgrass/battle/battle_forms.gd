@@ -1,6 +1,7 @@
 ## A battler's form in a battle (design 41, changing form): the form its
-## held item gives under Multitype or RKS System, and a change shown and
-## told. Its Pokémon keeps its own (`WgBattler.change_form()`).
+## held item gives under Multitype or RKS System, a change shown and told,
+## and a form given back as it leaves the field. Its Pokémon keeps its
+## own (`WgBattler.change_form()`).
 extends RefCounted
 
 ## The `battle` config's table each ability reads (Multitype: the plates,
@@ -9,6 +10,10 @@ const ITEM_TABLES: Dictionary[StringName, StringName] = {
 	&"multitype": &"plate_types",
 	&"rks_system": &"memory_types",
 }
+
+## The species that take their own form back as they leave the field
+## (Meloetta, turned by Relic Song), as the reference's.
+const BACK_ON_LEAVING: Array[StringName] = [&"meloetta"]
 
 
 ## `battler`, as the battle starts, takes the form its held item gives
@@ -39,3 +44,11 @@ static func change(
 	battle.events.append(WgBattleEvent.of(&"form", battler))
 	if not said.is_empty():
 		battle.say(said, {"pokemon": battler.name()}, battler)
+
+
+## `battler` leaving the field (switched out, or replaced once fainted)
+## takes its Pokémon's own form back if its species is one of
+## `BACK_ON_LEAVING`, silently: it is no longer seen.
+static func left_field(battler: WgBattler) -> void:
+	if battler.pokemon.species in BACK_ON_LEAVING:
+		battler.change_form(battler.pokemon.form)

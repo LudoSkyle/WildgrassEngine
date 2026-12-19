@@ -848,19 +848,20 @@ Tests: `tests/studio/moves_abilities_natures_test.gd::test_every_one_is_listed_a
 
 ### STU-190 A Studio move takes the main games' values where Studio ships others, a project's own value kept
 
-Eighteen moves: Sonic Boom special; Aromatic Mist raises its ally's
+Nineteen moves: Sonic Boom special; Aromatic Mist raises its ally's
 Special Defense; Night Daze on one adjacent target; Psychic Fangs a biting
 move; Blizzard, Gust and Whirlwind wind moves; False Swipe and Low Kick
 moved by a King's Rock; Celebrate on its user; Ice Hammer lowering its
 user's Speed (`self_stat`, as Hammer Arm); Secret Sword on the target's
 Defense (`psyshock`); Recover, Soft-Boiled, Milk Drink and Slack Off of 5
-PP; Luster Purge and Mist Ball of a power of 95. Each fix holds only while
-the field holds the value Studio ships.
+PP; Luster Purge and Mist Ball of a power of 95; Tri Attack's 20 %
+chance of a burn, paralysis or a freeze (`tri_attack`). Each fix holds
+only while the field holds the value Studio ships.
 
 - **Given** Studio's Ice Hammer, Aromatic Mist, Sonic Boom, Psychic Fangs,
-  Night Daze, Recover and Mist Ball, **when** read, **then** `self_stat`,
-  special defense +1, special, a bite, one adjacent target, 5 PP, a power
-  of 95.
+  Night Daze, Recover, Mist Ball and Tri Attack, **when** read, **then**
+  `self_stat`, special defense +1, special, a bite, one adjacent target,
+  5 PP, a power of 95, a 20 % chance of one of three statuses.
 - **Given** an Aromatic Mist raising special attack by 2, an Ice Hammer of
   `recoil`, **when** read, **then** kept as they are; a move with no fix,
   as Studio ships it.

@@ -886,14 +886,16 @@ Tests: `tests/battle/abilities_after_blow_test.gd::test_steadfast_gains_speed_as
 ### RCT-051 Moxie raises the Attack, Grim Neigh the Special Attack, when its move knocks a foe out and the battle goes on
 
 After the faint; not on the last blow, at +6, or for another's. An egg
-left is no reason to go on.
+left is no reason to go on. A faint by Fell Stinger waits for its
+Attack +3 (MOV-233), as the reference's.
 
 - **Given** Moxie against a trainer's two Pokémon, **when** it knocks the
   first out, **then** its banner and Attack +1.
 
 Tests: `tests/battle/abilities_after_blow_test.gd::test_moxie_gains_attack_making_a_foe_faint_while_the_battle_goes_on`,
 `tests/battle/abilities_after_blow_test.gd::test_moxie_gains_nothing_on_the_last_blow_at_6_or_for_another`,
-`tests/battle/abilities_after_blow_test.gd::test_an_egg_doesn_t_let_a_battle_go_on`
+`tests/battle/abilities_after_blow_test.gd::test_an_egg_doesn_t_let_a_battle_go_on`,
+`tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_raises_attack_before_moxie_does`
 
 ### RCT-052 Cursed Body disables the move that hit its Pokémon three times in ten
 

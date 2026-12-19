@@ -38,7 +38,7 @@ const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
-const BREAKING_MOVES: Array[StringName] = [&"moongeist_beam", &"sunsteel_strike"]
+const BREAKING_MOVES: Array[StringName] = [&"moongeist_beam", &"sunsteel_strike", &"photon_geyser"]
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
 	&"sleep": _Sleep,
@@ -780,6 +780,7 @@ func _recall(battler: WgBattler) -> void:
 		battler.status_effect.call(&"reset")
 	events.append(WgBattleEvent.of(&"recall", battler))
 	_BattleTransform.revert(self, battler)
+	_BattleForms.left_field(battler)
 
 
 func _faint(battler: WgBattler) -> void:

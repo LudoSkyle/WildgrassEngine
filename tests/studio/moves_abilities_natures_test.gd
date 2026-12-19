@@ -266,7 +266,24 @@ func test_a_move_takes_the_main_games_values_where_studio_ships_others() -> void
 	_move("recover", 105, {"pp": 10})
 	_move("mist_ball", 296, {"power": 70})
 	_move("luster_purge", 295, {"power": 80})
+	_move(
+		"tri_attack",
+		161,
+		{"battleEngineMethod": "s_tri_attack", "effectChance": 0, "moveStatus": []}
+	)
 	_studio = StudioProject.install(_world)
+	var tri_attack := _world.moves.find(&"tri_attack")
+	assert_int(tri_attack.effect_chance).is_equal(20)
+	(
+		assert_that(tri_attack.statuses)
+		. is_equal(
+			[
+				{"status": &"burn", "chance": 33},
+				{"status": &"paralysis", "chance": 33},
+				{"status": &"freeze", "chance": 34},
+			]
+		)
+	)
 	var ice_hammer := _world.moves.find(&"ice_hammer")
 	assert_str(ice_hammer.effect).is_equal("self_stat")
 	assert_that(ice_hammer.stat_changes).is_equal([{"stat": &"speed", "stages": -1}])

@@ -901,6 +901,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.critical` | A critical hit! | `100018:84` |
 | `wg.battle.no_pp` | But there was no PP left for the move! | `100018:85` |
 | `wg.battle.hit_times` | Hit {count} times! | `100018:33` |
+| `wg.battle.changed_form` | {pokemon} changed Forme! (Relic Song) | `100022:157` |
 | `wg.battle.magnitude.4` | Magnitude 4! | `100018:108` |
 | `wg.battle.magnitude.5` | Magnitude 5! | `100018:109` |
 | `wg.battle.magnitude.6` | Magnitude 6! | `100018:110` |

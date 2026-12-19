@@ -114,6 +114,7 @@ func _init(parent: Node, map_config := {}) -> void:
 		WgMove.Category.SPECIAL,
 		80,
 		{
+			"effect": &"tri_attack",
 			"effect_chance": 20,
 			"statuses":
 			[
@@ -264,6 +265,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_in_a_row_moves()
 	_drawn_moves()
 	_item_type_moves()
+	_stat_and_type_quirk_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -422,6 +424,21 @@ func _item_type_moves() -> void:
 	_move(&"revelation_dance", &"normal", special, 90, {"effect": &"revelation_dance"})
 	_move(&"natural_gift", &"normal", physical, 0, {"effect": &"natural_gift"})
 	_move(&"techno_blast", &"normal", special, 120, {"effect": &"techno_blast"})
+
+
+## Moves with the target's or the higher stat, a second type, or an extra
+## after the blow (design 41, batch 9), as Studio's.
+func _stat_and_type_quirk_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	_move(&"foul_play", &"dark", physical, 95, {"effect": &"foul_play"})
+	_move(&"photon_geyser", &"psychic", special, 100, {"effect": &"photon_geyser"})
+	_move(&"flying_press", &"fighting", physical, 100, {"effect": &"flying_press", "accuracy": 95})
+	_move(&"fell_stinger", &"bug", physical, 50, {"effect": &"fell_stinger"})
+	_move(&"flame_burst", &"fire", special, 70, {"effect": &"flame_burst"})
+	var asleep := [{"status": &"sleep", "chance": 10}]
+	var song := {"effect": &"relic_song", "effect_chance": 10, "statuses": asleep}
+	_move(&"relic_song", &"normal", special, 75, song.merged({"flags": [&"sound"]}))
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
