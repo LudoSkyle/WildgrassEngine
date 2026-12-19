@@ -296,11 +296,12 @@ static func _foes_have(battle: WgBattle, user: WgBattler, category: int) -> bool
 	return false
 
 
-## Rain Dance, Sunny Day…: 0.8, low when its weather is on already.
+## Rain Dance, Sunny Day…: 0.8, low when its weather would not start (on
+## already, or refused by a primal weather).
 static func _weather(battle: WgBattle, move: WgMove, _user: WgBattler, _target: WgBattler) -> float:
 	var weather: StringName = _WeatherMove.WEATHERS.get(move.id, &"")
-	var on := battle.weather != null and battle.weather.name == weather
-	return 0.8 * (low_odd(battle) if on else 1.0)
+	var futile := not _Weather.appliable(battle, weather)
+	return 0.8 * (low_odd(battle) if futile else 1.0)
 
 
 ## The same, × 1.1 when its user holds the rock that lengthens it.

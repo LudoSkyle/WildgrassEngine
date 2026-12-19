@@ -3387,6 +3387,42 @@ msgstr "Fog crept up as thick as soup!"
 msgid "wg.battle.fog.ended"
 msgstr "The fog lifted."
 
+msgid "wg.battle.hardsun"
+msgstr "The sunlight turned extremely harsh!"
+
+msgid "wg.battle.hardsun.ended"
+msgstr "The harsh sunlight faded."
+
+msgid "wg.battle.hardsun.refused"
+msgstr "The extremely harsh sunlight was not lessened at all!"
+
+msgid "wg.battle.hardsun.evaporated"
+msgstr "The Water-type attack evaporated in the harsh sunlight!"
+
+msgid "wg.battle.hardrain"
+msgstr "A heavy rain began to fall!"
+
+msgid "wg.battle.hardrain.ended"
+msgstr "The heavy rain has lifted!"
+
+msgid "wg.battle.hardrain.refused"
+msgstr "There is no relief from this heavy rain!"
+
+msgid "wg.battle.hardrain.fizzled"
+msgstr "The Fire-type attack fizzled out in the heavy rain!"
+
+msgid "wg.battle.strong_winds"
+msgstr "A mysterious air current is protecting Flying-type Pokémon!"
+
+msgid "wg.battle.strong_winds.ended"
+msgstr "The mysterious air current has dissipated!"
+
+msgid "wg.battle.strong_winds.refused"
+msgstr "The mysterious air current blows on regardless!"
+
+msgid "wg.battle.strong_winds.weakened"
+msgstr "The mysterious air current weakened the attack!"
+
 msgid "wg.battle.perish_song"
 msgstr "All Pokémon that hear the song will faint in three turns!"
 

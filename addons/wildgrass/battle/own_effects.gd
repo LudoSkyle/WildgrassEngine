@@ -28,6 +28,7 @@ const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.
 const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
 const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.gd")
 const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergency_exit.gd")
+const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
@@ -154,6 +155,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"minus": _PlusMinus,
 	&"emergency_exit": _EmergencyExit,
 	&"wimp_out": _EmergencyExit,
+	&"desolate_land": _PrimalWeather,
+	&"primordial_sea": _PrimalWeather,
+	&"delta_stream": _PrimalWeather,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

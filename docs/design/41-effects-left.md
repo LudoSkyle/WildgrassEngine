@@ -701,6 +701,21 @@ felt comes with this batch.
 
 Visible choices: none beyond the reference.
 
+Batch 30 is built (ABL-078 to ABL-080, WTR-038 to WTR-043), as the
+reference throughout: Poképédia alone says only damaging Water moves
+evaporate (Bulbapedia and the fandom unreachable), so every Water move
+does. The weathers are `hardsun`, `hardrain` and `strong_winds` of
+`effects/weather.gd`, which refuses the others (`refusal()`,
+`appliable()`), ends one (`end()`) and keeps a move off; the abilities are
+`abilities/primal_weather.gd`. The weather felt: `weather_felt()` of
+`battle_field.gd` names a primal weather as what it counts as (`sunny`,
+`rain`), so every reader counts it; `tell_weather()` tells each effect on
+the field its change (`on_weather_change`), from a weather's start and
+end, a switch, a faint and an ability changed. A faint now tells the
+fainted one's ability after its words (`on_battler_fainted`), and an
+ability about to change tells its effects (`on_pre_ability_change`), as
+the reference's; strong winds' words come from `on_post_accuracy_check`.
+
 ### Batch 31: Dark Aura, Fairy Aura, Aura Break, Victory Star
 
 Abilities that reach every Pokémon or the holder's allies. Allies'

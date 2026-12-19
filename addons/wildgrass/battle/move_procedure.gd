@@ -66,6 +66,11 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if reached.is_empty():
 		on_failure(battle, user, move, targets, reason)
 		return false
+	# Nothing drawn: a tie in speed would change the battle's draws.
+	var told: Array[WgBattler] = [user]
+	told.append_array(reached)
+	for effect in _BattleField.each_effects(battle, told, false):
+		effect.on_post_accuracy_check(battle, user, reached, move)
 	if not deal_damage(battle, user, move, reached):
 		return true
 	# A target whose doll took the blow gets nothing after it; none left,

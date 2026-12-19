@@ -6,6 +6,7 @@
 ## keeps its target's evasion, not its side's walls.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
+const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 ## What it blows away on its targets' side only.
 const SCATTERED: Array[StringName] = [
 	&"reflect", &"light_screen", &"aurora_veil", &"mist", &"safeguard"
@@ -16,8 +17,7 @@ func deal_effect(
 	battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
 	if battle.weather != null and battle.weather.name == &"fog":
-		battle.weather = null
-		battle.say("wg.battle.fog.ended")
+		_Weather.end(battle)
 	for effect: WgBattleEffect in user.effects.duplicate():
 		if effect.rapid_spin_affected():
 			_BattleStatuses.remove_effect(battle, user.effects, effect)
