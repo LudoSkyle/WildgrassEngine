@@ -4,7 +4,7 @@
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
 ## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int),
-## jump, current, slope, cracks_to, rail (Vector2i), message (String),
+## jump, current, slope, stairs, cracks_to, rail (Vector2i), message (String),
 ## encounter (String), encounter_area (int), water_event, landing_particle,
 ## particles, system_tag (String), terrain_tag (int), step_particle,
 ## decides (PackedStringArray).
@@ -85,6 +85,9 @@ const ROCK_WALL := Vector2i(0, 5)
 const OPEN_SEA := Vector2i(1, 5)
 const UNDER_WATER := Vector2i(2, 5)
 const TERRAIN_6 := Vector2i(3, 5)
+## Side stairs going up left, and going up right (tile data `stairs`).
+const STAIRS_LEFT := Vector2i(4, 5)
+const STAIRS_RIGHT := Vector2i(5, 5)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -118,6 +121,7 @@ static func tile_set(size := 16) -> TileSet:
 		["current", TYPE_VECTOR2I],
 		["no_bike", TYPE_BOOL],
 		["slope", TYPE_VECTOR2I],
+		["stairs", TYPE_VECTOR2I],
 		["cracks_to", TYPE_VECTOR2I],
 		["hole", TYPE_BOOL],
 		["hop", TYPE_BOOL],
@@ -185,7 +189,9 @@ static func tile_set(size := 16) -> TileSet:
 		ROCK_WALL,
 		OPEN_SEA,
 		UNDER_WATER,
-		TERRAIN_6
+		TERRAIN_6,
+		STAIRS_LEFT,
+		STAIRS_RIGHT
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -271,6 +277,8 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, OPEN_SEA, "system_tag", "sea")
 	_data(source, UNDER_WATER, "system_tag", "under_water")
 	_data(source, TERRAIN_6, "terrain_tag", 6)
+	_data(source, STAIRS_LEFT, "stairs", Vector2i.LEFT)
+	_data(source, STAIRS_RIGHT, "stairs", Vector2i.RIGHT)
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
 	_data(source, HOP, "hop", true)

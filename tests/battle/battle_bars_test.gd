@@ -77,3 +77,23 @@ func test_a_bar_writes_the_game_s_words() -> void:
 	var bar := screen._bar(0)
 	bar.show_battler(battle.active(0, 0))
 	assert_str((bar.get_node(bar.level_label) as Label).text).is_equal("Lv. 50")
+
+
+func test_a_level_gained_shows_its_hp_then_not_as_it_is_once_the_turn_is_over() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.start()
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	var own := battle.active(0, 0)
+	screen._shown[0] = own
+	screen._bar(0).show_battler(own)
+	# Its level gained at 150 HP; the logic went on: hit later in the turn.
+	var event := WgBattleEvent.of(&"level", own)
+	event.from = 50
+	event.to = 51
+	event.values = {"before": [], "after": [], "hp": 150}
+	own.hp = 120
+	var playing := func() -> void: await screen._level(event)
+	playing.call()
+	assert_int(screen._bar(0).level).is_equal(51)
+	assert_int(screen._bar(0).hp).is_equal(150)

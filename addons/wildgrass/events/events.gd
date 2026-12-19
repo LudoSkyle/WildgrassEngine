@@ -414,6 +414,24 @@ func _on_map_built(map: Node, built_id: StringName = &"") -> void:
 		refresh(event)
 		for shown in event.pages:
 			_queue_scripts(shown.commands, shown.move_route)
+	_lead_followers(found)
+
+
+## Each event of a map just built that follows another (`follows`) is led by
+## it, as the reference links them as its map loads: an erased one, or one
+## following itself, an event erased or none, follows no one.
+func _lead_followers(found: Array[WgEvent]) -> void:
+	if walkers == null:
+		return
+	var by_number := {}
+	for event in found:
+		if event.event_id > 0 and not event.erased:
+			by_number[event.event_id] = event
+	for event in found:
+		# Following itself: none, its own follower kept (`lead` would let it go).
+		if event.follows <= 0 or event.follows == event.event_id or event.erased:
+			continue
+		walkers.lead(by_number.get(event.follows), event)
 
 
 ## The scripts of `commands` and the routes in them (and `route`), to compile

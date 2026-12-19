@@ -348,9 +348,9 @@ func set_level(value: int) -> void:
 
 ## Gains `amount` experience (feature 33): it counts up through each
 ## level's threshold, what goes past a level kept, and stops at the level
-## limit's. Each level gained, in order: `{level, before, after}`, its
-## `GROWN_STATS` before and after; the HP it had lost still lost (fainted,
-## it stays so).
+## limit's. Each level gained, in order: `{level, before, after, hp}`,
+## its `GROWN_STATS` before and after, its HP then; the HP it had lost
+## still lost (fainted, it stays so).
 func gain_experience(amount: int) -> Array[Dictionary]:
 	var grown: Array[Dictionary] = []
 	if not _bound() or amount <= 0:
@@ -362,7 +362,7 @@ func gain_experience(amount: int) -> Array[Dictionary]:
 		var lost := max_hp() - hp
 		level += 1
 		_keep_lost(lost)
-		grown.append({"level": level, "before": before, "after": grown_stats()})
+		grown.append({"level": level, "before": before, "after": grown_stats(), "hp": hp})
 	return grown
 
 

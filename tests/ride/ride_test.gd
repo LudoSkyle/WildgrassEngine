@@ -326,6 +326,27 @@ func test_landing_is_refused_facing_water_and_on_land_ends_surfing_at_once() -> 
 	assert_bool(_ride.land()).is_true()
 
 
+func test_a_surfer_stepping_through_walls_onto_land_and_jumping_back_in_still_surfs() -> void:
+	_lake()
+	var player := _player(Vector2i(6, 5), LEFT)
+	_ride.surf()
+	# A ramp's event: through walls onto the shore, then a jump back in.
+	player.passes_walls = true
+	assert_bool(player.step(LEFT)).is_true()
+	player.advance(1.0)
+	assert_that(player.cell).is_equal(WATER)
+	assert_bool(player.step(LEFT)).is_true()
+	player.advance(1.0)
+	assert_that(player.cell).is_equal(SHORE)
+	assert_bool(_ride.surfing()).is_true()
+	assert_bool(player.jump_by(Vector2i(2, 0), 0.5)).is_true()
+	player.advance(1.0)
+	player.passes_walls = false
+	assert_that(player.cell).is_equal(Vector2i(6, 5))
+	assert_str(_ride.mode).is_equal("surf")
+	assert_bool(player.swims).is_true()
+
+
 func test_a_bike_is_refused_while_surfing_and_held_keeps_the_player_on_it() -> void:
 	_lake()
 	_player(WATER)

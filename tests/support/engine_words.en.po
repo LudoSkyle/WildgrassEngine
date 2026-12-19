@@ -3570,6 +3570,63 @@ msgstr "The wild {pokemon} burned itself out!"
 msgid "wg.battle.burned_out.foe"
 msgstr "The opposing {pokemon} burned itself out!"
 
+msgid "wg.battle.fell_for_feint"
+msgstr "{pokemon} fell for the feint!"
+
+msgid "wg.battle.fell_for_feint.wild"
+msgstr "The wild {pokemon} fell for the feint!"
+
+msgid "wg.battle.fell_for_feint.foe"
+msgstr "The opposing {pokemon} fell for the feint!"
+
+msgid "wg.battle.throat_chop"
+msgstr "The effects of Throat Chop prevent {pokemon} from using certain moves!"
+
+msgid "wg.battle.throat_chop.wild"
+msgstr "The effects of Throat Chop prevent the wild {pokemon} from using certain moves!"
+
+msgid "wg.battle.throat_chop.foe"
+msgstr "The effects of Throat Chop prevent the opposing {pokemon} from using certain moves!"
+
+msgid "wg.battle.stole_boosts"
+msgstr "{pokemon} stole the target’s boosted stats!"
+
+msgid "wg.battle.stole_boosts.wild"
+msgstr "The wild {pokemon} stole the target’s boosted stats!"
+
+msgid "wg.battle.stole_boosts.foe"
+msgstr "The opposing {pokemon} stole the target’s boosted stats!"
+
+msgid "wg.battle.burned_up"
+msgstr "{pokemon}’s {item} was burned up!"
+
+msgid "wg.battle.burned_up.wild"
+msgstr "The wild {pokemon}’s {item} was burned up!"
+
+msgid "wg.battle.burned_up.foe"
+msgstr "The opposing {pokemon}’s {item} was burned up!"
+
+msgid "wg.battle.knocked_off"
+msgstr "{pokemon} knocked off {target}’s {item}!"
+
+msgid "wg.battle.knocked_off.at_wild"
+msgstr "{pokemon} knocked off the wild {target}’s {item}!"
+
+msgid "wg.battle.knocked_off.at_foe"
+msgstr "{pokemon} knocked off the opposing {target}’s {item}!"
+
+msgid "wg.battle.knocked_off.wild"
+msgstr "The wild {pokemon} knocked off {target}’s {item}!"
+
+msgid "wg.battle.knocked_off.at_wild.wild"
+msgstr "The wild {pokemon} knocked off the wild {target}’s {item}!"
+
+msgid "wg.battle.knocked_off.foe"
+msgstr "The opposing {pokemon} knocked off {target}’s {item}!"
+
+msgid "wg.battle.knocked_off.at_foe.foe"
+msgstr "The opposing {pokemon} knocked off the opposing {target}’s {item}!"
+
 msgid "wg.battle.hurt_by_item"
 msgstr "{pokemon} is hurt by its {item}!"
 

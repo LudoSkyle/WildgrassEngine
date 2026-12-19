@@ -46,7 +46,7 @@ This page covers messages: saying, asking a question or a number, the options of
    var picked := await Wildgrass.dialogue.ask("Which one?", ["Bulbasaur", "Charmander", "Squirtle"], {"cancel": -1})
    ```
 
-   A choice is a text, or `{"text": "Mew", "disabled": true}`: shown, never taken.
+   A choice is a text, or `{"text": "Mew", "disabled": true}`: shown, never taken. Its BBCode is read: `[lb]` writes a bracket, and its first `[color=…]` colours the whole choice.
 4. **Ask a number.** It returns the number, or `null` when cancelled.
 
    ```gdscript
@@ -164,6 +164,7 @@ A box of your own may override `_faded_in()` (what else fades in), `_place_inset
 | `advance` | `page` | `page`: the box clears for the next lines; `scroll`: lines slide up one by one |
 | `scroll_speed` | 60 | game pixels a second, for `scroll` |
 | `max_choices` | 6 | choices shown at once; more scroll |
+| `choices_on_top` | `""` | a story condition: while it holds, a question's choices stand at the screen's top left; empty, never |
 | `actions` | `confirm` `ui_accept`, `cancel` `ui_cancel`, `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right` | the input actions of the box (see [Change the controls](Change-the-controls)) |
 | `repeating` | `["up", "down", "left", "right"]` | keys that repeat when held, on any screen |
 | `repeat_delay`, `repeat_interval` | 0.35, 0.11 | seconds before a held key repeats, then between repeats |
@@ -178,7 +179,7 @@ A box of your own may override `_faded_in()` (what else fades in), `_place_inset
 |---|---|
 | `say(text, options)`, `ask(text, choices, options)`, `confirm(text, options)`, `ask_number(text, options)` | see above |
 | `next_message(options)` | options for the next message only |
-| `hold_until(signal)` | the message shown does not go on before `signal` |
+| `hold_until(signal)` | the message shown does not go on before `signal`; its arrow shows then, and the key pressed meanwhile makes no sound |
 | `lock_current(seconds)` | the message under way goes on by itself after `seconds` |
 | `close()` | closes the box now; pending messages return, questions answer their `cancel` |
 | `is_busy()`, `is_open()` | a message under way or waiting; the box shown |

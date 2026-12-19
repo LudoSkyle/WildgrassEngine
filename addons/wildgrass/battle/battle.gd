@@ -410,6 +410,7 @@ func play_turn() -> Array[WgBattleEvent]:
 	for battler in fighting():
 		battler.last_battle_turn = turn
 		battler.acted = false
+		battler.used_item = false
 		battler.attack_order = -1
 	_meet()
 	scripted(&"before_others_choose")
@@ -620,6 +621,7 @@ func _act(action: Dictionary) -> void:
 			_switch(battler, sides[battler.side][choice.party_index])
 		&"item":
 			_BattleBag.use_item(self, battler, choice)
+			battler.used_item = true
 			_check_over()
 		&"mega":
 			_BattleMega.evolve(self, battler)
@@ -711,8 +713,8 @@ func use_move(
 func _lift_protections() -> void:
 	for blow: Dictionary in blows:
 		var shield := (blow["target"] as WgBattler).effect(&"protect") as _ProtectEffect
-		if shield != null and shield.kind not in _ProtectEffect.UNLIFTED:
-			shield.kill()
+		if shield != null:
+			shield.lift(false)
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:
@@ -752,7 +754,7 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	):
 		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
 	var event := WgBattleEvent.of(&"send_out", battler)
-	event.values = {"position": position}
+	event.values = {"position": position, "hp": battler.hp}
 	events.append(event)
 	_meet()
 

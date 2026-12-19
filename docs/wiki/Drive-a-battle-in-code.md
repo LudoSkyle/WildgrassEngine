@@ -156,10 +156,10 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `kind` | When |
 |---|---|
 | `message` | words to show (`what` `held`: they wait for Confirm) |
-| `send_out`, `recall` | a Pokémon comes out (`values` its `position`), is called back |
+| `send_out`, `recall` | a Pokémon comes out (`values` its `position` and its `hp` as it comes), is called back |
 | `hp`, `faint` | HP changes, a Pokémon faints |
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
-| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
+| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`, its `hp` then); a move to learn with four known |
 | `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
 | `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end; `speak` and `spoken`, a battle's script's trainer coming in to speak and going); no `battler` |
 | `ambience`, `music`, `wait` | a battle's script's: an ambience (`what`, `values` its `volume` and `pitch`; `what` empty: it fades out over `values`' `seconds`); the battle's music goes on at `values`' `pitch`; the screen waits `values`' `seconds` |
@@ -245,7 +245,7 @@ func show_lead(battle: WgBattle) -> void:
 	bar.show_battler(battle.active(0))
 ```
 
-`show_hp(value)` and `show_experience(value)` move the gauges; `refresh()` writes it all again. `WgBattleBar.gauge_width(hp, max_hp)` and `gauge_state(share)` (0 red, 1 yellow, 2 green) give the gauge's look.
+`show_battler(battler, hp)` shows it at `hp` HP instead (a turn played after the logic: the HP its `send_out` event gives). `show_hp(value)` and `show_experience(value)` move the gauges; `refresh()` writes it all again. `WgBattleBar.gauge_width(hp, max_hp)` and `gauge_state(share)` (0 red, 1 yellow, 2 green) give the gauge's look.
 
 ## See also
 

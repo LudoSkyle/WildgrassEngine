@@ -81,7 +81,7 @@ On a `WgPokemon`:
 | Call | Does |
 |---|---|
 | `level_up()` | one level, nothing shown: `{before, after}`, its six stats (`GROWN_STATS`: HP, Attack, Defense, Sp. Atk, Sp. Def, Speed); `{}` at the limit |
-| `gain_experience(amount)` | experience added, levels gained through each threshold, nothing shown; each level `{level, before, after}` |
+| `gain_experience(amount)` | experience added, levels gained through each threshold, nothing shown; each level `{level, before, after, hp}`, `hp` its HP then |
 | `experience_share()` | 0 to 1, how far it is from its level to the next |
 | `set_level(level)` | within 1 and the limit, its experience that level's |
 | `learn(move)`, `forget(move)`, `knows(move)` | nothing asked; `learn` past four forgets the first |

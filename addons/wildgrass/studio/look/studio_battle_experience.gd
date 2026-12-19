@@ -280,6 +280,8 @@ static func play(
 	var levels := {}
 	var experiences := {}
 	var gains := {}
+	# The HP at each level gained, not as it is once the turn is over.
+	var hps := {}
 	for battler: WgBattler in shown:
 		var then := then_of(battler, events, start)
 		levels[battler] = then[0]
@@ -295,9 +297,10 @@ static func play(
 			var step: Array = (parts[battler]["steps"] as Array).pop_front()
 			if step[1] != null:
 				await _rise(screen, shown.find(battler), battler, step, levels, experiences)
+				hps[battler] = int((step[1] as WgBattleEvent).values.get("hp", battler.hp))
 		moving = _moving(shown, parts)
 	layer.visible = false
-	_refresh_bars(screen, levels, experiences)
+	_refresh_bars(screen, levels, experiences, hps)
 	return end
 
 
@@ -383,9 +386,10 @@ static func _rise(
 
 
 ## The player's bars shown at the levels and experience reached, as the
-## reference's after its screen.
+## reference's after its screen; at the HP of the last level gained, else
+## at the HP they showed.
 static func _refresh_bars(
-	screen: WgStudioBattleScreen, levels: Dictionary, experiences: Dictionary
+	screen: WgStudioBattleScreen, levels: Dictionary, experiences: Dictionary, hps: Dictionary
 ) -> void:
 	for slot in screen._shown.size():
 		var battler := screen._shown[slot]
@@ -393,7 +397,10 @@ static func _refresh_bars(
 		if battler == null or bar == null or not levels.has(battler):
 			continue
 		bar.level = levels[battler]
-		bar.hp = battler.hp
+		if hps.has(battler):
+			bar.hp = hps[battler]
+		elif bar.battler != battler:
+			bar.hp = battler.hp
 		bar.refresh()
 		bar.show_experience(experiences[battler])
 

@@ -187,8 +187,8 @@ As the reference's, for both looks: after the battle's start, a Pokémon
 sent out (a switch, a fallen one replaced, one dragged out) goes out of
 its ball (BTL-098) as the words sending it are said ("Go!", a
 trainer's "sent out", "dragged out"), the player's thrown at once; its
-bar shows at once. Other words after it (a trap set on its side) wait
-until it is out.
+bar shows at once, at the HP it came with (the `send_out` event's).
+Other words after it (a trap set on its side) wait until it is out.
 
 - **Given** the first turn played, **when** Plainmon is sent with "Go!
   Plainmon!", **then** the words, its bar and `send_out` at once,
@@ -198,14 +198,20 @@ until it is out.
   0.4 s.
 - **Given** words that do not send it, **when** it is sent, **then**
   `ball_open` 0.2 s, the cry 0.4 s, the words 0.7 s.
+- **Given** Plainmon switched in at full HP and hit by the foe the same
+  turn, **when** the turn plays, **then** its bar comes full, and the
+  blow takes it down from there.
 
 Tests: `tests/battle/sent_screen_test.gd::test_the_player_s_thrown_as_its_words_are_said_its_bar_at_once`,
 `tests/battle/sent_screen_test.gd::test_a_trainer_s_out_of_its_ball_as_its_words_are_said`,
 `tests/battle/sent_screen_test.gd::test_other_words_after_it_once_it_is_out`,
+`tests/battle/sent_screen_test.gd::test_one_switched_in_then_hit_comes_at_its_hp_the_blow_from_there`,
 `tests/battle/intro_screen_test.gd::test_sent_out_with_the_words_sending_it_at_the_start_or_later`
 
 Why: Until now the words came once it was out, its bar after its cry;
-the reference and the main games send it as its trainer speaks.
+the reference and the main games send it as its trainer speaks. The
+screen plays a turn once the logic is done with it: the Pokémon's HP is
+then its HP at the turn's end, so the bar shows the HP the event gives.
 
 ### BTL-099 The player's picture in battle is the battle's, else the config's, through a hook
 
@@ -1350,10 +1356,13 @@ its stages, effects and moves kept.
 - **Given** two Pokémon gaining, the first reaching level 6 where it
   learns Growl, **when** the foe is knocked out, **then** its gain, its
   level, Growl learnt, then the second's gain.
+- **Given** a Pokémon 3 HP down gaining several levels at once, **then**
+  each level event holds its HP at that level, the 3 still lost.
 
 Tests: `tests/battle/experience_test.gd::test_one_line_each_its_experience_then_each_level_reached_its_moves_to_learn`,
 `tests/battle/experience_test.gd::test_one_point_said_as_one`,
-`tests/battle/experience_test.gd::test_the_level_events_hold_the_stats_before_and_after`
+`tests/battle/experience_test.gd::test_the_level_events_hold_the_stats_before_and_after`,
+`tests/battle/experience_test.gd::test_each_level_event_holds_its_hp_at_that_level`
 
 Why: a line each, as the main games before their sixth generation; the
 newer one line for the rest only comes with the Exp. Share in the bag.
@@ -1574,7 +1583,9 @@ when its Pokémon's HP changes or when it comes in. Its experience growing
 shows it too, as the engine fills the gauge on the bar (the reference
 shows it on a screen of its own).
 
-Why: As the reference shows it, animations off.
+Why: As the reference shows it, animations off. The screen plays a turn
+once the logic is done with it: a bar reads the HP its event gives, not
+the Pokémon's HP at the turn's end.
 
 - **Given** a wild battle, **when** the player chooses, **then** the
   foe's bar shows, the player's not; Y shows the player's and hides the
@@ -1582,11 +1593,13 @@ Why: As the reference shows it, animations off.
 - **Given** the foe's Splash gone through, **when** Plainmon's move
   starts, **then** no bar; its Water Gun hitting, **then** the foe's bar.
 - **Given** the foe fallen, **when** the experience grows, **then** the
-  player's bar shows.
+  player's bar shows; a level gained, at its HP then (the `level`
+  event's), even if hit later in the turn.
 - **Given** Tackle missing, **when** it ends, **then** the bars stay;
   Swords Dance gone through takes them away.
 
 Tests: `tests/battle/battle_bars_test.gd::test_the_foe_s_bar_while_choosing_all_gone_after_a_move_one_back_with_its_hp`,
+`tests/battle/battle_bars_test.gd::test_a_level_gained_shows_its_hp_then_not_as_it_is_once_the_turn_is_over`,
 `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`,
 `tests/battle/battle_test.gd::test_a_missed_move_is_avoided`
 
@@ -2534,10 +2547,12 @@ place becomes the user's. Each bar shows its place's Pokémon at once.
 - **Given** a Shift, **when** shown, **then** two calls back, then two
   sendings out, each with its cry, each at its new place; the middle
   fainted, one of each, its old place empty; a foe's, out of its ball
-  at its place, with no throw.
+  at its place, with no throw; each bar at the HP it showed, even if
+  hit later in the turn.
 - **Given** Ally Switch, **when** shown, **then** the picture at the
   user's old place blurs first, then the other, 1 second in all, each
-  the other's at the end, with no ball; each bar its place's Pokémon.
+  the other's at the end, with no ball; each bar its place's Pokémon,
+  at the HP shown so far; with the ally not shown, at once.
 
 Tests: `tests/battle/triple_screen_test.gd::test_each_of_the_six_at_the_reference_s_place_its_bar_compact`,
 `tests/battle/triple_screen_test.gd::test_the_player_s_picture_stands_as_a_double_s`,
@@ -2552,7 +2567,8 @@ Tests: `tests/battle/triple_screen_test.gd::test_each_of_the_six_at_the_referenc
 `tests/battle/triple_screen_test.gd::test_each_place_s_banner_at_the_reference_s_place`,
 `tests/battle/triple_screen_test.gd::test_a_ball_at_the_foe_at_the_far_end_goes_there`,
 `tests/studio/triple_words_test.gd::test_the_shift_button_s_word_is_studio_s_line`,
-`tests/battle/double_screen_test.gd::test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once`
+`tests/battle/double_screen_test.gd::test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once`,
+`tests/battle/double_screen_test.gd::test_ally_switch_with_an_ally_not_shown_moves_its_bar_at_the_hp_shown`
 
 Why: the reference's triple: its places, its targets' grid and how its
 cursor goes round, its X key's Shift, its Shift's calls back and

@@ -100,6 +100,28 @@ ways.
 Tests: `tests/walking/walker_test.gd::test_a_diagonal_step_goes_round_either_side_of_the_corner`,
 `tests/walking/walker_test.gd::test_a_diagonal_step_faces_aside_only_from_the_other_side`
 
+### MVE-131 A step sideways climbs side stairs, or comes down them, diagonally
+
+Side stairs are cells whose tile data `stairs` is the way they go up, left
+or right. A step that way onto them goes up a row too, a diagonal step
+(MVE-009), refused with no bump when the cell it would reach is not stairs
+going that way; a step the other way off them goes down a row. Steps up
+and down, and onto stairs from their upper side, are plain. Every walker,
+as the reference's.
+
+- **Given** stairs going up left in column 4, rows 2 to 6, **when** a
+  walker on (5, 4) steps left, **then** it reaches (4, 3) facing left; on
+  (5, 2), it is refused, facing left, nothing bumped.
+- **Given** a walker on (4, 3), **when** it steps right, **then** it
+  reaches (5, 4); a wall and a walker in the way, it is refused.
+- **Given** a walker on (3, 4), **when** it steps right, up, down and left,
+  **then** each step goes its own way.
+
+Tests: `tests/walking/stairs_test.gd::test_a_step_sideways_onto_stairs_going_up_that_way_climbs_them`,
+`tests/walking/stairs_test.gd::test_stairs_going_on_nowhere_above_refuse_the_step_with_no_bump`,
+`tests/walking/stairs_test.gd::test_a_step_off_stairs_the_other_way_goes_down_them`,
+`tests/walking/stairs_test.gd::test_other_steps_on_and_off_stairs_go_their_own_way`
+
 ### MVE-010 A jump by any offset lands where the walker may stand, or does not start
 
 It faces the way it goes furthest; an offset of nothing is a hop in place.
@@ -753,7 +775,11 @@ Tests: `tests/walking/followers_test.gd::test_a_line_of_three_unfolds_step_by_st
 
 Tests: `tests/walking/followers_test.gd::test_removed_it_leaves_the_line_and_the_map_unfreed`,
 `tests/walking/followers_test.gd::test_removed_mid_step_it_ends_its_step_and_shows`,
-`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`
+`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`,
+`tests/walking/followers_test.gd::test_the_traveller_freed_first_as_the_game_quits_the_line_follows_no_one`
+
+The traveller freed first, as the game quits, leaves the line following
+no one, with no error.
 
 ### MVE-067 Out of place, a follower waits hidden on its leader's cell and level
 
