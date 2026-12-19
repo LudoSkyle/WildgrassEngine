@@ -192,6 +192,15 @@ static func aims(user: WgBattler, target: WgBattler) -> bool:
 	return lock != null and lock.target == target
 
 
+## The key of words about `target`: `base`, then a target of the foe's
+## side, wild (`.at_wild`) or a trainer's (`.at_foe`); `say()` of
+## `WgBattle` about the user then adds its side's (Lock-On, Curse).
+static func at_target(base: String, target: WgBattler) -> String:
+	if target.side == 0:
+		return base
+	return base + (".at_wild" if target.wild else ".at_foe")
+
+
 ## Its power against `target` (the reference's `real_base_power`).
 func power_of(_battle: WgBattle, _user: WgBattler, _target: WgBattler, move: WgMove) -> int:
 	return move.power

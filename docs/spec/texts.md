@@ -1118,6 +1118,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.aqua_ring.restored` | Aqua Ring restored {pokemon}'s HP! | `100019:604` |
 | `wg.battle.perish_song.count` | {pokemon}'s perish count fell to {count}! | `100019:863` |
 | `wg.battle.laser_focus` | {pokemon} is getting pumped! (Laser Focus) | `100019:1047` |
+| `wg.battle.afflicted` | {pokemon} is afflicted by the curse! (Curse, each end of turn) | `100019:1077` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
 | `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
 | `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |
@@ -1128,9 +1129,16 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.lock_on.at_wild` | {pokemon} took aim at the wild {target}! (at a wild one) | `100019:652` |
 | `wg.battle.lock_on.at_foe` | {pokemon} took aim at the opposing {target}! (at a trainer's) | `100019:653` |
 | `wg.battle.lock_on.wild` | The wild {pokemon} took aim at {target}! (a wild one at the player's) | `100019:654` |
-| `wg.battle.lock_on.wild.at_wild` | The wild {pokemon} took aim at the wild {target}! (at its ally) | `100019:655` |
+| `wg.battle.lock_on.at_wild.wild` | The wild {pokemon} took aim at the wild {target}! (at its ally) | `100019:655` |
 | `wg.battle.lock_on.foe` | The opposing {pokemon} took aim at {target}! (a trainer's at the player's) | `100019:656` |
-| `wg.battle.lock_on.foe.at_foe` | The opposing {pokemon} took aim at the opposing {target}! (at its ally) | `100019:657` |
+| `wg.battle.lock_on.at_foe.foe` | The opposing {pokemon} took aim at the opposing {target}! (at its ally) | `100019:657` |
+| `wg.battle.curse` | {pokemon} cut its own HP and put a curse on {target}! (Curse: the player's Pokémon on its ally) | `100019:1070` |
+| `wg.battle.curse.at_wild` | {pokemon} cut its own HP and put a curse on the wild {target}! (on a wild one) | `100019:1071` |
+| `wg.battle.curse.at_foe` | {pokemon} cut its own HP and put a curse on the opposing {target}! (on a trainer's) | `100019:1072` |
+| `wg.battle.curse.wild` | The wild {pokemon} cut its own HP and put a curse on {target}! (a wild one on the player's) | `100019:1073` |
+| `wg.battle.curse.at_wild.wild` | The wild {pokemon} cut its own HP and put a curse on the wild {target}! (on its ally) | `100019:1074` |
+| `wg.battle.curse.foe` | The opposing {pokemon} cut its own HP and put a curse on {target}! (a trainer's on the player's) | `100019:1075` |
+| `wg.battle.curse.at_foe.foe` | The opposing {pokemon} cut its own HP and put a curse on the opposing {target}! (on its ally) | `100019:1076` |
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |

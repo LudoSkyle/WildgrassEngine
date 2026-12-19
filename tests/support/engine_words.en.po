@@ -2847,6 +2847,15 @@ msgstr "The wild {pokemon} is getting pumped!"
 msgid "wg.battle.laser_focus.foe"
 msgstr "The opposing {pokemon} is getting pumped!"
 
+msgid "wg.battle.afflicted"
+msgstr "{pokemon} is afflicted by the curse!"
+
+msgid "wg.battle.afflicted.wild"
+msgstr "The wild {pokemon} is afflicted by the curse!"
+
+msgid "wg.battle.afflicted.foe"
+msgstr "The opposing {pokemon} is afflicted by the curse!"
+
 msgid "wg.battle.mist"
 msgstr "Your team became shrouded in mist!"
 
@@ -3006,14 +3015,35 @@ msgstr "{pokemon} took aim at the opposing {target}!"
 msgid "wg.battle.lock_on.wild"
 msgstr "The wild {pokemon} took aim at {target}!"
 
-msgid "wg.battle.lock_on.wild.at_wild"
+msgid "wg.battle.lock_on.at_wild.wild"
 msgstr "The wild {pokemon} took aim at the wild {target}!"
 
 msgid "wg.battle.lock_on.foe"
 msgstr "The opposing {pokemon} took aim at {target}!"
 
-msgid "wg.battle.lock_on.foe.at_foe"
+msgid "wg.battle.lock_on.at_foe.foe"
 msgstr "The opposing {pokemon} took aim at the opposing {target}!"
+
+msgid "wg.battle.curse"
+msgstr "{pokemon} cut its own HP and put a curse on {target}!"
+
+msgid "wg.battle.curse.at_wild"
+msgstr "{pokemon} cut its own HP and put a curse on the wild {target}!"
+
+msgid "wg.battle.curse.at_foe"
+msgstr "{pokemon} cut its own HP and put a curse on the opposing {target}!"
+
+msgid "wg.battle.curse.wild"
+msgstr "The wild {pokemon} cut its own HP and put a curse on {target}!"
+
+msgid "wg.battle.curse.at_wild.wild"
+msgstr "The wild {pokemon} cut its own HP and put a curse on the wild {target}!"
+
+msgid "wg.battle.curse.foe"
+msgstr "The opposing {pokemon} cut its own HP and put a curse on {target}!"
+
+msgid "wg.battle.curse.at_foe.foe"
+msgstr "The opposing {pokemon} cut its own HP and put a curse on the opposing {target}!"
 
 msgid "wg.battle.switched_items"
 msgstr "{pokemon} switched items with its target!"

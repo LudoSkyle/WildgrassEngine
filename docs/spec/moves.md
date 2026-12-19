@@ -1604,6 +1604,68 @@ Tests: `tests/battle/laser_focus_test.gd::test_it_focuses_then_the_next_turn_s_m
 `tests/battle/laser_focus_test.gd::test_shell_armor_keeps_it_off`,
 `tests/battle/laser_focus_test.gd::test_baton_pass_passes_it_anew`
 
+### MOV-190 Curse from a Ghost type: its user cuts half its HP, its target loses a quarter at each end of turn
+
+As the reference, from a user of the Ghost type as it is then: it fails,
+"But it failed!", its HP kept, when its targets are all cursed already.
+Else its user loses half its max HP (one at least), fainting of it if it
+has no more, and curses each target, "{pokemon} cut its own HP and put a
+curse on {target}!", past a doll (Substitute); its words go by both
+Pokémon's sides, as Lock-On's (MOV-187). As any status move, it doesn't
+affect a Dark type when its user has Prankster. At each end of turn,
+"{pokemon} is afflicted by the curse!" and the cursed one loses a quarter
+of its max HP (one at least), unless it has Magic Guard. Gone when it
+leaves; passed by Baton Pass to the one coming, as the reference's
+(MOV-172).
+
+- **Given** the player's Ghost type against a wild one, **when** it uses
+  Curse, **then** it loses half its HP, then "… put a curse on the wild
+  …!", and the foe loses a quarter at that turn's end, "The wild … is
+  afflicted by the curse!", and again the next.
+- **Given** a trainer's Ghost type, **when** it uses Curse on the
+  player's, **then** "The opposing … put a curse on …!" and "… is
+  afflicted by the curse!".
+- **Given** the foe cursed already, **then** "But it failed!", the
+  user's HP kept.
+- **Given** a user of 1 max HP, **then** it faints of it, the foe cursed
+  all the same.
+- **Given** a cursed foe of 3 max HP, **then** it loses 1.
+- **Given** a foe with Magic Guard, **then** cursed, but it loses nothing.
+- **Given** a foe behind a doll, **then** cursed all the same.
+- **Given** a user with Prankster and a Dark foe, **then** "It doesn't
+  affect…", nothing lost.
+- **Given** a cursed Pokémon, **when** it uses Baton Pass, **then** the
+  one coming is cursed and loses a quarter at that turn's end.
+
+Tests: `tests/battle/curse_test.gd::test_a_ghost_cuts_half_its_hp_and_curses_a_quarter_each_turn_end`,
+`tests/battle/curse_test.gd::test_a_trainer_s_ghost_curses_the_player_s`,
+`tests/battle/curse_test.gd::test_it_fails_on_a_cursed_target_its_user_keeping_its_hp`,
+`tests/battle/curse_test.gd::test_its_user_fainting_of_it_curses_all_the_same_one_hp_at_least`,
+`tests/battle/curse_test.gd::test_a_quarter_is_one_hp_at_least`,
+`tests/battle/curse_test.gd::test_magic_guard_keeps_the_curse_s_hurt_off`,
+`tests/battle/curse_test.gd::test_a_doll_does_not_keep_it_off`,
+`tests/battle/curse_test.gd::test_a_prankster_ghost_s_does_not_affect_a_dark_type`,
+`tests/battle/curse_test.gd::test_baton_pass_passes_it`
+
+Why: Better than the reference: the reference picks its line by the
+target's side alone, so a wild one's or a trainer's Curse on the
+player's Pokémon says the player's line, "… cut its own HP…" without
+"The wild" or "The opposing"; Studio's seven lines are laid out by both
+sides, as Lock-On's.
+
+### MOV-191 Curse from another type: its user's Speed falls, its Attack and Defense rise
+
+As the reference, from a user not of the Ghost type: its Speed falls a
+stage, then its Attack and its Defense rise one each, their words in
+that order; whatever its target does, nothing keeps it off (a Prankster's
+on a Dark type neither), nor is the target touched.
+
+- **Given** the player's Normal type with Prankster against a Dark one,
+  **when** it uses Curse, **then** Speed, Attack, Defense words in that
+  order, its stages -1, +1, +1, its HP kept, the foe not cursed.
+
+Tests: `tests/battle/curse_test.gd::test_another_type_s_speed_falls_then_its_attack_and_defense_rise_whatever_its_target`
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and
@@ -2061,7 +2123,8 @@ each effect that passes (`on_baton_pass()`): Leech Seed (the same seeder,
 the same place drained to), a new doll of a quarter of its own max HP,
 Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
 Mean Look's hold, Aqua Ring, Perish Song's count left (MOV-185), Lock-On's
-aim a turn more (MOV-187), Laser Focus anew (MOV-189). Others (Heal
+aim a turn more (MOV-187), Laser Focus anew (MOV-189), Curse anew
+(MOV-190). Others (Heal
 Block, Taunt…) stay behind; one ended but not yet taken away passes not.
 A switch of the player's own passes nothing.
 

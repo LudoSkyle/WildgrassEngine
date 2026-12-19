@@ -14,15 +14,9 @@ func deal_effect(
 ) -> bool:
 	for target in targets:
 		user.add_effect(_LockOn.new(target))
-		battle.say(aim_words(user, target), {"pokemon": user.name(), "target": target.name()}, user)
+		battle.say(
+			at_target("wg.battle.lock_on", target),
+			{"pokemon": user.name(), "target": target.name()},
+			user
+		)
 	return true
-
-
-## The key of its words, by both Pokémon's sides: the user's (`key()` of
-## `battler.gd`), then a target of the foe's side, wild (`.at_wild`) or a
-## trainer's (`.at_foe`).
-static func aim_words(user: WgBattler, target: WgBattler) -> String:
-	var key := user.key("wg.battle.lock_on")
-	if target.side != 0:
-		key += ".at_wild" if target.wild else ".at_foe"
-	return key

@@ -428,6 +428,13 @@ func _hindrance_moves() -> void:
 	var focus := {"accuracy": 0, "target": &"user", "effect": &"laser_focus"}
 	_move(&"laser_focus", &"normal", status, 0, focus)
 	_move(
+		&"curse",
+		&"ghost",
+		status,
+		0,
+		{"accuracy": 0, "effect": &"curse", "flags": [&"bypasses_substitute"]}
+	)
+	_move(
 		&"disable",
 		&"normal",
 		status,
