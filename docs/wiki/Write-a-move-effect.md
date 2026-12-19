@@ -149,6 +149,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `return` | power = friendship / 2.5, at least 1 |
 | `frustration` | power = (255 − friendship) / 2.5, at least 1 |
 | `acrobatics` | ×2 power from a user holding nothing, or a gem it uses up |
+| `revenge`, `avalanche` | ×2 power on a target that hurt the user this turn |
+| `assurance` | ×2 power on a target that lost HP this turn |
+| `payback` | ×2 power on a target that already acted this turn |
+| `retaliate` | ×2 power when one of the user's team fainted last turn |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

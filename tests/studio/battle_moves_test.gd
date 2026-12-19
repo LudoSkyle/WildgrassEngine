@@ -146,14 +146,27 @@ func test_studio_s_flags_work_in_a_battle() -> void:
 
 
 func test_a_studio_procedure_the_engine_lacks_still_hits() -> void:
+	# A battle method no engine will have, so that the move stays one it
+	# lacks.
+	_studio_move(
+		"odd_blow",
+		9001,
+		{
+			"battleEngineMethod": "s_odd_blow",
+			"type": "normal",
+			"power": 60,
+			"category": "physical",
+			"accuracy": 100
+		}
+	)
 	_install()
-	var battle := _battle([&"avalanche"])
+	var battle := _battle([&"odd_blow"])
 	var foe: WgBattler = battle.sides[1][0]
 	_turn(battle)
 	assert_int(foe.hp).is_less(foe.max_hp)
 	(
 		assert_array(
-			_world.logged.filter(func(line: String) -> bool: return line.contains("'avalanche'"))
+			_world.logged.filter(func(line: String) -> bool: return line.contains("'odd_blow'"))
 		)
 		. has_size(1)
 	)

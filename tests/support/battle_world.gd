@@ -259,6 +259,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40, {"effect": &"facade"})
 	_power_doubled_moves()
 	_power_from_moves()
+	_blows_taken_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -362,6 +363,17 @@ func _power_from_moves() -> void:
 	_move(&"return", &"normal", physical, 0, {"effect": &"return"})
 	_move(&"frustration", &"normal", physical, 0, {"effect": &"frustration"})
 	_move(&"acrobatics", &"flying", physical, 55, {"effect": &"acrobatics"})
+
+
+## Moves whose power doubles on the damage taken or the order (design 41,
+## batch 4).
+func _blows_taken_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"assurance", &"dark", physical, 60, {"effect": &"assurance"})
+	_move(&"avalanche", &"ice", physical, 60, {"effect": &"avalanche", "priority": -4})
+	_move(&"revenge", &"fighting", physical, 60, {"effect": &"revenge", "priority": -4})
+	_move(&"payback", &"dark", physical, 50, {"effect": &"payback"})
+	_move(&"retaliate", &"normal", physical, 70, {"effect": &"retaliate"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

@@ -537,8 +537,16 @@ func scripted(moment: StringName, values := []) -> void:
 ## `hit`: a move's, by its effectiveness (the event's `what`). `said`
 ## comes between the HP and a faint, as the reference's (a critical hit's
 ## words). Not a move's blow (no `hit`), its effects are told if it stands
-## (`on_post_hurt`). The HP lost.
-func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent] = []) -> int:
+## (`on_post_hurt`). `from` and `move`: the user and the move that dealt
+## it, kept with the HP lost in its `damage_taken`. The HP lost.
+func hurt(
+	battler: WgBattler,
+	amount: int,
+	hit := &"",
+	said: Array[WgBattleEvent] = [],
+	from: WgBattler = null,
+	move: WgMove = null
+) -> int:
 	if not battler.is_alive():
 		return 0
 	var lost := clampi(amount, 0, battler.hp)
@@ -549,6 +557,7 @@ func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent
 	event.to = battler.hp
 	events.append(event)
 	events.append_array(said)
+	battler.take_damage(turn, lost, from, move)
 	if battler.hp == 0:
 		_faint(battler)
 	elif hit.is_empty():

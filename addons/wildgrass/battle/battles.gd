@@ -20,6 +20,7 @@ const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.g
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
+const _Revenge := preload("res://addons/wildgrass/battle/procedures/revenge.gd")
 const _Thunder := preload("res://addons/wildgrass/battle/procedures/thunder.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
@@ -62,6 +63,11 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"return": preload("res://addons/wildgrass/battle/procedures/return.gd"),
 	&"frustration": preload("res://addons/wildgrass/battle/procedures/frustration.gd"),
 	&"acrobatics": preload("res://addons/wildgrass/battle/procedures/acrobatics.gd"),
+	&"assurance": preload("res://addons/wildgrass/battle/procedures/assurance.gd"),
+	&"revenge": _Revenge,
+	&"avalanche": _Revenge,
+	&"payback": preload("res://addons/wildgrass/battle/procedures/payback.gd"),
+	&"retaliate": preload("res://addons/wildgrass/battle/procedures/retaliate.gd"),
 	&"a_fang": preload("res://addons/wildgrass/battle/procedures/fang.gd"),
 	&"full_crit": preload("res://addons/wildgrass/battle/procedures/full_crit.gd"),
 	&"sacred_sword": preload("res://addons/wildgrass/battle/procedures/sacred_sword.gd"),
