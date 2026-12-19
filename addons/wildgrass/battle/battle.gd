@@ -790,17 +790,18 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 
 
 ## The end of turn: each effect's event, in the reference's order, those on
-## the field by speed (a tie drawn); then the foes they knocked out give
-## their experience together, as the reference's; then every counter goes
-## down; then the foe's fainted Pokémon are replaced, place by place.
+## the field by speed (a tie drawn); the battle is judged once they all
+## acted, as the reference's: the player's last Pokémon and the foe's both
+## fainted, it is lost, whichever fainted first. Then the foes they knocked
+## out give their experience together, as the reference's; then every
+## counter goes down; then the foe's fainted Pokémon are replaced, place by
+## place.
 func _end_turn() -> void:
 	for effect in each_effects(fighting()):
-		if is_over():
-			return
 		if effect.holder != null and not effect.holder.is_alive():
 			continue
 		effect.on_end_turn_event(self)
-		_check_over(false)
+	_check_over(false)
 	if is_over():
 		return
 	_BattleExperience.give_experience(self)

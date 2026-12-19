@@ -1841,11 +1841,23 @@ Tests: `tests/battle/battle_script_screen_test.gd::test_a_line_s_speaker_is_name
 
 ### BTL-072 Won once the foe has no Pokémon able to fight, lost once the player has none
 
+As the reference: at the end of a turn, every effect acts first, then the
+battle is judged once; the player's last Pokémon and the foe's both
+fainted, it is lost, whichever fainted first.
+
 - **Given** a foe knocked out with no other, **when** the turn ends,
   **then** `won`, and no turn is played after.
+- **Given** both last Pokémon at a perish count of 1, the foe's faster,
+  **when** the turn ends, **then** the foe's faints first, then the
+  player's, and the battle is lost.
+- **Given** the player's last Pokémon and a trainer's first at a perish
+  count of 1, **when** the turn ends, **then** both faint, the battle is
+  lost, and the trainer sends no next.
 
 Tests: `tests/battle/battle_test.gd::test_won_once_the_foe_faints_what_the_battle_did_kept`,
-`tests/battle/battle_test.gd::test_lost_once_none_can_fight`
+`tests/battle/battle_test.gd::test_lost_once_none_can_fight`,
+`tests/battle/perish_song_test.gd::test_last_against_last_the_foe_s_faints_first_and_the_player_still_loses`,
+`tests/battle/perish_song_test.gd::test_last_against_a_trainer_s_both_fainted_it_sends_no_next`
 
 ### BTL-073 The party's HP, status and PP change at the battle's end only
 
