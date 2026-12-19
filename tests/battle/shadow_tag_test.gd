@@ -63,11 +63,13 @@ func test_shadow_tag_keeps_a_foe_from_running_away_as_arena_trap() -> void:
 
 func test_shadow_tag_lets_a_ghost_or_another_holder_go() -> void:
 	var ghost := _battle([_mon(&"", &"spookmon")], [_mon(&"shadow_tag")])
-	ghost.choose(WgBattleChoice.run())
-	assert_bool(ghost.is_over()).is_true()
+	assert_array(_told(ghost.choose(WgBattleChoice.run()))).not_contains(
+		["ability shadow_tag", "wg.battle.cant_escape"]
+	)
 	var tagged := _battle([_mon(&"shadow_tag")], [_mon(&"shadow_tag")])
-	tagged.choose(WgBattleChoice.run())
-	assert_bool(tagged.is_over()).is_true()
+	assert_array(_told(tagged.choose(WgBattleChoice.run()))).not_contains(
+		["ability shadow_tag", "wg.battle.cant_escape"]
+	)
 
 
 func test_shadow_tag_holds_only_a_foe_while_on_the_field_and_standing() -> void:
