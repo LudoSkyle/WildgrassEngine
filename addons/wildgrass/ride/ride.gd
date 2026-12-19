@@ -740,11 +740,15 @@ func _on_step_started(_from: Vector2i, to: Vector2i) -> void:
 
 
 ## A step of the player ended on `cell`: the way out closes; surfing, on
-## land, it is back on foot (or its bike). Over a hole, it falls.
+## land, it is back on foot (or its bike), unless it went through walls, as
+## the reference's ends surfing only in the check a step through skips (a
+## ramp's event takes it over land, still surfing). Over a hole, it falls.
 func _on_step_finished(cell: Vector2i) -> void:
 	if _falling:
 		_falling = false
 		_fall(_traveller)
 	_way_open = false
+	if _traveller.passes_walls:
+		return
 	if surfing() and (_traveller.level != 0 or not _is_water(cell)):
 		_leave_surf()
