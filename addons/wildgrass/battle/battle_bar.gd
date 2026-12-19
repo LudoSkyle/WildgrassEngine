@@ -113,7 +113,7 @@ func refresh() -> void:
 	if battler == null:
 		return
 	var pokemon := battler.pokemon
-	_set_text(name_label, pokemon.display_name())
+	_set_text(name_label, _label(pokemon.display_name()))
 	var gender := ""
 	if pokemon.gender == WgPokemon.Gender.MALE:
 		gender = _label(male_text)

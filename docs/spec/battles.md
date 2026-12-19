@@ -2106,12 +2106,16 @@ draws the Hall of Fame's black background and text window.
   x 267 and its window at 165; at 3.75 seconds, its picture at -120.5,
   its window at -222, and the Aquamon's picture at 189.5; it closes at
   8 seconds.
+- **Given** an Aquamon whose species' name is the key
+  `species.aquamon.name`, "Aquamèche" in French, buried, **when** the
+  graveyard opens in French, **then** its words name "Aquamèche".
 - **Given** the mode off, or nobody buried, **when** it opens, **then** it
   closes at once.
 - **Given** a script `await show_graveyard()`, **when** it runs, **then**
   the graveyard shows and the script goes on once it closes.
 
 Tests: `tests/battle/graveyard_screen_test.gd::test_the_graveyard_parades_the_first_buried_first_in_grey_under_its_words`,
+`tests/battle/graveyard_screen_test.gd::test_a_buried_one_s_species_is_named_in_the_language_read`,
 `tests/battle/graveyard_screen_test.gd::test_each_slides_in_one_second_stays_two_and_the_last_leaves_one_second_before_the_end`,
 `tests/battle/graveyard_screen_test.gd::test_with_the_mode_off_or_nobody_buried_it_closes_at_once`,
 `tests/battle/graveyard_screen_test.gd::test_show_graveyard_shows_it_and_the_list_waits_until_it_closes`,

@@ -5,14 +5,20 @@
 class_name WgBattleBanner
 extends Panel
 
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+
 @export var text_label: NodePath = ^"Text"
+## The game's words: its Pokémon's name in the language read (the screen's).
+var texts: _Texts
 
 
-## Shows `battler`'s ability or item, named `what`.
+## Shows `battler`'s ability or item, named `what`: its name in the
+## language read.
 func write(battler: WgBattler, what: String) -> void:
 	var text := get_node_or_null(text_label) as Label
 	if text != null:
-		text.text = "%s\n%s" % [battler.name(), what]
+		var named := battler.name()
+		text.text = "%s\n%s" % [texts.label(named) if texts != null else named, what]
 
 
 ## Moved to `x` on its way in or out.

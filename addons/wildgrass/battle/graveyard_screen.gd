@@ -122,7 +122,8 @@ func window_xs() -> Vector3:
 func words_of(index: int) -> String:
 	var texts: WgTextsService = services.texts if services != null else null
 	var memory := texts.label(memory_text) if texts != null else memory_text
-	return "%s %s" % [memory, buried[index].display_name()]
+	var named := buried[index].display_name()
+	return "%s %s" % [memory, texts.label(named) if texts != null else named]
 
 
 func _on_input(_event: InputEvent) -> bool:
