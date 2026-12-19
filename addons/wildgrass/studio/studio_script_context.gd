@@ -417,10 +417,9 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 		_say_item(int(_option(options, "no_space_text_id", NO_ROOM)), item, count, color, 0)
 	else:
 		var text_id := int(_option(options, "text_id", ITEM_FOUND))
-		var move := ""
-		if item.kind == &"tech" and item.data.has("move"):
+		var move := _taught(item)
+		if not move.is_empty():
 			text_id = TM_GIVEN if text_id <= TM_GIVEN else TM_FOUND
-			move = _move_name(StringName(str(item.data["move"])))
 		_say_item(text_id, item, count, color, 1, move)
 		given = true
 		if not no_delete:
@@ -446,7 +445,7 @@ func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, mo
 		line = str(texts.translate(line)).replace("{item}", "{item2_%d}" % slot)
 	var values := {
 		"trname_0": game_trainer.name,
-		"item2_%d" % slot: str(texts.label(item.name_for(count))),
+		"item2_%d" % slot: _item_said(item, count),
 		"move_2": move,
 		"count_1": "%d " % count,
 	}
@@ -488,10 +487,26 @@ func _move_name(id: StringName) -> String:
 
 
 ## The name of item `id` (a symbol or Studio's number), as the game shows it
-## (`GameData::Item[id].name`); "" if there is none.
+## (`GameData::Item[id].name`, a TM's without its move); "" if there is none.
 func item_name(id: Variant) -> String:
 	var found := _item(bag.item_id(id))
-	return _events().texts.label(found.name) if found != null else ""
+	return _item_said(found, 1) if found != null else ""
+
+
+## The name of `count` of `item` (its plural past one), as the reference's
+## messages say it: a TM's without its move, the bag's name ending with it
+## ("TM01 Work Up"), the messages saying the move apart.
+func _item_said(item: WgItem, count: int) -> String:
+	var named := str(_events().texts.label(item.name_for(count)))
+	var move := _taught(item)
+	return named.trim_suffix(" " + move) if not move.is_empty() else named
+
+
+## The name of the move TM `item` teaches; "" for another item.
+func _taught(item: WgItem) -> String:
+	if item.kind != &"tech" or not item.data.has("move"):
+		return ""
+	return _move_name(StringName(str(item.data["move"])))
 
 
 ## Studio's berry trees (its `Berries` module, feature 28), on the map
