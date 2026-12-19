@@ -8,6 +8,8 @@ const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
 const _SilentFactor := preload("res://addons/wildgrass/battle/abilities/silent_factor.gd")
+const _TypeChanging := preload("res://addons/wildgrass/battle/abilities/type_changing.gd")
+const _Odds := preload("res://addons/wildgrass/battle/abilities/odds.gd")
 const _WeatherSpeed := preload("res://addons/wildgrass/battle/abilities/weather_speed.gd")
 const _TypeAbsorb := preload("res://addons/wildgrass/battle/abilities/type_absorb.gd")
 const _ShedSkin := preload("res://addons/wildgrass/battle/abilities/shed_skin.gd")
@@ -31,6 +33,7 @@ const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.
 const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergency_exit.gd")
 const _Aura := preload("res://addons/wildgrass/battle/abilities/aura.gd")
 const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
+const _Surge := preload("res://addons/wildgrass/battle/abilities/surge.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
@@ -118,6 +121,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"vital_spirit": _StatusImmunity,
 	&"hyper_cutter": _KeenEye,
 	&"huge_power": _StatBoost,
+	&"pure_power": _StatBoost,
+	&"fur_coat": _StatBoost,
+	&"flare_boost": _StatBoost,
 	&"toxic_boost": _StatBoost,
 	&"grass_pelt": _StatBoost,
 	&"sand_rush": _WeatherSpeed,
@@ -125,8 +131,16 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"stakeout": _PowerFactor,
 	&"heatproof": _PowerFactor,
 	&"multiscale": _PowerFactor,
+	&"shadow_shield": _PowerFactor,
+	&"reckless": _PowerFactor,
+	&"fluffy": _PowerFactor,
 	&"snow_cloak": _SandVeil,
 	&"compound_eyes": preload("res://addons/wildgrass/battle/abilities/compound_eyes.gd"),
+	&"tangled_feet": _Odds,
+	&"serene_grace": _Odds,
+	&"super_luck": _Odds,
+	&"simple": preload("res://addons/wildgrass/battle/abilities/simple.gd"),
+	&"wonder_guard": preload("res://addons/wildgrass/battle/abilities/wonder_guard.gd"),
 	&"prankster": preload("res://addons/wildgrass/battle/abilities/prankster.gd"),
 	&"bulletproof": _FlagGuard,
 	&"soundproof": _FlagGuard,
@@ -142,6 +156,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"synchronize": preload("res://addons/wildgrass/battle/abilities/synchronize.gd"),
 	&"strong_jaw": _DamageFactor,
 	&"tinted_lens": _DamageFactor,
+	&"mega_launcher": _DamageFactor,
+	&"neuroforce": _DamageFactor,
+	&"filter": _DamageFactor,
+	&"solid_rock": _DamageFactor,
+	&"prism_armor": _DamageFactor,
 	&"technician": _PowerFactor,
 	&"water_bubble": preload("res://addons/wildgrass/battle/abilities/water_bubble.gd"),
 	&"sheer_force": preload("res://addons/wildgrass/battle/abilities/sheer_force.gd"),
@@ -155,6 +174,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"trace": preload("res://addons/wildgrass/battle/abilities/trace.gd"),
 	&"imposter": preload("res://addons/wildgrass/battle/abilities/imposter.gd"),
 	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
+	&"aerilate": _TypeChanging,
+	&"galvanize": _TypeChanging,
+	&"pixilate": _TypeChanging,
+	&"refrigerate": _TypeChanging,
+	&"normalize": _TypeChanging,
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
 	&"telepathy": preload("res://addons/wildgrass/battle/abilities/telepathy.gd"),
@@ -169,6 +193,13 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"desolate_land": _PrimalWeather,
 	&"primordial_sea": _PrimalWeather,
 	&"delta_stream": _PrimalWeather,
+	&"electric_surge": _Surge,
+	&"grassy_surge": _Surge,
+	&"misty_surge": _Surge,
+	&"psychic_surge": _Surge,
+	&"slush_rush": _WeatherSpeed,
+	&"surge_surfer": _StatBoost,
+	&"quick_feet": _StatBoost,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

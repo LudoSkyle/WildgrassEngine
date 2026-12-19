@@ -14,11 +14,11 @@ where it differs from the reference. How to use them: the wiki's
 
 ### MNU-001 The `menu` key opens the pause menu on the map, with the entries whose condition holds
 
-`ui_cancel` by default, the `movement` config's `menu`. Opening it plays
-the `menu` sound.
+`menu` by default (Escape, the pad's X and START: CTL-002), the
+`movement` config's `menu`. Opening it plays the `menu` sound.
 
 - **Given** the flag `save_disabled`, **when** the player presses
-  `ui_cancel` on the map, **then** the menu opens with Bag, Options and
+  `menu` on the map, **then** the menu opens with Bag, Options and
   Exit.
 - **Given** no screen open, **when** the menu opens, **then** the `menu`
   sound plays.

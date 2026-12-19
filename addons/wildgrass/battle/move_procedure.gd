@@ -245,9 +245,9 @@ func damage_of(
 ## immunity, its damage, its effectiveness); twice on the type of
 ## `SUPER_EFFECTIVE_ON`.
 func type_factors_of(
-	battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> Array[float]:
-	var factors := _BattleFormulas.type_factors(battle, move.type, target)
+	var factors := _BattleFormulas.type_factors(battle, move.type, target, user)
 	if SUPER_EFFECTIVE_ON.has(move.id):
 		for index in factors.size():
 			if target.types[index] == SUPER_EFFECTIVE_ON[move.id]:
