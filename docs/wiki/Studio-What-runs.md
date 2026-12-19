@@ -126,6 +126,8 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **Diving**: the action key with no event answering runs common event 29 on terrain tag 6 over the sea or under water, or surfing over under water off a bridge; before the surf's common event, as the reference. Without common event 29, nothing.
 
+**Headbutt**: the action key with no event answering, the player facing a cell of system tag HeadButt (a tree to shake), runs common event 20, after the dive and before the surf, as the reference. Without common event 20, nothing.
+
 **The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give. A new game starts with the line off, as switch 19 is. A game made of an imported Studio project (its script context Studio's, or made from it) gets the same, without being a Studio project itself.
 
 **Screens**: fifteen drawn as Studio's ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
