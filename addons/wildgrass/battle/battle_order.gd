@@ -1,12 +1,16 @@
 ## The order of a turn's actions (feature 33), as the reference's: each
-## action's move, priority, speed and tie, then who goes first. Each takes
-## the battle.
+## action's move, priority, speed and tie, then who goes first; the turn's
+## actions left changed by a move (design 41, batch 15): played next, last,
+## or one added. Each takes the battle.
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
+
+## The move that goes first against a Pokémon switching out.
+const PURSUIT := &"pursuit"
 
 
 ## `battler` doing `choice` this turn: its move (none but a move's), its
@@ -31,10 +35,28 @@ static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice)
 	}
 
 
-## Switches first, then items, Mega Evolutions (`WgBattle.BRACKETS`), then
+## Pursuit aimed at a Pokémon about to switch out goes first, before the
+## switches (`pursuing`), as the reference's.
+static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
+	for action in actions:
+		var move: WgMove = action["move"]
+		if move == null or move.id != PURSUIT:
+			continue
+		var choice: WgBattleChoice = action["choice"]
+		var aimed := battle.active(choice.target_side, choice.target_position)
+		action["pursuing"] = actions.any(
+			func(other: Dictionary) -> bool:
+				return other["choice"].kind == &"switch" and other["battler"] == aimed
+		)
+
+
+## A Pursuit going first, then switches, items, Mega Evolutions (`WgBattle.BRACKETS`), then
 ## moves (a wild foe's running too) by priority, then the ones an effect
 ## lets go first (Quick Claw), then speed; a tie drawn.
 static func before(a: Dictionary, b: Dictionary) -> bool:
+	var pursuing_a: bool = a.get("pursuing", false)
+	if pursuing_a != b.get("pursuing", false):
+		return pursuing_a
 	var bracket_a: int = WgBattle.BRACKETS.get(a["choice"].kind, 3)
 	var bracket_b: int = WgBattle.BRACKETS.get(b["choice"].kind, 3)
 	if bracket_a != bracket_b:
@@ -61,3 +83,76 @@ static func move_of(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice
 		return battle.struggle()
 	var moves := battle.moves
 	return moves.find(battler.moves[choice.move].move) if moves != null else null
+
+
+## The index of `battler`'s move in the turn's actions left; -1 if none.
+static func queued(battle: WgBattle, battler: WgBattler) -> int:
+	var left: Array[Dictionary] = battle._rest
+	for index in left.size():
+		if left[index]["battler"] == battler and left[index]["choice"].kind == &"move":
+			return index
+	return -1
+
+
+## True if `battler` is to switch out later this turn.
+static func switching(battle: WgBattle, battler: WgBattler) -> bool:
+	var left: Array[Dictionary] = battle._rest
+	return left.any(
+		func(action: Dictionary) -> bool:
+			return action["battler"] == battler and action["choice"].kind == &"switch"
+	)
+
+
+## `battler`'s move played next (After You); false if it has none left.
+static func play_next(battle: WgBattle, battler: WgBattler) -> bool:
+	var index := queued(battle, battler)
+	if index < 0:
+		return false
+	var left: Array[Dictionary] = battle._rest
+	left.push_front(left.pop_at(index))
+	return true
+
+
+## The move `battler` is to use later this turn; null if none.
+static func queued_move(battle: WgBattle, battler: WgBattler) -> WgMove:
+	var index := queued(battle, battler)
+	return battle._rest[index]["move"] if index >= 0 else null
+
+
+## The moves of `battlers` played next, in their order (Round).
+static func play_next_each(battle: WgBattle, battlers: Array[WgBattler]) -> void:
+	for index in range(battlers.size() - 1, -1, -1):
+		play_next(battle, battlers[index])
+
+
+## `battler`'s move played last (Quash); false if it has none left.
+static func play_last(battle: WgBattle, battler: WgBattler) -> bool:
+	var index := queued(battle, battler)
+	if index < 0:
+		return false
+	var left: Array[Dictionary] = battle._rest
+	left.push_back(left.pop_at(index))
+	return true
+
+
+## `battler` uses its move in slot `slot` on the place aimed at, played
+## next (Instruct): as chosen, its PP spent, nothing drawn for its order.
+static func add_next(
+	battle: WgBattle, battler: WgBattler, slot: int, side: int, position: int
+) -> void:
+	var choice := WgBattleChoice.use(slot, side, position)
+	var left: Array[Dictionary] = battle._rest
+	(
+		left
+		. push_front(
+			{
+				"battler": battler,
+				"choice": choice,
+				"move": move_of(battle, battler, choice),
+				"priority": 0,
+				"speed": 0,
+				"tie": 0.0,
+				"first": [],
+			}
+		)
+	)

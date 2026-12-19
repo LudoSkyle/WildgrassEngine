@@ -100,11 +100,15 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 ## False if `move` fails as `user` uses it, "But it failed!" before it
 ## reaches any target (the reference's `move_usable_by_user`): one of
-## `FIRST_TURN_ONLY` after its user's first turn out; one of the `battle`
+## `FIRST_TURN_ONLY` after its user's first turn out or as Instruct has it
+## used again; one of the `battle`
 ## config's `one_species_moves` from another species or form. A procedure
 ## adds its own test (Last Resort's).
 func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
-	if move.id in FIRST_TURN_ONLY and battle.turn != user.came_out + 1:
+	if (
+		move.id in FIRST_TURN_ONLY
+		and (battle.turn != user.came_out + 1 or user.effect(&"instruct") != null)
+	):
 		return false
 	var only: String = battle.config.one_species_moves.get(String(move.id), "")
 	if only.is_empty():

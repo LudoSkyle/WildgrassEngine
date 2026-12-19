@@ -4133,3 +4133,21 @@ msgstr "The wild {pokemon} unleashed its energy!"
 
 msgid "wg.battle.bide.unleashed.foe"
 msgstr "The opposing {pokemon} unleashed its energy!"
+
+msgid "wg.battle.after_you"
+msgstr "{pokemon} took the kind offer!"
+
+msgid "wg.battle.after_you.wild"
+msgstr "The wild {pokemon} took the kind offer!"
+
+msgid "wg.battle.after_you.foe"
+msgstr "The opposing {pokemon} took the kind offer!"
+
+msgid "wg.battle.quash"
+msgstr "{pokemon}’s move was postponed!"
+
+msgid "wg.battle.quash.wild"
+msgstr "The wild {pokemon}’s move was postponed!"
+
+msgid "wg.battle.quash.foe"
+msgstr "The opposing {pokemon}’s move was postponed!"

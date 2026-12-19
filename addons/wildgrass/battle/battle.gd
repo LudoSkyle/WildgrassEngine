@@ -148,10 +148,12 @@ var _struggle: WgMove
 ## The battler whose action is being played: the one that knocks a
 ## Pokémon out; null at the end of a turn.
 var _acting: WgBattler
-## The player's Pokémon leaving in the middle of a turn (U-turn), and the
-## actions left: the turn goes on once the player has chosen who comes;
-## not once the turn is over (`_mid_turn` false: Emergency Exit).
+## The player's Pokémon leaving in the middle of a turn (U-turn): the turn
+## goes on once the player has chosen who comes; not once the turn is over
+## (`_mid_turn` false: Emergency Exit).
 var _leaving: WgBattler
+## The turn's actions left, the next first: a move may change them
+## (`battle_order.gd`: After You, Quash, Round, Instruct).
 var _rest: Array[Dictionary] = []
 var _mid_turn := false
 ## The move being played reaches more than one Pokémon (step 8).
@@ -440,6 +442,7 @@ func play_turn() -> Array[WgBattleEvent]:
 					)
 				)
 	_BattleMega.add_actions(self, actions)
+	_BattleOrder.mark_pursuits(self, actions)
 	actions.sort_custom(_BattleOrder.before)
 	var order := 0
 	for action in actions:
@@ -451,17 +454,15 @@ func play_turn() -> Array[WgBattleEvent]:
 	return _take_events()
 
 
-## Plays `actions`, then the end of turn; stops for the player's choice
-## when its Pokémon leaves (U-turn), the actions left kept.
+## Plays `actions`, the next first, then the end of turn; stops for the
+## player's choice when its Pokémon leaves (U-turn), the actions left kept.
 func _play_actions(actions: Array[Dictionary]) -> void:
-	for index in actions.size():
-		if is_over():
-			break
-		_act(actions[index])
+	_rest = actions
+	while not _rest.is_empty() and not is_over():
+		_act(_rest.pop_front())
 		for effect in each_effects(fighting()):
 			effect.on_post_action_event(self)
 		if _switch_as_asked():
-			_rest = actions.slice(index + 1)
 			return
 	scripted(&"after_actions")
 	_choices.clear()
@@ -493,9 +494,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 		_leaving = null
 		_switch(gone, next)
 		if not _switch_as_asked() and _mid_turn:
-			var rest := _rest
-			_rest = []
-			_play_actions(rest)
+			_play_actions(_rest)
 		return _take_events()
 	var position := gone.position
 	gone.position = -1
@@ -688,7 +687,7 @@ func use_move(
 	for effect in each_effects(stoppers):
 		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
 			procedure.on_failure(self, user, move, targets, &"usable_by_user")
-			user.remember(move, turn, false, called)
+			user.remember(move, turn, false, called, target_side, target_position)
 			return
 		if not user.is_alive():
 			return
@@ -700,7 +699,7 @@ func use_move(
 	if targets.is_empty() or alone:
 		say("wg.battle.failed" if alone else "wg.battle.nothing")
 		procedure.on_failure(self, user, move, targets, &"no_target")
-		user.remember(move, turn, false, called)
+		user.remember(move, turn, false, called, target_side, target_position)
 		return
 	var played := _BattleField.played(self, procedure, user, move, targets)
 	_spread = targets.size() > 1
@@ -710,7 +709,7 @@ func use_move(
 	mold_breaking_user = null
 	if reached and String(move.id) in config.protect_lifting:
 		_lift_protections()
-	user.remember(move, turn, reached, called)
+	user.remember(move, turn, reached, called, target_side, target_position)
 	# Gone through: the screen's bars go (step 8, the reference's).
 	if reached:
 		events.append(WgBattleEvent.of(&"moved", user))

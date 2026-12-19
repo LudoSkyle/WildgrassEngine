@@ -271,6 +271,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_place_moves()
 	_held_item_moves()
 	_forced_row_moves()
+	_order_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -540,6 +541,20 @@ func _forced_row_moves() -> void:
 		"stat_changes": [{"stat": &"defense", "stages": 1}],
 	}
 	_move(&"defense_curl", &"normal", WgMove.Category.STATUS, 0, curl)
+
+
+## Moves changing the turn's order (design 41, batch 15): Pursuit, Round,
+## After You, Quash, Instruct.
+func _order_moves() -> void:
+	var status := WgMove.Category.STATUS
+	var hit := {"effect": &"pursuit", "flags": [&"contact", &"protectable"]}
+	_move(&"pursuit", &"normal", WgMove.Category.PHYSICAL, 40, hit)
+	var song := {"effect": &"round", "flags": [&"protectable", &"sound", &"bypasses_substitute"]}
+	_move(&"round", &"normal", WgMove.Category.SPECIAL, 60, song)
+	_move(&"after_you", &"normal", status, 0, {"effect": &"after_you", "accuracy": 0})
+	_move(&"quash", &"normal", status, 0, {"effect": &"quash", "flags": [&"protectable"]})
+	var order := {"effect": &"instruct", "accuracy": 0, "flags": [&"protectable"]}
+	_move(&"instruct", &"psychic", status, 0, order)
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

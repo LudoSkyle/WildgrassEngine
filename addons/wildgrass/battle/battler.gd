@@ -110,10 +110,11 @@ var met: Array[WgBattler] = []
 ## A foe that fainted has given its experience (step 3).
 var experience_given := false
 ## The moves it used, in order (the reference's history): `{move, turn,
-## success, order, called}`, `success` true if it reached a target, `order`
-## the count of uses remembered before it, by any battler, plus one (the
-## last move of a battle: Copycat's), `called` true for a move another
-## called (Mirror Move's copy), not one chosen.
+## success, order, called, side, position}`, `success` true if it reached
+## a target, `order` the count of uses remembered before it, by any
+## battler, plus one (the last move of a battle: Copycat's), `called` true
+## for a move another called (Mirror Move's copy), not one chosen, `side`
+## and `position` the place it was aimed at (-1: none known; Instruct).
 var history: Array[Dictionary] = []
 ## The damage it took, as the reference's damage history, kept the whole
 ## battle (`hurt()` of `WgBattle`): each `{turn, lost, from, move, ko}`,
@@ -422,8 +423,10 @@ func all_effects() -> Array[WgBattleEffect]:
 
 
 ## Keeps in its `history` that it used `move` on `turn` (`called`: a move
-## another called).
-func remember(move: WgMove, on_turn: int, success: bool, called := false) -> void:
+## another called), aimed at `side` and `position`.
+func remember(
+	move: WgMove, on_turn: int, success: bool, called := false, side := -1, position := -1
+) -> void:
 	_remembered += 1
 	(
 		history
@@ -434,6 +437,8 @@ func remember(move: WgMove, on_turn: int, success: bool, called := false) -> voi
 				"success": success,
 				"order": _remembered,
 				"called": called,
+				"side": side,
+				"position": position,
 			}
 		)
 	)

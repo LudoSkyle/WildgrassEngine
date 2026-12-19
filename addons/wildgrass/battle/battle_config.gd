@@ -677,6 +677,32 @@ const _SKY_REACHING: Array[String] = [
 	"trick",
 	"whirlwind"
 ]
+## The moves Instruct doesn't have used again, as the reference's: its own
+## list, the moves used several turns in a row (Bide, Rollout, Outrage…)
+## and those readied before the turn (Focus Punch…); a move charged or
+## recharged (its `charge` or `recharge` flag) neither.
+@export var instruct_excluded: Array[String] = [
+	"assist",
+	"beak_blast",
+	"bide",
+	"focus_punch",
+	"ice_ball",
+	"instruct",
+	"king_s_shield",
+	"me_first",
+	"metronome",
+	"mimic",
+	"mirror_move",
+	"nature_power",
+	"outrage",
+	"rollout",
+	"shell_trap",
+	"sketch",
+	"sleep_talk",
+	"struggle",
+	"thrash",
+	"transform",
+]
 
 
 func _validate() -> PackedStringArray:
