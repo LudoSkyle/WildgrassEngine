@@ -28,10 +28,8 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 	)
 
 
-func effect_working(
-	_battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
-) -> bool:
-	return true
+func _init() -> void:
+	sure_effect = true
 
 
 func deal_effect(

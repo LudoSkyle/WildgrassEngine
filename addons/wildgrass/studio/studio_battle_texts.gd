@@ -129,6 +129,10 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.traced": "100019:381",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.burned_out": "100059:1856",
+	"wg.battle.fell_for_feint": "100019:526",
+	"wg.battle.throat_chop": "100059:1860",
+	"wg.battle.stole_boosts": "100059:1934",
+	"wg.battle.burned_up": "100019:1114",
 	"wg.battle.hurt_by_item": "100019:1044",
 	"wg.battle.rocky_helmet": "100019:424",
 	"wg.battle.rough_skin": "100019:430",
@@ -204,12 +208,13 @@ const STOLE_LINES: Dictionary[String, String] = {
 ## (`.at_wild`) or a trainer's (`.at_foe`) (`at_target()` of
 ## `move_procedure.gd`), then the user's, the player's (`""`), a wild one
 ## (`.wild`) or a trainer's (`.foe`): Lock-On's, Curse's, Sky Drop's,
-## Transform's.
+## Transform's, Knock Off's.
 const TWO_SIDED_LINES: Dictionary[String, int] = {
 	"wg.battle.lock_on": 651,
 	"wg.battle.curse": 1070,
 	"wg.battle.sky_drop": 1124,
 	"wg.battle.transformed": 644,
+	"wg.battle.knocked_off": 1056,
 }
 const TWO_SIDED_VARIANTS: Array[String] = [
 	"", ".at_wild", ".at_foe", ".wild", ".at_wild.wild", ".foe", ".at_foe.foe"
@@ -503,7 +508,12 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.transformed")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
-		elif key.begins_with("wg.battle.stole") or key.begins_with("wg.battle.frisked"):
+		elif (
+			key.begins_with("wg.battle.stole.")
+			or key == "wg.battle.stole"
+			or key.begins_with("wg.battle.frisked")
+			or key.begins_with("wg.battle.knocked_off")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target", "ITEM2(0002)": "item"}
 		elif (
 			key.begins_with("wg.battle.pumped")
@@ -514,6 +524,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.hurt_by_item")
 			or key.begins_with("wg.battle.quick_claw")
 			or key.begins_with("wg.battle.white_herb")
+			or key.begins_with("wg.battle.burned_up")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
 		elif key.begins_with("wg.battle.mega.reacting"):

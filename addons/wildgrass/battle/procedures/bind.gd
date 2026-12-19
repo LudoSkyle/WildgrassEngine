@@ -11,10 +11,8 @@ const _Bound := preload("res://addons/wildgrass/battle/effects/bound.gd")
 
 ## Always, with no draw, as the reference's: a target bound already is
 ## left as it is.
-func effect_working(
-	_battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
-) -> bool:
-	return true
+func _init() -> void:
+	sure_effect = true
 
 
 func deal_effect(

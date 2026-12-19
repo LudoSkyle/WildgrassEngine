@@ -131,6 +131,9 @@ static func register(battles: WgBattlesService) -> void:
 		&"fake_out", {"weigh": _fake_out, "effectiveness": true, "power": true, "always": false}, 2
 	)
 	battles.register_ai_weighing(
+		&"burn_up", {"weigh": _burn_up, "effectiveness": true, "power": true, "always": false}, 2
+	)
+	battles.register_ai_weighing(
 		&"last_resort",
 		{"weigh": _last_resort, "effectiveness": true, "power": true, "always": false},
 		2
@@ -228,6 +231,16 @@ static func _last_resort(
 	if not battle.procedures.procedure_for(move).usable(battle, user, move):
 		return low_odd(battle)
 	return kind_weight(battle, move, user, target)
+
+
+## Burn Up: the kind's weight from a user of its type, else low.
+##
+## Why: Better than the reference: its weighing is the wrong way round, low
+## from a user of its type, the one it works from.
+static func _burn_up(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
+	if user.has_type(move.type):
+		return kind_weight(battle, move, user, target)
+	return low_odd(battle)
 
 
 ## Fake Out: 1.5 on its user's first turn out, when it works (`usable()`
