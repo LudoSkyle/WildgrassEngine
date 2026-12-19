@@ -231,6 +231,21 @@ func test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words(
 	TranslationServer.remove_translation(words)
 
 
+# A key item given shows on its own message, as a gift in a message; an
+# item of another pocket does not.
+func test_a_key_item_given_shows_while_its_message_is_written() -> void:
+	var words := _items_world()
+	_list('give_item(&"stardust")\ngive_item(&"intriguing_stone")')
+	assert_object(_world.screens.top() as WgItemReveal).is_null()
+	_read_on(4)
+	_world.dialogue.box.advance(10.0)
+	var shown := _world.screens.top() as WgItemReveal
+	assert_object(shown).is_not_null()
+	assert_str(String(shown.item.id)).is_equal("intriguing_stone")
+	assert_str(_box()[0]).is_equal("Lyra obtained the [color=#ff0000]Intriguing Stone[/color]!")
+	TranslationServer.remove_translation(words)
+
+
 func test_no_room_says_so_and_gives_nothing_the_ball_staying() -> void:
 	var words := _items_world()
 	_world.bag.add(&"stardust", 3)

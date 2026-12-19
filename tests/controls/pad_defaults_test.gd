@@ -55,7 +55,9 @@ func _without(actions: Array[String], check: Callable) -> void:
 
 
 func test_every_game_gets_studio_s_joypad_buttons() -> void:
-	# The engine added them as it started.
+	# The engine added them as it started; added again here for those
+	# another suite took, then taken back.
+	var done := PadDefaults.add_to_input_map()
 	assert_bool(InputMap.event_is_action(_press(JOY_BUTTON_A), "ui_accept", true)).is_true()
 	assert_bool(InputMap.event_is_action(_press(JOY_BUTTON_B), "ui_cancel", true)).is_true()
 	assert_bool(InputMap.event_is_action(_press(JOY_BUTTON_X), "ui_focus_next", true)).is_true()
@@ -81,6 +83,7 @@ func test_every_game_gets_studio_s_joypad_buttons() -> void:
 	assert_array(_pads(InputMap.action_get_events("ui_up"))).is_equal(
 		[JOY_BUTTON_DPAD_UP, [JOY_AXIS_LEFT_Y, -1.0]]
 	)
+	PadDefaults.remove(done)
 
 
 func test_an_action_the_game_lacks_is_made_with_the_keys_of_before() -> void:
@@ -127,7 +130,9 @@ func test_a_game_s_own_buttons_are_kept_and_none_added_twice() -> void:
 	# An action with no buttons of the engine's gets none.
 	assert_array(PadDefaults.with_buttons("ui_page_up", [])).is_empty()
 	# Twice adds nothing more.
+	var first := PadDefaults.add_to_input_map()
 	var again := PadDefaults.add_to_input_map()
+	PadDefaults.remove(first)
 	assert_array([again["made"], again["added"]]).is_equal([[], {}])
 
 
