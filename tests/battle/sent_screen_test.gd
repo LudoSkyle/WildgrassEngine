@@ -109,3 +109,36 @@ func test_other_words_after_it_once_it_is_out() -> void:
 	assert_array(_heard(seen).slice(0, 2)).is_equal([[4, "play ball_open"], [8, "cry flamon"]])
 	assert_str(seen[13]["said"]).is_empty()
 	assert_str(seen[14]["said"]).is_not_empty()
+
+
+func test_one_switched_in_then_hit_comes_at_its_hp_the_blow_from_there() -> void:
+	var first := _world.make(&"plainmon", [&"tackle"], 50)
+	first.hp = first.max_hp() / 3
+	var second := _world.make(&"plainmon", [&"tackle"], 50)
+	_world.add_party([first, second])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 50))
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	battle.start()
+	var gone: WgBattler = battle.sides[0][0]
+	var coming: WgBattler = battle.sides[0][1]
+	screen._shown[0] = gone
+	screen._bar(0).show_battler(gone)
+	var events: Array[WgBattleEvent] = []
+	events.append_array(battle.choose(WgBattleChoice.switch_to(1)))
+	events.append_array(battle.play_turn())
+	# The logic is done with the turn: the foe's Tackle already hit it.
+	var full := coming.max_hp
+	assert_int(coming.hp).is_less(full)
+	var playing := func() -> void: await screen._play(events)
+	playing.call()
+	var shown: Array[int] = []
+	for _tick in 400:
+		screen.advance(TICK)
+		var bar := screen._bar(0)
+		if bar.battler == coming and (shown.is_empty() or shown[-1] != bar.hp):
+			shown.append(bar.hp)
+	# Its bar comes at its HP as it came, then the blow takes it down.
+	assert_int(shown[0]).is_equal(full)
+	assert_int(shown[-1]).is_equal(coming.hp)
+	for at in range(1, shown.size()):
+		assert_int(shown[at]).is_less(shown[at - 1])
