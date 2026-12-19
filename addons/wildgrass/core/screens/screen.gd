@@ -73,6 +73,13 @@ func _repeats(_key: String) -> bool:
 	return true
 
 
+## Seconds `key`, held, waits before going again (x), then between two (y);
+## zero: the dialogue config's `repeat_delay` and `repeat_interval`.
+## Override for keys paced otherwise (Studio's choices: every 0.15 s).
+func _repeat_pace(_key: String) -> Vector2:
+	return Vector2.ZERO
+
+
 ## True if a key this screen did not take goes to the screen beneath: a
 ## message held on screen, written and waiting for nothing (feature 29:
 ## the evolution's "is evolving!" over its screen, which cancel stops).

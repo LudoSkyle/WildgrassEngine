@@ -221,10 +221,21 @@ func _process(delta: float) -> void:
 		)
 
 
+## While choosing, up and down held go again every 0.15 s, as the
+## reference's choices (`studio_frame.gd`); else as the engine's screen.
+func _repeats(key: String) -> bool:
+	return _frame.repeats(key) or super._repeats(key)
+
+
+func _repeat_pace(key: String) -> Vector2:
+	var paced := _frame.repeat_pace(key)
+	return paced if paced != Vector2.ZERO else super._repeat_pace(key)
+
+
 ## A key while choosing goes to the choices; while the hand glides, an
 ## arrow is nudged or the panel slides, none is taken.
 func _on_input(event: InputEvent) -> bool:
-	if _frame.handle(event, dialogue):
+	if _frame.handle(event, dialogue, self):
 		return true
 	if is_moving():
 		take_quietly()
