@@ -43,6 +43,7 @@ static func show(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var other := _at(screen, screen.banners if item else screen.item_banners, slot)
 	if other != null and other.get_index() > banner.get_index():
 		banner.get_parent().move_child(banner, other.get_index())
+	banner.texts = screen.texts
 	banner.write(event.battler, _name_of(screen, event))
 	if not banner.has_meta(&"rest"):
 		banner.set_meta(&"rest", banner.position.x)
