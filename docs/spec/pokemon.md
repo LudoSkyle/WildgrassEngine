@@ -887,8 +887,9 @@ reference's raises.
 waits while a move is taught.
 
 - **Given** the reminder open, **when** 2.99 seconds pass, **then**
-  nothing asked; past 3, "Which move should Pichu learn?"; a key hides it
-  and counts again.
+  nothing asked; past 3, "Which move should Pichu learn?", its name
+  given as the text is filled (no placeholder left without a value told);
+  a key hides it and counts again.
 
 Tests: `tests/party/move_reminder_test.gd::test_left_alone_three_seconds_it_asks_which_move_until_a_key`
 
