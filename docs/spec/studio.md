@@ -1495,7 +1495,8 @@ In a Studio project, the action key that no event answers runs common
 event 29 (`DIVE`) when the player stands on terrain tag 6 whose system tag
 is `TSea` or `TUnderWater`, surfing or not, or surfs over `TUnderWater`
 off a bridge. It answers before the ride's surf (the reference's order:
-dive, headbutt, surf); a project without common event 29 never dives.
+dive, headbutt (STU-205), surf); a project without common event 29 never
+dives.
 
 - **Given** the player surfing over under water, **when** the action key
   is pressed, **then** common event 29 runs; on foot, on a bridge or over
@@ -1511,6 +1512,22 @@ Tests: `tests/studio/dive_test.gd::test_surfing_over_under_water_the_action_key_
 `tests/studio/dive_test.gd::test_on_terrain_tag_6_the_sea_or_under_water_the_player_dives_surfing_or_not`,
 `tests/studio/dive_test.gd::test_an_event_answering_the_key_wins`,
 `tests/studio/dive_test.gd::test_it_runs_before_the_ride_s_surf_and_without_common_event_29_never`
+
+### STU-205 Facing a headbutt tree, the action key with nothing answering runs common event 20
+
+In a Studio project, the action key that no event answers, when the
+player does not dive (STU-144) and faces a cell of system tag HeadButt
+(388, `headbutt`), runs common event 20 (`HEADBUTT`), before the ride's
+surf, as the reference; a project without common event 20 never does.
+
+- **Given** a headbutt tree in front of the player, **when** the action
+  key is pressed, **then** common event 20 runs; without it, nothing;
+  turned away from the tree, or standing on it, nothing.
+- **Given** terrain tag 6 on the sea under the player and a tree in front,
+  **then** the dive's common event 29 runs.
+- **Given** another character facing the tree, **then** nothing runs.
+
+Tests: `tests/studio/dive_test.gd::test_facing_a_headbutt_tree_the_action_key_runs_common_event_20_after_the_dive`
 
 ### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
 
