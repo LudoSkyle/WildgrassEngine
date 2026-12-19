@@ -1890,6 +1890,27 @@ msgstr "The opposing {pokemon} flinched and couldn't move!"
 msgid "wg.battle.hit_times"
 msgstr "Hit {count} time{plural?s|}!"
 
+msgid "wg.battle.magnitude.4"
+msgstr "Magnitude 4!"
+
+msgid "wg.battle.magnitude.5"
+msgstr "Magnitude 5!"
+
+msgid "wg.battle.magnitude.6"
+msgstr "Magnitude 6!"
+
+msgid "wg.battle.magnitude.7"
+msgstr "Magnitude 7!"
+
+msgid "wg.battle.magnitude.8"
+msgstr "Magnitude 8!"
+
+msgid "wg.battle.magnitude.9"
+msgstr "Magnitude 9!"
+
+msgid "wg.battle.magnitude.10"
+msgstr "Magnitude 10!"
+
 msgid "wg.battle.one_hit_ko"
 msgstr "It's a one-hit KO!"
 

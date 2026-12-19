@@ -57,6 +57,10 @@ const Z_MOVES: Array[StringName] = [
 const MULTI_HITS := 3.1
 const LOADED_DICE_HITS := 4.5
 const SKILL_LINK_HITS := 5.0
+## The blows Triple Kick is weighed for: six times its power.
+const TRIPLE_KICK_HITS := 6.0
+## How far the HP between Endeavor's target and its user moves its weight.
+const ENDEAVOR_SCALE := 1.5
 
 ## The power curve of each moves service, fitted once: `{mean, std}`.
 static var _curves: Dictionary[int, Dictionary] = {}
@@ -97,6 +101,21 @@ static func register(battles: WgBattlesService) -> void:
 	)
 	battles.register_ai_weighing(
 		&"2hits", {"weigh": _two_hits, "effectiveness": true, "power": false, "always": false}, 3
+	)
+	battles.register_ai_weighing(
+		&"triple_kick",
+		{"weigh": _triple_kick, "effectiveness": true, "power": false, "always": false},
+		3
+	)
+	battles.register_ai_weighing(
+		&"endeavor",
+		{"weigh": _endeavor.bind(false), "effectiveness": false, "power": true, "always": false},
+		1
+	)
+	battles.register_ai_weighing(
+		&"endeavor",
+		{"weigh": _endeavor.bind(true), "effectiveness": false, "power": true, "always": false},
+		4
 	)
 	battles.register_ai_weighing(
 		&"safe_guard",
@@ -295,6 +314,33 @@ static func _multi_hit(battle: WgBattle, move: WgMove, user: WgBattler, target: 
 
 static func _two_hits(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
 	return _blows(battle, move, user, target, 2.0)
+
+
+## Triple Kick: weighed for six times its power (10 + 20 + 30), as the
+## reference's.
+static func _triple_kick(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	return _blows(battle, move, user, target, TRIPLE_KICK_HITS)
+
+
+## Endeavor, as the reference's: none on a target its type keeps it off
+## (a Ghost type), low when its target has no more HP than its user, else
+## the kind's weight; `scaled` (from level 4), times 0.5 to 1.5 by the HP
+## between them against their mean max HP (`ENDEAVOR_SCALE`).
+static func _endeavor(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler, scaled: bool
+) -> float:
+	if effectiveness(battle, move, user, target) == 0.0:
+		return 0.0
+	var gap := target.hp - user.hp
+	if gap <= 0:
+		return low_odd(battle)
+	var weight := kind_weight(battle, move, user, target)
+	if not scaled:
+		return weight
+	var mean := (user.max_hp + target.max_hp) / 2.0
+	return weight * minf(0.5 + gap / mean * ENDEAVOR_SCALE, 1.5)
 
 
 static func _blows(

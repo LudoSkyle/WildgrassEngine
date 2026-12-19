@@ -262,6 +262,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_blows_taken_moves()
 	_history_moves()
 	_in_a_row_moves()
+	_drawn_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -394,6 +395,20 @@ func _in_a_row_moves() -> void:
 	_move(&"fury_cutter", &"bug", physical, 40, {"effect": &"fury_cutter"})
 	_move(&"echoed_voice", &"normal", WgMove.Category.SPECIAL, 40, {"effect": &"echo"})
 	_move(&"rage", &"normal", physical, 20, {"effect": &"rage"})
+
+
+## Damage set by the move, or power known only during the use (design 41,
+## batch 7), as Studio's.
+func _drawn_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	_move(&"psywave", &"psychic", special, 0, {"effect": &"psywave"})
+	_move(&"endeavor", &"normal", physical, 0, {"effect": &"endeavor"})
+	_move(&"final_gambit", &"fighting", special, 0, {"effect": &"final_gambit"})
+	_move(&"trump_card", &"normal", special, 0, {"effect": &"trump_card", "pp": 5})
+	_move(&"magnitude", &"ground", physical, 0, {"effect": &"magnitude"})
+	_move(&"triple_kick", &"fighting", physical, 10, {"effect": &"triple_kick", "accuracy": 90})
+	_move(&"present", &"normal", physical, 0, {"effect": &"present", "accuracy": 90})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

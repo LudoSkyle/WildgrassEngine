@@ -409,6 +409,132 @@ another success ends it. It ends when its user leaves.
 Tests: `tests/battle/moves_in_a_row_test.gd::test_rage_raises_its_user_s_attack_on_each_blow_it_takes`,
 `tests/battle/moves_in_a_row_test.gd::test_rage_holds_through_a_missed_rage_and_ends_after_another_success`
 
+### MOV-219 Psywave deals its user's level times 51 to 150 %, drawn
+
+As the reference: the level × (a draw of 1 to 100 + 50) / 100, rounded
+down; no critical hit, no effectiveness, a type it does nothing to still
+immune. At level 1 a low draw deals 0.
+
+- **Given** a user of level 50, **when** the draw is 1 or 100, **then**
+  25 or 75; of level 1 on 49 or 50, 0 or 1.
+
+Tests: `tests/battle/drawn_damage_test.gd::test_psywave_deals_its_user_s_level_times_51_to_150_percent_rounded_down`,
+`tests/battle/drawn_damage_test.gd::test_psywave_draws_its_damage_and_may_deal_0_at_level_1`
+
+### MOV-220 Endeavor brings its target down to its user's HP
+
+As the reference: each target with more HP than its user loses the
+difference, a plain loss: it goes past a doll and Revenge does not count
+it. "But it failed!" before any target is asked when none has more HP
+(the same HP too); a Ghost type with more HP is immune.
+
+- **Given** a user at 30 HP, **when** Endeavor hits, **then** the target
+  is at 30.
+- **Given** a target with as much HP or less, **when** Endeavor is used,
+  **then** "But it failed!".
+- **Given** a target behind a doll, **when** Endeavor hits, **then** the
+  Pokémon loses the HP, the doll none.
+
+Tests: `tests/battle/drawn_damage_test.gd::test_endeavor_brings_its_target_down_to_its_user_s_hp`,
+`tests/battle/drawn_damage_test.gd::test_endeavor_fails_on_a_target_with_no_more_hp_than_its_user`,
+`tests/battle/drawn_damage_test.gd::test_endeavor_fails_before_a_ghost_is_asked_but_a_ghost_with_more_hp_is_immune`,
+`tests/battle/drawn_damage_test.gd::test_endeavor_goes_past_a_doll_and_leaves_no_dealer_for_revenge`,
+`tests/battle/drawn_damage_test.gd::test_endeavor_on_several_leaves_one_with_no_more_hp_untouched`
+
+### MOV-221 Final Gambit faints its user, then deals the HP it had
+
+As the reference: its user faints first, then each target takes the HP
+its user had as a blow (a doll takes it), no effectiveness said. Missing
+or kept off, its user stays. Last against last, both faint and the
+battle is lost.
+
+- **Given** a user at 60 HP, **when** Final Gambit hits, **then** it
+  faints, then the target loses 60.
+- **Given** a Ghost type or a miss, **when** Final Gambit is used,
+  **then** its user stays.
+
+Tests: `tests/battle/drawn_damage_test.gd::test_final_gambit_faints_its_user_then_deals_its_hp_with_no_effectiveness_said`,
+`tests/battle/drawn_damage_test.gd::test_final_gambit_missing_or_kept_off_spares_its_user`,
+`tests/battle/drawn_damage_test.gd::test_final_gambit_s_blow_goes_to_a_doll`,
+`tests/battle/drawn_damage_test.gd::test_final_gambit_last_against_last_faints_both_and_the_battle_is_lost`
+
+### MOV-222 Trump Card's power grows as its PP run out, and it cannot miss
+
+As the reference: the PP its slot has left once this use is paid: 200 at
+0, 80 at 1, 60 at 2, 50 at 3, else 40; 40 with no slot (called by
+another move). It cannot miss; a Pokémon out of reach stays out of reach.
+
+- **Given** Trump Card at 1 PP, **when** it is used, **then** power 200.
+- **Given** a target at +6 evasion, **when** Trump Card is used, **then**
+  it hits.
+
+Tests: `tests/battle/drawn_damage_test.gd::test_trump_card_s_power_follows_its_pp_left_and_is_40_with_no_slot`,
+`tests/battle/drawn_damage_test.gd::test_trump_card_reads_its_pp_once_this_use_is_paid`,
+`tests/battle/drawn_damage_test.gd::test_trump_card_cannot_miss_but_does_not_reach_out_of_reach`
+
+### MOV-223 Magnitude draws its magnitude once a use and says it
+
+As the reference: after "used", a draw of 0 to 99 gives 4 to 10 (10, 30,
+50, 70, 90, 110, 150 power at 5, 10, 20, 30, 20, 10, 5 %), "Magnitude
+{n}!" said; twice the damage on a Pokémon underground. The AI reads 70.
+The magnitude drawn is the power on every target.
+
+- **Given** a draw of 4, 5, 94 or 95, **when** Magnitude is used,
+  **then** Magnitude 4, 5, 9 or 10.
+- **Given** two foes, **when** Magnitude hits both, **then** both lose
+  the same HP.
+
+Tests: `tests/battle/drawn_damage_test.gd::test_magnitude_s_draw_gives_its_magnitude_and_power`,
+`tests/battle/drawn_damage_test.gd::test_magnitude_draws_once_a_use_says_it_and_plays_a_copy_of_its_power`,
+`tests/battle/drawn_damage_test.gd::test_magnitude_is_said_right_after_its_use`,
+`tests/battle/drawn_damage_test.gd::test_magnitude_reads_70_to_the_ai`,
+`tests/battle/drawn_damage_test.gd::test_magnitude_hits_each_target_with_the_one_magnitude_drawn`,
+`tests/battle/drawn_damage_test.gd::test_magnitude_deals_twice_its_damage_underground`
+
+Why: Better than the reference: it gives a second target of a spread
+use 70, a power no magnitude said has; the magnitude said is the power
+on each target.
+
+### MOV-224 Triple Kick kicks three times, harder each, each after the first drawing its accuracy
+
+As the reference: the move's power times the kick's number (10, 20, 30),
+each its own critical hit. Before the second and third, the accuracy is
+drawn again (not with Skill Link or the Loaded Dice): a miss ends the
+kicks, "{pokemon} avoided the attack!". They end too once the target or
+the user faints. The effectiveness is said at the third kick only, then
+"Hit {count} time(s)!". Its added effect meets a doll, as the multi-hit
+moves.
+
+- **Given** Triple Kick that hits three times, **when** it is used,
+  **then** three blows, 10, 20 then 30 power, the effectiveness said
+  after the third.
+- **Given** a miss on the second kick, **when** it is used, **then** one
+  blow, "Hit 1 time!", no effectiveness said.
+
+Tests: `tests/battle/drawn_damage_test.gd::test_triple_kick_kicks_three_times_harder_each_its_effectiveness_said_at_the_last`,
+`tests/battle/drawn_damage_test.gd::test_triple_kick_draws_its_accuracy_again_and_a_miss_ends_its_kicks`,
+`tests/battle/drawn_damage_test.gd::test_triple_kick_with_skill_link_or_the_loaded_dice_draws_its_accuracy_once`,
+`tests/battle/drawn_damage_test.gd::test_triple_kick_stops_once_its_target_faints`,
+`tests/battle/drawn_damage_test.gd::test_triple_kick_stops_once_its_user_faints_and_then_gives_no_added_effect`,
+`tests/battle/drawn_damage_test.gd::test_triple_kick_s_added_effect_still_meets_the_doll_as_the_multi_hit_moves`
+
+### MOV-225 Present hits with 40, 80 or 120 power, or heals a quarter
+
+As the reference: a draw of 1 to 100 gives 40 (to 40), 80 (to 70), 120
+(to 80), else a heal of a quarter of the target's max HP: "{pokemon}'s HP
+is full!" at full HP, Heal Block's words under it. The AI reads a draw of
+its own.
+
+- **Given** a draw of 40, 41, 80 or 81, **when** Present is used,
+  **then** 40, 80, 120 or a heal.
+- **Given** a heal on a target under Heal Block, **when** Present hits,
+  **then** "{pokemon} was prevented from healing due to Heal Block!".
+
+Tests: `tests/battle/drawn_damage_test.gd::test_present_s_draw_gives_40_80_120_or_a_heal`,
+`tests/battle/drawn_damage_test.gd::test_present_plays_a_copy_of_the_power_drawn_and_the_ai_reads_its_own_draw`,
+`tests/battle/drawn_damage_test.gd::test_present_hurts_on_a_power_drawn_and_heals_none`,
+`tests/battle/drawn_damage_test.gd::test_present_heals_a_quarter_on_0_or_says_its_target_is_full_or_blocked`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

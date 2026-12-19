@@ -208,6 +208,15 @@ Visible choices:
 - Triple Kick: the reference says the effectiveness after the third kick
   only.
 
+Batch 7 is built (MOV-219 to MOV-225), as the reference but Magnitude's
+power on a second target (the magnitude drawn, not 70); no two wikis
+settle its other visible choices: Final Gambit faints its user first,
+Endeavor goes past a doll, Triple Kick says the effectiveness at the
+third kick only, Psywave may deal 0 at level 1. The draws ride on a copy
+of the move played (Magnitude's, Present's), as Weather Ball's type; the
+AI reads Magnitude at 70 and draws Present's power of its own, as the
+reference's. Triple Kick and Endeavor bring the reference's AI weighings.
+
 ### Batch 8: Judgment, Multi-Attack, Revelation Dance, Natural Gift, Techno Blast, Multitype, RKS System
 
 The type from the held item or the user: plates, memories, drives, the

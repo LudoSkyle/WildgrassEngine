@@ -403,8 +403,9 @@ Tests: `tests/battle/battle_ai_test.gd::test_a_status_move_whose_status_cannot_w
 ### TRN-034 The procedures the engine has weigh their moves as the reference's
 
 Healing, Heal Bell, the walls, weather and terrain, multi-hit moves, Mean
-Look, Foresight, Disable, Safeguard, Aqua Ring, and Last Resort (low while
-it would fail, from the level that sees a move's kind).
+Look, Foresight, Disable, Safeguard, Aqua Ring, Last Resort (low while
+it would fail, from the level that sees a move's kind), Triple Kick (six
+times its power) and Endeavor (by the HP between, from level 4).
 
 - **Given** a trainer's Pokémon at a quarter of its HP, **when** it weighs
   Recover, **then** 1.5, and Recover is chosen.
@@ -417,7 +418,10 @@ Tests: `tests/battle/battle_ai_test.gd::test_a_healing_move_weighs_the_hp_its_us
 `tests/battle/battle_ai_test.gd::test_mean_look_foresight_and_disable_weigh_low_on_a_target_that_has_them`,
 `tests/battle/battle_ai_test.gd::test_safeguard_weighs_low_when_its_side_has_it`,
 `tests/battle/battle_ai_test.gd::test_aqua_ring_weighs_low_when_its_user_has_it`,
-`tests/battle/battle_ai_test.gd::test_last_resort_weighs_low_while_it_would_fail_from_level_3`
+`tests/battle/battle_ai_test.gd::test_last_resort_weighs_low_while_it_would_fail_from_level_3`,
+`tests/battle/drawn_damage_test.gd::test_the_ai_weighs_triple_kick_for_six_times_its_power`,
+`tests/battle/drawn_damage_test.gd::test_the_ai_weighs_endeavor_by_the_hp_between_from_level_4`,
+`tests/battle/drawn_damage_test.gd::test_the_ai_weighs_endeavor_nothing_on_a_ghost`
 
 Why: the reference weighs Reflect and Light Screen the wrong way round:
 low when every foe has a move they weaken. The engine weighs a wall low

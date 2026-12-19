@@ -901,6 +901,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.critical` | A critical hit! | `100018:84` |
 | `wg.battle.no_pp` | But there was no PP left for the move! | `100018:85` |
 | `wg.battle.hit_times` | Hit {count} times! | `100018:33` |
+| `wg.battle.magnitude.4` | Magnitude 4! | `100018:108` |
+| `wg.battle.magnitude.5` | Magnitude 5! | `100018:109` |
+| `wg.battle.magnitude.6` | Magnitude 6! | `100018:110` |
+| `wg.battle.magnitude.7` | Magnitude 7! | `100018:111` |
+| `wg.battle.magnitude.8` | Magnitude 8! | `100018:112` |
+| `wg.battle.magnitude.9` | Magnitude 9! | `100018:113` |
+| `wg.battle.magnitude.10` | Magnitude 10! | `100018:114` |
 | `wg.battle.nothing` | But nothing happened! | `100018:106` |
 | `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
 | `wg.battle.one_hit_ko` | It's a one-hit KO! | `100018:100` |

@@ -161,6 +161,13 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `fury_cutter` | power ×2 with each success in a row, 160 at most |
 | `echo` | Echoed Voice: +40 power for each turn in a row it was used, 200 at most |
 | `rage` | the user's Attack +1 on each blow it takes while its last success is Rage |
+| `psywave` | damage = the user's level × 51 to 150 %, drawn |
+| `endeavor` | the target down to the user's HP; fails if it has no more |
+| `final_gambit` | the user faints, then the target loses the HP it had |
+| `trump_card` | power by the PP left (200 at 0 … 40 from 4), can't miss |
+| `magnitude` | a magnitude of 4 to 10 drawn, said, its power 10 to 150 |
+| `triple_kick` | three kicks of power ×1, ×2, ×3, each after the first drawing its accuracy |
+| `present` | power 40, 80 or 120 drawn, else heals a quarter of the target's max HP |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
