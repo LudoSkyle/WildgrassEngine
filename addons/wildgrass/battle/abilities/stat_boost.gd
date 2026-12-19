@@ -9,7 +9,11 @@
 ## - Fur Coat (batch 35): the Defense a move hits × 2, unless the move's
 ##   user breaks the mold;
 ## - Flare Boost (batch 35): the Special Attack of its special moves × 1.5
-##   while burned.
+##   while burned;
+## - Quick Feet (design 41, batch 34): its Speed × 1.5 with a major status
+##   (paralysis then slows it no more: `effects/paralysis.gd`);
+## - Surge Surfer (batch 34): its Speed × 2 on Electric Terrain (grounded
+##   or not).
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -23,6 +27,12 @@ func stat_modifier(stat: StringName) -> float:
 		&"toxic_boost":
 			if stat == &"attack" and holder.status in [&"poison", &"toxic"]:
 				return 1.5
+		&"quick_feet":
+			if stat == &"speed" and not holder.status.is_empty():
+				return 1.5
+		&"surge_surfer":
+			if stat == &"speed" and _terrain() == &"electric_terrain":
+				return 2.0
 	return 1.0
 
 
@@ -34,7 +44,7 @@ func defense_multiplier(
 	var factor := 1.0
 	match name:
 		&"grass_pelt":
-			if _grassy():
+			if _terrain() == &"grassy_terrain":
 				factor = 1.5
 		&"fur_coat":
 			factor = 2.0
@@ -56,11 +66,9 @@ func attack_multiplier(
 	return 1.0
 
 
-func _grassy() -> bool:
+## The name of the terrain on; empty if none.
+func _terrain() -> StringName:
 	var battle := current_battle
-	return (
-		battle != null
-		and battle.terrain != null
-		and not battle.terrain.is_dead()
-		and battle.terrain.name == &"grassy_terrain"
-	)
+	if battle == null or battle.terrain == null or battle.terrain.is_dead():
+		return &""
+	return battle.terrain.name

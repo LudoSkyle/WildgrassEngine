@@ -1,6 +1,6 @@
 ## Aroma Veil (design 39, batch 2): a move giving a mental effect
-## (`battle_mental.gd`) doesn't affect the holder nor its allies (asked
-## for its allies' targets too: `_ability_immune()`), its banner then "It
+## (`battle_mental.gd`) doesn't affect the holder nor its allies (it
+## reaches allies: `reaches_allies()`), its banner then "It
 ## doesn't affect {pokemon}...", unless the move's user breaks the mold;
 ## Cursed Body disables nothing on them (`cursed_body.gd`). The allies,
 ## Disable, Heal Block and Cursed Body as the main games; the reference's
@@ -19,4 +19,8 @@ func on_move_ability_immunity(
 	if _BattleAbilities.breaks_the_mold(battle, user):
 		return false
 	show_banner(battle)
+	return true
+
+
+func reaches_allies() -> bool:
 	return true

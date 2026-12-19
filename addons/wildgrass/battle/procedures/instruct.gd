@@ -3,7 +3,7 @@
 ## chosen (its PP spent, anything able to stop it). "But it failed!" if the
 ## target has none it may use again: a move forced on it or out of reach
 ## (Fly), a move charged or recharged, one of the `battle` config's
-## `instruct_excluded`, one no longer among its moves or without PP.
+## `calling.instruct_excluded`, one no longer among its moves or without PP.
 extends WgMoveProcedure
 
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
@@ -44,7 +44,7 @@ static func repeated(battle: WgBattle, target: WgBattler) -> int:
 	var used: WgMove = last["move"]
 	if (
 		REFUSED_FLAGS.any(func(flag: StringName) -> bool: return flag in used.flags)
-		or String(used.id) in battle.config.instruct_excluded
+		or String(used.id) in battle.config.calling.instruct_excluded
 	):
 		return -1
 	for index in target.moves.size():

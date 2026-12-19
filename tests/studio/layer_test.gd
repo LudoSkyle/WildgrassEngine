@@ -750,7 +750,8 @@ func test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back() -> void:
 	assert_bool(InputMap.event_is_action(v, "ui_focus_next", true)).is_true()
 	_studio.uninstall()
 	_studio = null
-	assert_bool(InputMap.has_action("menu")).is_false()
+	# The engine's `menu` stays (feature 44), Studio's V gone.
+	assert_bool(InputMap.event_is_action(v, "menu", true)).is_false()
 	assert_bool(InputMap.event_is_action(v, "ui_focus_next", true)).is_false()
 	var kept := _world.config.get_config(&"movement") as WgMovementConfig
 	assert_str(kept.actions["menu"]).is_equal("menu")

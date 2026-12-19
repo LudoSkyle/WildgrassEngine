@@ -39,17 +39,6 @@ static func give_status(
 			== WgBattleEffect.PREVENT
 		):
 			return false
-	# Its allies' abilities too (Sweet Veil); each looks at `target` itself.
-	for ally in battle.allies_of(target):
-		var guard := _BattleField.ability_of(battle, ally)
-		if (
-			guard != null
-			and (
-				guard.on_status_prevention(battle, target, status, launcher, move)
-				== WgBattleEffect.PREVENT
-			)
-		):
-			return false
 	if status in [&"confusion", &"flinch"]:
 		if not _give_effect(battle, target, status):
 			return false
@@ -209,6 +198,7 @@ static func _refusal(
 		and move != null
 		and move.id == &"thunder_wave"
 		and target.has_type(&"ground")
+		and (launcher == null or launcher.ability != &"normalize")
 	):
 		kept_out = true
 	return key if kept_out else ""
