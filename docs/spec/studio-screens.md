@@ -2499,7 +2499,8 @@ bars show the levels and experience reached.
   142 and 71, **then** its line, the panels at (17, 10) and (162, 20),
   "Lv.5", "+142" and "+71"; at 1.2 s the gauges 63 and 62 wide; the
   first's level 6 with its arrow, its stats' panel at 192 after 0.05 s
-  and 144 after 0.1, until Confirm; then its bar at level 6 and 267.
+  and 144 after 0.1, until Confirm; then its bar at level 6 and 267,
+  at its HP at that level even if hit later in the turn.
 - **Given** a Pokémon's gains up to a level and past it, **then** one
   step up to the level with its moves, one after; its level and
   experience as the run begins, those before it.

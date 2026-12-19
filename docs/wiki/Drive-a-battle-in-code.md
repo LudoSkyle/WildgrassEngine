@@ -159,7 +159,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `send_out`, `recall` | a Pokémon comes out (`values` its `position`), is called back |
 | `hp`, `faint` | HP changes, a Pokémon faints |
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
-| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
+| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`, its `hp` then); a move to learn with four known |
 | `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
 | `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end; `speak` and `spoken`, a battle's script's trainer coming in to speak and going); no `battler` |
 | `ambience`, `music`, `wait` | a battle's script's: an ambience (`what`, `values` its `volume` and `pitch`; `what` empty: it fades out over `values`' `seconds`); the battle's music goes on at `values`' `pitch`; the screen waits `values`' `seconds` |

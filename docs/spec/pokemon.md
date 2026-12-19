@@ -672,7 +672,8 @@ Tests: `tests/party/grow_test.gd::test_a_level_up_gives_its_stats_before_and_aft
 ### PKM-054 Experience gained grows it level after level, up to the limit
 
 - **Given** Pichu at 10 with 1 000 experience, **when** it gains 800,
-  **then** level 12, each level's stats given.
+  **then** level 12, each level's stats and HP given, the 5 HP it had
+  lost still lost.
 - **Given** a limit of 30, **when** a level 28 gains a million, **then**
   level 30, its experience that level's, and no more.
 

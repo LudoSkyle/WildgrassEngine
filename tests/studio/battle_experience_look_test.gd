@@ -206,6 +206,18 @@ func test_its_line_then_every_gauge_at_once_then_the_level_s_stats_until_confirm
 	screen._bar(0).show_battler(screen._shown[0])
 	screen._bar(0).level = 5
 	screen._bar(0).show_experience(125)
+	# The logic went on: hit later in the turn, after its level.
+	var level_hp := -1
+	for event in events:
+		if event.kind == &"level" and event.battler == screen._shown[0]:
+			level_hp = int(event.values["hp"])
+	# Shown before its level: its HP less what the level added.
+	for event in events:
+		if event.kind == &"level" and event.battler == screen._shown[0]:
+			var before: Array = event.values["before"]
+			var after: Array = event.values["after"]
+			screen._bar(0).show_hp(level_hp - int(after[0]) + int(before[0]))
+	screen._shown[0].hp = level_hp - 3
 	_world.fake_audio.played.clear()
 	var played := _play(screen, events, made[2])
 	assert_bool(layer.visible).is_true()
@@ -292,6 +304,8 @@ func test_its_line_then_every_gauge_at_once_then_the_level_s_stats_until_confirm
 	assert_int(played[0]).is_equal(events.size())
 	var bar := screen._bar(0)
 	assert_array([bar.level, bar.experience]).is_equal([6, 267])
+	# At its HP at that level, not as it is once hit.
+	assert_int(bar.hp).is_equal(level_hp)
 
 
 func test_its_panels_and_stats_as_the_reference_lays_them_out() -> void:
