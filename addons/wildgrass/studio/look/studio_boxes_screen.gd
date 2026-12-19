@@ -178,7 +178,6 @@ static func _prepare(services: WgServices) -> void:
 
 func _init() -> void:
 	crossfade = _Look.CROSSFADE
-	grey_impossible = true
 	place_scene = preload("res://addons/wildgrass/studio/look/studio_box_place.tscn")
 	place_step = PLACE_STEP
 	party_positions = PARTY_AT

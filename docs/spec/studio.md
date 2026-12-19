@@ -2129,23 +2129,28 @@ Tests: `tests/studio/boxes_look_test.gd::test_the_hand_glides_bobs_and_takes_its
 
 Why: the reference takes no key until its composition is done.
 
-### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices greyed
+### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices left out
 
 Select, Details, Quit; on the box's name Options, Previous, Next; in the
 battle view (one at a time) Select, Previous, Next on L and R; quick with
 a Pokémon lifted, Swap; grouped, Move on X; Clear on B while something is
 lifted or marked. While choosing, Cancel alone. A question is asked on the
 bottom line (none when lifting the quick way), its choices by the bottom
-right; the impossible ones greyed (PCS-041): confirmed, the buzzer and the
-question stays. Yes or no is asked No first, cancel saying no.
+right; the impossible ones left out, as the bag's and the party's
+(PCS-009). Yes or no is asked No first, cancel saying no.
 
 - **Given** a party's Pokémon holding nothing, **when** confirm is
-  pressed, **then** Take and Release are greyed, the key bar says Cancel
-  alone; Take confirmed, the buzzer.
+  pressed, **then** Move and Give alone are asked, the key bar says
+  Cancel alone.
 - **Given** an empty box, **when** Remove box is chosen, **then** "No",
   "Yes" are asked by the bottom right.
 
-Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_greyed_and_confirm_on_one_buzzes`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_left_out_as_the_bag_s_and_the_party_s`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+
+Why: the reference greys a choice that can't be taken (`disable_detect`)
+and buzzes when it is confirmed, in its PC as in its bag and party; Studio's
+PC leaves it out, as the engine's bag and party already do, so the three
+menus agree. Chosen by Ludovic, 2026-12-19.
 
 Why: the reference's key bar (file 9007's 14 to 23) says Clear on B in
 the quick and grouped ways even with nothing selected, where its B does
