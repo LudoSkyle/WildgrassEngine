@@ -918,7 +918,7 @@ reference.
   **then** the first two cast no shadow.
 
 Tests: `tests/studio/maps_data_test.gd::test_studio_s_characters_shadow_is_copied_if_the_project_has_it`,
-`tests/studio/events_test.gd::test_an_event_named_starting_with_a_section_or_currency_sign_casts_no_shadow`
+`tests/studio/event_name_tags_test.gd::test_an_event_named_starting_with_a_section_or_currency_sign_casts_no_shadow`
 
 ### STU-067 The game reads what was imported with no Studio file
 

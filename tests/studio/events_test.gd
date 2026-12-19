@@ -132,15 +132,6 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 	node.free()
 
 
-func test_an_event_named_starting_with_a_section_or_currency_sign_casts_no_shadow() -> void:
-	var made: Array = []
-	for name: String in ["§ warp", "¤Lamp", "Swimmer §", "Chansey"]:
-		var built := _events.build_event(event([page([])], name), 16)
-		made.append(built.casts_shadow)
-		built.free()
-	assert_array(made).is_equal([false, false, true, true])
-
-
 func test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page() -> void:
 	var trainer := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
 	var other := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))

@@ -74,3 +74,12 @@ func test_an_event_named_with_follow_follows_that_event_of_its_map() -> void:
 		follows.append(made.follows)
 		made.free()
 	assert_array(follows).is_equal([13, 7, 0])
+
+
+func test_an_event_named_starting_with_a_section_or_currency_sign_casts_no_shadow() -> void:
+	var made: Array = []
+	for name: String in ["§ warp", "¤Lamp", "Swimmer §", "Chansey"]:
+		var built := _events.build_event(EventsTest.event([EventsTest.page([])], name), 16)
+		made.append(built.casts_shadow)
+		built.free()
+	assert_array(made).is_equal([false, false, true, true])
