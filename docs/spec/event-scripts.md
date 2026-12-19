@@ -320,7 +320,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_route_waiting_for_its_shee
 
 The other axis first; late once its own step ends; never into its
 leader's cell; put with its leader when it is placed. Its pace is its
-leader's step's, stairs not slowing it again (MVE-132): it keeps in step,
+leader's step's, stairs not slowing it again (MVE-133): it keeps in step,
 as the reference's follower, whose cell changes as soon as its leader
 moves, never falls behind.
 

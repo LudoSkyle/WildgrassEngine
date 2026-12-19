@@ -408,7 +408,7 @@ sideways onto one climbs a row, off it comes down one, and the column's
 lower end, which no step reaches in the reference, stays out of reach.
 
 On stairs, the reference's walker goes a speed lower from speed 2 up
-(MVE-132): the layer gives, and the import writes into `movement.json`,
+(MVE-133): the layer gives, and the import writes into `movement.json`,
 `stairs_factor` 0.5 (a speed lower, half the cells a second) and
 `stairs_slowest` 0.9375 (speed 1, not slowed).
 

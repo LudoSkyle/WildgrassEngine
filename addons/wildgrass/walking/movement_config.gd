@@ -32,7 +32,7 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## data `swamp`): the border's, 1, then the deep swamp's, 2, running or
 ## not. A walker's legs keep the pace it would have out of it.
 @export var swamp_paces: Array[float] = [2.0, 1.0]
-## A step on stairs (the tile data `stairs`, MVE-132) goes at this share of
+## A step on stairs (the tile data `stairs`, MVE-133) goes at this share of
 ## its pace; 1: not slowed.
 @export var stairs_factor := 1.0
 ## A pace at or below it is not slowed on stairs.

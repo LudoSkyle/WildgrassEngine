@@ -123,7 +123,7 @@ Tests: `tests/walking/stairs_test.gd::test_a_step_sideways_onto_stairs_going_up_
 `tests/walking/stairs_test.gd::test_other_steps_on_and_off_stairs_go_their_own_way`,
 `tests/walking/stairs_test.gd::test_a_step_up_or_down_stairs_going_up_is_plain`
 
-### MVE-132 A step on stairs goes at the movement config's share of its pace
+### MVE-133 A step on stairs goes at the movement config's share of its pace
 
 The `movement` config's `stairs_factor` is the share of its pace a step
 on stairs goes at; 1, the default, slows none. A pace at or under

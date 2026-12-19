@@ -162,8 +162,7 @@ var step_progress: float:
 var step_pace: float:
 	get:
 		return _pace if is_moving else 0.0
-## True while `WgWalkers.lead()` starts its step after its leader's, at
-## the leader's pace: stairs do not slow it again.
+## True while it steps after its leader at its pace: stairs slow it no more.
 var led_step := false
 ## How long its step under way lasts, in seconds; 0 at rest.
 var step_seconds: float:
@@ -435,7 +434,7 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 
 ## The pace of a step `direction`: into a swamp, the swamp's (the
 ## `movement` config's `swamp_paces`), else running, its own, else the
-## config's, on stairs slowed (MVE-132), as the `step_pace` filter hook says.
+## config's, on stairs slowed (MVE-133), as the `step_pace` filter hook says.
 func _step_pace(direction: Vector2i, run: bool) -> float:
 	var config := walkers.movement()
 	var base := config.run_pace if run else (pace if pace > 0.0 else config.walk_pace)
@@ -581,39 +580,31 @@ func current_at(at: Vector2i) -> Vector2i:
 	return found if found is Vector2i else Vector2i.ZERO
 
 
-## The way side stairs on `at` go up (its tile data `stairs`, left or
-## right); zero: none.
+## The way stairs on `at` go up (its tile data `stairs`); zero: none.
 func _stairs_at(at: Vector2i) -> Vector2i:
 	var found: Variant = walkers.tiles.data(at, &"stairs")
 	return found if found is Vector2i else Vector2i.ZERO
 
 
-## Where a step `direction` goes across side stairs, as the reference's: a
-## step sideways onto stairs going up that way climbs them diagonally,
-## refused (zero) unless they go on above; one off stairs going up the other
-## way goes down diagonally. Any other step, a step up or down too, its own
-## way.
+## Where a step `direction` goes across side stairs, as the reference's:
+## sideways onto stairs going up that way, diagonally up (zero unless they go
+## on above); off stairs going up the other way, diagonally down; else its own.
 func _across_stairs(direction: Vector2i) -> Vector2i:
-	if direction.y != 0:
-		return direction
-	if _stairs_at(_cell + direction) == direction:
+	if direction.y == 0 and _stairs_at(_cell + direction) == direction:
 		var up := direction + Vector2i.UP
 		return up if _stairs_at(_cell + up) == direction else Vector2i.ZERO
-	if _stairs_at(_cell) == -direction:
+	if direction.y == 0 and _stairs_at(_cell) == -direction:
 		return direction + Vector2i.DOWN
 	return direction
 
 
-## True if a step `way` is slowed by stairs, as the reference's: sideways
-## (its left or right part), onto stairs going up that way or beside stairs
-## going up the other way, as it climbs or comes down them; up or down, onto
-## stairs going up or down.
+## True if stairs slow a step `way`, as the reference's: up or down, onto
+## stairs going up or down; sideways, as it climbs them or comes down them.
 func _slowed_on_stairs(way: Vector2i) -> bool:
-	var to := _cell + way
 	if way.x == 0:
-		return _stairs_at(to).y != 0
+		return _stairs_at(_cell + way).y != 0
 	var side := Vector2i(signi(way.x), 0)
-	return _stairs_at(to) == side or _stairs_at(to - side) == -side
+	return _stairs_at(_cell + way) == side or _stairs_at(_cell + way - side) == -side
 
 
 ## The way down a slope on `at` (its tile data `slope`, feature 36); zero:
