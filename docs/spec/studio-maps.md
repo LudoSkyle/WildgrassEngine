@@ -398,6 +398,20 @@ its axis, on a deck (`floor` 1); `hop`.
 Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
 
+### SMP-041 The side stairs tags go up left and right
+
+The reference's side stairs going up left (417) and up right (420) get
+the engine's `stairs` data, `left` and `right` (MVE-131); the stairs
+going up and down (418, 419) none. Studio's sample draws them as single
+columns on the edge of higher ground: a step sideways onto one climbs a
+row, off it comes down one, and the column's lower end, which no step
+reaches in the reference, stays out of reach.
+
+- **Given** the tags, **when** imported, **then** 417's `stairs` is left,
+  420's right, 418's none.
+
+Tests: `tests/studio/maps_test.gd::test_the_side_stairs_tags_go_up_left_and_right`
+
 ### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
 
 The border (421) is `swamp` 1, the deep swamp (422) `swamp` 2. The
