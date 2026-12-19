@@ -12,6 +12,10 @@ extends WgWalker
 ## The name its maker gave it, as the editor it came from shows it (a
 ## Studio event's name): what a script finds it by (`event_titled`).
 @export var title := ""
+## The number of the event of its map it follows, a step behind each of its
+## steps (`walkers.lead`), as the reference's `[follow=ID]` in a name: 0
+## (or its own number), none.
+@export var follows := 0
 
 ## The page shown, or null.
 var page: WgEventPage

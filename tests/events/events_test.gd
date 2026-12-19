@@ -619,6 +619,47 @@ func test_an_event_erased_for_good_stays_erased_in_the_game_saved_not_in_a_new_o
 	assert_bool(event.erased).is_true()
 
 
+func test_an_event_follows_the_event_of_its_map_it_names_a_step_behind_it() -> void:
+	var runner := _event(Vector2i(3, 8), [page()], true, 13)
+	var partner := _event(Vector2i(2, 8), [page()], true, 14)
+	partner.follows = 13
+	var alone := _event(Vector2i(8, 8), [page()], true, 15)
+	alone.follows = 15
+	var lost := _event(Vector2i(9, 8), [page()], true, 16)
+	lost.follows = 40
+	_world.hooks.run(&"map_built", [_world.maps.current, &""])
+	(
+		assert_array(
+			[
+				_world.walkers.led_by(runner),
+				_world.walkers.led_by(partner),
+				_world.walkers.led_by(alone),
+				_world.walkers.led_by(lost),
+			]
+		)
+		. is_equal([partner, null, null, null])
+	)
+	runner.step(Vector2i.RIGHT)
+	runner.advance(runner.step_seconds)
+	partner.advance(partner.step_seconds)
+	assert_array([runner.cell, partner.cell]).is_equal([Vector2i(4, 8), Vector2i(3, 8)])
+
+
+func test_an_event_erased_or_following_one_erased_follows_no_one() -> void:
+	var leader := _event(Vector2i(3, 8), [page()], true, 1)
+	var follower := _event(Vector2i(2, 8), [page()], true, 2)
+	follower.follows = 1
+	var gone := _event(Vector2i(6, 8), [page()], true, 3)
+	var behind_gone := _event(Vector2i(7, 8), [page()], true, 4)
+	behind_gone.follows = 3
+	_world.events.erase_forever(follower)
+	_world.events.erase_forever(gone)
+	_world.hooks.run(&"map_built", [_world.maps.current, &""])
+	assert_array([_world.walkers.led_by(leader), _world.walkers.led_by(gone)]).is_equal(
+		[null, null]
+	)
+
+
 func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -> void:
 	_world.sandbox.set_setting(
 		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"

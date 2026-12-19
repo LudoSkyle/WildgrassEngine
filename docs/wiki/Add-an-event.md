@@ -83,6 +83,7 @@ The engine's simpler nodes (`WgTalk`, `WgSign`, `WgDoor`, `WgItemBall`) do commo
 | `pages` | its pages, in order; the last that holds wins |
 | `invisible_blocker` | blocks and is bumped into even with nothing to show |
 | `title` | the name its maker gave it (a Studio event's name): what `event_titled()` finds it by |
+| `follows` | the number of the event of its map it follows, a step behind it ([Add a follower](Add-a-follower)); 0: none |
 
 The rest is `WgWalker`'s (see [Make the player walk](Make-the-player-walk)).
 
