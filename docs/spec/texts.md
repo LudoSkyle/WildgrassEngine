@@ -1123,6 +1123,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.stole.from_foe` | {pokemon} stole the opposing {target}'s {item}! (from a trainer's) | `100019:1065` |
 | `wg.battle.stole.wild` | The wild {pokemon} stole {target}'s {item}! (a wild one from the player's) | `100019:1066` |
 | `wg.battle.stole.foe` | The opposing {pokemon} stole {target}'s {item}! (a trainer's from the player's) | `100019:1068` |
+| `wg.battle.lock_on` | {pokemon} took aim at {target}! (Lock-On: the player's Pokémon at its ally) | `100019:651` |
+| `wg.battle.lock_on.at_wild` | {pokemon} took aim at the wild {target}! (at a wild one) | `100019:652` |
+| `wg.battle.lock_on.at_foe` | {pokemon} took aim at the opposing {target}! (at a trainer's) | `100019:653` |
+| `wg.battle.lock_on.wild` | The wild {pokemon} took aim at {target}! (a wild one at the player's) | `100019:654` |
+| `wg.battle.lock_on.wild.at_wild` | The wild {pokemon} took aim at the wild {target}! (at its ally) | `100019:655` |
+| `wg.battle.lock_on.foe` | The opposing {pokemon} took aim at {target}! (a trainer's at the player's) | `100019:656` |
+| `wg.battle.lock_on.foe.at_foe` | The opposing {pokemon} took aim at the opposing {target}! (at its ally) | `100019:657` |
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |

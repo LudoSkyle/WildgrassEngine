@@ -16,6 +16,7 @@ const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
 const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
+const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Thunder := preload("res://addons/wildgrass/battle/procedures/thunder.gd")
@@ -102,6 +103,8 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"safe_guard": preload("res://addons/wildgrass/battle/procedures/safe_guard.gd"),
 	&"aqua_ring": preload("res://addons/wildgrass/battle/procedures/aqua_ring.gd"),
 	&"perish_song": preload("res://addons/wildgrass/battle/procedures/perish_song.gd"),
+	&"lock_on": _LockOnMove,
+	&"mind_reader": _LockOnMove,
 	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
 	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
 	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),

@@ -2985,6 +2985,27 @@ msgstr "The wild {pokemon} stole {target}'s {item}!"
 msgid "wg.battle.stole.foe"
 msgstr "The opposing {pokemon} stole {target}'s {item}!"
 
+msgid "wg.battle.lock_on"
+msgstr "{pokemon} took aim at {target}!"
+
+msgid "wg.battle.lock_on.at_wild"
+msgstr "{pokemon} took aim at the wild {target}!"
+
+msgid "wg.battle.lock_on.at_foe"
+msgstr "{pokemon} took aim at the opposing {target}!"
+
+msgid "wg.battle.lock_on.wild"
+msgstr "The wild {pokemon} took aim at {target}!"
+
+msgid "wg.battle.lock_on.wild.at_wild"
+msgstr "The wild {pokemon} took aim at the wild {target}!"
+
+msgid "wg.battle.lock_on.foe"
+msgstr "The opposing {pokemon} took aim at {target}!"
+
+msgid "wg.battle.lock_on.foe.at_foe"
+msgstr "The opposing {pokemon} took aim at the opposing {target}!"
+
 msgid "wg.battle.switched_items"
 msgstr "{pokemon} switched items with its target!"
 

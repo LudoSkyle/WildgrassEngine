@@ -422,6 +422,9 @@ func _hindrance_moves() -> void:
 		{"effect": &"smack_down", "target": &"adjacent_all_foe"}
 	)
 	_move(&"foresight", &"normal", status, 0, {"accuracy": 0, "effect": &"foresight"})
+	var aim := {"accuracy": 0, "effect": &"lock_on", "flags": [&"protectable"]}
+	_move(&"lock_on", &"normal", status, 0, aim)
+	_move(&"mind_reader", &"normal", status, 0, aim.merged({"effect": &"mind_reader"}))
 	_move(
 		&"disable",
 		&"normal",
