@@ -13,6 +13,7 @@ const _OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if is_second_turn(user, move):
 		_end_charge(user)
+		battle.show_reach()
 		return super(battle, user, move, targets)
 	battle.say("wg.battle.charge." + String(move.id), {"pokemon": user.name()}, user)
 	var stages: Dictionary = battle.config.charge_stages.get(String(move.id), {})
@@ -29,17 +30,19 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 				battle.config.out_of_reach_doubled.get(String(move.id), [])
 			)
 		)
+		battle.show_reach()
 	return true
 
 
 func on_failure(
-	_battle: WgBattle,
+	battle: WgBattle,
 	user: WgBattler,
 	_move: WgMove,
 	_targets: Array[WgBattler],
 	_reason: StringName
 ) -> void:
 	_end_charge(user)
+	battle.show_reach()
 
 
 ## True if `user` charged `move` last turn.

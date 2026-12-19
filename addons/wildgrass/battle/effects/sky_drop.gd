@@ -34,6 +34,7 @@ func on_battler_fainted(battle: WgBattle, fainted: WgBattler) -> void:
 func drop(battle: WgBattle) -> void:
 	var carried := target
 	end(holder)
+	battle.show_reach()
 	for battler: WgBattler in [holder, carried]:
 		if battler != null and battler.is_alive():
 			battle.say("wg.battle.crashed", {"pokemon": battler.name()}, battler)

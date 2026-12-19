@@ -209,6 +209,15 @@ func start() -> Array[WgBattleEvent]:
 	return _take_events()
 
 
+## Hides each Pokémon on the field gone out of reach (Fly, Dig, Sky
+## Drop…) and shows each one back, as the reference's: a `reach` event,
+## `what` `out` or `back`, for each changed since it was last called.
+## Fainted or recalled, it is no longer hidden, unsaid: the next one sent
+## out is seen.
+func show_reach() -> void:
+	_BattleField.reach(self)
+
+
 func is_over() -> bool:
 	return not result.is_empty()
 
@@ -739,7 +748,7 @@ func _meet() -> void:
 
 
 ## Off the field: its stages, effects and type added end; toxic's count
-## starts again.
+## starts again; no longer hidden (`show_reach()`), unsaid.
 func _recall(battler: WgBattler) -> void:
 	battler.position = -1
 	battler.reset_stages()
@@ -747,6 +756,7 @@ func _recall(battler: WgBattler) -> void:
 	for effect in battler.effects:
 		effect.kill()
 	battler.effects.clear()
+	battler.hidden = false
 	if battler.status_effect != null and battler.status_effect.has_method(&"reset"):
 		battler.status_effect.call(&"reset")
 	events.append(WgBattleEvent.of(&"recall", battler))
@@ -766,6 +776,7 @@ func _faint(battler: WgBattler) -> void:
 	for effect in battler.effects:
 		effect.kill()
 	battler.effects.clear()
+	battler.hidden = false
 	events.append(WgBattleEvent.of(&"faint", battler))
 	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
 	_BattleTransform.revert(self, battler)

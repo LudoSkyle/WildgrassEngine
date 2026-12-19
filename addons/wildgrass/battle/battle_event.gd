@@ -22,6 +22,8 @@ extends RefCounted
 ## `seconds`). `sound` (`what` the audio role an effect plays: the
 ## player's escape). `swap` (two of a side changed places, `what` `shift`
 ## or `ally_switch`, `values`' `other` the one at its place before).
+## `reach` (`what` `out`: it went out of reach, Fly, Dig, Sky Drop…, and
+## is hidden; `back`: it is shown again).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler
