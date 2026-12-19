@@ -300,11 +300,19 @@ func on_field() -> bool:
 
 
 ## Its weight in kg, its form's; twice that with Heavy Metal (step 6e),
-## unless `ability_felt` is false (a mold breaker's move).
+## half with Light Metal (design 41, batch 37), unless `ability_felt` is
+## false (a mold breaker's move).
 func weight(ability_felt := true) -> float:
 	var data := form_data()
 	var found := data.weight if data != null else 0.0
-	return found * 2.0 if ability_felt and ability == &"heavy_metal" else found
+	if not ability_felt:
+		return found
+	match ability:
+		&"heavy_metal":
+			return found * 2.0
+		&"light_metal":
+			return found / 2.0
+	return found
 
 
 ## Its form's data, `form`'s, or the transformed into's (`looks_like()`);
