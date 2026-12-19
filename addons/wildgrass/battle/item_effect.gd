@@ -18,3 +18,10 @@ func show_banner(battle: WgBattle) -> void:
 ## item's use acts (`eat()` of `battle_items.gd`).
 func eaten_by_force(_battle: WgBattle) -> bool:
 	return false
+
+
+## Thrown at its holder by Fling (design 41, batch 13), as the reference's
+## `apply_common_effects_with_fling`: what it does to it (White Herb,
+## Mental Herb); nothing by default.
+func on_flung(_battle: WgBattle) -> void:
+	pass

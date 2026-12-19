@@ -9,6 +9,13 @@ extends WgItemEffect
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 
 
+## Thrown by Fling, its holder's lowered stages back to 0, unsaid, as the
+## reference's.
+func on_flung(_battle: WgBattle) -> void:
+	for stat: StringName in holder.stages:
+		holder.stages[stat] = maxi(holder.stages[stat], 0)
+
+
 func on_post_action_event(battle: WgBattle) -> void:
 	if not holder.on_field() or not holder.is_alive():
 		return

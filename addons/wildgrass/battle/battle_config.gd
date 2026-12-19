@@ -398,6 +398,16 @@ const _SKY_REACHING: Array[String] = [
 @export var one_species_moves: Dictionary[String, String] = {
 	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1", "techno_blast": "genesect"
 }
+## The status an item thrown by Fling gives its target, as the
+## reference's, given with all its tests: an item's id -> its status.
+@export var fling_statuses: Dictionary[String, String] = {
+	"flame_orb": "burn",
+	"toxic_orb": "toxic",
+	"poison_barb": "poison",
+	"light_ball": "paralysis",
+	"king_s_rock": "flinch",
+	"razor_fang": "flinch",
+}
 ## Secret Power's effect by the battle's place (`current_place()` of
 ## `WgBattle`), as the reference's: a status (`status`) or a stage
 ## (`stat`, `stages`); a place not here keeps the move off.

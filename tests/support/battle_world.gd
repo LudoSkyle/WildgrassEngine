@@ -269,6 +269,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_gated_moves()
 	_sure_effect_moves()
 	_place_moves()
+	_held_item_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -495,6 +496,25 @@ func _place_moves() -> void:
 	_move(&"plasma_fists", &"electric", physical, 100, fists)
 	var secret := {"effect": &"secret_power", "effect_chance": 30, "flags": [&"protectable"]}
 	_move(&"secret_power", &"normal", physical, 70, secret)
+
+
+## Held-item moves (design 41, batch 13): Fling, Bestow, Recycle, Belch.
+func _held_item_moves() -> void:
+	var status := WgMove.Category.STATUS
+	_move(
+		&"fling",
+		&"dark",
+		WgMove.Category.PHYSICAL,
+		0,
+		{"effect": &"fling", "flags": [&"protectable"]}
+	)
+	var gift := {"effect": &"bestow", "accuracy": 0, "flags": [&"bypasses_substitute"]}
+	_move(&"bestow", &"normal", status, 0, gift)
+	_move(
+		&"recycle", &"normal", status, 0, {"effect": &"recycle", "accuracy": 0, "target": &"user"}
+	)
+	var burp := {"effect": &"belch", "flags": [&"protectable"]}
+	_move(&"belch", &"poison", WgMove.Category.SPECIAL, 120, burp)
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
