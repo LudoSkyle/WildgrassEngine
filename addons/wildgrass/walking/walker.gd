@@ -159,6 +159,9 @@ var step_progress: float:
 var step_pace: float:
 	get:
 		return _pace if is_moving else 0.0
+## True while `WgWalkers.lead()` starts its step after its leader's, at
+## the leader's pace: stairs do not slow it again.
+var led_step := false
 ## How long its step under way lasts, in seconds; 0 at rest.
 var step_seconds: float:
 	get:
@@ -427,7 +430,7 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 
 ## The pace of a step `direction`: into a swamp, the swamp's (the
 ## `movement` config's `swamp_paces`), else running, its own, else the
-## config's, as the `step_pace` filter hook says.
+## config's, on stairs slowed (MVE-132), as the `step_pace` filter hook says.
 func _step_pace(direction: Vector2i, run: bool) -> float:
 	var config := walkers.movement()
 	var base := config.run_pace if run else (pace if pace > 0.0 else config.walk_pace)
@@ -435,7 +438,7 @@ func _step_pace(direction: Vector2i, run: bool) -> float:
 	var swamped := config.swamp_pace(swamp_at(_cell + direction))
 	if swamped > 0.0:
 		base = swamped
-	elif base > config.stairs_slowest and _slowed_on_stairs(direction):
+	elif not led_step and base > config.stairs_slowest and _slowed_on_stairs(direction):
 		base *= config.stairs_factor
 	return float(walkers.hooks.filter(&"step_pace", base, [self, direction, run]))
 

@@ -131,3 +131,27 @@ func test_a_step_on_stairs_goes_at_its_share_of_the_pace_unless_slow_already() -
 	var bogged := _world.walker(Vector2i(4, 4))
 	assert_float(_pace(bogged, RIGHT)).is_equal(movement.swamp_paces[0])
 	assert_that(bogged.cell).is_equal(Vector2i(5, 5))
+
+
+func test_a_walker_led_keeps_to_its_leader_s_pace_on_stairs_or_not() -> void:
+	var movement := _world.walkers.movement()
+	movement.stairs_factor = 0.5
+	movement.stairs_slowest = 1.0
+	var leader := _world.walker(Vector2i(1, 6))
+	var follower := _world.walker(Vector2i(1, 7))
+	_world.walkers.lead(leader, follower)
+	var half := movement.walk_pace * 0.5
+	# Both onto the stairs: at half the pace, slowed once.
+	leader.step(Vector2i.UP)
+	assert_array([follower.destination, leader.step_pace, follower.step_pace]).is_equal(
+		[Vector2i(1, 6), half, half]
+	)
+	leader.advance(1.0)
+	follower.advance(1.0)
+	# The leader off the top of the stairs, its walker led onto them: in step.
+	leader.place_at(Vector2i(1, 2))
+	follower.place_at(Vector2i(1, 3))
+	leader.step(Vector2i.UP)
+	assert_array([follower.destination, leader.step_pace, follower.step_pace]).is_equal(
+		[Vector2i(1, 2), movement.walk_pace, movement.walk_pace]
+	)

@@ -144,8 +144,13 @@ down: onto stairs going up or down. Its legs keep their pace.
   them, at its own; walking at pace 1, at 1.
 - **Given** a swamp below side stairs, **when** a walker comes down into
   it, **then** at the swamp's pace.
+- **Given** a walker leading another up stairs going up, **when** it
+  steps, **then** both go at half the walk pace, the walker led slowed
+  once; **when** it steps off their top, the walker led onto them, **then**
+  both at the walk pace (SCR-018).
 
-Tests: `tests/walking/stairs_test.gd::test_a_step_on_stairs_goes_at_its_share_of_the_pace_unless_slow_already`
+Tests: `tests/walking/stairs_test.gd::test_a_step_on_stairs_goes_at_its_share_of_the_pace_unless_slow_already`,
+`tests/walking/stairs_test.gd::test_a_walker_led_keeps_to_its_leader_s_pace_on_stairs_or_not`
 
 Why: the reference's walker goes a speed lower there, which the Studio
 layer gives as half the pace from speed 2 up (SMP-041).
