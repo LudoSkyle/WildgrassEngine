@@ -50,6 +50,15 @@ static func column(header: PackedStringArray, locale: String, columns := {}) -> 
 	return -1
 
 
+## The Godot locale of a header's column: the one `columns` maps to it
+## (`{"ja": "kana"}`), else its own code.
+static func locale_of(column: String, columns := {}) -> String:
+	for locale: String in columns:
+		if str(columns[locale]).to_lower() == column:
+			return locale
+	return column
+
+
 ## True if line `at` is in a file `read()` gave.
 static func has_line(data: Dictionary, at: int) -> bool:
 	return at >= 0 and at < (data.get("rows", []) as Array).size()

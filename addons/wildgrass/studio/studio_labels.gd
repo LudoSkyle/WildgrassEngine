@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
@@ -477,7 +478,7 @@ func translations(texts: _StudioTexts, columns: Dictionary[String, String]) -> A
 		for column: String in cells:
 			if not by_column.has(column):
 				var translation := Translation.new()
-				translation.locale = _locale_of(column, columns)
+				translation.locale = _DialogFiles.locale_of(column, columns)
 				by_column[column] = translation
 			# Studio's `%<name>s` is the engine's `{name}`, unless renamed.
 			var line := _placeholders.sub(cells[column], "{$1}", true)
@@ -555,11 +556,3 @@ func _named(named: Dictionary, code: String) -> Variant:
 		return named[code]
 	var short := _short_code.search(code)
 	return named.get(short.get_string(1) + ")") if short != null else null
-
-
-## The Godot locale of a column: the one the config maps to it, else its code.
-static func _locale_of(column: String, columns: Dictionary[String, String]) -> String:
-	for locale: String in columns:
-		if columns[locale].to_lower() == column:
-			return locale
-	return column

@@ -241,6 +241,8 @@ The setting *wildgrass/studio/enabled* decides when the layer installs:
 { "columns": { "ja": "kana" } }
 ```
 
+The import reads it too: with this config, the translation files it writes (`maps/dialogs.csv`, `locale/data.csv`) have a `ja` column with Studio's `kana` words. Without it, Studio's `kana` column is left out, since Godot knows no language by that code.
+
 ## The layer in code
 
 `Wildgrass.module(&"studio")` is the module; its `service` is the `WgStudioService`, null when the module did not start.

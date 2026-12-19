@@ -498,6 +498,23 @@ words are converted, not keyed.
 
 Tests: `tests/studio/messages_test.gd::test_a_message_naming_a_dialog_line_is_a_key_its_words_in_each_language`
 
+### STU-199 The import writes a column the `studio` config maps as that locale's words
+
+The game's `studio` config (`columns`, `{"ja": "kana"}`) is read by the
+import too: Studio's `kana` column, no code Godot knows, becomes the `ja`
+language of the translation files the import writes, its lines read there.
+Why: Studio names Japanese `kana`; without the map, the import left the
+language out while the game's labels had it.
+
+- **Given** no `studio` config, **when** the import reads the dialog
+  files, **then** the `kana` column is left out; **given**
+  `{"ja": "kana"}`, **then** the languages are en, fr and ja, a
+  key's words have their `ja` text, and a line in `ja` is the `kana` cell;
+  a column named in any case; a locale mapped to no column of the file
+  takes the fallback language's words.
+
+Tests: `tests/studio/messages_test.gd::test_a_column_the_studio_config_maps_is_that_locale_s_words`
+
 ### STU-034 A dialog file is read as the game reads it, its index first and empty lines kept
 
 - **Given** "Index,EN,fr" with an empty English cell, **when** read in

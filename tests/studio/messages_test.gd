@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # a colour picture written by the tests.
 
 const Sandbox := preload("res://tests/support/sandbox.gd")
+const DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
 const StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const Events := preload("res://tests/studio/events_test.gd")
@@ -81,6 +82,26 @@ func test_a_message_naming_a_dialog_line_is_a_key_its_words_in_each_language() -
 	assert_str(_messages.line(5, 0, "es")).is_equal("Hello")
 	# Written in the event itself: converted, no key.
 	assert_str(_messages.text_of("Plain [words].")).is_equal("Plain [lb]words].")
+
+
+func test_a_column_the_studio_config_maps_is_that_locale_s_words() -> void:
+	# Without the game's config, `kana` is no language Godot knows: left out.
+	assert_dict(_messages.columns).is_empty()
+	_sandbox.set_setting("wildgrass/paths/config", _sandbox.root + "config/")
+	_sandbox.write("config/studio.json", '{"columns": {"ja": "kana"}}')
+	_sandbox.write("Data/Text/Dialogs/100011.csv", "en,fr,kana\nYes,Oui,はい\n")
+	var mapped := StudioMessages.new(_sandbox.root + "Data")
+	assert_dict(mapped.columns).is_equal({"ja": "kana"})
+	assert_array(mapped.languages()).is_equal(["en", "fr", "ja"])
+	mapped.text_of("3, 0")
+	assert_str(mapped.translations["dialogs.3.0"]["ja"]).is_equal("x")
+	assert_str(mapped.line(3, 2, "ja")).is_equal("x")
+	# A locale mapped to no column of the file: the fallback language's.
+	# Studio's headers are read lower case, a config's column in any case.
+	assert_str(DialogFiles.locale_of("kana", {"ja": "Kana"})).is_equal("ja")
+	assert_str(DialogFiles.locale_of("ko", {"ja": "kana"})).is_equal("ko")
+	mapped.columns = {"ja": "kanji"}
+	assert_str(mapped.line(3, 2, "ja")).is_equal("Line one\nline two")
 
 
 func test_a_dialog_file_is_read_as_the_game_reads_it_index_first_empty_lines_kept() -> void:
