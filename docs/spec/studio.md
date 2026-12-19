@@ -2182,7 +2182,7 @@ the quick and grouped ways even with nothing selected, where its B does
 nothing; the engine's B leaves there (feature 37's decisions), so the bar
 says Quit.
 
-### STU-202 Up or down held on a question's choices goes again every 0.15 s, a press while resting or waiting quiet
+### STU-203 Up or down held on a question's choices goes again every 0.15 s, a press while resting or waiting quiet
 
 As the reference's choices, on the PC, the bag and the party alike (their
 frame): held, the key moves at once, then each 0.15 s (SSC-029's rest
