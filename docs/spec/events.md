@@ -344,7 +344,7 @@ follows event ID; a runner's partner named so walks his round behind him.
 Tests: `tests/events/event_followers_test.gd::test_an_event_follows_the_event_of_its_map_it_names_a_step_behind_it`,
 `tests/events/event_followers_test.gd::test_an_event_erased_or_following_one_erased_follows_no_one`,
 `tests/events/event_followers_test.gd::test_an_event_following_itself_keeps_the_one_that_follows_it`,
-`tests/studio/events_test.gd::test_an_event_named_with_follow_follows_that_event_of_its_map`
+`tests/studio/event_name_tags_test.gd::test_an_event_named_with_follow_follows_that_event_of_its_map`
 
 ### EVT-023 A command the engine has no class for is told once and the list goes on
 

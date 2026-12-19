@@ -169,6 +169,11 @@ const BUTTONS: Dictionary[int, StringName] = {
 const INVISIBLE := "invisible_"
 ## The name of an invisible event, as the reference's tag.
 const INVISIBLE_NAME := "OBJ_INVISIBLE"
+## An event that swims (`swims`): on water only, as the reference's
+## surfing events.
+const SURFING := "surf_"
+## An event that never slides (`slides` off): not on ice, rapids or slopes.
+const NO_SLIDE := "[noslide=on]"
 ## An event that pushes no particle of the ground as it moves, nor dust; one
 ## shown by no sprite neither.
 const PARTICLE_OFF := "[particle=off]"
@@ -541,6 +546,8 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	for page: Dictionary in given:
 		pages.append(build_page(page, given[0] if name.contains(SAME_SHEET) else {}))
 	node.pages = pages
+	node.swims = name.contains(SURFING)
+	node.slides = not name.contains(NO_SLIDE)
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	# Its sprite's rest: the walker keeps it as it moves and jumps.
