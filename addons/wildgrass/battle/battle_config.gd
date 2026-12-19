@@ -398,10 +398,10 @@ const _SKY_REACHING: Array[String] = [
 	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1"
 }
 ## The moves that deal twice their damage to a Pokémon out of reach by
-## one of these, as the main games: Earthquake underground, Gust and
-## Twister in the air, Surf and Whirlpool underwater.
+## one of these, as the main games: Earthquake and Magnitude
+## underground, Gust and Twister in the air, Surf and Whirlpool underwater.
 @export var out_of_reach_doubled: Dictionary[String, Array] = {
-	"dig": ["earthquake"],
+	"dig": ["earthquake", "magnitude"],
 	"fly": ["gust", "twister"],
 	"bounce": ["gust", "twister"],
 	"dive": ["surf", "whirlpool"],
