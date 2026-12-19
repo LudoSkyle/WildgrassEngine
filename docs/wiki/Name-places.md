@@ -32,6 +32,7 @@ The folders are the project settings *wildgrass/paths/zones* and *wildgrass/path
    - `shows_banner`: on. Off: arriving shows no banner, though the place keeps its name.
    - `world_maps`: the world maps it is drawn on, `kanto` first; `position`: the player's cell on them while in it, (-1, -1) for the zone's first cell;
    - `maps`: the maps it covers, and `encounters`: its encounter tables' ids, for where a species lives (below);
+   - `fly_point`: where Fly lands once the zone is visited, `{"map": &"town", "cell": Vector2i(12, 8)}`; empty: Fly cannot go there ([Show the party and summary](Show-the-party-and-summary)). A Studio zone's `warp` becomes it, on its first map;
    - `weather`: empty. A weather's id (`rain`) puts it on as the player enters the zone, at full power, and it stays after; `none` takes the weather off ([Add weather](Add-weather)). A Studio zone's forced weather becomes it.
 2. **Put the maps in it.** On the root of `town.tscn` and of each of its houses, set `zone` to `bell_town`.
 3. **Try it.** Walk from Route 1 (zone `route_1`) into town: the banner slides in over `slide_seconds`, stays `stay_seconds`, slides up. A new name while it shows slides it in again.
@@ -116,6 +117,7 @@ A world map is a `WgWorldMap` resource: a region's picture cut into cells of 8 �
 | `set_world_map_position(cell, id)`, `reset_world_map_position()` | puts the player at a cell, on world map `id` or its zone's, until the next warp; gives the zone's back |
 | `add_world_map_marker(icon, id, cell, origin_x, origin_y)`, `remove_world_map_marker(icon, id, cell)`, `world_map_markers(id)` | a script's pictures on a world map: `center` on the cell's centre, `base` on its edge |
 | `habitat(species, id)` | the cells where `species` lives on world map `id` |
+| `fly_cells(id)`, `can_fly_to(zone)` | the cells of world map `id` Fly may go to (zones visited with a `fly_point`); whether Fly may go to that zone |
 | `roamer_cells(roamer, id)` | the cells of world map `id` where a roaming Pokémon stands; nothing marked spotted |
 | `best_world_map(species)` | the world map most of its zones are on; with none, the player's |
 
@@ -127,6 +129,7 @@ The screen `world_map` (a `WgWorldMapScreen`, *wildgrass/screens/world_map*) sho
 
 - **`habitat`**, opened by a Pokédex entry's `habitat` key ([Set up the Pokédex](Set-up-the-Pokedex)): the world map the species lives on best, its cells shown, the entry's form and gender passed on; "Unknown Zone" with none there.
 - **`view`**, the town map: the player's world map, or the one argument `world_map` names (`{"mode": &"view", "world_map": &"worldmap_1"}`). Opening it marks every roaming Pokémon spotted; each one's zone shows, its icon on one of the zone's cells drawn at random, and a script's markers too.
+- **`fly`**, opened by Fly: the cells of the zones visited with a `fly_point`, in `fly_color`. Confirm on one closes the screen, that zone in `flown_to`; elsewhere, nothing. Cancel leaves `flown_to` null.
 
 The directions move the cursor a cell, naming the zone under it (`...` on none); `zoom_action` halves the map; `next_map_action` goes to the next world map visited. Cancel closes. On the town map, no key makes a sound.
 
@@ -136,6 +139,7 @@ The directions move the cursor a cell, naming the zone under it (`...` on none);
 | `zoom_action`, `next_map_action` | input actions; empty: the key does nothing | `ui_focus_next`, `ui_focus_prev` |
 | `zoomed_out` | the map's scale zoomed out | `0.5` |
 | `cells_color` | the colour of the cells shown | red |
+| `fly_color` | the colour of the cells Fly may go to | purple |
 | `markers_folder` | where a marker's picture `<icon>.png` is, in the game's pictures | `interface/worldmap/icons/` |
 | `unknown_text`, `next_map_text`, `zoom_text` | `wg.world_map.unknown_zone`, `wg.world_map.next_map`, `wg.world_map.zoom` | |
 

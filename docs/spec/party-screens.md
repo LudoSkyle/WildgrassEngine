@@ -209,6 +209,28 @@ Tests: `tests/party/field_moves_test.gd::test_defog_without_fog_has_no_effect_an
 Why: the reference has no Defog on the map (Studio's common event 32 is
 empty); this is the main games' (Diamond, Pearl, Platinum).
 
+### PTY-072 Fly opens the fly world map out of doors and flies to the zone chosen, facing down
+
+Fly's use (`fly`) is refused ("It won't have any effect.") unless the map
+shown is outside and may be warped out of (`warp_out`). Used, the screen
+and the menu close and the world map opens in mode `fly` (MVE-134); a
+zone chosen, the field move bar shows and the player lands on its fly
+point facing down, or the `fly_event` takes the flight (MAP-063);
+cancelled, the player stays.
+
+- **Given** the player in a cave, **then** Fly is refused; in the town,
+  allowed; in the town with no warp out, refused.
+- **Given** the route visited, **when** Fly is used and the route chosen,
+  **then** the player stands on its point (1, 1) facing down.
+- **Given** the fly map cancelled, **then** the player stays.
+
+Tests: `tests/maps/fly_test.gd::test_fly_is_refused_where_one_may_not_fly_out`,
+`tests/maps/fly_test.gd::test_fly_opens_the_map_and_flies_to_the_zone_chosen_facing_down`,
+`tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`
+
+Why: the reference reads Fly's own process before its map use; Studio's
+map use 22 is the Old Rod's event, never run.
+
 ### PTY-012 Move swaps two Pokémon; on itself, nothing; cancel lets go
 
 "Move to where?" once one is picked; the `move` key starts at "Move which

@@ -93,6 +93,7 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 |---|---|---|
 | `share_hp` | `milk_drink`, `soft_boiled` | asks "Choose a Pokémon." on the screen; another one alive and hurt gets a fifth of the user's HP, the user losing it; refused when the user would give its last HP |
 | `sweet_scent` | `sweet_scent` | closes the screen and the menu; with no weather, a wild Pokémon of the ground the player stands on comes out (`wg.field_moves.nothing_here` where none lives, `wg.field_moves.scent_faded` under a weather) |
+| `fly` | `fly` | refused unless the map shown is `outside` and `warp_out`; closes, opens the world map in mode `fly` ([Name places](Name-places)); a zone chosen, shows the field move bar and takes the player to its `fly_point`, facing down, or runs the `map` config's `fly_event` with the point's map number, x and y in its three `fly_values` ([Add a map](Add-a-map)); cancelled, nothing |
 | `defog` | `defog` | offered always, refused unless the weather shown is in `defog_weathers` (`fog`); closes, shows the field move bar, says `wg.battle.used`, and the weather shows `none` until the player leaves the map |
 
 A use refused says "It won't have any effect." and the screen stays. A use on the map runs once the screens are shut, the player held as by a common event (`Wildgrass.events.commons.start_call(callable)`, through `WgEventCall`). Give a move a use of your own, which wins over the config's:

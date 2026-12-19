@@ -17,7 +17,8 @@ extends RefCounted
 const SHARE_HP := &"share_hp"
 const SWEET_SCENT := &"sweet_scent"
 const DEFOG := &"defog"
-const BUILT_IN: Array[StringName] = [SHARE_HP, SWEET_SCENT, DEFOG]
+const FLY := &"fly"
+const BUILT_IN: Array[StringName] = [SHARE_HP, SWEET_SCENT, DEFOG, FLY]
 
 ## Said by Sweet Scent where no wild Pokémon comes out, and where the
 ## weather spoils it; by a used move (Defog).
@@ -36,6 +37,9 @@ var weather: WgWeatherService
 var maps: WgMapsService
 var screens: WgScreensService
 var moves: WgMovesService
+var story: WgStoryService
+var events: WgEventsService
+var config: WgConfigService
 
 var _added: Dictionary[StringName, Dictionary] = {}
 
@@ -63,6 +67,8 @@ func use_of(move: StringName) -> Dictionary:
 			return {"callable": sweet_scent, "on_map": true, "test": Callable()}
 		DEFOG:
 			return {"callable": defog, "on_map": true, "test": can_defog}
+		FLY:
+			return {"callable": fly, "on_map": true, "test": can_fly}
 	return {}
 
 
@@ -131,3 +137,44 @@ func defog(pokemon: WgPokemon) -> void:
 	}
 	await dialogue.say(used_text, {"values": values})
 	weather.clear_on_map()
+
+
+## Fly's test, as the reference's: the map shown lets one fly out of it
+## (outside, warps out allowed).
+func can_fly(_pokemon: WgPokemon) -> bool:
+	var map: WgMap = maps.current if maps != null else null
+	return map != null and map.outside and map.warp_out
+
+
+## Fly, as the reference's: the world map in mode `fly`, opened on the map;
+## a zone chosen, there (`fly_to()`); cancelled, back on the map.
+func fly(pokemon: WgPokemon) -> void:
+	var shown := screens.open(&"world_map", {"mode": &"fly"}) as WgWorldMapScreen
+	if shown == null:
+		return
+	if not shown.is_closed():
+		await shown.closed
+	var zone := shown.flown_to
+	if zone != null:
+		await fly_to(zone, pokemon)
+
+
+## Flies to `zone`'s fly point: the `map` config's `fly_event`, its
+## `fly_values` holding the map's number, x and y, as the reference's; else
+## the field move bar (with `pokemon`) and a warp facing down.
+func fly_to(zone: WgZone, pokemon: WgPokemon = null) -> void:
+	var map_id := StringName(str(zone.fly_point.get("map", "")))
+	var cell: Vector2i = zone.fly_point.get("cell", Vector2i.ZERO)
+	var rules := config.get_config(&"map") as WgMapConfig
+	if rules.fly_event > 0 and events != null:
+		var number: Variant = rules.numbers.find_key(map_id)
+		var values: Array = [number if number != null else 0, cell.x, cell.y]
+		for index in mini(rules.fly_values.size(), values.size()):
+			story.set_value(StringName(rules.fly_values[index]), values[index])
+		events.start_common(rules.fly_event)
+		return
+	if pokemon != null and screens != null:
+		var bar := screens.open(&"field_move", {"pokemon": pokemon})
+		if bar != null and not bar.is_closed():
+			await bar.closed
+	await maps.transfer(map_id, cell, Vector2i.DOWN)
