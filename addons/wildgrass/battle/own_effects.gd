@@ -106,6 +106,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"schooling": preload("res://addons/wildgrass/battle/abilities/schooling.gd"),
 	&"immunity": _StatusImmunity,
 	&"insomnia": _StatusImmunity,
+	&"comatose": preload("res://addons/wildgrass/battle/abilities/comatose.gd"),
 	&"vital_spirit": _StatusImmunity,
 	&"hyper_cutter": _KeenEye,
 	&"huge_power": _StatBoost,

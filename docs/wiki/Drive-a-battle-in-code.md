@@ -156,7 +156,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `kind` | When |
 |---|---|
 | `message` | words to show (`what` `held`: they wait for Confirm) |
-| `send_out`, `recall` | a Pokémon comes out (`values` its `position`), is called back |
+| `send_out`, `recall` | a Pokémon comes out (`values` its `position` and its `hp` as it comes), is called back |
 | `hp`, `faint` | HP changes, a Pokémon faints |
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
 | `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
@@ -245,7 +245,7 @@ func show_lead(battle: WgBattle) -> void:
 	bar.show_battler(battle.active(0))
 ```
 
-`show_hp(value)` and `show_experience(value)` move the gauges; `refresh()` writes it all again. `WgBattleBar.gauge_width(hp, max_hp)` and `gauge_state(share)` (0 red, 1 yellow, 2 green) give the gauge's look.
+`show_battler(battler, hp)` shows it at `hp` HP instead (a turn played after the logic: the HP its `send_out` event gives). `show_hp(value)` and `show_experience(value)` move the gauges; `refresh()` writes it all again. `WgBattleBar.gauge_width(hp, max_hp)` and `gauge_state(share)` (0 red, 1 yellow, 2 green) give the gauge's look.
 
 ## See also
 

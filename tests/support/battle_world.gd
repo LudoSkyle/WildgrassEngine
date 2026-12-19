@@ -240,7 +240,7 @@ func _init(parent: Node, map_config := {}) -> void:
 		{"effect": &"splash", "accuracy": 0, "target": &"user"}
 	)
 	_move(&"zap_cannon", &"electric", WgMove.Category.SPECIAL, 40, {"effect": &"zap"})
-	_move(&"snore", &"normal", WgMove.Category.SPECIAL, 50)
+	_move(&"snore", &"normal", WgMove.Category.SPECIAL, 50, {"effect": &"snore"})
 	_move(&"double_slap", &"normal", WgMove.Category.PHYSICAL, 15, {"effect": &"multi_hit"})
 	_move(&"bullet_seed", &"grass", WgMove.Category.PHYSICAL, 25, {"effect": &"multi_hit"})
 	_move(&"double_kick", &"normal", WgMove.Category.PHYSICAL, 30, {"effect": &"2hits"})
@@ -266,6 +266,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_drawn_moves()
 	_item_type_moves()
 	_stat_and_type_quirk_moves()
+	_gated_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -439,6 +440,20 @@ func _stat_and_type_quirk_moves() -> void:
 	var asleep := [{"status": &"sleep", "chance": 10}]
 	var song := {"effect": &"relic_song", "effect_chance": 10, "statuses": asleep}
 	_move(&"relic_song", &"normal", special, 75, song.merged({"flags": [&"sound"]}))
+
+
+## Moves that fail before their blow on a test (design 41, batch 10), as
+## Studio's.
+func _gated_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	_move(&"sucker_punch", &"dark", physical, 70, {"effect": &"sucker_punch", "priority": 1})
+	var spread := {"effect": &"synchronoise", "target": &"adjacent_all_pokemon"}
+	_move(&"synchronoise", &"psychic", special, 120, spread)
+	var flinch := [{"status": &"flinch", "chance": 100}]
+	var first := {"effect": &"fake_out", "priority": 3, "effect_chance": 100, "statuses": flinch}
+	_move(&"fake_out", &"normal", physical, 40, first)
+	_move(&"burn_up", &"fire", special, 130, {"effect": &"burn_up"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

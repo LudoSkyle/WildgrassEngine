@@ -4,7 +4,7 @@
 ## the ability's banner first, on a target with Sweet Veil, its own or an
 ## ally's. It fails to affect, "But it failed to affect {pokemon}!"
 ## (59:2048), a target with a status, drowsy already, behind a doll (the
-## substitute's test), with Insomnia or Vital Spirit, or with Leaf Guard in
+## substitute's test), with Insomnia, Vital Spirit or Comatose, or with Leaf Guard in
 ## the sun. Electric and Misty Terrain keep it off (`terrain.gd`). The
 ## Sweet Veil on its target's side, as the main games; the reference's
 ## looks at its user's foes. Safeguard on its target's side: "But it
@@ -17,7 +17,7 @@ extends WgMoveProcedure
 const _Drowsiness := preload("res://addons/wildgrass/battle/effects/drowsiness.gd")
 
 ## The abilities that keep it off their holder.
-const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit"]
+const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"comatose"]
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:

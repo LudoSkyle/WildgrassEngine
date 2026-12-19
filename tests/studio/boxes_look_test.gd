@@ -290,27 +290,22 @@ func test_the_key_bar_says_what_the_keys_do_there() -> void:
 	assert_that((screen.get_node("BattleKey1") as Control).position).is_equal(Vector2(301, 38))
 
 
-func test_impossible_choices_are_greyed_and_confirm_on_one_buzzes() -> void:
-	var sounds := _world.sounds()
+func test_impossible_choices_are_left_out_as_the_bag_s_and_the_party_s() -> void:
 	_world.fill_party([&"eevee", &"pichu"])
 	var screen := _open()
 	_press(screen, "ui_right", 6)
 	assert_str(_world.where(screen)).is_equal("party 0")
 	_press(screen, "ui_accept")
 	assert_int(screen.choice).is_equal(0)
-	# Move, Give, Take (no item), Release (a party's): the last two greyed.
-	assert_str((screen.get_node("Choices/Choice2") as Label).text).is_equal("Take")
-	assert_that(_choice_color(screen, 2)).is_equal(_palette(7))
-	assert_that(_choice_color(screen, 3)).is_equal(_palette(7))
+	# Move, Give; no Take (no item), no Release (a party's).
+	var shown: Array[String] = []
+	for each: Node in screen.get_node("Choices").get_children():
+		if each is Label and (each as Label).visible:
+			shown.append((each as Label).text)
+	assert_array(shown).is_equal(["Move", "Give"])
 	assert_that(_choice_color(screen, 1)).is_equal(_palette(0))
 	assert_array(_keys(screen)).is_equal(["", "", "", ": Cancel"])
 	_waited(screen)
-	for _move in 2:
-		_world.press("ui_down")
-		_waited(screen, true)
-	_world.press("ui_accept")
-	assert_int(screen.choice).is_equal(2)
-	assert_array(sounds.played).contains([&"buzzer"])
 	_world.press("ui_cancel")
 	await _world.settle()
 	assert_int(screen.choice).is_equal(-1)

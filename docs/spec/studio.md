@@ -1249,24 +1249,31 @@ Tests: `tests/studio/surfing_words_test.gd::test_the_player_enters_surfing_onto_
 `tests/studio/surfing_words_test.gd::test_a_step_forward_goes_the_way_the_character_faces`,
 `tests/studio/surfing_words_test.gd::test_studio_s_landing_event_brings_the_player_ashore_on_foot`
 
-### STU-082 The Pokémon using a move on the map is the one chosen in the party menu, else the first knowing it
+### STU-082 The Pokémon using a move on the map is the one chosen in the party menu if it knows the move, else the first knowing it
 
 `pokemon_party.has_skill(move)` holds if a party member, not an egg, knows
 the move; with `true`, it is the first one's index, false if none.
-`pokemon_index` gives variable 43 unless below 0 or never set, else that
-index; -1 if none, and a method other than `has_skill` is reported.
+`pokemon_index(:has_skill, move)` gives variable 43 if that Pokémon is in
+the party, not an egg, and knows the move, else that index; -1 if none.
+Another method gives variable 43 unless below 0 or never set, else -1,
+reported.
 
 - **Given** the second Pokémon knowing Surf and variable 43 at -1,
   **when** `pokemon_index(:has_skill, :surf)`, **then** 1; with variable
-  43 at 0, 0; for Fly, -1.
-- **Given** an egg knowing Surf first and variable 43 never set, **then**
-  the index is the first Pokémon after it knowing Surf.
+  43 at 0, the first not knowing Surf, still 1; for Fly, -1.
+- **Given** both knowing Surf, **then** variable 43 at 1 gives 1, and at 6,
+  past the party's end, 0.
+- **Given** an egg knowing Surf first and variable 43 never set, or at 0
+  (the egg), **then** the index is the first Pokémon after it knowing Surf.
 
-Tests: `tests/studio/surfing_words_test.gd::test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen`,
+Tests: `tests/studio/surfing_words_test.gd::test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen_knowing_it`,
 `tests/studio/surfing_words_test.gd::test_an_egg_knowing_the_move_is_left_out_and_no_pokemon_is_chosen_before_the_menu`
 
 Why: the reference counts an egg, which could then surf, and reads
 variable 43 never set as 0, the first Pokémon, knowing the move or not.
+It also keeps variable 43 from any earlier choice in the party menu: after
+a tutor taught Whirlpool to a Pokémon chosen there, walking into water had
+that Pokémon surf without knowing Surf.
 
 ### STU-083 A Pokémon's name is said in messages; the field move bar shows it, the script waiting
 
@@ -2122,23 +2129,28 @@ Tests: `tests/studio/boxes_look_test.gd::test_the_hand_glides_bobs_and_takes_its
 
 Why: the reference takes no key until its composition is done.
 
-### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices greyed
+### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices left out
 
 Select, Details, Quit; on the box's name Options, Previous, Next; in the
 battle view (one at a time) Select, Previous, Next on L and R; quick with
 a Pokémon lifted, Swap; grouped, Move on X; Clear on B while something is
 lifted or marked. While choosing, Cancel alone. A question is asked on the
 bottom line (none when lifting the quick way), its choices by the bottom
-right; the impossible ones greyed (PCS-041): confirmed, the buzzer and the
-question stays. Yes or no is asked No first, cancel saying no.
+right; the impossible ones left out, as the bag's and the party's
+(PCS-009). Yes or no is asked No first, cancel saying no.
 
 - **Given** a party's Pokémon holding nothing, **when** confirm is
-  pressed, **then** Take and Release are greyed, the key bar says Cancel
-  alone; Take confirmed, the buzzer.
+  pressed, **then** Move and Give alone are asked, the key bar says
+  Cancel alone.
 - **Given** an empty box, **when** Remove box is chosen, **then** "No",
   "Yes" are asked by the bottom right.
 
-Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_greyed_and_confirm_on_one_buzzes`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_left_out_as_the_bag_s_and_the_party_s`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+
+Why: the reference greys a choice that can't be taken (`disable_detect`)
+and buzzes when it is confirmed, in its PC as in its bag and party; Studio's
+PC leaves it out, as the engine's bag and party already do, so the three
+menus agree. Chosen by Ludovic, 2026-12-19.
 
 Why: the reference's key bar (file 9007's 14 to 23) says Clear on B in
 the quick and grouped ways even with nothing selected, where its B does

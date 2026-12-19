@@ -22,17 +22,21 @@ var input: _Input:
 ## (variable 43) unless below 0, else the index `method` of the party's words
 ## gives: `has_skill`, the first one knowing the move `argument`. -1 if none.
 ## Variable 43 never set is none chosen (the reference's reads 0: the first).
+## For `has_skill`, the one chosen counts only if it knows the move: the
+## reference's keeps any earlier choice (a move taught by a tutor), and a
+## Pokémon not knowing Surf surfed.
 func pokemon_index(method: StringName, argument: Variant = null, _index: Variant = true) -> int:
 	var chosen := int(value(CHOSEN)) if _story().has_value(CHOSEN) else -1
+	if method == &"has_skill":
+		var words := _Party.new(party, null, _events().moves)
+		if words.knows(chosen, argument):
+			return chosen
+		var found: Variant = words.has_skill(argument, true)
+		return int(found) if found is int else -1
 	if chosen >= 0:
 		return chosen
-	var found: Variant = false
-	match method:
-		&"has_skill":
-			found = _Party.new(party, null, _events().moves).has_skill(argument, true)
-		_:
-			_unsupported("pokemon_index with %s" % method)
-	return int(found) if found is int else -1
+	_unsupported("pokemon_index with %s" % method)
+	return -1
 
 
 ## The reference's `hm_bar_animation_on_map`: the field move bar (screen
