@@ -204,6 +204,24 @@ it. A dialogue closed meanwhile closes the reveal too.
 Tests: `tests/bag/give_take_test.gd::test_an_item_of_a_reveal_pocket_shows_while_written_then_goes_on_by_itself`,
 `tests/bag/give_take_test.gd::test_a_reveal_closes_with_its_dialogue`
 
+### BAG-061 The tag `[reveal=id]` shows an item without giving it
+
+The item shows on the `item_reveal` screen as a gift's does (BAG-015),
+from the moment the tag is written; the bag keeps what it holds. An item
+the game has not is logged, and the message goes on. A reveal may fade in
+and out (`fade_seconds`): it closes at once for its message, its picture
+fading out after, then goes.
+
+- **Given** a Potion, **when** "[reveal=potion]A potion." is written,
+  **then** the Potion shows and the bag still holds none.
+- **Given** no item "nothing", **when** "[reveal=nothing]Nothing." is
+  written, **then** "cannot reveal 'nothing': no such item" is logged.
+- **Given** a reveal fading in 0.2 s, **when** 0.1 s passes, **then** it
+  shows half; closed, it is closed at once and freed 0.2 s later.
+
+Tests: `tests/bag/give_take_test.gd::test_the_reveal_tag_shows_an_item_without_giving_it`,
+`tests/bag/give_take_test.gd::test_a_fading_reveal_fades_in_and_out_then_goes`
+
 ## Found on a map
 
 ### BAG-016 A visible item ball blocks its cell; an invisible one shows nothing and blocks nothing
