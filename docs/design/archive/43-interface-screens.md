@@ -54,3 +54,33 @@ from the game the look serves, approved from a mockup:
 (the node faded, the screen if empty). Closed, it finishes at once, so
 the screens and the message go on, and its picture fades out after,
 then it is freed.
+
+## The debug screen
+
+The debug tools (`WgDebugScreen`) opened in Godot's default look in a
+Studio game. The owner picked, from two mockups, the full Studio screen.
+
+Built: DBG-043, SSC-188.
+
+### The look
+
+- the drifting background of Studio's screens;
+- a 320 × 24 band across the top, `#383840`, the page's title at
+  (10, 4) in colour 9 of Studio's palette;
+- the lines in a window from (40, 34) to (280, 210), in the skin of the
+  message frame the player picked, else the look's first;
+- 16 pixels a line, ten at a time, the window following the cursor,
+  which goes round as before;
+- Studio's `cursor` skin beside the chosen line;
+- the keys at the bottom: confirm, cancel.
+
+`WgStudioDebugScreen` extends `WgDebugScreen`; its scene is
+`studio/look/studio_debug_screen.tscn`, pointed by `wildgrass/screens/debug`.
+The species view stays as it is.
+
+### A hook in the engine's screen
+
+`WgDebugScreen.refresh()` made its buttons inline. It now calls
+`_draw_lines()`, which a game's screen overrides to draw its own lines:
+Studio's are labels. `_buttons` holds any control; `labels()` reads each
+button's or label's text, and `_show_cursor()` presses only the buttons.
