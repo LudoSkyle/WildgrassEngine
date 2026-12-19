@@ -1520,8 +1520,8 @@ Tests: `tests/battle/perish_song_test.gd::test_it_fails_if_its_user_or_another_h
 
 As the reference: "{pokemon} took aim at {target}!", its user then aiming
 at that target till the end of the next turn (MOV-188). On a target its
-user aims at already, "It doesn't affect…", the aim kept as it was; no
-other immunity (a Prankster's reaches a Dark type).
+user aims at already, "It doesn't affect…", the aim kept as it was; nor,
+as any status move, a Dark type when its user has Prankster.
 Gone when its user leaves; passed by Baton Pass to the one coming, at the
 same target, a turn more than it had left, as the reference's (MOV-172).
 Its words go by both Pokémon's sides: the player's Pokémon at its ally,
@@ -1535,7 +1535,7 @@ player's, or at its own ally.
 - **Given** the user aiming at the foe already, **when** it uses Lock-On
   again, **then** "It doesn't affect…", the same aim kept.
 - **Given** a user with Prankster and a Dark foe, **when** it uses
-  Lock-On, **then** it takes aim, as the reference's (no other immunity).
+  Lock-On, **then** "It doesn't affect…", no aim.
 - **Given** the user's last turn of aim, **when** it uses Baton Pass,
   **then** the one coming aims at the same foe through the next turn.
 
@@ -1543,14 +1543,18 @@ Tests: `tests/battle/lock_on_test.gd::test_it_takes_aim_then_its_moves_on_its_ta
 `tests/battle/lock_on_test.gd::test_mind_reader_takes_aim_too`,
 `tests/battle/lock_on_test.gd::test_its_words_by_both_pokemon_s_sides`,
 `tests/battle/lock_on_test.gd::test_on_a_target_it_aims_at_already_it_does_not_affect_it`,
-`tests/battle/lock_on_test.gd::test_a_prankster_s_reaches_a_dark_type`,
+`tests/battle/lock_on_test.gd::test_a_prankster_s_does_not_affect_a_dark_type`,
 `tests/battle/lock_on_test.gd::test_baton_pass_passes_it_a_turn_more`
 
 Why: Better than the reference: the reference picks its line by the
 target's side and then the user's alone, landing on wrong lines (a
 trainer's Pokémon aiming at the player's says Magnet Rise's "…levitated
 with electromagnetism!"); Studio's seven lines are laid out by both
-sides, as the reference reads two Pokémon's lines elsewhere.
+sides, as the reference reads two Pokémon's lines elsewhere. And a
+Prankster's does not affect a Dark type, as any status move: the
+reference's Lock-On replaces its whole immunity test, losing the
+Prankster rule it keeps for every other status move; Poképédia (Farceur)
+says a Dark type is immune to the status moves Prankster hastens.
 
 ### MOV-188 A move on the target its user aims at cannot miss
 

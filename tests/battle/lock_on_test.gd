@@ -149,12 +149,13 @@ func test_on_a_target_it_aims_at_already_it_does_not_affect_it() -> void:
 	)
 
 
-func test_a_prankster_s_reaches_a_dark_type() -> void:
+func test_a_prankster_s_does_not_affect_a_dark_type() -> void:
 	var own := _world.make(&"plainmon", [&"lock_on"], 50, {"ability": &"prankster"})
 	var battle := _battle([], 50, [own])
 	battle.active(1).types.assign([&"dark"])
-	_turn(battle)
-	assert_object((battle.active(0).effect(&"lock_on") as LockOn).target).is_same(battle.active(1))
+	var said := World.said(_turn(battle))
+	assert_array(said).contains(["wg.battle.no_effect.wild"])
+	assert_object(battle.active(0).effect(&"lock_on")).is_null()
 
 
 func test_a_one_hit_ko_move_cannot_miss_but_never_on_a_higher_level() -> void:

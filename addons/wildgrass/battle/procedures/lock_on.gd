@@ -1,12 +1,12 @@
 ## `lock_on` (design 39): Lock-On and Mind Reader, as the reference's: its
 ## user takes aim at its target (`effects/lock_on.gd`), "{pokemon} took
 ## aim at {target}!". It doesn't affect a target its user aims at already,
-## and only that one: a Prankster's reaches a Dark type, as the reference's.
+## nor, as any status move, a Dark type when its user has Prankster.
 extends WgMoveProcedure
 
 
-func is_immune(_battle: WgBattle, user: WgBattler, target: WgBattler, _move: WgMove) -> bool:
-	return aims(user, target)
+func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	return aims(user, target) or super(battle, user, target, move)
 
 
 func deal_effect(
