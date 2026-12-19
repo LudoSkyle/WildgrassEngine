@@ -81,6 +81,8 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | Hook | When | Returns |
 |---|---|---|
 | `on_switch_event(battle, who, with)` | `with` comes onto the field in place of `who` (the same at the start) | |
+| `on_weather_change(battle, felt, last)` | the weather felt changed: started, ended, cleared, Air Lock coming or going (extremely harsh sunlight felt as `sunny`, heavy rain as `rain`) | |
+| `on_pre_ability_change(battle, ability, target)` | the target's ability is about to change (Trace); asked of its effects (a primal weather ending) | |
 | `on_post_action_event(battle)` | after each action, and each entry on the field | |
 | `leaves_after_action(battle)` | U-turn landed: will its target leave once the action is over (Emergency Exit)? | true: U-turn's user stays |
 | `on_end_turn_event(battle)` | at the end of each turn | |
@@ -97,7 +99,8 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `on_move_type_change(battle, user, targets, move, type)` | after "used" (Liquid Voice) | the type |
 | `on_pre_accuracy_check(battle, user, targets, move)` | before immunities and accuracy (Protean) | |
 | `on_move_ability_immunity(battle, user, target, move)` | the target's ability keeps the move off (Levitate) | true |
-| `on_move_prevention_target(battle, user, target, move)` | the move is to reach the target (Protect) | true keeps it off |
+| `on_move_prevention_target(battle, user, target, move)` | the move is to reach the target (Protect, extremely harsh sunlight on a Water move) | true keeps it off |
+| `on_post_accuracy_check(battle, user, targets, move)` | the move reached its targets, before its damage (strong winds' words) | |
 | `chance_of_hit_multiplier(user, target, move)` | the accuracy (Compound Eyes, Sand Veil) | a factor |
 | `prevents_critical_hit(user, target, move)` | before the critical draw (Shell Armor) | true |
 | `critical_count_modifier(user, target, move)` | the critical stage (Focus Energy) | stages added |
@@ -111,7 +114,7 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `damage_from_move(battle, target, amount, user, move, said)` | the blow is dealt (Focus Sash, Sturdy) | the damage |
 | `on_post_damage(battle, target, lost, launcher, move)` | after a blow, target standing (Rocky Helmet) | |
 | `on_post_damage_death(battle, target, lost, launcher, move)` | after a blow that made it faint (Moxie) | |
-| `on_battler_fainted(battle, fainted)` | a Pokémon is fainting, its effects still on it; asked of every effect on the field (Sky Drop) | |
+| `on_battler_fainted(battle, fainted)` | a Pokémon is fainting, its effects still on it; asked of every battler's own effects on the field (Sky Drop), then, after its fainting words, of its ability (a primal weather ending) | |
 | `on_post_hurt(battle, target, lost)` | after damage that is no move's blow (the weather, a status, recoil, Spikes), target standing (Emergency Exit) | |
 | `on_post_substitute_damage(battle, target, taken, launcher, move)` | the launcher's effects only, after its blow a doll took (Life Orb); nothing else after a blow is asked | |
 | `on_pre_drain(battle, user, target, move)` | a drain (Big Root) | a factor |

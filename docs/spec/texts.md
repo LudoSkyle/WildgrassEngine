@@ -963,6 +963,18 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
 | `wg.battle.fog` | Fog crept up as thick as soup! (said only when a game starts it: the map's is on unsaid) | `100018:91` |
 | `wg.battle.fog.ended` | The fog lifted. (Defog) | `100018:96` |
+| `wg.battle.hardsun` | The sunlight turned extremely harsh! | `100018:271` |
+| `wg.battle.hardsun.ended` | The harsh sunlight faded. | `100018:272` |
+| `wg.battle.hardsun.refused` | The extremely harsh sunlight was not lessened at all! (a weather move under it) | `100018:278` |
+| `wg.battle.hardsun.evaporated` | The Water-type attack evaporated in the harsh sunlight! | `100018:276` |
+| `wg.battle.hardrain` | A heavy rain began to fall! | `100018:269` |
+| `wg.battle.hardrain.ended` | The heavy rain has lifted! | `100018:270` |
+| `wg.battle.hardrain.refused` | There is no relief from this heavy rain! (a weather move under it) | `100018:277` |
+| `wg.battle.hardrain.fizzled` | The Fire-type attack fizzled out in the heavy rain! | `100018:275` |
+| `wg.battle.strong_winds` | A mysterious air current is protecting Flying-type Pokémon! | `100018:273` |
+| `wg.battle.strong_winds.ended` | The mysterious air current has dissipated! | `100018:274` |
+| `wg.battle.strong_winds.refused` | The mysterious air current blows on regardless! (a weather move under it) | `100018:280` |
+| `wg.battle.strong_winds.weakened` | The mysterious air current weakened the attack! (a move super effective on a Flying type) | `100018:279` |
 | `wg.battle.perish_song` | All Pokémon that hear the song will faint in three turns! | `100018:125` |
 | `wg.battle.sandstorm.buffeted` | {pokemon} is buffeted by the sandstorm! | `100019:396` |
 | `wg.battle.hail.buffeted` | {pokemon} is buffeted by the hail! | `100019:399` |

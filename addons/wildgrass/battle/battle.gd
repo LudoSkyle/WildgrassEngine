@@ -114,6 +114,9 @@ var place_effects: Array[Array] = [[[], [], []], [[], [], []]]
 var field_effects: Array[WgBattleEffect] = []
 ## The weather (rain…); null: none.
 var weather: WgBattleEffect
+## The weather felt the effects were last told of (`tell_weather()` of
+## `battle_field.gd`).
+var weather_told: StringName = &""
 ## The terrain (Electric Terrain…); null: none.
 var terrain: WgBattleEffect
 ## The switches the action just played asked for, made right after it, as
@@ -811,6 +814,10 @@ func _faint(battler: WgBattler) -> void:
 	battler.hidden = false
 	events.append(WgBattleEvent.of(&"faint", battler))
 	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
+	var own := _BattleField.ability_of(self, battler)
+	if own != null:
+		own.on_battler_fainted(self, battler)
+	_BattleField.tell_weather(self)
 	_BattleTransform.revert(self, battler)
 	if _BattleTrainer.is_player_s(battler):
 		# Friendship lost, as the reference's: more to a foe far stronger.
