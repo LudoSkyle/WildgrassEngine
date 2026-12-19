@@ -261,6 +261,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_power_from_moves()
 	_blows_taken_moves()
 	_history_moves()
+	_in_a_row_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -384,6 +385,15 @@ func _history_moves() -> void:
 	_move(&"last_resort", &"normal", physical, 140, {"effect": &"last_resort"})
 	_move(&"fusion_flare", &"fire", WgMove.Category.SPECIAL, 100, {"effect": &"fusion_flare"})
 	_move(&"fusion_bolt", &"electric", physical, 100, {"effect": &"fusion_bolt"})
+
+
+## The moves whose power or stage comes from uses in a row (design 41,
+## batch 6).
+func _in_a_row_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"fury_cutter", &"bug", physical, 40, {"effect": &"fury_cutter"})
+	_move(&"echoed_voice", &"normal", WgMove.Category.SPECIAL, 40, {"effect": &"echo"})
+	_move(&"rage", &"normal", physical, 20, {"effect": &"rage"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

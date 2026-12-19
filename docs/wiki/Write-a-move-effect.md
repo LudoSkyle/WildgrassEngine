@@ -158,6 +158,9 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `stomping_tantrum` | ×2 power after the user's last use failed |
 | `last_resort` | fails till the user used each of its other moves |
 | `fusion_flare`, `fusion_bolt` | ×2 power right after the other this turn |
+| `fury_cutter` | power ×2 with each success in a row, 160 at most |
+| `echo` | Echoed Voice: +40 power for each turn in a row it was used, 200 at most |
+| `rage` | the user's Attack +1 on each blow it takes while its last success is Rage |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

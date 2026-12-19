@@ -44,7 +44,7 @@ it, and no second way is added.**
 | `usable()` | a public check on `WgMoveProcedure`, "But it failed!" before any reach (`_may_be_used` is private and list-driven today) | 5 | 10, 13, 14, 24, 29 |
 | A sure effect | `basic.gd` reads a `sure_effect` flag in `effect_working`: no draw, as the reference's sure-effect moves (Pay Day and Thief override it one by one today) | 11 | 12, 14 |
 | The blows taken | per battler, the HP it lost by turn, from whom and by which move, whether it fainted (`damage_taken`), written where `hurt()` lowers the HP; a doll's blow is not in it, as the reference's | 4 | 14, 16 |
-| History reads | on `WgBattler`: the last use failed (`last_failed()`), a move chosen and used this battle, a switch aside (`has_used()`, a move another called left out), as the reference's; the use just before in the turn is `attack_order` and `planned_move`; uses in a row come with batch 6 | 5 | 6, 18 |
+| History reads | on `WgBattler`: the last use failed (`last_failed()`), a move chosen and used this battle, a switch aside (`has_used()`, a move another called left out), as the reference's; the use just before in the turn is `attack_order` and `planned_move`; uses in a row are counters on effects, as the reference's (batch 6) | 5 | 6, 18 |
 | The action queue | `_play_actions()` plays a queue that can be changed: play next, play last, add, replace | 15 | 16, 19 |
 | Stage tests and writes | a silent "could this stage change?" (bounds, Contrary, Clear Body, Mist, the doll), and a direct write for swaps, copies and inversions that says its `stat` events | 23 | 24, 29, 36, 39, 40 |
 | Allies' abilities | `each_effects()` adds the allies' ability effects that reach allies (the reference's `affect_allies`); Sweet Veil and Aroma Veil move to it | 31 | 32, 36, 40, 41 |
@@ -183,6 +183,12 @@ Visible choices:
 - Rage: a missed Rage keeps it raging in the reference; the main games end
   it once another move is chosen.
 - Echoed Voice: a failed use may not count in the main games.
+
+Batch 6 is built (MOV-216 to MOV-218), as the reference but Echoed
+Voice's power with no echo on the field (40, as the main games: two
+wikis); no two wikis settle its other visible choices. The uses in a row are counters on
+effects, as the reference's: Fury Cutter's on its user, Echoed Voice's on
+the field, Rage's on its user.
 
 ### Batch 7: Psywave, Endeavor, Final Gambit, Trump Card, Magnitude, Triple Kick, Present
 

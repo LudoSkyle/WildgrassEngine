@@ -1118,6 +1118,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.aqua_ring.restored` | Aqua Ring restored {pokemon}'s HP! | `100019:604` |
 | `wg.battle.perish_song.count` | {pokemon}'s perish count fell to {count}! | `100019:863` |
 | `wg.battle.laser_focus` | {pokemon} is getting pumped! (Laser Focus) | `100019:1047` |
+| `wg.battle.rage` | {pokemon}'s rage is building! (Rage, hit) | `100019:532` |
 | `wg.battle.afflicted` | {pokemon} is afflicted by the curse! (Curse, each end of turn) | `100019:1077` |
 | `wg.battle.magnet_rise` | {pokemon} levitated with electromagnetism! (Magnet Rise) | `100019:658` |
 | `wg.battle.magnet_rise.ended` | {pokemon}’s electromagnetism wore off! (Magnet Rise ended) | `100019:661` |
