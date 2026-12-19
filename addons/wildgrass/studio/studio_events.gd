@@ -183,9 +183,6 @@ const SAME_SHEET := "$"
 const OFFSET_UNITS := 32.0
 
 ## A script's text naming a line of Studio's files: `"19, 168 …"`.
-## An event name's offsets (`OFFSET_UNITS`).
-static var _offset_x := RegEx.create_from_string("\\[offset_x=([0-9\\-]+)\\]")
-static var _offset_y := RegEx.create_from_string("\\[offset_y=([0-9\\-]+)\\]")
 ## Studio's scripts setting the player's look: `set_appearance_set('base')`.
 static var _appearance_set := RegEx.create_from_string(
 	"set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]"
@@ -200,6 +197,9 @@ static var _script_music := RegEx.create_from_string(
 static var _script_battleback := RegEx.create_from_string(
 	"\\bbattleback_name\\s*=\\s*['\"]([^'\"]+)['\"]"
 )
+## An event name's offsets (`OFFSET_UNITS`).
+static var _offset_x := RegEx.create_from_string("\\[offset_x=([0-9\\-]+)\\]")
+static var _offset_y := RegEx.create_from_string("\\[offset_y=([0-9\\-]+)\\]")
 
 ## Problems met: a map file unread.
 var problems: Array[String] = []
