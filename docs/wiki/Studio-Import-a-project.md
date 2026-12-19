@@ -146,7 +146,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `no_bike` | bool | tall grass, the swamp border, the deep swamp |
 | `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
-| `stairs` | Vector2i | the side stairs: left (417) and right (420) |
+| `stairs` | Vector2i | the side stairs, left (417) and right (420); the stairs down (418) and up (419). A step on them goes a speed lower from speed 2 up (`stairs_factor` 0.5, `stairs_slowest` 0.9375) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `rail` | Vector2i | the Acro Bike's rails: `(0, 1)` up and down, `(1, 0)` left and right |

@@ -106,8 +106,8 @@ Side stairs are cells whose tile data `stairs` is the way they go up, left
 or right. A step that way onto them goes up a row too, a diagonal step
 (MVE-009), refused with no bump when the cell it would reach is not stairs
 going that way; a step the other way off them goes down a row. Steps up
-and down, and onto stairs from their upper side, are plain. Every walker,
-as the reference's.
+and down, onto stairs from their upper side, and on stairs going up or
+down (`stairs` up or down), are plain. Every walker, as the reference's.
 
 - **Given** stairs going up left in column 4, rows 2 to 6, **when** a
   walker on (5, 4) steps left, **then** it reaches (4, 3) facing left; on
@@ -120,7 +120,40 @@ as the reference's.
 Tests: `tests/walking/stairs_test.gd::test_a_step_sideways_onto_stairs_going_up_that_way_climbs_them`,
 `tests/walking/stairs_test.gd::test_stairs_going_on_nowhere_above_refuse_the_step_with_no_bump`,
 `tests/walking/stairs_test.gd::test_a_step_off_stairs_the_other_way_goes_down_them`,
-`tests/walking/stairs_test.gd::test_other_steps_on_and_off_stairs_go_their_own_way`
+`tests/walking/stairs_test.gd::test_other_steps_on_and_off_stairs_go_their_own_way`,
+`tests/walking/stairs_test.gd::test_a_step_up_or_down_stairs_going_up_is_plain`
+
+### MVE-132 A step on stairs goes at the movement config's share of its pace
+
+The `movement` config's `stairs_factor` is the share of its pace a step
+on stairs goes at; 1, the default, slows none. A pace at or under
+`stairs_slowest` is not slowed, nor a step into a swamp, whose pace is
+the swamp's. A step is on stairs, as the reference's, sideways (the left
+or right part of its way): onto stairs going up that way, or beside
+stairs going up the other way, climbing or coming down side stairs; up or
+down: onto stairs going up or down. Its legs keep their pace.
+
+- **Given** the default config, **when** a walker climbs side stairs,
+  **then** it goes at the walk pace.
+- **Given** `stairs_factor` 0.5 and `stairs_slowest` 1, **when** a walker
+  comes down side stairs, then climbs them, **then** each step goes at
+  half the walk pace; up them, and off them onto plain ground, at the
+  walk pace.
+- **Given** stairs going up, **when** a walker steps up or down onto
+  them, **then** at half the pace, running too; sideways onto them, or off
+  them, at its own; walking at pace 1, at 1.
+- **Given** a swamp below side stairs, **when** a walker comes down into
+  it, **then** at the swamp's pace.
+- **Given** a walker leading another up stairs going up, **when** it
+  steps, **then** both go at half the walk pace, the walker led slowed
+  once; **when** it steps off their top, the walker led onto them, **then**
+  both at the walk pace (SCR-018).
+
+Tests: `tests/walking/stairs_test.gd::test_a_step_on_stairs_goes_at_its_share_of_the_pace_unless_slow_already`,
+`tests/walking/stairs_test.gd::test_a_walker_led_keeps_to_its_leader_s_pace_on_stairs_or_not`
+
+Why: the reference's walker goes a speed lower there, which the Studio
+layer gives as half the pace from speed 2 up (SMP-041).
 
 ### MVE-010 A jump by any offset lands where the walker may stand, or does not start
 

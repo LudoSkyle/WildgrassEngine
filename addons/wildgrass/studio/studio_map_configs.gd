@@ -396,10 +396,10 @@ func write_berries(events: _StudioEvents, config_folder: String) -> String:
 
 
 ## Writes Studio's paces and cadence (`_Studio.MOVEMENT`) and its swamps'
-## (`_StudioTileData.SWAMP_MOVEMENT`) into the game's movement config
+## (`_StudioTileData.GROUND_MOVEMENT`) into the game's movement config
 ## (`movement.json`, its other fields kept). Returns its path, or "".
 func write_movement(config_folder: String) -> String:
-	var given: Dictionary = _Studio.MOVEMENT.merged(_StudioTileData.SWAMP_MOVEMENT)
+	var given: Dictionary = _Studio.MOVEMENT.merged(_StudioTileData.GROUND_MOVEMENT)
 	return _merge_config(config_folder, "movement.json", given, "the paces")
 
 

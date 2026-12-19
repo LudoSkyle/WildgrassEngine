@@ -548,9 +548,11 @@ func _moves_from(walker: WgWalker, here: Vector3i) -> Array[Array]:
 
 ## Has `follower` take a step each time `leader` does, as the reference's
 ## followers: toward the cell `leader` left (by the way `leader` faces), the
-## same way for a diagonal step, at `leader`'s pace; put on `leader`'s cell
-## when `leader` is. Any walker, the player too, whoever drives it. One
-## leads one; a walker led may lead another. Null `follower`: `let_go()`.
+## same way for a diagonal step, at `leader`'s pace, stairs slowing it no
+## more (in step, as the reference's follower never falls behind); put on
+## `leader`'s cell when `leader` is. Any walker, the player too, whoever
+## drives it. One leads one; a walker led may lead another. Null
+## `follower`: `let_go()`.
 func lead(leader: WgWalker, follower: WgWalker) -> void:
 	if leader == null:
 		return
@@ -696,7 +698,9 @@ func _follow(leader: WgWalker, follower: WgWalker) -> void:
 	var kept := follower.pace
 	if not leader.is_jumping and leader.step_pace > 0.0:
 		follower.pace = leader.step_pace
+	follower.led_step = true
 	follower.step(direction)
+	follower.led_step = false
 	follower.pace = kept
 
 
