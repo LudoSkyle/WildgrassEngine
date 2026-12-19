@@ -128,6 +128,9 @@ static func register(battles: WgBattlesService) -> void:
 		1
 	)
 	battles.register_ai_weighing(
+		&"fake_out", {"weigh": _fake_out, "effectiveness": true, "power": true, "always": false}, 2
+	)
+	battles.register_ai_weighing(
 		&"last_resort",
 		{"weigh": _last_resort, "effectiveness": true, "power": true, "always": false},
 		2
@@ -225,6 +228,14 @@ static func _last_resort(
 	if not battle.procedures.procedure_for(move).usable(battle, user, move):
 		return low_odd(battle)
 	return kind_weight(battle, move, user, target)
+
+
+## Fake Out: 1.5 on its user's first turn out, when it works (`usable()`
+## of its procedure), else low, as the reference's.
+static func _fake_out(battle: WgBattle, move: WgMove, user: WgBattler, _target: WgBattler) -> float:
+	if battle.procedures.procedure_for(move).usable(battle, user, move):
+		return 1.5
+	return low_odd(battle)
 
 
 ## Heal, Recover, Roost, Synthesis…: the HP its target lacks, twice; none

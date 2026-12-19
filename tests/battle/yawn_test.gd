@@ -78,7 +78,7 @@ func test_it_fails_to_affect_a_target_with_a_status_drowsy_or_behind_a_doll() ->
 
 
 func test_insomnia_vital_spirit_or_leaf_guard_in_the_sun_it_fails_to_affect() -> void:
-	for ability: StringName in [&"insomnia", &"vital_spirit", &"leaf_guard"]:
+	for ability: StringName in [&"insomnia", &"vital_spirit", &"leaf_guard", &"comatose"]:
 		var battle := _battle([_mon([&"yawn"])], [_mon([&"splash"], ability)])
 		battle.weather = Weather.new(&"sunny", 5)
 		var said := _turn(battle)

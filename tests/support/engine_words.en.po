@@ -3561,6 +3561,15 @@ msgstr "The wild {pokemon} transformed into the {type} type!"
 msgid "wg.battle.protean.foe"
 msgstr "The opposing {pokemon} transformed into the {type} type!"
 
+msgid "wg.battle.burned_out"
+msgstr "{pokemon} burned itself out!"
+
+msgid "wg.battle.burned_out.wild"
+msgstr "The wild {pokemon} burned itself out!"
+
+msgid "wg.battle.burned_out.foe"
+msgstr "The opposing {pokemon} burned itself out!"
+
 msgid "wg.battle.hurt_by_item"
 msgstr "{pokemon} is hurt by its {item}!"
 

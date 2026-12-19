@@ -225,9 +225,10 @@ func is_over() -> bool:
 
 
 ## True if `battler` counts as asleep for a move that reads it (Dream
-## Eater): asleep. Beside `SLEEPING_MOVES`, the one test such moves ask.
+## Eater, Snore, Wake-Up Slap): asleep, or of Comatose. Beside
+## `SLEEPING_MOVES`, the one test such moves ask.
 static func acts_asleep(battler: WgBattler) -> bool:
-	return battler.status == &"sleep"
+	return battler.status == &"sleep" or battler.ability == &"comatose"
 
 
 ## How many of each side stand on the field: 3 in a triple, 2 in a
