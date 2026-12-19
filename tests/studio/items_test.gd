@@ -377,6 +377,27 @@ func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condi
 		_world.story.clear_flag(on)
 
 
+func test_a_berry_s_natural_gift_type_and_power_are_kept_but_an_undefined_type() -> void:
+	for made: Array in [["oran_berry", 155, "poison"], ["roseli_berry", 686, "__undef__"]]:
+		_world.sandbox.write_json(
+			"Data/Studio/items/%s.json" % made[0],
+			{
+				"id": made[1],
+				"dbSymbol": made[0],
+				"socket": 4,
+				"klass": "Item",
+				"isBerry": true,
+				"berryData": {"naturalGiftType": made[2], "naturalGiftPower": 80}
+			}
+		)
+	var oran: Dictionary = _world.items.item(&"oran_berry").data["berry"]
+	assert_str(str(oran["natural_gift_type"])).is_equal("poison")
+	assert_int(int(oran["natural_gift_power"])).is_equal(80)
+	var roseli: Dictionary = _world.items.item(&"roseli_berry").data["berry"]
+	assert_bool(roseli.has("natural_gift_type")).is_false()
+	assert_int(int(roseli["natural_gift_power"])).is_equal(80)
+
+
 func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/items/oran_berry.json",

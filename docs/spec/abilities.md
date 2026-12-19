@@ -852,3 +852,32 @@ of a foe behind a doll. No foe opposite: nothing, and no new try.
 Tests: `tests/battle/transform_test.gd::test_imposter_copies_the_foe_opposite_as_it_comes_in_at_the_start`,
 `tests/battle/transform_test.gd::test_imposter_copies_the_foe_opposite_as_it_comes_even_behind_a_doll`,
 `tests/battle/transform_test.gd::test_imposter_with_no_foe_opposite_does_nothing`
+
+### ABL-075 Multitype and RKS System give the form of the held plate or memory as the battle starts
+
+Its holder takes its species' first form whose first type is the plate's
+(Multitype) or memory's (RKS System), else form 0, silently before it is
+seen; its Pokémon keeps its own form.
+
+- **Given** a holder of Multitype and the Flame Plate, **when** the battle
+  starts, **then** its Fire form.
+- **Given** a holder of Multitype with no plate, its Pokémon in a Water
+  form, **when** the battle starts, **then** form 0, Normal.
+
+Tests: `tests/battle/type_by_item_test.gd::test_multitype_and_rks_system_take_the_form_of_their_item_s_type_as_the_battle_starts`,
+`tests/battle/type_by_item_test.gd::test_multitype_takes_back_form_0_with_no_plate`
+
+Why: Better than the reference: it gives Arceus and Silvally the form of
+their item only as the game loads or a battle ends, so a plate given
+since shows the old form; the engine takes it as the battle starts, from
+the ability, as the main games (design 41).
+
+### ABL-076 A holder of Multitype or RKS System keeps its types
+
+As the reference: Trick-or-Treat and Forest's Curse don't affect it.
+
+- **Given** a foe of Multitype, **when** Trick-or-Treat is used on it,
+  **then** "It doesn't affect…" and its types stay.
+
+Tests: `tests/battle/type_by_item_test.gd::test_a_holder_of_multitype_or_rks_system_keeps_its_types`,
+`tests/battle/type_by_item_test.gd::test_silvally_keeps_its_electric_memory`

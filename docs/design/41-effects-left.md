@@ -234,6 +234,19 @@ Visible choices:
 - Techno Blast: the reference refuses it to all but Genesect (as Dark Void);
   the main games let a Sketch or Mimic user use it as Normal.
 
+Batch 8 is built (MOV-226 to MOV-229, ABL-075, ABL-076), as the reference
+but Multitype's and RKS System's form, taken as the battle starts from
+the ability (the reference sets it by species as the game loads or a
+battle ends). No two wikis settle its visible choices: Judgment,
+Multi-Attack and Natural Gift read the item held, Techno Blast the item
+that works and from Genesect alone, Natural Gift's berry is used up by
+its blow only. The tables are the `battle` config's `plate_types`,
+`memory_types` and `drive_types` (Studio's items carry no type); Natural
+Gift's type and power come from Studio's berries. Changing form is
+`battle_forms.gd`'s `change()`, which Schooling uses; the base of the
+forms by HP waits for its second user (batch 40). The memory slip is
+fixed.
+
 ### Batch 9: Foul Play, Photon Geyser, Flying Press, Fell Stinger, Flame Burst, Relic Song, Tri Attack
 
 Inputs to the damage, and extras after the hit: Foul Play uses the

@@ -535,6 +535,65 @@ Tests: `tests/battle/drawn_damage_test.gd::test_present_s_draw_gives_40_80_120_o
 `tests/battle/drawn_damage_test.gd::test_present_hurts_on_a_power_drawn_and_heals_none`,
 `tests/battle/drawn_damage_test.gd::test_present_heals_a_quarter_on_0_or_says_its_target_is_full_or_blocked`
 
+### MOV-226 Judgment takes its plate's type, Multi-Attack its memory's
+
+As the reference: the item held gives the type (the `battle` config's
+`plate_types`, `memory_types`); another item or none, Normal. The item
+held is read, so Klutz, Embargo and Magic Room don't change it; no effect
+changes that type (Liquid Voice). Multi-Attack keeps Studio's 90 power.
+
+- **Given** Judgment from a holder of the Flame Plate, **when** it hits a
+  Grass type, **then** "It's super effective!".
+- **Given** Judgment from a holder of a memory, **when** it is used,
+  **then** Normal.
+
+Tests: `tests/battle/type_by_item_test.gd::test_judgment_takes_its_plate_s_type_and_multi_attack_its_memory_s`,
+`tests/battle/type_by_item_test.gd::test_judgment_hits_as_its_plate_s_type`,
+`tests/battle/type_by_item_test.gd::test_judgment_reads_the_plate_held_under_klutz_and_no_effect_changes_its_type`
+
+### MOV-227 Revelation Dance takes its user's first type
+
+As the reference: its user's first type; the move's own with no type
+left. No effect changes that type.
+
+- **Given** a Normal and Flying user, **when** it uses Revelation Dance,
+  **then** Normal.
+
+Tests: `tests/battle/type_by_item_test.gd::test_revelation_dance_takes_its_user_s_first_type_or_its_own_with_none`,
+`tests/battle/type_by_item_test.gd::test_revelation_dance_s_type_no_effect_changes`
+
+### MOV-228 Natural Gift takes its berry's type and power, then uses it up
+
+As the reference: the berry held gives the type and power (Studio's
+Natural Gift type and power); a berry with none, the move's own. Holding
+no berry: "But it failed!". Its blow uses the berry up, for good; a miss
+keeps it. The item held is read, so Klutz doesn't stop it; no effect
+changes its type.
+
+- **Given** a holder of a berry of Water and 80, **when** Natural Gift
+  hits a Fire type, **then** power 80, "It's super effective!", the berry
+  gone.
+- **Given** no berry, **when** Natural Gift is used, **then** "But it
+  failed!".
+
+Tests: `tests/battle/type_by_item_test.gd::test_natural_gift_fails_holding_no_berry`,
+`tests/battle/type_by_item_test.gd::test_natural_gift_hits_with_its_berry_s_type_and_power_then_uses_it_up`,
+`tests/battle/type_by_item_test.gd::test_natural_gift_s_type_no_effect_changes_and_its_added_effect_follows`,
+`tests/battle/type_by_item_test.gd::test_natural_gift_with_a_berry_of_no_gift_keeps_the_move_s_type_and_power`,
+`tests/battle/type_by_item_test.gd::test_natural_gift_missing_keeps_its_berry_and_klutz_does_not_stop_it`
+
+### MOV-229 Techno Blast is Genesect's alone, of its drive's type
+
+As the reference: from another species, "But it failed!" (the `battle`
+config's `one_species_moves`). A drive that works gives its type
+(`drive_types`): under Klutz, Embargo or Magic Room, Normal.
+
+- **Given** Genesect holding the Douse Drive, **when** Techno Blast hits a
+  Fire type, **then** "It's super effective!".
+
+Tests: `tests/battle/type_by_item_test.gd::test_techno_blast_fails_but_from_genesect`,
+`tests/battle/type_by_item_test.gd::test_techno_blast_takes_its_drive_s_type_while_the_drive_works`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
@@ -3318,7 +3377,8 @@ otherwise).
 
 The `battle` config's `one_species_moves`: a move's id, its species' id,
 `/` and a form to ask for one (Dark Void, `darkrai`; Hyperspace Fury,
-`hoopa/1`, Hoopa Unbound). From another, "But it failed!".
+`hoopa/1`, Hoopa Unbound; Techno Blast, `genesect`). From another, "But
+it failed!".
 
 - **Given** Dark Void Flamon's alone, **when** a Plainmon uses it,
   **then** "But it failed!", its target awake; Flamon's puts it to sleep;

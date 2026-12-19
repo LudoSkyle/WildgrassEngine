@@ -95,7 +95,7 @@ func test_first_impression_works_on_its_user_s_first_turn_out_only() -> void:
 
 func test_a_move_of_one_species_fails_from_another() -> void:
 	assert_dict(WgBattleConfig.new().one_species_moves).is_equal(
-		{"dark_void": "darkrai", "hyperspace_fury": "hoopa/1"}
+		{"dark_void": "darkrai", "hyperspace_fury": "hoopa/1", "techno_blast": "genesect"}
 	)
 	var found := {}
 	_world.moves.find(&"hypnosis").accuracy = 0

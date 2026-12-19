@@ -263,6 +263,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_history_moves()
 	_in_a_row_moves()
 	_drawn_moves()
+	_item_type_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -409,6 +410,18 @@ func _drawn_moves() -> void:
 	_move(&"magnitude", &"ground", physical, 0, {"effect": &"magnitude"})
 	_move(&"triple_kick", &"fighting", physical, 10, {"effect": &"triple_kick", "accuracy": 90})
 	_move(&"present", &"normal", physical, 0, {"effect": &"present", "accuracy": 90})
+
+
+## Moves of the type of the held item or the user (design 41, batch 8), as
+## Studio's.
+func _item_type_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	_move(&"judgment", &"normal", special, 100, {"effect": &"judgment"})
+	_move(&"multi_attack", &"normal", physical, 90, {"effect": &"multi_attack"})
+	_move(&"revelation_dance", &"normal", special, 90, {"effect": &"revelation_dance"})
+	_move(&"natural_gift", &"normal", physical, 0, {"effect": &"natural_gift"})
+	_move(&"techno_blast", &"normal", special, 120, {"effect": &"techno_blast"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

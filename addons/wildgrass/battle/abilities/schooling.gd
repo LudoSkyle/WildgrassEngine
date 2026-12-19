@@ -8,6 +8,8 @@
 ## form (`WgBattler.change_form()`).
 extends WgAbilityEffect
 
+const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
+
 ## The lowest level it forms a school at.
 const LEVEL := 20
 
@@ -15,7 +17,7 @@ const LEVEL := 20
 func on_switch_event(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	if who == holder and who != with:
 		if holder.form != 0:
-			_take(battle, 0)
+			_BattleForms.change(battle, holder, 0)
 	elif with == holder:
 		_calibrate(battle)
 
@@ -34,16 +36,10 @@ func _calibrate(battle: WgBattle) -> void:
 	var wanted := form_wanted()
 	if wanted == holder.look_form():
 		return
-	show_banner(battle)
-	_take(battle, wanted)
-	battle.say(
+	_BattleForms.change(
+		battle,
+		holder,
+		wanted,
 		"wg.battle.schooling" if wanted == 1 else "wg.battle.schooling.ended",
-		{"pokemon": holder.name()},
-		holder
+		self
 	)
-
-
-## Takes `wanted`, the screen told (a `form` event).
-func _take(battle: WgBattle, wanted: int) -> void:
-	holder.change_form(wanted)
-	battle.events.append(WgBattleEvent.of(&"form", holder))
