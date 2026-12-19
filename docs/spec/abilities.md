@@ -642,6 +642,65 @@ Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_playe
 Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
 `tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
 
+## Silent factors
+
+### ABL-113 Defeatist halves its holder's moves below half its max HP
+
+As the reference, no banner.
+
+- **Given** a Defeatist holder at half its max HP, **when** its move's
+  power is counted, **then** × 1; a HP lower, × 0.5; the foe's, × 1.
+
+Tests: `tests/battle/silent_factors_test.gd::test_defeatist_halves_its_moves_below_half_its_max_hp`,
+`tests/battle/silent_factors_test.gd::test_each_row_is_its_own_ability_s_alone`
+
+### ABL-114 Rivalry strengthens its holder's moves on its gender by a quarter and weakens them on the other
+
+- **Given** a Rivalry holder, **when** its move's power is counted on a
+  target of its gender, **then** × 1.25; of the other, × 0.75; either
+  genderless, × 1; the foe's move, × 1.
+
+Tests: `tests/battle/silent_factors_test.gd::test_rivalry_strengthens_on_its_gender_and_weakens_on_the_other`
+
+### ABL-115 Slow Start halves its holder's Attack and Speed for its first 4 turns on the field
+
+As the reference: the turns are counted from the one it comes in on
+(none for that turn), again each time it comes back; nothing said.
+
+- **Given** a Slow Start holder from the battle's start, **when** its
+  Attack and Speed are read before the first turn and on turns 1 to 4,
+  **then** × 0.5; turn 5 on, × 1; its Defense, × 1.
+- **Given** it switched out and back, **then** × 0.5 again.
+- **Given** a Slow Start holder, **when** its Slash hits, **then** about
+  half the damage.
+
+Tests: `tests/battle/silent_factors_test.gd::test_slow_start_halves_attack_and_speed_for_its_first_4_turns`,
+`tests/battle/silent_factors_test.gd::test_slow_start_starts_again_as_its_holder_comes_back`,
+`tests/battle/silent_factors_test.gd::test_a_slow_start_holder_hits_softer`
+
+### ABL-116 Wonder Skin halves a status move's chance of reaching its holder
+
+As the reference, unless the move's user breaks the mold; a move that
+cannot miss is not asked.
+
+- **Given** a foe of Wonder Skin, **when** Thunder Wave's chance is
+  counted, **then** 45; its own Thunder Wave, 90; Slash, its accuracy;
+  from a Mold Breaker, 90.
+
+Tests: `tests/battle/silent_factors_test.gd::test_wonder_skin_halves_a_status_move_s_chance_on_its_holder`
+
+Why: as the reference's, half the chance; the main games set it to 50,
+with no two wikis to settle it.
+
+### ABL-117 Merciless always lands a critical hit on a poisoned target
+
+- **Given** a Merciless holder, **when** its Tackle hits a poisoned or
+  badly poisoned foe, **then** a critical hit; burned or healthy, none;
+  the foe's Tackle on it poisoned, none.
+
+Tests: `tests/battle/silent_factors_test.gd::test_merciless_always_lands_a_critical_hit_on_a_poisoned_target`,
+`tests/battle/silent_factors_test.gd::test_each_row_is_its_own_ability_s_alone`
+
 ## Forms
 
 ### ABL-058 A battler can change form in battle; its Pokémon keeps its own

@@ -842,6 +842,12 @@ Visible choices:
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
 
+Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
+are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
+Skin and Merciless, as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
+the chance.
+
 ## Order
 
 The batches are numbered in a suggested order: those with a shared tool
