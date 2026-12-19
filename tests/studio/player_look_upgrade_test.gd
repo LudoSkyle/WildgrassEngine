@@ -1,15 +1,15 @@
 extends GdUnitTestSuite
 
 # A saved game's player look found again from its appearance set as the game
-# is loaded (feature 24): the Studio layer's `save_upgrade` hook, so a sheet
-# taken up since the game was saved (the surf's) shows.
+# is loaded (feature 24): the Studio layer's `save_upgrade` hook where
+# Studio's scripts run (`module_test.gd`), so a sheet taken up since the game
+# was saved (the surf's) shows.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
-const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
+const _StudioPlayerLook := preload("res://addons/wildgrass/studio/studio_player_look.gd")
 
 var _world: World
-var _studio: WgStudioService
 var _folder: String
 
 
@@ -25,11 +25,10 @@ func before_test() -> void:
 		Image.create(8, 8, false, Image.FORMAT_RGBA8).save_png(
 			_world.sandbox.root + "graphics/interface/tcard/%s.png" % card
 		)
-	_studio = StudioProject.install(_world)
+	_world.hooks.add(&"save_upgrade", &"wildgrass_studio_look", _StudioPlayerLook.upgrade)
 
 
 func after_test() -> void:
-	_studio.uninstall()
 	_world.root.free()
 	_world.cleanup()
 

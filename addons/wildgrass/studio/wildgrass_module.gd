@@ -5,6 +5,7 @@ extends WgImportModule
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
+const _StudioPlayerLook := preload("res://addons/wildgrass/studio/studio_player_look.gd")
 const _CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
 
 ## The Studio layer; null until `start()`.
@@ -14,6 +15,9 @@ var service: _Studio
 ## elsewhere.
 var user_data: _StudioUserData
 var _fought: Signal
+## The hooks the player's look's `save_upgrade` is in, where Studio's
+## scripts run; null elsewhere.
+var _hooks: WgHooksService
 
 
 func _init() -> void:
@@ -28,7 +32,8 @@ func path_defaults() -> Dictionary[StringName, String]:
 ## Makes the layer (a game may replace it: the setting
 ## `wildgrass/services/studio`) and installs it on a Studio project; where
 ## Studio's scripts run, keeps their `$user_data` as each battle against a
-## roaming Pokémon leaves it.
+## roaming Pokémon leaves it, and finds a loaded game's player look again
+## from its appearance set (`save_upgrade`, `studio_player_look.gd`).
 func start(services: WgServices) -> void:
 	service = (
 		services.make(
@@ -42,6 +47,9 @@ func start(services: WgServices) -> void:
 		user_data = _StudioUserData.new(services.events)
 		_fought = services.encounters.roaming.fought
 		_fought.connect(user_data.keep_roamer)
+	if runs_studio_scripts():
+		_hooks = services.hooks
+		_hooks.add(&"save_upgrade", &"wildgrass_studio_look", _StudioPlayerLook.upgrade)
 
 
 func is_installed() -> bool:
@@ -54,6 +62,9 @@ func stop() -> void:
 	if user_data != null and _fought.get_object() != null:
 		_fought.disconnect(user_data.keep_roamer)
 	user_data = null
+	if _hooks != null:
+		_hooks.remove(&"save_upgrade", &"wildgrass_studio_look")
+	_hooks = null
 
 
 ## True if the game's events run Studio's scripts: its script context is
