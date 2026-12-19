@@ -209,7 +209,7 @@ static func _grant(battle: WgBattle, receiver: WgBattler, amount: int) -> void:
 		var shown := WgBattleEvent.of(&"level", receiver)
 		shown.from = level["level"] - 1
 		shown.to = level["level"]
-		shown.values = {"before": level["before"], "after": level["after"]}
+		shown.values = {"before": level["before"], "after": level["after"], "hp": level["hp"]}
 		battle.events.append(shown)
 		for move in form.moves_at(level["level"]) if form != null else ([] as Array[StringName]):
 			if not pokemon.knows(move):

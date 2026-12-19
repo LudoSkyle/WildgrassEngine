@@ -9,6 +9,7 @@ const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Events := preload("res://tests/studio/events_test.gd")
+const Maps := preload("res://tests/studio/maps_test.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
 const Bytes := preload("res://tests/support/sound_bytes.gd")
 
@@ -468,6 +469,41 @@ func test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config
 	assert_str(FileAccess.get_file_as_string(folder + "z_b155.png")).is_equal("z_b155")
 
 
+func test_studio_s_characters_shadow_is_copied_if_the_project_has_it() -> void:
+	_importer._events_reader().sheets_folder = _world.sandbox.root + "graphics/game_characters"
+	var none: Array[String] = []
+	assert_array(_importer.media.write_sheets(_importer._events_reader(), [], none)).is_empty()
+	_world.sandbox.write("graphics/characters/0 ombre translucide.png", "shadow")
+	assert_array(_importer.media.write_sheets(_importer._events_reader(), [], none)).is_equal(
+		[_world.sandbox.root + "graphics/game_characters/0 ombre translucide.png"]
+	)
+	assert_array(_importer.media.problems).is_empty()
+	# The movement config names it, shown while switch 2 is on.
+	_importer.config_folder = _world.sandbox.root + "config"
+	_importer.write_movement()
+	var written: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.sandbox.root + "config/movement.json")
+	)
+	(
+		assert_array(
+			[
+				written["shadow"],
+				written["shadow_flag"],
+				written["shadow_grid"],
+				written["shadow_drop"]
+			]
+		)
+		. is_equal(
+			[
+				"res://graphics/characters/0 ombre translucide.png",
+				"switch_2",
+				{"x": 4.0, "y": 4.0},
+				1.0
+			]
+		)
+	)
+
+
 func test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept() -> void:
 	_world.sandbox.write_json("config/dialogue.json", {"letters_per_second": 30})
 	_importer.config_folder = _world.sandbox.root + "config"
@@ -862,3 +898,34 @@ func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
 		[[&"group_9", &"group_4", &"group_5", &"group_6"], null]
 	)
 	other.free()
+
+
+func test_the_tags_name_the_battle_s_place_as_the_reference_s_locations() -> void:
+	_world.import_map()
+	var tags := Maps._tags(_importer.tile_set())
+	var places: Array = [389, 390, 388, 407, 399, 386, 421, 398, 391, 397, 385, 405, 387, 445].map(
+		func(tag: int) -> String: return Maps._tag_data(tags, tag).get_custom_data("battle_place")
+	)
+	(
+		assert_array(places)
+		. is_equal(
+			[
+				"grass",
+				"grass",
+				"grass",
+				"snow",
+				"shallow_water",
+				"shallow_water",
+				"shallow_water",
+				"desert",
+				"cave",
+				"cave",
+				"icy_cave",
+				"water",
+				"water",
+				"water",
+			]
+		)
+	)
+	# A tag naming none leaves it to the tile below.
+	assert_str(Maps._tag_data(tags, 431).get_custom_data("battle_place")).is_empty()

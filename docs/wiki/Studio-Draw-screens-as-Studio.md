@@ -49,7 +49,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `menu` | `studio_menu_screen` | `WgStudioMenuScreen` | a button per entry against the right, its icon rocking while chosen, the map blurred |
 | `bag` | `studio_bag_screen` | `WgStudioBagScreen` | the pockets' bar, the bag's drawing, a sliding list, the item's compact or wide info, the search bar |
 | `party` | `studio_party_screen` | `WgStudioPartyScreen` | six places in two columns, each a `WgStudioPartyPlace` (the screen's `place_scene`, `studio_party_place.tscn`) |
-| `boxes` | `studio_boxes_screen` | `WgStudioBoxesScreen` | the PC ([Use the PC](Use-the-PC)): the box on its wallpaper (`pc/f_<n>`, its name on `pc/t_<n>`), the party's or battle box's places, each a `WgStudioBoxPlace` (`studio_box_place.tscn`), the view's band, the hand bobbing and gliding, the details panel (`WgStudioBoxDetails`) sliding up, the key bar, the impossible choices greyed |
+| `boxes` | `studio_boxes_screen` | `WgStudioBoxesScreen` | the PC ([Use the PC](Use-the-PC)): the box on its wallpaper (`pc/f_<n>`, its name on `pc/t_<n>`), the party's or battle box's places, each a `WgStudioBoxPlace` (`studio_box_place.tscn`), the view's band, the hand bobbing and gliding, the details panel (`WgStudioBoxDetails`) sliding up, the key bar, the impossible choices left out as the bag's and the party's |
 | `summary` | `studio_summary_screen` | `WgStudioSummaryScreen` | the memo, stats, moves, contest and ribbons pages |
 | `pokedex` | `studio_pokedex_screen` | `WgStudioPokedexScreen` | the list, the face panel, seen and caught |
 | `pokedex_entry` | `studio_pokedex_entry_screen` | `WgStudioPokedexEntryScreen` | a species' entry |

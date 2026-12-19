@@ -948,6 +948,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.magic_room` | It created a bizarre area in which Pokémon’s held items lose their effects! (Magic Room) | `100018:186` |
 | `wg.battle.magic_room.ended` | Magic Room wore off, and held items’ effects returned to normal! | `100018:187` |
 | `wg.battle.happy_hour` | Everyone is caught up in the happy atmosphere! | `100018:255` |
+| `wg.battle.ion_deluge` | A deluge of ions showers the battlefield! | `100018:257` |
 | `wg.battle.fairy_lock` | No one will be able to run away during the next turn! | `100018:258` |
 | `wg.battle.celebrate` | Congratulations, {player}! | `100018:267` |
 | `wg.battle.rain` | It started to rain! | `100018:88` |
@@ -986,6 +987,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |
+| `wg.battle.fell_for_feint` | {pokemon} fell for the feint! (Feint, Hyperspace Hole) | `100019:526` |
+| `wg.battle.throat_chop` | The effects of Throat Chop prevent {pokemon} from using certain moves! (Throat Chop) | `100059:1860` |
+| `wg.battle.stole_boosts` | {pokemon} stole the target’s boosted stats! (Spectral Thief) | `100059:1934` |
+| `wg.battle.burned_up` | {pokemon}’s {item} was burned up! (Incinerate) | `100019:1114` |
 | `wg.battle.hurt_by_item` | {pokemon} is hurt by its {item}! (Life Orb) | `100019:1044` |
 | `wg.battle.rocky_helmet` | {pokemon} was hurt by the Rocky Helmet! | `100019:424` |
 | `wg.battle.rough_skin` | {pokemon} was hurt! (Rough Skin's, Iron Barbs's contact) | `100019:430` |
@@ -1166,6 +1171,20 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.transformed.at_wild.wild` | The wild {pokemon} transformed into the wild {target}! (into its ally) | `100019:648` |
 | `wg.battle.transformed.foe` | The opposing {pokemon} transformed into {target}! (a trainer's into the player's) | `100019:649` |
 | `wg.battle.transformed.at_foe.foe` | The opposing {pokemon} transformed into the opposing {target}! (into its ally) | `100019:650` |
+| `wg.battle.bestowed` | {pokemon} received {item} from {target}! (Bestow: the player's Pokémon from its ally) | `100019:1117` |
+| `wg.battle.bestowed.at_wild` | {pokemon} received {item} from the wild {target}! (from a wild one) | `100019:1118` |
+| `wg.battle.bestowed.at_foe` | {pokemon} received {item} from the opposing {target}! (from a trainer's) | `100019:1119` |
+| `wg.battle.bestowed.wild` | The wild {pokemon} received {item} from {target}! (a wild one from the player's) | `100019:1120` |
+| `wg.battle.bestowed.at_wild.wild` | The wild {pokemon} received {item} from the wild {target}! (from its ally) | `100019:1121` |
+| `wg.battle.bestowed.foe` | The opposing {pokemon} received {item} from {target}! (a trainer's from the player's) | `100019:1122` |
+| `wg.battle.bestowed.at_foe.foe` | The opposing {pokemon} received {item} from the opposing {target}! (from its ally) | `100019:1123` |
+| `wg.battle.knocked_off` | {pokemon} knocked off {target}’s {item}! (Knock Off: the player's Pokémon its ally's) | `100019:1056` |
+| `wg.battle.knocked_off.at_wild` | {pokemon} knocked off the wild {target}’s {item}! (a wild one's) | `100019:1057` |
+| `wg.battle.knocked_off.at_foe` | {pokemon} knocked off the opposing {target}’s {item}! (a trainer's) | `100019:1058` |
+| `wg.battle.knocked_off.wild` | The wild {pokemon} knocked off {target}’s {item}! (a wild one the player's) | `100019:1059` |
+| `wg.battle.knocked_off.at_wild.wild` | The wild {pokemon} knocked off the wild {target}’s {item}! (its ally's) | `100019:1060` |
+| `wg.battle.knocked_off.foe` | The opposing {pokemon} knocked off {target}’s {item}! (a trainer's the player's) | `100019:1061` |
+| `wg.battle.knocked_off.at_foe.foe` | The opposing {pokemon} knocked off the opposing {target}’s {item}! (its ally's) | `100019:1062` |
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |

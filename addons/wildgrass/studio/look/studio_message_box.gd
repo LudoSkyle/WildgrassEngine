@@ -277,33 +277,37 @@ func _place_inset() -> void:
 
 
 ## As the engine's, up and down resting `_Pace.REST` after each move, as
-## the reference's window of choices: a key pressed again sooner, or held and
-## repeated sooner, moves nothing; confirm and cancel are taken meanwhile.
-## No first wait: the reference waits only for a screen's choices.
+## the reference's window of choices: a key pressed again sooner moves
+## nothing, taken quietly; held, it goes again every `REST` from the first
+## move. Confirm and cancel are taken meanwhile. No first wait: the
+## reference waits only for a screen's choices.
 func _on_choice_input(event: InputEvent) -> bool:
 	if (
 		(dialogue.is_action(event, "up") or dialogue.is_action(event, "down"))
-		and not _pace.take_move()
+		and not _pace.take_move(event.has_meta(&"repeat"))
 	):
+		take_quietly()
 		return true
 	return super._on_choice_input(event)
 
 
+## Up and down held while choosing go again every `_Pace.REST`, as the
+## reference's window of choices.
+func _repeat_pace(key: String) -> Vector2:
+	return _Pace.pace(key) if state == State.CHOOSING else super._repeat_pace(key)
+
+
 ## As the engine's, each choice then written by a `Label` of its own over
-## its button: Studio's choices have their shadow, which a `Button` does not
-## draw.
+## its button, in the colour its words give: Studio's choices have their
+## shadow, which a `Button` does not draw.
 func _open_choices() -> void:
 	super._open_choices()
 	_pace.start()
 	for button in _buttons:
-		for state: StringName in [
-			&"font_color",
-			&"font_pressed_color",
-			&"font_hover_color",
-			&"font_focus_color",
-			&"font_hover_pressed_color",
-			&"font_disabled_color"
-		]:
+		# The colour its words give, the button's until now.
+		var given := button.has_theme_color_override(&"font_color")
+		var color := button.get_theme_color(&"font_color") if given else Color.TRANSPARENT
+		for state: StringName in _MessageTags.CHOICE_COLORS + [&"font_disabled_color"]:
 			button.add_theme_color_override(state, Color.TRANSPARENT)
 		var written := Label.new()
 		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -313,6 +317,8 @@ func _open_choices() -> void:
 		written.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if button.disabled:
 			written.add_theme_color_override(&"font_color", DISABLED_COLOR)
+		elif given:
+			written.add_theme_color_override(&"font_color", color)
 		button.add_child(written)
 		_Look.add_shadow(written, look)
 

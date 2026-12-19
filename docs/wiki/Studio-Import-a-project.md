@@ -103,7 +103,7 @@ Rules:
 | emotions (`res://particles/`) | Studio's particles |
 | `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
 | `config/title.json` `start_map`, `start_cell`, `start_direction` | Studio's start |
-| `config/movement.json` | Studio's walk and run paces and the walking cadence; the swamps' paces and the deep swamp's hold, half the time for 4 to 7 turns; the `menu` and `run` actions |
+| `config/movement.json` | Studio's walk and run paces and the walking cadence; the swamps' paces and the deep swamp's hold, half the time for 4 to 7 turns; the `menu` and `run` actions; the characters' shadow, `0 ombre translucide` (copied with the sheets), worn while switch 2 is on as a map is built, none on an event whose name starts with `§` or `¤` (`casts_shadow` off) |
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
 | `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
@@ -139,6 +139,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `covers` | bool | the empty system tag: hides the tags of the layers below |
 | `ice` | bool | the ice tag |
 | `encounter` | String | the tags wild Pokémon live on: `ice`, `headbutt`, `grass`, `tall_grass`, `cave`, `mountain`, `sand`, `pond`, `puddle`, `ocean`, `under_water`, `snow` |
+| `battle_place` | String | the tags a battle's place names, as the reference's: `grass` (grass, tall grass, headbutt), `snow`, `shallow_water` (pond, wet sand, swamps), `desert` (sand), `cave` (cave, mountain), `icy_cave` (ice), `water` (sea, waterfall, rapids, whirlpool) |
 | `jump` | Vector2i | the four ledge tags: `(1, 0)`, `(-1, 0)`, `(0, 1)`, `(0, -1)` |
 | `water` | bool | the pond, the sea, under water, the four rapids, the waterfall and the whirlpool ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `water_event` | String | `waterfall`, `whirlpool` |
@@ -161,9 +162,11 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `landing_particle` | String | `water_dust` on the pond, the sea and the four rapids; the `dust` of `config/movement.json` elsewhere |
 | `particles` | String | `terrain_N` for terrain tag N: the particles Studio gives that terrain, written in `res://particles/terrain_N/` |
 
-An event named `OBJ_INVISIBLE`, or whose name holds `invisible_`, blocks its cell with nothing shown and is faced (`invisible_blocker`); the dowsing machine finds it (`gp.search_item()`). An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). An event whose name holds `[offset_x=N]` or `[offset_y=N]` is drawn that far from its cell, in Studio's screen units (32 a cell): its `Sprite` child moved, its cell, where it blocks and is talked to, the same. Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
+An event named `OBJ_INVISIBLE`, or whose name holds `invisible_`, blocks its cell with nothing shown and is faced (`invisible_blocker`); the dowsing machine finds it (`gp.search_item()`). An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). An event whose name holds `[offset_x=N]` or `[offset_y=N]` is drawn that far from its cell, in Studio's screen units (32 a cell): its `Sprite` child moved, its cell, where it blocks and is talked to, the same. An event whose name holds `[follow=ID]` follows event ID of its map, a step behind it (`follows`, [Add a follower](Add-a-follower)). Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
 
 Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
+
+An event whose name holds `surf_` swims (`swims`: on water only, as the player surfing), one with `[noslide=on]` never slides (`slides` off).
 
 ## Studio's switches and variables
 

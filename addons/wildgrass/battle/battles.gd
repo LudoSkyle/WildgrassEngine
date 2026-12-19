@@ -18,6 +18,7 @@ const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
+const _Feint := preload("res://addons/wildgrass/battle/procedures/feint.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
 const _TypeByItem := preload("res://addons/wildgrass/battle/procedures/type_by_item.gd")
@@ -93,6 +94,21 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"synchronoise": preload("res://addons/wildgrass/battle/procedures/synchronoise.gd"),
 	&"fake_out": _Basic,
 	&"burn_up": preload("res://addons/wildgrass/battle/procedures/burn_up.gd"),
+	&"feint": _Feint,
+	&"hyperspace_hole": _Feint,
+	&"throat_chop": preload("res://addons/wildgrass/battle/procedures/throat_chop.gd"),
+	&"core_enforcer": preload("res://addons/wildgrass/battle/procedures/core_enforcer.gd"),
+	&"spectral_thief": preload("res://addons/wildgrass/battle/procedures/spectral_thief.gd"),
+	&"knock_off": preload("res://addons/wildgrass/battle/procedures/knock_off.gd"),
+	&"incinerate": preload("res://addons/wildgrass/battle/procedures/incinerate.gd"),
+	&"pollen_puff": preload("res://addons/wildgrass/battle/procedures/pollen_puff.gd"),
+	&"sparkling_aria": preload("res://addons/wildgrass/battle/procedures/sparkling_aria.gd"),
+	&"plasma_fists": preload("res://addons/wildgrass/battle/procedures/plasma_fists.gd"),
+	&"secret_power": preload("res://addons/wildgrass/battle/procedures/secret_power.gd"),
+	&"fling": preload("res://addons/wildgrass/battle/procedures/fling.gd"),
+	&"bestow": preload("res://addons/wildgrass/battle/procedures/bestow.gd"),
+	&"recycle": preload("res://addons/wildgrass/battle/procedures/recycle.gd"),
+	&"belch": preload("res://addons/wildgrass/battle/procedures/belch.gd"),
 	&"foul_play": preload("res://addons/wildgrass/battle/procedures/foul_play.gd"),
 	&"photon_geyser": preload("res://addons/wildgrass/battle/procedures/photon_geyser.gd"),
 	&"flying_press": preload("res://addons/wildgrass/battle/procedures/flying_press.gd"),
@@ -697,6 +713,8 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		battle.setup.player = str(player.name)
 	if battle.setup.weather.is_empty():
 		battle.setup.weather = _map_weather()
+	if battle.setup.place.is_empty():
+		battle.setup.place = _map_place()
 	var current: Variant = maps.current if maps != null else null
 	var shown := background
 	if shown == null and current is WgMap:
@@ -757,6 +775,15 @@ func _map_weather() -> StringName:
 	if weather == null or map == null or not map.outside:
 		return &""
 	return BATTLE_WEATHERS.get(weather.weather().category, &"")
+
+
+## The battle's place under the player (design 41, batch 12): its tile's
+## `battle_place`; empty with no player or no encounters service.
+func _map_place() -> StringName:
+	var walker := maps.traveller as WgWalker if maps != null else null
+	if walker == null or encounters == null:
+		return &""
+	return encounters.place_at(walker.cell)
 
 
 ## Each foe knocked out counts as defeated in the Pokédex and beaten for

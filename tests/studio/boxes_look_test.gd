@@ -290,27 +290,22 @@ func test_the_key_bar_says_what_the_keys_do_there() -> void:
 	assert_that((screen.get_node("BattleKey1") as Control).position).is_equal(Vector2(301, 38))
 
 
-func test_impossible_choices_are_greyed_and_confirm_on_one_buzzes() -> void:
-	var sounds := _world.sounds()
+func test_impossible_choices_are_left_out_as_the_bag_s_and_the_party_s() -> void:
 	_world.fill_party([&"eevee", &"pichu"])
 	var screen := _open()
 	_press(screen, "ui_right", 6)
 	assert_str(_world.where(screen)).is_equal("party 0")
 	_press(screen, "ui_accept")
 	assert_int(screen.choice).is_equal(0)
-	# Move, Give, Take (no item), Release (a party's): the last two greyed.
-	assert_str((screen.get_node("Choices/Choice2") as Label).text).is_equal("Take")
-	assert_that(_choice_color(screen, 2)).is_equal(_palette(7))
-	assert_that(_choice_color(screen, 3)).is_equal(_palette(7))
+	# Move, Give; no Take (no item), no Release (a party's).
+	var shown: Array[String] = []
+	for each: Node in screen.get_node("Choices").get_children():
+		if each is Label and (each as Label).visible:
+			shown.append((each as Label).text)
+	assert_array(shown).is_equal(["Move", "Give"])
 	assert_that(_choice_color(screen, 1)).is_equal(_palette(0))
 	assert_array(_keys(screen)).is_equal(["", "", "", ": Cancel"])
 	_waited(screen)
-	for _move in 2:
-		_world.press("ui_down")
-		_waited(screen, true)
-	_world.press("ui_accept")
-	assert_int(screen.choice).is_equal(2)
-	assert_array(sounds.played).contains([&"buzzer"])
 	_world.press("ui_cancel")
 	await _world.settle()
 	assert_int(screen.choice).is_equal(-1)
@@ -623,3 +618,37 @@ func test_the_importer_copies_every_pc_picture() -> void:
 	var copied := Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/pc/"))
 	assert_array(copied).contains(["f_1.png", "t_16.png", "resume.png", "select.png"])
 	assert_array(copied).not_contains(["docu.txt"])
+
+
+# As the reference's choices: up or down held goes again every 0.15 s from
+# its first move; a press while resting moves nothing, without a sound.
+func test_up_or_down_held_on_the_choices_goes_again_every_rest() -> void:
+	var quiet: Array[bool] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: quiet.append(event.has_meta(&"quiet"))
+	)
+	# A box's Pokémon holding an item, the party able: Move, Give, Take, Release.
+	_world.fill_party([&"eevee"])
+	_world.stored(0, 0, &"pichu", {"held": &"potion"})
+	var screen := _open()
+	assert_str(_world.where(screen)).is_equal("box 0")
+	_press(screen, "ui_accept")
+	quiet.clear()
+	_world.press("ui_down")
+	assert_int(screen.choice).is_equal(0)
+	_waited(screen)
+	Input.action_press("ui_down")
+	_world.press("ui_down")
+	assert_int(screen.choice).is_equal(1)
+	# A hair over the rest: the pace is kept in single precision.
+	var rest := _Frame.CHOICE_REST + 0.001
+	_world.dialogue.repeat_keys(rest - 0.01)
+	assert_int(screen.choice).is_equal(1)
+	for step: int in [2, 3]:
+		_world.dialogue.repeat_keys(0.01 if step == 2 else rest)
+		assert_int(screen.choice).is_equal(step)
+	Input.action_release("ui_down")
+	_world.press("ui_up")
+	assert_int(screen.choice).is_equal(3)
+	assert_array(quiet).is_equal([true, false, false, false, true])
+	_world.press("ui_cancel")

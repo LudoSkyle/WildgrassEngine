@@ -37,6 +37,9 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 @export var shadow: NodePath = ^"Shadow"
 ## Jumps ledges.
 @export var jumps := true
+## False: no shadow ever shows under it, its own `Shadow` nor the
+## `movement` config's (a Studio event named `§…`).
+@export var casts_shadow := true
 ## Swims: steps onto water (the tile data `water`) and never off it, but
 ## onto a ledge it jumps (feature 36). The player while surfing. No shadow
 ## shows under a swimmer.
@@ -222,6 +225,8 @@ func _ready() -> void:
 		_shadow.hide()
 		if _shadow is Node2D:
 			_shadow_rest = (_shadow as Node2D).position
+	add_to_group(_Walkers.GROUP)
+	walkers.dress(self)
 	_lift()
 	if controller == null:
 		for child: Node in get_children():
@@ -503,7 +508,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	):
 		is_sliding = true
 	swamp = swamp_at(landing)
-	if is_jumping and _shadow != null and shadow_shown and not swims and swamp == 0:
+	if is_jumping and _shadow != null and _shadow_may_show():
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	walkers.walker_moved.emit(self, landing, &"jump" if is_jumping else &"step")
@@ -735,7 +740,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 	_to_level = level
 	walkers.hold(self, landing, level)
 	swamp = swamp_at(landing)
-	if _shadow != null and shadow_shown and not swims and swamp == 0:
+	if _shadow != null and _shadow_may_show():
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	walkers.walker_moved.emit(self, landing, &"jump")
@@ -814,6 +819,15 @@ func _lifted() -> Vector2:
 	return look_offset + bob_offset - Vector2(0.0, height)
 
 
+## True if its own `Shadow` may show: it casts one, it is not hidden by a
+## script, it neither swims nor sinks in a swamp, it wears no other (the
+## `movement` config's, `WgWornShadow`).
+func _shadow_may_show() -> bool:
+	return (
+		casts_shadow and shadow_shown and not swims and swamp == 0 and not has_node(^"WornShadow")
+	)
+
+
 ## Raises the sprite along the jump's arc; shows the shadow while in the air.
 func _lift() -> void:
 	if _sprite != null:
@@ -821,7 +835,7 @@ func _lift() -> void:
 	if _shadow != null:
 		if _shadow is Node2D:
 			(_shadow as Node2D).position = _shadow_rest + shadow_offset
-		if not is_jumping or not shadow_shown:
+		if not is_jumping or not _shadow_may_show():
 			_shadow.hide()
 
 

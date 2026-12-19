@@ -13,6 +13,7 @@ This page covers followers: the Pokémon walking behind the player, people who w
 - **The Pokémon says nothing** when talked to; in a Studio project, it turns toward the player and common event 5 runs, as Studio's follower speech.
 - **The Pokémon shows its species' `character` sheet** ([Add a Pokémon](Add-a-Pokemon)): four rows, down, left, right, up, of four columns. Its walk plays all the time (`always_stepping`), it leaves no prints.
 - **Someone the player leads walks ahead of the line** (`Wildgrass.walkers.lead(player, npc)`): the line follows the last one led, and the player again once it leads no one.
+- **An event follows another event of its map** when its `follows` names that event's number: as the map is built, that event leads it, a step behind each of its steps (a runner and his partner on their round). A Studio event named with `[follow=ID]` follows event ID.
 - **Moved by a script, a follower stays where it was left** while its leader stands; its leader stepping, it goes on from the cell its leader leaves.
 - The line, `enabled`, `follow_party`, `pokemon_count`, `follow_chosen`, `chosen` (by its place in the party) and who is in it are saved with the game (the part `followers`); where they stand is not.
 
@@ -93,7 +94,7 @@ This page covers followers: the Pokémon walking behind the player, people who w
 
 Signal `line_changed`. A follower freed leaves the line, which closes up. A person made in code, not from a scene, is not saved (logged). On a `WgFollower`: `leader`, the walker it follows; `species`, `form`, `shiny`, `female` for the Pokémon, `party_pokemon` the party's one it is; `stop()` ends its step where it goes and shows it.
 
-**A Pokémon drawn your way**: set *wildgrass/followers/pokemon_scene* to a scene whose root is a `WgFollower`, with a `WgCharacterSprite` named `Sprite` (a scale, a shadow always shown under another name than `Shadow`). With a sprite of another kind, override `_dress(species_form, shiny, female) -> bool` in its script to draw it. The engine's own walks at 6 drawings a second.
+**A Pokémon drawn your way**: set *wildgrass/followers/pokemon_scene* to a scene whose root is a `WgFollower`, with a `WgCharacterSprite` named `Sprite` (a scale, a shadow always shown under another name than `Shadow`, its `casts_shadow` off if the `movement` config's `shadow` is worn too, [Make the player walk](Make-the-player-walk#the-movement-config)). With a sprite of another kind, override `_dress(species_form, shiny, female) -> bool` in its script to draw it. The engine's own walks at 6 drawings a second.
 
 ## Check it
 

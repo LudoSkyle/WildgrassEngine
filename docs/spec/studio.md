@@ -902,6 +902,24 @@ Tests: `tests/studio/quests_test.gd::test_the_banner_looks_as_the_reference_draw
 Tests: `tests/studio/data_import_test.gd::test_moves_become_the_game_s_resources_their_texts_keys`,
 `tests/studio/data_import_test.gd::test_abilities_and_natures_and_their_texts`
 
+### STU-202 Studio's characters show the reference's shadow while switch 2 is on, not an event named `§…` or `¤…`
+
+Studio's movement config (the layer's, and the one the import writes)
+names `graphics/characters/0 ombre translucide.png`, its first of 4 × 4
+cells, a pixel under the feet, shown while switch 2 is on as a map is
+built (MVE-132); the import copies that sheet when the project has it. An
+event whose name starts with `§`, or with `¤`, casts none, as the
+reference.
+
+- **Given** the sheet in the project, **when** the sheets are written,
+  **then** it is copied, no problem told; without it, nothing; the
+  movement config written names it, `switch_2`, 4 × 4, 1.
+- **Given** events named `§ warp`, `¤Lamp`, `Swimmer §` and `Chansey`,
+  **then** the first two cast no shadow.
+
+Tests: `tests/studio/maps_data_test.gd::test_studio_s_characters_shadow_is_copied_if_the_project_has_it`,
+`tests/studio/events_test.gd::test_an_event_named_starting_with_a_section_or_currency_sign_casts_no_shadow`
+
 ### STU-067 The game reads what was imported with no Studio file
 
 - **Given** Pound imported, **when** its Studio file is deleted, **then**
@@ -1015,6 +1033,31 @@ new game turns the line off, as switch 19 starts. Variables 18 and 20
   nobody follows until one is chosen.
 
 Tests: `tests/studio/follow_me_words_test.gd::test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count`
+
+### STU-201 A game made of a Studio project binds the followers as a Studio project does
+
+A game whose events run Studio's scripts (its script context Studio's or
+made from it), not a Studio project itself, gets the same binding: its
+imported events turn switch 19 on and set variable 19, and the line
+follows. The layer takes it back when it stops: switch 19 the story's own
+again, talking to the line's Pokémon and the saved games no longer its.
+
+- **Given** a game whose context is made from Studio's, **when** a new
+  game starts, **then** the line is off and follows the party; switch 19
+  on and variable 19 at 2, **then** it is on and two follow; the layer
+  stopped, **then** switch 19 no longer turns it.
+- **Given** no context or the engine's own, **when** switch 19 turns on,
+  **then** the line is as it was.
+- **Given** a Studio project, **then** the layer binds them once; it
+  stopped, **then** no binding listens to a new game.
+
+Tests: `tests/studio/module_test.gd::test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_line`,
+`tests/studio/module_test.gd::test_elsewhere_switch_19_is_only_the_story_s`,
+`tests/studio/module_test.gd::test_a_studio_project_binds_the_followers_once_given_back_when_it_stops`
+
+Why: the Sample, made of Studio's sample project, never showed a
+follower: the binding came only with a Studio project's layer, so the
+Pokéfan of map 015 turned on a switch nothing read.
 
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
@@ -2129,28 +2172,47 @@ Tests: `tests/studio/boxes_look_test.gd::test_the_hand_glides_bobs_and_takes_its
 
 Why: the reference takes no key until its composition is done.
 
-### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices greyed
+### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices left out
 
 Select, Details, Quit; on the box's name Options, Previous, Next; in the
 battle view (one at a time) Select, Previous, Next on L and R; quick with
 a Pokémon lifted, Swap; grouped, Move on X; Clear on B while something is
 lifted or marked. While choosing, Cancel alone. A question is asked on the
 bottom line (none when lifting the quick way), its choices by the bottom
-right; the impossible ones greyed (PCS-041): confirmed, the buzzer and the
-question stays. Yes or no is asked No first, cancel saying no.
+right; the impossible ones left out, as the bag's and the party's
+(PCS-009). Yes or no is asked No first, cancel saying no.
 
 - **Given** a party's Pokémon holding nothing, **when** confirm is
-  pressed, **then** Take and Release are greyed, the key bar says Cancel
-  alone; Take confirmed, the buzzer.
+  pressed, **then** Move and Give alone are asked, the key bar says
+  Cancel alone.
 - **Given** an empty box, **when** Remove box is chosen, **then** "No",
   "Yes" are asked by the bottom right.
 
-Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_greyed_and_confirm_on_one_buzzes`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_left_out_as_the_bag_s_and_the_party_s`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+
+Why: the reference greys a choice that can't be taken (`disable_detect`)
+and buzzes when it is confirmed, in its PC as in its bag and party; Studio's
+PC leaves it out, as the engine's bag and party already do, so the three
+menus agree. Chosen by Ludovic, 2026-12-19.
 
 Why: the reference's key bar (file 9007's 14 to 23) says Clear on B in
 the quick and grouped ways even with nothing selected, where its B does
 nothing; the engine's B leaves there (feature 37's decisions), so the bar
 says Quit.
+
+### STU-203 Up or down held on a question's choices goes again every 0.15 s, a press while resting or waiting quiet
+
+As the reference's choices, on the PC, the bag and the party alike (their
+frame): held, the key moves at once, then each 0.15 s (SSC-029's rest
+between two); a key taken while the choices wait or rest does nothing
+and makes no sound.
+
+- **Given** the PC asking what to do with a Pokémon, **when** down is
+  pressed before the quarter second, **then** nothing moves, quietly;
+  held after, **then** a move at once, one at 0.15 s, one at 0.3 s; up
+  pressed at once after, quiet.
+
+Tests: `tests/studio/boxes_look_test.gd::test_up_or_down_held_on_the_choices_goes_again_every_rest`
 
 ### STU-101 The details panel slides up and down and turns its last line every 2 seconds
 

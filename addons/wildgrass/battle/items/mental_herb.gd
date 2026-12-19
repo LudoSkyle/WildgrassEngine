@@ -9,6 +9,12 @@ const _BattleMental := preload("res://addons/wildgrass/battle/battle_mental.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 
 
+## Thrown by Fling, its holder freed of the same effects, as the
+## reference's.
+func on_flung(battle: WgBattle) -> void:
+	_BattleMental.cure(battle, holder, _BattleMental.EFFECTS)
+
+
 func on_post_action_event(battle: WgBattle) -> void:
 	if not _BattleMental.has_any(holder, _BattleMental.EFFECTS):
 		return

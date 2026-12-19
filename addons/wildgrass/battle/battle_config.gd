@@ -398,6 +398,37 @@ const _SKY_REACHING: Array[String] = [
 @export var one_species_moves: Dictionary[String, String] = {
 	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1", "techno_blast": "genesect"
 }
+## The status an item thrown by Fling gives its target, as the
+## reference's, given with all its tests: an item's id -> its status.
+@export var fling_statuses: Dictionary[String, String] = {
+	"flame_orb": "burn",
+	"toxic_orb": "toxic",
+	"poison_barb": "poison",
+	"light_ball": "paralysis",
+	"king_s_rock": "flinch",
+	"razor_fang": "flinch",
+}
+## Secret Power's effect by the battle's place (`current_place()` of
+## `WgBattle`), as the reference's: a status (`status`) or a stage
+## (`stat`, `stages`); a place not here keeps the move off.
+@export var secret_power_effects: Dictionary[String, Dictionary] = {
+	"regular_ground": {"status": "paralysis"},
+	"building": {"status": "paralysis"},
+	"grass": {"status": "sleep"},
+	"desert": {"stat": "accuracy", "stages": -1},
+	"cave": {"status": "flinch"},
+	"water": {"stat": "attack", "stages": -1},
+	"shallow_water": {"stat": "speed", "stages": -1},
+	"snow": {"status": "freeze"},
+	"icy_cave": {"status": "freeze"},
+	"volcanic": {"status": "burn"},
+	"burial": {"status": "flinch"},
+	"soaring": {"stat": "speed", "stages": -1},
+	"misty_terrain": {"stat": "special_attack", "stages": -1},
+	"grassy_terrain": {"status": "sleep"},
+	"electric_terrain": {"status": "paralysis"},
+	"psychic_terrain": {"stat": "speed", "stages": -1},
+}
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake and Magnitude
 ## underground, Gust and Twister in the air, Surf and Whirlpool underwater.

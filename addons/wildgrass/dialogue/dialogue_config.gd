@@ -27,6 +27,10 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 @export var scroll_speed := 60.0
 ## Choices shown at once; a longer list scrolls.
 @export var max_choices := 6
+## A story condition: while it holds, a question's choices stand at the
+## screen's top left corner instead of beside the frame. Empty: never (the
+## reference's switch 26 off).
+@export var choices_on_top := ""
 ## Input map action of each key of the box. Unset keys keep theirs.
 @export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()
 ## Keys held on a screen go again after `repeat_delay` seconds, then every

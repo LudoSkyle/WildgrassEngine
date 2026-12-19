@@ -268,6 +268,10 @@ func test_left_alone_three_seconds_it_asks_which_move_until_a_key() -> void:
 	screen._process(0.02)
 	assert_bool(screen.is_asking()).is_true()
 	assert_str(help.text).is_equal("Which move should Pichu learn?")
+	(
+		assert_array(_world.logged.filter(func(l: String) -> bool: return l.contains("no value")))
+		. is_empty()
+	)
 	screen._process(10.0)
 	assert_bool(help.visible).is_true()
 	_press("ui_down")

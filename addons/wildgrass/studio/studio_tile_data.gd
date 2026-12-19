@@ -103,6 +103,30 @@ const ENCOUNTERS: Dictionary[int, String] = {
 	406: "under_water",
 	407: "snow",
 }
+## The tags a battle's place names (design 41, batch 12), given as data
+## `battle_place`, as the reference's locations; every other tag names none,
+## the tile below deciding, else regular ground.
+const PLACES: Dictionary[int, String] = {
+	385: "icy_cave",
+	386: "shallow_water",
+	387: "water",
+	388: "grass",
+	389: "grass",
+	390: "grass",
+	391: "cave",
+	393: "water",
+	394: "water",
+	395: "water",
+	396: "water",
+	397: "cave",
+	398: "desert",
+	399: "shallow_water",
+	405: "water",
+	407: "snow",
+	421: "shallow_water",
+	422: "shallow_water",
+	445: "water",
+}
 const JUMPS: Dictionary[int, Vector2i] = {
 	392: Vector2i.RIGHT, 400: Vector2i.LEFT, 408: Vector2i.DOWN, 416: Vector2i.UP
 }
@@ -181,6 +205,7 @@ const DATA: Dictionary[String, int] = {
 	"ice": TYPE_BOOL,
 	"jump": TYPE_VECTOR2I,
 	"encounter": TYPE_STRING,
+	"battle_place": TYPE_STRING,
 	"system_tag": TYPE_STRING,
 	"terrain_tag": TYPE_INT,
 	"bush": TYPE_BOOL,
@@ -246,6 +271,8 @@ static func write_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("system_tag", TAG_NAMES[tag])
 		# Every tag names its terrain: the topmost decides, as the reference's.
 		data.set_custom_data("encounter", ENCOUNTERS.get(tag, String(WgEncounterTable.GROUND)))
+		if PLACES.has(tag):
+			data.set_custom_data("battle_place", PLACES[tag])
 		if tag == 385:
 			data.set_custom_data("ice", true)
 		if JUMPS.has(tag):

@@ -992,7 +992,8 @@ Tests: `tests/studio/move_reminder_look_test.gd::test_six_moves_the_list_follows
 
 - **Given** the reminder, **when** 3 seconds pass, **then** nothing; past
   them, "Which move should Pichu learn?" on `team/win_txt` at (0, 217),
-  quit's key alone; **when** down is pressed, or the mouse moves, **then**
+  its name given as the text is filled (no placeholder told without a
+  value), quit's key alone; **when** down is pressed, or the mouse moves, **then**
   it goes, the keys back.
 
 Tests: `tests/studio/move_reminder_look_test.gd::test_left_alone_it_asks_on_the_bottom_line_the_three_first_keys_hidden`
@@ -2501,7 +2502,8 @@ bars show the levels and experience reached.
   142 and 71, **then** its line, the panels at (17, 10) and (162, 20),
   "Lv.5", "+142" and "+71"; at 1.2 s the gauges 63 and 62 wide; the
   first's level 6 with its arrow, its stats' panel at 192 after 0.05 s
-  and 144 after 0.1, until Confirm; then its bar at level 6 and 267.
+  and 144 after 0.1, until Confirm; then its bar at level 6 and 267,
+  at its HP at that level even if hit later in the turn.
 - **Given** a Pokémon's gains up to a level and past it, **then** one
   step up to the level with its moves, one after; its level and
   experience as the run begins, those before it.

@@ -93,6 +93,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `player` | the player's name in messages | empty |
 | `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
+| `place` | where the battle is fought, for Secret Power: `grass`, `cave`, `water`, `building`…; a terrain on goes first (`current_place()`) | the tile's `battle_place` under the player, else regular ground |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
 | `triple` | three against three: the first three able of each side come out; `double` then unread | `false` |
 | `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
@@ -159,7 +160,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `send_out`, `recall` | a Pokémon comes out (`values` its `position` and its `hp` as it comes), is called back |
 | `hp`, `faint` | HP changes, a Pokémon faints |
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
-| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
+| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`, its `hp` then); a move to learn with four known |
 | `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
 | `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end; `speak` and `spoken`, a battle's script's trainer coming in to speak and going); no `battler` |
 | `ambience`, `music`, `wait` | a battle's script's: an ambience (`what`, `values` its `volume` and `pitch`; `what` empty: it fades out over `values`' `seconds`); the battle's music goes on at `values`' `pitch`; the screen waits `values`' `seconds` |
@@ -228,7 +229,7 @@ A script's state lives in its own fields: give each battle a new one. It changes
 
 ## `WgBattler`
 
-A Pokémon in a battle: `pokemon` (its `WgPokemon`), `side` (0: the player's), `party_index`, `position` (-1: not on the field), `wild`, `level`, `hp`, `max_hp`, `status`, `status_count` (sleep's), `held_item`, `kept_item` (what its Pokémon holds after the battle), `ability`, `ability_effect`, `item_effect`, `types`, `added_type`, `moves` (copies of its `WgMoveSlot`s), `stages` (-6 to 6, `WgBattler.STAGED`, `MOST_STAGE`), `status_effect`, `effects`, `history` (the moves it used), `met` (the foes it met), `came_out` and `last_battle_turn` (turns), `attack_order`, `acted`, `foe_share_seen`, `experience_given`, `critical_taken` (the last blow was critical), `form`.
+A Pokémon in a battle: `pokemon` (its `WgPokemon`), `side` (0: the player's), `party_index`, `position` (-1: not on the field), `wild`, `level`, `hp`, `max_hp`, `status`, `status_count` (sleep's), `held_item`, `kept_item` (what its Pokémon holds after the battle), `used_up_item` (the item it lost last, till it holds one: Recycle), `ate_berry` (Belch), `ability`, `ability_effect`, `item_effect`, `types`, `added_type`, `moves` (copies of its `WgMoveSlot`s), `stages` (-6 to 6, `WgBattler.STAGED`, `MOST_STAGE`), `status_effect`, `effects`, `history` (the moves it used), `met` (the foes it met), `came_out` and `last_battle_turn` (turns), `attack_order`, `acted`, `foe_share_seen`, `experience_given`, `critical_taken` (the last blow was critical), `form`.
 
 Its calls: `WgBattler.of(pokemon, side, index)` (made by the battle), `name()`, `is_alive()`, `on_field()`, `has_type(type)`, `add_type(type)`, `basis(stat)` (a stat without stages), `weight()`, `form_data()`, `change_form(form)`, `picture(kind)`, `effect(name)`, `add_effect(effect)`, `all_effects()`, `reset_stages()`, `remember(move, turn, success)`, `last_used(success)`, `refresh()`, `refresh_moves()`, `key(base)` (a message key for its side), `write_back()`.
 

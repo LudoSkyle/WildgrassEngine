@@ -13,6 +13,7 @@ const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
+const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioDive := preload("res://addons/wildgrass/studio/studio_dive.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
@@ -44,11 +45,17 @@ const SETTING := "wildgrass/studio/enabled"
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
 ## each speed as the cadence. Jumps stay the engine's; a jump lands in its
 ## `dust` particle. On the map, its X opens the menu (`_StudioKeys.MENU`,
-## with Escape) and its B held runs.
+## with Escape) and its B held runs. While switch 2 is on as a map is built,
+## each character shows the reference's shadow (`_StudioEvents.SHADOW_SHEET`'s first of
+## 4 × 4 cells, a pixel under its feet).
 const MOVEMENT := {
 	"walk_pace": 3.75,
 	"run_pace": 7.5,
 	"landing_particle": "dust",
+	"shadow": "res://graphics/characters/" + _StudioEvents.SHADOW_SHEET + ".png",
+	"shadow_flag": "switch_2",
+	"shadow_grid": {"x": 4, "y": 4},
+	"shadow_drop": 1.0,
 	"actions": {"menu": "menu", "run": "ui_cancel"},
 	"cadence":
 	[
@@ -93,6 +100,9 @@ const MAP := {
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
 const LETTERS_PER_SECOND := 60.0
+## The reference's messages: their letters a second; a question's choices at
+## the screen's top left while its switch 26 is on.
+const DIALOGUE := {"letters_per_second": LETTERS_PER_SECOND, "choices_on_top": "switch_26"}
 const MESSAGE_SPEEDS: Array[float] = [1.0, 2.0, 3.0]
 const MESSAGE_SPEED := 3
 ## Studio's options the engine shows otherwise: its one volume as the
@@ -192,9 +202,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"language", _language)
 	_config.add_source(&"save", _save)
 	_config.add_source(&"options", _options)
-	_config.add_source(
-		&"dialogue", func() -> Dictionary: return {"letters_per_second": LETTERS_PER_SECOND}
-	)
+	_config.add_source(&"dialogue", func() -> Dictionary: return DIALOGUE.duplicate())
 	_config.add_source(&"bag", _bag)
 	_config.add_source(&"boxes", _boxes)
 	_config.add_source(&"title", _StudioTitle.title_config.bind(config_file, _paths))

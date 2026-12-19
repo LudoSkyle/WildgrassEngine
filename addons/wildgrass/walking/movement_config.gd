@@ -59,6 +59,16 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## The particle a jump's landing shows (the reference's dust), unless its
 ## cell's tile data `landing_particle` names another; empty: none.
 @export var landing_particle := ""
+## The shadow under every walker, at rest and in the air (the reference's
+## character shadows): a picture's path, its first cell shown (`shadow_grid`
+## cells across and down), its bottom centre `shadow_drop` pixels under the
+## walker's ground line. Read as a map is built, while the story's
+## `shadow_flag` is on (empty: always). Empty: none; a walker shows only its
+## own `Shadow` node, in the air.
+@export var shadow := ""
+@export var shadow_flag: StringName = &""
+@export var shadow_grid := Vector2i.ONE
+@export var shadow_drop := 0.0
 ## Input map action of each direction, of running, of interacting, of the
 ## pause menu and of the registered items' shortcuts (Studio's Y). Unset
 ## keys keep theirs; an empty one is no key.
@@ -120,6 +130,9 @@ func _validate() -> PackedStringArray:
 			"swamp_stuck_turns: %s is no fewest and most, 0 or more" % swamp_stuck_turns
 		)
 		swamp_stuck_turns = Vector2i(4, 7)
+	if shadow_grid.x < 1 or shadow_grid.y < 1:
+		problems.append("shadow_grid: %s must be 1 or more across and down" % shadow_grid)
+		shadow_grid = Vector2i.ONE
 	var kept: Array = []
 	for pair: Variant in cadence:
 		if (

@@ -197,6 +197,44 @@ Tests: `tests/walking/walker_test.gd::test_a_walker_below_is_drawn_under_its_lev
 
 Tests: `tests/walking/walker_test.gd::test_its_looks_and_shadow_move_apart_from_its_cell_and_its_shadow_may_hide`
 
+### MVE-132 With a shadow in the movement config, every walker wears it, at rest and in the air
+
+The `movement` config's `shadow` (its first cell of `shadow_grid`, its
+bottom centre `shadow_drop` pixels under the walker's ground line) is put
+under each walker as it enters, and under the walkers kept from map to map
+as each map is built, while `shadow_flag` is on then: the reference's
+character shadows, read as its sprites are made. It shows while the
+walker's sprite does, unless the walker casts none (`casts_shadow`), a
+script hides it (`shadow_shown`), it swims or sinks in a swamp; as faint as
+its sprite; a quarter smaller each cell of a jump's height, none from four.
+A walker wearing it shows no `Shadow` of its own. No `shadow`: none, as
+before.
+
+- **Given** no shadow in the config, **then** a walker wears none.
+- **Given** a 2 × 2 sheet and a drop of 1, **when** a walker enters on
+  cells of 16, **then** it wears the first cell, under its sprite, its
+  bottom at 9 px; moved by its `shadow_offset`.
+- **Given** its sprite hidden, swimming, sinking, hidden by a script or
+  casting none, **then** none shows; at half its sprite's opacity, half
+  too.
+- **Given** jumps 8, 40 and 70 px high, **then** at their top it is whole,
+  half, and none.
+- **Given** the flag `switch_2` off as a walker enters, **then** none; on
+  and a map built, the walker kept wears it, one entering too; off and a
+  map built, neither.
+- **Given** a shadow that is no picture, **then** it is logged once and
+  none is worn.
+- **Given** a walker with a `Shadow` of its own, **when** it jumps, **then**
+  that shows, unless it casts none or wears the config's.
+
+Tests: `tests/walking/worn_shadow_test.gd::test_with_no_shadow_in_the_config_a_walker_wears_none`,
+`tests/walking/worn_shadow_test.gd::test_each_walker_wears_the_shadow_under_its_sprite_its_bottom_under_its_feet`,
+`tests/walking/worn_shadow_test.gd::test_the_shadow_worn_hides_with_its_sprite_swimming_sinking_or_hidden_and_is_as_faint`,
+`tests/walking/worn_shadow_test.gd::test_in_the_air_it_is_a_quarter_smaller_each_cell_high_and_none_from_four`,
+`tests/walking/worn_shadow_test.gd::test_its_flag_is_read_as_a_map_is_built_the_walkers_kept_dressed_again`,
+`tests/walking/worn_shadow_test.gd::test_a_shadow_that_is_no_picture_is_logged_once_and_none_worn`,
+`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`
+
 ## Ledges and ice
 
 ### MVE-015 A ledge is jumped its way in one step of two cells
@@ -808,7 +846,11 @@ Tests: `tests/walking/followers_test.gd::test_a_line_of_three_unfolds_step_by_st
 
 Tests: `tests/walking/followers_test.gd::test_removed_it_leaves_the_line_and_the_map_unfreed`,
 `tests/walking/followers_test.gd::test_removed_mid_step_it_ends_its_step_and_shows`,
-`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`
+`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`,
+`tests/walking/followers_test.gd::test_the_traveller_freed_first_as_the_game_quits_the_line_follows_no_one`
+
+The traveller freed first, as the game quits, leaves the line following
+no one, with no error.
 
 ### MVE-067 Out of place, a follower waits hidden on its leader's cell and level
 

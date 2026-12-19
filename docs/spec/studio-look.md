@@ -206,6 +206,31 @@ No first wait.
 
 Tests: `tests/studio/look_test.gd::test_the_box_s_choices_rest_after_each_move_and_take_confirm_meanwhile`
 
+### SLK-032 Up or down held on the box's choices goes again every 0.15 s, a press while resting quiet
+
+As the reference's window of choices (no first delay, SLK-017's rest
+between two): held, the key moves at once, then each 0.15 s. A key
+pressed again while resting moves nothing and makes no sound.
+
+- **Given** four choices, **when** down is pressed twice at once,
+  **then** one move, the second key quiet; held, **then** a move at
+  0.15 s, and another at 0.3 s.
+
+Tests: `tests/studio/choices_look_test.gd::test_up_or_down_held_on_the_box_s_choices_goes_again_every_rest`
+
+### SLK-031 The box's choices are written in the colour their words give, a disabled one grey
+
+Each choice's `Label` (drawn over its button for Studio's shadow) takes
+the colour of its words (MSG-083); a disabled choice stays in Studio's
+colour 7.
+
+- **Given** "[color=#3050c8]Fantastic![/color]", "Nametag [lb]fly]" and a
+  disabled blue "No", **when** they show, **then** "Fantastic!" in blue,
+  "Nametag [fly]" in the text's colour, "No" grey; the buttons' own words
+  transparent.
+
+Tests: `tests/studio/choices_look_test.gd::test_the_box_s_choices_are_written_in_the_colour_their_words_give`
+
 ### SLK-018 The box fades in at 255/1440 s and out at 255/2880 s, as the reference's
 
 - **Given** the Studio box, **when** it is made, **then** its fades are

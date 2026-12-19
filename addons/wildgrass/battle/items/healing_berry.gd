@@ -87,6 +87,7 @@ func eat(battle: WgBattle) -> void:
 	if berry == null:
 		return
 	_eaten(battle)
+	holder.ate_berry = true
 	for effect in battle.each_effects([holder]):
 		effect.on_berry_eaten(battle, holder, berry)
 

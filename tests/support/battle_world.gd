@@ -267,6 +267,9 @@ func _init(parent: Node, map_config := {}) -> void:
 	_item_type_moves()
 	_stat_and_type_quirk_moves()
 	_gated_moves()
+	_sure_effect_moves()
+	_place_moves()
+	_held_item_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -454,6 +457,64 @@ func _gated_moves() -> void:
 	var first := {"effect": &"fake_out", "priority": 3, "effect_chance": 100, "statuses": flinch}
 	_move(&"fake_out", &"normal", physical, 40, first)
 	_move(&"burn_up", &"fire", special, 130, {"effect": &"burn_up"})
+
+
+## Moves of a sure effect (design 41, batch 11): Feint, Hyperspace Hole,
+## Throat Chop, Core Enforcer, Spectral Thief, Knock Off, Incinerate.
+func _sure_effect_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	var hit := [&"contact", &"protectable"]
+	_move(&"feint", &"normal", physical, 30, {"effect": &"feint", "priority": 2})
+	var hole := {"effect": &"hyperspace_hole", "accuracy": 0, "flags": [&"bypasses_substitute"]}
+	_move(&"hyperspace_hole", &"psychic", special, 80, hole)
+	_move(&"throat_chop", &"dark", physical, 80, {"effect": &"throat_chop", "flags": hit})
+	var core := {"effect": &"core_enforcer", "flags": [&"protectable"]}
+	_move(&"core_enforcer", &"dragon", special, 100, core)
+	var thief := {"effect": &"spectral_thief", "flags": hit + [&"bypasses_substitute"]}
+	_move(&"spectral_thief", &"ghost", physical, 90, thief)
+	_move(&"knock_off", &"dark", physical, 65, {"effect": &"knock_off", "flags": hit})
+	var fire := {"effect": &"incinerate", "target": &"adjacent_all_foe", "flags": [&"protectable"]}
+	_move(&"incinerate", &"fire", special, 60, fire)
+
+
+## Moves of a sure effect by the target or the place (design 41, batch 12):
+## Pollen Puff, Sparkling Aria, Plasma Fists, Secret Power.
+func _place_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	_move(
+		&"pollen_puff", &"bug", special, 90, {"effect": &"pollen_puff", "flags": [&"protectable"]}
+	)
+	var song := {
+		"effect": &"sparkling_aria",
+		"target": &"adjacent_all_pokemon",
+		"flags": [&"sound", &"bypasses_substitute", &"protectable"]
+	}
+	_move(&"sparkling_aria", &"water", special, 90, song)
+	var fists := {"effect": &"plasma_fists", "flags": [&"protectable", &"punch"]}
+	_move(&"plasma_fists", &"electric", physical, 100, fists)
+	var secret := {"effect": &"secret_power", "effect_chance": 30, "flags": [&"protectable"]}
+	_move(&"secret_power", &"normal", physical, 70, secret)
+
+
+## Held-item moves (design 41, batch 13): Fling, Bestow, Recycle, Belch.
+func _held_item_moves() -> void:
+	var status := WgMove.Category.STATUS
+	_move(
+		&"fling",
+		&"dark",
+		WgMove.Category.PHYSICAL,
+		0,
+		{"effect": &"fling", "flags": [&"protectable"]}
+	)
+	var gift := {"effect": &"bestow", "accuracy": 0, "flags": [&"bypasses_substitute"]}
+	_move(&"bestow", &"normal", status, 0, gift)
+	_move(
+		&"recycle", &"normal", status, 0, {"effect": &"recycle", "accuracy": 0, "target": &"user"}
+	)
+	var burp := {"effect": &"belch", "flags": [&"protectable"]}
+	_move(&"belch", &"poison", WgMove.Category.SPECIAL, 120, burp)
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

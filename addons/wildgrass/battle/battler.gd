@@ -48,6 +48,13 @@ var held_item: StringName = &""
 ## for good (the player's Thief on a wild one, Pluck) or gave it one (the
 ## player's Thief).
 var kept_item: StringName = &""
+## The item it lost last, used up or not (eaten, thrown, given, knocked
+## off), till it holds one again (design 41, batch 13), as the reference's
+## consumed item: what Recycle brings back. Empty: none.
+var used_up_item: StringName = &""
+## True once it ate a berry this battle, its own or another's (Pluck, one
+## thrown at it), or threw one (Fling): Belch works.
+var ate_berry := false
 ## Its ability in battle: none while suppressed (Gastro Acid), as the
 ## reference's `battle_ability_db_symbol`, so that every read, its effect's
 ## (`ability_of()`) and the direct ones (Levitate's, Magic Guard's), goes
@@ -90,6 +97,8 @@ var attack_order := -1
 var planned_move: WgMove
 ## It has acted this turn.
 var acted := false
+## A bag item was used in its place this turn (Core Enforcer).
+var used_item := false
 ## It changed places this turn (a triple's Shift): a move it aimed at the
 ## place it now stands on has no target.
 var shifted := false

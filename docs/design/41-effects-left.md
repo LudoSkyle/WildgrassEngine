@@ -344,6 +344,26 @@ Visible choices:
   it; the main games keep it.
 - Incinerate: the reference's burnt berry works again after a switch.
 
+Batch 11 is built (MOV-242 to MOV-248), as the reference but two rules
+Poképédia and the Pokémon fandom wiki both give: Spectral Thief steals
+before its blow, and Incinerate destroys the berry. Knock Off's words say
+both Pokémon's sides (19:1056 to 19:1062), a slip of the reference's
+fixed. No two wikis settle Feint's 50 on a target that protected itself,
+Knock Off's ×1.5 through Sticky Hold or a doll, Spectral Thief adding the
+stages rather than taking them, nor Core Enforcer on Multitype: each stays
+the reference's. Hyperspace Hole is Feint's procedure, its power its own.
+The sure effect is `sure_effect` of `basic`; Thief, Pay Day, Pluck and the
+other procedures that answered `effect_working()` with true use it now.
+Feint goes past Quick Guard and Wide Guard (`goes_past_protection` of the
+procedure) and lifts them through `lift()` of the protection, the one
+Phantom Force's lifting uses. Core Enforcer reads a move used this turn
+(`acted`) or a bag item used in the target's place (`used_item`), and
+suppresses with Gastro Acid's `suppress()`. Burn Up's AI weighing (batch
+10's proposal) is in: a blow from a user of its type, low from another.
+
+Left for later: Crafty Shield isn't in the engine; Feint lifts it with
+its batch.
+
 ### Batch 12: Pollen Puff, Sparkling Aria, Plasma Fists, Secret Power
 
 A sure effect that depends on the target or the place: Pollen Puff heals
@@ -357,6 +377,24 @@ Visible choices:
   hit can be said); the main games heal only, failing at full HP.
 - Sparkling Aria: Sheer Force and Shield Dust keep the cure off in the
   main games.
+
+Batch 12 is built (MOV-249 to MOV-252, WTR-037), as the reference but two
+rules Poképédia and the Pokémon fandom wiki both give: Pollen Puff only
+heals an ally, with no blow, and Secret Power's effect is drawn at 30 %
+(the reference's 31 %). No two wikis settle Pollen Puff failing at full
+HP, nor Sheer Force or Shield Dust against Sparkling Aria, nor Ion
+Deluge lasting past the turn: each stays the reference's ("HP is full!",
+the cure through both, the rest of the turn). The battle's place is
+`place` of the setup, filled as the battle is played from the
+`battle_place` tile data under the player (`place_at()` of the
+encounters service), and `current_place()` of the battle, the terrain
+first; a Studio import writes the reference's system tags' places.
+Secret Power's table is the `battle` config's `secret_power_effects`.
+Ion Deluge is a field effect Plasma Fists brings through `bring()` of its
+procedure, for batch 25's Ion Deluge.
+
+Left for later: the reference's zone places (`building`, `volcanic`…)
+have no Studio data; a game sets them through the setup's `place`.
 
 ### Batch 13: Fling, Bestow, Recycle, Belch
 
@@ -374,6 +412,20 @@ Visible choices:
   is to be read.
 - Belch: any berry lost counts in the reference; only one eaten in the
   main games.
+
+Batch 13 is built (MOV-253 to MOV-257), as the reference but four rules
+Poképédia and the Pokémon fandom wiki both give: a berry thrown by Fling
+acts on its target, Flame Orb, Toxic Orb and Poison Barb thrown follow
+the rules of the statuses, a gem used up comes
+back by Recycle, and only a berry eaten lets Belch work. No two wikis
+settle Klutz, Embargo or Magic Room against Fling, an item given by
+Bestow or knocked off coming back by Recycle, nor Recycle's words: each
+stays the reference's (Fling throws, both come back, Recycle unsaid). The
+item used up is `used_up_item` of the battler, set by `change_item()` of
+`battle_items.gd` as an item is lost and cleared as one is held; a berry
+eaten marks `ate_berry` in `eat()` and the healing berries'. Fling's
+statuses are the `battle` config's `fling_statuses`; an item effect acts
+thrown by `on_flung()` (White Herb, Mental Herb).
 
 ### Batch 14: Rollout, Ice Ball, Uproar, Bide
 

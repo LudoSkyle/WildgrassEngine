@@ -143,6 +143,7 @@ A Studio project draws many of these screens as Studio does, through ready-made 
 | `_on_input(event)` | the keys, for the top screen only; return true if taken. A key not taken reaches the screen beneath only if `_lets_input_through()` returns true |
 | `static _prepare(services)` | called once as the game starts, its scene read: build ahead what each opening would (fonts, frames) |
 | `_repeats(key)` | false keeps a held key (`up`, `left`…) from repeating on this screen |
+| `_repeat_pace(key)` | seconds a held key waits before going again (x), then between two (y); zero: the config's `repeat_delay` and `repeat_interval` |
 | `take_quietly()` | called in `_on_input`: the key taken plays no sound |
 | `close()`, `is_closed()`, signal `closed` | closes it; `closed` is emitted once |
 | `crossfade` | seconds the screen takes to show over the picture before it, and to go (0: at once) |

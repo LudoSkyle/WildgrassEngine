@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # with the reference's timings and the `ability` sound; the battle goes on
 # under it.
 
+const T := preload("res://tests/support/tile_builder.gd")
 const World := preload("res://tests/support/battle_screen_world.gd")
 const Banner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
 
@@ -280,6 +281,21 @@ func test_intimidate_in_a_battle_played_shows_its_banner_and_the_battle_goes_on(
 	assert_array(_world.heard.slice(0, 3)).is_equal(
 		["A wild Flamon appeared!", "Go! Plainmon!", "The wild Flamon's Attack fell!"]
 	)
+
+
+func test_a_battle_played_takes_the_place_under_the_player_unless_one_is_given() -> void:
+	_world.map({Vector2i(1, 1): T.GRASS})
+	_world.maps.traveller = _world.walker(Vector2i(1, 1))
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_str(String(battle.setup.place)).is_equal("grass")
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var given := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	given.setup.place = &"cave"
+	assert_str(await _world.play(given)).is_equal("won")
+	assert_str(String(given.setup.place)).is_equal("cave")
 
 
 func test_a_battle_played_on_a_map_in_the_rain_starts_in_the_rain_unsaid() -> void:

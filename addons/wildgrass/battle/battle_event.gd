@@ -8,7 +8,8 @@ extends RefCounted
 ## `position`, step 8, and its `hp` as it comes: its bar shows them),
 ## `recall`;
 ## `experience` (its experience `from` and `to`), `level` (`from` and `to`,
-## `values` its stats `before` and `after`), `learn` (`what`, a move of the
+## `values` its stats `before` and `after`, and its `hp` then: its bar
+## shows them), `learn` (`what`, a move of the
 ## level gained it does not know); `throw` (`what` the ball, `values` its
 ## `shakes`, and `caught`, `critical`, `blocked`), `caught` (the foe caught,
 ## step 4); `ability` and `item` (`what` the ability or item: its banner,

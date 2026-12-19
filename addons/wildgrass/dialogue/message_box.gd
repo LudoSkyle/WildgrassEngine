@@ -315,25 +315,28 @@ func advance(delta: float) -> void:
 
 
 ## Keeps the message from going on until `done` comes: the key may still
-## finish writing it. A box going away (`fade_out`) holds nothing, as a
-## closed one: its conversation is over.
+## finish writing it, the marker shown only once it may go on. A box going
+## away (`fade_out`) holds nothing, as a closed one: its conversation is over.
 func hold_until(done: Signal) -> void:
 	if _going > 0.0:
 		return
 	_held = true
-	done.connect(func(..._args: Array) -> void: _held = false, CONNECT_ONE_SHOT)
+	done.connect(_on_hold_done, CONNECT_ONE_SHOT)
 
 
-## The confirm action, or a click on the box.
-func confirm() -> void:
+## The confirm action, or a click on the box. True if it did something:
+## writing finished or the message gone on; false while nothing may (the
+## message held, locked, or waiting for a tag).
+func confirm() -> bool:
 	if _held and state != State.WRITING:
-		return
+		return false
 	match state:
 		State.WRITING:
-			if not _blocked:
-				_carry = 0.0
-				_pause = 0.0
-				_run(_total, true)
+			if _blocked:
+				return false
+			_carry = 0.0
+			_pause = 0.0
+			_run(_total, true)
 		State.WAITING_KEY:
 			_show_waiting(false)
 			state = State.WRITING
@@ -345,9 +348,12 @@ func confirm() -> void:
 			_next_page()
 		State.WRITTEN:
 			if _options.get("locked", false):
-				return
+				return false
 			dialogue.advanced.emit()
 			_end()
+		_:
+			return false
+	return true
 
 
 ## Closes the box once it has faded away (`fade_out`); at once without.
@@ -396,7 +402,9 @@ func _on_input(event: InputEvent) -> bool:
 	if state == State.CHOOSING:
 		return _on_choice_input(event)
 	if dialogue.is_action(event, "confirm"):
-		confirm()
+		# A key that does nothing makes no sound.
+		if not confirm():
+			take_quietly()
 		return true
 	if _options.get("walk_away", false) and state != State.IDLE:
 		var direction: Vector2i = dialogue.direction_of(event)
@@ -530,7 +538,7 @@ func _act(tag: Dictionary, skipping: bool) -> bool:
 			return _retimed
 		"wait":
 			state = State.WAITING_KEY
-			_show_waiting(true)
+			_show_waiting(_can_go_on())
 			return true
 	return _run_added_tag(tag["name"], value)
 
@@ -554,7 +562,7 @@ func _on_tag_done(..._args: Array) -> void:
 func _page_written() -> void:
 	if _bottom < _lines - 1:
 		state = State.PAGE_WRITTEN
-		_show_waiting(true)
+		_show_waiting(_can_go_on())
 		return
 	if not _answers.is_empty():
 		state = State.CHOOSING
@@ -569,7 +577,24 @@ func _page_written() -> void:
 		return
 	state = State.WRITTEN
 	_auto_left = float(_options.get("auto", 0.0))
-	_show_waiting(_auto_left <= 0.0 and not _options.get("skip", false))
+	_show_waiting(_can_go_on())
+
+
+## True if the key would pass the written message on, the marker shown: not
+## held nor locked, nor going on by itself (`auto`, `skip`).
+func _can_go_on() -> bool:
+	if _held:
+		return false
+	if state == State.WRITTEN:
+		var by_itself: bool = _options.get("skip", false) or _auto_left > 0.0
+		return not (by_itself or _options.get("locked", false))
+	return state in [State.WAITING_KEY, State.PAGE_WRITTEN]
+
+
+## The hold over: the marker shown if the key may pass the message on now.
+func _on_hold_done(..._args: Array) -> void:
+	_held = false
+	_show_waiting(_can_go_on())
 
 
 func _end() -> void:
@@ -586,7 +611,7 @@ func _open_choices() -> void:
 	for index in _answers.size():
 		var button := _model.duplicate() as Button
 		button.show()
-		button.text = _answers[index]["text"]
+		_MessageTags.write_choice(button, _answers[index]["text"])
 		button.disabled = _answers[index]["disabled"]
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
@@ -695,9 +720,14 @@ func _rows_that_fit() -> int:
 	return maxi(1, floori((space + gap) / (row + gap)))
 
 
-## Against the frame's right edge: above it, below when the box is at the top.
+## Against the frame's right edge: above it, below when the box is at the top;
+## at the screen's top left, `margin` in, while the dialogue config's
+## `choices_on_top` holds.
 func _place_choices() -> void:
 	_place_beside(_choices)
+	var on_top := dialogue.config().choices_on_top
+	if not on_top.is_empty() and services != null and services.story.check(on_top):
+		_choices.position = Vector2(margin, margin)
 
 
 func _place_beside(node: Control) -> void:
@@ -725,31 +755,10 @@ func _open_number() -> void:
 
 
 ## Writes the number: whole in its `Label`, or a place a `Label` of
-## `number_digits`, each a digit or 0, the chosen one in
-## `chosen_digit_color`. A game's box may draw it otherwise.
+## `number_digits`, the chosen one in `chosen_digit_color` (`_NumberEntry`).
+## A game's box may draw it otherwise.
 func _show_number() -> void:
-	if _number_value != null:
-		_number_value.visible = not _entry.by_digit
-		_number_value.text = str(_entry.value)
-	if _number_digits != null:
-		_number_digits.visible = _entry.by_digit
-	if not _entry.by_digit:
-		return
-	var places := _entry.places("0")
-	var cells := _number_digits.get_children()
-	for index in range(cells.size() - 1, places.size() - 1, -1):
-		var extra := cells[index]
-		_number_digits.remove_child(extra)
-		extra.queue_free()
-	for index in range(cells.size(), places.size()):
-		_number_digits.add_child(cells[0].duplicate())
-	for index in places.size():
-		var cell := _number_digits.get_child(index) as Label
-		cell.text = places[index]
-		if index == _entry.chosen():
-			cell.add_theme_color_override(&"font_color", chosen_digit_color)
-		else:
-			cell.remove_theme_color_override(&"font_color")
+	_entry.write(_number_value, _number_digits, chosen_digit_color)
 
 
 ## Against the frame's right edge: above it, below when the box is at the
@@ -928,19 +937,8 @@ func _arrange(place: String) -> void:
 ## The player's money beside the box, its words written as the message
 ## opens; hidden when the message does not ask it.
 func _show_money(shown: bool) -> void:
-	if _money == null:
-		return
-	_money.visible = shown
-	if not shown:
-		return
-	var texts := services.texts if services != null else null
-	if texts == null:
-		return
-	if _money_title != null:
-		_money_title.text = texts.label(money_title_text)
-	if _money_amount != null:
-		var amount := services.bag.money if services.bag != null else 0
-		_money_amount.text = texts.label(money_amount_text, {"money": amount})
+	var nodes := [_money, _money_title, _money_amount]
+	_Dress.money(nodes, [money_title_text, money_amount_text], services, shown)
 
 
 ## The `inset` picture shown, or none; the text beside it, `inset_gap`

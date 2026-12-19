@@ -775,7 +775,314 @@ too; a pure Fire user is left with no type.
 
 Tests: `tests/battle/gated_moves_test.gd::test_burn_up_fails_from_a_user_not_of_its_type_even_of_protean`,
 `tests/battle/gated_moves_test.gd::test_burn_up_burns_its_type_out_of_its_user_till_it_leaves`,
-`tests/battle/gated_moves_test.gd::test_burn_up_leaves_its_user_s_other_types_and_the_one_added`
+`tests/battle/gated_moves_test.gd::test_burn_up_leaves_its_user_s_other_types_and_the_one_added`,
+`tests/battle/sure_effect_moves_test.gd::test_the_ai_weighs_burn_up_as_a_blow_from_a_user_of_its_type_only`
+
+The AI weighs it as a blow from a user of its type, low from another.
+
+Why: Better than the reference: its AI weighs Burn Up the wrong way
+round, low from a user of its type, the one it works from.
+
+### MOV-242 A sure effect takes no draw
+
+`sure_effect` of `basic`: its added effect works whatever its chance, no
+draw taken, as the reference's sure-effect moves: Thief, Pay Day, Pluck,
+Feint, Throat Chop, Core Enforcer, Knock Off…
+
+- **Given** Knock Off of a 1 % chance, **when** its effect is asked,
+  **then** it works each time.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_a_sure_effect_takes_no_draw_whatever_its_chance`,
+`tests/battle/sure_effect_moves_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
+### MOV-243 Feint and Hyperspace Hole go past every protection and lift it
+
+As the reference: no protection keeps them off (`goes_past_protection`),
+Quick Guard and Wide Guard included; once they hit, the target loses its
+protection for the rest of the turn, "{pokemon} fell for the feint!".
+Feint's power is 50 on a target whose last use that worked this turn was
+a move of `protect`'s; Hyperspace Hole keeps its own.
+
+- **Given** a foe using Protect, **when** Feint is used, **then** it hits
+  at 50, "fell for the feint!", the protection gone.
+- **Given** a foe using Quick Guard or Wide Guard, **when** Feint is
+  used, **then** it hits and lifts it.
+- **Given** a foe using Protect, **when** Hyperspace Hole is used,
+  **then** it hits at 80 and lifts it.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_feint_hits_through_protect_and_lifts_it`,
+`tests/battle/sure_effect_moves_test.gd::test_feint_s_power_is_its_own_on_a_target_that_did_not_protect_itself`,
+`tests/battle/sure_effect_moves_test.gd::test_a_protection_counts_this_turn_only_and_once_it_worked`,
+`tests/battle/sure_effect_moves_test.gd::test_feint_goes_past_quick_guard_and_wide_guard_and_lifts_them`,
+`tests/battle/sure_effect_moves_test.gd::test_hyperspace_hole_lifts_a_protection_its_power_its_own`
+
+### MOV-244 Throat Chop keeps its target's sound moves off for two turns
+
+As the reference: a target not under it already can't use a sound move
+till the end of the second turn after; chosen, "The effects of Throat
+Chop prevent {pokemon} from using certain moves!"; chosen before, the same
+words and nothing more. Used again while it holds, it isn't renewed.
+
+- **Given** a foe hit by Throat Chop, **when** it would choose Hyper
+  Voice, **then** it is refused; two turns after, it can.
+- **Given** a foe that chose Hyper Voice, **when** a faster Throat Chop
+  hits it, **then** its Hyper Voice is kept off.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_throat_chop_keeps_sound_moves_off_two_turns_after`,
+`tests/battle/sure_effect_moves_test.gd::test_a_sound_move_chosen_before_throat_chop_is_kept_off`
+
+### MOV-245 Core Enforcer suppresses the ability of a target that has played
+
+As the reference: a target standing that has used a move this turn, or
+had a bag item used in its place, before Core Enforcer hit it has its
+ability suppressed as Gastro Acid's, "{pokemon}'s Ability was
+suppressed!"; whatever the ability, Multitype too; not twice.
+
+- **Given** a faster foe that used Splash, **when** Core Enforcer hits
+  it, **then** its ability is suppressed.
+- **Given** a slower foe, **when** Core Enforcer hits it, **then**
+  nothing more.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_core_enforcer_suppresses_the_ability_of_a_target_that_moved`,
+`tests/battle/sure_effect_moves_test.gd::test_core_enforcer_leaves_a_target_yet_to_move`,
+`tests/battle/sure_effect_moves_test.gd::test_core_enforcer_counts_a_bag_item_used_this_turn_only`,
+`tests/battle/sure_effect_moves_test.gd::test_core_enforcer_counts_an_item_used_and_suppresses_once_nor_a_fainted_one`
+
+### MOV-246 Spectral Thief takes its target's raised stages before its blow
+
+Each stage above 0 goes to its user, which takes it as its own whatever
+it had, as the reference's; the target's goes back to 0, its lowered
+stages kept: "{pokemon} stole the target's boosted stats!". Its blow then
+counts them.
+
+- **Given** a foe at Attack +2 and its user at +4, **when** Spectral
+  Thief is used, **then** its user's Attack is +2, the foe's 0.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_spectral_thief_takes_the_raised_stages_before_its_blow`,
+`tests/battle/sure_effect_moves_test.gd::test_spectral_thief_hits_with_the_stages_it_took`
+
+Why: Better than the reference: it steals before its blow, as Poképédia
+and the Pokémon fandom wiki say (the reference: after it).
+
+### MOV-247 Knock Off hits harder on an item it can take, then knocks it off
+
+As the reference: its power ×1.5, rounded down (97), on a target whose
+item it can take (not through Sticky Hold nor a doll); then "{pokemon}
+knocked off {target}'s {item}!", by the two Pokémon's sides, and the
+item gone till the battle ends. A user knocked out by the target's Rocky
+Helmet, Rough Skin or Iron Barbs knocks nothing off.
+
+- **Given** a foe holding Leftovers, **when** Knock Off hits it, **then**
+  97 power, "knocked off the wild …'s Leftovers!", no item.
+- **Given** a foe of Sticky Hold or behind a doll, **when** Knock Off
+  hits it, **then** 65 power, its item kept.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_knock_off_hits_harder_and_knocks_the_item_off`,
+`tests/battle/sure_effect_moves_test.gd::test_knock_off_says_both_sides_when_a_wild_one_knocks_the_player_s_off`,
+`tests/battle/sure_effect_moves_test.gd::test_knock_off_neither_hits_harder_nor_knocks_off_through_sticky_hold_or_a_doll`,
+`tests/battle/sure_effect_moves_test.gd::test_a_user_knocked_out_by_rocky_helmet_or_rough_skin_knocks_nothing_off`
+
+Why: Better than the reference: its words say each Pokémon's side; the
+reference picks the line by its user's side alone, so a wild Pokémon
+knocks off "the wild" player's item.
+
+### MOV-248 Incinerate burns a berry or a gem up before its blow
+
+As the reference: before the HP fall, a target whose item it can take
+loses a gem silently, or a berry, "{pokemon}'s {item} was burned up!",
+for good; a Sitrus Berry the blow would set off is gone first. Not behind
+a doll; another item stays.
+
+- **Given** a foe holding a Sitrus Berry, **when** Incinerate drops it
+  below half its HP, **then** "was burned up!" and nothing eaten.
+
+Tests: `tests/battle/sure_effect_moves_test.gd::test_incinerate_burns_a_berry_up_before_the_blow_could_set_it_off`,
+`tests/battle/sure_effect_moves_test.gd::test_incinerate_burns_a_gem_silently_and_leaves_another_item`,
+`tests/battle/sure_effect_moves_test.gd::test_incinerate_burns_nothing_behind_a_doll`
+
+Why: Better than the reference: the berry is destroyed, as Poképédia and
+the Pokémon fandom wiki say (the reference leaves it held but dead till
+its holder leaves the field).
+
+### MOV-249 Pollen Puff hurts a foe and heals an ally by half, with no blow
+
+On an ally, no blow: half its max HP back, rounded down, "{pokemon}'s HP
+was restored."; at full HP, "{pokemon}'s HP is full!". Under Heal Block,
+its user's or the ally's, nothing, unsaid, as the reference's. Its effect
+takes no draw.
+
+- **Given** an ally at 10 HP, **when** Pollen Puff is aimed at it,
+  **then** no blow, 10 + half its max HP.
+- **Given** an ally at full HP, **when** Pollen Puff is aimed at it,
+  **then** "HP is full!".
+- **Given** Heal Block on the user or the ally, **when** Pollen Puff is
+  aimed at it, **then** nothing.
+
+Tests: `tests/battle/place_moves_test.gd::test_pollen_puff_hurts_a_foe`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_heals_an_ally_by_half_with_no_blow`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_on_an_ally_at_full_hp_says_so`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_does_nothing_to_an_ally_under_heal_block_its_or_its_user_s`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_on_a_foe_and_an_ally_hurts_the_one_heals_the_other`,
+`tests/battle/place_moves_test.gd::test_their_effect_takes_no_draw_whatever_its_chance`
+
+Why: Better than the reference: an ally is only healed, as Poképédia and
+the Pokémon fandom wiki say (the reference still deals it a blow of no
+damage).
+
+### MOV-250 Sparkling Aria cures the burn of those it hits
+
+As the reference: each target hit, foe or ally, burned, is cured,
+"{pokemon}'s burn was healed."; another status stays. Shield Dust and
+Sheer Force keep nothing off; one knocked out is not cured.
+
+- **Given** a burned ally and a burned foe, **when** Sparkling Aria hits
+  them, **then** both are cured.
+- **Given** a burned foe of Shield Dust, **when** Sparkling Aria hits it,
+  **then** it is cured.
+
+Tests: `tests/battle/place_moves_test.gd::test_sparkling_aria_cures_the_burn_of_those_it_hits_foe_and_ally`,
+`tests/battle/place_moves_test.gd::test_sparkling_aria_cures_through_shield_dust_and_not_one_knocked_out`
+
+### MOV-251 Plasma Fists turns Normal moves Electric till the turn ends
+
+As the reference: after its blow, Ion Deluge on the field, "A deluge of
+ions showers the battlefield!": every Normal move turns Electric, unless
+its procedure keeps its type (Hidden Power), till the end of the turn.
+Ion Deluge already on, only the blow.
+
+- **Given** Plasma Fists used, **when** Tackle is played this turn,
+  **then** it is Electric; the next turn, Normal.
+
+Tests: `tests/battle/place_moves_test.gd::test_plasma_fists_turns_normal_moves_electric_for_the_rest_of_the_turn`,
+`tests/battle/place_moves_test.gd::test_plasma_fists_brings_no_second_ion_deluge`,
+`tests/battle/place_moves_test.gd::test_plasma_fists_in_a_turn_played`
+
+### MOV-252 Secret Power adds the battle's place's effect, 30 %
+
+Drawn once for all its targets: the place's effect, the `battle` config's
+`secret_power_effects` (the reference's table: paralysis on regular
+ground, sleep in grass, a flinch in a cave, Attack −1 on water…; the
+terrain's first). A place with no effect keeps every target off, unsaid.
+
+- **Given** a battle in grass and a draw under 30, **when** Secret Power
+  hits, **then** the foe falls asleep.
+- **Given** Psychic Terrain on, **when** its effect is drawn, **then**
+  Speed −1.
+- **Given** a draw of 30 or more, **when** Secret Power hits, **then**
+  nothing more.
+
+Tests: `tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_the_place_s`,
+`tests/battle/place_moves_test.gd::test_secret_power_takes_the_terrain_first`,
+`tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_drawn_at_30_in_100`,
+`tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_drawn_once_for_all_its_targets`,
+`tests/battle/place_moves_test.gd::test_secret_power_where_the_place_has_no_effect_keeps_off_unsaid`
+
+Why: Better than the reference: 30 %, as Poképédia and the Pokémon fandom
+wiki say (the reference draws 31 %).
+
+### MOV-253 The item a battler lost last is its used-up item till it holds one again
+
+As the reference's consumed item: an item lost, whatever took it (eaten,
+thrown, given, knocked off, a gem used up), is its `used_up_item`, the
+last one kept; holding an item again clears it. A berry eaten, its own,
+another's by Pluck or one thrown at it, or one it threw, marks it as
+having eaten one (`ate_berry`) for the battle.
+
+- **Given** a battler losing its Leftovers, **when** it then holds an Iron
+  Ball, **then** it has no used-up item.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_an_item_lost_is_the_last_used_up_till_one_is_held_again`,
+`tests/battle/held_item_moves_test.gd::test_its_own_berry_eaten_counts_for_belch`,
+`tests/battle/held_item_moves_test.gd::test_persim_and_leppa_berries_eaten_count_for_belch`
+
+### MOV-254 Fling throws its user's item for its power, and the item acts on the target
+
+Its power is the item's `fling_power`; "But it failed!" holding none of a
+power. The item held is read, so Klutz, Embargo and Magic Room don't stop
+it, as the reference's. A blow that lands throws the item away; it acts
+on each target still standing: Flame Orb, Toxic Orb, Poison Barb and
+Light Ball their status, King's Rock and Razor Fang a flinch (the
+`battle` config's `fling_statuses`), with every rule of the statuses; a
+berry is eaten by the target; White Herb and Mental Herb act on it. A
+thrown berry counts as eaten by its user (Belch). Reaching no one, the
+item stays.
+
+- **Given** a user holding an Iron Ball, **when** Fling hits, **then** 130
+  power and the ball is gone.
+- **Given** Flame Orb thrown at a Fire type, **when** Fling hits, **then**
+  no burn.
+- **Given** a Sitrus Berry thrown at a hurt foe, **when** Fling hits,
+  **then** the foe gets its HP back.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_fling_hits_with_its_item_s_power_and_throws_it_away`,
+`tests/battle/held_item_moves_test.gd::test_fling_fails_holding_nothing_or_an_item_of_no_power`,
+`tests/battle/held_item_moves_test.gd::test_fling_throws_through_klutz`,
+`tests/battle/held_item_moves_test.gd::test_fling_keeps_its_item_when_it_reaches_no_one`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_statuses_by_the_item_thrown`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_status_keeps_the_rules_of_statuses`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_king_s_rock_flinches_a_target_yet_to_act`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_berry_is_eaten_by_its_target_and_counts_as_eaten_by_its_user`,
+`tests/battle/held_item_moves_test.gd::test_fling_throws_nothing_at_no_one_standing_and_feeds_no_fainted_target`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_herbs_act_on_their_target`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_other_item_does_nothing_more`,
+`tests/battle/held_item_moves_test.gd::test_their_effect_takes_no_draw_whatever_its_chance`
+
+Why: Better than the reference: a thrown berry acts on the target, as
+Poképédia and the Pokémon fandom wiki say (the reference's does nothing);
+Flame Orb, Toxic Orb and Poison Barb follow the main games' rules of the
+statuses, as Poképédia and the Pokémon fandom wiki give them (the
+reference overwrites the target's status and ignores its immunities for
+those three).
+
+### MOV-255 Recycle brings back the item its user lost last
+
+As the reference: its user holds its used-up item again, unsaid, and
+keeps it after the battle; "But it failed!" with none.
+
+- **Given** a user that threw its Leftovers, **when** Recycle is used,
+  **then** it holds Leftovers again.
+- **Given** a gem used up, **when** Recycle is used, **then** the gem is
+  back.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_recycle_brings_back_the_item_lost_last_for_after_the_battle`,
+`tests/battle/held_item_moves_test.gd::test_recycle_fails_with_nothing_lost`,
+`tests/battle/held_item_moves_test.gd::test_recycle_brings_back_a_gem_used_up`
+
+Why: Better than the reference: a gem comes back too, as Poképédia and
+the Pokémon fandom wiki say of any single-use item used up (the
+reference's Recycle works but brings nothing back).
+
+### MOV-256 Bestow gives its user's item to the target
+
+As the reference: "{pokemon} received {item} from {target}!" by both
+Pokémon's sides; "But it failed!" when its user can't lose its item or
+the target holds one. The item counts as its user's used-up item
+(Recycle). After the battle each holds its own again, but a wild foe
+keeps one the player's Pokémon gave it.
+
+- **Given** a user holding Leftovers and a wild foe holding nothing,
+  **when** Bestow is used, **then** "The wild … received Leftovers from
+  …!" and the foe holds it for good.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_bestow_gives_the_user_s_item_to_the_target_said`,
+`tests/battle/held_item_moves_test.gd::test_bestow_to_an_ally_or_of_an_item_not_its_own_keeps_its_own`,
+`tests/battle/held_item_moves_test.gd::test_bestow_s_item_goes_back_after_a_trainer_s_battle`,
+`tests/battle/held_item_moves_test.gd::test_bestow_fails_holding_nothing_on_a_target_holding_one_or_an_item_kept`
+
+### MOV-257 Belch fails till its user ate a berry
+
+"But it failed!" until its user has eaten a berry this battle, switched
+out or not; a berry lost uneaten (knocked off, burned up, given) does not
+count.
+
+- **Given** a user that ate nothing, **when** Belch is used, **then** "But
+  it failed!"; after a berry eaten, it hits.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_belch_fails_till_its_user_ate_a_berry`,
+`tests/battle/held_item_moves_test.gd::test_a_berry_lost_uneaten_does_not_count_for_belch`
+
+Why: Better than the reference: only a berry eaten counts, as Poképédia
+and the Pokémon fandom wiki say (the reference counts any berry lost).
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 

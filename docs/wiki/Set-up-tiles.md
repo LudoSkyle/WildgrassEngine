@@ -68,6 +68,7 @@ A bridge's deck is level 1:
 | `message` | String | what the tile says when the player faces it (a bookshelf) | [Add a sign](Add-a-sign) |
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |
 | `encounter_area` | int | the area of the terrain, for several tables on one map | [Add wild Pokémon](Add-wild-Pokemon) |
+| `battle_place` | String | where a battle started on it is fought (`grass`, `cave`, `water`, `shallow_water`…), for Secret Power; none: regular ground | [Drive a battle in code](Drive-a-battle-in-code) |
 | `terrain_tag` | int | a number an event reads into a variable | [Event commands](Event-commands) |
 | `step_particle` | PackedStringArray | the particle a walker coming onto it shows: one name; four, for a walker facing down, left, right, up; or eight, two for each way, one for each leading foot | [Show an emotion](Show-an-emotion) |
 | `step_print` | bool | its `step_particle` is a print: left only by a walker whose `prints` are on | [Show an emotion](Show-an-emotion) |

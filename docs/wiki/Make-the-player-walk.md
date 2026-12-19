@@ -54,7 +54,8 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | `facing` | down | where it faces |
 | `level` | `0` | its level: 0 the ground, 1 a bridge's deck |
 | `sprite` | `Sprite` | its `AnimatedSprite2D` |
-| `shadow` | `Shadow` | shown while it jumps, if present |
+| `shadow` | `Shadow` | shown while it jumps, if present, unless it wears the config's `shadow` |
+| `casts_shadow` | on | wears the `movement` config's `shadow`; off: none, nor its own `Shadow` |
 | `jumps` | on | jumps ledges; off: an open ledge is a cell like any other |
 | `slides` | on | slides on ice |
 | `through` | off | blocks no walker and no walker blocks it |
@@ -113,11 +114,15 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
 | `patience` | `2` | seconds a scripted walk waits for a cell before giving up ([Make an NPC move](Make-an-NPC-move)) |
 | `path_cells` | `400` | cells a path search visits at most |
+| `shadow` | none | a picture every walker wears under its feet, at rest and in the air: its first cell of `shadow_grid`, its bottom centre `shadow_drop` pixels under the walker's ground line. Shown with the walker's sprite, as faint, a quarter smaller each cell of a jump's height, none from four; none while it swims, sinks in a swamp, casts none (`casts_shadow`) or a script hides it (`shadow_shown`). None: walkers show only their own `Shadow`, while jumping |
+| `shadow_flag` | none | a flag read as a map is built (and as a walker enters): off, no walker wears the shadow. None: always worn |
+| `shadow_grid` | `{"x": 1, "y": 1}` | the cells across and down the `shadow` picture is cut into |
+| `shadow_drop` | `0` | pixels its bottom lies under the walker's ground line |
 | `actions` | below | the input action of each key |
 
 `actions`: `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right`, `run` `run`, `interact` `ui_accept`, `menu` `ui_cancel`, `shortcuts` `ui_focus_prev`. Set only those you change; an empty one is no key; one missing from the input map is logged once. See [Change the controls](Change-the-controls).
 
-A pace or a length not positive, a negative `patience` or `hold_seconds`, a `path_cells` below 1, a `swamp_stuck_chance` outside 0 to 1, `swamp_stuck_turns` whose most is under their fewest are logged and reset.
+A pace or a length not positive, a negative `patience` or `hold_seconds`, a `path_cells` below 1, a `swamp_stuck_chance` outside 0 to 1, `swamp_stuck_turns` whose most is under their fewest, a `shadow_grid` below 1 are logged and reset; a `shadow` that is no picture is logged once.
 
 The option `auto_run` (off by default) makes the player run without the key ([Add an option](Add-an-option)); in code, `Wildgrass.walkers.auto_run`.
 
@@ -133,6 +138,7 @@ The option `auto_run` (off by default) makes the player run without the key ([Ad
 | `cell`, `destination`, `heading`, `is_moving`, `is_running`, `is_jumping`, `is_sliding` | where it is and what it does |
 | `step_progress`, `step_pace`, `step_seconds`, `destination_level`, `step_count` | its step under way |
 | `look_offset`, `shadow_offset`, `shadow_shown` | moves its picture or its shadow without moving its cell |
+| `WornShadow` | its child `WgWornShadow` wearing the config's `shadow`, first under it; `Wildgrass.walkers.dress(walker)` puts it on or takes it off by the config and its flag now |
 
 ```gdscript
 var player := Wildgrass.maps.traveller as WgWalker

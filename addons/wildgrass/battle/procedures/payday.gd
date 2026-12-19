@@ -9,10 +9,8 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 const COINS_PER_LEVEL := 5
 
 
-func effect_working(
-	_battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
-) -> bool:
-	return true
+func _init() -> void:
+	sure_effect = true
 
 
 func deal_effect(

@@ -169,15 +169,28 @@ const BUTTONS: Dictionary[int, StringName] = {
 const INVISIBLE := "invisible_"
 ## The name of an invisible event, as the reference's tag.
 const INVISIBLE_NAME := "OBJ_INVISIBLE"
+## An event that swims (`swims`): on water only, as the reference's
+## surfing events.
+const SURFING := "surf_"
+## An event that never slides (`slides` off): not on ice, rapids or slopes.
+const NO_SLIDE := "[noslide=on]"
 ## An event that pushes no particle of the ground as it moves, nor dust; one
 ## shown by no sprite neither.
 const PARTICLE_OFF := "[particle=off]"
 const SPRITE_OFF := "[sprite=off]"
 ## An event that shows its reflection; one without has none.
 const REFLECTION_ON := "[reflection=on]"
+## An event that follows event ID of its map, a step behind it.
+const FOLLOW := "\\[follow=([0-9]+)\\]"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
+## An event named starting so casts no shadow (`casts_shadow` off); one
+## named starting with `SUP` neither, as the reference.
+const NO_SHADOW := "§"
+const SUP := "¤"
+## The sheet of the reference's characters' shadow, among the characters'.
+const SHADOW_SHEET := "0 ombre translucide"
 ## An event drawn moved from its cell, in Studio's screen units (32 a
 ## cell), its cell unchanged: `[offset_x=N]`, `[offset_y=N]` in its name.
 const OFFSET_UNITS := 32.0
@@ -328,6 +341,13 @@ func berry_commons() -> Array[int]:
 					_berry_commons.append(number)
 					break
 	return _berry_commons
+
+
+## The number of the event an event named `name` follows (`[follow=ID]`, its
+## first), else 0.
+static func follows_of(name: String) -> int:
+	var found := RegEx.create_from_string(FOLLOW).search(name)
+	return found.get_string(1).to_int() if found != null else 0
 
 
 ## True if an event named `name` is invisible, as the reference names one:
@@ -526,11 +546,14 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.invisible_blocker = is_invisible(name) or is_berry_tree(event)
 	node.ground_particles = not (name.contains(PARTICLE_OFF) or name.contains(SPRITE_OFF))
 	node.reflects = name.contains(REFLECTION_ON)
+	node.follows = follows_of(name)
 	var given: Array = event.get("pages", [])
 	var pages: Array[WgEventPage] = []
 	for page: Dictionary in given:
 		pages.append(build_page(page, given[0] if name.contains(SAME_SHEET) else {}))
 	node.pages = pages
+	node.swims = name.contains(SURFING)
+	node.slides = not name.contains(NO_SLIDE)
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	# Its sprite's rest: the walker keeps it as it moves and jumps.
@@ -539,6 +562,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 		* (cell_size / OFFSET_UNITS)
 	)
 	node.add_child(sprite)
+	node.casts_shadow = not (name.begins_with(NO_SHADOW) or name.begins_with(SUP))
 	return node
 
 

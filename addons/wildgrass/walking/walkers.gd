@@ -21,6 +21,8 @@ signal led_changed(leader: WgWalker)
 ## player's steps (`traveller_moved()`).
 signal traveller_stepped(counted: bool)
 
+## The group of the walkers in the tree.
+const GROUP := &"wildgrass_walkers"
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
@@ -73,6 +75,8 @@ var in_battle: Callable = func() -> bool: return false
 var random := RandomNumberGenerator.new()
 
 var _events: WeakRef
+## The `movement` config's shadow pictures by path; null: none there.
+var _shadow_pictures := {}
 ## Who drives each driven walker (`drive()`).
 var _drivers: Dictionary[WgWalker, Callable] = {}
 
@@ -135,6 +139,7 @@ func _init(
 	tiles = tiles_service
 	hooks.add(&"can_step", &"wildgrass_walkers", _keep_walkers_apart)
 	hooks.add(&"story_term", &"wildgrass_walkers", _story_term)
+	hooks.add(&"map_built", &"wildgrass_walkers", _on_map_built)
 	maps.map_changed.connect(_on_map_changed)
 	maps.cleared.connect(_end_all)
 
@@ -758,6 +763,47 @@ static func map_of(node: Node) -> WgMap:
 ## The world cell of `local`, a cell of `map`.
 func world_cell(map: WgMap, local: Vector2i) -> Vector2i:
 	return tiles.cell_of(maps.rect(map).position) + local
+
+
+## Puts under `walker` the `movement` config's shadow (`shadow`, a
+## `WgWornShadow`) while its `shadow_flag` is on, else takes it away: as it
+## enters, and the walkers kept from map to map (the player, its line) as
+## each map is built, as the reference makes its characters' sprites. A
+## picture missing is logged once.
+func dress(walker: WgWalker) -> void:
+	# No movement config given: no shadow, the config left unread until used.
+	var settings := movement() if config != null and config.is_given(&"movement") else null
+	var picture: Texture2D = null
+	if (
+		settings != null
+		and not settings.shadow.is_empty()
+		and (settings.shadow_flag.is_empty() or (story != null and story.has(settings.shadow_flag)))
+	):
+		picture = _shadow_picture(settings.shadow)
+	if picture == null:
+		WgWornShadow.put_on(walker, null)
+	else:
+		WgWornShadow.put_on(walker, picture, settings.shadow_grid, settings.shadow_drop)
+
+
+func _shadow_picture(path: String) -> Texture2D:
+	if not _shadow_pictures.has(path):
+		var found: Texture2D = null
+		if ResourceLoader.exists(path):
+			found = load(path) as Texture2D
+		if found == null:
+			log.warn(&"walkers", "the movement config's shadow %s is no picture" % path)
+		_shadow_pictures[path] = found
+	return _shadow_pictures[path]
+
+
+func _on_map_built(_map: Node, _map_id: StringName = &"") -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	for walker: Node in tree.get_nodes_in_group(GROUP):
+		if walker is WgWalker:
+			dress(walker as WgWalker)
 
 
 func movement() -> WgMovementConfig:

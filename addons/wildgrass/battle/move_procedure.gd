@@ -46,6 +46,10 @@ var type_kept := false
 ## and drains; else a target whose doll took its blow is left out.
 var goes_past_dolls := false
 
+## True if no protection keeps the move off (Feint, Hyperspace Hole), Quick
+## Guard and Wide Guard included, as the reference's.
+var goes_past_protection := false
+
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if not usable(battle, user, move):

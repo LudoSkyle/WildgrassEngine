@@ -17,7 +17,7 @@ How `proceed()` plays a move on its targets, any link able to stop the rest:
 1. **Reach** each target (`reach()`): its types' immunity (`is_immune`) or an ability's (Levitate), then what keeps the move off (Protect), then accuracy (`chance_of_hit`). A target missed is told why.
 2. None reached: `on_failure(reason)`, and the move failed.
 3. `deal_damage()` on those reached; false stops here.
-4. For each target, `effect_working()`: does the added effect happen (`basic` draws the move's `effect_chance`, 0: always)?
+4. For each target, `effect_working()`: does the added effect happen (`basic` draws the move's `effect_chance`, 0: always; with `sure_effect`, no draw)?
 5. On those it works on: `deal_status()` (the move's `statuses`), `deal_stats()` (its `stat_changes`), then `deal_effect()` (its own).
 
 ## Where things go
@@ -91,7 +91,7 @@ func deal_effect(
 | `status_targets(user, targets)`, `stat_targets(user, targets)` | who gets the statuses, the stages | the targets |
 | `has_added_effect(user, move)` | Sheer Force takes its effect off | statuses or stages of an attack |
 
-A procedure whose `played_move` type no effect may change (Hidden Power's) sets `type_kept = true` in its `_init()`.
+A procedure whose `played_move` type no effect may change (Hidden Power's) sets `type_kept = true` in its `_init()`. In the same way, a `basic` whose added effect is sure (Thief, Knock Off) sets `sure_effect = true`, and one no protection keeps off (Feint) sets `goes_past_protection = true`.
 
 `on_failure`'s `reason` is `usable_by_user` (the user could not move), `no_target`, `immunity`, `blocked` or `accuracy`.
 
@@ -184,6 +184,20 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `synchronoise` | fails when no target shares its user's type; hits only those that do |
 | `fake_out` | `basic`, in `FIRST_TURN_ONLY` |
 | `burn_up` | fails from a user not of its type, then takes that type off it (`set_types()`) |
+| `feint`, `hyperspace_hole` | past every protection (`goes_past_protection`), then lifts it; Feint at 50 on a target that protected itself |
+| `throat_chop` | the target can't use a sound move for two turns |
+| `core_enforcer` | suppresses the ability of a target that played this turn |
+| `spectral_thief` | takes the target's raised stages, then hits |
+| `knock_off` | ×1.5 on an item it can take, then knocks it off |
+| `incinerate` | burns a berry or a gem up before its blow |
+| `pollen_puff` | hurts a foe; heals an ally by half, with no blow |
+| `sparkling_aria` | cures the burn of those it hits |
+| `plasma_fists` | Ion Deluge till the turn ends: Normal moves turn Electric |
+| `secret_power` | 30 %: the battle's place's effect (`secret_power_effects`) |
+| `fling` | the held item's `fling_power`, the item thrown; its status (`fling_statuses`), berry or `on_flung()` on the target |
+| `bestow` | gives the user's item to a target holding none |
+| `recycle` | its user holds its `used_up_item` again |
+| `belch` | fails till its user ate a berry (`ate_berry`) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
