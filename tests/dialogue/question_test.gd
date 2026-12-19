@@ -220,6 +220,27 @@ func test_choices_sit_against_the_frame_right_edge_on_its_outer_side() -> void:
 		_world.dialogue.close()
 
 
+# While the config's `choices_on_top` holds, the choices stand at the
+# screen's top left, `margin` in (the reference's switch 26).
+func test_while_choices_on_top_holds_the_choices_stand_at_the_top_left() -> void:
+	_world.sandbox.write_json("config/dialogue.json", {"choices_on_top": "up_there"})
+	for flag: bool in [true, false]:
+		if flag:
+			_world.story.set_flag(&"up_there")
+		else:
+			_world.story.clear_flag(&"up_there")
+		_ask("Pick?", ["A", "B"])
+		_world.dialogue.box.advance(1.0)
+		var frame := (_world.dialogue.box.get_node("Frame") as Control).get_rect()
+		var margin: float = _world.dialogue.box.margin
+		var choices := _choices().get_rect()
+		if flag:
+			assert_vector(choices.position).is_equal(Vector2(margin, margin))
+		else:
+			assert_float(choices.end.y).is_equal(frame.position.y)
+		_world.dialogue.close()
+
+
 func test_a_gap_set_on_the_box_parts_its_choices_from_the_frame() -> void:
 	for place: String in ["bottom", "top"]:
 		_ask("Pick?", ["A", "B"], {"place": place})

@@ -164,6 +164,7 @@ A box of your own may override `_faded_in()` (what else fades in), `_place_inset
 | `advance` | `page` | `page`: the box clears for the next lines; `scroll`: lines slide up one by one |
 | `scroll_speed` | 60 | game pixels a second, for `scroll` |
 | `max_choices` | 6 | choices shown at once; more scroll |
+| `choices_on_top` | `""` | a story condition: while it holds, a question's choices stand at the screen's top left; empty, never |
 | `actions` | `confirm` `ui_accept`, `cancel` `ui_cancel`, `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right` | the input actions of the box (see [Change the controls](Change-the-controls)) |
 | `repeating` | `["up", "down", "left", "right"]` | keys that repeat when held, on any screen |
 | `repeat_delay`, `repeat_interval` | 0.35, 0.11 | seconds before a held key repeats, then between repeats |

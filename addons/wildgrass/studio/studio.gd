@@ -93,6 +93,9 @@ const MAP := {
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
 const LETTERS_PER_SECOND := 60.0
+## The reference's messages: their letters a second; a question's choices at
+## the screen's top left while its switch 26 is on.
+const DIALOGUE := {"letters_per_second": LETTERS_PER_SECOND, "choices_on_top": "switch_26"}
 const MESSAGE_SPEEDS: Array[float] = [1.0, 2.0, 3.0]
 const MESSAGE_SPEED := 3
 ## Studio's options the engine shows otherwise: its one volume as the
@@ -192,9 +195,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"language", _language)
 	_config.add_source(&"save", _save)
 	_config.add_source(&"options", _options)
-	_config.add_source(
-		&"dialogue", func() -> Dictionary: return {"letters_per_second": LETTERS_PER_SECOND}
-	)
+	_config.add_source(&"dialogue", func() -> Dictionary: return DIALOGUE.duplicate())
 	_config.add_source(&"bag", _bag)
 	_config.add_source(&"boxes", _boxes)
 	_config.add_source(&"title", _StudioTitle.title_config.bind(config_file, _paths))

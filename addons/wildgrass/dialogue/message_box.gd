@@ -720,9 +720,14 @@ func _rows_that_fit() -> int:
 	return maxi(1, floori((space + gap) / (row + gap)))
 
 
-## Against the frame's right edge: above it, below when the box is at the top.
+## Against the frame's right edge: above it, below when the box is at the top;
+## at the screen's top left, `margin` in, while the dialogue config's
+## `choices_on_top` holds.
 func _place_choices() -> void:
 	_place_beside(_choices)
+	var on_top := dialogue.config().choices_on_top
+	if not on_top.is_empty() and services != null and services.story.check(on_top):
+		_choices.position = Vector2(margin, margin)
 
 
 func _place_beside(node: Control) -> void:
