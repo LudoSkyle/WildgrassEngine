@@ -346,6 +346,13 @@ func prevents_critical_hit(_user: WgBattler, _target: WgBattler, _move: WgMove) 
 	return false
 
 
+## True makes `move` of `user` on `target` a critical hit, unless one is
+## kept off (`prevents_critical_hit()`): Laser Focus, as the reference's
+## `force_critical_hit?`.
+func forces_critical_hit(_user: WgBattler, _target: WgBattler, _move: WgMove) -> bool:
+	return false
+
+
 ## The chance in 100 that `move` of `user` reaches `target`, times this
 ## (Hustle, Sand Veil). A move that can't miss doesn't ask.
 func chance_of_hit_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
