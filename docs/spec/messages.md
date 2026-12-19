@@ -444,6 +444,36 @@ So does `hold_until()` asked while a message is under way.
 Tests: `tests/dialogue/message_test.gd::test_a_tag_returning_a_signal_holds_writing_and_the_key_does_nothing`,
 `tests/dialogue/box_fades_test.gd::test_a_hold_asked_while_a_message_is_under_way_still_holds_it`
 
+### MSG-082 The arrow shows only once the key can take the message on; a key that does nothing makes no sound
+
+A message held (`hold_until()`, an item's jingle), locked, going on by
+itself (`auto`, `skip`) or whose writing waits for a tag shows no arrow, on
+its last page, a page written or a `[wait]`; the arrow shows as the hold
+ends. The key pressed meanwhile is taken quietly (`take_quietly()`), still
+kept from the map; one that finishes the writing or takes the message on
+keeps its sound. The box's `confirm()` says whether the key did something.
+
+Why: an arrow over a message the key cannot pass, and a click sound for
+nothing, tell the player to press when pressing does nothing.
+
+- **Given** "Got it!" held by a jingle, **when** the key finishes writing
+  it, then is pressed again, **then** no arrow shows, the first key has its
+  sound, the second none; the jingle over, the arrow shows and the key
+  ends the message with its sound.
+- **Given** a held message with a page break and a `[wait]`, **when** each
+  is reached, **then** no arrow until the hold ends.
+- **Given** a message `auto`, **when** it is written, **then** no arrow,
+  the key still ending it with its sound.
+- **Given** a message locked, or writing waiting for a tag, **when** the
+  key is pressed, **then** no arrow, no sound.
+
+Tests: `tests/dialogue/held_message_test.gd::test_a_held_message_shows_its_marker_and_takes_the_key_once_the_hold_ends`,
+`tests/dialogue/held_message_test.gd::test_a_held_message_s_page_and_wait_tag_show_no_marker_until_the_hold_ends`,
+`tests/dialogue/held_message_test.gd::test_a_message_going_on_by_itself_shows_no_marker_yet_the_key_still_takes_it`,
+`tests/dialogue/held_message_test.gd::test_a_locked_message_shows_no_marker_and_its_key_is_quiet`,
+`tests/dialogue/held_message_test.gd::test_writing_waiting_for_a_tag_takes_the_key_quietly`,
+`tests/dialogue/held_message_test.gd::test_a_held_box_closing_leaves_no_hold_behind`
+
 ### MSG-039 A game adds its own tags, never one of Godot's BBCode, the engine's, or one taken
 
 - **Given** a game adding `color`, `pause`, `picture`, then `gift`
@@ -537,6 +567,22 @@ Tests: `tests/dialogue/question_test.gd::test_confirm_answers_true_for_yes_and_c
   answered and `choice_refused` says it.
 
 Tests: `tests/dialogue/question_test.gd::test_a_disabled_choice_is_shown_but_never_taken`
+
+### MSG-083 A choice's tags are read, not shown; the colour its first `[color]` gives is the whole choice's
+
+A choice's words are BBCode, as a message's: `[lb]` writes a bracket, the
+tags themselves are not shown. The first `[color]` colours the whole
+choice, every state but the disabled one; a colour that is not one is
+left out.
+
+Why: a `Button` does not draw BBCode; the reference colours a choice as a
+whole (its `\c[n]`), which the importer writes as `[color]`.
+
+- **Given** "[color=#e00808]Red[/color] or not", "[lb]no_shadow]",
+  "[b]Plain[/b]", **when** the choices show, **then** they read "Red or
+  not" in red, "[no_shadow]" and "Plain" in the theme's colour.
+
+Tests: `tests/dialogue/question_test.gd::test_a_choice_s_tags_are_read_its_colour_the_whole_choice_s`
 
 ### MSG-049 Only the config's actions move the selection; the mouse picks a choice
 

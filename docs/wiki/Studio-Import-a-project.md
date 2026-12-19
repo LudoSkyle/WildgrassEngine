@@ -146,6 +146,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `no_bike` | bool | tall grass, the swamp border, the deep swamp |
 | `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
+| `stairs` | Vector2i | the side stairs: left (417) and right (420) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `rail` | Vector2i | the Acro Bike's rails: `(0, 1)` up and down, `(1, 0)` left and right |
@@ -160,7 +161,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `landing_particle` | String | `water_dust` on the pond, the sea and the four rapids; the `dust` of `config/movement.json` elsewhere |
 | `particles` | String | `terrain_N` for terrain tag N: the particles Studio gives that terrain, written in `res://particles/terrain_N/` |
 
-An event named `OBJ_INVISIBLE`, or whose name holds `invisible_`, blocks its cell with nothing shown and is faced (`invisible_blocker`); the dowsing machine finds it (`gp.search_item()`). An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
+An event named `OBJ_INVISIBLE`, or whose name holds `invisible_`, blocks its cell with nothing shown and is faced (`invisible_blocker`); the dowsing machine finds it (`gp.search_item()`). An event whose name holds `[particle=off]` or `[sprite=off]` shows no particle of the ground: its walker's `ground_particles` is off ([Show an emotion](Show-an-emotion)). An event whose name holds `[offset_x=N]` or `[offset_y=N]` is drawn that far from its cell, in Studio's screen units (32 a cell): its `Sprite` child moved, its cell, where it blocks and is talked to, the same. Only an event whose name holds `[reflection=on]` shows its reflection; the player and its followers always do. Reflections are the reference's: drawn under the tiles, off on a map entered while switch 51 is on (the `reflections` config, [Add life to a map](Add-life-to-a-map)). Variable 9 names the terrain whose particles are read where the ground names none (the `particles` config). A particle's `set_z` becomes its `z_index`, one lower, Studio's ground tiles being at `-1`: the puddle's ripple, left behind, is drawn under them, as in the reference.
 
 Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
 

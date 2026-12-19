@@ -93,3 +93,30 @@ func _move_side(step: int) -> void:
 		digit = clampi(digit - step, 0, digits - 1)
 	else:
 		value = low + posmod(value + step * 10 - low, high - low + 1)
+
+
+## Writes the number: whole in `whole`, or a place a `Label` of `row`
+## (a row of one at first), each a digit or 0, the chosen one in `chosen_color`.
+func write(whole: Label, row: Container, chosen_color: Color) -> void:
+	if whole != null:
+		whole.visible = not by_digit
+		whole.text = str(value)
+	if row != null:
+		row.visible = by_digit
+	if not by_digit:
+		return
+	var shown := places("0")
+	var cells := row.get_children()
+	for index in range(cells.size() - 1, shown.size() - 1, -1):
+		var extra := cells[index]
+		row.remove_child(extra)
+		extra.queue_free()
+	for index in range(cells.size(), shown.size()):
+		row.add_child(cells[0].duplicate())
+	for index in shown.size():
+		var cell := row.get_child(index) as Label
+		cell.text = shown[index]
+		if index == chosen():
+			cell.add_theme_color_override(&"font_color", chosen_color)
+		else:
+			cell.remove_theme_color_override(&"font_color")

@@ -138,6 +138,23 @@ func test_a_disabled_choice_is_shown_but_never_taken() -> void:
 	assert_int(_selected()).is_equal(1)
 
 
+# A choice's BBCode is read, not shown: `[lb]` a bracket; the colour its
+# first `[color]` gives, the whole choice's, as the reference colours one.
+func test_a_choice_s_tags_are_read_its_colour_the_whole_choice_s() -> void:
+	_ask(
+		"Which?",
+		["[color=#e00808]Red[/color] or not", "[lb]no_shadow]", "[b]Plain[/b]", "[color=nope]X"]
+	)
+	_world.dialogue.box.advance(1.0)
+	assert_array(_shown()).is_equal(["Red or not", "[no_shadow]", "Plain", "X"])
+	var red := Color("e00808")
+	for state: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color"]:
+		assert_that(_buttons()[0].get_theme_color(state)).is_equal(red)
+	for at: int in [1, 2, 3]:
+		assert_bool(_buttons()[at].has_theme_color_override(&"font_color")).is_false()
+	assert_bool(_buttons()[0].has_theme_color_override(&"font_disabled_color")).is_false()
+
+
 func test_the_mouse_takes_a_choice() -> void:
 	var answer := _ask("Pick?", ["A", "B"])
 	_world.dialogue.box.advance(1.0)

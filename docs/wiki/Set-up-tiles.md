@@ -59,6 +59,7 @@ A bridge's deck is level 1:
 | `no_bike` | bool | no bike steps on it (tall grass, swamps) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `swamp` | int | a swamp: 1 its border, 2 the deep swamp; slows walkers, the player sinking into the deep one | [Make the player walk](Make-the-player-walk) |
 | `slope` | Vector2i | its way down: a walker on it slides down, but the player on the bike pressing up | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `stairs` | Vector2i | side stairs, the way they go up (left or right): a step sideways that way onto them climbs a row, refused if they do not go on; a step off them the other way comes down a row | [Make the player walk](Make-the-player-walk) |
 | `cracks_to` | Vector2i | a cracked floor: the offset in its atlas of the tile it becomes once the player steps on it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `hole` | bool | a hole the player falls through (the `ride` config's `hole_event`) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `hop` | bool | an Acro Bike hop spot: hopped onto, solid or not; the player standing on it hops by itself, held on the bike | [Surf and ride a bike](Surf-and-ride-a-bike) |
