@@ -1026,6 +1026,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.taunt.ended` | {pokemon}’s taunt wore off! | `100019:574` |
 | `wg.battle.rest.stays_awake` | {pokemon} stays awake! (Rest) | `100019:451` |
 | `wg.battle.rest.healthy` | {pokemon} slept and became healthy! | `100019:638` |
+| `wg.battle.uproar.caused` | {pokemon} caused an uproar! (Uproar's first turn) | `100019:703` |
+| `wg.battle.uproar.woke` | The uproar woke {pokemon}! (a Pokémon asleep woken by Uproar) | `100019:706` |
+| `wg.battle.uproar.kept_awake` | But the uproar kept {pokemon} awake! (sleep refused during an uproar) | `100019:709` |
+| `wg.battle.uproar.making` | {pokemon} is making an uproar! (each end of turn of an uproar) | `100019:715` |
+| `wg.battle.uproar.calmed` | {pokemon} calmed down. (an uproar's end) | `100019:718` |
+| `wg.battle.bide.storing` | {pokemon} is storing energy! (Bide's first two turns) | `100019:745` |
+| `wg.battle.bide.unleashed` | {pokemon} unleashed its energy! (Bide's third turn) | `100019:748` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

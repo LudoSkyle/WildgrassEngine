@@ -256,6 +256,13 @@ func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgM
 	return _BattleFormulas.is_critical(battle, user, target, move)
 
 
+## Says that `user` uses `move`, "{pokemon} used {move}!", once nothing
+## stopped it and before its targets are looked at (the reference's
+## `usage_message`): Bide says its own words.
+func say_used(battle: WgBattle, user: WgBattler, move: WgMove) -> void:
+	battle.say("wg.battle.used", {"pokemon": user.name(), "move": move.name}, user)
+
+
 ## It reached none of its `targets`: `reason` is `usable_by_user` (its
 ## user could not move: asleep, recharging…), `no_target` (all fainted),
 ## `immunity`, `blocked` (Protect…) or `accuracy`.

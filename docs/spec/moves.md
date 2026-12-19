@@ -1084,6 +1084,89 @@ Tests: `tests/battle/held_item_moves_test.gd::test_belch_fails_till_its_user_ate
 Why: Better than the reference: only a berry eaten counts, as Poképédia
 and the Pokémon fandom wiki say (the reference counts any berry lost).
 
+### MOV-258 Rollout and Ice Ball roll five turns, doubling at each blow
+
+As the reference: used five turns in a row, chosen by no one and without
+PP, each blow doubling the next (30, 60, 120, 240, 480), once more if its
+user used Defense Curl with success this battle. A blow its target's doll
+took counts. A use that fails (missed, kept from moving, blocked) ends the
+roll; the next starts at 30. Starting, it ends another forced move.
+
+- **Given** a user rolling, **when** five turns pass, **then** 30 to 480
+  power, one PP spent, and the sixth starts at 30.
+- **Given** a user that used Defense Curl, **when** it rolls, **then** 60
+  power first.
+
+Tests: `tests/battle/forced_row_moves_test.gd::test_rollout_doubles_five_turns_in_a_row_then_starts_again`,
+`tests/battle/forced_row_moves_test.gd::test_ice_ball_rolls_as_rollout`,
+`tests/battle/forced_row_moves_test.gd::test_defense_curl_used_with_success_doubles_rollout_once_more`,
+`tests/battle/forced_row_moves_test.gd::test_a_rollout_that_misses_ends_the_roll`,
+`tests/battle/forced_row_moves_test.gd::test_a_failure_before_any_roll_ends_nothing_else`,
+`tests/battle/forced_row_moves_test.gd::test_a_roll_ends_another_forced_move_as_it_starts`,
+`tests/battle/forced_row_moves_test.gd::test_a_blow_its_target_s_doll_took_keeps_the_roll`,
+`tests/battle/forced_row_moves_test.gd::test_their_effect_takes_no_draw_whatever_its_chance`,
+`tests/battle/forced_row_moves_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
+### MOV-259 Uproar is used three turns and keeps every Pokémon awake
+
+As the reference: used three turns in a row, chosen by no one and without
+PP, on a foe drawn. At its first, "{pokemon} caused an uproar!", each
+Pokémon asleep wakes ("The uproar woke {pokemon}!"), and for three turns,
+even if it stopped before, no Pokémon falls asleep while its user stands
+("But the uproar kept {pokemon} awake!"); Rest fails with those words
+while a Pokémon makes an uproar. Each end of turn, "{pokemon} is making an
+uproar!", at its last "{pokemon} calmed down.". A use that fails ends it,
+"{pokemon} calmed down.", its first too.
+
+- **Given** a foe asleep, **when** Uproar is used, **then** it wakes, and
+  three turns later the user calmed down.
+- **Given** an uproar, **when** a Pokémon would fall asleep, **then** it
+  stays awake.
+
+Tests: `tests/battle/forced_row_moves_test.gd::test_uproar_wakes_and_keeps_everyone_awake_three_turns`,
+`tests/battle/forced_row_moves_test.gd::test_no_pokemon_falls_asleep_during_an_uproar`,
+`tests/battle/forced_row_moves_test.gd::test_a_second_uproar_turn_starts_nothing_again`,
+`tests/battle/forced_row_moves_test.gd::test_the_hush_ends_as_its_maker_faints_and_after_three_turns`,
+`tests/battle/forced_row_moves_test.gd::test_an_uproar_that_fails_calms_down_its_first_turn_too`,
+`tests/battle/forced_row_moves_test.gd::test_an_uproar_that_fails_on_its_second_turn_ends`,
+`tests/battle/forced_row_moves_test.gd::test_rest_fails_while_a_pokemon_makes_an_uproar`
+
+### MOV-260 Bide stores two turns of blows and returns them doubled
+
+As the reference: used three turns in a row, chosen by no one and without
+PP. Its first turn says "{pokemon} used Bide!" then "{pokemon} is storing
+energy!", its second the latter alone. Its third, "{pokemon} unleashed its
+energy!", it deals twice the HP its user lost to moves since its first
+turn, typeless, past Protect and accuracy, to the last Pokémon on the field
+whose move hit its user this turn, else to a foe drawn; "But it failed!"
+with none stored.
+
+- **Given** a user hit for 20 HP during Bide, **when** it unleashes,
+  **then** 40 damage to the last that hit it.
+- **Given** a Ghost-type foe behind Protect, **when** Bide unleashes,
+  **then** it is hit.
+
+Tests: `tests/battle/forced_row_moves_test.gd::test_bide_stores_two_turns_then_hits_back_twice`,
+`tests/battle/forced_row_moves_test.gd::test_bide_with_nothing_stored_fails`,
+`tests/battle/forced_row_moves_test.gd::test_bide_hits_a_ghost_through_protect`,
+`tests/battle/forced_row_moves_test.gd::test_bide_stores_only_blows_of_moves_since_its_first_turn`,
+`tests/battle/forced_row_moves_test.gd::test_bide_hits_the_last_pokemon_that_hit_its_user_this_turn`,
+`tests/battle/forced_row_moves_test.gd::test_bide_hits_a_foe_drawn_when_none_hit_it_this_turn`,
+`tests/battle/forced_row_moves_test.gd::test_bide_leaves_out_an_attacker_no_longer_on_the_field`,
+`tests/battle/forced_row_moves_test.gd::test_bide_with_no_foe_standing_reaches_none`
+
+### MOV-261 Rollout's, Uproar's and Bide's turns wait while their user can't act
+
+As the reference: their forced turns don't count down at an end of turn
+where their user is asleep, frozen or flinched (Outrage's and the two-turn
+moves' do).
+
+- **Given** a user biding and asleep, **when** the turn ends, **then** its
+  Bide keeps its turns left.
+
+Tests: `tests/battle/forced_row_moves_test.gd::test_a_paused_forced_move_waits_while_its_holder_cannot_act`,
+`tests/battle/forced_row_moves_test.gd::test_a_forced_move_without_pause_counts_down_its_holder_asleep`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
