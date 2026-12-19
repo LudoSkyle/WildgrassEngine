@@ -655,7 +655,8 @@ func _attack(action: Dictionary) -> void:
 ## aimed at: can it act, its PP, "used", its targets, then its procedure
 ## plays it as changed (`played()` of `battle_field.gd`), its user
 ## remembering `move`.
-## Not `stoppable`, nothing stops it (a move Mirror Move uses).
+## Not `stoppable`: a move another calls (Mirror Move's copy), nothing
+## stops it and its user's history marks it `called`.
 func use_move(
 	user: WgBattler,
 	move: WgMove,
@@ -666,13 +667,14 @@ func use_move(
 ) -> void:
 	var targets := _targets(user, move, target_side, target_position)
 	var procedure := procedures.procedure_for(move)
+	var called := not stoppable
 	var stoppers: Array[WgBattler] = []
 	if stoppable:
 		stoppers.append(user)
 	for effect in each_effects(stoppers):
 		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
 			procedure.on_failure(self, user, move, targets, &"usable_by_user")
-			user.remember(move, turn, false)
+			user.remember(move, turn, false, called)
 			return
 		if not user.is_alive():
 			return
@@ -684,7 +686,7 @@ func use_move(
 	if targets.is_empty() or alone:
 		say("wg.battle.failed" if alone else "wg.battle.nothing")
 		procedure.on_failure(self, user, move, targets, &"no_target")
-		user.remember(move, turn, false)
+		user.remember(move, turn, false, called)
 		return
 	var played := _BattleField.played(self, procedure, user, move, targets)
 	_spread = targets.size() > 1
@@ -694,7 +696,7 @@ func use_move(
 	mold_breaking_user = null
 	if reached and String(move.id) in config.protect_lifting:
 		_lift_protections()
-	user.remember(move, turn, reached)
+	user.remember(move, turn, reached, called)
 	# Gone through: the screen's bars go (step 8, the reference's).
 	if reached:
 		events.append(WgBattleEvent.of(&"moved", user))

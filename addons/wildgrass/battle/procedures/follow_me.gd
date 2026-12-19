@@ -13,16 +13,9 @@ const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd
 const ON_TARGET: Array[StringName] = [&"spotlight"]
 
 
-func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if not usable(battle, user):
-		battle.say("wg.battle.failed")
-		return false
-	return super(battle, user, move, targets)
-
-
 ## True if it may work this turn.
-func usable(battle: WgBattle, user: WgBattler) -> bool:
-	if battle.places() < 2:
+func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
+	if not super(battle, user, move) or battle.places() < 2:
 		return false
 	var last := -1
 	for other in battle.fighting():

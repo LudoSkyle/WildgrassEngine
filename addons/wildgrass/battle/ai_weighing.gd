@@ -108,6 +108,11 @@ static func register(battles: WgBattlesService) -> void:
 		},
 		1
 	)
+	battles.register_ai_weighing(
+		&"last_resort",
+		{"weigh": _last_resort, "effectiveness": true, "power": true, "always": false},
+		2
+	)
 	for effect: Array in [
 		[&"cantflee", &"cant_escape"],
 		[&"foresight", &"foresight"],
@@ -191,6 +196,16 @@ static func effectiveness(
 ## A low weight, drawn from 0.25 to 0.5: a move whose effect is on already.
 static func low_odd(battle: WgBattle) -> float:
 	return battle.random.randf() * 0.25 + 0.25
+
+
+## Last Resort: low while it would fail (`usable()` of its procedure), as
+## the reference's; else the kind's weight.
+static func _last_resort(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	if not battle.procedures.procedure_for(move).usable(battle, user, move):
+		return low_odd(battle)
+	return kind_weight(battle, move, user, target)
 
 
 ## Heal, Recover, Roost, Synthesis…: the HP its target lacks, twice; none

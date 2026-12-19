@@ -101,9 +101,10 @@ var met: Array[WgBattler] = []
 ## A foe that fainted has given its experience (step 3).
 var experience_given := false
 ## The moves it used, in order (the reference's history): `{move, turn,
-## success, order}`, `success` true if it reached a target, `order` the
-## count of uses remembered before it, by any battler, plus one (the last
-## move of a battle: Copycat's).
+## success, order, called}`, `success` true if it reached a target, `order`
+## the count of uses remembered before it, by any battler, plus one (the
+## last move of a battle: Copycat's), `called` true for a move another
+## called (Mirror Move's copy), not one chosen.
 var history: Array[Dictionary] = []
 ## The damage it took, as the reference's damage history, kept the whole
 ## battle (`hurt()` of `WgBattle`): each `{turn, lost, from, move, ko}`,
@@ -403,10 +404,22 @@ func all_effects() -> Array[WgBattleEffect]:
 	return all
 
 
-## Keeps in its `history` that it used `move` on `turn`.
-func remember(move: WgMove, on_turn: int, success: bool) -> void:
+## Keeps in its `history` that it used `move` on `turn` (`called`: a move
+## another called).
+func remember(move: WgMove, on_turn: int, success: bool, called := false) -> void:
 	_remembered += 1
-	history.append({"move": move, "turn": on_turn, "success": success, "order": _remembered})
+	(
+		history
+		. append(
+			{
+				"move": move,
+				"turn": on_turn,
+				"success": success,
+				"order": _remembered,
+				"called": called,
+			}
+		)
+	)
 
 
 ## Keeps in its `damage_taken` that it lost `lost` HP on `turn`, from the
@@ -449,6 +462,23 @@ func last_used(success := false) -> Dictionary:
 		if not success or history[index]["success"]:
 			return history[index]
 	return {}
+
+
+## True if its last use failed: none of its uses on that turn succeeded,
+## as the reference's (Stomping Tantrum); false if it used none.
+func last_failed() -> bool:
+	var last := last_used()
+	return not last.is_empty() and last_used(true).get("turn", -1) != last["turn"]
+
+
+## True if it chose and used the move `id` this battle, whether it failed
+## or not (its `history`, kept on a switch, as the reference's): a move
+## another called is not counted.
+func has_used(id: StringName) -> bool:
+	return history.any(
+		func(used: Dictionary) -> bool:
+			return not used["called"] and (used["move"] as WgMove).id == id
+	)
 
 
 ## Writes back what a battle keeps on its Pokémon: its own moves' PP, not
