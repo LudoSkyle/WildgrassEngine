@@ -88,12 +88,13 @@ static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
 	return chosen
 
 
-## The moves; the one chosen, -1 if cancelled. With no PP left at all, the
-## logic struggles: none is asked.
+## The moves, the cursor on the one this Pokémon chose last (the first at
+## its first choice); the one chosen, -1 if cancelled. With no PP left at
+## all, the logic struggles: none is asked.
 static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	if screen.battle.usable_moves(own).is_empty():
 		return 0
-	screen._move_at = mini(screen._move_at, own.moves.size() - 1)
+	screen._move_at = clampi(screen._moves_chosen.get(own, 0), 0, own.moves.size() - 1)
 	for at in 4:
 		var slot: WgMoveSlot = own.moves[at] if at < own.moves.size() else null
 		var move: WgMove = screen._find_move(slot.move) if slot != null else null
@@ -115,6 +116,8 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen.phase = &"moves"
 	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
+	if chosen >= 0:
+		screen._moves_chosen[own] = chosen
 	await screen._way_out(screen.moves_panel)
 	screen._node(screen.moves_panel).visible = false
 	return chosen

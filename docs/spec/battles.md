@@ -1450,6 +1450,17 @@ Tests: `tests/battle/double_screen_test.gd::test_each_chooses_in_turn_cancel_tak
 `tests/battle/double_battle_test.gd::test_each_of_the_player_s_chooses_in_turn_and_the_turn_waits_for_both`,
 `tests/battle/double_battle_test.gd::test_the_last_choice_is_taken_back_an_item_back_in_the_bag`
 
+### BTL-144 Each of the player's Pokémon finds the cursor on the move it chose last
+
+As the reference's: the cursor of the moves is each Pokémon's own, on
+the move it chose last, the first at its first choice.
+
+- **Given** a double where Plainmon chose its second move, **when**
+  Aquamon's moves show, **then** the cursor is on Aquamon's first; the
+  next turn, on Plainmon's second, then on Aquamon's first.
+
+Tests: `tests/battle/double_screen_test.gd::test_each_pokemon_s_moves_show_the_cursor_on_the_move_it_chose_last`
+
 ### BTL-083 A move that may hit more than one asks its target in the box; those out of its reach are dimmed
 
 The foes on top, the player's side below, each as it stands; the cursor
@@ -1930,6 +1941,20 @@ Tests: `tests/battle/battle_test.gd::test_the_party_keeps_its_hp_status_and_pp_a
   `wild_victory`, then the map's music again, no screen left open.
 
 Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`
+
+### BTL-143 The victory music waits for the last foe to faint on the screen
+
+The turn's events are all known before they play: the music starts as
+the last foe of the turn faints on the screen, not as the first does.
+
+- **Given** a double where both foes faint the same turn, **when** the
+  turn plays, **then** `wild_victory` plays once, after the second faint.
+- **Given** the foe's last Pokémon knocked out by Double-Edge, its
+  recoil knocking out the player's, who has another, **when** the turn
+  plays, **then** `wild_victory` plays as the foe faints.
+
+Tests: `tests/battle/double_screen_test.gd::test_the_victory_music_waits_for_the_last_foe_to_faint`,
+`tests/battle/battle_screen_test.gd::test_the_victory_music_plays_as_the_last_foe_faints_one_of_the_player_s_fainting_after`
 
 ### BTL-075 After a battle won or fled, a Pokémon that gained a level evolves; never after one lost
 

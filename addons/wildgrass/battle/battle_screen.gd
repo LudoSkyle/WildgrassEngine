@@ -316,6 +316,9 @@ var _targets: Array[WgBattler] = []
 ## The menu's cursor, the moves', the targets'.
 var _menu_at := 0
 var _move_at := 0
+## The move each of the player's Pokémon chose last, its cursor's place
+## when its moves show again, as the reference's.
+var _moves_chosen: Dictionary[WgBattler, int] = {}
 var _target_at := 0
 var _confirmed := false
 ## The pauses of the message written, `[letter, seconds]`, the next first.
@@ -490,7 +493,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBars.show(self, event.battler)
 				await _hp(event)
 			&"faint":
-				await _faint(event.battler)
+				await _faint(event.battler, _last_faint(events, at, event.battler.side))
 			&"stat":
 				_sound(&"stat_rise" if event.to > event.from else &"stat_fall")
 			&"status":
@@ -613,16 +616,17 @@ func _hp(event: WgBattleEvent) -> void:
 
 
 ## It cries, sinks and fades (from hidden, out of reach, unseen); its bar
-## goes.
-func _faint(battler: WgBattler) -> void:
+## goes. The `last` of its side to faint in the events played, the battle
+## won or lost with it: the victory's music, or the defeat's.
+func _faint(battler: WgBattler, last := true) -> void:
 	var side := battler.side
 	var slot := _shown.find(battler)
 	var sprite := _picture(slot if slot >= 0 else side)
 	_sound(&"faint")
 	_cry(battler)
-	if side == 1 and battle.result == &"won":
+	if last and side == 1 and battle.result == &"won":
 		_ScreenTrainer.victory_music(self)
-	elif side == 0 and battle.result == &"lost":
+	elif last and side == 0 and battle.result == &"lost":
 		_ScreenTrainer.lost_music(self)
 	var from := sprite.position
 	var alpha := sprite.modulate.a
@@ -636,6 +640,16 @@ func _faint(battler: WgBattler) -> void:
 	_bar(slot if slot >= 0 else side).shown = false
 	if slot >= 0:
 		_shown[slot] = null
+
+
+## True if no Pokémon of `side` faints in `events` from `at` on: the one
+## fainting before `at` is its side's last of the turn.
+static func _last_faint(events: Array[WgBattleEvent], at: int, side: int) -> bool:
+	for index in range(at, events.size()):
+		var event := events[index]
+		if event.kind == &"faint" and event.battler != null and event.battler.side == side:
+			return false
+	return true
 
 
 ## The player's bar fills with experience (`battle_screen_growth.gd`).

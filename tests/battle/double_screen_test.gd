@@ -520,3 +520,46 @@ func test_ally_switch_with_an_ally_not_shown_moves_its_bar_at_the_hp_shown() -> 
 	assert_object(screen._shown[2]).is_same(first)
 	assert_object(screen._bar(2).battler).is_same(first)
 	assert_int(screen._bar(2).hp).is_equal(shown_hp)
+
+
+func test_the_victory_music_waits_for_the_last_foe_to_faint() -> void:
+	_party()
+	# Plainmon: FIGHT, Pound, the first foe; Aquamon: FIGHT, Pound, the
+	# second: both fall the same turn.
+	_world.inputs.assign(
+		["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"]
+	)
+	assert_str(await _world.play(_double(_foes()))).is_equal("won")
+	var played := _world.fake_audio.played
+	var faints: Array[int] = []
+	for at in played.size():
+		if played[at] == "play faint":
+			faints.append(at)
+	assert_int(faints.size()).is_equal(2)
+	assert_int(played.count("play wild_victory")).is_equal(1)
+	assert_int(played.find("play wild_victory")).is_greater(faints[1])
+
+
+func test_each_pokemon_s_moves_show_the_cursor_on_the_move_it_chose_last() -> void:
+	_world.add_party(
+		[
+			_world.make(&"plainmon", [&"pound", &"tackle"], 100),
+			_world.make(&"aquamon", [&"pound", &"tackle"], 100)
+		]
+	)
+	var foes := [
+		_world.make(&"flamon", [&"tackle"], 100), _world.make(&"birdmon", [&"tackle"], 100)
+	]
+	# Plainmon: FIGHT, right to Tackle, chosen, the first foe; Aquamon: FIGHT,
+	# the move under the cursor, the first foe. Then each takes the move
+	# under its cursor again.
+	_world.inputs.assign(["ui_accept", "ui_right", "ui_accept", "ui_accept"])
+	_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	_world.stop_on = WgBattleScreen
+	await _world.play(_double(foes))
+	var moves := _picks.filter(func(pick: Array) -> bool: return pick[0] == &"moves")
+	# Aquamon's first: Pound, not Plainmon's Tackle; the second turn, each
+	# its own.
+	assert_array(moves.map(func(pick: Array) -> int: return pick[2])).is_equal([1, 0, 1, 0])
