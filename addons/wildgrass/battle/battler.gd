@@ -90,6 +90,8 @@ var attack_order := -1
 var planned_move: WgMove
 ## It has acted this turn.
 var acted := false
+## A bag item was used in its place this turn (Core Enforcer).
+var used_item := false
 ## It changed places this turn (a triple's Shift): a move it aimed at the
 ## place it now stands on has no target.
 var shifted := false

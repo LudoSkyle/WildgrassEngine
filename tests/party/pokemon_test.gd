@@ -648,6 +648,10 @@ func test_experience_gained_grows_level_after_level_the_hp_lost_kept() -> void:
 	assert_array(grown[1]["before"]).is_equal(grown[0]["after"])
 	assert_array(grown[1]["after"]).is_equal(pichu.grown_stats())
 	assert_int(pichu.max_hp() - pichu.hp).is_equal(5)
+	# Its HP at each level: the HP lost still lost.
+	assert_array([grown[0]["hp"], grown[1]["hp"]]).is_equal(
+		[int(grown[0]["after"][0]) - 5, pichu.hp]
+	)
 	assert_float(pichu.experience_share()).is_equal_approx(72.0 / 469.0, 0.0001)
 	assert_array(pichu.gain_experience(0)).is_empty()
 	assert_array(pichu.gain_experience(-50)).is_empty()

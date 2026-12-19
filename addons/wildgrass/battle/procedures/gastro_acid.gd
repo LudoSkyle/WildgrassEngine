@@ -22,6 +22,12 @@ func deal_effect(
 	battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		target.add_effect(_AbilitySuppressed.new())
-		battle.say("wg.battle.ability_suppressed", {"pokemon": target.name()}, target)
+		suppress(battle, target)
 	return true
+
+
+## `target`'s ability suppressed until it leaves the field, said (Core
+## Enforcer's too).
+static func suppress(battle: WgBattle, target: WgBattler) -> void:
+	target.add_effect(_AbilitySuppressed.new())
+	battle.say("wg.battle.ability_suppressed", {"pokemon": target.name()}, target)

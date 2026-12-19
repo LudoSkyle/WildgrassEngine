@@ -38,7 +38,8 @@ static func level(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var bar := screen._bar(slot) if slot >= 0 and slot % 2 == 0 else null
 	if bar != null:
 		bar.level = event.to
-		bar.hp = event.battler.hp
+		# Its HP at that level, not as it is once the turn is over.
+		bar.hp = int(event.values.get("hp", event.battler.hp))
 		bar.refresh()
 	screen._sound(&"level_up")
 	var values := screen._labels({"pokemon": event.battler.name(), "level": str(event.to)})
