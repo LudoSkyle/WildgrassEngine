@@ -752,6 +752,11 @@ func _recall(battler: WgBattler) -> void:
 
 
 func _faint(battler: WgBattler) -> void:
+	for side in 2:
+		for other: WgBattler in sides[side]:
+			for effect: WgBattleEffect in other.effects.duplicate():
+				if not effect.is_dead():
+					effect.on_battler_fainted(self, battler)
 	battler.status = &""
 	battler.status_count = 0
 	battler.status_effect = null

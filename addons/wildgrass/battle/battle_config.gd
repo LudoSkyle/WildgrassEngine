@@ -386,6 +386,7 @@ const _SKY_REACHING: Array[String] = [
 	"dig": ["earthquake", "fissure", "magnitude"],
 	"fly": _SKY_REACHING,
 	"bounce": _SKY_REACHING,
+	"sky_drop": _SKY_REACHING,
 	"dive": ["surf", "whirlpool"],
 	"phantom_force": [],
 	"shadow_force": [],

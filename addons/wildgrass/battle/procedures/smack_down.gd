@@ -6,9 +6,11 @@
 ## formulas). A Pokémon of Levitate is grounded too, and Thousand Arrows
 ## reaches it (`levitate.gd`), as the main games. Thousand Arrows hits a
 ## Flying type. A floating one (Magnet Rise) falls too, its float ended
-## with its words first, as the reference's.
+## with its words first, as the reference's. Sky Drop's carrier and the one
+## it carries don't fall.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
+const _SkyDropped := preload("res://addons/wildgrass/battle/effects/sky_dropped.gd")
 const _ForcedMove := preload("res://addons/wildgrass/battle/effects/forced_move.gd")
 ## The two-turn moves that take their user up in the air.
 const IN_THE_AIR: Array[StringName] = [&"fly", &"bounce"]
@@ -36,6 +38,9 @@ func deal_effect(
 ) -> bool:
 	for target in targets:
 		if not target.is_alive() or target.effect(&"smack_down") != null:
+			continue
+		# Sky Drop's carrier and the one it carries stay up, as the reference's.
+		if target.effect(&"sky_drop") != null or target.effect(&"out_of_reach") is _SkyDropped:
 			continue
 		var forced := target.effect(&"forced_move") as _ForcedMove
 		var flying := forced != null and forced.move.id in IN_THE_AIR

@@ -2874,6 +2874,15 @@ msgstr "The wild {pokemon}’s electromagnetism wore off!"
 msgid "wg.battle.magnet_rise.ended.foe"
 msgstr "The opposing {pokemon}’s electromagnetism wore off!"
 
+msgid "wg.battle.freed_from_sky_drop"
+msgstr "{pokemon} was freed from the Sky Drop!"
+
+msgid "wg.battle.freed_from_sky_drop.wild"
+msgstr "The wild {pokemon} was freed from the Sky Drop!"
+
+msgid "wg.battle.freed_from_sky_drop.foe"
+msgstr "The opposing {pokemon} was freed from the Sky Drop!"
+
 msgid "wg.battle.mist"
 msgstr "Your team became shrouded in mist!"
 
@@ -3062,6 +3071,27 @@ msgstr "The opposing {pokemon} cut its own HP and put a curse on {target}!"
 
 msgid "wg.battle.curse.at_foe.foe"
 msgstr "The opposing {pokemon} cut its own HP and put a curse on the opposing {target}!"
+
+msgid "wg.battle.sky_drop"
+msgstr "{pokemon} took {target} into the sky!"
+
+msgid "wg.battle.sky_drop.at_wild"
+msgstr "{pokemon} took the wild {target} into the sky!"
+
+msgid "wg.battle.sky_drop.at_foe"
+msgstr "{pokemon} took the opposing {target} into the sky!"
+
+msgid "wg.battle.sky_drop.wild"
+msgstr "The wild {pokemon} took {target} into the sky!"
+
+msgid "wg.battle.sky_drop.at_wild.wild"
+msgstr "The wild {pokemon} took the wild {target} into the sky!"
+
+msgid "wg.battle.sky_drop.foe"
+msgstr "The opposing {pokemon} took {target} into the sky!"
+
+msgid "wg.battle.sky_drop.at_foe.foe"
+msgstr "The opposing {pokemon} took the opposing {target} into the sky!"
 
 msgid "wg.battle.switched_items"
 msgstr "{pokemon} switched items with its target!"

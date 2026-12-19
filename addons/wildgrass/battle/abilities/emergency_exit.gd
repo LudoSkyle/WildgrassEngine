@@ -10,7 +10,7 @@
 ## reference: any blow leaving it there), as the main games. Nothing when
 ## a trainer's holder has no one to come or rampages, when the holder is
 ## out of reach (Fly) or already leaves, when it holds an Eject Button, for
-## Dragon Tail's blow, or when the user's Sheer Force took its move's added
+## Dragon Tail's or Sky Drop's blow, or when the user's Sheer Force took its move's added
 ## effects off. Damage that is no move's counts too (`on_post_hurt`: the
 ## weather, a status, recoil, Spikes), as the reference's: in the middle of
 ## an action, once it is over; else (the end of the turn, coming in) at
@@ -31,7 +31,7 @@ var _used := false
 func on_post_damage(
 	battle: WgBattle, target: WgBattler, lost: int, launcher: WgBattler, move: WgMove
 ) -> void:
-	if target != holder or move.effect == &"dragon_tail":
+	if target != holder or move.effect in [&"dragon_tail", &"sky_drop"]:
 		return
 	if holder.effect(&"out_of_reach") != null:
 		return

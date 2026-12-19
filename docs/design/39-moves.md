@@ -260,9 +260,9 @@ and Yawn go through too, and past Mist, as the main games. Kept as the
 reference: a doll still keeps an Infiltrator's Thief or Trick off its
 holder's item (`can_lose()`) and Heal Pulse off its holder. Safeguard,
 built since, lets an Infiltrator through with its banner, as the
-reference's, and its Yawn too, as the main games (MOV-180). Follow-up:
-Transform and Sky Drop, not built, never go past the doll, Infiltrator or
-not, as the reference's.
+reference's, and its Yawn too, as the main games (MOV-180). Sky Drop,
+built since (MOV-194), never goes past the doll, Infiltrator or not, as
+the reference's. Follow-up: Transform, not built, the same.
 
 Psychic Noise is built (MOV-176, MOV-177). As the reference, its
 procedure is `basic`'s, then Heal Block's effect on each target it hurt,

@@ -1121,6 +1121,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.afflicted` | {pokemon} is afflicted by the curse! (Curse, each end of turn) | `100019:1077` |
 | `wg.battle.magnet_rise` | {pokemon} levitated with electromagnetism! (Magnet Rise) | `100019:658` |
 | `wg.battle.magnet_rise.ended` | {pokemon}’s electromagnetism wore off! (Magnet Rise ended) | `100019:661` |
+| `wg.battle.freed_from_sky_drop` | {pokemon} was freed from the Sky Drop! (Sky Drop's second turn) | `100019:1131` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
 | `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
 | `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |
@@ -1141,6 +1142,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.curse.at_wild.wild` | The wild {pokemon} cut its own HP and put a curse on the wild {target}! (on its ally) | `100019:1074` |
 | `wg.battle.curse.foe` | The opposing {pokemon} cut its own HP and put a curse on {target}! (a trainer's on the player's) | `100019:1075` |
 | `wg.battle.curse.at_foe.foe` | The opposing {pokemon} cut its own HP and put a curse on the opposing {target}! (on its ally) | `100019:1076` |
+| `wg.battle.sky_drop` | {pokemon} took {target} into the sky! (Sky Drop: the player's Pokémon on its ally) | `100019:1124` |
+| `wg.battle.sky_drop.at_wild` | {pokemon} took the wild {target} into the sky! (on a wild one) | `100019:1125` |
+| `wg.battle.sky_drop.at_foe` | {pokemon} took the opposing {target} into the sky! (on a trainer's) | `100019:1126` |
+| `wg.battle.sky_drop.wild` | The wild {pokemon} took {target} into the sky! (a wild one on the player's) | `100019:1127` |
+| `wg.battle.sky_drop.at_wild.wild` | The wild {pokemon} took the wild {target} into the sky! (on its ally) | `100019:1128` |
+| `wg.battle.sky_drop.foe` | The opposing {pokemon} took {target} into the sky! (a trainer's on the player's) | `100019:1129` |
+| `wg.battle.sky_drop.at_foe.foe` | The opposing {pokemon} took the opposing {target} into the sky! (on its ally) | `100019:1130` |
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |

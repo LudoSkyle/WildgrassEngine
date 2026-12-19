@@ -423,6 +423,12 @@ func on_post_damage_death(
 	pass
 
 
+## `fainted` is fainting, its effects still on it: asked of every effect
+## on the field, the fainted one's too, in no order (Sky Drop).
+func on_battler_fainted(_battle: WgBattle, _fainted: WgBattler) -> void:
+	pass
+
+
 ## After `status` (a status, `confusion` or `flinch`) was given to
 ## `target` (Steadfast).
 func on_post_status_change(
