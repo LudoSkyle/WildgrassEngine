@@ -1066,6 +1066,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
+| `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |

@@ -4068,6 +4068,24 @@ msgstr "The wild {pokemon} stopped schooling!"
 msgid "wg.battle.schooling.ended.foe"
 msgstr "The opposing {pokemon} stopped schooling!"
 
+msgid "wg.battle.harvested"
+msgstr "{pokemon} harvested one {item}!"
+
+msgid "wg.battle.harvested.wild"
+msgstr "The wild {pokemon} harvested one {item}!"
+
+msgid "wg.battle.harvested.foe"
+msgstr "The opposing {pokemon} harvested one {item}!"
+
+msgid "wg.battle.symbiosis"
+msgstr "{pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.symbiosis.wild"
+msgstr "The wild {pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.symbiosis.foe"
+msgstr "The opposing {pokemon} shared its {item} with {ally}!"
+
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"
 

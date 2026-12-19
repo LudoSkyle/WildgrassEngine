@@ -429,6 +429,9 @@ const _SKY_REACHING: Array[String] = [
 	"electric_terrain": {"status": "paralysis"},
 	"psychic_terrain": {"stat": "speed", "stages": -1},
 }
+## Pickup's finds by place (`grass`, `cave`, `water`, `common`), each
+## eleven rows of ten items, as `pickup_items.gd`'s; empty: those.
+@export var pickup_items: Dictionary[String, Array] = {}
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake and Magnitude
 ## underground, Gust and Twister in the air, Surf and Whirlpool underwater.
