@@ -107,6 +107,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"mind_reader": _LockOnMove,
 	&"laser_focus": preload("res://addons/wildgrass/battle/procedures/laser_focus.gd"),
 	&"curse": preload("res://addons/wildgrass/battle/procedures/curse.gd"),
+	&"magnet_rise": preload("res://addons/wildgrass/battle/procedures/magnet_rise.gd"),
 	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
 	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
 	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),

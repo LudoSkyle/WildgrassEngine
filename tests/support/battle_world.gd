@@ -427,6 +427,7 @@ func _hindrance_moves() -> void:
 	_move(&"mind_reader", &"normal", status, 0, aim.merged({"effect": &"mind_reader"}))
 	var focus := {"accuracy": 0, "target": &"user", "effect": &"laser_focus"}
 	_move(&"laser_focus", &"normal", status, 0, focus)
+	_move(&"magnet_rise", &"electric", status, 0, focus.merged({"effect": &"magnet_rise"}, true))
 	_move(
 		&"curse",
 		&"ghost",

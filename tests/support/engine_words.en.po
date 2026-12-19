@@ -2856,6 +2856,24 @@ msgstr "The wild {pokemon} is afflicted by the curse!"
 msgid "wg.battle.afflicted.foe"
 msgstr "The opposing {pokemon} is afflicted by the curse!"
 
+msgid "wg.battle.magnet_rise"
+msgstr "{pokemon} levitated with electromagnetism!"
+
+msgid "wg.battle.magnet_rise.wild"
+msgstr "The wild {pokemon} levitated with electromagnetism!"
+
+msgid "wg.battle.magnet_rise.foe"
+msgstr "The opposing {pokemon} levitated with electromagnetism!"
+
+msgid "wg.battle.magnet_rise.ended"
+msgstr "{pokemon}’s electromagnetism wore off!"
+
+msgid "wg.battle.magnet_rise.ended.wild"
+msgstr "The wild {pokemon}’s electromagnetism wore off!"
+
+msgid "wg.battle.magnet_rise.ended.foe"
+msgstr "The opposing {pokemon}’s electromagnetism wore off!"
+
 msgid "wg.battle.mist"
 msgstr "Your team became shrouded in mist!"
 
