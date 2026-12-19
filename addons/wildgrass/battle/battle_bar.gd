@@ -115,9 +115,9 @@ func refresh() -> void:
 	var pokemon := battler.pokemon
 	_set_text(name_label, _label(pokemon.display_name()))
 	var gender := ""
-	if pokemon.gender == WgPokemon.Gender.MALE:
+	if battler.gender() == WgPokemon.Gender.MALE:
 		gender = _label(male_text)
-	elif pokemon.gender == WgPokemon.Gender.FEMALE:
+	elif battler.gender() == WgPokemon.Gender.FEMALE:
 		gender = _label(female_text)
 	_set_text(gender_label, gender)
 	_set_text(level_label, _label(level_text, {"level": level}))

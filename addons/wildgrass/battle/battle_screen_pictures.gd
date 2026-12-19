@@ -41,20 +41,29 @@ static func tint_pictures(screen: WgBattleScreen) -> void:
 ## A battler's form changed (`event`, a `form` event): its new picture; a
 ## Mega Evolution's (`what` `mega`, step 11) sounds `mega_evolve` first,
 ## and its cry after. A doll's (`what` `substitute`, Substitute) shows the
-## doll instead, and `what` `own` its own again.
+## doll instead, and `what` `own` its own again. Its `look` and `form`
+## values, when given, are the Pokémon and form it looked like as the
+## event was made (Transform), read instead of its picture now.
 static func change_form(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var battler := event.battler
 	if event.what == &"mega":
 		screen._sound(&"mega_evolve")
-	show_form(screen, battler, event.what == &"substitute")
+	show_form(screen, battler, event.what == &"substitute", event.values)
 	if event.what == &"mega":
 		screen._cry(battler)
 
 
 ## `battler`'s picture of its form, or its doll's (`doll`), shown at once
-## if it is on the field.
-static func show_form(screen: WgBattleScreen, battler: WgBattler, doll := false) -> void:
-	screen._textures[battler] = picture(screen, battler, doll)
+## if it is on the field; `values` as `change_form()`'s event's, their
+## look kept for its cry (`_cry()` of `battle_screen.gd`).
+static func show_form(
+	screen: WgBattleScreen, battler: WgBattler, doll := false, values := {}
+) -> void:
+	screen._textures[battler] = picture(screen, battler, doll, values)
+	if values.has("look"):
+		screen._looks[battler] = values
+	else:
+		screen._looks.erase(battler)
 	var slot := screen._shown.find(battler)
 	if slot >= 0:
 		screen._set_picture(slot, screen._textures[battler])
@@ -62,15 +71,26 @@ static func show_form(screen: WgBattleScreen, battler: WgBattler, doll := false)
 
 ## `battler`'s picture on `screen`: its form's, from behind on the
 ## player's side; with `doll`, the battle's doll (Substitute,
-## `WgBattleSetup.substitute_front` or `_back`), its own if none.
-static func picture(screen: WgBattleScreen, battler: WgBattler, doll := false) -> Texture2D:
+## `WgBattleSetup.substitute_front` or `_back`), its own if none. A `look`
+## among `values`: that Pokémon's in `values`' `form`.
+static func picture(
+	screen: WgBattleScreen, battler: WgBattler, doll := false, values := {}
+) -> Texture2D:
 	var back := battler.side == 0
+	var kind := &"back" if back else &"front"
 	if doll:
 		var setup := screen.battle.setup
 		var shown := setup.substitute_back if back else setup.substitute_front
 		if shown != null:
 			return shown
-	return battler.picture(&"back" if back else &"front")
+	var look := values.get("look") as WgPokemon
+	if look == null:
+		return battler.picture(kind)
+	var kept := look.form
+	look.form = int(values.get("form", 0))
+	var found := look.picture(kind)
+	look.form = kept
+	return found
 
 
 ## Two Pokémon of a side changed places (a `swap` event: Ally Switch, a

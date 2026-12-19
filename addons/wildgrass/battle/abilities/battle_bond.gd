@@ -30,13 +30,13 @@ func on_switch_event(_battle: WgBattle, who: WgBattler, with: WgBattler) -> void
 
 
 func _bonds(battle: WgBattle) -> bool:
-	if spent or holder.form != 0 or not holder.is_alive():
+	if spent or holder.look_form() != 0 or not holder.is_alive():
 		return false
-	var species := holder.pokemon.species_data()
+	var species := holder.looks_like().species_data()
 	return species != null and species.find_form(1) != null and _BattleField.can_go_on(battle)
 
 
 func _spend() -> void:
 	spent = true
-	if holder.form == 1:
+	if holder.look_form() == 1:
 		holder.change_form(0)

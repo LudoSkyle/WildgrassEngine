@@ -103,8 +103,10 @@ func on_post_action_event(battle: WgBattle) -> void:
 	battle.events.append(picture(holder, true))
 
 
-## `battler`'s picture shown: its doll's, or its own.
+## `battler`'s picture shown: its doll's, or its own as it is now
+## (`look_values()` of `battler.gd`: a transformed one's copy).
 static func picture(battler: WgBattler, doll: bool) -> WgBattleEvent:
 	var event := WgBattleEvent.of(&"form", battler)
 	event.what = &"substitute" if doll else &"own"
+	event.values = battler.look_values()
 	return event

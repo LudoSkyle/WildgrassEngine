@@ -32,6 +32,7 @@ const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
+const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
@@ -749,6 +750,7 @@ func _recall(battler: WgBattler) -> void:
 	if battler.status_effect != null and battler.status_effect.has_method(&"reset"):
 		battler.status_effect.call(&"reset")
 	events.append(WgBattleEvent.of(&"recall", battler))
+	_BattleTransform.revert(self, battler)
 
 
 func _faint(battler: WgBattler) -> void:
@@ -766,6 +768,7 @@ func _faint(battler: WgBattler) -> void:
 	battler.effects.clear()
 	events.append(WgBattleEvent.of(&"faint", battler))
 	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
+	_BattleTransform.revert(self, battler)
 	if _BattleTrainer.is_player_s(battler):
 		# Friendship lost, as the reference's: more to a foe far stronger.
 		var by := _acting if _acting != null and _acting.side != battler.side else null

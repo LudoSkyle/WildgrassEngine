@@ -32,7 +32,7 @@ func form_wanted() -> int:
 
 func _calibrate(battle: WgBattle) -> void:
 	var wanted := form_wanted()
-	if wanted == holder.form:
+	if wanted == holder.look_form():
 		return
 	show_banner(battle)
 	_take(battle, wanted)

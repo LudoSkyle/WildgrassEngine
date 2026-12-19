@@ -305,6 +305,9 @@ var mega_asked := false
 
 ## Each battler's picture, read as it opened.
 var _textures: Dictionary[WgBattler, Texture2D] = {}
+## The look a `form` event gave a battler (`look_values()` of `battler.gd`:
+## Transform's), its cry's; none: its own.
+var _looks: Dictionary[WgBattler, Dictionary] = {}
 ## The battler each slot's picture shows.
 var _shown: Array[WgBattler] = [null, null, null, null, null, null]
 ## The player's Pokémon choosing, the targets it may choose.
@@ -830,9 +833,13 @@ func _show_cursor(cursor: NodePath, labels: Array[NodePath], at: int) -> void:
 		shown.position = label.position - Vector2(shown.size.x, 0.0)
 
 
+## `battler`'s cry: its own, or the look its last `form` event gave it (a
+## copy's, Transform), as its picture shows.
 func _cry(battler: WgBattler) -> void:
 	if audio != null:
-		audio.cry(battler.pokemon.species, battler.form, 1.0, true)
+		var look: Dictionary = _looks.get(battler, {})
+		var shown := look.get("look", battler.pokemon) as WgPokemon
+		audio.cry(shown.species, int(look.get("form", battler.form)), 1.0, true)
 
 
 func _sound(role: StringName) -> void:

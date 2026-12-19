@@ -144,6 +144,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"magician": _ItemThief,
 	&"unburden": preload("res://addons/wildgrass/battle/abilities/unburden.gd"),
 	&"trace": preload("res://addons/wildgrass/battle/abilities/trace.gd"),
+	&"imposter": preload("res://addons/wildgrass/battle/abilities/imposter.gd"),
 	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
