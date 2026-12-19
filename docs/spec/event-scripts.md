@@ -642,13 +642,20 @@ fill when they fill their pages (8, 12…), an empty one; and it writes
 ### SCR-035 In a Studio project, each event is written with every page, its condition, look and trigger
 
 A `$` in its name shows the first page's sheet on every page.
+`[offset_x=N]` and `[offset_y=N]` in its name move its sprite from its
+cell, in Studio's screen units (32 a cell), as the reference draws it; its
+cell, where it blocks and is talked to, stays.
 
 - **Given** an event whose second page needs switches 3 and 5, variable 7
   at 2 and local B, **when** it is imported, **then** its condition is
   `switch_3, switch_5, variable_7 >= 2, local:B`.
+- **Given** `§[offset_y=32]Cut Tree` on cell (2, 3) and 16-pixel cells,
+  **when** it is imported, **then** it stands on (2, 3), its sprite 16
+  pixels lower.
 
 Tests: `tests/studio/events_test.gd::test_an_event_is_written_with_every_page_its_condition_look_and_trigger`,
-`tests/studio/events_test.gd::test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page`
+`tests/studio/events_test.gd::test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page`,
+`tests/studio/event_name_tags_test.gd::test_an_offset_in_its_name_moves_its_sprite_not_its_cell`
 
 ### SCR-036 In a Studio project, commands, moves and routes are the engine's, one to one
 
