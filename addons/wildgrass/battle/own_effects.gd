@@ -151,6 +151,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
+	&"disguise": preload("res://addons/wildgrass/battle/abilities/disguise.gd"),
+	&"stance_change": preload("res://addons/wildgrass/battle/abilities/stance_change.gd"),
 	&"telepathy": preload("res://addons/wildgrass/battle/abilities/telepathy.gd"),
 	&"plus": _PlusMinus,
 	&"minus": _PlusMinus,

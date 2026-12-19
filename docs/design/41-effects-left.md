@@ -852,6 +852,15 @@ Visible choices:
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
 
+Batch 41's form abilities (ABL-121 to ABL-123) are `abilities/disguise.gd`
+and `abilities/stance_change.gd`, as the reference throughout (Poképédia
+alone is readable; Bulbapedia and the fandom unreachable). Disguise keeps
+a blow off through a new hook, `blow_prevention()`, asked in
+`hurt_by_move()` after the doll: the blow is kept in `battle.blows` as
+`kept_off`, so no recoil follows it (`doll_took()`) and its target gets
+nothing more of the move (`proceed()`). Stance Change turns as the move is
+tried; an Aegislash enters in its own form (Studio's form 0, Blade).
+
 ## Order
 
 The batches are numbered in a suggested order: those with a shared tool

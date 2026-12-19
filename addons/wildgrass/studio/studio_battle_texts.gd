@@ -176,6 +176,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
+	"wg.battle.disguise.busted": "100059:1910",
 	"wg.battle.uproar.caused": "100019:703",
 	"wg.battle.uproar.woke": "100019:706",
 	"wg.battle.uproar.kept_awake": "100019:709",
@@ -422,6 +423,9 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.misty_terrain.ended": "100060:225",
 	"wg.battle.psychic_terrain": "100060:346",
 	"wg.battle.psychic_terrain.ended": "100060:347",
+	"wg.battle.disguise": "100060:364",
+	"wg.battle.stance_change.blade": "100018:252",
+	"wg.battle.stance_change.shield": "100018:253",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.

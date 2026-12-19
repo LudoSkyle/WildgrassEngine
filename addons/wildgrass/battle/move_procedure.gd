@@ -73,11 +73,16 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		effect.on_post_accuracy_check(battle, user, reached, move)
 	if not deal_damage(battle, user, move, reached):
 		return true
-	# A target whose doll took the blow gets nothing after it; none left,
-	# the chain stops, as the reference's (Substitute).
-	if move.category != WgMove.Category.STATUS and not goes_past_dolls:
+	# A target whose doll took the blow, or whose blow was kept off
+	# (Disguise), gets nothing after it; none left, the chain stops, as the
+	# reference's (Substitute).
+	if move.category != WgMove.Category.STATUS:
 		reached = reached.filter(
-			func(target: WgBattler) -> bool: return not _doll_hit(battle, target)
+			func(target: WgBattler) -> bool:
+				return (
+					not _blow_kept_off(battle, target)
+					and (goes_past_dolls or not _doll_hit(battle, target))
+				)
 		)
 		if reached.is_empty():
 			return true
@@ -421,5 +426,13 @@ static func _blocked(battle: WgBattle, user: WgBattler, target: WgBattler, move:
 static func _doll_hit(battle: WgBattle, target: WgBattler) -> bool:
 	for blow: Dictionary in battle.blows:
 		if blow.get("target") == target and blow.has("substitute"):
+			return true
+	return false
+
+
+## True if a blow of the move on `target` was kept off (Disguise).
+static func _blow_kept_off(battle: WgBattle, target: WgBattler) -> bool:
+	for blow: Dictionary in battle.blows:
+		if blow.get("target") == target and blow.has("kept_off"):
 			return true
 	return false

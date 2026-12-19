@@ -255,6 +255,17 @@ func damage_from_move(
 	return amount
 
 
+## True keeps the blow of `move` of `user` off `target` (Disguise), as
+## the reference's `on_damage_prevention`: the effect does what it does
+## instead; no critical hit's nor effectiveness' words, nothing after the
+## blow, and the target gets nothing more of the move. Asked of the
+## target's effects, as the blow is dealt.
+func blow_prevention(
+	_battle: WgBattle, _target: WgBattler, _amount: int, _user: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
 ## `type`'s factor on its holder's `defending` type, replaced (Foresight:
 ## Normal on a Ghost ×1); -1 changes nothing.
 func type_factor(_type: StringName, _defending: StringName) -> float:
