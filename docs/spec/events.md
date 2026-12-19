@@ -1036,3 +1036,19 @@ Tests: `tests/title/title_test.gd::test_a_list_going_back_to_the_title_ends_ther
 
 Why: the reference's command stops its interpreter, and the map's scene
 then goes to the title.
+
+### EVT-146 Set Tile puts a tile on a layer of the event's map, kept or not
+
+`WgEventSetTile`: `cell` counted from the event's map's origin (the
+player's map for a common event), `layer` the layer's node name, `tile`
+its source, atlas coords and alternative (a source below 0 empties it);
+`kept` (on) as `keep_tile()` (MAP-064), off as `set_tile()`. A layer the
+map has not is logged.
+
+- **Given** the command on (5, 5) of `Ground`, kept, **when** it runs,
+  **then** the wall shows there and is kept; not kept on (6, 5), it shows
+  and is not kept.
+- **Given** a layer `Roof` the map has not, **then** "set tile: no layer
+  Roof on the map" is logged, kept or not.
+
+Tests: `tests/tiles/kept_tiles_test.gd::test_the_set_tile_command_counts_from_the_map_and_keeps_or_not`

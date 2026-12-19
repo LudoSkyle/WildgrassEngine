@@ -452,6 +452,8 @@ func _add_parts() -> void:
 	save.add_part(&"mining", mining.state, mining.restore, mining.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
+	# Before the map: its tile changes kept are shown as it is built.
+	save.add_part(&"tiles", tiles.kept.state, tiles.kept.restore, tiles.kept.reset)
 	save.add_part(
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)
