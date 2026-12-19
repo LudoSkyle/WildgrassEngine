@@ -980,6 +980,110 @@ Tests: `tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_the_plac
 Why: Better than the reference: 30 %, as Poképédia and the Pokémon fandom
 wiki say (the reference draws 31 %).
 
+### MOV-253 The item a battler lost last is its used-up item till it holds one again
+
+As the reference's consumed item: an item lost, whatever took it (eaten,
+thrown, given, knocked off, a gem used up), is its `used_up_item`, the
+last one kept; holding an item again clears it. A berry eaten, its own,
+another's by Pluck or one thrown at it, or one it threw, marks it as
+having eaten one (`ate_berry`) for the battle.
+
+- **Given** a battler losing its Leftovers, **when** it then holds an Iron
+  Ball, **then** it has no used-up item.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_an_item_lost_is_the_last_used_up_till_one_is_held_again`,
+`tests/battle/held_item_moves_test.gd::test_its_own_berry_eaten_counts_for_belch`,
+`tests/battle/held_item_moves_test.gd::test_persim_and_leppa_berries_eaten_count_for_belch`
+
+### MOV-254 Fling throws its user's item for its power, and the item acts on the target
+
+Its power is the item's `fling_power`; "But it failed!" holding none of a
+power. The item held is read, so Klutz, Embargo and Magic Room don't stop
+it, as the reference's. A blow that lands throws the item away; it acts
+on each target still standing: Flame Orb, Toxic Orb, Poison Barb and
+Light Ball their status, King's Rock and Razor Fang a flinch (the
+`battle` config's `fling_statuses`), with every rule of the statuses; a
+berry is eaten by the target; White Herb and Mental Herb act on it. A
+thrown berry counts as eaten by its user (Belch). Reaching no one, the
+item stays.
+
+- **Given** a user holding an Iron Ball, **when** Fling hits, **then** 130
+  power and the ball is gone.
+- **Given** Flame Orb thrown at a Fire type, **when** Fling hits, **then**
+  no burn.
+- **Given** a Sitrus Berry thrown at a hurt foe, **when** Fling hits,
+  **then** the foe gets its HP back.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_fling_hits_with_its_item_s_power_and_throws_it_away`,
+`tests/battle/held_item_moves_test.gd::test_fling_fails_holding_nothing_or_an_item_of_no_power`,
+`tests/battle/held_item_moves_test.gd::test_fling_throws_through_klutz`,
+`tests/battle/held_item_moves_test.gd::test_fling_keeps_its_item_when_it_reaches_no_one`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_statuses_by_the_item_thrown`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_status_keeps_the_rules_of_statuses`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_king_s_rock_flinches_a_target_yet_to_act`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_berry_is_eaten_by_its_target_and_counts_as_eaten_by_its_user`,
+`tests/battle/held_item_moves_test.gd::test_fling_throws_nothing_at_no_one_standing_and_feeds_no_fainted_target`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_herbs_act_on_their_target`,
+`tests/battle/held_item_moves_test.gd::test_fling_s_other_item_does_nothing_more`,
+`tests/battle/held_item_moves_test.gd::test_their_effect_takes_no_draw_whatever_its_chance`
+
+Why: Better than the reference: a thrown berry acts on the target, as
+Poképédia and the Pokémon fandom wiki say (the reference's does nothing);
+Flame Orb, Toxic Orb and Poison Barb follow the main games' rules of the
+statuses, as Poképédia and the Pokémon fandom wiki give them (the
+reference overwrites the target's status and ignores its immunities for
+those three).
+
+### MOV-255 Recycle brings back the item its user lost last
+
+As the reference: its user holds its used-up item again, unsaid, and
+keeps it after the battle; "But it failed!" with none.
+
+- **Given** a user that threw its Leftovers, **when** Recycle is used,
+  **then** it holds Leftovers again.
+- **Given** a gem used up, **when** Recycle is used, **then** the gem is
+  back.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_recycle_brings_back_the_item_lost_last_for_after_the_battle`,
+`tests/battle/held_item_moves_test.gd::test_recycle_fails_with_nothing_lost`,
+`tests/battle/held_item_moves_test.gd::test_recycle_brings_back_a_gem_used_up`
+
+Why: Better than the reference: a gem comes back too, as Poképédia and
+the Pokémon fandom wiki say of any single-use item used up (the
+reference's Recycle works but brings nothing back).
+
+### MOV-256 Bestow gives its user's item to the target
+
+As the reference: "{pokemon} received {item} from {target}!" by both
+Pokémon's sides; "But it failed!" when its user can't lose its item or
+the target holds one. The item counts as its user's used-up item
+(Recycle). After the battle each holds its own again, but a wild foe
+keeps one the player's Pokémon gave it.
+
+- **Given** a user holding Leftovers and a wild foe holding nothing,
+  **when** Bestow is used, **then** "The wild … received Leftovers from
+  …!" and the foe holds it for good.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_bestow_gives_the_user_s_item_to_the_target_said`,
+`tests/battle/held_item_moves_test.gd::test_bestow_to_an_ally_or_of_an_item_not_its_own_keeps_its_own`,
+`tests/battle/held_item_moves_test.gd::test_bestow_s_item_goes_back_after_a_trainer_s_battle`,
+`tests/battle/held_item_moves_test.gd::test_bestow_fails_holding_nothing_on_a_target_holding_one_or_an_item_kept`
+
+### MOV-257 Belch fails till its user ate a berry
+
+"But it failed!" until its user has eaten a berry this battle, switched
+out or not; a berry lost uneaten (knocked off, burned up, given) does not
+count.
+
+- **Given** a user that ate nothing, **when** Belch is used, **then** "But
+  it failed!"; after a berry eaten, it hits.
+
+Tests: `tests/battle/held_item_moves_test.gd::test_belch_fails_till_its_user_ate_a_berry`,
+`tests/battle/held_item_moves_test.gd::test_a_berry_lost_uneaten_does_not_count_for_belch`
+
+Why: Better than the reference: only a berry eaten counts, as Poképédia
+and the Pokémon fandom wiki say (the reference counts any berry lost).
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

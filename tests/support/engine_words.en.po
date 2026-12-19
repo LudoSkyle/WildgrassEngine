@@ -3609,6 +3609,27 @@ msgstr "The wild {pokemon}’s {item} was burned up!"
 msgid "wg.battle.burned_up.foe"
 msgstr "The opposing {pokemon}’s {item} was burned up!"
 
+msgid "wg.battle.bestowed"
+msgstr "{pokemon} received {item} from {target}!"
+
+msgid "wg.battle.bestowed.at_wild"
+msgstr "{pokemon} received {item} from the wild {target}!"
+
+msgid "wg.battle.bestowed.at_foe"
+msgstr "{pokemon} received {item} from the opposing {target}!"
+
+msgid "wg.battle.bestowed.wild"
+msgstr "The wild {pokemon} received {item} from {target}!"
+
+msgid "wg.battle.bestowed.at_wild.wild"
+msgstr "The wild {pokemon} received {item} from the wild {target}!"
+
+msgid "wg.battle.bestowed.foe"
+msgstr "The opposing {pokemon} received {item} from {target}!"
+
+msgid "wg.battle.bestowed.at_foe.foe"
+msgstr "The opposing {pokemon} received {item} from the opposing {target}!"
+
 msgid "wg.battle.knocked_off"
 msgstr "{pokemon} knocked off {target}’s {item}!"
 

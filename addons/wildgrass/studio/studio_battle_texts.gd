@@ -215,6 +215,7 @@ const TWO_SIDED_LINES: Dictionary[String, int] = {
 	"wg.battle.sky_drop": 1124,
 	"wg.battle.transformed": 644,
 	"wg.battle.knocked_off": 1056,
+	"wg.battle.bestowed": 1117,
 }
 const TWO_SIDED_VARIANTS: Array[String] = [
 	"", ".at_wild", ".at_foe", ".wild", ".at_wild.wild", ".foe", ".at_foe.foe"
@@ -514,6 +515,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key == "wg.battle.stole"
 			or key.begins_with("wg.battle.frisked")
 			or key.begins_with("wg.battle.knocked_off")
+			or key.begins_with("wg.battle.bestowed")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target", "ITEM2(0002)": "item"}
 		elif (
