@@ -198,11 +198,13 @@ func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: C
 ## A key while choosing: up and down go round, confirm takes (a greyed
 ## choice refused: `refused`), cancel answers as asked; none taken in the
 ## first `CHOICE_WAIT` seconds, and up and down resting `CHOICE_REST` after
-## a move, as the reference. False when not choosing.
-func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
+## a move, held going again every `CHOICE_REST`, as the reference; a key
+## that does nothing taken quietly by `screen`. False when not choosing.
+func handle(event: InputEvent, dialogue: WgDialogueService, screen: WgScreen) -> bool:
 	if choice < 0:
 		return false
 	if _pace.is_waiting():
+		screen.take_quietly()
 		return true
 	var step := 0
 	if dialogue.is_action(event, "up"):
@@ -210,8 +212,10 @@ func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
 	elif dialogue.is_action(event, "down"):
 		step = 1
 	if step != 0:
-		if _pace.take_move():
+		if _pace.take_move(event.has_meta(&"repeat")):
 			point(wrapi(choice + step, 0, _choice_count))
+		else:
+			screen.take_quietly()
 	elif dialogue.is_action(event, "confirm"):
 		if choice < _greyed.size() and _greyed[choice]:
 			refused.emit()
@@ -220,6 +224,18 @@ func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
 	elif dialogue.is_action(event, "cancel"):
 		chosen.emit(_cancel_answer)
 	return true
+
+
+## While choosing, up and down held go again, every `CHOICE_REST`
+## (`repeat_pace()`); else as the screen says.
+func repeats(key: String) -> bool:
+	return choice >= 0 and key in ["up", "down"]
+
+
+## Up and down held while choosing go again after `CHOICE_REST`, then every
+## `CHOICE_REST`; zero otherwise (the dialogue config's pace).
+func repeat_pace(key: String) -> Vector2:
+	return _Pace.pace(key) if choice >= 0 else Vector2.ZERO
 
 
 ## The bottom line: `said`, or hidden when empty; the key buttons it covers

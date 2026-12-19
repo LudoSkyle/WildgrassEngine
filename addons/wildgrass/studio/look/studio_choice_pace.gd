@@ -32,9 +32,17 @@ func is_waiting() -> bool:
 
 
 ## True if up or down may move the cursor now, the wait aside; the rest
-## starts then.
-func take_move() -> bool:
-	if _rest > 0.0:
+## starts then. A key held and `repeated` moves it whatever is left of the
+## rest: it goes again every `REST` (`pace()`), as the reference moves a
+## held key once each rest is over.
+func take_move(repeated := false) -> bool:
+	if _rest > 0.0 and not repeated:
 		return false
 	_rest = REST
 	return true
+
+
+## Up and down, held, go again after `REST`, then every `REST`; zero for
+## other keys (the dialogue config's pace).
+static func pace(key: String) -> Vector2:
+	return Vector2(REST, REST) if key in ["up", "down"] else Vector2.ZERO

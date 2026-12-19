@@ -76,6 +76,26 @@ func test_a_screen_keeps_a_key_from_repeating_the_bag_its_pockets() -> void:
 	assert_that(bag.pocket).is_equal(turned)
 
 
+func test_a_screen_may_pace_a_held_key_its_own_way_the_others_at_the_config_s() -> void:
+	_world.screens.register(&"paced", "res://tests/support/paced_screen.tscn")
+	var paced := _world.screens.open(&"paced")
+	var taken: Array[String] = paced.get("taken")
+	_hold("ui_down")
+	_world.dialogue.repeat_keys(0.19)
+	assert_int(taken.size()).is_equal(1)
+	_world.dialogue.repeat_keys(0.02)
+	assert_int(taken.size()).is_equal(2)
+	_world.dialogue.repeat_keys(0.05)
+	assert_int(taken.size()).is_equal(3)
+	Input.action_release("ui_down")
+	_hold("ui_up")
+	_world.dialogue.repeat_keys(0.3)
+	assert_int(taken.size()).is_equal(4)
+	_world.dialogue.repeat_keys(0.06)
+	_world.dialogue.repeat_keys(0.08)
+	assert_array(taken).is_equal(["down", "down", "down", "up", "up"])
+
+
 func test_the_config_says_which_keys_repeat_and_refuses_what_it_cannot_use() -> void:
 	_world.sandbox.write_json(
 		"config/dialogue.json",
