@@ -82,6 +82,7 @@ func deal_effect(
 | `effectiveness_of(battle, user, target, move)` | the product of those | |
 | `is_critical(battle, user, target, move)` | a critical hit | drawn by its stage |
 | `say_used(battle, user, move)` | | "{pokemon} used {move}!" (`wg.battle.used`), before the targets are looked at |
+| `prepare(battle, user, move)` | | nothing; asked at the start of the turn, before any action, of each move to be used (Focus Punch, Beak Blast and Shell Trap get ready) |
 | `on_failure(battle, user, move, targets, reason)` | | nothing |
 | `deal_damage(battle, user, move, targets)` | false stops the chain | nothing (a status move) |
 | `effect_working(battle, user, move, targets)` | its added effect happens | always |
@@ -208,6 +209,11 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `round` | doubled after an ally's Round this turn; its allies' Rounds play next |
 | `after_you`, `quash` | its target's move played next, or last |
 | `instruct` | its target uses its last move again at once (`instruct_excluded`) |
+| `counter`, `mirror_coat`, `metal_burst` | hits back the last foe whose physical (special, any) move took HP from the user this turn: twice (1.5 times) the HP lost |
+| `destiny_bond` | a foe's move knocking its user out knocks that foe out too |
+| `focus_punch` | focuses at the start of the turn; fails once its user lost HP this turn |
+| `beak_blast` | heats up at the start of the turn; a contact move on its user burns the attacker |
+| `shell_trap` | set at the start of the turn; a foe's physical blow sets it off, played next, else it fails |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

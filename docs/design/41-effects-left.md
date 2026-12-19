@@ -494,6 +494,20 @@ Visible choices:
 - Focus Punch's 19:366 "{pokemon} lost its focus and couldn't move!" is
   unused by the reference; the main games say it, with no "used".
 
+Batch 16 is built (MOV-266 to MOV-269). Counter, Mirror Coat and Metal
+Burst read the user's `damage_taken`: the last foe whose move took HP from
+it this turn, of the right category, hit back for the HP lost to that
+move, as the main games (fandom and Poképédia: the HP the user lost), so a
+blow on the doll, which took no HP, makes them fail; the reference's
+Ghost and Dark tests stay. Destiny Bond and Beak Blast act once their
+holder fainted to a blow through a mark on the move's user
+(`effects/after_faint.gd`), the holder's own effects gone with it. The
+moves made ready get a `prepare()` on `WgMoveProcedure`, called at the
+start of the turn before any action (`prepare()` of `battle_order.gd`),
+as fandom and Poképédia say; each gives its mark for the turn
+(`effects/prepared.gd`). Focus Punch keeps the reference's "used" then
+"But it failed!"; Shell Trap not set off says its own line, no "used".
+
 ### Batch 17: Assist, Metronome, Sleep Talk, Nature Power, Me First
 
 Moves that call another, with the calling helper and its tables. Nature

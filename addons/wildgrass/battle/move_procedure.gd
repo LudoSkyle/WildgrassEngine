@@ -267,6 +267,13 @@ func say_used(battle: WgBattle, user: WgBattler, move: WgMove) -> void:
 	battle.say("wg.battle.used", {"pokemon": user.name(), "move": move.name}, user)
 
 
+## At the start of the turn, before any action, `user` is to use `move`
+## this turn (`prepare()` of `battle_order.gd`): Focus Punch, Beak Blast
+## and Shell Trap get ready.
+func prepare(_battle: WgBattle, _user: WgBattler, _move: WgMove) -> void:
+	pass
+
+
 ## It reached none of its `targets`: `reason` is `usable_by_user` (its
 ## user could not move: asleep, recharging…), `no_target` (all fainted),
 ## `immunity`, `blocked` (Protect…) or `accuracy`.

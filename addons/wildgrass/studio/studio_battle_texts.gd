@@ -185,6 +185,12 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.bide.unleashed": "100019:748",
 	"wg.battle.after_you": "100019:1140",
 	"wg.battle.quash": "100019:1137",
+	"wg.battle.focus_punch.focusing": "100019:616",
+	"wg.battle.beak_blast.heating": "100059:1880",
+	"wg.battle.shell_trap.set": "100059:1884",
+	"wg.battle.shell_trap.failed": "100059:1888",
+	"wg.battle.destiny_bond": "100019:626",
+	"wg.battle.destiny_bond.taken": "100019:629",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one

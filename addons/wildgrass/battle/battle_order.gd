@@ -1,7 +1,8 @@
 ## The order of a turn's actions (feature 33), as the reference's: each
 ## action's move, priority, speed and tie, then who goes first; the turn's
 ## actions left changed by a move (design 41, batch 15): played next, last,
-## or one added. Each takes the battle.
+## or one added; at the start of the turn, the moves made ready (batch 16:
+## Focus Punch). Each takes the battle.
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -123,6 +124,16 @@ static func queued_move(battle: WgBattle, battler: WgBattler) -> WgMove:
 static func play_next_each(battle: WgBattle, battlers: Array[WgBattler]) -> void:
 	for index in range(battlers.size() - 1, -1, -1):
 		play_next(battle, battlers[index])
+
+
+## At the start of the turn, before any action, each Pokémon using a move
+## gets it ready (`prepare()` of its procedure: Focus Punch, Beak Blast,
+## Shell Trap), in the turn's order, as the main games.
+static func prepare(battle: WgBattle, actions: Array[Dictionary]) -> void:
+	for action in actions:
+		var move: WgMove = action["move"]
+		if action["choice"].kind == &"move" and move != null:
+			battle.procedures.procedure_for(move).prepare(battle, action["battler"], move)
 
 
 ## `battler`'s move played last (Quash); false if it has none left.

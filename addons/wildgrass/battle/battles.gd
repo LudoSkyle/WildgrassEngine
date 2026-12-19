@@ -20,6 +20,7 @@ const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.g
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _Feint := preload("res://addons/wildgrass/battle/procedures/feint.gd")
 const _Rollout := preload("res://addons/wildgrass/battle/procedures/rollout.gd")
+const _Counter := preload("res://addons/wildgrass/battle/procedures/counter.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
 const _TypeByItem := preload("res://addons/wildgrass/battle/procedures/type_by_item.gd")
@@ -119,6 +120,13 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"after_you": preload("res://addons/wildgrass/battle/procedures/after_you.gd"),
 	&"quash": preload("res://addons/wildgrass/battle/procedures/quash.gd"),
 	&"instruct": preload("res://addons/wildgrass/battle/procedures/instruct.gd"),
+	&"destiny_bond": preload("res://addons/wildgrass/battle/procedures/destiny_bond.gd"),
+	&"focus_punch": preload("res://addons/wildgrass/battle/procedures/prepared.gd"),
+	&"beak_blast": preload("res://addons/wildgrass/battle/procedures/beak_blast.gd"),
+	&"shell_trap": preload("res://addons/wildgrass/battle/procedures/shell_trap.gd"),
+	&"counter": _Counter,
+	&"mirror_coat": _Counter,
+	&"metal_burst": _Counter,
 	&"foul_play": preload("res://addons/wildgrass/battle/procedures/foul_play.gd"),
 	&"photon_geyser": preload("res://addons/wildgrass/battle/procedures/photon_geyser.gd"),
 	&"flying_press": preload("res://addons/wildgrass/battle/procedures/flying_press.gd"),
