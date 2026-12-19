@@ -1171,6 +1171,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.transformed.at_wild.wild` | The wild {pokemon} transformed into the wild {target}! (into its ally) | `100019:648` |
 | `wg.battle.transformed.foe` | The opposing {pokemon} transformed into {target}! (a trainer's into the player's) | `100019:649` |
 | `wg.battle.transformed.at_foe.foe` | The opposing {pokemon} transformed into the opposing {target}! (into its ally) | `100019:650` |
+| `wg.battle.bestowed` | {pokemon} received {item} from {target}! (Bestow: the player's Pokémon from its ally) | `100019:1117` |
+| `wg.battle.bestowed.at_wild` | {pokemon} received {item} from the wild {target}! (from a wild one) | `100019:1118` |
+| `wg.battle.bestowed.at_foe` | {pokemon} received {item} from the opposing {target}! (from a trainer's) | `100019:1119` |
+| `wg.battle.bestowed.wild` | The wild {pokemon} received {item} from {target}! (a wild one from the player's) | `100019:1120` |
+| `wg.battle.bestowed.at_wild.wild` | The wild {pokemon} received {item} from the wild {target}! (from its ally) | `100019:1121` |
+| `wg.battle.bestowed.foe` | The opposing {pokemon} received {item} from {target}! (a trainer's from the player's) | `100019:1122` |
+| `wg.battle.bestowed.at_foe.foe` | The opposing {pokemon} received {item} from the opposing {target}! (from its ally) | `100019:1123` |
 | `wg.battle.knocked_off` | {pokemon} knocked off {target}’s {item}! (Knock Off: the player's Pokémon its ally's) | `100019:1056` |
 | `wg.battle.knocked_off.at_wild` | {pokemon} knocked off the wild {target}’s {item}! (a wild one's) | `100019:1057` |
 | `wg.battle.knocked_off.at_foe` | {pokemon} knocked off the opposing {target}’s {item}! (a trainer's) | `100019:1058` |

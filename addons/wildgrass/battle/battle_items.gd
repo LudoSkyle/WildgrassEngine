@@ -71,6 +71,7 @@ static func eat(battle: WgBattle, battler: WgBattler, berry: WgItem) -> void:
 		else:
 			var used: Callable = use["use"]
 			used.call(battle, battler, berry, -1)
+	battler.ate_berry = true
 	for effect in battle.each_effects([battler]):
 		effect.on_berry_eaten(battle, battler, berry)
 
@@ -146,10 +147,16 @@ static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -
 ## or by no one, as the reference's `change_item`; the effects of both
 ## told after (`on_post_item_change`: Unburden). The one way a battle
 ## changes a held item (step 6e'''a); what its Pokémon keeps after the
-## battle (`kept_item`) is the caller's.
+## battle (`kept_item`) is the caller's. An item lost is its
+## `used_up_item` till it holds one again (design 41, batch 13).
 static func change_item(
 	battle: WgBattle, battler: WgBattler, item: StringName, launcher: WgBattler, move: WgMove
 ) -> void:
+	if item.is_empty():
+		if not battler.held_item.is_empty():
+			battler.used_up_item = battler.held_item
+	else:
+		battler.used_up_item = &""
 	battler.held_item = item
 	var told: Array[WgBattler] = [battler]
 	if launcher != null:

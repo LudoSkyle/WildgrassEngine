@@ -413,6 +413,20 @@ Visible choices:
 - Belch: any berry lost counts in the reference; only one eaten in the
   main games.
 
+Batch 13 is built (MOV-253 to MOV-257), as the reference but four rules
+Poképédia and the Pokémon fandom wiki both give: a berry thrown by Fling
+acts on its target, Flame Orb, Toxic Orb and Poison Barb thrown follow
+the rules of the statuses, a gem used up comes
+back by Recycle, and only a berry eaten lets Belch work. No two wikis
+settle Klutz, Embargo or Magic Room against Fling, an item given by
+Bestow or knocked off coming back by Recycle, nor Recycle's words: each
+stays the reference's (Fling throws, both come back, Recycle unsaid). The
+item used up is `used_up_item` of the battler, set by `change_item()` of
+`battle_items.gd` as an item is lost and cleared as one is held; a berry
+eaten marks `ate_berry` in `eat()` and the healing berries'. Fling's
+statuses are the `battle` config's `fling_statuses`; an item effect acts
+thrown by `on_flung()` (White Herb, Mental Herb).
+
 ### Batch 14: Rollout, Ice Ball, Uproar, Bide
 
 Forced uses in a row: Rollout and Ice Ball double five times (Defense Curl

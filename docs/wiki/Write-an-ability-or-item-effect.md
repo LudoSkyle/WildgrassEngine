@@ -125,6 +125,7 @@ Asked of every effect concerned, in this order: the battlers' own effects (confu
 | `on_stat_change_post(battle, target, stat, stages, launcher, move)` | a stage changed (Defiant) | |
 | `on_post_item_change(battle, target, item, launcher, move)` | a held item changed hands (Unburden) | |
 | `on_berry_eaten(battle, eater, berry)` | the battler ate a berry, after its effect (Cheek Pouch) | |
+| `on_flung(battle)` | an item's only: a new effect of the item for the target Fling threw it at (White Herb, Mental Herb) | nothing |
 | `eaten_by_force(battle)` | an item's only: a new effect of the berry for its eater, eaten through Pluck or Bug Bite (the healing berries) | true if it acted, else the item's use acts |
 | `on_drain_prevention(battle, user, target, amount)` | `user` is to get back HP drained from `target`, full or not (Liquid Ooze) | `PREVENT` keeps the heal off |
 | `escape_refusal(battle, battler, running)` | the battler tries to run or switch (Arena Trap, Wrap) | true keeps it in |

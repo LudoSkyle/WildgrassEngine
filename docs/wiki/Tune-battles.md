@@ -165,6 +165,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `fang_apart` | `true` | a fang's status and flinch drawn apart (the reference: `false`, one draw, then one of the two) |
 | `charge_stages` | `{"skull_bash": {"defense": 1}}` | a two-turn move's stages on its first turn |
 | `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
+| `fling_statuses` | Flame Orb: burn; Toxic Orb: toxic; Poison Barb: poison; Light Ball: paralysis; King's Rock and Razor Fang: flinch | the status an item thrown by Fling gives, with every rule of the statuses |
 | `secret_power_effects` | regular ground and building: paralysis; grass: sleep; desert: accuracy −1; cave: flinch; water: Attack −1; shallow water: Speed −1; snow and icy cave: freeze; volcanic: burn; … each terrain's | Secret Power's effect by the battle's place: `{"status": …}` or `{"stat": …, "stages": …}`; a place not there keeps the move off |
 | `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1`; Techno Blast: `genesect` | the moves only a species (and form, after `/`) may use; another fails |
 | `out_of_reach_doubled` | Earthquake and Magnitude on Dig, Gust and Twister on Fly and Bounce, Surf and Whirlpool on Dive | the moves dealing twice their damage to a Pokémon hidden by each |

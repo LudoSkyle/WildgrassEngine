@@ -194,6 +194,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `sparkling_aria` | cures the burn of those it hits |
 | `plasma_fists` | Ion Deluge till the turn ends: Normal moves turn Electric |
 | `secret_power` | 30 %: the battle's place's effect (`secret_power_effects`) |
+| `fling` | the held item's `fling_power`, the item thrown; its status (`fling_statuses`), berry or `on_flung()` on the target |
+| `bestow` | gives the user's item to a target holding none |
+| `recycle` | its user holds its `used_up_item` again |
+| `belch` | fails till its user ate a berry (`ate_berry`) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
