@@ -303,6 +303,36 @@ Tests: `tests/studio/shortcuts_look_test.gd::test_a_row_per_key_up_the_highest_c
 `tests/studio/shortcuts_look_test.gd::test_a_key_s_item_its_icon_its_name_centred_in_colour_10_its_count_after_an_x`,
 `tests/studio/shortcuts_look_test.gd::test_a_click_on_a_row_uses_its_item_and_on_the_quit_key_closes`
 
+### SSC-186 An item revealed shows in a window of the player's message frame, above the message box, fading in and out
+
+Studio's `item_reveal` screen (`studio_item_reveal.tscn`): a 48 by 48
+window in the skin of the message frame the player picked (the look's
+first while none is), the item's 32 by 32 icon in its middle at (8, 8).
+It stands across the middle of the screen, 2 pixels above the message
+box's frame, or 2 below it when the frame stands in the top half; in the
+middle of the screen with no frame shown. It fades in over 0.2 s and, its
+message gone, fades out over 0.2 s.
+
+- **Given** the message box at the bottom, **when** a Bell is revealed,
+  **then** its window is 48 by 48, centred across, its bottom 2 pixels
+  above the frame, the Bell's icon at (8, 8).
+- **Given** the frame in the top half, **then** the window is 2 pixels
+  below it; with the frame hidden, in the middle of the screen.
+- **Given** the frame `m_3` picked, **then** the window is drawn in
+  `m_3`; with none picked, in the look's first frame.
+- **Given** a reveal opening, **when** 0.1 s passes, **then** it shows
+  half, and whole at 0.2 s; closed, it leaves the screens at once and goes
+  0.2 s later.
+
+Tests: `tests/studio/item_reveal_look_test.gd::test_its_window_stands_across_the_middle_just_above_the_message_box`,
+`tests/studio/item_reveal_look_test.gd::test_below_a_box_in_the_top_half_in_the_middle_without_one`,
+`tests/studio/item_reveal_look_test.gd::test_its_window_is_the_player_s_message_frame_else_the_look_s_first`,
+`tests/studio/item_reveal_look_test.gd::test_it_fades_in_and_out_in_a_fifth_of_a_second_its_message_going_on`
+
+Why: the reference shows no item received. This window is the one the
+owner chose: the reveal of the game the look serves, drawn in the
+player's own frame.
+
 ## Built as the game starts
 
 ### SSC-021 Each screen's look is built as the game starts, its first opening reading nothing
