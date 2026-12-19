@@ -144,6 +144,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"contrary": preload("res://addons/wildgrass/battle/abilities/contrary.gd"),
 	&"defiant": preload("res://addons/wildgrass/battle/abilities/defiant.gd"),
 	&"arena_trap": preload("res://addons/wildgrass/battle/abilities/arena_trap.gd"),
+	&"shadow_tag": preload("res://addons/wildgrass/battle/abilities/shadow_tag.gd"),
 	&"pickpocket": _ItemThief,
 	&"magician": _ItemThief,
 	&"unburden": preload("res://addons/wildgrass/battle/abilities/unburden.gd"),
