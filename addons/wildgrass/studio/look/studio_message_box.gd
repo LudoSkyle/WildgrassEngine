@@ -277,16 +277,24 @@ func _place_inset() -> void:
 
 
 ## As the engine's, up and down resting `_Pace.REST` after each move, as
-## the reference's window of choices: a key pressed again sooner, or held and
-## repeated sooner, moves nothing; confirm and cancel are taken meanwhile.
-## No first wait: the reference waits only for a screen's choices.
+## the reference's window of choices: a key pressed again sooner moves
+## nothing, taken quietly; held, it goes again every `REST` from the first
+## move. Confirm and cancel are taken meanwhile. No first wait: the
+## reference waits only for a screen's choices.
 func _on_choice_input(event: InputEvent) -> bool:
 	if (
 		(dialogue.is_action(event, "up") or dialogue.is_action(event, "down"))
-		and not _pace.take_move()
+		and not _pace.take_move(event.has_meta(&"repeat"))
 	):
+		take_quietly()
 		return true
 	return super._on_choice_input(event)
+
+
+## Up and down held while choosing go again every `_Pace.REST`, as the
+## reference's window of choices.
+func _repeat_pace(key: String) -> Vector2:
+	return _Pace.pace(key) if state == State.CHOOSING else super._repeat_pace(key)
 
 
 ## As the engine's, each choice then written by a `Label` of its own over

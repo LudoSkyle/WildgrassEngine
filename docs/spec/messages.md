@@ -752,6 +752,17 @@ Tests: `tests/dialogue/held_keys_test.gd::test_a_key_held_before_the_screen_open
 
 Tests: `tests/dialogue/held_keys_test.gd::test_a_screen_keeps_a_key_from_repeating_the_bag_its_pockets`
 
+### MSG-085 A screen may pace a held key its own way
+
+A screen's `_repeat_pace(key)` gives the seconds before the key goes
+again and between two; zero leaves the config's.
+
+- **Given** a screen pacing down at 0.2 then 0.05 s, **when** down is
+  held, **then** it goes again at 0.2 s, then every 0.05 s; up, held
+  there, at the config's 0.35 and 0.11.
+
+Tests: `tests/dialogue/held_keys_test.gd::test_a_screen_may_pace_a_held_key_its_own_way_the_others_at_the_config_s`
+
 ### MSG-064 The config says which keys repeat, and the game's colours by number
 
 An unknown key, a negative delay, an interval not positive, a colour that

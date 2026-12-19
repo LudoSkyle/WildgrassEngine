@@ -623,3 +623,35 @@ func test_the_importer_copies_every_pc_picture() -> void:
 	var copied := Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/pc/"))
 	assert_array(copied).contains(["f_1.png", "t_16.png", "resume.png", "select.png"])
 	assert_array(copied).not_contains(["docu.txt"])
+
+
+# As the reference's choices: up or down held goes again every 0.15 s from
+# its first move; a press while resting moves nothing, without a sound.
+func test_up_or_down_held_on_the_choices_goes_again_every_rest() -> void:
+	var quiet: Array[bool] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: quiet.append(event.has_meta(&"quiet"))
+	)
+	_world.fill_party([&"eevee", &"pichu"])
+	var screen := _open()
+	_press(screen, "ui_right", 6)
+	_press(screen, "ui_accept")
+	quiet.clear()
+	_world.press("ui_down")
+	assert_int(screen.choice).is_equal(0)
+	_waited(screen)
+	Input.action_press("ui_down")
+	_world.press("ui_down")
+	assert_int(screen.choice).is_equal(1)
+	# A hair over the rest: the pace is kept in single precision.
+	var rest := _Frame.CHOICE_REST + 0.001
+	_world.dialogue.repeat_keys(rest - 0.01)
+	assert_int(screen.choice).is_equal(1)
+	for step: int in [2, 3]:
+		_world.dialogue.repeat_keys(0.01 if step == 2 else rest)
+		assert_int(screen.choice).is_equal(step)
+	Input.action_release("ui_down")
+	_world.press("ui_up")
+	assert_int(screen.choice).is_equal(3)
+	assert_array(quiet).is_equal([true, false, false, false, true])
+	_world.press("ui_cancel")

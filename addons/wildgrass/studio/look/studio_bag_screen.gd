@@ -176,8 +176,19 @@ func _process(delta: float) -> void:
 		_list.position.y = slide
 
 
+## While choosing, up and down held go again every 0.15 s, as the
+## reference's choices (`studio_frame.gd`); else as the engine's screen.
+func _repeats(key: String) -> bool:
+	return _frame.repeats(key) or super._repeats(key)
+
+
+func _repeat_pace(key: String) -> Vector2:
+	var paced := _frame.repeat_pace(key)
+	return paced if paced != Vector2.ZERO else super._repeat_pace(key)
+
+
 func _on_input(event: InputEvent) -> bool:
-	return _frame.handle(event, dialogue) or super._on_input(event)
+	return _frame.handle(event, dialogue, self) or super._on_input(event)
 
 
 ## As the reference asks in its bag: the question on the bottom line, over
