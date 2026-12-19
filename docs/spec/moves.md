@@ -1516,6 +1516,65 @@ already, "But it failed!", no new count, the old kept.
 
 Tests: `tests/battle/perish_song_test.gd::test_it_fails_if_its_user_or_another_has_a_count`
 
+### MOV-187 Lock-On and Mind Reader: its user takes aim at its target
+
+As the reference: "{pokemon} took aim at {target}!", its user then aiming
+at that target till the end of the next turn (MOV-188). On a target its
+user aims at already, "It doesn't affect…", the aim kept as it was; no
+other immunity (a Prankster's reaches a Dark type).
+Gone when its user leaves; passed by Baton Pass to the one coming, at the
+same target, a turn more than it had left, as the reference's (MOV-172).
+Its words go by both Pokémon's sides: the player's Pokémon at its ally,
+at a wild one or at a trainer's; a wild one or a trainer's at the
+player's, or at its own ally.
+
+- **Given** the player's Pokémon against a wild one, **when** it uses
+  Lock-On, **then** "… took aim at the wild …!", the user aiming at it;
+  Mind Reader the same.
+- **Given** each pair of sides, **then** its own line of the seven.
+- **Given** the user aiming at the foe already, **when** it uses Lock-On
+  again, **then** "It doesn't affect…", the same aim kept.
+- **Given** a user with Prankster and a Dark foe, **when** it uses
+  Lock-On, **then** it takes aim, as the reference's (no other immunity).
+- **Given** the user's last turn of aim, **when** it uses Baton Pass,
+  **then** the one coming aims at the same foe through the next turn.
+
+Tests: `tests/battle/lock_on_test.gd::test_it_takes_aim_then_its_moves_on_its_target_cannot_miss_the_next_turn`,
+`tests/battle/lock_on_test.gd::test_mind_reader_takes_aim_too`,
+`tests/battle/lock_on_test.gd::test_its_words_by_both_pokemon_s_sides`,
+`tests/battle/lock_on_test.gd::test_on_a_target_it_aims_at_already_it_does_not_affect_it`,
+`tests/battle/lock_on_test.gd::test_a_prankster_s_reaches_a_dark_type`,
+`tests/battle/lock_on_test.gd::test_baton_pass_passes_it_a_turn_more`
+
+Why: Better than the reference: the reference picks its line by the
+target's side and then the user's alone, landing on wrong lines (a
+trainer's Pokémon aiming at the player's says Magnet Rise's "…levitated
+with electromagnetism!"); Studio's seven lines are laid out by both
+sides, as the reference reads two Pokémon's lines elsewhere.
+
+### MOV-188 A move on the target its user aims at cannot miss
+
+As the reference: till the end of the next turn, every move of the user
+on that target reaches it whatever its accuracy, the evasion's or the
+weather's (`chance_of_hit()` is -1). A one-hit KO move cannot miss
+either, but still fails on a higher level.
+
+- **Given** the user aiming at the foe, **when** it uses a move of 1 in
+  100, **then** it hits; at that turn's end, the aim is gone.
+- **Given** a double, the user aiming at one foe, **then** a move on the
+  other may miss.
+- **Given** the user aiming at the foe, **then** Guillotine cannot miss
+  a foe of its level, and still fails on one a level higher.
+
+Tests: `tests/battle/lock_on_test.gd::test_it_takes_aim_then_its_moves_on_its_target_cannot_miss_the_next_turn`,
+`tests/battle/lock_on_test.gd::test_only_its_target_is_reached_for_sure`,
+`tests/battle/lock_on_test.gd::test_a_one_hit_ko_move_cannot_miss_but_never_on_a_higher_level`
+
+Why: Better than the reference: a one-hit KO move aimed fails on a
+higher level, as the main games. Poképédia says such a move always fails
+on a higher level, and fandom puts the level's condition apart from the
+accuracy Lock-On gets around; the reference lets it hit.
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and
@@ -1972,9 +2031,10 @@ chooses, a trainer's draws), and the one coming in takes, after its
 each effect that passes (`on_baton_pass()`): Leech Seed (the same seeder,
 the same place drained to), a new doll of a quarter of its own max HP,
 Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
-Mean Look's hold, Aqua Ring, Perish Song's count left (MOV-185). Others
-(Heal Block, Taunt…) stay behind; one ended but not yet taken away
-passes not. A switch of the player's own passes nothing.
+Mean Look's hold, Aqua Ring, Perish Song's count left (MOV-185), Lock-On's
+aim a turn more (MOV-187). Others (Heal Block, Taunt…) stay behind; one
+ended but not yet taken away passes not. A switch of the player's own
+passes nothing.
 
 - **Given** the player's Pokémon at +2 Attack, confused, **when** it uses
   Baton Pass and the second is chosen, **then** the second has +2 Attack
@@ -1994,7 +2054,8 @@ Tests: `tests/battle/baton_pass_test.gd::test_the_one_coming_takes_its_stages_an
 `tests/battle/baton_pass_test.gd::test_a_trainer_s_baton_pass_draws_who_comes_at_once`,
 `tests/battle/baton_pass_test.gd::test_an_effect_ended_but_not_yet_taken_away_passes_not`,
 `tests/battle/baton_pass_test.gd::test_a_switch_of_its_own_passes_nothing`,
-`tests/battle/perish_song_test.gd::test_baton_pass_passes_its_count_even_to_a_soundproof_one`
+`tests/battle/perish_song_test.gd::test_baton_pass_passes_its_count_even_to_a_soundproof_one`,
+`tests/battle/lock_on_test.gd::test_baton_pass_passes_it_a_turn_more`
 
 ### MOV-173 Baton Pass fails with no one to come
 

@@ -2,8 +2,9 @@
 ## said before it faints (the reference, after). No critical hit, no
 ## effectiveness. Its chance is the user's level less the target's, plus
 ## the `battle` config's `ohko_chance`; none against a higher level ("But
-## it failed to affect…"). Sheer Cold does nothing to an Ice type, and is
-## 10 less likely from a user not of the Ice type, as the main games
+## it failed to affect…"), even aimed at (Lock-On: else it can't miss),
+## as the main games. Sheer Cold does nothing to an Ice type, and is 10
+## less likely from a user not of the Ice type, as the main games
 ## (`LESS_LIKELY_BUT_FROM`).
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
@@ -35,6 +36,8 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
 	if user.level < target.level:
 		return 0.0
+	if aims(user, target):
+		return -1.0
 	var less := (
 		10
 		if LESS_LIKELY_BUT_FROM.has(move.id) and not user.has_type(LESS_LIKELY_BUT_FROM[move.id])

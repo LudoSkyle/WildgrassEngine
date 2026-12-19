@@ -192,6 +192,18 @@ const STOLE_LINES: Dictionary[String, String] = {
 	"wg.battle.stole.wild": "100019:1066",
 	"wg.battle.stole.foe": "100019:1068",
 }
+## Lock-On's words, by the two Pokémon's sides: the user's, the
+## player's (`""`), a wild one (`.wild`) or a trainer's (`.foe`), then a
+## target of the foe's side, wild (`.at_wild`) or a trainer's (`.at_foe`).
+const LOCK_ON_LINES: Dictionary[String, String] = {
+	"wg.battle.lock_on": "100019:651",
+	"wg.battle.lock_on.at_wild": "100019:652",
+	"wg.battle.lock_on.at_foe": "100019:653",
+	"wg.battle.lock_on.wild": "100019:654",
+	"wg.battle.lock_on.wild.at_wild": "100019:655",
+	"wg.battle.lock_on.foe": "100019:656",
+	"wg.battle.lock_on.foe.at_foe": "100019:657",
+}
 ## The keys about no Pokémon or the player's only, Struggle's name, the
 ## screen's words, and those whose three lines are not in a row (a Pledge
 ## waiting: 1152, 1156, 1158).
@@ -379,6 +391,7 @@ static func labels() -> Dictionary[String, String]:
 				"%s:%d" % [place[0], int(place[1]) + variant]
 			)
 	all.merge(STOLE_LINES)
+	all.merge(LOCK_ON_LINES)
 	for move: String in BIND_LINES:
 		var first: int = BIND_LINES[move][0]
 		var offsets := [1, 2, 3, 5] if BIND_LINES[move][1] else [0, 0, 1, 2]
@@ -463,6 +476,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}
 		elif key.begins_with("wg.battle.berry_pp"):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item", "MOVE(0002)": "move"}
+		elif key.begins_with("wg.battle.lock_on"):
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
 		elif key.begins_with("wg.battle.stole") or key.begins_with("wg.battle.frisked"):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target", "ITEM2(0002)": "item"}
 		elif (

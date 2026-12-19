@@ -14,6 +14,7 @@ const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
+const _LockOn := preload("res://addons/wildgrass/battle/effects/lock_on.gd")
 
 ## The moves that can't miss in a weather (the reference's Blizzard).
 const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
@@ -170,9 +171,11 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 
 
 ## The chance in 100 it reaches `target`; -1: it cannot miss.
-## Blizzard can't miss in hail (`SURE_IN_WEATHER`), Toxic from a Poison
-## type (`SURE_FROM_TYPE`).
+## Its user aiming at it (Lock-On: `effects/lock_on.gd`), Blizzard in hail
+## (`SURE_IN_WEATHER`), Toxic from a Poison type (`SURE_FROM_TYPE`).
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
+	if aims(user, target):
+		return -1.0
 	if SURE_FROM_TYPE.has(move.id) and user.has_type(SURE_FROM_TYPE[move.id]):
 		return -1.0
 	if (
@@ -181,6 +184,12 @@ func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: W
 	):
 		return -1.0
 	return _BattleFormulas.chance_of_hit(battle, user, target, move)
+
+
+## True if `user` has taken aim at `target` (Lock-On: `effects/lock_on.gd`).
+static func aims(user: WgBattler, target: WgBattler) -> bool:
+	var lock := user.effect(&"lock_on") as _LockOn
+	return lock != null and lock.target == target
 
 
 ## Its power against `target` (the reference's `real_base_power`).
