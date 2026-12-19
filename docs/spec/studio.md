@@ -902,6 +902,24 @@ Tests: `tests/studio/quests_test.gd::test_the_banner_looks_as_the_reference_draw
 Tests: `tests/studio/data_import_test.gd::test_moves_become_the_game_s_resources_their_texts_keys`,
 `tests/studio/data_import_test.gd::test_abilities_and_natures_and_their_texts`
 
+### STU-202 Studio's characters show the reference's shadow while switch 2 is on, not an event named `§…` or `¤…`
+
+Studio's movement config (the layer's, and the one the import writes)
+names `graphics/characters/0 ombre translucide.png`, its first of 4 × 4
+cells, a pixel under the feet, shown while switch 2 is on as a map is
+built (MVE-132); the import copies that sheet when the project has it. An
+event whose name starts with `§`, or with `¤`, casts none, as the
+reference.
+
+- **Given** the sheet in the project, **when** the sheets are written,
+  **then** it is copied, no problem told; without it, nothing; the
+  movement config written names it, `switch_2`, 4 × 4, 1.
+- **Given** events named `§ warp`, `¤Lamp`, `Swimmer §` and `Chansey`,
+  **then** the first two cast no shadow.
+
+Tests: `tests/studio/maps_data_test.gd::test_studio_s_characters_shadow_is_copied_if_the_project_has_it`,
+`tests/studio/events_test.gd::test_an_event_named_starting_with_a_section_or_currency_sign_casts_no_shadow`
+
 ### STU-067 The game reads what was imported with no Studio file
 
 - **Given** Pound imported, **when** its Studio file is deleted, **then**
