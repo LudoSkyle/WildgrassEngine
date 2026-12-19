@@ -164,7 +164,7 @@ Tests: `tests/walking/walker_test.gd::test_a_walker_below_is_drawn_under_its_lev
 
 Tests: `tests/walking/walker_test.gd::test_its_looks_and_shadow_move_apart_from_its_cell_and_its_shadow_may_hide`
 
-### MVE-131 With a shadow in the movement config, every walker wears it, at rest and in the air
+### MVE-132 With a shadow in the movement config, every walker wears it, at rest and in the air
 
 The `movement` config's `shadow` (its first cell of `shadow_grid`, its
 bottom centre `shadow_drop` pixels under the walker's ground line) is put

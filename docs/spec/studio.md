@@ -907,7 +907,7 @@ Tests: `tests/studio/data_import_test.gd::test_moves_become_the_game_s_resources
 Studio's movement config (the layer's, and the one the import writes)
 names `graphics/characters/0 ombre translucide.png`, its first of 4 × 4
 cells, a pixel under the feet, shown while switch 2 is on as a map is
-built (MVE-131); the import copies that sheet when the project has it. An
+built (MVE-132); the import copies that sheet when the project has it. An
 event whose name starts with `§`, or with `¤`, casts none, as the
 reference.
 
