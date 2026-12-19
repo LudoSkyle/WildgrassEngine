@@ -32,6 +32,11 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## data `swamp`): the border's, 1, then the deep swamp's, 2, running or
 ## not. A walker's legs keep the pace it would have out of it.
 @export var swamp_paces: Array[float] = [2.0, 1.0]
+## A step on stairs (the tile data `stairs`, MVE-133) goes at this share of
+## its pace; 1: not slowed.
+@export var stairs_factor := 1.0
+## A pace at or below it is not slowed on stairs.
+@export var stairs_slowest := 0.0
 ## The chance that a step into the deep swamp leaves the player stuck.
 @export_range(0.0, 1.0) var swamp_stuck_chance := 0.5
 ## How many turns free the player stuck, picked between `x` and `y`: each
@@ -114,6 +119,9 @@ func _validate() -> PackedStringArray:
 				"swamp_paces: %s must be positive; using the walk pace" % swamp_paces[index]
 			)
 			swamp_paces[index] = walk_pace
+	if stairs_factor <= 0.0:
+		problems.append("stairs_factor must be positive, got %s; using 1" % stairs_factor)
+		stairs_factor = 1.0
 	if swamp_stuck_chance < 0.0 or swamp_stuck_chance > 1.0:
 		problems.append("swamp_stuck_chance must be 0 to 1, got %s" % swamp_stuck_chance)
 		swamp_stuck_chance = clampf(swamp_stuck_chance, 0.0, 1.0)

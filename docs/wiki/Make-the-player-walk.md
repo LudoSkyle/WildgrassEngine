@@ -109,6 +109,8 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `swamp_paces` | `[2, 1]` | cells a second on a swamp's border, then in the deep swamp, running or not |
 | `swamp_stuck_chance` | `0.5` | the chance a step into the deep swamp holds the player |
 | `swamp_stuck_turns` | `{"x": 4, "y": 7}` | the fewest and most turns that free it |
+| `stairs_factor` | `1` | the share of its pace a step on stairs (the tile data `stairs`) goes at; 1: not slowed |
+| `stairs_slowest` | `0` | a pace at or under it is not slowed on stairs |
 | `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
 | `patience` | `2` | seconds a scripted walk waits for a cell before giving up ([Make an NPC move](Make-an-NPC-move)) |
 | `path_cells` | `400` | cells a path search visits at most |
