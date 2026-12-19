@@ -27,13 +27,14 @@ extends WgConfig
 ## the next view, `switch_mode` to the next way of choosing, `move_marked`
 ## moves the Pokémon marked to the cursor, `previous_battle` and
 ## `next_battle` show another battle box, `details` shows or hides the
-## details panel; the reference's R2, L2, X, L, R and Y. Empty: none.
+## details panel; the reference's R2, L2, X, L, R and Y. Empty: none. The
+## four the joypad's shoulders and triggers drive by default (feature 44).
 @export var actions := {
-	"switch_view": "",
-	"switch_mode": "",
+	"switch_view": "button_r2",
+	"switch_mode": "button_l2",
 	"move_marked": "",
-	"previous_battle": "",
-	"next_battle": "",
+	"previous_battle": "button_l",
+	"next_battle": "button_r",
 	"details": "",
 }
 

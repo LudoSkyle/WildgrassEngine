@@ -19,7 +19,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	Input.action_release("ui_cancel")
+	Input.action_release("menu")
 	TranslationServer.set_locale("en")
 	_world.root.free()
 	_world.cleanup()
@@ -73,9 +73,9 @@ func test_entries_go_before_exit_or_another_and_an_id_taken_again_stays_in_place
 
 func test_the_menu_key_opens_it_with_the_entries_whose_condition_holds() -> void:
 	_world.story.set_flag(&"save_disabled")
-	Input.action_press("ui_cancel")
+	Input.action_press("menu")
 	_player.advance(0.0)
-	Input.action_release("ui_cancel")
+	Input.action_release("menu")
 	var screen := _world.screens.top() as WgMenuScreen
 	assert_object(screen).is_not_null()
 	assert_array(_labels(screen)).is_equal(["Bag", "Options", "Exit"])
@@ -104,7 +104,7 @@ func test_the_menu_key_opens_it_only_standing_still_held_by_nothing_with_no_warp
 
 ## True if the menu key pressed on the map opens a screen, closed then.
 func _menu_by_key() -> bool:
-	await _key_on_map("ui_cancel")
+	await _key_on_map("menu")
 	var top := _world.screens.top()
 	if top != null:
 		top.close()

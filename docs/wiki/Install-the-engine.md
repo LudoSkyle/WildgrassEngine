@@ -34,7 +34,7 @@ Every folder and its setting: [Configure the engine](Configure-the-engine).
    - the autoload `Wildgrass` (`res://addons/wildgrass/wildgrass.gd`);
    - the shader global *shader_globals/game_time*;
    - the folder settings *wildgrass/paths/…* in *Project Settings → General*.
-3. **Add the run action.** *Project Settings → Input Map*: add an action `run` and bind a key (Shift). The other keys are Godot's own `ui_*` actions (see [Change the controls](Change-the-controls)).
+3. **Choose the run key, if not Shift.** The engine makes the `run` action as it starts, with *Shift* and the pad's B. For another key, *Project Settings → Input Map*: add an action `run` and bind it. The other keys are Godot's own `ui_*` actions (see [Change the controls](Change-the-controls)).
 4. **Give the engine's words.** The engine shows text keys (`wg.menu.bag`), never English. Add a translation file with their texts: the engine's repository has all of them in English in [`tests/support/engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po); copy it to `res://locale/en.po` and add it in *Project Settings → Localization → Translations* (see [Translate your game](Translate-your-game)).
 5. **Make the player.** A scene whose root is a `WgWalker`, with a sprite, a camera and a `WgPlayerInput`: see [Make the player walk](Make-the-player-walk).
 6. **Make the first map.** `res://maps/bedroom.tscn`, its root a `WgMap`, with a `WgSpawnPoint` named `Start`: see [Add a map](Add-a-map).
@@ -58,7 +58,7 @@ Every folder and its setting: [Configure the engine](Configure-the-engine).
    ```
 
    Set it as the main scene: *Project Settings → Application → Run → Main Scene*.
-9. **Press Play.** The title shows; *Play* starts a new game in the bedroom. *Escape* (`ui_cancel`) opens the pause menu.
+9. **Press Play.** The title shows; *Play* starts a new game in the bedroom. *Escape* (the `menu` action) opens the pause menu.
 
 ## What happens at start
 

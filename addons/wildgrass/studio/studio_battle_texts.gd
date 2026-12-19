@@ -113,6 +113,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
 	"wg.battle.shuddered": "100019:436",
+	"wg.battle.forewarn": "100019:433",
+	"wg.battle.pressure": "100019:487",
 	"wg.battle.frisked": "100019:439",
 	"wg.battle.two_abilities": "100059:2062",
 	"wg.battle.mold_breaker": "100019:442",
@@ -178,6 +180,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.schooling.ended": "100059:1868",
 	"wg.battle.harvested": "100019:475",
 	"wg.battle.symbiosis": "100019:1219",
+	"wg.battle.disguise.busted": "100059:1910",
 	"wg.battle.uproar.caused": "100019:703",
 	"wg.battle.uproar.woke": "100019:706",
 	"wg.battle.uproar.kept_awake": "100019:709",
@@ -196,6 +199,17 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.shell_trap.failed": "100059:1888",
 	"wg.battle.destiny_bond": "100019:626",
 	"wg.battle.destiny_bond.taken": "100019:629",
+	"wg.battle.mimic": "100019:688",
+	"wg.battle.sketch": "100019:691",
+	"wg.battle.spite": "100019:641",
+	"wg.battle.grudge": "100019:632",
+	"wg.battle.grudge.taken": "100019:635",
+	"wg.battle.encore": "100019:559",
+	"wg.battle.encore.ended": "100019:562",
+	"wg.battle.torment": "100019:577",
+	"wg.battle.torment.refused": "100019:580",
+	"wg.battle.imprison": "100019:586",
+	"wg.battle.imprison.refused": "100019:589",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -419,6 +433,9 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.misty_terrain.ended": "100060:225",
 	"wg.battle.psychic_terrain": "100060:346",
 	"wg.battle.psychic_terrain.ended": "100060:347",
+	"wg.battle.disguise": "100060:364",
+	"wg.battle.stance_change.blade": "100018:252",
+	"wg.battle.stance_change.shield": "100018:253",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
@@ -487,10 +504,17 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
 					"wg.battle.taunt.refused",
+					"wg.battle.forewarn",
+					"wg.battle.mimic",
+					"wg.battle.sketch",
+					"wg.battle.grudge.taken",
+					"wg.battle.imprison.refused",
 				]
 			)
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
+		elif key.begins_with("wg.battle.spite"):
+			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move", "NUM1(0002)": "count"}
 		elif key.begins_with("wg.battle.type_added") or key.begins_with("wg.battle.protean"):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
 		elif key.begins_with("wg.battle.traced"):

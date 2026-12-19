@@ -25,9 +25,11 @@ static func copy(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
 	)
 
 
-## `battler` transformed has its own self back (`untransform()` of
-## `battler.gd`), its own picture kept for its next time out; unsaid.
+## `battler` leaving the field has its slot Mimic took back (`unmimic()`
+## of `battler.gd`); transformed, its own self back (`untransform()`), its
+## own picture kept for its next time out; unsaid.
 static func revert(battle: WgBattle, battler: WgBattler) -> void:
+	battler.unmimic()
 	if not battler.is_transformed():
 		return
 	battler.untransform()

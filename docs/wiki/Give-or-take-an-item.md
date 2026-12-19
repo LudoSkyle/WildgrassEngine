@@ -31,8 +31,9 @@ This page covers putting items in the bag and taking them out, items lying on a 
    ```
 
    A message holding `[give=…]` is the game's voice: it shows no speaker. An item of a `reveal` pocket (Key Items) shows on the `item_reveal` screen while the line is written, then `reveal_seconds` (1) more. Refused (the bag full), it is logged and the message goes on.
-2. **Take in a message.** `[take=lab_key]` or `[take=potion*2]`. Too few: nothing taken, logged.
-3. **Give or take in code**, when the game must know whether it worked:
+2. **Show an item without giving it.** `[reveal=lab_key]` shows the item on the `item_reveal` screen as a gift's, the bag unchanged; the line then stays `reveal_seconds` once written. An unknown item is logged. In code: `Wildgrass.bag.reveal(&"lab_key")` during a message.
+3. **Take in a message.** `[take=lab_key]` or `[take=potion*2]`. Too few: nothing taken, logged.
+4. **Give or take in code**, when the game must know whether it worked:
 
    ```gdscript
    if not Wildgrass.bag.receive(&"potion", 3):
@@ -40,9 +41,9 @@ This page covers putting items in the bag and taking them out, items lying on a 
    Wildgrass.bag.remove(&"lab_key")
    ```
 
-4. **Leave an item on a map.** Open the map scene, add a `WgItemBall` under its `Entities` node, on the cell. In the Inspector set `item` (`antidote`) and `count`. Add a `Sprite2D` child with the ball's picture. Interacted with, the item goes in the bag, `text` is said (`wg.item.found`: `{item}` is the item's name, its plural past one; `{count}` the count), and the ball is gone for good: its local flag `taken` is set, and it is freed each time the map loads. A full bag says `full_text` (`wg.item.no_room`), and the ball stays.
-5. **Hide one.** Turn on `invisible`: nothing shows and nothing blocks, but facing the cell and pressing the interact key finds it.
-6. **Give or take money.**
+5. **Leave an item on a map.** Open the map scene, add a `WgItemBall` under its `Entities` node, on the cell. In the Inspector set `item` (`antidote`) and `count`. Add a `Sprite2D` child with the ball's picture. Interacted with, the item goes in the bag, `text` is said (`wg.item.found`: `{item}` is the item's name, its plural past one; `{count}` the count), and the ball is gone for good: its local flag `taken` is set, and it is freed each time the map loads. A full bag says `full_text` (`wg.item.no_room`), and the ball stays.
+6. **Hide one.** Turn on `invisible`: nothing shows and nothing blocks, but facing the cell and pressing the interact key finds it.
+7. **Give or take money.**
 
    ```gdscript
    Wildgrass.bag.add_money(500)
@@ -51,7 +52,7 @@ This page covers putting items in the bag and taking them out, items lying on a 
    ```
 
    `spend()` takes nothing and says false when there is not enough; `add_money()` with a negative amount takes, down to 0.
-7. **Test what the player carries** in any condition (an event page, `WgShowIf`, a talk's states, a menu entry):
+8. **Test what the player carries** in any condition (an event page, `WgShowIf`, a talk's states, a menu entry):
    - `has:potion`: at least one; `has:potion*3`: at least three;
    - `money:500`: at least 500.
 
@@ -67,6 +68,7 @@ This page covers putting items in the bag and taking them out, items lying on a 
 | `items(pocket)` | the ids held in a pocket, in the bag's order |
 | `item(id)` | the `WgItem`, as `Wildgrass.items.item()` |
 | `money`, `add_money(amount)`, `spend(amount)` | the money |
+| `reveal(id)`, `reveals(id)` | shows an item over the message under way; whether its pocket reveals as given |
 | `use(id)`, `can_use(id)` | uses an item as the bag's Use does (see [Make an item usable](Make-an-item-usable)) |
 | `config()` | the `WgBagConfig` |
 | `reset()` | empty bag, no money |
@@ -75,7 +77,7 @@ Signals: `changed(id, count)`, `money_changed(money)`, `given(id, count)`, `sort
 
 Other ways, in their own pages: an event's money command `WgEventChangeMoney` ([Event commands](Event-commands)); a script's `give_item`, `take_item`, `has_item`, `item_count` ([Write an event script](Write-an-event-script)); a quest's `item` and `money` earnings ([Set up a quest](Set-up-a-quest)); the money window of a message ([Show a message](Show-a-message)).
 
-The reveal screen shows the item's icon over the message box and passes the keys to it. To draw it your way, see [Replace a screen](Replace-a-screen): `WgItemReveal` sets its `icon` node (`Panel/Icon`, a `TextureRect`) to the item's icon.
+The reveal screen shows the item's icon over the message box and passes the keys to it. To draw it your way, see [Replace a screen](Replace-a-screen): `WgItemReveal` sets its `icon` node (`Panel/Icon`, a `TextureRect`) to the item's icon. Set its `fade_seconds` to fade its `fading` node (the screen, if empty) in and out: closed, it leaves the screens at once and its picture fades out after. Studio's look has its own, in the player's message frame ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## Check it
 

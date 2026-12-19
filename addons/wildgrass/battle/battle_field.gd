@@ -101,6 +101,24 @@ static func move_refusal(battle: WgBattle, user: WgBattler, move: WgMove) -> Arr
 	return []
 
 
+## What stops `user` using `move`: `PREVENT` if one of its
+## own effects does (`on_move_prevention_user`), then one of its foes'
+## (`on_move_prevention_foe`: Imprison); `&"fainted"` if it fainted on the
+## way (hurt in its confusion); empty when it goes on.
+static func prevention(
+	battle: WgBattle, user: WgBattler, targets: Array[WgBattler], move: WgMove
+) -> StringName:
+	for effect in each_effects(battle, [user]):
+		if effect.on_move_prevention_user(battle, user, targets, move) == WgBattleEffect.PREVENT:
+			return WgBattleEffect.PREVENT
+		if not user.is_alive():
+			return &"fainted"
+	for effect in each_effects(battle, battle.foes_of(user)):
+		if effect.on_move_prevention_foe(battle, user, targets, move) == WgBattleEffect.PREVENT:
+			return WgBattleEffect.PREVENT
+	return &""
+
+
 ## What lets `user`'s `move` go first in its priority (Quick Claw): the
 ## first answer of its effects (`on_speed_bypass_check`), the events said
 ## just before its action; empty when none does (step 6fc).
