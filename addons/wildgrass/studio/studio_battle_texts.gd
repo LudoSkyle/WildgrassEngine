@@ -57,6 +57,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.aqua_ring": "100019:601",
 	"wg.battle.aqua_ring.restored": "100019:604",
 	"wg.battle.perish_song.count": "100019:863",
+	"wg.battle.laser_focus": "100019:1047",
 	"wg.battle.drained": "100019:905",
 	"wg.battle.liquid_ooze": "100019:457",
 	"wg.battle.crashed": "100019:908",

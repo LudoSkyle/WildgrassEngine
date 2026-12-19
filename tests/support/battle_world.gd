@@ -425,6 +425,8 @@ func _hindrance_moves() -> void:
 	var aim := {"accuracy": 0, "effect": &"lock_on", "flags": [&"protectable"]}
 	_move(&"lock_on", &"normal", status, 0, aim)
 	_move(&"mind_reader", &"normal", status, 0, aim.merged({"effect": &"mind_reader"}))
+	var focus := {"accuracy": 0, "target": &"user", "effect": &"laser_focus"}
+	_move(&"laser_focus", &"normal", status, 0, focus)
 	_move(
 		&"disable",
 		&"normal",

@@ -2838,6 +2838,15 @@ msgstr "The wild {pokemon}'s perish count fell to {count}!"
 msgid "wg.battle.perish_song.count.foe"
 msgstr "The opposing {pokemon}'s perish count fell to {count}!"
 
+msgid "wg.battle.laser_focus"
+msgstr "{pokemon} is getting pumped!"
+
+msgid "wg.battle.laser_focus.wild"
+msgstr "The wild {pokemon} is getting pumped!"
+
+msgid "wg.battle.laser_focus.foe"
+msgstr "The opposing {pokemon} is getting pumped!"
+
 msgid "wg.battle.mist"
 msgstr "Your team became shrouded in mist!"
 

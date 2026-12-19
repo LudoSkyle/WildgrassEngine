@@ -1544,7 +1544,8 @@ Tests: `tests/battle/lock_on_test.gd::test_it_takes_aim_then_its_moves_on_its_ta
 `tests/battle/lock_on_test.gd::test_its_words_by_both_pokemon_s_sides`,
 `tests/battle/lock_on_test.gd::test_on_a_target_it_aims_at_already_it_does_not_affect_it`,
 `tests/battle/lock_on_test.gd::test_a_prankster_s_does_not_affect_a_dark_type`,
-`tests/battle/lock_on_test.gd::test_baton_pass_passes_it_a_turn_more`
+`tests/battle/lock_on_test.gd::test_baton_pass_passes_it_a_turn_more`,
+`tests/battle/laser_focus_test.gd::test_baton_pass_passes_it_anew`
 
 Why: Better than the reference: the reference picks its line by the
 target's side and then the user's alone, landing on wrong lines (a
@@ -1578,6 +1579,30 @@ Why: Better than the reference: a one-hit KO move aimed fails on a
 higher level, as the main games. Poképédia says such a move always fails
 on a higher level, and fandom puts the level's condition apart from the
 accuracy Lock-On gets around; the reference lets it hit.
+
+
+### MOV-189 Laser Focus: its user's moves are critical hits till the end of the next turn
+
+As the reference: "{pokemon} is getting pumped!", then every move of its
+user is a critical hit, each blow of a multi-hit move too, till the end
+of the next turn, unless one is kept off (Shell Armor). Used again, it
+focuses anew. Only its holder's moves: a foe's on it are not. Gone when
+its holder leaves; passed by Baton Pass, its two turns anew, as the
+reference's (MOV-172).
+
+- **Given** the player's Pokémon, **when** it uses Laser Focus, **then**
+  its words after "used", and the next turn both blows of Double Kick are
+  critical hits; the turn after, none.
+- **Given** a wild foe, **when** it uses it, **then** its wild words; its
+  Tackle then a critical hit, the player's focus not making the foe's.
+- **Given** a foe with Shell Armor, **then** no critical hit.
+- **Given** its last turn of focus, **when** its holder uses Baton Pass,
+  **then** the one coming is focused through the next turn.
+
+Tests: `tests/battle/laser_focus_test.gd::test_it_focuses_then_the_next_turn_s_moves_are_critical_hits`,
+`tests/battle/laser_focus_test.gd::test_a_foe_s_words_and_its_holder_s_moves_only`,
+`tests/battle/laser_focus_test.gd::test_shell_armor_keeps_it_off`,
+`tests/battle/laser_focus_test.gd::test_baton_pass_passes_it_anew`
 
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
@@ -2036,9 +2061,9 @@ each effect that passes (`on_baton_pass()`): Leech Seed (the same seeder,
 the same place drained to), a new doll of a quarter of its own max HP,
 Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
 Mean Look's hold, Aqua Ring, Perish Song's count left (MOV-185), Lock-On's
-aim a turn more (MOV-187). Others (Heal Block, Taunt…) stay behind; one
-ended but not yet taken away passes not. A switch of the player's own
-passes nothing.
+aim a turn more (MOV-187), Laser Focus anew (MOV-189). Others (Heal
+Block, Taunt…) stay behind; one ended but not yet taken away passes not.
+A switch of the player's own passes nothing.
 
 - **Given** the player's Pokémon at +2 Attack, confused, **when** it uses
   Baton Pass and the second is chosen, **then** the second has +2 Attack

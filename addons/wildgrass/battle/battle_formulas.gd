@@ -134,13 +134,18 @@ static func critical_prevented(
 	return false
 
 
-## True if `move` is a critical hit on `target`, by its stage, unless kept
-## off (`critical_prevented()`).
+## True if `move` is a critical hit on `target` unless kept off
+## (`critical_prevented()`): forced by an effect (Laser Focus), else drawn
+## by its stage.
 static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	if critical_prevented(battle, user, target, move):
 		return false
+	# One pass over the effects, as before it: each asking draws its speed
+	# ties, so another would change the battle's draws.
 	var stage := move.critical_rate
 	for effect in battle.each_effects([user, target]):
+		if effect.forces_critical_hit(user, target, move):
+			return true
 		stage += effect.critical_count_modifier(user, target, move)
 	if stage <= 0:
 		return false
