@@ -942,3 +942,68 @@ Tests: `tests/battle/gated_moves_test.gd::test_comatose_keeps_every_major_status
 `tests/battle/gated_moves_test.gd::test_comatose_acts_asleep_for_dream_eater_and_wake_up_slap`,
 `tests/battle/rest_test.gd::test_insomnia_vital_spirit_or_sweet_veil_its_banner_then_it_stays_awake`,
 `tests/battle/yawn_test.gd::test_insomnia_vital_spirit_or_leaf_guard_in_the_sun_it_fails_to_affect`
+
+## Surges and Speed
+
+### ABL-086 A surge starts its terrain as its holder comes in, in place of the one on
+
+Electric Surge, Grassy Surge, Misty Surge and Psychic Surge, as the
+reference: as the holder comes in, its banner, then its terrain for the
+`battle` config's `terrain_turns` (5; `terrain_extender_turns`, 8, with a
+Terrain Extender held). A terrain on ends first with its words. Its own
+terrain on already: nothing, no banner. A terrain move starts its terrain
+the same way (`effects/terrain.gd`'s `start()`).
+
+- **Given** a holder of each surge, **when** it comes in, **then** its
+  banner, its terrain's words, and the terrain on for 5 turns.
+- **Given** a Terrain Extender held, **then** 8 turns.
+- **Given** Grassy Terrain on, **when** an Electric Surge holder comes in,
+  **then** its banner, "The grass disappeared…", then the electric
+  current's words; Misty Terrain on and a Misty Surge holder, nothing said
+  and its turns unchanged.
+- **Given** a surge's terrain whose turns run out, **then** it ends, not
+  brought back.
+- **Given** no terrain, **when** a surge holder leaves, **then** nothing
+  said, no terrain.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_each_surge_brings_its_terrain_for_5_turns_with_its_banner_and_words`,
+`tests/battle/terrain_surges_test.gd::test_a_terrain_extender_makes_a_surge_s_terrain_last_8_turns`,
+`tests/battle/terrain_surges_test.gd::test_a_surge_replaces_the_terrain_on_its_words_ending_first`,
+`tests/battle/terrain_surges_test.gd::test_its_terrain_on_already_a_surge_says_nothing`,
+`tests/battle/terrain_surges_test.gd::test_a_surge_says_nothing_as_its_holder_leaves`,
+`tests/battle/terrain_surges_test.gd::test_a_surge_s_terrain_ends_as_its_turns_run_out_not_brought_back`
+
+### ABL-087 Slush Rush doubles its holder's Speed in hail felt
+
+As the reference: ×2 in hail, unless an Air Lock or a Cloud Nine is on
+the field. Hail still hurts its holder (it is not among those hail
+spares).
+
+- **Given** a Slush Rush holder, **when** its Speed is read in hail,
+  **then** twice its Speed; in the rain, or in hail beside Cloud Nine,
+  its Speed.
+- **Given** hail, **when** the turn ends, **then** it hurts the holder.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_slush_rush_doubles_its_speed_in_hail_felt`,
+`tests/battle/terrain_surges_test.gd::test_slush_rush_does_not_spare_its_holder_from_hail`
+
+### ABL-088 Surge Surfer doubles its holder's Speed on Electric Terrain, grounded or not
+
+- **Given** a Surge Surfer holder, **when** its Speed is read on
+  Electric Terrain, **then** twice its Speed, a Flying type too; on
+  another terrain or none, its Speed; its Attack unchanged.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_surge_surfer_doubles_its_speed_on_electric_terrain_even_flying`
+
+### ABL-089 Quick Feet raises its holder's Speed by half with a major status
+
+As the reference: ×1.5 with any major status; paralysis then slows it no
+more (BTL-017).
+
+- **Given** a Quick Feet holder, **when** its Speed is read with a burn,
+  a poison, a bad poison, a sleep, a freeze or a paralysis, **then** its
+  Speed ×1.5, its Defense unchanged; without one, or another ability
+  burned, its Speed.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_quick_feet_raises_its_speed_by_half_with_any_major_status`,
+`tests/battle/turn_test.gd::test_paralysis_slows_down_but_with_quick_feet`

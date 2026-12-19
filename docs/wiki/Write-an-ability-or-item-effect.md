@@ -11,7 +11,7 @@ Everything that changes a battle is an **effect** (`WgBattleEffect`): a status, 
 - They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's.
 - The battle makes one for a battler when first asked, and again when its ability or item changes. It never counts down. Its `name` is the id, its `holder` the battler, its `current_battle` the battle.
 - An ability or an item with neither an effect nor a rule below does nothing in battle.
-- The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `quick_feet`, `sticky_hold`, `heavy_metal`, `guts`, `stalwart`, `propeller_tail`, `klutz`, `gluttony`, `ripen`, and those a sandstorm or hail does not hurt (`sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`). Wild encounters read the lead's abilities too (see [Add wild Pokémon](Add-wild-Pokemon)).
+- The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `sticky_hold`, `heavy_metal`, `guts`, `stalwart`, `propeller_tail`, `klutz`, `gluttony`, `ripen`, and those a sandstorm or hail does not hurt (`sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`). Wild encounters read the lead's abilities too (see [Add wild Pokémon](Add-wild-Pokemon)).
 
 ## Where things go
 
