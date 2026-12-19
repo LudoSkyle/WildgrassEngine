@@ -928,3 +928,20 @@ func test_a_status_tints_the_pokemon_s_picture_going_and_coming_back() -> void:
 	screen.advance(0.0)
 	assert_that(sprite.modulate).is_equal(Color(1, 1, 1, 0.5))
 	assert_object(sprite.material).is_null()
+
+
+func test_the_victory_music_plays_as_the_last_foe_faints_one_of_the_player_s_fainting_after(
+) -> void:
+	# Double-Edge knocks the foe out, its recoil the player's Pokémon; the
+	# player still has another: won.
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"double_edge"], 50), _world.make(&"aquamon", [&"tackle"], 50)],
+		[_world.make(&"flamon", [&"tackle"], 5)]
+	)
+	battle.sides[0][0].hp = 1
+	battle.sides[1][0].hp = 1
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _world.play(battle)).is_equal("won")
+	var played := _world.fake_audio.played
+	assert_int(played.count("play faint")).is_equal(2)
+	assert_int(played.count("play wild_victory")).is_equal(1)
