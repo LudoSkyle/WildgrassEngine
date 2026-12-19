@@ -113,7 +113,7 @@ func refresh() -> void:
 		_set_text(row + "/Type", _type_name(found.type) if found != null else "")
 		_set_text(row + "/Pp", "%d %s" % [found.pp, _label(pp_text)] if found != null else "")
 	_show_info(maker.move_of(moves[cursor]) if cursor < moves.size() else null)
-	_set_text(String(help), _label(which_text).format({"pokemon": _label(pokemon.display_name())}))
+	_set_text(String(help), _label(which_text, {"pokemon": _label(pokemon.display_name())}))
 	_show_cursor()
 
 
@@ -223,5 +223,5 @@ func _set_text(path: String, text: String) -> void:
 		found.text = text
 
 
-func _label(text: String) -> String:
-	return texts.label(text) if texts != null else text
+func _label(text: String, values := {}) -> String:
+	return texts.label(text, values) if texts != null else text.format(values)

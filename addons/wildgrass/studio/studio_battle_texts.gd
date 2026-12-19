@@ -359,6 +359,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.magic_room": "100018:186",
 	"wg.battle.magic_room.ended": "100018:187",
 	"wg.battle.happy_hour": "100018:255",
+	"wg.battle.ion_deluge": "100018:257",
 	"wg.battle.fairy_lock": "100018:258",
 	"wg.battle.celebrate": "100018:267",
 	"wg.battle.rain": "100018:88",

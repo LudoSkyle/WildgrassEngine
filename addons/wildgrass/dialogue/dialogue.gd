@@ -104,8 +104,10 @@ var _next_options := {}
 var _current: Request
 var _held_open := false
 var _missing_actions: Array[String] = []
-## Keys held on `_held_screen`: key -> seconds before it goes again.
+## Keys held on `_held_screen`: key -> seconds before it goes again, and
+## the seconds between two once going.
 var _held: Dictionary[String, float] = {}
+var _intervals: Dictionary[String, float] = {}
 var _held_screen: WgScreen
 
 
@@ -313,7 +315,7 @@ func repeat_keys(delta: float) -> void:
 		_held[key] -= delta
 		if _held[key] > 0.0:
 			continue
-		_held[key] += config().repeat_interval
+		_held[key] += _intervals.get(key, config().repeat_interval)
 		var again := InputEventAction.new()
 		again.action = config().actions[key]
 		again.pressed = true
@@ -334,7 +336,9 @@ func _on_input_taken(event: InputEvent) -> void:
 			if top != _held_screen:
 				_held.clear()
 			_held_screen = top
-			_held[key] = config().repeat_delay
+			var pace := top._repeat_pace(key)
+			_held[key] = pace.x if pace != Vector2.ZERO else config().repeat_delay
+			_intervals[key] = pace.y if pace != Vector2.ZERO else config().repeat_interval
 
 
 ## The walking direction `event` presses, or zero.

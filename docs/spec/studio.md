@@ -2200,6 +2200,20 @@ the quick and grouped ways even with nothing selected, where its B does
 nothing; the engine's B leaves there (feature 37's decisions), so the bar
 says Quit.
 
+### STU-203 Up or down held on a question's choices goes again every 0.15 s, a press while resting or waiting quiet
+
+As the reference's choices, on the PC, the bag and the party alike (their
+frame): held, the key moves at once, then each 0.15 s (SSC-029's rest
+between two); a key taken while the choices wait or rest does nothing
+and makes no sound.
+
+- **Given** the PC asking what to do with a Pokémon, **when** down is
+  pressed before the quarter second, **then** nothing moves, quietly;
+  held after, **then** a move at once, one at 0.15 s, one at 0.3 s; up
+  pressed at once after, quiet.
+
+Tests: `tests/studio/boxes_look_test.gd::test_up_or_down_held_on_the_choices_goes_again_every_rest`
+
 ### STU-101 The details panel slides up and down and turns its last line every 2 seconds
 
 `WgStudioBoxDetails` on `pc/resume`: the number, the species, the front

@@ -21,6 +21,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Input.action_release("ui_down")
 	if _studio != null:
 		_studio.uninstall()
 	_world.root.free()
@@ -78,3 +79,34 @@ func test_studio_s_choices_stand_on_top_while_switch_26_is_on() -> void:
 	assert_array([dialogue.choices_on_top, dialogue.letters_per_second]).is_equal(
 		["switch_26", 60.0]
 	)
+
+
+# As the reference's window of choices: down held goes again every 0.15 s
+# from its first move, no longer delay first; a press while resting moves
+# nothing, without a sound.
+func test_up_or_down_held_on_the_box_s_choices_goes_again_every_rest() -> void:
+	var quiet: Array[bool] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: quiet.append(event.has_meta(&"quiet"))
+	)
+	var moved: Array[int] = []
+	_world.dialogue.choice_moved.connect(func(index: int) -> void: moved.append(index))
+	var answer: Array = [null]
+	_ask_studio(["One", "Two", "Three", "Four"], answer)
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.set_process(false)
+	box.advance(10.0)
+	Input.action_press("ui_down")
+	_press("ui_down")
+	_press("ui_down")
+	assert_array(moved).is_equal([1])
+	# A hair over the rest: the pace is kept in single precision.
+	var rest: float = WgStudioMessageBox._Pace.REST + 0.001
+	_world.dialogue.repeat_keys(rest - 0.01)
+	assert_array(moved).is_equal([1])
+	for step: int in [2, 3]:
+		_world.dialogue.repeat_keys(0.01 if step == 2 else rest)
+		assert_array(moved).is_equal(range(1, step + 1))
+	assert_array(quiet).is_equal([false, true, false, false])
+	_press("ui_cancel")

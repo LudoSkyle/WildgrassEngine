@@ -904,6 +904,82 @@ Why: Better than the reference: the berry is destroyed, as Poképédia and
 the Pokémon fandom wiki say (the reference leaves it held but dead till
 its holder leaves the field).
 
+### MOV-249 Pollen Puff hurts a foe and heals an ally by half, with no blow
+
+On an ally, no blow: half its max HP back, rounded down, "{pokemon}'s HP
+was restored."; at full HP, "{pokemon}'s HP is full!". Under Heal Block,
+its user's or the ally's, nothing, unsaid, as the reference's. Its effect
+takes no draw.
+
+- **Given** an ally at 10 HP, **when** Pollen Puff is aimed at it,
+  **then** no blow, 10 + half its max HP.
+- **Given** an ally at full HP, **when** Pollen Puff is aimed at it,
+  **then** "HP is full!".
+- **Given** Heal Block on the user or the ally, **when** Pollen Puff is
+  aimed at it, **then** nothing.
+
+Tests: `tests/battle/place_moves_test.gd::test_pollen_puff_hurts_a_foe`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_heals_an_ally_by_half_with_no_blow`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_on_an_ally_at_full_hp_says_so`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_does_nothing_to_an_ally_under_heal_block_its_or_its_user_s`,
+`tests/battle/place_moves_test.gd::test_pollen_puff_on_a_foe_and_an_ally_hurts_the_one_heals_the_other`,
+`tests/battle/place_moves_test.gd::test_their_effect_takes_no_draw_whatever_its_chance`
+
+Why: Better than the reference: an ally is only healed, as Poképédia and
+the Pokémon fandom wiki say (the reference still deals it a blow of no
+damage).
+
+### MOV-250 Sparkling Aria cures the burn of those it hits
+
+As the reference: each target hit, foe or ally, burned, is cured,
+"{pokemon}'s burn was healed."; another status stays. Shield Dust and
+Sheer Force keep nothing off; one knocked out is not cured.
+
+- **Given** a burned ally and a burned foe, **when** Sparkling Aria hits
+  them, **then** both are cured.
+- **Given** a burned foe of Shield Dust, **when** Sparkling Aria hits it,
+  **then** it is cured.
+
+Tests: `tests/battle/place_moves_test.gd::test_sparkling_aria_cures_the_burn_of_those_it_hits_foe_and_ally`,
+`tests/battle/place_moves_test.gd::test_sparkling_aria_cures_through_shield_dust_and_not_one_knocked_out`
+
+### MOV-251 Plasma Fists turns Normal moves Electric till the turn ends
+
+As the reference: after its blow, Ion Deluge on the field, "A deluge of
+ions showers the battlefield!": every Normal move turns Electric, unless
+its procedure keeps its type (Hidden Power), till the end of the turn.
+Ion Deluge already on, only the blow.
+
+- **Given** Plasma Fists used, **when** Tackle is played this turn,
+  **then** it is Electric; the next turn, Normal.
+
+Tests: `tests/battle/place_moves_test.gd::test_plasma_fists_turns_normal_moves_electric_for_the_rest_of_the_turn`,
+`tests/battle/place_moves_test.gd::test_plasma_fists_brings_no_second_ion_deluge`,
+`tests/battle/place_moves_test.gd::test_plasma_fists_in_a_turn_played`
+
+### MOV-252 Secret Power adds the battle's place's effect, 30 %
+
+Drawn once for all its targets: the place's effect, the `battle` config's
+`secret_power_effects` (the reference's table: paralysis on regular
+ground, sleep in grass, a flinch in a cave, Attack −1 on water…; the
+terrain's first). A place with no effect keeps every target off, unsaid.
+
+- **Given** a battle in grass and a draw under 30, **when** Secret Power
+  hits, **then** the foe falls asleep.
+- **Given** Psychic Terrain on, **when** its effect is drawn, **then**
+  Speed −1.
+- **Given** a draw of 30 or more, **when** Secret Power hits, **then**
+  nothing more.
+
+Tests: `tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_the_place_s`,
+`tests/battle/place_moves_test.gd::test_secret_power_takes_the_terrain_first`,
+`tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_drawn_at_30_in_100`,
+`tests/battle/place_moves_test.gd::test_secret_power_s_effect_is_drawn_once_for_all_its_targets`,
+`tests/battle/place_moves_test.gd::test_secret_power_where_the_place_has_no_effect_keeps_off_unsaid`
+
+Why: Better than the reference: 30 %, as Poképédia and the Pokémon fandom
+wiki say (the reference draws 31 %).
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

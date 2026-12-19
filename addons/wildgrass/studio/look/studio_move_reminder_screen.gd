@@ -176,7 +176,7 @@ func _show_help(shown: bool) -> void:
 	super._show_help(shown)
 	if _frame != null:
 		_frame.show_line(
-			_label(which_text).format({"pokemon": _label(pokemon.display_name())}) if shown else ""
+			_label(which_text, {"pokemon": _label(pokemon.display_name())}) if shown else ""
 		)
 
 

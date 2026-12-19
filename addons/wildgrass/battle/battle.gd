@@ -231,6 +231,15 @@ static func acts_asleep(battler: WgBattler) -> bool:
 	return battler.status == &"sleep" or battler.ability == &"comatose"
 
 
+## Where the battle is fought (design 41, batch 12), as the reference's
+## location: the terrain's name while one is on (`electric_terrain`…), else
+## the setup's `place`, else `regular_ground`.
+func current_place() -> StringName:
+	if terrain != null:
+		return terrain.name
+	return setup.place if not setup.place.is_empty() else &"regular_ground"
+
+
 ## How many of each side stand on the field: 3 in a triple, 2 in a
 ## double, else 1.
 func places() -> int:
