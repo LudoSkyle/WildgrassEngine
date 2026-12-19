@@ -11,6 +11,9 @@ const STAGED: Array[StringName] = [
 	&"attack", &"defense", &"speed", &"special_attack", &"special_defense", &"accuracy", &"evasion"
 ]
 const MOST_STAGE := 6
+## The PP of each move it copies as it transforms (Transform, Imposter),
+## its most too, as the reference's.
+const TRANSFORMED_PP := 5
 ## Every battle message's key starts so; one about a Pokémon of the foe's
 ## side ends in `.wild` or `.foe` (`key()`).
 const KEYS := "wg.battle."
@@ -51,7 +54,9 @@ var kept_item: StringName = &""
 ## without it. Its Pokémon's is `own_ability`.
 var ability: StringName = &"":
 	get:
-		return &"" if effect(&"ability_suppressed") != null else ability
+		return &"" if effect(&"ability_suppressed") != null else _ability
+	set(value):
+		_ability = value
 ## The ability it has back as it leaves the field: its Pokémon's, its Mega
 ## form's once Mega Evolved (step 11).
 var own_ability: StringName = &""
@@ -104,7 +109,24 @@ var critical_taken := false
 ## Its form in the battle, its Pokémon's at first; changed by an ability
 ## (Schooling), never written back.
 var form := 0
+## The Pokémon it transformed into (Transform, Imposter); null: none.
+## Held weakly: two may copy each other.
+var transform: WgBattler:
+	get:
+		return _transform.get_ref() as WgBattler if _transform != null else null
+	set(value):
+		_transform = weakref(value) if value != null else null
 var _basis: Dictionary[StringName, int] = {}
+var _transform: WeakRef
+## Its ability, even while suppressed (`ability`).
+var _ability: StringName = &""
+## While transformed: the Pokémon it looks like, in its form.
+var _look: WgPokemon
+var _look_form := 0
+## While transformed: what it had before, back as it leaves the field.
+var _own_moves: Array[WgMoveSlot] = []
+var _own_types: Array[StringName] = []
+var _own_ability: StringName = &""
 
 
 static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
@@ -147,18 +169,102 @@ func refresh() -> void:
 
 ## Takes its Pokémon's moves after one was learnt (step 3): a new one with
 ## its PP, a forgotten one gone, the others as they are in the battle.
+## Transformed, its own, kept for later, as the reference's.
 func refresh_moves() -> void:
 	var kept: Array[WgMoveSlot] = []
 	for slot in pokemon.moves:
 		if slot == null or slot.move.is_empty():
 			continue
 		var found: WgMoveSlot = null
-		for mine in moves:
+		for mine in own_moves():
 			if mine.move == slot.move:
 				found = mine
 				break
 		kept.append(found if found != null else slot.duplicate() as WgMoveSlot)
-	moves = kept
+	if is_transformed():
+		_own_moves = kept
+	else:
+		moves = kept
+
+
+## Its own moves: `moves`, or those it had before it transformed.
+func own_moves() -> Array[WgMoveSlot]:
+	return _own_moves if is_transformed() else moves
+
+
+## Becomes a copy of `target` (Transform, Imposter), as the reference's:
+## its looks (form, weight, shininess, gender, cry), its ability, its types
+## (not one added after them: its own stays), its stats but HP and their
+## stages but accuracy's and evasion's, its moves with `TRANSFORMED_PP`
+## each. A typeless target gives Normal. Its name, level, HP, status and
+## item stay.
+func transform_into(target: WgBattler) -> void:
+	_own_moves = moves
+	_own_types.assign(types)
+	if not added_type.is_empty():
+		_own_types.erase(added_type)
+	_own_ability = _ability
+	transform = target
+	_look = target.looks_like()
+	_look_form = target.look_form()
+	_ability = target._ability
+	var copied: Array[StringName] = []
+	copied.assign(target.types)
+	if not target.added_type.is_empty():
+		copied.erase(target.added_type)
+	if copied.is_empty():
+		copied.append(&"normal")
+	if not added_type.is_empty():
+		copied.append(added_type)
+	types = copied
+	_basis = target._basis.duplicate()
+	for stat: StringName in [
+		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+	]:
+		stages[stat] = target.stages[stat]
+	var copies: Array[WgMoveSlot] = []
+	for slot in target.moves:
+		copies.append(WgMoveSlot.of(slot.move, TRANSFORMED_PP))
+	moves = copies
+
+
+## Its own self back (leaving the field, fainting): its looks, ability,
+## types, stats and moves; a type added after its own is gone already.
+func untransform() -> void:
+	if not is_transformed():
+		return
+	transform = null
+	_look = null
+	moves = _own_moves
+	_ability = _own_ability
+	types.assign(_own_types)
+	_take_stats()
+
+
+## True while it is a copy (Transform, Imposter).
+func is_transformed() -> bool:
+	return _look != null
+
+
+## The Pokémon it looks like: its own, or the one it transformed into's.
+func looks_like() -> WgPokemon:
+	return _look if _look != null else pokemon
+
+
+## The form it looks like: its own `form`, or the transformed into's.
+func look_form() -> int:
+	return _look_form if _look != null else form
+
+
+## What `picture()` reads, kept as it is now: `look`, the Pokémon it looks
+## like, and `form`, its form (a `form` event's, `battle_transform.gd`).
+func look_values() -> Dictionary:
+	return {"look": looks_like(), "form": look_form()}
+
+
+## Its gender in the battle: the one it looks like's (Attract, its bar).
+func gender() -> WgPokemon.Gender:
+	return looks_like().gender
 
 
 ## A stat without stages nor effects, as the reference's `*_basis`.
@@ -182,26 +288,35 @@ func weight(ability_felt := true) -> float:
 	return found * 2.0 if ability_felt and ability == &"heavy_metal" else found
 
 
-## Its form's data, `form`'s; null if its Pokémon is not bound.
+## Its form's data, `form`'s, or the transformed into's (`looks_like()`);
+## null if its Pokémon is not bound.
 func form_data() -> WgSpeciesForm:
-	var kept := _wear_form()
-	var data := pokemon.form_data()
-	pokemon.form = kept
+	var shown := looks_like()
+	var kept := shown.form
+	shown.form = look_form()
+	var data := shown.form_data()
+	shown.form = kept
 	return data
 
 
-## Its picture (`front`, `back`) in its form.
+## Its picture (`front`, `back`) in its form, or the transformed into's.
 func picture(kind: StringName) -> Texture2D:
-	var kept := _wear_form()
-	var found := pokemon.picture(kind)
-	pokemon.form = kept
+	var shown := looks_like()
+	var kept := shown.form
+	shown.form = look_form()
+	var found := shown.picture(kind)
+	shown.form = kept
 	return found
 
 
 ## Takes `new_form`: its types and stats (not its HP) become that form's;
-## its Pokémon keeps its own.
+## its Pokémon keeps its own. Transformed, its copy takes it (a copied
+## Schooling), its stats and its own form as they are.
 func change_form(new_form: int) -> void:
-	form = new_form
+	if is_transformed():
+		_look_form = new_form
+	else:
+		form = new_form
 	var data := form_data()
 	if data != null:
 		types.assign(data.types)
@@ -295,21 +410,25 @@ func last_used(success := false) -> Dictionary:
 	return {}
 
 
-## Writes back what a battle keeps on its Pokémon.
+## Writes back what a battle keeps on its Pokémon: its own moves' PP, not
+## a transformed copy's.
 func write_back() -> void:
 	pokemon.hp = clampi(hp, 0, pokemon.max_hp())
 	pokemon.status = status if hp > 0 else &""
 	pokemon.status_count = status_count if hp > 0 else 0
 	pokemon.held_item = kept_item
-	for slot in moves:
+	for slot in own_moves():
 		for kept in pokemon.moves:
 			if kept != null and kept.move == slot.move:
 				kept.pp = slot.pp
 				break
 
 
-## Its stats but HP, its Pokémon's in `form`.
+## Its stats but HP, its Pokémon's in `form`; transformed, the copied ones
+## stay.
 func _take_stats() -> void:
+	if is_transformed():
+		return
 	var kept := _wear_form()
 	for stat: StringName in [
 		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"

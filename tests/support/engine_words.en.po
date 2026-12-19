@@ -3093,6 +3093,27 @@ msgstr "The opposing {pokemon} took {target} into the sky!"
 msgid "wg.battle.sky_drop.at_foe.foe"
 msgstr "The opposing {pokemon} took the opposing {target} into the sky!"
 
+msgid "wg.battle.transformed"
+msgstr "{pokemon} transformed into {target}!"
+
+msgid "wg.battle.transformed.at_wild"
+msgstr "{pokemon} transformed into the wild {target}!"
+
+msgid "wg.battle.transformed.at_foe"
+msgstr "{pokemon} transformed into the opposing {target}!"
+
+msgid "wg.battle.transformed.wild"
+msgstr "The wild {pokemon} transformed into {target}!"
+
+msgid "wg.battle.transformed.at_wild.wild"
+msgstr "The wild {pokemon} transformed into the wild {target}!"
+
+msgid "wg.battle.transformed.foe"
+msgstr "The opposing {pokemon} transformed into {target}!"
+
+msgid "wg.battle.transformed.at_foe.foe"
+msgstr "The opposing {pokemon} transformed into the opposing {target}!"
+
 msgid "wg.battle.switched_items"
 msgstr "{pokemon} switched items with its target!"
 

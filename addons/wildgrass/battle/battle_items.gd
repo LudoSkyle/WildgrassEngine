@@ -131,7 +131,7 @@ static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -
 	var item := String(holder.held_item)
 	if (
 		item in battle.config.held_for_good
-		or item in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+		or item in battle.config.held_by_species.get(String(holder.looks_like().species), [])
 		or _own_mega_stone(holder)
 	):
 		return false

@@ -442,6 +442,7 @@ func _hindrance_moves() -> void:
 		0,
 		{"accuracy": 0, "effect": &"curse", "flags": [&"bypasses_substitute"]}
 	)
+	_move(&"transform", &"normal", status, 0, {"accuracy": 0, "effect": &"transform"})
 	_move(
 		&"disable",
 		&"normal",

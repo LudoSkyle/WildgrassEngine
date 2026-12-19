@@ -103,8 +103,8 @@ func _may_be_used(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 		return true
 	var parts := only.split("/")
 	return (
-		String(user.pokemon.species) == parts[0]
-		and (parts.size() < 2 or user.form == int(parts[1]))
+		String(user.looks_like().species) == parts[0]
+		and (parts.size() < 2 or user.look_form() == int(parts[1]))
 	)
 
 

@@ -1782,6 +1782,99 @@ Tests: `tests/battle/sky_drop_test.gd::test_its_carrier_fainting_drops_its_targe
 `tests/battle/sky_drop_test.gd::test_its_target_fainting_ends_its_charge`,
 `tests/battle/sky_drop_test.gd::test_asleep_or_frozen_by_the_turn_s_end_its_carrier_drops_its_target`
 
+### MOV-197 Transform makes its user a copy of its target
+
+As the reference: its user's picture becomes its target's (its form,
+shininess and weight with it), then "{pokemon} transformed into
+{target}!", its words by both Pokémon's sides. It takes its target's
+ability (one suppressed by Gastro Acid too), types (a typeless target's:
+Normal; a type added after them stays its user's own), stats but HP,
+their stages but accuracy's and evasion's, gender and moves, each with 5
+PP at most 5. Its name, level, HP, status and held item stay its own; a
+move only its target's species may use (Hyperspace Fury) works, an item
+only its target's species keeps (Griseous Orb) can't be taken, and its
+cry, once the screen shows the copy, is its target's. A form change of
+the copy (a copied Schooling, Battle Bond) is the copy's, its own form
+kept, and a copied ability reading its form (As One) reads the copy's.
+
+- **Given** the player's level 50 Pokémon against a level 30 wild
+  Grass type with Overgrow, Attack +2 and Accuracy +1, **when** it uses
+  Transform, **then** "… transformed into the wild …!" after "used", a
+  Grass type with Overgrow, the foe's stats and stages but Accuracy's,
+  Water Gun and Growl at 5 of 5 PP, its own name, level and max HP.
+- **Given** a trainer's Pokémon, **when** it copies the player's,
+  **then** "The opposing … transformed into …!".
+- **Given** a typeless target, its user's type added (Ghost), **then**
+  Normal and Ghost; a target's added type is not taken.
+- **Given** a target under Gastro Acid, **then** its ability is taken.
+- **Given** Water Gun as the target's species' own move, **then** the
+  copy's Water Gun works; an item its species keeps can't be taken; its
+  cry is the target's.
+- **Given** a male user and a female target, **then** the copy is female:
+  the foe's Attract on it fails.
+- **Given** a target in another form in the battle (Schooling), **then**
+  that form's picture, its moves of that form only working, its cry.
+- **Given** a copy schooled with Schooling, **when** its HP falls under
+  a quarter, **then** the copy goes solo, its own form kept; Battle Bond
+  and As One read the copy's form.
+- **Given** the copy's picture event, **when** the screen shows it later,
+  **then** the copy's picture as it was then, its doll's if it has one
+  and its own move does not show it; a doll's own picture is the copy's.
+
+Tests: `tests/battle/transform_test.gd::test_it_copies_its_target_but_its_name_level_and_hp`,
+`tests/battle/transform_test.gd::test_its_words_go_by_both_sides`,
+`tests/battle/transform_test.gd::test_a_typeless_target_gives_normal_and_an_added_type_stays_its_own`,
+`tests/battle/transform_test.gd::test_it_copies_a_suppressed_ability_as_its_own`,
+`tests/battle/transform_test.gd::test_it_takes_its_target_s_gender`,
+`tests/battle/transform_test.gd::test_the_screen_reads_the_look_an_event_kept`,
+`tests/battle/transform_test.gd::test_a_doll_s_own_picture_is_the_copy_s`,
+`tests/battle/transform_test.gd::test_its_species_moves_items_and_cry_are_its_target_s`,
+`tests/battle/transform_test.gd::test_it_copies_its_target_s_form_as_it_is_in_the_battle`,
+`tests/battle/transform_test.gd::test_a_copy_s_picture_shows_its_doll_unless_its_own_move_shows_it`,
+`tests/battle/transform_test.gd::test_a_copied_form_change_is_the_copy_s_its_own_form_kept`,
+`tests/battle/transform_test.gd::test_copied_battle_bond_and_as_one_read_the_copy_s_form`
+
+### MOV-198 Transform fails from a copy, and on a target behind a doll
+
+As the reference: from a user transformed already, "But it failed!"
+after its "used". A target behind a doll (Substitute) is left out,
+Infiltrator or not, unsaid: nothing more after "used".
+
+- **Given** a user that copied a Transform user, **when** it uses the
+  copied Transform, **then** "But it failed!" after "used". The foe's own
+  Transform on the copy copies the copy: its own looks.
+- **Given** a foe behind a doll, **when** Transform is used on it, with
+  Infiltrator or not, **then** nothing after "used", no copy.
+
+Tests: `tests/battle/transform_test.gd::test_it_fails_from_a_user_transformed_already`,
+`tests/battle/transform_test.gd::test_a_target_behind_a_doll_is_not_copied_infiltrator_or_not`
+
+### MOV-199 A copy is its own self again leaving the field, fainting or after the battle
+
+As the reference: switched out or fainted, its types, ability, stats and
+moves are its own again, unsaid, and its own picture is kept for its
+next time out. Its own moves' PP go back to its Pokémon after the
+battle, not the copy's. A level gained while transformed keeps the
+copied stats till then; a move learnt goes to its own moves.
+
+- **Given** a copy with a type added (Ghost), **when** it switches out,
+  **then** its own types without it, ability, stats and moves, its own
+  picture after its recall.
+- **Given** a copy with a type added, **when** it faints, **then** its
+  own types without it, and its own ability again.
+- **Given** one not transformed, **when** it switches out, **then** no
+  picture change.
+- **Given** a copy that used the copied Tackle, its own Tackle used
+  once, **when** the battle writes back, **then** its own PP.
+- **Given** a copy, **when** it gains a level or learns a move, **then**
+  the copied stats and moves stay; its own self back has them.
+
+Tests: `tests/battle/transform_test.gd::test_leaving_the_field_gives_its_own_self_back`,
+`tests/battle/transform_test.gd::test_fainting_gives_its_own_self_back`,
+`tests/battle/transform_test.gd::test_one_not_transformed_leaves_with_no_picture_change`,
+`tests/battle/transform_test.gd::test_the_battle_writes_back_its_own_moves_pp`,
+`tests/battle/transform_test.gd::test_a_level_or_a_move_learnt_while_transformed_keeps_the_copy`
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and

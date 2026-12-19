@@ -18,4 +18,4 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 
 
 func boosted() -> StringName:
-	return BY_FORM.get(holder.form, &"")
+	return BY_FORM.get(holder.look_form(), &"")

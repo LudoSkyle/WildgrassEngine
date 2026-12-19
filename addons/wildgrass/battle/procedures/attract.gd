@@ -36,5 +36,5 @@ static func fall(battle: WgBattle, who: WgBattler, loved: WgBattler) -> void:
 
 ## True if `one` and `other` are of two genders, neither genderless.
 static func may_love(one: WgBattler, other: WgBattler) -> bool:
-	var genders := [one.pokemon.gender, other.pokemon.gender]
+	var genders := [one.gender(), other.gender()]
 	return WgPokemon.Gender.NONE not in genders and genders[0] != genders[1]

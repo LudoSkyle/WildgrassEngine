@@ -1149,6 +1149,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.sky_drop.at_wild.wild` | The wild {pokemon} took the wild {target} into the sky! (on its ally) | `100019:1128` |
 | `wg.battle.sky_drop.foe` | The opposing {pokemon} took {target} into the sky! (a trainer's on the player's) | `100019:1129` |
 | `wg.battle.sky_drop.at_foe.foe` | The opposing {pokemon} took the opposing {target} into the sky! (on its ally) | `100019:1130` |
+| `wg.battle.transformed` | {pokemon} transformed into {target}! (Transform, Imposter: the player's Pokémon into its ally) | `100019:644` |
+| `wg.battle.transformed.at_wild` | {pokemon} transformed into the wild {target}! (into a wild one) | `100019:645` |
+| `wg.battle.transformed.at_foe` | {pokemon} transformed into the opposing {target}! (into a trainer's) | `100019:646` |
+| `wg.battle.transformed.wild` | The wild {pokemon} transformed into {target}! (a wild one into the player's) | `100019:647` |
+| `wg.battle.transformed.at_wild.wild` | The wild {pokemon} transformed into the wild {target}! (into its ally) | `100019:648` |
+| `wg.battle.transformed.foe` | The opposing {pokemon} transformed into {target}! (a trainer's into the player's) | `100019:649` |
+| `wg.battle.transformed.at_foe.foe` | The opposing {pokemon} transformed into the opposing {target}! (into its ally) | `100019:650` |
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |

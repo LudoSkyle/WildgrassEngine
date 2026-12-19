@@ -826,3 +826,29 @@ Rider), nothing for another. Its foes' healing berries stay uneaten
 Tests: `tests/battle/unnerve_test.gd::test_as_one_says_it_has_two_abilities_not_unnerve_s_words`,
 `tests/battle/unnerve_test.gd::test_as_one_raises_its_form_s_stat_making_a_foe_faint`,
 `tests/battle/unnerve_test.gd::test_leaving_says_nothing`
+
+
+## Imposter
+
+### ABL-074 Imposter makes its holder a copy of the foe opposite as it comes in
+
+As the reference's: as its holder comes onto the field, not transformed
+already, the foe in its place opposite alive, its banner, then the copy
+as Transform's (MOV-197), "{pokemon} transformed into {target}!", even
+of a foe behind a doll. No foe opposite: nothing, and no new try.
+
+- **Given** the player's lead with Imposter, **when** the battle starts,
+  **then** both sent out, then its banner, its picture changed, "…
+  transformed into the wild …!".
+- **Given** the player's Pokémon with Imposter, **when** it switches in
+  against a wild foe behind a doll, **then** its banner, then "…
+  transformed into the wild …!", the foe's ability taken.
+- **Given** it transformed already, **when** it is asked again, **then**
+  nothing; switched out, it is its own self, not copied again.
+- **Given** the foe opposite fainted, **then** nothing.
+- **Given** a double, Imposter's holder in the second place, one foe
+  only, **when** the battle starts, **then** nothing.
+
+Tests: `tests/battle/transform_test.gd::test_imposter_copies_the_foe_opposite_as_it_comes_in_at_the_start`,
+`tests/battle/transform_test.gd::test_imposter_copies_the_foe_opposite_as_it_comes_even_behind_a_doll`,
+`tests/battle/transform_test.gd::test_imposter_with_no_foe_opposite_does_nothing`

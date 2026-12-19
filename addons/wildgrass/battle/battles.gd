@@ -109,6 +109,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"curse": preload("res://addons/wildgrass/battle/procedures/curse.gd"),
 	&"magnet_rise": preload("res://addons/wildgrass/battle/procedures/magnet_rise.gd"),
 	&"sky_drop": preload("res://addons/wildgrass/battle/procedures/sky_drop.gd"),
+	&"transform": preload("res://addons/wildgrass/battle/procedures/transform.gd"),
 	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
 	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
 	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),
