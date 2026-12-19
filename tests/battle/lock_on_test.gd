@@ -92,6 +92,15 @@ func test_mind_reader_takes_aim_too() -> void:
 	assert_object((battle.active(0).effect(&"lock_on") as LockOn).target).is_same(battle.active(1))
 
 
+## The key of the words Lock-On's `pair` (its user, its target) says in
+## `battle`.
+func _said_by(pair: Array, battle: WgBattle) -> String:
+	battle.events.clear()
+	var targets: Array[WgBattler] = [pair[1]]
+	LockOnMove.new().deal_effect(battle, pair[0], _world.moves.find(&"lock_on"), targets)
+	return battle.events[-1].key
+
+
 func test_its_words_by_both_pokemon_s_sides() -> void:
 	var battle := _world.battle(
 		[_world.make(&"plainmon"), _world.make(&"leafmon")],
@@ -103,30 +112,20 @@ func test_its_words_by_both_pokemon_s_sides() -> void:
 	var ally := battle.active(0, 1)
 	var foe := battle.active(1, 0)
 	var other := battle.active(1, 1)
-	var words := [
-		LockOnMove.aim_words(own, ally),
-		LockOnMove.aim_words(own, foe),
-		LockOnMove.aim_words(foe, own),
-		LockOnMove.aim_words(foe, other)
-	]
+	var pairs := [[own, ally], [own, foe], [foe, own], [foe, other]]
+	var words := pairs.map(_said_by.bind(battle))
 	foe.wild = false
 	other.wild = false
-	words.append_array(
-		[
-			LockOnMove.aim_words(own, foe),
-			LockOnMove.aim_words(foe, own),
-			LockOnMove.aim_words(foe, other)
-		]
-	)
+	words.append_array([[own, foe], [foe, own], [foe, other]].map(_said_by.bind(battle)))
 	assert_array(words).is_equal(
 		[
 			"wg.battle.lock_on",
 			"wg.battle.lock_on.at_wild",
 			"wg.battle.lock_on.wild",
-			"wg.battle.lock_on.wild.at_wild",
+			"wg.battle.lock_on.at_wild.wild",
 			"wg.battle.lock_on.at_foe",
 			"wg.battle.lock_on.foe",
-			"wg.battle.lock_on.foe.at_foe"
+			"wg.battle.lock_on.at_foe.foe"
 		]
 	)
 
