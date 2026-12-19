@@ -136,6 +136,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `2hits` | two blows |
 | `recoil` | `basic`, the user loses damage / `recoil_factors` (else `recoil_factor`); Mind Blown, half its max HP, hit or kept off, and Damp stops it |
 | `absorb` | `basic`, the user gets back damage / `drain_factors` (else `drain_factor`) |
+| `dream_eater` | `absorb`, but a target not asleep is not affected |
 | `stomp` | ×2 power and sure to hit against a Minimized target |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
@@ -161,7 +162,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `hidden_power` | the type the user's IVs make, which no effect changes |
 | `growth` | its stats up, two stages in harsh sunlight |
 | `reload` | the user recharges next turn |
-| `outrage` | 2 or 3 turns (`rampage_turns`), then the user is confused |
+| `outrage`, `thrash` | 2 or 3 turns (`rampage_turns`), then the user is confused |
 | `future_sight` | hits the target's place two turns later (`future_turns`) |
 | `protect` | protects the user this turn (Protect, Detect, Endure, Spiky Shield, King's Shield…) |
 | `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn (a Binding Band, a Grip Claw held: `binding_band_part`, `grip_claw_turns`) |

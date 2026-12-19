@@ -87,6 +87,9 @@ Acting asleep comes with this batch.
 
 Visible choices: none beyond the reference.
 
+Batch 1 is built (MOV-030, MOV-200), as the reference's. Acting asleep is
+`acts_asleep()` of `WgBattle`, beside `SLEEPING_MOVES`.
+
 ### Batch 2: Facade, Brine, Venoshock, Hex, Smelling Salts, Wake-Up Slap
 
 Power ×2 on a test of the target or the user: Facade (burnt, poisoned,

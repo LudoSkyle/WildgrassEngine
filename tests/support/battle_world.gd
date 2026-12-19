@@ -249,6 +249,13 @@ func _init(parent: Node, map_config := {}) -> void:
 	var drain := {"effect": &"absorb", "flags": [&"heal"]}
 	_move(&"giga_drain", &"grass", WgMove.Category.SPECIAL, 75, drain)
 	_move(&"draining_kiss", &"normal", WgMove.Category.SPECIAL, 50, drain)
+	_move(
+		&"dream_eater",
+		&"psychic",
+		WgMove.Category.SPECIAL,
+		100,
+		drain.merged({"effect": &"dream_eater"}, true)
+	)
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
 	_procedure_moves()
 	_hindrance_moves()
@@ -295,6 +302,7 @@ func _procedure_moves() -> void:
 		[&"earthquake", &"ground", physical, 100, &""],
 		[&"hyper_beam", &"normal", special, 150, &"reload"],
 		[&"outrage", &"normal", physical, 120, &"outrage"],
+		[&"thrash", &"normal", physical, 120, &"thrash"],
 		[&"future_sight", &"normal", special, 120, &"future_sight"],
 	]:
 		_move(made[0], made[1], made[2], made[3], {"effect": made[4]})
