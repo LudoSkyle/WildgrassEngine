@@ -43,7 +43,7 @@ it, and no second way is added.**
 |---|---|---|---|
 | `usable()` | a public check on `WgMoveProcedure`, "But it failed!" before any reach (`_may_be_used` is private and list-driven today) | 5 | 10, 13, 14, 24, 29 |
 | A sure effect | `basic.gd` reads a `sure_effect` flag in `effect_working`: no draw, as the reference's sure-effect moves (Pay Day and Thief override it one by one today) | 11 | 12, 14 |
-| The blows taken | per battler, the blows of this turn and the last: from whom, which move, its category, the HP lost, a doll's or not, written where `hurt()` lowers the HP | 4 | 14, 16 |
+| The blows taken | per battler, the HP it lost by turn, from whom and by which move, whether it fainted (`damage_taken`), written where `hurt()` lowers the HP; a doll's blow is not in it, as the reference's | 4 | 14, 16 |
 | History reads | on `WgBattler`: the last use failed, the moves used since it came out, the use just before in the turn, uses in a row | 5 | 6, 18 |
 | The action queue | `_play_actions()` plays a queue that can be changed: play next, play last, add, replace | 15 | 16, 19 |
 | Stage tests and writes | a silent "could this stage change?" (bounds, Contrary, Clear Body, Mist, the doll), and a direct write for swaps, copies and inversions that says its `stat` events | 23 | 24, 29, 36, 39, 40 |
@@ -146,6 +146,10 @@ Visible choices:
 - Retaliate: the reference reads the player's side for both sides (a foe's
   Retaliate doubles when the player's Pokémon fainted); the main games read
   the user's own side.
+
+Batch 4 is built (MOV-208 to MOV-211). Payback reads the order and
+Retaliate its user's own team, as the main games (two wikis each);
+Revenge, Avalanche and Assurance are the reference's.
 
 ### Batch 5: Stomping Tantrum, Last Resort, Fusion Flare, Fusion Bolt
 

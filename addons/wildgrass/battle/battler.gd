@@ -105,6 +105,12 @@ var experience_given := false
 ## count of uses remembered before it, by any battler, plus one (the last
 ## move of a battle: Copycat's).
 var history: Array[Dictionary] = []
+## The damage it took, as the reference's damage history, kept the whole
+## battle (`hurt()` of `WgBattle`): each `{turn, lost, from, move, ko}`,
+## `from` the user of the move that dealt it, held weakly (null: none; read
+## it with `dealer()`), `move` that move (null: none), `ko` true if it
+## fainted. A blow its doll took is not in it.
+var damage_taken: Array[Dictionary] = []
 
 ## True if the last blow it took was a critical hit (Anger Point).
 var critical_taken := false
@@ -401,6 +407,39 @@ func all_effects() -> Array[WgBattleEffect]:
 func remember(move: WgMove, on_turn: int, success: bool) -> void:
 	_remembered += 1
 	history.append({"move": move, "turn": on_turn, "success": success, "order": _remembered})
+
+
+## Keeps in its `damage_taken` that it lost `lost` HP on `turn`, from the
+## move `move` of `from` (null: none).
+func take_damage(on_turn: int, lost: int, from: WgBattler = null, move: WgMove = null) -> void:
+	(
+		damage_taken
+		. append(
+			{
+				"turn": on_turn,
+				"lost": lost,
+				"from": weakref(from) if from != null else null,
+				"move": move,
+				"ko": hp == 0,
+			}
+		)
+	)
+
+
+## The damage it took on `turn` (`damage_taken`).
+func damage_on(on_turn: int) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for taken in damage_taken:
+		if taken["turn"] == on_turn:
+			found.append(taken)
+	return found
+
+
+## The user of the move that dealt `taken`, one of `damage_taken`; null:
+## none, or freed.
+static func dealer(taken: Dictionary) -> WgBattler:
+	var from: WeakRef = taken["from"]
+	return from.get_ref() as WgBattler if from != null else null
 
 
 ## Its last use in its `history` (`success`: its last successful one);

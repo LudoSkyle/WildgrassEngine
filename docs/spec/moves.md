@@ -239,6 +239,45 @@ Tests: `tests/battle/power_from_test.gd::test_return_s_power_is_the_friendship_o
 `tests/battle/power_from_test.gd::test_acrobatics_doubles_with_a_gem_it_uses_up`,
 `tests/battle/power_from_test.gd::test_acrobatics_doesn_t_double_from_a_klutz_holding_an_item`
 
+### MOV-208 Each battler keeps the HP it lost, by turn, from whom and by which move
+
+As the reference's damage history, kept the whole battle: each loss of HP
+(`hurt()` of `WgBattle`) is kept in the battler's `damage_taken` with its
+turn, the HP lost, the user and the move that dealt it (none for a loss
+by no move), and whether it fainted. A blow its doll took is not kept.
+
+- **Given** a Tackle that hurts the foe, **when** the turn is played,
+  **then** the foe keeps the turn, the HP, the player's Pokémon and
+  Tackle.
+- **Given** a loss by no move that faints it, **when** it is kept,
+  **then** no user, no move, fainted.
+- **Given** a Tackle its doll takes, **when** it is played, **then**
+  nothing is kept.
+
+Tests: `tests/battle/blows_taken_test.gd::test_a_blow_is_kept_with_its_turn_its_user_its_move_and_its_hp`,
+`tests/battle/blows_taken_test.gd::test_hp_lost_to_no_move_is_kept_with_no_user`,
+`tests/battle/blows_taken_test.gd::test_a_blow_its_doll_took_is_not_kept`
+
+### MOV-209 Revenge and Avalanche double on a target that hurt their user this turn; Assurance on a target hurt this turn
+
+As the reference: Revenge and Avalanche 60 → 120 when their target dealt
+some of their user's HP loss this turn; Assurance 60 → 120 when its
+target lost HP this turn, whatever hurt it. A blow a doll took counts
+for none of them. The engine doubles Assurance's and Avalanche's power
+before the effects' factors, Revenge's way; the reference doubles them
+after, a point apart at most once rounded.
+
+- **Given** a foe's Tackle on the player's Pokémon, **when** its Revenge
+  follows in the turn, **then** a blow of 120 power.
+- **Given** a blow from another Pokémon, or last turn's, **when** Revenge
+  is used, **then** 60.
+- **Given** a foe that lost HP to no move this turn, **when** Assurance is
+  used, **then** 120; the next turn, 60.
+
+Tests: `tests/battle/blows_taken_test.gd::test_revenge_doubles_on_a_target_that_hurt_its_user_this_turn`,
+`tests/battle/blows_taken_test.gd::test_revenge_and_avalanche_don_t_double_on_another_s_blow_or_last_turn_s`,
+`tests/battle/blows_taken_test.gd::test_assurance_doubles_on_a_target_that_lost_hp_this_turn_whatever_hurt_it`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
@@ -2943,6 +2982,46 @@ Tests: `tests/battle/power_from_test.gd::test_frustration_s_power_is_the_friends
 Why: Better than the reference: it gives it 0 at full friendship; the
 main games, 1 (Poképédia and the Pokémon fandom wiki saying so, none
 saying otherwise).
+
+### MOV-210 Payback doubles on a target that already acted this turn
+
+50 → 100 when its target used its action before its user this turn,
+damage or not; one sent out this turn has not.
+
+- **Given** a slower user, the foe splashing first, **when** Payback
+  hits, **then** a blow of 100 power.
+- **Given** a target that has not acted, **when** Payback is used,
+  **then** 50.
+
+Tests: `tests/battle/blows_taken_test.gd::test_payback_doubles_on_a_target_that_acted_first`,
+`tests/battle/blows_taken_test.gd::test_payback_after_a_target_that_moved_with_no_damage_doubles_in_the_turn`
+
+Why: Better than the reference: it doubles when anyone hurt its user
+this turn; the main games when its user moves after its target
+(Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
+
+### MOV-211 Retaliate doubles when one of its user's own team fainted last turn
+
+70 → 140 when a Pokémon of its user's side and trainer fainted last turn
+by losing its HP (MOV-208), as the reference's but for the team read.
+
+- **Given** the player's Pokémon fainted last turn, **when** the player's
+  Retaliate is used, **then** 140; the foe's, 70.
+- **Given** one fainted this turn, or two turns ago, or only hurt, **when**
+  Retaliate is used, **then** 70.
+- **Given** a partner trainer's Pokémon fainted last turn, **when** the
+  player's Retaliate is used, **then** 70.
+
+Tests: `tests/battle/blows_taken_test.gd::test_retaliate_doubles_when_one_of_its_team_fainted_last_turn`,
+`tests/battle/blows_taken_test.gd::test_retaliate_reads_its_own_team_not_the_player_s`,
+`tests/battle/blows_taken_test.gd::test_retaliate_doesn_t_read_a_partner_trainer_s_pokemon`,
+`tests/battle/blows_taken_test.gd::test_retaliate_needs_a_faint_not_a_blow`
+
+Why: Better than the reference: it reads the player's team whoever uses
+it; the main games read its user's own team (Poképédia and the Pokémon
+fandom wiki saying so, none saying otherwise). The wikis differ on the
+turn (Poképédia last turn, fandom the same): the reference's last turn
+is kept.
 
 Where the reference plays a move its own way and the main games another.
 

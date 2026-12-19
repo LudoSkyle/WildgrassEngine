@@ -188,7 +188,9 @@ static func hurt_by_move(
 			if effectiveness > 1.0
 			else &"not_very_effective" if effectiveness < 1.0 else &"effective"
 		),
-		said
+		said,
+		user,
+		move
 	)
 	after_blow(battle, user, move, target, lost, critical)
 	return lost
