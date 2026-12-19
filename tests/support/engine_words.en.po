@@ -4292,3 +4292,102 @@ msgstr "The wild {pokemon} took its attacker down with it!"
 
 msgid "wg.battle.destiny_bond.taken.foe"
 msgstr "The opposing {pokemon} took its attacker down with it!"
+
+msgid "wg.battle.mimic"
+msgstr "{pokemon} learned {move}!"
+
+msgid "wg.battle.mimic.wild"
+msgstr "The wild {pokemon} learned {move}!"
+
+msgid "wg.battle.mimic.foe"
+msgstr "The opposing {pokemon} learned {move}!"
+
+msgid "wg.battle.sketch"
+msgstr "{pokemon} sketched {move}!"
+
+msgid "wg.battle.sketch.wild"
+msgstr "The wild {pokemon} sketched {move}!"
+
+msgid "wg.battle.sketch.foe"
+msgstr "The opposing {pokemon} sketched {move}!"
+
+msgid "wg.battle.spite"
+msgstr "It reduced the PP of {pokemon}’s {move} by {count}!"
+
+msgid "wg.battle.spite.wild"
+msgstr "It reduced the PP of the wild {pokemon}’s {move} by {count}!"
+
+msgid "wg.battle.spite.foe"
+msgstr "It reduced the PP of the opposing {pokemon}’s {move} by {count}!"
+
+msgid "wg.battle.grudge"
+msgstr "{pokemon} wants its target to bear a grudge!"
+
+msgid "wg.battle.grudge.wild"
+msgstr "The wild {pokemon} wants its target to bear a grudge!"
+
+msgid "wg.battle.grudge.foe"
+msgstr "The opposing {pokemon} wants its target to bear a grudge!"
+
+msgid "wg.battle.grudge.taken"
+msgstr "{pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.grudge.taken.wild"
+msgstr "The wild {pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.grudge.taken.foe"
+msgstr "The opposing {pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.encore"
+msgstr "{pokemon} received an encore!"
+
+msgid "wg.battle.encore.wild"
+msgstr "The wild {pokemon} received an encore!"
+
+msgid "wg.battle.encore.foe"
+msgstr "The opposing {pokemon} received an encore!"
+
+msgid "wg.battle.encore.ended"
+msgstr "{pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.wild"
+msgstr "The wild {pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.foe"
+msgstr "The opposing {pokemon}’s encore ended!"
+
+msgid "wg.battle.torment"
+msgstr "{pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.wild"
+msgstr "The wild {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.foe"
+msgstr "The opposing {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.refused"
+msgstr "{pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.wild"
+msgstr "The wild {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.foe"
+msgstr "The opposing {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.imprison"
+msgstr "{pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.wild"
+msgstr "The wild {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.foe"
+msgstr "The opposing {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.refused"
+msgstr "{pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.wild"
+msgstr "The wild {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.foe"
+msgstr "The opposing {pokemon} can’t use its sealed {move}!"

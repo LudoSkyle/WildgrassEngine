@@ -4,7 +4,7 @@ This page covers the pause menu: its entries and their conditions, adding your o
 
 ## Principle
 
-On the map, the `menu` action (`ui_cancel`, Escape, by default) opens the `menu` screen: a column of **entries**. `Wildgrass.menu` (a `WgMenuService`) keeps them, in order.
+On the map, the `menu` action (Escape, the pad's X and START, by default) opens the `menu` screen: a column of **entries**. `Wildgrass.menu` (a `WgMenuService`) keeps them, in order.
 
 - An entry is an **id**, a **text** (a key of your translations, or plain text), a **callable**, and a **story condition**: the entry shows only while its condition holds, checked each time the menu shows.
 - Choosing an entry awaits its callable. It returns **true to close the menu**, false to come back to it.

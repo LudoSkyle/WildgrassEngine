@@ -131,8 +131,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | Word | Does |
 |---|---|
 | `pick_item(id, count := 1, no_delete := false)` | an item found on the ground; this event gone for good unless `no_delete` |
-| `give_item(id, count := 1)` | an item given, this event staying; false if it did not fit |
-| `add_item(id, no_delete := false, options := {})` | Studio's message said and the item given; `options`: `text_id` (4), `no_space_text_id` (7), `color` (11), `count` (1) |
+| `give_item(id, count := 1)` | an item given, this event staying, a key item shown with its message; false if it did not fit |
+| `add_item(id, no_delete := false, options := {})` | Studio's message said and the item given, a key item shown while it is ([Give or take an item](Give-or-take-an-item)); `options`: `text_id` (4), `no_space_text_id` (7), `color` (11), `count` (1) |
 | `item_name(id)` | the item's name in the language shown |
 | `bag.add_item(id, count := 1)`, `bag.remove_item(id, count := 999)` | silently; 999 takes them all |
 | `bag.contain_item(id, quantity := 1)`, `bag.has_item(id, quantity := 1)`, `bag.item_quantity(id)`, `bag.item_id(id)` | what the bag holds; an item's id from Studio's number |
