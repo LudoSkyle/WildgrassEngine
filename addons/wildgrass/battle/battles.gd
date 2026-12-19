@@ -34,7 +34,6 @@ const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
 const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 
-## The engine's procedures, by name.
 ## The battle's weather by a map weather's category (`WgWeather.category`).
 const BATTLE_WEATHERS: Dictionary[StringName, StringName] = {
 	&"rain": &"rain",
@@ -303,6 +302,7 @@ func _init(
 	_Catch.register(self)
 	_OwnEffects.register(self)
 	_AiWeighing.register(self)
+	preload("res://addons/wildgrass/battle/more_procedures.gd").register(self)
 
 
 func config() -> WgBattleConfig:

@@ -7,6 +7,8 @@ const _WeatherSetter := preload("res://addons/wildgrass/battle/abilities/weather
 const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
+const _TypeChanging := preload("res://addons/wildgrass/battle/abilities/type_changing.gd")
+const _Odds := preload("res://addons/wildgrass/battle/abilities/odds.gd")
 const _WeatherSpeed := preload("res://addons/wildgrass/battle/abilities/weather_speed.gd")
 const _TypeAbsorb := preload("res://addons/wildgrass/battle/abilities/type_absorb.gd")
 const _ShedSkin := preload("res://addons/wildgrass/battle/abilities/shed_skin.gd")
@@ -28,6 +30,7 @@ const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.
 const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
 const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.gd")
 const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergency_exit.gd")
+const _Aura := preload("res://addons/wildgrass/battle/abilities/aura.gd")
 const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
 const _Surge := preload("res://addons/wildgrass/battle/abilities/surge.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
@@ -121,6 +124,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"multiscale": _PowerFactor,
 	&"snow_cloak": _SandVeil,
 	&"compound_eyes": preload("res://addons/wildgrass/battle/abilities/compound_eyes.gd"),
+	&"tangled_feet": _Odds,
+	&"serene_grace": _Odds,
+	&"super_luck": _Odds,
+	&"simple": preload("res://addons/wildgrass/battle/abilities/simple.gd"),
+	&"wonder_guard": preload("res://addons/wildgrass/battle/abilities/wonder_guard.gd"),
 	&"prankster": preload("res://addons/wildgrass/battle/abilities/prankster.gd"),
 	&"bulletproof": _FlagGuard,
 	&"soundproof": _FlagGuard,
@@ -149,6 +157,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"trace": preload("res://addons/wildgrass/battle/abilities/trace.gd"),
 	&"imposter": preload("res://addons/wildgrass/battle/abilities/imposter.gd"),
 	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
+	&"aerilate": _TypeChanging,
+	&"galvanize": _TypeChanging,
+	&"pixilate": _TypeChanging,
+	&"refrigerate": _TypeChanging,
+	&"normalize": _TypeChanging,
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
 	&"telepathy": preload("res://addons/wildgrass/battle/abilities/telepathy.gd"),
@@ -156,6 +169,10 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"minus": _PlusMinus,
 	&"emergency_exit": _EmergencyExit,
 	&"wimp_out": _EmergencyExit,
+	&"dark_aura": _Aura,
+	&"fairy_aura": _Aura,
+	&"aura_break": _Aura,
+	&"victory_star": preload("res://addons/wildgrass/battle/abilities/victory_star.gd"),
 	&"desolate_land": _PrimalWeather,
 	&"primordial_sea": _PrimalWeather,
 	&"delta_stream": _PrimalWeather,

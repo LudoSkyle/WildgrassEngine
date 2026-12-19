@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # for its buttons, Godot's own kept, at play time and into a project.
 
 const StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
+const PadDefaults := preload("res://addons/wildgrass/controls/pad_defaults.gd")
 
 
 static func _key(
@@ -94,7 +95,7 @@ func test_each_button_gets_the_reference_s_joypad_button_and_the_stick_godot_s_k
 	var stick := InputEventJoypadMotion.new()
 	stick.axis = JOY_AXIS_LEFT_Y
 	stick.axis_value = -0.8
-	var now := {"ui_up": [StudioKeys.button_event(JOY_BUTTON_DPAD_UP), stick]}
+	var now := {"ui_up": [PadDefaults.button_event(JOY_BUTTON_DPAD_UP), stick]}
 	var all := StudioKeys.added(func(action: String) -> Array: return now.get(action, []))
 	(
 		assert_array(
@@ -106,7 +107,15 @@ func test_each_button_gets_the_reference_s_joypad_button_and_the_stick_godot_s_k
 				_pads(all["menu"]),
 			]
 		)
-		. is_equal([[JOY_BUTTON_A], [JOY_BUTTON_B], [JOY_BUTTON_X], [JOY_BUTTON_Y], [JOY_BUTTON_X]])
+		. is_equal(
+			[
+				[JOY_BUTTON_A],
+				[JOY_BUTTON_B],
+				[JOY_BUTTON_X],
+				[JOY_BUTTON_Y],
+				[JOY_BUTTON_X, JOY_BUTTON_START]
+			]
+		)
 	)
 	# The pad's directions and the left stick, those there kept once.
 	(
@@ -129,15 +138,17 @@ func test_each_button_gets_the_reference_s_joypad_button_and_the_stick_godot_s_k
 	)
 	# The stick pushed the other way is another.
 	(
-		assert_bool(StudioKeys.has_button([stick], StudioKeys.button_event([JOY_AXIS_LEFT_Y, 1.0])))
+		assert_bool(
+			PadDefaults.has_button([stick], PadDefaults.button_event([JOY_AXIS_LEFT_Y, 1.0]))
+		)
 		. is_false()
 	)
 	(
-		assert_bool(StudioKeys.has_button([_key(KEY_C)], StudioKeys.button_event(JOY_BUTTON_A)))
+		assert_bool(PadDefaults.has_button([_key(KEY_C)], PadDefaults.button_event(JOY_BUTTON_A)))
 		. is_false()
 	)
-	var b := StudioKeys.button_event(JOY_BUTTON_B)
-	assert_bool(StudioKeys.has_button([b], StudioKeys.button_event(JOY_BUTTON_A))).is_false()
+	var b := PadDefaults.button_event(JOY_BUTTON_B)
+	assert_bool(PadDefaults.has_button([b], PadDefaults.button_event(JOY_BUTTON_A))).is_false()
 
 
 func test_a_key_already_there_is_one_on_the_same_side_alone() -> void:
@@ -164,7 +175,9 @@ func test_a_key_already_there_is_one_on_the_same_side_alone() -> void:
 
 func test_added_to_godot_s_input_map_then_taken_back_as_it_was() -> void:
 	var before := InputMap.action_get_events("ui_accept").size()
-	assert_bool(InputMap.has_action("menu")).is_false()
+	# The engine's `menu`, made as it started, out for this test.
+	var engine_menu := InputMap.action_get_events("menu")
+	InputMap.erase_action("menu")
 	var done := StudioKeys.add_to_input_map()
 	assert_bool(InputMap.has_action("menu")).is_true()
 	assert_array(_codes(InputMap.action_get_events("menu"))).is_equal(
@@ -186,7 +199,11 @@ func test_added_to_godot_s_input_map_then_taken_back_as_it_was() -> void:
 	assert_bool(InputMap.has_action("menu")).is_false()
 	assert_int(InputMap.action_get_events("ui_accept").size()).is_equal(before)
 	assert_bool(InputMap.event_is_action(press, "ui_accept", true)).is_false()
-	assert_bool(InputMap.event_is_action(pad, "ui_accept", true)).is_false()
+	# The pad's A is the engine's (feature 44): it stays.
+	assert_bool(InputMap.event_is_action(pad, "ui_accept", true)).is_true()
+	InputMap.add_action("menu", PadDefaults.DEAD_ZONE)
+	for event: InputEvent in engine_menu:
+		InputMap.action_add_event("menu", event)
 
 
 func test_written_into_a_project_s_input_settings_its_dead_zones_kept_once() -> void:
@@ -200,7 +217,7 @@ func test_written_into_a_project_s_input_settings_its_dead_zones_kept_once() -> 
 				_key(KEY_C, true),
 				_key(KEY_SPACE),
 				_key(KEY_KP_ENTER),
-				StudioKeys.button_event(JOY_BUTTON_A)
+				PadDefaults.button_event(JOY_BUTTON_A)
 			]
 		},
 		"input/ui_cancel": {"deadzone": 0.5, "events": [_key(KEY_ESCAPE)]}

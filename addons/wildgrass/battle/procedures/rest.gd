@@ -8,7 +8,9 @@
 ## uproar, "But the uproar kept {pokemon} awake!" (19:709). Heal Block refuses it as a
 ## move healing (its `heal` flag). As the main games: an ally's Sweet Veil
 ## and Leaf Guard in the sun make it fail too, and Early Bird keeps its
-## user asleep one turn, where the reference's lets it act at once.
+## user asleep one turn, where the reference's lets it act at once; called
+## while its user sleeps (Sleep Talk), "But it failed!", where the
+## reference's heals.
 extends WgMoveProcedure
 
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
@@ -23,6 +25,10 @@ const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"sweet_
 func effect_working(
 	battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
+	# Called while asleep (Sleep Talk): it fails, as the main games.
+	if user.status == &"sleep":
+		battle.say("wg.battle.failed")
+		return false
 	var keeper := _keeper(battle, user)
 	if keeper != null:
 		keeper.show_banner(battle)

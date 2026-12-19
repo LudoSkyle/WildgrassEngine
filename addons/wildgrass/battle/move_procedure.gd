@@ -188,10 +188,11 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 
 
 ## The chance in 100 it reaches `target`; -1: it cannot miss.
-## Its user aiming at it (Lock-On: `effects/lock_on.gd`), Blizzard in hail
+## Its user aiming at it (Lock-On: `effects/lock_on.gd`) or copying the
+## move by Me First (`effects/me_first.gd`), Blizzard in hail
 ## (`SURE_IN_WEATHER`), Toxic from a Poison type (`SURE_FROM_TYPE`).
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
-	if aims(user, target):
+	if aims(user, target) or user.effect(&"me_first") != null:
 		return -1.0
 	if SURE_FROM_TYPE.has(move.id) and user.has_type(SURE_FROM_TYPE[move.id]):
 		return -1.0
@@ -244,9 +245,9 @@ func damage_of(
 ## immunity, its damage, its effectiveness); twice on the type of
 ## `SUPER_EFFECTIVE_ON`.
 func type_factors_of(
-	battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> Array[float]:
-	var factors := _BattleFormulas.type_factors(battle, move.type, target)
+	var factors := _BattleFormulas.type_factors(battle, move.type, target, user)
 	if SUPER_EFFECTIVE_ON.has(move.id):
 		for index in factors.size():
 			if target.types[index] == SUPER_EFFECTIVE_ON[move.id]:
@@ -393,8 +394,9 @@ func stat_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBattle
 
 
 ## True if an ability of `target` keeps `move` off it (Levitate, Sturdy),
-## or one of its allies' (Aroma Veil), its banner shown; never on a move
-## its user aims at itself. Each ability looks at `target` itself.
+## or one of its allies' that reaches allies (Aroma Veil), its banner
+## shown; never on a move its user aims at itself. Each ability looks at
+## `target` itself.
 static func _ability_immune(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> bool:
@@ -402,10 +404,6 @@ static func _ability_immune(
 		return false
 	for effect in battle.each_effects([target]):
 		if effect.on_move_ability_immunity(battle, user, target, move):
-			return true
-	for ally in battle.allies_of(target):
-		var veil := _BattleField.ability_of(battle, ally)
-		if veil != null and veil.on_move_ability_immunity(battle, user, target, move):
 			return true
 	return false
 

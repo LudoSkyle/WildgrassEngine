@@ -909,6 +909,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.magnitude.8` | Magnitude 8! | `100018:112` |
 | `wg.battle.magnitude.9` | Magnitude 9! | `100018:113` |
 | `wg.battle.magnitude.10` | Magnitude 10! | `100018:114` |
+| `wg.battle.metronome` | Waggling a finger let it use {move}! | `100018:126` |
+| `wg.battle.nature_power` | Nature Power turned into {move}! | `100018:127` |
 | `wg.battle.nothing` | But nothing happened! | `100018:106` |
 | `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
 | `wg.battle.one_hit_ko` | It's a one-hit KO! | `100018:100` |
@@ -1047,12 +1049,26 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.bide.unleashed` | {pokemon} unleashed its energy! (Bide's third turn) | `100019:748` |
 | `wg.battle.after_you` | {pokemon} took the kind offer! (After You's target moving next) | `100019:1140` |
 | `wg.battle.quash` | {pokemon}’s move was postponed! (Quash's target moving last) | `100019:1137` |
+| `wg.battle.dark_aura` | {pokemon} is radiating a dark aura! (as its holder comes in) | `100019:1201` |
+| `wg.battle.fairy_aura` | {pokemon} is radiating a fairy aura! (as its holder comes in) | `100019:1204` |
+| `wg.battle.aura_break` | {pokemon} reversed all other Pokémon’s auras! (as its holder comes in) | `100019:1231` |
 | `wg.battle.focus_punch.focusing` | {pokemon} is tightening its focus! (Focus Punch's start of turn) | `100019:616` |
 | `wg.battle.beak_blast.heating` | {pokemon} started heating up its beak! (Beak Blast's start of turn) | `100059:1880` |
 | `wg.battle.shell_trap.set` | {pokemon} set a shell trap! (Shell Trap's start of turn) | `100059:1884` |
 | `wg.battle.shell_trap.failed` | {pokemon}’s shell trap didn’t work! (Shell Trap not set off) | `100059:1888` |
 | `wg.battle.destiny_bond` | {pokemon} is hoping to take its attacker down with it! (Destiny Bond used) | `100019:626` |
 | `wg.battle.destiny_bond.taken` | {pokemon} took its attacker down with it! (Destiny Bond's holder knocked out) | `100019:629` |
+| `wg.battle.mimic` | {pokemon} learned {move}! (Mimic) | `100019:688` |
+| `wg.battle.sketch` | {pokemon} sketched {move}! (Sketch) | `100019:691` |
+| `wg.battle.spite` | It reduced the PP of {pokemon}’s {move} by {count}! (Spite) | `100019:641` |
+| `wg.battle.grudge` | {pokemon} wants its target to bear a grudge! (Grudge used) | `100019:632` |
+| `wg.battle.grudge.taken` | {pokemon}’s {move} lost all of its PP due to the grudge! (Grudge's holder knocked out) | `100019:635` |
+| `wg.battle.encore` | {pokemon} received an encore! (Encore used) | `100019:559` |
+| `wg.battle.encore.ended` | {pokemon}’s encore ended! (Encore over) | `100019:562` |
+| `wg.battle.torment` | {pokemon} was subjected to torment! (Torment used) | `100019:577` |
+| `wg.battle.torment.refused` | {pokemon} can’t use the same move twice in a row due to the torment! (a tormented Pokémon's last move chosen) | `100019:580` |
+| `wg.battle.imprison` | {pokemon} sealed any moves its target shares with it! (Imprison used) | `100019:586` |
+| `wg.battle.imprison.refused` | {pokemon} can’t use its sealed {move}! (a move sealed by a foe's Imprison) | `100019:589` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

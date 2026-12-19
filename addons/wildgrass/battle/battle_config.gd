@@ -456,6 +456,15 @@ const _SKY_REACHING: Array[String] = [
 @export var spiky_shield_part := 8
 ## King's Shield: a user with contact gets these Attack stages.
 @export var kings_shield_attack := -1
+## Spite: the PP it cuts from its target's last move, at most those left.
+@export var spite_pp := 4
+## Encore: the turns it lasts, the one it is used on counted, as the
+## reference's.
+@export var encore_turns := 3
+## The moves Encore never makes its target use again, as the reference's.
+@export var encore_excluded: Array[String] = [
+	"encore", "mimic", "mirror_move", "sketch", "struggle", "transform"
+]
 ## Bind and its kind: the turns a Pokémon is bound, one of these drawn.
 @export var bind_turns: Array[int] = [4, 5]
 ## A Pokémon bound loses its max HP / this at each end of turn.
@@ -632,77 +641,10 @@ const _SKY_REACHING: Array[String] = [
 	"burn_drive": "fire",
 	"chill_drive": "ice",
 }
-## The moves Copycat doesn't use.
-@export var copycat_excluded: Array[String] = [
-	"assist",
-	"baneful_bunker",
-	"beak_blast",
-	"behemoth_blade",
-	"bestow",
-	"celebrate",
-	"chatter",
-	"circle_throw",
-	"copycat",
-	"counter",
-	"covet",
-	"destiny_bond",
-	"detect",
-	"dragon_tail",
-	"endure",
-	"feint",
-	"focus_punch",
-	"follow_me",
-	"helping_hand",
-	"hold_hands",
-	"king_s_shield",
-	"mat_block",
-	"me_first",
-	"metronome",
-	"mimic",
-	"mirror_coat",
-	"mirror_move",
-	"protect",
-	"rage_powder",
-	"roar",
-	"shell_trap",
-	"sketch",
-	"sleep_talk",
-	"snatch",
-	"spiky_shield",
-	"spotlight",
-	"struggle",
-	"switcheroo",
-	"thief",
-	"transform",
-	"trick",
-	"whirlwind"
-]
-## The moves Instruct doesn't have used again, as the reference's: its own
-## list, the moves used several turns in a row (Bide, Rollout, Outrage…)
-## and those readied before the turn (Focus Punch…); a move charged or
-## recharged (its `charge` or `recharge` flag) neither.
-@export var instruct_excluded: Array[String] = [
-	"assist",
-	"beak_blast",
-	"bide",
-	"focus_punch",
-	"ice_ball",
-	"instruct",
-	"king_s_shield",
-	"me_first",
-	"metronome",
-	"mimic",
-	"mirror_move",
-	"nature_power",
-	"outrage",
-	"rollout",
-	"shell_trap",
-	"sketch",
-	"sleep_talk",
-	"struggle",
-	"thrash",
-	"transform",
-]
+## The moves calling another (design 41, batch 17): what Metronome, Assist,
+## Sleep Talk, Me First, Copycat and Instruct never call, Nature Power's
+## move by the place.
+@export var calling: WgCallingConfig = WgCallingConfig.new()
 
 
 func _validate() -> PackedStringArray:

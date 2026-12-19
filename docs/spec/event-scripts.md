@@ -938,6 +938,22 @@ Surf!", as the reference's, and `item_name` gives "HM03".
 
 Tests: `tests/studio/script_context_party_test.gd::test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words`
 
+### SCR-096 A key item given or picked up by Studio's words shows while its message is written
+
+An item of a pocket that reveals (BAG-015: the key items) shows on the
+`item_reveal` screen with its own message, as a gift's in a message does;
+the message then stays `reveal_seconds` once written. An item of another
+pocket shows nothing.
+
+- **Given** Stardust then an Intriguing Stone given, **when** their
+  messages are said, **then** none shows with the first and the Intriguing
+  Stone shows with the second.
+
+Tests: `tests/studio/script_context_party_test.gd::test_a_key_item_given_shows_while_its_message_is_written`
+
+Why: a key item given in a message shows (BAG-015); Studio's words say
+theirs in a message of their own, which showed nothing.
+
 ### SCR-055 With no room in the bag, Studio's words say so and give nothing, the ball staying
 
 - **Given** a bag full of stardust, **when** `pick_item(90)` runs,

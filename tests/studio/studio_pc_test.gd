@@ -74,7 +74,8 @@ func test_studio_s_pc_has_16_battle_boxes_of_6_and_the_reference_s_keys() -> voi
 	assert_bool(InputMap.event_is_action(trigger, "button_r2")).is_true()
 	_studio.uninstall()
 	_studio = null
-	assert_bool(InputMap.has_action("button_l")).is_false()
+	# The engine's `button_l` stays (feature 44), Studio's F gone.
+	assert_bool(InputMap.event_is_action(_key(KEY_F), "button_l", true)).is_false()
 
 
 func test_studio_s_pc_sounds_are_the_engine_s_pc_on_and_pc_off() -> void:

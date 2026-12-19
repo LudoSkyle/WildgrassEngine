@@ -108,6 +108,7 @@ Taken out of the text and run when writing reaches them, in order, once.
 | `[money]` | the money window | |
 | `[flag=name]`, `[unflag=name]`, `[reload]` | sets, clears a flag; reloads the map once the box closes | [Set story flags](Set-story-flags) |
 | `[give=potion]`, `[give=potion*3]` | gives the item and says it, as the game's voice (no speaker) | [Give or take an item](Give-or-take-an-item) |
+| `[reveal=lab_key]` | shows the item over the message without giving it | [Give or take an item](Give-or-take-an-item) |
 | `[take=potion]`, `[take=potion*3]` | takes the item | [Give or take an item](Give-or-take-an-item) |
 | `[jingle=name]`, `[sound=name]`, `[cry=species]`, `[cry=species:form]` | plays a jingle (the message does not go on before it ends), an effect, a cry | [Play music and sounds](Play-music-and-sounds) |
 | `[look_to=3]` | the player turns toward event 3 of the map | [Add an event](Add-an-event) |

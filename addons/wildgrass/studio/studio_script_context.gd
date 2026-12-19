@@ -403,8 +403,9 @@ func give_item(id: StringName, count := 1) -> bool:
 ## text `no_space_text_id` said and nothing given; else the items in the
 ## bag (their jingle played), this event deleted for good unless
 ## `no_delete`, its text `text_id` said (a TM's or an HM's 3 or 6, with its
-## move). Said once the script ends, as the reference's; then the list
-## waits 2 ticks. False if it did not fit.
+## move), an item of a pocket that reveals (a key item) shown while it is
+## (`WgBagService.reveal()`). Said once the script ends, as the
+## reference's; then the list waits 2 ticks. False if it did not fit.
 func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 	var count := int(_option(options, "count", 1))
 	var color := int(_option(options, "color", ITEM_COLOR))
@@ -420,7 +421,7 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 		var move := _taught(item)
 		if not move.is_empty():
 			text_id = TM_GIVEN if text_id <= TM_GIVEN else TM_FOUND
-		_say_item(text_id, item, count, color, 1, move)
+		_say_item(text_id, item, count, color, 1, move, _events().bag.reveals(item_id))
 		given = true
 		if not no_delete:
 			delete_this_event_forever()
@@ -431,8 +432,11 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 ## Says line `text_id` of Studio's item messages, once the script ends, as
 ## the reference fills it: the player's name, the item's (its plural past
 ## one) in color `color` in slot `slot`, the move's, the count and a space;
-## every other code nothing. Its own message: no speaker, the game's voice.
-func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, move := "") -> void:
+## every other code nothing. Its own message: no speaker, the game's voice;
+## `revealed`, the item shown while it is (`[reveal]`).
+func _say_item(
+	text_id: int, item: WgItem, count: int, color: int, slot: int, move := "", revealed := false
+) -> void:
 	var texts: WgTextsService = _events().texts
 	if texts == null:
 		_unsupported("messages (no texts)")
@@ -461,7 +465,7 @@ func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, mo
 			and texts.value(StringName(found.get_string(1))) == null
 		):
 			values[found.get_string(1)] = ""
-	say_after(line, {"values": values})
+	say_after(("[reveal=%s]" % item.id if revealed else "") + line, {"values": values})
 
 
 ## Color `index` of Studio's palette, as the dialogue config has it
