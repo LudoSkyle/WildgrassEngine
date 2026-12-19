@@ -378,6 +378,24 @@ Visible choices:
 - Sparkling Aria: Sheer Force and Shield Dust keep the cure off in the
   main games.
 
+Batch 12 is built (MOV-249 to MOV-252, WTR-037), as the reference but two
+rules Poképédia and the Pokémon fandom wiki both give: Pollen Puff only
+heals an ally, with no blow, and Secret Power's effect is drawn at 30 %
+(the reference's 31 %). No two wikis settle Pollen Puff failing at full
+HP, nor Sheer Force or Shield Dust against Sparkling Aria, nor Ion
+Deluge lasting past the turn: each stays the reference's ("HP is full!",
+the cure through both, the rest of the turn). The battle's place is
+`place` of the setup, filled as the battle is played from the
+`battle_place` tile data under the player (`place_at()` of the
+encounters service), and `current_place()` of the battle, the terrain
+first; a Studio import writes the reference's system tags' places.
+Secret Power's table is the `battle` config's `secret_power_effects`.
+Ion Deluge is a field effect Plasma Fists brings through `bring()` of its
+procedure, for batch 25's Ion Deluge.
+
+Left for later: the reference's zone places (`building`, `volcanic`…)
+have no Studio data; a game sets them through the setup's `place`.
+
 ### Batch 13: Fling, Bestow, Recycle, Belch
 
 Held-item moves; the item used up comes with this batch. Fling throws the

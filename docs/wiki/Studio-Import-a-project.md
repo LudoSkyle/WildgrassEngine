@@ -139,6 +139,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `covers` | bool | the empty system tag: hides the tags of the layers below |
 | `ice` | bool | the ice tag |
 | `encounter` | String | the tags wild Pokémon live on: `ice`, `headbutt`, `grass`, `tall_grass`, `cave`, `mountain`, `sand`, `pond`, `puddle`, `ocean`, `under_water`, `snow` |
+| `battle_place` | String | the tags a battle's place names, as the reference's: `grass` (grass, tall grass, headbutt), `snow`, `shallow_water` (pond, wet sand, swamps), `desert` (sand), `cave` (cave, mountain), `icy_cave` (ice), `water` (sea, waterfall, rapids, whirlpool) |
 | `jump` | Vector2i | the four ledge tags: `(1, 0)`, `(-1, 0)`, `(0, 1)`, `(0, -1)` |
 | `water` | bool | the pond, the sea, under water, the four rapids, the waterfall and the whirlpool ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `water_event` | String | `waterfall`, `whirlpool` |

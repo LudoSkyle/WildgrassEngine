@@ -101,6 +101,10 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"spectral_thief": preload("res://addons/wildgrass/battle/procedures/spectral_thief.gd"),
 	&"knock_off": preload("res://addons/wildgrass/battle/procedures/knock_off.gd"),
 	&"incinerate": preload("res://addons/wildgrass/battle/procedures/incinerate.gd"),
+	&"pollen_puff": preload("res://addons/wildgrass/battle/procedures/pollen_puff.gd"),
+	&"sparkling_aria": preload("res://addons/wildgrass/battle/procedures/sparkling_aria.gd"),
+	&"plasma_fists": preload("res://addons/wildgrass/battle/procedures/plasma_fists.gd"),
+	&"secret_power": preload("res://addons/wildgrass/battle/procedures/secret_power.gd"),
 	&"foul_play": preload("res://addons/wildgrass/battle/procedures/foul_play.gd"),
 	&"photon_geyser": preload("res://addons/wildgrass/battle/procedures/photon_geyser.gd"),
 	&"flying_press": preload("res://addons/wildgrass/battle/procedures/flying_press.gd"),
@@ -705,6 +709,8 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		battle.setup.player = str(player.name)
 	if battle.setup.weather.is_empty():
 		battle.setup.weather = _map_weather()
+	if battle.setup.place.is_empty():
+		battle.setup.place = _map_place()
 	var current: Variant = maps.current if maps != null else null
 	var shown := background
 	if shown == null and current is WgMap:
@@ -765,6 +771,15 @@ func _map_weather() -> StringName:
 	if weather == null or map == null or not map.outside:
 		return &""
 	return BATTLE_WEATHERS.get(weather.weather().category, &"")
+
+
+## The battle's place under the player (design 41, batch 12): its tile's
+## `battle_place`; empty with no player or no encounters service.
+func _map_place() -> StringName:
+	var walker := maps.traveller as WgWalker if maps != null else null
+	if walker == null or encounters == null:
+		return &""
+	return encounters.place_at(walker.cell)
 
 
 ## Each foe knocked out counts as defeated in the Pokédex and beaten for

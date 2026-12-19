@@ -3336,6 +3336,9 @@ msgstr "Magic Room wore off, and held items’ effects returned to normal!"
 msgid "wg.battle.happy_hour"
 msgstr "Everyone is caught up in the happy atmosphere!"
 
+msgid "wg.battle.ion_deluge"
+msgstr "A deluge of ions showers the battlefield!"
+
 msgid "wg.battle.fairy_lock"
 msgstr "No one will be able to run away during the next turn!"
 
