@@ -8,6 +8,9 @@ extends RefCounted
 const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
 const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 
 ## Studio's money sign, after a space that must not break.
 const MONEY := " $"
@@ -59,6 +62,9 @@ var data_folder := ""
 var counts: Dictionary[String, int] = {}
 ## The text variables scripts set (`[POKE]`): placeholders, `{poke}`.
 var text_variables: Array[String] = []
+## The column of Studio's text files for a Godot locale, where the two
+## differ (`{"ja": "kana"}`): the game's `studio` config's, read when made.
+var columns: Dictionary[String, String] = {}
 ## The words written so far: key -> {language: text}.
 var translations: Dictionary[String, Dictionary] = {}
 ## The pictures the messages converted so far show, by their path in the
@@ -84,9 +90,19 @@ var _markers_pattern := RegEx.create_from_string(
 
 func _init(data: String) -> void:
 	data_folder = data
+	columns = _game_columns()
 
 
-## The languages Studio's dialog files give that Godot knows, in their order.
+## The game's `studio` config's `columns` (`res://config/studio.json`).
+static func _game_columns() -> Dictionary[String, String]:
+	var paths := _Paths.new()
+	var registry := _ConfigRegistry.new(paths, _Log.new())
+	registry.register(&"studio", WgStudioConfig, "studio")
+	return (registry.get_config(&"studio") as WgStudioConfig).columns
+
+
+## The languages Studio's dialog files give that Godot knows, in their
+## order, a column `columns` maps as its locale (`kana` as `ja`).
 func languages() -> Array[String]:
 	if not _languages.is_empty():
 		return _languages
@@ -98,7 +114,11 @@ func languages() -> Array[String]:
 	):
 		if not file.ends_with(".csv") or not file.get_basename().is_valid_int():
 			continue
-		for code: String in _file(file.get_basename().to_int()).get("header", PackedStringArray()):
+		var header: PackedStringArray = _file(file.get_basename().to_int()).get(
+			"header", PackedStringArray()
+		)
+		for column: String in header:
+			var code := _DialogFiles.locale_of(column, columns)
 			if not code in _languages and TranslationServer.get_all_languages().has(code):
 				_languages.append(code)
 		if not _languages.is_empty():
@@ -203,7 +223,7 @@ func line(file: int, at: int, language: String) -> String:
 	if not _DialogFiles.has_line(data, at):
 		_count("message: no line %d in Studio's file %d" % [at, file], "")
 		return ""
-	return _DialogFiles.pick(data, at, language)
+	return _DialogFiles.pick(data, at, language, columns)
 
 
 ## Writes the words of every key into `path`, a translation file Godot reads
