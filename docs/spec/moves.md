@@ -1237,6 +1237,100 @@ Tests: `tests/battle/order_moves_test.gd::test_instruct_has_its_target_use_its_l
 `tests/battle/order_moves_test.gd::test_a_move_s_aimed_place_is_kept_in_its_history`,
 `tests/battle/order_moves_test.gd::test_each_move_of_the_batch_has_its_procedure`
 
+### MOV-266 Counter, Mirror Coat and Metal Burst hit back the last foe that took HP from their user
+
+They hit back the last foe whose move took HP from their user this turn, a
+physical move for Counter, a special one for Mirror Coat, any for Metal
+Burst, for twice (Metal Burst: 1.5 times) the HP the user lost to that
+move, its hits added, its share of a spread move only. No critical hit,
+no effectiveness. "But it failed!" with no such foe: a blow the user's
+doll took or a status move took no HP. As the reference, they fail on a
+Ghost type (Counter) or a Dark type (Mirror Coat).
+
+- **Given** a foe that tackled the user, **when** it uses Counter,
+  **then** the foe loses twice the HP the user lost.
+
+Tests: `tests/battle/answer_moves_test.gd::test_counter_returns_a_physical_blow_doubled`,
+`tests/battle/answer_moves_test.gd::test_mirror_coat_returns_a_special_blow_doubled_counter_does_not`,
+`tests/battle/answer_moves_test.gd::test_metal_burst_returns_any_blow_by_one_and_a_half`,
+`tests/battle/answer_moves_test.gd::test_metal_burst_fails_after_a_status_move`,
+`tests/battle/answer_moves_test.gd::test_counter_fails_when_its_user_s_doll_took_the_blow`,
+`tests/battle/answer_moves_test.gd::test_counter_fails_on_a_ghost_mirror_coat_on_a_dark_type`,
+`tests/battle/answer_moves_test.gd::test_counter_takes_its_user_s_share_of_a_spread_move_only`,
+`tests/battle/answer_moves_test.gd::test_counter_hits_the_last_foe_that_hit_its_user_physically`,
+`tests/battle/answer_moves_test.gd::test_the_blow_answered_is_the_last_of_its_kind_its_hits_added`
+
+Why: Better than the reference: it hits back the last foe whose move
+aimed at its user, whatever the move, failing on the wrong category, for
+all that move dealt to every target, at least 1 HP, so a blow on the doll
+or a status move gave 1 HP. "The HP the user lost" is said by fandom and
+Poképédia for Counter and Mirror Coat; for Metal Burst by Poképédia, and
+the game's text quoted by fandom ("the target that last inflicted damage
+on it") agrees. A blow on the doll took no HP, so it fails; Mirror Coat's
+foe is Counter's rule for special moves (Poképédia, fandom silent).
+
+### MOV-267 Destiny Bond knocks out the foe knocking its user out
+
+"{pokemon} is hoping to take its attacker down with it!" (19:626); a
+foe's move knocking its user out, "{pokemon} took its attacker down with
+it!" (19:629) and that foe faints too, after the blow. An ally's move or
+what is no move (poison) does not. Gone as its user tries a move; "But it
+failed!" right after a Destiny Bond used with success the turn before,
+its user out since. Both last Pokémon down, the player loses.
+
+- **Given** Destiny Bond used at 1 HP, **when** the foe knocks its user
+  out, **then** the foe faints too.
+
+Tests: `tests/battle/answer_moves_test.gd::test_destiny_bond_takes_down_the_foe_knocking_its_user_out`,
+`tests/battle/answer_moves_test.gd::test_both_last_pokemon_down_by_destiny_bond_lose`,
+`tests/battle/answer_moves_test.gd::test_destiny_bond_ends_as_its_user_tries_a_move`,
+`tests/battle/answer_moves_test.gd::test_destiny_bond_fails_right_after_one_used_with_success`,
+`tests/battle/answer_moves_test.gd::test_destiny_bond_spares_an_ally_and_what_is_no_move`,
+`tests/battle/answer_moves_test.gd::test_destiny_bond_waits_for_its_own_user_s_faint`,
+`tests/battle/answer_moves_test.gd::test_the_mark_after_a_faint_acts_once_for_its_pokemon_then_goes`,
+`tests/battle/answer_moves_test.gd::test_the_pokemon_knocking_another_out_is_found_for_a_move_s_blow_only`
+
+### MOV-268 Focus Punch, Beak Blast and Shell Trap get ready at the start of the turn
+
+At the start of the turn, before any action, each Pokémon using one of
+them gets ready, in the turn's order, unless asleep or frozen: "{pokemon}
+is tightening its focus!" (19:616), "started heating up its beak!"
+(59:1880), "set a shell trap!" (59:1884). Not ready (called by another
+move, asleep then), the move fails. Focus Punch fails once its user lost
+HP this turn ("used", then "But it failed!", as the reference).
+
+- **Given** a foe that tackles first, **when** Focus Punch comes,
+  **then** it fails.
+
+Tests: `tests/battle/answer_moves_test.gd::test_focus_punch_focuses_before_any_action_then_hits`,
+`tests/battle/answer_moves_test.gd::test_focus_punch_fails_once_its_user_was_hit`,
+`tests/battle/answer_moves_test.gd::test_nothing_is_made_ready_asleep_or_frozen`,
+`tests/battle/answer_moves_test.gd::test_only_moves_are_made_ready`,
+`tests/battle/answer_moves_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
+Why: the reference's order for its getting ready is undecided (its sort
+contradicts itself); fandom and Poképédia say at the start of the turn.
+
+### MOV-269 Beak Blast burns who touches its user; Shell Trap answers a physical blow
+
+Till its user moves, Beak Blast burns the user of a contact move hitting
+it, the holder standing or knocked out. A foe's physical move hitting
+Shell Trap's user sets it off: it is played next. Not set off, "{pokemon}'s
+shell trap didn't work!" (59:1888), with no "used"; an ally's move, a blow
+on the doll or Sheer Force taking off the move's added effect does not set
+it off.
+
+- **Given** Shell Trap set, **when** a foe tackles its user, **then** its
+  Shell Trap comes next.
+
+Tests: `tests/battle/answer_moves_test.gd::test_beak_blast_burns_a_foe_touching_its_user_before_it_moves`,
+`tests/battle/answer_moves_test.gd::test_beak_blast_leaves_a_move_without_contact_alone`,
+`tests/battle/answer_moves_test.gd::test_beak_blast_burns_no_more_once_its_user_moved`,
+`tests/battle/answer_moves_test.gd::test_beak_blast_burns_the_foe_knocking_its_user_out`,
+`tests/battle/answer_moves_test.gd::test_shell_trap_set_off_by_a_foe_s_physical_move_goes_next`,
+`tests/battle/answer_moves_test.gd::test_shell_trap_not_set_off_fails_unsaid_used`,
+`tests/battle/answer_moves_test.gd::test_shell_trap_is_not_set_off_by_an_ally_or_sheer_force`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

@@ -1035,6 +1035,12 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.bide.unleashed` | {pokemon} unleashed its energy! (Bide's third turn) | `100019:748` |
 | `wg.battle.after_you` | {pokemon} took the kind offer! (After You's target moving next) | `100019:1140` |
 | `wg.battle.quash` | {pokemon}’s move was postponed! (Quash's target moving last) | `100019:1137` |
+| `wg.battle.focus_punch.focusing` | {pokemon} is tightening its focus! (Focus Punch's start of turn) | `100019:616` |
+| `wg.battle.beak_blast.heating` | {pokemon} started heating up its beak! (Beak Blast's start of turn) | `100059:1880` |
+| `wg.battle.shell_trap.set` | {pokemon} set a shell trap! (Shell Trap's start of turn) | `100059:1884` |
+| `wg.battle.shell_trap.failed` | {pokemon}’s shell trap didn’t work! (Shell Trap not set off) | `100059:1888` |
+| `wg.battle.destiny_bond` | {pokemon} is hoping to take its attacker down with it! (Destiny Bond used) | `100019:626` |
+| `wg.battle.destiny_bond.taken` | {pokemon} took its attacker down with it! (Destiny Bond's holder knocked out) | `100019:629` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

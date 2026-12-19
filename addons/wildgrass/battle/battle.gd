@@ -450,6 +450,7 @@ func play_turn() -> Array[WgBattleEvent]:
 		if action["choice"].kind == &"move":
 			action["battler"].attack_order = order
 			order += 1
+	_BattleOrder.prepare(self, actions)
 	_play_actions(actions)
 	return _take_events()
 

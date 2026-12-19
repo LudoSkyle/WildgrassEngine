@@ -4151,3 +4151,57 @@ msgstr "The wild {pokemon}’s move was postponed!"
 
 msgid "wg.battle.quash.foe"
 msgstr "The opposing {pokemon}’s move was postponed!"
+
+msgid "wg.battle.focus_punch.focusing"
+msgstr "{pokemon} is tightening its focus!"
+
+msgid "wg.battle.focus_punch.focusing.wild"
+msgstr "The wild {pokemon} is tightening its focus!"
+
+msgid "wg.battle.focus_punch.focusing.foe"
+msgstr "The opposing {pokemon} is tightening its focus!"
+
+msgid "wg.battle.beak_blast.heating"
+msgstr "{pokemon} started heating up its beak!"
+
+msgid "wg.battle.beak_blast.heating.wild"
+msgstr "The wild {pokemon} started heating up its beak!"
+
+msgid "wg.battle.beak_blast.heating.foe"
+msgstr "The opposing {pokemon} started heating up its beak!"
+
+msgid "wg.battle.shell_trap.set"
+msgstr "{pokemon} set a shell trap!"
+
+msgid "wg.battle.shell_trap.set.wild"
+msgstr "The wild {pokemon} set a shell trap!"
+
+msgid "wg.battle.shell_trap.set.foe"
+msgstr "The opposing {pokemon} set a shell trap!"
+
+msgid "wg.battle.shell_trap.failed"
+msgstr "{pokemon}’s shell trap didn’t work!"
+
+msgid "wg.battle.shell_trap.failed.wild"
+msgstr "The wild {pokemon}’s shell trap didn’t work!"
+
+msgid "wg.battle.shell_trap.failed.foe"
+msgstr "The opposing {pokemon}’s shell trap didn’t work!"
+
+msgid "wg.battle.destiny_bond"
+msgstr "{pokemon} is hoping to take its attacker down with it!"
+
+msgid "wg.battle.destiny_bond.wild"
+msgstr "The wild {pokemon} is hoping to take its attacker down with it!"
+
+msgid "wg.battle.destiny_bond.foe"
+msgstr "The opposing {pokemon} is hoping to take its attacker down with it!"
+
+msgid "wg.battle.destiny_bond.taken"
+msgstr "{pokemon} took its attacker down with it!"
+
+msgid "wg.battle.destiny_bond.taken.wild"
+msgstr "The wild {pokemon} took its attacker down with it!"
+
+msgid "wg.battle.destiny_bond.taken.foe"
+msgstr "The opposing {pokemon} took its attacker down with it!"
