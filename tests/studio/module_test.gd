@@ -93,6 +93,27 @@ func test_where_studio_s_scripts_run_user_data_keeps_each_battle_against_a_roame
 		remove_child(engine)
 
 
+func test_where_studio_s_scripts_run_a_loaded_game_s_look_is_found_again() -> void:
+	var context := _sandbox.write(
+		"game_context.gd", 'extends "res://addons/wildgrass/studio/studio_script_context.gd"\n'
+	)
+	for path: String in ["res://addons/wildgrass/studio/studio_script_context.gd", context]:
+		_sandbox.set_setting(WgScriptContext.SETTING, path)
+		var engine := _start_engine()
+		add_child(engine)
+		var module := engine.module(&"studio") as StudioModule
+		assert_bool(engine.hooks.has(&"save_upgrade", &"wildgrass_studio_look")).is_true()
+		module.stop()
+		assert_bool(engine.hooks.has(&"save_upgrade", &"wildgrass_studio_look")).is_false()
+		remove_child(engine)
+	for path: String in ["", "res://addons/wildgrass/events/script_context.gd"]:
+		_sandbox.set_setting(WgScriptContext.SETTING, path)
+		var engine := _start_engine()
+		add_child(engine)
+		assert_bool(engine.hooks.has(&"save_upgrade", &"wildgrass_studio_look")).is_false()
+		remove_child(engine)
+
+
 func test_elsewhere_nothing_listens_to_the_roamers() -> void:
 	# No context, or the engine's own.
 	for path: String in ["", "res://addons/wildgrass/events/script_context.gd"]:
