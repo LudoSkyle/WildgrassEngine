@@ -40,3 +40,21 @@ static func text(label: RichTextLabel, options: Dictionary, variation: StringNam
 		{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
 		. get(str(options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
 	)
+
+
+## The player's money beside the box (`nodes`: its window, the `Label` of
+## its title and of its amount; `words`: their texts), its words written;
+## hidden when not `shown`.
+static func money(nodes: Array, words: Array, services: WgServices, shown: bool) -> void:
+	var window := nodes[0] as Control
+	if window == null:
+		return
+	window.visible = shown
+	var texts := services.texts if services != null else null
+	if not shown or texts == null:
+		return
+	if nodes[1] != null:
+		(nodes[1] as Label).text = texts.label(words[0])
+	if nodes[2] != null:
+		var amount := services.bag.money if services.bag != null else 0
+		(nodes[2] as Label).text = texts.label(words[1], {"money": amount})
