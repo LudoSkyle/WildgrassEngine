@@ -596,8 +596,8 @@ Take without an item, Release where it is refused (a party's Pokémon, no
 able one in the party, a mark in the party) and Remove box (the box not
 empty, or the last) stay in the list, greyed: confirmed, nothing is taken
 and the question stays. Summary without a summary screen is still left
-out: the game has none. Off by default (PCS-009); Studio's look turns it
-on.
+out: the game has none. Off by default (PCS-009), in Studio's look too
+(STU-100).
 
 - **Given** `grey_impossible` and a party's Pokémon holding nothing,
   **when** confirm is pressed, **then** Move, Give, Take, Release are
