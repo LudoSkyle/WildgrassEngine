@@ -167,6 +167,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
 | `fling_statuses` | Flame Orb: burn; Toxic Orb: toxic; Poison Barb: poison; Light Ball: paralysis; King's Rock and Razor Fang: flinch | the status an item thrown by Fling gives, with every rule of the statuses |
 | `secret_power_effects` | regular ground and building: paralysis; grass: sleep; desert: accuracy −1; cave: flinch; water: Attack −1; shallow water: Speed −1; snow and icy cave: freeze; volcanic: burn; … each terrain's | Secret Power's effect by the battle's place: `{"status": …}` or `{"stat": …, "stages": …}`; a place not there keeps the move off |
+| `pickup_items` | empty: the engine's (`pickup_items.gd`) | Pickup's finds by place (`grass`, `cave`, `water`, `common`), each eleven rows (a tenth of the highest level each) of ten items |
 | `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1`; Techno Blast: `genesect` | the moves only a species (and form, after `/`) may use; another fails |
 | `out_of_reach_doubled` | Earthquake and Magnitude on Dig, Gust and Twister on Fly and Bounce, Surf and Whirlpool on Dive | the moves dealing twice their damage to a Pokémon hidden by each |
 | `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
@@ -176,6 +177,8 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `spite_pp` | `4` | the PP Spite cuts from its target's last move, at most those left |
+| `encore_turns` | `3` | Encore's turns, the one it is used counted |
+| `encore_excluded` | Encore, Mimic, Mirror Move, Sketch, Struggle, Transform | the moves Encore never has its target use again (the reference's list) |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
 | `binding_band_part`, `grip_claw_turns` | `6`, `7` | its user holding a Binding Band: max HP / this each turn; a Grip Claw: bound this many turns (the reference: `bind_part`, `bind_turns`) |
 | `free_switch_items` | `["shed_shell"]` | held items that let their holder switch out though held, not run away (the reference: none) |

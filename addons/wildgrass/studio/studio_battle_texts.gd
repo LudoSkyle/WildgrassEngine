@@ -113,6 +113,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
 	"wg.battle.shuddered": "100019:436",
+	"wg.battle.forewarn": "100019:433",
+	"wg.battle.pressure": "100019:487",
 	"wg.battle.frisked": "100019:439",
 	"wg.battle.two_abilities": "100059:2062",
 	"wg.battle.mold_breaker": "100019:442",
@@ -177,6 +179,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
+	"wg.battle.harvested": "100019:475",
+	"wg.battle.symbiosis": "100019:1219",
 	"wg.battle.disguise.busted": "100059:1910",
 	"wg.battle.uproar.caused": "100019:703",
 	"wg.battle.uproar.woke": "100019:706",
@@ -201,6 +205,12 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.spite": "100019:641",
 	"wg.battle.grudge": "100019:632",
 	"wg.battle.grudge.taken": "100019:635",
+	"wg.battle.encore": "100019:559",
+	"wg.battle.encore.ended": "100019:562",
+	"wg.battle.torment": "100019:577",
+	"wg.battle.torment.refused": "100019:580",
+	"wg.battle.imprison": "100019:586",
+	"wg.battle.imprison.refused": "100019:589",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -495,9 +505,11 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
 					"wg.battle.taunt.refused",
+					"wg.battle.forewarn",
 					"wg.battle.mimic",
 					"wg.battle.sketch",
 					"wg.battle.grudge.taken",
+					"wg.battle.imprison.refused",
 				]
 			)
 		):
@@ -575,8 +587,11 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.quick_claw")
 			or key.begins_with("wg.battle.white_herb")
 			or key.begins_with("wg.battle.burned_up")
+			or key.begins_with("wg.battle.harvested")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
+		elif key.begins_with("wg.battle.symbiosis"):
+			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item", "PKNICK(0002)": "ally"}
 		elif key.begins_with("wg.battle.mega.reacting"):
 			# The wild line names the trainer's item in the stone's place.
 			var tool := "ITEM2(0002)" if key.ends_with(".wild") else "ITEM2(0003)"

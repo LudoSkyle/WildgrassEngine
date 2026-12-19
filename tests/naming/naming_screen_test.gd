@@ -180,10 +180,13 @@ func test_there_is_no_cancel_escape_and_the_cancel_action_change_nothing() -> vo
 
 
 func test_a_joypad_s_confirm_accepts_the_name_shown() -> void:
-	# The game gives its confirm action a joypad button; Godot gives none.
+	# The engine gives confirm the pad's A (feature 44); added here only if
+	# missing, so that the engine's stays.
 	var button := InputEventJoypadButton.new()
 	button.button_index = JOY_BUTTON_A
-	InputMap.action_add_event("ui_accept", button)
+	var added := not InputMap.action_has_event("ui_accept", button)
+	if added:
+		InputMap.action_add_event("ui_accept", button)
 	var screen := _open({"name": "Lyra", "max": 6})
 	_joypad(JOY_BUTTON_Y)
 	assert_bool(screen.is_closed()).is_false()
@@ -192,7 +195,8 @@ func test_a_joypad_s_confirm_accepts_the_name_shown() -> void:
 	screen = _open({"name": "", "max": 6})
 	_type("Max")
 	_joypad(JOY_BUTTON_A)
-	InputMap.action_erase_event("ui_accept", button)
+	if added:
+		InputMap.action_erase_event("ui_accept", button)
 	assert_array([screen.is_closed(), screen.result]).is_equal([true, "Max"])
 
 

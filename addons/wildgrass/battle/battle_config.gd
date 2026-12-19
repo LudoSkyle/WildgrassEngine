@@ -429,6 +429,9 @@ const _SKY_REACHING: Array[String] = [
 	"electric_terrain": {"status": "paralysis"},
 	"psychic_terrain": {"stat": "speed", "stages": -1},
 }
+## Pickup's finds by place (`grass`, `cave`, `water`, `common`), each
+## eleven rows of ten items, as `pickup_items.gd`'s; empty: those.
+@export var pickup_items: Dictionary[String, Array] = {}
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake and Magnitude
 ## underground, Gust and Twister in the air, Surf and Whirlpool underwater.
@@ -458,6 +461,13 @@ const _SKY_REACHING: Array[String] = [
 @export var kings_shield_attack := -1
 ## Spite: the PP it cuts from its target's last move, at most those left.
 @export var spite_pp := 4
+## Encore: the turns it lasts, the one it is used on counted, as the
+## reference's.
+@export var encore_turns := 3
+## The moves Encore never makes its target use again, as the reference's.
+@export var encore_excluded: Array[String] = [
+	"encore", "mimic", "mirror_move", "sketch", "struggle", "transform"
+]
 ## Bind and its kind: the turns a Pokémon is bound, one of these drawn.
 @export var bind_turns: Array[int] = [4, 5]
 ## A Pokémon bound loses its max HP / this at each end of turn.

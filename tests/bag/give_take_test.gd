@@ -98,6 +98,41 @@ func test_a_reveal_closes_with_its_dialogue() -> void:
 	assert_bool(shown.is_closed()).is_true()
 
 
+# A script asks to show an item without giving it; one not known is logged.
+func test_the_reveal_tag_shows_an_item_without_giving_it() -> void:
+	_world.dialogue.say("[reveal=potion]A potion.")
+	assert_object(_reveal()).is_not_null()
+	assert_object(_reveal().item).is_same(_world.items.item(&"potion"))
+	assert_int(_world.bag.count(&"potion")).is_equal(0)
+	assert_array(_gifts).is_empty()
+	_world.dialogue.close()
+	_world.dialogue.say("[reveal=nothing]Nothing.")
+	assert_object(_reveal()).is_null()
+	assert_array(_world.logged).is_equal(["WARN cannot reveal 'nothing': no such item"])
+
+
+# Faded: it shows by degrees, closes at once for its message, its picture
+# fading out after, then freed.
+func test_a_fading_reveal_fades_in_and_out_then_goes() -> void:
+	var shown := _world.screens.open(&"item_reveal", {"item": _world.items.item(&"bell")})
+	var reveal := shown as WgItemReveal
+	reveal.set_process(false)
+	reveal.fade_seconds = 0.2
+	reveal.modulate.a = 0.0
+	reveal.advance(0.1)
+	assert_float(reveal.modulate.a).is_equal_approx(0.5, 0.001)
+	reveal.advance(0.2)
+	assert_float(reveal.modulate.a).is_equal(1.0)
+	reveal.close()
+	assert_bool(reveal.is_closed()).is_true()
+	assert_bool(reveal.is_queued_for_deletion()).is_false()
+	reveal.advance(0.1)
+	assert_float(reveal.modulate.a).is_equal_approx(0.5, 0.001)
+	assert_bool(reveal.is_queued_for_deletion()).is_false()
+	reveal.advance(0.1)
+	assert_bool(reveal.is_queued_for_deletion()).is_true()
+
+
 func test_the_bag_s_tags_keep_no_service_alive() -> void:
 	var other := World.new(self)
 	var bag_ref: WeakRef = weakref(other.bag)

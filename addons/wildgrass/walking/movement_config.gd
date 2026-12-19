@@ -16,7 +16,7 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 	"right": "ui_right",
 	"run": "run",
 	"interact": "ui_accept",
-	"menu": "ui_cancel",
+	"menu": "menu",
 	"shortcuts": "ui_focus_prev",
 }
 

@@ -10,6 +10,19 @@ const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
+	_eaten_if_out_of_pp(battle)
+
+
+## Grown back by Harvest: eaten only if a move of its holder is at 0 PP,
+## as at a turn's end.
+##
+## Why: Better than the reference: its Harvest eats a Leppa Berry at once,
+## whatever the PP, a slip; the berry waits for a move run out.
+func harvested(battle: WgBattle) -> void:
+	_eaten_if_out_of_pp(battle)
+
+
+func _eaten_if_out_of_pp(battle: WgBattle) -> void:
 	if not _out_of_pp():
 		return
 	var berry := _BattleBag.item_of(battle, name)
