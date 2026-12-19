@@ -1469,6 +1469,53 @@ Tests: `tests/battle/aqua_ring_test.gd::test_it_wraps_its_user_then_gives_back_a
 `tests/battle/aqua_ring_test.gd::test_at_least_1_back`,
 `tests/battle/aqua_ring_test.gd::test_a_fainted_holder_gets_nothing_back`
 
+### MOV-185 Perish Song: every Pokémon that hears it faints at the fourth end of turn
+
+As the reference: every Pokémon on the field, its user and its allies
+too, gets a count of 4, "All Pokémon that hear the song will faint in
+three turns!" once. At each end of turn, "{pokemon}'s perish count fell
+to {count}!", 3, 2, 1, then 0, and it faints: nothing keeps it off
+(Sturdy, a Focus Sash). A foe behind a doll hears it; one with Soundproof
+not (its banner, "It doesn't affect…"), but a user with Soundproof does.
+Gone when its holder leaves; passed by Baton Pass with its count left
+(MOV-172), even to one with Soundproof.
+
+- **Given** the player's Pokémon, faster, **when** it uses Perish Song,
+  **then** its words once after "used", then both counts 3 at that turn's
+  end, 2, 1, then 0, and both faint, each count before its HP.
+- **Given** a double, **then** its user, its ally and both foes are
+  counted.
+- **Given** a foe with Soundproof, **then** its banner, "It doesn't
+  affect…", no count for it; a user with Soundproof is counted.
+- **Given** a foe behind a doll, **then** it is counted.
+- **Given** a holder with Sturdy and a Focus Sash at full HP, **when** its
+  count falls to 0, **then** it faints.
+- **Given** the player's Pokémon counted, **when** it is switched out,
+  **then** neither it nor the one coming has a count.
+- **Given** both last Pokémon at 0, the player's faster, **then** the
+  player's faints first and the battle is lost.
+
+Tests: `tests/battle/perish_song_test.gd::test_every_pokemon_counts_3_2_1_0_then_faints`,
+`tests/battle/perish_song_test.gd::test_in_a_double_its_user_its_ally_and_both_foes_hear_it`,
+`tests/battle/perish_song_test.gd::test_a_soundproof_foe_is_spared_a_soundproof_user_not`,
+`tests/battle/perish_song_test.gd::test_a_foe_behind_a_doll_hears_it`,
+`tests/battle/perish_song_test.gd::test_nothing_keeps_the_faint_off`,
+`tests/battle/perish_song_test.gd::test_a_switch_takes_it_away`,
+`tests/battle/perish_song_test.gd::test_baton_pass_passes_its_count_even_to_a_soundproof_one`,
+`tests/battle/perish_song_test.gd::test_last_against_last_the_player_s_faints_first_and_loses`
+
+### MOV-186 Perish Song fails if one that would hear it has a count already
+
+As the reference: its user or any Pokémon it would reach counted
+already, "But it failed!", no new count, the old kept.
+
+- **Given** the player's Pokémon counted by its own Perish Song, **when**
+  it uses it again, **then** "But it failed!", its count the same.
+- **Given** only the foe counted, **when** the player's Pokémon uses it,
+  **then** "But it failed!", no count for the user.
+
+Tests: `tests/battle/perish_song_test.gd::test_it_fails_if_its_user_or_another_has_a_count`
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and
@@ -1925,9 +1972,9 @@ chooses, a trainer's draws), and the one coming in takes, after its
 each effect that passes (`on_baton_pass()`): Leech Seed (the same seeder,
 the same place drained to), a new doll of a quarter of its own max HP,
 Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
-Mean Look's hold, Aqua Ring. Others (Heal Block, Taunt…) stay behind; one ended but
-not yet taken away passes not. A switch of the player's own passes
-nothing.
+Mean Look's hold, Aqua Ring, Perish Song's count left (MOV-185). Others
+(Heal Block, Taunt…) stay behind; one ended but not yet taken away
+passes not. A switch of the player's own passes nothing.
 
 - **Given** the player's Pokémon at +2 Attack, confused, **when** it uses
   Baton Pass and the second is chosen, **then** the second has +2 Attack
@@ -1946,7 +1993,8 @@ Tests: `tests/battle/baton_pass_test.gd::test_the_one_coming_takes_its_stages_an
 `tests/battle/baton_pass_test.gd::test_gastro_acid_s_suppression_passes_on`,
 `tests/battle/baton_pass_test.gd::test_a_trainer_s_baton_pass_draws_who_comes_at_once`,
 `tests/battle/baton_pass_test.gd::test_an_effect_ended_but_not_yet_taken_away_passes_not`,
-`tests/battle/baton_pass_test.gd::test_a_switch_of_its_own_passes_nothing`
+`tests/battle/baton_pass_test.gd::test_a_switch_of_its_own_passes_nothing`,
+`tests/battle/perish_song_test.gd::test_baton_pass_passes_its_count_even_to_a_soundproof_one`
 
 ### MOV-173 Baton Pass fails with no one to come
 
