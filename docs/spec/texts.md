@@ -547,6 +547,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.save.file_choice` | File {slot}: {place}, {time} | — |
 | `wg.save.new_file_choice` | File {slot}: new | — |
 | `wg.save.key_save` | SAVE | `100014:4` |
+| `wg.save.line_question` | Would you like to save the game? | — (Studio's save screen, on its bottom line) |
+| `wg.save.line_overwrite` | Write over this save? | — (Studio's save screen, on its bottom line) |
 
 **Quests**
 

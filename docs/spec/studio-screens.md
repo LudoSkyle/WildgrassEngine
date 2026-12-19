@@ -841,21 +841,43 @@ one.
 
 Tests: `tests/studio/save_look_test.gd::test_a_card_draws_from_an_old_summary_a_lost_species_and_a_lost_sheet`
 
-### SSC-070 Saving writes the middle file asking nothing; cancel writes none
+### SSC-070 Saving asks on the bottom line, Yes and No in button windows, then says the game saved
 
-When any file may be written, saving moves along them.
+Confirm on a card asks "Would you like to save the game?"
+(`wg.save.line_question`) on the frame's bottom line (`team/win_txt`),
+over the keys, Yes and No in
+`team/select_button` windows against x 318, their bottom at y 215, as
+the bag and the party ask; then, for a file holding a game, "Write over
+this save?" (`wg.save.line_overwrite`), short enough for the line in each
+language, as the engine's question is not. No, or cancel, writes none and closes. Written, the bottom
+line says "The game was saved." for 1 s and the screen closes; a game
+that cannot be written says so until confirm or cancel. The engine's
+switches choose each step (`ask_to_save`, `ask_to_overwrite`,
+`say_saved`, SAV-039). When any file may be written, saving moves along
+them; a free file is not asked about writing over.
 
-- **Given** saving, **when** the screen opens, **then** "SAVE", the time as
-  written, right does not move; accept writes.
-- **Given** saving anywhere, **then** right shows "New game" and accept
-  writes slot 2.
+- **Given** saving game 1, **when** the screen opens, **then** "SAVE", the
+  time as written, right does not move; accept asks on the bottom line,
+  the keys hidden, the answers' windows ending at (318, 215).
+- **Given** the question, **when** Yes, **then** "Write over this save?";
+  Yes again writes, "The game was saved." shows, and after 1 s the screen
+  closes.
+- **Given** either question, **when** No, **then** nothing is written and
+  the screen closes; cancel on the cards writes none.
+- **Given** a game that cannot be written, **then** the bottom line says
+  so until a key.
+- **Given** saving anywhere, **then** right shows "New game", accept and
+  Yes write slot 2 with no second question.
 
-Tests: `tests/studio/save_look_test.gd::test_save_writes_the_middle_file_asking_nothing_cancel_writes_none`,
+Tests: `tests/studio/save_look_test.gd::test_save_asks_on_the_bottom_line_then_writes_the_middle_file_and_says_so`,
+`tests/studio/save_look_test.gd::test_no_to_either_question_or_cancel_on_the_cards_writes_none`,
+`tests/studio/save_look_test.gd::test_a_game_that_cannot_be_written_says_so_until_a_key`,
 `tests/studio/save_look_test.gd::test_save_moves_along_the_files_when_any_may_be_written`,
 `tests/studio/save_look_test.gd::test_save_starts_on_the_game_s_file_keys_waiting_while_the_cards_slide`
 
-Why: as the reference, and Ludovic's to say otherwise: saving asks
-nothing and writes over a game without a question.
+Why: the reference writes at once, asking nothing; the owner chose to
+ask first, as the engine's own save screen does, in the frame's way of
+asking.
 
 ### SSC-071 A card's colours, its party's icons and the hours played
 
