@@ -752,7 +752,7 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	):
 		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
 	var event := WgBattleEvent.of(&"send_out", battler)
-	event.values = {"position": position}
+	event.values = {"position": position, "hp": battler.hp}
 	events.append(event)
 	_meet()
 

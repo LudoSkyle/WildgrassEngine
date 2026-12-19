@@ -4,6 +4,7 @@
 ## takes the screen.
 extends RefCounted
 
+const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 
 
@@ -114,6 +115,10 @@ static func swap(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		to = _ScreenPlaces.slot(screen, battler.side, battler.position)
 	if from < 0 or to == from:
 		return
+	# Each at the HP its bar showed, not as it is once the turn is over.
+	var hps := {battler: _ScreenBars.hp_shown(screen, battler)}
+	if other != null:
+		hps[other] = _ScreenBars.hp_shown(screen, other)
 	screen._shown[from] = other
 	screen._shown[to] = battler
 	for slot: int in [from, to]:
@@ -125,6 +130,6 @@ static func swap(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		screen._set_picture(slot, screen._textures.get(shown) if shown != null else null)
 		var bar := screen._bar(slot)
 		if bar != null and shown != null and shown.is_alive():
-			bar.show_battler(shown)
+			bar.show_battler(shown, hps[shown])
 		elif bar != null:
 			bar.shown = false

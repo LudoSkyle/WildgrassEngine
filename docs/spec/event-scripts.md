@@ -906,8 +906,12 @@ Tests: `tests/studio/script_context_party_test.gd::test_an_item_picked_up_is_in_
 
 ### SCR-054 Studio's `give_item` keeps its event, with a key item's and a TM's own words
 
+A TM's name ends with its move ("HM03 Surf", as the bag shows it); its
+message says the name without the move, then the move: "Lyra obtained HM03
+Surf!", as the reference's, and `item_name` gives "HM03".
+
 - **Given** two Intriguing Stones and HM03 given, **when** they run,
-  **then** each is said with its words, and the event stays.
+  **then** each is said with its words, the move once, and the event stays.
 
 Tests: `tests/studio/script_context_party_test.gd::test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words`
 

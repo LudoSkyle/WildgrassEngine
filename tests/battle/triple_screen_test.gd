@@ -265,12 +265,20 @@ func test_a_shift_calls_both_back_then_sends_them_out_at_their_new_places() -> v
 	var battle := screen.battle
 	var plainmon: WgBattler = battle.sides[0][0]
 	var aquamon: WgBattler = battle.sides[0][1]
+	# The logic went on: both hit later in the turn.
+	var shown_hp := {}
+	for battler: WgBattler in [plainmon, aquamon]:
+		shown_hp[battler] = screen._bar(screen._shown.find(battler)).hp
+		battler.hp -= 10
 	plainmon.position = 1
 	aquamon.position = 0
 	var event := WgBattleEvent.of(&"swap", plainmon)
 	event.what = &"shift"
 	event.values = {"other": aquamon}
 	await screen._play([event])
+	# Each bar at the HP shown so far, not as it is once hit.
+	assert_int(screen._bar(2).hp).is_equal(shown_hp[plainmon])
+	assert_int(screen._bar(0).hp).is_equal(shown_hp[aquamon])
 	var heard := []
 	for sound: String in _world.fake_audio.played:
 		if sound.begins_with("play") or sound.begins_with("cry"):

@@ -66,10 +66,12 @@ var shown := false:
 		_shown_changed()
 
 
-## Shows `shown`, its HP as it is now.
-func show_battler(shown: WgBattler) -> void:
+## Shows `shown` at `at_hp` HP (none: its HP as it is now). The screen
+## plays a turn once the logic is done with it: the HP as it is now may be
+## the HP once hit later in the turn.
+func show_battler(shown: WgBattler, at_hp := -1) -> void:
 	battler = shown
-	hp = shown.hp
+	hp = at_hp if at_hp >= 0 else shown.hp
 	level = shown.level
 	experience = shown.pokemon.experience
 	refresh()
