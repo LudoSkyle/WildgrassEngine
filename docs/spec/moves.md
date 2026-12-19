@@ -153,6 +153,28 @@ Tests: `tests/battle/procedure_hits_test.gd::test_a_draining_move_gives_back_hal
 `tests/battle/procedure_hits_test.gd::test_nothing_drained_at_full_hp`,
 `tests/battle/procedure_damage_test.gd::test_healing_a_full_battler_gives_nothing`
 
+### MOV-200 Dream Eater drains only a target asleep; one awake is not affected
+
+As the reference: a drain as Giga Drain's, but a target that does not
+act asleep is not affected, said as a type's immunity ("It doesn't
+affect…"), nothing drained. Its type's immunity still counts on a
+target asleep. Heal Block refuses it, as any drain.
+
+- **Given** a foe asleep, **when** Dream Eater hits, **then** its user
+  gets back half the damage, "had its energy drained!".
+- **Given** a foe awake, **when** Dream Eater is used, **then** "It
+  doesn't affect…", no damage, nothing drained.
+- **Given** a foe asleep whose type keeps the move off, **when** it is
+  used, **then** "It doesn't affect…", no damage.
+- **Given** its user under Heal Block, **when** the moves are offered,
+  **then** Dream Eater is not one of them.
+
+Tests: `tests/battle/dream_eater_test.gd::test_it_drains_half_the_damage_of_a_sleeping_target`,
+`tests/battle/dream_eater_test.gd::test_it_doesn_t_affect_a_target_awake`,
+`tests/battle/dream_eater_test.gd::test_a_sleeping_target_its_type_keeps_off_is_not_affected`,
+`tests/battle/dream_eater_test.gd::test_heal_block_refuses_it`,
+`tests/battle/dream_eater_test.gd::test_acts_asleep_is_true_of_a_sleeping_pokemon_only`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
@@ -410,12 +432,16 @@ Tests: `tests/battle/procedure_turns_test.gd::test_a_recharging_move_costs_the_n
 ### MOV-030 A rampage lasts 2 or 3 turns drawn, then confuses its user
 
 Stopped before its last turn, no confusion; at its last, confused; one
-already confused is left as it is.
+already confused is left as it is. Thrash and Petal Dance are Outrage,
+as the reference's: one procedure for the three.
 
 - **Given** Outrage for three turns, **when** they are played, **then**
   three blows, one PP, then its user is confused.
+- **Given** Thrash for two turns, **when** they are played, **then** two
+  blows, one PP, then its user is confused.
 
 Tests: `tests/battle/procedure_turns_test.gd::test_a_rampage_lasts_its_turns_then_confuses`,
+`tests/battle/procedure_turns_test.gd::test_thrash_rampages_as_outrage`,
 `tests/battle/procedure_turns_test.gd::test_a_rampage_drawn_short_confuses_at_once`,
 `tests/battle/procedure_turns_test.gd::test_a_rampage_s_turns_are_drawn`,
 `tests/battle/procedure_turns_test.gd::test_a_rampage_leaves_one_already_confused_as_it_is`,

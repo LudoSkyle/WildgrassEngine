@@ -158,6 +158,20 @@ func test_a_rampage_lasts_its_turns_then_confuses() -> void:
 	assert_bool(battle.has_chosen()).is_false()
 
 
+func test_thrash_rampages_as_outrage() -> void:
+	var battle := _plain([&"thrash"])
+	battle.config.rampage_turns.assign([2])
+	var foe: WgBattler = battle.sides[1][0]
+	var first := _turn(battle)
+	assert_int(_lost(first, foe).size()).is_equal(1)
+	assert_bool(battle.has_chosen()).is_true()
+	var second := battle.play_turn()
+	assert_int(_lost(second, foe).size()).is_equal(1)
+	assert_array(World.keys(second)).contains(["wg.battle.confused"])
+	assert_int(battle.sides[0][0].moves[0].pp).is_equal(9)
+	assert_bool(battle.has_chosen()).is_false()
+
+
 func test_a_rampage_drawn_short_confuses_at_once() -> void:
 	var battle := _plain([&"outrage"])
 	battle.config.rampage_turns.assign([1])

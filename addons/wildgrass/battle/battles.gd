@@ -19,6 +19,7 @@ const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
+const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
 const _Thunder := preload("res://addons/wildgrass/battle/procedures/thunder.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
@@ -48,6 +49,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"2hits": preload("res://addons/wildgrass/battle/procedures/two_hits.gd"),
 	&"recoil": preload("res://addons/wildgrass/battle/procedures/recoil.gd"),
 	&"absorb": preload("res://addons/wildgrass/battle/procedures/absorb.gd"),
+	&"dream_eater": preload("res://addons/wildgrass/battle/procedures/dream_eater.gd"),
 	&"stomp": preload("res://addons/wildgrass/battle/procedures/stomp.gd"),
 	&"a_fang": preload("res://addons/wildgrass/battle/procedures/fang.gd"),
 	&"full_crit": preload("res://addons/wildgrass/battle/procedures/full_crit.gd"),
@@ -74,7 +76,8 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"hidden_power": preload("res://addons/wildgrass/battle/procedures/hidden_power.gd"),
 	&"growth": preload("res://addons/wildgrass/battle/procedures/growth.gd"),
 	&"reload": preload("res://addons/wildgrass/battle/procedures/reload.gd"),
-	&"outrage": preload("res://addons/wildgrass/battle/procedures/outrage.gd"),
+	&"outrage": _Outrage,
+	&"thrash": _Outrage,
 	&"future_sight": preload("res://addons/wildgrass/battle/procedures/future_sight.gd"),
 	&"protect": preload("res://addons/wildgrass/battle/procedures/protect.gd"),
 	&"bind": preload("res://addons/wildgrass/battle/procedures/bind.gd"),
