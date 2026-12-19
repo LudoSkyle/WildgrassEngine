@@ -1,0 +1,610 @@
+# Moves and abilities still without effect
+
+Design 39 built the moves with a rule of their own, batch by batch. Studio's
+data still has 157 moves whose procedure the engine lacks and 102 abilities
+with no effect. Today such a move hits as `basic` when it has power and
+fails ("But it failed!") when it has none; such an ability does nothing.
+This note batches them all, each read in the reference first.
+
+The 17 Z-moves stay out (design 33, *Not here*: they do nothing in the
+reference either).
+
+## The frame
+
+- **One pull request per batch.** Each batch brings its specs, tests and
+  mutation runs, as design 39's did.
+- **Reference first.** Each item below was read in the reference. A batch
+  is built as the reference does it. The two-of-three wiki check (the main
+  games' rule, kept only when two wikis affirm it and none contradicts)
+  runs when the batch is built, not here.
+- **Visible choices.** They are listed under each batch: a place where
+  the reference has nothing, where it looks odd, or where the main games
+  are believed to differ. Unless the batch says otherwise, the build keeps
+  the reference. It departs only when two wikis confirm the main games'
+  rule and none contradicts. A departure carries its "Why: Better than the
+  reference: …" line.
+- **Reference slips.** A slip that lands on the wrong text or the wrong id
+  is fixed, with its Why line, as the standing rule says. They are listed
+  in *Slips fixed*.
+- **Procedure names.** A procedure takes Studio's battle method without
+  `s_`, one file in `battle/procedures/`, registered in `PROCEDURES`. Where
+  the reference serves two methods with one class, the engine registers
+  its existing script under the second name.
+- **Abilities.** An ability is one entry in `own_effects.gd`. Several
+  abilities that differ only by a row share a script, as `stat_boost.gd`
+  does today.
+
+## Shared tools
+
+Each tool comes with the first batch that needs it. **Later batches use
+it, and no second way is added.**
+
+| Tool | What it is | First batch | Also used by |
+|---|---|---|---|
+| `usable()` | a public check on `WgMoveProcedure`, "But it failed!" before any reach (`_may_be_used` is private and list-driven today) | 5 | 10, 13, 14, 24, 29 |
+| A sure effect | `basic.gd` reads a `sure_effect` flag in `effect_working`: no draw, as the reference's sure-effect moves (Pay Day and Thief override it one by one today) | 11 | 12, 14 |
+| The blows taken | per battler, the blows of this turn and the last: from whom, which move, its category, the HP lost, a doll's or not, written where `hurt()` lowers the HP | 4 | 14, 16 |
+| History reads | on `WgBattler`: the last use failed, the moves used since it came out, the use just before in the turn, uses in a row | 5 | 6, 18 |
+| The action queue | `_play_actions()` plays a queue that can be changed: play next, play last, add, replace | 15 | 16, 19 |
+| Stage tests and writes | a silent "could this stage change?" (bounds, Contrary, Clear Body, Mist, the doll), and a direct write for swaps, copies and inversions that says its `stat` events | 23 | 24, 29, 36, 39, 40 |
+| Allies' abilities | `each_effects()` adds the allies' ability effects that reach allies (the reference's `affect_allies`); Sweet Veil and Aroma Veil move to it | 31 | 32, 36, 40, 41 |
+| The item used up | the last item its holder used up or ate, kept apart from an item given or taken | 13 | 41 |
+| The battle's place | a setup field drawn from the map's tags, the terrain first | 12 | 17, 21 |
+| Calling another move | one helper: no PP, unstoppable, its replacement line (18:126 "Waggling a finger let it use {move}!"…), a random target when none; one exclusion table per caller in `battle_config.gd`, as `copycat_excluded` | 15 | 17 |
+| Setting types | a setter on `WgBattler` that clears the added type and keeps Transform's `_own_types` right; a "types can't change" gate reading Multitype and RKS System (batch 8) | 10 | 21, 27 |
+| Changing an ability | `change_ability()` with `UNCHANGEABLE` and one list of abilities a receiver can't copy, the reference's own (Trace's `UNCOPIABLE` can't serve); its banner and words | 22 | 40 |
+| Toggling a field or side effect | find it, refuse or end it, or add it with its turns | 25 | 26 |
+| The weather felt | a hook told when the weather starts, ends, is cleared or is masked (Air Lock), and a "counts as sun / as rain" reader for every reader of the weather | 30 | 40 |
+| Acting asleep | one test beside `SLEEPING_MOVES`: asleep, and Comatose once batch 10 is in | 1 | 10, 17, 28, 29 |
+| Changing form | banner, `change_form()`, its `form` event and words; `schooling.gd` made the base of the forms by HP | 8 | 9, 40 |
+| A terrain's start | in `effects/terrain.gd`, as the weather's `start()`, shared with `procedures/terrain.gd` | 34 | — |
+| Reflecting a move | a target/user remap in `use_move()` before the procedure | 20 | 38 |
+
+## Slips fixed
+
+- Fairy Aura says 19:1205, the wild foe's line, of its own holder. The
+  base is 19:1204 "{pokemon} is radiating a fairy aura!" (batch 31).
+- Big Pecks says 19:201, Attack's line. Defense's is 19:204 "{pokemon}'s
+  Defense was not lowered!" (batch 36).
+- Shields Down says 18:290 and 18:291, which do not exist. Its words are
+  60:360 "Shields Down deactivated!" and 60:361 "Shields Down activated!"
+  (batch 40).
+- Assist's and Metronome's exclusion lists spell `destiny_bound`, so they
+  can call Destiny Bond. The engine's lists spell `destiny_bond`, as
+  Copycat's does (batch 17).
+- Silvally's held memories list `electry_memory`. Studio's item is
+  `electric_memory`, so the Electric Memory can be taken today:
+  `held_by_species` in `battle_config.gd` copied the slip (batch 8).
+
+## The moves
+
+### Batch 1: Thrash, Dream Eater
+
+Both reuse a built script. Thrash is the reference's Outrage class:
+`outrage.gd` registered as `thrash`. Dream Eater is Absorb's class with a
+sleep gate: it fails ("It doesn't affect…") unless its target acts asleep.
+Acting asleep comes with this batch.
+
+Visible choices: none beyond the reference.
+
+### Batch 2: Facade, Brine, Venoshock, Hex, Smelling Salts, Wake-Up Slap
+
+Power ×2 on a test of the target or the user: Facade (burnt, poisoned,
+paralysed; its burn halving already skipped), Brine (target at half HP or
+less), Venoshock (target poisoned), Hex (target with a status), Smelling
+Salts (paralysed, then cured) and Wake-Up Slap (asleep, then woken).
+Hooks: `power_of()` as `stomp.gd`, `deal_effect` and `cure()`.
+
+Visible choices:
+- Venoshock and Hex: the reference doubles the damage, the main games the
+  power; the rounding differs by a point.
+- Hex on a Comatose target with a status counts both in the reference (×4).
+- Smelling Salts and Wake-Up Slap through a doll: the reference doubles
+  and cures behind it; the main games neither.
+- Wake-Up Slap on Comatose: the reference says "woke up!" though nothing
+  changes; the main games double it, silent.
+
+### Batch 3: Electro Ball, Gyro Ball, Return, Frustration, Acrobatics
+
+Power from a stat, the friendship or the held item: Electro Ball (by the
+Speed ratio), Gyro Ball (the target's Speed over the user's), Return and
+Frustration (the friendship), Acrobatics (doubled with no item).
+
+Visible choices:
+- Electro Ball: the reference's thresholds are strict, so exactly 4× the
+  Speed gives 120, not 150 (and each step one band lower).
+- Gyro Ball: the reference has no cap at 150 and gives 0 to a slower
+  target; the main games give 25 × the ratio + 1, at most 150.
+- Return and Frustration: the reference doesn't round the power down, and
+  Frustration at full friendship has 0 power; the main games round down,
+  at least 1.
+
+### Batch 4: Assurance, Avalanche, Revenge, Payback, Retaliate
+
+Power ×2 from who hurt whom this turn, or who fainted last turn. The
+shared tool *the blows taken* comes with this batch.
+
+Visible choices:
+- Payback: the reference doubles when anyone hurt the user before it this
+  turn; the main games when the target moved first, damage or not.
+- Retaliate: the reference reads the player's side for both sides (a foe's
+  Retaliate doubles when the player's Pokémon fainted); the main games read
+  the user's own side.
+
+### Batch 5: Stomping Tantrum, Last Resort, Fusion Flare, Fusion Bolt
+
+Each reads the move history. Last Resort fails unless every other move of
+the user was used; the two Fusions double after the other one; Stomping
+Tantrum doubles after its user's last move failed. `usable()` and the
+history reads come with this batch.
+
+Visible choices:
+- The reference keeps a Pokémon's history across a switch: Last Resort and
+  Stomping Tantrum count uses before it left; the main games start again.
+- Stomping Tantrum: the main games don't double after a turn the user
+  could not move (asleep, flinched); the reference does.
+- Fusion Flare and Fusion Bolt: the reference reads the partner's last
+  success on any turn; the main games, the use just before in the turn.
+
+### Batch 6: Fury Cutter, Echoed Voice, Rage
+
+Power or a stage from uses in a row: Fury Cutter doubles to 160, Echoed
+Voice grows on a field count, Rage raises Attack while it is hit.
+
+Visible choices:
+- Rage: a missed Rage keeps it raging in the reference; the main games end
+  it once another move is chosen.
+- Echoed Voice: a failed use may not count in the main games.
+
+### Batch 7: Psywave, Endeavor, Final Gambit, Trump Card, Magnitude, Triple Kick, Present
+
+Damage set by the move, or power known only during the use: Psywave (0.5
+to 1.5 × the level), Endeavor (the target down to the user's HP), Final
+Gambit (the user's HP, then it faints), Trump Card (by the PP left),
+Magnitude (4 to 10, drawn), Triple Kick (10, 20, 30, each with its own
+accuracy), Present (40, 80, 120 or a heal). Magnitude joins Earthquake in
+`out_of_reach_doubled["dig"]`.
+
+Visible choices:
+- Final Gambit: the reference faints its user before the hit; the main
+  games hit first.
+- Endeavor goes past a doll in the reference; the main games stop at it.
+- Magnitude: the reference draws once and gives the second target of a
+  spread use 70; the engine draws once a use for all.
+- Triple Kick: the reference says the effectiveness after the third kick
+  only.
+
+### Batch 8: Judgment, Multi-Attack, Revelation Dance, Natural Gift, Techno Blast, Multitype, RKS System
+
+The type from the held item or the user: plates, memories, drives, the
+user's first type, a berry's type and power. Multitype and RKS System give
+the form of the held plate or memory at the battle's start, and keep the
+types from changing. Hooks: the played move's copy (Weather Ball's
+`type_kept`), item-to-type tables imported from Studio's items. Changing
+form comes with this batch.
+
+Visible choices:
+- The reference reads the item held, so Klutz, Embargo and Magic Room
+  don't stop Judgment, Multi-Attack or Natural Gift; the main games are
+  believed to.
+- Multi-Attack: 90 power in Studio, 120 in the main games since Gen 8.
+- Techno Blast: the reference refuses it to all but Genesect (as Dark Void);
+  the main games let a Sketch or Mimic user use it as Normal.
+
+### Batch 9: Foul Play, Photon Geyser, Flying Press, Fell Stinger, Flame Burst, Relic Song, Tri Attack
+
+Inputs to the damage, and extras after the hit: Foul Play uses the
+target's Attack, Photon Geyser the higher of the user's two attacks and
+goes past abilities, Flying Press adds Flying's factor, Fell Stinger
+raises Attack by 3 on a knock-out, Flame Burst hurts the target's allies
+by 1/16, Relic Song turns Meloetta's form.
+
+Visible choices:
+- Foul Play on a critical hit: the reference drops the target's raised
+  Attack too; the main games keep it.
+- Relic Song: the reference never turns Pirouette back to Aria.
+- Tri Attack: Studio's data gives it no status, so the reference's branch
+  never acts; the main games give a 20 % chance of paralysis, burn or
+  freeze. Proposal: the correction table, as Ice Hammer's.
+
+### Batch 10: Snore, Sucker Punch, Synchronoise, Fake Out, Burn Up, Comatose
+
+"But it failed!" gates before the move: Snore (awake), Sucker Punch (the
+target uses no damaging move), Synchronoise (no shared type), Fake Out
+(not its first turn), Burn Up (not Fire; then its Fire type lost; setting
+types comes with this batch). Comatose makes its holder act asleep for
+every reader and keeps the statuses off.
+
+Visible choices:
+- Sucker Punch: the main games also fail when the target already moved;
+  the reference doesn't.
+- Synchronoise: the reference lets a single-type user share a type with
+  any single-type target.
+- Comatose's 59:1906 "{pokemon} is drowsing!" as it comes in is unused by
+  the reference; the main games say it.
+
+### Batch 11: Feint, Hyperspace Hole, Throat Chop, Core Enforcer, Spectral Thief, Knock Off, Incinerate
+
+The sure effect comes with this batch. Feint lifts Protect and its kind,
+19:526 "{pokemon} fell for the feint!". Throat Chop keeps sound moves off
+for two turns. Core Enforcer suppresses an ability, as Gastro Acid, on a
+target that moved. Spectral Thief steals the raised stages. Knock Off
+takes the item (×1.5); Incinerate burns a berry.
+
+Visible choices:
+- Hyperspace Hole has no class in the reference: it hits as `basic`. The
+  main games lift Protect as Feint does. Proposal: Feint's procedure.
+- Core Enforcer suppresses even Multitype or Schooling in the reference;
+  the engine's suppression already keeps those (Gastro Acid's
+  `UNCHANGEABLE`).
+- Spectral Thief: the reference overwrites a higher stage of the user and
+  says nothing; the main games add the stolen stages, said.
+- Knock Off's ×1.5 against Sticky Hold or a doll: the reference refuses
+  it; the main games keep it.
+- Incinerate: the reference's burnt berry works again after a switch.
+
+### Batch 12: Pollen Puff, Sparkling Aria, Plasma Fists, Secret Power
+
+A sure effect that depends on the target or the place: Pollen Puff heals
+an ally by half instead of hurting it, Sparkling Aria cures the burns of
+those it hits, Plasma Fists turns Normal moves Electric for the turn,
+Secret Power adds the battle's place's effect. The battle's place comes
+with this batch.
+
+Visible choices:
+- Pollen Puff on an ally: the reference still runs the blow (a critical
+  hit can be said); the main games heal only, failing at full HP.
+- Sparkling Aria: Sheer Force and Shield Dust keep the cure off in the
+  main games.
+
+### Batch 13: Fling, Bestow, Recycle, Belch
+
+Held-item moves; the item used up comes with this batch. Fling throws the
+item for its power and effect; Bestow gives it; Recycle brings back the
+last one used up; Belch fails ("But it failed!") until its user has eaten
+a berry.
+
+Visible choices:
+- Fling: the reference reads the item held, so Klutz and Embargo don't
+  stop it (as Natural Gift, batch 8).
+- Recycle: an item given by Bestow counts as used up in the reference, so
+  it can be brought back.
+- Recycle's line "found one {item}!" is the main games'; the reference's
+  is to be read.
+- Belch: any berry lost counts in the reference; only one eaten in the
+  main games.
+
+### Batch 14: Rollout, Ice Ball, Uproar, Bide
+
+Forced uses in a row: Rollout and Ice Ball double five times (Defense Curl
+doubles them), Uproar keeps everyone awake three turns, Bide stores two
+turns' damage and returns it doubled. Hooks: `forced_move.gd` and
+`outrage.gd`'s ending; Uproar's sleep prevention.
+
+Visible choices:
+- Bide: typeless in the reference, so it hits a Ghost; the main games keep
+  it Normal for immunity.
+- Uproar: the reference keeps everyone awake after an Uproar stopped
+  early, and says "calmed down." on any failure.
+
+### Batch 15: Pursuit, Round, After You, Quash, Instruct
+
+The action queue comes with this batch. Pursuit hits a Pokémon leaving
+first, doubled. Round pulls its allies' Rounds forward, doubled. After You
+moves its target next, Quash last; Instruct has its target use its last
+move again, through the calling helper, which comes with this batch.
+
+Visible choices:
+- After You and Quash on a target that is not using a move: the reference
+  succeeds silently; the main games fail.
+
+### Batch 16: Counter, Mirror Coat, Metal Burst, Destiny Bond, Focus Punch, Beak Blast, Shell Trap
+
+Answers to the blows taken. Counter returns a physical blow doubled,
+Mirror Coat a special one, Metal Burst any blow ×1.5; Destiny Bond takes
+the one that knocks its user out. Focus Punch, Beak Blast and Shell Trap
+set up before the turn's moves (a phase added after the order is drawn),
+then fail if hit (Focus Punch), burn a contact attacker (Beak Blast) or
+answer a physical blow (Shell Trap).
+
+Visible choices:
+- A blow on the user's doll counts in the reference; not in the main
+  games.
+- Focus Punch's 19:366 "{pokemon} lost its focus and couldn't move!" is
+  unused by the reference; the main games say it, with no "used".
+
+### Batch 17: Assist, Metronome, Sleep Talk, Nature Power, Me First
+
+Moves that call another, with the calling helper and its tables. Nature
+Power calls by the battle's place.
+
+Visible choices:
+- Me First copies a status move in the reference; the main games fail.
+- Metronome draws from every move of Studio's data in the reference,
+  unfinished ones included.
+- Nature Power's table differs by generation; the reference's is kept.
+
+### Batch 18: Mimic, Sketch, Spite, Grudge
+
+A slot of a move last used changed or drained: Mimic (until it leaves, as
+Transform's own moves), Sketch (for good), Spite (4 PP), Grudge (all PP of
+the move that knocks its user out).
+
+Visible choices:
+- Sketch has no exclusion list in the reference (it can sketch Struggle)
+  and doesn't refuse a move already known; the main games refuse both.
+- Mimic's PP: the reference's count against the main games' full PP.
+- Spite on a move called by another: the reference cuts the first slot's
+  PP.
+
+### Batch 19: Encore, Torment, Imprison
+
+Refusals on a mental effect, as `disable.gd`. Imprison asks the
+prevention of the foes' effects too.
+
+Visible choices:
+- Encore ends early when its holder is asleep, frozen or flinched in the
+  reference; not in the main games.
+- Torment on a Pokémon already tormented: "But it failed!" in the main
+  games.
+
+### Batch 20: Snatch, Magic Coat
+
+Priority moves for the turn that steal or reflect a move flagged so.
+Reflecting a move comes with this batch.
+
+Visible choices:
+- Magic Coat reflects silently in the reference; 19:764 "{pokemon}
+  bounced the {move} back!" is unused. The main games say it.
+- A Mold Breaker user goes past Magic Coat in the reference; not in the
+  main games.
+- Snatch steals an ally's move too in the reference.
+
+### Batch 21: Camouflage, Soak, Conversion, Conversion 2, Reflect Type
+
+Types set outright, the added type cleared, 19:899 "{pokemon} transformed
+into the {type} type!", through the type setter. Camouflage reads the
+battle's place.
+
+Visible choices:
+- Each fails in the main games when the result changes nothing (already
+  that type); the reference varies.
+- Reflect Type tests Arceus and Silvally on its target, with no words.
+
+### Batch 22: Entrainment, Role Play, Skill Swap, Simple Beam, Worry Seed, Power of Alchemy, Receiver
+
+An ability given, copied or swapped, with changing an ability and its
+list. Power of Alchemy and Receiver take a fainted ally's.
+
+Visible choices:
+- A suppressed receiver stays suppressed in the reference; the main games
+  lift Gastro Acid with the change.
+- Role Play's and Skill Swap's words: the main games name both
+  abilities; the reference's are to be read.
+
+### Batch 23: Guard Split, Power Split, Speed Swap, Power Trick, Guard Swap, Power Swap, Heart Swap, Psych Up, Topsy-Turvy
+
+Stats averaged or swapped until the Pokémon leaves (a setter on its raw
+stats, taken again on leaving), and stages swapped, copied or inverted
+(the stage writes come with this batch).
+
+Visible choices:
+- Speed Swap says nothing in the reference; the main games say it.
+- Psych Up's copied Focus Energy stays the target's in the reference.
+
+### Batch 24: Charge, Focus Energy, Minimize, Autotomize, Acupressure, Belly Drum, Captivate, Toxic Thread
+
+Effects on the user after its stage (Focus Energy's effect and Minimize's
+mark exist already, nothing gives them yet; Autotomize lightens by 100 kg),
+and stage moves with their own check: Acupressure (a random stat that can
+rise), Belly Drum (half HP), Captivate (opposite gender), Toxic Thread.
+
+Visible choices:
+- Belly Drum: the reference raises the stage before the HP is lost and
+  then says "won't go higher"; the main games lose the HP first, then say
+  "maximized".
+- Captivate from a genderless user works in the reference; it fails in the
+  main games.
+- Charge: the reference keeps it past the first Electric move.
+
+### Batch 25: Gravity, Trick Room, Wonder Room, Ion Deluge
+
+Field effects with turns, refused or ended when on already (toggling
+comes with this batch). Gravity grounds, raises accuracy and refuses the
+flagged moves; the engine already reads its grounding. Trick Room reverses
+the order; Wonder Room swaps the defences; Ion Deluge turns Normal moves
+Electric.
+
+Visible choices:
+- Wonder Room in the reference swaps those on the field as it comes; one
+  coming in later isn't swapped. The main games swap whoever is there.
+
+### Batch 26: Tailwind, Lucky Chant, Mist, Crafty Shield
+
+Side guards: Speed ×2 four turns, no critical hit five turns, no stat
+drop five turns (Mist's side effect exists already, from Guard Spec.),
+status moves blocked for the turn.
+
+Visible choices:
+- Crafty Shield lasts until its holder leaves in the reference; one turn
+  in the main games.
+- Lucky Chant already on: refused with no words in the reference; "But
+  it failed!" in the main games.
+
+### Batch 27: Healing Wish, Lunar Dance, Wish, Roost, Shore Up, Floral Healing, Purify
+
+Heals that land later on a place (the next one in, the end of the next
+turn), and heals with their own share: Roost (Flying lost for the turn),
+Shore Up (more in a sandstorm), Floral Healing (more on Grassy Terrain),
+Purify (cures, then heals).
+
+Visible choices:
+- Healing Wish and Lunar Dance wait for a hurt Pokémon from Gen 8 on; the
+  reference heals the next one in, whatever it is.
+- Roost's types back undo any other type change of that turn in the
+  reference.
+- Shore Up is aimed at a neighbour in Studio's data; the main games aim it
+  at the user. Proposal: Studio's correction table, as Celebrate's.
+
+### Batch 28: Stockpile, Spit Up, Swallow, Ingrain, Nightmare, Telekinesis, Miracle Eye, Electrify, Powder
+
+One count for Stockpile, Spit Up and Swallow; battler effects for the
+rest (Aqua Ring's and Magnet Rise's patterns, Foresight's for Miracle
+Eye).
+
+Visible choices:
+- Electrify's effect shares Soak's name in the reference, so a soaked
+  target can't be electrified. The engine names them apart.
+- Powder in heavy rain or against Magic Guard: the main games spare the
+  user; the reference doesn't.
+
+### Batch 29: Pain Split, Psycho Shift, Teleport, Beat Up, Memento, Parting Shot, Strength Sap, Gear Up, Magnetic Flux, Flower Shield, Rototiller, Venom Drench
+
+HP or a status moved between user and target; Teleport (a wild battle
+fled, a switch else); Beat Up (one hit per able party member); a drop,
+then the user faints, leaves or drains; stage changes on the Pokémon
+passing a test, failing when none does. This batch may split in two at
+build.
+
+Visible choices:
+- Pain Split treats a doll's HP as the target's in the reference.
+- Rototiller raises nothing: Studio's data has no stage. The main games
+  raise Attack and Sp. Atk of grounded Grass types. Proposal: the
+  correction table.
+- Flower Shield, Gear Up and Magnetic Flux never fail in the reference.
+- Teleport's priority: 0 in Studio, -6 in the main games since Gen 8.
+- Beat Up: the battle stat in the reference, the species' base Attack in
+  the main games.
+
+## The abilities
+
+### Batch 30: Desolate Land, Primordial Sea, Delta Stream
+
+Endless weathers: other weathers refused, Water or Fire moves evaporating,
+Flying's weaknesses kept off, gone as their holder leaves. The weather
+felt comes with this batch.
+
+Visible choices: none beyond the reference.
+
+### Batch 31: Dark Aura, Fairy Aura, Aura Break, Victory Star
+
+Abilities that reach every Pokémon or the holder's allies. Allies'
+abilities come with this batch.
+
+Visible choices:
+- Two holders' auras multiply twice in the reference; once in the main
+  games. The reference also reads a holder on the bench.
+
+### Batch 32: Battery, Friend Guard, Flower Veil, Queenly Majesty, Dazzling
+
+Abilities that guard or power the allies.
+
+Visible choices:
+- Friend Guard guards its holder too in the reference; only its allies in
+  the main games.
+- Queenly Majesty and Dazzling guard the holder only in the reference; its
+  partner too in the main games.
+
+### Batch 33: Aerilate, Galvanize, Pixilate, Refrigerate, Normalize
+
+A Normal move's type turned (all moves to Normal for Normalize), its power
+×1.3 in the reference.
+
+Visible choices:
+- ×1.3 in the reference, ×1.2 in the main games since Gen 7.
+- The reference boosts a move that kept its type (Weather Ball, Hidden
+  Power, Judgment).
+
+### Batch 34: Electric Surge, Grassy Surge, Misty Surge, Psychic Surge, Slush Rush, Surge Surfer, Quick Feet
+
+A terrain on coming in (a terrain's start comes with this batch), and
+Speed ×2 in hail or on Electric Terrain, ×1.5 with a status.
+
+Visible choices: none beyond the reference.
+
+### Batch 35: Reckless, Pure Power, Fur Coat, Flare Boost, Mega Launcher, Filter, Solid Rock, Prism Armor, Neuroforce, Fluffy, Shadow Shield
+
+Rows in the factor scripts (`power_factor.gd`, `stat_boost.gd`,
+`damage_factor.gd`).
+
+Visible choices:
+- Prism Armor and Shadow Shield: a Mold Breaker ignores them in the
+  reference; not in the main games.
+- Fluffy on a contact Fire move: ×0.5 only in the reference; ×1 in the
+  main games.
+- Reckless boosts Struggle in the reference.
+
+### Batch 36: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Motor Drive, Lightning Rod, Cute Charm, Magnet Pull
+
+One row or name on a built effect: Clear Body's, Keen Eye's, Defiant's,
+the blow stages', Sap Sipper's, Poison Point's, Arena Trap's.
+
+Visible choices:
+- Lightning Rod draws single-target Electric moves to its holder in the
+  main games; the reference's Thunder Wave still paralyses it.
+- Cute Charm's love goes past Oblivious and Aroma Veil in the reference.
+
+### Batch 37: Tangled Feet, No Guard, Unaware, Serene Grace, Super Luck, Simple, Rock Head, Light Metal, Scrappy, Wonder Guard
+
+One hook each: accuracy, stages ignored, the added effect's chance, the
+critical stage, stages doubled, no recoil, half weight, Normal and
+Fighting on Ghosts, only super effective blows.
+
+Visible choices:
+- No Guard reaches a Pokémon out of reach in the main games, not in the
+  reference.
+- Unaware: the attacker's raised Attack counts on a critical hit in the
+  reference.
+
+### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
+
+The turn's order (last, a move last), the blow count (a second blow ×0.25
+or ×0.5, five blows), the move's flow (a turn off, +3 priority to heals,
+a dance copied, a move bounced).
+
+Visible choices:
+- Parental Bond's second blow: ×0.5 in the reference, ×0.25 in the main
+  games since Gen 7.
+- Truant toggles on attempts in the reference; on turns in the main games.
+
+### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
+
+Statuses kept, cured or read, and answers to a faint by a blow.
+
+Visible choices:
+- Magic Guard keeps Aftermath, Innards Out and Bad Dreams off in the main
+  games; the reference doesn't test it.
+- Soul-Heart counts any Pokémon fainting in the main games; the reference
+  counts its own side's only.
+
+### Batch 40: Berserk, Justified, Color Change, Stench, Mummy, Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
+
+Answers to a blow, and forms by HP or by the weather, through the form
+change; `schooling.gd` becomes the base of the forms by HP.
+
+Visible choices:
+- Stench rolls a second flinch with Bite in the reference.
+- Power Construct's 59:1922 "transformed into its Complete Forme!" is
+  unused by the reference. The main games say it.
+
+### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
+
+Silent factors, presence on the field, looks that change, and held items
+given back, passed or found. This batch splits by theme at build.
+
+Visible choices:
+- Pressure costs 2 PP for any move in the reference (Swords Dance too);
+  only moves aimed at its holder in the main games.
+- Wonder Skin halves a status move's accuracy in the reference; it sets it
+  to 50 in the main games.
+- Stance Change: Studio's form 0 is Blade, so an Aegislash never set
+  enters as Blade in the reference; the main games always enter in
+  Shield.
+- Shadow Tag keeps a wild battle from being fled in the main games.
+
+## Order
+
+The batches are numbered in a suggested order: those with a shared tool
+first, then those that use it. Batches 1 and 2 need no tool. A game's
+needs may change the order, as long as a tool's first batch comes before
+the batches that use it.
