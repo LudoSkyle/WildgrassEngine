@@ -4194,6 +4194,33 @@ msgstr "The wild {pokemon}’s move was postponed!"
 msgid "wg.battle.quash.foe"
 msgstr "The opposing {pokemon}’s move was postponed!"
 
+msgid "wg.battle.dark_aura"
+msgstr "{pokemon} is radiating a dark aura!"
+
+msgid "wg.battle.dark_aura.wild"
+msgstr "The wild {pokemon} is radiating a dark aura!"
+
+msgid "wg.battle.dark_aura.foe"
+msgstr "The opposing {pokemon} is radiating a dark aura!"
+
+msgid "wg.battle.fairy_aura"
+msgstr "{pokemon} is radiating a fairy aura!"
+
+msgid "wg.battle.fairy_aura.wild"
+msgstr "The wild {pokemon} is radiating a fairy aura!"
+
+msgid "wg.battle.fairy_aura.foe"
+msgstr "The opposing {pokemon} is radiating a fairy aura!"
+
+msgid "wg.battle.aura_break"
+msgstr "{pokemon} reversed all other Pokémon’s auras!"
+
+msgid "wg.battle.aura_break.wild"
+msgstr "The wild {pokemon} reversed all other Pokémon’s auras!"
+
+msgid "wg.battle.aura_break.foe"
+msgstr "The opposing {pokemon} reversed all other Pokémon’s auras!"
+
 msgid "wg.battle.focus_punch.focusing"
 msgstr "{pokemon} is tightening its focus!"
 

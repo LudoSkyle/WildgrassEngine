@@ -725,6 +725,16 @@ Visible choices:
 - Two holders' auras multiply twice in the reference; once in the main
   games. The reference also reads a holder on the bench.
 
+Batch 31 is built (ABL-081 to ABL-085), as the reference throughout:
+Poképédia speaks of the Pokémon on the field and says nothing of two
+holders, Bulbapedia and the fandom are unreachable, so each aura asked
+multiplies, and Aura Break counts from the bench. Allies' abilities are
+`reaches_allies()` of `WgAbilityEffect`, read by `each_effects()` of
+`battle_field.gd` after the abilities; Sweet Veil (`status_guard.gd`) and
+Aroma Veil reach allies through it, their own loops gone. The auras are
+`abilities/aura.gd`, Victory Star `abilities/victory_star.gd`; Fairy
+Aura says 19:1204 (*Slips fixed*).
+
 ### Batch 32: Battery, Friend Guard, Flower Veil, Queenly Majesty, Dazzling
 
 Abilities that guard or power the allies.

@@ -37,6 +37,9 @@ Tests: `tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the
 
 ### ABL-004 The effects are asked in order: each battler's own, the weather, the field's, the abilities, the items
 
+Its allies' abilities that reach allies come after the abilities
+(ABL-081).
+
 The battlers by their raw Speed, its stages left out, the fastest first;
 a tie drawn, and only a tie.
 
@@ -142,6 +145,24 @@ Changed to the one it has, nothing happens.
 Tests: `tests/battle/abilities_traced_test.gd::test_change_ability_makes_a_new_one_come_in_as_on_entering`,
 `tests/battle/abilities_traced_test.gd::test_change_ability_to_the_one_it_has_does_nothing`,
 `tests/battle/abilities_traced_test.gd::test_change_ability_to_one_without_an_effect_only_sets_it`
+
+### ABL-081 A battler's effects take its allies' abilities that reach allies, after the abilities
+
+An ally on the field whose ability reaches allies (an aura, Victory
+Star, Sweet Veil, Aroma Veil) has it asked with the battler's effects,
+once, unless that ally is asked itself; an ability that does not reach
+allies, or one on the bench, is not.
+
+- **Given** a double with Victory Star beside the Pokémon and Dark Aura
+  beside the foe, **when** both's effects are asked, **then** both
+  abilities once; the bench's Fairy Aura not; an ally's Intimidate not;
+  a benched battler asked, none of its side's.
+- **Given** a triple with Victory Star in the middle, **when** the two
+  ends' effects are asked, **then** Victory Star once.
+
+Tests: `tests/battle/auras_test.gd::test_a_battler_s_effects_take_its_allies_abilities_that_reach_allies_once`,
+`tests/battle/auras_test.gd::test_in_a_triple_an_ally_of_two_asked_is_asked_once`,
+`tests/battle/auras_test.gd::test_an_ally_s_ability_that_does_not_reach_allies_is_not_asked`
 
 ## Mold Breaker
 
@@ -759,6 +780,65 @@ Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_keeps_honey_below_h
 Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_draws_nothing_holding_an_item_or_without_the_ability`,
 `tests/battle/honey_gather_test.gd::test_honey_gather_reads_the_pokemon_s_own_ability`,
 `tests/battle/honey_gather_test.gd::test_an_egg_draws_but_finds_no_honey`
+
+## Auras and Victory Star
+
+### ABL-082 Dark Aura, Fairy Aura and Aura Break show their banner and words as their Pokémon comes in
+
+- **Given** a Pokémon with Fairy Aura, **when** the battle starts,
+  **then** its banner, then "{pokemon} is radiating a fairy aura!"; a wild
+  one, the wild line.
+- **Given** Dark Aura beside the Pokémon in a double, **when** another
+  Pokémon is switched in beside it, **then** no banner nor words.
+
+Why: the reference says Fairy Aura's wild line (19:1205) of any holder;
+its line is 19:1204, as Dark Aura's is 19:1201.
+
+Tests: `tests/battle/auras_test.gd::test_each_aura_shows_its_banner_and_words_as_its_holder_comes_in`,
+`tests/battle/auras_test.gd::test_an_aura_says_nothing_as_its_partner_comes_in`
+
+### ABL-083 Each aura asked strengthens a Dark move's power by 1.33 while Dark Aura is in the battle, a Fairy move's while Fairy Aura is
+
+An aura is asked about a move of its holder, on its holder, or of or on
+their allies on the field (ABL-081). Each one asked multiplies, an aura
+of the other kind too: two holders asked, × 1.33 twice.
+
+- **Given** Dark Aura, **when** its Pokémon's Dark move, or the foe's on
+  it, is weighed, **then** its power × 1.33; Tackle, × 1.
+- **Given** Dark Aura beside the Pokémon, **when** its Dark move is
+  weighed, **then** × 1.33; two holders, × 1.33².
+
+Why: as the reference's. The main games are believed to strengthen once
+whatever the holders; Poképédia does not say, and Bulbapedia and the
+fandom are unreachable.
+
+Tests: `tests/battle/auras_test.gd::test_an_aura_strengthens_its_type_by_a_third_whoever_holds_it_on_the_field`,
+`tests/battle/auras_test.gd::test_an_ally_s_aura_strengthens_its_partner_s_move`,
+`tests/battle/auras_test.gd::test_two_holders_on_the_field_strengthen_twice_as_the_reference`
+
+### ABL-084 Aura Break anywhere in the battle turns an aura's strength to 0.75
+
+Any Pokémon of either side, on the field or on the bench, with Aura
+Break; an aura on the bench counts as in the battle, but strengthens
+only through a holder asked. Aura Break alone does nothing.
+
+- **Given** Fairy Aura and a foe's Aura Break, **when** a Fairy move is
+  weighed, **then** × 0.75; a Dark move, × 1.
+- **Given** Dark Aura on the bench only, **when** a Dark move is weighed,
+  **then** × 1; with Aura Break on the field, × 0.75.
+
+Why: as the reference's, which reads every Pokémon of the battle; the
+main games are believed to read the field only. No two wikis settle it.
+
+Tests: `tests/battle/auras_test.gd::test_aura_break_anywhere_weakens_an_aura_s_type_and_alone_does_nothing`,
+`tests/battle/auras_test.gd::test_an_aura_on_the_bench_counts_only_through_a_holder_on_the_field`
+
+### ABL-085 Victory Star makes the moves of its Pokémon and its allies 1.1 times as accurate
+
+- **Given** Victory Star beside the Pokémon, **when** it or its partner
+  aims at a foe, **then** the chance × 1.1; the foe's, × 1.
+
+Tests: `tests/battle/auras_test.gd::test_victory_star_raises_its_side_s_accuracy_by_a_tenth`
 
 ## Klutz
 
