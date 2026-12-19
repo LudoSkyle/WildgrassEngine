@@ -381,6 +381,11 @@ func read(id: StringName) -> WgItem:
 			"max_yield": int(berry.get("maxYield", 1)),
 			"tag": "{text:%d:%d}" % [BERRY_TEXTS, berry_line(number)]
 		}
+		# Natural Gift's type and power (design 41, batch 8).
+		if str(berry.get("naturalGiftType", "__undef__")) != "__undef__":
+			item.data["berry"]["natural_gift_type"] = str(berry["naturalGiftType"])
+		if berry.has("naturalGiftPower"):
+			item.data["berry"]["natural_gift_power"] = int(berry["naturalGiftPower"])
 	if str(id) in WATERING_CANS:
 		item.kind = &"watering_can"
 	return item

@@ -33,6 +33,7 @@ const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
+const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
@@ -180,6 +181,7 @@ func _init(
 			battler.wild = side == 1 and setup.kind == &"wild"
 			if not battler.status.is_empty() and STATUS_EFFECTS.has(battler.status):
 				battler.status_effect = STATUS_EFFECTS[battler.status].new(self, battler)
+			_BattleForms.by_held_item(self, battler)
 			sides[side].append(battler)
 
 

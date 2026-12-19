@@ -393,9 +393,10 @@ const _SKY_REACHING: Array[String] = [
 }
 ## The moves only a species may use, else "But it failed!", as the main
 ## games: a move's id -> its species' id, `/` and a form to ask for one
-## (Dark Void, Darkrai's; Hyperspace Fury, Hoopa Unbound's).
+## (Dark Void, Darkrai's; Hyperspace Fury, Hoopa Unbound's; Techno Blast,
+## Genesect's, as the reference's).
 @export var one_species_moves: Dictionary[String, String] = {
-	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1"
+	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1", "techno_blast": "genesect"
 }
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake and Magnitude
@@ -530,7 +531,7 @@ const _SKY_REACHING: Array[String] = [
 		"bug_memory",
 		"dark_memory",
 		"dragon_memory",
-		"electry_memory",
+		"electric_memory",
 		"fairy_memory",
 		"fighting_memory",
 		"fire_memory",
@@ -550,6 +551,55 @@ const _SKY_REACHING: Array[String] = [
 	"zacian": ["rusted_sword"],
 	"zamazenta": ["rusted_shield"],
 	"ogerpon": ["wellspring_mask", "hearthflame_mask", "cornerstone_mask"],
+}
+## The type each plate gives Judgment and its holder of Multitype, as the
+## reference's.
+@export var plate_types: Dictionary[String, String] = {
+	"flame_plate": "fire",
+	"splash_plate": "water",
+	"zap_plate": "electric",
+	"meadow_plate": "grass",
+	"icicle_plate": "ice",
+	"fist_plate": "fighting",
+	"toxic_plate": "poison",
+	"earth_plate": "ground",
+	"sky_plate": "flying",
+	"mind_plate": "psychic",
+	"insect_plate": "bug",
+	"stone_plate": "rock",
+	"spooky_plate": "ghost",
+	"draco_plate": "dragon",
+	"iron_plate": "steel",
+	"dread_plate": "dark",
+	"pixie_plate": "fairy",
+}
+## The type each memory gives Multi-Attack and its holder of RKS System,
+## as the reference's.
+@export var memory_types: Dictionary[String, String] = {
+	"fire_memory": "fire",
+	"water_memory": "water",
+	"electric_memory": "electric",
+	"grass_memory": "grass",
+	"ice_memory": "ice",
+	"fighting_memory": "fighting",
+	"poison_memory": "poison",
+	"ground_memory": "ground",
+	"flying_memory": "flying",
+	"psychic_memory": "psychic",
+	"bug_memory": "bug",
+	"rock_memory": "rock",
+	"ghost_memory": "ghost",
+	"dragon_memory": "dragon",
+	"steel_memory": "steel",
+	"dark_memory": "dark",
+	"fairy_memory": "fairy",
+}
+## The type each drive gives Techno Blast from Genesect, as the reference's.
+@export var drive_types: Dictionary[String, String] = {
+	"douse_drive": "water",
+	"shock_drive": "electric",
+	"burn_drive": "fire",
+	"chill_drive": "ice",
 }
 ## The moves Copycat doesn't use.
 @export var copycat_excluded: Array[String] = [

@@ -1,8 +1,11 @@
 ## `add_type` (feature 33, step 5d): Trick-or-Treat (Ghost), Forest's
 ## Curse (Grass); its target gets the type after its own, in place of one
 ## added before, until it leaves the field, "{type} type was added to
-## {pokemon}!". A target of that type already is not affected.
+## {pokemon}!". A target of that type already is not affected, nor one
+## whose types can't change (Multitype, RKS System), as the reference's.
 extends WgMoveProcedure
+
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 
 ## The type each move adds; another: Normal, as the reference's.
 const ADDED: Dictionary[StringName, StringName] = {
@@ -12,7 +15,11 @@ const ADDED: Dictionary[StringName, StringName] = {
 
 
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
-	return target.has_type(ADDED.get(move.id, &"normal")) or super(battle, user, target, move)
+	return (
+		target.has_type(ADDED.get(move.id, &"normal"))
+		or target.ability in _BattleAbilities.TYPE_KEEPERS
+		or super(battle, user, target, move)
+	)
 
 
 func deal_effect(

@@ -7,6 +7,9 @@ const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_brea
 
 ## The abilities that ignore those that can be ignored.
 const BREAKERS: Array[StringName] = [&"mold_breaker", &"teravolt", &"turboblaze"]
+## The abilities whose holder's types can't change (Trick-or-Treat…), as the
+## reference's.
+const TYPE_KEEPERS: Array[StringName] = [&"multitype", &"rks_system"]
 ## The abilities no move takes away nor suppresses (Gastro Acid), as the
 ## reference's.
 const UNCHANGEABLE: Array[StringName] = [

@@ -20,6 +20,7 @@ const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.g
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
+const _TypeByItem := preload("res://addons/wildgrass/battle/procedures/type_by_item.gd")
 const _Revenge := preload("res://addons/wildgrass/battle/procedures/revenge.gd")
 const _Thunder := preload("res://addons/wildgrass/battle/procedures/thunder.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
@@ -82,6 +83,11 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"magnitude": preload("res://addons/wildgrass/battle/procedures/magnitude.gd"),
 	&"triple_kick": preload("res://addons/wildgrass/battle/procedures/triple_kick.gd"),
 	&"present": preload("res://addons/wildgrass/battle/procedures/present.gd"),
+	&"judgment": _TypeByItem,
+	&"multi_attack": _TypeByItem,
+	&"revelation_dance": preload("res://addons/wildgrass/battle/procedures/revelation_dance.gd"),
+	&"natural_gift": preload("res://addons/wildgrass/battle/procedures/natural_gift.gd"),
+	&"techno_blast": preload("res://addons/wildgrass/battle/procedures/techno_blast.gd"),
 	&"a_fang": preload("res://addons/wildgrass/battle/procedures/fang.gd"),
 	&"full_crit": preload("res://addons/wildgrass/battle/procedures/full_crit.gd"),
 	&"sacred_sword": preload("res://addons/wildgrass/battle/procedures/sacred_sword.gd"),

@@ -795,6 +795,13 @@ Dream Ball catches almost always. Chosen by Ludovic, 2026-12-06.
 
 Tests: `tests/studio/items_test.gd::test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s`
 
+### STU-164 A berry's Natural Gift type and power are the engine's
+
+- **Given** Studio's Oran Berry, Natural Gift Poison and 80, **when**
+  read, **then** its berry keeps both; an undefined type is left out.
+
+Tests: `tests/studio/items_test.gd::test_a_berry_s_natural_gift_type_and_power_are_kept_but_an_undefined_type`
+
 ### STU-061 A Studio experience item is the engine's `experience`, its count its experience
 
 - **Given** Studio's Exp. Candy XS, `expCount` 100, **when** read,

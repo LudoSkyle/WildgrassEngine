@@ -165,7 +165,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `fang_apart` | `true` | a fang's status and flinch drawn apart (the reference: `false`, one draw, then one of the two) |
 | `charge_stages` | `{"skull_bash": {"defense": 1}}` | a two-turn move's stages on its first turn |
 | `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
-| `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1` | the moves only a species (and form, after `/`) may use; another fails |
+| `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1`; Techno Blast: `genesect` | the moves only a species (and form, after `/`) may use; another fails |
 | `out_of_reach_doubled` | Earthquake and Magnitude on Dig, Gust and Twister on Fly and Bounce, Surf and Whirlpool on Dive | the moves dealing twice their damage to a Pokémon hidden by each |
 | `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
 | `rampage_turns` | `[2, 3]` | Outrage's turns |
@@ -184,6 +184,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.3` (`1.5`) | the terrain |
 | `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
+| `plate_types`, `memory_types`, `drive_types` | the main games' plates, memories and drives | the type each gives Judgment and Multitype, Multi-Attack and RKS System, Techno Blast |
 | `copycat_excluded` | | moves Copycat does not use |
 
 ## The Nuzlocke mode
