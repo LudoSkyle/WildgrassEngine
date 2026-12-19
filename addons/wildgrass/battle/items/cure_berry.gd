@@ -13,7 +13,26 @@ const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
 func on_post_status_change(
 	battle: WgBattle, status: StringName, target: WgBattler, _launcher: WgBattler, _move: WgMove
 ) -> void:
-	if target != holder or not holder.is_alive():
+	if target == holder:
+		_eaten_for(battle, status)
+
+
+## Grown back by Harvest: eaten only if its holder has a status it cures
+## (confusion), as when given one.
+##
+## Why: Better than the reference: its Harvest eats a Persim Berry at once,
+## confused or not, a slip; the berry waits for what it cures.
+func harvested(battle: WgBattle) -> void:
+	if holder.effect(&"confusion") != null:
+		_eaten_for(battle, &"confusion")
+	elif not holder.status.is_empty():
+		_eaten_for(battle, holder.status)
+
+
+## Eaten if its holder, standing, is given `status`
+## and the berry cures it: used up, then its use.
+func _eaten_for(battle: WgBattle, status: StringName) -> void:
+	if not holder.is_alive():
 		return
 	var berry := _BattleBag.item_of(battle, name)
 	if berry == null or not status in _ItemRules.statuses(berry.data):

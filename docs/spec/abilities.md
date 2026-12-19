@@ -642,6 +642,103 @@ Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_playe
 Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
 `tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
 
+### ABL-124 Harvest grows a berry used up back at the end of a turn, one time in two or in the sun
+
+Its holder standing and holding nothing, its last item used up a berry: a
+draw of one in two (drawn first, sun or not), or the sun; its banner, the
+berry held again and kept after the battle, "… harvested one …!", then the
+berry's own check (`harvested()` of `WgItemEffect`: a healing berry eaten
+if its holder is low enough).
+
+- **Given** Harvest, an Oran Berry used up, in the sun, **when** the turn
+  ends, **then** its banner, its words, the berry held and kept.
+- **Given** no sun, **when** twenty battles' turns end, **then** some grow
+  it, some don't.
+- **Given** an item held, or Leftovers used up, **then** nothing.
+- **Given** a Sitrus Berry used up, its holder at a quarter of its HP,
+  **when** it grows back, **then** it is eaten at once.
+- **Given** its holder fainted, **then** nothing.
+
+Tests: `tests/battle/item_abilities_test.gd::test_harvest_grows_a_berry_used_up_back_in_the_sun`,
+`tests/battle/item_abilities_test.gd::test_harvest_draws_one_in_two_without_sun`,
+`tests/battle/item_abilities_test.gd::test_harvest_grows_only_a_berry_on_an_empty_hand`,
+`tests/battle/item_abilities_test.gd::test_a_harvested_healing_berry_is_eaten_at_once_if_low`,
+`tests/battle/item_abilities_test.gd::test_a_fainted_harvest_grows_nothing`
+
+### ABL-127 A harvested berry is eaten only when its own trigger is met
+
+Grown back, a berry is held, then eaten only as it would be held: a
+healing berry if its holder is low enough, Persim Berry if its holder is
+confused (or has a status it cures), Leppa Berry if a move is at 0 PP.
+
+- **Given** its holder not confused, **when** a Persim Berry grows back,
+  **then** held; confused, **then** eaten, the confusion cured.
+- **Given** its holder burned, **when** a berry curing a burn grows back,
+  **then** eaten.
+- **Given** every move with PP, **when** a Leppa Berry grows back,
+  **then** held; a move at 0 PP, **then** eaten, its PP back.
+
+Tests: `tests/battle/item_abilities_test.gd::test_a_harvested_persim_berry_waits_for_confusion`,
+`tests/battle/item_abilities_test.gd::test_a_harvested_cure_berry_cures_a_status_held`,
+`tests/battle/item_abilities_test.gd::test_a_harvested_leppa_berry_waits_for_a_move_out_of_pp`
+
+Why: Better than the reference: its Harvest eats a Persim or Leppa Berry
+at once, whatever it would do, a slip; each waits for what it is for.
+
+### ABL-125 Symbiosis gives its item to an ally left with none
+
+It reaches its holder's allies. An ally left holding nothing: its banner,
+"… shared its … with …!", then the item changes hands, each keeping after
+the battle what it then holds. Not after Knock Off, Thief or Incinerate,
+nor to an ally about to switch out, nor an item its holder can't lose.
+Flung, thrown by Natural Gift, or while its holder holds a gem, it is
+given once the move's blow landed.
+
+- **Given** a double, Symbiosis holding Leftovers, **when** its ally's
+  item is used up, **then** its banner and words, the ally holding
+  Leftovers, kept after the battle.
+- **Given** a foe losing its item, or an ally given one, **then** nothing.
+- **Given** Knock Off, Thief or Incinerate, an ally switching out, or an
+  item held for good, **then** nothing.
+- **Given** Fling, or a gem held, **when** the ally's item goes, **then**
+  nothing till the blow lands, then the gift.
+
+Tests: `tests/battle/item_abilities_test.gd::test_symbiosis_gives_its_item_to_an_ally_left_with_none`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_gives_nothing_to_a_foe_nor_to_an_ally_still_holding`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_gives_nothing_after_knock_off_thief_or_incinerate`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_keeps_an_item_it_can_t_lose`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_gives_nothing_to_an_ally_about_to_leave`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_waits_for_the_blow_after_fling_or_holding_a_gem`
+
+Why: as the reference's, the holder's own gem makes it wait; the main
+games wait for the ally's gem, with no two wikis to settle it.
+
+### ABL-126 Pickup finds an item as a battle is won, one time in ten
+
+Each of the player's Pokémon whose own ability is Pickup, holding nothing
+after the battle, draws: below 10 in 100, it keeps an item of its place's
+table (`pickup_items.gd`, or the `battle` config's `pickup_items`): the
+row of its level (a tenth of the highest level each, rounded), the column
+drawn (30 % the first, 10 % each of the next five, then 8, 6, 5 and 1 %).
+Grass reads the grass table; a cave, the cave's; water and shallow water,
+the water's; any other place, the common one. An egg draws but finds none.
+
+- **Given** a table of eleven rows, **when** Pickup finds at levels 1 to
+  100, **then** its level's row and the column drawn, each limit met.
+- **Given** each place, **then** its table; the config's table, if given.
+- **Given** 300 draws, **then** a find below 10 in 100, none for a Pokémon
+  holding an item or without Pickup.
+- **Given** a battle lost, fled or caught, **then** nothing; won, a find.
+
+Tests: `tests/battle/pickup_test.gd::test_pickup_reads_its_level_s_row_and_a_column_drawn`,
+`tests/battle/pickup_test.gd::test_pickup_s_column_limits`,
+`tests/battle/pickup_test.gd::test_pickup_reads_its_place_s_table`,
+`tests/battle/pickup_test.gd::test_pickup_finds_one_in_ten_on_an_empty_hand`,
+`tests/battle/pickup_test.gd::test_pickup_comes_with_a_battle_won_only`
+
+Why: as the reference's tables; its "grass" also counts plain ground
+outdoors (where a Pokémon can fly), which the engine's places don't say,
+so plain ground reads the common table.
 ### ABL-121 Disguise keeps a move's blow off its holder in form 0, and is busted
 
 Its banner, an eighth of its HP lost (with no move), "Its disguise served
@@ -696,6 +793,126 @@ Tests: `tests/battle/form_abilities_test.gd::test_stance_change_takes_blade_for_
 Why: as the reference's, a Pokémon enters in its own form, and Studio's
 form 0 is Blade, so an Aegislash never set enters as Blade; the main
 games always enter in Shield, with no two wikis to settle it.
+### ABL-118 Pressure says so as its holder comes in, and each move of a foe costs 1 PP more
+
+Its banner, then "… is exerting its pressure!"; while a foe standing on
+the field has Pressure, any move of its Pokémon costs 2 PP, down to 0.
+
+- **Given** a foe of Pressure, **when** it comes in, **then** its banner
+  and its words; **when** its holder leaves, **then** nothing.
+- **Given** a foe of Pressure, **when** Tackle is used against it,
+  **then** 2 PP spent; its own Tackle, 1.
+- **Given** the Pressure holder fainted, **when** a move is used, **then**
+  1 PP; with 1 PP left, **then** 0.
+
+Tests: `tests/battle/presence_abilities_test.gd::test_pressure_shows_its_banner_and_words_as_its_holder_comes_in`,
+`tests/battle/presence_abilities_test.gd::test_pressure_says_nothing_as_its_holder_leaves`,
+`tests/battle/presence_abilities_test.gd::test_pressure_makes_a_foe_s_move_cost_2_pp`,
+`tests/battle/presence_abilities_test.gd::test_pressure_counts_only_a_foe_standing_on_the_field`,
+`tests/battle/presence_abilities_test.gd::test_a_last_pp_spent_under_pressure_leaves_none`
+
+Why: as the reference's, any move of a foe costs the PP more; the main
+games count it only on a move aimed at the holder, with no two wikis to
+settle it.
+
+### ABL-119 Download raises Attack or Special Attack as its holder comes in, by a foe's defenses
+
+A foe standing is drawn; its banner, then Attack +1 if that foe's Defense
+is lower than its Special Defense, else Special Attack +1.
+
+- **Given** a foe of lowered Defense, **when** Download comes in, **then**
+  its banner and Attack +1.
+- **Given** a foe of equal or higher Defense, **when** Download comes in,
+  **then** Special Attack +1.
+
+Tests: `tests/battle/presence_abilities_test.gd::test_download_raises_attack_against_the_lower_defense`,
+`tests/battle/presence_abilities_test.gd::test_download_raises_special_attack_otherwise`
+
+Why: as the reference's, one foe drawn; the main games add up every
+foe's defenses, with no two wikis to settle it.
+
+### ABL-120 Forewarn names a foe's strongest move as its holder comes in
+
+Each foe's strongest move by its power, the strongest of them, a tie
+drawn: its banner, then "It was alerted to …'s …!"; nothing when that
+power is 0.
+
+- **Given** a foe of Tackle, Double-Edge and Water Gun, **when** Forewarn
+  comes in, **then** its banner, then Double-Edge named with its foe.
+- **Given** a foe of Splash and Thunder Wave, **when** Forewarn comes in,
+  **then** nothing.
+- **Given** a foe of Forewarn, **when** it comes in, **then** the
+  player's move named.
+- **Given** two foes, one of Tackle, one of Double-Edge, **when** Forewarn
+  comes in, whatever the draw, **then** Double-Edge and its foe named.
+
+Tests: `tests/battle/presence_abilities_test.gd::test_forewarn_names_the_foe_s_strongest_move`,
+`tests/battle/presence_abilities_test.gd::test_forewarn_says_nothing_against_moves_of_no_power`,
+`tests/battle/presence_abilities_test.gd::test_a_foe_s_forewarn_names_the_player_s_move`,
+`tests/battle/presence_abilities_test.gd::test_forewarn_names_the_strongest_move_whatever_the_draw`,
+`tests/battle/presence_abilities_test.gd::test_forewarn_names_the_foe_of_the_strongest_move_in_a_double`
+
+Why: as the reference's, by the move's power alone; the main games
+weigh a one-hit KO move at 150 and a counter at 120, with no two wikis
+to settle it.
+## Silent factors
+
+### ABL-113 Defeatist halves its holder's moves below half its max HP
+
+As the reference, no banner.
+
+- **Given** a Defeatist holder at half its max HP, **when** its move's
+  power is counted, **then** × 1; a HP lower, × 0.5; the foe's, × 1.
+
+Tests: `tests/battle/silent_factors_test.gd::test_defeatist_halves_its_moves_below_half_its_max_hp`,
+`tests/battle/silent_factors_test.gd::test_each_row_is_its_own_ability_s_alone`
+
+### ABL-114 Rivalry strengthens its holder's moves on its gender by a quarter and weakens them on the other
+
+- **Given** a Rivalry holder, **when** its move's power is counted on a
+  target of its gender, **then** × 1.25; of the other, × 0.75; either
+  genderless, × 1; the foe's move, × 1.
+
+Tests: `tests/battle/silent_factors_test.gd::test_rivalry_strengthens_on_its_gender_and_weakens_on_the_other`
+
+### ABL-115 Slow Start halves its holder's Attack and Speed for its first 4 turns on the field
+
+As the reference: the turns are counted from the one it comes in on
+(none for that turn), again each time it comes back; nothing said.
+
+- **Given** a Slow Start holder from the battle's start, **when** its
+  Attack and Speed are read before the first turn and on turns 1 to 4,
+  **then** × 0.5; turn 5 on, × 1; its Defense, × 1.
+- **Given** it switched out and back, **then** × 0.5 again.
+- **Given** a Slow Start holder, **when** its Slash hits, **then** about
+  half the damage.
+
+Tests: `tests/battle/silent_factors_test.gd::test_slow_start_halves_attack_and_speed_for_its_first_4_turns`,
+`tests/battle/silent_factors_test.gd::test_slow_start_starts_again_as_its_holder_comes_back`,
+`tests/battle/silent_factors_test.gd::test_a_slow_start_holder_hits_softer`
+
+### ABL-116 Wonder Skin halves a status move's chance of reaching its holder
+
+As the reference, unless the move's user breaks the mold; a move that
+cannot miss is not asked.
+
+- **Given** a foe of Wonder Skin, **when** Thunder Wave's chance is
+  counted, **then** 45; its own Thunder Wave, 90; Slash, its accuracy;
+  from a Mold Breaker, 90.
+
+Tests: `tests/battle/silent_factors_test.gd::test_wonder_skin_halves_a_status_move_s_chance_on_its_holder`
+
+Why: as the reference's, half the chance; the main games set it to 50,
+with no two wikis to settle it.
+
+### ABL-117 Merciless always lands a critical hit on a poisoned target
+
+- **Given** a Merciless holder, **when** its Tackle hits a poisoned or
+  badly poisoned foe, **then** a critical hit; burned or healthy, none;
+  the foe's Tackle on it poisoned, none.
+
+Tests: `tests/battle/silent_factors_test.gd::test_merciless_always_lands_a_critical_hit_on_a_poisoned_target`,
+`tests/battle/silent_factors_test.gd::test_each_row_is_its_own_ability_s_alone`
 
 ## Forms
 
@@ -1048,6 +1265,130 @@ As the reference: Thief takes it, as any held item.
 
 Tests: `tests/battle/klutz_test.gd::test_it_still_holds_it_thief_takes_it`
 
+## One hook each
+
+### ABL-102 Tangled Feet halves the chance of a move reaching its confused holder
+
+As the reference, unless the move's user breaks the mold.
+
+- **Given** a confused foe of Tangled Feet, **when** Thunder Wave's chance
+  is counted, **then** half; not confused, the holder's own move, or from
+  a Mold Breaker, as before.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_tangled_feet_halves_a_move_s_chance_on_its_confused_holder`
+
+### ABL-103 No Guard, its user's or its target's, makes a move unable to miss
+
+As the reference: the accuracy only; a target out of reach (Dig, Fly)
+is still out of reach.
+
+- **Given** No Guard on either side, **when** Thunder Wave's chance is
+  counted, even at +6 evasion, **then** it cannot miss; with none, 90.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_no_guard_its_user_s_or_its_target_s_a_move_cannot_miss`
+
+Why: as the reference's; the main games let No Guard reach a Pokémon out
+of reach, with no two wikis to settle it.
+
+### ABL-104 Unaware leaves the other's accuracy and evasion stages out
+
+Its own stages still count; a mold breaker's count.
+
+- **Given** an Unaware Pokémon, **when** its move is aimed at a foe at +2
+  evasion, **then** 90; the foe's at +2 accuracy aimed at it, 90; its own
+  +1 accuracy, 120; its own +1 evasion, 67.5; the foe of Mold Breaker's
+  +2 accuracy, 150.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_unaware_leaves_the_other_s_accuracy_and_evasion_stages_out`
+
+### ABL-105 Unaware leaves the other's attacking or defending stat's stages out, but on a critical hit
+
+As the reference: its holder hit, the attacking stat's stages do not
+count (Foul Play's too); its holder hitting, the defending stat's. On a
+critical hit the reference's own rule stands: the attacker's raised stat
+counts.
+
+- **Given** a foe of Unaware, **when** a Slash at +2 or -2 Attack hits,
+  **then** the damage at 0; from a Mold Breaker, more.
+- **Given** an Unaware Pokémon, **when** its Slash hits a foe at +2 or -2
+  Defense, **then** the damage at 0.
+- **Given** a foe of Unaware, **when** a Slash at +2 Attack is a critical
+  hit, **then** more than at 0.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_unaware_hit_the_attacker_s_attack_stages_do_not_count`,
+`tests/battle/hook_abilities_test.gd::test_unaware_hitting_the_target_s_defense_stages_do_not_count`,
+`tests/battle/hook_abilities_test.gd::test_unaware_on_a_critical_hit_the_raised_attack_counts`
+
+Why: as the reference's; the main games leave the raised Attack out on a
+critical hit too, with no two wikis to settle it.
+
+### ABL-106 Serene Grace doubles the chance of its holder's moves' added effects
+
+- **Given** a Serene Grace holder, **when** its move's added effect's
+  chance is counted, **then** × 2; another ability, × 1.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_serene_grace_doubles_its_moves_added_effects_chance`
+
+### ABL-107 Super Luck raises its holder's moves' critical stage by one
+
+- **Given** a Super Luck holder, **when** its Tackle's critical stage is
+  counted, **then** + 1; the foe's, or another ability's, + 0.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_super_luck_raises_its_moves_critical_stage_by_one`,
+`tests/battle/hook_abilities_test.gd::test_serene_grace_doubles_its_moves_added_effects_chance`
+
+### ABL-108 Simple doubles every change of its holder's stages, its banner shown
+
+As the reference: its own moves', and one from no one; unless the
+launcher breaks the mold.
+
+- **Given** a Simple Pokémon, **when** a foe lowers its Attack by 1,
+  **then** its banner, and -2; its own +2 Speed, +4 (to the bound); +1
+  Defense from no one, +2; a Mold Breaker's -1, -1. Another's stages,
+  unchanged.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_simple_doubles_every_change_of_its_stages_with_its_banner`
+
+### ABL-109 Rock Head takes no recoil, Struggle's apart
+
+- **Given** a Rock Head user, **when** Double-Edge hits, **then** no
+  recoil and no words; without it, recoil.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_rock_head_takes_no_recoil`
+
+### ABL-110 Light Metal halves its holder's weight, but for a mold breaker
+
+- **Given** a Light Metal holder of 50 kg, **when** its weight is read,
+  **then** 25 kg; for a mold breaker's move, 50 kg.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_light_metal_halves_its_weight_but_for_a_mold_breaker`
+
+### ABL-111 Scrappy's Normal and Fighting moves hit a Ghost type as a neutral one
+
+- **Given** a Scrappy user, **when** Normal or Fighting hits a Ghost and
+  Rock type, **then** its Ghost type × 1, its other type as the types
+  say; another user, × 0; a Ghost move, as the types say.
+- **Given** a Scrappy user, **when** Tackle hits a Ghost type, **then**
+  damage; without Scrappy, none.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_scrappy_s_normal_and_fighting_moves_hit_a_ghost`,
+`tests/battle/hook_abilities_test.gd::test_a_scrappy_holder_s_damage_counts_a_ghost_as_neutral`,
+`tests/battle/hook_abilities_test.gd::test_a_scrappy_tackle_hurts_a_ghost`
+
+### ABL-112 Wonder Guard keeps off a damaging move that is not super effective, its banner shown
+
+As the reference: status moves and Struggle go through, and a mold
+breaker's move.
+
+- **Given** a Grass foe of Wonder Guard, **when** Tackle is aimed at it,
+  **then** its banner and no damage; Water Gun kept off; Flame Wheel,
+  Thunder Wave, Struggle or a Mold Breaker's Tackle go through.
+- **Given** a Grass foe of Wonder Guard, **when** Flame Wheel hits,
+  **then** no banner and damage.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_wonder_guard_keeps_off_a_damaging_move_not_super_effective`,
+`tests/battle/hook_abilities_test.gd::test_a_super_effective_move_goes_past_wonder_guard`
+
 ## Infiltrator
 
 ### ABL-070 Infiltrator goes past a doll with any of its holder's moves
@@ -1091,6 +1432,114 @@ Why: Better than the reference: its Mist keeps off an Infiltrator's stat
 drops. Poképédia and the Pokémon fandom wiki both list Mist among what
 Infiltrator ignores.
 
+## Factor rows
+
+### ABL-093 Reckless strengthens its holder's recoil moves by a fifth, Struggle too
+
+As the reference: × 1.2 on the power of its moves whose procedure is
+`recoil` or `struggle`; no banner.
+
+- **Given** a Reckless holder, **when** Double-Edge or Struggle's power
+  is counted, **then** × 1.2; Tackle, or the foe's Double-Edge, × 1.
+- **Given** a Reckless holder, **when** its Double-Edge hits, **then**
+  about 1.2 times the damage.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_reckless_strengthens_its_recoil_moves_and_struggle_by_a_fifth`,
+`tests/battle/factor_abilities_test.gd::test_a_reckless_double_edge_hits_harder`
+
+Why: as the reference's, which strengthens Struggle; Poképédia does not
+say, and the other wikis are unreachable.
+
+### ABL-094 Shadow Shield halves a move on its holder at full HP, as Multiscale
+
+As the reference, a mold breaker goes past it.
+
+- **Given** a foe of Shadow Shield at full HP, **when** Tackle's power is
+  counted, **then** × 0.5; a HP down, or from a Mold Breaker, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_shadow_shield_halves_a_move_at_full_hp_as_multiscale`
+
+Why: as the reference's; a mold breaker does not go past it in the main
+games, with no two wikis to settle it.
+
+### ABL-095 Fluffy halves a contact move on its holder and doubles a Fire move
+
+As the reference: a contact move × 0.5, a Fire contact move too; from a
+mold breaker, the contact is not halved, so its Fire contact move is
+× 2.
+
+- **Given** a foe of Fluffy, **when** a contact move's power is counted,
+  **then** × 0.5; Flame Wheel × 2; a Fire contact move × 0.5; a move
+  with neither, or the holder's own, × 1.
+- **Given** a Mold Breaker user, **then** its contact move × 1, its Fire
+  contact move × 2.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_fluffy_halves_contact_and_doubles_fire_on_its_holder`
+
+Why: as the reference's; the main games give a Fire contact move × 1,
+with no two wikis to settle it.
+
+### ABL-096 Pure Power doubles its holder's Attack, as Huge Power
+
+- **Given** a Pure Power holder, **when** its Attack is read, **then**
+  × 2; its Special Attack × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_pure_power_doubles_the_attack`
+
+### ABL-097 Fur Coat doubles the Defense a move hits on its holder, but from a mold breaker
+
+- **Given** a foe of Fur Coat, **when** the Defense a move hits is
+  counted, **then** × 2; its Special Defense × 1; from a Mold Breaker,
+  × 1.
+- **Given** a foe of Fur Coat, **when** Slash hits, **then** about half
+  the damage.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_fur_coat_doubles_the_defense_a_move_hits_but_from_a_mold_breaker`,
+`tests/battle/factor_abilities_test.gd::test_a_fur_coat_halves_a_physical_blow`
+
+### ABL-098 Flare Boost raises its holder's special moves' Special Attack by half while burned
+
+- **Given** a burned Flare Boost holder, **when** its special move's
+  Special Attack is counted, **then** × 1.5; a physical move, the foe's
+  move, unburned or poisoned, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_flare_boost_raises_its_special_moves_attack_by_half_while_burned`
+
+### ABL-099 Mega Launcher strengthens its holder's pulse moves by half, as the damage's last modifier
+
+- **Given** a Mega Launcher holder, **when** its pulse move's damage is
+  counted, **then** its last modifier × 1.5; another move, or the foe's
+  pulse move, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_mega_launcher_strengthens_its_pulse_moves_by_half`
+
+Why: as the reference's, on the damage's last modifier; the main games
+strengthen the move's power.
+
+### ABL-100 Neuroforce strengthens its holder's super effective moves by a quarter
+
+- **Given** a Neuroforce holder, **when** its super effective move's
+  damage is counted, **then** its last modifier × 1.25; a neutral one, or
+  the foe's, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_neuroforce_strengthens_its_super_effective_moves_by_a_quarter`
+
+### ABL-101 Filter, Solid Rock and Prism Armor soften a super effective blow on their holder by a quarter
+
+As the reference, a mold breaker goes past all three.
+
+- **Given** a foe of each, **when** a super effective move's damage is
+  counted, **then** its last modifier × 0.75; a neutral one, the holder's
+  own, or from a Mold Breaker, × 1.
+- **Given** a Solid Rock Grass type, **when** Flame Wheel hits, **then**
+  about three quarters of the damage.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_filter_solid_rock_and_prism_armor_soften_a_super_effective_blow`,
+`tests/battle/factor_abilities_test.gd::test_a_solid_rock_softens_a_super_effective_blow_by_a_quarter`
+
+Why: as the reference's; a mold breaker does not go past Prism Armor in
+the main games, with no two wikis to settle it.
+
 ## Unnerve and As One
 
 ### ABL-072 Unnerve says the other team is too nervous to eat Berries as its holder comes in
@@ -1130,6 +1579,71 @@ Tests: `tests/battle/unnerve_test.gd::test_as_one_says_it_has_two_abilities_not_
 `tests/battle/unnerve_test.gd::test_as_one_raises_its_form_s_stat_making_a_foe_faint`,
 `tests/battle/unnerve_test.gd::test_leaving_says_nothing`
 
+
+## Type-changing abilities
+
+### ABL-090 Aerilate, Galvanize, Pixilate and Refrigerate turn their holder's Normal moves into their type
+
+As the reference: Flying, Electric, Fairy and Ice, on the type the move
+is played with (`on_move_type_change`); its other moves, and the foe's,
+are left alone. Weather Ball is not turned (Normal under no weather,
+the weather's type else), nor a move whose procedure keeps its type
+(Hidden Power).
+
+- **Given** a holder of each, **when** it uses Tackle or Quick Attack,
+  **then** they are played with its type; Water Gun stays Water.
+- **Given** a Galvanize holder, **when** its Tackle is aimed at a Ground
+  type, **then** no damage.
+- **Given** Aerilate, **when** Weather Ball is used, **then** Normal; in
+  the rain with Refrigerate, Water. Hidden Power keeps its type.
+
+Tests: `tests/battle/type_changing_test.gd::test_each_turns_its_holder_s_normal_moves_into_its_type`,
+`tests/battle/type_changing_test.gd::test_a_galvanized_tackle_hits_as_electric`,
+`tests/battle/type_changing_test.gd::test_neither_turns_weather_ball`,
+`tests/battle/type_changing_test.gd::test_a_type_kept_by_its_procedure_is_not_turned`,
+`tests/battle/type_changing_test.gd::test_the_foe_s_moves_are_left_alone`
+
+### ABL-091 Aerilate, Galvanize, Pixilate and Refrigerate strengthen a move Normal by its data at × 1.3
+
+As the reference: the move's type by its data, so Weather Ball and Hidden
+Power are strengthened too, whatever type they are played with; the
+foe's moves are not.
+
+- **Given** a Galvanize holder, **when** its Tackle hits, **then** 1.3
+  times the damage of a like Electric move.
+- **Given** a Pixilate holder, **when** the power of Tackle, Weather Ball,
+  Hidden Power or a Tackle played as Fairy is counted, **then** × 1.3;
+  Water Gun, or the foe's Tackle, × 1.
+
+Tests: `tests/battle/type_changing_test.gd::test_a_galvanized_tackle_hits_harder_by_3_tenths_than_a_like_electric_move`,
+`tests/battle/type_changing_test.gd::test_the_boost_reads_the_move_s_data_type_and_its_holder_only`
+
+Why: the reference's factor, × 1.3; Poképédia says it is lower from the
+seventh generation, with the other wikis unreachable to confirm a
+departure.
+
+### ABL-092 Normalize turns all its holder's moves Normal, with no boost
+
+As the reference: every move but Weather Ball and a type kept by its
+procedure is played Normal, its power left alone. A Normalized Thunder
+Wave paralyses a Ground type.
+
+- **Given** a Normalize holder, **when** it uses Water Gun or Thunder
+  Shock, **then** they are played Normal; aimed at a Ghost type, no
+  damage.
+- **Given** a Normalize holder, **when** its Thunder Wave is aimed at a
+  Ground type, **then** it is paralysed; without Normalize, not.
+- **Given** a Normalize holder, **when** a move's power is counted,
+  **then** × 1.
+
+Why: as the reference's, no boost; Poképédia gives × 1.2 from the
+seventh generation, with the other wikis unreachable to confirm a
+departure.
+
+Tests: `tests/battle/type_changing_test.gd::test_normalize_turns_every_move_of_its_holder_normal`,
+`tests/battle/type_changing_test.gd::test_a_normalized_move_cannot_touch_a_ghost`,
+`tests/battle/type_changing_test.gd::test_a_normalized_thunder_wave_paralyses_a_ground_type`,
+`tests/battle/type_changing_test.gd::test_normalize_gives_no_boost`
 
 ## Imposter
 
@@ -1200,3 +1714,68 @@ Tests: `tests/battle/gated_moves_test.gd::test_comatose_keeps_every_major_status
 `tests/battle/gated_moves_test.gd::test_comatose_acts_asleep_for_dream_eater_and_wake_up_slap`,
 `tests/battle/rest_test.gd::test_insomnia_vital_spirit_or_sweet_veil_its_banner_then_it_stays_awake`,
 `tests/battle/yawn_test.gd::test_insomnia_vital_spirit_or_leaf_guard_in_the_sun_it_fails_to_affect`
+
+## Surges and Speed
+
+### ABL-086 A surge starts its terrain as its holder comes in, in place of the one on
+
+Electric Surge, Grassy Surge, Misty Surge and Psychic Surge, as the
+reference: as the holder comes in, its banner, then its terrain for the
+`battle` config's `terrain_turns` (5; `terrain_extender_turns`, 8, with a
+Terrain Extender held). A terrain on ends first with its words. Its own
+terrain on already: nothing, no banner. A terrain move starts its terrain
+the same way (`effects/terrain.gd`'s `start()`).
+
+- **Given** a holder of each surge, **when** it comes in, **then** its
+  banner, its terrain's words, and the terrain on for 5 turns.
+- **Given** a Terrain Extender held, **then** 8 turns.
+- **Given** Grassy Terrain on, **when** an Electric Surge holder comes in,
+  **then** its banner, "The grass disappeared…", then the electric
+  current's words; Misty Terrain on and a Misty Surge holder, nothing said
+  and its turns unchanged.
+- **Given** a surge's terrain whose turns run out, **then** it ends, not
+  brought back.
+- **Given** no terrain, **when** a surge holder leaves, **then** nothing
+  said, no terrain.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_each_surge_brings_its_terrain_for_5_turns_with_its_banner_and_words`,
+`tests/battle/terrain_surges_test.gd::test_a_terrain_extender_makes_a_surge_s_terrain_last_8_turns`,
+`tests/battle/terrain_surges_test.gd::test_a_surge_replaces_the_terrain_on_its_words_ending_first`,
+`tests/battle/terrain_surges_test.gd::test_its_terrain_on_already_a_surge_says_nothing`,
+`tests/battle/terrain_surges_test.gd::test_a_surge_says_nothing_as_its_holder_leaves`,
+`tests/battle/terrain_surges_test.gd::test_a_surge_s_terrain_ends_as_its_turns_run_out_not_brought_back`
+
+### ABL-087 Slush Rush doubles its holder's Speed in hail felt
+
+As the reference: ×2 in hail, unless an Air Lock or a Cloud Nine is on
+the field. Hail still hurts its holder (it is not among those hail
+spares).
+
+- **Given** a Slush Rush holder, **when** its Speed is read in hail,
+  **then** twice its Speed; in the rain, or in hail beside Cloud Nine,
+  its Speed.
+- **Given** hail, **when** the turn ends, **then** it hurts the holder.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_slush_rush_doubles_its_speed_in_hail_felt`,
+`tests/battle/terrain_surges_test.gd::test_slush_rush_does_not_spare_its_holder_from_hail`
+
+### ABL-088 Surge Surfer doubles its holder's Speed on Electric Terrain, grounded or not
+
+- **Given** a Surge Surfer holder, **when** its Speed is read on
+  Electric Terrain, **then** twice its Speed, a Flying type too; on
+  another terrain or none, its Speed; its Attack unchanged.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_surge_surfer_doubles_its_speed_on_electric_terrain_even_flying`
+
+### ABL-089 Quick Feet raises its holder's Speed by half with a major status
+
+As the reference: ×1.5 with any major status; paralysis then slows it no
+more (BTL-017).
+
+- **Given** a Quick Feet holder, **when** its Speed is read with a burn,
+  a poison, a bad poison, a sleep, a freeze or a paralysis, **then** its
+  Speed ×1.5, its Defense unchanged; without one, or another ability
+  burned, its Speed.
+
+Tests: `tests/battle/terrain_surges_test.gd::test_quick_feet_raises_its_speed_by_half_with_any_major_status`,
+`tests/battle/turn_test.gd::test_paralysis_slows_down_but_with_quick_feet`
