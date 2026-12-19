@@ -827,6 +827,8 @@ Its title, its questions and its messages; Studio's `%d` is the value named.
 | `wg.wild.appeared` | A wild {name} appeared! (alone, or in place of one of its horde) | `100018:1` |
 | `wg.wild.appeared.two` | A wild {name} and {other} appeared! (a double) | `100073:2` |
 | `wg.wild.appeared.three` | A wild {name}, {other} and {third} appeared! (a triple) | `100073:3` |
+| `wg.field_moves.nothing_here` | There doesn't seem to be anything here... (Sweet Scent, no wild Pokémon) | `100039:7` |
+| `wg.field_moves.scent_faded` | The sweet scent faded for some reason... (Sweet Scent, under a weather) | `100039:8` |
 | `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
 | `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
 | `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
@@ -1063,6 +1065,12 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.spite` | It reduced the PP of {pokemon}’s {move} by {count}! (Spite) | `100019:641` |
 | `wg.battle.grudge` | {pokemon} wants its target to bear a grudge! (Grudge used) | `100019:632` |
 | `wg.battle.grudge.taken` | {pokemon}’s {move} lost all of its PP due to the grudge! (Grudge's holder knocked out) | `100019:635` |
+| `wg.battle.encore` | {pokemon} received an encore! (Encore used) | `100019:559` |
+| `wg.battle.encore.ended` | {pokemon}’s encore ended! (Encore over) | `100019:562` |
+| `wg.battle.torment` | {pokemon} was subjected to torment! (Torment used) | `100019:577` |
+| `wg.battle.torment.refused` | {pokemon} can’t use the same move twice in a row due to the torment! (a tormented Pokémon's last move chosen) | `100019:580` |
+| `wg.battle.imprison` | {pokemon} sealed any moves its target shares with it! (Imprison used) | `100019:586` |
+| `wg.battle.imprison.refused` | {pokemon} can’t use its sealed {move}! (a move sealed by a foe's Imprison) | `100019:589` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

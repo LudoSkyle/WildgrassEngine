@@ -29,13 +29,18 @@
 ## `separate()` of the party; closes once separated); `leave` (true): false,
 ## cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
-## map, `used_move` is its common event and `chosen` the Pokémon's index.
+## map, `used_move` is its common event and `chosen` the Pokémon's index;
+## on a move whose work runs on the map (`WgFieldMoves`, feature 42),
+## `used_call` is that work.
 class_name WgPartyScreen
 extends WgScreen
 
+## Another Pokémon picked (`pick_other()`): its index, -1 if cancelled.
+signal other_picked(at: int)
+
 ## Where the screen stands: looking, or moving a Pokémon or an item (picking
 ## the first, then the second).
-enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
+enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE, OTHER }
 
 const _Party := preload("res://addons/wildgrass/party/party.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
@@ -169,6 +174,8 @@ var index := 0
 var step := Step.NORMAL
 ## Closed on a move used on the map: its common event, else 0.
 var used_move := 0
+## Closed on a move whose work runs on the map: that work, else not valid.
+var used_call := Callable()
 ## The index of the Pokémon chosen, -1 if none.
 var chosen := -1
 ## In the `battle_item` mode: the move chosen for an item that asks one,
@@ -201,6 +208,7 @@ var outs: Array[int] = []
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
 var _picked := -1
+var _other := -1
 var _busy := false
 
 
@@ -397,6 +405,9 @@ func _confirm() -> void:
 			_pick(Step.ITEM_WHERE, item_where_text)
 		Step.ITEM_WHERE:
 			_swap_items()
+		Step.OTHER:
+			_other = index
+			_reset()
 
 
 ## Starts moving a Pokémon or an item: in the menu, with two Pokémon or
@@ -451,10 +462,32 @@ func _swap_items() -> void:
 func _reset() -> void:
 	if _picked >= 0 and _picked < _places.size():
 		_places[_picked].picked = false
+	var was_other := step == Step.OTHER
 	_picked = -1
 	step = Step.NORMAL
 	_show_items(false)
 	_ask_nothing()
+	if was_other:
+		var at := _other
+		_other = -1
+		other_picked.emit(at)
+
+
+## Asks `asked` and waits for another Pokémon picked, the one under the
+## cursor marked: its index, -1 if cancelled (a move's use, feature 42).
+func pick_other(asked: String) -> int:
+	_pick(Step.OTHER, asked)
+	var was_busy := _busy
+	_busy = false
+	var at: int = await other_picked
+	_busy = was_busy
+	return at
+
+
+## Every place shown again (HP changed by a move's use).
+func refresh_places() -> void:
+	for place in _places:
+		place.refresh()
 
 
 ## Asks what to do with the Pokémon under the cursor, and does it.
@@ -467,9 +500,12 @@ func _ask_what() -> void:
 			if slot == null:
 				continue
 			var move := moves.find(slot.move)
-			if move != null and move.map_use > 0:
+			var use := party.field_moves.use_of(slot.move) if party.field_moves != null else {}
+			if move != null and (move.map_use > 0 or not use.is_empty()):
 				choices.append(texts.label(move.name))
-				acts.append(_use_move.bind(move.map_use))
+				acts.append(
+					_use_move.bind(move.map_use) if use.is_empty() else _use_field.bind(use)
+				)
 	# The engine's choices' ids, for those a game adds (`party.add_choice()`).
 	var ids: Array[StringName] = []
 	ids.resize(choices.size())
@@ -655,6 +691,23 @@ func _use_move(common_event: int) -> void:
 		await dialogue.say(no_effect_text)
 		return
 	used_move = common_event
+	chosen = index
+	close()
+
+
+## A move's use of the engine's own (`WgFieldMoves`): its test refusing
+## says "It won't have any effect.", the menu staying; on the screen, done
+## here; on the map, the screen closes with it as `used_call`.
+func _use_field(use: Dictionary) -> void:
+	var pokemon := party.at(index)
+	if not party.field_moves.can_use(use, pokemon):
+		await dialogue.say(no_effect_text)
+		return
+	var callable: Callable = use["callable"]
+	if not use["on_map"]:
+		await callable.call(self, pokemon)
+		return
+	used_call = callable.bind(pokemon)
 	chosen = index
 	close()
 

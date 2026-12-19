@@ -449,6 +449,16 @@ Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_pl
 
 ## Which weather
 
+### TIM-064 A weather cleared shows none until the map changes, or a new weather is set
+
+`current` is kept: the next map shows it again.
+
+- **Given** fog, **when** it is cleared, **then** none shows, fog stays
+  current; after a map change, fog shows; cleared then set again, fog
+  shows at once.
+
+Tests: `tests/party/field_moves_test.gd::test_defog_blows_the_fog_away_until_the_map_changes_and_only_the_fog`
+
 ### TIM-028 `none` is the engine's own and the weather at the start
 
 Nothing falls, nothing tints; a game may register its own `none`. A new
