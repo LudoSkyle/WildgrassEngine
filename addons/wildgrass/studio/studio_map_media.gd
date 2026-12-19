@@ -206,7 +206,9 @@ func write_message_pictures(pictures: Array) -> Array[String]:
 
 
 ## Copies the character sheets the command `lists` and the events of the
-## maps `symbols` show into the game, once each. Returns the files written.
+## maps `symbols` show into the game, once each, and the characters' shadow
+## (`_StudioEvents.SHADOW_SHEET`) if the project has it. Returns the files
+## written.
 func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -> Array[String]:
 	var written: Array[String] = []
 	var names: Array[String] = []
@@ -219,6 +221,11 @@ func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -
 				if not name in names:
 					names.append(name)
 	var folder := data_folder.path_join("../graphics/characters").simplify_path()
+	# The characters' shadow (the movement config's), shown by no event: if
+	# the project has it.
+	var shadow := _StudioEvents.SHADOW_SHEET
+	if not shadow in names and FileAccess.file_exists(folder.path_join(shadow + ".png")):
+		names.append(shadow)
 	for name in names:
 		var source := folder.path_join(name + ".png")
 		var target := events.sheet_path(name)

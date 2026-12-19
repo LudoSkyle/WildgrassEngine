@@ -676,6 +676,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgWeatherService",
 			"WgWorldMap",
 			"WgWorldMapScreen",
+			"WgWornShadow",
 			"WgZone",
 			"WgZonesService"
 		]

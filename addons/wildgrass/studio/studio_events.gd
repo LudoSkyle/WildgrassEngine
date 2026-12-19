@@ -178,6 +178,12 @@ const REFLECTION_ON := "[reflection=on]"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
+## An event named starting so casts no shadow (`casts_shadow` off); one
+## named starting with `SUP` neither, as the reference.
+const NO_SHADOW := "§"
+const SUP := "¤"
+## The sheet of the reference's characters' shadow, among the characters'.
+const SHADOW_SHEET := "0 ombre translucide"
 
 ## A script's text naming a line of Studio's files: `"19, 168 …"`.
 ## Studio's scripts setting the player's look: `set_appearance_set('base')`.
@@ -528,6 +534,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	node.add_child(sprite)
+	node.casts_shadow = not (name.begins_with(NO_SHADOW) or name.begins_with(SUP))
 	return node
 
 

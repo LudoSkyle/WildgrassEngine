@@ -270,9 +270,10 @@ func test_wrong_options_and_config_are_logged() -> void:
 		assert_array(_world.logged)
 		. is_equal(
 			[
-				"WARN unknown walk option 'jump'",
+				# The config read as the walker enters (its shadow), before the walk.
 				"WARN movement.json: patience cannot be negative, got -1.0; using 2",
 				"WARN movement.json: path_cells must be positive, got 0; using 400",
+				"WARN unknown walk option 'jump'",
 			]
 		)
 	)
