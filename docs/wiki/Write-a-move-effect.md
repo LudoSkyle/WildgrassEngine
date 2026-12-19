@@ -194,6 +194,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `lock_on`, `mind_reader` | Lock-On, Mind Reader: the user's moves can't miss its target till the end of the next turn |
 | `laser_focus` | Laser Focus: the user's moves are critical hits till the end of the next turn |
 | `curse` | Curse: from a Ghost type, half the user's HP for a curse taking a quarter of the target's at each end of turn; else Speed −1, Attack and Defense +1 |
+| `magnet_rise` | Magnet Rise: the user floats five turns, Ground moves not affecting it |
 | `safe_guard` | Safeguard on the user's side for 5 turns: no status given to it but by oneself |
 | `brick_break` | breaks the target's walls, then hits |
 | `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |

@@ -1119,6 +1119,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.perish_song.count` | {pokemon}'s perish count fell to {count}! | `100019:863` |
 | `wg.battle.laser_focus` | {pokemon} is getting pumped! (Laser Focus) | `100019:1047` |
 | `wg.battle.afflicted` | {pokemon} is afflicted by the curse! (Curse, each end of turn) | `100019:1077` |
+| `wg.battle.magnet_rise` | {pokemon} levitated with electromagnetism! (Magnet Rise) | `100019:658` |
+| `wg.battle.magnet_rise.ended` | {pokemon}’s electromagnetism wore off! (Magnet Rise ended) | `100019:661` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
 | `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
 | `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |

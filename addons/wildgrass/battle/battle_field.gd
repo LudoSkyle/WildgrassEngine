@@ -226,7 +226,7 @@ static func is_grounded(battle: WgBattle, battler: WgBattler) -> bool:
 		battler.active_item(battle) == &"iron_ball"
 		or battler.effect(&"ingrain") != null
 		or battler.effect(&"smack_down") != null
-		or _has_gravity(battle)
+		or has_gravity(battle)
 	):
 		return true
 	return not (
@@ -238,7 +238,7 @@ static func is_grounded(battle: WgBattle, battler: WgBattler) -> bool:
 	)
 
 
-static func _has_gravity(battle: WgBattle) -> bool:
+static func has_gravity(battle: WgBattle) -> bool:
 	if battle == null:
 		return false
 	for effect in battle.field_effects:

@@ -5,7 +5,8 @@
 ## and Ground moves hit its Flying type (`type_factors()` of the
 ## formulas). A Pokémon of Levitate is grounded too, and Thousand Arrows
 ## reaches it (`levitate.gd`), as the main games. Thousand Arrows hits a
-## Flying type.
+## Flying type. A floating one (Magnet Rise) falls too, its float ended
+## with its words first, as the reference's.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _ForcedMove := preload("res://addons/wildgrass/battle/effects/forced_move.gd")
@@ -38,7 +39,13 @@ func deal_effect(
 			continue
 		var forced := target.effect(&"forced_move") as _ForcedMove
 		var flying := forced != null and forced.move.id in IN_THE_AIR
-		if not flying and not target.has_type(&"flying") and target.ability != &"levitate":
+		var rise := target.effect(&"magnet_rise")
+		if (
+			not flying
+			and rise == null
+			and not target.has_type(&"flying")
+			and target.ability != &"levitate"
+		):
 			continue
 		if flying:
 			forced.kill()
@@ -46,6 +53,8 @@ func deal_effect(
 			if away != null:
 				away.kill()
 			battle.say("wg.battle.crashed", {"pokemon": target.name()}, target)
+		if rise != null:
+			_BattleStatuses.remove_effect(battle, target.effects, rise)
 		var grounded := WgBattleEffect.new()
 		grounded.name = &"smack_down"
 		target.add_effect(grounded)

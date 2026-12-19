@@ -240,8 +240,8 @@ newcomer's switch events: the stages, confusion again, then each effect's
 pass: Leech Seed, the doll, Focus Energy, Gastro Acid's suppression,
 Embargo, Mean Look's hold, Aqua Ring (MOV-183, MOV-184), Perish Song
 (MOV-185, MOV-186), Lock-On (MOV-187, MOV-188), Laser Focus (MOV-189),
-Curse (MOV-190, MOV-191); Dragon Cheer and Magnet Rise will answer the
-hook as they come.
+Curse (MOV-190, MOV-191), Magnet Rise (MOV-192, MOV-193); Dragon Cheer,
+not in Studio's moves, is left out.
 
 Happy Hour is built (MOV-174, MOV-175). As the reference, a mark on the
 field till the battle ends, whoever used it; `times()` of

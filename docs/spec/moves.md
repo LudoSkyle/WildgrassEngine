@@ -1666,6 +1666,51 @@ on a Dark type neither), nor is the target touched.
 
 Tests: `tests/battle/curse_test.gd::test_another_type_s_speed_falls_then_its_attack_and_defense_rise_whatever_its_target`
 
+### MOV-192 Magnet Rise: its user floats five turns, Ground moves not affecting it
+
+As the reference: "{pokemon} levitated with electromagnetism!", then its
+user floats till the end of the fifth turn, the one it came included: a
+Ground move but a status one doesn't affect it, "It doesn't affect…",
+nor do the hazards on the ground; Thousand Arrows reaches it. Held down
+afterwards (an Iron Ball given), it is on the ground again. At its end,
+"{pokemon}'s electromagnetism wore off!". It fails, "But it failed!",
+under Gravity or on a user floating already, rooted (Ingrain), smacked
+down, or holding an Iron Ball that works (not under Klutz). Gone when its
+holder leaves; passed by Baton Pass, its five turns anew, as the
+reference's (MOV-172).
+
+- **Given** the player's Pokémon, **when** it uses Magnet Rise, **then**
+  its words, and the foe's Earthquake doesn't affect it for five turns;
+  at the fifth turn's end, its end words, and Earthquake hits.
+- **Given** a wild one, **when** it uses it, **then** its wild words.
+- **Given** a user floating, rooted, smacked down, holding an Iron Ball,
+  or under Gravity, **then** "But it failed!".
+- **Given** a user of Klutz holding an Iron Ball, **then** it floats.
+- **Given** a floating one given an Iron Ball, **then** Earthquake hits.
+- **Given** a floating one, **then** Sand Attack lowers its accuracy.
+- **Given** its last turn of float, **when** its holder uses Baton Pass,
+  **then** the one coming floats five turns anew.
+
+Tests: `tests/battle/magnet_rise_test.gd::test_it_floats_five_turns_ground_moves_not_affecting_it`,
+`tests/battle/magnet_rise_test.gd::test_a_wild_one_s_words`,
+`tests/battle/magnet_rise_test.gd::test_it_fails_on_a_user_held_down_or_under_gravity`,
+`tests/battle/magnet_rise_test.gd::test_an_iron_ball_that_works_not_lets_it_float`,
+`tests/battle/magnet_rise_test.gd::test_held_down_after_it_floats_a_ground_move_hits`,
+`tests/battle/magnet_rise_test.gd::test_a_ground_status_move_still_affects_it`,
+`tests/battle/magnet_rise_test.gd::test_baton_pass_passes_it_anew`
+
+### MOV-193 Smack Down and Thousand Arrows bring a floating one down
+
+As the reference: a Pokémon floating of Magnet Rise hit by Smack Down or
+Thousand Arrows falls: "{pokemon}'s electromagnetism wore off!", then
+"{pokemon} fell straight down!", grounded from then on (MOV-044).
+
+- **Given** a floating Pokémon, **when** Smack Down or Thousand Arrows
+  hits it, **then** its end words, then "… fell straight down!", no
+  float left, on the ground.
+
+Tests: `tests/battle/magnet_rise_test.gd::test_smack_down_and_thousand_arrows_bring_it_down_its_float_ended_first`
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and
@@ -2124,8 +2169,7 @@ the same place drained to), a new doll of a quarter of its own max HP,
 Focus Energy, Gastro Acid's suppression, Embargo with its turns left,
 Mean Look's hold, Aqua Ring, Perish Song's count left (MOV-185), Lock-On's
 aim a turn more (MOV-187), Laser Focus anew (MOV-189), Curse anew
-(MOV-190). Others (Heal
-Block, Taunt…) stay behind; one ended but not yet taken away passes not.
+(MOV-190), Magnet Rise anew (MOV-192). Others (Heal Block, Taunt…) stay behind; one ended but not yet taken away passes not.
 A switch of the player's own passes nothing.
 
 - **Given** the player's Pokémon at +2 Attack, confused, **when** it uses
