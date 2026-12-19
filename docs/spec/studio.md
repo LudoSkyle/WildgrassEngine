@@ -1034,6 +1034,31 @@ new game turns the line off, as switch 19 starts. Variables 18 and 20
 
 Tests: `tests/studio/follow_me_words_test.gd::test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count`
 
+### STU-201 A game made of a Studio project binds the followers as a Studio project does
+
+A game whose events run Studio's scripts (its script context Studio's or
+made from it), not a Studio project itself, gets the same binding: its
+imported events turn switch 19 on and set variable 19, and the line
+follows. The layer takes it back when it stops: switch 19 the story's own
+again, talking to the line's Pokémon and the saved games no longer its.
+
+- **Given** a game whose context is made from Studio's, **when** a new
+  game starts, **then** the line is off and follows the party; switch 19
+  on and variable 19 at 2, **then** it is on and two follow; the layer
+  stopped, **then** switch 19 no longer turns it.
+- **Given** no context or the engine's own, **when** switch 19 turns on,
+  **then** the line is as it was.
+- **Given** a Studio project, **then** the layer binds them once; it
+  stopped, **then** no binding listens to a new game.
+
+Tests: `tests/studio/module_test.gd::test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_line`,
+`tests/studio/module_test.gd::test_elsewhere_switch_19_is_only_the_story_s`,
+`tests/studio/module_test.gd::test_a_studio_project_binds_the_followers_once_given_back_when_it_stops`
+
+Why: the Sample, made of Studio's sample project, never showed a
+follower: the binding came only with a Studio project's layer, so the
+Pokéfan of map 015 turned on a switch nothing read.
+
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
 Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one
@@ -2147,23 +2172,28 @@ Tests: `tests/studio/boxes_look_test.gd::test_the_hand_glides_bobs_and_takes_its
 
 Why: the reference takes no key until its composition is done.
 
-### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices greyed
+### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices left out
 
 Select, Details, Quit; on the box's name Options, Previous, Next; in the
 battle view (one at a time) Select, Previous, Next on L and R; quick with
 a Pokémon lifted, Swap; grouped, Move on X; Clear on B while something is
 lifted or marked. While choosing, Cancel alone. A question is asked on the
 bottom line (none when lifting the quick way), its choices by the bottom
-right; the impossible ones greyed (PCS-041): confirmed, the buzzer and the
-question stays. Yes or no is asked No first, cancel saying no.
+right; the impossible ones left out, as the bag's and the party's
+(PCS-009). Yes or no is asked No first, cancel saying no.
 
 - **Given** a party's Pokémon holding nothing, **when** confirm is
-  pressed, **then** Take and Release are greyed, the key bar says Cancel
-  alone; Take confirmed, the buzzer.
+  pressed, **then** Move and Give alone are asked, the key bar says
+  Cancel alone.
 - **Given** an empty box, **when** Remove box is chosen, **then** "No",
   "Yes" are asked by the bottom right.
 
-Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_greyed_and_confirm_on_one_buzzes`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_left_out_as_the_bag_s_and_the_party_s`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+
+Why: the reference greys a choice that can't be taken (`disable_detect`)
+and buzzes when it is confirmed, in its PC as in its bag and party; Studio's
+PC leaves it out, as the engine's bag and party already do, so the three
+menus agree. Chosen by Ludovic, 2026-12-19.
 
 Why: the reference's key bar (file 9007's 14 to 23) says Clear on B in
 the quick and grouped ways even with nothing selected, where its B does

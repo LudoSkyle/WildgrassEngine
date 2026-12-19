@@ -344,6 +344,26 @@ Visible choices:
   it; the main games keep it.
 - Incinerate: the reference's burnt berry works again after a switch.
 
+Batch 11 is built (MOV-242 to MOV-248), as the reference but two rules
+Poképédia and the Pokémon fandom wiki both give: Spectral Thief steals
+before its blow, and Incinerate destroys the berry. Knock Off's words say
+both Pokémon's sides (19:1056 to 19:1062), a slip of the reference's
+fixed. No two wikis settle Feint's 50 on a target that protected itself,
+Knock Off's ×1.5 through Sticky Hold or a doll, Spectral Thief adding the
+stages rather than taking them, nor Core Enforcer on Multitype: each stays
+the reference's. Hyperspace Hole is Feint's procedure, its power its own.
+The sure effect is `sure_effect` of `basic`; Thief, Pay Day, Pluck and the
+other procedures that answered `effect_working()` with true use it now.
+Feint goes past Quick Guard and Wide Guard (`goes_past_protection` of the
+procedure) and lifts them through `lift()` of the protection, the one
+Phantom Force's lifting uses. Core Enforcer reads a move used this turn
+(`acted`) or a bag item used in the target's place (`used_item`), and
+suppresses with Gastro Acid's `suppress()`. Burn Up's AI weighing (batch
+10's proposal) is in: a blow from a user of its type, low from another.
+
+Left for later: Crafty Shield isn't in the engine; Feint lifts it with
+its batch.
+
 ### Batch 12: Pollen Puff, Sparkling Aria, Plasma Fists, Secret Power
 
 A sure effect that depends on the target or the place: Pollen Puff heals

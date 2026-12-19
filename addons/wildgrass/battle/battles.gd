@@ -18,6 +18,7 @@ const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
+const _Feint := preload("res://addons/wildgrass/battle/procedures/feint.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
 const _TypeByItem := preload("res://addons/wildgrass/battle/procedures/type_by_item.gd")
@@ -93,6 +94,13 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"synchronoise": preload("res://addons/wildgrass/battle/procedures/synchronoise.gd"),
 	&"fake_out": _Basic,
 	&"burn_up": preload("res://addons/wildgrass/battle/procedures/burn_up.gd"),
+	&"feint": _Feint,
+	&"hyperspace_hole": _Feint,
+	&"throat_chop": preload("res://addons/wildgrass/battle/procedures/throat_chop.gd"),
+	&"core_enforcer": preload("res://addons/wildgrass/battle/procedures/core_enforcer.gd"),
+	&"spectral_thief": preload("res://addons/wildgrass/battle/procedures/spectral_thief.gd"),
+	&"knock_off": preload("res://addons/wildgrass/battle/procedures/knock_off.gd"),
+	&"incinerate": preload("res://addons/wildgrass/battle/procedures/incinerate.gd"),
 	&"foul_play": preload("res://addons/wildgrass/battle/procedures/foul_play.gd"),
 	&"photon_geyser": preload("res://addons/wildgrass/battle/procedures/photon_geyser.gd"),
 	&"flying_press": preload("res://addons/wildgrass/battle/procedures/flying_press.gd"),

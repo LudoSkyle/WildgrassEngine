@@ -6,10 +6,8 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 const _Recharge := preload("res://addons/wildgrass/battle/effects/recharge.gd")
 
 
-func effect_working(
-	_battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
-) -> bool:
-	return true
+func _init() -> void:
+	sure_effect = true
 
 
 func deal_effect(

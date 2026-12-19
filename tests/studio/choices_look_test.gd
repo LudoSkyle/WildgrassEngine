@@ -3,8 +3,10 @@ extends GdUnitTestSuite
 # The choices of Studio's message box (feature 27): their words and colour.
 
 const World := preload("res://tests/support/walking_world.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 
 var _world: World
+var _studio: StudioProject.Studio
 
 
 func before_test() -> void:
@@ -19,6 +21,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	if _studio != null:
+		_studio.uninstall()
 	_world.root.free()
 	_world.cleanup()
 
@@ -64,3 +68,13 @@ func test_the_box_s_choices_are_written_in_the_colour_their_words_give() -> void
 	)
 	assert_that(plain).is_not_equal(Color("3050c8"))
 	_press("ui_cancel")
+
+
+# The reference puts a question's choices at the screen's top left while
+# its switch 26 is on.
+func test_studio_s_choices_stand_on_top_while_switch_26_is_on() -> void:
+	_studio = StudioProject.install(_world)
+	var dialogue := _world.config.get_config(&"dialogue") as WgDialogueConfig
+	assert_array([dialogue.choices_on_top, dialogue.letters_per_second]).is_equal(
+		["switch_26", 60.0]
+	)

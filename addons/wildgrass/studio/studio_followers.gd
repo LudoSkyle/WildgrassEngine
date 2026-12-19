@@ -29,6 +29,7 @@ var _story: WeakRef
 var _party: WeakRef
 var _events: WeakRef
 var _hooks: WeakRef
+var _save: WeakRef
 var _talk: _StudioFollowerTalk
 
 
@@ -59,12 +60,14 @@ func _init(services: WgServices) -> void:
 	services.party.add_choice(FOLLOW, FOLLOW_TEXT, _follow, LETS_GO, &"give", _can_follow)
 	services.party.add_choice(UNFOLLOW, UNFOLLOW_TEXT, _unfollow, LETS_GO, &"give", _is_followed)
 	if services.save != null:
-		services.save.new_game_started.connect(_on_new_game.unbind(1))
-		services.save.loaded.connect(_on_loaded.unbind(1))
+		_save = weakref(services.save)
+		services.save.new_game_started.connect(_on_new_game_started)
+		services.save.loaded.connect(_on_game_loaded)
 	_on_loaded()
 
 
-## Studio's own again: the switches, the hook and the choices given back.
+## Studio's own again: the switches, the hooks, the choices and the saved
+## games given back.
 func release() -> void:
 	var story: WgStoryService = _story.get_ref()
 	if story != null:
@@ -73,10 +76,23 @@ func release() -> void:
 	var hooks: WgHooksService = _hooks.get_ref()
 	if hooks != null:
 		hooks.remove(&"command_player", HOOK)
+		hooks.remove(&"interact", &"wildgrass_studio")
+	var save: WgSaveService = _save.get_ref() if _save != null else null
+	if save != null:
+		save.new_game_started.disconnect(_on_new_game_started)
+		save.loaded.disconnect(_on_game_loaded)
 	var party: WgPartyService = _party.get_ref()
 	if party != null:
 		party.remove_choice(FOLLOW)
 		party.remove_choice(UNFOLLOW)
+
+
+func _on_new_game_started(_slot: int) -> void:
+	_on_new_game()
+
+
+func _on_game_loaded(_slot: int) -> void:
+	_on_loaded()
 
 
 ## A new game: the line off, as switch 19 starts; the party following,

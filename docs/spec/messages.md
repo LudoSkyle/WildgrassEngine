@@ -614,6 +614,22 @@ Tests: `tests/dialogue/question_test.gd::test_a_long_list_scrolls_keeping_the_se
 Tests: `tests/dialogue/question_test.gd::test_choices_sit_against_the_frame_right_edge_on_its_outer_side`,
 `tests/dialogue/question_test.gd::test_a_gap_set_on_the_box_parts_its_choices_from_the_frame`
 
+### MSG-084 While `choices_on_top` holds, the choices stand at the screen's top left
+
+The dialogue config's `choices_on_top`, a story condition, puts a
+question's choices at the screen's top left corner, the box's `margin` in,
+instead of beside the frame; empty, never. Studio's layer names its switch
+26, as the reference.
+
+- **Given** `choices_on_top` "up_there", **when** a question shows with
+  the flag on, **then** its choices stand at (margin, margin); with it off,
+  against the frame.
+- **Given** Studio's layer installed, **then** `choices_on_top` is
+  "switch_26".
+
+Tests: `tests/dialogue/question_test.gd::test_while_choices_on_top_holds_the_choices_stand_at_the_top_left`,
+`tests/studio/choices_look_test.gd::test_studio_s_choices_stand_on_top_while_switch_26_is_on`
+
 ### MSG-052 A question cut short, or whose box cannot open, answers its cancel
 
 - **Given** a question waiting, **when** `close()` is called, **then** it

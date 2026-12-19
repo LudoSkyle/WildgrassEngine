@@ -813,7 +813,11 @@ Tests: `tests/walking/followers_test.gd::test_a_line_of_three_unfolds_step_by_st
 
 Tests: `tests/walking/followers_test.gd::test_removed_it_leaves_the_line_and_the_map_unfreed`,
 `tests/walking/followers_test.gd::test_removed_mid_step_it_ends_its_step_and_shows`,
-`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`
+`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`,
+`tests/walking/followers_test.gd::test_the_traveller_freed_first_as_the_game_quits_the_line_follows_no_one`
+
+The traveller freed first, as the game quits, leaves the line following
+no one, with no error.
 
 ### MVE-067 Out of place, a follower waits hidden on its leader's cell and level
 

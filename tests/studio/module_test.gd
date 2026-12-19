@@ -10,6 +10,7 @@ const RecordingDisplay := preload("res://tests/support/recording_display.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 const FOLDER := "res://addons/wildgrass/studio/"
 const StudioModule := preload("res://addons/wildgrass/studio/wildgrass_module.gd")
+const StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
 
 var _sandbox: Sandbox
 
@@ -111,6 +112,68 @@ func test_where_studio_s_scripts_run_a_loaded_game_s_look_is_found_again() -> vo
 		var engine := _start_engine()
 		add_child(engine)
 		assert_bool(engine.hooks.has(&"save_upgrade", &"wildgrass_studio_look")).is_false()
+		remove_child(engine)
+
+
+func test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_line() -> void:
+	var context := _sandbox.write(
+		"game_context.gd", 'extends "res://addons/wildgrass/studio/studio_script_context.gd"\n'
+	)
+	_sandbox.set_setting(WgScriptContext.SETTING, context)
+	var engine := _start_engine()
+	add_child(engine)
+	var module := engine.module(&"studio") as StudioModule
+	assert_bool(module.is_installed()).is_false()
+	engine.save.new_game()
+	assert_bool(engine.followers.enabled).is_false()
+	assert_bool(engine.followers.follow_party).is_true()
+	engine.story.set_flag(&"switch_19")
+	engine.story.set_value(&"variable_19", 2)
+	assert_bool(engine.followers.enabled).is_true()
+	assert_int(engine.followers.pokemon_count).is_equal(2)
+	assert_bool(engine.hooks.has(&"interact", &"wildgrass_studio")).is_true()
+	module.stop()
+	# Given back: switch 19 a flag of the story's own again.
+	engine.story.clear_flag(&"switch_19")
+	assert_bool(engine.followers.enabled).is_true()
+	assert_bool(engine.hooks.has(&"interact", &"wildgrass_studio")).is_false()
+	assert_array(engine.save.new_game_started.get_connections()).has_size(1)
+	remove_child(engine)
+
+
+func test_a_studio_project_binds_the_followers_once_given_back_when_it_stops() -> void:
+	_sandbox.set_setting("wildgrass/paths/studio", _sandbox.root)
+	_sandbox.write("project.studio", "{}")
+	var engine := _start_engine()
+	add_child(engine)
+	var module := engine.module(&"studio")
+	assert_bool(module.is_installed()).is_true()
+	assert_int(_followers_listening(engine)).is_equal(1)
+	module.stop()
+	assert_int(_followers_listening(engine)).is_equal(0)
+	remove_child(engine)
+
+
+## How many of Studio's followers' bindings listen to `engine`'s new games.
+func _followers_listening(engine: _Engine) -> int:
+	var count := 0
+	for connection: Dictionary in engine.save.new_game_started.get_connections():
+		var target := (connection["callable"] as Callable).get_object()
+		if target != null and target.get_script() == StudioFollowers:
+			count += 1
+	return count
+
+
+func test_elsewhere_switch_19_is_only_the_story_s() -> void:
+	for path: String in ["", "res://addons/wildgrass/events/script_context.gd"]:
+		_sandbox.set_setting(WgScriptContext.SETTING, path)
+		var engine := _start_engine()
+		add_child(engine)
+		engine.save.new_game()
+		engine.followers.enabled = false
+		engine.story.set_flag(&"switch_19")
+		assert_bool(engine.followers.enabled).is_false()
+		assert_bool(engine.followers.follow_party).is_false()
 		remove_child(engine)
 
 
