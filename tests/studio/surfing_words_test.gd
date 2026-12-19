@@ -110,13 +110,14 @@ func test_a_step_forward_goes_the_way_the_character_faces() -> void:
 	assert_that(player.destination).is_equal(SHORE + Vector2i.UP)
 
 
-func test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen() -> void:
+func test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen_knowing_it() -> void:
 	assert_bool(_world.holds('pokemon_party.has_skill("surf")', null)).is_false()
 	_party(1)
 	assert_bool(_world.holds('pokemon_party.has_skill("surf")', null)).is_true()
 	assert_bool(_world.holds('pokemon_party.has_skill(&"surf", true) == 1', null)).is_true()
 	assert_bool(_world.holds('pokemon_party.has_skill("fly", true) is bool', null)).is_true()
-	# The Pokémon chosen in the party menu, else the first knowing the move.
+	# The Pokémon chosen in the party menu if it knows the move, else the
+	# first knowing it.
 	_world.story.set_value(&"variable_43", -1)
 	await _world.run_script('set_gv(50, pokemon_index(&"has_skill", &"surf", true))')
 	_world.story.set_value(&"variable_43", 0)
@@ -127,20 +128,26 @@ func test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen() -> voi
 		)
 	)
 	await _world.run_script('set_gv(53, pokemon_index(&"has_pokemon", &"seel"))')
-	assert_array([_value(50), _value(51), _value(52), _value(53)]).is_equal([1, 0, -1, -1])
+	assert_array([_value(50), _value(51), _value(52), _value(53)]).is_equal([1, 1, -1, -1])
 	assert_array(_world.logged_lines("pokemon_index with has_pokemon")).is_not_empty()
+	# The first one taught it: chosen and knowing it, it surfs; chosen past
+	# the party's end, the first knowing it.
+	_world.party.at(0).learn(&"surf")
+	await _world.run_script('set_gv(43, 1)\nset_gv(54, pokemon_index(&"has_skill", &"surf"))')
+	await _world.run_script('set_gv(43, 6)\nset_gv(55, pokemon_index(&"has_skill", &"surf"))')
+	assert_array([_value(54), _value(55)]).is_equal([1, 0])
 
 
 func test_an_egg_knowing_the_move_is_left_out_and_no_pokemon_is_chosen_before_the_menu() -> void:
 	_party(1, true)
 	assert_bool(_world.party.at(0).is_egg()).is_true()
 	assert_bool(_world.holds('pokemon_party.has_skill(&"surf", true) == 2', null)).is_true()
-	# Variable 43 never set: none chosen; set to 0, the first.
+	# Variable 43 never set: none chosen; set to 0, the egg, never it.
 	await _world.run_script('set_gv(50, pokemon_index(&"has_skill", &"surf", true))')
 	assert_int(_value(50)).is_equal(2)
 	_world.story.set_value(&"variable_43", 0)
 	await _world.run_script('set_gv(50, pokemon_index(&"has_skill", &"surf", true))')
-	assert_int(_value(50)).is_equal(0)
+	assert_int(_value(50)).is_equal(2)
 
 
 func test_studio_s_landing_event_brings_the_player_ashore_on_foot() -> void:

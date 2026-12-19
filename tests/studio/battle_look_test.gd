@@ -252,8 +252,9 @@ func test_the_hp_gauge_takes_a_row_a_sixth_and_the_experience_one_fills_its_88_p
 	assert_that((fill.texture as AtlasTexture).region).is_equal(
 		Rect2(0, 16, ceili(92.0 * half / battler.max_hp), 4)
 	)
+	# None left: nothing drawn (an atlas of no width draws its whole row).
 	own.show_hp(0)
-	assert_that((fill.texture as AtlasTexture).region.size.x).is_equal(0.0)
+	assert_object(fill.texture).is_null()
 	for rate: Array in [[0.0, 0], [0.16, 0], [0.17, 1], [0.5, 3], [0.99, 5], [1.0, 5]]:
 		assert_int(Bar.hp_state(rate[0])).is_equal(rate[1])
 	for share: Array in [[0.0, 0], [0.001, 1], [0.5, 44], [1.0, 88], [2.0, 88]]:
@@ -268,6 +269,9 @@ func test_the_hp_gauge_takes_a_row_a_sixth_and_the_experience_one_fills_its_88_p
 	assert_that((gauge.texture as AtlasTexture).region.size.x).is_equal(
 		float(Bar.experience_width(own.experience_share(low + (high - low) / 2)))
 	)
+	# None of the level yet: nothing drawn either.
+	own.show_experience(low)
+	assert_object(gauge.texture).is_null()
 
 
 func test_a_partner_s_bar_is_the_ally_s_a_caught_foe_shows_its_ball_a_shiny_its_star() -> void:

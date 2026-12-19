@@ -61,6 +61,16 @@ static func own(screen: WgBattleScreen, shown: bool) -> void:
 			_show_bar(screen, slot, shown)
 
 
+## The HP the screen shows of `battler`, as far as the turn has played: the
+## bar's at its place; none shows it there, its HP as it is now.
+static func hp_shown(screen: WgBattleScreen, battler: WgBattler) -> int:
+	var slot := screen._shown.find(battler)
+	var bar := screen._bar(slot) if slot >= 0 else null
+	if bar != null and bar.battler == battler:
+		return bar.hp
+	return battler.hp
+
+
 ## Shows the bar of `slot` (`shown`), only over a Pokémon shown there.
 static func _show_bar(screen: WgBattleScreen, slot: int, shown: bool) -> void:
 	var bar := screen._bar(slot)
