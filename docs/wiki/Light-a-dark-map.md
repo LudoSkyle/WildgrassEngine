@@ -55,6 +55,7 @@ This page covers dynamic lights: a map gone dark, where lights follow the player
 | `is_shown()` | true while the dark shows |
 | `add(character, kind, animation, zoom_tick, opacity_tick, scale)` | adds a light, gives its number; `NOT_FOUND` (-1) for a kind, an animation or a character that is not there, `NOT_STARTED` (-2) while the dark does not show |
 | `switch(number, shown)` | shows or hides a light |
+| `is_flashing()` | true while the config's `flash_flag` holds |
 | `light(number)` | the `WgLight`, or null |
 
 `zoom_tick` and `opacity_tick` are where the animation starts: two flames of different ticks do not flicker together.
@@ -64,6 +65,7 @@ This page covers dynamic lights: a map gone dark, where lights follow the player
 | `on` | shown; hidden, its ticks still move on |
 | `scale` | its scale now |
 | `scale_to(scale, ticks)` | grows to `scale` in `ticks` even steps, one each tick it shows; at once below 1 |
+| `flash`, `flash_to(flash, ticks)` | Flash's growth, the zoom multiplied by it too (1 without), and its steps, as `scale_to()` |
 
 ## The `lights` config
 
@@ -71,6 +73,8 @@ This page covers dynamic lights: a map gone dark, where lights follow the player
 |---|---|---|
 | `kinds` | the reference's three | each kind by its number: `mode` (`normal`, centred, or `direction`, before its character and turned its way), `mask` (the picture of the light) and `color` (a picture drawn in the map, or empty), paths under the graphics folder |
 | `animations` | the reference's three | each animation by its number: its `zoom` list and its `opacity` list (0 to 255) |
+| `flash_flag` | empty | the story flag Flash sets: while it holds, the player's lights grow `flash_scale` times in `flash_ticks` ticks; a warp or a load clears it (not a crossing), the lights back at once. Empty: Flash grows nothing |
+| `flash_scale`, `flash_ticks` | `2.0`, `30` | how much the player's lights grow under Flash, and in how many ticks |
 
 The reference's animations: 0 steady; 1 a flame, its zoom and opacity waving over 120 ticks; 2 a light breathing, its zoom waving. A kind without a mode or a mask, or an animation without its two lists, gives the defaults back, said in the log.
 

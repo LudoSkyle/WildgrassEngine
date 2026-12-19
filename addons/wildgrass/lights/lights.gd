@@ -20,6 +20,19 @@ const NOT_STARTED := -2
 ## True while the map stands still (a battle played, a screen of its own
 ## open, given by the engine): the lights wait.
 var paused: Callable = func() -> bool: return false
+## The story, whose `flash_flag` grows the player's lights (feature 42);
+## none: Flash grows nothing.
+var story: WgStoryService:
+	set(value):
+		if story != null:
+			story.changed.disconnect(_on_story_changed)
+			story.restored.disconnect(_on_story_restored)
+		story = value
+		if story != null:
+			# Methods, not functions of their own: the story keeps no hold on
+			# the lights.
+			story.changed.connect(_on_story_changed)
+			story.restored.connect(_on_story_restored)
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -250,6 +263,8 @@ func reset() -> void:
 func _on_map_changed() -> void:
 	if _maps.is_crossing:
 		return
+	if is_flashing():
+		story.clear_flag(StringName(config().flash_flag))
 	_events_by_id.clear()
 	if _waiting:
 		var then := _then
@@ -280,7 +295,33 @@ func _made(
 	made.character = character
 	made.kind = kind
 	made.animation = animation
+	if character == 0 and is_flashing():
+		made.flash_to(config().flash_scale)
 	return made
+
+
+## True while the story's `flash_flag` holds (feature 42).
+func is_flashing() -> bool:
+	return story != null and story.has(StringName(config().flash_flag))
+
+
+## The player's lights grow to the config's `flash_scale` in its
+## `flash_ticks` as the flag turns on; back at once as it turns off.
+func _on_story_changed(name: StringName) -> void:
+	if name == StringName(config().flash_flag):
+		_flash(config().flash_ticks)
+
+
+## A load, or a new game: the player's lights as the flag holds, at once.
+func _on_story_restored() -> void:
+	_flash(0)
+
+
+func _flash(ticks: int) -> void:
+	var on := is_flashing()
+	for each in _lights:
+		if each.character == 0:
+			each.flash_to(config().flash_scale if on else 1.0, ticks if on else 0)
 
 
 ## The event of id `number` on the current map, or null; the map's events
