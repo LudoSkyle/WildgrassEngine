@@ -351,6 +351,64 @@ Tests: `tests/battle/history_reads_test.gd::test_fusion_flare_doubles_right_afte
 `tests/battle/history_reads_test.gd::test_fusion_bolt_doubles_right_after_fusion_flare`,
 `tests/battle/history_reads_test.gd::test_fusion_flare_hits_twice_as_hard_after_the_foe_s_fusion_bolt`
 
+### MOV-216 Fury Cutter doubles with each success in a row before it, up to 160
+
+As the reference: 40, 80, 160 at most. The row holds while its user's
+last success, on the turn before, was Fury Cutter or Mirror Move (which
+doesn't add to it); a miss or another move breaks it. A broken row starts
+again as its blow is dealt, a blow its doll took too, which adds nothing.
+It ends when its user leaves.
+
+- **Given** Fury Cutter used turn after turn, **when** it hits, **then**
+  40, 80, 160, 160.
+- **Given** a row of two, **when** Mirror Move comes between, **then** 160
+  next; after a miss or another move, 40.
+- **Given** a broken row, **when** Fury Cutter hits a doll, **then** the
+  next one is 40.
+
+Tests: `tests/battle/moves_in_a_row_test.gd::test_fury_cutter_doubles_with_each_success_in_a_row_up_to_160`,
+`tests/battle/moves_in_a_row_test.gd::test_fury_cutter_s_row_holds_through_mirror_move_and_ends_on_a_miss_or_another`,
+`tests/battle/moves_in_a_row_test.gd::test_fury_cutter_s_broken_row_starts_again_on_a_blow_its_doll_took`
+
+### MOV-217 Echoed Voice grows 40 for each turn in a row it was used, up to 200
+
+As the reference: 40, 80… 200, the turns counted on the field, whoever
+used it. Each use counts as it starts: one its user was kept from
+(asleep), with no target or missing too. Two in one turn give the same
+power. A turn with none ends it.
+
+- **Given** Echoed Voice used turn after turn, **when** it hits, **then**
+  40, 80, 120, 160, 200, 200.
+- **Given** a turn none uses it, **when** it is used next, **then** 40.
+- **Given** a foe's Echoed Voice, or the player's slept through, **when**
+  it is used next turn, **then** 80.
+
+Tests: `tests/battle/moves_in_a_row_test.gd::test_echoed_voice_grows_40_each_turn_in_a_row_up_to_200`,
+`tests/battle/moves_in_a_row_test.gd::test_echoed_voice_s_echo_ends_on_a_turn_none_uses_it`,
+`tests/battle/moves_in_a_row_test.gd::test_echoed_voice_counts_a_foe_s_use_and_a_use_its_user_slept_through`
+
+Why: Better than the reference: with no echo on the field it reads 40 +
+40, which only a read before any use (the AI's) sees; its power is 40
+then, as the main games (Poképédia and the Pokémon fandom wiki saying it
+starts at 40 and grows with each turn, none saying otherwise).
+
+### MOV-218 Rage raises its user's Attack on each blow it takes while its last success is Rage
+
+As the reference: a successful Rage makes its user rage; each blow of a
+move it then takes, standing, says "{pokemon}'s rage is building!" and
+gives it a stage of Attack. A missed Rage keeps it raging; a blow after
+another success ends it. It ends when its user leaves.
+
+- **Given** the player's Rage before the foe's Tackle, **when** the turn
+  ends, **then** "{pokemon}'s rage is building!" and +1 Attack; +2 after
+  a second turn.
+- **Given** a Rage that missed after one that hit, **when** a blow
+  follows, **then** +1 Attack; after a Tackle that hit, nothing, and the
+  rage ends.
+
+Tests: `tests/battle/moves_in_a_row_test.gd::test_rage_raises_its_user_s_attack_on_each_blow_it_takes`,
+`tests/battle/moves_in_a_row_test.gd::test_rage_holds_through_a_missed_rage_and_ends_after_another_success`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

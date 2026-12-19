@@ -2847,6 +2847,15 @@ msgstr "The wild {pokemon} is getting pumped!"
 msgid "wg.battle.laser_focus.foe"
 msgstr "The opposing {pokemon} is getting pumped!"
 
+msgid "wg.battle.rage"
+msgstr "{pokemon}'s rage is building!"
+
+msgid "wg.battle.rage.wild"
+msgstr "The wild {pokemon}'s rage is building!"
+
+msgid "wg.battle.rage.foe"
+msgstr "The opposing {pokemon}'s rage is building!"
+
 msgid "wg.battle.afflicted"
 msgstr "{pokemon} is afflicted by the curse!"
 
