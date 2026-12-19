@@ -349,6 +349,14 @@ func key(base: String) -> String:
 	return base + (".wild" if wild else ".foe")
 
 
+## Takes `new_types` as its own for the battle (Burn Up, Protean), the
+## type added after them gone; a copy's (Transform) own types to come back
+## stay as they were. Leaving the field, its form's come back.
+func set_types(new_types: Array[StringName]) -> void:
+	added_type = &""
+	types.assign(new_types)
+
+
 ## Adds `type` after its own, in place of the one added before (none:
 ## takes it away).
 func add_type(type: StringName) -> void:

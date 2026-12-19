@@ -179,6 +179,11 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `flame_burst` | each ally next to the target loses 1/16 of its max HP |
 | `relic_song` | Meloetta turns form, Aria to Pirouette and back |
 | `tri_attack` | `basic`: one of its statuses drawn by their chances (Studio's data fixed to a burn, paralysis or a freeze, 20 %) |
+| `snore` | fails from a user not acting asleep (`acts_asleep()`) |
+| `sucker_punch` | fails when every target plans no damaging move |
+| `synchronoise` | fails when no target shares its user's type; hits only those that do |
+| `fake_out` | `basic`, in `FIRST_TURN_ONLY` |
+| `burn_up` | fails from a user not of its type, then takes that type off it (`set_types()`) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

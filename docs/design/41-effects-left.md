@@ -55,7 +55,7 @@ it, and no second way is added.**
 | Changing an ability | `change_ability()` with `UNCHANGEABLE` and one list of abilities a receiver can't copy, the reference's own (Trace's `UNCOPIABLE` can't serve); its banner and words | 22 | 40 |
 | Toggling a field or side effect | find it, refuse or end it, or add it with its turns | 25 | 26 |
 | The weather felt | a hook told when the weather starts, ends, is cleared or is masked (Air Lock), and a "counts as sun / as rain" reader for every reader of the weather | 30 | 40 |
-| Acting asleep | one test beside `SLEEPING_MOVES`: asleep, and Comatose once batch 10 is in | 1 | 10, 17, 28, 29 |
+| Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
 | Changing form | banner, `change_form()`, its `form` event and words; `schooling.gd` made the base of the forms by HP | 8 | 9, 40 |
 | A terrain's start | in `effects/terrain.gd`, as the weather's `start()`, shared with `procedures/terrain.gd` | 34 | — |
 | Reflecting a move | a target/user remap in `use_move()` before the procedure | 20 | 38 |
@@ -302,6 +302,27 @@ Visible choices:
   any single-type target.
 - Comatose's 59:1906 "{pokemon} is drowsing!" as it comes in is unused by
   the reference; the main games say it.
+
+Batch 10 is built (MOV-237 to MOV-241, ABL-077), as the reference but
+Synchronoise, which hits only a Pokémon of one of its user's types, as
+Poképédia and the Pokémon fandom wiki give. No two wikis settle Sucker
+Punch on a target that already moved, Comatose's words as it comes in, nor
+Wake-Up Slap's "woke up!" on Comatose: each stays the reference's. Comatose
+acts asleep (`acts_asleep()`) and keeps every major status off, Rest's and
+Yawn's too, even from a mold breaker. Fake Out joins `FIRST_TURN_ONLY`;
+Burn Up reads its user's types on the move played, before Protean, and
+takes the type off with `set_types()` of `WgBattler`, which Protean now
+uses too. A pure Fire user is left with no type, as the reference's.
+
+Left for later:
+- Protean's banner still shows before Burn Up fails: the engine tells
+  Protean before a move's `usable()`, for every move.
+- Fake Out through Instruct waits for Instruct (batch 15).
+- The reference's Snore AI reads the turns slept so far, which the engine
+  doesn't count; Snore keeps the default weighing.
+- The reference's Burn Up AI weighs it low from a user of its type, the
+  wrong way round; not ported. Proposal: weigh it as a blow from a user
+  of its type, low from another.
 
 ### Batch 11: Feint, Hyperspace Hole, Throat Chop, Core Enforcer, Spectral Thief, Knock Off, Incinerate
 

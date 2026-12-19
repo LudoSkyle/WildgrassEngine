@@ -2,8 +2,8 @@
 ## its status before replaced, then gets all its HP back: "{pokemon} fell
 ## asleep!", then "{pokemon} slept and became healthy!" (19:306, 638),
 ## Heal Block or not. Asleep two turns, it acts on the third. It fails,
-## "{pokemon} stays awake!" (19:451): with Insomnia, Vital Spirit or Sweet
-## Veil, the ability's banner first; at full HP. On Electric or Misty
+## "{pokemon} stays awake!" (19:451): with Insomnia, Vital Spirit, Sweet
+## Veil or Comatose, the ability's banner first; at full HP. On Electric or Misty
 ## Terrain, it fails with the terrain's words. Heal Block refuses it as a
 ## move healing (its `heal` flag). As the main games: an ally's Sweet Veil
 ## and Leaf Guard in the sun make it fail too, and Early Bird keeps its
@@ -15,7 +15,7 @@ const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 ## Its sleep's count: one less at each try to act, it acts at 0.
 const TURNS := 3
 ## The abilities of its user that keep it awake.
-const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"sweet_veil"]
+const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"sweet_veil", &"comatose"]
 
 
 func effect_working(
