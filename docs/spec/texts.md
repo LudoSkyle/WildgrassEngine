@@ -1063,6 +1063,12 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.spite` | It reduced the PP of {pokemon}’s {move} by {count}! (Spite) | `100019:641` |
 | `wg.battle.grudge` | {pokemon} wants its target to bear a grudge! (Grudge used) | `100019:632` |
 | `wg.battle.grudge.taken` | {pokemon}’s {move} lost all of its PP due to the grudge! (Grudge's holder knocked out) | `100019:635` |
+| `wg.battle.encore` | {pokemon} received an encore! (Encore used) | `100019:559` |
+| `wg.battle.encore.ended` | {pokemon}’s encore ended! (Encore over) | `100019:562` |
+| `wg.battle.torment` | {pokemon} was subjected to torment! (Torment used) | `100019:577` |
+| `wg.battle.torment.refused` | {pokemon} can’t use the same move twice in a row due to the torment! (a tormented Pokémon's last move chosen) | `100019:580` |
+| `wg.battle.imprison` | {pokemon} sealed any moves its target shares with it! (Imprison used) | `100019:586` |
+| `wg.battle.imprison.refused` | {pokemon} can’t use its sealed {move}! (a move sealed by a foe's Imprison) | `100019:589` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
