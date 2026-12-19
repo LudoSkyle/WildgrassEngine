@@ -1974,8 +1974,12 @@ player's at (6, 10).
   and (184, 12).
 - **Given** Flamon caught before, **then** its ball; a partner's Pokémon,
   the ally's background; burnt, the burn's row; shiny, the star.
+- **Given** species named by keys ("Simplemon" and "Flamèche" in French),
+  **when** the player chooses in French, **then** the bars say
+  "Simplemon" and "Flamèche"; the player's called "Plainmon", "Plainmon".
 
 Tests: `tests/studio/battle_look_test.gd::test_the_bars_stand_where_the_reference_puts_them_in_studio_s_pictures`,
+`tests/studio/battle_look_test.gd::test_the_bars_name_a_species_in_the_language_read_a_nickname_as_typed`,
 `tests/studio/battle_look_test.gd::test_a_double_s_bars_stand_where_the_reference_puts_them_side_by_side`,
 `tests/studio/battle_look_test.gd::test_a_partner_s_bar_is_the_ally_s_a_caught_foe_shows_its_ball_a_shiny_its_star`
 

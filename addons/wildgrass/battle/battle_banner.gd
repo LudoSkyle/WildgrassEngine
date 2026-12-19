@@ -8,11 +8,12 @@ extends Panel
 @export var text_label: NodePath = ^"Text"
 
 
-## Shows `battler`'s ability or item, named `what`.
+## Shows `battler`'s ability or item, named `what`: its name in the
+## language read.
 func write(battler: WgBattler, what: String) -> void:
 	var text := get_node_or_null(text_label) as Label
 	if text != null:
-		text.text = "%s\n%s" % [battler.name(), what]
+		text.text = "%s\n%s" % [TranslationServer.translate(battler.name()), what]
 
 
 ## Moved to `x` on its way in or out.

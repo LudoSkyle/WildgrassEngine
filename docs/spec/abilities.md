@@ -107,6 +107,11 @@ banner only sounds.
 - **Given** a banner whose middle is right of the screen's, its left edge
   left of it, **then** it comes from the right edge, smoothly in the
   engine's look.
+- **Given** a wild Flamon whose species' name is the key
+  `species.flamon.name`, "Flamèche" in French, against the player's
+  Flamon called "Flamon", **when** each bar and each banner shows in
+  French, **then** the foe's say "Flamèche", the player's "Flamon", as
+  typed.
 
 Tests: `tests/battle/battle_banner_test.gd::test_hidden_until_shown`,
 `tests/battle/battle_banner_test.gd::test_in_a_double_each_place_shows_its_own_the_player_s_from_the_left`,
@@ -117,7 +122,8 @@ Tests: `tests/battle/battle_banner_test.gd::test_hidden_until_shown`,
 `tests/battle/battle_banner_test.gd::test_an_item_s_names_the_item_an_unknown_ability_its_symbol`,
 `tests/battle/battle_banner_test.gd::test_shown_again_while_up_it_stays_its_full_time_again`,
 `tests/battle/battle_banner_test.gd::test_an_item_s_banner_over_the_ability_s_each_its_own_time`,
-`tests/battle/battle_banner_test.gd::test_intimidate_in_a_battle_played_shows_its_banner_and_the_battle_goes_on`
+`tests/battle/battle_banner_test.gd::test_intimidate_in_a_battle_played_shows_its_banner_and_the_battle_goes_on`,
+`tests/battle/battle_banner_test.gd::test_the_bars_and_banners_name_a_species_in_the_language_read_a_nickname_as_typed`
 
 ### ABL-008 An ability is named in the words by the game's name, else by its id
 

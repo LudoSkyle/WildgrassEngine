@@ -163,6 +163,26 @@ func test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages
 	assert_array(boxes).contains([[false, true]])
 
 
+func test_the_bars_name_a_species_in_the_language_read_a_nickname_as_typed() -> void:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message("species.flamon.name", "Flamèche")
+	french.add_message("species.plainmon.name", "Simplemon")
+	TranslationServer.add_translation(french)
+	TranslationServer.set_locale("fr")
+	_world.species.find(&"flamon").name = "species.flamon.name"
+	_world.species.find(&"plainmon").name = "species.plainmon.name"
+	var screen := _choosing()
+	var names := [_node(screen._bar(0), "Name"), _node(screen._bar(1), "Name")].map(
+		func(label: Label) -> String: return label.text
+	)
+	_world.party.at(0).nickname = "Plainmon"
+	screen._bar(0).refresh()
+	names.append((_node(screen._bar(0), "Name") as Label).text)
+	TranslationServer.remove_translation(french)
+	assert_array(names).is_equal(["Simplemon", "Flamèche", "Plainmon"])
+
+
 func test_the_bars_stand_where_the_reference_puts_them_in_studio_s_pictures() -> void:
 	var screen := _choosing()
 	var own := screen._bar(0)

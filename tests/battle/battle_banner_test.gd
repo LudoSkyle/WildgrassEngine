@@ -50,6 +50,39 @@ func _text(screen: WgBattleScreen, side: int, item := false) -> String:
 	return (_banner(screen, side, item).get_node(^"Text") as Label).text
 
 
+## Flamon's name a key the language read names "Flamèche".
+func _french_flamon() -> Translation:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message("species.flamon.name", "Flamèche")
+	TranslationServer.add_translation(french)
+	TranslationServer.set_locale("fr")
+	_world.species.find(&"flamon").name = "species.flamon.name"
+	return french
+
+
+func test_the_bars_and_banners_name_a_species_in_the_language_read_a_nickname_as_typed() -> void:
+	var french := _french_flamon()
+	_world.add_party([_world.make(&"flamon", [&"tackle"], 50, {"ability": &"intimidate"})])
+	_world.party.at(0).nickname = "Flamon"
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.start()
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	var names: Array[String] = []
+	for side in 2:
+		var bar := screen.get_node(screen.bars[side]) as WgBattleBar
+		bar.battler = battle.sides[side][0]
+		bar.refresh()
+		names.append((bar.get_node(bar.name_label) as Label).text)
+		Banner.show(screen, _event(screen, &"ability", side, &"intimidate"))
+		names.append(_text(screen, side))
+	TranslationServer.set_locale("en")
+	TranslationServer.remove_translation(french)
+	assert_array(names).is_equal(
+		["Flamon", "Flamon\nIntimidate", "Flamèche", "Flamèche\nIntimidate"]
+	)
+
+
 func test_hidden_until_shown() -> void:
 	var screen := _screen()
 	for side in 2:

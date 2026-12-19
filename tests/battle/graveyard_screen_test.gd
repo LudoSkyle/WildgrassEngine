@@ -36,6 +36,21 @@ func _open() -> WgGraveyardScreen:
 	return _world.screens.open(&"graveyard") as WgGraveyardScreen
 
 
+func test_a_buried_one_s_species_is_named_in_the_language_read() -> void:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message("species.aquamon.name", "Aquamèche")
+	TranslationServer.add_translation(french)
+	TranslationServer.set_locale("fr")
+	_world.species.find(&"aquamon").name = "species.aquamon.name"
+	_bury_two()
+	var screen := _open()
+	var words := [screen.words_of(0), screen.words_of(1)]
+	TranslationServer.set_locale("en")
+	TranslationServer.remove_translation(french)
+	assert_array(words).is_equal(["In memory of: Blaze", "In memory of: Aquamèche"])
+
+
 func test_the_graveyard_parades_the_first_buried_first_in_grey_under_its_words() -> void:
 	var buried := _bury_two()
 	var screen := _open()
