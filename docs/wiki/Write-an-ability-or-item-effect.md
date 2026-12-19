@@ -76,7 +76,9 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 
 ## The hooks
 
-Asked of every effect concerned, in this order: the battlers' own effects (confusion…), their statuses, their sides' effects (walls, Mist), the weather, the terrain, the field's effects, the battlers' abilities, then their held items; battlers fastest first.
+Asked of every effect concerned, in this order: the battlers' own effects (confusion…), their statuses, their sides' effects (walls, Mist), the weather, the terrain, the field's effects, the battlers' abilities, their allies' abilities that reach allies, then their held items; battlers fastest first.
+
+An ability that acts for its holder's allies too (an aura, Sweet Veil) overrides `reaches_allies()` to return true: it is then asked with each ally's effects on the field, so its hooks must look at whom they are asked about (`target.side == holder.side`), not take `holder` for granted.
 
 | Hook | When | Returns |
 |---|---|---|

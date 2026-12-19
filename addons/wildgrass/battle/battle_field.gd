@@ -14,8 +14,10 @@ const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
 ## Every effect on `battlers` (each once), in the reference's order: the battlers by
 ## their raw speed (`by_speed()`, a tie drawn), their own effects, then their statuses;
 ## their places'; their sides'; the weather, the terrain, the field's; then their
-## abilities, then their items. Not `drawn`, the battlers as given, nothing
-## drawn (a question asked again and again: `move_refusal()`).
+## abilities, then their allies' abilities that reach allies
+## (`reaches_allies()`: an aura, Sweet Veil), then their items. Not
+## `drawn`, the battlers as given, nothing drawn (a question asked again
+## and again: `move_refusal()`).
 static func each_effects(
 	battle: WgBattle, battlers: Array[WgBattler], drawn := true
 ) -> Array[WgBattleEffect]:
@@ -56,10 +58,32 @@ static func each_effects(
 		var own := ability_of(battle, battler)
 		if own != null:
 			found.append(own)
+	found.append_array(_allies_abilities(battle, ordered))
 	for battler in ordered:
 		var own := item_of(battle, battler)
 		if own != null:
 			found.append(own)
+	return found
+
+
+## The abilities of `battlers`' allies on the field that reach allies
+## (`reaches_allies()`), each once, but those of `battlers` themselves, as
+## the reference's: by `battlers`' order, then each one's allies'.
+static func _allies_abilities(
+	battle: WgBattle, battlers: Array[WgBattler]
+) -> Array[WgBattleEffect]:
+	var found: Array[WgBattleEffect] = []
+	var seen: Array[WgBattler] = []
+	for battler in battlers:
+		if not battler.on_field():
+			continue
+		for ally in battle.allies_of(battler):
+			if ally in battlers or ally in seen:
+				continue
+			seen.append(ally)
+			var own := ability_of(battle, ally)
+			if own != null and own.reaches_allies():
+				found.append(own)
 	return found
 
 

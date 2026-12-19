@@ -1035,6 +1035,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.bide.unleashed` | {pokemon} unleashed its energy! (Bide's third turn) | `100019:748` |
 | `wg.battle.after_you` | {pokemon} took the kind offer! (After You's target moving next) | `100019:1140` |
 | `wg.battle.quash` | {pokemon}’s move was postponed! (Quash's target moving last) | `100019:1137` |
+| `wg.battle.dark_aura` | {pokemon} is radiating a dark aura! (as its holder comes in) | `100019:1201` |
+| `wg.battle.fairy_aura` | {pokemon} is radiating a fairy aura! (as its holder comes in) | `100019:1204` |
+| `wg.battle.aura_break` | {pokemon} reversed all other Pokémon’s auras! (as its holder comes in) | `100019:1231` |
 | `wg.battle.focus_punch.focusing` | {pokemon} is tightening its focus! (Focus Punch's start of turn) | `100019:616` |
 | `wg.battle.beak_blast.heating` | {pokemon} started heating up its beak! (Beak Blast's start of turn) | `100059:1880` |
 | `wg.battle.shell_trap.set` | {pokemon} set a shell trap! (Shell Trap's start of turn) | `100059:1884` |
