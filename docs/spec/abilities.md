@@ -694,6 +694,51 @@ Tests: `tests/battle/abilities_traced_test.gd::test_battle_bond_keeps_its_form_a
 `tests/battle/abilities_traced_test.gd::test_battle_bond_knocked_out_in_form_1_is_back_in_form_0_for_good`,
 `tests/battle/abilities_traced_test.gd::test_battle_bond_knocked_out_otherwise_is_back_in_form_0_once_replaced`
 
+## Primal weathers
+
+### ABL-078 Desolate Land, Primordial Sea and Delta Stream bring their weather for good as their Pokémon comes in
+
+Extremely harsh sunlight, heavy rain, strong winds
+([Weather and terrain](weather-and-terrain.md)), with the ability's
+banner and the weather's words.
+
+- **Given** a Pokémon with Desolate Land, **when** the battle starts,
+  **then** its banner, "The sunlight turned extremely harsh!", and the
+  weather still on after eight turns.
+- **Given** its weather on already, **when** another Pokémon takes the
+  ability, **then** nothing is shown or said.
+
+Tests: `tests/battle/primal_weather_test.gd::test_each_brings_its_weather_for_good_with_its_banner_and_words`,
+`tests/battle/primal_weather_test.gd::test_its_weather_on_already_it_says_nothing`
+
+### ABL-079 Its weather ends as its Pokémon leaves, faints or loses the ability
+
+With the weather's words ("The harsh sunlight faded."); a faint, by a
+blow or not, says them after its fainting words, as the reference's.
+
+- **Given** a Pokémon with Desolate Land, **when** it is switched out,
+  **then** the harsh sunlight fades.
+- **Given** a foe with Primordial Sea, **when** it faints, **then** "The
+  heavy rain has lifted!" after its fainting words.
+
+Tests: `tests/battle/primal_weather_test.gd::test_its_weather_ends_as_its_holder_leaves`,
+`tests/battle/primal_weather_test.gd::test_its_weather_ends_after_its_holder_s_fainting_words_whatever_felled_it`,
+`tests/battle/primal_weather_test.gd::test_its_weather_ends_as_its_holder_loses_the_ability`
+
+### ABL-080 Another Pokémon with the same ability keeps the weather; else the fastest with another primal ability brings its own
+
+The speed in battle, stages and abilities included; a tie goes to the
+first on the field.
+
+- **Given** two Pokémon with Desolate Land, **when** one faints, **then**
+  the sunlight stays, unsaid.
+- **Given** heavy rain, Desolate Land and a faster Delta Stream on the
+  field, **when** the Primordial Sea Pokémon faints, **then** Delta
+  Stream's banner and the strong winds, not the rain's end.
+
+Tests: `tests/battle/primal_weather_test.gd::test_another_holder_of_the_same_ability_keeps_it_silently`,
+`tests/battle/primal_weather_test.gd::test_the_fastest_holder_of_another_primal_ability_brings_its_own`
+
 ## Honey Gather
 
 ### ABL-065 After a battle won, a Pokémon with Honey Gather holding nothing may find Honey: half its level in a hundred

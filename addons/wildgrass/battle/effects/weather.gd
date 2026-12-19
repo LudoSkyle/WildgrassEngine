@@ -10,6 +10,16 @@
 ## Nine: `battle_field.gd`), when it only counts its turns. Fog, the map's
 ## only, changes nothing but what reads any weather (Moonlight's heal,
 ## Weather Ball's power), as the reference's; Defog lifts it.
+##
+## The primal weathers (design 41, batch 30), each brought by its ability
+## (`abilities/primal_weather.gd`), never end by turns: extremely harsh
+## sunlight (`hardsun`: Fire ×1.5, Water moves evaporate), heavy rain
+## (`hardrain`: Water ×1.5, Fire moves fizzle out) and strong winds
+## (`strong_winds`: nothing super effective on a Flying type's Flying).
+## While one is on, no other weather starts but another primal one; strong
+## winds end at an end of turn with no Delta Stream on the field. Their
+## readers count extremely harsh sunlight as sun, heavy rain as rain
+## (`COUNTS_AS`), as the reference's.
 extends WgBattleEffect
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -18,7 +28,29 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const FACTORS: Dictionary[StringName, Dictionary] = {
 	&"rain": {&"water": 1.5, &"fire": 0.5},
 	&"sunny": {&"fire": 1.5, &"water": 0.5},
+	&"hardsun": {&"fire": 1.5},
+	&"hardrain": {&"water": 1.5},
 }
+## What each primal weather counts as for its readers (Solar Beam,
+## Chlorophyll…).
+const COUNTS_AS: Dictionary[StringName, StringName] = {
+	&"hardsun": &"sunny",
+	&"hardrain": &"rain",
+}
+## The weathers that never end by turns, and refuse any other but each
+## other, with the words of a weather refused (a move's, not an ability's).
+const PRIMAL: Dictionary[StringName, String] = {
+	&"hardsun": "wg.battle.hardsun.refused",
+	&"hardrain": "wg.battle.hardrain.refused",
+	&"strong_winds": "wg.battle.strong_winds.refused",
+}
+## The moves of a type a primal weather keeps off each target, its words.
+const FOILED: Dictionary[StringName, Array] = {
+	&"hardsun": [&"water", "wg.battle.hardsun.evaporated"],
+	&"hardrain": [&"fire", "wg.battle.hardrain.fizzled"],
+}
+## The ability that keeps strong winds on.
+const WINDS_ABILITY := &"delta_stream"
 
 ## Its words as it starts.
 const STARTED: Dictionary[StringName, String] = {
@@ -27,6 +59,9 @@ const STARTED: Dictionary[StringName, String] = {
 	&"sandstorm": "wg.battle.sandstorm",
 	&"hail": "wg.battle.hail",
 	&"fog": "wg.battle.fog",
+	&"hardsun": "wg.battle.hardsun",
+	&"hardrain": "wg.battle.hardrain",
+	&"strong_winds": "wg.battle.strong_winds",
 }
 ## At each end of turn but its last.
 const RAGING: Dictionary[StringName, String] = {
@@ -68,22 +103,65 @@ func _init(weather: StringName, weather_turns: int) -> void:
 	turns = weather_turns
 
 
-## `name` starts in place of the weather on, for 5 turns (8 when `user`
-## holds its rock), with its words: Rain Dance, Drizzle… False, with
-## nothing done, if it is already on.
+## `weather` starts in place of the weather on, with its words: for 5 turns
+## (8 when `user` holds its rock), a primal one for good (Rain Dance,
+## Drizzle, Desolate Land…), then the effects on the field are told
+## (`tell()`). False, with nothing done, if it is already on. Refused by a
+## primal weather (`refusal()`), nothing starts and its words are said:
+## true, as the reference's move, which does not fail.
 static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> bool:
 	if battle.weather != null and battle.weather.name == weather:
 		return false
+	var refused := refusal(battle, weather)
+	if not refused.is_empty():
+		battle.say(refused)
+		return true
 	var turns_on := (
-		battle.config.weather_rock_turns
-		if user != null and user.active_item(battle) == ROCKS.get(weather, &"")
-		else battle.config.weather_turns
+		-1
+		if PRIMAL.has(weather)
+		else (
+			battle.config.weather_rock_turns
+			if user != null and user.active_item(battle) == ROCKS.get(weather, &"")
+			else battle.config.weather_turns
+		)
 	)
 	if battle.weather != null:
 		battle.weather.kill()
 	battle.weather = new(weather, turns_on)
+	battle.weather.current_battle = battle
 	battle.say(STARTED[weather])
+	_BattleField.tell_weather(battle)
 	return true
+
+
+## The words of the primal weather on that refuses `weather`; empty if
+## none does (another primal one starts), as the reference's.
+static func refusal(battle: WgBattle, weather: StringName) -> String:
+	if battle.weather == null or battle.weather.is_dead() or PRIMAL.has(weather):
+		return ""
+	return PRIMAL.get(battle.weather.name, "")
+
+
+## True if `weather` would start: not on already, not refused, as the
+## reference's `weather_appliable?` (an ability's weather, the AI).
+static func appliable(battle: WgBattle, weather: StringName) -> bool:
+	return (
+		(battle.weather == null or battle.weather.name != weather)
+		and refusal(battle, weather).is_empty()
+	)
+
+
+## The weather on ends, with its words, and the effects on the field are
+## told (`tell()`); nothing without one.
+static func end(battle: WgBattle) -> void:
+	var gone := battle.weather
+	if gone == null:
+		return
+	battle.weather = null
+	gone.kill()
+	if STARTED.has(gone.name):
+		battle.say(STARTED[gone.name] + ".ended")
+	_BattleField.tell_weather(battle)
 
 
 func mod1_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool) -> float:
@@ -91,6 +169,45 @@ func mod1_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove, _critic
 		return 1.0
 	var factors: Dictionary = FACTORS.get(name, {})
 	return float(factors.get(move.type, 1.0))
+
+
+## A primal weather keeps a move of its foiled type off each target, its
+## words said (any category, as the reference's).
+func on_move_prevention_target(
+	battle: WgBattle, _user: WgBattler, _target: WgBattler, move: WgMove
+) -> bool:
+	var foiled: Array = FOILED.get(name, [])
+	if not felt or foiled.is_empty() or move.type != foiled[0]:
+		return false
+	battle.say(foiled[1])
+	return true
+
+
+## Strong winds: a type super effective on a Flying type's Flying hits it
+## normally.
+func type_factor(type: StringName, defending: StringName) -> float:
+	if name != &"strong_winds" or not felt or defending != &"flying":
+		return -1.0
+	var battle := current_battle
+	if battle == null or battle.types.factor(type, [&"flying"]) <= 1.0:
+		return -1.0
+	return 1.0
+
+
+## Strong winds: once a move but a status one reached its targets, its
+## words if its type is super effective on the Flying type of one.
+func on_post_accuracy_check(
+	battle: WgBattle, _user: WgBattler, targets: Array[WgBattler], move: WgMove
+) -> void:
+	if (
+		name != &"strong_winds"
+		or not felt
+		or move.category == WgMove.Category.STATUS
+		or battle.types.factor(move.type, [&"flying"]) <= 1.0
+		or not targets.any(func(target: WgBattler) -> bool: return target.has_type(&"flying"))
+	):
+		return
+	battle.say("wg.battle.strong_winds.weakened")
 
 
 func defense_multiplier(
@@ -102,14 +219,19 @@ func defense_multiplier(
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
+	if name == &"strong_winds" and not battle.fighting().any(_has_winds_ability):
+		if battle.weather == self:
+			end(battle)
+		return
 	if turns > 0:
 		turns -= 1
 		if turns == 0:
 			if battle.weather == self:
-				battle.weather = null
-			kill()
-			if STARTED.has(name):
-				battle.say(STARTED[name] + ".ended")
+				end(battle)
+			else:
+				kill()
+				if STARTED.has(name):
+					battle.say(STARTED[name] + ".ended")
 			return
 	if felt and RAGING.has(name):
 		battle.say(RAGING[name])
@@ -140,3 +262,7 @@ func _hurt_all(battle: WgBattle) -> void:
 		battle.say("wg.battle.%s.buffeted" % name, {"pokemon": battler.name()}, battler)
 		@warning_ignore("integer_division")
 		battle.hurt(battler, maxi(battler.max_hp / 16, 1))
+
+
+static func _has_winds_ability(battler: WgBattler) -> bool:
+	return battler.ability == WINDS_ABILITY
