@@ -573,6 +573,18 @@ Visible choices:
 - Torment on a Pokémon already tormented: "But it failed!" in the main
   games.
 
+Batch 19 is built (MOV-281 to MOV-283). A move's user is stopped by its
+own effects, then by its foes' (`on_move_prevention_foe`, Imprison's):
+`prevention()` of `battle_field.gd`. Encore turns its target's move left
+this turn into the move encored (`replace_move()` of `battle_order.gd`)
+and refuses the others in the menu with the Choice items' words. Its
+turns wait while its holder is asleep, frozen or flinched, as the
+reference's code reads (it never ends them early). Two wikis agree an
+Encore'd Pokémon whose move is disabled struggles: Struggle goes through
+Encore. Everything else keeps the reference: the wikis are silent on
+Torment used twice, and only Poképédia leaves out Metronome and the
+moves calling another from Encore.
+
 ### Batch 20: Snatch, Magic Coat
 
 Priority moves for the turn that steal or reflect a move flagged so.
@@ -765,12 +777,28 @@ Visible choices:
 - The reference boosts a move that kept its type (Weather Ball, Hidden
   Power, Judgment).
 
+Batch 33 is built (ABL-090 to ABL-092), as the reference throughout:
+Poképédia gives a lower factor from the seventh generation (and × 1.2 to
+Normalize), but Bulbapedia and the fandom are unreachable, so no
+departure. The abilities are
+`abilities/type_changing.gd` (`on_move_type_change`, and the boost read on
+the move's data type); a Normalize holder's Thunder Wave skips the Ground
+check of `battle_statuses.gd`, as the reference's.
+
 ### Batch 34: Electric Surge, Grassy Surge, Misty Surge, Psychic Surge, Slush Rush, Surge Surfer, Quick Feet
 
 A terrain on coming in (a terrain's start comes with this batch), and
 Speed ×2 in hail or on Electric Terrain, ×1.5 with a status.
 
 Visible choices: none beyond the reference.
+
+Batch 34 is built (ABL-086 to ABL-089), as the reference throughout
+(Poképédia agrees; Bulbapedia and the fandom unreachable). A terrain's
+start is `start()` of `effects/terrain.gd` (with `appliable()`), which the
+terrain moves and `abilities/surge.gd` share: its turns, the one on ending
+with its words, its own words. Slush Rush is a row of
+`weather_speed.gd`; Surge Surfer and Quick Feet are rows of
+`stat_boost.gd`.
 
 ### Batch 35: Reckless, Pure Power, Fur Coat, Flare Boost, Mega Launcher, Filter, Solid Rock, Prism Armor, Neuroforce, Fluffy, Shadow Shield
 
@@ -783,6 +811,13 @@ Visible choices:
 - Fluffy on a contact Fire move: ×0.5 only in the reference; ×1 in the
   main games.
 - Reckless boosts Struggle in the reference.
+
+Batch 35 is built (ABL-093 to ABL-101), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+no visible choice departs. Reckless, Shadow Shield and Fluffy are rows of
+`power_factor.gd`; Pure Power, Fur Coat and Flare Boost of
+`stat_boost.gd`; Mega Launcher, Neuroforce, Filter, Solid Rock and Prism
+Armor of `damage_factor.gd`.
 
 ### Batch 36: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Motor Drive, Lightning Rod, Cute Charm, Magnet Pull
 
@@ -805,6 +840,15 @@ Visible choices:
   reference.
 - Unaware: the attacker's raised Attack counts on a critical hit in the
   reference.
+
+Batch 37 is built (ABL-102 to ABL-112), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+neither visible choice departs. Tangled Feet, Serene Grace and Super Luck
+are `abilities/odds.gd`; Simple and Wonder Guard have their own scripts.
+No Guard and Unaware are read by id in `battle_formulas.gd` (the chance of
+hit, the damage's stages), Scrappy in its `type_factors()` (which now
+takes the move's user), Rock Head in `battle_health.gd`'s recoil, Light
+Metal in `weight()` of `battler.gd`.
 
 ### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
 
@@ -851,6 +895,19 @@ Visible choices:
   enters as Blade in the reference; the main games always enter in
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
+
+Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
+are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
+Skin and Merciless, as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
+the chance.
+
+Batch 41's presence abilities (ABL-118 to ABL-120) are
+`abilities/presence.gd`: Download, Forewarn and Pressure, as the
+reference throughout (Poképédia alone is readable; Bulbapedia and the
+fandom unreachable). Pressure makes any move of a foe cost 1 PP more
+(`pp_cost()`, read where `battle.gd` spends the PP), Download reads one
+foe drawn, and Forewarn weighs a move by its power alone.
 
 Batch 41's form abilities (ABL-121 to ABL-123) are `abilities/disguise.gd`
 and `abilities/stance_change.gd`, as the reference throughout (Poképédia

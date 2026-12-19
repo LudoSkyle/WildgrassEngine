@@ -11,5 +11,5 @@ func type_factors_of(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> Array[float]:
 	var factors := super(battle, user, target, move)
-	factors.append_array(_BattleFormulas.type_factors(battle, SECOND_TYPE, target))
+	factors.append_array(_BattleFormulas.type_factors(battle, SECOND_TYPE, target, user))
 	return factors

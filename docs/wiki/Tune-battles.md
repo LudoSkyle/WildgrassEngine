@@ -176,6 +176,8 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `spite_pp` | `4` | the PP Spite cuts from its target's last move, at most those left |
+| `encore_turns` | `3` | Encore's turns, the one it is used counted |
+| `encore_excluded` | Encore, Mimic, Mirror Move, Sketch, Struggle, Transform | the moves Encore never has its target use again (the reference's list) |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
 | `binding_band_part`, `grip_claw_turns` | `6`, `7` | its user holding a Binding Band: max HP / this each turn; a Grip Claw: bound this many turns (the reference: `bind_part`, `bind_turns`) |
 | `free_switch_items` | `["shed_shell"]` | held items that let their holder switch out though held, not run away (the reference: none) |
