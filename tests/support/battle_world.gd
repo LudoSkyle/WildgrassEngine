@@ -415,6 +415,13 @@ func _hindrance_moves() -> void:
 	_move(&"anchor_shot", &"normal", physical, 80, {"flags": hit, "effect": &"cantflee"})
 	_move(&"smack_down", &"rock", physical, 50, {"flags": hit, "effect": &"smack_down"})
 	_move(
+		&"sky_drop",
+		&"flying",
+		physical,
+		60,
+		{"flags": hit, "effect": &"sky_drop", "target": &"any_other_pokemon"}
+	)
+	_move(
 		&"thousand_arrows",
 		&"ground",
 		physical,

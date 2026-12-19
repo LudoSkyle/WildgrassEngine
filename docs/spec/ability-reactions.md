@@ -475,7 +475,8 @@ Tests: `tests/battle/emergency_exit_test.gd::test_a_wild_holder_flees_and_the_ba
 As the reference: not for a blow on a holder out of reach (Dig), nor on a
 holder with an Eject Button (it leaves by the button, if it does), nor
 for Dragon Tail's blow, even one that drags no one out (Ingrain), nor
-when the user's Sheer Force took its move's added effects off.
+Sky Drop's (MOV-195), nor when the user's Sheer Force took its move's
+added effects off.
 
 - **Given** the holder in Dig, **when** Earthquake brings it to half,
   **then** nothing.

@@ -1711,6 +1711,77 @@ Thousand Arrows falls: "{pokemon}'s electromagnetism wore off!", then
 
 Tests: `tests/battle/magnet_rise_test.gd::test_smack_down_and_thousand_arrows_bring_it_down_its_float_ended_first`
 
+### MOV-194 Sky Drop carries its target up on its first turn
+
+As the reference: its first turn, with no accuracy nor protection read,
+"{pokemon} took {target} into the sky!", its words by both Pokémon's
+sides (Why below); its user and its target are then both out of reach,
+the moves reaching a Pokémon flying (Gust, Thunder…) reaching them. The
+target's moves fail, "But it failed!" after its "used", and it can
+neither switch out nor run, "{pokemon} can't escape!". It fails, "But it
+failed!", on a target of its user's side, out of reach, behind a doll
+(Infiltrator or not) or of 200 kg or more. Smack Down brings neither of
+the two down.
+
+- **Given** the player's Pokémon against a wild one, **when** it uses
+  Sky Drop, **then** "… took the wild … into the sky!", both out of
+  reach, and the foe's Tackle fails after its "used".
+- **Given** a trainer's Pokémon carrying the player's, **then** "The
+  opposing … took … into the sky!", and the carried one can't escape.
+- **Given** its own side, a target out of reach, of 200 kg, **then** it
+  can't be carried; 199.9 kg can; behind a doll, "But it failed!".
+- **Given** a Flying carrier and a Flying target, **when** Smack Down
+  hits both, **then** neither is grounded.
+
+Tests: `tests/battle/sky_drop_test.gd::test_it_carries_its_target_up_then_frees_and_hits_it_the_next_turn`,
+`tests/battle/sky_drop_test.gd::test_a_trainer_s_carries_the_player_s_which_can_t_escape`,
+`tests/battle/sky_drop_test.gd::test_it_fails_on_its_own_side_out_of_reach_a_doll_or_200_kg`,
+`tests/battle/sky_drop_test.gd::test_smack_down_leaves_its_carrier_and_its_target_up`
+
+Why: Better than the reference: the reference reads its words one line
+before Studio's seven (on the last of Bestow's), so every pair of sides
+says another's line; Studio's seven lines are laid out by both sides, as
+Lock-On's and Curse's.
+
+### MOV-195 Sky Drop's second turn frees and hits the one it carries
+
+As the reference: the next turn, on the one it carries only, "{pokemon}
+was freed from the Sky Drop!", then its blow; a Flying type or one with
+Levitate is carried all the same but not affected, "It doesn't
+affect…", then free. Its blow never sets Emergency Exit off.
+
+- **Given** the carried foe, **when** the second turn comes, **then** its
+  words, then its HP lost, neither out of reach any more.
+- **Given** another in its target's place, **then** nothing hit.
+- **Given** a Flying foe or one with Levitate, **then** "It doesn't
+  affect…", no words of freeing, no HP lost, free.
+- **Given** a foe with Emergency Exit brought to half, **then** it stays.
+
+Tests: `tests/battle/sky_drop_test.gd::test_it_carries_its_target_up_then_frees_and_hits_it_the_next_turn`,
+`tests/battle/sky_drop_test.gd::test_its_second_turn_hits_only_the_one_it_carries`,
+`tests/battle/sky_drop_test.gd::test_a_flying_type_or_levitate_is_carried_but_not_affected`,
+`tests/battle/sky_drop_test.gd::test_emergency_exit_is_not_set_off_by_it`
+
+### MOV-196 Sky Drop dropped on the way
+
+As the reference: its carrier asleep or frozen by the end of the first
+turn, or one of the two fainting of what is not the carrier's blow
+(`on_battler_fainted()`), drops it: "{pokemon} kept going and crashed!"
+for each one still standing, said before "fainted", the charge over and
+the target free. Stopped on its second turn (asleep, flinched…), the
+target is free, unsaid.
+
+- **Given** a wild foe carried, **when** the carrier faints, **then**
+  "The wild … kept going and crashed!" before "fainted", the foe free.
+- **Given** a wild foe carried, **when** it faints, **then** "… kept
+  going and crashed!" for the carrier, its charge over.
+- **Given** the carrier asleep, or frozen, **when** the turn ends,
+  **then** both words, both free; awake, nothing.
+
+Tests: `tests/battle/sky_drop_test.gd::test_its_carrier_fainting_drops_its_target`,
+`tests/battle/sky_drop_test.gd::test_its_target_fainting_ends_its_charge`,
+`tests/battle/sky_drop_test.gd::test_asleep_or_frozen_by_the_turn_s_end_its_carrier_drops_its_target`
+
 ### MOV-162 Court Change swaps the effects on the two sides, then its words
 
 As the reference: the effects on the player's side go to the foe's and
