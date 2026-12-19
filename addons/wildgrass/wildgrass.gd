@@ -147,6 +147,12 @@ var options: WgOptionsService:
 	set(_value):
 		_refuse_replace(&"options")
 
+var controls: WgControlsService:
+	get:
+		return services.controls
+	set(_value):
+		_refuse_replace(&"controls")
+
 var title: WgTitleService:
 	get:
 		return services.title
@@ -483,6 +489,9 @@ func _ready() -> void:
 	options.add_run_option(walkers)
 	options.add_battle_style_option(battles)
 	options.add_autosave_option(save.config().autosave)
+	# The game's, the engine's and an import module's keys are in: the
+	# player's come on top, and the options get the controls' entry.
+	controls.start()
 	_Clock.declare_shader_global()
 	clock.updates_shader_global = true
 	_Daytime.declare_shader_globals()

@@ -349,7 +349,8 @@ func test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_c
 			"cries_volume",
 			"battle_animation",
 			"battle_style",
-			"language"
+			"language",
+			"controls"
 		]
 	)
 	assert_array([options["message_speeds"], options["message_speed"], options["kept"]]).is_equal(

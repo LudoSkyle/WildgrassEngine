@@ -35,6 +35,7 @@ var dialogue: WgDialogueService
 var save: WgSaveService
 var menu: WgMenuService
 var options: WgOptionsService
+var controls: WgControlsService
 var title: WgTitleService
 var species: WgSpeciesService
 var types: WgTypesService
@@ -236,6 +237,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	menu.bag = bag
 	walkers.menu = menu
 	options = make(&"options", WgOptionsService, [paths, log, config])
+	controls = make(&"controls", WgControlsService, [log, config, options])
 	autosave = WgAutosave.new(save, maps, events, screens, story, options)
 	_add_entries()
 	title = make(
@@ -410,6 +412,7 @@ func _register_screens() -> void:
 	screens.register(&"save_slots", "res://addons/wildgrass/save/save_slots_screen.tscn")
 	screens.register(&"menu", "res://addons/wildgrass/menu/menu_screen.tscn")
 	screens.register(&"options", "res://addons/wildgrass/options/options_screen.tscn")
+	screens.register(&"controls", "res://addons/wildgrass/controls/controls_screen.tscn")
 	screens.register(&"splash", "res://addons/wildgrass/title/splash_screen.tscn")
 	screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
 	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
