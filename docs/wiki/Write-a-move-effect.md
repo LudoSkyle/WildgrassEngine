@@ -172,6 +172,13 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `revelation_dance` | the user's first type |
 | `natural_gift` | the type and power of the held berry, which it uses up; fails with none |
 | `techno_blast` | Genesect's alone, the type of the drive that works (`drive_types`) |
+| `foul_play` | hits with the target's Attack and its stages |
+| `photon_geyser` | physical when the user's Attack beats its Special Attack; past abilities |
+| `flying_press` | Flying's factor too; ×2 power and sure to hit against a Minimized target |
+| `fell_stinger` | the user's Attack +3 for each target its blow made faint |
+| `flame_burst` | each ally next to the target loses 1/16 of its max HP |
+| `relic_song` | Meloetta turns form, Aria to Pirouette and back |
+| `tri_attack` | `basic`: one of its statuses drawn by their chances (Studio's data fixed to a burn, paralysis or a freeze, 20 %) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

@@ -594,6 +594,106 @@ config's `one_species_moves`). A drive that works gives its type
 Tests: `tests/battle/type_by_item_test.gd::test_techno_blast_fails_but_from_genesect`,
 `tests/battle/type_by_item_test.gd::test_techno_blast_takes_its_drive_s_type_while_the_drive_works`
 
+### MOV-230 Foul Play hits with the target's Attack and its stages
+
+As the reference: the target's Attack and its stages, the user's own
+effects still changing it. A critical hit leaves those stages out, raised
+or lowered (the main games are believed to keep a raised Attack; no wiki
+says so).
+
+- **Given** a target of Attack 200 at +2, **when** Foul Play hits it,
+  **then** the damage of a plain move from a user of Attack 200 at +2.
+
+Tests: `tests/battle/stat_and_type_quirks_test.gd::test_foul_play_hits_with_the_target_s_attack_and_its_stages`,
+`tests/battle/stat_and_type_quirks_test.gd::test_foul_play_s_critical_hit_leaves_the_target_s_stages_out_raised_or_lowered`
+
+### MOV-231 Photon Geyser is physical when its user's Attack beats its Special Attack
+
+As the reference: each stat with its stages alone; special on a tie. The
+move played is physical (it hits the Defense), the move known stays
+special. It goes past the target's abilities (Sturdy).
+
+- **Given** a user at Attack +1, **when** it uses Photon Geyser, **then**
+  a physical move on the Defense.
+
+Tests: `tests/battle/stat_and_type_quirks_test.gd::test_photon_geyser_is_physical_when_its_user_s_attack_beats_its_special_attack`,
+`tests/battle/stat_and_type_quirks_test.gd::test_photon_geyser_hits_on_the_defense_its_category_reads`,
+`tests/battle/stat_and_type_quirks_test.gd::test_photon_geyser_goes_past_its_target_s_ability`
+
+### MOV-232 Flying Press adds Flying's factor to its own
+
+As the reference: Fighting's factors on the target's types, then
+Flying's; both count for its immunity, damage and effectiveness. Against
+a Minimized target, twice the power and it cannot miss, as Stomp.
+
+- **Given** a Grass type Flying hits twice as hard, **when** Flying Press
+  hits it, **then** "It's super effective!".
+
+Tests: `tests/battle/stat_and_type_quirks_test.gd::test_flying_press_adds_flying_s_factor_to_its_own`,
+`tests/battle/stat_and_type_quirks_test.gd::test_flying_press_cannot_touch_a_ghost`,
+`tests/battle/stat_and_type_quirks_test.gd::test_flying_press_hits_a_minimized_target_twice_as_hard_and_surely`
+
+Why: Better than the reference: its power doubles against a Minimized
+target, as Poképédia and the Pokémon fandom wiki say (the reference
+doubles its damage).
+
+### MOV-233 Fell Stinger raises its user's Attack by 3 for each target its blow made faint
+
+As the reference: then Moxie's stage, Chilling Neigh's or Grim Neigh's
+(RCT-051), so a user at +3 reaches +6 and Moxie stays quiet. A target
+left standing gives nothing (a move on several).
+
+- **Given** Fell Stinger making a foe faint, **when** the blow is over,
+  **then** Attack +3.
+
+Tests: `tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_raises_attack_by_3_when_its_blow_makes_a_target_faint`,
+`tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_counts_only_the_targets_that_fainted`,
+`tests/battle/stat_and_type_quirks_test.gd::test_fell_stinger_raises_attack_before_moxie_does`
+
+### MOV-234 Flame Burst hurts each ally next to its target by 1/16
+
+As the reference: 1/16 of its max HP, at least 1, silently; not an ally
+two places away (a triple), nor one with Magic Guard. A doll taking the
+blow doesn't stop it.
+
+- **Given** a triple, **when** Flame Burst hits the foe on the left,
+  **then** the middle one loses 1/16 of its max HP, the right one nothing.
+
+Tests: `tests/battle/stat_and_type_quirks_test.gd::test_flame_burst_hurts_each_ally_next_to_its_target_by_a_sixteenth`
+
+### MOV-235 Relic Song turns Meloetta to Pirouette and back
+
+After its blow, a Meloetta turns form, the screen told, then "{pokemon}
+changed Forme!"; not under Sheer Force, which takes its sleep off. Another
+species doesn't turn. Leaving the field, Meloetta takes its own form back,
+as the reference's; another species keeps its form.
+
+- **Given** Meloetta in Aria, **when** it uses Relic Song twice, **then**
+  Pirouette, then Aria.
+
+Tests: `tests/battle/stat_and_type_quirks_test.gd::test_relic_song_turns_meloetta_to_pirouette_and_back`,
+`tests/battle/stat_and_type_quirks_test.gd::test_relic_song_turns_no_other_species_nor_under_sheer_force`,
+`tests/battle/stat_and_type_quirks_test.gd::test_meloetta_takes_aria_back_as_it_leaves_the_field`,
+`tests/battle/stat_and_type_quirks_test.gd::test_another_species_keeps_its_form_as_it_leaves_the_field`
+
+Why: Better than the reference: Pirouette turns back to Aria, as
+Poképédia and the Pokémon fandom wiki say (the reference, to Pirouette
+only).
+
+### MOV-236 Tri Attack burns, paralyzes or freezes, one drawn for each target
+
+`basic` under its own name (`tri_attack`): its added effect gives one of
+its statuses by their chances, drawn for each target (MOV-004, BTL-047).
+Studio's data gives it no status; the main games' 20 % of a third each
+comes from STU-190.
+
+- **Given** Tri Attack's added effect on two foes, **when** it works,
+  **then** each gets a burn, paralysis or a freeze of its own draw.
+
+Tests: `tests/battle/status_test.gd::test_the_status_picked_is_drawn_for_each_target`,
+`tests/battle/status_test.gd::test_one_status_among_several_picked_by_their_chances`,
+`tests/battle/stat_and_type_quirks_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

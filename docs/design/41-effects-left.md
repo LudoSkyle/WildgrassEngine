@@ -76,6 +76,18 @@ it, and no second way is added.**
   `electric_memory`, so the Electric Memory can be taken today:
   `held_by_species` in `battle_config.gd` copied the slip (batch 8).
 
+## The AI reads the move played
+
+The AI weighs the move known, not the move played (`played_move()`), so
+it reads a type the use changes as the move's own: Weather Ball, Hidden
+Power, Judgment, Multi-Attack, Revelation Dance, Natural Gift and Techno
+Blast (and Photon Geyser's category). It should weigh the move as
+`played_move()` gives it, then with the type its user's effects give it.
+
+Proposal: batch 33 does it. Aerilate, Galvanize, Pixilate, Refrigerate
+and Normalize change a move's type as it is played too, so the AI reading
+the type played belongs with them; the moves above are all in by then.
+
 ## The moves
 
 ### Batch 1: Thrash, Dream Eater
@@ -262,6 +274,18 @@ Visible choices:
 - Tri Attack: Studio's data gives it no status, so the reference's branch
   never acts; the main games give a 20 % chance of paralysis, burn or
   freeze. Proposal: the correction table, as Ice Hammer's.
+
+Batch 9 is built (MOV-230 to MOV-236), as the reference but two rules
+Poképédia and the Pokémon fandom wiki both give: Relic Song turns
+Pirouette back to Aria, and Flying Press doubles its power, not its
+damage, against a Minimized target, as Stomp. No wiki settles Foul Play's
+critical hit, which leaves the target's stages out, raised or lowered.
+Foul Play's stats come through `damage()`'s `attacker`; Photon Geyser's
+category is set on the move played and it joins `BREAKING_MOVES`; Moxie
+waits for Fell Stinger's +3; Meloetta takes its own form back as it leaves
+the field (`left_field()` of `battle_forms.gd`). Tri Attack is `basic`
+under its own name: the correction table gives it its 20 % and three
+statuses (STU-190), drawn for each target as every move's (MOV-004).
 
 ### Batch 10: Snore, Sucker Punch, Synchronoise, Fake Out, Burn Up, Comatose
 

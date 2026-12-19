@@ -35,6 +35,21 @@ const MOVES: Dictionary[String, Dictionary] = {
 	"celebrate": {"battleEngineAimedTarget": ["adjacent_pokemon", "user"]},
 	# Its Speed drop is its user's, as Hammer Arm's.
 	"ice_hammer": {"battleEngineMethod": ["s_basic", "s_self_stat"]},
+	# A 20 % chance of a burn, paralysis or a freeze, one of them drawn;
+	# Studio gives it none.
+	"tri_attack":
+	{
+		"effectChance": [0, 20],
+		"moveStatus":
+		[
+			[],
+			[
+				{"status": "BURN", "luckRate": 33},
+				{"status": "PARALYZED", "luckRate": 33},
+				{"status": "FROZEN", "luckRate": 34},
+			],
+		],
+	},
 	# A special move on the target's Defense, as Psyshock.
 	"secret_sword": {"battleEngineMethod": ["s_basic", "s_psyshock"]},
 	# 5 PP from Generation IX on.

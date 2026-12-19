@@ -1890,6 +1890,9 @@ msgstr "The opposing {pokemon} flinched and couldn't move!"
 msgid "wg.battle.hit_times"
 msgstr "Hit {count} time{plural?s|}!"
 
+msgid "wg.battle.changed_form"
+msgstr "{pokemon} changed Forme!"
+
 msgid "wg.battle.magnitude.4"
 msgstr "Magnitude 4!"
 
