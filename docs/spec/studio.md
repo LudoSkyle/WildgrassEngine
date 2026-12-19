@@ -2562,3 +2562,14 @@ played, else the first empty one; not while a battle is open.
   played, `force_save()` writes slot 2.
 
 Tests: `tests/studio/credits_test.gd::test_force_save_writes_with_no_sound_even_with_saving_off_its_french_name_too`
+
+### STU-204 Secret Power's map use of Rock Climb's common event is read as none
+
+- **Given** Secret Power, Rock Climb and Dig of map use 30, **when** they
+  are read, **then** Secret Power's is 0, the others 30.
+
+Tests: `tests/studio/moves_abilities_natures_test.gd::test_secret_power_s_map_use_of_rock_climb_s_event_is_read_as_none`
+
+Why: Studio's data gives Secret Power common event 30, "Rock climb
+(check)", which the reference runs from the party screen; the reference
+has no secret bases.

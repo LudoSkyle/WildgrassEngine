@@ -316,6 +316,15 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.texts = texts
 	party.bag = bag
 	texts.add_placeholder("party", party.name_text)
+	var field_moves := WgFieldMoves.new()
+	field_moves.party = party
+	field_moves.dialogue = dialogue
+	field_moves.encounters = encounters
+	field_moves.weather = weather
+	field_moves.maps = maps
+	field_moves.screens = screens
+	field_moves.moves = moves
+	party.field_moves = field_moves
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 

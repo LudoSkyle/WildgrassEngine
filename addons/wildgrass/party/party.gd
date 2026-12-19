@@ -57,6 +57,8 @@ var bag: WgBagService
 var boxes: WgBoxesService
 ## Told of each egg taken in (`obtain_egg`, feature 7); none: not told.
 var quests: WgQuestsService
+## The moves the party screen uses by the engine's own work (feature 42).
+var field_moves: WgFieldMoves
 
 var _config: _ConfigRegistry
 var _maker: _PokemonMaker

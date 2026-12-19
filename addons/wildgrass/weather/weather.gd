@@ -23,6 +23,7 @@ var zones: WgZonesService
 var current: StringName = &"none":
 	set(value):
 		current = value
+		_cleared = false
 		_tell()
 ## How strong the weather on is, 0 to 9 (an event's): how many of its
 ## particles fall and how opaque its layer (`WgWeatherLayer.power`); saved.
@@ -35,6 +36,8 @@ var _catalog: _Catalog
 var _none: WgWeather
 var _maps: WgMapsService
 var _shown: StringName = &"none"
+## Blown away until the map changes (Defog, feature 42).
+var _cleared := false
 var _config: _ConfigRegistry
 
 
@@ -113,12 +116,16 @@ func _on_zone_changed(_old: StringName, new_zone: StringName) -> void:
 
 
 func _on_map_changed(_map: WgMap) -> void:
+	_cleared = false
 	_tell()
 	_refresh()
 
 
-## The id of the weather shown now: the current map's own, else `current`.
+## The id of the weather shown now: `none` once cleared on the map, else
+## the current map's own, else `current`.
 func shown() -> StringName:
+	if _cleared:
+		return &"none"
 	var map: WgMap = _maps.current if _maps != null else null
 	if map != null and not map.weather.is_empty():
 		return map.weather
@@ -129,6 +136,13 @@ func shown() -> StringName:
 func weather() -> WgWeather:
 	var found := find(shown())
 	return found if found != null else _none
+
+
+## Clears the weather shown until the player leaves the map (Defog,
+## feature 42): it shows `none`, `current` kept for the next map.
+func clear_on_map() -> void:
+	_cleared = true
+	_tell()
 
 
 ## The next weather known, then `none`: the debug tools.
