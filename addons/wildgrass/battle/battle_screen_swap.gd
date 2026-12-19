@@ -4,6 +4,7 @@
 ## the reference's. Each takes the screen.
 extends RefCounted
 
+const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
@@ -40,19 +41,22 @@ static func play(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 ## middle's `other` if it stands; `battler` sent out at the middle, then
 ## `other` at its new place if it stands (a fainted one's bar stays gone).
 static func _shift(screen: WgBattleScreen, battler: WgBattler, other: WgBattler) -> void:
-	await screen._recall(battler)
 	var stands := other != null and other.is_alive()
+	# Each at the HP its bar showed, not as it is once the turn is over.
+	var hp := _ScreenBars.hp_shown(screen, battler)
+	var other_hp := _ScreenBars.hp_shown(screen, other) if stands else 0
+	await screen._recall(battler)
 	if stands and screen._shown.has(other):
 		await screen._recall(other)
-	await screen._send_out(_sent(battler))
+	await screen._send_out(_sent(battler, hp))
 	if stands:
-		await screen._send_out(_sent(other))
+		await screen._send_out(_sent(other, other_hp))
 
 
-## `battler` sent out at its place.
-static func _sent(battler: WgBattler) -> WgBattleEvent:
+## `battler` sent out at its place, at `hp` HP.
+static func _sent(battler: WgBattler, hp: int) -> WgBattleEvent:
 	var sent := WgBattleEvent.of(&"send_out", battler)
-	sent.values = {"position": battler.position}
+	sent.values = {"position": battler.position, "hp": hp}
 	return sent
 
 
@@ -64,13 +68,18 @@ static func _sent(battler: WgBattler) -> WgBattleEvent:
 static func _ally_switch(
 	screen: WgBattleScreen, battler: WgBattler, other: WgBattler, from: int, to: int
 ) -> void:
+	# Each at the HP its bar showed, not as it is once the turn is over.
+	var hps := {
+		battler: _ScreenBars.hp_shown(screen, battler),
+		other: _ScreenBars.hp_shown(screen, other),
+	}
 	screen._shown[from] = other
 	screen._shown[to] = battler
 	for slot: int in [from, to]:
 		var bar := screen._bar(slot)
 		var shown := screen._shown[slot]
 		if bar != null and shown.is_alive():
-			bar.show_battler(shown)
+			bar.show_battler(shown, hps[shown])
 		elif bar != null:
 			bar.shown = false
 	await mosaic(screen, from, other)
