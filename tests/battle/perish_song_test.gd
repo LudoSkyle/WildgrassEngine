@@ -177,3 +177,33 @@ func test_last_against_last_the_player_s_faints_first_and_loses() -> void:
 	_turn(battle, WgBattleChoice.use(1))
 	assert_bool(battle.active(0).is_alive()).is_false()
 	assert_str(String(battle.result)).is_equal("lost")
+
+
+func test_last_against_last_the_foe_s_faints_first_and_the_player_still_loses() -> void:
+	var battle := _battle([_world.make(&"plainmon", [&"perish_song", &"splash"], 5)])
+	var own := battle.active(0)
+	var foe := battle.active(1)
+	assert_int(foe.basis(&"speed")).is_greater(own.basis(&"speed"))
+	for battler in battle.fighting():
+		battler.add_effect(PerishSong.new(1))
+	var events := _turn(battle, WgBattleChoice.use(1))
+	var fainted: Array[WgBattler] = []
+	for event in events:
+		if event.kind == &"faint":
+			fainted.append(event.battler)
+	assert_array(fainted).is_equal([foe, own])
+	assert_str(String(battle.result)).is_equal("lost")
+
+
+func test_last_against_a_trainer_s_both_fainted_it_sends_no_next() -> void:
+	var own := [_world.make(&"plainmon", [&"perish_song", &"splash"], 5)]
+	var foes := [_world.make(&"plainmon", [&"splash"]), _world.make(&"plainmon", [&"splash"])]
+	var battle := _world.battle(own, foes, 1, &"trainer")
+	battle.start()
+	var first := battle.active(1)
+	for battler in battle.fighting():
+		battler.add_effect(PerishSong.new(1))
+	_turn(battle, WgBattleChoice.use(1))
+	assert_str(String(battle.result)).is_equal("lost")
+	assert_object(battle.active(1)).is_same(first)
+	assert_bool((battle.sides[1][1] as WgBattler).on_field()).is_false()
