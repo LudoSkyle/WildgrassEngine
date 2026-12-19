@@ -523,6 +523,15 @@ func test_a_follower_freed_leaves_the_line_which_closes_up() -> void:
 	assert_int(changes[0]).is_equal(1)
 
 
+func test_the_traveller_freed_first_as_the_game_quits_the_line_follows_no_one() -> void:
+	_field()
+	var first := _follower()
+	_player.free()
+	_world.followers.enabled = false
+	_world.followers.enabled = true
+	assert_object(first.leader).is_null()
+
+
 func test_waiting_on_its_leaders_cell_it_takes_its_level() -> void:
 	_field()
 	var follower := _follower()
