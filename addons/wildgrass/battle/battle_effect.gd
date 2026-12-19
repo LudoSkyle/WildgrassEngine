@@ -107,6 +107,15 @@ func on_move_prevention_user(
 	return &""
 
 
+## A foe of its holder, `user`, tries to use `move`: `PREVENT` stops it
+## (its message given), as `on_move_prevention_user()`. Asked of the
+## effects of the user's foes on the field, after its own (Imprison).
+func on_move_prevention_foe(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> StringName:
+	return &""
+
+
 ## The type `move` of `user` is played with on `targets`, changed (Liquid
 ## Voice); `type` is what it is so far, the procedure's (Weather Ball).
 ## Asked of the effects of the user and its targets, after "used".

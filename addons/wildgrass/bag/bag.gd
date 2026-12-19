@@ -76,14 +76,16 @@ func _init(logger: _Log, hook_registry: _Hooks, items_service: _Items, quests: _
 	quests.add_earning(&"item", _give_item, _can_give_item)
 
 
-## Adds the message tags `[give=id]`, `[give=id*n]`, which narrates, and
-## `[take=id]`, `[take=id*n]`.
+## Adds the message tags `[give=id]`, `[give=id*n]`, which narrates,
+## `[take=id]`, `[take=id*n]`, and `[reveal=id]`, which shows an item
+## without giving it (`reveal()`).
 func add_tags(dialogue: _Dialogue, screens: _ScreenRegistry) -> void:
 	_dialogue = dialogue
 	_screens = screens
 	# Methods, not lambdas: a lambda would keep this service alive.
 	dialogue.add_tag(&"give", _give_tag, true)
 	dialogue.add_tag(&"take", _take_tag)
+	dialogue.add_tag(&"reveal", _reveal_tag)
 	dialogue.message_finished.connect(_close_reveal)
 	dialogue.closed.connect(_close_reveal)
 
@@ -541,12 +543,37 @@ func _give_tag(value: String) -> void:
 	if not receive(parts[0], parts[1]):
 		log.warn(&"bag", "%s x%d does not fit in the bag" % [parts[0], parts[1]])
 		return
-	var given_item := _items.item(parts[0])
-	if not _items.bag_config().pocket(given_item.pocket).get("reveal", false):
-		return
+	if reveals(parts[0]):
+		reveal(parts[0])
+
+
+## True if `id` is an item of a pocket that reveals (`reveal` in the bag
+## config: key items), shown as it is given.
+func reveals(id: StringName) -> bool:
+	var found := _items.find(id, false)
+	return found != null and bool(_items.bag_config().pocket(found.pocket).get("reveal", false))
+
+
+## Shows item `id` on the `item_reveal` screen over the message under way,
+## which then stays `reveal_seconds` once written, the key not hurrying it;
+## both go together. False, logged, for an item the game has not or with
+## no message under way.
+func reveal(id: StringName) -> bool:
+	var shown := _items.find(id, false)
+	if shown == null or _dialogue == null or _dialogue.box == null:
+		log.warn(
+			&"bag",
+			"cannot reveal '%s': %s" % [id, "no such item" if shown == null else "no message"]
+		)
+		return false
 	_close_reveal()
-	_reveal = _screens.open(&"item_reveal", {"item": given_item, "forward": _dialogue.box})
+	_reveal = _screens.open(&"item_reveal", {"item": shown, "forward": _dialogue.box})
 	_dialogue.lock_current(_items.bag_config().reveal_seconds)
+	return true
+
+
+func _reveal_tag(value: String) -> void:
+	reveal(StringName(value.strip_edges()))
 
 
 func _take_tag(value: String) -> void:
