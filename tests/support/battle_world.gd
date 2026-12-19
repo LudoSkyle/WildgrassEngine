@@ -340,7 +340,6 @@ func _move(
 	moves.register(move)
 
 
-## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
 ## Moves whose power doubles on a test (design 41, batch 2).
 func _power_doubled_moves() -> void:
 	var special := WgMove.Category.SPECIAL
@@ -352,6 +351,7 @@ func _power_doubled_moves() -> void:
 	_move(&"wake_up_slap", &"fighting", physical, 70, {"effect": &"wakeup_slap"})
 
 
+## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
 func make(species_id: StringName, known: Array = [&"tackle"], level := 50, more := {}) -> WgPokemon:
 	var options := {"nature": &"hardy", "ability": &"", "held_item": &"", "moves": known}
 	options["ivs"] = {}
