@@ -46,7 +46,7 @@ This page covers messages: saying, asking a question or a number, the options of
    var picked := await Wildgrass.dialogue.ask("Which one?", ["Bulbasaur", "Charmander", "Squirtle"], {"cancel": -1})
    ```
 
-   A choice is a text, or `{"text": "Mew", "disabled": true}`: shown, never taken.
+   A choice is a text, or `{"text": "Mew", "disabled": true}`: shown, never taken. Its BBCode is read: `[lb]` writes a bracket, and its first `[color=…]` colours the whole choice.
 4. **Ask a number.** It returns the number, or `null` when cancelled.
 
    ```gdscript

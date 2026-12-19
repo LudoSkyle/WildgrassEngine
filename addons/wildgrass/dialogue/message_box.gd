@@ -611,7 +611,7 @@ func _open_choices() -> void:
 	for index in _answers.size():
 		var button := _model.duplicate() as Button
 		button.show()
-		button.text = _answers[index]["text"]
+		_MessageTags.write_choice(button, _answers[index]["text"])
 		button.disabled = _answers[index]["disabled"]
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE

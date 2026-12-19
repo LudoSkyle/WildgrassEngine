@@ -568,6 +568,22 @@ Tests: `tests/dialogue/question_test.gd::test_confirm_answers_true_for_yes_and_c
 
 Tests: `tests/dialogue/question_test.gd::test_a_disabled_choice_is_shown_but_never_taken`
 
+### MSG-083 A choice's tags are read, not shown; the colour its first `[color]` gives is the whole choice's
+
+A choice's words are BBCode, as a message's: `[lb]` writes a bracket, the
+tags themselves are not shown. The first `[color]` colours the whole
+choice, every state but the disabled one; a colour that is not one is
+left out.
+
+Why: a `Button` does not draw BBCode; the reference colours a choice as a
+whole (its `\c[n]`), which the importer writes as `[color]`.
+
+- **Given** "[color=#e00808]Red[/color] or not", "[lb]no_shadow]",
+  "[b]Plain[/b]", **when** the choices show, **then** they read "Red or
+  not" in red, "[no_shadow]" and "Plain" in the theme's colour.
+
+Tests: `tests/dialogue/question_test.gd::test_a_choice_s_tags_are_read_its_colour_the_whole_choice_s`
+
 ### MSG-049 Only the config's actions move the selection; the mouse picks a choice
 
 The choices take no keyboard focus.

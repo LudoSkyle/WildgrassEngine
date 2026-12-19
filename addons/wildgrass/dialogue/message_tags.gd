@@ -65,6 +65,15 @@ const BBCODE_TAGS: Array[String] = [
 	"pulse",
 ]
 
+## A choice's font colours but the disabled one's: a colour its words give.
+const CHOICE_COLORS: Array[StringName] = [
+	&"font_color",
+	&"font_pressed_color",
+	&"font_hover_color",
+	&"font_focus_color",
+	&"font_hover_pressed_color"
+]
+
 static var _pattern: RegEx
 
 
@@ -118,3 +127,32 @@ static func effect_tags(label: RichTextLabel) -> Array:
 		if made != null and made.get(&"bbcode") != null:
 			names.append(str(made.get(&"bbcode")))
 	return names
+
+
+## A choice as a `Button` or a `Label` writes it: `text`, its BBCode read
+## (`[lb]` a bracket, the tags gone); `color`, the colour its first
+## `[color]` gives the whole choice, as the reference colours one; null
+## without.
+static func choice(words: String) -> Dictionary:
+	var reader := RichTextLabel.new()
+	reader.bbcode_enabled = true
+	reader.text = words
+	var text := reader.get_parsed_text()
+	reader.free()
+	var color: Variant = null
+	var at := words.find("[color=")
+	if at >= 0 and words.find("]", at) > at:
+		var named := words.substr(at + 7, words.find("]", at) - at - 7).strip_edges()
+		if Color.html_is_valid(named) or Color.from_string(named, Color.TRANSPARENT).a > 0.0:
+			color = Color.from_string(named, Color.WHITE)
+	return {"text": text, "color": color}
+
+
+## Writes choice `words` on `button` (`choice()`): its BBCode read, in the
+## colour it gives, if any.
+static func write_choice(button: Button, words: String) -> void:
+	var written := choice(words)
+	button.text = written["text"]
+	if written["color"] != null:
+		for font_color: StringName in CHOICE_COLORS:
+			button.add_theme_color_override(font_color, written["color"])
