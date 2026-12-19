@@ -755,6 +755,14 @@ Visible choices:
 - Queenly Majesty and Dazzling guard the holder only in the reference; its
   partner too in the main games.
 
+Batch 32 is built (ABL-128 to ABL-131): Friend Guard guards its holder
+too and Queenly Majesty only its holder, as the reference, with only
+Poképédia to read. Battery strengthens only its allies' special moves:
+the reference's test to leave its holder out never holds, a slip. Flower
+Veil shows its holder's banner (the reference shows the guarded one's
+own ability) and, as the reference, keeps a Grass ally's own move's drop
+too.
+
 ### Batch 33: Aerilate, Galvanize, Pixilate, Refrigerate, Normalize
 
 A Normal move's type turned (all moves to Normal for Normalize), its power

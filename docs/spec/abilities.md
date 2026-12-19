@@ -895,6 +895,100 @@ Tests: `tests/battle/auras_test.gd::test_aura_break_anywhere_weakens_an_aura_s_t
 
 Tests: `tests/battle/auras_test.gd::test_victory_star_raises_its_side_s_accuracy_by_a_tenth`
 
+## Allies' guards: Battery, Friend Guard, Flower Veil, Queenly Majesty
+
+### ABL-128 Battery strengthens its allies' special moves, 1.3 times the Special Attack
+
+It reaches allies; its holder's own moves and a foe's, on the holder or
+its ally, are left alone, and so are physical moves.
+
+- **Given** Battery and its ally in a double, **when** the ally's Water
+  Gun is reckoned, **then** its Special Attack ×1.3; its Tackle, ×1.
+- **Given** the same, **when** the holder's Water Gun, or a foe's Water
+  Gun on the holder or its ally, is reckoned, **then** ×1.
+
+Tests: `tests/battle/ally_abilities_test.gd::test_battery_strengthens_an_ally_s_special_move`,
+`tests/battle/ally_abilities_test.gd::test_battery_leaves_its_holder_s_and_a_foe_s_moves_alone`
+
+Why: Better than the reference: its test to leave the holder out never
+holds (a holder is always on its own side), so it strengthens every
+special move it is asked about, its holder's and a foe's aimed at its
+side too; a slip, Battery being meant for its allies' moves.
+
+### ABL-129 Friend Guard weakens the moves on its side to ×0.75 power, its holder too
+
+It reaches allies; a mold breaker's move goes through.
+
+- **Given** Friend Guard and its ally in a double, **when** a foe's move
+  on the ally or on the holder is reckoned, **then** ×0.75 power; the
+  ally's on a foe, ×1.
+- **Given** a foe with Mold Breaker, **when** its move on the ally is
+  reckoned, **then** ×1.
+
+Tests: `tests/battle/ally_abilities_test.gd::test_friend_guard_weakens_the_moves_on_its_side_its_holder_too`,
+`tests/battle/ally_abilities_test.gd::test_friend_guard_does_not_hold_against_a_mold_breaker`
+
+Why: as the reference's, it guards its holder too; the main games guard
+only its allies, with no two wikis to settle it.
+
+### ABL-130 Flower Veil keeps another's stat drops and statuses off its side's Grass Pokémon
+
+It reaches allies. A stat lowered: its banner, then "{pokemon}'s stats
+were not lowered!", its own move's drop too (Close Combat). A status
+(confusion and flinching too) given by another: its banner, then
+"{pokemon} surrounded itself with a veil of petals!". Both name the
+holder, as the reference's. Nothing with no launcher (Sticky Web), nor
+against a mold breaker; a status it gives itself (Rest) goes through.
+
+- **Given** a Grass ally of Flower Veil, **when** a foe lowers its
+  Attack, or its own Close Combat its Defense, **then** kept, with the
+  banner and words naming the holder.
+- **Given** the holder, not Grass, a Grass foe, or no launcher, **when**
+  a stat is lowered, **then** lowered.
+- **Given** a Grass ally, **when** a foe paralyzes or confuses it,
+  **then** kept, with the banner and the veil words; the holder, not
+  Grass, is paralyzed.
+- **Given** a Grass ally, **when** it puts itself to sleep, or a status
+  comes with no launcher, **then** given.
+- **Given** a foe with Mold Breaker, **when** it lowers a stat or gives a
+  status, **then** done.
+
+Tests: `tests/battle/ally_abilities_test.gd::test_flower_veil_keeps_a_grass_pokemon_s_stats_from_being_lowered`,
+`tests/battle/ally_abilities_test.gd::test_flower_veil_lets_a_stat_be_lowered_otherwise`,
+`tests/battle/ally_abilities_test.gd::test_flower_veil_keeps_a_status_off_a_grass_pokemon`,
+`tests/battle/ally_abilities_test.gd::test_flower_veil_lets_a_pokemon_give_itself_a_status_or_none_given`,
+`tests/battle/ally_abilities_test.gd::test_flower_veil_does_not_hold_against_a_mold_breaker`
+
+Why: its banner is its holder's, as every ability's in the engine; the
+reference shows the guarded Pokémon's own ability instead, a slip.
+
+### ABL-131 Queenly Majesty and Dazzling keep a move of priority 1 or more off their holder
+
+A move Protect would stop, of priority 1 or more as its user's effects
+make it (Prankster), aimed at the holder: its banner, then "{pokemon}
+cannot use {move}!" naming the user, and the move fails on it. It does
+not reach allies; the holder's own such move on an ally is kept off too,
+as the reference's. A mold breaker's move goes through.
+
+- **Given** Queenly Majesty, **when** a foe uses Aqua Jet on it, **then**
+  its HP whole, its banner, then the words.
+- **Given** Dazzling, **when** a foe's Tackle, Quick Attack (not one
+  Protect stops) or a Tackle Protect stops is aimed at it, or its own Aqua
+  Jet at a foe, **then** it goes on.
+- **Given** a Prankster foe's Growl that Protect stops, **when** aimed at
+  Queenly Majesty, **then** kept off; the holder's own, not.
+- **Given** Queenly Majesty's ally, **when** a foe's Aqua Jet is aimed at
+  it, **then** it goes on; the holder's own Aqua Jet on it is kept off; a
+  Mold Breaker's on the holder goes on.
+
+Tests: `tests/battle/ally_abilities_test.gd::test_queenly_majesty_keeps_a_foe_s_priority_move_off_its_holder`,
+`tests/battle/ally_abilities_test.gd::test_queenly_majesty_lets_other_moves_through`,
+`tests/battle/ally_abilities_test.gd::test_queenly_majesty_reads_the_priority_its_user_s_effects_give`,
+`tests/battle/ally_abilities_test.gd::test_queenly_majesty_does_not_reach_allies_nor_hold_against_a_mold_breaker`
+
+Why: as the reference's, it guards only its holder; the main games guard
+its allies too, with no two wikis to settle it.
+
 ## Klutz
 
 ### ABL-068 A Pokémon with Klutz holds its item but its effect does not work; suppressed, it works again

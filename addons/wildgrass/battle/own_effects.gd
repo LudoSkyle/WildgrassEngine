@@ -30,6 +30,7 @@ const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.
 const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergency_exit.gd")
 const _Aura := preload("res://addons/wildgrass/battle/abilities/aura.gd")
 const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
+const _QueenlyMajesty := preload("res://addons/wildgrass/battle/abilities/queenly_majesty.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
@@ -162,6 +163,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"fairy_aura": _Aura,
 	&"aura_break": _Aura,
 	&"victory_star": preload("res://addons/wildgrass/battle/abilities/victory_star.gd"),
+	&"battery": preload("res://addons/wildgrass/battle/abilities/battery.gd"),
+	&"friend_guard": preload("res://addons/wildgrass/battle/abilities/friend_guard.gd"),
+	&"flower_veil": preload("res://addons/wildgrass/battle/abilities/flower_veil.gd"),
+	&"queenly_majesty": _QueenlyMajesty,
+	&"dazzling": _QueenlyMajesty,
 	&"desolate_land": _PrimalWeather,
 	&"primordial_sea": _PrimalWeather,
 	&"delta_stream": _PrimalWeather,
