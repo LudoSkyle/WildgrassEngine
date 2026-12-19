@@ -428,7 +428,8 @@ func _lead_followers(found: Array[WgEvent]) -> void:
 		if event.event_id > 0 and not event.erased:
 			by_number[event.event_id] = event
 	for event in found:
-		if event.follows <= 0 or event.erased:
+		# Following itself: none, its own follower kept (`lead` would let it go).
+		if event.follows <= 0 or event.follows == event.event_id or event.erased:
 			continue
 		walkers.lead(by_number.get(event.follows), event)
 

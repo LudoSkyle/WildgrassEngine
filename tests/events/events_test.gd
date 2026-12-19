@@ -645,6 +645,16 @@ func test_an_event_follows_the_event_of_its_map_it_names_a_step_behind_it() -> v
 	assert_array([runner.cell, partner.cell]).is_equal([Vector2i(4, 8), Vector2i(3, 8)])
 
 
+func test_an_event_following_itself_keeps_the_one_that_follows_it() -> void:
+	# Event 5 linked first, as the map holds it before 20.
+	var follower := _event(Vector2i(2, 8), [page()], true, 5)
+	follower.follows = 20
+	var leader := _event(Vector2i(3, 8), [page()], true, 20)
+	leader.follows = 20
+	_world.hooks.run(&"map_built", [_world.maps.current, &""])
+	assert_object(_world.walkers.led_by(leader)).is_same(follower)
+
+
 func test_an_event_erased_or_following_one_erased_follows_no_one() -> void:
 	var leader := _event(Vector2i(3, 8), [page()], true, 1)
 	var follower := _event(Vector2i(2, 8), [page()], true, 2)
