@@ -11,7 +11,7 @@ The engine reads Godot's **input actions**, not keys (except for typing, below),
 - the `bag`, `pokedex`, `party` and `battle` configs: those screens' own keys;
 - the `menu` config: a key per pause menu entry.
 
-So there are two ways to change a control. To change a **key**, bind it to the action in the Input Map. To change an **action**, name another one in the config. Most actions are Godot's own `ui_*`, which every project has.
+So there are two ways to change a control. To change a **key**, bind it to the action in the Input Map. To change an **action**, name another one in the config. Most actions are Godot's own `ui_*`, which every project has; the engine makes the others it reads (`run`, `menu` and the PC's four) as it starts, with a joypad button each (see [Joypad](#joypad)).
 
 An action the Input Map lacks never fires. For the movement, dialogue, bag and pokedex configs, it is logged once: `no input action 'run' (movement config, actions.run)`; the party and boxes keys, `fast_action`, `bars_action` and `description_action` say nothing. In a config's `actions`, a key name you leave out keeps its default; an empty action is no key; an unknown key name is dropped, logged on the `config` channel.
 
@@ -24,10 +24,11 @@ An action the Input Map lacks never fires. For the movement, dialogue, bag and p
 | The screens' moves, keys held | `res://config/dialogue.json` or `.tres` | `WgDialogueConfig`, `actions`, `repeating` |
 | The screens' own keys | `bag`, `pokedex`, `party`, `boxes`, `battle` configs | `actions`, `switch`, `fast_action`, `bars_action`, `description_action` |
 | A key per menu entry | `res://config/menu.json` or `.tres` | `WgMenuConfig`, `keys` |
+| The joypad the engine gives | `res://config/controls.json` or `.tres` | `WgControlsConfig`, `joypad` |
 
 ## Steps
 
-1. **Add the `run` action.** It is the only action of the engine Godot lacks. *Project Settings → Input Map*: type `run` in *Add New Action*, *Add*, then the **+** beside it and press *Shift*. Without it the player only walks (or always runs, with the `auto_run` option).
+1. **Change the run key.** The engine makes the `run` action with *Shift* (and the pad's B) as it starts, unless the Input Map has one. To run with *Z* instead: *Project Settings → Input Map*, type `run` in *Add New Action*, *Add*, then the **+** beside it and press *Z*. An action of the Input Map is the game's: the engine only adds the pad's button it lacks.
 2. **Add keys to an action.** In the Input Map, *Show Built-in Actions*, then **+** beside `ui_up` and press *W*; the same for `ui_left` (*A*), `ui_down` (*S*), `ui_right` (*D*). The arrows stay.
 3. **Give a thing an action of its own.** To talk with *E* and keep *Enter* for messages: add the action `talk` (*E*), then `res://config/movement.json`:
 
@@ -51,9 +52,9 @@ An action the Input Map lacks never fires. For the movement, dialogue, bag and p
 | Key name | Default action | Does |
 |---|---|---|
 | `up`, `down`, `left`, `right` | `ui_up`, `ui_down`, `ui_left`, `ui_right` | tap to turn, hold to walk |
-| `run` | `run` | held: the player runs (see [Make the player walk](Make-the-player-walk)) |
+| `run` | `run` (*Shift*, the pad's B) | held: the player runs (see [Make the player walk](Make-the-player-walk)) |
 | `interact` | `ui_accept` | talks to what the player faces |
-| `menu` | `ui_cancel` | opens the pause menu (see [Add a menu entry](Add-a-menu-entry)) |
+| `menu` | `menu` (*Escape*, the pad's X and START) | opens the pause menu (see [Add a menu entry](Add-a-menu-entry)) |
 | `shortcuts` | `ui_focus_prev` | opens the registered items' screen; the same key closes it (see [Set up the bag](Set-up-the-bag)) |
 
 ## The screens' actions
@@ -80,10 +81,10 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 | | `switch` | | `""` | the next Pokédex |
 | `party` | `actions` | `move` | `""` | starts moving a Pokémon |
 | | | `move_item` | `""` | starts moving a held item |
-| `boxes` | `actions` | `switch_view` | `""` | the PC's next view: the Pokémon, their items, a battle box (see [Use the PC](Use-the-PC)) |
-| | | `switch_mode` | `""` | the PC's next way of choosing: one at a time, quick, grouped |
+| `boxes` | `actions` | `switch_view` | `button_r2` | the PC's next view: the Pokémon, their items, a battle box (see [Use the PC](Use-the-PC)) |
+| | | `switch_mode` | `button_l2` | the PC's next way of choosing: one at a time, quick, grouped |
 | | | `move_marked` | `""` | the PC's marked Pokémon laid down from the cursor |
-| | | `previous_battle`, `next_battle` | `""` | the PC's battle view: the battle box before, after |
+| | | `previous_battle`, `next_battle` | `button_l`, `button_r` | the PC's battle view: the battle box before, after |
 | | | `details` | `""` | the PC's details panel, shown or hidden |
 | `battle` | `fast_action` | | `""` | held: the battle plays `fast_factor` (4.0) times faster |
 | | `bars_action` | | `ui_focus_prev` | on the menu: shows the player's bars, and back (the reference's Y) |
@@ -104,11 +105,33 @@ The naming screen types letters from the keyboard: *Enter* ends, *Backspace* tak
 
 ## Joypad
 
-The engine adds no button of its own. Godot's `ui_up`, `ui_down`, `ui_left` and `ui_right` already have the pad's directions and the left stick; `ui_accept`, `ui_cancel` and the others have no button. To play with a joypad, add its buttons in the Input Map: **+** beside `ui_accept`, then press the pad's *A*; *B* on `ui_cancel`, *X* and *Y* on `ui_focus_next` and `ui_focus_prev`. Every config names actions, so a button added to an action does what that action does.
+Every game plays with a joypad, as a Studio project does. As it starts, the engine adds each action's buttons, by their place on the pad, to those the Input Map gives:
+
+| Action | Joypad | Does |
+|---|---|---|
+| `ui_accept` | A (bottom) | confirms, talks |
+| `ui_cancel` | B (right) | cancels |
+| `run` | B | held on the map: the player runs |
+| `menu` | X (left), START | opens the pause menu on the map |
+| `ui_focus_next` | X | the screens' X key: the bag's description, the battle's move description |
+| `ui_focus_prev` | Y (top) | the registered items on the map; the screens' Y key |
+| `ui_up`, `ui_down`, `ui_left`, `ui_right` | the pad's directions, the left stick | move |
+| `button_l`, `button_r` | the shoulders | the PC's battle box before, after |
+| `button_l2`, `button_r2` | the triggers | the PC's next way of choosing, next view |
+
+- **A game's own buttons stay.** An action gets only the buttons it lacks: a game that put Y on `ui_cancel` keeps Y, and gets B too.
+- **An action the Input Map lacks is made**: `run` with *Shift*, `menu` with *Escape*, the four L and R actions with no key.
+- **No joypad at all:** `res://config/controls.json`:
+
+  ```json
+  { "joypad": false }
+  ```
+
+  The Input Map is then the game's alone, as before: nothing added, nothing made.
 
 ## Studio
 
-A Studio project gets Studio's keys and the reference's joypad buttons on Godot's actions, and a `menu` action (*V*, the *Menu* key, the keypad's *3*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project). The reference's L, R, L2 and R2 get actions of their own, which the PC's `boxes` config names (see [Use the PC](Use-the-PC)):
+A Studio project gets Studio's keys on Godot's actions, the joypad's buttons above, and Studio's keys on `menu` (*V*, the *Menu* key, the keypad's *3*, *Escape*): see [Studio: import a project](Studio-Import-a-project). The reference's L, R, L2 and R2 get Studio's keys too (see [Use the PC](Use-the-PC)):
 
 | Action | Keys | Joypad |
 |---|---|---|

@@ -338,7 +338,8 @@ Tests: `tests/party/boxes_screen_test.gd::test_remove_box_asks_then_removes_the_
 ### PCS-023 The `boxes` config's keys go to the next view and the next way of choosing, their names shown
 
 `switch_view`: the Pokémon, then their items. `switch_mode`: one at a
-time, quick, grouped. None by default (`actions`). Each opening starts
+time, quick, grouped. R2 and L2 by default (`actions`: `button_r2`,
+`button_l2`, CTL-005). Each opening starts
 one at a time in the Pokémon view.
 
 - **Given** the screen open, **when** `switch_mode` is pressed three
