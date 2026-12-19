@@ -175,6 +175,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `protect_divisor`, `protect_row_most` | `3.0`, `6` | Protect in a row: 1 in this to the row's power |
 | `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
+| `spite_pp` | `4` | the PP Spite cuts from its target's last move, at most those left |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
 | `binding_band_part`, `grip_claw_turns` | `6`, `7` | its user holding a Binding Band: max HP / this each turn; a Grip Claw: bound this many turns (the reference: `bind_part`, `bind_turns`) |
 | `free_switch_items` | `["shed_shell"]` | held items that let their holder switch out though held, not run away (the reference: none) |
@@ -187,7 +188,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
 | `plate_types`, `memory_types`, `drive_types` | the main games' plates, memories and drives | the type each gives Judgment and Multitype, Multi-Attack and RKS System, Techno Blast |
-| `calling` | a `WgCallingConfig` | the moves calling another: `metronome_excluded`, `assist_excluded`, `sleep_talk_excluded`, `me_first_excluded`, `copycat_excluded` (the moves each never calls, the reference's lists), `instruct_excluded` (the moves Instruct does not have used again, with those of the `charge` or `recharge` flag), `nature_power_moves` (Nature Power's move by the battle's place: Tri Attack on plain ground and in a building, Energy Ball in grass, Thunderbolt on Electric Terrain…; a place not there fails) |
+| `calling` | a `WgCallingConfig` | the moves calling another: `metronome_excluded`, `assist_excluded`, `sleep_talk_excluded`, `me_first_excluded`, `copycat_excluded`, `mimic_excluded` (the moves each never calls or copies, the reference's lists), `sketch_excluded` (the moves Sketch never copies: Chatter, Struggle, as the main games), `instruct_excluded` (the moves Instruct does not have used again, with those of the `charge` or `recharge` flag), `nature_power_moves` (Nature Power's move by the battle's place: Tri Attack on plain ground and in a building, Energy Ball in grass, Thunderbolt on Electric Terrain…; a place not there fails) |
 
 ## The Nuzlocke mode
 

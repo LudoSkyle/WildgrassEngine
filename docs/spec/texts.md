@@ -1098,6 +1098,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.shell_trap.failed` | {pokemon}’s shell trap didn’t work! (Shell Trap not set off) | `100059:1888` |
 | `wg.battle.destiny_bond` | {pokemon} is hoping to take its attacker down with it! (Destiny Bond used) | `100019:626` |
 | `wg.battle.destiny_bond.taken` | {pokemon} took its attacker down with it! (Destiny Bond's holder knocked out) | `100019:629` |
+| `wg.battle.mimic` | {pokemon} learned {move}! (Mimic) | `100019:688` |
+| `wg.battle.sketch` | {pokemon} sketched {move}! (Sketch) | `100019:691` |
+| `wg.battle.spite` | It reduced the PP of {pokemon}’s {move} by {count}! (Spite) | `100019:641` |
+| `wg.battle.grudge` | {pokemon} wants its target to bear a grudge! (Grudge used) | `100019:632` |
+| `wg.battle.grudge.taken` | {pokemon}’s {move} lost all of its PP due to the grudge! (Grudge's holder knocked out) | `100019:635` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
