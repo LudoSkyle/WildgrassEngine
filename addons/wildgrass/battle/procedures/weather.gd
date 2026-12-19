@@ -1,7 +1,8 @@
 ## `weather` (feature 33, steps 5e and 6b): Rain Dance, Sunny Day,
 ## Sandstorm and Hail start their weather, "It started to rain!", in place
 ## of another (`effects/weather.gd`'s `start()`); the same weather already:
-## "But it failed!", as the reference's.
+## "But it failed!"; refused by a primal weather, its words, as the
+## reference's.
 extends WgMoveProcedure
 
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")

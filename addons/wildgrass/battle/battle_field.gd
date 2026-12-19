@@ -48,6 +48,7 @@ static func each_effects(
 		var raw := battle.weather as _Weather
 		if raw != null:
 			raw.felt = weather_effect(battle) != null
+			raw.current_battle = battle
 		found.append(battle.weather)
 	if battle.terrain != null and not battle.terrain.is_dead():
 		found.append(battle.terrain)
@@ -218,10 +219,28 @@ static func weather_effect(battle: WgBattle) -> WgBattleEffect:
 
 
 ## The name of the weather the battle feels (`weather_effect()`); empty if
-## none.
+## none. A primal weather is named as what it counts as (extremely harsh
+## sunlight as `sunny`, heavy rain as `rain`: `COUNTS_AS` of
+## `effects/weather.gd`), as the reference's readers; strong winds by
+## their own name.
 static func weather_felt(battle: WgBattle) -> StringName:
 	var felt := weather_effect(battle)
-	return felt.name if felt != null else &""
+	if felt == null:
+		return &""
+	return _Weather.COUNTS_AS.get(felt.name, felt.name)
+
+
+## Each effect on the field is told the weather felt (`weather_felt()`)
+## changed since it was last told (`on_weather_change`): a weather started,
+## ended or cleared, Air Lock coming or going; nothing if it did not.
+static func tell_weather(battle: WgBattle) -> void:
+	var felt := weather_felt(battle)
+	if felt == battle.weather_told:
+		return
+	var last := battle.weather_told
+	battle.weather_told = felt
+	for effect in each_effects(battle, battle.fighting(), false):
+		effect.on_weather_change(battle, felt, last)
 
 
 ## The move `user` plays as it uses `move` (`procedure`'s) on `targets`,
@@ -358,6 +377,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 		var form := who.form_data()
 		if form != null:
 			who.types.assign(form.types)
+	tell_weather(battle)
 	for effect in each_effects(battle, battle.fighting(), false):
 		effect.on_post_action_event(battle)
 
