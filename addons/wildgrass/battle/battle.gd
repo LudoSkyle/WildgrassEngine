@@ -670,14 +670,16 @@ func _attack(action: Dictionary) -> void:
 ## plays it as changed (`played()` of `battle_field.gd`), its user
 ## remembering `move`.
 ## Not `stoppable`: a move another calls (Mirror Move's copy), nothing
-## stops it and its user's history marks it `called`.
+## stops it and its user's history marks it `called`. A `used_line` says
+## `{move}` in place of "used" (Metronome's "Waggling a finger…").
 func use_move(
 	user: WgBattler,
 	move: WgMove,
 	slot: int,
 	target_side: int,
 	target_position: int,
-	stoppable := true
+	stoppable := true,
+	used_line := ""
 ) -> void:
 	var targets := _targets(user, move, target_side, target_position)
 	var procedure := procedures.procedure_for(move)
@@ -694,7 +696,10 @@ func use_move(
 			return
 	if slot >= 0 and slot < user.moves.size():
 		user.moves[slot].pp = maxi(user.moves[slot].pp - 1, 0)
-	procedure.say_used(self, user, move)
+	if used_line.is_empty():
+		procedure.say_used(self, user, move)
+	else:
+		say(used_line, {"move": move.name})
 	targets = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
 	var alone := _BattleTargets.lacks_ally(self, user, move)
 	if targets.is_empty() or alone:

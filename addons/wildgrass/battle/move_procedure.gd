@@ -183,10 +183,11 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 
 
 ## The chance in 100 it reaches `target`; -1: it cannot miss.
-## Its user aiming at it (Lock-On: `effects/lock_on.gd`), Blizzard in hail
+## Its user aiming at it (Lock-On: `effects/lock_on.gd`) or copying the
+## move by Me First (`effects/me_first.gd`), Blizzard in hail
 ## (`SURE_IN_WEATHER`), Toxic from a Poison type (`SURE_FROM_TYPE`).
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
-	if aims(user, target):
+	if aims(user, target) or user.effect(&"me_first") != null:
 		return -1.0
 	if SURE_FROM_TYPE.has(move.id) and user.has_type(SURE_FROM_TYPE[move.id]):
 		return -1.0

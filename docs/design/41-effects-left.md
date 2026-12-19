@@ -477,7 +477,7 @@ an ordinary move, as the reference's: its PP spent, stoppable, so the
 calling helper comes with batch 17; a move's history keeps the place it
 aimed at (`side`, `position`), and Instruct's mark (`effects/instructed.gd`)
 makes Fake Out fail. Its exclusions are the `battle` config's
-`instruct_excluded`, with the `charge` and `recharge` flags.
+`calling.instruct_excluded`, with the `charge` and `recharge` flags.
 
 ### Batch 16: Counter, Mirror Coat, Metal Burst, Destiny Bond, Focus Punch, Beak Blast, Shell Trap
 
@@ -518,6 +518,26 @@ Visible choices:
 - Metronome draws from every move of Studio's data in the reference,
   unfinished ones included.
 - Nature Power's table differs by generation; the reference's is kept.
+
+Batch 17 is built (MOV-270 to MOV-276). One helper, `call_move()` of
+`procedures/calling.gd`, plays every move called, Mirror Move's and
+Copycat's too: no PP, nothing stopping it, a target drawn among those it
+may reach, foes first, as the reference's; `use_move()` takes a line said
+in place of "used" (Metronome's 18:126, Nature Power's 18:127). Its user's
+history marks the move called, so Copycat copies what any caller called.
+The callers' tables, Copycat's and Instruct's included, moved to
+`WgCallingConfig`, the `battle` config's `calling`: `battle_config.gd` had
+no room for them. Assist's and Metronome's lists spell `destiny_bond`. The
+procedures of this design from batch 17 on go in `more_procedures.gd`, as
+`battles.gd` is full. Me First's ×1.5 and its sure hit come from a mark on
+its user while the move copied plays (the reference's damage modifier).
+The move called keeps its own `usable()` (Fling with no item fails), as
+the main games, where the reference skips it for Assist, Sleep Talk and
+Nature Power. Rest called while its user sleeps fails: two wikis agree it
+heals nothing. Everything else keeps the reference: fandom's pages are
+stubs and Bulbapedia is closed, so Poképédia alone says Me First fails on
+a status move, lists Sleep Talk's exclusions differently and gives Nature
+Power Blizzard in snow.
 
 ### Batch 18: Mimic, Sketch, Spite, Grudge
 
