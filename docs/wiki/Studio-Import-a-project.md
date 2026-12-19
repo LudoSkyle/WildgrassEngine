@@ -165,6 +165,8 @@ An event named `OBJ_INVISIBLE`, or whose name holds `invisible_`, blocks its cel
 
 Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
 
+An event whose name holds `surf_` swims (`swims`: on water only, as the player surfing), one with `[noslide=on]` never slides (`slides` off).
+
 ## Studio's switches and variables
 
 An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, variable `n` the value `variable_n` (see [Set story flags](Set-story-flags)). The configs the imports write name these:

@@ -169,6 +169,15 @@ func test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground
 	assert_array(shown).is_equal([false, false, true])
 
 
+func test_an_event_named_with_surf_swims_and_one_with_noslide_on_never_slides() -> void:
+	var made: Array = []
+	for name: String in ["§surf_Swimmer", "$surf_swimmer", "[noslide=on] Skater", "Chansey"]:
+		var built := _events.build_event(event([page([])], name), 16)
+		made.append([built.swims, built.slides])
+		built.free()
+	assert_array(made).is_equal([[true, true], [true, true], [false, false], [false, true]])
+
+
 func test_only_an_event_named_with_reflection_on_shows_its_reflection() -> void:
 	var shown: Array = []
 	for name: String in ["[reflection=on] Lapras", "Chansey"]:

@@ -762,6 +762,19 @@ Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and
 `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`
 
+### SCR-095 A Studio event named with `surf_` swims, one with `[noslide=on]` never slides
+
+As the reference reads them in an event's name: `surf_` anywhere puts it
+in the surfing state (`swims`: on water only, never into a waterfall or a
+whirlpool, no shadow), `[noslide=on]` keeps it off ice, rapids and slopes
+(`slides` off).
+
+- **Given** events named `§surf_Swimmer`, `$surf_swimmer`, `[noslide=on]
+  Skater` and `Chansey`, **when** imported, **then** the first two swim,
+  the third never slides, the last does neither.
+
+Tests: `tests/studio/events_test.gd::test_an_event_named_with_surf_swims_and_one_with_noslide_on_never_slides`
+
 ## Studio's script words
 
 ### SCR-041 In a Studio project, the script context is Studio's, unless the game names one
