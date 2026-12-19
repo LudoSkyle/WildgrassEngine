@@ -115,6 +115,7 @@ static func tile_set(size := 16) -> TileSet:
 		["message", TYPE_STRING],
 		["grass", TYPE_BOOL],
 		["encounter", TYPE_STRING],
+		["battle_place", TYPE_STRING],
 		["encounter_area", TYPE_INT],
 		["reflects", TYPE_BOOL],
 		["water_event", TYPE_STRING],
@@ -260,6 +261,8 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, NORTH_GRASS, "encounter", "grass")
 	_data(source, NORTH_GRASS, "encounter_area", 1)
 	_data(source, POND, "encounter", "pond")
+	_data(source, GRASS, "battle_place", "grass")
+	_data(source, POND, "battle_place", "shallow_water")
 	_data(source, SEA, "encounter", "ocean")
 	_data(source, LAKE, "water", true)
 	_data(source, LAKE, "encounter", "pond")

@@ -477,6 +477,10 @@ func test_left_alone_it_asks_on_the_bottom_line_the_three_first_keys_hidden() ->
 	assert_str(_text(screen, "Line/Text")).is_equal(
 		_world.texts.label("wg.reminder.which", {"pokemon": "Pichu"})
 	)
+	(
+		assert_array(_world.logged.filter(func(l: String) -> bool: return l.contains("no value")))
+		. is_empty()
+	)
 	assert_array(_keys(screen)).is_equal(
 		["", "", "", TranslationServer.translate("wg.summary.button_quit")]
 	)

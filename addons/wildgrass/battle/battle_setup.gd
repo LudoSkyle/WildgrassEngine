@@ -66,6 +66,12 @@ var night := false
 ## `rain`, `sunny`, `sandstorm`, `hail`, `fog`; empty, none. `play()` sets
 ## the map's.
 var weather: StringName = &""
+## Where the battle is fought (design 41, batch 12), as the reference's
+## location: `grass`, `cave`, `water`… (Secret Power's effect); empty,
+## regular ground. `play()` sets the tile's under the player (its
+## `battle_place` data). An active terrain goes first (`current_place()` of
+## `WgBattle`).
+var place: StringName = &""
 ## How many species the player has caught (the critical capture's chance),
 ## and whether a species was caught before: `func(species: StringName) ->
 ## bool`; none: never.

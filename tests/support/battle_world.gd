@@ -268,6 +268,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_stat_and_type_quirk_moves()
 	_gated_moves()
 	_sure_effect_moves()
+	_place_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -474,6 +475,26 @@ func _sure_effect_moves() -> void:
 	_move(&"knock_off", &"dark", physical, 65, {"effect": &"knock_off", "flags": hit})
 	var fire := {"effect": &"incinerate", "target": &"adjacent_all_foe", "flags": [&"protectable"]}
 	_move(&"incinerate", &"fire", special, 60, fire)
+
+
+## Moves of a sure effect by the target or the place (design 41, batch 12):
+## Pollen Puff, Sparkling Aria, Plasma Fists, Secret Power.
+func _place_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	_move(
+		&"pollen_puff", &"bug", special, 90, {"effect": &"pollen_puff", "flags": [&"protectable"]}
+	)
+	var song := {
+		"effect": &"sparkling_aria",
+		"target": &"adjacent_all_pokemon",
+		"flags": [&"sound", &"bypasses_substitute", &"protectable"]
+	}
+	_move(&"sparkling_aria", &"water", special, 90, song)
+	var fists := {"effect": &"plasma_fists", "flags": [&"protectable", &"punch"]}
+	_move(&"plasma_fists", &"electric", physical, 100, fists)
+	var secret := {"effect": &"secret_power", "effect_chance": 30, "flags": [&"protectable"]}
+	_move(&"secret_power", &"normal", physical, 70, secret)
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

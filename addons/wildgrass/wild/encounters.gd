@@ -235,6 +235,13 @@ func terrain_at(cell: Vector2i) -> Array:
 	]
 
 
+## The battle's place of `cell` (design 41, batch 12): its `battle_place`
+## data; empty if none names it (regular ground).
+func place_at(cell: Vector2i) -> StringName:
+	var place: Variant = _tiles.data(cell, &"battle_place")
+	return StringName(str(place)) if place != null else &""
+
+
 ## True if `tool` brings a wild Pokémon out of the cell `walker` faces
 ## (feature 31: a rod on water, Rock Smash, Headbutt).
 func can_draw_facing(walker: WgWalker, tool: StringName) -> bool:
