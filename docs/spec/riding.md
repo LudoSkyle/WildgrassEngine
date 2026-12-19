@@ -137,6 +137,20 @@ Why: the reference refuses the step, then lets its event's plain step
 through. One way, opened for the player only, does it without a second
 rule.
 
+### RID-046 A surfer's step through walls onto land keeps it surfing
+
+The reference ends surfing only in the check a step makes toward land,
+which a walker going through walls skips. Studio's sample takes a surfer
+over its water ramps that way: through walls onto the ramp, then a jump
+back into the water. Such a step ends on land still surfing; the next
+step ashore not through walls lands it (RID-009).
+
+- **Given** the player surfing through walls, **when** it steps onto the
+  shore, **then** it still surfs; **when** it jumps two cells back into the
+  water, **then** it lands surfing, swimming.
+
+Tests: `tests/ride/ride_test.gd::test_a_surfer_stepping_through_walls_onto_land_and_jumping_back_in_still_surfs`
+
 ### RID-010 A surfer walking into a `water_event` cell runs its event
 
 - **Given** `water_events` `{"waterfall": 26}`, **when** the surfing player

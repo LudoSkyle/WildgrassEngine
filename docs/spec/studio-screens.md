@@ -1988,12 +1988,14 @@ Tests: `tests/studio/battle_look_test.gd::test_the_bars_stand_where_the_referenc
 The HP gauge, 92 wide, a row of 4 for each sixth of the HP left (the
 full gauge in the last), cut to `ceil(92 × share)`, a pixel at least
 while alive; the experience gauge, the second row of `battle/bars_exp`,
-cut to `ceil(88 × share)` of the level.
+cut to `ceil(88 × share)` of the level. A gauge of no width draws
+nothing, as the reference's.
 
 - **Given** the player's bar, **when** it shows half the HP, **then**
-  the fourth row, the HP in figures; none left, no gauge.
+  the fourth row, the HP in figures; none left (a Pokémon fainting),
+  nothing drawn, not a full red gauge.
 - **Given** half the level's experience, **when** shown, **then** 44
-  pixels.
+  pixels; none of the level yet, nothing drawn.
 
 Tests: `tests/studio/battle_look_test.gd::test_the_hp_gauge_takes_a_row_a_sixth_and_the_experience_one_fills_its_88_pixels`
 
