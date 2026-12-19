@@ -1,8 +1,9 @@
 ## The order of a turn's actions (feature 33), as the reference's: each
 ## action's move, priority, speed and tie, then who goes first; the turn's
 ## actions left changed by a move (design 41, batch 15): played next, last,
-## or one added; at the start of the turn, the moves made ready (batch 16:
-## Focus Punch). Each takes the battle.
+## one added, or one's move replaced (batch 19: Encore); at the start of
+## the turn, the moves made ready (batch 16: Focus Punch). Each takes the
+## battle.
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -167,3 +168,18 @@ static func add_next(
 			}
 		)
 	)
+
+
+## `battler`'s move left this turn becomes its move in slot `slot` on the
+## place aimed at (Encore), in its place in the order; false if it has
+## none left.
+static func replace_move(
+	battle: WgBattle, battler: WgBattler, slot: int, side: int, position: int
+) -> bool:
+	var index := queued(battle, battler)
+	if index < 0:
+		return false
+	var action: Dictionary = battle._rest[index]
+	action["choice"] = WgBattleChoice.use(slot, side, position)
+	action["move"] = move_of(battle, battler, action["choice"])
+	return true

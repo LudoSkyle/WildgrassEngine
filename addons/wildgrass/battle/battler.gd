@@ -146,6 +146,9 @@ var _look_form := 0
 var _own_moves: Array[WgMoveSlot] = []
 var _own_types: Array[StringName] = []
 var _own_ability: StringName = &""
+## Mimic's copy (design 41, batch 18): the slot it took the place of
+## (`slot`) at `index`, back as it leaves the field (`unmimic()`).
+var _mimicked := {}
 
 
 static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
@@ -260,6 +263,21 @@ func untransform() -> void:
 	_take_stats()
 
 
+## Its move in slot `index` becomes `copied` (Mimic) till it leaves the
+## field, the slot it had kept, as the reference's.
+func mimic(index: int, copied: WgMoveSlot) -> void:
+	_mimicked = {"index": index, "slot": moves[index]}
+	moves[index] = copied
+
+
+## The slot Mimic took the place of back, as it leaves the field.
+func unmimic() -> void:
+	if _mimicked.is_empty():
+		return
+	moves[int(_mimicked["index"])] = _mimicked["slot"]
+	_mimicked = {}
+
+
 ## True while it is a copy (Transform, Imposter).
 func is_transformed() -> bool:
 	return _look != null
@@ -300,11 +318,19 @@ func on_field() -> bool:
 
 
 ## Its weight in kg, its form's; twice that with Heavy Metal (step 6e),
-## unless `ability_felt` is false (a mold breaker's move).
+## half with Light Metal (design 41, batch 37), unless `ability_felt` is
+## false (a mold breaker's move).
 func weight(ability_felt := true) -> float:
 	var data := form_data()
 	var found := data.weight if data != null else 0.0
-	return found * 2.0 if ability_felt and ability == &"heavy_metal" else found
+	if not ability_felt:
+		return found
+	match ability:
+		&"heavy_metal":
+			return found * 2.0
+		&"light_metal":
+			return found / 2.0
+	return found
 
 
 ## Its form's data, `form`'s, or the transformed into's (`looks_like()`);
@@ -504,13 +530,16 @@ func has_used(id: StringName) -> bool:
 
 
 ## Writes back what a battle keeps on its Pokémon: its own moves' PP, not
-## a transformed copy's.
+## a transformed copy's, Mimic's own slot's in place of its copy.
 func write_back() -> void:
 	pokemon.hp = clampi(hp, 0, pokemon.max_hp())
 	pokemon.status = status if hp > 0 else &""
 	pokemon.status_count = status_count if hp > 0 else 0
 	pokemon.held_item = kept_item
-	for slot in own_moves():
+	var own := own_moves().duplicate()
+	if not _mimicked.is_empty():
+		own.append(_mimicked["slot"])
+	for slot: WgMoveSlot in own:
 		for kept in pokemon.moves:
 			if kept != null and kept.move == slot.move:
 				kept.pp = slot.pp

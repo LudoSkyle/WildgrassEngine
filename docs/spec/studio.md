@@ -173,14 +173,15 @@ too.
 
 ### STU-091 Each of Studio's buttons gets the reference's joypad button, Godot's own kept once
 
-A is the pad's A, B its B, X its X (`ui_focus_next` and `menu`), Y its Y;
+The engine's buttons (CTL-001), which every game gets: A is the pad's A,
+B its B, X its X (`ui_focus_next` and `menu`, START `menu` too), Y its Y;
 the directions are the pad's directions and the left stick pushed that
 way, as the reference reads them. A button or a stick side already there
 is not added again.
 
 - **Given** up with the pad's up and the stick pushed up at 0.8, **when**
   Studio's keys are added, **then** accept, cancel, `ui_focus_next`,
-  `ui_focus_prev` and `menu` get A, B, X, Y and X; up keeps its two and
+  `ui_focus_prev` and `menu` get A, B, X, Y, and X and START; up keeps its two and
   gets nothing more; down, left and right get the pad's direction and the
   stick that way.
 - **Given** the stick pushed up, **then** the stick pushed down is not
