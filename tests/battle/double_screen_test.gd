@@ -463,14 +463,23 @@ func test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once() -> v
 	second.position = 1
 	screen._shown[0] = first
 	screen._shown[2] = second
+	screen._bar(0).show_battler(first)
+	screen._bar(2).show_battler(second)
 	screen._bar(0).shown = true
 	screen._bar(2).shown = true
+	# The logic went on: both hit later in the turn.
+	var shown_hp := {first: first.hp, second: second.hp}
+	first.hp -= 10
+	second.hp -= 20
 	first.position = 1
 	second.position = 0
 	var event := WgBattleEvent.of(&"swap", first)
 	event.what = &"ally_switch"
 	event.values = {"other": second}
 	await screen._play([event])
+	# Each bar at the HP shown so far, not as it is once hit.
+	assert_int(screen._bar(0).hp).is_equal(shown_hp[second])
+	assert_int(screen._bar(2).hp).is_equal(shown_hp[first])
 	assert_object(screen._shown[0]).is_same(second)
 	assert_object(screen._shown[2]).is_same(first)
 	assert_object(screen._picture(0).texture).is_same(screen._textures[second])
@@ -487,3 +496,27 @@ func test_ally_switch_blurs_each_picture_into_the_other_s_its_bar_at_once() -> v
 	assert_bool(screen._picture(2).visible).is_false()
 	assert_bool(screen._bar(2).shown).is_false()
 	assert_object(screen._bar(0).battler).is_same(first)
+
+
+func test_ally_switch_with_an_ally_not_shown_moves_its_bar_at_the_hp_shown() -> void:
+	_party()
+	var battle := _double(_foes())
+	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
+	var first: WgBattler = battle.sides[0][0]
+	var second: WgBattler = battle.sides[0][1]
+	screen._shown[0] = first
+	screen._bar(0).show_battler(first)
+	screen._bar(0).shown = true
+	# The logic went on: hit later in the turn.
+	var shown_hp := first.hp
+	first.hp -= 10
+	first.position = 1
+	second.position = 0
+	var event := WgBattleEvent.of(&"swap", first)
+	event.what = &"ally_switch"
+	event.values = {"other": second}
+	await screen._play([event])
+	# At once at its new place, at the HP shown so far.
+	assert_object(screen._shown[2]).is_same(first)
+	assert_object(screen._bar(2).battler).is_same(first)
+	assert_int(screen._bar(2).hp).is_equal(shown_hp)

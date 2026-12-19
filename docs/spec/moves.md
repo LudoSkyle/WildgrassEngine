@@ -200,7 +200,8 @@ As the reference: Smelling Salts 70 → 140 on a target paralysed, then
 asleep (`acts_asleep()` of `WgBattle`), then "… woke up!". The cure is
 sure, whatever the move's added effect chance. A target whose doll took
 the blow is doubled against but not cured; one knocked out is not cured
-either. Comatose joins acting asleep with its own batch.
+either. A target of Comatose (ABL-077), never asleep, is doubled against
+and still said to wake up if it stands, as the reference's.
 
 - **Given** a foe paralysed, **when** Smelling Salts hits, **then** twice
   its power, then "… was cured of paralysis." and no status.
@@ -216,7 +217,10 @@ Tests: `tests/battle/power_doubled_test.gd::test_smelling_salts_doubles_on_a_par
 `tests/battle/power_doubled_test.gd::test_wake_up_slap_doubles_on_a_target_asleep_then_wakes_it`,
 `tests/battle/power_doubled_test.gd::test_the_cure_is_sure_whatever_the_move_s_chance`,
 `tests/battle/power_doubled_test.gd::test_a_doll_s_blow_doubles_but_cures_nothing`,
-`tests/battle/power_doubled_test.gd::test_a_target_knocked_out_is_not_cured`
+`tests/battle/power_doubled_test.gd::test_a_target_knocked_out_is_not_cured`,
+`tests/battle/gated_moves_test.gd::test_comatose_acts_asleep_for_dream_eater_and_wake_up_slap`,
+`tests/battle/gated_moves_test.gd::test_wake_up_slap_says_nothing_of_a_target_of_comatose_it_knocked_out`,
+`tests/battle/gated_moves_test.gd::test_wake_up_slap_tells_one_waking_and_none_of_a_target_awake`
 
 ### MOV-204 Return's power is its user's friendship over 2.5; Acrobatics doubles from a user holding nothing
 
@@ -693,6 +697,85 @@ comes from STU-190.
 Tests: `tests/battle/status_test.gd::test_the_status_picked_is_drawn_for_each_target`,
 `tests/battle/status_test.gd::test_one_status_among_several_picked_by_their_chances`,
 `tests/battle/stat_and_type_quirks_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
+### MOV-237 Snore fails from a user not acting asleep
+
+As the reference: "But it failed!" from a user awake; one asleep or of
+Comatose (`acts_asleep()` of `WgBattle`) uses it.
+
+- **Given** a user awake, **when** it uses Snore, **then** "But it
+  failed!", no damage.
+- **Given** a user of Comatose, never asleep, **when** it uses Snore,
+  **then** it hits.
+
+Tests: `tests/battle/gated_moves_test.gd::test_snore_fails_from_a_user_awake`,
+`tests/battle/gated_moves_test.gd::test_snore_works_from_a_user_of_comatose_never_asleep`,
+`tests/battle/status_test.gd::test_sleep_counts_down_at_each_try_and_snore_is_still_used`
+
+### MOV-238 Sucker Punch fails when every target plans no damaging move
+
+As the reference: "But it failed!" when each target is to use a status
+move, or none, this turn; Me First counts as a blow. A target that has
+already moved this turn lets it hit, whatever it used. Several targets:
+one planning a blow is enough.
+
+- **Given** a foe using Splash, **when** Sucker Punch is used, **then**
+  "But it failed!".
+- **Given** a foe using Tackle, **when** Sucker Punch is used, **then** it
+  hits first.
+
+Tests: `tests/battle/gated_moves_test.gd::test_sucker_punch_fails_on_a_target_planning_no_damaging_move`,
+`tests/battle/gated_moves_test.gd::test_sucker_punch_reads_each_target_s_plan_and_order`,
+`tests/battle/gated_moves_test.gd::test_sucker_punch_works_when_one_target_plans_a_blow`
+
+### MOV-239 Synchronoise hits only the Pokémon sharing a type with its user
+
+"But it failed!" when no target shares one of its user's types; else it
+hits only those that do. A typeless user shares none.
+
+- **Given** a Fire user and a Normal foe, **when** Synchronoise is used,
+  **then** "But it failed!".
+- **Given** a double with one foe of its user's type, **when** it is
+  used, **then** only that foe is hit.
+
+Tests: `tests/battle/gated_moves_test.gd::test_synchronoise_fails_on_a_target_of_none_of_its_user_s_types`,
+`tests/battle/gated_moves_test.gd::test_synchronoise_hits_only_those_sharing_a_type_and_a_typeless_user_none`
+
+Why: Better than the reference: it hits only a Pokémon of one of its
+user's types, as Poképédia and the Pokémon fandom wiki say; the reference
+lets a single-type user share with any single-type target.
+
+### MOV-240 Fake Out works on its user's first turn out only, and flinches
+
+`basic` under its own name, in `WgMoveProcedure.FIRST_TURN_ONLY` with
+First Impression (MOV-112): after its user's first turn out, "But it
+failed!". Its sure flinch is its data's. The AI weighs it high on that
+first turn, low after.
+
+- **Given** Fake Out, **when** its user uses it on its first turn out,
+  **then** it hits and the foe flinches; on the next, "But it failed!".
+
+Tests: `tests/battle/gated_moves_test.gd::test_fake_out_works_on_its_user_s_first_turn_out_only`,
+`tests/battle/gated_moves_test.gd::test_the_ai_weighs_fake_out_high_on_its_first_turn_only`,
+`tests/battle/gated_moves_test.gd::test_each_move_of_the_batch_has_its_procedure`
+
+### MOV-241 Burn Up fails from a user not of its type, then burns that type out of it
+
+As the reference: "But it failed!" from a user lacking the move's type,
+read before Protean gives it; after its blow, "{pokemon} burned itself
+out!" and the type gone till its user leaves the field (`set_types()` of
+`WgBattler`). Its other types stay, and a type added (Trick-or-Treat)
+too; a pure Fire user is left with no type.
+
+- **Given** a Fire Pokémon, **when** it uses Burn Up, **then** it hits,
+  "burned itself out!", no type; a second Burn Up fails; switched out and
+  back, Fire again.
+- **Given** a Normal Pokémon of Protean, **when** it uses Burn Up,
+  **then** "But it failed!".
+
+Tests: `tests/battle/gated_moves_test.gd::test_burn_up_fails_from_a_user_not_of_its_type_even_of_protean`,
+`tests/battle/gated_moves_test.gd::test_burn_up_burns_its_type_out_of_its_user_till_it_leaves`,
+`tests/battle/gated_moves_test.gd::test_burn_up_leaves_its_user_s_other_types_and_the_one_added`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
@@ -1501,7 +1584,7 @@ healthy!". Asleep two turns after Rest, it acts on the third.
 Tests: `tests/battle/rest_test.gd::test_its_user_falls_asleep_its_status_replaced_then_all_its_hp_back`,
 `tests/battle/rest_test.gd::test_asleep_two_turns_it_acts_on_the_third`
 
-### MOV-139 Rest fails at full HP, with Insomnia, Vital Spirit or Sweet Veil, or on Electric or Misty Terrain
+### MOV-139 Rest fails at full HP, with Insomnia, Vital Spirit, Sweet Veil or Comatose, or on Electric or Misty Terrain
 
 "{pokemon} stays awake!", after the ability's banner for an ability; on
 the terrain, its own words ("… surrounds itself with electrified
@@ -1558,7 +1641,7 @@ asleep!", Yawn's user giving it.
 
 Tests: `tests/battle/yawn_test.gd::test_its_target_grows_drowsy_then_falls_asleep_at_the_end_of_the_next_turn`
 
-### MOV-143 Yawn fails to affect a target with a status, drowsy, behind a doll, with Insomnia or Vital Spirit, or Leaf Guard in the sun
+### MOV-143 Yawn fails to affect a target with a status, drowsy, behind a doll, with Insomnia, Vital Spirit or Comatose, or Leaf Guard in the sun
 
 "But it failed to affect {pokemon}!". A doll as the substitute's test
 says.

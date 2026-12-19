@@ -261,23 +261,25 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var anchor := screen._anchor(slot)
 	sprite.position = anchor
 	sprite.modulate = Color.WHITE
-	# Its bar at once after the battle's start; once out in any case.
+	# Its bar at once after the battle's start; once out in any case. At the
+	# HP it came with, not as it is once the turn is over.
+	var hp := int(event.values.get("hp", battler.hp))
 	var later := screen.battle.turn > 0
 	if later:
-		_show_bar(screen, slot, battler)
+		_show_bar(screen, slot, battler, hp)
 	if sliding:
 		await _slide(screen, sprite, anchor)
 	else:
 		await _out_of_ball(screen, event, sprite, anchor)
 	screen._cry(battler)
-	_show_bar(screen, slot, battler)
+	_show_bar(screen, slot, battler, hp)
 	if not sliding:
 		await screen._wait(STILL)
 
 
-static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler) -> void:
+static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler, hp: int) -> void:
 	if screen._bar(slot) != null:
-		screen._bar(slot).show_battler(battler)
+		screen._bar(slot).show_battler(battler, hp)
 		screen._bar(slot).shown = true
 
 

@@ -28,7 +28,7 @@ const SUPER_EFFECTIVE_ON: Dictionary[StringName, StringName] = {&"freeze_dry": &
 const SURE_FROM_TYPE: Dictionary[StringName, StringName] = {&"toxic": &"poison"}
 ## The moves that fail but on their user's first turn out (First
 ## Impression), as the main games.
-const FIRST_TURN_ONLY: Array[StringName] = [&"first_impression"]
+const FIRST_TURN_ONLY: Array[StringName] = [&"first_impression", &"fake_out"]
 ## The statuses an added effect gives that Sheer Force takes off.
 const ADDED_STATUSES: Array[StringName] = [
 	&"poison", &"toxic", &"sleep", &"freeze", &"paralysis", &"burn", &"flinch", &"confusion"

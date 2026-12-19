@@ -260,6 +260,15 @@ func test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event()
 	)
 
 
+func test_the_side_stairs_tags_go_up_left_and_right() -> void:
+	_world.import_map()
+	var tags := _tags(_importer.tile_set())
+	var ways: Array = [417, 420, 418].map(
+		func(tag: int) -> Vector2i: return _tag_data(tags, tag).get_custom_data("stairs")
+	)
+	assert_array(ways).is_equal([Vector2i.LEFT, Vector2i.RIGHT, Vector2i.ZERO])
+
+
 func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots() -> void:
 	_world.import_map()
 	var tags := _tags(_importer.tile_set())
