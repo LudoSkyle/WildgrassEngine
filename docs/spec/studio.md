@@ -1016,6 +1016,31 @@ new game turns the line off, as switch 19 starts. Variables 18 and 20
 
 Tests: `tests/studio/follow_me_words_test.gd::test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count`
 
+### STU-201 A game made of a Studio project binds the followers as a Studio project does
+
+A game whose events run Studio's scripts (its script context Studio's or
+made from it), not a Studio project itself, gets the same binding: its
+imported events turn switch 19 on and set variable 19, and the line
+follows. The layer takes it back when it stops: switch 19 the story's own
+again, talking to the line's Pokémon and the saved games no longer its.
+
+- **Given** a game whose context is made from Studio's, **when** a new
+  game starts, **then** the line is off and follows the party; switch 19
+  on and variable 19 at 2, **then** it is on and two follow; the layer
+  stopped, **then** switch 19 no longer turns it.
+- **Given** no context or the engine's own, **when** switch 19 turns on,
+  **then** the line is as it was.
+- **Given** a Studio project, **then** the layer binds them once; it
+  stopped, **then** no binding listens to a new game.
+
+Tests: `tests/studio/module_test.gd::test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_line`,
+`tests/studio/module_test.gd::test_elsewhere_switch_19_is_only_the_story_s`,
+`tests/studio/module_test.gd::test_a_studio_project_binds_the_followers_once_given_back_when_it_stops`
+
+Why: the Sample, made of Studio's sample project, never showed a
+follower: the binding came only with a Studio project's layer, so the
+Pokéfan of map 015 turned on a switch nothing read.
+
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
 Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one

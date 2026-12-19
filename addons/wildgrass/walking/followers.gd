@@ -398,7 +398,8 @@ func _leave(follower: WgFollower) -> void:
 ## the last of those it leads (`Wildgrass.walkers.lead()`): someone the
 ## traveller leads walks ahead of the line.
 func _relink() -> void:
-	var ahead := maps.traveller as WgWalker
+	# The traveller freed first as the game quits: no one to follow.
+	var ahead: WgWalker = maps.traveller as WgWalker if is_instance_valid(maps.traveller) else null
 	var everyone := line
 	var seen: Array[WgWalker] = []
 	while ahead != null and ahead not in seen:
@@ -418,6 +419,7 @@ func is_shown() -> bool:
 	if (
 		not enabled
 		or maps.current == null
+		or not is_instance_valid(maps.traveller)
 		or not maps.traveller is WgWalker
 		or maps.traveller.get_parent() == null
 	):
@@ -428,7 +430,7 @@ func is_shown() -> bool:
 ## The line back on the traveller's cell, hidden, as when `enabled`
 ## changes; off the map where it does not show.
 func put_back() -> void:
-	if maps.traveller != null:
+	if is_instance_valid(maps.traveller):
 		_put_back()
 
 
