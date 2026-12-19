@@ -178,8 +178,14 @@ const REFLECTION_ON := "[reflection=on]"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
+## An event drawn moved from its cell, in Studio's screen units (32 a
+## cell), its cell unchanged: `[offset_x=N]`, `[offset_y=N]` in its name.
+const OFFSET_UNITS := 32.0
 
 ## A script's text naming a line of Studio's files: `"19, 168 …"`.
+## An event name's offsets (`OFFSET_UNITS`).
+static var _offset_x := RegEx.create_from_string("\\[offset_x=([0-9\\-]+)\\]")
+static var _offset_y := RegEx.create_from_string("\\[offset_y=([0-9\\-]+)\\]")
 ## Studio's scripts setting the player's look: `set_appearance_set('base')`.
 static var _appearance_set := RegEx.create_from_string(
 	"set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]"
@@ -527,8 +533,19 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.pages = pages
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
+	# Its sprite's rest: the walker keeps it as it moves and jumps.
+	sprite.position = (
+		Vector2(_tag_value(_offset_x, name), _tag_value(_offset_y, name))
+		* (cell_size / OFFSET_UNITS)
+	)
 	node.add_child(sprite)
 	return node
+
+
+## The number `tag` reads in an event's `name`; 0 without it.
+static func _tag_value(tag: RegEx, name: String) -> int:
+	var found := tag.search(name)
+	return found.get_string(1).to_int() if found != null else 0
 
 
 ## `page` as the engine's; its sheet is `shown`'s, by default its own.
