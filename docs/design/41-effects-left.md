@@ -103,9 +103,16 @@ Visible choices:
   power; the rounding differs by a point.
 - Hex on a Comatose target with a status counts both in the reference (×4).
 - Smelling Salts and Wake-Up Slap through a doll: the reference doubles
-  and cures behind it; the main games neither.
+  but cures nothing behind it (the doll drops the target); the main games
+  are believed not to double either.
 - Wake-Up Slap on Comatose: the reference says "woke up!" though nothing
   changes; the main games double it, silent.
+
+Batch 2 is built (MOV-201 to MOV-203). Venoshock and Hex double their
+power, as the main games (two wikis); Hex's Comatose doubling stays on the
+damage, as the reference's. A doll's blow is doubled against but cures
+nothing, as the engine's doll rule. Wake-Up Slap reads acting asleep:
+Comatose comes with batch 10, and its "woke up!" choice with it.
 
 ### Batch 3: Electro Ball, Gyro Ball, Return, Frustration, Acrobatics
 

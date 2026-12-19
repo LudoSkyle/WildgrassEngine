@@ -256,7 +256,8 @@ func _init(parent: Node, map_config := {}) -> void:
 		100,
 		drain.merged({"effect": &"dream_eater"}, true)
 	)
-	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
+	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40, {"effect": &"facade"})
+	_power_doubled_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -337,6 +338,17 @@ func _move(
 		else:
 			move.set(key, more[key])
 	moves.register(move)
+
+
+## Moves whose power doubles on a test (design 41, batch 2).
+func _power_doubled_moves() -> void:
+	var special := WgMove.Category.SPECIAL
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"brine", &"water", special, 65, {"effect": &"brine"})
+	_move(&"venoshock", &"poison", special, 65, {"effect": &"venoshock"})
+	_move(&"hex", &"ghost", special, 65, {"effect": &"hex"})
+	_move(&"smelling_salts", &"normal", physical, 70, {"effect": &"smelling_salt"})
+	_move(&"wake_up_slap", &"fighting", physical, 70, {"effect": &"wakeup_slap"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
