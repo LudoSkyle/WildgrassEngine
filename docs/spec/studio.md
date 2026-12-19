@@ -1277,6 +1277,32 @@ Tests: `tests/studio/surfing_words_test.gd::test_the_map_plays_its_sounds_again`
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
 
+### STU-199 A loaded game's look takes its appearance set's sheets again
+
+The Studio layer's `save_upgrade` hook: a saved look whose boy walks with
+`characters/<base>_m_walk` (or whose girl walks with `<base>_f_walk`) in
+the `wildgrass/paths/graphics` folder takes every sheet of `<base>` there
+is, as `set_appearance_set(base)` names them, and the story keeps `<base>`
+as its appearance set. A look of other sheets, or of another base than the
+story's, is left as saved.
+
+- **Given** a game saved with the look `hero_m_walk` and `hero_m_run`, and
+  `hero_m_surf` among the game's characters, **when** it is loaded,
+  **then** the boy surfs with `hero_m_surf`, and the story keeps `hero`.
+- **Given** a look walking with another picture, or the story keeping
+  `knight` for a `hero` look, **then** the look is left as saved.
+
+Tests: `tests/studio/player_look_upgrade_test.gd::test_an_older_look_takes_the_sheets_of_its_walk_s_appearance_set`,
+`tests/studio/player_look_upgrade_test.gd::test_the_look_of_the_appearance_set_kept_takes_its_sheets_too`,
+`tests/studio/player_look_upgrade_test.gd::test_a_girl_s_walk_alone_gives_the_appearance_set`,
+`tests/studio/player_look_upgrade_test.gd::test_another_look_or_another_base_than_the_story_s_is_left_as_saved`,
+`tests/studio/player_look_upgrade_test.gd::test_a_game_loaded_keeps_its_look_s_appearance_set_in_the_story`
+
+Why: the reference finds the player's sheets from its appearance set at
+each change of state; a saved game keeps the sheets themselves, so a game
+saved before a ride's sheet was taken up surfed with its walk's, no mount
+under it.
+
 ### STU-085 Studio's bike words are the ride's, the player's alone
 
 `gp.cycling` holds while the player rides a bike, the Acro Bike too;

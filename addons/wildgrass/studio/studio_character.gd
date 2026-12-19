@@ -22,6 +22,7 @@ const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+const _StudioPlayerLook := preload("res://addons/wildgrass/studio/studio_player_look.gd")
 ## How far the dowsing machine finds an invisible event: columns, rows.
 const SEARCH_REACH := Vector2i(10, 7)
 
@@ -400,23 +401,18 @@ func set_appearance_set(base: Variant) -> void:
 	if looks == null:
 		return
 	var look := WgPlayerLook.new()
-	var setting := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/"))
-	var graphics := setting.trim_suffix("/")
-	var folder := graphics + "/characters/"
-	var cards := graphics + "/interface/tcard/"
+	var paths := _StudioPlayerLook.sheet_paths(str(base))
+	# One picture a file: both bikes share theirs.
+	var loaded := {}
 	for who: String in ["boy", "girl"]:
 		var sheets: Dictionary[StringName, Texture2D] = {}
-		var gender := "f" if who == "girl" else "m"
-		var named: Dictionary = _StudioMaps._StudioEvents.LOOK_SHEETS
-		for suffix: String in named:
-			var sheet := _sheet(folder + "%s_%s_%s.png" % [base, gender, suffix])
-			for state: String in named[suffix] if sheet != null else []:
-				sheets[StringName(state)] = sheet
-		var card := _sheet(cards + "%s_%s.png" % [base, gender])
-		if card == null:
-			card = _sheet(cards + "%s.png" % base)
-		if card != null:
-			sheets[&"card"] = card
+		var given: Dictionary = paths[who]
+		for state: String in given:
+			var path := str(given[state])
+			if not loaded.has(path):
+				loaded[path] = _sheet(path)
+			if loaded[path] != null:
+				sheets[StringName(state)] = loaded[path]
 		look.set(who, sheets)
 	looks.set_look(look)
 
