@@ -209,6 +209,7 @@ static func _refusal(
 		and move != null
 		and move.id == &"thunder_wave"
 		and target.has_type(&"ground")
+		and (launcher == null or launcher.ability != &"normalize")
 	):
 		kept_out = true
 	return key if kept_out else ""
