@@ -552,6 +552,16 @@ Visible choices:
 - Spite on a move called by another: the reference cuts the first slot's
   PP.
 
+Batch 18 is built (MOV-277 to MOV-280). Mimic keeps the slot it took the
+place of on its battler (`mimic()`, `unmimic()` of `battler.gd`), given
+back as Transform's moves are, on leaving and fainting; its own PP are
+written back. Sketch writes its slot in its Pokémon's own moves too. Two
+wikis agree Sketch refuses Chatter and Struggle: `calling.sketch_excluded`
+holds them. Everything else keeps the reference: the wikis are silent on
+a move already known, Poképédia alone gives Mimic's copy 10 PP, and none
+says what Spite does to a move called. Grudge's drain is a mark on
+the move's user after the blow, as Destiny Bond's.
+
 ### Batch 19: Encore, Torment, Imprison
 
 Refusals on a mental effect, as `disable.gd`. Imprison asks the
@@ -562,6 +572,18 @@ Visible choices:
   reference; not in the main games.
 - Torment on a Pokémon already tormented: "But it failed!" in the main
   games.
+
+Batch 19 is built (MOV-281 to MOV-283). A move's user is stopped by its
+own effects, then by its foes' (`on_move_prevention_foe`, Imprison's):
+`prevention()` of `battle_field.gd`. Encore turns its target's move left
+this turn into the move encored (`replace_move()` of `battle_order.gd`)
+and refuses the others in the menu with the Choice items' words. Its
+turns wait while its holder is asleep, frozen or flinched, as the
+reference's code reads (it never ends them early). Two wikis agree an
+Encore'd Pokémon whose move is disabled struggles: Struggle goes through
+Encore. Everything else keeps the reference: the wikis are silent on
+Torment used twice, and only Poképédia leaves out Metronome and the
+moves calling another from Encore.
 
 ### Batch 20: Snatch, Magic Coat
 

@@ -10,6 +10,13 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"sleep_talk": _Calling,
 	&"nature_power": _Calling,
 	&"me_first": preload("res://addons/wildgrass/battle/procedures/me_first.gd"),
+	&"mimic": preload("res://addons/wildgrass/battle/procedures/mimic.gd"),
+	&"sketch": preload("res://addons/wildgrass/battle/procedures/sketch.gd"),
+	&"spite": preload("res://addons/wildgrass/battle/procedures/spite.gd"),
+	&"grudge": preload("res://addons/wildgrass/battle/procedures/grudge.gd"),
+	&"encore": preload("res://addons/wildgrass/battle/procedures/encore.gd"),
+	&"torment": preload("res://addons/wildgrass/battle/procedures/torment.gd"),
+	&"imprison": preload("res://addons/wildgrass/battle/procedures/imprison.gd"),
 }
 
 

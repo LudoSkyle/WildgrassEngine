@@ -1,0 +1,56 @@
+# Interface screens
+
+Five interface items, one pull request each: the item received, the save
+confirmation in Studio's look, a menu style setting, the debug screen in
+Studio's look, and new quest banners. This page holds the parts built; the
+rest waits in `docs/design/43-interface-screens.md`.
+
+## The item received
+
+A key item given shows on the `item_reveal` screen while its message is
+written (BAG-015). Two things were missing: Studio's words for giving an
+item never opened it, and Studio's look had no reveal of its own.
+
+Built: BAG-061, SCR-096, SSC-186.
+
+### Studio's words skipped the reveal
+
+Only the message tag `[give=id]` opened the reveal. Studio's `give_item`
+and `add_item` put the item in the bag themselves (`bag.receive`), then
+queue Studio's message once the script ends (`say_after`): a message with
+no `[give]`, so nothing showed. A game made in Studio gives its key items
+that way (`give_item(&"explorer_kit")`).
+
+- A new tag, `[reveal=id]`, shows an item without giving it, through
+  `WgBagService.reveal(id)`, the same path a gift in a message takes:
+  the screen over the message under way, the message then held
+  `reveal_seconds` once written, both closed together.
+- `WgBagService.reveals(id)` says whether the item's pocket reveals.
+- `add_item` puts `[reveal=id]` in front of its queued message when the
+  item reveals. The reveal opens with its own message, not when the
+  script gives the item, so it never shows over another message.
+- A script or a message may also ask to show any item with the tag.
+
+### The look
+
+The reference shows nothing when an item is received. The window comes
+from the game the look serves, approved from a mockup:
+
+- a 48 × 48 window in the skin of the message frame the player picked
+  (`WgDialogueService.style`, else the look's first frame);
+- the 32 × 32 icon at (8, 8);
+- across the middle of the screen, 2 pixels above the message box's
+  frame; below it when the frame stands in the top half; in the middle
+  of the screen with no frame shown;
+- 0.2 s fades in and out.
+
+`WgStudioItemReveal` extends `WgItemReveal`; its scene is
+`studio/look/studio_item_reveal.tscn`, pointed by
+`wildgrass/screens/item_reveal`.
+
+### Fades in the engine's reveal
+
+`WgItemReveal` gains `fade_seconds` (0: none, as before) and `fading`
+(the node faded, the screen if empty). Closed, it finishes at once, so
+the screens and the message go on, and its picture fades out after,
+then it is freed.

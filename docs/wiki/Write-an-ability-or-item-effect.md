@@ -98,6 +98,7 @@ An ability that acts for its holder's allies too (an aura, Sweet Veil) overrides
 | `on_speed_bypass_check(battle, user, move)` | the turn's order is drawn (Quick Claw) | events said if it goes first; `[]`: no |
 | `move_priority(user, move, priority)` | the move's priority (Gale Wings) | the priority |
 | `on_move_prevention_user(battle, user, targets, move)` | the user tries to move (asleep, flinched) | `WgBattleEffect.PREVENT` stops it |
+| `on_move_prevention_foe(battle, user, targets, move)` | a foe of its holder tries to move, asked after the user's own effects (Imprison) | `WgBattleEffect.PREVENT` stops it |
 | `on_move_type_change(battle, user, targets, move, type)` | after "used" (Liquid Voice) | the type |
 | `on_pre_accuracy_check(battle, user, targets, move)` | before immunities and accuracy (Protean) | |
 | `on_move_ability_immunity(battle, user, target, move)` | the target's ability keeps the move off (Levitate) | true |

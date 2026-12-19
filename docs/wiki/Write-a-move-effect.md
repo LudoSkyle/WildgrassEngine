@@ -220,6 +220,13 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `sleep_talk` | while its user acts asleep, calls one of its own moves (`calling.sleep_talk_excluded`) |
 | `nature_power` | calls the battle's place's move, "Nature Power turned into {move}!" (`calling.nature_power_moves`) |
 | `me_first` | uses first the move its target is to use, 1.5 times its damage, sure to hit (`calling.me_first_excluded`) |
+| `mimic` | its slot becomes its target's last move, 5 PP, till it leaves the field (`calling.mimic_excluded`) |
+| `sketch` | its slot becomes its target's last move for good, full PP (`calling.sketch_excluded`) |
+| `spite` | its target's last move loses `spite_pp` PP |
+| `grudge` | a move knocking its user out loses all its PP; ends as its user tries a move |
+| `encore` | its target can use only its last move for `encore_turns` turns; its move left this turn becomes it (`encore_excluded`) |
+| `torment` | its target can't use the same move twice in a row till it leaves |
+| `imprison` | its user's foes can't use a move it knows till it leaves |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

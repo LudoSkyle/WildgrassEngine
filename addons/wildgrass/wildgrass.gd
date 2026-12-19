@@ -11,6 +11,7 @@ const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 const _LightsView := preload("res://addons/wildgrass/lights/lights_view.gd")
 const _AfterWalkers := preload("res://addons/wildgrass/walking/after_walkers.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
+const _PadDefaults := preload("res://addons/wildgrass/controls/pad_defaults.gd")
 
 ## A project setting here names a subclass to use instead of a service.
 const SERVICE_SETTING_PREFIX := WgServices.SETTING_PREFIX
@@ -369,6 +370,9 @@ func _init() -> void:
 	reflections_driver.name = "Reflections"
 	reflections_driver.reflections = reflections
 	add_child(reflections_driver)
+	# The engine's joypad buttons before an import module's keys: theirs
+	# come on top (feature 44).
+	_PadDefaults.install((config.get_config(&"controls") as WgControlsConfig).joypad)
 	modules = _Modules.find()
 	for module in modules:
 		module.start(services)
