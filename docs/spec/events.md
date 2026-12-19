@@ -323,6 +323,29 @@ Tests: `tests/events/events_test.gd::test_a_local_switch_belongs_to_its_event_an
 
 Tests: `tests/events/events_test.gd::test_an_event_erased_for_good_stays_erased_in_the_game_saved_not_in_a_new_one`
 
+### EVT-144 An event follows the event of its map it names, a step behind each of its steps
+
+An event's `follows` names an event of its map by its number: as the map is
+built, that event leads it (`walkers.lead`), as the reference links its
+events as a map loads. A Studio event named with `[follow=ID]` (its first)
+follows event ID; a runner's partner named so walks his round behind him.
+
+- **Given** event 14 following 13, **when** the map is built and 13
+  steps right, **then** 14 steps onto the cell 13 left.
+- **Given** an event following itself, one following a number the map
+  has not, one erased for good, or one following an event erased for
+  good, **then** none is led.
+- **Given** event 5 following 20 and 20 naming itself, **then** 20 still
+  leads 5, as the reference skips an event following itself.
+- **Given** Studio events named `[follow=13] Croagunk`, `Croagunk
+  [follow=7][follow=2]` and `Runner`, **when** imported, **then** they
+  follow 13, 7 and none.
+
+Tests: `tests/events/event_followers_test.gd::test_an_event_follows_the_event_of_its_map_it_names_a_step_behind_it`,
+`tests/events/event_followers_test.gd::test_an_event_erased_or_following_one_erased_follows_no_one`,
+`tests/events/event_followers_test.gd::test_an_event_following_itself_keeps_the_one_that_follows_it`,
+`tests/studio/events_test.gd::test_an_event_named_with_follow_follows_that_event_of_its_map`
+
 ### EVT-023 A command the engine has no class for is told once and the list goes on
 
 One that says what it is (a script to write) is told by that, not by

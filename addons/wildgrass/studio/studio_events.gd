@@ -175,6 +175,8 @@ const PARTICLE_OFF := "[particle=off]"
 const SPRITE_OFF := "[sprite=off]"
 ## An event that shows its reflection; one without has none.
 const REFLECTION_ON := "[reflection=on]"
+## An event that follows event ID of its map, a step behind it.
+const FOLLOW := "\\[follow=([0-9]+)\\]"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
@@ -328,6 +330,13 @@ func berry_commons() -> Array[int]:
 					_berry_commons.append(number)
 					break
 	return _berry_commons
+
+
+## The number of the event an event named `name` follows (`[follow=ID]`, its
+## first), else 0.
+static func follows_of(name: String) -> int:
+	var found := RegEx.create_from_string(FOLLOW).search(name)
+	return found.get_string(1).to_int() if found != null else 0
 
 
 ## True if an event named `name` is invisible, as the reference names one:
@@ -526,6 +535,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.invisible_blocker = is_invisible(name) or is_berry_tree(event)
 	node.ground_particles = not (name.contains(PARTICLE_OFF) or name.contains(SPRITE_OFF))
 	node.reflects = name.contains(REFLECTION_ON)
+	node.follows = follows_of(name)
 	var given: Array = event.get("pages", [])
 	var pages: Array[WgEventPage] = []
 	for page: Dictionary in given:

@@ -178,6 +178,15 @@ func test_only_an_event_named_with_reflection_on_shows_its_reflection() -> void:
 	assert_array(shown).is_equal([true, false])
 
 
+func test_an_event_named_with_follow_follows_that_event_of_its_map() -> void:
+	var follows: Array = []
+	for name: String in ["[follow=13] Croagunk", "Croagunk [follow=7][follow=2]", "Runner"]:
+		var made := _events.build_event(event([page([])], name), 16)
+		follows.append(made.follows)
+		made.free()
+	assert_array(follows).is_equal([13, 7, 0])
+
+
 func test_commands_are_the_engine_s_one_to_one_with_their_indent() -> void:
 	var branch := _built(111, [0, 12, 1], 1) as WgEventIf
 	assert_array([branch.kind, branch.number, branch.on, branch.indent]).is_equal(
