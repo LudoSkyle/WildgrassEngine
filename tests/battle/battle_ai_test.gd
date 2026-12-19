@@ -491,6 +491,20 @@ func test_a_multi_hit_move_weighs_its_blows_from_level_3() -> void:
 	)
 
 
+func test_last_resort_weighs_low_while_it_would_fail_from_level_3() -> void:
+	var battle := _against([&"last_resort", &"tackle"], 3)
+	var foe := battle.active(1)
+	var low := _weight(battle, &"last_resort")
+	foe.remember(_move(&"tackle"), 1, true)
+	var full := _weight(battle, &"last_resort")
+	assert_float(low).is_between(full * 0.25, full * 0.5)
+	# Below level 3, the kind not seen: the same weight.
+	battle.setup.trainers.assign([_trainer(2)])
+	var seen := _weight(battle, &"last_resort")
+	foe.history.clear()
+	assert_float(_weight(battle, &"last_resort")).is_equal(seen)
+
+
 func test_mean_look_foresight_and_disable_weigh_low_on_a_target_that_has_them() -> void:
 	var battle := _against([&"mean_look", &"foresight", &"disable"], 1)
 	var own := battle.active(0)

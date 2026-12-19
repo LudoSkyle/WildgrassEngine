@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# The steps a game's own procedures override, one a step of a move's use.
 ## What a move does once used (feature 33), as the reference's procedure:
 ## each target's immunity, what keeps it off (Protect…), then accuracy,
 ## then its chain (damage, the added effect's draw for each target, then
@@ -46,7 +48,7 @@ var goes_past_dolls := false
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if not _may_be_used(battle, user, move):
+	if not usable(battle, user, move):
 		battle.say("wg.battle.failed")
 		return false
 	var reached: Array[WgBattler] = []
@@ -92,10 +94,12 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	return true
 
 
-## False if `move` fails as `user` uses it, "But it failed!": one of
+## False if `move` fails as `user` uses it, "But it failed!" before it
+## reaches any target (the reference's `move_usable_by_user`): one of
 ## `FIRST_TURN_ONLY` after its user's first turn out; one of the `battle`
-## config's `one_species_moves` from another species or form.
-func _may_be_used(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
+## config's `one_species_moves` from another species or form. A procedure
+## adds its own test (Last Resort's).
+func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	if move.id in FIRST_TURN_ONLY and battle.turn != user.came_out + 1:
 		return false
 	var only: String = battle.config.one_species_moves.get(String(move.id), "")

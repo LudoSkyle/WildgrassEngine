@@ -13,6 +13,7 @@ A move's `effect` (a `WgMove` field, see [Add a move](Add-a-move)) names its **p
 
 How `proceed()` plays a move on its targets, any link able to stop the rest:
 
+0. `usable()` false: "But it failed!" before any target is reached (Last Resort till its user used its other moves).
 1. **Reach** each target (`reach()`): its types' immunity (`is_immune`) or an ability's (Levitate), then what keeps the move off (Protect), then accuracy (`chance_of_hit`). A target missed is told why.
 2. None reached: `on_failure(reason)`, and the move failed.
 3. `deal_damage()` on those reached; false stops here.
@@ -70,6 +71,7 @@ func deal_effect(
 | Hook | Returns | Default (`WgMoveProcedure`) |
 |---|---|---|
 | `proceed(battle, user, move, targets)` | true if it reached a target | the chain above |
+| `usable(battle, user, move)` | false if it fails before reaching anyone; call `super` to keep the tests every move has | a move of its first turn out, a move of one species |
 | `played_move(battle, user, move)` | the move played: itself, or a changed copy (Weather Ball's type) | the move |
 | `reach(battle, user, target, move)` | `""` if reached, else `immunity`, `blocked` or `accuracy` | immunity, blocking, accuracy |
 | `is_immune(battle, user, target, move)` | true if it cannot touch the target | a type factor of 0 (not a status move) |
@@ -153,6 +155,9 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `assurance` | ×2 power on a target that lost HP this turn |
 | `payback` | ×2 power on a target that already acted this turn |
 | `retaliate` | ×2 power when one of the user's team fainted last turn |
+| `stomping_tantrum` | ×2 power after the user's last use failed |
+| `last_resort` | fails till the user used each of its other moves |
+| `fusion_flare`, `fusion_bolt` | ×2 power right after the other this turn |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

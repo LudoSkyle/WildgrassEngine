@@ -278,6 +278,79 @@ Tests: `tests/battle/blows_taken_test.gd::test_revenge_doubles_on_a_target_that_
 `tests/battle/blows_taken_test.gd::test_revenge_and_avalanche_don_t_double_on_another_s_blow_or_last_turn_s`,
 `tests/battle/blows_taken_test.gd::test_assurance_doubles_on_a_target_that_lost_hp_this_turn_whatever_hurt_it`
 
+### MOV-212 A move's procedure may fail it before it reaches anyone, the tests of every move kept
+
+"But it failed!" when `usable()` of its procedure says so, as the
+reference's `move_usable_by_user`: a move of its first turn out (MOV-112),
+a move of one species (MOV-113) and a procedure's own test (Follow Me's,
+Last Resort's) alike.
+
+- **Given** Follow Me or Last Resort made a move of another species,
+  **when** it is used, **then** "But it failed!".
+
+Tests: `tests/battle/double_effects_test.gd::test_follow_me_keeps_the_base_tests_of_a_move`,
+`tests/battle/history_reads_test.gd::test_last_resort_keeps_the_base_tests_of_a_move`
+
+### MOV-213 Stomping Tantrum doubles after its user's last use failed
+
+As the reference: 75 → 150 when none of its user's uses on the turn of
+its last one succeeded, whichever turn that was: a turn it could not
+move (asleep, flinching) counts, a move blocked by Protect too. Its uses
+before it was switched out count.
+
+- **Given** a user whose last use failed, **when** Stomping Tantrum is
+  used, **then** 150; after a success, or with no use yet, 75.
+- **Given** a turn with a success then a failure (a move calling another),
+  **when** Stomping Tantrum is used next, **then** 75.
+- **Given** a user that slept last turn, **when** Stomping Tantrum is
+  used, **then** 150.
+
+Tests: `tests/battle/history_reads_test.gd::test_stomping_tantrum_doubles_after_its_user_s_last_use_failed`,
+`tests/battle/history_reads_test.gd::test_stomping_tantrum_reads_the_whole_turn_of_its_user_s_last_use`,
+`tests/battle/history_reads_test.gd::test_stomping_tantrum_doubles_after_a_turn_its_user_slept`
+
+### MOV-214 Last Resort fails till its user used each of its other moves this battle
+
+As the reference: "But it failed!" unless its user knows it and another
+move, and chose and used each of its other moves this battle, a use that
+failed counting, one before a switch too. A move another called (Mirror
+Move's copy, kept `called` in the history) doesn't count. A Last Resort
+its user doesn't know (a move calling it) fails.
+
+- **Given** a user that hasn't used all its other moves, **when** Last
+  Resort is used, **then** "But it failed!", its target unhurt.
+- **Given** each other move used once, one failed, **when** Last Resort
+  is used, **then** it hits.
+- **Given** Last Resort its user's only move, or one it doesn't know,
+  **when** it is used, **then** "But it failed!".
+- **Given** its other move only called by another, **when** Last Resort
+  is used, **then** "But it failed!"; chosen once, it works.
+
+Tests: `tests/battle/history_reads_test.gd::test_last_resort_fails_till_its_user_used_each_of_its_other_moves`,
+`tests/battle/history_reads_test.gd::test_last_resort_fails_as_its_user_s_only_move_or_one_it_doesn_t_know`,
+`tests/battle/history_reads_test.gd::test_last_resort_doesn_t_count_a_move_another_called`
+
+### MOV-215 Fusion Flare and Fusion Bolt double right after the other this turn
+
+As the reference: 100 → 200 when the Pokémon acting just before its user
+this turn, on either side and fainted since or not, chose the other
+Fusion move and its last success was that move. A Fusion move that
+failed this turn still counts when its user's success before was the
+same move.
+
+- **Given** a foe's Fusion Bolt just before, **when** the player's Fusion
+  Flare hits, **then** about twice the HP lost.
+- **Given** another Pokémon acting between, the other acting after, or
+  another move chosen, **when** Fusion Flare is used, **then** 100.
+- **Given** Fusion Flare just before, **when** Fusion Bolt is used,
+  **then** 200.
+
+Tests: `tests/battle/history_reads_test.gd::test_fusion_flare_doubles_right_after_fusion_bolt_this_turn`,
+`tests/battle/history_reads_test.gd::test_fusion_flare_reads_the_last_success_of_the_pokemon_before`,
+`tests/battle/history_reads_test.gd::test_fusion_flare_reads_a_pokemon_of_this_turn_fainted_since`,
+`tests/battle/history_reads_test.gd::test_fusion_bolt_doubles_right_after_fusion_flare`,
+`tests/battle/history_reads_test.gd::test_fusion_flare_hits_twice_as_hard_after_the_foe_s_fusion_bolt`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

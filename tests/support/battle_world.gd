@@ -260,6 +260,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_power_doubled_moves()
 	_power_from_moves()
 	_blows_taken_moves()
+	_history_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -374,6 +375,15 @@ func _blows_taken_moves() -> void:
 	_move(&"revenge", &"fighting", physical, 60, {"effect": &"revenge", "priority": -4})
 	_move(&"payback", &"dark", physical, 50, {"effect": &"payback"})
 	_move(&"retaliate", &"normal", physical, 70, {"effect": &"retaliate"})
+
+
+## The moves that read the move history (design 41, batch 5).
+func _history_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"stomping_tantrum", &"ground", physical, 75, {"effect": &"stomping_tantrum"})
+	_move(&"last_resort", &"normal", physical, 140, {"effect": &"last_resort"})
+	_move(&"fusion_flare", &"fire", WgMove.Category.SPECIAL, 100, {"effect": &"fusion_flare"})
+	_move(&"fusion_bolt", &"electric", physical, 100, {"effect": &"fusion_bolt"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

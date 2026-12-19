@@ -130,6 +130,19 @@ func test_follow_me_draws_the_foes_moves_to_its_user() -> void:
 	assert_bool(lost.has(&"leafmon")).is_false()
 
 
+func test_follow_me_keeps_the_base_tests_of_a_move() -> void:
+	var battle := _double(
+		[&"aquamon", &"leafmon"], [&"follow_me", &"splash"], [&"plainmon", &"plainmon"], [&"tackle"]
+	)
+	battle.config.one_species_moves.assign({"follow_me": "plainmon"})
+	battle.start()
+	battle.choose(WgBattleChoice.use(0))
+	battle.choose(WgBattleChoice.use(1))
+	var keys := World.keys(battle.play_turn())
+	assert_bool(keys.has("wg.battle.failed")).is_true()
+	assert_bool(keys.has("wg.battle.center_of_attention")).is_false()
+
+
 func test_the_center_of_attention_draws_a_move_on_one_foe_of_its_side_only() -> void:
 	var battle := _double(
 		[&"aquamon", &"leafmon"], [&"tackle"], [&"plainmon", &"flamon"], [&"tackle"]
