@@ -138,6 +138,12 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `absorb` | `basic`, the user gets back damage / `drain_factors` (else `drain_factor`) |
 | `dream_eater` | `absorb`, but a target not asleep is not affected |
 | `stomp` | ×2 power and sure to hit against a Minimized target |
+| `facade` | ×2 power from a user burnt, paralysed or poisoned |
+| `brine` | ×2 power on a target at half its HP or less |
+| `venoshock` | ×2 power on a target poisoned |
+| `hex` | ×2 power on a target with a status, ×2 damage on Comatose |
+| `smelling_salt` | ×2 power on a paralysed target, then cures it |
+| `wakeup_slap` | ×2 power on a target asleep, then wakes it |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

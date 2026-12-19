@@ -175,6 +175,49 @@ Tests: `tests/battle/dream_eater_test.gd::test_it_drains_half_the_damage_of_a_sl
 `tests/battle/dream_eater_test.gd::test_heal_block_refuses_it`,
 `tests/battle/dream_eater_test.gd::test_acts_asleep_is_true_of_a_sleeping_pokemon_only`
 
+### MOV-201 Facade's power doubles from a user burnt, paralysed or poisoned; Brine's on a target at half its HP or less
+
+As the reference: Facade 70 → 140 from a user burnt, paralysed, poisoned
+or badly poisoned, not asleep nor frozen; its burn halves nothing
+(BTL-028 already skips it). Brine 65 → 130 on a target whose
+HP is at most half its max HP, the half rounded down.
+
+- **Given** Facade from a user burnt, **when** it hits, **then** its
+  power is twice its own; from a user asleep or frozen, its own.
+- **Given** a target burnt, **when** Facade is used, **then** its own
+  power: it reads its user.
+- **Given** a target at half its max HP, **when** Brine is used,
+  **then** twice its power; one HP more, its own.
+
+Tests: `tests/battle/power_doubled_test.gd::test_facade_doubles_from_a_user_burnt_paralysed_or_poisoned`,
+`tests/battle/power_doubled_test.gd::test_facade_reads_its_user_not_its_target`,
+`tests/battle/power_doubled_test.gd::test_brine_doubles_on_a_target_at_half_its_hp_or_less`
+
+### MOV-202 Smelling Salts and Wake-Up Slap double on a target paralysed or asleep, then cure it
+
+As the reference: Smelling Salts 70 → 140 on a target paralysed, then
+"… was cured of paralysis."; Wake-Up Slap 70 → 140 on a target that acts
+asleep (`acts_asleep()` of `WgBattle`), then "… woke up!". The cure is
+sure, whatever the move's added effect chance. A target whose doll took
+the blow is doubled against but not cured; one knocked out is not cured
+either. Comatose joins acting asleep with its own batch.
+
+- **Given** a foe paralysed, **when** Smelling Salts hits, **then** twice
+  its power, then "… was cured of paralysis." and no status.
+- **Given** a foe burnt, **when** Smelling Salts hits, **then** its own
+  power and the burn kept.
+- **Given** a foe asleep, **when** Wake-Up Slap hits, **then** twice its
+  power, then "… woke up!".
+- **Given** a foe paralysed behind a doll, **when** Smelling Salts hits
+  the doll, **then** no cure.
+
+Tests: `tests/battle/power_doubled_test.gd::test_smelling_salts_doubles_on_a_paralysed_target_then_cures_it`,
+`tests/battle/power_doubled_test.gd::test_smelling_salts_cures_nothing_else`,
+`tests/battle/power_doubled_test.gd::test_wake_up_slap_doubles_on_a_target_asleep_then_wakes_it`,
+`tests/battle/power_doubled_test.gd::test_the_cure_is_sure_whatever_the_move_s_chance`,
+`tests/battle/power_doubled_test.gd::test_a_doll_s_blow_doubles_but_cures_nothing`,
+`tests/battle/power_doubled_test.gd::test_a_target_knocked_out_is_not_cured`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
@@ -2808,6 +2851,28 @@ it is; the main games double it too (at least two of Bulbapedia,
 Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
 
 ## As the main games
+
+### MOV-203 Venoshock's and Hex's power doubles on their target's status
+
+Venoshock 65 → 130 on a target poisoned or badly poisoned; Hex 65 → 130
+on a target with any status. Hex's damage doubles again on a target of
+Comatose, as the reference's.
+
+- **Given** a foe poisoned, **when** Venoshock hits, **then** the blow is
+  the formula's with 130 power.
+- **Given** a foe burnt, **when** Venoshock is used, **then** its own
+  power; Hex, twice its power.
+- **Given** a foe of Comatose, **when** Hex hits, **then** twice the
+  damage, its power its own.
+
+Tests: `tests/battle/power_doubled_test.gd::test_venoshock_doubles_its_power_on_a_target_poisoned`,
+`tests/battle/power_doubled_test.gd::test_hex_doubles_its_power_on_a_target_with_a_status`,
+`tests/battle/power_doubled_test.gd::test_hex_doubles_its_damage_on_a_target_of_comatose`,
+`tests/battle/power_doubled_test.gd::test_the_doubled_power_is_the_blow_s`
+
+Why: Better than the reference: it doubles their damage once drawn; the
+main games double their power, a point apart once rounded (Poképédia and
+the Pokémon fandom wiki saying so, none saying otherwise).
 
 Where the reference plays a move its own way and the main games another.
 
