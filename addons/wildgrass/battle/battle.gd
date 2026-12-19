@@ -114,6 +114,9 @@ var place_effects: Array[Array] = [[[], [], []], [[], [], []]]
 var field_effects: Array[WgBattleEffect] = []
 ## The weather (rain…); null: none.
 var weather: WgBattleEffect
+## The weather felt the effects were last told of (`tell_weather()` of
+## `battle_field.gd`).
+var weather_told: StringName = &""
 ## The terrain (Electric Terrain…); null: none.
 var terrain: WgBattleEffect
 ## The switches the action just played asked for, made right after it, as
@@ -666,35 +669,37 @@ func _attack(action: Dictionary) -> void:
 
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
-## aimed at: can it act, its PP, "used", its targets, then its procedure
-## plays it as changed (`played()` of `battle_field.gd`), its user
-## remembering `move`.
+## aimed at: can it act (`prevention()` of `battle_field.gd`), its PP,
+## "used", its targets, then its procedure plays it as changed (`played()`
+## of `battle_field.gd`), its user remembering `move`.
 ## Not `stoppable`: a move another calls (Mirror Move's copy), nothing
-## stops it and its user's history marks it `called`.
+## stops it and its user's history marks it `called`. A `used_line` says
+## `{move}` in place of "used" (Metronome's "Waggling a finger…").
 func use_move(
 	user: WgBattler,
 	move: WgMove,
 	slot: int,
 	target_side: int,
 	target_position: int,
-	stoppable := true
+	stoppable := true,
+	used_line := ""
 ) -> void:
 	var targets := _targets(user, move, target_side, target_position)
 	var procedure := procedures.procedure_for(move)
 	var called := not stoppable
-	var stoppers: Array[WgBattler] = []
-	if stoppable:
-		stoppers.append(user)
-	for effect in each_effects(stoppers):
-		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
-			procedure.on_failure(self, user, move, targets, &"usable_by_user")
-			user.remember(move, turn, false, called, target_side, target_position)
-			return
-		if not user.is_alive():
-			return
+	var stopped := _BattleField.prevention(self, user, targets, move) if stoppable else &""
+	if stopped == WgBattleEffect.PREVENT:
+		procedure.on_failure(self, user, move, targets, &"usable_by_user")
+		user.remember(move, turn, false, called, target_side, target_position)
+		return
+	if stopped != &"":
+		return
 	if slot >= 0 and slot < user.moves.size():
 		user.moves[slot].pp = maxi(user.moves[slot].pp - 1, 0)
-	procedure.say_used(self, user, move)
+	if used_line.is_empty():
+		procedure.say_used(self, user, move)
+	else:
+		say(used_line, {"move": move.name})
 	targets = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
 	var alone := _BattleTargets.lacks_ally(self, user, move)
 	if targets.is_empty() or alone:
@@ -811,6 +816,10 @@ func _faint(battler: WgBattler) -> void:
 	battler.hidden = false
 	events.append(WgBattleEvent.of(&"faint", battler))
 	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
+	var own := _BattleField.ability_of(self, battler)
+	if own != null:
+		own.on_battler_fainted(self, battler)
+	_BattleField.tell_weather(self)
 	_BattleTransform.revert(self, battler)
 	if _BattleTrainer.is_player_s(battler):
 		# Friendship lost, as the reference's: more to a foe far stronger.

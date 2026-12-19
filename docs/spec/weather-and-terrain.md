@@ -3,7 +3,7 @@
 This page states what the weather and the terrains do in battle today, and
 why where they differ from the reference: the weather a battle starts in,
 rain and sun on damage, a sandstorm and hail, Air Lock, the abilities that
-bring a weather, the moves that read it, who is on the ground, the four
+bring a weather, the primal weathers, the moves that read it, who is on the ground, the four
 terrains and Aurora Veil. The moves that start a weather or a terrain are
 on [Moves](moves.md); the weather shown on the map is on
 [Time and weather](time-and-weather.md). How to use them: the wiki's
@@ -188,6 +188,104 @@ Tests: `tests/battle/weather_at_work_test.gd::test_two_weather_abilities_the_slo
 
 Tests: `tests/battle/weather_at_work_test.gd::test_a_weather_ability_entering_after_a_switch_brings_it_too`,
 `tests/battle/weather_at_work_test.gd::test_a_weather_ability_leaving_the_field_says_nothing`
+
+## The primal weathers
+
+Extremely harsh sunlight, heavy rain and strong winds, each brought by
+its ability (Desolate Land, Primordial Sea, Delta Stream: see
+[Abilities](abilities.md)), never end by turns.
+
+### WTR-038 A primal weather refuses every other weather but another primal one
+
+- **Given** extremely harsh sunlight, **when** Rain Dance is used,
+  **then** "The extremely harsh sunlight was not lessened at all!" and
+  the weather stays; the move does not fail. Heavy rain says "There is no
+  relief from this heavy rain!", strong winds "The mysterious air current
+  blows on regardless!".
+- **Given** heavy rain, **when** a Pokémon with Drought comes in,
+  **then** nothing is shown or said and the rain stays.
+- **Given** extremely harsh sunlight, **when** Delta Stream comes in,
+  **then** strong winds take its place, with its banner and words.
+- **Given** a primal weather, **when** the AI weighs Rain Dance, **then**
+  it weighs it as low as on its own weather.
+
+Tests: `tests/battle/primal_weather_test.gd::test_a_weather_move_under_a_primal_weather_says_its_words_and_starts_nothing`,
+`tests/battle/primal_weather_test.gd::test_a_weather_ability_under_a_primal_weather_does_nothing_unsaid`,
+`tests/battle/primal_weather_test.gd::test_another_primal_weather_takes_its_place`,
+`tests/battle/primal_weather_test.gd::test_the_ai_weighs_a_weather_move_low_under_a_primal_weather`
+
+### WTR-039 Extremely harsh sunlight keeps Water moves off and strengthens Fire by half; heavy rain the other way round
+
+A Water move evaporates on each target, "The Water-type attack
+evaporated in the harsh sunlight!", whatever its category; in heavy rain
+a Fire move "fizzled out". The weather's factor is the sun's or the
+rain's for the other type.
+
+- **Given** extremely harsh sunlight, **when** Ember hits, **then** it
+  deals what it deals in harsh sunlight; Water Gun deals nothing, with
+  the words; a Water status move changes no stage.
+
+Why: Poképédia says only damaging Water moves evaporate; Bulbapedia and
+the fandom are unreachable, so no two wikis settle it and the reference's
+rule stays.
+
+Tests: `tests/battle/primal_weather_test.gd::test_extremely_harsh_sunlight_keeps_water_moves_off_and_strengthens_fire`,
+`tests/battle/primal_weather_test.gd::test_heavy_rain_keeps_fire_moves_off_and_strengthens_water`
+
+### WTR-040 Strong winds take a Flying type's weaknesses off, with their words, and end with no Delta Stream on the field
+
+A type super effective on Flying hits a Flying type's Flying normally;
+once such a move (not a status one) reached a Flying target, "The
+mysterious air current weakened the attack!". At an end of turn with no
+Pokémon with Delta Stream on the field, they end with their words.
+Extremely harsh sunlight and heavy rain have no such end.
+
+- **Given** strong winds and an Ice move super effective on Flying,
+  **when** it hits a Flying type, **then** half its damage without the
+  winds, and the words; Tackle, or a target of another type, no words.
+
+Tests: `tests/battle/primal_weather_test.gd::test_strong_winds_take_a_flying_type_s_weakness_off_with_their_words`,
+`tests/battle/primal_weather_test.gd::test_strong_winds_change_only_a_super_effective_type_on_flying`,
+`tests/battle/primal_weather_test.gd::test_strong_winds_end_at_an_end_of_turn_with_no_delta_stream_on_the_field`
+
+### WTR-041 Air Lock stops a primal weather at work, not its refusal
+
+- **Given** extremely harsh sunlight and a foe with Air Lock, **when**
+  Water Gun hits, **then** it deals its damage with no weather; Rain
+  Dance is still refused. Strong winds under Air Lock leave a Flying
+  type's weaknesses, unsaid.
+
+Tests: `tests/battle/primal_weather_test.gd::test_air_lock_stops_the_primal_weathers_at_work_not_their_refusal`
+
+### WTR-042 What reads the weather counts extremely harsh sunlight as sun and heavy rain as rain
+
+Solar Beam, Thunder, Growth, Weather Ball, Moonlight, Chlorophyll, Swift
+Swim, Leaf Guard, Hydration, Rain Dish, Solar Power, Dry Skin. Strong
+winds count as their own weather: Weather Ball stays Normal at power 100,
+and Moonlight heals as with no weather.
+
+- **Given** extremely harsh sunlight, **when** Chlorophyll's speed and
+  Weather Ball's type are read, **then** doubled and Fire; in heavy rain,
+  Swift Swim's doubled and Water.
+- **Given** strong winds, **when** Moonlight heals, **then** half the
+  max HP; in heavy rain a quarter, in extremely harsh sunlight two thirds.
+
+Tests: `tests/battle/primal_weather_test.gd::test_its_readers_count_harsh_sunlight_as_sun_and_heavy_rain_as_rain`,
+`tests/battle/primal_weather_test.gd::test_strong_winds_leave_weather_ball_normal_at_100_and_heal_as_no_weather`
+
+### WTR-043 Each effect on the field is told each change of the weather felt
+
+A weather started, ended or cleared (Defog), Air Lock or Cloud Nine
+coming in, fainting or taken (Trace): every effect on the field is told
+the weather now felt and the one before (`on_weather_change`), the primal
+ones as what they count as; nothing when the weather felt is the same.
+
+- **Given** a Pokémon whose ability listens, **when** extremely harsh
+  sunlight starts, starts again, ends, then rain starts, **then** it is
+  told sun, none, rain; then Air Lock coming in, fainting, then Cloud Nine
+  taken by a foe, none, rain, none.
+
+Tests: `tests/battle/primal_weather_test.gd::test_the_effects_on_the_field_are_told_each_change_of_the_weather_felt`
 
 ## The moves that read the weather
 

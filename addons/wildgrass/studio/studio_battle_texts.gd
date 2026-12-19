@@ -185,12 +185,26 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.bide.unleashed": "100019:748",
 	"wg.battle.after_you": "100019:1140",
 	"wg.battle.quash": "100019:1137",
+	"wg.battle.dark_aura": "100019:1201",
+	"wg.battle.fairy_aura": "100019:1204",
+	"wg.battle.aura_break": "100019:1231",
 	"wg.battle.focus_punch.focusing": "100019:616",
 	"wg.battle.beak_blast.heating": "100059:1880",
 	"wg.battle.shell_trap.set": "100059:1884",
 	"wg.battle.shell_trap.failed": "100059:1888",
 	"wg.battle.destiny_bond": "100019:626",
 	"wg.battle.destiny_bond.taken": "100019:629",
+	"wg.battle.mimic": "100019:688",
+	"wg.battle.sketch": "100019:691",
+	"wg.battle.spite": "100019:641",
+	"wg.battle.grudge": "100019:632",
+	"wg.battle.grudge.taken": "100019:635",
+	"wg.battle.encore": "100019:559",
+	"wg.battle.encore.ended": "100019:562",
+	"wg.battle.torment": "100019:577",
+	"wg.battle.torment.refused": "100019:580",
+	"wg.battle.imprison": "100019:586",
+	"wg.battle.imprison.refused": "100019:589",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -340,6 +354,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.magnitude.8": "100018:112",
 	"wg.battle.magnitude.9": "100018:113",
 	"wg.battle.magnitude.10": "100018:114",
+	"wg.battle.metronome": "100018:126",
+	"wg.battle.nature_power": "100018:127",
 	"wg.battle.one_hit_ko": "100018:100",
 	"wg.battle.no_effect_at_all": "100018:70",
 	"wg.battle.unnerve": "100018:183",
@@ -390,6 +406,18 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.hail.ended": "100018:95",
 	"wg.battle.fog": "100018:91",
 	"wg.battle.fog.ended": "100018:96",
+	"wg.battle.hardsun": "100018:271",
+	"wg.battle.hardsun.ended": "100018:272",
+	"wg.battle.hardsun.refused": "100018:278",
+	"wg.battle.hardsun.evaporated": "100018:276",
+	"wg.battle.hardrain": "100018:269",
+	"wg.battle.hardrain.ended": "100018:270",
+	"wg.battle.hardrain.refused": "100018:277",
+	"wg.battle.hardrain.fizzled": "100018:275",
+	"wg.battle.strong_winds": "100018:273",
+	"wg.battle.strong_winds.ended": "100018:274",
+	"wg.battle.strong_winds.refused": "100018:280",
+	"wg.battle.strong_winds.weakened": "100018:279",
 	"wg.battle.perish_song": "100018:125",
 	"wg.battle.weather_gone": "100018:97",
 	"wg.battle.electric_terrain": "100060:226",
@@ -468,10 +496,16 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
 					"wg.battle.taunt.refused",
+					"wg.battle.mimic",
+					"wg.battle.sketch",
+					"wg.battle.grudge.taken",
+					"wg.battle.imprison.refused",
 				]
 			)
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
+		elif key.begins_with("wg.battle.spite"):
+			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move", "NUM1(0002)": "count"}
 		elif key.begins_with("wg.battle.type_added") or key.begins_with("wg.battle.protean"):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
 		elif key.begins_with("wg.battle.traced"):
@@ -583,6 +617,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "NUM1(0001)": "count"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
+		elif key in ["wg.battle.metronome", "wg.battle.nature_power"]:
+			all[key] = {"MOVE(0000)": "move"}
 		elif key == "wg.box.sent":
 			all[key] = {"PKNICK(0000)": "pokemon", "BOX(0001)": "box"}
 		else:

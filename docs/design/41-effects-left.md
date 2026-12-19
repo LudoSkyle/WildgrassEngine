@@ -477,7 +477,7 @@ an ordinary move, as the reference's: its PP spent, stoppable, so the
 calling helper comes with batch 17; a move's history keeps the place it
 aimed at (`side`, `position`), and Instruct's mark (`effects/instructed.gd`)
 makes Fake Out fail. Its exclusions are the `battle` config's
-`instruct_excluded`, with the `charge` and `recharge` flags.
+`calling.instruct_excluded`, with the `charge` and `recharge` flags.
 
 ### Batch 16: Counter, Mirror Coat, Metal Burst, Destiny Bond, Focus Punch, Beak Blast, Shell Trap
 
@@ -519,6 +519,26 @@ Visible choices:
   unfinished ones included.
 - Nature Power's table differs by generation; the reference's is kept.
 
+Batch 17 is built (MOV-270 to MOV-276). One helper, `call_move()` of
+`procedures/calling.gd`, plays every move called, Mirror Move's and
+Copycat's too: no PP, nothing stopping it, a target drawn among those it
+may reach, foes first, as the reference's; `use_move()` takes a line said
+in place of "used" (Metronome's 18:126, Nature Power's 18:127). Its user's
+history marks the move called, so Copycat copies what any caller called.
+The callers' tables, Copycat's and Instruct's included, moved to
+`WgCallingConfig`, the `battle` config's `calling`: `battle_config.gd` had
+no room for them. Assist's and Metronome's lists spell `destiny_bond`. The
+procedures of this design from batch 17 on go in `more_procedures.gd`, as
+`battles.gd` is full. Me First's ×1.5 and its sure hit come from a mark on
+its user while the move copied plays (the reference's damage modifier).
+The move called keeps its own `usable()` (Fling with no item fails), as
+the main games, where the reference skips it for Assist, Sleep Talk and
+Nature Power. Rest called while its user sleeps fails: two wikis agree it
+heals nothing. Everything else keeps the reference: fandom's pages are
+stubs and Bulbapedia is closed, so Poképédia alone says Me First fails on
+a status move, lists Sleep Talk's exclusions differently and gives Nature
+Power Blizzard in snow.
+
 ### Batch 18: Mimic, Sketch, Spite, Grudge
 
 A slot of a move last used changed or drained: Mimic (until it leaves, as
@@ -532,6 +552,16 @@ Visible choices:
 - Spite on a move called by another: the reference cuts the first slot's
   PP.
 
+Batch 18 is built (MOV-277 to MOV-280). Mimic keeps the slot it took the
+place of on its battler (`mimic()`, `unmimic()` of `battler.gd`), given
+back as Transform's moves are, on leaving and fainting; its own PP are
+written back. Sketch writes its slot in its Pokémon's own moves too. Two
+wikis agree Sketch refuses Chatter and Struggle: `calling.sketch_excluded`
+holds them. Everything else keeps the reference: the wikis are silent on
+a move already known, Poképédia alone gives Mimic's copy 10 PP, and none
+says what Spite does to a move called. Grudge's drain is a mark on
+the move's user after the blow, as Destiny Bond's.
+
 ### Batch 19: Encore, Torment, Imprison
 
 Refusals on a mental effect, as `disable.gd`. Imprison asks the
@@ -542,6 +572,18 @@ Visible choices:
   reference; not in the main games.
 - Torment on a Pokémon already tormented: "But it failed!" in the main
   games.
+
+Batch 19 is built (MOV-281 to MOV-283). A move's user is stopped by its
+own effects, then by its foes' (`on_move_prevention_foe`, Imprison's):
+`prevention()` of `battle_field.gd`. Encore turns its target's move left
+this turn into the move encored (`replace_move()` of `battle_order.gd`)
+and refuses the others in the menu with the Choice items' words. Its
+turns wait while its holder is asleep, frozen or flinched, as the
+reference's code reads (it never ends them early). Two wikis agree an
+Encore'd Pokémon whose move is disabled struggles: Struggle goes through
+Encore. Everything else keeps the reference: the wikis are silent on
+Torment used twice, and only Poképédia leaves out Metronome and the
+moves calling another from Encore.
 
 ### Batch 20: Snatch, Magic Coat
 
@@ -681,6 +723,21 @@ felt comes with this batch.
 
 Visible choices: none beyond the reference.
 
+Batch 30 is built (ABL-078 to ABL-080, WTR-038 to WTR-043), as the
+reference throughout: Poképédia alone says only damaging Water moves
+evaporate (Bulbapedia and the fandom unreachable), so every Water move
+does. The weathers are `hardsun`, `hardrain` and `strong_winds` of
+`effects/weather.gd`, which refuses the others (`refusal()`,
+`appliable()`), ends one (`end()`) and keeps a move off; the abilities are
+`abilities/primal_weather.gd`. The weather felt: `weather_felt()` of
+`battle_field.gd` names a primal weather as what it counts as (`sunny`,
+`rain`), so every reader counts it; `tell_weather()` tells each effect on
+the field its change (`on_weather_change`), from a weather's start and
+end, a switch, a faint and an ability changed. A faint now tells the
+fainted one's ability after its words (`on_battler_fainted`), and an
+ability about to change tells its effects (`on_pre_ability_change`), as
+the reference's; strong winds' words come from `on_post_accuracy_check`.
+
 ### Batch 31: Dark Aura, Fairy Aura, Aura Break, Victory Star
 
 Abilities that reach every Pokémon or the holder's allies. Allies'
@@ -689,6 +746,16 @@ abilities come with this batch.
 Visible choices:
 - Two holders' auras multiply twice in the reference; once in the main
   games. The reference also reads a holder on the bench.
+
+Batch 31 is built (ABL-081 to ABL-085), as the reference throughout:
+Poképédia speaks of the Pokémon on the field and says nothing of two
+holders, Bulbapedia and the fandom are unreachable, so each aura asked
+multiplies, and Aura Break counts from the bench. Allies' abilities are
+`reaches_allies()` of `WgAbilityEffect`, read by `each_effects()` of
+`battle_field.gd` after the abilities; Sweet Veil (`status_guard.gd`) and
+Aroma Veil reach allies through it, their own loops gone. The auras are
+`abilities/aura.gd`, Victory Star `abilities/victory_star.gd`; Fairy
+Aura says 19:1204 (*Slips fixed*).
 
 ### Batch 32: Battery, Friend Guard, Flower Veil, Queenly Majesty, Dazzling
 
@@ -758,6 +825,15 @@ Visible choices:
   reference.
 - Unaware: the attacker's raised Attack counts on a critical hit in the
   reference.
+
+Batch 37 is built (ABL-102 to ABL-112), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+neither visible choice departs. Tangled Feet, Serene Grace and Super Luck
+are `abilities/odds.gd`; Simple and Wonder Guard have their own scripts.
+No Guard and Unaware are read by id in `battle_formulas.gd` (the chance of
+hit, the damage's stages), Scrappy in its `type_factors()` (which now
+takes the move's user), Rock Head in `battle_health.gd`'s recoil, Light
+Metal in `weight()` of `battler.gd`.
 
 ### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
 

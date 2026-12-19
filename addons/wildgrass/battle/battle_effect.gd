@@ -107,6 +107,15 @@ func on_move_prevention_user(
 	return &""
 
 
+## A foe of its holder, `user`, tries to use `move`: `PREVENT` stops it
+## (its message given), as `on_move_prevention_user()`. Asked of the
+## effects of the user's foes on the field, after its own (Imprison).
+func on_move_prevention_foe(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> StringName:
+	return &""
+
+
 ## The type `move` of `user` is played with on `targets`, changed (Liquid
 ## Voice); `type` is what it is so far, the procedure's (Weather Ball).
 ## Asked of the effects of the user and its targets, after "used".
@@ -122,6 +131,29 @@ func on_move_type_change(
 func on_pre_accuracy_check(
 	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
 ) -> void:
+	pass
+
+
+## `move` of `user` reached `targets`, before its damage (strong winds'
+## words), as the reference's `on_post_accuracy_check`: asked of the user's
+## and the targets' effects.
+func on_post_accuracy_check(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> void:
+	pass
+
+
+## The weather felt changed from `last` to `felt` (names as `weather_felt()`
+## of `battle_field.gd` gives them; empty: none): a weather started, ended
+## or cleared, Air Lock coming or going. Asked of every effect on the field.
+func on_weather_change(_battle: WgBattle, _felt: StringName, _last: StringName) -> void:
+	pass
+
+
+## `target`'s ability is about to become `ability` (Trace), as the
+## reference's `on_pre_ability_change`: asked of `target`'s effects, its
+## ability still the old one (a primal weather ending).
+func on_pre_ability_change(_battle: WgBattle, _ability: StringName, _target: WgBattler) -> void:
 	pass
 
 
@@ -423,8 +455,10 @@ func on_post_damage_death(
 	pass
 
 
-## `fainted` is fainting, its effects still on it: asked of every effect
-## on the field, the fainted one's too, in no order (Sky Drop).
+## `fainted` is fainting, its effects still on it: asked of every
+## battler's own effects on the field, the fainted one's too, in no order
+## (Sky Drop); then, after its words, of the fainted one's ability (a
+## primal weather ending).
 func on_battler_fainted(_battle: WgBattle, _fainted: WgBattler) -> void:
 	pass
 

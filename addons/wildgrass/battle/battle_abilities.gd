@@ -71,17 +71,21 @@ static func hurt_indirectly(battler: WgBattler) -> bool:
 
 
 ## `battler` takes `ability` for the battle (its effect made anew), as
-## Trace (step 6e'''b); a new one then comes in as on entering
+## Trace (step 6e'''b), its effects told first
+## (`on_pre_ability_change`); a new one then comes in as on entering
 ## (`on_switch_event(battler, battler)`: a traced Intimidate scares). Its
 ## Pokémon keeps its own, given back as it leaves the field (`enter()` of
 ## `battle_field.gd`).
 static func change_ability(battle: WgBattle, battler: WgBattler, ability: StringName) -> void:
 	if battler.ability == ability:
 		return
+	for told in battle.each_effects([battler]):
+		told.on_pre_ability_change(battle, ability, battler)
 	battler.ability = ability
 	var effect := _BattleField.ability_of(battle, battler)
 	if effect != null:
 		effect.on_switch_event(battle, battler, battler)
+	_BattleField.tell_weather(battle)
 
 
 ## The name of ability `id` in the words (the game's abilities); its id if

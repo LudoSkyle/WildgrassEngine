@@ -1224,7 +1224,7 @@ place it aimed at, as a move chosen (its PP spent, anything able to stop
 it); Fake Out and First Impression so used fail. "But it failed!" if the
 target has used no move, has a move forced on it or is out of reach, or
 its last move was charged or recharged, is one of the `battle` config's
-`instruct_excluded`, is no longer among its moves or has no PP.
+`calling.instruct_excluded`, is no longer among its moves or has no PP.
 
 - **Given** an ally that tackled a foe, **when** Instruct is used on it,
   **then** it tackles the same foe again at once, one more PP spent.
@@ -1330,6 +1330,269 @@ Tests: `tests/battle/answer_moves_test.gd::test_beak_blast_burns_a_foe_touching_
 `tests/battle/answer_moves_test.gd::test_shell_trap_set_off_by_a_foe_s_physical_move_goes_next`,
 `tests/battle/answer_moves_test.gd::test_shell_trap_not_set_off_fails_unsaid_used`,
 `tests/battle/answer_moves_test.gd::test_shell_trap_is_not_set_off_by_an_ally_or_sheer_force`
+
+### MOV-270 Metronome calls a move drawn from every move of the data
+
+Metronome calls a move drawn from every move of the data but those of the
+`battle` config's `calling.metronome_excluded` (the reference's list, Destiny
+Bond spelled right), unfinished ones included, as the reference. "Waggling a
+finger let it use {move}!" comes in place of the move's "used". None left:
+"But it failed!".
+
+- **Given** Jab the only move left to draw, **when** a Pokémon uses
+  Metronome, **then** it says it waggles a finger to use Jab, and Jab hits.
+
+Tests: `tests/battle/calling_moves_test.gd::test_the_calling_procedures_are_given_to_the_service`,
+`tests/battle/calling_moves_test.gd::test_metronome_uses_a_move_of_the_data_said_in_place_of_used`,
+`tests/battle/calling_moves_test.gd::test_metronome_draws_among_the_moves_left_only`,
+`tests/battle/calling_moves_test.gd::test_metronome_fails_with_every_move_left_out`,
+`tests/battle/calling_moves_test.gd::test_metronome_s_move_of_two_turns_plays_its_second_without_pp`,
+`tests/battle/calling_moves_test.gd::test_metronome_s_lists_spell_destiny_bond`,
+`tests/battle/calling_moves_test.gd::test_metronome_is_usable_its_move_looked_for_as_it_plays`
+
+### MOV-271 A move called spends no PP, is not stopped and aims at a foe drawn
+
+A move another calls (Metronome, Assist, Sleep Talk, Nature Power, Me
+First, Mirror Move, Copycat) spends no PP and nothing stops it again; it is
+remembered, marked called, before its caller, and Copycat copies it rather
+than its caller. It aims at one it may reach drawn at random, a foe if it
+may, as the reference. Its own conditions still hold (`usable()` of its
+procedure: Fling with no item fails), and so do the caller's (one of
+`one_species_moves`), for every caller. A move of two turns plays its
+second, still without PP.
+
+- **Given** a double battle, **when** Metronome calls Jab, **then** Jab hits
+  a foe drawn, never the ally.
+
+Tests: `tests/battle/calling_moves_test.gd::test_a_move_called_aims_at_a_foe_drawn_never_the_ally`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_on_its_user_s_side_reaches_its_user`,
+`tests/battle/calling_moves_test.gd::test_copycat_copies_the_move_metronome_called_not_metronome`,
+`tests/battle/calling_moves_test.gd::test_mirror_move_after_a_call_still_copies_its_target_s_last_move`,
+`tests/battle/calling_moves_test.gd::test_a_caller_keeps_the_tests_of_every_move`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_on_an_ally_alone_aims_at_a_foe_in_a_single_battle`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_on_its_user_or_an_ally_draws_either`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_with_one_target_draws_nothing`,
+`tests/battle/calling_moves_test.gd::test_a_move_called_keeps_its_own_conditions`,
+`tests/battle/calling_moves_test.gd::test_the_move_last_tried_is_the_one_called_that_turn_only`
+
+Why: Better than the reference: the reference skips every test of the
+move Assist, Sleep Talk or Nature Power calls, its own failures too (Fling
+with no item, Last Resort); the engine's `usable()` of the move called
+still runs, as the main games, while nothing stops it and it spends no PP,
+as the reference.
+
+### MOV-272 Assist calls a move of another of its party
+
+Assist calls a move drawn from the moves of the others of its user's party
+(its trainer's, fainted ones included), each counted once, but those of
+`calling.assist_excluded`. None: "But it failed!".
+
+- **Given** a party member knowing Jab, **when** its partner uses Assist,
+  **then** Jab hits.
+
+Tests: `tests/battle/calling_moves_test.gd::test_assist_uses_a_move_of_another_of_its_party`,
+`tests/battle/calling_moves_test.gd::test_assist_draws_from_a_fainted_one_too`,
+`tests/battle/calling_moves_test.gd::test_assist_fails_with_none_of_its_party_s_moves_to_call`,
+`tests/battle/calling_moves_test.gd::test_assist_counts_a_move_known_twice_once`,
+`tests/battle/calling_moves_test.gd::test_assist_without_the_moves_service_calls_nothing`
+
+### MOV-273 Sleep Talk calls one of its user's moves while it sleeps
+
+Sleep Talk works only while its user acts asleep (asleep, or of Comatose);
+it calls a move drawn from its user's own but those of
+`calling.sleep_talk_excluded`, its user still asleep. Awake, or with none to
+call: "But it failed!".
+
+- **Given** a sleeping Pokémon knowing Jab, **when** it uses Sleep Talk,
+  **then** Jab hits and it sleeps on.
+
+Tests: `tests/battle/calling_moves_test.gd::test_sleep_talk_uses_one_of_its_user_s_moves_while_asleep`,
+`tests/battle/calling_moves_test.gd::test_sleep_talk_fails_from_a_user_awake_or_with_none_to_call`,
+`tests/battle/calling_moves_test.gd::test_sleep_talk_works_from_a_user_of_comatose`
+
+### MOV-274 Nature Power calls the move of the battle's place
+
+Nature Power calls the move of the battle's place (`current_place()`: the
+terrain first) in `calling.nature_power_moves`, the reference's table: Tri
+Attack on plain ground, Energy Ball in grass, Thunderbolt on Electric
+Terrain… "Nature Power turned into {move}!" comes in place of its "used". A
+place not in the table: "But it failed!".
+
+- **Given** a battle in grass, **when** a Pokémon uses Nature Power,
+  **then** it turns into Energy Ball.
+
+Tests: `tests/battle/calling_moves_test.gd::test_nature_power_turns_into_the_move_of_the_battle_s_place`,
+`tests/battle/calling_moves_test.gd::test_nature_power_on_plain_ground_or_a_terrain`,
+`tests/battle/calling_moves_test.gd::test_nature_power_fails_in_a_place_not_in_its_table`
+
+### MOV-275 Me First uses its target's move first, harder and sure to hit
+
+Me First uses the move its target chose this turn and has yet to use, with
+1.5 times its damage and sure to hit, as the reference, a status move too.
+"But it failed!" once its target moved, or on a move of
+`calling.me_first_excluded`.
+
+- **Given** a slower foe about to use Jab, **when** a Pokémon uses Me First,
+  **then** its Jab deals 1.5 times the damage and the foe's Jab follows.
+
+Tests: `tests/battle/calling_moves_test.gd::test_me_first_uses_its_target_s_move_first_one_and_a_half_times_as_hard`,
+`tests/battle/calling_moves_test.gd::test_me_first_s_move_never_misses`,
+`tests/battle/calling_moves_test.gd::test_me_first_fails_once_its_target_moved_or_on_a_move_left_out`,
+`tests/battle/calling_moves_test.gd::test_me_first_copies_a_status_move_as_the_reference`,
+`tests/battle/calling_moves_test.gd::test_me_first_without_a_target_copies_nothing`,
+`tests/battle/calling_moves_test.gd::test_me_first_s_mark_multiplies_the_damage`
+
+### MOV-276 Rest called while its user sleeps fails
+
+Rest called by Sleep Talk, its user asleep, says "But it failed!": no
+sleep anew, no HP back.
+
+- **Given** a sleeping Pokémon at half HP knowing Rest, **when** Sleep
+  Talk calls Rest, **then** "But it failed!" and its HP stay.
+
+Tests: `tests/battle/calling_moves_test.gd::test_rest_called_by_sleep_talk_fails_its_user_asleep`
+
+Why: Better than the reference: two wikis agree Rest called while asleep
+heals nothing; it fails, as Poképédia says.
+
+### MOV-277 Mimic takes its target's last move till it leaves the field
+
+Mimic's slot becomes the move its target tried last, with 5 PP, as the
+reference: "{pokemon} learned {move}!". Its user leaving the field has
+Mimic back, its PP kept. "But it failed!" when its target tried no move
+yet, or on a move of `calling.mimic_excluded` (the reference's list).
+Called by another, it changes no slot.
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Mimic, **then**
+  its Mimic slot is Jab with 5 PP, till it switches out.
+
+Tests: `tests/battle/copied_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/copied_moves_test.gd::test_mimic_takes_the_target_s_last_move_with_five_pp`,
+`tests/battle/copied_moves_test.gd::test_mimic_gives_its_slot_back_as_its_user_leaves_and_keeps_its_pp`,
+`tests/battle/copied_moves_test.gd::test_mimic_fails_on_a_target_that_tried_nothing_or_a_move_left_out`,
+`tests/battle/copied_moves_test.gd::test_mimic_called_by_another_changes_no_slot`,
+`tests/battle/copied_moves_test.gd::test_unmimic_without_a_copy_changes_nothing`
+
+### MOV-278 Sketch takes its target's last move for good
+
+Sketch's slot becomes for good the move its target tried last, with all
+its PP, in its Pokémon's moves too: "{pokemon} sketched {move}!". "But
+it failed!" when its target tried no move yet, its user is transformed or
+doesn't know Sketch, or on Chatter or Struggle (`calling.sketch_excluded`).
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Sketch, **then**
+  Sketch is Jab with its full PP, after the battle too.
+- **Given** a foe that used Chatter, **when** a Pokémon uses Sketch,
+  **then** "But it failed!".
+
+Tests: `tests/battle/copied_moves_test.gd::test_sketch_takes_the_target_s_last_move_for_good`,
+`tests/battle/copied_moves_test.gd::test_sketch_writes_only_the_slot_it_took_the_place_of`,
+`tests/battle/copied_moves_test.gd::test_sketch_fails_on_chatter_and_struggle_as_the_main_games`,
+`tests/battle/copied_moves_test.gd::test_sketch_fails_on_a_target_that_tried_nothing`,
+`tests/battle/copied_moves_test.gd::test_sketch_fails_from_a_user_transformed_or_not_knowing_it`
+
+Why: Better than the reference: two wikis agree Sketch cannot copy Chatter
+or Struggle; the reference has no list.
+
+### MOV-279 Spite cuts 4 PP from its target's last move
+
+Spite takes `spite_pp` PP (4) from the move its target tried last, at most
+those left: "It reduced the PP of {pokemon}'s {move} by {count}!". A
+move its target doesn't know (called by another) drains its first slot,
+as the reference. "But it failed!" when its target tried no move yet or
+has no PP left in that slot.
+
+- **Given** a foe whose Jab has 9 PP after using it, **when** a Pokémon uses
+  Spite, **then** Jab has 5 PP.
+
+Tests: `tests/battle/copied_moves_test.gd::test_spite_cuts_four_pp_from_the_target_s_last_move`,
+`tests/battle/copied_moves_test.gd::test_spite_cuts_at_most_the_pp_left_as_the_config_says`,
+`tests/battle/copied_moves_test.gd::test_spite_fails_on_a_target_that_tried_nothing_or_without_pp_left`,
+`tests/battle/copied_moves_test.gd::test_spite_on_a_move_not_known_drains_the_first_slot_as_the_reference`
+
+### MOV-280 Grudge drains the move that knocks its user out
+
+After Grudge, "{pokemon} wants its target to bear a grudge!", the move
+knocking its user out loses all its PP after the blow: "{pokemon}'s
+{move} lost all of its PP due to the grudge!", said too for a move
+called by another, as the reference. It ends as its user tries a move.
+
+- **Given** a Pokémon that used Grudge, **when** a foe's Jab knocks it out,
+  **then** Jab has no PP left.
+
+Tests: `tests/battle/copied_moves_test.gd::test_grudge_drains_the_move_that_knocks_its_user_out`,
+`tests/battle/copied_moves_test.gd::test_grudge_ends_as_its_user_tries_a_move`,
+`tests/battle/copied_moves_test.gd::test_grudge_s_holder_fainting_otherwise_drains_nothing`,
+`tests/battle/copied_moves_test.gd::test_grudge_s_drain_says_it_and_drains_the_first_slot_of_its_move`
+
+### MOV-281 Encore has its target use its last move again three turns
+
+Encore has its target use only the move it used last for `encore_turns`
+(3) turns, the turn it is used counted, as the reference: "{pokemon}
+received an encore!". Its target's move left this turn becomes that move.
+Another move is refused in the menu ("{pokemon} cannot use {move}!")
+and fails if used anyway. Its turns wait while its target is asleep,
+frozen or flinched, as the reference. It ends once the move has no PP
+left: "{pokemon}'s encore ended!". "But it failed!" on a target that
+tried no move, already made to use one (an Encore, a rampage, a Shell
+Trap), on a move of `encore_excluded`, without PP or not its own.
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Encore, **then**
+  the foe can choose only Jab for three turns.
+- **Given** an Encore'd Pokémon whose move is disabled, **when** it acts,
+  **then** it uses Struggle.
+
+Tests: `tests/battle/refused_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/refused_moves_test.gd::test_encore_has_its_target_use_its_last_move_three_turns`,
+`tests/battle/refused_moves_test.gd::test_encore_turns_its_target_s_move_left_this_turn_into_its_last`,
+`tests/battle/refused_moves_test.gd::test_encore_s_holder_cannot_choose_another_move`,
+`tests/battle/refused_moves_test.gd::test_encore_s_holder_using_another_move_fails_but_struggles`,
+`tests/battle/refused_moves_test.gd::test_an_encored_move_disabled_leaves_struggle_as_the_main_games`,
+`tests/battle/refused_moves_test.gd::test_encore_s_turns_wait_while_its_holder_is_held_up`,
+`tests/battle/refused_moves_test.gd::test_encore_ends_once_its_move_has_no_pp_left`,
+`tests/battle/refused_moves_test.gd::test_encore_fails_on_a_target_that_tried_nothing`,
+`tests/battle/refused_moves_test.gd::test_encore_on_a_target_that_moved_this_turn_holds_it_next_turns`,
+`tests/battle/refused_moves_test.gd::test_encore_is_kept_off_by_protect`,
+`tests/battle/refused_moves_test.gd::test_encore_lasts_the_turns_the_config_says`,
+`tests/battle/refused_moves_test.gd::test_encore_s_move_is_one_its_target_may_use_again`,
+`tests/battle/refused_moves_test.gd::test_encore_s_default_list_is_the_reference_s`
+
+Why: Better than the reference: two wikis agree an Encore'd Pokémon whose
+move is disabled struggles; the reference has it try the move, stopped.
+
+### MOV-282 Torment keeps its target from using a move twice in a row
+
+Torment's target can't use the move it used last since it came out
+(Struggle left aside) till it leaves, unless Instruct has it used:
+"{pokemon} was subjected to torment!". Refused in the menu ("{pokemon}
+can't use the same move twice in a row due to the torment!"); "But it
+failed!" if used anyway. A target tormented already: "It doesn't
+affect…", as the reference.
+
+- **Given** a foe that used Jab under Torment, **when** it chooses again,
+  **then** Jab is refused.
+
+Tests: `tests/battle/refused_moves_test.gd::test_torment_keeps_its_target_from_its_last_move_twice_in_a_row`,
+`tests/battle/refused_moves_test.gd::test_a_tormented_pokemon_s_last_move_chosen_is_refused`,
+`tests/battle/refused_moves_test.gd::test_a_tormented_pokemon_using_its_last_move_again_fails`,
+`tests/battle/refused_moves_test.gd::test_torment_refuses_only_the_last_move_since_it_came_out_struggle_aside`,
+`tests/battle/refused_moves_test.gd::test_torment_doesn_t_affect_one_tormented_already`
+
+### MOV-283 Imprison seals its user's moves from its foes
+
+Imprison's user's foes on the field can't use a move it knows, Struggle
+aside, till it leaves: "{pokemon} sealed any moves its target shares with
+it!". Refused in the menu and stopped if used anyway: "{pokemon} can't use
+its sealed {move}!". Its holder and its allies use them. "But it failed!"
+from a user sealing already.
+
+- **Given** a Pokémon knowing Jab that used Imprison, **when** a foe
+  knowing Jab chooses, **then** Jab is refused.
+
+Tests: `tests/battle/refused_moves_test.gd::test_imprison_seals_its_user_s_moves_from_its_foes`,
+`tests/battle/refused_moves_test.gd::test_a_move_sealed_used_anyway_is_stopped`,
+`tests/battle/refused_moves_test.gd::test_imprison_fails_on_a_user_sealing_already`,
+`tests/battle/refused_moves_test.gd::test_imprison_spares_its_holder_its_allies_and_ends_as_it_leaves`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
@@ -1801,7 +2064,7 @@ Tests: `tests/battle/procedure_hindrances_test.gd::test_mirror_move_uses_its_tar
 
 ### MOV-048 Copycat uses the last move tried in the battle, unless excluded
 
-The `battle` config's `copycat_excluded`. The last move tried by a
+The `battle` config's `calling.copycat_excluded`. The last move tried by a
 Pokémon on the field, its user's own included (MOV-132).
 
 - **Given** the foe's Jab excluded, **when** Copycat follows it, **then**

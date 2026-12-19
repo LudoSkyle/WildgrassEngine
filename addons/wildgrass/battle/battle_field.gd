@@ -14,8 +14,10 @@ const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
 ## Every effect on `battlers` (each once), in the reference's order: the battlers by
 ## their raw speed (`by_speed()`, a tie drawn), their own effects, then their statuses;
 ## their places'; their sides'; the weather, the terrain, the field's; then their
-## abilities, then their items. Not `drawn`, the battlers as given, nothing
-## drawn (a question asked again and again: `move_refusal()`).
+## abilities, then their allies' abilities that reach allies
+## (`reaches_allies()`: an aura, Sweet Veil), then their items. Not
+## `drawn`, the battlers as given, nothing drawn (a question asked again
+## and again: `move_refusal()`).
 static func each_effects(
 	battle: WgBattle, battlers: Array[WgBattler], drawn := true
 ) -> Array[WgBattleEffect]:
@@ -46,6 +48,7 @@ static func each_effects(
 		var raw := battle.weather as _Weather
 		if raw != null:
 			raw.felt = weather_effect(battle) != null
+			raw.current_battle = battle
 		found.append(battle.weather)
 	if battle.terrain != null and not battle.terrain.is_dead():
 		found.append(battle.terrain)
@@ -56,10 +59,32 @@ static func each_effects(
 		var own := ability_of(battle, battler)
 		if own != null:
 			found.append(own)
+	found.append_array(_allies_abilities(battle, ordered))
 	for battler in ordered:
 		var own := item_of(battle, battler)
 		if own != null:
 			found.append(own)
+	return found
+
+
+## The abilities of `battlers`' allies on the field that reach allies
+## (`reaches_allies()`), each once, but those of `battlers` themselves, as
+## the reference's: by `battlers`' order, then each one's allies'.
+static func _allies_abilities(
+	battle: WgBattle, battlers: Array[WgBattler]
+) -> Array[WgBattleEffect]:
+	var found: Array[WgBattleEffect] = []
+	var seen: Array[WgBattler] = []
+	for battler in battlers:
+		if not battler.on_field():
+			continue
+		for ally in battle.allies_of(battler):
+			if ally in battlers or ally in seen:
+				continue
+			seen.append(ally)
+			var own := ability_of(battle, ally)
+			if own != null and own.reaches_allies():
+				found.append(own)
 	return found
 
 
@@ -74,6 +99,24 @@ static func move_refusal(battle: WgBattle, user: WgBattler, move: WgMove) -> Arr
 		if not said.is_empty():
 			return said
 	return []
+
+
+## What stops `user` using `move`: `PREVENT` if one of its
+## own effects does (`on_move_prevention_user`), then one of its foes'
+## (`on_move_prevention_foe`: Imprison); `&"fainted"` if it fainted on the
+## way (hurt in its confusion); empty when it goes on.
+static func prevention(
+	battle: WgBattle, user: WgBattler, targets: Array[WgBattler], move: WgMove
+) -> StringName:
+	for effect in each_effects(battle, [user]):
+		if effect.on_move_prevention_user(battle, user, targets, move) == WgBattleEffect.PREVENT:
+			return WgBattleEffect.PREVENT
+		if not user.is_alive():
+			return &"fainted"
+	for effect in each_effects(battle, battle.foes_of(user)):
+		if effect.on_move_prevention_foe(battle, user, targets, move) == WgBattleEffect.PREVENT:
+			return WgBattleEffect.PREVENT
+	return &""
 
 
 ## What lets `user`'s `move` go first in its priority (Quick Claw): the
@@ -194,10 +237,28 @@ static func weather_effect(battle: WgBattle) -> WgBattleEffect:
 
 
 ## The name of the weather the battle feels (`weather_effect()`); empty if
-## none.
+## none. A primal weather is named as what it counts as (extremely harsh
+## sunlight as `sunny`, heavy rain as `rain`: `COUNTS_AS` of
+## `effects/weather.gd`), as the reference's readers; strong winds by
+## their own name.
 static func weather_felt(battle: WgBattle) -> StringName:
 	var felt := weather_effect(battle)
-	return felt.name if felt != null else &""
+	if felt == null:
+		return &""
+	return _Weather.COUNTS_AS.get(felt.name, felt.name)
+
+
+## Each effect on the field is told the weather felt (`weather_felt()`)
+## changed since it was last told (`on_weather_change`): a weather started,
+## ended or cleared, Air Lock coming or going; nothing if it did not.
+static func tell_weather(battle: WgBattle) -> void:
+	var felt := weather_felt(battle)
+	if felt == battle.weather_told:
+		return
+	var last := battle.weather_told
+	battle.weather_told = felt
+	for effect in each_effects(battle, battle.fighting(), false):
+		effect.on_weather_change(battle, felt, last)
 
 
 ## The move `user` plays as it uses `move` (`procedure`'s) on `targets`,
@@ -334,6 +395,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 		var form := who.form_data()
 		if form != null:
 			who.types.assign(form.types)
+	tell_weather(battle)
 	for effect in each_effects(battle, battle.fighting(), false):
 		effect.on_post_action_event(battle)
 

@@ -1914,6 +1914,12 @@ msgstr "Magnitude 9!"
 msgid "wg.battle.magnitude.10"
 msgstr "Magnitude 10!"
 
+msgid "wg.battle.metronome"
+msgstr "Waggling a finger let it use {move}!"
+
+msgid "wg.battle.nature_power"
+msgstr "Nature Power turned into {move}!"
+
 msgid "wg.battle.one_hit_ko"
 msgstr "It's a one-hit KO!"
 
@@ -3381,6 +3387,42 @@ msgstr "Fog crept up as thick as soup!"
 msgid "wg.battle.fog.ended"
 msgstr "The fog lifted."
 
+msgid "wg.battle.hardsun"
+msgstr "The sunlight turned extremely harsh!"
+
+msgid "wg.battle.hardsun.ended"
+msgstr "The harsh sunlight faded."
+
+msgid "wg.battle.hardsun.refused"
+msgstr "The extremely harsh sunlight was not lessened at all!"
+
+msgid "wg.battle.hardsun.evaporated"
+msgstr "The Water-type attack evaporated in the harsh sunlight!"
+
+msgid "wg.battle.hardrain"
+msgstr "A heavy rain began to fall!"
+
+msgid "wg.battle.hardrain.ended"
+msgstr "The heavy rain has lifted!"
+
+msgid "wg.battle.hardrain.refused"
+msgstr "There is no relief from this heavy rain!"
+
+msgid "wg.battle.hardrain.fizzled"
+msgstr "The Fire-type attack fizzled out in the heavy rain!"
+
+msgid "wg.battle.strong_winds"
+msgstr "A mysterious air current is protecting Flying-type Pokémon!"
+
+msgid "wg.battle.strong_winds.ended"
+msgstr "The mysterious air current has dissipated!"
+
+msgid "wg.battle.strong_winds.refused"
+msgstr "The mysterious air current blows on regardless!"
+
+msgid "wg.battle.strong_winds.weakened"
+msgstr "The mysterious air current weakened the attack!"
+
 msgid "wg.battle.perish_song"
 msgstr "All Pokémon that hear the song will faint in three turns!"
 
@@ -4152,6 +4194,33 @@ msgstr "The wild {pokemon}’s move was postponed!"
 msgid "wg.battle.quash.foe"
 msgstr "The opposing {pokemon}’s move was postponed!"
 
+msgid "wg.battle.dark_aura"
+msgstr "{pokemon} is radiating a dark aura!"
+
+msgid "wg.battle.dark_aura.wild"
+msgstr "The wild {pokemon} is radiating a dark aura!"
+
+msgid "wg.battle.dark_aura.foe"
+msgstr "The opposing {pokemon} is radiating a dark aura!"
+
+msgid "wg.battle.fairy_aura"
+msgstr "{pokemon} is radiating a fairy aura!"
+
+msgid "wg.battle.fairy_aura.wild"
+msgstr "The wild {pokemon} is radiating a fairy aura!"
+
+msgid "wg.battle.fairy_aura.foe"
+msgstr "The opposing {pokemon} is radiating a fairy aura!"
+
+msgid "wg.battle.aura_break"
+msgstr "{pokemon} reversed all other Pokémon’s auras!"
+
+msgid "wg.battle.aura_break.wild"
+msgstr "The wild {pokemon} reversed all other Pokémon’s auras!"
+
+msgid "wg.battle.aura_break.foe"
+msgstr "The opposing {pokemon} reversed all other Pokémon’s auras!"
+
 msgid "wg.battle.focus_punch.focusing"
 msgstr "{pokemon} is tightening its focus!"
 
@@ -4205,3 +4274,102 @@ msgstr "The wild {pokemon} took its attacker down with it!"
 
 msgid "wg.battle.destiny_bond.taken.foe"
 msgstr "The opposing {pokemon} took its attacker down with it!"
+
+msgid "wg.battle.mimic"
+msgstr "{pokemon} learned {move}!"
+
+msgid "wg.battle.mimic.wild"
+msgstr "The wild {pokemon} learned {move}!"
+
+msgid "wg.battle.mimic.foe"
+msgstr "The opposing {pokemon} learned {move}!"
+
+msgid "wg.battle.sketch"
+msgstr "{pokemon} sketched {move}!"
+
+msgid "wg.battle.sketch.wild"
+msgstr "The wild {pokemon} sketched {move}!"
+
+msgid "wg.battle.sketch.foe"
+msgstr "The opposing {pokemon} sketched {move}!"
+
+msgid "wg.battle.spite"
+msgstr "It reduced the PP of {pokemon}’s {move} by {count}!"
+
+msgid "wg.battle.spite.wild"
+msgstr "It reduced the PP of the wild {pokemon}’s {move} by {count}!"
+
+msgid "wg.battle.spite.foe"
+msgstr "It reduced the PP of the opposing {pokemon}’s {move} by {count}!"
+
+msgid "wg.battle.grudge"
+msgstr "{pokemon} wants its target to bear a grudge!"
+
+msgid "wg.battle.grudge.wild"
+msgstr "The wild {pokemon} wants its target to bear a grudge!"
+
+msgid "wg.battle.grudge.foe"
+msgstr "The opposing {pokemon} wants its target to bear a grudge!"
+
+msgid "wg.battle.grudge.taken"
+msgstr "{pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.grudge.taken.wild"
+msgstr "The wild {pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.grudge.taken.foe"
+msgstr "The opposing {pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.encore"
+msgstr "{pokemon} received an encore!"
+
+msgid "wg.battle.encore.wild"
+msgstr "The wild {pokemon} received an encore!"
+
+msgid "wg.battle.encore.foe"
+msgstr "The opposing {pokemon} received an encore!"
+
+msgid "wg.battle.encore.ended"
+msgstr "{pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.wild"
+msgstr "The wild {pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.foe"
+msgstr "The opposing {pokemon}’s encore ended!"
+
+msgid "wg.battle.torment"
+msgstr "{pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.wild"
+msgstr "The wild {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.foe"
+msgstr "The opposing {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.refused"
+msgstr "{pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.wild"
+msgstr "The wild {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.foe"
+msgstr "The opposing {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.imprison"
+msgstr "{pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.wild"
+msgstr "The wild {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.foe"
+msgstr "The opposing {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.refused"
+msgstr "{pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.wild"
+msgstr "The wild {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.foe"
+msgstr "The opposing {pokemon} can’t use its sealed {move}!"

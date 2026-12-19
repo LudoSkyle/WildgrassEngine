@@ -37,6 +37,9 @@ Tests: `tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the
 
 ### ABL-004 The effects are asked in order: each battler's own, the weather, the field's, the abilities, the items
 
+Its allies' abilities that reach allies come after the abilities
+(ABL-081).
+
 The battlers by their raw Speed, its stages left out, the fastest first;
 a tie drawn, and only a tie.
 
@@ -142,6 +145,24 @@ Changed to the one it has, nothing happens.
 Tests: `tests/battle/abilities_traced_test.gd::test_change_ability_makes_a_new_one_come_in_as_on_entering`,
 `tests/battle/abilities_traced_test.gd::test_change_ability_to_the_one_it_has_does_nothing`,
 `tests/battle/abilities_traced_test.gd::test_change_ability_to_one_without_an_effect_only_sets_it`
+
+### ABL-081 A battler's effects take its allies' abilities that reach allies, after the abilities
+
+An ally on the field whose ability reaches allies (an aura, Victory
+Star, Sweet Veil, Aroma Veil) has it asked with the battler's effects,
+once, unless that ally is asked itself; an ability that does not reach
+allies, or one on the bench, is not.
+
+- **Given** a double with Victory Star beside the Pokémon and Dark Aura
+  beside the foe, **when** both's effects are asked, **then** both
+  abilities once; the bench's Fairy Aura not; an ally's Intimidate not;
+  a benched battler asked, none of its side's.
+- **Given** a triple with Victory Star in the middle, **when** the two
+  ends' effects are asked, **then** Victory Star once.
+
+Tests: `tests/battle/auras_test.gd::test_a_battler_s_effects_take_its_allies_abilities_that_reach_allies_once`,
+`tests/battle/auras_test.gd::test_in_a_triple_an_ally_of_two_asked_is_asked_once`,
+`tests/battle/auras_test.gd::test_an_ally_s_ability_that_does_not_reach_allies_is_not_asked`
 
 ## Mold Breaker
 
@@ -694,6 +715,51 @@ Tests: `tests/battle/abilities_traced_test.gd::test_battle_bond_keeps_its_form_a
 `tests/battle/abilities_traced_test.gd::test_battle_bond_knocked_out_in_form_1_is_back_in_form_0_for_good`,
 `tests/battle/abilities_traced_test.gd::test_battle_bond_knocked_out_otherwise_is_back_in_form_0_once_replaced`
 
+## Primal weathers
+
+### ABL-078 Desolate Land, Primordial Sea and Delta Stream bring their weather for good as their Pokémon comes in
+
+Extremely harsh sunlight, heavy rain, strong winds
+([Weather and terrain](weather-and-terrain.md)), with the ability's
+banner and the weather's words.
+
+- **Given** a Pokémon with Desolate Land, **when** the battle starts,
+  **then** its banner, "The sunlight turned extremely harsh!", and the
+  weather still on after eight turns.
+- **Given** its weather on already, **when** another Pokémon takes the
+  ability, **then** nothing is shown or said.
+
+Tests: `tests/battle/primal_weather_test.gd::test_each_brings_its_weather_for_good_with_its_banner_and_words`,
+`tests/battle/primal_weather_test.gd::test_its_weather_on_already_it_says_nothing`
+
+### ABL-079 Its weather ends as its Pokémon leaves, faints or loses the ability
+
+With the weather's words ("The harsh sunlight faded."); a faint, by a
+blow or not, says them after its fainting words, as the reference's.
+
+- **Given** a Pokémon with Desolate Land, **when** it is switched out,
+  **then** the harsh sunlight fades.
+- **Given** a foe with Primordial Sea, **when** it faints, **then** "The
+  heavy rain has lifted!" after its fainting words.
+
+Tests: `tests/battle/primal_weather_test.gd::test_its_weather_ends_as_its_holder_leaves`,
+`tests/battle/primal_weather_test.gd::test_its_weather_ends_after_its_holder_s_fainting_words_whatever_felled_it`,
+`tests/battle/primal_weather_test.gd::test_its_weather_ends_as_its_holder_loses_the_ability`
+
+### ABL-080 Another Pokémon with the same ability keeps the weather; else the fastest with another primal ability brings its own
+
+The speed in battle, stages and abilities included; a tie goes to the
+first on the field.
+
+- **Given** two Pokémon with Desolate Land, **when** one faints, **then**
+  the sunlight stays, unsaid.
+- **Given** heavy rain, Desolate Land and a faster Delta Stream on the
+  field, **when** the Primordial Sea Pokémon faints, **then** Delta
+  Stream's banner and the strong winds, not the rain's end.
+
+Tests: `tests/battle/primal_weather_test.gd::test_another_holder_of_the_same_ability_keeps_it_silently`,
+`tests/battle/primal_weather_test.gd::test_the_fastest_holder_of_another_primal_ability_brings_its_own`
+
 ## Honey Gather
 
 ### ABL-065 After a battle won, a Pokémon with Honey Gather holding nothing may find Honey: half its level in a hundred
@@ -714,6 +780,65 @@ Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_keeps_honey_below_h
 Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_draws_nothing_holding_an_item_or_without_the_ability`,
 `tests/battle/honey_gather_test.gd::test_honey_gather_reads_the_pokemon_s_own_ability`,
 `tests/battle/honey_gather_test.gd::test_an_egg_draws_but_finds_no_honey`
+
+## Auras and Victory Star
+
+### ABL-082 Dark Aura, Fairy Aura and Aura Break show their banner and words as their Pokémon comes in
+
+- **Given** a Pokémon with Fairy Aura, **when** the battle starts,
+  **then** its banner, then "{pokemon} is radiating a fairy aura!"; a wild
+  one, the wild line.
+- **Given** Dark Aura beside the Pokémon in a double, **when** another
+  Pokémon is switched in beside it, **then** no banner nor words.
+
+Why: the reference says Fairy Aura's wild line (19:1205) of any holder;
+its line is 19:1204, as Dark Aura's is 19:1201.
+
+Tests: `tests/battle/auras_test.gd::test_each_aura_shows_its_banner_and_words_as_its_holder_comes_in`,
+`tests/battle/auras_test.gd::test_an_aura_says_nothing_as_its_partner_comes_in`
+
+### ABL-083 Each aura asked strengthens a Dark move's power by 1.33 while Dark Aura is in the battle, a Fairy move's while Fairy Aura is
+
+An aura is asked about a move of its holder, on its holder, or of or on
+their allies on the field (ABL-081). Each one asked multiplies, an aura
+of the other kind too: two holders asked, × 1.33 twice.
+
+- **Given** Dark Aura, **when** its Pokémon's Dark move, or the foe's on
+  it, is weighed, **then** its power × 1.33; Tackle, × 1.
+- **Given** Dark Aura beside the Pokémon, **when** its Dark move is
+  weighed, **then** × 1.33; two holders, × 1.33².
+
+Why: as the reference's. The main games are believed to strengthen once
+whatever the holders; Poképédia does not say, and Bulbapedia and the
+fandom are unreachable.
+
+Tests: `tests/battle/auras_test.gd::test_an_aura_strengthens_its_type_by_a_third_whoever_holds_it_on_the_field`,
+`tests/battle/auras_test.gd::test_an_ally_s_aura_strengthens_its_partner_s_move`,
+`tests/battle/auras_test.gd::test_two_holders_on_the_field_strengthen_twice_as_the_reference`
+
+### ABL-084 Aura Break anywhere in the battle turns an aura's strength to 0.75
+
+Any Pokémon of either side, on the field or on the bench, with Aura
+Break; an aura on the bench counts as in the battle, but strengthens
+only through a holder asked. Aura Break alone does nothing.
+
+- **Given** Fairy Aura and a foe's Aura Break, **when** a Fairy move is
+  weighed, **then** × 0.75; a Dark move, × 1.
+- **Given** Dark Aura on the bench only, **when** a Dark move is weighed,
+  **then** × 1; with Aura Break on the field, × 0.75.
+
+Why: as the reference's, which reads every Pokémon of the battle; the
+main games are believed to read the field only. No two wikis settle it.
+
+Tests: `tests/battle/auras_test.gd::test_aura_break_anywhere_weakens_an_aura_s_type_and_alone_does_nothing`,
+`tests/battle/auras_test.gd::test_an_aura_on_the_bench_counts_only_through_a_holder_on_the_field`
+
+### ABL-085 Victory Star makes the moves of its Pokémon and its allies 1.1 times as accurate
+
+- **Given** Victory Star beside the Pokémon, **when** it or its partner
+  aims at a foe, **then** the chance × 1.1; the foe's, × 1.
+
+Tests: `tests/battle/auras_test.gd::test_victory_star_raises_its_side_s_accuracy_by_a_tenth`
 
 ## Klutz
 
@@ -744,6 +869,130 @@ As the reference: Thief takes it, as any held item.
   Thief hits, **then** the item is stolen, its words said.
 
 Tests: `tests/battle/klutz_test.gd::test_it_still_holds_it_thief_takes_it`
+
+## One hook each
+
+### ABL-102 Tangled Feet halves the chance of a move reaching its confused holder
+
+As the reference, unless the move's user breaks the mold.
+
+- **Given** a confused foe of Tangled Feet, **when** Thunder Wave's chance
+  is counted, **then** half; not confused, the holder's own move, or from
+  a Mold Breaker, as before.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_tangled_feet_halves_a_move_s_chance_on_its_confused_holder`
+
+### ABL-103 No Guard, its user's or its target's, makes a move unable to miss
+
+As the reference: the accuracy only; a target out of reach (Dig, Fly)
+is still out of reach.
+
+- **Given** No Guard on either side, **when** Thunder Wave's chance is
+  counted, even at +6 evasion, **then** it cannot miss; with none, 90.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_no_guard_its_user_s_or_its_target_s_a_move_cannot_miss`
+
+Why: as the reference's; the main games let No Guard reach a Pokémon out
+of reach, with no two wikis to settle it.
+
+### ABL-104 Unaware leaves the other's accuracy and evasion stages out
+
+Its own stages still count; a mold breaker's count.
+
+- **Given** an Unaware Pokémon, **when** its move is aimed at a foe at +2
+  evasion, **then** 90; the foe's at +2 accuracy aimed at it, 90; its own
+  +1 accuracy, 120; its own +1 evasion, 67.5; the foe of Mold Breaker's
+  +2 accuracy, 150.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_unaware_leaves_the_other_s_accuracy_and_evasion_stages_out`
+
+### ABL-105 Unaware leaves the other's attacking or defending stat's stages out, but on a critical hit
+
+As the reference: its holder hit, the attacking stat's stages do not
+count (Foul Play's too); its holder hitting, the defending stat's. On a
+critical hit the reference's own rule stands: the attacker's raised stat
+counts.
+
+- **Given** a foe of Unaware, **when** a Slash at +2 or -2 Attack hits,
+  **then** the damage at 0; from a Mold Breaker, more.
+- **Given** an Unaware Pokémon, **when** its Slash hits a foe at +2 or -2
+  Defense, **then** the damage at 0.
+- **Given** a foe of Unaware, **when** a Slash at +2 Attack is a critical
+  hit, **then** more than at 0.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_unaware_hit_the_attacker_s_attack_stages_do_not_count`,
+`tests/battle/hook_abilities_test.gd::test_unaware_hitting_the_target_s_defense_stages_do_not_count`,
+`tests/battle/hook_abilities_test.gd::test_unaware_on_a_critical_hit_the_raised_attack_counts`
+
+Why: as the reference's; the main games leave the raised Attack out on a
+critical hit too, with no two wikis to settle it.
+
+### ABL-106 Serene Grace doubles the chance of its holder's moves' added effects
+
+- **Given** a Serene Grace holder, **when** its move's added effect's
+  chance is counted, **then** × 2; another ability, × 1.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_serene_grace_doubles_its_moves_added_effects_chance`
+
+### ABL-107 Super Luck raises its holder's moves' critical stage by one
+
+- **Given** a Super Luck holder, **when** its Tackle's critical stage is
+  counted, **then** + 1; the foe's, or another ability's, + 0.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_super_luck_raises_its_moves_critical_stage_by_one`,
+`tests/battle/hook_abilities_test.gd::test_serene_grace_doubles_its_moves_added_effects_chance`
+
+### ABL-108 Simple doubles every change of its holder's stages, its banner shown
+
+As the reference: its own moves', and one from no one; unless the
+launcher breaks the mold.
+
+- **Given** a Simple Pokémon, **when** a foe lowers its Attack by 1,
+  **then** its banner, and -2; its own +2 Speed, +4 (to the bound); +1
+  Defense from no one, +2; a Mold Breaker's -1, -1. Another's stages,
+  unchanged.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_simple_doubles_every_change_of_its_stages_with_its_banner`
+
+### ABL-109 Rock Head takes no recoil, Struggle's apart
+
+- **Given** a Rock Head user, **when** Double-Edge hits, **then** no
+  recoil and no words; without it, recoil.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_rock_head_takes_no_recoil`
+
+### ABL-110 Light Metal halves its holder's weight, but for a mold breaker
+
+- **Given** a Light Metal holder of 50 kg, **when** its weight is read,
+  **then** 25 kg; for a mold breaker's move, 50 kg.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_light_metal_halves_its_weight_but_for_a_mold_breaker`
+
+### ABL-111 Scrappy's Normal and Fighting moves hit a Ghost type as a neutral one
+
+- **Given** a Scrappy user, **when** Normal or Fighting hits a Ghost and
+  Rock type, **then** its Ghost type × 1, its other type as the types
+  say; another user, × 0; a Ghost move, as the types say.
+- **Given** a Scrappy user, **when** Tackle hits a Ghost type, **then**
+  damage; without Scrappy, none.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_scrappy_s_normal_and_fighting_moves_hit_a_ghost`,
+`tests/battle/hook_abilities_test.gd::test_a_scrappy_holder_s_damage_counts_a_ghost_as_neutral`,
+`tests/battle/hook_abilities_test.gd::test_a_scrappy_tackle_hurts_a_ghost`
+
+### ABL-112 Wonder Guard keeps off a damaging move that is not super effective, its banner shown
+
+As the reference: status moves and Struggle go through, and a mold
+breaker's move.
+
+- **Given** a Grass foe of Wonder Guard, **when** Tackle is aimed at it,
+  **then** its banner and no damage; Water Gun kept off; Flame Wheel,
+  Thunder Wave, Struggle or a Mold Breaker's Tackle go through.
+- **Given** a Grass foe of Wonder Guard, **when** Flame Wheel hits,
+  **then** no banner and damage.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_wonder_guard_keeps_off_a_damaging_move_not_super_effective`,
+`tests/battle/hook_abilities_test.gd::test_a_super_effective_move_goes_past_wonder_guard`
 
 ## Infiltrator
 
