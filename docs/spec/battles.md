@@ -1356,10 +1356,13 @@ its stages, effects and moves kept.
 - **Given** two Pokémon gaining, the first reaching level 6 where it
   learns Growl, **when** the foe is knocked out, **then** its gain, its
   level, Growl learnt, then the second's gain.
+- **Given** a Pokémon 3 HP down gaining several levels at once, **then**
+  each level event holds its HP at that level, the 3 still lost.
 
 Tests: `tests/battle/experience_test.gd::test_one_line_each_its_experience_then_each_level_reached_its_moves_to_learn`,
 `tests/battle/experience_test.gd::test_one_point_said_as_one`,
-`tests/battle/experience_test.gd::test_the_level_events_hold_the_stats_before_and_after`
+`tests/battle/experience_test.gd::test_the_level_events_hold_the_stats_before_and_after`,
+`tests/battle/experience_test.gd::test_each_level_event_holds_its_hp_at_that_level`
 
 Why: a line each, as the main games before their sixth generation; the
 newer one line for the rest only comes with the Exp. Share in the bag.
@@ -1580,7 +1583,9 @@ when its Pokémon's HP changes or when it comes in. Its experience growing
 shows it too, as the engine fills the gauge on the bar (the reference
 shows it on a screen of its own).
 
-Why: As the reference shows it, animations off.
+Why: As the reference shows it, animations off. The screen plays a turn
+once the logic is done with it: a bar reads the HP its event gives, not
+the Pokémon's HP at the turn's end.
 
 - **Given** a wild battle, **when** the player chooses, **then** the
   foe's bar shows, the player's not; Y shows the player's and hides the
@@ -1588,11 +1593,13 @@ Why: As the reference shows it, animations off.
 - **Given** the foe's Splash gone through, **when** Plainmon's move
   starts, **then** no bar; its Water Gun hitting, **then** the foe's bar.
 - **Given** the foe fallen, **when** the experience grows, **then** the
-  player's bar shows.
+  player's bar shows; a level gained, at its HP then (the `level`
+  event's), even if hit later in the turn.
 - **Given** Tackle missing, **when** it ends, **then** the bars stay;
   Swords Dance gone through takes them away.
 
 Tests: `tests/battle/battle_bars_test.gd::test_the_foe_s_bar_while_choosing_all_gone_after_a_move_one_back_with_its_hp`,
+`tests/battle/battle_bars_test.gd::test_a_level_gained_shows_its_hp_then_not_as_it_is_once_the_turn_is_over`,
 `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`,
 `tests/battle/battle_test.gd::test_a_missed_move_is_avoided`
 

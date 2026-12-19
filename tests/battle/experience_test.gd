@@ -295,6 +295,19 @@ func test_the_level_events_hold_the_stats_before_and_after() -> void:
 	assert_array(level.values["after"]).is_equal(own.grown_stats())
 
 
+func test_each_level_event_holds_its_hp_at_that_level() -> void:
+	_form(&"flamon").base_experience = 1000
+	var own := _world.make(&"plainmon", [&"tackle"], 5)
+	own.hp -= 3
+	var events := _knock_out(_battle([own]))
+	var is_level := func(event: WgBattleEvent) -> bool: return event.kind == &"level"
+	var levels := events.filter(is_level)
+	assert_int(levels.size()).is_greater(1)
+	# Each level's own HP, the 3 lost still lost: not the last level's.
+	for level: WgBattleEvent in levels:
+		assert_int(level.values["hp"]).is_equal(int(level.values["after"][0]) - 3)
+
+
 func test_one_point_said_as_one() -> void:
 	_form(&"flamon").base_experience = 7
 	var battle := _world.battle(
