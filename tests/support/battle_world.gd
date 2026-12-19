@@ -258,6 +258,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	)
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40, {"effect": &"facade"})
 	_power_doubled_moves()
+	_power_from_moves()
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
@@ -349,6 +350,18 @@ func _power_doubled_moves() -> void:
 	_move(&"hex", &"ghost", special, 65, {"effect": &"hex"})
 	_move(&"smelling_salts", &"normal", physical, 70, {"effect": &"smelling_salt"})
 	_move(&"wake_up_slap", &"fighting", physical, 70, {"effect": &"wakeup_slap"})
+
+
+## Moves whose power comes from a stat, the friendship or the held item
+## (design 41, batch 3).
+func _power_from_moves() -> void:
+	var special := WgMove.Category.SPECIAL
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"electro_ball", &"electric", special, 0, {"effect": &"electro_ball"})
+	_move(&"gyro_ball", &"steel", physical, 0, {"effect": &"gyro_ball"})
+	_move(&"return", &"normal", physical, 0, {"effect": &"return"})
+	_move(&"frustration", &"normal", physical, 0, {"effect": &"frustration"})
+	_move(&"acrobatics", &"flying", physical, 55, {"effect": &"acrobatics"})
 
 
 ## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).

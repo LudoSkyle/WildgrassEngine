@@ -218,6 +218,27 @@ Tests: `tests/battle/power_doubled_test.gd::test_smelling_salts_doubles_on_a_par
 `tests/battle/power_doubled_test.gd::test_a_doll_s_blow_doubles_but_cures_nothing`,
 `tests/battle/power_doubled_test.gd::test_a_target_knocked_out_is_not_cured`
 
+### MOV-204 Return's power is its user's friendship over 2.5; Acrobatics doubles from a user holding nothing
+
+As the reference: Return's power is the friendship / 2.5, rounded down,
+at least 1 (102 at 255). Acrobatics 55 → 110 from a user holding no
+item, or holding a gem this very move uses up (its effect working, of
+the move's type): the gem's boost too. Another item held, or a gem kept
+off by Klutz, leaves it at 55.
+
+- **Given** a friendship of 255, **when** Return hits, **then** a blow of
+  102 power; of 101, 40; of 0, 1.
+- **Given** a user holding nothing, **when** Acrobatics is used, **then**
+  110 power; holding Leftovers, 55.
+- **Given** a user holding the gem of its type, **when** Acrobatics is
+  used, **then** 110 power; a Klutz holding it, 55.
+
+Tests: `tests/battle/power_from_test.gd::test_return_s_power_is_the_friendship_over_2_5_at_least_1`,
+`tests/battle/power_from_test.gd::test_a_power_from_its_move_is_the_blow_s`,
+`tests/battle/power_from_test.gd::test_acrobatics_doubles_from_a_user_holding_nothing`,
+`tests/battle/power_from_test.gd::test_acrobatics_doubles_with_a_gem_it_uses_up`,
+`tests/battle/power_from_test.gd::test_acrobatics_doesn_t_double_from_a_klutz_holding_an_item`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
@@ -2873,6 +2894,55 @@ Tests: `tests/battle/power_doubled_test.gd::test_venoshock_doubles_its_power_on_
 Why: Better than the reference: it doubles their damage once drawn; the
 main games double their power, a point apart once rounded (Poképédia and
 the Pokémon fandom wiki saying so, none saying otherwise).
+
+### MOV-205 Electro Ball's power goes by how many times faster its user is, each bound in the higher band
+
+The Speeds with their stages and effects: 4 times or more 150, 3 times or
+more 120, 2 times or more 80, as fast or more 60, slower 40.
+
+- **Given** a user exactly 4 times as fast, **when** Electro Ball is
+  used, **then** 150; 3.99 times, 120; as fast, 60; a point slower, 40.
+- **Given** two of the same Speed, the user at +6, **when** it is used,
+  **then** 150.
+
+Tests: `tests/battle/power_from_test.gd::test_electro_ball_s_power_goes_by_how_many_times_faster_its_user_is`,
+`tests/battle/power_from_test.gd::test_electro_ball_reads_the_speed_with_its_stages`
+
+Why: Better than the reference: its bounds are strict, so 4, 3, 2 times
+or as fast fall a band lower; the main games put them in the higher band
+(Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
+
+### MOV-206 Gyro Ball's power is 25 times its target's Speed over its user's, from 1 to 150
+
+The Speeds with their stages and effects, the ratio whole, the power
+rounded down; a user of no Speed, 150.
+
+- **Given** a target 1.9 times as fast, **when** Gyro Ball is used,
+  **then** 47; 6 times or more, 150; a thousandth as fast, 1.
+- **Given** two of the same Speed, the target at +2, **when** it is used,
+  **then** 50.
+
+Tests: `tests/battle/power_from_test.gd::test_gyro_ball_s_power_is_25_times_the_speeds_ratio_from_1_to_150`,
+`tests/battle/power_from_test.gd::test_gyro_ball_from_a_user_of_no_speed_has_150`,
+`tests/battle/power_from_test.gd::test_gyro_ball_reads_the_speed_with_its_stages`
+
+Why: Better than the reference: it rounds the ratio down before the 25
+and keeps no bounds, 0 against a slower target; the main games take the
+ratio whole, from 1 to 150 (Poképédia and the Pokémon fandom wiki saying
+so, none saying otherwise).
+
+### MOV-207 Frustration's power is the friendship it lacks over 2.5, at least 1
+
+(255 − friendship) / 2.5, rounded down, at least 1: 102 at 0, 1 at 255.
+
+- **Given** a friendship of 0, **when** Frustration is used, **then**
+  102; of 154, 40; of 255, 1.
+
+Tests: `tests/battle/power_from_test.gd::test_frustration_s_power_is_the_friendship_missing_over_2_5_at_least_1`
+
+Why: Better than the reference: it gives it 0 at full friendship; the
+main games, 1 (Poképédia and the Pokémon fandom wiki saying so, none
+saying otherwise).
 
 Where the reference plays a move its own way and the main games another.
 

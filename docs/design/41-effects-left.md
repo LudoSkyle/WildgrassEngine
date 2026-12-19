@@ -129,6 +129,12 @@ Visible choices:
   Frustration at full friendship has 0 power; the main games round down,
   at least 1.
 
+Batch 3 is built (MOV-204 to MOV-207). Electro Ball's bounds, Gyro Ball's
+ratio and bounds, and Frustration's 1 at full friendship follow the main
+games (two wikis each). Return and Acrobatics are the reference's; the
+power rounded down is the reference's too in practice, as each effect on
+the field floors the power it is given.
+
 ### Batch 4: Assurance, Avalanche, Revenge, Payback, Retaliate
 
 Power ×2 from who hurt whom this turn, or who fainted last turn. The
