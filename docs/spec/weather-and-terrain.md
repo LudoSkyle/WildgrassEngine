@@ -427,3 +427,29 @@ data.
   "The opposing team's Aurora Veil wore off!".
 
 Tests: `tests/battle/aurora_veil_test.gd::test_brick_break_breaks_an_aurora_veil`
+
+## The battle's place
+
+### WTR-037 The battle's place is the terrain's, else the setup's, else the tile's under the player
+
+Where a battle is fought (Secret Power reads it), as the reference's
+location: a terrain on names it (`electric_terrain`…); else the setup's
+`place`; else, set as the battle is played, the `battle_place` data of
+the tile under the player; none, regular ground. A Studio import names
+the places of the reference's system tags (grass, snow, shallow water,
+desert, cave, icy cave, water); a tag naming none leaves it to the tile
+below.
+
+- **Given** a setup in a cave and Electric Terrain on, **when** the place
+  is read, **then** `electric_terrain`; the terrain gone, `cave`.
+- **Given** the player on grass, **when** a battle is played, **then** its
+  place is `grass`; one given `cave` stays `cave`.
+
+Tests: `tests/battle/place_moves_test.gd::test_the_place_is_the_terrain_s_then_the_setup_s_then_regular_ground`,
+`tests/battle/place_moves_test.gd::test_the_place_under_the_player_is_its_tile_s_else_none`,
+`tests/battle/battle_banner_test.gd::test_a_battle_played_takes_the_place_under_the_player_unless_one_is_given`,
+`tests/studio/maps_data_test.gd::test_the_tags_name_the_battle_s_place_as_the_reference_s_locations`
+
+Why: of two place tags stacked on a cell, the topmost decides, as every
+tile data; the reference takes the first of its table found on any
+layer.

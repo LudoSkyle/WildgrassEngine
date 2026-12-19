@@ -190,6 +190,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `spectral_thief` | takes the target's raised stages, then hits |
 | `knock_off` | ×1.5 on an item it can take, then knocks it off |
 | `incinerate` | burns a berry or a gem up before its blow |
+| `pollen_puff` | hurts a foe; heals an ally by half, with no blow |
+| `sparkling_aria` | cures the burn of those it hits |
+| `plasma_fists` | Ion Deluge till the turn ends: Normal moves turn Electric |
+| `secret_power` | 30 %: the battle's place's effect (`secret_power_effects`) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
