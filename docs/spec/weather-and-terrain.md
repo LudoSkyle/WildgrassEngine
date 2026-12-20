@@ -16,8 +16,9 @@ and [Tune battles](../wiki/Tune-battles.md).
 ### WTR-001 A battle on a map outside starts in the weather shown there, unsaid, for the whole battle
 
 Rain, harsh sunlight, a sandstorm, hail or fog (WTR-036), by the
-weather's category; none, no weather; a map inside, none. A weather already set on
-the battle stays. Whatever the battle's weather becomes, the map's is
+weather's category; none, no weather; a map inside, none, unless the
+weather is drawn inside too (the `weather` config's `outside_only` off,
+TIM-034). A weather already set on the battle stays. Whatever the battle's weather becomes, the map's is
 the same after.
 
 - **Given** a map outside in the rain, **when** a wild battle is played,
@@ -25,14 +26,18 @@ the same after.
   and the rain never ends.
 - **Given** a map in the rain, **when** Sunny Day is used in its battle,
   **then** the map is still in the rain after.
+- **Given** a map inside in the rain, **when** a battle is played,
+  **then** it starts in no weather; with `outside_only` off, in the rain.
 
-Tests: `tests/battle/weather_at_work_test.gd::test_play_takes_the_weather_shown_on_a_map_outside`,
+Tests: `tests/battle/weather_at_work_test.gd::test_play_takes_the_weather_shown_on_a_map_outside_or_inside_if_drawn_there`,
 `tests/battle/weather_at_work_test.gd::test_the_setup_s_weather_is_on_for_the_whole_battle_unsaid`,
 `tests/battle/battle_banner_test.gd::test_a_battle_played_on_a_map_in_the_rain_starts_in_the_rain_unsaid`
 
 Why: the reference sets the map back to its zone's forced weather, or
 none, once a battle is over, so a rain the map was in may stop. The
-engine leaves the map's weather alone.
+engine leaves the map's weather alone. The reference's battles take the
+map's weather inside too, as its maps draw it there; the engine's battle
+weather follows where its weather is drawn.
 
 ## Rain and sun
 

@@ -1020,7 +1020,7 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_form_changed_shows_its_pictur
 ### BTL-061 In a Studio project, the battle's sounds and switches are Studio's
 
 Its sound design for the battle's sounds and musics, the project's `Down`
-for a faint, switches 40, 41, 42 and 50 for the battle's flags; the
+for a faint, switches 40, 41, 42, 45 and 50 for the battle's flags; the
 importer writes them, with the return point, into the game's `battle`
 config, its other fields kept.
 

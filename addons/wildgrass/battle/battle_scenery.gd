@@ -31,12 +31,14 @@ static func fill(battles: WgBattlesService, setup: WgBattleSetup) -> Texture2D:
 	return shown
 
 
-## The battle's name of the weather shown on the current map, if it is
-## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`,
-## `fog`; empty for none.
+## The battle's name of the weather shown on the current map: `rain`,
+## `sunny`, `sandstorm`, `hail`, `fog`; empty for none. A map inside shows
+## none, unless the `weather` config's `outside_only` is off.
 static func map_weather(battles: WgBattlesService) -> StringName:
 	var map: WgMap = battles.maps.current if battles.maps != null else null
-	if battles.weather == null or map == null or not map.outside:
+	if battles.weather == null or map == null:
+		return &""
+	if not map.outside and battles.weather.config().outside_only:
 		return &""
 	return BATTLE_WEATHERS.get(battles.weather.weather().category, &"")
 

@@ -562,6 +562,24 @@ func test_keldeo_made_or_set_takes_the_form_its_moves_give_form_0_if_its_species
 	assert_int(pichu.form).is_equal(0)
 
 
+func test_a_group_s_form_of_minus_1_is_drawn_among_its_species_forms_below_30() -> void:
+	var vivillon := _species(&"vivillon", 50.0, 4)
+	vivillon.forms[3].form = 30
+	_maker.rolls.assign([2, 0])
+	assert_int(_maker.group_form(&"vivillon", -1)).is_equal(2)
+	assert_int(_maker.group_form(&"vivillon", -1)).is_equal(0)
+	# Drawn among forms 0, 1 and 2: the 30th, a mega's, never.
+	assert_array(_maker.asked).is_equal(["0-2", "0-2"])
+	_maker.asked.clear()
+	assert_int(_maker.group_form(&"vivillon", 1)).is_equal(1)
+	assert_int(_maker.group_form(&"vivillon", 30)).is_equal(30)
+	# A species with a form rule, or one unknown: -1 kept, for make().
+	_maker.form_rules[&"vivillon"] = func(_pokemon: WgPokemon) -> int: return 1
+	assert_int(_maker.group_form(&"vivillon", -1)).is_equal(-1)
+	assert_int(_maker.group_form(&"nobody", -1)).is_equal(-1)
+	assert_array(_maker.asked).is_empty()
+
+
 func test_the_zone_it_is_caught_in_is_the_current_one() -> void:
 	var zone := WgZone.new()
 	zone.id = &"pallet"

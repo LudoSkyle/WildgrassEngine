@@ -26,6 +26,7 @@ const BATTLE := {
 	"night_condition": "switch_12",
 	"transition_variable": "variable_31",
 	"background_kept_condition": "switch_49",
+	"no_ball_flag": "switch_45",
 	"wild_ally_variable": "variable_36",
 	"wild_second_ally_variable": "variable_38",
 	"wild_ally_format": "trainer_%d",

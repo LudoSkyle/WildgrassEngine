@@ -610,3 +610,28 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 			break
 	assert_array(_world.heard).contains(["You can't escape!"])
 	assert_bool(_world.story.has(&"switch_41")).is_false()
+
+
+func test_a_wild_pokemon_of_form_minus_1_is_of_a_form_drawn_among_its_species() -> void:
+	var vivillon := WgSpecies.new()
+	vivillon.id = &"vivillon"
+	# No form 0: one not drawn would be of none.
+	for number: int in [1, 2]:
+		var form := WgSpeciesForm.new()
+		form.form = number
+		for stat in WgPokemon.STATS:
+			form.base_stats[stat] = 50
+		vivillon.forms.append(form)
+	_world.species.register(vivillon)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var forms := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		forms.append(screen.battle.sides[1][0].pokemon.form)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var result := await _world.run(
+		func() -> StringName:
+			return await _world.battles.start_wild({"species": &"vivillon", "form": -1, "level": 2})
+	)
+	assert_str(result).is_equal("won")
+	assert_array(forms).has_size(1)
+	assert_array([1, 2]).contains([forms[0]])
