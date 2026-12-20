@@ -3240,6 +3240,24 @@ msgstr "The wild {pokemon} restored PP to its {move} move using {item}!"
 msgid "wg.battle.berry_pp.foe"
 msgstr "The opposing {pokemon} restored PP to its {move} move using {item}!"
 
+msgid "wg.battle.micle_berry"
+msgstr "{pokemon} boosted the accuracy of its next move using its {item}!"
+
+msgid "wg.battle.micle_berry.wild"
+msgstr "The wild {pokemon} boosted the accuracy of its next move using its {item}!"
+
+msgid "wg.battle.micle_berry.foe"
+msgstr "The opposing {pokemon} boosted the accuracy of its next move using its {item}!"
+
+msgid "wg.battle.is_hurt"
+msgstr "{pokemon} is hurt!"
+
+msgid "wg.battle.is_hurt.wild"
+msgstr "The wild {pokemon} is hurt!"
+
+msgid "wg.battle.is_hurt.foe"
+msgstr "The opposing {pokemon} is hurt!"
+
 msgid "wg.battle.hp_full"
 msgstr "{pokemon}'s HP is full!"
 
