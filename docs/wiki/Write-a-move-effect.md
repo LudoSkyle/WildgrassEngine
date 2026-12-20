@@ -285,6 +285,9 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `magnetic_flux` | Defense and Special Defense up on its side's Plus and Minus |
 | `flower_shield` | Defense up on the Grass types it reaches |
 | `rototiller` | its stages on the Grass types on the ground |
+| `teleport` | its user flees a wild battle, switches in a trainer's |
+| `beat_up` | a blow from each of its side standing, its base Attack / 10 + 5 |
+| `parting_shot` | its stages, then its user leaves if one could land |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
