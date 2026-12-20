@@ -89,6 +89,9 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"magnetic_flux": _PlusMinus,
 	&"flower_shield": _GrassBoost,
 	&"rototiller": _GrassBoost,
+	&"teleport": preload("res://addons/wildgrass/battle/procedures/teleport.gd"),
+	&"beat_up": preload("res://addons/wildgrass/battle/procedures/beat_up.gd"),
+	&"parting_shot": preload("res://addons/wildgrass/battle/procedures/parting_shot.gd"),
 }
 
 

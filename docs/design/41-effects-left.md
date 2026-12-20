@@ -810,6 +810,16 @@ own doll out. Kept as the reference, the wikis silent or alone: Pain
 Split counts a target's doll; Gear Up and Magnetic Flux never fail;
 Strength Sap drains the Attack after its drop.
 
+The second part (MOV-335 to MOV-337): Teleport, Beat Up and Parting
+Shot. Beat Up's blows take their striker's species' base Attack, as the
+main games (Poképédia and the fandom wiki). Two slips mended, their Why
+given: Beat Up says its effectiveness once, at its last blow; Parting
+Shot's user stays only when none of its drops can land, whatever keeps
+them off. Kept as the reference, the wikis silent or alone: Teleport at
+priority 0, silent when it can't go, not held by its user's roots;
+statused Pokémon and an ally trainer's strike with Beat Up; Parting
+Shot's user stays when held, and leaves when its move is sent back.
+
 ## The abilities
 
 ### Batch 30: Desolate Land, Primordial Sea, Delta Stream
