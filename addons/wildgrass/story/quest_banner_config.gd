@@ -4,6 +4,10 @@
 class_name WgQuestBannerConfig
 extends WgConfig
 
+## How it tells: `lines`, the reference's, a line per quest sliding in from
+## the left; `window`, a window per quest, its words then the quest's name,
+## sliding down at the top, staying and sliding back up, one after another.
+@export var style := "lines"
 ## The picture behind each line; empty: a panel of Godot's theme.
 @export var background := ""
 ## The colour of the words before the quest's name, by state (`started`,
@@ -49,6 +53,9 @@ func _validate() -> PackedStringArray:
 	if not name_shadow.is_empty() and not Color.html_is_valid(name_shadow):
 		problems.append("name_shadow: '%s' is not a colour; left out" % name_shadow)
 		name_shadow = ""
+	if not style in ["lines", "window"]:
+		problems.append("style: no style '%s'; using lines" % style)
+		style = "lines"
 	if spacing < 1:
 		problems.append("spacing must be 1 or more, got %d; using 24" % spacing)
 		spacing = 24

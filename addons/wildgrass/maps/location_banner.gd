@@ -86,6 +86,12 @@ func advance(delta: float) -> void:
 					box.hide()
 
 
+## Its panel's bottom once in place, from the top of the screen.
+func rest_bottom() -> float:
+	var box := _panel()
+	return margin + box.size.y if box != null else 0.0
+
+
 ## Override to draw `banner_style`: a texture, the colour of the text.
 func _show_style(_banner_style: StringName) -> void:
 	pass
