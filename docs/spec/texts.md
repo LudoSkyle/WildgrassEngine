@@ -530,26 +530,26 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.autosave_help` | The game is saved at each change of map, once you have saved it. | — |
 | `wg.options.controls` | Controls | — |
 | `wg.options.controls_help` | Change the keys and the buttons. | — |
-| `wg.controls.confirm` | Confirm | — |
-| `wg.controls.confirm_help` | Confirms, talks, acts. | — |
-| `wg.controls.cancel` | Cancel | — |
-| `wg.controls.cancel_help` | Cancels, goes back. | — |
-| `wg.controls.up` | Up | — |
-| `wg.controls.up_help` | Moves up. | — |
-| `wg.controls.down` | Down | — |
-| `wg.controls.down_help` | Moves down. | — |
-| `wg.controls.left` | Left | — |
-| `wg.controls.left_help` | Moves left. | — |
-| `wg.controls.right` | Right | — |
-| `wg.controls.right_help` | Moves right. | — |
+| `wg.controls.confirm` | Confirm | `8998:4` |
+| `wg.controls.confirm_help` | Confirms, talks, acts. | `8998:13` |
+| `wg.controls.cancel` | Cancel | `8998:5` |
+| `wg.controls.cancel_help` | Cancels, goes back. | `8998:14` |
+| `wg.controls.up` | Up | `8998:8` |
+| `wg.controls.up_help` | Moves up. | `8998:17` |
+| `wg.controls.down` | Down | `8998:9` |
+| `wg.controls.down_help` | Moves down. | `8998:18` |
+| `wg.controls.left` | Left | `8998:11` |
+| `wg.controls.left_help` | Moves left. | `8998:20` |
+| `wg.controls.right` | Right | `8998:10` |
+| `wg.controls.right_help` | Moves right. | `8998:19` |
 | `wg.controls.run` | Run | — |
 | `wg.controls.run_help` | Held on the map: runs. | — |
 | `wg.controls.menu` | Menu | — |
 | `wg.controls.menu_help` | Opens the menu on the map. | — |
-| `wg.controls.x` | X | — |
-| `wg.controls.x_help` | A screen's own key: a description, an item used again. | — |
-| `wg.controls.y` | Y | — |
-| `wg.controls.y_help` | The registered items on the map; a screen's own key. | — |
+| `wg.controls.x` | X | `8998:6` |
+| `wg.controls.x_help` | A screen's own key: a description, an item used again. | `8998:15` |
+| `wg.controls.y` | Y | `8998:7` |
+| `wg.controls.y_help` | The registered items on the map; a screen's own key. | `8998:16` |
 | `wg.controls.l` | L | — |
 | `wg.controls.l_help` | The PC: the battle box before. | — |
 | `wg.controls.r` | R | — |
@@ -561,13 +561,22 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.controls.reset` | Reset | — |
 | `wg.controls.reset_help` | Puts back the default controls. | — |
 | `wg.controls.reset_ask` | Put back the default controls? | — |
-| `wg.controls.press` | Press a key | — |
-| `wg.controls.no_pad` | No joypad connected. | — |
-| `wg.controls.escape_ask` | Do you want to cancel or use this key? | — |
-| `wg.controls.escape_cancel` | Cancel | — |
-| `wg.controls.escape_use` | Use key | — |
+| `wg.controls.press` | Press a key | `8998:29` |
+| `wg.controls.no_pad` | No joypad connected. | `8998:28` |
+| `wg.controls.escape_ask` | Do you want to cancel or use this key? | `8998:31` |
+| `wg.controls.escape_cancel` | Cancel | `8998:32` |
+| `wg.controls.escape_use` | Use key | `8998:33` |
 | `wg.controls.taken` | This key is already assigned to '{action}'. Use it anyway? | — |
 | `wg.controls.needed` | {action} needs at least one key. | — |
+| `wg.controls.column_key` | Key | — |
+| `wg.controls.column_description` | Description | `8998:1` |
+| `wg.controls.column_binding` | Binding | `8998:2` |
+| `wg.controls.key_change` | : Chg. key | `8998:26` |
+| `wg.controls.key_select` | : Sel. key | `8998:22` |
+| `wg.controls.key_reset` | : Reset | `8998:24` |
+| `wg.controls.key_quit` | : Quit | `8998:25` |
+| `wg.controls.key_cancel` | : cancel | `9000:13` |
+| `wg.controls.invalid` | Invalid key | `8998:30` |
 | `wg.options.on` | ON | `100042:9` |
 | `wg.options.off` | OFF | `100042:10` |
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
@@ -1004,6 +1013,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
 | `wg.battle.magic_room` | It created a bizarre area in which Pokémon’s held items lose their effects! (Magic Room) | `100018:186` |
 | `wg.battle.magic_room.ended` | Magic Room wore off, and held items’ effects returned to normal! | `100018:187` |
+| `wg.battle.trick_room.ended` | The twisted dimensions returned to normal! | `100018:122` |
+| `wg.battle.gravity` | Gravity intensified! | `100018:123` |
+| `wg.battle.gravity.ended` | Gravity returned to normal! | `100018:124` |
+| `wg.battle.wonder_room` | It created a bizarre area in which Defense and Sp. Def stats are swapped! | `100018:184` |
+| `wg.battle.wonder_room.ended` | Wonder Room wore off, and Defense and Sp. Def stats returned to normal! | `100018:185` |
 | `wg.battle.happy_hour` | Everyone is caught up in the happy atmosphere! | `100018:255` |
 | `wg.battle.ion_deluge` | A deluge of ions showers the battlefield! | `100018:257` |
 | `wg.battle.fairy_lock` | No one will be able to run away during the next turn! | `100018:258` |
@@ -1334,6 +1348,17 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.power_shared` | {pokemon} shared its power with the target! | `100019:1102` |
 | `wg.battle.guard_shared` | {pokemon} shared its guard with the target! | `100019:1105` |
 | `wg.battle.stages_reversed` | {pokemon}'s stat changes were all reversed! | `100019:1177` |
+| `wg.battle.belly_drum` | {pokemon} cut its own HP and maximized its Attack! | `100019:613` |
+| `wg.battle.charging` | {pokemon} began charging power! | `100019:664` |
+| `wg.battle.focused` | {pokemon} is getting pumped! | `100019:1047` |
+| `wg.battle.nimble` | {pokemon} became nimble! | `100019:1108` |
+| `wg.battle.trick_room` | {pokemon} twisted the dimensions! | `100019:860` |
+| `wg.battle.gravity.refused` | {pokemon} can’t use {move} because of gravity! | `100019:1092` |
+| `wg.battle.grounded` | {pokemon} couldn’t stay airborne because of gravity! | `100019:1089` |
+| `wg.battle.crafty_shield.protected` | Crafty Shield protected {pokemon}! | `100019:803` |
+| `wg.battle.wish` | {pokemon}’s wish came true! | `100019:700` |
+| `wg.battle.healing_wish` | The healing wish came true for {pokemon}! | `100019:697` |
+| `wg.battle.lunar_dance` | {pokemon} became cloaked in mystical moonlight! | `100019:694` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**
@@ -1347,6 +1372,16 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
 | `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |
 | `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
+| `wg.battle.tailwind` | The Tailwind blew from behind your team! | `100018:146` |
+| `wg.battle.tailwind.foe` | The Tailwind blew from behind the opposing team! | `100018:147` |
+| `wg.battle.tailwind.ended` | Your team’s Tailwind petered out! | `100018:148` |
+| `wg.battle.tailwind.ended.foe` | The opposing team’s Tailwind petered out! | `100018:149` |
+| `wg.battle.lucky_chant` | Lucky Chant shielded your team from critical hits! | `100018:150` |
+| `wg.battle.lucky_chant.foe` | Lucky Chant shielded the opposing team from critical hits! | `100018:151` |
+| `wg.battle.lucky_chant.ended` | Your team’s Lucky Chant wore off! | `100018:152` |
+| `wg.battle.lucky_chant.ended.foe` | The opposing team’s Lucky Chant wore off! | `100018:153` |
+| `wg.battle.crafty_shield` | Crafty Shield protected your team! | `100018:211` |
+| `wg.battle.crafty_shield.foe` | Crafty Shield protected the opposing team! | `100018:212` |
 | `wg.battle.safeguard` | Your team cloaked itself in a mystical veil! | `100018:138` |
 | `wg.battle.safeguard.foe` | The opposing team cloaked itself in a mystical veil! | `100018:139` |
 | `wg.battle.safeguard.ended` | Your team is no longer protected by Safeguard! | `100018:140` |

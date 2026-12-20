@@ -33,6 +33,7 @@ const MOVES: Dictionary[String, Dictionary] = {
 	"low_kick": {"isKingRockUtility": [false, true]},
 	# On its user.
 	"celebrate": {"battleEngineAimedTarget": ["adjacent_pokemon", "user"]},
+	"shore_up": {"battleEngineAimedTarget": ["adjacent_pokemon", "user"]},
 	# Its Speed drop is its user's, as Hammer Arm's.
 	"ice_hammer": {"battleEngineMethod": ["s_basic", "s_self_stat"]},
 	# A 20 % chance of a burn, paralysis or a freeze, one of them drawn;

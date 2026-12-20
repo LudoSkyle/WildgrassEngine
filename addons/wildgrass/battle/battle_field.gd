@@ -387,12 +387,16 @@ static func is_grounded(battle: WgBattle, battler: WgBattler) -> bool:
 
 
 static func has_gravity(battle: WgBattle) -> bool:
-	if battle == null:
-		return false
+	return battle != null and on_field(battle, &"gravity") != null
+
+
+## The effect named `effect_name` on `battle`'s field, alive; null if none
+## (Gravity, Trick Room: design 41, batch 25).
+static func on_field(battle: WgBattle, effect_name: StringName) -> WgBattleEffect:
 	for effect in battle.field_effects:
-		if effect.name == &"gravity" and not effect.is_dead():
-			return true
-	return false
+		if effect.name == effect_name and not effect.is_dead():
+			return effect
+	return null
 
 
 ## True if `user`'s `move` touches its target: a contact move, but from a

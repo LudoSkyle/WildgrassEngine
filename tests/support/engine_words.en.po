@@ -2940,6 +2940,36 @@ msgstr "Your team is no longer protected by mist!"
 msgid "wg.battle.mist.ended.foe"
 msgstr "The opposing team is no longer protected by mist!"
 
+msgid "wg.battle.tailwind"
+msgstr "The Tailwind blew from behind your team!"
+
+msgid "wg.battle.tailwind.foe"
+msgstr "The Tailwind blew from behind the opposing team!"
+
+msgid "wg.battle.tailwind.ended"
+msgstr "Your team’s Tailwind petered out!"
+
+msgid "wg.battle.tailwind.ended.foe"
+msgstr "The opposing team’s Tailwind petered out!"
+
+msgid "wg.battle.lucky_chant"
+msgstr "Lucky Chant shielded your team from critical hits!"
+
+msgid "wg.battle.lucky_chant.foe"
+msgstr "Lucky Chant shielded the opposing team from critical hits!"
+
+msgid "wg.battle.lucky_chant.ended"
+msgstr "Your team’s Lucky Chant wore off!"
+
+msgid "wg.battle.lucky_chant.ended.foe"
+msgstr "The opposing team’s Lucky Chant wore off!"
+
+msgid "wg.battle.crafty_shield"
+msgstr "Crafty Shield protected your team!"
+
+msgid "wg.battle.crafty_shield.foe"
+msgstr "Crafty Shield protected the opposing team!"
+
 msgid "wg.battle.safeguard"
 msgstr "Your team cloaked itself in a mystical veil!"
 
@@ -3285,6 +3315,105 @@ msgstr "The wild {pokemon}’s stat changes were all reversed!"
 msgid "wg.battle.stages_reversed.foe"
 msgstr "The opposing {pokemon}’s stat changes were all reversed!"
 
+msgid "wg.battle.belly_drum"
+msgstr "{pokemon} cut its own HP and maximized its Attack!"
+
+msgid "wg.battle.belly_drum.wild"
+msgstr "The wild {pokemon} cut its own HP and maximized its Attack!"
+
+msgid "wg.battle.belly_drum.foe"
+msgstr "The opposing {pokemon} cut its own HP and maximized its Attack!"
+
+msgid "wg.battle.charging"
+msgstr "{pokemon} began charging power!"
+
+msgid "wg.battle.charging.wild"
+msgstr "The wild {pokemon} began charging power!"
+
+msgid "wg.battle.charging.foe"
+msgstr "The opposing {pokemon} began charging power!"
+
+msgid "wg.battle.focused"
+msgstr "{pokemon} is getting pumped!"
+
+msgid "wg.battle.focused.wild"
+msgstr "The wild {pokemon} is getting pumped!"
+
+msgid "wg.battle.focused.foe"
+msgstr "The opposing {pokemon} is getting pumped!"
+
+msgid "wg.battle.nimble"
+msgstr "{pokemon} became nimble!"
+
+msgid "wg.battle.nimble.wild"
+msgstr "The wild {pokemon} became nimble!"
+
+msgid "wg.battle.nimble.foe"
+msgstr "The opposing {pokemon} became nimble!"
+
+msgid "wg.battle.trick_room"
+msgstr "{pokemon} twisted the dimensions!"
+
+msgid "wg.battle.trick_room.wild"
+msgstr "The wild {pokemon} twisted the dimensions!"
+
+msgid "wg.battle.trick_room.foe"
+msgstr "The opposing {pokemon} twisted the dimensions!"
+
+msgid "wg.battle.gravity.refused"
+msgstr "{pokemon} can’t use {move} because of gravity!"
+
+msgid "wg.battle.gravity.refused.wild"
+msgstr "The wild {pokemon} can’t use {move} because of gravity!"
+
+msgid "wg.battle.gravity.refused.foe"
+msgstr "The opposing {pokemon} can’t use {move} because of gravity!"
+
+msgid "wg.battle.grounded"
+msgstr "{pokemon} couldn’t stay airborne because of gravity!"
+
+msgid "wg.battle.grounded.wild"
+msgstr "The wild {pokemon} couldn’t stay airborne because of gravity!"
+
+msgid "wg.battle.grounded.foe"
+msgstr "The opposing {pokemon} couldn’t stay airborne because of gravity!"
+
+msgid "wg.battle.crafty_shield.protected"
+msgstr "Crafty Shield protected {pokemon}!"
+
+msgid "wg.battle.crafty_shield.protected.wild"
+msgstr "Crafty Shield protected the wild {pokemon}!"
+
+msgid "wg.battle.crafty_shield.protected.foe"
+msgstr "Crafty Shield protected the opposing {pokemon}!"
+
+msgid "wg.battle.wish"
+msgstr "{pokemon}’s wish came true!"
+
+msgid "wg.battle.wish.wild"
+msgstr "The wild {pokemon}’s wish came true!"
+
+msgid "wg.battle.wish.foe"
+msgstr "The opposing {pokemon}’s wish came true!"
+
+msgid "wg.battle.healing_wish"
+msgstr "The healing wish came true for {pokemon}!"
+
+msgid "wg.battle.healing_wish.wild"
+msgstr "The healing wish came true for the wild {pokemon}!"
+
+msgid "wg.battle.healing_wish.foe"
+msgstr "The healing wish came true for the opposing {pokemon}!"
+
+msgid "wg.battle.lunar_dance"
+msgstr "{pokemon} became cloaked in mystical moonlight!"
+
+msgid "wg.battle.lunar_dance.wild"
+msgstr "The wild {pokemon} became cloaked in mystical moonlight!"
+
+msgid "wg.battle.lunar_dance.foe"
+msgstr "The opposing {pokemon} became cloaked in mystical moonlight!"
+
 msgid "wg.battle.type_added"
 msgstr "{type} type was added to {pokemon}!"
 
@@ -3416,6 +3545,21 @@ msgstr "It created a bizarre area in which Pokémon’s held items lose their ef
 
 msgid "wg.battle.magic_room.ended"
 msgstr "Magic Room wore off, and held items’ effects returned to normal!"
+
+msgid "wg.battle.trick_room.ended"
+msgstr "The twisted dimensions returned to normal!"
+
+msgid "wg.battle.gravity"
+msgstr "Gravity intensified!"
+
+msgid "wg.battle.gravity.ended"
+msgstr "Gravity returned to normal!"
+
+msgid "wg.battle.wonder_room"
+msgstr "It created a bizarre area in which Defense and Sp. Def stats are swapped!"
+
+msgid "wg.battle.wonder_room.ended"
+msgstr "Wonder Room wore off, and Defense and Sp. Def stats returned to normal!"
 
 msgid "wg.battle.happy_hour"
 msgstr "Everyone is caught up in the happy atmosphere!"
