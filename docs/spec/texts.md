@@ -530,26 +530,26 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.autosave_help` | The game is saved at each change of map, once you have saved it. | — |
 | `wg.options.controls` | Controls | — |
 | `wg.options.controls_help` | Change the keys and the buttons. | — |
-| `wg.controls.confirm` | Confirm | — |
-| `wg.controls.confirm_help` | Confirms, talks, acts. | — |
-| `wg.controls.cancel` | Cancel | — |
-| `wg.controls.cancel_help` | Cancels, goes back. | — |
-| `wg.controls.up` | Up | — |
-| `wg.controls.up_help` | Moves up. | — |
-| `wg.controls.down` | Down | — |
-| `wg.controls.down_help` | Moves down. | — |
-| `wg.controls.left` | Left | — |
-| `wg.controls.left_help` | Moves left. | — |
-| `wg.controls.right` | Right | — |
-| `wg.controls.right_help` | Moves right. | — |
+| `wg.controls.confirm` | Confirm | `8998:4` |
+| `wg.controls.confirm_help` | Confirms, talks, acts. | `8998:13` |
+| `wg.controls.cancel` | Cancel | `8998:5` |
+| `wg.controls.cancel_help` | Cancels, goes back. | `8998:14` |
+| `wg.controls.up` | Up | `8998:8` |
+| `wg.controls.up_help` | Moves up. | `8998:17` |
+| `wg.controls.down` | Down | `8998:9` |
+| `wg.controls.down_help` | Moves down. | `8998:18` |
+| `wg.controls.left` | Left | `8998:11` |
+| `wg.controls.left_help` | Moves left. | `8998:20` |
+| `wg.controls.right` | Right | `8998:10` |
+| `wg.controls.right_help` | Moves right. | `8998:19` |
 | `wg.controls.run` | Run | — |
 | `wg.controls.run_help` | Held on the map: runs. | — |
 | `wg.controls.menu` | Menu | — |
 | `wg.controls.menu_help` | Opens the menu on the map. | — |
-| `wg.controls.x` | X | — |
-| `wg.controls.x_help` | A screen's own key: a description, an item used again. | — |
-| `wg.controls.y` | Y | — |
-| `wg.controls.y_help` | The registered items on the map; a screen's own key. | — |
+| `wg.controls.x` | X | `8998:6` |
+| `wg.controls.x_help` | A screen's own key: a description, an item used again. | `8998:15` |
+| `wg.controls.y` | Y | `8998:7` |
+| `wg.controls.y_help` | The registered items on the map; a screen's own key. | `8998:16` |
 | `wg.controls.l` | L | — |
 | `wg.controls.l_help` | The PC: the battle box before. | — |
 | `wg.controls.r` | R | — |
@@ -561,13 +561,22 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.controls.reset` | Reset | — |
 | `wg.controls.reset_help` | Puts back the default controls. | — |
 | `wg.controls.reset_ask` | Put back the default controls? | — |
-| `wg.controls.press` | Press a key | — |
-| `wg.controls.no_pad` | No joypad connected. | — |
-| `wg.controls.escape_ask` | Do you want to cancel or use this key? | — |
-| `wg.controls.escape_cancel` | Cancel | — |
-| `wg.controls.escape_use` | Use key | — |
+| `wg.controls.press` | Press a key | `8998:29` |
+| `wg.controls.no_pad` | No joypad connected. | `8998:28` |
+| `wg.controls.escape_ask` | Do you want to cancel or use this key? | `8998:31` |
+| `wg.controls.escape_cancel` | Cancel | `8998:32` |
+| `wg.controls.escape_use` | Use key | `8998:33` |
 | `wg.controls.taken` | This key is already assigned to '{action}'. Use it anyway? | — |
 | `wg.controls.needed` | {action} needs at least one key. | — |
+| `wg.controls.column_key` | Key | — |
+| `wg.controls.column_description` | Description | `8998:1` |
+| `wg.controls.column_binding` | Binding | `8998:2` |
+| `wg.controls.key_change` | : Chg. key | `8998:26` |
+| `wg.controls.key_select` | : Sel. key | `8998:22` |
+| `wg.controls.key_reset` | : Reset | `8998:24` |
+| `wg.controls.key_quit` | : Quit | `8998:25` |
+| `wg.controls.key_cancel` | : cancel | `9000:13` |
+| `wg.controls.invalid` | Invalid key | `8998:30` |
 | `wg.options.on` | ON | `100042:9` |
 | `wg.options.off` | OFF | `100042:10` |
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |

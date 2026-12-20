@@ -131,10 +131,18 @@ func test_a_cell_changed_changes_the_input_map_at_once_what_no_cell_shows_kept()
 
 func test_a_key_another_row_has_is_found_and_taken_unless_it_is_its_last() -> void:
 	var controls := _world.controls
-	assert_str(controls.owner_of(key(KEY_X), "test_go")).is_equal("test_back")
-	assert_str(controls.owner_of(button(JOY_BUTTON_B))).is_equal("test_back")
-	assert_str(controls.owner_of(key(KEY_X), "test_back")).is_empty()
-	assert_str(controls.owner_of(key(KEY_Q))).is_empty()
+	assert_array(controls.owners_of(key(KEY_X), "test_go")).is_equal(["test_back"])
+	assert_array(controls.owners_of(button(JOY_BUTTON_B))).is_equal(["test_back"])
+	assert_array(controls.owners_of(key(KEY_X), "test_back")).is_empty()
+	assert_array(controls.owners_of(key(KEY_Q))).is_empty()
+	# A key two rows have: both, in the rows' order.
+	InputMap.action_add_event("test_extra", key(KEY_X))
+	assert_array(controls.owners_of(key(KEY_X), "test_go")).is_equal(["test_back", "test_extra"])
+	InputMap.action_erase_event("test_extra", key(KEY_X))
+	# A row with it in two cells (either Shift) once.
+	InputMap.action_add_event("test_extra", key(KEY_SHIFT, KEY_LOCATION_LEFT))
+	InputMap.action_add_event("test_extra", key(KEY_SHIFT, KEY_LOCATION_RIGHT))
+	assert_array(controls.owners_of(key(KEY_SHIFT))).is_equal(["test_extra"])
 	# test_back keeps B: X is not its last.
 	assert_bool(controls.would_empty("test_back", key(KEY_X))).is_false()
 	controls.take("test_back", key(KEY_X))

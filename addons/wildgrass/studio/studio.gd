@@ -117,6 +117,18 @@ const MESSAGE_SPEED := 3
 const OPTIONS_SHOWN_AS: Dictionary[String, Array] = {
 	"volume": ["music_volume", "effects_volume", "cries_volume"], "screen_scale": []
 }
+## The controls' rows Studio shows first, in the reference's order: its
+## buttons A, B, X, Y and the directions (feature 44); the others after.
+const CONTROLS_FIRST: Array[String] = [
+	"ui_accept",
+	"ui_cancel",
+	"ui_focus_next",
+	"ui_focus_prev",
+	"ui_up",
+	"ui_down",
+	"ui_right",
+	"ui_left"
+]
 ## What Studio's paths cost through a cell of these system tags; others 10.
 const PATH_COSTS: Dictionary[String, int] = {
 	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
@@ -208,6 +220,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"language", _language)
 	_config.add_source(&"save", _save)
 	_config.add_source(&"options", _options)
+	_config.add_source(&"controls", controls_config)
 	_config.add_source(&"dialogue", func() -> Dictionary: return DIALOGUE.duplicate())
 	_config.add_source(&"bag", _bag)
 	_config.add_source(&"boxes", _boxes)
@@ -386,6 +399,23 @@ static func options_config(studio_options: Dictionary) -> Dictionary:
 			order.append("controls")
 		given["order"] = order
 	return given
+
+
+## The `controls` config as Studio shows it: the engine's rows, Studio's
+## buttons first in the reference's order (`CONTROLS_FIRST`).
+static func controls_config() -> Dictionary:
+	var ordered: Array[Dictionary] = []
+	var others: Array[Dictionary] = []
+	var rows := WgControlsConfig.new().rows
+	for action in CONTROLS_FIRST:
+		for row in rows:
+			if str(row["action"]) == action:
+				ordered.append(row)
+	for row in rows:
+		if not str(row["action"]) in CONTROLS_FIRST:
+			others.append(row)
+	ordered.append_array(others)
+	return {"rows": ordered}
 
 
 func _bag() -> Dictionary:
