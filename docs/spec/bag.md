@@ -496,6 +496,29 @@ Tests: `tests/bag/bag_screen_test.gd::test_the_info_key_shows_or_hides_the_descr
 `tests/bag/bag_test.gd::test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned`,
 `tests/bag/bag_test.gd::test_the_config_s_info_is_compact_or_wide`
 
+### BAG-062 The pointer chooses a line and a pocket, a click acts as confirm; the wheel and right button are keys
+
+Every look the same (CTL-029, CTL-030); the engine's list is a `Tree`,
+whose rows are read the same way. The pointer moving over a line puts the
+cursor there with its sound, a click acts on it as confirm (asks what to
+do, or closes on the Cancel line); over a pocket, it is shown. Nothing
+past the Cancel line, over the pocket shown, while a question is asked or
+letters are typed. The right button closes, the wheel moves the cursor.
+
+- **Given** ten drinks, **when** the pointer moves over the third row
+  twice, **then** Drink 2 with one cursor sound; the wheel down five times,
+  Drink 7 at the bottom of the view; over the first row, Drink 4.
+- **Given** Key Items pointed at, **when** the Bell's row is clicked,
+  **then** "Bell is selected."; meanwhile the pointer moves nothing; a
+  click on the Cancel line closes the bag.
+- **Given** the bag, **when** the right button, **then** it closes.
+
+Tests: `tests/bag/bag_screen_test.gd::test_the_pointer_chooses_a_line_a_click_acts_the_wheel_and_right_button_are_keys`,
+`tests/bag/bag_screen_test.gd::test_the_right_button_closes_the_bag`
+
+Why: the reference turned hover off in its bag, where a list scrolled under
+a still pointer chose a line; the engine acts on movement only.
+
 ### BAG-059 The `sell` mode sells the items to a shop
 
 See SHP-017.

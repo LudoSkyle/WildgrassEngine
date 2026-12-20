@@ -23,11 +23,15 @@
 ## in order (all of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`,
 ## `events`, the services (the engine's), and what the party screen is given
 ## for Give. An item used that starts a common event (feature 32) closes it.
+## The pointer moving over a line puts the cursor there, a click acts as
+## confirm; over a pocket, it is shown; the right button and the wheel are
+## cancel, up and down (`core/screens/pointer.gd`).
 class_name WgBagScreen
 extends WgScreen
 
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The most letters a search takes.
@@ -199,6 +203,8 @@ func _on_open(args: Dictionary) -> void:
 	if StringName(left.get("pocket", "")) == pocket:
 		_cursor = int(left["line"])
 	var tree := get_node_or_null(list) as Tree
+	if tree != null:
+		_Pointer.listen_rows(tree, _point_slot, _click_slot)
 	if tree != null and tree.columns > 1:
 		tree.set_column_expand(1, false)
 	var bar := get_node_or_null(scroll_bar) as Control
@@ -260,6 +266,34 @@ func _on_input(event: InputEvent) -> bool:
 	else:
 		return false
 	return true
+
+
+## The pointer over line `line` of the list, the Cancel line last: the
+## cursor there, with its sound.
+func point_at(line: int) -> void:
+	if not _pointable(line) or line == _line():
+		return
+	_set_line(line)
+	_show_selected()
+	_play(&"cursor")
+
+
+## A click on line `line`: the cursor there, then as confirm.
+func click_on(line: int) -> void:
+	if not _pointable(line):
+		return
+	_set_line(line)
+	_show_selected()
+	_play(&"confirm")
+	_act()
+
+
+## The pointer over, or a click on, pocket `at` of those shown: shown.
+func point_at_pocket(at: int) -> void:
+	if not _pointable(0) or at < 0 or at >= pockets.size() or pockets[at] == pocket:
+		return
+	_turn(at - pockets.find(pocket))
+	_play(&"cursor")
 
 
 ## The id of the item under the cursor; none on the Cancel line.
@@ -788,3 +822,31 @@ func _on_bag_changed(_id: StringName, _count: int) -> void:
 
 func _on_bag_sorted(_pocket: StringName) -> void:
 	refresh()
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The line a row of the list shows, `slot` the row's place in it.
+func _line_at(slot: int) -> int:
+	return _first + slot
+
+
+func _point_slot(slot: int) -> void:
+	point_at(_line_at(slot))
+
+
+func _click_slot(slot: int) -> void:
+	click_on(_line_at(slot))
+
+
+## The pointer is read on a line of the list, nothing running, not while
+## letters are typed.
+func _pointable(line: int) -> bool:
+	return not _busy and not _searching and not is_closed() and line >= 0 and line <= _shown.size()
+
+
+func _play(role: StringName) -> void:
+	if audio != null:
+		audio.play(role)
