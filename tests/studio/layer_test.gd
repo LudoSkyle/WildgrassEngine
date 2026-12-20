@@ -110,7 +110,8 @@ func test_studio_s_configs_become_the_engine_s() -> void:
 			"effects_volume",
 			"cries_volume",
 			"battle_style",
-			"language"
+			"language",
+			"controls"
 		]
 	)
 	(
@@ -129,7 +130,7 @@ func test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_th
 ) -> void:
 	var given := StudioProject.Studio.options_config({"order": ["language", "volume"]})
 	assert_array(given["order"]).is_equal(
-		["language", "music_volume", "effects_volume", "cries_volume"]
+		["language", "music_volume", "effects_volume", "cries_volume", "controls"]
 	)
 	assert_bool(StudioProject.Studio.options_config({}).has("order")).is_false()
 	assert_bool(StudioProject.Studio.options_config({"order": "nope"}).has("order")).is_false()

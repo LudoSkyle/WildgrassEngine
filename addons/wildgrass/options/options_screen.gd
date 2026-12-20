@@ -2,7 +2,8 @@
 ## description of the one under the cursor. Up and down move, stopping at the
 ## ends; left and right change the value, applied at once, kept as the screen
 ## closes (each step of a slider written, the file was written again and
-## again); cancel closes it. A key that changes nothing makes no sound, a
+## again); confirm on an entry opens its screen (the controls); cancel
+## closes it. A key that changes nothing makes no sound, a
 ## value that cannot change plays the `buzzer`. The engine's scene uses
 ## Godot's default theme; a game points `wildgrass/screens/options` to its
 ## own, and a look draws the rows through `_show_rows()`, `_show_value()` and
@@ -68,7 +69,7 @@ func _on_input(event: InputEvent) -> bool:
 	if dialogue.is_action(event, "cancel"):
 		close()
 	elif dialogue.is_action(event, "confirm"):
-		if not _sample():
+		if not _sample() and not _open_entry():
 			take_quietly()
 	elif dialogue.is_action(event, "up"):
 		_move(-1)
@@ -159,7 +160,7 @@ func _move(step: int) -> void:
 ## `buzzer` plays instead.
 func _change(step: int) -> void:
 	var id := selected()
-	if id.is_empty():
+	if id.is_empty() or not options.opens(id).is_empty():
 		take_quietly()
 		return
 	var values := options.values_of(id)
@@ -188,6 +189,16 @@ func _sample() -> bool:
 	dialogue.say(
 		frame_sample_text if not frame_sample_text.is_empty() else value_text_of(selected())
 	)
+	return true
+
+
+## On an entry that opens a screen (the controls), that screen, over this
+## one. False on an option.
+func _open_entry() -> bool:
+	var opened := options.opens(selected())
+	if opened.is_empty() or services == null or services.screens == null:
+		return false
+	services.screens.open(opened)
 	return true
 
 
