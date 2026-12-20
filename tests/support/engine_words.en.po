@@ -3414,6 +3414,105 @@ msgstr "The wild {pokemon} became cloaked in mystical moonlight!"
 msgid "wg.battle.lunar_dance.foe"
 msgstr "The opposing {pokemon} became cloaked in mystical moonlight!"
 
+msgid "wg.battle.stockpiled"
+msgstr "{pokemon} stockpiled {count}!"
+
+msgid "wg.battle.stockpiled.wild"
+msgstr "The wild {pokemon} stockpiled {count}!"
+
+msgid "wg.battle.stockpiled.foe"
+msgstr "The opposing {pokemon} stockpiled {count}!"
+
+msgid "wg.battle.stockpile.ended"
+msgstr "{pokemon}’s stockpiled effect wore off!"
+
+msgid "wg.battle.stockpile.ended.wild"
+msgstr "The wild {pokemon}’s stockpiled effect wore off!"
+
+msgid "wg.battle.stockpile.ended.foe"
+msgstr "The opposing {pokemon}’s stockpiled effect wore off!"
+
+msgid "wg.battle.ingrain"
+msgstr "{pokemon} planted its roots!"
+
+msgid "wg.battle.ingrain.wild"
+msgstr "The wild {pokemon} planted its roots!"
+
+msgid "wg.battle.ingrain.foe"
+msgstr "The opposing {pokemon} planted its roots!"
+
+msgid "wg.battle.ingrain.restored"
+msgstr "{pokemon} absorbed nutrients with its roots!"
+
+msgid "wg.battle.ingrain.restored.wild"
+msgstr "The wild {pokemon} absorbed nutrients with its roots!"
+
+msgid "wg.battle.ingrain.restored.foe"
+msgstr "The opposing {pokemon} absorbed nutrients with its roots!"
+
+msgid "wg.battle.ingrain.anchored"
+msgstr "{pokemon} anchored itself with its roots!"
+
+msgid "wg.battle.ingrain.anchored.wild"
+msgstr "The wild {pokemon} anchored itself with its roots!"
+
+msgid "wg.battle.ingrain.anchored.foe"
+msgstr "The opposing {pokemon} anchored itself with its roots!"
+
+msgid "wg.battle.nightmare"
+msgstr "{pokemon} began having a nightmare!"
+
+msgid "wg.battle.nightmare.wild"
+msgstr "The wild {pokemon} began having a nightmare!"
+
+msgid "wg.battle.nightmare.foe"
+msgstr "The opposing {pokemon} began having a nightmare!"
+
+msgid "wg.battle.nightmare.locked"
+msgstr "{pokemon} is locked in a nightmare!"
+
+msgid "wg.battle.nightmare.locked.wild"
+msgstr "The wild {pokemon} is locked in a nightmare!"
+
+msgid "wg.battle.nightmare.locked.foe"
+msgstr "The opposing {pokemon} is locked in a nightmare!"
+
+msgid "wg.battle.telekinesis"
+msgstr "{pokemon} was hurled into the air!"
+
+msgid "wg.battle.telekinesis.wild"
+msgstr "The wild {pokemon} was hurled into the air!"
+
+msgid "wg.battle.telekinesis.foe"
+msgstr "The opposing {pokemon} was hurled into the air!"
+
+msgid "wg.battle.telekinesis.ended"
+msgstr "{pokemon} was freed from the telekinesis!"
+
+msgid "wg.battle.telekinesis.ended.wild"
+msgstr "The wild {pokemon} was freed from the telekinesis!"
+
+msgid "wg.battle.telekinesis.ended.foe"
+msgstr "The opposing {pokemon} was freed from the telekinesis!"
+
+msgid "wg.battle.electrify"
+msgstr "{pokemon}’s moves have been electrified!"
+
+msgid "wg.battle.electrify.wild"
+msgstr "The wild {pokemon}’s moves have been electrified!"
+
+msgid "wg.battle.electrify.foe"
+msgstr "The opposing {pokemon}’s moves have been electrified!"
+
+msgid "wg.battle.powder"
+msgstr "{pokemon} is covered in powder!"
+
+msgid "wg.battle.powder.wild"
+msgstr "The wild {pokemon} is covered in powder!"
+
+msgid "wg.battle.powder.foe"
+msgstr "The opposing {pokemon} is covered in powder!"
+
 msgid "wg.battle.type_added"
 msgstr "{type} type was added to {pokemon}!"
 
@@ -3551,6 +3650,9 @@ msgstr "The twisted dimensions returned to normal!"
 
 msgid "wg.battle.gravity"
 msgstr "Gravity intensified!"
+
+msgid "wg.battle.powder.exploded"
+msgstr "When the flame touched the powder on the Pokémon, it exploded!"
 
 msgid "wg.battle.gravity.ended"
 msgstr "Gravity returned to normal!"

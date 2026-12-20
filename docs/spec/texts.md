@@ -967,6 +967,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.trick_room.ended` | The twisted dimensions returned to normal! | `100018:122` |
 | `wg.battle.gravity` | Gravity intensified! | `100018:123` |
 | `wg.battle.gravity.ended` | Gravity returned to normal! | `100018:124` |
+| `wg.battle.powder.exploded` | When the flame touched the powder on the Pokémon, it exploded! | `100018:259` |
 | `wg.battle.wonder_room` | It created a bizarre area in which Defense and Sp. Def stats are swapped! | `100018:184` |
 | `wg.battle.wonder_room.ended` | Wonder Room wore off, and Defense and Sp. Def stats returned to normal! | `100018:185` |
 | `wg.battle.happy_hour` | Everyone is caught up in the happy atmosphere! | `100018:255` |
@@ -1305,6 +1306,17 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.wish` | {pokemon}’s wish came true! | `100019:700` |
 | `wg.battle.healing_wish` | The healing wish came true for {pokemon}! | `100019:697` |
 | `wg.battle.lunar_dance` | {pokemon} became cloaked in mystical moonlight! | `100019:694` |
+| `wg.battle.stockpiled` | {pokemon} stockpiled {count}! | `100019:721` |
+| `wg.battle.stockpile.ended` | {pokemon}’s stockpiled effect wore off! | `100019:724` |
+| `wg.battle.ingrain` | {pokemon} planted its roots! | `100019:736` |
+| `wg.battle.ingrain.restored` | {pokemon} absorbed nutrients with its roots! | `100019:739` |
+| `wg.battle.ingrain.anchored` | {pokemon} anchored itself with its roots! | `100019:742` |
+| `wg.battle.nightmare` | {pokemon} began having a nightmare! | `100019:321` |
+| `wg.battle.nightmare.locked` | {pokemon} is locked in a nightmare! | `100019:324` |
+| `wg.battle.telekinesis` | {pokemon} was hurled into the air! | `100019:1146` |
+| `wg.battle.telekinesis.ended` | {pokemon} was freed from the telekinesis! | `100019:1149` |
+| `wg.battle.electrify` | {pokemon}’s moves have been electrified! | `100019:1195` |
+| `wg.battle.powder` | {pokemon} is covered in powder! | `100019:1210` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**
