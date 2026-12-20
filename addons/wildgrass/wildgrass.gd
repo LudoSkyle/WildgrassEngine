@@ -255,6 +255,13 @@ var encounters: WgEncountersService:
 	set(_value):
 		_refuse_replace(&"encounters")
 
+## The honey trees (feature 42).
+var honey_trees: WgHoneyTrees:
+	get:
+		return services.honey_trees
+	set(_value):
+		_refuse_replace(&"honey_trees")
+
 var battles: WgBattlesService:
 	get:
 		return services.battles

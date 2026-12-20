@@ -755,6 +755,17 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.world_map.next_map` | Next map (its key's hint) | `9000:32` |
 | `wg.world_map.zoom` | Zoom +/- (its key's hint) | `9000:33` |
 
+**The honey trees**
+
+Studio's `honey_tree_event(id)` (feature 42): the reference's own words,
+with no line in Studio's texts.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.honey_tree.sweet_scent` | There is a sweet scent in the air... (no Pokémon in the tree) | — |
+| `wg.honey_tree.slathered` | The bark is slathered with Honey... (a Pokémon in the tree) | — |
+| `wg.honey_tree.slather` | Do you want to slather this tree with honey? | — |
+
 **The mining game**
 
 The wall's or the rock's words (the rock's when the event's name holds
