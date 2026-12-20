@@ -977,6 +977,16 @@ Visible choices:
 - Power Construct's 59:1922 "transformed into its Complete Forme!" is
   unused by the reference. The main games say it.
 
+Berserk, Justified, Color Change, Stench and Mummy are built (ABL-162 to
+ABL-166), as the reference's. Berserk and Color Change answer a move's
+last blow (`last_blow()`, the blow's `last` flag of `hurt_by_move()`);
+Berserk reads its holder's HP before the move's first blow on it, as
+Emergency Exit. Color Change goes through `retype()`, Mummy through
+`give_ability()` with "{pokemon}'s Ability became Mummy!" (19:463).
+Stench draws its flinch beside Bite's own, as the reference's. The forms
+(Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift) come in
+a second part.
+
 ### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
 
 Silent factors, presence on the field, looks that change, and held items

@@ -2255,3 +2255,93 @@ couldn't rise. A foe's faint, nothing, as the reference's.
   faints its ally, **then** its banner and "…'s Sp. Atk rose!".
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_another_of_its_side_faints`
+
+## Answers to a blow: Berserk, Justified, Color Change, Stench, Mummy
+
+### ABL-162 Berserk raises its Sp. Atk as a move brings it to half its HP
+
+Another's move hitting its holder, still standing, at the move's last
+blow: when its HP is now half its max or less and was above half before
+the move's first blow on it, its banner then its Sp. Atk +1; nothing,
+unsaid, when it couldn't rise. Not when the user's Sheer Force took the
+move's added effects off.
+
+Why: Better than the reference: it adds to the holder's HP the damage the
+move dealt to all its targets, so a spread move hitting an ally too makes
+a holder already at half rise, while its Emergency Exit reads its own
+holder's; Poképédia has it brought below half by the move.
+
+- **Given** a Berserk holder at half its HP and one, **when** a move
+  brings it to half or less, **then** its banner and Sp. Atk +1; one
+  banner for a two-hit move.
+- **Given** it already at half, or the user's Sheer Force on a move with
+  an added effect, or its Sp. Atk at +6, **then** nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_berserk_raises_sp_atk_when_a_move_brings_it_to_half`,
+`tests/battle/blow_abilities_test.gd::test_berserk_stays_unsaid_already_at_half_or_under_sheer_force`,
+`tests/battle/blow_abilities_test.gd::test_berserk_reads_the_hp_before_a_multi_hit_move_at_its_last_blow`,
+`tests/battle/blow_abilities_test.gd::test_berserk_stays_unsaid_when_its_sp_atk_cannot_rise`,
+`tests/battle/blow_abilities_test.gd::test_berserk_answers_a_last_blow_only`
+
+### ABL-163 Justified raises its Attack as a Dark move hits it
+
+Another's Dark move hitting its holder, still standing: its banner then
+its Attack +1; nothing, unsaid, when it couldn't rise.
+
+- **Given** a Justified holder, **when** Crunch hits it, **then** its
+  banner and Attack +1; a Normal move, or its Attack at +6, nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_justified_raises_attack_when_a_dark_move_hits_it`,
+`tests/battle/blow_abilities_test.gd::test_justified_answers_another_s_move_on_it_only`
+
+### ABL-164 Color Change takes the type of a move hitting it
+
+Another's damaging move hitting its holder, still standing, at its last
+blow, of a type the holder doesn't have: its banner, then that type its
+only one, "{pokemon} transformed into the {type} type!" (19:899). Not a
+status move nor a typeless one, nor when the user's Sheer Force took the
+move's added effects off.
+
+- **Given** a Normal Color Change holder, **when** Water Gun hits it,
+  **then** its banner, the words and the Water type; Water Gun again,
+  nothing.
+- **Given** a status move, or the user's Sheer Force on Bite, **then**
+  nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_color_change_takes_the_type_of_a_move_hitting_it`,
+`tests/battle/blow_abilities_test.gd::test_color_change_stays_unsaid_for_a_status_move_or_under_sheer_force`,
+`tests/battle/blow_abilities_test.gd::test_color_change_answers_another_s_last_blow_only`
+
+### ABL-165 Stench makes the target of its holder's move flinch one time in ten
+
+Its holder's move hitting another, the holder standing and holding
+neither King's Rock nor Razor Fang: drawn (only then), 1 time in 10 its
+banner then the target flinches (only before it acts).
+
+- **Given** a Stench holder, **when** its move hits a foe yet to act and
+  the draw is under 0.1, **then** its banner and the foe flinches; 0.1 or
+  more, nothing.
+- **Given** it holding King's Rock or Razor Fang, or fainted, **then**
+  nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_stench_makes_the_target_flinch_one_time_in_ten`,
+`tests/battle/blow_abilities_test.gd::test_stench_stays_unsaid_with_king_s_rock_razor_fang_or_fainted`
+
+### ABL-166 Mummy gives Mummy to a contact move's user
+
+Another's contact move hitting its holder, fainted by it or not: the
+user, standing, its ability changeable and not Mummy already, the battle
+going on, takes Mummy: the holder's banner, the user's old banner and
+new one, then "{pokemon}'s Ability became Mummy!" (19:463).
+
+- **Given** a Mummy holder, **when** Scratch hits it, **then** the
+  banners, the words, and the user has Mummy; Tackle (no contact),
+  nothing; Scratch again, nothing more.
+- **Given** the blow faints the holder with another Pokémon to come,
+  **then** the user takes Mummy; its last Pokémon, or the user with
+  Comatose, nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_mummy_gives_mummy_to_a_contact_move_s_user`,
+`tests/battle/blow_abilities_test.gd::test_mummy_spreads_from_a_fainted_holder_while_the_battle_goes_on`,
+`tests/battle/blow_abilities_test.gd::test_mummy_stays_unsaid_when_the_battle_ends_or_the_ability_cannot_change`,
+`tests/battle/blow_abilities_test.gd::test_mummy_answers_another_s_standing_user_only`
