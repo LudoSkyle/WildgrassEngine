@@ -760,3 +760,65 @@ class Sounds:
 
 	func play(role: StringName) -> void:
 		played.append(role)
+
+
+func test_the_pointer_moves_the_cursor_a_click_opens_the_right_button_and_wheel_are_keys() -> void:
+	var sounds := _sounds()
+	_world.pokedex.see(&"ivysaur")
+	_world.pokedex.see(&"beedrill")
+	var screen := _open()
+	var actions := _world.dialogue.config().actions
+	var cards := screen.get_node("List/Rows").get_children()
+	assert_int((cards[0] as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	var moved := InputEventMouseMotion.new()
+	moved.relative = Vector2(0, 2)
+	(cards[2] as Control).gui_input.emit(moved)
+	screen.point_at(2)
+	assert_int(screen.cursor).is_equal(2)
+	assert_array(sounds.played).is_equal([&"cursor"])
+	# The card at a slot shows the row the view puts there.
+	for _step in 7:
+		_press("ui_down")
+	screen.point_at(0)
+	assert_int(screen.cursor).is_equal(4)
+	# The wheel moves the cursor as up and down do.
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	assert_bool(_world.screens.handle_pointer_key(wheel, actions)).is_true()
+	assert_int(screen.cursor).is_equal(5)
+	# A click on a species not seen buzzes; on one seen, opens its entry.
+	sounds.played.clear()
+	screen.click_on(1)
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_array(sounds.played).is_equal([&"buzzer"])
+	while screen.cursor > 0:
+		_press("ui_up")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	(cards[1] as Control).gui_input.emit(click)
+	assert_str(String(_entry().row()["species"])).is_equal("ivysaur")
+	# Nothing points while the entry is open; its right button closes it.
+	screen.point_at(3)
+	assert_int(screen.cursor).is_equal(1)
+	# In the entry, the wheel goes to the next species seen and back.
+	assert_bool(_world.screens.handle_pointer_key(wheel, actions)).is_true()
+	assert_str(String(_entry().row()["species"])).is_equal("beedrill")
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	_world.screens.handle_pointer_key(wheel, actions)
+	assert_str(String(_entry().row()["species"])).is_equal("ivysaur")
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	assert_bool(_world.screens.handle_pointer_key(right, actions)).is_true()
+	await get_tree().process_frame
+	assert_object(_world.screens.top()).is_same(screen)
+	# Past the list's end, no row.
+	screen.close()
+	_world.pokedex.forget(&"beedrill")
+	screen = _open()
+	screen.point_at(5)
+	screen.click_on(5)
+	assert_int(screen.cursor).is_equal(0)
+	assert_object(_world.screens.top()).is_same(screen)

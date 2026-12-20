@@ -160,6 +160,41 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 
   The Input Map is then the game's alone, as before: nothing added, nothing made.
 
+## Mouse
+
+The title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
+
+- **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
+- **A left click** confirms what is under the pointer.
+- **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
+
+A screen of yours takes it the same way. It wires each control in `_on_open()` and returns true from `_takes_pointer_keys()`:
+
+```gdscript
+extends WgScreen
+
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
+
+
+func _on_open(_args: Dictionary) -> void:
+	for index in $List.get_child_count():
+		_Pointer.listen($List.get_child(index), point_at.bind(index), click_on.bind(index))
+
+
+func point_at(index: int) -> void:
+	pass  # The cursor on `index`.
+
+
+func click_on(index: int) -> void:
+	pass  # As confirm on `index`.
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+```
+
+(`res://screens/thanks_screen.gd`: each row of `List` chosen by the pointer, run at a click.)
+
 ## Studio
 
 A Studio project gets Studio's keys on Godot's actions, the joypad's buttons above, and Studio's keys on `menu` (*V*, the *Menu* key, the keypad's *3*, *Escape*): see [Studio: import a project](Studio-Import-a-project). The reference's L, R, L2 and R2 get Studio's keys too (see [Use the PC](Use-the-PC)):

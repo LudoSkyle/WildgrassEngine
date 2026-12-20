@@ -5,7 +5,8 @@
 ## next form seen (and a form's female picture), the `buzzer` sound with no
 ## other; its `habitat` key opens the world map where the species lives
 ## (`world_map`, mode `habitat`), the `buzzer` sound with no world map;
-## cancel goes back. A game's scene extends it (`_show_entry()`) and points
+## cancel goes back; the right button and the wheel are cancel, up and down
+## (feature 44). A game's scene extends it (`_show_entry()`) and points
 ## `wildgrass/screens/pokedex_entry` to it.
 ##
 ## Opened by the Pokédex; arguments: `rows` and `index` (the list's). Or
@@ -264,6 +265,10 @@ func _forms_of(shown: Dictionary) -> Array[Dictionary]:
 
 ## Alone: cancel closes, the cry key cries a species seen (else nothing),
 ## the forms and habitat keys buzz; nothing else is taken.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
 func _on_input_alone(event: InputEvent) -> bool:
 	if dialogue.is_action(event, "cancel"):
 		close()
