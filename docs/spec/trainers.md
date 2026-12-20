@@ -1301,6 +1301,34 @@ and in rotation in the other, so one battle may ask for it; rotation
 battles are one against one, never beside an ally (Bulbapedia, the fandom
 wiki).
 
+### TRN-131 In rotation, a trainer's AI that may switch rotates to a better move; one that may not never rotates
+
+A level that may switch (`switch` among its `ai_levels`) weighs each
+move of the two at the front's back as if that one stood at the front,
+against the player's front, with its usual weights; a rotation with
+that move is chosen only if it weighs more than the front's best move,
+so on a tie the front stays. A lower level never rotates. A fainted
+front is replaced from the bench, weighed as ever, those at the back
+staying there.
+
+- **Given** Amy at level 4, Icemon's Tackle at the front and Aquamon's
+  Water Gun at its left, against Red's Flamon, **when** she chooses,
+  **then** she rotates Aquamon in with Water Gun, which hits Flamon.
+- **Given** three alike with Tackle, **when** she chooses, **then** the
+  front stays, whatever the draw.
+- **Given** Amy at level 3, **when** she chooses, **then** she never
+  rotates.
+- **Given** Crowmon in her bench, **when** her front faints, **then**
+  Crowmon is weighed in, never one at the back.
+
+Tests: `tests/battle/rotation_ai_test.gd::test_a_level_that_may_switch_rotates_to_a_better_move`,
+`tests/battle/rotation_ai_test.gd::test_on_a_tie_the_front_stays`,
+`tests/battle/rotation_ai_test.gd::test_a_level_that_may_not_switch_never_rotates`,
+`tests/battle/rotation_ai_test.gd::test_a_fainted_front_is_replaced_from_the_bench_the_back_staying`
+
+Why: no source describes the main games' AI in rotation; the owner chose
+the levels that may switch, to a better move only (design 46, Q6).
+
 ## Its mind in a double
 
 ### TRN-068 From AI level 5, a move on one target aims at the foe it weighs most on
