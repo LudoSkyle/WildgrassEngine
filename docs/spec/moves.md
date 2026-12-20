@@ -1697,7 +1697,8 @@ Conversion 2's user takes a type drawn among those resisting the type of
 the move its target used last, an immunity counting, its own types among
 them, a type added after its own kept, as the reference. "But it failed!"
 when its target used no move, or only Struggle, Revelation Dance or a
-typeless one.
+typeless one; of its targets, the one that moved last with a move it can
+read gives the type.
 
 - **Given** a foe that used Tackle, **when** a Pokémon uses Conversion 2,
   **then** it is Ghost or Rock.
@@ -1707,6 +1708,10 @@ Tests: `tests/battle/typed_moves_test.gd::test_conversion_2_takes_a_type_resisti
 `tests/battle/typed_moves_test.gd::test_conversion_2_reads_the_target_that_moved_last`,
 `tests/battle/typed_moves_test.gd::test_conversion_2_fails_on_a_move_it_cannot_read`,
 `tests/battle/typed_moves_test.gd::test_conversion_2_on_a_type_none_resists_changes_nothing`
+
+Why: Better than the reference: of its targets, the one that moved last
+with a move it can read, as its test before; the reference reads the one
+that moved last, Struggle or not.
 
 ### MOV-290 Reflect Type gives its user its target's types
 
