@@ -86,6 +86,8 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	for effect in _BattleField.each_effects(battle, told, false):
 		effect.on_post_accuracy_check(battle, user, reached, move)
 	reached_several = reached.size() > 1
+	if animation_plays(battle, user, move, reached):
+		animate(battle, user, move, targets)
 	var bond := _bond(battle, user)
 	strikes = bond.blows_of(move, targets, strikes_many) if bond != null else 1
 	for count in strikes:
@@ -363,6 +365,43 @@ func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgM
 ## `usage_message`): Bide says its own words.
 func say_used(battle: WgBattle, user: WgBattler, move: WgMove) -> void:
 	battle.say("wg.battle.used", {"pokemon": user.name(), "move": move.name}, user)
+
+
+## Its animation on `user` and `targets` (feature 47): an `animation`
+## event the screen plays with the `battle_animations` config's files for
+## its move; `part` `charge`, a two-turn move's first turn. Its
+## procedure writes it after the accuracy and its effects, before the
+## damage, again before each blow after the first.
+func animate(
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler], part := &""
+) -> void:
+	var event := WgBattleEvent.of(&"animation", user)
+	event.what = move.id
+	event.values = {"targets": targets.duplicate(), "part": part}
+	battle.events.append(event)
+
+
+## True if its animation plays on `reached`: always but for a status move
+## with statuses or stages of which none could apply, as the reference's.
+func animation_plays(
+	battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgBattler]
+) -> bool:
+	if move.category != WgMove.Category.STATUS:
+		return true
+	if move.statuses.is_empty() and move.stat_changes.is_empty():
+		return true
+	for target in stat_targets(user, reached):
+		for change: Dictionary in move.stat_changes:
+			var stat := StringName(str(change.get("stat", "")))
+			var stages := int(change.get("stages", 0))
+			if _BattleStatuses.stage_changes(battle, target, stat, stages, user, move):
+				return true
+	for target in status_targets(user, reached):
+		for given: Dictionary in move.statuses:
+			var status := StringName(str(given.get("status", "")))
+			if _BattleStatuses.status_works(battle, target, status, user, move):
+				return true
+	return false
 
 
 ## At the start of the turn, before any action, `user` is to use `move`

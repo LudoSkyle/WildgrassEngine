@@ -22,6 +22,14 @@ static func listen(control: Control, on_point: Callable, on_click: Callable) -> 
 	control.gui_input.connect(_on_input.bind(control, on_point, on_click))
 
 
+## Wires `control` as `listen()` does, `on_point` and `on_click` called
+## with the pointer's place in it: a control standing for many things, as
+## a grid of cells drawn in one.
+static func listen_at(control: Control, on_point: Callable, on_click: Callable) -> void:
+	control.mouse_filter = Control.MOUSE_FILTER_STOP
+	control.gui_input.connect(_on_input_at.bind(control, on_point, on_click))
+
+
 ## Wires `tree`'s rows as `listen()` wires a control: `on_point` and
 ## `on_click` are called with the place, among the root's, of the row under
 ## the pointer.
@@ -57,6 +65,14 @@ static func _on_input(
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		control.accept_event()
 		on_click.call()
+
+
+static func _on_input_at(
+	event: InputEvent, control: Control, on_point: Callable, on_click: Callable
+) -> void:
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		_on_input(event, control, on_point.bind(mouse.position), on_click.bind(mouse.position))
 
 
 static func _on_rows_input(

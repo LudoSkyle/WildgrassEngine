@@ -383,3 +383,30 @@ func test_every_key_is_taken_quietly() -> void:
 	for event in taken:
 		assert_bool(event.has_meta(&"quiet")).is_true()
 	assert_int(screen.bet).is_equal(2)
+
+
+func _pointer_key(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+func test_the_right_button_leaves_while_betting_only_the_wheel_is_no_key() -> void:
+	var screen := _open()
+	var closed := _closing(screen)
+	for wheel: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		assert_bool(_pointer_key(wheel)).is_false()
+	assert_int(screen.bet).is_equal(1)
+	_world.press("ui_accept")
+	# Spinning: the wheel stops no reel, the right button leaves not.
+	assert_bool(_pointer_key(MOUSE_BUTTON_WHEEL_UP)).is_false()
+	assert_bool(screen.stopped[1]).is_false()
+	_sounds.played.clear()
+	assert_bool(_pointer_key(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_bool(closed[0]).is_false()
+	var other := _open()
+	var other_closed := _closing(other)
+	assert_bool(_pointer_key(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_bool(other_closed[0]).is_true()
+	assert_array(_sounds.played).is_equal([&"cancel"])

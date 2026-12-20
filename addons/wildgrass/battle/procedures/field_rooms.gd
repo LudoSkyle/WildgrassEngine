@@ -34,6 +34,8 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		if not move.effect in TOGGLED:
 			battle.say("wg.battle.failed")
 			return false
+	animate(battle, user, move, targets)
+	if on != null:
 		_BattleStatuses.remove_effect(battle, battle.field_effects, on)
 		return true
 	match move.effect:

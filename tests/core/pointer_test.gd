@@ -132,3 +132,26 @@ func test_a_click_taken_is_not_the_button_s_own_press_too() -> void:
 		get_viewport().push_input(click, true)
 	assert_array(clicks).is_equal([1])
 	assert_array(pressed).is_empty()
+
+
+func test_a_control_wired_at_its_places_gives_the_pointer_s_place() -> void:
+	var control: Control = auto_free(Control.new())
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var calls := []
+	Pointer.listen_at(
+		control,
+		func(place: Vector2) -> void: calls.append(["point", place]),
+		func(place: Vector2) -> void: calls.append(["click", place])
+	)
+	assert_int(control.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	var moved := move(Vector2(1, 0))
+	moved.position = Vector2(12, 7)
+	control.gui_input.emit(moved)
+	var still := move(Vector2.ZERO)
+	still.position = Vector2(2, 2)
+	control.gui_input.emit(still)
+	var pressed := press(MOUSE_BUTTON_LEFT)
+	pressed.position = Vector2(12, 7)
+	control.gui_input.emit(pressed)
+	control.gui_input.emit(InputEventKey.new())
+	assert_array(calls).is_equal([["point", Vector2(12, 7)], ["click", Vector2(12, 7)]])
