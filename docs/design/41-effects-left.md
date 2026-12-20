@@ -58,7 +58,7 @@ it, and no second way is added.**
 | Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
 | Changing form | banner, `change_form()`, its `form` event and words; `schooling.gd` made the base of the forms by HP | 8 | 9, 40 |
 | A terrain's start | in `effects/terrain.gd`, as the weather's `start()`, shared with `procedures/terrain.gd` | 34 | — |
-| Reflecting a move | a target/user remap in `use_move()` before the procedure | 20 | 38 |
+| Reflecting a move | in the procedure's chain, once accuracy, immunity and Protect are tested: the targets whose effects send it back (`on_move_reflection`, `reflectors()`) have it played by them on its user; Snatch's thief swapped in as its user in `use_move()` (`snatcher()`), its target marked `snatched` | 20 | 38 |
 
 ## Slips fixed
 
@@ -596,6 +596,20 @@ Visible choices:
 - A Mold Breaker user goes past Magic Coat in the reference; not in the
   main games.
 - Snatch steals an ally's move too in the reference.
+
+Batch 20 is built (MOV-284, MOV-285). A move flagged `reflectable`
+reaching a target whose effects send it back (`on_move_reflection`,
+Magic Coat's) is played by that target on its user, as the main games (the reference
+has the user play it on itself), once accuracy, immunity and Protect are
+tested, as the reference: a miss stays a miss, and a move sent back is
+not sent again. Spikes and the other hazards sent back land on their
+user's side, as the reference, their layers counted there (`thrower()`).
+A `snatchable` move is played by the fastest other Pokémon waiting to
+steal it, its user's PP spent and its history kept, the user marked
+`snatched` for the turn. The rest keeps the reference: the wikis are
+silent on the words, on Mold Breaker and on allies. Thunder Wave on a
+Ground holder of Magic Coat is sent back, as the reference tests Ground
+at the status, after the reflection.
 
 ### Batch 21: Camouflage, Soak, Conversion, Conversion 2, Reflect Type
 
