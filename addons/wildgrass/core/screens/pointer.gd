@@ -22,6 +22,14 @@ static func listen(control: Control, on_point: Callable, on_click: Callable) -> 
 	control.gui_input.connect(_on_input.bind(control, on_point, on_click))
 
 
+## Wires `tree`'s rows as `listen()` wires a control: `on_point` and
+## `on_click` are called with the place, among the root's, of the row under
+## the pointer.
+static func listen_rows(tree: Tree, on_point: Callable, on_click: Callable) -> void:
+	tree.mouse_filter = Control.MOUSE_FILTER_STOP
+	tree.gui_input.connect(_on_rows_input.bind(tree, on_point, on_click))
+
+
 ## The `dialogue` key a press of the pointer is: the right button cancel,
 ## the wheel up and down, a step a notch; "" for any other.
 static func key_of(event: InputEvent) -> String:
@@ -41,3 +49,12 @@ static func _on_input(
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		control.accept_event()
 		on_click.call()
+
+
+static func _on_rows_input(
+	event: InputEvent, tree: Tree, on_point: Callable, on_click: Callable
+) -> void:
+	var mouse := event as InputEventMouse
+	var row := tree.get_item_at_position(mouse.position) if mouse != null else null
+	if row != null:
+		_on_input(event, tree, on_point.bind(row.get_index()), on_click.bind(row.get_index()))

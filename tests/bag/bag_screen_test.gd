@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/bag_screen_world.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 
@@ -371,6 +372,76 @@ func test_the_lines_and_the_pocket_s_name_as_shown() -> void:
 	assert_str(screen.shown_pocket_name()).is_equal("Searching...")
 
 
+func test_the_pointer_chooses_a_line_a_click_acts_the_wheel_and_right_button_are_keys() -> void:
+	for index in 10:
+		_world.item(StringName("drink_%d" % index), "Drink %d" % index, &"medicine", "")
+		_world.bag.add(StringName("drink_%d" % index))
+	_world.bag.add(&"bell")
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	var screen := _world.open()
+	await get_tree().process_frame
+	var tree := screen.get_node("Box/List") as Tree
+	var row := func(slot: int) -> Vector2:
+		return tree.get_item_area_rect(tree.get_root().get_child(slot)).get_center()
+	Mouse.move_onto(tree, row.call(2))
+	Mouse.move_onto(tree, row.call(2))
+	assert_array([screen.selected(), sounds.played]).is_equal([&"drink_2", [&"cursor"]])
+	# The wheel moves as down and up; a row in view the view's line.
+	var actions := _world.dialogue.config().actions
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	for _notch in 5:
+		assert_bool(_world.screens.handle_pointer_key(wheel, actions)).is_true()
+	assert_array(_view(screen)[0]).is_equal(["Drink 4", "Drink 5", "Drink 6", "[Drink 7]"])
+	Mouse.move_onto(tree, row.call(0))
+	assert_str(screen.selected()).is_equal("drink_4")
+	# Past the Cancel line, over the pocket shown, or while letters are typed,
+	# nothing.
+	screen.point_at(11)
+	screen.point_at(-1)
+	screen.click_on(11)
+	screen.point_at_pocket(screen.pockets.find(&"medicine"))
+	screen._start_search()
+	_world.type("drink")
+	var found := screen.selected()
+	screen.point_at(1)
+	assert_str(screen.selected()).is_equal(found)
+	screen._end_search(&"")
+	assert_str(screen.selected()).is_equal("drink_4")
+	# Over a pocket, shown; a click on a line asks what to do with it.
+	screen.point_at_pocket(screen.pockets.find(&"key_items"))
+	assert_str(screen.pocket).is_equal("key_items")
+	screen.point_at_pocket(screen.pockets.size())
+	screen.point_at_pocket(-1)
+	assert_str(screen.pocket).is_equal("key_items")
+	Mouse.press_on(tree, row.call(0))
+	_world.write()
+	assert_str(_world.box_text()).is_equal("Bell is selected.")
+	screen.point_at(1)
+	screen.point_at_pocket(0)
+	assert_array([screen.selected(), screen.pocket]).is_equal([&"bell", &"key_items"])
+	_world.pick(_world.choices().size() - 1)
+	# A click on the Cancel line, as confirm on it, closes the bag.
+	screen.click_on(1)
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_the_right_button_closes_the_bag() -> void:
+	var screen := _world.open()
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	(
+		assert_bool(_world.screens.handle_pointer_key(right, _world.dialogue.config().actions))
+		. is_true()
+	)
+	assert_bool(screen.is_closed()).is_true()
+
+
 func _description(screen: WgBagScreen) -> String:
 	return (screen.get_node("Box/Details/Description") as Label).text
 
@@ -394,3 +465,11 @@ func _bell_and_potions() -> void:
 	_world.bag.add(&"potion")
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)

@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _folder := ""
@@ -176,6 +177,24 @@ func test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own() -
 	assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 116, 56, 58))
 	# Centred at (71, 103).
 	assert_that(_node(screen, "Bag").position).is_equal(Vector2(43, 74))
+
+
+func test_the_mouse_reaches_the_buttons_and_the_pockets_through_their_pictures() -> void:
+	var screen := _open()
+	_world.screens.advance(1.0)
+	# The cursor on the third button: the fifth shows the third line.
+	Mouse.move_onto(_node(screen, "List/Button4"))
+	assert_str(screen.selected()).is_equal("potion_2")
+	var cells := _node(screen, "Pockets").get_children()
+	Mouse.press_on(cells[0])
+	assert_str(screen.pocket).is_equal(String(screen.pockets[0]))
+	Mouse.move_onto(cells[1])
+	assert_str(screen.pocket).is_equal("medicine")
+	# At the top again, the eighth button is the Cancel line.
+	Mouse.press_on(_node(screen, "List/Button7"))
+	# Gone once its crossfade is.
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()
 
 
 func test_a_girl_has_her_bag() -> void:

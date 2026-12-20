@@ -211,7 +211,9 @@ func refresh() -> void:
 	for written: NodePath in [pocket_name, search]:
 		_Look.follow_shadow(get_node(written) as Control)
 	while _pockets.get_child_count() < pockets.size():
-		_sprite(_pockets, "", Vector2(POCKET_STEP * _pockets.get_child_count(), POCKET_Y))
+		var at := _pockets.get_child_count()
+		var made := _sprite(_pockets, "", Vector2(POCKET_STEP * at, POCKET_Y))
+		_Pointer.listen(made, point_at_pocket.bind(at), point_at_pocket.bind(at))
 	for at in _pockets.get_child_count():
 		var cell := _pockets.get_child(at) as TextureRect
 		var shown := pockets[at] == pocket
@@ -320,6 +322,11 @@ func _show_list() -> void:
 		_Look.follow_shadow(label)
 
 
+## The buttons stand about the cursor's line, slot 2 its own.
+func _line_at(slot: int) -> int:
+	return _line() - CURSOR_SLOT + slot
+
+
 func _build(shown_mode: StringName) -> void:
 	_frame.add_background(self)
 	_bag = _sprite(self, "", Vector2.ZERO)
@@ -346,6 +353,7 @@ func _build(shown_mode: StringName) -> void:
 			Vector2(CURSOR_X if slot == CURSOR_SLOT else LIST_X, LIST_Y + LINE * slot)
 		)
 		button.name = "Button%d" % slot
+		_Pointer.listen(button, _point_slot.bind(slot), _click_slot.bind(slot))
 		_text(button, Vector2(7, 4), 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 13).name = "Name"
 		_buttons.append(button)
 	_arrow = _sprite(self, "bag/arrow", ARROW_AT)

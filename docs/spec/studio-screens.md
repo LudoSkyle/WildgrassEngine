@@ -214,6 +214,18 @@ Tests: `tests/studio/bag_look_test.gd::test_the_pictures_stand_where_the_referen
 Tests: `tests/studio/bag_look_test.gd::test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own`,
 `tests/studio/bag_look_test.gd::test_a_girl_has_her_bag`
 
+### SSC-193 The mouse reaches the bag's buttons and pockets through their pictures
+
+The buttons stand about the cursor's line: the one under the pointer
+shows the line two before or after it.
+
+- **Given** five Potions, **when** the mouse moves onto the fifth button,
+  **then** Potion 2; pressed on the first pocket, it shows; onto the
+  second, Medicine again; pressed on the eighth button, the Cancel line,
+  the bag closes.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_mouse_reaches_the_buttons_and_the_pockets_through_their_pictures`
+
 ### SSC-011 The list shows nine buttons about the cursor's line, the third
 
 - **Given** five Potions, **when** the bag opens on them, **then** the first
