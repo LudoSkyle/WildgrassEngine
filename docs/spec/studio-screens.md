@@ -1783,6 +1783,23 @@ named at once; no direction is taken until it stands.
 Tests: `tests/studio/world_map_look_test.gd::test_the_cursor_crosses_a_cell_in_five_frames_taking_no_key_meanwhile`,
 `tests/studio/world_map_look_test.gd::test_held_the_directions_move_on_diagonals_too_down_and_left_first`
 
+### SSC-206 The pointer puts the world map's cursor on the cell under it at once, the origin kept
+
+The cell is read where the area shows it, its origin and offset, zoomed
+out toward its middle at half size; only the cells of the map's picture.
+The cursor is there at once, a move under way stopped; the origin does
+not follow it. A click is confirm there; the right button cancel.
+
+- **Given** Hoenn's origin at (200, 164), **when** the pointer moves to
+  the area's (1, 1), **then** the cursor is on (25, 20), at (0, -4) in the
+  area, the origin kept.
+- **Given** the Isles centred at (68, 44), **when** the pointer is past
+  their 15th cell, **then** the cursor stays.
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_pointer_puts_the_cursor_on_the_cell_under_it_at_once_the_map_still`,
+`tests/studio/world_map_look_test.gd::test_on_a_small_map_the_pointer_reads_only_its_picture_s_cells`,
+`tests/studio/world_map_look_test.gd::test_a_click_is_confirm_on_the_cell_the_right_button_cancel`
+
 ### SSC-130 The cursor blinks every half second; the background drifts half a pixel a frame
 
 The cursor's second drawing from the 30th frame, its first again at the
@@ -2110,6 +2127,13 @@ Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_cursor_shows_its_pict
 
 Tests: `tests/studio/picture_puzzle_look_test.gd::test_a_piece_held_goes_over_the_others_with_the_cursor_its_picture_the_holding_one`,
 `tests/studio/picture_puzzle_look_test.gd::test_the_pictures_are_read_as_the_game_starts`
+
+### SSC-207 The puzzle's pointer lies over its pictures
+
+- **Given** Studio's puzzle, **when** the pointer moves over the cell
+  (3, 2), **then** the cursor's picture is there.
+
+Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_pointer_over_the_pictures_puts_the_cursor_on_the_cell_under_it`
 
 ## The slot machine
 
@@ -3027,7 +3051,7 @@ Tests: `tests/studio/battle_motion_look_test.gd::test_the_window_s_frame_comes_a
 
 Why: As the reference's.
 
-### SSC-110 The battle background is the reference's: the event's, then the tag's, each in its moment's and its trainers' forms first
+### SSC-110 The battle background is the reference's: the event's, then the tag's, each in its moment's and its trainers' forms first, its GIF played
 
 `studio_battle_background.gd` names the pictures of the `battlebacks`
 folder beside the look's interface folder, in order: the background an
@@ -3036,12 +3060,14 @@ player (SSC-076's choice for the evolution: grass outside, a building
 inside); each first in its moment's forms (`_morning` then `_day`,
 `_day`, `_sunset` then `_night`, `_night`: switches 13, 11, 14 and 12,
 with 10 on, outside), each of these and the name itself first in the
-foe trainers' (`_<picture>`). The first the game has shows; with none,
-the background given stays, else the engine's sky and ground. The look's
-import copies every battle background of the project; Studio's `battle`
-config keeps the event's across a warp while switch 49 is on
-(`background_kept_condition`). No GIF background, no terrain picture,
-no 3D camera.
+foe trainers' (`_<picture>`). The first the game has, as a picture or
+a GIF, shows; its GIF if it has one, which plays (`Played`): each frame
+its time on the screen's clock, one a tick at most, the time left kept,
+round and round. With none, the background given stays, else the
+engine's sky and ground. The look's import copies every battle
+background of the project, its GIFs too; Studio's `battle` config keeps
+the event's across a warp while switch 49 is on
+(`background_kept_condition`). No terrain picture, no 3D camera.
 
 - **Given** `back_forest` and `back_grass`, two trainers `youngster`
   and `lass`, the morning, **then** `back_forest_morning_youngster`,
@@ -3060,8 +3086,14 @@ no 3D camera.
 - **Given** a trainer `youngster` and `back_grass_youngster`, **then**
   it; at night with `back_grass_night_youngster`, that one.
 - **Given** none of its names, **then** the background given, else none.
-- **Given** a Studio project with `back_forest_night`, **when** the look
-  is imported, **then** it is copied.
+- **Given** `back_grass` as a picture and as a GIF of a red frame for
+  0.1 s and a green one for 0.2 s, **when** 0.1 s a tick go by, **then**
+  red, green, green, red, green; 1 s at once moves one frame, the time
+  left the next at the tick after.
+- **Given** an event's `back_forest` the game has only as a GIF, **then**
+  it plays; the event's picture before the tag's GIF.
+- **Given** a Studio project with `back_forest_night` and a GIF
+  `back_cave`, **when** the look is imported, **then** both are copied.
 
 Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its_moment_s_forms_each_in_the_trainers_then_in_theirs`,
 `tests/studio/battle_background_look_test.gd::test_the_moment_s_forms_by_the_reference_s_switches_outside_with_the_day_and_night_on`,
@@ -3073,6 +3105,8 @@ Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its
 `tests/studio/battle_background_look_test.gd::test_the_moment_s_form_first_outside_the_name_itself_inside`,
 `tests/studio/battle_background_look_test.gd::test_a_trainer_s_form_first_its_moment_s_before`,
 `tests/studio/battle_background_look_test.gd::test_none_the_game_has_the_background_given_stays_none_the_engine_s`,
+`tests/studio/battle_background_look_test.gd::test_a_gif_plays_in_the_picture_s_place_each_frame_its_time_round_and_round`,
+`tests/studio/battle_background_look_test.gd::test_a_gif_alone_names_a_background_the_one_before_first`,
 `tests/studio/battle_background_look_test.gd::test_the_look_s_import_copies_every_battle_background_its_forms_too`
 
 Why: As the reference's, its snow and ice each their own as for the

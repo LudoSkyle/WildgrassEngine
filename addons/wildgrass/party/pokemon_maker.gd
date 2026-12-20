@@ -265,6 +265,21 @@ func draw(from: int, to: int) -> int:
 	return from + drawn
 
 
+## The form a group's row gives (a trainer's Pokémon, a wild encounter's),
+## as the reference's groups: `form` itself, but -1 for a species with no
+## form rule (`form_rules`) is drawn among its forms below 30. -1 is kept
+## for one with a rule, or an unknown species: `make()` then decides.
+func group_form(species_id: StringName, form: int) -> int:
+	var species := _species.find(species_id)
+	if form != -1 or form_rules.has(species_id) or species == null:
+		return form
+	var forms: Array[int] = []
+	for found: WgSpeciesForm in species.forms:
+		if found.form < 30:
+			forms.append(found.form)
+	return forms[draw(0, forms.size() - 1)] if not forms.is_empty() else form
+
+
 ## Binds `pokemon` to the game's data; true if its species is known.
 func bind(pokemon: WgPokemon) -> bool:
 	pokemon.maker = self

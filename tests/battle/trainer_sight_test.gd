@@ -155,6 +155,21 @@ func test_from_afar_it_is_surprised_plays_its_eye_music_walks_up_and_speaks() ->
 	assert_bool(_steps[0] >= 54 and _steps[0] <= 56).override_failure_message(str(_steps)).is_true()
 
 
+func test_its_own_sound_and_music_at_their_volume_and_pitch() -> void:
+	_map([], Vector2i(5, 7), Vector2i.LEFT)
+	var watcher := _trainer(Vector2i(5, 2))
+	var command := _sight(&"rival_eye")
+	command.music_volume = 0.8
+	command.music_pitch = 1.1
+	command.sound = &"surprised"
+	command.sound_volume = 0.5
+	command.sound_pitch = 1.5
+	await _run(command, watcher)
+	assert_array(_world.fake_audio.played).is_equal(
+		["effect surprised 0.5 1.5", "over trainer_eye rival_eye 0.8 1.1"]
+	)
+
+
 func test_spoken_to_next_to_it_it_turns_with_no_surprise_its_own_music() -> void:
 	_map([], Vector2i(5, 7), Vector2i.UP)
 	var watcher := _trainer(Vector2i(5, 6), Vector2i.LEFT)

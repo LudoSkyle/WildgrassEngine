@@ -877,10 +877,11 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 				rules.no_escape_flag,
 				rules.no_experience_flag,
 				rules.scaled_experience_flag,
-				rules.hard_experience_flag
+				rules.hard_experience_flag,
+				rules.no_ball_flag
 			]
 		)
-		. is_equal(["switch_41", "switch_42", "switch_50", "switch_40"])
+		. is_equal(["switch_41", "switch_42", "switch_50", "switch_40", "switch_45"])
 	)
 	(
 		assert_array(

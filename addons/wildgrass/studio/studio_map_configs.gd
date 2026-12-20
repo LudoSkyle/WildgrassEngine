@@ -589,6 +589,12 @@ func write_look(
 			interface_folder.path_join("../battlebacks").simplify_path(),
 			".png"
 		],
+		# Their GIFs, which play in their place.
+		[
+			root.path_join("graphics/battlebacks"),
+			interface_folder.path_join("../battlebacks").simplify_path(),
+			".gif"
+		],
 		# The dynamic lights' every picture, which no particle names (feature 40).
 		[
 			root.path_join("graphics/particles/dynamic_light"),

@@ -2,14 +2,15 @@
 ## ribbons, items, zones, quests, wild groups and trainers into this Godot
 ## project, as its own resources and translations, with the species'
 ## pictures and cries, the items', ribbons' and trainers' pictures, the
-## doll's (Substitute), the trainers' musics and the sound design's files
-## (features 23, 22, 15, 26 and 33):
+## doll's (Substitute), the trainers' musics, the sound design's files and
+## the moves' animations (features 23, 22, 15, 26, 33 and 47):
 ##   godot --headless --path <game> \
 ##     -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
 ## A resource already there is written over.
 extends SceneTree
 
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const _StudioAnimations := preload("res://addons/wildgrass/studio/studio_animations.gd")
 
 
 func _initialize() -> void:
@@ -60,6 +61,8 @@ func _initialize() -> void:
 		print("the doll's pictures (Substitute): %s" % dolls)
 	print("%d pictures, cries and icons copied; Godot imports them and the words" % importer.copied)
 	var audio := importer.write_audio_config()
+	var animations := _StudioAnimations.new(args[0])
+	print("%d sheets and sounds of the moves' animations copied" % animations.write_media().size())
 	var output: Array = []
 	OS.execute(
 		OS.get_executable_path(),
@@ -87,6 +90,11 @@ func _initialize() -> void:
 	var weather := importer.write_weather_config()
 	if not weather.is_empty():
 		print("the weather on every map: %s" % weather)
+	print("%d moves' animations written" % animations.write_animations())
+	var table := animations.write_config()
+	if not table.is_empty():
+		print("the moves' animations: %s" % table)
+	importer.problems.append_array(animations.problems)
 	for problem in importer.problems:
 		printerr(problem)
 	quit(0 if importer.problems.is_empty() else 1)

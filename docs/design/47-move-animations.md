@@ -59,8 +59,8 @@ How it plays:
 - The position puts it above the picture (y − h/8), on it, below it
   (y + h/8), or on the screen at (160, 136).
 - When a foe's Pokémon plays it, the animation is reversed: each offset
-  is turned through the picture (through the screen's (160, 110) for a
-  screen animation). Its name can change that:
+  is turned through the picture (through the screen's (160, 86) for a
+  screen animation: (160, 36) less its offset). Its name can change that:
   - `R…/` turns the cells too (angle + 180);
   - `M…/` mirrors them;
   - `N…/` never reverses.
@@ -141,10 +141,10 @@ Evolution and the ball play anyway. **The engine has no such option**
 - Of its 728 moves:
   - 615 have a target animation from the table;
   - 37 have only a user's (most user animations are 440, a lunge);
-  - **76 are in no table and play animation 1**, a hit on the target, as
-    Pound does. They are newer moves: 28 physical, 29 special and 19
-    status (Hone Claws, King's Shield, Geomancy, the Z-moves…). The
-    appendix lists them.
+  - **76 are not in the target's table and play animation 1**, a hit on
+    the target, as Pound does; 20 of them have a user's animation. They
+    are newer moves: 28 physical, 29 special and 19 status (Hone Claws,
+    King's Shield, Geomancy, the Z-moves…). The appendix lists them.
 - Data quirks:
   - moves use 722 distinct animations, none empty;
   - 100 sounds are named, one is missing (`Battle`);
@@ -188,7 +188,23 @@ shows how to use it:
   `battle_animation_player.gd`: the files loaded on a thread as the
   turn's events arrive, kept for the battle, the bars gone meanwhile.
 
-What is left below is for pull requests 2 to 5.
+## What the Studio import does (pull request 2)
+
+`studio/studio_animations.gd`, run by `import_data.gd`, writes the
+`moves` rows from the two tables and a full form for each animation a
+move plays, `graphics/animations/<number>_<name>.tres` (`_user` for a
+user's part), its sheet and sounds copied (STU-209, STU-210, and the
+wiki pages "Studio: import a project" and "Animate moves in battle"). A
+screen animation moving the picture (3 animations, the generic hit
+among them) puts it at a point of the screen in the reference: the
+import moves it from where it stands as that point moves from its first.
+The engine gained `WgBattleAnimation.columns` (the reference's sheets
+have 5 cells across whatever their width), the screen's turning point
+(160, 86), and a part played on several targets draws its screen cells
+and plays its sounds and screen flashes once. The Sample's judge
+`animations` compares every row and file with the reference's data.
+
+What is left below is for pull requests 3 to 5.
 
 ## What is left
 
@@ -197,11 +213,7 @@ What is left below is for pull requests 2 to 5.
 One config, `battle_animations` (`config/battle_animations.tres` or
 `.json`, like every config), links each thing to its files.
 
-- `moves`: by move id, `user`, `target` and optional `charge` (a two-turn
-  move's first turn; the reference plays none). Each names a file of the
-  animations folder: a sheet (`.png`), a full form (`.tres`) or a scene
-  (`.tscn`); or nothing. `sound`, also optional, names a sound played
-  as the move's animation starts (a sheet has none of its own).
+- `moves`: done (pull requests 1 and 2).
 - `statuses`: by status. `stats`: `rise` and `fall`. `weathers`,
   `terrains` and `effects` (`flinch`, `berserk_gene`, `sand_spit`,
   `snow`, `strong_winds`): each by its id.
@@ -216,23 +228,6 @@ How a move plays:
 - The target's plays on each target together (Q5). With several
   targets, the user's part plays once.
 
-### The Studio import
-
-Studio stays a module: the engine reads only its own files. At the
-project's import, `studio/studio_animations.gd`:
-
-- writes each animation moves use as a full form,
-  `graphics/animations/<number>_<name>.tres`, next to its sheet (the
-  sheets copied, the sounds coming with the project's):
-  - the name's flags become `reverse`, the position `anchor` (or the
-    `screen` focus);
-  - the 16th cell becomes a −1 or −2 cell, the timings `timings`;
-- fills `moves` from the two tables. Of the 76 moves the tables don't
-  name, the 57 damaging ones get animation 1 as their target's; the 19
-  status moves get none (Q3).
-
-There is no editor for full forms (Q8).
-
 ### Settings
 
 | Setting | Default | Studio | Mirage |
@@ -245,18 +240,11 @@ There is no editor for full forms (Q8).
 
 ## Tests
 
-- **Studio:** on small hand-written files: the cells' numbers (halved,
-  zoom / 200), the positions, the flags, the hue, the 16th cell, the
-  timings, the table's default, and the 57/19 rule.
-- Mutation as always.
-- **Sample:**
-  - a judge `animations`: the `.gd` writes each move's table row and, for
-    each file, its sheet, frames, cells and timings; the `.py` reads
-    `Animations.rxdata` and the tables and compares. It must say
-    "disagreeing: 0".
-  - `play.gd` counts frames, and its battles now play their animations:
-    its expected counts are updated in the Sample branch of pull request 2.
-  - `smooth` on a battle with Surf (33 frames).
+- Engine and Studio: on small hand-written files, as pull requests 1
+  and 2 did; mutation as always.
+- Sample: the judge `animations` (pull request 2) extended to the
+  statuses, stats, weathers and terrains; `play.gd`'s counts and
+  `smooth` again once they play.
 
 ## Pull requests
 
@@ -267,9 +255,9 @@ There is no editor for full forms (Q8).
    wiki page, "Battle animations". It touches `battle_screen.gd` only to
    call the helper; if a piece of it must move out to make room, it moves
    in this pull request.
-2. **Studio:** the reference's move animations and the table, with the
-   sheets copied. The Sample branch, its
-   `animations` judge and `play.gd`'s counts.
+2. **Done.** **Studio:** the reference's move animations and the table,
+   with the sheets copied. The Sample branch, its `animations` judge and
+   `play.gd`'s counts.
 3. **Engine:** statuses and stat changes (the `status` and `stat` events
    play the table's `statuses` and `stats`), the effects' `animation`
    events, weathers and terrains.
@@ -325,9 +313,11 @@ the Studio import writes; a scene stays possible for an animation apart.
   contests.
 - A 3D camera.
 
-## Appendix: the 76 moves no table names
+## Appendix: the 76 moves the target's table leaves out
 
-The 57 damaging ones get the generic hit, the 19 status ones none (Q3).
+The 57 damaging ones get the generic hit, the 19 status ones none (Q3);
+20 of them (Stored Power, Fusion Bolt and 18 of the status moves) have a
+user's animation all the same.
 Names in English and French, as the Sample's texts.
 
 | Number | Id | Category | English | French |

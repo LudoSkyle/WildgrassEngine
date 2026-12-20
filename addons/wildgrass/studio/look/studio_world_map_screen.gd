@@ -6,6 +6,8 @@
 ## frames, on the directions held, diagonals too, taking none meanwhile; it
 ## blinks every half second. The zones pulse red, Fly's purple. Zoomed out, the area's
 ## contents shrink by half toward its middle, as a capture of the reference shows.
+## The pointer puts the cursor on the cell under it at once, the map not
+## moved.
 ## The info box names the zone under the cursor and the region, with the
 ## species' icon or the town map's, and the keys of the next map and the
 ## zoom. Its pictures come from the look's `interface_folder`
@@ -202,6 +204,15 @@ func cursor_limit() -> Vector2i:
 	if texture != null:
 		return Vector2i(texture.get_size()) / TILE
 	return super.cursor_limit()
+
+
+## The map's cell at `at` in the area, where `shown_at()` shows it;
+## `NO_CELL` off the map.
+func cell_at(at: Vector2) -> Vector2i:
+	if world_map == null:
+		return NO_CELL
+	var moved := at if not zoomed else (at - ZOOMED_AT) / zoomed_out
+	return on_map(Vector2i(((moved + Vector2(origin + origin_offset)) / TILE).floor()))
 
 
 ## The node at `path` under the screen.
@@ -462,6 +473,18 @@ func _place_all() -> void:
 		var at: Vector2 = pair[1] if node != _cursor else Vector2(cursor_at)
 		node.position = shown_at(at)
 		node.scale = Vector2.ONE * (zoomed_out if zoomed else 1.0)
+
+
+## The cursor on its cell at once, a move under way stopped, the origin
+## as it is.
+func _show_pointed() -> void:
+	if _area == null:
+		return
+	cursor_at = cursor * TILE
+	move_step = -1
+	_tap = Vector2i.ZERO
+	_write_place()
+	_place_all()
 
 
 func _write_place() -> void:

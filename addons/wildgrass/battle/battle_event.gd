@@ -27,7 +27,9 @@ extends RefCounted
 ## `reach` (`what` `out`: it went out of reach, Fly, Dig, Sky Drop…, and
 ## is hidden; `back`: it is shown again). `animation` (feature 47: its
 ## user's move `what` plays its animation, `values` its `targets` and its
-## `part`, `charge` on a two-turn move's first turn).
+## `part`, `charge` on a two-turn move's first turn). `rotate` (a rotation
+## battle's three turned, feature 46: the one come to the front, `what` the
+## side it came from, `left` or `right`, `values`' `gone` the front before).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

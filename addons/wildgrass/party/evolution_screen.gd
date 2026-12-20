@@ -5,7 +5,8 @@
 ## `evolve` music and its cry, then the `evolved` music, the new one's cry
 ## and "Congratulations! Your {pokemon} evolved into {species}!". Cancel,
 ## unless forced, before the white goes: "Huh? {pokemon} stopped
-## evolving!". The music before comes back as it closes. The engine's
+## evolving!"; the pointer's right button too (feature 44). The music
+## before comes back as it closes. The engine's
 ## scene, black without a background, hides what is under it (the battle
 ## after one); a game points `wildgrass/screens/evolution` to its own.
 ##
@@ -169,6 +170,11 @@ func _on_input(event: InputEvent) -> bool:
 	if cancelled and not forced and clock >= 0.0 and clock < WHITEN + ALTERNATE:
 		clock = -1.0
 		ended.emit(false)
+	return true
+
+
+## The right button is cancel; the wheel the arrows, which do nothing.
+func _takes_pointer_keys() -> bool:
 	return true
 
 

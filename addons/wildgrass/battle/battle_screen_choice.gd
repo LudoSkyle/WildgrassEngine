@@ -4,6 +4,8 @@
 ## back the one before's. Each takes the screen; it holds nothing.
 extends RefCounted
 
+const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
+const _ScreenBounce := preload("res://addons/wildgrass/battle/battle_screen_bounce.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
@@ -27,7 +29,12 @@ static func choose(screen: WgBattleScreen) -> void:
 	while not screen._freed and not battle.is_over() and not battle.has_chosen():
 		var own: WgBattler = battle.needs().get("battler")
 		screen._choosing = own
+		# It bounces while its menu, its moves or its target show.
+		var bounce := _ScreenBounce.new(screen, own)
+		bounce.start()
 		var chosen: int = await _menu(screen, own)
+		if chosen != 0:
+			bounce.stop()
 		if chosen == -1:
 			if battle.take_back():
 				screen._sound(&"cancel")
@@ -37,7 +44,7 @@ static func choose(screen: WgBattleScreen) -> void:
 		await screen._way_out(screen.menu)
 		match chosen:
 			0:
-				await _fight(screen, own)
+				await _fight(screen, own, bounce)
 			1:
 				await _ScreenParty.bag(screen)
 			_ScreenLastItem.PICKED:
@@ -45,7 +52,11 @@ static func choose(screen: WgBattleScreen) -> void:
 			_ScreenLastItem.SHIFTED:
 				await screen._play(battle.choose(WgBattleChoice.shift()))
 			2:
-				var index := await _ScreenParty.party(screen, false)
+				# Held in, the party screen says so first, as the reference's.
+				var held := _BattleAi.held_unsaid(battle, own)
+				var index := await _ScreenParty.party(
+					screen, false, own.party_index if held else -1
+				)
 				if index >= 0:
 					await screen._play(battle.choose(WgBattleChoice.switch_to(index)))
 			3:
@@ -56,13 +67,16 @@ static func choose(screen: WgBattleScreen) -> void:
 ## The moves, then the target: Cancel on the target goes back to the
 ## moves, on the moves to the menu. The Mega button asked goes with the
 ## move (step 11). A move refused (no PP left) leaves the
-## moves shown.
-static func _fight(screen: WgBattleScreen, own: WgBattler) -> void:
+## moves shown. `bounce` goes on from the menu through the moves, starts
+## again for the target, as the reference's.
+static func _fight(screen: WgBattleScreen, own: WgBattler, bounce: _ScreenBounce) -> void:
 	while _ScreenParty.still(screen, own):
+		bounce.start()
 		var move := await _move(screen, own)
+		bounce.stop()
 		if move < 0:
 			return
-		var target := await _target(screen, own, move)
+		var target := await _target(screen, own, move, bounce)
 		if target.is_empty():
 			continue
 		var choice := WgBattleChoice.use(move, target[0], target[1])
@@ -152,11 +166,14 @@ static func type_name(screen: WgBattleScreen, move: WgMove) -> String:
 ## cancelled. Asked in a double or a triple when the move may hit more
 ## than one (step 8): the box's grid, the Pokémon it cannot reach dimmed, a
 ## place with none standing empty; else the only one, or the foe in front.
-static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array[int]:
+static func _target(
+	screen: WgBattleScreen, own: WgBattler, index: int, bounce: _ScreenBounce
+) -> Array[int]:
 	var battle := screen.battle
 	var slot: WgMoveSlot = own.moves[index] if index < own.moves.size() else null
 	var move: WgMove = screen._find_move(slot.move) if slot != null else null
-	var choosable := battle.choosable_targets(own, move) if move != null else [] as Array[WgBattler]
+	# A move the game's data lacks (null): none to ask, the foe in front.
+	var choosable := battle.choosable_targets(own, move)
 	if choosable.size() <= 1:
 		var only: WgBattler = choosable[0] if not choosable.is_empty() else null
 		var place: Array[int] = [1, 0]
@@ -172,7 +189,9 @@ static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array
 	screen._node(screen.targets_panel).visible = true
 	screen._show_cursor(screen.target_cursor, _ScreenPlaces.grid_labels(screen), screen._target_at)
 	screen.phase = &"targets"
+	bounce.start()
 	var chosen: int = await screen._await(screen.picked)
+	bounce.stop()
 	screen.phase = &"playing"
 	screen._node(screen.targets_panel).visible = false
 	var place: Array[int] = []

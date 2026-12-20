@@ -78,17 +78,17 @@ static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
 		)
 
 
-## A Pursuit going first, then switches, items, Mega Evolutions (`WgBattle.BRACKETS`), then
-## moves (a wild foe's running too) by priority, then the ones an effect
-## lets go first (Quick Claw), then a Stall holder's move after the others
-## (design 41, batch 38), then speed (two moves under Trick Room: the
-## slower first); a tie drawn.
+## A Pursuit going first, then switches and rotations, items, Mega
+## Evolutions (`WgBattle.BRACKETS`), then moves (a wild foe's running too)
+## by priority, then the ones an effect lets go first (Quick Claw), then a
+## Stall holder's move after the others (design 41, batch 38), then speed
+## (two moves under Trick Room: the slower first); a tie drawn.
 static func before(a: Dictionary, b: Dictionary) -> bool:
 	var pursuing_a: bool = a.get("pursuing", false)
 	if pursuing_a != b.get("pursuing", false):
 		return pursuing_a
-	var bracket_a: int = WgBattle.BRACKETS.get(a["choice"].kind, 3)
-	var bracket_b: int = WgBattle.BRACKETS.get(b["choice"].kind, 3)
+	var bracket_a: int = WgBattle.BRACKETS.get(_bracket_kind(a), 3)
+	var bracket_b: int = WgBattle.BRACKETS.get(_bracket_kind(b), 3)
 	if bracket_a != bracket_b:
 		return bracket_a < bracket_b
 	if a["priority"] != b["priority"]:
@@ -106,6 +106,12 @@ static func before(a: Dictionary, b: Dictionary) -> bool:
 			return a["speed"] < b["speed"]
 		return a["speed"] > b["speed"]
 	return a["tie"] < b["tie"]
+
+
+## The kind `action` is ordered as: a rotation (feature 46) as a switch.
+static func _bracket_kind(action: Dictionary) -> StringName:
+	var kind: StringName = action["choice"].kind
+	return &"switch" if kind == &"rotate" else kind
 
 
 ## The move `choice` uses: one an effect forces, Struggle for a slot out of

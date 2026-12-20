@@ -97,8 +97,10 @@ A trainer may walk with the player: while the story value the `battle` config's 
 
 - **FIGHT**: the moves, their type and PP. A move without PP is refused. With no usable move, the Pokémon struggles.
 - **BAG**: the bag in its battle mode (see [Make an item work in battle](Make-an-item-work-in-battle)).
-- **POKÉMON**: the party screen in its battle mode: switch, or look at a summary. When the Pokémon on the field faints, the party screen opens to choose the next one, Cancel refused.
+- **POKÉMON**: the party screen in its battle mode: switch, or look at a summary. While the Pokémon on the field is held in (Wrap, Mean Look), each switch is refused there, "Pichu can't be switched out!", the screen staying. When the Pokémon on the field faints, the party screen opens to choose the next one, Cancel refused.
 - **RUN**: it succeeds if the player's Pokémon is faster; else by a draw that gets better at each try. A Ghost type always gets away. Refused when the battle forbids it: "You can't escape!".
+
+The Pokémon choosing bounces while its menu, its moves or its target show, its bar the other way.
 
 The foe picks a usable move at random, leaving aside a status move that can no longer work (its AI is level 0; see [Add a trainer](Add-a-trainer)). Hold the `battle` config's `fast_action` key to play the screen faster.
 

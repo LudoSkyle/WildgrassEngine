@@ -53,8 +53,9 @@ static func use(screen: WgBattleScreen, id: StringName) -> void:
 
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,
 ## -1 if none; those on the field refused. `forced`: its Pokémon fainted,
-## Cancel is refused.
-static func party(screen: WgBattleScreen, forced: bool) -> int:
+## Cancel is refused. `trapped`: the party index of the Pokémon switching
+## out while held in (Wrap, Mean Look), every Pokémon then refused, said.
+static func party(screen: WgBattleScreen, forced: bool, trapped := -1) -> int:
 	var screens := screen.screens
 	if screens == null or str(screens.scene_path(&"party")).is_empty():
 		return -1
@@ -66,6 +67,10 @@ static func party(screen: WgBattleScreen, forced: bool) -> int:
 		var own := battle.active(0, position)
 		if own != null and own.is_alive():
 			out.append(own.party_index)
+	# A rotation battle's back (feature 46): already out.
+	for back: WgBattler in battle.ring(0).slice(1):
+		if back != null:
+			out.append(back.party_index)
 	var opened := (
 		(
 			screens
@@ -76,6 +81,7 @@ static func party(screen: WgBattleScreen, forced: bool) -> int:
 					"leave": not forced,
 					"out": out[0] if not out.is_empty() else -1,
 					"outs": out,
+					"trapped": trapped,
 				}
 			)
 		)

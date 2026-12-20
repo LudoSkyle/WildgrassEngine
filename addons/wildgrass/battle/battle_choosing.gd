@@ -8,6 +8,7 @@ const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
+const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 
 
 ## `own`'s choice. Running away is tried at once, as the reference's:
@@ -15,9 +16,11 @@ const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 ## chosen yet do nothing this turn. A switch is refused while an effect
 ## holds the Pokémon in (Wrap), or to a Pokémon the other one already
 ## chose. A Shift is refused where it may not be (`WgBattle.can_shift()`).
-## A Mega Evolution asked with a move that cannot happen is left
-## out (step 11). A move without PP is refused, or one an effect refuses (its words
-## said); with none left, Struggle.
+## A Mega Evolution asked with a move that cannot happen, or with a
+## rotation, is left out (step 11). A rotation is refused where it may not
+## be (`WgBattle.can_rotate()`); with one, the move is that of the one
+## coming (feature 46). A move without PP is refused, or one an effect
+## refuses (its words said); with none left, Struggle.
 static func choose(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> void:
 	match choice.kind:
 		&"run":
@@ -37,7 +40,7 @@ static func choose(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> 
 				next == null
 				or next.trainer_index != 0
 				or not next.is_alive()
-				or next.on_field()
+				or not next.in_ball()
 				or held(battle, own, false)
 			):
 				return
@@ -46,16 +49,23 @@ static func choose(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> 
 				return
 			battle._choices[own] = choice
 		_:
+			var user := own
+			if not choice.rotate.is_empty():
+				if not battle.can_rotate(own, choice.rotate):
+					return
+				user = _BattleRotation.coming(battle, own, choice.rotate)
 			choice.mega = choice.mega and battle.can_mega_evolve(own)
-			if battle.usable_moves(own).is_empty():
+			if battle.usable_moves(user).is_empty():
 				choice.move = -1
 				battle._choices[own] = choice
 			elif (
-				choice.move < 0 or choice.move >= own.moves.size() or own.moves[choice.move].pp <= 0
+				choice.move < 0
+				or choice.move >= user.moves.size()
+				or user.moves[choice.move].pp <= 0
 			):
 				battle.say("wg.battle.no_pp")
-			elif not battle._refusal(own, choice.move).is_empty():
-				battle.events.append_array(battle._refusal(own, choice.move))
+			elif not battle._refusal(user, choice.move).is_empty():
+				battle.events.append_array(battle._refusal(user, choice.move))
 			else:
 				battle._choices[own] = choice
 

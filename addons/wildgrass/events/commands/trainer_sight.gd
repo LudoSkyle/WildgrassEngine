@@ -1,10 +1,10 @@
 ## A trainer that spotted the player walks up to it (feature 33, step 7d),
 ## its event's list waiting: it turns to the player; unless it already
-## stands next to it (the player spoke to it), the `exclamation` sound and
-## emotion over it, 54 frames; its eye music over the map's, which comes
-## back after the battle; it walks up a step at a time, the longer way
-## first, the other when blocked, and stops where it is when both are; both
-## face each other and its `text` is said.
+## stands next to it (the player spoke to it), its `sound` (the
+## `exclamation` sound by default) and emotion over it, 54 frames; its eye
+## music over the map's, which comes back after the battle; it walks up a
+## step at a time, the longer way first, the other when blocked, and stops
+## where it is when both are; both face each other and its `text` is said.
 class_name WgEventTrainerSight
 extends WgEventCommand
 
@@ -13,9 +13,16 @@ const SURPRISE_SECONDS := 0.9
 
 ## The trainer (`Wildgrass.battles.trainers`) whose `eye_music` plays.
 @export var trainer: StringName
-## Its eye music; empty: the trainer's, else the `audio` config's
-## `trainer_eye`.
+## Its eye music, at `music_volume` and `music_pitch` (1: as the file);
+## empty: the trainer's, else the `audio` config's `trainer_eye`.
 @export var music: StringName
+@export var music_volume := 1.0
+@export var music_pitch := 1.0
+## The effect played as it spots the player, at `sound_volume` and
+## `sound_pitch`; empty: the `exclamation` sound.
+@export var sound: StringName
+@export var sound_volume := 1.0
+@export var sound_pitch := 1.0
 ## Said once it stands next to the player (a key or words); empty: none.
 @export_multiline var text := ""
 
@@ -29,9 +36,15 @@ func run(running: _Run) -> bool:
 	if _apart(watcher, player) > 1:
 		var surprise := WgEventWait.new()
 		surprise.seconds = SURPRISE_SECONDS
-		steps.append_array([_Surprise.new(), surprise])
+		var seen := _Surprise.new()
+		seen.sound = sound
+		seen.volume = sound_volume
+		seen.pitch = sound_pitch
+		steps.append_array([seen, surprise])
 	var eye := _Eye.new()
 	eye.music = music if not music.is_empty() else _eye_music(running)
+	eye.volume = music_volume
+	eye.pitch = music_pitch
 	steps.append_array([eye, _WalkUp.new(), _Turn.new(true)])
 	if not text.is_empty():
 		var said := WgEventSay.new()
@@ -75,29 +88,38 @@ class _Turn:
 		return true
 
 
-## The `exclamation` sound and emotion over the trainer.
+## Its `sound`, else the `exclamation` sound, and the emotion over the
+## trainer.
 class _Surprise:
 	extends WgEventCommand
+	var sound: StringName
+	var volume := 1.0
+	var pitch := 1.0
 
 	func run(running: _Run) -> bool:
 		var audio: WgAudioService = running.events.audio
-		if audio != null:
+		if audio != null and sound.is_empty():
 			audio.play(&"exclamation")
+		elif audio != null:
+			audio.effect(sound, volume, pitch)
 		var particles: WgParticlesService = running.events.particles
 		if particles != null:
 			particles.show(running.character(0), &"exclamation")
 		return true
 
 
-## The eye music over the map's: `music`, else the `trainer_eye` sound.
+## The eye music over the map's: `music` at its volume and pitch, else
+## the `trainer_eye` sound.
 class _Eye:
 	extends WgEventCommand
 	var music: StringName
+	var volume := 1.0
+	var pitch := 1.0
 
 	func run(running: _Run) -> bool:
 		var audio: WgAudioService = running.events.audio
 		if audio != null:
-			audio.play_over(&"trainer_eye", music)
+			audio.play_over(&"trainer_eye", music, volume, pitch)
 		return true
 
 

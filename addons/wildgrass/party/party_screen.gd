@@ -15,8 +15,9 @@
 ## were used up as `used`) or `team` (a team of `count` Pokémon, 1 to 6, entered and
 ## withdrawn, none of the `excluded` species: validated with `count`, it
 ## closes with it as `team`) or `battle` (a Pokémon sent into the battle,
-## feature 33: Switch closes with it as `chosen`, refused for an egg, one
-## fainted or the one already `out` (a double's `outs`), its index) or `battle_item` (the
+## feature 33: Switch closes with it as `chosen`, refused for any while
+## the one switching out is `trapped`, for an egg, one fainted or the one
+## already `out` (a double's `outs`), its index) or `battle_item` (the
 ## bag's item used in a battle, feature 33: each Pokémon's note from
 ## `refusal`, `func(index) -> String`, the battle's; Confirm on one it can
 ## take closes with it as `chosen`, and for an item that asks a move
@@ -31,7 +32,8 @@
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index;
 ## on a move whose work runs on the map (`WgFieldMoves`, feature 42),
-## `used_call` is that work.
+## `used_call` is that work. The `team`, `fuse` and `separate` modes' work
+## is `party_screen_modes.gd`'s; where the cursor goes, `party_screen_cursor.gd`'s.
 class_name WgPartyScreen
 extends WgScreen
 
@@ -50,6 +52,7 @@ const _Items := preload("res://addons/wildgrass/bag/items.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Cursor := preload("res://addons/wildgrass/party/party_screen_cursor.gd")
+const _Modes := preload("res://addons/wildgrass/party/party_screen_modes.gd")
 
 @export_group("Nodes")
 ## The `Control` the places go in.
@@ -111,8 +114,9 @@ const _Cursor := preload("res://addons/wildgrass/party/party_screen_cursor.gd")
 @export var withdraw_choice := "wg.party.withdraw"
 @export var validate_choice := "wg.party.validate"
 ## The `battle` mode: its choice, and why a Pokémon cannot be sent:
-## `{pokemon}` already in the battle, fainted; an egg.
+## `{pokemon}` the one held in, already in the battle, fainted; an egg.
 @export var switch_choice := "wg.party.switch"
+@export var trapped_text := "wg.party.trapped"
 @export var in_battle_text := "wg.party.in_battle"
 @export var no_energy_text := "wg.party.no_energy"
 @export var egg_battle_text := "wg.party.egg_cannot_battle"
@@ -205,6 +209,8 @@ var leave := true
 ## in a double (feature 33, step 8) those of both, `outs`.
 var out := -1
 var outs: Array[int] = []
+## The `battle` mode's Pokémon held in (Wrap), -1 if none: none is sent.
+var trapped := -1
 
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
@@ -231,6 +237,7 @@ func _on_open(args: Dictionary) -> void:
 	leave = bool(args.get("leave", true))
 	out = int(args.get("out", -1))
 	outs.assign(args.get("outs", [out]))
+	trapped = int(args.get("trapped", -1))
 	refusal = args.get("refusal", Callable())
 	battle_moves = args.get("battle_moves", Callable())
 	asks_move = bool(args.get("asks_move", false))
@@ -261,7 +268,7 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	_build()
-	_show_team()
+	_Modes.show_team(self)
 	_show_able()
 	party.changed.connect(_on_party_changed)
 	_set_label(keys, texts.label(keys_text if leave else forced_keys_text))
@@ -334,7 +341,7 @@ func _on_party_changed() -> void:
 		close()
 		return
 	_build()
-	_show_team()
+	_Modes.show_team(self)
 	_show_able()
 	index = mini(index, _places.size() - 1)
 	if _picked >= _places.size():
@@ -385,7 +392,11 @@ func _confirm() -> void:
 	match step:
 		Step.NORMAL:
 			var act: Callable = (
-				{&"battle_item": _use_in_battle, &"fuse": _fuse, &"separate": _separate}
+				{
+					&"battle_item": _use_in_battle,
+					&"fuse": _Modes.fuse.bind(self),
+					&"separate": _Modes.separate.bind(self),
+				}
 				. get(mode, Callable())
 			)
 			if act.is_valid():
@@ -415,7 +426,7 @@ func _confirm() -> void:
 func _start(wanted: Step) -> void:
 	if mode == &"team" and wanted == Step.MOVE_WHICH:
 		_busy = true
-		await _validate()
+		await _Modes.validate(self)
 		_busy = false
 		return
 	if mode != &"menu" or step != Step.NORMAL or party.size() <= 1:
@@ -549,12 +560,12 @@ func _ask_what() -> void:
 		var banned := pokemon.species in excluded
 		if pokemon in team:
 			choices.push_front(withdraw_choice)
-			acts.push_front(_withdraw)
+			acts.push_front(_Modes.withdraw.bind(self))
 		elif not banned:
 			choices.push_front(enter_choice)
-			acts.push_front(_enter)
+			acts.push_front(_Modes.enter.bind(self))
 		choices.append(validate_choice)
-		acts.append(_validate)
+		acts.append(_Modes.validate.bind(self))
 	# On the menu and in a battle the reference has no cancel choice: the
 	# cancel key answers, none taken.
 	var cancel := choices.size()
@@ -579,12 +590,14 @@ func _select() -> void:
 	close()
 
 
-## Closes with the Pokémon under the cursor sent into the battle, unless
-## it is an egg, fainted or already there (said, as the reference).
+## Closes with the Pokémon under the cursor sent into the battle, unless one
+## is `trapped`, it is an egg, fainted or already there (said, as the reference).
 func _send() -> void:
 	var pokemon := party.at(index)
 	var values := {"values": {"pokemon": pokemon.display_name()}}
-	if pokemon.is_egg():
+	if trapped >= 0 and party.at(trapped) != null:
+		await dialogue.say(trapped_text, {"values": {"pokemon": party.at(trapped).display_name()}})
+	elif pokemon.is_egg():
 		await dialogue.say(egg_battle_text)
 	elif not pokemon.is_alive():
 		await dialogue.say(no_energy_text, values)
@@ -592,91 +605,6 @@ func _send() -> void:
 		await dialogue.say(in_battle_text, values)
 	else:
 		_select()
-
-
-## Enters the Pokémon in the team, unless it is full.
-func _enter() -> void:
-	if team.size() >= count:
-		if count - 1 < no_more_texts.size():
-			await dialogue.say(no_more_texts[count - 1])
-		return
-	team.append(party.at(index))
-	_show_team()
-
-
-func _withdraw() -> void:
-	team.erase(party.at(index))
-	_show_team()
-
-
-## Closes with the team if it has its count, else says how many are needed.
-func _validate() -> void:
-	if team.size() < count:
-		await dialogue.say(needs_texts[count - 1])
-		return
-	close()
-
-
-## The `fuse` mode, as the reference's: the first Pokémon picked of species
-## `base`, not fused, fainted nor an egg; then one of the `partners`
-## species, not fainted nor an egg, fused into it.
-func _fuse() -> void:
-	var pokemon := party.at(index)
-	if fusing == null:
-		if pokemon.species != base or pokemon.is_fused() or pokemon.is_egg() or pokemon.hp <= 0:
-			await dialogue.say(unfit_text)
-			return
-		fusing = pokemon
-		await dialogue.say(fuse_which_text)
-		_ask(fuse_which_text)
-		return
-	if pokemon == fusing or pokemon.species not in partners:
-		await dialogue.say(cannot_fuse_text)
-	elif pokemon.hp <= 0:
-		await dialogue.say(fainted_fuse_text)
-	elif pokemon.is_egg():
-		await dialogue.say(egg_fuse_text)
-	else:
-		party.fuse(fusing, pokemon)
-		await _changed_form(fusing)
-
-
-## The `separate` mode, as the reference's: a fused Pokémon of species
-## `base`, not fainted nor an egg, separated while the party has room.
-func _separate() -> void:
-	var pokemon := party.at(index)
-	if pokemon.species != base or not pokemon.is_fused() or pokemon.is_egg() or pokemon.hp <= 0:
-		await dialogue.say(unfit_text)
-	elif party.is_full():
-		await dialogue.say(no_room_text)
-	else:
-		party.separate(pokemon)
-		await _changed_form(pokemon)
-
-
-## Says `pokemon` changed form, then closes: the reference says it even
-## when its form could not change.
-func _changed_form(pokemon: WgPokemon) -> void:
-	await dialogue.say(changed_form_text, {"values": {"pokemon": pokemon.display_name()}})
-	close()
-
-
-## Each place's note in the team: its rank, not entered, or banned.
-func _show_team() -> void:
-	if mode != &"team":
-		return
-	for at in _places.size():
-		var pokemon := party.at(at)
-		var note := not_entered_text
-		var kind := &"none"
-		if pokemon in team:
-			note = rank_texts[team.find(pokemon)]
-			kind = &"rank"
-		elif pokemon.species in excluded:
-			note = banned_text
-			kind = &"banned"
-		_places[at].show_note(texts.label(note), kind)
-		_places[at].picked = pokemon in team
 
 
 ## Closes on a move used on the map: its common event runs once the menu

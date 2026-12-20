@@ -143,7 +143,9 @@ entering do not act (*Questions* Q3).
   `left` or `right` (empty: none). The move chosen (`move`) is then a move
   of the Pokémon that comes to the front, and it uses it this turn [B][F].
   A rotation with an item, a switch or Run does not exist: the main games
-  offer it on the moves (the Struggle note [B]).
+  offer it on the moves (the Struggle note [B]). A Mega Evolution asked with a
+  rotation is left out: the fifth generation has none, and the one coming
+  is not on the field when the Mega Evolutions are weighed.
 - **Who may**: `WgBattle.can_rotate(battler, way)`: a rotation battle, the
   front Pokémon choosing, a Pokémon standing at the back that way, alive.
   Nothing holds it in: no trap, no Mean Look, no Ingrain, no Shadow Tag
@@ -215,13 +217,15 @@ proves with its test):
 - **POKÉMON** switches the front with one of the bench, as in a single
   battle, and takes the turn. The party screen refuses the two at the back:
   "{pokemon} is already in battle!", as a triple's.
-- **Fainting at the front** (Q4, still open; the recommendation): at the end of the turn, the side's
-  fainted front is replaced. The player is shown the party screen, where
-  the two at the back and the bench may be chosen: one at the back rotates
-  in, its words said, the fallen one's place then at the back and empty;
-  one of the bench is sent out at the front. A trainer's AI weighs them the
-  same way (`replacement()`, each one's best blow on the player's front). A
-  fainted front with no one to replace it ends the battle for that side.
+- **Fainting at the front** (Q4, chosen by the owner): at the end of the
+  turn, the side's fainted front is replaced from the bench, as in a
+  single battle: the player chooses one on the party screen, a trainer's
+  AI weighs them (`replacement()`); it is sent out at the front, those at
+  the back staying there. With the bench empty, the fallen one's place
+  stays empty: at the turn's end, the one at the back on the left, else
+  the one on the right, rotates in by itself, its words said, so no turn
+  starts without a Pokémon at the front; the player may rotate the other
+  one in on the next turn. With no one left, the side has lost.
 - **Fainting at the back** cannot happen by a move; an item or Heal Bell
   never hurts.
 - **The end**: lost once the side has no Pokémon able, the back included;
@@ -324,21 +328,26 @@ recommendation. Chosen by the owner, 20/12: the answer after each.
   at the back, none on a rotation.* The other way: each of the three's on
   coming to the front for the first time. Chosen by the owner, 20/12: the
   recommendation.
-- **Q4. The front fainted.** Still open. The owner asked whether the main
-  games really let the player choose among those already out. No source
-  says: Bulbapedia's *Rotation Battle*, *Pokémon battle*, *Party*,
-  *Fainting*, *Help System*, the in-game explanations of the format
-  (*Charles*, *Morgan/Quotes*) and its talk page, the fandom wiki's and
-  Poképédia's pages say nothing of what comes after the front faints
-  (read 2026-12-20; the searches "Rotation Battle" with faint, replace,
-  rotated found nothing more). *Recommended, until a source or the owner's
-  play says otherwise: at the turn's end, the party screen offers the two
-  at the back and the bench; one at the back rotates in, one of the bench
-  is sent out.* Other ways: the bench first, the back only once the bench
-  is empty; or the back only, the bench never again (the ring's empty
-  place stays empty). The logic's pull request keeps the choice in one
-  function (`replacements()` of `battle_rotation.gd`), so another answer
-  changes it alone.
+- **Q4. The front fainted.** No wiki says: Bulbapedia's *Rotation
+  Battle*, *Pokémon battle*, *Party*, *Fainting*, *Help System*, the
+  in-game explanations of the format (*Charles*, *Morgan/Quotes*) and its
+  talk page, the fandom wiki's and Poképédia's pages say nothing of what
+  comes after the front faints (read 2026-12-20; the searches "Rotation
+  Battle" with faint, replace, rotated found nothing more). Two sources
+  that are not wikis point one way: a PokéBase answer on *Black and White*
+  and *Black 2 and White 2* (pokemondb.net/pokebase/112629) says the
+  Pokémon chosen takes the fainted one's place when several faint at once
+  in a triple or rotation battle; NamuWiki's battle rules say that with
+  four Pokémon, three on the field, one fainted can no longer be replaced
+  once the fourth is out: the replacement comes from the party, at the
+  fallen one's place. Chosen by the owner, 20/12: one of the bench is sent
+  out at the front, those at the back staying there; with the bench
+  empty, the place stays empty and the player goes on with the two left,
+  rotating one in. How that first one comes to the front was left to the
+  engine: it rotates in by itself at the turn's end, the left one first,
+  the simplest way that never starts a turn with no Pokémon at the front
+  (`fill_fronts()` of `battle_rotation.gd`; who may replace,
+  `replacements()`).
 - **Q5. The screen.** *Recommended: the triple's places and bars, the front
   in the middle, the back darker, a 0.3 s slide (The screen).* Other ways:
   the front at a single battle's place with the two at the back smaller
@@ -377,7 +386,8 @@ opens.
   (recharge) without a rotation; stages, confusion and toxic kept; Perish
   Song paused; status damage none at the back; the bench without the back
   (switch, Roar, U-turn); the party screen's refusal; a fainted front
-  replaced from the back or the bench; the end with the back still able;
+  replaced from the bench, else the back's left one rotating in by
+  itself; the end with the back still able;
   experience shared as the engine's rule, those at the back with the
   bench.
 - `tests/battle/rotation_effects_test.gd`: each row of the effects table.

@@ -142,3 +142,35 @@ func test_one_switched_in_then_hit_comes_at_its_hp_the_blow_from_there() -> void
 	assert_int(shown[-1]).is_equal(coming.hp)
 	for at in range(1, shown.size()):
 		assert_int(shown[at]).is_less(shown[at - 1])
+
+
+func test_a_trainer_s_first_without_a_ball_glides_in_from_the_right_once() -> void:
+	var screen := _later()
+	screen.battle.setup.foe_without_ball = true
+	var event := WgBattleEvent.of(&"send_out", screen.battle.sides[1][0])
+	var sprite := screen._picture(screen._slot_out(event))
+	var anchor := screen._anchor(screen._slot_out(event))
+	var done := [false]
+	var playing := func() -> void:
+		await screen._play([event] as Array[WgBattleEvent])
+		done[0] = true
+	playing.call()
+	var xs: Array[float] = [sprite.position.x]
+	for _tick in 4:
+		screen.advance(TICK)
+		xs.append(sprite.position.x)
+	# From past the screen's right edge to its place in 0.1 s, no ball.
+	assert_float(xs[0]).is_greater(320.0)
+	assert_float(xs[1]).is_between(anchor.x + 1.0, xs[0] - 1.0)
+	assert_float(xs[2]).is_equal_approx(anchor.x, 0.01)
+	assert_array(_world.fake_audio.played).not_contains(["play ball_open"])
+	assert_array(_world.fake_audio.played).contains(["cry flamon"])
+	assert_bool(screen.battle.setup.foe_without_ball).is_false()
+	for _tick in 30:
+		if done[0]:
+			break
+		screen.advance(TICK)
+	# The next comes out of its ball.
+	_world.fake_audio.played.clear()
+	var again := _run(screen, 1, "wg.battle.spikes", {})
+	assert_array(_heard(again).slice(0, 1)).is_equal([[4, "play ball_open"]])

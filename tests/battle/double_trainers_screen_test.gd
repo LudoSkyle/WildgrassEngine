@@ -7,6 +7,17 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 
+
+## A trainer's own battle script.
+class AmyScript:
+	extends WgBattleScript
+
+
+## Another's.
+class LouScript:
+	extends WgBattleScript
+
+
 var _world: World
 
 
@@ -59,6 +70,25 @@ func _start(id: StringName, options := {}) -> StringName:
 	return await _world.run(
 		func() -> StringName: return await _world.battles.start_trainer(id, options)
 	)
+
+
+func test_two_trainers_battle_script_the_last_s_that_has_one() -> void:
+	_trainer("Twins", "Amy", [&"flamon"], 10).battle_script = AmyScript
+	_trainer("Ace", "Lou", [&"birdmon"], 30).battle_script = LouScript
+	_trainer("Kid", "Max", [&"birdmon"], 30)
+	var scripts := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		scripts.append(screen.battle.setup.battle_script)
+	_party()
+	assert_str(await _start(&"amy", {"with": &"lou"})).is_equal("won")
+	_world.party.heal()
+	_world.inputs.assign(
+		["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"]
+	)
+	assert_str(await _start(&"amy", {"with": &"max"})).is_equal("won")
+	assert_int(scripts.size()).is_equal(2)
+	assert_bool(scripts[0] is LouScript).is_true()
+	assert_bool(scripts[1] is AmyScript).is_true()
 
 
 func test_two_trainers_come_together_each_picture_at_a_third_of_the_screen() -> void:

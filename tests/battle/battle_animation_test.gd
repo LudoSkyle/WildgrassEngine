@@ -63,6 +63,14 @@ func test_a_cell_s_region_goes_left_to_right_then_down() -> void:
 	assert_bool(WgBattleAnimation.new().region_of(0).has_area()).is_false()
 
 
+func test_a_sheet_of_set_columns_goes_down_after_them_whatever_its_width() -> void:
+	var animation := WgBattleAnimation.from_sheet(_sheet(7, 2, 10))
+	assert_object(animation.region_of(5)).is_equal(Rect2(960, 0, 192, 192))
+	animation.columns = 5
+	assert_object(animation.region_of(5)).is_equal(Rect2(0, 192, 192, 192))
+	assert_object(animation.region_of(9)).is_equal(Rect2(768, 192, 192, 192))
+
+
 func test_no_frame_rate_has_no_length() -> void:
 	var animation := WgBattleAnimation.from_sheet(_sheet(1, 1, 1))
 	animation.fps = 0.0

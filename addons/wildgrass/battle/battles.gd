@@ -34,6 +34,8 @@ const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
 const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
+const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
+const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
@@ -408,7 +410,8 @@ func start_wild(found: Dictionary) -> StringName:
 ## made fresh, played on the battle screen; its result (`won`, `lost`), or
 ## &"" if it could not be played: an unknown trainer, one with no Pokémon,
 ## a party with none able to fight. A trainer whose `double` is on fights
-## two at a time (step 8), one whose `triple` is on three at a time.
+## two at a time (step 8), one whose `triple` is on three at a time, one
+## whose `rotation` is on in rotation (feature 46).
 ## `options`: `with` (none), a second trainer's id, the two fighting
 ## together, two at a time, each its own in its place (step 8); `third`
 ## (none), a third trainer's, the three together, three at a time; `ally`
@@ -427,7 +430,10 @@ func start_wild(found: Dictionary) -> StringName:
 ## the money won (`battle.prize`) goes to the bag. `id`, `with`, `third`,
 ## `ally` and `second_ally` may each be a trainer described by hand (`WgTrainer`), in no
 ## `trainers` folder (step 11); `battle_script` (none), the battle's own
-## script (`WgBattleScript`, step 11).
+## script (`WgBattleScript`, step 11), else a new one of the last of its
+## trainers (the foes', then the allies') that has one (`battle_script`),
+## as the reference's; `rotation` (false), this battle fought in rotation
+## (feature 46), whatever the trainer's own flag, unread beside another.
 func start_trainer(id: Variant, options := {}) -> StringName:
 	var ids: Array = [id]
 	for key: String in ["with", "third"]:
@@ -476,11 +482,17 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 		foes == 3 or setup.allies.size() == 2 or (foes == 1 and setup.trainers[0].triple)
 	)
 	setup.double = ids.size() > 1 or setup.trainers[0].double
+	_BattleRotation.set_up(setup, options, ids, log)
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))
 	setup.ally_can_win = bool(options.get("ally_can_win", false))
 	setup.battle_script = options.get("battle_script") as WgBattleScript
+	var own_script: GDScript = null
+	for trainer: WgTrainer in setup.trainers + setup.allies:
+		own_script = trainer.battle_script if trainer.battle_script != null else own_script
+	if setup.battle_script == null and own_script != null:
+		setup.battle_script = own_script.new() as WgBattleScript
 	experience_rules(setup)
 	if cap > 0:
 		setup.experience = false
@@ -547,13 +559,15 @@ func _wild_pokemon(found: Dictionary) -> WgPokemon:
 		return found["pokemon"]
 	if maker == null or not found.has("species"):
 		return null
+	var species := StringName(str(found["species"]))
 	var options := {
-		"form": int(found.get("form", 0)), "gender": int(found.get("gender", WgPokemon.Gender.NONE))
+		"form": maker.group_form(species, int(found.get("form", 0))),
+		"gender": int(found.get("gender", WgPokemon.Gender.NONE))
 	}
 	for key: String in ["shiny_rate", "shiny", "nature", "held_item"]:
 		if found.has(key):
 			options[key] = found[key]
-	return maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
+	return maker.make(species, int(found.get("level", 1)), options)
 
 
 ## Sets `setup`'s experience rules (step 3): the `battle` config's flags,
@@ -669,7 +683,9 @@ func return_point() -> Dictionary:
 ## reference. After a battle won or fled, who gained a level evolves. Its
 ## transition is the `battle` config's `transition_variable`'s, if it has
 ## one; the player's picture its own, else `player_picture()`'s; its
-## background the one an event chose (`background`), else the map's.
+## background the one an event chose (`background`), else the map's. A
+## trainer's first Pokémon comes without a ball while the `battle`
+## config's `no_ball_flag` is on, which it clears.
 func play(battle: WgBattle, music := &"") -> StringName:
 	playing = true
 	var result: StringName = await _play(battle, music)
@@ -709,6 +725,9 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 				float(chosen.get("volume", 1.0)),
 				float(chosen.get("pitch", 1.0))
 			)
+	if not battle.setup.trainers.is_empty() and _flag(config().no_ball_flag):
+		battle.setup.foe_without_ball = true
+		story.clear_flag(StringName(config().no_ball_flag))
 	var chosen_transition := config().transition_variable
 	if not chosen_transition.is_empty():
 		battle.setup.transition = int(_value(chosen_transition))
@@ -764,6 +783,7 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		audio.restore()
 	if blacked_out and not point.is_empty():
 		await _send_back(point)
+	_BattleGrowth.finish(battle, party)
 	# After a defeat none is able, healed after: none evolves. Over the
 	# battle, as the reference's: from it to each evolution, then the map.
 	await _evolve(battle)
@@ -862,9 +882,10 @@ func _send_back(point: Dictionary) -> void:
 		events.start_common(common)
 
 
-## Each Pokémon that gained a level in `battle` and is able evolves if it
-## can, as the reference's: after a battle won or fled (feature 29's
-## screen, over the battle's, which closes with the last).
+## Each Pokémon that gained a level in `battle`, or whose count may make it
+## evolve, and is able evolves if it can, as the reference's: after a
+## battle won or fled (feature 29's screen, over the battle's, which
+## closes with the last).
 func _evolve(battle: WgBattle) -> void:
 	if party == null:
 		return

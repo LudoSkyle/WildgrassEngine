@@ -144,26 +144,40 @@ func start_triple_trainer_battle_with_friend(
 ## the player (`WgEventTrainerSight`), the list's next command waiting for
 ## it, then says `phrase` (a line of Studio's files, `"10, 28 …"`, or its
 ## words). `eye_bgm`: a music the game has, or Studio's trainer whose
-## encounter music plays (a number); none, the `audio` config's
-## `trainer_eye`. Another `exclamation_se` than the `exclamation` sound is
-## not played (logged).
+## encounter music plays (a number); either in an array with its volume and
+## pitch (`[name, 80, 110]`, in hundredths); none, the `audio` config's
+## `trainer_eye`. `exclamation_se`: the effect played as it spots the
+## player, a name or such an array; none, the `exclamation` sound.
 func trainer_eye_sequence(phrase: String, options := {}) -> void:
 	var run := _run()
 	if run == null:
 		_unsupported("a trainer walking up in a route's step")
 		return
-	if options.has("exclamation_se"):
-		_unsupported("trainer_eye_sequence's own exclamation sound")
 	var sight := WgEventTrainerSight.new()
-	var eye: Variant = options.get("eye_bgm")
-	if eye is Array and not (eye as Array).is_empty():
-		eye = eye[0]
-	if eye is int:
-		sight.trainer = StringName(_StudioEvents.TRAINER_ID % eye)
-	elif eye != null:
-		sight.music = StringName(str(eye))
+	var eye := _sound_of(options.get("eye_bgm"))
+	if eye[0] is int:
+		sight.trainer = StringName(_StudioEvents.TRAINER_ID % eye[0])
+	elif eye[0] != null:
+		sight.music = StringName(str(eye[0]))
+	sight.music_volume = eye[1]
+	sight.music_pitch = eye[2]
+	var exclamation := _sound_of(options.get("exclamation_se"))
+	if exclamation[0] != null:
+		sight.sound = StringName(str(exclamation[0]))
+	sight.sound_volume = exclamation[1]
+	sight.sound_pitch = exclamation[2]
 	sight.text = _studio_text(phrase)
 	sight.run(run)
+
+
+## A sound as the reference's scripts give one: a name (or a trainer's
+## number), or an array of it, its volume and its pitch in hundredths; as
+## `[name or null, volume, pitch]`, 1 each unless given.
+static func _sound_of(given: Variant) -> Array:
+	var parts: Array = given if given is Array else [given]
+	var volume := float(parts[1]) / 100.0 if parts.size() > 1 else 1.0
+	var pitch := float(parts[2]) / 100.0 if parts.size() > 2 else 1.0
+	return [parts[0] if not parts.is_empty() else null, volume, pitch]
 
 
 ## The reference's `call_battle_wild`, played once the script ends:
@@ -291,14 +305,20 @@ func setup_start_battle(info: BattleInfo) -> void:
 func battle_script_of(number: int) -> WgBattleScript:
 	if number < 0:
 		return null
-	var folder := str(ProjectSettings.get_setting(BATTLE_SCRIPTS_SETTING, BATTLE_SCRIPTS))
-	var path := folder.path_join(BATTLE_SCRIPT_FILE % number)
+	var path := battle_script_path(number)
 	var found := load(path) as GDScript if ResourceLoader.exists(path) else null
 	var made: Variant = found.new() if found != null and found.can_instantiate() else null
 	if not made is WgBattleScript:
 		_unsupported("a battle script the game has not written: %s" % path)
 		return null
 	return made
+
+
+## The file of the game's battle script `number`: `00003.gd` in the
+## `wildgrass/studio/battle_scripts` setting's folder.
+static func battle_script_path(number: int) -> String:
+	var folder := str(ProjectSettings.get_setting(BATTLE_SCRIPTS_SETTING, BATTLE_SCRIPTS))
+	return folder.path_join(BATTLE_SCRIPT_FILE % number)
 
 
 ## The reference's `BattleInfo.add_trainer(info, bank, trainer_id)`:

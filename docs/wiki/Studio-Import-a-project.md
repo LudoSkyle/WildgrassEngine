@@ -34,6 +34,7 @@ Rules:
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
 | Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them; a WAV Godot cannot read written so it can (Microsoft ADPCM decoded, an extensible header holding PCM or float written plain), another left out and said; a file holding another format than its extension says (an MP3 named `.ogg`) written and named with its own, a copy an earlier import left under the old name removed |
 | Emotions | `res://particles/`, `res://graphics/particles/`, `res://audio/effects/particles/` | `WgParticle` |
+| The moves' animations | `res://graphics/animations/`, their sounds in `res://audio/effects/` | `WgBattleAnimation` (`<number>_<name>.tres`) beside its sheet ([Animate moves in battle](Animate-moves-in-battle)) |
 | The dynamic lights' pictures | `res://graphics/particles/dynamic_light/` | PNG, the whole folder ([Light a dark map](Light-a-dark-map)) |
 | Studio's fonts, windowskins, screen pictures | `res://fonts/`, `res://graphics/windowskins/`, `res://graphics/interface/` | TTF, PNG |
 | Configs | `res://config/*.json` | see [What each command writes](#what-each-command-writes) |
@@ -84,7 +85,7 @@ Rules:
 | species, types, moves, abilities, natures, items, zones, encounter tables (`WgEncounterTable`), quests | `Data/Studio/<kind>/`; each text a key (`item.potion.name`) with its words in `data.csv` |
 | moves Studio ships with values none of the main games has | the main games' value instead, while the field still holds Studio's (`addons/wildgrass/studio/studio_main_games.gd`) |
 | ribbons | Studio's own list of ribbons, named by its text files, pictures from `graphics/interface/ribbons/` |
-| trainers (`WgTrainer`) | `Data/Studio/trainers/`: party, bag, AI level, base money, two at a time (`vsType` 2), three at a time (`vsType` 3); name, class, won and lost texts as keys (`trainer.trainer_10.name`, `trainer_class.scout.name`); picture and artworks from `graphics/battlers/`, bar and mugshot from `graphics/battlebacks/vs_bar/`, musics from `audio/bgm/`. Studio's scripts name a trainer by its number: `trainer_<number>`; a trainer whose `dbSymbol` is not that is a problem the import prints |
+| trainers (`WgTrainer`) | `Data/Studio/trainers/`: party, bag, AI level, base money, two at a time (`vsType` 2), three at a time (`vsType` 3); name, class, won and lost texts as keys (`trainer.trainer_10.name`, `trainer_class.scout.name`); picture and artworks from `graphics/battlers/`, bar and mugshot from `graphics/battlebacks/vs_bar/`, musics from `audio/bgm/`; its `battleId`, its battles' script once translated (`00003.gd` in the `wildgrass/studio/battle_scripts` setting's folder; one not there yet is a problem the import prints once). Studio's scripts name a trainer by its number: `trainer_<number>`; a trainer whose `dbSymbol` is not that is a problem the import prints |
 | `res://pokemon/index.json` | the species' index the engine reads |
 | `config/pokemon.json` | highest level, effort limits (when Studio's settings give a highest level) |
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
@@ -92,6 +93,7 @@ Rules:
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
+| `config/battle_animations.json` `moves`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
 
 `import_maps.gd`:
 
@@ -186,6 +188,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
+| `battle` | `no_ball_flag` | `switch_45` (a trainer's first Pokémon comes without a ball, as a follower) |
 | `battle` | `wild_ally_variable`, `wild_second_ally_variable`, `wild_ally_format` | `variable_36`, `variable_38`, `trainer_%d` (Studio's trainers fighting beside the player in the wild) |
 | `nuzlocke` | `on_flag`, `defeat_allowed_flag` | `switch_16` (the Nuzlocke mode on), `switch_46` (a defeat allowed in it) |
 | `pokedex` | `condition` | `switch_100` |
@@ -209,6 +212,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
+| `battle_animations.json` | only the moves its `moves` lacks are added: a move's row you changed is kept |
 | `project.godot` *Input Map* | only the keys an action lacks |
 | a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |
 | a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |

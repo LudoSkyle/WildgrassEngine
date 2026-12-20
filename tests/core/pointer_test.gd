@@ -155,3 +155,28 @@ func test_a_control_wired_at_its_places_gives_the_pointer_s_place() -> void:
 	control.gui_input.emit(pressed)
 	control.gui_input.emit(InputEventKey.new())
 	assert_array(calls).is_equal([["point", Vector2(12, 7)], ["click", Vector2(12, 7)]])
+
+
+func test_a_screen_read_as_a_whole_takes_a_click_anywhere_as_its_confirm_key() -> void:
+	var services := WgServices.new()
+	services.screens = _screens
+	_screens.services = services
+	_screens.register(&"a", _sandbox.scene("s.tscn", RecordingScreen))
+	var screen := _screens.open(&"a") as RecordingScreen
+	var part := Pointer.confirm_anywhere(screen)
+	assert_str(part.name).is_equal("Pointer")
+	assert_int(part.get_index()).is_equal(screen.get_child_count() - 1)
+	assert_array([part.anchor_right, part.anchor_bottom, part.position]).is_equal(
+		[1.0, 1.0, Vector2.ZERO]
+	)
+	part.gui_input.emit(press(MOUSE_BUTTON_RIGHT))
+	assert_array(screen.inputs).is_empty()
+	part.gui_input.emit(press(MOUSE_BUTTON_LEFT))
+	# No `dialogue`: Godot's own confirm, marked as the pointer's.
+	assert_int(screen.inputs.size()).is_equal(1)
+	var given := screen.inputs[0] as InputEventAction
+	assert_array([given.action, given.pressed, given.has_meta(&"pointer")]).is_equal(
+		["ui_accept", true, true]
+	)
+	Pointer.press(screen, "cancel")
+	assert_str((screen.inputs[1] as InputEventAction).action).is_equal("ui_cancel")

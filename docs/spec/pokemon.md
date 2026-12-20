@@ -694,6 +694,16 @@ Tests: `tests/party/grow_test.gd::test_growing_says_it_shows_the_stats_until_con
 Why: the main games show the gains, then the totals; the engine shows both
 in one window, as the reference. Chosen by Ludovic, 2026-12-03.
 
+### PKM-132 A click anywhere closes the stats as confirm does; the right button does not
+
+The window waits for confirm only (PKM-055): a left click anywhere is that
+key, with its sound; the right button and the wheel are nothing.
+
+- **Given** the stats shown, **when** the right button and the wheel are
+  pressed, **then** it stays; clicked, it closes on confirm.
+
+Tests: `tests/party/grow_test.gd::test_a_click_anywhere_closes_the_screen_as_confirm_the_right_button_does_not`
+
 ### PKM-056 The level-up jingle plays, and the message waits for it
 
 - **Given** Pichu growing, **when** its message is written, **then**
@@ -1061,6 +1071,16 @@ Tests: `tests/party/evolution_screen_test.gd::test_without_a_background_it_is_bl
 
 Tests: `tests/party/evolution_screen_test.gd::test_cancel_stops_it_before_the_white_goes_unless_forced`
 
+### PKM-133 The pointer's right button cancels it as the key does
+
+Through "is evolving!" held over the screen, the right button is cancel
+(PKM-077).
+
+- **Given** Nincada evolving, its message held, **when** the right button
+  is pressed at 1.5 s, **then** "Huh? Nincada stopped evolving!".
+
+Tests: `tests/party/evolution_screen_test.gd::test_the_right_button_cancels_it_through_its_message_held_over_it`
+
 ### PKM-097 A trade puts the Pokémon received in the place of the one given
 
 `WgPartyService.trade(index, received)`, as the reference's trade with
@@ -1121,6 +1141,71 @@ move, Toxtricity by its nature.
 Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_as_the_reference_s`
 
 Why: the reference counts a Dark egg for Pancham.
+
+### PKM-128 An evolution that counts in battle holds once its count reached its number
+
+Its battles count for it (critical hits, a move's blows, foes knocked
+out, HP lost to recoil: [battles](battles.md#btl-182-a-pokémon-whose-evolution-counts-critical-hits-counts-them-all-in-one-battle)),
+one count a Pokémon, kept in the save.
+
+- **Given** an evolution by 3 critical hits, **when** it counted 2,
+  **then** it does not evolve; at 3, it does.
+
+Tests: `tests/battle/battle_growth_test.gd::test_a_counting_condition_holds_once_its_count_reached_the_number`,
+`tests/battle/battle_growth_test.gd::test_a_form_without_evolutions_of_its_own_counts_as_form_0_s`
+
+Why: what counts is read from its form's evolutions, else form 0's, the
+`party` config's `evolutions_of` aside: the battle knows no party config.
+With `own` or `zero`, a form may count for an evolution it never takes;
+it never evolves wrongly by it.
+
+### PKM-129 In a Studio project, Studio's checks that count in battle are the engine's, with the reference's numbers
+
+Farfetch'd by 3 critical hits in one battle, Primeape by 20 blows of Rage
+Fist, Bisharp by 3 Bisharp holding a Leader's Crest knocked out, Basculin
+by 294 HP lost to recoil; a thousand steps stays a check.
+
+- **Given** Studio's `elv_kingambit`, **when** it is read, **then** it is
+  3 Bisharp holding a Leader's Crest knocked out.
+
+Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_that_count_in_battle_are_the_engine_s_counting_conditions`
+
+## The Pokérus
+
+### PKM-130 A strain lasts its number modulo 4 plus 1 days; infected or cured, a Pokémon is not infected again
+
+Its strain, 1 to 15, in the high 4 bits of its `pokerus`, the days left in
+the low 4: infected while days are left, cured once none are, its EVs
+doubled either way.
+
+- **Given** a Pokémon infected by strain 7, **when** it is looked at,
+  **then** it has 4 days left; infected or cured, another strain does
+  not take.
+
+Tests: `tests/party/pokerus_test.gd::test_a_strain_lasts_its_number_modulo_4_plus_1_days_never_twice`
+
+### PKM-131 Each day gone by takes a day off the party's infected, 4 at most at once, none while time stands still
+
+The game's own clock's midnights, or the player's calendar's: a game
+loaded days later takes 4 days at most, as the reference's. The boxes'
+Pokémon keep theirs. While the game's time stands still, the days go by
+uncounted; the hour's source changed (the game's own, the player's
+clock), the next day is only noted. The last day counted is kept in the
+save.
+
+- **Given** an infected Pokémon with 4 days left, **when** a day goes
+  by, **then** it has 3; ten days later, it is cured.
+- **Given** the game's time standing still, **when** a day goes by,
+  **then** its days stay.
+
+Tests: `tests/party/pokerus_test.gd::test_each_day_gone_by_takes_a_day_off_the_party_s_infected_4_at_most`,
+`tests/party/pokerus_test.gd::test_no_day_goes_by_while_the_game_s_time_stands_still`,
+`tests/party/pokerus_test.gd::test_the_last_day_counted_is_kept_in_the_save`,
+`tests/party/pokerus_test.gd::test_another_source_of_the_hour_counts_its_days_afresh`
+
+Why: the reference counts its game clock's midnights one at a time, and
+catches up only on a game loaded in real time; the engine catches up
+whichever the clock, 4 days at most.
 
 ## TMs, stones and Rare Candies
 

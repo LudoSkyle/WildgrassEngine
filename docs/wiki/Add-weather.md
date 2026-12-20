@@ -8,7 +8,7 @@ A weather is a `WgWeather` resource, with your game's pictures: the engine ships
 
 - **The weather on** is `Wildgrass.weather.current`, `none` at the start of a game. It is saved with the game, its `power` too. A zone's `weather` puts it on as the player enters the zone, and it stays after ([Name places](Name-places)).
 - **A map's own `weather`** wins over it while that map shows ([Add a map](Add-a-map)).
-- **Drawn only on maps `outside`**, unless the `weather` config's `outside_only` is false. Above the maps and the walkers always on top; never on screens.
+- **Drawn only on maps `outside`**, unless the `weather` config's `outside_only` is false. Above the maps and the walkers always on top; never on screens. A battle starts in the weather drawn where it is fought: none inside while `outside_only` is on.
 - **Each particle lives on its own**, anchored to the map: born at a random place in the view, it falls along its velocity, dies after a random distance and is born again elsewhere. Walking, the rain stays where it falls.
 - **The strength**, `power` from 0 to 9 (9 at the start): (power + 1) tenths of the particles fall.
 - **The tone** darkens or tints the world as it is by day: rain darkens night as much as day ([Set up day and night](Set-up-day-and-night)).
