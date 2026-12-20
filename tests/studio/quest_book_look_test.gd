@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # a bitmap font whose ascent the test knows. Time is stepped by the test.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const FieldMove := preload("res://addons/wildgrass/studio/look/studio_field_move_screen.gd")
 const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
@@ -575,3 +576,46 @@ func test_the_arrow_steps_two_pixels_left_and_back_each_half_second() -> void:
 		xs.append(int((screen.part("Arrow") as Control).position.x))
 		screen._process(1.0 / 16)
 	assert_array(xs).is_equal([3, 2, 2, 1, 1, 1, 2, 2])
+
+
+# Feature 45: the pointer reaches the buttons of the list shown, not the
+# see-through others; a button further down jumps the list there at rest,
+# the next one slides as the key; a click on the first unfolds it.
+func test_the_mouse_reaches_the_list_shown_a_jump_at_rest_a_step_slides() -> void:
+	_start(14)
+	_start(3, false, "s")
+	var screen := _open()
+	_world.screens.advance(1.0)
+	await get_tree().process_frame
+	Mouse.move_onto(screen.rows()[3].get_node("Frame") as Control)
+	assert_str(screen.selected()).is_equal("q3")
+	assert_bool(screen.busy).is_false()
+	assert_array(_titles(screen.rows())).is_equal(["Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9"])
+	assert_array(_ys(screen.rows())).is_equal([41, 69, 97, 125, 153, 181, 209])
+	Mouse.move_onto(screen.rows()[1].get_node("Frame") as Control)
+	assert_str(screen.selected()).is_equal("q4")
+	assert_bool(screen.busy).is_true()
+	Mouse.move_onto(screen.rows()[3].get_node("Frame") as Control)
+	assert_str(screen.selected()).is_equal("q4")
+	Mouse.press_on(screen.rows()[0].get_node("Frame") as Control)
+	assert_bool(screen.unfolded).is_false()
+	_pass(screen, 1.0)
+	Mouse.press_on(screen.rows()[0].get_node("Frame") as Control)
+	assert_bool(screen.unfolded).is_true()
+	_pass(screen, 1.0)
+	_press("ui_cancel")
+	_pass(screen, 1.0)
+	# The step left the last button faded out: the jump shows it again.
+	Mouse.move_onto(screen.rows()[2].get_node("Frame") as Control)
+	assert_str(screen.selected()).is_equal("q6")
+	assert_array(_titles(screen.rows())).is_equal(["Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12"])
+	assert_float(screen.rows()[6].modulate.a).is_equal(1.0)
+	Mouse.press_on(screen.part("Right") as Control)
+	assert_str(screen.category).is_equal("secondary")
+	Mouse.press_on(screen.part("Left") as Control)
+	assert_str(screen.category).is_equal("secondary")
+	_pass(screen, 2.0)
+	Mouse.move_onto(screen.rows()[2].get_node("Frame") as Control)
+	assert_str(screen.selected()).is_equal("s2")
+	Mouse.press_on(screen.part("Left") as Control)
+	assert_str(screen.category).is_equal("primary")

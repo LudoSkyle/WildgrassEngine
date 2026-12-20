@@ -111,6 +111,8 @@ The screen `quests` (a `WgQuestBookScreen`) shows the player's quests in four ca
 | view key (`view_action`, Tab) | — | turns the part shown: description, earnings, goals |
 | cancel | closes, with the `cancel` sound | folds |
 
+With the mouse, folded, the pointer over a quest chooses it and a click unfolds it; a click on a category's arrow shows that category. The wheel is up and down, the right button cancel. Studio's look jumps its list to a quest further than the next at once, without sliding.
+
 No other key makes a sound. The first goal still to do shows under every part; a goal done is marked `✓`.
 
 Each goal says its line: its own `text` if it has one (a text or a key), else its kind's, `wg.quests.goal.<kind>`, with `{name}`, `{amount}` and `{found}`. A `speak_to` or `beat_npc` goal says its `name` (the character's), else its target. For a kind of your own, give the key `wg.quests.goal.<your kind>` in your translations.
