@@ -15,8 +15,13 @@
 ## (with `species` and `item`), `recoil`: its `evolution_count` reached
 ## the number, as its battles counted it (`battle_growth.gd`); `steps`:
 ## likewise, as the line of followers counted the traveller's steps
-## (`WgFollowersService.step()`). Another type asks the `evolution_check`
-## hook; unanswered, it is false, logged once.
+## (`WgFollowersService.step()`); `moon` (a phase of the moon,
+## `WgMoon.phase()` of
+## `Wildgrass.daytime.moon_day()`, or a list of them); `items` (with
+## `item`): the party's bag holds that many, used up as it evolves;
+## `tile` (with `data`): the traveller stands on a cell whose tile data
+## `data` is that value. Another type asks the `evolution_check` hook;
+## unanswered, it is false, logged once.
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -38,6 +43,7 @@ var daytime: WgDaytimeService
 var weather: WgWeatherService
 var maps: WgMapsService
 var story: WgStoryService
+var tiles: WgTilesService
 
 var _warned: Dictionary[String, bool] = {}
 var _checks: Object
@@ -152,6 +158,19 @@ func _holds(
 			var each_moment := func(moment: Variant) -> bool:
 				return daytime.moment() == StringName(str(moment))
 			return daytime != null and moments.any(each_moment)
+		&"moon":
+			var phases: Array = value if value is Array else [value]
+			var each_phase := func(phase: Variant) -> bool:
+				return WgMoon.phase(daytime.moon_day()) == StringName(str(phase))
+			return daytime != null and phases.any(each_phase)
+		&"items":
+			return (
+				party != null
+				and party.bag != null
+				and party.bag.has(StringName(str(condition.get("item", ""))), int(value))
+			)
+		&"tile":
+			return _stands_on(StringName(str(condition.get("data", ""))), value)
 		&"maps":
 			return _on_map(value)
 		&"flag":
@@ -194,6 +213,18 @@ func _on_map(listed: Variant) -> bool:
 		if not named.is_empty() and named == here:
 			return true
 	return false
+
+
+## True if the traveller stands on a cell whose tile data `data_name` is
+## `value`.
+func _stands_on(data_name: StringName, value: Variant) -> bool:
+	var walker: WgWalker = (
+		maps.traveller as WgWalker if maps != null and is_instance_valid(maps.traveller) else null
+	)
+	if tiles == null or walker == null:
+		return false
+	var found: Variant = tiles.data(walker.cell, data_name)
+	return found != null and str(found) == str(value)
 
 
 ## The party config's `evolution_checks` script, made once.

@@ -4,10 +4,9 @@
 ## config's `evolution_checks` names this script for a Studio project.
 ##
 ## Those counting in battle (Farfetch'd, Primeape, Bisharp, Basculin) or a
-## thousand steps (Pawmo, Bramblin, Rellor) are read as the engine's
-## counting conditions (`studio_species.gd`). Gimmighoul's coins and
-## Ursaring's full moon need what the engine has not yet: false, the party
-## logging it once.
+## thousand steps (Pawmo, Bramblin, Rellor), Gimmighoul's coins and
+## Ursaring's full moon are read as the engine's conditions
+## (`studio_species.gd`).
 extends RefCounted
 
 

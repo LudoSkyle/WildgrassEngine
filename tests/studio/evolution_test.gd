@@ -95,7 +95,8 @@ func test_studio_s_conditions_are_named_as_the_engine_s() -> void:
 		["func", "elv_nymphali"]: {"type": &"check", "value": "elv_nymphali"},
 		["gemme", "venusaurite"]: {"type": &"mega", "value": "venusaurite"},
 		["tradeWith", "shelmet"]: {"type": &"trade_with", "value": "shelmet"},
-		["env", 3.0]: {"type": &"env", "value": 3.0},
+		["env", 389.0]: {"type": &"tile", "data": &"system_tag", "value": "grass"},
+		["env", 3.0]: {"type": &"tile", "data": &"system_tag", "value": "3"},
 	}
 	for row: Array in rows:
 		(
@@ -116,24 +117,30 @@ func test_studio_s_conditions_are_named_as_the_engine_s() -> void:
 	)
 
 
-func test_studio_s_checks_that_count_in_battle_or_by_steps_are_the_engine_s_counting_conditions(
-) -> void:
+func test_studio_s_checks_the_engine_s_conditions_state_are_read_as_them() -> void:
+	var night_full_moon := [
+		{"type": &"moment", "value": "night"}, {"type": &"moon", "value": "full_moon"}
+	]
 	var rows := {
-		"elv_sirfetchd": {"type": &"critical_hits", "value": 3},
-		"elv_annihilape": {"type": &"move_hits", "value": 20, "move": &"rage_fist"},
+		"elv_sirfetchd": [{"type": &"critical_hits", "value": 3}],
+		"elv_annihilape": [{"type": &"move_hits", "value": 20, "move": &"rage_fist"}],
 		"elv_kingambit":
-		{"type": &"knocked_out", "value": 3, "species": &"bisharp", "item": &"leader_s_crest"},
-		"elv_basculin": {"type": &"recoil", "value": 294},
-		"elv_1000steps": {"type": &"steps", "value": 1000},
+		[{"type": &"knocked_out", "value": 3, "species": &"bisharp", "item": &"leader_s_crest"}],
+		"elv_basculin": [{"type": &"recoil", "value": 294}],
+		"elv_1000steps": [{"type": &"steps", "value": 1000}],
+		"elv_gimmighoul": [{"type": &"items", "value": 999, "item": &"gimmighoul_coin"}],
+		"elv_ursaring": night_full_moon,
+		"elv_ursaluna": night_full_moon,
+		"elv_kicklee": [{"type": &"check", "value": "elv_kicklee"}],
 	}
 	for check: String in rows:
 		(
-			assert_dict(StudioSpecies.evolution_condition("func", check))
+			assert_array(StudioSpecies.evolution_conditions("func", check))
 			. override_failure_message(check)
 			. is_equal(rows[check])
 		)
-	assert_dict(StudioSpecies.evolution_condition("func", "elv_kicklee")).is_equal(
-		{"type": &"check", "value": "elv_kicklee"}
+	assert_array(StudioSpecies.evolution_conditions("minLevel", 20.0)).is_equal(
+		[{"type": &"min_level", "value": 20}]
 	)
 
 
