@@ -63,8 +63,8 @@ const FLAGS: Array[StringName] = [
 @export var critical_rate := 1
 ## Whom it aims: `user`, `adjacent_pokemon`, `adjacent_foe`,
 ## `adjacent_all_foe`, `adjacent_all_pokemon`, `adjacent_ally`,
-## `user_or_adjacent_ally`, `all_ally`, `all_foe`, `all_pokemon`,
-## `any_other_pokemon`, `random_foe`.
+## `user_or_adjacent_ally`, `all_ally`, `all_ally_but_user`, `all_foe`,
+## `all_pokemon`, `any_other_pokemon`, `random_foe`.
 @export var target: StringName = &"adjacent_pokemon"
 ## Among `FLAGS`.
 @export var flags: Array[StringName] = []

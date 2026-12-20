@@ -61,7 +61,7 @@ The folder is the project setting *wildgrass/paths/moves*.
 | `appeal`, `jam` | its contest appeal and jamming | `0` |
 | `combo_moves`, `contest_effects` | move ids, effect ids: kept for your game, no contest runs yet | `[]` |
 
-`target`: `user`, `adjacent_pokemon`, `adjacent_foe`, `adjacent_all_foe`, `adjacent_all_pokemon`, `adjacent_ally`, `user_or_adjacent_ally`, `all_ally`, `all_foe`, `all_pokemon`, `any_other_pokemon`, `random_foe`.
+`target`: `user`, `adjacent_pokemon`, `adjacent_foe`, `adjacent_all_foe`, `adjacent_all_pokemon`, `adjacent_ally`, `user_or_adjacent_ally`, `all_ally`, `all_ally_but_user` (each ally, never its user: Coaching), `all_foe`, `all_pokemon`, `any_other_pokemon`, `random_foe`.
 
 ## The flags
 
@@ -74,7 +74,7 @@ The folder is the project setting *wildgrass/paths/moves*.
 | `snatchable` | can be snatched |
 | `mirrorable` | can be copied back |
 | `reflectable` | can be sent back |
-| `punch`, `bite`, `pulse`, `slicing`, `sound`, `wind`, `dance`, `powder`, `ballistic`, `mental` | its kind, which some abilities and items read |
+| `punch`, `bite`, `pulse`, `slicing`, `sound`, `wind`, `dance`, `powder`, `ballistic`, `mental` | its kind, which some abilities and items read; a `powder` move doesn't affect another Grass type at all |
 | `heal` | heals |
 | `gravity` | unusable under gravity |
 | `thaws` | usable frozen, and thaws its user; its blow thaws a frozen target, as a Fire move's |

@@ -3,14 +3,14 @@
 ## `recoil_factor`), at least 1; none after a blow a doll took, as the
 ## reference's (`RECOIL_FROM_A_DOLL` of the formulas). One of `HALF_MAX_HP`
 ## (Mind Blown) costs its user half its max HP, rounded up, whether it hits
-## or not, and fails with a Pokémon of Damp on the field, as the main games.
+## or not, and fails with a Pokémon of Damp on the field, as the main games:
+## the first one's banner, then "But it failed!", as the reference's.
 ## Striking twice (Parental Bond), its user loses it once, for both blows,
 ## after the second; the second not coming, after the move.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
-const _Explosion := preload("res://addons/wildgrass/battle/procedures/explosion.gd")
 ## The moves whose user loses half its max HP, hit or missed.
 const HALF_MAX_HP: Array[StringName] = [&"mind_blown"]
 
@@ -20,18 +20,28 @@ var _kept := 0
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if (
-		move.id in HALF_MAX_HP
-		and _Explosion._damp(battle)
-		and not _BattleAbilities.breaks_the_mold(battle, user)
-	):
-		battle.say("wg.battle.failed")
-		return false
+	if move.id in HALF_MAX_HP and not _BattleAbilities.breaks_the_mold(battle, user):
+		var damp := _damp_holder(battle)
+		if damp != null:
+			var banner := WgBattleEvent.of(&"ability", damp)
+			banner.what = &"damp"
+			battle.events.append(banner)
+			battle.say("wg.battle.failed")
+			return false
 	var used := super(battle, user, move, targets)
 	if _kept > 0:
 		_recoil(battle, user, move, _kept)
 		_kept = 0
 	return used
+
+
+## The first Pokémon of Damp on the field (the player's side first, by
+## place), as the reference's; null if none.
+static func _damp_holder(battle: WgBattle) -> WgBattler:
+	for battler in battle.fighting():
+		if battler.ability == &"damp":
+			return battler
+	return null
 
 
 func deal_damage(

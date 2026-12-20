@@ -59,6 +59,10 @@ var strikes_many := false
 ## (Parental Bond's two); 0 and 1 between moves.
 var struck := 0
 var strikes := 1
+## True if its move strikes more than one target it reached, set as it
+## proceeds: a critical hit's words then name the target (`hurt_by_move()`
+## of `battle_formulas.gd`), as the reference's.
+var reached_several := false
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
@@ -81,6 +85,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	told.append_array(reached)
 	for effect in _BattleField.each_effects(battle, told, false):
 		effect.on_post_accuracy_check(battle, user, reached, move)
+	reached_several = reached.size() > 1
 	var bond := _bond(battle, user)
 	strikes = bond.blows_of(move, targets, strikes_many) if bond != null else 1
 	for count in strikes:
@@ -251,10 +256,14 @@ func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -
 	return &"accuracy"
 
 
-## True if `move` cannot touch `target`: one of its types does nothing to
-## it (not a status move, nor on its user); or a status move of a
-## Prankster on a Dark type of the other side (step 6e).
+## True if `move` cannot touch `target`: a powder move on another, of the
+## Grass type, as the reference's (the whole move: Cotton Spore lowers
+## nothing); one of its types does nothing to it (not a status move, nor
+## on its user); or a status move of a Prankster on a Dark type of the
+## other side (step 6e).
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	if move.has_flag(&"powder") and target.has_type(&"grass") and target != user:
+		return true
 	if move.category == WgMove.Category.STATUS:
 		return (
 			user.ability == &"prankster" and target.side != user.side and target.has_type(&"dark")

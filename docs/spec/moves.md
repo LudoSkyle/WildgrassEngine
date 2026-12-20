@@ -2117,6 +2117,21 @@ already, "But it failed!".
 
 Tests: `tests/battle/side_guards_test.gd::test_mist_keeps_its_side_s_stats_from_falling`
 
+
+### MOV-344 Mist keeps a drop with no launcher off: Sticky Web
+
+As the reference: a drop on its side with no Pokémon lowering it (Sticky
+Web, Gooey) is kept off, "… is protected by the mist!".
+
+- **Given** Mist and Sticky Web on its side, **when** a Pokémon comes in,
+  **then** "… was caught in a sticky web!", then "… is protected by the
+  mist!", its Speed unchanged.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_mist_keeps_sticky_web_s_drop_off`
+
+Why: The reference's kept: Bulbapedia's and Poképédia's Mist and Sticky
+Web say nothing of it.
+
 ### MOV-315 Crafty Shield keeps status moves off its side for the turn
 
 Crafty Shield guards its user and its allies till the end of the turn,
@@ -2664,6 +2679,33 @@ Tests: `tests/battle/procedure_damage_test.gd::test_a_fang_burns_or_makes_flinch
   hit!".
 
 Tests: `tests/battle/procedure_damage_test.gd::test_a_full_crit_move_always_lands_a_critical_hit`
+
+
+### MOV-341 A critical hit on several names its target
+
+As the reference: a critical hit of a move striking more than one target
+it reached says "A critical hit on {pokemon}!" (19:384, on the wild:
+385, on the opposing: 386) for each; striking one (one aimed, or the
+others missed or immune), "A critical hit!" (18:84).
+
+- **Given** Rock Slide on two foes, **when** both blows are critical,
+  **then** "A critical hit on the wild …!" for each.
+- **Given** Earthquake on two foes, one a Flying type, **when** its blow
+  is critical, **then** "A critical hit!".
+
+Tests: `tests/battle/move_mechanics_test.gd::test_a_critical_hit_on_several_names_each_target`,
+`tests/battle/move_mechanics_test.gd::test_a_critical_hit_on_one_reached_says_it_alone`
+
+### MOV-342 A move on every ally but its user reaches its partners only
+
+The `all_ally_but_user` kind, as the reference's: each ally on the field,
+never its user, none asked; alone, none (Coaching).
+
+- **Given** a move raising the Attack of every ally but its user, in a
+  double, **when** it is used, **then** its partner's Attack rises, its
+  user's not.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_a_move_on_every_ally_but_its_user_reaches_its_partners_only`
 
 ### MOV-016 Sacred Sword leaves out the target's raised defense and evasion
 
@@ -3215,6 +3257,19 @@ Tests: `tests/battle/procedure_substitute_test.gd::test_substitute_trades_a_quar
 `tests/battle/procedure_substitute_test.gd::test_substitute_fails_below_4_max_hp`,
 `tests/battle/procedure_substitute_test.gd::test_the_holder_s_own_move_shows_it_then_the_doll_and_leaving_ends_the_doll`
 
+
+### MOV-338 A blow on a doll is capped at the doll's HP, not its holder's
+
+As the reference's damage: a move meeting a doll (the substitute's test)
+deals at most the doll's HP; past it (Infiltrator, a sound move), at most
+its holder's.
+
+- **Given** a foe at 3 HP behind a doll of 25, **when** a strong Tackle
+  hits it, **then** its damage is more than 3 and at most 25; from an
+  Infiltrator, 3.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_a_blow_on_a_doll_is_capped_at_the_doll_s_hp_not_its_holder_s`
+
 ### MOV-088 Leech Seed seeds its target, but not a Grass type, one seeded already, or one behind a doll
 
 "{pokemon} was seeded!". It doesn't affect a Grass type, a Pokémon
@@ -3485,6 +3540,17 @@ Tests: `tests/battle/yawn_test.gd::test_it_fails_to_affect_a_target_with_a_statu
 `tests/battle/yawn_test.gd::test_insomnia_vital_spirit_or_leaf_guard_in_the_sun_it_fails_to_affect`,
 `tests/battle/yawn_test.gd::test_leaf_guard_out_of_the_sun_grows_drowsy`
 
+
+### MOV-340 Yawn fails to affect Minior in its Meteor form
+
+As the reference: Minior in form 0, "But it failed to affect {pokemon}!"
+(59:2048), at once; in a core form, it grows drowsy.
+
+- **Given** a wild Minior in its Meteor form, **when** Yawn is used on
+  it, **then** "But it failed to affect the wild …!", not drowsy.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_yawn_fails_to_affect_minior_in_its_meteor_form`
+
 ### MOV-144 Yawn fails on a target with Sweet Veil, its own or an ally's
 
 The Sweet Veil's banner, then "But it failed!".
@@ -3537,6 +3603,28 @@ Not a fainted Pokémon; no one to cure: "But it had no effect!".
 
 Tests: `tests/battle/procedure_sides_test.gd::test_heal_bell_cures_the_whole_party_on_the_field_or_not_each_said`,
 `tests/battle/procedure_sides_test.gd::test_heal_bell_cures_the_foe_s_party_for_the_foe`
+
+
+### MOV-343 Heal Bell leaves a Soundproof Pokémon on the field uncured, never its user
+
+Heal Bell, a sound move, doesn't reach a partner of Soundproof: its
+banner, "It doesn't affect {pokemon}...", and it keeps its status; the
+bench and its user (Soundproof or not) are cured. Aromatherapy, not a
+sound move, cures it.
+
+- **Given** its user burnt, a Soundproof partner poisoned and a benched
+  one asleep, **when** Heal Bell is used, **then** the banner, "It
+  doesn't affect …", the burn cured and the benched one awake, the
+  partner still poisoned.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_heal_bell_leaves_a_soundproof_partner_on_the_field_uncured`,
+`tests/battle/move_mechanics_test.gd::test_heal_bell_cures_its_soundproof_user_and_aromatherapy_a_soundproof_partner`
+
+Why: As the main games, not the reference: Bulbapedia's and Pokémon
+Wiki's Heal Bell leave a Soundproof Pokémon on the field uncured (the
+reference says so, then cures it all the same); its user always cured, as
+Bulbapedia's (from Gen VIII) and Poképédia's; Soundproof keeps off sound
+moves only, as both list them.
 
 ### MOV-051 Refresh cures its user's poison, burn or paralysis only
 
@@ -5445,16 +5533,19 @@ Poképédia and the Pokémon fandom wiki saying so, none saying otherwise).
 
 `HALF_MAX_HP` of `recoil.gd`: its user loses half its max HP, rounded up,
 with no words, once it hits, misses or is kept off (not with no target
-left); not a Magic Guard. A Pokémon of Damp on the field: "But it
-failed!", as Explosion. Double-Edge keeps its recoil, a third of its
+left); not a Magic Guard. A Pokémon of Damp on the field: the first
+one's banner (the player's side first, by place), then "But it failed!",
+as the reference's. Double-Edge keeps its recoil, a third of its
 damage.
 
 - **Given** Mind Blown, **when** it hits, **then** its user loses half its
   max HP, rounded up, no recoil's words; kept off by Protect, the same.
-- **Given** a foe of Damp, **when** Mind Blown is used, **then** "But it
-  failed!", no HP lost; from a Magic Guard, none lost either.
+- **Given** a foe of Damp, **when** Mind Blown is used, **then** its
+  banner, "But it failed!", no HP lost; from a Magic Guard, none lost
+  either; from a Mold Breaker, it goes off.
 
 Tests: `tests/battle/main_games_moves_test.gd::test_mind_blown_costs_half_its_user_s_max_hp_hit_or_kept_off`,
+`tests/battle/move_mechanics_test.gd::test_mind_blown_fails_on_damp_after_its_holder_s_banner`,
 `tests/battle/main_games_moves_test.gd::test_a_recoil_move_but_mind_blown_still_costs_a_part_of_its_damage`
 
 Why: Better than the reference: it costs Mind Blown's user a quarter of
@@ -5528,6 +5619,19 @@ Why: Better than the reference: its Overcoat and Safety Goggles keep off a
 weather's damage, Effect Spore and Rage Powder only; the main games, every powder move
 (at least two of Bulbapedia, Poképédia and the Pokémon fandom wiki saying
 so, none saying otherwise).
+
+
+### MOV-339 A powder move doesn't affect another Grass type at all
+
+As the reference: the whole move, not only its status, "It doesn't affect
+…" (19:210), on another of the Grass type (`is_immune()` of
+`move_procedure.gd`): Cotton Spore lowers nothing.
+
+- **Given** Cotton Spore on a Grass type, **when** it is used, **then**
+  "It doesn't affect the wild …", its Speed unchanged; on a Water type,
+  -2.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_a_powder_move_doesn_t_affect_a_grass_type_at_all`
 
 ### MOV-121 Howl raises its allies' Attack too, not a Soundproof's
 

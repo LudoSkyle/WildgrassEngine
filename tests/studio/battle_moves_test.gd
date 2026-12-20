@@ -135,7 +135,7 @@ func test_studio_s_statuses_and_stages_work_in_a_battle() -> void:
 func test_studio_s_flags_work_in_a_battle() -> void:
 	_install()
 	var battle := _battle([&"stun_spore"], &"leafmon")
-	assert_array(_turn(battle)).contains(["wg.battle.unaffected.wild"])
+	assert_array(_turn(battle)).contains(["wg.battle.no_effect.wild"])
 	battle = _battle([&"sacred_fire"])
 	battle.config.thaw_chance = 0
 	BattleStatuses.give_status(battle, battle.sides[0][0], &"freeze")

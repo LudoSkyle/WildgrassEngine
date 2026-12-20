@@ -80,7 +80,7 @@ func test_mold_breaker_and_its_kind_break_the_mold_on_entering() -> void:
 	for breaker: StringName in [&"mold_breaker", &"teravolt", &"turboblaze"]:
 		var battle := _world.battle([_mon()], [_mon(&"flamon", {"ability": breaker})], 1, &"wild")
 		var told := _told(battle.start())
-		assert_array(told.slice(2)).is_equal(["ability flamon", "wg.battle.mold_breaker.wild"])
+		assert_array(told.slice(2)).is_equal(["ability flamon", "wg.battle.%s.wild" % breaker])
 		var own: WgBattler = battle.sides[0][0]
 		var effect := _ability(battle, battle.sides[1][0])
 		assert_array(_told_by(battle, effect.on_switch_event.bind(battle, own, own))).is_empty()

@@ -49,7 +49,8 @@ Tests: `tests/battle/abilities_items_test.gd::test_rain_strengthens_water_and_we
 
 ### WTR-003 A sandstorm or hail rages at the end of the turn, then hurts each Pokémon it can a sixteenth of its max HP, each said
 
-At least 1; a Pokémon it knocks out can end the battle.
+At least 1; a Pokémon it knocks out can end the battle. By place, the
+player's side first, as the reference's.
 
 - **Given** a sandstorm, **when** the turn ends, **then** "The sandstorm
   is raging.", then "… is buffeted by the sandstorm!" and its HP for each
@@ -59,9 +60,12 @@ At least 1; a Pokémon it knocks out can end the battle.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_rages_then_hurts_each_it_can_a_16th_with_its_words`,
 `tests/battle/weather_at_work_test.gd::test_a_sandstorm_hurts_at_least_1_and_can_end_the_battle`,
-`tests/battle/weather_at_work_test.gd::test_hail_spares_ice_types_and_its_abilities_but_not_rock`
+`tests/battle/weather_at_work_test.gd::test_hail_spares_ice_types_and_its_abilities_but_not_rock`,
+`tests/battle/move_mechanics_test.gd::test_a_sandstorm_hurts_by_place_the_player_s_side_first`
 
-Why: the reference has the "buffeted" lines and never says them.
+Why: the reference has the "buffeted" lines and never says them. Its order
+by place is kept: Bulbapedia's and Poképédia's pages on the weather give
+no order for these blows.
 
 ### WTR-004 A sandstorm spares Rock, Ground and Steel types, five abilities, the Safety Goggles and a Pokémon out of reach
 
