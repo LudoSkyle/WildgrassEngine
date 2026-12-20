@@ -7,6 +7,8 @@ const World := preload("res://tests/support/walking_world.gd")
 const Controls := preload("res://tests/controls/controls_test.gd")
 
 const ACTIONS: Array[String] = ["test_go", "test_back"]
+## A row shown only by the test that makes its action.
+const MORE := "test_more"
 
 var _world: World
 
@@ -31,6 +33,7 @@ func before_test() -> void:
 				[
 					{"action": "test_go", "name": "Go", "description": "Goes."},
 					{"action": "test_back", "name": "Back", "description": "Goes back."},
+					{"action": MORE, "name": "More", "description": "More."},
 				],
 				"needed": ["test_go"],
 			}
@@ -40,7 +43,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	for action in ACTIONS:
+	for action: String in ACTIONS + [MORE]:
 		if InputMap.has_action(action):
 			InputMap.erase_action(action)
 	_world.root.free()
@@ -165,6 +168,24 @@ func test_a_key_another_row_has_asks_no_keeps_it_yes_moves_it() -> void:
 	assert_array(_rows(screen)[0]).is_equal(["Go", "X", "", "", "", "A"])
 	assert_array(_rows(screen)[1]).is_equal(["Back", "Backspace", "", "", "", ""])
 	assert_bool(InputMap.event_is_action(Controls.key(KEY_X), "test_back", true)).is_false()
+
+
+func test_a_key_two_rows_have_asks_once_naming_both_and_leaves_both() -> void:
+	InputMap.add_action(MORE)
+	InputMap.action_add_event(MORE, Controls.key(KEY_X))
+	var screen := _open()
+	_press("ui_accept")
+	_send(Controls.key(KEY_X))
+	_write()
+	assert_str(_world.dialogue.box.shown_text()).is_equal(
+		"This key is already assigned to 'Back, More'. Use it anyway?"
+	)
+	_answer()
+	await get_tree().process_frame
+	assert_array(_rows(screen)[0]).is_equal(["Go", "X", "", "", "", "A"])
+	assert_array(_rows(screen)[1]).is_equal(["Back", "Backspace", "", "", "", ""])
+	assert_array(_rows(screen)[2]).is_equal(["More", "", "", "", "", ""])
+	assert_bool(InputMap.event_is_action(Controls.key(KEY_X), MORE, true)).is_false()
 
 
 func test_a_key_a_needed_action_would_lose_its_last_of_is_refused() -> void:
