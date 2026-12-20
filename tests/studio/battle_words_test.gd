@@ -622,7 +622,7 @@ func test_a_trainer_walks_up_with_its_sounds_volume_and_pitch_in_hundredths() ->
 		[]
 	)
 	assert_array(_world.fake_audio.played).contains_exactly(
-		["effect pop 1.0 1.0", "over trainer_eye eye_13"]
+		["effect pop", "over trainer_eye eye_13"]
 	)
 
 
