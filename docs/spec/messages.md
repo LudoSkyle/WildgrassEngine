@@ -141,6 +141,25 @@ box costs a fraction of making one.
 
 Tests: `tests/dialogue/message_test.gd::test_a_click_on_the_box_confirms`
 
+### MSG-088 The pointer's keys never walk a message away nor end it; held, they go to the screen beneath if it takes them
+
+The right button and the wheel come as keys (feature 45), marked as the
+pointer's: a message left by walking away (`walk_away`) reads them as no
+direction. A message held lets them through as it lets keys through,
+only to a screen beneath that takes the pointer's keys.
+
+- **Given** a sign said with `walk_away`, **when** the wheel turns and the
+  right button is pressed, **then** the message stays.
+- **Given** a message held over nothing, **when** the wheel turns, **then**
+  no screen takes it; held over the pause menu, **then** the menu's
+  cursor moves.
+
+Tests: `tests/dialogue/message_pointer_test.gd::test_the_wheel_never_walks_away_from_a_message_nor_the_right_button_ends_it`,
+`tests/dialogue/message_pointer_test.gd::test_held_the_pointer_s_keys_go_to_the_screen_beneath_if_it_takes_them`
+
+Why: a wheel notch is up or down, a direction for walking away; the
+reference reads no wheel on a message.
+
 ### MSG-011 A screen opened over the box between two messages: the next message comes on top
 
 - **Given** a screen opened in the frame a message ended, **when** the
@@ -596,6 +615,31 @@ The choices take no keyboard focus.
 Tests: `tests/dialogue/question_test.gd::test_only_the_actions_of_the_config_move_the_selection`,
 `tests/dialogue/question_test.gd::test_the_mouse_takes_a_choice`
 
+### MSG-086 Hover selects a choice; the wheel goes round them; the right button is the cancel answer
+
+Only a move of the pointer selects, while choosing; the choice's click
+stays its own (MSG-049), one answer. The wheel and the right button come
+from anywhere, as the up, down and cancel keys.
+
+- **Given** three choices, **when** the pointer moves onto the third,
+  **then** it is selected, with the cursor sound; moved again on it,
+  nothing more; a click on the second answers 1.
+- **Given** three choices, cancel 2, **when** the wheel turns up, **then**
+  the third is selected; down twice, the second; the right button answers
+  2.
+- **Given** no cancel answer, **when** the right button is pressed,
+  **then** still choosing.
+- **Given** the question still written, **when** the pointer moves onto a
+  choice, **then** nothing is selected.
+
+Tests: `tests/dialogue/message_pointer_test.gd::test_hover_selects_the_choice_under_it_a_click_answers_it_once`,
+`tests/dialogue/message_pointer_test.gd::test_the_wheel_goes_round_the_choices_the_right_button_is_the_cancel_answer`,
+`tests/dialogue/message_pointer_test.gd::test_with_no_cancel_answer_the_right_button_answers_nothing`,
+`tests/dialogue/message_pointer_test.gd::test_hover_while_writing_selects_nothing`
+
+Why: the reference's window of choices: hover and the wheel move its
+cursor, a right click cancels a question that may be cancelled.
+
 ### MSG-050 A long list shows `max_choices` at most, scrolls with the selection, and never leaves the screen
 
 - **Given** five choices and `max_choices` 3, **when** down is pressed
@@ -705,6 +749,19 @@ Tests: `tests/dialogue/message_extras_test.gd::test_a_number_by_digit_cancelled_
 
 Why: the reference's number input puts its starting number back on
 cancel; an event's number keeps that.
+
+### MSG-087 The wheel changes a number; a click on the box or the number gives it; the right button cancels it
+
+- **Given** a number from 1 to 9, **when** the wheel turns up twice and the
+  frame is clicked, **then** 3 is given, with the confirm sound.
+- **Given** a number asked, **when** the number is clicked, **then** 1 is
+  given; asked again, the right button gives null.
+
+Tests: `tests/dialogue/message_pointer_test.gd::test_the_wheel_changes_a_number_a_click_on_the_box_gives_it`,
+`tests/dialogue/message_pointer_test.gd::test_a_click_on_the_number_gives_it_the_right_button_cancels_it`
+
+Why: the reference confirms its number at a click inside the window; the
+wheel and the right button are the owner's rule, the same everywhere.
 
 ### MSG-060 A range going below 0 is entered whole, not a digit at a time
 

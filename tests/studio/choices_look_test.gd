@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _studio: StudioProject.Studio
@@ -110,3 +111,21 @@ func test_up_or_down_held_on_the_box_s_choices_goes_again_every_rest() -> void:
 		assert_array(moved).is_equal(range(1, step + 1))
 	assert_array(quiet).is_equal([false, true, false, false])
 	_press("ui_cancel")
+
+
+# The pointer reaches Studio's choices through the words written over them
+# (feature 45): hover selects, a click answers.
+func test_the_mouse_reaches_studio_s_choices_through_their_words() -> void:
+	var answer: Array = [null]
+	_ask_studio(["One", "Two", "Three"], answer)
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.set_process(false)
+	box.advance(10.0)
+	await get_tree().process_frame
+	var buttons := box.get_node("Choices").find_children("*", "Button", true, false)
+	var words := (buttons[2] as Button).get_child(0) as Label
+	Mouse.move_onto(words)
+	assert_bool((buttons[2] as Button).button_pressed).is_true()
+	Mouse.press_on(words)
+	assert_that(answer[0]).is_equal(2)

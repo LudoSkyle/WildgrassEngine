@@ -386,6 +386,8 @@ func handle_pointer_key(event: InputEvent, actions: Dictionary) -> bool:
 	var pressed := InputEventAction.new()
 	pressed.action = str(actions.get(key, ""))
 	pressed.pressed = true
+	# Marked: a screen may tell it from the key's own press.
+	pressed.set_meta(&"pointer", true)
 	handle_input(pressed)
 	return true
 

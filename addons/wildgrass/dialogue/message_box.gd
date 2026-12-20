@@ -8,6 +8,7 @@ enum State { IDLE, WRITING, WAITING_KEY, PAGE_WRITTEN, SCROLLING, WRITTEN, HELD,
 
 const _Dress := preload("res://addons/wildgrass/dialogue/message_dress.gd")
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
+const _MessagePointer := preload("res://addons/wildgrass/dialogue/message_pointer.gd")
 const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 const _Pictures := preload("res://addons/wildgrass/dialogue/message_pictures.gd")
 
@@ -201,7 +202,7 @@ func _ready() -> void:
 		push_error("%s: a message box needs a frame and a RichTextLabel" % name)
 		return
 	_frame_height = _frame.size.y
-	_frame.gui_input.connect(_on_frame_input)
+	_MessagePointer.listen(self, _frame, _number)
 	_text_variation = _text.theme_type_variation
 	_text.bbcode_enabled = true
 	_text.scroll_active = false
@@ -406,7 +407,11 @@ func _on_input(event: InputEvent) -> bool:
 		if not confirm():
 			take_quietly()
 		return true
-	if _options.get("walk_away", false) and state != State.IDLE:
+	if (
+		_options.get("walk_away", false)
+		and state != State.IDLE
+		and not _MessagePointer.is_pointer(event)
+	):
 		var direction: Vector2i = dialogue.direction_of(event)
 		if direction != Vector2i.ZERO:
 			if direction != dialogue.facing():
@@ -462,11 +467,8 @@ func _lets_input_through() -> bool:
 	return state == State.HELD
 
 
-func _on_frame_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		confirm()
-		accept_event()
+func _takes_pointer_keys() -> bool:
+	return _MessagePointer.takes_keys(self)
 
 
 func _write(delta: float) -> void:
@@ -617,6 +619,7 @@ func _open_choices() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.pressed.connect(_pick.bind(index))
+		_MessagePointer.listen_choice(self, button, index)
 		_choice_list.add_child(button)
 		_buttons.append(button)
 	_choices.show()
