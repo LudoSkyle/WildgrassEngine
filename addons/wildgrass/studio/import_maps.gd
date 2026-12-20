@@ -149,6 +149,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_field_move_screen.tscn, "
 					+ "wildgrass/screens/options to "
 					+ "res://addons/wildgrass/studio/look/studio_options_screen.tscn, "
+					+ "wildgrass/screens/controls to "
+					+ "res://addons/wildgrass/studio/look/studio_controls_screen.tscn, "
 					+ "wildgrass/screens/save to "
 					+ "res://addons/wildgrass/studio/look/studio_save_screen.tscn, "
 					+ "wildgrass/screens/save_slots to "

@@ -2147,7 +2147,6 @@ Tests: `tests/battle/row_abilities_test.gd::test_lightning_rod_takes_electric_mo
 Why: Better than the reference: it keeps off only damaging moves, so
 Thunder Wave paralyses its holder, while its Sap Sipper takes status
 moves; Poképédia has it take Thunder Wave.
-
 ## Statuses and faints: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 
 ### ABL-153 Limber keeps paralysis off, Magma Armor freezing, as Immunity

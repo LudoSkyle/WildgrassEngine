@@ -6,10 +6,12 @@
 ## at once; Escape on a key cell asks whether to cancel or take it, on the
 ## pad cell it cancels. A key another row has asks whether to take it from
 ## there; one that would leave a needed action with nothing is refused.
-## Confirm on Reset asks, then puts back every default. Cancel closes it,
-## the changes kept with the options. The engine's scene uses Godot's
-## default theme; a game points `wildgrass/screens/controls` to its own,
-## and a look draws through `_show_rows()`, `_show_cell()`,
+## Confirm on Reset asks, then puts back every default (`ask_reset()`; a
+## look without the Reset row, `reset_row` off, calls it from its own key).
+## A look may refuse an input its pictures cannot show (`_refusal()`).
+## Cancel closes it, the changes kept with the options. The engine's scene
+## uses Godot's default theme; a game points `wildgrass/screens/controls`
+## to its own, and a look draws through `_show_rows()`, `_show_cell()`,
 ## `_show_cursor()` and `_show_waiting()`.
 ##
 ## `Wildgrass.screens.open(&"controls")`; it reads the engine's `controls`,
@@ -28,6 +30,8 @@ const PAD_CELL := WgControlsService.PAD_CELL
 @export var description: NodePath = ^"Box/Description"
 ## The width of each cell's column.
 @export var cell_width := 48
+## True if Reset is a row, the last; off, a look resets from its own key.
+@export var reset_row := true
 
 @export_group("Texts")
 @export var reset_text := "wg.controls.reset"
@@ -38,7 +42,7 @@ const PAD_CELL := WgControlsService.PAD_CELL
 @export var escape_ask_text := "wg.controls.escape_ask"
 @export var escape_cancel_text := "wg.controls.escape_cancel"
 @export var escape_use_text := "wg.controls.escape_use"
-## Asked for a key another row has; `{action}` is that row's name.
+## Asked for a key other rows have; `{action}` is their names.
 @export var taken_text := "wg.controls.taken"
 ## Said for a key a needed action would lose its last of; `{action}`.
 @export var needed_text := "wg.controls.needed"
@@ -48,7 +52,7 @@ var dialogue: WgDialogueService
 var texts: WgTextsService
 ## The rows shown, the controls' (`rows()`); Reset comes after them.
 var rows: Array[Dictionary] = []
-## The row under the cursor; `rows.size()` is Reset.
+## The row under the cursor; `rows.size()` is Reset (`reset_row`).
 var row := 0
 ## The cell under the cursor: 0 to 3 a key, 4 the pad.
 var cell := 0
@@ -94,9 +98,9 @@ func _on_input(event: InputEvent) -> bool:
 	elif dialogue.is_action(event, "confirm"):
 		_confirm()
 	elif dialogue.is_action(event, "up"):
-		move_to(wrapi(row - 1, 0, rows.size() + 1), cell)
+		move_to(wrapi(row - 1, 0, _row_count()), cell)
 	elif dialogue.is_action(event, "down"):
-		move_to(wrapi(row + 1, 0, rows.size() + 1), cell)
+		move_to(wrapi(row + 1, 0, _row_count()), cell)
 	elif dialogue.is_action(event, "left"):
 		_step_cell(-1)
 	elif dialogue.is_action(event, "right"):
@@ -113,12 +117,12 @@ func selected() -> String:
 
 ## True on the Reset row.
 func on_reset() -> bool:
-	return row >= rows.size()
+	return reset_row and row >= rows.size()
 
 
 ## The cursor on row `at_row`, cell `at_cell`.
 func move_to(at_row: int, at_cell: int) -> void:
-	row = clampi(at_row, 0, rows.size())
+	row = clampi(at_row, 0, maxi(_row_count() - 1, 0))
 	cell = clampi(at_cell, 0, PAD_CELL)
 	_show_cursor()
 
@@ -158,7 +162,7 @@ func _show_rows() -> void:
 		return
 	tree.clear()
 	var root := tree.create_item()
-	for at in rows.size() + 1:
+	for at in _row_count():
 		var line := tree.create_item(root)
 		line.set_text(0, name_of(at))
 		for at_cell in PAD_CELL + 1:
@@ -201,7 +205,10 @@ func _step_cell(step: int) -> void:
 
 func _confirm() -> void:
 	if on_reset():
-		_ask_reset()
+		ask_reset()
+		return
+	if row >= rows.size():
+		take_quietly()
 		return
 	if cell == PAD_CELL and not has_joypad.call():
 		_say(texts.label(no_pad_text))
@@ -211,7 +218,7 @@ func _confirm() -> void:
 
 
 ## A key while one is awaited: Escape asks on a key cell and cancels on the
-## pad cell; the input a cell takes goes there.
+## pad cell; the input a cell takes goes there, unless the look refuses it.
 func _capture(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	var escape := (
@@ -222,7 +229,7 @@ func _capture(event: InputEvent) -> void:
 			_stop_waiting()
 		elif WgControlsService.takes(event, true):
 			_stop_waiting()
-			_assign(event)
+			_take_or_refuse(event)
 		return
 	if not WgControlsService.takes(event, false):
 		return
@@ -230,7 +237,21 @@ func _capture(event: InputEvent) -> void:
 		_ask_escape(event)
 		return
 	_stop_waiting()
-	_assign(event)
+	_take_or_refuse(event)
+
+
+## What a look says to refuse `event`, an input its pictures cannot show;
+## empty: taken. The engine's takes every input.
+func _refusal(_event: InputEvent) -> String:
+	return ""
+
+
+func _take_or_refuse(event: InputEvent) -> void:
+	var refused := _refusal(event)
+	if refused.is_empty():
+		_assign(event)
+	else:
+		_say(refused)
 
 
 func _stop_waiting() -> void:
@@ -238,23 +259,28 @@ func _stop_waiting() -> void:
 	_show_waiting(false)
 
 
-## Puts `event` in the cell under the cursor, after asking if another row
-## has it; refused, said, when that row needs it.
+## Puts `event` in the cell under the cursor, after asking if other rows
+## have it, then taken from them all; refused, said, when one needs it.
 func _assign(event: InputEvent) -> void:
 	var action := selected()
-	var owner := controls.owner_of(event, action)
-	if not owner.is_empty():
-		var owner_name := texts.label(str(_row_of(owner)["name"]))
-		if controls.would_empty(owner, event):
-			_say(texts.label(needed_text, {"action": owner_name}))
-			return
+	var owners := controls.owners_of(event, action)
+	if not owners.is_empty():
+		var names: Array[String] = []
+		for owner in owners:
+			var owner_name := texts.label(str(_row_of(owner)["name"]))
+			if controls.would_empty(owner, event):
+				_say(texts.label(needed_text, {"action": owner_name}))
+				return
+			names.append(owner_name)
 		_busy = true
-		var yes := await dialogue.confirm(texts.label(taken_text, {"action": owner_name}))
+		var asked := texts.label(taken_text, {"action": ", ".join(names)})
+		var yes := await dialogue.confirm(asked)
 		_busy = false
 		if not yes or is_closed():
 			return
-		controls.take(owner, event)
-		_show_row(rows.find(_row_of(owner)))
+		for owner in owners:
+			controls.take(owner, event)
+			_show_row(rows.find(_row_of(owner)))
 	controls.set_cell(action, cell, event)
 	_changed = true
 	_show_row(row)
@@ -275,7 +301,8 @@ func _ask_escape(event: InputEvent) -> void:
 		_assign(event)
 
 
-func _ask_reset() -> void:
+## Asks, then puts back every default: Reset confirmed, or a look's key.
+func ask_reset() -> void:
 	_busy = true
 	var yes := await dialogue.confirm(texts.label(reset_ask_text))
 	_busy = false
@@ -291,6 +318,11 @@ func _say(text: String) -> void:
 	_busy = true
 	await dialogue.say(text)
 	_busy = false
+
+
+## The rows, and Reset if it is one.
+func _row_count() -> int:
+	return rows.size() + (1 if reset_row else 0)
 
 
 func _show_row(at: int) -> void:
