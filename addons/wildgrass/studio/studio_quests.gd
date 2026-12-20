@@ -122,11 +122,13 @@ static func conditions(asked: Variant) -> Dictionary:
 	return found
 
 
-## The `quest_banner` config as the reference draws its banner: the
-## interface picture `quest/quest_bg` behind each line, the words in Studio's
-## colour 13 for a quest started, 12 for one finished or failed, the name in
-## colour 0, each with its shadow (`_colors.png` of the windowskins, rows 1
-## and 2), in font 0. `look`: the `look` config of Studio's project.
+## The `quest_banner` config of a Studio game: the window style, Studio's
+## look's own (design 43), and for the reference's lines (`style` set to
+## `lines`) the interface picture `quest/quest_bg` behind each line, the
+## words in Studio's colour 13 for a quest started, 12 for one finished or
+## failed, the name in colour 0, each with its shadow (`_colors.png` of the
+## windowskins, rows 1 and 2), in font 0. `look`: the `look` config of
+## Studio's project.
 static func banner_config(look: Dictionary) -> Dictionary:
 	var fonts: Dictionary = look.get("fonts", {})
 	var font: Dictionary = fonts.get("0", {})
@@ -136,6 +138,7 @@ static func banner_config(look: Dictionary) -> Dictionary:
 		str(look.get("fonts_folder", "")).path_join(str(font["file"])) if font.has("file") else "",
 		"font_size": int(font.get("size", 0)),
 		"pixel_font": true,
+		"style": "window",
 	}
 	var path := str(look.get("skins_folder", "")).path_join("_colors.png")
 	var image := (

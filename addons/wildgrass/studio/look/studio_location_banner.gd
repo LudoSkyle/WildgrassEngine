@@ -79,6 +79,11 @@ func _show_style(banner_style: StringName) -> void:
 	_Look.follow_shadow(written)
 
 
+func rest_bottom() -> float:
+	var box := _panel()
+	return START.y + DROP + box.size.y if box != null else 0.0
+
+
 ## The panel `amount` of the way down, a pixel at a time.
 func _place(amount: float) -> void:
 	var box := _panel()

@@ -189,6 +189,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_item_reveal.tscn; "
 					+ "wildgrass/screens/debug to "
 					+ "res://addons/wildgrass/studio/look/studio_debug_screen.tscn; "
+					+ "wildgrass/screens/quest_banner to "
+					+ "res://addons/wildgrass/studio/look/studio_quest_banner.tscn; "
 					+ "wildgrass/screens/battle to "
 					+ "res://addons/wildgrass/studio/look/studio_battle_screen.tscn "
 					+ "and wildgrass/screens/battle_transition to "

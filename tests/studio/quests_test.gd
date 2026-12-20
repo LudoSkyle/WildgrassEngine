@@ -284,6 +284,7 @@ func test_the_banner_looks_as_the_reference_draws_it() -> void:
 				"font": "res://fonts/PokemonDS.ttf",
 				"font_size": 13,
 				"pixel_font": true,
+				"style": "window",
 				"colors": {"started": "#40c040", "finished": "#e0a000", "failed": "#e0a000"},
 				"shadows": {"started": "#206020", "finished": "#704000", "failed": "#704000"},
 				"name_color": "#f8f8f8",
@@ -294,13 +295,17 @@ func test_the_banner_looks_as_the_reference_draws_it() -> void:
 	# No palette, or one too small: no colours; no font: none.
 	look["skins_folder"] = _world.sandbox.root + "none/"
 	look["fonts"] = {}
-	assert_dict(StudioQuests.banner_config(look)).is_equal(
-		{
-			"background": "res://interface/quest/quest_bg.png",
-			"font": "",
-			"font_size": 0,
-			"pixel_font": true
-		}
+	(
+		assert_dict(StudioQuests.banner_config(look))
+		. is_equal(
+			{
+				"background": "res://interface/quest/quest_bg.png",
+				"font": "",
+				"font_size": 0,
+				"pixel_font": true,
+				"style": "window",
+			}
+		)
 	)
 	Image.create(13, 3, false, Image.FORMAT_RGBA8).save_png(skins + "_colors.png")
 	look["skins_folder"] = skins

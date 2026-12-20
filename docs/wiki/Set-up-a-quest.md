@@ -134,19 +134,22 @@ Its look, `res://config/quest_banner.json`:
 
 | Field | Default | Meaning |
 |---|---|---|
+| `style` | `"lines"` | `lines`: a line per quest sliding in from the left, as below; `window`: a window per quest, its words then its name, sliding down at the top (below the place's banner while it shows), staying 2 s and sliding back up, one after another |
 | `background` | `""` | the picture behind each line; empty: a panel of the theme |
 | `colors` | `{}` | the words' colour by state (`started`, `finished`, `failed`), `"#rrggbb"`; white if none |
 | `shadows` | `{}` | their shadow by state, a pixel down and right; none if none |
 | `name_color`, `name_shadow` | `"#ffffff"`, `""` | the quest's name's colour and shadow |
 | `font`, `font_size` | `""`, `0` | a font resource or a `.ttf`, `.otf`, `.woff` file, and its size; empty or 0: the theme's |
 | `pixel_font` | `false` | the font drawn as pixels, scaled by whole steps |
-| `sound` | `"quest_progression"` | the sound role played as the first line shows |
+| `sound` | `"quest_progression"` | the sound role played as the first line shows, or as each window does |
 | `top`, `spacing`, `gap` | `34`, `24`, `4` | the first line's height, the distance to each next one, the gap between the words and the name, in pixels |
 | `text_top` | `3` | the words' distance from the top of their line |
 
 ```json
 { "background": "res://graphics/interface/quest_bg.png", "colors": { "started": "#6ddc20", "finished": "#dc6d6d" }, "name_color": "#101821" }
 ```
+
+A window's words are `wg.quests.window_started`, `wg.quests.window_finished` and `wg.quests.window_failed` (*New quest*, *Quest completed*, *Quest failed*); a line's, `wg.quests.started`, `finished`, `failed`. The engine's window is a panel of the theme; a banner of yours draws its own in `_make_window(look, words, quest_name, state)`, returning a `Control` of its size, which the banner places and moves. Its exports under *Window style* set where it stops (`window_top`, `window_gap` below the place's banner), its margins, rows and least width.
 
 ## Check it
 
