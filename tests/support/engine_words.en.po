@@ -828,6 +828,12 @@ msgstr "Choose a Pokémon."
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
 
+msgid "wg.field_moves.nothing_here"
+msgstr "There doesn't seem to be anything here..."
+
+msgid "wg.field_moves.scent_faded"
+msgstr "The sweet scent faded for some reason..."
+
 msgid "wg.bag.used"
 msgstr "{player} used the {item}."
 
@@ -3483,6 +3489,24 @@ msgstr "The wild {pokemon} shuddered!"
 msgid "wg.battle.shuddered.foe"
 msgstr "The opposing {pokemon} shuddered!"
 
+msgid "wg.battle.forewarn"
+msgstr "It was alerted to {pokemon}’s {move}!"
+
+msgid "wg.battle.forewarn.wild"
+msgstr "It was alerted to the wild {pokemon}’s {move}!"
+
+msgid "wg.battle.forewarn.foe"
+msgstr "It was alerted to the opposing {pokemon}’s {move}!"
+
+msgid "wg.battle.pressure"
+msgstr "{pokemon} is exerting its pressure!"
+
+msgid "wg.battle.pressure.wild"
+msgstr "The wild {pokemon} is exerting its pressure!"
+
+msgid "wg.battle.pressure.foe"
+msgstr "The opposing {pokemon} is exerting its pressure!"
+
 msgid "wg.battle.two_abilities"
 msgstr "{pokemon} has two Abilities!"
 
@@ -3533,6 +3557,15 @@ msgstr "The wild {pokemon} surrounded itself with a veil of sweetness!"
 
 msgid "wg.battle.sweet_veil.foe"
 msgstr "The opposing {pokemon} surrounded itself with a veil of sweetness!"
+
+msgid "wg.battle.flower_veil"
+msgstr "{pokemon} surrounded itself with a veil of petals!"
+
+msgid "wg.battle.flower_veil.wild"
+msgstr "The wild {pokemon} surrounded itself with a veil of petals!"
+
+msgid "wg.battle.flower_veil.foe"
+msgstr "The opposing {pokemon} surrounded itself with a veil of petals!"
 
 msgid "wg.battle.accuracy_not_lowered"
 msgstr "{pokemon}'s accuracy was not lowered!"
@@ -3596,6 +3629,15 @@ msgstr "It traced the wild {pokemon}'s {ability}!"
 
 msgid "wg.battle.traced.foe"
 msgstr "It traced the opposing {pokemon}'s {ability}!"
+
+msgid "wg.battle.shadow_tag"
+msgstr "{pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.shadow_tag.wild"
+msgstr "The wild {pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.shadow_tag.foe"
+msgstr "The opposing {pokemon}'s {ability} prevents switching!"
 
 msgid "wg.battle.protean"
 msgstr "{pokemon} transformed into the {type} type!"
@@ -4068,6 +4110,42 @@ msgstr "The wild {pokemon} stopped schooling!"
 msgid "wg.battle.schooling.ended.foe"
 msgstr "The opposing {pokemon} stopped schooling!"
 
+msgid "wg.battle.harvested"
+msgstr "{pokemon} harvested one {item}!"
+
+msgid "wg.battle.harvested.wild"
+msgstr "The wild {pokemon} harvested one {item}!"
+
+msgid "wg.battle.harvested.foe"
+msgstr "The opposing {pokemon} harvested one {item}!"
+
+msgid "wg.battle.symbiosis"
+msgstr "{pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.symbiosis.wild"
+msgstr "The wild {pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.symbiosis.foe"
+msgstr "The opposing {pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.disguise"
+msgstr "Its disguise served it as a decoy!"
+
+msgid "wg.battle.disguise.busted"
+msgstr "{pokemon}’s disguise was busted!"
+
+msgid "wg.battle.disguise.busted.wild"
+msgstr "The wild {pokemon}’s disguise was busted!"
+
+msgid "wg.battle.disguise.busted.foe"
+msgstr "The opposing {pokemon}’s disguise was busted!"
+
+msgid "wg.battle.stance_change.blade"
+msgstr "Changed to Blade Forme!"
+
+msgid "wg.battle.stance_change.shield"
+msgstr "Changed to Shield Forme!"
+
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"
 
@@ -4319,3 +4397,126 @@ msgstr "The wild {pokemon}’s {move} lost all of its PP due to the grudge!"
 
 msgid "wg.battle.grudge.taken.foe"
 msgstr "The opposing {pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.encore"
+msgstr "{pokemon} received an encore!"
+
+msgid "wg.battle.encore.wild"
+msgstr "The wild {pokemon} received an encore!"
+
+msgid "wg.battle.encore.foe"
+msgstr "The opposing {pokemon} received an encore!"
+
+msgid "wg.battle.encore.ended"
+msgstr "{pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.wild"
+msgstr "The wild {pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.foe"
+msgstr "The opposing {pokemon}’s encore ended!"
+
+msgid "wg.battle.torment"
+msgstr "{pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.wild"
+msgstr "The wild {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.foe"
+msgstr "The opposing {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.refused"
+msgstr "{pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.wild"
+msgstr "The wild {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.foe"
+msgstr "The opposing {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.imprison"
+msgstr "{pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.wild"
+msgstr "The wild {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.foe"
+msgstr "The opposing {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.refused"
+msgstr "{pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.wild"
+msgstr "The wild {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.foe"
+msgstr "The opposing {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.snatch"
+msgstr "{pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.wild"
+msgstr "The wild {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.foe"
+msgstr "The opposing {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.magic_coat"
+msgstr "{pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.wild"
+msgstr "The wild {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.foe"
+msgstr "The opposing {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.snatched"
+msgstr "{pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild"
+msgstr "{pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe"
+msgstr "{pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.snatched.wild"
+msgstr "The wild {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild.wild"
+msgstr "The wild {pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.foe"
+msgstr "The opposing {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe.foe"
+msgstr "The opposing {pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.type_changed"
+msgstr "{pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.type_changed.wild"
+msgstr "The wild {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.type_changed.foe"
+msgstr "The opposing {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.reflect_type"
+msgstr "{pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_wild"
+msgstr "{pokemon}’s type became the same as the wild {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_foe"
+msgstr "{pokemon}’s type became the same as the opposing {target}’s type!"
+
+msgid "wg.battle.reflect_type.wild"
+msgstr "The wild {pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_wild.wild"
+msgstr "The wild {pokemon}’s type became the same as the wild {target}’s type!"
+
+msgid "wg.battle.reflect_type.foe"
+msgstr "The opposing {pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_foe.foe"
+msgstr "The opposing {pokemon}’s type became the same as the opposing {target}’s type!"

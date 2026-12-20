@@ -1525,6 +1525,203 @@ Tests: `tests/battle/copied_moves_test.gd::test_grudge_drains_the_move_that_knoc
 `tests/battle/copied_moves_test.gd::test_grudge_s_holder_fainting_otherwise_drains_nothing`,
 `tests/battle/copied_moves_test.gd::test_grudge_s_drain_says_it_and_drains_the_first_slot_of_its_move`
 
+### MOV-281 Encore has its target use its last move again three turns
+
+Encore has its target use only the move it used last for `encore_turns`
+(3) turns, the turn it is used counted, as the reference: "{pokemon}
+received an encore!". Its target's move left this turn becomes that move.
+Another move is refused in the menu ("{pokemon} cannot use {move}!")
+and fails if used anyway. Its turns wait while its target is asleep,
+frozen or flinched, as the reference. It ends once the move has no PP
+left: "{pokemon}'s encore ended!". "But it failed!" on a target that
+tried no move, already made to use one (an Encore, a rampage, a Shell
+Trap), on a move of `encore_excluded`, without PP or not its own.
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Encore, **then**
+  the foe can choose only Jab for three turns.
+- **Given** an Encore'd Pokémon whose move is disabled, **when** it acts,
+  **then** it uses Struggle.
+
+Tests: `tests/battle/refused_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/refused_moves_test.gd::test_encore_has_its_target_use_its_last_move_three_turns`,
+`tests/battle/refused_moves_test.gd::test_encore_turns_its_target_s_move_left_this_turn_into_its_last`,
+`tests/battle/refused_moves_test.gd::test_encore_s_holder_cannot_choose_another_move`,
+`tests/battle/refused_moves_test.gd::test_encore_s_holder_using_another_move_fails_but_struggles`,
+`tests/battle/refused_moves_test.gd::test_an_encored_move_disabled_leaves_struggle_as_the_main_games`,
+`tests/battle/refused_moves_test.gd::test_encore_s_turns_wait_while_its_holder_is_held_up`,
+`tests/battle/refused_moves_test.gd::test_encore_ends_once_its_move_has_no_pp_left`,
+`tests/battle/refused_moves_test.gd::test_encore_fails_on_a_target_that_tried_nothing`,
+`tests/battle/refused_moves_test.gd::test_encore_on_a_target_that_moved_this_turn_holds_it_next_turns`,
+`tests/battle/refused_moves_test.gd::test_encore_is_kept_off_by_protect`,
+`tests/battle/refused_moves_test.gd::test_encore_lasts_the_turns_the_config_says`,
+`tests/battle/refused_moves_test.gd::test_encore_s_move_is_one_its_target_may_use_again`,
+`tests/battle/refused_moves_test.gd::test_encore_s_default_list_is_the_reference_s`
+
+Why: Better than the reference: two wikis agree an Encore'd Pokémon whose
+move is disabled struggles; the reference has it try the move, stopped.
+
+### MOV-282 Torment keeps its target from using a move twice in a row
+
+Torment's target can't use the move it used last since it came out
+(Struggle left aside) till it leaves, unless Instruct has it used:
+"{pokemon} was subjected to torment!". Refused in the menu ("{pokemon}
+can't use the same move twice in a row due to the torment!"); "But it
+failed!" if used anyway. A target tormented already: "It doesn't
+affect…", as the reference.
+
+- **Given** a foe that used Jab under Torment, **when** it chooses again,
+  **then** Jab is refused.
+
+Tests: `tests/battle/refused_moves_test.gd::test_torment_keeps_its_target_from_its_last_move_twice_in_a_row`,
+`tests/battle/refused_moves_test.gd::test_a_tormented_pokemon_s_last_move_chosen_is_refused`,
+`tests/battle/refused_moves_test.gd::test_a_tormented_pokemon_using_its_last_move_again_fails`,
+`tests/battle/refused_moves_test.gd::test_torment_refuses_only_the_last_move_since_it_came_out_struggle_aside`,
+`tests/battle/refused_moves_test.gd::test_torment_doesn_t_affect_one_tormented_already`
+
+### MOV-283 Imprison seals its user's moves from its foes
+
+Imprison's user's foes on the field can't use a move it knows, Struggle
+aside, till it leaves: "{pokemon} sealed any moves its target shares with
+it!". Refused in the menu and stopped if used anyway: "{pokemon} can't use
+its sealed {move}!". Its holder and its allies use them. "But it failed!"
+from a user sealing already.
+
+- **Given** a Pokémon knowing Jab that used Imprison, **when** a foe
+  knowing Jab chooses, **then** Jab is refused.
+
+Tests: `tests/battle/refused_moves_test.gd::test_imprison_seals_its_user_s_moves_from_its_foes`,
+`tests/battle/refused_moves_test.gd::test_a_move_sealed_used_anyway_is_stopped`,
+`tests/battle/refused_moves_test.gd::test_imprison_fails_on_a_user_sealing_already`,
+`tests/battle/refused_moves_test.gd::test_imprison_spares_its_holder_its_allies_and_ends_as_it_leaves`
+
+### MOV-284 Snatch steals the next move flagged so another uses
+
+For the turn, Snatch's user waits: "{pokemon} waits for a target to make
+a move!". The next `snatchable` move another Pokémon uses, a foe's or an
+ally's, is played by the fastest of those waiting, on itself, as the
+reference: "{pokemon} snatched {target}'s move!". The move's user spends
+its PP and remembers the move; it is marked `snatched` for the turn.
+"But it failed!" from a user waiting already.
+
+- **Given** a Pokémon that used Snatch, **when** a foe uses Swords Dance,
+  **then** the Snatch user's Attack rises, not the foe's.
+
+Tests: `tests/battle/reflected_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/reflected_moves_test.gd::test_snatch_steals_a_foe_s_move_flagged_so`,
+`tests/battle/reflected_moves_test.gd::test_snatch_waits_this_turn_only`,
+`tests/battle/reflected_moves_test.gd::test_snatch_fails_from_a_user_waiting_already`,
+`tests/battle/reflected_moves_test.gd::test_the_stolen_move_is_played_by_its_thief`,
+`tests/battle/reflected_moves_test.gd::test_the_fastest_other_one_waiting_steals_an_ally_s_move_too`,
+`tests/battle/reflected_moves_test.gd::test_the_thief_s_own_abilities_play_the_stolen_move`
+
+### MOV-285 Magic Coat sends a status move back to its user
+
+For the turn, Magic Coat's user sends back the `reflectable` status moves
+reaching it: "{pokemon} shrouded itself with Magic Coat!". Once accuracy,
+immunity and Protect are tested, the move is played by its holder on its
+user, unsaid, as the reference; a move sent back is not sent again, and a
+Mold Breaker user goes past it. Spikes, Toxic Spikes, Stealth Rock and
+Sticky Web sent back land on their user's side, their layers counted
+there. "But it failed!" when its
+user acts last this turn.
+
+- **Given** a Pokémon that used Magic Coat, **when** a foe uses Leer on
+  it, **then** the foe's Defense falls.
+
+Tests: `tests/battle/reflected_moves_test.gd::test_magic_coat_sends_a_status_move_back_unsaid`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_fails_from_a_user_acting_last`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_lasts_the_turn`,
+`tests/battle/reflected_moves_test.gd::test_a_mold_breaker_goes_past_magic_coat_as_the_reference`,
+`tests/battle/reflected_moves_test.gd::test_a_holder_immune_or_missed_sends_nothing_back`,
+`tests/battle/reflected_moves_test.gd::test_spikes_sent_back_land_on_their_user_s_side`,
+`tests/battle/reflected_moves_test.gd::test_every_hazard_sent_back_lands_on_its_user_s_side`,
+`tests/battle/reflected_moves_test.gd::test_a_move_sent_back_is_not_sent_again`,
+`tests/battle/reflected_moves_test.gd::test_only_a_status_move_flagged_so_is_sent_back`,
+`tests/battle/reflected_moves_test.gd::test_a_move_sent_back_is_played_by_its_holder`,
+`tests/battle/reflected_moves_test.gd::test_a_holder_sends_a_move_back_once_whatever_its_effects`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_fails_as_any_move_its_user_may_not_use`
+
+Why: Better than the reference: the holder plays the move it sends back,
+its user the target, as the main games; the reference has the user play
+it on itself.
+
+### MOV-286 Camouflage gives its user the battle's place's type
+
+Camouflage's user takes as its only type the one of the battle's place,
+the terrain first (`camouflage_types`, the reference's table): "{pokemon}
+transformed into the {type} type!". A type added after its own is gone.
+A place with no type keeps it off, unsaid.
+
+- **Given** a battle in a cave, **when** a Pokémon uses Camouflage,
+  **then** it is Rock alone.
+
+Tests: `tests/battle/typed_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/typed_moves_test.gd::test_retype_sets_one_type_its_added_one_gone_or_kept_saying_so`,
+`tests/battle/typed_moves_test.gd::test_camouflage_takes_the_place_s_type`,
+`tests/battle/typed_moves_test.gd::test_camouflage_reads_the_terrain_first_and_regular_ground_by_default`,
+`tests/battle/typed_moves_test.gd::test_camouflage_on_a_place_with_no_type_changes_nothing_unsaid`,
+`tests/battle/typed_moves_test.gd::test_camouflage_s_types_are_the_reference_s`
+
+### MOV-287 Soak makes its target Water alone
+
+Soak's target is Water alone till it leaves, a type added after its own
+gone, marked so: "{pokemon} transformed into the Water type!". A target
+marked already, Water alone, behind a doll or with Multitype or RKS System
+is left out, as the reference; "But it failed!" when all are. Magic Powder
+gives Psychic the same way.
+
+- **Given** a Normal and Flying foe, **when** a Pokémon uses Soak on it,
+  **then** the foe is Water alone.
+
+Tests: `tests/battle/typed_moves_test.gd::test_soak_makes_its_target_water_alone_till_it_leaves`,
+`tests/battle/typed_moves_test.gd::test_soak_gives_each_move_its_type`,
+`tests/battle/typed_moves_test.gd::test_soak_fails_on_a_target_left_out`,
+`tests/battle/typed_moves_test.gd::test_soak_on_a_water_type_with_another_works`,
+`tests/battle/typed_moves_test.gd::test_soak_leaves_out_only_the_targets_left_out`
+
+### MOV-288 Conversion gives its user its first move's type
+
+Conversion's user takes the type of its first move as its own, a type
+added after them kept, as the reference: "{pokemon} transformed into the
+{type} type!". It works on a user of that type already.
+
+- **Given** a Pokémon knowing Ember first, **when** it uses Conversion,
+  **then** it is Fire.
+
+Tests: `tests/battle/typed_moves_test.gd::test_conversion_takes_its_first_move_s_type_its_added_one_kept`,
+`tests/battle/typed_moves_test.gd::test_conversion_with_a_typeless_first_move_leaves_its_user_typeless`
+
+### MOV-289 Conversion 2 gives its user a type resisting its target's last move
+
+Conversion 2's user takes a type drawn among those resisting the type of
+the move its target used last, an immunity counting, its own types among
+them, a type added after its own kept, as the reference. "But it failed!"
+when its target used no move, or only Struggle, Revelation Dance or a
+typeless one.
+
+- **Given** a foe that used Tackle, **when** a Pokémon uses Conversion 2,
+  **then** it is Ghost or Rock.
+
+Tests: `tests/battle/typed_moves_test.gd::test_conversion_2_takes_a_type_resisting_its_target_s_last_move`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_draws_among_every_resisting_type`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_reads_the_target_that_moved_last`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_fails_on_a_move_it_cannot_read`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_on_a_type_none_resists_changes_nothing`
+
+### MOV-290 Reflect Type gives its user its target's types
+
+Reflect Type's user takes its target's types, the type added after them
+too (its own typeless: Normal): "{pokemon}'s type became the same as
+{target}'s type!". A typeless target, or Arceus or Silvally, changes
+nothing, unsaid, as the reference.
+
+- **Given** a Normal and Flying foe, **when** a Pokémon uses Reflect Type
+  on it, **then** it is Normal and Flying.
+
+Tests: `tests/battle/typed_moves_test.gd::test_reflect_type_copies_its_target_s_types_its_added_one_too`,
+`tests/battle/typed_moves_test.gd::test_reflect_type_on_a_target_with_its_added_type_alone_gives_normal`,
+`tests/battle/typed_moves_test.gd::test_reflect_type_changes_nothing_on_a_typeless_target_or_arceus`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

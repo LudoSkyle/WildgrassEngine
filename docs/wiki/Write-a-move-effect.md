@@ -224,6 +224,16 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `sketch` | its slot becomes its target's last move for good, full PP (`calling.sketch_excluded`) |
 | `spite` | its target's last move loses `spite_pp` PP |
 | `grudge` | a move knocking its user out loses all its PP; ends as its user tries a move |
+| `encore` | its target can use only its last move for `encore_turns` turns; its move left this turn becomes it (`encore_excluded`) |
+| `torment` | its target can't use the same move twice in a row till it leaves |
+| `imprison` | its user's foes can't use a move it knows till it leaves |
+| `snatch` | for the turn, its user steals and plays the next `snatchable` move another uses |
+| `magic_coat` | for the turn, its user sends back the `reflectable` status moves reaching it |
+| `camouflage` | its user takes the battle's place's type alone (`camouflage_types`) |
+| `change_type` | Soak, Magic Powder: its target takes the move's type alone till it leaves |
+| `conversion` | its user takes its first move's type |
+| `conversion2` | its user takes a type resisting its target's last move |
+| `reflect_type` | its user takes its target's types |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

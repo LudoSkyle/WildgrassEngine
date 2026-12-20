@@ -255,6 +255,13 @@ var encounters: WgEncountersService:
 	set(_value):
 		_refuse_replace(&"encounters")
 
+## The honey trees (feature 42).
+var honey_trees: WgHoneyTrees:
+	get:
+		return services.honey_trees
+	set(_value):
+		_refuse_replace(&"honey_trees")
+
 var battles: WgBattlesService:
 	get:
 		return services.battles
@@ -453,15 +460,18 @@ func _open_trainer_card() -> bool:
 
 
 ## The pause menu's Pokémon entry: the party screen; a move used on the map
-## closes the menu, then runs its common event, the Pokémon's index in the
-## party config's `chosen_value`.
+## closes the menu, then runs its common event, or its work of the engine's
+## (feature 42), the Pokémon's index in the party config's `chosen_value`.
 func _open_party() -> bool:
 	var opened := await menu.show_screen(&"party", {"mode": &"menu"})
 	var shown := opened as WgPartyScreen
-	if shown == null or shown.used_move <= 0:
+	if shown == null or shown.used_move <= 0 and not shown.used_call.is_valid():
 		return false
 	story.set_value(StringName(party.config().chosen_value), shown.chosen)
-	events.start_common(shown.used_move)
+	if shown.used_call.is_valid():
+		events.commons.start_call(shown.used_call)
+	else:
+		events.start_common(shown.used_move)
 	return true
 
 

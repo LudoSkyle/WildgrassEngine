@@ -73,16 +73,41 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		effect.on_post_accuracy_check(battle, user, reached, move)
 	if not deal_damage(battle, user, move, reached):
 		return true
-	# A target whose doll took the blow gets nothing after it; none left,
-	# the chain stops, as the reference's (Substitute).
-	if move.category != WgMove.Category.STATUS and not goes_past_dolls:
+	# A target sending it back plays it on its user, once (Magic Coat).
+	for reflector in _BattleField.reflectors(battle, user, move, reached):
+		reached.erase(reflector)
+		var back: Array[WgBattler] = [user]
+		_affect(battle, reflector, move, back)
+	# A target whose doll took the blow, or whose blow was kept off
+	# (Disguise), gets nothing after it; none left, the chain stops, as the
+	# reference's (Substitute).
+	if move.category != WgMove.Category.STATUS:
 		reached = reached.filter(
-			func(target: WgBattler) -> bool: return not _doll_hit(battle, target)
+			func(target: WgBattler) -> bool:
+				return (
+					not _blow_kept_off(battle, target)
+					and (goes_past_dolls or not _doll_hit(battle, target))
+				)
 		)
-		if reached.is_empty():
-			return true
-	# Its added effect drawn for each target (the reference: once for all);
-	# on its user, once for all (step 8).
+	if not reached.is_empty():
+		_affect(battle, user, move, reached)
+	return true
+
+
+## Who throws `move` of `user` at `targets`, sent back or not (a move
+## reaching its side whatever its foes do: Spikes): the first of them
+## sending it back (`reflectors()` of `battle_field.gd`), else `user`.
+static func thrower(
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
+) -> WgBattler:
+	var reflecting := _BattleField.reflectors(battle, user, move, targets)
+	return user if reflecting.is_empty() else reflecting[0]
+
+
+## Its added effects on `reached`: drawn for each target (the reference:
+## once for all); on its user, once for all (step 8); then its statuses,
+## stages and effect.
+func _affect(battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgBattler]) -> void:
 	var affected: Array[WgBattler] = []
 	if _on_user(user):
 		if effect_working(battle, user, move, reached):
@@ -100,7 +125,6 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		and (taken_off or deal_stats(battle, user, move, affected))
 	):
 		deal_effect(battle, user, move, affected)
-	return true
 
 
 ## False if `move` fails as `user` uses it, "But it failed!" before it
@@ -245,9 +269,9 @@ func damage_of(
 ## immunity, its damage, its effectiveness); twice on the type of
 ## `SUPER_EFFECTIVE_ON`.
 func type_factors_of(
-	battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> Array[float]:
-	var factors := _BattleFormulas.type_factors(battle, move.type, target)
+	var factors := _BattleFormulas.type_factors(battle, move.type, target, user)
 	if SUPER_EFFECTIVE_ON.has(move.id):
 		for index in factors.size():
 			if target.types[index] == SUPER_EFFECTIVE_ON[move.id]:
@@ -421,5 +445,13 @@ static func _blocked(battle: WgBattle, user: WgBattler, target: WgBattler, move:
 static func _doll_hit(battle: WgBattle, target: WgBattler) -> bool:
 	for blow: Dictionary in battle.blows:
 		if blow.get("target") == target and blow.has("substitute"):
+			return true
+	return false
+
+
+## True if a blow of the move on `target` was kept off (Disguise).
+static func _blow_kept_off(battle: WgBattle, target: WgBattler) -> bool:
+	for blow: Dictionary in battle.blows:
+		if blow.get("target") == target and blow.has("kept_off"):
 			return true
 	return false

@@ -107,6 +107,26 @@ func on_move_prevention_user(
 	return &""
 
 
+## `move` of `user` reached `target`, a holder of it (its accuracy, its
+## immunity and Protect tested): true sends it back, played by `target`
+## on `user` (Magic Coat), its words said here; a move sent back is not
+## sent again. Asked of the target's effects, only for a status move that
+## can be (`reflectable`): `reflectors()` of `battle_field.gd`.
+func on_move_reflection(
+	_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
+## A foe of its holder, `user`, tries to use `move`: `PREVENT` stops it
+## (its message given), as `on_move_prevention_user()`. Asked of the
+## effects of the user's foes on the field, after its own (Imprison).
+func on_move_prevention_foe(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> StringName:
+	return &""
+
+
 ## The type `move` of `user` is played with on `targets`, changed (Liquid
 ## Voice); `type` is what it is so far, the procedure's (Weather Ball).
 ## Asked of the effects of the user and its targets, after "used".
@@ -253,6 +273,17 @@ func damage_from_move(
 	_said: Array[WgBattleEvent]
 ) -> int:
 	return amount
+
+
+## True keeps the blow of `move` of `user` off `target` (Disguise), as
+## the reference's `on_damage_prevention`: the effect does what it does
+## instead; no critical hit's nor effectiveness' words, nothing after the
+## blow, and the target gets nothing more of the move. Asked of the
+## target's effects, as the blow is dealt.
+func blow_prevention(
+	_battle: WgBattle, _target: WgBattler, _amount: int, _user: WgBattler, _move: WgMove
+) -> bool:
+	return false
 
 
 ## `type`'s factor on its holder's `defending` type, replaced (Foresight:

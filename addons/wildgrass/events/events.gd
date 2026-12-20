@@ -141,6 +141,8 @@ var player_look: WgPlayerLookService
 var ride: WgRideService
 ## The mining game, for scripts' words.
 var mining: WgMiningService
+## The honey trees, for scripts' words (feature 42).
+var honey_trees: WgHoneyTrees
 ## Said as an item of kind `event` is used (feature 32): `{item}` is its
 ## name, `{player}` the player's.
 var item_used_text := "wg.bag.used"
@@ -514,6 +516,7 @@ func stop_all(_saved: Dictionary = {}) -> void:
 	_parallel.clear()
 	_common_parallel.clear()
 	commons.wanted = 0
+	commons.wanted_list = []
 	lists.unlock()
 	message_style = ""
 	message_font = ""
@@ -594,7 +597,12 @@ func _run_common_parallel(delta: float) -> void:
 ## shown, by number; else a common event that runs by itself while its
 ## switch is on.
 func _start_next() -> void:
-	if commons.wanted > 0 and not walkers.screens.stack().is_empty():
+	if commons.is_common_wanted() and not walkers.screens.stack().is_empty():
+		return
+	if not commons.wanted_list.is_empty():
+		var listed := commons.wanted_list
+		commons.wanted_list = []
+		main.setup(listed, null)
 		return
 	if commons.wanted > 0:
 		var wanted := commons.common_event(commons.wanted)

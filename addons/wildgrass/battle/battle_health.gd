@@ -77,10 +77,11 @@ static func drain(
 
 
 ## `user` loses `amount` / `factor` HP, at least 1, "{pokemon} is damaged
-## by the recoil!" before it may faint; nothing with Magic Guard. The HP
-## lost.
+## by the recoil!" before it may faint; nothing with Magic Guard or Rock
+## Head. The HP lost.
 static func recoil(battle: WgBattle, user: WgBattler, amount: int, factor: float) -> int:
-	if not _BattleAbilities.hurt_indirectly(user):
+	# Rock Head (design 41, batch 37): no recoil, Struggle's apart.
+	if not _BattleAbilities.hurt_indirectly(user) or user.ability == &"rock_head":
 		return 0
 	var said: Array[WgBattleEvent] = [
 		WgBattleEvent.message(user.key("wg.battle.recoil"), {"pokemon": user.name()}, user)

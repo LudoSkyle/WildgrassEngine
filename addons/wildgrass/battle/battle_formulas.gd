@@ -5,6 +5,7 @@
 ## battle.
 extends RefCounted
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 
 ## The reference gives no recoil after a blow a doll took (Substitute), the
@@ -13,6 +14,9 @@ const RECOIL_FROM_A_DOLL := false
 ## The reference gives no drain's HP after a blow a doll took, the main
 ## games do: true gives theirs, the doll's damage counted.
 const DRAIN_FROM_A_DOLL := true
+## The types a Scrappy holder's moves hit a Ghost type with, as a neutral
+## one.
+const SCRAPPY_TYPES: Array[StringName] = [&"normal", &"fighting"]
 
 
 ## True `percent` times in 100, on the generic draw.
@@ -21,23 +25,32 @@ static func chance(battle: WgBattle, percent: float) -> bool:
 
 
 ## How hard `type` hits `battler`: each of its types' factors multiplied
-## (`type_factors()`).
-static func type_factor(battle: WgBattle, type: StringName, battler: WgBattler) -> float:
-	return product(type_factors(battle, type, battler))
+## (`type_factors()`), of a move of `user` if given.
+static func type_factor(
+	battle: WgBattle, type: StringName, battler: WgBattler, user: WgBattler = null
+) -> float:
+	return product(type_factors(battle, type, battler, user))
 
 
 ## How hard `type` hits each of `battler`'s types, in their order, as its
 ## effects may replace one (Foresight's Ghost hit by Normal); none for no
-## type.
-static func type_factors(battle: WgBattle, type: StringName, battler: WgBattler) -> Array[float]:
+## type. `user`: the move's, read for Scrappy.
+static func type_factors(
+	battle: WgBattle, type: StringName, battler: WgBattler, user: WgBattler = null
+) -> Array[float]:
 	var factors: Array[float] = []
 	if type.is_empty():
 		return factors
 	var effects := battle.each_effects([battler])
 	var grounded := type == &"ground" and battle.is_grounded(battler)
+	# Scrappy (design 41, batch 37): its Normal and Fighting moves hit a
+	# Ghost type as a neutral one, as the reference's.
+	var scrappy := user != null and user.ability == &"scrappy" and type in SCRAPPY_TYPES
 	for defending in battler.types:
 		var one := battle.types.factor(type, [defending])
 		if grounded and defending == &"flying":
+			one = 1.0
+		if scrappy and defending == &"ghost":
 			one = 1.0
 		for effect in effects:
 			var replaced := effect.type_factor(type, defending)
@@ -101,16 +114,23 @@ static func chance_of_hit(
 ) -> float:
 	if move.accuracy <= 0 or target == user:
 		return -1.0
+	# No Guard (design 41, batch 37), its user's or its target's: it cannot
+	# miss, as the reference's.
+	if user.ability == &"no_guard" or target.ability == &"no_guard":
+		return -1.0
 	var evasion: int = target.stages.get(&"evasion", 0)
 	# Identified (Foresight): its evasion raised no longer counts.
 	if target.effect(&"foresight") != null:
 		evasion = mini(evasion, 0)
-	# Keen Eye: none of it counts, raised or lowered.
-	if user.ability == &"keen_eye":
+	# Keen Eye: none of it counts, raised or lowered; Unaware (batch 37)
+	# too, unless the target breaks the mold.
+	if user.ability == &"keen_eye" or _unaware(battle, user, target):
 		evasion = 0
-	var stage := clampi(
-		user.stages.get(&"accuracy", 0) - evasion, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE
-	)
+	var accuracy: int = user.stages.get(&"accuracy", 0)
+	# A target's Unaware: the user's accuracy stages do not count.
+	if _unaware(battle, target, user):
+		accuracy = 0
+	var stage := clampi(accuracy - evasion, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE)
 	var chance := move.accuracy * accuracy_factor(stage)
 	for effect in battle.each_effects([user, target]):
 		chance *= effect.chance_of_hit_multiplier(user, target, move)
@@ -169,6 +189,8 @@ static func hurt_by_move(
 ) -> int:
 	if doll_blow(battle, user, move, target, amount, critical, effectiveness):
 		return 0
+	if kept_off(battle, user, move, target, amount, critical, effectiveness):
+		return 0
 	battle.blows.append({"target": target, "critical": critical, "effectiveness": effectiveness})
 	var said: Array[WgBattleEvent] = []
 	if critical:
@@ -226,17 +248,49 @@ static func doll_blow(
 	return true
 
 
-## True if the action's last blow went to a doll.
+## True if one of `target`'s effects keeps the blow of `move` of `user`
+## off (`blow_prevention()`: Disguise), as the reference's: the blow is
+## kept in `battle.blows`, `kept_off`, with no HP of the move's, no
+## critical hit's nor effectiveness' words and nothing after it.
+static func kept_off(
+	battle: WgBattle,
+	user: WgBattler,
+	move: WgMove,
+	target: WgBattler,
+	amount: int,
+	critical: bool,
+	effectiveness: float
+) -> bool:
+	for effect in battle.each_effects([target]):
+		if effect.blow_prevention(battle, target, amount, user, move):
+			battle.blows.append(
+				{
+					"target": target,
+					"critical": critical,
+					"effectiveness": effectiveness,
+					"kept_off": true
+				}
+			)
+			return true
+	return false
+
+
+## True if the action's last blow went to a doll, or was kept off
+## (`kept_off()`): no recoil after it.
 static func doll_took(battle: WgBattle) -> bool:
-	return not battle.blows.is_empty() and (battle.blows.back() as Dictionary).has("substitute")
+	if battle.blows.is_empty():
+		return false
+	var last := battle.blows.back() as Dictionary
+	return last.has("substitute") or last.has("kept_off")
 
 
 ## The damage the action's last blow dealt, for a recoil or a drain: `lost`,
-## or, when a doll took it, the doll's if `from_a_doll`, else 0.
+## or, when a doll took it, the doll's if `from_a_doll`, else 0; nothing
+## from a blow kept off.
 static func dealt_for(battle: WgBattle, lost: int, from_a_doll: bool) -> int:
 	if not doll_took(battle):
 		return lost
-	return int((battle.blows.back() as Dictionary)["substitute"]) if from_a_doll else 0
+	return int((battle.blows.back() as Dictionary).get("substitute", 0)) if from_a_doll else 0
 
 
 ## After a blow of `move` of `user` took `lost` HP from `target`
@@ -303,6 +357,14 @@ static func damage(
 	if critical:
 		attack_stage = maxi(attack_stage, 0) if stats_from == user else 0
 		defense_stage = mini(defense_stage, 0)
+	else:
+		# Unaware (design 41, batch 37), as the reference's: its holder
+		# hit, the attacking stat's stages do not count (Foul Play's too);
+		# its holder hitting, the defending stat's; not on a critical hit.
+		if _unaware(battle, target, user):
+			attack_stage = 0
+		if _unaware(battle, user, target):
+			defense_stage = 0
 	var attack := floori(stats_from.basis(attack_stat) * stage_factor(attack_stage))
 	for effect in battle.each_effects([user]):
 		attack = floori(attack * effect.stat_modifier(attack_stat))
@@ -345,8 +407,14 @@ static func damage(
 		# Adaptability: × 2, as the reference's (step 6e).
 		dealt = floori(dealt * (2.0 if user.ability == &"adaptability" else battle.config.stab))
 	if factors.is_empty():
-		factors = type_factors(battle, move.type, target)
+		factors = type_factors(battle, move.type, target, user)
 	for factor in factors:
 		dealt = floori(dealt * factor)
 	dealt = floori(dealt * mod3(both, user, target, move, factors))
 	return clampi(dealt, 1, maxi(target.hp, 1))
+
+
+## True if `holder`'s Unaware leaves `other`'s stages out (design 41, batch
+## 37): unless `other` breaks the mold.
+static func _unaware(battle: WgBattle, holder: WgBattler, other: WgBattler) -> bool:
+	return holder.ability == &"unaware" and not _BattleAbilities.breaks_the_mold(battle, other)

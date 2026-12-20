@@ -1,12 +1,8 @@
 # Interface screens: what is left
 
-The item received and the debug screen are built
+The item received, the save confirmation and the debug screen are built
 (`archive/43-interface-screens.md`). Left, one pull request each:
 
-- **Save confirmation.** Studio's save screen asks whether to save, and
-  whether to write over a game, on the frame's bottom line with Yes and No
-  in button windows, as the bag and the party ask; the switches of the
-  engine's save screen choose each step.
 - **Menu style.** A game setting chooses the pause menu: Studio's
   (the default) or the older one, a column of entries in a window against
   the top right corner, drawn with Studio's pictures. The way to an entry's

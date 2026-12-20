@@ -70,6 +70,9 @@ const MOVEMENT := {
 ## The reference's Pokédex: the list opening on the species seen, the
 ## menu's entry shown while its switch 100 is on.
 const POKEDEX := {"seen_only": true, "condition": "switch_100"}
+## Flash (feature 42): the reference's common event 27 sets switch 55; the
+## player's light grows while it holds, until the player leaves the map.
+const LIGHTS := {"flash_flag": "switch_55"}
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
@@ -91,11 +94,14 @@ const RIDE := {
 }
 ## The reference's warps out of a map (feature 36): switch 20 where one
 ## flies out (outside), 21 where one digs out (inside); a warp from outside
-## inside keeps the way back in variables 23 to 25.
+## inside keeps the way back in variables 23 to 25. Fly (feature 42) runs
+## common event 15, variables 26 to 28 holding the map's number, x and y.
 const MAP := {
 	"fly_flag": "switch_20",
 	"dig_flag": "switch_21",
 	"way_back_values": ["variable_23", "variable_24", "variable_25"],
+	"fly_event": 15,
+	"fly_values": ["variable_26", "variable_27", "variable_28"],
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -225,6 +231,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
 	_StudioTileData.add_configs(_config)
 	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
+	_config.add_source(&"lights", func() -> Dictionary: return LIGHTS.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language

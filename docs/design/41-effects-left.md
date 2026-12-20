@@ -58,7 +58,7 @@ it, and no second way is added.**
 | Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
 | Changing form | banner, `change_form()`, its `form` event and words; `schooling.gd` made the base of the forms by HP | 8 | 9, 40 |
 | A terrain's start | in `effects/terrain.gd`, as the weather's `start()`, shared with `procedures/terrain.gd` | 34 | — |
-| Reflecting a move | a target/user remap in `use_move()` before the procedure | 20 | 38 |
+| Reflecting a move | in the procedure's chain, once accuracy, immunity and Protect are tested: the targets whose effects send it back (`on_move_reflection`, `reflectors()`) have it played by them on its user; Snatch's thief swapped in as its user in `use_move()` (`snatcher()`), its target marked `snatched` | 20 | 38 |
 
 ## Slips fixed
 
@@ -573,6 +573,18 @@ Visible choices:
 - Torment on a Pokémon already tormented: "But it failed!" in the main
   games.
 
+Batch 19 is built (MOV-281 to MOV-283). A move's user is stopped by its
+own effects, then by its foes' (`on_move_prevention_foe`, Imprison's):
+`prevention()` of `battle_field.gd`. Encore turns its target's move left
+this turn into the move encored (`replace_move()` of `battle_order.gd`)
+and refuses the others in the menu with the Choice items' words. Its
+turns wait while its holder is asleep, frozen or flinched, as the
+reference's code reads (it never ends them early). Two wikis agree an
+Encore'd Pokémon whose move is disabled struggles: Struggle goes through
+Encore. Everything else keeps the reference: the wikis are silent on
+Torment used twice, and only Poképédia leaves out Metronome and the
+moves calling another from Encore.
+
 ### Batch 20: Snatch, Magic Coat
 
 Priority moves for the turn that steal or reflect a move flagged so.
@@ -585,6 +597,20 @@ Visible choices:
   main games.
 - Snatch steals an ally's move too in the reference.
 
+Batch 20 is built (MOV-284, MOV-285). A move flagged `reflectable`
+reaching a target whose effects send it back (`on_move_reflection`,
+Magic Coat's) is played by that target on its user, as the main games (the reference
+has the user play it on itself), once accuracy, immunity and Protect are
+tested, as the reference: a miss stays a miss, and a move sent back is
+not sent again. Spikes and the other hazards sent back land on their
+user's side, as the reference, their layers counted there (`thrower()`).
+A `snatchable` move is played by the fastest other Pokémon waiting to
+steal it, its user's PP spent and its history kept, the user marked
+`snatched` for the turn. The rest keeps the reference: the wikis are
+silent on the words, on Mold Breaker and on allies. Thunder Wave on a
+Ground holder of Magic Coat is sent back, as the reference tests Ground
+at the status, after the reflection.
+
 ### Batch 21: Camouflage, Soak, Conversion, Conversion 2, Reflect Type
 
 Types set outright, the added type cleared, 19:899 "{pokemon} transformed
@@ -595,6 +621,14 @@ Visible choices:
 - Each fails in the main games when the result changes nothing (already
   that type); the reference varies.
 - Reflect Type tests Arceus and Silvally on its target, with no words.
+
+Batch 21 is built (MOV-286 to MOV-290). Each sets its types through
+`retype()` of `battle_field.gd`, which says 19:899; Camouflage reads its
+type by the battle's place in `camouflage_types`. Everything keeps the
+reference: the wikis are silent on a move changing nothing, and only
+Poképédia has Reflect Type fail from a Multitype user. Conversion and
+Conversion 2 keep a type added after their user's own, as the reference
+sets only the first two.
 
 ### Batch 22: Entrainment, Role Play, Skill Swap, Simple Beam, Worry Seed, Power of Alchemy, Receiver
 
@@ -755,6 +789,14 @@ Visible choices:
 - Queenly Majesty and Dazzling guard the holder only in the reference; its
   partner too in the main games.
 
+Batch 32 is built (ABL-128 to ABL-131): Friend Guard guards its holder
+too and Queenly Majesty only its holder, as the reference, with only
+Poképédia to read. Battery strengthens only its allies' special moves:
+the reference's test to leave its holder out never holds, a slip. Flower
+Veil shows its holder's banner (the reference shows the guarded one's
+own ability) and, as the reference, keeps a Grass ally's own move's drop
+too.
+
 ### Batch 33: Aerilate, Galvanize, Pixilate, Refrigerate, Normalize
 
 A Normal move's type turned (all moves to Normal for Normalize), its power
@@ -765,12 +807,28 @@ Visible choices:
 - The reference boosts a move that kept its type (Weather Ball, Hidden
   Power, Judgment).
 
+Batch 33 is built (ABL-090 to ABL-092), as the reference throughout:
+Poképédia gives a lower factor from the seventh generation (and × 1.2 to
+Normalize), but Bulbapedia and the fandom are unreachable, so no
+departure. The abilities are
+`abilities/type_changing.gd` (`on_move_type_change`, and the boost read on
+the move's data type); a Normalize holder's Thunder Wave skips the Ground
+check of `battle_statuses.gd`, as the reference's.
+
 ### Batch 34: Electric Surge, Grassy Surge, Misty Surge, Psychic Surge, Slush Rush, Surge Surfer, Quick Feet
 
 A terrain on coming in (a terrain's start comes with this batch), and
 Speed ×2 in hail or on Electric Terrain, ×1.5 with a status.
 
 Visible choices: none beyond the reference.
+
+Batch 34 is built (ABL-086 to ABL-089), as the reference throughout
+(Poképédia agrees; Bulbapedia and the fandom unreachable). A terrain's
+start is `start()` of `effects/terrain.gd` (with `appliable()`), which the
+terrain moves and `abilities/surge.gd` share: its turns, the one on ending
+with its words, its own words. Slush Rush is a row of
+`weather_speed.gd`; Surge Surfer and Quick Feet are rows of
+`stat_boost.gd`.
 
 ### Batch 35: Reckless, Pure Power, Fur Coat, Flare Boost, Mega Launcher, Filter, Solid Rock, Prism Armor, Neuroforce, Fluffy, Shadow Shield
 
@@ -783,6 +841,13 @@ Visible choices:
 - Fluffy on a contact Fire move: ×0.5 only in the reference; ×1 in the
   main games.
 - Reckless boosts Struggle in the reference.
+
+Batch 35 is built (ABL-093 to ABL-101), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+no visible choice departs. Reckless, Shadow Shield and Fluffy are rows of
+`power_factor.gd`; Pure Power, Fur Coat and Flare Boost of
+`stat_boost.gd`; Mega Launcher, Neuroforce, Filter, Solid Rock and Prism
+Armor of `damage_factor.gd`.
 
 ### Batch 36: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Motor Drive, Lightning Rod, Cute Charm, Magnet Pull
 
@@ -805,6 +870,15 @@ Visible choices:
   reference.
 - Unaware: the attacker's raised Attack counts on a critical hit in the
   reference.
+
+Batch 37 is built (ABL-102 to ABL-112), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+neither visible choice departs. Tangled Feet, Serene Grace and Super Luck
+are `abilities/odds.gd`; Simple and Wonder Guard have their own scripts.
+No Guard and Unaware are read by id in `battle_formulas.gd` (the chance of
+hit, the damage's stages), Scrappy in its `type_factors()` (which now
+takes the move's user), Rock Head in `battle_health.gd`'s recoil, Light
+Metal in `weight()` of `battler.gd`.
 
 ### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
 
@@ -851,6 +925,43 @@ Visible choices:
   enters as Blade in the reference; the main games always enter in
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
+
+Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
+are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
+Skin and Merciless, as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
+the chance.
+
+Batch 41's presence abilities (ABL-118 to ABL-120) are
+`abilities/presence.gd`: Download, Forewarn and Pressure, as the
+reference throughout (Poképédia alone is readable; Bulbapedia and the
+fandom unreachable). Pressure makes any move of a foe cost 1 PP more
+(`pp_cost()`, read where `battle.gd` spends the PP), Download reads one
+foe drawn, and Forewarn weighs a move by its power alone.
+
+Batch 41's form abilities (ABL-121 to ABL-123) are `abilities/disguise.gd`
+and `abilities/stance_change.gd`, as the reference throughout (Poképédia
+alone is readable; Bulbapedia and the fandom unreachable). Disguise keeps
+a blow off through a new hook, `blow_prevention()`, asked in
+`hurt_by_move()` after the doll: the blow is kept in `battle.blows` as
+`kept_off`, so no recoil follows it (`doll_took()`) and its target gets
+nothing more of the move (`proceed()`). Stance Change turns as the move is
+tried; an Aegislash enters in its own form (Studio's form 0, Blade).
+
+Batch 41's item abilities (ABL-124 to ABL-126) are `abilities/harvest.gd`,
+`abilities/symbiosis.gd` and Pickup in `battle_items.gd` (`pick_up()`, as
+a battle is won, its tables in `pickup_items.gd` or the `battle` config's
+`pickup_items`), as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable). Harvest reads the item
+used up (batch 13) and asks the grown berry's own check
+(`harvested()` of `WgItemEffect`), which waits for what the berry is for:
+the reference eats a grown Persim or Leppa Berry at once, a slip.
+Symbiosis reaches allies (batch 31).
+
+Shadow Tag (ABL-132) is `abilities/shadow_tag.gd`: it keeps a foe from
+switching out, as the reference, and from running away too, as Arena Trap
+(RCT-035), through the same `escape_refusal()`; a Ghost and a foe holding
+Shadow Tag get away, as the reference.
 
 ## Order
 

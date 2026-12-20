@@ -129,7 +129,7 @@ A file the engine cannot read (broken, not a game, of a newer engine) is refused
 3. `overwrite_text`, if the file holds a game and `ask_to_overwrite`;
 4. `saved_text`, held `saved_seconds` (1.0), if `say_saved`; `failed_text` when the write failed, always.
 
-Its fields are its words (`wg.save.question`, `wg.save.overwrite`, `wg.save.saved`, `wg.save.failed`, `wg.save.which_file`, `wg.save.file_choice`, `wg.save.new_file_choice`) and its steps (`ask_to_save`, `ask_to_overwrite`, `say_saved`, all on). Signal `done(saved)`. Override `_choose_file(current)` to choose the file your way. `WgSaveScreen.describe(summary, texts)` gives a summary's `place` and `time` (`h:mm`) as the card shows them.
+Its fields are its words (`wg.save.question`, `wg.save.overwrite`, `wg.save.saved`, `wg.save.failed`, `wg.save.which_file`, `wg.save.file_choice`, `wg.save.new_file_choice`) and its steps (`ask_to_save`, `ask_to_overwrite`, `say_saved`, all on). Signal `done(saved)`. Override `_choose_file(current)` to choose the file your way, `_confirm(text)` to ask yes or no your way (true for yes), and `_tell(text, written)` to say the game saved or not your way. `WgSaveScreen.describe(summary, texts)` gives a summary's `place` and `time` (`h:mm`) as the card shows them.
 
 ## The choice of a game
 

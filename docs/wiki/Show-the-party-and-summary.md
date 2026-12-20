@@ -8,7 +8,7 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 
 | Mode | Opened by | Confirm offers |
 |---|---|---|
-| `menu` | the pause menu's **Pokémon** entry (shown while `party:any` holds) | its moves with a map use, Summary, Move, Give, Take |
+| `menu` | the pause menu's **Pokémon** entry (shown while `party:any` holds) | its moves with a map use or a use of the engine's, Summary, Move, Give, Take |
 | `choose` | `Wildgrass.party.choose()` | Select, Summary, Cancel |
 | `team` | `Wildgrass.party.choose({"mode": &"team", …})` | Enter or Withdraw, Summary, Confirm, Cancel |
 | `fuse`, `separate` | `Wildgrass.party.choose({"mode": &"fuse", …})` | no question: confirm picks the Pokémon at once |
@@ -81,11 +81,28 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 
 | Choice | Shown | Does |
 |---|---|---|
-| a move with a map use | not an egg, the move's `map_use` above 0 | closes the screen and the menu, sets `chosen_value`, runs that common event (see [Add a move](Add-a-move)) |
+| a move with a map use | not an egg, the move's `map_use` above 0, or a use of the engine's (below) | closes the screen and the menu, sets `chosen_value`, runs that common event (see [Add a move](Add-a-move)); a use of the engine's wins |
 | Summary | a `summary` screen is set | opens it |
 | Move | two Pokémon or more | the next Pokémon confirmed swaps with it |
 | Give | not an egg | opens the bag on the items it can hold (`WgItem.holdable`), in the pockets of `hold_pockets`; the one held goes back to the bag |
 | Take | not an egg, holding an item | puts it back in the bag |
+
+**Moves the engine uses itself.** Some moves need no common event: the `party` config's `field_moves` names each one's built-in use, and the party screen offers the move whatever its `map_use`, the use winning over it (`WgFieldMoves`, `Wildgrass.party.field_moves`):
+
+| Use | Moves by default | Does |
+|---|---|---|
+| `share_hp` | `milk_drink`, `soft_boiled` | asks "Choose a Pokémon." on the screen; another one alive and hurt gets a fifth of the user's HP, the user losing it; refused when the user would give its last HP |
+| `sweet_scent` | `sweet_scent` | closes the screen and the menu; with no weather, a wild Pokémon of the ground the player stands on comes out (`wg.field_moves.nothing_here` where none lives, `wg.field_moves.scent_faded` under a weather) |
+| `fly` | `fly` | refused unless the `map` config's `fly_flag` is on (where it names one), else unless the map shown is `outside` and `warp_out`; closes, opens the world map in mode `fly` ([Name places](Name-places)); a zone chosen, ends a surf and a hold (`ride.take_off()`, [Surf and ride a bike](Surf-and-ride-a-bike)), shows the field move bar and takes the player to its `fly_point`, facing down, or runs the `map` config's `fly_event` with the point's map number, x and y in its three `fly_values` ([Add a map](Add-a-map)); cancelled, nothing |
+| `defog` | `defog` | offered always, refused unless the weather shown is in `defog_weathers` (`fog`); closes, shows the field move bar, says `wg.battle.used`, and the weather shows `none` until the player leaves the map |
+
+A use refused says "It won't have any effect." and the screen stays. A use on the map runs once the screens are shut, the player held as by a common event (`Wildgrass.events.commons.start_call(callable)`, through `WgEventCall`). Give a move a use of your own, which wins over the config's:
+
+```gdscript
+Wildgrass.party.field_moves.add(&"headbutt", func(pokemon: WgPokemon) -> void:
+	await Wildgrass.dialogue.say("my_game.headbutt"))           # on the map
+Wildgrass.party.field_moves.add(&"heal_bell", my_heal_bell, false)  # on the screen: callable(screen, pokemon)
+```
 
 **Add a choice of yours** with `Wildgrass.party.add_choice(id, text, callable, condition, before, test)`, the way the pause menu takes entries ([Add a menu entry](Add-a-menu-entry)): `text` a text key; `callable(pokemon)` awaited once taken; shown while the story `condition` holds and `test(pokemon)`, if given, is true; before the engine's choice `before` (`&"summary"`, `&"move"`, `&"give"`, `&"take"`), else last. `remove_choice(id)` takes it back.
 
