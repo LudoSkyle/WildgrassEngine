@@ -177,9 +177,10 @@ static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, mo
 
 
 ## `move` of `user` hurts `target` by `amount`, as the target's effects
-## hold it back (`held_back()`): its HP, the critical hit's and (when
-## `told`: a move's last blow on it) the effectiveness' words, then its
-## fainting. The HP lost.
+## hold it back (`held_back()`): its HP, the critical hit's (naming the
+## target when the move strikes several it reached, as the reference's)
+## and (when `told`: a move's last blow on it) the effectiveness' words,
+## then its fainting. The HP lost.
 static func hurt_by_move(
 	battle: WgBattle,
 	user: WgBattler,
@@ -198,9 +199,15 @@ static func hurt_by_move(
 		{"target": target, "critical": critical, "effectiveness": effectiveness, "last": told}
 	)
 	var said: Array[WgBattleEvent] = []
-	if critical:
-		said.append(WgBattleEvent.message("wg.battle.critical"))
 	var values := {"pokemon": target.name()}
+	if (
+		critical
+		and battle.procedures != null
+		and battle.procedures.procedure_for(move).reached_several
+	):
+		said.append(WgBattleEvent.message(target.key("wg.battle.critical_on"), values, target))
+	elif critical:
+		said.append(WgBattleEvent.message("wg.battle.critical"))
 	if told and effectiveness > 1.0:
 		said.append(WgBattleEvent.message(target.key("wg.battle.super_effective"), values, target))
 	elif told and effectiveness > 0.0 and effectiveness < 1.0:
@@ -346,7 +353,8 @@ static func held_back(
 ## its stages it reads, the user's unless given (Foul Play: the target's;
 ## a critical hit then leaves all its stages out, as the reference's). A
 ## move reaching several deals the `battle` config's `spread_factor` of it
-## (a double, step 8).
+## (a double, step 8). On a doll it meets (`meets()` of
+## `effects/substitute.gd`), at most the doll's HP, as the reference's.
 static func damage(
 	battle: WgBattle,
 	user: WgBattler,
@@ -424,7 +432,10 @@ static func damage(
 	for factor in factors:
 		dealt = floori(dealt * factor)
 	dealt = floori(dealt * mod3(both, user, target, move, factors))
-	return clampi(dealt, 1, maxi(target.hp, 1))
+	var most := target.hp
+	if _Substitute.meets(user, target, move):
+		most = (target.effect(&"substitute") as _Substitute).hp
+	return clampi(dealt, 1, maxi(most, 1))
 
 
 ## True if `holder`'s Unaware leaves `other`'s stages out (design 41, batch

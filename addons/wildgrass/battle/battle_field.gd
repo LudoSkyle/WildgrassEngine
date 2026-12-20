@@ -341,7 +341,8 @@ static func tell_weather(battle: WgBattle) -> void:
 ## (`on_move_type_change()`: Liquid Voice) unless the procedure keeps it
 ## (`type_kept`: Hidden Power), in a copy, never `move`; then
 ## those effects are told before its accuracy (`on_pre_accuracy_check()`:
-## Protean).
+## Protean), once the move is found usable (`usable()`), as the
+## reference's.
 static func played(
 	battle: WgBattle,
 	procedure: WgMoveProcedure,
@@ -361,8 +362,14 @@ static func played(
 		if found == move:
 			found = move.duplicate() as WgMove
 		found.type = type
-	for effect in effects:
-		effect.on_pre_accuracy_check(battle, user, targets, found)
+	# Asked with nothing drawn: `proceed()` asks again, with the same draw
+	# (Protect's odds).
+	var state := battle.random.state
+	var usable := procedure.usable(battle, user, found)
+	battle.random.state = state
+	if usable:
+		for effect in effects:
+			effect.on_pre_accuracy_check(battle, user, targets, found)
 	return found
 
 

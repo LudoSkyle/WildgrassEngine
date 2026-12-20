@@ -56,7 +56,7 @@ static func near(battler: WgBattler, others: Array[WgBattler]) -> Array[WgBattle
 ## (`adjacent_pokemon`, `adjacent_all_pokemon`); every foe (`all_foe`,
 ## `random_foe`), with every ally (`any_other_pokemon`), and itself last
 ## (`all_pokemon`: Perish Song, Wonder Room…); every ally (`adjacent_ally`,
-## as the reference); itself and the allies next to it
+## as the reference; `all_ally_but_user`); itself and the allies next to it
 ## (`user_or_adjacent_ally`).
 static func reachable(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[WgBattler]:
 	var kind := move.target
@@ -66,7 +66,7 @@ static func reachable(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[
 	if kind == &"user_or_adjacent_ally":
 		found.append(user)
 		found.append_array(near(user, allies))
-	elif kind == &"adjacent_ally":
+	elif kind in [&"adjacent_ally", &"all_ally_but_user"]:
 		found.assign(allies)
 	elif kind in [&"all_foe", &"random_foe"]:
 		found.assign(foes)
@@ -104,7 +104,8 @@ static func choosable(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[
 
 
 ## Whom `move` of `user`, aimed at `position` of `side`, reaches now, alive.
-## A move on its user's side: the user (with its allies for `all_ally`).
+## A move on its user's side: the user (with its allies for `all_ally`);
+## its allies alone, none in a single battle (`all_ally_but_user`).
 ## One on several: all it may reach (`reachable()`). One target, as the
 ## reference's: the one aimed at; fallen, the one next to its place on its
 ## side, else any of that side it may reach; none there, none (never the
@@ -121,6 +122,8 @@ static func targets(
 		if kind == &"all_ally":
 			found.append_array(allies_of(battle, user))
 		return found
+	if kind == &"all_ally_but_user":
+		return allies_of(battle, user)
 	if kind == &"user_or_adjacent_ally" and side != user.side:
 		found.append(user)
 		return found

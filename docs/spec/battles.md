@@ -753,7 +753,7 @@ a Pokémon hit by a Fire move frozen.
 
 ### BTL-041 Types keep statuses out: Electric paralysis, Fire burn, Poison and Steel poison, Ice freeze
 
-A Grass Pokémon is unaffected by a powder.
+A powder move doesn't affect a Grass Pokémon at all (MOV-339).
 
 - **Given** a Fire Pokémon, **when** Will-O-Wisp is used on it, **then**
   "… cannot be burned" and no status.
@@ -1571,14 +1571,20 @@ Tests: `tests/battle/double_battle_test.gd::test_a_switch_to_the_one_the_other_c
 ### BTL-087 A Pokémon that fainted is replaced in its own place at the end of the turn; with none left, the place stays empty
 
 A trainer's next comes where its fallen one stood. No switch is offered
-before a trainer sends its next.
+before a trainer sends its next. A Revive on one whose place stayed empty
+puts it back there, as the reference's: it comes out, and chooses from
+the next turn.
 
 - **Given** the player's second fainted, **when** the turn ends, **then**
   the party screen asks for its place; with no other able, it stays
   empty and the battle goes on.
 
 Tests: `tests/battle/double_battle_test.gd::test_a_fainted_one_is_replaced_in_its_place_none_left_the_place_stays_empty`,
-`tests/battle/double_battle_test.gd::test_a_trainer_s_next_comes_in_the_place_of_the_one_that_fell`
+`tests/battle/double_battle_test.gd::test_a_trainer_s_next_comes_in_the_place_of_the_one_that_fell`,
+`tests/battle/move_mechanics_test.gd::test_a_revive_puts_a_fainted_one_back_on_its_empty_place`
+
+Why: The reference's kept for a Revive: Bulbapedia's and Poképédia's
+Revive say nothing of a place left empty.
 
 ### BTL-088 Running away in a double is tried at once, by speed against the foe in front; failed, the Pokémon not chosen yet do nothing
 
