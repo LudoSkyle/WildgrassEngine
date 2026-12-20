@@ -1484,6 +1484,27 @@ Tests: `tests/battle/double_screen_test.gd::test_the_targets_in_the_box_those_ou
 `tests/battle/double_battle_test.gd::test_each_kind_reaches_its_targets`,
 `tests/battle/double_battle_test.gd::test_a_random_foe_is_drawn_between_the_two`
 
+### BTL-146 The pointer chooses and clicks the menu, the moves and the targets; the wheel and right button are keys
+
+Every look the same (CTL-029, CTL-030). The pointer moving over a place
+puts the cursor there with its sound; a click confirms it, as the confirm
+key. Only the places of the phase shown, the box shown; a move the
+Pokémon does not know, a place past the grid or one out of reach takes
+nothing, a click on a target out of reach the buzzer. The right button is
+cancel, the wheel up and down.
+
+- **Given** a double, **when** the pointer goes over BAG, the wheel down
+  and up, a click on FIGHT, on Pound, over Plainmon itself and a click on
+  it, the right button, Pound again and a click on Birdmon, **then** three
+  cursor sounds, the buzzer, the moves again and Birdmon aimed at.
+- **Given** the menu, **when** the pointer goes over a move, the place
+  shown or past the end, **then** nothing; over POKéMON, the cursor there.
+
+Tests: `tests/battle/double_screen_test.gd::test_the_pointer_chooses_and_clicks_the_menu_the_moves_and_the_targets`,
+`tests/battle/battle_pointer_test.gd::test_the_menu_takes_the_pointer_only_shown_in_its_phase`,
+`tests/battle/battle_pointer_test.gd::test_the_moves_and_the_targets_take_the_pointer_their_cursors_shown`,
+`tests/battle/battle_pointer_test.gd::test_a_triple_s_targets_are_wired_in_the_grid_s_order`
+
 ### BTL-084 A foe aimed at that fell leaves the move to the other foe; a partner that fell leaves it with none
 
 - **Given** a move on the first foe, **when** it fainted before the move,

@@ -215,6 +215,31 @@ func test_the_targets_in_the_box_those_out_of_reach_dimmed_the_buzzer() -> void:
 	assert_int(battle.sides[0][1].hp).is_less(battle.sides[0][1].max_hp)
 
 
+func test_the_pointer_chooses_and_clicks_the_menu_the_moves_and_the_targets() -> void:
+	_party()
+	# Plainmon: over BAG, then the wheel to POKéMON and back up; a click on
+	# FIGHT, on Pound; over itself, refused, its click the buzzer; the right
+	# button back to the moves; Pound, a click on Birdmon. Aquamon: keys.
+	_world.inputs.assign(["point:menu:1", "wheel_down", "wheel_up", "click:menu:0"])
+	_world.inputs.append_array(["click:moves:0", "point:targets:2", "click:targets:2"])
+	_world.inputs.append_array(["right_button", "click:moves:0", "click:targets:1"])
+	_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	for _turn in 2:
+		_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	assert_str(await _world.play(_double(_foes()))).is_equal("won")
+	var plainmon := _picks.slice(0, 5).map(func(pick: Array) -> Array: return [pick[0], pick[2]])
+	assert_array(plainmon).is_equal(
+		[[&"menu", 0], [&"moves", 0], [&"targets", -1], [&"moves", 0], [&"targets", 1]]
+	)
+	var sounds := _world.fake_audio.played.filter(
+		func(played: Variant) -> bool: return played in ["play cursor", "play buzzer"]
+	)
+	assert_array(sounds.slice(0, 4)).is_equal(
+		["play cursor", "play cursor", "play cursor", "play buzzer"]
+	)
+	assert_array(_world.heard).contains(["Plainmon used Pound!"])
+
+
 func test_the_party_refuses_each_one_on_the_field() -> void:
 	_party(3)
 	# POKÉMON; Aquamon, out: Switch, refused; back to the menu; then each

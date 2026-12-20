@@ -74,11 +74,50 @@ func wild(foe: WgPokemon) -> WgBattle:
 
 
 ## Presses `action` on the screens.
+## `action` pressed; or the mouse: "point:<what>:<at>" moves over the menu's,
+## the moves' or the targets' place, "click:<what>:<at>" clicks it, and
+## "wheel_up", "wheel_down", "right_button" go as the engine sends them.
 func press(action: String) -> void:
+	if action.contains(":"):
+		_mouse_on(action.split(":"))
+		return
+	var buttons := {
+		"wheel_up": MOUSE_BUTTON_WHEEL_UP,
+		"wheel_down": MOUSE_BUTTON_WHEEL_DOWN,
+		"right_button": MOUSE_BUTTON_RIGHT
+	}
+	if buttons.has(action):
+		var button := InputEventMouseButton.new()
+		button.button_index = buttons[action]
+		button.pressed = true
+		screens.handle_pointer_key(button, dialogue.config().actions)
+		return
 	var event := InputEventAction.new()
 	event.action = action
 	event.pressed = true
 	screens.handle_input(event)
+
+
+func _mouse_on(parts: PackedStringArray) -> void:
+	var screen := battle_screen()
+	var labels: Array[NodePath] = (
+		screen.menu_labels
+		if parts[1] == "menu"
+		else (
+			screen.move_labels
+			if parts[1] == "moves"
+			else WgBattleScreen._ScreenPlaces.grid_labels(screen)
+		)
+	)
+	var event: InputEvent
+	if parts[0] == "point":
+		event = InputEventMouseMotion.new()
+		(event as InputEventMouseMotion).relative = Vector2(1, 0)
+	else:
+		event = InputEventMouseButton.new()
+		(event as InputEventMouseButton).button_index = MOUSE_BUTTON_LEFT
+		(event as InputEventMouseButton).pressed = true
+	(screen.get_node(labels[int(parts[2])]) as Control).gui_input.emit(event)
 
 
 ## The battle screen open, if any.

@@ -14,6 +14,7 @@ const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const BitmapFont := preload("res://tests/support/studio_bitmap_font.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
 const Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 ## What the screen showed, by moment.
@@ -376,6 +377,33 @@ func test_the_four_buttons_slide_in_the_arrow_goes_to_the_chosen_and_sways() -> 
 	assert_that(cursor.global_position).is_equal(Vector2(231, 188))
 	screen.advance(0.25)
 	assert_that(cursor.global_position).is_equal(Vector2(234, 188))
+
+
+func _until(screen: WgStudioBattleScreen, phase: StringName) -> void:
+	for _step in 100:
+		if screen.phase == phase:
+			break
+		screen.advance(0.05)
+	# Slid in.
+	screen.advance(0.2)
+	assert_str(screen.phase).is_equal(phase)
+
+
+func test_the_mouse_reaches_the_buttons_the_moves_and_the_targets_through_their_pictures() -> void:
+	var screen := _choosing(true)
+	_until(screen, &"menu")
+	Mouse.move_onto(screen.get_node(screen.menu_labels[3]))
+	assert_int(screen._menu_at).is_equal(3)
+	Mouse.press_on(screen.get_node(screen.menu_labels[0]))
+	_until(screen, &"moves")
+	Mouse.press_on(screen.get_node(screen.move_labels[0]))
+	_until(screen, &"targets")
+	var grid := WgBattleScreen._ScreenPlaces.grid_labels(screen)
+	Mouse.move_onto(screen.get_node(grid[1]))
+	assert_int(screen._target_at).is_equal(1)
+	# Chosen: the partner's turn.
+	Mouse.press_on(screen.get_node(grid[0]))
+	assert_str(screen._choosing.name()).is_equal("Aquamon")
 
 
 func test_the_buttons_are_in_the_game_s_language() -> void:

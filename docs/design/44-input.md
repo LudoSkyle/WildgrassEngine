@@ -366,7 +366,7 @@ pages and, where texts or configs change, a sample branch.
    MNU-010, SSC-007, SSC-190.
 6. **The battle**: the menu, the moves, the targets, both looks. Its code
    goes in a helper of its own (`battle_screen_pointer.gd`): the battle
-   screen is at 950 lines.
+   screen is at 950 lines. Done: BTL-146, SSC-192.
 7. **The bag and the party**, both looks. The party screen is at 940 lines:
    its pointer code goes in a helper too.
 8. **The save slots**, after the interface session's save screen is
