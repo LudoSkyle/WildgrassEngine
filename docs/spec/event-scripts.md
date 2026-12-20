@@ -883,8 +883,12 @@ Tests: `tests/studio/script_context_characters_test.gd::test_characters_as_studi
 - **Given** a watcher, **when** `player_spotted`, `detect_player`,
   `detect_player_rect` and `detect_player_circle` are asked, **then**
   they answer as the engine's sight, line, rectangle and circle.
+- **Given** switch 75 on (`Env_Detection`), **when** any of them, or
+  the `_rect` and `_directional` ones, is asked, **then** none sees the
+  player and no appearance common event is wanted; off, they see again.
 
-Tests: `tests/studio/script_context_characters_test.gd::test_seeing_the_player_as_studio_s_words_say`
+Tests: `tests/studio/script_context_characters_test.gd::test_seeing_the_player_as_studio_s_words_say`,
+`tests/studio/script_context_characters_test.gd::test_no_one_sees_the_player_while_switch_75_is_on`
 
 ### SCR-047 Studio's words lift a character, its shadow, set its depth and nudge the view, in Studio's units
 
@@ -1178,10 +1182,12 @@ Tests: `tests/studio/battle_words_test.gd::test_a_wild_battle_word_of_a_species_
 
 ### SCR-064 In a Studio project, a trainer walks up to the player, its eye music a file or a trainer's
 
-`trainer_eye_sequence(phrase, eye_bgm: …)` is the trainer's sight
-(`WgEventTrainerSight`), the list's next command waiting for it: a music
-the game has, or Studio's trainer whose encounter music plays (a
-number); none, the `audio` config's `trainer_eye`. Its phrase may name a
+`trainer_eye_sequence(phrase, eye_bgm: …, exclamation_se: …)` is the
+trainer's sight (`WgEventTrainerSight`), the list's next command waiting
+for it: a music the game has, or Studio's trainer whose encounter music
+plays (a number); none, the `audio` config's `trainer_eye`. Its
+exclamation, an effect; none, the `exclamation` sound. Either may be an
+array with its volume and pitch in hundredths. Its phrase may name a
 line of Studio's files.
 
 - **Given** event 1 three cells above the player, **when**
@@ -1189,8 +1195,13 @@ line of Studio's files.
   **then** it walks up next to the player, both face each other, that
   music plays over the map's and "Hey, you!" is said.
 - **Given** `eye_bgm: 13`, **then** `trainer_13`'s eye music plays.
+- **Given** `eye_bgm: ["spotted.ogg", 80, 110]` and `exclamation_se:
+  ["surprised", 50, 150]`, **then** `surprised` plays at 0.5 and 1.5 as
+  it spots the player, `spotted.ogg` at 0.8 and 1.1 (TRN-114);
+  `exclamation_se: "pop"`, `pop` as it is.
 
-Tests: `tests/studio/battle_words_test.gd::test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks`
+Tests: `tests/studio/battle_words_test.gd::test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks`,
+`tests/studio/battle_words_test.gd::test_a_trainer_walks_up_with_its_sounds_volume_and_pitch_in_hundredths`
 
 ### SCR-065 In a Studio project, a battle a script describes is played with its team and its music
 

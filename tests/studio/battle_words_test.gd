@@ -590,6 +590,42 @@ func test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks() -
 	assert_array(_world.fake_audio.played).contains(["over trainer_eye eye_13"])
 
 
+func test_a_trainer_walks_up_with_its_sounds_volume_and_pitch_in_hundredths() -> void:
+	_trainer(13, 5)
+	var event := _event(Vector2i(5, 2))
+	await _play(
+		(
+			[
+				_script(
+					(
+						'trainer_eye_sequence("Hey!", {eye_bgm = ["spotted.ogg", 80, 110], '
+						+ 'exclamation_se = ["surprised", 50, 150]})'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		),
+		event,
+		[]
+	)
+	assert_array(_world.fake_audio.played).contains_exactly(
+		["effect surprised 0.5 1.5", "over trainer_eye spotted.ogg 0.8 1.1"]
+	)
+	_world.fake_audio.played.clear()
+	event.place_at(Vector2i(5, 2))
+	await _play(
+		(
+			[_script('trainer_eye_sequence("Again!", {eye_bgm = [13], exclamation_se = "pop"})')]
+			as Array[WgEventCommand]
+		),
+		event,
+		[]
+	)
+	assert_array(_world.fake_audio.played).contains_exactly(
+		["effect pop 1.0 1.0", "over trainer_eye eye_13"]
+	)
+
+
 func test_the_battles_background_a_script_names_until_the_next_warp() -> void:
 	var picture := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	var folder := _world.sandbox.root + "graphics/battlebacks/"

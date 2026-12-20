@@ -84,7 +84,7 @@ Rules:
 | species, types, moves, abilities, natures, items, zones, encounter tables (`WgEncounterTable`), quests | `Data/Studio/<kind>/`; each text a key (`item.potion.name`) with its words in `data.csv` |
 | moves Studio ships with values none of the main games has | the main games' value instead, while the field still holds Studio's (`addons/wildgrass/studio/studio_main_games.gd`) |
 | ribbons | Studio's own list of ribbons, named by its text files, pictures from `graphics/interface/ribbons/` |
-| trainers (`WgTrainer`) | `Data/Studio/trainers/`: party, bag, AI level, base money, two at a time (`vsType` 2), three at a time (`vsType` 3); name, class, won and lost texts as keys (`trainer.trainer_10.name`, `trainer_class.scout.name`); picture and artworks from `graphics/battlers/`, bar and mugshot from `graphics/battlebacks/vs_bar/`, musics from `audio/bgm/`. Studio's scripts name a trainer by its number: `trainer_<number>`; a trainer whose `dbSymbol` is not that is a problem the import prints |
+| trainers (`WgTrainer`) | `Data/Studio/trainers/`: party, bag, AI level, base money, two at a time (`vsType` 2), three at a time (`vsType` 3); name, class, won and lost texts as keys (`trainer.trainer_10.name`, `trainer_class.scout.name`); picture and artworks from `graphics/battlers/`, bar and mugshot from `graphics/battlebacks/vs_bar/`, musics from `audio/bgm/`; its `battleId`, its battles' script once translated (`00003.gd` in the `wildgrass/studio/battle_scripts` setting's folder; one not there yet is a problem the import prints once). Studio's scripts name a trainer by its number: `trainer_<number>`; a trainer whose `dbSymbol` is not that is a problem the import prints |
 | `res://pokemon/index.json` | the species' index the engine reads |
 | `config/pokemon.json` | highest level, effort limits (when Studio's settings give a highest level) |
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
@@ -186,6 +186,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
+| `battle` | `no_ball_flag` | `switch_45` (a trainer's first Pokémon comes without a ball, as a follower) |
 | `battle` | `wild_ally_variable`, `wild_second_ally_variable`, `wild_ally_format` | `variable_36`, `variable_38`, `trainer_%d` (Studio's trainers fighting beside the player in the wild) |
 | `nuzlocke` | `on_flag`, `defeat_allowed_flag` | `switch_16` (the Nuzlocke mode on), `switch_46` (a defeat allowed in it) |
 | `pokedex` | `condition` | `switch_100` |

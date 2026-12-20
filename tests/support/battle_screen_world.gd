@@ -232,11 +232,15 @@ class FakeAudio:
 	func play_music(sound_name: StringName, volume := 1.0, _pitch := 1.0) -> void:
 		played.append("music %s %s" % [sound_name, volume])
 
-	func play_over(role: StringName, sound_name := &"") -> void:
-		played.append("over %s %s" % [role, sound_name])
+	func play_over(role: StringName, sound_name := &"", volume := 1.0, pitch := 1.0) -> void:
+		var how := "" if volume == 1.0 and pitch == 1.0 else " %s %s" % [volume, pitch]
+		played.append("over %s %s%s" % [role, sound_name, how])
 
 	func stop_effects() -> void:
 		played.append("stop effects")
+
+	func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
+		played.append("effect %s %s %s" % [sound_name, volume, pitch])
 
 	func cry(species: StringName, form := 0, _volume := 1.0, _force := false) -> bool:
 		played.append("cry %s" % species)
