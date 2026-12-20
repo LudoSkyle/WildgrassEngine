@@ -2,9 +2,9 @@
 
 A move used in battle plays its animation between "{pokemon} used
 {move}!" and its damage. Feature 33 set these animations aside. This
-design says what the reference does, what animation files people share,
-and how the engine plays them: as files, the norm everywhere, linked to
-the moves by a table. The same tool then plays the other battle
+design says what the reference does and how the engine plays them, as
+Studio does: a game maker drops an animation sheet into the animations
+folder, names it in a table, and it plays. The same tool then plays the other battle
 animations the engine does not show yet: statuses, stat changes,
 weathers, terrains and a few effects. The owner answered its questions on
 20/12; their answers are written in.
@@ -163,29 +163,10 @@ Mirage has no battle yet, so nothing to keep.
 
 ## What people share
 
-The owner's rule: people share animation files, not code. This is what
-fan-game makers actually exchange:
-
-1. **The reference's files.** A Studio project's `Animations.rxdata`, its
-   two tables, its sheets and its sounds, usually as a whole project. The
-   reference's own scripted animations are code and are not shared.
-2. **Existing engines' packs**, the largest libraries: a move animation
-   project for every generation up to the ninth (thousands of downloads),
-   a Gen 3 pack of about 100 animations, and full sets lifted from known
-   fan games. Their forms:
-   - one data file of all the animations: RPG Maker's model, each cell
-     with its own focus (the user, the target, both, or the screen), and
-     patterns −1 and −2 standing for the user's and the target's
-     pictures;
-   - a move-to-animation table;
-   - single-animation files, one per animation, exported and imported by
-     their editor: the same data encoded as text;
-   - always next to the sheets (PNG grids of 192 × 192 cells) and the
-     sounds.
-3. **Effect sheets alone.** PNG strips or grids of frames, from
-   generators, asset stores or pixel-art tools, with no data.
-4. **Godot's own.** A scene, `SpriteFrames` or particles, shared as Godot
-   files.
+Fan-game makers share animation sheets (PNG, with their sounds), and
+data files of RPG Maker's model that existing engines read. As Studio,
+the engine takes a sheet as it is: dropped in the folder, named in the
+table.
 
 ## What the engine does today
 
@@ -206,17 +187,28 @@ fan-game makers actually exchange:
 
 ## What the engine will do
 
-### The norm: an animation file
+### A sheet, dropped in
 
-A battle animation is a `WgBattleAnimation` resource: one `.tres` file
-next to its sheet. A game maker never makes a scene for it; the engine
-plays it. It follows RPG Maker's model, which the reference and existing
-engines share, so their files come in without anything rewritten.
+The usual gesture is Studio's. A game maker drops a sheet (PNG) into the
+animations folder (`graphics/animations/`, as the reference's), names it
+in the table, and it plays. Nothing to make in the inspector, no file to
+write by hand.
 
-- `sheet`: the texture. `cell_size` (192 × 192 by default) cuts it into
-  cells, read left to right then down.
-- `fps`: frames a second, 20 by default.
-- `hue`: degrees by which the sheet's colours turn.
+The engine cuts a sheet by the reference's rule: **cells of 192 × 192,
+read left to right, then down**. It plays them in order at 20 frames a
+second, up to the last cell that is not empty (found once, as the sheet
+is read), each centred on its
+Pokémon: the user's for a `user` entry, each target's for a `target`
+entry. The row's `sound`, if any, plays as it starts.
+
+### The full form: `WgBattleAnimation`
+
+What the Studio import writes for the reference's animations: a `.tres`
+next to its sheet, with cells placed frame by frame. A game maker does
+not need it for the usual case, but can open and change it.
+
+- `sheet`, `cell_size` (192 × 192 by default), `fps` (20), and `hue`,
+  the degrees by which the sheet's colours turn.
 - `anchor`: where `user` and `target` cells stand on a picture: its top
   (y − h/8), its middle or its bottom (y + h/8).
 - `reverse`: how it plays when a foe's Pokémon uses it:
@@ -226,25 +218,22 @@ engines share, so their files come in without anything rewritten.
   - `never`: not reversed.
 - `frames`: per frame, its cells as numbers: pattern, x, y, zoom x and y,
   angle, mirror, opacity, blending (normal, add, subtract) and focus.
-  - The focus is `user`, `target`, `between` (a place on the screen's
-    standard layout, carried so that its user and target stand on the
-    real ones: a beam from one to the other) or `screen`.
+  - The focus is `user`, `target`, `between` (a place on the standard
+    layout, carried so that its user and target stand on the real ones)
+    or `screen`.
   - Pattern −1 is the user's own picture and −2 the target's: the cell
     moves, zooms or fades the Pokémon itself.
 - `timings`: at a frame, a sound (name, volume, pitch) and a flash, of
   the target's picture (colour, seconds), of the screen, or the picture
   hidden that long.
 
-**The simple form.** With no `frames`, it plays each cell of the sheet
-in order, one per frame, centred on its `focus` (the target by default).
-A PNG strip becomes an animation in the inspector: the sheet, the cell
-size, the frame rate, nothing else.
+### Playing them
 
-**Playing it.** The screen owns one player. It makes its sprites at the
-first animation of the battle (16 for each part that plays at once) and
-reuses them for every animation after. Each tick it sets each sprite's
-region, place, zoom, angle, mirror, opacity and material, then fires the
-timings:
+The screen owns one player, for sheets and full forms alike. It makes its
+sprites at the first animation of the battle (16 for each part that plays
+at once) and reuses them for every animation after. Each tick it sets
+each sprite's region, place, zoom, angle, mirror, opacity and material,
+then fires the timings:
 
 - three shared materials for the blendings, plus one hue material for
   each sheet and hue pair, kept for the battle;
@@ -254,16 +243,16 @@ timings:
 
 ### The exception: a scene or code
 
-When a file cannot say it, the table can name a `.tscn` instead. Its root
-is a `WgBattleAnimationScene` (a `Node2D`) with an `AnimationPlayer`, or
-a script of its own:
+When a sheet or a full form cannot say it, the table can name a `.tscn`.
+Its root is a `WgBattleAnimationScene` (a `Node2D`) with an
+`AnimationPlayer`, or a script of its own:
 
 - The engine places its children `User`, `Target` and `Between` (the
   last at the root's `between`, from 0 at the user to 1 at the target)
   and steps it on the screen's clock.
 - Its `user_*` and `target_*` properties (offset, scale, modulate,
   visible, flash) move the real pictures, put back at its end.
-- `sound()` and `flash()` work as in a file.
+- `sound()` and `flash()` work as in a full form.
 
 The 19 scripted animations come this way (Q4). It is not the usual way.
 
@@ -273,8 +262,10 @@ One config, `battle_animations` (`config/battle_animations.tres` or
 `.json`, like every config), links each thing to its files.
 
 - `moves`: by move id, `user`, `target` and optional `charge` (a two-turn
-  move's first turn; the reference plays none). Each is a path to a
-  `.tres` or a `.tscn`, or empty.
+  move's first turn; the reference plays none). Each names a file of the
+  animations folder: a sheet (`.png`), a full form (`.tres`) or a scene
+  (`.tscn`); or nothing. `sound`, also optional, names a sound played
+  as the move's animation starts (a sheet has none of its own).
 - `statuses`: by status. `stats`: `rise` and `fall`. `weathers`,
   `terrains` and `effects` (`flinch`, `berserk_gene`, `sand_spit`,
   `snow`, `strong_winds`): each by its id.
@@ -312,7 +303,7 @@ What it changes:
 ### On the screen
 
 In a new helper, `battle_screen_animation.gd`: `battle_screen.gd` has
-968 of its 1000 lines, and the rotation battles' session works in it.
+968 of its 1000 lines, and the rotation battles' session will come to it.
 
 1. When the table names nothing, nothing plays: no wait.
 2. Otherwise every bar and the party balls go away (the reference's). The
@@ -334,36 +325,22 @@ Studio's options order still names `battle_animation`; the options skip
 it, as any id that no option has. This pull request deletes design 10's
 note (design 10 had nothing else left) and design 27's section on it.
 
-### Bringing animations in
+### The Studio import
 
-Studio stays a module. The engine reads only its own files; each import
-writes them into the game's folders and is gone after. Each case of
-"what people share" comes in this way:
+Studio stays a module: the engine reads only its own files. At the
+project's import, `studio/studio_animations.gd`:
 
-1. **A Studio project, the reference's files.** The Studio module
-   (`studio/studio_animations.gd`) works at the project's import:
-   - It writes each animation moves use as
-     `animations/battle/<number>_<name>.tres`.
-   - It copies the sheets to the game's `graphics/animations/`; the
-     sounds come with the project's sounds.
-   - It fills `moves` from the two tables.
-     - Of the 76 moves the tables don't name, the 57 damaging ones get
-       animation 1 as their target's; the 19 status moves get none (Q3).
-     - The name's flags become `reverse`, and the position becomes
-       `anchor` (or the `screen` focus).
-     - The 16th cell becomes a −1 or −2 cell, and the timings become
-       `timings`.
-   - The same reader takes a lone `Animations.rxdata` with its
-     `graphics/animations/` folder (from the editor's Studio menu): an
-     animation shared for the reference comes in without the project.
-2. **Existing engines' packs**: their data file of all the animations,
-   their move table and their single-animation files. Q7.
-3. **An effect sheet alone**: the simple form, in the inspector. A tool's
-   timing data (frame durations) is not read: the sheet and one frame
-   rate.
-4. **Godot's own**: a scene, the exception above.
+- writes each animation moves use as a full form,
+  `graphics/animations/<number>_<name>.tres`, next to its sheet (the
+  sheets copied, the sounds coming with the project's):
+  - the name's flags become `reverse`, the position `anchor` (or the
+    `screen` focus);
+  - the 16th cell becomes a −1 or −2 cell, the timings `timings`;
+- fills `moves` from the two tables. Of the 76 moves the tables don't
+  name, the 57 damaging ones get animation 1 as their target's; the 19
+  status moves get none (Q3).
 
-The editor for the full form, a timeline of cells, is Q8.
+There is no editor for full forms (Q8).
 
 ### How it reads and keeps its resources
 
@@ -381,6 +358,7 @@ The editor for the full form, a timeline of cells, is Q8.
 | Setting | Default | Studio | Mirage |
 |---|---|---|---|
 | `battle_animations` config | empty: no animation | filled by the import | none yet |
+| A sheet's cells | 192 × 192, 20 a second | the same | — |
 | `WgBattleAnimation.fps` | 20 | 20 | — |
 | `WgBattleAnimation.cell_size` | 192 × 192 | 192 × 192 | — |
 | `WgBattleAnimation.reverse` | `turn` | from the name's flags | — |
@@ -400,7 +378,8 @@ The editor for the full form, a timeline of cells, is Q8.
     anchors, each `reverse` and the hue;
   - cells −1 and −2 moving the pictures, then putting them back;
   - each timing;
-  - the simple form;
+  - a sheet: its 192 × 192 cells in order, 20 a second, the empty ones
+    at its end left out, on the user or on each target, its sound;
   - the sprites made once for the battle;
   - the cache empty after closing, no leak.
 - **The screen:**
@@ -425,24 +404,23 @@ The editor for the full form, a timeline of cells, is Q8.
 
 ## Pull requests
 
-1. **Engine:** `WgBattleAnimation` and its player, the
+1. **Engine:** sheets and `WgBattleAnimation` with their player, the
    `WgBattleAnimationScene` exception, the `battle_animations` config
    (`moves`), the `animation` event, the screen's helper, and the
    threaded load and cache. Spec (BTL-092 and new requirements) and a
    wiki page, "Battle animations". It touches `battle_screen.gd` only to
-   call the helper, so the coordinator orders it with the rotation
-   battles.
+   call the helper; if a piece of it must move out to make room, it moves
+   in this pull request.
 2. **Studio:** the reference's move animations and the table, with the
-   sheets copied and the lone-file import. The Sample branch, its
+   sheets copied. The Sample branch, its
    `animations` judge and `play.gd`'s counts.
 3. **Engine:** statuses and stat changes (the `status` and `stat` events
    play the table's `statuses` and `stats`), the effects' `animation`
    events, weathers and terrains.
-4. **Studio:** the status and stat sheets as simple-form files, the five
+4. **Studio:** the status and stat sheets as full forms, the five
    fixed animations, and the weathers' and terrains' animations rebuilt
    as scenes (rain as one particles node).
-5. **Existing engines' packs** (if Q7 says so).
-6. **Studio:** the 19 scripted animations, rebuilt identical as scenes
+5. **Studio:** the 19 scripted animations, rebuilt identical as scenes
    from the project's sheets and sounds, last (Q4).
 
 ## Questions
@@ -475,30 +453,13 @@ plays on each target.
 always play. The status and stat sheets come all the same (pull requests
 3 and 4).
 
-**Q7 — Existing engines' packs.** The largest shared libraries are
-existing engines' packs: their one data file of all the animations,
-their move table and their single-animation files. They are RPG Maker's
-model too, with a focus per cell and the −1 and −2 patterns, which the
-engine's format already has.
+**Q7 — Other engines' packs. Chosen by the owner, 20/12:** no import of
+other engines' packs. The gesture is Studio's: drop a sheet into the
+animations folder, name it in the table, and it plays. The engine cuts a
+sheet by the reference's rule (192 × 192 cells); the full form stays what
+the Studio import writes; a scene stays possible for an animation apart.
 
-- (a) An import tool reads them in a module of its own, removable like
-  Studio, after pull request 2. The Ruby data reader now in `studio/`
-  moves to a shared place, since it reads nothing of Studio's.
-- (b) Not now: their makers convert them by hand.
-
-**Recommended: (a)**, so that what people share comes in as the owner
-asked.
-
-**Q8 — An editor for the full form.** Godot's inspector shows a file's
-frames as numbers.
-
-- (a) No editor of the engine's now: full animations come from imports,
-  hand-made ones use the simple form or a scene; a cell editor (a
-  timeline in Godot's editor) can be its own feature later.
-- (b) A cell editor in this feature.
-
-**Recommended: (a)**, the simplest for game makers today; it can be
-asked for later.
+**Q8 — An editor. Chosen by the owner, 20/12:** none now.
 
 ## Not here
 
