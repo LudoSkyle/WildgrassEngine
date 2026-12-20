@@ -227,6 +227,7 @@ func test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none() -> voi
 	assert_array([setup.trainers.size(), setup.allies[0].id, setup.double]).is_equal(
 		[1, &"trainer_5", true]
 	)
+	assert_bool(setup.ally_can_win).is_false()
 	(
 		assert_array(
 			[35, 36].map(
@@ -235,6 +236,22 @@ func test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none() -> voi
 		)
 		. is_equal([0, 0])
 	)
+
+
+func test_switch_48_on_the_friend_may_win_alone_in_that_battle_the_switch_left_on() -> void:
+	_trainer(6, 5)
+	_trainer(5, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.story.set_flag(&"switch_48")
+	await _play(
+		[_script("start_double_trainer_battle_with_friend(6, 0, 5)")] as Array[WgEventCommand],
+		_event(),
+		_accepts(20)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	assert_bool(_battles[0].setup.ally_can_win).is_true()
+	# As the reference: the switch is the game's to turn off.
+	assert_bool(_world.story.has(&"switch_48")).is_true()
 
 
 func test_two_trainers_fight_side_by_side() -> void:

@@ -885,8 +885,11 @@ gives its money for each of its two places, as the reference's.
   text, and 260 is won.
 - **Given** a lone trainer (10) fighting double with levels 5 and 7,
   **when** both fall, **then** "You defeated…" and 120 is won.
+- **Given** Amy's last down and Lou's standing, **then** the battle goes
+  on; once Lou's falls, it is won.
 
 Tests: `tests/battle/double_trainers_test.gd::test_beaten_together_both_named_each_one_s_words_then_the_money_of_both_places`,
+`tests/battle/double_trainers_test.gd::test_won_only_once_both_foes_are_down_whoever_s_falls_first`,
 `tests/battle/double_trainers_test.gd::test_a_lone_trainer_s_double_wins_the_money_of_both_its_places`
 
 ### TRN-057 Lost against two, each says its lost text
@@ -982,10 +985,46 @@ Tests: `tests/battle/double_ally_test.gd::test_the_ally_s_fallen_is_replaced_by_
 
 ### TRN-064 The battle is lost once the player's own are down, whatever the ally has
 
+Unless the ally may win alone (TRN-115).
+
 - **Given** the ally's all down, **when** the battle checks, **then** it
   goes on; **given** the player's own all down, **then** it is lost.
 
 Tests: `tests/battle/double_ally_test.gd::test_lost_once_the_player_s_own_are_down_whatever_the_ally_has`
+
+### TRN-115 An ally that may win alone fights on once the player's own are down
+
+`start_trainer`'s `ally_can_win` (`WgEventTrainerBattle`'s, the
+reference's switch 48): the battle goes on while the ally has a Pokémon
+able to fight; the player chooses nothing more, the ally fights alone; won
+if it beats the foes, lost once its own are down too. Off, TRN-064.
+
+- **Given** the player's Plainmon down beside Lou's strong Aquamon,
+  **when** the battle checks, **then** it goes on, the turns play with
+  nothing to choose, and Lou wins it.
+- **Given** both the player's and Lou's down, **then** it is lost.
+- **Given** the player's only Pokémon poisoned at 1 HP beside Lou, **when**
+  the battle is played on the screen, **then** it faints at the first
+  turn's end, the player is never asked again, and Amy is defeated.
+
+Tests: `tests/battle/double_ally_test.gd::test_an_ally_that_may_win_alone_fights_on_once_the_player_s_own_are_down`,
+`tests/battle/double_trainers_screen_test.gd::test_an_ally_that_may_win_alone_wins_once_the_player_s_last_is_down`
+
+### TRN-116 In a Studio project, switch 48 lets the friend win alone, that battle only
+
+As a trainer's battle a script starts begins, switch 48 (`BT_AI_CAN_WIN`)
+on gives it `ally_can_win` (TRN-115); the switch is left as it is.
+
+- **Given** switch 48 on, **when**
+  `start_double_trainer_battle_with_friend(6, 0, 5)` is played, **then**
+  its friend may win alone and the switch is still on; off, it may not.
+
+Tests: `tests/studio/battle_words_test.gd::test_switch_48_on_the_friend_may_win_alone_in_that_battle_the_switch_left_on`,
+`tests/studio/battle_words_test.gd::test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none`
+
+Why: the reference reads its switch 48 in every battle while it is on,
+and the example's gym never turns it off once its sixth battle did; read
+as a battle starts, it stays that battle's.
 
 ### TRN-065 Only the player's own gain experience and find Honey
 
