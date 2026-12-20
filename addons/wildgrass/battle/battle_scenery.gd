@@ -14,15 +14,17 @@ const BATTLE_WEATHERS: Dictionary[StringName, StringName] = {
 
 
 ## Fills what `setup` leaves empty from the current map (the weather shown
-## on it, the place under the player) and returns the background shown:
-## the one an event chose (`WgBattlesService.background`), else the map's;
-## null for none.
+## on it, the place under the player), sets whether it is `outside`, and
+## returns the background shown: the one an event chose
+## (`WgBattlesService.background`), else the map's; null for none.
 static func fill(battles: WgBattlesService, setup: WgBattleSetup) -> Texture2D:
 	if setup.weather.is_empty():
 		setup.weather = map_weather(battles)
 	if setup.place.is_empty():
 		setup.place = map_place(battles)
 	var current: Variant = battles.maps.current if battles.maps != null else null
+	if current is WgMap:
+		setup.outside = current.outside
 	var shown := battles.background
 	if shown == null and current is WgMap:
 		shown = current.battle_background

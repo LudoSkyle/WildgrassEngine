@@ -207,7 +207,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 |---|---|
 | `data_trainer(n).name`, `data_trainer(n).trainer_class` | trainer `n`'s name and class in the language shown; empty for a trainer unknown |
 | `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches); `troop_id` changes nothing. Variables 8 and 35 to 38 hold the trainers until it ends |
-| `start_double_trainer_battle(n, second, options := {})`, `start_double_trainer_battle_with_friend(n, second, friend, options := {})` | two trainers side by side; a friend beside the player (a second trainer 0: one foe) |
+| `start_double_trainer_battle(n, second, options := {})`, `start_double_trainer_battle_with_friend(n, second, friend, options := {})` | two trainers side by side; a friend beside the player (a second trainer 0: one foe); switch 48 on as the battle starts, the friend fights on alone once the player's own are down, in that battle (the switch is left on) |
 | `start_triple_trainer_battle(n, second, third, options := {})` | three trainers side by side, three at a time (the third in variable 37) |
 | `start_triple_trainer_battle_with_friend(n, second, third, friend, second_friend, options := {})` | three trainers against the player and two friends beside them, three at a time (the friends in variables 36 and 38) |
 | `call_battle_wild(&"rattata", 30)`, `call_battle_wild(&"metapod", 12, &"kakuna", 12)`, `call_battle_wild(pokemon, null)` | a wild battle: a species and level (`true` after them: shiny), two together, or a Pokémon the script made or kept, which keeps what the battle did to it |

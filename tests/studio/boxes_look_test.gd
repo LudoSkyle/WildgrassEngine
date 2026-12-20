@@ -693,3 +693,24 @@ func test_up_or_down_held_on_the_choices_goes_again_every_rest() -> void:
 	assert_int(screen.choice).is_equal(3)
 	assert_array(quiet).is_equal([true, false, false, false, true])
 	_world.press("ui_cancel")
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_a_key_button_presses_its_key_the_arrows_on_the_box_s_name() -> void:
+	_world.fill_party([&"eevee"])
+	var screen := _open()
+	_press(screen, "ui_up")
+	_still(screen)
+	assert_array(_keys(screen)).is_equal([": Options", ": Previous", ": Next", ": Quit"])
+	var last := _world.services.boxes.name(_world.services.boxes.count() - 1)
+	_click_key(screen, 1)
+	_still(screen)
+	assert_str((screen.get_node("BoxName") as Label).text).is_equal(last)
+	_click_key(screen, 3)
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

@@ -369,10 +369,12 @@ func _build() -> void:
 		pp_word.text = _label(pp_text)
 		_Look.follow_shadow(pp_word)
 		_box_text(row, "Pp", Vector2(34, 16), 60, 1, false, HORIZONTAL_ALIGNMENT_CENTER)
+	# Its own clicks: X and Y go down and up, as the reference's.
 	_frame.add_keys(
 		self,
 		[button_select_text, button_next_text, button_previous_text, button_quit_text],
-		KEY_CELLS
+		KEY_CELLS,
+		false
 	)
 	for at in 4:
 		var key := part("Keys/Key%d" % at) as Control

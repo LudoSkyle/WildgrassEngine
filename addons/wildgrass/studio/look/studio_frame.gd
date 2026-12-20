@@ -1,6 +1,6 @@
 ## What Studio's screens share (feature 27), drawn as the reference draws
-## them: the background drifting, the four key buttons at the bottom, the
-## bottom line where a question is asked, the choices in button windows;
+## them: the background drifting, the four key buttons at the bottom, each
+## clicked doing its key, the bottom line where a question is asked, the choices in button windows;
 ## and how a picture, a sheet's cell or a text is made. A screen keeps one,
 ## its nodes added to the screen itself.
 extends RefCounted
@@ -37,6 +37,20 @@ const KEY_LEFT := 43
 const KEY_RIGHT := 44
 const KEY_UP := 45
 const KEY_DOWN := 46
+## The action each key's picture stands for, Studio's buttons: a click on a
+## key button presses it.
+const KEY_ACTIONS: Dictionary[int, String] = {
+	2: "ui_accept",
+	21: "ui_focus_next",
+	1: "ui_focus_prev",
+	23: "ui_cancel",
+	5: "button_l",
+	6: "button_r",
+	43: "ui_left",
+	44: "ui_right",
+	45: "ui_up",
+	46: "ui_down",
+}
 ## The choices' frame (`team/select_button`): its middle, its contents'
 ## margins, as the reference cuts it; a row's height; added to the widest
 ## choice: the contents' margins and the cursor's room.
@@ -62,6 +76,11 @@ var _background: TextureRect
 var _keys: Control
 ## The key buttons hidden for want of a word.
 var _keys_hidden: Array[bool] = [false, false, false, false]
+## The screen of the key buttons, the action each presses ("" none) and
+## those greyed.
+var _keys_screen: WgScreen
+var _key_actions: Array[String] = ["", "", "", ""]
+var _keys_greyed: Array[bool] = [false, false, false, false]
 var _line: Control
 var _choices: Control
 var _cursor: TextureRect
@@ -87,10 +106,14 @@ func add_background(screen: Control) -> void:
 
 
 ## The four key buttons, each its key's picture (a cell of `cells`) and its
-## word in `words`.
-func add_keys(screen: Control, words: Array, cells: Array[int] = KEY_CELLS) -> void:
+## word in `words`; `clicked`, a click on one presses its key, as the
+## reference's (else the screen wires them itself).
+func add_keys(
+	screen: Control, words: Array, cells: Array[int] = KEY_CELLS, clicked := true
+) -> void:
 	_keys = sprite(screen, "tcard/button_background", KEYS_AT)
 	_keys.name = "Keys"
+	_keys_screen = screen as WgScreen if clicked else null
 	var sheet := picture("pokedex/buttons")
 	for at in 4:
 		var button := sprite(_keys, "", Vector2(3 + 80 * at, 5))
@@ -109,15 +132,27 @@ func add_keys(screen: Control, words: Array, cells: Array[int] = KEY_CELLS) -> v
 			button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, font_size, "20", false, 13
 		)
 		word.name = "Word"
+		if _keys_screen != null:
+			button.mouse_filter = Control.MOUSE_FILTER_STOP
+			button.gui_input.connect(_on_key_input.bind(at))
 	set_keys(words, cells)
 
 
 ## The key buttons' words and their keys' cells; a button without a word
 ## (empty or null) hidden; a button `greyed` (by its place) shown pressed,
-## its key and word faded: a key that does nothing there.
-func set_keys(words: Array, cells: Array[int] = KEY_CELLS, greyed: Array[bool] = []) -> void:
+## its key and word faded: a key that does nothing there. A click on a
+## button presses its key's action (`KEY_ACTIONS`), or the one `actions`
+## gives at its place.
+func set_keys(
+	words: Array, cells: Array[int] = KEY_CELLS, greyed: Array[bool] = [], actions: Array = []
+) -> void:
 	if _keys == null:
 		return
+	for at in 4:
+		_key_actions[at] = (
+			str(actions[at]) if at < actions.size() else KEY_ACTIONS.get(cells[at], "")
+		)
+		_keys_greyed[at] = at < greyed.size() and greyed[at]
 	var keys := picture("pokedex/key_short")
 	for at in 4:
 		var button := _keys.get_node(NodePath("Key%d" % at)) as Control
@@ -129,7 +164,7 @@ func set_keys(words: Array, cells: Array[int] = KEY_CELLS, greyed: Array[bool] =
 		var written := button.get_node(^"Word") as Label
 		written.text = texts.label(word) if not word.is_empty() else ""
 		_Look.follow_shadow(written)
-		var faded := at < greyed.size() and greyed[at]
+		var faded := _keys_greyed[at]
 		var cut := (button as TextureRect).texture as AtlasTexture
 		if cut != null:
 			# The reference's pressed button: its sheet's second row, a pixel
@@ -155,6 +190,28 @@ func add_asking(screen: Control) -> void:
 	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor.texture = _Look.picture(look, look.skins_folder, "cursor")
 	_choices.add_child(_cursor)
+
+
+## A click on key button `at`, as the reference's: pressed, it shows
+## pressed; released on it, its key is pressed on the screen (on top: the
+## registry takes the pointer from those beneath). A greyed button, or one
+## with no action, takes none.
+func _on_key_input(event: InputEvent, at: int) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _keys_greyed[at] or _key_actions[at].is_empty():
+		return
+	var button := _keys.get_node(NodePath("Key%d" % at)) as TextureRect
+	var cut := button.texture as AtlasTexture
+	if cut != null:
+		cut.region.position.y = GREYED_ROW if click.pressed else 0.0
+	if click.pressed or not Rect2(Vector2.ZERO, button.size).has_point(click.position):
+		return
+	var pressed := InputEventAction.new()
+	pressed.action = _key_actions[at]
+	pressed.pressed = true
+	_keys_screen.services.screens.handle_input(pressed)
 
 
 ## The bottom line alone (`show_line()`), above all else on `screen`.
