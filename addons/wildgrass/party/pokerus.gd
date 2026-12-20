@@ -21,6 +21,9 @@ var daytime: WgDaytimeService
 
 ## The last day counted; -1: none yet, the next one only noted.
 var _last_day := -1
+## The source of the hour that day was counted by (`WgDaytimeService.source`):
+## another's days are not the same, the next one only noted.
+var _source := ""
 
 
 func _init(party_service: WgPartyService, daytime_service: WgDaytimeService) -> void:
@@ -80,25 +83,32 @@ static func pass_days(pokemon: Array[WgPokemon], days: int) -> void:
 ## Each time the clock's minute changes (`clock_minute_changed`): once the
 ## day (`WgDaytimeService.days()`) is a later one, the party's infected
 ## lose the days gone by, `MOST_DAYS` at most; none while the game's time
-## stands still (`paused`), those days lost.
+## stands still (`paused`), those days lost. The hour's source changed, its
+## days are counted afresh: the day only noted.
 func tell_minute(_minute := 0) -> void:
 	if daytime == null:
 		return
 	var today := daytime.days()
+	if daytime.source != _source:
+		_source = daytime.source
+		_last_day = -1
 	if _last_day >= 0 and today > _last_day and not daytime.paused and party != null:
 		pass_days(party.all(), mini(today - _last_day, MOST_DAYS))
 	_last_day = maxi(today, _last_day)
 
 
-## The `pokerus` part of a saved game: the last day counted.
+## The `pokerus` part of a saved game: the last day counted, and its
+## source.
 func state() -> Dictionary:
-	return {"last_day": _last_day}
+	return {"last_day": _last_day, "source": _source}
 
 
 func restore(saved: Dictionary) -> void:
 	_last_day = int(saved.get("last_day", -1))
+	_source = str(saved.get("source", ""))
 
 
 ## A new game: no day counted yet.
 func reset() -> void:
 	_last_day = -1
+	_source = ""

@@ -6,7 +6,8 @@
 ## as a battle ends under the number (all in one battle); `move_hits`: the
 ## blows of its `move`; `knocked_out`: the foes of `species` holding `item`
 ## it knocks out; `recoil`: the HP it loses to recoil and stands, back to 0
-## as it faints. The battle calls each as it happens; the battle service
+## as it faints. Only the player's own count: a foe caught keeps none, as
+## the reference's. The battle calls each as it happens; the battle service
 ## calls `finish()` once it is over.
 extends RefCounted
 
@@ -31,7 +32,7 @@ static func counting(pokemon: WgPokemon) -> Dictionary:
 ## A blow of `move` of `user` landed on its target: a critical hit counts
 ## for `critical_hits`, a blow of the condition's move for `move_hits`.
 static func after_blow(user: WgBattler, move: WgMove, critical: bool) -> void:
-	var condition := counting(user.pokemon)
+	var condition := counting(user.pokemon) if _own(user) else {}
 	match StringName(str(condition.get("type", ""))):
 		&"critical_hits":
 			if critical:
@@ -45,9 +46,10 @@ static func after_blow(user: WgBattler, move: WgMove, critical: bool) -> void:
 ## goes back to 0; `from` counts it for `knocked_out` if it is of the
 ## condition's species, holding its item.
 static func fainted(battler: WgBattler, from: WgBattler) -> void:
-	if StringName(str(counting(battler.pokemon).get("type", ""))) == &"recoil":
+	var own := counting(battler.pokemon) if _own(battler) else {}
+	if StringName(str(own.get("type", ""))) == &"recoil":
 		battler.pokemon.evolution_count = 0
-	if from == null:
+	if from == null or not _own(from):
 		return
 	var condition := counting(from.pokemon)
 	if (
@@ -60,7 +62,7 @@ static func fainted(battler: WgBattler, from: WgBattler) -> void:
 
 ## `user` lost `lost` HP to recoil: counted for `recoil` if it stands.
 static func recoiled(user: WgBattler, lost: int) -> void:
-	var condition := counting(user.pokemon)
+	var condition := counting(user.pokemon) if _own(user) else {}
 	if user.is_alive() and StringName(str(condition.get("type", ""))) == &"recoil":
 		user.pokemon.evolution_count += lost
 
@@ -76,7 +78,7 @@ static func finish(battle: WgBattle, party: WgPartyService) -> void:
 		if battler.trainer_index == 0 and battler.last_battle_turn > 0:
 			fought.append(battler.pokemon)
 		var condition := counting(battler.pokemon)
-		if battler.trainer_index != 0 or condition.is_empty():
+		if not _own(battler) or condition.is_empty():
 			continue
 		if (
 			StringName(str(condition["type"])) == &"critical_hits"
@@ -87,3 +89,8 @@ static func finish(battle: WgBattle, party: WgPartyService) -> void:
 			battle.leveled.append(battler.pokemon)
 	if party != null:
 		WgPokerus.after_battle(party.all(), fought, battle.random)
+
+
+## True for the player's own Pokémon, not an ally's nor a foe's.
+static func _own(battler: WgBattler) -> bool:
+	return battler.side == 0 and battler.trainer_index == 0

@@ -154,9 +154,24 @@ func test_the_last_day_counted_is_kept_in_the_save() -> void:
 	daytime.source = "game"
 	pokerus.tell_minute()
 	var saved := pokerus.state()
-	assert_dict(saved).is_equal({"last_day": daytime.days()})
+	assert_dict(saved).is_equal({"last_day": daytime.days(), "source": "game"})
 	pokerus.reset()
-	assert_dict(pokerus.state()).is_equal({"last_day": -1})
+	assert_dict(pokerus.state()).is_equal({"last_day": -1, "source": ""})
 	pokerus.restore(saved)
 	assert_dict(pokerus.state()).is_equal(saved)
 	assert_bool(_world.services.save.has_part(&"pokerus")).is_true()
+
+
+func test_another_source_of_the_hour_counts_its_days_afresh() -> void:
+	var daytime := _world.services.daytime
+	var pokerus := _world.services.pokerus
+	# The game's own clock on its first day, the player's calendar decades
+	# later.
+	daytime.restore({"minutes": 100.0, "source": "game", "tone_set": ""})
+	var infected := _pokerus(0x14)
+	_world.party.add(infected)
+	pokerus.tell_minute()
+	daytime.source = "real"
+	pokerus.tell_minute()
+	assert_int(infected.pokerus).is_equal(0x14)
+	assert_dict(pokerus.state()).is_equal({"last_day": daytime.days(), "source": "real"})

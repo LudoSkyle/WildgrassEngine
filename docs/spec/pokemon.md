@@ -1131,7 +1131,13 @@ one count a Pokémon, kept in the save.
 - **Given** an evolution by 3 critical hits, **when** it counted 2,
   **then** it does not evolve; at 3, it does.
 
-Tests: `tests/battle/battle_growth_test.gd::test_a_counting_condition_holds_once_its_count_reached_the_number`
+Tests: `tests/battle/battle_growth_test.gd::test_a_counting_condition_holds_once_its_count_reached_the_number`,
+`tests/battle/battle_growth_test.gd::test_a_form_without_evolutions_of_its_own_counts_as_form_0_s`
+
+Why: what counts is read from its form's evolutions, else form 0's, the
+`party` config's `evolutions_of` aside: the battle knows no party config.
+With `own` or `zero`, a form may count for an evolution it never takes;
+it never evolves wrongly by it.
 
 ### PKM-129 In a Studio project, Studio's checks that count in battle are the engine's, with the reference's numbers
 
@@ -1163,7 +1169,9 @@ Tests: `tests/party/pokerus_test.gd::test_a_strain_lasts_its_number_modulo_4_plu
 The game's own clock's midnights, or the player's calendar's: a game
 loaded days later takes 4 days at most, as the reference's. The boxes'
 Pokémon keep theirs. While the game's time stands still, the days go by
-uncounted. The last day counted is kept in the save.
+uncounted; the hour's source changed (the game's own, the player's
+clock), the next day is only noted. The last day counted is kept in the
+save.
 
 - **Given** an infected Pokémon with 4 days left, **when** a day goes
   by, **then** it has 3; ten days later, it is cured.
@@ -1172,7 +1180,8 @@ uncounted. The last day counted is kept in the save.
 
 Tests: `tests/party/pokerus_test.gd::test_each_day_gone_by_takes_a_day_off_the_party_s_infected_4_at_most`,
 `tests/party/pokerus_test.gd::test_no_day_goes_by_while_the_game_s_time_stands_still`,
-`tests/party/pokerus_test.gd::test_the_last_day_counted_is_kept_in_the_save`
+`tests/party/pokerus_test.gd::test_the_last_day_counted_is_kept_in_the_save`,
+`tests/party/pokerus_test.gd::test_another_source_of_the_hour_counts_its_days_afresh`
 
 Why: the reference counts its game clock's midnights one at a time, and
 catches up only on a game loaded in real time; the engine catches up

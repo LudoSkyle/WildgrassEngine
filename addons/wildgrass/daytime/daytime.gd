@@ -174,7 +174,7 @@ func day() -> int:
 func days() -> int:
 	if source == "game":
 		return int(_clock_minutes() / 1440.0)
-	return int(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system()) / 86400)
+	return floori(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system()) / 86400.0)
 
 
 ## 0 for Monday to 6 for Sunday.

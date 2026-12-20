@@ -187,3 +187,35 @@ func test_only_the_player_s_own_that_were_on_the_field_during_a_turn_draw_the_po
 		drawn.randi_range(1, 15)
 	assert_int(battle.random.state).is_equal(drawn.state)
 	assert_int(bench.pokerus).is_equal(0)
+
+
+func test_a_foe_s_critical_hits_count_not() -> void:
+	_counting({"type": &"critical_hits", "value": 3})
+	var foe := _world.make(&"plainmon")
+	_turn(_battle([_world.make(&"aquamon", [&"splash"])], [foe], true))
+	assert_int(foe.evolution_count).is_equal(0)
+
+
+func test_a_foe_s_recoil_counts_not_nor_does_its_faint_take_its_count() -> void:
+	_counting({"type": &"recoil", "value": 294})
+	var foe := _world.make(&"plainmon", [&"double_edge"])
+	foe.evolution_count = 50
+	var battle := _battle([_world.make(&"aquamon", [&"splash", &"tackle"])], [foe])
+	var foe_battler: WgBattler = battle.sides[1][0]
+	_turn(battle)
+	assert_int(foe_battler.hp).is_less(foe.max_hp())
+	foe_battler.hp = 1
+	_turn(battle, 1)
+	assert_bool(battle.is_over()).is_true()
+	assert_int(foe.evolution_count).is_equal(50)
+
+
+func test_one_of_the_player_s_knocked_out_by_a_foe_counts_not_for_the_foe() -> void:
+	_counting({"type": &"knocked_out", "value": 3, "species": &"aquamon", "item": &"crest"})
+	var own := _world.make(&"aquamon", [&"splash"])
+	own.held_item = &"crest"
+	own.hp = 1
+	var foe := _world.make(&"plainmon")
+	_turn(_battle([own], [foe]))
+	assert_int(own.hp).is_equal(0)
+	assert_int(foe.evolution_count).is_equal(0)

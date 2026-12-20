@@ -2029,7 +2029,9 @@ evolutions; it goes from the battle to each, then to the map.
 ### BTL-182 A Pokémon whose evolution counts critical hits counts them, all in one battle
 
 As the reference's: each critical hit it lands counts; as the battle
-ends under the number, its count goes back to 0.
+ends under the number, its count goes back to 0. Only the player's own
+count (BTL-182 to BTL-184): a foe's or an ally's count stays, as the
+reference's, whose foe caught keeps none.
 
 - **Given** Farfetch'd's evolution by 3 critical hits, **when** it lands
   2 and the battle ends, **then** its count is 0; 3, it stays 3.
@@ -2037,7 +2039,8 @@ ends under the number, its count goes back to 0.
   counted.
 
 Tests: `tests/battle/battle_growth_test.gd::test_critical_hits_count_and_go_back_to_0_under_the_number_as_the_battle_ends`,
-`tests/battle/battle_growth_test.gd::test_a_blow_not_critical_counts_no_critical_hit`
+`tests/battle/battle_growth_test.gd::test_a_blow_not_critical_counts_no_critical_hit`,
+`tests/battle/battle_growth_test.gd::test_a_foe_s_critical_hits_count_not`
 
 ### BTL-183 A move's blows, or the foes of a species holding an item knocked out, count for the evolution that asks
 
@@ -2048,7 +2051,8 @@ Tests: `tests/battle/battle_growth_test.gd::test_critical_hits_count_and_go_back
   Pokémon of another species holding it, **then** one is counted.
 
 Tests: `tests/battle/battle_growth_test.gd::test_the_blows_of_the_condition_s_move_count_not_another_s`,
-`tests/battle/battle_growth_test.gd::test_a_foe_of_its_species_holding_its_item_knocked_out_counts`
+`tests/battle/battle_growth_test.gd::test_a_foe_of_its_species_holding_its_item_knocked_out_counts`,
+`tests/battle/battle_growth_test.gd::test_one_of_the_player_s_knocked_out_by_a_foe_counts_not_for_the_foe`
 
 ### BTL-184 HP lost to recoil count while it stands, back to 0 as it faints
 
@@ -2059,7 +2063,8 @@ fainted, by recoil or by a foe, its count goes back to 0.
   HP, **then** they count; when its recoil knocks it out, the count is 0.
 
 Tests: `tests/battle/battle_growth_test.gd::test_hp_lost_to_recoil_count_while_it_stands_and_go_back_to_0_as_it_faints`,
-`tests/battle/battle_growth_test.gd::test_a_recoil_count_goes_back_to_0_as_a_foe_knocks_it_out`
+`tests/battle/battle_growth_test.gd::test_a_recoil_count_goes_back_to_0_as_a_foe_knocks_it_out`,
+`tests/battle/battle_growth_test.gd::test_a_foe_s_recoil_counts_not_nor_does_its_faint_take_its_count`
 
 Why: the reference counts the recoil asked, before rounding and Rock
 Head's or Magic Guard's; the engine counts the HP lost, as the main games.
