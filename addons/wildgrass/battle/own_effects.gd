@@ -36,6 +36,9 @@ const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergen
 const _Aura := preload("res://addons/wildgrass/battle/abilities/aura.gd")
 const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
 const _QueenlyMajesty := preload("res://addons/wildgrass/battle/abilities/queenly_majesty.gd")
+const _ClearBody := preload("res://addons/wildgrass/battle/abilities/clear_body.gd")
+const _Defiant := preload("res://addons/wildgrass/battle/abilities/defiant.gd")
+const _ShadowTag := preload("res://addons/wildgrass/battle/abilities/shadow_tag.gd")
 const _Surge := preload("res://addons/wildgrass/battle/abilities/surge.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
@@ -86,7 +89,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"water_absorb": _TypeAbsorb,
 	&"volt_absorb": _TypeAbsorb,
 	&"sap_sipper": _SapSipper,
-	&"clear_body": preload("res://addons/wildgrass/battle/abilities/clear_body.gd"),
+	&"clear_body": _ClearBody,
 	&"shield_dust": preload("res://addons/wildgrass/battle/abilities/shield_dust.gd"),
 	&"inner_focus": _StatusGuard,
 	&"own_tempo": _StatusGuard,
@@ -174,9 +177,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"sheer_force": preload("res://addons/wildgrass/battle/abilities/sheer_force.gd"),
 	&"flash_fire": preload("res://addons/wildgrass/battle/abilities/flash_fire.gd"),
 	&"contrary": preload("res://addons/wildgrass/battle/abilities/contrary.gd"),
-	&"defiant": preload("res://addons/wildgrass/battle/abilities/defiant.gd"),
+	&"defiant": _Defiant,
 	&"arena_trap": preload("res://addons/wildgrass/battle/abilities/arena_trap.gd"),
-	&"shadow_tag": preload("res://addons/wildgrass/battle/abilities/shadow_tag.gd"),
+	&"shadow_tag": _ShadowTag,
 	&"pickpocket": _ItemThief,
 	&"magician": _ItemThief,
 	&"unburden": preload("res://addons/wildgrass/battle/abilities/unburden.gd"),
@@ -221,6 +224,15 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"analytic": preload("res://addons/wildgrass/battle/abilities/analytic.gd"),
 	&"triage": preload("res://addons/wildgrass/battle/abilities/triage.gd"),
 	&"truant": preload("res://addons/wildgrass/battle/abilities/truant.gd"),
+	&"white_smoke": _ClearBody,
+	&"full_metal_body": _ClearBody,
+	&"big_pecks": _KeenEye,
+	&"competitive": _Defiant,
+	&"tangling_hair": _BlowStage,
+	&"cute_charm": _PoisonPoint,
+	&"magnet_pull": _ShadowTag,
+	&"motor_drive": _SapSipper,
+	&"lightning_rod": _SapSipper,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

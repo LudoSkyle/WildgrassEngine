@@ -72,9 +72,13 @@ Tests: `tests/battle/abilities_first_test.gd::test_sap_sipper_takes_grass_moves_
 - **Given** Storm Drain, **when** Water Gun then Soak are aimed at it,
   **then** no damage, and Special Attack +2.
 
+It draws Water moves aimed at another as Lightning Rod (ABL-152).
+
 Tests: `tests/battle/abilities_hooks_test.gd::test_storm_drain_takes_water_moves_status_ones_too`
 
-Why: the reference takes only damaging moves.
+Why: Better than the reference: it takes only damaging moves, its Lightning
+Rod too, while its Sap Sipper takes status ones; Poképédia has Lightning
+Rod and Motor Drive take them, Thunder Wave named.
 
 ### RCT-007 Dry Skin heals a quarter from a Water move, and takes Fire moves a quarter harder
 
@@ -853,6 +857,8 @@ Not sleep, nor one given by no one or by itself.
 Tests: `tests/battle/abilities_blows_test.gd::test_synchronize_gives_its_status_back`
 
 ### RCT-047 Gooey lowers a contact move's user's Speed by one
+
+Nothing, unsaid, when that Speed couldn't fall (ABL-148).
 
 - **Given** Gooey, **when** Scratch hits it, **then** its banner and
   "…'s Speed fell!".
