@@ -1000,6 +1000,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
 | `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
 | `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
+| `wg.battle.forewarn` | It was alerted to {pokemon}’s {move}! (Forewarn) | `100019:433` |
+| `wg.battle.pressure` | {pokemon} is exerting its pressure! (Pressure) | `100019:487` |
 | `wg.battle.frisked` | {pokemon} frisked {target} and found its {item}! | `100019:439` |
 | `wg.battle.two_abilities` | {pokemon} has two Abilities! | `100059:2062` |
 | `wg.battle.unnerve` | The opposing team is too nervous to eat Berries! | `100018:183` |
@@ -1007,6 +1009,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.stats_not_lowered` | {pokemon}'s stats were not lowered! (Clear Body) | `100019:198` |
 | `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
 | `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |
+| `wg.battle.flower_veil` | {pokemon} surrounded itself with a veil of petals! (Flower Veil) | `100019:1180` |
 | `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
 | `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
 | `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
@@ -1014,6 +1017,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
 | `wg.battle.pickpocketed` | It stole {pokemon}'s {item}! (Pickpocket, the user named) | `100019:460` |
 | `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
+| `wg.battle.shadow_tag` | {pokemon}'s {ability} prevents switching! (Shadow Tag, its holder named) | `100019:881` |
+| `wg.battle.illusion_off` | {pokemon}'s illusion wore off! (Illusion) | `100019:478` |
+| `wg.battle.loafing` | {pokemon} is loafing around! (Truant) | `100019:445` |
 | `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
 | `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
@@ -1112,6 +1118,12 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
+| `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
+| `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
+| `wg.battle.disguise.busted` | {pokemon}’s disguise was busted! | `100059:1910` |
+| `wg.battle.stance_change.blade` | Changed to Blade Forme! (Stance Change) | `100018:252` |
+| `wg.battle.stance_change.shield` | Changed to Shield Forme! | `100018:253` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |

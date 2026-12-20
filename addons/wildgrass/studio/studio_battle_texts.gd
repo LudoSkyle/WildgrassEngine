@@ -125,10 +125,13 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
 	"wg.battle.shuddered": "100019:436",
+	"wg.battle.forewarn": "100019:433",
+	"wg.battle.pressure": "100019:487",
 	"wg.battle.frisked": "100019:439",
 	"wg.battle.two_abilities": "100059:2062",
 	"wg.battle.mold_breaker": "100019:442",
 	"wg.battle.sweet_veil": "100019:1186",
+	"wg.battle.flower_veil": "100019:1180",
 	"wg.battle.hail.buffeted": "100019:399",
 	"wg.battle.electric_terrain.protected": "100019:1207",
 	"wg.battle.psychic_terrain.protected": "100059:1872",
@@ -139,6 +142,9 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.flash_fire": "100019:427",
 	"wg.battle.pickpocketed": "100019:460",
 	"wg.battle.traced": "100019:381",
+	"wg.battle.shadow_tag": "100019:881",
+	"wg.battle.illusion_off": "100019:478",
+	"wg.battle.loafing": "100019:445",
 	"wg.battle.acquired": "100019:405",
 	"wg.battle.swapped_abilities": "100019:508",
 	"wg.battle.taken_over": "100059:1902",
@@ -192,6 +198,9 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
+	"wg.battle.harvested": "100019:475",
+	"wg.battle.symbiosis": "100019:1219",
+	"wg.battle.disguise.busted": "100059:1910",
 	"wg.battle.uproar.caused": "100019:703",
 	"wg.battle.uproar.woke": "100019:706",
 	"wg.battle.uproar.kept_awake": "100019:709",
@@ -448,6 +457,9 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.misty_terrain.ended": "100060:225",
 	"wg.battle.psychic_terrain": "100060:346",
 	"wg.battle.psychic_terrain.ended": "100060:347",
+	"wg.battle.disguise": "100060:364",
+	"wg.battle.stance_change.blade": "100018:252",
+	"wg.battle.stance_change.shield": "100018:253",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
@@ -516,6 +528,7 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
 					"wg.battle.taunt.refused",
+					"wg.battle.forewarn",
 					"wg.battle.mimic",
 					"wg.battle.sketch",
 					"wg.battle.grudge.taken",
@@ -534,6 +547,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
 		elif (
 			key.begins_with("wg.battle.traced")
+			or key.begins_with("wg.battle.shadow_tag")
 			or key.begins_with("wg.battle.acquired")
 			or key.begins_with("wg.battle.taken_over")
 		):
@@ -608,8 +622,11 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.quick_claw")
 			or key.begins_with("wg.battle.white_herb")
 			or key.begins_with("wg.battle.burned_up")
+			or key.begins_with("wg.battle.harvested")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
+		elif key.begins_with("wg.battle.symbiosis"):
+			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item", "PKNICK(0002)": "ally"}
 		elif key.begins_with("wg.battle.mega.reacting"):
 			# The wild line names the trainer's item in the stone's place.
 			var tool := "ITEM2(0002)" if key.ends_with(".wild") else "ITEM2(0003)"

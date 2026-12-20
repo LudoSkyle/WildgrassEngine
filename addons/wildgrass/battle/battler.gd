@@ -135,6 +135,10 @@ var transform: WgBattler:
 		return _transform.get_ref() as WgBattler if _transform != null else null
 	set(value):
 		_transform = weakref(value) if value != null else null
+## Illusion (design 41, batch 41, `battle_illusion.gd`): the Pokémon it
+## shows itself as, its name, gender, picture, cry and ball, its types and
+## stats its own; null: none.
+var illusion: WgPokemon
 var _basis: Dictionary[StringName, int] = {}
 ## The stats set in the battle (`set_basis()`), over `_basis`.
 var _basis_set: Dictionary[StringName, int] = {}
@@ -231,8 +235,10 @@ func transform_into(target: WgBattler) -> void:
 		_own_types.erase(added_type)
 	_own_ability = _ability
 	transform = target
-	_look = target.looks_like()
-	_look_form = target.look_form()
+	# A disguised target's look, its illusion's (Illusion), as the
+	# reference's; its types, stats and moves its own.
+	_look = target.shown_like()
+	_look_form = target.shown_form()
 	_ability = target._ability
 	var copied: Array[StringName] = []
 	copied.assign(target.types)
@@ -301,15 +307,37 @@ func look_form() -> int:
 	return _look_form if _look != null else form
 
 
-## What `picture()` reads, kept as it is now: `look`, the Pokémon it looks
-## like, and `form`, its form (a `form` event's, `battle_transform.gd`).
+## The Pokémon it shows: the one it transformed into, else its illusion's
+## (`illusion`), else its own.
+func shown_like() -> WgPokemon:
+	if _look != null:
+		return _look
+	return illusion if illusion != null else pokemon
+
+
+## The form it shows, `shown_like()`'s.
+func shown_form() -> int:
+	if _look != null:
+		return _look_form
+	return illusion.form if illusion != null else form
+
+
+## What `picture()` reads, kept as it is now: `look`, the Pokémon it shows
+## (`shown_like()`), `form`, its form, `name`, its name, and `ball`, the
+## ball it shows (an illusion's) (a `form` event's, `battle_transform.gd`).
 func look_values() -> Dictionary:
-	return {"look": looks_like(), "form": look_form()}
+	return {
+		"look": shown_like(),
+		"form": shown_form(),
+		"name": name(),
+		"ball": (illusion if illusion != null else pokemon).ball,
+	}
 
 
-## Its gender in the battle: the one it looks like's (Attract, its bar).
+## Its gender in the battle: the one it shows's (Attract, its bar), an
+## illusion's too, as the reference's.
 func gender() -> WgPokemon.Gender:
-	return looks_like().gender
+	return shown_like().gender
 
 
 ## A stat without stages nor effects, as the reference's `*_basis`: the
@@ -377,11 +405,12 @@ func form_data() -> WgSpeciesForm:
 	return data
 
 
-## Its picture (`front`, `back`) in its form, or the transformed into's.
+## Its picture (`front`, `back`) in its form, or the one it shows's
+## (`shown_like()`).
 func picture(kind: StringName) -> Texture2D:
-	var shown := looks_like()
+	var shown := shown_like()
 	var kept := shown.form
-	shown.form = look_form()
+	shown.form = shown_form()
 	var found := shown.picture(kind)
 	shown.form = kept
 	return found
@@ -405,9 +434,9 @@ func has_type(type: StringName) -> bool:
 	return type in types
 
 
-## The label of its name, for messages.
+## The label of its name, for messages: its illusion's while it has one.
 func name() -> String:
-	return pokemon.display_name()
+	return (illusion if illusion != null else pokemon).display_name()
 
 
 ## A message's key for it: the player's, a wild one's (`.wild`) or a

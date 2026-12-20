@@ -279,7 +279,7 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 
 static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler, hp: int) -> void:
 	if screen._bar(slot) != null:
-		screen._bar(slot).show_battler(battler, hp)
+		screen._bar(slot).show_battler(battler, hp, screen._looks.get(battler, {}))
 		screen._bar(slot).shown = true
 
 
@@ -316,7 +316,7 @@ static func _out_of_ball(
 	screen: WgBattleScreen, event: WgBattleEvent, sprite: Sprite2D, anchor: Vector2
 ) -> void:
 	var thrown := screen._node(screen.ball) as WgBattleBall
-	thrown.hold(_BattleBag.item_of(screen.battle, event.battler.pokemon.ball))
+	thrown.hold(_BattleBag.item_of(screen.battle, _ball(screen, event.battler)))
 	var lying := anchor - Vector2(0.0, _ScreenBall.GROUND)
 	thrown.centre_on(lying)
 	thrown.visible = true
@@ -355,10 +355,17 @@ static func recall(screen: WgBattleScreen, slot: int, battler: WgBattler) -> voi
 	await screen._wait(BACK_WAIT)
 	screen._sound(&"recall")
 	var ball := screen._node(screen.ball) as WgBattleBall
-	ball.hold(_BattleBag.item_of(screen.battle, battler.pokemon.ball))
+	ball.hold(_BattleBag.item_of(screen.battle, _ball(screen, battler)))
 	ball.centre_on(screen._anchor(slot) - Vector2(0.0, _ScreenBall.GROUND))
 	ball.visible = true
 	await screen._animate(OPEN, ball.opening)
 	ball.visible = false
 	await screen._animate(GROW, func(t: float) -> void: sprite.scale = Vector2.ONE * (1.0 - t))
 	sprite.visible = false
+
+
+## The ball `battler` shows: its last `form` event's (an illusion's), else
+## its own.
+static func _ball(screen: WgBattleScreen, battler: WgBattler) -> StringName:
+	var look: Dictionary = screen._looks.get(battler, {})
+	return StringName(look.get("ball", battler.pokemon.ball))
