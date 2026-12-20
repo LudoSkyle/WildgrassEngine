@@ -16,6 +16,7 @@ const FIELD_LOCKS: Array[StringName] = [&"fairy_lock"]
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if move.id not in FIELD_LOCKS:
 		return super(battle, user, move, targets)
+	animate(battle, user, move, targets)
 	battle.field_effects.append(_FairyLock.new())
 	battle.say("wg.battle.fairy_lock")
 	return true

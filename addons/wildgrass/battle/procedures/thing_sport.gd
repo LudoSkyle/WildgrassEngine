@@ -17,10 +17,11 @@ const WORDS: Dictionary[StringName, String] = {
 }
 
 
-func proceed(battle: WgBattle, _user: WgBattler, move: WgMove, _targets: Array[WgBattler]) -> bool:
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if not WEAKENED.has(move.id) or _on_field(battle, move.id):
 		battle.say("wg.battle.failed")
 		return false
+	animate(battle, user, move, targets)
 	battle.field_effects.append(_Sport.new(battle, move.id, WEAKENED[move.id]))
 	battle.say(WORDS[move.id])
 	return true

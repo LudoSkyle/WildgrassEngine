@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # or the wall fallen, the items given, as the reference.
 
 const World := preload("res://tests/support/bag_screen_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 
 class Sounds:
@@ -296,3 +297,86 @@ func test_the_wall_s_give_spent_it_falls_its_items_dug_out_given_all_the_same() 
 	assert_int(_world.bag.count(&"star_piece")).is_equal(0)
 	assert_int(mining.items_dug).is_equal(1)
 	assert_bool(closed[0]).is_true()
+
+
+static func _part(screen: WgMiningScreen, part_name: String) -> Control:
+	return screen.get_node("Pointer/" + part_name) as Control
+
+
+## The pointer onto the wall's cell `cell`, a few pixels in.
+static func _onto(screen: WgMiningScreen, cell: Vector2i) -> void:
+	Mouse.move_onto(_part(screen, "Wall"), Vector2(cell) * 16 + Vector2(3, 5))
+
+
+func test_the_pointer_moves_the_cursor_over_the_wall_between_blows_only() -> void:
+	var grid := _grid(4)
+	var screen := _open(grid)
+	var wall := _part(screen, "Wall")
+	assert_that(wall.get_rect()).is_equal(Rect2(0, 32, 256, 208))
+	# Before the ping's words are read: still.
+	screen.point_at(Vector2i(2, 3))
+	assert_that(screen.cursor).is_equal(Vector2i(8, 6))
+	screen.advance(1.0)
+	await _read()
+	_onto(screen, Vector2i(2, 3))
+	assert_that(screen.cursor).is_equal(Vector2i(2, 3))
+	_onto(screen, Vector2i(15, 12))
+	assert_that(screen.cursor).is_equal(Vector2i(15, 12))
+	# Dragged off the wall, it holds at its edge.
+	screen._point_at_place(Vector2(-5, 900))
+	assert_that(screen.cursor).is_equal(Vector2i(0, 12))
+	screen._point_at_place(Vector2(900, -5))
+	assert_that(screen.cursor).is_equal(Vector2i(15, 0))
+	# During a blow: still.
+	Mouse.press_on(wall, Vector2(8, 6) * 16 + Vector2(1, 1))
+	_onto(screen, Vector2i(1, 1))
+	assert_that(screen.cursor).is_equal(Vector2i(8, 6))
+
+
+func test_a_click_hits_the_cell_under_it_once_a_blow_at_a_time() -> void:
+	var grid := _grid(4)
+	var screen := _open(grid)
+	var wall := _part(screen, "Wall")
+	screen.click_on(Vector2i(8, 6))
+	assert_int(grid.layers_at(Vector2i(8, 6))).is_equal(4)
+	screen.advance(1.0)
+	await _read()
+	_sounds.played.clear()
+	Mouse.press_on(wall, Vector2(3, 4) * 16 + Vector2(15, 15))
+	assert_that(screen.cursor).is_equal(Vector2i(3, 4))
+	assert_int(grid.layers_at(Vector2i(3, 4))).is_equal(2)
+	assert_array(_sounds.played).is_equal([&"mining_pickaxe"])
+	assert_int(screen.stage).is_equal(WgMiningScreen.Stage.HITTING)
+	# A click during the blow: none.
+	Mouse.press_on(wall, Vector2(9, 9) * 16)
+	assert_int(_world.services.mining.hits[&"pickaxe"]).is_equal(1)
+	assert_int(grid.layers_at(Vector2i(9, 9))).is_equal(4)
+	screen.advance(0.45)
+	Mouse.press_on(wall, Vector2(9, 9) * 16)
+	assert_int(grid.layers_at(Vector2i(9, 9))).is_equal(2)
+
+
+func test_a_click_on_a_tool_s_button_takes_it_its_sound_even_if_held() -> void:
+	var screen := _open(_grid())
+	var mace := _part(screen, "Tool1")
+	assert_that(_part(screen, "Tool0").get_rect()).is_equal(Rect2(264, 36, 80, 20))
+	assert_that(mace.get_rect()).is_equal(Rect2(264, 56, 80, 20))
+	screen.click_tool(1)
+	assert_str(screen.tool).is_equal("pickaxe")
+	screen.advance(1.0)
+	await _read()
+	_sounds.played.clear()
+	Mouse.move_onto(mace)
+	assert_array(_sounds.played).is_empty()
+	Mouse.press_on(mace)
+	assert_str(screen.tool).is_equal("mace")
+	Mouse.press_on(mace)
+	assert_str(screen.tool).is_equal("mace")
+	Mouse.press_on(_part(screen, "Tool0"))
+	assert_str(screen.tool).is_equal("pickaxe")
+	assert_array(_sounds.played).is_equal([&"mining_tool", &"mining_tool", &"mining_tool"])
+	assert_that(screen.cursor).is_equal(Vector2i(8, 6))
+	# During a blow: none.
+	_world.press("ui_accept")
+	Mouse.press_on(mace)
+	assert_str(screen.tool).is_equal("pickaxe")

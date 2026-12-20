@@ -174,6 +174,7 @@ The pause menu, the battle, the bag, the party, the save slots, the controls, th
 - **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.
 - **In messages and questions**, a click goes on, hovering a choice selects it, the wheel goes round the choices or changes a number, and the right button gives the question's cancel answer. A wheel notch never ends a message the player could walk away from.
 - **In the PC**, hovering a place or the box's name puts the cursor there and a click confirms there; the wheel changes box, and the right button is cancel. See [Use the PC](Use-the-PC).
+- **In the games**, hovering a cell of the mining wall or a card of Voltorb Flip puts the cursor there, and a click strikes there or does what confirm does; a click on a mining tool takes it. Voltorb Flip and the slot machine quit at the right button and leave the wheel alone. See [Set up the mining game](Set-up-the-mining-game), [Set up Voltorb Flip](Set-up-Voltorb-Flip) and [Set up a slot machine](Set-up-a-slot-machine).
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
@@ -205,6 +206,10 @@ func _takes_pointer_keys() -> bool:
 (`res://screens/thanks_screen.gd`: each row of `List` chosen by the pointer, run at a click.)
 
 A screen whose choices stand in a row turns the wheel sideways: `func _pointer_key(key: String) -> String: return {"up": "left", "down": "right"}.get(key, key)`.
+
+A screen that leaves the wheel alone maps it to nothing: `func _pointer_key(key: String) -> String: return key if key == "cancel" else ""`; the notch then goes to the controls under the pointer.
+
+A control standing for many things, a grid drawn in one, is wired with `_Pointer.listen_at(control, point_at, click_on)`: they are called with the pointer's place in it.
 
 A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's. `_Pointer.listen_cells()` adds the column under the pointer: a row of cells.
 

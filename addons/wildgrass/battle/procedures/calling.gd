@@ -29,11 +29,13 @@ func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	return move.effect == &"metronome" or not callable_moves(battle, user, move).is_empty()
 
 
-func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]) -> bool:
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	var found := callable_moves(battle, user, move)
 	if found.is_empty() or not usable(battle, user, move):
 		battle.say("wg.battle.failed")
 		return false
+	# Its own animation, then the move it calls plays its own.
+	animate(battle, user, move, targets)
 	var called := found[battle.random.randi_range(0, found.size() - 1)]
 	call_move(battle, user, called, USED_LINES.get(move.effect, ""))
 	return true

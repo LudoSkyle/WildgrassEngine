@@ -1951,6 +1951,15 @@ reference's pictures hold no `keyboard_cursor`: without it, the engine's
 Tests: `tests/studio/mining_look_test.gd::test_without_the_look_s_cursor_the_engine_s_frame_moves_with_the_arrows`,
 `tests/studio/mining_look_test.gd::test_the_look_s_keyboard_cursor_stands_a_pixel_out_of_the_cell`
 
+### SSC-202 The pointer finds each mining tool on its button's picture, the wall on its tiles
+
+- **Given** the dynamite unlocked, **when** the game is at play, **then**
+  the wall's pointer covers (0, 32) to (256, 240) and each tool's its
+  button, 34 × 50 at (273, 52), (273, 116), (273, 180); a click on the
+  third takes the dynamite, its button lit.
+
+Tests: `tests/studio/mining_look_test.gd::test_the_pointer_finds_each_tool_s_button_on_its_picture_the_wall_on_the_tiles`
+
 ## The credits
 
 ### SSC-159 A line or a name is font 0 in colour 10 with its shadow; a title, font 20 outlined, in colour 11, 12 or 13
@@ -2207,6 +2216,19 @@ them.
   **then** each comes from its own file.
 
 Tests: `tests/studio/voltorb_flip_look_test.gd::test_its_pictures_are_imported_with_the_look`
+
+### SSC-203 The pointer finds Voltorb Flip's cards, memo rows, off button and quit where the reference draws them
+
+As the reference's click: each card's picture, each memo row's, the off
+button's, and the quit button as big as the cursor at its place.
+
+- **Given** a round at play, **when** the pointer's places are read,
+  **then** card (0, 0) at (9, 45), 22 × 22; card (4, 3) at (137, 141);
+  memo row 1 at (202, 69), 22 × 22; the off button at (201, 138),
+  24 × 24; quit at (166, 202), 28 × 28; **when** the pointer moves onto
+  memo row 1, **then** the cursor stands at (199, 67).
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_pointer_finds_the_cards_memo_rows_off_and_quit_where_the_reference_draws_them`
 
 ## The battle
 
