@@ -124,6 +124,10 @@ var options: WgOptionsService:
 	get:
 		return services.options
 
+var controls: WgControlsService:
+	get:
+		return services.controls
+
 var title: WgTitleService:
 	get:
 		return services.title

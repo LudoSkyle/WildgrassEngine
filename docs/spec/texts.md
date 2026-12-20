@@ -528,6 +528,46 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.auto_run_help` | You can activate the automatic run without having to press the Back key. | `100042:67` |
 | `wg.options.autosave` | Autosave (the game's `save.autosave` on) | — |
 | `wg.options.autosave_help` | The game is saved at each change of map, once you have saved it. | — |
+| `wg.options.controls` | Controls | — |
+| `wg.options.controls_help` | Change the keys and the buttons. | — |
+| `wg.controls.confirm` | Confirm | — |
+| `wg.controls.confirm_help` | Confirms, talks, acts. | — |
+| `wg.controls.cancel` | Cancel | — |
+| `wg.controls.cancel_help` | Cancels, goes back. | — |
+| `wg.controls.up` | Up | — |
+| `wg.controls.up_help` | Moves up. | — |
+| `wg.controls.down` | Down | — |
+| `wg.controls.down_help` | Moves down. | — |
+| `wg.controls.left` | Left | — |
+| `wg.controls.left_help` | Moves left. | — |
+| `wg.controls.right` | Right | — |
+| `wg.controls.right_help` | Moves right. | — |
+| `wg.controls.run` | Run | — |
+| `wg.controls.run_help` | Held on the map: runs. | — |
+| `wg.controls.menu` | Menu | — |
+| `wg.controls.menu_help` | Opens the menu on the map. | — |
+| `wg.controls.x` | X | — |
+| `wg.controls.x_help` | A screen's own key: a description, an item used again. | — |
+| `wg.controls.y` | Y | — |
+| `wg.controls.y_help` | The registered items on the map; a screen's own key. | — |
+| `wg.controls.l` | L | — |
+| `wg.controls.l_help` | The PC: the battle box before. | — |
+| `wg.controls.r` | R | — |
+| `wg.controls.r_help` | The PC: the battle box after. | — |
+| `wg.controls.l2` | L2 | — |
+| `wg.controls.l2_help` | The PC: the next way of choosing. | — |
+| `wg.controls.r2` | R2 | — |
+| `wg.controls.r2_help` | The PC: the next view. | — |
+| `wg.controls.reset` | Reset | — |
+| `wg.controls.reset_help` | Puts back the default controls. | — |
+| `wg.controls.reset_ask` | Put back the default controls? | — |
+| `wg.controls.press` | Press a key | — |
+| `wg.controls.no_pad` | No joypad connected. | — |
+| `wg.controls.escape_ask` | Do you want to cancel or use this key? | — |
+| `wg.controls.escape_cancel` | Cancel | — |
+| `wg.controls.escape_use` | Use key | — |
+| `wg.controls.taken` | This key is already assigned to '{action}'. Use it anyway? | — |
+| `wg.controls.needed` | {action} needs at least one key. | — |
 | `wg.options.on` | ON | `100042:9` |
 | `wg.options.off` | OFF | `100042:10` |
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
