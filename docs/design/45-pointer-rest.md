@@ -291,8 +291,14 @@ develop, apart from feature 44's save slots (#759).
    chose. Done: PCS-045, STU-208 (`boxes_pointer.gd`, the wheel and the
    right button each in its own function).
 6. **The options, learning a move, the move reminder and the trainer
-   card**, both looks.
-7. **The summary**, both looks (`summary_pointer.gd`).
-8. **Mining, Voltorb Flip and the slot machine.**
+   card**, both looks. Done: MNU-097, MNU-098, PKM-126, PKM-127, SSC-198,
+   SSC-199, SSC-200.
+7. **The summary**, both looks (`summary_pointer.gd`). Done: PTY-074,
+   SSC-201.
+8. **Mining, Voltorb Flip and the slot machine.** Done: MIN-022, GAM-030,
+   GAM-031, SSC-202, SSC-203, CTL-033. The mining wall is one control read
+   at the pointer's place (`listen_at()`); Voltorb Flip's click is read
+   with the keys, its hover placing the cursor without a glide so the
+   click after it is not lost; a screen maps the wheel to "" to leave it.
 9. **The bottom bar's buttons** in Studio's looks (Q3).
 10. **The screens of Q4**, last.
