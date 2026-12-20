@@ -2312,6 +2312,98 @@ prevents recalling): nothing stops a rotation; Bulbapedia: a Pokémon
 recharging loses its turn, and with Struggle the player may still
 rotate.
 
+### BTL-162 A move on several, Metronome's Acupressure and Flower Gift reach only the front
+
+A move on every Pokémon around its user hurts the opponent's front only,
+never one at the back, its own or the opponent's. Metronome calling
+Acupressure raises its user. Flower Gift at the back raises no one and
+keeps its form in the sun; rotated in, Flower Gift and Forecast take the
+form the weather gives, their banner then the form, as when the weather
+changes: a state, not an effect of coming in, so a rotation brings it.
+
+- **Given** Plainmon's move on every one around, **when** used, **then**
+  the foe's front is hurt, the five others unhurt.
+- **Given** Metronome drawing Acupressure, **when** used, **then** one of
+  Plainmon's stages rose by 2, none of those at the back.
+- **Given** Cherrymon with Flower Gift at the back, **when** the sun
+  comes, **then** the front's Attack stays and Cherrymon keeps form 0.
+- **Given** Cherrymon with Flower Gift at the back in the sun, **when** it
+  rotates in, **then** its banner then form 1 come after the rotation, its
+  Attack × 1.5.
+
+Tests: `tests/battle/rotation_rows_test.gd::test_a_move_on_every_one_around_reaches_only_the_foe_s_front`,
+`tests/battle/rotation_rows_test.gd::test_metronome_calling_acupressure_raises_its_user_never_one_at_the_back`,
+`tests/battle/rotation_rows_test.gd::test_flower_gift_at_the_back_raises_no_one_nor_takes_its_form`,
+`tests/battle/rotation_rows_test.gd::test_flower_gift_rotated_in_in_the_sun_takes_its_form_and_raises_itself`
+
+Why: Bulbapedia and the fandom wiki: only the front plays a part, a move
+on several reaches the opponent's front only; Bulbapedia (*Metronome*):
+Acupressure targets its user; Bulbapedia (*Flower Gift*): no ally. The
+wikis are silent on the form rotated in: the form follows the weather
+felt at the front, a state the main games check whenever it may change,
+not an effect of coming in (Q3), so a rotation brings it.
+
+### BTL-163 A rotation keeps Slow Start's count, an ability's weather, a Choice item's lock and an Encore
+
+Rotating is not switching. Slow Start counts from the Pokémon's coming
+out, the turns at the back too, and a rotation does not start it again.
+The rain of Drizzle stays when its user rotates out. A Choice item's
+lock and an Encore stay on one at the back, their turns paused: the move
+they refuse is refused as the rotation bringing it in is chosen.
+
+- **Given** Leafmon with Slow Start at the back four turns, **when** it
+  rotates in, **then** its Attack is no longer halved.
+- **Given** Plainmon with Slow Start rotated out then back, **when** its
+  fifth turn passes, **then** its Attack is no longer halved, not before.
+- **Given** Plainmon's Drizzle's rain, **when** it rotates out, **then**
+  the rain stays.
+- **Given** Leafmon locked into Tackle by its Choice Band, at the back,
+  **when** a rotation bringing it in with Scratch is chosen, **then** it
+  is refused, "cannot use" said.
+- **Given** Plainmon's Encore, **when** it stands at the back a turn,
+  **then** its turns stay and another move is refused.
+
+Tests: `tests/battle/rotation_rows_test.gd::test_slow_start_counts_the_turns_at_the_back_and_a_rotation_does_not_restart_it`,
+`tests/battle/rotation_rows_test.gd::test_slow_start_rotated_out_and_back_goes_on_counting`,
+`tests/battle/rotation_rows_test.gd::test_an_ability_s_weather_stays_as_its_user_rotates_out`,
+`tests/battle/rotation_rows_test.gd::test_a_choice_item_s_lock_is_kept_through_a_rotation`,
+`tests/battle/rotation_rows_test.gd::test_encore_is_kept_through_a_rotation_its_turns_paused_at_the_back`
+
+Why: Bulbapedia and the fandom wiki: rotating is not switching, Slow
+Start's counter kept; the wikis are silent on the rest, kept as rotating
+keeps every effect (design 46).
+
+### BTL-164 An item from the bag heals one at the back
+
+The player's item from the bag may go to any of the party, one at the
+back too, the front staying.
+
+- **Given** Leafmon hurt at the back, **when** the player gives it a
+  Potion, **then** it gets 20 HP back and Plainmon stays at the front.
+
+Tests: `tests/battle/rotation_rows_test.gd::test_an_item_from_the_bag_heals_one_at_the_back`
+
+Why: as in a triple battle, the bag reaches the whole party.
+
+### BTL-165 Attract and Leech Seed tied to one rotated out
+
+Attract's love is over, unsaid, once the one loved leaves the field, and
+stays over when that one comes back, by a rotation or from its ball.
+Leech Seed's drain goes to the one at its seeder's place: rotated out,
+the seeder gets nothing, the one rotated in gets the HP.
+
+- **Given** the foe in love with Plainmon, **when** Plainmon rotates out
+  then back in, **then** the love is over and stays over.
+- **Given** the foe seeded by Plainmon, **when** Plainmon rotates out and
+  the turn ends, **then** Leafmon, rotated in, gets the HP, Plainmon none.
+
+Tests: `tests/battle/rotation_rows_test.gd::test_attract_ends_as_the_one_loved_rotates_out_and_stays_ended`,
+`tests/battle/rotation_rows_test.gd::test_leech_seed_drains_to_the_one_rotated_in_at_its_seeder_s_place`
+
+Why: Bulbapedia (*Attract*): it ends once the one loved leaves the
+field; Bulbapedia (*Leech Seed*): the HP go to the Pokémon at the
+seeder's place.
+
 ## Mega Evolution
 
 ### BTL-110 A Pokémon holding its stone may Mega Evolve once its trainer holds an item allowing it

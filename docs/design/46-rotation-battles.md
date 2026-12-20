@@ -206,8 +206,9 @@ proves with its test):
 | Primal Reversion, Desolate Land, Primordial Sea, Delta Stream | as above; their weather ends once their user is rotated out | [B] |
 | A weather or terrain from an ability (Drizzle) | stays when its user rotates out, as when it switches out | wikis silent; as a switch |
 | Flower Gift, Plus, Minus, Friend Guard, Telepathy, Healer, Receiver | no ally on the field: never | [B] for Flower Gift |
-| Infatuation, Wrap, Mean Look, Leech Seed tied to another Pokémon | end as when that one leaves the field, by each effect's own test of `on_field()` | wikis silent |
-| Choice items' lock, Encore, Torment, Disable | kept through a rotation, their turns paused at the back | wikis silent; *rotating is not switching* |
+| Flower Gift's and Forecast's form | taken on rotating in, its banner then the form, as the weather changing: a state, not an effect of coming in | wikis silent; the owner's choice |
+| Infatuation, Wrap, Mean Look, Leech Seed tied to another Pokémon | end as when that one leaves the field, by each effect's own test of `on_field()`; infatuation stays over when that one comes back; Leech Seed drains to the one at the seeder's place | wikis silent |
+| Choice items' lock, Encore, Torment, Disable | kept through a rotation, their turns paused at the back; the move they refuse is refused as the rotation bringing it in is chosen | wikis silent; *rotating is not switching* |
 | Wish, Future Sight, Doom Desire | strike the place, so the front at that turn | as the engine's places |
 | Roar, Whirlwind, Dragon Tail, Circle Throw; U-turn, Volt Switch, Parting Shot, Baton Pass, Emergency Exit, Eject Button, Red Card | bring one from the bench (in its ball); with none, as a single battle with none | wikis silent; the ring is not the bench |
 | Heal Bell, Aromatherapy | cure the whole party, the back too | as the main games' party |

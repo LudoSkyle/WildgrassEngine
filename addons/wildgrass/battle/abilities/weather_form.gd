@@ -32,6 +32,13 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 		_take(battle, _wanted(battle), true)
 
 
+## Rotated in (feature 46): the form the weather felt gives, its banner
+## first, as when the weather changes; a state, not an effect of coming
+## in, so a rotation brings it.
+func rotated_in(battle: WgBattle) -> void:
+	_take(battle, _wanted(battle), true)
+
+
 func on_weather_change(battle: WgBattle, _felt: StringName, _last: StringName) -> void:
 	_take(battle, _wanted(battle), true)
 
