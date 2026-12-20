@@ -12,6 +12,7 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
+const _EvolutionConditions := preload("res://addons/wildgrass/party/evolution_conditions.gd")
 
 ## A project setting naming the scene of the line's Pokémon.
 const POKEMON_SCENE_SETTING := "wildgrass/followers/pokemon_scene"
@@ -163,6 +164,21 @@ func followed() -> Array[WgPokemon]:
 			found.append(chosen)
 		return found
 	return party.alive(pokemon_count)
+
+
+## A step of the traveller ended (`traveller_stepped`), counted or not, as
+## the reference's (scripted steps and slides too, not jumps): with
+## `enabled`, each of `followed()` whose evolution counts steps (a `steps`
+## condition, `evolution_conditions.gd`) adds 1 to its `evolution_count`.
+func step(_counted := true) -> void:
+	# As the reference's, unlike its other counts of steps: no script running
+	# or message shown is asked for.
+	var party: WgPartyService = _party.get_ref() if _party != null else null
+	if not enabled or party == null:
+		return
+	for member: WgPokemon in followed():
+		if _EvolutionConditions.counts(member, &"steps", party.config()):
+			member.evolution_count += 1
 
 
 ## Puts `species_id`'s Pokémon at the end of the line, in place of those

@@ -66,9 +66,9 @@ static func choice_for(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 
 
 ## What `battler` does this turn: each usable move weighed and aimed
-## (`_weigh_move()`), a switch and an item when its level may; the
-## heaviest, a tie drawn. When every one weighs the same (the wild AI), one
-## draw over the moves, as before the AI. With no move: Struggle. A wild
+## (`_weigh_move()`), a switch, a rotation and an item when its level may;
+## the heaviest, a tie drawn. When every one weighs the same (the wild AI),
+## one draw over the moves, as before the AI. With no move: Struggle. A wild
 ## foe that runs away runs, unless held.
 static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	if _runs_away(battle, battler) and not held_unsaid(battle, battler, true):
@@ -84,6 +84,7 @@ static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 		moves_weights.append(each[0])
 	if can(battle, "switch", battler):
 		weighed.append_array(_switches(battle, battler, moves_weights))
+		weighed.append_array(_rotations(battle, battler, moves_weights))
 	if can(battle, "items", battler):
 		weighed.append_array(_items(battle, battler))
 	var chosen: WgBattleChoice = _heaviest(battle, weighed)
@@ -112,8 +113,8 @@ static func usable(battle: WgBattle, battler: WgBattler) -> Array[int]:
 
 ## Who comes in place of `gone` (fainted, or leaving: U-turn), the
 ## reference's `request_switch`: the bench Pokémon (`replacements()` of
-## `battle_rotation.gd`: a rotation battle's back too, for a fainted front)
-## whose best damaging move weighs most on its foe, a tie drawn; null with
+## `battle_rotation.gd`: never a rotation battle's back) whose best
+## damaging move weighs most on its foe, a tie drawn; null with
 ## none. A horde's wild Pokémon weighs with the wild's mind
 ## (`level_of()`).
 static func replacement(battle: WgBattle, gone: WgBattler) -> WgBattler:
@@ -200,6 +201,29 @@ static func _switches(
 			found.append(
 				[_best_blow(battle, each, target), WgBattleChoice.switch_to(each.party_index)]
 			)
+	return found
+
+
+## In a rotation battle (feature 46), each move of one at `battler`'s
+## back weighed as if it stood at the front, with that rotation chosen;
+## only those heavier than the front's best move (`moves_weights`), so a
+## tie keeps the front.
+static func _rotations(
+	battle: WgBattle, battler: WgBattler, moves_weights: Array[float]
+) -> Array[Array]:
+	var found: Array[Array] = []
+	var best: float = moves_weights.max()
+	for way: StringName in [_BattleRotation.LEFT, _BattleRotation.RIGHT]:
+		if not battle.can_rotate(battler, way):
+			continue
+		var coming := _BattleRotation.coming(battle, battler, way)
+		for index in usable(battle, coming):
+			var each := _weigh_move(
+				battle, coming, battle.moves.find(coming.moves[index].move), index
+			)
+			if each[0] > best:
+				(each[1] as WgBattleChoice).rotate = way
+				found.append(each)
 	return found
 
 
