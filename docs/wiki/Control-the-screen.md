@@ -6,7 +6,7 @@ This page covers what a scene does to the whole screen: tone the map, flash, sha
 
 `Wildgrass.screen` (a `WgScreenService`) holds the screen's state; the engine draws it each frame. It counts time in ticks of 1/60 second, and its effects move a share of the way left each tick.
 
-- **Tone:** red, green and blue added to the map (-255 to 255) and gray (0 to 255), as a `Vector4(red, green, blue, gray)`. It tones the map and its characters, not the pictures nor the screens. While a tone is set, the day's tint gives way to it; back to `Vector4.ZERO`, the day's tint returns (see [Set up day and night](Set-up-day-and-night)).
+- **Tone:** red, green and blue added to the map (-255 to 255) and gray (0 to 255), as a `Vector4(red, green, blue, gray)`. It tones the map and its characters, not the pictures nor the screens. While a tone is set, the day's tint gives way to it; back to `Vector4.ZERO`, the day's tint returns (see [Set up day and night](Set-up-day-and-night)). While the day and night are on, a tone goes at once when the player reaches a map, the same map included: tone back after a move only with them off.
 - **Flash:** a colour over the map and pictures, its alpha fading to 0.
 - **Shake:** the map and its characters swing sideways; `power` and `speed` from 1 to 9.
 - **Scroll:** the view moves cells away from the player, kept inside the map, and stays there until scrolled back or the player is warped (a door, a transfer).
