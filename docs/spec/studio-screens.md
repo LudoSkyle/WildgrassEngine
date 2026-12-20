@@ -2153,6 +2153,14 @@ Tests: `tests/studio/battle_look_test.gd::test_the_four_buttons_slide_in_the_arr
 `tests/studio/battle_look_test.gd::test_the_buttons_are_in_the_game_s_language`,
 `tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`
 
+### SSC-191 The mouse reaches the battle's buttons, moves and targets through their pictures
+
+- **Given** a double, **when** the mouse moves onto RUN, **then** the
+  cursor there; pressed on FIGHT, then on the first move, then onto the
+  second target and pressed on the first, **then** the partner chooses.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_mouse_reaches_the_buttons_the_moves_and_the_targets_through_their_pictures`
+
 ### SSC-094 The battle's look is built as the game starts; the import copies its pictures
 
 Its fonts, its pictures, the `message_box` skin and the colours' palette

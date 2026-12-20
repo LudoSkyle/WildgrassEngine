@@ -1,7 +1,8 @@
 ## The battle screen (feature 33), the engine's look: the Pokémon where the
 ## reference puts them, their bars and the box as the main games' single
 ## screen. It plays the logic's events one after the other with the
-## reference's timings, and asks the player: FIGHT, BAG, POKÉMON, RUN. The
+## reference's timings, and asks the player: FIGHT, BAG, POKÉMON, RUN, the
+## pointer choosing and clicking too (`battle_screen_pointer.gd`). The
 ## engine draws it with Godot's controls; a game points
 ## `wildgrass/screens/battle` to its own.
 ##
@@ -42,6 +43,7 @@ const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_scri
 const _ScreenGrowth := preload("res://addons/wildgrass/battle/battle_screen_growth.gd")
 const _ScreenMessage := preload("res://addons/wildgrass/battle/battle_screen_message.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
+const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_pointer.gd")
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
@@ -369,6 +371,7 @@ func _on_open(args: Dictionary) -> void:
 	_set_text(message, "")
 	for at in 4:
 		_set_text(menu_labels[at], _label(menu_texts[at]) if at < menu_texts.size() else "")
+	_ScreenPointer.wire(self)
 	queue_redraw()
 
 
@@ -714,6 +717,21 @@ func _end() -> void:
 
 
 # --- Input -----------------------------------------------------------------
+
+
+## The pointer over place `at` of `what` (`menu`, `moves`, `targets`): the
+## cursor there, in the phase that shows it.
+func point_at(what: StringName, at: int) -> void:
+	_ScreenPointer.point_at(self, what, at)
+
+
+## A click on place `at` of `what`: confirmed there, as the confirm key.
+func click_on(what: StringName, at: int) -> void:
+	_ScreenPointer.click_on(self, what, at)
+
+
+func _takes_pointer_keys() -> bool:
+	return true
 
 
 func _on_input(event: InputEvent) -> bool:
