@@ -217,19 +217,50 @@ static func kind_weight(
 	return sqrt(attack / defense) if defense > 0.0 else 1.0
 
 
-## How hard `move` of `user` hits `target`: its same type's bonus times its
-## types' factor; a status move 1, or 0 if it cannot touch it.
+## How hard `move` of `user` hits `target`: the type it is played with
+## (`played_type()`), its same type's bonus times its types' factor; a
+## status move 1, or 0 if it cannot touch it.
 static func effectiveness(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
 ) -> float:
 	var procedure: _Procedure = battle.procedures.procedure_for(move)
-	var factor := procedure.effectiveness_of(battle, user, target, move)
+	var type := played_type(battle, move, user, target)
+	var played := move
+	if type != move.type:
+		played = move.duplicate() as WgMove
+		played.type = type
+	var factor := procedure.effectiveness_of(battle, user, target, played)
 	if move.category == WgMove.Category.STATUS:
 		return 0.0 if factor == 0.0 else 1.0
 	var stab := 1.0
-	if not move.type.is_empty() and user.has_type(move.type):
+	if not type.is_empty() and user.has_type(type):
 		stab = 2.0 if user.ability == &"adaptability" else battle.config.stab
 	return stab * factor
+
+
+## The type `move` of `user` is played with on `target`, as the battle
+## plays it (`played()` of `battle_field.gd`), with nothing said, drawn or
+## changed: its procedure's (`played_move()`: Weather Ball, Hidden Power,
+## Judgment), then changed by the effects of its user and its target
+## (`on_move_type_change()`: a skin, Liquid Voice, Electrify) unless the
+## procedure keeps it (`type_kept`). Its power stays the move's.
+static func played_type(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> StringName:
+	var procedure: _Procedure = battle.procedures.procedure_for(move)
+	var said := battle.events.size()
+	var state := battle.random.state
+	var played := procedure.played_move(battle, user, move)
+	battle.events.resize(said)
+	battle.random.state = state
+	var type := played.type
+	if procedure.type_kept:
+		return type
+	var asked: Array[WgBattler] = [user, target]
+	var targets: Array[WgBattler] = [target]
+	for effect in _BattleField.each_effects(battle, asked, false):
+		type = effect.on_move_type_change(battle, user, targets, played, type)
+	return type
 
 
 ## A low weight, drawn from 0.25 to 0.5: a move whose effect is on already.

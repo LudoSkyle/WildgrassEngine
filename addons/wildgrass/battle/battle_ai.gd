@@ -18,6 +18,18 @@ const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 const CURE_WEIGHTS: Dictionary[StringName, float] = {
 	&"paralysis": 0.78, &"freeze": 0.85, &"sleep": 0.76
 }
+## The target kinds that reach one Pokémon, as the reference's: a move of
+## another kind (all foes, its side, every Pokémon) is weighed on each it
+## reaches, their mean taken (`spread_weight()`).
+const ONE_TARGET: Array[StringName] = [
+	&"any_other_pokemon",
+	&"random_foe",
+	&"adjacent_pokemon",
+	&"adjacent_foe",
+	&"user",
+	&"user_or_adjacent_ally",
+	&"adjacent_ally",
+]
 ## The turns out a switch's draw counts at most (from 4, it always may).
 const SWITCH_TURNS := 5
 ## A wild foe that runs away (`WgBattleSetup.foe_flees`): its AI's level,
@@ -52,32 +64,20 @@ static func choice_for(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	return chosen if chosen != null else choose(battle, battler)
 
 
-## What `battler` does this turn: each usable move weighed on its target
-## (itself for a move on its own side; at a level that weighs targets, on
-## each foe it may aim at, step 8), a switch and an item when its level
-## may; the heaviest, a tie drawn. When every one weighs the same (the wild
-## AI), one draw over the moves, as before the AI. With no move: Struggle.
-## A wild foe that runs away runs, unless held.
+## What `battler` does this turn: each usable move weighed and aimed
+## (`_weigh_move()`), a switch and an item when its level may; the
+## heaviest, a tie drawn. When every one weighs the same (the wild AI), one
+## draw over the moves, as before the AI. With no move: Struggle. A wild
+## foe that runs away runs, unless held.
 static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	if _runs_away(battle, battler) and not held_unsaid(battle, battler, true):
 		return WgBattleChoice.run()
-	var foe_side := 1 - battler.side
 	var weighed: Array[Array] = []
-	var aimed: Array[WgBattleChoice] = []
 	for index in usable(battle, battler):
 		var move: WgMove = battle.moves.find(battler.moves[index].move)
-		var each := _weigh_move(battle, battler, move, index)
-		weighed.append(each)
-		if each.size() > 2:
-			aimed.append(each[1])
+		weighed.append(_weigh_move(battle, battler, move, index))
 	if weighed.is_empty():
-		var struggle := battle.struggle()
-		weighed.append(
-			[
-				move_weight(battle, struggle, battler, aim(battle, struggle, battler)),
-				WgBattleChoice.use(-1, foe_side, 0)
-			]
-		)
+		weighed.append(_weigh_move(battle, battler, battle.struggle(), -1))
 	var moves_weights: Array[float] = []
 	for each in weighed:
 		moves_weights.append(each[0])
@@ -86,8 +86,6 @@ static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	if can(battle, "items", battler):
 		weighed.append_array(_items(battle, battler))
 	var chosen: WgBattleChoice = _heaviest(battle, weighed)
-	if chosen.kind == &"move" and chosen not in aimed:
-		_aim_at_one(battle, battler, chosen)
 	if chosen.kind == &"item":
 		var bag := _BattleTrainer.bag_of(battle, battler)
 		bag[chosen.item] = bag.get(chosen.item, 1) - 1
@@ -340,45 +338,56 @@ static func _target_of(battle: WgBattle, battler: WgBattler) -> WgBattler:
 	return foes[0] if not foes.is_empty() else battle.active(1 - battler.side)
 
 
-## In a double (step 8), a move on one target aims at a foe drawn among
-## those it may reach, as the reference's AI below the level that weighs
-## its targets; its own side only when no foe can be.
-static func _aim_at_one(battle: WgBattle, battler: WgBattler, chosen: WgBattleChoice) -> void:
-	var move: WgMove = (
-		battle.struggle() if chosen.move < 0 else battle.moves.find(battler.moves[chosen.move].move)
-	)
-	var aims := battle.choosable_targets(battler, move)
-	var foes := aims.filter(func(other: WgBattler) -> bool: return other.side != battler.side)
-	if not foes.is_empty():
-		aims = foes
-	if aims.is_empty():
-		return
-	var aimed: WgBattler = (
-		aims[battle.random.randi_range(0, aims.size() - 1)] if aims.size() > 1 else aims[0]
-	)
-	chosen.target_side = aimed.side
-	chosen.target_position = aimed.position
-
-
 ## `move`'s weight and choice (`[weight, choice]`), its `index` among
-## `battler`'s moves: weighed on its foe; at a level that weighs targets
-## (`target`, step 8), on each foe it may aim at, the heaviest aimed at, a
-## tie drawn, as the reference's (`[weight, choice, true]`).
+## `battler`'s moves (-1: Struggle), as the reference's. A move on
+## several (not `ONE_TARGET`): its mean on all it reaches
+## (`spread_weight()`). One whose kind lets it be aimed
+## (`choosable_targets()`): at the foes it may reach (none: its own
+## side's); at a level that weighs targets (`target`, step 8) each
+## weighed, the heaviest aimed at, a tie drawn; below it, one drawn
+## first, then weighed on it. Else on whom it hits (`aim()`).
 static func _weigh_move(battle: WgBattle, battler: WgBattler, move: WgMove, index: int) -> Array:
 	var choice := WgBattleChoice.use(index, 1 - battler.side, 0)
-	var foes: Array[Array] = []
-	if can(battle, "target", battler):
-		for other in battle.choosable_targets(battler, move):
-			if other.side != battler.side:
-				foes.append([move_weight(battle, move, battler, other), other])
-	if foes.size() < 2:
+	if move.target not in ONE_TARGET:
+		return [spread_weight(battle, move, battler), choice]
+	var aims := _aims(battle, battler, move)
+	if aims.is_empty():
 		return [move_weight(battle, move, battler, aim(battle, move, battler)), choice]
-	var best: WgBattler = _heaviest(battle, foes)
+	if aims.size() > 1 and not can(battle, "target", battler):
+		aims = [aims[battle.random.randi_range(0, aims.size() - 1)]]
+	var weighed: Array[Array] = []
+	for other: WgBattler in aims:
+		weighed.append([move_weight(battle, move, battler, other), other])
+	var best: WgBattler = aims[0] if aims.size() == 1 else _heaviest(battle, weighed)
+	choice.target_side = best.side
 	choice.target_position = best.position
 	var top := -INF
-	for each in foes:
+	for each in weighed:
 		top = maxf(top, each[0])
-	return [top, choice, true]
+	return [top, choice]
+
+
+## The weight of `move` of `user` on several (not `ONE_TARGET`: Earthquake,
+## Heal Bell, Rain Dance), as the reference's: the mean of its weights on
+## each it reaches now (`targets()` of `battle_targets.gd`), a partner
+## counted as a foe; with none, on whom `aim()` gives.
+static func spread_weight(battle: WgBattle, move: WgMove, user: WgBattler) -> float:
+	var reached := _BattleTargets.targets(battle, user, move, 1 - user.side, 0)
+	if reached.is_empty():
+		return move_weight(battle, move, user, aim(battle, move, user))
+	var sum := 0.0
+	for each in reached:
+		sum += move_weight(battle, move, user, each)
+	return sum / reached.size()
+
+
+## Whom `battler`'s AI may aim `move` at: the foes it may be aimed at
+## (`choosable_targets()`), else those of its own side; empty in a single
+## battle, or for a kind that asks nothing.
+static func _aims(battle: WgBattle, battler: WgBattler, move: WgMove) -> Array[WgBattler]:
+	var aims := battle.choosable_targets(battler, move)
+	var foes := aims.filter(func(other: WgBattler) -> bool: return other.side != battler.side)
+	return foes if not foes.is_empty() else aims
 
 
 ## The heaviest of `weighed` (`[weight, what]`), drawn among the ties in
