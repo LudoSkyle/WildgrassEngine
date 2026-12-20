@@ -8,6 +8,9 @@ extends RefCounted
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
+const _SkyDropped := preload("res://addons/wildgrass/battle/effects/sky_dropped.gd")
 
 ## Where a Pokémon at the back stands, seen from its trainer.
 const LEFT := &"left"
@@ -47,8 +50,9 @@ static func ring(battle: WgBattle, side: int) -> Array[WgBattler]:
 
 
 ## The battle starts: the next two of `side` able to fight stand at the
-## front's left, then at its right, in party order, each foe seen in the
-## Pokédex; those placed. None out of a rotation battle.
+## front's left, then at its right, in party order, out as the front is
+## (`came_out`), each foe seen in the Pokédex; those placed. None out of a
+## rotation battle. Their abilities on coming in do not act.
 static func stand_back(battle: WgBattle, side: int) -> Array[WgBattler]:
 	var placed: Array[WgBattler] = []
 	if not battle.setup.rotation:
@@ -58,6 +62,7 @@ static func stand_back(battle: WgBattle, side: int) -> Array[WgBattler]:
 		if next == null:
 			break
 		next.ring = where
+		next.came_out = battle.turn
 		placed.append(next)
 		var pokedex: WgPokedexService = (
 			battle.procedures.pokedex if battle.procedures != null else null
@@ -140,7 +145,7 @@ static func fill_fronts(battle: WgBattle) -> void:
 			continue
 		for each: WgBattler in three.slice(1):
 			if each != null and each.is_alive():
-				_turn(battle, side, each.ring)
+				_turn(battle, side, each.ring, true)
 				break
 
 
@@ -148,10 +153,13 @@ static func fill_fronts(battle: WgBattle) -> void:
 ## front, the front going to the other side ("…rotated to the right!" when
 ## the left one comes); a `rotate` event of the one coming (`what` the
 ## way, `values`' `gone` the front before). A fainted front leaves the
-## ring. The one coming fought this turn (its experience) and meets the
-## foes.
-static func _turn(battle: WgBattle, side: int, way: StringName) -> void:
+## ring; one standing leaves the field (`_leave()`). The one coming fought
+## this turn (its experience), meets the foes and has its first turn out
+## (`rotated_in`) now, or the next turn when rotating `at_end` of a turn.
+static func _turn(battle: WgBattle, side: int, way: StringName, at_end := false) -> void:
 	var three := ring(battle, side)
+	if three[0] != null and three[0].is_alive():
+		_leave(battle, three[0])
 	var turned: Array[WgBattler] = [three[1], three[2], three[0]]
 	if way == RIGHT:
 		turned.assign([three[2], three[0], three[1]])
@@ -164,6 +172,7 @@ static func _turn(battle: WgBattle, side: int, way: StringName) -> void:
 		each.ring = places[index] if each.is_alive() else &""
 	var next := turned[0]
 	next.last_battle_turn = battle.turn
+	next.rotated_in = battle.turn + (1 if at_end else 0)
 	var front_goes := RIGHT if way == LEFT else LEFT
 	battle.say(WORDS + front_goes, {"trainer": _trainer_name(battle, next)})
 	var event := WgBattleEvent.of(&"rotate", next)
@@ -171,6 +180,20 @@ static func _turn(battle: WgBattle, side: int, way: StringName) -> void:
 	event.values = {"gone": three[0]}
 	battle.events.append(event)
 	battle._meet()
+
+
+## `front` rotates out, not switching: what it keeps stays (its effects,
+## Natural Cure and Regenerator unsaid), but carried up by Sky Drop it is
+## let go, unhurt and unsaid; a primal weather of its own passes on or
+## ends, as when it switches out.
+static func _leave(battle: WgBattle, front: WgBattler) -> void:
+	for effect in front.effects:
+		if effect is _SkyDropped and not effect.is_dead():
+			effect.kill()
+			battle.show_reach()
+	var own := _BattleField.ability_of(battle, front)
+	if own is _PrimalWeather:
+		(own as _PrimalWeather).leave(battle)
 
 
 ## The name of `battler`'s trainer: the player's, a foe trainer's; empty

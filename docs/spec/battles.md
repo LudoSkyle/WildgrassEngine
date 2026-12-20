@@ -2026,6 +2026,157 @@ take the bench's share.
 
 Tests: `tests/battle/rotation_battle_test.gd::test_the_one_rotated_in_fought_this_turn_the_back_shares_as_the_bench`
 
+### BTL-153 One rotated in has its first turn out on the turn it comes
+
+Fake Out, First Impression and Mat Block work on a Pokémon's first turn
+out (`WgBattler.first_turn_out()`): the turn after it came out, or the
+turn it rotated to the front (`rotated_in`), each time it does; standing
+at the back does not count. Those at the back come out with the front
+(`came_out` 0). One rotated in by itself at a turn's end (BTL-151) has
+its first turn out the next turn, as one sent out then.
+
+- **Given** Leafmon at the back since the start, **when** it rotates in
+  on the second turn with Fake Out, **then** it works; the next turn, it
+  fails.
+- **Given** Leafmon rotating in with Mat Block, **when** the foe jabs,
+  **then** the side is protected.
+- **Given** the front fainted with none in its ball, **when** Leafmon
+  rotates in at the turn's end, **then** its Fake Out works the next turn.
+
+Tests: `tests/battle/rotation_effects_test.gd::test_fake_out_works_on_the_turn_rotated_in_not_the_next_nor_from_the_back`,
+`tests/battle/rotation_effects_test.gd::test_mat_block_works_on_the_turn_rotated_in`,
+`tests/battle/rotation_effects_test.gd::test_one_rotated_in_by_itself_at_a_turn_s_end_has_its_first_turn_next`,
+`tests/battle/rotation_effects_test.gd::test_those_at_the_back_come_out_with_the_front`
+
+Why: Bulbapedia's Fake Out says it works on the first turn a Pokémon is
+rotated in, out at the back not counting; read as each time, as a switch
+gives it back. First Impression and Mat Block follow by the engine's
+deduction.
+
+### BTL-154 Pursuit never pursues a rotation; one rotating in to pursue a switch rotates first
+
+A Pursuit aimed at a front that only rotates out is a plain move, after
+the rotation, on the one rotated in. One rotating in to use Pursuit on a
+front about to switch out: its rotation first, then Pursuit, both before
+that switch.
+
+- **Given** the foe's Pursuit at Plainmon, **when** Plainmon rotates
+  Leafmon in, **then** the rotation first, Pursuit hits Leafmon, Plainmon
+  unhurt.
+- **Given** the foe rotating Aquamon in with Pursuit, **when** the player
+  switches Plainmon for Crowmon, **then** the rotation, Pursuit on
+  Plainmon, then the switch, Crowmon unhurt.
+
+Tests: `tests/battle/rotation_effects_test.gd::test_pursuit_never_pursues_a_rotation_and_hits_the_one_rotated_in`,
+`tests/battle/rotation_effects_test.gd::test_one_rotating_in_to_pursue_a_switch_rotates_first_then_strikes`
+
+Why: Bulbapedia and the fandom wiki: Pursuit does not hit a Pokémon
+rotating out; Bulbapedia's *Priority*: one rotating in to pursue rotates
+first.
+
+### BTL-155 A target of Sky Drop rotated out is let go, unhurt, and the one rotated in acts
+
+Carried up, the front may still rotate (nothing holds it in): the one
+leaving is let go, unhurt and unsaid, out of reach no more; the carrier's
+second turn finds no one it carries and its charge ends; the one rotated
+in uses its move, never carried.
+
+- **Given** Plainmon carried up by the foe's Sky Drop, **when** it
+  rotates Leafmon in with Tackle, **then** Plainmon is free and unhurt,
+  Leafmon unhurt and not carried, the foe hurt, its charge over.
+
+Tests: `tests/battle/rotation_effects_test.gd::test_a_target_of_sky_drop_rotated_out_is_let_go_unhurt_the_one_in_acting`
+
+Why: Bulbapedia's Sky Drop alone says it; its user, forced to its second
+turn, never chooses a rotation.
+
+### BTL-156 Abilities on coming in act only for one sent out at the front, and a rotation brings none
+
+The front's ability on coming in acts as the battle starts, or when it
+is sent out (a switch, a replacement); those at the back come in
+nothing, and a rotation is no coming in: no Intimidate, no primal
+weather. The abilities of a switch out do not act on a rotation: Natural
+Cure cures nothing, Regenerator heals nothing. A primal weather ends, or
+passes on, once its holder rotates out, as when it switches out.
+
+- **Given** Intimidate at the front, **when** the battle starts, **then**
+  the foe's Attack falls; at the back, **when** it starts and when one
+  rotates in, **then** nothing.
+- **Given** Desolate Land at the front, Primordial Sea at its left,
+  **when** the left one rotates in, **then** the harsh sunlight ends and
+  no rain comes.
+- **Given** Natural Cure paralysed and Regenerator at half HP, **when**
+  each rotates out, **then** the paralysis and the HP stay.
+
+Tests: `tests/battle/rotation_effects_test.gd::test_abilities_on_coming_in_act_only_for_one_sent_out_at_the_front`,
+`tests/battle/rotation_effects_test.gd::test_the_front_s_ability_on_coming_in_acts_at_the_start`,
+`tests/battle/rotation_effects_test.gd::test_a_primal_weather_ends_as_its_holder_rotates_out_none_coming_in`,
+`tests/battle/rotation_effects_test.gd::test_natural_cure_and_regenerator_do_not_act_on_a_rotation`
+
+Why: Bulbapedia and the fandom wiki: a rotation triggers no switch's
+ability (Natural Cure); Bulbapedia: the primal weathers and Primal
+Reversion only for one sent out at the front, their weather ending as
+their user rotates out. The other abilities on coming in follow them, the
+owner's choice (design 46, Q3).
+
+### BTL-157 Only the front plays: no ally, nothing at the back, the party still the party
+
+No ally stands on the field: a move on an ally fails, Ally Switch fails.
+Nothing of the field reaches one at the back: Leech Seed drains nothing,
+Perish Song's count waits there, a Future Sight strikes the front of its
+turn. A move on the party (Heal Bell) cures those at the back too.
+
+- **Given** Helping Hand, then Ally Switch, **when** used, **then** each
+  fails, the front staying.
+- **Given** Plainmon seeded, **when** it rotates out and a turn ends,
+  **then** its HP stays.
+- **Given** Plainmon's Perish Song count, **when** it stands at the back a
+  turn, **then** its count stays.
+- **Given** the foe's Future Sight at Plainmon, **when** Leafmon has
+  rotated in, **then** it strikes Leafmon.
+- **Given** Leafmon paralysed at the back, **when** Plainmon uses Heal
+  Bell, **then** Leafmon is cured.
+
+Tests: `tests/battle/rotation_effects_test.gd::test_a_move_on_an_ally_and_ally_switch_fail`,
+`tests/battle/rotation_effects_test.gd::test_leech_seed_drains_nothing_at_the_back`,
+`tests/battle/rotation_effects_test.gd::test_perish_song_s_count_stays_at_the_back`,
+`tests/battle/rotation_effects_test.gd::test_future_sight_strikes_the_one_at_the_front_that_turn`,
+`tests/battle/rotation_effects_test.gd::test_heal_bell_cures_those_at_the_back`
+
+Why: Bulbapedia and the fandom wiki: only the front plays a part;
+Bulbapedia: Ally Switch fails, Perish Song's count waits at the back.
+
+### BTL-158 Nothing holds a rotation in, a forced move takes no rotation, the bench is not the back
+
+Mean Look and Shadow Tag never stop a rotation. A front whose move an
+effect forces (recharging after Hyper Beam) does not choose, so does not
+rotate. Roar brings one from the bench, never from the back; with the
+bench empty it fails, and U-turn asks no switch. With no PP left to the
+one coming, the rotation still happens and it uses Struggle.
+
+- **Given** Mean Look or Shadow Tag on the front, **when** it rotates,
+  **then** it may.
+- **Given** Plainmon recharging, **when** a rotation is asked, **then**
+  Plainmon stays at the front.
+- **Given** the foe's Roar, Crowmon in its ball, **when** it hits,
+  **then** Crowmon comes out, Leafmon still at the left; with no one in
+  its ball, it fails.
+- **Given** Leafmon with no PP, **when** it rotates in, **then** it
+  struggles.
+
+Tests: `tests/battle/rotation_effects_test.gd::test_mean_look_holds_no_rotation`,
+`tests/battle/rotation_effects_test.gd::test_shadow_tag_holds_no_rotation`,
+`tests/battle/rotation_effects_test.gd::test_a_pokemon_recharging_does_not_rotate`,
+`tests/battle/rotation_effects_test.gd::test_roar_brings_one_from_the_bench_never_from_the_back`,
+`tests/battle/rotation_effects_test.gd::test_roar_with_the_bench_empty_fails_the_back_staying`,
+`tests/battle/rotation_effects_test.gd::test_u_turn_with_the_bench_empty_asks_no_switch`,
+`tests/battle/rotation_effects_test.gd::test_struggle_with_a_rotation_when_the_one_coming_has_no_pp`
+
+Why: Bulbapedia (the abilities) and the fandom wiki (every effect that
+prevents recalling): nothing stops a rotation; Bulbapedia: a Pokémon
+recharging loses its turn, and with Struggle the player may still
+rotate.
+
 ## Mega Evolution
 
 ### BTL-110 A Pokémon holding its stone may Mega Evolve once its trainer holds an item allowing it

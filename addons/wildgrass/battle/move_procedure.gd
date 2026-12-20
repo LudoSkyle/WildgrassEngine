@@ -190,14 +190,14 @@ func held_for_second_blow(move: WgMove) -> bool:
 
 ## False if `move` fails as `user` uses it, "But it failed!" before it
 ## reaches any target (the reference's `move_usable_by_user`): one of
-## `FIRST_TURN_ONLY` after its user's first turn out or as Instruct has it
-## used again; one of the `battle`
-## config's `one_species_moves` from another species or form. A procedure
+## `FIRST_TURN_ONLY` after its user's first turn out (`first_turn_out()`)
+## or as Instruct has it used again; one of the `battle` config's
+## `one_species_moves` from another species or form. A procedure
 ## adds its own test (Last Resort's).
 func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	if (
 		move.id in FIRST_TURN_ONLY
-		and (battle.turn != user.came_out + 1 or user.effect(&"instruct") != null)
+		and (not user.first_turn_out(battle.turn) or user.effect(&"instruct") != null)
 	):
 		return false
 	var only: String = battle.config.one_species_moves.get(String(move.id), "")

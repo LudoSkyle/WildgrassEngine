@@ -22,19 +22,19 @@ const WEATHERS: Dictionary[StringName, StringName] = {
 
 func on_switch_event(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	if who == holder and who != with:
-		_leave(battle)
+		leave(battle)
 	elif with == holder:
 		_bring(battle, self)
 
 
 func on_battler_fainted(battle: WgBattle, fainted: WgBattler) -> void:
 	if fainted == holder:
-		_leave(battle)
+		leave(battle)
 
 
 func on_pre_ability_change(battle: WgBattle, _ability: StringName, target: WgBattler) -> void:
 	if target == holder:
-		_leave(battle)
+		leave(battle)
 
 
 ## `effect`'s banner, then its ability's weather, unless that weather is on
@@ -47,9 +47,10 @@ static func _bring(battle: WgBattle, effect: WgAbilityEffect) -> void:
 	_Weather.start(battle, weather, effect.holder)
 
 
-## Its weather passed on or ended as its holder goes, if it is on and no
-## other battler on the field keeps it.
-func _leave(battle: WgBattle) -> void:
+## Its weather passed on or ended as its holder goes (a rotation battle's
+## rotation too, feature 46), if it is on and no other battler on the
+## field keeps it.
+func leave(battle: WgBattle) -> void:
 	var weather: StringName = WEATHERS.get(name, &"")
 	if battle.weather == null or battle.weather.name != weather:
 		return

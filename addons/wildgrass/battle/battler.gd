@@ -92,8 +92,12 @@ var effects: Array[WgBattleEffect] = []
 var hidden := false
 ## The turn it last was on the field.
 var last_battle_turn := -1
-## The turn it came out on (0: at the start).
+## The turn it came out on (0: at the start, at a rotation battle's back
+## too).
 var came_out := -1
+## In a rotation battle (feature 46), the turn of its first move since it
+## last rotated to the front; -1 if it never did.
+var rotated_in := -1
 ## Its action this turn: 0 first; -1 none planned or done.
 var attack_order := -1
 ## The move it plans to use this turn (a Pledge waits for its ally's);
@@ -383,6 +387,13 @@ func on_field() -> bool:
 ## battle's back (feature 46), so a switch may bring it out.
 func in_ball() -> bool:
 	return position < 0 and ring.is_empty()
+
+
+## True if `turn` is its first turn out (Fake Out, First Impression, Mat
+## Block): the turn after it came out, or its first turn since it rotated
+## to the front (feature 46).
+func first_turn_out(turn: int) -> bool:
+	return turn == came_out + 1 or turn == rotated_in
 
 
 ## Its weight in kg, its form's or the one set in the battle
