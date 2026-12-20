@@ -67,6 +67,8 @@ var lights: WgLightsService
 var player_look: WgPlayerLookService
 var pokedex: WgPokedexService
 var encounters: WgEncountersService
+## The honey trees (feature 42).
+var honey_trees: WgHoneyTrees
 ## Battles and the moves' procedures (feature 33).
 var battles: WgBattlesService
 var nuzlocke: WgNuzlockeService
@@ -178,6 +180,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	walkers.encounters = encounters
 	zones.encounters = encounters
 	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
+	honey_trees = WgHoneyTrees.new(log, config)
+	honey_trees.trainer = trainer
+	events.honey_trees = honey_trees
 	events.bag = bag
 	events.items = items
 	events.moves = moves
@@ -458,6 +463,7 @@ func _add_parts() -> void:
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
+	save.add_part(&"honey_trees", honey_trees.state, honey_trees.restore, honey_trees.reset)
 	save.add_part(&"zones", zones.state, zones.restore, zones.reset)
 	save.add_part(&"nuzlocke", nuzlocke.state, nuzlocke.restore, nuzlocke.reset)
 	save.add_part(&"mining", mining.state, mining.restore, mining.reset)

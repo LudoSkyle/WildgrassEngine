@@ -195,3 +195,12 @@ msgstr "It seems the rock could be mined. Try mining into it?"
 
 msgid "wg.mining.rock"
 msgstr "It seems the rock could be mined."
+
+msgid "wg.honey_tree.sweet_scent"
+msgstr "There is a sweet scent in the air..."
+
+msgid "wg.honey_tree.slathered"
+msgstr "The bark is slathered with Honey..."
+
+msgid "wg.honey_tree.slather"
+msgstr "Do you want to slather this tree with honey?"

@@ -1529,6 +1529,31 @@ surf, as the reference; a project without common event 20 never does.
 
 Tests: `tests/studio/dive_test.gd::test_facing_a_headbutt_tree_the_action_key_runs_common_event_20_after_the_dive`
 
+### STU-206 `honey_tree_event(id)` is the reference's honey tree: the scent, the Honey offered, the Pokémon fought
+
+With a Pokémon in tree `id`, `wg.honey_tree.slathered` is said; once it
+may be fought, it comes out for a wild battle once the script ends (as
+`call_battle_wild`) and the tree is empty again. Otherwise, or with none
+there (`wg.honey_tree.sweet_scent` said first), a player with the
+`encounters` config's `honey_item` is asked `wg.honey_tree.slather`: yes
+takes one and slathers the tree (ENC-062).
+
+- **Given** no Pokémon and no Honey, **when** the tree is visited,
+  **then** only the scent is said.
+- **Given** two Honey, **when** no is answered, **then** both are kept;
+  yes, one is taken and the tree slathered now.
+- **Given** Heracross in tree 2, not ready, **when** it is visited,
+  **then** the bark is said and
+  the Honey offered again; ready, the bark is said, Heracross comes out
+  and the tree is empty, the Honey kept.
+
+Tests: `tests/studio/honey_tree_words_test.gd::test_with_no_pokemon_the_scent_is_said_and_without_honey_nothing_is_asked`,
+`tests/studio/honey_tree_words_test.gd::test_with_honey_no_keeps_it_yes_slathers_the_tree_with_one`,
+`tests/studio/honey_tree_words_test.gd::test_a_pokemon_not_ready_is_said_and_the_honey_offered_again_ready_it_comes_out`
+
+Why: the reference's `Interpreter#honey_tree_event`, its messages its
+own (no Studio line).
+
 ### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
 
 `gp.system_tag` and `gp.terrain_tag` give the tags of the cell the

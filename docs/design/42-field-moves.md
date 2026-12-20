@@ -75,7 +75,7 @@ once a game.
 player's light grows to `flash_scale` and stays so; the flag is cleared as
 the player leaves the map, so Flash works again in the next cave.
 
-## 4. Headbutt facing a tree
+## 4. Headbutt facing a tree (done: STU-205)
 
 **The reference.** The action key, no event answering, runs common event
 20 when the cell faced has the HeadButt system tag; checked after diving
@@ -85,15 +85,30 @@ and before surfing.
 filter after the dive's, before the ride's, starting common event 20 on a
 cell whose encounter terrain is `headbutt`.
 
-## 5. Honey trees (Gen 4)
+## 5. Honey trees (Gen 4) (done: ENC-062 to ENC-064, STU-206)
 
-Honey slathered on a tree; between 6 and 24 hours later, a Pokémon of the
-tree's table waits there, then leaves with the honey. The engine's part:
-an encounter table drawn by id (`WgEncountersService.draw_table()`), kept
-as `pending` for the event's wild battle; the time is the player's clock
-(`Time.get_unix_time_from_system()`), kept in the event's script memory.
-The Sample's tree (owner's choice): one on the Seaside Route, Platinum's
-table, Honey sold at the shop, the real clock.
+**The reference.** It has its own honey trees: 21 trees, each slathered
+drawing a column (none, the common one, the rare one, or Munchlax's on a
+Munchlax tree), the Pokémon's index and its shakes; the Pokémon can be
+fought after 21,540 seconds of the player's clock and leaves at 86,340.
+Its event, `honey_tree_event(id)`, says the scent or the bark, offers the
+Honey and starts the battle. Its columns are Platinum's.
+
+**The engine.** `WgHoneyTrees` (`Wildgrass.honey_trees`) keeps the trees
+and draws as the reference's, saved (`honey_trees`); the `encounters`
+config holds the columns, levels, waits and item. Studio's
+`honey_tree_event(id)` is the reference's event. No encounter table and
+no timed event: the reference uses neither.
+
+**Kept as the reference's.** Its Munchlax test reads the player's id, not
+the tree: every tree is a Munchlax tree or none is, where Platinum picks
+four. Its last tree and last index are read, never set. One wiki read
+(the other two could not be reached) says so: short of the two the engine
+departs on.
+
+**The Sample** (owner's choice): one tree on the Seaside Route, the real
+clock, Honey sold at the shop. Honey Gather (a Pokémon finds Honey after a
+battle) is battle code: a follow-up for the battle sessions.
 
 ## 6. Tile changes kept by the save
 
