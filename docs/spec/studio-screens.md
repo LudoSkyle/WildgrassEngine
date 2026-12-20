@@ -3027,7 +3027,7 @@ Tests: `tests/studio/battle_motion_look_test.gd::test_the_window_s_frame_comes_a
 
 Why: As the reference's.
 
-### SSC-110 The battle background is the reference's: the event's, then the tag's, each in its moment's and its trainers' forms first
+### SSC-110 The battle background is the reference's: the event's, then the tag's, each in its moment's and its trainers' forms first, its GIF played
 
 `studio_battle_background.gd` names the pictures of the `battlebacks`
 folder beside the look's interface folder, in order: the background an
@@ -3036,12 +3036,14 @@ player (SSC-076's choice for the evolution: grass outside, a building
 inside); each first in its moment's forms (`_morning` then `_day`,
 `_day`, `_sunset` then `_night`, `_night`: switches 13, 11, 14 and 12,
 with 10 on, outside), each of these and the name itself first in the
-foe trainers' (`_<picture>`). The first the game has shows; with none,
-the background given stays, else the engine's sky and ground. The look's
-import copies every battle background of the project; Studio's `battle`
-config keeps the event's across a warp while switch 49 is on
-(`background_kept_condition`). No GIF background, no terrain picture,
-no 3D camera.
+foe trainers' (`_<picture>`). The first the game has, as a picture or
+a GIF, shows; its GIF if it has one, which plays (`Played`): each frame
+its time on the screen's clock, one a tick at most, the time left kept,
+round and round. With none, the background given stays, else the
+engine's sky and ground. The look's import copies every battle
+background of the project, its GIFs too; Studio's `battle` config keeps
+the event's across a warp while switch 49 is on
+(`background_kept_condition`). No terrain picture, no 3D camera.
 
 - **Given** `back_forest` and `back_grass`, two trainers `youngster`
   and `lass`, the morning, **then** `back_forest_morning_youngster`,
@@ -3060,8 +3062,14 @@ no 3D camera.
 - **Given** a trainer `youngster` and `back_grass_youngster`, **then**
   it; at night with `back_grass_night_youngster`, that one.
 - **Given** none of its names, **then** the background given, else none.
-- **Given** a Studio project with `back_forest_night`, **when** the look
-  is imported, **then** it is copied.
+- **Given** `back_grass` as a picture and as a GIF of a red frame for
+  0.1 s and a green one for 0.2 s, **when** 0.1 s a tick go by, **then**
+  red, green, green, red, green; 1 s at once moves one frame, the time
+  left the next at the tick after.
+- **Given** an event's `back_forest` the game has only as a GIF, **then**
+  it plays; the event's picture before the tag's GIF.
+- **Given** a Studio project with `back_forest_night` and a GIF
+  `back_cave`, **when** the look is imported, **then** both are copied.
 
 Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its_moment_s_forms_each_in_the_trainers_then_in_theirs`,
 `tests/studio/battle_background_look_test.gd::test_the_moment_s_forms_by_the_reference_s_switches_outside_with_the_day_and_night_on`,
@@ -3073,6 +3081,8 @@ Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its
 `tests/studio/battle_background_look_test.gd::test_the_moment_s_form_first_outside_the_name_itself_inside`,
 `tests/studio/battle_background_look_test.gd::test_a_trainer_s_form_first_its_moment_s_before`,
 `tests/studio/battle_background_look_test.gd::test_none_the_game_has_the_background_given_stays_none_the_engine_s`,
+`tests/studio/battle_background_look_test.gd::test_a_gif_plays_in_the_picture_s_place_each_frame_its_time_round_and_round`,
+`tests/studio/battle_background_look_test.gd::test_a_gif_alone_names_a_background_the_one_before_first`,
 `tests/studio/battle_background_look_test.gd::test_the_look_s_import_copies_every_battle_background_its_forms_too`
 
 Why: As the reference's, its snow and ice each their own as for the

@@ -182,8 +182,9 @@ func test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is
 	screen.advance(0.05)
 	assert_that(own.position).is_equal(Vector2(2, int(lerpf(bottom, 198, 0.25))))
 	_world.press(screen.battle.config.bars_action)
-	screen.advance(0.15)
-	assert_that(own.position).is_equal(Vector2(2, 198))
+	screen.advance(0.16)
+	# In: at its place, bouncing (BTL-230).
+	assert_that(own.position).is_equal(Vector2(2, 198 + own.bounce))
 	_world.press(screen.battle.config.bars_action)
 	screen.advance(0.1)
 	assert_bool(own.visible).is_true()

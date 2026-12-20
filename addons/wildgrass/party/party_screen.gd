@@ -15,8 +15,9 @@
 ## were used up as `used`) or `team` (a team of `count` Pokémon, 1 to 6, entered and
 ## withdrawn, none of the `excluded` species: validated with `count`, it
 ## closes with it as `team`) or `battle` (a Pokémon sent into the battle,
-## feature 33: Switch closes with it as `chosen`, refused for an egg, one
-## fainted or the one already `out` (a double's `outs`), its index) or `battle_item` (the
+## feature 33: Switch closes with it as `chosen`, refused for any while
+## the one switching out is `trapped`, for an egg, one fainted or the one
+## already `out` (a double's `outs`), its index) or `battle_item` (the
 ## bag's item used in a battle, feature 33: each Pokémon's note from
 ## `refusal`, `func(index) -> String`, the battle's; Confirm on one it can
 ## take closes with it as `chosen`, and for an item that asks a move
@@ -111,8 +112,9 @@ const _Cursor := preload("res://addons/wildgrass/party/party_screen_cursor.gd")
 @export var withdraw_choice := "wg.party.withdraw"
 @export var validate_choice := "wg.party.validate"
 ## The `battle` mode: its choice, and why a Pokémon cannot be sent:
-## `{pokemon}` already in the battle, fainted; an egg.
+## `{pokemon}` the one held in, already in the battle, fainted; an egg.
 @export var switch_choice := "wg.party.switch"
+@export var trapped_text := "wg.party.trapped"
 @export var in_battle_text := "wg.party.in_battle"
 @export var no_energy_text := "wg.party.no_energy"
 @export var egg_battle_text := "wg.party.egg_cannot_battle"
@@ -205,6 +207,8 @@ var leave := true
 ## in a double (feature 33, step 8) those of both, `outs`.
 var out := -1
 var outs: Array[int] = []
+## The `battle` mode's Pokémon held in (Wrap), -1 if none: none is sent.
+var trapped := -1
 
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
@@ -231,6 +235,7 @@ func _on_open(args: Dictionary) -> void:
 	leave = bool(args.get("leave", true))
 	out = int(args.get("out", -1))
 	outs.assign(args.get("outs", [out]))
+	trapped = int(args.get("trapped", -1))
 	refusal = args.get("refusal", Callable())
 	battle_moves = args.get("battle_moves", Callable())
 	asks_move = bool(args.get("asks_move", false))
@@ -579,12 +584,14 @@ func _select() -> void:
 	close()
 
 
-## Closes with the Pokémon under the cursor sent into the battle, unless
-## it is an egg, fainted or already there (said, as the reference).
+## Closes with the Pokémon under the cursor sent into the battle, unless one
+## is `trapped`, it is an egg, fainted or already there (said, as the reference).
 func _send() -> void:
 	var pokemon := party.at(index)
 	var values := {"values": {"pokemon": pokemon.display_name()}}
-	if pokemon.is_egg():
+	if trapped >= 0 and party.at(trapped) != null:
+		await dialogue.say(trapped_text, {"values": {"pokemon": party.at(trapped).display_name()}})
+	elif pokemon.is_egg():
 		await dialogue.say(egg_battle_text)
 	elif not pokemon.is_alive():
 		await dialogue.say(no_energy_text, values)
