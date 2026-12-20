@@ -60,6 +60,10 @@ var experience := 0
 var gauge := GAUGE
 ## Whether the battle shows the bar: the engine's look shows it at once
 ## (`visible`); another may take its time (`_shown_changed()`).
+## The values of the last `form` event of its battler (`look_values()` of
+## `battler.gd`): the name and the gender it showed as the event was made
+## (an illusion's); empty: as it is now.
+var look := {}
 var shown := false:
 	set(value):
 		shown = value
@@ -68,9 +72,11 @@ var shown := false:
 
 ## Shows `shown` at `at_hp` HP (none: its HP as it is now). The screen
 ## plays a turn once the logic is done with it: the HP as it is now may be
-## the HP once hit later in the turn.
-func show_battler(shown: WgBattler, at_hp := -1) -> void:
+## the HP once hit later in the turn. `shown_look`: its last `form`
+## event's values (`look`), read for its name and gender.
+func show_battler(shown: WgBattler, at_hp := -1, shown_look := {}) -> void:
 	battler = shown
+	look = shown_look
 	hp = at_hp if at_hp >= 0 else shown.hp
 	level = shown.level
 	experience = shown.pokemon.experience
@@ -114,12 +120,14 @@ func _shown_changed() -> void:
 func refresh() -> void:
 	if battler == null:
 		return
-	var pokemon := battler.pokemon
-	_set_text(name_label, _label(pokemon.display_name()))
+	_set_text(name_label, _label(str(look.get("name", battler.name()))))
+	var shown_gender := battler.gender()
+	if look.get("look") is WgPokemon:
+		shown_gender = (look["look"] as WgPokemon).gender
 	var gender := ""
-	if battler.gender() == WgPokemon.Gender.MALE:
+	if shown_gender == WgPokemon.Gender.MALE:
 		gender = _label(male_text)
-	elif battler.gender() == WgPokemon.Gender.FEMALE:
+	elif shown_gender == WgPokemon.Gender.FEMALE:
 		gender = _label(female_text)
 	_set_text(gender_label, gender)
 	_set_text(level_label, _label(level_text, {"level": level}))

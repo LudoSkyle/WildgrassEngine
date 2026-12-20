@@ -3633,6 +3633,15 @@ msgstr "The wild {pokemon}'s {ability} prevents switching!"
 msgid "wg.battle.shadow_tag.foe"
 msgstr "The opposing {pokemon}'s {ability} prevents switching!"
 
+msgid "wg.battle.illusion_off"
+msgstr "{pokemon}'s illusion wore off!"
+
+msgid "wg.battle.illusion_off.wild"
+msgstr "The wild {pokemon}'s illusion wore off!"
+
+msgid "wg.battle.illusion_off.foe"
+msgstr "The opposing {pokemon}'s illusion wore off!"
+
 msgid "wg.battle.protean"
 msgstr "{pokemon} transformed into the {type} type!"
 

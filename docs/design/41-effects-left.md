@@ -941,6 +941,15 @@ switching out, as the reference, and from running away too, as Arena Trap
 (RCT-035), through the same `escape_refusal()`; a Ghost and a foe holding
 Shadow Tag get away, as the reference.
 
+Illusion (ABL-133 to ABL-136) is `battle_illusion.gd`, as the reference
+but where noted: `illusion` of `battler.gd` is a look apart from
+Transform's (`shown_like()`: name, gender, picture, cry, ball), so its
+types and stats stay its own. It is taken as its holder is sent out, a
+`form` event before the words, and the bar reads each look's name and
+gender. It wears off as a move of another hurts it (`after_blow()`), as
+it leaves (`revert()`), and as its ability changes (`change_ability()`).
+A Transform copies the illusion's look.
+
 ## Order
 
 The batches are numbered in a suggested order: those with a shared tool
