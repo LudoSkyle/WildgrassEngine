@@ -42,6 +42,9 @@ const _ShadowTag := preload("res://addons/wildgrass/battle/abilities/shadow_tag.
 const _Surge := preload("res://addons/wildgrass/battle/abilities/surge.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _CureBerry := preload("res://addons/wildgrass/battle/items/cure_berry.gd")
+const _PinchBerry := preload("res://addons/wildgrass/battle/items/pinch_berry.gd")
+const _JabocaBerry := preload("res://addons/wildgrass/battle/items/jaboca_berry.gd")
+const _KeeBerry := preload("res://addons/wildgrass/battle/items/kee_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
@@ -296,6 +299,19 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"aguav_berry": _HealingBerry,
 	&"iapapa_berry": _HealingBerry,
 	&"enigma_berry": preload("res://addons/wildgrass/battle/items/enigma_berry.gd"),
+	&"liechi_berry": _PinchBerry,
+	&"ganlon_berry": _PinchBerry,
+	&"salac_berry": _PinchBerry,
+	&"petaya_berry": _PinchBerry,
+	&"apicot_berry": _PinchBerry,
+	&"starf_berry": _PinchBerry,
+	&"lansat_berry": _PinchBerry,
+	&"micle_berry": _PinchBerry,
+	&"custap_berry": preload("res://addons/wildgrass/battle/items/custap_berry.gd"),
+	&"jaboca_berry": _JabocaBerry,
+	&"rowap_berry": _JabocaBerry,
+	&"kee_berry": _KeeBerry,
+	&"maranga_berry": _KeeBerry,
 	&"black_sludge": preload("res://addons/wildgrass/battle/items/black_sludge.gd"),
 	&"red_card": preload("res://addons/wildgrass/battle/items/red_card.gd"),
 	&"eject_button": preload("res://addons/wildgrass/battle/items/eject_button.gd"),

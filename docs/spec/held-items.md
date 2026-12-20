@@ -922,3 +922,159 @@ Tests: `tests/battle/status_berry_test.gd::test_harvest_brings_cheri_berry_back_
 
 Why: Better than the reference: its Harvest eats the berry at once,
 whatever its holder has, a slip; the berry waits for what it cures.
+
+## The pinch berries and the berries of a blow
+
+### HLD-068 Liechi, Ganlon, Salac, Petaya and Apicot Berry raise a stat a stage once their holder is at a quarter of its HP
+
+As the reference's: once a blow of another's move (not Pluck's) or a
+turn's end leaves its holder, standing, at a quarter of its max HP or
+less (a half with Gluttony), it eats its berry: used up, then Attack
+(Liechi), Defense (Ganlon), Speed (Salac), Special Attack (Petaya) or
+Special Defense (Apicot) a stage up, two with Ripen. No banner. A foe
+with Unnerve or As One on the field keeps it uneaten.
+
+- **Given** a holder of each at a quarter of its max HP, **when** a turn
+  ends, **then** the stat a stage up, its words, the berry gone.
+- **Given** one HP more, **then** it is kept; **given** exactly a
+  quarter, or Gluttony at half its max HP, **then** it is eaten.
+- **Given** Super Fang leaving its holder at a quarter, **when** it hits,
+  **then** the stat rises before the turn goes on.
+- **Given** Ripen, **then** two stages; **given** a foe with Unnerve or As
+  One, **then** the berry is kept.
+- **Given** a low holder, **when** a foe's Pluck hits it, or a blow hits
+  another Pokémon, **then** the berry is kept (Pluck eats it); **when** a
+  foe's Tackle hits it, **then** it is eaten.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_each_stat_berry_raises_its_stat_once_at_a_quarter_at_a_turn_s_end`,
+`tests/battle/pinch_berry_test.gd::test_it_is_kept_above_a_quarter_eaten_at_half_with_gluttony`,
+`tests/battle/pinch_berry_test.gd::test_a_blow_leaving_its_holder_low_makes_it_eat_at_once`,
+`tests/battle/pinch_berry_test.gd::test_pluck_s_blow_leaves_it_for_pluck_and_another_s_blow_for_its_holder`,
+`tests/battle/pinch_berry_test.gd::test_ripen_doubles_it_and_a_foe_with_unnerve_keeps_it`
+
+### HLD-069 Starf Berry raises one stat drawn of seven a stage, as the reference
+
+As the reference's, at the same HP as the other pinch berries: one of
+Attack, Defense, Speed, Special Defense, Special Attack, evasion and
+accuracy, drawn, a stage up (two with Ripen).
+
+- **Given** a holder at a quarter of its max HP, **when** a turn ends,
+  **then** one stat a stage up, the others as they were; over twelve
+  draws, more than two stats are drawn.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_starf_berry_raises_one_stat_of_seven_a_stage_as_the_reference`
+
+### HLD-070 Lansat Berry gives its holder a critical stage +2 while it stays out, Focus Energy's added to it
+
+As the reference's, at the pinch berries' HP: used up, then "{pokemon}
+used the {item} to get pumped!", its holder's critical stage +2 while it
+stays out (not passed by Baton Pass), added to Focus Energy's. A holder
+that has it already keeps the berry.
+
+- **Given** a holder under Focus Energy at a quarter of its max HP,
+  **when** a turn ends, **then** pumped, its critical stage +4, the
+  berry gone; **given** a second Lansat Berry, **then** it is kept.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_lansat_berry_pumps_its_holder_once_focus_energy_added`
+
+### HLD-071 Micle Berry makes its holder's next move 1.2 times as sure
+
+As the reference's, at the pinch berries' HP: "{pokemon} boosted the
+accuracy of its next move using its {item}!", then the berry is used up;
+its holder's moves are 1.2 times as sure until it has used one, the move
+of the action it ate it in not counted.
+
+- **Given** a holder at a quarter of its max HP, **when** a turn ends,
+  **then** its words, the berry gone, its moves 1.2 times as sure, a
+  foe's not; **when** it uses Tackle next turn, **then** that ends.
+- **Given** a foe's blow making it eat the berry, **when** that action
+  ends, **then** its moves are still surer.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_micle_berry_makes_its_holder_s_next_move_surer_then_ends`,
+`tests/battle/pinch_berry_test.gd::test_micle_berry_eaten_from_a_blow_lasts_past_the_foe_s_action`
+
+### HLD-072 Custap Berry lets a low holder move first in its priority, used up as the turn's actions are sorted
+
+As the reference's: as a turn's actions are sorted, a holder about to use
+a move at a quarter of its max HP or less (a half with Gluttony) eats
+it, used up there; its move goes first in its priority, "{pokemon}'s
+{item} let it move first!" (Quick Claw's words) said just before its
+action. Above that HP, with a foe's Unnerve, or for another action, it
+waits.
+
+- **Given** a slower holder at a quarter of its max HP, **when** both use
+  Tackle, **then** the berry gone, its words then its Tackle first.
+- **Given** a holder above a quarter, or a foe with Unnerve, **then** the
+  berry is kept, no words.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_custap_berry_lets_a_low_holder_move_first_used_up_its_words_before_its_action`,
+`tests/battle/pinch_berry_test.gd::test_custap_berry_waits_above_a_quarter_and_under_unnerve`
+
+### HLD-073 Jaboca and Rowap Berry hurt the user of a blow by an eighth of its HP, used up by any blow
+
+As the reference's: a blow of another's move on its standing holder makes
+it eat the berry, whatever the move; then, for a physical move (Jaboca)
+or a special one (Rowap), the user loses 1/8 of its max HP, at least 1,
+"{pokemon} is hurt!", before it may faint. A move of the other category
+eats it for nothing. Not a user with Magic Guard, as Rocky Helmet.
+
+- **Given** a holder of Jaboca Berry, **when** a foe's Tackle hits it,
+  **then** the foe loses an eighth of its max HP, the words, the berry
+  gone.
+- **Given** Rowap Berry, **when** Water Gun hits, **then** the foe is
+  hurt; **given** Jaboca Berry, **then** the berry gone, the foe not hurt.
+- **Given** a foe with Magic Guard, **when** its Tackle hits, **then** the
+  berry gone, the foe not hurt.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_jaboca_berry_hurts_the_user_of_a_physical_blow_by_an_eighth`,
+`tests/battle/pinch_berry_test.gd::test_rowap_berry_answers_a_special_blow_the_wrong_one_eats_it_for_nothing`,
+`tests/battle/pinch_berry_test.gd::test_a_user_with_magic_guard_is_not_hurt_by_jaboca_berry`
+
+### HLD-074 Kee and Maranga Berry raise Defense or Special Defense after a blow, used up by any blow unless Sheer Force acts
+
+As the reference's: a blow of a move on its standing holder makes it eat
+the berry, whatever the move, unless the user's Sheer Force takes the
+move's added effect off; then, for a physical move (Kee) or a special
+one (Maranga), Defense or Special Defense a stage up, two with Ripen.
+
+- **Given** a holder of Kee Berry, **when** Tackle hits it, **then**
+  Defense a stage up, the berry gone; **given** Maranga Berry and Ripen,
+  **when** Water Gun hits, **then** Special Defense two stages up.
+- **Given** Kee Berry, **when** Water Gun hits, **then** the berry gone,
+  no stage.
+- **Given** a foe with Sheer Force, **when** its Ember hits a holder of
+  Maranga Berry, **then** the berry is kept; **when** its Water Gun hits,
+  **then** it is eaten.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_kee_berry_raises_defense_after_a_physical_blow_twice_with_ripen`,
+`tests/battle/pinch_berry_test.gd::test_kee_berry_is_eaten_for_nothing_by_a_special_blow_kept_under_sheer_force`
+
+### HLD-075 These berries eaten through Pluck, Bug Bite or Fling act on their eater whatever its HP; Custap, Jaboca and Kee do nothing
+
+As the reference's: a pinch berry eaten another way acts on its eater
+by its own rule, its HP and Unnerve not tested (Micle Berry's aim, not
+the item's use as an X item); Custap, Jaboca, Rowap, Kee and Maranga
+Berry do nothing. Each counts as eaten (Belch, Cheek Pouch). An eater
+holding the same berry loses it.
+
+- **Given** Liechi Berry eaten by a Pokémon at full HP, **then** Attack
+  a stage up; Micle Berry, **then** its aim, no accuracy stage.
+- **Given** Custap, Jaboca or Kee Berry eaten, **then** nothing but the
+  berry counted as eaten.
+- **Given** an eater holding Ganlon Berry, **when** it eats another,
+  **then** it holds nothing.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_eaten_by_force_a_stat_berry_acts_whatever_the_hp_the_others_do_nothing`,
+`tests/battle/pinch_berry_test.gd::test_plucked_its_eater_holding_the_same_berry_loses_it`
+
+### HLD-076 Harvest brings a pinch berry back eaten once its holder is low; the berries of a blow and Custap Berry wait
+
+- **Given** a holder at full HP, **when** Harvest brings back Apicot
+  Berry, **then** it is kept; at a quarter, **then** eaten.
+- **Given** Jaboca, Kee or Custap Berry brought back, **then** each stays
+  held.
+
+Tests: `tests/battle/pinch_berry_test.gd::test_harvest_eats_a_pinch_berry_once_low_the_berries_of_a_blow_wait`
+
+Why: Better than the reference: its Harvest eats a Jaboca, Rowap, Kee or
+Maranga Berry at once, for nothing, a slip; the berry waits for a blow.
