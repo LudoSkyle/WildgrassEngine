@@ -69,7 +69,7 @@ Domains with a page:
 | [Shops](shops.md) | SHP | buying in shops, limited shops' stocks |
 | [Save](save.md) | SAV | slots, files, the save's parts and screens |
 | [Menus](menus.md) | MNU | the pause menu, options, title, introduction, naming, crossfades |
-| [Controls](controls.md) | CTL | the joypad every game gets |
+| [Controls](controls.md) | CTL | the joypad every game gets, the player's keys, the controls screen |
 | [Debug](debug.md) | DBG | the debug tools and the log's levels |
 | [Pokémon](pokemon.md) | PKM | species, natures, a Pokémon and the party, growing, zones, eggs |
 | [Pokédex](pokedex.md) | DEX | seen and caught, the Pokédexes, the list and the entry |

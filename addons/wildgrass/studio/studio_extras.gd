@@ -1,0 +1,116 @@
+## The import's extras (feature 42): what a game made from a Studio project
+## adds of its own, kept through a fresh import. The game keeps them in one
+## versioned file, `res://studio/extras/extras.json`, in the engine's shapes
+## only, and the import lays them over what it writes from Studio:
+##   {"version": 1,
+##    "zones": {"zone_2": {"fly_point": "{\"map\": &\"map020\", \"cell\": Vector2i(7, 9)}"}},
+##    "events": {"map020": ["res://studio/extras/honey_tree.tscn"]}}
+## A zone's field takes its value as Godot writes one (`var_to_str`); a map
+## gets each event scene (a `WgEvent`) among its events, as its own nodes,
+## marked `import_extra` (`META`). An extra on a zone Studio has not, a field
+## a zone has not or a value of another type, or an event whose number an
+## event of the map has, is left out, noted. No file: nothing added.
+extends RefCounted
+
+const PATH := "res://studio/extras/extras.json"
+const VERSION := 1
+## Set on each event added, so a tool comparing the game with Studio's data
+## can leave it out.
+const META := &"import_extra"
+
+## What went wrong, to show: each noted once, taken by the importer.
+var problems: Array[String] = []
+
+var _zones: Dictionary = {}
+var _events: Dictionary = {}
+
+
+func _init(path := PATH) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		problems.append("%s: not a JSON object, left out" % path)
+		return
+	var version: Variant = (parsed as Dictionary).get("version")
+	if not (version is float or version is int) or int(version) != VERSION:
+		var shown: Variant = int(version) if version is float else version
+		problems.append("%s: version %s, the import reads %d; left out" % [path, shown, VERSION])
+		return
+	var read: Dictionary = parsed
+	var zones: Variant = read.get("zones", {})
+	_zones = zones if zones is Dictionary else {}
+	var events: Variant = read.get("events", {})
+	_events = events if events is Dictionary else {}
+
+
+## The zones the extras name.
+func zone_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id: Variant in _zones:
+		ids.append(StringName(str(id)))
+	return ids
+
+
+## Lays the extras' fields of `zone` over it.
+func apply_to_zone(zone: WgZone) -> void:
+	var fields: Variant = _zones.get(str(zone.id))
+	if not fields is Dictionary:
+		return
+	var known := {}
+	for property: Dictionary in zone.get_property_list():
+		known[property["name"]] = property["type"]
+	for field: Variant in fields:
+		var name := str(field)
+		if not known.has(name):
+			problems.append("extras: zone %s has no field %s; left out" % [zone.id, name])
+			continue
+		var value: Variant = str_to_var(str(fields[field]))
+		if typeof(value) != known[name]:
+			problems.append(
+				(
+					"extras: zone %s's %s is no %s; left out"
+					% [zone.id, name, type_string(known[name])]
+				)
+			)
+			continue
+		zone.set(name, value)
+
+
+## The extras' events of map `symbol`, made: each a `WgEvent` of its own
+## nodes, marked `META`. One whose number is in `taken` (Studio's events',
+## then the extras' before it) is left out; each one kept adds its number.
+func events_of(symbol: String, taken: Array[int]) -> Array[WgEvent]:
+	var made: Array[WgEvent] = []
+	var listed: Variant = _events.get(symbol, [])
+	for path: Variant in listed if listed is Array else []:
+		var scene: PackedScene = (
+			load(str(path)) as PackedScene if ResourceLoader.exists(str(path)) else null
+		)
+		var root: Node = scene.instantiate() if scene != null else null
+		if not root is WgEvent:
+			problems.append("extras: %s is no event scene; left out" % path)
+			if root != null:
+				root.free()
+			continue
+		var event := root as WgEvent
+		if event.event_id in taken:
+			problems.append(
+				"extras: %s's event %d is taken on %s; left out" % [path, event.event_id, symbol]
+			)
+			event.free()
+			continue
+		# Its own nodes: the map's scene holds them (its pages too, as the
+		# scene is packed), not the file's.
+		event.scene_file_path = ""
+		event.set_meta(META, true)
+		taken.append(event.event_id)
+		made.append(event)
+	return made
+
+
+## The problems noted since the last call, forgotten.
+func take_problems() -> Array[String]:
+	var taken := problems.duplicate()
+	problems.clear()
+	return taken

@@ -35,6 +35,7 @@ const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.g
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
+const _BattleDancer := preload("res://addons/wildgrass/battle/battle_dancer.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 
@@ -651,7 +652,8 @@ func _act(action: Dictionary) -> void:
 
 
 ## The action's move, used: its "first" (Quick Claw) said, then the move
-## on its target, then the battle's script's `after_attack`.
+## on its target, then the battle's script's `after_attack`, then the
+## move danced again (Dancer).
 func _attack(action: Dictionary) -> void:
 	var battler: WgBattler = action["battler"]
 	var choice: WgBattleChoice = action["choice"]
@@ -670,6 +672,7 @@ func _attack(action: Dictionary) -> void:
 	_acting = null
 	battler.acted = true
 	scripted(&"after_attack", [battler, move])
+	_BattleDancer.follow(self, battler, move, choice)
 	_check_over()
 
 
