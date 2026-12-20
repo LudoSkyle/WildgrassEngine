@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_world.gd")
 const Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 const BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
+const StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 
 var _world: World
 
@@ -190,3 +191,11 @@ func test_an_amulet_coin_doubles_the_coins_picked_up_as_the_main_games() -> void
 	var events := _turn(battle)
 	assert_int(battle.prize).is_equal(20 * 5 * 2)
 	assert_int(_message(events, "wg.battle.pay_day.picked_up").values["money"]).is_equal(200)
+
+
+func test_studio_s_pay_day_lines_are_one_each_about_no_pokemon() -> void:
+	var labels := StudioBattleTexts.labels()
+	assert_str(labels["wg.battle.pay_day.scattered"]).is_equal("100018:128")
+	assert_str(labels["wg.battle.pay_day.picked_up"]).is_equal("100018:61")
+	for key: String in ["wg.battle.pay_day.scattered", "wg.battle.pay_day.picked_up"]:
+		assert_bool(labels.has(key + ".wild") or labels.has(key + ".foe")).is_false()

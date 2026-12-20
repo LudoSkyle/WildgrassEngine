@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 # or given up.
 
 const World := preload("res://tests/support/bag_screen_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const TICK := 1.0 / 60.0
 
 
@@ -381,3 +382,113 @@ func test_the_cursor_does_not_blink_while_waiting() -> void:
 	_world.press("ui_accept")
 	_frames(screen, 1)
 	assert_bool(screen.cursor_shown).is_true()
+
+
+## The pointer onto `cell`, a few pixels in, or onto `at` on the screen.
+func _onto(screen: WgPicturePuzzleScreen, cell: Vector2i, at := Vector2.INF) -> void:
+	var place := at if at != Vector2.INF else screen.frame_at + Vector2(cell) * 24 + Vector2(3, 20)
+	Mouse.move_onto(screen.get_node("Pointer") as Control, place)
+
+
+func _click(screen: WgPicturePuzzleScreen, cell: Vector2i, at := Vector2.INF) -> void:
+	var place := at if at != Vector2.INF else screen.frame_at + Vector2(cell) * 24 + Vector2(20, 3)
+	Mouse.press_on(screen.get_node("Pointer") as Control, place)
+
+
+func test_the_pointer_puts_the_cursor_on_a_cell_the_arrows_reach_with_a_step_s_sound() -> void:
+	var screen := _set_up({Vector2i(0, 0): 1}, Vector2i(2, 2))
+	_world.screens.advance(1.0)
+	assert_that((screen.get_node("Pointer") as Control).get_rect()).is_equal(
+		Rect2(Vector2.ZERO, screen.size)
+	)
+	_frames(screen, 20)
+	assert_bool(screen.cursor_shown).is_false()
+	_onto(screen, Vector2i(4, 1))
+	assert_object(screen.cursor).is_equal(Vector2i(4, 1))
+	assert_bool(screen.cursor_shown).is_true()
+	assert_array(_sounds.played).is_equal([&"puzzle_step"])
+	# The same cell: nothing more.
+	_onto(screen, Vector2i(4, 1), screen.frame_at + Vector2(4 * 24 + 23, 24))
+	assert_array(_sounds.played).is_equal([&"puzzle_step"])
+	# The bottom row's middle and off the frame: the cursor stays.
+	for at: Vector2 in [
+		screen.frame_at + Vector2(24 + 1, 5 * 24 + 1),
+		screen.frame_at + Vector2(4 * 24 + 23, 5 * 24 + 23),
+		screen.frame_at - Vector2(1, 0),
+		screen.frame_at - Vector2(0, 1),
+		screen.frame_at + Vector2(6 * 24, 10),
+		screen.frame_at + Vector2(10, 6 * 24),
+	]:
+		_onto(screen, Vector2i.ZERO, at)
+		assert_object(screen.cursor).is_equal(Vector2i(4, 1))
+	_onto(screen, Vector2i(5, 5))
+	assert_object(screen.cursor).is_equal(Vector2i(5, 5))
+	_onto(screen, Vector2i(0, 5))
+	assert_object(screen.cursor).is_equal(Vector2i(0, 5))
+	# Carrying a piece: the carry's sound.
+	screen.held = 3
+	_onto(screen, Vector2i(1, 1))
+	assert_array(_sounds.played).is_equal(
+		[&"puzzle_step", &"puzzle_step", &"puzzle_step", &"puzzle_carry"]
+	)
+	# The wheel is nothing, the right button cancel.
+	assert_bool(_key(MOUSE_BUTTON_WHEEL_DOWN)).is_false()
+	assert_object(screen.cursor).is_equal(Vector2i(1, 1))
+	var closed := _closing(screen)
+	_key(MOUSE_BUTTON_RIGHT)
+	assert_bool(closed[0]).is_true()
+
+
+func test_a_click_takes_or_lays_on_its_cell_as_confirm_the_pointer_unread_while_busy() -> void:
+	var screen := _set_up({Vector2i(0, 3): 6, Vector2i(5, 0): 2}, Vector2i(2, 2))
+	_world.screens.advance(1.0)
+	_click(screen, Vector2i(0, 3))
+	assert_object(screen.cursor).is_equal(Vector2i(0, 3))
+	# Busy: neither the pointer nor a click moves the cursor.
+	_onto(screen, Vector2i(3, 3))
+	_click(screen, Vector2i(3, 3))
+	assert_object(screen.cursor).is_equal(Vector2i(0, 3))
+	_frames(screen, 6)
+	assert_int(screen.held).is_equal(6)
+	assert_bool(screen.cells.has(Vector2i(0, 3))).is_false()
+	# Nowhere a key reaches: nothing, not laid where the cursor is.
+	_click(screen, Vector2i(2, 5))
+	_frames(screen, 6)
+	assert_object(screen.cursor).is_equal(Vector2i(0, 3))
+	assert_int(screen.held).is_equal(6)
+	# On a full cell: the cursor there, nothing laid.
+	_click(screen, Vector2i(5, 0))
+	_frames(screen, 6)
+	assert_object(screen.cursor).is_equal(Vector2i(5, 0))
+	assert_int(screen.held).is_equal(6)
+	_click(screen, Vector2i(1, 3))
+	_onto(screen, Vector2i(3, 3))
+	_frames(screen, 6)
+	assert_int(screen.held).is_equal(-1)
+	assert_int(screen.cells[Vector2i(1, 3)]).is_equal(6)
+	assert_array(_sounds.played).is_equal(
+		[&"puzzle_step", &"puzzle_carry", &"puzzle_carry", &"puzzle_lay"]
+	)
+
+
+func test_won_a_click_anywhere_closes_once_it_waits_for_a_key_the_pointer_unread() -> void:
+	var screen := _set_up(_solved_but(10), WgPicturePuzzleScreen.place_of(10))
+	_world.screens.advance(1.0)
+	screen.held = 10
+	var closed := _closing(screen)
+	_world.press("ui_accept")
+	_frames(screen, 6)
+	assert_bool(screen.won).is_true()
+	_onto(screen, Vector2i(0, 0))
+	_click(screen, Vector2i.ZERO, Vector2(2, 2))
+	_frames(screen, 119)
+	assert_bool(closed[0]).is_false()
+	assert_object(screen.cursor).is_equal(WgPicturePuzzleScreen.place_of(10))
+	_frames(screen, 1)
+	_click(screen, Vector2i.ZERO, Vector2(2, 2))
+	assert_bool(closed[0]).is_true()
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

@@ -144,9 +144,11 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.berry_weakened": "100019:219",
 	"wg.battle.air_balloon": "100019:408",
 	"wg.battle.air_balloon_popped": "100019:411",
+	"wg.battle.primal_reversion": "100019:1241",
 	"wg.battle.flame_orb": "100019:258",
 	"wg.battle.toxic_orb": "100019:240",
 	"wg.battle.smoke_ball": "100019:1010",
+	"wg.battle.power_herb": "100019:1028",
 	"wg.battle.sandstorm.buffeted": "100019:396",
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
@@ -211,8 +213,6 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.substitute.faded": "100019:794",
 	"wg.battle.leech_seed.seeded": "100019:607",
 	"wg.battle.leech_seed.sapped": "100019:610",
-	"wg.battle.pay_day.scattered": "100018:128",
-	"wg.battle.pay_day.picked_up": "100018:61",
 	"wg.battle.attract.fell": "100019:327",
 	"wg.battle.attract.in_love": "100019:333",
 	"wg.battle.attract.immobilized": "100019:336",
@@ -314,6 +314,8 @@ const TWO_SIDED_VARIANTS: Array[String] = [
 ## screen's words, and those whose three lines are not in a row (a Pledge
 ## waiting: 1152, 1156, 1158).
 const OTHERS: Dictionary[String, String] = {
+	"wg.battle.pay_day.scattered": "100018:128",
+	"wg.battle.pay_day.picked_up": "100018:61",
 	"wg.battle.go": "100018:12",
 	"wg.battle.go.in_charge": "100018:22",
 	"wg.battle.go.for_it": "100018:23",
@@ -683,6 +685,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.flame_orb")
 			or key.begins_with("wg.battle.toxic_orb")
 			or key.begins_with("wg.battle.smoke_ball")
+			or key.begins_with("wg.battle.power_herb")
 			or key.begins_with("wg.battle.white_herb")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")

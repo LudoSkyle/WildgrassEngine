@@ -3294,6 +3294,15 @@ msgstr "The wild {pokemon}’s Air Balloon popped!"
 msgid "wg.battle.air_balloon_popped.foe"
 msgstr "The opposing {pokemon}’s Air Balloon popped!"
 
+msgid "wg.battle.primal_reversion"
+msgstr "{pokemon}’s Primal Reversion! It reverted to its primal form!"
+
+msgid "wg.battle.primal_reversion.wild"
+msgstr "The wild {pokemon}’s Primal Reversion! It reverted to its primal form!"
+
+msgid "wg.battle.primal_reversion.foe"
+msgstr "The opposing {pokemon}’s Primal Reversion! It reverted to its primal form!"
+
 msgid "wg.battle.flame_orb"
 msgstr "{pokemon} was burned by the {item}!"
 
@@ -3320,6 +3329,15 @@ msgstr "The wild {pokemon} fled using its {item}!"
 
 msgid "wg.battle.smoke_ball.foe"
 msgstr "The opposing {pokemon} fled using its {item}!"
+
+msgid "wg.battle.power_herb"
+msgstr "{pokemon} became fully charged due to its {item}!"
+
+msgid "wg.battle.power_herb.wild"
+msgstr "The wild {pokemon} became fully charged due to its {item}!"
+
+msgid "wg.battle.power_herb.foe"
+msgstr "The opposing {pokemon} became fully charged due to its {item}!"
 
 msgid "wg.battle.hp_full"
 msgstr "{pokemon}'s HP is full!"

@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 
@@ -122,6 +123,22 @@ func test_the_fly_mode_shows_the_zones_visited_with_a_fly_point_and_closes_on_on
 	var flown := []
 	screen.closed.connect(func() -> void: flown.append(screen.flown_to.id))
 	_press("ui_accept")
+	assert_array(flown).is_equal([&"town"])
+
+
+func test_a_click_on_a_zone_with_a_fly_point_flies_there_elsewhere_nothing() -> void:
+	await _world.maps.go_to(&"cave", &"Spawn")
+	await _world.maps.go_to(&"town", &"Spawn")
+	var screen := _world.screens.open(&"world_map", {"mode": &"fly"}) as WgWorldMapScreen
+	_world.screens.advance(1.0)
+	var part := screen.get_node("Area/Pointer") as Control
+	# The map, 32 × 16, centred in the area: its corner at (136, 84).
+	Mouse.press_on(part, Vector2(136 + 25, 84 + 3))
+	assert_object(screen.cursor).is_equal(Vector2i(3, 0))
+	assert_bool(screen.is_closed()).is_false()
+	var flown := []
+	screen.closed.connect(func() -> void: flown.append(screen.flown_to.id))
+	Mouse.press_on(part, Vector2(136 + 9, 84 + 3))
 	assert_array(flown).is_equal([&"town"])
 
 

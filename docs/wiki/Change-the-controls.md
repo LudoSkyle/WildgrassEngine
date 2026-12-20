@@ -163,7 +163,7 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 
 ## Mouse
 
-The pause menu, the battle, the bag, the party, the save slots, the controls, the title, the Pokédex and the quest book take the mouse, in the engine's look and Studio's; the other screens get it in turn.
+Every screen takes the mouse, in the engine's look and Studio's: where there is a cursor, hover and click; where a screen waits for a key, a click goes on and the right button cancels.
 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
@@ -175,6 +175,10 @@ The pause menu, the battle, the bag, the party, the save slots, the controls, th
 - **In messages and questions**, a click goes on, hovering a choice selects it, the wheel goes round the choices or changes a number, and the right button gives the question's cancel answer. A wheel notch never ends a message the player could walk away from.
 - **In the PC**, hovering a place or the box's name puts the cursor there and a click confirms there; the wheel changes box, and the right button is cancel. See [Use the PC](Use-the-PC).
 - **In the games**, hovering a cell of the mining wall or a card of Voltorb Flip puts the cursor there, and a click strikes there or does what confirm does; a click on a mining tool takes it. Voltorb Flip and the slot machine quit at the right button and leave the wheel alone. See [Set up the mining game](Set-up-the-mining-game), [Set up Voltorb Flip](Set-up-Voltorb-Flip) and [Set up a slot machine](Set-up-a-slot-machine).
+- **In the picture puzzle**, hovering a cell the arrows reach puts the cursor there, and a click takes or lays a piece there; a puzzle won closes at a click anywhere. The right button gives up, the wheel does nothing. See [Set up a picture puzzle](Set-up-a-picture-puzzle).
+- **On the world map**, hovering a cell puts the cursor there, the map staying where it is, and a click there is confirm: with Fly, it flies to the zone. The right button closes, the wheel does nothing; the zoom and the next map stay on their keys. See [Name places](Name-places).
+- **In the language asked at first launch**, hovering a language puts the cursor on it and a click picks it.
+- **In the stats of a level grown and over an item revealed**, a click anywhere goes on; **an evolution** stops at the right button, as at the cancel key.
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
@@ -212,6 +216,8 @@ A screen that leaves the wheel alone maps it to nothing: `func _pointer_key(key:
 A control standing for many things, a grid drawn in one, is wired with `_Pointer.listen_at(control, point_at, click_on)`: they are called with the pointer's place in it.
 
 A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's. `_Pointer.listen_cells()` adds the column under the pointer: a row of cells.
+
+A screen that waits for a key, read as a whole, takes a click anywhere as its confirm key with `_Pointer.confirm_anywhere(self)` in `_on_open()`: a part over all it shows, named `Pointer`. `_Pointer.cover(self)` gives that part alone, to wire as you like; `_Pointer.press(self, "cancel")` presses a key as the pointer's, its sound the key's.
 
 ## Studio
 

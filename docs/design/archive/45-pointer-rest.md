@@ -305,4 +305,11 @@ develop, apart from feature 44's save slots (#759).
    pressing the key its picture shows (the controls', the actions they
    show); the trainer card, the shortcuts, the slot machine and the move
    reminder keep their own clicks.
-10. **The screens of Q4**, last.
+10. **The screens of Q4**, last. Done: MVE-135, GAM-032, GAM-033,
+    MNU-099, PKM-128, PKM-129, BAG-064, SSC-206, SSC-207, CTL-034. The
+    world map, the language choice and the picture puzzle take hover and
+    click; the world map's pointer never moves the map. The stats of a
+    level grown and an item revealed take a click anywhere as confirm
+    (`confirm_anywhere()`), the evolution the right button as cancel. The
+    hatching and a field move wait for no key: their messages already take
+    the mouse.

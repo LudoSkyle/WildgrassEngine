@@ -1,5 +1,7 @@
 ## The language, asked at first launch: a column of the languages by their
 ## names. Up and down move round, confirm picks one; there is no going back.
+## The pointer over a language puts the cursor on it, a click picks it, the
+## wheel is up and down (feature 44).
 ## The engine's scene uses Godot's default theme; a game points
 ## `wildgrass/screens/language_choice` to its own.
 ##
@@ -13,6 +15,7 @@ signal chosen(code: String)
 
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 @export_group("Nodes")
 ## The container the languages are added to.
@@ -42,8 +45,8 @@ func _on_open(args: Dictionary) -> void:
 		button.text = texts.language_name(code)
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_Pointer.listen(button, point_at.bind(_buttons.size()), click_on.bind(_buttons.size()))
 		_buttons.append(button)
 		if box != null:
 			box.add_child(button)
@@ -59,6 +62,27 @@ func _on_input(event: InputEvent) -> bool:
 		_move(-1)
 	elif dialogue.is_action(event, "down"):
 		_move(1)
+	return true
+
+
+## The pointer over language `index`: the cursor there, with its sound.
+func point_at(index: int) -> void:
+	if index == cursor:
+		return
+	cursor = index
+	_show_cursor()
+	if services.audio != null:
+		services.audio.play(&"cursor")
+
+
+## A click on language `index`: the cursor there, then confirm's key.
+func click_on(index: int) -> void:
+	cursor = index
+	_show_cursor()
+	_Pointer.press(self, "confirm")
+
+
+func _takes_pointer_keys() -> bool:
 	return true
 
 

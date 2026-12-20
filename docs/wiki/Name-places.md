@@ -133,6 +133,8 @@ The screen `world_map` (a `WgWorldMapScreen`, *wildgrass/screens/world_map*) sho
 
 The directions move the cursor a cell, naming the zone under it (`...` on none); `zoom_action` halves the map; `next_map_action` goes to the next world map visited. Cancel closes. On the town map, no key makes a sound.
 
+The mouse: hovering a cell puts the cursor there, the map staying where it is; a click there is confirm. The right button closes; the wheel does nothing. A map drawn your way overrides `cell_at(at)`, the cell at a place in the area (`NO_CELL` off the map), and `_show_pointed()`, the cursor shown on its cell without moving the map.
+
 | Field | Meaning | Default |
 |---|---|---|
 | `cell_size` | a cell's side in the picture's pixels | `8` |
