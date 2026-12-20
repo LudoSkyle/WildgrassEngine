@@ -10,7 +10,9 @@
 ## and Leaf Guard in the sun make it fail too, and Early Bird keeps its
 ## user asleep one turn, where the reference's lets it act at once; called
 ## while its user sleeps (Sleep Talk), "But it failed!", where the
-## reference's heals.
+## reference's heals. Asleep and healed, a user holding Chesto Berry eats
+## it at once and wakes up; no other berry hears of the sleep, Lum Berry
+## neither, as the reference's.
 extends WgMoveProcedure
 
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
@@ -18,6 +20,8 @@ const _Uproar := preload("res://addons/wildgrass/battle/procedures/uproar.gd")
 
 ## Its sleep's count: one less at each try to act, it acts at 0.
 const TURNS := 3
+## The one berry told its holder fell asleep, as the reference's.
+const CHESTO := &"chesto_berry"
 ## The abilities of its user that keep it awake.
 const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"sweet_veil", &"comatose"]
 
@@ -53,7 +57,7 @@ func effect_working(
 
 
 func deal_effect(
-	battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
+	battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
 	user.status = &"sleep"
 	user.status_count = TURNS - 1 if user.ability == &"early_bird" else TURNS
@@ -63,6 +67,9 @@ func deal_effect(
 	battle.events.append(event)
 	battle.say("wg.battle.status.sleep", {"pokemon": user.name()}, user)
 	_BattleHealth.heal(battle, user, user.max_hp, "wg.battle.rest.healthy", false)
+	var berry := _BattleField.item_of(battle, user)
+	if berry != null and berry.name == CHESTO:
+		berry.on_post_status_change(battle, &"sleep", user, user, move)
 	return true
 
 

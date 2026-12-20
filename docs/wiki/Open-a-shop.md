@@ -13,6 +13,7 @@ This page covers shops: opening one from an event or a script, the prices, limit
 - **Bought:** "thank you", then the money taken, the `buy` sound, the items in the bag (silently: no jingle), and the bonus: one Premier Ball for every ten balls bought at once (the `shops` config's `bonus`).
 - **A limited shop** keeps a count of each item; buying counts down, an item at 0 leaves. Its stocks are saved with the game (part `shops`).
 - Cancel leaves. The screen closes itself once nothing is left to show (sold out).
+- With the mouse, hovering a line puts the cursor on it and a click buys it. The wheel moves through the list and the right button leaves.
 - **A Pokémon shop** sells Pokémon, one at a time, Yes or No; one bought joins the party, or a box when the party is full. With no room in the boxes either, it is refused and nothing is taken.
 - **Selling** is the bag's `sell` mode: an item sells for half its price, rounded down (the `shops` config's `sell_rate`); at 0, it cannot be sold.
 

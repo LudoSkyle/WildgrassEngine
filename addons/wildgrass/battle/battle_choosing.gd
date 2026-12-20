@@ -7,6 +7,7 @@ extends RefCounted
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 
 ## `own`'s choice. Running away is tried at once, as the reference's:
@@ -153,7 +154,7 @@ static func _throw(battle: WgBattle, ball: WgItem) -> void:
 	battle.events.append(WgBattleEvent.of(&"caught", target))
 	battle.say("wg.battle.caught", {"pokemon": target.name()})
 	_BattleExperience.give_experience(battle)
-	battle._finish(&"caught")
+	_BattleEnd.finish(battle, &"caught")
 
 
 ## Running away, as the reference's: refused in a trainer's battle, when
@@ -169,7 +170,7 @@ static func flee(battle: WgBattle, own: WgBattler) -> void:
 		return
 	for effect in battle.each_effects([own]):
 		if effect.on_flee_passthrough(battle, own):
-			battle._finish(&"fled")
+			_BattleEnd.finish(battle, &"fled")
 			return
 	if held(battle, own, true):
 		return
@@ -204,7 +205,7 @@ static func _got_away(battle: WgBattle) -> void:
 	sound.what = &"escape"
 	battle.events.append(sound)
 	battle.say("wg.battle.got_away")
-	battle._finish(&"fled")
+	_BattleEnd.finish(battle, &"fled")
 
 
 ## True if an effect of a battler on the field keeps `battler` from

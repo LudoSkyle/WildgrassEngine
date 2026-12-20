@@ -17,6 +17,7 @@ extends WgScreen
 const _Options := preload("res://addons/wildgrass/options/options.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 @export_group("Nodes")
 ## The `Tree` of the options: their names, then their values.
@@ -54,6 +55,8 @@ func _on_open(_args: Dictionary) -> void:
 	if tree != null and tree.columns > 1:
 		tree.set_column_expand(1, false)
 		tree.set_column_custom_minimum_width(1, value_width)
+	if tree != null:
+		_Pointer.listen_rows(tree, point_at, click_on)
 	texts.language_changed.connect(_on_language_changed)
 	refresh()
 
@@ -82,6 +85,42 @@ func _on_input(event: InputEvent) -> bool:
 	else:
 		return false
 	return true
+
+
+## The pointer over row `at`: the cursor there, with its sound (feature 45).
+func point_at(at: int) -> void:
+	if at == cursor or not _pointable(at):
+		return
+	cursor = at
+	_show_cursor()
+	_play(&"cursor")
+
+
+## A click on row `at`: the cursor there, then confirm, as its key: the
+## frame's sample, or the screen it opens, with the confirm sound; on any
+## other option nothing more, silently.
+func click_on(at: int) -> void:
+	if not _pointable(at):
+		return
+	if at != cursor:
+		cursor = at
+		_show_cursor()
+	if _sample() or _open_entry():
+		_play(&"confirm")
+
+
+## The wheel and the right button reach the options as keys.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+func _pointable(at: int) -> bool:
+	return not is_closed() and at >= 0 and at < rows.size()
+
+
+func _play(role: StringName) -> void:
+	if services != null and services.audio != null:
+		services.audio.play(role)
 
 
 ## The id of the option under the cursor.

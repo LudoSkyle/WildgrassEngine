@@ -167,6 +167,21 @@ func _on_input(event: InputEvent) -> bool:
 	return super._on_input(event)
 
 
+## The buttons stand about the cursor's line: button `slot` shows the
+## line `CHOSEN_SLOT` before it, and so on.
+func _point_slot(slot: int) -> void:
+	point_at(_cursor - CHOSEN_SLOT + slot)
+
+
+func _click_slot(slot: int) -> void:
+	click_on(_cursor - CHOSEN_SLOT + slot)
+
+
+## Not while the list slides, as the keys.
+func _pointable(line: int) -> bool:
+	return slide_frame < 0 and super._pointable(line)
+
+
 ## Button `slot`: its `Icon`, `Name` and `Price`.
 func button_node(slot: int) -> Control:
 	return _buttons[slot] if slot < _buttons.size() else null
@@ -266,6 +281,7 @@ func _build(for_pokemon: bool) -> void:
 		var price_label := _text(button, PRICE_BOX, HORIZONTAL_ALIGNMENT_LEFT, PRICE_COLOR)
 		price_label.name = "Price"
 		_Frame.unshadow(price_label)
+		_Pointer.listen(button, _point_slot.bind(slot), _click_slot.bind(slot))
 		_buttons.append(button)
 	var window := _frame.sprite(self, "shop/money_window", MONEY_AT)
 	window.name = "Money"

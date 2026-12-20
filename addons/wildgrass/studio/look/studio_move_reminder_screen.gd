@@ -123,6 +123,11 @@ func _process(delta: float) -> void:
 	super._process(delta)
 
 
+## The rows are the look's own.
+func _pointer_row(slot: int) -> Control:
+	return part("Rows/Move%d" % slot) as Control
+
+
 ## The node at `path` under the screen.
 func part(path: String) -> Node:
 	return get_node_or_null(NodePath(path))
@@ -354,7 +359,10 @@ func _build() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.position = ROW_AT + Vector2(0, ROW_STEP * at)
 		rows.add_child(row)
-		_frame.sprite(row, "summary/remind_selector", Vector2(-2, 0)).name = "Selector"
+		var selector := _frame.sprite(row, "summary/remind_selector", Vector2(-2, 0))
+		selector.name = "Selector"
+		# The pointer finds the row by its selector's size.
+		row.size = selector.size
 		_frame.sprite(row, "", Vector2(0, 17)).name = "Type"
 		_box_text(row, "Name", Vector2(2, 0), 110, 0)
 		var pp_word := _box_text(row, "PpWord", Vector2(34, 16), 110, 0)

@@ -2,8 +2,9 @@
 ## turn, a holder with a move at 0 PP eats it: the move
 ## `battle_items.gd`'s `berry_move()` picks gets back its PP, "{pokemon}
 ## restored PP to its {move} move using {item}!" (19:917), then the berry
-## is used up. No banner.
-extends WgItemEffect
+## is used up. No banner. A foe with Unnerve or As One on the field keeps
+## it uneaten.
+extends "res://addons/wildgrass/battle/items/berry.gd"
 
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
@@ -23,7 +24,7 @@ func harvested(battle: WgBattle) -> void:
 
 
 func _eaten_if_out_of_pp(battle: WgBattle) -> void:
-	if not _out_of_pp():
+	if not _out_of_pp() or is_unnerved(battle):
 		return
 	var berry := _BattleBag.item_of(battle, name)
 	if berry == null:

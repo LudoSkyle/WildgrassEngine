@@ -673,6 +673,26 @@ Why: Better than the reference: it counts one page more than the earnings
 fill when they fill their pages (8, 12…), an empty one; and it writes
 "Money" in English for every language.
 
+### SCR-098 The pointer moves the list to the quest under it, a click unfolds it
+
+Folded, the pointer moving over a quest shown chooses it, the list moved
+quietly as the keys move it; a left click there chooses it and unfolds
+it, as confirm. A click on a category's arrow shows that category. The
+wheel and the right button are keys: up, down and cancel (feature 45).
+Unfolded, closed or while a look plays, the pointer chooses nothing.
+
+- **Given** nine quests, **when** the pointer moves over the third card,
+  **then** the third quest is chosen.
+- **Given** an unfolded quest, **when** the pointer moves over another
+  card, **then** the quest chosen stays.
+- **Given** the book, **when** the right arrow is clicked, **then** the
+  side quests show.
+
+Tests: `tests/story/quest_book_screen_test.gd::test_the_pointer_moves_the_list_to_a_quest_a_click_unfolds_it`
+
+Why: The reference clicks none of its quests, only the bottom bar's
+buttons; a click choosing what the cursor would is the rule of 19/12.
+
 ## Studio's events
 
 ### SCR-035 In a Studio project, each event is written with every page, its condition, look and trigger

@@ -33,15 +33,8 @@ const _OwnEffects := preload("res://addons/wildgrass/battle/own_effects.gd")
 const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
 const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
 
-## The battle's weather by a map weather's category (`WgWeather.category`).
-const BATTLE_WEATHERS: Dictionary[StringName, StringName] = {
-	&"rain": &"rain",
-	&"sun": &"sunny",
-	&"sandstorm": &"sandstorm",
-	&"hail": &"hail",
-	&"fog": &"fog",
-}
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
 	&"stat": _StatusStat,
@@ -729,14 +722,7 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		await transition.run()
 	if battle.setup.player.is_empty() and player != null:
 		battle.setup.player = str(player.name)
-	if battle.setup.weather.is_empty():
-		battle.setup.weather = _map_weather()
-	if battle.setup.place.is_empty():
-		battle.setup.place = _map_place()
-	var current: Variant = maps.current if maps != null else null
-	var shown := background
-	if shown == null and current is WgMap:
-		shown = current.battle_background
+	var shown := _BattleScenery.fill(self, battle.setup)
 	var point := return_point()
 	var screen := (
 		screens.open(
@@ -783,25 +769,6 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 	if blacked_out and point.is_empty():
 		party.heal()
 	return battle.result
-
-
-## The battle's name of the weather shown on the current map, if it is
-## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`,
-## `fog`; empty for none.
-func _map_weather() -> StringName:
-	var map: WgMap = maps.current if maps != null else null
-	if weather == null or map == null or not map.outside:
-		return &""
-	return BATTLE_WEATHERS.get(weather.weather().category, &"")
-
-
-## The battle's place under the player (design 41, batch 12): its tile's
-## `battle_place`; empty with no player or no encounters service.
-func _map_place() -> StringName:
-	var walker := maps.traveller as WgWalker if maps != null else null
-	if walker == null or encounters == null:
-		return &""
-	return encounters.place_at(walker.cell)
 
 
 ## Each foe knocked out counts as defeated in the Pokédex and beaten for

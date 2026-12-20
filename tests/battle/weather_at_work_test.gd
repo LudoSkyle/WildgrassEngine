@@ -9,6 +9,7 @@ const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach.gd")
 const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
 
 var _world: World
 
@@ -99,7 +100,7 @@ func test_play_takes_the_weather_shown_on_a_map_outside() -> void:
 		shown.category = category
 		_world.weather.register(shown)
 		map.weather = shown.id
-		assert_str(String(battles._map_weather())).is_equal(
+		assert_str(String(BattleScenery.map_weather(battles))).is_equal(
 			(
 				{
 					&"rain": "rain",
@@ -113,10 +114,10 @@ func test_play_takes_the_weather_shown_on_a_map_outside() -> void:
 		)
 	map.weather = &"shown_rain"
 	map.outside = false
-	assert_str(String(battles._map_weather())).is_empty()
+	assert_str(String(BattleScenery.map_weather(battles))).is_empty()
 	map.outside = true
 	battles.weather = null
-	assert_str(String(battles._map_weather())).is_empty()
+	assert_str(String(BattleScenery.map_weather(battles))).is_empty()
 	_world.maps.current = null
 	map.free()
 

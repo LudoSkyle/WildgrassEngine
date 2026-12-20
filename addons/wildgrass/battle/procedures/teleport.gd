@@ -9,6 +9,7 @@
 extends WgMoveProcedure
 
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 ## The item letting it go, held or not.
 const SMOKE_BALL := &"smoke_ball"
@@ -39,5 +40,5 @@ func deal_effect(
 			battle.switch_requests.append({"who": target})
 		else:
 			battle.say("wg.battle.fled", {"pokemon": target.name()}, target)
-			battle._finish(&"foe_fled" if target.side == 1 else &"fled")
+			_BattleEnd.finish(battle, &"foe_fled" if target.side == 1 else &"fled")
 	return true

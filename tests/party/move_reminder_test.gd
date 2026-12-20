@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const TeachTest := preload("res://tests/party/teach_test.gd")
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _result := [null]
@@ -297,3 +298,76 @@ func test_with_no_reminder_to_open_it_is_logged_and_false() -> void:
 		)
 		. has_size(2)
 	)
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+## The audio service, what the screen plays recorded instead.
+class Recorded:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
+
+
+func _recorded() -> Recorded:
+	var audio := Recorded.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = audio
+	return audio
+
+
+# Feature 45: the pointer moves the cursor on a row, the list following as
+# the keys make it; a click teaches the move; the wheel and the right
+# button are keys.
+func test_the_pointer_moves_the_cursor_on_a_row_a_click_teaches_it() -> void:
+	var audio := _recorded()
+	var pichu := _pichu([&"tackle"], [&"surf"])
+	_remind(pichu, 2)
+	var screen := await _screen()
+	var row := func(at: int) -> Control:
+		return screen.get_node("Panel/Rows/List/Move%d" % at) as Control
+	Mouse.move_onto(row.call(3))
+	assert_array([screen.cursor, screen.offset]).is_equal([3, 1])
+	# The row now under the cursor's move: nothing, no sound again.
+	Mouse.move_onto(row.call(2))
+	assert_array([screen.cursor, screen.offset]).is_equal([3, 1])
+	Mouse.move_onto(row.call(4))
+	assert_array([screen.cursor, screen.offset]).is_equal([5, 2])
+	assert_array(audio.played).is_equal([&"cursor", &"cursor"])
+	_button(MOUSE_BUTTON_WHEEL_UP)
+	assert_int(screen.cursor).is_equal(4)
+	screen.teaching = true
+	screen.point_at(4)
+	screen.click_on(0)
+	assert_int(screen.cursor).is_equal(4)
+	screen.teaching = false
+	Mouse.press_on(row.call(0))
+	assert_int(screen.cursor).is_equal(2)
+	assert_bool(screen.teaching).is_true()
+	assert_str(await _said()).is_equal("Pichu learned Spark!")
+	await _read()
+	await await_idle_frame()
+	assert_array([_result[0], _gone(screen)]).is_equal([true, true])
+
+
+func test_past_the_moves_the_pointer_does_nothing_the_right_button_closes() -> void:
+	var pichu := _pichu([&"tackle"], [&"surf"])
+	_remind(pichu)
+	var screen := await _screen()
+	Mouse.move_onto(screen.get_node("Panel/Rows/List/Move2") as Control)
+	assert_int(screen.cursor).is_equal(2)
+	screen.point_at(4)
+	screen.click_on(4)
+	assert_bool(screen.teaching).is_false()
+	assert_int(screen.cursor).is_equal(2)
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(_gone(screen)).is_true()

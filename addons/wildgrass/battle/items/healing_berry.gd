@@ -10,7 +10,7 @@
 ## on the field keeps it uneaten; Ripen doubles what it gives (Enigma
 ## Berry's too, as the main games). A berry the game does not list stays
 ## held.
-extends WgItemEffect
+extends "res://addons/wildgrass/battle/items/berry.gd"
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
@@ -39,8 +39,6 @@ const FLAVORS: Dictionary[StringName, StringName] = {
 	&"aguav_berry": &"bitter",
 	&"iapapa_berry": &"sour",
 }
-## The foes' abilities keeping it uneaten, as the reference's.
-const UNNERVING: Array[StringName] = [&"unnerve", &"as_one"]
 
 
 func on_post_damage(
@@ -84,9 +82,8 @@ func _eaten_if_low(battle: WgBattle) -> void:
 
 ## Its holder eats it, unless a foe unnerves it.
 func eat(battle: WgBattle) -> void:
-	for foe in battle.foes_of(holder):
-		if foe.ability in UNNERVING:
-			return
+	if is_unnerved(battle):
+		return
 	var berry := _BattleBag.item_of(battle, name)
 	if berry == null:
 		return
