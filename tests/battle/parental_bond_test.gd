@@ -31,6 +31,8 @@ func before_test() -> void:
 	_world.items.register(berry)
 	var spread := {"target": &"adjacent_all_foe"}
 	_world._move(&"wide_hit", &"normal", WgMove.Category.PHYSICAL, 40, spread)
+	var beat_up := {"accuracy": 100, "target": &"adjacent_pokemon", "effect": &"beat_up"}
+	_world._move(&"beat_up", &"normal", WgMove.Category.PHYSICAL, 0, beat_up)
 
 
 func after_test() -> void:
@@ -120,6 +122,9 @@ func test_a_damaging_move_strikes_twice_the_second_a_quarter_as_hard() -> void:
 	# Its blows over, its effect gone: the next blows whole.
 	var bond := battle.active(0).ability_effect as ParentalBond
 	assert_int(bond.blow).is_equal(0)
+	var procedure := battle.procedures.procedure_for(_move(&"tackle"))
+	assert_int(procedure.struck).is_equal(0)
+	assert_int(procedure.strikes).is_equal(1)
 	assert_float(bond.mod3_multiplier(battle.active(0), foe, _move(&"tackle"), 1.0)).is_equal(1.0)
 
 
@@ -145,7 +150,28 @@ func test_a_status_move_a_multi_hit_or_one_striking_once_strike_alone() -> void:
 	assert_int(foe.stages[&"attack"]).is_equal(-1)
 	var events := _play(battle, 3)
 	assert_int(_losses(events, foe).size()).is_equal(1)
+	assert_array(_said(events)).not_contains(["ability parental_bond", "wg.battle.hit_times"])
+
+
+func test_triple_kick_strikes_its_own_blows_alone() -> void:
+	var battle := _battle([_bond([&"triple_kick"])], [_mon([&"splash"])])
+	var foe := battle.active(1)
+	_bulky(foe)
+	battle.active(0).stages[&"accuracy"] = 6
+	var events := _play(battle)
+	assert_int(_losses(events, foe).size()).is_equal(3)
 	assert_array(_said(events)).not_contains(["ability parental_bond"])
+
+
+func test_beat_up_strikes_again_whole_at_the_second_blow() -> void:
+	var battle := _battle([_bond([&"beat_up"]), _mon([&"splash"])], [_mon([&"splash"])])
+	var foe := battle.active(1)
+	_bulky(foe)
+	var events := _play(battle)
+	var lost := _losses(events, foe)
+	assert_int(lost.size()).is_equal(4)
+	assert_int(lost[2]).is_between(lost[0] / 4 - 1, lost[0] / 4 + 1)
+	assert_int(_said(events).count("ability parental_bond")).is_equal(1)
 
 
 func test_sky_drop_and_future_sight_strike_once() -> void:
@@ -200,6 +226,7 @@ func test_its_target_fainting_at_the_first_blow_hit_once_said_no_banner() -> voi
 	var events := _play(battle)
 	assert_int(_losses(events, foe).size()).is_equal(1)
 	assert_array(_said(events)).not_contains(["ability parental_bond"])
+	assert_int(_said(events).count("wg.battle.hit_times")).is_equal(1)
 	assert_int(_value(events, "wg.battle.hit_times", "count")).is_equal(1)
 	assert_bool(_value(events, "wg.battle.hit_times", "plural")).is_false()
 
@@ -243,6 +270,27 @@ func test_a_second_only_effect_comes_once_at_the_second_blow() -> void:
 	_play(battle)
 	var row: Variant = battle.active(0).effect(&"fury_cutter")
 	assert_int(row.uses).is_equal(1)
+	# Its target fainting at the first blow: no second, U-turn's user stays.
+	battle = _world.battle(
+		[_bond([&"u_turn"]), _mon([&"splash"])],
+		[_mon([&"splash"]), _mon([&"splash"])],
+		1,
+		&"trainer"
+	)
+	battle.config.critical_rates.assign([0])
+	battle.start()
+	battle.active(0).set_basis(&"speed", 500)
+	battle.active(1).hp = 1
+	var own := battle.active(0)
+	_play(battle)
+	assert_bool(battle.is_over()).is_false()
+	assert_str(String(battle.needs()["kind"])).is_equal("choice")
+	assert_object(battle.active(0)).is_same(own)
+	# Without Parental Bond, its one blow does it.
+	battle = _battle([_mon([&"u_turn"]), _mon([&"splash"])], [_mon([&"splash"])])
+	_bulky(battle.active(1))
+	_play(battle)
+	assert_str(String(battle.needs()["kind"])).is_equal("replace")
 
 
 func test_knock_off_s_second_blow_still_strong_its_item_knocked_off_once() -> void:
@@ -313,6 +361,27 @@ func test_natural_gift_s_berry_goes_at_the_first_blow_the_second_as_strong() -> 
 	var events := _play(battle)
 	var lost := _losses(events, foe)
 	assert_int(lost.size()).is_equal(2)
+	assert_int(lost[0]).is_greater(20)
 	assert_int(lost[1]).is_between(lost[0] / 4 - 1, lost[0] / 4 + 1)
 	assert_int(_said(events).count("wg.battle.super_effective.wild")).is_equal(2)
 	assert_str(String(own.held_item)).is_empty()
+
+
+func test_natural_gift_s_berry_given_by_symbiosis_at_the_second_blow_is_kept() -> void:
+	var battle := _world.battle(
+		[
+			_bond([&"natural_gift"], &"razz_berry"),
+			_mon([&"splash"], &"plainmon", {"ability": &"symbiosis", "held_item": &"razz_berry"})
+		],
+		[_mon([&"splash"], &"flamon"), _mon([&"splash"])]
+	)
+	battle.setup.double = true
+	battle.config.critical_rates.assign([0])
+	battle.start()
+	_bulky(battle.sides[1][0])
+	var events := battle.choose(WgBattleChoice.use(0, 1, 0))
+	events.append_array(battle.choose(WgBattleChoice.use(0)))
+	events.append_array(battle.play_turn())
+	assert_int(_losses(events, battle.sides[1][0]).size()).is_equal(2)
+	assert_str(String(battle.sides[0][0].held_item)).is_equal("razz_berry")
+	assert_str(String(battle.sides[0][1].held_item)).is_empty()

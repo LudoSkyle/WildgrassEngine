@@ -82,7 +82,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	for effect in _BattleField.each_effects(battle, told, false):
 		effect.on_post_accuracy_check(battle, user, reached, move)
 	var bond := _bond(battle, user)
-	strikes = bond.blows_of(user, move, targets, strikes_many) if bond != null else 1
+	strikes = bond.blows_of(move, targets, strikes_many) if bond != null else 1
 	for count in strikes:
 		if count > 0:
 			# The second blow (Parental Bond's), once all still stand.
@@ -93,7 +93,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		struck = count
 		if bond != null:
 			bond.blow = count
-		_strike(battle, user, move, reached.duplicate())
+		_strike(battle, user, move, reached)
 	if strikes > 1 and struck == strikes - 1:
 		battle.say("wg.battle.hit_times", {"count": strikes, "plural": true})
 	struck = 0
@@ -129,10 +129,10 @@ func _strike(battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgB
 
 
 ## `user`'s Parental Bond, null without it (its ability changed, or kept
-## off: Gastro Acid).
+## off: Gastro Acid); another's never reaches it.
 static func _bond(battle: WgBattle, user: WgBattler) -> _ParentalBond:
 	for effect in _BattleField.each_effects(battle, [user], false):
-		if effect is _ParentalBond and effect.holder == user:
+		if effect is _ParentalBond:
 			return effect
 	return null
 
@@ -502,15 +502,15 @@ static func _blocked(battle: WgBattle, user: WgBattler, target: WgBattler, move:
 
 ## True if a doll took a blow of this action on `target`.
 static func _doll_hit(battle: WgBattle, target: WgBattler) -> bool:
-	for struck: Dictionary in battle.blows:
-		if struck.get("target") == target and struck.has("substitute"):
+	for blow: Dictionary in battle.blows:
+		if blow.get("target") == target and blow.has("substitute"):
 			return true
 	return false
 
 
 ## True if a blow of the move on `target` was kept off (Disguise).
 static func _blow_kept_off(battle: WgBattle, target: WgBattler) -> bool:
-	for struck: Dictionary in battle.blows:
-		if struck.get("target") == target and struck.has("kept_off"):
+	for blow: Dictionary in battle.blows:
+		if blow.get("target") == target and blow.has("kept_off"):
 			return true
 	return false

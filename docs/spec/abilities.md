@@ -2369,3 +2369,97 @@ Tests: `tests/battle/blow_abilities_test.gd::test_mummy_gives_mummy_to_a_contact
 `tests/battle/blow_abilities_test.gd::test_mummy_spreads_from_a_fainted_holder_while_the_battle_goes_on`,
 `tests/battle/blow_abilities_test.gd::test_mummy_stays_unsaid_when_the_battle_ends_or_the_ability_cannot_change`,
 `tests/battle/blow_abilities_test.gd::test_mummy_answers_another_s_standing_user_only`
+
+## The second blow: Parental Bond
+
+### ABL-172 Parental Bond strikes twice, the second blow a quarter as hard
+
+Its holder's damaging move on one target (a spread move with one target
+standing too) strikes twice: the first blow, then its banner and the
+second, then "Hit 2 times!" (18:33). The second blow's damage is a
+quarter (its last modifier); a fixed damage (Sonic Boom, Seismic Toss,
+Counter) strikes in full both times, as the reference's.
+
+Not doubled: a status move, a move on two targets or more, a multi-hit
+move (Double Kick, Triple Kick), and the moves charged, used up or
+counting their own turns: Solar Beam and the two-turn moves, Sky Drop,
+Future Sight, Endeavor, the one-hit KOs, Fling, Explosion, Final Gambit,
+Uproar, Rollout, Ice Ball, Relic Song.
+
+The second blow is struck only while its target and its user stand and
+its user still has Parental Bond; else "Hit 1 time!" and no banner. These
+moves do their own effect at the second blow only: Secret Power, U-turn,
+Thief, Pluck, Smelling Salt, Wake-Up Slap, Knock Off (its power still
+raised then), Scald, Smack Down, Burn Up, the binding moves, Fury Cutter,
+Split Up, the recharging moves, the rampages, Present and the Pledges.
+A recoil move's user loses its recoil once, after the second blow, for
+both; with no second blow, at once. Natural Gift uses its berry up at
+the first blow, the second as strong; a berry Symbiosis gives meanwhile
+is kept. Echoed Voice grows once a turn, for both blows. Beat Up, not a
+multi-hit move, strikes again whole at the second blow, each of its
+side a quarter as hard, as the reference's.
+
+Unverified: Beat Up under Parental Bond, Bulbapedia being unreachable; to
+look at again.
+
+- **Given** a Parental Bond holder using Tackle, **when** it hits,
+  **then** two blows, the second a quarter of the first, one banner, then
+  "Hit 2 times!"; Sonic Boom takes 20 twice.
+- **Given** Growl, Double Kick, Relic Song or Explosion, **then** one
+  blow, no banner.
+- **Given** Sky Drop, **then** its target carried up, and one blow the
+  next turn; Future Sight, foreseen once, not failing.
+- **Given** a spread move on one foe, **then** two blows; on two, one.
+- **Given** the first blow faints its target or its user, or takes its
+  ability away, **then** no second blow, "Hit 1 time!".
+- **Given** U-turn or Fury Cutter, **then** its effect once, at the
+  second blow; Knock Off knocks the item off once, its second blow still
+  raised.
+- **Given** a recoil move, **then** one recoil after both blows, from
+  their damage; the first blow fainting the target, the recoil at once,
+  none left for the next move.
+- **Given** Natural Gift, **then** the berry used up once, both blows
+  of its type and power.
+- **Given** Beat Up with two of its side, **then** four blows, the last
+  two a quarter as hard, one banner.
+
+Tests: `tests/battle/parental_bond_test.gd::test_a_damaging_move_strikes_twice_the_second_a_quarter_as_hard`,
+`tests/battle/parental_bond_test.gd::test_a_fixed_damage_strikes_twice_in_full_another_formula_a_quarter`,
+`tests/battle/parental_bond_test.gd::test_a_status_move_a_multi_hit_or_one_striking_once_strike_alone`,
+`tests/battle/parental_bond_test.gd::test_sky_drop_and_future_sight_strike_once`,
+`tests/battle/parental_bond_test.gd::test_echoed_voice_grows_once_a_turn_for_both_blows`,
+`tests/battle/parental_bond_test.gd::test_a_spread_move_strikes_twice_only_one_target_standing`,
+`tests/battle/parental_bond_test.gd::test_its_target_fainting_at_the_first_blow_hit_once_said_no_banner`,
+`tests/battle/parental_bond_test.gd::test_its_user_fainting_at_the_first_blow_strikes_no_second`,
+`tests/battle/parental_bond_test.gd::test_its_ability_lost_at_the_first_blow_strikes_no_second`,
+`tests/battle/parental_bond_test.gd::test_a_second_only_effect_comes_once_at_the_second_blow`,
+`tests/battle/parental_bond_test.gd::test_knock_off_s_second_blow_still_strong_its_item_knocked_off_once`,
+`tests/battle/parental_bond_test.gd::test_its_recoil_comes_once_after_the_second_blow_for_both`,
+`tests/battle/parental_bond_test.gd::test_its_recoil_with_no_second_blow_comes_at_once_not_at_the_next_move`,
+`tests/battle/parental_bond_test.gd::test_natural_gift_s_berry_goes_at_the_first_blow_the_second_as_strong`,
+`tests/battle/parental_bond_test.gd::test_natural_gift_s_berry_given_by_symbiosis_at_the_second_blow_is_kept`,
+`tests/battle/parental_bond_test.gd::test_beat_up_strikes_again_whole_at_the_second_blow`,
+`tests/battle/parental_bond_test.gd::test_triple_kick_strikes_its_own_blows_alone`
+
+Why: Better than the reference: the second blow hits a quarter as hard,
+the main games' since Gen 7 (Poképédia, Pokémon Wiki); the reference's
+hits half as hard.
+
+Why: Better than the reference: a recoil waiting for the second blow
+comes at once when there is none; the reference's stays stored and comes
+with its next recoil move's first blow, a slip.
+
+Why: Better than the reference: Relic Song strikes once, under its own
+name; the reference's list names it otherwise and so doubles it, a slip.
+
+Why: Better than the reference: the second blow waits for its user
+standing and still holding Parental Bond; the reference's checks its
+targets only, striking from a fainted user, or with an ability gone.
+
+Why: Better than the reference: Sky Drop and Future Sight strike once,
+carried up or foreseen as without the ability; the reference's skips Sky
+Drop's lift, striking twice at once, and foresees Future Sight twice,
+the second failing, slips.
+
+Why: Better than the reference: Echoed Voice grows once a turn under
+Parental Bond as without it; the reference's no longer grows, a slip.

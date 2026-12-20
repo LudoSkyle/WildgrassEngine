@@ -11,8 +11,6 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
-## The mark of the move played, its power its berry's.
-const GIFTED := &"wg_gifted"
 
 
 func _init() -> void:
@@ -27,13 +25,10 @@ func played_move(battle: WgBattle, user: WgBattler, move: WgMove) -> WgMove:
 	var played := move.duplicate() as WgMove
 	played.type = StringName(str(berry_of(battle, user).get("natural_gift_type", move.type)))
 	played.power = power_of(battle, user, null, move)
-	played.set_meta(GIFTED, true)
 	return played
 
 
 func power_of(battle: WgBattle, user: WgBattler, _target: WgBattler, move: WgMove) -> int:
-	if move.has_meta(GIFTED):
-		return move.power
 	return int(berry_of(battle, user).get("natural_gift_power", move.power))
 
 

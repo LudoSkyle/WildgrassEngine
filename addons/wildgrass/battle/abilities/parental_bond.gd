@@ -54,13 +54,12 @@ const SECOND_FACTOR := 0.25
 var blow := 0
 
 
-## How many blows `move` of `user` strikes `targets` with: 2 for its
-## holder's damaging move on one target, not striking many already nor one
-## of `ONE_BLOW`; else 1.
-func blows_of(user: WgBattler, move: WgMove, targets: Array[WgBattler], many: bool) -> int:
+## How many blows its holder's `move` strikes `targets` with: 2 for a
+## damaging move on one target, not striking many already nor one of
+## `ONE_BLOW`; else 1.
+func blows_of(move: WgMove, targets: Array[WgBattler], many: bool) -> int:
 	if (
-		user != holder
-		or move.category == WgMove.Category.STATUS
+		move.category == WgMove.Category.STATUS
 		or targets.size() != 1
 		or many
 		or move.effect in ONE_BLOW
@@ -69,7 +68,9 @@ func blows_of(user: WgBattler, move: WgMove, targets: Array[WgBattler], many: bo
 	return 2
 
 
+## A quarter at the second blow: `blow` is above 0 only while its holder
+## strikes, its move's the only blows then.
 func mod3_multiplier(
-	user: WgBattler, _target: WgBattler, _move: WgMove, _effectiveness: float
+	_user: WgBattler, _target: WgBattler, _move: WgMove, _effectiveness: float
 ) -> float:
-	return SECOND_FACTOR if user == holder and blow > 0 else 1.0
+	return SECOND_FACTOR if blow > 0 else 1.0
