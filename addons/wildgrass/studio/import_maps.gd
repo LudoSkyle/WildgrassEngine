@@ -71,6 +71,9 @@ func _initialize() -> void:
 	var reflections := importer.configs.write_reflections(importer.config_folder)
 	if not reflections.is_empty():
 		print("the reflections under the tiles, off by switch 51: %s" % reflections)
+	var lights := importer.configs.write_lights(importer.config_folder)
+	if not lights.is_empty():
+		print("Flash's switch 55, growing the player's light: %s" % lights)
 	var pokedex := importer.configs.write_pokedex(importer.config_folder)
 	if not pokedex.is_empty():
 		print("the Pokédex's list of the species seen and its menu switch: %s" % pokedex)

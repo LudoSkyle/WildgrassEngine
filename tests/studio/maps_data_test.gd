@@ -229,6 +229,17 @@ func test_the_particles_set_and_the_reflections_go_into_their_configs_other_fiel
 	)
 
 
+# An imported game's Flash grows the player's light while switch 55 holds.
+func test_flash_s_switch_goes_into_the_lights_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/lights.json", {"flash_scale": 3.0})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_lights(configs)).is_equal(configs + "/lights.json")
+	(
+		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/lights.json")))
+		. is_equal({"flash_scale": 3.0, "flash_flag": "switch_55"})
+	)
+
+
 # An imported game's Pokédex lists the species seen and shows in the menu
 # while the reference's switch 100 is on.
 func test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept() -> void:
