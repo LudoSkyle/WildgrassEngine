@@ -12,7 +12,7 @@ const LIST := "res://docs/spec/texts.md"
 ## written start and an id (`"wg.debug.moment." + id`) shows as that start.
 static func keys_in(folder: String, skipped: Array[String] = []) -> Array[String]:
 	var found: Dictionary[String, bool] = {}
-	var pattern := RegEx.create_from_string('"(wg(?:\\.[a-z_]+)+\\.?)"')
+	var pattern := RegEx.create_from_string('"(wg(?:\\.[a-z0-9_]+)+\\.?)"')
 	for path in _files_in(folder, skipped):
 		for hit in pattern.search_all(FileAccess.get_file_as_string(path)):
 			found[hit.get_string(1)] = true

@@ -117,7 +117,7 @@ Studio's sliding menu is the look's pause menu. The owner wanted the older
 one too, a column in a window, with Studio's as the default. The way to an
 entry's screen stays as it is: the menu slides out, then the screen.
 
-Built: MNU-092, SSC-190.
+Built: MNU-093, SSC-190.
 
 ### The option
 

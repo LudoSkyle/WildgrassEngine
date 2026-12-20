@@ -443,7 +443,7 @@ Tests: `tests/audio/places_test.gd::test_the_map_s_sounds_play_again_its_role_s_
 
 The options' default order: `message_speed`, `message_frame`,
 `battle_style`, `menu_style`, `music_volume`, `effects_volume`,
-`cries_volume`, `language`, `autosave`.
+`cries_volume`, `language`, `autosave`, `controls`.
 
 - **Given** the three volumes, **when** the music is set to 50 and the
   cries to 0, **then** the `Music` bus is at half, `Cries` is muted, and

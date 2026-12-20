@@ -365,7 +365,7 @@ Switch asks the player to switch when a trainer's Pokémon is knocked out
 
 Tests: `tests/options/options_test.gd::test_the_battle_style_switch_first_and_at_first_asks_to_switch_set_does_not`
 
-### MNU-092 The menu style picks the pause menu among the config's, the first at first
+### MNU-093 The menu style picks the pause menu among the config's, the first at first
 
 The `options` config's `menu_styles` lists the menus a player picks from,
 each `{"name", "scene"}`; with two or more, the option `menu_style` is
@@ -406,7 +406,7 @@ See [Save](save.md#autosave).
 
 Tests: `tests/options/options_test.gd::test_a_value_shows_its_text_else_its_format_else_itself`
 
-### MNU-026 In a Studio project, the options follow Studio's order, three volumes for its one, the language last, and its three speeds
+### MNU-026 In a Studio project, the options follow Studio's order, three volumes for its one, the language and the controls last, and its three speeds
 
 Its screen scale is not shown; a language its order names stays where it
 is named. Its speeds are 1, 2, 3 at 60 letters a second, the third at
@@ -415,8 +415,8 @@ first. The map importer writes them into the
 
 - **Given** Studio's order message speed, volume, battle style, screen
   scale, **when** the project is read, **then** message speed, the three
-  volumes, battle style, language; the speeds 1, 2, 3, the third first; 60
-  letters a second.
+  volumes, battle style, language, controls; the speeds 1, 2, 3, the third
+  first; 60 letters a second.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
 `tests/studio/layer_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`,
@@ -425,6 +425,22 @@ Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
 Why: the reference has one volume and a screen scale row; the engine keeps
 the three volumes apart, and its window is resized by hand. Chosen by
 Ludovic, 2026-12-07.
+
+### MNU-092 An entry opens its screen: the controls, last of the default order
+
+An option may open a screen in place of values (`opens`): it shows with
+no value, left and right do nothing, confirm opens the screen over the
+options. What the options file keeps beside the options (`stored()`,
+`store()`) is written with them.
+
+- **Given** the controls entry, **when** the options open, **then** its
+  row is "Controls" with no value; right changes nothing, quietly; confirm
+  opens the controls screen, and closed, the options are back on top.
+- **Given** a value stored beside the options, **when** written and read
+  again, **then** it is there; stored as nothing, it is gone.
+
+Tests: `tests/options/options_screen_test.gd::test_an_entry_opens_its_screen_and_shows_no_value`,
+`tests/options/options_screen_test.gd::test_what_is_stored_beside_the_options_is_written_and_read_again`
 
 ## The options screen
 
