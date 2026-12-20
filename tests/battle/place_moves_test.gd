@@ -10,6 +10,7 @@ const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const HealBlock := preload("res://addons/wildgrass/battle/effects/heal_block.gd")
 const SecretPower := preload("res://addons/wildgrass/battle/procedures/secret_power.gd")
+const BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
 
 var _world: World
 
@@ -134,14 +135,14 @@ func test_the_place_is_the_terrain_s_then_the_setup_s_then_regular_ground() -> v
 
 func test_the_place_under_the_player_is_its_tile_s_else_none() -> void:
 	_world.map({Vector2i(1, 1): T.GRASS, Vector2i(2, 1): T.POND, Vector2i(3, 1): T.GROUND})
-	assert_str(String(_world.battles._map_place())).is_empty()
+	assert_str(String(BattleScenery.map_place(_world.battles))).is_empty()
 	var player := _world.walker(Vector2i(1, 1))
 	_world.maps.traveller = player
-	assert_str(String(_world.battles._map_place())).is_equal("grass")
+	assert_str(String(BattleScenery.map_place(_world.battles))).is_equal("grass")
 	player.place_at(Vector2i(2, 1))
-	assert_str(String(_world.battles._map_place())).is_equal("shallow_water")
+	assert_str(String(BattleScenery.map_place(_world.battles))).is_equal("shallow_water")
 	player.place_at(Vector2i(3, 1))
-	assert_str(String(_world.battles._map_place())).is_empty()
+	assert_str(String(BattleScenery.map_place(_world.battles))).is_empty()
 	assert_str(String(_world.encounters.place_at(Vector2i(2, 1)))).is_equal("shallow_water")
 
 
