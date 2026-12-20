@@ -250,9 +250,10 @@ func test_a_screen_cell_turns_through_its_point_for_a_foe() -> void:
 	var focus := WgBattleAnimation.Focus.SCREEN
 	var point := _Player._point(null, animation, focus, Vector2(10, 4), {}, false)
 	assert_object(point).is_equal(Vector2(170, 140))
-	# As the reference's: (160, 36) less its offset, through (160, 86).
+	# Through (160, 110), the reference's turn (220 - y) of its point: on
+	# the player's picture as on the foe's, not 48 pixels over it.
 	point = _Player._point(null, animation, focus, Vector2(10, 4), {}, true)
-	assert_object(point).is_equal(Vector2(150, 32))
+	assert_object(point).is_equal(Vector2(150, 80))
 
 
 ## A full form of `frames`, `more` its other fields, saved as `file`.

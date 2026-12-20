@@ -59,8 +59,9 @@ How it plays:
 - The position puts it above the picture (y − h/8), on it, below it
   (y + h/8), or on the screen at (160, 136).
 - When a foe's Pokémon plays it, the animation is reversed: each offset
-  is turned through the picture (through the screen's (160, 86) for a
-  screen animation: (160, 36) less its offset). Its name can change that:
+  is turned through the picture (through the screen's (160, 110) for a
+  screen animation: the reference's (160, 36) less its offset put it 48
+  pixels over the player's picture, a fault not kept). Its name can change that:
   - `R…/` turns the cells too (angle + 180);
   - `M…/` mirrors them;
   - `N…/` never reverses.
@@ -200,7 +201,7 @@ among them) puts it at a point of the screen: the import keeps the reference's
 offsets, and the engine reads them (pull request 3).
 The engine gained `WgBattleAnimation.columns` (the reference's sheets
 have 5 cells across whatever their width), the screen's turning point
-(160, 86), and a part played on several targets draws its screen cells
+(160, 110), and a part played on several targets draws its screen cells
 and plays its sounds and screen flashes once. The Sample's judge
 `animations` compares every row and file with the reference's data.
 
