@@ -169,7 +169,7 @@ func test_a_move_on_several_reaches_those_next_to_its_user_or_all() -> void:
 	assert_array(_reached(battle, blast, 0)).contains_exactly(["flamon", "aquamon", "icemon"])
 	var quake := _world.moves.find(&"quake")
 	assert_array(_reached(battle, quake, 0)).contains_exactly(
-		["flamon", "aquamon", "icemon", "leafmon", "birdmon"]
+		["flamon", "aquamon", "icemon", "leafmon", "birdmon", "plainmon"]
 	)
 	var heal_bell := _world.moves.find(&"heal_bell")
 	assert_array(_reached(battle, heal_bell, 2)).contains_exactly(

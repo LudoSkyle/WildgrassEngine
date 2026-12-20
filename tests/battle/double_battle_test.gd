@@ -19,6 +19,7 @@ func before_test() -> void:
 	_move(&"swarm", &"random_foe")
 	_move(&"cheer", &"adjacent_ally", WgMove.Category.STATUS)
 	_move(&"guard", &"user_or_adjacent_ally", WgMove.Category.STATUS)
+	_move(&"song", &"all_pokemon", WgMove.Category.STATUS)
 
 
 func after_test() -> void:
@@ -301,6 +302,9 @@ func test_each_kind_reaches_its_targets() -> void:
 	assert_array(reached.call(&"guard")).is_equal(["plainmon"])
 	assert_array(reached.call(&"pound", 0, 1)).is_equal(["leafmon"])
 	assert_array(reached.call(&"pound", 1, 1)).is_equal(["aquamon"])
+	# Every Pokémon: the foes, the ally, then the user, as the reference's.
+	assert_array(reached.call(&"song")).is_equal(["flamon", "aquamon", "leafmon", "plainmon"])
+	assert_array(reached.call(&"aim")).is_equal(["flamon"])
 
 
 func test_a_random_foe_is_drawn_between_the_two() -> void:
