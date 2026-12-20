@@ -1291,11 +1291,14 @@ with no move, leaves it.
   the illusion again.
 - **Given** its ability changed to Simple, **then** Simple's banner, its
   own look and the words; with no illusion, no words.
+- **Given** an ability given by a move (Entrainment) or swapped (Skill
+  Swap), **then** the words come after the move's.
 
 Tests: `tests/battle/illusion_test.gd::test_a_foe_s_move_breaks_the_illusion`,
 `tests/battle/illusion_test.gd::test_the_illusion_holds_against_its_own_move_or_no_move`,
 `tests/battle/illusion_test.gd::test_leaving_the_field_drops_it_unsaid_and_coming_back_takes_it_again`,
-`tests/battle/illusion_test.gd::test_an_ability_change_breaks_the_illusion`
+`tests/battle/illusion_test.gd::test_an_ability_change_breaks_the_illusion`,
+`tests/battle/illusion_test.gd::test_an_ability_given_or_swapped_by_a_move_breaks_the_illusion`
 
 ### ABL-136 Transform on a disguised Pokémon copies the illusion's look and the holder's types and stats
 
