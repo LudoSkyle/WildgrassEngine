@@ -72,6 +72,8 @@ A double in code: `setup.double = true`, two foes or more in the setup's foe sid
 
 A triple in code: `setup.triple = true`. A move on one, or on all, next to its user reaches the places one apart from its own: the middle reaches all three, an end not the far end; `choosable_targets()` lists those. Beside an ally, or against two trainers, the places are dealt to each one's Pokémon in turn (the player's at the ends, the ally's in the middle). A Pokémon at an end may shift to the middle as its action, before any move, `WgBattleChoice.shift()` (`can_shift(battler)` says if it may); once one is left on each side, two places apart, both shift to the middle at the turn's end. A `swap` event tells the screen two changed places. On the battle screen, the six places stand as the reference's (`triple_anchors`, `triple_bars`, `triple_banners`), the targets three a row, and the `description_action` key (X) shifts the one choosing instead of showing the last item.
 
+A rotation battle in code: `setup.rotation = true`. One of each side fights at the front (`places()` 1); the next two stand at its back, out but off the field (`WgBattler.ring`, `left` or `right`; `in_ball()` false), and `ring(side)` gives the three, `[front, left, right]`, null where none stands. A move choice may rotate first: `var choice := WgBattleChoice.use(0)` then `choice.rotate = &"left"` brings the one at the left in, which uses its move 0; `can_rotate(battler, way)` says if it may. The rotation goes with the switches, before any move; it keeps the stages, the status and the effects, and at the back nothing counts down. The three turn as a wheel (the left one in: left, right, front), "{trainer}'s Pokémon rotated to the right!" (`wg.battle.rotate.right`, `wg.battle.rotate.left`), and a `rotate` event tells the screen. A switch takes one in its ball, never one at the back; a fainted front is replaced from the bench, else the one at the back on the left rotates in at the turn's end.
+
 A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bags.assign([trainer.bag.duplicate()])` gives its AI its items (see [Add a trainer](Add-a-trainer)). Two trainers: both in `trainers`, a bag each in `trainer_bags`, the foe's side holding the first's Pokémon then the second's, and `setup.trainer_indexes[1]` saying whose each one is (`[0, 0, 1]`), before `create()`; with `double` on, each sends its own to its place.
 
 ## `WgBattleSetup`
@@ -99,6 +101,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `foe_without_ball` | the foe's first Pokémon sent out glides in without a ball; the screen clears it once it came | the `battle` config's `no_ball_flag` in `play()`; else `false` |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
 | `triple` | three against three: the first three able of each side come out; `double` then unread | `false` |
+| `rotation` | a rotation battle: one of each side at the front, its next two at its back (above); `double` and `triple` then false | `false` |
 | `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
 | `battle_script` | the battle's own script (`WgBattleScript`, below) | none |
 
@@ -115,7 +118,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `WgBattleChoice.use_item(id, index, move_index)` | an item from the bag on the party's Pokémon `index` (-1: none, a ball), a move's PP `move_index` |
 | `WgBattleChoice.force(move, side, position)` | a move an effect forces, no PP spent |
 
-Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`, `mega` (with a move: Mega Evolve first; left out if it may not). A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
+Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`, `mega` (with a move: Mega Evolve first; left out if it may not, or with a rotation), `rotate` (in a rotation battle, `left` or `right`: the one at the back that way comes in first and uses the move; refused if it may not). A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
 
 ## `WgBattle`
 
@@ -135,6 +138,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
 | `usable_moves(battler)` | the moves it may choose |
 | `can_shift(battler)` | it may shift to a triple's middle this turn: at an end, nothing holding it in |
+| `can_rotate(battler, way)`, `ring(side)` | in a rotation battle, the front may bring the one at its back on the `way` side in; a side's three, `[front, left, right]` |
 | `can_mega_evolve(battler)`, `mega_used` | it may Mega Evolve this turn; the trainers who did (`player`, `ally`, `foe0`…) |
 | `turn`, `prize`, `flee_tries`, `sides`, `leveled`, `caught`, `caught_ball` | its state: the turn, money won, run tries, battlers, Pokémon that levelled, the foe caught and its ball |
 | `weather`, `terrain`, `side_effects`, `field_effects` | effects on the field |
