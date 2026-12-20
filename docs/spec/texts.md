@@ -1060,6 +1060,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.shadow_tag` | {pokemon}'s {ability} prevents switching! (Shadow Tag, its holder named) | `100019:881` |
 | `wg.battle.illusion_off` | {pokemon}'s illusion wore off! (Illusion) | `100019:478` |
 | `wg.battle.loafing` | {pokemon} is loafing around! (Truant) | `100019:445` |
+| `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
+| `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
+| `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |

@@ -268,6 +268,11 @@ func test_conversion_2_reads_the_target_that_moved_last() -> void:
 	targets.assign([own, foe])
 	procedure.deal_effect(battle, foe, _world.moves.find(&"conversion_2"), targets)
 	assert_bool(foe.types[0] in [&"ghost", &"rock"]).is_true()
+	own.remember(_world.moves.find(&"thunder_shock"), 3, true)
+	foe.remember(_world.moves.find(&"struggle"), 4, true)
+	targets.assign([foe, own])
+	procedure.deal_effect(battle, foe, _world.moves.find(&"conversion_2"), targets)
+	assert_bool(foe.types[0] in [&"electric", &"ground"]).is_true()
 
 
 func test_conversion_2_fails_on_a_move_it_cannot_read() -> void:

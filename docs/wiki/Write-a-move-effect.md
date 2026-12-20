@@ -234,6 +234,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `conversion` | its user takes its first move's type |
 | `conversion2` | its user takes a type resisting its target's last move |
 | `reflect_type` | its user takes its target's types |
+| `entrainment` | its target takes its user's ability till it leaves |
+| `simple_beam`, `worry_seed` | its target's ability becomes Simple, Insomnia |
+| `role_play` | its user takes its target's ability |
+| `skill_swap` | its user and its target swap abilities |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

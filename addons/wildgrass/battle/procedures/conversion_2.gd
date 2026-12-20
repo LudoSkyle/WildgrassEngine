@@ -2,7 +2,11 @@
 ## a type drawn among those resisting the type of the move its target used
 ## last (an immunity counts), a type added after its own kept (`retype()`
 ## of `battle_field.gd`). "But it failed!" when no target used a move but
-## `EXCLUDED` or a typeless one.
+## `EXCLUDED` or a typeless one; such a target is never read.
+##
+## Why: Better than the reference: of its targets, the one that moved last
+## with a move it can read, as its test before; the reference reads the one
+## that moved last, Struggle or not.
 extends WgMoveProcedure
 
 ## The moves whose type it never reads.
@@ -22,11 +26,11 @@ func deal_effect(
 	var last: WgBattler = null
 	for target in targets:
 		if (
-			not target.last_used().is_empty()
+			_read(target) != null
 			and (last == null or target.last_used()["turn"] > last.last_used()["turn"])
 		):
 			last = target
-	var type := (last.last_used()["move"] as WgMove).type if last != null else &""
+	var type := _read(last).type if last != null else &""
 	var resisting: Array[StringName] = []
 	if battle.types != null:
 		for id in battle.types.ids():
