@@ -1036,3 +1036,12 @@ Tests: `tests/title/title_test.gd::test_a_list_going_back_to_the_title_ends_ther
 
 Why: the reference's command stops its interpreter, and the map's scene
 then goes to the title.
+
+### EVT-145 A call wanted runs as a common event once the screens are shut, holding the player until it ends
+
+`commons.start_call()`: the work of a move used from the party screen.
+
+- **Given** a call wanted that waits, **when** the events advance,
+  **then** it starts and the main list runs; once it ends, the list ends.
+
+Tests: `tests/party/field_moves_test.gd::test_a_use_on_the_map_runs_once_the_screens_are_shut_holding_the_player`

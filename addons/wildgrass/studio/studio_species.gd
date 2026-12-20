@@ -10,6 +10,11 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioMainGames := preload("res://addons/wildgrass/studio/studio_main_games.gd")
 
+## The map uses Studio's data gives a move by mistake (feature 42), read as
+## none: Secret Power's 30, Rock Climb's common event ("Rock climb (check)"),
+## which the reference runs from the party screen. A project giving its own
+## number keeps it.
+const WRONG_MAP_USES := {"secret_power": 30}
 const SPECIES := "Studio/pokemon/"
 const TYPES := "Studio/types/"
 const DEXES := "Studio/dex/"
@@ -264,6 +269,8 @@ func read_move(id: StringName) -> WgMove:
 			}
 		)
 	move.map_use = int(data.get("mapUse", 0))
+	if WRONG_MAP_USES.get(String(id), -1) == move.map_use:
+		move.map_use = 0
 	move.contest_condition = StringName(str(data.get("condition", "")))
 	move.appeal = int(data.get("appeal", 0))
 	move.jam = int(data.get("jam", 0))

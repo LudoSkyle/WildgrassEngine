@@ -214,6 +214,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.summary.title": "100074:53",
 	"wg.summary.no_title": "100074:54",
 	"wg.party.choose": "100023:17",
+	"wg.field_moves.nothing_here": "100039:7",
+	"wg.field_moves.scent_faded": "100039:8",
 	"wg.party.key_info": "9000:14",
 	"wg.party.key_move": "9000:15",
 	"wg.party.key_move_item": "9000:16",
