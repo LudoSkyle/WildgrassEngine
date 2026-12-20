@@ -20,6 +20,7 @@ class_name WgControlsScreen
 extends WgScreen
 
 const KEY_CELLS := WgControlsService.KEY_CELLS
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const PAD_CELL := WgControlsService.PAD_CELL
 
 @export_group("Nodes")
@@ -127,6 +128,58 @@ func move_to(at_row: int, at_cell: int) -> void:
 	_show_cursor()
 
 
+## The pointer over cell `at_cell` of row `at` (-1: the row, its cell
+## kept): the cursor there, with the cursor's sound; nothing if it is there
+## already, or while a key is awaited or a question asked.
+func point_at(at: int, at_cell: int) -> void:
+	var to_cell := _cell_for(at, at_cell)
+	if (at == row and to_cell == cell) or not _pointable(at, to_cell):
+		return
+	move_to(at, to_cell)
+	_play(&"cursor")
+
+
+## A click on cell `at_cell` of row `at`: the cursor there, confirmed as the
+## confirm key, waiting for a key; on a row's name (-1), the row only, but
+## Reset asked.
+func click_on(at: int, at_cell: int) -> void:
+	if at_cell < 0 and not (reset_row and at == rows.size()):
+		point_at(at, at_cell)
+		return
+	var to_cell := _cell_for(at, at_cell)
+	if not _pointable(at, to_cell):
+		return
+	move_to(at, to_cell)
+	_play(&"confirm")
+	_confirm()
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The cell the pointer puts the cursor on: `at_cell`, but the one it is on
+## over a row's name (-1) and on Reset, which has none.
+func _cell_for(at: int, at_cell: int) -> int:
+	return cell if at_cell < 0 or at >= rows.size() else at_cell
+
+
+func _pointable(at: int, at_cell: int) -> bool:
+	return (
+		not _busy
+		and not waiting
+		and not is_closed()
+		and at >= 0
+		and at < _row_count()
+		and at_cell <= PAD_CELL
+	)
+
+
+func _play(role: StringName) -> void:
+	if services.audio != null:
+		services.audio.play(role)
+
+
 ## The name of row `at`, in words; Reset's past the rows.
 func name_of(at: int) -> String:
 	return texts.label(str(rows[at]["name"]) if at < rows.size() else reset_text)
@@ -153,6 +206,12 @@ func _build() -> void:
 	for column in range(1, PAD_CELL + 2):
 		tree.set_column_expand(column, false)
 		tree.set_column_custom_minimum_width(column, cell_width)
+	# Column 0 is the row's name: the row, its cell kept.
+	_Pointer.listen_cells(
+		tree,
+		func(at: int, column: int) -> void: point_at(at, column - 1),
+		func(at: int, column: int) -> void: click_on(at, column - 1)
+	)
 
 
 ## Draws every row and Reset: the engine's fills its `Tree`.
@@ -218,8 +277,13 @@ func _confirm() -> void:
 
 
 ## A key while one is awaited: Escape asks on a key cell and cancels on the
-## pad cell; the input a cell takes goes there, unless the look refuses it.
+## pad cell, as the pointer's right button does on every cell; the input a
+## cell takes goes there, unless the look refuses it.
 func _capture(event: InputEvent) -> void:
+	# The pointer's right button, cancel as an action: no key is awaited.
+	if event is InputEventAction and dialogue.is_action(event, "cancel"):
+		_stop_waiting()
+		return
 	var key := event as InputEventKey
 	var escape := (
 		key != null and key.pressed and not key.echo and WgControlsService._code(key) == KEY_ESCAPE

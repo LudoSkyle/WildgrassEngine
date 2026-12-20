@@ -940,8 +940,8 @@ sound, clicks waiting while it slides. Only the slice of the cards beside
 the middle one shows on the screen. On the save screen, a game written
 only in its own file buzzes at a click on another, and the cards do
 nothing while it asks. The wheel slides the row; the right button
-cancels. The owner may choose otherwise (hover sliding the row, or a
-click on a card beside choosing it): `pointer_act()` alone changes.
+cancels. The owner chose this (20/12) over hover sliding the row or a
+click on a card beside choosing it.
 
 - **Given** two games, **when** the pointer moves over the right card,
   **then** nothing; a click two along slides two cards; on the left

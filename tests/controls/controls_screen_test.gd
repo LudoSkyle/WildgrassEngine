@@ -5,12 +5,21 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Controls := preload("res://tests/controls/controls_test.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 const ACTIONS: Array[String] = ["test_go", "test_back"]
 ## A row shown only by the test that makes its action.
 const MORE := "test_more"
 
 var _world: World
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
 
 
 func before_test() -> void:
@@ -268,3 +277,83 @@ func test_reset_asks_then_puts_back_every_default() -> void:
 	_answer()
 	await get_tree().process_frame
 	assert_array(_rows(screen)[1]).is_equal(["Back", "X", "Backspace", "", "", ""])
+
+
+## The middle of row `at`'s column `column` in the engine's list.
+func _cell_point(screen: WgControlsScreen, at: int, column: int) -> Vector2:
+	var tree := screen.get_node("Box/List") as Tree
+	return tree.get_item_area_rect(tree.get_root().get_child(at), column).get_center()
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+func test_the_pointer_puts_the_cursor_on_a_cell_a_click_waits_for_a_key() -> void:
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	var screen := _open()
+	await get_tree().process_frame
+	var tree := screen.get_node("Box/List") as Tree
+	Mouse.move_onto(tree, _cell_point(screen, 1, 3))
+	Mouse.move_onto(tree, _cell_point(screen, 1, 3))
+	assert_array([screen.row, screen.cell, sounds.played]).is_equal([1, 2, [&"cursor"]])
+	# Over a row's name, the row, its cell kept; a click there, the same.
+	Mouse.move_onto(tree, _cell_point(screen, 0, 0))
+	assert_array([screen.row, screen.cell]).is_equal([0, 2])
+	Mouse.press_on(tree, _cell_point(screen, 1, 0))
+	assert_array([screen.row, screen.cell, screen.waiting]).is_equal([1, 2, false])
+	Mouse.press_on(tree, _cell_point(screen, 1, 0))
+	assert_int(sounds.played.size()).is_equal(3)
+	# Past the rows or the cells, nothing.
+	screen.point_at(3, 0)
+	screen.point_at(-1, 0)
+	screen.point_at(0, 5)
+	screen.click_on(0, 5)
+	assert_array([screen.row, screen.cell, screen.waiting]).is_equal([1, 2, false])
+	# A click on a cell waits for a key there; meanwhile the pointer moves
+	# nothing, and the right button stops waiting.
+	sounds.played.clear()
+	Mouse.press_on(tree, _cell_point(screen, 0, 1))
+	assert_array([screen.row, screen.cell, screen.waiting, sounds.played]).is_equal(
+		[0, 0, true, [&"confirm"]]
+	)
+	assert_str(_description(screen)).is_equal("Press a key")
+	screen.point_at(1, 3)
+	screen.click_on(1, 3)
+	assert_array([screen.row, screen.cell]).is_equal([0, 0])
+	assert_bool(_button(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_bool(screen.waiting).is_false()
+	assert_array(_rows(screen)[0]).is_equal(["Go", "Enter", "", "", "", "A"])
+	# The wheel goes through the rows.
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(screen.row).is_equal(1)
+	_button(MOUSE_BUTTON_WHEEL_UP)
+	assert_int(screen.row).is_equal(0)
+
+
+func test_a_click_on_reset_asks_it_meanwhile_the_pointer_moves_nothing() -> void:
+	var screen := _open()
+	await get_tree().process_frame
+	var tree := screen.get_node("Box/List") as Tree
+	# Over Reset's cells, the cell kept: it has none.
+	Mouse.move_onto(tree, _cell_point(screen, 2, 4))
+	assert_array([screen.on_reset(), screen.cell]).is_equal([true, 0])
+	Mouse.press_on(tree, _cell_point(screen, 2, 0))
+	_write()
+	assert_str(_world.dialogue.box.shown_text()).is_equal("Put back the default controls?")
+	screen.point_at(0, 1)
+	assert_bool(screen.on_reset()).is_true()
+	_answer("ui_cancel")
+	await get_tree().process_frame
+	# The right button closes; closed, the pointer does nothing.
+	assert_bool(_button(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_bool(screen.is_closed()).is_true()
+	screen.point_at(0, 1)
+	assert_bool(screen.on_reset()).is_true()

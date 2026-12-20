@@ -104,6 +104,7 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 The options' last entry, *Controls*, opens the `controls` screen (`WgControlsScreen`): the player changes the keys and the buttons. A row per action of the `controls` config, its name, four key cells and one pad cell; *Reset* last.
 
 - **Moving.** Up and down change row, round the list; left and right change cell, stopping at the ends.
+- **With the mouse.** The cell under the pointer takes the cursor; a click on it waits for a key there. The right button stops waiting, else closes; the wheel goes through the rows.
 - **Changing a cell.** Confirm, then a key (a pad button or a trigger on the pad cell): it goes there, in the Input Map at once. The keys fill the cells from the first. *Escape* on a key cell asks whether to cancel or to take it; on the pad cell it cancels. With no joypad plugged in, the pad cell says so.
 - **A key other rows have** asks "This key is already assigned to '…'. Use it anyway?", naming them all: *Yes* takes it from each. A key that would leave a `needed` action with nothing is refused: "… needs at least one key."
 - **Kept.** As the screen closes, in `user://options.json` under `controls`: only the actions changed, their cells. One set for every save slot. Read again as the game starts, after the Input Map, the engine's joypad and Studio's keys.
@@ -162,11 +163,12 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 
 ## Mouse
 
-The pause menu, the battle, the bag, the party, the save slots, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
+The pause menu, the battle, the bag, the party, the save slots, the controls, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
+- **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
@@ -199,7 +201,7 @@ func _takes_pointer_keys() -> bool:
 
 A screen whose choices stand in a row turns the wheel sideways: `func _pointer_key(key: String) -> String: return {"up": "left", "down": "right"}.get(key, key)`.
 
-A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's.
+A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's. `_Pointer.listen_cells()` adds the column under the pointer: a row of cells.
 
 ## Studio
 

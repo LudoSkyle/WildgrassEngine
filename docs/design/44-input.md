@@ -379,11 +379,18 @@ pages and, where texts or configs change, a sample branch.
    SAV-072, SSC-195. The engine's cards follow the table. Studio's row
    slides under a still pointer, so hover there does nothing; a click on
    a card beside slides the row to it, on the middle one chooses it
-   (`pointer_act()`, the owner's to confirm). A screen's
+   (`pointer_act()`, the owner's choice of 20/12). A screen's
    `_pointer_key()` turns the wheel into left and right for a row. The
    engine's save screen asks in the message box: its choices take the
    mouse with the message box's.
-9. **The map**: a click on the player opens the menu.
+9. **The map**: a click on the player opens the menu. Done: MNU-096. The
+   player's input (`WgPlayerInput`) reads it in `_unhandled_input()`,
+   through `walking/player_pointer.gd`: the drawing's cell, the menu key's
+   conditions.
+10. **The controls screen's pointer**, both looks: the cell under the
+    pointer, a click waits for a key there, the right button cancels, also
+    a key awaited, the wheel goes through the rows. The engine's `Tree` is
+    read cell by cell (`listen_cells()`). Done: CTL-031, CTL-032.
 
 ## Not here
 
