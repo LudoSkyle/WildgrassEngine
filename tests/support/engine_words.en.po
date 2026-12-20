@@ -828,6 +828,12 @@ msgstr "Choose a Pokémon."
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
 
+msgid "wg.field_moves.nothing_here"
+msgstr "There doesn't seem to be anything here..."
+
+msgid "wg.field_moves.scent_faded"
+msgstr "The sweet scent faded for some reason..."
+
 msgid "wg.bag.used"
 msgstr "{player} used the {item}."
 

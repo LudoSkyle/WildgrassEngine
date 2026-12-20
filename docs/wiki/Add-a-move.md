@@ -27,7 +27,7 @@ The folder is the project setting *wildgrass/paths/moves*.
 2. **Set what it is:** `name` `move.thunderbolt.name`, `type` `electric`, `category` `Special`, `power` `90`, `accuracy` `100`, `pp` `15`.
 3. **Set its added effect.** In `statuses`, add `{"status": "paralysis", "chance": 100}`; set `effect_chance` to `10`. Leave `effect` empty: `basic` deals the damage, then draws the added effect.
 4. **Set its flags.** In `flags`, add `protectable` and `mirrorable` (table below).
-5. **For a move used on the map** (Cut, Flash…), set `map_use` to the number of a common event. The party screen opened from the pause menu then offers the move on a Pokémon that knows it; picked, the screen and the menu close, the Pokémon's index goes into the `party` config's `chosen_value` story value (`party_chosen`), and the common event runs.
+5. **For a move used on the map** (Cut, Flash…), set `map_use` to the number of a common event. The party screen opened from the pause menu then offers the move on a Pokémon that knows it; picked, the screen and the menu close, the Pokémon's index goes into the `party` config's `chosen_value` story value (`party_chosen`), and the common event runs. Milk Drink, Soft-Boiled, Sweet Scent and Defog need none: the engine uses them itself (see [Show the party and summary](Show-the-party-and-summary)).
 6. **Read it** where your game needs it:
 
    ```gdscript
