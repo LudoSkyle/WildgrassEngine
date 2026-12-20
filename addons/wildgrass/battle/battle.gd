@@ -34,6 +34,7 @@ const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
+const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 
@@ -261,8 +262,11 @@ func _send_first(side: int) -> Array[WgBattler]:
 	for position in places():
 		var next := _BattleTrainer.first_able(self, side, position)
 		if next != null:
-			_send_out(next, position)
+			# Placed before any is sent: each sees the others out (Illusion).
+			next.position = position
 			sent.append(next)
+	for next in sent:
+		_send_out(next, next.position)
 	return sent
 
 
@@ -767,12 +771,13 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	battler.last_battle_turn = turn
 	battler.came_out = turn
 	battler.planned_move = null
+	_BattleIllusion.take(self, battler)
 	if (
 		not _BattleTrainer.is_player_s(battler)
 		and procedures != null
 		and procedures.pokedex != null
 	):
-		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
+		procedures.pokedex.see(battler.shown_like().species, battler.shown_form())
 	var event := WgBattleEvent.of(&"send_out", battler)
 	event.values = {"position": position, "hp": battler.hp}
 	events.append(event)

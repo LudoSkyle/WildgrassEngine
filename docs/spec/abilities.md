@@ -1235,6 +1235,82 @@ Why: Better than the reference: it keeps a foe from running away too, as
 the engine's Arena Trap does (RCT-035); the reference only keeps it from
 switching out, so a wild Shadow Tag Pokémon could be fled.
 
+## Illusion
+
+### ABL-133 Illusion shows its holder as the last of its trainer's party standing as it comes out
+
+Its name, gender, picture, cry and ball are that Pokémon's; its types,
+stats and moves stay its own. The look is shown before the words sending
+it out, which name the illusion; the bar shows its name and gender as
+each look was made. Only its own trainer's party counts.
+
+- **Given** an Illusion holder first in a party of three, **when** it is
+  sent out, **then** it shows the third: its name, gender and ball, its
+  look before it is sent out, "Go!" naming it; its types its own.
+- **Given** the same, **when** its trainer's words and its bar are read,
+  **then** the illusion's species, name and gender, still so from the
+  look kept once it wore off.
+- **Given** the last one another trainer's, **then** no illusion.
+
+Tests: `tests/battle/illusion_test.gd::test_illusion_shows_the_last_of_its_party_as_it_comes_out`,
+`tests/battle/illusion_test.gd::test_a_trainer_s_words_and_its_bar_show_the_illusion`,
+`tests/battle/illusion_test.gd::test_illusion_reads_its_own_trainer_s_party_only`
+
+### ABL-134 Illusion takes none when its holder is the last standing or the last is on the field
+
+An egg is passed over. As a battle starts, the Pokémon sent together are
+placed before any is sent, so each sees the others out.
+
+- **Given** an Illusion holder alone, or with its last fainted, or a
+  Pokémon without Illusion, **when** sent out, **then** no illusion.
+- **Given** a double, the holder and the last sent together, **then** no
+  illusion.
+- **Given** an egg last, **then** the one before it.
+
+Tests: `tests/battle/illusion_test.gd::test_illusion_takes_none_when_its_holder_is_the_last_standing`,
+`tests/battle/illusion_test.gd::test_illusion_takes_none_with_its_last_out_beside_it`,
+`tests/battle/illusion_test.gd::test_illusion_passes_over_an_egg`
+
+Why: Better than the reference: the reference gives every Illusion holder
+its illusion as the battle starts and, coming out later with none to
+take, keeps that first one, even a Pokémon fainted since; here it is
+taken afresh each time it comes out.
+
+### ABL-135 Illusion wears off as a move of another hurts its holder, as it leaves, and as its ability changes
+
+Hurt by another's move and standing: its banner, its own look, then
+"{pokemon}'s illusion wore off!" naming it. Leaving the field or fainting:
+its own look, unsaid. Its ability changed: the new ability's banner, its
+own look, then the words, as the reference's. Its own move, or damage
+with no move, leaves it.
+
+- **Given** an Illusion holder, **when** a foe's Tackle hits it, **then**
+  the banner, its own look and the words naming it.
+- **Given** its own move, or no move, **then** the illusion stays.
+- **Given** it is switched out, **then** its own look, no words; sent back,
+  the illusion again.
+- **Given** its ability changed to Simple, **then** Simple's banner, its
+  own look and the words; with no illusion, no words.
+
+Tests: `tests/battle/illusion_test.gd::test_a_foe_s_move_breaks_the_illusion`,
+`tests/battle/illusion_test.gd::test_the_illusion_holds_against_its_own_move_or_no_move`,
+`tests/battle/illusion_test.gd::test_leaving_the_field_drops_it_unsaid_and_coming_back_takes_it_again`,
+`tests/battle/illusion_test.gd::test_an_ability_change_breaks_the_illusion`
+
+### ABL-136 Transform on a disguised Pokémon copies the illusion's look and the holder's types and stats
+
+The copy shows the illusion's species, form and gender; its types, stats
+and moves are the holder's, as the reference's.
+
+- **Given** a foe disguised by Illusion, **when** Transform copies it,
+  **then** the copy shows the illusion, female as it is, with the holder's
+  Normal type and its own name.
+
+Tests: `tests/battle/illusion_test.gd::test_transform_copies_a_disguised_target_s_look_and_its_holder_s_types`
+
+Why: as the reference's; with Poképédia the only readable wiki, no two
+wikis to say a copy takes the holder's own look.
+
 ## Klutz
 
 ### ABL-068 A Pokémon with Klutz holds its item but its effect does not work; suppressed, it works again

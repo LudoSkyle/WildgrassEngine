@@ -180,8 +180,9 @@ static func _listed(names: Array[String], first: String) -> Dictionary:
 
 ## The name of `battler`'s species.
 static func _species(battler: WgBattler) -> String:
-	var species := battler.pokemon.species_data()
-	return species.name if species != null else String(battler.pokemon.species)
+	var shown := battler.shown_like()
+	var species := shown.species_data()
+	return species.name if species != null else String(shown.species)
 
 
 ## The player's side `sent` came as the battle starts beside an ally (step
