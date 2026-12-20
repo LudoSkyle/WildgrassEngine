@@ -107,8 +107,8 @@ four. Its last tree and last index are read, never set. One wiki read
 departs on.
 
 **The Sample** (owner's choice): one tree on the Seaside Route, the real
-clock, Honey sold at the shop. Honey Gather (a Pokémon finds Honey after a
-battle) is battle code: a follow-up for the battle sessions.
+clock, Honey sold at the shop. Honey Gather, a Pokémon finding Honey after
+a battle, is the engine's already (ABL-065, ABL-066).
 
 ## 6. Tile changes kept by the save
 
