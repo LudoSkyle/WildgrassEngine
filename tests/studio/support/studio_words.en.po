@@ -201,3 +201,30 @@ msgstr "It seems the rock could be mined. Try mining into it?"
 
 msgid "wg.mining.rock"
 msgstr "It seems the rock could be mined."
+
+msgid "wg.controls.column_key"
+msgstr "Key"
+
+msgid "wg.controls.column_description"
+msgstr "Description"
+
+msgid "wg.controls.column_binding"
+msgstr "Binding"
+
+msgid "wg.controls.key_change"
+msgstr ": Chg. key"
+
+msgid "wg.controls.key_select"
+msgstr ": Sel. key"
+
+msgid "wg.controls.key_reset"
+msgstr ": Reset"
+
+msgid "wg.controls.key_quit"
+msgstr ": Quit"
+
+msgid "wg.controls.key_cancel"
+msgstr ": cancel"
+
+msgid "wg.controls.invalid"
+msgstr "Invalid key"

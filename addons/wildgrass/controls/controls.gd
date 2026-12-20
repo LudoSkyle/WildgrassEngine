@@ -158,16 +158,19 @@ func set_cell(action: String, at: int, event: InputEvent) -> void:
 	changed.emit(action)
 
 
-## The row's action that has `event` in a cell, `except` left out; "" if
-## none.
-func owner_of(event: InputEvent, except := "") -> String:
+## The rows' actions that have `event` in a cell, `except` left out, in the
+## rows' order: a key can be several actions' (Studio's X key opens the
+## map's menu too).
+func owners_of(event: InputEvent, except := "") -> Array[String]:
+	var found: Array[String] = []
 	for action in actions():
 		if action == except:
 			continue
 		for at in KEY_CELLS + 1:
 			if same(cell(action, at), event):
-				return action
-	return ""
+				found.append(action)
+				break
+	return found
 
 
 ## True if `action` must keep an input and `event` is its last one.
@@ -278,9 +281,7 @@ static func name_of(event: InputEvent) -> String:
 	if event is InputEventKey:
 		var key := event as InputEventKey
 		var code := (
-			DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
-			if key.physical_keycode != KEY_NONE
-			else key.keycode
+			_shown_code(key.physical_keycode) if key.physical_keycode != KEY_NONE else key.keycode
 		)
 		return OS.get_keycode_string(code if code != KEY_NONE else key.physical_keycode)
 	if event is InputEventJoypadButton:
@@ -291,6 +292,14 @@ static func name_of(event: InputEvent) -> String:
 		var names: Array = AXIS_NAMES.get(motion.axis, [str(motion.axis), str(motion.axis)])
 		return str(names[1 if motion.axis_value > 0.0 else 0])
 	return ""
+
+
+## The key the player's keyboard shows at `place`; `place` itself without
+## a keyboard's layout (headless).
+static func _shown_code(place: Key) -> Key:
+	if DisplayServer.get_name() == "headless":
+		return place
+	return DisplayServer.keyboard_get_keycode_from_physical(place)
 
 
 static func _code(key: InputEventKey) -> Key:
