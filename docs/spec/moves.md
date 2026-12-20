@@ -2509,10 +2509,10 @@ its user flees, either side's, "{pokemon} fled from battle!", the battle
 over (`fled`, `foe_fled`), whatever the number of wild Pokémon. In a
 trainer's, its user leaves as U-turn's: the player chooses who comes, a
 trainer's draws one; with no one to come, it stays. Nothing happens,
-unsaid, when the battle can't be fled (`WgBattleSetup.can_flee`) or its
-user is held (Wrap, Mean Look; a Ghost never, a Shed Shell frees a
-switch: `held()`); its own roots (Ingrain) don't hold it, and a Smoke
-Ball lets it go all the same.
+unsaid, when a wild battle can't be fled (`WgBattleSetup.can_flee`; a
+trainer's, never fled, all the same) or its user is held (Wrap, Mean
+Look; a Ghost never, a Shed Shell frees a switch: `held()`); its own
+roots (Ingrain) don't hold it, and a Smoke Ball lets it go all the same.
 
 Kept as the reference: priority 0 (the main games: -6 since Gen 8);
 nothing said when it can't go.
@@ -2521,8 +2521,8 @@ nothing said when it can't go.
   from battle!", the battle over; the wild one's, `foe_fled`.
 - **Given** a user held by Mean Look, **then** nothing; with a Smoke Ball,
   as a Ghost or rooted, it flees.
-- **Given** a trainer's battle, **when** Teleport, **then** the player
-  chooses who comes; a trainer's draws; with no one to come or held, it
+- **Given** a trainer's battle, never fled, **when** Teleport, **then**
+  the player chooses who comes; a trainer's draws; with no one to come or held, it
   stays; held with a Shed Shell, it leaves.
 
 Tests: `tests/battle/leaving_and_beating_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
