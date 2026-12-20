@@ -802,6 +802,14 @@ Visible choices:
 - Queenly Majesty and Dazzling guard the holder only in the reference; its
   partner too in the main games.
 
+Batch 32 is built (ABL-128 to ABL-131): Friend Guard guards its holder
+too and Queenly Majesty only its holder, as the reference, with only
+Poképédia to read. Battery strengthens only its allies' special moves:
+the reference's test to leave its holder out never holds, a slip. Flower
+Veil shows its holder's banner (the reference shows the guarded one's
+own ability) and, as the reference, keeps a Grass ally's own move's drop
+too.
+
 ### Batch 33: Aerilate, Galvanize, Pixilate, Refrigerate, Normalize
 
 A Normal move's type turned (all moves to Normal for Normalize), its power
@@ -827,6 +835,14 @@ Speed ×2 in hail or on Electric Terrain, ×1.5 with a status.
 
 Visible choices: none beyond the reference.
 
+Batch 34 is built (ABL-086 to ABL-089), as the reference throughout
+(Poképédia agrees; Bulbapedia and the fandom unreachable). A terrain's
+start is `start()` of `effects/terrain.gd` (with `appliable()`), which the
+terrain moves and `abilities/surge.gd` share: its turns, the one on ending
+with its words, its own words. Slush Rush is a row of
+`weather_speed.gd`; Surge Surfer and Quick Feet are rows of
+`stat_boost.gd`.
+
 ### Batch 35: Reckless, Pure Power, Fur Coat, Flare Boost, Mega Launcher, Filter, Solid Rock, Prism Armor, Neuroforce, Fluffy, Shadow Shield
 
 Rows in the factor scripts (`power_factor.gd`, `stat_boost.gd`,
@@ -838,6 +854,13 @@ Visible choices:
 - Fluffy on a contact Fire move: ×0.5 only in the reference; ×1 in the
   main games.
 - Reckless boosts Struggle in the reference.
+
+Batch 35 is built (ABL-093 to ABL-101), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+no visible choice departs. Reckless, Shadow Shield and Fluffy are rows of
+`power_factor.gd`; Pure Power, Fur Coat and Flare Boost of
+`stat_boost.gd`; Mega Launcher, Neuroforce, Filter, Solid Rock and Prism
+Armor of `damage_factor.gd`.
 
 ### Batch 36: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Motor Drive, Lightning Rod, Cute Charm, Magnet Pull
 
@@ -881,6 +904,17 @@ Visible choices:
   games since Gen 7.
 - Truant toggles on attempts in the reference; on turns in the main games.
 
+Stall, Analytic, Triage, Truant and Skill Link are built (ABL-137 to
+ABL-141), as the reference's. A Stall holder's move goes after the others
+in its priority, Quick Claw still first, two holders by speed. Analytic
+gives ×1.3 power when its holder moves last of the Pokémon standing
+(`attack_order`). Triage gives +3 priority to a move flagged `heal`.
+Truant loafs every other attempt ("{pokemon} is loafing around!",
+19:445), started afresh on a switch: the main games count turns, but with
+Poképédia the only readable wiki, the reference stays. Skill Link gives a
+multi-hit move the most of `multi_hit_counts`; Double Kick keeps two.
+Parental Bond, Dancer and Magic Bounce come in their own change.
+
 ### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 
 Statuses kept, cured or read, and answers to a faint by a blow.
@@ -915,6 +949,52 @@ Visible choices:
   enters as Blade in the reference; the main games always enter in
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
+
+Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
+are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
+Skin and Merciless, as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
+the chance.
+
+Batch 41's presence abilities (ABL-118 to ABL-120) are
+`abilities/presence.gd`: Download, Forewarn and Pressure, as the
+reference throughout (Poképédia alone is readable; Bulbapedia and the
+fandom unreachable). Pressure makes any move of a foe cost 1 PP more
+(`pp_cost()`, read where `battle.gd` spends the PP), Download reads one
+foe drawn, and Forewarn weighs a move by its power alone.
+
+Batch 41's form abilities (ABL-121 to ABL-123) are `abilities/disguise.gd`
+and `abilities/stance_change.gd`, as the reference throughout (Poképédia
+alone is readable; Bulbapedia and the fandom unreachable). Disguise keeps
+a blow off through a new hook, `blow_prevention()`, asked in
+`hurt_by_move()` after the doll: the blow is kept in `battle.blows` as
+`kept_off`, so no recoil follows it (`doll_took()`) and its target gets
+nothing more of the move (`proceed()`). Stance Change turns as the move is
+tried; an Aegislash enters in its own form (Studio's form 0, Blade).
+
+Batch 41's item abilities (ABL-124 to ABL-126) are `abilities/harvest.gd`,
+`abilities/symbiosis.gd` and Pickup in `battle_items.gd` (`pick_up()`, as
+a battle is won, its tables in `pickup_items.gd` or the `battle` config's
+`pickup_items`), as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable). Harvest reads the item
+used up (batch 13) and asks the grown berry's own check
+(`harvested()` of `WgItemEffect`), which waits for what the berry is for:
+the reference eats a grown Persim or Leppa Berry at once, a slip.
+Symbiosis reaches allies (batch 31).
+
+Shadow Tag (ABL-132) is `abilities/shadow_tag.gd`: it keeps a foe from
+switching out, as the reference, and from running away too, as Arena Trap
+(RCT-035), through the same `escape_refusal()`; a Ghost and a foe holding
+Shadow Tag get away, as the reference.
+
+Illusion (ABL-133 to ABL-136) is `battle_illusion.gd`, as the reference
+but where noted: `illusion` of `battler.gd` is a look apart from
+Transform's (`shown_like()`: name, gender, picture, cry, ball), so its
+types and stats stay its own. It is taken as its holder is sent out, a
+`form` event before the words, and the bar reads each look's name and
+gender. It wears off as a move of another hurts it (`after_blow()`), as
+it leaves (`revert()`), and as its ability changes (`change_ability()`).
+A Transform copies the illusion's look.
 
 ## Order
 

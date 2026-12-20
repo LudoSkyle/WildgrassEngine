@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 
 ## The abilities that ignore those that can be ignored.
@@ -116,13 +117,14 @@ static func hurt_indirectly(battler: WgBattler) -> bool:
 ## (`on_pre_ability_change`); a new one then comes in as on entering
 ## (`on_switch_event(battler, battler)`: a traced Intimidate scares). Its
 ## Pokémon keeps its own, given back as it leaves the field (`enter()` of
-## `battle_field.gd`).
+## `battle_field.gd`). Its illusion wears off last (`battle_illusion.gd`).
 static func change_ability(battle: WgBattle, battler: WgBattler, ability: StringName) -> void:
 	if battler.ability == ability:
 		return
 	_set_ability(battle, battler, ability)
 	_enter(battle, battler)
 	_BattleField.tell_weather(battle)
+	_BattleIllusion.wore_off(battle, battler)
 
 
 ## True if `receiver` can take the ability of `giver` (design 41, batch
@@ -140,8 +142,8 @@ static func can_change(receiver: WgBattler, giver: WgBattler, move_id := &"") ->
 
 ## `receiver` takes `ability` (design 41, batch 22), as the reference's:
 ## its banner, the new one's, the words `key` with `values`, then it comes
-## in as on entering unless it is its Pokémon's own. Suppressed (Gastro
-## Acid), it stays so.
+## in as on entering unless it is its Pokémon's own; its illusion wears
+## off last. Suppressed (Gastro Acid), it stays so.
 static func give_ability(
 	battle: WgBattle, receiver: WgBattler, ability: StringName, key: String, values: Dictionary
 ) -> void:
@@ -152,12 +154,14 @@ static func give_ability(
 	if receiver.ability != receiver.own_ability:
 		_enter(battle, receiver)
 	_BattleField.tell_weather(battle)
+	_BattleIllusion.wore_off(battle, receiver)
 
 
 ## `user` and `target` swap their abilities (Skill Swap), as the
 ## reference's: both banners, both changed, both new banners, "{pokemon}
 ## swapped Abilities with its target!" (19:508), then each comes in, the
-## user first, unless it has its Pokémon's own back.
+## user first, unless it has its Pokémon's own back; last, their
+## illusions wear off.
 static func swap_abilities(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
 	_banner(battle, user)
 	_banner(battle, target)
@@ -171,6 +175,8 @@ static func swap_abilities(battle: WgBattle, user: WgBattler, target: WgBattler)
 	for battler in both:
 		if battler.ability != battler.own_ability:
 			_enter(battle, battler)
+	for battler in both:
+		_BattleIllusion.wore_off(battle, battler)
 
 
 static func _set_ability(battle: WgBattle, battler: WgBattler, ability: StringName) -> void:

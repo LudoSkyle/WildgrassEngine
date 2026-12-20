@@ -3489,6 +3489,24 @@ msgstr "The wild {pokemon} shuddered!"
 msgid "wg.battle.shuddered.foe"
 msgstr "The opposing {pokemon} shuddered!"
 
+msgid "wg.battle.forewarn"
+msgstr "It was alerted to {pokemon}’s {move}!"
+
+msgid "wg.battle.forewarn.wild"
+msgstr "It was alerted to the wild {pokemon}’s {move}!"
+
+msgid "wg.battle.forewarn.foe"
+msgstr "It was alerted to the opposing {pokemon}’s {move}!"
+
+msgid "wg.battle.pressure"
+msgstr "{pokemon} is exerting its pressure!"
+
+msgid "wg.battle.pressure.wild"
+msgstr "The wild {pokemon} is exerting its pressure!"
+
+msgid "wg.battle.pressure.foe"
+msgstr "The opposing {pokemon} is exerting its pressure!"
+
 msgid "wg.battle.two_abilities"
 msgstr "{pokemon} has two Abilities!"
 
@@ -3539,6 +3557,15 @@ msgstr "The wild {pokemon} surrounded itself with a veil of sweetness!"
 
 msgid "wg.battle.sweet_veil.foe"
 msgstr "The opposing {pokemon} surrounded itself with a veil of sweetness!"
+
+msgid "wg.battle.flower_veil"
+msgstr "{pokemon} surrounded itself with a veil of petals!"
+
+msgid "wg.battle.flower_veil.wild"
+msgstr "The wild {pokemon} surrounded itself with a veil of petals!"
+
+msgid "wg.battle.flower_veil.foe"
+msgstr "The opposing {pokemon} surrounded itself with a veil of petals!"
 
 msgid "wg.battle.accuracy_not_lowered"
 msgstr "{pokemon}'s accuracy was not lowered!"
@@ -3602,6 +3629,33 @@ msgstr "It traced the wild {pokemon}'s {ability}!"
 
 msgid "wg.battle.traced.foe"
 msgstr "It traced the opposing {pokemon}'s {ability}!"
+
+msgid "wg.battle.shadow_tag"
+msgstr "{pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.shadow_tag.wild"
+msgstr "The wild {pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.shadow_tag.foe"
+msgstr "The opposing {pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.illusion_off"
+msgstr "{pokemon}'s illusion wore off!"
+
+msgid "wg.battle.illusion_off.wild"
+msgstr "The wild {pokemon}'s illusion wore off!"
+
+msgid "wg.battle.illusion_off.foe"
+msgstr "The opposing {pokemon}'s illusion wore off!"
+
+msgid "wg.battle.loafing"
+msgstr "{pokemon} is loafing around!"
+
+msgid "wg.battle.loafing.wild"
+msgstr "The wild {pokemon} is loafing around!"
+
+msgid "wg.battle.loafing.foe"
+msgstr "The opposing {pokemon} is loafing around!"
 
 msgid "wg.battle.protean"
 msgstr "{pokemon} transformed into the {type} type!"
@@ -4073,6 +4127,42 @@ msgstr "The wild {pokemon} stopped schooling!"
 
 msgid "wg.battle.schooling.ended.foe"
 msgstr "The opposing {pokemon} stopped schooling!"
+
+msgid "wg.battle.harvested"
+msgstr "{pokemon} harvested one {item}!"
+
+msgid "wg.battle.harvested.wild"
+msgstr "The wild {pokemon} harvested one {item}!"
+
+msgid "wg.battle.harvested.foe"
+msgstr "The opposing {pokemon} harvested one {item}!"
+
+msgid "wg.battle.symbiosis"
+msgstr "{pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.symbiosis.wild"
+msgstr "The wild {pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.symbiosis.foe"
+msgstr "The opposing {pokemon} shared its {item} with {ally}!"
+
+msgid "wg.battle.disguise"
+msgstr "Its disguise served it as a decoy!"
+
+msgid "wg.battle.disguise.busted"
+msgstr "{pokemon}’s disguise was busted!"
+
+msgid "wg.battle.disguise.busted.wild"
+msgstr "The wild {pokemon}’s disguise was busted!"
+
+msgid "wg.battle.disguise.busted.foe"
+msgstr "The opposing {pokemon}’s disguise was busted!"
+
+msgid "wg.battle.stance_change.blade"
+msgstr "Changed to Blade Forme!"
+
+msgid "wg.battle.stance_change.shield"
+msgstr "Changed to Shield Forme!"
 
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"

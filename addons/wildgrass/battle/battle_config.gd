@@ -429,6 +429,9 @@ const _SKY_REACHING: Array[String] = [
 	"electric_terrain": {"status": "paralysis"},
 	"psychic_terrain": {"stat": "speed", "stages": -1},
 }
+## Pickup's finds by place (`grass`, `cave`, `water`, `common`), each
+## eleven rows of ten items, as `pickup_items.gd`'s; empty: those.
+@export var pickup_items: Dictionary[String, Array] = {}
 ## Camouflage's type by the battle's place (`current_place()` of
 ## `WgBattle`), as the reference's; a place not here keeps the move off.
 @export var camouflage_types: Dictionary[String, String] = {

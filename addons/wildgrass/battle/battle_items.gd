@@ -15,6 +15,7 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
+const _PickupItems := preload("res://addons/wildgrass/battle/pickup_items.gd")
 
 ## The refusal of an item that cannot be used on that Pokémon.
 const NO_EFFECT := "wg.bag.no_effect"
@@ -50,6 +51,47 @@ static func gather_honey(battle: WgBattle) -> void:
 		@warning_ignore("integer_division")
 		if battle.random.randi_range(0, 99) < battler.level / 2 and not battler.pokemon.is_egg():
 			battler.kept_item = HONEY
+
+
+## Pickup (design 41, batch 41), as the reference's: as a battle is won,
+## each of the player's Pokémon whose own ability is Pickup, holding
+## nothing after the battle (`kept_item`), draws: below 10 in 100, it
+## keeps an item of its place's table (`pickup_items.gd`, or the `battle`
+## config's `pickup_items`), the row of its level, the column drawn; an
+## egg draws but finds none.
+static func pick_up(battle: WgBattle) -> void:
+	for battler: WgBattler in battle.sides[0]:
+		if (
+			battler.trainer_index != 0
+			or battler.pokemon.ability != &"pickup"
+			or not battler.kept_item.is_empty()
+		):
+			continue
+		if battle.random.randi_range(0, 99) < 10 and not battler.pokemon.is_egg():
+			battler.kept_item = picked_up(battle, battler)
+
+
+## The item `battler` picks up: its place's table, its level's row (a
+## tenth of the highest level each, rounded), a column drawn.
+static func picked_up(battle: WgBattle, battler: WgBattler) -> StringName:
+	var tables: Dictionary = battle.config.pickup_items
+	if tables.is_empty():
+		tables = _PickupItems.TABLES
+	var table: Array = tables.get(_PickupItems.PLACES.get(String(battle.setup.place), "common"), [])
+	if table.is_empty():
+		return &""
+	var highest := 100
+	if battler.pokemon.maker != null:
+		highest = maxi(battler.pokemon.maker.config().max_level, 1)
+	var row := clampi(roundi((battler.level - 1.0) / highest * 10.0), 0, table.size() - 1)
+	var roll := battle.random.randi_range(0, 99)
+	var column := 0
+	while (
+		column < _PickupItems.INDEX_LIMITS.size() - 1 and roll >= _PickupItems.INDEX_LIMITS[column]
+	):
+		column += 1
+	var items: Array = table[row]
+	return StringName(str(items[mini(column, items.size() - 1)]))
 
 
 ## `battler` eats `berry`: its own rule if its effect has one (the healing
