@@ -46,6 +46,7 @@ const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_plac
 const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_pointer.gd")
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 const _ScreenAnimation := preload("res://addons/wildgrass/battle/battle_screen_animation.gd")
+const _ScreenHits := preload("res://addons/wildgrass/battle/battle_screen_hits.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -504,7 +505,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBars.show(self, event.battler)
 				await _hp(event)
 			&"faint":
-				await _faint(event.battler, _last_faint(events, at, event.battler.side))
+				await _faint(event.battler, _ScreenHits.last_faint(events, at, event.battler.side))
 			&"stat":
 				_sound(&"stat_rise" if event.to > event.from else &"stat_fall")
 			&"status":
@@ -607,62 +608,16 @@ func _send_out(event: WgBattleEvent) -> void:
 	await _ScreenIntro.send_out(self, event)
 
 
-## A move's hit sounds by its effectiveness; its target blinks; the gauge
-## goes down 1 HP a frame, in 12 to 60 frames.
+## A move's hit: its sounds, its target blinking, its bar going down
+## (`battle_screen_hits.gd`).
 func _hp(event: WgBattleEvent) -> void:
-	var slot := _shown.find(event.battler)
-	var sprite := _picture(slot if slot >= 0 else event.battler.side)
-	if not event.what.is_empty():
-		_sound(StringName("move_" + event.what))
-		for _blink in BLINKS:
-			sprite.visible = false
-			await _wait(BLINK / 2.0)
-			sprite.visible = true
-			await _wait(BLINK / 2.0)
-	if slot < 0:
-		return
-	var bar := _bar(slot)
-	var frames := clampi(absi(event.from - event.to), HP_FRAMES_MIN, HP_FRAMES_MAX)
-	await _animate(
-		frames * FRAME, func(t: float) -> void: bar.show_hp(roundi(lerpf(event.from, event.to, t)))
-	)
+	await _ScreenHits.hp(self, event)
 
 
-## It cries, sinks and fades (from hidden, out of reach, unseen); its bar
-## goes. The `last` of its side to faint in the events played, the battle
-## won or lost with it: the victory's music, or the defeat's.
+## A Pokémon fainting, the `last` of its side this turn
+## (`battle_screen_hits.gd`).
 func _faint(battler: WgBattler, last := true) -> void:
-	var side := battler.side
-	var slot := _shown.find(battler)
-	var sprite := _picture(slot if slot >= 0 else side)
-	_sound(&"faint")
-	_cry(battler)
-	if last and side == 1 and battle.result == &"won":
-		_ScreenTrainer.victory_music(self)
-	elif last and side == 0 and battle.result == &"lost":
-		_ScreenTrainer.lost_music(self)
-	var from := sprite.position
-	var alpha := sprite.modulate.a
-	await _animate(
-		FAINT,
-		func(t: float) -> void:
-			sprite.position = from + Vector2(0.0, FAINT_SINK * t)
-			sprite.modulate.a = alpha * (1.0 - t)
-	)
-	sprite.visible = false
-	_bar(slot if slot >= 0 else side).shown = false
-	if slot >= 0:
-		_shown[slot] = null
-
-
-## True if no Pokémon of `side` faints in `events` from `at` on: the one
-## fainting before `at` is its side's last of the turn.
-static func _last_faint(events: Array[WgBattleEvent], at: int, side: int) -> bool:
-	for index in range(at, events.size()):
-		var event := events[index]
-		if event.kind == &"faint" and event.battler != null and event.battler.side == side:
-			return false
-	return true
+	await _ScreenHits.faint(self, battler, last)
 
 
 ## The player's bar fills with experience (`battle_screen_growth.gd`).
