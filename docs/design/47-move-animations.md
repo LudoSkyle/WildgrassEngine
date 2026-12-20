@@ -168,93 +168,29 @@ data files of RPG Maker's model that existing engines read. As Studio,
 the engine takes a sheet as it is: dropped in the folder, named in the
 table.
 
-## What the engine does today
+## What the engine does (pull request 1)
 
-- Feature 33's decision 2 left them out: "none at first (the reference's
-  option 'battle animations off' plays a complete battle). Most of the
-  reference's come from RPG Maker's animation files: playing them is a
-  feature of its own." The engine plays the reference's battle as with
-  the option off.
-- The logic writes `WgBattleEvent`s and the screen plays them on its
-  clock: `ticked`, sped up by the fast key, stepped by `advance()` in
-  tests. No event says that a move plays its animation; "used" is only a
-  message.
-- `stat` plays its sound only; `status` updates the bar and starts the
-  looping tint. Neither shows a sheet. A hit blinks the target and its
-  gauge goes down (BTL-055).
-- BTL-092 shows the bars "as the reference's with its move animations
-  off".
+Pull request 1 built the core; the spec states it (BTL-220 to BTL-226,
+and BTL-092 for the bars) and the wiki page "Animate moves in battle"
+shows how to use it:
 
-## What the engine will do
+- `WgBattleAnimation`, a sheet read as one (`from_sheet()`, 192 × 192
+  cells, 20 a second, up to its last cell drawn) or a full form: cells
+  with their four focuses, three anchors, four reverse modes, hue,
+  blending, the −1 and −2 picture cells, and timings;
+- `WgBattleAnimationScene`, the exception, played on the screen's clock;
+- the `battle_animations` config with its `moves` rows (`user`,
+  `target`, `charge`, `sound`);
+- the `animation` event, written by the procedures after the accuracy,
+  again before each later blow, never for a status move with nothing to
+  apply, `charge` on a two-turn move's first turn;
+- the screen's helper `battle_screen_animation.gd` and its player
+  `battle_animation_player.gd`: the files loaded on a thread as the
+  turn's events arrive, kept for the battle, the bars gone meanwhile.
 
-### A sheet, dropped in
+What is left below is for pull requests 2 to 5.
 
-The usual gesture is Studio's. A game maker drops a sheet (PNG) into the
-animations folder (`graphics/animations/`, as the reference's), names it
-in the table, and it plays. Nothing to make in the inspector, no file to
-write by hand.
-
-The engine cuts a sheet by the reference's rule: **cells of 192 × 192,
-read left to right, then down**. It plays them in order at 20 frames a
-second, up to the last cell that is not empty (found once, as the sheet
-is read), each centred on its
-Pokémon: the user's for a `user` entry, each target's for a `target`
-entry. The row's `sound`, if any, plays as it starts.
-
-### The full form: `WgBattleAnimation`
-
-What the Studio import writes for the reference's animations: a `.tres`
-next to its sheet, with cells placed frame by frame. A game maker does
-not need it for the usual case, but can open and change it.
-
-- `sheet`, `cell_size` (192 × 192 by default), `fps` (20), and `hue`,
-  the degrees by which the sheet's colours turn.
-- `anchor`: where `user` and `target` cells stand on a picture: its top
-  (y − h/8), its middle or its bottom (y + h/8).
-- `reverse`: how it plays when a foe's Pokémon uses it:
-  - `turn`: offsets turned through the focus;
-  - `turn_cells`: the cells turned too;
-  - `mirror`: the cells mirrored as well;
-  - `never`: not reversed.
-- `frames`: per frame, its cells as numbers: pattern, x, y, zoom x and y,
-  angle, mirror, opacity, blending (normal, add, subtract) and focus.
-  - The focus is `user`, `target`, `between` (a place on the standard
-    layout, carried so that its user and target stand on the real ones)
-    or `screen`.
-  - Pattern −1 is the user's own picture and −2 the target's: the cell
-    moves, zooms or fades the Pokémon itself.
-- `timings`: at a frame, a sound (name, volume, pitch) and a flash, of
-  the target's picture (colour, seconds), of the screen, or the picture
-  hidden that long.
-
-### Playing them
-
-The screen owns one player, for sheets and full forms alike. It makes its
-sprites at the first animation of the battle (16 for each part that plays
-at once) and reuses them for every animation after. Each tick it sets
-each sprite's region, place, zoom, angle, mirror, opacity and material,
-then fires the timings:
-
-- three shared materials for the blendings, plus one hue material for
-  each sheet and hue pair, kept for the battle;
-- sounds through the audio service, so the effects' volume applies;
-- picture flashes through the tint the screen already draws;
-- screen flashes through one overlay.
-
-### The exception: a scene or code
-
-When a sheet or a full form cannot say it, the table can name a `.tscn`.
-Its root is a `WgBattleAnimationScene` (a `Node2D`) with an
-`AnimationPlayer`, or a script of its own:
-
-- The engine places its children `User`, `Target` and `Between` (the
-  last at the root's `between`, from 0 at the user to 1 at the target)
-  and steps it on the screen's clock.
-- Its `user_*` and `target_*` properties (offset, scale, modulate,
-  visible, flash) move the real pictures, put back at its end.
-- `sound()` and `flash()` work as in a full form.
-
-The 19 scripted animations come this way (Q4). It is not the usual way.
+## What is left
 
 ### The table
 
@@ -280,51 +216,6 @@ How a move plays:
 - The target's plays on each target together (Q5). With several
   targets, the user's part plays once.
 
-### The event
-
-A new event kind, `animation`:
-
-- `battler` is the user, `what` the move's id (or the effect's).
-- `values` holds `targets` and `part` (`charge` for a first turn).
-
-The logic writes it at the reference's place: after the accuracy and its
-effects, before the damage, again for each blow after the first, never
-for a status move that has nothing left to apply. The animations always
-play (Q6). The logic's events and draws are the same with or without
-the screen.
-
-What it changes:
-
-- `_play`'s look-aheads (`_words_at`, `sent_with_words`, `_last_faint`,
-  `_experiences`) must step over it.
-- Most of the 124 test files reading `.events` look for a kind and need
-  nothing. Those that compare a whole list gain one line.
-
-### On the screen
-
-In a new helper, `battle_screen_animation.gd`: `battle_screen.gd` has
-968 of its 1000 lines, and the rotation battles' session will come to it.
-
-1. When the table names nothing, nothing plays: no wait.
-2. Otherwise every bar and the party balls go away (the reference's). The
-   player plays the user's part, then the target's on each target, all on
-   the screen's `ticked`: the fast key speeds it up, and tests step it
-   with `advance()`.
-3. At its end the pictures are as before and the bars of the user and its
-   targets come back. BTL-092 changes.
-
-When a turn's events arrive, the screen asks for a threaded load of each
-animation they name (`ResourceLoader.load_threaded_request`). Each file
-is read while the messages before it are written. The resources stay in
-a cache for the battle and are dropped when the screen closes.
-
-### No option
-
-The owner chose to have no option: the animations always play (Q6).
-Studio's options order still names `battle_animation`; the options skip
-it, as any id that no option has. This pull request deletes design 10's
-note (design 10 had nothing else left) and design 27's section on it.
-
 ### The Studio import
 
 Studio stays a module: the engine reads only its own files. At the
@@ -342,17 +233,6 @@ project's import, `studio/studio_animations.gd`:
 
 There is no editor for full forms (Q8).
 
-### How it reads and keeps its resources
-
-| | The reference | The engine |
-|---|---|---|
-| Opening the battle | nothing | nothing (the screen opens at once) |
-| An animation's data | all 874 read at the first one (1.2 MB), kept | its own file, read in the background during the turn's messages, kept for the battle |
-| Each play | 16 sprites made per part (scripted: 20–40), disposed after | the battle's sprites, made at its first animation and reused; nothing made per play or per frame |
-| Sheets | kept in the picture cache | textures shared by the files, freed with the last one using them |
-| Rain | 120–200 sprites | one particles node |
-| Closing the battle | the data kept | cache, sprites and materials dropped: nothing left |
-
 ### Settings
 
 | Setting | Default | Studio | Mirage |
@@ -365,30 +245,6 @@ There is no editor for full forms (Q8).
 
 ## Tests
 
-- **Logic:**
-  - the event's place: after the accuracy, before `hp`;
-  - none for a status move with nothing to apply;
-  - one for each blow after the first;
-  - the `charge` part;
-  - the same draws and results as before.
-- **The player:**
-  - each cell's numbers on its sprite: region, place, zoom, angle,
-    mirror, opacity, blending;
-  - the four focuses (`between` with a double's places), the three
-    anchors, each `reverse` and the hue;
-  - cells −1 and −2 moving the pictures, then putting them back;
-  - each timing;
-  - a sheet: its 192 × 192 cells in order, 20 a second, the empty ones
-    at its end left out, on the user or on each target, its sound;
-  - the sprites made once for the battle;
-  - the cache empty after closing, no leak.
-- **The screen:**
-  - no row: no wait;
-  - a row: it waits the animation's length, the bars go away, then the
-    user's and the targets' come back;
-  - user then target, the target's on each target;
-  - the fast key;
-  - a scene in place of a file.
 - **Studio:** on small hand-written files: the cells' numbers (halved,
   zoom / 200), the positions, the flags, the hue, the 16th cell, the
   timings, the table's default, and the 57/19 rule.
@@ -404,7 +260,7 @@ There is no editor for full forms (Q8).
 
 ## Pull requests
 
-1. **Engine:** sheets and `WgBattleAnimation` with their player, the
+1. **Done.** **Engine:** sheets and `WgBattleAnimation` with their player, the
    `WgBattleAnimationScene` exception, the `battle_animations` config
    (`moves`), the `animation` event, the screen's helper, and the
    threaded load and cache. Spec (BTL-092 and new requirements) and a

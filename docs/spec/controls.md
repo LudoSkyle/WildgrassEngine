@@ -441,3 +441,20 @@ does not eat them first.
 Tests: `tests/core/pointer_test.gd::test_the_right_button_and_the_wheel_are_cancel_up_and_down`,
 `tests/core/pointer_test.gd::test_the_top_screen_gets_them_as_its_keys_only_if_it_takes_them`,
 `tests/core/pointer_test.gd::test_the_engine_reads_them_before_godot_s_controls`
+
+### CTL-033 A control wired at its places gives the pointer's place; a screen may leave a pointer key alone
+
+A grid drawn in one control (`listen_at()`) reads the cell under the
+pointer from its place. A screen mapping a pointer key to none
+(`_pointer_key()` giving "") does not take it: Godot's controls under
+the pointer get it.
+
+- **Given** a control wired at its places, **when** the pointer moves
+  over it and is pressed at (12, 7), **then** it points and clicks at
+  (12, 7).
+- **Given** a screen leaving the wheel alone, **when** the wheel turns,
+  **then** the screen gets nothing and the notch is not taken; the right
+  button is.
+
+Tests: `tests/core/pointer_test.gd::test_a_control_wired_at_its_places_gives_the_pointer_s_place`,
+`tests/games/voltorb_flip_screen_test.gd::test_the_right_button_asks_to_quit_the_wheel_is_no_key`

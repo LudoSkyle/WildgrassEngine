@@ -41,5 +41,6 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 				_BattleStatuses.add_side_effect(battle, side, _LuckyChant.new(side))
 			&"mist":
 				_BattleStatuses.add_side_effect(battle, side, _Mist.new(battle, side))
+	animate(battle, user, move, targets)
 	battle.say(WORDS[move.effect] + ("" if side == 0 else ".foe"))
 	return true
