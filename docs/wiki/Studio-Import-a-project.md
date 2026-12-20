@@ -211,8 +211,31 @@ Run a command again after changing the Studio project or a script. What it does 
 | `project.godot` *Input Map* | only the keys an action lacks |
 | a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |
 | a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |
+| `res://studio/extras/` (the extras, below) | never touched; read at each import |
 
-So: change a map, a resource or a look in Godot only if you will not import it again, or keep your changes in files of your own (a config field the importer does not set, a screen of your own).
+So: change a map, a resource or a look in Godot only if you will not import it again, or keep your changes in files of your own (a config field the importer does not set, a screen of your own, the extras).
+
+### Your own content: the extras
+
+Content your game adds of its own to what Studio has, such as a zone's fly point or an event on an imported map, goes in one file you keep, `res://studio/extras/extras.json`. Each import lays it over what it writes from Studio, so a fresh import keeps it:
+
+```json
+{
+	"version": 1,
+	"zones": {
+		"zone_2": {"fly_point": "{\"map\": &\"map020\", \"cell\": Vector2i(7, 9)}"}
+	},
+	"events": {
+		"map020": ["res://studio/extras/honey_tree.tscn"]
+	}
+}
+```
+
+- **`zones`**: a zone's fields, each value written as Godot writes one in a `.tres` (`var_to_str`). `import_data.gd` sets them on the zone it writes.
+- **`events`**: for each map (its dbSymbol), event scenes, each a `WgEvent` saved as a scene of its own. `import_maps.gd` puts them among the map's events, a single map's import too, as the map's own nodes. Give each one a number (`event_id`) none of the map's events has, such as 1000: its local switches are kept by that number.
+- Each event added carries the metadata `import_extra`, so a tool comparing your game with Studio's data can leave it out.
+
+The import notes what it leaves out among its problems: a zone the project has not, a field a zone has not or a value of another type, an event scene that is none, a number already taken, another `version`.
 
 ## A Studio project read in place
 
