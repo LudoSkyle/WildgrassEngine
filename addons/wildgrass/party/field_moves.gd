@@ -40,6 +40,7 @@ var moves: WgMovesService
 var story: WgStoryService
 var events: WgEventsService
 var config: WgConfigService
+var ride: WgRideService
 
 var _added: Dictionary[StringName, Dictionary] = {}
 
@@ -139,9 +140,13 @@ func defog(pokemon: WgPokemon) -> void:
 	weather.clear_on_map()
 
 
-## Fly's test, as the reference's: the map shown lets one fly out of it
-## (outside, warps out allowed).
+## Fly's test, as the reference's: the `map` config's `fly_flag` where it
+## names one (the maps set it as a map shows; a script may change it), else
+## the map shown lets one fly out of it (outside, warps out allowed).
 func can_fly(_pokemon: WgPokemon) -> bool:
+	var rules: WgMapConfig = config.get_config(&"map") as WgMapConfig if config != null else null
+	if rules != null and not rules.fly_flag.is_empty() and story != null:
+		return story.has(StringName(rules.fly_flag))
 	var map: WgMap = maps.current if maps != null else null
 	return map != null and map.outside and map.warp_out
 
@@ -159,10 +164,13 @@ func fly(pokemon: WgPokemon) -> void:
 		await fly_to(zone, pokemon)
 
 
-## Flies to `zone`'s fly point: the `map` config's `fly_event`, its
+## Flies to `zone`'s fly point, the ride made ready first (`take_off()`:
+## no surf, no hold, on the ground): the `map` config's `fly_event`, its
 ## `fly_values` holding the map's number, x and y, as the reference's; else
 ## the field move bar (with `pokemon`) and a warp facing down.
 func fly_to(zone: WgZone, pokemon: WgPokemon = null) -> void:
+	if ride != null:
+		ride.take_off()
 	var map_id := StringName(str(zone.fly_point.get("map", "")))
 	var cell: Vector2i = zone.fly_point.get("cell", Vector2i.ZERO)
 	var rules := config.get_config(&"map") as WgMapConfig

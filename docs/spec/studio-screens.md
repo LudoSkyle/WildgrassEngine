@@ -1525,7 +1525,7 @@ cells.
 
 Tests: `tests/studio/world_map_look_test.gd::test_the_zones_each_their_cut_pulse_red`
 
-### SSC-186 In Fly's mode, the zones one may fly to pulse purple
+### SSC-187 In Fly's mode, the zones one may fly to pulse purple
 
 As the reference's: purple at `(300 + 2c) / 600`, `c` as SSC-131's.
 

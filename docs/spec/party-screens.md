@@ -211,25 +211,42 @@ empty); this is the main games' (Diamond, Pearl, Platinum).
 
 ### PTY-072 Fly opens the fly world map out of doors and flies to the zone chosen, facing down
 
-Fly's use (`fly`) is refused ("It won't have any effect.") unless the map
+Fly's use (`fly`) is refused ("It won't have any effect.") unless the
+`map` config's `fly_flag` is on, where it names one (MAP-059: the maps set
+it as a map shows, a script may change it); with none, unless the map
 shown is outside and may be warped out of (`warp_out`). Used, the screen
 and the menu close and the world map opens in mode `fly` (MVE-134); a
-zone chosen, the field move bar shows and the player lands on its fly
-point facing down, or the `fly_event` takes the flight (MAP-063);
-cancelled, the player stays.
+zone chosen, the ride is made ready (`WgRideService.take_off()`: surfing
+ends, back on the bike ridden before it or on foot; `held` let go; the
+player on level 0; a bike ridden stays), then the field move bar shows and
+the player lands on its fly point facing down, or the `fly_event` takes
+the flight (MAP-063); cancelled, the player stays.
 
 - **Given** the player in a cave, **then** Fly is refused; in the town,
   allowed; in the town with no warp out, refused.
+- **Given** a `fly_flag` named, **then** Fly follows it: on in the town,
+  off once a script clears it; off in the cave, on once a script sets it.
 - **Given** the route visited, **when** Fly is used and the route chosen,
   **then** the player stands on its point (1, 1) facing down.
+- **Given** the player surfing, held, on level 1, the bike ridden before,
+  **when** it flies, **then** it is on the bike, not held, on level 0;
+  surfing on foot, it lands on foot; on the Acro Bike, it stays on it;
+  by a `fly_event`, the ride is ready before the event runs.
 - **Given** the fly map cancelled, **then** the player stays.
+- **Given** Fly chosen on the party screen with a `fly_event` 15, **when**
+  the screens are shut, the call runs and the route is chosen, **then**
+  common event 15 runs with the route's number and point in the values.
 
 Tests: `tests/maps/fly_test.gd::test_fly_is_refused_where_one_may_not_fly_out`,
+`tests/maps/fly_test.gd::test_the_fly_flag_named_says_where_one_may_fly_a_script_changing_it`,
 `tests/maps/fly_test.gd::test_fly_opens_the_map_and_flies_to_the_zone_chosen_facing_down`,
-`tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`
+`tests/maps/fly_test.gd::test_flying_ends_the_surf_lets_the_hold_go_and_lands_keeping_the_bike`,
+`tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`,
+`tests/maps/fly_test.gd::test_fly_chosen_on_the_party_screen_runs_the_fly_event_once_the_screens_are_shut`
 
 Why: the reference reads Fly's own process before its map use; Studio's
-map use 22 is the Old Rod's event, never run.
+map use 22 is the Old Rod's event, never run. The reference's process
+checks its fly switch, and resets the ride before the flight.
 
 ### PTY-012 Move swaps two Pokémon; on itself, nothing; cancel lets go
 

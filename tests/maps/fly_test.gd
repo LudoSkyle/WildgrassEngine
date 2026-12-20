@@ -47,6 +47,13 @@ func before_test() -> void:
 	var nature := WgNature.new()
 	nature.id = &"hardy"
 	_world.natures.register(nature)
+	# Studio's wrong map use (the Old Rod's 22): the engine's own use wins.
+	var fly := WgMove.new()
+	fly.id = &"fly"
+	fly.name = "Fly"
+	fly.pp = 15
+	fly.map_use = 22
+	_world.moves.register(fly)
 
 
 func after_test() -> void:
@@ -64,6 +71,33 @@ func _press(action: String) -> void:
 func _settle() -> void:
 	for _frame in 3:
 		await get_tree().process_frame
+
+
+## Asks what to do with the Pokémon under the cursor and takes `what`.
+func _choose(what: String) -> void:
+	_press("ui_accept")
+	var box := _world.dialogue.box
+	box.set_process(false)
+	box.advance(10.0)
+	var shown: Array[String] = []
+	for child: Node in box.get_node("Choices").get_children():
+		if (child as Button).visible:
+			shown.append((child as Button).text)
+	var at := shown.find(what)
+	assert_int(at).override_failure_message("no %s in %s" % [what, shown]).is_greater_equal(0)
+	for _down in at:
+		_press("ui_down")
+	_press("ui_accept")
+	await _settle()
+
+
+## Runs the events' frames until `done` holds, or a while.
+func _run_until(done: Callable) -> void:
+	for _frame in 200:
+		if done.call():
+			return
+		_world.events.advance(0.016)
+		await get_tree().create_timer(0.02).timeout
 
 
 func test_the_fly_mode_shows_the_zones_visited_with_a_fly_point_and_closes_on_one() -> void:
@@ -157,3 +191,82 @@ func test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values()
 		. is_equal([4, 2, 3])
 	)
 	assert_int(_world.events.commons.wanted).is_equal(15)
+
+
+func test_the_fly_flag_named_says_where_one_may_fly_a_script_changing_it() -> void:
+	var rules := _world.config.get_config(&"map") as WgMapConfig
+	rules.fly_flag = "fly_here"
+	var moves := _world.party.field_moves
+	await _world.maps.go_to(&"town", &"Spawn")
+	assert_bool(moves.can_fly(null)).is_true()
+	_world.story.clear_flag(&"fly_here")
+	assert_bool(moves.can_fly(null)).is_false()
+	await _world.maps.go_to(&"cave", &"Spawn")
+	assert_bool(moves.can_fly(null)).is_false()
+	_world.story.set_flag(&"fly_here")
+	assert_bool(moves.can_fly(null)).is_true()
+
+
+func test_flying_ends_the_surf_lets_the_hold_go_and_lands_keeping_the_bike() -> void:
+	await _world.maps.go_to(&"route", &"Spawn")
+	await _world.maps.go_to(&"town", &"Spawn")
+	var ride := _world.services.ride
+	ride.restore({"mode": "surf", "before": "bike", "held": true})
+	var player := _world.maps.traveller as WgWalker
+	player.level = 1
+	await _world.party.field_moves.fly_to(_world.zones.find(&"route"))
+	assert_array([ride.mode, ride.held, player.level]).is_equal([&"bike", false, 0])
+	ride.restore({"mode": "surf"})
+	await _world.party.field_moves.fly_to(_world.zones.find(&"town"))
+	assert_str(ride.mode).is_empty()
+	ride.restore({"mode": "acro_bike"})
+	await _world.party.field_moves.fly_to(_world.zones.find(&"route"))
+	assert_str(ride.mode).is_equal("acro_bike")
+	# By the fly event, the ride is ready before the event takes the player.
+	(_world.config.get_config(&"map") as WgMapConfig).fly_event = 15
+	ride.restore({"mode": "surf", "before": "bike"})
+	await _world.party.field_moves.fly_to(_world.zones.find(&"town"))
+	assert_array([ride.mode, _world.events.commons.wanted]).is_equal([&"bike", 15])
+
+
+func test_fly_chosen_on_the_party_screen_runs_the_fly_event_once_the_screens_are_shut() -> void:
+	var event := WgCommonEvent.new()
+	var command := WgEventSetSwitches.new()
+	command.first = 7
+	command.last = 7
+	event.commands.append(command)
+	_world.sandbox.set_setting(
+		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
+	)
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
+	ResourceSaver.save(event, _world.sandbox.root + "common_events/15.tres")
+	var rules := _world.config.get_config(&"map") as WgMapConfig
+	rules.fly_event = 15
+	rules.fly_values.assign(["fly_map", "fly_x", "fly_y"])
+	rules.numbers[20] = &"route"
+	await _world.maps.go_to(&"route", &"Spawn")
+	await _world.maps.go_to(&"town", &"Spawn")
+	_world.party.add(_world.pokemon.make(&"pichu", 20, {"moves": [&"fly"], "nature": &"hardy"}))
+	var screen := _world.screens.open(&"party", {"mode": &"menu"}) as WgPartyScreen
+	var used := []
+	screen.closed.connect(func() -> void: used.append(screen.used_call))
+	await _choose("Fly")
+	assert_bool((used[0] as Callable).is_valid()).is_true()
+	_world.events.commons.start_call(used[0])
+	await _run_until(func() -> bool: return _world.screens.top() is WgWorldMapScreen)
+	_press("ui_right")
+	_press("ui_right")
+	_press("ui_accept")
+	await _run_until(func() -> bool: return _world.story.has(&"switch_7"))
+	assert_bool(_world.story.has(&"switch_7")).is_true()
+	(
+		assert_array(
+			[
+				_world.story.value(&"fly_map"),
+				_world.story.value(&"fly_x"),
+				_world.story.value(&"fly_y")
+			]
+		)
+		. is_equal([20, 1, 1])
+	)
+	assert_bool(_world.events.main.is_running()).is_false()

@@ -33,7 +33,7 @@ Surf keeps its common event (9) and the ride's `map_move_usable` filter.
 reference has no secret bases, and the main games' field Secret Power
 opens one.
 
-## 2. Fly's town choice (done: PTY-072, MVE-134, MAP-063, STU-127, SSC-186)
+## 2. Fly's town choice (done: PTY-072, MVE-134, MAP-063, STU-127, SSC-187)
 
 **The reference.** Fly's process opens the world map in mode `fly`
 (`open_town_map_to_fly`), unless the map does not let one fly (switch 20
