@@ -3,7 +3,7 @@
 ## Neigh's Special Attack for its form 2 (Shadow Rider), none for another;
 ## as its holder comes in, its banner and "{pokemon} has two Abilities!"
 ## (59:2062), not Unnerve's words, as the reference's. Its foes' berries
-## stay uneaten (`healing_berry.gd` reads it by its id).
+## stay uneaten (`items/berry.gd` reads it by its id).
 extends "res://addons/wildgrass/battle/abilities/moxie.gd"
 
 ## The stat each form raises.
