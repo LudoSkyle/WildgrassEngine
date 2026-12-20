@@ -723,3 +723,16 @@ func test_save_anywhere_a_click_slides_to_a_file_and_writes_it() -> void:
 	await get_tree().process_frame
 	await _answer(screen, true)
 	assert_bool(_world.save.has(2)).is_true()
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_quit_s_key_button_leaves_the_load_screen() -> void:
+	_game(1)
+	var screen := _load()
+	_click_key(screen, 3)
+	assert_array(_chosen).is_equal([[0, &"cancel"]])

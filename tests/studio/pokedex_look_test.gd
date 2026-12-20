@@ -567,3 +567,24 @@ func test_the_mouse_reaches_the_buttons_through_what_is_drawn_on_them() -> void:
 	_world.screens.advance(1.0)
 	assert_object(_entry()).is_not_null()
 	assert_str(String(_entry().row()["species"])).is_equal("mon2")
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_a_key_button_presses_its_key_a_greyed_one_none() -> void:
+	_world.pokedex.see(&"mon1")
+	var screen := _open()
+	_press("ui_focus_prev")
+	_press("ui_up")
+	assert_array(_keys(screen)).is_equal(["(: infos)", "", ": alt. list", ": cancel"])
+	# Greyed: no key, and it stays greyed.
+	_click_key(screen, 0)
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_array(_keys(screen)).is_equal(["(: infos)", "", ": alt. list", ": cancel"])
+	_click_key(screen, 3)
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

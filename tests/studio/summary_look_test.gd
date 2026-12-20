@@ -813,3 +813,19 @@ func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing
 	assert_dict(look.built).is_equal(built)
 	screen.close()
 	TranslationServer.set_locale("en")
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_a_page_s_key_button_turns_to_that_page() -> void:
+	var screen := _open(_made(&"pichu"), [_made(&"pichu"), _made(&"nidoranm")])
+	_click_key(screen, 2)
+	_world.screens.advance(1.0)
+	assert_array(_keys(screen)).is_equal([": next", ": memo", ": moves", ": quit"])
+	_click_key(screen, 1)
+	_world.screens.advance(1.0)
+	assert_array(_keys(screen)).is_equal([": next", ": moves", ": stats", ": quit"])

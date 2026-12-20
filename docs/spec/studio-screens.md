@@ -309,6 +309,56 @@ Tests: `tests/studio/bag_look_test.gd::test_the_key_buttons_say_what_each_key_do
 Why: In a battle as the reference's (9000:159), which uses the item at
 once.
 
+### SSC-204 A key button clicked shows pressed; released on it, it presses its key on its screen
+
+Every screen's bottom bar (feature 44, Q3): the key a button shows, A
+confirm, B cancel, X and Y Studio's `ui_focus_next` and `ui_focus_prev`,
+the arrows, L and R, as if pressed, its sound the key's. A greyed button
+takes no click, nor the right button. Under another screen, a bar takes
+none: the screens' registry takes the pointer from those beneath.
+
+- **Given** the bag, **when** info's button is pressed, **then** it shows
+  pressed, the info unchanged; let go off it, nothing, shown back; the
+  right button, nothing; let go on it, the info turns.
+- **Given** a screen over the bag, **when** quit's button is clicked,
+  **then** neither screen gets a key, and the button does not show
+  pressed; that screen gone, quit's button closes the bag.
+
+Tests: `tests/studio/bag_look_test.gd::test_a_key_button_clicked_presses_its_key_released_on_it_shown_pressed_meanwhile`
+
+Why: the reference's bars act at a release on the button pressed, and its
+screens all take their bars' clicks.
+
+### SSC-205 Each screen's bottom bar does its keys at a click
+
+The party, the Pokédex, the summary, the PC, the quest book, loading, the
+debug tools, the options and the controls; the trainer card, the
+shortcuts, the slot machine and the move reminder keep their own clicks.
+The controls' buttons press the actions they show.
+
+- **Given** the party, the quest book, the debug tools or the options,
+  **when** quit's or cancel's button is clicked, **then** it closes;
+  loading, it is left.
+- **Given** the Pokédex on a species not seen, **when** its greyed infos
+  button is clicked, **then** nothing, still greyed; quit's closes it.
+- **Given** the summary, **when** the right page's button is clicked,
+  **then** that page; the left one's, back.
+- **Given** the PC's box name, **when** previous's button is clicked,
+  **then** the last box.
+- **Given** the controls, **when** reset's button is clicked, **then** the
+  question; a key awaited, cancel's button stops awaiting it, then closes
+  the screen.
+
+Tests: `tests/studio/party_look_test.gd::test_a_click_on_cancel_s_key_button_leaves_the_party`,
+`tests/studio/pokedex_look_test.gd::test_a_click_on_a_key_button_presses_its_key_a_greyed_one_none`,
+`tests/studio/summary_look_test.gd::test_a_click_on_a_page_s_key_button_turns_to_that_page`,
+`tests/studio/boxes_look_test.gd::test_a_click_on_a_key_button_presses_its_key_the_arrows_on_the_box_s_name`,
+`tests/studio/quest_book_look_test.gd::test_a_click_on_quit_s_key_button_closes_the_book`,
+`tests/studio/save_look_test.gd::test_a_click_on_quit_s_key_button_leaves_the_load_screen`,
+`tests/studio/debug_look_test.gd::test_a_click_on_back_s_key_button_closes_the_tools`,
+`tests/studio/options_look_test.gd::test_a_click_on_quit_s_key_button_leaves_the_options`,
+`tests/studio/controls_look_test.gd::test_a_click_on_a_key_button_presses_the_action_it_shows_cancel_while_awaiting`
+
 ### SSC-019 An item's choices are in button windows, its question on the bottom line
 
 Cancel answers as the question says and the keys come back.
@@ -1951,6 +2001,15 @@ reference's pictures hold no `keyboard_cursor`: without it, the engine's
 Tests: `tests/studio/mining_look_test.gd::test_without_the_look_s_cursor_the_engine_s_frame_moves_with_the_arrows`,
 `tests/studio/mining_look_test.gd::test_the_look_s_keyboard_cursor_stands_a_pixel_out_of_the_cell`
 
+### SSC-202 The pointer finds each mining tool on its button's picture, the wall on its tiles
+
+- **Given** the dynamite unlocked, **when** the game is at play, **then**
+  the wall's pointer covers (0, 32) to (256, 240) and each tool's its
+  button, 34 × 50 at (273, 52), (273, 116), (273, 180); a click on the
+  third takes the dynamite, its button lit.
+
+Tests: `tests/studio/mining_look_test.gd::test_the_pointer_finds_each_tool_s_button_on_its_picture_the_wall_on_the_tiles`
+
 ## The credits
 
 ### SSC-159 A line or a name is font 0 in colour 10 with its shadow; a title, font 20 outlined, in colour 11, 12 or 13
@@ -2207,6 +2266,19 @@ them.
   **then** each comes from its own file.
 
 Tests: `tests/studio/voltorb_flip_look_test.gd::test_its_pictures_are_imported_with_the_look`
+
+### SSC-203 The pointer finds Voltorb Flip's cards, memo rows, off button and quit where the reference draws them
+
+As the reference's click: each card's picture, each memo row's, the off
+button's, and the quit button as big as the cursor at its place.
+
+- **Given** a round at play, **when** the pointer's places are read,
+  **then** card (0, 0) at (9, 45), 22 × 22; card (4, 3) at (137, 141);
+  memo row 1 at (202, 69), 22 × 22; the off button at (201, 138),
+  24 × 24; quit at (166, 202), 28 × 28; **when** the pointer moves onto
+  memo row 1, **then** the cursor stands at (199, 67).
+
+Tests: `tests/studio/voltorb_flip_look_test.gd::test_the_pointer_finds_the_cards_memo_rows_off_and_quit_where_the_reference_draws_them`
 
 ## The battle
 

@@ -113,7 +113,8 @@ func _build() -> void:
 		return
 	_built = true
 	_studio.sprite(self, "casino/base", Vector2.ZERO).name = "background"
-	_studio.add_keys(self, [null, null, null, quit_text])
+	# Its own click on quit, as the reference tests that one alone.
+	_studio.add_keys(self, [null, null, null, quit_text], _Frame.KEY_CELLS, false)
 	var quit := part("Keys/Key3") as Control
 	quit.mouse_filter = Control.MOUSE_FILTER_STOP
 	quit.gui_input.connect(_on_quit_input)

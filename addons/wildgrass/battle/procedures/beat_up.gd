@@ -26,6 +26,9 @@ func deal_damage(
 		if not targets.any(_alive):
 			break
 		count += 1
+		if count > 1:
+			# Its animation again for each blow after the first, as the reference's.
+			animate(battle, user, move, targets)
 		_striker = striker
 		for target in targets:
 			if not target.is_alive():
