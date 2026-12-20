@@ -7,7 +7,7 @@
 extends "res://addons/wildgrass/battle/procedures/heal.gd"
 
 
-func amount_of(battle: WgBattle, target: WgBattler) -> int:
+func amount_of(battle: WgBattle, target: WgBattler, _move: WgMove) -> int:
 	var weather := _BattleField.weather_felt(battle)
 	var part := battle.config.heal_weather_part
 	if not weather.is_empty() and weather != &"strong_winds":

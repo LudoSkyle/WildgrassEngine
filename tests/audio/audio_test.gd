@@ -409,7 +409,8 @@ func test_three_volumes_each_their_bus_s_and_the_default_order() -> void:
 			"effects_volume",
 			"cries_volume",
 			"language",
-			"autosave"
+			"autosave",
+			"controls"
 		]
 	)
 	options.set_value(&"music_volume", 100)

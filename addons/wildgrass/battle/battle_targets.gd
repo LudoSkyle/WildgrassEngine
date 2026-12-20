@@ -54,9 +54,10 @@ static func near(battler: WgBattler, others: Array[WgBattler]) -> Array[WgBattle
 ## Whom `move` of `user` may reach, as the reference's: the foes next to it
 ## (`adjacent_foe`, `adjacent_all_foe`), with its allies next to it
 ## (`adjacent_pokemon`, `adjacent_all_pokemon`); every foe (`all_foe`,
-## `random_foe`), with every ally (`any_other_pokemon`, `all_pokemon`);
-## every ally (`adjacent_ally`, as the reference); itself and the allies
-## next to it (`user_or_adjacent_ally`).
+## `random_foe`), with every ally (`any_other_pokemon`), and itself last
+## (`all_pokemon`: Perish Song, Wonder Room…); every ally (`adjacent_ally`,
+## as the reference); itself and the allies next to it
+## (`user_or_adjacent_ally`).
 static func reachable(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[WgBattler]:
 	var kind := move.target
 	var foes := battle.foes_of(user)
@@ -72,6 +73,8 @@ static func reachable(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[
 	elif kind in [&"any_other_pokemon", &"all_pokemon"]:
 		found.assign(foes)
 		found.append_array(allies)
+		if kind == &"all_pokemon":
+			found.append(user)
 	elif kind in [&"adjacent_pokemon", &"adjacent_all_pokemon"]:
 		found.assign(near(user, foes))
 		found.append_array(near(user, allies))
