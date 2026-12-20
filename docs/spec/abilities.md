@@ -2004,3 +2004,461 @@ more (BTL-017).
 
 Tests: `tests/battle/terrain_surges_test.gd::test_quick_feet_raises_its_speed_by_half_with_any_major_status`,
 `tests/battle/turn_test.gd::test_paralysis_slows_down_but_with_quick_feet`
+
+## Rows on built effects: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Cute Charm, Magnet Pull, Motor Drive, Lightning Rod
+
+### ABL-144 White Smoke keeps its stats from being lowered by another, as Clear Body
+
+Clear Body's row (RCT-023): its banner and "… stats were not lowered!";
+not its own drops, nor a mold breaker's, as the reference's.
+
+- **Given** White Smoke, **when** a foe lowers its Attack, **then** its
+  banner and "The wild …'s stats were not lowered!", its Attack kept.
+- **Given** a mold breaker foe, **then** its Attack falls.
+
+Tests: `tests/battle/row_abilities_test.gd::test_white_smoke_keeps_its_stats_from_another_as_clear_body`
+
+### ABL-145 Full Metal Body keeps its stats from being lowered by another, a mold breaker too
+
+Clear Body's row, but a mold breaker doesn't go past it, as the
+reference's; not its own drops.
+
+- **Given** Full Metal Body, **when** a Mold Breaker foe lowers its
+  Defense, **then** its banner and "The wild …'s stats were not lowered!",
+  its Defense kept.
+
+Tests: `tests/battle/row_abilities_test.gd::test_full_metal_body_keeps_its_stats_from_a_mold_breaker_too`
+
+### ABL-146 Big Pecks keeps its Defense from another's drops
+
+Keen Eye's row (RCT-024), on the Defense: its banner and "…'s Defense was
+not lowered!" (19:204); not with no launcher, its own, nor a mold
+breaker's.
+
+- **Given** Big Pecks, **when** a foe lowers its Defense, **then** its
+  banner and "The wild …'s Defense was not lowered!", its Defense kept;
+  its Attack still falls.
+
+Tests: `tests/battle/row_abilities_test.gd::test_big_pecks_keeps_its_defense_from_another_s_drops`
+
+Why: Better than the reference: it says Hyper Cutter's 19:201, "…'s
+Attack was not lowered!", a slip; Defense's line is 19:204.
+
+### ABL-147 Competitive raises the Special Attack by two each time a foe lowers a stage
+
+Defiant's row (RCT-027), on the Special Attack; not its own drop.
+
+- **Given** Competitive, **when** a foe lowers its Defense, **then** the
+  fall, its banner and "The wild …'s Sp. Atk rose sharply!".
+
+Tests: `tests/battle/row_abilities_test.gd::test_competitive_raises_the_special_attack_by_two_when_a_foe_lowers_a_stage`
+
+### ABL-148 Tangling Hair slows a contact move's user, as Gooey
+
+Gooey's row (RCT-047): a contact move's user, standing, −1 Speed. Neither
+says a word when that Speed couldn't fall (`stage_changes()`: at −6, its
+Clear Body, Mist), as the reference's.
+
+- **Given** Tangling Hair, **when** Scratch hits it, **then** its banner
+  and "…'s Speed fell!"; Tackle, nothing.
+- **Given** Gooey or Tangling Hair, **when** Scratch of a Clear Body
+  holder hits it, **then** nothing is said.
+
+Tests: `tests/battle/row_abilities_test.gd::test_tangling_hair_slows_a_contact_move_s_user_as_gooey`,
+`tests/battle/row_abilities_test.gd::test_gooey_says_nothing_when_its_user_s_speed_can_t_fall`
+
+### ABL-149 Cute Charm makes a contact move's user fall in love three times in ten
+
+Poison Point's row (RCT-043), as the reference's: drawn once the user
+stands, then, of the other gender and not in love, it falls in love with
+the holder, past Oblivious and Aroma Veil: its banner, then "… fell in
+love!". A user holding a Destiny Knot makes the holder fall in love with
+it too, the item's banner then the same words, unless it is in love
+already.
+
+- **Given** a female Cute Charm holder, **when** a male Oblivious
+  Pokémon's Scratch hits it and the draw is 29 in 100, **then** its banner
+  and "… fell in love!"; at 30, nothing.
+- **Given** two of the same gender, **then** the draw is made, nothing
+  said; a move without contact, nothing drawn.
+- **Given** a user holding a Destiny Knot, **then** the holder falls in
+  love with it too.
+
+Tests: `tests/battle/row_abilities_test.gd::test_cute_charm_makes_a_contact_move_s_user_fall_in_love_three_times_in_ten`,
+`tests/battle/row_abilities_test.gd::test_cute_charm_draws_before_it_tests_the_genders`,
+`tests/battle/row_abilities_test.gd::test_cute_charm_s_love_goes_back_through_a_destiny_knot`,
+`tests/battle/row_abilities_test.gd::test_a_destiny_knot_sends_nothing_back_to_a_holder_in_love_already`
+
+### ABL-150 Magnet Pull keeps a Steel foe from switching out or running away
+
+Shadow Tag's row (ABL-132), running too: a Steel foe, a Magnet
+Pull holder too, but a Ghost, as the reference's. Its banner, then
+"{pokemon}'s Magnet Pull prevents switching!" naming the holder, or
+"… can't escape!".
+
+- **Given** a wild foe with Magnet Pull, **when** the player's Steel
+  Pokémon switches out, **then** its banner and "The wild …'s Magnet Pull
+  prevents switching!"; running, "… can't escape!".
+- **Given** a Normal Pokémon, **then** it runs away.
+
+Tests: `tests/battle/row_abilities_test.gd::test_magnet_pull_keeps_a_steel_foe_from_switching_out_or_running_away`,
+`tests/battle/row_abilities_test.gd::test_magnet_pull_holds_a_steel_holder_too_but_lets_another_go`
+
+### ABL-151 Motor Drive takes Electric moves, Thunder Wave too, for a stage of Speed
+
+Sap Sipper's row (RCT-005): an Electric move from another doesn't reach
+its holder, its banner then "…'s Speed rose!"; not a mold breaker's. It
+draws nothing aimed at another.
+
+- **Given** Motor Drive, **when** Thunder Wave then Thunder Shock are
+  aimed at it, **then** no paralysis, no damage, and Speed +2.
+
+Tests: `tests/battle/row_abilities_test.gd::test_motor_drive_takes_electric_moves_thunder_wave_too_for_speed`,
+`tests/battle/row_abilities_test.gd::test_sap_sipper_and_motor_drive_draw_nothing_aimed_at_another`
+
+Why: Better than the reference: it keeps off only damaging moves, while
+its Volt Absorb takes status ones; Poképédia has Motor Drive take
+damage and effects alike.
+
+### ABL-152 Lightning Rod takes Electric moves for a stage of Sp. Atk, and draws those aimed at one Pokémon
+
+Sap Sipper's row, reaching allies as the reference's (Storm Drain with
+Water moves): asked on the user's side and the target's, it takes an
+Electric move aimed at its holder, status ones too, or one aimed at one
+Pokémon (`adjacent_pokemon`, `adjacent_foe`, `random_foe`,
+`any_other_pokemon`) at another, its ally's move at a foe too; its banner
+then "…'s Sp. Atk rose!". Not a mold breaker's, not its own, nor while
+one on the field draws moves to itself (Follow Me).
+
+- **Given** Lightning Rod, **when** Thunder Wave is aimed at it, **then**
+  no paralysis and Sp. Atk +1.
+- **Given** a double, **when** a foe's Thunder Shock is aimed at the
+  holder's ally, **then** neither is hurt and the holder's Sp. Atk +1;
+  **when** its own ally's Thunder Shock is aimed at a foe, **then** the
+  foe isn't hurt.
+- **Given** a spread Electric move, **then** it takes its own share only;
+  **given** Follow Me on the field, **then** nothing.
+
+Tests: `tests/battle/row_abilities_test.gd::test_lightning_rod_takes_electric_moves_aimed_at_it_thunder_wave_too`,
+`tests/battle/row_abilities_test.gd::test_lightning_rod_draws_a_single_target_move_aimed_at_its_ally`,
+`tests/battle/row_abilities_test.gd::test_lightning_rod_takes_its_own_ally_s_move_aimed_at_a_foe`,
+`tests/battle/row_abilities_test.gd::test_lightning_rod_draws_no_spread_move_nor_any_under_follow_me`
+
+Why: Better than the reference: it keeps off only damaging moves, so
+Thunder Wave paralyses its holder, while its Sap Sipper takes status
+moves; Poképédia has it take Thunder Wave.
+## Statuses and faints: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
+
+### ABL-153 Limber keeps paralysis off, Magma Armor freezing, as Immunity
+
+Immunity's rows: its banner and "… cannot be paralyzed!" (19:285) or
+"… cannot be frozen solid!" (19:300); one it has anyway is cured after
+each action and on entering, its banner then the cure's words.
+
+- **Given** Limber, **when** a foe paralyses it, **then** its banner and
+  "The wild … cannot be paralyzed!"; **given** a paralysis, **when** an
+  action ends, **then** its banner and the cure's words.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_limber_and_magma_armor_keep_their_status_off_and_cure_it`
+
+### ABL-154 Poison Heal gives back an eighth of its HP instead of the poison's damage
+
+Poisoned, badly too, at the end of a turn: its banner and "…'s HP was
+restored.", an eighth of its max HP (the config's `poison_fraction`);
+nothing, unsaid, at full HP or under Heal Block. Magic Guard comes first;
+a bad poison's count still grows.
+
+- **Given** a poisoned Poison Heal holder below its max HP, **when** the
+  turn ends, **then** its banner and an eighth of its HP back.
+- **Given** it at full HP, or under Heal Block, **then** nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_poison_heal_gives_back_an_eighth_instead_of_the_poison_s_damage`,
+`tests/battle/status_faint_abilities_test.gd::test_poison_heal_gives_back_an_eighth_badly_poisoned_its_count_growing`
+
+### ABL-155 Natural Cure cures its holder leaving the field
+
+Its status is cured as it leaves the field for another, unsaid.
+
+- **Given** a poisoned Natural Cure holder, **when** it switches out,
+  **then** it is cured, nothing said.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_its_holder_leaving_the_field_unsaid`,
+`tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_on_a_switch_out`
+
+### ABL-156 Healer cures an ally next to it three times in ten at the end of a turn
+
+Its holder standing, each ally next to it with a status: drawn (only
+then), 3 times in 10 its banner then the cure's words.
+
+- **Given** a double with a Healer holder and a burned ally, **when** the
+  turn ends and the draw is 0.70 or more, **then** its banner and "…'s
+  burn was healed."; under 0.70, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_healer_cures_an_ally_s_status_three_times_in_ten`
+
+### ABL-157 Bad Dreams hurts each sleeping foe an eighth of its HP at the end of a turn
+
+Its holder standing: each foe asleep or with Comatose loses an eighth of
+its max HP (at least 1), unsaid, after its banner shown once. A foe with
+Magic Guard is left out; none left, no banner.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
+
+- **Given** a double with a sleeping foe and a Comatose one, **when** the
+  turn ends, **then** one banner and each loses an eighth; its sleeping
+  ally, nothing.
+- **Given** the sleeping foe with Magic Guard, **then** it loses nothing;
+  the Comatose one with it too, no banner.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_bad_dreams_hurts_each_sleeping_foe_an_eighth_its_banner_once`
+
+### ABL-158 Aftermath hurts a contact move's user a quarter of its HP as its holder faints
+
+The user standing loses a quarter of its max HP (at least 1), unsaid,
+after the holder's banner; not while one on the field has Damp, nor on
+a user with Magic Guard.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
+
+- **Given** Aftermath, **when** Scratch faints it, **then** its banner and
+  the user loses a quarter of its HP; Tackle, or a user with Magic Guard,
+  nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_aftermath_hurts_a_contact_move_s_user_a_quarter_as_its_holder_faints`
+
+### ABL-159 Innards Out hurts the user by the HP its holder had before the blow that fainted it
+
+The HP it had after the last move's blow it stood, else as it first came
+in, as the reference's; unsaid, after the holder's banner. Nothing on a
+user with Magic Guard.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
+
+- **Given** Innards Out at 30 HP after a blow, **when** a blow faints it,
+  **then** its banner and the user loses 30 HP; a user with Magic Guard,
+  nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_innards_out_hurts_the_user_by_the_hp_its_holder_had_after_its_last_blow`,
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`,
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_leaves_a_user_with_magic_guard_unhurt`
+
+### ABL-160 Beast Boost raises its highest stat as its move faints another
+
+Its holder standing and the battle going on: its highest stat without
+stages (Attack, Defense, Sp. Atk, Sp. Def, Speed first on a tie) rises by
+one, its banner first; nothing, unsaid, when it couldn't rise.
+
+- **Given** Beast Boost with Sp. Def and Speed highest, **when** its
+  Tackle faints a foe with another left, **then** its banner and "…'s Sp.
+  Def rose!".
+- **Given** the last foe fainted, **then** nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_beast_boost_raises_its_highest_stat_as_its_move_faints_another`,
+`tests/battle/status_faint_abilities_test.gd::test_beast_boost_takes_the_attack_on_a_tie_and_nothing_once_the_battle_is_won`
+
+### ABL-161 Soul-Heart raises its Sp. Atk as any other Pokémon faints
+
+Another Pokémon fainting, of either side and for any reason (a blow,
+poison, recoil), the battle going on: its banner and "…'s Sp. Atk rose!";
+nothing, unsaid, when it couldn't rise or its holder is fainted.
+
+Why: Better than the reference: it counts only its own side's faints by
+a blow, while the description says each time a Pokémon faints; Poképédia
+has another Pokémon fainting for any reason, an ally in a double too.
+
+- **Given** a double with a Soul-Heart holder, **when** its ally faints,
+  then a foe, **then** each time its banner and "…'s Sp. Atk rose!".
+- **Given** its Tackle faints a wild foe with another to come, **then**
+  its Sp. Atk +1; the last foe fainting, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_any_other_pokemon_faints`,
+`tests/battle/status_faint_abilities_test.gd::test_soul_heart_answers_a_foe_fainting_in_battle`
+
+## Answers to a blow: Berserk, Justified, Color Change, Stench, Mummy
+
+### ABL-162 Berserk raises its Sp. Atk as a move brings it to half its HP
+
+Another's move hitting its holder, still standing, at the move's last
+blow: when its HP is now half its max or less and was above half before
+the move's first blow on it, its banner then its Sp. Atk +1; nothing,
+unsaid, when it couldn't rise. Not when the user's Sheer Force took the
+move's added effects off.
+
+Why: Better than the reference: it adds to the holder's HP the damage the
+move dealt to all its targets, so a spread move hitting an ally too makes
+a holder already at half rise, while its Emergency Exit reads its own
+holder's; Poképédia has it brought below half by the move.
+
+- **Given** a Berserk holder at half its HP and one, **when** a move
+  brings it to half or less, **then** its banner and Sp. Atk +1; one
+  banner for a two-hit move.
+- **Given** it already at half, or the user's Sheer Force on a move with
+  an added effect, or its Sp. Atk at +6, **then** nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_berserk_raises_sp_atk_when_a_move_brings_it_to_half`,
+`tests/battle/blow_abilities_test.gd::test_berserk_stays_unsaid_already_at_half_or_under_sheer_force`,
+`tests/battle/blow_abilities_test.gd::test_berserk_reads_the_hp_before_a_multi_hit_move_at_its_last_blow`,
+`tests/battle/blow_abilities_test.gd::test_berserk_stays_unsaid_when_its_sp_atk_cannot_rise`,
+`tests/battle/blow_abilities_test.gd::test_berserk_answers_a_last_blow_only`
+
+### ABL-163 Justified raises its Attack as a Dark move hits it
+
+Another's Dark move hitting its holder, still standing: its banner then
+its Attack +1; nothing, unsaid, when it couldn't rise.
+
+- **Given** a Justified holder, **when** Crunch hits it, **then** its
+  banner and Attack +1; a Normal move, or its Attack at +6, nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_justified_raises_attack_when_a_dark_move_hits_it`,
+`tests/battle/blow_abilities_test.gd::test_justified_answers_another_s_move_on_it_only`
+
+### ABL-164 Color Change takes the type of a move hitting it
+
+Another's damaging move hitting its holder, still standing, at its last
+blow, of a type the holder doesn't have: its banner, then that type its
+only one, "{pokemon} transformed into the {type} type!" (19:899). Not a
+status move nor a typeless one, nor when the user's Sheer Force took the
+move's added effects off.
+
+- **Given** a Normal Color Change holder, **when** Water Gun hits it,
+  **then** its banner, the words and the Water type; Water Gun again,
+  nothing.
+- **Given** a status move, or the user's Sheer Force on Bite, **then**
+  nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_color_change_takes_the_type_of_a_move_hitting_it`,
+`tests/battle/blow_abilities_test.gd::test_color_change_stays_unsaid_for_a_status_move_or_under_sheer_force`,
+`tests/battle/blow_abilities_test.gd::test_color_change_answers_another_s_last_blow_only`
+
+### ABL-165 Stench makes the target of its holder's move flinch one time in ten
+
+Its holder's move hitting another, the holder standing and holding
+neither King's Rock nor Razor Fang: drawn (only then), 1 time in 10 its
+banner then the target flinches (only before it acts).
+
+- **Given** a Stench holder, **when** its move hits a foe yet to act and
+  the draw is under 0.1, **then** its banner and the foe flinches; 0.1 or
+  more, nothing.
+- **Given** it holding King's Rock or Razor Fang, or fainted, **then**
+  nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_stench_makes_the_target_flinch_one_time_in_ten`,
+`tests/battle/blow_abilities_test.gd::test_stench_stays_unsaid_with_king_s_rock_razor_fang_or_fainted`
+
+### ABL-166 Mummy gives Mummy to a contact move's user
+
+Another's contact move hitting its holder, fainted by it or not: the
+user, standing, its ability changeable and not Mummy already, the battle
+going on, takes Mummy: the holder's banner, the user's old banner and
+new one, then "{pokemon}'s Ability became Mummy!" (19:463).
+
+- **Given** a Mummy holder, **when** Scratch hits it, **then** the
+  banners, the words, and the user has Mummy; Tackle (no contact),
+  nothing; Scratch again, nothing more.
+- **Given** the blow faints the holder with another Pokémon to come,
+  **then** the user takes Mummy; its last Pokémon, or the user with
+  Comatose, nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_mummy_gives_mummy_to_a_contact_move_s_user`,
+`tests/battle/blow_abilities_test.gd::test_mummy_spreads_from_a_fainted_holder_while_the_battle_goes_on`,
+`tests/battle/blow_abilities_test.gd::test_mummy_stays_unsaid_when_the_battle_ends_or_the_ability_cannot_change`,
+`tests/battle/blow_abilities_test.gd::test_mummy_answers_another_s_standing_user_only`
+
+## Forms by HP and by the weather: Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
+
+### ABL-167 Zen Mode takes its Zen form at half its HP or less, and back above
+
+Schooling's rule (`schooling.gd`, the forms by HP): coming onto the field
+and at each end of turn, its holder standing, at half its HP or less its
+odd form, else its even one: its banner, the form, then "Zen Mode
+triggered!" (18:191) or "Zen Mode ended!" (18:192), naming no Pokémon.
+Leaving the field, its even form, silently. A species without the form,
+nothing.
+
+- **Given** a wild Zenmon at half its HP, **when** the turn ends, **then**
+  its banner, form 1 and "Zen Mode triggered!"; above half again, form 0
+  and "Zen Mode ended!".
+- **Given** it in form 1, **when** it switches out, **then** form 0,
+  unsaid; a Zenmon of form 2, form 3 at half its HP and form 2 leaving.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_zen_mode_takes_its_zen_form_at_half_its_hp_and_back`,
+`tests/battle/hp_weather_forms_test.gd::test_zen_mode_on_entering_and_its_resting_form_on_leaving`,
+`tests/battle/hp_weather_forms_test.gd::test_zen_mode_keeps_its_pokemon_s_pair_of_forms`,
+`tests/battle/hp_weather_forms_test.gd::test_zen_mode_does_nothing_on_a_species_without_its_form`
+
+### ABL-168 Shields Down takes its Core form at half its HP or less, its Meteor form keeping statuses off
+
+Schooling's rule: at half its HP or less its odd form (Core), else form 0
+(Meteor), its banner then the form, unsaid; leaving, form 0. In form 0, a
+status given by another (a move, an ability) is kept off, its banner
+shown, unless that one breaks the mold; one given by none (Toxic Spikes)
+is not, as the reference's.
+
+Why: the reference asks for two lines that Studio's texts don't have
+(18:290, 18:291); the engine says nothing, its banner and form shown.
+
+- **Given** a Meteormon in form 0, **when** a foe poisons it, **then** its
+  banner and no poison; a mold breaker, or no one, poisons it.
+- **Given** it at half its HP, **when** the turn ends, **then** its
+  banner and form 1; then the poison is given.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_shields_down_keeps_statuses_off_in_its_meteor_form`,
+`tests/battle/hp_weather_forms_test.gd::test_shields_down_takes_its_core_form_at_half_its_hp_unsaid`
+
+### ABL-169 Power Construct takes its Complete form below half its HP at the end of a turn
+
+Its holder standing below half its HP, not in its Complete form (3) and
+its species having it: its banner, the form, "{pokemon} transformed into
+its Complete Forme!" (59:1922), and the max HP gained added to its HP. It
+stays Complete leaving the field; its own faint gives it the form it had
+back, silently.
+
+Why: Better than the reference: it says "You sense the presence of
+many!" (60:362), a slip, where Studio has the Complete Forme's line; and
+it gives the form back on any faint its holder takes part in, so its own
+blow fainting a foe ends the Complete form, while Poképédia has it
+Complete till the battle ends.
+
+- **Given** a Zygmon below half its HP, **when** the turn ends, **then**
+  its banner, form 3, "The wild Zygmon transformed into its Complete
+  Forme!" and its HP up by the max HP gained; at half, nothing.
+- **Given** it Complete, **when** a foe faints, **then** it stays so;
+  **when** it faints, **then** its form back.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_power_construct_takes_its_complete_form_below_half_its_hp`,
+`tests/battle/hp_weather_forms_test.gd::test_power_construct_does_nothing_fainted_or_on_another_species`,
+`tests/battle/hp_weather_forms_test.gd::test_power_construct_gives_nothing_back_never_having_taken_its_form`
+
+### ABL-170 Forecast takes the weather's form
+
+As it comes onto the field and as the weather felt changes (Air Lock
+too): the sun, form 2; rain, form 3; hail or snow, form 6; else form 0:
+its banner then the form, unsaid. About to lose its ability, form 0,
+without its banner.
+
+- **Given** a Castmon, **when** the sun, rain, hail then a sandstorm
+  start, **then** its banner and forms 2, 3, 6, 0.
+- **Given** it in rain, **when** its ability changes, **then** form 0, no
+  banner.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_forecast_takes_the_weather_s_form`,
+`tests/battle/hp_weather_forms_test.gd::test_forecast_on_entering_and_back_to_form_0_losing_its_ability`,
+`tests/battle/hp_weather_forms_test.gd::test_forecast_takes_its_form_switched_in_and_nothing_on_another_species`
+
+### ABL-171 Flower Gift takes its Sunshine form, raising its side's Attack and Sp. Def in the sun
+
+Forecast's rule with the sun's form 1. In the sun, its holder's and its
+allies' Attack and Sp. Def ×1.5; the Sp. Def not while a mold breaker
+acts.
+
+- **Given** a double with a Cherrymon, **when** the sun starts, **then**
+  its banner, form 1, and its ally's Attack and its Sp. Def ×1.5; a foe's,
+  as they are.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_flower_gift_takes_its_sunshine_form_raising_its_side_s_attack_and_sp_def`

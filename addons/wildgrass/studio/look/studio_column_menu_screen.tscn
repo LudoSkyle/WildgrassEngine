@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/wildgrass/studio/look/studio_column_menu_screen.gd" id="1"]
+
+[node name="StudioColumnMenuScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+list = NodePath("Menu/Entries")
+
+[node name="Menu" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -96.0
+offset_bottom = 112.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Entries" type="Control" parent="Menu"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 8.0
+offset_right = 96.0
+offset_bottom = 104.0
+mouse_filter = 2
+
+[node name="Cursor" type="TextureRect" parent="Menu"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 8.0
+offset_right = 15.0
+offset_bottom = 24.0
+mouse_filter = 2
