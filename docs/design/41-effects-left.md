@@ -791,6 +791,14 @@ Visible choices:
 - The reference boosts a move that kept its type (Weather Ball, Hidden
   Power, Judgment).
 
+Batch 33 is built (ABL-090 to ABL-092), as the reference throughout:
+Poképédia gives a lower factor from the seventh generation (and × 1.2 to
+Normalize), but Bulbapedia and the fandom are unreachable, so no
+departure. The abilities are
+`abilities/type_changing.gd` (`on_move_type_change`, and the boost read on
+the move's data type); a Normalize holder's Thunder Wave skips the Ground
+check of `battle_statuses.gd`, as the reference's.
+
 ### Batch 34: Electric Surge, Grassy Surge, Misty Surge, Psychic Surge, Slush Rush, Surge Surfer, Quick Feet
 
 A terrain on coming in (a terrain's start comes with this batch), and

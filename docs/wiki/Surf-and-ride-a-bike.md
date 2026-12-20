@@ -130,6 +130,7 @@ What cannot be is logged on the `ride` channel and the list goes on.
 | `can_surf()` | the player could start surfing now: on the ground, facing water it could step onto |
 | `surf()`, `land()` | starts or ends surfing, as the command; false if refused |
 | `ride(bike)`, `get_off()` | on a bike, off it; refused while surfing; `get_off()` refused while `holding()` |
+| `take_off()` | ready for a flight (Fly does it): surfing ends at once, back on the bike ridden before it or on foot; `held` let go; the player on level 0; a bike ridden stays |
 | `can_ride()` | a bike may be ridden here: not surfing, `bike_condition` holds |
 | `held` | keeps the player on its bike |
 | `holding()` | the player is kept on its bike: `held`, standing on a hop spot on the Acro Bike, or on a rail |

@@ -137,7 +137,9 @@ func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_
 			"numbers": {"1": "map001", "2": "map002", "5": "harbour"},
 			"fly_flag": "switch_20",
 			"dig_flag": "switch_21",
-			"way_back_values": ["variable_23", "variable_24", "variable_25"]
+			"way_back_values": ["variable_23", "variable_24", "variable_25"],
+			"fly_event": 15.0,
+			"fly_values": ["variable_26", "variable_27", "variable_28"]
 		}
 	)
 
