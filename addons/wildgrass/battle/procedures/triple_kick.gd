@@ -14,6 +14,7 @@ const KICKS := 3
 
 func _init() -> void:
 	goes_past_dolls = true
+	strikes_many = true
 
 
 func deal_damage(

@@ -1008,7 +1008,22 @@ Assault Vest lets it dance a status one; a danced Petal Dance does not
 rampage; a dance is danced even when its user could not move, as the
 reference's. Poképédia has a move between two Magic Bounce holders end
 on its first target; the reference, and so the engine, sends it back
-once, to its user. Parental Bond goes with the moves' core, in a moves batch.
+once, to its user.
+
+Parental Bond is built (ABL-172) in the moves' core: `proceed()` of
+`move_procedure.gd` strikes each blow (`_strike()`) as many times as
+`blows_of()` of `abilities/parental_bond.gd` says, the procedure's
+`struck` and `strikes` telling a procedure which blow it strikes; a
+multi-hit procedure sets `strikes_many`. The second blow hits a quarter
+as hard, as the main games since Gen 7 (Poképédia, Pokémon Wiki), not
+half; a fixed damage in full both times, as the reference's. The moves
+of `SECOND_ONLY` do their effect at the second blow only. A recoil
+waits for the second blow and comes once for both; Natural Gift uses
+its berry up at the first. Slips fixed: a recoil with no second blow
+comes at once, not with the next recoil move; Relic Song strikes once
+under its own name; the second blow waits for its user standing with
+the ability still; Sky Drop and Future Sight strike once; Echoed Voice
+still grows.
 
 ### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 

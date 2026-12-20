@@ -3,8 +3,10 @@
 ## `natural_gift_power`), as the reference's; "But it failed!" holding no
 ## berry. The item held is read, so Klutz, Embargo and Magic Room don't
 ## stop it, as the reference's. Its blow uses the berry up, not a miss.
-## The move played is a copy of it with that type (`played_move()`), which
-## no effect changes (`type_kept`).
+## The move played is a copy of it with that type and power
+## (`played_move()`), which no effect changes (`type_kept`): striking twice
+## (Parental Bond), the berry is used up at the first blow, the second as
+## strong.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
@@ -22,6 +24,7 @@ func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 func played_move(battle: WgBattle, user: WgBattler, move: WgMove) -> WgMove:
 	var played := move.duplicate() as WgMove
 	played.type = StringName(str(berry_of(battle, user).get("natural_gift_type", move.type)))
+	played.power = power_of(battle, user, null, move)
 	return played
 
 
@@ -33,7 +36,8 @@ func deal_damage(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	super(battle, user, move, targets)
-	_BattleItems.use_up(battle, user)
+	if struck == 0:
+		_BattleItems.use_up(battle, user)
 	return true
 
 
