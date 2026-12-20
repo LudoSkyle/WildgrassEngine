@@ -19,6 +19,9 @@ var on := true
 var scale := 1.0
 ## The scale it grows to, saved.
 var target_scale := 1.0
+## Flash's growth (feature 42), the zoom multiplied by it too; 1 without.
+## Not saved: the story's flag gives it back.
+var flash := 1.0
 ## What it shows now.
 var zoom := 1.0
 var opacity := 255
@@ -30,6 +33,10 @@ var _opacity_tick := 0
 var _start_scale := 1.0
 var _scale_tick := 0
 var _scale_ticks := 0
+var _flash_from := 1.0
+var _flash_target := 1.0
+var _flash_tick := 0
+var _flash_ticks := 0
 
 
 func _init(
@@ -61,7 +68,10 @@ func step() -> void:
 		# it, where the reference's stops a step short.
 		_scale_tick += 1
 		scale = _start_scale + (target_scale - _start_scale) * _scale_tick / _scale_ticks
-	zoom = float(_zooms[_zoom_tick]) * scale
+	if _flash_tick < _flash_ticks:
+		_flash_tick += 1
+		flash = _flash_from + (_flash_target - _flash_from) * _flash_tick / _flash_ticks
+	zoom = float(_zooms[_zoom_tick]) * scale * flash
 	opacity = int(_opacities[_opacity_tick])
 
 
@@ -76,3 +86,14 @@ func scale_to(target: float, ticks := 0) -> void:
 		return
 	_start_scale = scale
 	_scale_ticks = ticks
+
+
+## Flash's growth to `target` in `ticks` even steps, taken while it is
+## shown, as `scale_to()`; at once below 1.
+func flash_to(target: float, ticks := 0) -> void:
+	_flash_target = target
+	_flash_tick = 0
+	_flash_ticks = maxi(ticks, 0)
+	_flash_from = flash
+	if _flash_ticks == 0:
+		flash = target

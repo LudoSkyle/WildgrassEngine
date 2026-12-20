@@ -255,7 +255,7 @@ func test_the_town_map_opens_on_the_world_map_asked_else_the_player_s() -> void:
 
 
 func test_a_wrong_mode_or_a_habitat_without_species_closes_at_once() -> void:
-	for args: Dictionary in [{"mode": &"fly"}, {"mode": &"habitat"}]:
+	for args: Dictionary in [{"mode": &"soar"}, {"mode": &"habitat"}]:
 		var screen := _open(args)
 		assert_bool(screen == null or screen.is_closed()).is_true()
 

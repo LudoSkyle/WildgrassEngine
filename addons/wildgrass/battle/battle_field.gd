@@ -6,6 +6,7 @@ extends RefCounted
 
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
+const _Snatch := preload("res://addons/wildgrass/battle/effects/snatch.gd")
 
 ## The abilities that keep the weather from being felt.
 const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
@@ -117,6 +118,78 @@ static func prevention(
 		if effect.on_move_prevention_foe(battle, user, targets, move) == WgBattleEffect.PREVENT:
 			return WgBattleEffect.PREVENT
 	return &""
+
+
+## Those of `targets` sending `move` of `user` back (Magic Coat), each
+## asked of its effects (`on_move_reflection`), as the reference's: none
+## for a move not `reflectable` or not a status one.
+static func reflectors(
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
+) -> Array[WgBattler]:
+	var found: Array[WgBattler] = []
+	if not move.has_flag(&"reflectable") or move.category != WgMove.Category.STATUS:
+		return found
+	for target in targets:
+		if target == user:
+			continue
+		for effect in each_effects(battle, [target], false):
+			if effect.on_move_reflection(battle, user, target, move):
+				found.append(target)
+				break
+	return found
+
+
+## The Pokémon stealing `move` of `user` (Snatch), as the reference's: the
+## fastest other one on the field waiting to, its wait over, `user` marked
+## `snatched` for the turn, "{pokemon} snatched {target}'s move!" (19:754);
+## null if none, or if `move` is not `snatchable`.
+static func snatcher(battle: WgBattle, user: WgBattler, move: WgMove) -> WgBattler:
+	if not move.has_flag(&"snatchable"):
+		return null
+	var thief: WgBattler = null
+	for other in battle.fighting():
+		if other == user or other.effect(&"snatch") == null:
+			continue
+		if (
+			thief == null
+			or (
+				_BattleFormulas.stat_of(battle, other, &"speed")
+				> _BattleFormulas.stat_of(battle, thief, &"speed")
+			)
+		):
+			thief = other
+	if thief == null:
+		return null
+	thief.effect(&"snatch").kill()
+	user.add_effect(_Snatch.new(&"snatched"))
+	battle.say(
+		WgMoveProcedure.at_target("wg.battle.snatched", user),
+		{"pokemon": thief.name(), "target": user.name()},
+		thief
+	)
+	return thief
+
+
+## `battler` takes `type` as its only type (design 41, batch 21: Soak,
+## Camouflage), a type added after its own kept if `keep_added` (Conversion,
+## as the reference's), or gone: "{pokemon} transformed into the {type}
+## type!" (19:899). Leaving the field, its form's come back.
+static func retype(
+	battle: WgBattle, battler: WgBattler, type: StringName, keep_added := false
+) -> void:
+	var added := battler.added_type
+	var types: Array[StringName] = []
+	if not type.is_empty():
+		types.append(type)
+	battler.set_types(types)
+	if keep_added:
+		battler.add_type(added)
+	var found := battle.types.find(type) if battle.types != null and not type.is_empty() else null
+	battle.say(
+		"wg.battle.type_changed",
+		{"pokemon": battler.name(), "type": found.name if found != null else String(type)},
+		battler
+	)
 
 
 ## What lets `user`'s `move` go first in its priority (Quick Claw): the

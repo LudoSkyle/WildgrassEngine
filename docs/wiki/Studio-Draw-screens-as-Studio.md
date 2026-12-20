@@ -61,7 +61,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `field_move` | `studio_field_move_screen` | `WgStudioFieldMoveScreen` | the field move bar: five bands, the player handing its Pokémon over (its look's `pokecenter` sheet), the strobes, the front picture crossing ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `graveyard` | `studio_graveyard_screen` | `WgStudioGraveyardScreen` | the Nuzlocke mode's graveyard: the Hall of Fame's black background and text window, the words in font 0, white with no shadow ([Tune battles](Tune-battles#the-nuzlocke-mode)) |
 | `options` | `studio_options_screen` | `WgStudioOptionsScreen` | the description window, four option buttons, the list scrolling |
-| `save` | `studio_save_screen` | `WgStudioSaveScreen` | a row of save cards; confirm writes at once |
+| `save` | `studio_save_screen` | `WgStudioSaveScreen` | a row of save cards; confirm asks whether to save, then whether to write over a game, on the bottom line with Yes and No buttons, and says the game saved (the engine's switches `ask_to_save`, `ask_to_overwrite`, `say_saved` in the Inspector turn each off) |
 | `save_slots` | `studio_save_slots_screen` | `WgStudioSaveSlotsScreen` | the load screen: a row of cards going round; confirm plays at once |
 | `trainer_card` | `studio_trainer_card_screen` | `WgStudioTrainerCardScreen` | the panels, the player's picture, region 1's eight badges won, the start date, money, name, id, badges and play time; quit alone, cancel or a click on it |
 | `shop` | `studio_shop_screen` | `WgStudioShopScreen` | the money window, the banner in the game's language, three buttons sliding a line at a time (four for Pokémon), the item's or Pokémon's window, the scroll bar; the background unless a script hides it |
@@ -94,7 +94,7 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 | `WgStudioPokedexScreen` | `button_infos_text`, `button_list_text`, `button_quit_text`, `seen_text`, `caught_text` |
 | `WgStudioPokedexEntryScreen` | `number_word` (`wg.pokedex.number`), `button_habitat_text`, `button_forms_text`, `button_cry_text`, `button_back_text` |
 | `WgStudioOptionsScreen` | `key_quit_text` (`wg.options.key_quit`) |
-| `WgStudioSaveScreen` | `card_title_text`, `damaged_title_text`, `new_card_text`, `badges_text`, `pokedex_text`, `time_text` (`wg.slots.…`), `key_save_text` (`wg.save.key_save`), `key_quit_text` |
+| `WgStudioSaveScreen` | `card_title_text`, `damaged_title_text`, `new_card_text`, `badges_text`, `pokedex_text`, `time_text` (`wg.slots.…`), `key_save_text` (`wg.save.key_save`), `key_quit_text`, `yes_text` (`wg.yes`), `no_text` (`wg.no`); the engine's screen's words, its questions set to shorter keys that fit the bottom line (`save_text` `wg.save.line_question`, `overwrite_text` `wg.save.line_overwrite`) |
 | `WgStudioSaveSlotsScreen` | `card_title_text`, `damaged_title_text`, `badges_text`, `pokedex_text`, `time_text`, `key_quit_text` (`wg.slots.…`) |
 | `WgStudioQuestBookScreen` | `prize_count_text` (an earning's count, `x{count}`); the rest the engine's book's (`wg.quests.…`) |
 | `WgStudioShopScreen` | `money_title_text` (`wg.money.title`, written before " :") |

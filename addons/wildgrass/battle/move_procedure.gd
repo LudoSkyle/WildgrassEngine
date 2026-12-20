@@ -73,16 +73,36 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		effect.on_post_accuracy_check(battle, user, reached, move)
 	if not deal_damage(battle, user, move, reached):
 		return true
+	# A target sending it back plays it on its user, once (Magic Coat).
+	for reflector in _BattleField.reflectors(battle, user, move, reached):
+		reached.erase(reflector)
+		var back: Array[WgBattler] = [user]
+		_affect(battle, reflector, move, back)
 	# A target whose doll took the blow gets nothing after it; none left,
 	# the chain stops, as the reference's (Substitute).
 	if move.category != WgMove.Category.STATUS and not goes_past_dolls:
 		reached = reached.filter(
 			func(target: WgBattler) -> bool: return not _doll_hit(battle, target)
 		)
-		if reached.is_empty():
-			return true
-	# Its added effect drawn for each target (the reference: once for all);
-	# on its user, once for all (step 8).
+	if not reached.is_empty():
+		_affect(battle, user, move, reached)
+	return true
+
+
+## Who throws `move` of `user` at `targets`, sent back or not (a move
+## reaching its side whatever its foes do: Spikes): the first of them
+## sending it back (`reflectors()` of `battle_field.gd`), else `user`.
+static func thrower(
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
+) -> WgBattler:
+	var reflecting := _BattleField.reflectors(battle, user, move, targets)
+	return user if reflecting.is_empty() else reflecting[0]
+
+
+## Its added effects on `reached`: drawn for each target (the reference:
+## once for all); on its user, once for all (step 8); then its statuses,
+## stages and effect.
+func _affect(battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgBattler]) -> void:
 	var affected: Array[WgBattler] = []
 	if _on_user(user):
 		if effect_working(battle, user, move, reached):
@@ -100,7 +120,6 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		and (taken_off or deal_stats(battle, user, move, affected))
 	):
 		deal_effect(battle, user, move, affected)
-	return true
 
 
 ## False if `move` fails as `user` uses it, "But it failed!" before it

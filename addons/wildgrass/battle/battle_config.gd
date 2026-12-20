@@ -429,6 +429,28 @@ const _SKY_REACHING: Array[String] = [
 	"electric_terrain": {"status": "paralysis"},
 	"psychic_terrain": {"stat": "speed", "stages": -1},
 }
+## Camouflage's type by the battle's place (`current_place()` of
+## `WgBattle`), as the reference's; a place not here keeps the move off.
+@export var camouflage_types: Dictionary[String, String] = {
+	"regular_ground": "normal",
+	"building": "normal",
+	"grass": "grass",
+	"desert": "ground",
+	"cave": "rock",
+	"water": "water",
+	"shallow_water": "ground",
+	"snow": "ice",
+	"icy_cave": "ice",
+	"volcanic": "fire",
+	"burial": "ghost",
+	"soaring": "flying",
+	"misty_terrain": "fairy",
+	"grassy_terrain": "grass",
+	"electric_terrain": "electric",
+	"psychic_terrain": "psychic",
+	"space": "dragon",
+	"ultra_space": "dragon",
+}
 ## The moves that deal twice their damage to a Pokémon out of reach by
 ## one of these, as the main games: Earthquake and Magnitude
 ## underground, Gust and Twister in the air, Surf and Whirlpool underwater.

@@ -635,7 +635,8 @@ and alternative as `tile_of()` reads them, or empties the cell; what the
 cell blocks and its data are read again at once. `turn_tile()` turns a
 tile the same way. `layers_at()` gives the layers of the cell's map, top
 first, as `data()` reads them; none off the maps. Not kept: the map shown
-again has its tiles back.
+again has its tiles back (`keep_tile()` keeps one, MAP-064; the Set Tile
+command, MAP-065).
 
 - **Given** a cell of ground, **when** a wall is set on it, **then** it is
   solid at once; emptied, it is not, and its tile reads none.
@@ -647,6 +648,49 @@ again has its tiles back.
 
 Tests: `tests/tiles/tiles_test.gd::test_a_tile_set_on_a_cell_is_read_at_once_and_none_empties_it`,
 `tests/tiles/tiles_test.gd::test_the_layers_at_a_cell_are_its_own_map_s_none_off_the_maps`
+
+### MAP-064 A tile kept is shown each time its map is built again, and saved
+
+`keep_tile()` sets a tile as `set_tile()` on the layer named so of the map
+on the cell, and keeps it by map id, layer name and the layer's own cell:
+each time that map is built (a warp, a neighbour, a load), its layer shows
+it. The save keeps them, restored before the map. A change whose layer the
+map no longer has is logged and dropped. Off the maps, or with no such
+layer, nothing is kept.
+
+- **Given** a wall kept on the town's `Ground` at (3, 2) and one only set
+  at (4, 2), **when** the player goes to the field and back, **then**
+  (3, 2) shows the wall, (4, 2) ground.
+- **Given** a game saved with a wall kept, then a second wall kept,
+  **when** it is loaded, even from another map, **then** the town shows
+  the first wall only.
+- **Given** the tiles' save part restored, **when** the town is built,
+  **then** the wall shows; a change on a layer `Roof` the field has not is
+  logged as the field is built and dropped.
+
+Tests: `tests/tiles/kept_tiles_test.gd::test_a_tile_kept_shows_again_when_the_map_is_built_again`,
+`tests/tiles/kept_tiles_test.gd::test_the_save_keeps_them_a_layer_gone_logged_and_dropped`,
+`tests/tiles/kept_tiles_test.gd::test_a_game_saved_and_loaded_shows_the_tiles_kept_even_onto_the_map_shown`
+
+Why: the main games keep some tile changes (a tree cut for good, a boulder
+broken); the reference keeps none. A game chooses which: the Sample's ash
+grass comes back, as the reference's and Emerald's (design 42).
+
+### MAP-065 The Set Tile command puts a tile on a layer of the event's map, kept or not
+
+`WgEventSetTile`: `cell` counted from the event's map's origin (the
+player's map for a common event), `layer` the layer's node name, `tile`
+its source, atlas coords and alternative (a source below 0 empties it);
+`kept` (on) as `keep_tile()` (MAP-064), off as `set_tile()`. A layer the
+map has not is logged.
+
+- **Given** the command on (5, 5) of `Ground`, kept, **when** it runs,
+  **then** the wall shows there and is kept; not kept on (6, 5), it shows
+  and is not kept.
+- **Given** a layer `Roof` the map has not, **then** "set tile: no layer
+  Roof on the map" is logged, kept or not.
+
+Tests: `tests/tiles/kept_tiles_test.gd::test_the_set_tile_command_counts_from_the_map_and_keeps_or_not`
 
 ### MAP-059 The `fly_flag` is on where one flies out of the map shown, the `dig_flag` where one digs out
 
@@ -698,3 +742,17 @@ Tests: `tests/maps/warp_out_test.gd::test_a_warp_from_outside_inside_keeps_the_w
 `tests/maps/warp_out_test.gd::test_an_outside_map_with_no_number_leaves_no_way_back_and_says_so`,
 `tests/maps/warp_out_test.gd::test_with_no_flags_or_values_named_the_story_is_left_alone`,
 `tests/maps/warp_out_test.gd::test_way_back_values_need_three`
+### MAP-063 Fly flies by the `fly_event` when one is set, its values the map's number and the cell
+
+The `map` config's `fly_event` (0: none) is the common event that takes
+the flight, as the reference's: its three `fly_values` hold the fly
+point's map number (`numbers`; 0 if it has none), x and y, then it starts.
+With none, the field move bar shows and the player is taken to the fly
+point facing down (PTY-072).
+
+- **Given** `fly_event` 15, values `fly_map`, `fly_x`, `fly_y`, the town
+  numbered 4, **when** Fly goes to the town's point (2, 3), **then** the
+  values are 4, 2, 3 and common event 15 is wanted.
+
+Tests: `tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`
+
