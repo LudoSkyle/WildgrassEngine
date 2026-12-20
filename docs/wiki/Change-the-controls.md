@@ -171,6 +171,7 @@ The pause menu, the battle, the bag, the party, the save slots, the controls, th
 - **In shops**, hovering a line puts the cursor on it and a click buys it. **In the shortcuts**, a click on a key's row uses its item, and the wheel uses nothing.
 - **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.
 - **In messages and questions**, a click goes on, hovering a choice selects it, the wheel goes round the choices or changes a number, and the right button gives the question's cancel answer. A wheel notch never ends a message the player could walk away from.
+- **In the PC**, hovering a place or the box's name puts the cursor there and a click confirms there; the wheel changes box, and the right button is cancel. See [Use the PC](Use-the-PC).
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
