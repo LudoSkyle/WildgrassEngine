@@ -144,6 +144,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.berry_weakened": "100019:219",
 	"wg.battle.air_balloon": "100019:408",
 	"wg.battle.air_balloon_popped": "100019:411",
+	"wg.battle.primal_reversion": "100019:1241",
 	"wg.battle.flame_orb": "100019:258",
 	"wg.battle.toxic_orb": "100019:240",
 	"wg.battle.smoke_ball": "100019:1010",

@@ -8,6 +8,7 @@ const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _Snatch := preload("res://addons/wildgrass/battle/effects/snatch.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
+const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 
 ## The abilities that keep the weather from being felt.
 const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
@@ -467,7 +468,9 @@ static func start(battle: WgBattle) -> void:
 
 
 ## `with` comes onto the field in place of `who` (the same at the start):
-## the `on_switch_event` of both's effects, but a fainted `with`'s ability
+## first its Primal Reversion if its orb gives one (`primal_reversion()`
+## of `battle_forms.gd`), before any ability; then the `on_switch_event`
+## of both's effects, but a fainted `with`'s ability
 ## and item. Then `who`, gone, has its own ability (`own_ability`) and its form's
 ## types back (a traced ability, Protean's type: step 6e'''b), once its
 ## own effects acted (a traced Regenerator heals it); not once the battle
@@ -480,6 +483,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	var both: Array[WgBattler] = [with]
 	if who != null and who != with:
 		both.push_front(who)
+	_BattleForms.primal_reversion(battle, with)
 	for effect in each_effects(battle, both):
 		if battle.is_over():
 			return

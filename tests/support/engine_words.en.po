@@ -3294,6 +3294,15 @@ msgstr "The wild {pokemon}’s Air Balloon popped!"
 msgid "wg.battle.air_balloon_popped.foe"
 msgstr "The opposing {pokemon}’s Air Balloon popped!"
 
+msgid "wg.battle.primal_reversion"
+msgstr "{pokemon}’s Primal Reversion! It reverted to its primal form!"
+
+msgid "wg.battle.primal_reversion.wild"
+msgstr "The wild {pokemon}’s Primal Reversion! It reverted to its primal form!"
+
+msgid "wg.battle.primal_reversion.foe"
+msgstr "The opposing {pokemon}’s Primal Reversion! It reverted to its primal form!"
+
 msgid "wg.battle.flame_orb"
 msgstr "{pokemon} was burned by the {item}!"
 

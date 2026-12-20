@@ -10,6 +10,13 @@ const ITEM_TABLES: Dictionary[StringName, StringName] = {
 	&"multitype": &"plate_types",
 	&"rks_system": &"memory_types",
 }
+## The orbs giving a Primal Reversion, and the species each reverts.
+const PRIMAL_ORBS: Dictionary[StringName, StringName] = {
+	&"red_orb": &"groudon",
+	&"blue_orb": &"kyogre",
+}
+## The form a Primal Reversion gives, as the reference's.
+const PRIMAL_FORM := 1
 
 ## The species that take their own form back as they leave the field
 ## (Meloetta, turned by Relic Song), as the reference's.
@@ -37,6 +44,34 @@ static func by_held_item(battle: WgBattle, battler: WgBattler) -> void:
 		battler.change_form(wanted)
 
 
+## `battler`, coming in alive holding its orb (`PRIMAL_ORBS`, the item
+## working) and of its species, not primal yet: its Primal Reversion, as
+## the reference's. Its primal form (`PRIMAL_FORM`) and that form's first
+## ability, kept as it leaves, then the screen told and "{pokemon}'s Primal
+## Reversion! It reverted to its primal form!" (19:1241). Nothing if its
+## species has no such form.
+static func primal_reversion(battle: WgBattle, battler: WgBattler) -> void:
+	var species: StringName = PRIMAL_ORBS.get(battler.active_item(battle), &"")
+	if species.is_empty() or battler.pokemon.species != species:
+		return
+	if battler.form == PRIMAL_FORM or not battler.is_alive():
+		return
+	var found := battler.pokemon.species_data()
+	var data := found.find_form(PRIMAL_FORM) if found != null else null
+	if data == null:
+		return
+	if not data.abilities.is_empty():
+		battler.ability = data.abilities[0]
+		battler.own_ability = data.abilities[0]
+	change(battle, battler, PRIMAL_FORM, "wg.battle.primal_reversion")
+
+
+## True if `battler`, of a species of `PRIMAL_ORBS`, is in its primal
+## form (`PRIMAL_FORM`).
+static func is_primal(battler: WgBattler) -> bool:
+	return battler.pokemon.species in PRIMAL_ORBS.values() and battler.form == PRIMAL_FORM
+
+
 ## `battler` takes `form`, after the banner of `ability` if given; the
 ## screen told (a `form` event), then `said` about it if given.
 static func change(
@@ -52,8 +87,14 @@ static func change(
 
 ## `battler` leaving the field (switched out, or replaced once fainted)
 ## takes its Pokémon's own form back if its species is one of
-## `BACK_ON_LEAVING`, silently: it is no longer seen.
+## `BACK_ON_LEAVING`, silently: it is no longer seen. Fainted after a
+## Primal Reversion, its own form and ability back, as the reference's;
+## switched out, it stays primal.
 static func left_field(battler: WgBattler) -> void:
+	if not battler.is_alive() and is_primal(battler):
+		battler.change_form(battler.pokemon.form)
+		battler.ability = battler.pokemon.ability
+		battler.own_ability = battler.pokemon.ability
 	if battler.pokemon.species in BACK_ON_LEAVING:
 		battler.change_form(battler.pokemon.form)
 

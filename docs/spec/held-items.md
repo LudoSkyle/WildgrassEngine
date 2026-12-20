@@ -1559,3 +1559,68 @@ one starting, one replacing another (told once), one ending (none).
   it is told each, three times in all.
 
 Tests: `tests/battle/herb_seed_test.gd::test_the_terrain_s_end_and_its_replacement_are_told_to_the_field`
+
+### HLD-109 Groudon and Kyogre with their orb revert as they come in, before any ability
+
+As the reference's: Groudon holding Red Orb, Kyogre holding Blue Orb
+(the item working), coming in alive and not primal yet, take their
+primal form (form 1) and its first ability, kept as they leave the
+field; the screen told, "{pokemon}'s Primal Reversion! It reverted to
+its primal form!" (19:1241), before any ability comes in, so Drought and
+Drizzle never speak: Desolate Land and Primordial Sea bring their
+weather. `enter()` of `battle_field.gd` asks `primal_reversion()` of
+`battle_forms.gd` first. The Pokémon keeps its own form.
+
+- **Given** Groudon holding Red Orb at the battle's start, **when** it
+  comes in, **then** the form change, the words, then Desolate Land's
+  banner and its harsh sunlight; no Drought; its Pokémon still form 0.
+- **Given** a wild Kyogre holding Blue Orb, **then** the wild line and
+  heavy rain.
+- **Given** the other orb, another species, or Klutz, **then** nothing.
+
+Tests: `tests/battle/primal_orb_test.gd::test_groudon_with_the_red_orb_reverts_before_any_ability`,
+`tests/battle/primal_orb_test.gd::test_kyogre_with_the_blue_orb_reverts_too_as_a_foe`,
+`tests/battle/primal_orb_test.gd::test_the_wrong_orb_another_species_or_a_klutz_holder_does_not_revert`
+
+### HLD-110 A primal Pokémon stays primal switched out, and is itself again once fainted
+
+As the reference's: switched out and back in, it stays primal, unsaid;
+fainted, it takes its own form and ability back as it leaves the field
+(`left_field()` of `battle_forms.gd`).
+
+- **Given** a primal Groudon, **when** it is switched out then back in,
+  **then** still form 1 with Desolate Land, no words.
+- **Given** a primal Groudon, **when** it leaves alive, **then** form 1;
+  fainted, **then** form 0 and Drought.
+
+Tests: `tests/battle/primal_orb_test.gd::test_a_primal_switched_out_stays_primal_and_comes_back_unsaid`,
+`tests/battle/primal_orb_test.gd::test_a_fainted_primal_takes_its_own_form_and_ability_back_as_it_leaves`
+
+### HLD-111 Out of battle, Giratina, Genesect, Arceus and Silvally take the form their item gives
+
+As the reference's, whenever the item is given or taken, and as the
+Pokémon is made: Giratina is form 1 (Origin) holding Griseous Orb, else
+form 0; Genesect, Arceus and Silvally take the form at their drive's,
+plate's or memory's place (`ITEM_FORMS` of `WgPokemonService`), form 0
+for any other item, none, or a form their species has not. Only what the
+main games change follows: the form, its ability (by its place) and its
+stats; the HP stays as it is (each of these species' forms has the same
+base HP). The table is `item_form_rules`, beside `move_form_rules`; the
+held item's setter asks `follow_item()` of `WgPokemon`. A Pokémon read
+from a save, unbound, keeps the form it was saved with.
+
+- **Given** a Giratina, **when** it is given Griseous Orb, **then** form
+  1, Levitate, a higher Attack, the same HP; given another item or none,
+  form 0 and Pressure.
+- **Given** a Giratina made holding Griseous Orb, **then** form 1.
+- **Given** Arceus, Silvally or Genesect given each item, **then** the
+  form at its place; another item or none, form 0; a form the species has
+  not, form 0.
+- **Given** another species, or an unbound Pokémon, **then** its form
+  kept.
+
+Tests: `tests/party/item_form_test.gd::test_giratina_is_origin_holding_griseous_orb_given_or_taken`,
+`tests/party/item_form_test.gd::test_giratina_made_holding_its_orb_is_origin`,
+`tests/party/item_form_test.gd::test_arceus_silvally_and_genesect_take_their_item_s_form_at_its_place`,
+`tests/party/item_form_test.gd::test_a_form_its_species_has_not_is_form_0`,
+`tests/party/item_form_test.gd::test_another_species_or_an_unbound_pokemon_keeps_its_form`
