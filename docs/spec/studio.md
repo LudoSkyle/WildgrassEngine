@@ -1568,12 +1568,15 @@ Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_
 
 `fly_reset_attributes`, the reference's word before flying, an Escape
 Rope or Teleport, puts the player back on level 0 and releases its hold
-on the bike, which it keeps; surfing ends where the warp lands it. On
-another character it does nothing.
+on the bike, which it keeps; surfing ends at once, back on the bike
+ridden before it, as the reference's (`WgRideService.take_off()`, PTY-072).
+On another character it does nothing.
 
 - **Given** the player on a bridge, held on its bike, **when** an event
   calls it on itself, **then** nothing changes; on the player, it is on
   level 0, not held, still on its bike.
+- **Given** the player surfing, the bike ridden before, **when** it is
+  called, **then** the player is on the bike.
 
 Tests: `tests/studio/bike_words_test.gd::test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_bike`
 

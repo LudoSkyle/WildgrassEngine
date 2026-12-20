@@ -107,7 +107,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `await falling_hole_warp()` | the player down the holes of the map shown (the `ride` config's `hole_warps`), waiting until it is there |
 | `player_move_on_cracked_floor_update()` | the player treads where it landed: a cracked floor turns, a hole lets it fall again |
 | `enter_in_walking_state()` | the player on foot, walking: no more running, off its bike (refused while held on it); surfing goes on; on another character, nothing |
-| `fly_reset_attributes()` | before flying or an Escape Rope: the player back on the ground, no more held on its bike, which it keeps |
+| `fly_reset_attributes()` | before flying or an Escape Rope: the player back on the ground, no more held on its bike, which it keeps; surfing ends at once, back on the bike ridden before it (`Wildgrass.ride.take_off()`) |
 | `enter_in_fishing_state()`, `leave_fishing_state()` | the player fishes: its look holds `fish` (`surf_fish` while it surfs), its drawings 0 to 3 a step each 6 frames, the last kept; on foot, off its bike, 8 units lower (`offset_screen_y`). Left: 3 to 0, then its walk's or surf's again, at its cell ([Change the player look](Change-the-player-look)) |
 
 The same moves on this event (or, in a route's step, on the character moving): `moveto`, `move_random_within_zone`, `move_random_within_systemtag`, `find_path`, `stop_path`, `animate_from_charset`.
