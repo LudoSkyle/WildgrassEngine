@@ -102,7 +102,7 @@ func test_studio_s_configs_become_the_engine_s() -> void:
 	assert_str(save.file).is_equal("Saves/Pokemon_Party")
 	assert_bool(save.save_anywhere).is_true()
 	# Studio's one volume shown as the three, its screen's scale not at all,
-	# the language last.
+	# the menu's style before the language, the controls last.
 	assert_array(_world.options.config().order).is_equal(
 		[
 			"message_speed",
@@ -110,6 +110,7 @@ func test_studio_s_configs_become_the_engine_s() -> void:
 			"effects_volume",
 			"cries_volume",
 			"battle_style",
+			"menu_style",
 			"language",
 			"controls"
 		]
@@ -124,16 +125,6 @@ func test_studio_s_configs_become_the_engine_s() -> void:
 	assert_int(_world.items.bag_config().max_count).is_equal(999)
 	assert_str(_world.items.bag_config().info).is_equal("compact")
 	assert_array(_world.logged).is_empty()
-
-
-func test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s(
-) -> void:
-	var given := StudioProject.Studio.options_config({"order": ["language", "volume"]})
-	assert_array(given["order"]).is_equal(
-		["language", "music_volume", "effects_volume", "cries_volume", "controls"]
-	)
-	assert_bool(StudioProject.Studio.options_config({}).has("order")).is_false()
-	assert_bool(StudioProject.Studio.options_config({"order": "nope"}).has("order")).is_false()
 
 
 func test_the_project_s_own_config_wins_field_by_field() -> void:

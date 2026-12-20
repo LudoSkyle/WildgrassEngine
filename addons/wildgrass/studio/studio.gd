@@ -382,7 +382,9 @@ func _options() -> Dictionary:
 ## The `options` config as Studio's options (its `game_options_config`):
 ## its order, each option as the engine shows it (`OPTIONS_SHOWN_AS`), the
 ## language (the owner's choice: Studio has no such row; shown only when the
-## game offers more than one) and the controls last, and its message speeds.
+## game offers more than one), the menu's style after the message frame (else
+## before the language; shown only when the game offers two styles), the
+## controls last, and its message speeds.
 static func options_config(studio_options: Dictionary) -> Dictionary:
 	var given := {"message_speeds": MESSAGE_SPEEDS.duplicate(), "message_speed": MESSAGE_SPEED}
 	if studio_options.get("order") is Array:
@@ -394,6 +396,11 @@ static func options_config(studio_options: Dictionary) -> Dictionary:
 				order.append(str(id))
 		if not order.has("language"):
 			order.append("language")
+		# The menu's style (feature 43): Studio has none; after the message
+		# frame, else before the language.
+		if not order.has("menu_style"):
+			var after := order.find("message_frame")
+			order.insert(after + 1 if after >= 0 else order.find("language"), "menu_style")
 		# The controls screen's entry last (feature 44): Studio has none.
 		if not order.has("controls"):
 			order.append("controls")
