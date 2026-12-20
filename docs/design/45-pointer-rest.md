@@ -122,8 +122,8 @@ moves.
 | Click the box's name | its options, as confirm on it | ref |
 | Click a box's arrow (Studio's look) | the box before or after | ref |
 | Click the view's or the way's mark | the next view or way, as their keys | ref |
-| Wheel | the box before or after, going round | ask (Q1) |
-| Right click | cancel: stops a move, clears the marks, or closes | ask (Q2) |
+| Wheel | the box before or after, going round | Q1, the owner's |
+| Right click | cancel: stops a move, clears the marks, or closes | Q2, the owner's |
 
 - **The battle view's arrows.** The engine's look draws no arrows by the
   battle box. Studio's look draws its own, if any, and a click on them
@@ -222,29 +222,32 @@ and the rule has no gesture for left and right.
 ## Questions
 
 These belong to the owner: the reference and the 19/12 rule disagree, or
-neither says.
+neither says. Chosen by the owner, 20/12: each recommendation.
 
 - **Q1. The PC's wheel.** The reference changes box. The rule says up and
   down, which would move the cursor one row a notch in a box of 5 rows.
   *Recommended: the box before or after, as the reference, as the save
-  slots took the reference's wheel.*
+  slots took the reference's wheel.* Chosen by the owner, 20/12: the box
+  before or after.
 - **Q2. The PC's right click.** The reference moves the marked Pokémon (X)
   or buzzes. The rule says cancel: stop a move, clear the marks, close.
   The engine gives `move_marked` no key by default. *Recommended: cancel,
-  the same everywhere.*
+  the same everywhere.* Chosen by the owner, 20/12: cancel.
 - **Q3. The bottom bar's buttons in Studio's looks.** The reference clicks
   them on almost every screen. Studio's looks draw them on most screens
   (the bag, the party, the Pokédex, the PC, the summary, the options…),
   but only the trainer card's and the shortcuts' quit keys take a click.
   *Recommended: yes, a click on a key's picture does that key, in Studio's
   looks only (the engine's looks draw no buttons), in one later pull
-  request for every screen.*
+  request for every screen.* Chosen by the owner, 20/12: yes, in Studio's
+  looks, in one pull request after the others.
 - **Q4. The screens the reference gives no mouse to**: the world map, the
   language choice, the picture puzzle, the evolution, the hatching, the
   level up, the field moves and the item revealed. *Recommended: the rule
   too, last: hover and click where there is a cursor (the world map, the
   language choice, the puzzle); a click to go on and a right click to
-  cancel where the screen waits for a key.*
+  cancel where the screen waits for a key.* Chosen by the owner, 20/12:
+  the rule, last.
 
 ## Not here
 
@@ -278,12 +281,11 @@ develop, apart from feature 44's save slots (#759).
 2. **Choices and the message box**, both looks (`message_pointer.gd`).
 3. **The shops and the shortcuts**, both looks.
 4. **The quest book**, both looks.
-5. **The PC**, both looks, once Q1 and Q2 are answered. Until then, it is
-   written as recommended, with the wheel and the right click in one
-   function each.
+5. **The PC**, both looks, the wheel and the right click as Q1 and Q2
+   chose.
 6. **The options, learning a move, the move reminder and the trainer
    card**, both looks.
 7. **The summary**, both looks (`summary_pointer.gd`).
 8. **Mining, Voltorb Flip and the slot machine.**
-9. **The bottom bar's buttons**, if Q3 says so.
-10. **The screens of Q4**, if Q4 says so.
+9. **The bottom bar's buttons** in Studio's looks (Q3).
+10. **The screens of Q4**, last.
