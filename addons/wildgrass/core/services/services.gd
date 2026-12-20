@@ -212,6 +212,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.shops = shops
 	followers = make(&"followers", WgFollowersService, [log, hooks, maps, walkers, species])
 	followers.watch_party(party)
+	walkers.traveller_stepped.connect(followers.step)
 	events.followers = followers
 	particles = make(&"particles", WgParticlesService, [paths, log, walkers, hooks, config])
 	particles.story = story

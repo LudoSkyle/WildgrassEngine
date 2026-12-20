@@ -85,7 +85,7 @@ This page covers followers: the Pokémon walking behind the player, people who w
 | `stop_pokemon()` | no Pokémon follows |
 | `follow_party` | the party's first Pokémon with HP left follows (off by default; a new game turns it off) |
 | `pokemon_count`, `chosen`, `follow_chosen` | with `follow_party`: how many follow (1 by default); the one of the party chosen; true, it alone follows |
-| `followed()` | the party's Pokémon following now, in line |
+| `followed()` | the party's Pokémon following now, in line; each step of the player counts for those whose evolution counts steps ([Make Pokémon grow](Make-Pokemon-grow)) |
 | `at(index)` | the line's follower at `index`, the first behind the player at 0; null past its end |
 | `add(follower)`, `remove(follower)` | a person joins (hidden on the player's cell) or leaves the line |
 | `line`, `pokemon` | the line, the first behind the player; the line's Pokémon or null |

@@ -1159,16 +1159,50 @@ Why: what counts is read from its form's evolutions, else form 0's, the
 With `own` or `zero`, a form may count for an evolution it never takes;
 it never evolves wrongly by it.
 
-### PKM-129 In a Studio project, Studio's checks that count in battle are the engine's, with the reference's numbers
+### PKM-129 In a Studio project, Studio's checks that count in battle or by steps are the engine's, with the reference's numbers
 
 Farfetch'd by 3 critical hits in one battle, Primeape by 20 blows of Rage
 Fist, Bisharp by 3 Bisharp holding a Leader's Crest knocked out, Basculin
-by 294 HP lost to recoil; a thousand steps stays a check.
+by 294 HP lost to recoil; Pawmo, Bramblin and Rellor by 1000 steps
+(PKM-134).
 
 - **Given** Studio's `elv_kingambit`, **when** it is read, **then** it is
   3 Bisharp holding a Leader's Crest knocked out.
+- **Given** Studio's `elv_1000steps`, **when** it is read, **then** it is
+  1000 steps.
 
-Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_that_count_in_battle_are_the_engine_s_counting_conditions`
+Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_that_count_in_battle_or_by_steps_are_the_engine_s_counting_conditions`
+
+### PKM-134 An evolution by steps counts each step of the player for the party's Pokémon following
+
+Each step of the player that ends, its own or a script's, a slide too
+(not a jump), adds one to the count (PKM-128's, kept in the save) of each
+of the party's Pokémon following whose evolution counts steps: while
+following is on (`enabled`) and the party follows, the first
+`pokemon_count` alive and not eggs, or the chosen one alone. Its
+evolutions read as the `party` config's `evolutions_of` says. It evolves
+at its next level gained once the count reached the number.
+
+- **Given** two Vulpix evolving by 1000 steps, one following, **when** the
+  player takes 3 steps, **then** the first counted 3, the second 0; two
+  following, a step more: 4 and 1; following off, a step: 4 and 1.
+- **Given** the first fainted, two to follow, **when** the player takes a
+  step, **then** only the second counts it.
+- **Given** the second chosen alone, **when** the player takes 2 steps,
+  **then** it counted 2, the first 0; its form with no evolutions of its
+  own, `evolutions_of` `own`, a step: no count; back to `own_or_zero`,
+  Vulpix evolving by level instead, a step: no count.
+- **Given** a Vulpix evolving by 3 steps, **when** it counted 2, **then**
+  it does not evolve; at 3, it does.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_party_s_followers_whose_evolution_counts_steps_count_each_step`,
+`tests/walking/followers_pokemon_test.gd::test_only_the_chosen_one_counts_and_only_if_its_evolution_counts_steps`,
+`tests/walking/followers_pokemon_test.gd::test_an_evolution_by_steps_holds_once_its_count_reached_the_number`
+
+Why: as the reference, which counts the steps a script makes too, unlike
+the eggs' and the day care's. It counts the first places of the party,
+fainted ones too; here those following count, as the line shows them
+(a fainted Pokémon does not follow).
 
 ## The Pokérus
 
