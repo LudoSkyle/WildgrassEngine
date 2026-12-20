@@ -1512,6 +1512,18 @@ Tests: `tests/battle/choosing_screen_test.gd::test_the_step_is_one_a_tenth_of_a_
 `tests/battle/choosing_screen_test.gd::test_studio_s_picture_bounces_down_its_bar_up`,
 `tests/studio/battle_motion_look_test.gd::test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is`
 
+### BTL-231 A move the game's data lacks asks no target, the choice taken
+
+A Pokémon may know a move the game's moves do not have (data changed
+under a save). Chosen, no target is asked (the foe in front); the logic
+takes the choice and the turn plays, that move doing nothing.
+
+- **Given** Plainmon's first move `mystery`, unknown, **when** FIGHT
+  then it is chosen, **then** "The wild Flamon used Splash!", "But
+  nothing happened!", and the menu again.
+
+Tests: `tests/battle/choosing_screen_test.gd::test_a_move_the_data_lacks_asks_no_target_and_the_choice_goes_on`
+
 ### BTL-083 A move that may hit more than one asks its target in the box; those out of its reach are dimmed
 
 The foes on top, the player's side below, each as it stands; the cursor

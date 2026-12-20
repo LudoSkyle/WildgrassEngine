@@ -205,3 +205,26 @@ func test_a_switch_while_held_in_is_refused_on_the_party_screen_which_stays() ->
 	)
 	assert_array(_world.heard).not_contains(["Plainmon can't escape!", "Go! Aquamon!"])
 	assert_object(battle.active(0)).is_same(battle.sides[0][0])
+
+
+func test_a_move_the_data_lacks_asks_no_target_and_the_choice_goes_on() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle", &"tackle"], 100)])
+	# Its first move one the game's data has not.
+	_world.party.at(0).moves[0].move = &"mystery"
+	# FIGHT, the move the data lacks: no target asked, the turn plays, the
+	# menu again.
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"splash"], 5))
+	_world.stop_on = WgBattleScreen
+	await _world.play(battle)
+	var screen := _world.battle_screen()
+	_until(screen, &"menu")
+	assert_array(_world.heard).is_equal(
+		[
+			"A wild Flamon appeared!",
+			"Go! Plainmon!",
+			"The wild Flamon used Splash!",
+			"But nothing happened!"
+		]
+	)
+	screen.close()
