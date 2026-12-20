@@ -99,6 +99,24 @@ func test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lo
 		assert_str(own.species).override_failure_message(case[0]).is_equal(case[3])
 
 
+func test_after_a_battle_whose_count_reached_its_number_evolves_and_the_pokerus_spreads() -> void:
+	var counting := {"type": &"move_hits", "value": 1, "move": &"tackle"}
+	_world.species.find(&"plainmon").forms[0].evolutions.assign(
+		[{"species": &"aquamon", "form": 0, "conditions": [counting]}]
+	)
+	var own := _world.make(&"plainmon", [&"tackle"], 50)
+	var infected := _world.make(&"leafmon", [&"tackle"], 50)
+	infected.pokerus = 0x12
+	_world.add_party([own, infected])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.sides[1][0].hp = 1
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_array(battle.leveled).is_equal([own])
+	assert_str(own.species).is_equal("aquamon")
+	assert_bool(WgPokerus.is_infected(own)).is_true()
+
+
 func test_its_evolutions_come_over_the_battle_screen_which_closes_after_the_last() -> void:
 	_world.species.find(&"plainmon").forms[0].evolutions.assign(
 		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]

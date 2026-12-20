@@ -6,6 +6,7 @@ extends RefCounted
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 
 
 ## Whether `battler` may get HP back: not at full HP, nor under Heal Block
@@ -90,7 +91,7 @@ static func drain(
 
 ## `user` loses `amount` / `factor` HP, at least 1, "{pokemon} is damaged
 ## by the recoil!" before it may faint; nothing with Magic Guard or Rock
-## Head. The HP lost.
+## Head. The HP lost, counted for its evolution (`battle_growth.gd`).
 static func recoil(battle: WgBattle, user: WgBattler, amount: int, factor: float) -> int:
 	# Rock Head (design 41, batch 37): no recoil, Struggle's apart.
 	if not _BattleAbilities.hurt_indirectly(user) or user.ability == &"rock_head":
@@ -98,4 +99,6 @@ static func recoil(battle: WgBattle, user: WgBattler, amount: int, factor: float
 	var said: Array[WgBattleEvent] = [
 		WgBattleEvent.message(user.key("wg.battle.recoil"), {"pokemon": user.name()}, user)
 	]
-	return battle.hurt(user, maxi(floori(amount / factor), 1), &"", said)
+	var lost := battle.hurt(user, maxi(floori(amount / factor), 1), &"", said)
+	_BattleGrowth.recoiled(user, lost)
+	return lost

@@ -11,8 +11,10 @@
 ## traded with): those three make an evolution for that reason only;
 ## `check` (a name: a method of the party config's `evolution_checks`
 ## script, else the `evolution_check` hook); `mega` (never, outside
-## battle). Another type asks the `evolution_check` hook; unanswered, it is
-## false, logged once.
+## battle); `critical_hits`, `move_hits` (with `move`), `knocked_out`
+## (with `species` and `item`), `recoil`: its `evolution_count` reached
+## the number, as its battles counted it (`battle_growth.gd`). Another type
+## asks the `evolution_check` hook; unanswered, it is false, logged once.
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -139,6 +141,8 @@ func _holds(
 			return reason == type and (type == &"trade" or given == StringName(str(value)))
 		&"mega":
 			return false
+		&"critical_hits", &"move_hits", &"knocked_out", &"recoil":
+			return pokemon.evolution_count >= int(value)
 		&"check":
 			var named := str(value)
 			var checks := _checks_of(config)

@@ -3,9 +3,10 @@
 ## called with the Pokémon and the party, true if it holds. The party
 ## config's `evolution_checks` names this script for a Studio project.
 ##
-## Those counting battles or steps (Farfetch'd, Primeape, Bisharp,
-## Basculin, a thousand steps), Gimmighoul's coins and Ursaring's full moon
-## need what the engine has not yet: false, the party logging it once.
+## Those counting in battle (Farfetch'd, Primeape, Bisharp, Basculin) are
+## read as the engine's counting conditions (`studio_species.gd`). A
+## thousand steps, Gimmighoul's coins and Ursaring's full moon need what
+## the engine has not yet: false, the party logging it once.
 extends RefCounted
 
 

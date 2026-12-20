@@ -36,6 +36,7 @@ const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transfor
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _BattleDancer := preload("res://addons/wildgrass/battle/battle_dancer.gd")
+const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 
@@ -100,8 +101,9 @@ var offered: WgBattler
 var flee_tries := 0
 ## Each side's battlers, in party order.
 var sides: Array[Array] = [[], []]
-## The player's Pokémon that gained a level in this battle, in order: they
-## may evolve once it ends (step 3).
+## The player's Pokémon that gained a level in this battle, in order, then
+## those whose count may make them evolve (`battle_growth.gd`): they may
+## evolve once it ends (step 3).
 var leveled: Array[WgPokemon] = []
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The foe caught (step 4), and the ball that caught it; null if none.
@@ -585,6 +587,7 @@ func hurt(
 	events.append_array(said)
 	battler.take_damage(turn, lost, from, move)
 	if battler.hp == 0:
+		_BattleGrowth.fainted(battler, from)
 		_faint(battler)
 	elif hit.is_empty():
 		for effect in each_effects([battler]):
