@@ -128,6 +128,8 @@ func _made(id: StringName, options := {}) -> WgPokemon:
 	made.steps_left = options.get("egg", 0)
 	made.pokerus = options.get("pokerus", 0)
 	made.status = options.get("status", &"")
+	# Its code drawn at random: shiny one time in 4096, a ★ among its marks.
+	made.set_shiny(false)
 	return made
 
 

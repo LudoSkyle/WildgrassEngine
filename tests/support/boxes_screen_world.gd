@@ -119,6 +119,8 @@ func made(species_id: StringName, options := {}) -> WgPokemon:
 	if options.has("hp"):
 		made_one.hp = options["hp"]
 	made_one.steps_left = options.get("egg", 0)
+	# Its code drawn at random: never shiny unless a test makes it so.
+	made_one.set_shiny(false)
 	return made_one
 
 
