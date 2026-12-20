@@ -68,6 +68,13 @@ var shown := false:
 	set(value):
 		shown = value
 		_shown_changed()
+## How far below its place it stands, in pixels (above if less than 0):
+## the bounce of the Pokémon choosing (`battle_screen_bounce.gd`).
+var bounce := 0:
+	set(value):
+		var by := value - bounce
+		bounce = value
+		_bounced(by)
 
 
 ## Shows `shown` at `at_hp` HP (none: its HP as it is now). The screen
@@ -114,6 +121,11 @@ func compact() -> void:
 ## The bar shown or hidden as `shown` says: at once.
 func _shown_changed() -> void:
 	visible = shown
+
+
+## Its `bounce` moved it `by` pixels down: at once.
+func _bounced(by: int) -> void:
+	position.y += by
 
 
 ## Writes its name, gender, level, status and HP shown.
