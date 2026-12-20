@@ -8,6 +8,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const Controls := preload("res://tests/controls/controls_test.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 ## Ten rows: more than the eight shown.
 const ACTIONS: Array[String] = [
@@ -349,3 +350,25 @@ func test_a_studio_project_shows_its_buttons_first_in_the_reference_s_order() ->
 	DirAccess.remove_absolute(_world.sandbox.root + "config/controls.json")
 	_studio = StudioProject.install(_world)
 	assert_str(str(_world.controls.config().rows[2]["action"])).is_equal("ui_focus_next")
+
+
+func test_the_mouse_reaches_a_key_s_picture_a_row_scrolled_away_none() -> void:
+	var screen := _open()
+	_world.screens.advance(1.0)
+	await get_tree().process_frame
+	Mouse.move_onto(screen.cell_picture(1, 2))
+	assert_array([screen.row, screen.cell]).is_equal([1, 2])
+	assert_vector(_node(screen, "Frame/Rows/List/CellSelector").position).is_equal(Vector2(241, 17))
+	# The tenth row, past the eight shown: cut away, out of the pointer's
+	# reach.
+	Mouse.move_onto(screen.cell_picture(9, 0))
+	assert_int(screen.row).is_equal(1)
+	Mouse.press_on(screen.cell_picture(0, WgControlsScreen.PAD_CELL))
+	assert_array([screen.row, screen.cell]).is_equal([0, WgControlsScreen.PAD_CELL])
+	# No joypad: the pad cell says so; a key cell waits.
+	assert_bool(screen.waiting).is_false()
+	_write()
+	_press("ui_accept")
+	await get_tree().process_frame
+	Mouse.press_on(screen.cell_picture(0, 0))
+	assert_bool(screen.waiting).is_true()

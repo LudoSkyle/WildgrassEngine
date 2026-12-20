@@ -255,6 +255,36 @@ Tests: `tests/controls/controls_screen_test.gd::test_the_pad_cell_takes_a_button
 
 Tests: `tests/controls/controls_screen_test.gd::test_reset_asks_then_puts_back_every_default`
 
+### CTL-031 The pointer puts the cursor on a cell, a click waits for a key there; the wheel goes through the rows
+
+Every look the same (CTL-029, CTL-030); the engine's list is a `Tree`,
+its cells read by the helper's `listen_cells()`. The pointer moving over
+a cell puts the cursor there with its sound; over a row's name, the row,
+its cell kept; over Reset, Reset, which has no cell. A click on a cell
+acts as confirm, with its sound: it waits for a key there (the pad cell
+as confirm does, CTL-018); a click on a name only points at the row,
+but on Reset's it asks Reset. Nothing past the rows or the cells, while
+a key is awaited, a question asked, nor once closed. The right button is
+cancel: it closes the screen, and while a key is awaited it stops
+waiting, on every cell. The wheel goes up and down the rows.
+
+- **Given** the controls, **when** the pointer moves over Back's third
+  key cell twice, **then** the cursor there, one cursor sound; over Go's
+  name, Go, the third cell kept; a click on Back's name, Back, waiting
+  for nothing.
+- **Given** a click on Go's first cell, **then** "Press a key", the
+  confirm sound; the pointer moves nothing; the right button stops
+  waiting, Go's cells as they were; the wheel down, then up, Back, then
+  Go.
+- **Given** a click on Reset, **then** "Put back the default
+  controls?"; the right button then closes the screen.
+
+Tests: `tests/controls/controls_screen_test.gd::test_the_pointer_puts_the_cursor_on_a_cell_a_click_waits_for_a_key`,
+`tests/controls/controls_screen_test.gd::test_a_click_on_reset_asks_it_meanwhile_the_pointer_moves_nothing`
+
+Why: the right button cannot be a key here, as the keyboard's cancel
+key can: a key cell takes any key, Escape asks first.
+
 ## Studio's look
 
 `WgStudioControlsScreen` (`studio/look/studio_controls_screen.tscn`):
@@ -293,6 +323,16 @@ Tests: `tests/studio/controls_look_test.gd::test_the_selectors_follow_the_cursor
 
 Why: the reference's frame holds eight rows; a Studio project has
 fourteen actions (the owner's choice, 20/12: a list that scrolls).
+
+### CTL-032 The mouse reaches a key's picture; a row scrolled away, none
+
+- **Given** ten rows, **when** the mouse moves onto Back's third key
+  picture, **then** the cursor there, its red selector at (241, 17); onto
+  the tenth row's, cut away below the eight shown, nothing; pressed on
+  Go's pad picture with no joypad, "No joypad connected."; on Go's first
+  key, a key awaited.
+
+Tests: `tests/studio/controls_look_test.gd::test_the_mouse_reaches_a_key_s_picture_a_row_scrolled_away_none`
 
 ### CTL-023 The key buttons show their actions' keys as bound now
 

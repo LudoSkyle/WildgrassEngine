@@ -288,6 +288,7 @@ func _show_rows() -> void:
 		for at_cell in PAD_CELL + 1:
 			var picture := _frame.sprite(line, "", Vector2(KEYS_X + KEY_STEP * at_cell, 0))
 			picture.name = "Cell%d" % at_cell
+			_Pointer.listen(picture, point_at.bind(at, at_cell), click_on.bind(at, at_cell))
 			_show_cell(at, at_cell)
 	_list.move_child(_row_selector, -1)
 	_list.move_child(_cell_selector, -1)

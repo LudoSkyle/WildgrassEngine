@@ -377,6 +377,10 @@ pages and, where texts or configs change, a sample branch.
 8. **The save slots**, after the interface session's save screen is
    merged: Studio's look shares its cards (`studio_save_cards.gd`).
 9. **The map**: a click on the player opens the menu.
+10. **The controls screen's pointer**, both looks: the cell under the
+    pointer, a click waits for a key there, the right button cancels, also
+    a key awaited, the wheel goes through the rows. The engine's `Tree` is
+    read cell by cell (`listen_cells()`). Done: CTL-031, CTL-032.
 
 ## Not here
 

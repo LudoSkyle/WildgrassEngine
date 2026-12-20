@@ -104,6 +104,7 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 The options' last entry, *Controls*, opens the `controls` screen (`WgControlsScreen`): the player changes the keys and the buttons. A row per action of the `controls` config, its name, four key cells and one pad cell; *Reset* last.
 
 - **Moving.** Up and down change row, round the list; left and right change cell, stopping at the ends.
+- **With the mouse.** The cell under the pointer takes the cursor; a click on it waits for a key there. The right button stops waiting, else closes; the wheel goes through the rows.
 - **Changing a cell.** Confirm, then a key (a pad button or a trigger on the pad cell): it goes there, in the Input Map at once. The keys fill the cells from the first. *Escape* on a key cell asks whether to cancel or to take it; on the pad cell it cancels. With no joypad plugged in, the pad cell says so.
 - **A key other rows have** asks "This key is already assigned to '…'. Use it anyway?", naming them all: *Yes* takes it from each. A key that would leave a `needed` action with nothing is refused: "… needs at least one key."
 - **Kept.** As the screen closes, in `user://options.json` under `controls`: only the actions changed, their cells. One set for every save slot. Read again as the game starts, after the Input Map, the engine's joypad and Studio's keys.
@@ -162,7 +163,7 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 
 ## Mouse
 
-The pause menu, the battle, the bag, the party, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
+The pause menu, the battle, the bag, the party, the controls, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
@@ -197,7 +198,7 @@ func _takes_pointer_keys() -> bool:
 
 (`res://screens/thanks_screen.gd`: each row of `List` chosen by the pointer, run at a click.)
 
-A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's.
+A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's. `_Pointer.listen_cells()` adds the column under the pointer: a row of cells.
 
 ## Studio
 
