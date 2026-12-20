@@ -107,6 +107,17 @@ func on_move_prevention_user(
 	return &""
 
 
+## `move` of `user` reached `target`, a holder of it (its accuracy, its
+## immunity and Protect tested): true sends it back, played by `target`
+## on `user` (Magic Coat), its words said here; a move sent back is not
+## sent again. Asked of the target's effects, only for a status move that
+## can be (`reflectable`): `reflectors()` of `battle_field.gd`.
+func on_move_reflection(
+	_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
 ## A foe of its holder, `user`, tries to use `move`: `PREVENT` stops it
 ## (its message given), as `on_move_prevention_user()`. Asked of the
 ## effects of the user's foes on the field, after its own (Imprison).

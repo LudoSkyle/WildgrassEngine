@@ -672,7 +672,8 @@ func _attack(action: Dictionary) -> void:
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
 ## aimed at: can it act (`prevention()` of `battle_field.gd`), its PP,
 ## "used", its targets, then its procedure plays it as changed (`played()`
-## of `battle_field.gd`), its user remembering `move`.
+## of `battle_field.gd`), its user remembering `move`; stolen (Snatch:
+## `snatcher()` of `battle_field.gd`), played by its thief on itself.
 ## Not `stoppable`: a move another calls (Mirror Move's copy), nothing
 ## stops it and its user's history marks it `called`. A `used_line` says
 ## `{move}` in place of "used" (Metronome's "Waggling a finger…").
@@ -708,10 +709,14 @@ func use_move(
 		procedure.on_failure(self, user, move, targets, &"no_target")
 		user.remember(move, turn, false, called, target_side, target_position)
 		return
-	var played := _BattleField.played(self, procedure, user, move, targets)
+	var acting := _BattleField.snatcher(self, user, move)
+	if acting != null:
+		targets = [acting]
+	acting = user if acting == null else acting
+	var played := _BattleField.played(self, procedure, acting, move, targets)
 	_spread = targets.size() > 1
-	mold_breaking_user = user if played.id in BREAKING_MOVES else null
-	var reached := procedure.proceed(self, user, played, targets)
+	mold_breaking_user = acting if played.id in BREAKING_MOVES else null
+	var reached := procedure.proceed(self, acting, played, targets)
 	_spread = false
 	mold_breaking_user = null
 	if reached and String(move.id) in config.protect_lifting:

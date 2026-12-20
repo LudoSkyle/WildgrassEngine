@@ -211,6 +211,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.torment.refused": "100019:580",
 	"wg.battle.imprison": "100019:586",
 	"wg.battle.imprison.refused": "100019:589",
+	"wg.battle.snatch": "100019:751",
+	"wg.battle.magic_coat": "100019:761",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -243,7 +245,7 @@ const STOLE_LINES: Dictionary[String, String] = {
 ## (`.at_wild`) or a trainer's (`.at_foe`) (`at_target()` of
 ## `move_procedure.gd`), then the user's, the player's (`""`), a wild one
 ## (`.wild`) or a trainer's (`.foe`): Lock-On's, Curse's, Sky Drop's,
-## Transform's, Knock Off's.
+## Transform's, Knock Off's, Bestow's, Snatch's.
 const TWO_SIDED_LINES: Dictionary[String, int] = {
 	"wg.battle.lock_on": 651,
 	"wg.battle.curse": 1070,
@@ -251,6 +253,7 @@ const TWO_SIDED_LINES: Dictionary[String, int] = {
 	"wg.battle.transformed": 644,
 	"wg.battle.knocked_off": 1056,
 	"wg.battle.bestowed": 1117,
+	"wg.battle.snatched": 754,
 }
 const TWO_SIDED_VARIANTS: Array[String] = [
 	"", ".at_wild", ".at_foe", ".wild", ".at_wild.wild", ".foe", ".at_foe.foe"
@@ -567,6 +570,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.curse")
 			or key.begins_with("wg.battle.sky_drop")
 			or key.begins_with("wg.battle.transformed")
+			or key.begins_with("wg.battle.snatched")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
 		elif (

@@ -139,6 +139,76 @@ The Pokémon's index goes into the party's chosen value first.
 Tests: `tests/party/party_screen_test.gd::test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon`,
 `tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`
 
+### PTY-068 A move of a use of the engine's own is offered whatever its common event, the use winning
+
+The party config's `field_moves` names each move's built-in use
+(`share_hp` for Milk Drink and Soft-Boiled, `sweet_scent`, `defog`); a
+game's `WgFieldMoves.add()` wins over it; a name the engine does not know
+is logged and left out.
+
+- **Given** Pichu knowing Tackle, Milk Drink (common event 15), Sweet
+  Scent and Defog (no common event), **when** confirmed, **then** Milk
+  Drink, Sweet Scent, Defog, Give.
+- **Given** a game's use for Cut, **when** Cut is chosen, **then** the
+  screen closes with no common event and the game's use is run; taken
+  back, Cut has none.
+
+Tests: `tests/party/field_moves_test.gd::test_a_move_of_the_engine_s_own_use_is_offered_whatever_its_common_event`,
+`tests/party/field_moves_test.gd::test_a_game_s_use_wins_and_a_use_the_config_does_not_know_is_left_out`
+
+Why: the reference's moves of its own process (Fly, Milk Drink,
+Soft-Boiled, Sweet Scent, Surf) never run their Studio common event, which
+for some names another move's (Milk Drink's 15 is Fly's): the use is read
+first, as the reference reads it.
+
+### PTY-069 Milk Drink and Soft-Boiled give a fifth of the user's HP to another one hurt
+
+"Choose a Pokémon." is asked on the screen; the user loses what it gives.
+On itself, on one fainted or whose HP is full: "It won't have any effect.";
+cancelled, nothing. A user that would give its last HP is refused before
+any choice.
+
+- **Given** Pichu and Eevee at 1 HP, **when** Pichu's Milk Drink is used on
+  Eevee, **then** Eevee gains a fifth of Pichu's HP and Pichu loses it.
+- **Given** Pichu at a fifth of its HP, **when** Milk Drink is chosen,
+  **then** "It won't have any effect.", nothing asked.
+
+Tests: `tests/party/field_moves_test.gd::test_milk_drink_gives_a_fifth_of_the_user_s_hp_to_another_one_hurt`,
+`tests/party/field_moves_test.gd::test_milk_drink_is_refused_to_one_that_would_give_its_last_hp`
+
+Why: the reference lets a user at its last HP give them and faint, its HP
+below zero; the main games keep it above a fifth.
+
+### PTY-070 Sweet Scent brings out a wild Pokémon of the ground the player stands on
+
+The screen and the menu close first. Under any weather, "The sweet scent
+faded for some reason..."; on ground no table fits, "There doesn't seem to
+be anything here...". A roaming Pokémon there comes out first.
+
+- **Given** the player on grass with an Eevee table, **when** Sweet Scent
+  is used, **then** a wild Eevee is met; on bare ground, the first line;
+  under fog on the grass, the second.
+
+Tests: `tests/party/field_moves_test.gd::test_sweet_scent_closes_the_screen_and_brings_out_a_pokemon_of_the_ground`
+
+### PTY-071 Defog blows the fog away until the player leaves the map
+
+Offered always; refused ("It won't have any effect.") unless the weather
+shown is one of `defog_weathers` (fog). Used, the screen and the menu
+close, the field move bar shows, "{pokemon} used Defog!", then the
+weather shows none.
+
+- **Given** no weather, **when** Defog is chosen, **then** "It won't have
+  any effect." and the screen stays.
+- **Given** fog, **when** Defog is used, **then** "Pichu used Defog!" and
+  no weather shows.
+
+Tests: `tests/party/field_moves_test.gd::test_defog_without_fog_has_no_effect_and_the_screen_stays`,
+`tests/party/field_moves_test.gd::test_defog_says_it_is_used_and_clears_the_fog`
+
+Why: the reference has no Defog on the map (Studio's common event 32 is
+empty); this is the main games' (Diamond, Pearl, Platinum).
+
 ### PTY-012 Move swaps two Pokémon; on itself, nothing; cancel lets go
 
 "Move to where?" once one is picked; the `move` key starts at "Move which
