@@ -215,6 +215,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"slush_rush": _WeatherSpeed,
 	&"surge_surfer": _StatBoost,
 	&"quick_feet": _StatBoost,
+	&"analytic": preload("res://addons/wildgrass/battle/abilities/analytic.gd"),
+	&"triage": preload("res://addons/wildgrass/battle/abilities/triage.gd"),
+	&"truant": preload("res://addons/wildgrass/battle/abilities/truant.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

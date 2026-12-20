@@ -360,6 +360,38 @@ Why: the reference shows no item received. This window is the one the
 owner chose: the reveal of the game the look serves, drawn in the
 player's own frame.
 
+### SSC-188 The debug tools show as Studio's screens: a title band, the lines in the player's frame, ten at a time
+
+Studio's `debug` screen (`studio_debug_screen.tscn`): the drifting
+background; a 320 by 24 band across the top, the page's title at
+(10, 4) in colour 9; the lines in a window from (40, 34) to (280, 210)
+in the skin of the message frame the player picked (the look's first
+while none is), 16 pixels a line, ten at a time, the window following the
+cursor; Studio's cursor beside the chosen line; the keys at the bottom,
+confirm and cancel.
+
+- **Given** the tools opened, **then** the band holds the first page's
+  title, the window is drawn in the player's frame, the cursor in
+  Studio's `cursor` skin, the confirm and cancel keys shown.
+- **Given** the frame `m_3` picked, **then** the window is drawn in `m_3`.
+- **Given** a page of 13 tools and Back, **then** the first ten show, a
+  line every 16 pixels, the cursor at (10, 8); **when** down is pressed
+  eleven times, **then** Tool 2 to Tool 11 show, the cursor on the last
+  row; **when** up goes round from the first, **then** the cursor is on
+  Back, on the last row, the last ten shown; **when** up is pressed to
+  Tool 5, or a tool staying is chosen, **then** the window stays.
+- **Given** the cursor on a tool which takes five tools away and stays,
+  **when** it is chosen, **then** the shorter page shows from its first
+  line, the cursor on Back.
+
+Tests: `tests/studio/debug_look_test.gd::test_a_band_with_the_title_the_lines_in_the_player_s_frame_the_keys_at_the_bottom`,
+`tests/studio/debug_look_test.gd::test_ten_lines_at_a_time_the_window_following_the_cursor_round`,
+`tests/studio/debug_look_test.gd::test_a_page_grown_shorter_shows_from_its_first_line`
+
+Why: the reference's debug tools are no screen of its own. This one is
+the one the owner chose from two mockups: Studio's screens around the
+engine's pages.
+
 ## Built as the game starts
 
 ### SSC-021 Each screen's look is built as the game starts, its first opening reading nothing

@@ -891,6 +891,17 @@ Visible choices:
   games since Gen 7.
 - Truant toggles on attempts in the reference; on turns in the main games.
 
+Stall, Analytic, Triage, Truant and Skill Link are built (ABL-137 to
+ABL-141), as the reference's. A Stall holder's move goes after the others
+in its priority, Quick Claw still first, two holders by speed. Analytic
+gives ×1.3 power when its holder moves last of the Pokémon standing
+(`attack_order`). Triage gives +3 priority to a move flagged `heal`.
+Truant loafs every other attempt ("{pokemon} is loafing around!",
+19:445), started afresh on a switch: the main games count turns, but with
+Poképédia the only readable wiki, the reference stays. Skill Link gives a
+multi-hit move the most of `multi_hit_counts`; Double Kick keeps two.
+Parental Bond, Dancer and Magic Bounce come in their own change.
+
 ### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 
 Statuses kept, cured or read, and answers to a faint by a blow.

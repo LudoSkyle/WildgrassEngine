@@ -32,7 +32,9 @@ var pages: Array[Dictionary] = []
 var cursor := 0
 
 var _shown: Array[Dictionary] = []
-var _buttons: Array[Button] = []
+## A control per line shown, in order: the engine's buttons, or a game's
+## own buttons or labels.
+var _buttons: Array[Control] = []
 var _busy := false
 
 
@@ -78,8 +80,11 @@ func back() -> void:
 ## The labels of the lines shown, Back last.
 func labels() -> Array[String]:
 	var found: Array[String] = []
-	for button in _buttons:
-		found.append(button.text)
+	for line in _buttons:
+		if line is Button:
+			found.append((line as Button).text)
+		elif line is Label:
+			found.append((line as Label).text)
 	return found
 
 
@@ -98,6 +103,14 @@ func refresh() -> void:
 	var heading := get_node_or_null(title) as Label
 	if heading != null:
 		heading.text = debug.label_of({"label": page["title"]}, texts)
+	_draw_lines()
+	cursor = clampi(cursor, 0, _shown.size() - 1)
+	_show_cursor()
+
+
+## Makes a control per line shown (`_shown`) in `_buttons`: the engine's,
+## a button each in the list. A game's screen may draw them its own way.
+func _draw_lines() -> void:
 	var box := get_node_or_null(list)
 	for button in _buttons:
 		button.queue_free()
@@ -115,8 +128,6 @@ func refresh() -> void:
 		_buttons.append(button)
 		if box != null:
 			box.add_child(button)
-	cursor = clampi(cursor, 0, _shown.size() - 1)
-	_show_cursor()
 
 
 func _move(step: int) -> void:
@@ -126,14 +137,16 @@ func _move(step: int) -> void:
 
 func _show_cursor() -> void:
 	for index in _buttons.size():
-		_buttons[index].set_pressed_no_signal(index == cursor)
+		var button := _buttons[index] as BaseButton
+		if button != null:
+			button.set_pressed_no_signal(index == cursor)
 	var scroller := get_node_or_null(scroll) as ScrollContainer
 	if scroller != null and cursor < _buttons.size():
 		_follow.call_deferred(scroller, _buttons[cursor])
 
 
 ## Scrolls the cursor's line into view, once the column is laid out.
-func _follow(scroller: ScrollContainer, button: Button) -> void:
+func _follow(scroller: ScrollContainer, button: Control) -> void:
 	if is_instance_valid(scroller) and is_instance_valid(button) and button.is_inside_tree():
 		scroller.ensure_control_visible(button)
 
