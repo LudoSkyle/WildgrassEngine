@@ -167,6 +167,7 @@ The pause menu, the battle, the bag, the party, the title and the Pokédex take 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
+- **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
