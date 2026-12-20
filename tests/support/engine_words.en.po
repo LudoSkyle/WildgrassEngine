@@ -3258,6 +3258,15 @@ msgstr "The wild {pokemon} is hurt!"
 msgid "wg.battle.is_hurt.foe"
 msgstr "The opposing {pokemon} is hurt!"
 
+msgid "wg.battle.berry_weakened"
+msgstr "The {item} weakened the damage to {pokemon}!"
+
+msgid "wg.battle.berry_weakened.wild"
+msgstr "The {item} weakened the damage to the wild {pokemon}!"
+
+msgid "wg.battle.berry_weakened.foe"
+msgstr "The {item} weakened the damage to the opposing {pokemon}!"
+
 msgid "wg.battle.hp_full"
 msgstr "{pokemon}'s HP is full!"
 

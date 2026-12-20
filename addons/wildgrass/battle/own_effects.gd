@@ -48,6 +48,7 @@ const _KeeBerry := preload("res://addons/wildgrass/battle/items/kee_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 const _Gem := preload("res://addons/wildgrass/battle/items/gem.gd")
+const _ResistBerry := preload("res://addons/wildgrass/battle/items/resist_berry.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
 
@@ -338,6 +339,24 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"normal_gem": _Gem,
 	&"expert_belt": preload("res://addons/wildgrass/battle/items/expert_belt.gd"),
 	&"metronome": preload("res://addons/wildgrass/battle/items/metronome.gd"),
+	&"occa_berry": _ResistBerry,
+	&"passho_berry": _ResistBerry,
+	&"wacan_berry": _ResistBerry,
+	&"rindo_berry": _ResistBerry,
+	&"yache_berry": _ResistBerry,
+	&"chople_berry": _ResistBerry,
+	&"kebia_berry": _ResistBerry,
+	&"shuca_berry": _ResistBerry,
+	&"coba_berry": _ResistBerry,
+	&"payapa_berry": _ResistBerry,
+	&"tanga_berry": _ResistBerry,
+	&"charti_berry": _ResistBerry,
+	&"kasib_berry": _ResistBerry,
+	&"haban_berry": _ResistBerry,
+	&"colbur_berry": _ResistBerry,
+	&"babiri_berry": _ResistBerry,
+	&"roseli_berry": _ResistBerry,
+	&"chilan_berry": _ResistBerry,
 	&"focus_sash": preload("res://addons/wildgrass/battle/items/focus_sash.gd"),
 	&"rocky_helmet": preload("res://addons/wildgrass/battle/items/rocky_helmet.gd"),
 	&"safety_goggles": preload("res://addons/wildgrass/battle/items/safety_goggles.gd"),

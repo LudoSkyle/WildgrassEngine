@@ -1184,3 +1184,57 @@ Tests: `tests/battle/power_item_test.gd::test_metronome_adds_0_1_for_each_succes
 Why: Better than the reference: it adds 1 to the row at each blow's
 damage, so a multi-hit move's blows grow × 1.1, × 1.2, × 1.3 within one
 use, a slip already reported; the row grows by use here.
+
+## The berries weakening a blow
+
+### HLD-084 Occa to Babiri and Roseli Berry halve a super effective blow of their type on their holder, then are used up
+
+As the reference's: Occa (Fire), Passho (Water), Wacan (Electric), Rindo
+(Grass), Yache (Ice), Chople (Fighting), Kebia (Poison), Shuca (Ground),
+Coba (Flying), Payapa (Psychic), Tanga (Bug), Charti (Rock), Kasib
+(Ghost), Haban (Dragon), Colbur (Dark), Babiri (Steel), Roseli (Fairy).
+The berry is used up, then "The {item} weakened the damage to
+{pokemon}!" (19:219), before the HP fall; the damage × 0.5, the damage's
+last modifier. Its holder counts as having eaten a berry.
+
+- **Given** a Fire holder of Passho Berry, **when** a Water Gun hits it,
+  **then** the berry's words, then half the damage it would take, the
+  berry gone.
+- **Given** a holder of Occa Berry, **when** a Fire blow hits it as hard
+  or less, a Water blow super effectively, or its own Fire blow hits a
+  foe, **then** the berry kept, nothing said.
+
+Tests: `tests/battle/resist_berry_test.gd::test_each_berry_halves_a_super_effective_blow_of_its_type_then_is_used_up`,
+`tests/battle/resist_berry_test.gd::test_a_berry_is_kept_for_a_blow_not_super_effective_another_type_or_another_target`,
+`tests/battle/resist_berry_test.gd::test_the_berry_s_words_come_before_the_hp_fall_of_half_the_damage`
+
+### HLD-085 Chilan Berry halves any Normal blow on its holder
+
+However hard it hits, as the reference's.
+
+- **Given** a holder of Chilan Berry, **when** a Normal blow hits it as
+  hard, **then** × 0.5 and the berry used up; a Fire blow, kept.
+
+Tests: `tests/battle/resist_berry_test.gd::test_chilan_berry_halves_any_normal_blow`
+
+### HLD-086 With Ripen the blow is quartered; a foe with Unnerve or As One keeps the berry; a substitute does not
+
+- **Given** a holder with Ripen, **when** the blow comes, **then** × 0.25.
+- **Given** a foe with Unnerve or As One, **then** × 1 and the berry kept.
+- **Given** a holder behind a substitute, **when** the blow hits the
+  substitute, **then** the berry is eaten and said all the same, as the
+  reference's.
+
+Tests: `tests/battle/resist_berry_test.gd::test_ripen_quarters_the_blow_and_a_foe_with_unnerve_keeps_the_berry`,
+`tests/battle/resist_berry_test.gd::test_a_substitute_taking_the_blow_eats_the_berry_all_the_same`
+
+### HLD-087 Eaten through Pluck, Bug Bite or Fling, the berry does nothing; brought back by Harvest, it waits for a blow
+
+- **Given** a holder of Occa Berry, **when** it is eaten another way,
+  **then** nothing said, its eater counted as having eaten a berry.
+- **Given** Occa Berry brought back by Harvest, **then** it stays held.
+
+Tests: `tests/battle/resist_berry_test.gd::test_eaten_through_pluck_or_brought_back_by_harvest_it_does_nothing`
+
+Why: Better than the reference: its Harvest eats the berry at once, for
+nothing, a slip; the berry waits for a blow.
