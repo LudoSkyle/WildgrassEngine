@@ -18,6 +18,7 @@ const SKILL_LINK := &"skill_link"
 
 func _init() -> void:
 	goes_past_dolls = true
+	strikes_many = true
 
 
 func deal_damage(
