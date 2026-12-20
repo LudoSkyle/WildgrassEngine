@@ -2502,6 +2502,111 @@ Tests: `tests/battle/shared_and_staged_test.gd::test_flower_shield_raises_the_de
 `tests/battle/shared_and_staged_test.gd::test_flower_shield_fails_with_no_grass_type`,
 `tests/battle/shared_and_staged_test.gd::test_rototiller_raises_the_grass_types_on_the_ground`
 
+### MOV-335 Teleport flees a wild battle, switches its user in a trainer's
+
+As the reference, at the priority Studio gives it (0): in a wild battle
+its user flees, either side's, "{pokemon} fled from battle!", the battle
+over (`fled`, `foe_fled`), whatever the number of wild Pokémon. In a
+trainer's, its user leaves as U-turn's: the player chooses who comes, a
+trainer's draws one; with no one to come, it stays. Nothing happens,
+unsaid, when a wild battle can't be fled (`WgBattleSetup.can_flee`; a
+trainer's, never fled, all the same) or its user is held (Wrap, Mean
+Look; a Ghost never, a Shed Shell frees a switch: `held()`); its own
+roots (Ingrain) don't hold it, and a Smoke Ball lets it go all the same.
+
+Kept as the reference: priority 0 (the main games: -6 since Gen 8);
+nothing said when it can't go.
+
+- **Given** a wild battle, **when** Teleport, **then** "{pokemon} fled
+  from battle!", the battle over; the wild one's, `foe_fled`.
+- **Given** a user held by Mean Look, **then** nothing; with a Smoke Ball,
+  as a Ghost or rooted, it flees.
+- **Given** a trainer's battle, never fled, **when** Teleport, **then**
+  the player chooses who comes; a trainer's draws; with no one to come or held, it
+  stays; held with a Shed Shell, it leaves.
+
+Tests: `tests/battle/leaving_and_beating_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_flees_a_wild_battle_either_side_s`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_held_or_the_battle_not_fled_does_nothing_unsaid`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_leaves_held_with_a_smoke_ball_as_a_ghost_or_rooted`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_in_a_trainer_s_battle_switches_its_user`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_with_no_one_to_come_or_held_stays_a_shed_shell_frees_it`
+
+### MOV-336 Beat Up strikes once for each standing one of its user's side
+
+A blow from each Pokémon of its user's side standing, its status or not,
+an egg never, in the side's order, on each target still standing; the
+blows stop once none stands. Each blow's power is the striker's species'
+base Attack in its form (Schooling's, not the one it transformed into)
+/ 10 + 5; each draws its own critical hit and random factor, and goes on
+past a doll. The effectiveness is said at the last blow, or the one that
+knocks its target out; then "Hit {count} time(s)!". The AI weighs all
+the blows together.
+
+Kept as the reference: a Pokémon with a status strikes (the main games:
+not); the whole side strikes, an ally trainer's Pokémon too.
+
+Why: Better than the reference: each blow's power comes from its
+striker's species' base Attack, as the main games (Poképédia, the fandom
+wiki); the reference's uses the striker's Attack in battle.
+
+Why: Better than the reference: the effectiveness is said once, at the
+last blow, as the other multi-hit moves, and the AI weighs the blows of
+those who strike; the reference's says it at each blow, and its AI
+counts the fainted too.
+
+- **Given** five of the player's, one fainted, one poisoned, one an egg,
+  **when** Beat Up, **then** three blows, "Hit 3 times!".
+- **Given** a striker of base Attack 100, another of 50, **then** blows of
+  15 and 10, 40 for the AI with the user; Schooling's form, 25.
+- **Given** a target at 1 HP, **then** one blow, "Hit 1 time!".
+
+Tests: `tests/battle/leaving_and_beating_test.gd::test_beat_up_strikes_once_for_each_standing_one_of_its_side_status_or_not`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_s_blow_is_the_striker_s_base_attack_over_ten_plus_five`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_s_blows_hurt_by_each_striker_s_power`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_stops_once_its_target_faints_its_effectiveness_said`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_on_several_targets_strikes_those_standing_till_none_does`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_s_effectiveness_is_said_at_its_last_blow_only`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_goes_on_past_a_doll_that_fades`
+
+### MOV-337 Parting Shot lowers, then its user leaves if a drop could land
+
+As the reference: its stages (Attack and Special Attack down one), then
+its user leaves as U-turn's (the player chooses who comes, a trainer's
+draws one; with no one to come, it stays), but only if one of its drops
+could land on a target as the stages came: one not at its bound (not at
+its top with Contrary), not kept off (Clear Body, Mist, unless the mold
+breaks). Held (Wrap, Mean Look; a Ghost never: `held()`), its user stays.
+Sent back (Magic Bounce, Magic Coat), its drops fall on its user, who
+still leaves on the same terms.
+
+Kept as the reference: its user stays when held (the main games: as
+U-turn); sent back, its user leaves (the wikis silent).
+
+Unverified: who leaves when it is sent back, Bulbapedia being
+unreachable; to look at again.
+
+Why: Better than the reference: its user stays only when none of its
+drops can land, whatever keeps them off (Clear Body, Mist, Flower Veil),
+and leaves when the mold breaks through Clear Body; the reference's
+names Clear Body and Mist alone, each tested across all its targets.
+
+- **Given** a foe, **when** Parting Shot, **then** -1 Attack and Special
+  Attack, the player chooses who comes; a trainer's draws.
+- **Given** a foe at -6 on both, with Contrary at +6, with Clear Body or
+  under Mist, **then** its user stays; at -6 on one only, or Contrary at
+  -6, or the mold broken, it leaves.
+- **Given** a user held by Mean Look, **then** it stays; a Ghost leaves.
+- **Given** a foe with Magic Bounce, **then** the user at -1, and it
+  leaves.
+
+Tests: `tests/battle/leaving_and_beating_test.gd::test_parting_shot_lowers_then_its_user_leaves`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_s_user_stays_when_no_drop_can_land`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_reads_contrary_at_its_top_or_rising`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_s_user_stays_when_clear_body_or_mist_keeps_its_drops_off`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_s_user_held_stays_a_ghost_leaves`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_sent_back_lowers_its_user_who_still_leaves`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

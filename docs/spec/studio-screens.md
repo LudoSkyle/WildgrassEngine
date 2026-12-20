@@ -145,12 +145,15 @@ Tests: `tests/studio/menu_look_test.gd::test_an_entry_s_screen_opens_once_the_me
 `tests/studio/menu_look_test.gd::test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once`,
 `tests/studio/menu_look_test.gd::test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first`
 
-### SSC-007 The pointer chooses, and a click runs once the slide is over and no key was taken that frame
+### SSC-007 The pointer chooses, and a click runs once the slide is over; it reaches the buttons through their pictures
 
 - **Given** the menu sliding in, **when** the pointer is on Options,
   **then** the bag stays chosen; after it, Options, with one cursor sound.
+- **Given** the menu in, **when** the mouse moves onto the third button,
+  **then** Save is chosen; pressed on the fourth, Exit runs.
 
-Tests: `tests/studio/menu_look_test.gd::test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken`
+Tests: `tests/studio/menu_look_test.gd::test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over`,
+`tests/studio/menu_look_test.gd::test_the_mouse_reaches_the_buttons_through_their_pictures`
 
 ### SSC-008 The menu's blur covers the whole game and grows in whole steps of opacity
 
@@ -169,7 +172,7 @@ corner, 8 pixels above and below a line of 16 pixels per entry shown, so
 it fits them. The entries' names start at x 18, Studio's cursor at x 6,
 its ink at 9, in the middle of the chosen line. Each opening starts on
 the first entry; up and down go round, confirm runs the entry, cancel
-closes, as the engine's menu.
+closes, and the mouse chooses and runs, as the engine's menu.
 
 - **Given** the menu opened, **then** its window is (width − 96, 0), 96
   by 16 + 16 a line, the lines 16 apart from (18, 8), each its entry's
@@ -179,10 +182,14 @@ closes, as the engine's menu.
 - **Given** the menu, **when** down twice, **then** the third entry, the
   cursor at (6, 40); up three times, the last; cancel closes it, and
   opened again it is on the first.
+- **Given** the menu, **when** the mouse moves onto the third line,
+  **then** Save is chosen, the cursor at (6, 40); pressed on the fourth,
+  Exit closes the menu.
 
 Tests: `tests/studio/column_menu_look_test.gd::test_a_column_of_the_entries_in_a_window_fitting_them_in_the_top_right_corner`,
 `tests/studio/column_menu_look_test.gd::test_its_window_is_the_player_s_message_frame_and_studio_s_cursor`,
-`tests/studio/column_menu_look_test.gd::test_the_cursor_goes_round_and_each_opening_starts_on_the_first_entry`
+`tests/studio/column_menu_look_test.gd::test_the_cursor_goes_round_and_each_opening_starts_on_the_first_entry`,
+`tests/studio/column_menu_look_test.gd::test_the_mouse_reaches_the_lines_through_the_window`
 
 Why: the reference has only its sliding buttons; the owner keeps the
 older column, drawn with Studio's pictures, for players who pick it.

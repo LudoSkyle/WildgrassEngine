@@ -224,6 +224,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"surge_surfer": _StatBoost,
 	&"quick_feet": _StatBoost,
 	&"analytic": preload("res://addons/wildgrass/battle/abilities/analytic.gd"),
+	&"parental_bond": preload("res://addons/wildgrass/battle/abilities/parental_bond.gd"),
 	&"triage": preload("res://addons/wildgrass/battle/abilities/triage.gd"),
 	&"truant": preload("res://addons/wildgrass/battle/abilities/truant.gd"),
 	&"magic_bounce": preload("res://addons/wildgrass/battle/abilities/magic_bounce.gd"),

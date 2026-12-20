@@ -63,11 +63,6 @@ func shown() -> Array[Dictionary]:
 	return _entries.shown()
 
 
-## True in a frame where a screen took a key: the pointer waits.
-func took_key() -> bool:
-	return _screens.took_input()
-
-
 ## True while the menu is shut: `enabled` false, or the story flag
 ## `menu_disabled`.
 func is_shut() -> bool:

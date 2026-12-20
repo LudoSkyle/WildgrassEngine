@@ -191,16 +191,27 @@ Tests: `tests/menu/menu_test.gd::test_save_closes_the_menu_once_saved_only`,
 Tests: `tests/menu/menu_test.gd::test_its_labels_are_translated_and_follow_the_language`,
 `tests/studio/layer_test.gd::test_the_engine_s_labels_say_studio_s_words_until_uninstalled`
 
-### MNU-010 The pointer over an entry chooses it, a click runs it, each with its sound
+### MNU-010 The pointer moving over an entry chooses it, a click runs it, each with its sound; the wheel and right button are keys
 
-Over the entry already chosen, nothing; a key taken in the same frame,
-the pointer waits.
+Over the entry already chosen, nothing; a still pointer, an entry brought
+under it, nothing. Nothing while an entry runs or the menu is hidden for
+an entry's screen. The right button is
+cancel, closing the menu; the wheel moves round as up and down. Every look
+the same (CTL-029, CTL-030).
 
-- **Given** the menu, **when** the pointer goes over Exit, **then** Exit
+- **Given** the menu, **when** the pointer moves over Exit, **then** Exit
   is chosen with the `cursor` sound; a click on it plays `confirm` and
   closes the menu.
+- **Given** the menu on its first entry, **when** the wheel goes up,
+  **then** the last; down twice, the second; the right button closes the
+  menu.
 
-Tests: `tests/menu/menu_test.gd::test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its_sound`
+Tests: `tests/menu/menu_test.gd::test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its_sound`,
+`tests/menu/menu_test.gd::test_the_wheel_moves_round_and_the_right_button_closes_the_menu`,
+`tests/menu/menu_test.gd::test_hidden_for_an_entry_s_screen_the_menu_takes_no_pointer`
+
+Why: one way for every screen (design 44). Hover acts on a real move
+only, so the menu no longer waits a frame after a key.
 
 ### MNU-011 An entry's own key opens it from the map, the menu not shown
 

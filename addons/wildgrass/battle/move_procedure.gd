@@ -17,6 +17,7 @@ const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 const _LockOn := preload("res://addons/wildgrass/battle/effects/lock_on.gd")
+const _ParentalBond := preload("res://addons/wildgrass/battle/abilities/parental_bond.gd")
 
 ## The moves that can't miss in a weather (the reference's Blizzard).
 const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
@@ -50,6 +51,15 @@ var goes_past_dolls := false
 ## Guard and Wide Guard included, as the reference's.
 var goes_past_protection := false
 
+## True if the move strikes many blows of its own (Fury Attack): Parental
+## Bond adds none.
+var strikes_many := false
+
+## The blow the move is striking, 0 the first, and how many it strikes
+## (Parental Bond's two); 0 and 1 between moves.
+var struck := 0
+var strikes := 1
+
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if not usable(battle, user, move):
@@ -71,8 +81,33 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	told.append_array(reached)
 	for effect in _BattleField.each_effects(battle, told, false):
 		effect.on_post_accuracy_check(battle, user, reached, move)
+	var bond := _bond(battle, user)
+	strikes = bond.blows_of(move, targets, strikes_many) if bond != null else 1
+	for count in strikes:
+		if count > 0:
+			# The second blow (Parental Bond's), once all still stand.
+			if not user.is_alive() or not targets.all(_standing) or _bond(battle, user) != bond:
+				battle.say("wg.battle.hit_times", {"count": count, "plural": count != 1})
+				break
+			bond.show_banner(battle)
+		struck = count
+		if bond != null:
+			bond.blow = count
+		_strike(battle, user, move, reached)
+	if strikes > 1 and struck == strikes - 1:
+		battle.say("wg.battle.hit_times", {"count": strikes, "plural": true})
+	struck = 0
+	strikes = 1
+	if bond != null:
+		bond.blow = 0
+	return true
+
+
+## One blow of the move on `reached`: its damage, sent back (Magic Coat),
+## then its added effects on those it reached past a doll.
+func _strike(battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgBattler]) -> void:
 	if not deal_damage(battle, user, move, reached):
-		return true
+		return
 	# A target sending it back plays it on its user, once (Magic Coat).
 	for reflector in _BattleField.reflectors(battle, user, move, reached):
 		reached.erase(reflector)
@@ -91,7 +126,19 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		)
 	if not reached.is_empty():
 		_affect(battle, user, move, reached)
-	return true
+
+
+## `user`'s Parental Bond, null without it (its ability changed, or kept
+## off: Gastro Acid); another's never reaches it.
+static func _bond(battle: WgBattle, user: WgBattler) -> _ParentalBond:
+	for effect in _BattleField.each_effects(battle, [user], false):
+		if effect is _ParentalBond:
+			return effect
+	return null
+
+
+static func _standing(target: WgBattler) -> bool:
+	return target.is_alive()
 
 
 ## Who throws `move` of `user` at `targets`, sent back or not (a move
@@ -123,8 +170,15 @@ func _affect(battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgB
 		not affected.is_empty()
 		and (taken_off or deal_status(battle, user, move, affected))
 		and (taken_off or deal_stats(battle, user, move, affected))
+		and not held_for_second_blow(move)
 	):
 		deal_effect(battle, user, move, affected)
+
+
+## True if `move`'s own effect waits for Parental Bond's second blow, this
+## the first (`SECOND_ONLY` of `abilities/parental_bond.gd`).
+func held_for_second_blow(move: WgMove) -> bool:
+	return strikes > 1 and struck == 0 and move.effect in _ParentalBond.SECOND_ONLY
 
 
 ## False if `move` fails as `user` uses it, "But it failed!" before it

@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # it, with Studio's pictures; pictures made by the test.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
 var _world: World
@@ -112,3 +113,13 @@ func test_the_cursor_goes_round_and_each_opening_starts_on_the_first_entry() -> 
 	screen = await _opened()
 	assert_str(String(screen.selected())).is_equal(String(shown[0]["id"]))
 	assert_vector(_cursor_at(screen)).is_equal(Vector2(6, 8))
+
+
+func test_the_mouse_reaches_the_lines_through_the_window() -> void:
+	var screen: WgStudioColumnMenuScreen = await _opened()
+	var lines := screen._buttons
+	Mouse.move_onto(lines[2])
+	assert_str(screen.selected()).is_equal("save")
+	assert_vector(_cursor_at(screen)).is_equal(Vector2(6, 8 + 2 * 16))
+	Mouse.press_on(lines[3])
+	assert_bool(screen.is_closed()).is_true()

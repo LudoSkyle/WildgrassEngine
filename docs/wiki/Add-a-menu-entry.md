@@ -78,7 +78,7 @@ The engine's entries, in order:
 
 ## The menu screen
 
-`menu` (`WgMenuScreen`): a column against the top right corner. Up and down move round, confirm runs the entry, cancel closes. The pointer over an entry chooses it; a click runs it. Its node: `list` (`Panel/Margin/Entries`), where a button per entry is added.
+`menu` (`WgMenuScreen`): a column against the top right corner. Up and down move round, confirm runs the entry, cancel closes. The pointer moving over an entry chooses it; a click runs it; the right button closes the menu and the wheel moves round. A look of yours wires each control it draws an entry with through `_listen(control, index)`. Its node: `list` (`Panel/Margin/Entries`), where a button per entry is added.
 
 A screen of yours that extends it may move as it opens and closes by overriding these, each awaited, keys waiting meanwhile:
 

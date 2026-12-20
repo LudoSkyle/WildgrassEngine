@@ -239,14 +239,17 @@ static func _runs_away(battle: WgBattle, battler: WgBattler) -> bool:
 ## True if an effect holds `battler` in (Wrap, Mean Look), its words
 ## unsaid, no speed tie drawn, running away (`running`) or switching out;
 ## a Ghost never, nor one switching out with a Shed Shell
-## (`free_to_switch()` of `battle_choosing.gd`).
-static func held_unsaid(battle: WgBattle, battler: WgBattler, running := false) -> bool:
+## (`free_to_switch()` of `battle_choosing.gd`). The effect named `passed`
+## doesn't hold it (Ingrain, for Teleport).
+static func held_unsaid(
+	battle: WgBattle, battler: WgBattler, running := false, passed := &""
+) -> bool:
 	if battler.has_type(&"ghost") or _BattleChoosing.free_to_switch(battle, battler, running):
 		return false
 	var said := battle.events.size()
 	var held := false
 	for effect in _BattleField.each_effects(battle, battle.fighting(), false):
-		if effect.escape_refusal(battle, battler, false):
+		if effect.name != passed and effect.escape_refusal(battle, battler, false):
 			held = true
 			break
 	battle.events.resize(said)
