@@ -1311,6 +1311,78 @@ Tests: `tests/battle/illusion_test.gd::test_transform_copies_a_disguised_target_
 Why: as the reference's; with Poképédia the only readable wiki, no two
 wikis to say a copy takes the holder's own look.
 
+## The turn's abilities: Stall, Analytic, Triage, Truant, Skill Link
+
+### ABL-137 A Stall holder's move goes after the others in its priority
+
+A move's priority and Quick Claw still come first; two holders go by
+speed, as the reference's.
+
+- **Given** a faster Stall holder and a slower foe using Tackle, **when**
+  the turn plays, **then** the foe moves first.
+- **Given** a slower Stall holder using Quick Attack against a faster
+  foe's Tackle, **then** the holder moves first; **given** two holders,
+  **then** the faster first.
+- **Given** a Stall holder's move that Quick Claw lets go first, **then**
+  it goes before the others in its priority; its running is not a move.
+
+Tests: `tests/battle/turn_abilities_test.gd::test_a_faster_stall_holder_moves_after_a_slower_foe`,
+`tests/battle/turn_abilities_test.gd::test_stall_keeps_the_priority_and_two_holders_go_by_speed`,
+`tests/battle/turn_abilities_test.gd::test_a_stall_holder_let_go_first_by_quick_claw_goes_first`
+
+### ABL-138 Analytic gives ×1.3 power to its holder's move when it moves last
+
+Last of the Pokémon standing this turn by their order (`attack_order`),
+as the reference's; a Pokémon that has not moved this turn has none.
+
+- **Given** an Analytic holder moving after its foe, **when** it hits,
+  **then** its power is ×1.3; moving before a standing one, or with no
+  place in the order, ×1; a fainted one after it does not count.
+- **Given** the same holder against a faster or a slower foe, **then** it
+  deals more damage to the faster.
+
+Tests: `tests/battle/turn_abilities_test.gd::test_analytic_strengthens_its_holder_s_move_when_it_moves_last`,
+`tests/battle/turn_abilities_test.gd::test_analytic_s_holder_hits_harder_moving_after_its_foe`
+
+### ABL-139 Triage gives its holder's healing moves +3 priority
+
+A move flagged `heal` (Recover, Giga Drain), as the reference's.
+
+- **Given** a Triage holder, **when** the priority of its Recover or Giga
+  Drain is asked, **then** +3; its Tackle's, 0; another's Recover, its
+  own.
+
+Tests: `tests/battle/turn_abilities_test.gd::test_triage_gives_its_holder_s_healing_moves_three_more_priority`
+
+### ABL-140 A Truant holder loafs around every other move it tries
+
+"{pokemon} is loafing around!" (19:445), its move lost; the count kept
+from one attempt to the next and started afresh as it switches out, as
+the reference's.
+
+- **Given** a Truant holder, **when** three turns play, **then** it moves
+  in the first and third and loafs in the second, its name said.
+- **Given** a Truant holder that tried a move, **when** it switches out,
+  **then** its next move goes; another Pokémon's move is never stopped.
+
+Tests: `tests/battle/turn_abilities_test.gd::test_truant_loafs_every_other_move`,
+`tests/battle/turn_abilities_test.gd::test_truant_starts_afresh_on_a_switch_and_minds_only_its_holder`
+
+Why: as the reference's, counted on attempts; the main games count the
+turns, but with Poképédia the only readable wiki, no two wikis to say so.
+
+### ABL-141 Skill Link gives a multi-hit move its most blows
+
+The most of the battle config's `multi_hit_counts` (5 in the main games'),
+as the reference's; a two-blow move keeps its two (Double Kick).
+
+- **Given** a Skill Link holder using Double Slap, **when** it hits,
+  **then** it hits the most times of the config's counts.
+- **Given** it uses Double Kick, **then** twice.
+
+Tests: `tests/battle/turn_abilities_test.gd::test_skill_link_gives_a_multi_hit_move_its_most_blows`,
+`tests/battle/turn_abilities_test.gd::test_skill_link_leaves_a_two_blow_move_at_two`
+
 ## Klutz
 
 ### ABL-068 A Pokémon with Klutz holds its item but its effect does not work; suppressed, it works again

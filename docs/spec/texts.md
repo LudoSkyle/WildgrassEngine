@@ -1006,6 +1006,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
 | `wg.battle.shadow_tag` | {pokemon}'s {ability} prevents switching! (Shadow Tag, its holder named) | `100019:881` |
 | `wg.battle.illusion_off` | {pokemon}'s illusion wore off! (Illusion) | `100019:478` |
+| `wg.battle.loafing` | {pokemon} is loafing around! (Truant) | `100019:445` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |
 | `wg.battle.fell_for_feint` | {pokemon} fell for the feint! (Feint, Hyperspace Hole) | `100019:526` |
