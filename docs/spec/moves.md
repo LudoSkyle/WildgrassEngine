@@ -1757,7 +1757,8 @@ Tests: `tests/battle/changed_abilities_test.gd::test_the_batch_s_procedures_are_
 `tests/battle/changed_abilities_test.gd::test_a_move_sent_back_gives_the_ability_the_other_way`,
 `tests/battle/changed_abilities_test.gd::test_a_move_sent_back_tests_its_new_target`,
 `tests/battle/changed_abilities_test.gd::test_no_move_changes_its_user_s_own_ability`,
-`tests/battle/changed_abilities_test.gd::test_an_ability_given_back_as_its_own_does_not_come_in_again`
+`tests/battle/changed_abilities_test.gd::test_an_ability_given_back_as_its_own_does_not_come_in_again`,
+`tests/battle/changed_abilities_test.gd::test_a_weather_lock_given_or_taken_is_told`
 
 ### MOV-292 Role Play copies its target's ability
 
