@@ -26,6 +26,9 @@ extends WgEventCommand
 ## A second trainer's id beside the player, three at a time (a triple);
 ## empty: none.
 @export var second_ally_trainer: StringName
+## The battle is fought in rotation (feature 46), whatever the trainer's
+## own flag; unread beside another trainer.
+@export var rotation := false
 ## The local switch turned off once a battle was played; empty: none.
 @export var disable := "A"
 ## The local switch turned on when the battle is won; empty: none.
@@ -57,8 +60,8 @@ func run(running: _Run) -> bool:
 
 
 ## Its battle's rules for `_Run.meet()` (`trainer`, `with`, `third`,
-## `ally`, `second_ally`, `can_lose`, `music`), its trainers read now if by
-## variables.
+## `ally`, `second_ally`, `can_lose`, `music`, `rotation`), its trainers
+## read now if by variables.
 func rules(running: _Run) -> Dictionary:
 	var ids := [trainer, with_trainer, third_trainer, ally_trainer, second_ally_trainer]
 	if by_variables:
@@ -76,7 +79,8 @@ func rules(running: _Run) -> Dictionary:
 		"with": ids[1],
 		"third": ids[2],
 		"ally": ids[3],
-		"second_ally": ids[4]
+		"second_ally": ids[4],
+		"rotation": rotation
 	}
 
 

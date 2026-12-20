@@ -486,7 +486,8 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 
 
 ## Every counter goes down, as the reference's: the field's, the sides',
-## the places', then the battlers'. An effect ended says so (`on_delete`)
+## the places', then the battlers' but those at a rotation battle's back
+## (feature 46: their counts wait). An effect ended says so (`on_delete`)
 ## and is gone.
 static func count_down(battle: WgBattle) -> void:
 	battle.field_effects = _counted(battle, battle.field_effects)
@@ -498,7 +499,8 @@ static func count_down(battle: WgBattle) -> void:
 			places[position] = _counted(battle, places[position])
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
-			battler.effects = _counted(battle, battler.effects)
+			if battler.ring.is_empty():
+				battler.effects = _counted(battle, battler.effects)
 
 
 static func _counted(battle: WgBattle, effects: Array) -> Array[WgBattleEffect]:

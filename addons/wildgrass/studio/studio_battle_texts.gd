@@ -317,6 +317,10 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.go.three": "100018:14",
 	"wg.battle.shift": "100059:316",
 	"wg.battle.shift.foe": "100059:318",
+	# A rotation battle's (feature 46): the first of each pair, the second
+	# the same words.
+	"wg.battle.rotate.left": "100018:39",
+	"wg.battle.rotate.right": "100018:41",
 	"wg.battle.come_back.switch": "100018:26",
 	"wg.battle.come_back": "100018:27",
 	"wg.battle.come_back.enough": "100018:28",
@@ -605,6 +609,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key in ["wg.battle.trainer.paid", "wg.battle.pay_day.picked_up"]
 		):
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
+		elif key.begins_with("wg.battle.rotate."):
+			all[key] = {"TRNAME(0000)": "trainer"}
 		elif key == "wg.battle.player.sent_out":
 			all[key] = {"TRNAME(0000)": "player", "PKNICK(0001)": "pokemon"}
 		elif key == "wg.battle.trainer.prize":

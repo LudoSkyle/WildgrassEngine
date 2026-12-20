@@ -1176,6 +1176,40 @@ Why: Better than the reference: beside two friends, the reference names
 only the player's Pokémon and the first friend's as they come, never the
 second friend's; the engine says each one sent out by its own.
 
+## Fighting in rotation
+
+A trainer whose `rotation` is on fights in rotation, alone;
+`start_trainer`'s `rotation` option, and the event command's `rotation`
+(`trainer_battle` passes it on), fight one battle so, whatever the
+trainer's flag. The reference has none, and a Studio trainer cannot ask
+for one: a Studio game starts it from a script with the option. The
+battle itself: [Battles](battles.md), BTL-147.
+
+### TRN-130 A trainer whose `rotation` is on, or the option, fights in rotation; beside another trainer, unread
+
+The battle is then neither a double nor a triple, its `triple` and
+`double` unread. With `with`, `third`, `ally` or `second_ally` given,
+`rotation` is unread, said once in the log.
+
+- **Given** Amy of rotation, her `triple` on too, **when** her battle
+  starts, **then** it is a rotation battle, one place a side.
+- **Given** Amy without it, **when** `start_trainer` is given `rotation`,
+  **then** that battle is one.
+- **Given** Amy of rotation with Lou (`with`), **when** the battle starts,
+  **then** it is a double.
+- **Given** the event command's `rotation` on, **when** its rules are
+  read, **then** they ask for rotation.
+
+Tests: `tests/battle/rotation_start_test.gd::test_a_trainer_whose_rotation_is_on_fights_in_rotation_its_triple_unread`,
+`tests/battle/rotation_start_test.gd::test_the_option_fights_one_battle_in_rotation_whatever_the_trainer_s_flag`,
+`tests/battle/rotation_start_test.gd::test_beside_another_trainer_rotation_is_unread`,
+`tests/battle/rotation_start_test.gd::test_the_event_command_asks_for_rotation_in_its_rules`
+
+Why: the main games fight the same trainer in a triple in one version
+and in rotation in the other, so one battle may ask for it; rotation
+battles are one against one, never beside an ally (Bulbapedia, the fandom
+wiki).
+
 ## Its mind in a double
 
 ### TRN-068 From AI level 5, a move on one target aims at the foe it weighs most on

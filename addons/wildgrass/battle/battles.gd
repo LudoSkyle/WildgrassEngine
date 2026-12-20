@@ -34,6 +34,7 @@ const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
 const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
+const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
@@ -408,7 +409,8 @@ func start_wild(found: Dictionary) -> StringName:
 ## made fresh, played on the battle screen; its result (`won`, `lost`), or
 ## &"" if it could not be played: an unknown trainer, one with no Pokémon,
 ## a party with none able to fight. A trainer whose `double` is on fights
-## two at a time (step 8), one whose `triple` is on three at a time.
+## two at a time (step 8), one whose `triple` is on three at a time, one
+## whose `rotation` is on in rotation (feature 46).
 ## `options`: `with` (none), a second trainer's id, the two fighting
 ## together, two at a time, each its own in its place (step 8); `third`
 ## (none), a third trainer's, the three together, three at a time; `ally`
@@ -425,7 +427,9 @@ func start_wild(found: Dictionary) -> StringName:
 ## the money won (`battle.prize`) goes to the bag. `id`, `with`, `third`,
 ## `ally` and `second_ally` may each be a trainer described by hand (`WgTrainer`), in no
 ## `trainers` folder (step 11); `battle_script` (none), the battle's own
-## script (`WgBattleScript`, step 11).
+## script (`WgBattleScript`, step 11); `rotation` (false), this battle
+## fought in rotation (feature 46), whatever the trainer's own flag; both
+## unread beside another trainer.
 func start_trainer(id: Variant, options := {}) -> StringName:
 	var ids: Array = [id]
 	for key: String in ["with", "third"]:
@@ -474,6 +478,7 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 		foes == 3 or setup.allies.size() == 2 or (foes == 1 and setup.trainers[0].triple)
 	)
 	setup.double = ids.size() > 1 or setup.trainers[0].double
+	_BattleRotation.set_up(setup, options, ids, log)
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))

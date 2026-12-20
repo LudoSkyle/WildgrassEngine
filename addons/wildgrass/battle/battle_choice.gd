@@ -4,7 +4,8 @@ class_name WgBattleChoice
 extends RefCounted
 
 ## `move`, `switch`, `run` or `item`; `mega`, a Mega Evolution the battle
-## plays (step 11); `shift`, a triple's end to the middle.
+## plays (step 11); `shift`, a triple's end to the middle; `rotate`, a
+## rotation the battle plays (feature 46).
 var kind: StringName = &"move"
 ## The move's index among its moves; -1: Struggle. An item's: the move it
 ## gives PP to, -1 if none.
@@ -23,6 +24,11 @@ var forced: WgMove = null
 ## A move's user Mega Evolves first (step 11), if it may
 ## (`WgBattle.can_mega_evolve()`).
 var mega := false
+## In a rotation battle (feature 46), the front first rotates the one at
+## its back on this side (`left`, `right`) in, if it may
+## (`WgBattle.can_rotate()`): `move` is then that one's, which uses it this
+## turn. Empty: no rotation.
+var rotate: StringName = &""
 
 
 ## Use its move `index` on the foe at `position` (side 1).

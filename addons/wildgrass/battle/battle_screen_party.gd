@@ -66,6 +66,10 @@ static func party(screen: WgBattleScreen, forced: bool) -> int:
 		var own := battle.active(0, position)
 		if own != null and own.is_alive():
 			out.append(own.party_index)
+	# A rotation battle's back (feature 46): already out.
+	for back: WgBattler in battle.ring(0).slice(1):
+		if back != null:
+			out.append(back.party_index)
 	var opened := (
 		(
 			screens

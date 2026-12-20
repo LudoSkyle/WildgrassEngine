@@ -30,6 +30,7 @@ const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.
 const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
+const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
@@ -257,7 +258,7 @@ func places() -> int:
 
 
 ## Sends out the first of `side` able to fight in each place; those sent.
-## Two trainers (step 8): each its first in its place.
+## Two trainers (step 8): each its first in its place; a rotation's back.
 func _send_first(side: int) -> Array[WgBattler]:
 	var sent: Array[WgBattler] = []
 	for position in places():
@@ -268,6 +269,7 @@ func _send_first(side: int) -> Array[WgBattler]:
 			sent.append(next)
 	for next in sent:
 		_send_out(next, next.position)
+	sent.append_array(_BattleRotation.stand_back(self, side))
 	return sent
 
 
@@ -306,10 +308,8 @@ func _own_on_field() -> Array[WgBattler]:
 ## The first of the player's Pokémon fainted on the field that another can
 ## replace; null if none (in a double, a place stays empty with none left).
 func _fainted_own() -> WgBattler:
-	if _BattleTrainer.first_able(self, 0, 0) == null:
-		return null
 	for own in _own_on_field():
-		if not own.is_alive():
+		if not own.is_alive() and not _BattleRotation.replacements(self, own).is_empty():
 			return own
 	return null
 
@@ -400,6 +400,17 @@ func can_shift(battler: WgBattler) -> bool:
 	return _BattleShift.can_shift(self, battler)
 
 
+## True if `battler` may bring the one at its back on the `way` side to the
+## front this turn (a rotation battle, feature 46: `WgBattleChoice.rotate`).
+func can_rotate(battler: WgBattler, way: StringName) -> bool:
+	return _BattleRotation.can_rotate(self, battler, way)
+
+
+## `side`'s three in a rotation battle (feature 46): `[front, left, right]`.
+func ring(side: int) -> Array[WgBattler]:
+	return _BattleRotation.ring(self, side)
+
+
 ## Takes back the last choice the player made this turn (in a double, the
 ## first Pokémon's, to choose it again); an item chosen goes back to the
 ## bag. False if there was none.
@@ -450,6 +461,7 @@ func play_turn() -> Array[WgBattleEvent]:
 						self, other, forced if forced != null else _BattleAi.choice_for(self, other)
 					)
 				)
+	_BattleRotation.add_actions(self, actions)
 	_BattleMega.add_actions(self, actions)
 	_BattleOrder.mark_pursuits(self, actions)
 	actions.sort_custom(_BattleOrder.before)
@@ -496,7 +508,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 		or next == null
 		or next.trainer_index != 0
 		or not next.is_alive()
-		or next.on_field()
+		or not next.in_ball()
 		or next.pokemon.is_egg()
 	):
 		return []
@@ -512,6 +524,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	_BattleGo.say_go(self, [next])
 	_BattleField.enter(self, gone, next)
 	_switch_as_asked()
+	_BattleRotation.fill_fronts(self)
 	if _fainted_own() == null:
 		_BattleShift.center(self)
 	return _take_events()
@@ -647,6 +660,8 @@ func _act(action: Dictionary) -> void:
 			_BattleAi.run_away(self, battler)
 		&"shift":
 			_BattleShift.shift(self, battler)
+		&"rotate":
+			_BattleRotation.rotate(self, battler, choice.rotate)
 		_:
 			_attack(action)
 
@@ -749,7 +764,7 @@ func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[
 
 
 func _switch(gone: WgBattler, next: WgBattler) -> void:
-	if not next.is_alive() or next.on_field():
+	if not next.is_alive() or not next.in_ball():
 		return
 	var position := gone.position
 	if _BattleTrainer.is_player_s(gone):
@@ -890,6 +905,7 @@ func _end_turn() -> void:
 				offered = next
 			elif next != null:
 				_BattleTrainer.send_next(self, gone, next)
+	_BattleRotation.fill_fronts(self)
 	# Who is to leave (Emergency Exit), but not if fainted since.
 	var standing := func(asked: Dictionary) -> bool: return (asked["who"] as WgBattler).is_alive()
 	switch_requests.assign(switch_requests.filter(standing))
@@ -934,7 +950,7 @@ func _switch_as_asked() -> bool:
 
 func _first_able(side: int) -> WgBattler:
 	for battler: WgBattler in sides[side]:
-		if battler.is_alive() and not battler.on_field() and not battler.pokemon.is_egg():
+		if battler.is_alive() and battler.in_ball() and not battler.pokemon.is_egg():
 			return battler
 	return null
 
