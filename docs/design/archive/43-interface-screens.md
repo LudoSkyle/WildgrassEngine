@@ -125,7 +125,7 @@ Built: MNU-093, SSC-190.
   from, each `{"name": its words, "scene": the menu's scene}`, the first
   the one a player starts with. A style without a scene is logged and
   skipped.
-- `WgOptions.add_menu_style_option(screens)` adds `menu_style` when there
+- `options/menu_style_option.gd` adds `menu_style` when there
   are two or more: picking one points the `menu` screen to its scene
   (`screens.set_scene`). The engine adds it after the battle style, and
   the default order lists it there.

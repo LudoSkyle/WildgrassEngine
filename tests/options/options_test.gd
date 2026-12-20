@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Options := preload("res://addons/wildgrass/options/options.gd")
+const MenuStyleOption := preload("res://addons/wildgrass/options/menu_style_option.gd")
 const Log := preload("res://addons/wildgrass/core/log/log.gd")
 
 var _world: World
@@ -237,7 +238,7 @@ func test_the_menu_style_lists_the_config_s_menus_and_opens_the_one_picked() -> 
 	)
 	var options := _world.options
 	options.add_engine_options(_world.dialogue, _world.texts)
-	options.add_menu_style_option(_world.screens)
+	MenuStyleOption.add(options, _world.screens)
 	assert_array(options.values_of(&"menu_style")).is_equal([studio, column])
 	assert_str(options.text_of(&"menu_style")).is_equal("Modern")
 	assert_str(_world.screens.scene_path(&"menu")).is_equal(studio)
@@ -255,7 +256,7 @@ func test_the_menu_style_lists_the_config_s_menus_and_opens_the_one_picked() -> 
 func test_one_menu_style_or_none_adds_no_option() -> void:
 	for styles: Array in [[], [{"name": "Modern", "scene": "res://menu.tscn"}]]:
 		(_world.config.get_config(&"options") as WgOptionsConfig).menu_styles = styles
-		_world.options.add_menu_style_option(_world.screens)
+		MenuStyleOption.add(_world.options, _world.screens)
 		assert_bool(_world.options.option(&"menu_style").is_empty()).is_true()
 	assert_str(_world.screens.scene_path(&"menu")).is_equal(
 		"res://addons/wildgrass/menu/menu_screen.tscn"

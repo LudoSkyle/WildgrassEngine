@@ -12,6 +12,7 @@ const _LightsView := preload("res://addons/wildgrass/lights/lights_view.gd")
 const _AfterWalkers := preload("res://addons/wildgrass/walking/after_walkers.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 const _PadDefaults := preload("res://addons/wildgrass/controls/pad_defaults.gd")
+const _MenuStyleOption := preload("res://addons/wildgrass/options/menu_style_option.gd")
 
 ## A project setting here names a subclass to use instead of a service.
 const SERVICE_SETTING_PREFIX := WgServices.SETTING_PREFIX
@@ -498,7 +499,7 @@ func _ready() -> void:
 	options.add_volume_options(audio.config().buses)
 	options.add_run_option(walkers)
 	options.add_battle_style_option(battles)
-	options.add_menu_style_option(screens)
+	_MenuStyleOption.add(options, screens)
 	options.add_autosave_option(save.config().autosave)
 	# The game's, the engine's and an import module's keys are in: the
 	# player's come on top, and the options get the controls' entry.
