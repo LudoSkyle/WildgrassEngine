@@ -2369,3 +2369,96 @@ Tests: `tests/battle/blow_abilities_test.gd::test_mummy_gives_mummy_to_a_contact
 `tests/battle/blow_abilities_test.gd::test_mummy_spreads_from_a_fainted_holder_while_the_battle_goes_on`,
 `tests/battle/blow_abilities_test.gd::test_mummy_stays_unsaid_when_the_battle_ends_or_the_ability_cannot_change`,
 `tests/battle/blow_abilities_test.gd::test_mummy_answers_another_s_standing_user_only`
+
+## Forms by HP and by the weather: Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
+
+### ABL-167 Zen Mode takes its Zen form at half its HP or less, and back above
+
+Schooling's rule (`schooling.gd`, the forms by HP): coming onto the field
+and at each end of turn, its holder standing, at half its HP or less its
+odd form, else its even one: its banner, the form, then "Zen Mode
+triggered!" (18:191) or "Zen Mode ended!" (18:192), naming no Pokémon.
+Leaving the field, its even form, silently. A species without the form,
+nothing.
+
+- **Given** a wild Zenmon at half its HP, **when** the turn ends, **then**
+  its banner, form 1 and "Zen Mode triggered!"; above half again, form 0
+  and "Zen Mode ended!".
+- **Given** it in form 1, **when** it switches out, **then** form 0,
+  unsaid; a Zenmon of form 2, form 3 at half its HP and form 2 leaving.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_zen_mode_takes_its_zen_form_at_half_its_hp_and_back`,
+`tests/battle/hp_weather_forms_test.gd::test_zen_mode_on_entering_and_its_resting_form_on_leaving`,
+`tests/battle/hp_weather_forms_test.gd::test_zen_mode_keeps_its_pokemon_s_pair_of_forms`,
+`tests/battle/hp_weather_forms_test.gd::test_zen_mode_does_nothing_on_a_species_without_its_form`
+
+### ABL-168 Shields Down takes its Core form at half its HP or less, its Meteor form keeping statuses off
+
+Schooling's rule: at half its HP or less its odd form (Core), else form 0
+(Meteor), its banner then the form, unsaid; leaving, form 0. In form 0, a
+status given by another (a move, an ability) is kept off, its banner
+shown, unless that one breaks the mold; one given by none (Toxic Spikes)
+is not, as the reference's.
+
+Why: the reference asks for two lines that Studio's texts don't have
+(18:290, 18:291); the engine says nothing, its banner and form shown.
+
+- **Given** a Meteormon in form 0, **when** a foe poisons it, **then** its
+  banner and no poison; a mold breaker, or no one, poisons it.
+- **Given** it at half its HP, **when** the turn ends, **then** its
+  banner and form 1; then the poison is given.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_shields_down_keeps_statuses_off_in_its_meteor_form`,
+`tests/battle/hp_weather_forms_test.gd::test_shields_down_takes_its_core_form_at_half_its_hp_unsaid`
+
+### ABL-169 Power Construct takes its Complete form below half its HP at the end of a turn
+
+Its holder standing below half its HP, not in its Complete form (3) and
+its species having it: its banner, the form, "{pokemon} transformed into
+its Complete Forme!" (59:1922), and the max HP gained added to its HP. It
+stays Complete leaving the field; its own faint gives it the form it had
+back, silently.
+
+Why: Better than the reference: it says "You sense the presence of
+many!" (60:362), a slip, where Studio has the Complete Forme's line; and
+it gives the form back on any faint its holder takes part in, so its own
+blow fainting a foe ends the Complete form, while Poképédia has it
+Complete till the battle ends.
+
+- **Given** a Zygmon below half its HP, **when** the turn ends, **then**
+  its banner, form 3, "The wild Zygmon transformed into its Complete
+  Forme!" and its HP up by the max HP gained; at half, nothing.
+- **Given** it Complete, **when** a foe faints, **then** it stays so;
+  **when** it faints, **then** its form back.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_power_construct_takes_its_complete_form_below_half_its_hp`,
+`tests/battle/hp_weather_forms_test.gd::test_power_construct_does_nothing_fainted_or_on_another_species`,
+`tests/battle/hp_weather_forms_test.gd::test_power_construct_gives_nothing_back_never_having_taken_its_form`
+
+### ABL-170 Forecast takes the weather's form
+
+As it comes onto the field and as the weather felt changes (Air Lock
+too): the sun, form 2; rain, form 3; hail or snow, form 6; else form 0:
+its banner then the form, unsaid. About to lose its ability, form 0,
+without its banner.
+
+- **Given** a Castmon, **when** the sun, rain, hail then a sandstorm
+  start, **then** its banner and forms 2, 3, 6, 0.
+- **Given** it in rain, **when** its ability changes, **then** form 0, no
+  banner.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_forecast_takes_the_weather_s_form`,
+`tests/battle/hp_weather_forms_test.gd::test_forecast_on_entering_and_back_to_form_0_losing_its_ability`,
+`tests/battle/hp_weather_forms_test.gd::test_forecast_takes_its_form_switched_in_and_nothing_on_another_species`
+
+### ABL-171 Flower Gift takes its Sunshine form, raising its side's Attack and Sp. Def in the sun
+
+Forecast's rule with the sun's form 1. In the sun, its holder's and its
+allies' Attack and Sp. Def ×1.5; the Sp. Def not while a mold breaker
+acts.
+
+- **Given** a double with a Cherrymon, **when** the sun starts, **then**
+  its banner, form 1, and its ally's Attack and its Sp. Def ×1.5; a foe's,
+  as they are.
+
+Tests: `tests/battle/hp_weather_forms_test.gd::test_flower_gift_takes_its_sunshine_form_raising_its_side_s_attack_and_sp_def`
