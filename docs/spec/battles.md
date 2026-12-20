@@ -2026,6 +2026,80 @@ Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_won_or_fled_w
 Why: the reference keeps the battle from fading back between two
 evolutions; it goes from the battle to each, then to the map.
 
+### BTL-182 A Pokémon whose evolution counts critical hits counts them, all in one battle
+
+As the reference's: each critical hit it lands counts; as the battle
+ends under the number, its count goes back to 0.
+
+- **Given** Farfetch'd's evolution by 3 critical hits, **when** it lands
+  2 and the battle ends, **then** its count is 0; 3, it stays 3.
+- **Given** a blow not critical, **when** it lands, **then** nothing is
+  counted.
+
+Tests: `tests/battle/battle_growth_test.gd::test_critical_hits_count_and_go_back_to_0_under_the_number_as_the_battle_ends`,
+`tests/battle/battle_growth_test.gd::test_a_blow_not_critical_counts_no_critical_hit`
+
+### BTL-183 A move's blows, or the foes of a species holding an item knocked out, count for the evolution that asks
+
+- **Given** Primeape's evolution by Rage Fist, **when** it uses Rage Fist
+  then another move, **then** one is counted.
+- **Given** Bisharp's evolution by Bisharp holding a Leader's Crest,
+  **when** it knocks out one without the item, one holding it and a
+  Pokémon of another species holding it, **then** one is counted.
+
+Tests: `tests/battle/battle_growth_test.gd::test_the_blows_of_the_condition_s_move_count_not_another_s`,
+`tests/battle/battle_growth_test.gd::test_a_foe_of_its_species_holding_its_item_knocked_out_counts`
+
+### BTL-184 HP lost to recoil count while it stands, back to 0 as it faints
+
+As the reference's for Basculin: the HP its recoil took, once it stands;
+fainted, by recoil or by a foe, its count goes back to 0.
+
+- **Given** Basculin's evolution by recoil, **when** Double-Edge costs it
+  HP, **then** they count; when its recoil knocks it out, the count is 0.
+
+Tests: `tests/battle/battle_growth_test.gd::test_hp_lost_to_recoil_count_while_it_stands_and_go_back_to_0_as_it_faints`,
+`tests/battle/battle_growth_test.gd::test_a_recoil_count_goes_back_to_0_as_a_foe_knocks_it_out`
+
+Why: the reference counts the recoil asked, before rounding and Rock
+Head's or Magic Guard's; the engine counts the HP lost, as the main games.
+
+### BTL-185 After any battle, each of the player's own whose evolution counts may evolve, without a level
+
+Whatever the result (a defeat leaves none able: none evolves), once:
+added to those that gained a level (BTL-075).
+
+- **Given** a Pokémon whose count reached its number, **when** the battle
+  is won, **then** it evolves without having gained a level.
+- **Given** a battle lost, **when** it ends, **then** the counting
+  Pokémon is asked once, a Pokémon that counts nothing not.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_whose_count_reached_its_number_evolves_and_the_pokerus_spreads`,
+`tests/battle/battle_growth_test.gd::test_each_of_the_player_s_own_that_counts_may_evolve_once_whatever_the_result`
+
+Why: the reference asks for Farfetch'd, Primeape and Bisharp, never for
+Basculin, which so never evolves after a battle; the engine asks for all
+four.
+
+### BTL-186 After any battle, the infected pass the Pokérus on to their neighbours, and who fought may catch it
+
+As the reference's ([the Pokérus](pokemon.md#the-pokérus)): first each of
+the party infected as the battle ended infects its two neighbours, the
+party a ring, those cured or infected left; then each of the player's own
+that was on the field during a turn catches it 3 times in 65,536. Each
+strain drawn by the battle's draws.
+
+- **Given** an infected Pokémon third in a party of three, **when** a
+  battle ends, **then** the second and the first are infected.
+- **Given** a Pokémon that fought, **when** its draw is below 3 in
+  65,536, **then** it is infected; cured, never.
+
+Tests: `tests/battle/battle_growth_test.gd::test_after_a_battle_who_fought_draws_the_pokerus_and_the_infected_pass_it_on`,
+`tests/party/pokerus_test.gd::test_the_infected_pass_it_on_to_their_two_neighbours_the_party_a_ring`,
+`tests/party/pokerus_test.gd::test_one_infected_after_the_battle_passes_it_on_not_one_infected_by_it`,
+`tests/party/pokerus_test.gd::test_who_fought_catches_it_3_times_in_65536`,
+`tests/battle/battle_start_end_test.gd::test_after_a_battle_whose_count_reached_its_number_evolves_and_the_pokerus_spreads`
+
 ### BTL-076 A foe knocked out counts as defeated in the Pokédex, and as beaten for the quests
 
 The Pokédex keeps a count per species, saved; an older save counts none.

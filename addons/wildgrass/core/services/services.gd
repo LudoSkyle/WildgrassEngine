@@ -50,6 +50,8 @@ var trainer: WgTrainerService
 var pokemon: WgPokemonService
 ## The player's Pokémon.
 var party: WgPartyService
+## The Pokérus' days going by for the party (feature 29).
+var pokerus: WgPokerus
 ## The moves the party screen uses by the engine's own work (feature 42).
 var field_moves: WgFieldMoves
 ## Where the Pokémon go when the party is full (feature 33).
@@ -157,6 +159,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party = make(&"party", WgPartyService, [log, config, pokemon, pokedex, hooks])
 	boxes = make(&"boxes", WgBoxesService, [log, config, pokemon])
 	party.boxes = boxes
+	pokerus = WgPokerus.new(party, daytime)
+	daytime.clock_minute_changed.connect(pokerus.tell_minute)
 	daycare = make(&"daycare", WgDaycareService, [log, pokemon, bag])
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
@@ -466,6 +470,7 @@ func _add_parts() -> void:
 	save.add_part(&"trainer", trainer.state, trainer.restore, trainer.reset)
 	save.add_part(&"pokemon", pokemon.state, pokemon.restore, pokemon.reset)
 	save.add_part(&"party", party.state, party.restore, party.reset)
+	save.add_part(&"pokerus", pokerus.state, pokerus.restore, pokerus.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)

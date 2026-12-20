@@ -78,8 +78,13 @@ const MOST_FRIENDSHIP := 255
 @export var caught_by_player := false
 ## Above 0, it is an egg hatching after so many steps.
 @export var steps_left := 0
-## Its strain in the high 4 bits, the days left in the low 4.
+## Its strain in the high 4 bits, the days left in the low 4: infected
+## while days are left, cured once none are (`pokerus.gd`).
 @export var pokerus := 0
+## What its species' counting evolution counted, as the reference's single
+## count: critical hits, a move's hits, foes knocked out, HP lost to
+## recoil (`battle_growth.gd`).
+@export var evolution_count := 0
 ## `{condition: points}`, the conditions of `CONDITIONS`.
 @export var conditions: Dictionary[StringName, int] = {}
 ## The ribbons it wears, in the order given (feature 26).

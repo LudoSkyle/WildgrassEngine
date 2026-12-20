@@ -34,6 +34,7 @@ const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
 const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
+const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
@@ -761,6 +762,7 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		audio.restore()
 	if blacked_out and not point.is_empty():
 		await _send_back(point)
+	_BattleGrowth.finish(battle, party)
 	# After a defeat none is able, healed after: none evolves. Over the
 	# battle, as the reference's: from it to each evolution, then the map.
 	await _evolve(battle)
@@ -859,9 +861,10 @@ func _send_back(point: Dictionary) -> void:
 		events.start_common(common)
 
 
-## Each Pokémon that gained a level in `battle` and is able evolves if it
-## can, as the reference's: after a battle won or fled (feature 29's
-## screen, over the battle's, which closes with the last).
+## Each Pokémon that gained a level in `battle`, or whose count may make it
+## evolve, and is able evolves if it can, as the reference's: after a
+## battle won or fled (feature 29's screen, over the battle's, which
+## closes with the last).
 func _evolve(battle: WgBattle) -> void:
 	if party == null:
 		return
