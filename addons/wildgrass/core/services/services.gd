@@ -328,6 +328,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story
+	party.evolutions.tiles = tiles
 	party.dialogue = dialogue
 	party.audio = audio
 	party.texts = texts

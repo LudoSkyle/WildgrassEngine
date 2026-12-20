@@ -9,6 +9,7 @@ extends RefCounted
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioMainGames := preload("res://addons/wildgrass/studio/studio_main_games.gd")
+const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
 ## The map uses Studio's data gives a move by mistake (feature 42), read as
 ## none: Secret Power's 30, Rock Climb's common event ("Rock climb (check)"),
@@ -75,16 +76,23 @@ const EVOLUTION_TYPES: Dictionary[String, String] = {
 	"func": "check",
 	"gemme": "mega",
 }
-## Studio's checks that count in battle or by steps (its `func`
-## condition), as the engine's counting conditions (`battle_growth.gd`, the
-## followers' `step()`), with the reference's numbers.
-const COUNTING_CHECKS: Dictionary[String, Dictionary] = {
-	"elv_sirfetchd": {"type": &"critical_hits", "value": 3},
-	"elv_annihilape": {"type": &"move_hits", "value": 20, "move": &"rage_fist"},
+## Studio's checks (its `func` condition) that the engine's conditions
+## state, with the reference's numbers: those that count in battle or by
+## steps (`battle_growth.gd`, the followers' `step()`), Gimmighoul's coins,
+## Ursaring's full moon at night. Ursaring's under both names: the
+## reference's, and the one Studio's data packs give it.
+const ENGINE_CHECKS: Dictionary[String, Array] = {
+	"elv_sirfetchd": [{"type": &"critical_hits", "value": 3}],
+	"elv_annihilape": [{"type": &"move_hits", "value": 20, "move": &"rage_fist"}],
 	"elv_kingambit":
-	{"type": &"knocked_out", "value": 3, "species": &"bisharp", "item": &"leader_s_crest"},
-	"elv_basculin": {"type": &"recoil", "value": 294},
-	"elv_1000steps": {"type": &"steps", "value": 1000},
+	[{"type": &"knocked_out", "value": 3, "species": &"bisharp", "item": &"leader_s_crest"}],
+	"elv_basculin": [{"type": &"recoil", "value": 294}],
+	"elv_1000steps": [{"type": &"steps", "value": 1000}],
+	"elv_gimmighoul": [{"type": &"items", "value": 999, "item": &"gimmighoul_coin"}],
+	"elv_ursaring":
+	[{"type": &"moment", "value": "night"}, {"type": &"moon", "value": "full_moon"}],
+	"elv_ursaluna":
+	[{"type": &"moment", "value": "night"}, {"type": &"moon", "value": "full_moon"}],
 }
 ## Studio's genders and moments of the day (its tone variable), as the
 ## engine's; its day the morning too, as the main games' (the reference's
@@ -404,8 +412,8 @@ func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpecies
 		var conditions := []
 		for condition in _dicts(evolution, "conditions"):
 			if not str(condition.get("type", "")) in ["id", "form"]:
-				conditions.append(
-					evolution_condition(str(condition.get("type", "")), condition.get("value"))
+				conditions.append_array(
+					evolution_conditions(str(condition.get("type", "")), condition.get("value"))
 				)
 		form.evolutions.append(
 			{
@@ -524,15 +532,30 @@ static func _dict(data: Dictionary, key: String) -> Dictionary:
 	return value if value is Dictionary else {}
 
 
-## Studio's condition of an evolution as the engine's (feature 29): its
-## type renamed, its gender and moment named, its switch a story flag, a
-## check that counts in battle or by steps the engine's counting condition.
+## Studio's condition of an evolution as the engine's (feature 29): those
+## of a check the engine's conditions state (`ENGINE_CHECKS`), else the one
+## `evolution_condition()` gives.
+static func evolution_conditions(type: String, value: Variant) -> Array[Dictionary]:
+	if type == "func" and ENGINE_CHECKS.has(str(value)):
+		var stated: Array[Dictionary] = []
+		for condition: Dictionary in ENGINE_CHECKS[str(value)]:
+			stated.append(condition.duplicate())
+		return stated
+	return [evolution_condition(type, value)]
+
+
+## Studio's condition of an evolution as the engine's, one for one: its
+## type renamed, its gender and moment named, its switch a story flag, its
+## system tag (`env`) the tile data `system_tag` the player stands on.
 static func evolution_condition(type: String, value: Variant) -> Dictionary:
 	var named: String = EVOLUTION_TYPES.get(type, type)
 	match type:
-		"func":
-			if COUNTING_CHECKS.has(str(value)):
-				return COUNTING_CHECKS[str(value)].duplicate()
+		"env":
+			return {
+				"type": &"tile",
+				"data": &"system_tag",
+				"value": _StudioTileData.TAG_NAMES.get(int(value), str(int(value)))
+			}
 		"gender":
 			value = (
 				EVOLUTION_GENDERS[int(value)]

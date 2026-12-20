@@ -256,7 +256,8 @@ func evolution_of(
 ## `evolution_of()` gives), a coroutine: the `evolution` screen plays it
 ## (none known: at once); `forced`, it may not be cancelled (a stone). Then
 ## its species and form, its ability by its index, the HP it had lost; the
-## held item that made it evolve given up; seen and caught in the Pokédex
+## held item that made it evolve given up, the bag's items it needed
+## (`items`) used up; seen and caught in the Pokédex
 ## (no catch counted); the moves of its level and its evolution moves
 ## taught, over the screen; what it leaves behind (`left_behind`). True if
 ## it evolved; nothing changed until then.
@@ -281,11 +282,14 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 		_close(screen)
 		return false
 	for condition: Dictionary in evolution.get("conditions", []):
+		var type := StringName(str(condition.get("type", "")))
 		if (
-			StringName(str(condition.get("type", ""))) == &"held_item"
+			type == &"held_item"
 			and pokemon.held_item == StringName(str(condition.get("value", "")))
 		):
 			pokemon.held_item = &""
+		if type == &"items" and bag != null:
+			bag.remove(StringName(str(condition.get("item", ""))), int(condition.get("value", 0)))
 	_pokedex.catch(pokemon.species, pokemon.form)
 	_pokedex.count_caught(pokemon.species)
 	changed.emit()

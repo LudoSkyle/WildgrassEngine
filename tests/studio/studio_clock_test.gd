@@ -212,3 +212,15 @@ func test_a_new_game_or_a_game_loaded_takes_its_switches_clock() -> void:
 	_world.save.loaded.emit(1)
 	assert_str(_world.daytime.source).is_equal("real")
 	assert_bool(_world.daytime.paused).is_true()
+
+
+func test_off_the_player_s_clock_the_moon_s_day_is_the_day_of_the_month() -> void:
+	_set_gv(16, 14)
+	assert_int(_world.daytime.moon_day()).is_equal(14)
+	assert_str(WgMoon.phase(_world.daytime.moon_day())).is_equal("full_moon")
+	_set_gv(16, 28)
+	assert_str(WgMoon.phase(_world.daytime.moon_day())).is_equal("waning_crescent")
+	_world.story.set_flag(&"switch_7")
+	var reckoned := WgMoon.day_of(Time.get_date_dict_from_system())
+	_set_gv(16, (reckoned + 5) % 30)
+	assert_int(_world.daytime.moon_day()).is_equal(reckoned)
