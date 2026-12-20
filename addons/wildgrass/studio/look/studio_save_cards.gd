@@ -16,6 +16,7 @@ enum State { HIDDEN, GAME, NEW, DAMAGED }
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## The middle card's corner; each other one 240 further per place.
 const BASE := Vector2(47, 51)
@@ -153,6 +154,25 @@ func build(parent: Control) -> void:
 			frame.sprite(card, "", Vector2.ZERO).name = "Icon%d" % at
 
 
+## Wires each card to the pointer (feature 44): `on_point` and `on_click`
+## are given the card's place from the middle one, 0.
+func listen(on_point: Callable, on_click: Callable) -> void:
+	for at in cards.size():
+		var place := FIRST_PLACE + at
+		_Pointer.listen(cards[at], on_point.bind(place), on_click.bind(place))
+
+
+## What the pointer does on the card at `place` (0 the middle one), over it
+## or, `clicked`, pressing it: `step`, the places the row slides, and
+## `confirm`, true to choose the middle card. Over a card, nothing: the row
+## sliding under a still pointer would slide it again. A click on the
+## middle card chooses it; on another, the row slides to it.
+static func pointer_act(place: int, clicked: bool) -> Dictionary:
+	if not clicked:
+		return {"step": 0, "confirm": false}
+	return {"step": place, "confirm": place == 0}
+
+
 ## Fills every card from the games, the chosen one in the middle; its
 ## cursor blinks from its first drawing.
 func fill() -> void:
@@ -229,6 +249,8 @@ func _fill_card(card: Control, at: int) -> void:
 		)
 	)
 	box.size = box.texture.get_size() if box.texture != null else Vector2.ZERO
+	# The pointer finds the card over its box.
+	card.size = box.size
 	var cursor := card.get_node(^"Cursor") as TextureRect
 	cursor.set_meta(
 		&"sheet", frame.picture("load/cursor_main" if game else "load/cursor_corrupted_new")

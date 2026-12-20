@@ -6,9 +6,18 @@ const World := preload("res://tests/support/walking_world.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const CustomSaveSlots := preload("res://tests/support/custom_save_slots.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _chosen: Array[String] = []
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
 
 
 func before_test() -> void:
@@ -387,3 +396,93 @@ func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	assert_object(screen.dialogue).is_same(engine.dialogue)
 	assert_object(screen.texts).is_same(engine.texts)
 	screen.close()
+
+
+func _card(screen: WgSaveSlotsScreen, at: int) -> Button:
+	return screen.get_node("Cards/List").get_child(at) as Button
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+func test_the_pointer_chooses_a_card_and_a_click_asks_its_question() -> void:
+	_world.sandbox.write_json("config/save.json", {"slots": 3})
+	_world.save.write(2)
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	var screen := _open()
+	await get_tree().process_frame
+	Mouse.move_onto(_card(screen, 0))
+	Mouse.move_onto(_card(screen, 0))
+	assert_array([screen.selected(), _pressed(screen), sounds.played]).is_equal([1, 0, [&"cursor"]])
+	# Past the cards or before them, nothing.
+	screen.point_at(3)
+	screen.point_at(-1)
+	screen.click_on(3)
+	screen.click_on(-1)
+	assert_array([screen.selected(), sounds.played]).is_equal([1, [&"cursor"]])
+	# A click on another card: there, its question; its button not let go.
+	Mouse.press_on(_card(screen, 2))
+	_write()
+	assert_str(_world.dialogue.box.shown_text()).is_equal("File 3\nNew game")
+	assert_array([screen.selected(), _pressed(screen), sounds.played]).is_equal(
+		[3, 2, [&"cursor", &"confirm"]]
+	)
+	# While it asks, the cards do nothing.
+	screen.point_at(0)
+	screen.click_on(1)
+	assert_array([screen.selected(), sounds.played]).is_equal([3, [&"cursor", &"confirm"]])
+	_answer("ui_cancel")
+	await get_tree().process_frame
+	assert_bool(screen.is_closed()).is_false()
+
+
+func test_cards_written_again_after_an_erase_take_the_pointer() -> void:
+	_world.save.write(1)
+	_world.save.write(2)
+	var screen := _open()
+	await get_tree().process_frame
+	screen.click_on(0)
+	_write()
+	_press("ui_down")
+	_answer()
+	_press("ui_up")
+	_answer()
+	assert_bool(_world.save.has(1)).is_false()
+	await get_tree().process_frame
+	Mouse.move_onto(_card(screen, 1))
+	assert_int(screen.selected()).is_equal(2)
+
+
+func test_the_wheel_goes_through_the_cards_a_row_s_sideways_the_right_button_goes_back() -> void:
+	_world.sandbox.write_json("config/save.json", {"slots": 3})
+	var screen := _open()
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
+	assert_int(screen.selected()).is_equal(2)
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_UP)).is_true()
+	assert_int(screen.selected()).is_equal(1)
+	screen.horizontal = true
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(screen.selected()).is_equal(3)
+	_button(MOUSE_BUTTON_WHEEL_UP)
+	assert_int(screen.selected()).is_equal(2)
+	# Leaving through its crossfade, then closed by another, the cards do
+	# nothing.
+	screen.crossfade = 1.0
+	assert_bool(_button(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_array([screen.is_closed(), _chosen]).is_equal([false, ["0 cancel"]])
+	screen.point_at(0)
+	screen.click_on(0)
+	assert_array([screen.selected(), _chosen]).is_equal([2, ["0 cancel"]])
+	var other := _open()
+	other.close()
+	other.point_at(1)
+	assert_int(other.selected()).is_equal(1)

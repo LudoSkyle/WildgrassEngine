@@ -163,7 +163,7 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 
 ## Mouse
 
-The pause menu, the battle, the bag, the party, the controls, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
+The pause menu, the battle, the bag, the party, the save slots, the controls, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
@@ -199,6 +199,8 @@ func _takes_pointer_keys() -> bool:
 ```
 
 (`res://screens/thanks_screen.gd`: each row of `List` chosen by the pointer, run at a click.)
+
+A screen whose choices stand in a row turns the wheel sideways: `func _pointer_key(key: String) -> String: return {"up": "left", "down": "right"}.get(key, key)`.
 
 A `Tree`'s rows are wired at once: `_Pointer.listen_rows($Tree, point_at, click_on)` calls them with the place of the row under the pointer among the root's. `_Pointer.listen_cells()` adds the column under the pointer: a row of cells.
 

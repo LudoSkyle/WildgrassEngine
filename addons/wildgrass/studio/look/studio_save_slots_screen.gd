@@ -45,6 +45,7 @@ func _on_open(args: Dictionary) -> void:
 	_frame.sprite(self, "load/frame_load", Vector2.ZERO).name = "Header"
 	cards = _Cards.new(look, _frame, services, words())
 	cards.build(self)
+	cards.listen(_point_card, _click_card)
 	_frame.add_keys(self, [null, null, null, key_quit_text])
 	super._on_open(args)
 
@@ -65,6 +66,29 @@ func _on_input(event: InputEvent) -> bool:
 		if services.audio != null:
 			services.audio.play(&"confirm")
 	return super._on_input(event)
+
+
+## The pointer over the card at `place`, 0 the middle one: as the cards'
+## `pointer_act()` says.
+func _point_card(place: int) -> void:
+	_pointer_on(place, false)
+
+
+## A click on the card at `place`: as the cards' `pointer_act()` says.
+func _click_card(place: int) -> void:
+	_pointer_on(place, true)
+
+
+func _pointer_on(place: int, clicked: bool) -> void:
+	if cards.is_moving() or not _pointable(cards.index + place):
+		return
+	var act := _Cards.pointer_act(place, clicked)
+	if act["step"] != 0:
+		_move(act["step"])
+		_play(&"cursor")
+	if act["confirm"]:
+		_play(&"confirm")
+		_act()
 
 
 ## The cards' words.
