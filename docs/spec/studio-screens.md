@@ -889,6 +889,16 @@ Tests: `tests/studio/options_look_test.gd::test_a_value_changed_writes_its_butto
 
 Tests: `tests/studio/options_look_test.gd::test_cancel_closes_without_a_sound_and_confirm_on_the_frame_says_its_name`
 
+### SSC-198 The options' buttons take the pointer
+
+As the engine's rows (MNU-097): a button under the pointer gets the
+cursor, a click confirms there.
+
+- **Given** the options, **when** the frame's button is clicked, **then**
+  the cursor is on it and its name is said.
+
+Tests: `tests/studio/options_look_test.gd::test_the_mouse_moves_the_cursor_on_a_button_a_click_confirms_there`
+
 ## Saving and loading
 
 ### SSC-111 Cancel plays the decision sound on the save and load screens
@@ -1069,6 +1079,16 @@ Tests: `tests/studio/growing_look_test.gd::test_studio_s_window_where_the_refere
 
 Tests: `tests/studio/growing_look_test.gd::test_studio_s_screen_where_the_reference_places_each_part_the_marked_one_green`
 
+### SSC-200 The teaching's moves take the pointer where their selector stands
+
+As the engine's (PKM-127), at each selector's place, the selector shown
+or not.
+
+- **Given** it waits, **when** the third known move's place is clicked,
+  **then** it answers 2.
+
+Tests: `tests/studio/growing_look_test.gd::test_studio_s_moves_take_the_pointer_where_their_selector_stands`
+
 ### SSC-076 The evolution's background is chosen by the tag under the player, snow and ice each their own
 
 - **Given** no tag outside, **when** the evolution's background is chosen,
@@ -1207,6 +1227,17 @@ Tests: `tests/studio/move_reminder_look_test.gd::test_left_alone_it_asks_on_the_
 
 Tests: `tests/studio/move_reminder_look_test.gd::test_a_key_clicked_shows_pressed_released_on_it_does_its_key_s_action`,
 `tests/studio/move_reminder_look_test.gd::test_confirm_clicked_teaches_the_move_under_the_cursor`
+
+### SSC-199 The reminder's rows take the pointer at their selector's place
+
+As the engine's (PKM-126); a row is as large as its selector's picture,
+shown under the cursor only.
+
+- **Given** six moves, **when** the pointer moves onto the fourth row,
+  **then** the cursor is on the fourth move, the list one down, its
+  selector on the third row.
+
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_mouse_moves_the_cursor_on_a_row_the_list_following`
 
 Why: Better than the reference: a click on next or previous moves the
 cursor the key would; the reference's moves the list's alone, so a
