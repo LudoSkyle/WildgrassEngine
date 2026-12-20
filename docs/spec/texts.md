@@ -582,6 +582,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
 | `wg.options.switch` | SWITCH | `100042:13` |
 | `wg.options.set` | SET | `100042:14` |
+| `wg.options.menu_style` | MENU STYLE | — |
+| `wg.options.menu_style_help` | Choose the look of the pause menu. | — |
 | `wg.options.battle_style_help` | You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints. | `100042:15` |
 
 **Saving**
