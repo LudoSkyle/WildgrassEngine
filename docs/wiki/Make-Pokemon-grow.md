@@ -114,6 +114,9 @@ Each condition is `{"type": …, "value": …}` in an evolution's `conditions`.
 | `knocked_out` | it knocked out that many foes of `species` holding `item` (both in the condition) | a number |
 | `recoil` | it lost that many HP to recoil without fainting | a number |
 | `steps` | the player took that many steps with it following | a number |
+| `moon` | the moon shows that phase (`WgMoon.phase(Wildgrass.daytime.moon_day())`) | `full_moon`…, or a list |
+| `items` | the bag holds that many of `item` (in the condition), taken out as it evolves | a number |
+| `tile` | the player stands on a cell whose tile data `data` (in the condition) is that value | a value |
 
 Another `type` asks the `evolution_check` hook; unanswered, it is false, logged once.
 
@@ -202,4 +205,4 @@ To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Giv
 - [Start a wild battle](Start-a-wild-battle): experience after a battle.
 - [Add a Pokémon](Add-a-Pokemon): `growth_rate`, `moves`, `evolutions`.
 - [Play music and sounds](Play-music-and-sounds): the `level_up`, `evolve` and `evolved` roles.
-- [Studio: import a project](Studio-Import-a-project): a Studio project's evolution conditions are read as these, its own checks included: those that count, as the counting conditions (Farfetch'd, Primeape, Bisharp, Basculin in battle; Pawmo, Bramblin and Rellor by 1000 steps).
+- [Studio: import a project](Studio-Import-a-project): a Studio project's evolution conditions are read as these, its own checks included: those that count, as the counting conditions (Farfetch'd, Primeape, Bisharp, Basculin in battle; Pawmo, Bramblin and Rellor by 1000 steps); Gimmighoul's 999 coins as `items`; Ursaring's full moon at night as `moment` and `moon`; its `env` (a system tag) as `tile` on the tile data `system_tag`.

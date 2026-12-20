@@ -1120,8 +1120,13 @@ Tests: `tests/party/trade_test.gd::test_the_received_evolves_by_the_trade_on_the
 
 ### PKM-078 In a Studio project, Studio's conditions are the engine's, its "day" the morning and the day
 
+Its `env` (a system tag's number) is the tile data `system_tag` the
+player stands on, by the tag's name (PKM-137).
+
 - **Given** Studio's `dayNight` 3, **when** it is read, **then** the
   moments dawn and day; at 7:00, it evolves.
+- **Given** Studio's `env` 389, **when** it is read, **then** the tile
+  data `system_tag` `grass`.
 
 Tests: `tests/studio/evolution_test.gd::test_studio_s_conditions_are_named_as_the_engine_s`,
 `tests/party/evolution_test.gd::test_each_condition_holds_only_as_it_says`
@@ -1159,19 +1164,29 @@ Why: what counts is read from its form's evolutions, else form 0's, the
 With `own` or `zero`, a form may count for an evolution it never takes;
 it never evolves wrongly by it.
 
-### PKM-129 In a Studio project, Studio's checks that count in battle or by steps are the engine's, with the reference's numbers
+### PKM-129 In a Studio project, Studio's checks the engine's conditions state are read as them, with the reference's numbers
 
 Farfetch'd by 3 critical hits in one battle, Primeape by 20 blows of Rage
 Fist, Bisharp by 3 Bisharp holding a Leader's Crest knocked out, Basculin
 by 294 HP lost to recoil; Pawmo, Bramblin and Rellor by 1000 steps
-(PKM-134).
+(PKM-134); Gimmighoul by 999 Gimmighoul Coins in the bag (PKM-136);
+Ursaring at night under a full moon (PKM-135), by `elv_ursaring` or
+`elv_ursaluna`. The other checks stay Studio's own (PKM-079).
 
 - **Given** Studio's `elv_kingambit`, **when** it is read, **then** it is
   3 Bisharp holding a Leader's Crest knocked out.
 - **Given** Studio's `elv_1000steps`, **when** it is read, **then** it is
   1000 steps.
+- **Given** a species whose evolution needs level 20 and
+  `elv_ursaring`, **when** it is imported, **then** it needs level 20,
+  the night and a full moon.
 
-Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_that_count_in_battle_or_by_steps_are_the_engine_s_counting_conditions`
+Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_the_engine_s_conditions_state_are_read_as_them`,
+`tests/studio/species_test.gd::test_studio_s_species_become_the_engine_s`
+
+Why: the reference names the check `elv_ursaring`; Studio's own data
+packs give Ursaring `elv_ursaluna`, which the reference has not: read as
+either, Ursaring evolves.
 
 ### PKM-134 An evolution by steps counts each step of the player for the party's Pokémon following
 
@@ -1203,6 +1218,43 @@ Why: as the reference, which counts the steps a script makes too, unlike
 the eggs' and the day care's. It counts the first places of the party,
 fainted ones too; here those following count, as the line shows them
 (a fainted Pokémon does not follow).
+
+### PKM-135 An evolution by the moon holds under its phase
+
+Its `moon`, a phase or a list of them, holds when the moon shows one of
+them (TIM-065).
+
+- **Given** an evolution under a full moon and one under a full or a new
+  moon, **when** the moon's day is 14, **then** both evolve; on day 12,
+  neither; on day 29, only the second.
+
+Tests: `tests/party/evolution_test.gd::test_the_moon_s_phase_holds_by_the_day_of_its_cycle`
+
+### PKM-136 An evolution by the bag's items holds from their number, which it uses up
+
+Its `items`: the party's bag holds that many of its `item`. Once it
+evolved, as many are taken out of the bag; an evolution that fails takes
+none.
+
+- **Given** an evolution by 999 Gimmighoul Coins, **when** the bag holds
+  998, **then** it does not evolve; at 1000, it does.
+- **Given** 1000 coins, **when** it evolves into an unknown species,
+  **then** 1000 are left; when it evolves, 1.
+
+Tests: `tests/party/evolution_test.gd::test_the_bag_s_items_hold_from_their_number_and_are_used_up_as_it_evolves`
+
+### PKM-137 An evolution by a tile holds while the player stands on it
+
+Its `tile`, with `data`: the cell the player stands on has that tile data
+of that value.
+
+- **Given** an evolution on a tile whose `system_tag` is `headbutt`,
+  **when** no one travels, **then** it does not evolve; the player on such
+  a cell, it does; one step aside, it does not.
+- **Given** an evolution by `tile` with no `data`, **when** the player
+  stands on that tile, **then** it does not evolve.
+
+Tests: `tests/party/evolution_test.gd::test_the_tile_the_player_stands_on_holds_by_its_data`
 
 ## The Pokérus
 

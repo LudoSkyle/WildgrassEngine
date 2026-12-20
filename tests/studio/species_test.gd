@@ -49,6 +49,7 @@ func _form(form: int, extra := {}) -> Dictionary:
 				"conditions":
 				[
 					{"type": "minLevel", "value": 20},
+					{"type": "func", "value": "elv_ursaring"},
 					{"type": "id", "value": 20},
 					{"type": "form", "value": 0}
 				]
@@ -170,8 +171,20 @@ func test_studio_s_species_become_the_engine_s() -> void:
 	assert_str(form.baby).is_equal("rattata")
 	assert_that(form.held_items).is_equal([{"item": &"chilan_berry", "chance": 5.0}])
 	assert_array(form.abilities).is_equal([&"run_away", &"guts", &"hustle"])
+	# A check the engine's conditions state: each of them.
 	assert_that(form.evolutions).is_equal(
-		[{"species": &"raticate", "form": 0, "conditions": [{"type": &"min_level", "value": 20}]}]
+		[
+			{
+				"species": &"raticate",
+				"form": 0,
+				"conditions":
+				[
+					{"type": &"min_level", "value": 20},
+					{"type": &"moment", "value": "night"},
+					{"type": &"moon", "value": "full_moon"}
+				]
+			}
+		]
 	)
 	var move_line := func(move: Dictionary) -> String:
 		return "%s %s %d" % [move["move"], move["how"], move["level"]]

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## The hour of the game, the player's clock or an hour of its own, and the
 ## moments of the day it falls in: their tint and light, and the tone of the
 ## screen of the set of tones chosen.
@@ -63,6 +65,10 @@ var tint_share := 1.0
 var updates_shader_globals := false
 ## What tints the maps outside, under the maps' host.
 var canvas_modulate: CanvasModulate
+## Gives the day of the moon's cycle (`moon_day()`) in place of the
+## engine's, 0 to 29, or -1 to leave it to the engine; empty: the engine's.
+## A Studio project's: its day of the month, off the player's clock.
+var moon_day_source := Callable()
 ## The set of tones of the screen chosen (`tone_sets`), kept in the save;
 ## empty: none. A set the config has not is refused, logged.
 var tone_set: StringName = &"":
@@ -182,6 +188,19 @@ func weekday() -> int:
 	if source == "game":
 		return day() % 7
 	return (int(Time.get_date_dict_from_system()["weekday"]) + 6) % 7
+
+
+## The day of the moon's cycle, 0 to 29, as the reference counts it
+## (`WgMoon`): the player's date's (`real`), else the days gone by modulo
+## the lunar cycle (`game`); `moon_day_source` first. Its phase:
+## `WgMoon.phase()`.
+func moon_day() -> int:
+	var given := int(moon_day_source.call()) if moon_day_source.is_valid() else -1
+	if given >= 0:
+		return given
+	if source == "game":
+		return int(fposmod(days(), WgMoon.SYNODIC_MONTH))
+	return WgMoon.day_of(Time.get_date_dict_from_system())
 
 
 ## Tints the maps outside: the current map's, under the maps' host.
