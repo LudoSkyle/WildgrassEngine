@@ -31,6 +31,12 @@ msgstr "Time:"
 msgid "wg.slots.key_quit"
 msgstr ": quit"
 
+msgid "wg.save.line_question"
+msgstr "Would you like to save the game?"
+
+msgid "wg.save.line_overwrite"
+msgstr "Write over this save?"
+
 msgid "wg.bag.key_action"
 msgstr ": action"
 
@@ -195,3 +201,12 @@ msgstr "It seems the rock could be mined. Try mining into it?"
 
 msgid "wg.mining.rock"
 msgstr "It seems the rock could be mined."
+
+msgid "wg.honey_tree.sweet_scent"
+msgstr "There is a sweet scent in the air..."
+
+msgid "wg.honey_tree.slathered"
+msgstr "The bark is slathered with Honey..."
+
+msgid "wg.honey_tree.slather"
+msgstr "Do you want to slather this tree with honey?"

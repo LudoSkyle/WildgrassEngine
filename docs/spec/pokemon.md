@@ -1184,14 +1184,16 @@ Tests: `tests/studio/zones_test.gd::test_a_studio_zone_is_named_by_its_line_with
 `tests/studio/zones_test.gd::test_a_broken_zone_file_is_logged_once`,
 `tests/studio/data_import_test.gd::test_zones_become_the_game_s_their_names_keyed`
 
-### PKM-093 A Studio zone's maps, world maps, cell and wild groups are the engine's, by their ids
+### PKM-093 A Studio zone's maps, world maps, cell, fly point and wild groups are the engine's, by their ids
 
 A number Studio has no map or world map for is left out; no position, no
-cell.
+cell. Its `warp`, where Fly lands, is its fly point on its first map
+(MVE-134); half a cell, or no map, none.
 
 - **Given** Studio's zone on maps 20 and 99, world maps 1, 0 and 5,
   **when** it is read, **then** its maps `map020`, its world maps
-  `worldmap_1` and `worldmap_0`.
+  `worldmap_1` and `worldmap_0`; its warp (7, 9) its fly point on
+  `map020`.
 
 Tests: `tests/studio/zones_test.gd::test_a_studio_zone_s_maps_world_maps_cell_and_groups_by_their_ids`
 
