@@ -689,6 +689,14 @@ Visible choices:
   main games.
 - Charge: the reference keeps it past the first Electric move.
 
+Batch 24 is built (MOV-302 to MOV-307), as the reference throughout,
+the wikis silent or alone on each choice: Belly Drum's order and words,
+Captivate from a genderless user, Charge's two turns, Acupressure
+behind a doll. `set_weight()` of `WgBattler` sets a weight before its
+ability till it leaves (`clear_basis()`); `status_works()` of
+`battle_statuses.gd` is `give_status()`'s unsaid test, as
+`stage_changes()` is `change_stage()`'s.
+
 ### Batch 25: Gravity, Trick Room, Wonder Room, Ion Deluge
 
 Field effects with turns, refused or ended when on already (toggling

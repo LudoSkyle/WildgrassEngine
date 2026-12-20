@@ -1329,6 +1329,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.power_shared` | {pokemon} shared its power with the target! | `100019:1102` |
 | `wg.battle.guard_shared` | {pokemon} shared its guard with the target! | `100019:1105` |
 | `wg.battle.stages_reversed` | {pokemon}'s stat changes were all reversed! | `100019:1177` |
+| `wg.battle.belly_drum` | {pokemon} cut its own HP and maximized its Attack! | `100019:613` |
+| `wg.battle.charging` | {pokemon} began charging power! | `100019:664` |
+| `wg.battle.focused` | {pokemon} is getting pumped! | `100019:1047` |
+| `wg.battle.nimble` | {pokemon} became nimble! | `100019:1108` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**
