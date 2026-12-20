@@ -8,6 +8,7 @@ const World := preload("res://tests/support/boxes_screen_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 
@@ -263,6 +264,46 @@ func test_the_box_s_arrows_are_nudged_as_the_box_changes() -> void:
 	_press(screen, "ui_left")
 	screen._process(0.05)
 	assert_that((screen.get_node("Arrow0") as Control).position).is_equal(Vector2(4, 29))
+
+
+# Feature 45: the places, the name's frame, the box's arrows, the marks and
+# the battle box's keys take the pointer, never while the hand glides.
+func test_the_mouse_reaches_the_places_the_name_the_arrows_and_the_marks() -> void:
+	_world.fill_party([&"eevee"])
+	_world.boxes.config().battle_boxes = 3
+	var sounds := _world.sounds()
+	var screen := _open()
+	_still(screen)
+	Mouse.move_onto(_box_place(screen, 8))
+	assert_str(_world.where(screen)).is_equal("box 8")
+	assert_bool(screen.is_moving()).is_true()
+	Mouse.move_onto(_box_place(screen, 9))
+	assert_str(_world.where(screen)).is_equal("box 8")
+	_still(screen)
+	sounds.played.clear()
+	Mouse.press_on(screen.get_node("Arrow1") as Control)
+	assert_int(_world.services.boxes.current).is_equal(1)
+	assert_array(sounds.played).is_equal([&"cursor"])
+	_still(screen)
+	Mouse.press_on(screen.get_node("Arrow0") as Control)
+	assert_int(_world.services.boxes.current).is_equal(0)
+	_still(screen)
+	Mouse.move_onto(screen.get_node("NameFrame") as Control)
+	assert_str(_world.where(screen)).is_equal("name")
+	_still(screen)
+	Mouse.press_on(screen.get_node("Mode") as Control)
+	assert_int(screen.mode).is_equal(WgBoxesScreen.Mode.QUICK)
+	Mouse.press_on(screen.get_node("View") as Control)
+	Mouse.press_on(screen.get_node("View") as Control)
+	assert_int(screen.view).is_equal(WgBoxesScreen.View.BATTLE)
+	Mouse.press_on(screen.get_node("BattleKey1") as Control)
+	assert_int(screen.battle).is_equal(1)
+	Mouse.press_on(screen.get_node("BattleKey0") as Control)
+	Mouse.press_on(screen.get_node("BattleKey0") as Control)
+	assert_int(screen.battle).is_equal(2)
+	_still(screen)
+	Mouse.press_on(screen.get_node("NameFrame") as Control)
+	assert_int(screen.choice).is_equal(0)
 
 
 func test_the_key_bar_says_what_the_keys_do_there() -> void:

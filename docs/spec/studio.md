@@ -2347,6 +2347,22 @@ sound 2 to 3); spread, it holds it 11 to 12 ms, no frame after over
 10 ms, and the item view's first showing 5 to 9 ms where its icons read at
 once held it 19 to 65 ms.
 
+### STU-208 The PC's arrows, marks and battle keys take the pointer, never while the hand glides
+
+A click on a box's arrow shows the box before or after; on the view's or
+the way's mark, the next; on a battle box's key, the battle box before or
+after; on the name's frame, the box's choices. The places and the name's
+frame take hover as the engine's. Nothing is read while the hand glides,
+an arrow is nudged or the panel slides. The marks are as large as their
+pictures.
+
+- **Given** the hand gliding to the box's place 8, **when** the pointer
+  moves onto place 9, **then** the cursor stays on 8.
+- **Given** the battle view, **when** its right key is clicked, **then**
+  the second battle box shows.
+
+Tests: `tests/studio/boxes_look_test.gd::test_the_mouse_reaches_the_places_the_name_the_arrows_and_the_marks`
+
 ## Studio's world map
 
 ### STU-125 `world_map` opens the town map, the script waiting until it closes, then two frames
