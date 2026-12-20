@@ -260,6 +260,13 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `lucky_chant` | no critical hit on its side for 5 turns; fails unsaid while on |
 | `mist` | its side's stats kept from falling for 5 turns; fails while on |
 | `crafty_shield` | its side's Pokémon guarded from status moves for the turn |
+| `wish` | half its user's max HP to its place at the end of the next turn |
+| `healing_wish` | its user faints; the next in its place gets all its HP and is cured |
+| `lunar_dance` | as `healing_wish`, its PP back too |
+| `roost` | `heal`, its user's Flying type gone for the turn |
+| `shore_up` | `heal`, two thirds in a sandstorm |
+| `floral_healing` | `heal`, two thirds on Grassy Terrain |
+| `purify` | cures its target's status, then heals its user half its max HP |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

@@ -2135,6 +2135,101 @@ Tests: `tests/battle/side_guards_test.gd::test_crafty_shield_keeps_off_a_foe_s_s
 `tests/battle/side_guards_test.gd::test_crafty_shield_lets_through_its_holder_s_own_moves_curse_and_blows`,
 `tests/battle/side_guards_test.gd::test_feint_lifts_crafty_shield_its_power_raised`
 
+### MOV-316 Wish heals its user's place at the end of the next turn
+
+As the reference: at the end of the turn after Wish, whoever stands in its
+user's place, alive, gets back half its user's max HP as it was then,
+"{pokemon}'s wish came true!", its user named; nothing at full HP. Wish
+fails, "But it failed!", while one waits in that place.
+
+- **Given** Wish used at 1 HP, **when** the next turn ends, **then** its
+  user has half its max HP back, "Plainmon's wish came true!".
+- **Given** a wish waiting, **when** Wish is used again, **then** "But it
+  failed!".
+- **Given** its user switched out, **when** the wish comes true, **then**
+  the one in its place is healed, the wisher named.
+
+Tests: `tests/battle/later_heals_test.gd::test_wish_heals_its_place_at_the_end_of_the_next_turn_half_its_user_s_max_hp`,
+`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_nothing_at_full_hp`,
+`tests/battle/later_heals_test.gd::test_the_one_standing_in_the_place_gets_the_wish_its_wisher_named`,
+`tests/battle/later_heals_test.gd::test_a_fallen_place_takes_no_wish_and_a_foe_s_wish_says_so`
+
+### MOV-317 Healing Wish and Lunar Dance faint their user and heal the next one in its place
+
+As the reference: their user faints; the next to come in its place,
+whatever its HP, "The healing wish came true for {pokemon}!" or
+"{pokemon} became cloaked in mystical moonlight!", gets back all its HP
+and is cured of its status; from Lunar Dance, its moves' PP too. "But it
+failed!" with no one to come.
+
+Kept as the reference: the gift is spent on one at full HP; from
+Generation VIII, the main games keep it for one hurt (Poképédia alone
+says so).
+
+- **Given** Healing Wish with a poisoned Leafmon at 1 HP behind, **when**
+  used, **then** its user faints; sent in, Leafmon is healed and cured.
+- **Given** Lunar Dance, **when** the next one comes, **then** its PP are
+  back too.
+- **Given** no one behind, **when** used, **then** "But it failed!", its
+  user standing.
+- **Given** a trainer's, **when** its next one comes, **then** it is
+  healed.
+
+Tests: `tests/battle/later_heals_test.gd::test_healing_wish_faints_its_user_and_heals_the_next_to_come`,
+`tests/battle/later_heals_test.gd::test_lunar_dance_gives_its_pp_back_too_and_heals_a_full_one_all_the_same`,
+`tests/battle/later_heals_test.gd::test_healing_wish_fails_with_no_one_to_come`,
+`tests/battle/later_heals_test.gd::test_a_trainer_s_next_one_is_healed_as_it_comes`,
+`tests/battle/later_heals_test.gd::test_the_gift_waits_for_one_coming_in_its_place_only`
+
+### MOV-318 Roost heals half and takes its user's Flying type away for the turn
+
+As the reference: Roost heals half its user's max HP; healed, its user
+loses its Flying type till the end of the turn, a pure Flying type left
+a Normal one, a type added after its own kept. At full HP it fails and
+keeps its types.
+
+Why: Better than the reference: only what Roost took comes back, and
+not over a type change made since (Soak in that turn stays), as the main
+games; the reference puts back its species' types, wiping any type
+change of the battle (Soak, Burn Up, Protean), Flying or not.
+
+- **Given** a Normal and Flying user at 1 HP, **when** Roost then a foe's
+  Earthquake, **then** healed, it is hit; at the end of the turn, Normal
+  and Flying again.
+- **Given** a pure Flying type, **when** healed by Roost, **then** Normal.
+- **Given** Soak after Roost, **when** the turn ends, **then** Water.
+
+Tests: `tests/battle/later_heals_test.gd::test_roost_heals_half_and_takes_flying_away_till_the_end_of_the_turn`,
+`tests/battle/later_heals_test.gd::test_a_pure_flying_type_is_left_normal_its_added_type_kept`,
+`tests/battle/later_heals_test.gd::test_roost_at_full_hp_fails_and_keeps_flying`,
+`tests/battle/later_heals_test.gd::test_a_type_change_since_roost_stays_and_one_not_flying_keeps_its_types`
+
+### MOV-319 Shore Up heals two thirds in a sandstorm, Floral Healing on Grassy Terrain
+
+As the reference: half the max HP otherwise. Shore Up is on its user
+(STU-190).
+
+- **Given** a sandstorm, **when** Shore Up is used, **then** two thirds;
+  in the rain, half.
+- **Given** Grassy Terrain, **when** Floral Healing is used on a foe,
+  **then** two thirds; on Misty Terrain, half.
+
+Tests: `tests/battle/later_heals_test.gd::test_shore_up_heals_two_thirds_in_a_sandstorm_half_otherwise`,
+`tests/battle/later_heals_test.gd::test_floral_healing_heals_two_thirds_on_grassy_terrain_half_otherwise`
+
+### MOV-320 Purify cures its target's status, then heals its user
+
+As the reference: its target is cured, its words said, then its user gets
+back half its max HP; "But it failed!" when its target has no status.
+
+- **Given** a burned foe, **when** Purify is used, **then** it is cured,
+  then its user healed.
+- **Given** a foe with no status, **when** Purify is used, **then** "But
+  it failed!".
+
+Tests: `tests/battle/later_heals_test.gd::test_purify_cures_its_target_then_heals_its_user`,
+`tests/battle/later_heals_test.gd::test_purify_fails_on_one_with_no_status`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

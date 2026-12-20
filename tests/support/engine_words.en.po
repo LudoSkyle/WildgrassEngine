@@ -3387,6 +3387,33 @@ msgstr "Crafty Shield protected the wild {pokemon}!"
 msgid "wg.battle.crafty_shield.protected.foe"
 msgstr "Crafty Shield protected the opposing {pokemon}!"
 
+msgid "wg.battle.wish"
+msgstr "{pokemon}’s wish came true!"
+
+msgid "wg.battle.wish.wild"
+msgstr "The wild {pokemon}’s wish came true!"
+
+msgid "wg.battle.wish.foe"
+msgstr "The opposing {pokemon}’s wish came true!"
+
+msgid "wg.battle.healing_wish"
+msgstr "The healing wish came true for {pokemon}!"
+
+msgid "wg.battle.healing_wish.wild"
+msgstr "The healing wish came true for the wild {pokemon}!"
+
+msgid "wg.battle.healing_wish.foe"
+msgstr "The healing wish came true for the opposing {pokemon}!"
+
+msgid "wg.battle.lunar_dance"
+msgstr "{pokemon} became cloaked in mystical moonlight!"
+
+msgid "wg.battle.lunar_dance.wild"
+msgstr "The wild {pokemon} became cloaked in mystical moonlight!"
+
+msgid "wg.battle.lunar_dance.foe"
+msgstr "The opposing {pokemon} became cloaked in mystical moonlight!"
+
 msgid "wg.battle.type_added"
 msgstr "{type} type was added to {pokemon}!"
 
