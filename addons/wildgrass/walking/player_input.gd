@@ -6,9 +6,12 @@
 ## until enough turns free it (the `movement` config's `swamp_stuck_chance`
 ## and `swamp_stuck_turns`, at each step into it, as the reference's); the
 ## interact action talks to what the walker faces, the menu action opens the
-## pause menu, the shortcuts action the registered items' shortcuts.
+## pause menu, the shortcuts action the registered items' shortcuts; a
+## click on the walker's drawing opens the menu too (`player_pointer.gd`).
 class_name WgPlayerInput
 extends WgWalkerController
+
+const _PlayerPointer := preload("res://addons/wildgrass/walking/player_pointer.gd")
 
 const DIRECTIONS: Dictionary[String, Vector2i] = {
 	"up": Vector2i.UP,
@@ -80,6 +83,12 @@ func _drive(walker: WgWalker, delta: float) -> void:
 			return
 		var run := walkers.auto_run or walkers.is_held("run")
 		walker.step(_active, run and bool(walkers.hooks.filter(&"can_run", true, [walker])))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var walker := get_parent() as WgWalker
+	if walker != null and _PlayerPointer.click(event, walker):
+		get_viewport().set_input_as_handled()
 
 
 ## At each step into the deep swamp, whether it holds the walker, and for

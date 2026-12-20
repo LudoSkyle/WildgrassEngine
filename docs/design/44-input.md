@@ -376,7 +376,10 @@ pages and, where texts or configs change, a sample branch.
    its HP bar.
 8. **The save slots**, after the interface session's save screen is
    merged: Studio's look shares its cards (`studio_save_cards.gd`).
-9. **The map**: a click on the player opens the menu.
+9. **The map**: a click on the player opens the menu. Done: MNU-096. The
+   player's input (`WgPlayerInput`) reads it in `_unhandled_input()`,
+   through `walking/player_pointer.gd`: the drawing's cell, the menu key's
+   conditions.
 10. **The controls screen's pointer**, both looks: the cell under the
     pointer, a click waits for a key there, the right button cancels, also
     a key awaited, the wheel goes through the rows. The engine's `Tree` is
