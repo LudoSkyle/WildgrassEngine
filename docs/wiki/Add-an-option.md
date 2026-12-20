@@ -23,6 +23,7 @@ The engine's options:
 | `auto_run` | on, off | off | the player runs without holding the run key; shown only if `order` names it |
 | `battle_style` | switch, set | switch | whether the player is asked to switch when a trainer's Pokémon faints (`Wildgrass.battles.offers_switch`, see [Add a trainer](Add-a-trainer)) |
 | `autosave` | on, off | off | the game saves itself at each change of map, once the player saved it; added only when the `save` config's `autosave` is on (see [Save the game](Save-the-game)) |
+| `controls` | none: an entry | | confirm opens the controls screen, where the player changes the keys and buttons (see [Change the controls](Change-the-controls#the-controls-screen)) |
 
 ## Where things go
 
@@ -84,6 +85,7 @@ The engine's options:
 | `texts` | one text per value; else `format`; else the value itself |
 | `format` | the value written through it: `"%d%%"` |
 | `slider` | true: left and right stop at the ends instead of going round |
+| `opens` | a screen's name (`&"controls"`), in place of `values`: an entry shown with no value; confirm opens that screen over the options |
 
 An option without values, or whose default is not among them, is refused, logged on the `options` channel. A kept value no longer among the values goes back to the default, logged.
 
@@ -93,13 +95,13 @@ An option without values, or whose default is not among them, is refused, logged
 
 | Field | Default | Meaning |
 |---|---|---|
-| `order` | `message_speed`, `message_frame`, `battle_style`, `music_volume`, `effects_volume`, `cries_volume`, `language`, `autosave` | the options shown, in order |
+| `order` | `message_speed`, `message_frame`, `battle_style`, `music_volume`, `effects_volume`, `cries_volume`, `language`, `autosave`, `controls` | the options shown, in order |
 | `message_speeds` | `[0.5, 1.0, 2.0]` | each speed, times the `dialogue` config's letters per second, the slowest first |
 | `message_speed` | `2` | the speed a player starts with, 1 for the first |
 
 ## The options screen
 
-`options` (`WgOptionsScreen`), opened by the pause menu and the title, or `Wildgrass.screens.open(&"options")`. A row per option, its name and its value; the description of the one under the cursor below. Up and down move; left and right change the value, applied at once; the values are written once, as it closes; cancel closes it. Confirm on `message_frame` says a sample message in that frame (`frame_sample_text`, `wg.options.frame_sample`). Its nodes: `list` (a `Tree`, `Box/List`) and `description` (`Box/Description`); `value_width` (110) is the values' column. A look of yours draws the rows through `_show_rows()`, `_show_value(row)` and `_show_cursor()`.
+`options` (`WgOptionsScreen`), opened by the pause menu and the title, or `Wildgrass.screens.open(&"options")`. A row per option, its name and its value; the description of the one under the cursor below. Up and down move; left and right change the value, applied at once; the values are written once, as it closes; cancel closes it. Confirm on an entry (`opens`) opens its screen. Confirm on `message_frame` says a sample message in that frame (`frame_sample_text`, `wg.options.frame_sample`). Its nodes: `list` (a `Tree`, `Box/List`) and `description` (`Box/Description`); `value_width` (110) is the values' column. A look of yours draws the rows through `_show_rows()`, `_show_value(row)` and `_show_cursor()`.
 
 ## The options in code
 
@@ -113,6 +115,8 @@ An option without values, or whose default is not among them, is refused, logged
 | `text_of(id)` | its value's text |
 | `was_kept(id)` | true if the player's machine holds a value for it |
 | `read()`, `write()` | read the file again; write every value now |
+| `opens(id)` | the screen an entry opens, empty for an option |
+| `stored(key)`, `store(key, value)` | what the file keeps beside the options (the controls' keys under `controls`); written by the next `write()` |
 | signal `changed(id, value)` | a value was set |
 
 ## Check it
