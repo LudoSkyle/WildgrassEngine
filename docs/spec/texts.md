@@ -547,6 +547,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.save.file_choice` | File {slot}: {place}, {time} | — |
 | `wg.save.new_file_choice` | File {slot}: new | — |
 | `wg.save.key_save` | SAVE | `100014:4` |
+| `wg.save.line_question` | Would you like to save the game? | — (Studio's save screen, on its bottom line) |
+| `wg.save.line_overwrite` | Write over this save? | — (Studio's save screen, on its bottom line) |
 
 **Quests**
 
@@ -1071,6 +1073,15 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.torment.refused` | {pokemon} can’t use the same move twice in a row due to the torment! (a tormented Pokémon's last move chosen) | `100019:580` |
 | `wg.battle.imprison` | {pokemon} sealed any moves its target shares with it! (Imprison used) | `100019:586` |
 | `wg.battle.imprison.refused` | {pokemon} can’t use its sealed {move}! (a move sealed by a foe's Imprison) | `100019:589` |
+| `wg.battle.snatch` | {pokemon} waits for a target to make a move! (Snatch used) | `100019:751` |
+| `wg.battle.magic_coat` | {pokemon} shrouded itself with Magic Coat! (Magic Coat used) | `100019:761` |
+| `wg.battle.snatched` | {pokemon} snatched {target}’s move! (Snatch: the player's Pokémon stealing its ally's move) | `100019:754` |
+| `wg.battle.snatched.at_wild` | {pokemon} snatched the wild {target}’s move! (from a wild one) | `100019:755` |
+| `wg.battle.snatched.at_foe` | {pokemon} snatched the opposing {target}’s move! (from a trainer's) | `100019:756` |
+| `wg.battle.snatched.wild` | The wild {pokemon} snatched {target}’s move! (a wild one from the player's) | `100019:757` |
+| `wg.battle.snatched.at_wild.wild` | The wild {pokemon} snatched the wild {target}’s move! (a wild one from a wild one) | `100019:758` |
+| `wg.battle.snatched.foe` | The opposing {pokemon} snatched {target}’s move! (a trainer's from the player's) | `100019:759` |
+| `wg.battle.snatched.at_foe.foe` | The opposing {pokemon} snatched the opposing {target}’s move! (a trainer's from a trainer's) | `100019:760` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

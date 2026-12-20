@@ -4,15 +4,23 @@
 ## save cards (`studio_save_cards.gd`) the files show, the game's file in
 ## the middle; left and right move along it when the game may be written
 ## in any file (else the buzzer). Confirm writes the game there, asking
-## nothing and saying nothing but a failure; cancel closes.
+## first as its switches say (`ask_to_save`, `ask_to_overwrite`) on the
+## frame's bottom line, Yes and No in button windows, as the bag asks; the
+## game saved (`say_saved`) or not, the bottom line says so. Cancel closes.
 class_name WgStudioSaveScreen
 extends WgSaveScreen
 
 signal _picked(slot: int)
+signal _told
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Cards := preload("res://addons/wildgrass/studio/look/studio_save_cards.gd")
+
+## The answers' windows: their right edge, their bottom, above the bottom
+## line.
+const CHOICES_RIGHT := 318.0
+const CHOICES_BOTTOM := 215.0
 
 @export_group("Studio texts")
 ## A game's card's title; `{slot}`.
@@ -27,12 +35,19 @@ const _Cards := preload("res://addons/wildgrass/studio/look/studio_save_cards.gd
 ## The keys' words: save, quit.
 @export var key_save_text := "wg.save.key_save"
 @export var key_quit_text := "wg.slots.key_quit"
+## The answers asked.
+@export var yes_text := "wg.yes"
+@export var no_text := "wg.no"
 
 var look: WgStudioLookConfig
 var cards: _Cards
 
 var _frame: _Frame
 var _choosing := false
+## Seconds the bottom line still says the game saved; a failure waits for
+## a key (`_reading`).
+var _telling := 0.0
+var _reading := false
 
 
 static func _prepare(services: WgServices) -> void:
@@ -67,6 +82,7 @@ func _on_open(args: Dictionary) -> void:
 	)
 	cards.build(self)
 	_frame.add_keys(self, [key_save_text, null, null, key_quit_text])
+	_frame.add_asking(self)
 	super._on_open(args)
 	if not is_closed():
 		cards.slots = _Cards.card_slots(save)
@@ -79,9 +95,19 @@ func _process(delta: float) -> void:
 	_frame.advance(delta)
 	if cards != null:
 		cards.advance(delta)
+	if _telling > 0.0:
+		_telling -= delta
+		if _telling <= 0.0:
+			_told.emit()
 
 
 func _on_input(event: InputEvent) -> bool:
+	if _frame != null and _frame.handle(event, dialogue, self):
+		return true
+	if _reading and (dialogue.is_action(event, "confirm") or dialogue.is_action(event, "cancel")):
+		_reading = false
+		_told.emit()
+		return true
 	if not _choosing:
 		return false
 	if cards.is_moving():
@@ -115,3 +141,25 @@ func _choose_file(_current: int) -> int:
 func _choose(slot: int) -> void:
 	_choosing = false
 	_picked.emit(slot)
+
+
+## Asks on the bottom line, Yes and No against the right above it, cancel
+## saying no.
+func _confirm(text: String) -> bool:
+	return await _frame.ask(text, [yes_text, no_text], {}, 1, _choices_place) == 0
+
+
+## Says it on the bottom line: saved, `saved_seconds`; a failure, until
+## confirm or cancel; left there as the screen closes.
+func _tell(text: String, written: bool) -> void:
+	_frame.show_line(texts.label(text))
+	if written:
+		_telling = saved_seconds
+	else:
+		_reading = true
+	# Left said while the screen goes.
+	await _told
+
+
+func _choices_place(size: Vector2) -> Vector2:
+	return Vector2(CHOICES_RIGHT - size.x, CHOICES_BOTTOM - size.y)

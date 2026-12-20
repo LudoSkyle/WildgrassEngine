@@ -70,6 +70,9 @@ const MOVEMENT := {
 ## The reference's Pokédex: the list opening on the species seen, the
 ## menu's entry shown while its switch 100 is on.
 const POKEDEX := {"seen_only": true, "condition": "switch_100"}
+## Flash (feature 42): the reference's common event 27 sets switch 55; the
+## player's light grows while it holds, until the player leaves the map.
+const LIGHTS := {"flash_flag": "switch_55"}
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
@@ -228,6 +231,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
 	_StudioTileData.add_configs(_config)
 	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
+	_config.add_source(&"lights", func() -> Dictionary: return LIGHTS.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language
