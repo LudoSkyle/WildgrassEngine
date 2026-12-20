@@ -679,6 +679,22 @@ Tests: `tests/battle/battle_test.gd::test_a_game_s_procedure_wins_over_the_engin
 Tests: `tests/battle/battle_test.gd::test_the_studio_names_of_the_procedures_lose_their_prefix`,
 `tests/studio/battle_moves_test.gd::test_studio_s_flags_work_in_a_battle`
 
+### BTL-180 A move with no PP left as it acts fails, unused
+
+As the reference: once chosen, a move may have lost its last PP before it
+acts (Spite). It is then not used: "no PP left" is said, it fails, and
+its user's history marks it failed. A move another calls or forces (slot
+none: Metronome, a rampage going on) is not stopped.
+
+- **Given** a move chosen with PP, left with none before its turn,
+  **when** it acts, **then** "no PP left", no "used", the foe untouched,
+  its PP still none.
+- **Given** a move with one PP left, **when** it acts, **then** it is used
+  and its PP falls to none.
+
+Tests: `tests/battle/battle_end_test.gd::test_a_move_with_no_pp_left_as_it_acts_fails_unused`,
+`tests/battle/battle_end_test.gd::test_a_move_with_pp_left_as_it_acts_is_used`
+
 ## Statuses
 
 ### BTL-035 Poison and burn take an eighth of the HP at the end of each turn
@@ -2280,6 +2296,32 @@ Tests: `tests/battle/battle_test.gd::test_the_party_keeps_its_hp_status_and_pp_a
   `wild_victory`, then the map's music again, no screen left open.
 
 Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`
+
+### BTL-181 Burmy takes the cloak of where the battle was fought
+
+As the reference: as a battle ends, whatever its result, each Burmy of the
+player's own party, fought or not, takes the cloak of the battle's place:
+Plant (form 0) in grass, or outside on regular ground; Trash (form 2)
+inside on regular ground; Sandy (form 1) anywhere else. `play()` reads
+whether the map is `outside`. The ally's and the foe's keep theirs.
+
+- **Given** each place, outside or not, and each result, **when** the
+  battle ends, **then** the Burmy that fought and the one on the bench
+  take its cloak.
+- **Given** the ally's Burmy, the foe's and another species, **then**
+  each keeps its form.
+- **Given** a map outside, then inside, **when** a battle is set up from
+  it, **then** `outside` follows it.
+
+Tests: `tests/battle/battle_end_test.gd::test_burmy_takes_the_cloak_of_where_it_fought_whatever_the_result`,
+`tests/battle/battle_end_test.gd::test_burmy_s_cloak_leaves_the_ally_s_the_foe_s_and_other_species`,
+`tests/battle/battle_end_test.gd::test_play_reads_whether_the_map_is_outside`
+
+Why: the reference reads the tile under the player, the engine the
+battle's place, one tool for both (Secret Power, Pickup). A tile tagged
+without a place (stairs, a slope) is regular ground here, Plant or Trash,
+where the reference gives Sandy; a headbutt tree's tile, never stood on,
+is grass here.
 
 ### BTL-143 The victory music waits for the last foe to faint on the screen
 

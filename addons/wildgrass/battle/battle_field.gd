@@ -408,9 +408,14 @@ static func on_field(battle: WgBattle, effect_name: StringName) -> WgBattleEffec
 
 
 ## True if `user`'s `move` touches its target: a contact move, but from a
-## Pokémon with Long Reach (step 6e).
+## Pokémon with Long Reach (step 6e) or holding Protective Pads (held
+## items, batch 4), as the reference's.
 static func makes_contact(user: WgBattler, move: WgMove) -> bool:
-	return move.has_flag(&"contact") and user.ability != &"long_reach"
+	return (
+		move.has_flag(&"contact")
+		and user.ability != &"long_reach"
+		and user.active_item(null) != &"protective_pads"
+	)
 
 
 ## True if both sides still have a Pokémon able to fight (Moxie: not on

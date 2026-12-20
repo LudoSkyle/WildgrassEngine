@@ -3264,6 +3264,60 @@ msgstr "The wild {pokemon} is hurt!"
 msgid "wg.battle.is_hurt.foe"
 msgstr "The opposing {pokemon} is hurt!"
 
+msgid "wg.battle.berry_weakened"
+msgstr "The {item} weakened the damage to {pokemon}!"
+
+msgid "wg.battle.berry_weakened.wild"
+msgstr "The {item} weakened the damage to the wild {pokemon}!"
+
+msgid "wg.battle.berry_weakened.foe"
+msgstr "The {item} weakened the damage to the opposing {pokemon}!"
+
+msgid "wg.battle.air_balloon"
+msgstr "{pokemon} floats in the air with its Air Balloon!"
+
+msgid "wg.battle.air_balloon.wild"
+msgstr "The wild {pokemon} floats in the air with its Air Balloon!"
+
+msgid "wg.battle.air_balloon.foe"
+msgstr "The opposing {pokemon} floats in the air with its Air Balloon!"
+
+msgid "wg.battle.air_balloon_popped"
+msgstr "{pokemon}’s Air Balloon popped!"
+
+msgid "wg.battle.air_balloon_popped.wild"
+msgstr "The wild {pokemon}’s Air Balloon popped!"
+
+msgid "wg.battle.air_balloon_popped.foe"
+msgstr "The opposing {pokemon}’s Air Balloon popped!"
+
+msgid "wg.battle.flame_orb"
+msgstr "{pokemon} was burned by the {item}!"
+
+msgid "wg.battle.flame_orb.wild"
+msgstr "The wild {pokemon} was burned by the {item}!"
+
+msgid "wg.battle.flame_orb.foe"
+msgstr "The opposing {pokemon} was burned by the {item}!"
+
+msgid "wg.battle.toxic_orb"
+msgstr "{pokemon} was badly poisoned by the {item}!"
+
+msgid "wg.battle.toxic_orb.wild"
+msgstr "The wild {pokemon} was badly poisoned by the {item}!"
+
+msgid "wg.battle.toxic_orb.foe"
+msgstr "The opposing {pokemon} was badly poisoned by the {item}!"
+
+msgid "wg.battle.smoke_ball"
+msgstr "{pokemon} fled using its {item}!"
+
+msgid "wg.battle.smoke_ball.wild"
+msgstr "The wild {pokemon} fled using its {item}!"
+
+msgid "wg.battle.smoke_ball.foe"
+msgstr "The opposing {pokemon} fled using its {item}!"
+
 msgid "wg.battle.hp_full"
 msgstr "{pokemon}'s HP is full!"
 

@@ -7,6 +7,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
+const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 
 var _world: World
 var _folder := ""
@@ -580,3 +581,40 @@ func test_each_text_stands_in_its_box_as_the_reference_gives_it() -> void:
 				. is_equal((written as Label).text)
 			)
 	assert_str((_node(screen, "Pocket/Name") as Label).text).is_not_empty()
+
+
+func test_a_key_button_clicked_presses_its_key_released_on_it_shown_pressed_meanwhile() -> void:
+	var screen := _open()
+	_world.screens.advance(1.0)
+	var info := _node(screen, "Keys/Key1")
+	var quit := _node(screen, "Keys/Key3")
+	var wide := _world.services.bag.info()
+	Mouse.down_on(info)
+	assert_float(_region(screen, "Keys/Key1").position.y).is_equal(20.0)
+	assert_str(_world.services.bag.info()).is_equal(wide)
+	# Let go off it: nothing, shown back.
+	Mouse.up_on(info, Vector2(-30, 5))
+	assert_float(_region(screen, "Keys/Key1").position.y).is_equal(0.0)
+	assert_str(_world.services.bag.info()).is_equal(wide)
+	# The right button presses nothing.
+	Mouse.press_on(info, Vector2.INF, MOUSE_BUTTON_RIGHT)
+	assert_float(_region(screen, "Keys/Key1").position.y).is_equal(0.0)
+	assert_str(_world.services.bag.info()).is_equal(wide)
+	# X, the info key.
+	Mouse.press_on(info)
+	assert_str(_world.services.bag.info()).is_not_equal(wide)
+	assert_float(_region(screen, "Keys/Key1").position.y).is_equal(0.0)
+	# A screen over the bag: its keys are not the bag's.
+	_world.screens.register(&"over", _world.sandbox.scene("over.tscn", RecordingScreen))
+	var over := _world.screens.open(&"over") as RecordingScreen
+	_world.screens.advance(1.0)
+	Mouse.press_on(quit)
+	assert_array(over.inputs).is_empty()
+	assert_float(_region(screen, "Keys/Key3").position.y).is_equal(0.0)
+	over.close()
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_false()
+	Mouse.press_on(quit)
+	# The bag closes, as at its cancel key.
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

@@ -87,6 +87,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `trainer_indexes` | each side's Pokémon's trainer, by party order: on the foe's side, an index into `trainers`; on the player's, 1 for the ally's | none: the first's |
 | `ally`, `ally_bag` | the trainer beside the player and its items (its Pokémon after the party's on the player's side) | none |
 | `can_flee`, `can_lose` | the player may run; losing sends nobody back | `true`, `false` |
+| `ally_can_win` | beside an ally, the battle goes on once the player's own are down, the ally fighting alone | `false` |
 | `foe_flees` | the wild foe runs away as soon as it may (see [Start a wild battle](Start-a-wild-battle)) | `false` |
 | `offers_switch` | in a trainer's battle, the player is asked to switch before its next Pokémon comes (`start_trainer` puts the `battle_style` option's) | `true` |
 | `experience`, `scaled_experience`, `hard_experience`, `exp_share` | the experience rules | `true`, `false`, `false`, `false` |
@@ -96,6 +97,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
 | `place` | where the battle is fought, for Secret Power: `grass`, `cave`, `water`, `building`…; a terrain on goes first (`current_place()`) | the tile's `battle_place` under the player, else regular ground |
+| `outside` | whether the battle is fought outside: Burmy's cloak as it ends | the current map's `outside` in `play()`; else `false` |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
 | `triple` | three against three: the first three able of each side come out; `double` then unread | `false` |
 | `rotation` | a rotation battle: one of each side at the front, its next two at its back (above); `double` and `triple` then false | `false` |

@@ -19,10 +19,24 @@ static func press_on(control: Control, at := Vector2.INF, button := MOUSE_BUTTON
 	var viewport := control.get_viewport()
 	var point := _point(control, at)
 	for down: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = button
-		event.pressed = down
-		_send(viewport, event, point)
+		_send(viewport, _button(button, down), point)
+
+
+## `button` pressed on `control`'s middle, or at `at` in it, and held.
+static func down_on(control: Control, at := Vector2.INF, button := MOUSE_BUTTON_LEFT) -> void:
+	_push(control, _button(button, true), at)
+
+
+## `button` let go at `at` in `control`, or its middle, wherever pressed.
+static func up_on(control: Control, at := Vector2.INF, button := MOUSE_BUTTON_LEFT) -> void:
+	_push(control, _button(button, false), at)
+
+
+static func _button(button: MouseButton, down: bool) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = down
+	return event
 
 
 static func _push(control: Control, event: InputEventMouse, at: Vector2) -> void:

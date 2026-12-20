@@ -182,6 +182,40 @@ func test_lost_once_the_player_s_own_are_down_whatever_the_ally_has() -> void:
 	assert_str(battle.result).is_equal("lost")
 
 
+func test_an_ally_that_may_win_alone_fights_on_once_the_player_s_own_are_down() -> void:
+	var battle := _beside(
+		_team([&"plainmon"], [&"splash"], 50),
+		_team([&"aquamon"], [&"tackle"], 100),
+		_team([&"flamon", &"icemon"], [&"splash"], 2)
+	)
+	battle.setup.ally_can_win = true
+	battle.start()
+	battle.active(0, 0).hp = 0
+	BattleEnd.check_over(battle)
+	assert_str(battle.result).is_empty()
+	# Nothing for the player to choose: the turns play, the ally alone.
+	assert_bool(battle.has_chosen()).is_true()
+	for _turn in 6:
+		if battle.is_over():
+			break
+		battle.play_turn()
+	assert_str(battle.result).is_equal("won")
+	# Lost once the ally's are down too.
+	var other := _beside(
+		_team([&"plainmon"], [&"splash"], 50),
+		_team([&"aquamon"], [&"splash"], 50),
+		_team([&"flamon"], [&"splash"], 2)
+	)
+	other.setup.ally_can_win = true
+	other.start()
+	other.active(0, 0).hp = 0
+	BattleEnd.check_over(other)
+	assert_str(other.result).is_empty()
+	other.active(0, 1).hp = 0
+	BattleEnd.check_over(other)
+	assert_str(other.result).is_equal("lost")
+
+
 func test_only_the_player_s_own_gain_and_find_honey() -> void:
 	for id: StringName in [&"flamon", &"icemon"]:
 		_world.species.find(id).forms[0].base_experience = 100

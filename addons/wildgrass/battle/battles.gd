@@ -421,6 +421,8 @@ func start_wild(found: Dictionary) -> StringName:
 ## Pokémon dealt in turn to the three places; `team` (the
 ## party's), the Pokémon fighting for the player, as a team the party
 ## screen chose; `can_lose` (false), losing then not sending the player back;
+## `ally_can_win` (false), the ally fighting on alone once the player's
+## own are down (`WgBattleSetup.ally_can_win`);
 ## `music` (none), its battle's music (`play`); `max_level` (0, none), the
 ## level cap (step 11): every Pokémon above it fights at it, the party's
 ## as copies, and no experience is gained. No running away, no ball;
@@ -482,6 +484,7 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))
+	setup.ally_can_win = bool(options.get("ally_can_win", false))
 	setup.battle_script = options.get("battle_script") as WgBattleScript
 	experience_rules(setup)
 	if cap > 0:

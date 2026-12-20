@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_world.gd")
 const BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 var _world: World
 
@@ -203,6 +204,21 @@ func test_beaten_together_both_named_each_one_s_words_then_the_money_of_both_pla
 	assert_int(battle.prize).is_equal(260)
 	assert_int(_message(events, "wg.battle.trainer.prize").values["money"]).is_equal(260)
 	assert_str(_message(events, "Lou lost!").values["name"]).is_equal("Lou")
+
+
+func test_won_only_once_both_foes_are_down_whoever_s_falls_first() -> void:
+	var battle := _two(
+		_team([&"plainmon", &"leafmon"], [&"splash"], 50),
+		_team([&"flamon"], [&"splash"], 5),
+		_team([&"aquamon"], [&"splash"], 5)
+	)
+	battle.start()
+	battle.active(1, 0).hp = 0
+	BattleEnd.check_over(battle)
+	assert_str(battle.result).is_empty()
+	battle.active(1, 1).hp = 0
+	BattleEnd.check_over(battle)
+	assert_str(battle.result).is_equal("won")
 
 
 func test_lost_each_one_s_words() -> void:
