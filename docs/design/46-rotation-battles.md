@@ -163,9 +163,11 @@ entering do not act (*Questions* Q3).
   event for the screen. Neither `_recall()` nor `_send_out()`: no stage, no
   effect, no type added, no transformation lost; no entry ability, no
   hazard, no Pursuit [B][F]; no Natural Cure, no Regenerator [B][F]; no
-  Baton Pass. `came_out` is kept (Slow Start reads it [B][F]); a new
-  `WgBattler.rotated_in` holds the turn it last came to the front, read by
-  Fake Out [B]. Bulbapedia's "the first turn the Pokémon is rotated in" is
+  Baton Pass. `came_out` is kept (Slow Start reads it [B][F]); those at
+  the back come out with the front, `came_out` 0. A new
+  `WgBattler.rotated_in` holds the turn of its first move since it last
+  rotated to the front (the next turn for one rotated in by itself at a
+  turn's end), read by Fake Out [B] (`first_turn_out()`). Bulbapedia's "the first turn the Pokémon is rotated in" is
   read as *each time* it comes to the front, as a switch in gives Fake Out
   back; the other reading (only the first time in the battle) is possible,
   Bulbapedia alone says it. First Impression and Mat Block follow by the
@@ -196,7 +198,7 @@ proves with its test):
 | Confusion, bad poison's count, Slow Start | kept through a rotation | [B][F] |
 | Slow Start's turns | count from `came_out`, so turns at the back count | wikis silent |
 | Fake Out, First Impression, Mat Block | work on the first turn rotated in | [B] for Fake Out |
-| Sky Drop | its target rotated out on the second turn is let go, unhurt, and the one rotated in acts; its user rotated out lets it go too | [B] for the target; the user by the same rule |
+| Sky Drop | its target rotated out on the second turn is let go, unhurt, and the one rotated in acts; its user, forced to its second turn, never chooses a rotation | [B] for the target |
 | Pursuit | never on a rotation | [B][F] |
 | Shadow Tag, Arena Trap, Magnet Pull, Mean Look, Block, Spider Web, Wrap's kind, Ingrain, Fairy Lock | never stop a rotation | [B] for the abilities; [F] for every effect that prevents recalling |
 | Natural Cure, Regenerator | not on a rotation | [B][F] for Natural Cure |

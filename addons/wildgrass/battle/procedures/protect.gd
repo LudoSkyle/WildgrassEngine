@@ -32,7 +32,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 ## True if it may work this turn, its chance drawn.
 func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
-	if move.id == &"mat_block" and battle.turn != user.came_out + 1:
+	if move.id == &"mat_block" and not user.first_turn_out(battle.turn):
 		return false
 	var after := battle.fighting().any(
 		func(other: WgBattler) -> bool:

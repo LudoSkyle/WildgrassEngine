@@ -1357,9 +1357,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.berry_weakened` | The {item} weakened the damage to {pokemon}! (the berries weakening a blow) | `100019:219` |
 | `wg.battle.air_balloon` | {pokemon} floats in the air with its Air Balloon! | `100019:408` |
 | `wg.battle.air_balloon_popped` | {pokemon}'s Air Balloon popped! | `100019:411` |
+| `wg.battle.primal_reversion` | {pokemon}'s Primal Reversion! It reverted to its primal form! | `100019:1241` |
 | `wg.battle.flame_orb` | {pokemon} was burned by the {item}! | `100019:258` |
 | `wg.battle.toxic_orb` | {pokemon} was badly poisoned by the {item}! | `100019:240` |
 | `wg.battle.smoke_ball` | {pokemon} fled using its {item}! | `100019:1010` |
+| `wg.battle.power_herb` | {pokemon} became fully charged due to its {item}! | `100019:1028` |
 | `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
 | `wg.battle.stages_swapped` | {pokemon} switched stat changes with its target! | `100019:673` |
 | `wg.battle.power_swapped` | {pokemon} switched all changes to its Attack and Sp. Atk with its target! | `100019:676` |

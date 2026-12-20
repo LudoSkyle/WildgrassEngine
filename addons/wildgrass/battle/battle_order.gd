@@ -64,7 +64,8 @@ static func lags_behind(a: Dictionary, b: Dictionary) -> int:
 
 
 ## Pursuit aimed at a Pokémon about to switch out goes first, before the
-## switches (`pursuing`), as the reference's.
+## switches (`pursuing`), as the reference's; never at one only rotating
+## out. One rotating in to use it (feature 46): its rotation first.
 static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
 	for action in actions:
 		var move: WgMove = action["move"]
@@ -76,6 +77,11 @@ static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
 			func(other: Dictionary) -> bool:
 				return other["choice"].kind == &"switch" and other["battler"] == aimed
 		)
+		if action["pursuing"] and not choice.rotate.is_empty():
+			for other in actions:
+				var own: bool = other["battler"].side == action["battler"].side
+				if own and other["choice"].kind == &"rotate":
+					other["pursuing"] = true
 
 
 ## A Pursuit going first, then switches and rotations, items, Mega

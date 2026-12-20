@@ -1504,3 +1504,123 @@ keeps Stall from lagging behind it, and lags no more: by speed.
 
 Tests: `tests/battle/stat_item_test.gd::test_a_lagging_holder_moves_after_a_stall_holder_and_a_working_one_only`,
 `tests/battle/stat_item_test.gd::test_a_stall_holder_moves_after_a_holder_of_no_lagging_item`
+
+### HLD-106 Power Herb makes a charged two-turn move hit at once
+
+As the reference's: once its holder's two-turn move has charged (its
+words, its stages), "{pokemon} became fully charged due to its {item}!"
+(19:1028), the herb used up, and the move hits this turn. Solar Beam in
+harsh sunlight hits at once without it, the herb kept; Sky Drop charges
+its own way and never asks it. The effects of the user are asked
+(`on_two_turn_shortcut`), the base of every two-turn move's `shortcut()`.
+
+- **Given** a holder using Skull Bash, **when** it charges, **then** its
+  words, the herb's, the blow this turn, nothing held, no move forced.
+- **Given** no herb, or the foe holding it, **then** the move charges and
+  the foe's herb stays.
+- **Given** Solar Beam in harsh sunlight, **then** the blow, the herb
+  kept; out of the sun, **then** the herb's words and the blow.
+
+Tests: `tests/battle/herb_seed_test.gd::test_power_herb_makes_a_charged_move_hit_at_once_and_is_used_up`,
+`tests/battle/herb_seed_test.gd::test_without_the_herb_the_move_charges_and_a_foe_s_herb_does_nothing`,
+`tests/battle/herb_seed_test.gd::test_solar_beam_in_the_sun_keeps_the_herb`,
+`tests/battle/herb_seed_test.gd::test_power_herb_shortens_solar_beam_out_of_the_sun`
+
+### HLD-107 A terrain seed raises a defense under its terrain, then is used up
+
+As the reference's: Electric and Grassy Seed raise their holder's
+Defense by 1, Misty and Psychic Seed its Special Defense, as their
+terrain starts or as their holder comes in with it on: the banner, the
+stage (its words), the seed used up. Another terrain, or none, keeps it.
+
+- **Given** each seed on the foe, **when** its terrain starts, **then**
+  the terrain's words, the banner, its stat +1 (the other none), nothing
+  held.
+- **Given** another terrain starting, **then** the seed kept.
+- **Given** a holder switched in on its terrain, **then** the seed used;
+  on another terrain or none, kept; another coming in, kept.
+
+Tests: `tests/battle/herb_seed_test.gd::test_each_seed_raises_its_stat_as_its_terrain_starts_and_is_used_up`,
+`tests/battle/herb_seed_test.gd::test_a_seed_waits_for_its_own_terrain`,
+`tests/battle/herb_seed_test.gd::test_a_seed_holder_coming_in_on_its_terrain_uses_it`,
+`tests/battle/herb_seed_test.gd::test_a_seed_is_used_by_its_holder_coming_in_not_by_another`,
+`tests/battle/herb_seed_test.gd::test_a_seed_holder_coming_in_on_another_terrain_keeps_it`,
+`tests/battle/herb_seed_test.gd::test_a_seed_holder_coming_in_with_no_terrain_keeps_it`
+
+### HLD-108 The field is told each terrain change
+
+As the reference's `on_post_fterrain_change`: after a terrain's words,
+every effect on the field is told the terrain and the one before it
+(`on_terrain_change`, through `tell_terrain()` of `battle_field.gd`):
+one starting, one replacing another (told once), one ending (none).
+
+- **Given** an effect on the field, **when** Electric Terrain starts,
+  then Grassy Terrain replaces it, then Grassy Terrain runs out, **then**
+  it is told each, three times in all.
+
+Tests: `tests/battle/herb_seed_test.gd::test_the_terrain_s_end_and_its_replacement_are_told_to_the_field`
+
+### HLD-109 Groudon and Kyogre with their orb revert as they come in, before any ability
+
+As the reference's: Groudon holding Red Orb, Kyogre holding Blue Orb
+(the item working), coming in alive and not primal yet, take their
+primal form (form 1) and its first ability, kept as they leave the
+field; the screen told, "{pokemon}'s Primal Reversion! It reverted to
+its primal form!" (19:1241), before any ability comes in, so Drought and
+Drizzle never speak: Desolate Land and Primordial Sea bring their
+weather. `enter()` of `battle_field.gd` asks `primal_reversion()` of
+`battle_forms.gd` first. The Pokémon keeps its own form.
+
+- **Given** Groudon holding Red Orb at the battle's start, **when** it
+  comes in, **then** the form change, the words, then Desolate Land's
+  banner and its harsh sunlight; no Drought; its Pokémon still form 0.
+- **Given** a wild Kyogre holding Blue Orb, **then** the wild line and
+  heavy rain.
+- **Given** the other orb, another species, or Klutz, **then** nothing.
+
+Tests: `tests/battle/primal_orb_test.gd::test_groudon_with_the_red_orb_reverts_before_any_ability`,
+`tests/battle/primal_orb_test.gd::test_kyogre_with_the_blue_orb_reverts_too_as_a_foe`,
+`tests/battle/primal_orb_test.gd::test_the_wrong_orb_another_species_or_a_klutz_holder_does_not_revert`
+
+### HLD-110 A primal Pokémon stays primal switched out, and is itself again once fainted
+
+As the reference's: switched out and back in, it stays primal, unsaid;
+fainted, it takes its own form and ability back as it leaves the field
+(`left_field()` of `battle_forms.gd`).
+
+- **Given** a primal Groudon, **when** it is switched out then back in,
+  **then** still form 1 with Desolate Land, no words.
+- **Given** a primal Groudon, **when** it leaves alive, **then** form 1;
+  fainted, **then** form 0 and Drought.
+
+Tests: `tests/battle/primal_orb_test.gd::test_a_primal_switched_out_stays_primal_and_comes_back_unsaid`,
+`tests/battle/primal_orb_test.gd::test_a_fainted_primal_takes_its_own_form_and_ability_back_as_it_leaves`
+
+### HLD-111 Out of battle, Giratina, Genesect, Arceus and Silvally take the form their item gives
+
+As the reference's, whenever the item is given or taken, and as the
+Pokémon is made: Giratina is form 1 (Origin) holding Griseous Orb, else
+form 0; Genesect, Arceus and Silvally take the form at their drive's,
+plate's or memory's place (`ITEM_FORMS` of `WgPokemonService`), form 0
+for any other item, none, or a form their species has not. Only what the
+main games change follows: the form, its ability (by its place) and its
+stats; the HP stays as it is (each of these species' forms has the same
+base HP). The table is `item_form_rules`, beside `move_form_rules`; the
+held item's setter asks `follow_item()` of `WgPokemon`. A Pokémon read
+from a save, unbound, keeps the form it was saved with.
+
+- **Given** a Giratina, **when** it is given Griseous Orb, **then** form
+  1, Levitate, a higher Attack, the same HP; given another item or none,
+  form 0 and Pressure.
+- **Given** a Giratina made holding Griseous Orb, **then** form 1.
+- **Given** Arceus, Silvally or Genesect given each item, **then** the
+  form at its place; another item or none, form 0; a form the species has
+  not, form 0.
+- **Given** another species, or an unbound Pokémon, **then** its form
+  kept.
+
+Tests: `tests/party/item_form_test.gd::test_giratina_is_origin_holding_griseous_orb_given_or_taken`,
+`tests/party/item_form_test.gd::test_giratina_made_holding_its_orb_is_origin`,
+`tests/party/item_form_test.gd::test_arceus_silvally_and_genesect_take_their_item_s_form_at_its_place`,
+`tests/party/item_form_test.gd::test_a_form_its_species_has_not_is_form_0`,
+`tests/party/item_form_test.gd::test_another_species_or_an_unbound_pokemon_keeps_its_form`

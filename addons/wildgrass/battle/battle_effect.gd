@@ -161,6 +161,21 @@ func on_weather_change(_battle: WgBattle, _felt: StringName, _last: StringName) 
 	pass
 
 
+## The terrain changed from `last` to `terrain` (empty: none), as the
+## reference's `on_post_fterrain_change`: one started, replaced another or
+## ended (`tell_terrain()` of `battle_field.gd`). Asked of every effect on
+## the field (the terrain seeds).
+func on_terrain_change(_battle: WgBattle, _terrain: StringName, _last: StringName) -> void:
+	pass
+
+
+## `user`'s two-turn `move` has charged: true makes it hit this turn (Power
+## Herb), its words given. Asked of `user`'s effects (`shortcut()` of
+## `procedures/two_turns.gd`).
+func on_two_turn_shortcut(_battle: WgBattle, _user: WgBattler, _move: WgMove) -> bool:
+	return false
+
+
 ## `target`'s ability is about to become `ability` (Trace), as the
 ## reference's `on_pre_ability_change`: asked of `target`'s effects, its
 ## ability still the old one (a primal weather ending).
