@@ -4,7 +4,8 @@
 ## user's part `<number>_<name>_user.tres`), its sheet copied beside it and
 ## its sounds to the effects; the two tables linking each move to its
 ## animations (the target's, `*_MTAT.dat`, and the user's, `*_MTAU.dat`)
-## written as the `battle_animations` config's `moves`.
+## written as the `battle_animations` config's `moves`, and the
+## animations the reference plays for its effects as its `effects`.
 extends RefCounted
 
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
@@ -27,14 +28,19 @@ const ANGLE := 4
 const MIRROR := 5
 const OPACITY := 6
 const BLEND := 7
-## The reference's sheets: 5 cells across, whatever their width.
+## The reference's sheets: 5 cells across, whatever their width, of 192.
 const SHEET_COLUMNS := 5
+const SHEET_CELL := 192
 ## The reference's frames a second (60 a second, a frame every 3).
 const FRAME_RATE := 60.0
 ## Its position on the screen (the others: the picture's top, middle, bottom).
 const SCREEN_POSITION := 3
 ## A timing's condition the battle never meets: the move missing.
 const ON_MISS := 2
+## The animations the reference plays for its effects, by number.
+const EFFECTS := {
+	"berserk_gene": 475, "flinch": 476, "sand_spit": 494, "snow": 495, "strong_winds": 566
+}
 ## Its flashes' scopes.
 const FLASH_SCOPES := {1: "picture", 2: "screen", 3: "hide"}
 ## Letters written plain in a file's name.
@@ -76,6 +82,7 @@ var _moves := {}
 ## The rows and the files they play (file -> [number, whether on its
 ## user]), made once.
 var _rows := {}
+var _effects := {}
 var _uses := {}
 var _made := false
 
@@ -137,7 +144,18 @@ func rows() -> Dictionary:
 				_uses[file] = [int(part[1]), part[2]]
 		if not row.is_empty():
 			_rows[id] = row
+	for effect: String in EFFECTS:
+		var file := _file_of(EFFECTS[effect], false)
+		if not file.is_empty():
+			_effects[effect] = file
+			_uses[file] = [EFFECTS[effect], false]
 	return _rows
+
+
+## The `effects` table: the file of each effect's animation Studio has.
+func effects() -> Dictionary:
+	rows()
+	return _effects
 
 
 ## The animations the rows play: file -> [number, whether on its user].
@@ -192,9 +210,10 @@ func write_animations() -> int:
 	return count
 
 
-## Adds the rows to the `battle_animations` config: a move's row already
-## there is kept as it is. Its path, or "" if nothing was added.
-func write_config() -> String:
+## Adds the rows to the `battle_animations` config, `moves` and
+## `effects`, and `tables`' (table -> its rows): a row already there is
+## kept as it is. Its path, or "" if nothing was added.
+func write_config(tables := {}) -> String:
 	var data := {}
 	if FileAccess.file_exists(config_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(config_path))
@@ -202,19 +221,22 @@ func write_config() -> String:
 			problems.append("%s: not a JSON object, left as it is" % config_path)
 			return ""
 		data = parsed
-	var moves: Variant = data.get("moves", {})
-	if not moves is Dictionary:
-		problems.append("%s: its moves not an object, left as they are" % config_path)
-		return ""
+	var made := {"moves": rows(), "effects": effects()}
+	made.merge(tables)
 	var added := false
-	var made := rows()
-	for id: String in made:
-		if not (moves as Dictionary).has(id):
-			moves[id] = made[id]
-			added = true
+	for table: String in made:
+		var kept: Variant = data.get(table, {})
+		if not kept is Dictionary:
+			problems.append("%s: its %s not an object, left as they are" % [config_path, table])
+			continue
+		for id: String in made[table]:
+			if not (kept as Dictionary).has(id):
+				kept[id] = made[table][id]
+				added = true
+		if not (kept as Dictionary).is_empty():
+			data[table] = kept
 	if not added:
 		return ""
-	data["moves"] = moves
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path(config_path.get_base_dir())
 	)
@@ -235,6 +257,10 @@ func animation(number: int, on_user: bool) -> WgBattleAnimation:
 	if not sheet.is_empty():
 		made.sheet = _texture(animations_folder.path_join(sheet.get_file()))
 	made.columns = SHEET_COLUMNS
+	# The patterns past the sheet draw nothing in the reference.
+	var patterns := -1
+	if made.sheet != null:
+		patterns = SHEET_COLUMNS * ceili(made.sheet.get_height() / float(SHEET_CELL))
 	made.hue = posmod(int(data.get("animation_hue", 0)), 360)
 	var position := int(data.get("position", 1))
 	made.anchor = (
@@ -258,7 +284,8 @@ func animation(number: int, on_user: bool) -> WgBattleAnimation:
 		)
 		for cell in SHEET_CELLS:
 			var numbers := _cell(values, cell, focus)
-			cells.append_array(numbers)
+			if patterns < 0 or numbers.is_empty() or numbers[WgBattleAnimation.PATTERN] < patterns:
+				cells.append_array(numbers)
 		# At the screen's position, the picture goes to a point of the
 		# screen, as the reference's (the engine's `PICTURE_POINT`).
 		var picture_cell := _picture_cell(values, picture, focus)
