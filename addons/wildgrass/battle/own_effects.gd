@@ -185,6 +185,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"normalize": _TypeChanging,
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
+	&"harvest": preload("res://addons/wildgrass/battle/abilities/harvest.gd"),
+	&"symbiosis": preload("res://addons/wildgrass/battle/abilities/symbiosis.gd"),
 	&"disguise": preload("res://addons/wildgrass/battle/abilities/disguise.gd"),
 	&"stance_change": preload("res://addons/wildgrass/battle/abilities/stance_change.gd"),
 	&"telepathy": preload("res://addons/wildgrass/battle/abilities/telepathy.gd"),

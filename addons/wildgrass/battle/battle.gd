@@ -957,6 +957,8 @@ func _finish(how: StringName) -> void:
 	_BattleTrainer.finish(self, how)
 	if how != &"lost":
 		_BattleItems.gather_honey(self)
+	if how == &"won":
+		_BattleItems.pick_up(self)
 	write_back_party()
 
 

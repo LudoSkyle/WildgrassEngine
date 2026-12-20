@@ -1111,6 +1111,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
+| `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
 | `wg.battle.disguise.busted` | {pokemon}’s disguise was busted! | `100059:1910` |
 | `wg.battle.stance_change.blade` | Changed to Blade Forme! (Stance Change) | `100018:252` |

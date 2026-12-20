@@ -55,6 +55,10 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	_eaten_if_low(battle)
 
 
+func harvested(battle: WgBattle) -> void:
+	_eaten_if_low(battle)
+
+
 ## The HP rate at or below which it is eaten.
 func trigger() -> float:
 	if name in FLAVORS:

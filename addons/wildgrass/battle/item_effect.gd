@@ -20,6 +20,13 @@ func eaten_by_force(_battle: WgBattle) -> bool:
 	return false
 
 
+## Its holder has just got it back by Harvest (design 41, batch 41): the
+## berry's own check, as the reference's `execute_berry_effect` (a
+## healing berry eaten if its holder is low enough); nothing by default.
+func harvested(_battle: WgBattle) -> void:
+	pass
+
+
 ## Thrown at its holder by Fling (design 41, batch 13), as the reference's
 ## `apply_common_effects_with_fling`: what it does to it (White Herb,
 ## Mental Herb); nothing by default.

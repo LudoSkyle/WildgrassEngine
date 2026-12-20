@@ -940,6 +940,16 @@ a blow off through a new hook, `blow_prevention()`, asked in
 nothing more of the move (`proceed()`). Stance Change turns as the move is
 tried; an Aegislash enters in its own form (Studio's form 0, Blade).
 
+Batch 41's item abilities (ABL-124 to ABL-126) are `abilities/harvest.gd`,
+`abilities/symbiosis.gd` and Pickup in `battle_items.gd` (`pick_up()`, as
+a battle is won, its tables in `pickup_items.gd` or the `battle` config's
+`pickup_items`), as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable). Harvest reads the item
+used up (batch 13) and asks the grown berry's own check
+(`harvested()` of `WgItemEffect`), which waits for what the berry is for:
+the reference eats a grown Persim or Leppa Berry at once, a slip.
+Symbiosis reaches allies (batch 31).
+
 ## Order
 
 The batches are numbered in a suggested order: those with a shared tool

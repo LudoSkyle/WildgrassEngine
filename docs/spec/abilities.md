@@ -642,6 +642,103 @@ Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_playe
 Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
 `tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
 
+### ABL-124 Harvest grows a berry used up back at the end of a turn, one time in two or in the sun
+
+Its holder standing and holding nothing, its last item used up a berry: a
+draw of one in two (drawn first, sun or not), or the sun; its banner, the
+berry held again and kept after the battle, "… harvested one …!", then the
+berry's own check (`harvested()` of `WgItemEffect`: a healing berry eaten
+if its holder is low enough).
+
+- **Given** Harvest, an Oran Berry used up, in the sun, **when** the turn
+  ends, **then** its banner, its words, the berry held and kept.
+- **Given** no sun, **when** twenty battles' turns end, **then** some grow
+  it, some don't.
+- **Given** an item held, or Leftovers used up, **then** nothing.
+- **Given** a Sitrus Berry used up, its holder at a quarter of its HP,
+  **when** it grows back, **then** it is eaten at once.
+- **Given** its holder fainted, **then** nothing.
+
+Tests: `tests/battle/item_abilities_test.gd::test_harvest_grows_a_berry_used_up_back_in_the_sun`,
+`tests/battle/item_abilities_test.gd::test_harvest_draws_one_in_two_without_sun`,
+`tests/battle/item_abilities_test.gd::test_harvest_grows_only_a_berry_on_an_empty_hand`,
+`tests/battle/item_abilities_test.gd::test_a_harvested_healing_berry_is_eaten_at_once_if_low`,
+`tests/battle/item_abilities_test.gd::test_a_fainted_harvest_grows_nothing`
+
+### ABL-127 A harvested berry is eaten only when its own trigger is met
+
+Grown back, a berry is held, then eaten only as it would be held: a
+healing berry if its holder is low enough, Persim Berry if its holder is
+confused (or has a status it cures), Leppa Berry if a move is at 0 PP.
+
+- **Given** its holder not confused, **when** a Persim Berry grows back,
+  **then** held; confused, **then** eaten, the confusion cured.
+- **Given** its holder burned, **when** a berry curing a burn grows back,
+  **then** eaten.
+- **Given** every move with PP, **when** a Leppa Berry grows back,
+  **then** held; a move at 0 PP, **then** eaten, its PP back.
+
+Tests: `tests/battle/item_abilities_test.gd::test_a_harvested_persim_berry_waits_for_confusion`,
+`tests/battle/item_abilities_test.gd::test_a_harvested_cure_berry_cures_a_status_held`,
+`tests/battle/item_abilities_test.gd::test_a_harvested_leppa_berry_waits_for_a_move_out_of_pp`
+
+Why: Better than the reference: its Harvest eats a Persim or Leppa Berry
+at once, whatever it would do, a slip; each waits for what it is for.
+
+### ABL-125 Symbiosis gives its item to an ally left with none
+
+It reaches its holder's allies. An ally left holding nothing: its banner,
+"… shared its … with …!", then the item changes hands, each keeping after
+the battle what it then holds. Not after Knock Off, Thief or Incinerate,
+nor to an ally about to switch out, nor an item its holder can't lose.
+Flung, thrown by Natural Gift, or while its holder holds a gem, it is
+given once the move's blow landed.
+
+- **Given** a double, Symbiosis holding Leftovers, **when** its ally's
+  item is used up, **then** its banner and words, the ally holding
+  Leftovers, kept after the battle.
+- **Given** a foe losing its item, or an ally given one, **then** nothing.
+- **Given** Knock Off, Thief or Incinerate, an ally switching out, or an
+  item held for good, **then** nothing.
+- **Given** Fling, or a gem held, **when** the ally's item goes, **then**
+  nothing till the blow lands, then the gift.
+
+Tests: `tests/battle/item_abilities_test.gd::test_symbiosis_gives_its_item_to_an_ally_left_with_none`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_gives_nothing_to_a_foe_nor_to_an_ally_still_holding`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_gives_nothing_after_knock_off_thief_or_incinerate`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_keeps_an_item_it_can_t_lose`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_gives_nothing_to_an_ally_about_to_leave`,
+`tests/battle/item_abilities_test.gd::test_symbiosis_waits_for_the_blow_after_fling_or_holding_a_gem`
+
+Why: as the reference's, the holder's own gem makes it wait; the main
+games wait for the ally's gem, with no two wikis to settle it.
+
+### ABL-126 Pickup finds an item as a battle is won, one time in ten
+
+Each of the player's Pokémon whose own ability is Pickup, holding nothing
+after the battle, draws: below 10 in 100, it keeps an item of its place's
+table (`pickup_items.gd`, or the `battle` config's `pickup_items`): the
+row of its level (a tenth of the highest level each, rounded), the column
+drawn (30 % the first, 10 % each of the next five, then 8, 6, 5 and 1 %).
+Grass reads the grass table; a cave, the cave's; water and shallow water,
+the water's; any other place, the common one. An egg draws but finds none.
+
+- **Given** a table of eleven rows, **when** Pickup finds at levels 1 to
+  100, **then** its level's row and the column drawn, each limit met.
+- **Given** each place, **then** its table; the config's table, if given.
+- **Given** 300 draws, **then** a find below 10 in 100, none for a Pokémon
+  holding an item or without Pickup.
+- **Given** a battle lost, fled or caught, **then** nothing; won, a find.
+
+Tests: `tests/battle/pickup_test.gd::test_pickup_reads_its_level_s_row_and_a_column_drawn`,
+`tests/battle/pickup_test.gd::test_pickup_s_column_limits`,
+`tests/battle/pickup_test.gd::test_pickup_reads_its_place_s_table`,
+`tests/battle/pickup_test.gd::test_pickup_finds_one_in_ten_on_an_empty_hand`,
+`tests/battle/pickup_test.gd::test_pickup_comes_with_a_battle_won_only`
+
+Why: as the reference's tables; its "grass" also counts plain ground
+outdoors (where a Pokémon can fly), which the engine's places don't say,
+so plain ground reads the common table.
 ### ABL-121 Disguise keeps a move's blow off its holder in form 0, and is busted
 
 Its banner, an eighth of its HP lost (with no move), "Its disguise served
