@@ -8,8 +8,10 @@ extends "res://addons/wildgrass/battle/procedures/two_turns.gd"
 const HALVING: Array[StringName] = [&"rain", &"sandstorm", &"hail"]
 
 
-func shortcut(battle: WgBattle, _user: WgBattler, _move: WgMove) -> bool:
-	return _BattleField.weather_felt(battle) == &"sunny"
+## In harsh sunlight at once, nothing asked (a Power Herb kept), as the
+## reference's; else as any two-turn move.
+func shortcut(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
+	return _BattleField.weather_felt(battle) == &"sunny" or super(battle, user, move)
 
 
 func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> int:

@@ -50,9 +50,13 @@ func is_second_turn(user: WgBattler, _move: WgMove) -> bool:
 	return user.effect(&"forced_move") != null
 
 
-## True if the move hits on its first turn (Solar Beam in the sun, with
-## the weather).
-func shortcut(_battle: WgBattle, _user: WgBattler, _move: WgMove) -> bool:
+## True if the move hits on its first turn: one of `user`'s effects says
+## so (`on_two_turn_shortcut()`: Power Herb), as the reference's; a
+## procedure may add its own (Solar Beam in the sun, with the weather).
+func shortcut(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
+	for effect in battle.each_effects([user]):
+		if effect.on_two_turn_shortcut(battle, user, move):
+			return true
 	return false
 
 

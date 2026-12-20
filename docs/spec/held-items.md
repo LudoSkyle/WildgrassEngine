@@ -1504,3 +1504,58 @@ keeps Stall from lagging behind it, and lags no more: by speed.
 
 Tests: `tests/battle/stat_item_test.gd::test_a_lagging_holder_moves_after_a_stall_holder_and_a_working_one_only`,
 `tests/battle/stat_item_test.gd::test_a_stall_holder_moves_after_a_holder_of_no_lagging_item`
+
+### HLD-106 Power Herb makes a charged two-turn move hit at once
+
+As the reference's: once its holder's two-turn move has charged (its
+words, its stages), "{pokemon} became fully charged due to its {item}!"
+(19:1028), the herb used up, and the move hits this turn. Solar Beam in
+harsh sunlight hits at once without it, the herb kept; Sky Drop charges
+its own way and never asks it. The effects of the user are asked
+(`on_two_turn_shortcut`), the base of every two-turn move's `shortcut()`.
+
+- **Given** a holder using Skull Bash, **when** it charges, **then** its
+  words, the herb's, the blow this turn, nothing held, no move forced.
+- **Given** no herb, or the foe holding it, **then** the move charges and
+  the foe's herb stays.
+- **Given** Solar Beam in harsh sunlight, **then** the blow, the herb
+  kept; out of the sun, **then** the herb's words and the blow.
+
+Tests: `tests/battle/herb_seed_test.gd::test_power_herb_makes_a_charged_move_hit_at_once_and_is_used_up`,
+`tests/battle/herb_seed_test.gd::test_without_the_herb_the_move_charges_and_a_foe_s_herb_does_nothing`,
+`tests/battle/herb_seed_test.gd::test_solar_beam_in_the_sun_keeps_the_herb`,
+`tests/battle/herb_seed_test.gd::test_power_herb_shortens_solar_beam_out_of_the_sun`
+
+### HLD-107 A terrain seed raises a defense under its terrain, then is used up
+
+As the reference's: Electric and Grassy Seed raise their holder's
+Defense by 1, Misty and Psychic Seed its Special Defense, as their
+terrain starts or as their holder comes in with it on: the banner, the
+stage (its words), the seed used up. Another terrain, or none, keeps it.
+
+- **Given** each seed on the foe, **when** its terrain starts, **then**
+  the terrain's words, the banner, its stat +1 (the other none), nothing
+  held.
+- **Given** another terrain starting, **then** the seed kept.
+- **Given** a holder switched in on its terrain, **then** the seed used;
+  on another terrain or none, kept; another coming in, kept.
+
+Tests: `tests/battle/herb_seed_test.gd::test_each_seed_raises_its_stat_as_its_terrain_starts_and_is_used_up`,
+`tests/battle/herb_seed_test.gd::test_a_seed_waits_for_its_own_terrain`,
+`tests/battle/herb_seed_test.gd::test_a_seed_holder_coming_in_on_its_terrain_uses_it`,
+`tests/battle/herb_seed_test.gd::test_a_seed_is_used_by_its_holder_coming_in_not_by_another`,
+`tests/battle/herb_seed_test.gd::test_a_seed_holder_coming_in_on_another_terrain_keeps_it`,
+`tests/battle/herb_seed_test.gd::test_a_seed_holder_coming_in_with_no_terrain_keeps_it`
+
+### HLD-108 The field is told each terrain change
+
+As the reference's `on_post_fterrain_change`: after a terrain's words,
+every effect on the field is told the terrain and the one before it
+(`on_terrain_change`, through `tell_terrain()` of `battle_field.gd`):
+one starting, one replacing another (told once), one ending (none).
+
+- **Given** an effect on the field, **when** Electric Terrain starts,
+  then Grassy Terrain replaces it, then Grassy Terrain runs out, **then**
+  it is told each, three times in all.
+
+Tests: `tests/battle/herb_seed_test.gd::test_the_terrain_s_end_and_its_replacement_are_told_to_the_field`
