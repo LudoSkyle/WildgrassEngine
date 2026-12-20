@@ -897,8 +897,11 @@ reference's. Magic Bounce sends a move back through Magic Coat's hook
 (`on_move_reflection`), its banner shown. Dancer dances a move flagged
 `dance` once the action that used it is over (`battle_dancer.gd`),
 slowest holder first, no PP spent and nothing kept in its history; an
-Assault Vest lets it dance a status one. Parental Bond comes in its own
-change.
+Assault Vest lets it dance a status one; a danced Petal Dance does not
+rampage; a dance is danced even when its user could not move, as the
+reference's. Poképédia has a move between two Magic Bounce holders end
+on its first target; the reference, and so the engine, sends it back
+once, to its user. Parental Bond comes in its own change.
 
 ### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 
