@@ -15,6 +15,8 @@
 class_name WgQuestBookScreen
 extends WgScreen
 
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
+
 const PRIMARY := &"primary"
 const SECONDARY := &"secondary"
 const FINISHED := &"finished"
@@ -135,6 +137,11 @@ func _on_open(_args: Dictionary) -> void:
 		_cards.append(card)
 		if box != null:
 			box.add_child(card)
+		_Pointer.listen(card, point_at.bind(slot), click_on.bind(slot))
+	for pair: Array in [[left_arrow, -1], [right_arrow, 1]]:
+		var arrow := get_node_or_null(pair[0] as NodePath) as Control
+		if arrow != null:
+			_Pointer.listen(arrow, _no_point, click_category.bind(pair[1]))
 	for path: NodePath in [details, description_label, next_goal_label, earnings_box, goals_box]:
 		_found[path] = get_node_or_null(path)
 	var unfolded_part := _node(details)
@@ -227,6 +234,29 @@ func move(step: int) -> bool:
 	_indexes[category] = at
 	_show_list(step)
 	return true
+
+
+## The pointer over the quest `slot` places under the one chosen: the list
+## moved to it, quietly as the keys (feature 45).
+func point_at(slot: int) -> void:
+	if _pointable(slot) and slot != 0:
+		move(slot)
+
+
+## A click on the quest `slot` places under the one chosen: the list moved
+## to it, then unfolded, as confirm.
+func click_on(slot: int) -> void:
+	if not _pointable(slot):
+		return
+	if slot != 0:
+		move(slot)
+	unfold()
+
+
+## A click on a category's arrow: the category `step` away.
+func click_category(step: int) -> void:
+	if not busy and not is_closed():
+		change_category(step)
 
 
 ## Unfolds the quest chosen, its earnings and goals from their start; false
@@ -338,6 +368,22 @@ func earnings(id: StringName) -> Array[Dictionary]:
 
 func earnings_pages(id: StringName) -> int:
 	return maxi(ceili(earnings(id).size() / float(maxi(earnings_per_page, 1))), 1)
+
+
+## The wheel and the right button reach the book as keys.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The pointer is read on a quest shown, nothing playing; `move()` and
+## `unfold()` refuse the rest, an unfolded quest among it.
+func _pointable(slot: int) -> bool:
+	return not busy and not is_closed() and index() + slot < listed().size()
+
+
+## An arrow has no cursor: the pointer over it does nothing.
+func _no_point() -> void:
+	pass
 
 
 ## A card of the list, empty: made once a slot as the screen opens. The
