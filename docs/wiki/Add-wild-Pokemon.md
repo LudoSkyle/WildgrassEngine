@@ -150,6 +150,29 @@ func _swarm(pokemon: Dictionary) -> Dictionary:
 
 A wild Pokémon is a Dictionary: `species`, `form`, `level`, `shiny_rate`, `gender` (a `WgPokemon.Gender`), `table` (its table's id), `terrain`, `tool`; `nature` and `held_item` when the lead gave them; `others` for several at once. A key `shiny` set to `true` makes it shiny. See [Hook into the engine](Hook-into-the-engine).
 
+## Honey trees
+
+Honey slathered on a tree draws a Pokémon there, as in Platinum: it can be fought six hours later, and leaves with the honey after a day, by the player's clock. `Wildgrass.honey_trees` (`WgHoneyTrees`) keeps the trees by number (0 to 20) and saves them (`honey_trees` part); your tree's event decides what is said and starts the battle. In a Studio project, the event's script is `await honey_tree_event(0)` (see [Write scripts by hand](Studio-Write-scripts-by-hand)).
+
+| Member | Does |
+|---|---|
+| `slather(id)` | draws the tree's Pokémon now (the honey taken from the bag is the event's to do) |
+| `has_pokemon(id)`, `can_battle(id)` | a Pokémon waits there; it may be fought |
+| `pokemon_in(id)`, `take(id)` | its `species` and `level`; the same, the tree left empty |
+| `is_munchlax_tree(id)` | the tree draws from the Munchlax trees' columns: as the reference's, a byte of the player's id divisible by 21 makes every tree one |
+| `last_tree`, `last_mon_index` | the tree and index a game says were the last: that tree draws that index again 9 times in 10 |
+| `now` | the clock in seconds, a callable: replace it to test |
+
+The `encounters` config holds the rest, Platinum's by default:
+
+| Field | Default | Is |
+|---|---|---|
+| `honey_tree_count` | `21` | how many trees |
+| `honey_tree_pokemon` | Platinum's | the columns of species: 0 none, 1 and 2 the trees', 3 the Munchlax trees' |
+| `honey_tree_levels` | `(5, 15)` | their levels |
+| `honey_tree_wait`, `honey_tree_leave` | `21540`, `86340` | seconds before the Pokémon can be fought, and before it leaves |
+| `honey_item` | `"honey"` | the item slathered |
+
 ## The encounters in code
 
 `Wildgrass.encounters` is a `WgEncountersService`:

@@ -189,6 +189,8 @@ static func hurt_by_move(
 ) -> int:
 	if doll_blow(battle, user, move, target, amount, critical, effectiveness):
 		return 0
+	if kept_off(battle, user, move, target, amount, critical, effectiveness):
+		return 0
 	battle.blows.append({"target": target, "critical": critical, "effectiveness": effectiveness})
 	var said: Array[WgBattleEvent] = []
 	if critical:
@@ -246,17 +248,49 @@ static func doll_blow(
 	return true
 
 
-## True if the action's last blow went to a doll.
+## True if one of `target`'s effects keeps the blow of `move` of `user`
+## off (`blow_prevention()`: Disguise), as the reference's: the blow is
+## kept in `battle.blows`, `kept_off`, with no HP of the move's, no
+## critical hit's nor effectiveness' words and nothing after it.
+static func kept_off(
+	battle: WgBattle,
+	user: WgBattler,
+	move: WgMove,
+	target: WgBattler,
+	amount: int,
+	critical: bool,
+	effectiveness: float
+) -> bool:
+	for effect in battle.each_effects([target]):
+		if effect.blow_prevention(battle, target, amount, user, move):
+			battle.blows.append(
+				{
+					"target": target,
+					"critical": critical,
+					"effectiveness": effectiveness,
+					"kept_off": true
+				}
+			)
+			return true
+	return false
+
+
+## True if the action's last blow went to a doll, or was kept off
+## (`kept_off()`): no recoil after it.
 static func doll_took(battle: WgBattle) -> bool:
-	return not battle.blows.is_empty() and (battle.blows.back() as Dictionary).has("substitute")
+	if battle.blows.is_empty():
+		return false
+	var last := battle.blows.back() as Dictionary
+	return last.has("substitute") or last.has("kept_off")
 
 
 ## The damage the action's last blow dealt, for a recoil or a drain: `lost`,
-## or, when a doll took it, the doll's if `from_a_doll`, else 0.
+## or, when a doll took it, the doll's if `from_a_doll`, else 0; nothing
+## from a blow kept off.
 static func dealt_for(battle: WgBattle, lost: int, from_a_doll: bool) -> int:
 	if not doll_took(battle):
 		return lost
-	return int((battle.blows.back() as Dictionary)["substitute"]) if from_a_doll else 0
+	return int((battle.blows.back() as Dictionary).get("substitute", 0)) if from_a_doll else 0
 
 
 ## After a blow of `move` of `user` took `lost` HP from `target`

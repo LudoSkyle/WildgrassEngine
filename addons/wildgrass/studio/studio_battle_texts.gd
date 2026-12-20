@@ -113,6 +113,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
 	"wg.battle.shuddered": "100019:436",
+	"wg.battle.forewarn": "100019:433",
+	"wg.battle.pressure": "100019:487",
 	"wg.battle.frisked": "100019:439",
 	"wg.battle.two_abilities": "100059:2062",
 	"wg.battle.mold_breaker": "100019:442",
@@ -128,6 +130,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.pickpocketed": "100019:460",
 	"wg.battle.traced": "100019:381",
 	"wg.battle.protean": "100019:899",
+	"wg.battle.type_changed": "100019:899",
 	"wg.battle.burned_out": "100059:1856",
 	"wg.battle.fell_for_feint": "100019:526",
 	"wg.battle.throat_chop": "100059:1860",
@@ -176,6 +179,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
+	"wg.battle.disguise.busted": "100059:1910",
 	"wg.battle.uproar.caused": "100019:703",
 	"wg.battle.uproar.woke": "100019:706",
 	"wg.battle.uproar.kept_awake": "100019:709",
@@ -239,7 +243,7 @@ const STOLE_LINES: Dictionary[String, String] = {
 ## (`.at_wild`) or a trainer's (`.at_foe`) (`at_target()` of
 ## `move_procedure.gd`), then the user's, the player's (`""`), a wild one
 ## (`.wild`) or a trainer's (`.foe`): Lock-On's, Curse's, Sky Drop's,
-## Transform's, Knock Off's, Bestow's, Snatch's.
+## Transform's, Knock Off's, Bestow's, Snatch's, Reflect Type's.
 const TWO_SIDED_LINES: Dictionary[String, int] = {
 	"wg.battle.lock_on": 651,
 	"wg.battle.curse": 1070,
@@ -248,6 +252,7 @@ const TWO_SIDED_LINES: Dictionary[String, int] = {
 	"wg.battle.knocked_off": 1056,
 	"wg.battle.bestowed": 1117,
 	"wg.battle.snatched": 754,
+	"wg.battle.reflect_type": 1095,
 }
 const TWO_SIDED_VARIANTS: Array[String] = [
 	"", ".at_wild", ".at_foe", ".wild", ".at_wild.wild", ".foe", ".at_foe.foe"
@@ -431,6 +436,9 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.misty_terrain.ended": "100060:225",
 	"wg.battle.psychic_terrain": "100060:346",
 	"wg.battle.psychic_terrain.ended": "100060:347",
+	"wg.battle.disguise": "100060:364",
+	"wg.battle.stance_change.blade": "100018:252",
+	"wg.battle.stance_change.shield": "100018:253",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
@@ -499,6 +507,7 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
 					"wg.battle.taunt.refused",
+					"wg.battle.forewarn",
 					"wg.battle.mimic",
 					"wg.battle.sketch",
 					"wg.battle.grudge.taken",
@@ -509,7 +518,11 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
 		elif key.begins_with("wg.battle.spite"):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move", "NUM1(0002)": "count"}
-		elif key.begins_with("wg.battle.type_added") or key.begins_with("wg.battle.protean"):
+		elif (
+			key.begins_with("wg.battle.type_added")
+			or key.begins_with("wg.battle.protean")
+			or key.begins_with("wg.battle.type_changed")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
 		elif key.begins_with("wg.battle.traced"):
 			all[key] = {"PKNICK(0000)": "pokemon", "ABILITY(0001)": "ability"}
@@ -561,6 +574,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.sky_drop")
 			or key.begins_with("wg.battle.transformed")
 			or key.begins_with("wg.battle.snatched")
+			or key.begins_with("wg.battle.reflect_type")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
 		elif (

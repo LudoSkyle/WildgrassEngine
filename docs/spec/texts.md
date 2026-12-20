@@ -755,6 +755,17 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.world_map.next_map` | Next map (its key's hint) | `9000:32` |
 | `wg.world_map.zoom` | Zoom +/- (its key's hint) | `9000:33` |
 
+**The honey trees**
+
+Studio's `honey_tree_event(id)` (feature 42): the reference's own words,
+with no line in Studio's texts.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.honey_tree.sweet_scent` | There is a sweet scent in the air... (no Pokémon in the tree) | — |
+| `wg.honey_tree.slathered` | The bark is slathered with Honey... (a Pokémon in the tree) | — |
+| `wg.honey_tree.slather` | Do you want to slather this tree with honey? | — |
+
 **The mining game**
 
 The wall's or the rock's words (the rock's when the event's name holds
@@ -989,6 +1000,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
 | `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
 | `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
+| `wg.battle.forewarn` | It was alerted to {pokemon}’s {move}! (Forewarn) | `100019:433` |
+| `wg.battle.pressure` | {pokemon} is exerting its pressure! (Pressure) | `100019:487` |
 | `wg.battle.frisked` | {pokemon} frisked {target} and found its {item}! | `100019:439` |
 | `wg.battle.two_abilities` | {pokemon} has two Abilities! | `100059:2062` |
 | `wg.battle.unnerve` | The opposing team is too nervous to eat Berries! | `100018:183` |
@@ -1004,6 +1017,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.pickpocketed` | It stole {pokemon}'s {item}! (Pickpocket, the user named) | `100019:460` |
 | `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
+| `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |
 | `wg.battle.fell_for_feint` | {pokemon} fell for the feint! (Feint, Hyperspace Hole) | `100019:526` |
 | `wg.battle.throat_chop` | The effects of Throat Chop prevent {pokemon} from using certain moves! (Throat Chop) | `100059:1860` |
@@ -1082,6 +1096,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.snatched.at_wild.wild` | The wild {pokemon} snatched the wild {target}’s move! (a wild one from a wild one) | `100019:758` |
 | `wg.battle.snatched.foe` | The opposing {pokemon} snatched {target}’s move! (a trainer's from the player's) | `100019:759` |
 | `wg.battle.snatched.at_foe.foe` | The opposing {pokemon} snatched the opposing {target}’s move! (a trainer's from a trainer's) | `100019:760` |
+| `wg.battle.reflect_type` | {pokemon}’s type became the same as {target}’s type! (Reflect Type: the player's Pokémon copying its ally's types) | `100019:1095` |
+| `wg.battle.reflect_type.at_wild` | {pokemon}’s type became the same as the wild {target}’s type! (from a wild one) | `100019:1096` |
+| `wg.battle.reflect_type.at_foe` | {pokemon}’s type became the same as the opposing {target}’s type! (from a trainer's) | `100019:1097` |
+| `wg.battle.reflect_type.wild` | The wild {pokemon}’s type became the same as {target}’s type! (a wild one from the player's) | `100019:1098` |
+| `wg.battle.reflect_type.at_wild.wild` | The wild {pokemon}’s type became the same as the wild {target}’s type! (a wild one from a wild one) | `100019:1099` |
+| `wg.battle.reflect_type.foe` | The opposing {pokemon}’s type became the same as {target}’s type! (a trainer's from the player's) | `100019:1100` |
+| `wg.battle.reflect_type.at_foe.foe` | The opposing {pokemon}’s type became the same as the opposing {target}’s type! (a trainer's from a trainer's) | `100019:1101` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
@@ -1090,6 +1111,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
+| `wg.battle.disguise.busted` | {pokemon}’s disguise was busted! | `100059:1910` |
+| `wg.battle.stance_change.blade` | Changed to Blade Forme! (Stance Change) | `100018:252` |
+| `wg.battle.stance_change.shield` | Changed to Shield Forme! | `100018:253` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |

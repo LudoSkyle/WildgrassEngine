@@ -622,6 +622,14 @@ Visible choices:
   that type); the reference varies.
 - Reflect Type tests Arceus and Silvally on its target, with no words.
 
+Batch 21 is built (MOV-286 to MOV-290). Each sets its types through
+`retype()` of `battle_field.gd`, which says 19:899; Camouflage reads its
+type by the battle's place in `camouflage_types`. Everything keeps the
+reference: the wikis are silent on a move changing nothing, and only
+Poképédia has Reflect Type fail from a Multitype user. Conversion and
+Conversion 2 keep a type added after their user's own, as the reference
+sets only the first two.
+
 ### Batch 22: Entrainment, Role Play, Skill Swap, Simple Beam, Worry Seed, Power of Alchemy, Receiver
 
 An ability given, copied or swapped, with changing an ability and its
@@ -806,6 +814,14 @@ Speed ×2 in hail or on Electric Terrain, ×1.5 with a status.
 
 Visible choices: none beyond the reference.
 
+Batch 34 is built (ABL-086 to ABL-089), as the reference throughout
+(Poképédia agrees; Bulbapedia and the fandom unreachable). A terrain's
+start is `start()` of `effects/terrain.gd` (with `appliable()`), which the
+terrain moves and `abilities/surge.gd` share: its turns, the one on ending
+with its words, its own words. Slush Rush is a row of
+`weather_speed.gd`; Surge Surfer and Quick Feet are rows of
+`stat_boost.gd`.
+
 ### Batch 35: Reckless, Pure Power, Fur Coat, Flare Boost, Mega Launcher, Filter, Solid Rock, Prism Armor, Neuroforce, Fluffy, Shadow Shield
 
 Rows in the factor scripts (`power_factor.gd`, `stat_boost.gd`,
@@ -817,6 +833,13 @@ Visible choices:
 - Fluffy on a contact Fire move: ×0.5 only in the reference; ×1 in the
   main games.
 - Reckless boosts Struggle in the reference.
+
+Batch 35 is built (ABL-093 to ABL-101), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+no visible choice departs. Reckless, Shadow Shield and Fluffy are rows of
+`power_factor.gd`; Pure Power, Fur Coat and Flare Boost of
+`stat_boost.gd`; Mega Launcher, Neuroforce, Filter, Solid Rock and Prism
+Armor of `damage_factor.gd`.
 
 ### Batch 36: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Motor Drive, Lightning Rod, Cute Charm, Magnet Pull
 
@@ -894,6 +917,28 @@ Visible choices:
   enters as Blade in the reference; the main games always enter in
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
+
+Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
+are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
+Skin and Merciless, as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
+the chance.
+
+Batch 41's presence abilities (ABL-118 to ABL-120) are
+`abilities/presence.gd`: Download, Forewarn and Pressure, as the
+reference throughout (Poképédia alone is readable; Bulbapedia and the
+fandom unreachable). Pressure makes any move of a foe cost 1 PP more
+(`pp_cost()`, read where `battle.gd` spends the PP), Download reads one
+foe drawn, and Forewarn weighs a move by its power alone.
+
+Batch 41's form abilities (ABL-121 to ABL-123) are `abilities/disguise.gd`
+and `abilities/stance_change.gd`, as the reference throughout (Poképédia
+alone is readable; Bulbapedia and the fandom unreachable). Disguise keeps
+a blow off through a new hook, `blow_prevention()`, asked in
+`hurt_by_move()` after the doll: the blow is kept in `battle.blows` as
+`kept_off`, so no recoil follows it (`doll_took()`) and its target gets
+nothing more of the move (`proceed()`). Stance Change turns as the move is
+tried; an Aegislash enters in its own form (Studio's form 0, Blade).
 
 ## Order
 
