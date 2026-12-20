@@ -179,6 +179,28 @@ func test_an_ability_change_breaks_the_illusion() -> void:
 	assert_array(_told(battle.events)).not_contains(["wg.battle.illusion_off"])
 
 
+func test_an_ability_given_or_swapped_by_a_move_breaks_the_illusion() -> void:
+	var battle := _battle([_mon(&"plainmon", &"illusion"), _last()], [_mon()])
+	var own := battle.active(0)
+	battle.events.clear()
+	BattleAbilities.give_ability(
+		battle, own, &"simple", "wg.battle.acquired", {"pokemon": own.name(), "ability": "Simple"}
+	)
+	assert_object(own.illusion).is_null()
+	var told := _told(battle.events)
+	assert_int(told.find("wg.battle.illusion_off")).is_greater(told.find("wg.battle.acquired"))
+	var swapped := _battle([_mon(&"plainmon", &"illusion"), _last()], [_mon()])
+	var holder := swapped.active(0)
+	var foe := swapped.active(1)
+	swapped.events.clear()
+	BattleAbilities.swap_abilities(swapped, foe, holder)
+	assert_object(holder.illusion).is_null()
+	told = _told(swapped.events)
+	assert_int(told.find("wg.battle.illusion_off")).is_greater(
+		told.find("wg.battle.swapped_abilities")
+	)
+
+
 func test_a_trainer_s_words_and_its_bar_show_the_illusion() -> void:
 	var last := _last()
 	var holder := _mon(&"plainmon", &"illusion")

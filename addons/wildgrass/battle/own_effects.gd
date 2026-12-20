@@ -224,6 +224,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"analytic": preload("res://addons/wildgrass/battle/abilities/analytic.gd"),
 	&"triage": preload("res://addons/wildgrass/battle/abilities/triage.gd"),
 	&"truant": preload("res://addons/wildgrass/battle/abilities/truant.gd"),
+	&"magic_bounce": preload("res://addons/wildgrass/battle/abilities/magic_bounce.gd"),
+	&"dancer": preload("res://addons/wildgrass/battle/abilities/dancer.gd"),
 	&"white_smoke": _ClearBody,
 	&"full_metal_body": _ClearBody,
 	&"big_pecks": _KeenEye,
