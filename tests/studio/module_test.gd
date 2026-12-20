@@ -206,6 +206,7 @@ func test_the_layer_declares_exactly_its_public_classes_in_its_folder() -> void:
 			"WgStudioConfig",
 			"WgStudioControlsScreen",
 			"WgStudioCreditsScreen",
+			"WgStudioDebugScreen",
 			"WgStudioEvolutionScreen",
 			"WgStudioFieldMoveScreen",
 			"WgStudioGraveyardScreen",

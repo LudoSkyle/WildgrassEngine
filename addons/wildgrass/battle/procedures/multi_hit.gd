@@ -12,6 +12,8 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 ## The moves whose added effect is drawn after each blow.
 const EFFECT_EACH_BLOW: Array[StringName] = [&"twineedle"]
+## The ability giving it its most blows.
+const SKILL_LINK := &"skill_link"
 
 
 func _init() -> void:
@@ -52,9 +54,13 @@ func effect_working(
 	return move.id not in EFFECT_EACH_BLOW and super(battle, user, move, targets)
 
 
-## How many blows: one of the config's `multi_hit_counts`, drawn.
-func blows(battle: WgBattle, _user: WgBattler, _move: WgMove) -> int:
+## How many blows: the most of the config's `multi_hit_counts` for a
+## Skill Link user, as the reference's 5 (design 41, batch 38); else one
+## of them, drawn.
+func blows(battle: WgBattle, user: WgBattler, _move: WgMove) -> int:
 	var counts := battle.config.multi_hit_counts
+	if user.ability == SKILL_LINK:
+		return counts.max()
 	return counts[battle.random.randi_range(0, counts.size() - 1)]
 
 

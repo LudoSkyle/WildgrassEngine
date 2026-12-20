@@ -219,6 +219,9 @@ func test_a_page_taller_than_the_screen_scrolls_with_the_cursor() -> void:
 	await get_tree().process_frame
 	assert_int(screen.cursor).is_equal(30)
 	assert_int(scroll.scroll_vertical).is_greater(0)
+	# The cursor's line is the one pressed.
+	assert_bool((screen._buttons[30] as Button).button_pressed).is_true()
+	assert_bool((screen._buttons[0] as Button).button_pressed).is_false()
 
 
 ## The debug tools as a build would have them, with `config` written first.

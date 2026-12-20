@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/wildgrass/studio/look/studio_debug_screen.gd" id="1"]
+
+[node name="StudioDebugScreen" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+title = NodePath("Band/Title")
+scroll = NodePath("")
+list = NodePath("Window/Lines")
+
+[node name="Band" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.219608, 0.219608, 0.25098, 1)
+
+[node name="Window" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 34.0
+offset_right = 280.0
+offset_bottom = 210.0
+mouse_filter = 2
+
+[node name="Lines" type="Control" parent="Window"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 232.0
+offset_bottom = 168.0
+mouse_filter = 2
+
+[node name="Cursor" type="TextureRect" parent="Window"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 26.0
+offset_bottom = 24.0
+mouse_filter = 2

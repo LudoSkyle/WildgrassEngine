@@ -228,3 +228,12 @@ msgstr ": cancel"
 
 msgid "wg.controls.invalid"
 msgstr "Invalid key"
+
+msgid "wg.honey_tree.sweet_scent"
+msgstr "There is a sweet scent in the air..."
+
+msgid "wg.honey_tree.slathered"
+msgstr "The bark is slathered with Honey..."
+
+msgid "wg.honey_tree.slather"
+msgstr "Do you want to slather this tree with honey?"
