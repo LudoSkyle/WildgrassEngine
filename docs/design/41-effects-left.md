@@ -988,9 +988,14 @@ Berserk reads its holder's HP before the move's first blow on it, as
 Emergency Exit. Color Change goes through `retype()`, Mummy through
 `give_ability()` with "{pokemon}'s Ability became Mummy!" (19:463).
 Stench draws its flinch beside Bite's own, as the reference's. The two
-slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too. The forms
-(Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift) come in
-a second part.
+slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too. 
+Zen Mode, Shields Down, Power Construct, Forecast and Flower Gift are
+built (ABL-167 to ABL-171), as the reference's. `schooling.gd` is the base
+of the forms by HP (its `form_wanted()` and `rest_form()` by ability);
+`weather_form.gd` holds Forecast and Flower Gift, Flower Gift's factors
+reaching its allies. A form the species lacks is form 0. Shields Down is
+unsaid (Studio lacks the reference's lines); Power Construct says Studio's
+Complete Forme line and keeps its form on a foe's faint, each with a Why.
 
 ### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
 

@@ -4209,6 +4209,21 @@ msgstr "The wild {pokemon} stopped schooling!"
 msgid "wg.battle.schooling.ended.foe"
 msgstr "The opposing {pokemon} stopped schooling!"
 
+msgid "wg.battle.power_construct"
+msgstr "{pokemon} transformed into its Complete Forme!"
+
+msgid "wg.battle.power_construct.wild"
+msgstr "The wild {pokemon} transformed into its Complete Forme!"
+
+msgid "wg.battle.power_construct.foe"
+msgstr "The opposing {pokemon} transformed into its Complete Forme!"
+
+msgid "wg.battle.zen_mode"
+msgstr "Zen Mode triggered!"
+
+msgid "wg.battle.zen_mode.ended"
+msgstr "Zen Mode ended!"
+
 msgid "wg.battle.harvested"
 msgstr "{pokemon} harvested one {item}!"
 
