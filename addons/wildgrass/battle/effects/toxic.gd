@@ -27,6 +27,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if _PoisonHeal.soothes(battle, holder):
 		return
 	battle.say("wg.battle.hurt_by_poison", {"pokemon": holder.name()}, holder)
+	battle.animate(holder, &"statuses", &"toxic")
 	battle.hurt(holder, _part(_fraction, count))
 
 

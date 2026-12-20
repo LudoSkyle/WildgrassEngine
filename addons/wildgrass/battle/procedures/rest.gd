@@ -65,6 +65,7 @@ func deal_effect(
 	var event := WgBattleEvent.of(&"status", user)
 	event.what = &"sleep"
 	battle.events.append(event)
+	battle.animate(user, &"statuses", &"sleep")
 	battle.say("wg.battle.status.sleep", {"pokemon": user.name()}, user)
 	_BattleHealth.heal(battle, user, user.max_hp, "wg.battle.rest.healthy", false)
 	var berry := _BattleField.item_of(battle, user)

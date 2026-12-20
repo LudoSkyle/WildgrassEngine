@@ -13,6 +13,9 @@ const CELLS := 16
 ## through for a foe's Pokémon, as the reference's.
 const SCREEN_POINT := Vector2(160, 136)
 const SCREEN_TURN := Vector2(160, 86)
+## The screen's point a `SCREEN` picture cell puts a picture's foot at, by
+## its offset, as the reference's.
+const PICTURE_POINT := Vector2(160, 160)
 ## The hue turned by the reference's shader, in YIQ.
 const HUE_SHADER := """shader_type canvas_item;
 render_mode %s;
@@ -54,16 +57,21 @@ func _init(screen: WgBattleScreen) -> void:
 
 
 ## Plays `animation` on `user` (`on_user`, with `targets`' first as its
-## target) or on each of `targets` together; done at its end.
+## target) or on each of `targets` together; done at its end. Turned for a
+## foe's by its `reverse`, unless `as_drawn` (a status's, a stat's…).
 func play(
-	animation: WgBattleAnimation, user: WgBattler, targets: Array[WgBattler], on_user: bool
+	animation: WgBattleAnimation,
+	user: WgBattler,
+	targets: Array[WgBattler],
+	on_user: bool,
+	as_drawn := false
 ) -> void:
 	var screen := _screen.get_ref() as WgBattleScreen
 	if screen == null or animation == null or animation.frames.is_empty():
 		return
 	var plays := _plays(screen, user, targets, on_user)
 	_prepare(screen, plays.size())
-	var foe := user.side == 1
+	var foe := user.side == 1 and not as_drawn
 	var passed := 0.0
 	var shown := -1
 	while not screen.is_freed():
@@ -79,9 +87,10 @@ func play(
 
 
 ## Plays `scene` on `user` (`on_user`) or on each of `targets` together;
-## done once every instance ended.
+## done once every instance ended. Started as a foe's for a foe's, unless
+## `as_drawn`.
 func play_scene(
-	scene: PackedScene, user: WgBattler, targets: Array[WgBattler], on_user: bool
+	scene: PackedScene, user: WgBattler, targets: Array[WgBattler], on_user: bool, as_drawn := false
 ) -> void:
 	var screen := _screen.get_ref() as WgBattleScreen
 	if screen == null or scene == null:
@@ -99,7 +108,7 @@ func play_scene(
 		var user_part := instance.get_node_or_null(^"User") as CanvasItem
 		if user_part != null and at > 0:
 			user_part.visible = false
-		instance.start(user.side == 1)
+		instance.start(user.side == 1 and not as_drawn)
 		made.append(instance)
 		_place(screen, instance, plays[at], at == 0)
 	while not screen.is_freed() and not made.all(_done):
@@ -112,8 +121,8 @@ func play_scene(
 		instance.queue_free()
 
 
-## Each play: `{"on": the Pokémon it plays on, "user", "target", "rest":
-## its pictures as they were}`.
+## Each play: `{"on": the Pokémon it plays on, "user", "target", "alone":
+## whether it is the only play, "rest": its pictures as they were}`.
 static func _plays(
 	screen: WgBattleScreen, user: WgBattler, targets: Array[WgBattler], on_user: bool
 ) -> Array[Dictionary]:
@@ -123,7 +132,14 @@ static func _plays(
 	if on_user:
 		played_on = [first]
 	for target in played_on:
-		plays.append({"on": user if on_user else target, "user": user, "target": target})
+		plays.append(
+			{
+				"on": user if on_user else target,
+				"user": user,
+				"target": target,
+				"alone": played_on.size() == 1
+			}
+		)
 	for play_of in plays:
 		var rest := {}
 		for battler: WgBattler in [play_of["user"], play_of["target"]]:
@@ -278,7 +294,10 @@ static func _centre(screen: WgBattleScreen, battler: WgBattler, anchor: int) -> 
 
 
 ## A `USER_PICTURE` or `TARGET_PICTURE` cell: the Pokémon's picture moved
-## by its offset (turned for a foe's), zoomed, faded.
+## by its offset (turned for a foe's), zoomed, faded. Of the `SCREEN`
+## focus, played on one Pokémon and not turned, its foot put at
+## `PICTURE_POINT` by its offset, as the reference's; else moved from where
+## it stands as that point moves from its first (turned for a foe's).
 func _move_picture(
 	screen: WgBattleScreen,
 	animation: WgBattleAnimation,
@@ -296,13 +315,34 @@ func _move_picture(
 		return
 	var rest: Array = play_of["rest"][sprite]
 	var offset := Vector2(numbers[_Animation.X], numbers[_Animation.Y])
-	if foe and animation.reverse != WgBattleAnimation.Reverse.NEVER:
-		offset = -offset
-	sprite.position = (rest[0] as Vector2) + offset
+	var turned := foe and animation.reverse != WgBattleAnimation.Reverse.NEVER
+	var on_screen := int(numbers[_Animation.FOCUS]) == WgBattleAnimation.Focus.SCREEN
+	if on_screen and not turned and play_of["alone"]:
+		sprite.position = PICTURE_POINT + offset
+	else:
+		if on_screen:
+			offset -= _first_place(animation, int(numbers[_Animation.PATTERN]))
+		sprite.position = (rest[0] as Vector2) + (-offset if turned else offset)
+	_zoom_picture(sprite, rest, numbers)
+
+
+## Zooms and fades a moved picture from how it rests.
+static func _zoom_picture(sprite: Sprite2D, rest: Array, numbers: PackedFloat32Array) -> void:
 	sprite.scale = (
 		(rest[1] as Vector2) * Vector2(numbers[_Animation.ZOOM_X], numbers[_Animation.ZOOM_Y])
 	)
 	sprite.modulate.a = (rest[2] as Color).a * clampf(numbers[_Animation.OPACITY], 0.0, 1.0)
+
+
+## The offset of `animation`'s first cell of `pattern`.
+static func _first_place(animation: WgBattleAnimation, pattern: int) -> Vector2:
+	for frame in animation.frames.size():
+		var cells := animation.frames[frame]
+		for cell in animation.cells_in(frame):
+			var at := cell * _Animation.CELL_FIELDS
+			if int(cells[at + _Animation.PATTERN]) == pattern:
+				return Vector2(cells[at + _Animation.X], cells[at + _Animation.Y])
+	return Vector2.ZERO
 
 
 ## A timing: its sound, its flash. Its sound and screen flash only on the

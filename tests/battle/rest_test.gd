@@ -57,6 +57,8 @@ func test_its_user_falls_asleep_its_status_replaced_then_all_its_hp_back() -> vo
 	var said := _turn(battle)
 	var fell := said.find("wg.battle.status.sleep")
 	assert_int(fell).is_not_equal(-1)
+	# Its status's animation (feature 47) between its event and its words.
+	assert_array(said.slice(fell - 2, fell)).is_equal(["status plainmon", "animation plainmon"])
 	assert_array(said.slice(fell + 1, fell + 3)).is_equal(["hp plainmon", "wg.battle.rest.healthy"])
 	assert_int(own.hp).is_equal(own.max_hp)
 	assert_str(String(own.status)).is_equal("sleep")

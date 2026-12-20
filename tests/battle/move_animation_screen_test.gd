@@ -496,3 +496,171 @@ func test_the_user_s_bar_comes_back_once_its_animation_ends() -> void:
 			last = at
 	assert_bool(_seen[last]["own_bar"]).is_false()
 	assert_bool(_seen[last + 1]["own_bar"]).is_true()
+
+
+# --- The other tables ----------------------------------------------------------------
+
+
+## The wild Flamon using `move` first, then down at once: the battle's
+## result.
+func _foe_first(move: StringName) -> StringName:
+	var used := _world.moves.find(move)
+	used.priority = 1
+	used.accuracy = 0
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	return await _world.play(_world.wild(_world.make(&"flamon", [move], 5)))
+
+
+func test_a_stat_s_row_plays_its_back_file_on_the_player_s_pokemon_the_bars_kept() -> void:
+	_sheet("down.png", 2)
+	_sheet("down_back.png", 4)
+	_world.sandbox.write_json(
+		"config/battle_animations.json",
+		{"stats": {"fall": "down.png", "fall_back": "down_back.png"}}
+	)
+	assert_str(await _foe_first(&"growl")).is_equal("won")
+	var shown := _with_cells(_seen)
+	# Its 4 cells, not the 2 of the foe's file.
+	assert_int(shown.size()).is_equal(2)
+	assert_object(shown[0]["cells"][0][0]).is_equal(shown[0]["own"] + Vector2(0, -24))
+	# The bars as they were: the foe's up, the player's gone with the move.
+	var first := _seen.find(shown[0])
+	for tick in shown:
+		assert_bool(tick["bars"]).is_true()
+		assert_bool(tick["own_bar"]).is_equal(_seen[first - 1]["own_bar"])
+
+
+func test_a_row_with_no_back_file_plays_its_own_on_the_player_s_side() -> void:
+	_sheet("down.png", 2)
+	_world.sandbox.write_json("config/battle_animations.json", {"stats": {"fall": "down.png"}})
+	assert_str(await _foe_first(&"growl")).is_equal("won")
+	var shown := _with_cells(_seen)
+	assert_int(shown.size()).is_equal(1)
+	assert_object(shown[0]["cells"][0][0]).is_equal(shown[0]["own"] + Vector2(0, -24))
+
+
+func test_a_weather_s_row_plays_at_the_screen_s_point() -> void:
+	_sheet("rain.png", 2)
+	_world.sandbox.write_json("config/battle_animations.json", {"weathers": {"rain": "rain.png"}})
+	assert_str(await _foe_first(&"rain_dance")).is_equal("won")
+	var shown := _with_cells(_seen)
+	assert_int(shown.size()).is_equal(1)
+	assert_object(shown[0]["cells"][0][0]).is_equal(_Player.SCREEN_POINT)
+
+
+func test_a_row_the_table_does_not_name_plays_nothing_and_waits_for_nothing() -> void:
+	_sheet("up.png", 2)
+	_world.sandbox.write_json("config/battle_animations.json", {"stats": {"rise": "up.png"}})
+	assert_str(await _foe_first(&"growl")).is_equal("won")
+	var named := _seen.size()
+	assert_array(_with_cells(_seen)).is_empty()
+	_world.cleanup()
+	_world.root.free()
+	_world = World.new(self)
+	_seen.clear()
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		screen.ticked.connect(func(_seconds: float) -> void: _see(screen))
+	assert_str(await _foe_first(&"growl")).is_equal("won")
+	assert_int(_seen.size()).is_equal(named)
+
+
+func test_a_row_plays_as_drawn_on_a_foe_never_turned() -> void:
+	var cell := WgBattleAnimation.cell_of(0, Vector2(10, -6), WgBattleAnimation.Focus.USER)
+	cell[WgBattleAnimation.ANGLE] = 30.0
+	var frame := _cells([cell])
+	_form("para.tres", [frame, frame], {"reverse": WgBattleAnimation.Reverse.TURN_CELLS})
+	_world.sandbox.write_json(
+		"config/battle_animations.json", {"statuses": {"paralysis": "para.tres"}}
+	)
+	_world.moves.find(&"thunder_wave").accuracy = 0
+	_world.add_party([_world.make(&"plainmon", [&"thunder_wave", &"tackle"], 100)])
+	# Thunder Wave, then Tackle.
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"])
+	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))).is_equal(
+		"won"
+	)
+	var shown := _with_cells(_seen)
+	assert_int(shown.size()).is_greater(0)
+	for tick in shown:
+		var drawn: Array = tick["cells"][0]
+		assert_object(drawn[0]).is_equal(tick["foe"] + Vector2(0, -24) + Vector2(10, -6))
+		assert_float(drawn[4]).is_equal_approx(-30.0, 0.001)
+
+
+## A full form `file` putting its target's picture at the screen's point
+## by (70, −36), then by (78, −35), a screen's cell beside it: the
+## reference's generic hit, its shake.
+func _at_a_point(file: String) -> void:
+	var frames := []
+	for place: Vector2 in [Vector2(70, -36), Vector2(70, -36), Vector2(78, -35), Vector2(78, -35)]:
+		var picture := WgBattleAnimation.cell_of(
+			WgBattleAnimation.TARGET_PICTURE, place, WgBattleAnimation.Focus.SCREEN
+		)
+		var beside := WgBattleAnimation.cell_of(0, Vector2.ZERO, WgBattleAnimation.Focus.SCREEN)
+		frames.append(_cells([beside, picture]))
+	_form(file, frames)
+
+
+func test_a_screen_picture_cell_puts_a_lone_target_s_foot_at_its_point() -> void:
+	_at_a_point("point.tres")
+	_table({"tackle": {"target": "point.tres"}})
+	assert_str(await _tackle()).is_equal("won")
+	var shown := _with_cells(_seen)
+	assert_int(shown.size()).is_equal(2)
+	# (160, 160) and its offset: 14 from where it stands, then its shake.
+	assert_object(shown[0]["foe"]).is_equal(Vector2(230, 124))
+	assert_object(shown[1]["foe"]).is_equal(Vector2(238, 125))
+	var last := _seen.find(shown[-1])
+	assert_object(_seen[last + 1]["foe"]).is_equal(_seen[0]["foe"])
+
+
+func test_a_screen_picture_cell_turned_moves_the_picture_from_where_it_stands() -> void:
+	_at_a_point("point.tres")
+	_table({"quick_attack": {"target": "point.tres"}})
+	assert_str(await _quick_attacked()).is_equal("won")
+	var shown := _with_cells(_seen)
+	assert_int(shown.size()).is_equal(2)
+	var still: Vector2 = _seen[0]["own"]
+	# Its first place where it stands, then its shake turned.
+	assert_object(shown[0]["own"]).is_equal(still)
+	assert_object(shown[1]["own"]).is_equal(still - Vector2(8, 1))
+
+
+func test_a_screen_picture_cell_on_several_targets_moves_each_from_where_it_stands() -> void:
+	_world._move(&"wave", &"water", WgMove.Category.SPECIAL, 200, {"target": &"adjacent_all_foe"})
+	_world.add_party(
+		[_world.make(&"plainmon", [&"wave"], 100), _world.make(&"aquamon", [&"wave"], 100)]
+	)
+	_at_a_point("point.tres")
+	_table({"wave": {"target": "point.tres"}})
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept"])
+	var battle := _world.battle(
+		_world.party.all(),
+		[_world.make(&"flamon", [&"tackle"], 2), _world.make(&"birdmon", [&"tackle"], 2)]
+	)
+	battle.setup.double = true
+	battle.config.critical_rates.assign([0])
+	var places: Array[Vector2] = []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		screen.ticked.connect(func(_seconds: float) -> void: _foes_at(screen, places))
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_int(places.size()).is_equal(4)
+	# Each where it stands, its own place, not the screen's point; then
+	# shaken by 8 and 1.
+	assert_object(places[0]).is_equal(Vector2(202, 133))
+	assert_bool(places[1] == places[0]).is_false()
+	assert_object(places[2] - places[0]).is_equal(Vector2(8, 1))
+	assert_object(places[3] - places[1]).is_equal(Vector2(8, 1))
+
+
+## The foes' pictures' places while a cell is drawn.
+static func _foes_at(screen: WgBattleScreen, places: Array[Vector2]) -> void:
+	var foes := [screen._picture(1).position, screen._picture(3).position]
+	var layer := screen.get_node_or_null(^"Animations")
+	if layer == null:
+		return
+	for node in layer.get_children():
+		if node is Sprite2D and (node as Sprite2D).visible:
+			places.append_array(foes)
+			return

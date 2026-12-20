@@ -129,6 +129,7 @@ static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> boo
 		battle.weather.kill()
 	battle.weather = new(weather, turns_on)
 	battle.weather.current_battle = battle
+	battle.animate(null, &"weathers", weather)
 	battle.say(STARTED[weather])
 	_BattleField.tell_weather(battle)
 	return true
@@ -233,6 +234,13 @@ func on_end_turn_event(battle: WgBattle) -> void:
 				if STARTED.has(name):
 					battle.say(STARTED[name] + ".ended")
 			return
+	if name == &"strong_winds":
+		# The winds go on blowing: the reference's own animation, on the
+		# first Pokémon fighting.
+		var fighting := battle.fighting()
+		battle.animate(fighting[0] if not fighting.is_empty() else null, &"effects", name)
+	else:
+		battle.animate(null, &"weathers", name)
 	if felt and RAGING.has(name):
 		battle.say(RAGING[name])
 		_hurt_all(battle)

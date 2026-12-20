@@ -22,6 +22,7 @@ func on_move_prevention_user(
 ) -> StringName:
 	if user != holder or not _BattleFormulas.chance(battle, _chance):
 		return &""
+	battle.animate(user, &"statuses", &"paralysis")
 	battle.say("wg.battle.fully_paralyzed", {"pokemon": user.name()}, user)
 	return PREVENT
 

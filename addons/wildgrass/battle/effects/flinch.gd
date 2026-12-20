@@ -19,5 +19,6 @@ func on_move_prevention_user(
 ) -> StringName:
 	if user != holder:
 		return &""
+	battle.animate(user, &"effects", &"flinch")
 	battle.say("wg.battle.flinched", {"pokemon": user.name()}, user)
 	return PREVENT

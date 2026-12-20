@@ -25,6 +25,9 @@ func test_a_sheet_plays_each_cell_up_to_its_last_one_drawn() -> void:
 		assert_int(int(cell[WgBattleAnimation.PATTERN])).is_equal(at)
 		assert_int(int(cell[WgBattleAnimation.FOCUS])).is_equal(WgBattleAnimation.Focus.TARGET)
 		assert_float(cell[WgBattleAnimation.OPACITY]).is_equal(1.0)
+		# Half its size, as the reference draws a cell at its usual zoom.
+		assert_float(cell[WgBattleAnimation.ZOOM_X]).is_equal(0.5)
+		assert_float(cell[WgBattleAnimation.ZOOM_Y]).is_equal(0.5)
 	assert_int(animation.cells_in(7)).is_equal(0)
 	assert_int(animation.cells_in(-1)).is_equal(0)
 
@@ -103,3 +106,30 @@ func test_the_table_reports_a_row_not_an_object_and_an_unknown_key() -> void:
 	)
 	assert_bool(table.moves.has("tackle")).is_false()
 	assert_str(table.file_of(&"ember", "target")).is_equal("fire.png")
+
+
+func test_the_other_tables_name_a_file_and_the_player_s_side_its_back_one() -> void:
+	var table := WgBattleAnimationsConfig.new()
+	table.statuses = {"sleep": "sleep.png", "sleep_back": "sleep_back.png", "burn": "burn.png"}
+	table.weathers = {"rain": "rain.png"}
+	assert_str(table.file_for(&"statuses", &"sleep")).is_equal("sleep.png")
+	assert_str(table.file_for(&"statuses", &"sleep", true)).is_equal("sleep_back.png")
+	assert_str(table.file_for(&"statuses", &"burn", true)).is_equal("burn.png")
+	assert_str(table.file_for(&"statuses", &"freeze")).is_empty()
+	assert_str(table.file_for(&"weathers", &"rain")).is_equal("rain.png")
+	# Not one of its tables.
+	table.moves = {"tackle": {"target": "hit.png"}}
+	assert_str(table.file_for(&"moves", &"tackle")).is_empty()
+
+
+func test_the_other_tables_report_a_name_not_a_file() -> void:
+	var table := WgBattleAnimationsConfig.new()
+	table.stats = {"rise": "up.png", "fall": 3}
+	table.effects = {"flinch": {"file": "flinch.png"}}
+	var problems := table._validate()
+	assert_array(Array(problems)).is_equal(
+		["stats.fall must name a file; left out", "effects.flinch must name a file; left out"]
+	)
+	assert_bool(table.stats.has("fall")).is_false()
+	assert_bool(table.effects.is_empty()).is_true()
+	assert_str(table.file_for(&"stats", &"rise")).is_equal("up.png")

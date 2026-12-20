@@ -22,6 +22,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if not holder.is_alive() or not _BattleAbilities.hurt_indirectly(holder):
 		return
 	battle.say("wg.battle.hurt_by_burn", {"pokemon": holder.name()}, holder)
+	battle.animate(holder, &"statuses", &"burn")
 	var lost := _part(_fraction)
 	# Heatproof: halved, at least 1 (step 6e).
 	if holder.ability == &"heatproof":

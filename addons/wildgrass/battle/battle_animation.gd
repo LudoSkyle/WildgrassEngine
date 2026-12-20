@@ -44,6 +44,10 @@ const TARGET_PICTURE := -2
 ## A sheet's cells and frames a second, the reference's.
 const SHEET_CELL := Vector2i(192, 192)
 const SHEET_FPS := 20.0
+## A sheet's cells drawn at half their size, as the reference draws its
+## animations' cells at their usual zoom: a sheet dropped in plays as the
+## same sheet imported.
+const SHEET_ZOOM := 0.5
 
 ## The sheet, cut into `cell_size` cells.
 @export var sheet: Texture2D
@@ -66,8 +70,8 @@ const SHEET_FPS := 20.0
 
 
 ## The animation of a sheet alone: each of its cells of `cell` in turn, up
-## to the last one not empty, centred on its Pokémon (`focus`), `fps` a
-## second, as the reference's sheets. Null without a sheet.
+## to the last one not empty, centred on its Pokémon (`focus`), drawn at
+## `SHEET_ZOOM`, `fps` a second, as the reference's sheets. Null without a sheet.
 static func from_sheet(
 	texture: Texture2D, focus := Focus.TARGET, cell := SHEET_CELL, rate := SHEET_FPS
 ) -> WgBattleAnimation:
@@ -81,7 +85,10 @@ static func from_sheet(
 	var rows := maxi(int(texture.get_height() / float(cell.y)), 1)
 	var count := _filled(texture, cell, columns, rows)
 	for pattern in count:
-		animation.frames.append(cell_of(pattern, Vector2.ZERO, focus))
+		var drawn := cell_of(pattern, Vector2.ZERO, focus)
+		drawn[ZOOM_X] = SHEET_ZOOM
+		drawn[ZOOM_Y] = SHEET_ZOOM
+		animation.frames.append(drawn)
 	return animation
 
 

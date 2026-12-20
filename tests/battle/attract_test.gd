@@ -104,9 +104,13 @@ func test_a_destiny_knot_makes_its_user_fall_in_love_too_unless_it_is_already() 
 	var foe := _foe(battle)
 	var said := _turn(battle)
 	var fell := said.find("wg.battle.attract.fell.wild")
-	assert_array(said.slice(fell, fell + 3)).is_equal(
-		["wg.battle.attract.fell.wild", "item plainmon", "wg.battle.attract.fell"]
-	)
+	var knotted := [
+		"wg.battle.attract.fell.wild",
+		"item plainmon",
+		"animation plainmon",
+		"wg.battle.attract.fell"
+	]
+	assert_array(said.slice(fell, fell + 4)).is_equal(knotted)
 	assert_object(own.effect(&"attract").get(&"loved")).is_same(foe)
 	# Already in love: the knot does nothing more.
 	var other := _battle(
@@ -118,7 +122,9 @@ func test_a_destiny_knot_makes_its_user_fall_in_love_too_unless_it_is_already() 
 	var targets: Array[WgBattler] = [_foe(other)]
 	other.events.clear()
 	other.procedures.procedure_for(attract).deal_effect(other, lover, attract, targets)
-	assert_array(World.said(other.events)).is_equal(["wg.battle.attract.fell.wild"])
+	assert_array(World.said(other.events)).is_equal(
+		["animation plainmon", "wg.battle.attract.fell.wild"]
+	)
 
 
 # --- The love ------------------------------------------------------------------------

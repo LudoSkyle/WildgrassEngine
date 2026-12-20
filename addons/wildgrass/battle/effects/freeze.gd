@@ -23,6 +23,7 @@ func on_move_prevention_user(
 		return &""
 	if not _BattleFormulas.chance(battle, _chance):
 		if not move.has_flag(&"thaws"):
+			battle.animate(user, &"statuses", &"freeze")
 			battle.say("wg.battle.frozen", {"pokemon": user.name()}, user)
 			return PREVENT
 		battle.say("wg.battle.melted", {"pokemon": user.name(), "move": move.name}, user)

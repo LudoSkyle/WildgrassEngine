@@ -187,7 +187,7 @@ func test_without_the_target_s_table_no_move_plays_the_generic_hit() -> void:
 	)
 
 
-func test_a_screen_animation_stands_on_the_screen_its_picture_moved_from_its_first_place() -> void:
+func test_a_screen_animation_stands_on_the_screen_its_picture_put_at_a_point() -> void:
 	var made := _importer().animation(1, false)
 	assert_int(made.frames.size()).is_equal(2)
 	assert_int(made.columns).is_equal(5)
@@ -196,11 +196,12 @@ func test_a_screen_animation_stands_on_the_screen_its_picture_moved_from_its_fir
 	var cell := WgBattleAnimation.cell_of(1, Vector2(72, -36), WgBattleAnimation.Focus.SCREEN)
 	cell[WgBattleAnimation.ZOOM_X] = 0.5
 	cell[WgBattleAnimation.ZOOM_Y] = 0.5
+	# The picture's point halved as the others', its shake kept.
 	var still := WgBattleAnimation.cell_of(
-		WgBattleAnimation.TARGET_PICTURE, Vector2.ZERO, WgBattleAnimation.Focus.SCREEN
+		WgBattleAnimation.TARGET_PICTURE, Vector2(68, -36), WgBattleAnimation.Focus.SCREEN
 	)
 	var shaken := WgBattleAnimation.cell_of(
-		WgBattleAnimation.TARGET_PICTURE, Vector2(8, 1), WgBattleAnimation.Focus.SCREEN
+		WgBattleAnimation.TARGET_PICTURE, Vector2(76, -35), WgBattleAnimation.Focus.SCREEN
 	)
 	# The picture last: the other cells stand on it where it rests.
 	assert_array(Array(made.frames[0])).is_equal(Array(cell + still))

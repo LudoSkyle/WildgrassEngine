@@ -1,4 +1,4 @@
-This page covers the move animations in battle: dropping a sheet in a folder, naming it in the `battle_animations` table, and the two richer forms, a `WgBattleAnimation` resource and a scene.
+This page covers the animations in battle: a move's, a status's, a stat's, a weather's, a terrain's. Drop a sheet in a folder, name it in the `battle_animations` table, or use one of the two richer forms, a `WgBattleAnimation` resource and a scene.
 
 > **Example:** you drew `ember.png`, a strip of flames in 192×192 cells. Drop it in `res://graphics/animations/`, add `"ember": {"target": "ember.png"}` to `res://config/battle_animations.json`, and every Ember plays it on its target.
 
@@ -22,7 +22,7 @@ This page covers the move animations in battle: dropping a sheet in a folder, na
 
 ## Steps
 
-1. **Draw a sheet.** Cut it in 192×192 cells, left to right then down. It plays at 20 cells a second, up to its last cell that is not empty, centred on the Pokémon it plays on.
+1. **Draw a sheet.** Cut it in 192×192 cells, left to right then down. It plays at 20 cells a second, up to its last cell that is not empty, centred on the Pokémon it plays on, each cell drawn at half its size (96×96 on the 320×240 screen), as the reference draws its animations.
 2. **Drop it** in `res://graphics/animations/`.
 3. **Name it in the table**, `res://config/battle_animations.json`:
 
@@ -47,6 +47,33 @@ This page covers the move animations in battle: dropping a sheet in a folder, na
 | `charge` | on the user, on a two-turn move's first turn (Fly, Skull Bash…) |
 | `sound` | an effect of the `audio` config, as the animation starts |
 
+## Statuses, stats, weathers, terrains, effects
+
+The same table has five more lists, each naming a file by its id:
+
+```json
+{
+	"statuses": {"poison": "poison.png", "sleep": "sleep.png", "sleep_back": "sleep_back.png"},
+	"stats": {"rise": "stat_up.png", "fall": "stat_down.png"},
+	"weathers": {"rain": "rain.tscn", "sandstorm": "sandstorm.png"},
+	"terrains": {"grassy_terrain": "grassy.png"},
+	"effects": {"flinch": "flinch.tres", "strong_winds": "winds.tres"}
+}
+```
+
+| List | Ids | Plays |
+|---|---|---|
+| `statuses` | `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze`, `confusion`, `attract` | on the Pokémon as it gets it, before its words; each turn too as it suffers it: poison and burn between their words and their damage, paralysis when it stops its holder, sleep and freeze while they last, confusion but on its last turn |
+| `stats` | `rise`, `fall` | on the Pokémon once a stat of it changes, whatever its stages, after the stat's sound |
+| `weathers` | `rain`, `sunny`, `sandstorm`, `hail`, `fog`, `hardsun`, `hardrain`, `strong_winds` | as it starts, and at each turn's end while it lasts (the strong winds' turns: `effects`) |
+| `terrains` | `electric_terrain`, `grassy_terrain`, `misty_terrain`, `psychic_terrain` | as it starts |
+| `effects` | `flinch`, `strong_winds` | before "flinched"; at each turn's end while the strong winds blow, on the first Pokémon fighting |
+
+- A row plays as drawn, never turned for a foe's. For the player's side, `<id>_back` plays instead when named (the reference's sleep has a sheet for each side).
+- A weather or a terrain plays on no Pokémon: a sheet stands at the screen's point (160, 136).
+- The bars stay as they are. A status's animation does not play behind a doll (Substitute), and nothing plays for a Pokémon out of reach (Fly, Dig).
+- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene`, `sand_spit` and `snow` for the day the engine has them.
+
 ## A full form: `WgBattleAnimation`
 
 A sheet alone is read as a `WgBattleAnimation` (`WgBattleAnimation.from_sheet()`). Save one as a `.tres` to do more:
@@ -61,7 +88,7 @@ A sheet alone is read as a `WgBattleAnimation` (`WgBattleAnimation.from_sheet()`
 | `frames` | each frame's cells, `WgBattleAnimation.CELL_FIELDS` numbers each: pattern, x, y, zoom across and down, angle, mirror, opacity, blending, focus |
 | `timings` | at a `frame`: a `sound` (with `volume` and `pitch`), a `flash` of the `picture` or the `screen` (its `color`, fading in `seconds`), or `hide` the picture that long |
 
-A cell's focus is `USER`, `TARGET`, `SCREEN`, or `BETWEEN` (a place on the line from the user to the target). A cell whose pattern is `WgBattleAnimation.USER_PICTURE` or `WgBattleAnimation.TARGET_PICTURE` moves, zooms or fades that Pokémon's own picture; it is put back at the end.
+A cell's focus is `USER`, `TARGET`, `SCREEN`, or `BETWEEN` (a place on the line from the user to the target). A cell whose pattern is `WgBattleAnimation.USER_PICTURE` or `WgBattleAnimation.TARGET_PICTURE` moves, zooms or fades that Pokémon's own picture; it is put back at the end. Of the `SCREEN` focus, on a single target and not turned, it puts the picture's foot at a point of the screen, (160, 160) and its offset, as the reference; for a foe's move or on several targets, each picture moves from where it stands as that point moves from its first.
 
 ## A scene: `WgBattleAnimationScene`
 

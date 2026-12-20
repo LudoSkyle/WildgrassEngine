@@ -23,6 +23,7 @@ func on_move_prevention_user(
 	user.status_count -= 1
 	if user.status_count > 0:
 		slept += 1
+		battle.animate(user, &"statuses", &"sleep")
 		battle.say("wg.battle.fast_asleep", {"pokemon": user.name()}, user)
 		return &"" if move.id in WgBattle.SLEEPING_MOVES else PREVENT
 	battle.say("wg.battle.woke_up", {"pokemon": user.name()}, user)

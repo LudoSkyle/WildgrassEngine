@@ -66,6 +66,7 @@ static func give_status(
 	var event := WgBattleEvent.of(&"status", target)
 	event.what = status
 	battle.events.append(event)
+	battle.animate(target, &"statuses", status)
 	battle.say("wg.battle.status." + status, {"pokemon": target.name()}, target)
 	_after(battle, status, target, launcher, move)
 	return true
@@ -109,6 +110,8 @@ static func change_stage(
 	event.from = now
 	event.to = after
 	battle.events.append(event)
+	# Once a stat changes, whatever its stages, as the reference's.
+	battle.animate(target, &"stats", &"rise" if after > now else &"fall")
 	var size := mini(absi(after - now), 3) - 1
 	battle.say(
 		(
@@ -252,6 +255,7 @@ static func _prevented(
 static func _give_effect(battle: WgBattle, target: WgBattler, status: StringName) -> bool:
 	if status == &"confusion":
 		target.add_effect(_Confusion.new(battle, target))
+		battle.animate(target, &"statuses", &"confusion")
 		battle.say("wg.battle.confused", {"pokemon": target.name()}, target)
 		return true
 	if target.acted or target.attack_order < 0:

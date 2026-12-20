@@ -31,6 +31,7 @@ func deal_effect(
 ## `who` falls in love with `loved`: "{pokemon} fell in love!".
 static func fall(battle: WgBattle, who: WgBattler, loved: WgBattler) -> void:
 	who.add_effect(_Attract.new(loved))
+	battle.animate(who, &"statuses", &"attract")
 	battle.say("wg.battle.attract.fell", {"pokemon": who.name()}, who)
 
 

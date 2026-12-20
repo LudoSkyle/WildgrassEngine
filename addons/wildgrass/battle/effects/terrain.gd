@@ -66,6 +66,7 @@ static func start(battle: WgBattle, terrain: StringName, user: WgBattler) -> boo
 	if battle.terrain != null:
 		_close(battle, battle.terrain)
 	battle.terrain = new(terrain, turns_on, battle)
+	battle.animate(null, &"terrains", terrain)
 	battle.say(STARTED[terrain])
 	return true
 
