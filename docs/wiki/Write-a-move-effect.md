@@ -267,6 +267,27 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `shore_up` | `heal`, two thirds in a sandstorm |
 | `floral_healing` | `heal`, two thirds on Grassy Terrain |
 | `purify` | cures its target's status, then heals its user half its max HP |
+| `stockpile` | one more (three at most), its user's Defense and Special Defense raised |
+| `split_up` | Spit Up: 100 power for each one stockpiled, then used up |
+| `swallow` | heals a quarter, a half or all for one, two or three stockpiled, then used up |
+| `ingrain` | its user rooted: 1/16 back each turn, held in, on the ground |
+| `nightmare` | a sleeping target loses a quarter at each end of turn |
+| `telekinesis` | its target floats for 3 turns, and can't be missed |
+| `miracle_eye` | as `foresight`, Psychic moves hitting its Dark type |
+| `electrify` | its target's moves Electric this turn |
+| `powder` | its target's Fire move explodes this turn, a quarter of its HP lost |
+| `pain_split` | its user's and its target's HP shared on average |
+| `psycho_shift` | its user's status moved to its target |
+| `memento` | its stages, then its user faints |
+| `strength_sap` | its stage, then its user drains its target's Attack |
+| `venom_drench` | Attack, Special Attack and Speed down on a poisoned target |
+| `gear_up` | Attack and Special Attack up on its side's Plus and Minus |
+| `magnetic_flux` | Defense and Special Defense up on its side's Plus and Minus |
+| `flower_shield` | Defense up on the Grass types it reaches |
+| `rototiller` | its stages on the Grass types on the ground |
+| `teleport` | its user flees a wild battle, switches in a trainer's |
+| `beat_up` | a blow from each of its side standing, its base Attack / 10 + 5 |
+| `parting_shot` | its stages, then its user leaves if one could land |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

@@ -121,6 +121,17 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.wish": "100019:700",
 	"wg.battle.healing_wish": "100019:697",
 	"wg.battle.lunar_dance": "100019:694",
+	"wg.battle.stockpiled": "100019:721",
+	"wg.battle.stockpile.ended": "100019:724",
+	"wg.battle.ingrain": "100019:736",
+	"wg.battle.ingrain.restored": "100019:739",
+	"wg.battle.ingrain.anchored": "100019:742",
+	"wg.battle.nightmare": "100019:321",
+	"wg.battle.nightmare.locked": "100019:324",
+	"wg.battle.telekinesis": "100019:1146",
+	"wg.battle.telekinesis.ended": "100019:1149",
+	"wg.battle.electrify": "100019:1195",
+	"wg.battle.powder": "100019:1210",
 	"wg.battle.type_added": "100019:902",
 	"wg.battle.dragged_out": "100019:848",
 	"wg.battle.switched_items": "100019:682",
@@ -144,6 +155,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.psychic_terrain.protected": "100059:1872",
 	"wg.battle.accuracy_not_lowered": "100019:207",
 	"wg.battle.attack_not_lowered": "100019:201",
+	"wg.battle.defense_not_lowered": "100019:204",
 	"wg.battle.poison_touch": "100019:472",
 	"wg.battle.synchronized": "100019:1159",
 	"wg.battle.flash_fire": "100019:427",
@@ -154,6 +166,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.loafing": "100019:445",
 	"wg.battle.acquired": "100019:405",
 	"wg.battle.swapped_abilities": "100019:508",
+	"wg.battle.mummy": "100019:463",
 	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.type_changed": "100019:899",
@@ -205,6 +218,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
+	"wg.battle.power_construct": "100059:1922",
 	"wg.battle.harvested": "100019:475",
 	"wg.battle.symbiosis": "100019:1219",
 	"wg.battle.disguise.busted": "100059:1910",
@@ -304,6 +318,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.come_back.ok": "100018:29",
 	"wg.battle.come_back.good_job": "100018:30",
 	"wg.battle.what_will": "100018:71",
+	"wg.battle.zen_mode": "100018:191",
+	"wg.battle.zen_mode.ended": "100018:192",
 	"wg.battle.lost.no_more": "100018:56",
 	"wg.battle.lost.blacked_out": "100018:59",
 	"wg.battle.lost.dropped": "100018:57",
@@ -439,6 +455,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.trick_room.ended": "100018:122",
 	"wg.battle.gravity": "100018:123",
 	"wg.battle.gravity.ended": "100018:124",
+	"wg.battle.powder.exploded": "100018:259",
+	"wg.battle.pain_split": "100018:117",
 	"wg.battle.wonder_room": "100018:184",
 	"wg.battle.wonder_room.ended": "100018:185",
 	"wg.battle.happy_hour": "100018:255",
@@ -684,7 +702,10 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
 		elif key == "wg.battle.go.three":
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other", "PKNICK(0002)": "third"}
-		elif key.begins_with("wg.battle.perish_song.count"):
+		elif (
+			key.begins_with("wg.battle.perish_song.count")
+			or key.begins_with("wg.battle.stockpiled")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "NUM1(0001)": "count"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}

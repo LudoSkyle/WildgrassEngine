@@ -110,12 +110,13 @@ func test_wish_heals_its_place_at_the_end_of_the_next_turn_half_its_user_s_max_h
 	assert_array(battle.place_effects_at(0, 0)).is_empty()
 
 
-func test_wish_fails_while_one_waits_there_and_says_nothing_at_full_hp() -> void:
+func test_wish_fails_while_one_waits_there_and_says_the_hp_is_full_at_full_hp() -> void:
 	var battle := _battle([_mon([&"wish"])], [_mon([&"splash"])])
 	_turn(battle)
 	var said := _turn(battle)
 	assert_array(said).contains(["wg.battle.failed"])
 	assert_array(said).not_contains(["wg.battle.wish"])
+	assert_int(said.find("wg.battle.hp_full")).is_greater(said.find("wg.battle.failed"))
 	assert_int(battle.place_effects_at(0, 0).size()).is_equal(0)
 
 
@@ -193,6 +194,7 @@ func test_lunar_dance_gives_its_pp_back_too_and_heals_a_full_one_all_the_same() 
 	for slot in next.moves:
 		assert_int(slot.pp).is_equal(slot.max_pp)
 	# At full HP, the gift is spent all the same, as the reference's.
+	assert_array(World.keys(events)).contains(["wg.battle.hp_full"])
 	assert_array(battle.place_effects_at(0, 0)).is_empty()
 
 
@@ -370,6 +372,13 @@ func test_purify_cures_its_target_then_heals_its_user() -> void:
 	assert_int(said.find("wg.battle.hp_restored")).is_greater(
 		said.find("wg.battle.cured.burn.wild")
 	)
+
+
+func test_purify_at_full_hp_says_so() -> void:
+	var battle := _battle([_mon([&"purify"])], [_mon([&"splash"])])
+	battle.active(1).status = &"burn"
+	var said := _turn(battle)
+	assert_int(said.find("wg.battle.hp_full")).is_greater(said.find("wg.battle.cured.burn.wild"))
 
 
 func test_purify_fails_on_one_with_no_status() -> void:

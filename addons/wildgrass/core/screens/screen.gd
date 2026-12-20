@@ -80,6 +80,13 @@ func _repeat_pace(_key: String) -> Vector2:
 	return Vector2.ZERO
 
 
+## True if the pointer's right button and wheel are this screen's keys
+## (feature 44): cancel, up and down, given to `_on_input()` as if pressed.
+## Off by default; a screen that reads the pointer turns it on.
+func _takes_pointer_keys() -> bool:
+	return false
+
+
 ## True if a key this screen did not take goes to the screen beneath: a
 ## message held on screen, written and waiting for nothing (feature 29:
 ## the evolution's "is evolving!" over its screen, which cancel stops).

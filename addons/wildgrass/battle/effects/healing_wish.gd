@@ -29,7 +29,7 @@ func on_switch_event(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 		return
 	battle.place_effects_at(side, position).erase(self)
 	battle.say(WORDS[name], {"pokemon": with.name()}, with)
-	_BattleHealth.heal(battle, with, with.max_hp)
+	_BattleHealth.heal_or_say_full(battle, with, with.max_hp)
 	battle.cure(with, true)
 	if name == &"lunar_dance":
 		for slot in with.moves:

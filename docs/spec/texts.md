@@ -1021,6 +1021,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.trick_room.ended` | The twisted dimensions returned to normal! | `100018:122` |
 | `wg.battle.gravity` | Gravity intensified! | `100018:123` |
 | `wg.battle.gravity.ended` | Gravity returned to normal! | `100018:124` |
+| `wg.battle.pain_split` | The battlers shared their pain! | `100018:117` |
+| `wg.battle.powder.exploded` | When the flame touched the powder on the Pokémon, it exploded! | `100018:259` |
 | `wg.battle.wonder_room` | It created a bizarre area in which Defense and Sp. Def stats are swapped! | `100018:184` |
 | `wg.battle.wonder_room.ended` | Wonder Room wore off, and Defense and Sp. Def stats returned to normal! | `100018:185` |
 | `wg.battle.happy_hour` | Everyone is caught up in the happy atmosphere! | `100018:255` |
@@ -1071,6 +1073,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.flower_veil` | {pokemon} surrounded itself with a veil of petals! (Flower Veil) | `100019:1180` |
 | `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
 | `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
+| `wg.battle.defense_not_lowered` | {pokemon}'s Defense was not lowered! (Big Pecks) | `100019:204` |
 | `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
 | `wg.battle.synchronized` | It is completely synchronized with {pokemon}! (Synchronize) | `100019:1159` |
 | `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
@@ -1081,6 +1084,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.loafing` | {pokemon} is loafing around! (Truant) | `100019:445` |
 | `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
 | `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
+| `wg.battle.mummy` | {pokemon}'s Ability became Mummy! (Mummy) | `100019:463` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
@@ -1177,6 +1181,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.power_construct` | {pokemon} transformed into its Complete Forme! (Power Construct) | `100059:1922` |
+| `wg.battle.zen_mode` | Zen Mode triggered! (Zen Mode, naming no Pokémon) | `100018:191` |
+| `wg.battle.zen_mode.ended` | Zen Mode ended! | `100018:192` |
 | `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
 | `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
@@ -1359,6 +1366,17 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.wish` | {pokemon}’s wish came true! | `100019:700` |
 | `wg.battle.healing_wish` | The healing wish came true for {pokemon}! | `100019:697` |
 | `wg.battle.lunar_dance` | {pokemon} became cloaked in mystical moonlight! | `100019:694` |
+| `wg.battle.stockpiled` | {pokemon} stockpiled {count}! | `100019:721` |
+| `wg.battle.stockpile.ended` | {pokemon}’s stockpiled effect wore off! | `100019:724` |
+| `wg.battle.ingrain` | {pokemon} planted its roots! | `100019:736` |
+| `wg.battle.ingrain.restored` | {pokemon} absorbed nutrients with its roots! | `100019:739` |
+| `wg.battle.ingrain.anchored` | {pokemon} anchored itself with its roots! | `100019:742` |
+| `wg.battle.nightmare` | {pokemon} began having a nightmare! | `100019:321` |
+| `wg.battle.nightmare.locked` | {pokemon} is locked in a nightmare! | `100019:324` |
+| `wg.battle.telekinesis` | {pokemon} was hurled into the air! | `100019:1146` |
+| `wg.battle.telekinesis.ended` | {pokemon} was freed from the telekinesis! | `100019:1149` |
+| `wg.battle.electrify` | {pokemon}’s moves have been electrified! | `100019:1195` |
+| `wg.battle.powder` | {pokemon} is covered in powder! | `100019:1210` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**

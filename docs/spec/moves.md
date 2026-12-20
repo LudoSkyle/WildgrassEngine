@@ -2139,7 +2139,8 @@ Tests: `tests/battle/side_guards_test.gd::test_crafty_shield_keeps_off_a_foe_s_s
 
 As the reference: at the end of the turn after Wish, whoever stands in its
 user's place, alive, gets back half its user's max HP as it was then,
-"{pokemon}'s wish came true!", its user named; nothing at full HP. Wish
+"{pokemon}'s wish came true!", its user named; at full HP, "{pokemon}'s
+HP is full!", as Healing Wish, Lunar Dance and Purify's heals. Wish
 fails, "But it failed!", while one waits in that place.
 
 - **Given** Wish used at 1 HP, **when** the next turn ends, **then** its
@@ -2150,7 +2151,7 @@ fails, "But it failed!", while one waits in that place.
   the one in its place is healed, the wisher named.
 
 Tests: `tests/battle/later_heals_test.gd::test_wish_heals_its_place_at_the_end_of_the_next_turn_half_its_user_s_max_hp`,
-`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_nothing_at_full_hp`,
+`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_the_hp_is_full_at_full_hp`,
 `tests/battle/later_heals_test.gd::test_the_one_standing_in_the_place_gets_the_wish_its_wisher_named`,
 `tests/battle/later_heals_test.gd::test_a_fallen_place_takes_no_wish_and_a_foe_s_wish_says_so`
 
@@ -2228,7 +2229,383 @@ back half its max HP; "But it failed!" when its target has no status.
   it failed!".
 
 Tests: `tests/battle/later_heals_test.gd::test_purify_cures_its_target_then_heals_its_user`,
+`tests/battle/later_heals_test.gd::test_purify_at_full_hp_says_so`,
 `tests/battle/later_heals_test.gd::test_purify_fails_on_one_with_no_status`
+
+### MOV-321 Stockpile counts up to three, used up by Spit Up and Swallow
+
+As the reference: Stockpile adds one to its user's count, "{pokemon}
+stockpiled {count}!", then raises its Defense and Special Defense by a
+stage; "But it failed!" at three. Spit Up hits with 100 power for each
+one; Swallow gives back a quarter, a half or all of its user's max HP
+(rounded) for one, two or three. Both fail with none, and then use them
+up: the stages Stockpile gave taken back (none past the most), "{pokemon}'s
+stockpiled effect wore off!". Swallow at full HP says "{pokemon}'s HP is
+full!" and keeps them.
+
+- **Given** three stockpiled, **when** Stockpile is used, **then** "But it
+  failed!", the stages at +3.
+- **Given** Defense at +5, **when** Stockpile twice then Spit Up, **then**
+  Defense back at +5, Special Defense at 0.
+- **Given** two stockpiled, **when** Spit Up hits, **then** 200 power,
+  then its count gone.
+- **Given** nothing stockpiled, **when** Spit Up or Swallow, **then** "But
+  it failed!".
+- **Given** one stockpiled at full HP, **when** Swallow, **then** the HP
+  is full, the count kept.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_stockpile_counts_to_three_raising_both_defenses_then_fails`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_takes_back_only_the_stages_stockpile_gave`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_hits_with_100_power_each_then_uses_them_up`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_and_swallow_fail_with_nothing_stockpiled`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_uses_them_up_with_no_draw_and_stockpile_keeps_the_move_s_own_tests`,
+`tests/battle/stockpile_and_marks_test.gd::test_swallow_gives_back_a_quarter_a_half_or_all_rounded`,
+`tests/battle/stockpile_and_marks_test.gd::test_swallow_at_full_hp_says_so_and_keeps_the_stockpile`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_s_user_fainting_on_a_rocky_helmet_leaves_nothing_to_use`,
+`tests/battle/stockpile_and_marks_test.gd::test_studio_s_stockpile_line_names_its_count`
+
+### MOV-322 Ingrain roots its user: HP back each turn, no way out
+
+As the reference: "{pokemon} planted its roots!"; at each end of turn its
+user gets back 1/16 of its max HP (× 1.3 with a Big Root), "{pokemon}
+absorbed nutrients with its roots!", nothing at full HP. It can neither
+run away nor switch out, "{pokemon} anchored itself with its roots!",
+unless a Ghost type; it is on the ground, its Magnet Rise ended. Passed by
+Baton Pass. "But it failed!" when rooted already.
+
+- **Given** Ingrain at 1 HP, **when** the turn ends, **then** 1/16 back.
+- **Given** a Big Root, **when** the turn ends, **then** 30 % more.
+- **Given** roots, **when** it tries to run, **then** it is held.
+- **Given** Magnet Rise, **when** Ingrain, **then** the float ends.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_ingrain_roots_its_user_then_gives_back_a_16th_each_end_of_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_ingrain_with_a_big_root_gives_back_30_percent_more_nothing_at_full_hp`,
+`tests/battle/stockpile_and_marks_test.gd::test_ingrain_holds_its_user_in_not_a_ghost_and_is_passed_by_baton_pass`,
+`tests/battle/stockpile_and_marks_test.gd::test_ingrain_ends_its_user_s_magnet_rise`
+
+### MOV-323 Nightmare hurts a sleeping target a quarter each turn
+
+As the reference: on a target asleep (or Comatose), "{pokemon} began
+having a nightmare!"; at each end of turn, "{pokemon} is locked in a
+nightmare!", it loses a quarter of its max HP (at least 1). Awake, the
+nightmare ends unsaid. Magic Guard spares its holder. "But it failed!" on
+a target awake or having one already.
+
+- **Given** a sleeping foe, **when** Nightmare, **then** it loses a
+  quarter at the end of the turn.
+- **Given** an awake foe, **when** Nightmare, **then** "But it failed!".
+- **Given** the foe woken, **when** the turn ends, **then** nothing.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_nightmare_hurts_a_sleeper_a_quarter_at_each_end_of_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_nightmare_fails_on_one_awake_and_reaches_one_comatose`,
+`tests/battle/stockpile_and_marks_test.gd::test_nightmare_ends_unsaid_once_awake_and_spares_magic_guard`,
+`tests/battle/stockpile_and_marks_test.gd::test_nightmare_takes_at_least_1_hp`
+
+### MOV-324 Telekinesis lifts its target for three turns
+
+As the reference: "{pokemon} was hurled into the air!"; till the end of
+the third turn, Ground moves (not a status one) don't affect it, and a
+move but a one-hit KO can't miss it; "{pokemon} was freed from the
+telekinesis!" as it ends. Gravity and Smack Down end it; Baton Pass
+passes it; Mega Gengar loses it after the next action. "But it failed!"
+under Gravity or on a target floating so, rooted or smacked down already.
+Diglett, Dugtrio, Sandygast, Palossand and Mega Gengar are left out.
+Sent back by Magic Coat on its user held down, it does nothing.
+
+Kept as the reference: an Iron Ball doesn't make it fail (Poképédia alone
+says so).
+
+- **Given** Telekinesis, **when** three turns end, **then** it is freed.
+- **Given** a lifted foe at +6 evasion, **when** a move is used, **then**
+  it can't miss; a one-hit KO can.
+- **Given** a lifted foe, **when** Smack Down hits, **then** it is freed,
+  then falls.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_telekinesis_lifts_its_target_till_the_end_of_the_third_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_s_target_is_always_hit_but_by_a_one_hit_ko`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_fails_under_gravity_or_on_one_held_down`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_leaves_out_the_species_it_never_lifts_and_mega_gengar`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_ends_on_a_mega_gengar_after_an_action`,
+`tests/battle/stockpile_and_marks_test.gd::test_smack_down_ends_telekinesis_and_baton_pass_passes_it`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_sent_back_on_a_user_held_down_does_nothing_gravity_ends_it`
+
+### MOV-325 Miracle Eye lets Psychic moves hit a Dark type
+
+As Foresight (the reference's Miracle Eye): "{pokemon} was identified!";
+until it leaves, Psychic moves hit its Dark type, and its evasion raised
+no longer counts. A Prankster's Miracle Eye reaches a Dark type, as the
+reference's.
+
+Why: Better than the reference: the evasion raised no longer counts, as
+the main games (Poképédia and the fandom wiki); the reference's Miracle
+Eye leaves it.
+
+- **Given** a Dark foe at +3 evasion, **when** Miracle Eye, **then**
+  Psychic moves hit it, at full accuracy.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_miracle_eye_lets_psychic_moves_hit_a_dark_type_and_its_evasion_raised_out`,
+`tests/battle/stockpile_and_marks_test.gd::test_a_prankster_s_miracle_eye_reaches_a_dark_type_not_its_foresight`
+
+### MOV-326 Electrify turns its target's moves Electric this turn
+
+As the reference: "{pokemon}'s moves have been electrified!"; till the end
+of the turn, its target's moves are Electric. "It doesn't affect…" a
+target electrified already.
+
+Why: Better than the reference: "But it failed!" on a target that has
+moved this turn, as the main games (Poképédia and the fandom wiki); the
+reference electrifies it for nothing.
+
+Why: Better than the reference: its mark has its own name; the
+reference's shares Soak's, so a soaked target couldn't be electrified.
+
+- **Given** a slower foe, **when** Electrify then its Tackle on a Ground
+  type, **then** it doesn't affect it.
+- **Given** a faster foe, **when** Electrify, **then** "But it failed!".
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_electrify_turns_its_target_s_moves_electric_this_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_electrify_fails_on_a_target_that_has_moved_and_leaves_one_electrified`,
+`tests/battle/stockpile_and_marks_test.gd::test_a_target_moved_is_one_whose_order_came_before`
+
+### MOV-327 Powder makes its target's Fire move explode
+
+As the reference: "{pokemon} is covered in powder!"; this turn, a Fire
+move of its target doesn't go: its use said, "When the flame touched the
+powder on the Pokémon, it exploded!", and it loses a quarter of its max
+HP (at least 1). "But it failed!" on a target that has moved this turn or
+is covered already; "It doesn't affect…" a Grass type.
+
+Kept as the reference, the wikis silent: heavy rain and Magic Guard don't
+spare the user.
+
+- **Given** a slower foe, **when** Powder then its Ember, **then** it
+  explodes, the foe losing a quarter.
+- **Given** a covered foe, **when** its Tackle, **then** it goes.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_powder_makes_its_target_s_fire_move_explode_a_quarter_of_its_hp`,
+`tests/battle/stockpile_and_marks_test.gd::test_powder_leaves_other_moves_and_takes_at_least_1_hp`,
+`tests/battle/stockpile_and_marks_test.gd::test_powder_fails_on_a_target_that_has_moved_or_is_covered`,
+`tests/battle/stockpile_and_marks_test.gd::test_powder_doesn_t_affect_a_grass_type`
+
+### MOV-328 Pain Split shares its user's and its target's HP
+
+As the reference: "The battlers shared their pain!", then each has the
+HP they share on average, rounded down: one above loses the rest,
+unsaid; one below gets it back, "{pokemon}'s HP was restored." (Heal
+Block's words under it). A target behind a doll counts its doll's HP,
+and its doll is set to that (at most a quarter of its max HP).
+
+Why: Better than the reference: its user's own doll is left out, as a
+move never meets its user's doll; the reference counts it too.
+
+- **Given** a user at 50 HP and a foe at 175, **when** Pain Split,
+  **then** both at 112.
+- **Given** a foe behind a doll of 43, **when** Pain Split from 10 HP,
+  **then** the user and the doll at 26, the foe untouched.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_pain_split_shares_the_hp_on_average_rounded_down`,
+`tests/battle/shared_and_staged_test.gd::test_pain_split_counts_a_target_s_doll_and_sets_it_not_its_user_s`,
+`tests/battle/shared_and_staged_test.gd::test_pain_split_under_heal_block_says_so`
+
+### MOV-329 Psycho Shift moves its user's status to its target
+
+As the reference: the target gets its user's status, its words said,
+then its user is cured, said too. "But it failed!" when its user has no
+status or each target is behind a doll; "It doesn't affect…" a target
+that can't have it (one with a status already, of a type it never
+reaches) or Comatose. Kept off (Safeguard), its user keeps its status.
+
+- **Given** a burned user, **when** Psycho Shift, **then** the foe is
+  burned, the user cured.
+- **Given** a healthy user, **when** Psycho Shift, **then** "But it
+  failed!".
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_psycho_shift_moves_its_user_s_status_to_its_target`,
+`tests/battle/shared_and_staged_test.gd::test_psycho_shift_fails_with_no_status_or_on_a_doll`,
+`tests/battle/shared_and_staged_test.gd::test_psycho_shift_doesn_t_affect_one_that_can_t_have_the_status`,
+`tests/battle/shared_and_staged_test.gd::test_psycho_shift_kept_off_leaves_its_user_s_status`
+
+### MOV-330 Memento lowers its target, then its user faints
+
+As the reference: its stages (Attack and Special Attack down two), then
+its user faints; missed or kept off, its user stays.
+
+- **Given** Memento, **when** it reaches its foe, **then** the foe at -2
+  and -2, the user fainted.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_memento_lowers_its_target_then_its_user_faints`,
+`tests/battle/shared_and_staged_test.gd::test_memento_out_of_reach_leaves_its_user_standing`
+
+### MOV-331 Strength Sap lowers its target's Attack, then drains it
+
+As the reference: its stage (Attack down one), then its user gets back
+its target's Attack as it is then (× 1.3 with a Big Root),
+"{pokemon}'s HP was restored."; at full HP, "{pokemon}'s HP is full!". A
+target's Liquid Ooze hurts it instead. "But it failed!" when each
+target's Attack can't fall: at -6, or at +6 with Contrary.
+
+Kept as the reference: the Attack after the drop (Poképédia alone says
+before).
+
+Why: Better than the reference: a target's Contrary is its ability; the
+reference looks for it among its effects, where it never is.
+
+- **Given** a foe of 120 Attack, **when** Strength Sap at 1 HP, **then**
+  its Attack at -1, 80 HP back.
+- **Given** a foe at -6, **when** Strength Sap, **then** "But it
+  failed!"; with Contrary, it works.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_strength_sap_lowers_its_target_s_attack_then_drains_it_as_it_is`,
+`tests/battle/shared_and_staged_test.gd::test_strength_sap_with_a_big_root_drains_30_percent_more`,
+`tests/battle/shared_and_staged_test.gd::test_strength_sap_on_liquid_ooze_hurts_its_user`,
+`tests/battle/shared_and_staged_test.gd::test_strength_sap_fails_on_an_attack_that_can_t_fall`
+
+### MOV-332 Venom Drench lowers each poisoned target's three stats
+
+As the reference: each poisoned target (or badly) has its Attack,
+Special Attack and Speed lowered a stage; "But it failed!" when none is.
+
+- **Given** a badly poisoned foe, **when** Venom Drench, **then** -1 on
+  the three; a healthy one, "But it failed!".
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_venom_drench_lowers_a_poisoned_target_s_three_stats`
+
+### MOV-333 Gear Up and Magnetic Flux raise those with Plus or Minus
+
+As the reference: each of its user's side with Plus or Minus has its
+Attack and Special Attack (Gear Up), or Defense and Special Defense
+(Magnetic Flux), raised a stage; with none, nothing, unsaid (the wikis
+silent).
+
+- **Given** a user with Plus, **when** Gear Up, **then** +1 Attack and
+  Special Attack; with no such ability, nothing.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_gear_up_and_magnetic_flux_raise_those_with_plus_or_minus`
+
+### MOV-334 Flower Shield and Rototiller raise the Grass types
+
+As the reference: Flower Shield raises the Defense of each Grass type it
+reaches, not out of reach, a stage. Rototiller gives its stages (Attack
+and Special Attack, STU-190) to each Grass type on the ground, and fails,
+"But it failed!", with no Grass type on the field.
+
+Why: Better than the reference: Flower Shield fails, "But it failed!",
+with no Grass type to reach, as Rototiller; the reference's test, under
+a name never called, never fails it.
+
+- **Given** a Grass user and a Normal foe, **when** Flower Shield,
+  **then** the user at +1 Defense, the foe not.
+- **Given** a Grass foe flying, **when** Rototiller, **then** it is not
+  raised; with no Grass type, "But it failed!".
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_flower_shield_raises_the_defense_of_the_grass_types_it_reaches`,
+`tests/battle/shared_and_staged_test.gd::test_flower_shield_fails_with_no_grass_type`,
+`tests/battle/shared_and_staged_test.gd::test_rototiller_raises_the_grass_types_on_the_ground`
+
+### MOV-335 Teleport flees a wild battle, switches its user in a trainer's
+
+As the reference, at the priority Studio gives it (0): in a wild battle
+its user flees, either side's, "{pokemon} fled from battle!", the battle
+over (`fled`, `foe_fled`), whatever the number of wild Pokémon. In a
+trainer's, its user leaves as U-turn's: the player chooses who comes, a
+trainer's draws one; with no one to come, it stays. Nothing happens,
+unsaid, when a wild battle can't be fled (`WgBattleSetup.can_flee`; a
+trainer's, never fled, all the same) or its user is held (Wrap, Mean
+Look; a Ghost never, a Shed Shell frees a switch: `held()`); its own
+roots (Ingrain) don't hold it, and a Smoke Ball lets it go all the same.
+
+Kept as the reference: priority 0 (the main games: -6 since Gen 8);
+nothing said when it can't go.
+
+- **Given** a wild battle, **when** Teleport, **then** "{pokemon} fled
+  from battle!", the battle over; the wild one's, `foe_fled`.
+- **Given** a user held by Mean Look, **then** nothing; with a Smoke Ball,
+  as a Ghost or rooted, it flees.
+- **Given** a trainer's battle, never fled, **when** Teleport, **then**
+  the player chooses who comes; a trainer's draws; with no one to come or held, it
+  stays; held with a Shed Shell, it leaves.
+
+Tests: `tests/battle/leaving_and_beating_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_flees_a_wild_battle_either_side_s`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_held_or_the_battle_not_fled_does_nothing_unsaid`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_leaves_held_with_a_smoke_ball_as_a_ghost_or_rooted`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_in_a_trainer_s_battle_switches_its_user`,
+`tests/battle/leaving_and_beating_test.gd::test_teleport_with_no_one_to_come_or_held_stays_a_shed_shell_frees_it`
+
+### MOV-336 Beat Up strikes once for each standing one of its user's side
+
+A blow from each Pokémon of its user's side standing, its status or not,
+an egg never, in the side's order, on each target still standing; the
+blows stop once none stands. Each blow's power is the striker's species'
+base Attack in its form (Schooling's, not the one it transformed into)
+/ 10 + 5; each draws its own critical hit and random factor, and goes on
+past a doll. The effectiveness is said at the last blow, or the one that
+knocks its target out; then "Hit {count} time(s)!". The AI weighs all
+the blows together.
+
+Kept as the reference: a Pokémon with a status strikes (the main games:
+not); the whole side strikes, an ally trainer's Pokémon too.
+
+Why: Better than the reference: each blow's power comes from its
+striker's species' base Attack, as the main games (Poképédia, the fandom
+wiki); the reference's uses the striker's Attack in battle.
+
+Why: Better than the reference: the effectiveness is said once, at the
+last blow, as the other multi-hit moves, and the AI weighs the blows of
+those who strike; the reference's says it at each blow, and its AI
+counts the fainted too.
+
+- **Given** five of the player's, one fainted, one poisoned, one an egg,
+  **when** Beat Up, **then** three blows, "Hit 3 times!".
+- **Given** a striker of base Attack 100, another of 50, **then** blows of
+  15 and 10, 40 for the AI with the user; Schooling's form, 25.
+- **Given** a target at 1 HP, **then** one blow, "Hit 1 time!".
+
+Tests: `tests/battle/leaving_and_beating_test.gd::test_beat_up_strikes_once_for_each_standing_one_of_its_side_status_or_not`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_s_blow_is_the_striker_s_base_attack_over_ten_plus_five`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_s_blows_hurt_by_each_striker_s_power`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_stops_once_its_target_faints_its_effectiveness_said`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_on_several_targets_strikes_those_standing_till_none_does`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_s_effectiveness_is_said_at_its_last_blow_only`,
+`tests/battle/leaving_and_beating_test.gd::test_beat_up_goes_on_past_a_doll_that_fades`
+
+### MOV-337 Parting Shot lowers, then its user leaves if a drop could land
+
+As the reference: its stages (Attack and Special Attack down one), then
+its user leaves as U-turn's (the player chooses who comes, a trainer's
+draws one; with no one to come, it stays), but only if one of its drops
+could land on a target as the stages came: one not at its bound (not at
+its top with Contrary), not kept off (Clear Body, Mist, unless the mold
+breaks). Held (Wrap, Mean Look; a Ghost never: `held()`), its user stays.
+Sent back (Magic Bounce, Magic Coat), its drops fall on its user, who
+still leaves on the same terms.
+
+Kept as the reference: its user stays when held (the main games: as
+U-turn); sent back, its user leaves (the wikis silent).
+
+Unverified: who leaves when it is sent back, Bulbapedia being
+unreachable; to look at again.
+
+Why: Better than the reference: its user stays only when none of its
+drops can land, whatever keeps them off (Clear Body, Mist, Flower Veil),
+and leaves when the mold breaks through Clear Body; the reference's
+names Clear Body and Mist alone, each tested across all its targets.
+
+- **Given** a foe, **when** Parting Shot, **then** -1 Attack and Special
+  Attack, the player chooses who comes; a trainer's draws.
+- **Given** a foe at -6 on both, with Contrary at +6, with Clear Body or
+  under Mist, **then** its user stays; at -6 on one only, or Contrary at
+  -6, or the mold broken, it leaves.
+- **Given** a user held by Mean Look, **then** it stays; a Ghost leaves.
+- **Given** a foe with Magic Bounce, **then** the user at -1, and it
+  leaves.
+
+Tests: `tests/battle/leaving_and_beating_test.gd::test_parting_shot_lowers_then_its_user_leaves`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_s_user_stays_when_no_drop_can_land`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_reads_contrary_at_its_top_or_rising`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_s_user_stays_when_clear_body_or_mist_keeps_its_drops_off`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_s_user_held_stays_a_ghost_leaves`,
+`tests/battle/leaving_and_beating_test.gd::test_parting_shot_sent_back_lowers_its_user_who_still_leaves`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 

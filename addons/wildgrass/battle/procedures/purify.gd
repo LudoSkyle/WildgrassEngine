@@ -19,5 +19,5 @@ func deal_effect(
 	for target in targets:
 		battle.cure(target, true)
 	@warning_ignore("integer_division")
-	_BattleHealth.heal(battle, user, user.max_hp / 2)
+	_BattleHealth.heal_or_say_full(battle, user, user.max_hp / 2)
 	return true

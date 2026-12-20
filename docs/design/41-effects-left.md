@@ -773,6 +773,15 @@ Visible choices:
 - Powder in heavy rain or against Magic Guard: the main games spare the
   user; the reference doesn't.
 
+Batch 28 is built (MOV-321 to MOV-327), in `procedures/stockpile.gd` and
+a procedure and an effect for each of the others; Miracle Eye in
+`procedures/foresight.gd`. Two departures, their Why given: Miracle Eye
+ignores the evasion raised, as Foresight; Electrify fails on a target
+that has moved (Poképédia and the fandom wiki for both). Electrify's mark
+has its own name. Kept as the reference, the wikis silent or alone:
+Powder hurts in heavy rain and through Magic Guard; an Iron Ball doesn't
+make Telekinesis fail.
+
 ### Batch 29: Pain Split, Psycho Shift, Teleport, Beat Up, Memento, Parting Shot, Strength Sap, Gear Up, Magnetic Flux, Flower Shield, Rototiller, Venom Drench
 
 HP or a status moved between user and target; Teleport (a wild battle
@@ -790,6 +799,26 @@ Visible choices:
 - Teleport's priority: 0 in Studio, -6 in the main games since Gen 8.
 - Beat Up: the battle stat in the reference, the species' base Attack in
   the main games.
+
+Batch 29 is built in two parts. The first (MOV-328 to MOV-334): Pain
+Split, Psycho Shift, Memento, Strength Sap, Venom Drench, Gear Up,
+Magnetic Flux, Flower Shield and Rototiller. Rototiller's stages come
+from Studio's correction table (Poképédia and the fandom wiki). Two
+slips mended, their Why given: Flower Shield fails with no Grass type,
+and Strength Sap sees a target's Contrary. Pain Split leaves its user's
+own doll out. Kept as the reference, the wikis silent or alone: Pain
+Split counts a target's doll; Gear Up and Magnetic Flux never fail;
+Strength Sap drains the Attack after its drop.
+
+The second part (MOV-335 to MOV-337): Teleport, Beat Up and Parting
+Shot. Beat Up's blows take their striker's species' base Attack, as the
+main games (Poképédia and the fandom wiki). Two slips mended, their Why
+given: Beat Up says its effectiveness once, at its last blow; Parting
+Shot's user stays only when none of its drops can land, whatever keeps
+them off. Kept as the reference, the wikis silent or alone: Teleport at
+priority 0, silent when it can't go, not held by its user's roots;
+statused Pokémon and an ally trainer's strike with Beat Up; Parting
+Shot's user stays when held, and leaves when its move is sent back.
 
 ## The abilities
 
@@ -915,6 +944,20 @@ Visible choices:
   main games; the reference's Thunder Wave still paralyses it.
 - Cute Charm's love goes past Oblivious and Aroma Veil in the reference.
 
+White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Cute
+Charm, Magnet Pull, Motor Drive and Lightning Rod are built (ABL-144 to
+ABL-152), as the reference's.
+Full Metal Body is Clear Body's row but for a mold breaker; Big Pecks
+says Defense's 19:204 (slips fixed); Magnet Pull is Shadow Tag's row, as the reference's class, so it keeps
+from running too. Gooey and Tangling Hair test the user's Speed silently
+(`stage_changes()`): nothing is said when it couldn't fall. Cute Charm
+draws before it tests the genders and adds the love past Oblivious and
+Aroma Veil, with Attract's Destiny Knot. Motor Drive and Lightning Rod
+are Sap Sipper's rows (`on_move_prevention_target`): they take status
+moves too, Thunder Wave with them, as Storm Drain already did, the
+reference's slip; Lightning Rod and Storm Drain reach allies and draw a
+move aimed at one Pokémon, as the reference's, never under Follow Me.
+
 ### Batch 37: Tangled Feet, No Guard, Unaware, Serene Grace, Super Luck, Simple, Rock Head, Light Metal, Scrappy, Wonder Guard
 
 One hook each: accuracy, stages ignored, the added effect's chance, the
@@ -973,9 +1016,22 @@ Statuses kept, cured or read, and answers to a faint by a blow.
 
 Visible choices:
 - Magic Guard keeps Aftermath, Innards Out and Bad Dreams off in the main
-  games; the reference doesn't test it.
+  games; the reference doesn't test it. Fixed in batch 40a.
 - Soul-Heart counts any Pokémon fainting in the main games; the reference
-  counts its own side's only.
+  counts its own side's only. Fixed in batch 40a.
+
+Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams,
+Aftermath, Innards Out, Beast Boost and Soul-Heart are built (ABL-153 to
+ABL-161), as the reference's. Limber and Magma Armor are Immunity's rows;
+Poison Heal is asked by the poison's effects (`soothes()`); Beast Boost
+reads `basis()` and, with Soul-Heart, tests its stage silently
+(`stage_changes()`). Innards Out keeps the HP after the last blow its
+holder stood, else as it came in. Magic Guard doesn't keep Aftermath,
+Innards Out nor Bad Dreams off; Soul-Heart counts its own side's faints.
+Both slips are fixed in batch 40a, each with a Why: Magic Guard keeps
+Aftermath, Innards Out and Bad Dreams off; Soul-Heart counts any other
+Pokémon fainting, of either side and for any reason, told by the faint
+(`on_battler_fainted()`, now asked of every other ability on the field).
 
 ### Batch 40: Berserk, Justified, Color Change, Stench, Mummy, Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
 
@@ -986,6 +1042,29 @@ Visible choices:
 - Stench rolls a second flinch with Bite in the reference.
 - Power Construct's 59:1922 "transformed into its Complete Forme!" is
   unused by the reference. The main games say it.
+- Shields Down's Meteor form keeps confusion and flinching off too in the
+  reference (every status through the status prevention); the main games
+  keep off the major statuses and Yawn. Reference kept: the wikis don't
+  settle it.
+
+Berserk, Justified, Color Change, Stench and Mummy are built (ABL-162 to
+ABL-166), as the reference's. Berserk and Color Change answer a move's
+last blow (`last_blow()`, the blow's `last` flag of `hurt_by_move()`);
+Berserk reads its holder's HP before the move's first blow on it, as
+Emergency Exit. Color Change goes through `retype()`, Mummy through
+`give_ability()` with "{pokemon}'s Ability became Mummy!" (19:463).
+Stench draws its flinch beside Bite's own, as the reference's. The two
+slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too.
+
+Zen Mode, Shields Down, Power Construct, Forecast and Flower Gift are
+built (ABL-167 to ABL-171), as the reference's. `schooling.gd` is the base
+of the forms by HP (its `form_wanted()` and `rest_form()` by ability);
+`weather_form.gd` holds Forecast and Flower Gift, Flower Gift's factors
+reaching its allies. A form the species lacks is form 0. Shields Down is
+unsaid (Studio lacks the reference's lines); Power Construct says Studio's
+Complete Forme line and keeps its form on a foe's faint, each with a Why.
+Shields Down's Meteor form keeps every status off, confusion and
+flinching too, as the reference's.
 
 ### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
 

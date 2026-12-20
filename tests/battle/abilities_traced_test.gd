@@ -135,8 +135,8 @@ func test_change_ability_to_the_one_it_has_does_nothing() -> void:
 
 func test_change_ability_to_one_without_an_effect_only_sets_it() -> void:
 	var battle := _battle([_mon(&"intimidate")], [_mon()])
-	BattleAbilities.change_ability(battle, _own(battle), &"stench")
-	assert_str(_own(battle).ability).is_equal("stench")
+	BattleAbilities.change_ability(battle, _own(battle), &"honey_gather")
+	assert_str(_own(battle).ability).is_equal("honey_gather")
 	assert_object(BattleField.ability_of(battle, _own(battle))).is_null()
 	assert_array(battle.events).is_empty()
 

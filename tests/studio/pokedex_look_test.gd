@@ -546,3 +546,37 @@ func test_the_bold_text_is_four_inks_over_seven_shadows_centred_by_its_ink() -> 
 	# "MON 0": 3 letters of 6, a space of 3, the last's ink 5, a pixel a
 	# letter more: 31, centred in 116 from 3.
 	assert_float(group.position.x).is_equal(3.0 + 42)
+
+
+func _mouse(at: Vector2, button := MOUSE_BUTTON_NONE) -> void:
+	var event: InputEventMouse
+	if button == MOUSE_BUTTON_NONE:
+		event = InputEventMouseMotion.new()
+		(event as InputEventMouseMotion).relative = Vector2(1, 1)
+	else:
+		event = InputEventMouseButton.new()
+		(event as InputEventMouseButton).button_index = button
+		(event as InputEventMouseButton).pressed = true
+	event.position = at
+	event.global_position = at
+	# Already in the picture's pixels, not the window's.
+	get_viewport().push_input(event, true)
+	_world.screens.advance(1.0)
+
+
+func test_the_mouse_reaches_the_buttons_through_what_is_drawn_on_them() -> void:
+	for index in 8:
+		_world.pokedex.see(StringName("mon%d" % index))
+	var screen := _open()
+	_world.screens.advance(1.0)
+	var buttons: Array[Control] = []
+	for card: Control in screen.get_node("List").get_children():
+		buttons.append(card)
+	assert_int(buttons[0].mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	# The list starts on the second button: over the third, the second row.
+	_mouse((buttons[2] as Control).get_global_rect().get_center())
+	assert_int(screen.cursor).is_equal(1)
+	# A click on the fourth opens the third row's entry.
+	_mouse((buttons[3] as Control).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	assert_object(_entry()).is_not_null()
+	assert_str(String(_entry().row()["species"])).is_equal("mon2")
