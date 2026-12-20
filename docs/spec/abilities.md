@@ -2147,3 +2147,110 @@ Tests: `tests/battle/row_abilities_test.gd::test_lightning_rod_takes_electric_mo
 Why: Better than the reference: it keeps off only damaging moves, so
 Thunder Wave paralyses its holder, while its Sap Sipper takes status
 moves; Poképédia has it take Thunder Wave.
+## Statuses and faints: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
+
+### ABL-153 Limber keeps paralysis off, Magma Armor freezing, as Immunity
+
+Immunity's rows: its banner and "… cannot be paralyzed!" (19:285) or
+"… cannot be frozen solid!" (19:300); one it has anyway is cured after
+each action and on entering, its banner then the cure's words.
+
+- **Given** Limber, **when** a foe paralyses it, **then** its banner and
+  "The wild … cannot be paralyzed!"; **given** a paralysis, **when** an
+  action ends, **then** its banner and the cure's words.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_limber_and_magma_armor_keep_their_status_off_and_cure_it`
+
+### ABL-154 Poison Heal gives back an eighth of its HP instead of the poison's damage
+
+Poisoned, badly too, at the end of a turn: its banner and "…'s HP was
+restored.", an eighth of its max HP (the config's `poison_fraction`);
+nothing, unsaid, at full HP or under Heal Block. Magic Guard comes first;
+a bad poison's count still grows.
+
+- **Given** a poisoned Poison Heal holder below its max HP, **when** the
+  turn ends, **then** its banner and an eighth of its HP back.
+- **Given** it at full HP, or under Heal Block, **then** nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_poison_heal_gives_back_an_eighth_instead_of_the_poison_s_damage`,
+`tests/battle/status_faint_abilities_test.gd::test_poison_heal_gives_back_an_eighth_badly_poisoned_its_count_growing`
+
+### ABL-155 Natural Cure cures its holder leaving the field
+
+Its status is cured as it leaves the field for another, unsaid.
+
+- **Given** a poisoned Natural Cure holder, **when** it switches out,
+  **then** it is cured, nothing said.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_its_holder_leaving_the_field_unsaid`,
+`tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_on_a_switch_out`
+
+### ABL-156 Healer cures an ally next to it three times in ten at the end of a turn
+
+Its holder standing, each ally next to it with a status: drawn (only
+then), 3 times in 10 its banner then the cure's words.
+
+- **Given** a double with a Healer holder and a burned ally, **when** the
+  turn ends and the draw is 0.70 or more, **then** its banner and "…'s
+  burn was healed."; under 0.70, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_healer_cures_an_ally_s_status_three_times_in_ten`
+
+### ABL-157 Bad Dreams hurts each sleeping foe an eighth of its HP at the end of a turn
+
+Its holder standing: each foe asleep or with Comatose loses an eighth of
+its max HP (at least 1), unsaid, after its banner shown once. Magic Guard
+doesn't keep it off, as the reference's.
+
+- **Given** a double with a sleeping foe and a Comatose one, **when** the
+  turn ends, **then** one banner and each loses an eighth; its sleeping
+  ally, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_bad_dreams_hurts_each_sleeping_foe_an_eighth_its_banner_once`
+
+### ABL-158 Aftermath hurts a contact move's user a quarter of its HP as its holder faints
+
+The user standing loses a quarter of its max HP (at least 1), unsaid,
+after the holder's banner; not while one on the field has Damp. Magic
+Guard doesn't keep it off, as the reference's.
+
+- **Given** Aftermath, **when** Scratch faints it, **then** its banner and
+  the user loses a quarter of its HP; Tackle, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_aftermath_hurts_a_contact_move_s_user_a_quarter_as_its_holder_faints`
+
+### ABL-159 Innards Out hurts the user by the HP its holder had before the blow that fainted it
+
+The HP it had after the last move's blow it stood, else as it first came
+in, as the reference's; unsaid, after the holder's banner.
+
+- **Given** Innards Out at 30 HP after a blow, **when** a blow faints it,
+  **then** its banner and the user loses 30 HP.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_innards_out_hurts_the_user_by_the_hp_its_holder_had_after_its_last_blow`,
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`
+
+### ABL-160 Beast Boost raises its highest stat as its move faints another
+
+Its holder standing and the battle going on: its highest stat without
+stages (Attack, Defense, Sp. Atk, Sp. Def, Speed first on a tie) rises by
+one, its banner first; nothing, unsaid, when it couldn't rise.
+
+- **Given** Beast Boost with Sp. Def and Speed highest, **when** its
+  Tackle faints a foe with another left, **then** its banner and "…'s Sp.
+  Def rose!".
+- **Given** the last foe fainted, **then** nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_beast_boost_raises_its_highest_stat_as_its_move_faints_another`,
+`tests/battle/status_faint_abilities_test.gd::test_beast_boost_takes_the_attack_on_a_tie_and_nothing_once_the_battle_is_won`
+
+### ABL-161 Soul-Heart raises its Sp. Atk as another of its side faints
+
+Another of its holder's side fainted by a blow, not its own, the battle
+going on: its banner and "…'s Sp. Atk rose!"; nothing, unsaid, when it
+couldn't rise. A foe's faint, nothing, as the reference's.
+
+- **Given** a double with a Soul-Heart holder, **when** a foe's Tackle
+  faints its ally, **then** its banner and "…'s Sp. Atk rose!".
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_another_of_its_side_faints`

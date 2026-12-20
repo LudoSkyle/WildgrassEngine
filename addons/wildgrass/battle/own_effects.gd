@@ -235,6 +235,16 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"magnet_pull": _ShadowTag,
 	&"motor_drive": _SapSipper,
 	&"lightning_rod": _SapSipper,
+	&"limber": _StatusImmunity,
+	&"magma_armor": _StatusImmunity,
+	&"natural_cure": preload("res://addons/wildgrass/battle/abilities/natural_cure.gd"),
+	&"healer": preload("res://addons/wildgrass/battle/abilities/healer.gd"),
+	&"bad_dreams": preload("res://addons/wildgrass/battle/abilities/bad_dreams.gd"),
+	&"aftermath": preload("res://addons/wildgrass/battle/abilities/aftermath.gd"),
+	&"innards_out": preload("res://addons/wildgrass/battle/abilities/innards_out.gd"),
+	&"beast_boost": preload("res://addons/wildgrass/battle/abilities/beast_boost.gd"),
+	&"soul_heart": preload("res://addons/wildgrass/battle/abilities/soul_heart.gd"),
+	&"poison_heal": preload("res://addons/wildgrass/battle/abilities/poison_heal.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {
