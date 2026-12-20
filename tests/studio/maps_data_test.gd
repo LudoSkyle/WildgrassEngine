@@ -357,6 +357,7 @@ func test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_c
 		[
 			"message_speed",
 			"message_frame",
+			"menu_style",
 			"music_volume",
 			"effects_volume",
 			"cries_volume",

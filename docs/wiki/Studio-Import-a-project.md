@@ -111,7 +111,7 @@ Rules:
 | `config/reflections.json` | the reflections drawn under the tiles, off on the maps entered while switch 51 is on ([Add life to a map](Add-life-to-a-map)) |
 | `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
 | `config/lights.json` | Flash's switch 55, which grows the player's light until the player leaves the map ([Light a dark map](Light-a-dark-map)) |
-| `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
+| `config/options.json`, `config/dialogue.json` | Studio's options in its order, with the rows Studio has not: the menu's style after the message frame (else before the language), the language, the controls last; its message speeds, its text colors and frames |
 | `config/berries.json` | the berry trees' sheets |
 | `config/look.json`, `config/quest_banner.json` | Studio's look ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)) |
 | `project.godot` *Input Map* | Studio's keys, see below |

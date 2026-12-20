@@ -417,7 +417,7 @@ See [Save](save.md#autosave).
 
 Tests: `tests/options/options_test.gd::test_a_value_shows_its_text_else_its_format_else_itself`
 
-### MNU-026 In a Studio project, the options follow Studio's order, three volumes for its one, the language and the controls last, and its three speeds
+### MNU-026 In a Studio project, the options follow Studio's order, three volumes for its one, the menu's style, the language and the controls last, and its three speeds
 
 Its screen scale is not shown; a language its order names stays where it
 is named. Its speeds are 1, 2, 3 at 60 letters a second, the third at
@@ -426,16 +426,40 @@ first. The map importer writes them into the
 
 - **Given** Studio's order message speed, volume, battle style, screen
   scale, **when** the project is read, **then** message speed, the three
-  volumes, battle style, language, controls; the speeds 1, 2, 3, the third
-  first; 60 letters a second.
+  volumes, battle style, menu style, language, controls; the speeds 1, 2,
+  3, the third first; 60 letters a second.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
-`tests/studio/layer_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`,
+`tests/studio/options_order_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`,
 `tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`
 
 Why: the reference has one volume and a screen scale row; the engine keeps
 the three volumes apart, and its window is resized by hand. Chosen by
 Ludovic, 2026-12-07.
+
+### MNU-095 In a Studio project, the menu's style follows the message frame, else comes before the language
+
+Studio's order has no menu style row; the import adds it unless the order
+names it. It shows only when the game offers two styles (MNU-093).
+
+- **Given** Studio's order message speed, message frame, battle style,
+  **when** the project is read, **then** message speed, message frame,
+  menu style, battle style, language, controls.
+- **Given** Studio's order battle style alone, **when** it is read,
+  **then** battle style, menu style, language, controls.
+- **Given** Studio's order message frame, battle style, **when** it is
+  read, **then** message frame, menu style, battle style, language,
+  controls.
+- **Given** an order already naming the menu style, **when** it is read,
+  **then** it stays where it is named, once.
+
+Tests: `tests/studio/options_order_test.gd::test_studio_s_order_gets_the_menu_style_after_the_message_frame_else_before_the_language`,
+`tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`
+
+Why: the import rewrites the options' order from Studio's, which has no
+such row; the option was lost at the first import though the game offers
+both styles. Placed after the message frame, the other look of the
+screens, as the game's own order placed it.
 
 ### MNU-092 An entry opens its screen: the controls, last of the default order
 

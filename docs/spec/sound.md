@@ -519,10 +519,10 @@ Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engin
 - **Given** Studio's options in the order message speed, volume, battle
   style, **when** the project is read, **then** the order is
   `message_speed`, `music_volume`, `effects_volume`, `cries_volume`,
-  `battle_style`, `language`.
+  `battle_style`, `menu_style`, `language`.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
-`tests/studio/layer_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`
+`tests/studio/options_order_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`
 
 Why: Studio has one volume; the three volumes apart were kept, in
 Studio's order. Chosen by Ludovic, 2026-12-07.
