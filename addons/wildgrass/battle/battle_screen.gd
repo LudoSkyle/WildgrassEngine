@@ -393,7 +393,9 @@ func run() -> StringName:
 		elif kind == &"offer":
 			await _ScreenTrainer.offer(self)
 		else:
-			await _ScreenChoice.choose(self)
+			# Nothing to choose: the ally fights on alone (`ally_can_win`).
+			if not battle.has_chosen():
+				await _ScreenChoice.choose(self)
 			if not battle.is_over() and battle.has_chosen():
 				await _play(battle.play_turn())
 	if _freed:

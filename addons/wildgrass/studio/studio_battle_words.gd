@@ -24,6 +24,8 @@ const BATTLE_SCRIPT_FILE := "%05d.gd"
 ## the reference's order.
 const ALLY_AT := 2
 const SECOND_ALLY_AT := 4
+## Studio's switch 48 (`BT_AI_CAN_WIN`): the ally may win alone.
+const ALLY_CAN_WIN := &"switch_48"
 ## Where a list's run keeps its scripts' `@name`s.
 const IVARS := &"studio_ivars"
 ## The reference's numbers of how a battle ended, given to
@@ -379,12 +381,15 @@ func _trainer_battle(ids: Dictionary, options: Dictionary) -> void:
 
 
 ## Plays the trainer battle `command` names, as the script left
-## `game_temp`; `won`, the flag turned on if it is won.
+## `game_temp`; `won`, the flag turned on if it is won. Switch 48
+## (`BT_AI_CAN_WIN`) on as it starts: the ally fights on alone once the
+## player's own are down, for this battle only; the switch is left as it is.
 func _play_trainer(command: WgEventTrainerBattle, won: StringName) -> void:
 	var run := _run()
 	if run == null:
 		return
 	command.can_lose = game_temp.battle_can_lose
+	command.ally_can_win = flag(ALLY_CAN_WIN)
 	var result := await run.meet(command.rules(run))
 	for number: int in _StudioEvents.TRAINER_VARIABLES:
 		set_gv(number, 0)
