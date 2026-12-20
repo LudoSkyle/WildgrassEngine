@@ -664,6 +664,16 @@ Visible choices:
 - Speed Swap says nothing in the reference; the main games say it.
 - Psych Up's copied Focus Energy stays the target's in the reference.
 
+Batch 23 is built (MOV-295 to MOV-301). `set_basis()` of `WgBattler`
+sets a stat over its Pokémon's till it leaves (`clear_basis()`, from
+`revert()` of `battle_transform.gd`); `set_stage()` and
+`stage_changes()` of `battle_statuses.gd` are the stage write and test,
+`change_stage()` sharing the latter's turn and preventions. Speed Swap
+says nothing, as the reference, the wikis silent. Two departures: Baton
+Pass passes Power Trick (its mark, `effects/power_trick.gd`), as two
+wikis; Psych Up gives its user a Focus Energy of its own, where the
+reference hands it its target's, which works for its target alone.
+
 ### Batch 24: Charge, Focus Energy, Minimize, Autotomize, Acupressure, Belly Drum, Captivate, Toxic Thread
 
 Effects on the user after its stage (Focus Energy's effect and Minimize's

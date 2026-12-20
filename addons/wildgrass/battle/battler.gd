@@ -140,6 +140,8 @@ var transform: WgBattler:
 ## stats its own; null: none.
 var illusion: WgPokemon
 var _basis: Dictionary[StringName, int] = {}
+## The stats set in the battle (`set_basis()`), over `_basis`.
+var _basis_set: Dictionary[StringName, int] = {}
 var _transform: WeakRef
 ## Its ability, even while suppressed (`ability`).
 var _ability: StringName = &""
@@ -245,7 +247,11 @@ func transform_into(target: WgBattler) -> void:
 	if not added_type.is_empty():
 		copied.append(added_type)
 	types = copied
-	_basis = target._basis.duplicate()
+	_basis_set.clear()
+	for stat: StringName in [
+		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+	]:
+		_basis[stat] = target.basis(stat)
 	for stat: StringName in [
 		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
 	]:
@@ -332,9 +338,22 @@ func gender() -> WgPokemon.Gender:
 	return shown_like().gender
 
 
-## A stat without stages nor effects, as the reference's `*_basis`.
+## A stat without stages nor effects, as the reference's `*_basis`: the
+## one set in the battle (`set_basis()`), else its Pokémon's.
 func basis(stat: StringName) -> int:
-	return _basis.get(stat, 0)
+	return _basis_set.get(stat, _basis.get(stat, 0))
+
+
+## Sets its `stat` to `value` till it leaves the field (`clear_basis()`),
+## a level gained or a form changed under it (Power Split, Speed Swap,
+## Power Trick: design 41, batch 23), as the reference's `*_basis=`.
+func set_basis(stat: StringName, value: int) -> void:
+	_basis_set[stat] = value
+
+
+## Its stats set in the battle gone (`set_basis()`): it left the field.
+func clear_basis() -> void:
+	_basis_set.clear()
 
 
 func is_alive() -> bool:

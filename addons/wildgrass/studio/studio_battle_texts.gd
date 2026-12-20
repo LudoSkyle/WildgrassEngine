@@ -102,6 +102,14 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.identified": "100019:369",
 	"wg.battle.hp_full": "100019:896",
 	"wg.battle.stats_reset": "100019:195",
+	"wg.battle.stages_swapped": "100019:673",
+	"wg.battle.power_swapped": "100019:676",
+	"wg.battle.guard_swapped": "100019:679",
+	"wg.battle.power_tricked": "100019:773",
+	"wg.battle.stages_copied": "100019:1053",
+	"wg.battle.power_shared": "100019:1102",
+	"wg.battle.guard_shared": "100019:1105",
+	"wg.battle.stages_reversed": "100019:1177",
 	"wg.battle.type_added": "100019:902",
 	"wg.battle.dragged_out": "100019:848",
 	"wg.battle.switched_items": "100019:682",
@@ -589,6 +597,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.transformed")
 			or key.begins_with("wg.battle.snatched")
 			or key.begins_with("wg.battle.reflect_type")
+			or key.begins_with("wg.battle.stages_copied")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
 		elif (
