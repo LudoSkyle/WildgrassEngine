@@ -4379,3 +4379,42 @@ msgstr "The wild {pokemon} can’t use its sealed {move}!"
 
 msgid "wg.battle.imprison.refused.foe"
 msgstr "The opposing {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.snatch"
+msgstr "{pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.wild"
+msgstr "The wild {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.foe"
+msgstr "The opposing {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.magic_coat"
+msgstr "{pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.wild"
+msgstr "The wild {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.foe"
+msgstr "The opposing {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.snatched"
+msgstr "{pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild"
+msgstr "{pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe"
+msgstr "{pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.snatched.wild"
+msgstr "The wild {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild.wild"
+msgstr "The wild {pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.foe"
+msgstr "The opposing {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe.foe"
+msgstr "The opposing {pokemon} snatched the opposing {target}’s move!"

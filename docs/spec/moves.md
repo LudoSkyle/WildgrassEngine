@@ -1594,6 +1594,57 @@ Tests: `tests/battle/refused_moves_test.gd::test_imprison_seals_its_user_s_moves
 `tests/battle/refused_moves_test.gd::test_imprison_fails_on_a_user_sealing_already`,
 `tests/battle/refused_moves_test.gd::test_imprison_spares_its_holder_its_allies_and_ends_as_it_leaves`
 
+### MOV-284 Snatch steals the next move flagged so another uses
+
+For the turn, Snatch's user waits: "{pokemon} waits for a target to make
+a move!". The next `snatchable` move another Pokémon uses, a foe's or an
+ally's, is played by the fastest of those waiting, on itself, as the
+reference: "{pokemon} snatched {target}'s move!". The move's user spends
+its PP and remembers the move; it is marked `snatched` for the turn.
+"But it failed!" from a user waiting already.
+
+- **Given** a Pokémon that used Snatch, **when** a foe uses Swords Dance,
+  **then** the Snatch user's Attack rises, not the foe's.
+
+Tests: `tests/battle/reflected_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/reflected_moves_test.gd::test_snatch_steals_a_foe_s_move_flagged_so`,
+`tests/battle/reflected_moves_test.gd::test_snatch_waits_this_turn_only`,
+`tests/battle/reflected_moves_test.gd::test_snatch_fails_from_a_user_waiting_already`,
+`tests/battle/reflected_moves_test.gd::test_the_stolen_move_is_played_by_its_thief`,
+`tests/battle/reflected_moves_test.gd::test_the_fastest_other_one_waiting_steals_an_ally_s_move_too`,
+`tests/battle/reflected_moves_test.gd::test_the_thief_s_own_abilities_play_the_stolen_move`
+
+### MOV-285 Magic Coat sends a status move back to its user
+
+For the turn, Magic Coat's user sends back the `reflectable` status moves
+reaching it: "{pokemon} shrouded itself with Magic Coat!". Once accuracy,
+immunity and Protect are tested, the move is played by its holder on its
+user, unsaid, as the reference; a move sent back is not sent again, and a
+Mold Breaker user goes past it. Spikes, Toxic Spikes, Stealth Rock and
+Sticky Web sent back land on their user's side, their layers counted
+there. "But it failed!" when its
+user acts last this turn.
+
+- **Given** a Pokémon that used Magic Coat, **when** a foe uses Leer on
+  it, **then** the foe's Defense falls.
+
+Tests: `tests/battle/reflected_moves_test.gd::test_magic_coat_sends_a_status_move_back_unsaid`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_fails_from_a_user_acting_last`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_lasts_the_turn`,
+`tests/battle/reflected_moves_test.gd::test_a_mold_breaker_goes_past_magic_coat_as_the_reference`,
+`tests/battle/reflected_moves_test.gd::test_a_holder_immune_or_missed_sends_nothing_back`,
+`tests/battle/reflected_moves_test.gd::test_spikes_sent_back_land_on_their_user_s_side`,
+`tests/battle/reflected_moves_test.gd::test_every_hazard_sent_back_lands_on_its_user_s_side`,
+`tests/battle/reflected_moves_test.gd::test_a_move_sent_back_is_not_sent_again`,
+`tests/battle/reflected_moves_test.gd::test_only_a_status_move_flagged_so_is_sent_back`,
+`tests/battle/reflected_moves_test.gd::test_a_move_sent_back_is_played_by_its_holder`,
+`tests/battle/reflected_moves_test.gd::test_a_holder_sends_a_move_back_once_whatever_its_effects`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_fails_as_any_move_its_user_may_not_use`
+
+Why: Better than the reference: the holder plays the move it sends back,
+its user the target, as the main games; the reference has the user play
+it on itself.
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
