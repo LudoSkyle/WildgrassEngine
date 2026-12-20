@@ -170,6 +170,28 @@ static func snatcher(battle: WgBattle, user: WgBattler, move: WgMove) -> WgBattl
 	return thief
 
 
+## `battler` takes `type` as its only type (design 41, batch 21: Soak,
+## Camouflage), a type added after its own kept if `keep_added` (Conversion,
+## as the reference's), or gone: "{pokemon} transformed into the {type}
+## type!" (19:899). Leaving the field, its form's come back.
+static func retype(
+	battle: WgBattle, battler: WgBattler, type: StringName, keep_added := false
+) -> void:
+	var added := battler.added_type
+	var types: Array[StringName] = []
+	if not type.is_empty():
+		types.append(type)
+	battler.set_types(types)
+	if keep_added:
+		battler.add_type(added)
+	var found := battle.types.find(type) if battle.types != null and not type.is_empty() else null
+	battle.say(
+		"wg.battle.type_changed",
+		{"pokemon": battler.name(), "type": found.name if found != null else String(type)},
+		battler
+	)
+
+
 ## What lets `user`'s `move` go first in its priority (Quick Claw): the
 ## first answer of its effects (`on_speed_bypass_check`), the events said
 ## just before its action; empty when none does (step 6fc).
