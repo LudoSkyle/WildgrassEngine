@@ -253,3 +253,54 @@ names these pictures: the default kinds' and a game's own.
   the three are in the game's.
 
 Tests: `tests/studio/script_context_lights_test.gd::test_the_look_s_import_copies_every_dynamic_light_picture`
+
+### LGT-016 Flash's flag grows the player's lights until the player leaves the map
+
+The `lights` config's `flash_flag` (empty: none): as it turns on, each
+light of the player's (character 0) grows `flash_scale` times (2) in
+`flash_ticks` even steps (30), the zoom multiplied, as `scale_to()` takes
+its steps; a light of the player's added while it holds is grown at once,
+another character's never. As it turns off, back at once. A warp onto
+another map clears it; a crossing into a neighbour (which it lights then),
+a transfer onto the same map, a reload and a load keep it, a load giving
+the growth back at once though the map comes back before the lights. A wrong `flash_scale` (0 or less) or `flash_ticks` (below 0)
+gives back 2 and 30, said in the log.
+
+- **Given** the flag `flash` and lights on the player and on event 7,
+  **when** the flag turns on, **then** the player's grows 1.5 in two
+  ticks, 2 in four; event 7's stays 1; a light of the player's added then
+  is 2 at once; the flag cleared, 1 at once.
+- **Given** the flag on in the cave, **when** the player crosses into a
+  neighbour, is transferred onto the cave again or the cave reloads,
+  **then** it holds; **when** a warp onto another map ends, **then** it is
+  cleared.
+- **Given** a game saved in the lit cave, **when** it is loaded from
+  another map, **then** the flag holds and the player's light is grown;
+  leaving the cave then clears it.
+
+Tests: `tests/lights/flash_test.gd::test_a_light_s_flash_grows_in_even_steps_its_zoom_multiplied`,
+`tests/lights/flash_test.gd::test_the_flag_grows_the_player_s_lights_only_in_the_config_s_ticks`,
+`tests/lights/flash_test.gd::test_a_warp_onto_another_map_clears_the_flag_the_same_map_or_a_crossing_keeps_it`,
+`tests/lights/flash_test.gd::test_a_game_loaded_in_a_lit_cave_keeps_flash_though_the_map_comes_back_first`,
+`tests/lights/flash_test.gd::test_a_load_gives_the_flash_back_at_once_and_no_flag_grows_nothing`,
+`tests/lights/flash_test.gd::test_a_wrong_flash_scale_or_ticks_gives_back_two_and_thirty`
+
+Why: the reference's Flash (common event 27) sets switch 55 with a screen
+flash and nothing reads it; the main games light the cave until the
+player leaves it. The owner chose the player's light grown, until the map
+is left (design 42).
+
+### LGT-017 Studio's switch 55 is Flash's flag, written by the import
+
+The Studio layer gives the `lights` config's `flash_flag` `switch_55`, as
+its common event 27 sets it; the import writes it into `lights.json`, its
+other fields kept: an imported game runs without the layer.
+
+- **Given** the layer installed, **then** the `lights` config's
+  `flash_flag` is `switch_55`.
+- **Given** a game's `lights.json` with its `flash_scale`, **when** the
+  import writes it, **then** its `flash_scale` stays and its
+  `flash_flag` is `switch_55`.
+
+Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/maps_data_test.gd::test_flash_s_switch_goes_into_the_lights_config_its_other_fields_kept`

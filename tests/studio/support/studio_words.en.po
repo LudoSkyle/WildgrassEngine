@@ -31,6 +31,12 @@ msgstr "Time:"
 msgid "wg.slots.key_quit"
 msgstr ": quit"
 
+msgid "wg.save.line_question"
+msgstr "Would you like to save the game?"
+
+msgid "wg.save.line_overwrite"
+msgstr "Write over this save?"
+
 msgid "wg.bag.key_action"
 msgstr ": action"
 

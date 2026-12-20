@@ -4,7 +4,7 @@
 ## its markers and the cursor move together in an area 257 × 168 at
 ## (49, 37), under `worldmap/frame`. The cursor crosses a cell in five
 ## frames, on the directions held, diagonals too, taking none meanwhile; it
-## blinks every half second. The zones pulse red. Zoomed out, the area's
+## blinks every half second. The zones pulse red, Fly's purple. Zoomed out, the area's
 ## contents shrink by half toward its middle, as a capture of the reference shows.
 ## The info box names the zone under the cursor and the region, with the
 ## species' icon or the town map's, and the keys of the next map and the
@@ -273,7 +273,15 @@ func _pulse() -> void:
 	else:
 		pulse += 1
 		pulse_down = pulse >= PULSE_TOP
-	_tint.set_shader_parameter(&"tint", Color(1, 0, 0, (300.0 + pulse) / 500.0))
+	_tint.set_shader_parameter(&"tint", pulse_color())
+
+
+## The zones' tint now, as the reference's: red, `(300 + c) / 500`; in
+## `fly`, purple, `(300 + 2c) / 600`.
+func pulse_color() -> Color:
+	if mode == FLY:
+		return Color(1, 0, 1, (300.0 + pulse * 2) / 600.0)
+	return Color(1, 0, 0, (300.0 + pulse) / 500.0)
 
 
 ## As the reference: the cursor's origin follows it. On a map larger than

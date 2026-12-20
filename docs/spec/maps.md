@@ -742,3 +742,17 @@ Tests: `tests/maps/warp_out_test.gd::test_a_warp_from_outside_inside_keeps_the_w
 `tests/maps/warp_out_test.gd::test_an_outside_map_with_no_number_leaves_no_way_back_and_says_so`,
 `tests/maps/warp_out_test.gd::test_with_no_flags_or_values_named_the_story_is_left_alone`,
 `tests/maps/warp_out_test.gd::test_way_back_values_need_three`
+### MAP-063 Fly flies by the `fly_event` when one is set, its values the map's number and the cell
+
+The `map` config's `fly_event` (0: none) is the common event that takes
+the flight, as the reference's: its three `fly_values` hold the fly
+point's map number (`numbers`; 0 if it has none), x and y, then it starts.
+With none, the field move bar shows and the player is taken to the fly
+point facing down (PTY-072).
+
+- **Given** `fly_event` 15, values `fly_map`, `fly_x`, `fly_y`, the town
+  numbered 4, **when** Fly goes to the town's point (2, 3), **then** the
+  values are 4, 2, 3 and common event 15 is wanted.
+
+Tests: `tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`
+
