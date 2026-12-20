@@ -7,8 +7,9 @@ extends WgMoveProcedure
 const _StealthRock := preload("res://addons/wildgrass/battle/effects/stealth_rock.gd")
 
 
-func proceed(battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]) -> bool:
-	var side := 1 - user.side
+## Sent back (Magic Coat), it lands on its user's side (`thrower()`).
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+	var side := 1 - thrower(battle, user, move, targets).side
 	if _BattleStatuses.side_effect(battle, side, &"stealth_rock") != null:
 		battle.say("wg.battle.failed")
 		return false

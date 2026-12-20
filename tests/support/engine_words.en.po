@@ -828,6 +828,12 @@ msgstr "Choose a Pokémon."
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
 
+msgid "wg.field_moves.nothing_here"
+msgstr "There doesn't seem to be anything here..."
+
+msgid "wg.field_moves.scent_faded"
+msgstr "The sweet scent faded for some reason..."
+
 msgid "wg.bag.used"
 msgstr "{player} used the {item}."
 
@@ -4373,3 +4379,72 @@ msgstr "The wild {pokemon} can’t use its sealed {move}!"
 
 msgid "wg.battle.imprison.refused.foe"
 msgstr "The opposing {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.snatch"
+msgstr "{pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.wild"
+msgstr "The wild {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.foe"
+msgstr "The opposing {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.magic_coat"
+msgstr "{pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.wild"
+msgstr "The wild {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.foe"
+msgstr "The opposing {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.snatched"
+msgstr "{pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild"
+msgstr "{pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe"
+msgstr "{pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.snatched.wild"
+msgstr "The wild {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild.wild"
+msgstr "The wild {pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.foe"
+msgstr "The opposing {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe.foe"
+msgstr "The opposing {pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.type_changed"
+msgstr "{pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.type_changed.wild"
+msgstr "The wild {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.type_changed.foe"
+msgstr "The opposing {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.reflect_type"
+msgstr "{pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_wild"
+msgstr "{pokemon}’s type became the same as the wild {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_foe"
+msgstr "{pokemon}’s type became the same as the opposing {target}’s type!"
+
+msgid "wg.battle.reflect_type.wild"
+msgstr "The wild {pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_wild.wild"
+msgstr "The wild {pokemon}’s type became the same as the wild {target}’s type!"
+
+msgid "wg.battle.reflect_type.foe"
+msgstr "The opposing {pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_foe.foe"
+msgstr "The opposing {pokemon}’s type became the same as the opposing {target}’s type!"

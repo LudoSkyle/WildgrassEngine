@@ -7,8 +7,9 @@ extends WgMoveProcedure
 const _ToxicSpikes := preload("res://addons/wildgrass/battle/effects/toxic_spikes.gd")
 
 
-func proceed(battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]) -> bool:
-	var side := 1 - user.side
+## Sent back (Magic Coat), it lands on its user's side (`thrower()`).
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+	var side := 1 - thrower(battle, user, move, targets).side
 	var spikes := _BattleStatuses.side_effect(battle, side, &"toxic_spikes") as _ToxicSpikes
 	if spikes != null and spikes.layers >= _ToxicSpikes.MOST:
 		battle.say("wg.battle.failed")

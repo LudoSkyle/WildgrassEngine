@@ -634,6 +634,6 @@ See SSC-068.
 
 See SSC-067.
 
-### SAV-061 In a Studio project, saving writes the game's file at once; cancel writes none
+### SAV-061 In a Studio project, saving asks first on the frame's bottom line; cancel writes none
 
 See SSC-070.
