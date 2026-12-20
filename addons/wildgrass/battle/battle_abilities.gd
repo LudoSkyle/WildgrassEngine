@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 
 ## The abilities that ignore those that can be ignored.
@@ -86,6 +87,7 @@ static func change_ability(battle: WgBattle, battler: WgBattler, ability: String
 	if effect != null:
 		effect.on_switch_event(battle, battler, battler)
 	_BattleField.tell_weather(battle)
+	_BattleIllusion.wore_off(battle, battler)
 
 
 ## The name of ability `id` in the words (the game's abilities); its id if

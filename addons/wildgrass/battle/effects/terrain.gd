@@ -50,6 +50,31 @@ func _init(terrain: StringName, terrain_turns: int, battle: WgBattle = null) -> 
 	current_battle = battle
 
 
+## `terrain` starts in place of the terrain on, for the `battle` config's
+## `terrain_turns` (`terrain_extender_turns` when `user` holds a Terrain
+## Extender), the one before ending first with its words, then its own
+## words (Electric Terrain, Electric Surge…). False, with nothing done, if
+## it is already on.
+static func start(battle: WgBattle, terrain: StringName, user: WgBattler) -> bool:
+	if not appliable(battle, terrain):
+		return false
+	var turns_on := (
+		battle.config.terrain_extender_turns
+		if user != null and user.active_item(battle) == &"terrain_extender"
+		else battle.config.terrain_turns
+	)
+	if battle.terrain != null:
+		_close(battle, battle.terrain)
+	battle.terrain = new(terrain, turns_on, battle)
+	battle.say(STARTED[terrain])
+	return true
+
+
+## True if `terrain` can start: a terrain, and not the one on.
+static func appliable(battle: WgBattle, terrain: StringName) -> bool:
+	return STARTED.has(terrain) and (battle.terrain == null or battle.terrain.name != terrain)
+
+
 func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
 	var battle := current_battle
 	if move.type == BOOSTED.get(name, &"") and _BattleField.on_terrain(battle, user):
@@ -122,8 +147,13 @@ func on_end_turn_event(battle: WgBattle) -> void:
 ## It ends now, its words said (another terrain replaces it, or its turns
 ## ran out).
 func end(battle: WgBattle) -> void:
-	if battle.terrain == self:
+	_close(battle, self)
+
+
+## `terrain` ends, with its words.
+static func _close(battle: WgBattle, terrain: WgBattleEffect) -> void:
+	if battle.terrain == terrain:
 		battle.terrain = null
-	kill()
-	if STARTED.has(name):
-		battle.say(STARTED[name] + ".ended")
+	terrain.kill()
+	if STARTED.has(terrain.name):
+		battle.say(STARTED[terrain.name] + ".ended")

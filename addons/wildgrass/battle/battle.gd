@@ -34,7 +34,10 @@ const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
+const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
+const _BattleDancer := preload("res://addons/wildgrass/battle/battle_dancer.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
+const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -260,8 +263,11 @@ func _send_first(side: int) -> Array[WgBattler]:
 	for position in places():
 		var next := _BattleTrainer.first_able(self, side, position)
 		if next != null:
-			_send_out(next, position)
+			# Placed before any is sent: each sees the others out (Illusion).
+			next.position = position
 			sent.append(next)
+	for next in sent:
+		_send_out(next, next.position)
 	return sent
 
 
@@ -646,7 +652,8 @@ func _act(action: Dictionary) -> void:
 
 
 ## The action's move, used: its "first" (Quick Claw) said, then the move
-## on its target, then the battle's script's `after_attack`.
+## on its target, then the battle's script's `after_attack`, then the
+## move danced again (Dancer).
 func _attack(action: Dictionary) -> void:
 	var battler: WgBattler = action["battler"]
 	var choice: WgBattleChoice = action["choice"]
@@ -665,6 +672,7 @@ func _attack(action: Dictionary) -> void:
 	_acting = null
 	battler.acted = true
 	scripted(&"after_attack", [battler, move])
+	_BattleDancer.follow(self, battler, move, choice)
 	_check_over()
 
 
@@ -696,7 +704,7 @@ func use_move(
 	if stopped != &"":
 		return
 	if slot >= 0 and slot < user.moves.size():
-		user.moves[slot].pp = maxi(user.moves[slot].pp - 1, 0)
+		user.moves[slot].pp = maxi(user.moves[slot].pp - _Presence.pp_cost(self, user), 0)
 	if used_line.is_empty():
 		procedure.say_used(self, user, move)
 	else:
@@ -766,12 +774,13 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	battler.last_battle_turn = turn
 	battler.came_out = turn
 	battler.planned_move = null
+	_BattleIllusion.take(self, battler)
 	if (
 		not _BattleTrainer.is_player_s(battler)
 		and procedures != null
 		and procedures.pokedex != null
 	):
-		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
+		procedures.pokedex.see(battler.shown_like().species, battler.shown_form())
 	var event := WgBattleEvent.of(&"send_out", battler)
 	event.values = {"position": position, "hp": battler.hp}
 	events.append(event)
@@ -956,6 +965,8 @@ func _finish(how: StringName) -> void:
 	_BattleTrainer.finish(self, how)
 	if how != &"lost":
 		_BattleItems.gather_honey(self)
+	if how == &"won":
+		_BattleItems.pick_up(self)
 	write_back_party()
 
 

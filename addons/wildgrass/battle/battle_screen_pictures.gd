@@ -77,6 +77,10 @@ static func show_form(
 	var slot := screen._shown.find(battler)
 	if slot >= 0:
 		screen._set_picture(slot, screen._textures[battler])
+		var bar := screen._bar(slot)
+		if bar != null and bar.battler == battler:
+			bar.look = screen._looks.get(battler, {})
+			bar.refresh()
 
 
 ## `battler`'s picture on `screen`: its form's, from behind on the
@@ -130,6 +134,6 @@ static func swap(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		screen._set_picture(slot, screen._textures.get(shown) if shown != null else null)
 		var bar := screen._bar(slot)
 		if bar != null and shown != null and shown.is_alive():
-			bar.show_battler(shown, hps[shown])
+			bar.show_battler(shown, hps[shown], screen._looks.get(shown, {}))
 		elif bar != null:
 			bar.shown = false
