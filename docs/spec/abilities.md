@@ -2200,36 +2200,54 @@ Tests: `tests/battle/status_faint_abilities_test.gd::test_healer_cures_an_ally_s
 ### ABL-157 Bad Dreams hurts each sleeping foe an eighth of its HP at the end of a turn
 
 Its holder standing: each foe asleep or with Comatose loses an eighth of
-its max HP (at least 1), unsaid, after its banner shown once. Magic Guard
-doesn't keep it off, as the reference's.
+its max HP (at least 1), unsaid, after its banner shown once. A foe with
+Magic Guard is left out; none left, no banner.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
 
 - **Given** a double with a sleeping foe and a Comatose one, **when** the
   turn ends, **then** one banner and each loses an eighth; its sleeping
   ally, nothing.
+- **Given** the sleeping foe with Magic Guard, **then** it loses nothing;
+  the Comatose one with it too, no banner.
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_bad_dreams_hurts_each_sleeping_foe_an_eighth_its_banner_once`
 
 ### ABL-158 Aftermath hurts a contact move's user a quarter of its HP as its holder faints
 
 The user standing loses a quarter of its max HP (at least 1), unsaid,
-after the holder's banner; not while one on the field has Damp. Magic
-Guard doesn't keep it off, as the reference's.
+after the holder's banner; not while one on the field has Damp, nor on
+a user with Magic Guard.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
 
 - **Given** Aftermath, **when** Scratch faints it, **then** its banner and
-  the user loses a quarter of its HP; Tackle, nothing.
+  the user loses a quarter of its HP; Tackle, or a user with Magic Guard,
+  nothing.
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_aftermath_hurts_a_contact_move_s_user_a_quarter_as_its_holder_faints`
 
 ### ABL-159 Innards Out hurts the user by the HP its holder had before the blow that fainted it
 
 The HP it had after the last move's blow it stood, else as it first came
-in, as the reference's; unsaid, after the holder's banner.
+in, as the reference's; unsaid, after the holder's banner. Nothing on a
+user with Magic Guard.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
 
 - **Given** Innards Out at 30 HP after a blow, **when** a blow faints it,
-  **then** its banner and the user loses 30 HP.
+  **then** its banner and the user loses 30 HP; a user with Magic Guard,
+  nothing.
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_innards_out_hurts_the_user_by_the_hp_its_holder_had_after_its_last_blow`,
-`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`,
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_leaves_a_user_with_magic_guard_unhurt`
 
 ### ABL-160 Beast Boost raises its highest stat as its move faints another
 
@@ -2245,16 +2263,23 @@ one, its banner first; nothing, unsaid, when it couldn't rise.
 Tests: `tests/battle/status_faint_abilities_test.gd::test_beast_boost_raises_its_highest_stat_as_its_move_faints_another`,
 `tests/battle/status_faint_abilities_test.gd::test_beast_boost_takes_the_attack_on_a_tie_and_nothing_once_the_battle_is_won`
 
-### ABL-161 Soul-Heart raises its Sp. Atk as another of its side faints
+### ABL-161 Soul-Heart raises its Sp. Atk as any other Pokémon faints
 
-Another of its holder's side fainted by a blow, not its own, the battle
-going on: its banner and "…'s Sp. Atk rose!"; nothing, unsaid, when it
-couldn't rise. A foe's faint, nothing, as the reference's.
+Another Pokémon fainting, of either side and for any reason (a blow,
+poison, recoil), the battle going on: its banner and "…'s Sp. Atk rose!";
+nothing, unsaid, when it couldn't rise or its holder is fainted.
 
-- **Given** a double with a Soul-Heart holder, **when** a foe's Tackle
-  faints its ally, **then** its banner and "…'s Sp. Atk rose!".
+Why: Better than the reference: it counts only its own side's faints by
+a blow, while the description says each time a Pokémon faints; Poképédia
+has another Pokémon fainting for any reason, an ally in a double too.
 
-Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_another_of_its_side_faints`
+- **Given** a double with a Soul-Heart holder, **when** its ally faints,
+  then a foe, **then** each time its banner and "…'s Sp. Atk rose!".
+- **Given** its Tackle faints a wild foe with another to come, **then**
+  its Sp. Atk +1; the last foe fainting, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_any_other_pokemon_faints`,
+`tests/battle/status_faint_abilities_test.gd::test_soul_heart_answers_a_foe_fainting_in_battle`
 
 ## Answers to a blow: Berserk, Justified, Color Change, Stench, Mummy
 

@@ -193,6 +193,14 @@ func test_bad_dreams_hurts_each_sleeping_foe_an_eighth_its_banner_once() -> void
 	assert_int(sleeper.hp).is_equal(sleeper.max_hp - sleeper.max_hp / 8)
 	assert_int(comatose.hp).is_equal(comatose.max_hp - comatose.max_hp / 8)
 	assert_int(ally.hp).is_equal(ally.max_hp)
+	# Magic Guard keeps it off; with no other sleeper, no banner.
+	sleeper.hp = sleeper.max_hp
+	sleeper.ability = &"magic_guard"
+	assert_array(_told_by(battle, hook)).is_equal(["ability bad_dreams"])
+	assert_int(sleeper.hp).is_equal(sleeper.max_hp)
+	comatose.ability = &"magic_guard"
+	assert_array(_told_by(battle, hook)).is_empty()
+	comatose.ability = &"comatose"
 	dreams.hp = 0
 	assert_array(_told_by(battle, hook)).is_empty()
 
@@ -217,6 +225,9 @@ func test_aftermath_hurts_a_contact_move_s_user_a_quarter_as_its_holder_faints()
 	assert_int(own.hp).is_equal(own.max_hp - own.max_hp / 4)
 	own.ability = &"damp"
 	assert_array(_told_by(battle, hook)).is_empty()
+	own.ability = &"magic_guard"
+	assert_array(_told_by(battle, hook)).is_empty()
+	assert_int(own.hp).is_equal(own.max_hp - own.max_hp / 4)
 	own.ability = &""
 	own.hp = 0
 	assert_array(_told_by(battle, hook)).is_empty()
@@ -246,6 +257,18 @@ func test_innards_out_hurts_the_user_by_the_hp_its_holder_had_after_its_last_blo
 		innards.on_post_damage_death.bind(battle, own, 12, foe, tackle),
 	]:
 		assert_array(_told_by(battle, other)).is_empty()
+
+
+func test_innards_out_leaves_a_user_with_magic_guard_unhurt() -> void:
+	var battle := _battle([_mon(&"magic_guard")], [_mon(&"innards_out"), _mon()])
+	var own: WgBattler = battle.sides[0][0]
+	var foe: WgBattler = battle.sides[1][0]
+	foe.hp = 0
+	var hook := _ability(battle, foe).on_post_damage_death.bind(
+		battle, foe, 7, own, battle.moves.find(&"tackle")
+	)
+	assert_array(_told_by(battle, hook)).is_empty()
+	assert_int(own.hp).is_equal(own.max_hp)
 
 
 func test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow() -> void:
@@ -301,26 +324,38 @@ func test_beast_boost_takes_the_attack_on_a_tie_and_nothing_once_the_battle_is_w
 	assert_array(_told_by(battle, hook)).is_empty()
 
 
-func test_soul_heart_raises_its_sp_atk_as_another_of_its_side_faints() -> void:
-	var battle := _double([_mon(&"soul_heart"), _mon(), _mon()], [_mon(), _mon()])
+func test_soul_heart_raises_its_sp_atk_as_any_other_pokemon_faints() -> void:
+	var battle := _double([_mon(&"soul_heart"), _mon(), _mon()], [_mon(), _mon(), _mon()])
 	var heart: WgBattler = battle.sides[0][0]
 	var ally: WgBattler = battle.sides[0][1]
 	var foe: WgBattler = battle.sides[1][0]
 	var soul := _ability(battle, heart)
-	var tackle := battle.moves.find(&"tackle")
-	assert_bool(soul.reaches_allies()).is_true()
-	ally.hp = 0
-	var hook := soul.on_post_damage_death.bind(battle, ally, 1, foe, tackle)
-	assert_array(_told_by(battle, hook)).is_equal(
-		["ability soul_heart", "wg.battle.stat.special_attack.rose"]
-	)
-	assert_int(heart.stages[&"special_attack"]).is_equal(1)
-	foe.hp = 0
-	for other: Callable in [
-		soul.on_post_damage_death.bind(battle, foe, 1, heart, tackle),
-		soul.on_post_damage_death.bind(battle, heart, 1, foe, tackle),
-		soul.on_post_damage_death.bind(battle, ally, 1, ally, tackle),
-	]:
-		assert_array(_told_by(battle, other)).is_empty()
+	var rose := ["ability soul_heart", "wg.battle.stat.special_attack.rose"]
+	assert_array(_told_by(battle, soul.on_battler_fainted.bind(battle, ally))).is_equal(rose)
+	assert_array(_told_by(battle, soul.on_battler_fainted.bind(battle, foe))).is_equal(rose)
+	assert_int(heart.stages[&"special_attack"]).is_equal(2)
+	assert_array(_told_by(battle, soul.on_battler_fainted.bind(battle, heart))).is_empty()
 	heart.stages[&"special_attack"] = 6
-	assert_array(_told_by(battle, hook)).is_empty()
+	assert_array(_told_by(battle, soul.on_battler_fainted.bind(battle, foe))).is_empty()
+	heart.stages[&"special_attack"] = 0
+	heart.hp = 0
+	assert_array(_told_by(battle, soul.on_battler_fainted.bind(battle, foe))).is_empty()
+	heart.hp = heart.max_hp
+	for battler: WgBattler in battle.sides[1]:
+		battler.hp = 0
+	assert_array(_told_by(battle, soul.on_battler_fainted.bind(battle, foe))).is_empty()
+
+
+func test_soul_heart_answers_a_foe_fainting_in_battle() -> void:
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"scratch"], 50, {"ability": &"soul_heart"})],
+		[_world.make(&"plainmon", [&"splash"], 2), _mon()],
+		1,
+		&"wild"
+	)
+	battle.start()
+	var heart: WgBattler = battle.sides[0][0]
+	battle.sides[1][0].hp = 1
+	battle.choose(WgBattleChoice.use(0))
+	battle.play_turn()
+	assert_int(heart.stages.get(&"special_attack", 0)).is_equal(1)

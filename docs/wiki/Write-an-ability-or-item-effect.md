@@ -119,7 +119,7 @@ An ability that acts for its holder's allies too (an aura, Sweet Veil) overrides
 | `blow_prevention(battle, target, amount, user, move)` | the blow is about to be dealt (Disguise) | `true` keeps it off: no HP, no words, nothing after it |
 | `on_post_damage(battle, target, lost, launcher, move)` | after a blow, target standing (Rocky Helmet) | |
 | `on_post_damage_death(battle, target, lost, launcher, move)` | after a blow that made it faint (Moxie) | |
-| `on_battler_fainted(battle, fainted)` | a Pokémon is fainting, its effects still on it; asked of every battler's own effects on the field (Sky Drop), then, after its fainting words, of its ability (a primal weather ending) | |
+| `on_battler_fainted(battle, fainted)` | a Pokémon is fainting, its effects still on it; asked of the other abilities on the field, its allies' then its foes' (Receiver, Soul-Heart), then of every battler's own effects on the field (Sky Drop), then, after its fainting words, of its ability (a primal weather ending) | |
 | `on_post_hurt(battle, target, lost)` | after damage that is no move's blow (the weather, a status, recoil, Spikes), target standing (Emergency Exit) | |
 | `on_post_substitute_damage(battle, target, taken, launcher, move)` | the launcher's effects only, after its blow a doll took (Life Orb); nothing else after a blow is asked | |
 | `on_pre_drain(battle, user, target, move)` | a drain (Big Root) | a factor |
