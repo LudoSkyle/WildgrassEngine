@@ -145,6 +145,7 @@ A Studio project draws many of these screens as Studio does, through ready-made 
 | `_repeats(key)` | false keeps a held key (`up`, `left`…) from repeating on this screen |
 | `_repeat_pace(key)` | seconds a held key waits before going again (x), then between two (y); zero: the config's `repeat_delay` and `repeat_interval` |
 | `take_quietly()` | called in `_on_input`: the key taken plays no sound |
+| `_takes_pointer_keys()` | true: the right button reaches `_on_input` as the `dialogue` config's cancel, the wheel as its up and down, before any button or list under the pointer (see [Mouse](Change-the-controls#mouse)) |
 | `close()`, `is_closed()`, signal `closed` | closes it; `closed` is emitted once |
 | `crossfade` | seconds the screen takes to show over the picture before it, and to go (0: at once) |
 | `crossfade_back` | seconds a screen opened over this one takes to fade back to it; below 0: its own `crossfade` |

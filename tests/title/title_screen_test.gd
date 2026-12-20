@@ -293,3 +293,69 @@ func test_a_scene_without_a_list_leaves_no_button_without_a_parent() -> void:
 	screen.refresh()
 	assert_array(screen._buttons).is_empty()
 	assert_that(screen.selected()).is_equal(&"play")
+
+
+func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_back() -> void:
+	_settings({"controls_delay": 0.5})
+	_waiting_choice(&"credits")
+	var screen := _open()
+	var actions := _world.dialogue.config().actions
+	# Not before the choices show, nor before they take keys.
+	screen.point_at(2)
+	_press("ui_accept")
+	_press("ui_accept")
+	screen.point_at(2)
+	assert_str(screen.selected()).is_equal("credits")
+	screen.advance(0.5)
+	# Over a choice's button: the cursor there; a still pointer chooses none.
+	var buttons := screen.get_node("Choices/Margin/List").get_children()
+	assert_int((buttons[2] as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	var still := InputEventMouseMotion.new()
+	(buttons[3] as Control).gui_input.emit(still)
+	assert_str(screen.selected()).is_equal("credits")
+	var moved := InputEventMouseMotion.new()
+	moved.relative = Vector2(2, 0)
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	(buttons[3] as Control).gui_input.emit(moved)
+	assert_array(_labels(screen)).is_equal(["credits", "Play", "Options", "[Quit]"])
+	# Over the choice chosen already, or past the last, nothing.
+	(buttons[3] as Control).gui_input.emit(moved)
+	screen.point_at(4)
+	screen.click_on(4)
+	assert_array(sounds.played).is_equal([&"cursor"])
+	assert_array(_ran).is_empty()
+	# The wheel: up and down.
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	assert_bool(_world.screens.handle_pointer_key(wheel, actions)).is_true()
+	assert_str(screen.selected()).is_equal("options")
+	# A click runs the choice under it; nothing points while it runs.
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	(buttons[0] as Control).gui_input.emit(click)
+	assert_array(_ran).is_equal(["credits"])
+	screen.point_at(3)
+	screen.click_on(3)
+	assert_str(screen.selected()).is_equal("credits")
+	choice_done.emit(false)
+	# The right button: back to the prompt.
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	assert_bool(_world.screens.handle_pointer_key(right, actions)).is_true()
+	assert_int(screen.stage).is_equal(WgTitleScreen.Stage.PROMPT)
+	screen.point_at(1)
+	assert_str(screen.selected()).is_equal("credits")
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
