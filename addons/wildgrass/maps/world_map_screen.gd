@@ -3,7 +3,9 @@
 ## (from a Pokédex entry, argument `species`, with the `form` and
 ## `female` shown) shows the world map the
 ## species lives on best and its cells; "Unknown Zone" with none there.
-## Mode `view` (the town map) marks every roaming Pokémon spotted and shows
+## Mode `fly` (Fly, feature 42) shows the cells of the zones visited
+## with a fly point; confirm on one closes with that zone as `flown_to`,
+## elsewhere nothing. Mode `view` (the town map) marks every roaming Pokémon spotted and shows
 ## each one's zone, its icon on one of the zone's cells drawn at random, and
 ## a script's markers; on the player's world map, or on argument
 ## `world_map` when there is one by that id.
@@ -18,6 +20,7 @@ extends WgScreen
 
 const HABITAT := &"habitat"
 const VIEW := &"view"
+const FLY := &"fly"
 ## The player's cell when the world map shown is not the player's.
 const NO_CELL := Vector2i(-1, -1)
 
@@ -31,6 +34,8 @@ const NO_CELL := Vector2i(-1, -1)
 @export var zoomed_out := 0.5
 ## The colour of the cells shown: the species' or the roamers'.
 @export var cells_color := Color(1, 0, 0, 0.6)
+## The colour of the cells Fly may go to.
+@export var fly_color := Color(1, 0, 1, 0.6)
 ## The folder of a script's markers' pictures (`<icon>.png`), in the game's
 ## pictures.
 @export var markers_folder := "interface/worldmap/icons/"
@@ -80,6 +85,8 @@ var roamers: Array[Dictionary] = []
 ## Draws the roamers' cells: seeded by a test.
 var rng := RandomNumberGenerator.new()
 var zones: WgZonesService
+## In `fly`, the zone chosen to fly to; null if none.
+var flown_to: WgZone = null
 
 
 func _on_open(args: Dictionary) -> void:
@@ -92,7 +99,7 @@ func _on_open(args: Dictionary) -> void:
 		zones == null
 		or services.dialogue == null
 		or services.texts == null
-		or mode not in [HABITAT, VIEW]
+		or mode not in [HABITAT, VIEW, FLY]
 		or mode == HABITAT and species.is_empty()
 	):
 		push_error("world map screen: no zones, dialogue or texts, or a wrong mode or species")
@@ -102,7 +109,7 @@ func _on_open(args: Dictionary) -> void:
 	if mode == HABITAT:
 		id = zones.best_world_map(species)
 	else:
-		if services.encounters != null:
+		if services.encounters != null and mode == VIEW:
 			services.encounters.roaming.spot()
 		var shown := zones.player_world_map()
 		id = shown.id if shown != null else &""
@@ -119,6 +126,8 @@ func _on_input(event: InputEvent) -> bool:
 		close()
 	elif dialogue.is_action(event, "confirm"):
 		_quiet_in_view()
+		if mode == FLY:
+			fly_here()
 	elif _pressed(event, zoom_action):
 		take_quietly()
 		toggle_zoom()
@@ -144,6 +153,8 @@ func show_map(id: StringName) -> void:
 	roamers.clear()
 	if world_map != null and mode == HABITAT:
 		cells = zones.habitat(species, id)
+	elif world_map != null and mode == FLY:
+		cells = zones.fly_cells(id)
 	elif world_map != null and services.encounters != null:
 		for roamer in services.encounters.roaming.all():
 			var found := zones.roamer_cells(roamer, id)
@@ -155,6 +166,16 @@ func show_map(id: StringName) -> void:
 			roamers.append({"roamer": roamer, "cell": found[rng.randi_range(0, found.size() - 1)]})
 	_draw_map()
 	_draw_cursor()
+
+
+## In `fly`: a zone Fly may go to under the cursor is `flown_to`, and the
+## screen closes; elsewhere, nothing.
+func fly_here() -> void:
+	var zone_id := world_map.zone_at(cursor) if world_map != null else &""
+	if not zones.can_fly_to(zone_id):
+		return
+	flown_to = zones.find(zone_id)
+	close()
 
 
 ## Moves the cursor by `step`, within `cursor_limit()`.
@@ -219,7 +240,7 @@ func _draw_map() -> void:
 	var cells_node := _emptied(cells_layer)
 	for cell in cells if cells_node != null else []:
 		var square := ColorRect.new()
-		square.color = cells_color
+		square.color = fly_color if mode == FLY else cells_color
 		square.position = Vector2(cell * cell_size)
 		square.size = Vector2.ONE * cell_size
 		square.mouse_filter = Control.MOUSE_FILTER_IGNORE

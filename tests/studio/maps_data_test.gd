@@ -137,7 +137,9 @@ func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_
 			"numbers": {"1": "map001", "2": "map002", "5": "harbour"},
 			"fly_flag": "switch_20",
 			"dig_flag": "switch_21",
-			"way_back_values": ["variable_23", "variable_24", "variable_25"]
+			"way_back_values": ["variable_23", "variable_24", "variable_25"],
+			"fly_event": 15.0,
+			"fly_values": ["variable_26", "variable_27", "variable_28"]
 		}
 	)
 
@@ -226,6 +228,17 @@ func test_the_particles_set_and_the_reflections_go_into_their_configs_other_fiel
 	(
 		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/reflections.json")))
 		. is_equal({"tint": "#102030", "style": "under_tiles", "off_condition": "switch_51"})
+	)
+
+
+# An imported game's Flash grows the player's light while switch 55 holds.
+func test_flash_s_switch_goes_into_the_lights_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/lights.json", {"flash_scale": 3.0})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_lights(configs)).is_equal(configs + "/lights.json")
+	(
+		assert_dict(JSON.parse_string(FileAccess.get_file_as_string(configs + "/lights.json")))
+		. is_equal({"flash_scale": 3.0, "flash_flag": "switch_55"})
 	)
 
 

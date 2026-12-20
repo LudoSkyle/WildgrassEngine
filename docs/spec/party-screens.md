@@ -139,6 +139,115 @@ The Pokémon's index goes into the party's chosen value first.
 Tests: `tests/party/party_screen_test.gd::test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon`,
 `tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`
 
+### PTY-068 A move of a use of the engine's own is offered whatever its common event, the use winning
+
+The party config's `field_moves` names each move's built-in use
+(`share_hp` for Milk Drink and Soft-Boiled, `sweet_scent`, `defog`); a
+game's `WgFieldMoves.add()` wins over it; a name the engine does not know
+is logged and left out.
+
+- **Given** Pichu knowing Tackle, Milk Drink (common event 15), Sweet
+  Scent and Defog (no common event), **when** confirmed, **then** Milk
+  Drink, Sweet Scent, Defog, Give.
+- **Given** a game's use for Cut, **when** Cut is chosen, **then** the
+  screen closes with no common event and the game's use is run; taken
+  back, Cut has none.
+
+Tests: `tests/party/field_moves_test.gd::test_a_move_of_the_engine_s_own_use_is_offered_whatever_its_common_event`,
+`tests/party/field_moves_test.gd::test_a_game_s_use_wins_and_a_use_the_config_does_not_know_is_left_out`
+
+Why: the reference's moves of its own process (Fly, Milk Drink,
+Soft-Boiled, Sweet Scent, Surf) never run their Studio common event, which
+for some names another move's (Milk Drink's 15 is Fly's): the use is read
+first, as the reference reads it.
+
+### PTY-069 Milk Drink and Soft-Boiled give a fifth of the user's HP to another one hurt
+
+"Choose a Pokémon." is asked on the screen; the user loses what it gives.
+On itself, on one fainted or whose HP is full: "It won't have any effect.";
+cancelled, nothing. A user that would give its last HP is refused before
+any choice.
+
+- **Given** Pichu and Eevee at 1 HP, **when** Pichu's Milk Drink is used on
+  Eevee, **then** Eevee gains a fifth of Pichu's HP and Pichu loses it.
+- **Given** Pichu at a fifth of its HP, **when** Milk Drink is chosen,
+  **then** "It won't have any effect.", nothing asked.
+
+Tests: `tests/party/field_moves_test.gd::test_milk_drink_gives_a_fifth_of_the_user_s_hp_to_another_one_hurt`,
+`tests/party/field_moves_test.gd::test_milk_drink_is_refused_to_one_that_would_give_its_last_hp`
+
+Why: the reference lets a user at its last HP give them and faint, its HP
+below zero; the main games keep it above a fifth.
+
+### PTY-070 Sweet Scent brings out a wild Pokémon of the ground the player stands on
+
+The screen and the menu close first. Under any weather, "The sweet scent
+faded for some reason..."; on ground no table fits, "There doesn't seem to
+be anything here...". A roaming Pokémon there comes out first.
+
+- **Given** the player on grass with an Eevee table, **when** Sweet Scent
+  is used, **then** a wild Eevee is met; on bare ground, the first line;
+  under fog on the grass, the second.
+
+Tests: `tests/party/field_moves_test.gd::test_sweet_scent_closes_the_screen_and_brings_out_a_pokemon_of_the_ground`
+
+### PTY-071 Defog blows the fog away until the player leaves the map
+
+Offered always; refused ("It won't have any effect.") unless the weather
+shown is one of `defog_weathers` (fog). Used, the screen and the menu
+close, the field move bar shows, "{pokemon} used Defog!", then the
+weather shows none.
+
+- **Given** no weather, **when** Defog is chosen, **then** "It won't have
+  any effect." and the screen stays.
+- **Given** fog, **when** Defog is used, **then** "Pichu used Defog!" and
+  no weather shows.
+
+Tests: `tests/party/field_moves_test.gd::test_defog_without_fog_has_no_effect_and_the_screen_stays`,
+`tests/party/field_moves_test.gd::test_defog_says_it_is_used_and_clears_the_fog`
+
+Why: the reference has no Defog on the map (Studio's common event 32 is
+empty); this is the main games' (Diamond, Pearl, Platinum).
+
+### PTY-072 Fly opens the fly world map out of doors and flies to the zone chosen, facing down
+
+Fly's use (`fly`) is refused ("It won't have any effect.") unless the
+`map` config's `fly_flag` is on, where it names one (MAP-059: the maps set
+it as a map shows, a script may change it); with none, unless the map
+shown is outside and may be warped out of (`warp_out`). Used, the screen
+and the menu close and the world map opens in mode `fly` (MVE-134); a
+zone chosen, the ride is made ready (`WgRideService.take_off()`: surfing
+ends, back on the bike ridden before it or on foot; `held` let go; the
+player on level 0; a bike ridden stays), then the field move bar shows and
+the player lands on its fly point facing down, or the `fly_event` takes
+the flight (MAP-063); cancelled, the player stays.
+
+- **Given** the player in a cave, **then** Fly is refused; in the town,
+  allowed; in the town with no warp out, refused.
+- **Given** a `fly_flag` named, **then** Fly follows it: on in the town,
+  off once a script clears it; off in the cave, on once a script sets it.
+- **Given** the route visited, **when** Fly is used and the route chosen,
+  **then** the player stands on its point (1, 1) facing down.
+- **Given** the player surfing, held, on level 1, the bike ridden before,
+  **when** it flies, **then** it is on the bike, not held, on level 0;
+  surfing on foot, it lands on foot; on the Acro Bike, it stays on it;
+  by a `fly_event`, the ride is ready before the event runs.
+- **Given** the fly map cancelled, **then** the player stays.
+- **Given** Fly chosen on the party screen with a `fly_event` 15, **when**
+  the screens are shut, the call runs and the route is chosen, **then**
+  common event 15 runs with the route's number and point in the values.
+
+Tests: `tests/maps/fly_test.gd::test_fly_is_refused_where_one_may_not_fly_out`,
+`tests/maps/fly_test.gd::test_the_fly_flag_named_says_where_one_may_fly_a_script_changing_it`,
+`tests/maps/fly_test.gd::test_fly_opens_the_map_and_flies_to_the_zone_chosen_facing_down`,
+`tests/maps/fly_test.gd::test_flying_ends_the_surf_lets_the_hold_go_and_lands_keeping_the_bike`,
+`tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`,
+`tests/maps/fly_test.gd::test_fly_chosen_on_the_party_screen_runs_the_fly_event_once_the_screens_are_shut`
+
+Why: the reference reads Fly's own process before its map use; Studio's
+map use 22 is the Old Rod's event, never run. The reference's process
+checks its fly switch, and resets the ride before the flight.
+
 ### PTY-012 Move swaps two Pokémon; on itself, nothing; cancel lets go
 
 "Move to where?" once one is picked; the `move` key starts at "Move which

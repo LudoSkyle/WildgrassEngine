@@ -58,7 +58,7 @@ it, and no second way is added.**
 | Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
 | Changing form | banner, `change_form()`, its `form` event and words; `schooling.gd` made the base of the forms by HP | 8 | 9, 40 |
 | A terrain's start | in `effects/terrain.gd`, as the weather's `start()`, shared with `procedures/terrain.gd` | 34 | — |
-| Reflecting a move | a target/user remap in `use_move()` before the procedure | 20 | 38 |
+| Reflecting a move | in the procedure's chain, once accuracy, immunity and Protect are tested: the targets whose effects send it back (`on_move_reflection`, `reflectors()`) have it played by them on its user; Snatch's thief swapped in as its user in `use_move()` (`snatcher()`), its target marked `snatched` | 20 | 38 |
 
 ## Slips fixed
 
@@ -597,6 +597,20 @@ Visible choices:
   main games.
 - Snatch steals an ally's move too in the reference.
 
+Batch 20 is built (MOV-284, MOV-285). A move flagged `reflectable`
+reaching a target whose effects send it back (`on_move_reflection`,
+Magic Coat's) is played by that target on its user, as the main games (the reference
+has the user play it on itself), once accuracy, immunity and Protect are
+tested, as the reference: a miss stays a miss, and a move sent back is
+not sent again. Spikes and the other hazards sent back land on their
+user's side, as the reference, their layers counted there (`thrower()`).
+A `snatchable` move is played by the fastest other Pokémon waiting to
+steal it, its user's PP spent and its history kept, the user marked
+`snatched` for the turn. The rest keeps the reference: the wikis are
+silent on the words, on Mold Breaker and on allies. Thunder Wave on a
+Ground holder of Magic Coat is sent back, as the reference tests Ground
+at the status, after the reflection.
+
 ### Batch 21: Camouflage, Soak, Conversion, Conversion 2, Reflect Type
 
 Types set outright, the added type cleared, 19:899 "{pokemon} transformed
@@ -777,6 +791,14 @@ Visible choices:
 - The reference boosts a move that kept its type (Weather Ball, Hidden
   Power, Judgment).
 
+Batch 33 is built (ABL-090 to ABL-092), as the reference throughout:
+Poképédia gives a lower factor from the seventh generation (and × 1.2 to
+Normalize), but Bulbapedia and the fandom are unreachable, so no
+departure. The abilities are
+`abilities/type_changing.gd` (`on_move_type_change`, and the boost read on
+the move's data type); a Normalize holder's Thunder Wave skips the Ground
+check of `battle_statuses.gd`, as the reference's.
+
 ### Batch 34: Electric Surge, Grassy Surge, Misty Surge, Psychic Surge, Slush Rush, Surge Surfer, Quick Feet
 
 A terrain on coming in (a terrain's start comes with this batch), and
@@ -817,6 +839,15 @@ Visible choices:
   reference.
 - Unaware: the attacker's raised Attack counts on a critical hit in the
   reference.
+
+Batch 37 is built (ABL-102 to ABL-112), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+neither visible choice departs. Tangled Feet, Serene Grace and Super Luck
+are `abilities/odds.gd`; Simple and Wonder Guard have their own scripts.
+No Guard and Unaware are read by id in `battle_formulas.gd` (the chance of
+hit, the damage's stages), Scrappy in its `type_factors()` (which now
+takes the move's user), Rock Head in `battle_health.gd`'s recoil, Light
+Metal in `weight()` of `battler.gd`.
 
 ### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
 

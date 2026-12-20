@@ -227,6 +227,8 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `encore` | its target can use only its last move for `encore_turns` turns; its move left this turn becomes it (`encore_excluded`) |
 | `torment` | its target can't use the same move twice in a row till it leaves |
 | `imprison` | its user's foes can't use a move it knows till it leaves |
+| `snatch` | for the turn, its user steals and plays the next `snatchable` move another uses |
+| `magic_coat` | for the turn, its user sends back the `reflectable` status moves reaching it |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

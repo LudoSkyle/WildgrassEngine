@@ -870,6 +870,130 @@ As the reference: Thief takes it, as any held item.
 
 Tests: `tests/battle/klutz_test.gd::test_it_still_holds_it_thief_takes_it`
 
+## One hook each
+
+### ABL-102 Tangled Feet halves the chance of a move reaching its confused holder
+
+As the reference, unless the move's user breaks the mold.
+
+- **Given** a confused foe of Tangled Feet, **when** Thunder Wave's chance
+  is counted, **then** half; not confused, the holder's own move, or from
+  a Mold Breaker, as before.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_tangled_feet_halves_a_move_s_chance_on_its_confused_holder`
+
+### ABL-103 No Guard, its user's or its target's, makes a move unable to miss
+
+As the reference: the accuracy only; a target out of reach (Dig, Fly)
+is still out of reach.
+
+- **Given** No Guard on either side, **when** Thunder Wave's chance is
+  counted, even at +6 evasion, **then** it cannot miss; with none, 90.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_no_guard_its_user_s_or_its_target_s_a_move_cannot_miss`
+
+Why: as the reference's; the main games let No Guard reach a Pokémon out
+of reach, with no two wikis to settle it.
+
+### ABL-104 Unaware leaves the other's accuracy and evasion stages out
+
+Its own stages still count; a mold breaker's count.
+
+- **Given** an Unaware Pokémon, **when** its move is aimed at a foe at +2
+  evasion, **then** 90; the foe's at +2 accuracy aimed at it, 90; its own
+  +1 accuracy, 120; its own +1 evasion, 67.5; the foe of Mold Breaker's
+  +2 accuracy, 150.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_unaware_leaves_the_other_s_accuracy_and_evasion_stages_out`
+
+### ABL-105 Unaware leaves the other's attacking or defending stat's stages out, but on a critical hit
+
+As the reference: its holder hit, the attacking stat's stages do not
+count (Foul Play's too); its holder hitting, the defending stat's. On a
+critical hit the reference's own rule stands: the attacker's raised stat
+counts.
+
+- **Given** a foe of Unaware, **when** a Slash at +2 or -2 Attack hits,
+  **then** the damage at 0; from a Mold Breaker, more.
+- **Given** an Unaware Pokémon, **when** its Slash hits a foe at +2 or -2
+  Defense, **then** the damage at 0.
+- **Given** a foe of Unaware, **when** a Slash at +2 Attack is a critical
+  hit, **then** more than at 0.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_unaware_hit_the_attacker_s_attack_stages_do_not_count`,
+`tests/battle/hook_abilities_test.gd::test_unaware_hitting_the_target_s_defense_stages_do_not_count`,
+`tests/battle/hook_abilities_test.gd::test_unaware_on_a_critical_hit_the_raised_attack_counts`
+
+Why: as the reference's; the main games leave the raised Attack out on a
+critical hit too, with no two wikis to settle it.
+
+### ABL-106 Serene Grace doubles the chance of its holder's moves' added effects
+
+- **Given** a Serene Grace holder, **when** its move's added effect's
+  chance is counted, **then** × 2; another ability, × 1.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_serene_grace_doubles_its_moves_added_effects_chance`
+
+### ABL-107 Super Luck raises its holder's moves' critical stage by one
+
+- **Given** a Super Luck holder, **when** its Tackle's critical stage is
+  counted, **then** + 1; the foe's, or another ability's, + 0.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_super_luck_raises_its_moves_critical_stage_by_one`,
+`tests/battle/hook_abilities_test.gd::test_serene_grace_doubles_its_moves_added_effects_chance`
+
+### ABL-108 Simple doubles every change of its holder's stages, its banner shown
+
+As the reference: its own moves', and one from no one; unless the
+launcher breaks the mold.
+
+- **Given** a Simple Pokémon, **when** a foe lowers its Attack by 1,
+  **then** its banner, and -2; its own +2 Speed, +4 (to the bound); +1
+  Defense from no one, +2; a Mold Breaker's -1, -1. Another's stages,
+  unchanged.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_simple_doubles_every_change_of_its_stages_with_its_banner`
+
+### ABL-109 Rock Head takes no recoil, Struggle's apart
+
+- **Given** a Rock Head user, **when** Double-Edge hits, **then** no
+  recoil and no words; without it, recoil.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_rock_head_takes_no_recoil`
+
+### ABL-110 Light Metal halves its holder's weight, but for a mold breaker
+
+- **Given** a Light Metal holder of 50 kg, **when** its weight is read,
+  **then** 25 kg; for a mold breaker's move, 50 kg.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_light_metal_halves_its_weight_but_for_a_mold_breaker`
+
+### ABL-111 Scrappy's Normal and Fighting moves hit a Ghost type as a neutral one
+
+- **Given** a Scrappy user, **when** Normal or Fighting hits a Ghost and
+  Rock type, **then** its Ghost type × 1, its other type as the types
+  say; another user, × 0; a Ghost move, as the types say.
+- **Given** a Scrappy user, **when** Tackle hits a Ghost type, **then**
+  damage; without Scrappy, none.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_scrappy_s_normal_and_fighting_moves_hit_a_ghost`,
+`tests/battle/hook_abilities_test.gd::test_a_scrappy_holder_s_damage_counts_a_ghost_as_neutral`,
+`tests/battle/hook_abilities_test.gd::test_a_scrappy_tackle_hurts_a_ghost`
+
+### ABL-112 Wonder Guard keeps off a damaging move that is not super effective, its banner shown
+
+As the reference: status moves and Struggle go through, and a mold
+breaker's move.
+
+- **Given** a Grass foe of Wonder Guard, **when** Tackle is aimed at it,
+  **then** its banner and no damage; Water Gun kept off; Flame Wheel,
+  Thunder Wave, Struggle or a Mold Breaker's Tackle go through.
+- **Given** a Grass foe of Wonder Guard, **when** Flame Wheel hits,
+  **then** no banner and damage.
+
+Tests: `tests/battle/hook_abilities_test.gd::test_wonder_guard_keeps_off_a_damaging_move_not_super_effective`,
+`tests/battle/hook_abilities_test.gd::test_a_super_effective_move_goes_past_wonder_guard`
+
 ## Infiltrator
 
 ### ABL-070 Infiltrator goes past a doll with any of its holder's moves
@@ -952,6 +1076,71 @@ Tests: `tests/battle/unnerve_test.gd::test_as_one_says_it_has_two_abilities_not_
 `tests/battle/unnerve_test.gd::test_as_one_raises_its_form_s_stat_making_a_foe_faint`,
 `tests/battle/unnerve_test.gd::test_leaving_says_nothing`
 
+
+## Type-changing abilities
+
+### ABL-090 Aerilate, Galvanize, Pixilate and Refrigerate turn their holder's Normal moves into their type
+
+As the reference: Flying, Electric, Fairy and Ice, on the type the move
+is played with (`on_move_type_change`); its other moves, and the foe's,
+are left alone. Weather Ball is not turned (Normal under no weather,
+the weather's type else), nor a move whose procedure keeps its type
+(Hidden Power).
+
+- **Given** a holder of each, **when** it uses Tackle or Quick Attack,
+  **then** they are played with its type; Water Gun stays Water.
+- **Given** a Galvanize holder, **when** its Tackle is aimed at a Ground
+  type, **then** no damage.
+- **Given** Aerilate, **when** Weather Ball is used, **then** Normal; in
+  the rain with Refrigerate, Water. Hidden Power keeps its type.
+
+Tests: `tests/battle/type_changing_test.gd::test_each_turns_its_holder_s_normal_moves_into_its_type`,
+`tests/battle/type_changing_test.gd::test_a_galvanized_tackle_hits_as_electric`,
+`tests/battle/type_changing_test.gd::test_neither_turns_weather_ball`,
+`tests/battle/type_changing_test.gd::test_a_type_kept_by_its_procedure_is_not_turned`,
+`tests/battle/type_changing_test.gd::test_the_foe_s_moves_are_left_alone`
+
+### ABL-091 Aerilate, Galvanize, Pixilate and Refrigerate strengthen a move Normal by its data at × 1.3
+
+As the reference: the move's type by its data, so Weather Ball and Hidden
+Power are strengthened too, whatever type they are played with; the
+foe's moves are not.
+
+- **Given** a Galvanize holder, **when** its Tackle hits, **then** 1.3
+  times the damage of a like Electric move.
+- **Given** a Pixilate holder, **when** the power of Tackle, Weather Ball,
+  Hidden Power or a Tackle played as Fairy is counted, **then** × 1.3;
+  Water Gun, or the foe's Tackle, × 1.
+
+Tests: `tests/battle/type_changing_test.gd::test_a_galvanized_tackle_hits_harder_by_3_tenths_than_a_like_electric_move`,
+`tests/battle/type_changing_test.gd::test_the_boost_reads_the_move_s_data_type_and_its_holder_only`
+
+Why: the reference's factor, × 1.3; Poképédia says it is lower from the
+seventh generation, with the other wikis unreachable to confirm a
+departure.
+
+### ABL-092 Normalize turns all its holder's moves Normal, with no boost
+
+As the reference: every move but Weather Ball and a type kept by its
+procedure is played Normal, its power left alone. A Normalized Thunder
+Wave paralyses a Ground type.
+
+- **Given** a Normalize holder, **when** it uses Water Gun or Thunder
+  Shock, **then** they are played Normal; aimed at a Ghost type, no
+  damage.
+- **Given** a Normalize holder, **when** its Thunder Wave is aimed at a
+  Ground type, **then** it is paralysed; without Normalize, not.
+- **Given** a Normalize holder, **when** a move's power is counted,
+  **then** × 1.
+
+Why: as the reference's, no boost; Poképédia gives × 1.2 from the
+seventh generation, with the other wikis unreachable to confirm a
+departure.
+
+Tests: `tests/battle/type_changing_test.gd::test_normalize_turns_every_move_of_its_holder_normal`,
+`tests/battle/type_changing_test.gd::test_a_normalized_move_cannot_touch_a_ghost`,
+`tests/battle/type_changing_test.gd::test_a_normalized_thunder_wave_paralyses_a_ground_type`,
+`tests/battle/type_changing_test.gd::test_normalize_gives_no_boost`
 
 ## Imposter
 

@@ -50,6 +50,8 @@ var trainer: WgTrainerService
 var pokemon: WgPokemonService
 ## The player's Pokémon.
 var party: WgPartyService
+## The moves the party screen uses by the engine's own work (feature 42).
+var field_moves: WgFieldMoves
 ## Where the Pokémon go when the party is full (feature 33).
 var boxes: WgBoxesService
 ## The day care: Pokémon left to grow and breed.
@@ -209,6 +211,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	lights = make(&"lights", WgLightsService, [log, paths, config, maps, followers, events])
 	maps.cleared.connect(lights.reset)
 	events.lights = lights
+	lights.story = story
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
 	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
@@ -318,6 +321,19 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.texts = texts
 	party.bag = bag
 	texts.add_placeholder("party", party.name_text)
+	field_moves = WgFieldMoves.new()
+	field_moves.party = party
+	field_moves.dialogue = dialogue
+	field_moves.encounters = encounters
+	field_moves.weather = weather
+	field_moves.maps = maps
+	field_moves.screens = screens
+	field_moves.moves = moves
+	field_moves.story = story
+	field_moves.events = events
+	field_moves.config = config
+	field_moves.ride = ride
+	party.field_moves = field_moves
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 
@@ -455,6 +471,8 @@ func _add_parts() -> void:
 	save.add_part(&"mining", mining.state, mining.restore, mining.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
+	# Before the map: its tile changes kept are shown as it is built.
+	save.add_part(&"tiles", tiles.kept.state, tiles.kept.restore, tiles.kept.reset)
 	save.add_part(
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)

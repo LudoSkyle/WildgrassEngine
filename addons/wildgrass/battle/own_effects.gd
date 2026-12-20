@@ -7,6 +7,8 @@ const _WeatherSetter := preload("res://addons/wildgrass/battle/abilities/weather
 const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
+const _TypeChanging := preload("res://addons/wildgrass/battle/abilities/type_changing.gd")
+const _Odds := preload("res://addons/wildgrass/battle/abilities/odds.gd")
 const _WeatherSpeed := preload("res://addons/wildgrass/battle/abilities/weather_speed.gd")
 const _TypeAbsorb := preload("res://addons/wildgrass/battle/abilities/type_absorb.gd")
 const _ShedSkin := preload("res://addons/wildgrass/battle/abilities/shed_skin.gd")
@@ -121,6 +123,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"multiscale": _PowerFactor,
 	&"snow_cloak": _SandVeil,
 	&"compound_eyes": preload("res://addons/wildgrass/battle/abilities/compound_eyes.gd"),
+	&"tangled_feet": _Odds,
+	&"serene_grace": _Odds,
+	&"super_luck": _Odds,
+	&"simple": preload("res://addons/wildgrass/battle/abilities/simple.gd"),
+	&"wonder_guard": preload("res://addons/wildgrass/battle/abilities/wonder_guard.gd"),
 	&"prankster": preload("res://addons/wildgrass/battle/abilities/prankster.gd"),
 	&"bulletproof": _FlagGuard,
 	&"soundproof": _FlagGuard,
@@ -149,6 +156,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"trace": preload("res://addons/wildgrass/battle/abilities/trace.gd"),
 	&"imposter": preload("res://addons/wildgrass/battle/abilities/imposter.gd"),
 	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
+	&"aerilate": _TypeChanging,
+	&"galvanize": _TypeChanging,
+	&"pixilate": _TypeChanging,
+	&"refrigerate": _TypeChanging,
+	&"normalize": _TypeChanging,
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
 	&"telepathy": preload("res://addons/wildgrass/battle/abilities/telepathy.gd"),
