@@ -139,6 +139,10 @@ func test_a_key_another_row_has_is_found_and_taken_unless_it_is_its_last() -> vo
 	InputMap.action_add_event("test_extra", key(KEY_X))
 	assert_array(controls.owners_of(key(KEY_X), "test_go")).is_equal(["test_back", "test_extra"])
 	InputMap.action_erase_event("test_extra", key(KEY_X))
+	# A row with it in two cells (either Shift) once.
+	InputMap.action_add_event("test_extra", key(KEY_SHIFT, KEY_LOCATION_LEFT))
+	InputMap.action_add_event("test_extra", key(KEY_SHIFT, KEY_LOCATION_RIGHT))
+	assert_array(controls.owners_of(key(KEY_SHIFT))).is_equal(["test_extra"])
 	# test_back keeps B: X is not its last.
 	assert_bool(controls.would_empty("test_back", key(KEY_X))).is_false()
 	controls.take("test_back", key(KEY_X))

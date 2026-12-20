@@ -214,6 +214,8 @@ func test_the_key_buttons_show_the_actions_keys_as_bound_now() -> void:
 
 func test_a_key_awaited_blinks_its_cell_says_so_on_the_line_and_cancel_alone() -> void:
 	var screen := _open()
+	# The blink starts as the key is awaited, whatever the time before.
+	screen._process(0.5)
 	_press("ui_accept")
 	assert_bool(screen.waiting).is_true()
 	assert_bool(_node(screen, "Line").visible).is_true()
@@ -261,6 +263,16 @@ func test_an_input_no_picture_shows_is_refused_as_the_reference_takes_only_those
 	_press("ui_accept")
 	_send(Controls.axis(JOY_AXIS_TRIGGER_RIGHT, 1.0))
 	assert_array(_row_cells(screen, 0)).is_equal([38, 49, 49, 49, 13])
+
+
+func test_with_no_row_shown_confirm_does_nothing() -> void:
+	for action in ACTIONS:
+		InputMap.erase_action(action)
+	var screen := _open()
+	_press("ui_accept")
+	assert_bool(screen.waiting).is_false()
+	assert_bool(screen._busy).is_false()
+	assert_bool(screen.on_reset()).is_false()
 
 
 func test_studio_s_y_asks_to_reset_then_puts_back_every_default() -> void:

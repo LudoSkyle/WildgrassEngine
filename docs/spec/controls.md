@@ -287,9 +287,9 @@ options scroll theirs, the cursor's row the fourth shown where it can be.
 - **Given** ten rows, **when** right then down, **then** the selectors at
   (11, 17) and (225, 17); down to the fifth row, the list scrolled one
   row; up from the first, the last row, the list scrolled two; down from
-  it, the first.
+  it, the first; with no row shown, confirm does nothing.
 
-Tests: `tests/studio/controls_look_test.gd::test_the_selectors_follow_the_cursor_and_the_list_scrolls_round_without_reset`
+Tests: `tests/studio/controls_look_test.gd::test_the_selectors_follow_the_cursor_and_the_list_scrolls_round_without_reset`, `tests/studio/controls_look_test.gd::test_with_no_row_shown_confirm_does_nothing`
 
 Why: the reference's frame holds eight rows; a Studio project has
 fourteen actions (the owner's choice, 20/12: a list that scrolls).
