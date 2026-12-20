@@ -392,7 +392,7 @@ Why: the reference's debug tools are no screen of its own. This one is
 the one the owner chose from two mockups: Studio's screens around the
 engine's pages.
 
-### SSC-189 A quest told shows in a window of the player's message frame, its words in Studio's colours
+### SSC-191 A quest told shows in a window of the player's message frame, its words in Studio's colours
 
 Studio's `quest_banner` (`studio_quest_banner.tscn`), in the window style
 (SCR-097): each window in the skin of the message frame the player

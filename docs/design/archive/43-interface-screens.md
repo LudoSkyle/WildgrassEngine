@@ -150,7 +150,7 @@ The banner over the map (SCR-031) is the reference's: a line per quest
 sliding in from the left. The owner picked, from mockups, a window at the
 top; the lines stay as a style.
 
-Built: SCR-097, SSC-189.
+Built: SCR-097, SSC-191.
 
 ### The window style
 
