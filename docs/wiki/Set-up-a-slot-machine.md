@@ -7,7 +7,7 @@ This page covers the slot machine: three reels of seven symbols, a bet of 1 to 3
 The screen `slot_machine` (a `WgSlotMachineScreen`) plays the machine, as the reference's casino. Open it with `coins`, the story value holding the player's coins; it pays the bets from that value and adds the wins to it, then closes when the player leaves or has no coin left.
 
 - **The reels:** each is the seven symbols in an order drawn as the machine opens, and keeps it. They turn `speed` pixels a frame (2 by default); a reel stopped goes on down to its next symbol.
-- **The keys:** up and down set the bet, 1 to 3, round; confirm pays it and spins the reels; left, up and right then stop the first, second and third reel. Cancel, or the quit button, leaves while no reel turns. A bet the coins cannot pay sounds the buzzer.
+- **The keys:** up and down set the bet, 1 to 3, round; confirm pays it and spins the reels; left, up and right then stop the first, second and third reel. Cancel, the quit button or the mouse's right button leaves while no reel turns; the wheel does nothing. A bet the coins cannot pay sounds the buzzer.
 - **The rows played:** a bet of 1 plays the middle row, 2 the three rows, 3 the two diagonals too. The machine pays the best of them: a full row first, then a free spin, then the best of the other rows.
 - **The wins**, symbols counted from 0:
 

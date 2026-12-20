@@ -85,6 +85,7 @@
 - [Start a wild battle](Start-a-wild-battle)
 - [Add a trainer](Add-a-trainer)
 - [Tune battles](Tune-battles)
+- [Animate moves in battle](Animate-moves-in-battle)
 - [Make an item work in battle](Make-an-item-work-in-battle)
 - [Write a move effect](Write-a-move-effect)
 - [Write an ability or item effect](Write-an-ability-or-item-effect)

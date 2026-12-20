@@ -9,7 +9,7 @@ This page covers the mining game: a wall of earth hiding items, dug with a picka
 - **The wall** (a `WgMiningGrid`) is 16 × 13 cells of 0 to 6 layers of earth, laid in patches of 6, 4 and 2 layers (4, 3 and 6 in the hard mode). It hides 2 to 5 items and 4 to 7 irons (each a `WgMiningPiece`), laid largest first, turned at random.
 - **`wanted`**: nothing, items drawn by their chance; a number, that many (held between 2 and 5); a list of item ids, those (the first five; an id the config does not know is left out).
 - **A blow** takes layers off the cell under the cursor and its four neighbours, and costs the wall points: the pickaxe 2 and 1, for 1 point; the mace 2 and 2, for 2; the dynamite 6 and 4, for 8. A bare cell hit costs all the same. At 61 points the wall collapses.
-- **The keys:** the arrows move the cursor (from the middle, held at the edges, never repeating), confirm hits, the view key (`ui_focus_next`) takes the next tool. There is no cancel: a game ends when every item is dug out, or the wall collapses. Either way, each item dug out is said and goes to the bag.
+- **The keys:** the arrows move the cursor (from the middle, held at the edges, never repeating), confirm hits, the view key (`ui_focus_next`) takes the next tool. The mouse does the same: hovering a cell puts the cursor there, a click hits it, a click on a tool's name or button takes that tool, with its sound even if held. There is no cancel: a game ends when every item is dug out, or the wall collapses. Either way, each item dug out is said and goes to the bag.
 - **The first game** explains the Explorer Kit, a second after the ping; the dynamite is a tool only once `dynamite_unlocked` is on.
 - **The record** is saved with the game (part `mining`): `first_time`, `dynamite_unlocked`, `hard_mode`, `launched`, `won`, `lost`, `items_dug`, and `hits`, the blows of each tool.
 
@@ -62,7 +62,7 @@ This page covers the mining game: a wall of earth hiding items, dug with a picka
 
 ## Its look
 
-The engine's own screen draws the wall in shades by layers, a bare item blue and a bare iron grey, the wall's give as a bar, the tools' names (`wg.mining.pickaxe`…) and the cursor's frame. To draw your own, replace the screen `mining` (see [Replace a screen](Replace-a-screen)) with a scene whose script extends `WgMiningScreen` and overrides its hooks: `_opening()`, `_show_wall()`, `_show_cursor()`, `_show_tool(changed)`, `_show_hit(blow)` (awaited: the keys wait for it), `_show_fall()`.
+The engine's own screen draws the wall in shades by layers, a bare item blue and a bare iron grey, the wall's give as a bar, the tools' names (`wg.mining.pickaxe`…) and the cursor's frame. To draw your own, replace the screen `mining` (see [Replace a screen](Replace-a-screen)) with a scene whose script extends `WgMiningScreen` and overrides its hooks: `_opening()`, `_show_wall()`, `_show_cursor()`, `_show_tool(changed)`, `_show_hit(blow)` (awaited: the keys wait for it), `_show_fall()`, and `_tool_rect(index)`, where a click finds tool `index`'s button.
 
 ## In a Studio project
 
