@@ -1,5 +1,6 @@
-## The battle screen's move animations (feature 47): an `animation` event
-## played with the files the `battle_animations` config names for its move,
+## The battle screen's animations (feature 47): an `animation` event played
+## with the files the `battle_animations` config names for its move, or in
+## another of its tables (`values`' `table`: a status, a stat, a weather…),
 ## found in the `graphics` folder's `animations/`: a sheet alone (`.png`),
 ## a `WgBattleAnimation` (`.tres`), or a `WgBattleAnimationScene`
 ## (`.tscn`). Loaded as the turn's events come, kept for the battle.
@@ -51,7 +52,12 @@ func prepare(events: Array[WgBattleEvent]) -> void:
 ## and no wait, when the table has nothing of it.
 func play(event: WgBattleEvent) -> void:
 	var screen := _screen.get_ref() as WgBattleScreen
-	if screen == null or _table == null or event.battler == null:
+	if screen == null or _table == null:
+		return
+	if _table_of(event) != &"":
+		await _play_row(screen, event)
+		return
+	if event.battler == null:
 		return
 	var targets: Array[WgBattler] = []
 	targets.assign(event.values.get("targets", []))
@@ -80,6 +86,28 @@ func play(event: WgBattleEvent) -> void:
 		_ScreenBars.show(screen, target)
 
 
+## Plays the row of another table on its Pokémon as drawn, never turned
+## for a foe's (a side has its own in a `_back` file); on none (a weather,
+## a terrain) a sheet is drawn at the screen's point. The bars left as they
+## are; nothing when it names nothing.
+func _play_row(screen: WgBattleScreen, event: WgBattleEvent) -> void:
+	var on := event.battler
+	if on == null:
+		for shown: WgBattler in screen._shown:
+			if shown != null:
+				on = shown
+				break
+	var part: String = _parts(event)[0]
+	var played := _resource(_file(event, part), part)
+	if on == null or played == null:
+		return
+	var targets: Array[WgBattler] = [on]
+	if played is PackedScene:
+		await player.play_scene(played, on, targets, true, true)
+	else:
+		await player.play(played, on, targets, true, true)
+
+
 ## The files read, and the loads asked, let go: the screen closing.
 func close() -> void:
 	for path in _asked:
@@ -95,13 +123,26 @@ func close() -> void:
 ## The parts `event` plays: its `charge`, else the user's then the
 ## target's.
 static func _parts(event: WgBattleEvent) -> Array[String]:
+	if _table_of(event) != &"":
+		return ["on" if event.battler != null else "screen"]
 	if str(event.values.get("part", "")) == "charge":
 		return ["charge"]
 	return ["user", "target"]
 
 
 func _file(event: WgBattleEvent, part: String) -> String:
-	return _table.file_of(event.what, part) if _table != null else ""
+	if _table == null:
+		return ""
+	var table := _table_of(event)
+	if table != &"":
+		var back := event.battler != null and event.battler.side == 0
+		return _table.file_for(table, event.what, back)
+	return _table.file_of(event.what, part)
+
+
+## The table of `event` other than `moves`, else none.
+static func _table_of(event: WgBattleEvent) -> StringName:
+	return StringName(str(event.values.get("table", "")))
 
 
 func _path(file: String) -> String:
@@ -127,9 +168,11 @@ func _resource(file: String, part: String) -> Resource:
 		read = _paths.texture(path)
 	var made: Resource = null
 	if read is Texture2D:
-		var focus := (
-			WgBattleAnimation.Focus.TARGET if part == "target" else WgBattleAnimation.Focus.USER
-		)
+		var focus := WgBattleAnimation.Focus.USER
+		if part == "target":
+			focus = WgBattleAnimation.Focus.TARGET
+		elif part == "screen":
+			focus = WgBattleAnimation.Focus.SCREEN
 		made = WgBattleAnimation.from_sheet(read as Texture2D, focus)
 	elif read is WgBattleAnimation or read is PackedScene:
 		made = read
@@ -139,7 +182,7 @@ func _resource(file: String, part: String) -> Resource:
 	return made
 
 
-## A file's key: a sheet is centred on the user or on its targets by its
-## part.
+## A file's key: a sheet is centred on the user, on its targets or on the
+## screen by its part.
 static func _key(file: String, part: String) -> String:
-	return ("target:" if part == "target" else "user:") + file
+	return ("user" if part in ["user", "charge", "on"] else part) + ":" + file

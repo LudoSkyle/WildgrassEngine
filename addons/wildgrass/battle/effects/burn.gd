@@ -4,6 +4,7 @@
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 
 var _fraction := 8
 var _factor := 0.5
@@ -22,6 +23,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if not holder.is_alive() or not _BattleAbilities.hurt_indirectly(holder):
 		return
 	battle.say("wg.battle.hurt_by_burn", {"pokemon": holder.name()}, holder)
+	_BattleAnimate.play(battle, holder, &"statuses", &"burn")
 	var lost := _part(_fraction)
 	# Heatproof: halved, at least 1 (step 6e).
 	if holder.ability == &"heatproof":

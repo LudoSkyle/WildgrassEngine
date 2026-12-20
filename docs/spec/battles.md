@@ -1841,10 +1841,20 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 As the reference's RPG Maker animations: a cell standing for the user's
 or the target's picture moves, zooms and fades it; a screen cell stands
 at (160, 136), turned through (160, 86) for a foe's move (the
-reference's (160, 36) less its offset); the sheet's
-colours turn by its hue; a timing plays a sound or flashes at its frame.
+reference's (160, 36) less its offset); a screen cell moving a picture
+on a single target, not turned, puts its foot at (160, 160) and its
+offset; turned, or on several targets, it moves each picture from where
+it stands as that point moves from its first; the sheet's colours turn
+by its hue; a timing plays a sound or flashes at its frame.
 A scene's `AnimationPlayer` plays on the same clock and moves the
 pictures through its own fields.
+
+Why: the reference's point on a single foe gives its generic hit's move
+of 14 pixels and its shake of 8. Turned, the reference puts the picture
+at 320 − x, 220 − y, a formula made for its old 640 × 480 screen: the
+player's Pokémon, at rest at (78, 184), jumps to (92, 96), 88 pixels up.
+On several targets, it brings them all to the same point, one over the
+other. Both are visible faults of the reference, not kept.
 
 - **Given** a full form whose cells move the target's picture by 10 and
   zoom it, **when** it plays, **then** the picture moved and zoomed, and
@@ -1858,6 +1868,11 @@ pictures through its own fields.
   it plays, **then** each offset and cell turned, on the top of the
   player's picture, its own picture moved the other way; mirrored
   (`MIRROR`), mirrored; never turned (`NEVER`), as drawn.
+- **Given** a screen cell putting the target's picture at (70, −36)
+  then (78, −35), **when** the player's Tackle plays it, **then** the
+  foe's foot at (230, 124) then (238, 125), back after it; a foe's Quick
+  Attack, the player's where it stands then 8 and 1 the other way; a
+  spread move, each foe where it stands then shaken by 8 and 1.
 - **Given** timings flashing the screen and the target's picture and
   hiding the user's, and cells added and subtracted, **when** it plays,
   **then** each shows, and all are gone at its end.
@@ -1868,12 +1883,19 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_full_form_moves_the_t
 `tests/battle/move_animation_screen_test.gd::test_a_foe_s_animation_is_turned_on_its_target_with_its_cells`,
 `tests/battle/move_animation_screen_test.gd::test_a_mirrored_animation_mirrors_its_cells_for_a_foe`,
 `tests/battle/move_animation_screen_test.gd::test_an_animation_never_turned_plays_as_drawn_for_a_foe`,
-`tests/battle/move_animation_screen_test.gd::test_its_timings_flash_the_screen_and_the_picture_hide_it_and_its_cells_blend`
+`tests/battle/move_animation_screen_test.gd::test_its_timings_flash_the_screen_and_the_picture_hide_it_and_its_cells_blend`,
+`tests/battle/move_animation_screen_test.gd::test_a_screen_picture_cell_puts_a_lone_target_s_foot_at_its_point`,
+`tests/battle/move_animation_screen_test.gd::test_a_screen_picture_cell_turned_moves_the_picture_from_where_it_stands`,
+`tests/battle/move_animation_screen_test.gd::test_a_screen_picture_cell_on_several_targets_moves_each_from_where_it_stands`
 
 ### BTL-226 A sheet plays each of its cells up to its last one drawn; the table reports what it does not know
 
+A sheet's cells are drawn at half their size, as the reference draws its
+animations' cells at their usual zoom: a sheet dropped in plays as the
+same sheet imported.
+
 - **Given** a sheet of ten cells, seven drawn, **when** read, **then**
-  seven frames at 20 a second; an empty cell between two drawn ones is
+  seven frames at 20 a second, each at zoom 0.5; an empty cell between two drawn ones is
   kept; an empty sheet plays its first cell.
 - **Given** a sheet 7 cells wide set to 5 across, **then** its sixth cell
   is the first of its second row.
@@ -1887,6 +1909,119 @@ Tests: `tests/battle/battle_animation_test.gd::test_a_sheet_plays_each_cell_up_t
 `tests/battle/battle_animation_test.gd::test_a_cell_s_region_goes_left_to_right_then_down`,
 `tests/battle/battle_animation_test.gd::test_a_sheet_of_set_columns_goes_down_after_them_whatever_its_width`,
 `tests/battle/battle_animation_test.gd::test_the_table_reports_a_row_not_an_object_and_an_unknown_key`
+
+### BTL-232 A status plays its animation as it is given and as it is felt each turn
+
+An `animation` event naming the `statuses` table and the status, on its
+Pokémon, as the reference's: once given (Rest's sleep, confusion and
+love too), before its words; poison, bad poison and a burn between their
+words and their damage at the turn's end; paralysis only when it stops
+its holder, sleep and freeze while they last, confusion each turn but its
+last, before their words. None behind a doll (Substitute), none for a
+Pokémon out of reach.
+
+- **Given** Thunder Wave on a foe, **when** it works, **then** the
+  animation after the `status` event, before its words; on a burnt foe,
+  none.
+- **Given** confusion lasting two turns, **when** given, **then** the
+  animation before "became confused"; the next turn, before "is
+  confused"; the last, none.
+- **Given** poison, bad poison and a burn, **when** the turn ends,
+  **then** the animation right after their words, the damage after it.
+- **Given** paralysis that does not stop its holder, **then** none; that
+  stops it, right before "is paralyzed".
+- **Given** sleep and freeze, **when** their holder tries to act,
+  **then** the animation before their words; waking or thawing, none.
+- **Given** Attract, **when** its target falls in love, **then** the
+  animation before its words; Rest, between its `status` event and its
+  words.
+- **Given** a Pokémon behind a doll, **when** poisoned, **then** none;
+  its stat raised, the stat's. Out of reach, neither.
+
+Tests: `tests/battle/table_animation_event_test.gd::test_a_status_given_plays_its_row_after_its_event_and_before_its_words`,
+`tests/battle/table_animation_event_test.gd::test_a_status_refused_plays_nothing`,
+`tests/battle/table_animation_event_test.gd::test_confusion_plays_as_given_and_each_turn_but_its_last`,
+`tests/battle/table_animation_event_test.gd::test_poison_and_burn_play_between_their_words_and_their_damage`,
+`tests/battle/table_animation_event_test.gd::test_paralysis_plays_only_once_it_stops_its_holder`,
+`tests/battle/table_animation_event_test.gd::test_sleep_plays_while_it_lasts_and_not_once_it_wakes`,
+`tests/battle/table_animation_event_test.gd::test_freeze_plays_while_it_lasts_and_not_once_it_thaws`,
+`tests/battle/table_animation_event_test.gd::test_attract_plays_as_it_falls_in_love`,
+`tests/battle/rest_test.gd::test_its_user_falls_asleep_its_status_replaced_then_all_its_hp_back`,
+`tests/battle/table_animation_event_test.gd::test_a_doll_hides_a_status_s_row_but_not_a_stat_s`,
+`tests/battle/table_animation_event_test.gd::test_a_pokemon_out_of_reach_plays_none`
+
+### BTL-233 A stat changed plays `rise` or `fall` once, whatever its stages
+
+An `animation` event of the `stats` table on its Pokémon, right after
+the `stat` event (its sound), before its words; none for a stat out of
+reach. A stage set rather than changed (Psych Up, Topsy-Turvy, the swaps)
+plays none.
+
+- **Given** Swords Dance, then the foe's Growl, **when** played, **then**
+  `rise` once (two stages), then `fall`, each right after its `stat`
+  event.
+- **Given** Attack at +6, **when** raised, **then** none.
+
+Tests: `tests/battle/table_animation_event_test.gd::test_a_stat_changed_plays_once_whatever_its_stages_after_its_event`,
+`tests/battle/table_animation_event_test.gd::test_a_stat_out_of_reach_plays_nothing`
+
+### BTL-234 A weather plays as it starts and each turn's end, a terrain as it starts, a flinch before its words
+
+The `weathers` table's row of the weather, on no Pokémon: as it starts,
+before its words, and at each turn's end while it lasts (not on its last),
+before its raging words, even when Cloud Nine keeps it from being felt,
+as the reference's. The strong winds play the `effects` table's
+`strong_winds` on the first Pokémon fighting instead. A terrain plays the
+`terrains` table's as it starts; a flinch the `effects` table's `flinch`
+before "flinched".
+
+- **Given** rain starting, **then** its row before "It started to
+  rain!"; at the turn's end, again; on its last, none.
+- **Given** a sandstorm, **when** the turn ends, **then** its row before
+  its raging words; not felt, its row, no words.
+- **Given** Delta Stream, **when** the turn ends, **then** `strong_winds`
+  on the first fighting.
+- **Given** Grassy Terrain starting, **then** its row before its words.
+- **Given** Fake Out, **when** its foe flinches, **then** `flinch` right
+  before "flinched".
+
+Tests: `tests/battle/table_animation_event_test.gd::test_a_weather_plays_as_it_starts_and_at_each_end_of_turn`,
+`tests/battle/table_animation_event_test.gd::test_a_weather_s_last_turn_plays_nothing`,
+`tests/battle/table_animation_event_test.gd::test_a_raging_weather_plays_before_its_words_even_when_not_felt`,
+`tests/battle/table_animation_event_test.gd::test_strong_winds_play_their_effect_on_the_first_pokemon_fighting`,
+`tests/battle/table_animation_event_test.gd::test_a_terrain_plays_as_it_starts`,
+`tests/battle/table_animation_event_test.gd::test_a_flinch_plays_before_its_words`
+
+### BTL-235 The screen plays a table's row as drawn on its Pokémon, its `_back` file on the player's side, a weather's at the screen's point
+
+The `battle_animations` table names, beside `moves`, a file by status
+(`statuses`), `rise` and `fall` (`stats`), weather (`weathers`), terrain
+(`terrains`) and effect (`effects`). A row plays on its Pokémon, never
+turned for a foe's (as the reference, which has a sheet for each side);
+on the player's side, `<name>_back` first when named. On no Pokémon, a
+sheet stands at the screen's point. The bars stay as they are; nothing
+named plays nothing and takes no time. A value that is not a file is
+reported and left out.
+
+- **Given** `fall` and `fall_back`, **when** the foe's Growl lowers
+  Plainmon's Attack, **then** `fall_back` on Plainmon, the bars as they
+  were; with `fall` alone, `fall`.
+- **Given** a full form turning its cells named for paralysis, **when**
+  the foe is paralysed, **then** its cell on the foe as drawn.
+- **Given** `rain`, **when** the foe's Rain Dance starts it, **then** its
+  cells at the screen's point.
+- **Given** only `rise`, **when** the foe's Growl lowers Plainmon's
+  Attack, **then** nothing, and the battle as long as with no table.
+- **Given** `stats.fall` a number and `effects.flinch` an object, **when**
+  the table loads, **then** both reported and left out.
+
+Tests: `tests/battle/move_animation_screen_test.gd::test_a_stat_s_row_plays_its_back_file_on_the_player_s_pokemon_the_bars_kept`,
+`tests/battle/move_animation_screen_test.gd::test_a_row_with_no_back_file_plays_its_own_on_the_player_s_side`,
+`tests/battle/move_animation_screen_test.gd::test_a_row_plays_as_drawn_on_a_foe_never_turned`,
+`tests/battle/move_animation_screen_test.gd::test_a_weather_s_row_plays_at_the_screen_s_point`,
+`tests/battle/move_animation_screen_test.gd::test_a_row_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
+`tests/battle/battle_animation_test.gd::test_the_other_tables_name_a_file_and_the_player_s_side_its_back_one`,
+`tests/battle/battle_animation_test.gd::test_the_other_tables_report_a_name_not_a_file`
 
 ## Rotation battles
 

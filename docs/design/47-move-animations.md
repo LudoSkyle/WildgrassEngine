@@ -106,9 +106,9 @@ Evolution and the ball play anyway. **The engine has no such option**
 
 | What | Shown |
 |---|---|
-| Status given | `animations/status/<status>.png`, a sheet of 9 × 8 to 16 × 15 cells played in 1 to 1.2 s, the sound `moves/<status>`, then the looping tint |
+| Status given | `animations/status/<status>.png`, a sheet of 9 × 8 to 18 × 17 cells played in 1 to 2 s (confusion's 2 s, at zoom 0.5), the sound `moves/<status>`, then the looping tint |
 | Stat changed | `stat_up` or `stat_down`: 12 × 10 cells of 200 × 200 at zoom 0.75, in 1.5 s, with its sound |
-| Weather starting | rain: 120 drops (200 for hard rain), each 1.5 s, the background darkened, the sound `rain_battle`; sun, sandstorm and hail have their own |
+| Weather starting | rain: 120 drops (200 for hard rain), each 1.5 s, the sound `rain_battle` (the background darkened only in 3D); sun, sandstorm and hail have their own |
 | Terrain | each terrain's background animation |
 | Flinch, Berserk Gene, Sand Spit, snow, strong winds | the RPG Maker animation of their number |
 | Items | the item's banner, no animation (Primal Orbs show the form change) |
@@ -196,15 +196,48 @@ move plays, `graphics/animations/<number>_<name>.tres` (`_user` for a
 user's part), its sheet and sounds copied (STU-209, STU-210, and the
 wiki pages "Studio: import a project" and "Animate moves in battle"). A
 screen animation moving the picture (3 animations, the generic hit
-among them) puts it at a point of the screen in the reference: the
-import moves it from where it stands as that point moves from its first.
+among them) puts it at a point of the screen: the import keeps the reference's
+offsets, and the engine reads them (pull request 3).
 The engine gained `WgBattleAnimation.columns` (the reference's sheets
 have 5 cells across whatever their width), the screen's turning point
 (160, 86), and a part played on several targets draws its screen cells
 and plays its sounds and screen flashes once. The Sample's judge
 `animations` compares every row and file with the reference's data.
 
-What is left below is for pull requests 3 to 5.
+## What the engine does for the other tables (pull request 3)
+
+The spec states it (BTL-232 to BTL-235, BTL-225 and BTL-226 changed) and
+the wiki page "Animate moves in battle" shows it:
+
+- the `battle_animations` config's `statuses`, `stats`, `weathers`,
+  `terrains` and `effects`, a file by id, `<id>_back` for the player's
+  side; `battle_animate.gd` writes the `animation` event with its
+  `table`, where the reference plays it (statuses given and each turn,
+  each stat changed once, weathers at start and each turn's end, terrains
+  at start, flinch, the strong winds on the first fighting);
+- a row plays as drawn on its Pokémon, a weather's or terrain's sheet at
+  the screen's point, the bars left alone;
+- a sheet's cells at zoom 0.5, as the imported ones;
+- a screen cell moving a picture on a single target, not turned, puts
+  its foot at (160, 160) and its offset, the reference's point (the
+  generic hit's move of 14 pixels and its shake of 8); turned, or on
+  several targets, each picture moves from where it stands as that point
+  moves from its first, leaving out the reference's 88-pixel jump up and
+  its targets piled on one point (two reports to the reference).
+
+Left as they are, for later:
+
+- A terrain's background stays in the reference until the terrain ends;
+  the engine plays its row once as it starts. A scene that stays needs an
+  end event: pull request 4, with the terrains' scenes.
+- The status's sound and the hard sun playing the sun's: in the files
+  and rows Studio writes (pull request 4).
+- Berserk Gene, Sand Spit and the snow: the keys are read, the engine
+  lacks the mechanics.
+- A stage set rather than changed (Psych Up, Topsy-Turvy, the swaps)
+  plays nothing, as the engine writes no change for it.
+
+What is left below is for pull requests 4 and 5.
 
 ## What is left
 
@@ -214,9 +247,8 @@ One config, `battle_animations` (`config/battle_animations.tres` or
 `.json`, like every config), links each thing to its files.
 
 - `moves`: done (pull requests 1 and 2).
-- `statuses`: by status. `stats`: `rise` and `fall`. `weathers`,
-  `terrains` and `effects` (`flinch`, `berserk_gene`, `sand_spit`,
-  `snow`, `strong_winds`): each by its id.
+- `statuses`, `stats`, `weathers`, `terrains` and `effects`: done in the
+  engine (pull request 3); Studio fills them in pull request 4.
 
 A move with no row plays nothing. There are no fallbacks by category or
 type: the reference registers none (Q3). The Studio import fills the
@@ -258,7 +290,7 @@ How a move plays:
 2. **Done.** **Studio:** the reference's move animations and the table,
    with the sheets copied. The Sample branch, its `animations` judge and
    `play.gd`'s counts.
-3. **Engine:** statuses and stat changes (the `status` and `stat` events
+3. **Done.** **Engine:** statuses and stat changes (the `status` and `stat` events
    play the table's `statuses` and `stats`), the effects' `animation`
    events, weathers and terrains.
 4. **Studio:** the status and stat sheets as full forms, the five

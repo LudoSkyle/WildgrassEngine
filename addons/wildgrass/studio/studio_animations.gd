@@ -250,7 +250,6 @@ func animation(number: int, on_user: bool) -> WgBattleAnimation:
 	var picture := WgBattleAnimation.USER_PICTURE if on_user else WgBattleAnimation.TARGET_PICTURE
 	var frames: Array = data.get("frames", [])
 	var moved := PackedFloat32Array()
-	var first := Vector2.INF
 	for at in int(data.get("frame_max", frames.size())):
 		var cells := PackedFloat32Array()
 		var frame: Variant = frames[at] if at < frames.size() else null
@@ -260,18 +259,9 @@ func animation(number: int, on_user: bool) -> WgBattleAnimation:
 		for cell in SHEET_CELLS:
 			var numbers := _cell(values, cell, focus)
 			cells.append_array(numbers)
+		# At the screen's position, the picture goes to a point of the
+		# screen, as the reference's (the engine's `PICTURE_POINT`).
 		var picture_cell := _picture_cell(values, picture, focus)
-		if not picture_cell.is_empty() and position == SCREEN_POSITION:
-			# The reference puts the picture at a point of the screen, near
-			# where it stands: here it moves from where it stands as that
-			# point moves from its first.
-			var place := Vector2(
-				picture_cell[WgBattleAnimation.X], picture_cell[WgBattleAnimation.Y]
-			)
-			if first == Vector2.INF:
-				first = place
-			picture_cell[WgBattleAnimation.X] = place.x - first.x
-			picture_cell[WgBattleAnimation.Y] = place.y - first.y
 		if not picture_cell.is_empty():
 			# After the others, which stand on the picture where it rests.
 			cells.append_array(picture_cell)

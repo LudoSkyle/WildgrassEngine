@@ -14,6 +14,7 @@
 ##   move hits them (an ally's does, as the main games).
 extends WgBattleEffect
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 
@@ -68,6 +69,7 @@ static func start(battle: WgBattle, terrain: StringName, user: WgBattler) -> boo
 		last = battle.terrain.name
 		_close(battle, battle.terrain)
 	battle.terrain = new(terrain, turns_on, battle)
+	_BattleAnimate.play(battle, null, &"terrains", terrain)
 	battle.say(STARTED[terrain])
 	_BattleField.tell_terrain(battle, terrain, last)
 	return true

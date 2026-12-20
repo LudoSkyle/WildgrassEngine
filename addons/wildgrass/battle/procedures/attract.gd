@@ -7,6 +7,7 @@
 extends WgMoveProcedure
 
 const _Attract := preload("res://addons/wildgrass/battle/effects/attract.gd")
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 
 
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
@@ -31,6 +32,7 @@ func deal_effect(
 ## `who` falls in love with `loved`: "{pokemon} fell in love!".
 static func fall(battle: WgBattle, who: WgBattler, loved: WgBattler) -> void:
 	who.add_effect(_Attract.new(loved))
+	_BattleAnimate.play(battle, who, &"statuses", &"attract")
 	battle.say("wg.battle.attract.fell", {"pokemon": who.name()}, who)
 
 

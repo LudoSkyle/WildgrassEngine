@@ -37,7 +37,7 @@ func _use(battle: WgBattle, slot := 0) -> Array[WgBattleEvent]:
 static func _animations(events: Array[WgBattleEvent], user: WgBattler) -> Array:
 	var found := []
 	for event in events:
-		if event.kind == &"animation" and event.battler == user:
+		if event.kind == &"animation" and event.battler == user and "part" in event.values:
 			found.append([event.what, event.values["targets"], event.values["part"]])
 	return found
 

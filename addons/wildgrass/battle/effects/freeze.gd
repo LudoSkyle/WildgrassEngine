@@ -3,6 +3,7 @@
 ## thawing one (Scald) thaws its holder, as the main games'.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _chance := 20
@@ -23,6 +24,7 @@ func on_move_prevention_user(
 		return &""
 	if not _BattleFormulas.chance(battle, _chance):
 		if not move.has_flag(&"thaws"):
+			_BattleAnimate.play(battle, user, &"statuses", &"freeze")
 			battle.say("wg.battle.frozen", {"pokemon": user.name()}, user)
 			return PREVENT
 		battle.say("wg.battle.melted", {"pokemon": user.name(), "move": move.name}, user)

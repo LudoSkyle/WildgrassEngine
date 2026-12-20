@@ -923,16 +923,15 @@ effects. As the reference draws them:
   its blending 0 to 2 (another: normal);
 - the 16th cell moves the Pokémon's picture (place halved, zoom / 100),
   after the other cells; on the next frames without it, the picture stays
-  where it was moved, the other cells on it. On the screen, the reference
-  puts the picture at a point near where it stands: the picture moves from
-  where it stands as that point moves from its first;
+  where it was moved, the other cells on it. On the screen, its place is
+  a point of the screen, as the reference's (BTL-225);
 - a timing for a miss is left out; a sound is its file in the game, its
   volume and pitch / 100; a flash lasts 2 frames at 60 a second a unit,
   of the picture, the screen, or the picture hidden.
 
 - **Given** `M/ÉCRAS'FACE` on the screen, its picture cell at 136 then
   152, **when** written, **then** mirrored, its cells on the screen, its
-  picture still then moved by 8, its sound at volume 0.8 and pitch 1.3.
+  picture at (68, −36) then (76, −35), its sound at volume 0.8 and pitch 1.3.
 - **Given** `R/Fire` at the picture's top, hue 390, a cell at (−3, 5),
   zoom 150, angle 45, mirrored, opacity 102, added, **then** its cells
   turned for a foe, hue 30, the cell at (−2, 2), zoom 0.75, opacity 0.4;
@@ -940,7 +939,7 @@ effects. As the reference draws them:
 - **Given** `N/Swing` as a user's part, **then** never turned, on the
   user's picture's bottom.
 
-Tests: `tests/studio/move_animations_test.gd::test_a_screen_animation_stands_on_the_screen_its_picture_moved_from_its_first_place`,
+Tests: `tests/studio/move_animations_test.gd::test_a_screen_animation_stands_on_the_screen_its_picture_put_at_a_point`,
 `tests/studio/move_animations_test.gd::test_a_picture_animation_s_cells_halved_zoomed_turned_blended_and_its_flashes`,
 `tests/studio/move_animations_test.gd::test_a_user_s_part_stands_on_its_user_and_a_narrow_table_moves_no_picture`,
 `tests/studio/move_animations_test.gd::test_a_name_s_flags_turn_it_as_the_reference_reads_them`,
