@@ -799,9 +799,10 @@ Tests: `tests/battle/sure_effect_moves_test.gd::test_a_sure_effect_takes_no_draw
 
 As the reference: no protection keeps them off (`goes_past_protection`),
 Quick Guard and Wide Guard included; once they hit, the target loses its
-protection for the rest of the turn, "{pokemon} fell for the feint!".
-Feint's power is 50 on a target whose last use that worked this turn was
-a move of `protect`'s; Hyperspace Hole keeps its own.
+protection for the rest of the turn, its Crafty Shield too (MOV-315),
+"{pokemon} fell for the feint!". Feint's power is 50 on a target whose
+last use that worked this turn was a move of `protect`'s or Crafty
+Shield; Hyperspace Hole keeps its own.
 
 - **Given** a foe using Protect, **when** Feint is used, **then** it hits
   at 50, "fell for the feint!", the protection gone.
@@ -2074,6 +2075,65 @@ turns Electric. Used while it is on, "But it failed!", as the reference.
   turn, **then** it is an Electric move.
 
 Tests: `tests/battle/field_rooms_test.gd::test_ion_deluge_turns_normal_moves_electric_this_turn_and_fails_while_on`
+
+### MOV-312 Tailwind doubles its side's Speed for 4 turns
+
+Tailwind puts its effect on its user's side for 4 turns, the end of the
+turn it came included, as the reference: the Speed of a Pokémon on it is
+doubled. "The Tailwind blew from behind your team!" ("… the opposing
+team!" for the foe's); as it ends, "Your team's Tailwind petered out!".
+On already, "But it failed!".
+
+- **Given** Tailwind on its side, **when** a Pokémon's Speed is read,
+  **then** it is twice its own.
+
+Tests: `tests/battle/side_guards_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/side_guards_test.gd::test_tailwind_doubles_its_side_s_speed_for_4_turns`,
+`tests/battle/side_guards_test.gd::test_tailwind_on_already_fails`,
+`tests/battle/side_guards_test.gd::test_the_foe_s_guards_say_so_and_end_with_the_foe_s_words`,
+`tests/battle/side_guards_test.gd::test_court_change_takes_tailwind_and_lucky_chant_across`
+
+### MOV-313 Lucky Chant keeps critical hits off its side for 5 turns
+
+Lucky Chant puts its effect on its user's side for 5 turns, as the
+reference: no critical hit on a Pokémon on it. "Lucky Chant shielded
+your team from critical hits!"; as it ends, "Your team's Lucky Chant
+wore off!". On already, it fails saying nothing, as the reference.
+
+- **Given** Lucky Chant on its side, **when** a foe hits a Pokémon on it,
+  **then** it is no critical hit.
+
+Tests: `tests/battle/side_guards_test.gd::test_lucky_chant_keeps_critical_hits_off_its_side_for_5_turns`,
+`tests/battle/side_guards_test.gd::test_lucky_chant_on_already_fails_saying_nothing`
+
+### MOV-314 Mist keeps its side's stats from falling
+
+Mist puts Mist (`effects/mist.gd`, Guard Spec.'s) on its user's side for
+5 turns, "Your team became shrouded in mist!", as the reference; on
+already, "But it failed!".
+
+- **Given** Mist on its side, **when** a foe uses Growl, **then** the
+  Attack does not fall.
+
+Tests: `tests/battle/side_guards_test.gd::test_mist_keeps_its_side_s_stats_from_falling`
+
+### MOV-315 Crafty Shield keeps status moves off its side for the turn
+
+Crafty Shield guards its user and its allies till the end of the turn,
+"Crafty Shield protected your team!": a status move of another, but
+Curse, is kept off, "Crafty Shield protected {pokemon}!", as the
+reference. Feint lifts it, its power raised as on Protect.
+
+Why: Better than the reference: it lasts the turn, as Poképédia says;
+the reference's lasts till its holder leaves, yet its own Feint lifts it
+with Protect, as a guard for the turn, and its words are a turn guard's.
+
+- **Given** Crafty Shield used, **when** a foe uses Growl that turn,
+  **then** it is kept off; the next turn, it works.
+
+Tests: `tests/battle/side_guards_test.gd::test_crafty_shield_keeps_off_a_foe_s_status_move_for_the_turn`,
+`tests/battle/side_guards_test.gd::test_crafty_shield_lets_through_its_holder_s_own_moves_curse_and_blows`,
+`tests/battle/side_guards_test.gd::test_feint_lifts_crafty_shield_its_power_raised`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 

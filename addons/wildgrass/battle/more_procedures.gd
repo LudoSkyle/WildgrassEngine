@@ -7,6 +7,7 @@ const _AbilityChange := preload("res://addons/wildgrass/battle/procedures/abilit
 const _StatsEdited := preload("res://addons/wildgrass/battle/procedures/stats_edited.gd")
 const _UserMarks := preload("res://addons/wildgrass/battle/procedures/user_marks.gd")
 const _FieldRooms := preload("res://addons/wildgrass/battle/procedures/field_rooms.gd")
+const _SideGuards := preload("res://addons/wildgrass/battle/procedures/side_guards.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -54,6 +55,10 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"ion_deluge": _FieldRooms,
 	&"trick_room": _FieldRooms,
 	&"wonder_room": _FieldRooms,
+	&"tailwind": _SideGuards,
+	&"lucky_chant": _SideGuards,
+	&"mist": _SideGuards,
+	&"crafty_shield": _SideGuards,
 }
 
 

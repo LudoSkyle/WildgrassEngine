@@ -730,6 +730,13 @@ Visible choices:
 - Lucky Chant already on: refused with no words in the reference; "But
   it failed!" in the main games.
 
+Batch 26 is built (MOV-312 to MOV-315), in `procedures/side_guards.gd`.
+Kept as the reference, the wikis silent or alone: Lucky Chant on already
+fails unsaid; Crafty Shield keeps off every status move but Curse,
+Perish Song included. One slip mended, its Why given: Crafty Shield
+lasts the turn (the reference's own Feint lifts it with Protect). Feint
+lifts Crafty Shield and hits harder after it, as the reference's.
+
 ### Batch 27: Healing Wish, Lunar Dance, Wish, Roost, Shore Up, Floral Healing, Purify
 
 Heals that land later on a place (the next one in, the end of the next
