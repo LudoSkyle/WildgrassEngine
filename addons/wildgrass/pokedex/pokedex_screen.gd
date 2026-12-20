@@ -3,6 +3,9 @@
 ## and down move one row, going round; left and right ten; confirm opens the
 ## entry of a species seen (the `buzzer` sound on another); the config's
 ## `list` key shows the species seen only, or every species; cancel closes.
+## The pointer over a row puts the cursor there, a click opens it as
+## confirm does; the right button and the wheel are cancel, up and down
+## (feature 44).
 ## However long the list, only `shown_rows` cards are made, once, and filled
 ## with the rows in view as the cursor moves. The engine's scene uses
 ## Godot's default theme; a game's extends it (`_make_card()`,
@@ -18,6 +21,7 @@ const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## True: the list stops at the last species seen; nothing seen, every row.
 @export var hide_after_last_seen := true
@@ -105,6 +109,30 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
+## The pointer over the card at `slot`: the cursor on its row, with the
+## cursor's sound.
+func point_at(slot: int) -> void:
+	var at := _first + slot
+	if not _pointable(at) or at == cursor:
+		return
+	cursor = at
+	_show_cursor()
+	_play(&"cursor")
+
+
+## A click on the card at `slot`: the cursor on its row, opened as confirm
+## opens it.
+func click_on(slot: int) -> void:
+	var at := _first + slot
+	if not _pointable(at):
+		return
+	cursor = at
+	_show_cursor()
+	if selected().get("seen", false):
+		_play(&"confirm")
+	_open_entry()
+
+
 ## Each row: `{species, form, number, seen, caught}`.
 func rows() -> Array[Dictionary]:
 	return _rows.duplicate()
@@ -133,8 +161,9 @@ func refresh() -> void:
 		_rows.resize(last_seen + 1)
 	if _cards.is_empty():
 		var box := get_node_or_null(list)
-		for _slot in maxi(shown_rows, 1):
+		for slot in maxi(shown_rows, 1):
 			var card := _make_card()
+			_Pointer.listen(card, point_at.bind(slot), click_on.bind(slot))
 			_cards.append(card)
 			if box != null:
 				box.add_child(card)
@@ -175,7 +204,6 @@ func _make_card() -> Control:
 	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	card.toggle_mode = true
 	card.focus_mode = Control.FOCUS_NONE
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return card
 
@@ -305,6 +333,20 @@ func _open_entry() -> void:
 	if not is_closed():
 		cursor = entry.index
 		_show_cursor()
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The pointer is read on a row while no entry is open.
+func _pointable(at: int) -> bool:
+	return not _busy and not is_closed() and at >= 0 and at < _rows.size()
+
+
+func _play(role: StringName) -> void:
+	if services.audio != null:
+		services.audio.play(role)
 
 
 func _is_switch(event: InputEvent) -> bool:

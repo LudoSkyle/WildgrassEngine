@@ -9,6 +9,8 @@ var quiet := false
 ## False: no key taken; `through`, those let through to the one beneath.
 var takes := true
 var through := false
+## True: the pointer's right button and wheel are its keys.
+var pointer_keys := false
 ## The services it had as it entered the tree.
 var services_at_ready: WgServices
 
@@ -34,3 +36,7 @@ func _on_input(event: InputEvent) -> bool:
 
 func _lets_input_through() -> bool:
 	return through
+
+
+func _takes_pointer_keys() -> bool:
+	return pointer_keys

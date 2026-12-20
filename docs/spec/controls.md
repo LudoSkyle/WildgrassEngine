@@ -1,7 +1,7 @@
 # Controls
 
 This page states what the engine does for the controls: the joypad every
-game gets, the player's own keys and the controls screen, and why where it
+game gets, the player's own keys, the controls screen and the mouse, and why where it
 differs from the reference. How to change
 them: the wiki's [Change the controls](../wiki/Change-the-controls.md).
 
@@ -368,3 +368,36 @@ screen's words), the engine's for the others.
 Tests: `tests/studio/controls_look_test.gd::test_a_studio_project_shows_its_buttons_first_in_the_reference_s_order`
 
 Why: the owner's choice (20/12).
+
+## The mouse
+
+### CTL-029 A control a screen wires points as the pointer moves over it, clicks at a left press
+
+The way every screen takes the mouse (`core/screens/pointer.gd`). The
+pointer standing still while a list scrolls under it points at nothing.
+
+- **Given** a control wired, **when** the pointer moves over it, **then**
+  it points; **when** a motion without movement comes, **then** nothing;
+  **when** the left button is pressed on it, **then** it clicks and the
+  press goes no further: a button clicked does not press too.
+
+Tests: `tests/core/pointer_test.gd::test_a_control_wired_calls_on_a_move_over_it_and_on_a_left_click`,
+`tests/core/pointer_test.gd::test_a_click_taken_is_not_the_button_s_own_press_too`
+
+Why: the reference's hover chose what scrolled under a still pointer, and
+turned hover off in its bag for it.
+
+### CTL-030 The right button and the wheel are the top screen's cancel, up and down, before Godot's controls
+
+Only for a screen that takes them; a button or list under the pointer
+does not eat them first.
+
+- **Given** two screens, the top one taking them, **when** the right
+  button, the wheel up and down are pressed, **then** the top screen gets
+  the `dialogue` config's cancel, up and down; the left button is not one;
+  the one beneath gets nothing; a top screen that does not take them gets
+  nothing.
+
+Tests: `tests/core/pointer_test.gd::test_the_right_button_and_the_wheel_are_cancel_up_and_down`,
+`tests/core/pointer_test.gd::test_the_top_screen_gets_them_as_its_keys_only_if_it_takes_them`,
+`tests/core/pointer_test.gd::test_the_engine_reads_them_before_godot_s_controls`

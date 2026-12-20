@@ -373,6 +373,21 @@ Tests: `tests/pokedex/pokedex_screen_test.gd::test_the_switch_action_shows_the_n
 
 Tests: `tests/pokedex/pokedex_screen_test.gd::test_the_rows_say_their_words_in_the_language`
 
+### DEX-048 The pointer over a row puts the cursor on it, a click opens it as confirm; the wheel and right button are keys
+
+The engine's look and Studio's alike. Nothing while the entry is open.
+The right button is cancel, the wheel up and down, one row a notch; in
+the entry, the right button closes it and the wheel goes to the species
+seen before or after.
+
+- **Given** Ivysaur and Beedrill seen, **when** the pointer moves over the
+  third card, **then** the cursor on the third row with the `cursor`
+  sound; a click on a species not seen buzzes; a click on Ivysaur opens
+  its entry, where the wheel goes to Beedrill and back, and the right
+  button closes it.
+
+Tests: `tests/pokedex/pokedex_screen_test.gd::test_the_pointer_moves_the_cursor_a_click_opens_the_right_button_and_wheel_are_keys`
+
 ## The entry
 
 ### DEX-033 A species seen shows its picture, number, name and genus; once caught, the rest

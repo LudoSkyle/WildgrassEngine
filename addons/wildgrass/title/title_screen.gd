@@ -1,5 +1,7 @@
 ## The title screen: black lifts and the game's arrival plays, a prompt blinks
-## until a key, then the choices. Cancel comes back one step. A game's scene
+## until a key, then the choices. Cancel comes back one step. The pointer
+## over a choice puts the cursor there, a click runs it; the right button
+## and the wheel are cancel, up and down (feature 44). A game's scene
 ## extends it, keeps its own pictures and animations, and overrides
 ## `_arrival()`; it points `wildgrass/screens/title` to it.
 ##
@@ -22,6 +24,7 @@ enum Stage {
 const _Title := preload("res://addons/wildgrass/title/title.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## Black lifts over this time, in seconds.
 @export var fade_in_seconds := 0.5
@@ -133,6 +136,25 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
+## The pointer over choice `index`: the cursor there, with its sound.
+func point_at(index: int) -> void:
+	if not _pointable(index) or index == _cursor():
+		return
+	cursor = _shown[index]["id"]
+	_show_cursor()
+	_play(&"cursor")
+
+
+## A click on choice `index`: the cursor there, the choice run.
+func click_on(index: int) -> void:
+	if not _pointable(index):
+		return
+	cursor = _shown[index]["id"]
+	_show_cursor()
+	_play(&"confirm")
+	_run(index)
+
+
 ## The id of the choice under the cursor.
 func selected() -> StringName:
 	var at := _cursor()
@@ -155,8 +177,8 @@ func refresh() -> void:
 		button.text = texts.label(entry["text"])
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_Pointer.listen(button, point_at.bind(_buttons.size()), click_on.bind(_buttons.size()))
 		_buttons.append(button)
 		box.add_child(button)
 	if _cursor() < 0 and not _shown.is_empty():
@@ -229,6 +251,26 @@ func _blink() -> void:
 	var shown_prompt := get_node_or_null(prompt) as CanvasItem
 	if shown_prompt != null and title.config().show_prompt:
 		shown_prompt.visible = fmod(_time, blink_on_seconds + blink_off_seconds) < blink_on_seconds
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The pointer is read on the choices, once they take keys.
+func _pointable(index: int) -> bool:
+	return (
+		stage == Stage.CHOICES
+		and (_controls_ready or _time >= title.config().controls_delay)
+		and not is_closed()
+		and index >= 0
+		and index < _shown.size()
+	)
+
+
+func _play(role: StringName) -> void:
+	if services != null and services.audio != null:
+		services.audio.play(role)
 
 
 func _cursor() -> int:
