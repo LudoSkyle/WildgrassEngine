@@ -657,15 +657,14 @@ func enter_in_walking_state() -> void:
 		ride.get_off()
 
 
-## Before flying, an Escape Rope or Teleport: the player back on the
-## ground, no more held on its bike, which it keeps. Surfing ends where the
-## warp lands it.
+## Before flying, an Escape Rope or Teleport, as the reference's: the
+## player back on the ground, no more held on its bike, which it keeps;
+## surfing ends at once, back on the bike ridden before it
+## (`Wildgrass.ride.take_off()`).
 func fly_reset_attributes() -> void:
 	var ride := _player_ride()
-	if ride == null:
-		return
-	walker.level = 0
-	ride.held = false
+	if ride != null:
+		ride.take_off()
 
 
 ## The reference's `falling_hole_warp`: the player down the holes of the

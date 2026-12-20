@@ -107,6 +107,7 @@ func test_a_studio_zone_s_maps_world_maps_cell_and_groups_by_their_ids() -> void
 			"maps": [20, 99],
 			"worldmaps": [1, 0, 5],
 			"position": {"x": 3, "y": 4},
+			"warp": {"x": 7, "y": 9},
 			"wildGroups": ["group_3", "group_1"]
 		}
 	)
@@ -115,15 +116,20 @@ func test_a_studio_zone_s_maps_world_maps_cell_and_groups_by_their_ids() -> void
 	assert_array(zone.world_maps).is_equal([&"worldmap_1", &"worldmap_0"])
 	assert_object(zone.position).is_equal(Vector2i(3, 4))
 	assert_array(zone.encounters).is_equal([&"group_3", &"group_1"])
+	# Its warp, where Fly lands, on its first map.
+	assert_dict(zone.fly_point).is_equal({"map": &"map020", "cell": Vector2i(7, 9)})
 	_world.sandbox.write_json(
-		"Data/Studio/zones/zone_6.json", {"id": 6, "dbSymbol": "zone_6", "position": {"x": 3}}
+		"Data/Studio/zones/zone_6.json",
+		{"id": 6, "dbSymbol": "zone_6", "maps": [20], "position": {"x": 3}, "warp": {"x": 7}}
 	)
 	# Half a cell: none.
 	assert_object(_world.zones.find(&"zone_6").position).is_equal(Vector2i(-1, -1))
+	assert_dict(_world.zones.find(&"zone_6").fly_point).is_empty()
 	var bare := _world.zones.find(&"zone_0")
 	assert_array([bare.maps, bare.world_maps, bare.position, bare.encounters]).is_equal(
 		[[&"map002"], [], Vector2i(-1, -1), []]
 	)
+	assert_dict(bare.fly_point).is_empty()
 
 
 func test_a_studio_world_map_the_later_file_of_its_id_winning_its_cells_zones() -> void:

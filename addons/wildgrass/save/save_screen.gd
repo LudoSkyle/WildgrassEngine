@@ -85,21 +85,31 @@ func _run() -> void:
 	if target <= 0 or is_closed():
 		_end(false)
 		return
-	if ask_to_save and not await dialogue.confirm(save_text):
+	if ask_to_save and not await _confirm(save_text):
 		_end(false)
 		return
-	if ask_to_overwrite and save.has(target) and not await dialogue.confirm(overwrite_text):
+	if ask_to_overwrite and save.has(target) and not await _confirm(overwrite_text):
 		_end(false)
 		return
 	var written := save.write(target)
 	if written and not say_saved:
 		_end(true)
 		return
-	await dialogue.say(
-		saved_text if written else failed_text,
-		{"locked": written, "auto": saved_seconds if written else 0.0}
-	)
+	await _tell(saved_text if written else failed_text, written)
 	_end(written)
+
+
+## Asks `text` (a key), yes or no: true for yes, cancel saying no. In the
+## message box; a game's screen may ask its own way.
+func _confirm(text: String) -> bool:
+	return await dialogue.confirm(text)
+
+
+## Says `text` (a key): the game written (`written`), for `saved_seconds`,
+## no key hurrying it; else until read. In the message box; a game's screen
+## may say it its own way.
+func _tell(text: String, written: bool) -> void:
+	await dialogue.say(text, {"locked": written, "auto": saved_seconds if written else 0.0})
 
 
 ## The file to write, 0 to write none: `current`, the game's (else the

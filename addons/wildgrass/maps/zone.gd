@@ -21,6 +21,9 @@ extends Resource
 ## The player's cell on the world map while in it; (-1, -1): its first cell
 ## on the grid.
 @export var position := Vector2i(-1, -1)
+## Where Fly lands (feature 42): `{"map": <map id>, "cell": Vector2i}`;
+## empty, Fly cannot go there.
+@export var fly_point: Dictionary = {}
 ## The maps it covers.
 @export var maps: Array[StringName] = []
 ## Its wild Pokémon: encounter tables' ids, all of them whatever their
