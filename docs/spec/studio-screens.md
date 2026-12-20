@@ -469,6 +469,14 @@ Tests: `tests/studio/party_look_test.gd::test_a_place_shows_its_pokemon_as_the_r
 
 Tests: `tests/studio/party_look_test.gd::test_the_cursor_marks_the_place_its_two_drawings_a_second_each`
 
+### SSC-194 The mouse reaches a place through its pictures and the cursor's mark
+
+- **Given** three Pokémon, **when** the mouse moves onto the third place,
+  **then** the mark on it; pressed there, under the mark, "Do what with
+  Pichu?" on the bottom line.
+
+Tests: `tests/studio/party_look_test.gd::test_the_mouse_reaches_a_place_through_its_pictures_and_its_mark_a_click_asks`
+
 ### SSC-025 Asking darkens all but the place, its choices by the place, kept on the screen
 
 The right column's choices move left rather than past the screen's edge,

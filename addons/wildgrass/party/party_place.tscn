@@ -62,12 +62,14 @@ offset_left = 60.0
 offset_top = 24.0
 offset_right = 152.0
 offset_bottom = 28.0
+mouse_filter = 2
 color = Color(0.1, 0.1, 0.1, 1)
 
 [node name="Fill" type="ColorRect" parent="Bar"]
 layout_mode = 0
 offset_right = 92.0
 offset_bottom = 4.0
+mouse_filter = 2
 color = Color(0.3, 0.8, 0.35, 1)
 
 [node name="Hp" type="Label" parent="."]

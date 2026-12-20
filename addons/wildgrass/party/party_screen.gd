@@ -49,6 +49,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Items := preload("res://addons/wildgrass/bag/items.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _Cursor := preload("res://addons/wildgrass/party/party_screen_cursor.gd")
 
 @export_group("Nodes")
 ## The `Control` the places go in.
@@ -281,9 +282,9 @@ func _on_input(event: InputEvent) -> bool:
 	elif dialogue.is_action(event, "confirm"):
 		_confirm()
 	elif dialogue.is_action(event, "up"):
-		_go(_above(index))
+		_go(_Cursor.above(index, _places.size()))
 	elif dialogue.is_action(event, "down"):
-		_go(_below(index))
+		_go(_Cursor.below(index, _places.size()))
 	elif dialogue.is_action(event, "left"):
 		_go(wrapi(index - 1, 0, _places.size()))
 	elif dialogue.is_action(event, "right"):
@@ -297,31 +298,15 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
-## The place a column down from `at`: two places on, else back to the
-## first row, as the reference.
-func _below(at: int) -> int:
-	var next := at + 2
-	return next if next < _places.size() else at % 2
-
-
-## The place a column up from `at`: two places back, else the last row the
-## party fills in that column, as the reference.
-func _above(at: int) -> int:
-	var next := at - 2
-	if next < 0:
-		next += 6
-		while next >= _places.size():
-			next -= 2
-	return next
-
-
 ## The places, a Pokémon each.
 func _build() -> void:
 	var holder := get_node_or_null(places)
 	if holder == null:
 		holder = self
+	# Out at once, freed later: a click on one may be rebuilding them.
 	for place in _places:
-		place.free()
+		holder.remove_child(place)
+		place.queue_free()
 	_places.clear()
 	for at in party.size():
 		var place := place_scene.instantiate() as WgPartyPlace
@@ -332,6 +317,7 @@ func _build() -> void:
 		if at < positions.size():
 			place.position = positions[at]
 		place.show_pokemon(party.at(at))
+		_Cursor.listen(self, place, at)
 		_places.append(place)
 
 
@@ -356,6 +342,20 @@ func _on_party_changed() -> void:
 	elif _picked >= 0:
 		_places[_picked].picked = true
 	_show_cursor()
+
+
+## The pointer over place `at`: the cursor there.
+func point_at(at: int) -> void:
+	_Cursor.point_at(self, at)
+
+
+## A click on place `at`: confirmed there, as the confirm key.
+func click_on(at: int) -> void:
+	_Cursor.click_on(self, at)
+
+
+func _takes_pointer_keys() -> bool:
+	return true
 
 
 func _go(at: int) -> void:

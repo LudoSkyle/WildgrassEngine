@@ -162,11 +162,13 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 
 ## Mouse
 
-The pause menu, the battle, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
+The pause menu, the battle, the party, the title and the Pokédex take the mouse, in the engine's look and Studio's; the other screens get it in turn.
 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
+
+The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
 A screen of yours takes it the same way. It wires each control in `_on_open()` and returns true from `_takes_pointer_keys()`:
 

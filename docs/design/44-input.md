@@ -368,7 +368,10 @@ pages and, where texts or configs change, a sample branch.
    goes in a helper of its own (`battle_screen_pointer.gd`): the battle
    screen is at 950 lines. Done: BTL-146, SSC-192.
 7. **The bag and the party**, both looks. The party screen is at 940 lines:
-   its pointer code goes in a helper too.
+   its pointer code goes in a helper too. The party in its own pull request
+   (PTY-073, SSC-194): `party_screen_cursor.gd` holds where the cursor
+   goes, the columns' keys and the pointer's places; the engine's place
+   lets the pointer through its HP bar.
 8. **The save slots**, after the interface session's save screen is
    merged: Studio's look shares its cards (`studio_save_cards.gd`).
 9. **The map**: a click on the player opens the menu.

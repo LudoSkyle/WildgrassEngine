@@ -7,6 +7,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _folder := ""
@@ -252,6 +253,21 @@ func test_asking_darkens_all_but_the_place_its_choices_by_the_place() -> void:
 	_press("ui_right")
 	_press("ui_accept")
 	assert_float(_region(dark).size.x).is_equal(322.0)
+
+
+func test_the_mouse_reaches_a_place_through_its_pictures_and_its_mark_a_click_asks() -> void:
+	_party(3)
+	var screen := _open()
+	_world.screens.advance(1.0)
+	Mouse.move_onto(_place(screen, 2))
+	assert_int(screen.index).is_equal(2)
+	assert_that((screen.get_node("Mark") as Control).position).is_equal(
+		_place(screen, 2).position + WgStudioPartyScreen.CURSOR_AT
+	)
+	# Under the mark, the place still takes the click.
+	Mouse.press_on(_place(screen, 2))
+	assert_int(screen.index).is_equal(2)
+	assert_str((screen.get_node("Line/Text") as Label).text).is_equal("Do what with Pichu?")
 
 
 func test_the_right_column_s_choices_stay_on_the_screen_and_above_the_bar() -> void:
