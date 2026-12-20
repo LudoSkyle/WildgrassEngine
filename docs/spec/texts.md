@@ -1081,6 +1081,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.loafing` | {pokemon} is loafing around! (Truant) | `100019:445` |
 | `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
 | `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
+| `wg.battle.mummy` | {pokemon}'s Ability became Mummy! (Mummy) | `100019:463` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
