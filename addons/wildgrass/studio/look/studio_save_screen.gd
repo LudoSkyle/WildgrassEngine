@@ -81,6 +81,7 @@ func _on_open(args: Dictionary) -> void:
 		)
 	)
 	cards.build(self)
+	cards.listen(_point_card, _click_card)
 	_frame.add_keys(self, [key_save_text, null, null, key_quit_text])
 	_frame.add_asking(self)
 	super._on_open(args)
@@ -130,6 +131,53 @@ func _on_input(event: InputEvent) -> bool:
 	else:
 		return false
 	return true
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The cards are a row: the wheel goes left and right.
+func _pointer_key(key: String) -> String:
+	return {"up": "left", "down": "right"}.get(key, key)
+
+
+## The pointer over the card at `place`, 0 the middle one, while a file is
+## chosen: as the cards' `pointer_act()` says.
+func _point_card(place: int) -> void:
+	_pointer_on(place, false)
+
+
+## A click on the card at `place`: as the cards' `pointer_act()` says; the
+## row stays with the game's file unless it may be written in any.
+func _click_card(place: int) -> void:
+	_pointer_on(place, true)
+
+
+func _pointer_on(place: int, clicked: bool) -> void:
+	if (
+		not _choosing
+		or is_closed()
+		or cards.is_moving()
+		or cards.state_of(cards.index + place) == _Cards.State.HIDDEN
+	):
+		return
+	var act := _Cards.pointer_act(place, clicked)
+	if act["step"] != 0:
+		if not save.config().save_anywhere:
+			if clicked:
+				_play(&"buzzer")
+			return
+		cards.move(act["step"])
+		_play(&"cursor")
+	if act["confirm"]:
+		_play(&"confirm")
+		_choose(cards.selected())
+
+
+func _play(role: StringName) -> void:
+	if services.audio != null:
+		services.audio.play(role)
 
 
 ## The file chosen on the cards, 0 if cancelled.

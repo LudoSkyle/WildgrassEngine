@@ -371,14 +371,18 @@ func handle_input(event: InputEvent) -> bool:
 
 
 ## A press of the pointer's right button or wheel: the `dialogue` key it
-## is (`pointer.gd`), as an action of `actions`, given to the top screen if
-## it takes them (`_takes_pointer_keys()`). True if given: Godot's controls
-## under the pointer do not read it too.
+## is (`pointer.gd`, then the screen's `_pointer_key()`), as an action of
+## `actions`, given to the top screen if it takes them
+## (`_takes_pointer_keys()`). True if given: Godot's controls under the
+## pointer do not read it too.
 func handle_pointer_key(event: InputEvent, actions: Dictionary) -> bool:
-	var key := _Pointer.key_of(event)
 	var screen := top()
-	if key.is_empty() or screen == null or not screen._takes_pointer_keys():
+	if screen == null or not screen._takes_pointer_keys():
 		return false
+	var key := _Pointer.key_of(event)
+	if key.is_empty():
+		return false
+	key = screen._pointer_key(key)
 	var pressed := InputEventAction.new()
 	pressed.action = str(actions.get(key, ""))
 	pressed.pressed = true
