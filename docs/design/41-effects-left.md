@@ -52,7 +52,7 @@ it, and no second way is added.**
 | The battle's place | a setup field drawn from the map's tags, the terrain first | 12 | 17, 21 |
 | Calling another move | one helper: no PP, unstoppable, its replacement line (18:126 "Waggling a finger let it use {move}!"…), a random target when none; one exclusion table per caller in `battle_config.gd`, as `copycat_excluded` | 17 | — |
 | Setting types | a setter on `WgBattler` that clears the added type and keeps Transform's `_own_types` right; a "types can't change" gate reading Multitype and RKS System (batch 8) | 10 | 21, 27 |
-| Changing an ability | `change_ability()` with `UNCHANGEABLE` and one list of abilities a receiver can't copy, the reference's own (Trace's `UNCOPIABLE` can't serve); its banner and words | 22 | 40 |
+| Changing an ability | `can_change()` with `UNCHANGEABLE`, `UNRECEIVABLE` (the reference's own; Trace's `UNCOPIABLE` can't serve) and `KEPT_FROM`; `give_ability()` and `swap_abilities()`, their banners and words | 22 | 40 |
 | Toggling a field or side effect | find it, refuse or end it, or add it with its turns | 25 | 26 |
 | The weather felt | a hook told when the weather starts, ends, is cleared or is masked (Air Lock), and a "counts as sun / as rain" reader for every reader of the weather | 30 | 40 |
 | Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
@@ -632,6 +632,19 @@ Visible choices:
   lift Gastro Acid with the change.
 - Role Play's and Skill Swap's words: the main games name both
   abilities; the reference's are to be read.
+
+Batch 22 is built (MOV-291 to MOV-294). `can_change()` of
+`battle_abilities.gd` tests a change with the reference's lists:
+`UNCHANGEABLE` for the receiver, `UNRECEIVABLE` for the giver, and
+`KEPT_FROM` by move. `give_ability()` shows both banners, says the words,
+then has the new ability come in unless it is the Pokémon's own;
+`swap_abilities()` changes both before either comes in. Power of Alchemy
+and Receiver are asked as an ally faints, before its effects go. The
+wikis are silent on Gastro Acid and on the words, so a suppressed
+receiver stays suppressed, Role Play says 19:405 "{pokemon} acquired
+{ability}!" and Skill Swap 19:508, as the reference. Worry Seed waking
+its target, which two wikis affirm, is the reference's too: Insomnia
+comes in and cures.
 
 ### Batch 23: Guard Split, Power Split, Speed Swap, Power Trick, Guard Swap, Power Swap, Heart Swap, Psych Up, Topsy-Turvy
 

@@ -1003,6 +1003,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
 | `wg.battle.pickpocketed` | It stole {pokemon}'s {item}! (Pickpocket, the user named) | `100019:460` |
 | `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
+| `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
+| `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
+| `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |
 | `wg.battle.fell_for_feint` | {pokemon} fell for the feint! (Feint, Hyperspace Hole) | `100019:526` |

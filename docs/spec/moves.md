@@ -1645,6 +1645,80 @@ Why: Better than the reference: the holder plays the move it sends back,
 its user the target, as the main games; the reference has the user play
 it on itself.
 
+### MOV-291 Entrainment, Simple Beam and Worry Seed give their target an ability
+
+Entrainment gives its target its user's ability, Simple Beam Simple,
+Worry Seed Insomnia, till it leaves, as the reference: the target's
+banner, the new one's, "{pokemon} acquired {ability}!", then the new
+ability comes in as on entering (an Intimidate scares, Insomnia wakes it),
+unless it is the target's own. A target with that ability already, one
+whose ability can't change (`UNCHANGEABLE`), or one the move can't
+replace (Truant; Simple, Insomnia: `KEPT_FROM`) is left out; Entrainment
+also needs an ability its user has and a target can take (none while
+suppressed, none of `UNRECEIVABLE`). "But it failed!" when all are left
+out. A suppressed target takes the ability, still suppressed; sent back
+by Magic Coat, the move is tested again on its new target.
+
+- **Given** a user of Intimidate, **when** it uses Entrainment on a foe,
+  **then** the foe has Intimidate and scares the user.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/changed_abilities_test.gd::test_the_lists_are_the_reference_s`,
+`tests/battle/changed_abilities_test.gd::test_can_change_tests_the_giver_the_receiver_and_the_move`,
+`tests/battle/changed_abilities_test.gd::test_entrainment_gives_its_user_s_ability_which_comes_in`,
+`tests/battle/changed_abilities_test.gd::test_entrainment_fails_on_a_target_left_out`,
+`tests/battle/changed_abilities_test.gd::test_entrainment_from_a_suppressed_user_fails`,
+`tests/battle/changed_abilities_test.gd::test_simple_beam_gives_simple_even_from_a_suppressed_user`,
+`tests/battle/changed_abilities_test.gd::test_simple_beam_fails_on_simple_or_truant`,
+`tests/battle/changed_abilities_test.gd::test_worry_seed_gives_insomnia_waking_its_target`,
+`tests/battle/changed_abilities_test.gd::test_a_suppressed_target_takes_the_ability_underneath_still_suppressed`,
+`tests/battle/changed_abilities_test.gd::test_a_move_sent_back_gives_the_ability_the_other_way`,
+`tests/battle/changed_abilities_test.gd::test_a_move_sent_back_tests_its_new_target`,
+`tests/battle/changed_abilities_test.gd::test_no_move_changes_its_user_s_own_ability`,
+`tests/battle/changed_abilities_test.gd::test_an_ability_given_back_as_its_own_does_not_come_in_again`
+
+### MOV-292 Role Play copies its target's ability
+
+Role Play's user takes its target's ability till it leaves, as Entrainment
+the other way: "{pokemon} acquired {ability}!", the user named. Left out
+as Entrainment's target, the user and the target swapped.
+
+- **Given** a foe of Intimidate, **when** a Pokémon uses Role Play on it,
+  **then** the user has Intimidate and scares the foe.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_role_play_copies_its_target_s_ability`,
+`tests/battle/changed_abilities_test.gd::test_role_play_fails_on_an_ability_left_out`
+
+### MOV-293 Skill Swap swaps its user's and its target's abilities
+
+Skill Swap swaps the user's ability and its target's, as the reference:
+both banners, both new ones, "{pokemon} swapped Abilities with its
+target!", then each comes in, the user first, unless it has its own back.
+It fails if they have the same ability, or if either can't give or take
+it.
+
+- **Given** a user of Intimidate and a foe of Clear Body, **when** it uses
+  Skill Swap, **then** the foe's Intimidate meets the user's Clear Body.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_skill_swap_swaps_then_each_comes_in_the_user_first`,
+`tests/battle/changed_abilities_test.gd::test_skill_swap_fails_on_an_ability_left_out_on_either_side`,
+`tests/battle/changed_abilities_test.gd::test_swapped_back_its_own_does_not_come_in_again`
+
+### MOV-294 Power of Alchemy and Receiver take a fainted ally's ability
+
+An ally of a holder of Power of Alchemy or Receiver fainting on the field
+gives the holder its ability, as the reference: "{pokemon}'s {ability}
+was taken over!", the holder named and the ally's ability said, before
+the ally's words. Not an ability left out (`UNRECEIVABLE`), not a
+suppressed one, not once the battle is decided.
+
+- **Given** a holder of Receiver beside an ally of Intimidate, **when**
+  the ally faints, **then** the holder has Intimidate.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_receiver_takes_a_fainted_ally_s_ability`,
+`tests/battle/changed_abilities_test.gd::test_receiver_takes_no_ability_left_out_nor_a_suppressed_one`,
+`tests/battle/changed_abilities_test.gd::test_receiver_takes_nothing_from_a_foe_itself_or_once_the_battle_is_won`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

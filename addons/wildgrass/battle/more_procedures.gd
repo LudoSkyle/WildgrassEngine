@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _Calling := preload("res://addons/wildgrass/battle/procedures/calling.gd")
+const _AbilityChange := preload("res://addons/wildgrass/battle/procedures/ability_change.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -19,6 +20,11 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"imprison": preload("res://addons/wildgrass/battle/procedures/imprison.gd"),
 	&"snatch": preload("res://addons/wildgrass/battle/procedures/snatch.gd"),
 	&"magic_coat": preload("res://addons/wildgrass/battle/procedures/magic_coat.gd"),
+	&"entrainment": _AbilityChange,
+	&"simple_beam": _AbilityChange,
+	&"worry_seed": _AbilityChange,
+	&"role_play": _AbilityChange,
+	&"skill_swap": _AbilityChange,
 }
 
 

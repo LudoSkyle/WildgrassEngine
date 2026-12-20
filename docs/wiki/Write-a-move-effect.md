@@ -229,6 +229,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `imprison` | its user's foes can't use a move it knows till it leaves |
 | `snatch` | for the turn, its user steals and plays the next `snatchable` move another uses |
 | `magic_coat` | for the turn, its user sends back the `reflectable` status moves reaching it |
+| `entrainment` | its target takes its user's ability till it leaves |
+| `simple_beam`, `worry_seed` | its target's ability becomes Simple, Insomnia |
+| `role_play` | its user takes its target's ability |
+| `skill_swap` | its user and its target swap abilities |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

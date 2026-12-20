@@ -127,6 +127,9 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.flash_fire": "100019:427",
 	"wg.battle.pickpocketed": "100019:460",
 	"wg.battle.traced": "100019:381",
+	"wg.battle.acquired": "100019:405",
+	"wg.battle.swapped_abilities": "100019:508",
+	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.burned_out": "100059:1856",
 	"wg.battle.fell_for_feint": "100019:526",
@@ -511,7 +514,11 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move", "NUM1(0002)": "count"}
 		elif key.begins_with("wg.battle.type_added") or key.begins_with("wg.battle.protean"):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
-		elif key.begins_with("wg.battle.traced"):
+		elif (
+			key.begins_with("wg.battle.traced")
+			or key.begins_with("wg.battle.acquired")
+			or key.begins_with("wg.battle.taken_over")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ABILITY(0001)": "ability"}
 		elif key == "wg.battle.what_will":
 			all[key] = {"010C(0000)": "pokemon"}
