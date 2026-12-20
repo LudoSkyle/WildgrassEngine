@@ -47,6 +47,22 @@ static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice)
 	}
 
 
+## Which of two actions of a priority goes last (`before()`, after Quick
+## Claw), as the reference's: 1 if `a`, -1 if `b`, 0 if neither. A Stall
+## holder's after one holding no Lagging Tail or Full Incense (nor Stall);
+## else a holder of one, working, after one holding none.
+static func lags_behind(a: Dictionary, b: Dictionary) -> int:
+	if a.get("last", false) and not b.get("last", false) and not b.get("lagging_held", false):
+		return 1
+	if b.get("last", false) and not a.get("last", false) and not a.get("lagging_held", false):
+		return -1
+	if a.get("lagging", false) and not b.get("lagging_held", false):
+		return 1
+	if b.get("lagging", false) and not a.get("lagging_held", false):
+		return -1
+	return 0
+
+
 ## Pursuit aimed at a Pokémon about to switch out goes first, before the
 ## switches (`pursuing`), as the reference's.
 static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
@@ -65,8 +81,8 @@ static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
 ## A Pursuit going first, then switches, items, Mega Evolutions (`WgBattle.BRACKETS`), then
 ## moves (a wild foe's running too) by priority, then the ones an effect
 ## lets go first (Quick Claw), then a Stall holder's move after the others
-## (design 41, batch 38) and a Lagging Tail holder's (`lags_behind()`),
-## then speed (two moves under Trick Room: the slower first); a tie drawn.
+## (design 41, batch 38), then speed (two moves under Trick Room: the
+## slower first); a tie drawn.
 static func before(a: Dictionary, b: Dictionary) -> bool:
 	var pursuing_a: bool = a.get("pursuing", false)
 	if pursuing_a != b.get("pursuing", false):
@@ -90,22 +106,6 @@ static func before(a: Dictionary, b: Dictionary) -> bool:
 			return a["speed"] < b["speed"]
 		return a["speed"] > b["speed"]
 	return a["tie"] < b["tie"]
-
-
-## Which of two actions of a priority goes last, as the reference's: 1 if
-## `a`, -1 if `b`, 0 if neither. A Stall holder's after one holding no
-## Lagging Tail or Full Incense (nor Stall); else a holder of one, working,
-## after one holding none.
-static func lags_behind(a: Dictionary, b: Dictionary) -> int:
-	if a.get("last", false) and not b.get("last", false) and not b.get("lagging_held", false):
-		return 1
-	if b.get("last", false) and not a.get("last", false) and not a.get("lagging_held", false):
-		return -1
-	if a.get("lagging", false) and not b.get("lagging_held", false):
-		return 1
-	if b.get("lagging", false) and not a.get("lagging_held", false):
-		return -1
-	return 0
 
 
 ## The move `choice` uses: one an effect forces, Struggle for a slot out of
