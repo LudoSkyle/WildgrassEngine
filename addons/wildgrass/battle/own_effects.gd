@@ -52,6 +52,10 @@ const _AbsorbItem := preload("res://addons/wildgrass/battle/items/absorb_item.gd
 const _StatusOrb := preload("res://addons/wildgrass/battle/items/status_orb.gd")
 const _KingsRock := preload("res://addons/wildgrass/battle/items/kings_rock.gd")
 const _ResistBerry := preload("res://addons/wildgrass/battle/items/resist_berry.gd")
+const _SpeciesStat := preload("res://addons/wildgrass/battle/items/species_stat.gd")
+const _HalfSpeed := preload("res://addons/wildgrass/battle/items/half_speed.gd")
+const _AccuracyItem := preload("res://addons/wildgrass/battle/items/accuracy_item.gd")
+const _CriticalItem := preload("res://addons/wildgrass/battle/items/critical_item.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
 
@@ -277,6 +281,9 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"choice_scarf": _ChoiceItem,
 	&"assault_vest": _ChoiceItem,
 	&"wide_lens": preload("res://addons/wildgrass/battle/items/wide_lens.gd"),
+	&"zoom_lens": _AccuracyItem,
+	&"lax_incense": _AccuracyItem,
+	&"bright_powder": _AccuracyItem,
 	&"sea_incense": _TypePower,
 	&"sharp_beak": _TypePower,
 	&"odd_incense": _TypePower,
@@ -379,6 +386,24 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"ring_target": preload("res://addons/wildgrass/battle/items/ring_target.gd"),
 	&"safety_goggles": preload("res://addons/wildgrass/battle/items/safety_goggles.gd"),
 	&"quick_claw": preload("res://addons/wildgrass/battle/items/quick_claw.gd"),
+	&"light_ball": _SpeciesStat,
+	&"thick_club": _SpeciesStat,
+	&"deep_sea_tooth": _SpeciesStat,
+	&"deep_sea_scale": _SpeciesStat,
+	&"metal_powder": _SpeciesStat,
+	&"quick_powder": _SpeciesStat,
+	&"eviolite": preload("res://addons/wildgrass/battle/items/eviolite.gd"),
+	&"power_band": _HalfSpeed,
+	&"power_belt": _HalfSpeed,
+	&"power_bracer": _HalfSpeed,
+	&"power_lens": _HalfSpeed,
+	&"power_weight": _HalfSpeed,
+	&"macho_brace": _HalfSpeed,
+	&"iron_ball": _HalfSpeed,
+	&"razor_claw": _CriticalItem,
+	&"scope_lens": _CriticalItem,
+	&"leek": _CriticalItem,
+	&"lucky_punch": _CriticalItem,
 	&"big_root": preload("res://addons/wildgrass/battle/items/big_root.gd"),
 	&"white_herb": preload("res://addons/wildgrass/battle/items/white_herb.gd"),
 	&"mental_herb": preload("res://addons/wildgrass/battle/items/mental_herb.gd"),
