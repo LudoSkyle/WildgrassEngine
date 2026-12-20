@@ -552,6 +552,16 @@ func _process(delta: float) -> void:
 	dialogue.repeat_keys(delta)
 
 
+## The pointer's right button and wheel, before Godot's controls under it
+## (a list would scroll): the top screen's keys if it takes them.
+func _input(event: InputEvent) -> void:
+	if (
+		event is InputEventMouseButton
+		and screens.handle_pointer_key(event, dialogue.config().actions)
+	):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if screens.handle_input(event):
 		get_viewport().set_input_as_handled()

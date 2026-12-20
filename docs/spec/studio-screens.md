@@ -755,6 +755,14 @@ Why: the reference writes "310.00 kg" in every language. It keeps a
 form's letters as they are in French only; the upper case in every
 language was chosen by Ludovic, 2026-12-07.
 
+### SSC-189 The mouse reaches the list's buttons through what is drawn on them
+
+- **Given** eight seen, **when** the pointer moves over the third button,
+  **then** the cursor on the second row; a click on the fourth opens the
+  third row's entry.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_mouse_reaches_the_buttons_through_what_is_drawn_on_them`
+
 ## The options
 
 ### SSC-059 The options' pictures stand where the reference puts them, a button an option

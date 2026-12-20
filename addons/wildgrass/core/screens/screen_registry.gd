@@ -11,6 +11,7 @@ signal screen_closed(screen_name: StringName)
 signal input_taken(event: InputEvent)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const SETTING_PREFIX := "wildgrass/screens/"
 ## A tick of the crossfades (`WgScreen.crossfade`): one of RPG Maker's frames.
 const TICK := 1.0 / 60.0
@@ -366,6 +367,22 @@ func handle_input(event: InputEvent) -> bool:
 		event.set_meta(&"quiet", true)
 	_took_frame = Engine.get_process_frames()
 	input_taken.emit(event)
+	return true
+
+
+## A press of the pointer's right button or wheel: the `dialogue` key it
+## is (`pointer.gd`), as an action of `actions`, given to the top screen if
+## it takes them (`_takes_pointer_keys()`). True if given: Godot's controls
+## under the pointer do not read it too.
+func handle_pointer_key(event: InputEvent, actions: Dictionary) -> bool:
+	var key := _Pointer.key_of(event)
+	var screen := top()
+	if key.is_empty() or screen == null or not screen._takes_pointer_keys():
+		return false
+	var pressed := InputEventAction.new()
+	pressed.action = str(actions.get(key, ""))
+	pressed.pressed = true
+	handle_input(pressed)
 	return true
 
 

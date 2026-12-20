@@ -595,6 +595,19 @@ Tests: `tests/title/title_test.gd::test_the_engine_choices_and_a_game_s_go_befor
 Tests: `tests/title/title_screen_test.gd::test_a_choice_hides_the_logo_and_the_prompt_while_it_runs_then_shows_them_again`,
 `tests/title/title_screen_test.gd::test_a_node_already_hidden_stays_hidden_and_a_choice_returning_true_closes_the_title`
 
+### MNU-094 The pointer over a choice chooses it, a click runs it; the wheel and right button are keys
+
+Not before the choices show and take keys, nor while one runs. The right
+button is cancel, back to the prompt; the wheel moves up and down.
+
+- **Given** the choices shown, **when** the pointer moves over Quit,
+  **then** Quit is chosen with the `cursor` sound; a still pointer, Quit
+  again or a place past the last chooses none; the wheel up
+  chooses Options; a click on the first choice runs it; the right button
+  goes back to the prompt.
+
+Tests: `tests/title/title_screen_test.gd::test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_back`
+
 ### MNU-043 Options opens its screen over the title, then back; Quit quits
 
 `quit_game` may be replaced to say goodbye first. On the web and on a

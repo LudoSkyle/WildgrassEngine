@@ -245,7 +245,8 @@ player.
 #### One way, shared by every screen
 
 The pause menu's way (MNU-010) becomes the engine's, in one helper
-(`core/screens/pointer.gd`), and the menu moves onto it:
+(`core/screens/pointer.gd`), and the menu moves onto it once the menu
+styles are merged (both styles):
 
 - **`listen(control, on_point, on_click)`** wires a control: the pointer
   moving over it calls `on_point`, a left press on it calls `on_click`.
@@ -354,8 +355,10 @@ pages and, where texts or configs change, a sample branch.
    applied, the layers and the reset, the options' new row kind. The words
    in the sample.
 4. **The controls screen, Studio's look.**
-5. **The pointer helper, right click and wheel**, the pause menu moved onto
-   it, then the title and the Pokédex (list and entry), both looks.
+5. **The pointer helper, right click and wheel**, then the title and the
+   Pokédex (list and entry), both looks. Done: CTL-029, CTL-030, MNU-094,
+   DEX-048, SSC-189. The pause menu moves onto it after the menu styles,
+   both styles.
 6. **The battle**: the menu, the moves, the targets, both looks. Its code
    goes in a helper of its own (`battle_screen_pointer.gd`): the battle
    screen is at 950 lines.
