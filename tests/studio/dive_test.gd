@@ -101,6 +101,44 @@ func test_it_runs_before_the_ride_s_surf_and_without_common_event_29_never() -> 
 	assert_array(after).is_equal([false, true])
 
 
+func test_facing_a_headbutt_tree_the_action_key_runs_common_event_20_after_the_dive() -> void:
+	T.layer(_world.maps.current, _world.tile_set, {Vector2i(8, 6): T.HEADBUTT_TREE}, 2)
+	T.layer(_world.maps.current, _world.tile_set, {Vector2i(5, 3): T.HEADBUTT_TREE}, 3)
+	_world.tiles.forget_layers()
+	_studio = StudioProject.install(_world)
+	# Without common event 20, nothing.
+	assert_int(await _confirm_on(Vector2i(8, 5))).is_equal(0)
+	ResourceSaver.save(WgCommonEvent.new(), _world.sandbox.root + "common_events/20.tres")
+	var after: Array[bool] = []
+	_world.hooks.add(
+		&"interact",
+		&"test_after",
+		func(handled: bool, _cell: Vector2i, _walker: WgWalker) -> bool:
+			after.append(handled)
+			return handled
+	)
+	assert_int(await _confirm_on(Vector2i(8, 5))).is_equal(20)
+	# The filters of priority 0, the ride's surf among them, see it answered.
+	assert_array(after).is_equal([true])
+	_world.hooks.remove(&"interact", &"test_after")
+	# Not facing it: nothing; standing on it: nothing.
+	_world.player.place_at(Vector2i(8, 5), 0, Vector2i.UP)
+	_world.events.commons.wanted = 0
+	await _world.walkers.interact(_world.player)
+	assert_int(_world.events.commons.wanted).is_equal(0)
+	assert_int(await _confirm_on(Vector2i(8, 6))).is_equal(0)
+	# The dive first: deep under the player, a tree before it.
+	ResourceSaver.save(WgCommonEvent.new(), _world.sandbox.root + "common_events/29.tres")
+	assert_int(await _confirm_on(Vector2i(5, 2))).is_equal(29)
+	# Another character facing it: nothing.
+	var other := _world.walker(Vector2i(8, 5))
+	other.facing = Vector2i.DOWN
+	_world.player.place_at(Vector2i(1, 8), 0, Vector2i.DOWN)
+	_world.events.commons.wanted = 0
+	await _world.walkers.interact(other)
+	assert_int(_world.events.commons.wanted).is_equal(0)
+
+
 func test_a_cell_s_tags_read_by_every_word_alike() -> void:
 	_world.player.place_at(Vector2i(3, 2), 0, Vector2i.RIGHT)
 	var checks := [

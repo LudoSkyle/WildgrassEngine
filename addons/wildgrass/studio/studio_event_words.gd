@@ -132,6 +132,37 @@ func timed_event_remaining_time(event_id := 0, map_id := 0) -> int:
 	return int(_story().value(at)) - current_time()
 
 
+## The reference's honey tree `id` (`honey_tree_event`, feature 42,
+## `Wildgrass.honey_trees`): a Pokémon there says `wg.honey_tree.slathered`
+## and, once it may be fought, comes out for a wild battle once the script
+## ends (as `call_battle_wild`), the tree empty again; else, or with none
+## there (`wg.honey_tree.sweet_scent` said first), the player with Honey is
+## asked `wg.honey_tree.slather`: yes, one is taken and the tree slathered.
+func honey_tree_event(id: int) -> void:
+	var trees: WgHoneyTrees = _events().honey_trees
+	if trees == null:
+		_unsupported("honey trees (no honey trees)")
+		return
+	if trees.has_pokemon(id):
+		await say("wg.honey_tree.slathered")
+		if trees.can_battle(id):
+			var found := trees.take(id)
+			if not found.is_empty():
+				call_battle_wild(found["species"], found["level"])
+			return
+	else:
+		await say("wg.honey_tree.sweet_scent")
+	var honey := StringName(trees.config().honey_item)
+	if not has_item(honey):
+		return
+	var dialogue: WgDialogueService = _events().dialogue
+	if dialogue == null:
+		return
+	if bool(await dialogue.confirm("wg.honey_tree.slather", _events().message_options())):
+		take_item(honey)
+		trees.slather(id)
+
+
 ## The tone of the hour shown at once, the player's clock read again with
 ## switch 7 (`TJN.force_update_tone`).
 func force_update_tone() -> void:

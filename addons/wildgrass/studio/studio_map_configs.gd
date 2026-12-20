@@ -450,6 +450,13 @@ func write_reflections(config_folder: String) -> String:
 	)
 
 
+## Writes the reference's Flash (`_Studio.LIGHTS`: switch 55 grows the
+## player's light) into the game's `lights` config, its other fields kept:
+## an imported game runs without the Studio layer. Returns its path, or "".
+func write_lights(config_folder: String) -> String:
+	return _merge_config(config_folder, "lights.json", _Studio.LIGHTS, "Flash's switch")
+
+
 ## Writes the reference's Pokédex (`_Studio.POKEDEX`: the list of the
 ## species seen, the menu's switch) into the game's `pokedex` config, its
 ## other fields kept: an imported game runs without the Studio layer.
