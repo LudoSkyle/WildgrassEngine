@@ -1037,6 +1037,114 @@ Why: Better than the reference: its Mist keeps off an Infiltrator's stat
 drops. Poképédia and the Pokémon fandom wiki both list Mist among what
 Infiltrator ignores.
 
+## Factor rows
+
+### ABL-093 Reckless strengthens its holder's recoil moves by a fifth, Struggle too
+
+As the reference: × 1.2 on the power of its moves whose procedure is
+`recoil` or `struggle`; no banner.
+
+- **Given** a Reckless holder, **when** Double-Edge or Struggle's power
+  is counted, **then** × 1.2; Tackle, or the foe's Double-Edge, × 1.
+- **Given** a Reckless holder, **when** its Double-Edge hits, **then**
+  about 1.2 times the damage.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_reckless_strengthens_its_recoil_moves_and_struggle_by_a_fifth`,
+`tests/battle/factor_abilities_test.gd::test_a_reckless_double_edge_hits_harder`
+
+Why: as the reference's, which strengthens Struggle; Poképédia does not
+say, and the other wikis are unreachable.
+
+### ABL-094 Shadow Shield halves a move on its holder at full HP, as Multiscale
+
+As the reference, a mold breaker goes past it.
+
+- **Given** a foe of Shadow Shield at full HP, **when** Tackle's power is
+  counted, **then** × 0.5; a HP down, or from a Mold Breaker, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_shadow_shield_halves_a_move_at_full_hp_as_multiscale`
+
+Why: as the reference's; a mold breaker does not go past it in the main
+games, with no two wikis to settle it.
+
+### ABL-095 Fluffy halves a contact move on its holder and doubles a Fire move
+
+As the reference: a contact move × 0.5, a Fire contact move too; from a
+mold breaker, the contact is not halved, so its Fire contact move is
+× 2.
+
+- **Given** a foe of Fluffy, **when** a contact move's power is counted,
+  **then** × 0.5; Flame Wheel × 2; a Fire contact move × 0.5; a move
+  with neither, or the holder's own, × 1.
+- **Given** a Mold Breaker user, **then** its contact move × 1, its Fire
+  contact move × 2.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_fluffy_halves_contact_and_doubles_fire_on_its_holder`
+
+Why: as the reference's; the main games give a Fire contact move × 1,
+with no two wikis to settle it.
+
+### ABL-096 Pure Power doubles its holder's Attack, as Huge Power
+
+- **Given** a Pure Power holder, **when** its Attack is read, **then**
+  × 2; its Special Attack × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_pure_power_doubles_the_attack`
+
+### ABL-097 Fur Coat doubles the Defense a move hits on its holder, but from a mold breaker
+
+- **Given** a foe of Fur Coat, **when** the Defense a move hits is
+  counted, **then** × 2; its Special Defense × 1; from a Mold Breaker,
+  × 1.
+- **Given** a foe of Fur Coat, **when** Slash hits, **then** about half
+  the damage.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_fur_coat_doubles_the_defense_a_move_hits_but_from_a_mold_breaker`,
+`tests/battle/factor_abilities_test.gd::test_a_fur_coat_halves_a_physical_blow`
+
+### ABL-098 Flare Boost raises its holder's special moves' Special Attack by half while burned
+
+- **Given** a burned Flare Boost holder, **when** its special move's
+  Special Attack is counted, **then** × 1.5; a physical move, the foe's
+  move, unburned or poisoned, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_flare_boost_raises_its_special_moves_attack_by_half_while_burned`
+
+### ABL-099 Mega Launcher strengthens its holder's pulse moves by half, as the damage's last modifier
+
+- **Given** a Mega Launcher holder, **when** its pulse move's damage is
+  counted, **then** its last modifier × 1.5; another move, or the foe's
+  pulse move, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_mega_launcher_strengthens_its_pulse_moves_by_half`
+
+Why: as the reference's, on the damage's last modifier; the main games
+strengthen the move's power.
+
+### ABL-100 Neuroforce strengthens its holder's super effective moves by a quarter
+
+- **Given** a Neuroforce holder, **when** its super effective move's
+  damage is counted, **then** its last modifier × 1.25; a neutral one, or
+  the foe's, × 1.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_neuroforce_strengthens_its_super_effective_moves_by_a_quarter`
+
+### ABL-101 Filter, Solid Rock and Prism Armor soften a super effective blow on their holder by a quarter
+
+As the reference, a mold breaker goes past all three.
+
+- **Given** a foe of each, **when** a super effective move's damage is
+  counted, **then** its last modifier × 0.75; a neutral one, the holder's
+  own, or from a Mold Breaker, × 1.
+- **Given** a Solid Rock Grass type, **when** Flame Wheel hits, **then**
+  about three quarters of the damage.
+
+Tests: `tests/battle/factor_abilities_test.gd::test_filter_solid_rock_and_prism_armor_soften_a_super_effective_blow`,
+`tests/battle/factor_abilities_test.gd::test_a_solid_rock_softens_a_super_effective_blow_by_a_quarter`
+
+Why: as the reference's; a mold breaker does not go past Prism Armor in
+the main games, with no two wikis to settle it.
+
 ## Unnerve and As One
 
 ### ABL-072 Unnerve says the other team is too nervous to eat Berries as its holder comes in

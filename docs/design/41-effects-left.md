@@ -834,6 +834,13 @@ Visible choices:
   main games.
 - Reckless boosts Struggle in the reference.
 
+Batch 35 is built (ABL-093 to ABL-101), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+no visible choice departs. Reckless, Shadow Shield and Fluffy are rows of
+`power_factor.gd`; Pure Power, Fur Coat and Flare Boost of
+`stat_boost.gd`; Mega Launcher, Neuroforce, Filter, Solid Rock and Prism
+Armor of `damage_factor.gd`.
+
 ### Batch 36: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Motor Drive, Lightning Rod, Cute Charm, Magnet Pull
 
 One row or name on a built effect: Clear Body's, Keen Eye's, Defiant's,
