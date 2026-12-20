@@ -998,11 +998,14 @@ stats'. A sheet or a sound the project lacks is reported.
 - **Given** confusion and `stat_up`, **then** zoomed 0.5 and 0.75, their
   cells cut from their picture, the stat's without a sound.
 - **Given** poison and confusion, **then** their rows, toxic poison's.
+- **Given** `stat_down` imported, **when** the foe's Growl lowers
+  Plainmon's Attack, **then** the battle 1.5 seconds longer.
 
 Tests: `tests/studio/animation_tables_test.gd::test_a_status_sheet_is_a_form_of_its_cells_on_the_foot_its_sound_first`,
 `tests/studio/animation_tables_test.gd::test_confusion_and_the_stats_sheets_are_zoomed_their_cells_cut_from_their_picture`,
 `tests/studio/animation_tables_test.gd::test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun_s`,
-`tests/studio/animation_tables_test.gd::test_its_sheets_pictures_sounds_forms_and_scenes_are_written_what_it_lacks_reported`
+`tests/studio/animation_tables_test.gd::test_its_sheets_pictures_sounds_forms_and_scenes_are_written_what_it_lacks_reported`,
+`tests/studio/animation_tables_screen_test.gd::test_a_stat_s_sheet_holds_the_battle_its_1_5_seconds`
 
 ### STU-213 A weather's animation becomes a scene as the reference plays it; a terrain's picture, its veil
 
@@ -1037,12 +1040,18 @@ lacking a picture has no row; a sound the project lacks is reported.
 - **Given** the sandstorm, **then** 24 grains blowing 1500 across, its
   tone up to 164; the hail 32 stones turning, its missing sound reported.
 - **Given** a scene written twice, **then** the same file.
+- **Given** the sun imported, **when** the foe's Sunny Day starts it,
+  **then** its sound with its first tick, its tone under the bars, the
+  battle 2.2 seconds longer; Electric Terrain's picture veils the
+  background, the battle no longer.
 
 Tests: `tests/studio/animation_tables_test.gd::test_the_rain_falls_and_fades_over_1_5_seconds_its_sound_first`,
 `tests/studio/animation_tables_test.gd::test_the_sun_opens_its_rays_its_hexagons_cross_the_screen_yellows_then_back`,
 `tests/studio/animation_tables_test.gd::test_the_sandstorm_blows_its_grains_across_the_screen_sandy_then_back`,
 `tests/studio/animation_tables_test.gd::test_the_hail_falls_turning_a_quarter_its_missing_sound_reported`,
 `tests/studio/animation_tables_test.gd::test_a_scene_is_the_same_at_each_import`,
+`tests/studio/animation_tables_screen_test.gd::test_the_sun_s_scene_sounds_as_it_starts_its_tone_under_the_bars`,
+`tests/studio/animation_tables_screen_test.gd::test_a_terrain_s_picture_veils_the_background_the_battle_not_waiting`,
 `tests/studio/animation_tables_test.gd::test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun_s`
 
 ## Quests' banner
