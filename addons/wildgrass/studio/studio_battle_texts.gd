@@ -141,6 +141,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.berry_pp": "100019:917",
 	"wg.battle.micle_berry": "100019:1034",
 	"wg.battle.is_hurt": "100019:402",
+	"wg.battle.berry_weakened": "100019:219",
 	"wg.battle.sandstorm.buffeted": "100019:396",
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
@@ -664,6 +665,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.hurt_by_item")
 			or key.begins_with("wg.battle.quick_claw")
 			or key.begins_with("wg.battle.micle_berry")
+			or key.begins_with("wg.battle.berry_weakened")
 			or key.begins_with("wg.battle.white_herb")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")
