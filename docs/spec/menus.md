@@ -43,6 +43,29 @@ Tests: `tests/menu/menu_test.gd::test_it_stays_shut_while_disabled`,
 `tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`,
 `tests/menu/menu_test.gd::test_the_menu_key_opens_it_only_standing_still_held_by_nothing_with_no_warp`
 
+### MNU-096 A click on the player opens the menu, when the menu key would; elsewhere nothing
+
+On the map (feature 44), a left press on the player's drawing, its
+frame's whole cell (its offset and centring read), opens the menu as the
+`menu` key does: only with the player standing still, held by nothing, no
+warp running, no screen open, the menu not shut (MNU-002). The click is
+taken: no other node reads it. A click elsewhere, another button, or a
+button let go on the player does nothing, and never moves the player. No
+drawing, a hidden one or a frame with no picture: nothing.
+
+- **Given** the player standing still, **when** its drawing is clicked,
+  at its middle or its corners, **then** the menu opens; 17 pixels past
+  them or with the right button, nothing, the player where it was.
+- **Given** the player mid-step, held, a warp running, the menu shut or a
+  screen open, **when** clicked, **then** nothing; once free, it opens.
+
+Tests: `tests/walking/player_pointer_test.gd::test_a_click_on_the_player_opens_the_menu_elsewhere_nothing`,
+`tests/walking/player_pointer_test.gd::test_a_click_on_the_player_waits_as_the_menu_key_does`,
+`tests/walking/player_pointer_test.gd::test_no_drawing_hidden_or_no_frame_no_click`
+
+Why: the reference has code walking the player toward a click, switched
+off; the owner chose (19/12) to keep a click elsewhere doing nothing.
+
 ### MNU-078 A new game, a game loaded or back to the title opens the menu again, unless the saved flag `menu_disabled` shuts it
 
 `Wildgrass.menu.enabled` is not saved. The engine opens it before a
