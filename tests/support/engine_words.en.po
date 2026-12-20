@@ -3807,6 +3807,15 @@ msgstr "The wild {pokemon}'s Attack was not lowered!"
 msgid "wg.battle.attack_not_lowered.foe"
 msgstr "The opposing {pokemon}'s Attack was not lowered!"
 
+msgid "wg.battle.defense_not_lowered"
+msgstr "{pokemon}'s Defense was not lowered!"
+
+msgid "wg.battle.defense_not_lowered.wild"
+msgstr "The wild {pokemon}'s Defense was not lowered!"
+
+msgid "wg.battle.defense_not_lowered.foe"
+msgstr "The opposing {pokemon}'s Defense was not lowered!"
+
 msgid "wg.battle.poison_touch"
 msgstr "It poisoned {pokemon}!"
 

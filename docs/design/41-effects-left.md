@@ -915,6 +915,20 @@ Visible choices:
   main games; the reference's Thunder Wave still paralyses it.
 - Cute Charm's love goes past Oblivious and Aroma Veil in the reference.
 
+White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Cute
+Charm, Magnet Pull, Motor Drive and Lightning Rod are built (ABL-144 to
+ABL-152), as the reference's.
+Full Metal Body is Clear Body's row but for a mold breaker; Big Pecks
+says Defense's 19:204 (slips fixed); Magnet Pull is Shadow Tag's row, as the reference's class, so it keeps
+from running too. Gooey and Tangling Hair test the user's Speed silently
+(`stage_changes()`): nothing is said when it couldn't fall. Cute Charm
+draws before it tests the genders and adds the love past Oblivious and
+Aroma Veil, with Attract's Destiny Knot. Motor Drive and Lightning Rod
+are Sap Sipper's rows (`on_move_prevention_target`): they take status
+moves too, Thunder Wave with them, as Storm Drain already did, the
+reference's slip; Lightning Rod and Storm Drain reach allies and draw a
+move aimed at one Pokémon, as the reference's, never under Follow Me.
+
 ### Batch 37: Tangled Feet, No Guard, Unaware, Serene Grace, Super Luck, Simple, Rock Head, Light Metal, Scrappy, Wonder Guard
 
 One hook each: accuracy, stages ignored, the added effect's chance, the
