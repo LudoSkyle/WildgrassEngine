@@ -218,6 +218,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"analytic": preload("res://addons/wildgrass/battle/abilities/analytic.gd"),
 	&"triage": preload("res://addons/wildgrass/battle/abilities/triage.gd"),
 	&"truant": preload("res://addons/wildgrass/battle/abilities/truant.gd"),
+	&"magic_bounce": preload("res://addons/wildgrass/battle/abilities/magic_bounce.gd"),
+	&"dancer": preload("res://addons/wildgrass/battle/abilities/dancer.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

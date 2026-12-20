@@ -1383,6 +1383,80 @@ as the reference's; a two-blow move keeps its two (Double Kick).
 Tests: `tests/battle/turn_abilities_test.gd::test_skill_link_gives_a_multi_hit_move_its_most_blows`,
 `tests/battle/turn_abilities_test.gd::test_skill_link_leaves_a_two_blow_move_at_two`
 
+## Magic Bounce and Dancer
+
+### ABL-142 Magic Bounce sends a status move back as Magic Coat, its banner shown
+
+A `reflectable` status move reaching its holder, once its accuracy, its
+immunity and Protect are tested, is played by its holder on its user,
+once; a Mold Breaker user goes past it; hazards land on their user's
+side, as the reference's.
+
+- **Given** a Magic Bounce holder, **when** a foe uses Leer on it,
+  **then** its banner shows after the foe's words and the foe's Defense
+  falls, not its own.
+- **Given** the user breaks the mold, **then** nothing is sent back.
+- **Given** Spikes thrown at it, **then** they land on the thrower's side;
+  **given** both hold it, **then** the move is sent back once.
+
+Tests: `tests/battle/magic_bounce_test.gd::test_magic_bounce_sends_a_status_move_back_its_banner_shown`,
+`tests/battle/magic_bounce_test.gd::test_a_mold_breaker_goes_past_magic_bounce`,
+`tests/battle/magic_bounce_test.gd::test_magic_bounce_sends_back_only_a_move_reaching_its_holder`,
+`tests/battle/magic_bounce_test.gd::test_spikes_bounced_land_on_their_user_s_side`,
+`tests/battle/magic_bounce_test.gd::test_a_move_bounced_is_not_bounced_again`
+
+### ABL-143 A Dancer holder dances a dance another Pokémon used
+
+After an action's move flagged `dance`, each other holder on the field,
+slowest first, its banner shown, plays it as its own move: no PP spent,
+nothing kept in its history. One out of reach (Fly) or flinching does
+not; none after a move stolen (Snatch). A dance aimed by an ally goes at
+its target, by a foe at that foe; a dance on its user, on the holder. In
+an Assault Vest, it dances a status dance; Petal Dance danced does not
+rampage. As the reference's.
+
+- **Given** a Dancer holder, **when** a foe uses Quiver Dance, **then**
+  the holder's banner shows and its Special Attack rises too, its history
+  only its own move.
+- **Given** a foe's Feather Dance at it, **then** it dances it back at the
+  foe.
+- **Given** two holders, **when** an ally uses Feather Dance at a foe,
+  **then** the slower dances first: the ally holder at that foe, the foe
+  holder at the ally; an ally's Quiver Dance is danced on the holder.
+- **Given** the holder out of reach or flinching, fainted by an earlier
+  holder's dance, the dance its own, a move not flagged `dance`, or a move
+  stolen, **then** it does not dance.
+- **Given** the holder in an Assault Vest, **then** it dances Quiver Dance;
+  choosing it, still refused.
+- **Given** a foe's Fiery Dance in a turn, **then** the holder dances it
+  back, after the battle script's `after_attack`, the acting one while it
+  does (its blows kept, its foe's friendship lost as by its blow).
+- **Given** a foe asleep choosing Quiver Dance, **then** the holder still
+  dances it.
+- **Given** a foe's Petal Dance, **then** the holder dances it without
+  rampaging, and a stopped dance leaves its own rampage; its own Petal
+  Dance rampages.
+
+Tests: `tests/battle/dancer_test.gd::test_a_dancer_dances_a_foe_s_dance_on_itself_its_history_kept`,
+`tests/battle/dancer_test.gd::test_a_dance_aimed_at_the_dancer_by_a_foe_is_danced_back_at_it`,
+`tests/battle/dancer_test.gd::test_an_ally_s_dance_is_danced_at_its_target_slowest_dancer_first`,
+`tests/battle/dancer_test.gd::test_an_ally_s_dance_on_itself_is_danced_on_the_dancer`,
+`tests/battle/dancer_test.gd::test_a_dancer_does_not_dance_its_own_dance`,
+`tests/battle/dancer_test.gd::test_a_dancer_fainted_by_an_earlier_dancer_does_not_dance`,
+`tests/battle/dancer_test.gd::test_a_dancer_out_of_reach_or_flinching_does_not_dance`,
+`tests/battle/dancer_test.gd::test_no_dance_after_a_move_not_flagged_so_or_stolen`,
+`tests/battle/dancer_test.gd::test_a_dancer_in_an_assault_vest_dances_a_status_dance`,
+`tests/battle/dancer_test.gd::test_a_damaging_dance_is_danced_back_in_a_turn_by_the_acting_dancer`,
+`tests/battle/dancer_test.gd::test_the_dancer_acts_and_holds_the_blows_while_it_dances`,
+`tests/battle/dancer_test.gd::test_a_dance_is_danced_even_when_its_user_could_not_move`,
+`tests/battle/dancer_test.gd::test_petal_dance_danced_does_not_rampage`,
+`tests/battle/dancer_test.gd::test_the_dance_comes_after_the_battle_script_s_after_attack`,
+`tests/battle/dancer_test.gd::test_a_dancer_s_own_petal_dance_still_rampages`
+
+Why: as the reference's, a dance is danced even when its user could not
+move or its dance failed; with Poképédia the only readable wiki, silent
+on it, no two wikis to say otherwise.
+
 ## Klutz
 
 ### ABL-068 A Pokémon with Klutz holds its item but its effect does not work; suppressed, it works again
