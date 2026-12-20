@@ -434,6 +434,86 @@ when no foe has one.
 
 Tests: `tests/battle/battle_ai_test.gd::test_a_game_s_weighing_replaces_the_engine_s_from_its_level`
 
+### TRN-087 A move whose effect its target has already weighs low, from level 1
+
+Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Miracle Eye on the foe,
+Ingrain, Magnet Rise, Focus Energy on the user: drawn from 0.25 to 0.5
+while the effect is on its target, as the reference's; else a status
+move's weight. Below level 1, the default.
+
+- **Given** a player's Pokémon already taunted, **when** a level 1 trainer
+  weighs Taunt, **then** from 0.25 to 0.5.
+
+Tests: `tests/battle/ai_weighings_test.gd::test_a_move_whose_effect_its_target_has_weighs_low_from_level_1`
+
+### TRN-088 A move whose effect its target's side has already weighs low, Spikes at their most layers
+
+Lucky Chant, Mist and Tailwind on the user's side, Stealth Rock and Sticky
+Web on the foe's: low while the side has the effect, as the reference's.
+Spikes low at three layers, Toxic Spikes at two; fewer still count.
+
+- **Given** the player's side with Stealth Rock, **when** a level 1
+  trainer weighs Stealth Rock, **then** from 0.25 to 0.5; with two layers
+  of Spikes, Spikes keeps its weight.
+
+Tests: `tests/battle/ai_weighings_test.gd::test_a_move_whose_effect_its_target_s_side_has_weighs_low`,
+`tests/battle/ai_weighings_test.gd::test_spikes_weigh_low_only_at_their_most_layers`
+
+### TRN-089 Transform and Belch weigh low while they would do nothing
+
+Transform low when its user or its target is transformed already (from
+level 1); Belch low until its user ate a berry, from the level that sees
+a move's kind, as the reference's.
+
+- **Given** a foe that has not eaten a berry, **when** a level 3 trainer
+  weighs Belch, **then** from 0.25 to 0.5; once it ate one, its kind's
+  weight.
+
+Tests: `tests/battle/ai_weighings_test.gd::test_transform_weighs_low_when_its_user_or_its_target_is_transformed`,
+`tests/battle/ai_weighings_test.gd::test_belch_weighs_low_until_its_user_ate_a_berry_from_level_3`
+
+### TRN-090 Roost, Healing Wish, Lunar Dance and Rest weigh the HP their user lacks
+
+From level 1, as the reference's: Roost as the other healing moves, twice
+the HP share its user lacks. Healing Wish and Lunar Dance the same, but
+nothing while their user could be replaced and no partner of its own
+trainer on the field is at three quarters of its HP or less. Rest twice
+the HP share lacking, plus 1 when its user has a status to cure.
+
+- **Given** a foe at half its HP and poisoned, **when** a level 1 trainer
+  weighs Rest, **then** 2.
+- **Given** a foe with a Pokémon left to send and no hurt partner,
+  **when** it weighs Healing Wish, **then** 0.
+
+Tests: `tests/battle/ai_weighings_test.gd::test_roost_weighs_the_hp_its_user_lacks_twice`,
+`tests/battle/ai_weighings_test.gd::test_healing_wish_weighs_nothing_with_a_bench_and_no_hurt_partner`,
+`tests/battle/ai_weighings_test.gd::test_healing_wish_weighs_with_a_partner_at_three_quarters_of_its_hp`,
+`tests/battle/ai_weighings_test.gd::test_rest_weighs_the_hp_its_user_lacks_twice_plus_1_with_a_status`
+
+Why: the reference reads the partners on the field, not the Pokémon left
+to send, so in a single battle its AI never uses Healing Wish while it
+would work; kept as the reference's (an AI choice no wiki states).
+
+### TRN-091 The moves that read sleep weigh by the turns slept
+
+A sleeping Pokémon counts the turns it slept (one more at each turn it
+sleeps through). As the reference's: Sleep Talk (from level 2) 1 from a
+user asleep since fewer than three turns, 0.6 to 0.7 of Comatose, else
+low; Snore (from the level that sees the kind) the square root of its
+kind's weight from such a user, its kind's weight of Comatose, else low;
+Dream Eater its kind's weight on such a target or one of Comatose, else
+low; Nightmare (from level 3) on a sleeping target 1, an eighth less for
+each turn it slept, on one of Comatose a status move's weight, else low.
+
+- **Given** a player's Pokémon asleep for two turns, **when** a level 3
+  trainer weighs Nightmare, **then** 0.75; awake, from 0.25 to 0.5.
+
+Tests: `tests/battle/ai_weighings_test.gd::test_sleep_counts_the_turns_its_holder_slept`,
+`tests/battle/ai_weighings_test.gd::test_sleep_talk_weighs_1_asleep_since_fewer_than_3_turns_from_level_2`,
+`tests/battle/ai_weighings_test.gd::test_snore_weighs_the_root_of_its_kind_asleep_from_level_2`,
+`tests/battle/ai_weighings_test.gd::test_dream_eater_weighs_low_on_a_target_awake_or_asleep_for_long`,
+`tests/battle/ai_weighings_test.gd::test_nightmare_weighs_less_each_turn_its_target_slept_from_level_3`
+
 ### TRN-036 Below level 4, a trainer neither switches nor uses an item
 
 Its bag stays full.

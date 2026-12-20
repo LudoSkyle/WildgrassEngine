@@ -127,7 +127,7 @@ func _weigh_pay_day(
 | `power` | `true` | false: the power is left out |
 | `always` | `false` | true: it counts below the level that sees `kind` (3 by default) |
 
-The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own healing, Heal Bell, Reflect, weather, terrain, multi-hit, `2hits`, Mean Look and Foresight procedures this way. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
+The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, multi-hit, `2hits`, Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
 
 A trainer's AI never picks a move whose procedure the engine does not have (`Wildgrass.battles.has_procedure(name)`).
 
