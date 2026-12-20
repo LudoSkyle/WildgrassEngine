@@ -144,6 +144,31 @@ static func stage_changes(
 	return not kept and (now < WgBattler.MOST_STAGE if stages > 0 else now > -WgBattler.MOST_STAGE)
 
 
+## True if `status` would be given to `target` (`give_status()`): alive,
+## no effect keeping it out, nothing refusing it; nothing said nor shown
+## (design 41, batch 24: Toxic Thread).
+static func status_works(
+	battle: WgBattle,
+	target: WgBattler,
+	status: StringName,
+	launcher: WgBattler = null,
+	move: WgMove = null
+) -> bool:
+	if not target.is_alive():
+		return false
+	var said := battle.events.size()
+	var kept := false
+	for effect in battle.each_effects([target]):
+		if (
+			effect.on_status_prevention(battle, target, status, launcher, move)
+			== WgBattleEffect.PREVENT
+		):
+			kept = true
+			break
+	battle.events.resize(said)
+	return not kept and _refusal(target, status, move, launcher).is_empty()
+
+
 ## Sets `target`'s `stat` stage to `value`, bounded to ±6, as the
 ## reference's `set_stat_stage`: no effect told, nothing said, a `stat`
 ## event if it changed (design 41, batch 23: stages swapped, copied or

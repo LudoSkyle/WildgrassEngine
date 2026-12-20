@@ -689,6 +689,14 @@ Visible choices:
   main games.
 - Charge: the reference keeps it past the first Electric move.
 
+Batch 24 is built (MOV-302 to MOV-307), as the reference throughout,
+the wikis silent or alone on each choice: Belly Drum's order and words,
+Captivate from a genderless user, Charge's two turns, Acupressure
+behind a doll. `set_weight()` of `WgBattler` sets a weight before its
+ability till it leaves (`clear_basis()`); `status_works()` of
+`battle_statuses.gd` is `give_status()`'s unsaid test, as
+`stage_changes()` is `change_stage()`'s.
+
 ### Batch 25: Gravity, Trick Room, Wonder Room, Ion Deluge
 
 Field effects with turns, refused or ended when on already (toggling
@@ -700,6 +708,15 @@ Electric.
 Visible choices:
 - Wonder Room in the reference swaps those on the field as it comes; one
   coming in later isn't swapped. The main games swap whoever is there.
+
+Batch 25 is built (MOV-308 to MOV-311), in `procedures/field_rooms.gd`.
+Kept as the reference, the wikis silent: a newcomer under Wonder Room
+keeps its stats, Gravity and Ion Deluge fail while on, Trick Room orders
+only the moves. Three slips mended, each with its Why: Gravity brings a
+battler down with its own words (19:1089, not High Jump Kick's); Trick
+Room and Wonder Room used again end at once with their words, as Magic
+Room; Wonder Room leaves out one that left the field. `on_field()` of
+`battle_field.gd` finds a field effect by name.
 
 ### Batch 26: Tailwind, Lucky Chant, Mist, Crafty Shield
 

@@ -142,6 +142,8 @@ var illusion: WgPokemon
 var _basis: Dictionary[StringName, int] = {}
 ## The stats set in the battle (`set_basis()`), over `_basis`.
 var _basis_set: Dictionary[StringName, int] = {}
+## The weight set in the battle (`set_weight()`); below 0: none.
+var _weight_set := -1.0
 var _transform: WeakRef
 ## Its ability, even while suppressed (`ability`).
 var _ability: StringName = &""
@@ -351,9 +353,18 @@ func set_basis(stat: StringName, value: int) -> void:
 	_basis_set[stat] = value
 
 
-## Its stats set in the battle gone (`set_basis()`): it left the field.
+## Its stats and weight set in the battle gone (`set_basis()`,
+## `set_weight()`): it left the field.
 func clear_basis() -> void:
 	_basis_set.clear()
+	_weight_set = -1.0
+
+
+## Sets its weight, in kg, before its ability, till it leaves the field
+## (`clear_basis()`: Autotomize, design 41, batch 24), as the reference's
+## `weight=`.
+func set_weight(value: float) -> void:
+	_weight_set = value
 
 
 func is_alive() -> bool:
@@ -364,12 +375,15 @@ func on_field() -> bool:
 	return position >= 0
 
 
-## Its weight in kg, its form's; twice that with Heavy Metal (step 6e),
+## Its weight in kg, its form's or the one set in the battle
+## (`set_weight()`); twice that with Heavy Metal (step 6e),
 ## half with Light Metal (design 41, batch 37), unless `ability_felt` is
 ## false (a mold breaker's move).
 func weight(ability_felt := true) -> float:
 	var data := form_data()
 	var found := data.weight if data != null else 0.0
+	if _weight_set >= 0.0:
+		found = _weight_set
 	if not ability_felt:
 		return found
 	match ability:

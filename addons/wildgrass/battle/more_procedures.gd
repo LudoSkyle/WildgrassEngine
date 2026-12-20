@@ -5,6 +5,8 @@ extends RefCounted
 const _Calling := preload("res://addons/wildgrass/battle/procedures/calling.gd")
 const _AbilityChange := preload("res://addons/wildgrass/battle/procedures/ability_change.gd")
 const _StatsEdited := preload("res://addons/wildgrass/battle/procedures/stats_edited.gd")
+const _UserMarks := preload("res://addons/wildgrass/battle/procedures/user_marks.gd")
+const _FieldRooms := preload("res://addons/wildgrass/battle/procedures/field_rooms.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -40,6 +42,18 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"heart_swap": _StatsEdited,
 	&"psych_up": preload("res://addons/wildgrass/battle/procedures/psych_up.gd"),
 	&"topsy_turvy": preload("res://addons/wildgrass/battle/procedures/topsy_turvy.gd"),
+	&"charge": _UserMarks,
+	&"focus_energy": _UserMarks,
+	&"minimize": _UserMarks,
+	&"autotomize": _UserMarks,
+	&"acupressure": preload("res://addons/wildgrass/battle/procedures/acupressure.gd"),
+	&"bellydrum": preload("res://addons/wildgrass/battle/procedures/belly_drum.gd"),
+	&"captivate": preload("res://addons/wildgrass/battle/procedures/captivate.gd"),
+	&"toxic_thread": preload("res://addons/wildgrass/battle/procedures/toxic_thread.gd"),
+	&"gravity": _FieldRooms,
+	&"ion_deluge": _FieldRooms,
+	&"trick_room": _FieldRooms,
+	&"wonder_room": _FieldRooms,
 }
 
 

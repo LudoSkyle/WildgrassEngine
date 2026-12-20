@@ -1004,6 +1004,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
 | `wg.battle.magic_room` | It created a bizarre area in which Pokémon’s held items lose their effects! (Magic Room) | `100018:186` |
 | `wg.battle.magic_room.ended` | Magic Room wore off, and held items’ effects returned to normal! | `100018:187` |
+| `wg.battle.trick_room.ended` | The twisted dimensions returned to normal! | `100018:122` |
+| `wg.battle.gravity` | Gravity intensified! | `100018:123` |
+| `wg.battle.gravity.ended` | Gravity returned to normal! | `100018:124` |
+| `wg.battle.wonder_room` | It created a bizarre area in which Defense and Sp. Def stats are swapped! | `100018:184` |
+| `wg.battle.wonder_room.ended` | Wonder Room wore off, and Defense and Sp. Def stats returned to normal! | `100018:185` |
 | `wg.battle.happy_hour` | Everyone is caught up in the happy atmosphere! | `100018:255` |
 | `wg.battle.ion_deluge` | A deluge of ions showers the battlefield! | `100018:257` |
 | `wg.battle.fairy_lock` | No one will be able to run away during the next turn! | `100018:258` |
@@ -1329,6 +1334,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.power_shared` | {pokemon} shared its power with the target! | `100019:1102` |
 | `wg.battle.guard_shared` | {pokemon} shared its guard with the target! | `100019:1105` |
 | `wg.battle.stages_reversed` | {pokemon}'s stat changes were all reversed! | `100019:1177` |
+| `wg.battle.belly_drum` | {pokemon} cut its own HP and maximized its Attack! | `100019:613` |
+| `wg.battle.charging` | {pokemon} began charging power! | `100019:664` |
+| `wg.battle.focused` | {pokemon} is getting pumped! | `100019:1047` |
+| `wg.battle.nimble` | {pokemon} became nimble! | `100019:1108` |
+| `wg.battle.trick_room` | {pokemon} twisted the dimensions! | `100019:860` |
+| `wg.battle.gravity.refused` | {pokemon} can’t use {move} because of gravity! | `100019:1092` |
+| `wg.battle.grounded` | {pokemon} couldn’t stay airborne because of gravity! | `100019:1089` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**

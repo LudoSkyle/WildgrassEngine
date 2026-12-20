@@ -1907,6 +1907,174 @@ reference's `set_stat_stage`. `stage_changes()` tells whether
 Tests: `tests/battle/stats_edited_test.gd::test_set_stage_is_bounded_and_shows_a_change_only`,
 `tests/battle/stats_edited_test.gd::test_stage_changes_tells_unsaid_whether_a_stage_would_change`
 
+### MOV-302 Charge, Focus Energy and Minimize mark their user
+
+Each mark comes after the move's stages, as the reference: Charge's
+(its Sp. Def +1) doubles its user's Electric moves till the end of the
+next turn, the first not ending it, "{pokemon} began charging power!",
+none and nothing said if it has one; Focus Energy's raises its critical
+stage by 2 till it leaves, "{pokemon} is getting pumped!", "But it
+failed!" if it has one; Minimize's (its evasion +2) makes Stomp and its
+kind deal it twice their damage and never miss it, one mark only.
+
+- **Given** a Pokémon, **when** it uses Charge, **then** its Electric move
+  next turn deals twice its damage.
+
+Tests: `tests/battle/user_boosts_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/user_boosts_test.gd::test_charge_doubles_its_electric_moves_till_the_end_of_the_next_turn`,
+`tests/battle/user_boosts_test.gd::test_charge_once_charged_says_nothing_and_adds_none`,
+`tests/battle/user_boosts_test.gd::test_focus_energy_pumps_its_user_once`,
+`tests/battle/user_boosts_test.gd::test_minimize_marks_its_user_once`
+
+### MOV-303 Autotomize lightens its user by 100 kg
+
+Autotomize raises its user's Speed by 2, then, if it rose, takes 100 kg
+off its weight as felt (Heavy Metal's included), at least 0.1 kg, set
+before its ability till it leaves (`set_weight()` of `WgBattler`), as
+the reference: "{pokemon} became nimble!".
+
+- **Given** a Pokémon of 250 kg, **when** it uses Autotomize, **then** it
+  weighs 150 kg.
+
+Tests: `tests/battle/user_boosts_test.gd::test_autotomize_lightens_its_user_by_100_kg_till_it_leaves`,
+`tests/battle/user_boosts_test.gd::test_autotomize_leaves_at_least_0_1_kg`,
+`tests/battle/user_boosts_test.gd::test_autotomize_lightens_nothing_once_its_speed_is_at_most`
+
+### MOV-304 Acupressure raises a stage drawn among those that can rise
+
+Acupressure raises by 2 a stage of its target, accuracy and evasion
+too, drawn among those that would rise (`stage_changes()`), as the
+reference; "But it failed!" when none would.
+
+- **Given** a Pokémon with only its Defense below +6, **when** it uses
+  Acupressure, **then** its Defense rises by 2.
+
+Tests: `tests/battle/user_boosts_test.gd::test_acupressure_raises_by_2_a_stage_that_can_rise`,
+`tests/battle/user_boosts_test.gd::test_acupressure_draws_among_the_stages_that_can_rise`
+
+### MOV-305 Belly Drum maximizes its user's Attack for half its HP
+
+Belly Drum raises its user's Attack by 6, then its user loses half its
+HP, rounded down, "{pokemon} cut its own HP and maximized its Attack!",
+and its Attack is raised by 12 again ("won't go any higher"), as the
+reference. "But it failed!" at half its HP or less, or with an Attack
+that can't rise but under Contrary.
+
+- **Given** a Pokémon at full HP, **when** it uses Belly Drum, **then** it
+  is at +6 Attack with half its HP.
+
+Tests: `tests/battle/user_boosts_test.gd::test_belly_drum_raises_then_cuts_half_its_hp`,
+`tests/battle/user_boosts_test.gd::test_belly_drum_fails_at_half_its_hp_or_at_its_most_attack`,
+`tests/battle/user_boosts_test.gd::test_belly_drum_on_a_target_at_half_its_hp_does_nothing`
+
+### MOV-306 Captivate lowers only a target of the other gender
+
+Captivate lowers its target's Sp. Atk by 2; it doesn't affect a target
+of its user's gender, a genderless one, nor one of Oblivious, as the
+reference: a genderless user's works.
+
+- **Given** a male user and a female foe, **when** it uses Captivate,
+  **then** the foe's Sp. Atk falls by 2.
+
+Tests: `tests/battle/user_boosts_test.gd::test_captivate_lowers_a_target_of_the_other_gender`,
+`tests/battle/user_boosts_test.gd::test_captivate_does_not_affect_its_gender_a_genderless_target_or_oblivious`
+
+### MOV-307 Toxic Thread fails only on a target it can neither slow nor poison
+
+Toxic Thread lowers its target's Speed and poisons it; on a target whose
+Speed it can't lower and that can't be poisoned (`status_works()` of
+`battle_statuses.gd`, unsaid), "But it failed!", as the reference.
+
+- **Given** a foe at -6 Speed, **when** a Pokémon uses Toxic Thread on it,
+  **then** it is poisoned.
+
+Tests: `tests/battle/user_boosts_test.gd::test_toxic_thread_fails_only_on_a_target_it_can_neither_slow_nor_poison`,
+`tests/battle/user_boosts_test.gd::test_status_works_tells_unsaid_whether_a_status_would_be_given`
+
+### MOV-308 Gravity holds every battler down for 5 turns
+
+Gravity puts its effect on the field for 5 turns, counted at the end of
+each, as the reference: "Gravity intensified!", then Magnet Rise and
+Telekinesis end on the battlers on the field, and one gone up by a move
+flagged `gravity` (Fly, Bounce) comes down, its turn to come lost:
+"{pokemon} couldn't stay airborne because of gravity!". While it is on,
+every battler is on the ground, a move but a one-hit KO hits 5/3 as
+often, and the moves flagged `gravity` are refused, chosen or used:
+"{pokemon} can't use {move} because of gravity!". As it ends, "Gravity
+returned to normal!". Used while it is on, "But it failed!".
+
+Why: Better than the reference: it brings a battler down with "{pokemon}
+kept going and crashed!" (High Jump Kick's words), a slip for the words
+the main games show.
+
+- **Given** Gravity on, **when** a Pokémon picks High Jump Kick, **then**
+  it is refused.
+
+Tests: `tests/battle/field_rooms_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/field_rooms_test.gd::test_gravity_grounds_and_ends_after_5_turns_with_its_words`,
+`tests/battle/field_rooms_test.gd::test_gravity_used_while_on_fails`,
+`tests/battle/field_rooms_test.gd::test_gravity_raises_accuracy_by_5_thirds`,
+`tests/battle/field_rooms_test.gd::test_gravity_refuses_the_flagged_moves_chosen_or_used`,
+`tests/battle/field_rooms_test.gd::test_gravity_ends_magnet_rise_and_brings_down_a_flying_battler`,
+`tests/battle/field_rooms_test.gd::test_gravity_brings_down_only_one_out_of_reach_by_a_flagged_move`,
+`tests/battle/field_rooms_test.gd::test_gravity_leaves_one_gone_by_an_unflagged_move`,
+`tests/battle/field_rooms_test.gd::test_a_field_effect_ended_is_not_on_the_field`
+
+### MOV-309 Trick Room lets the slower move first for 5 turns
+
+Trick Room puts its effect on the field for 5 turns, "{pokemon} twisted
+the dimensions!", as the reference: among moves of the same priority,
+the slower goes first, a tie still drawn; switches, items and running
+keep their order. As it ends, or once used again, "The twisted
+dimensions returned to normal!", and nothing else said.
+
+Why: Better than the reference: used again, it ends at once with its
+words, as Magic Room; the reference ends it unsaid and says so at the
+end of the turn.
+
+- **Given** Trick Room on, **when** a fast and a slow Pokémon use a move,
+  **then** the slow one moves first.
+
+Tests: `tests/battle/field_rooms_test.gd::test_trick_room_lets_the_slower_move_first_for_5_turns`,
+`tests/battle/field_rooms_test.gd::test_trick_room_used_again_ends_with_its_words_only`,
+`tests/battle/field_rooms_test.gd::test_trick_room_keeps_the_speed_order_off_moves`
+
+### MOV-310 Wonder Room swaps the Defense and Sp. Def of those on the field
+
+Wonder Room puts its effect on the field for 5 turns, as the reference:
+"It created a bizarre area in which Defense and Sp. Def stats are
+swapped!", and the Defense and Sp. Def of its user and of its targets,
+but one out of reach, swap (`set_basis()`); one coming in
+later keeps its own. As it ends, or once used again, "Wonder Room wore
+off, and Defense and Sp. Def stats returned to normal!", and those it
+swapped swap back; one that left in between, its stats back as it left,
+is left out (not one Mega Evolving).
+
+Why: Better than the reference: used again, it ends at once with its
+words, as Magic Room (the reference: unsaid, then said at the end of the
+turn); and the reference swaps back whoever it swapped and is on the
+field, so one that left and came back would be swapped anew.
+
+- **Given** Wonder Room on, **when** a Pokémon is hit by a physical move,
+  **then** its Sp. Def counts as its Defense.
+
+Tests: `tests/battle/field_rooms_test.gd::test_wonder_room_swaps_the_defences_of_those_on_the_field`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_used_again_swaps_back_with_its_words_only`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_leaves_one_out_of_reach`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_swaps_no_newcomer_nor_one_back_again`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_keeps_one_mega_evolving`
+
+### MOV-311 Ion Deluge turns Normal moves Electric for the turn
+
+Ion Deluge puts Ion Deluge on the field for the rest of the turn, "A
+deluge of ions showers the battlefield!", as Plasma Fists: a Normal move
+turns Electric. Used while it is on, "But it failed!", as the reference.
+
+- **Given** Ion Deluge used, **when** a Pokémon uses Tackle the same
+  turn, **then** it is an Electric move.
+
+Tests: `tests/battle/field_rooms_test.gd::test_ion_deluge_turns_normal_moves_electric_this_turn_and_fails_while_on`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
