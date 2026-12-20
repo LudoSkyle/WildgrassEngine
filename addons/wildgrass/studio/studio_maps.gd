@@ -12,6 +12,7 @@ const _StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
 const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
+const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
 const _StudioMapTiles := preload("res://addons/wildgrass/studio/studio_map_tiles.gd")
 const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
@@ -84,6 +85,8 @@ var tiled: _StudioTiled
 var records: _StudioMapRecords
 var media: _StudioMapMedia
 var configs: _StudioMapConfigs
+## The game's own events added to its maps (`studio_extras.gd`).
+var extras: _StudioExtras
 ## The messages the maps' events said, as imported so far: their words and
 ## pictures.
 var messages: _StudioMessages:
@@ -111,6 +114,7 @@ func _init(data: String, target := "res://maps") -> void:
 	media = _StudioMapMedia.new(data_folder, target_folder, problems, tiled, records)
 	_map_events = _StudioMapEvents.new(data_folder, target_folder, problems, records)
 	configs = _StudioMapConfigs.new(data_folder, problems, records)
+	extras = _StudioExtras.new()
 
 
 ## The dbSymbols of the project's maps, sorted.
@@ -276,6 +280,14 @@ func import_map(symbol: String) -> bool:
 		root.set_meta(_StudioMapTiles.META, studio_tiles)
 	for event in _events_reader().events_of(int(record.get("id", 0))):
 		entities.add_child(_events_reader().build_event(event, CELL))
+	# The game's own events, after Studio's (feature 42).
+	var taken: Array[int] = []
+	for child in entities.get_children():
+		if child is WgEvent:
+			taken.append((child as WgEvent).event_id)
+	for extra in extras.events_of(symbol, taken):
+		entities.add_child(extra)
+	problems.append_array(extras.take_problems())
 	root.add_child(entities)
 	var wild := records.encounters_of(int(record.get("id", 0)), int(record.get("stepsAverage", 0)))
 	if wild != null:

@@ -40,8 +40,12 @@ func config() -> WgOptionsConfig:
 ## `default`, `apply` (a callable given the value), and for the screen
 ## `name`, `description`, `texts` (one per value), `slider`, `format`. Its
 ## kept value, if any, is applied at once. False, logged, without values or
-## a default among them.
+## a default among them. An entry that opens a screen has `opens`, the
+## screen's name, in place of values: shown with no value, confirm opens it.
 func add_option(id: StringName, option: Dictionary) -> bool:
+	if option.get("opens") is StringName and not str(option["opens"]).is_empty():
+		_options[id] = option
+		return true
 	if not (option.get("values") is Array or option.get("values") is Callable):
 		log.error(&"options", "option '%s' needs values" % id)
 		return false
@@ -116,18 +120,27 @@ func set_value(id: StringName, new_value: Variant, keep := true) -> bool:
 
 
 ## The options shown, in the config's order: those added, with two values or
-## more.
+## more, and the entries that open a screen.
 func shown() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for key: String in config().order:
 		var id := StringName(key)
-		if _options.has(id) and values_of(id).size() >= 2:
+		if _options.has(id) and (values_of(id).size() >= 2 or not opens(id).is_empty()):
 			ids.append(id)
 	return ids
 
 
-## The text of an option's value: its `texts`, else `format`, else the value.
+## The screen an entry opens; empty for an option with values.
+func opens(id: StringName) -> StringName:
+	var found: Variant = option(id).get("opens", &"")
+	return found if found is StringName else &""
+
+
+## The text of an option's value: its `texts`, else `format`, else the value;
+## empty for an entry that opens a screen.
 func text_of(id: StringName) -> String:
+	if not opens(id).is_empty():
+		return ""
 	var found := option(id)
 	var values := values_of(id)
 	var at := _index(values, value(id))
@@ -152,6 +165,21 @@ func read() -> void:
 		log.error(&"options", "%s is not a JSON object; using the defaults" % file_path.get_file())
 		return
 	_read = parser.data
+
+
+## What the player's machine keeps under `key`, beside the options (the
+## controls' bindings); null if nothing.
+func stored(key: String) -> Variant:
+	return _read.get(key)
+
+
+## Keeps `value` under `key`, beside the options, written by the next
+## `write()`; null takes it away.
+func store(key: String, value: Variant) -> void:
+	if value == null:
+		_read.erase(key)
+	else:
+		_read[key] = value
 
 
 ## Keeps every option's value, and those read for options not added.

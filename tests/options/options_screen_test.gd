@@ -229,3 +229,34 @@ class FakeAudio:
 
 	func play(role: StringName) -> void:
 		played.append("play %s" % role)
+
+
+func test_an_entry_opens_its_screen_and_shows_no_value() -> void:
+	_world.options.config().order = ["message_speed", "controls"]
+	_world.controls.add_option()
+	var screen := _open()
+	assert_array(_rows(screen)).is_equal([["Text speed", "Normal"], ["Controls", ""]])
+	_press("ui_down")
+	assert_str(_description(screen)).is_equal("Change the keys and the buttons.")
+	# Left and right change nothing, quietly.
+	assert_bool(_press("ui_right").has_meta(&"quiet")).is_true()
+	assert_array(_rows(screen)[1]).is_equal(["Controls", ""])
+	_press("ui_accept")
+	assert_object(_world.screens.top()).is_instanceof(WgControlsScreen)
+	_world.screens.top().close()
+	assert_object(_world.screens.top()).is_same(screen)
+
+
+func test_what_is_stored_beside_the_options_is_written_and_read_again() -> void:
+	_world.options.store("controls", {"ui_accept": {"keys": [], "pad": null}})
+	_world.options.write()
+	_world.options.store("controls", null)
+	assert_object(_world.options.stored("controls")).is_null()
+	_world.options.write()
+	# Taken away, not written as null.
+	assert_str(FileAccess.get_file_as_string(_world.options.file_path)).not_contains("controls")
+	_world.options.store("controls", {"x": "y"})
+	_world.options.write()
+	_world.options.read()
+	assert_dict(_world.options.stored("controls")).is_equal({"x": "y"})
+	assert_bool(_world.options.opens(&"message_speed").is_empty()).is_true()

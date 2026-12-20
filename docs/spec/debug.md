@@ -137,6 +137,21 @@ Tests: `tests/debug/debug_test.gd::test_from_the_pause_menu_a_tool_closing_close
 
 Tests: `tests/debug/debug_test.gd::test_a_page_taller_than_the_screen_scrolls_with_the_cursor`
 
+### DBG-043 A game's debug screen may draw its lines its own way
+
+`WgDebugScreen.refresh()` reads the page, then calls `_draw_lines()`,
+which makes a control per line in `_buttons`: the engine's, a button
+each in the list. A screen of a game's may override it with controls of
+its own; the cursor, the labels and the tools work the same, `labels()`
+reading each button's or label's text.
+
+- **Given** Studio's debug screen, whose lines are labels, **when** it
+  opens, **then** `labels()` lists the engine's lines then Back, and
+  confirm on Game opens the Game page.
+
+Tests: `tests/studio/debug_look_test.gd::test_a_band_with_the_title_the_lines_in_the_player_s_frame_the_keys_at_the_bottom`,
+`tests/studio/debug_look_test.gd::test_ten_lines_at_a_time_the_window_following_the_cursor_round`
+
 ### DBG-014 The tools open once at a time
 
 - **Given** the tools open, **when** they are opened again, **then**
