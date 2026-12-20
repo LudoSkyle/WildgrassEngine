@@ -9,6 +9,9 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 ## A common event to run first as soon as no list holds the player and no
 ## screen is open; 0: none.
 var wanted := 0
+## A list to run first, as `wanted` (a move's work on the map, feature 42);
+## empty: none.
+var wanted_list: Array[WgEventCommand] = []
 
 var _commons: Dictionary[int, WgCommonEvent] = {}
 var _listed := false
@@ -33,10 +36,18 @@ func common_event(number: int) -> WgCommonEvent:
 	return _commons[number]
 
 
+## Awaits `callable` as a common event runs, once no list holds the player
+## and no screen is open, the player held until it ends (feature 42).
+func start_call(callable: Callable) -> void:
+	var command := WgEventCall.new()
+	command.callable = callable
+	wanted_list = [command]
+
+
 ## True while a common event waits to start (`start_common()`): a screen
 ## that sees it after its work closes, back to the map (feature 32).
 func is_common_wanted() -> bool:
-	return wanted > 0
+	return wanted > 0 or not wanted_list.is_empty()
 
 
 ## Uses an item of kind `event` (feature 32): if its `data.condition` holds

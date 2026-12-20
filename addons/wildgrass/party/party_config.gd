@@ -41,10 +41,29 @@ extends WgConfig
 @export var faster_hatching: Array[String] = ["magma_armor", "flame_body", "steam_engine"]
 ## A Pokémon's friendship as it hatches: the reference's 120.
 @export var hatched_friendship := 120
+## The moves the party screen uses by the engine's own work (feature 42),
+## each a built-in use's name (`WgFieldMoves`): `share_hp`, `sweet_scent`,
+## `defog`, `fly`. Such a move is offered whatever its common event, and this use
+## wins, as the reference's moves of its own process; Defog is the main
+## games'. A game's `WgFieldMoves.add()` wins over it.
+@export var field_moves: Dictionary = {
+	"milk_drink": "share_hp",
+	"soft_boiled": "share_hp",
+	"sweet_scent": "sweet_scent",
+	"defog": "defog",
+	"fly": "fly",
+}
+## The weathers Defog blows away (feature 42): fog, as the main games'.
+@export var defog_weathers: Array[String] = ["fog"]
 
 
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
+	for move: Variant in field_moves.keys():
+		var use := StringName(str(field_moves[move]))
+		if use not in WgFieldMoves.BUILT_IN:
+			problems.append("field_moves: '%s' is no use for %s; left out" % [use, move])
+			field_moves.erase(move)
 	if size < 1:
 		problems.append("size %d is below 1; using 6" % size)
 		size = 6

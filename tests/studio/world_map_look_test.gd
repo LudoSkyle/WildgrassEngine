@@ -329,6 +329,25 @@ func test_the_zones_each_their_cut_pulse_red() -> void:
 	assert_object(icon.position).is_equal(Vector2(cell * 8) - Vector2(6, 6))
 
 
+func test_in_fly_the_zones_one_may_fly_to_pulse_purple() -> void:
+	var route := _world.zones.find(&"route")
+	route.fly_point = {"map": &"route", "cell": Vector2i(1, 1)}
+	_world.zones.restore({"visited_zones": ["route"]})
+	_world.zones.set_world_map_position(Vector2i(3, 2), &"main")
+	var screen := _world.screens.open(&"world_map", {"mode": &"fly"}) as WgStudioWorldMapScreen
+	_world.screens.advance(1.0)
+	var zones := _node(screen, "Area/Zones").get_children()
+	assert_array(zones).has_size(3)
+	var tint := (zones[0] as CanvasItem).material as ShaderMaterial
+	_frames(screen, 1)
+	var color := tint.get_shader_parameter(&"tint") as Color
+	assert_array([color.r, color.g, color.b]).is_equal([1.0, 0.0, 1.0])
+	assert_float(color.a).is_equal_approx(302.0 / 600.0, 0.0001)
+	_frames(screen, 99)
+	color = tint.get_shader_parameter(&"tint") as Color
+	assert_float(color.a).is_equal_approx(500.0 / 600.0, 0.0001)
+
+
 func test_the_player_s_marker_its_look_s_and_a_script_s_by_their_origins() -> void:
 	_world.story.set_value(BattlePlayer.APPEARANCE_SET, "hero_01_red")
 	_world.zones.add_world_map_marker(&"star", &"main", Vector2i(5, 5))

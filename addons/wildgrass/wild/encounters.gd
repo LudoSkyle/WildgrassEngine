@@ -544,6 +544,17 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 	return draw(at[0], &"", at[1])
 
 
+## A wild Pokémon of the ground `walker` stands on, at once, no countdown
+## counted (Sweet Scent, feature 42): a roaming Pokémon there first, else a
+## draw of its step tables; {} if none.
+func draw_here(walker: WgWalker) -> Dictionary:
+	var at := terrain_at(walker.cell)
+	var roamer := roaming.appearing(at[0], at[1])
+	if roamer != null:
+		return roamer_of(roamer, at[0])
+	return draw(at[0], &"", at[1])
+
+
 ## The wild Pokémon `roamer` comes out as, out of `terrain`: its Pokémon
 ## itself, fought as it is, running away as soon as it may.
 func roamer_of(roamer: WgRoamer, terrain: StringName) -> Dictionary:

@@ -74,6 +74,10 @@ func test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_b
 	assert_bool(ride.held).is_true()
 	await _world.run_script("gp.fly_reset_attributes()", event)
 	assert_array([_world.player.level, ride.held, ride.mode]).is_equal([0, false, &"bike"])
+	# Surfing, it ends at once, back on the bike ridden before it.
+	ride.restore({"mode": "surf", "before": "bike"})
+	await _world.run_script("gp.fly_reset_attributes()", event)
+	assert_str(ride.mode).is_equal("bike")
 
 
 func test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on() -> void:

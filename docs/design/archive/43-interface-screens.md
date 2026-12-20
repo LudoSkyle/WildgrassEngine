@@ -4,6 +4,7 @@ Five interface items, one pull request each: the item received, the save
 confirmation in Studio's look, a menu style setting, the debug screen in
 Studio's look, and new quest banners. This page holds the parts built; the
 rest waits in `docs/design/43-interface-screens.md`.
+Built: the item received, the save confirmation.
 
 ## The item received
 
@@ -54,3 +55,28 @@ from the game the look serves, approved from a mockup:
 (the node faded, the screen if empty). Closed, it finishes at once, so
 the screens and the message go on, and its picture fades out after,
 then it is freed.
+
+## The save confirmation
+
+Built: SSC-070 (rewritten), SAV-061.
+
+Studio's save screen wrote the game at once, asking nothing, as the
+reference does. The owner chose to ask, the engine's own screen's way,
+drawn in the frame's way of asking:
+
+- Confirm on a card asks "Would you like to save the game?" on the
+  frame's bottom line (`team/win_txt`), Yes and No in `team/select_button`
+  windows against the right above it, as the bag and the party ask
+  (`studio_frame.gd`'s `ask`).
+- A file holding a game asks again before writing over it.
+- Written, the bottom line says "The game was saved." for a second and
+  the screen closes; a failure stays until a key.
+- The engine's switches choose each step: `ask_to_save`,
+  `ask_to_overwrite`, `say_saved`, now on in Studio's scene.
+- The engine's questions are too long for the line in some languages
+  (its overwrite question in every one, the Japanese and Korean save
+  question too): Studio's scene asks with two keys of its own,
+  `wg.save.line_question` and `wg.save.line_overwrite`, measured to fit.
+- `WgSaveScreen` gains two hooks, `_confirm(text)` and
+  `_tell(text, written)`, the message box's by default, for a game's
+  screen to ask and say its own way.
