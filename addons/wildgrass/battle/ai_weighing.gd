@@ -12,6 +12,10 @@ const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _Procedure := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _WeatherMove := preload("res://addons/wildgrass/battle/procedures/weather.gd")
+const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _Sleep := preload("res://addons/wildgrass/battle/effects/sleep.gd")
+const _Spikes := preload("res://addons/wildgrass/battle/effects/spikes.gd")
+const _ToxicSpikes := preload("res://addons/wildgrass/battle/effects/toxic_spikes.gd")
 
 ## The moves left out of the power curve: the Z-Moves, never chosen in a
 ## battle (their own power would stretch it), as the reference's.
@@ -61,6 +65,13 @@ const SKILL_LINK_HITS := 5.0
 const TRIPLE_KICK_HITS := 6.0
 ## How far the HP between Endeavor's target and its user moves its weight.
 const ENDEAVOR_SCALE := 1.5
+
+## The turns asleep under which Sleep Talk, Snore and Dream Eater weigh
+## high, as the reference's.
+const SLEEP_TURNS := 3
+## The HP share at or under which a partner of its user makes Healing Wish
+## worth it, as the reference's.
+const SACRIFICE_SHARE := 0.75
 
 ## The power curve of each moves service, fitted once: `{mean, std}`.
 static var _curves: Dictionary[int, Dictionary] = {}
@@ -154,6 +165,9 @@ static func register(battles: WgBattlesService) -> void:
 			},
 			1
 		)
+	_register_unstackables(battles)
+	_register_healing(battles)
+	_register_sleeping(battles)
 
 
 ## The power's weight, from 0.75 to 1: the game's damaging moves' curve, as
@@ -401,6 +415,183 @@ static func _unstackable_side(
 		if _BattleStatuses.side_effect(battle, target.side, effect) != null
 		else kind_weight(battle, move, user, target)
 	)
+
+
+## Lot 7 of the battle review: the reference's weighings of effects that do
+## not add up, on a Pokémon or on a side, and of Transform, Belch.
+static func _register_unstackables(battles: WgBattlesService) -> void:
+	for effect: Array in [
+		[&"encore", &"encore"],
+		[&"taunt", &"taunt"],
+		[&"torment", &"torment"],
+		[&"embargo", &"embargo"],
+		[&"yawn", &"drowsiness"],
+		[&"leech_seed", &"leech_seed"],
+		[&"ingrain", &"ingrain"],
+		[&"miracle_eye", &"miracle_eye"],
+		[&"magnet_rise", &"magnet_rise"],
+		[&"focus_energy", &"focus_energy"],
+	]:
+		battles.register_ai_weighing(effect[0], _kept(_unstackable.bind(effect[1])), 1)
+	for side_effect: StringName in [
+		&"lucky_chant", &"mist", &"tailwind", &"stealth_rock", &"sticky_web"
+	]:
+		battles.register_ai_weighing(side_effect, _kept(_unstackable_side.bind(side_effect)), 1)
+	battles.register_ai_weighing(&"spike", _kept(_layered), 1)
+	battles.register_ai_weighing(&"toxic_spike", _kept(_layered), 1)
+	battles.register_ai_weighing(&"transform", _kept(_transform), 1)
+	battles.register_ai_weighing(
+		&"belch", {"weigh": _belch, "effectiveness": true, "power": true, "always": false}, 2
+	)
+
+
+## Lot 7 of the battle review: Roost weighed as the other healing moves;
+## Healing Wish and Lunar Dance, the same unless they are wasted; Rest.
+static func _register_healing(battles: WgBattlesService) -> void:
+	battles.register_ai_weighing(&"roost", _own(_healing), 1)
+	for procedure: StringName in [&"healing_wish", &"lunar_dance"]:
+		battles.register_ai_weighing(procedure, _own(_sacrifice), 1)
+	battles.register_ai_weighing(&"rest", _own(_rest), 1)
+
+
+## Lot 7 of the battle review: the moves that read sleep.
+static func _register_sleeping(battles: WgBattlesService) -> void:
+	battles.register_ai_weighing(&"sleep_talk", _own(_sleep_talk), 2)
+	battles.register_ai_weighing(
+		&"snore", {"weigh": _snore, "effectiveness": true, "power": true, "always": false}, 2
+	)
+	battles.register_ai_weighing(
+		&"dream_eater",
+		{"weigh": _dream_eater, "effectiveness": true, "power": true, "always": false},
+		2
+	)
+	battles.register_ai_weighing(&"nightmare", _own(_nightmare), 3)
+
+
+## A weighing that leaves the effectiveness out, keeps the power, and counts
+## below the level that sees the move's kind.
+static func _kept(weigh: Callable) -> Dictionary:
+	return {"weigh": weigh, "effectiveness": false, "power": true, "always": true}
+
+
+## A weighing that leaves the effectiveness and the power out, and counts
+## below the level that sees the move's kind.
+static func _own(weigh: Callable) -> Dictionary:
+	return {"weigh": weigh, "effectiveness": false, "power": false, "always": true}
+
+
+## Spikes, Toxic Spikes: low when its target's side has their most layers
+## already (`MOST` of each), as the reference's.
+static func _layered(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
+	var full := false
+	if move.effect == &"spike":
+		var spikes := _BattleStatuses.side_effect(battle, target.side, &"spikes") as _Spikes
+		full = spikes != null and spikes.layers >= _Spikes.MOST
+	else:
+		var toxic := (
+			_BattleStatuses.side_effect(battle, target.side, &"toxic_spikes") as _ToxicSpikes
+		)
+		full = toxic != null and toxic.layers >= _ToxicSpikes.MOST
+	return low_odd(battle) if full else kind_weight(battle, move, user, target)
+
+
+## Transform: low when its user or its target is transformed already, as
+## the reference's.
+static func _transform(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
+	if user.is_transformed() or target.is_transformed():
+		return low_odd(battle)
+	return kind_weight(battle, move, user, target)
+
+
+## Belch: low while it would fail (`usable()` of its procedure: no berry
+## eaten), as the reference's.
+static func _belch(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
+	if not battle.procedures.procedure_for(move).usable(battle, user, move):
+		return low_odd(battle)
+	return kind_weight(battle, move, user, target)
+
+
+## Healing Wish, Lunar Dance: as a healing move (`_healing()`); none when
+## its user could be replaced and no partner of its own trainer on the
+## field is at `SACRIFICE_SHARE` of its HP or less, as the reference's.
+static func _sacrifice(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
+	if not _BattleTrainer.bench(battle, target).is_empty():
+		var hurt := battle.allies_of(target).filter(
+			func(ally: WgBattler) -> bool:
+				return (
+					ally.trainer_index == target.trainer_index
+					and ally.max_hp > 0
+					and float(ally.hp) / ally.max_hp <= SACRIFICE_SHARE
+				)
+		)
+		if hurt.is_empty():
+			return 0.0
+	return _healing(battle, move, user, target)
+
+
+## Rest: the HP its user lacks, twice, plus 1 when it has a status to cure,
+## as the reference's.
+static func _rest(_battle: WgBattle, _move: WgMove, user: WgBattler, _target: WgBattler) -> float:
+	if user.max_hp <= 0:
+		return 0.0
+	var cure := 0.0 if user.status.is_empty() else 1.0
+	return (1.0 - float(user.hp) / user.max_hp) * 2.0 + cure
+
+
+## The turns `battler` has slept (`slept` of its sleep); -1 awake.
+static func slept(battler: WgBattler) -> int:
+	var sleep := battler.status_effect as _Sleep
+	return sleep.slept if sleep != null else -1
+
+
+## True if `battler` is asleep since fewer than `SLEEP_TURNS` turns.
+static func _freshly_asleep(battler: WgBattler) -> bool:
+	var turns := slept(battler)
+	return turns >= 0 and turns < SLEEP_TURNS
+
+
+## Sleep Talk: 0.6 to 0.7 from a user of Comatose; 1 from a user asleep
+## since fewer than `SLEEP_TURNS` turns; else low, as the reference's.
+static func _sleep_talk(
+	battle: WgBattle, _move: WgMove, user: WgBattler, _target: WgBattler
+) -> float:
+	if user.ability == &"comatose":
+		return 0.6 + battle.random.randf() * 0.1
+	return 1.0 if _freshly_asleep(user) else low_odd(battle)
+
+
+## Snore: the kind's weight from a user of Comatose, its square root from a
+## user asleep since fewer than `SLEEP_TURNS` turns; else low, as the
+## reference's.
+static func _snore(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
+	if user.ability == &"comatose":
+		return kind_weight(battle, move, user, target)
+	if not _freshly_asleep(user):
+		return low_odd(battle)
+	return sqrt(kind_weight(battle, move, user, target))
+
+
+## Dream Eater: the kind's weight on a target of Comatose or asleep since
+## fewer than `SLEEP_TURNS` turns; else low, as the reference's.
+static func _dream_eater(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	if target.ability == &"comatose" or _freshly_asleep(target):
+		return kind_weight(battle, move, user, target)
+	return low_odd(battle)
+
+
+## Nightmare: on a target of Comatose, a status move's weight since its user
+## came out; on a target asleep, from 1 down by an eighth each turn it
+## slept; else low, as the reference's.
+static func _nightmare(
+	battle: WgBattle, _move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	if target.ability == &"comatose":
+		return exp((user.came_out - battle.turn + 1) / 10.0) * 0.85
+	if slept(target) < 0:
+		return low_odd(battle)
+	return 1.0 - slept(target) / 8.0
 
 
 static func _percentile(sorted: Array[int], fraction: float) -> float:
