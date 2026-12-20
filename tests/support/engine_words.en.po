@@ -144,6 +144,12 @@ msgstr "SET"
 msgid "wg.options.battle_style_help"
 msgstr "You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints."
 
+msgid "wg.options.menu_style"
+msgstr "MENU STYLE"
+
+msgid "wg.options.menu_style_help"
+msgstr "Choose the look of the pause menu."
+
 msgid "wg.save.question"
 msgstr "Would you like to save the game?"
 
@@ -3801,6 +3807,15 @@ msgstr "The wild {pokemon}'s Attack was not lowered!"
 msgid "wg.battle.attack_not_lowered.foe"
 msgstr "The opposing {pokemon}'s Attack was not lowered!"
 
+msgid "wg.battle.defense_not_lowered"
+msgstr "{pokemon}'s Defense was not lowered!"
+
+msgid "wg.battle.defense_not_lowered.wild"
+msgstr "The wild {pokemon}'s Defense was not lowered!"
+
+msgid "wg.battle.defense_not_lowered.foe"
+msgstr "The opposing {pokemon}'s Defense was not lowered!"
+
 msgid "wg.battle.poison_touch"
 msgstr "It poisoned {pokemon}!"
 
@@ -4343,6 +4358,21 @@ msgstr "The wild {pokemon} stopped schooling!"
 
 msgid "wg.battle.schooling.ended.foe"
 msgstr "The opposing {pokemon} stopped schooling!"
+
+msgid "wg.battle.power_construct"
+msgstr "{pokemon} transformed into its Complete Forme!"
+
+msgid "wg.battle.power_construct.wild"
+msgstr "The wild {pokemon} transformed into its Complete Forme!"
+
+msgid "wg.battle.power_construct.foe"
+msgstr "The opposing {pokemon} transformed into its Complete Forme!"
+
+msgid "wg.battle.zen_mode"
+msgstr "Zen Mode triggered!"
+
+msgid "wg.battle.zen_mode.ended"
+msgstr "Zen Mode ended!"
 
 msgid "wg.battle.harvested"
 msgstr "{pokemon} harvested one {item}!"
@@ -4892,6 +4922,15 @@ msgstr "The wild {pokemon} swapped Abilities with its target!"
 
 msgid "wg.battle.swapped_abilities.foe"
 msgstr "The opposing {pokemon} swapped Abilities with its target!"
+
+msgid "wg.battle.mummy"
+msgstr "{pokemon}'s Ability became Mummy!"
+
+msgid "wg.battle.mummy.wild"
+msgstr "The wild {pokemon}'s Ability became Mummy!"
+
+msgid "wg.battle.mummy.foe"
+msgstr "The opposing {pokemon}'s Ability became Mummy!"
 
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"

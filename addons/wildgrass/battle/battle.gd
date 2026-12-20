@@ -815,11 +815,12 @@ func _recall(battler: WgBattler) -> void:
 
 
 func _faint(battler: WgBattler) -> void:
-	# Its allies' abilities first, its effects still on it (Receiver).
-	for ally in allies_of(battler):
-		var heir := _BattleField.ability_of(self, ally)
-		if heir != null:
-			heir.on_battler_fainted(self, battler)
+	# The others' abilities first, its allies' then its foes', its effects
+	# still on it (Receiver, Soul-Heart).
+	for other in allies_of(battler) + foes_of(battler):
+		var told := _BattleField.ability_of(self, other)
+		if told != null:
+			told.on_battler_fainted(self, battler)
 	for side in 2:
 		for other: WgBattler in sides[side]:
 			for effect: WgBattleEffect in other.effects.duplicate():

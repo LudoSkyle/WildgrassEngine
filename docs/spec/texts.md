@@ -582,6 +582,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
 | `wg.options.switch` | SWITCH | `100042:13` |
 | `wg.options.set` | SET | `100042:14` |
+| `wg.options.menu_style` | MENU STYLE | — |
+| `wg.options.menu_style_help` | Choose the look of the pause menu. | — |
 | `wg.options.battle_style_help` | You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints. | `100042:15` |
 
 **Saving**
@@ -1066,6 +1068,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.flower_veil` | {pokemon} surrounded itself with a veil of petals! (Flower Veil) | `100019:1180` |
 | `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
 | `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
+| `wg.battle.defense_not_lowered` | {pokemon}'s Defense was not lowered! (Big Pecks) | `100019:204` |
 | `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
 | `wg.battle.synchronized` | It is completely synchronized with {pokemon}! (Synchronize) | `100019:1159` |
 | `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
@@ -1076,6 +1079,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.loafing` | {pokemon} is loafing around! (Truant) | `100019:445` |
 | `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
 | `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
+| `wg.battle.mummy` | {pokemon}'s Ability became Mummy! (Mummy) | `100019:463` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
@@ -1172,6 +1176,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.power_construct` | {pokemon} transformed into its Complete Forme! (Power Construct) | `100059:1922` |
+| `wg.battle.zen_mode` | Zen Mode triggered! (Zen Mode, naming no Pokémon) | `100018:191` |
+| `wg.battle.zen_mode.ended` | Zen Mode ended! | `100018:192` |
 | `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
 | `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
