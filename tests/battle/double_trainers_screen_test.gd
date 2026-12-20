@@ -140,6 +140,29 @@ func test_no_battle_beside_an_unknown_trainer_nor_one_with_no_pokemon() -> void:
 	assert_array(_world.fake_audio.played).is_empty()
 
 
+func test_an_ally_that_may_win_alone_wins_once_the_player_s_last_is_down() -> void:
+	_trainer("Twins", "Amy", [&"flamon", &"birdmon"], 10)
+	var lou := _trainer("Ace", "Lou", [&"aquamon"], 0)
+	lou.party[0]["level"] = 100
+	var own := _world.make(&"plainmon", [&"splash"], 100)
+	# Down to poison at the first turn's end, having knocked out no one; no
+	# other to send.
+	own.hp = 1
+	own.status = &"poison"
+	_world.add_party([own])
+	# The party balls show each time the player is to choose.
+	var asked := [0]
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		var balls := screen.get_node(^"PartyBalls") as Control
+		balls.visibility_changed.connect(func() -> void: asked[0] += 1 if balls.visible else 0)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start(&"amy", {"ally": &"lou", "ally_can_win": true})).is_equal("won")
+	assert_int(own.hp).is_equal(0)
+	# Asked at the first turn only; never once its Pokémon was down.
+	assert_int(asked[0]).is_equal(1)
+	assert_array(_world.heard).contains(["You defeated Twins Amy!"])
+
+
 func test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it() -> void:
 	# Amy alone would fight single: the ally makes it a double.
 	_trainer("Twins", "Amy", [&"flamon", &"birdmon"], 10)

@@ -619,3 +619,16 @@ func test_the_mouse_reaches_the_list_shown_a_jump_at_rest_a_step_slides() -> voi
 	assert_str(screen.selected()).is_equal("s2")
 	Mouse.press_on(screen.part("Left") as Control)
 	assert_str(screen.category).is_equal("primary")
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_quit_s_key_button_closes_the_book() -> void:
+	var screen := _open()
+	_click_key(screen, 3)
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

@@ -12,6 +12,9 @@ extends WgEventCommand
 @export var trainer: StringName
 ## Losing does not send the player back: the list goes on.
 @export var can_lose := false
+## Beside an ally, the battle goes on once the player's own are down, the
+## ally fighting alone (`WgBattleSetup.ally_can_win`).
+@export var ally_can_win := false
 ## Its battle's music; empty: the trainer's, else the `audio` config's.
 @export var music: StringName
 ## A second trainer's id, fighting beside the first, two at a time (step
@@ -57,8 +60,8 @@ func run(running: _Run) -> bool:
 
 
 ## Its battle's rules for `_Run.meet()` (`trainer`, `with`, `third`,
-## `ally`, `second_ally`, `can_lose`, `music`), its trainers read now if by
-## variables.
+## `ally`, `second_ally`, `can_lose`, `ally_can_win`, `music`), its
+## trainers read now if by variables.
 func rules(running: _Run) -> Dictionary:
 	var ids := [trainer, with_trainer, third_trainer, ally_trainer, second_ally_trainer]
 	if by_variables:
@@ -72,6 +75,7 @@ func rules(running: _Run) -> Dictionary:
 	return {
 		"trainer": ids[0],
 		"can_lose": can_lose,
+		"ally_can_win": ally_can_win,
 		"music": music,
 		"with": ids[1],
 		"third": ids[2],

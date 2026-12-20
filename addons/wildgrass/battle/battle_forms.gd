@@ -21,6 +21,10 @@ const PRIMAL_FORM := 1
 ## The species that take their own form back as they leave the field
 ## (Meloetta, turned by Relic Song), as the reference's.
 const BACK_ON_LEAVING: Array[StringName] = [&"meloetta"]
+## Burmy's forms by its cloak, as the reference's: Plant, Sandy, Trash.
+const PLANT_CLOAK := 0
+const SANDY_CLOAK := 1
+const TRASH_CLOAK := 2
 
 
 ## `battler`, as the battle starts, takes the form its held item gives
@@ -93,3 +97,21 @@ static func left_field(battler: WgBattler) -> void:
 		battler.own_ability = battler.pokemon.ability
 	if battler.pokemon.species in BACK_ON_LEAVING:
 		battler.change_form(battler.pokemon.form)
+
+
+## As a battle ends, whatever its result, each Burmy of the player's own
+## party (fought or not, as the reference's) takes the cloak of where it was
+## fought: Plant in grass, or outside on regular ground; Trash inside on
+## regular ground; Sandy anywhere else (a cave, sand, water…). Its Pokémon
+## keeps it (`WgPokemon.set_form()`); a species without that form keeps its
+## own.
+static func cloak(battle: WgBattle) -> void:
+	var cloak_form := SANDY_CLOAK
+	match battle.setup.place:
+		&"grass":
+			cloak_form = PLANT_CLOAK
+		&"":
+			cloak_form = PLANT_CLOAK if battle.setup.outside else TRASH_CLOAK
+	for battler: WgBattler in battle.sides[0]:
+		if battler.trainer_index == 0 and battler.pokemon.species == &"burmy":
+			battler.pokemon.set_form(cloak_form)

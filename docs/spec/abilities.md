@@ -2204,6 +2204,24 @@ Its status is cured as it leaves the field for another, unsaid.
 Tests: `tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_its_holder_leaving_the_field_unsaid`,
 `tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_on_a_switch_out`
 
+### ABL-190 Natural Cure cures the player's own as a battle ends but in a defeat
+
+As the reference: won, fled, caught or the foe gone, each of the player's
+own Pokémon whose own ability is Natural Cure is cured, on the field or
+on the bench, unsaid and unseen. The ally's and the foe's keep theirs.
+
+- **Given** a holder on the field and one on the bench, poisoned, **when**
+  the battle ends but lost, **then** both are cured; lost, both stay
+  poisoned; a Pokémon without it stays poisoned.
+- **Given** a burnt holder, **when** the battle is won, **then** cured,
+  nothing said, no status shown.
+- **Given** the ally's and the foe's holders, poisoned, **then** they stay
+  poisoned.
+
+Tests: `tests/battle/battle_end_test.gd::test_natural_cure_cures_the_player_s_own_as_a_battle_ends_but_in_a_defeat`,
+`tests/battle/battle_end_test.gd::test_natural_cure_at_the_end_is_unsaid_and_unseen`,
+`tests/battle/battle_end_test.gd::test_natural_cure_at_the_end_leaves_the_ally_s_and_the_foe_s`
+
 ### ABL-156 Healer cures an ally next to it three times in ten at the end of a turn
 
 Its holder standing, each ally next to it with a status: drawn (only

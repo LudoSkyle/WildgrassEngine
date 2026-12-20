@@ -312,7 +312,7 @@ func _show_cell(at: int, at_cell: int) -> void:
 	picture.size = picture.texture.get_size() if picture.texture != null else Vector2.ZERO
 	picture.visible = true
 	# The key buttons show the keys as bound now.
-	_frame.set_keys(_key_words(), _key_cells())
+	_frame.set_keys(_key_words(), _key_cells(), [], _key_actions())
 
 
 ## The list scrolled as the reference's options scroll it, the selectors on
@@ -340,7 +340,7 @@ func _show_waiting(on: bool) -> void:
 			if picture != null:
 				picture.visible = true
 	_frame.show_line(texts.label(press_text) if on else "")
-	_frame.set_keys(_key_words(), _key_cells())
+	_frame.set_keys(_key_words(), _key_cells(), [], _key_actions())
 
 
 ## Refused, as the reference takes only these: a key or a pad's input no
@@ -357,9 +357,12 @@ func _key_words() -> Array:
 
 
 func _key_cells() -> Array[int]:
-	return [
-		key_cell_of("ui_accept"),
-		key_cell_of("ui_right"),
-		key_cell_of(reset_action),
-		key_cell_of("ui_cancel"),
-	]
+	var cells: Array[int] = []
+	for action: String in _key_actions():
+		cells.append(key_cell_of(action))
+	return cells
+
+
+## The actions the key buttons show and a click on one presses.
+func _key_actions() -> Array[String]:
+	return ["ui_accept", "ui_right", reset_action, "ui_cancel"]
