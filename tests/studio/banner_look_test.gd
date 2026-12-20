@@ -134,3 +134,9 @@ func test_its_backgrounds_are_read_as_the_game_starts() -> void:
 		)
 		. is_equal([true, true, false])
 	)
+
+
+func test_its_bottom_once_down_for_what_stands_below_it() -> void:
+	await _world.maps.go_to(&"route", &"Spawn")
+	# From -30, 32 pixels down, 28 high.
+	assert_float(_world.zones.banner.rest_bottom()).is_equal(30.0)

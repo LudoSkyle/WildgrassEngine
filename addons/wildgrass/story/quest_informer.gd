@@ -7,17 +7,12 @@ extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 
-## The words before the quest's name, by state.
-const WORDS: Dictionary[StringName, String] = {
-	&"started": "wg.quests.started",
-	&"finished": "wg.quests.finished",
-	&"failed": "wg.quests.failed",
-}
-
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Given to the banner as it is made.
 var config: WgConfigService
 var audio: WgAudioService
+var dialogue: WgDialogueService
+var zones: WgZonesService
 ## The banner, once made.
 var banner: WgQuestBanner
 
@@ -72,7 +67,7 @@ func show_pending() -> void:
 	for entry: Array in shown:
 		var quest := _quests.quest(entry[1])
 		var quest_name := _texts.label(quest.name) if quest != null else str(entry[1])
-		banner.inform(_texts.label(WORDS[entry[0]]), quest_name, entry[0])
+		banner.inform(_texts.label(banner.words_key(entry[0])), quest_name, entry[0])
 
 
 ## True while the map shows: a map, not changing, nothing over it but a
@@ -117,6 +112,8 @@ func _make_banner() -> WgQuestBanner:
 		return null
 	made.config = config
 	made.audio = audio
+	made.dialogue = dialogue
+	made.zones = zones
 	# Under every screen: a message covers it.
 	_layer.add_child(made)
 	_layer.move_child(made, 0)

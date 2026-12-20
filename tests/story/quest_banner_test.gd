@@ -273,3 +273,107 @@ class FakeAudio:
 
 	func play(role: StringName) -> void:
 		played.append(String(role))
+
+
+func _window_style() -> void:
+	_world.sandbox.write_json("config/quest_banner.json", {"style": "window"})
+
+
+func test_a_window_slides_down_at_the_top_stays_then_slides_up() -> void:
+	_window_style()
+	_world.map()
+	_world.quests.start(&"bell")
+	var window := _banner().get_child(0) as Control
+	var words := window.get_node("Words") as Label
+	var named := window.get_node("Name") as Label
+	assert_array([words.text, named.text]).is_equal(
+		[_world.texts.label("wg.quests.window_started"), "The bell"]
+	)
+	# Its rows centred, the widest 16 pixels from each side, 160 at least.
+	var width := maxf(160.0, maxf(words.size.x, named.size.x) + 32.0)
+	assert_vector(window.size).is_equal(Vector2(width, 40))
+	assert_float(window.position.x).is_equal(roundf((_banner().size.x - width) / 2.0))
+	(
+		assert_array([words.position, named.position])
+		. is_equal(
+			[
+				Vector2(roundf((width - words.size.x) / 2.0), 7),
+				Vector2(roundf((width - named.size.x) / 2.0), 23),
+			]
+		)
+	)
+	assert_float(window.position.y).is_equal(-40.0)
+	_ticks(15)
+	assert_float(window.position.y).is_equal(-18.0)
+	_ticks(15)
+	assert_float(window.position.y).is_equal(4.0)
+	_ticks(120)
+	assert_float(window.position.y).is_equal(4.0)
+	_ticks(15)
+	assert_float(window.position.y).is_equal(-18.0)
+	assert_bool(_banner().is_showing()).is_true()
+	_ticks(15)
+	assert_bool(_banner().is_showing()).is_false()
+	assert_int(_banner().get_child_count()).is_equal(0)
+	assert_array(_audio.played).is_equal(["quest_progression"])
+
+
+func test_windows_come_one_after_another_each_with_its_sound() -> void:
+	_window_style()
+	_world.map()
+	_world.quests.start(&"bell")
+	_world.quests.start(&"race")
+	assert_int(_banner().get_child_count()).is_equal(1)
+	_ticks(180)
+	assert_int(_banner().get_child_count()).is_equal(1)
+	var window := _banner().get_child(0) as Control
+	assert_str((window.get_node("Words") as Label).text).is_equal(
+		_world.texts.label("wg.quests.window_started")
+	)
+	assert_str((window.get_node("Name") as Label).text).is_equal("The race")
+	assert_float(window.position.y).is_equal(-40.0)
+	assert_array(_audio.played).is_equal(["quest_progression", "quest_progression"])
+	_ticks(180)
+	assert_bool(_banner().is_showing()).is_false()
+
+
+func test_a_window_stops_below_the_place_s_banner_while_it_shows() -> void:
+	_window_style()
+	_world.map()
+	var place := (
+		(load("res://addons/wildgrass/maps/location_banner.tscn") as PackedScene).instantiate()
+		as WgLocationBanner
+	)
+	place.set_process(false)
+	_world.root.add_child(place)
+	_world.zones.banner = place
+	place.show_zone("Route 1", &"")
+	var box := place.get_node("Panel") as Control
+	assert_float(place.rest_bottom()).is_equal(place.margin + box.size.y)
+	_world.quests.start(&"bell")
+	_ticks(30)
+	var window := _banner().get_child(0) as Control
+	assert_float(window.position.y).is_equal(roundf(place.rest_bottom() + 2.0))
+	# Once it has gone, the next stops at the top.
+	place.advance(10.0)
+	place.advance(10.0)
+	place.advance(10.0)
+	assert_bool(place.is_showing()).is_false()
+	_world.quests.start(&"race")
+	_ticks(150)
+	_ticks(30)
+	assert_float((_banner().get_child(0) as Control).position.y).is_equal(4.0)
+
+
+func test_a_style_it_does_not_know_is_lines() -> void:
+	_world.sandbox.write_json("config/quest_banner.json", {"style": "scroll"})
+	_world.map()
+	_world.quests.start(&"bell")
+	assert_str((_line(0)[1] as Label).text).is_equal(_world.texts.label("wg.quests.started"))
+	assert_str(_banner().settings().style).is_equal("lines")
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return "quest_banner.json" in line)
+		)
+		. is_equal(["WARN quest_banner.json: style: no style 'scroll'; using lines"])
+	)

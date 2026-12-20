@@ -300,6 +300,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	quest_informer = _QuestInformer.new(log, quests, maps, screens, texts, screen_layer)
 	quest_informer.config = config
 	quest_informer.audio = audio
+	quest_informer.dialogue = dialogue
+	quest_informer.zones = zones
 	battles.weather = weather
 	battles.nuzlocke = nuzlocke
 	nuzlocke.story = story

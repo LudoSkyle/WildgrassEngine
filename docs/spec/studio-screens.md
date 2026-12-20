@@ -392,6 +392,31 @@ Why: the reference's debug tools are no screen of its own. This one is
 the one the owner chose from two mockups: Studio's screens around the
 engine's pages.
 
+### SSC-189 A quest told shows in a window of the player's message frame, its words in Studio's colours
+
+Studio's `quest_banner` (`studio_quest_banner.tscn`), in the window style
+(SCR-097): each window in the skin of the message frame the player
+picked (the look's first while none is), its words in Studio's colour 13
+for a quest started or finished, 12 for one failed, the quest's name in
+colour 0, each centred by its ink in Studio's font. In the lines style,
+the reference's banner (STU-065).
+
+- **Given** `bell` started, **then** its window is drawn in the look's
+  first frame, "New quest" in colour 13, "The bell" in colour 0 16 pixels
+  below, both centred across its 160 pixels.
+- **Given** the frame `m_3` picked, **when** `bell` is started then
+  finished and `race` started then failed, **then** four windows in
+  `m_3`, their words in colours 13, 13, 13 and 12.
+- **Given** the lines style, **then** the reference's lines show.
+
+Tests: `tests/studio/quest_banner_look_test.gd::test_a_window_of_the_player_s_frame_the_words_in_colour_13_the_name_in_0`,
+`tests/studio/quest_banner_look_test.gd::test_finished_in_colour_13_failed_in_12_in_the_frame_picked`,
+`tests/studio/quest_banner_look_test.gd::test_in_the_lines_style_the_reference_s_banner`
+
+Why: the reference's banner is its lines, kept as a style. This window is
+the one the owner chose, a quest finished in the same green as one
+started.
+
 ## Built as the game starts
 
 ### SSC-021 Each screen's look is built as the game starts, its first opening reading nothing

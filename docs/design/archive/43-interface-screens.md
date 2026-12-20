@@ -2,9 +2,7 @@
 
 Five interface items, one pull request each: the item received, the save
 confirmation in Studio's look, a menu style setting, the debug screen in
-Studio's look, and new quest banners. This page holds the parts built; the
-rest waits in `docs/design/43-interface-screens.md`.
-Built: the item received, the save confirmation.
+Studio's look, and new quest banners. All five are built.
 
 ## The item received
 
@@ -145,3 +143,52 @@ Built: MNU-093, SSC-190.
 - each opening starts on the first entry; up and down go round.
 
 Approved from a picture of the Sample.
+
+## The quest banner
+
+The banner over the map (SCR-031) is the reference's: a line per quest
+sliding in from the left. The owner picked, from mockups, a window at the
+top; the lines stay as a style.
+
+Built: SCR-097, SSC-189.
+
+### The window style
+
+- The `quest_banner` config gains `style`: `lines` (the default) or
+  `window`.
+- In the window style each quest shows in a window of its own, centred
+  across the top:
+  - its words on the first row, the quest's name on the second, each
+    centred;
+  - 16 pixels a row, margins of 16 across and 4 down, 160 wide at least;
+  - it slides down in 30 ticks, stays 120 and slides up in 30: 3 s, as
+    the lines.
+- Quests told together: one window after another, the sound for each
+  (the owner's choice).
+- The place's banner showing: the window stops 2 pixels below it (the
+  owner's choice). `WgLocationBanner.rest_bottom()` gives its panel's
+  bottom once down.
+- Its words have keys of their own, `wg.quests.window_started`,
+  `_finished`, `_failed` (*New quest*, *Quest completed*, *Quest failed*):
+  the lines' words are written to stand before the name.
+- The banner is given the dialogue and the zones by the quests' informer,
+  for a game's window in the player's frame and below the place's banner.
+- The engine's window is a panel of Godot's theme; `_make_window()` is a
+  game's to draw its own.
+
+### Studio's window
+
+`WgStudioQuestBanner` extends `WgQuestBanner`; its scene is
+`studio/look/studio_quest_banner.tscn`, pointed by
+`wildgrass/screens/quest_banner`:
+
+- the window in the skin of the message frame the player picked, else the
+  look's first;
+- the words in Studio's colour 13 for a quest started or finished, 12 for
+  one failed. A quest finished is green as one started, not red as the
+  lines draw it: the owner's choice;
+- the name in colour 0;
+- in the lines style, the reference's banner.
+
+A Studio game's `quest_banner` config, from its source and the import,
+is the window style.

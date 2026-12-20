@@ -499,6 +499,39 @@ Tests: `tests/story/quest_banner_test.gd::test_nothing_shows_but_over_the_map_an
 `tests/story/quest_banner_test.gd::test_back_to_the_title_what_waited_is_forgotten`,
 `tests/story/quest_banner_test.gd::test_a_scene_that_is_no_banner_is_logged_and_nothing_waits`
 
+### SCR-097 In the window style, a window per quest slides down at the top, stays and slides up, one after another, below the place's banner
+
+The `quest_banner` config's `style`: `lines` (the default, SCR-031) or
+`window`; another is logged and is `lines`. In the window style each quest
+shows in a window of its own, centred across the top: its words
+(`wg.quests.window_started`, `_finished`, `_failed`) on the first row, the
+quest's name on the second, each centred, 16 pixels a row inside margins
+of 16 across and 4 down, 160 pixels wide at least. It slides down from
+above the screen in 30 ticks to 4 pixels from the top, or 2 below the
+place's banner while that shows (`WgLocationBanner.rest_bottom()`, its
+panel's bottom once down), stays 120 ticks and slides back up in 30. A
+quest told meanwhile waits for it to go; the sound plays for each window.
+The engine's window is a panel of Godot's theme; a game's draws its own
+(`_make_window()`).
+
+- **Given** the window style, **when** `bell` is started, **then** a
+  window of "New quest" and "The bell" is centred across, its rows
+  centred; above the screen, it is halfway after 15 ticks, 4 pixels from
+  the top after 30, there still after 120 more, gone 30 later, with one
+  sound.
+- **Given** `bell` and `race` started together, **then** one window shows,
+  and `race`'s comes once `bell`'s has gone, each with its sound.
+- **Given** the place's banner showing, **when** a quest starts, **then**
+  its window stops 2 pixels below that banner's bottom; once it has gone,
+  the next stops 4 pixels from the top.
+- **Given** a style `scroll`, **then** the banner shows lines, logged.
+
+Tests: `tests/story/quest_banner_test.gd::test_a_window_slides_down_at_the_top_stays_then_slides_up`,
+`tests/story/quest_banner_test.gd::test_windows_come_one_after_another_each_with_its_sound`,
+`tests/story/quest_banner_test.gd::test_a_window_stops_below_the_place_s_banner_while_it_shows`,
+`tests/story/quest_banner_test.gd::test_a_style_it_does_not_know_is_lines`,
+`tests/studio/banner_look_test.gd::test_its_bottom_once_down_for_what_stands_below_it`
+
 ### SCR-033 In a Studio project, its quests are read as they are, and play like any other
 
 Their names follow the language; a quest the game registers wins; a

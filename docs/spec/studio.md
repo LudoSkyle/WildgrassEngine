@@ -882,7 +882,8 @@ generation, the change dated by the other two, is behind, not against).
 ### STU-065 The quests' banner looks as the reference draws it
 
 Its colours and shadows are the palette's; with no palette or a palette too
-small, none are given.
+small, none are given. Its style is the window (SCR-097, SSC-189); set to
+`lines`, the reference's.
 
 - **Given** the palette and font 0, **when** the banner is made, **then**
   `quest_bg.png`, PokemonDS at 13, a started quest green, a finished or

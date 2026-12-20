@@ -603,13 +603,16 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 
 **Quests**
 
-The words before a quest's name on the banner over the map.
+The words before a quest's name on the banner over the map; in its window style, the window's first row.
 
 | Key | English | Studio line |
 |---|---|---|
 | `wg.quests.started` | New | `9000:147` |
 | `wg.quests.finished` | Completed | `9000:148` |
 | `wg.quests.failed` | Failed | `9000:149` |
+| `wg.quests.window_started` | New quest | — (the window style, its first row) |
+| `wg.quests.window_finished` | Quest completed | — (the window style, its first row) |
+| `wg.quests.window_failed` | Quest failed | — (the window style, its first row) |
 
 The quest book: its categories, its keys' hints, its parts, an earning's and a goal's words. A goal of a kind not listed reads `wg.quests.goal.<kind>`.
 
