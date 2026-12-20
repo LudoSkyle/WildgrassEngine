@@ -924,6 +924,20 @@ Visible choices:
   main games; the reference's Thunder Wave still paralyses it.
 - Cute Charm's love goes past Oblivious and Aroma Veil in the reference.
 
+White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Cute
+Charm, Magnet Pull, Motor Drive and Lightning Rod are built (ABL-144 to
+ABL-152), as the reference's.
+Full Metal Body is Clear Body's row but for a mold breaker; Big Pecks
+says Defense's 19:204 (slips fixed); Magnet Pull is Shadow Tag's row, as the reference's class, so it keeps
+from running too. Gooey and Tangling Hair test the user's Speed silently
+(`stage_changes()`): nothing is said when it couldn't fall. Cute Charm
+draws before it tests the genders and adds the love past Oblivious and
+Aroma Veil, with Attract's Destiny Knot. Motor Drive and Lightning Rod
+are Sap Sipper's rows (`on_move_prevention_target`): they take status
+moves too, Thunder Wave with them, as Storm Drain already did, the
+reference's slip; Lightning Rod and Storm Drain reach allies and draw a
+move aimed at one Pokémon, as the reference's, never under Follow Me.
+
 ### Batch 37: Tangled Feet, No Guard, Unaware, Serene Grace, Super Luck, Simple, Rock Head, Light Metal, Scrappy, Wonder Guard
 
 One hook each: accuracy, stages ignored, the added effect's chance, the
@@ -982,9 +996,22 @@ Statuses kept, cured or read, and answers to a faint by a blow.
 
 Visible choices:
 - Magic Guard keeps Aftermath, Innards Out and Bad Dreams off in the main
-  games; the reference doesn't test it.
+  games; the reference doesn't test it. Fixed in batch 40a.
 - Soul-Heart counts any Pokémon fainting in the main games; the reference
-  counts its own side's only.
+  counts its own side's only. Fixed in batch 40a.
+
+Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams,
+Aftermath, Innards Out, Beast Boost and Soul-Heart are built (ABL-153 to
+ABL-161), as the reference's. Limber and Magma Armor are Immunity's rows;
+Poison Heal is asked by the poison's effects (`soothes()`); Beast Boost
+reads `basis()` and, with Soul-Heart, tests its stage silently
+(`stage_changes()`). Innards Out keeps the HP after the last blow its
+holder stood, else as it came in. Magic Guard doesn't keep Aftermath,
+Innards Out nor Bad Dreams off; Soul-Heart counts its own side's faints.
+Both slips are fixed in batch 40a, each with a Why: Magic Guard keeps
+Aftermath, Innards Out and Bad Dreams off; Soul-Heart counts any other
+Pokémon fainting, of either side and for any reason, told by the faint
+(`on_battler_fainted()`, now asked of every other ability on the field).
 
 ### Batch 40: Berserk, Justified, Color Change, Stench, Mummy, Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
 
@@ -995,6 +1022,22 @@ Visible choices:
 - Stench rolls a second flinch with Bite in the reference.
 - Power Construct's 59:1922 "transformed into its Complete Forme!" is
   unused by the reference. The main games say it.
+
+Berserk, Justified, Color Change, Stench and Mummy are built (ABL-162 to
+ABL-166), as the reference's. Berserk and Color Change answer a move's
+last blow (`last_blow()`, the blow's `last` flag of `hurt_by_move()`);
+Berserk reads its holder's HP before the move's first blow on it, as
+Emergency Exit. Color Change goes through `retype()`, Mummy through
+`give_ability()` with "{pokemon}'s Ability became Mummy!" (19:463).
+Stench draws its flinch beside Bite's own, as the reference's. The two
+slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too. 
+Zen Mode, Shields Down, Power Construct, Forecast and Flower Gift are
+built (ABL-167 to ABL-171), as the reference's. `schooling.gd` is the base
+of the forms by HP (its `form_wanted()` and `rest_form()` by ability);
+`weather_form.gd` holds Forecast and Flower Gift, Flower Gift's factors
+reaching its allies. A form the species lacks is form 0. Shields Down is
+unsaid (Studio lacks the reference's lines); Power Construct says Studio's
+Complete Forme line and keeps its form on a foe's faint, each with a Why.
 
 ### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
 

@@ -143,12 +143,15 @@ Tests: `tests/controls/controls_test.gd::test_a_cell_takes_a_key_pressed_or_a_bu
 Why: better than the reference, which takes some sixty keys and drops
 the rest, keypad Enter and Menu among its own defaults.
 
-### CTL-010 A key another row has is found; a needed action never loses its last input
+### CTL-010 A key other rows have is found; a needed action never loses its last input
 
-- **Given** X on Back, **then** Back has it, for any other row; **when**
-  it is taken from Back, which keeps B, **then** Back's cells are B
-  alone; B is then its last, and Back is needed; a row not needed may
-  lose its last.
+Every row that has it, in the rows' order: a key may be several actions'
+(Studio's X key opens the map's menu too).
+
+- **Given** X on Back, **then** Back has it, for any other row; X on Extra
+  too, **then** Back and Extra; **when** it is taken from Back, which
+  keeps B, **then** Back's cells are B alone; B is then its last, and Back
+  is needed; a row not needed may lose its last.
 
 Tests: `tests/controls/controls_test.gd::test_a_key_another_row_has_is_found_and_taken_unless_it_is_its_last`
 
@@ -211,6 +214,16 @@ Tests: `tests/controls/controls_screen_test.gd::test_a_key_another_row_has_asks_
 Why: the owner's choice (19/12): the reference refuses; the player is asked
 instead.
 
+### CTL-020 A key two rows have asks once, naming both; Yes takes it from both
+
+- **Given** X on Back and on More, **when** X is pressed for Go, **then**
+  "This key is already assigned to 'Back, More'. Use it anyway?"; Yes puts
+  X in Go's cell, and neither Back nor More keeps it.
+
+Tests: `tests/controls/controls_screen_test.gd::test_a_key_two_rows_have_asks_once_naming_both_and_leaves_both`
+
+Why: a key left on the other row would press both actions.
+
 ### CTL-016 A key a needed action would lose its last of is refused, said
 
 - **Given** Go with Enter alone, **when** Enter is pressed for Back,
@@ -241,3 +254,117 @@ Tests: `tests/controls/controls_screen_test.gd::test_the_pad_cell_takes_a_button
   back the default controls?", then Back is X, Backspace.
 
 Tests: `tests/controls/controls_screen_test.gd::test_reset_asks_then_puts_back_every_default`
+
+## Studio's look
+
+`WgStudioControlsScreen` (`studio/look/studio_controls_screen.tscn`):
+the engine's screen drawn as the reference draws it, on 320 × 240, every
+number read from the reference's code.
+
+### CTL-021 The frame, its columns and a row per action, as the reference draws them
+
+The header `key_binding/overlay_<language>` at the top left, the frame
+`key_binding/cadre` at (3, 48); in it the columns' words at x 12, 72 and
+208 on its top line, colour 9; eight rows shown, from y 26, 16 apart: the
+name at x 12, the description at x 72 cut where the keys start, four key
+pictures from x 208 and the pad's at x 272, 16 apart. A key's picture is
+its cell of `pokedex/key_short`, a pad's of `pokedex/key_short_xbox`; an
+empty cell is the blank one. No Reset row.
+
+- **Given** ten rows, Go with Enter and the pad's A, Back with X and F5,
+  **when** the screen opens, **then** the header, the frame and its words
+  stand there; Go shows Enter, three blank keys, A; Back X, F5 blank, the
+  blank pad; ten lines.
+
+Tests: `tests/studio/controls_look_test.gd::test_the_frame_its_columns_and_a_row_per_action_as_the_reference_draws_them`
+
+### CTL-022 The selectors follow the cursor; the list scrolls; up and down go round without Reset
+
+The blue selector on the row at (11, row's top + 1), the red one on the
+cell at (209 + 16 × cell, the same); the list scrolled as the reference's
+options scroll theirs, the cursor's row the fourth shown where it can be.
+
+- **Given** ten rows, **when** right then down, **then** the selectors at
+  (11, 17) and (225, 17); down to the fifth row, the list scrolled one
+  row; up from the first, the last row, the list scrolled two; down from
+  it, the first; with no row shown, confirm does nothing.
+
+Tests: `tests/studio/controls_look_test.gd::test_the_selectors_follow_the_cursor_and_the_list_scrolls_round_without_reset`, `tests/studio/controls_look_test.gd::test_with_no_row_shown_confirm_does_nothing`
+
+Why: the reference's frame holds eight rows; a Studio project has
+fourteen actions (the owner's choice, 20/12: a list that scrolls).
+
+### CTL-023 The key buttons show their actions' keys as bound now
+
+Change key on confirm, Select key on right, Reset on Studio's Y, Quit on
+cancel; each button's picture is its action's first key the sheet has,
+as the reference finds it, the blank key without.
+
+- **Given** the actions' keys, **when** the screen opens, **then**
+  ": Chg. key", ": Sel. key", ": Reset", ": Quit", each with its action's
+  key; **when** Back has F5 then X, **then** Back's key is X; an action
+  with no key, the blank key.
+
+Tests: `tests/studio/controls_look_test.gd::test_the_key_buttons_show_the_actions_keys_as_bound_now`
+
+### CTL-024 A key awaited blinks its cell, says so on the bottom line, cancel alone shown
+
+Half a second shown, half a second hidden, as the reference's.
+
+- **Given** Go's first cell, **when** confirm, **then** "Press a key" on the
+  bottom line, the first three buttons hidden, the last ": cancel"; the
+  cell shown, hidden after half a second, shown again after another; P
+  pressed, **then** P is drawn there, the line gone, ": Quit" back.
+
+Tests: `tests/studio/controls_look_test.gd::test_a_key_awaited_blinks_its_cell_says_so_on_the_line_and_cancel_alone`
+
+### CTL-025 An input no picture shows is refused, as the reference takes only those
+
+"Invalid key", Studio's words; the cell keeps its input. A default no
+picture shows (Menu, the keypad's Enter) stays, drawn blank.
+
+- **Given** Go's first cell waiting, **when** F5, **then** "Invalid key",
+  Enter kept; the pad cell waiting, the right stick pushed, **then**
+  "Invalid key"; the right trigger, **then** RT is drawn there.
+
+Tests: `tests/studio/controls_look_test.gd::test_an_input_no_picture_shows_is_refused_as_the_reference_takes_only_those`
+
+Why: the owner's choice (20/12): as the reference.
+
+### CTL-026 Studio's Y asks to reset, then puts back every default
+
+Not while a key is awaited: Y is then that key.
+
+- **Given** P on Go, **when** Y and Yes, **then** "Put back the default
+  controls?", then Go shows Enter again; waiting, **then** Y asks nothing.
+
+Tests: `tests/studio/controls_look_test.gd::test_studio_s_y_asks_to_reset_then_puts_back_every_default`
+
+Why: the owner's choice (20/12): Reset is a key at the bottom, Studio's
+words ": Reset" for it, the list keeping only actions.
+
+### CTL-027 A key's picture is the letter the keyboard shows there, a pad's its button
+
+A letter or a figure as the player's keyboard shows the key, else by its
+place; the keypad's figures as the row's; Shift, Ctrl and Alt either
+side; a pad's buttons by their place, the triggers pushed.
+
+- **Given** A, Z, 0, 9, the keypad's 0 and 9, Space, Escape, right Shift,
+  Ctrl, Down, **when** drawn, **then** cells 0, 25, 26, 35, 26, 35, 36, 42, 39, 40, 46; F5
+  none; B, the cross's left, Start, R3, LT, **then** 1, 7, 9, 15, 12; LT
+  pushed back, the right stick, Home, a key, none.
+
+Tests: `tests/studio/controls_look_test.gd::test_a_key_s_picture_is_the_letter_the_keyboard_shows_a_pad_s_its_button`
+
+### CTL-028 A Studio project shows its buttons first, in the reference's order
+
+A, B, X, Y, up, down, right, left, then the engine's others: run, menu,
+L, R, L2, R2. Studio's names and descriptions for its eight (its controls
+screen's words), the engine's for the others.
+
+- **Given** Studio's `controls` config, **when** read, **then** the rows
+  in that order; installed, the config's.
+
+Tests: `tests/studio/controls_look_test.gd::test_a_studio_project_shows_its_buttons_first_in_the_reference_s_order`
+
+Why: the owner's choice (20/12).
