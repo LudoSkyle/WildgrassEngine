@@ -168,10 +168,15 @@ Tests: `tests/battle/auras_test.gd::test_a_battler_s_effects_take_its_allies_abi
 
 ### ABL-010 Mold Breaker, Teravolt and Turboblaze say so as their Pokémon comes in
 
-- **Given** a wild foe with Teravolt, **when** the battle starts, **then**
-  its banner and "The wild … breaks the mold!".
+Each its own words, as the reference: "… breaks the mold!" (19:442),
+Teravolt's "… is radiating a bursting aura!" (19:502), Turboblaze's "… is
+radiating a blazing aura!" (19:505).
 
-Tests: `tests/battle/abilities_first_test.gd::test_mold_breaker_and_its_kind_break_the_mold_on_entering`
+- **Given** a wild foe with Teravolt, **when** the battle starts, **then**
+  its banner and "The wild … is radiating a bursting aura!".
+
+Tests: `tests/battle/abilities_first_test.gd::test_mold_breaker_and_its_kind_break_the_mold_on_entering`,
+`tests/battle/move_mechanics_test.gd::test_teravolt_and_turboblaze_say_their_own_aura_as_they_come_in`
 
 ### ABL-011 A mold breaker's own moves pass the abilities that can be broken, its banner once a move
 
@@ -641,6 +646,20 @@ Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_playe
 
 Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
 `tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
+
+
+### ABL-173 Protean acts once the move is found usable
+
+As the reference: a move its user cannot use ("But it failed!": Last
+Resort too soon, Belch before a Berry) changes no type. Asking whether it
+is usable draws nothing (Protect's odds are drawn once).
+
+- **Given** Protean and Last Resort before its other move was used,
+  **when** it is chosen, **then** "But it failed!", its type unchanged;
+  with Tackle, Normal.
+
+Tests: `tests/battle/move_mechanics_test.gd::test_protean_changes_nothing_for_a_move_its_user_cannot_use`,
+`tests/battle/move_mechanics_test.gd::test_whether_the_move_is_usable_is_asked_with_nothing_said_or_drawn`
 
 ### ABL-124 Harvest grows a berry used up back at the end of a turn, one time in two or in the sun
 

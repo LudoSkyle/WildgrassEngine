@@ -10,6 +10,7 @@ const BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
+const BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 var _world: World
 
@@ -171,13 +172,13 @@ func test_lost_once_the_player_s_own_are_down_whatever_the_ally_has() -> void:
 	for at: int in [1, 2]:
 		var ally_s: WgBattler = battle.sides[0][at]
 		ally_s.hp = 0
-	battle._check_over()
+	BattleEnd.check_over(battle)
 	assert_str(battle.result).is_empty()
 	for at: int in [1, 2]:
 		var ally_s: WgBattler = battle.sides[0][at]
 		ally_s.hp = 1
 	battle.active(0, 0).hp = 0
-	battle._check_over()
+	BattleEnd.check_over(battle)
 	assert_str(battle.result).is_equal("lost")
 
 

@@ -542,6 +542,22 @@ Tests: `tests/options/options_screen_test.gd::test_a_key_that_changes_nothing_ma
 Tests: `tests/options/options_screen_test.gd::test_confirm_on_the_frame_shows_a_message_in_it_and_cancel_closes`,
 `tests/options/options_screen_test.gd::test_with_no_sample_text_confirm_on_the_frame_says_the_frame_s_name`
 
+### MNU-097 The pointer moves the options' cursor, a click confirms there as the key
+
+The pointer moving over a row puts the cursor there, its description
+shown, with the `cursor` sound. A left click puts the cursor there, then
+does what confirm does: the frame's sample or the screen an entry opens,
+with the `confirm` sound; on any other option, nothing more, silently. The
+wheel moves the cursor and the right button leaves, as their keys. A value
+changes with left and right only (feature 45).
+
+- **Given** the options, **when** the language's row is clicked, **then**
+  the cursor is on it and nothing else happens.
+- **Given** the options, **when** the frame's row is clicked, **then** its
+  sample is said.
+
+Tests: `tests/options/options_screen_test.gd::test_the_pointer_moves_the_cursor_a_click_confirms_as_the_key`
+
 ### MNU-031 In a Studio project, the options screen is Studio's, its list scrolling past four options
 
 See SSC-059, SSC-061, SSC-062 and SSC-063.
@@ -1114,6 +1130,15 @@ sheet, the trainer card its `card` picture. Chosen by Ludovic,
 - **Given** the card open, **when** cancel is pressed, **then** it closes.
 
 Tests: `tests/party/trainer_card_screen_test.gd::test_cancel_closes_it`
+
+### MNU-098 The right button closes the card
+
+As cancel (feature 45).
+
+- **Given** the card open, **when** the right button is pressed, **then**
+  it closes.
+
+Tests: `tests/party/trainer_card_screen_test.gd::test_the_right_button_closes_the_card`
 
 ## Screens
 

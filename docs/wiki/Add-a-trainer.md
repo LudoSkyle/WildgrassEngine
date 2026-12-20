@@ -120,19 +120,20 @@ Each turn, each of its Pokémon weighs every move it may use, plus a switch and 
 | Word | What the Pokémon does |
 |---|---|
 | `power` | a damaging move weighs more as its power grows, against the game's other moves; a status move weighs less each turn since it came out |
-| `effectiveness` | the type effectiveness and the same-type bonus count; a move that cannot touch its target weighs nothing |
+| `effectiveness` | the type effectiveness and the same-type bonus count, of the type the move would be played with (Weather Ball in the rain is Water, a skin's Normal moves its type); a move that cannot touch its target weighs nothing |
 | `kind` | its Attack against the target's Defense (special ones for a special move) counts, and a move's own weighing (see [Write a move effect](Write-a-move-effect)) |
 | `switch` | when no move weighs more than the danger it is in (a draw), it may switch to the Pokémon of its bench whose best damaging move weighs most; not while held in (Wrap, Mean Look; a Ghost always may), seldom just after coming out |
 | `items` | it may use a boost from its bag |
 | `heal` | it may also use an HP item from its bag at `ai_heal_threshold` of its HP or less (10 %), and a cure for its status |
 | `read_moves` | the danger of `switch` is the heaviest move its foes used, not a draw |
-| `target` | in a double, a move on one target is weighed on each foe it may aim at, and aims at the one it weighs most on (a tie drawn); below it, the foe is drawn |
+| `target` | in a double, a move on one target is weighed on each foe it may aim at, and aims at the one it weighs most on (a tie drawn); below it, the foe is drawn first, and the move weighed on it |
 | `mega` | it Mega Evolves whenever it can, unless it switches: once a battle, with an item of its trainer's bag allowing it (see [Tune battles](Tune-battles)) |
 
 At every level:
 
 - A trainer's Pokémon never chooses a move whose procedure the engine does not have. With no move left: Struggle.
 - A status move whose every status can no longer work (Thunder Wave on a paralysed Pokémon) weighs little.
+- A move on several Pokémon (Earthquake, Heal Bell, Rain Dance) weighs the mean of its weights on all it reaches, its partner included: Earthquake against a Flying type and another foe weighs about half.
 - When its Pokémon faints, the next one is the bench Pokémon whose best damaging move weighs most on the player's.
 
 A wild Pokémon is level 0: a usable move at random, and the first able Pokémon of its side comes next.

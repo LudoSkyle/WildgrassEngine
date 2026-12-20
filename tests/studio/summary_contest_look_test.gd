@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # Studio's; a bitmap font whose letters' advances and ink the test knows.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const Contest := preload("res://addons/wildgrass/studio/look/studio_summary_contest.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
@@ -324,6 +325,14 @@ func test_picking_on_contest_shows_the_move_s_half_condition_hearts_and_text() -
 	assert_bool(_node(screen, "Contest/Info/Condition").visible).is_false()
 	assert_array(_shown(screen, appeal)).is_equal(range(8).map(func(_at: int) -> bool: return true))
 	assert_array(_keys(screen)).is_equal([": switch", "", "", ": cancel"])
+
+
+# Feature 45: picking on Contest, a move takes the pointer as on Moves.
+func test_picking_on_contest_a_move_takes_the_pointer() -> void:
+	var screen := _open(_made(), &"contest")
+	_press("ui_accept")
+	Mouse.move_onto(screen.get_node("Contest/Move1") as Control)
+	assert_int(screen.move_cursor).is_equal(1)
 
 
 func test_long_texts_break_at_their_box_s_width_the_move_s_195_the_ribbon_s_294() -> void:

@@ -7,6 +7,7 @@ extends RefCounted
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _Snatch := preload("res://addons/wildgrass/battle/effects/snatch.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 ## The abilities that keep the weather from being felt.
 const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
@@ -340,7 +341,8 @@ static func tell_weather(battle: WgBattle) -> void:
 ## (`on_move_type_change()`: Liquid Voice) unless the procedure keeps it
 ## (`type_kept`: Hidden Power), in a copy, never `move`; then
 ## those effects are told before its accuracy (`on_pre_accuracy_check()`:
-## Protean).
+## Protean), once the move is found usable (`usable()`), as the
+## reference's.
 static func played(
 	battle: WgBattle,
 	procedure: WgMoveProcedure,
@@ -360,8 +362,14 @@ static func played(
 		if found == move:
 			found = move.duplicate() as WgMove
 		found.type = type
-	for effect in effects:
-		effect.on_pre_accuracy_check(battle, user, targets, found)
+	# Asked with nothing drawn: `proceed()` asks again, with the same draw
+	# (Protect's odds).
+	var state := battle.random.state
+	var usable := procedure.usable(battle, user, found)
+	battle.random.state = state
+	if usable:
+		for effect in effects:
+			effect.on_pre_accuracy_check(battle, user, targets, found)
 	return found
 
 
@@ -466,7 +474,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 			continue
 		effect.on_switch_event(battle, who, with)
 	if not with.is_alive():
-		battle._check_over()
+		_BattleEnd.check_over(battle)
 	if who != null and who != with:
 		who.ability = who.own_ability
 		var form := who.form_data()

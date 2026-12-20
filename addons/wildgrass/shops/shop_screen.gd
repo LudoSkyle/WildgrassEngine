@@ -16,6 +16,7 @@ class_name WgShopScreen
 extends WgScreen
 
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 @export_group("Nodes")
@@ -124,6 +125,9 @@ func _on_open(args: Dictionary) -> void:
 		backdrop.visible = args.get("background", true)
 	bag.money_changed.connect(_show_money)
 	_show_money(bag.money)
+	var tree := get_node_or_null(list) as Tree
+	if tree != null:
+		_Pointer.listen_rows(tree, _point_slot, _click_slot)
 	refresh()
 	if _lines.is_empty():
 		close()
@@ -152,6 +156,25 @@ func _on_input(event: InputEvent) -> bool:
 	else:
 		return false
 	return true
+
+
+## The pointer over line `line`: the cursor there, with the cursor's sound
+## (feature 45).
+func point_at(line: int) -> void:
+	if not _pointable(line) or line == _cursor:
+		return
+	_move(line - _cursor)
+	_play(&"cursor")
+
+
+## A click on line `line`: the cursor there, then buys, as confirm.
+func click_on(line: int) -> void:
+	if not _pointable(line):
+		return
+	if line != _cursor:
+		_move(line - _cursor)
+	_play(&"confirm")
+	_buy()
 
 
 ## The line under the cursor: `{id, price, count}`; for a Pokémon,
@@ -457,3 +480,25 @@ static func _figures(text: String) -> String:
 		if letter >= "0" and letter <= "9":
 			kept += letter
 	return kept
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+func _point_slot(slot: int) -> void:
+	point_at(_first + slot)
+
+
+func _click_slot(slot: int) -> void:
+	click_on(_first + slot)
+
+
+## The pointer is read on a line of the list, nothing running.
+func _pointable(line: int) -> bool:
+	return not _busy and not is_closed() and line >= 0 and line < _lines.size()
+
+
+func _play(role: StringName) -> void:
+	if audio != null:
+		audio.play(role)

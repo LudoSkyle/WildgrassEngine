@@ -4,10 +4,11 @@
 ## the ability's banner first, on a target with Sweet Veil, its own or an
 ## ally's. It fails to affect, "But it failed to affect {pokemon}!"
 ## (59:2048), a target with a status, drowsy already, behind a doll (the
-## substitute's test), with Insomnia, Vital Spirit or Comatose, or with Leaf Guard in
-## the sun. Electric and Misty Terrain keep it off (`terrain.gd`). The
-## Sweet Veil on its target's side, as the main games; the reference's
-## looks at its user's foes. Safeguard on its target's side: "But it
+## substitute's test), with Insomnia, Vital Spirit or Comatose, with Leaf
+## Guard in the sun, or Minior in its Meteor form (`METEOR_SPECIES`).
+## Electric and Misty Terrain keep it off (`terrain.gd`). The Sweet Veil on
+## its target's side, as the main games; the reference's looks at its
+## user's foes. Safeguard on its target's side: "But it
 ## failed!", but for an Infiltrator.
 ## Why: Better than the reference: an Infiltrator's Yawn goes past
 ## Safeguard, as Poképédia's and Pokémon Wiki's Infiltrator ignores it; the
@@ -18,6 +19,10 @@ const _Drowsiness := preload("res://addons/wildgrass/battle/effects/drowsiness.g
 
 ## The abilities that keep it off their holder.
 const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"comatose"]
+## Minior in its Meteor form, which it fails to affect at once, as the
+## reference's.
+const METEOR_SPECIES := &"minior"
+const METEOR_FORM := 0
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
@@ -60,6 +65,7 @@ func _kept_off(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 		or _Substitute.meets(user, target, move)
 		or target.ability in KEEPING_AWAKE
 		or (target.ability == &"leaf_guard" and _BattleField.weather_felt(battle) == &"sunny")
+		or (target.pokemon.species == METEOR_SPECIES and target.form == METEOR_FORM)
 	)
 
 

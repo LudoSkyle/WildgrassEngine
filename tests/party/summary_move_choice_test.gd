@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # cancel as keys, a refused move said, the move chosen; keys simulated.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _words := Translation.new()
@@ -221,3 +222,20 @@ func test_any_move_is_taken_unless_said() -> void:
 	_press("ui_up")
 	_press("ui_accept")
 	assert_int(screen.chosen_move).is_equal(2)
+
+
+# Feature 45: choosing a move for an item, a click chooses the move under
+# the pointer, or says that the item can't help it.
+func test_a_click_chooses_the_move_under_the_pointer_or_says_no() -> void:
+	var shown := _made()
+	var screen := _choosing(shown, func(at: int) -> bool: return at != 1)
+	await get_tree().process_frame
+	var place := func(at: int) -> Control:
+		return screen.get_node("Page/MovePointer%d" % at) as Control
+	Mouse.press_on(place.call(1))
+	assert_int(screen.move_cursor).is_equal(1)
+	assert_bool(screen.is_closed()).is_false()
+	assert_bool(_world.dialogue.is_busy()).is_true()
+	_world.dialogue.close()
+	Mouse.press_on(place.call(2))
+	assert_array([screen.chosen_move, screen.is_closed()]).is_equal([2, true])

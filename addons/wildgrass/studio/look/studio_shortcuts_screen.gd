@@ -92,8 +92,6 @@ func _on_open(args: Dictionary) -> void:
 		row.position = Vector2(
 			(320 - row.size.x) / 2, 240 - (row.size.y + 2) * (KEY_CELLS.size() - at) - BOTTOM_ROOM
 		)
-		row.mouse_filter = Control.MOUSE_FILTER_STOP
-		row.gui_input.connect(_on_row_input.bind(WgBagService.KEYS[at]))
 		var icon := _frame.sprite(row, "", ICON_AT)
 		icon.name = "Icon"
 		var written := _frame.label(
@@ -149,13 +147,6 @@ func refresh() -> void:
 		var count := row.get_node(^"Count") as Label
 		count.text = "ｘ" + _Frame.figures(bag.count(id)) if item != null else ""
 		_Look.follow_shadow(count)
-
-
-## A click on a row uses its key's item, as the reference's.
-func _on_row_input(event: InputEvent, key: StringName) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and not _busy:
-		_use(key)
 
 
 ## A click released on the quit key closes the screen, as the reference's.

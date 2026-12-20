@@ -277,12 +277,21 @@ static func _heal_refusal(battle: WgBattle, battler: WgBattler, item: WgItem) ->
 
 ## Its HP (`hp`, plus `hp_rate` of its most), its statuses and confusion, as
 ## feature 23's on a Pokémon. Heal Block refuses nothing of it, as the
-## reference's.
+## reference's. A fainted one whose place stayed empty (a double, none left
+## to send) comes back on it, as the reference's.
+## Why: The reference's kept: Bulbapedia's and Poképédia's Revive say
+## nothing of a place left empty.
 static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	var amount := _ItemRules.hp_healed(item.data, battler.max_hp)
 	var statuses := _ItemRules.statuses(item.data)
+	var fainted := not battler.is_alive()
 	if amount > 0:
 		_BattleHealth.heal(battle, battler, amount, "wg.battle.hp_restored", false)
+	if fainted and battler.is_alive() and battler.on_field():
+		# Its place stayed empty (none left to send): back on it.
+		var back := WgBattleEvent.of(&"send_out", battler)
+		back.values = {"position": battler.position, "hp": battler.hp}
+		battle.events.append(back)
 	if not battler.status.is_empty() and battler.status in statuses:
 		battle.cure(battler, true)
 	var confused := battler.effect(&"confusion")

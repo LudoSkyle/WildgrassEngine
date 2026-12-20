@@ -141,3 +141,20 @@ func test_cancel_closes_it() -> void:
 	_world.screens.handle_input(event)
 	_world.screens.advance(1.0)
 	assert_bool(screen.is_closed()).is_true()
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+# Feature 45: the right button closes the card; the wheel is not its.
+func test_the_right_button_closes_the_card() -> void:
+	var screen := _open()
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_bool(screen.is_closed()).is_false()
+	assert_bool(_button(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_bool(screen.is_closed()).is_true()

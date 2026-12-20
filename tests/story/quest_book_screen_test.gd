@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # and their one sound, as the reference.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 
@@ -483,3 +484,49 @@ func test_while_a_look_animates_keys_are_taken_and_do_nothing() -> void:
 	other.keycode = KEY_F12
 	other.pressed = true
 	assert_bool(screen._on_input(other)).is_false()
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+# Feature 45: the pointer moves the list to the quest under it, a click
+# unfolds it; the arrows change category; the wheel and the right button
+# are keys.
+func test_the_pointer_moves_the_list_to_a_quest_a_click_unfolds_it() -> void:
+	var found: Array[WgQuest] = []
+	for at in 9:
+		found.append(_quest(StringName("q%d" % at), true, [_goal(&"custom")]))
+	found.append(_quest(&"berry", false, [_goal(&"custom")]))
+	_start(found)
+	var screen := _open()
+	await get_tree().process_frame
+	Mouse.move_onto(screen._cards[2])
+	assert_str(screen.selected()).is_equal("q2")
+	Mouse.move_onto(screen._cards[0])
+	assert_str(screen.selected()).is_equal("q2")
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
+	assert_str(screen.selected()).is_equal("q3")
+	Mouse.press_on(screen._cards[1])
+	assert_str(screen.selected()).is_equal("q4")
+	assert_bool(screen.unfolded).is_true()
+	await get_tree().process_frame
+	Mouse.move_onto(screen._cards[0])
+	screen.point_at(2)
+	assert_str(screen.selected()).is_equal("q4")
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.unfolded).is_false()
+	screen.point_at(6)
+	assert_str(screen.selected()).is_equal("q4")
+	screen.click_on(5)
+	assert_bool(screen.unfolded).is_false()
+	Mouse.press_on(screen.get_node("Header/Right") as Control)
+	assert_str(screen.category).is_equal("secondary")
+	Mouse.press_on(screen.get_node("Header/Left") as Control)
+	assert_str(screen.category).is_equal("primary")
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.is_closed()).is_true()
