@@ -1002,6 +1002,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.pickpocketed` | It stole {pokemon}'s {item}! (Pickpocket, the user named) | `100019:460` |
 | `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
+| `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |
 | `wg.battle.fell_for_feint` | {pokemon} fell for the feint! (Feint, Hyperspace Hole) | `100019:526` |
 | `wg.battle.throat_chop` | The effects of Throat Chop prevent {pokemon} from using certain moves! (Throat Chop) | `100059:1860` |
@@ -1080,6 +1081,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.snatched.at_wild.wild` | The wild {pokemon} snatched the wild {target}’s move! (a wild one from a wild one) | `100019:758` |
 | `wg.battle.snatched.foe` | The opposing {pokemon} snatched {target}’s move! (a trainer's from the player's) | `100019:759` |
 | `wg.battle.snatched.at_foe.foe` | The opposing {pokemon} snatched the opposing {target}’s move! (a trainer's from a trainer's) | `100019:760` |
+| `wg.battle.reflect_type` | {pokemon}’s type became the same as {target}’s type! (Reflect Type: the player's Pokémon copying its ally's types) | `100019:1095` |
+| `wg.battle.reflect_type.at_wild` | {pokemon}’s type became the same as the wild {target}’s type! (from a wild one) | `100019:1096` |
+| `wg.battle.reflect_type.at_foe` | {pokemon}’s type became the same as the opposing {target}’s type! (from a trainer's) | `100019:1097` |
+| `wg.battle.reflect_type.wild` | The wild {pokemon}’s type became the same as {target}’s type! (a wild one from the player's) | `100019:1098` |
+| `wg.battle.reflect_type.at_wild.wild` | The wild {pokemon}’s type became the same as the wild {target}’s type! (a wild one from a wild one) | `100019:1099` |
+| `wg.battle.reflect_type.foe` | The opposing {pokemon}’s type became the same as {target}’s type! (a trainer's from the player's) | `100019:1100` |
+| `wg.battle.reflect_type.at_foe.foe` | The opposing {pokemon}’s type became the same as the opposing {target}’s type! (a trainer's from a trainer's) | `100019:1101` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
