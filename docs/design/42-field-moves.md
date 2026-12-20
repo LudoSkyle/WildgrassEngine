@@ -25,7 +25,7 @@ use of the engine's own, read before its `map_use`. The party config's
 | `share_hp` | Milk Drink, Soft-Boiled | the party screen | a fifth of the user's HP to another one alive and hurt; a user at its last HP faints | the same, a user that would give its last HP refused (main games) |
 | `sweet_scent` | Sweet Scent | the map | no weather and a wild Pokémon there: common event 1; else 39:7 or 39:8 | the same, a roaming Pokémon there first |
 | `defog` | Defog | the map | none (common event 32 empty) | fog only (`defog_weathers`): bar, "used Defog!", none shown until the map changes (Gen 4) |
-| `fly` | Fly | the map | town map in fly mode (part 2) | part 2 |
+| `fly` | Fly | the map | town map in fly mode (part 2) | the same (part 2) |
 
 Surf keeps its common event (9) and the ride's `map_move_usable` filter.
 
@@ -33,7 +33,7 @@ Surf keeps its common event (9) and the ride's `map_move_usable` filter.
 reference has no secret bases, and the main games' field Secret Power
 opens one.
 
-## 2. Fly's town choice
+## 2. Fly's town choice (done: PTY-072, MVE-134, MAP-063, STU-127, SSC-187)
 
 **The reference.** Fly's process opens the world map in mode `fly`
 (`open_town_map_to_fly`), unless the map does not let one fly (switch 20
@@ -62,7 +62,8 @@ scene back. Cancel goes back to the map. A script opens the same mode with
 
 **The Sample.** Studio's sample has no fly point. Its owner chose to add
 two, for the two outside zones Studio lets one fly from: the Tower's
-Exterior (map 019) and the Seaside Route (map 020).
+Exterior (map 019) and the Seaside Route (map 020). They are the Sample's
+own content, kept through a fresh import by the import's extras (part 8).
 
 ## 3. Flash in the dark
 
@@ -125,3 +126,14 @@ and the reference's (owner's choice): no Sample example.
 - **The Mach Bike**: the reference has one bike (switch 23), at one
   pace, which climbs the Mach slopes going up; the Acro Bike apart. No
   acceleration. A proposal to the owner, not built.
+
+## 8. The import's extras
+
+A game made from a Studio project adds content of its own on the Godot
+side (the Sample's fly points and honey tree; a game's own later), which a
+fresh import must not lose. The game keeps it in one versioned file of its
+own, `config/import_extras.json`, in the engine's shapes only: a zone's
+fields (`fly_point`), an encounter table, an event. The import reads it
+last and lays it over what it wrote from Studio. The Sample's judges,
+which compare the game with Studio's data, read the same file, so its
+entries are not differences.

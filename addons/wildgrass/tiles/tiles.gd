@@ -8,6 +8,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
+const _KeptTiles := preload("res://addons/wildgrass/tiles/kept_tiles.gd")
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 ## Edges are looked for this far on each side of a border, in pixels.
@@ -15,6 +16,9 @@ const EDGE_PROBE := 2.0
 ## Tile data that hides the data of the tiles below.
 const COVERS := &"covers"
 const DECIDES := &"decides"
+
+## The tile changes kept (`keep_tile()`, feature 42), with their save part.
+var kept: _KeptTiles
 
 var _log: _Log
 var _config: _ConfigRegistry
@@ -56,6 +60,7 @@ func _init(logger: _Log, config: _ConfigRegistry, hooks: _Hooks, maps: _Maps) ->
 	_config = config
 	_hooks = hooks
 	_maps = maps
+	kept = _KeptTiles.new(logger)
 	_hooks.add(&"map_leaving", &"wildgrass_tiles", _forget_map)
 	_hooks.add(&"map_built", &"wildgrass_tiles", _prepare)
 	_maps.cleared.connect(forget_layers)
@@ -276,10 +281,27 @@ func tile_of(cell: Vector2i, layer: TileMapLayer) -> Vector4i:
 
 ## Puts `tile` (as `tile_of()` gives it; a source below 0 empties the cell)
 ## on `cell` of `layer`, as `turn_tile()` turns one. Read again at once.
-## Not kept: the map shown again has its tiles back.
+## Not kept: the map shown again has its tiles back (`keep_tile()` keeps
+## it).
 func set_tile(cell: Vector2i, layer: TileMapLayer, tile: Vector4i) -> void:
 	_put(layer, center_of(cell), tile)
 	forget_layers()
+
+
+## As `set_tile()` on the layer named `layer_name` of the map on `cell`,
+## and kept (feature 42): each time that map is built again, by a warp, as
+## a neighbour or by a load, its layer shows the tile; the save keeps it.
+## False, and nothing kept, off the maps or with no such layer.
+func keep_tile(cell: Vector2i, layer_name: String, tile: Vector4i) -> bool:
+	var map := _maps.map_at(center_of(cell))
+	var layer := _KeptTiles.layer_named(map, layer_name) if map != null else null
+	if layer == null:
+		return false
+	kept.add(
+		_maps.id_of(map), layer_name, layer.local_to_map(layer.to_local(center_of(cell))), tile
+	)
+	set_tile(cell, layer, tile)
+	return true
 
 
 ## `layer`'s cell under `point` shows `tile`; a source below 0 empties it,
@@ -467,9 +489,10 @@ func _on_map_child(node: Node, map: WgMap, entering: bool) -> void:
 
 ## A map just built, not yet shown: its layers that block are found now,
 ## while the screen is covered, rather than at the first step.
-func _prepare(map: Node, _map_id: StringName = &"") -> void:
+func _prepare(map: Node, map_id: StringName = &"") -> void:
 	if not map is WgMap:
 		return
+	kept.put_on(map, map_id)
 	var config := _config_of()
 	for layer_number: int in config.solid_layers + config.edge_layers:
 		_colliding_layers(map, 1 << (layer_number - 1))

@@ -332,6 +332,10 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_moves.maps = maps
 	field_moves.screens = screens
 	field_moves.moves = moves
+	field_moves.story = story
+	field_moves.events = events
+	field_moves.config = config
+	field_moves.ride = ride
 	party.field_moves = field_moves
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
@@ -470,6 +474,8 @@ func _add_parts() -> void:
 	save.add_part(&"mining", mining.state, mining.restore, mining.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
+	# Before the map: its tile changes kept are shown as it is built.
+	save.add_part(&"tiles", tiles.kept.state, tiles.kept.restore, tiles.kept.reset)
 	save.add_part(
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)

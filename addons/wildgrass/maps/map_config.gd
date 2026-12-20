@@ -27,6 +27,12 @@ extends WgConfig
 ## stood, counted from the map's origin, the way an Escape Rope takes back.
 ## Empty: kept nowhere.
 @export var way_back_values: Array[String] = []
+## How Fly goes to the zone chosen on the world map (feature 42): a common
+## event run once its three story values (`fly_values`: the map's number, x,
+## y) hold the zone's fly point, as the reference's 15 and variables 26 to
+## 28; 0: the engine's own, the field move bar then a warp facing down.
+@export var fly_event := 0
+@export var fly_values: Array[String] = []
 
 
 func _validate() -> PackedStringArray:
