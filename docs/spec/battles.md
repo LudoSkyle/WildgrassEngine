@@ -552,10 +552,14 @@ Tests: `tests/battle/place_effects_test.gd::test_a_place_s_effect_is_felt_by_who
 - **Given** Studio's lines, **when** the battle's words are read, **then**
   the player's, the wild one's and the trainer's are Studio's three
   lines.
+- **Given** Pay Day's coins, scattered or picked up, **when** Studio's
+  lines are read, **then** each is one line, about no Pokémon: no wild
+  one's, no trainer's.
 
 Tests: `tests/battle/battle_test.gd::test_a_trainer_s_pokemon_has_its_own_words`,
 `tests/battle/battle_test.gd::test_won_once_the_foe_faints_what_the_battle_did_kept`,
-`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`
+`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`,
+`tests/battle/pay_day_test.gd::test_studio_s_pay_day_lines_are_one_each_about_no_pokemon`
 
 ### BTL-022 A move that cannot touch its target has no effect, and says so
 
@@ -1511,6 +1515,18 @@ Tests: `tests/battle/choosing_screen_test.gd::test_the_step_is_one_a_tenth_of_a_
 `tests/battle/choosing_screen_test.gd::test_a_picture_something_else_moves_is_let_go_left_where_it_is_put`,
 `tests/battle/choosing_screen_test.gd::test_studio_s_picture_bounces_down_its_bar_up`,
 `tests/studio/battle_motion_look_test.gd::test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is`
+
+### BTL-231 A move the game's data lacks asks no target, the choice taken
+
+A Pokémon may know a move the game's moves do not have (data changed
+under a save). Chosen, no target is asked (the foe in front); the logic
+takes the choice and the turn plays, that move doing nothing.
+
+- **Given** Plainmon's first move `mystery`, unknown, **when** FIGHT
+  then it is chosen, **then** "The wild Flamon used Splash!", "But
+  nothing happened!", and the menu again.
+
+Tests: `tests/battle/choosing_screen_test.gd::test_a_move_the_data_lacks_asks_no_target_and_the_choice_goes_on`
 
 ### BTL-083 A move that may hit more than one asks its target in the box; those out of its reach are dimmed
 

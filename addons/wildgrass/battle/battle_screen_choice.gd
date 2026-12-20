@@ -172,7 +172,8 @@ static func _target(
 	var battle := screen.battle
 	var slot: WgMoveSlot = own.moves[index] if index < own.moves.size() else null
 	var move: WgMove = screen._find_move(slot.move) if slot != null else null
-	var choosable := battle.choosable_targets(own, move) if move != null else [] as Array[WgBattler]
+	# A move the game's data lacks (null): none to ask, the foe in front.
+	var choosable := battle.choosable_targets(own, move)
 	if choosable.size() <= 1:
 		var only: WgBattler = choosable[0] if not choosable.is_empty() else null
 		var place: Array[int] = [1, 0]

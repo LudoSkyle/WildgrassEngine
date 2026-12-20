@@ -11,6 +11,7 @@ The screen `picture_puzzle` (a `WgPicturePuzzleScreen`) plays one puzzle, as the
 - **The waits:** a step sounds at once and moves the cursor 7 frames later; a piece is taken or laid 6 frames after confirm. No key is read meanwhile.
 - **The cursor** blinks while no piece is held, hidden from the 20th frame, shown again at the 41st.
 - **Won**, every piece on its place: the jingle, two seconds, then confirm or cancel closes the puzzle.
+- **The mouse:** hovering a cell the arrows reach puts the cursor there at once, with the step's sound; a click there takes or lays a piece as confirm does. Won, a click anywhere closes the puzzle. The right button gives up; the wheel does nothing.
 
 ## Where things go
 

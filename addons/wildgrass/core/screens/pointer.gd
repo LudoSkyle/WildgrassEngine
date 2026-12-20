@@ -12,6 +12,9 @@ const KEYS: Dictionary[MouseButton, String] = {
 	MOUSE_BUTTON_WHEEL_UP: "up",
 	MOUSE_BUTTON_WHEEL_DOWN: "down",
 }
+## Godot's actions of the keys `press()` gives on a screen without a
+## `dialogue`.
+const UI_KEYS: Dictionary[String, String] = {"confirm": "ui_accept", "cancel": "ui_cancel"}
 
 
 ## Wires `control`: the pointer moving over it calls `on_point`, a left
@@ -44,6 +47,44 @@ static func listen_rows(tree: Tree, on_point: Callable, on_click: Callable) -> v
 static func listen_cells(tree: Tree, on_point: Callable, on_click: Callable) -> void:
 	tree.mouse_filter = Control.MOUSE_FILTER_STOP
 	tree.gui_input.connect(_on_cells_input.bind(tree, on_point, on_click))
+
+
+## A part covering `screen`, put over all it shows, named `Pointer`: to
+## wire with `listen()` or `listen_at()`, for a screen read as a whole.
+static func cover(screen: WgScreen) -> Control:
+	var part := Control.new()
+	part.name = "Pointer"
+	screen.add_child(part)
+	part.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return part
+
+
+## Wires a part covering `screen` (`cover()`): a left press anywhere on it
+## is the confirm key (`press()`), as on a screen waiting for a key. The
+## part is returned.
+static func confirm_anywhere(screen: WgScreen) -> Control:
+	var part := cover(screen)
+	listen(part, func() -> void: pass, press.bind(screen, "confirm"))
+	return part
+
+
+## Gives `screen`'s registry the `dialogue` key `key` (`confirm`, `cancel`)
+## as if pressed, marked as the pointer's: a click doing what that key
+## does, its sound and all. Godot's `ui_accept` or `ui_cancel` without a
+## `dialogue`.
+static func press(screen: WgScreen, key: String) -> void:
+	var services := screen.services
+	if services == null or services.screens == null:
+		return
+	var pressed := InputEventAction.new()
+	pressed.action = (
+		str(services.dialogue.config().actions.get(key, ""))
+		if services.dialogue != null
+		else UI_KEYS.get(key, "")
+	)
+	pressed.pressed = true
+	pressed.set_meta(&"pointer", true)
+	services.screens.handle_input(pressed)
 
 
 ## The `dialogue` key a press of the pointer is: the right button cancel,

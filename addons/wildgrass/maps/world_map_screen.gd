@@ -13,8 +13,11 @@
 ## The directions move the cursor a cell, within the map; `zoom_action`
 ## halves the map, `next_map_action` goes to the next world map visited.
 ## Cancel closes; in `view`, none of these makes a sound, nor confirm, as
-## the reference. A game's scene extends it (`_draw_map()` and the others)
-## and points `wildgrass/screens/world_map` to it.
+## the reference. The pointer (feature 44) over a cell of the map puts the
+## cursor there, the map staying where it is; a click there is confirm on
+## it; the right button is cancel, the wheel nothing. A game's scene
+## extends it (`_draw_map()` and the others) and points
+## `wildgrass/screens/world_map` to it.
 class_name WgWorldMapScreen
 extends WgScreen
 
@@ -23,6 +26,8 @@ const VIEW := &"view"
 const FLY := &"fly"
 ## The player's cell when the world map shown is not the player's.
 const NO_CELL := Vector2i(-1, -1)
+
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## A cell's side, in pixels of the map's picture.
 @export var cell_size := 8
@@ -117,6 +122,7 @@ func _on_open(args: Dictionary) -> void:
 		if not asked.is_empty() and zones.world_map(asked) != null:
 			id = asked
 	show_map(id)
+	_wire_pointer()
 
 
 func _on_input(event: InputEvent) -> bool:
@@ -141,6 +147,45 @@ func _on_input(event: InputEvent) -> bool:
 		take_quietly()
 		move(step)
 	return true
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+func _pointer_key(key: String) -> String:
+	return key if key == "cancel" else ""
+
+
+## The pointer over `cell` of the map: the cursor there, the map not moved.
+func point_at(cell: Vector2i) -> void:
+	if cell == NO_CELL or cell == cursor:
+		return
+	cursor = cell
+	_show_pointed()
+
+
+## A click on `cell` of the map: the cursor there, then confirm's key.
+func click_on(cell: Vector2i) -> void:
+	if cell == NO_CELL:
+		return
+	point_at(cell)
+	_Pointer.press(self, "confirm")
+
+
+## The map's cell at `at` in the area; `NO_CELL` off the map.
+func cell_at(at: Vector2) -> Vector2i:
+	var moved := get_node_or_null(layers) as Control
+	if world_map == null or moved == null:
+		return NO_CELL
+	return on_map(Vector2i(((at - moved.position) / moved.scale / cell_size).floor()))
+
+
+## `cell` if on the map (`cursor_limit()`), else `NO_CELL`.
+func on_map(cell: Vector2i) -> Vector2i:
+	var limit := cursor_limit()
+	var inside := cell.x >= 0 and cell.y >= 0 and cell.x < limit.x and cell.y < limit.y
+	return cell if inside else NO_CELL
 
 
 ## Shows world map `id`: the player's cell on it, the cursor there (else
@@ -290,9 +335,7 @@ func _put_marker(
 ## Puts the cursor at its cell, the layers scaled and moved so it shows,
 ## and names the zone under it.
 func _draw_cursor() -> void:
-	var shown := get_node_or_null(cursor_node) as Control
-	if shown != null:
-		shown.position = Vector2(cursor * cell_size)
+	_show_pointed()
 	var moved := get_node_or_null(layers) as Control
 	var frame := get_node_or_null(area) as Control
 	if moved != null and frame != null:
@@ -303,7 +346,36 @@ func _draw_cursor() -> void:
 		moved.position = Vector2(
 			_offset(full.x, frame.size.x, at.x), _offset(full.y, frame.size.y, at.y)
 		)
+
+
+## Puts the cursor at its cell, the layers left where they are, and names
+## the zone under it.
+func _show_pointed() -> void:
+	var shown := get_node_or_null(cursor_node) as Control
+	if shown != null:
+		shown.position = Vector2(cursor * cell_size)
 	_write(place_label, place_name())
+
+
+## The pointer's part (`Pointer`), over the area: its place in the area is
+## the cell's (`cell_at()`).
+func _wire_pointer() -> void:
+	var frame := get_node_or_null(area) as Control
+	if frame == null:
+		return
+	var part := Control.new()
+	part.name = "Pointer"
+	frame.add_child(part)
+	part.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_Pointer.listen_at(part, _point_at_place, _click_at_place)
+
+
+func _point_at_place(at: Vector2) -> void:
+	point_at(cell_at(at))
+
+
+func _click_at_place(at: Vector2) -> void:
+	click_on(cell_at(at))
 
 
 ## Where a map `full` wide goes in an area `room` wide: centred if smaller,

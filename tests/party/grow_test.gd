@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # look of it: tests/studio/growing_look_test.gd.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _sheet: Texture2D
@@ -193,6 +194,27 @@ class FakeAudio:
 		return true
 
 
+func test_a_click_anywhere_closes_the_screen_as_confirm_the_right_button_does_not() -> void:
+	var stats := {"pokemon": _pichu(10), "before": [1, 1, 1, 1, 1, 1], "after": [2, 2, 2, 2, 2, 2]}
+	var screen := _world.screens.open(&"level_up", stats) as WgLevelUpScreen
+	_world.screens.advance(1.0)
+	var taken: Array[String] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: taken.append((event as InputEventAction).action)
+	)
+	var pointer := screen.get_node("Pointer") as Control
+	assert_that(pointer.get_rect()).is_equal(Rect2(Vector2.ZERO, screen.size))
+	assert_int(pointer.get_index()).is_equal(screen.get_child_count() - 1)
+	for button: MouseButton in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		assert_bool(_key(button)).is_false()
+		Mouse.press_on(pointer, Vector2(3, 3), button)
+	assert_bool(screen.is_closed()).is_false()
+	assert_array(taken).is_empty()
+	Mouse.press_on(pointer, Vector2(3, 3))
+	assert_bool(screen.is_closed()).is_true()
+	assert_array(taken).is_equal(["ui_accept"])
+
+
 func test_the_screen_shows_each_stat_s_words_and_new_value_with_its_gain() -> void:
 	var pichu := _pichu(10)
 	var screen := (
@@ -329,3 +351,8 @@ func test_at_the_limit_an_evolution_cancelled_is_not_asked_again() -> void:
 				_press("ui_accept")
 	assert_array([gained[0], pichu.species]).is_equal([0, &"pichu"])
 	assert_array(said).is_equal(["What? Pichu is evolving!", "Huh? Pichu stopped evolving!"])
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

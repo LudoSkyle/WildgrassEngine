@@ -610,6 +610,18 @@ Tests: `tests/title/title_test.gd::test_the_language_is_asked_at_first_launch_an
 `tests/title/splash_and_language_test.gd::test_the_languages_show_by_their_names_from_the_current_one_and_go_round`,
 `tests/title/splash_and_language_test.gd::test_a_language_is_picked_with_confirm_and_cancel_does_nothing`
 
+### MNU-099 The pointer over a language puts the cursor on it, a click picks it
+
+Moving onto another language puts the cursor there with the cursor's
+sound; a click picks the language under it, as confirm. The wheel is up
+and down; the right button is cancel, which does nothing.
+
+- **Given** French under the cursor, **when** the pointer moves over
+  Spanish, **then** the cursor is there; English clicked, English is
+  picked and the screen closes.
+
+Tests: `tests/title/splash_and_language_test.gd::test_the_pointer_puts_the_cursor_on_a_language_and_a_click_picks_it`
+
 ## The title screen
 
 ### MNU-036 Black lifts, the arrival plays, then the prompt; a key cuts the arrival short, opening nothing

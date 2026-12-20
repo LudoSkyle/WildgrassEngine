@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # moves taught over it. Studio's look of it: tests/studio/growing_look_test.gd.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _audio: FakeAudio
@@ -191,6 +192,27 @@ func test_cancel_stops_it_before_the_white_goes_unless_forced() -> void:
 		nincada.evolve_into(&"nincada")
 
 
+func test_the_right_button_cancels_it_through_its_message_held_over_it() -> void:
+	var nincada := _nincada()
+	var result := [null]
+	var evolving := func() -> void:
+		result[0] = await _world.party.evolve(
+			nincada, {"species": &"ninjask", "form": 0, "conditions": []}
+		)
+	evolving.call()
+	await _written()
+	var screen := _screen()
+	await await_idle_frame()
+	assert_object(_world.screens.top()).is_same(_world.dialogue.box)
+	screen._process(1.5)
+	assert_bool(_key(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_str(await _written()).is_equal("Huh? Nincada stopped evolving!")
+	_press("ui_accept")
+	for _frame in 3:
+		await await_idle_frame()
+	assert_array([result[0], nincada.species]).is_equal([false, &"nincada"])
+
+
 func test_the_animation_whitens_alternates_and_shows_the_new_one() -> void:
 	var nincada := _nincada()
 	var screen := (
@@ -274,3 +296,8 @@ class FakeAudio:
 
 	func is_jingle_playing() -> bool:
 		return false
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

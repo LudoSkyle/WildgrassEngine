@@ -222,6 +222,23 @@ fading out after, then goes.
 Tests: `tests/bag/give_take_test.gd::test_the_reveal_tag_shows_an_item_without_giving_it`,
 `tests/bag/give_take_test.gd::test_a_fading_reveal_fades_in_and_out_then_goes`
 
+### BAG-064 Over a reveal, a click anywhere is its message's confirm key, the pointer's keys its own
+
+The message box below takes the pointer through the reveal: a left click
+anywhere is the confirm key, the wait of BAG-015 kept; the right button
+and the wheel are the message's keys, as on its choices. Fading out, the
+reveal lets the pointer through.
+
+- **Given** "[give=bell]You got the Bell!" written, **when** the screen is
+  clicked, **then** the message is shown whole; clicked again, it still
+  waits its second.
+- **Given** a question asked over a reveal, **when** the wheel turns down,
+  **then** the second choice is selected; a click answers it.
+
+Tests: `tests/bag/give_take_test.gd::test_a_click_anywhere_on_a_reveal_is_its_message_s_confirm_key_its_wait_kept`,
+`tests/bag/give_take_test.gd::test_over_a_reveal_the_wheel_and_the_right_button_are_its_message_s_keys`,
+`tests/bag/give_take_test.gd::test_a_fading_reveal_fades_in_and_out_then_goes`
+
 ## Found on a map
 
 ### BAG-016 A visible item ball blocks its cell; an invisible one shows nothing and blocks nothing
