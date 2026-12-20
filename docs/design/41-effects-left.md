@@ -800,6 +800,16 @@ Visible choices:
 - Beat Up: the battle stat in the reference, the species' base Attack in
   the main games.
 
+Batch 29 is built in two parts. The first (MOV-328 to MOV-334): Pain
+Split, Psycho Shift, Memento, Strength Sap, Venom Drench, Gear Up,
+Magnetic Flux, Flower Shield and Rototiller. Rototiller's stages come
+from Studio's correction table (Poképédia and the fandom wiki). Two
+slips mended, their Why given: Flower Shield fails with no Grass type,
+and Strength Sap sees a target's Contrary. Pain Split leaves its user's
+own doll out. Kept as the reference, the wikis silent or alone: Pain
+Split counts a target's doll; Gear Up and Magnetic Flux never fail;
+Strength Sap drains the Attack after its drop.
+
 ## The abilities
 
 ### Batch 30: Desolate Land, Primordial Sea, Delta Stream

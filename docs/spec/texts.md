@@ -1007,6 +1007,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.trick_room.ended` | The twisted dimensions returned to normal! | `100018:122` |
 | `wg.battle.gravity` | Gravity intensified! | `100018:123` |
 | `wg.battle.gravity.ended` | Gravity returned to normal! | `100018:124` |
+| `wg.battle.pain_split` | The battlers shared their pain! | `100018:117` |
 | `wg.battle.powder.exploded` | When the flame touched the powder on the Pokémon, it exploded! | `100018:259` |
 | `wg.battle.wonder_room` | It created a bizarre area in which Defense and Sp. Def stats are swapped! | `100018:184` |
 | `wg.battle.wonder_room.ended` | Wonder Room wore off, and Defense and Sp. Def stats returned to normal! | `100018:185` |

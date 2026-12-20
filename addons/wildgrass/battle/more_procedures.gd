@@ -11,6 +11,8 @@ const _SideGuards := preload("res://addons/wildgrass/battle/procedures/side_guar
 const _LaterHeals := preload("res://addons/wildgrass/battle/procedures/later_heals.gd")
 const _SharedHeals := preload("res://addons/wildgrass/battle/procedures/shared_heals.gd")
 const _Stockpile := preload("res://addons/wildgrass/battle/procedures/stockpile.gd")
+const _PlusMinus := preload("res://addons/wildgrass/battle/procedures/plus_minus.gd")
+const _GrassBoost := preload("res://addons/wildgrass/battle/procedures/grass_boost.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -78,6 +80,15 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"miracle_eye": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
 	&"electrify": preload("res://addons/wildgrass/battle/procedures/electrify.gd"),
 	&"powder": preload("res://addons/wildgrass/battle/procedures/powder.gd"),
+	&"pain_split": preload("res://addons/wildgrass/battle/procedures/pain_split.gd"),
+	&"psycho_shift": preload("res://addons/wildgrass/battle/procedures/psycho_shift.gd"),
+	&"memento": preload("res://addons/wildgrass/battle/procedures/memento.gd"),
+	&"strength_sap": preload("res://addons/wildgrass/battle/procedures/strength_sap.gd"),
+	&"venom_drench": preload("res://addons/wildgrass/battle/procedures/venom_drench.gd"),
+	&"gear_up": _PlusMinus,
+	&"magnetic_flux": _PlusMinus,
+	&"flower_shield": _GrassBoost,
+	&"rototiller": _GrassBoost,
 }
 
 

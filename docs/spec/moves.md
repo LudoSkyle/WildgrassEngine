@@ -2387,6 +2387,121 @@ Tests: `tests/battle/stockpile_and_marks_test.gd::test_powder_makes_its_target_s
 `tests/battle/stockpile_and_marks_test.gd::test_powder_fails_on_a_target_that_has_moved_or_is_covered`,
 `tests/battle/stockpile_and_marks_test.gd::test_powder_doesn_t_affect_a_grass_type`
 
+### MOV-328 Pain Split shares its user's and its target's HP
+
+As the reference: "The battlers shared their pain!", then each has the
+HP they share on average, rounded down: one above loses the rest,
+unsaid; one below gets it back, "{pokemon}'s HP was restored." (Heal
+Block's words under it). A target behind a doll counts its doll's HP,
+and its doll is set to that (at most a quarter of its max HP).
+
+Why: Better than the reference: its user's own doll is left out, as a
+move never meets its user's doll; the reference counts it too.
+
+- **Given** a user at 50 HP and a foe at 175, **when** Pain Split,
+  **then** both at 112.
+- **Given** a foe behind a doll of 43, **when** Pain Split from 10 HP,
+  **then** the user and the doll at 26, the foe untouched.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_pain_split_shares_the_hp_on_average_rounded_down`,
+`tests/battle/shared_and_staged_test.gd::test_pain_split_counts_a_target_s_doll_and_sets_it_not_its_user_s`,
+`tests/battle/shared_and_staged_test.gd::test_pain_split_under_heal_block_says_so`
+
+### MOV-329 Psycho Shift moves its user's status to its target
+
+As the reference: the target gets its user's status, its words said,
+then its user is cured, said too. "But it failed!" when its user has no
+status or each target is behind a doll; "It doesn't affect…" a target
+that can't have it (one with a status already, of a type it never
+reaches) or Comatose. Kept off (Safeguard), its user keeps its status.
+
+- **Given** a burned user, **when** Psycho Shift, **then** the foe is
+  burned, the user cured.
+- **Given** a healthy user, **when** Psycho Shift, **then** "But it
+  failed!".
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_psycho_shift_moves_its_user_s_status_to_its_target`,
+`tests/battle/shared_and_staged_test.gd::test_psycho_shift_fails_with_no_status_or_on_a_doll`,
+`tests/battle/shared_and_staged_test.gd::test_psycho_shift_doesn_t_affect_one_that_can_t_have_the_status`,
+`tests/battle/shared_and_staged_test.gd::test_psycho_shift_kept_off_leaves_its_user_s_status`
+
+### MOV-330 Memento lowers its target, then its user faints
+
+As the reference: its stages (Attack and Special Attack down two), then
+its user faints; missed or kept off, its user stays.
+
+- **Given** Memento, **when** it reaches its foe, **then** the foe at -2
+  and -2, the user fainted.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_memento_lowers_its_target_then_its_user_faints`,
+`tests/battle/shared_and_staged_test.gd::test_memento_out_of_reach_leaves_its_user_standing`
+
+### MOV-331 Strength Sap lowers its target's Attack, then drains it
+
+As the reference: its stage (Attack down one), then its user gets back
+its target's Attack as it is then (× 1.3 with a Big Root),
+"{pokemon}'s HP was restored."; at full HP, "{pokemon}'s HP is full!". A
+target's Liquid Ooze hurts it instead. "But it failed!" when each
+target's Attack can't fall: at -6, or at +6 with Contrary.
+
+Kept as the reference: the Attack after the drop (Poképédia alone says
+before).
+
+Why: Better than the reference: a target's Contrary is its ability; the
+reference looks for it among its effects, where it never is.
+
+- **Given** a foe of 120 Attack, **when** Strength Sap at 1 HP, **then**
+  its Attack at -1, 80 HP back.
+- **Given** a foe at -6, **when** Strength Sap, **then** "But it
+  failed!"; with Contrary, it works.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_strength_sap_lowers_its_target_s_attack_then_drains_it_as_it_is`,
+`tests/battle/shared_and_staged_test.gd::test_strength_sap_with_a_big_root_drains_30_percent_more`,
+`tests/battle/shared_and_staged_test.gd::test_strength_sap_on_liquid_ooze_hurts_its_user`,
+`tests/battle/shared_and_staged_test.gd::test_strength_sap_fails_on_an_attack_that_can_t_fall`
+
+### MOV-332 Venom Drench lowers each poisoned target's three stats
+
+As the reference: each poisoned target (or badly) has its Attack,
+Special Attack and Speed lowered a stage; "But it failed!" when none is.
+
+- **Given** a badly poisoned foe, **when** Venom Drench, **then** -1 on
+  the three; a healthy one, "But it failed!".
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_venom_drench_lowers_a_poisoned_target_s_three_stats`
+
+### MOV-333 Gear Up and Magnetic Flux raise those with Plus or Minus
+
+As the reference: each of its user's side with Plus or Minus has its
+Attack and Special Attack (Gear Up), or Defense and Special Defense
+(Magnetic Flux), raised a stage; with none, nothing, unsaid (the wikis
+silent).
+
+- **Given** a user with Plus, **when** Gear Up, **then** +1 Attack and
+  Special Attack; with no such ability, nothing.
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_gear_up_and_magnetic_flux_raise_those_with_plus_or_minus`
+
+### MOV-334 Flower Shield and Rototiller raise the Grass types
+
+As the reference: Flower Shield raises the Defense of each Grass type it
+reaches, not out of reach, a stage. Rototiller gives its stages (Attack
+and Special Attack, STU-190) to each Grass type on the ground, and fails,
+"But it failed!", with no Grass type on the field.
+
+Why: Better than the reference: Flower Shield fails, "But it failed!",
+with no Grass type to reach, as Rototiller; the reference's test, under
+a name never called, never fails it.
+
+- **Given** a Grass user and a Normal foe, **when** Flower Shield,
+  **then** the user at +1 Defense, the foe not.
+- **Given** a Grass foe flying, **when** Rototiller, **then** it is not
+  raised; with no Grass type, "But it failed!".
+
+Tests: `tests/battle/shared_and_staged_test.gd::test_flower_shield_raises_the_defense_of_the_grass_types_it_reaches`,
+`tests/battle/shared_and_staged_test.gd::test_flower_shield_fails_with_no_grass_type`,
+`tests/battle/shared_and_staged_test.gd::test_rototiller_raises_the_grass_types_on_the_ground`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

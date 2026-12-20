@@ -451,6 +451,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.gravity": "100018:123",
 	"wg.battle.gravity.ended": "100018:124",
 	"wg.battle.powder.exploded": "100018:259",
+	"wg.battle.pain_split": "100018:117",
 	"wg.battle.wonder_room": "100018:184",
 	"wg.battle.wonder_room.ended": "100018:185",
 	"wg.battle.happy_hour": "100018:255",

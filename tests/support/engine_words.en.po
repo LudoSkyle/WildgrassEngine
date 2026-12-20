@@ -3651,6 +3651,9 @@ msgstr "The twisted dimensions returned to normal!"
 msgid "wg.battle.gravity"
 msgstr "Gravity intensified!"
 
+msgid "wg.battle.pain_split"
+msgstr "The battlers shared their pain!"
+
 msgid "wg.battle.powder.exploded"
 msgstr "When the flame touched the powder on the Pokémon, it exploded!"
 

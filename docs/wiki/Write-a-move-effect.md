@@ -276,6 +276,15 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `miracle_eye` | as `foresight`, Psychic moves hitting its Dark type |
 | `electrify` | its target's moves Electric this turn |
 | `powder` | its target's Fire move explodes this turn, a quarter of its HP lost |
+| `pain_split` | its user's and its target's HP shared on average |
+| `psycho_shift` | its user's status moved to its target |
+| `memento` | its stages, then its user faints |
+| `strength_sap` | its stage, then its user drains its target's Attack |
+| `venom_drench` | Attack, Special Attack and Speed down on a poisoned target |
+| `gear_up` | Attack and Special Attack up on its side's Plus and Minus |
+| `magnetic_flux` | Defense and Special Defense up on its side's Plus and Minus |
+| `flower_shield` | Defense up on the Grass types it reaches |
+| `rototiller` | its stages on the Grass types on the ground |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
