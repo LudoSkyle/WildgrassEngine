@@ -2139,7 +2139,8 @@ Tests: `tests/battle/side_guards_test.gd::test_crafty_shield_keeps_off_a_foe_s_s
 
 As the reference: at the end of the turn after Wish, whoever stands in its
 user's place, alive, gets back half its user's max HP as it was then,
-"{pokemon}'s wish came true!", its user named; nothing at full HP. Wish
+"{pokemon}'s wish came true!", its user named; at full HP, "{pokemon}'s
+HP is full!", as Healing Wish, Lunar Dance and Purify's heals. Wish
 fails, "But it failed!", while one waits in that place.
 
 - **Given** Wish used at 1 HP, **when** the next turn ends, **then** its
@@ -2150,7 +2151,7 @@ fails, "But it failed!", while one waits in that place.
   the one in its place is healed, the wisher named.
 
 Tests: `tests/battle/later_heals_test.gd::test_wish_heals_its_place_at_the_end_of_the_next_turn_half_its_user_s_max_hp`,
-`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_nothing_at_full_hp`,
+`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_the_hp_is_full_at_full_hp`,
 `tests/battle/later_heals_test.gd::test_the_one_standing_in_the_place_gets_the_wish_its_wisher_named`,
 `tests/battle/later_heals_test.gd::test_a_fallen_place_takes_no_wish_and_a_foe_s_wish_says_so`
 
@@ -2228,6 +2229,7 @@ back half its max HP; "But it failed!" when its target has no status.
   it failed!".
 
 Tests: `tests/battle/later_heals_test.gd::test_purify_cures_its_target_then_heals_its_user`,
+`tests/battle/later_heals_test.gd::test_purify_at_full_hp_says_so`,
 `tests/battle/later_heals_test.gd::test_purify_fails_on_one_with_no_status`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
