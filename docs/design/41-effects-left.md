@@ -814,6 +814,14 @@ Speed ×2 in hail or on Electric Terrain, ×1.5 with a status.
 
 Visible choices: none beyond the reference.
 
+Batch 34 is built (ABL-086 to ABL-089), as the reference throughout
+(Poképédia agrees; Bulbapedia and the fandom unreachable). A terrain's
+start is `start()` of `effects/terrain.gd` (with `appliable()`), which the
+terrain moves and `abilities/surge.gd` share: its turns, the one on ending
+with its words, its own words. Slush Rush is a row of
+`weather_speed.gd`; Surge Surfer and Quick Feet are rows of
+`stat_boost.gd`.
+
 ### Batch 35: Reckless, Pure Power, Fur Coat, Flare Boost, Mega Launcher, Filter, Solid Rock, Prism Armor, Neuroforce, Fluffy, Shadow Shield
 
 Rows in the factor scripts (`power_factor.gd`, `stat_boost.gd`,
