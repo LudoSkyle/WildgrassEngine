@@ -3213,6 +3213,78 @@ msgstr "The wild {pokemon}'s stat changes were removed!"
 msgid "wg.battle.stats_reset.foe"
 msgstr "The opposing {pokemon}'s stat changes were removed!"
 
+msgid "wg.battle.stages_swapped"
+msgstr "{pokemon} switched stat changes with its target!"
+
+msgid "wg.battle.stages_swapped.wild"
+msgstr "The wild {pokemon} switched stat changes with its target!"
+
+msgid "wg.battle.stages_swapped.foe"
+msgstr "The opposing {pokemon} switched stat changes with its target!"
+
+msgid "wg.battle.power_swapped"
+msgstr "{pokemon} switched all changes to its Attack and Sp. Atk with its target!"
+
+msgid "wg.battle.power_swapped.wild"
+msgstr "The wild {pokemon} switched all changes to its Attack and Sp. Atk with its target!"
+
+msgid "wg.battle.power_swapped.foe"
+msgstr "The opposing {pokemon} switched all changes to its Attack and Sp. Atk with its target!"
+
+msgid "wg.battle.guard_swapped"
+msgstr "{pokemon} switched all changes to its Defense and Sp. Def with its target!"
+
+msgid "wg.battle.guard_swapped.wild"
+msgstr "The wild {pokemon} switched all changes to its Defense and Sp. Def with its target!"
+
+msgid "wg.battle.guard_swapped.foe"
+msgstr "The opposing {pokemon} switched all changes to its Defense and Sp. Def with its target!"
+
+msgid "wg.battle.power_tricked"
+msgstr "{pokemon} switched its Attack and Defense!"
+
+msgid "wg.battle.power_tricked.wild"
+msgstr "The wild {pokemon} switched its Attack and Defense!"
+
+msgid "wg.battle.power_tricked.foe"
+msgstr "The opposing {pokemon} switched its Attack and Defense!"
+
+msgid "wg.battle.stages_copied"
+msgstr "{pokemon} copied {target}’s stat changes!"
+
+msgid "wg.battle.stages_copied.wild"
+msgstr "The wild {pokemon} copied {target}’s stat changes!"
+
+msgid "wg.battle.stages_copied.foe"
+msgstr "The opposing {pokemon} copied {target}’s stat changes!"
+
+msgid "wg.battle.power_shared"
+msgstr "{pokemon} shared its power with the target!"
+
+msgid "wg.battle.power_shared.wild"
+msgstr "The wild {pokemon} shared its power with the target!"
+
+msgid "wg.battle.power_shared.foe"
+msgstr "The opposing {pokemon} shared its power with the target!"
+
+msgid "wg.battle.guard_shared"
+msgstr "{pokemon} shared its guard with the target!"
+
+msgid "wg.battle.guard_shared.wild"
+msgstr "The wild {pokemon} shared its guard with the target!"
+
+msgid "wg.battle.guard_shared.foe"
+msgstr "The opposing {pokemon} shared its guard with the target!"
+
+msgid "wg.battle.stages_reversed"
+msgstr "{pokemon}’s stat changes were all reversed!"
+
+msgid "wg.battle.stages_reversed.wild"
+msgstr "The wild {pokemon}’s stat changes were all reversed!"
+
+msgid "wg.battle.stages_reversed.foe"
+msgstr "The opposing {pokemon}’s stat changes were all reversed!"
+
 msgid "wg.battle.type_added"
 msgstr "{type} type was added to {pokemon}!"
 

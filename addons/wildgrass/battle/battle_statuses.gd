@@ -91,21 +91,9 @@ static func change_stage(
 ) -> bool:
 	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
 		return false
-	for effect in battle.each_effects([target]):
-		stages = effect.on_stat_change(battle, target, stat, stages, launcher, move)
-	for effect in battle.each_effects([target]):
-		if (
-			effect.on_stat_change_prevention(battle, target, stat, stages, launcher, move)
-			== WgBattleEffect.PREVENT
-		):
-			return false
-	if stages < 0:
-		for effect in battle.each_effects([target]):
-			if (
-				effect.on_stat_decrease_prevention(battle, target, stat, stages, launcher, move)
-				== WgBattleEffect.PREVENT
-			):
-				return false
+	stages = _turned(battle, target, stat, stages, launcher, move)
+	if _prevented(battle, target, stat, stages, launcher, move):
+		return false
 	var now: int = target.stages[stat]
 	var values := {"pokemon": target.name()}
 	if stages > 0 and now >= WgBattler.MOST_STAGE:
@@ -135,6 +123,44 @@ static func change_stage(
 	return true
 
 
+## True if `target`'s `stat` would change by `stages` (`change_stage()`):
+## turned, not prevented, not at its bound; nothing said nor shown (design
+## 41, batch 23: Acupressure's draw).
+static func stage_changes(
+	battle: WgBattle,
+	target: WgBattler,
+	stat: StringName,
+	stages: int,
+	launcher: WgBattler = null,
+	move: WgMove = null
+) -> bool:
+	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
+		return false
+	var said := battle.events.size()
+	stages = _turned(battle, target, stat, stages, launcher, move)
+	var kept := _prevented(battle, target, stat, stages, launcher, move)
+	battle.events.resize(said)
+	var now: int = target.stages[stat]
+	return not kept and (now < WgBattler.MOST_STAGE if stages > 0 else now > -WgBattler.MOST_STAGE)
+
+
+## Sets `target`'s `stat` stage to `value`, bounded to ±6, as the
+## reference's `set_stat_stage`: no effect told, nothing said, a `stat`
+## event if it changed (design 41, batch 23: stages swapped, copied or
+## reversed).
+static func set_stage(battle: WgBattle, target: WgBattler, stat: StringName, value: int) -> void:
+	var now: int = target.stages[stat]
+	var after := clampi(value, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE)
+	if after == now:
+		return
+	target.stages[stat] = after
+	var event := WgBattleEvent.of(&"stat", target)
+	event.what = stat
+	event.from = now
+	event.to = after
+	battle.events.append(event)
+
+
 ## The effect of that name on `side`, else null.
 static func side_effect(battle: WgBattle, side: int, effect_name: StringName) -> WgBattleEffect:
 	for found: WgBattleEffect in battle.side_effects[side]:
@@ -154,6 +180,47 @@ static func remove_effect(battle: WgBattle, effects: Array, removed: WgBattleEff
 	removed.kill()
 	effects.erase(removed)
 	removed.on_delete(battle)
+
+
+## The stages `target`'s `stat` changes by, turned by its effects
+## (Contrary, Simple).
+static func _turned(
+	battle: WgBattle,
+	target: WgBattler,
+	stat: StringName,
+	stages: int,
+	launcher: WgBattler,
+	move: WgMove
+) -> int:
+	for effect in battle.each_effects([target]):
+		stages = effect.on_stat_change(battle, target, stat, stages, launcher, move)
+	return stages
+
+
+## True if one of `target`'s effects keeps its `stat` from changing by
+## `stages`: either way (a doll), or down (Mist, Clear Body).
+static func _prevented(
+	battle: WgBattle,
+	target: WgBattler,
+	stat: StringName,
+	stages: int,
+	launcher: WgBattler,
+	move: WgMove
+) -> bool:
+	for effect in battle.each_effects([target]):
+		if (
+			effect.on_stat_change_prevention(battle, target, stat, stages, launcher, move)
+			== WgBattleEffect.PREVENT
+		):
+			return true
+	if stages < 0:
+		for effect in battle.each_effects([target]):
+			if (
+				effect.on_stat_decrease_prevention(battle, target, stat, stages, launcher, move)
+				== WgBattleEffect.PREVENT
+			):
+				return true
+	return false
 
 
 ## Confusion, with its words; or a flinch, only before the target acts.

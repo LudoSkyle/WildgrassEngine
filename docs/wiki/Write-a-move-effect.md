@@ -234,6 +234,12 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `conversion` | its user takes its first move's type |
 | `conversion2` | its user takes a type resisting its target's last move |
 | `reflect_type` | its user takes its target's types |
+| `power_split`, `guard_split` | its user's and its target's Attack and Sp. Atk, or Defense and Sp. Def, averaged till they leave |
+| `speed_swap` | its user's and its target's Speeds swapped |
+| `power_trick` | its user's Attack and Defense swapped, back if used again |
+| `power_swap`, `guard_swap`, `heart_swap` | its user's and its target's stages swapped: Attack and Sp. Atk, Defense and Sp. Def, all |
+| `psych_up` | its user takes its target's stages and Focus Energy |
+| `topsy_turvy` | its target's stages turned the other way |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

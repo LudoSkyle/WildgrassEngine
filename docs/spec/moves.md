@@ -1722,6 +1722,111 @@ Tests: `tests/battle/typed_moves_test.gd::test_reflect_type_copies_its_target_s_
 `tests/battle/typed_moves_test.gd::test_reflect_type_on_a_target_with_its_added_type_alone_gives_normal`,
 `tests/battle/typed_moves_test.gd::test_reflect_type_changes_nothing_on_a_typeless_target_or_arceus`
 
+### MOV-295 Power Split and Guard Split average their user's and target's stats
+
+Power Split averages its user's and its target's Attack, and their Sp.
+Atk, Guard Split their Defense and Sp. Def, rounded down, till each
+leaves the field, as the reference: "{pokemon} shared its power with the
+target!", "{pokemon} shared its guard with the target!". A stat set so
+(`set_basis()` of `WgBattler`) stays through a level gained, is copied by
+Transform over the copier's own, and goes as its Pokémon leaves. "But it
+failed!" when every target is out of reach (Fly), which is left out.
+
+- **Given** a user of Attack 100 and a foe of Attack 51, **when** it uses
+  Power Split, **then** both have Attack 75.
+
+Tests: `tests/battle/stats_edited_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/stats_edited_test.gd::test_a_stat_set_stays_through_a_level_gained_and_goes_as_it_leaves`,
+`tests/battle/stats_edited_test.gd::test_transform_copies_the_stats_set_over_its_own`,
+`tests/battle/stats_edited_test.gd::test_power_split_averages_attack_and_special_attack_rounded_down`,
+`tests/battle/stats_edited_test.gd::test_guard_split_averages_defense_and_special_defense`,
+`tests/battle/stats_edited_test.gd::test_a_target_out_of_reach_fails`,
+`tests/battle/stats_edited_test.gd::test_a_target_out_of_reach_is_left_out`
+
+### MOV-296 Speed Swap swaps its user's and target's Speeds
+
+Speed Swap swaps its user's and its target's Speeds till each leaves,
+saying nothing, as the reference.
+
+- **Given** a user of Speed 500 and a foe of Speed 20, **when** it uses
+  Speed Swap, **then** the user has Speed 20 and the foe 500.
+
+Tests: `tests/battle/stats_edited_test.gd::test_speed_swap_swaps_the_speeds_saying_nothing`
+
+### MOV-297 Power Trick swaps its user's Attack and Defense
+
+Power Trick swaps its user's Attack and Defense till it leaves:
+"{pokemon} switched its Attack and Defense!"; used again, they are swapped
+back. Baton Pass passes it: the one coming in has its own swapped.
+
+- **Given** a Pokémon of Attack 30 and Defense 90, **when** it uses Power
+  Trick, **then** it has Attack 90 and Defense 30.
+
+Tests: `tests/battle/stats_edited_test.gd::test_power_trick_swaps_its_attack_and_defense_then_back`,
+`tests/battle/stats_edited_test.gd::test_power_trick_is_passed_by_baton_pass`
+
+Why: Better than the reference: Baton Pass passes Power Trick, as the
+main games and two wikis; the reference's swap, kept off its effects, is
+lost.
+
+### MOV-298 Power Swap, Guard Swap and Heart Swap swap stages
+
+Power Swap swaps its user's and its target's Attack and Sp. Atk stages,
+Guard Swap their Defense and Sp. Def ones, Heart Swap all, accuracy and
+evasion too, as the reference: "{pokemon} switched all changes to its
+Attack and Sp. Atk with its target!", "… Defense and Sp. Def …",
+"{pokemon} switched stat changes with its target!". Each stage changed is
+shown, nothing else told (Contrary, Defiant).
+
+- **Given** a user at +2 Attack and a foe at -1, **when** it uses Power
+  Swap, **then** the user is at -1 and the foe at +2.
+
+Tests: `tests/battle/stats_edited_test.gd::test_power_swap_and_guard_swap_swap_their_stages`,
+`tests/battle/stats_edited_test.gd::test_heart_swap_swaps_every_stage_with_its_events`
+
+### MOV-299 Psych Up copies its target's stages and Focus Energy
+
+Psych Up's user takes its target's stages, accuracy and evasion too, its
+own all replaced: "{pokemon} copied {target}'s stat changes!". A target
+with Focus Energy gives its user a Focus Energy of its own, the target
+keeping its; a target without makes its user lose its own, as the
+reference.
+
+- **Given** a foe at +2 Attack with Focus Energy, **when** a Pokémon uses
+  Psych Up on it, **then** it is at +2 Attack with Focus Energy.
+
+Tests: `tests/battle/stats_edited_test.gd::test_psych_up_copies_its_target_s_stages_and_focus_energy`,
+`tests/battle/stats_edited_test.gd::test_psych_up_keeps_its_focus_energy_or_loses_it_as_its_target_has_it`
+
+Why: Better than the reference: its user takes a Focus Energy of its own;
+the reference hands it its target's, which works for its target alone.
+
+### MOV-300 Topsy-Turvy reverses its target's stages
+
+Topsy-Turvy turns each stage of its target the other way, as the
+reference: "{pokemon}'s stat changes were all reversed!"; "But it
+failed!" when no target has any.
+
+- **Given** a foe at +2 Attack and -3 Defense, **when** a Pokémon uses
+  Topsy-Turvy on it, **then** it is at -2 Attack and +3 Defense.
+
+Tests: `tests/battle/stats_edited_test.gd::test_topsy_turvy_reverses_its_target_s_stages`,
+`tests/battle/stats_edited_test.gd::test_topsy_turvy_fails_on_a_target_without_stages`
+
+### MOV-301 A stage set, or a stage change tested, unsaid
+
+`set_stage()` of `battle_statuses.gd` sets a stage, bounded to ±6, with
+a `stat` event if it changed, no effect told, nothing said, as the
+reference's `set_stat_stage`. `stage_changes()` tells whether
+`change_stage()` would change a stage: turned (Contrary), not prevented
+(Clear Body, Mist, a doll), not at its bound; nothing said nor shown.
+
+- **Given** a Pokémon of Contrary at +6 Attack, **when** an Attack rise
+  is tested, **then** it would change, and nothing is said.
+
+Tests: `tests/battle/stats_edited_test.gd::test_set_stage_is_bounded_and_shows_a_change_only`,
+`tests/battle/stats_edited_test.gd::test_stage_changes_tells_unsaid_whether_a_stage_would_change`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

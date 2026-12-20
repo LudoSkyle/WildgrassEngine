@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _Calling := preload("res://addons/wildgrass/battle/procedures/calling.gd")
+const _StatsEdited := preload("res://addons/wildgrass/battle/procedures/stats_edited.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -24,6 +25,15 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"conversion": preload("res://addons/wildgrass/battle/procedures/conversion.gd"),
 	&"conversion2": preload("res://addons/wildgrass/battle/procedures/conversion_2.gd"),
 	&"reflect_type": preload("res://addons/wildgrass/battle/procedures/reflect_type.gd"),
+	&"power_split": _StatsEdited,
+	&"guard_split": _StatsEdited,
+	&"speed_swap": _StatsEdited,
+	&"power_trick": _StatsEdited,
+	&"power_swap": _StatsEdited,
+	&"guard_swap": _StatsEdited,
+	&"heart_swap": _StatsEdited,
+	&"psych_up": preload("res://addons/wildgrass/battle/procedures/psych_up.gd"),
+	&"topsy_turvy": preload("res://addons/wildgrass/battle/procedures/topsy_turvy.gd"),
 }
 
 
