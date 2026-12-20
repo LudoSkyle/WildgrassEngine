@@ -41,6 +41,7 @@ const _Defiant := preload("res://addons/wildgrass/battle/abilities/defiant.gd")
 const _ShadowTag := preload("res://addons/wildgrass/battle/abilities/shadow_tag.gd")
 const _Surge := preload("res://addons/wildgrass/battle/abilities/surge.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
+const _CureBerry := preload("res://addons/wildgrass/battle/items/cure_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
@@ -278,7 +279,13 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"big_root": preload("res://addons/wildgrass/battle/items/big_root.gd"),
 	&"white_herb": preload("res://addons/wildgrass/battle/items/white_herb.gd"),
 	&"mental_herb": preload("res://addons/wildgrass/battle/items/mental_herb.gd"),
-	&"persim_berry": preload("res://addons/wildgrass/battle/items/cure_berry.gd"),
+	&"persim_berry": _CureBerry,
+	&"cheri_berry": _CureBerry,
+	&"chesto_berry": _CureBerry,
+	&"pecha_berry": _CureBerry,
+	&"rawst_berry": _CureBerry,
+	&"aspear_berry": _CureBerry,
+	&"lum_berry": _CureBerry,
 	&"leppa_berry": preload("res://addons/wildgrass/battle/items/leppa_berry.gd"),
 	&"oran_berry": _HealingBerry,
 	&"sitrus_berry": _HealingBerry,

@@ -837,3 +837,88 @@ Tests: `tests/battle/healing_berry_test.gd::test_a_plucked_healing_berry_heals_i
 `tests/battle/healing_berry_test.gd::test_a_plucked_berry_heals_whatever_the_hp_unnerve_or_not_with_ripen`,
 `tests/battle/healing_berry_test.gd::test_a_plucked_enigma_berry_heals_with_no_super_effective_blow`,
 `tests/battle/healing_berry_test.gd::test_the_plucker_s_own_item_stays_but_the_same_berry_as_the_reference`
+
+## The berries curing a status
+
+### HLD-063 Cheri, Chesto, Pecha, Rawst, Aspear and Lum Berry cure their status as it comes, then are used up
+
+As the reference's, through Persim Berry's rule: as its holder, standing,
+is given a status its berry cures (the item's `statuses`), the berry is
+used up, then its use cures it. Cheri cures paralysis, Chesto sleep, Pecha
+poison and bad poison, Rawst a burn, Aspear a freeze, Lum every status and
+confusion. No banner. A status it does not cure leaves it held.
+
+- **Given** a holder of each, **when** a foe's move gives it a status the
+  berry cures, **then** the status is gone, the berry used up and lost
+  after the battle, its holder counted as having eaten a berry.
+- **Given** a holder of Cheri Berry, **when** it is burned, **then** it
+  stays burned, the berry held.
+
+Tests: `tests/battle/status_berry_test.gd::test_each_berry_cures_its_status_as_it_comes_then_is_used_up`,
+`tests/battle/status_berry_test.gd::test_a_berry_is_kept_for_a_status_it_does_not_cure`
+
+### HLD-064 Lum Berry cures a status and confusion at once; given one by no move, it is used up and cures nothing
+
+As the reference's: given a status by a foe's move while confused, the
+holder is cured of both, "{pokemon} snapped out of its confusion.". A
+status given with no move or no launcher (Toxic Spikes, Synchronize)
+makes Lum Berry eaten for nothing: the berry is used up, its holder has
+eaten a berry (Cheek Pouch heals), the status stays. The other berries
+cure it.
+
+- **Given** a confused holder of Lum Berry, **when** Thunder Wave
+  paralyzes it, **then** neither paralyzed nor confused.
+- **Given** a holder of Lum Berry, **when** it is badly poisoned by no
+  move, **then** still badly poisoned, the berry gone; **given** Pecha
+  Berry, **then** cured.
+
+Tests: `tests/battle/status_berry_test.gd::test_lum_berry_cures_a_status_and_confusion_together`,
+`tests/battle/status_berry_test.gd::test_lum_berry_given_a_status_by_no_move_is_eaten_for_nothing_as_the_reference`
+
+### HLD-065 A foe with Unnerve or As One on the field keeps every berry uneaten
+
+As the reference's: the berries curing a status, Persim Berry and Leppa
+Berry stay held while a foe standing on the field has Unnerve or As One,
+as the healing berries do. Pluck, Bug Bite and Fling eat them all the
+same.
+
+- **Given** a foe with Unnerve or As One, **when** a holder of Cheri, Lum
+  or Persim Berry is given what it cures, **then** the berry stays held;
+  **when** a holder of Leppa Berry ends a turn with a move at 0 PP,
+  **then** no PP back, the berry held.
+- **Given** that foe fainted, **when** the holder is paralyzed, **then**
+  Cheri Berry is eaten.
+
+Tests: `tests/battle/status_berry_test.gd::test_a_foe_with_unnerve_or_as_one_keeps_each_berry_uneaten`,
+`tests/battle/status_berry_test.gd::test_an_unnerving_foe_fainted_lets_it_be_eaten`
+
+### HLD-066 Rest makes its user eat Chesto Berry and wake up; Lum Berry stays held
+
+As the reference's: asleep and healed by Rest, a user holding Chesto
+Berry eats it at once and wakes up. No other berry hears of that sleep:
+Lum Berry stays held and its holder asleep.
+
+- **Given** a hurt holder of Chesto Berry, **when** it uses Rest,
+  **then** all its HP back, awake, the berry gone.
+- **Given** a hurt holder of Lum Berry, **when** it uses Rest, **then**
+  asleep, the berry held.
+
+Tests: `tests/battle/status_berry_test.gd::test_rest_makes_a_holder_of_chesto_berry_eat_it_and_wake_up`,
+`tests/battle/status_berry_test.gd::test_rest_leaves_lum_berry_held_and_its_holder_asleep_as_the_reference`
+
+### HLD-067 A berry curing a status grown back by Harvest is eaten only for what it cures
+
+Its holder confused and with a status, the berry is eaten for whichever
+of the two it cures; with neither, it stays held.
+
+- **Given** a confused and paralyzed holder, **when** Harvest brings back
+  its Cheri Berry, **then** no longer paralyzed, still confused, the
+  berry gone.
+- **Given** a holder with nothing, or only confused, **when** Harvest
+  brings back its Cheri Berry, **then** it stays held.
+
+Tests: `tests/battle/status_berry_test.gd::test_harvest_brings_cheri_berry_back_on_a_confused_and_paralyzed_holder`,
+`tests/battle/status_berry_test.gd::test_harvest_keeps_a_berry_with_nothing_it_cures`
+
+Why: Better than the reference: its Harvest eats the berry at once,
+whatever its holder has, a slip; the berry waits for what it cures.
