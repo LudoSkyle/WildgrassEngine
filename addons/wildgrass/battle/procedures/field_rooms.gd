@@ -4,9 +4,9 @@
 ## deluge of ions showers the battlefield!", 18:257) fail, "But it
 ## failed!", while theirs is on; Trick Room (`effects/trick_room.gd`,
 ## "{pokemon} twisted the dimensions!", 19:860) and Wonder Room
-## (`effects/wonder_room.gd`: its user and its targets but those out of
-## reach, as the reference's `all_pokemon`) end theirs, with its ending
-## words only.
+## (`effects/wonder_room.gd`: its targets, `all_pokemon`, its user
+## included, but those out of reach, as the reference's) end theirs, with
+## its ending words only.
 ## Why: Better than the reference: used again, they end theirs at once,
 ## as Magic Room (`magic_room.gd`); the reference ends them unsaid and
 ## says so at the end of the turn.
@@ -47,7 +47,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 			battle.field_effects.append(_TrickRoom.new())
 			battle.say("wg.battle.trick_room", {"pokemon": user.name()}, user)
 		&"wonder_room":
-			var swapped: Array[WgBattler] = [user]
+			var swapped: Array[WgBattler] = []
 			for target in targets:
 				if target.effect(&"out_of_reach") == null:
 					swapped.append(target)
