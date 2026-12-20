@@ -13,6 +13,8 @@ const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 
 ## The move that goes first against a Pokémon switching out.
 const PURSUIT := &"pursuit"
+## The ability moving after the others in its priority, as the reference's.
+const STALL := &"stall"
 
 
 ## `battler` doing `choice` this turn: its move (none but a move's), its
@@ -36,6 +38,7 @@ static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice)
 		"tie": battle.random.randf(),
 		"first": _BattleField.first_in_priority(battle, battler, move) if move != null else [],
 		"reversed": move != null and _BattleField.on_field(battle, &"trick_room") != null,
+		"last": move != null and battler.ability == STALL,
 	}
 
 
@@ -56,7 +59,8 @@ static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
 
 ## A Pursuit going first, then switches, items, Mega Evolutions (`WgBattle.BRACKETS`), then
 ## moves (a wild foe's running too) by priority, then the ones an effect
-## lets go first (Quick Claw), then speed (two moves under Trick Room: the
+## lets go first (Quick Claw), then a Stall holder's move after the others
+## (design 41, batch 38), then speed (two moves under Trick Room: the
 ## slower first); a tie drawn.
 static func before(a: Dictionary, b: Dictionary) -> bool:
 	var pursuing_a: bool = a.get("pursuing", false)
@@ -72,6 +76,8 @@ static func before(a: Dictionary, b: Dictionary) -> bool:
 	var first_b: Array = b["first"]
 	if first_a.is_empty() != first_b.is_empty():
 		return not first_a.is_empty()
+	if a.get("last", false) != b.get("last", false):
+		return b.get("last", false)
 	if a["speed"] != b["speed"]:
 		# Trick Room: between two moves, the slower first.
 		if a.get("reversed", false) and b.get("reversed", false):
