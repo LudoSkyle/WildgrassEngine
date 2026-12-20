@@ -8,6 +8,8 @@ const _StatsEdited := preload("res://addons/wildgrass/battle/procedures/stats_ed
 const _UserMarks := preload("res://addons/wildgrass/battle/procedures/user_marks.gd")
 const _FieldRooms := preload("res://addons/wildgrass/battle/procedures/field_rooms.gd")
 const _SideGuards := preload("res://addons/wildgrass/battle/procedures/side_guards.gd")
+const _LaterHeals := preload("res://addons/wildgrass/battle/procedures/later_heals.gd")
+const _SharedHeals := preload("res://addons/wildgrass/battle/procedures/shared_heals.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -59,6 +61,13 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"lucky_chant": _SideGuards,
 	&"mist": _SideGuards,
 	&"crafty_shield": _SideGuards,
+	&"wish": _LaterHeals,
+	&"healing_wish": _LaterHeals,
+	&"lunar_dance": _LaterHeals,
+	&"roost": _SharedHeals,
+	&"shore_up": _SharedHeals,
+	&"floral_healing": _SharedHeals,
+	&"purify": preload("res://addons/wildgrass/battle/procedures/purify.gd"),
 }
 
 

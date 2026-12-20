@@ -752,6 +752,15 @@ Visible choices:
 - Shore Up is aimed at a neighbour in Studio's data; the main games aim it
   at the user. Proposal: Studio's correction table, as Celebrate's.
 
+Batch 27 is built (MOV-316 to MOV-320), in `procedures/later_heals.gd`,
+`procedures/shared_heals.gd` and `procedures/purify.gd`. Kept as the
+reference, the wikis silent or alone: Healing Wish and Lunar Dance heal
+the next one in whatever its HP. One slip mended, its Why given: Roost
+gives back only the Flying type it took, not over a later type change.
+Shore Up is on its user by Studio's correction table (Poképédia, and the
+fandom wiki's game descriptions). Wish, Healing Wish and Lunar Dance are
+effects on a place, as Future Sight, since a fainted user's effects go.
+
 ### Batch 28: Stockpile, Spit Up, Swallow, Ingrain, Nightmare, Telekinesis, Miracle Eye, Electrify, Powder
 
 One count for Stockpile, Spit Up and Swallow; battler effects for the

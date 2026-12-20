@@ -1342,6 +1342,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.gravity.refused` | {pokemon} can’t use {move} because of gravity! | `100019:1092` |
 | `wg.battle.grounded` | {pokemon} couldn’t stay airborne because of gravity! | `100019:1089` |
 | `wg.battle.crafty_shield.protected` | Crafty Shield protected {pokemon}! | `100019:803` |
+| `wg.battle.wish` | {pokemon}’s wish came true! | `100019:700` |
+| `wg.battle.healing_wish` | The healing wish came true for {pokemon}! | `100019:697` |
+| `wg.battle.lunar_dance` | {pokemon} became cloaked in mystical moonlight! | `100019:694` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**

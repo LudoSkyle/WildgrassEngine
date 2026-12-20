@@ -32,7 +32,7 @@ func deal_effect(
 			battle.say("wg.battle.hp_full", {"pokemon": target.name()}, target)
 		else:
 			@warning_ignore("integer_division")
-			var amount := target.max_hp * 3 / 4 if launched else amount_of(battle, target)
+			var amount := target.max_hp * 3 / 4 if launched else amount_of(battle, target, move)
 			_BattleHealth.heal(battle, target, amount)
 	return true
 
@@ -45,7 +45,7 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 	return super(battle, user, target, move)
 
 
-## The HP `target` gets back: half its max HP.
-func amount_of(_battle: WgBattle, target: WgBattler) -> int:
+## The HP `target` gets back from `move`: half its max HP.
+func amount_of(_battle: WgBattle, target: WgBattler, _move: WgMove) -> int:
 	@warning_ignore("integer_division")
 	return target.max_hp / 2
