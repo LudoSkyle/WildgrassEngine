@@ -694,7 +694,7 @@ Tests: `tests/party/grow_test.gd::test_growing_says_it_shows_the_stats_until_con
 Why: the main games show the gains, then the totals; the engine shows both
 in one window, as the reference. Chosen by Ludovic, 2026-12-03.
 
-### PKM-128 A click anywhere closes the stats as confirm does; the right button does not
+### PKM-132 A click anywhere closes the stats as confirm does; the right button does not
 
 The window waits for confirm only (PKM-055): a left click anywhere is that
 key, with its sound; the right button and the wheel are nothing.
@@ -1071,7 +1071,7 @@ Tests: `tests/party/evolution_screen_test.gd::test_without_a_background_it_is_bl
 
 Tests: `tests/party/evolution_screen_test.gd::test_cancel_stops_it_before_the_white_goes_unless_forced`
 
-### PKM-129 The pointer's right button cancels it as the key does
+### PKM-133 The pointer's right button cancels it as the key does
 
 Through "is evolving!" held over the screen, the right button is cancel
 (PKM-077).
