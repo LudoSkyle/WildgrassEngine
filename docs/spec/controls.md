@@ -458,3 +458,17 @@ the pointer get it.
 
 Tests: `tests/core/pointer_test.gd::test_a_control_wired_at_its_places_gives_the_pointer_s_place`,
 `tests/games/voltorb_flip_screen_test.gd::test_the_right_button_asks_to_quit_the_wheel_is_no_key`
+
+### CTL-034 A screen read as a whole takes a left click anywhere as its confirm key
+
+A part covering the screen, over all it shows (`cover()`,
+`confirm_anywhere()`), gives a left press to the screens' registry as the
+`dialogue` config's confirm key, marked as the pointer's (`press()`), its
+sound as the key's; Godot's `ui_accept` without a `dialogue`. The right
+button and the wheel stay the screen's pointer keys.
+
+- **Given** a screen read as a whole, **when** the right button then the
+  left one are pressed on it, **then** it gets one key, confirm, marked
+  as the pointer's.
+
+Tests: `tests/core/pointer_test.gd::test_a_screen_read_as_a_whole_takes_a_click_anywhere_as_its_confirm_key`

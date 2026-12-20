@@ -1,6 +1,16 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
+
 
 var _world: World
 
@@ -93,3 +103,40 @@ func test_a_language_is_picked_with_confirm_and_cancel_does_nothing() -> void:
 	_press("ui_accept")
 	assert_array(picked).is_equal(["en"])
 	assert_bool(screen.is_closed()).is_true()
+
+
+func _language(screen: WgLanguageChoiceScreen, index: int) -> Button:
+	return screen.get_node("Panel/Margin/Languages").get_child(index) as Button
+
+
+func test_the_pointer_puts_the_cursor_on_a_language_and_a_click_picks_it() -> void:
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	var screen := _choice()
+	_world.screens.advance(1.0)
+	# The list laid out.
+	await get_tree().process_frame
+	var picked: Array[String] = []
+	screen.chosen.connect(func(code: String) -> void: picked.append(code))
+	Mouse.move_onto(_language(screen, 2))
+	assert_array(_pressed(screen)).is_equal(["English", "Français", "[Español]"])
+	assert_array(sounds.played).is_equal([&"cursor"])
+	# Still on it: no second sound.
+	Mouse.move_onto(_language(screen, 2), Vector2(3, 3))
+	assert_array(sounds.played).is_equal([&"cursor"])
+	# The wheel is up and down, the right button cancel, which does nothing.
+	_key(MOUSE_BUTTON_WHEEL_UP)
+	assert_str(screen.selected()).is_equal("fr")
+	_key(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.is_closed()).is_false()
+	Mouse.press_on(_language(screen, 0))
+	assert_array(_pressed(screen)).is_equal(["[English]", "Français", "Español"])
+	assert_array(picked).is_equal(["en"])
+	assert_bool(screen.is_closed()).is_true()
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

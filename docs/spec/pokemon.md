@@ -694,6 +694,16 @@ Tests: `tests/party/grow_test.gd::test_growing_says_it_shows_the_stats_until_con
 Why: the main games show the gains, then the totals; the engine shows both
 in one window, as the reference. Chosen by Ludovic, 2026-12-03.
 
+### PKM-128 A click anywhere closes the stats as confirm does; the right button does not
+
+The window waits for confirm only (PKM-055): a left click anywhere is that
+key, with its sound; the right button and the wheel are nothing.
+
+- **Given** the stats shown, **when** the right button and the wheel are
+  pressed, **then** it stays; clicked, it closes on confirm.
+
+Tests: `tests/party/grow_test.gd::test_a_click_anywhere_closes_the_screen_as_confirm_the_right_button_does_not`
+
 ### PKM-056 The level-up jingle plays, and the message waits for it
 
 - **Given** Pichu growing, **when** its message is written, **then**
@@ -1060,6 +1070,16 @@ Tests: `tests/party/evolution_screen_test.gd::test_without_a_background_it_is_bl
   3.6 s, or forced, it evolves.
 
 Tests: `tests/party/evolution_screen_test.gd::test_cancel_stops_it_before_the_white_goes_unless_forced`
+
+### PKM-129 The pointer's right button cancels it as the key does
+
+Through "is evolving!" held over the screen, the right button is cancel
+(PKM-077).
+
+- **Given** Nincada evolving, its message held, **when** the right button
+  is pressed at 1.5 s, **then** "Huh? Nincada stopped evolving!".
+
+Tests: `tests/party/evolution_screen_test.gd::test_the_right_button_cancels_it_through_its_message_held_over_it`
 
 ### PKM-097 A trade puts the Pokémon received in the place of the one given
 

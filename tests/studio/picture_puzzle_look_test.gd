@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # its ruins puzzle, its pictures the look's interface folder's.
 
 const World := preload("res://tests/support/bag_screen_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const TICK := 1.0 / 60.0
 
 var _world: World
@@ -130,3 +131,15 @@ func test_the_pictures_are_read_as_the_game_starts() -> void:
 	WgStudioPicturePuzzleScreen._prepare(_world.services)
 	for name: String in ["fond", "fond2", "curseur", "curseur_b"]:
 		assert_bool(built.has("picture " + _folder + "puzzle_ruines %s.png" % name)).is_true()
+
+
+func test_the_pointer_over_the_pictures_puts_the_cursor_on_the_cell_under_it() -> void:
+	var screen := _open()
+	_world.screens.advance(1.0)
+	var pointer := screen.part("Pointer") as Control
+	assert_int(pointer.get_index()).is_equal(screen.get_child_count() - 1)
+	Mouse.move_onto(pointer, screen.frame_at + Vector2(3 * 24 + 5, 2 * 24 + 5))
+	assert_object(screen.cursor).is_equal(Vector2i(3, 2))
+	assert_object((screen.part("cursor") as Control).position).is_equal(
+		screen.frame_at + Vector2(72, 48)
+	)
