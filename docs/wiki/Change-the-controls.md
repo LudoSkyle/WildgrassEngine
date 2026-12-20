@@ -224,6 +224,8 @@ A Studio project gets Studio's keys on Godot's actions, the joypad's buttons abo
 | `button_l2` | *R* | the left trigger |
 | `button_r2` | *T* | the right trigger |
 
+In Studio's looks, a click on a key button at the bottom of a screen presses its key (see [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+
 ## Check it
 
 Play, and walk, run and open the menu with the new keys. With the Output panel open, an action named in a config but missing from the Input Map shows once, `[WARN] [walking] no input action 'talk' (movement config, actions.interact)` (`dialogue`, `bag`, `pokedex` for theirs).
