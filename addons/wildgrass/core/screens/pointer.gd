@@ -30,6 +30,14 @@ static func listen_rows(tree: Tree, on_point: Callable, on_click: Callable) -> v
 	tree.gui_input.connect(_on_rows_input.bind(tree, on_point, on_click))
 
 
+## Wires `tree`'s cells as `listen_rows()` wires its rows: `on_point` and
+## `on_click` are called with the row's place and the column under the
+## pointer.
+static func listen_cells(tree: Tree, on_point: Callable, on_click: Callable) -> void:
+	tree.mouse_filter = Control.MOUSE_FILTER_STOP
+	tree.gui_input.connect(_on_cells_input.bind(tree, on_point, on_click))
+
+
 ## The `dialogue` key a press of the pointer is: the right button cancel,
 ## the wheel up and down, a step a notch; "" for any other.
 static func key_of(event: InputEvent) -> String:
@@ -58,3 +66,13 @@ static func _on_rows_input(
 	var row := tree.get_item_at_position(mouse.position) if mouse != null else null
 	if row != null:
 		_on_input(event, tree, on_point.bind(row.get_index()), on_click.bind(row.get_index()))
+
+
+static func _on_cells_input(
+	event: InputEvent, tree: Tree, on_point: Callable, on_click: Callable
+) -> void:
+	var mouse := event as InputEventMouse
+	var row := tree.get_item_at_position(mouse.position) if mouse != null else null
+	if row != null:
+		var at := [row.get_index(), tree.get_column_at_position(mouse.position)]
+		_on_input(event, tree, on_point.bindv(at), on_click.bindv(at))

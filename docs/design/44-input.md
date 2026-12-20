@@ -380,6 +380,10 @@ pages and, where texts or configs change, a sample branch.
    player's input (`WgPlayerInput`) reads it in `_unhandled_input()`,
    through `walking/player_pointer.gd`: the drawing's cell, the menu key's
    conditions.
+10. **The controls screen's pointer**, both looks: the cell under the
+    pointer, a click waits for a key there, the right button cancels, also
+    a key awaited, the wheel goes through the rows. The engine's `Tree` is
+    read cell by cell (`listen_cells()`). Done: CTL-031, CTL-032.
 
 ## Not here
 
