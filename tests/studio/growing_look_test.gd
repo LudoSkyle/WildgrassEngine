@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # places each part.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const StudioEvolution := preload("res://addons/wildgrass/studio/look/studio_evolution_screen.gd")
 const StudioLevelUp := preload("res://addons/wildgrass/studio/look/studio_level_up_screen.gd")
 
@@ -210,6 +211,36 @@ func test_studio_s_screen_where_the_reference_places_each_part_the_marked_one_gr
 	assert_bool(label.visible).is_false()
 	screen._process(0.5)
 	assert_bool(label.visible).is_true()
+	screen.close()
+
+
+# Feature 45: a move takes the pointer at its selector's place, the
+# selector shown or not; a click chooses it.
+func test_studio_s_moves_take_the_pointer_where_their_selector_stands() -> void:
+	var folder := _world.sandbox.root + "interface/"
+	_world.sandbox.write_json(
+		"config/look.json",
+		{"interface_folder": folder, "skins_folder": _world.sandbox.root + "skins/"}
+	)
+	DirAccess.make_dir_recursive_absolute(folder + "skill_learn")
+	var plain := Image.create(80, 30, false, Image.FORMAT_RGBA8)
+	plain.save_png(folder + "skill_learn/move_selector.png")
+	var pichu := _pichu([&"tackle", &"growl", &"cut"])
+	_world.screens.register(
+		&"move_teaching", "res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn"
+	)
+	var screen := (
+		_world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"surf"})
+		as WgMoveTeachingScreen
+	)
+	_world.screens.advance(1.0)
+	var answers := []
+	var waiting := func() -> void: answers.append(await screen.choose())
+	waiting.call()
+	Mouse.move_onto(screen.get_node("Known/Move1/Hit") as Control)
+	assert_int(screen.cursor).is_equal(1)
+	Mouse.press_on(screen.get_node("Known/Move2/Hit") as Control)
+	assert_array(answers).is_equal([2])
 	screen.close()
 
 

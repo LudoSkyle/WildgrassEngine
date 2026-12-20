@@ -807,6 +807,21 @@ left and right within a row; keys do nothing until it waits for a choice.
 
 Tests: `tests/party/teach_test.gd::test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_reference`
 
+### PKM-127 While it waits, the pointer moves the teaching's cursor, a click chooses the move
+
+The pointer moving over a known move or the new one puts the cursor
+there, with the `cursor` sound; a left click puts the cursor there and
+chooses it, as confirm, with the `confirm` sound. A place without a move
+takes nothing, nor does any before `choose()` waits. The wheel moves the
+cursor and the right button cancels, as their keys (feature 45).
+
+- **Given** it waits, **when** the third move is clicked, **then** it
+  answers 2.
+- **Given** it waits, **when** the new move is clicked, **then** it
+  answers -1.
+
+Tests: `tests/party/teach_test.gd::test_the_pointer_moves_the_cursor_on_a_move_a_click_chooses_it`
+
 ## The move reminder
 
 ### PKM-099 A form's moves learnt in some ways are listed once, in its order, those by level up to a level
@@ -902,6 +917,22 @@ translated; the reference's is in English only.
   reminded, **then** false, logged each time.
 
 Tests: `tests/party/move_reminder_test.gd::test_with_no_reminder_to_open_it_is_logged_and_false`
+
+### PKM-126 The pointer moves the reminder's cursor on a row, a click teaches the move
+
+The pointer moving over a row shown puts the cursor on its move, with the
+`cursor` sound, the list following as the keys make it. A left click puts
+the cursor there and teaches the move, with the `confirm` sound. A row
+past the moves, or while a move is taught, takes nothing. The wheel moves
+the cursor and the right button closes, as their keys (feature 45).
+
+- **Given** seven moves, **when** the pointer moves onto the fourth row,
+  **then** the cursor is on the fourth move, the list one down.
+- **Given** the list one down, **when** the first row is clicked,
+  **then** its move is taught.
+
+Tests: `tests/party/move_reminder_test.gd::test_the_pointer_moves_the_cursor_on_a_row_a_click_teaches_it`,
+`tests/party/move_reminder_test.gd::test_past_the_moves_the_pointer_does_nothing_the_right_button_closes`
 
 ## Evolution
 

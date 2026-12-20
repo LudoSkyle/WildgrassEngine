@@ -10,7 +10,7 @@ The trainer card is a screen, `trainer_card` (`WgTrainerCardScreen`). The pause 
 - The day a game started is kept as a new game is made, and saved with it. A game saved before the engine kept it has no date: the card writes none.
 - Each badge the `trainer` config lists has a slot, in order. A won badge shows its picture, from the screen's `badge_pictures` (see [Give badges](Give-badges)).
 - The player's picture is the look's `card` one, the boy's or the girl's (see [Change the player's look](Change-the-player-look)). Without one, no picture.
-- Cancel closes it, back to the menu. It reads no file as it opens: its pictures are textures the scene and the look already hold.
+- Cancel closes it, back to the menu, as does the mouse's right button. It reads no file as it opens: its pictures are textures the scene and the look already hold.
 
 ## Where things go
 
