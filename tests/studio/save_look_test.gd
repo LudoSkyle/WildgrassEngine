@@ -63,6 +63,11 @@ func before_test() -> void:
 		["wg.slots.time", "Time:"],
 		["wg.slots.key_quit", ": quit"],
 		["wg.save.key_save", "SAVE"],
+		["wg.save.line_question", "Would you like to save the game?"],
+		["wg.save.line_overwrite", "Write over this save?"],
+		["wg.save.saved", "The game was saved."],
+		["wg.yes", "Yes"],
+		["wg.no", "No"],
 		["zone.harbour", "Harbour"],
 	]:
 		_words.add_message(pair[0], pair[1])
@@ -384,7 +389,19 @@ func test_a_card_draws_from_an_old_summary_a_lost_species_and_a_lost_sheet() -> 
 	screen.cards.advance(1.0)
 
 
-func test_save_writes_the_middle_file_asking_nothing_cancel_writes_none() -> void:
+## Answers the question on the bottom line, its wait over: yes, or no by
+## the cancel key.
+func _answer(screen: WgStudioSaveScreen, yes: bool) -> void:
+	screen._process(1.0)
+	_press("ui_accept" if yes else "ui_cancel")
+	await get_tree().process_frame
+
+
+func _line(screen: WgStudioSaveScreen) -> String:
+	return _text(screen, "Line/Text") if _node(screen, "Line").visible else ""
+
+
+func test_save_asks_on_the_bottom_line_then_writes_the_middle_file_and_says_so() -> void:
 	_game(1)
 	_world.save.new_game(1)
 	_world.clock.restore({"seconds": 1800.0})
@@ -401,16 +418,74 @@ func test_save_writes_the_middle_file_asking_nothing_cancel_writes_none() -> voi
 	assert_bool(screen.cards.is_moving()).is_false()
 	_press("ui_accept")
 	await get_tree().process_frame
-	assert_array(_chosen).is_equal([true])
+	# Asked on the bottom line, over the keys; Yes and No against the right,
+	# above it.
+	assert_str(_line(screen)).is_equal("Would you like to save the game?")
+	assert_array(_shown(screen, ["Keys/Key0", "Choices"])).is_equal([false, true])
+	var choices := _node(screen, "Choices")
+	assert_vector(choices.position + choices.size).is_equal(Vector2(318, 215))
+	await _answer(screen, true)
+	# A game in the file: asked again before writing over it.
+	assert_str(_line(screen)).is_equal("Write over this save?")
+	assert_float(float(_world.save.summary(1)["seconds"])).is_equal(780.0)
+	await _answer(screen, true)
 	assert_float(float(_world.save.summary(1)["seconds"])).is_equal(1800.0)
-	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
-	screen = _world.screens.open(&"save") as WgStudioSaveScreen
+	# Said a second, then closed.
+	assert_str(_line(screen)).is_equal("The game was saved.")
+	assert_bool(_node(screen, "Choices").visible).is_false()
+	screen._process(0.9)
 	await get_tree().process_frame
-	_world.clock.restore({"seconds": 3600.0})
+	assert_array(_chosen).is_empty()
+	screen._process(0.2)
+	await get_tree().process_frame
+	assert_array(_chosen).is_equal([true])
+	_world.screens.advance(1.0)
+	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+
+
+func test_no_to_either_question_or_cancel_on_the_cards_writes_none() -> void:
+	_game(1)
+	_world.save.new_game(1)
+	for no_at: int in [0, 1]:
+		var screen := _world.screens.open(&"save") as WgStudioSaveScreen
+		screen.done.connect(func(saved: bool) -> void: _chosen.append(saved))
+		await get_tree().process_frame
+		_world.clock.restore({"seconds": 3600.0})
+		_press("ui_accept")
+		await get_tree().process_frame
+		if no_at == 1:
+			await _answer(screen, true)
+		await _answer(screen, false)
+		assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+	var screen := _world.screens.open(&"save") as WgStudioSaveScreen
+	await get_tree().process_frame
 	_press("ui_cancel")
 	await get_tree().process_frame
-	assert_float(float(_world.save.summary(1)["seconds"])).is_equal(1800.0)
 	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+	assert_array(_chosen).is_equal([false, false])
+	assert_float(float(_world.save.summary(1)["seconds"])).is_equal(780.0)
+
+
+func test_a_game_that_cannot_be_written_says_so_until_a_key() -> void:
+	_world.save.add_part(
+		&"bad",
+		func() -> Dictionary: return {"at": Vector2.ONE},
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass
+	)
+	var screen := _world.screens.open(&"save") as WgStudioSaveScreen
+	screen.done.connect(func(saved: bool) -> void: _chosen.append(saved))
+	await get_tree().process_frame
+	_press("ui_accept")
+	await get_tree().process_frame
+	await _answer(screen, true)
+	assert_str(_line(screen)).is_equal("The game could not be saved.")
+	screen._process(5.0)
+	await get_tree().process_frame
+	assert_array(_chosen).is_empty()
+	_press("ui_accept")
+	await get_tree().process_frame
+	assert_array(_chosen).is_equal([false])
 
 
 func test_cancel_plays_the_decision_sound_on_the_save_and_load_screens() -> void:
@@ -449,6 +524,9 @@ func test_save_moves_along_the_files_when_any_may_be_written() -> void:
 	assert_str(_text(screen, "Card1/Note")).is_equal("New game")
 	_press("ui_accept")
 	await get_tree().process_frame
+	await _answer(screen, true)
+	# A free file: nothing to write over, not asked again.
+	assert_str(_line(screen)).is_equal("The game was saved.")
 	assert_bool(_world.save.has(2)).is_true()
 	assert_int(_world.save.slot).is_equal(2)
 

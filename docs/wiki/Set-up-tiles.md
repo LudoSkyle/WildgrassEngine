@@ -95,6 +95,7 @@ Give each layer the type in the table: a `jump` of another type is no ledge. `re
 | `layers_at(cell)` | the layers of the cell's map, top first, as `data()` reads them; none off the maps |
 | `tile_of(cell, layer)` | the tile the layer shows there: `Vector4i(source, atlas x, atlas y, alternative)`; `(-1, -1, -1, -1)` for none |
 | `set_tile(cell, layer, tile)` | puts that tile there (a source below 0 empties the cell), read again at once, as `turn_tile` does; not kept, the map shown again has its tiles back |
+| `keep_tile(cell, layer_name, tile)` | the same on the layer of that node name, and kept: each time the map is built again (a warp, a neighbour, a load) it shows the tile, and the save keeps it; false off the maps or with no such layer. A change whose layer is gone is logged and dropped. `kept.all()` lists them by map id |
 | `forget_layers()` | forget what was read: call it after changing a cell or a layer in code, to be seen in the same frame |
 
 `level` is 0 unless given. A direction other than up, down, left, right, or a level the `map` config lacks, is logged and refused.

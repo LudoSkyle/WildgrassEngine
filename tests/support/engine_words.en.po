@@ -4508,3 +4508,33 @@ msgstr "The opposing {pokemon} snatched {target}’s move!"
 
 msgid "wg.battle.snatched.at_foe.foe"
 msgstr "The opposing {pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.type_changed"
+msgstr "{pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.type_changed.wild"
+msgstr "The wild {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.type_changed.foe"
+msgstr "The opposing {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.reflect_type"
+msgstr "{pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_wild"
+msgstr "{pokemon}’s type became the same as the wild {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_foe"
+msgstr "{pokemon}’s type became the same as the opposing {target}’s type!"
+
+msgid "wg.battle.reflect_type.wild"
+msgstr "The wild {pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_wild.wild"
+msgstr "The wild {pokemon}’s type became the same as the wild {target}’s type!"
+
+msgid "wg.battle.reflect_type.foe"
+msgstr "The opposing {pokemon}’s type became the same as {target}’s type!"
+
+msgid "wg.battle.reflect_type.at_foe.foe"
+msgstr "The opposing {pokemon}’s type became the same as the opposing {target}’s type!"
