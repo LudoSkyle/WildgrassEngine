@@ -285,9 +285,11 @@ develop, apart from feature 44's save slots (#759).
 3. **The shops and the shortcuts**, both looks. Done: SHP-038, BAG-063,
    SSC-196. The shortcuts' rows are wired once, in the engine's screen,
    for both looks; the wheel's keys, marked, use no shortcut.
-4. **The quest book**, both looks.
+4. **The quest book**, both looks. Done: SCR-098, SSC-197. Studio's
+   list slides one step only: the pointer's jump further lays it at rest.
 5. **The PC**, both looks, the wheel and the right click as Q1 and Q2
-   chose.
+   chose. Done: PCS-045, STU-208 (`boxes_pointer.gd`, the wheel and the
+   right button each in its own function).
 6. **The options, learning a move, the move reminder and the trainer
    card**, both looks.
 7. **The summary**, both looks (`summary_pointer.gd`).

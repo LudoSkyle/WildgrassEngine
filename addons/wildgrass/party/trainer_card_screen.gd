@@ -48,6 +48,11 @@ func _on_open(_args: Dictionary) -> void:
 	_show()
 
 
+## The right button closes it, as cancel (feature 45).
+func _takes_pointer_keys() -> bool:
+	return true
+
+
 func _on_input(event: InputEvent) -> bool:
 	if services.dialogue.is_action(event, "cancel"):
 		close()

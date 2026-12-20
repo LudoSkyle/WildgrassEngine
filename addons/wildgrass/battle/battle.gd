@@ -20,9 +20,9 @@ const _Paralysis := preload("res://addons/wildgrass/battle/effects/paralysis.gd"
 const _Freeze := preload("res://addons/wildgrass/battle/effects/freeze.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
-const _BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
@@ -214,7 +214,7 @@ func start() -> Array[WgBattleEvent]:
 	elif not own.is_empty():
 		_BattleGo.say_go(self, own)
 	_BattleField.start(self)
-	_check_over()
+	_BattleEnd.check_over(self)
 	scripted(&"on_begin")
 	return _take_events()
 
@@ -640,7 +640,7 @@ func _act(action: Dictionary) -> void:
 		&"item":
 			_BattleBag.use_item(self, battler, choice)
 			battler.used_item = true
-			_check_over()
+			_BattleEnd.check_over(self)
 		&"mega":
 			_BattleMega.evolve(self, battler)
 		&"run":
@@ -673,7 +673,7 @@ func _attack(action: Dictionary) -> void:
 	battler.acted = true
 	scripted(&"after_attack", [battler, move])
 	_BattleDancer.follow(self, battler, move, choice)
-	_check_over()
+	_BattleEnd.check_over(self)
 
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
@@ -873,7 +873,7 @@ func _end_turn() -> void:
 		if effect.holder != null and not effect.holder.is_alive():
 			continue
 		effect.on_end_turn_event(self)
-	_check_over(false)
+	_BattleEnd.check_over(self, false)
 	if is_over():
 		return
 	_BattleExperience.give_experience(self)
@@ -896,7 +896,7 @@ func _end_turn() -> void:
 	_switch_as_asked()
 	_mid_turn = false
 	_BattleShift.end_turn(self, _fainted_own() != null or _leaving != null)
-	_check_over()
+	_BattleEnd.check_over(self)
 
 
 ## Makes the switches the action just played asked for; true if the turn
@@ -907,7 +907,7 @@ func _switch_as_asked() -> bool:
 		var request: Dictionary = switch_requests.pop_front()
 		var who: WgBattler = request["who"]
 		if request.get("away", false):
-			_finish(&"blown_away")
+			_BattleEnd.finish(self, &"blown_away")
 			break
 		var bench := _BattleTrainer.bench(self, who)
 		if bench.is_empty():
@@ -939,46 +939,9 @@ func _first_able(side: int) -> WgBattler:
 	return null
 
 
-## Ends the battle once a side has no Pokémon able to fight; the foes
-## knocked out give their experience first if `give` or none is left (with
-## none of the player's left, none would gain).
-func _check_over(give := true) -> void:
-	if is_over():
-		return
-	if give or not _able(1):
-		_BattleExperience.give_experience(self)
-	if not _able(0):
-		_finish(&"lost")
-	elif not _able(1):
-		_finish(&"won")
-
-
-## True while each side has a Pokémon able to fight (`_able()`).
+## True while each side has a Pokémon able to fight (`battle_end.gd`).
 func goes_on() -> bool:
-	return _able(0) and _able(1)
-
-
-## Whether `side` has a Pokémon able to fight: the player's own only, not
-## the ally's (step 8).
-func _able(side: int) -> bool:
-	return sides[side].any(
-		func(battler: WgBattler) -> bool:
-			return (
-				battler.is_alive()
-				and not battler.pokemon.is_egg()
-				and (side == 1 or battler.trainer_index == 0)
-			)
-	)
-
-
-func _finish(how: StringName) -> void:
-	result = how
-	_BattleTrainer.finish(self, how)
-	if how != &"lost":
-		_BattleItems.gather_honey(self)
-	if how == &"won":
-		_BattleItems.pick_up(self)
-	write_back_party()
+	return _BattleEnd.able(self, 0) and _BattleEnd.able(self, 1)
 
 
 ## Writes back on the party's Pokémon what the battle keeps (HP, status,

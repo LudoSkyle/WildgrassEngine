@@ -1349,6 +1349,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |
 | `wg.battle.restored_with_item` | {pokemon} restored its health using its {item}! (Leftovers) | `100019:914` |
 | `wg.battle.berry_pp` | {pokemon} restored PP to its {move} move using {item}! (Leppa Berry) | `100019:917` |
+| `wg.battle.micle_berry` | {pokemon} boosted the accuracy of its next move using its {item}! (Micle Berry) | `100019:1034` |
+| `wg.battle.is_hurt` | {pokemon} is hurt! (Jaboca and Rowap Berry) | `100019:402` |
 | `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
 | `wg.battle.stages_swapped` | {pokemon} switched stat changes with its target! | `100019:673` |
 | `wg.battle.power_swapped` | {pokemon} switched all changes to its Attack and Sp. Atk with its target! | `100019:676` |

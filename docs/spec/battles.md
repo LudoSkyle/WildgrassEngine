@@ -2574,6 +2574,12 @@ opposing" one.
 Why: the reference leaves a Shift's order against a switch, an item or a
 Mega Evolution to its sort (each says the other goes first); the engine
 plays the Shift after them, as the Shift's own comparison says.
+Why: before any move, as the reference's comparison with a move (a Shift
+ranks as priority 7 there; its priority of 0 only groups the actions for
+the priority items). Of the wikis, Bulbapedia alone gives an order
+(shifting at priority 0, after the faster moves); fandom and Poképédia say
+only that it takes the turn. With one wiki of three, the engine keeps the
+reference's order.
 
 ### BTL-130 A triple's screen: six places where the reference puts them, the targets three a row, the X key's Shift
 

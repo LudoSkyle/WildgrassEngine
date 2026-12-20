@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_world.gd")
 const Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const PickupItems := preload("res://addons/wildgrass/battle/pickup_items.gd")
+const BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 var _world: World
 
@@ -119,8 +120,8 @@ func test_pickup_comes_with_a_battle_won_only() -> void:
 	for draw in 200:
 		own.kept_item = &""
 		for how: StringName in [&"lost", &"fled", &"caught"]:
-			battle._finish(how)
+			BattleEnd.finish(battle, how)
 			assert_str(own.kept_item).is_empty()
-		battle._finish(&"won")
+		BattleEnd.finish(battle, &"won")
 		won = won or own.kept_item == &"mine"
 	assert_bool(won).is_true()

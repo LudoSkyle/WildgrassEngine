@@ -17,6 +17,7 @@ signal chosen(index: int)
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## The new move's place among the cursor's: the four known are 0 to 3.
 const NEW := 4
@@ -69,6 +70,10 @@ func _on_open(args: Dictionary) -> void:
 	if pokemon == null or maker == null or maker.move_of(move) == null:
 		close()
 		return
+	for at in WgPokemon.MOVES + 1:
+		var row := _pointer_row(at)
+		if row != null:
+			_Pointer.listen(row, point_at.bind(at), click_on.bind(at))
 	refresh()
 
 
@@ -78,6 +83,49 @@ func choose() -> int:
 	choosing = true
 	var picked: int = await chosen
 	return picked
+
+
+## The pointer over place `at` (0 to 3 a known move, `NEW` the new one):
+## the cursor there, with its sound (feature 45).
+func point_at(at: int) -> void:
+	if not _pointable(at) or at == cursor:
+		return
+	cursor = at
+	refresh()
+	_play(&"cursor")
+
+
+## A click on place `at`: the cursor there, then chosen, as confirm.
+func click_on(at: int) -> void:
+	if not _pointable(at):
+		return
+	if at != cursor:
+		cursor = at
+		refresh()
+	_play(&"confirm")
+	_pick(-1 if at == NEW else at)
+
+
+## The wheel and the right button reach it as keys while it waits.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## Place `at`'s row, which the pointer reads: `NEW` the new move's; a look
+## gives its own.
+func _pointer_row(at: int) -> Control:
+	var path := String(new_move) if at == NEW else String(known) + "/Move%d" % at
+	return get_node_or_null(path) as Control
+
+
+## While it waits, on the new move or a known one.
+func _pointable(at: int) -> bool:
+	return choosing and not is_closed() and (at == NEW or at < pokemon.moves.size())
+
+
+func _play(role: StringName) -> void:
+	if audio != null:
+		audio.play(role)
 
 
 ## Marks known move `index` to forget (green), -1 for none.

@@ -198,6 +198,7 @@ func _build() -> void:
 func _make_button(at: int) -> Control:
 	var made := _frame.sprite(_list, "options/option", Vector2(BUTTON_X, BUTTON_STEP * at))
 	made.name = "Button%d" % at
+	_Pointer.listen(made, point_at.bind(at), click_on.bind(at))
 	_frame.label(made, NAME_AT, 0, HORIZONTAL_ALIGNMENT_LEFT, NAME_COLOR).name = "Name"
 	_frame.label(made, VALUE_AT, 0, HORIZONTAL_ALIGNMENT_LEFT, VALUE_COLOR).name = "Value"
 	return made
