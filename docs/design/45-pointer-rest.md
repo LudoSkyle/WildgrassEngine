@@ -300,5 +300,9 @@ develop, apart from feature 44's save slots (#759).
    at the pointer's place (`listen_at()`); Voltorb Flip's click is read
    with the keys, its hover placing the cursor without a glide so the
    click after it is not lost; a screen maps the wheel to "" to leave it.
-9. **The bottom bar's buttons** in Studio's looks (Q3).
+9. **The bottom bar's buttons** in Studio's looks (Q3). Done: SSC-204,
+   SSC-205. The frame wires its four buttons for every screen, each
+   pressing the key its picture shows (the controls', the actions they
+   show); the trainer card, the shortcuts, the slot machine and the move
+   reminder keep their own clicks.
 10. **The screens of Q4**, last.

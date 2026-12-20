@@ -116,6 +116,25 @@ func test_studio_s_conditions_are_named_as_the_engine_s() -> void:
 	)
 
 
+func test_studio_s_checks_that_count_in_battle_are_the_engine_s_counting_conditions() -> void:
+	var rows := {
+		"elv_sirfetchd": {"type": &"critical_hits", "value": 3},
+		"elv_annihilape": {"type": &"move_hits", "value": 20, "move": &"rage_fist"},
+		"elv_kingambit":
+		{"type": &"knocked_out", "value": 3, "species": &"bisharp", "item": &"leader_s_crest"},
+		"elv_basculin": {"type": &"recoil", "value": 294},
+	}
+	for check: String in rows:
+		(
+			assert_dict(StudioSpecies.evolution_condition("func", check))
+			. override_failure_message(check)
+			. is_equal(rows[check])
+		)
+	assert_dict(StudioSpecies.evolution_condition("func", "elv_1000steps")).is_equal(
+		{"type": &"check", "value": "elv_1000steps"}
+	)
+
+
 func test_studio_s_checks_as_the_reference_s() -> void:
 	var checks := StudioChecks.new()
 	var pokemon := _pokemon([])

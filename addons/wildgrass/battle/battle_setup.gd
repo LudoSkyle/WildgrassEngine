@@ -37,6 +37,10 @@ var can_flee := true
 var foe_flees := false
 ## Losing does not send the player back (step 3).
 var can_lose := false
+## Beside an ally, the battle goes on once the player's own are down, the
+## ally fighting alone until it wins or falls (the reference's switch 48):
+## lost only once both have none left.
+var ally_can_win := false
 ## Experience (step 3): gained at all; by the scaled formula; only by those
 ## that met the foe; the Exp. Share in the bag.
 var experience := true
@@ -72,6 +76,13 @@ var weather: StringName = &""
 ## `battle_place` data). An active terrain goes first (`current_place()` of
 ## `WgBattle`).
 var place: StringName = &""
+## Whether the battle is fought outside (Burmy's cloak as it ends):
+## `play()` sets the current map's `outside`.
+var outside := false
+## The foe's first Pokémon sent out comes without a ball, gliding in from
+## the right (the `battle` config's `no_ball_flag`); the screen clears it
+## once it came.
+var foe_without_ball := false
 ## How many species the player has caught (the critical capture's chance),
 ## and whether a species was caught before: `func(species: StringName) ->
 ## bool`; none: never.

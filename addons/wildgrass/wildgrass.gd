@@ -214,6 +214,13 @@ var party: WgPartyService:
 	set(_value):
 		_refuse_replace(&"party")
 
+## The Pokérus' days going by for the party (feature 29).
+var pokerus: WgPokerus:
+	get:
+		return services.pokerus
+	set(_value):
+		_refuse_replace(&"pokerus")
+
 var boxes: WgBoxesService:
 	get:
 		return services.boxes

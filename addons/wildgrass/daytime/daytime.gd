@@ -168,6 +168,15 @@ func day() -> int:
 	return int((Time.get_unix_time_from_datetime_dict(today) - first) / 86400.0) + 1
 
 
+## The midnights gone by, never fewer once more were seen: the game's own
+## clock's since day 0 (`game`), else the player's calendar's since 1970
+## (`real`). What counts days counts them (the Pokérus, `WgPokerus`).
+func days() -> int:
+	if source == "game":
+		return int(_clock_minutes() / 1440.0)
+	return floori(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system()) / 86400.0)
+
+
 ## 0 for Monday to 6 for Sunday.
 func weekday() -> int:
 	if source == "game":

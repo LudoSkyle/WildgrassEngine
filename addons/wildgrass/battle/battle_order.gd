@@ -15,13 +15,16 @@ const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const PURSUIT := &"pursuit"
 ## The ability moving after the others in its priority, as the reference's.
 const STALL := &"stall"
+## The items moving their holder after the others in its priority.
+const LAGGING: Array[StringName] = [&"lagging_tail", &"full_incense"]
 
 
 ## `battler` doing `choice` this turn: its move (none but a move's), its
 ## priority (a wild foe's running, `_BattleAi.FLEEING_PRIORITY`; a Shift,
 ## before any move), its speed, its tie's draw, the effects letting it go
 ## first (Quick Claw); with Trick Room on (design 41, batch 25), a move's
-## is `reversed`.
+## is `reversed`; a Stall holder's is `last`, a Lagging Tail or Full
+## Incense holder's `lagging` (`lags_behind()`).
 static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 	var move := move_of(battle, battler, choice)
 	var priority := 0
@@ -39,7 +42,25 @@ static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice)
 		"first": _BattleField.first_in_priority(battle, battler, move) if move != null else [],
 		"reversed": move != null and _BattleField.on_field(battle, &"trick_room") != null,
 		"last": move != null and battler.ability == STALL,
+		"lagging": move != null and battler.active_item(battle) in LAGGING,
+		"lagging_held": move != null and battler.held_item in LAGGING,
 	}
+
+
+## Which of two actions of a priority goes last (`before()`, after Quick
+## Claw), as the reference's: 1 if `a`, -1 if `b`, 0 if neither. A Stall
+## holder's after one holding no Lagging Tail or Full Incense (nor Stall);
+## else a holder of one, working, after one holding none.
+static func lags_behind(a: Dictionary, b: Dictionary) -> int:
+	if a.get("last", false) and not b.get("last", false) and not b.get("lagging_held", false):
+		return 1
+	if b.get("last", false) and not a.get("last", false) and not a.get("lagging_held", false):
+		return -1
+	if a.get("lagging", false) and not b.get("lagging_held", false):
+		return 1
+	if b.get("lagging", false) and not a.get("lagging_held", false):
+		return -1
+	return 0
 
 
 ## Pursuit aimed at a Pokémon about to switch out goes first, before the
@@ -76,8 +97,9 @@ static func before(a: Dictionary, b: Dictionary) -> bool:
 	var first_b: Array = b["first"]
 	if first_a.is_empty() != first_b.is_empty():
 		return not first_a.is_empty()
-	if a.get("last", false) != b.get("last", false):
-		return b.get("last", false)
+	var behind := lags_behind(a, b)
+	if behind != 0:
+		return behind < 0
 	if a["speed"] != b["speed"]:
 		# Trick Room: between two moves, the slower first.
 		if a.get("reversed", false) and b.get("reversed", false):

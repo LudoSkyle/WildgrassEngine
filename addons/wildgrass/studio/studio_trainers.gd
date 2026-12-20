@@ -4,13 +4,15 @@
 ## import. Its texts are labels of Studio's lines (its name, file 62; its
 ## class, file 78; what it says once beaten, 48, once it won, 47); its
 ## pictures and musics are Studio's files, given in its `FILES` meta for
-## the import to copy.
+## the import to copy; its `battleId`, its battles' own script once
+## translated.
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
+const _BattleWords := preload("res://addons/wildgrass/studio/studio_battle_words.gd")
 
 const FOLDER := "Studio/trainers/"
 const CLASSES := "Studio/trainerClasses/"
@@ -106,6 +108,7 @@ func read(id: StringName) -> WgTrainer:
 			trainer.bag[item] = trainer.bag.get(item, 0) + int(entry["amount"])
 	var found: Variant = data.get("resources", {})
 	trainer.set_meta(FILES, _files(found if found is Dictionary else {}))
+	trainer.battle_script = _battle_script(int(data.get("battleId", 0)))
 	return trainer
 
 
@@ -266,6 +269,20 @@ func _picture(folder: String, name: String) -> String:
 		if file.to_lower() == wanted:
 			return path.path_join(file)
 	return ""
+
+
+## The game's battle script `number` (Studio's `battleId`, 0 none), as its
+## battles' own: its file in the `wildgrass/studio/battle_scripts`
+## setting's folder, once translated; null for none (one not translated
+## yet is logged once, whatever the trainers that name it).
+func _battle_script(number: int) -> GDScript:
+	if number <= 0:
+		return null
+	var path := _BattleWords.battle_script_path(number)
+	if not ResourceLoader.exists(path):
+		_warn_once("battle script %s is not translated yet: its trainers fight without" % path)
+		return null
+	return load(path) as GDScript
 
 
 func _json(relative: String) -> Dictionary:

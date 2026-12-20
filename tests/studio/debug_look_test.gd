@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 # Studio's debug screen (design 43): the debug tools drawn as Studio's
 # screens; pictures made by the test.
 
+const Mouse := preload("res://tests/support/mouse.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
@@ -200,3 +201,16 @@ func test_a_page_grown_shorter_shows_from_its_first_line() -> void:
 	var state := _window_state(screen)
 	assert_array(state[0]).is_equal(shown)
 	assert_vector(state[2]).is_equal(Vector2(10, 8 + 16 * 8))
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_back_s_key_button_closes_the_tools() -> void:
+	var screen := _open()
+	_click_key(screen, 3)
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

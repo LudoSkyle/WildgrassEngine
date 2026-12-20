@@ -227,6 +227,7 @@ func test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none() -> voi
 	assert_array([setup.trainers.size(), setup.allies[0].id, setup.double]).is_equal(
 		[1, &"trainer_5", true]
 	)
+	assert_bool(setup.ally_can_win).is_false()
 	(
 		assert_array(
 			[35, 36].map(
@@ -235,6 +236,22 @@ func test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none() -> voi
 		)
 		. is_equal([0, 0])
 	)
+
+
+func test_switch_48_on_the_friend_may_win_alone_in_that_battle_the_switch_left_on() -> void:
+	_trainer(6, 5)
+	_trainer(5, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.story.set_flag(&"switch_48")
+	await _play(
+		[_script("start_double_trainer_battle_with_friend(6, 0, 5)")] as Array[WgEventCommand],
+		_event(),
+		_accepts(20)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	assert_bool(_battles[0].setup.ally_can_win).is_true()
+	# As the reference: the switch is the game's to turn off.
+	assert_bool(_world.story.has(&"switch_48")).is_true()
 
 
 func test_two_trainers_fight_side_by_side() -> void:
@@ -571,6 +588,42 @@ func test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks() -
 	)
 	assert_array(_said).is_equal(["Again!"])
 	assert_array(_world.fake_audio.played).contains(["over trainer_eye eye_13"])
+
+
+func test_a_trainer_walks_up_with_its_sounds_volume_and_pitch_in_hundredths() -> void:
+	_trainer(13, 5)
+	var event := _event(Vector2i(5, 2))
+	await _play(
+		(
+			[
+				_script(
+					(
+						'trainer_eye_sequence("Hey!", {eye_bgm = ["spotted.ogg", 80, 110], '
+						+ 'exclamation_se = ["surprised", 50, 150]})'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		),
+		event,
+		[]
+	)
+	assert_array(_world.fake_audio.played).contains_exactly(
+		["effect surprised 0.5 1.5", "over trainer_eye spotted.ogg 0.8 1.1"]
+	)
+	_world.fake_audio.played.clear()
+	event.place_at(Vector2i(5, 2))
+	await _play(
+		(
+			[_script('trainer_eye_sequence("Again!", {eye_bgm = [13], exclamation_se = "pop"})')]
+			as Array[WgEventCommand]
+		),
+		event,
+		[]
+	)
+	assert_array(_world.fake_audio.played).contains_exactly(
+		["effect pop", "over trainer_eye eye_13"]
+	)
 
 
 func test_the_battles_background_a_script_names_until_the_next_warp() -> void:

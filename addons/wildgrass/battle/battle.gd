@@ -36,6 +36,7 @@ const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transfor
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _BattleDancer := preload("res://addons/wildgrass/battle/battle_dancer.gd")
+const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 
@@ -100,8 +101,9 @@ var offered: WgBattler
 var flee_tries := 0
 ## Each side's battlers, in party order.
 var sides: Array[Array] = [[], []]
-## The player's Pokémon that gained a level in this battle, in order: they
-## may evolve once it ends (step 3).
+## The player's Pokémon that gained a level in this battle, in order, then
+## those whose count may make them evolve (`battle_growth.gd`): they may
+## evolve once it ends (step 3).
 var leveled: Array[WgPokemon] = []
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The foe caught (step 4), and the ball that caught it; null if none.
@@ -409,14 +411,18 @@ func take_back() -> bool:
 
 ## True once each of the player's Pokémon on the field has chosen this turn
 ## (or lost it running away), or an effect chooses for it (a two-turn
-## move's second turn).
+## move's second turn); with all of them down beside an ally that may win
+## alone (`ally_can_win`), at once: the ally fights on.
 func has_chosen() -> bool:
 	return (
 		_turn_lost
 		or (
 			_next_to_choose() == null
 			and _fainted_own() == null
-			and _own_on_field().any(func(own: WgBattler) -> bool: return own.is_alive())
+			and (
+				setup.ally_can_win
+				or _own_on_field().any(func(own: WgBattler) -> bool: return own.is_alive())
+			)
 		)
 	)
 
@@ -581,6 +587,7 @@ func hurt(
 	events.append_array(said)
 	battler.take_damage(turn, lost, from, move)
 	if battler.hp == 0:
+		_BattleGrowth.fainted(battler, from)
 		_faint(battler)
 	elif hit.is_empty():
 		for effect in each_effects([battler]):
@@ -677,10 +684,12 @@ func _attack(action: Dictionary) -> void:
 
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
-## aimed at: can it act (`prevention()` of `battle_field.gd`), its PP,
-## "used", its targets, then its procedure plays it as changed (`played()`
-## of `battle_field.gd`), its user remembering `move`; stolen (Snatch:
-## `snatcher()` of `battle_field.gd`), played by its thief on itself.
+## aimed at: can it act (`prevention()` of `battle_field.gd`), its PP (none
+## left, as Spite may leave it: "no PP left" and it fails, as the
+## reference's), "used", its targets, then its procedure plays it as
+## changed (`played()` of `battle_field.gd`), its user remembering `move`;
+## stolen (Snatch: `snatcher()` of `battle_field.gd`), played by its thief
+## on itself.
 ## Not `stoppable`: a move another calls (Mirror Move's copy), nothing
 ## stops it and its user's history marks it `called`. A `used_line` says
 ## `{move}` in place of "used" (Metronome's "Waggling a finger…").
@@ -702,6 +711,11 @@ func use_move(
 		user.remember(move, turn, false, called, target_side, target_position)
 		return
 	if stopped != &"":
+		return
+	if slot >= 0 and slot < user.moves.size() and user.moves[slot].pp <= 0:
+		say("wg.battle.no_pp")
+		procedure.on_failure(self, user, move, targets, &"usable_by_user")
+		user.remember(move, turn, false, called, target_side, target_position)
 		return
 	if slot >= 0 and slot < user.moves.size():
 		user.moves[slot].pp = maxi(user.moves[slot].pp - _Presence.pp_cost(self, user), 0)
