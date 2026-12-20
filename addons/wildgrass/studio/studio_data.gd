@@ -25,6 +25,7 @@ const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _StudioTrainers := preload("res://addons/wildgrass/studio/studio_trainers.gd")
 const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
+const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -91,6 +92,8 @@ var texts_file := "res://locale/data.csv"
 var copied := 0
 ## What went wrong, to show.
 var problems: Array[String] = []
+## The game's own zone fields laid over Studio's (`studio_extras.gd`).
+var extras: _StudioExtras
 
 var _paths: _StudioPaths
 var _reader: _StudioSpecies
@@ -138,6 +141,7 @@ func _init(data: String) -> void:
 	_groups = _StudioEncounters.new(_paths, logger)
 	_ribbons = _StudioRibbons.new(_paths)
 	_trainers = _StudioTrainers.new(_paths, logger)
+	extras = _StudioExtras.new()
 
 
 ## Writes every species, its pictures and cries copied; returns how many.
@@ -191,9 +195,16 @@ func write_trainers() -> int:
 	return _write(&"trainers", &"trainer", _trainers.ids(), _trainer_with_files)
 
 
-## Writes every zone (feature 30), its name keyed; returns how many.
+## Writes every zone (feature 30), its name keyed, the game's own fields
+## laid over it (`extras`, feature 42); returns how many.
 func write_zones() -> int:
-	return _write(&"zones", &"zone", _zones.ids(), _zones.read)
+	var ids := _zones.ids()
+	for id in extras.zone_ids():
+		if id not in ids:
+			problems.append("extras: no zone %s in the project; left out" % id)
+	var written := _write(&"zones", &"zone", ids, _zone_with_extras)
+	problems.append_array(extras.take_problems())
+	return written
 
 
 ## Writes every world map (feature 38), its region's name keyed, its
@@ -500,6 +511,14 @@ static func party_config(settings: Dictionary) -> Dictionary:
 	elif not bool(settings.get("isUseForm0WhenNoEvolutionData", true)):
 		given["evolutions_of"] = "own"
 	return given
+
+
+## Zone `id` as Studio's, the extras laid over it.
+func _zone_with_extras(id: StringName) -> WgZone:
+	var zone := _zones.read(id)
+	if zone != null:
+		extras.apply_to_zone(zone)
+	return zone
 
 
 func _write(kind: StringName, what: StringName, ids: Array[StringName], read: Callable) -> int:

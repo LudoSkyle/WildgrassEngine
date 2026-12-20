@@ -1554,6 +1554,35 @@ Tests: `tests/studio/honey_tree_words_test.gd::test_with_no_pokemon_the_scent_is
 Why: the reference's `Interpreter#honey_tree_event`, its messages its
 own (no Studio line).
 
+### STU-207 The import lays the game's extras over what it writes: a zone's fields, a map's own events
+
+Feature 42. `res://studio/extras/extras.json` (version 1) names, per
+zone, fields and their values as Godot writes them; per map, event scenes.
+`write_zones` sets the fields on each zone it writes; `import_map` puts
+each event among the map's events, its own nodes and pages, marked
+`import_extra`. Each import alike. Left out and noted: a zone the project
+has not, a field a zone has not, a value of another type, a scene that is
+no event, a number an event of the map has, another version, a file that
+is no object. No file: nothing.
+
+- **Given** zone 2's weather, position, an unknown field and a wrong type,
+  and zone 9, **when** the zones are written twice, **then** zone 2 has
+  the rain at (3, 4), its banner Studio's, and both times the three left
+  out are noted.
+- **Given** two event scenes numbered 1000 and a missing one for map001,
+  **when** it is imported twice, **then** it has one, its script kept,
+  marked, its page its own; the second and the missing one noted.
+- **Given** no file, **then** nothing; version 2 or `[1]`, **then** left
+  out, noted.
+
+Tests: `tests/studio/extras_test.gd::test_a_zone_s_fields_are_laid_over_studio_s_each_import_the_wrong_ones_left_out`,
+`tests/studio/extras_test.gd::test_a_map_gets_the_extras_events_as_its_own_once_each_import_a_taken_number_left_out`,
+`tests/studio/extras_test.gd::test_no_file_adds_nothing_another_version_or_no_object_is_left_out_noted`
+
+Why: a game made from a Studio project adds content of its own (the
+Sample's fly points and honey tree) that a fresh import must not lose;
+kept in the engine's shapes, not a second format.
+
 ### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
 
 `gp.system_tag` and `gp.terrain_tag` give the tags of the cell the
