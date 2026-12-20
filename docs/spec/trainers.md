@@ -1182,7 +1182,8 @@ second friend's; the engine says each one sent out by its own.
 
 The `battle` config's `ai_levels` word `target`, as the reference's: in a
 double, each foe the move may reach is weighed, the heaviest aimed at, a
-tie drawn; below it, the foe is drawn.
+tie drawn; below it, the foe is drawn first, and the move weighed on it
+(TRN-093).
 
 - **Given** Water Gun against Leafmon and Flamon beside it, **when** a
   level 5 mind chooses over twenty seeds, **then** always Flamon; at level
@@ -1195,6 +1196,53 @@ tie drawn; below it, the foe is drawn.
   **then** either is aimed at.
 
 Tests: `tests/battle/double_trainers_test.gd::test_from_level_5_its_mind_aims_at_the_foe_its_move_weighs_most_on`
+
+### TRN-092 A move on several Pokémon weighs its mean on all it reaches, a partner counted
+
+As the reference's, a move whose kind is not one target (Earthquake,
+Surf, Heal Bell, Rain Dance, Stealth Rock) is weighed on each Pokémon it
+reaches now, its user's partner and itself included, and their mean is
+its weight. A partner counts as a foe would.
+
+- **Given** Earthquake against a Flying type and a Normal type, its
+  partner beside it, **when** a level 2 trainer weighs it, **then** the
+  mean of its weights on the three, the Flying type's 0; it beats a move
+  weighing less than that mean.
+- **Given** Heal Bell, its partner alone poisoned, **when** it weighs it,
+  **then** half the partner's weight.
+
+Tests: `tests/battle/ai_targets_test.gd::test_a_move_on_several_weighs_its_mean_on_all_it_reaches_a_partner_counted`,
+`tests/battle/ai_targets_test.gd::test_a_move_on_its_side_weighs_its_mean_on_its_user_and_partner`
+
+### TRN-093 Below level 5, the target is drawn before its move is weighed
+
+In a double or a triple, below the level that weighs targets, a move on
+one Pokémon is aimed at a foe drawn among those it may reach (none: its
+own side's), then weighed on that foe, as the reference's: the move
+chosen and its target go together. From level 5, each is weighed
+(TRN-068).
+
+- **Given** Water Gun against Flamon and Leafmon and a move weighing
+  between its weights on them, **when** a level 2 trainer chooses over
+  twenty seeds, **then** Water Gun only ever at Flamon, the other move
+  when Leafmon is drawn.
+
+Tests: `tests/battle/ai_targets_test.gd::test_below_level_5_the_target_is_drawn_before_its_move_is_weighed`,
+`tests/battle/ai_targets_test.gd::test_level_5_still_weighs_each_foe_and_aims_at_the_heaviest`
+
+### TRN-094 The AI weighs the type its move is played with
+
+The type the move would be played with, as the battle plays it (Weather
+Ball's weather, Hidden Power, Judgment, a skin, Liquid Voice, Electrify),
+gives its effectiveness and its same type's bonus, as the reference's.
+Reading it says nothing, draws nothing and changes no one (Magnitude,
+Present, Protean); its power stays the move's.
+
+- **Given** Weather Ball from a Water type in the rain, **when** a level 2
+  trainer weighs it on a Fire type, **then** the bonus times 2.
+
+Tests: `tests/battle/ai_targets_test.gd::test_the_type_and_same_type_bonus_are_the_played_move_s`,
+`tests/battle/ai_targets_test.gd::test_the_played_type_is_read_with_nothing_said_drawn_or_changed`
 
 ## A Studio project's trainers
 
