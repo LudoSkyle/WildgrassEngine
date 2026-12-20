@@ -524,6 +524,31 @@ the ends.
 
 Tests: `tests/save/save_slots_screen_test.gd::test_each_slot_shows_a_card_from_its_summary_the_game_s_selected`
 
+### SAV-072 The pointer chooses a card, a click asks its question; the wheel and right button are keys
+
+Every look the same (CTL-029, CTL-030); a game's own cards
+(`_make_card()`) are wired the same way. The pointer moving over a card
+puts the cursor there with its sound; a click on one acts as confirm on
+it, with the confirm sound. Nothing past the cards, while a question is
+asked or a game loads, while the screen leaves, nor once closed. Cards
+written again (a game erased) take the pointer too. The wheel goes
+through the cards, left and right in a row (`horizontal`, a screen's
+`_pointer_key()`); the right button goes back.
+
+- **Given** three slots, a game in the second, **when** the pointer moves
+  over the first card twice, **then** slot 1, one cursor sound; a click on
+  the third asks "File 3\nNew game", its button still pressed; meanwhile
+  the pointer moves nothing.
+- **Given** slot 1 erased by a click and its questions, **when** the
+  pointer moves over the second card, **then** slot 2.
+- **Given** three slots, **when** the wheel down, then up, **then** slot 2,
+  then 1; in a row, down twice goes right to slot 3; the right button
+  goes back, slot 0.
+
+Tests: `tests/save/save_slots_screen_test.gd::test_the_pointer_chooses_a_card_and_a_click_asks_its_question`,
+`tests/save/save_slots_screen_test.gd::test_cards_written_again_after_an_erase_take_the_pointer`,
+`tests/save/save_slots_screen_test.gd::test_the_wheel_goes_through_the_cards_a_row_s_sideways_the_right_button_goes_back`
+
 ### SAV-047 The choice's cards may stand in a row, go round, and one New game card stand for the free slots
 
 `horizontal`, `wrap`; `new_game_card` `first_free` puts it after the

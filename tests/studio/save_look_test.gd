@@ -8,6 +8,11 @@ extends GdUnitTestSuite
 const BagSortTest := preload("res://tests/bag/bag_screen_sort_test.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Cards := preload("res://addons/wildgrass/studio/look/studio_save_cards.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
+## Where the cards beside the middle one show on the 320 pixels: the left
+## one's right end, the right one's left end.
+const LEFT_SLICE := Vector2(220, 20)
+const RIGHT_SLICE := Vector2(10, 20)
 
 var _world: World
 var _words := Translation.new()
@@ -583,3 +588,138 @@ func test_save_starts_on_the_game_s_file_keys_waiting_while_the_cards_slide() ->
 	assert_bool(is_instance_valid(screen) and not screen.is_closed()).is_true()
 	screen.cards.advance(0.1)
 	assert_str(_text(screen, "Card1/Title")).is_equal("Save 1")
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+func _sounds() -> BagSortTest.Sounds:
+	var sounds := BagSortTest.Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	return sounds
+
+
+func test_over_a_card_nothing_a_click_slides_the_row_to_it_or_plays_the_middle_one() -> void:
+	assert_dict(Cards.pointer_act(1, false)).is_equal({"step": 0, "confirm": false})
+	assert_dict(Cards.pointer_act(-1, true)).is_equal({"step": -1, "confirm": false})
+	assert_dict(Cards.pointer_act(0, true)).is_equal({"step": 0, "confirm": true})
+	_game(1)
+	_game(2, 29)
+	var sounds := _sounds()
+	var played: Array[int] = []
+	var play := func(slot: int) -> bool:
+		played.append(slot)
+		return true
+	var screen := _load({"continue": play})
+	_world.screens.advance(1.0)
+	await get_tree().process_frame
+	# The cards beside the middle one show a slice on the screen.
+	Mouse.move_onto(_node(screen, "Card2"), RIGHT_SLICE)
+	assert_array([screen.cursor, screen.cards.is_moving(), sounds.played]).is_equal([0, false, []])
+	# A card two along, the free slot's: the row slides two cards, keys and
+	# clicks waiting meanwhile.
+	screen._click_card(2)
+	assert_array([screen.cursor, screen.cards.is_moving(), sounds.played]).is_equal(
+		[2, true, [&"cursor"]]
+	)
+	Mouse.press_on(_node(screen, "Card1"))
+	assert_int(screen.cursor).is_equal(2)
+	screen.cards.advance(0.1)
+	assert_str(_text(screen, "Card1/Note")).is_equal("New game")
+	# Past the last card, none: nothing.
+	screen._click_card(1)
+	assert_int(screen.cursor).is_equal(2)
+	Mouse.press_on(_node(screen, "Card0"), LEFT_SLICE)
+	screen.cards.advance(0.1)
+	assert_int(screen.cursor).is_equal(1)
+	# The wheel slides the row as left and right.
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_UP)).is_true()
+	screen.cards.advance(0.1)
+	assert_int(screen.cursor).is_equal(0)
+	screen._click_card(-1)
+	assert_int(screen.cursor).is_equal(0)
+	Mouse.press_on(_node(screen, "Card2"), RIGHT_SLICE)
+	screen.cards.advance(0.1)
+	assert_int(screen.cursor).is_equal(1)
+	Mouse.press_on(_node(screen, "Card0"), LEFT_SLICE)
+	screen.cards.advance(0.1)
+	assert_int(screen.cursor).is_equal(0)
+	sounds.played.clear()
+	Mouse.press_on(_node(screen, "Card1"))
+	for _frame in 30:
+		if not _chosen.is_empty():
+			break
+		await get_tree().process_frame
+	assert_array([_chosen, played, sounds.played]).is_equal([[[1, &"continue"]], [1], [&"confirm"]])
+
+
+func test_the_right_button_leaves_the_load_screen() -> void:
+	_game(1)
+	var screen := _load()
+	_world.screens.advance(1.0)
+	assert_bool(_button(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_array(_chosen).is_equal([[0, &"cancel"]])
+	screen._click_card(0)
+	assert_array(_chosen).is_equal([[0, &"cancel"]])
+
+
+func test_save_s_cards_take_the_pointer_the_row_kept_to_the_game_s_file() -> void:
+	_game(1)
+	_game(2)
+	_world.save.new_game(1)
+	var sounds := _sounds()
+	var screen := _world.screens.open(&"save") as WgStudioSaveScreen
+	_world.screens.advance(1.0)
+	await get_tree().process_frame
+	# The game's file only: a click on another card buzzes, the wheel too.
+	Mouse.move_onto(_node(screen, "Card2"), RIGHT_SLICE)
+	Mouse.press_on(_node(screen, "Card2"), RIGHT_SLICE)
+	assert_array([screen.cards.is_moving(), sounds.played]).is_equal([false, [&"buzzer"]])
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
+	assert_bool(screen.cards.is_moving()).is_false()
+	sounds.played.clear()
+	Mouse.press_on(_node(screen, "Card1"))
+	await get_tree().process_frame
+	assert_str(_line(screen)).is_equal("Would you like to save the game?")
+	assert_array(sounds.played).is_equal([&"confirm"])
+	# Asked, the cards do nothing.
+	screen._click_card(0)
+	screen._click_card(1)
+	assert_array([sounds.played, screen.cards.is_moving()]).is_equal([[&"confirm"], false])
+	await _answer(screen, false)
+	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+
+
+func test_save_anywhere_a_click_slides_to_a_file_and_writes_it() -> void:
+	_world.sandbox.write_json("config/save.json", {"save_anywhere": true})
+	_game(1)
+	_world.save.new_game(1)
+	var sounds := _sounds()
+	var screen := _world.screens.open(&"save") as WgStudioSaveScreen
+	_world.screens.advance(1.0)
+	await get_tree().process_frame
+	# Before the first card, none: nothing.
+	screen._click_card(-1)
+	assert_bool(screen.cards.is_moving()).is_false()
+	Mouse.press_on(_node(screen, "Card2"), RIGHT_SLICE)
+	assert_array([screen.cards.is_moving(), sounds.played]).is_equal([true, [&"cursor"]])
+	Mouse.press_on(_node(screen, "Card1"))
+	assert_array(sounds.played).is_equal([&"cursor"])
+	screen.cards.advance(0.1)
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_UP)).is_true()
+	screen.cards.advance(0.1)
+	assert_int(screen.cards.index).is_equal(0)
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
+	screen.cards.advance(0.1)
+	assert_str(_text(screen, "Card1/Note")).is_equal("New game")
+	Mouse.press_on(_node(screen, "Card1"))
+	await get_tree().process_frame
+	await _answer(screen, true)
+	assert_bool(_world.save.has(2)).is_true()

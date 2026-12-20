@@ -87,6 +87,12 @@ func _takes_pointer_keys() -> bool:
 	return false
 
 
+## The key the pointer's key `key` (`cancel`, `up`, `down`) is on this
+## screen: itself; a row of choices turns the wheel into `left` and `right`.
+func _pointer_key(key: String) -> String:
+	return key
+
+
 ## True if a key this screen did not take goes to the screen beneath: a
 ## message held on screen, written and waiting for nothing (feature 29:
 ## the evolution's "is evolving!" over its screen, which cancel stops).

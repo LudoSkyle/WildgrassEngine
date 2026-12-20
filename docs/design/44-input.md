@@ -375,7 +375,14 @@ pages and, where texts or configs change, a sample branch.
    and the pointer's places; the engine's place lets the pointer through
    its HP bar.
 8. **The save slots**, after the interface session's save screen is
-   merged: Studio's look shares its cards (`studio_save_cards.gd`).
+   merged: Studio's look shares its cards (`studio_save_cards.gd`). Done:
+   SAV-072, SSC-195. The engine's cards follow the table. Studio's row
+   slides under a still pointer, so hover there does nothing; a click on
+   a card beside slides the row to it, on the middle one chooses it
+   (`pointer_act()`, the owner's to confirm). A screen's
+   `_pointer_key()` turns the wheel into left and right for a row. The
+   engine's save screen asks in the message box: its choices take the
+   mouse with the message box's.
 9. **The map**: a click on the player opens the menu.
 
 ## Not here

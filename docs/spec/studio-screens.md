@@ -930,6 +930,34 @@ Tests: `tests/studio/save_look_test.gd::test_left_and_right_slide_the_cards_roun
 Why: with a maximum reached, the reference's left from the first card
 lands on a hidden one.
 
+### SSC-195 Over a card nothing; a click slides the row to it, on the middle one chooses it
+
+On the load and save screens alike, one function of the cards
+(`pointer_act()`) decides: over a card, nothing, the row sliding under a
+still pointer would slide it again; a click on the middle card chooses
+it, as confirm; on another, the row slides to it, with the cursor's
+sound, clicks waiting while it slides. Only the slice of the cards beside
+the middle one shows on the screen. On the save screen, a game written
+only in its own file buzzes at a click on another, and the cards do
+nothing while it asks. The wheel slides the row; the right button
+cancels. The owner may choose otherwise (hover sliding the row, or a
+click on a card beside choosing it): `pointer_act()` alone changes.
+
+- **Given** two games, **when** the pointer moves over the right card,
+  **then** nothing; a click two along slides two cards; on the left
+  card's slice, back one; the wheel up, the first; a click on the middle
+  card plays slot 1, with the confirm sound.
+- **Given** the save screen, its game's file only, **when** the right
+  card is clicked, **then** the buzzer, no slide; the middle card, "Would
+  you like to save the game?".
+- **Given** saving anywhere, **when** the right card is clicked, then the
+  middle one, **then** slot 2 is written.
+
+Tests: `tests/studio/save_look_test.gd::test_over_a_card_nothing_a_click_slides_the_row_to_it_or_plays_the_middle_one`,
+`tests/studio/save_look_test.gd::test_the_right_button_leaves_the_load_screen`,
+`tests/studio/save_look_test.gd::test_save_s_cards_take_the_pointer_the_row_kept_to_the_game_s_file`,
+`tests/studio/save_look_test.gd::test_save_anywhere_a_click_slides_to_a_file_and_writes_it`
+
 ### SSC-067 Confirm plays a game at once, and starts one on a free or damaged card
 
 - **Given** game 1, **when** it is accepted, **then** it is played; on the

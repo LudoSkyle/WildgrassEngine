@@ -20,6 +20,7 @@ signal chosen(slot: int, action: StringName)
 const _Save := preload("res://addons/wildgrass/save/save.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## The slot of the Options card.
 const OPTIONS_CARD := -1
@@ -122,11 +123,50 @@ func refresh() -> void:
 	_cards.clear()
 	for number in slots:
 		var card := _make_card(number, {} if number == OPTIONS_CARD else save.summary(number))
+		_Pointer.listen(card, point_at.bind(_cards.size()), click_on.bind(_cards.size()))
 		_cards.append(card)
 		if box != null:
 			box.add_child(card)
 	cursor = clampi(cursor, 0, maxi(slots.size() - 1, 0))
 	_show_cursor()
+
+
+## The pointer over card `at`: the cursor there, with the cursor's sound;
+## nothing if it is there already or the screen is busy.
+func point_at(at: int) -> void:
+	if at == cursor or not _pointable(at):
+		return
+	cursor = at
+	_show_cursor()
+	_play(&"cursor")
+
+
+## A click on card `at`: the cursor there, confirmed as the confirm key.
+func click_on(at: int) -> void:
+	if not _pointable(at):
+		return
+	cursor = at
+	_show_cursor()
+	_play(&"confirm")
+	_act()
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## In a row (`horizontal`), the wheel goes left and right.
+func _pointer_key(key: String) -> String:
+	return {"up": "left", "down": "right"}.get(key, key) if horizontal else key
+
+
+func _pointable(at: int) -> bool:
+	return not _busy and not _ended and not is_closed() and at >= 0 and at < slots.size()
+
+
+func _play(role: StringName) -> void:
+	if services.audio != null:
+		services.audio.play(role)
 
 
 ## The text of a slot's card.
