@@ -131,7 +131,7 @@ On the **Engine** page (`&"engine"`), in this order:
 
 Each is replaceable as any screen (see [Replace a screen](Replace-a-screen)): a replacement for `debug` extends `WgDebugScreen`, and sets its `closed_by_tool`.
 
-- `debug` (`WgDebugScreen`): a page at a time, its lines then *Back*, against the top left corner, scrolling with the cursor. Its nodes: `title` (`Panel/Margin/Column/Title`), `scroll`, `list`. `closed_by_tool` is true once a tool closed it.
+- `debug` (`WgDebugScreen`): a page at a time, its lines then *Back*, against the top left corner, scrolling with the cursor. Its nodes: `title` (`Panel/Margin/Column/Title`), `scroll`, `list`. `closed_by_tool` is true once a tool closed it. To draw the lines your own way, override `_draw_lines()`: make a control per line of `_shown` into `_buttons` (buttons or labels), then `_show_cursor()` to place your cursor. Studio's look has its own: `studio/look/studio_debug_screen.tscn` (see [Draw screens as Studio](Studio-Draw-screens-as-Studio)).
 - `species_view` (`WgSpeciesViewScreen`), from *Species*: every species by national number. On the left the list (`lines_shown`, 12 at a time), a star by a species with something missing; on the right its card: icon, front picture, its `character` sheet turning (at `sheet_scale`, 2), number, types, height, weight, and its name and description in each language of the `language` config's `choosable`, what is missing in red. Up and down: one species; left and right: ten; cancel closes.
 
 ## The tools in code

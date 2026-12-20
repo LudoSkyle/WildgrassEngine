@@ -4,10 +4,13 @@
 ## refusals (step 6fb): once the holder used a move since it came onto the
 ## field (its history's last move but Struggle, a move tried counted), a
 ## Choice item refuses it any other; Assault Vest refuses its status moves.
-## Chosen, the item's banner and "{pokemon} cannot use {move}!"
+## A Dancer holder dancing another's move may dance a status one in an
+## Assault Vest (design 41, batch 38). Chosen, the item's banner and "{pokemon} cannot use {move}!"
 ## (19:911-913); used anyway (a choice made before the item came): "{pokemon}
 ## used {move}!", "But it failed!".
 extends WgItemEffect
+
+const _Dancer := preload("res://addons/wildgrass/battle/abilities/dancer.gd")
 
 ## Each item's stat.
 const STATS: Dictionary[StringName, StringName] = {
@@ -49,7 +52,7 @@ func on_move_prevention_user(
 
 func _refuses(move: WgMove) -> bool:
 	if name == &"assault_vest":
-		return move.category == WgMove.Category.STATUS
+		return move.category == WgMove.Category.STATUS and not _dancing()
 	if move.id == &"struggle":
 		return false
 	for index in range(holder.history.size() - 1, -1, -1):
@@ -57,3 +60,8 @@ func _refuses(move: WgMove) -> bool:
 		if used.id != &"struggle":
 			return holder.history[index]["turn"] > holder.came_out and used.id != move.id
 	return false
+
+
+func _dancing() -> bool:
+	var dancer := holder.ability_effect as _Dancer
+	return dancer != null and dancer.dancing
