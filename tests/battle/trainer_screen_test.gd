@@ -225,6 +225,7 @@ func test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one
 			"play faint",
 			"cry flamon",
 			"play trainer_victory",
+			"play recall",
 			"restore"
 		]
 	)
@@ -260,7 +261,7 @@ func test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s
 	var faint := played.find("play faint")
 	assert_int(faint).is_greater(0)
 	assert_array(played.slice(faint)).is_equal(
-		["play faint", "cry plainmon", "music joey_won 1.0", "restore"]
+		["play faint", "cry plainmon", "music joey_won 1.0", "play recall", "restore"]
 	)
 	# None: no music after the faint.
 	joey.lost_music = &""
@@ -269,7 +270,9 @@ func test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	assert_str(await _start({"can_lose": true})).is_equal("lost")
 	faint = played.find("play faint")
-	assert_array(played.slice(faint)).is_equal(["play faint", "cry plainmon", "restore"])
+	assert_array(played.slice(faint)).is_equal(
+		["play faint", "cry plainmon", "play recall", "restore"]
+	)
 
 
 func test_the_party_balls_show_while_the_player_chooses_in_a_trainer_s_battle_only() -> void:

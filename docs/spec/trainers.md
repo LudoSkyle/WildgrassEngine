@@ -254,6 +254,21 @@ Tests: `tests/battle/trainer_screen_test.gd::test_its_picture_comes_says_its_cha
 `tests/battle/trainer_screen_test.gd::test_a_trainer_with_no_picture_shows_none`,
 `tests/battle/trainer_battle_test.gd::test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_a_trainer`
 
+### TRN-132 Before its picture comes back, every Pokémon still out goes back to its ball, unsaid
+
+Both sides, whatever the screen's look: its picture never stands over
+its Pokémon, nor the player's beside it.
+
+- **Given** Joey's last Pokémon still out as the player's last faints,
+  **when** the battle ends, **then** it goes back, then his picture
+  comes; beaten, the player's goes back first; a fainted one does not.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_the_pokemon_still_out_are_called_back_unsaid_before_its_picture_comes_back`,
+`tests/battle/trainer_screen_test.gd::test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s_goes_on`
+
+Why: the reference calls them back only under its sixth generation's VS;
+under its other looks, the picture slides in under the foe's Pokémon.
+
 ### TRN-019 The party balls show while the player chooses, in a trainer's battle only
 
 Six a side: fine, a status, fainted, or none (an empty place, an egg).
