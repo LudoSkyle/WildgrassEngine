@@ -252,6 +252,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `bellydrum` | its user loses half its HP, its Attack maximized |
 | `captivate` | only on a target of the other gender |
 | `toxic_thread` | fails only on a target it can neither slow nor poison |
+| `gravity` | 5 turns: everyone grounded, 5/3 accuracy, the `gravity` moves refused; fails while on |
+| `trick_room` | 5 turns: the slower moves first; used again, it ends |
+| `wonder_room` | 5 turns: Defense and Sp. Def swapped for those on the field; used again, it ends |
+| `ion_deluge` | Normal moves Electric for the turn; fails while on |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

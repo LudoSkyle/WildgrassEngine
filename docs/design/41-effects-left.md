@@ -709,6 +709,15 @@ Visible choices:
 - Wonder Room in the reference swaps those on the field as it comes; one
   coming in later isn't swapped. The main games swap whoever is there.
 
+Batch 25 is built (MOV-308 to MOV-311), in `procedures/field_rooms.gd`.
+Kept as the reference, the wikis silent: a newcomer under Wonder Room
+keeps its stats, Gravity and Ion Deluge fail while on, Trick Room orders
+only the moves. Three slips mended, each with its Why: Gravity brings a
+battler down with its own words (19:1089, not High Jump Kick's); Trick
+Room and Wonder Room used again end at once with their words, as Magic
+Room; Wonder Room leaves out one that left the field. `on_field()` of
+`battle_field.gd` finds a field effect by name.
+
 ### Batch 26: Tailwind, Lucky Chant, Mist, Crafty Shield
 
 Side guards: Speed ×2 four turns, no critical hit five turns, no stat

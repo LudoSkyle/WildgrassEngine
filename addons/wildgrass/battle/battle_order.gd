@@ -18,7 +18,8 @@ const PURSUIT := &"pursuit"
 ## `battler` doing `choice` this turn: its move (none but a move's), its
 ## priority (a wild foe's running, `_BattleAi.FLEEING_PRIORITY`; a Shift,
 ## before any move), its speed, its tie's draw, the effects letting it go
-## first (Quick Claw).
+## first (Quick Claw); with Trick Room on (design 41, batch 25), a move's
+## is `reversed`.
 static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 	var move := move_of(battle, battler, choice)
 	var priority := 0
@@ -34,6 +35,7 @@ static func action(battle: WgBattle, battler: WgBattler, choice: WgBattleChoice)
 		"speed": _BattleFormulas.stat_of(battle, battler, &"speed"),
 		"tie": battle.random.randf(),
 		"first": _BattleField.first_in_priority(battle, battler, move) if move != null else [],
+		"reversed": move != null and _BattleField.on_field(battle, &"trick_room") != null,
 	}
 
 
@@ -54,7 +56,8 @@ static func mark_pursuits(battle: WgBattle, actions: Array[Dictionary]) -> void:
 
 ## A Pursuit going first, then switches, items, Mega Evolutions (`WgBattle.BRACKETS`), then
 ## moves (a wild foe's running too) by priority, then the ones an effect
-## lets go first (Quick Claw), then speed; a tie drawn.
+## lets go first (Quick Claw), then speed (two moves under Trick Room: the
+## slower first); a tie drawn.
 static func before(a: Dictionary, b: Dictionary) -> bool:
 	var pursuing_a: bool = a.get("pursuing", false)
 	if pursuing_a != b.get("pursuing", false):
@@ -70,6 +73,9 @@ static func before(a: Dictionary, b: Dictionary) -> bool:
 	if first_a.is_empty() != first_b.is_empty():
 		return not first_a.is_empty()
 	if a["speed"] != b["speed"]:
+		# Trick Room: between two moves, the slower first.
+		if a.get("reversed", false) and b.get("reversed", false):
+			return a["speed"] < b["speed"]
 		return a["speed"] > b["speed"]
 	return a["tie"] < b["tie"]
 
