@@ -1783,6 +1783,23 @@ named at once; no direction is taken until it stands.
 Tests: `tests/studio/world_map_look_test.gd::test_the_cursor_crosses_a_cell_in_five_frames_taking_no_key_meanwhile`,
 `tests/studio/world_map_look_test.gd::test_held_the_directions_move_on_diagonals_too_down_and_left_first`
 
+### SSC-206 The pointer puts the world map's cursor on the cell under it at once, the origin kept
+
+The cell is read where the area shows it, its origin and offset, zoomed
+out toward its middle at half size; only the cells of the map's picture.
+The cursor is there at once, a move under way stopped; the origin does
+not follow it. A click is confirm there; the right button cancel.
+
+- **Given** Hoenn's origin at (200, 164), **when** the pointer moves to
+  the area's (1, 1), **then** the cursor is on (25, 20), at (0, -4) in the
+  area, the origin kept.
+- **Given** the Isles centred at (68, 44), **when** the pointer is past
+  their 15th cell, **then** the cursor stays.
+
+Tests: `tests/studio/world_map_look_test.gd::test_the_pointer_puts_the_cursor_on_the_cell_under_it_at_once_the_map_still`,
+`tests/studio/world_map_look_test.gd::test_on_a_small_map_the_pointer_reads_only_its_picture_s_cells`,
+`tests/studio/world_map_look_test.gd::test_a_click_is_confirm_on_the_cell_the_right_button_cancel`
+
 ### SSC-130 The cursor blinks every half second; the background drifts half a pixel a frame
 
 The cursor's second drawing from the 30th frame, its first again at the
@@ -2110,6 +2127,13 @@ Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_cursor_shows_its_pict
 
 Tests: `tests/studio/picture_puzzle_look_test.gd::test_a_piece_held_goes_over_the_others_with_the_cursor_its_picture_the_holding_one`,
 `tests/studio/picture_puzzle_look_test.gd::test_the_pictures_are_read_as_the_game_starts`
+
+### SSC-207 The puzzle's pointer lies over its pictures
+
+- **Given** Studio's puzzle, **when** the pointer moves over the cell
+  (3, 2), **then** the cursor's picture is there.
+
+Tests: `tests/studio/picture_puzzle_look_test.gd::test_the_pointer_over_the_pictures_puts_the_cursor_on_the_cell_under_it`
 
 ## The slot machine
 

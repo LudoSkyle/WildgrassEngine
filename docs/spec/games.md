@@ -118,6 +118,33 @@ Tests: `tests/games/picture_puzzle_screen_test.gd::test_the_last_piece_laid_wins
 
 Tests: `tests/games/picture_puzzle_screen_test.gd::test_cancel_gives_up_at_once`
 
+### GAM-032 The pointer puts the cursor on a cell the arrows reach, a click there is confirm
+
+Over a cell the cursor may go to (none of the bottom row's middle), the
+cursor goes there at once, with the step's sound (the carry's with a
+piece held), its blinking started over. A click there puts the cursor
+there, then takes or lays a piece as confirm does (GAM-005). While a step
+or a hand is under way, or once won, the pointer is not read. The right
+button is cancel; the wheel does nothing.
+
+- **Given** the cursor on (2, 2), **when** the pointer moves over (4, 1),
+  **then** the cursor is there, the step's sound played; over the bottom
+  row's (1, 5), or off the frame, it stays.
+- **Given** a piece on (0, 3), **when** it is clicked, **then** the cursor
+  goes there and the piece is taken 6 frames later; the pointer moved
+  meanwhile changes nothing.
+
+Tests: `tests/games/picture_puzzle_screen_test.gd::test_the_pointer_puts_the_cursor_on_a_cell_the_arrows_reach_with_a_step_s_sound`,
+`tests/games/picture_puzzle_screen_test.gd::test_a_click_takes_or_lays_on_its_cell_as_confirm_the_pointer_unread_while_busy`
+
+### GAM-033 A puzzle won and waiting for a key closes on a click anywhere
+
+- **Given** the last piece laid, **when** the screen is clicked before
+  the two seconds, **then** nothing; after them, a click off the frame
+  closes it.
+
+Tests: `tests/games/picture_puzzle_screen_test.gd::test_won_a_click_anywhere_closes_once_it_waits_for_a_key_the_pointer_unread`
+
 ### GAM-009 The picture is a texture, or a picture's file imported or not
 
 - **Given** a picture's path, **when** the puzzle opens, **then** it reads

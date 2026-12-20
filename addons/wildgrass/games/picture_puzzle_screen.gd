@@ -6,6 +6,11 @@
 ## puzzle is won: its jingle, two seconds, then confirm or cancel closes
 ## it. `won` says how it ended.
 ##
+## The pointer (feature 44) over a cell the arrows reach puts the cursor
+## there at once, with the step's sound; a click there takes or lays a
+## piece as confirm does; a click anywhere closes a puzzle won, waiting for
+## a key. The right button is cancel, the wheel nothing.
+##
 ## A game's scene extends it (`_show_*()`) and points
 ## `wildgrass/screens/picture_puzzle` to it. Opened with `picture`, a
 ## texture or a picture's path, and `random`, a `RandomNumberGenerator`
@@ -35,6 +40,10 @@ const BLINK_HIDE := 20
 const BLINK_PERIOD := 41
 ## Time sums meeting a wait's end within this are at it.
 const TIME_SLACK := 0.000001
+## Out of the frame: under the pointer, no cell.
+const NO_CELL := Vector2i(-1, -1)
+
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## Where the frame's top left cell stands, and a cell's size: the
 ## reference's.
@@ -78,6 +87,7 @@ func _on_open(args: Dictionary) -> void:
 	scatter(random if random != null else RandomNumberGenerator.new())
 	_show_pieces()
 	_show_cursor()
+	_Pointer.listen_at(_Pointer.cover(self), _point_at_place, _click_at_place)
 
 
 func _process(delta: float) -> void:
@@ -165,6 +175,61 @@ func _on_input(event: InputEvent) -> bool:
 	elif dialogue.is_action(event, "down"):
 		_step(Vector2i.DOWN)
 	return true
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+func _pointer_key(key: String) -> String:
+	return key if key == "cancel" else ""
+
+
+## The pointer over `cell`: the cursor there at once, with the step's
+## sound, if the arrows reach it and the screen takes keys.
+func point_at(cell: Vector2i) -> void:
+	if not _pointable(cell) or cell == cursor:
+		return
+	_sound(step_sound if held < 0 else carry_sound)
+	cursor = cell
+	if held < 0:
+		_blink = 0
+		cursor_shown = true
+	_show_cursor()
+
+
+## A click on `cell`: the cursor there, a piece taken or laid there; a
+## puzzle won closed, wherever the click.
+func click_on(cell: Vector2i) -> void:
+	if _waiting_key:
+		_waiting_key = false
+		close()
+	elif _pointable(cell):
+		point_at(cell)
+		_hand()
+
+
+## The cell at `at` on the screen; `NO_CELL` out of the frame.
+func cell_at(at: Vector2) -> Vector2i:
+	var cell := Vector2i(((at - frame_at) / cell_size).floor())
+	var inside := cell.x >= 0 and cell.y >= 0 and cell.x < FRAME and cell.y < FRAME
+	return cell if inside else NO_CELL
+
+
+## True if the pointer may put the cursor on `cell`: a cell the arrows
+## reach (none of the bottom row's middle), while a key is taken.
+func _pointable(cell: Vector2i) -> bool:
+	if cell == NO_CELL or _busy or won:
+		return false
+	return cell.y != FRAME - 1 or cell.x == 0 or cell.x == FRAME - 1
+
+
+func _point_at_place(at: Vector2) -> void:
+	point_at(cell_at(at))
+
+
+func _click_at_place(at: Vector2) -> void:
+	click_on(cell_at(at))
 
 
 ## No key goes again while held, as the reference's.

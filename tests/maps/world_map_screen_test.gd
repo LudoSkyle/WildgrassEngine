@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 
@@ -284,3 +285,93 @@ func test_the_entry_s_habitat_key_does_nothing_when_its_look_shows_no_habitat() 
 	entry.shows_habitat = false
 	_press("ui_accept")
 	assert_object(_world.screens.top()).is_same(entry)
+
+
+## The pointer onto `at` in the map's area.
+func _onto(screen: WgWorldMapScreen, at: Vector2) -> void:
+	Mouse.move_onto(screen.get_node("Area/Pointer") as Control, at)
+
+
+func test_the_pointer_puts_the_cursor_on_the_cell_under_it_naming_its_zone() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	var screen := _open({"mode": &"view"})
+	_world.screens.advance(1.0)
+	var part := screen.get_node("Area/Pointer") as Control
+	assert_that(part.get_rect()).is_equal(Rect2(Vector2.ZERO, Vector2(304, 184)))
+	# The map, 32 × 16, centred in the area: its corner at (136, 84).
+	_onto(screen, Vector2(136 + 24 + 7, 84 + 1))
+	assert_object(screen.cursor).is_equal(Vector2i(3, 0))
+	assert_str(_label(screen, "Place").text).is_equal("Route")
+	assert_object((screen.get_node("Area/Layers/Cursor") as Control).position).is_equal(
+		Vector2(24, 0)
+	)
+	_onto(screen, Vector2(136 + 31, 84 + 15))
+	assert_object(screen.cursor).is_equal(Vector2i(3, 1))
+	assert_str(_label(screen, "Place").text).is_equal("...")
+	# Off the map: the cursor stays.
+	for at: Vector2 in [Vector2(135, 90), Vector2(150, 83), Vector2(168, 90), Vector2(150, 100)]:
+		_onto(screen, at)
+		assert_object(screen.cursor).is_equal(Vector2i(3, 1))
+	# The right button is cancel, the wheel nothing.
+	assert_bool(_key(MOUSE_BUTTON_WHEEL_UP)).is_false()
+	assert_object(screen.cursor).is_equal(Vector2i(3, 1))
+	_key(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_on_a_map_larger_than_the_area_the_pointer_leaves_it_where_it_is() -> void:
+	var grid: Array = []
+	grid.resize(50 * 30)
+	grid.fill(&"")
+	grid[13 * 1 + 50] = &"town"
+	_world.zones.register_world_map(_world_map(&"big", 50, grid))
+	var screen := _open({"mode": &"view", "world_map": &"big"})
+	_world.screens.advance(1.0)
+	var layers := screen.get_node("Area/Layers") as Control
+	assert_object(layers.position).is_equal(Vector2.ZERO)
+	_onto(screen, Vector2(300, 100))
+	assert_object(screen.cursor).is_equal(Vector2i(37, 12))
+	assert_object(layers.position).is_equal(Vector2.ZERO)
+	# A key moves the map; the pointer reads it where it went.
+	_press("ui_right")
+	assert_object(layers.position).is_equal(Vector2(-96, -8))
+	_onto(screen, Vector2(10, 2))
+	assert_object(screen.cursor).is_equal(Vector2i(13, 1))
+	assert_str(_label(screen, "Place").text).is_equal("Town")
+	assert_object(layers.position).is_equal(Vector2(-96, -8))
+	# Zoomed out, the map at half size, centred: its corner at (52, 32).
+	_press("ui_focus_next")
+	assert_object(layers.position).is_equal(Vector2(52, 32))
+	_onto(screen, Vector2(52 + 9, 32 + 13))
+	assert_object(screen.cursor).is_equal(Vector2i(2, 3))
+	_onto(screen, Vector2(51, 40))
+	assert_object(screen.cursor).is_equal(Vector2i(2, 3))
+
+
+func test_a_click_on_a_cell_is_confirm_there_its_sound_as_the_key_s() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	var screen := _open({"mode": &"habitat", "species": &"rattata"})
+	_world.screens.advance(1.0)
+	var taken: Array[bool] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: taken.append(event.has_meta(&"quiet"))
+	)
+	var part := screen.get_node("Area/Pointer") as Control
+	# The south, 16 × 16, centred: its corner at (144, 84).
+	Mouse.press_on(part, Vector2(144 + 9, 84 + 9))
+	assert_object(screen.cursor).is_equal(Vector2i(1, 1))
+	assert_array(taken).is_equal([false])
+	assert_bool(screen.is_closed()).is_false()
+	# Off the map: nothing.
+	Mouse.press_on(part, Vector2(10, 10))
+	assert_array(taken).is_equal([false])
+	screen.close()
+	screen = _open({"mode": &"view"})
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Area/Pointer") as Control, Vector2(144 + 1, 84 + 1))
+	assert_array(taken).is_equal([false, true])
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

@@ -39,6 +39,18 @@ static func _button(button: MouseButton, down: bool) -> InputEventMouseButton:
 	return event
 
 
+## The pointer's `button` (the right one, the wheel) pressed as the engine
+## gives it: to `screens`' top screen as a key of `dialogue`'s
+## (`handle_pointer_key()`), before Godot's controls. True if taken.
+static func key(
+	screens: WgScreensService, dialogue: WgDialogueService, button: MouseButton
+) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return screens.handle_pointer_key(event, dialogue.config().actions)
+
+
 static func _push(control: Control, event: InputEventMouse, at: Vector2) -> void:
 	_send(control.get_viewport(), event, _point(control, at))
 
