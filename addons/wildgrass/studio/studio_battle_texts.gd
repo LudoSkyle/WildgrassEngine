@@ -119,6 +119,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.two_abilities": "100059:2062",
 	"wg.battle.mold_breaker": "100019:442",
 	"wg.battle.sweet_veil": "100019:1186",
+	"wg.battle.flower_veil": "100019:1180",
 	"wg.battle.hail.buffeted": "100019:399",
 	"wg.battle.electric_terrain.protected": "100019:1207",
 	"wg.battle.psychic_terrain.protected": "100059:1872",

@@ -1009,6 +1009,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.stats_not_lowered` | {pokemon}'s stats were not lowered! (Clear Body) | `100019:198` |
 | `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
 | `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |
+| `wg.battle.flower_veil` | {pokemon} surrounded itself with a veil of petals! (Flower Veil) | `100019:1180` |
 | `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
 | `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
 | `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |

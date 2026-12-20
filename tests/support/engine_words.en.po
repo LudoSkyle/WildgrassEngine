@@ -3558,6 +3558,15 @@ msgstr "The wild {pokemon} surrounded itself with a veil of sweetness!"
 msgid "wg.battle.sweet_veil.foe"
 msgstr "The opposing {pokemon} surrounded itself with a veil of sweetness!"
 
+msgid "wg.battle.flower_veil"
+msgstr "{pokemon} surrounded itself with a veil of petals!"
+
+msgid "wg.battle.flower_veil.wild"
+msgstr "The wild {pokemon} surrounded itself with a veil of petals!"
+
+msgid "wg.battle.flower_veil.foe"
+msgstr "The opposing {pokemon} surrounded itself with a veil of petals!"
+
 msgid "wg.battle.accuracy_not_lowered"
 msgstr "{pokemon}'s accuracy was not lowered!"
 
