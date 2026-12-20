@@ -1991,6 +1991,90 @@ Speed it can't lower and that can't be poisoned (`status_works()` of
 Tests: `tests/battle/user_boosts_test.gd::test_toxic_thread_fails_only_on_a_target_it_can_neither_slow_nor_poison`,
 `tests/battle/user_boosts_test.gd::test_status_works_tells_unsaid_whether_a_status_would_be_given`
 
+### MOV-308 Gravity holds every battler down for 5 turns
+
+Gravity puts its effect on the field for 5 turns, counted at the end of
+each, as the reference: "Gravity intensified!", then Magnet Rise and
+Telekinesis end on the battlers on the field, and one gone up by a move
+flagged `gravity` (Fly, Bounce) comes down, its turn to come lost:
+"{pokemon} couldn't stay airborne because of gravity!". While it is on,
+every battler is on the ground, a move but a one-hit KO hits 5/3 as
+often, and the moves flagged `gravity` are refused, chosen or used:
+"{pokemon} can't use {move} because of gravity!". As it ends, "Gravity
+returned to normal!". Used while it is on, "But it failed!".
+
+Why: Better than the reference: it brings a battler down with "{pokemon}
+kept going and crashed!" (High Jump Kick's words), a slip for the words
+the main games show.
+
+- **Given** Gravity on, **when** a Pokémon picks High Jump Kick, **then**
+  it is refused.
+
+Tests: `tests/battle/field_rooms_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/field_rooms_test.gd::test_gravity_grounds_and_ends_after_5_turns_with_its_words`,
+`tests/battle/field_rooms_test.gd::test_gravity_used_while_on_fails`,
+`tests/battle/field_rooms_test.gd::test_gravity_raises_accuracy_by_5_thirds`,
+`tests/battle/field_rooms_test.gd::test_gravity_refuses_the_flagged_moves_chosen_or_used`,
+`tests/battle/field_rooms_test.gd::test_gravity_ends_magnet_rise_and_brings_down_a_flying_battler`,
+`tests/battle/field_rooms_test.gd::test_gravity_brings_down_only_one_out_of_reach_by_a_flagged_move`,
+`tests/battle/field_rooms_test.gd::test_gravity_leaves_one_gone_by_an_unflagged_move`,
+`tests/battle/field_rooms_test.gd::test_a_field_effect_ended_is_not_on_the_field`
+
+### MOV-309 Trick Room lets the slower move first for 5 turns
+
+Trick Room puts its effect on the field for 5 turns, "{pokemon} twisted
+the dimensions!", as the reference: among moves of the same priority,
+the slower goes first, a tie still drawn; switches, items and running
+keep their order. As it ends, or once used again, "The twisted
+dimensions returned to normal!", and nothing else said.
+
+Why: Better than the reference: used again, it ends at once with its
+words, as Magic Room; the reference ends it unsaid and says so at the
+end of the turn.
+
+- **Given** Trick Room on, **when** a fast and a slow Pokémon use a move,
+  **then** the slow one moves first.
+
+Tests: `tests/battle/field_rooms_test.gd::test_trick_room_lets_the_slower_move_first_for_5_turns`,
+`tests/battle/field_rooms_test.gd::test_trick_room_used_again_ends_with_its_words_only`,
+`tests/battle/field_rooms_test.gd::test_trick_room_keeps_the_speed_order_off_moves`
+
+### MOV-310 Wonder Room swaps the Defense and Sp. Def of those on the field
+
+Wonder Room puts its effect on the field for 5 turns, as the reference:
+"It created a bizarre area in which Defense and Sp. Def stats are
+swapped!", and the Defense and Sp. Def of its user and of its targets,
+but one out of reach, swap (`set_basis()`); one coming in
+later keeps its own. As it ends, or once used again, "Wonder Room wore
+off, and Defense and Sp. Def stats returned to normal!", and those it
+swapped swap back; one that left in between, its stats back as it left,
+is left out (not one Mega Evolving).
+
+Why: Better than the reference: used again, it ends at once with its
+words, as Magic Room (the reference: unsaid, then said at the end of the
+turn); and the reference swaps back whoever it swapped and is on the
+field, so one that left and came back would be swapped anew.
+
+- **Given** Wonder Room on, **when** a Pokémon is hit by a physical move,
+  **then** its Sp. Def counts as its Defense.
+
+Tests: `tests/battle/field_rooms_test.gd::test_wonder_room_swaps_the_defences_of_those_on_the_field`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_used_again_swaps_back_with_its_words_only`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_leaves_one_out_of_reach`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_swaps_no_newcomer_nor_one_back_again`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_keeps_one_mega_evolving`
+
+### MOV-311 Ion Deluge turns Normal moves Electric for the turn
+
+Ion Deluge puts Ion Deluge on the field for the rest of the turn, "A
+deluge of ions showers the battlefield!", as Plasma Fists: a Normal move
+turns Electric. Used while it is on, "But it failed!", as the reference.
+
+- **Given** Ion Deluge used, **when** a Pokémon uses Tackle the same
+  turn, **then** it is an Electric move.
+
+Tests: `tests/battle/field_rooms_test.gd::test_ion_deluge_turns_normal_moves_electric_this_turn_and_fails_while_on`
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.
