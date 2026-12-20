@@ -3,6 +3,8 @@
 ## and acts. Snore and Sleep Talk still work.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
+
 ## The turns its holder has slept so far, one more at each try to act that
 ## it sleeps through, as the reference's (the AI reads it: `ai_weighing.gd`).
 var slept := 0
@@ -23,7 +25,7 @@ func on_move_prevention_user(
 	user.status_count -= 1
 	if user.status_count > 0:
 		slept += 1
-		battle.animate(user, &"statuses", &"sleep")
+		_BattleAnimate.play(battle, user, &"statuses", &"sleep")
 		battle.say("wg.battle.fast_asleep", {"pokemon": user.name()}, user)
 		return &"" if move.id in WgBattle.SLEEPING_MOVES else PREVENT
 	battle.say("wg.battle.woke_up", {"pokemon": user.name()}, user)

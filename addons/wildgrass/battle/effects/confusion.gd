@@ -6,6 +6,7 @@
 ## frozen.
 extends WgBattleEffect
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _chance := 33
@@ -38,7 +39,7 @@ func on_move_prevention_user(
 		battle.say("wg.battle.snapped_out", {"pokemon": user.name()}, user)
 		kill()
 		return &""
-	battle.animate(user, &"statuses", &"confusion")
+	_BattleAnimate.play(battle, user, &"statuses", &"confusion")
 	battle.say("wg.battle.is_confused", {"pokemon": user.name()}, user)
 	if not _BattleFormulas.chance(battle, _chance):
 		return &""

@@ -15,6 +15,7 @@
 ## neither, as the reference's.
 extends WgMoveProcedure
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _Uproar := preload("res://addons/wildgrass/battle/procedures/uproar.gd")
 
@@ -65,7 +66,7 @@ func deal_effect(
 	var event := WgBattleEvent.of(&"status", user)
 	event.what = &"sleep"
 	battle.events.append(event)
-	battle.animate(user, &"statuses", &"sleep")
+	_BattleAnimate.play(battle, user, &"statuses", &"sleep")
 	battle.say("wg.battle.status.sleep", {"pokemon": user.name()}, user)
 	_BattleHealth.heal(battle, user, user.max_hp, "wg.battle.rest.healthy", false)
 	var berry := _BattleField.item_of(battle, user)

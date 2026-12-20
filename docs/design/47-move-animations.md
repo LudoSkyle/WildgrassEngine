@@ -211,7 +211,7 @@ the wiki page "Animate moves in battle" shows it:
 
 - the `battle_animations` config's `statuses`, `stats`, `weathers`,
   `terrains` and `effects`, a file by id, `<id>_back` for the player's
-  side; `WgBattle.animate()` writes the `animation` event with its
+  side; `battle_animate.gd` writes the `animation` event with its
   `table`, where the reference plays it (statuses given and each turn,
   each stat changed once, weathers at start and each turn's end, terrains
   at start, flinch, the strong winds on the first fighting);

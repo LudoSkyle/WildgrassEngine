@@ -3,6 +3,7 @@
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _PoisonHeal := preload("res://addons/wildgrass/battle/abilities/poison_heal.gd")
 
 var _fraction := 8
@@ -22,5 +23,5 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if _PoisonHeal.soothes(battle, holder):
 		return
 	battle.say("wg.battle.hurt_by_poison", {"pokemon": holder.name()}, holder)
-	battle.animate(holder, &"statuses", &"poison")
+	_BattleAnimate.play(battle, holder, &"statuses", &"poison")
 	battle.hurt(holder, _part(_fraction))

@@ -22,6 +22,7 @@
 ## (`COUNTS_AS`), as the reference's.
 extends WgBattleEffect
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 ## Each weather's damage factor by the move's type.
@@ -129,7 +130,7 @@ static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> boo
 		battle.weather.kill()
 	battle.weather = new(weather, turns_on)
 	battle.weather.current_battle = battle
-	battle.animate(null, &"weathers", weather)
+	_BattleAnimate.play(battle, null, &"weathers", weather)
 	battle.say(STARTED[weather])
 	_BattleField.tell_weather(battle)
 	return true
@@ -238,9 +239,11 @@ func on_end_turn_event(battle: WgBattle) -> void:
 		# The winds go on blowing: the reference's own animation, on the
 		# first Pokémon fighting.
 		var fighting := battle.fighting()
-		battle.animate(fighting[0] if not fighting.is_empty() else null, &"effects", name)
+		_BattleAnimate.play(
+			battle, fighting[0] if not fighting.is_empty() else null, &"effects", name
+		)
 	else:
-		battle.animate(null, &"weathers", name)
+		_BattleAnimate.play(battle, null, &"weathers", name)
 	if felt and RAGING.has(name):
 		battle.say(RAGING[name])
 		_hurt_all(battle)

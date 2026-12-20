@@ -2,6 +2,7 @@
 ## Feet; 1 in 4 cannot act (`paralysis_chance`).
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
+const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _speed := 0.25
@@ -22,7 +23,7 @@ func on_move_prevention_user(
 ) -> StringName:
 	if user != holder or not _BattleFormulas.chance(battle, _chance):
 		return &""
-	battle.animate(user, &"statuses", &"paralysis")
+	_BattleAnimate.play(battle, user, &"statuses", &"paralysis")
 	battle.say("wg.battle.fully_paralyzed", {"pokemon": user.name()}, user)
 	return PREVENT
 

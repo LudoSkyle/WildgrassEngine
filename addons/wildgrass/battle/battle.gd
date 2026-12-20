@@ -543,18 +543,6 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 
 ## A message, its key the player's, a wild one's or a trainer's when it is
 ## about `about`.
-## An `animation` event of `table`'s row `what` (feature 47) on `battler`, null: the screen;
-## none out of reach, nor a status's behind a doll, as the reference's.
-func animate(battler: WgBattler, table: StringName, what: StringName) -> void:
-	var doll := table == &"statuses" and battler != null and battler.effect(&"substitute") != null
-	if doll or battler != null and battler.hidden:
-		return
-	var event := WgBattleEvent.of(&"animation", battler)
-	event.what = what
-	event.values = {"table": table}
-	events.append(event)
-
-
 func say(base_key: String, values := {}, about: WgBattler = null) -> void:
 	events.append(
 		WgBattleEvent.message(about.key(base_key) if about != null else base_key, values, about)
