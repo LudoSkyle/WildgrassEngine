@@ -360,6 +360,7 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.party.in_battle` | {pokemon} is already in battle! | `100020:32` |
 | `wg.party.no_energy` | {pokemon} has no energy left to battle! | `100020:33` |
 | `wg.party.egg_cannot_battle` | An Egg can't battle! | `100020:34` |
+| `wg.party.trapped` | {pokemon} can't be switched out! | `100020:36` |
 | `wg.party.move` | Move | `100023:8` |
 | `wg.party.give` | Give | `100023:146` |
 | `wg.party.take` | Take | `100023:147` |

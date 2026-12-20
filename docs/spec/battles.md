@@ -1477,6 +1477,41 @@ the move it chose last, the first at its first choice.
 
 Tests: `tests/battle/double_screen_test.gd::test_each_pokemon_s_moves_show_the_cursor_on_the_move_it_chose_last`
 
+### BTL-230 The Pokémon choosing bounces, its bar the other way, while its menu, its moves or its target show
+
+As the reference's, in both looks (`battle_screen_bounce.gd`): its
+picture stands 0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0 pixels down, a step
+each tenth of a second, round and round on the screen's clock; its bar
+as far up. It goes on from the menu through the moves, starts again from
+its first step for a target asked and on the menu again; leaving for the
+bag, the party screen, a run or once its move is chosen, both are back
+at their place; a picture something else moves meanwhile (the screen
+playing) is let go, left where it is put. Studio's bar bounces only once in: its slide moves it
+alone, as the reference's, whose bar's own move comes after.
+
+- **Given** the menu, **when** 0.05 s then 0.1 s a tick go by, **then**
+  the picture stands 0, 1, … 5, 5, … 1, 0, then 0 again, down, the bar
+  as far up.
+- **Given** FIGHT, **then** it goes on through the moves; Cancel: both at
+  their place, then from the first step again.
+- **Given** POKÉMON, **then** both at their place while the party screen
+  shows.
+- **Given** the picture moved to (10, 10) on the menu, **then** it stays
+  there, bouncing or stopped.
+- **Given** a double, **when** Plainmon's Pound asks its target, **then**
+  it bounces from its first step again; Cancel, the moves again from the
+  first step; the target chosen, it is at its place as Aquamon chooses.
+- **Given** Studio's look, **when** 0.55 s went by on the menu, **then**
+  the picture is 5 pixels below its place, its bar 5 above; its bar shown
+  again with Y, its slide moves it alone until it is in.
+
+Tests: `tests/battle/choosing_screen_test.gd::test_the_step_is_one_a_tenth_of_a_second_the_last_held_round_and_round`,
+`tests/battle/choosing_screen_test.gd::test_the_pokemon_choosing_bounces_down_its_bar_up_through_its_menu_and_moves`,
+`tests/battle/choosing_screen_test.gd::test_in_a_double_it_starts_again_for_the_target_and_stops_once_it_is_chosen`,
+`tests/battle/choosing_screen_test.gd::test_a_picture_something_else_moves_is_let_go_left_where_it_is_put`,
+`tests/battle/choosing_screen_test.gd::test_studio_s_picture_bounces_down_its_bar_up`,
+`tests/studio/battle_motion_look_test.gd::test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is`
+
 ### BTL-083 A move that may hit more than one asks its target in the box; those out of its reach are dimmed
 
 The foes on top, the player's side below, each as it stands; the cursor

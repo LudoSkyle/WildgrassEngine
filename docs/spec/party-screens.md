@@ -617,6 +617,20 @@ Tests: `tests/party/party_screen_test.gd::test_the_battle_mode_sends_one_refusin
 
 Why: the reference still shows its cancel key there, which only buzzes.
 
+### PTY-075 While the one switching out is held in, each Pokémon sent is refused first for it, the screen staying
+
+The battle gives the party index of its Pokémon held in (Wrap, Mean Look;
+`trapped`), on a switch the player asks, not on a replacement. Before an
+egg, a fainted one or the one out, Switch says it.
+
+- **Given** Plainmon held in by Mean Look, **when** the player asks to
+  switch, **then** Switch on Plainmon, then on Aquamon, says "Plainmon
+  can't be switched out!" each time, the party screen staying; Cancel goes
+  back to the menu, Plainmon still out, "Plainmon can't escape!" never
+  said.
+
+Tests: `tests/battle/choosing_screen_test.gd::test_a_switch_while_held_in_is_refused_on_the_party_screen_which_stays`
+
 ### PTY-034 An item in a battle: places noted, a refusal said, the move chosen among the battle's moves
 
 Nothing is used on the screen: the battle uses it.

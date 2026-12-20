@@ -1458,6 +1458,9 @@ msgstr "{pokemon} has no energy left to battle!"
 msgid "wg.party.egg_cannot_battle"
 msgstr "An Egg can't battle!"
 
+msgid "wg.party.trapped"
+msgstr "{pokemon} can't be switched out!"
+
 msgid "wg.pc.selected"
 msgstr "What to do with {pokemon}?"
 

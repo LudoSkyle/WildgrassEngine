@@ -2,12 +2,14 @@ extends GdUnitTestSuite
 
 # Studio's battle background (feature 33, step 9), picked as the
 # reference's: the event's, then the system tag's under the player, each
-# first in its moment's and its foe trainers' forms; the first the game has.
+# first in its moment's and its foe trainers' forms; the first the game has,
+# its GIF played if it has one.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
 const Background := preload("res://addons/wildgrass/studio/look/studio_battle_background.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const Writer := preload("res://tests/support/gif_writer.gd")
 
 var _world: World
 ## The trainers' pictures, one each: a path is a picture's only.
@@ -30,6 +32,28 @@ func _backs(names: Array) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for name: String in names:
 		Image.create(32, 24, false, Image.FORMAT_RGBA8).save_png(folder + name + ".png")
+
+
+## The game's battle background `name` as a GIF: a red frame shown 0.1 s,
+## a green one 0.2 s.
+func _gif(name: String) -> void:
+	var folder := _world.sandbox.root + "graphics/battlebacks/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	var whole := Rect2i(0, 0, 4, 2)
+	var bytes := (
+		Writer
+		. gif(
+			Vector2i(4, 2),
+			[Color.RED, Color(0, 1, 0)],
+			[
+				{"rect": whole, "indices": PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]), "delay": 10},
+				{"rect": whole, "indices": PackedByteArray([1, 1, 1, 1, 1, 1, 1, 1]), "delay": 20},
+			]
+		)
+	)
+	var file := FileAccess.open(folder + name + ".gif", FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
 
 
 ## The player on a map outside or not, on a cell of system tag `tag`.
@@ -216,15 +240,61 @@ func test_none_the_game_has_the_background_given_stays_none_the_engine_s() -> vo
 	assert_object(_shown()).is_null()
 
 
+func test_a_gif_plays_in_the_picture_s_place_each_frame_its_time_round_and_round() -> void:
+	_backs(["back_grass"])
+	_gif("back_grass")
+	_stand("", true)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+	var battle := _world.battle(_world.party.all(), [_world.make(&"flamon", [&"tackle"], 5)])
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgStudioBattleScreen
+	var shown := (screen.get_node(screen.background) as TextureRect).texture
+	assert_object(shown).is_instanceof(Background.Played)
+	var played := shown as Background.Played
+	assert_object(played.canvas.get_pixel(3, 1)).is_equal(Color.RED)
+	var seen: Array[int] = [played.frame]
+	# 0.1 s each tick: red for one, green for two, then red again.
+	for _tick in 4:
+		screen.advance(0.1)
+		seen.append(played.frame)
+	assert_array(seen).is_equal([0, 1, 1, 0, 1])
+	# One frame a tick at most, the time left kept.
+	screen.advance(1.0)
+	assert_int(played.frame).is_equal(0)
+	screen.advance(0.0)
+	assert_int(played.frame).is_equal(1)
+	# The frame shown is on the picture: green.
+	assert_object(played.canvas.get_pixel(3, 1)).is_equal(Color(0, 1, 0))
+
+
+func test_a_gif_alone_names_a_background_the_one_before_first() -> void:
+	_backs(["back_grass"])
+	_gif("back_forest")
+	_stand("", true)
+	var shown := _shown(_chosen("back_forest"))
+	assert_object(shown).is_instanceof(Background.Played)
+	assert_int((shown as Background.Played).frame).is_equal(0)
+	_world.root.free()
+	_world.cleanup()
+	before_test()
+	# The event's picture before the tag's GIF.
+	_backs(["back_forest"])
+	_gif("back_grass")
+	_stand("", true)
+	assert_object(_shown(_chosen("back_forest"))).is_same(_back("back_forest"))
+
+
 func test_the_look_s_import_copies_every_battle_background_its_forms_too() -> void:
 	_backs(["back_grass", "back_forest_night"])
+	_gif("back_cave")
 	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
 	importer.config_folder = _world.sandbox.root + "config"
 	importer.interface_folder = _world.sandbox.root + "game/interface/"
 	importer.write_look()
 	(
 		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/battlebacks/")))
-		. contains_exactly_in_any_order(["back_grass.png", "back_forest_night.png"])
+		. contains_exactly_in_any_order(
+			["back_grass.png", "back_forest_night.png", "back_cave.gif"]
+		)
 	)
 
 
