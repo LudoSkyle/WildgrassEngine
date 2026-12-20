@@ -268,14 +268,19 @@ placed as the reference's and already drawn in both looks:
   their right column, go to the next one in the row (round); the pointer
   clicks a name (BTL-146's rule). A move chosen from another's moves is a
   rotation with that move. Cancel goes back to the menu, the front's moves
-  next time. With no PP left anywhere, Struggle shows over that one's moves
-  and the others may still be chosen [B].
+  next time. With no PP left to one, its moves still show and any of them
+  confirmed uses Struggle; the others may still be chosen [B].
 - **The two looks**: the engine's draws the names as its target labels do;
   Studio's uses the triple's target bars (`battle/target_bar_*_3v3`), the
   shown one lit, the others as a target out of reach. No new picture in
   either.
-- Mega Evolution, the description key (X) and the bars key (Y) work as in
-  a single battle; the Mega key asks for the Pokémon whose moves are shown.
+- The description key (X) works on the moves shown; the box goes between
+  messages as a triple's, the player's bars under it, so the bars key (Y)
+  works as a triple's. The Mega button shows only over the front's moves:
+  the logic leaves out a Mega Evolution asked with a rotation.
+- On the screen the front keeps its side's first slot (the code's
+  fallbacks read it), drawn at the triple's middle place; the two at the
+  back take the second and third slots, drawn at the ends.
 - **How a rotation is chosen is one helper** (Q2), the only code that knows
   it: `battle_screen_rotation_choice.gd`, which the moves box and the menu
   ask. Today it puts the names above the moves (A). The owner may try the

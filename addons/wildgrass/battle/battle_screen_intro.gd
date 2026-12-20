@@ -9,6 +9,8 @@ extends RefCounted
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
+const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
+const _ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
 
 ## The screen from black: in 15 frames, a trainer's on the VS in 8.
 const FADE_WILD := 15.0 / 60.0
@@ -75,7 +77,7 @@ static func setup(screen: WgBattleScreen) -> void:
 	_stand(
 		screen.get_node_or_null(screen.player_sprite) as Sprite2D,
 		shown.player_picture,
-		(PLAYER_AT_DOUBLE if screen.battle.places() > 1 else PLAYER_AT) + shift
+		(PLAYER_AT_DOUBLE if _ScreenPlaces.drawn(screen) > 1 else PLAYER_AT) + shift
 	)
 	var paths: Array[NodePath] = [screen.ally_sprite, screen.second_ally_sprite]
 	for index in paths.size():
@@ -253,7 +255,8 @@ static func _leave(screen: WgBattleScreen) -> void:
 ## A Pokémon sent out: a wild foe as the battle starts slides in, black
 ## (the player's picture from the other side), then shows; a foe's without
 ## a ball glides in; else out of its ball, the player's thrown from the
-## hand, a foe's at its place; its cry, its bar.
+## hand, a foe's at its place; its cry, its bar. A rotation battle's front
+## as it starts: the two at its back stand beside it (feature 46).
 static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var battler := event.battler
 	var slot := screen._slot_out(event)
@@ -281,6 +284,7 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		await _out_of_ball(screen, event, sprite, anchor)
 	screen._cry(battler)
 	_show_bar(screen, slot, battler, hp)
+	_ScreenRotation.stand_back(screen, battler.side)
 	if not sliding:
 		await screen._wait(STILL)
 

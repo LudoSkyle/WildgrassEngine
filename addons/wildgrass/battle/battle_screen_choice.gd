@@ -13,6 +13,9 @@ const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen
 const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
+const _ScreenRotationChoice := preload(
+	"res://addons/wildgrass/battle/battle_screen_rotation_choice.gd"
+)
 
 ## A triple's targets in the engine's look: three columns, each this far
 ## from the one before, its label this wide.
@@ -81,6 +84,7 @@ static func _fight(screen: WgBattleScreen, own: WgBattler, bounce: _ScreenBounce
 			continue
 		var choice := WgBattleChoice.use(move, target[0], target[1])
 		choice.mega = screen.mega_asked
+		choice.rotate = _ScreenRotationChoice.way(screen)
 		await screen._play(screen.battle.choose(choice))
 
 
@@ -104,9 +108,10 @@ static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
 
 ## The moves, the cursor on the one this Pokémon chose last (the first at
 ## its first choice); the one chosen, -1 if cancelled. With no PP left at
-## all, the logic struggles: none is asked.
+## all, the logic struggles: none is asked, but in a rotation battle
+## (`battle_screen_rotation_choice.gd`), where another's may be.
 static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
-	if screen.battle.usable_moves(own).is_empty():
+	if screen.battle.usable_moves(own).is_empty() and not screen.battle.setup.rotation:
 		return 0
 	screen._move_at = clampi(screen._moves_chosen.get(own, 0), 0, own.moves.size() - 1)
 	for at in 4:
@@ -127,11 +132,13 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._show_box(true)
 	screen._show_move(own)
 	_ScreenMega.reset(screen, own)
+	_ScreenRotationChoice.open(screen, own)
 	screen.phase = &"moves"
 	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
-	if chosen >= 0:
+	if chosen >= 0 and screen._choosing == own:
 		screen._moves_chosen[own] = chosen
+	_ScreenRotationChoice.close(screen, own)
 	await screen._way_out(screen.moves_panel)
 	screen._node(screen.moves_panel).visible = false
 	return chosen
@@ -272,6 +279,8 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 			elif cancel:
 				screen._sound(&"cancel")
 				screen.picked.emit(-1)
+			elif screen.phase == &"moves" and _ScreenRotationChoice.input(screen, event):
+				pass
 			elif _moved(screen, event, &"moves"):
 				screen._show_move(own)
 		&"targets":

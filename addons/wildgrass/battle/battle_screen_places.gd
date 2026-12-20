@@ -2,8 +2,15 @@
 ## (`WgBattle.places()`), each slot `side + 2 × position`; where each
 ## place's Pokémon, bar and banner go, a double's and a triple's as the
 ## reference's; the targets' grid, the foes on its top row, the player's
-## side on its bottom one, each as they stand. Each takes the screen.
+## side on its bottom one, each as they stand. A rotation battle's
+## (feature 46) three a side are drawn at the triple's places: its front's
+## slot `side` at the middle, its left (slot `side + 2`) and right (`side +
+## 4`) at the ends, as its trainer sees them. Each takes the screen.
 extends RefCounted
+
+## A rotation battle's front, left and right: the triple's position each is
+## drawn at, the player's side's then the foe's.
+const RING: Array[Array] = [[1, 0, 2], [1, 2, 0]]
 
 
 ## The slot of `side`'s place `position`, kept to the battle's places.
@@ -25,6 +32,11 @@ static func bar(screen: WgBattleScreen, slot_at: int) -> Variant:
 ## Where the banners of `slot` go; null: the scene's.
 static func banner(screen: WgBattleScreen, slot_at: int) -> Variant:
 	return _at(screen, slot_at, screen.double_banners, screen.triple_banners)
+
+
+## The places drawn a side: a rotation battle's three, else the battle's.
+static func drawn(screen: WgBattleScreen) -> int:
+	return 3 if screen.battle.setup.rotation else screen.battle.places()
 
 
 ## The targets' grid: each row as long as the places, two at least.
@@ -76,14 +88,16 @@ static func grid_step(screen: WgBattleScreen, at: int, event: InputEvent) -> int
 	return posmod(at + size, size * 2) if upright else -1
 
 
-## A double's or a triple's place of `slot` in `doubles` or `triples`; null
-## one against one, or past them.
+## A double's or a triple's place of `slot` in `doubles` or `triples` (a
+## rotation battle's, `RING`); null one against one, or past them.
 static func _at(
 	screen: WgBattleScreen, slot_at: int, doubles: Array[Vector2], triples: Array[Vector2]
 ) -> Variant:
 	if screen.battle == null:
 		return null
-	var placed := triples if screen.battle.places() == 3 else doubles
-	if screen.battle.places() < 2 or slot_at >= placed.size():
+	var placed := triples if drawn(screen) == 3 else doubles
+	if drawn(screen) < 2 or slot_at >= placed.size():
 		return null
+	if screen.battle.setup.rotation:
+		return placed[slot_at % 2 + 2 * int(RING[slot_at % 2][slot_at / 2])]
 	return placed[slot_at]

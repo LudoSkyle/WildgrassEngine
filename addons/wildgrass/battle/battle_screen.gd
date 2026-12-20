@@ -47,6 +47,7 @@ const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_poi
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 const _ScreenAnimation := preload("res://addons/wildgrass/battle/battle_screen_animation.gd")
 const _ScreenHits := preload("res://addons/wildgrass/battle/battle_screen_hits.gd")
+const _ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -141,6 +142,12 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 ## The `Label` asking the chosen Pokémon to Mega Evolve (step 11): shown
 ## when it may, lit once asked (the `battle` config's `mega_action`).
 @export var mega_button: NodePath = ^"Box/Moves/Mega"
+## A rotation battle's names above the moves (feature 46): its row, then
+## the left one's, the front's and the right one's labels.
+@export var rotation_row: NodePath = ^"Box/Moves/Ring"
+@export var rotation_labels: Array[NodePath] = [
+	^"Box/Moves/Ring/Left", ^"Box/Moves/Ring/Front", ^"Box/Moves/Ring/Right"
+]
 ## A double's targets (step 8), their four `Label`s (the foes on top, the
 ## player's side below), then a triple's third places' two; their cursor.
 @export var targets_panel: NodePath = ^"Box/Targets"
@@ -253,6 +260,8 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 ]
 ## A target the move cannot reach, dimmed.
 @export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
+## A rotation battle's two at the back (feature 46): their pictures and bars.
+@export var rotation_back_tint := Color(0.6, 0.6, 0.6)
 ## The sky and the ground drawn when no background is given, and the
 ## ground's two platforms.
 @export var sky := Color(0.62, 0.82, 0.95)
@@ -323,6 +332,8 @@ var _move_at := 0
 ## The move each of the player's Pokémon chose last, its cursor's place
 ## when its moves show again, as the reference's.
 var _moves_chosen: Dictionary[WgBattler, int] = {}
+## In a rotation battle, the ring's place whose moves show: 0 the front.
+var _ring_at := 0
 var _target_at := 0
 var _confirmed := false
 ## The pauses of the message written, `[letter, seconds]`, the next first.
@@ -532,6 +543,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenPictures.reach(self, event)
 			&"swap":
 				await _ScreenSwap.play(self, event)
+			&"rotate":
+				await _ScreenRotation.play(self, event)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
 				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
@@ -587,9 +600,9 @@ func say(text: String, held := false) -> void:
 
 
 ## True if the box goes between messages, the player's bars under it seen:
-## a double's (step 8), a triple's.
+## a double's (step 8), a triple's, a rotation battle's.
 func _box_goes() -> bool:
-	return battle != null and battle.places() > 1
+	return battle != null and _ScreenPlaces.drawn(self) > 1
 
 
 ## `battler` changed its form (Schooling): its picture, shown at once if
