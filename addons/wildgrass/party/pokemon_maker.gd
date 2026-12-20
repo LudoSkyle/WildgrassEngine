@@ -21,6 +21,54 @@ const SHINY_CHARM_TRIES := 2
 ## The draw from 0 to 99 below which the ability is the first, the second;
 ## else the third.
 const ABILITY_CHANCES: Array[int] = [49, 98, 100]
+## The items giving each form, at the form's place, as the reference's
+## (empty: no item gives it), read by `item_form()`.
+const ITEM_FORMS: Dictionary[StringName, Array] = {
+	&"genesect": [&"", &"burn_drive", &"chill_drive", &"douse_drive", &"shock_drive"],
+	&"arceus":
+	[
+		&"",
+		&"flame_plate",
+		&"splash_plate",
+		&"zap_plate",
+		&"meadow_plate",
+		&"icicle_plate",
+		&"fist_plate",
+		&"toxic_plate",
+		&"earth_plate",
+		&"sky_plate",
+		&"mind_plate",
+		&"insect_plate",
+		&"stone_plate",
+		&"spooky_plate",
+		&"draco_plate",
+		&"iron_plate",
+		&"dread_plate",
+		&"pixie_plate",
+	],
+	&"silvally":
+	[
+		&"",
+		&"fighting_memory",
+		&"flying_memory",
+		&"poison_memory",
+		&"ground_memory",
+		&"rock_memory",
+		&"bug_memory",
+		&"ghost_memory",
+		&"steel_memory",
+		&"",
+		&"fire_memory",
+		&"water_memory",
+		&"grass_memory",
+		&"electric_memory",
+		&"psychic_memory",
+		&"ice_memory",
+		&"dragon_memory",
+		&"dark_memory",
+		&"fairy_memory",
+	],
+}
 ## Species whose form, when none is given, is drawn from the Pokémon:
 ## `{species: Callable(pokemon) -> form}`. Unown's follows its code,
 ## Meowstic's its gender.
@@ -35,6 +83,19 @@ var form_rules: Dictionary[StringName, Callable] = {
 ## while it knows Secret Sword.
 var move_form_rules: Dictionary[StringName, Callable] = {
 	&"keldeo": func(pokemon: WgPokemon) -> int: return 1 if pokemon.knows(&"secret_sword") else 0,
+}
+## Species whose form follows their held item, worked out again whenever
+## it is given or taken, as it is made too (`follow_item()` of
+## `WgPokemon`), as the reference's: `{species: Callable(pokemon) -> form}`.
+## Giratina is form 1 (Origin) holding Griseous Orb; Genesect, Arceus and
+## Silvally take the form of their drive, plate or memory, its place in
+## `ITEM_FORMS`; anything else, form 0.
+var item_form_rules: Dictionary[StringName, Callable] = {
+	&"giratina":
+	func(pokemon: WgPokemon) -> int: return 1 if pokemon.held_item == &"griseous_orb" else 0,
+	&"genesect": func(pokemon: WgPokemon) -> int: return item_form(&"genesect", pokemon),
+	&"arceus": func(pokemon: WgPokemon) -> int: return item_form(&"arceus", pokemon),
+	&"silvally": func(pokemon: WgPokemon) -> int: return item_form(&"silvally", pokemon),
 }
 
 ## The forms a fusion gives, as the reference's (`fuse()` of
@@ -74,6 +135,13 @@ var _bag: _Bag
 var _trainer: _Trainer
 var _zones: _Zones
 var _warned: Dictionary[String, bool] = {}
+
+
+## The form `pokemon`'s held item gives its species (`species` of
+## `ITEM_FORMS`): the item's place there; 0 for any other item or none.
+static func item_form(species: StringName, pokemon: WgPokemon) -> int:
+	var items: Array = ITEM_FORMS.get(species, [])
+	return maxi(items.find(pokemon.held_item), 0)
 
 
 func _init(
@@ -182,6 +250,7 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	pokemon.pokerus = int(options.get("pokerus", 0))
 	# 9. Its form, if its moves give it.
 	pokemon.follow_moves()
+	pokemon.follow_item()
 	return pokemon
 
 

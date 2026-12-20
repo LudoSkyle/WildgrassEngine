@@ -60,8 +60,11 @@ const MOST_FRIENDSHIP := 255
 ## Which of its species' abilities: 0, 1, or 2 (hidden); -1: given.
 @export var ability_index := -1
 @export var gender := Gender.NONE
-## Empty: none.
-@export var held_item: StringName = &""
+## Empty: none. Given or taken, the form follows it (`follow_item()`).
+@export var held_item: StringName = &"":
+	set(value):
+		held_item = value
+		follow_item()
 ## Up to `MOVES`.
 @export var moves: Array[WgMoveSlot] = []
 ## Every move it has known.
@@ -331,6 +334,23 @@ func follow_moves() -> void:
 	if found == null:
 		return
 	var ruled := int(maker.move_form_rules[species].call(self))
+	form = ruled if found.find_form(ruled) != null else 0
+	_follow_form()
+
+
+## Takes the form its held item gives if its species' form follows it
+## (`item_form_rules` of `WgPokemonService`: Giratina, Genesect, Arceus,
+## Silvally), as the reference works it out whenever an item is given or
+## taken; form 0 if its species has not that form. Its ability follows (by
+## its place), its stats follow the form, its HP stays as it is, as the
+## main games'. Unbound (a save being read), nothing.
+func follow_item() -> void:
+	if maker == null or not maker.item_form_rules.has(species):
+		return
+	var found := species_data()
+	if found == null:
+		return
+	var ruled := int(maker.item_form_rules[species].call(self))
 	form = ruled if found.find_form(ruled) != null else 0
 	_follow_form()
 
