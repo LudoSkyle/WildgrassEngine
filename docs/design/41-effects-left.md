@@ -935,6 +935,15 @@ Visible choices:
 - Soul-Heart counts any Pokémon fainting in the main games; the reference
   counts its own side's only.
 
+Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams,
+Aftermath, Innards Out, Beast Boost and Soul-Heart are built (ABL-153 to
+ABL-161), as the reference's. Limber and Magma Armor are Immunity's rows;
+Poison Heal is asked by the poison's effects (`soothes()`); Beast Boost
+reads `basis()` and, with Soul-Heart, tests its stage silently
+(`stage_changes()`). Innards Out keeps the HP after the last blow its
+holder stood, else as it came in. Magic Guard doesn't keep Aftermath,
+Innards Out nor Bad Dreams off; Soul-Heart counts its own side's faints.
+
 ### Batch 40: Berserk, Justified, Color Change, Stench, Mummy, Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
 
 Answers to a blow, and forms by HP or by the weather, through the form
