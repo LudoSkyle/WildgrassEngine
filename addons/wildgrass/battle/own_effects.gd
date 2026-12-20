@@ -245,6 +245,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"beast_boost": preload("res://addons/wildgrass/battle/abilities/beast_boost.gd"),
 	&"soul_heart": preload("res://addons/wildgrass/battle/abilities/soul_heart.gd"),
 	&"poison_heal": preload("res://addons/wildgrass/battle/abilities/poison_heal.gd"),
+	&"berserk": preload("res://addons/wildgrass/battle/abilities/berserk.gd"),
+	&"justified": preload("res://addons/wildgrass/battle/abilities/justified.gd"),
+	&"color_change": preload("res://addons/wildgrass/battle/abilities/color_change.gd"),
+	&"stench": preload("res://addons/wildgrass/battle/abilities/stench.gd"),
+	&"mummy": preload("res://addons/wildgrass/battle/abilities/mummy.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

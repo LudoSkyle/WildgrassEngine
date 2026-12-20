@@ -987,9 +987,9 @@ Statuses kept, cured or read, and answers to a faint by a blow.
 
 Visible choices:
 - Magic Guard keeps Aftermath, Innards Out and Bad Dreams off in the main
-  games; the reference doesn't test it.
+  games; the reference doesn't test it. Fixed in batch 40a.
 - Soul-Heart counts any Pokémon fainting in the main games; the reference
-  counts its own side's only.
+  counts its own side's only. Fixed in batch 40a.
 
 Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams,
 Aftermath, Innards Out, Beast Boost and Soul-Heart are built (ABL-153 to
@@ -999,6 +999,10 @@ reads `basis()` and, with Soul-Heart, tests its stage silently
 (`stage_changes()`). Innards Out keeps the HP after the last blow its
 holder stood, else as it came in. Magic Guard doesn't keep Aftermath,
 Innards Out nor Bad Dreams off; Soul-Heart counts its own side's faints.
+Both slips are fixed in batch 40a, each with a Why: Magic Guard keeps
+Aftermath, Innards Out and Bad Dreams off; Soul-Heart counts any other
+Pokémon fainting, of either side and for any reason, told by the faint
+(`on_battler_fainted()`, now asked of every other ability on the field).
 
 ### Batch 40: Berserk, Justified, Color Change, Stench, Mummy, Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift
 
@@ -1009,6 +1013,17 @@ Visible choices:
 - Stench rolls a second flinch with Bite in the reference.
 - Power Construct's 59:1922 "transformed into its Complete Forme!" is
   unused by the reference. The main games say it.
+
+Berserk, Justified, Color Change, Stench and Mummy are built (ABL-162 to
+ABL-166), as the reference's. Berserk and Color Change answer a move's
+last blow (`last_blow()`, the blow's `last` flag of `hurt_by_move()`);
+Berserk reads its holder's HP before the move's first blow on it, as
+Emergency Exit. Color Change goes through `retype()`, Mummy through
+`give_ability()` with "{pokemon}'s Ability became Mummy!" (19:463).
+Stench draws its flinch beside Bite's own, as the reference's. The two
+slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too. The forms
+(Zen Mode, Shields Down, Power Construct, Forecast, Flower Gift) come in
+a second part.
 
 ### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
 

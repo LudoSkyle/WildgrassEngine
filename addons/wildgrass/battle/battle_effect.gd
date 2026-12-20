@@ -477,10 +477,11 @@ func on_post_damage_death(
 	pass
 
 
-## `fainted` is fainting, its effects still on it: asked of every
-## battler's own effects on the field, the fainted one's too, in no order
-## (Sky Drop); then, after its words, of the fainted one's ability (a
-## primal weather ending).
+## `fainted` is fainting, its effects still on it: asked first of the
+## other battlers' abilities on the field, its allies' then its foes'
+## (Receiver, Soul-Heart); then of every battler's own effects on the
+## field, the fainted one's too, in no order (Sky Drop); then, after its
+## words, of the fainted one's ability (a primal weather ending).
 func on_battler_fainted(_battle: WgBattle, _fainted: WgBattler) -> void:
 	pass
 

@@ -2199,36 +2199,54 @@ Tests: `tests/battle/status_faint_abilities_test.gd::test_healer_cures_an_ally_s
 ### ABL-157 Bad Dreams hurts each sleeping foe an eighth of its HP at the end of a turn
 
 Its holder standing: each foe asleep or with Comatose loses an eighth of
-its max HP (at least 1), unsaid, after its banner shown once. Magic Guard
-doesn't keep it off, as the reference's.
+its max HP (at least 1), unsaid, after its banner shown once. A foe with
+Magic Guard is left out; none left, no banner.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
 
 - **Given** a double with a sleeping foe and a Comatose one, **when** the
   turn ends, **then** one banner and each loses an eighth; its sleeping
   ally, nothing.
+- **Given** the sleeping foe with Magic Guard, **then** it loses nothing;
+  the Comatose one with it too, no banner.
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_bad_dreams_hurts_each_sleeping_foe_an_eighth_its_banner_once`
 
 ### ABL-158 Aftermath hurts a contact move's user a quarter of its HP as its holder faints
 
 The user standing loses a quarter of its max HP (at least 1), unsaid,
-after the holder's banner; not while one on the field has Damp. Magic
-Guard doesn't keep it off, as the reference's.
+after the holder's banner; not while one on the field has Damp, nor on
+a user with Magic Guard.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
 
 - **Given** Aftermath, **when** Scratch faints it, **then** its banner and
-  the user loses a quarter of its HP; Tackle, nothing.
+  the user loses a quarter of its HP; Tackle, or a user with Magic Guard,
+  nothing.
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_aftermath_hurts_a_contact_move_s_user_a_quarter_as_its_holder_faints`
 
 ### ABL-159 Innards Out hurts the user by the HP its holder had before the blow that fainted it
 
 The HP it had after the last move's blow it stood, else as it first came
-in, as the reference's; unsaid, after the holder's banner.
+in, as the reference's; unsaid, after the holder's banner. Nothing on a
+user with Magic Guard.
+
+Why: Better than the reference: it doesn't test Magic Guard, whose
+description has its holder hurt only by attacks; Poképédia has it immune
+to all damage not dealt by a damaging move, Innards Out named.
 
 - **Given** Innards Out at 30 HP after a blow, **when** a blow faints it,
-  **then** its banner and the user loses 30 HP.
+  **then** its banner and the user loses 30 HP; a user with Magic Guard,
+  nothing.
 
 Tests: `tests/battle/status_faint_abilities_test.gd::test_innards_out_hurts_the_user_by_the_hp_its_holder_had_after_its_last_blow`,
-`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`,
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_leaves_a_user_with_magic_guard_unhurt`
 
 ### ABL-160 Beast Boost raises its highest stat as its move faints another
 
@@ -2244,13 +2262,110 @@ one, its banner first; nothing, unsaid, when it couldn't rise.
 Tests: `tests/battle/status_faint_abilities_test.gd::test_beast_boost_raises_its_highest_stat_as_its_move_faints_another`,
 `tests/battle/status_faint_abilities_test.gd::test_beast_boost_takes_the_attack_on_a_tie_and_nothing_once_the_battle_is_won`
 
-### ABL-161 Soul-Heart raises its Sp. Atk as another of its side faints
+### ABL-161 Soul-Heart raises its Sp. Atk as any other Pokémon faints
 
-Another of its holder's side fainted by a blow, not its own, the battle
-going on: its banner and "…'s Sp. Atk rose!"; nothing, unsaid, when it
-couldn't rise. A foe's faint, nothing, as the reference's.
+Another Pokémon fainting, of either side and for any reason (a blow,
+poison, recoil), the battle going on: its banner and "…'s Sp. Atk rose!";
+nothing, unsaid, when it couldn't rise or its holder is fainted.
 
-- **Given** a double with a Soul-Heart holder, **when** a foe's Tackle
-  faints its ally, **then** its banner and "…'s Sp. Atk rose!".
+Why: Better than the reference: it counts only its own side's faints by
+a blow, while the description says each time a Pokémon faints; Poképédia
+has another Pokémon fainting for any reason, an ally in a double too.
 
-Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_another_of_its_side_faints`
+- **Given** a double with a Soul-Heart holder, **when** its ally faints,
+  then a foe, **then** each time its banner and "…'s Sp. Atk rose!".
+- **Given** its Tackle faints a wild foe with another to come, **then**
+  its Sp. Atk +1; the last foe fainting, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_any_other_pokemon_faints`,
+`tests/battle/status_faint_abilities_test.gd::test_soul_heart_answers_a_foe_fainting_in_battle`
+
+## Answers to a blow: Berserk, Justified, Color Change, Stench, Mummy
+
+### ABL-162 Berserk raises its Sp. Atk as a move brings it to half its HP
+
+Another's move hitting its holder, still standing, at the move's last
+blow: when its HP is now half its max or less and was above half before
+the move's first blow on it, its banner then its Sp. Atk +1; nothing,
+unsaid, when it couldn't rise. Not when the user's Sheer Force took the
+move's added effects off.
+
+Why: Better than the reference: it adds to the holder's HP the damage the
+move dealt to all its targets, so a spread move hitting an ally too makes
+a holder already at half rise, while its Emergency Exit reads its own
+holder's; Poképédia has it brought below half by the move.
+
+- **Given** a Berserk holder at half its HP and one, **when** a move
+  brings it to half or less, **then** its banner and Sp. Atk +1; one
+  banner for a two-hit move.
+- **Given** it already at half, or the user's Sheer Force on a move with
+  an added effect, or its Sp. Atk at +6, **then** nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_berserk_raises_sp_atk_when_a_move_brings_it_to_half`,
+`tests/battle/blow_abilities_test.gd::test_berserk_stays_unsaid_already_at_half_or_under_sheer_force`,
+`tests/battle/blow_abilities_test.gd::test_berserk_reads_the_hp_before_a_multi_hit_move_at_its_last_blow`,
+`tests/battle/blow_abilities_test.gd::test_berserk_stays_unsaid_when_its_sp_atk_cannot_rise`,
+`tests/battle/blow_abilities_test.gd::test_berserk_answers_a_last_blow_only`
+
+### ABL-163 Justified raises its Attack as a Dark move hits it
+
+Another's Dark move hitting its holder, still standing: its banner then
+its Attack +1; nothing, unsaid, when it couldn't rise.
+
+- **Given** a Justified holder, **when** Crunch hits it, **then** its
+  banner and Attack +1; a Normal move, or its Attack at +6, nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_justified_raises_attack_when_a_dark_move_hits_it`,
+`tests/battle/blow_abilities_test.gd::test_justified_answers_another_s_move_on_it_only`
+
+### ABL-164 Color Change takes the type of a move hitting it
+
+Another's damaging move hitting its holder, still standing, at its last
+blow, of a type the holder doesn't have: its banner, then that type its
+only one, "{pokemon} transformed into the {type} type!" (19:899). Not a
+status move nor a typeless one, nor when the user's Sheer Force took the
+move's added effects off.
+
+- **Given** a Normal Color Change holder, **when** Water Gun hits it,
+  **then** its banner, the words and the Water type; Water Gun again,
+  nothing.
+- **Given** a status move, or the user's Sheer Force on Bite, **then**
+  nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_color_change_takes_the_type_of_a_move_hitting_it`,
+`tests/battle/blow_abilities_test.gd::test_color_change_stays_unsaid_for_a_status_move_or_under_sheer_force`,
+`tests/battle/blow_abilities_test.gd::test_color_change_answers_another_s_last_blow_only`
+
+### ABL-165 Stench makes the target of its holder's move flinch one time in ten
+
+Its holder's move hitting another, the holder standing and holding
+neither King's Rock nor Razor Fang: drawn (only then), 1 time in 10 its
+banner then the target flinches (only before it acts).
+
+- **Given** a Stench holder, **when** its move hits a foe yet to act and
+  the draw is under 0.1, **then** its banner and the foe flinches; 0.1 or
+  more, nothing.
+- **Given** it holding King's Rock or Razor Fang, or fainted, **then**
+  nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_stench_makes_the_target_flinch_one_time_in_ten`,
+`tests/battle/blow_abilities_test.gd::test_stench_stays_unsaid_with_king_s_rock_razor_fang_or_fainted`
+
+### ABL-166 Mummy gives Mummy to a contact move's user
+
+Another's contact move hitting its holder, fainted by it or not: the
+user, standing, its ability changeable and not Mummy already, the battle
+going on, takes Mummy: the holder's banner, the user's old banner and
+new one, then "{pokemon}'s Ability became Mummy!" (19:463).
+
+- **Given** a Mummy holder, **when** Scratch hits it, **then** the
+  banners, the words, and the user has Mummy; Tackle (no contact),
+  nothing; Scratch again, nothing more.
+- **Given** the blow faints the holder with another Pokémon to come,
+  **then** the user takes Mummy; its last Pokémon, or the user with
+  Comatose, nothing.
+
+Tests: `tests/battle/blow_abilities_test.gd::test_mummy_gives_mummy_to_a_contact_move_s_user`,
+`tests/battle/blow_abilities_test.gd::test_mummy_spreads_from_a_fainted_holder_while_the_battle_goes_on`,
+`tests/battle/blow_abilities_test.gd::test_mummy_stays_unsaid_when_the_battle_ends_or_the_ability_cannot_change`,
+`tests/battle/blow_abilities_test.gd::test_mummy_answers_another_s_standing_user_only`

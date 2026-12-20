@@ -177,7 +177,8 @@ static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, mo
 
 ## `move` of `user` hurts `target` by `amount`, as the target's effects
 ## hold it back (`held_back()`): its HP, the critical hit's and (when
-## `told`) the effectiveness' words, then its fainting. The HP lost.
+## `told`: a move's last blow on it) the effectiveness' words, then its
+## fainting. The HP lost.
 static func hurt_by_move(
 	battle: WgBattle,
 	user: WgBattler,
@@ -192,7 +193,9 @@ static func hurt_by_move(
 		return 0
 	if kept_off(battle, user, move, target, amount, critical, effectiveness):
 		return 0
-	battle.blows.append({"target": target, "critical": critical, "effectiveness": effectiveness})
+	battle.blows.append(
+		{"target": target, "critical": critical, "effectiveness": effectiveness, "last": told}
+	)
 	var said: Array[WgBattleEvent] = []
 	if critical:
 		said.append(WgBattleEvent.message("wg.battle.critical"))
@@ -274,6 +277,13 @@ static func kept_off(
 			)
 			return true
 	return false
+
+
+## True if the action's latest blow is its move's last one on its target
+## (`told`: a multi-hit move's last; any other move's), as the reference's
+## `last_hit?` (Berserk, Color Change: design 41, batch 40).
+static func last_blow(battle: WgBattle) -> bool:
+	return battle.blows.is_empty() or bool((battle.blows.back() as Dictionary).get("last", true))
 
 
 ## True if the action's last blow went to a doll, or was kept off
