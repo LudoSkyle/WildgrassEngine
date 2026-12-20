@@ -10,7 +10,8 @@ const _MagicRoom := preload("res://addons/wildgrass/battle/effects/magic_room.gd
 const TURNS := 5
 
 
-func proceed(battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]) -> bool:
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+	animate(battle, user, move, targets)
 	for effect: WgBattleEffect in battle.field_effects:
 		if effect.name == &"magic_room":
 			_BattleStatuses.remove_effect(battle, battle.field_effects, effect)

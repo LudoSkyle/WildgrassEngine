@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 # each wait counted in frames as the reference's.
 
 const World := preload("res://tests/support/bag_screen_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const TICK := 1.0 / 60.0
 const STEP := WgVoltorbFlipScreen.Step
 
@@ -711,3 +712,89 @@ func test_the_coins_are_the_story_value_given() -> void:
 	screen.set_process(false)
 	assert_int(screen.coins_shown).is_equal(30)
 	assert_str(str(screen.coins_value)).is_equal("variable_41")
+
+
+static func _cell(screen: WgVoltorbFlipScreen, cell: Vector2i) -> Control:
+	return screen.get_node("Pointer/%d_%d" % [cell.x, cell.y]) as Control
+
+
+func _pointer_key(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+func test_the_pointer_moves_the_cursor_at_once_onto_a_card_a_memo_row_or_quit() -> void:
+	var screen := await _playing()
+	assert_that(_cell(screen, Vector2i(3, 2)).get_rect()).is_equal(Rect2(102, 106, 28, 28))
+	assert_that(_cell(screen, Vector2i(5, 4)).get_rect()).is_equal(Rect2(166, 170, 28, 28))
+	assert_that(_cell(screen, Vector2i(5, 5)).get_rect()).is_equal(Rect2(166, 202, 28, 28))
+	Mouse.move_onto(_cell(screen, Vector2i(3, 2)))
+	assert_that(screen.cursor).is_equal(Vector2i(3, 2))
+	assert_int(screen.cursor_moved).is_equal(-1)
+	Mouse.move_onto(_cell(screen, Vector2i(5, 1)))
+	assert_that(screen.cursor).is_equal(Vector2i(5, 1))
+	Mouse.move_onto(_cell(screen, Vector2i(5, 5)))
+	assert_that(screen.cursor).is_equal(Vector2i(5, 5))
+	# Gliding at a key, the cursor lands at once under the pointer.
+	_world.press("ui_up")
+	_frames(screen, 1)
+	_release("ui_up")
+	assert_int(screen.cursor_moved).is_equal(0)
+	Mouse.move_onto(_cell(screen, Vector2i(1, 1)))
+	assert_that(screen.cursor).is_equal(Vector2i(1, 1))
+	assert_int(screen.cursor_moved).is_equal(-1)
+	# Asked to quit: neither the pointer nor a click, even once it plays on.
+	_world.press("ui_cancel")
+	_frames(screen, 2)
+	screen.point_at(Vector2i(4, 4))
+	screen.click_on(Vector2i(4, 4))
+	assert_that(screen.cursor).is_equal(Vector2i(1, 1))
+	_world.write()
+	_world.press("ui_cancel")
+	await get_tree().process_frame
+	assert_int(screen.step).is_equal(STEP.PLAY)
+	# No confirm kept for the card under the cursor either.
+	for cell: Vector2i in [Vector2i(4, 4), Vector2i(1, 1)]:
+		assert_int(screen.turning[WgVoltorbFlipBoard.place_of(cell.x, cell.y)]).is_equal(
+			WgVoltorbFlipScreen.Turn.NONE
+		)
+
+
+func test_a_click_does_what_confirm_does_there_lost_while_the_board_holds() -> void:
+	var screen := await _playing()
+	Mouse.press_on(_cell(screen, Vector2i(0, 2)))
+	assert_that(screen.cursor).is_equal(Vector2i(0, 2))
+	_frames(screen, 1)
+	var turning := WgVoltorbFlipScreen.Turn
+	assert_int(screen.turning[WgVoltorbFlipBoard.place_of(0, 2)]).is_equal(turning.UP)
+	# Lost while the card turns, as a key's press.
+	Mouse.press_on(_cell(screen, Vector2i(0, 3)))
+	_frames(screen, 17 + 25 + 20)
+	assert_int(screen.turning[WgVoltorbFlipBoard.place_of(0, 3)]).is_equal(turning.NONE)
+	assert_bool(screen.faces[WgVoltorbFlipBoard.place_of(0, 3)]).is_false()
+	Mouse.press_on(_cell(screen, Vector2i(5, 1)))
+	_frames(screen, 1)
+	assert_int(screen.memo).is_equal(1)
+	Mouse.press_on(_cell(screen, Vector2i(4, 4)))
+	_frames(screen, 1)
+	assert_int(screen.marks[WgVoltorbFlipBoard.place_of(4, 4)]).is_equal(2)
+	Mouse.press_on(_cell(screen, Vector2i(5, 4)))
+	_frames(screen, 1)
+	assert_int(screen.memo).is_equal(-1)
+	Mouse.press_on(_cell(screen, Vector2i(5, 5)))
+	_frames(screen, 1)
+	assert_int(screen.step).is_equal(STEP.QUIT_ASK)
+
+
+func test_the_right_button_asks_to_quit_the_wheel_is_no_key() -> void:
+	var screen := await _playing()
+	for wheel: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		assert_bool(_pointer_key(wheel)).is_false()
+	_frames(screen, 10)
+	assert_that(screen.cursor).is_equal(Vector2i.ZERO)
+	assert_array(screen._held).is_empty()
+	assert_bool(_pointer_key(MOUSE_BUTTON_RIGHT)).is_true()
+	_frames(screen, 1)
+	assert_int(screen.step).is_equal(STEP.QUIT_ASK)

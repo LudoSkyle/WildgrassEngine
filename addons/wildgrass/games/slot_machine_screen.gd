@@ -4,7 +4,8 @@
 ## right stop the first, second and third. The rows the bet plays pay their
 ## best: the middle row for 1 coin, the three rows for 2, the diagonals too
 ## for 3. The coins and the bet roll to their new values, 3 a frame. Cancel,
-## or the quit button, leaves while no reel spins; no coin left, it closes.
+## the quit button or the pointer's right button leaves while no reel
+## spins; no coin left, it closes.
 ##
 ## A game's scene extends it (`_show_*()`) and points
 ## `wildgrass/screens/slot_machine` to it. Opened with `coins`, the story
@@ -197,6 +198,16 @@ func _on_input(event: InputEvent) -> bool:
 ## Up and down go again while held, setting the bet; nothing else does.
 func _repeats(key: String) -> bool:
 	return stage == Stage.BETTING and (key == "up" or key == "down")
+
+
+## The pointer's right button is cancel, leaving while a bet may be paid
+## (feature 44); its wheel is no key here.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+func _pointer_key(key: String) -> String:
+	return key if key == "cancel" else ""
 
 
 ## The quit button clicked: leaves while a bet may be paid.

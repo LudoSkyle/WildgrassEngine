@@ -15,6 +15,9 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		_end_charge(user)
 		battle.show_reach()
 		return super(battle, user, move, targets)
+	# Its first turn's animation, the table's `charge`: none in the
+	# reference's own tables.
+	animate(battle, user, move, targets, &"charge")
 	battle.say("wg.battle.charge." + String(move.id), {"pokemon": user.name()}, user)
 	var stages: Dictionary = battle.config.charge_stages.get(String(move.id), {})
 	for stat: String in stages:

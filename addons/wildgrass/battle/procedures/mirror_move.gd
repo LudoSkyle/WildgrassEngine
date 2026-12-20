@@ -17,6 +17,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if copied == null:
 		battle.say("wg.battle.failed")
 		return false
+	animate(battle, user, move, targets)
 	_Calling.call_move(battle, user, copied)
 	return true
 

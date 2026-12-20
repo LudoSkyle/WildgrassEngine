@@ -3,7 +3,9 @@
 ## The arrows move the cursor over the wall, the confirm key hits the cell
 ## with the tool held, the view key (`view_action`) takes the next tool.
 ## There is no leaving a game. A blow takes layers off its cell and the
-## four next to it; an item whose cells are all bare is dug out. Every item
+## four next to it; an item whose cells are all bare is dug out. The
+## pointer moves the cursor over the wall, a click hits the cell under it,
+## a click on a tool's button takes that tool (feature 44). Every item
 ## dug out, or the wall's give spent, the game ends: the items dug out go to
 ## the bag, the wall fallen or not.
 ##
@@ -26,6 +28,8 @@ enum Stage {
 	ENDING,
 }
 
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
+
 ## The cell the cursor starts on, as the reference's: the wall's middle.
 const START := Vector2i(8, 6)
 ## The seconds a blow's animation lasts in the reference, by tool: the
@@ -45,6 +49,11 @@ const PING_WAIT := 1.0
 const FALL_SECONDS := 0.5
 ## Time sums meeting a wait's end within this are at it.
 const TIME_SLACK := 0.000001
+## Godot's theme: the tools' rows, their words' size and the room they
+## take for the pointer.
+const TOOL_ROW := 20.0
+const TOOL_FONT := 12
+const TOOL_WIDTH := 80.0
 
 ## The input action taking the next tool; empty: none.
 @export var view_action := "ui_focus_next"
@@ -116,6 +125,7 @@ func _on_open(args: Dictionary) -> void:
 	_show_wall()
 	_show_cursor()
 	_show_tool(false)
+	_wire_pointer()
 	_begin()
 
 
@@ -178,11 +188,38 @@ func _move(step: Vector2i) -> void:
 
 
 func _next_tool() -> void:
-	if tools.is_empty():
-		return
-	tool = tools[(tools.find(tool) + 1) % tools.size()]
+	if not tools.is_empty():
+		_take_tool(tools[(tools.find(tool) + 1) % tools.size()])
+
+
+## `taken` in hand, its sound and its button's flash, even if held.
+func _take_tool(taken: StringName) -> void:
+	tool = taken
 	_sound(&"mining_tool")
 	_show_tool(true)
+
+
+## The pointer over the wall's cell `cell` (feature 44): the cursor there,
+## between blows.
+func point_at(cell: Vector2i) -> void:
+	if stage == Stage.PLAYING:
+		cursor = cell
+		_show_cursor()
+
+
+## A click on the wall's cell `cell`: the cursor there and a blow, between
+## blows, as the reference's.
+func click_on(cell: Vector2i) -> void:
+	if stage == Stage.PLAYING:
+		point_at(cell)
+		_hit()
+
+
+## A click on tool `index`'s button: that tool taken, between blows, its
+## sound and flash even if held, as the reference's.
+func click_tool(index: int) -> void:
+	if stage == Stage.PLAYING:
+		_take_tool(tools[index])
 
 
 func _hit() -> void:
@@ -250,6 +287,52 @@ func _sound(role: StringName) -> void:
 		services.audio.play(role)
 
 
+## The pointer's parts (`Pointer`) over the look's, on top: the wall, its
+## cells read from the pointer's place; each tool's button.
+func _wire_pointer() -> void:
+	var parts := Control.new()
+	parts.name = "Pointer"
+	parts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(parts)
+	var wall := _pointer_part(
+		parts, "Wall", Rect2(wall_at, Vector2(grid.width, grid.height) * cell_size)
+	)
+	_Pointer.listen_at(wall, _point_at_place, _click_at_place)
+	for index in tools.size():
+		var button := _pointer_part(parts, "Tool%d" % index, _tool_rect(index))
+		_Pointer.listen(button, func() -> void: pass, click_tool.bind(index))
+
+
+static func _pointer_part(parts: Control, part_name: String, box: Rect2) -> Control:
+	var made := Control.new()
+	made.name = part_name
+	made.position = box.position
+	made.size = box.size
+	parts.add_child(made)
+	return made
+
+
+func _point_at_place(place: Vector2) -> void:
+	point_at(_cell_under(place))
+
+
+func _click_at_place(place: Vector2) -> void:
+	click_on(_cell_under(place))
+
+
+## The wall's cell under `place`, from the wall's corner, held on the wall.
+func _cell_under(place: Vector2) -> Vector2i:
+	var cell := Vector2i((place / cell_size).floor())
+	return cell.clamp(Vector2i.ZERO, Vector2i(grid.width - 1, grid.height - 1))
+
+
+## Overridden by a look: where tool `index`'s button stands. Godot's
+## theme: its row of words beside the wall.
+func _tool_rect(index: int) -> Rect2:
+	var at := Vector2(wall_at.x + grid.width * cell_size + 8, wall_at.y + 4 + TOOL_ROW * index)
+	return Rect2(at, Vector2(TOOL_WIDTH, TOOL_ROW))
+
+
 ## Overridden by a look: before the ping, its opening (the reference's black
 ## curtain). Godot's theme: none.
 func _opening() -> void:
@@ -298,14 +381,14 @@ func _draw() -> void:
 	var left := float(grid.wall - grid.points) / maxf(grid.wall, 1)
 	draw_rect(Rect2(4, 8, 200 * left, 12), Color(0.8, 0.3, 0.2))
 	draw_rect(Rect2(4, 8, 200, 12), Color.WHITE, false)
-	var at := Vector2(wall_at.x + grid.width * cell_size + 8, wall_at.y + 16)
-	for each in tools:
+	for index in tools.size():
+		var each := tools[index]
 		var shown := (
 			services.texts.label(tool_text + str(each)) if services.texts != null else str(each)
 		)
 		var mark := "> " if each == tool else "  "
-		draw_string(font, at, mark + shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
-		at.y += 20
+		var at := _tool_rect(index).position + Vector2(0, TOOL_FONT)
+		draw_string(font, at, mark + shown, HORIZONTAL_ALIGNMENT_LEFT, -1, TOOL_FONT)
 	var frame := Rect2(
 		wall_at + Vector2(cursor) * cell_size - Vector2.ONE, Vector2.ONE * (cell_size + 2)
 	)

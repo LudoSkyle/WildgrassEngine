@@ -15,7 +15,7 @@ const RAISED: Dictionary[StringName, String] = {
 }
 
 
-func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]) -> bool:
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	if (
 		not RAISED.has(move.id)
 		or _BattleStatuses.side_effect(battle, user.side, move.id) != null
@@ -23,6 +23,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[Wg
 	):
 		battle.say("wg.battle.failed")
 		return false
+	animate(battle, user, move, targets)
 	var turns := (
 		battle.config.light_clay_turns
 		if user.active_item(battle) == &"light_clay"

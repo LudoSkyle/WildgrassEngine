@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # pictures made by the test, their sizes Studio's.
 
 const World := preload("res://tests/support/bag_screen_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const MapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
 const Parts := preload("res://addons/wildgrass/studio/look/studio_pokedex_parts.gd")
 const BitmapFont := preload("res://tests/support/studio_bitmap_font.gd")
@@ -150,7 +151,9 @@ func test_the_board_lies_under_it_all_the_veil_over_it_all_while_asking_to_play(
 	assert_int(screen.part("background").get_index()).is_equal(0)
 	assert_object((screen.part("background") as TextureRect).texture).is_not_null()
 	var veil := screen.part("veil") as TextureRect
-	assert_int(veil.get_index()).is_equal(screen.get_child_count() - 1)
+	# Over it all but the pointer's parts, which draw nothing.
+	assert_int(veil.get_index()).is_equal(screen.get_child_count() - 2)
+	assert_str(screen.get_child(-1).name).is_equal("Pointer")
 	assert_object(veil.texture).is_not_null()
 	assert_bool(veil.visible).is_true()
 	_frames(screen, 1)
@@ -374,3 +377,29 @@ func test_its_pictures_are_imported_with_the_look() -> void:
 		assert_str(source).is_not_null()
 		var folder := "animations/" if picture_name.begins_with("voltorbflip_") else "interface/"
 		assert_str(source).is_equal(folder + picture_name)
+
+
+func test_the_pointer_finds_the_cards_memo_rows_off_and_quit_where_the_reference_draws_them(
+) -> void:
+	var screen := await _playing()
+	var rects := []
+	for cell: Vector2i in [
+		Vector2i(0, 0), Vector2i(4, 3), Vector2i(5, 1), Vector2i(5, 4), Vector2i(5, 5)
+	]:
+		rects.append((screen.get_node("Pointer/%d_%d" % [cell.x, cell.y]) as Control).get_rect())
+	(
+		assert_array(rects)
+		. is_equal(
+			[
+				Rect2(9, 45, 22, 22),
+				Rect2(137, 141, 22, 22),
+				Rect2(202, 69, 22, 22),
+				Rect2(201, 138, 24, 24),
+				Rect2(166, 202, 28, 28),
+			]
+		)
+	)
+	Mouse.move_onto(screen.get_node("Pointer/5_1") as Control)
+	screen._show()
+	assert_that(screen.cursor).is_equal(Vector2i(5, 1))
+	assert_that((screen.part("cursor") as Control).position).is_equal(Vector2(199, 67))

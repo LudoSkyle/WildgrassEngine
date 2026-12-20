@@ -10,7 +10,9 @@ const _Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 
 
 ## On the whole field: no target to reach or miss.
-func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]) -> bool:
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+	if _Terrain.appliable(battle, move.id):
+		animate(battle, user, move, targets)
 	if not _Terrain.start(battle, move.id, user):
 		battle.say("wg.battle.failed")
 		return false
