@@ -1289,6 +1289,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.trick_room` | {pokemon} twisted the dimensions! | `100019:860` |
 | `wg.battle.gravity.refused` | {pokemon} can’t use {move} because of gravity! | `100019:1092` |
 | `wg.battle.grounded` | {pokemon} couldn’t stay airborne because of gravity! | `100019:1089` |
+| `wg.battle.crafty_shield.protected` | Crafty Shield protected {pokemon}! | `100019:803` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 **The bag and catching**
@@ -1302,6 +1303,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
 | `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |
 | `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
+| `wg.battle.tailwind` | The Tailwind blew from behind your team! | `100018:146` |
+| `wg.battle.tailwind.ended` | Your team’s Tailwind petered out! | `100018:148` |
+| `wg.battle.lucky_chant` | Lucky Chant shielded your team from critical hits! | `100018:150` |
+| `wg.battle.lucky_chant.ended` | Your team’s Lucky Chant wore off! | `100018:152` |
+| `wg.battle.crafty_shield` | Crafty Shield protected your team! | `100018:211` |
 | `wg.battle.safeguard` | Your team cloaked itself in a mystical veil! | `100018:138` |
 | `wg.battle.safeguard.foe` | The opposing team cloaked itself in a mystical veil! | `100018:139` |
 | `wg.battle.safeguard.ended` | Your team is no longer protected by Safeguard! | `100018:140` |

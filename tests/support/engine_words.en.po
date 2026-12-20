@@ -2940,6 +2940,36 @@ msgstr "Your team is no longer protected by mist!"
 msgid "wg.battle.mist.ended.foe"
 msgstr "The opposing team is no longer protected by mist!"
 
+msgid "wg.battle.tailwind"
+msgstr "The Tailwind blew from behind your team!"
+
+msgid "wg.battle.tailwind.foe"
+msgstr "The Tailwind blew from behind the opposing team!"
+
+msgid "wg.battle.tailwind.ended"
+msgstr "Your team’s Tailwind petered out!"
+
+msgid "wg.battle.tailwind.ended.foe"
+msgstr "The opposing team’s Tailwind petered out!"
+
+msgid "wg.battle.lucky_chant"
+msgstr "Lucky Chant shielded your team from critical hits!"
+
+msgid "wg.battle.lucky_chant.foe"
+msgstr "Lucky Chant shielded the opposing team from critical hits!"
+
+msgid "wg.battle.lucky_chant.ended"
+msgstr "Your team’s Lucky Chant wore off!"
+
+msgid "wg.battle.lucky_chant.ended.foe"
+msgstr "The opposing team’s Lucky Chant wore off!"
+
+msgid "wg.battle.crafty_shield"
+msgstr "Crafty Shield protected your team!"
+
+msgid "wg.battle.crafty_shield.foe"
+msgstr "Crafty Shield protected the opposing team!"
+
 msgid "wg.battle.safeguard"
 msgstr "Your team cloaked itself in a mystical veil!"
 
@@ -3347,6 +3377,15 @@ msgstr "The wild {pokemon} couldn’t stay airborne because of gravity!"
 
 msgid "wg.battle.grounded.foe"
 msgstr "The opposing {pokemon} couldn’t stay airborne because of gravity!"
+
+msgid "wg.battle.crafty_shield.protected"
+msgstr "Crafty Shield protected {pokemon}!"
+
+msgid "wg.battle.crafty_shield.protected.wild"
+msgstr "Crafty Shield protected the wild {pokemon}!"
+
+msgid "wg.battle.crafty_shield.protected.foe"
+msgstr "Crafty Shield protected the opposing {pokemon}!"
 
 msgid "wg.battle.type_added"
 msgstr "{type} type was added to {pokemon}!"
