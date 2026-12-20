@@ -1319,3 +1319,87 @@ HP, nor when its Sheer Force took the move's added effect off.
 Tests: `tests/battle/hit_item_test.gd::test_shell_bell_gives_back_an_eighth_of_the_hp_taken_at_least_1`,
 `tests/battle/hit_item_test.gd::test_shell_bell_gives_nothing_at_full_hp_on_itself_or_under_sheer_force`,
 `tests/battle/hit_item_test.gd::test_shell_bell_heals_its_holder_after_its_blow_in_a_turn`
+
+## The held items of the turn's end, of a flinch, of running away and of a blow's reach
+
+### HLD-093 Flame Orb and Toxic Orb burn or badly poison their holder at the turn's end
+
+As the reference's: a standing holder without Magic Guard that the
+status can reach: "{pokemon} was burned by the {item}!" (19:258) or
+"{pokemon} was badly poisoned by the {item}!" (19:240), then the status
+given with its own words too. Never used up.
+
+- **Given** a holder of each, **when** a turn ends, **then** the orb's
+  words, the status' words, the status; the orb still held.
+- **Given** a Fire holder of Flame Orb, a holder with Magic Guard, or a
+  paralysed holder, **then** nothing.
+
+Tests: `tests/battle/turn_item_test.gd::test_each_orb_gives_its_holder_its_status_at_the_turn_s_end_said_twice`,
+`tests/battle/turn_item_test.gd::test_an_orb_gives_nothing_to_a_holder_it_cannot_reach_or_with_magic_guard`
+
+### HLD-094 Sticky Barb hurts its holder by an eighth at the turn's end and goes to the user of a contact blow holding nothing
+
+As the reference's: at each end of turn, a standing holder without Magic
+Guard loses an eighth of its max HP (at least 1), then "{pokemon} is
+hurt by its {item}!" (19:1044). A blow of a move making contact with it
+(Long Reach or Protective Pads: none) moves the barb, silently, to its
+user holding nothing; on a blow knocking the holder out too, unless the
+battle ends.
+
+- **Given** a holder, **when** a turn ends, **then** its HP fall by an
+  eighth, then the words; with Magic Guard, nothing.
+- **Given** a holder, **when** a contact blow of a foe holding nothing
+  hits it, **then** the foe holds the barb, the holder nothing; a blow
+  without contact, or a foe holding an item, the barb stays.
+
+Tests: `tests/battle/turn_item_test.gd::test_sticky_barb_hurts_its_holder_by_an_eighth_at_the_turn_s_end`,
+`tests/battle/turn_item_test.gd::test_sticky_barb_goes_to_the_user_of_a_contact_blow_holding_nothing`,
+`tests/battle/turn_item_test.gd::test_sticky_barb_stays_on_a_blow_that_ends_the_battle`
+
+### HLD-095 King's Rock and Razor Fang make the target of a flagged blow flinch one time in ten
+
+As the reference's: a blow of its holder's move flagged `flinch_item` on
+another, one time in ten (one in five with Serene Grace): the item's
+banner, then the target flinches if it has not acted yet.
+
+- **Given** a holder, **when** its flagged blows land, **then** about one
+  in ten makes the target flinch; with Serene Grace, one in five; an
+  unflagged move, never.
+
+Tests: `tests/battle/turn_item_test.gd::test_king_s_rock_and_razor_fang_make_the_target_flinch_one_time_in_ten`,
+`tests/battle/turn_item_test.gd::test_serene_grace_makes_it_one_time_in_five_and_the_flag_is_needed`
+
+### HLD-096 Smoke Ball always runs away from a wild battle
+
+As the reference's: "{pokemon} fled using its {item}!" (19:1010), no
+draw, no banner; a trainer's battle still refuses it.
+
+- **Given** a slower holder, **when** it runs from a wild battle, **then**
+  the words and the battle over.
+- **Given** a trainer's battle, **then** no running.
+
+Tests: `tests/battle/turn_item_test.gd::test_smoke_ball_always_runs_away_from_a_wild_battle_with_its_words`,
+`tests/battle/turn_item_test.gd::test_smoke_ball_does_not_run_from_a_trainer`
+
+### HLD-097 Protective Pads keep their holder's moves from making contact
+
+As the reference's, as Long Reach: no Rocky Helmet, Static or Sticky
+Barb from its contact moves. Under Klutz the pads do nothing.
+
+- **Given** a holder of Protective Pads, **when** it uses a contact move,
+  **then** it makes no contact; with Klutz, it does.
+
+Tests: `tests/battle/turn_item_test.gd::test_protective_pads_keep_its_holder_s_moves_from_making_contact`
+
+### HLD-098 Ring Target lets a type touch its holder's type that is immune to it
+
+As the reference's: a type that would not touch one of its holder's
+types hits it as a neutral one (Ground a Flying type, Normal a Ghost
+type); other factors as they are.
+
+- **Given** a Flying holder, **when** Ground's factor on it is counted,
+  **then** 1; Electric's, as on any Flying type; without the item, 0.
+- **Given** a Ghost and Rock holder, **when** Normal's factor is counted,
+  **then** 0.5: the Ghost type touched, the Rock one still resisting.
+
+Tests: `tests/battle/turn_item_test.gd::test_ring_target_lets_a_type_touch_its_holder_s_immune_type`
