@@ -3285,6 +3285,42 @@ msgstr "The wild {pokemon}’s stat changes were all reversed!"
 msgid "wg.battle.stages_reversed.foe"
 msgstr "The opposing {pokemon}’s stat changes were all reversed!"
 
+msgid "wg.battle.belly_drum"
+msgstr "{pokemon} cut its own HP and maximized its Attack!"
+
+msgid "wg.battle.belly_drum.wild"
+msgstr "The wild {pokemon} cut its own HP and maximized its Attack!"
+
+msgid "wg.battle.belly_drum.foe"
+msgstr "The opposing {pokemon} cut its own HP and maximized its Attack!"
+
+msgid "wg.battle.charging"
+msgstr "{pokemon} began charging power!"
+
+msgid "wg.battle.charging.wild"
+msgstr "The wild {pokemon} began charging power!"
+
+msgid "wg.battle.charging.foe"
+msgstr "The opposing {pokemon} began charging power!"
+
+msgid "wg.battle.focused"
+msgstr "{pokemon} is getting pumped!"
+
+msgid "wg.battle.focused.wild"
+msgstr "The wild {pokemon} is getting pumped!"
+
+msgid "wg.battle.focused.foe"
+msgstr "The opposing {pokemon} is getting pumped!"
+
+msgid "wg.battle.nimble"
+msgstr "{pokemon} became nimble!"
+
+msgid "wg.battle.nimble.wild"
+msgstr "The wild {pokemon} became nimble!"
+
+msgid "wg.battle.nimble.foe"
+msgstr "The opposing {pokemon} became nimble!"
+
 msgid "wg.battle.type_added"
 msgstr "{type} type was added to {pokemon}!"
 

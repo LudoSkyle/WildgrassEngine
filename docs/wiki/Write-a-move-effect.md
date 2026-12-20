@@ -244,6 +244,14 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `power_swap`, `guard_swap`, `heart_swap` | its user's and its target's stages swapped: Attack and Sp. Atk, Defense and Sp. Def, all |
 | `psych_up` | its user takes its target's stages and Focus Energy |
 | `topsy_turvy` | its target's stages turned the other way |
+| `charge` | its user's Electric moves at twice their power till the end of the next turn |
+| `focus_energy` | its user's critical stage +2 till it leaves |
+| `minimize` | Stomp and its kind deal its user twice their damage and never miss it |
+| `autotomize` | its user 100 kg lighter if its Speed rose |
+| `acupressure` | a stage drawn among those that can rise, +2 |
+| `bellydrum` | its user loses half its HP, its Attack maximized |
+| `captivate` | only on a target of the other gender |
+| `toxic_thread` | fails only on a target it can neither slow nor poison |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
