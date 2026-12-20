@@ -59,10 +59,34 @@ extends WgConfig
 @export var bite_abilities: Array[String] = ["sticky_hold", "suction_cups"]
 @export var bite_favour := 1.5
 
+## The honey trees (feature 42, `Wildgrass.honey_trees`), as the reference's.
+@export_group("Honey trees")
+## How many trees, numbered from 0.
+@export var honey_tree_count := 21
+## The Pokémon of each column, by their index drawn: column 0 none; 1 and 2
+## the trees', 3 the Munchlax trees' last. Platinum's.
+@export var honey_tree_pokemon: Array = [
+	[],
+	["combee", "wurmple", "burmy", "cherubi", "aipom", "aipom"],
+	["burmy", "cherubi", "combee", "aipom", "aipom", "heracross"],
+	["munchlax", "munchlax", "munchlax", "munchlax", "munchlax", "munchlax"],
+]
+## The lowest and highest levels of their Pokémon.
+@export var honey_tree_levels := Vector2i(5, 15)
+## Seconds of the player's clock after the honey before its Pokémon can be
+## fought; and before it leaves with the honey.
+@export var honey_tree_wait := 21540
+@export var honey_tree_leave := 86340
+## The item slathered.
+@export var honey_item := "honey"
+
 
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	if shiny_rate < 1:
 		problems.append("shiny_rate must be 1 or more, got %d; using 4096" % shiny_rate)
 		shiny_rate = 4096
+	if honey_tree_levels.x < 1 or honey_tree_levels.y < honey_tree_levels.x:
+		problems.append("honey_tree_levels must be 1 or more, low to high; using 5 to 15")
+		honey_tree_levels = Vector2i(5, 15)
 	return problems

@@ -264,6 +264,23 @@ func habitat(species: StringName, id: StringName) -> Array[Vector2i]:
 	return found
 
 
+## Where Fly may go on world map `id` (feature 42), as the reference: the
+## cells of each zone visited that has a fly point, row by row.
+func fly_cells(id: StringName) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	var shown := _world_maps.find(id, false) as WgWorldMap if not id.is_empty() else null
+	for index in shown.grid.size() if shown != null else 0:
+		if can_fly_to(shown.grid[index]):
+			found.append(Vector2i(index % shown.width, index / shown.width))
+	return found
+
+
+## True if Fly may go to zone `id`: visited, with a fly point.
+func can_fly_to(id: StringName) -> bool:
+	var zone := _catalog.find(id, false) as WgZone if not id.is_empty() else null
+	return zone != null and not zone.fly_point.is_empty() and is_visited(id)
+
+
 ## The world map that shows `species` best, as the reference: the one most
 ## of the zones whose tables hold it are on (the first seen on a tie, zones
 ## in natural order); with none, the player's. &"" if no world map.

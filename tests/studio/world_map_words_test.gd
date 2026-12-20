@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
+const Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 
 var _world: World
@@ -74,21 +75,44 @@ func test_a_world_map_s_number_opens_that_one_and_its_french_name_too() -> void:
 	assert_int(StudioZones.number_of(WgWorldMap.new())).is_equal(-1)
 
 
-func test_fly_s_mode_is_reported_and_the_map_opened_in_view() -> void:
-	# Any other mode is the town map's, quietly: a text not of three letters.
+func test_fly_s_mode_flies_to_the_zone_chosen_by_common_event_15() -> void:
+	# Any other mode is the town map's: a text not of three letters.
 	for source: String in ['world_map("view")', 'world_map("go")', 'world_map(&"map")']:
 		_start("await " + source, [])
 		await get_tree().process_frame
-		(_world.screens.top() as WgWorldMapScreen).close()
-	assert_array(_world.logged_lines("fly mode")).is_empty()
-	# Fly's, reported once; a text of three letters is Fly's too.
+		var shown := _world.screens.top() as WgWorldMapScreen
+		assert_str(shown.mode).is_equal("view")
+		shown.close()
+	var zone := WgZone.new()
+	zone.id = &"port"
+	zone.maps.assign([&"harbour"])
+	zone.fly_point = {"map": &"harbour", "cell": Vector2i(5, 7)}
+	_world.zones.register(zone)
+	_world.zones.restore({"visited_zones": ["port"]})
+	(_world.zones.world_map(&"far") as WgWorldMap).grid[1] = &"port"
+	# Studio's map config: Fly runs common event 15 with variables 26 to 28.
+	var rules := _world.config.get_config(&"map") as WgMapConfig
+	rules.fly_event = Studio.MAP["fly_event"]
+	rules.fly_values.assign(Studio.MAP["fly_values"])
+	# Fly's, a text of three letters too.
 	for source: String in ['world_map(&"fly")', 'world_map("xyz")']:
-		_start("await " + source, [])
+		var ended := []
+		_start("await " + source, ended)
 		await get_tree().process_frame
 		var screen := _world.screens.top() as WgWorldMapScreen
-		assert_str(screen.mode).is_equal("view")
-		screen.close()
-		assert_array(_world.logged_lines("not handled yet: the world map's fly mode")).has_size(1)
+		assert_str(screen.mode).is_equal("fly")
+		assert_array(screen.cells).is_equal([Vector2i(1, 0)])
+		_world.press("ui_right")
+		_world.press("ui_accept")
+		for _frame in 3:
+			await get_tree().process_frame
+		assert_array(ended).is_equal([true])
+		(
+			assert_array([_world.story.value(&"variable_27"), _world.story.value(&"variable_28")])
+			. is_equal([5, 7])
+		)
+		assert_int(_world.events.commons.wanted).is_equal(15)
+		_world.events.commons.wanted = 0
 
 
 func test_env_puts_the_player_elsewhere_on_the_world_map_until_reset() -> void:
