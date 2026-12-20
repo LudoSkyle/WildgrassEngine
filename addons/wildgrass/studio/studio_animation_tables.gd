@@ -156,11 +156,17 @@ func write_animations() -> int:
 	for sheet: String in SHEETS:
 		if FileAccess.file_exists(_sheet(sheet)):
 			var path := animations_folder.path_join(sheet.get_basename() + ".tres")
-			if _save(form(sheet), path):
+			var made := form(sheet)
+			_name_external([made.get_script(), made.sheet], path)
+			if _save(made, path):
 				count += 1
 	for weather: String in WEATHERS:
 		if _has_weather(weather):
 			var path := animations_folder.path_join("weather/%s.tscn" % weather)
+			var used: Array = [load("res://addons/wildgrass/battle/battle_animation_scene.gd")]
+			for picture: String in WEATHERS[weather][0]:
+				used.append(_picture(picture))
+			_name_external(used, path)
 			if _save(scene(weather), path):
 				count += 1
 	return count
@@ -427,6 +433,20 @@ static func _save(resource: Resource, path: String) -> bool:
 		return false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	return _StudioSave.save(resource, path) == OK
+
+
+## The ids of the files `used` in the file saved at `path`, named after
+## them rather than Godot's random letters, which could spell anything.
+static func _name_external(used: Array, path: String) -> void:
+	var local := ProjectSettings.localize_path(path)
+	var count := 0
+	for each: Variant in used:
+		var file := each as Resource
+		if file == null or file.resource_path.is_empty():
+			continue
+		count += 1
+		var plain := file.resource_path.get_file().get_basename().to_snake_case()
+		file.set_id_for_path(local, "%d_%s" % [count, plain.replace("-", "_")])
 
 
 ## The picture at `path` (the game's): imported, else read from it, else

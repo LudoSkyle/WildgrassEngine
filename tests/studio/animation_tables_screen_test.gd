@@ -31,11 +31,11 @@ func _made() -> World:
 	var root := world.sandbox.root
 	world.sandbox.set_setting("wildgrass/paths/graphics", root + "graphics/")
 	world.opened = func(screen: WgBattleScreen) -> void:
-		screen.ticked.connect(func(seconds: float) -> void: _see(world, screen, seconds))
+		screen.ticked.connect(func(seconds: float) -> void: _see(screen, seconds))
 	return world
 
 
-func _see(world: World, screen: WgBattleScreen, seconds: float) -> void:
+func _see(screen: WgBattleScreen, seconds: float) -> void:
 	var layer := screen.get_node_or_null(^"Animations")
 	var scene := false
 	if layer != null:
@@ -49,7 +49,7 @@ func _see(world: World, screen: WgBattleScreen, seconds: float) -> void:
 			{
 				"seconds": seconds,
 				"scene": scene,
-				"sounded": "effect sunny_battle.ogg 0.8 1.0" in world.fake_audio.played,
+				"sounded": "effect sunny_battle.ogg 0.8 1.0" in _world.fake_audio.played,
 				"under": layer == null or bar.get_index() > layer.get_index(),
 				"veil": veil != null and veil.visible,
 			}

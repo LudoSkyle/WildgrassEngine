@@ -281,3 +281,12 @@ func test_its_sheets_pictures_sounds_forms_and_scenes_are_written_what_it_lacks_
 	var root := scene.instantiate()
 	assert_bool(root is WgBattleAnimationScene).is_true()
 	root.free()
+	# The ids of the files they use named after them, not left to chance.
+	(
+		assert_str(FileAccess.get_file_as_string(game + "graphics/animations/weather/sunny.tscn"))
+		. contains('id="1_battle_animation_scene"')
+	)
+	(
+		assert_str(FileAccess.get_file_as_string(game + "graphics/animations/status/poison.tres"))
+		. contains('id="1_battle_animation"')
+	)

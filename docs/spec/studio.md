@@ -1012,7 +1012,8 @@ Tests: `tests/studio/animation_tables_test.gd::test_a_status_sheet_is_a_form_of_
 Rain, heavy rain, sun, sandstorm and hail are written as scenes
 (`weather/rain.tscn`…), their pictures of `graphics/animations/weather/`
 copied beside them, their sound of `audio/se` played as they start at
-0.8, their random places the same at each import, as the reference's:
+0.8, their random places the same at each import (the ids of the files a
+form or a scene uses named after them), as the reference's:
 
 - rain: 120 drops (heavy rain 200, the same picture) above the screen,
   falling (+100, +1440) as they fade, over 1.5 seconds;
