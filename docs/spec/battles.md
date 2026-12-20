@@ -1910,7 +1910,7 @@ Tests: `tests/battle/battle_animation_test.gd::test_a_sheet_plays_each_cell_up_t
 `tests/battle/battle_animation_test.gd::test_a_sheet_of_set_columns_goes_down_after_them_whatever_its_width`,
 `tests/battle/battle_animation_test.gd::test_the_table_reports_a_row_not_an_object_and_an_unknown_key`
 
-### BTL-231 A status plays its animation as it is given and as it is felt each turn
+### BTL-232 A status plays its animation as it is given and as it is felt each turn
 
 An `animation` event naming the `statuses` table and the status, on its
 Pokémon, as the reference's: once given (Rest's sleep, confusion and
@@ -1950,7 +1950,7 @@ Tests: `tests/battle/table_animation_event_test.gd::test_a_status_given_plays_it
 `tests/battle/table_animation_event_test.gd::test_a_doll_hides_a_status_s_row_but_not_a_stat_s`,
 `tests/battle/table_animation_event_test.gd::test_a_pokemon_out_of_reach_plays_none`
 
-### BTL-232 A stat changed plays `rise` or `fall` once, whatever its stages
+### BTL-233 A stat changed plays `rise` or `fall` once, whatever its stages
 
 An `animation` event of the `stats` table on its Pokémon, right after
 the `stat` event (its sound), before its words; none for a stat out of
@@ -1965,7 +1965,7 @@ plays none.
 Tests: `tests/battle/table_animation_event_test.gd::test_a_stat_changed_plays_once_whatever_its_stages_after_its_event`,
 `tests/battle/table_animation_event_test.gd::test_a_stat_out_of_reach_plays_nothing`
 
-### BTL-233 A weather plays as it starts and each turn's end, a terrain as it starts, a flinch before its words
+### BTL-234 A weather plays as it starts and each turn's end, a terrain as it starts, a flinch before its words
 
 The `weathers` table's row of the weather, on no Pokémon: as it starts,
 before its words, and at each turn's end while it lasts (not on its last),
@@ -1992,7 +1992,7 @@ Tests: `tests/battle/table_animation_event_test.gd::test_a_weather_plays_as_it_s
 `tests/battle/table_animation_event_test.gd::test_a_terrain_plays_as_it_starts`,
 `tests/battle/table_animation_event_test.gd::test_a_flinch_plays_before_its_words`
 
-### BTL-234 The screen plays a table's row as drawn on its Pokémon, its `_back` file on the player's side, a weather's at the screen's point
+### BTL-235 The screen plays a table's row as drawn on its Pokémon, its `_back` file on the player's side, a weather's at the screen's point
 
 The `battle_animations` table names, beside `moves`, a file by status
 (`statuses`), `rise` and `fall` (`stats`), weather (`weathers`), terrain

@@ -206,7 +206,7 @@ and plays its sounds and screen flashes once. The Sample's judge
 
 ## What the engine does for the other tables (pull request 3)
 
-The spec states it (BTL-231 to BTL-234, BTL-225 and BTL-226 changed) and
+The spec states it (BTL-232 to BTL-235, BTL-225 and BTL-226 changed) and
 the wiki page "Animate moves in battle" shows it:
 
 - the `battle_animations` config's `statuses`, `stats`, `weathers`,
