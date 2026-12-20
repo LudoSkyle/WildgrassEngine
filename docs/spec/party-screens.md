@@ -631,6 +631,23 @@ egg, a fainted one or the one out, Switch says it.
 
 Tests: `tests/battle/choosing_screen_test.gd::test_a_switch_while_held_in_is_refused_on_the_party_screen_which_stays`
 
+### PTY-076 In a battle, the screen shows the battle's own Pokémon, in its order, not the party's
+
+The battle hands its own (`fighting`): the team it was given (`team`), a
+level cap's copies, never an ally's; each index chosen is the battle's.
+The same for an item used in a battle.
+
+- **Given** a party of three and a battle given the third then the first,
+  **when** POKÉMON is chosen, or an item of the bag, **then** the party
+  screen shows the third, then the first.
+- **Given** the first, second there, fainted, **when** Switch is chosen
+  on it, **then** "Plainmon has no energy left to battle!" and the screen
+  stays, though the party's second is not fainted.
+
+Tests: `tests/battle/battle_team_screen_test.gd::test_a_switch_shows_the_battle_s_team_not_the_whole_party`,
+`tests/battle/battle_team_screen_test.gd::test_an_item_shows_the_battle_s_team_not_the_whole_party`,
+`tests/battle/battle_team_screen_test.gd::test_one_of_the_team_fainted_is_refused_though_the_party_s_at_its_place_is_not`
+
 ### PTY-034 An item in a battle: places noted, a refusal said, the move chosen among the battle's moves
 
 Nothing is used on the screen: the battle uses it.
