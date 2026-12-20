@@ -1,4 +1,4 @@
-This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config and the `evolution_check` hook.
+This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook and the Pokérus.
 
 > **Example:** the player's Pichu, very friendly, wins a battle and reaches level 12: its stats show, it learns Sweet Kiss, then it evolves into Pikachu. Later a Thunder Stone makes the Pikachu a Raichu.
 
@@ -109,6 +109,10 @@ Each condition is `{"type": …, "value": …}` in an evolution's `conditions`.
 | `trade`, `trade_with` | it is traded (with that species) (only then) | none, a species id |
 | `check` | your method of that name returns true | a method name |
 | `mega` | never, outside battle | |
+| `critical_hits` | it landed that many critical hits in one battle | a number |
+| `move_hits` | its `move` (a move id, in the condition) landed that many blows | a number |
+| `knocked_out` | it knocked out that many foes of `species` holding `item` (both in the condition) | a number |
+| `recoil` | it lost that many HP to recoil without fainting | a number |
 
 Another `type` asks the `evolution_check` hook; unanswered, it is false, logged once.
 
@@ -126,6 +130,12 @@ func _evolution_check(read: Variant, pokemon: WgPokemon, condition: Dictionary) 
 	if StringName(str(condition.get("type", ""))) == &"full_moon":
 		return Wildgrass.story.has(&"full_moon") and pokemon.level >= 10
 	return read
+```
+
+The four counting conditions count in battle, one count a Pokémon (`WgPokemon.evolution_count`, kept in the save), as the reference's: its form's first counting condition says what counts. Critical hits count from 0 again after a battle that ended under the number; a faint sets a recoil count back to 0. After any battle, each of the player's own whose evolution counts is checked, as those that gained a level are:
+
+```json
+[{ "species": "annihilape", "form": 0, "conditions": [{ "type": "move_hits", "value": 20, "move": "rage_fist" }] }]
 ```
 
 Or by name: set the party config's `evolution_checks` to a script, and write `{"type": "check", "value": "wears_scarf"}`:
@@ -168,6 +178,22 @@ func wears_scarf(pokemon: WgPokemon, _party: WgPartyService) -> bool:
 | `evolution` | `res://addons/wildgrass/party/evolution_screen.tscn` (`WgEvolutionScreen`) | `{pokemon, into, into_form, forced, background}` (without `background`, its `Backdrop` is black: nothing under it shows, the battle's screen after one); `run()` plays it and returns true once evolved; signal `ended(evolved)` |
 
 Each is set by the project setting of its id: *wildgrass/screens/level_up*, *wildgrass/screens/move_teaching*, *wildgrass/screens/move_reminder*, *wildgrass/screens/evolution* (see [Replace a screen](Replace-a-screen)). With no `evolution` screen, a Pokémon evolves at once. The level-up window's stat words are its `stat_texts` (`wg.level_up.hp` …); the evolution's messages are `evolving_text`, `stopped_text`, `evolved_text`. The messages of growing and teaching are keys held by `Wildgrass.party`: `grew_text` (`wg.party.grew`), `grew_by_experience_text` (`wg.party.grew_by_experience`), `traded_text` (`wg.party.traded`), `learned_text`, `wants_text`, `which_text`, `forget_text`, `forgot_text`, `give_up_text`, `did_not_text` (`wg.teach.*`); set one to another key to change it.
+
+## The Pokérus
+
+A Pokémon's `pokerus` holds its strain (1 to 15) in the high 4 bits and the days left in the low 4: infected while days are left, cured once none are; either way its EVs are doubled. As the reference's:
+
+- after any battle, each of the party infected as it ended infects its two neighbours (the party is a ring), then each of the player's own that was on the field during a turn catches it 3 times in 65,536. A strain lasts its number modulo 4, plus 1, days. Cured or infected, it is never caught again;
+- each midnight of the game's day (`Wildgrass.daytime.days()`) takes a day off the party's infected, 4 days at most at once (a game loaded days later); none while the game's time stands still (`Wildgrass.daytime.paused`). The boxes' Pokémon keep theirs.
+
+| Call | Does |
+|---|---|
+| `WgPokerus.infect(pokemon, strain)` | infects it, unless infected or cured; false then |
+| `WgPokerus.is_infected(pokemon)`, `is_cured(pokemon)` | its state |
+| `WgPokerus.pass_days(pokemon_list, days)` | takes `days` off each infected |
+| `Wildgrass.pokerus` | the days going by; its last day counted is the save's `pokerus` part |
+
+To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Give the player a Pokémon](Give-the-player-a-Pokemon).
 
 ## See also
 

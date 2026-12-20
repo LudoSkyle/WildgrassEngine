@@ -100,7 +100,8 @@ Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: s
 | `learnt_moves` | every move it has known |
 | `ball`, `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`, `caught_by_player` | where and how it was caught (the summary's memo) |
 | `steps_left` | above 0: an egg |
-| `pokerus`, `conditions` | Pokérus; contest conditions |
+| `pokerus`, `conditions` | Pokérus (see [Make Pokémon grow](Make-Pokemon-grow#the-pokérus)); contest conditions |
+| `evolution_count` | what its counting evolution counted in battle (see [Make Pokémon grow](Make-Pokemon-grow#evolution-conditions)) |
 | `ribbons`, `title_ribbon` | see [Add a ribbon](Add-a-ribbon) |
 
 Its stats, each division rounded down: HP is `(IV + 2 × base + EV / 4) × level / 100 + 10 + level` (Shedinja: 1); the others `((2 × base + EV / 4 + IV) × level / 100 + 5) × nature / 100`.

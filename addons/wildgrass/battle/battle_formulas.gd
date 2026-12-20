@@ -7,6 +7,7 @@ extends RefCounted
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
+const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 
 ## The reference gives no recoil after a blow a doll took (Substitute), the
@@ -326,6 +327,7 @@ static func after_blow(
 		else:
 			effect.on_post_damage_death(battle, target, lost, user, move)
 	_BattleIllusion.after_blow(battle, user, move, target)
+	_BattleGrowth.after_blow(user, move, critical)
 
 
 ## The damage `move` of `user` deals `target`, as the target's effects
