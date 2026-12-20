@@ -250,8 +250,9 @@ func test_a_screen_cell_turns_through_its_point_for_a_foe() -> void:
 	var focus := WgBattleAnimation.Focus.SCREEN
 	var point := _Player._point(null, animation, focus, Vector2(10, 4), {}, false)
 	assert_object(point).is_equal(Vector2(170, 140))
+	# As the reference's: (160, 36) less its offset, through (160, 86).
 	point = _Player._point(null, animation, focus, Vector2(10, 4), {}, true)
-	assert_object(point).is_equal(Vector2(150, 80))
+	assert_object(point).is_equal(Vector2(150, 32))
 
 
 ## A full form of `frames`, `more` its other fields, saved as `file`.
@@ -439,6 +440,50 @@ func test_a_spread_move_plays_its_user_s_part_once_and_its_target_s_on_each_foe(
 	# The target's on both foes at once.
 	assert_int((shown[1]["cells"] as Array).size()).is_equal(2)
 	assert_bool(shown[1]["cells"][0][0] == shown[1]["cells"][1][0]).is_false()
+
+
+func test_a_spread_move_draws_its_screen_cells_sounds_and_flashes_once() -> void:
+	_world._move(&"wave", &"water", WgMove.Category.SPECIAL, 200, {"target": &"adjacent_all_foe"})
+	_world.add_party(
+		[_world.make(&"plainmon", [&"wave"], 100), _world.make(&"aquamon", [&"wave"], 100)]
+	)
+	var on_target := WgBattleAnimation.cell_of(0, Vector2.ZERO, WgBattleAnimation.Focus.TARGET)
+	var on_screen := WgBattleAnimation.cell_of(1, Vector2.ZERO, WgBattleAnimation.Focus.SCREEN)
+	var frame := _cells([on_target, on_screen])
+	_form(
+		"wave.tres",
+		[frame, frame],
+		{
+			"timings":
+			[
+				{
+					"frame": 0,
+					"sound": "boom",
+					"flash": "screen",
+					"color": Color.RED,
+					"seconds": 0.1
+				},
+				{"frame": 0, "flash": "picture", "color": Color.BLUE, "seconds": 0.1},
+			]
+		}
+	)
+	_table({"wave": {"target": "wave.tres"}})
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept"])
+	var battle := _world.battle(
+		_world.party.all(),
+		[_world.make(&"flamon", [&"tackle"], 2), _world.make(&"birdmon", [&"tackle"], 2)]
+	)
+	battle.setup.double = true
+	battle.config.critical_rates.assign([0])
+	assert_str(await _world.play(battle)).is_equal("won")
+	var shown := _with_cells(_seen)
+	# A cell on each foe, the screen's once.
+	assert_int((shown[0]["cells"] as Array).size()).is_equal(3)
+	var screen_cells := (shown[0]["cells"] as Array).filter(
+		func(cell: Array) -> bool: return cell[0] == _Player.SCREEN_POINT
+	)
+	assert_int(screen_cells.size()).is_equal(1)
+	assert_int(_world.fake_audio.played.count("effect boom")).is_equal(1)
 
 
 func test_the_user_s_bar_comes_back_once_its_animation_ends() -> void:
