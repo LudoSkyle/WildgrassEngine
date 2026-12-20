@@ -1965,15 +1965,16 @@ plays none.
 Tests: `tests/battle/table_animation_event_test.gd::test_a_stat_changed_plays_once_whatever_its_stages_after_its_event`,
 `tests/battle/table_animation_event_test.gd::test_a_stat_out_of_reach_plays_nothing`
 
-### BTL-234 A weather plays as it starts and each turn's end, a terrain as it starts, a flinch before its words
+### BTL-234 A weather plays as it starts and each turn's end, a terrain as it starts and ends, a flinch before its words
 
 The `weathers` table's row of the weather, on no Pokémon: as it starts,
 before its words, and at each turn's end while it lasts (not on its last),
 before its raging words, even when Cloud Nine keeps it from being felt,
 as the reference's. The strong winds play the `effects` table's
 `strong_winds` on the first Pokémon fighting instead. A terrain plays the
-`terrains` table's as it starts; a flinch the `effects` table's `flinch`
-before "flinched".
+`terrains` table's as it starts, and its `none` after its ending words
+(not when another takes its place); a flinch the `effects` table's
+`flinch` before "flinched".
 
 - **Given** rain starting, **then** its row before "It started to
   rain!"; at the turn's end, again; on its last, none.
@@ -1982,6 +1983,8 @@ before "flinched".
 - **Given** Delta Stream, **when** the turn ends, **then** `strong_winds`
   on the first fighting.
 - **Given** Grassy Terrain starting, **then** its row before its words.
+- **Given** Misty Terrain in place of Grassy, **then** its row alone; on
+  its last turn, `none` after its ending words.
 - **Given** Fake Out, **when** its foe flinches, **then** `flinch` right
   before "flinched".
 
@@ -1990,6 +1993,7 @@ Tests: `tests/battle/table_animation_event_test.gd::test_a_weather_plays_as_it_s
 `tests/battle/table_animation_event_test.gd::test_a_raging_weather_plays_before_its_words_even_when_not_felt`,
 `tests/battle/table_animation_event_test.gd::test_strong_winds_play_their_effect_on_the_first_pokemon_fighting`,
 `tests/battle/table_animation_event_test.gd::test_a_terrain_plays_as_it_starts`,
+`tests/battle/table_animation_event_test.gd::test_a_terrain_ending_plays_none_but_in_place_of_another`,
 `tests/battle/table_animation_event_test.gd::test_a_flinch_plays_before_its_words`
 
 ### BTL-235 The screen plays a table's row as drawn on its Pokémon, its `_back` file on the player's side, a weather's at the screen's point
@@ -1997,7 +2001,8 @@ Tests: `tests/battle/table_animation_event_test.gd::test_a_weather_plays_as_it_s
 The `battle_animations` table names, beside `moves`, a file by status
 (`statuses`), `rise` and `fall` (`stats`), weather (`weathers`), terrain
 (`terrains`) and effect (`effects`). A row plays on its Pokémon, never
-turned for a foe's (as the reference, which has a sheet for each side);
+turned for a foe's (as the reference, which has a sheet for each side)
+but an effect's, an RPG Maker animation turned as its form says;
 on the player's side, `<name>_back` first when named. On no Pokémon, a
 sheet stands at the screen's point. The bars stay as they are; nothing
 named plays nothing and takes no time. A value that is not a file is
@@ -2008,6 +2013,8 @@ reported and left out.
   were; with `fall` alone, `fall`.
 - **Given** a full form turning its cells named for paralysis, **when**
   the foe is paralysed, **then** its cell on the foe as drawn.
+- **Given** a full form turning its cells named for `flinch`, **when**
+  the foe flinches, **then** its cell on the foe turned.
 - **Given** `rain`, **when** the foe's Rain Dance starts it, **then** its
   cells at the screen's point.
 - **Given** only `rise`, **when** the foe's Growl lowers Plainmon's
@@ -2018,10 +2025,39 @@ reported and left out.
 Tests: `tests/battle/move_animation_screen_test.gd::test_a_stat_s_row_plays_its_back_file_on_the_player_s_pokemon_the_bars_kept`,
 `tests/battle/move_animation_screen_test.gd::test_a_row_with_no_back_file_plays_its_own_on_the_player_s_side`,
 `tests/battle/move_animation_screen_test.gd::test_a_row_plays_as_drawn_on_a_foe_never_turned`,
+`tests/battle/table_animation_screen_test.gd::test_an_effect_s_row_is_turned_for_a_foe_s_pokemon`,
 `tests/battle/move_animation_screen_test.gd::test_a_weather_s_row_plays_at_the_screen_s_point`,
 `tests/battle/move_animation_screen_test.gd::test_a_row_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
 `tests/battle/battle_animation_test.gd::test_the_other_tables_name_a_file_and_the_player_s_side_its_back_one`,
 `tests/battle/battle_animation_test.gd::test_the_other_tables_report_a_name_not_a_file`
+
+### BTL-236 A status or stat sheet stands on its Pokémon's foot; a terrain's picture veils the background, the battle not waiting
+
+A form anchored at `FOOT` stands each `USER` or `TARGET` cell's bottom
+on its picture's bottom, its offset from there, whatever the cell's zoom
+(a screen cell where it is), as the reference's status and stat sheets.
+A terrain's row naming a picture (`.png`) is its veil: from the screen's
+top left, over the background and under the Pokémon, fading in over 0.3
+seconds on the screen's clock while the battle goes on; it stays, then
+fades out over 0.3 seconds at its `none`; another terrain's veil takes
+its place at once, from nothing, as the reference's.
+
+- **Given** a form at `FOOT` with a cell of 192 and one of 96 turned
+  over, **when** it plays on the foe, **then** their bottoms on the foe's
+  picture's, a screen cell at the screen's point.
+- **Given** Electric Terrain's picture, **when** it starts, **then** its
+  veil under both pictures, from the top left, rising over 0.3 seconds,
+  staying; the battle as long as with no table.
+- **Given** a terrain of 1 turn, **when** it ends, **then** its veil
+  fades out over 0.3 seconds and hides.
+- **Given** Electric Surge's terrain, **when** Grassy Terrain takes its
+  place, **then** its veil shown at once from nothing, rising.
+
+Tests: `tests/battle/table_animation_screen_test.gd::test_a_foot_anchored_cell_stands_on_its_picture_s_bottom`,
+`tests/battle/table_animation_screen_test.gd::test_a_terrain_s_veil_fades_in_under_the_pictures_and_stays`,
+`tests/battle/table_animation_screen_test.gd::test_the_battle_does_not_wait_for_a_terrain_s_veil`,
+`tests/battle/table_animation_screen_test.gd::test_a_terrain_s_veil_fades_out_as_it_ends`,
+`tests/battle/table_animation_screen_test.gd::test_another_terrain_s_veil_pops_from_nothing_in_place_of_the_one_shown`
 
 ## Rotation battles
 

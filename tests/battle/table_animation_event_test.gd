@@ -288,3 +288,15 @@ func test_a_terrain_plays_as_it_starts() -> void:
 	Terrain.start(battle, &"grassy_terrain", null)
 	assert_array(_rows(battle.events)).is_equal([[&"terrains", &"grassy_terrain", null]])
 	assert_int(_row_at(battle.events)).is_less(_said_at(battle.events, "wg.battle.grassy_terrain"))
+
+
+func test_a_terrain_ending_plays_none_but_in_place_of_another() -> void:
+	var battle := _quiet()
+	Terrain.start(battle, &"grassy_terrain", null)
+	battle.events.clear()
+	Terrain.start(battle, &"misty_terrain", null)
+	assert_array(_rows(battle.events)).is_equal([[&"terrains", &"misty_terrain", null]])
+	(battle.terrain as Terrain).turns = 1
+	var events := _turn(battle)
+	assert_array(_rows(events)).is_equal([[&"terrains", &"none", null]])
+	assert_int(_row_at(events)).is_greater(_said_at(events, "wg.battle.misty_terrain.ended"))

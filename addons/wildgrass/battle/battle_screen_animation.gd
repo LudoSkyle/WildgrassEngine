@@ -8,11 +8,14 @@ extends RefCounted
 
 const _Player := preload("res://addons/wildgrass/battle/battle_animation_player.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
+const _ScreenVeil := preload("res://addons/wildgrass/battle/battle_screen_veil.gd")
 ## Where the animations are, in the `graphics` folder.
 const FOLDER := "animations/"
 
 ## What plays them on the screen.
 var player: _Player
+## The terrain's veil.
+var veil: _ScreenVeil
 
 var _screen: WeakRef
 var _table: WgBattleAnimationsConfig
@@ -30,6 +33,7 @@ func _init(screen: WgBattleScreen, table: WgBattleAnimationsConfig, paths: WgPat
 	_table = table
 	_paths = paths
 	player = _Player.new(screen)
+	veil = _ScreenVeil.new(screen)
 
 
 ## Asks the loader for the files `events`' animations play, read meanwhile.
@@ -87,10 +91,14 @@ func play(event: WgBattleEvent) -> void:
 
 
 ## Plays the row of another table on its Pokémon as drawn, never turned
-## for a foe's (a side has its own in a `_back` file); on none (a weather,
-## a terrain) a sheet is drawn at the screen's point. The bars left as they
+## for a foe's (a side has its own in a `_back` file) but an effect's; on
+## none (a weather, a terrain) a sheet is drawn at the screen's point. A
+## terrain's picture (`.png`) is its veil instead, the battle not waiting
+## for it; `none`, the terrain gone, fades it out. The bars left as they
 ## are; nothing when it names nothing.
 func _play_row(screen: WgBattleScreen, event: WgBattleEvent) -> void:
+	if _table_of(event) == &"terrains" and _veiled(event):
+		return
 	var on := event.battler
 	if on == null:
 		for shown: WgBattler in screen._shown:
@@ -102,10 +110,29 @@ func _play_row(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	if on == null or played == null:
 		return
 	var targets: Array[WgBattler] = [on]
+	var as_drawn := _table_of(event) != &"effects"
 	if played is PackedScene:
-		await player.play_scene(played, on, targets, true, true)
+		await player.play_scene(played, on, targets, true, as_drawn)
 	else:
-		await player.play(played, on, targets, true, true)
+		await player.play(played, on, targets, true, as_drawn)
+
+
+## True if `event`, a terrain's, is its veil's: shown, or faded out.
+func _veiled(event: WgBattleEvent) -> bool:
+	if event.what == &"none":
+		veil.fade(null)
+		return true
+	var file := _file(event, "screen")
+	if file.get_extension().to_lower() != "png":
+		return false
+	var path := _path(file)
+	var texture := _read(file, path) as Texture2D
+	if texture == null:
+		if _paths != null:
+			_paths.report_missing(path, "battle_animations")
+		return true
+	veil.fade(texture)
+	return true
 
 
 ## The files read, and the loads asked, let go: the screen closing.
@@ -158,14 +185,7 @@ func _resource(file: String, part: String) -> Resource:
 	if _loaded.has(key):
 		return _loaded[key]
 	var path := _path(file)
-	var read: Resource
-	if _asked.has(path):
-		_asked.erase(path)
-		read = ResourceLoader.load_threaded_get(path)
-	elif ResourceLoader.exists(path):
-		read = load(path)
-	elif _paths != null and file.get_extension().to_lower() == "png":
-		read = _paths.texture(path)
+	var read := _read(file, path)
 	var made: Resource = null
 	if read is Texture2D:
 		var focus := WgBattleAnimation.Focus.USER
@@ -180,6 +200,19 @@ func _resource(file: String, part: String) -> Resource:
 		_paths.report_missing(path, "battle_animations")
 	_loaded[key] = made
 	return made
+
+
+## `file`, at `path`, read: its load asked meanwhile, in the project, or
+## a picture outside it; null when missing.
+func _read(file: String, path: String) -> Resource:
+	if _asked.has(path):
+		_asked.erase(path)
+		return ResourceLoader.load_threaded_get(path)
+	if ResourceLoader.exists(path):
+		return load(path)
+	if _paths != null and file.get_extension().to_lower() == "png":
+		return _paths.texture(path)
+	return null
 
 
 ## A file's key: a sheet is centred on the user, on its targets or on the
