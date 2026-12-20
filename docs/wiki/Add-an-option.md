@@ -22,6 +22,7 @@ The engine's options:
 | `language` | the languages that can be chosen | the language shown | `Wildgrass.texts.language` (see [Translate your game](Translate-your-game)) |
 | `auto_run` | on, off | off | the player runs without holding the run key; shown only if `order` names it |
 | `battle_style` | switch, set | switch | whether the player is asked to switch when a trainer's Pokémon faints (`Wildgrass.battles.offers_switch`, see [Add a trainer](Add-a-trainer)) |
+| `menu_style` | the scenes of the config's `menu_styles` | the first | the pause menu opened (`Wildgrass.screens.set_scene(&"menu", …)`), shown by each style's `name`; added only when `menu_styles` lists two or more (texts `wg.options.menu_style`, `menu_style_help`) |
 | `autosave` | on, off | off | the game saves itself at each change of map, once the player saved it; added only when the `save` config's `autosave` is on (see [Save the game](Save-the-game)) |
 | `controls` | none: an entry | | confirm opens the controls screen, where the player changes the keys and buttons (see [Change the controls](Change-the-controls#the-controls-screen)) |
 
@@ -95,7 +96,8 @@ An option without values, or whose default is not among them, is refused, logged
 
 | Field | Default | Meaning |
 |---|---|---|
-| `order` | `message_speed`, `message_frame`, `battle_style`, `music_volume`, `effects_volume`, `cries_volume`, `language`, `autosave`, `controls` | the options shown, in order |
+| `order` | `message_speed`, `message_frame`, `battle_style`, `menu_style`, `music_volume`, `effects_volume`, `cries_volume`, `language`, `autosave`, `controls` | the options shown, in order |
+| `menu_styles` | `[]` | the pause menus a player picks from, each `{"name": its words, "scene": the menu's scene}`, the first at first; Studio's look has two: `studio_menu_screen.tscn` and `studio_column_menu_screen.tscn` |
 | `message_speeds` | `[0.5, 1.0, 2.0]` | each speed, times the `dialogue` config's letters per second, the slowest first |
 | `message_speed` | `2` | the speed a player starts with, 1 for the first |
 

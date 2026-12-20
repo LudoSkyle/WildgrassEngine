@@ -1,12 +1,8 @@
 # Interface screens: what is left
 
-The item received, the save confirmation and the debug screen are built
-(`archive/43-interface-screens.md`). Left, one pull request each:
+The item received, the save confirmation, the debug screen and the menu
+style are built (`archive/43-interface-screens.md`). Left, one pull request:
 
-- **Menu style.** A game setting chooses the pause menu: Studio's
-  (the default) or the older one, a column of entries in a window against
-  the top right corner, drawn with Studio's pictures. The way to an entry's
-  screen stays as it is: the menu slides out, then the screen, no fade.
 - **Quest banner.** A style chosen in the config: a message-frame window
   centred at the top, "New quest" in colour then the quest's name, sliding
   down, staying and sliding back up; the current banner kept as a style.
