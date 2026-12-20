@@ -58,7 +58,7 @@ it, and no second way is added.**
 | Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
 | Changing form | banner, `change_form()`, its `form` event and words; `schooling.gd` made the base of the forms by HP | 8 | 9, 40 |
 | A terrain's start | in `effects/terrain.gd`, as the weather's `start()`, shared with `procedures/terrain.gd` | 34 | — |
-| Reflecting a move | a target/user remap in `use_move()` before the procedure | 20 | 38 |
+| Reflecting a move | in the procedure's chain, once accuracy, immunity and Protect are tested: the targets whose effects send it back (`on_move_reflection`, `reflectors()`) have it played by them on its user; Snatch's thief swapped in as its user in `use_move()` (`snatcher()`), its target marked `snatched` | 20 | 38 |
 
 ## Slips fixed
 
@@ -573,6 +573,18 @@ Visible choices:
 - Torment on a Pokémon already tormented: "But it failed!" in the main
   games.
 
+Batch 19 is built (MOV-281 to MOV-283). A move's user is stopped by its
+own effects, then by its foes' (`on_move_prevention_foe`, Imprison's):
+`prevention()` of `battle_field.gd`. Encore turns its target's move left
+this turn into the move encored (`replace_move()` of `battle_order.gd`)
+and refuses the others in the menu with the Choice items' words. Its
+turns wait while its holder is asleep, frozen or flinched, as the
+reference's code reads (it never ends them early). Two wikis agree an
+Encore'd Pokémon whose move is disabled struggles: Struggle goes through
+Encore. Everything else keeps the reference: the wikis are silent on
+Torment used twice, and only Poképédia leaves out Metronome and the
+moves calling another from Encore.
+
 ### Batch 20: Snatch, Magic Coat
 
 Priority moves for the turn that steal or reflect a move flagged so.
@@ -584,6 +596,20 @@ Visible choices:
 - A Mold Breaker user goes past Magic Coat in the reference; not in the
   main games.
 - Snatch steals an ally's move too in the reference.
+
+Batch 20 is built (MOV-284, MOV-285). A move flagged `reflectable`
+reaching a target whose effects send it back (`on_move_reflection`,
+Magic Coat's) is played by that target on its user, as the main games (the reference
+has the user play it on itself), once accuracy, immunity and Protect are
+tested, as the reference: a miss stays a miss, and a move sent back is
+not sent again. Spikes and the other hazards sent back land on their
+user's side, as the reference, their layers counted there (`thrower()`).
+A `snatchable` move is played by the fastest other Pokémon waiting to
+steal it, its user's PP spent and its history kept, the user marked
+`snatched` for the turn. The rest keeps the reference: the wikis are
+silent on the words, on Mold Breaker and on allies. Thunder Wave on a
+Ground holder of Magic Coat is sent back, as the reference tests Ground
+at the status, after the reflection.
 
 ### Batch 21: Camouflage, Soak, Conversion, Conversion 2, Reflect Type
 
@@ -805,6 +831,15 @@ Visible choices:
   reference.
 - Unaware: the attacker's raised Attack counts on a critical hit in the
   reference.
+
+Batch 37 is built (ABL-102 to ABL-112), as the reference throughout:
+Poképédia alone is readable (Bulbapedia and the fandom unreachable), so
+neither visible choice departs. Tangled Feet, Serene Grace and Super Luck
+are `abilities/odds.gd`; Simple and Wonder Guard have their own scripts.
+No Guard and Unaware are read by id in `battle_formulas.gd` (the chance of
+hit, the damage's stages), Scrappy in its `type_factors()` (which now
+takes the move's user), Rock Head in `battle_health.gd`'s recoil, Light
+Metal in `weight()` of `battler.gd`.
 
 ### Batch 38: Stall, Analytic, Parental Bond, Skill Link, Truant, Triage, Dancer, Magic Bounce
 

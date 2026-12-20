@@ -1525,6 +1525,126 @@ Tests: `tests/battle/copied_moves_test.gd::test_grudge_drains_the_move_that_knoc
 `tests/battle/copied_moves_test.gd::test_grudge_s_holder_fainting_otherwise_drains_nothing`,
 `tests/battle/copied_moves_test.gd::test_grudge_s_drain_says_it_and_drains_the_first_slot_of_its_move`
 
+### MOV-281 Encore has its target use its last move again three turns
+
+Encore has its target use only the move it used last for `encore_turns`
+(3) turns, the turn it is used counted, as the reference: "{pokemon}
+received an encore!". Its target's move left this turn becomes that move.
+Another move is refused in the menu ("{pokemon} cannot use {move}!")
+and fails if used anyway. Its turns wait while its target is asleep,
+frozen or flinched, as the reference. It ends once the move has no PP
+left: "{pokemon}'s encore ended!". "But it failed!" on a target that
+tried no move, already made to use one (an Encore, a rampage, a Shell
+Trap), on a move of `encore_excluded`, without PP or not its own.
+
+- **Given** a foe that used Jab, **when** a Pokémon uses Encore, **then**
+  the foe can choose only Jab for three turns.
+- **Given** an Encore'd Pokémon whose move is disabled, **when** it acts,
+  **then** it uses Struggle.
+
+Tests: `tests/battle/refused_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/refused_moves_test.gd::test_encore_has_its_target_use_its_last_move_three_turns`,
+`tests/battle/refused_moves_test.gd::test_encore_turns_its_target_s_move_left_this_turn_into_its_last`,
+`tests/battle/refused_moves_test.gd::test_encore_s_holder_cannot_choose_another_move`,
+`tests/battle/refused_moves_test.gd::test_encore_s_holder_using_another_move_fails_but_struggles`,
+`tests/battle/refused_moves_test.gd::test_an_encored_move_disabled_leaves_struggle_as_the_main_games`,
+`tests/battle/refused_moves_test.gd::test_encore_s_turns_wait_while_its_holder_is_held_up`,
+`tests/battle/refused_moves_test.gd::test_encore_ends_once_its_move_has_no_pp_left`,
+`tests/battle/refused_moves_test.gd::test_encore_fails_on_a_target_that_tried_nothing`,
+`tests/battle/refused_moves_test.gd::test_encore_on_a_target_that_moved_this_turn_holds_it_next_turns`,
+`tests/battle/refused_moves_test.gd::test_encore_is_kept_off_by_protect`,
+`tests/battle/refused_moves_test.gd::test_encore_lasts_the_turns_the_config_says`,
+`tests/battle/refused_moves_test.gd::test_encore_s_move_is_one_its_target_may_use_again`,
+`tests/battle/refused_moves_test.gd::test_encore_s_default_list_is_the_reference_s`
+
+Why: Better than the reference: two wikis agree an Encore'd Pokémon whose
+move is disabled struggles; the reference has it try the move, stopped.
+
+### MOV-282 Torment keeps its target from using a move twice in a row
+
+Torment's target can't use the move it used last since it came out
+(Struggle left aside) till it leaves, unless Instruct has it used:
+"{pokemon} was subjected to torment!". Refused in the menu ("{pokemon}
+can't use the same move twice in a row due to the torment!"); "But it
+failed!" if used anyway. A target tormented already: "It doesn't
+affect…", as the reference.
+
+- **Given** a foe that used Jab under Torment, **when** it chooses again,
+  **then** Jab is refused.
+
+Tests: `tests/battle/refused_moves_test.gd::test_torment_keeps_its_target_from_its_last_move_twice_in_a_row`,
+`tests/battle/refused_moves_test.gd::test_a_tormented_pokemon_s_last_move_chosen_is_refused`,
+`tests/battle/refused_moves_test.gd::test_a_tormented_pokemon_using_its_last_move_again_fails`,
+`tests/battle/refused_moves_test.gd::test_torment_refuses_only_the_last_move_since_it_came_out_struggle_aside`,
+`tests/battle/refused_moves_test.gd::test_torment_doesn_t_affect_one_tormented_already`
+
+### MOV-283 Imprison seals its user's moves from its foes
+
+Imprison's user's foes on the field can't use a move it knows, Struggle
+aside, till it leaves: "{pokemon} sealed any moves its target shares with
+it!". Refused in the menu and stopped if used anyway: "{pokemon} can't use
+its sealed {move}!". Its holder and its allies use them. "But it failed!"
+from a user sealing already.
+
+- **Given** a Pokémon knowing Jab that used Imprison, **when** a foe
+  knowing Jab chooses, **then** Jab is refused.
+
+Tests: `tests/battle/refused_moves_test.gd::test_imprison_seals_its_user_s_moves_from_its_foes`,
+`tests/battle/refused_moves_test.gd::test_a_move_sealed_used_anyway_is_stopped`,
+`tests/battle/refused_moves_test.gd::test_imprison_fails_on_a_user_sealing_already`,
+`tests/battle/refused_moves_test.gd::test_imprison_spares_its_holder_its_allies_and_ends_as_it_leaves`
+
+### MOV-284 Snatch steals the next move flagged so another uses
+
+For the turn, Snatch's user waits: "{pokemon} waits for a target to make
+a move!". The next `snatchable` move another Pokémon uses, a foe's or an
+ally's, is played by the fastest of those waiting, on itself, as the
+reference: "{pokemon} snatched {target}'s move!". The move's user spends
+its PP and remembers the move; it is marked `snatched` for the turn.
+"But it failed!" from a user waiting already.
+
+- **Given** a Pokémon that used Snatch, **when** a foe uses Swords Dance,
+  **then** the Snatch user's Attack rises, not the foe's.
+
+Tests: `tests/battle/reflected_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/reflected_moves_test.gd::test_snatch_steals_a_foe_s_move_flagged_so`,
+`tests/battle/reflected_moves_test.gd::test_snatch_waits_this_turn_only`,
+`tests/battle/reflected_moves_test.gd::test_snatch_fails_from_a_user_waiting_already`,
+`tests/battle/reflected_moves_test.gd::test_the_stolen_move_is_played_by_its_thief`,
+`tests/battle/reflected_moves_test.gd::test_the_fastest_other_one_waiting_steals_an_ally_s_move_too`,
+`tests/battle/reflected_moves_test.gd::test_the_thief_s_own_abilities_play_the_stolen_move`
+
+### MOV-285 Magic Coat sends a status move back to its user
+
+For the turn, Magic Coat's user sends back the `reflectable` status moves
+reaching it: "{pokemon} shrouded itself with Magic Coat!". Once accuracy,
+immunity and Protect are tested, the move is played by its holder on its
+user, unsaid, as the reference; a move sent back is not sent again, and a
+Mold Breaker user goes past it. Spikes, Toxic Spikes, Stealth Rock and
+Sticky Web sent back land on their user's side, their layers counted
+there. "But it failed!" when its
+user acts last this turn.
+
+- **Given** a Pokémon that used Magic Coat, **when** a foe uses Leer on
+  it, **then** the foe's Defense falls.
+
+Tests: `tests/battle/reflected_moves_test.gd::test_magic_coat_sends_a_status_move_back_unsaid`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_fails_from_a_user_acting_last`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_lasts_the_turn`,
+`tests/battle/reflected_moves_test.gd::test_a_mold_breaker_goes_past_magic_coat_as_the_reference`,
+`tests/battle/reflected_moves_test.gd::test_a_holder_immune_or_missed_sends_nothing_back`,
+`tests/battle/reflected_moves_test.gd::test_spikes_sent_back_land_on_their_user_s_side`,
+`tests/battle/reflected_moves_test.gd::test_every_hazard_sent_back_lands_on_its_user_s_side`,
+`tests/battle/reflected_moves_test.gd::test_a_move_sent_back_is_not_sent_again`,
+`tests/battle/reflected_moves_test.gd::test_only_a_status_move_flagged_so_is_sent_back`,
+`tests/battle/reflected_moves_test.gd::test_a_move_sent_back_is_played_by_its_holder`,
+`tests/battle/reflected_moves_test.gd::test_a_holder_sends_a_move_back_once_whatever_its_effects`,
+`tests/battle/reflected_moves_test.gd::test_magic_coat_fails_as_any_move_its_user_may_not_use`
+
+Why: Better than the reference: the holder plays the move it sends back,
+its user the target, as the main games; the reference has the user play
+it on itself.
+
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
 Not when no target is left, nor when it was kept from moving.

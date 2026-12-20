@@ -458,6 +458,13 @@ const _SKY_REACHING: Array[String] = [
 @export var kings_shield_attack := -1
 ## Spite: the PP it cuts from its target's last move, at most those left.
 @export var spite_pp := 4
+## Encore: the turns it lasts, the one it is used on counted, as the
+## reference's.
+@export var encore_turns := 3
+## The moves Encore never makes its target use again, as the reference's.
+@export var encore_excluded: Array[String] = [
+	"encore", "mimic", "mirror_move", "sketch", "struggle", "transform"
+]
 ## Bind and its kind: the turns a Pokémon is bound, one of these drawn.
 @export var bind_turns: Array[int] = [4, 5]
 ## A Pokémon bound loses its max HP / this at each end of turn.

@@ -14,6 +14,11 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"sketch": preload("res://addons/wildgrass/battle/procedures/sketch.gd"),
 	&"spite": preload("res://addons/wildgrass/battle/procedures/spite.gd"),
 	&"grudge": preload("res://addons/wildgrass/battle/procedures/grudge.gd"),
+	&"encore": preload("res://addons/wildgrass/battle/procedures/encore.gd"),
+	&"torment": preload("res://addons/wildgrass/battle/procedures/torment.gd"),
+	&"imprison": preload("res://addons/wildgrass/battle/procedures/imprison.gd"),
+	&"snatch": preload("res://addons/wildgrass/battle/procedures/snatch.gd"),
+	&"magic_coat": preload("res://addons/wildgrass/battle/procedures/magic_coat.gd"),
 }
 
 

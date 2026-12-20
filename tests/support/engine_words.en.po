@@ -828,6 +828,12 @@ msgstr "Choose a Pokémon."
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
 
+msgid "wg.field_moves.nothing_here"
+msgstr "There doesn't seem to be anything here..."
+
+msgid "wg.field_moves.scent_faded"
+msgstr "The sweet scent faded for some reason..."
+
 msgid "wg.bag.used"
 msgstr "{player} used the {item}."
 
@@ -4319,3 +4325,96 @@ msgstr "The wild {pokemon}’s {move} lost all of its PP due to the grudge!"
 
 msgid "wg.battle.grudge.taken.foe"
 msgstr "The opposing {pokemon}’s {move} lost all of its PP due to the grudge!"
+
+msgid "wg.battle.encore"
+msgstr "{pokemon} received an encore!"
+
+msgid "wg.battle.encore.wild"
+msgstr "The wild {pokemon} received an encore!"
+
+msgid "wg.battle.encore.foe"
+msgstr "The opposing {pokemon} received an encore!"
+
+msgid "wg.battle.encore.ended"
+msgstr "{pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.wild"
+msgstr "The wild {pokemon}’s encore ended!"
+
+msgid "wg.battle.encore.ended.foe"
+msgstr "The opposing {pokemon}’s encore ended!"
+
+msgid "wg.battle.torment"
+msgstr "{pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.wild"
+msgstr "The wild {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.foe"
+msgstr "The opposing {pokemon} was subjected to torment!"
+
+msgid "wg.battle.torment.refused"
+msgstr "{pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.wild"
+msgstr "The wild {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.torment.refused.foe"
+msgstr "The opposing {pokemon} can’t use the same move twice in a row due to the torment!"
+
+msgid "wg.battle.imprison"
+msgstr "{pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.wild"
+msgstr "The wild {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.foe"
+msgstr "The opposing {pokemon} sealed any moves its target shares with it!"
+
+msgid "wg.battle.imprison.refused"
+msgstr "{pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.wild"
+msgstr "The wild {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.imprison.refused.foe"
+msgstr "The opposing {pokemon} can’t use its sealed {move}!"
+
+msgid "wg.battle.snatch"
+msgstr "{pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.wild"
+msgstr "The wild {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.snatch.foe"
+msgstr "The opposing {pokemon} waits for a target to make a move!"
+
+msgid "wg.battle.magic_coat"
+msgstr "{pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.wild"
+msgstr "The wild {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.magic_coat.foe"
+msgstr "The opposing {pokemon} shrouded itself with Magic Coat!"
+
+msgid "wg.battle.snatched"
+msgstr "{pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild"
+msgstr "{pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe"
+msgstr "{pokemon} snatched the opposing {target}’s move!"
+
+msgid "wg.battle.snatched.wild"
+msgstr "The wild {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_wild.wild"
+msgstr "The wild {pokemon} snatched the wild {target}’s move!"
+
+msgid "wg.battle.snatched.foe"
+msgstr "The opposing {pokemon} snatched {target}’s move!"
+
+msgid "wg.battle.snatched.at_foe.foe"
+msgstr "The opposing {pokemon} snatched the opposing {target}’s move!"

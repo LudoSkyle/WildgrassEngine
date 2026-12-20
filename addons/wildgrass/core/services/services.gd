@@ -49,6 +49,8 @@ var trainer: WgTrainerService
 var pokemon: WgPokemonService
 ## The player's Pokémon.
 var party: WgPartyService
+## The moves the party screen uses by the engine's own work (feature 42).
+var field_moves: WgFieldMoves
 ## Where the Pokémon go when the party is full (feature 33).
 var boxes: WgBoxesService
 ## The day care: Pokémon left to grow and breed.
@@ -317,6 +319,15 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.texts = texts
 	party.bag = bag
 	texts.add_placeholder("party", party.name_text)
+	field_moves = WgFieldMoves.new()
+	field_moves.party = party
+	field_moves.dialogue = dialogue
+	field_moves.encounters = encounters
+	field_moves.weather = weather
+	field_moves.maps = maps
+	field_moves.screens = screens
+	field_moves.moves = moves
+	party.field_moves = field_moves
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 
