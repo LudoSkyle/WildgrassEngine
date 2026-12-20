@@ -958,6 +958,11 @@ used up (batch 13) and asks the grown berry's own check
 the reference eats a grown Persim or Leppa Berry at once, a slip.
 Symbiosis reaches allies (batch 31).
 
+Shadow Tag (ABL-132) is `abilities/shadow_tag.gd`: it keeps a foe from
+switching out, as the reference, and from running away too, as Arena Trap
+(RCT-035), through the same `escape_refusal()`; a Ghost and a foe holding
+Shadow Tag get away, as the reference.
+
 ## Order
 
 The batches are numbered in a suggested order: those with a shared tool

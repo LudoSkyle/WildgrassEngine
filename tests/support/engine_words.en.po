@@ -3630,6 +3630,15 @@ msgstr "It traced the wild {pokemon}'s {ability}!"
 msgid "wg.battle.traced.foe"
 msgstr "It traced the opposing {pokemon}'s {ability}!"
 
+msgid "wg.battle.shadow_tag"
+msgstr "{pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.shadow_tag.wild"
+msgstr "The wild {pokemon}'s {ability} prevents switching!"
+
+msgid "wg.battle.shadow_tag.foe"
+msgstr "The opposing {pokemon}'s {ability} prevents switching!"
+
 msgid "wg.battle.protean"
 msgstr "{pokemon} transformed into the {type} type!"
 

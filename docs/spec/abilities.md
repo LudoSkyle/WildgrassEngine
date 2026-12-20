@@ -1207,6 +1207,34 @@ Tests: `tests/battle/ally_abilities_test.gd::test_queenly_majesty_keeps_a_foe_s_
 Why: as the reference's, it guards only its holder; the main games guard
 its allies too, with no two wikis to settle it.
 
+## Shadow Tag
+
+### ABL-132 Shadow Tag keeps a foe from switching out or running away while its holder stands on the field
+
+Switching: its banner, then "{pokemon}'s {ability} prevents switching!"
+naming the holder; running: its banner, then "{pokemon} can't escape!",
+Arena Trap's words. The player chooses again. A Ghost, or a foe holding
+Shadow Tag too, gets away; an ally is not held.
+
+- **Given** a wild foe with Shadow Tag, **when** the player switches,
+  **then** its banner and the words naming the foe and Shadow Tag, and
+  nothing chosen.
+- **Given** the same, **when** the player chooses Run, **then** its
+  banner and "… can't escape!", and the battle goes on.
+- **Given** a Ghost, or a Pokémon with Shadow Tag, **when** it runs from
+  a Shadow Tag foe, **then** it gets away.
+- **Given** Shadow Tag's holder fainted or off the field, or its ally,
+  **then** nothing held.
+
+Tests: `tests/battle/shadow_tag_test.gd::test_shadow_tag_keeps_a_foe_from_switching_out_its_holder_named`,
+`tests/battle/shadow_tag_test.gd::test_shadow_tag_keeps_a_foe_from_running_away_as_arena_trap`,
+`tests/battle/shadow_tag_test.gd::test_shadow_tag_lets_a_ghost_or_another_holder_go`,
+`tests/battle/shadow_tag_test.gd::test_shadow_tag_holds_only_a_foe_while_on_the_field_and_standing`
+
+Why: Better than the reference: it keeps a foe from running away too, as
+the engine's Arena Trap does (RCT-035); the reference only keeps it from
+switching out, so a wild Shadow Tag Pokémon could be fled.
+
 ## Klutz
 
 ### ABL-068 A Pokémon with Klutz holds its item but its effect does not work; suppressed, it works again
