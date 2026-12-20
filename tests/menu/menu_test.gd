@@ -456,17 +456,53 @@ func test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its
 	_world.services.audio = sounds
 	var screen := _world.menu.open() as WgMenuScreen
 	await get_tree().process_frame
-	screen.point_at(3)
+	var buttons := screen.get_node(screen.list).get_children()
+	assert_int((buttons[3] as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	var moved := InputEventMouseMotion.new()
+	moved.relative = Vector2(0, 2)
+	(buttons[3] as Control).gui_input.emit(moved)
 	screen.point_at(3)
 	assert_array([screen.selected(), _pressed(screen)]).is_equal([&"exit", 3])
+	# A row brought under a still pointer is not chosen.
+	(buttons[0] as Control).gui_input.emit(InputEventMouseMotion.new())
+	assert_str(screen.selected()).is_equal("exit")
 	screen.point_at(0)
-	_press("ui_down")
-	# A key taken this frame: the pointer waits.
-	screen.point_at(2)
-	assert_str(screen.selected()).is_equal("options")
-	await get_tree().process_frame
-	screen.click_on(3)
+	screen.point_at(9)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	(buttons[3] as Control).gui_input.emit(click)
 	assert_array(sounds.played).is_equal([&"cursor", &"cursor", &"confirm"])
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_hidden_for_an_entry_s_screen_the_menu_takes_no_pointer() -> void:
+	var screen := _world.menu.open() as WgMenuScreen
+	await get_tree().process_frame
+	await screen.hide_for_entry()
+	screen.point_at(2)
+	screen.click_on(3)
+	assert_str(screen.selected()).is_equal(String(_world.menu.shown()[0]["id"]))
+	assert_bool(screen.is_closed()).is_false()
+
+
+func test_the_wheel_moves_round_and_the_right_button_closes_the_menu() -> void:
+	var screen := _world.menu.open() as WgMenuScreen
+	await get_tree().process_frame
+	var actions := _world.dialogue.config().actions
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	assert_bool(_world.screens.handle_pointer_key(wheel, actions)).is_true()
+	assert_str(screen.selected()).is_equal("exit")
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	_world.screens.handle_pointer_key(wheel, actions)
+	_world.screens.handle_pointer_key(wheel, actions)
+	assert_int(_pressed(screen)).is_equal(1)
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	assert_bool(_world.screens.handle_pointer_key(right, actions)).is_true()
 	assert_bool(screen.is_closed()).is_true()
 
 

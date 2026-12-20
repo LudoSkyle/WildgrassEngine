@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # texts, the chosen one, the slides and the blur, the hooks, the pointer.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 
 ## Records the sounds the pointer plays.
@@ -370,8 +371,7 @@ func test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first() -> v
 	assert_bool(screen.is_closed()).is_true()
 
 
-func test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken(
-) -> void:
+func test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over() -> void:
 	var screen := _world.menu.open() as WgStudioMenuScreen
 	screen.point_at(1)
 	assert_str(screen.selected()).is_equal("bag")
@@ -380,13 +380,18 @@ func test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key
 	assert_array([screen.selected(), screen.chosen]).is_equal([&"options", 1])
 	screen.point_at(1)
 	assert_array(_sounds.played).is_equal([&"cursor"])
-	# A key taken this frame: the pointer waits.
-	_press("ui_down")
-	screen.point_at(3)
-	assert_str(screen.selected()).is_equal("save")
-	await get_tree().process_frame
 	screen.click_on(3)
 	assert_array(_sounds.played).is_equal([&"cursor", &"confirm"])
+	assert_str(screen.selected()).is_equal("exit")
+	_after(screen, 0.25)
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_the_mouse_reaches_the_buttons_through_their_pictures() -> void:
+	var screen := _opened()
+	Mouse.move_onto(_button(screen, 2))
+	assert_str(screen.selected()).is_equal("save")
+	Mouse.press_on(_button(screen, 3))
 	assert_str(screen.selected()).is_equal("exit")
 	_after(screen, 0.25)
 	assert_bool(screen.is_closed()).is_true()

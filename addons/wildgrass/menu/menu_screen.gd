@@ -1,6 +1,8 @@
 ## The pause menu's screen: a column of the entries shown, against the top
 ## right corner. Up and down move round, confirm runs the entry, cancel closes
-## it; the pointer over an entry chooses it, a click runs it. The engine's
+## it; the pointer moving over an entry chooses it, a click runs it, the right
+## button and the wheel are cancel, up and down (`core/screens/pointer.gd`,
+## every look's controls wired through `_listen()`). The engine's
 ## scene uses Godot's default theme; a game points `wildgrass/screens/menu`
 ## to its own, and may move it through the hooks `_appear()`, `_leave()`,
 ## `_hide_for_entry()` and `_show_after_entry()`, each awaited.
@@ -13,6 +15,7 @@ extends WgScreen
 const _Menu := preload("res://addons/wildgrass/menu/menu.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 @export_group("Nodes")
 ## The container the entries are added to.
@@ -183,30 +186,19 @@ func _build() -> void:
 		box.add_child(button)
 
 
-## The pointer's events on `control`, entry `index`'s.
+## The pointer's events on `control`, entry `index`'s: a look calls it for
+## each control it draws an entry with.
 func _listen(control: Control, index: int) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_STOP
-	control.mouse_entered.connect(point_at.bind(index))
-	control.gui_input.connect(_on_entry_input.bind(control, index))
+	_Pointer.listen(control, point_at.bind(index), click_on.bind(index))
 
 
-func _on_entry_input(event: InputEvent, control: Control, index: int) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		control.accept_event()
-		click_on(index)
+func _takes_pointer_keys() -> bool:
+	return true
 
 
-## The pointer is read when nothing runs and no key was taken this frame.
+## The pointer is read when nothing runs.
 func _pointable(index: int) -> bool:
-	return (
-		not _busy
-		and not is_closed()
-		and not _hidden
-		and index >= 0
-		and index < _shown.size()
-		and not menu.took_key()
-	)
+	return not _busy and not is_closed() and not _hidden and index >= 0 and index < _shown.size()
 
 
 func _cursor() -> int:
