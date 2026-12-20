@@ -53,7 +53,7 @@ The `bag` config lists the pockets in the order shown. Each item names its pocke
    Wildgrass.screens.open(&"bag")
    ```
 
-4. **Register an item.** In the bag, choose an item that is `usable`, then *Register*, then a key or *Favourite*. On the map, the shortcuts key (`actions.shortcuts` of the `movement` config) opens the shortcuts screen; a direction uses the item on that key; cancel or the same key closes it.
+4. **Register an item.** In the bag, choose an item that is `usable`, then *Register*, then a key or *Favourite*. On the map, the shortcuts key (`actions.shortcuts` of the `movement` config) opens the shortcuts screen; a direction uses the item on that key; cancel or the same key closes it. A click on a key's row uses its item and the right button closes the screen. The wheel uses nothing.
 5. **Let the player pick an item for the game.** Open the bag in a mode that chooses, and read `result` once it closes:
 
    ```gdscript

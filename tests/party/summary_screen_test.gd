@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # names keys as an imported game's, keys simulated.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _words := Translation.new()
@@ -547,3 +548,77 @@ func test_the_memo_s_date_is_the_machine_s_day() -> void:
 	assert_str(_open(pichu).memo()).contains(
 		"%02d/%02d/%04d" % [day["month"], day["day"], day["year"]]
 	)
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+## The audio service, what the screen plays recorded instead.
+class Recorded:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
+
+	func cry(_species: StringName, _form := 0, _volume := 1.0, _force := false) -> bool:
+		return true
+
+
+func _recorded() -> Recorded:
+	var audio := Recorded.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = audio
+	return audio
+
+
+# Feature 45: while moves are picked, the pointer moves the cursor on a
+# move and a click holds it or swaps it; the wheel and the right button
+# are keys.
+func test_the_pointer_moves_the_cursor_on_a_move_a_click_holds_and_swaps() -> void:
+	var audio := _recorded()
+	var pichu := _made(&"pichu", {"moves": [&"cut", &"growl", &"tackle"]})
+	var screen := _open(pichu, [pichu, _made(&"pichu")])
+	await get_tree().process_frame
+	var place := func(at: int) -> Control:
+		return screen.get_node("Page/MovePointer%d" % at) as Control
+	_press("ui_left")
+	# Not picking: the moves take nothing.
+	Mouse.move_onto(place.call(1))
+	Mouse.press_on(place.call(1))
+	assert_array([screen.move_cursor, screen.picking]).is_equal([0, false])
+	_press("ui_accept")
+	Mouse.move_onto(place.call(1))
+	Mouse.move_onto(place.call(1))
+	assert_int(screen.move_cursor).is_equal(1)
+	assert_bool(_page(screen).has("> Growl")).is_true()
+	Mouse.press_on(place.call(3))
+	assert_array([screen.move_cursor, screen.move_held]).is_equal([1, -1])
+	Mouse.press_on(place.call(2))
+	assert_array([screen.move_cursor, screen.move_held]).is_equal([2, 2])
+	Mouse.press_on(place.call(0))
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tackle", &"growl", &"cut"])
+	)
+	assert_array(audio.played).is_equal([&"cursor", &"confirm", &"confirm"])
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(screen.move_cursor).is_equal(2)
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.picking).is_false()
+	# On another page, the moves' places take nothing.
+	_press("ui_left")
+	screen.picking = true
+	Mouse.move_onto(place.call(1))
+	assert_int(screen.move_cursor).is_equal(2)
+	screen.picking = false
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(screen.index).is_equal(1)
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.is_closed()).is_true()

@@ -252,9 +252,12 @@ func spares(battle: WgBattle, battler: WgBattler) -> bool:
 	)
 
 
-## Each battler on the field it doesn't spare, the fastest first.
+## Each battler on the field it doesn't spare, by place: the player's
+## side first, as the reference's.
+## Why: The reference's order kept: Bulbapedia's and Poképédia's pages
+## on the weather give no order for these blows.
 func _hurt_all(battle: WgBattle) -> void:
-	for battler in _BattleField.by_speed(battle, battle.fighting()):
+	for battler in _by_place(battle.fighting()):
 		if battle.is_over():
 			return
 		if spares(battle, battler):
@@ -262,6 +265,17 @@ func _hurt_all(battle: WgBattle) -> void:
 		battle.say("wg.battle.%s.buffeted" % name, {"pokemon": battler.name()}, battler)
 		@warning_ignore("integer_division")
 		battle.hurt(battler, maxi(battler.max_hp / 16, 1))
+
+
+## `battlers` by side, then by place.
+static func _by_place(battlers: Array[WgBattler]) -> Array[WgBattler]:
+	var sorted := battlers.duplicate()
+	sorted.sort_custom(_before)
+	return sorted
+
+
+static func _before(one: WgBattler, other: WgBattler) -> bool:
+	return one.side < other.side or (one.side == other.side and one.position < other.position)
 
 
 static func _has_winds_ability(battler: WgBattler) -> bool:

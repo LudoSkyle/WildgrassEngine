@@ -13,6 +13,7 @@ extends RefCounted
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const _SummaryPointer := preload("res://addons/wildgrass/party/summary_pointer.gd")
 
 ## The page's picture: two halves of 214, the conditions then the move.
 const PAGE_HEIGHT := 214
@@ -188,7 +189,10 @@ static func build_contest(screen: WgStudioSummaryScreen, page: Control) -> void:
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.position = WgStudioSummaryScreen.MOVE_CORNERS[at]
 		page.add_child(slot)
-		frame.sprite(slot, "summary/move_selector", Vector2(-8, 0)).name = "Selector"
+		var selector := frame.sprite(slot, "summary/move_selector", Vector2(-8, 0))
+		selector.name = "Selector"
+		slot.size = selector.size
+		_SummaryPointer.listen_move(screen, slot, at)
 		frame.sprite(slot, "", Vector2(0, 2)).name = "Condition"
 		screen._box_text(slot, "Name", 34, 0, 110, 0)
 		screen._box_text(slot, "PpWord", 34, 16, 110, 0).text = screen._word("pp")

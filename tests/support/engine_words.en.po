@@ -3843,6 +3843,33 @@ msgstr "The wild {pokemon} breaks the mold!"
 msgid "wg.battle.mold_breaker.foe"
 msgstr "The opposing {pokemon} breaks the mold!"
 
+msgid "wg.battle.teravolt"
+msgstr "{pokemon} is radiating a bursting aura!"
+
+msgid "wg.battle.teravolt.wild"
+msgstr "The wild {pokemon} is radiating a bursting aura!"
+
+msgid "wg.battle.teravolt.foe"
+msgstr "The opposing {pokemon} is radiating a bursting aura!"
+
+msgid "wg.battle.turboblaze"
+msgstr "{pokemon} is radiating a blazing aura!"
+
+msgid "wg.battle.turboblaze.wild"
+msgstr "The wild {pokemon} is radiating a blazing aura!"
+
+msgid "wg.battle.turboblaze.foe"
+msgstr "The opposing {pokemon} is radiating a blazing aura!"
+
+msgid "wg.battle.critical_on"
+msgstr "A critical hit on {pokemon}!"
+
+msgid "wg.battle.critical_on.wild"
+msgstr "A critical hit on the wild {pokemon}!"
+
+msgid "wg.battle.critical_on.foe"
+msgstr "A critical hit on the opposing {pokemon}!"
+
 msgid "wg.battle.shuddered"
 msgstr "{pokemon} shuddered!"
 

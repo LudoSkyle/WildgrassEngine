@@ -17,6 +17,7 @@ extends WgScreen
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Party := preload("res://addons/wildgrass/party/party.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## The moves shown at a time, the cursor kept in the middle as it moves.
 const SHOWN := 5
@@ -83,6 +84,10 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	moves = pokemon.remindable_moves(mode)
+	for slot in SHOWN:
+		var row := _pointer_row(slot)
+		if row != null:
+			_Pointer.listen(row, point_at.bind(slot), click_on.bind(slot))
 	refresh()
 
 
@@ -130,6 +135,47 @@ func move_cursor(index: int) -> void:
 	else:
 		offset = mini(cursor - middle, moves.size() - SHOWN)
 	refresh()
+
+
+## The pointer over the row `slot` of those shown: the cursor on its move,
+## with its sound, the list following as the keys make it (feature 45).
+func point_at(slot: int) -> void:
+	if not _pointable(slot) or offset + slot == cursor:
+		return
+	_show_help(false)
+	move_cursor(offset + slot)
+	_play(&"cursor")
+
+
+## A click on the row `slot`: the cursor on its move, then taught, as
+## confirm.
+func click_on(slot: int) -> void:
+	if not _pointable(slot):
+		return
+	_show_help(false)
+	move_cursor(offset + slot)
+	_play(&"confirm")
+	_teach()
+
+
+## The wheel and the right button reach the reminder as keys.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The row `slot` of those shown, which the pointer reads; a look gives its
+## own.
+func _pointer_row(slot: int) -> Control:
+	return get_node_or_null(String(list) + "/Move%d" % slot) as Control
+
+
+func _pointable(slot: int) -> bool:
+	return not teaching and not is_closed() and offset + slot < moves.size()
+
+
+func _play(role: StringName) -> void:
+	if audio != null:
+		audio.play(role)
 
 
 ## The cursor as the engine's scene shows it: a row's colour. A game's

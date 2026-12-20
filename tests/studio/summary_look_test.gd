@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # bitmap font whose letters' advances and ink the test knows.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
@@ -605,6 +606,19 @@ func test_moves_stand_at_their_corners_the_cursor_s_selected_the_held_one_green(
 	assert_object((_node(screen, "Moves/Move1/Selector") as TextureRect).texture).is_same(
 		screen._frame.picture("summary/move_selector")
 	)
+
+
+# Feature 45: while picking, a move takes the pointer by its selector's
+# size, shown or not; a click holds it.
+func test_picking_a_move_takes_the_pointer_at_its_selector_s_place() -> void:
+	var screen := _open(_made(&"pichu"))
+	_press("ui_right")
+	_press("ui_right")
+	_press("ui_accept")
+	Mouse.move_onto(_node(screen, "Moves/Move2"))
+	assert_int(screen.move_cursor).is_equal(2)
+	Mouse.press_on(_node(screen, "Moves/Move1"))
+	assert_array([screen.move_cursor, screen.move_held]).is_equal([1, 1])
 
 
 func test_a_move_shows_its_type_name_and_pp_centred_by_its_ink() -> void:

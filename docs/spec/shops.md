@@ -52,6 +52,31 @@ the screen's backdrop is hidden.
 Tests: `tests/shops/shop_screen_test.gd::test_the_shop_shows_its_goods_the_money_and_the_good_under_the_cursor`,
 `tests/shops/shop_screen_test.gd::test_a_shop_opened_without_its_background_hides_it`
 
+### SHP-038 The pointer puts the cursor on a line, a click buys it; the wheel moves, the right button leaves
+
+Hover acts on a move of the pointer only, on the line the row shows,
+never while buying. A click is confirm on that line. The wheel and the
+right button are the up, down and cancel keys (feature 45).
+
+- **Given** five goods, **when** the pointer moves onto the third row,
+  **then** the Bell, with the cursor sound, once; the wheel down twice,
+  the Antidote, the rows a line down; onto the first row, the Potion; a
+  click there asks "How many Potions?", with the confirm sound; the
+  pointer onto another row meanwhile moves nothing.
+- **Given** three goods, **when** the pointer points past the list, or
+  clicks before it, **then** nothing; a click on the second row at once
+  asks "How many Potions?".
+- **Given** a shop, **when** the right button is pressed, **then** it
+  closes.
+
+Tests: `tests/shops/shop_screen_test.gd::test_the_pointer_puts_the_cursor_on_a_line_a_click_buys_it`,
+`tests/shops/shop_screen_test.gd::test_a_click_buys_the_line_under_it_none_past_the_list`,
+`tests/shops/shop_screen_test.gd::test_the_right_button_leaves_the_shop`
+
+Why: the reference reads only the wheel, its hover off as "not
+practical": it acted on every frame. The engine's acts on a move only,
+as the bag's (BAG-062).
+
 ## Buying
 
 ### SHP-004 A good the money does not pay for, or the bag cannot take, is refused

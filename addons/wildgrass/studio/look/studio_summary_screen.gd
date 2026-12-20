@@ -688,6 +688,9 @@ func _build_moves(moves_page: Control) -> void:
 		moves_page.add_child(slot)
 		var selector := _frame.sprite(slot, "summary/move_selector", Vector2(-8, 0))
 		selector.name = "Selector"
+		# The pointer finds the move by its selector's size.
+		slot.size = selector.size
+		_SummaryPointer.listen_move(self, slot, at)
 		_frame.sprite(slot, "", Vector2(0, 2)).name = "Type"
 		_box_text(slot, "Name", 34, 0, 110, 0)
 		_box_text(slot, "PpWord", 34, 16, 110, 0).text = _word("pp")
