@@ -63,10 +63,13 @@ static func start(battle: WgBattle, terrain: StringName, user: WgBattler) -> boo
 		if user != null and user.active_item(battle) == &"terrain_extender"
 		else battle.config.terrain_turns
 	)
+	var last := &""
 	if battle.terrain != null:
+		last = battle.terrain.name
 		_close(battle, battle.terrain)
 	battle.terrain = new(terrain, turns_on, battle)
 	battle.say(STARTED[terrain])
+	_BattleField.tell_terrain(battle, terrain, last)
 	return true
 
 
@@ -144,10 +147,11 @@ func on_end_turn_event(battle: WgBattle) -> void:
 				_BattleHealth.heal(battle, battler, battler.max_hp / 16)
 
 
-## It ends now, its words said (another terrain replaces it, or its turns
-## ran out).
+## It ends now, its words said, its turns run out; the effects on the
+## field told (`tell_terrain()`).
 func end(battle: WgBattle) -> void:
 	_close(battle, self)
+	_BattleField.tell_terrain(battle, &"", name)
 
 
 ## `terrain` ends, with its words.

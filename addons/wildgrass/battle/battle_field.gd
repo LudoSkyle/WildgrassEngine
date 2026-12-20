@@ -335,6 +335,14 @@ static func tell_weather(battle: WgBattle) -> void:
 		effect.on_weather_change(battle, felt, last)
 
 
+## Each effect on the field is told the terrain changed from `last` to
+## `terrain` (empty: none; `on_terrain_change`), as the reference's: after
+## the terrain's words.
+static func tell_terrain(battle: WgBattle, terrain: StringName, last: StringName) -> void:
+	for effect in each_effects(battle, battle.fighting(), false):
+		effect.on_terrain_change(battle, terrain, last)
+
+
 ## The move `user` plays as it uses `move` (`procedure`'s) on `targets`,
 ## as the reference's: the procedure's (`played_move()`: Weather Ball), its
 ## type then changed by the effects of the user and its targets

@@ -147,6 +147,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.flame_orb": "100019:258",
 	"wg.battle.toxic_orb": "100019:240",
 	"wg.battle.smoke_ball": "100019:1010",
+	"wg.battle.power_herb": "100019:1028",
 	"wg.battle.sandstorm.buffeted": "100019:396",
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",
@@ -683,6 +684,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.flame_orb")
 			or key.begins_with("wg.battle.toxic_orb")
 			or key.begins_with("wg.battle.smoke_ball")
+			or key.begins_with("wg.battle.power_herb")
 			or key.begins_with("wg.battle.white_herb")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")

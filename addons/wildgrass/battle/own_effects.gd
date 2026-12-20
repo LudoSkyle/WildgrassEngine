@@ -56,6 +56,7 @@ const _SpeciesStat := preload("res://addons/wildgrass/battle/items/species_stat.
 const _HalfSpeed := preload("res://addons/wildgrass/battle/items/half_speed.gd")
 const _AccuracyItem := preload("res://addons/wildgrass/battle/items/accuracy_item.gd")
 const _CriticalItem := preload("res://addons/wildgrass/battle/items/critical_item.gd")
+const _TerrainSeed := preload("res://addons/wildgrass/battle/items/terrain_seed.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
 
@@ -407,6 +408,11 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"big_root": preload("res://addons/wildgrass/battle/items/big_root.gd"),
 	&"white_herb": preload("res://addons/wildgrass/battle/items/white_herb.gd"),
 	&"mental_herb": preload("res://addons/wildgrass/battle/items/mental_herb.gd"),
+	&"power_herb": preload("res://addons/wildgrass/battle/items/power_herb.gd"),
+	&"electric_seed": _TerrainSeed,
+	&"grassy_seed": _TerrainSeed,
+	&"misty_seed": _TerrainSeed,
+	&"psychic_seed": _TerrainSeed,
 	&"persim_berry": _CureBerry,
 	&"cheri_berry": _CureBerry,
 	&"chesto_berry": _CureBerry,
