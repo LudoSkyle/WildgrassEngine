@@ -1412,7 +1412,8 @@ slowest first, its banner shown, plays it as its own move: no PP spent,
 nothing kept in its history. One out of reach (Fly) or flinching does
 not; none after a move stolen (Snatch). A dance aimed by an ally goes at
 its target, by a foe at that foe; a dance on its user, on the holder. In
-an Assault Vest, it dances a status dance. As the reference's.
+an Assault Vest, it dances a status dance; Petal Dance danced does not
+rampage. As the reference's.
 
 - **Given** a Dancer holder, **when** a foe uses Quiver Dance, **then**
   the holder's banner shows and its Special Attack rises too, its history
@@ -1427,6 +1428,14 @@ an Assault Vest, it dances a status dance. As the reference's.
   stolen, **then** it does not dance.
 - **Given** the holder in an Assault Vest, **then** it dances Quiver Dance;
   choosing it, still refused.
+- **Given** a foe's Fiery Dance in a turn, **then** the holder dances it
+  back, after the battle script's `after_attack`, the acting one while it
+  does (its blows kept, its foe's friendship lost as by its blow).
+- **Given** a foe asleep choosing Quiver Dance, **then** the holder still
+  dances it.
+- **Given** a foe's Petal Dance, **then** the holder dances it without
+  rampaging, and a stopped dance leaves its own rampage; its own Petal
+  Dance rampages.
 
 Tests: `tests/battle/dancer_test.gd::test_a_dancer_dances_a_foe_s_dance_on_itself_its_history_kept`,
 `tests/battle/dancer_test.gd::test_a_dance_aimed_at_the_dancer_by_a_foe_is_danced_back_at_it`,
@@ -1436,7 +1445,17 @@ Tests: `tests/battle/dancer_test.gd::test_a_dancer_dances_a_foe_s_dance_on_itsel
 `tests/battle/dancer_test.gd::test_a_dancer_fainted_by_an_earlier_dancer_does_not_dance`,
 `tests/battle/dancer_test.gd::test_a_dancer_out_of_reach_or_flinching_does_not_dance`,
 `tests/battle/dancer_test.gd::test_no_dance_after_a_move_not_flagged_so_or_stolen`,
-`tests/battle/dancer_test.gd::test_a_dancer_in_an_assault_vest_dances_a_status_dance`
+`tests/battle/dancer_test.gd::test_a_dancer_in_an_assault_vest_dances_a_status_dance`,
+`tests/battle/dancer_test.gd::test_a_damaging_dance_is_danced_back_in_a_turn_by_the_acting_dancer`,
+`tests/battle/dancer_test.gd::test_the_dancer_acts_and_holds_the_blows_while_it_dances`,
+`tests/battle/dancer_test.gd::test_a_dance_is_danced_even_when_its_user_could_not_move`,
+`tests/battle/dancer_test.gd::test_petal_dance_danced_does_not_rampage`,
+`tests/battle/dancer_test.gd::test_the_dance_comes_after_the_battle_script_s_after_attack`,
+`tests/battle/dancer_test.gd::test_a_dancer_s_own_petal_dance_still_rampages`
+
+Why: as the reference's, a dance is danced even when its user could not
+move or its dance failed; with Poképédia the only readable wiki, silent
+on it, no two wikis to say otherwise.
 
 ## Klutz
 

@@ -2,10 +2,12 @@
 ## turns in all (one of the `battle` config's `rampage_turns`), chosen by
 ## no one and without PP; its user is confused after the last. Stopped
 ## before its last turn (asleep, missed…), the rampage ends without
-## confusion; at its last, with it.
+## confusion; at its last, with it. Danced by a Dancer holder (Petal
+## Dance), none of this, as the reference's.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _ForcedMove := preload("res://addons/wildgrass/battle/effects/forced_move.gd")
+const _Dancer := preload("res://addons/wildgrass/battle/abilities/dancer.gd")
 
 
 func _init() -> void:
@@ -15,6 +17,8 @@ func _init() -> void:
 func deal_effect(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
+	if _dancing(user):
+		return true
 	var rampage := user.effect(&"forced_move")
 	if rampage == null:
 		var turns := battle.config.rampage_turns
@@ -37,7 +41,7 @@ func on_failure(
 	_reason: StringName
 ) -> void:
 	var rampage := user.effect(&"forced_move")
-	if rampage == null:
+	if rampage == null or _dancing(user):
 		return
 	rampage.kill()
 	if rampage.counter <= 1:
@@ -50,3 +54,8 @@ func on_failure(
 static func _calm_down(battle: WgBattle, user: WgBattler, launcher: WgBattler = null) -> void:
 	if user.is_alive() and user.effect(&"confusion") == null:
 		_BattleStatuses.give_status(battle, user, &"confusion", launcher)
+
+
+static func _dancing(user: WgBattler) -> bool:
+	var dancer := user.ability_effect as _Dancer
+	return dancer != null and dancer.dancing

@@ -4,8 +4,10 @@
 ## reach (Fly) or flinching does not. An ally aims it at the same target,
 ## a foe at its user; a dance on its user (Lunar Dance) is danced on the
 ## holder itself, its aim aside, as the reference's. Played as its holder's
-## own move, no PP spent and none of it kept in its history; none after a
-## move stolen (Snatch).
+## own move, the acting one (`_acting`, its `blows`), no PP spent and none
+## of it kept in its history; danced whether its user's move went through
+## or not, as the reference's; none after a move stolen (Snatch). Petal
+## Dance danced does not rampage (`outrage.gd`).
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -46,6 +48,9 @@ static func follow(
 			side = choice.target_side
 			position = choice.target_position
 		var kept := dancer.history.size()
+		battle._acting = dancer
+		battle.blows.clear()
 		battle.use_move(dancer, move, -1, side, position)
+		battle._acting = null
 		dancer.history.resize(kept)
 		dancing.dancing = false

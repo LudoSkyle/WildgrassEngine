@@ -652,8 +652,8 @@ func _act(action: Dictionary) -> void:
 
 
 ## The action's move, used: its "first" (Quick Claw) said, then the move
-## on its target, danced again (Dancer), then the battle's script's
-## `after_attack`.
+## on its target, then the battle's script's `after_attack`, then the
+## move danced again (Dancer).
 func _attack(action: Dictionary) -> void:
 	var battler: WgBattler = action["battler"]
 	var choice: WgBattleChoice = action["choice"]
@@ -671,8 +671,8 @@ func _attack(action: Dictionary) -> void:
 	use_move(battler, move, choice.move, choice.target_side, choice.target_position)
 	_acting = null
 	battler.acted = true
-	_BattleDancer.follow(self, battler, move, choice)
 	scripted(&"after_attack", [battler, move])
+	_BattleDancer.follow(self, battler, move, choice)
 	_check_over()
 
 
