@@ -1238,3 +1238,84 @@ Tests: `tests/battle/resist_berry_test.gd::test_eaten_through_pluck_or_brought_b
 
 Why: Better than the reference: its Harvest eats the berry at once, for
 nothing, a slip; the berry waits for a blow.
+
+## The held items a blow sets off
+
+### HLD-088 Air Balloon is said as its holder comes out, keeps Ground moves off it, and pops at the first blow
+
+As the reference's: its holder coming out off the ground, "{pokemon}
+floats in the air with its Air Balloon!" (19:408). Ground moves but
+status moves and Thousand Arrows don't affect it while nothing holds it
+on the ground (Gravity, an Iron Ball, Smack Down), whatever its user's
+ability. The first blow of a move it takes: after the HP fall,
+"{pokemon}'s Air Balloon popped!" (19:411), the balloon gone for good;
+on a blow knocking it out too, unless that blow ends the battle.
+
+- **Given** a holder sent out, **then** its words; held on the ground,
+  none.
+- **Given** a holder, **when** a foe's Mud-Slap aims at it, **then** it
+  keeps its HP and its balloon; a Ground status move or Thousand Arrows
+  is not kept off, nor any Ground move once it is held on the ground.
+- **Given** a holder, **when** Tackle hits it, **then** its HP fall, the
+  balloon's words, no balloon left.
+
+Tests: `tests/battle/hit_item_test.gd::test_air_balloon_is_said_as_its_holder_comes_out_off_the_ground`,
+`tests/battle/hit_item_test.gd::test_air_balloon_keeps_ground_moves_off_but_status_ones_and_on_the_ground`,
+`tests/battle/hit_item_test.gd::test_a_mud_slap_does_not_touch_the_holder_of_an_air_balloon`,
+`tests/battle/hit_item_test.gd::test_the_first_blow_pops_the_air_balloon_after_the_hp_fall`,
+`tests/battle/hit_item_test.gd::test_the_air_balloon_pops_on_a_knock_out_unless_the_battle_ends`,
+`tests/battle/hit_item_test.gd::test_the_air_balloon_stays_on_a_blow_of_no_move_or_of_its_own`
+
+### HLD-089 Weakness Policy raises Attack and Special Attack two stages after a super effective blow, then is used up
+
+As the reference's: the item's banner, the two stats' changes with their
+words, then the policy gone; even with both already at their highest.
+
+- **Given** a Fire holder, **when** a Water Gun hits it, **then** after
+  its HP fall the banner, Attack and Special Attack +2, no policy left.
+- **Given** a holder, **when** Tackle hits it as hard, **then** the
+  policy kept.
+
+Tests: `tests/battle/hit_item_test.gd::test_weakness_policy_raises_both_attacks_two_stages_on_a_super_effective_blow`,
+`tests/battle/hit_item_test.gd::test_weakness_policy_is_kept_on_a_blow_not_super_effective`
+
+### HLD-090 Luminous Moss, Snowball, Absorb Bulb and Cell Battery raise a stat a stage after a blow of their type, if it can change
+
+As the reference's: Luminous Moss, a Water blow, Special Defense;
+Snowball, Ice, Attack; Absorb Bulb, Water, Special Attack; Cell Battery,
+Electric, Attack. The banner, the stat's change, the item used up; kept
+if the stat cannot change that way (Contrary turning it).
+
+- **Given** a holder of each, **when** a blow of its type hits it,
+  **then** its stat +1 and the item gone; of another type, kept.
+- **Given** a holder of Snowball at Attack +6, **then** it is kept; with
+  Contrary at −6, kept; with Contrary at +6, Attack −1 and gone.
+
+Tests: `tests/battle/hit_item_test.gd::test_each_absorbing_item_raises_its_stat_on_a_blow_of_its_type_then_is_used_up`,
+`tests/battle/hit_item_test.gd::test_an_absorbing_item_is_kept_when_its_stat_cannot_change`
+
+### HLD-091 Focus Band holds a move's knocking out blow one time in ten, at 1 HP, silently, and is kept
+
+As the reference's, whatever its holder's HP; not on what is not a
+move's blow, nor on a blow it survives anyway.
+
+- **Given** a holder at 50 HP, **when** blows of 80 come, **then** about
+  one in ten leaves it 1 HP, nothing said, the band kept.
+
+Tests: `tests/battle/hit_item_test.gd::test_focus_band_holds_a_knocking_out_blow_one_time_in_ten_and_is_kept`,
+`tests/battle/hit_item_test.gd::test_focus_band_lets_through_a_blow_that_does_not_knock_out_or_is_no_move_s`
+
+### HLD-092 Shell Bell gives its holder back an eighth of the HP each of its blows takes
+
+As the reference's: the banner, then HP back (at least 1) after each
+blow of its move on another, the target's fainting included; not at full
+HP, nor when its Sheer Force took the move's added effect off.
+
+- **Given** a holder at 10 HP, **when** its blow takes 40 HP, **then** the
+  banner and 5 HP back; 4 taken, 1 back.
+- **Given** a holder at full HP, or with Sheer Force using Ember, **then**
+  nothing.
+
+Tests: `tests/battle/hit_item_test.gd::test_shell_bell_gives_back_an_eighth_of_the_hp_taken_at_least_1`,
+`tests/battle/hit_item_test.gd::test_shell_bell_gives_nothing_at_full_hp_on_itself_or_under_sheer_force`,
+`tests/battle/hit_item_test.gd::test_shell_bell_heals_its_holder_after_its_blow_in_a_turn`

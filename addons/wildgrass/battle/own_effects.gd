@@ -48,6 +48,7 @@ const _KeeBerry := preload("res://addons/wildgrass/battle/items/kee_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 const _Gem := preload("res://addons/wildgrass/battle/items/gem.gd")
+const _AbsorbItem := preload("res://addons/wildgrass/battle/items/absorb_item.gd")
 const _ResistBerry := preload("res://addons/wildgrass/battle/items/resist_berry.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
@@ -358,7 +359,15 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"roseli_berry": _ResistBerry,
 	&"chilan_berry": _ResistBerry,
 	&"focus_sash": preload("res://addons/wildgrass/battle/items/focus_sash.gd"),
+	&"focus_band": preload("res://addons/wildgrass/battle/items/focus_band.gd"),
 	&"rocky_helmet": preload("res://addons/wildgrass/battle/items/rocky_helmet.gd"),
+	&"air_balloon": preload("res://addons/wildgrass/battle/items/air_balloon.gd"),
+	&"weakness_policy": preload("res://addons/wildgrass/battle/items/weakness_policy.gd"),
+	&"luminous_moss": _AbsorbItem,
+	&"snowball": _AbsorbItem,
+	&"absorb_bulb": _AbsorbItem,
+	&"cell_battery": _AbsorbItem,
+	&"shell_bell": preload("res://addons/wildgrass/battle/items/shell_bell.gd"),
 	&"safety_goggles": preload("res://addons/wildgrass/battle/items/safety_goggles.gd"),
 	&"quick_claw": preload("res://addons/wildgrass/battle/items/quick_claw.gd"),
 	&"big_root": preload("res://addons/wildgrass/battle/items/big_root.gd"),
