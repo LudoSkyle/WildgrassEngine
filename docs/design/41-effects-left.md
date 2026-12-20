@@ -773,6 +773,15 @@ Visible choices:
 - Powder in heavy rain or against Magic Guard: the main games spare the
   user; the reference doesn't.
 
+Batch 28 is built (MOV-321 to MOV-327), in `procedures/stockpile.gd` and
+a procedure and an effect for each of the others; Miracle Eye in
+`procedures/foresight.gd`. Two departures, their Why given: Miracle Eye
+ignores the evasion raised, as Foresight; Electrify fails on a target
+that has moved (Poképédia and the fandom wiki for both). Electrify's mark
+has its own name. Kept as the reference, the wikis silent or alone:
+Powder hurts in heavy rain and through Magic Guard; an Iron Ball doesn't
+make Telekinesis fail.
+
 ### Batch 29: Pain Split, Psycho Shift, Teleport, Beat Up, Memento, Parting Shot, Strength Sap, Gear Up, Magnetic Flux, Flower Shield, Rototiller, Venom Drench
 
 HP or a status moved between user and target; Teleport (a wild battle

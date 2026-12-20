@@ -12,6 +12,9 @@ const PART := 16
 ## A Big Root's increase, in hundredths.
 const BIG_ROOT_PERCENT := 30
 
+## Its words as it gives HP back (Ingrain has its own).
+var said := "wg.battle.aqua_ring.restored"
+
 
 func _init() -> void:
 	name = &"aqua_ring"
@@ -30,4 +33,4 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if holder.active_item(battle) == &"big_root":
 		@warning_ignore("integer_division")
 		amount += amount * BIG_ROOT_PERCENT / 100
-	_BattleHealth.heal(battle, holder, amount, "wg.battle.aqua_ring.restored")
+	_BattleHealth.heal(battle, holder, amount, said)

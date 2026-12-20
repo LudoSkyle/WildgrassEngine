@@ -120,8 +120,9 @@ static func chance_of_hit(
 	if user.ability == &"no_guard" or target.ability == &"no_guard":
 		return -1.0
 	var evasion: int = target.stages.get(&"evasion", 0)
-	# Identified (Foresight): its evasion raised no longer counts.
-	if target.effect(&"foresight") != null:
+	# Identified (Foresight, Miracle Eye): its evasion raised no longer
+	# counts.
+	if target.effect(&"foresight") != null or target.effect(&"miracle_eye") != null:
 		evasion = mini(evasion, 0)
 	# Keen Eye: none of it counts, raised or lowered; Unaware (batch 37)
 	# too, unless the target breaks the mold.

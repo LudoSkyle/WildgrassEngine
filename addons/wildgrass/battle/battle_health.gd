@@ -45,6 +45,18 @@ static func heal(
 	return event.to - event.from
 
 
+## `battler` gets back `amount` HP as `heal()`, but at full HP (not under
+## Heal Block) "{pokemon}'s HP is full!" (19:896), as the reference's heal
+## not asked first (Wish, Healing Wish, Purify, Swallow). The HP given.
+static func heal_or_say_full(
+	battle: WgBattle, battler: WgBattler, amount: int, said := "wg.battle.hp_restored"
+) -> int:
+	if not blocked(battler) and not can_heal(battle, battler):
+		battle.say("wg.battle.hp_full", {"pokemon": battler.name()}, battler)
+		return 0
+	return heal(battle, battler, amount, said)
+
+
 ## `user` gets back `dealt` / `factor` HP of the damage its `move` gave
 ## `target`, times the effects' of both (`on_pre_drain`: Big Root, nothing
 ## drawn), at least 1, then "{target} had its energy drained!"; nothing

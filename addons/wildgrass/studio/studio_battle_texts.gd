@@ -121,6 +121,17 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.wish": "100019:700",
 	"wg.battle.healing_wish": "100019:697",
 	"wg.battle.lunar_dance": "100019:694",
+	"wg.battle.stockpiled": "100019:721",
+	"wg.battle.stockpile.ended": "100019:724",
+	"wg.battle.ingrain": "100019:736",
+	"wg.battle.ingrain.restored": "100019:739",
+	"wg.battle.ingrain.anchored": "100019:742",
+	"wg.battle.nightmare": "100019:321",
+	"wg.battle.nightmare.locked": "100019:324",
+	"wg.battle.telekinesis": "100019:1146",
+	"wg.battle.telekinesis.ended": "100019:1149",
+	"wg.battle.electrify": "100019:1195",
+	"wg.battle.powder": "100019:1210",
 	"wg.battle.type_added": "100019:902",
 	"wg.battle.dragged_out": "100019:848",
 	"wg.battle.switched_items": "100019:682",
@@ -444,6 +455,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.trick_room.ended": "100018:122",
 	"wg.battle.gravity": "100018:123",
 	"wg.battle.gravity.ended": "100018:124",
+	"wg.battle.powder.exploded": "100018:259",
 	"wg.battle.wonder_room": "100018:184",
 	"wg.battle.wonder_room.ended": "100018:185",
 	"wg.battle.happy_hour": "100018:255",
@@ -689,7 +701,10 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
 		elif key == "wg.battle.go.three":
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other", "PKNICK(0002)": "third"}
-		elif key.begins_with("wg.battle.perish_song.count"):
+		elif (
+			key.begins_with("wg.battle.perish_song.count")
+			or key.begins_with("wg.battle.stockpiled")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "NUM1(0001)": "count"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}

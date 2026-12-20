@@ -6,14 +6,17 @@
 ## formulas). A Pokémon of Levitate is grounded too, and Thousand Arrows
 ## reaches it (`levitate.gd`), as the main games. Thousand Arrows hits a
 ## Flying type. A floating one (Magnet Rise) falls too, its float ended
-## with its words first, as the reference's. Sky Drop's carrier and the one
-## it carries don't fall.
+## with its words first, as the reference's; one lifted by Telekinesis
+## (design 41, batch 28) the same. Sky Drop's carrier and the one it
+## carries don't fall.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _SkyDropped := preload("res://addons/wildgrass/battle/effects/sky_dropped.gd")
 const _ForcedMove := preload("res://addons/wildgrass/battle/effects/forced_move.gd")
 ## The two-turn moves that take their user up in the air.
 const IN_THE_AIR: Array[StringName] = [&"fly", &"bounce"]
+## The effects that lift their holder, ended as it falls.
+const LIFTS: Array[StringName] = [&"magnet_rise", &"telekinesis"]
 
 
 func type_factors_of(
@@ -42,10 +45,13 @@ func deal_effect(
 			continue
 		var forced := target.effect(&"forced_move") as _ForcedMove
 		var flying := forced != null and forced.move.id in IN_THE_AIR
-		var rise := target.effect(&"magnet_rise")
+		var lifts: Array[WgBattleEffect] = []
+		for lift in LIFTS:
+			if target.effect(lift) != null:
+				lifts.append(target.effect(lift))
 		if (
 			not flying
-			and rise == null
+			and lifts.is_empty()
 			and not target.has_type(&"flying")
 			and target.ability != &"levitate"
 		):
@@ -57,8 +63,8 @@ func deal_effect(
 				away.kill()
 			battle.show_reach()
 			battle.say("wg.battle.crashed", {"pokemon": target.name()}, target)
-		if rise != null:
-			_BattleStatuses.remove_effect(battle, target.effects, rise)
+		for lift in lifts:
+			_BattleStatuses.remove_effect(battle, target.effects, lift)
 		var grounded := WgBattleEffect.new()
 		grounded.name = &"smack_down"
 		target.add_effect(grounded)

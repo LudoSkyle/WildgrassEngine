@@ -10,6 +10,7 @@ const _FieldRooms := preload("res://addons/wildgrass/battle/procedures/field_roo
 const _SideGuards := preload("res://addons/wildgrass/battle/procedures/side_guards.gd")
 const _LaterHeals := preload("res://addons/wildgrass/battle/procedures/later_heals.gd")
 const _SharedHeals := preload("res://addons/wildgrass/battle/procedures/shared_heals.gd")
+const _Stockpile := preload("res://addons/wildgrass/battle/procedures/stockpile.gd")
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"metronome": _Calling,
@@ -68,6 +69,15 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"shore_up": _SharedHeals,
 	&"floral_healing": _SharedHeals,
 	&"purify": preload("res://addons/wildgrass/battle/procedures/purify.gd"),
+	&"stockpile": _Stockpile,
+	&"split_up": _Stockpile,
+	&"swallow": _Stockpile,
+	&"ingrain": preload("res://addons/wildgrass/battle/procedures/ingrain.gd"),
+	&"nightmare": preload("res://addons/wildgrass/battle/procedures/nightmare.gd"),
+	&"telekinesis": preload("res://addons/wildgrass/battle/procedures/telekinesis.gd"),
+	&"miracle_eye": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
+	&"electrify": preload("res://addons/wildgrass/battle/procedures/electrify.gd"),
+	&"powder": preload("res://addons/wildgrass/battle/procedures/powder.gd"),
 }
 
 

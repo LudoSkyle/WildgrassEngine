@@ -267,6 +267,15 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `shore_up` | `heal`, two thirds in a sandstorm |
 | `floral_healing` | `heal`, two thirds on Grassy Terrain |
 | `purify` | cures its target's status, then heals its user half its max HP |
+| `stockpile` | one more (three at most), its user's Defense and Special Defense raised |
+| `split_up` | Spit Up: 100 power for each one stockpiled, then used up |
+| `swallow` | heals a quarter, a half or all for one, two or three stockpiled, then used up |
+| `ingrain` | its user rooted: 1/16 back each turn, held in, on the ground |
+| `nightmare` | a sleeping target loses a quarter at each end of turn |
+| `telekinesis` | its target floats for 3 turns, and can't be missed |
+| `miracle_eye` | as `foresight`, Psychic moves hitting its Dark type |
+| `electrify` | its target's moves Electric this turn |
+| `powder` | its target's Fire move explodes this turn, a quarter of its HP lost |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

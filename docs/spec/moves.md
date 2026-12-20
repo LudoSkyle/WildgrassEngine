@@ -2139,7 +2139,8 @@ Tests: `tests/battle/side_guards_test.gd::test_crafty_shield_keeps_off_a_foe_s_s
 
 As the reference: at the end of the turn after Wish, whoever stands in its
 user's place, alive, gets back half its user's max HP as it was then,
-"{pokemon}'s wish came true!", its user named; nothing at full HP. Wish
+"{pokemon}'s wish came true!", its user named; at full HP, "{pokemon}'s
+HP is full!", as Healing Wish, Lunar Dance and Purify's heals. Wish
 fails, "But it failed!", while one waits in that place.
 
 - **Given** Wish used at 1 HP, **when** the next turn ends, **then** its
@@ -2150,7 +2151,7 @@ fails, "But it failed!", while one waits in that place.
   the one in its place is healed, the wisher named.
 
 Tests: `tests/battle/later_heals_test.gd::test_wish_heals_its_place_at_the_end_of_the_next_turn_half_its_user_s_max_hp`,
-`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_nothing_at_full_hp`,
+`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_the_hp_is_full_at_full_hp`,
 `tests/battle/later_heals_test.gd::test_the_one_standing_in_the_place_gets_the_wish_its_wisher_named`,
 `tests/battle/later_heals_test.gd::test_a_fallen_place_takes_no_wish_and_a_foe_s_wish_says_so`
 
@@ -2228,7 +2229,163 @@ back half its max HP; "But it failed!" when its target has no status.
   it failed!".
 
 Tests: `tests/battle/later_heals_test.gd::test_purify_cures_its_target_then_heals_its_user`,
+`tests/battle/later_heals_test.gd::test_purify_at_full_hp_says_so`,
 `tests/battle/later_heals_test.gd::test_purify_fails_on_one_with_no_status`
+
+### MOV-321 Stockpile counts up to three, used up by Spit Up and Swallow
+
+As the reference: Stockpile adds one to its user's count, "{pokemon}
+stockpiled {count}!", then raises its Defense and Special Defense by a
+stage; "But it failed!" at three. Spit Up hits with 100 power for each
+one; Swallow gives back a quarter, a half or all of its user's max HP
+(rounded) for one, two or three. Both fail with none, and then use them
+up: the stages Stockpile gave taken back (none past the most), "{pokemon}'s
+stockpiled effect wore off!". Swallow at full HP says "{pokemon}'s HP is
+full!" and keeps them.
+
+- **Given** three stockpiled, **when** Stockpile is used, **then** "But it
+  failed!", the stages at +3.
+- **Given** Defense at +5, **when** Stockpile twice then Spit Up, **then**
+  Defense back at +5, Special Defense at 0.
+- **Given** two stockpiled, **when** Spit Up hits, **then** 200 power,
+  then its count gone.
+- **Given** nothing stockpiled, **when** Spit Up or Swallow, **then** "But
+  it failed!".
+- **Given** one stockpiled at full HP, **when** Swallow, **then** the HP
+  is full, the count kept.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_stockpile_counts_to_three_raising_both_defenses_then_fails`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_takes_back_only_the_stages_stockpile_gave`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_hits_with_100_power_each_then_uses_them_up`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_and_swallow_fail_with_nothing_stockpiled`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_uses_them_up_with_no_draw_and_stockpile_keeps_the_move_s_own_tests`,
+`tests/battle/stockpile_and_marks_test.gd::test_swallow_gives_back_a_quarter_a_half_or_all_rounded`,
+`tests/battle/stockpile_and_marks_test.gd::test_swallow_at_full_hp_says_so_and_keeps_the_stockpile`,
+`tests/battle/stockpile_and_marks_test.gd::test_spit_up_s_user_fainting_on_a_rocky_helmet_leaves_nothing_to_use`,
+`tests/battle/stockpile_and_marks_test.gd::test_studio_s_stockpile_line_names_its_count`
+
+### MOV-322 Ingrain roots its user: HP back each turn, no way out
+
+As the reference: "{pokemon} planted its roots!"; at each end of turn its
+user gets back 1/16 of its max HP (× 1.3 with a Big Root), "{pokemon}
+absorbed nutrients with its roots!", nothing at full HP. It can neither
+run away nor switch out, "{pokemon} anchored itself with its roots!",
+unless a Ghost type; it is on the ground, its Magnet Rise ended. Passed by
+Baton Pass. "But it failed!" when rooted already.
+
+- **Given** Ingrain at 1 HP, **when** the turn ends, **then** 1/16 back.
+- **Given** a Big Root, **when** the turn ends, **then** 30 % more.
+- **Given** roots, **when** it tries to run, **then** it is held.
+- **Given** Magnet Rise, **when** Ingrain, **then** the float ends.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_ingrain_roots_its_user_then_gives_back_a_16th_each_end_of_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_ingrain_with_a_big_root_gives_back_30_percent_more_nothing_at_full_hp`,
+`tests/battle/stockpile_and_marks_test.gd::test_ingrain_holds_its_user_in_not_a_ghost_and_is_passed_by_baton_pass`,
+`tests/battle/stockpile_and_marks_test.gd::test_ingrain_ends_its_user_s_magnet_rise`
+
+### MOV-323 Nightmare hurts a sleeping target a quarter each turn
+
+As the reference: on a target asleep (or Comatose), "{pokemon} began
+having a nightmare!"; at each end of turn, "{pokemon} is locked in a
+nightmare!", it loses a quarter of its max HP (at least 1). Awake, the
+nightmare ends unsaid. Magic Guard spares its holder. "But it failed!" on
+a target awake or having one already.
+
+- **Given** a sleeping foe, **when** Nightmare, **then** it loses a
+  quarter at the end of the turn.
+- **Given** an awake foe, **when** Nightmare, **then** "But it failed!".
+- **Given** the foe woken, **when** the turn ends, **then** nothing.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_nightmare_hurts_a_sleeper_a_quarter_at_each_end_of_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_nightmare_fails_on_one_awake_and_reaches_one_comatose`,
+`tests/battle/stockpile_and_marks_test.gd::test_nightmare_ends_unsaid_once_awake_and_spares_magic_guard`,
+`tests/battle/stockpile_and_marks_test.gd::test_nightmare_takes_at_least_1_hp`
+
+### MOV-324 Telekinesis lifts its target for three turns
+
+As the reference: "{pokemon} was hurled into the air!"; till the end of
+the third turn, Ground moves (not a status one) don't affect it, and a
+move but a one-hit KO can't miss it; "{pokemon} was freed from the
+telekinesis!" as it ends. Gravity and Smack Down end it; Baton Pass
+passes it; Mega Gengar loses it after the next action. "But it failed!"
+under Gravity or on a target floating so, rooted or smacked down already.
+Diglett, Dugtrio, Sandygast, Palossand and Mega Gengar are left out.
+Sent back by Magic Coat on its user held down, it does nothing.
+
+Kept as the reference: an Iron Ball doesn't make it fail (Poképédia alone
+says so).
+
+- **Given** Telekinesis, **when** three turns end, **then** it is freed.
+- **Given** a lifted foe at +6 evasion, **when** a move is used, **then**
+  it can't miss; a one-hit KO can.
+- **Given** a lifted foe, **when** Smack Down hits, **then** it is freed,
+  then falls.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_telekinesis_lifts_its_target_till_the_end_of_the_third_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_s_target_is_always_hit_but_by_a_one_hit_ko`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_fails_under_gravity_or_on_one_held_down`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_leaves_out_the_species_it_never_lifts_and_mega_gengar`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_ends_on_a_mega_gengar_after_an_action`,
+`tests/battle/stockpile_and_marks_test.gd::test_smack_down_ends_telekinesis_and_baton_pass_passes_it`,
+`tests/battle/stockpile_and_marks_test.gd::test_telekinesis_sent_back_on_a_user_held_down_does_nothing_gravity_ends_it`
+
+### MOV-325 Miracle Eye lets Psychic moves hit a Dark type
+
+As Foresight (the reference's Miracle Eye): "{pokemon} was identified!";
+until it leaves, Psychic moves hit its Dark type, and its evasion raised
+no longer counts. A Prankster's Miracle Eye reaches a Dark type, as the
+reference's.
+
+Why: Better than the reference: the evasion raised no longer counts, as
+the main games (Poképédia and the fandom wiki); the reference's Miracle
+Eye leaves it.
+
+- **Given** a Dark foe at +3 evasion, **when** Miracle Eye, **then**
+  Psychic moves hit it, at full accuracy.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_miracle_eye_lets_psychic_moves_hit_a_dark_type_and_its_evasion_raised_out`,
+`tests/battle/stockpile_and_marks_test.gd::test_a_prankster_s_miracle_eye_reaches_a_dark_type_not_its_foresight`
+
+### MOV-326 Electrify turns its target's moves Electric this turn
+
+As the reference: "{pokemon}'s moves have been electrified!"; till the end
+of the turn, its target's moves are Electric. "It doesn't affect…" a
+target electrified already.
+
+Why: Better than the reference: "But it failed!" on a target that has
+moved this turn, as the main games (Poképédia and the fandom wiki); the
+reference electrifies it for nothing.
+
+Why: Better than the reference: its mark has its own name; the
+reference's shares Soak's, so a soaked target couldn't be electrified.
+
+- **Given** a slower foe, **when** Electrify then its Tackle on a Ground
+  type, **then** it doesn't affect it.
+- **Given** a faster foe, **when** Electrify, **then** "But it failed!".
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_electrify_turns_its_target_s_moves_electric_this_turn`,
+`tests/battle/stockpile_and_marks_test.gd::test_electrify_fails_on_a_target_that_has_moved_and_leaves_one_electrified`,
+`tests/battle/stockpile_and_marks_test.gd::test_a_target_moved_is_one_whose_order_came_before`
+
+### MOV-327 Powder makes its target's Fire move explode
+
+As the reference: "{pokemon} is covered in powder!"; this turn, a Fire
+move of its target doesn't go: its use said, "When the flame touched the
+powder on the Pokémon, it exploded!", and it loses a quarter of its max
+HP (at least 1). "But it failed!" on a target that has moved this turn or
+is covered already; "It doesn't affect…" a Grass type.
+
+Kept as the reference, the wikis silent: heavy rain and Magic Guard don't
+spare the user.
+
+- **Given** a slower foe, **when** Powder then its Ember, **then** it
+  explodes, the foe losing a quarter.
+- **Given** a covered foe, **when** its Tackle, **then** it goes.
+
+Tests: `tests/battle/stockpile_and_marks_test.gd::test_powder_makes_its_target_s_fire_move_explode_a_quarter_of_its_hp`,
+`tests/battle/stockpile_and_marks_test.gd::test_powder_leaves_other_moves_and_takes_at_least_1_hp`,
+`tests/battle/stockpile_and_marks_test.gd::test_powder_fails_on_a_target_that_has_moved_or_is_covered`,
+`tests/battle/stockpile_and_marks_test.gd::test_powder_doesn_t_affect_a_grass_type`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
