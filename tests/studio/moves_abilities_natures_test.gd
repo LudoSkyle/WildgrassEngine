@@ -315,3 +315,21 @@ func test_a_project_s_own_value_is_kept() -> void:
 	)
 	assert_str(_world.moves.find(&"ice_hammer").effect).is_equal("recoil")
 	assert_str(_world.moves.find(&"tackle").effect).is_equal("basic")
+
+
+func test_secret_power_s_map_use_of_rock_climb_s_event_is_read_as_none() -> void:
+	for pair: Array in [["secret_power", 30], ["rock_climb", 30], ["dig", 30]]:
+		_thunder_punch({"dbSymbol": pair[0], "mapUse": pair[1]})
+		var moves := _world.sandbox.root + "Data/Studio/moves/"
+		DirAccess.rename_absolute(moves + "thunder_punch.json", moves + "%s.json" % pair[0])
+	_studio = StudioProject.install(_world)
+	(
+		assert_array(
+			[
+				_world.moves.find(&"secret_power").map_use,
+				_world.moves.find(&"rock_climb").map_use,
+				_world.moves.find(&"dig").map_use
+			]
+		)
+		. is_equal([0, 30, 30])
+	)

@@ -90,6 +90,8 @@ const TERRAIN_6 := Vector2i(3, 5)
 const STAIRS_LEFT := Vector2i(4, 5)
 const STAIRS_RIGHT := Vector2i(5, 5)
 const STAIRS_UP := Vector2i(6, 5)
+## A tree to shake with Headbutt: `system_tag` `headbutt`.
+const HEADBUTT_TREE := Vector2i(7, 5)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -195,7 +197,8 @@ static func tile_set(size := 16) -> TileSet:
 		TERRAIN_6,
 		STAIRS_LEFT,
 		STAIRS_RIGHT,
-		STAIRS_UP
+		STAIRS_UP,
+		HEADBUTT_TREE
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -278,6 +281,7 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, BOG, "swamp", 1)
 	_data(source, DEEP_BOG, "swamp", 2)
 	_data(source, ROCK_WALL, "system_tag", "rock_climb")
+	_data(source, HEADBUTT_TREE, "system_tag", "headbutt")
 	for sea: Vector2i in [OPEN_SEA, UNDER_WATER]:
 		_data(source, sea, "water", true)
 	_data(source, OPEN_SEA, "system_tag", "sea")
