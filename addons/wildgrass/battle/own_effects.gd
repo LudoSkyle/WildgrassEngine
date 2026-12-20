@@ -7,6 +7,7 @@ const _WeatherSetter := preload("res://addons/wildgrass/battle/abilities/weather
 const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
+const _SilentFactor := preload("res://addons/wildgrass/battle/abilities/silent_factor.gd")
 const _TypeChanging := preload("res://addons/wildgrass/battle/abilities/type_changing.gd")
 const _Odds := preload("res://addons/wildgrass/battle/abilities/odds.gd")
 const _WeatherSpeed := preload("res://addons/wildgrass/battle/abilities/weather_speed.gd")
@@ -40,6 +41,11 @@ const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"intimidate": preload("res://addons/wildgrass/battle/abilities/intimidate.gd"),
+	&"defeatist": _SilentFactor,
+	&"rivalry": _SilentFactor,
+	&"slow_start": _SilentFactor,
+	&"wonder_skin": _SilentFactor,
+	&"merciless": _SilentFactor,
 	&"drizzle": _WeatherSetter,
 	&"drought": _WeatherSetter,
 	&"sand_stream": _WeatherSetter,
