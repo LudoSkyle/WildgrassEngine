@@ -43,6 +43,8 @@ const _Surge := preload("res://addons/wildgrass/battle/abilities/surge.gd")
 const _HealingBerry := preload("res://addons/wildgrass/battle/items/healing_berry.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
+const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
+const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -123,7 +125,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"moxie": _Moxie,
 	&"chilling_neigh": _Moxie,
 	&"grim_neigh": _Moxie,
-	&"schooling": preload("res://addons/wildgrass/battle/abilities/schooling.gd"),
+	&"schooling": _Schooling,
 	&"immunity": _StatusImmunity,
 	&"insomnia": _StatusImmunity,
 	&"comatose": preload("res://addons/wildgrass/battle/abilities/comatose.gd"),
@@ -251,6 +253,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"color_change": preload("res://addons/wildgrass/battle/abilities/color_change.gd"),
 	&"stench": preload("res://addons/wildgrass/battle/abilities/stench.gd"),
 	&"mummy": preload("res://addons/wildgrass/battle/abilities/mummy.gd"),
+	&"zen_mode": _Schooling,
+	&"shields_down": _Schooling,
+	&"power_construct": preload("res://addons/wildgrass/battle/abilities/power_construct.gd"),
+	&"forecast": _WeatherForm,
+	&"flower_gift": _WeatherForm,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {
