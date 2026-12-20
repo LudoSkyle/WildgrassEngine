@@ -62,6 +62,7 @@ func test_a_zone_s_fields_are_laid_over_studio_s_each_import_the_wrong_ones_left
 				{
 					"weather": '&"rain"',
 					"position": "Vector2i(3, 4)",
+					"fly_point": FLY_POINT,
 					"wings": "1",
 					"shows_banner": "3"
 				},
@@ -77,6 +78,7 @@ func test_a_zone_s_fields_are_laid_over_studio_s_each_import_the_wrong_ones_left
 		var route := load(_world.sandbox.root + "zones/zone_2.tres") as WgZone
 		assert_array([route.weather, route.position]).is_equal([&"rain", Vector2i(3, 4)])
 		assert_str(route.banner).is_equal("panel_7")
+		assert_dict(route.fly_point).is_equal({"map": &"map020", "cell": Vector2i(7, 9)})
 	# Each import notes them again: the zone the project has not, the field
 	# the zone has not, the value of another type.
 	(

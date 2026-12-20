@@ -65,7 +65,7 @@ two, for the two outside zones Studio lets one fly from: the Tower's
 Exterior (map 019) and the Seaside Route (map 020). They are the Sample's
 own content, kept through a fresh import by the import's extras (part 8).
 
-## 3. Flash in the dark
+## 3. Flash in the dark (done: LGT-016, LGT-017)
 
 **The reference.** Common event 27 turns switch 55 on, flashes and tones
 the screen; nothing reads switch 55, and nothing turns it off: Flash works
@@ -96,7 +96,7 @@ as `pending` for the event's wild battle; the time is the player's clock
 The Sample's tree (owner's choice): one on the Seaside Route, Platinum's
 table, Honey sold at the shop, the real clock.
 
-## 6. Tile changes kept by the save
+## 6. Tile changes kept by the save (done: MAP-064, MAP-065)
 
 `WgTilesService.keep_tile(cell, layer_name, tile)`: the change applied now
 and kept per map (map id, layer node's name, cell from the map's origin),
@@ -112,13 +112,17 @@ and the reference's (owner's choice): no Sample example.
   pace, which climbs the Mach slopes going up; the Acro Bike apart. No
   acceleration. A proposal to the owner, not built.
 
-## 8. The import's extras
+## 8. The import's extras (done: STU-207)
 
 A game made from a Studio project adds content of its own on the Godot
 side (the Sample's fly points and honey tree; a game's own later), which a
 fresh import must not lose. The game keeps it in one versioned file of its
-own, `config/import_extras.json`, in the engine's shapes only: a zone's
-fields (`fly_point`), an encounter table, an event. The import reads it
-last and lays it over what it wrote from Studio. The Sample's judges,
-which compare the game with Studio's data, read the same file, so its
-entries are not differences.
+own, `res://studio/extras/extras.json`, in the engine's shapes only: a
+zone's fields, each value as Godot writes one (`fly_point`), and per map
+event scenes, each a `WgEvent` saved as a scene. The data import sets the
+fields on each zone it writes; the map import puts the events among the
+map's, as its own nodes, marked with the metadata `import_extra`. What
+does not fit (a zone or a field missing, a value of another type, an event
+number taken) is left out and noted among the import's problems. The
+Sample's judges compare Studio's events by number, so an extra event
+numbered apart is never compared; none of them reads zones.
