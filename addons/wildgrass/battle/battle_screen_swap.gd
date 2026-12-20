@@ -79,7 +79,7 @@ static func _ally_switch(
 		var bar := screen._bar(slot)
 		var shown := screen._shown[slot]
 		if bar != null and shown.is_alive():
-			bar.show_battler(shown, hps[shown])
+			bar.show_battler(shown, hps[shown], screen._looks.get(shown, {}))
 		elif bar != null:
 			bar.shown = false
 	await mosaic(screen, from, other)
