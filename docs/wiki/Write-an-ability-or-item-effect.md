@@ -101,7 +101,7 @@ An ability that acts for its holder's allies too (an aura, Sweet Veil) overrides
 | `on_move_prevention_foe(battle, user, targets, move)` | a foe of its holder tries to move, asked after the user's own effects (Imprison) | `WgBattleEffect.PREVENT` stops it |
 | `on_move_reflection(battle, user, target, move)` | a `reflectable` status move reached `target`, accuracy, immunity and Protect tested (Magic Coat) | true sends it back, played by `target` on `user` |
 | `on_move_type_change(battle, user, targets, move, type)` | after "used" (Liquid Voice) | the type |
-| `on_pre_accuracy_check(battle, user, targets, move)` | before immunities and accuracy (Protean) | |
+| `on_pre_accuracy_check(battle, user, targets, move)` | before immunities and accuracy, once the move is found usable (Protean) | |
 | `on_move_ability_immunity(battle, user, target, move)` | the target's ability keeps the move off (Levitate) | true |
 | `on_move_prevention_target(battle, user, target, move)` | the move is to reach the target (Protect, extremely harsh sunlight on a Water move) | true keeps it off |
 | `on_post_accuracy_check(battle, user, targets, move)` | the move reached its targets, before its damage (strong winds' words) | |
