@@ -49,6 +49,8 @@ const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 const _Gem := preload("res://addons/wildgrass/battle/items/gem.gd")
 const _AbsorbItem := preload("res://addons/wildgrass/battle/items/absorb_item.gd")
+const _StatusOrb := preload("res://addons/wildgrass/battle/items/status_orb.gd")
+const _KingsRock := preload("res://addons/wildgrass/battle/items/kings_rock.gd")
 const _ResistBerry := preload("res://addons/wildgrass/battle/items/resist_berry.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
@@ -368,6 +370,13 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"absorb_bulb": _AbsorbItem,
 	&"cell_battery": _AbsorbItem,
 	&"shell_bell": preload("res://addons/wildgrass/battle/items/shell_bell.gd"),
+	&"flame_orb": _StatusOrb,
+	&"toxic_orb": _StatusOrb,
+	&"sticky_barb": preload("res://addons/wildgrass/battle/items/sticky_barb.gd"),
+	&"king_s_rock": _KingsRock,
+	&"razor_fang": _KingsRock,
+	&"smoke_ball": preload("res://addons/wildgrass/battle/items/smoke_ball.gd"),
+	&"ring_target": preload("res://addons/wildgrass/battle/items/ring_target.gd"),
 	&"safety_goggles": preload("res://addons/wildgrass/battle/items/safety_goggles.gd"),
 	&"quick_claw": preload("res://addons/wildgrass/battle/items/quick_claw.gd"),
 	&"big_root": preload("res://addons/wildgrass/battle/items/big_root.gd"),
