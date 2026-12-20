@@ -918,17 +918,27 @@ Visible choices:
   Shield.
 - Shadow Tag keeps a wild battle from being fled in the main games.
 
+Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
+are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
+Skin and Merciless, as the reference throughout (Poképédia alone is
+readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
+the chance.
+
 Batch 41's presence abilities (ABL-118 to ABL-120) are
 `abilities/presence.gd`: Download, Forewarn and Pressure, as the
 reference throughout (Poképédia alone is readable; Bulbapedia and the
 fandom unreachable). Pressure makes any move of a foe cost 1 PP more
 (`pp_cost()`, read where `battle.gd` spends the PP), Download reads one
 foe drawn, and Forewarn weighs a move by its power alone.
-Batch 41 is built in four parts. Its silent factors (ABL-113 to ABL-117)
-are `abilities/silent_factor.gd`: Defeatist, Rivalry, Slow Start, Wonder
-Skin and Merciless, as the reference throughout (Poképédia alone is
-readable; Bulbapedia and the fandom unreachable), so Wonder Skin halves
-the chance.
+
+Batch 41's form abilities (ABL-121 to ABL-123) are `abilities/disguise.gd`
+and `abilities/stance_change.gd`, as the reference throughout (Poképédia
+alone is readable; Bulbapedia and the fandom unreachable). Disguise keeps
+a blow off through a new hook, `blow_prevention()`, asked in
+`hurt_by_move()` after the doll: the blow is kept in `battle.blows` as
+`kept_off`, so no recoil follows it (`doll_took()`) and its target gets
+nothing more of the move (`proceed()`). Stance Change turns as the move is
+tried; an Aegislash enters in its own form (Studio's form 0, Blade).
 
 ## Order
 

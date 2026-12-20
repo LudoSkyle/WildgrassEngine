@@ -642,6 +642,60 @@ Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_playe
 Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
 `tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
 
+### ABL-121 Disguise keeps a move's blow off its holder in form 0, and is busted
+
+Its banner, an eighth of its HP lost (with no move), "Its disguise served
+it as a decoy!", then form 1 and "…'s disguise was busted!"; no critical
+hit's nor effectiveness' words, and nothing more of the move on it (its
+added effect, a recoil). Its species needs a form 1; a mold breaker's
+move goes through.
+
+- **Given** a foe of Disguise in form 0, **when** Thunder Shock hits it,
+  **then** its banner, its words, form 1 and the busted words; an eighth
+  of its HP lost; no "super effective"; its types form 1's.
+- **Given** a busted Disguise, **when** hit again, **then** the blow
+  lands.
+- **Given** Growl, **when** used on it, **then** its Attack lowered.
+- **Given** Ember of a sure burn, then Double-Edge, **when** each hits a
+  Disguise in form 0, **then** no burn and no recoil.
+- **Given** a Mold Breaker, or a holder of one form, **when** it hits,
+  **then** the blow lands.
+
+Tests: `tests/battle/form_abilities_test.gd::test_disguise_keeps_a_blow_off_and_is_busted`,
+`tests/battle/form_abilities_test.gd::test_a_busted_disguise_takes_the_next_blow`,
+`tests/battle/form_abilities_test.gd::test_disguise_lets_a_status_move_through`,
+`tests/battle/form_abilities_test.gd::test_nothing_comes_after_a_blow_kept_off`,
+`tests/battle/form_abilities_test.gd::test_disguise_does_not_hold_against_a_mold_breaker`,
+`tests/battle/form_abilities_test.gd::test_disguise_needs_its_species_second_form`
+
+### ABL-122 A busted Disguise is back in form 0 as it faints
+
+- **Given** a busted Disguise at 1 HP, **when** it faints, **then** form 0.
+
+Tests: `tests/battle/form_abilities_test.gd::test_a_busted_disguise_is_back_in_form_0_as_it_faints`
+
+### ABL-123 Stance Change takes Blade for a move of some power, Shield for King's Shield
+
+As its holder tries a move of its own choosing: a move of some power (as
+played on its first target) turns it to form 0 (Blade), King's Shield to
+form 1 (Shield); its banner, the new form, then "Changed to Blade Forme!"
+or "Changed to Shield Forme!", before "used". Nothing in the form it
+already has, nor for a move of no power.
+
+- **Given** Stance Change in form 1, **when** it uses Tackle, **then** its
+  banner, form 0 and the Blade words, before "used"; a foe's, the same.
+- **Given** Stance Change in form 0, **when** it uses King's Shield,
+  **then** form 1 and the Shield words.
+- **Given** form 0 and Tackle, or form 1 and Splash, **then** nothing.
+
+Tests: `tests/battle/form_abilities_test.gd::test_stance_change_takes_blade_for_a_damaging_move`,
+`tests/battle/form_abilities_test.gd::test_stance_change_takes_shield_for_king_s_shield`,
+`tests/battle/form_abilities_test.gd::test_stance_change_stays_as_it_is_otherwise`,
+`tests/battle/form_abilities_test.gd::test_a_foe_s_stance_change_says_the_same`
+
+Why: as the reference's, a Pokémon enters in its own form, and Studio's
+form 0 is Blade, so an Aegislash never set enters as Blade; the main
+games always enter in Shield, with no two wikis to settle it.
 ### ABL-118 Pressure says so as its holder comes in, and each move of a foe costs 1 PP more
 
 Its banner, then "… is exerting its pressure!"; while a foe standing on
