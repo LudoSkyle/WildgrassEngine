@@ -28,6 +28,9 @@ func deal_damage(
 			if kicked.is_empty():
 				break
 		count += 1
+		if count > 1:
+			# Its animation again for each blow after the first, as the reference's.
+			animate(battle, user, move, kicked)
 		var kick := move.duplicate() as WgMove
 		kick.power = move.power * count
 		for target in kicked:

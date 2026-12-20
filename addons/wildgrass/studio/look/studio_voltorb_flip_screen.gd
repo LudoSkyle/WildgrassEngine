@@ -104,6 +104,19 @@ static func cursor_at(cell: Vector2i) -> Vector2:
 	return BOARD_AT + Vector2(cell) * CELL
 
 
+## Where the pointer finds `cell`, as the reference's: a card's picture, a
+## memo row's, the memo's off button's, or the quit button, drawn in the
+## board, as big as the cursor.
+func _cell_rect(cell: Vector2i) -> Rect2:
+	if cell.y == QUIT_ROW:
+		return Rect2(QUIT_AT, (part("cursor") as Control).size)
+	if cell.x == MEMO_COLUMN:
+		var row := part("memo/" + (str(cell.y) if cell.y < MARKS else "off")) as Control
+		return Rect2(MEMO_AT + MARK_IN_ROW + row.position, row.size)
+	var card := part("cards/%d" % WgVoltorbFlipBoard.place_of(cell.x, cell.y)) as Control
+	return Rect2(card.position, (card.get_node(^"back") as Control).size)
+
+
 ## How wide card `place` is drawn, 0 to 1: narrowing in its turn's first 8
 ## frames, widening in its last 8, its new face shown; whole when still,
 ## its frames at 0.

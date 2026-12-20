@@ -1,0 +1,78 @@
+This page covers the move animations in battle: dropping a sheet in a folder, naming it in the `battle_animations` table, and the two richer forms, a `WgBattleAnimation` resource and a scene.
+
+> **Example:** you drew `ember.png`, a strip of flames in 192×192 cells. Drop it in `res://graphics/animations/`, add `"ember": {"target": "ember.png"}` to `res://config/battle_animations.json`, and every Ember plays it on its target.
+
+## Principle
+
+- A move plays its animation as its user's move goes through: after the accuracy, before the damage. A move that strikes several times plays it again before each blow; a two-turn move can play a `charge` animation on its first turn.
+- The **`battle_animations` config** (`WgBattleAnimationsConfig`) is the table: by move id, the file played on the user, then the one played on each target at once.
+- A move the table does not name plays nothing, and the battle does not wait for it. A file that is missing plays nothing either, and is reported once in the log.
+- The animations play on the battle screen's clock: the fast key speeds them up. Every bar goes during an animation; the bars of its user and targets come back after it.
+- There is no option to turn them off.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The table | `res://config/battle_animations.json` or `.tres` | `WgBattleAnimationsConfig` |
+| A sheet | `res://graphics/animations/<name>.png` | cells of 192×192, left to right then down |
+| A full form | `res://graphics/animations/<name>.tres` | `WgBattleAnimation` |
+| A scene | `res://graphics/animations/<name>.tscn` | a scene whose root is a `WgBattleAnimationScene` |
+| A sound | the `audio` config's effects | see [Play music and sounds](Play-music-and-sounds) |
+
+## Steps
+
+1. **Draw a sheet.** Cut it in 192×192 cells, left to right then down. It plays at 20 cells a second, up to its last cell that is not empty, centred on the Pokémon it plays on.
+2. **Drop it** in `res://graphics/animations/`.
+3. **Name it in the table**, `res://config/battle_animations.json`:
+
+   ```json
+   {
+   	"moves": {
+   		"tackle": {"target": "hit.png", "sound": "tackle"},
+   		"swords_dance": {"user": "swords.png"},
+   		"fly": {"charge": "fly_up.png", "target": "fly_hit.png"}
+   	}
+   }
+   ```
+
+   An unknown key in a row is reported in the log, channel `config`.
+
+## The table's keys
+
+| Key | What it plays |
+|---|---|
+| `user` | on the move's user, first |
+| `target` | then on each target, all at once |
+| `charge` | on the user, on a two-turn move's first turn (Fly, Skull Bash…) |
+| `sound` | an effect of the `audio` config, as the animation starts |
+
+## A full form: `WgBattleAnimation`
+
+A sheet alone is read as a `WgBattleAnimation` (`WgBattleAnimation.from_sheet()`). Save one as a `.tres` to do more:
+
+| Field | What |
+|---|---|
+| `sheet`, `cell_size`, `fps` | the sheet, its cells, its frames a second |
+| `hue` | degrees its colours turn |
+| `anchor` | where a cell on a Pokémon stands: `TOP`, `MIDDLE` or `BOTTOM` of its picture |
+| `reverse` | for a foe's move: `TURN` (offsets turned), `TURN_CELLS` (cells turned too), `MIRROR` (mirrored), `NEVER` |
+| `frames` | each frame's cells, `WgBattleAnimation.CELL_FIELDS` numbers each: pattern, x, y, zoom across and down, angle, mirror, opacity, blending, focus |
+| `timings` | at a `frame`: a `sound` (with `volume` and `pitch`), a `flash` of the `picture` or the `screen` (its `color`, fading in `seconds`), or `hide` the picture that long |
+
+A cell's focus is `USER`, `TARGET`, `SCREEN`, or `BETWEEN` (a place on the line from the user to the target). A cell whose pattern is `WgBattleAnimation.USER_PICTURE` or `WgBattleAnimation.TARGET_PICTURE` moves, zooms or fades that Pokémon's own picture; it is put back at the end.
+
+## A scene: `WgBattleAnimationScene`
+
+For an animation apart, make a scene whose root is a `WgBattleAnimationScene` with an `AnimationPlayer`:
+
+- It plays its `foe` animation for a foe's move if it has one, else `player`, else its first, on the screen's clock.
+- Its `User`, `Target` and `Between` nodes, if any, are placed on the Pokémon.
+- Animate its `user_offset`, `user_scale`, `user_modulate`, `user_visible`, `user_flash` (and the `target_` ones) to move the pictures.
+- Call `sound()` and `flash()` from a method track.
+
+## Tips
+
+- The pictures are the ones the battle screen shows: a full form's offsets are in screen pixels, 320×240.
+- A sheet named for both `user` and `target` is centred on each.
+- See [Tune battles](Tune-battles) for the rest of the battle screen.
