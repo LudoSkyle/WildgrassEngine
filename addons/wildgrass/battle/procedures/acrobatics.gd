@@ -12,6 +12,6 @@ func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 	if user.held_item.is_empty():
 		return power * 2
 	var item := _BattleField.item_of(battle, user)
-	if item is _Gem and _Gem.TYPES.get(item.name) == move.type:
+	if item is _Gem and (item as _Gem).gem_type() == move.type:
 		return power * 2
 	return power

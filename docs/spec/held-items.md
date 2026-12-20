@@ -1078,3 +1078,109 @@ Tests: `tests/battle/pinch_berry_test.gd::test_harvest_eats_a_pinch_berry_once_l
 
 Why: Better than the reference: its Harvest eats a Jaboca, Rowap, Kee or
 Maranga Berry at once, for nothing, a slip; the berry waits for a blow.
+
+## The items strengthening their holder's moves
+
+### HLD-077 The type items, the incenses and Poison Barb strengthen their holder's moves of their type by 1.2
+
+As the reference's, by the type the move is played with: Silk Scarf
+(Normal), Charcoal (Fire), Mystic Water (Water), Magnet (Electric),
+Miracle Seed (Grass), Never-Melt Ice (Ice), Black Belt (Fighting), Sharp
+Beak (Flying), Poison Barb (Poison), Soft Sand (Ground), Twisted Spoon
+(Psychic), Silver Powder (Bug), Hard Stone (Rock), Spell Tag (Ghost),
+Dragon Fang (Dragon), Black Glasses (Dark), Metal Coat (Steel); Sea and
+Wave Incense (Water), Odd Incense (Psychic), Rock Incense (Rock), Rose
+Incense (Grass).
+
+- **Given** a holder of each, **when** it uses a move of the item's type,
+  **then** its power × 1.2; a move of another type, or the foe's move of
+  that type, as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_each_type_item_strengthens_its_holder_s_moves_of_its_type_by_1_2`
+
+### HLD-078 A plate strengthens its holder's moves of the type the config gives it by 1.2
+
+The 17 plates, by the battle config's `plate_types`, the type each gives
+Judgment and Multitype. A plate the config leaves out strengthens
+nothing.
+
+- **Given** a holder of Flame Plate, **when** it uses Ember, **then** more
+  damage than without it; a Water move, as it is.
+- **Given** Flame Plate taken out of `plate_types`, **when** its holder
+  uses a Fire move, **then** its power as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_each_plate_strengthens_the_type_the_config_gives_it`,
+`tests/battle/power_item_test.gd::test_a_plate_strengthens_the_damage_dealt`
+
+### HLD-079 Muscle Band strengthens its holder's physical moves, Wise Glasses its special ones, by 1.1
+
+- **Given** a holder of Muscle Band, **when** it uses a physical move,
+  **then** its power × 1.1; a special one, as it is. Wise Glasses the
+  other way round.
+
+Tests: `tests/battle/power_item_test.gd::test_muscle_band_and_wise_glasses_strengthen_their_category_by_1_1`
+
+### HLD-080 Adamant, Lustrous and Griseous Orb and Soul Dew strengthen two types by 1.2 for one species
+
+Adamant Orb, Dialga's Dragon and Steel moves; Lustrous Orb, Palkia's
+Dragon and Water; Griseous Orb, Giratina's Dragon and Ghost; Soul Dew,
+Latios's Dragon and Psychic. Soul Dew leaves Latias out, as the
+reference's, which registers it for Latias, then again for Latios.
+
+- **Given** a Dialga holding Adamant Orb, **when** it uses a Dragon or a
+  Steel move, **then** its power × 1.2; a Fire move, or another species
+  holding it, as it is.
+- **Given** a Latias holding Soul Dew, **when** it uses a Psychic move,
+  **then** its power as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_an_orb_strengthens_its_two_types_for_its_one_species`,
+`tests/battle/power_item_test.gd::test_soul_dew_strengthens_latios_only_as_the_reference`
+
+
+### HLD-081 Each of the 18 gems strengthens its holder's first move of its type, as HLD-015; a pledge keeps it
+
+Fire Gem to Fairy Gem and Normal Gem, the type their id starts with. A
+pledge (Fire, Grass, Water Pledge), another's move, a typeless move: the
+gem kept, nothing shown. Acrobatics doubles its power for a holder of a
+gem of its type.
+
+- **Given** a holder of each gem, **when** its move of the gem's type is
+  counted, **then** × 1.3 and the gem used up; of another type, kept.
+- **Given** a holder of Fire Gem, **when** its Fire Pledge is counted,
+  **then** × 1 and the gem kept.
+- **Given** a holder of Flying Gem, **when** Acrobatics' power is counted,
+  **then** 110; of Fire Gem, 55.
+
+Tests: `tests/battle/power_item_test.gd::test_each_gem_strengthens_its_type_by_1_3_and_is_used_up`,
+`tests/battle/power_item_test.gd::test_a_gem_is_kept_by_a_pledge_another_s_move_or_a_typeless_move`,
+`tests/battle/power_item_test.gd::test_acrobatics_doubles_with_a_gem_of_its_type_only`
+
+### HLD-082 Expert Belt strengthens its holder's super effective blows by 1.2
+
+The damage's last modifier, silently; the belt is kept.
+
+- **Given** a holder of Expert Belt, **when** its blow hits 2 or 4 times as
+  hard, **then** × 1.2; as hard or less, or the foe's blow, × 1.
+
+Tests: `tests/battle/power_item_test.gd::test_expert_belt_strengthens_a_super_effective_blow_by_1_2`
+
+### HLD-083 The item Metronome adds 0.1 for each success of the move in a row before it, 2 at most
+
+After the critical hit: × 1 on the first use, × 1.1 after one success of
+the same move, × 2 from the tenth. Only its holder's successes count: a
+miss or a failure in between keeps the row, another move's success breaks
+it. Every blow and target of one use are strengthened alike.
+
+- **Given** a holder whose last successes were Tackle twice, a miss
+  between them, **when** its Tackle is counted, **then** × 1.2; after a
+  successful Growl, × 1.
+- **Given** a holder using Bullet Seed two turns running, **when** its
+  second turn's three blows land, **then** each × 1.1 alike.
+
+Tests: `tests/battle/power_item_test.gd::test_metronome_adds_0_1_for_each_success_of_the_move_in_a_row_2_at_most`,
+`tests/battle/power_item_test.gd::test_metronome_s_row_holds_over_a_failure_and_breaks_on_another_success`,
+`tests/battle/power_item_test.gd::test_metronome_strengthens_every_blow_of_one_use_alike`
+
+Why: Better than the reference: it adds 1 to the row at each blow's
+damage, so a multi-hit move's blows grow × 1.1, × 1.2, × 1.3 within one
+use, a slip already reported; the row grows by use here.
