@@ -47,6 +47,8 @@ This page covers messages: saying, asking a question or a number, the options of
    ```
 
    A choice is a text, or `{"text": "Mew", "disabled": true}`: shown, never taken. Its BBCode is read: `[lb]` writes a bracket, and its first `[color=…]` colours the whole choice.
+
+   The mouse picks one too. Hovering a choice selects it and a click takes it. The wheel goes round the choices, and the right button gives the `cancel` answer.
 4. **Ask a number.** It returns the number, or `null` when cancelled.
 
    ```gdscript
@@ -54,6 +56,8 @@ This page covers messages: saying, asking a question or a number, the options of
    if count != null:
        Wildgrass.bag.add(&"potion", count)
    ```
+
+   With the mouse, the wheel changes the number and the right button cancels it. A click on the box or on the number gives it.
 
 5. **Restyle the box** if you want: in the FileSystem dock, right-click `addons/wildgrass/dialogue/message_box.tscn`, *New Inherited Scene*, change its font, frame and margins, save it as `res://screens/message_box.tscn`, then set *wildgrass/screens/message_box* to it (see [Replace a screen](Replace-a-screen)).
 

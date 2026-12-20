@@ -231,6 +231,16 @@ colour 7.
 
 Tests: `tests/studio/choices_look_test.gd::test_the_box_s_choices_are_written_in_the_colour_their_words_give`
 
+### SLK-033 The pointer reaches the box's choices through their words
+
+The `Label` written over each choice lets the pointer through to its
+button (MSG-086).
+
+- **Given** three choices, **when** the pointer moves onto the third's
+  words, **then** it is selected; a click there answers 2.
+
+Tests: `tests/studio/choices_look_test.gd::test_the_mouse_reaches_studio_s_choices_through_their_words`
+
 ### SLK-018 The box fades in at 255/1440 s and out at 255/2880 s, as the reference's
 
 - **Given** the Studio box, **when** it is made, **then** its fades are

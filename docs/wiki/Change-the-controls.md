@@ -169,6 +169,7 @@ The pause menu, the battle, the bag, the party, the controls, the title and the 
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
 - **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.
+- **In messages and questions**, a click goes on, hovering a choice selects it, the wheel goes round the choices or changes a number, and the right button gives the question's cancel answer. A wheel notch never ends a message the player could walk away from.
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.
 
