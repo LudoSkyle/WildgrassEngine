@@ -105,7 +105,7 @@ The options' last entry, *Controls*, opens the `controls` screen (`WgControlsScr
 
 - **Moving.** Up and down change row, round the list; left and right change cell, stopping at the ends.
 - **Changing a cell.** Confirm, then a key (a pad button or a trigger on the pad cell): it goes there, in the Input Map at once. The keys fill the cells from the first. *Escape* on a key cell asks whether to cancel or to take it; on the pad cell it cancels. With no joypad plugged in, the pad cell says so.
-- **A key another row has** asks "This key is already assigned to '…'. Use it anyway?": *Yes* takes it from there. A key that would leave a `needed` action with nothing is refused: "… needs at least one key."
+- **A key other rows have** asks "This key is already assigned to '…'. Use it anyway?", naming them all: *Yes* takes it from each. A key that would leave a `needed` action with nothing is refused: "… needs at least one key."
 - **Kept.** As the screen closes, in `user://options.json` under `controls`: only the actions changed, their cells. One set for every save slot. Read again as the game starts, after the Input Map, the engine's joypad and Studio's keys.
 - **Reset** asks, then puts back every action as it was before the player's changes.
 - **Not shown, always kept:** a key with a modifier held (*Ctrl+S*), keys past the fourth, the left stick.
@@ -128,7 +128,7 @@ The options' last entry, *Controls*, opens the `controls` screen (`WgControlsScr
 
 (`res://config/controls.json`: three rows, a game's own `talk` action among them.)
 
-`Wildgrass.controls` (`WgControlsService`) does the same in code: `rows()`, `keys_of(action)`, `pad_of(action)`, `set_cell(action, cell, event)`, `owner_of(event)`, `take(action, event)`, `reset()`, `keep()` then `Wildgrass.options.write()`. Its signal `changed(action)` follows each change. A look of yours extends the screen and draws through `_show_rows()`, `_show_cell(row, cell)`, `_show_cursor()` and `_show_waiting(on)`; it points `wildgrass/screens/controls` to its scene.
+`Wildgrass.controls` (`WgControlsService`) does the same in code: `rows()`, `keys_of(action)`, `pad_of(action)`, `set_cell(action, cell, event)`, `owners_of(event)`, `take(action, event)`, `reset()`, `keep()` then `Wildgrass.options.write()`. Its signal `changed(action)` follows each change. A look of yours extends the screen and draws through `_show_rows()`, `_show_cell(row, cell)`, `_show_cursor()` and `_show_waiting(on)`; it points `wildgrass/screens/controls` to its scene. With `reset_row` off it has no *Reset* row and calls `ask_reset()` from a key of its own; its `_refusal(event)` returns the words that refuse an input it cannot draw. Studio's look does both ([Draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## Typing
 

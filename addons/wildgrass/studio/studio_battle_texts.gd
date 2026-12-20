@@ -102,6 +102,25 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.identified": "100019:369",
 	"wg.battle.hp_full": "100019:896",
 	"wg.battle.stats_reset": "100019:195",
+	"wg.battle.stages_swapped": "100019:673",
+	"wg.battle.power_swapped": "100019:676",
+	"wg.battle.guard_swapped": "100019:679",
+	"wg.battle.power_tricked": "100019:773",
+	"wg.battle.stages_copied": "100019:1053",
+	"wg.battle.power_shared": "100019:1102",
+	"wg.battle.guard_shared": "100019:1105",
+	"wg.battle.stages_reversed": "100019:1177",
+	"wg.battle.belly_drum": "100019:613",
+	"wg.battle.charging": "100019:664",
+	"wg.battle.focused": "100019:1047",
+	"wg.battle.nimble": "100019:1108",
+	"wg.battle.trick_room": "100019:860",
+	"wg.battle.gravity.refused": "100019:1092",
+	"wg.battle.grounded": "100019:1089",
+	"wg.battle.crafty_shield.protected": "100019:803",
+	"wg.battle.wish": "100019:700",
+	"wg.battle.healing_wish": "100019:697",
+	"wg.battle.lunar_dance": "100019:694",
 	"wg.battle.type_added": "100019:902",
 	"wg.battle.dragged_out": "100019:848",
 	"wg.battle.switched_items": "100019:682",
@@ -133,6 +152,9 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.shadow_tag": "100019:881",
 	"wg.battle.illusion_off": "100019:478",
 	"wg.battle.loafing": "100019:445",
+	"wg.battle.acquired": "100019:405",
+	"wg.battle.swapped_abilities": "100019:508",
+	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.type_changed": "100019:899",
 	"wg.battle.burned_out": "100059:1856",
@@ -329,6 +351,16 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.mist.foe": "100018:143",
 	"wg.battle.mist.ended": "100018:144",
 	"wg.battle.mist.ended.foe": "100018:145",
+	"wg.battle.tailwind": "100018:146",
+	"wg.battle.tailwind.foe": "100018:147",
+	"wg.battle.tailwind.ended": "100018:148",
+	"wg.battle.tailwind.ended.foe": "100018:149",
+	"wg.battle.lucky_chant": "100018:150",
+	"wg.battle.lucky_chant.foe": "100018:151",
+	"wg.battle.lucky_chant.ended": "100018:152",
+	"wg.battle.lucky_chant.ended.foe": "100018:153",
+	"wg.battle.crafty_shield": "100018:211",
+	"wg.battle.crafty_shield.foe": "100018:212",
 	"wg.battle.safeguard": "100018:138",
 	"wg.battle.safeguard.foe": "100018:139",
 	"wg.battle.safeguard.ended": "100018:140",
@@ -404,6 +436,11 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.mud_sport.ended": "100018:121",
 	"wg.battle.magic_room": "100018:186",
 	"wg.battle.magic_room.ended": "100018:187",
+	"wg.battle.trick_room.ended": "100018:122",
+	"wg.battle.gravity": "100018:123",
+	"wg.battle.gravity.ended": "100018:124",
+	"wg.battle.wonder_room": "100018:184",
+	"wg.battle.wonder_room.ended": "100018:185",
 	"wg.battle.happy_hour": "100018:255",
 	"wg.battle.ion_deluge": "100018:257",
 	"wg.battle.fairy_lock": "100018:258",
@@ -512,6 +549,7 @@ static func values() -> Dictionary[String, Dictionary]:
 					"wg.battle.disabled",
 					"wg.battle.is_disabled",
 					"wg.battle.heal_move_blocked",
+					"wg.battle.gravity.refused",
 					"wg.battle.taunt.refused",
 					"wg.battle.forewarn",
 					"wg.battle.mimic",
@@ -530,7 +568,12 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.type_changed")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
-		elif key.begins_with("wg.battle.traced") or key.begins_with("wg.battle.shadow_tag"):
+		elif (
+			key.begins_with("wg.battle.traced")
+			or key.begins_with("wg.battle.shadow_tag")
+			or key.begins_with("wg.battle.acquired")
+			or key.begins_with("wg.battle.taken_over")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ABILITY(0001)": "ability"}
 		elif key == "wg.battle.what_will":
 			all[key] = {"010C(0000)": "pokemon"}
@@ -581,6 +624,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.transformed")
 			or key.begins_with("wg.battle.snatched")
 			or key.begins_with("wg.battle.reflect_type")
+			or key.begins_with("wg.battle.stages_copied")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
 		elif (

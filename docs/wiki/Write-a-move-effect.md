@@ -234,6 +234,39 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `conversion` | its user takes its first move's type |
 | `conversion2` | its user takes a type resisting its target's last move |
 | `reflect_type` | its user takes its target's types |
+| `entrainment` | its target takes its user's ability till it leaves |
+| `simple_beam`, `worry_seed` | its target's ability becomes Simple, Insomnia |
+| `role_play` | its user takes its target's ability |
+| `skill_swap` | its user and its target swap abilities |
+| `power_split`, `guard_split` | its user's and its target's Attack and Sp. Atk, or Defense and Sp. Def, averaged till they leave |
+| `speed_swap` | its user's and its target's Speeds swapped |
+| `power_trick` | its user's Attack and Defense swapped, back if used again |
+| `power_swap`, `guard_swap`, `heart_swap` | its user's and its target's stages swapped: Attack and Sp. Atk, Defense and Sp. Def, all |
+| `psych_up` | its user takes its target's stages and Focus Energy |
+| `topsy_turvy` | its target's stages turned the other way |
+| `charge` | its user's Electric moves at twice their power till the end of the next turn |
+| `focus_energy` | its user's critical stage +2 till it leaves |
+| `minimize` | Stomp and its kind deal its user twice their damage and never miss it |
+| `autotomize` | its user 100 kg lighter if its Speed rose |
+| `acupressure` | a stage drawn among those that can rise, +2 |
+| `bellydrum` | its user loses half its HP, its Attack maximized |
+| `captivate` | only on a target of the other gender |
+| `toxic_thread` | fails only on a target it can neither slow nor poison |
+| `gravity` | 5 turns: everyone grounded, 5/3 accuracy, the `gravity` moves refused; fails while on |
+| `trick_room` | 5 turns: the slower moves first; used again, it ends |
+| `wonder_room` | 5 turns: Defense and Sp. Def swapped for those on the field; used again, it ends |
+| `ion_deluge` | Normal moves Electric for the turn; fails while on |
+| `tailwind` | its side's Speed doubled for 4 turns; fails while on |
+| `lucky_chant` | no critical hit on its side for 5 turns; fails unsaid while on |
+| `mist` | its side's stats kept from falling for 5 turns; fails while on |
+| `crafty_shield` | its side's Pokémon guarded from status moves for the turn |
+| `wish` | half its user's max HP to its place at the end of the next turn |
+| `healing_wish` | its user faints; the next in its place gets all its HP and is cured |
+| `lunar_dance` | as `healing_wish`, its PP back too |
+| `roost` | `heal`, its user's Flying type gone for the turn |
+| `shore_up` | `heal`, two thirds in a sandstorm |
+| `floral_healing` | `heal`, two thirds on Grassy Terrain |
+| `purify` | cures its target's status, then heals its user half its max HP |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

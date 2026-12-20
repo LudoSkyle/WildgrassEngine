@@ -52,7 +52,7 @@ it, and no second way is added.**
 | The battle's place | a setup field drawn from the map's tags, the terrain first | 12 | 17, 21 |
 | Calling another move | one helper: no PP, unstoppable, its replacement line (18:126 "Waggling a finger let it use {move}!"…), a random target when none; one exclusion table per caller in `battle_config.gd`, as `copycat_excluded` | 17 | — |
 | Setting types | a setter on `WgBattler` that clears the added type and keeps Transform's `_own_types` right; a "types can't change" gate reading Multitype and RKS System (batch 8) | 10 | 21, 27 |
-| Changing an ability | `change_ability()` with `UNCHANGEABLE` and one list of abilities a receiver can't copy, the reference's own (Trace's `UNCOPIABLE` can't serve); its banner and words | 22 | 40 |
+| Changing an ability | `can_change()` with `UNCHANGEABLE`, `UNRECEIVABLE` (the reference's own; Trace's `UNCOPIABLE` can't serve) and `KEPT_FROM`; `give_ability()` and `swap_abilities()`, their banners and words | 22 | 40 |
 | Toggling a field or side effect | find it, refuse or end it, or add it with its turns | 25 | 26 |
 | The weather felt | a hook told when the weather starts, ends, is cleared or is masked (Air Lock), and a "counts as sun / as rain" reader for every reader of the weather | 30 | 40 |
 | Acting asleep | one test beside `SLEEPING_MOVES`: asleep, or Comatose | 1 | 10, 17, 28, 29 |
@@ -641,6 +641,19 @@ Visible choices:
 - Role Play's and Skill Swap's words: the main games name both
   abilities; the reference's are to be read.
 
+Batch 22 is built (MOV-291 to MOV-294). `can_change()` of
+`battle_abilities.gd` tests a change with the reference's lists:
+`UNCHANGEABLE` for the receiver, `UNRECEIVABLE` for the giver, and
+`KEPT_FROM` by move. `give_ability()` shows both banners, says the words,
+then has the new ability come in unless it is the Pokémon's own;
+`swap_abilities()` changes both before either comes in. Power of Alchemy
+and Receiver are asked as an ally faints, before its effects go. The
+wikis are silent on Gastro Acid and on the words, so a suppressed
+receiver stays suppressed, Role Play says 19:405 "{pokemon} acquired
+{ability}!" and Skill Swap 19:508, as the reference. Worry Seed waking
+its target, which two wikis affirm, is the reference's too: Insomnia
+comes in and cures.
+
 ### Batch 23: Guard Split, Power Split, Speed Swap, Power Trick, Guard Swap, Power Swap, Heart Swap, Psych Up, Topsy-Turvy
 
 Stats averaged or swapped until the Pokémon leaves (a setter on its raw
@@ -650,6 +663,16 @@ stats, taken again on leaving), and stages swapped, copied or inverted
 Visible choices:
 - Speed Swap says nothing in the reference; the main games say it.
 - Psych Up's copied Focus Energy stays the target's in the reference.
+
+Batch 23 is built (MOV-295 to MOV-301). `set_basis()` of `WgBattler`
+sets a stat over its Pokémon's till it leaves (`clear_basis()`, from
+`revert()` of `battle_transform.gd`); `set_stage()` and
+`stage_changes()` of `battle_statuses.gd` are the stage write and test,
+`change_stage()` sharing the latter's turn and preventions. Speed Swap
+says nothing, as the reference, the wikis silent. Two departures: Baton
+Pass passes Power Trick (its mark, `effects/power_trick.gd`), as two
+wikis; Psych Up gives its user a Focus Energy of its own, where the
+reference hands it its target's, which works for its target alone.
 
 ### Batch 24: Charge, Focus Energy, Minimize, Autotomize, Acupressure, Belly Drum, Captivate, Toxic Thread
 
@@ -666,6 +689,14 @@ Visible choices:
   main games.
 - Charge: the reference keeps it past the first Electric move.
 
+Batch 24 is built (MOV-302 to MOV-307), as the reference throughout,
+the wikis silent or alone on each choice: Belly Drum's order and words,
+Captivate from a genderless user, Charge's two turns, Acupressure
+behind a doll. `set_weight()` of `WgBattler` sets a weight before its
+ability till it leaves (`clear_basis()`); `status_works()` of
+`battle_statuses.gd` is `give_status()`'s unsaid test, as
+`stage_changes()` is `change_stage()`'s.
+
 ### Batch 25: Gravity, Trick Room, Wonder Room, Ion Deluge
 
 Field effects with turns, refused or ended when on already (toggling
@@ -678,6 +709,15 @@ Visible choices:
 - Wonder Room in the reference swaps those on the field as it comes; one
   coming in later isn't swapped. The main games swap whoever is there.
 
+Batch 25 is built (MOV-308 to MOV-311), in `procedures/field_rooms.gd`.
+Kept as the reference, the wikis silent: a newcomer under Wonder Room
+keeps its stats, Gravity and Ion Deluge fail while on, Trick Room orders
+only the moves. Three slips mended, each with its Why: Gravity brings a
+battler down with its own words (19:1089, not High Jump Kick's); Trick
+Room and Wonder Room used again end at once with their words, as Magic
+Room; Wonder Room leaves out one that left the field. `on_field()` of
+`battle_field.gd` finds a field effect by name.
+
 ### Batch 26: Tailwind, Lucky Chant, Mist, Crafty Shield
 
 Side guards: Speed ×2 four turns, no critical hit five turns, no stat
@@ -689,6 +729,13 @@ Visible choices:
   in the main games.
 - Lucky Chant already on: refused with no words in the reference; "But
   it failed!" in the main games.
+
+Batch 26 is built (MOV-312 to MOV-315), in `procedures/side_guards.gd`.
+Kept as the reference, the wikis silent or alone: Lucky Chant on already
+fails unsaid; Crafty Shield keeps off every status move but Curse,
+Perish Song included. One slip mended, its Why given: Crafty Shield
+lasts the turn (the reference's own Feint lifts it with Protect). Feint
+lifts Crafty Shield and hits harder after it, as the reference's.
 
 ### Batch 27: Healing Wish, Lunar Dance, Wish, Roost, Shore Up, Floral Healing, Purify
 
@@ -704,6 +751,15 @@ Visible choices:
   reference.
 - Shore Up is aimed at a neighbour in Studio's data; the main games aim it
   at the user. Proposal: Studio's correction table, as Celebrate's.
+
+Batch 27 is built (MOV-316 to MOV-320), in `procedures/later_heals.gd`,
+`procedures/shared_heals.gd` and `procedures/purify.gd`. Kept as the
+reference, the wikis silent or alone: Healing Wish and Lunar Dance heal
+the next one in whatever its HP. One slip mended, its Why given: Roost
+gives back only the Flying type it took, not over a later type change.
+Shore Up is on its user by Studio's correction table (Poképédia, and the
+fandom wiki's game descriptions). Wish, Healing Wish and Lunar Dance are
+effects on a place, as Future Sight, since a fainted user's effects go.
 
 ### Batch 28: Stockpile, Spit Up, Swallow, Ingrain, Nightmare, Telekinesis, Miracle Eye, Electrify, Powder
 

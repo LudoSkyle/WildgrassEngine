@@ -26,11 +26,13 @@ static func copy(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
 
 
 ## `battler` leaving the field has its slot Mimic took back (`unmimic()`
-## of `battler.gd`); transformed, its own self back (`untransform()`), and
-## its illusion gone (`battle_illusion.gd`), its own picture kept for its
-## next time out; unsaid.
+## of `battler.gd`) and its stats set in the battle gone (`clear_basis()`:
+## Power Split); transformed, its own self back (`untransform()`), and its
+## illusion gone (`battle_illusion.gd`), its own picture kept for its next
+## time out; unsaid.
 static func revert(battle: WgBattle, battler: WgBattler) -> void:
 	battler.unmimic()
+	battler.clear_basis()
 	if not battler.is_transformed() and battler.illusion == null:
 		return
 	battler.illusion = null

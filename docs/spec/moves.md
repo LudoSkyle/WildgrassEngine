@@ -799,9 +799,10 @@ Tests: `tests/battle/sure_effect_moves_test.gd::test_a_sure_effect_takes_no_draw
 
 As the reference: no protection keeps them off (`goes_past_protection`),
 Quick Guard and Wide Guard included; once they hit, the target loses its
-protection for the rest of the turn, "{pokemon} fell for the feint!".
-Feint's power is 50 on a target whose last use that worked this turn was
-a move of `protect`'s; Hyperspace Hole keeps its own.
+protection for the rest of the turn, its Crafty Shield too (MOV-315),
+"{pokemon} fell for the feint!". Feint's power is 50 on a target whose
+last use that worked this turn was a move of `protect`'s or Crafty
+Shield; Hyperspace Hole keeps its own.
 
 - **Given** a foe using Protect, **when** Feint is used, **then** it hits
   at 50, "fell for the feint!", the protection gone.
@@ -1697,7 +1698,8 @@ Conversion 2's user takes a type drawn among those resisting the type of
 the move its target used last, an immunity counting, its own types among
 them, a type added after its own kept, as the reference. "But it failed!"
 when its target used no move, or only Struggle, Revelation Dance or a
-typeless one.
+typeless one; of its targets, the one that moved last with a move it can
+read gives the type.
 
 - **Given** a foe that used Tackle, **when** a Pokémon uses Conversion 2,
   **then** it is Ghost or Rock.
@@ -1707,6 +1709,10 @@ Tests: `tests/battle/typed_moves_test.gd::test_conversion_2_takes_a_type_resisti
 `tests/battle/typed_moves_test.gd::test_conversion_2_reads_the_target_that_moved_last`,
 `tests/battle/typed_moves_test.gd::test_conversion_2_fails_on_a_move_it_cannot_read`,
 `tests/battle/typed_moves_test.gd::test_conversion_2_on_a_type_none_resists_changes_nothing`
+
+Why: Better than the reference: of its targets, the one that moved last
+with a move it can read, as its test before; the reference reads the one
+that moved last, Struggle or not.
 
 ### MOV-290 Reflect Type gives its user its target's types
 
@@ -1721,6 +1727,508 @@ nothing, unsaid, as the reference.
 Tests: `tests/battle/typed_moves_test.gd::test_reflect_type_copies_its_target_s_types_its_added_one_too`,
 `tests/battle/typed_moves_test.gd::test_reflect_type_on_a_target_with_its_added_type_alone_gives_normal`,
 `tests/battle/typed_moves_test.gd::test_reflect_type_changes_nothing_on_a_typeless_target_or_arceus`
+
+### MOV-291 Entrainment, Simple Beam and Worry Seed give their target an ability
+
+Entrainment gives its target its user's ability, Simple Beam Simple,
+Worry Seed Insomnia, till it leaves, as the reference: the target's
+banner, the new one's, "{pokemon} acquired {ability}!", then the new
+ability comes in as on entering (an Intimidate scares, Insomnia wakes it),
+unless it is the target's own. A target with that ability already, one
+whose ability can't change (`UNCHANGEABLE`), or one the move can't
+replace (Truant; Simple, Insomnia: `KEPT_FROM`) is left out; Entrainment
+also needs an ability its user has and a target can take (none while
+suppressed, none of `UNRECEIVABLE`). "But it failed!" when all are left
+out. A suppressed target takes the ability, still suppressed; sent back
+by Magic Coat, the move is tested again on its new target.
+
+- **Given** a user of Intimidate, **when** it uses Entrainment on a foe,
+  **then** the foe has Intimidate and scares the user.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/changed_abilities_test.gd::test_the_lists_are_the_reference_s`,
+`tests/battle/changed_abilities_test.gd::test_can_change_tests_the_giver_the_receiver_and_the_move`,
+`tests/battle/changed_abilities_test.gd::test_entrainment_gives_its_user_s_ability_which_comes_in`,
+`tests/battle/changed_abilities_test.gd::test_entrainment_fails_on_a_target_left_out`,
+`tests/battle/changed_abilities_test.gd::test_entrainment_from_a_suppressed_user_fails`,
+`tests/battle/changed_abilities_test.gd::test_simple_beam_gives_simple_even_from_a_suppressed_user`,
+`tests/battle/changed_abilities_test.gd::test_simple_beam_fails_on_simple_or_truant`,
+`tests/battle/changed_abilities_test.gd::test_worry_seed_gives_insomnia_waking_its_target`,
+`tests/battle/changed_abilities_test.gd::test_a_suppressed_target_takes_the_ability_underneath_still_suppressed`,
+`tests/battle/changed_abilities_test.gd::test_a_move_sent_back_gives_the_ability_the_other_way`,
+`tests/battle/changed_abilities_test.gd::test_a_move_sent_back_tests_its_new_target`,
+`tests/battle/changed_abilities_test.gd::test_no_move_changes_its_user_s_own_ability`,
+`tests/battle/changed_abilities_test.gd::test_an_ability_given_back_as_its_own_does_not_come_in_again`,
+`tests/battle/changed_abilities_test.gd::test_a_weather_lock_given_or_taken_is_told`
+
+### MOV-292 Role Play copies its target's ability
+
+Role Play's user takes its target's ability till it leaves, as Entrainment
+the other way: "{pokemon} acquired {ability}!", the user named. Left out
+as Entrainment's target, the user and the target swapped.
+
+- **Given** a foe of Intimidate, **when** a Pokémon uses Role Play on it,
+  **then** the user has Intimidate and scares the foe.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_role_play_copies_its_target_s_ability`,
+`tests/battle/changed_abilities_test.gd::test_role_play_fails_on_an_ability_left_out`
+
+### MOV-293 Skill Swap swaps its user's and its target's abilities
+
+Skill Swap swaps the user's ability and its target's, as the reference:
+both banners, both new ones, "{pokemon} swapped Abilities with its
+target!", then each comes in, the user first, unless it has its own back.
+It fails if they have the same ability, or if either can't give or take
+it.
+
+- **Given** a user of Intimidate and a foe of Clear Body, **when** it uses
+  Skill Swap, **then** the foe's Intimidate meets the user's Clear Body.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_skill_swap_swaps_then_each_comes_in_the_user_first`,
+`tests/battle/changed_abilities_test.gd::test_skill_swap_fails_on_an_ability_left_out_on_either_side`,
+`tests/battle/changed_abilities_test.gd::test_swapped_back_its_own_does_not_come_in_again`
+
+### MOV-294 Power of Alchemy and Receiver take a fainted ally's ability
+
+An ally of a holder of Power of Alchemy or Receiver fainting on the field
+gives the holder its ability, as the reference: "{pokemon}'s {ability}
+was taken over!", the holder named and the ally's ability said, before
+the ally's words. Not an ability left out (`UNRECEIVABLE`), not a
+suppressed one, not once the battle is decided.
+
+- **Given** a holder of Receiver beside an ally of Intimidate, **when**
+  the ally faints, **then** the holder has Intimidate.
+
+Tests: `tests/battle/changed_abilities_test.gd::test_receiver_takes_a_fainted_ally_s_ability`,
+`tests/battle/changed_abilities_test.gd::test_receiver_takes_no_ability_left_out_nor_a_suppressed_one`,
+`tests/battle/changed_abilities_test.gd::test_receiver_takes_nothing_from_a_foe_itself_or_once_the_battle_is_won`
+
+### MOV-295 Power Split and Guard Split average their user's and target's stats
+
+Power Split averages its user's and its target's Attack, and their Sp.
+Atk, Guard Split their Defense and Sp. Def, rounded down, till each
+leaves the field, as the reference: "{pokemon} shared its power with the
+target!", "{pokemon} shared its guard with the target!". A stat set so
+(`set_basis()` of `WgBattler`) stays through a level gained, is copied by
+Transform over the copier's own, and goes as its Pokémon leaves. "But it
+failed!" when every target is out of reach (Fly), which is left out.
+
+- **Given** a user of Attack 100 and a foe of Attack 51, **when** it uses
+  Power Split, **then** both have Attack 75.
+
+Tests: `tests/battle/stats_edited_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/stats_edited_test.gd::test_a_stat_set_stays_through_a_level_gained_and_goes_as_it_leaves`,
+`tests/battle/stats_edited_test.gd::test_transform_copies_the_stats_set_over_its_own`,
+`tests/battle/stats_edited_test.gd::test_power_split_averages_attack_and_special_attack_rounded_down`,
+`tests/battle/stats_edited_test.gd::test_guard_split_averages_defense_and_special_defense`,
+`tests/battle/stats_edited_test.gd::test_a_target_out_of_reach_fails`,
+`tests/battle/stats_edited_test.gd::test_a_target_out_of_reach_is_left_out`
+
+### MOV-296 Speed Swap swaps its user's and target's Speeds
+
+Speed Swap swaps its user's and its target's Speeds till each leaves,
+saying nothing, as the reference.
+
+- **Given** a user of Speed 500 and a foe of Speed 20, **when** it uses
+  Speed Swap, **then** the user has Speed 20 and the foe 500.
+
+Tests: `tests/battle/stats_edited_test.gd::test_speed_swap_swaps_the_speeds_saying_nothing`
+
+### MOV-297 Power Trick swaps its user's Attack and Defense
+
+Power Trick swaps its user's Attack and Defense till it leaves:
+"{pokemon} switched its Attack and Defense!"; used again, they are swapped
+back. Baton Pass passes it: the one coming in has its own swapped.
+
+- **Given** a Pokémon of Attack 30 and Defense 90, **when** it uses Power
+  Trick, **then** it has Attack 90 and Defense 30.
+
+Tests: `tests/battle/stats_edited_test.gd::test_power_trick_swaps_its_attack_and_defense_then_back`,
+`tests/battle/stats_edited_test.gd::test_power_trick_is_passed_by_baton_pass`
+
+Why: Better than the reference: Baton Pass passes Power Trick, as the
+main games and two wikis; the reference's swap, kept off its effects, is
+lost.
+
+### MOV-298 Power Swap, Guard Swap and Heart Swap swap stages
+
+Power Swap swaps its user's and its target's Attack and Sp. Atk stages,
+Guard Swap their Defense and Sp. Def ones, Heart Swap all, accuracy and
+evasion too, as the reference: "{pokemon} switched all changes to its
+Attack and Sp. Atk with its target!", "… Defense and Sp. Def …",
+"{pokemon} switched stat changes with its target!". Each stage changed is
+shown, nothing else told (Contrary, Defiant).
+
+- **Given** a user at +2 Attack and a foe at -1, **when** it uses Power
+  Swap, **then** the user is at -1 and the foe at +2.
+
+Tests: `tests/battle/stats_edited_test.gd::test_power_swap_and_guard_swap_swap_their_stages`,
+`tests/battle/stats_edited_test.gd::test_heart_swap_swaps_every_stage_with_its_events`
+
+### MOV-299 Psych Up copies its target's stages and Focus Energy
+
+Psych Up's user takes its target's stages, accuracy and evasion too, its
+own all replaced: "{pokemon} copied {target}'s stat changes!". A target
+with Focus Energy gives its user a Focus Energy of its own, the target
+keeping its; a target without makes its user lose its own, as the
+reference.
+
+- **Given** a foe at +2 Attack with Focus Energy, **when** a Pokémon uses
+  Psych Up on it, **then** it is at +2 Attack with Focus Energy.
+
+Tests: `tests/battle/stats_edited_test.gd::test_psych_up_copies_its_target_s_stages_and_focus_energy`,
+`tests/battle/stats_edited_test.gd::test_psych_up_keeps_its_focus_energy_or_loses_it_as_its_target_has_it`
+
+Why: Better than the reference: its user takes a Focus Energy of its own;
+the reference hands it its target's, which works for its target alone.
+
+### MOV-300 Topsy-Turvy reverses its target's stages
+
+Topsy-Turvy turns each stage of its target the other way, as the
+reference: "{pokemon}'s stat changes were all reversed!"; "But it
+failed!" when no target has any.
+
+- **Given** a foe at +2 Attack and -3 Defense, **when** a Pokémon uses
+  Topsy-Turvy on it, **then** it is at -2 Attack and +3 Defense.
+
+Tests: `tests/battle/stats_edited_test.gd::test_topsy_turvy_reverses_its_target_s_stages`,
+`tests/battle/stats_edited_test.gd::test_topsy_turvy_fails_on_a_target_without_stages`
+
+### MOV-301 A stage set, or a stage change tested, unsaid
+
+`set_stage()` of `battle_statuses.gd` sets a stage, bounded to ±6, with
+a `stat` event if it changed, no effect told, nothing said, as the
+reference's `set_stat_stage`. `stage_changes()` tells whether
+`change_stage()` would change a stage: turned (Contrary), not prevented
+(Clear Body, Mist, a doll), not at its bound; nothing said nor shown.
+
+- **Given** a Pokémon of Contrary at +6 Attack, **when** an Attack rise
+  is tested, **then** it would change, and nothing is said.
+
+Tests: `tests/battle/stats_edited_test.gd::test_set_stage_is_bounded_and_shows_a_change_only`,
+`tests/battle/stats_edited_test.gd::test_stage_changes_tells_unsaid_whether_a_stage_would_change`
+
+### MOV-302 Charge, Focus Energy and Minimize mark their user
+
+Each mark comes after the move's stages, as the reference: Charge's
+(its Sp. Def +1) doubles its user's Electric moves till the end of the
+next turn, the first not ending it, "{pokemon} began charging power!",
+none and nothing said if it has one; Focus Energy's raises its critical
+stage by 2 till it leaves, "{pokemon} is getting pumped!", "But it
+failed!" if it has one; Minimize's (its evasion +2) makes Stomp and its
+kind deal it twice their damage and never miss it, one mark only.
+
+- **Given** a Pokémon, **when** it uses Charge, **then** its Electric move
+  next turn deals twice its damage.
+
+Tests: `tests/battle/user_boosts_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/user_boosts_test.gd::test_charge_doubles_its_electric_moves_till_the_end_of_the_next_turn`,
+`tests/battle/user_boosts_test.gd::test_charge_once_charged_says_nothing_and_adds_none`,
+`tests/battle/user_boosts_test.gd::test_focus_energy_pumps_its_user_once`,
+`tests/battle/user_boosts_test.gd::test_minimize_marks_its_user_once`
+
+### MOV-303 Autotomize lightens its user by 100 kg
+
+Autotomize raises its user's Speed by 2, then, if it rose, takes 100 kg
+off its weight as felt (Heavy Metal's included), at least 0.1 kg, set
+before its ability till it leaves (`set_weight()` of `WgBattler`), as
+the reference: "{pokemon} became nimble!".
+
+- **Given** a Pokémon of 250 kg, **when** it uses Autotomize, **then** it
+  weighs 150 kg.
+
+Tests: `tests/battle/user_boosts_test.gd::test_autotomize_lightens_its_user_by_100_kg_till_it_leaves`,
+`tests/battle/user_boosts_test.gd::test_autotomize_leaves_at_least_0_1_kg`,
+`tests/battle/user_boosts_test.gd::test_autotomize_lightens_nothing_once_its_speed_is_at_most`
+
+### MOV-304 Acupressure raises a stage drawn among those that can rise
+
+Acupressure raises by 2 a stage of its target, accuracy and evasion
+too, drawn among those that would rise (`stage_changes()`), as the
+reference; "But it failed!" when none would.
+
+- **Given** a Pokémon with only its Defense below +6, **when** it uses
+  Acupressure, **then** its Defense rises by 2.
+
+Tests: `tests/battle/user_boosts_test.gd::test_acupressure_raises_by_2_a_stage_that_can_rise`,
+`tests/battle/user_boosts_test.gd::test_acupressure_draws_among_the_stages_that_can_rise`
+
+### MOV-305 Belly Drum maximizes its user's Attack for half its HP
+
+Belly Drum raises its user's Attack by 6, then its user loses half its
+HP, rounded down, "{pokemon} cut its own HP and maximized its Attack!",
+and its Attack is raised by 12 again ("won't go any higher"), as the
+reference. "But it failed!" at half its HP or less, or with an Attack
+that can't rise but under Contrary.
+
+- **Given** a Pokémon at full HP, **when** it uses Belly Drum, **then** it
+  is at +6 Attack with half its HP.
+
+Tests: `tests/battle/user_boosts_test.gd::test_belly_drum_raises_then_cuts_half_its_hp`,
+`tests/battle/user_boosts_test.gd::test_belly_drum_fails_at_half_its_hp_or_at_its_most_attack`,
+`tests/battle/user_boosts_test.gd::test_belly_drum_on_a_target_at_half_its_hp_does_nothing`
+
+### MOV-306 Captivate lowers only a target of the other gender
+
+Captivate lowers its target's Sp. Atk by 2; it doesn't affect a target
+of its user's gender, a genderless one, nor one of Oblivious, as the
+reference: a genderless user's works.
+
+- **Given** a male user and a female foe, **when** it uses Captivate,
+  **then** the foe's Sp. Atk falls by 2.
+
+Tests: `tests/battle/user_boosts_test.gd::test_captivate_lowers_a_target_of_the_other_gender`,
+`tests/battle/user_boosts_test.gd::test_captivate_does_not_affect_its_gender_a_genderless_target_or_oblivious`
+
+### MOV-307 Toxic Thread fails only on a target it can neither slow nor poison
+
+Toxic Thread lowers its target's Speed and poisons it; on a target whose
+Speed it can't lower and that can't be poisoned (`status_works()` of
+`battle_statuses.gd`, unsaid), "But it failed!", as the reference.
+
+- **Given** a foe at -6 Speed, **when** a Pokémon uses Toxic Thread on it,
+  **then** it is poisoned.
+
+Tests: `tests/battle/user_boosts_test.gd::test_toxic_thread_fails_only_on_a_target_it_can_neither_slow_nor_poison`,
+`tests/battle/user_boosts_test.gd::test_status_works_tells_unsaid_whether_a_status_would_be_given`
+
+### MOV-308 Gravity holds every battler down for 5 turns
+
+Gravity puts its effect on the field for 5 turns, counted at the end of
+each, as the reference: "Gravity intensified!", then Magnet Rise and
+Telekinesis end on the battlers on the field, and one gone up by a move
+flagged `gravity` (Fly, Bounce) comes down, its turn to come lost:
+"{pokemon} couldn't stay airborne because of gravity!". While it is on,
+every battler is on the ground, a move but a one-hit KO hits 5/3 as
+often, and the moves flagged `gravity` are refused, chosen or used:
+"{pokemon} can't use {move} because of gravity!". As it ends, "Gravity
+returned to normal!". Used while it is on, "But it failed!".
+
+Why: Better than the reference: it brings a battler down with "{pokemon}
+kept going and crashed!" (High Jump Kick's words), a slip for the words
+the main games show.
+
+- **Given** Gravity on, **when** a Pokémon picks High Jump Kick, **then**
+  it is refused.
+
+Tests: `tests/battle/field_rooms_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/field_rooms_test.gd::test_gravity_grounds_and_ends_after_5_turns_with_its_words`,
+`tests/battle/field_rooms_test.gd::test_gravity_used_while_on_fails`,
+`tests/battle/field_rooms_test.gd::test_gravity_raises_accuracy_by_5_thirds`,
+`tests/battle/field_rooms_test.gd::test_gravity_refuses_the_flagged_moves_chosen_or_used`,
+`tests/battle/field_rooms_test.gd::test_gravity_ends_magnet_rise_and_brings_down_a_flying_battler`,
+`tests/battle/field_rooms_test.gd::test_gravity_brings_down_only_one_out_of_reach_by_a_flagged_move`,
+`tests/battle/field_rooms_test.gd::test_gravity_leaves_one_gone_by_an_unflagged_move`,
+`tests/battle/field_rooms_test.gd::test_a_field_effect_ended_is_not_on_the_field`
+
+### MOV-309 Trick Room lets the slower move first for 5 turns
+
+Trick Room puts its effect on the field for 5 turns, "{pokemon} twisted
+the dimensions!", as the reference: among moves of the same priority,
+the slower goes first, a tie still drawn; switches, items and running
+keep their order. As it ends, or once used again, "The twisted
+dimensions returned to normal!", and nothing else said.
+
+Why: Better than the reference: used again, it ends at once with its
+words, as Magic Room; the reference ends it unsaid and says so at the
+end of the turn.
+
+- **Given** Trick Room on, **when** a fast and a slow Pokémon use a move,
+  **then** the slow one moves first.
+
+Tests: `tests/battle/field_rooms_test.gd::test_trick_room_lets_the_slower_move_first_for_5_turns`,
+`tests/battle/field_rooms_test.gd::test_trick_room_used_again_ends_with_its_words_only`,
+`tests/battle/field_rooms_test.gd::test_trick_room_keeps_the_speed_order_off_moves`
+
+### MOV-310 Wonder Room swaps the Defense and Sp. Def of those on the field
+
+Wonder Room puts its effect on the field for 5 turns, as the reference:
+"It created a bizarre area in which Defense and Sp. Def stats are
+swapped!", and the Defense and Sp. Def of its user and of its targets,
+but one out of reach, swap (`set_basis()`); one coming in
+later keeps its own. As it ends, or once used again, "Wonder Room wore
+off, and Defense and Sp. Def stats returned to normal!", and those it
+swapped swap back; one that left in between, its stats back as it left,
+is left out (not one Mega Evolving).
+
+Why: Better than the reference: used again, it ends at once with its
+words, as Magic Room (the reference: unsaid, then said at the end of the
+turn); and the reference swaps back whoever it swapped and is on the
+field, so one that left and came back would be swapped anew.
+
+- **Given** Wonder Room on, **when** a Pokémon is hit by a physical move,
+  **then** its Sp. Def counts as its Defense.
+
+Tests: `tests/battle/field_rooms_test.gd::test_wonder_room_swaps_the_defences_of_those_on_the_field`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_used_again_swaps_back_with_its_words_only`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_leaves_one_out_of_reach`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_swaps_no_newcomer_nor_one_back_again`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_keeps_one_mega_evolving`
+
+### MOV-311 Ion Deluge turns Normal moves Electric for the turn
+
+Ion Deluge puts Ion Deluge on the field for the rest of the turn, "A
+deluge of ions showers the battlefield!", as Plasma Fists: a Normal move
+turns Electric. Used while it is on, "But it failed!", as the reference.
+
+- **Given** Ion Deluge used, **when** a Pokémon uses Tackle the same
+  turn, **then** it is an Electric move.
+
+Tests: `tests/battle/field_rooms_test.gd::test_ion_deluge_turns_normal_moves_electric_this_turn_and_fails_while_on`
+
+### MOV-312 Tailwind doubles its side's Speed for 4 turns
+
+Tailwind puts its effect on its user's side for 4 turns, the end of the
+turn it came included, as the reference: the Speed of a Pokémon on it is
+doubled. "The Tailwind blew from behind your team!" ("… the opposing
+team!" for the foe's); as it ends, "Your team's Tailwind petered out!".
+On already, "But it failed!".
+
+- **Given** Tailwind on its side, **when** a Pokémon's Speed is read,
+  **then** it is twice its own.
+
+Tests: `tests/battle/side_guards_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/side_guards_test.gd::test_tailwind_doubles_its_side_s_speed_for_4_turns`,
+`tests/battle/side_guards_test.gd::test_tailwind_on_already_fails`,
+`tests/battle/side_guards_test.gd::test_the_foe_s_guards_say_so_and_end_with_the_foe_s_words`,
+`tests/battle/side_guards_test.gd::test_court_change_takes_tailwind_and_lucky_chant_across`
+
+### MOV-313 Lucky Chant keeps critical hits off its side for 5 turns
+
+Lucky Chant puts its effect on its user's side for 5 turns, as the
+reference: no critical hit on a Pokémon on it. "Lucky Chant shielded
+your team from critical hits!"; as it ends, "Your team's Lucky Chant
+wore off!". On already, it fails saying nothing, as the reference.
+
+- **Given** Lucky Chant on its side, **when** a foe hits a Pokémon on it,
+  **then** it is no critical hit.
+
+Tests: `tests/battle/side_guards_test.gd::test_lucky_chant_keeps_critical_hits_off_its_side_for_5_turns`,
+`tests/battle/side_guards_test.gd::test_lucky_chant_on_already_fails_saying_nothing`
+
+### MOV-314 Mist keeps its side's stats from falling
+
+Mist puts Mist (`effects/mist.gd`, Guard Spec.'s) on its user's side for
+5 turns, "Your team became shrouded in mist!", as the reference; on
+already, "But it failed!".
+
+- **Given** Mist on its side, **when** a foe uses Growl, **then** the
+  Attack does not fall.
+
+Tests: `tests/battle/side_guards_test.gd::test_mist_keeps_its_side_s_stats_from_falling`
+
+### MOV-315 Crafty Shield keeps status moves off its side for the turn
+
+Crafty Shield guards its user and its allies till the end of the turn,
+"Crafty Shield protected your team!": a status move of another, but
+Curse, is kept off, "Crafty Shield protected {pokemon}!", as the
+reference. Feint lifts it, its power raised as on Protect.
+
+Why: Better than the reference: it lasts the turn, as Poképédia says;
+the reference's lasts till its holder leaves, yet its own Feint lifts it
+with Protect, as a guard for the turn, and its words are a turn guard's.
+
+- **Given** Crafty Shield used, **when** a foe uses Growl that turn,
+  **then** it is kept off; the next turn, it works.
+
+Tests: `tests/battle/side_guards_test.gd::test_crafty_shield_keeps_off_a_foe_s_status_move_for_the_turn`,
+`tests/battle/side_guards_test.gd::test_crafty_shield_lets_through_its_holder_s_own_moves_curse_and_blows`,
+`tests/battle/side_guards_test.gd::test_feint_lifts_crafty_shield_its_power_raised`
+
+### MOV-316 Wish heals its user's place at the end of the next turn
+
+As the reference: at the end of the turn after Wish, whoever stands in its
+user's place, alive, gets back half its user's max HP as it was then,
+"{pokemon}'s wish came true!", its user named; nothing at full HP. Wish
+fails, "But it failed!", while one waits in that place.
+
+- **Given** Wish used at 1 HP, **when** the next turn ends, **then** its
+  user has half its max HP back, "Plainmon's wish came true!".
+- **Given** a wish waiting, **when** Wish is used again, **then** "But it
+  failed!".
+- **Given** its user switched out, **when** the wish comes true, **then**
+  the one in its place is healed, the wisher named.
+
+Tests: `tests/battle/later_heals_test.gd::test_wish_heals_its_place_at_the_end_of_the_next_turn_half_its_user_s_max_hp`,
+`tests/battle/later_heals_test.gd::test_wish_fails_while_one_waits_there_and_says_nothing_at_full_hp`,
+`tests/battle/later_heals_test.gd::test_the_one_standing_in_the_place_gets_the_wish_its_wisher_named`,
+`tests/battle/later_heals_test.gd::test_a_fallen_place_takes_no_wish_and_a_foe_s_wish_says_so`
+
+### MOV-317 Healing Wish and Lunar Dance faint their user and heal the next one in its place
+
+As the reference: their user faints; the next to come in its place,
+whatever its HP, "The healing wish came true for {pokemon}!" or
+"{pokemon} became cloaked in mystical moonlight!", gets back all its HP
+and is cured of its status; from Lunar Dance, its moves' PP too. "But it
+failed!" with no one to come.
+
+Kept as the reference: the gift is spent on one at full HP; from
+Generation VIII, the main games keep it for one hurt (Poképédia alone
+says so).
+
+- **Given** Healing Wish with a poisoned Leafmon at 1 HP behind, **when**
+  used, **then** its user faints; sent in, Leafmon is healed and cured.
+- **Given** Lunar Dance, **when** the next one comes, **then** its PP are
+  back too.
+- **Given** no one behind, **when** used, **then** "But it failed!", its
+  user standing.
+- **Given** a trainer's, **when** its next one comes, **then** it is
+  healed.
+
+Tests: `tests/battle/later_heals_test.gd::test_healing_wish_faints_its_user_and_heals_the_next_to_come`,
+`tests/battle/later_heals_test.gd::test_lunar_dance_gives_its_pp_back_too_and_heals_a_full_one_all_the_same`,
+`tests/battle/later_heals_test.gd::test_healing_wish_fails_with_no_one_to_come`,
+`tests/battle/later_heals_test.gd::test_a_trainer_s_next_one_is_healed_as_it_comes`,
+`tests/battle/later_heals_test.gd::test_the_gift_waits_for_one_coming_in_its_place_only`
+
+### MOV-318 Roost heals half and takes its user's Flying type away for the turn
+
+As the reference: Roost heals half its user's max HP; healed, its user
+loses its Flying type till the end of the turn, a pure Flying type left
+a Normal one, a type added after its own kept. At full HP it fails and
+keeps its types.
+
+Why: Better than the reference: only what Roost took comes back, and
+not over a type change made since (Soak in that turn stays), as the main
+games; the reference puts back its species' types, wiping any type
+change of the battle (Soak, Burn Up, Protean), Flying or not.
+
+- **Given** a Normal and Flying user at 1 HP, **when** Roost then a foe's
+  Earthquake, **then** healed, it is hit; at the end of the turn, Normal
+  and Flying again.
+- **Given** a pure Flying type, **when** healed by Roost, **then** Normal.
+- **Given** Soak after Roost, **when** the turn ends, **then** Water.
+
+Tests: `tests/battle/later_heals_test.gd::test_roost_heals_half_and_takes_flying_away_till_the_end_of_the_turn`,
+`tests/battle/later_heals_test.gd::test_a_pure_flying_type_is_left_normal_its_added_type_kept`,
+`tests/battle/later_heals_test.gd::test_roost_at_full_hp_fails_and_keeps_flying`,
+`tests/battle/later_heals_test.gd::test_a_type_change_since_roost_stays_and_one_not_flying_keeps_its_types`
+
+### MOV-319 Shore Up heals two thirds in a sandstorm, Floral Healing on Grassy Terrain
+
+As the reference: half the max HP otherwise. Shore Up is on its user
+(STU-190).
+
+- **Given** a sandstorm, **when** Shore Up is used, **then** two thirds;
+  in the rain, half.
+- **Given** Grassy Terrain, **when** Floral Healing is used on a foe,
+  **then** two thirds; on Misty Terrain, half.
+
+Tests: `tests/battle/later_heals_test.gd::test_shore_up_heals_two_thirds_in_a_sandstorm_half_otherwise`,
+`tests/battle/later_heals_test.gd::test_floral_healing_heals_two_thirds_on_grassy_terrain_half_otherwise`
+
+### MOV-320 Purify cures its target's status, then heals its user
+
+As the reference: its target is cured, its words said, then its user gets
+back half its max HP; "But it failed!" when its target has no status.
+
+- **Given** a burned foe, **when** Purify is used, **then** it is cured,
+  then its user healed.
+- **Given** a foe with no status, **when** Purify is used, **then** "But
+  it failed!".
+
+Tests: `tests/battle/later_heals_test.gd::test_purify_cures_its_target_then_heals_its_user`,
+`tests/battle/later_heals_test.gd::test_purify_fails_on_one_with_no_status`
 
 ### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
 
