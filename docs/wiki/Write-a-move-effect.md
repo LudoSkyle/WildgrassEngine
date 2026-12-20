@@ -234,6 +234,10 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `conversion` | its user takes its first move's type |
 | `conversion2` | its user takes a type resisting its target's last move |
 | `reflect_type` | its user takes its target's types |
+| `entrainment` | its target takes its user's ability till it leaves |
+| `simple_beam`, `worry_seed` | its target's ability becomes Simple, Insomnia |
+| `role_play` | its user takes its target's ability |
+| `skill_swap` | its user and its target swap abilities |
 | `power_split`, `guard_split` | its user's and its target's Attack and Sp. Atk, or Defense and Sp. Def, averaged till they leave |
 | `speed_swap` | its user's and its target's Speeds swapped |
 | `power_trick` | its user's Attack and Defense swapped, back if used again |

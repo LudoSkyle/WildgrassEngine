@@ -35,6 +35,47 @@ const UNCHANGEABLE: Array[StringName] = [
 	&"zen_mode",
 	&"zero_to_hero",
 ]
+## The abilities no Pokémon takes from another (Entrainment, Role Play,
+## Skill Swap, Power of Alchemy), as the reference's own.
+const UNRECEIVABLE: Array[StringName] = [
+	&"as_one",
+	&"battle_bond",
+	&"comatose",
+	&"commander",
+	&"disguise",
+	&"flower_gift",
+	&"forecast",
+	&"gulp_missile",
+	&"hadron_engine",
+	&"hunger_switch",
+	&"ice_face",
+	&"illusion",
+	&"imposter",
+	&"multitype",
+	&"neutralizing_gas",
+	&"orichalcum_pulse",
+	&"poison_puppeteer",
+	&"power_construct",
+	&"power_of_alchemy",
+	&"prokosynthesis",
+	&"protosynthesis",
+	&"quark_drive",
+	&"receiver",
+	&"rks_system",
+	&"schooling",
+	&"shields_down",
+	&"stance_change",
+	&"trace",
+	&"wonder_guard",
+	&"zen_mode",
+	&"zero_to_hero",
+]
+## The abilities each move can't replace, by the move, as the reference's.
+const KEPT_FROM: Dictionary[StringName, Array] = {
+	&"entrainment": [&"truant"],
+	&"simple_beam": [&"simple", &"truant"],
+	&"worry_seed": [&"insomnia", &"truant"],
+}
 
 
 ## True if `launcher` ignores the ability asking (Thick Fat, Clear Body…):
@@ -79,13 +120,79 @@ static func hurt_indirectly(battler: WgBattler) -> bool:
 static func change_ability(battle: WgBattle, battler: WgBattler, ability: StringName) -> void:
 	if battler.ability == ability:
 		return
+	_set_ability(battle, battler, ability)
+	_enter(battle, battler)
+	_BattleField.tell_weather(battle)
+
+
+## True if `receiver` can take the ability of `giver` (design 41, batch
+## 22), as the reference's: `giver` has one (none while suppressed), the
+## receiver's is not of `UNCHANGEABLE`, the giver's not of `UNRECEIVABLE`,
+## and the receiver's is not one `move_id` can't replace (`KEPT_FROM`). No
+## giver: an ability the move gives (Simple Beam).
+static func can_change(receiver: WgBattler, giver: WgBattler, move_id := &"") -> bool:
+	if giver != null and (giver.ability.is_empty() or giver.ability in UNRECEIVABLE):
+		return false
+	return (
+		receiver.ability not in UNCHANGEABLE and receiver.ability not in KEPT_FROM.get(move_id, [])
+	)
+
+
+## `receiver` takes `ability` (design 41, batch 22), as the reference's:
+## its banner, the new one's, the words `key` with `values`, then it comes
+## in as on entering unless it is its Pokémon's own. Suppressed (Gastro
+## Acid), it stays so.
+static func give_ability(
+	battle: WgBattle, receiver: WgBattler, ability: StringName, key: String, values: Dictionary
+) -> void:
+	_banner(battle, receiver)
+	_set_ability(battle, receiver, ability)
+	_banner(battle, receiver)
+	battle.say(key, values, receiver)
+	if receiver.ability != receiver.own_ability:
+		_enter(battle, receiver)
+	_BattleField.tell_weather(battle)
+
+
+## `user` and `target` swap their abilities (Skill Swap), as the
+## reference's: both banners, both changed, both new banners, "{pokemon}
+## swapped Abilities with its target!" (19:508), then each comes in, the
+## user first, unless it has its Pokémon's own back.
+static func swap_abilities(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
+	_banner(battle, user)
+	_banner(battle, target)
+	var theirs := target.ability
+	_set_ability(battle, target, user.ability)
+	_set_ability(battle, user, theirs)
+	_banner(battle, user)
+	_banner(battle, target)
+	battle.say("wg.battle.swapped_abilities", {"pokemon": user.name()}, user)
+	var both: Array[WgBattler] = [user, target]
+	for battler in both:
+		if battler.ability != battler.own_ability:
+			_enter(battle, battler)
+
+
+static func _set_ability(battle: WgBattle, battler: WgBattler, ability: StringName) -> void:
 	for told in battle.each_effects([battler]):
 		told.on_pre_ability_change(battle, ability, battler)
 	battler.ability = ability
+
+
+## Its ability comes in as on entering (a traced Intimidate scares).
+static func _enter(battle: WgBattle, battler: WgBattler) -> void:
 	var effect := _BattleField.ability_of(battle, battler)
 	if effect != null:
 		effect.on_switch_event(battle, battler, battler)
-	_BattleField.tell_weather(battle)
+
+
+## Its ability's banner; none while it has none.
+static func _banner(battle: WgBattle, battler: WgBattler) -> void:
+	if battler.ability.is_empty():
+		return
+	var event := WgBattleEvent.of(&"ability", battler)
+	event.what = battler.ability
+	battle.events.append(event)
 
 
 ## The name of ability `id` in the words (the game's abilities); its id if

@@ -4520,3 +4520,30 @@ msgstr "The opposing {pokemon}’s type became the same as {target}’s type!"
 
 msgid "wg.battle.reflect_type.at_foe.foe"
 msgstr "The opposing {pokemon}’s type became the same as the opposing {target}’s type!"
+
+msgid "wg.battle.acquired"
+msgstr "{pokemon} acquired {ability}!"
+
+msgid "wg.battle.acquired.wild"
+msgstr "The wild {pokemon} acquired {ability}!"
+
+msgid "wg.battle.acquired.foe"
+msgstr "The opposing {pokemon} acquired {ability}!"
+
+msgid "wg.battle.swapped_abilities"
+msgstr "{pokemon} swapped Abilities with its target!"
+
+msgid "wg.battle.swapped_abilities.wild"
+msgstr "The wild {pokemon} swapped Abilities with its target!"
+
+msgid "wg.battle.swapped_abilities.foe"
+msgstr "The opposing {pokemon} swapped Abilities with its target!"
+
+msgid "wg.battle.taken_over"
+msgstr "{pokemon}’s {ability} was taken over!"
+
+msgid "wg.battle.taken_over.wild"
+msgstr "The wild {pokemon}’s {ability} was taken over!"
+
+msgid "wg.battle.taken_over.foe"
+msgstr "The opposing {pokemon}’s {ability} was taken over!"

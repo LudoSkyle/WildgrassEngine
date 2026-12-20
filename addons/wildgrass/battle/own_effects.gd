@@ -4,6 +4,7 @@
 extends RefCounted
 
 const _WeatherSetter := preload("res://addons/wildgrass/battle/abilities/weather_setter.gd")
+const _PowerOfAlchemy := preload("res://addons/wildgrass/battle/abilities/power_of_alchemy.gd")
 const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
@@ -127,6 +128,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"serene_grace": _Odds,
 	&"super_luck": _Odds,
 	&"simple": preload("res://addons/wildgrass/battle/abilities/simple.gd"),
+	&"power_of_alchemy": _PowerOfAlchemy,
+	&"receiver": _PowerOfAlchemy,
 	&"wonder_guard": preload("res://addons/wildgrass/battle/abilities/wonder_guard.gd"),
 	&"prankster": preload("res://addons/wildgrass/battle/abilities/prankster.gd"),
 	&"bulletproof": _FlagGuard,
