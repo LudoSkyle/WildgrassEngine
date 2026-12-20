@@ -34,6 +34,7 @@ Rules:
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
 | Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them; a WAV Godot cannot read written so it can (Microsoft ADPCM decoded, an extensible header holding PCM or float written plain), another left out and said; a file holding another format than its extension says (an MP3 named `.ogg`) written and named with its own, a copy an earlier import left under the old name removed |
 | Emotions | `res://particles/`, `res://graphics/particles/`, `res://audio/effects/particles/` | `WgParticle` |
+| The moves' animations | `res://graphics/animations/`, their sounds in `res://audio/effects/` | `WgBattleAnimation` (`<number>_<name>.tres`) beside its sheet ([Animate moves in battle](Animate-moves-in-battle)) |
 | The dynamic lights' pictures | `res://graphics/particles/dynamic_light/` | PNG, the whole folder ([Light a dark map](Light-a-dark-map)) |
 | Studio's fonts, windowskins, screen pictures | `res://fonts/`, `res://graphics/windowskins/`, `res://graphics/interface/` | TTF, PNG |
 | Configs | `res://config/*.json` | see [What each command writes](#what-each-command-writes) |
@@ -92,6 +93,7 @@ Rules:
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
+| `config/battle_animations.json` `moves`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
 
 `import_maps.gd`:
 
@@ -209,6 +211,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
+| `battle_animations.json` | only the moves its `moves` lacks are added: a move's row you changed is kept |
 | `project.godot` *Input Map* | only the keys an action lacks |
 | a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |
 | a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |

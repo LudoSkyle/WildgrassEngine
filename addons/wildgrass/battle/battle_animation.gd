@@ -48,6 +48,9 @@ const SHEET_FPS := 20.0
 ## The sheet, cut into `cell_size` cells.
 @export var sheet: Texture2D
 @export var cell_size := SHEET_CELL
+## The sheet's cells across, left to right then down; 0: as many as its
+## width holds (the reference's sheets have 5, whatever their width).
+@export var columns := 0
 @export var fps := SHEET_FPS
 ## The degrees by which the sheet's colours turn.
 @export_range(0, 359) var hue := 0
@@ -106,9 +109,9 @@ func cells_in(frame: int) -> int:
 func region_of(pattern: int) -> Rect2:
 	if sheet == null or pattern < 0 or cell_size.x <= 0:
 		return Rect2()
-	var columns := maxi(int(sheet.get_width() / float(cell_size.x)), 1)
+	var across := columns if columns > 0 else maxi(int(sheet.get_width() / float(cell_size.x)), 1)
 	@warning_ignore("integer_division")
-	var at := Vector2(pattern % columns, pattern / columns) * Vector2(cell_size)
+	var at := Vector2(pattern % across, pattern / across) * Vector2(cell_size)
 	return Rect2(at, cell_size)
 
 

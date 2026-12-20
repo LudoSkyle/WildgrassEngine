@@ -1754,7 +1754,8 @@ is no option to turn the animations off.
   **when** it goes through, **then** the first on Plainmon, then the
   second on the foe; Plainmon's bar back once it ended.
 - **Given** a spread move in a double, **when** it goes through, **then**
-  its user's part once, then its target's on both foes at once.
+  its user's part once, then its target's on both foes at once; its
+  screen cells, sounds and screen flashes once.
 - **Given** a table naming only Ember, **when** Tackle goes through,
   **then** nothing plays, and the battle takes as long as with no table.
 - **Given** Tackle's file missing, **when** it goes through, **then**
@@ -1764,6 +1765,7 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_the_user_plays_on_the_user_first`,
 `tests/battle/move_animation_screen_test.gd::test_the_user_s_bar_comes_back_once_its_animation_ends`,
 `tests/battle/move_animation_screen_test.gd::test_a_spread_move_plays_its_user_s_part_once_and_its_target_s_on_each_foe`,
+`tests/battle/move_animation_screen_test.gd::test_a_spread_move_draws_its_screen_cells_sounds_and_flashes_once`,
 `tests/battle/move_animation_screen_test.gd::test_a_move_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
 `tests/battle/move_animation_screen_test.gd::test_a_missing_file_plays_nothing_and_is_reported`
 
@@ -1771,7 +1773,8 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 
 As the reference's RPG Maker animations: a cell standing for the user's
 or the target's picture moves, zooms and fades it; a screen cell stands
-at (160, 136), turned through (160, 110) for a foe's move; the sheet's
+at (160, 136), turned through (160, 86) for a foe's move (the
+reference's (160, 36) less its offset); the sheet's
 colours turn by its hue; a timing plays a sound or flashes at its frame.
 A scene's `AnimationPlayer` plays on the same clock and moves the
 pictures through its own fields.
@@ -1783,7 +1786,7 @@ pictures through its own fields.
   **when** it plays, **then** the picture moved, then back, its sound
   played.
 - **Given** a screen cell at (10, 4), **when** a foe's move plays it,
-  **then** it stands at (150, 80).
+  **then** it stands at (150, 32).
 - **Given** a foe's Quick Attack whose cells turn (`TURN_CELLS`), **when**
   it plays, **then** each offset and cell turned, on the top of the
   player's picture, its own picture moved the other way; mirrored
@@ -1805,6 +1808,8 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_full_form_moves_the_t
 - **Given** a sheet of ten cells, seven drawn, **when** read, **then**
   seven frames at 20 a second; an empty cell between two drawn ones is
   kept; an empty sheet plays its first cell.
+- **Given** a sheet 7 cells wide set to 5 across, **then** its sixth cell
+  is the first of its second row.
 - **Given** a row that is not an object and a row with an unknown key,
   **when** the table loads, **then** both are reported and the first left
   out.
@@ -1813,6 +1818,7 @@ Tests: `tests/battle/battle_animation_test.gd::test_a_sheet_plays_each_cell_up_t
 `tests/battle/battle_animation_test.gd::test_a_sheet_keeps_an_empty_cell_before_a_drawn_one`,
 `tests/battle/battle_animation_test.gd::test_an_empty_sheet_plays_its_first_cell_and_none_without_a_sheet`,
 `tests/battle/battle_animation_test.gd::test_a_cell_s_region_goes_left_to_right_then_down`,
+`tests/battle/battle_animation_test.gd::test_a_sheet_of_set_columns_goes_down_after_them_whatever_its_width`,
 `tests/battle/battle_animation_test.gd::test_the_table_reports_a_row_not_an_object_and_an_unknown_key`
 
 ## Mega Evolution
