@@ -168,6 +168,7 @@ The pause menu, the battle, the bag, the party, the save slots, the controls, th
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
+- **In shops**, hovering a line puts the cursor on it and a click buys it. **In the shortcuts**, a click on a key's row uses its item, and the wheel uses nothing.
 - **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.
 
 The control drawn on top takes the pointer. A `ColorRect` or `Panel` you add inside a choice, in a party place of your own for instance, sets **Mouse > Filter** to *Ignore* or *Pass*; one drawn over it from elsewhere, a cursor's frame, to *Ignore*, as a `Label` has by default.

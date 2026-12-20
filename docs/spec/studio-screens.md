@@ -1411,6 +1411,19 @@ Tests: `tests/studio/shop_look_test.gd::test_the_scroll_bar_s_thumb_goes_down_90
 Why: after each purchase, the reference puts the thumb back at the top
 whatever the line chosen.
 
+### SSC-196 The mouse reaches the buttons about the cursor's line; a line slides to the one under it
+
+Button `slot` shows the line `slot - 1` from the cursor's. The pointer
+onto a button beside slides the list a line to it, as the key; nothing
+is read while it slides. A click on the chosen one buys it (SHP-038).
+
+- **Given** four goods, **when** the pointer moves onto the third button,
+  **then** the Potion, the list sliding; a click meanwhile does nothing;
+  slid, onto the first, the Poké Ball; a click on the second, "How many
+  Poké Balls?".
+
+Tests: `tests/studio/shop_look_test.gd::test_the_mouse_reaches_the_buttons_a_line_slides_a_click_buys`
+
 ### SSC-088 A Pokémon shop: four buttons, its window below them
 
 Four buttons, each the Pokémon's icon (its first drawing) at (2, 0); the

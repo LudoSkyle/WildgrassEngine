@@ -708,6 +708,23 @@ Tests: `tests/bag/shortcuts_screen_test.gd::test_it_does_not_open_while_the_menu
 `tests/bag/shortcuts_screen_test.gd::test_an_empty_shortcuts_action_is_no_key_and_logs_nothing`,
 `tests/bag/shortcuts_screen_test.gd::test_cancel_or_the_shortcuts_key_closes_it_without_opening_it_again`
 
+### BAG-063 A click on a key's row uses its item; the wheel is no shortcut; the right button closes
+
+In both looks. The shortcuts have no cursor: the pointer over a row does
+nothing, and the wheel's up and down, the pointer's (feature 45), use no
+item.
+
+- **Given** the Bicycle on right and a Repel on down, **when** the wheel
+  turns and the pointer moves onto down's row, **then** nothing used; a
+  click on right's row uses the Bicycle and closes.
+- **Given** the shortcuts, **when** the right button is pressed, **then**
+  they close.
+
+Tests: `tests/bag/shortcuts_screen_test.gd::test_a_click_on_a_row_uses_its_item_the_wheel_nothing_the_right_button_closes`,
+`tests/studio/shortcuts_look_test.gd::test_a_click_on_a_row_uses_its_item_and_on_the_quit_key_closes`
+
+Why: the reference uses a shortcut at a click on it.
+
 ## Locked and Studio's scripts
 
 ### BAG-046 A locked bag hides the pause menu's Bag entry

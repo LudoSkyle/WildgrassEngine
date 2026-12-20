@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/shop_world.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 const FRAME := 1.0 / 60.0
 const GOODS: Array[StringName] = [&"poke_ball", &"potion", &"bell", &"tm06"]
@@ -476,3 +477,25 @@ func test_the_importer_copies_the_shop_s_pictures_both_banners_too() -> void:
 			]
 		)
 	)
+
+
+# Feature 45: the pointer reaches the buttons about the cursor's line; the
+# list slides a line to the one under it, the pointer waiting meanwhile; a
+# click on the chosen one buys it.
+func test_the_mouse_reaches_the_buttons_a_line_slides_a_click_buys() -> void:
+	var screen := _open()
+	_world.screens.advance(1.0)
+	await get_tree().process_frame
+	Mouse.move_onto(screen.button_node(2))
+	assert_dict(screen.selected()).contains_key_value("id", &"potion")
+	assert_int(screen.slide_frame).is_equal(0)
+	Mouse.press_on(screen.button_node(1))
+	assert_bool(_world.dialogue.is_open()).is_false()
+	_frames(screen, 4)
+	assert_int(screen.slide_frame).is_equal(-1)
+	Mouse.move_onto(screen.button_node(0))
+	assert_dict(screen.selected()).contains_key_value("id", &"poke_ball")
+	_frames(screen, 4)
+	Mouse.press_on(screen.button_node(1))
+	_world.write()
+	assert_str(_world.box_text()).is_equal("How many Poké Balls?")
