@@ -11,6 +11,7 @@ const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 ## A status cure's weight by the status it cures; poison and burn weigh
 ## `1 − HP share / 4`, as the reference's.
@@ -229,7 +230,7 @@ static func run_away(battle: WgBattle, battler: WgBattler) -> void:
 	if not _runs_away(battle, battler) or held_unsaid(battle, battler, true):
 		return
 	battle.say("wg.battle.fled", {"pokemon": battler.name()}, battler)
-	battle._finish(&"foe_fled")
+	_BattleEnd.finish(battle, &"foe_fled")
 
 
 static func _runs_away(battle: WgBattle, battler: WgBattler) -> bool:

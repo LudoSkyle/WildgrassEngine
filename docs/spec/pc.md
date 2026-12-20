@@ -638,3 +638,35 @@ Tests: `tests/party/boxes_screen_test.gd::test_opened_without_its_start_sound_it
 Why: the reference's PC plays its start sound in the word that opens it
 from a map (`start_pc`); its storage screen alone plays only its closing
 one.
+
+## The pointer
+
+### PCS-045 The pointer puts the cursor on a place or the name, a click confirms there, the wheel changes box
+
+The pointer moving over a place, the box's or the party's (the battle
+box's in the battle view), or over the box's name puts the cursor there,
+with the `cursor` sound; the way back from the party and the column for
+the name are kept as the keys keep them. A left click there does what
+confirm does: its sound, or the buzzer alone for a choice refused. A
+click on the view's or the way's label goes to the next, as their keys.
+The wheel shows the box before or after, wrapping, the current box; while
+a wallpaper is chosen, the wallpaper before or after, and a click on a
+place or the name keeps it. The right button is cancel: it stops a move,
+clears the marks or closes, and puts the old wallpaper back. Nothing is
+read while a question is open or a Pokémon laid down (feature 45).
+
+- **Given** the cursor on the box's place 9, **when** the pointer moves
+  onto the party's place 1, then left is pressed twice, **then** the
+  cursor is on the box's place 11.
+- **Given** an empty place, **when** it is clicked, **then** the buzzer
+  alone plays.
+- **Given** the first box shown, **when** the wheel goes up, **then** the
+  last box shows.
+- **Given** a Pokémon lifted, **when** the right button is pressed,
+  **then** it is put back and the screen stays open.
+
+Tests: `tests/party/boxes_screen_pointer_test.gd::test_hover_puts_the_cursor_on_a_place_or_the_name_with_its_sound_once`, `tests/party/boxes_screen_pointer_test.gd::test_a_click_confirms_where_it_lands_the_buzzer_alone_on_an_empty_place`, `tests/party/boxes_screen_pointer_test.gd::test_the_wheel_changes_box_going_round_the_right_button_cancels`, `tests/party/boxes_screen_pointer_test.gd::test_a_click_on_the_view_or_the_way_goes_to_the_next_as_their_keys`, `tests/party/boxes_screen_pointer_test.gd::test_a_wallpaper_turns_with_the_wheel_a_click_keeps_it_the_right_button_puts_back`, `tests/party/boxes_screen_pointer_test.gd::test_nothing_is_read_while_the_screen_is_busy`
+
+Why: the reference changes box with the wheel and moves the marked
+Pokémon with the right button; the owner chose (20/12) its wheel and, for
+the right button, cancel, as on every other screen.

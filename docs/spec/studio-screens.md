@@ -1411,6 +1411,19 @@ Tests: `tests/studio/shop_look_test.gd::test_the_scroll_bar_s_thumb_goes_down_90
 Why: after each purchase, the reference puts the thumb back at the top
 whatever the line chosen.
 
+### SSC-196 The mouse reaches the buttons about the cursor's line; a line slides to the one under it
+
+Button `slot` shows the line `slot - 1` from the cursor's. The pointer
+onto a button beside slides the list a line to it, as the key; nothing
+is read while it slides. A click on the chosen one buys it (SHP-038).
+
+- **Given** four goods, **when** the pointer moves onto the third button,
+  **then** the Potion, the list sliding; a click meanwhile does nothing;
+  slid, onto the first, the Poké Ball; a click on the second, "How many
+  Poké Balls?".
+
+Tests: `tests/studio/shop_look_test.gd::test_the_mouse_reaches_the_buttons_a_line_slides_a_click_buys`
+
 ### SSC-088 A Pokémon shop: four buttons, its window below them
 
 Four buttons, each the Pokémon's icon (its first drawing) at (2, 0); the
@@ -1589,6 +1602,21 @@ At the whole pixel it has reached, as the reference.
   x 3, 2, 2, 1, 1, 1, 2, 2.
 
 Tests: `tests/studio/quest_book_look_test.gd::test_the_arrow_steps_two_pixels_left_and_back_each_half_second`
+
+### SSC-197 The pointer reaches the list shown; a jump lays it at rest, a step slides
+
+The buttons of the category shown take the pointer, not the other lists
+standing see-through beneath them. The pointer over the quest after or
+before the one chosen slides the list one step, as the key; further, the
+list is laid at rest on its quest at once, the slide taking one step
+only. A click while the list slides does nothing.
+
+- **Given** nine quests, **when** the pointer moves over the fourth
+  button, **then** the fourth quest is chosen, the list at rest.
+- **Given** the side quests shown, **when** the pointer moves over their
+  third button, **then** the third side quest is chosen.
+
+Tests: `tests/studio/quest_book_look_test.gd::test_the_mouse_reaches_the_list_shown_a_jump_at_rest_a_step_slides`
 
 ## The world map
 

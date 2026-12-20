@@ -4,6 +4,7 @@ signal used_up
 
 const World := preload("res://tests/support/walking_world.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _player: WgWalker
@@ -226,3 +227,33 @@ func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	assert_object(screen.texts).is_same(engine.texts)
 	assert_str(screen.close_action).is_empty()
 	screen.close()
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+# Feature 45: a click on a key's row uses its item; the wheel is no
+# shortcut; the right button closes.
+func test_a_click_on_a_row_uses_its_item_the_wheel_nothing_the_right_button_closes() -> void:
+	_world.bag.add(&"bicycle")
+	_world.bag.register(&"bicycle", &"right")
+	_world.bag.add(&"repel")
+	_world.bag.register(&"repel", &"down")
+	var screen := _open()
+	await get_tree().process_frame
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
+	assert_array(_used).is_empty()
+	Mouse.move_onto(screen.get_node("Panel/Rows/Down") as Control)
+	assert_array(_used).is_empty()
+	Mouse.press_on(screen.get_node("Panel/Rows/Right") as Control)
+	await get_tree().process_frame
+	assert_array(_used).is_equal([&"bicycle"])
+	assert_bool(is_instance_valid(screen) and not screen.is_closed()).is_false()
+	screen = _open()
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(is_instance_valid(screen) and not screen.is_closed()).is_false()

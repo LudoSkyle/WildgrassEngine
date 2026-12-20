@@ -278,6 +278,16 @@ func pace() -> float:
 	return PACES[1] if held_steps >= MEDIUM_FROM else PACES[0]
 
 
+## The pointer over a button, or a click on it: its place in the list now,
+## the buttons turning as the list slides (feature 45).
+func _point_button(button: Control) -> void:
+	point_at(rows().find(button))
+
+
+func _click_button(button: Control) -> void:
+	click_on(rows().find(button))
+
+
 ## The buttons of `of`'s list, the first's on top; none without a list.
 func rows(of: StringName = category) -> Array[Control]:
 	var found: Array[Control] = []
@@ -330,6 +340,15 @@ func _show_category(before: StringName) -> void:
 ## the one before it fading out.
 func _show_list(step: int) -> void:
 	var buttons := rows()
+	if absi(step) != 1:
+		# The pointer's jump: the list at rest at once, the buttons standing
+		# where the last slide left them, one maybe faded out.
+		for at in ROWS:
+			buttons[at].modulate.a = 1.0
+			var coming := index() + at
+			_set_quest(buttons[at], listed()[coming] if coming < listed().size() else &"")
+		_show_scroll()
+		return
 	var seconds := pace()
 	var before := index() - step
 	var last := buttons[ROWS - 1]
@@ -431,6 +450,7 @@ func _build() -> void:
 		var buttons: Array[Control] = []
 		for at in ROWS:
 			var button := _make_button(made, each)
+			_Pointer.listen(button, _point_button.bind(button), _click_button.bind(button))
 			button.position = ROW_AT + Vector2(0, ROW_STEP * at)
 			var shown := listed(each)
 			_set_quest(button, shown[at] if at < shown.size() else &"")
@@ -455,6 +475,8 @@ func _build() -> void:
 	_left.name = "Left"
 	_right = _frame.sprite(self, "quest/arrow_frame_r", RIGHT_ARROW_AT)
 	_right.name = "Right"
+	_Pointer.listen(_left, _no_point, click_category.bind(-1))
+	_Pointer.listen(_right, _no_point, click_category.bind(1))
 	_scroll = _frame.sprite(self, "quest/scroll", SCROLL_AT)
 	_scroll.name = "Scroll"
 	_thumb = _frame.sprite(_scroll, "quest/button_scroll", Vector2(-1, SCROLL_TOP))
@@ -535,6 +557,8 @@ func _make_button(parent: Control, of: StringName) -> Control:
 		cut.region = Rect2(0, 0, sheet.get_width(), FOLDED_HEIGHT)
 		window.texture = cut
 		window.size = cut.region.size
+		# The pointer finds the button by its window's size.
+		button.size = window.size
 	_frame.sprite(button, "quest/win_border", Vector2(0, BORDER_Y)).name = "Border"
 	var title := _frame.label(
 		button, TITLE_AT, TITLE_WIDTH, HORIZONTAL_ALIGNMENT_LEFT, TITLE_COLOR, "0", false, 13
@@ -563,6 +587,13 @@ func _show_category_parts() -> void:
 	_left.visible = at > 0
 	_right.visible = at < CATEGORIES.size() - 1
 	_arrow.visible = deck() != null
+	# The other lists, see-through, let the pointer through.
+	for each: StringName in _decks:
+		_decks[each].mouse_behavior_recursive = (
+			Control.MOUSE_BEHAVIOR_INHERITED
+			if each == category
+			else Control.MOUSE_BEHAVIOR_DISABLED
+		)
 	_show_scroll()
 
 

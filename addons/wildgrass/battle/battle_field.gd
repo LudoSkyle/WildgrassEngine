@@ -7,6 +7,7 @@ extends RefCounted
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _Snatch := preload("res://addons/wildgrass/battle/effects/snatch.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 ## The abilities that keep the weather from being felt.
 const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
@@ -466,7 +467,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 			continue
 		effect.on_switch_event(battle, who, with)
 	if not with.is_alive():
-		battle._check_over()
+		_BattleEnd.check_over(battle)
 	if who != null and who != with:
 		who.ability = who.own_ability
 		var form := who.form_data()

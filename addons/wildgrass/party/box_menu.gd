@@ -83,23 +83,27 @@ func start_wallpaper() -> void:
 ## Left and right show the wallpapers, wrapping; confirm keeps the one
 ## shown, cancel puts back the one it had. False for any other key.
 func choose_wallpaper(event: InputEvent) -> bool:
-	var boxes := _screen.boxes
 	var dialogue := _screen.dialogue
-	var box := _screen.box
-	var shown := boxes.wallpaper(box)
-	var count := boxes.config().wallpapers
 	if dialogue.is_action(event, "left"):
-		boxes.set_wallpaper(box, wrapi(shown - 2, 0, count) + 1)
+		turn_wallpaper(-1)
 	elif dialogue.is_action(event, "right"):
-		boxes.set_wallpaper(box, wrapi(shown, 0, count) + 1)
+		turn_wallpaper(1)
 	elif dialogue.is_action(event, "confirm"):
 		_screen._reset()
 	elif dialogue.is_action(event, "cancel"):
-		boxes.set_wallpaper(box, _wallpaper_was)
+		_screen.boxes.set_wallpaper(_screen.box, _wallpaper_was)
 		_screen._reset()
 	else:
 		return false
 	return true
+
+
+## Shows the wallpaper `step` from the one shown, wrapping: left and right,
+## or a notch of the pointer's wheel.
+func turn_wallpaper(step: int) -> void:
+	var boxes := _screen.boxes
+	var count := boxes.config().wallpapers
+	boxes.set_wallpaper(_screen.box, wrapi(boxes.wallpaper(_screen.box) - 1 + step, 0, count) + 1)
 
 
 ## The name typed on the naming screen, from `shown`; `shown` without one.

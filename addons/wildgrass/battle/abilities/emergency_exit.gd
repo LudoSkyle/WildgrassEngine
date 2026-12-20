@@ -18,6 +18,7 @@
 extends WgAbilityEffect
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 ## The holder's HP before the action's first blow on it; -1: no blow.
 var _before := -1
@@ -81,4 +82,4 @@ func on_post_action_event(battle: WgBattle) -> void:
 		battle.switch_requests.append({"who": holder})
 		return
 	battle.say("wg.battle.fled", {"pokemon": holder.name()}, holder)
-	battle._finish(&"foe_fled" if holder.side == 1 else &"fled")
+	_BattleEnd.finish(battle, &"foe_fled" if holder.side == 1 else &"fled")

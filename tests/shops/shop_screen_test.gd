@@ -6,8 +6,17 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/shop_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
 
 
 func before_test() -> void:
@@ -288,3 +297,68 @@ func test_an_event_s_shop_with_nothing_to_show_opens_nothing_the_list_going_on()
 	_world.events.advance(1.0 / 60.0)
 	assert_bool(_world.story.has(&"switch_10")).is_true()
 	assert_array(_world.screens.stack()).is_empty()
+
+
+## The middle of the list's row `slot`, in the list.
+func _row_point(screen: WgShopScreen, slot: int) -> Vector2:
+	var tree := screen.get_node("Box/List") as Tree
+	return tree.get_item_area_rect(tree.get_root().get_child(slot)).get_center()
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+# Feature 45: hover a line, a click buys it, the wheel moves, the right
+# button leaves.
+func test_the_pointer_puts_the_cursor_on_a_line_a_click_buys_it() -> void:
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	_world.bag.add_money(1000)
+	var screen := _world.shop(
+		[&"poke_ball", &"potion", &"bell", &"tm06", &"antidote"], {"prices": {&"antidote": 50}}
+	)
+	await get_tree().process_frame
+	var tree := screen.get_node("Box/List") as Tree
+	Mouse.move_onto(tree, _row_point(screen, 2))
+	assert_str(screen.selected()["id"]).is_equal("bell")
+	Mouse.move_onto(tree, _row_point(screen, 2))
+	assert_array(sounds.played).is_equal([&"cursor"])
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
+	_button(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_str(screen.selected()["id"]).is_equal("antidote")
+	# The rows scrolled a line: the first row shows the second good.
+	Mouse.move_onto(tree, _row_point(screen, 0))
+	assert_str(screen.selected()["id"]).is_equal("potion")
+	Mouse.press_on(tree, _row_point(screen, 0))
+	_world.write()
+	assert_str(_world.box_text()).is_equal("How many Potions?")
+	assert_bool(sounds.played.has(&"confirm")).is_true()
+	Mouse.move_onto(tree, _row_point(screen, 3))
+	screen.point_at(3)
+	assert_str(screen.selected()["id"]).is_equal("potion")
+
+
+func test_a_click_buys_the_line_under_it_none_past_the_list() -> void:
+	_world.bag.add_money(1000)
+	var screen := _world.shop([&"poke_ball", &"potion", &"bell"])
+	await get_tree().process_frame
+	screen.point_at(3)
+	screen.click_on(-1)
+	assert_str(screen.selected()["id"]).is_equal("poke_ball")
+	assert_bool(_world.dialogue.is_open()).is_false()
+	Mouse.press_on(screen.get_node("Box/List") as Tree, _row_point(screen, 1))
+	_world.write()
+	assert_str(_world.box_text()).is_equal("How many Potions?")
+
+
+func test_the_right_button_leaves_the_shop() -> void:
+	var screen := _world.shop([&"poke_ball", &"potion"])
+	assert_bool(_button(MOUSE_BUTTON_RIGHT)).is_true()
+	assert_bool(screen.is_closed()).is_true()
