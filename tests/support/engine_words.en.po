@@ -144,6 +144,12 @@ msgstr "SET"
 msgid "wg.options.battle_style_help"
 msgstr "You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints."
 
+msgid "wg.options.menu_style"
+msgstr "MENU STYLE"
+
+msgid "wg.options.menu_style_help"
+msgstr "Choose the look of the pause menu."
+
 msgid "wg.save.question"
 msgstr "Would you like to save the game?"
 
