@@ -309,6 +309,56 @@ Tests: `tests/studio/bag_look_test.gd::test_the_key_buttons_say_what_each_key_do
 Why: In a battle as the reference's (9000:159), which uses the item at
 once.
 
+### SSC-204 A key button clicked shows pressed; released on it, it presses its key on its screen
+
+Every screen's bottom bar (feature 44, Q3): the key a button shows, A
+confirm, B cancel, X and Y Studio's `ui_focus_next` and `ui_focus_prev`,
+the arrows, L and R, as if pressed, its sound the key's. A greyed button
+takes no click, nor the right button. Under another screen, a bar takes
+none: the screens' registry takes the pointer from those beneath.
+
+- **Given** the bag, **when** info's button is pressed, **then** it shows
+  pressed, the info unchanged; let go off it, nothing, shown back; the
+  right button, nothing; let go on it, the info turns.
+- **Given** a screen over the bag, **when** quit's button is clicked,
+  **then** neither screen gets a key, and the button does not show
+  pressed; that screen gone, quit's button closes the bag.
+
+Tests: `tests/studio/bag_look_test.gd::test_a_key_button_clicked_presses_its_key_released_on_it_shown_pressed_meanwhile`
+
+Why: the reference's bars act at a release on the button pressed, and its
+screens all take their bars' clicks.
+
+### SSC-205 Each screen's bottom bar does its keys at a click
+
+The party, the Pokédex, the summary, the PC, the quest book, loading, the
+debug tools, the options and the controls; the trainer card, the
+shortcuts, the slot machine and the move reminder keep their own clicks.
+The controls' buttons press the actions they show.
+
+- **Given** the party, the quest book, the debug tools or the options,
+  **when** quit's or cancel's button is clicked, **then** it closes;
+  loading, it is left.
+- **Given** the Pokédex on a species not seen, **when** its greyed infos
+  button is clicked, **then** nothing, still greyed; quit's closes it.
+- **Given** the summary, **when** the right page's button is clicked,
+  **then** that page; the left one's, back.
+- **Given** the PC's box name, **when** previous's button is clicked,
+  **then** the last box.
+- **Given** the controls, **when** reset's button is clicked, **then** the
+  question; a key awaited, cancel's button stops awaiting it, then closes
+  the screen.
+
+Tests: `tests/studio/party_look_test.gd::test_a_click_on_cancel_s_key_button_leaves_the_party`,
+`tests/studio/pokedex_look_test.gd::test_a_click_on_a_key_button_presses_its_key_a_greyed_one_none`,
+`tests/studio/summary_look_test.gd::test_a_click_on_a_page_s_key_button_turns_to_that_page`,
+`tests/studio/boxes_look_test.gd::test_a_click_on_a_key_button_presses_its_key_the_arrows_on_the_box_s_name`,
+`tests/studio/quest_book_look_test.gd::test_a_click_on_quit_s_key_button_closes_the_book`,
+`tests/studio/save_look_test.gd::test_a_click_on_quit_s_key_button_leaves_the_load_screen`,
+`tests/studio/debug_look_test.gd::test_a_click_on_back_s_key_button_closes_the_tools`,
+`tests/studio/options_look_test.gd::test_a_click_on_quit_s_key_button_leaves_the_options`,
+`tests/studio/controls_look_test.gd::test_a_click_on_a_key_button_presses_the_action_it_shows_cancel_while_awaiting`
+
 ### SSC-019 An item's choices are in button windows, its question on the bottom line
 
 Cancel answers as the question says and the keys come back.

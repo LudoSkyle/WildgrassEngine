@@ -210,7 +210,8 @@ func _build() -> void:
 		)
 		made.name = String(which).capitalize()
 		_labels[which] = made
-	_frame.add_keys(self, [null, null, null, key_quit_text])
+	# Its own click on quit, as the reference tests that one alone.
+	_frame.add_keys(self, [null, null, null, key_quit_text], _Frame.KEY_CELLS, false)
 	var quit := get_node(^"Keys/Key3") as Control
 	quit.mouse_filter = Control.MOUSE_FILTER_STOP
 	quit.gui_input.connect(_on_quit_input)
