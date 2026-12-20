@@ -199,7 +199,7 @@ func test_who_cannot_have_a_status_and_the_words_of_a_status_move() -> void:
 		[&"flamon", &"will_o_wisp", "wg.battle.cannot.burn.wild"],
 		[&"toximon", &"toxic", "wg.battle.cannot.poison.wild"],
 		[&"ironmon", &"toxic", "wg.battle.cannot.poison.wild"],
-		[&"leafmon", &"poison_powder", "wg.battle.unaffected.wild"],
+		[&"leafmon", &"poison_powder", "wg.battle.no_effect.wild"],
 	]
 	for case: Array in cases:
 		var battle := _battle(

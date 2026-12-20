@@ -968,6 +968,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.no_running` | No! There's no running from a Trainer battle! | `100018:79` |
 | `wg.battle.hurt_itself` | It hurt itself in its confusion! | `100018:83` |
 | `wg.battle.critical` | A critical hit! | `100018:84` |
+| `wg.battle.critical_on` | A critical hit on {pokemon}! (a move striking several) | `100019:384` |
 | `wg.battle.no_pp` | But there was no PP left for the move! | `100018:85` |
 | `wg.battle.hit_times` | Hit {count} times! | `100018:33` |
 | `wg.battle.changed_form` | {pokemon} changed Forme! (Relic Song) | `100022:157` |
@@ -1060,6 +1061,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.psychic_terrain.protected` | {pokemon} is protected by the Psychic Terrain! | `100059:1872` |
 | `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
 | `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
+| `wg.battle.teravolt` | {pokemon} is radiating a bursting aura! | `100019:502` |
+| `wg.battle.turboblaze` | {pokemon} is radiating a blazing aura! | `100019:505` |
 | `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
 | `wg.battle.forewarn` | It was alerted to {pokemon}’s {move}! (Forewarn) | `100019:433` |
 | `wg.battle.pressure` | {pokemon} is exerting its pressure! (Pressure) | `100019:487` |

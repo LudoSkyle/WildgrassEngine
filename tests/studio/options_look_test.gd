@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # and a bitmap font whose letters' advances and ink the test knows.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 
 var _world: World
@@ -284,6 +285,19 @@ func test_cancel_closes_without_a_sound_and_confirm_on_the_frame_says_its_name()
 	_world.dialogue.close()
 	assert_bool(_press("ui_cancel").has_meta(&"quiet")).is_true()
 	assert_bool(screen.is_closed()).is_true()
+
+
+# Feature 45: a button takes the pointer, the cursor on it; a click
+# confirms there, the frame saying its sample.
+func test_the_mouse_moves_the_cursor_on_a_button_a_click_confirms_there() -> void:
+	var screen := _open()
+	_world.screens.advance(1.0)
+	Mouse.move_onto(screen.button(2))
+	assert_int(screen.cursor).is_equal(2)
+	Mouse.press_on(screen.button(1))
+	assert_int(screen.cursor).is_equal(1)
+	assert_bool(_world.dialogue.is_busy()).is_true()
+	_world.dialogue.close()
 
 
 func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:

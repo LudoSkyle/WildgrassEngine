@@ -9,6 +9,7 @@ extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
+const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 
 ## True in a trainer's battle: its setup has the foe's trainers.
@@ -259,7 +260,7 @@ static func answer(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
 		battle._switch(battle.active(0), next)
 	send_next(battle, battle.active(1), coming)
 	battle._switch_as_asked()
-	battle._check_over()
+	_BattleEnd.check_over(battle)
 	return battle._take_events()
 
 

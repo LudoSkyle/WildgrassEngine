@@ -58,6 +58,7 @@ const _BoxMoves := preload("res://addons/wildgrass/party/box_moves.gd")
 const _BoxItems := preload("res://addons/wildgrass/party/box_items.gd")
 const _BoxMenu := preload("res://addons/wildgrass/party/box_menu.gd")
 const _BoxGroup := preload("res://addons/wildgrass/party/box_group.gd")
+const _BoxesPointer := preload("res://addons/wildgrass/party/boxes_pointer.gd")
 
 @export_group("Nodes")
 ## The `Control` the box's places go in.
@@ -231,6 +232,7 @@ func _on_open(args: Dictionary) -> void:
 	_group = _BoxGroup.new(self)
 	if _box_places.is_empty():
 		_build()
+		_BoxesPointer.wire(self)
 	box = clampi(boxes.current, 0, boxes.count() - 1)
 	battle = clampi(boxes.current_battle, 0, maxi(boxes.battle_count() - 1, 0))
 	zone = Zone.BOX
@@ -264,6 +266,13 @@ func _repeats(_key: String) -> bool:
 func _on_input(event: InputEvent) -> bool:
 	if _busy:
 		return true
+	if _BoxesPointer.is_pointer(event):
+		return _BoxesPointer.on_key(self, event)
+	return _on_key(event)
+
+
+## A key, or the pointer's right button as cancel.
+func _on_key(event: InputEvent) -> bool:
 	if step == Step.WALLPAPER:
 		return _box_menu.choose_wallpaper(event)
 	if dialogue.is_action(event, "cancel"):
@@ -299,6 +308,28 @@ func _on_input(event: InputEvent) -> bool:
 ## The Pokémon under the cursor; null on the box's name or an empty place.
 func pokemon_under_cursor() -> WgPokemon:
 	return _moves.at(_place(zone, index))
+
+
+## The wheel and the right button reach the PC as keys (`boxes_pointer.gd`).
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## The parts the pointer clicks besides the places, by name: "name" (the
+## box's), "view" and "mode" (their marks), and a look's arrows,
+## "box_before", "box_after", "battle_before", "battle_after".
+func _pointer_parts() -> Dictionary:
+	return {
+		"name": get_node_or_null(box_name),
+		"view": get_node_or_null(view_label),
+		"mode": get_node_or_null(mode_label),
+	}
+
+
+## True while the pointer is not read: a question open, a Pokémon laid
+## down. A look adds its own moves.
+func _pointer_waits() -> bool:
+	return _busy
 
 
 ## The box's places, then the party's, as many as a battle box's if more:

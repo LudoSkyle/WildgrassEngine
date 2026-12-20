@@ -717,6 +717,25 @@ The Pokémon and the page stay while picking.
 
 Tests: `tests/party/summary_screen_test.gd::test_moves_are_picked_and_swapped_cancel_letting_go_then_stopping`
 
+### PTY-074 While moves are picked or one chosen, the pointer moves the cursor on a move, a click confirms there
+
+On Moves and Contest, while moves are picked or one is chosen for an
+item, the pointer moving over a move puts the cursor on it, with the
+`cursor` sound. A left click puts the cursor there and does what confirm
+does, with the `confirm` sound: holds the move or swaps it with the one
+held; choosing, chooses it or says the item can't help it. A place without
+a move, another page, or the summary not picking takes nothing. The wheel
+and the right button are keys: up and down (the Pokémon before and after,
+or the cursor's rows) and back (feature 45).
+
+- **Given** moves picked, **when** the third move is clicked, then the
+  first, **then** they are swapped.
+- **Given** a move chosen for an item that can't help the second, **when**
+  the second is clicked, **then** that is said and the summary stays.
+
+Tests: `tests/party/summary_screen_test.gd::test_the_pointer_moves_the_cursor_on_a_move_a_click_holds_and_swaps`,
+`tests/party/summary_move_choice_test.gd::test_a_click_chooses_the_move_under_the_pointer_or_says_no`
+
 ### PTY-044 The move cursor wraps as the reference's
 
 - **Given** three moves, **when** left is pressed on the first, **then**

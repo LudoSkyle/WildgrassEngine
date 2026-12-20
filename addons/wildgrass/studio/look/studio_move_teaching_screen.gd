@@ -130,6 +130,7 @@ func _build() -> void:
 	new_move = get_path_to(fresh)
 	var selector := _frame.sprite(fresh, "skill_learn/new_move_selector", NEW_AT + Vector2(61, -2))
 	selector.name = "Selector"
+	_hit_over(selector)
 	_text("Label", NEW_AT + Vector2(6, 2), 0, HORIZONTAL_ALIGNMENT_LEFT, 10, 14, fresh)
 	_text("Name", NEW_AT + Vector2(66, 3), 0, HORIZONTAL_ALIGNMENT_LEFT, 0, 14, fresh)
 	_frame.sprite(fresh, "", NEW_AT + Vector2(155, 2)).name = "Type"
@@ -147,11 +148,28 @@ func _build() -> void:
 		row.name = "Move%d" % at
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		grid.add_child(row)
-		_frame.sprite(row, "skill_learn/move_selector", corner + Vector2(-8, 0)).name = "Selector"
+		var place := _frame.sprite(row, "skill_learn/move_selector", corner + Vector2(-8, 0))
+		place.name = "Selector"
+		_hit_over(place)
 		_frame.sprite(row, "", corner + Vector2(0, 2)).name = "Type"
 		_text("Name", corner + Vector2(34, 1), 0, HORIZONTAL_ALIGNMENT_LEFT, 0, 16, row)
 		_text("Pp", corner + Vector2(34, 18), 0, HORIZONTAL_ALIGNMENT_LEFT, 1, 16, row)
 		_text("PpWord", corner + Vector2(74, 18), 0, HORIZONTAL_ALIGNMENT_LEFT, 0, 16, row)
+
+
+## Where the pointer finds a move: its selector's place, though the
+## selector shows only under the cursor.
+func _hit_over(selector: TextureRect) -> void:
+	var hit := Control.new()
+	hit.name = "Hit"
+	hit.position = selector.position
+	hit.size = selector.size
+	selector.get_parent().add_child(hit)
+
+
+func _pointer_row(at: int) -> Control:
+	var path := String(new_move) if at == NEW else String(known) + "/Move%d" % at
+	return get_node(path + "/Hit") as Control
 
 
 func _text(

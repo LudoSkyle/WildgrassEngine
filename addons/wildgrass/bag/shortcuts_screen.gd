@@ -11,6 +11,7 @@ extends WgScreen
 
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 @export_group("Nodes")
@@ -49,6 +50,11 @@ func _on_open(args: Dictionary) -> void:
 	close_action = str(args.get("close_action", ""))
 	bag.changed.connect(_on_bag_changed)
 	bag.registered_changed.connect(refresh)
+	var box := get_node_or_null(rows)
+	for key in _Bag.KEYS:
+		var row := box.get_node_or_null(String(key).capitalize()) if box != null else null
+		if row is Control:
+			_Pointer.listen(row, _no_point, click_on.bind(key))
 	refresh()
 
 
@@ -76,11 +82,20 @@ func _on_input(event: InputEvent) -> bool:
 	):
 		close()
 		return true
+	# The wheel's up and down are no shortcut (feature 45).
+	if event.has_meta(&"pointer"):
+		return false
 	for key in _Bag.KEYS:
 		if dialogue.is_action(event, key):
 			_use(key)
 			return true
 	return false
+
+
+## A click on key `key`'s row: its item used, as the key (feature 45).
+func click_on(key: StringName) -> void:
+	if not _busy and not is_closed():
+		_use(key)
 
 
 ## Shows each key's item again: called whenever the bag changes.
@@ -130,3 +145,12 @@ func _use(key: StringName) -> void:
 
 func _on_bag_changed(_id: StringName, _count: int) -> void:
 	refresh()
+
+
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+## No cursor: the pointer over a row does nothing.
+func _no_point() -> void:
+	pass

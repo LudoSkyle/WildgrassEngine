@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
@@ -260,3 +261,51 @@ func test_what_is_stored_beside_the_options_is_written_and_read_again() -> void:
 	_world.options.read()
 	assert_dict(_world.options.stored("controls")).is_equal({"x": "y"})
 	assert_bool(_world.options.opens(&"message_speed").is_empty()).is_true()
+
+
+## The pointer's `button` pressed, as the engine gives it to the top screen.
+func _button(button: MouseButton) -> bool:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	return _world.screens.handle_pointer_key(event, _world.dialogue.config().actions)
+
+
+func _row_point(screen: WgOptionsScreen, at: int) -> Vector2:
+	var tree := screen.get_node("Box/List") as Tree
+	return tree.get_item_area_rect(tree.get_root().get_child(at)).get_center()
+
+
+# Feature 45: the pointer moves the cursor, a click confirms as the key;
+# the wheel and the right button are keys.
+func test_the_pointer_moves_the_cursor_a_click_confirms_as_the_key() -> void:
+	var audio := FakeAudio.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = audio
+	var screen := _open()
+	await get_tree().process_frame
+	var tree := screen.get_node("Box/List") as Tree
+	Mouse.move_onto(tree, _row_point(screen, 2))
+	assert_str(screen.selected()).is_equal("volume")
+	assert_str(_description(screen)).is_equal(screen.description_of(&"volume"))
+	Mouse.move_onto(tree, _row_point(screen, 2))
+	assert_array(audio.played).is_equal(["play cursor"])
+	# On an option that opens nothing, the cursor there, nothing more.
+	Mouse.press_on(tree, _row_point(screen, 3))
+	assert_str(screen.selected()).is_equal("language")
+	assert_array(audio.played).is_equal(["play cursor"])
+	assert_object(_world.screens.top()).is_same(screen)
+	# On the frame, its sample.
+	Mouse.press_on(tree, _row_point(screen, 1))
+	assert_str(screen.selected()).is_equal("message_frame")
+	assert_array(audio.played).is_equal(["play cursor", "play confirm"])
+	assert_bool(_world.dialogue.is_busy()).is_true()
+	_world.dialogue.close()
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_UP)).is_true()
+	assert_str(screen.selected()).is_equal("message_speed")
+	screen.point_at(4)
+	screen.click_on(-1)
+	assert_str(screen.selected()).is_equal("message_speed")
+	_button(MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.is_closed()).is_true()

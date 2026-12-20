@@ -243,9 +243,33 @@ func _on_input(event: InputEvent) -> bool:
 	return super._on_input(event)
 
 
+## `rect` as large as its picture: the pointer finds it by its size.
+static func _fit(rect: TextureRect) -> void:
+	rect.size = rect.texture.get_size() if rect.texture != null else Vector2.ZERO
+
+
 ## True while the hand glides, an arrow is nudged or the panel slides.
 func is_moving() -> bool:
 	return _glide < 1.0 or _nudge >= 0.0 or (_panel != null and _panel.is_sliding())
+
+
+## The name's frame, the marks, the box's arrows and the battle box's keys
+## take the pointer (feature 45).
+func _pointer_parts() -> Dictionary:
+	return {
+		"name": get_node(^"NameFrame"),
+		"view": _view_mark,
+		"mode": _mode_mark,
+		"box_before": _arrows[0],
+		"box_after": _arrows[1],
+		"battle_before": _battle_keys[0],
+		"battle_after": _battle_keys[1],
+	}
+
+
+## Nor while the hand glides, an arrow is nudged or the panel slides.
+func _pointer_waits() -> bool:
+	return super._pointer_waits() or is_moving()
 
 
 func _build() -> void:
@@ -301,6 +325,8 @@ func _show_modes() -> void:
 	_band.texture = _Frame.cell(_frame.picture("pc/win_modes"), view, 1, 3)
 	_view_mark.texture = _Frame.cell(_frame.picture("pc/modes"), VIEW_ROWS[view], 1, 7)
 	_mode_mark.texture = _Frame.cell(_frame.picture("pc/modes"), MODE_ROWS[mode], 1, 7)
+	_fit(_view_mark)
+	_fit(_mode_mark)
 	_place_hand()
 
 

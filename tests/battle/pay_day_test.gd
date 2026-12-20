@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_world.gd")
 const Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
+const BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
 var _world: World
 
@@ -149,7 +150,7 @@ func test_a_wild_battle_pays_them_won_its_foe_fled_or_caught_not_run_from_lost_o
 		var battle := _battle([_payer(20)], [_sturdy()])
 		battle.coins = 100
 		battle.events.clear()
-		battle._finish(case[0])
+		BattleEnd.finish(battle, case[0])
 		var said := World.keys(battle.events).has("wg.battle.pay_day.picked_up")
 		assert_int(battle.prize).override_failure_message(str(case)).is_equal(case[1])
 		assert_bool(said).override_failure_message(str(case)).is_equal(case[1] > 0)
@@ -157,7 +158,7 @@ func test_a_wild_battle_pays_them_won_its_foe_fled_or_caught_not_run_from_lost_o
 
 func test_no_coins_nothing_picked_up_nor_said() -> void:
 	var battle := _battle([_payer(20)], [_sturdy()])
-	battle._finish(&"won")
+	BattleEnd.finish(battle, &"won")
 	assert_int(battle.prize).is_equal(0)
 	assert_array(World.keys(battle.events)).not_contains(["wg.battle.pay_day.picked_up"])
 

@@ -11,12 +11,6 @@ take a click: the options' quit key, the Pokédex's buttons, the save
 screens' cards and keys. Each should take it as the pause menu does, on
 the look's own buttons and cards.
 
-## The options: `battle_animation`
-
-The reference's battle animation option, hidden while the engine's
-battles have nothing it sets (feature 10). Shown, in Studio's order, once
-they have.
-
 ## The Pokédex
 
 - **The habitat and the world map**: the reference's first key on the
