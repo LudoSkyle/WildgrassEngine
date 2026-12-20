@@ -323,16 +323,17 @@ func get_self_switch(letter: String, event_id := 0, map_id := 0) -> bool:
 
 
 ## True if this event sees the player within `reach` cells ahead, nothing
-## between them (`player_spotted?`).
+## between them (`player_spotted?`). As every detection word here, as the
+## reference's: never while switch 75 (`Env_Detection`) is on.
 func player_spotted(reach: int) -> bool:
-	return sees_player(reach)
+	return not gs(Sw.Env_Detection) and sees_player(reach)
 
 
 ## As `player_spotted`, for a trainer: never a player with no Pokémon able
 ## to fight, whom no battle could start (the reference's sees it again and
 ## again).
 func trainer_spotted(reach: int) -> bool:
-	return sees_player(reach, 0, null, true)
+	return not gs(Sw.Env_Detection) and sees_player(reach, 0, null, true)
 
 
 ## True if this event sees the player within `reach` cells ahead, in a band
@@ -349,7 +350,7 @@ func trainer_spotted_rect(reach: int, side: int) -> bool:
 ## `player_spotted_directional?(up: 3, down: 4…)`: the reach of this event's
 ## facing, else the others' in Studio's order, else 1.
 func player_spotted_directional(reaches: Dictionary) -> bool:
-	if this == null:
+	if this == null or gs(Sw.Env_Detection):
 		return false
 	var orders := {
 		Vector2i.DOWN: [&"down", &"up", &"left", &"right"],
@@ -371,15 +372,18 @@ func detect_player(reach: int, direction: Variant) -> bool:
 		if direction is String or direction is StringName
 		else int(direction)
 	)
-	return player_in_line(reach, _StudioCharacter.DIRECTIONS.get(number, Vector2i.UP))
+	return (
+		not gs(Sw.Env_Detection)
+		and player_in_line(reach, _StudioCharacter.DIRECTIONS.get(number, Vector2i.UP))
+	)
 
 
 func detect_player_rect(across: int, along: int) -> bool:
-	return player_in_rect(Vector2i(across, along))
+	return not gs(Sw.Env_Detection) and player_in_rect(Vector2i(across, along))
 
 
 func detect_player_circle(distance_squared: int) -> bool:
-	return player_in_circle(distance_squared)
+	return not gs(Sw.Env_Detection) and player_in_circle(distance_squared)
 
 
 ## Studio's `pick_item`: an item found on the ground, its event gone for
@@ -711,7 +715,7 @@ func emotion_on_multiple_npc(
 ## `player_spotted_rect`, `trainer_spotted_rect`: seen in the band, then
 ## Studio's appearance common event.
 func _spotted_rect(reach: int, side: int, able_to_fight: bool) -> bool:
-	var seen := sees_player(reach, side, null, able_to_fight)
+	var seen := not gs(Sw.Env_Detection) and sees_player(reach, side, null, able_to_fight)
 	if seen:
 		start_common(APPEARANCE)
 	return seen

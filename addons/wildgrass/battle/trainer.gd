@@ -16,7 +16,9 @@ const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
 ## with its `species` and its `level`, or a level drawn from `min_level` to
 ## `max_level`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`,
 ## `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`,
-## `nickname`, `ball`. A row may hold a Pokémon ready instead
+## `nickname`, `ball`; a `form` of -1 is drawn for each battle among its
+## species' forms below 30, as the reference's (`group_form()` of
+## `WgPokemonService`). A row may hold a Pokémon ready instead
 ## (`pokemon`, a `WgPokemon`, as a script's): each battle fights a copy.
 @export var party: Array[Dictionary] = []
 ## The items it may use in battle and how many: its AI's (a copy each
@@ -60,6 +62,10 @@ const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
 @export var won_music: StringName = &""
 @export var lost_music: StringName = &""
 @export var eye_music: StringName = &""
+## Its battles' own script: a game's script extending `WgBattleScript`, a
+## new one each battle (`start_trainer()`'s `battle_script` option goes
+## first). None: no script.
+@export var battle_script: GDScript
 
 
 ## Its Pokémon, made by `maker` as its rows say: a range's level drawn;
@@ -75,8 +81,13 @@ func make_party(maker: WgPokemonService) -> Array[WgPokemon]:
 		if row.has("min_level"):
 			var lowest := int(row["min_level"])
 			level = maker.draw(lowest, maxi(int(row.get("max_level", lowest)), lowest))
+		var species := StringName(str(row.get("species", "")))
+		var options := row
+		if int(row.get("form", 0)) == -1:
+			options = row.duplicate()
+			options["form"] = maker.group_form(species, -1)
 		# The maker reads its options, not the species nor the levels.
-		var pokemon := maker.make(StringName(str(row.get("species", ""))), level, row)
+		var pokemon := maker.make(species, level, options)
 		if pokemon != null:
 			made.append(pokemon)
 	return made

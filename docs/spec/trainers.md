@@ -25,6 +25,28 @@ lowest level; a species the game lacks is left out.
 
 Tests: `tests/battle/trainer_battle_test.gd::test_its_party_is_made_fresh_each_battle_a_range_drawn_again_an_unknown_species_left_out`
 
+### TRN-110 A Pokémon of form -1 in a trainer's party or a wild encounter is of a form drawn each time
+
+As the reference's groups: drawn among its species' forms below 30 (a
+mega's never), for each battle; the trainer's row keeps -1. A species
+with a form rule (`form_rules`) keeps -1, which its rule decides; so does
+one the game lacks.
+
+- **Given** Joey's Vivillon of form -1, of forms 0, 1, 2 and 30, **when**
+  his party is made forty times, **then** its forms are 0, 1 and 2, and
+  his row still says -1.
+- **Given** a wild Vivillon of form -1, of forms 1 and 2, **when** its
+  battle is played, **then** it is of form 1 or 2.
+- **Given** a species with a form rule, or an unknown one, **when** a
+  form -1 is asked, **then** -1, nothing drawn.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_a_row_of_form_minus_1_draws_its_form_each_battle_the_row_kept`,
+`tests/battle/battle_start_end_test.gd::test_a_wild_pokemon_of_form_minus_1_is_of_a_form_drawn_among_its_species`,
+`tests/party/pokemon_test.gd::test_a_group_s_form_of_minus_1_is_drawn_among_its_species_forms_below_30`
+
+Why: until now a form -1 gave form 0 to every species with no rule;
+Studio's groups and trainers use -1 for "any form".
+
 ## Starting
 
 ### TRN-003 No battle starts against a trainer that cannot fight, or with a party that cannot
@@ -795,6 +817,18 @@ Tests: `tests/battle/trainer_sight_test.gd::test_from_afar_it_is_surprised_plays
 `tests/battle/trainer_sight_test.gd::test_an_unknown_trainer_s_eye_music_is_the_sound_s`,
 `tests/audio/audio_test.gd::test_a_music_over_another_lets_it_come_back_after_until_another_is_asked`
 
+### TRN-114 A trainer's sight may play its own sound, and its eye music at a volume and pitch
+
+`WgEventTrainerSight`'s `sound` (none: the `exclamation` sound) at
+`sound_volume` and `sound_pitch`; its `music` at `music_volume` and
+`music_pitch`, 1 each by default.
+
+- **Given** Joey's sight with `rival_eye` at 0.8 and 1.1 and `surprised`
+  at 0.5 and 1.5, **when** it runs from afar, **then** `surprised` plays
+  at 0.5 and 1.5, then `rival_eye` over the map's at 0.8 and 1.1.
+
+Tests: `tests/battle/trainer_sight_test.gd::test_its_own_sound_and_music_at_their_volume_and_pitch`
+
 ### TRN-050 A trainer blocked as it walks up stops and speaks there
 
 It walks a step at a time, the longer way first, the other when blocked;
@@ -828,6 +862,24 @@ Tests: `tests/studio/trainer_words_test.gd::test_a_trainer_s_eye_music_and_its_e
   up, said its line, fought, and shows its talking page.
 
 Tests: `tests/battle/trainer_sight_test.gd::test_a_trainer_s_event_sees_walks_up_fights_and_once_beaten_only_talks`
+
+### TRN-113 While the `no_ball_flag` is on, a trainer's first Pokémon glides in without a ball
+
+The `battle` config's `no_ball_flag` (Studio's switch 45): as a
+trainer's battle starts it is read and cleared; that trainer's first
+Pokémon then comes from past the screen's right edge to its place in
+0.1 s, with no ball, its cry and bar as any; the next come out of their
+balls. A wild battle leaves the flag alone.
+
+- **Given** the flag on, **when** a wild battle is played, **then** it is
+  still on; **when** Joey's battle is played, **then** it is off and only
+  the player's ball opens; in his next battle, both balls open.
+- **Given** the screen sending Joey's Flamon with the flag's mark,
+  **when** it plays, **then** it starts past x 320 and stands at its
+  place after 0.1 s, no `ball_open`; the next one sent opens its ball.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_the_no_ball_flag_sends_its_first_pokemon_without_a_ball_once_and_is_cleared`,
+`tests/battle/sent_screen_test.gd::test_a_trainer_s_first_without_a_ball_glides_in_from_the_right_once`
 
 ## Fighting double
 
@@ -1346,6 +1398,37 @@ Tests: `tests/studio/trainers_import_test.gd::test_a_trainer_becomes_the_game_s_
 Why: the reference says a won text, Studio's file 48, as its
 `defeat_text`; the engine's texts are from the player's side, so file 48
 is the `won_text` and file 47 the `lost_text`.
+
+### TRN-111 A trainer's own battle script plays its battles
+
+`WgTrainer.battle_script`, a game's script extending `WgBattleScript`: a
+new one for each battle; with several trainers, the last of the foes',
+then the allies', that has one, as the reference's. `start_trainer`'s
+`battle_script` option goes first.
+
+- **Given** Joey with his own script, **when** his battle is played,
+  **then** a new one of it is the battle's and is begun; **when** a
+  script is given to `start_trainer`, **then** that one.
+- **Given** Amy and Lou both with a script, **when** they fight
+  together, **then** Lou's; Amy with Max, who has none, **then** Amy's.
+
+Tests: `tests/battle/battle_script_screen_test.gd::test_a_trainer_s_own_script_is_its_battles_unless_start_trainer_gives_one`,
+`tests/battle/double_trainers_screen_test.gd::test_two_trainers_battle_script_the_last_s_that_has_one`
+
+### TRN-112 In a Studio project, a trainer's `battleId` is its battle script once translated
+
+Studio's `battleId` names the game's script `<number>.gd` in the
+`wildgrass/studio/battle_scripts` setting's folder (`00003.gd`), as
+`setup_start_battle`'s; 0, none. A script not translated yet is a
+problem the import says once, the trainer fighting without.
+
+- **Given** trainer 10 of `battleId` 3, the game having `00003.gd`,
+  **when** the data is imported, **then** his battles' script is it.
+- **Given** trainers 11 and 12 of `battleId` 4, which the game lacks,
+  **then** neither has one, said once; trainer 13 of `battleId` 0 has
+  none.
+
+Tests: `tests/studio/trainers_import_test.gd::test_its_battle_id_gives_its_battles_the_game_s_script_once_translated`
 
 ### TRN-071 Its Pokémon are Studio's rows: a fixed level or a range, its shininess, its extra settings
 

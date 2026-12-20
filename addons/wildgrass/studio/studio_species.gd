@@ -75,6 +75,16 @@ const EVOLUTION_TYPES: Dictionary[String, String] = {
 	"func": "check",
 	"gemme": "mega",
 }
+## Studio's checks that count in battle (its `func` condition), as the
+## engine's counting conditions (`battle_growth.gd`), with the reference's
+## numbers.
+const COUNTING_CHECKS: Dictionary[String, Dictionary] = {
+	"elv_sirfetchd": {"type": &"critical_hits", "value": 3},
+	"elv_annihilape": {"type": &"move_hits", "value": 20, "move": &"rage_fist"},
+	"elv_kingambit":
+	{"type": &"knocked_out", "value": 3, "species": &"bisharp", "item": &"leader_s_crest"},
+	"elv_basculin": {"type": &"recoil", "value": 294},
+}
 ## Studio's genders and moments of the day (its tone variable), as the
 ## engine's; its day the morning too, as the main games' (the reference's
 ## leaves Espeon unevolved in the morning).
@@ -514,10 +524,14 @@ static func _dict(data: Dictionary, key: String) -> Dictionary:
 
 
 ## Studio's condition of an evolution as the engine's (feature 29): its
-## type renamed, its gender and moment named, its switch a story flag.
+## type renamed, its gender and moment named, its switch a story flag, a
+## check that counts in battle the engine's counting condition.
 static func evolution_condition(type: String, value: Variant) -> Dictionary:
 	var named: String = EVOLUTION_TYPES.get(type, type)
 	match type:
+		"func":
+			if COUNTING_CHECKS.has(str(value)):
+				return COUNTING_CHECKS[str(value)].duplicate()
 		"gender":
 			value = (
 				EVOLUTION_GENDERS[int(value)]

@@ -83,6 +83,10 @@ var place: StringName = &""
 ## Whether the battle is fought outside (Burmy's cloak as it ends):
 ## `play()` sets the current map's `outside`.
 var outside := false
+## The foe's first Pokémon sent out comes without a ball, gliding in from
+## the right (the `battle` config's `no_ball_flag`); the screen clears it
+## once it came.
+var foe_without_ball := false
 ## How many species the player has caught (the critical capture's chance),
 ## and whether a species was caught before: `func(species: StringName) ->
 ## bool`; none: never.

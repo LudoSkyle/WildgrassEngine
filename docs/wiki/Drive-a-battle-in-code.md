@@ -98,6 +98,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
 | `place` | where the battle is fought, for Secret Power: `grass`, `cave`, `water`, `building`…; a terrain on goes first (`current_place()`) | the tile's `battle_place` under the player, else regular ground |
 | `outside` | whether the battle is fought outside: Burmy's cloak as it ends | the current map's `outside` in `play()`; else `false` |
+| `foe_without_ball` | the foe's first Pokémon sent out glides in without a ball; the screen clears it once it came | the `battle` config's `no_ball_flag` in `play()`; else `false` |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
 | `triple` | three against three: the first three able of each side come out; `double` then unread | `false` |
 | `rotation` | a rotation battle: one of each side at the front, its next two at its back (above); `double` and `triple` then false | `false` |

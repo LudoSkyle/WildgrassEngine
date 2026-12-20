@@ -85,6 +85,7 @@ The set chosen is `Wildgrass.daytime.tone_set`, saved with the game; a set the c
 | `hour()` | the hour, 0 to 24: `18.5` at half past six |
 | `minutes()` | the game's time in minutes, never going back (counts what grows, as berries) |
 | `day()`, `weekday()` | days since the game started (`game`) or the day of the year (`real`); 0 for Monday to 6 |
+| `days()` | the midnights gone by: the game clock's since day 0 (`game`), else the player's calendar's since 1970 (`real`); unlike `day()`, on over a year's end (the Pokérus counts them) |
 | `moment(at)`, `tint(at)`, `light(at)`, `tone(at)` | at hour `at`, now if not given |
 | `map_tint()`, `map_light()`, `map_tone()` | what the current map shows now: white, 0 and no tone inside |
 | `forced_hour`, `forced_minutes` | win over the hour and the minutes; `-1`: none. Not saved |

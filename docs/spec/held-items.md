@@ -1403,3 +1403,104 @@ type); other factors as they are.
   **then** 0.5: the Ghost type touched, the Rock one still resisting.
 
 Tests: `tests/battle/turn_item_test.gd::test_ring_target_lets_a_type_touch_its_holder_s_immune_type`
+
+### HLD-099 The species' items double a stat of their species
+
+As the reference's, silently, never used up: Light Ball, Pikachu's
+Attack and Special Attack; Thick Club, Cubone's and Marowak's Attack;
+Deep Sea Tooth, Clamperl's Special Attack; Deep Sea Scale, its Special
+Defense; Metal Powder, Ditto's Defense while it is not transformed;
+Quick Powder, Ditto's Speed, transformed or not. The species is the
+holder's own, not the one it transformed into.
+
+- **Given** each item on its species, **when** its stats are counted,
+  **then** its stats doubled, the others as they are; on another species,
+  none.
+- **Given** a transformed Ditto, **then** Metal Powder does nothing and
+  Quick Powder still doubles its Speed.
+
+Tests: `tests/battle/stat_item_test.gd::test_each_species_item_doubles_its_stats_for_its_species_only`,
+`tests/battle/stat_item_test.gd::test_thick_club_doubles_marowak_s_attack_too`,
+`tests/battle/stat_item_test.gd::test_metal_powder_stops_on_a_transformed_ditto_and_quick_powder_does_not`
+
+### HLD-100 Eviolite strengthens both defenses of a form that can still evolve
+
+As the reference's: Defense and Special Defense × 1.5 while the holder's
+form (the one it transformed into, if any) has an evolution that is not
+a Mega Evolution; silently, never used up.
+
+- **Given** a holder whose form has no evolution, or Mega Evolutions
+  only, **when** its stats are counted, **then** as they are; with another
+  evolution, **then** both defenses × 1.5, the other stats as they are.
+
+Tests: `tests/battle/stat_item_test.gd::test_eviolite_strengthens_both_defenses_while_the_form_can_evolve_but_by_mega`
+
+### HLD-101 The Power items, Macho Brace and Iron Ball halve their holder's Speed
+
+As the reference's: Power Band, Belt, Bracer, Lens and Weight, Macho
+Brace and Iron Ball, the Speed × 0.5. The reference leaves Power Anklet
+out, and so does the engine: its holder keeps its Speed.
+
+- **Given** a holder of each, **when** its stats are counted, **then** the
+  Speed halved, the others as they are; Power Anklet, the Speed as it is.
+
+Tests: `tests/battle/stat_item_test.gd::test_the_power_items_macho_brace_and_iron_ball_halve_speed_but_power_anklet`
+
+### HLD-102 Lax Incense, Bright Powder and Zoom Lens change the chance to hit
+
+As the reference's, silently: Lax Incense and Bright Powder, the moves
+aimed at their holder × 0.9; Zoom Lens, its holder's moves × 1.2 on a
+target that has already moved this turn, before it (`attack_order`).
+
+- **Given** a holder of Lax Incense or Bright Powder, **when** a move is
+  aimed at it, **then** its chance × 0.9; its own moves, as they are.
+- **Given** a holder of Zoom Lens moving after its target, **then** × 1.2;
+  moving before it, or its target yet to move, **then** as it is.
+
+Tests: `tests/battle/stat_item_test.gd::test_lax_incense_and_bright_powder_make_the_moves_aimed_at_their_holder_miss_more`,
+`tests/battle/stat_item_test.gd::test_zoom_lens_makes_its_holder_surer_on_a_target_that_moved_before_it`
+
+### HLD-103 The critical items raise their holder's critical hit stage
+
+As the reference's, silently: Razor Claw and Scope Lens by 1; Leek by 2
+for Farfetch'd and Sirfetch'd; Lucky Punch by 2 for Chansey. The moves
+aimed at the holder, none.
+
+- **Given** each item on its species, **when** its holder's critical hit
+  stage is counted, **then** its stages; on another species, Leek and
+  Lucky Punch none; aimed at the holder, none.
+
+Tests: `tests/battle/stat_item_test.gd::test_the_critical_items_raise_their_holder_s_stage`,
+`tests/battle/stat_item_test.gd::test_leek_works_for_sirfetch_d_and_not_another_species`
+
+### HLD-104 Lagging Tail and Full Incense make their holder's move last in its priority
+
+As the reference's: after the moves of its priority an effect lets go
+first (Quick Claw), the holder's move after those of Pokémon holding
+neither item, whatever its speed; two holders, by speed. Its priority
+still counts first.
+
+- **Given** a faster holder and a slower foe, **when** the turn is played,
+  **then** the foe first.
+- **Given** a holder using a move of higher priority, **when** the turn is
+  played, **then** it first; two holders, the faster first.
+
+Tests: `tests/battle/stat_item_test.gd::test_a_lagging_tail_or_full_incense_holder_moves_after_a_slower_foe`,
+`tests/battle/stat_item_test.gd::test_lagging_keeps_the_priority_and_two_holders_go_by_speed`
+
+### HLD-105 Against Stall, the item lags behind
+
+As the reference's: a Stall holder's move goes after one's holding
+neither Stall nor either item; against a holder of the item, the item's
+holder goes last instead. The item held but not working (Klutz) still
+keeps Stall from lagging behind it, and lags no more: by speed.
+
+- **Given** a slower Stall holder and a faster Lagging Tail holder,
+  **when** their moves are ordered, **then** the Stall holder first.
+- **Given** both on one Pokémon against a holder of the item, **when**
+  ordered, **then** by speed; the item's holder with Klutz, by speed.
+- **Given** a Stall holder and another holding something else, **when**
+  ordered, **then** the Stall holder last.
+
+Tests: `tests/battle/stat_item_test.gd::test_a_lagging_holder_moves_after_a_stall_holder_and_a_working_one_only`,
+`tests/battle/stat_item_test.gd::test_a_stall_holder_moves_after_a_holder_of_no_lagging_item`

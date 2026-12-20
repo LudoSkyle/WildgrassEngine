@@ -321,6 +321,10 @@ const _SKY_REACHING: Array[String] = [
 ## The story condition keeping the background an event chose
 ## (`WgBattlesService.background`) across a warp. Empty: a warp forgets it.
 @export var background_kept_condition := ""
+## A story flag sending a trainer's first Pokémon out without a ball, as a
+## follower would come (the reference's switch 45): read and cleared as a
+## trainer's battle starts. Empty: none.
+@export var no_ball_flag := ""
 ## The player's picture from behind on the battle screen (step 9), its
 ## frames one under the other, each as wide as high: a texture's path, or
 ## a picture's file. The

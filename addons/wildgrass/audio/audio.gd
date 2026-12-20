@@ -317,12 +317,11 @@ func stop_music() -> void:
 	play_music(&"")
 
 
-## Plays music `sound_name`, else the sound of `role`, over the music
-## playing (a trainer's eye music over the map's): `memorize()` keeps the
-## one under, until another music is asked. Neither: nothing changes.
-func play_over(role: StringName, sound_name := &"") -> void:
-	var volume := 1.0
-	var pitch := 1.0
+## Plays music `sound_name` at `volume` and `pitch`, else the sound of
+## `role`, over the music playing (a trainer's eye music over the map's):
+## `memorize()` keeps the one under, until another music is asked.
+## Neither: nothing changes.
+func play_over(role: StringName, sound_name := &"", volume := 1.0, pitch := 1.0) -> void:
 	if sound_name.is_empty():
 		var sound: Dictionary = config().sounds.get(str(role), {})
 		sound_name = StringName(str(sound.get("name", "")))

@@ -102,6 +102,29 @@ func test_seeing_the_player_as_studio_s_words_say() -> void:
 	assert_int(_world.events.commons.wanted).is_equal(2)
 
 
+func test_no_one_sees_the_player_while_switch_75_is_on() -> void:
+	var watcher := _world.event_at(Vector2i(5, 2), 1)
+	var able := WgPokemon.new()
+	able.hp = 10
+	_world.party.add(able)
+	_world.story.set_flag(&"switch_75")
+	for words: String in [
+		"player_spotted(4)",
+		"trainer_spotted(4)",
+		"player_spotted_directional({up = 4, down = 4})",
+		'detect_player(4, &"down")',
+		"detect_player_rect(0, 4)",
+		"detect_player_circle(16)",
+	]:
+		assert_bool(_world.holds(words, watcher)).override_failure_message(words).is_false()
+	_player.place_at(Vector2i(6, 4))
+	assert_bool(_world.holds("player_spotted_rect(4, 1)", watcher)).is_false()
+	assert_bool(_world.holds("trainer_spotted_rect(4, 1)", watcher)).is_false()
+	assert_int(_world.events.commons.wanted).is_equal(0)
+	_world.story.clear_flag(&"switch_75")
+	assert_bool(_world.holds("player_spotted_rect(4, 1)", watcher)).is_true()
+
+
 func test_a_trainer_does_not_see_a_player_with_no_pokemon_able_to_fight() -> void:
 	var watcher := _world.event_at(Vector2i(5, 2), 1)
 	var fainted := WgPokemon.new()
