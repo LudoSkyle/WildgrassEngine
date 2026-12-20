@@ -168,6 +168,7 @@ The pause menu, the battle, the bag, the party, the save slots, the controls, th
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
+- **In the summary**, while moves are picked or one is chosen for an item, hovering a move puts the cursor on it and a click confirms there; the wheel is up and down, the Pokémon before and after, and the right button goes back.
 - **In shops**, hovering a line puts the cursor on it and a click buys it. **In the shortcuts**, a click on a key's row uses its item, and the wheel uses nothing.
 - **In the options, the move reminder and learning a move**, hovering a row or a move puts the cursor there and a click confirms there: the frame's sample or the controls in the options, the move taught or chosen in the others. A value changes with left and right only. **The trainer card** closes at the right button.
 - **On the map**, a click on the player opens the menu, when the menu key would. A click elsewhere does nothing: it does not move the player.

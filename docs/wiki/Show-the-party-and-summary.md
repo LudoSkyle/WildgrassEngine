@@ -119,7 +119,7 @@ Wildgrass.party.add_choice(
 |---|---|
 | Memo | species name, its number in the Pokédex shown, level, types, original trainer and id, experience and to the next level, held item; where, when and at what level it was caught; an egg: how close it is to hatching |
 | Stats | nature, HP and the five stats (the one its nature raises ▲ in `raised_color`, the one it lowers ▼ in `lowered_color`), EVs and IVs, ability and its description |
-| Moves | the four moves, type, PP; the one under the cursor's category, power, accuracy and description. Confirm picks a move, confirm on another swaps them |
+| Moves | the four moves, type, PP; the one under the cursor's category, power, accuracy and description. Confirm picks a move, confirm on another swaps them; picking, the mouse moves the cursor on a move and a click confirms there |
 | Contest | each move's condition; the Pokémon's conditions and sheen; a move's appeal and jam while picking |
 | Ribbons | its ribbons, twelve a view; confirm picks one, confirm again makes it its title (see [Add a ribbon](Add-a-ribbon)) |
 

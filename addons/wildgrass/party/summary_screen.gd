@@ -32,6 +32,8 @@
 class_name WgSummaryScreen
 extends WgScreen
 
+const _SummaryPointer := preload("res://addons/wildgrass/party/summary_pointer.gd")
+
 ## Every page, in order; `pages` are those shown.
 const ALL_PAGES: Array[StringName] = [&"memo", &"stats", &"moves", &"contest", &"ribbons"]
 ## The contest conditions the contest page draws, in the reference's order.
@@ -218,6 +220,7 @@ func _on_open(args: Dictionary) -> void:
 	pages = shown_pages(_config(), battle)
 	if choosing_move:
 		pages.assign([&"moves"])
+	_SummaryPointer.wire(self)
 	_show_pokemon()
 	_cry()
 
@@ -282,6 +285,12 @@ func _on_input(event: InputEvent) -> bool:
 		_confirm()
 	else:
 		return false
+	return true
+
+
+## The wheel and the right button reach the summary as keys
+## (`summary_pointer.gd`).
+func _takes_pointer_keys() -> bool:
 	return true
 
 

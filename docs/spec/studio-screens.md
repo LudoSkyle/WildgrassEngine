@@ -647,6 +647,17 @@ Tests: `tests/studio/summary_look_test.gd::test_stats_write_values_evs_ivs_and_t
 Tests: `tests/studio/summary_look_test.gd::test_moves_stand_at_their_corners_the_cursor_s_selected_the_held_one_green`,
 `tests/studio/summary_look_test.gd::test_a_move_shows_its_type_name_and_pp_centred_by_its_ink`
 
+### SSC-201 Picking, a move takes the pointer at its selector's place, on Moves and Contest
+
+As the engine's (PTY-074); each move is as large as its selector's
+picture, shown under the cursor only.
+
+- **Given** moves picked, **when** the second move's place is clicked,
+  **then** it is held.
+
+Tests: `tests/studio/summary_look_test.gd::test_picking_a_move_takes_the_pointer_at_its_selector_s_place`,
+`tests/studio/summary_contest_look_test.gd::test_picking_on_contest_a_move_takes_the_pointer`
+
 ### SSC-041 The move under the cursor shows its type, category, power, accuracy and text
 
 - **Given** Cut, **when** it is under the cursor, **then** "50", "95",
