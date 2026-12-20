@@ -142,6 +142,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.micle_berry": "100019:1034",
 	"wg.battle.is_hurt": "100019:402",
 	"wg.battle.berry_weakened": "100019:219",
+	"wg.battle.air_balloon": "100019:408",
+	"wg.battle.air_balloon_popped": "100019:411",
 	"wg.battle.sandstorm.buffeted": "100019:396",
 	"wg.battle.stats_not_lowered": "100019:198",
 	"wg.battle.cannot_be_confused": "100019:357",

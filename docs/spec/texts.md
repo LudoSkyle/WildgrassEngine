@@ -1352,6 +1352,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.micle_berry` | {pokemon} boosted the accuracy of its next move using its {item}! (Micle Berry) | `100019:1034` |
 | `wg.battle.is_hurt` | {pokemon} is hurt! (Jaboca and Rowap Berry) | `100019:402` |
 | `wg.battle.berry_weakened` | The {item} weakened the damage to {pokemon}! (the berries weakening a blow) | `100019:219` |
+| `wg.battle.air_balloon` | {pokemon} floats in the air with its Air Balloon! | `100019:408` |
+| `wg.battle.air_balloon_popped` | {pokemon}'s Air Balloon popped! | `100019:411` |
 | `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
 | `wg.battle.stages_swapped` | {pokemon} switched stat changes with its target! | `100019:673` |
 | `wg.battle.power_swapped` | {pokemon} switched all changes to its Attack and Sp. Atk with its target! | `100019:676` |
