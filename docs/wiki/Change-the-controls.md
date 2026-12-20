@@ -1,4 +1,4 @@
-This page covers the controls: the input actions the engine reads, on the map and on its screens, binding them to keys, changing which action does what, and showing a key in a text.
+This page covers the controls: the input actions the engine reads, on the map and on its screens, binding them to keys, changing which action does what, the player's own keys in the controls screen, and showing a key in a text.
 
 > **Example:** a game runs with *Shift* and walks with *W A S D* as well as the arrows; the bag sorts its pocket with *R*, and a sign says "Hold Shift to run".
 
@@ -98,6 +98,37 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 ```
 
 (`res://config/party.json`: the party screen's *Move* keys.)
+
+## The controls screen
+
+The options' last entry, *Controls*, opens the `controls` screen (`WgControlsScreen`): the player changes the keys and the buttons. A row per action of the `controls` config, its name, four key cells and one pad cell; *Reset* last.
+
+- **Moving.** Up and down change row, round the list; left and right change cell, stopping at the ends.
+- **Changing a cell.** Confirm, then a key (a pad button or a trigger on the pad cell): it goes there, in the Input Map at once. The keys fill the cells from the first. *Escape* on a key cell asks whether to cancel or to take it; on the pad cell it cancels. With no joypad plugged in, the pad cell says so.
+- **A key other rows have** asks "This key is already assigned to '…'. Use it anyway?", naming them all: *Yes* takes it from each. A key that would leave a `needed` action with nothing is refused: "… needs at least one key."
+- **Kept.** As the screen closes, in `user://options.json` under `controls`: only the actions changed, their cells. One set for every save slot. Read again as the game starts, after the Input Map, the engine's joypad and Studio's keys.
+- **Reset** asks, then puts back every action as it was before the player's changes.
+- **Not shown, always kept:** a key with a modifier held (*Ctrl+S*), keys past the fourth, the left stick.
+
+`WgControlsConfig` (`res://config/controls.json` or `.tres`):
+
+| Field | Default | Meaning |
+|---|---|---|
+| `rows` | confirm `ui_accept`, cancel `ui_cancel`, up, down, left, right, run `run`, menu `menu`, X `ui_focus_next`, Y `ui_focus_prev`, L `button_l`, R `button_r`, L2 `button_l2`, R2 `button_r2` | the rows, in order: each `{"action", "name", "description"}`, the names text keys (`wg.controls.confirm`, `wg.controls.confirm_help`…); a row whose action the Input Map lacks is not shown |
+| `needed` | `ui_accept`, `ui_cancel`, `ui_up`, `ui_down`, `ui_left`, `ui_right` | the actions that always keep a key or a button |
+| `joypad` | true | the engine's joypad buttons (see [Joypad](#joypad)) |
+
+```json
+{ "rows": [
+	{ "action": "ui_accept", "name": "wg.controls.confirm", "description": "wg.controls.confirm_help" },
+	{ "action": "ui_cancel", "name": "wg.controls.cancel", "description": "wg.controls.cancel_help" },
+	{ "action": "talk", "name": "game.controls.talk", "description": "game.controls.talk_help" }
+] }
+```
+
+(`res://config/controls.json`: three rows, a game's own `talk` action among them.)
+
+`Wildgrass.controls` (`WgControlsService`) does the same in code: `rows()`, `keys_of(action)`, `pad_of(action)`, `set_cell(action, cell, event)`, `owners_of(event)`, `take(action, event)`, `reset()`, `keep()` then `Wildgrass.options.write()`. Its signal `changed(action)` follows each change. A look of yours extends the screen and draws through `_show_rows()`, `_show_cell(row, cell)`, `_show_cursor()` and `_show_waiting(on)`; it points `wildgrass/screens/controls` to its scene. With `reset_row` off it has no *Reset* row and calls `ask_reset()` from a key of its own; its `_refusal(event)` returns the words that refuse an input it cannot draw. Studio's look does both ([Draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## Typing
 

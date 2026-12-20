@@ -1,14 +1,17 @@
 ## `feint` (design 41, batch 11): Feint, as the reference's, and Hyperspace
 ## Hole: `basic`, through every protection (`goes_past_protection`); then,
 ## sure, each target loses its protection for the rest of the turn, Quick
-## Guard and Wide Guard too, "{pokemon} fell for the feint!" (19:526).
-## Feint's power is 50 on a target that protected itself this turn (a move
-## of `protect`'s that worked: Protect, Detect, Endure…), as the reference's.
+## Guard and Wide Guard too, and its Crafty Shield (design 41, batch 26),
+## "{pokemon} fell for the feint!" (19:526). Feint's power is 50 on a
+## target that protected itself this turn (a move of `protect`'s that
+## worked: Protect, Detect, Endure…, or Crafty Shield), as the reference's.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _Protect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 ## Feint's power on a target that protected itself this turn.
 const RAISED_POWER := 50
+## The procedures of the moves raising its power, used this turn.
+const PROTECTING: Array[StringName] = [&"protect", &"crafty_shield"]
 
 
 func _init() -> void:
@@ -27,17 +30,20 @@ func deal_effect(
 ) -> bool:
 	for target in targets:
 		var shield := target.effect(&"protect") as _Protect
-		if shield != null and shield.lift(true):
+		var crafty := target.effect(&"crafty_shield")
+		if crafty != null:
+			crafty.kill()
+		if (shield != null and shield.lift(true)) or crafty != null:
 			battle.say("wg.battle.fell_for_feint", {"pokemon": target.name()}, target)
 	return true
 
 
-## True if `target`'s last use that worked was a move of `protect`'s, this
-## turn.
+## True if `target`'s last use that worked was a move of `protect`'s or
+## Crafty Shield, this turn.
 static func protected_this_turn(battle: WgBattle, target: WgBattler) -> bool:
 	for index in range(target.history.size() - 1, -1, -1):
 		var used: Dictionary = target.history[index]
 		if not used["success"]:
 			continue
-		return int(used["turn"]) == battle.turn and (used["move"] as WgMove).effect == &"protect"
+		return int(used["turn"]) == battle.turn and (used["move"] as WgMove).effect in PROTECTING
 	return false
