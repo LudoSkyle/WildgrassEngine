@@ -582,6 +582,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
 | `wg.options.switch` | SWITCH | `100042:13` |
 | `wg.options.set` | SET | `100042:14` |
+| `wg.options.menu_style` | MENU STYLE | — |
+| `wg.options.menu_style_help` | Choose the look of the pause menu. | — |
 | `wg.options.battle_style_help` | You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints. | `100042:15` |
 
 **Saving**
@@ -1068,6 +1070,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.flower_veil` | {pokemon} surrounded itself with a veil of petals! (Flower Veil) | `100019:1180` |
 | `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
 | `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
+| `wg.battle.defense_not_lowered` | {pokemon}'s Defense was not lowered! (Big Pecks) | `100019:204` |
 | `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
 | `wg.battle.synchronized` | It is completely synchronized with {pokemon}! (Synchronize) | `100019:1159` |
 | `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |

@@ -10,6 +10,7 @@ const DEFAULT_SPEEDS: Array[float] = [0.5, 1.0, 2.0]
 	"message_speed",
 	"message_frame",
 	"battle_style",
+	"menu_style",
 	"music_volume",
 	"effects_volume",
 	"cries_volume",
@@ -23,6 +24,10 @@ const DEFAULT_SPEEDS: Array[float] = [0.5, 1.0, 2.0]
 @export var message_speeds: Array[float] = DEFAULT_SPEEDS.duplicate()
 ## The `message_speed` a player starts with, 1 for the first speed.
 @export var message_speed := 2
+## The pause menus a player picks from (`menu_style`), each
+## `{"name": its words, "scene": the menu's scene}`, the first the one a
+## player starts with; fewer than two: no option.
+@export var menu_styles: Array = []
 
 
 func _validate() -> PackedStringArray:
@@ -47,4 +52,11 @@ func _validate() -> PackedStringArray:
 			)
 		)
 		message_speed = kept
+	var styles: Array = []
+	for style: Variant in menu_styles:
+		if style is Dictionary and not str((style as Dictionary).get("scene", "")).is_empty():
+			styles.append(style)
+		else:
+			problems.append("a menu style needs a scene, got %s; skipped" % [style])
+	menu_styles = styles
 	return problems

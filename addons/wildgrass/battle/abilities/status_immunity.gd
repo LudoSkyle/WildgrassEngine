@@ -6,7 +6,10 @@
 ## is cured on entering and after each action: its banner, then its cure's
 ## words. With no launcher (Toxic Spikes), kept off too: the reference
 ## lets it through, then cures it as the holder enters. Water Bubble
-## (`water_bubble.gd`, step 6e''a) keeps burns off the same way.
+## (`water_bubble.gd`, step 6e''a) keeps burns off the same way. Limber
+## (paralysis: "{pokemon} cannot be paralyzed!", 19:285) and Magma Armor
+## (freeze: "{pokemon} cannot be frozen solid!", 19:300) are its rows (design 41,
+## batch 39).
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -17,6 +20,8 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"insomnia": [[&"sleep"], "wg.battle.stays_awake"],
 	&"vital_spirit": [[&"sleep"], "wg.battle.stays_awake"],
 	&"water_bubble": [[&"burn"], "wg.battle.cannot.burn"],
+	&"limber": [[&"paralysis"], "wg.battle.cannot.paralysis"],
+	&"magma_armor": [[&"freeze"], "wg.battle.cannot.freeze"],
 }
 
 

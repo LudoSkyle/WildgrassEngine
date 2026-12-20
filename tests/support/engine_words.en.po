@@ -144,6 +144,12 @@ msgstr "SET"
 msgid "wg.options.battle_style_help"
 msgstr "You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints."
 
+msgid "wg.options.menu_style"
+msgstr "MENU STYLE"
+
+msgid "wg.options.menu_style_help"
+msgstr "Choose the look of the pause menu."
+
 msgid "wg.save.question"
 msgstr "Would you like to save the game?"
 
@@ -3905,6 +3911,15 @@ msgstr "The wild {pokemon}'s Attack was not lowered!"
 
 msgid "wg.battle.attack_not_lowered.foe"
 msgstr "The opposing {pokemon}'s Attack was not lowered!"
+
+msgid "wg.battle.defense_not_lowered"
+msgstr "{pokemon}'s Defense was not lowered!"
+
+msgid "wg.battle.defense_not_lowered.wild"
+msgstr "The wild {pokemon}'s Defense was not lowered!"
+
+msgid "wg.battle.defense_not_lowered.foe"
+msgstr "The opposing {pokemon}'s Defense was not lowered!"
 
 msgid "wg.battle.poison_touch"
 msgstr "It poisoned {pokemon}!"

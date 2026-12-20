@@ -2004,3 +2004,253 @@ more (BTL-017).
 
 Tests: `tests/battle/terrain_surges_test.gd::test_quick_feet_raises_its_speed_by_half_with_any_major_status`,
 `tests/battle/turn_test.gd::test_paralysis_slows_down_but_with_quick_feet`
+
+## Rows on built effects: White Smoke, Full Metal Body, Big Pecks, Competitive, Tangling Hair, Cute Charm, Magnet Pull, Motor Drive, Lightning Rod
+
+### ABL-144 White Smoke keeps its stats from being lowered by another, as Clear Body
+
+Clear Body's row (RCT-023): its banner and "… stats were not lowered!";
+not its own drops, nor a mold breaker's, as the reference's.
+
+- **Given** White Smoke, **when** a foe lowers its Attack, **then** its
+  banner and "The wild …'s stats were not lowered!", its Attack kept.
+- **Given** a mold breaker foe, **then** its Attack falls.
+
+Tests: `tests/battle/row_abilities_test.gd::test_white_smoke_keeps_its_stats_from_another_as_clear_body`
+
+### ABL-145 Full Metal Body keeps its stats from being lowered by another, a mold breaker too
+
+Clear Body's row, but a mold breaker doesn't go past it, as the
+reference's; not its own drops.
+
+- **Given** Full Metal Body, **when** a Mold Breaker foe lowers its
+  Defense, **then** its banner and "The wild …'s stats were not lowered!",
+  its Defense kept.
+
+Tests: `tests/battle/row_abilities_test.gd::test_full_metal_body_keeps_its_stats_from_a_mold_breaker_too`
+
+### ABL-146 Big Pecks keeps its Defense from another's drops
+
+Keen Eye's row (RCT-024), on the Defense: its banner and "…'s Defense was
+not lowered!" (19:204); not with no launcher, its own, nor a mold
+breaker's.
+
+- **Given** Big Pecks, **when** a foe lowers its Defense, **then** its
+  banner and "The wild …'s Defense was not lowered!", its Defense kept;
+  its Attack still falls.
+
+Tests: `tests/battle/row_abilities_test.gd::test_big_pecks_keeps_its_defense_from_another_s_drops`
+
+Why: Better than the reference: it says Hyper Cutter's 19:201, "…'s
+Attack was not lowered!", a slip; Defense's line is 19:204.
+
+### ABL-147 Competitive raises the Special Attack by two each time a foe lowers a stage
+
+Defiant's row (RCT-027), on the Special Attack; not its own drop.
+
+- **Given** Competitive, **when** a foe lowers its Defense, **then** the
+  fall, its banner and "The wild …'s Sp. Atk rose sharply!".
+
+Tests: `tests/battle/row_abilities_test.gd::test_competitive_raises_the_special_attack_by_two_when_a_foe_lowers_a_stage`
+
+### ABL-148 Tangling Hair slows a contact move's user, as Gooey
+
+Gooey's row (RCT-047): a contact move's user, standing, −1 Speed. Neither
+says a word when that Speed couldn't fall (`stage_changes()`: at −6, its
+Clear Body, Mist), as the reference's.
+
+- **Given** Tangling Hair, **when** Scratch hits it, **then** its banner
+  and "…'s Speed fell!"; Tackle, nothing.
+- **Given** Gooey or Tangling Hair, **when** Scratch of a Clear Body
+  holder hits it, **then** nothing is said.
+
+Tests: `tests/battle/row_abilities_test.gd::test_tangling_hair_slows_a_contact_move_s_user_as_gooey`,
+`tests/battle/row_abilities_test.gd::test_gooey_says_nothing_when_its_user_s_speed_can_t_fall`
+
+### ABL-149 Cute Charm makes a contact move's user fall in love three times in ten
+
+Poison Point's row (RCT-043), as the reference's: drawn once the user
+stands, then, of the other gender and not in love, it falls in love with
+the holder, past Oblivious and Aroma Veil: its banner, then "… fell in
+love!". A user holding a Destiny Knot makes the holder fall in love with
+it too, the item's banner then the same words, unless it is in love
+already.
+
+- **Given** a female Cute Charm holder, **when** a male Oblivious
+  Pokémon's Scratch hits it and the draw is 29 in 100, **then** its banner
+  and "… fell in love!"; at 30, nothing.
+- **Given** two of the same gender, **then** the draw is made, nothing
+  said; a move without contact, nothing drawn.
+- **Given** a user holding a Destiny Knot, **then** the holder falls in
+  love with it too.
+
+Tests: `tests/battle/row_abilities_test.gd::test_cute_charm_makes_a_contact_move_s_user_fall_in_love_three_times_in_ten`,
+`tests/battle/row_abilities_test.gd::test_cute_charm_draws_before_it_tests_the_genders`,
+`tests/battle/row_abilities_test.gd::test_cute_charm_s_love_goes_back_through_a_destiny_knot`,
+`tests/battle/row_abilities_test.gd::test_a_destiny_knot_sends_nothing_back_to_a_holder_in_love_already`
+
+### ABL-150 Magnet Pull keeps a Steel foe from switching out or running away
+
+Shadow Tag's row (ABL-132), running too: a Steel foe, a Magnet
+Pull holder too, but a Ghost, as the reference's. Its banner, then
+"{pokemon}'s Magnet Pull prevents switching!" naming the holder, or
+"… can't escape!".
+
+- **Given** a wild foe with Magnet Pull, **when** the player's Steel
+  Pokémon switches out, **then** its banner and "The wild …'s Magnet Pull
+  prevents switching!"; running, "… can't escape!".
+- **Given** a Normal Pokémon, **then** it runs away.
+
+Tests: `tests/battle/row_abilities_test.gd::test_magnet_pull_keeps_a_steel_foe_from_switching_out_or_running_away`,
+`tests/battle/row_abilities_test.gd::test_magnet_pull_holds_a_steel_holder_too_but_lets_another_go`
+
+### ABL-151 Motor Drive takes Electric moves, Thunder Wave too, for a stage of Speed
+
+Sap Sipper's row (RCT-005): an Electric move from another doesn't reach
+its holder, its banner then "…'s Speed rose!"; not a mold breaker's. It
+draws nothing aimed at another.
+
+- **Given** Motor Drive, **when** Thunder Wave then Thunder Shock are
+  aimed at it, **then** no paralysis, no damage, and Speed +2.
+
+Tests: `tests/battle/row_abilities_test.gd::test_motor_drive_takes_electric_moves_thunder_wave_too_for_speed`,
+`tests/battle/row_abilities_test.gd::test_sap_sipper_and_motor_drive_draw_nothing_aimed_at_another`
+
+Why: Better than the reference: it keeps off only damaging moves, while
+its Volt Absorb takes status ones; Poképédia has Motor Drive take
+damage and effects alike.
+
+### ABL-152 Lightning Rod takes Electric moves for a stage of Sp. Atk, and draws those aimed at one Pokémon
+
+Sap Sipper's row, reaching allies as the reference's (Storm Drain with
+Water moves): asked on the user's side and the target's, it takes an
+Electric move aimed at its holder, status ones too, or one aimed at one
+Pokémon (`adjacent_pokemon`, `adjacent_foe`, `random_foe`,
+`any_other_pokemon`) at another, its ally's move at a foe too; its banner
+then "…'s Sp. Atk rose!". Not a mold breaker's, not its own, nor while
+one on the field draws moves to itself (Follow Me).
+
+- **Given** Lightning Rod, **when** Thunder Wave is aimed at it, **then**
+  no paralysis and Sp. Atk +1.
+- **Given** a double, **when** a foe's Thunder Shock is aimed at the
+  holder's ally, **then** neither is hurt and the holder's Sp. Atk +1;
+  **when** its own ally's Thunder Shock is aimed at a foe, **then** the
+  foe isn't hurt.
+- **Given** a spread Electric move, **then** it takes its own share only;
+  **given** Follow Me on the field, **then** nothing.
+
+Tests: `tests/battle/row_abilities_test.gd::test_lightning_rod_takes_electric_moves_aimed_at_it_thunder_wave_too`,
+`tests/battle/row_abilities_test.gd::test_lightning_rod_draws_a_single_target_move_aimed_at_its_ally`,
+`tests/battle/row_abilities_test.gd::test_lightning_rod_takes_its_own_ally_s_move_aimed_at_a_foe`,
+`tests/battle/row_abilities_test.gd::test_lightning_rod_draws_no_spread_move_nor_any_under_follow_me`
+
+Why: Better than the reference: it keeps off only damaging moves, so
+Thunder Wave paralyses its holder, while its Sap Sipper takes status
+moves; Poképédia has it take Thunder Wave.
+## Statuses and faints: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
+
+### ABL-153 Limber keeps paralysis off, Magma Armor freezing, as Immunity
+
+Immunity's rows: its banner and "… cannot be paralyzed!" (19:285) or
+"… cannot be frozen solid!" (19:300); one it has anyway is cured after
+each action and on entering, its banner then the cure's words.
+
+- **Given** Limber, **when** a foe paralyses it, **then** its banner and
+  "The wild … cannot be paralyzed!"; **given** a paralysis, **when** an
+  action ends, **then** its banner and the cure's words.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_limber_and_magma_armor_keep_their_status_off_and_cure_it`
+
+### ABL-154 Poison Heal gives back an eighth of its HP instead of the poison's damage
+
+Poisoned, badly too, at the end of a turn: its banner and "…'s HP was
+restored.", an eighth of its max HP (the config's `poison_fraction`);
+nothing, unsaid, at full HP or under Heal Block. Magic Guard comes first;
+a bad poison's count still grows.
+
+- **Given** a poisoned Poison Heal holder below its max HP, **when** the
+  turn ends, **then** its banner and an eighth of its HP back.
+- **Given** it at full HP, or under Heal Block, **then** nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_poison_heal_gives_back_an_eighth_instead_of_the_poison_s_damage`,
+`tests/battle/status_faint_abilities_test.gd::test_poison_heal_gives_back_an_eighth_badly_poisoned_its_count_growing`
+
+### ABL-155 Natural Cure cures its holder leaving the field
+
+Its status is cured as it leaves the field for another, unsaid.
+
+- **Given** a poisoned Natural Cure holder, **when** it switches out,
+  **then** it is cured, nothing said.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_its_holder_leaving_the_field_unsaid`,
+`tests/battle/status_faint_abilities_test.gd::test_natural_cure_cures_on_a_switch_out`
+
+### ABL-156 Healer cures an ally next to it three times in ten at the end of a turn
+
+Its holder standing, each ally next to it with a status: drawn (only
+then), 3 times in 10 its banner then the cure's words.
+
+- **Given** a double with a Healer holder and a burned ally, **when** the
+  turn ends and the draw is 0.70 or more, **then** its banner and "…'s
+  burn was healed."; under 0.70, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_healer_cures_an_ally_s_status_three_times_in_ten`
+
+### ABL-157 Bad Dreams hurts each sleeping foe an eighth of its HP at the end of a turn
+
+Its holder standing: each foe asleep or with Comatose loses an eighth of
+its max HP (at least 1), unsaid, after its banner shown once. Magic Guard
+doesn't keep it off, as the reference's.
+
+- **Given** a double with a sleeping foe and a Comatose one, **when** the
+  turn ends, **then** one banner and each loses an eighth; its sleeping
+  ally, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_bad_dreams_hurts_each_sleeping_foe_an_eighth_its_banner_once`
+
+### ABL-158 Aftermath hurts a contact move's user a quarter of its HP as its holder faints
+
+The user standing loses a quarter of its max HP (at least 1), unsaid,
+after the holder's banner; not while one on the field has Damp. Magic
+Guard doesn't keep it off, as the reference's.
+
+- **Given** Aftermath, **when** Scratch faints it, **then** its banner and
+  the user loses a quarter of its HP; Tackle, nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_aftermath_hurts_a_contact_move_s_user_a_quarter_as_its_holder_faints`
+
+### ABL-159 Innards Out hurts the user by the HP its holder had before the blow that fainted it
+
+The HP it had after the last move's blow it stood, else as it first came
+in, as the reference's; unsaid, after the holder's banner.
+
+- **Given** Innards Out at 30 HP after a blow, **when** a blow faints it,
+  **then** its banner and the user loses 30 HP.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_innards_out_hurts_the_user_by_the_hp_its_holder_had_after_its_last_blow`,
+`tests/battle/status_faint_abilities_test.gd::test_innards_out_keeps_the_hp_its_holder_came_in_with_before_any_blow`
+
+### ABL-160 Beast Boost raises its highest stat as its move faints another
+
+Its holder standing and the battle going on: its highest stat without
+stages (Attack, Defense, Sp. Atk, Sp. Def, Speed first on a tie) rises by
+one, its banner first; nothing, unsaid, when it couldn't rise.
+
+- **Given** Beast Boost with Sp. Def and Speed highest, **when** its
+  Tackle faints a foe with another left, **then** its banner and "…'s Sp.
+  Def rose!".
+- **Given** the last foe fainted, **then** nothing.
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_beast_boost_raises_its_highest_stat_as_its_move_faints_another`,
+`tests/battle/status_faint_abilities_test.gd::test_beast_boost_takes_the_attack_on_a_tie_and_nothing_once_the_battle_is_won`
+
+### ABL-161 Soul-Heart raises its Sp. Atk as another of its side faints
+
+Another of its holder's side fainted by a blow, not its own, the battle
+going on: its banner and "…'s Sp. Atk rose!"; nothing, unsaid, when it
+couldn't rise. A foe's faint, nothing, as the reference's.
+
+- **Given** a double with a Soul-Heart holder, **when** a foe's Tackle
+  faints its ally, **then** its banner and "…'s Sp. Atk rose!".
+
+Tests: `tests/battle/status_faint_abilities_test.gd::test_soul_heart_raises_its_sp_atk_as_another_of_its_side_faints`
