@@ -327,6 +327,10 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_moves.maps = maps
 	field_moves.screens = screens
 	field_moves.moves = moves
+	field_moves.story = story
+	field_moves.events = events
+	field_moves.config = config
+	field_moves.ride = ride
 	party.field_moves = field_moves
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)

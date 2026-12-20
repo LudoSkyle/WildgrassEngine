@@ -1547,6 +1547,16 @@ cells.
 
 Tests: `tests/studio/world_map_look_test.gd::test_the_zones_each_their_cut_pulse_red`
 
+### SSC-187 In Fly's mode, the zones one may fly to pulse purple
+
+As the reference's: purple at `(300 + 2c) / 600`, `c` as SSC-131's.
+
+- **Given** the route visited with a fly point, **when** the fly map
+  opens, **then** its cells pulse purple, 302 / 600 on frame 1, 500 / 600
+  on frame 100.
+
+Tests: `tests/studio/world_map_look_test.gd::test_in_fly_the_zones_one_may_fly_to_pulse_purple`
+
 ### SSC-132 The player's marker is its look's; a script's stand by their origins
 
 The player's `worldmap/player_icons/<appearance set>_<m or f>`, else

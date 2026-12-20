@@ -70,23 +70,26 @@ func _open_boxes(args: Dictionary) -> void:
 
 ## Opens the world map in mode `view` (`world_map`, `carte_du_monde`) and
 ## waits until it closes, then two frames, as the reference. Mode `fly`, or
-## a text of three letters, is Fly's, not built: reported, the map opened
-## in view. `id`, a world map's number in Studio, opens that one; -1 the
-## player's. Without screens, reported.
+## a text of three letters, is Fly's (feature 42): a zone chosen, the
+## player flies there (`WgFieldMoves.fly_to()`, common event 15). `id`, a
+## world map's number in Studio, opens that one; -1 the player's. Without
+## screens, reported.
 func world_map(mode: Variant = &"view", id := -1) -> void:
 	var events := _events()
 	var screens := events.walkers.screens if events.walkers != null else null
 	if screens == null:
 		_unsupported("the world map (no screens)")
 		return
-	if str(mode).to_utf8_buffer().size() == 3 if mode is String else mode == &"fly":
-		_unsupported("the world map's fly mode")
-	var args := {"mode": &"view"}
+	var flying: bool = str(mode).to_utf8_buffer().size() == 3 if mode is String else mode == &"fly"
+	var args := {"mode": &"fly" if flying else &"view"}
 	if id >= 0 and env != null:
 		args["world_map"] = env.id_of(id)
-	var screen := screens.open(&"world_map", args)
+	var screen := screens.open(&"world_map", args) as WgWorldMapScreen
 	if screen != null and not screen.is_closed():
 		await screen.closed
+	var zone := screen.flown_to if screen != null else null
+	if zone != null and party != null and party.field_moves != null:
+		await party.field_moves.fly_to(zone)
 	wait_after(2.0 / 60.0)
 
 
