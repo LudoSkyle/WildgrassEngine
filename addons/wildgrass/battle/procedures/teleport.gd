@@ -3,7 +3,7 @@
 ## side's: "{pokemon} fled from battle!", the battle over. In a trainer's
 ## its user leaves as U-turn's (the player chooses who comes, a trainer's
 ## draws one; with no one to come, it stays). Nothing happens, unsaid,
-## when the battle can't be fled or its user is held (Wrap, Mean Look,
+## when a wild battle can't be fled or its user is held (Wrap, Mean Look,
 ## as a switch is: `held()` of `battle_choosing.gd`), but not by its own
 ## roots (Ingrain); a Smoke Ball lets it go all the same.
 extends WgMoveProcedure
@@ -19,9 +19,10 @@ const INGRAIN := &"ingrain"
 func effect_working(
 	battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
 ) -> bool:
-	if not battle.setup.can_flee:
-		return false
 	var running := battle.setup.kind != &"trainer"
+	# A trainer's battle is never fled: Teleport switches its user there.
+	if running and not battle.setup.can_flee:
+		return false
 	for target in targets:
 		if target.active_item(battle) == SMOKE_BALL:
 			return true

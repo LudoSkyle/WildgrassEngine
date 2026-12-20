@@ -69,6 +69,8 @@ func _party(known: Array, count: int) -> Array:
 ## the player's first faster unless `own_first` is false.
 func _battle(own: Array, foe: Array, kind := &"wild", own_first := true) -> WgBattle:
 	var battle := _world.battle(own, foe, 1, kind)
+	# A trainer's battle is never fled, as in play.
+	battle.setup.can_flee = kind != &"trainer"
 	battle.config.critical_rates.assign([0])
 	battle.config.random_min = 100
 	battle.start()
