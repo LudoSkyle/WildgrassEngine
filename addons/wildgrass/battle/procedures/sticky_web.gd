@@ -13,6 +13,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if _BattleStatuses.side_effect(battle, side, &"sticky_web") != null:
 		battle.say("wg.battle.failed")
 		return false
+	animate(battle, user, move, targets)
 	_BattleStatuses.add_side_effect(battle, side, _StickyWeb.new(side))
 	battle.say("wg.battle.sticky_web" + ("" if side == 0 else ".foe"))
 	return true

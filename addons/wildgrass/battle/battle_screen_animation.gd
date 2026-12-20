@@ -1,0 +1,145 @@
+## The battle screen's move animations (feature 47): an `animation` event
+## played with the files the `battle_animations` config names for its move,
+## found in the `graphics` folder's `animations/`: a sheet alone (`.png`),
+## a `WgBattleAnimation` (`.tres`), or a `WgBattleAnimationScene`
+## (`.tscn`). Loaded as the turn's events come, kept for the battle.
+extends RefCounted
+
+const _Player := preload("res://addons/wildgrass/battle/battle_animation_player.gd")
+const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
+## Where the animations are, in the `graphics` folder.
+const FOLDER := "animations/"
+
+## What plays them on the screen.
+var player: _Player
+
+var _screen: WeakRef
+var _table: WgBattleAnimationsConfig
+var _paths: WgPathsService
+## Each file read, by the side it plays on and its name in the table
+## (`_key()`): a `WgBattleAnimation`, a `PackedScene`, or null when it
+## can't be.
+var _loaded: Dictionary[String, Resource] = {}
+## The paths asked of the loader, not yet taken.
+var _asked: Dictionary[String, bool] = {}
+
+
+func _init(screen: WgBattleScreen, table: WgBattleAnimationsConfig, paths: WgPathsService) -> void:
+	_screen = weakref(screen)
+	_table = table
+	_paths = paths
+	player = _Player.new(screen)
+
+
+## Asks the loader for the files `events`' animations play, read meanwhile.
+func prepare(events: Array[WgBattleEvent]) -> void:
+	for event in events:
+		if event.kind != &"animation":
+			continue
+		for part in _parts(event):
+			var file := _file(event, part)
+			var path := _path(file)
+			if file.is_empty() or _loaded.has(_key(file, part)) or _asked.has(path):
+				continue
+			if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path) == OK:
+				_asked[path] = true
+
+
+## Plays `event`: the bars gone, the row's sound, the user's part on its
+## user then the target's on each target together (a charging turn: its
+## `charge` on its user), the bars of those it played on back. Nothing,
+## and no wait, when the table has nothing of it.
+func play(event: WgBattleEvent) -> void:
+	var screen := _screen.get_ref() as WgBattleScreen
+	if screen == null or _table == null or event.battler == null:
+		return
+	var targets: Array[WgBattler] = []
+	targets.assign(event.values.get("targets", []))
+	var plays: Array[Array] = []
+	for part in _parts(event):
+		var played := _resource(_file(event, part), part)
+		if played != null:
+			plays.append([played, part != "target"])
+	if plays.is_empty():
+		return
+	_ScreenBars.moved(screen)
+	var sound := _table.file_of(event.what, "sound")
+	if not sound.is_empty() and screen.audio != null:
+		screen.audio.effect(StringName(sound))
+	for each in plays:
+		if screen.is_freed():
+			return
+		if each[0] is PackedScene:
+			await player.play_scene(each[0], event.battler, targets, each[1])
+		else:
+			await player.play(each[0], event.battler, targets, each[1])
+	if screen.is_freed():
+		return
+	_ScreenBars.show(screen, event.battler)
+	for target in targets:
+		_ScreenBars.show(screen, target)
+
+
+## The files read, and the loads asked, let go: the screen closing.
+func close() -> void:
+	for path in _asked:
+		if (
+			ResourceLoader.load_threaded_get_status(path)
+			!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+		):
+			ResourceLoader.load_threaded_get(path)
+	_asked.clear()
+	_loaded.clear()
+
+
+## The parts `event` plays: its `charge`, else the user's then the
+## target's.
+static func _parts(event: WgBattleEvent) -> Array[String]:
+	if str(event.values.get("part", "")) == "charge":
+		return ["charge"]
+	return ["user", "target"]
+
+
+func _file(event: WgBattleEvent, part: String) -> String:
+	return _table.file_of(event.what, part) if _table != null else ""
+
+
+func _path(file: String) -> String:
+	return _paths.resolve(&"graphics", FOLDER + file) if _paths != null else ""
+
+
+## What `file` plays as `part` (the user's and the charge on the user,
+## the target's on each target); read once, null when missing.
+func _resource(file: String, part: String) -> Resource:
+	if file.is_empty():
+		return null
+	var key := _key(file, part)
+	if _loaded.has(key):
+		return _loaded[key]
+	var path := _path(file)
+	var read: Resource
+	if _asked.has(path):
+		_asked.erase(path)
+		read = ResourceLoader.load_threaded_get(path)
+	elif ResourceLoader.exists(path):
+		read = load(path)
+	elif _paths != null and file.get_extension().to_lower() == "png":
+		read = _paths.texture(path)
+	var made: Resource = null
+	if read is Texture2D:
+		var focus := (
+			WgBattleAnimation.Focus.TARGET if part == "target" else WgBattleAnimation.Focus.USER
+		)
+		made = WgBattleAnimation.from_sheet(read as Texture2D, focus)
+	elif read is WgBattleAnimation or read is PackedScene:
+		made = read
+	if made == null and _paths != null:
+		_paths.report_missing(path, "battle_animations")
+	_loaded[key] = made
+	return made
+
+
+## A file's key: a sheet is centred on the user or on its targets by its
+## part.
+static func _key(file: String, part: String) -> String:
+	return ("target:" if part == "target" else "user:") + file

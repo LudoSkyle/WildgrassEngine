@@ -30,6 +30,9 @@ func deal_damage(
 	var count := 0
 	while count < planned and user.is_alive() and _all_alive(targets):
 		count += 1
+		if count > 1:
+			# Its animation again for each blow after the first, as the reference's.
+			animate(battle, user, move, targets)
 		for target in targets:
 			var critical := is_critical(battle, user, target, move)
 			var dealt := damage_of(battle, user, target, move, critical)

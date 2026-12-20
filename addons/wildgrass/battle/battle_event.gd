@@ -25,7 +25,9 @@ extends RefCounted
 ## player's escape). `swap` (two of a side changed places, `what` `shift`
 ## or `ally_switch`, `values`' `other` the one at its place before).
 ## `reach` (`what` `out`: it went out of reach, Fly, Dig, Sky Drop…, and
-## is hidden; `back`: it is shown again).
+## is hidden; `back`: it is shown again). `animation` (feature 47: its
+## user's move `what` plays its animation, `values` its `targets` and its
+## `part`, `charge` on a two-turn move's first turn).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

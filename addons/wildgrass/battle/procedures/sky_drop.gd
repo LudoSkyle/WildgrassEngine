@@ -27,6 +27,8 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		battle.say("wg.battle.failed")
 		return false
 	var target: WgBattler = lifted[0]
+	# Its first turn's animation, the table's `charge`, as a two-turn move's.
+	animate(battle, user, move, [target], &"charge")
 	var reaching: Array = battle.config.out_of_reach_moves.get(String(move.id), [])
 	user.add_effect(_ForcedMove.new(move, target, 2))
 	user.add_effect(_OutOfReach.new(reaching, battle.config.reaching_procedures))
