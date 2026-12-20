@@ -168,7 +168,7 @@ entering do not act (*Questions* Q3).
   back; the other reading (only the first time in the battle) is possible,
   Bulbapedia alone says it. First Impression and Mat Block follow by the
   engine's deduction, no wiki says it.
-- **Pursuit** [B] (*Priority*): a Pokémon rotating in and using Pursuit on
+- **Pursuit** ([B] only, *Priority*): a Pokémon rotating in and using Pursuit on
   a foe that switches out rotates first, then strikes, before that switch.
   So a Pursuit that goes first (`pursuing`) puts its own side's rotation
   before it; a Pursuit at a Pokémon that only rotates out is a plain move
@@ -215,7 +215,7 @@ proves with its test):
 - **POKÉMON** switches the front with one of the bench, as in a single
   battle, and takes the turn. The party screen refuses the two at the back:
   "{pokemon} is already in battle!", as a triple's.
-- **Fainting at the front** (Q4): at the end of the turn, the side's
+- **Fainting at the front** (Q4, still open; the recommendation): at the end of the turn, the side's
   fainted front is replaced. The player is shown the party screen, where
   the two at the back and the bench may be chosen: one at the back rotates
   in, its words said, the fallen one's place then at the back and empty;
@@ -242,17 +242,18 @@ foe (`WgBattleScript.choice_of()`).
 ### The screen
 
 Neither the reference nor Studio draws a rotation battle: every place below
-is the engine's, each recommended in Q5. It reuses the triple's, already
+is the engine's, chosen by the owner (Q5). It reuses the triple's, already
 placed as the reference's and already drawn in both looks:
 
 - **Places**: each side's three stand at the triple's three places
   (`triple_anchors`), the front in the middle, its left and right at the
   ends, each side as its trainer sees it (the foe's left on the screen's
-  right). Those at the back are drawn darker (`rotation_back_tint`, a
-  setting, grey 60 %).
+  right). Those at the back are drawn darker by one setting,
+  `rotation_back_tint` (grey 60 %), which tints their pictures and their
+  bars alike: the owner will judge it in play and change one value.
 - **Bars**: the triple's three bars a side (`triple_bars`, the engine's
   compact bars, Studio's `_3v3` pictures), each at its Pokémon's place; the
-  front's as ever, those at the back darker as their Pokémon.
+  front's as ever, those at the back by the same `rotation_back_tint`.
 - **A rotation**, after its words: the three pictures slide to their new
   places along the ring, 0.3 s, their bars with them; no ball, no cry.
 - **Choosing**: the moves box shows, above the four moves, the names of the
@@ -269,6 +270,11 @@ placed as the reference's and already drawn in both looks:
   either.
 - Mega Evolution, the description key (X) and the bars key (Y) work as in
   a single battle; the Mega key asks for the Pokémon whose moves are shown.
+- **How a rotation is chosen is one helper** (Q2), the only code that knows
+  it: `battle_screen_rotation_choice.gd`, which the moves box and the menu
+  ask. Today it puts the names above the moves (A). The owner may try the
+  rotation on the menu before FIGHT (C): that changes this one file, with
+  the logic (`WgBattleChoice.rotate`) and everything else as they are.
 
 The battle screen is at 968 lines: the rotation's drawing goes in a helper
 of its own (`battle_screen_rotation.gd`), as the Shift's swap
@@ -291,7 +297,7 @@ the battle, the replacement's and the refusal's are existing keys.
 ## Questions
 
 Gestures the player sees that no source settles. Each has a
-recommendation.
+recommendation. Chosen by the owner, 20/12: the answer after each.
 
 - **Q1. Which word goes with which turn?** From `[F, L, R]`, bringing the
   right one forward turns the platform so the front goes left. The French
@@ -300,31 +306,49 @@ recommendation.
   goes. *Recommended: the word names where the front goes: the right one
   brought forward is "rotated to the left", the left one "to the right".*
   The other reading: the word names the side the new front came from.
+  Chosen by the owner, 20/12: the recommendation.
 - **Q2. How does the player rotate?** The main games choose it on the
   moves (Bulbapedia's Struggle note), with a touch screen. *Recommended:
   the three names above the moves; left and right past the moves' edge go
   to the next one; a click on a name; a move chosen is that one's move
   with a rotation (The screen).* Other ways: two keys of their own (the
-  PC's L and R), or a rotation chosen on the menu before FIGHT.
+  PC's L and R) (B), or a rotation chosen on the menu before FIGHT (C).
+  Chosen by the owner, 20/12: A, the names above the moves; C may be tried
+  in play, so the way of choosing stays in one helper that alone changes
+  (The screen).
 - **Q3. Abilities on entering (Intimidate, Drizzle, Trace…) for those at
   the back.** The wikis only speak of the sixth generation's primal
   weathers and Primal Reversion, which act only for one sent out at the
   front, never on a rotation. *Recommended: the same for every ability on
   entering: only the front's, at the battle's start or when sent out; none
   at the back, none on a rotation.* The other way: each of the three's on
-  coming to the front for the first time.
-- **Q4. The front fainted.** *Recommended: at the turn's end, the party
-  screen offers the two at the back and the bench; one at the back rotates
-  in, one of the bench is sent out.* Other ways: the bench first, the back
-  only once the bench is empty; or the back only, the bench never again
-  (the ring's empty place stays empty).
+  coming to the front for the first time. Chosen by the owner, 20/12: the
+  recommendation.
+- **Q4. The front fainted.** Still open. The owner asked whether the main
+  games really let the player choose among those already out. No source
+  says: Bulbapedia's *Rotation Battle*, *Pokémon battle*, *Party*,
+  *Fainting*, *Help System*, the in-game explanations of the format
+  (*Charles*, *Morgan/Quotes*) and its talk page, the fandom wiki's and
+  Poképédia's pages say nothing of what comes after the front faints
+  (read 2026-12-20; the searches "Rotation Battle" with faint, replace,
+  rotated found nothing more). *Recommended, until a source or the owner's
+  play says otherwise: at the turn's end, the party screen offers the two
+  at the back and the bench; one at the back rotates in, one of the bench
+  is sent out.* Other ways: the bench first, the back only once the bench
+  is empty; or the back only, the bench never again (the ring's empty
+  place stays empty). The logic's pull request keeps the choice in one
+  function (`replacements()` of `battle_rotation.gd`), so another answer
+  changes it alone.
 - **Q5. The screen.** *Recommended: the triple's places and bars, the front
   in the middle, the back darker, a 0.3 s slide (The screen).* Other ways:
   the front at a single battle's place with the two at the back smaller
-  behind it; bars for the front only, as a single battle.
+  behind it; bars for the front only, as a single battle. Chosen by the
+  owner, 20/12: the triple's places; the bars of those at the back darker
+  too, by the same single setting, to be judged in play.
 - **Q6. The foe's AI.** *Recommended: the levels that may switch may
   rotate, to a better move only; the others never rotate.* Other ways:
   every level rotates; or no AI rotates but to replace a fainted front.
+  Chosen by the owner, 20/12: the recommendation.
 
 ## How it reads and keeps its resources
 
@@ -375,7 +399,7 @@ whole suite, gdlint and gdformat.
 ## Pull requests
 
 Each brings its spec (`docs/spec/battles.md`, a new *Rotation battles*
-part from BTL-147; `trainers.md`, `event-scripts.md` and
+part, its ids in the range the coordinator gives; `trainers.md`, `event-scripts.md` and
 `studio-screens.md` where they change), its tests, a mutation run and its
 wiki pages; where texts change, a sample branch with the words.
 
@@ -398,16 +422,29 @@ wiki pages; where texts change, a sample branch with the words.
 6. **The screen, Studio's look**: the same with the triple's pictures.
    Wiki: *Studio: Draw screens as Studio*.
 
+7. **The sample's trainer**: a sample branch (no pull request), its
+   trainer, its script and its `play.gd` scenario, announced as ever.
+
+Before the logic: `battle.gd` (995 lines of 1000) and `battles.gd`
+(1000) are cut first, each in its own pull request, as the battle review's
+lots 8 and 10 plan (`battle_end.gd`; the background and the weather out of
+`battles.gd`); the screen's PRs come after `battle_screen.gd` (968) is cut
+(lot 11). The logic also meets lot 3 (`battle_order.gd`), lot 6
+(`battle_targets.gd`), lot 8 (`battle_setup.gd`) and the Shift's order:
+the coordinator sequences them, and gives the BTL ids a range, which lots
+8, 9 and 11 also take.
+
 The screen's PRs touch the battle screen only through the rotation's
-helper and the moves box; anything further is said to the coordinator
+helpers and the moves box; anything further is said to the coordinator
 first.
 
 ## The sample
 
 Studio's sample project has no rotation battle and a Studio trainer cannot
-ask for one, so the sample plays none: its branch brings the two keys'
-words only. The format is proved by the engine's tests; whether the sample
-should get a trainer of its own to show it is the coordinator's call.
+ask for one. Chosen 20/12: the sample gets a trainer of its own who fights
+in rotation, started by a script with `start_trainer()`'s `rotation`
+option, to play the format and for the judges (a `play.gd` scenario). Its
+branch also brings the two keys' words.
 
 ## Not here
 
