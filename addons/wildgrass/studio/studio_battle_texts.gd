@@ -211,8 +211,6 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.substitute.faded": "100019:794",
 	"wg.battle.leech_seed.seeded": "100019:607",
 	"wg.battle.leech_seed.sapped": "100019:610",
-	"wg.battle.pay_day.scattered": "100018:128",
-	"wg.battle.pay_day.picked_up": "100018:61",
 	"wg.battle.attract.fell": "100019:327",
 	"wg.battle.attract.in_love": "100019:333",
 	"wg.battle.attract.immobilized": "100019:336",
@@ -314,6 +312,8 @@ const TWO_SIDED_VARIANTS: Array[String] = [
 ## screen's words, and those whose three lines are not in a row (a Pledge
 ## waiting: 1152, 1156, 1158).
 const OTHERS: Dictionary[String, String] = {
+	"wg.battle.pay_day.scattered": "100018:128",
+	"wg.battle.pay_day.picked_up": "100018:61",
 	"wg.battle.go": "100018:12",
 	"wg.battle.go.in_charge": "100018:22",
 	"wg.battle.go.for_it": "100018:23",

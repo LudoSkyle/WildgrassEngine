@@ -552,10 +552,14 @@ Tests: `tests/battle/place_effects_test.gd::test_a_place_s_effect_is_felt_by_who
 - **Given** Studio's lines, **when** the battle's words are read, **then**
   the player's, the wild one's and the trainer's are Studio's three
   lines.
+- **Given** Pay Day's coins, scattered or picked up, **when** Studio's
+  lines are read, **then** each is one line, about no Pokémon: no wild
+  one's, no trainer's.
 
 Tests: `tests/battle/battle_test.gd::test_a_trainer_s_pokemon_has_its_own_words`,
 `tests/battle/battle_test.gd::test_won_once_the_foe_faints_what_the_battle_did_kept`,
-`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`
+`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`,
+`tests/battle/pay_day_test.gd::test_studio_s_pay_day_lines_are_one_each_about_no_pokemon`
 
 ### BTL-022 A move that cannot touch its target has no effect, and says so
 
