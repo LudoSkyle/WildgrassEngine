@@ -1626,7 +1626,23 @@ Tests: `tests/maps/world_map_screen_test.gd::test_the_town_map_opens_on_the_worl
 
 ### MVE-114 A wrong mode, or a habitat without a species, closes at once
 
-- **Given** the mode `fly`, **when** the world map opens, **then** it
+- **Given** the mode `soar`, **when** the world map opens, **then** it
   closes.
 
 Tests: `tests/maps/world_map_screen_test.gd::test_a_wrong_mode_or_a_habitat_without_species_closes_at_once`
+### MVE-134 Fly's world map shows the zones visited with a fly point; confirm on one closes with it
+
+Mode `fly`: the cells of each zone visited whose `fly_point` is set, in
+`fly_color`; no roamer is spotted. Confirm on such a cell closes the
+screen, its zone in `flown_to`; on another zone, or none, nothing.
+
+- **Given** the town visited with a fly point, the cave visited without,
+  the route not visited, **when** the fly map opens, **then** the town's
+  cells only, purple; confirm on the cave and on no zone does nothing; on
+  the town, it closes with the town.
+
+Tests: `tests/maps/fly_test.gd::test_the_fly_mode_shows_the_zones_visited_with_a_fly_point_and_closes_on_one`
+
+Why: the reference's (its town map in fly mode lists the zones visited
+with a warp point).
+

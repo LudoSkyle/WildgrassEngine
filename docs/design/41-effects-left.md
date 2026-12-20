@@ -622,6 +622,14 @@ Visible choices:
   that type); the reference varies.
 - Reflect Type tests Arceus and Silvally on its target, with no words.
 
+Batch 21 is built (MOV-286 to MOV-290). Each sets its types through
+`retype()` of `battle_field.gd`, which says 19:899; Camouflage reads its
+type by the battle's place in `camouflage_types`. Everything keeps the
+reference: the wikis are silent on a move changing nothing, and only
+Poképédia has Reflect Type fail from a Multitype user. Conversion and
+Conversion 2 keep a type added after their user's own, as the reference
+sets only the first two.
+
 ### Batch 22: Entrainment, Role Play, Skill Swap, Simple Beam, Worry Seed, Power of Alchemy, Receiver
 
 An ability given, copied or swapped, with changing an ability and its

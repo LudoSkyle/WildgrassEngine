@@ -149,6 +149,7 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 | `WgEventMoveRoute` | `character` (0), `route` | the character follows `route` now; its own moves wait until it ends. The list goes on |
 | `WgEventWaitForMoves` | `character` (-2) | waits until the routes and paths imposed have ended: every one (-2), or one character's |
 | `WgEventScrollMap` | `direction`, `cells` (1), `speed` (1 to 6, 4) | slides the view, held within the map; it stays there until a scroll brings it back. Waits for a scroll under way first |
+| `WgEventSetTile` | `cell`, `layer`, `tile`, `kept` (on) | puts `tile` (source, atlas x and y, alternative; a source below 0 empties) on `cell` of the layer of that node name, counted from the event's map; `kept`, it stays when the map is built again and in the save ([Set up tiles](Set-up-tiles)) |
 | `WgEventPlayerGraphic` | `sheet` | the player shows that character sheet (none: nothing) until a look is set (see [Change the player look](Change-the-player-look)) |
 
 ## Screen

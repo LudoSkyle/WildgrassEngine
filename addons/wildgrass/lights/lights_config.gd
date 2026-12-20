@@ -26,6 +26,14 @@ const LOOP_TICKS := 120
 ## Each animation by its number: its `zoom` list and its `opacity` list
 ## (0 to 255), a value a tick, each looping on its own.
 @export var animations: Array[Dictionary] = default_animations()
+## The story flag Flash sets (feature 42); empty: none. While it holds, the
+## player's lights grow `flash_scale` times, in `flash_ticks` ticks; it is
+## cleared as a warp takes the player onto another map, the lights back at
+## once. A crossing into a neighbour, a transfer onto the same map and a load
+## keep it.
+@export var flash_flag := ""
+@export var flash_scale := 2.0
+@export var flash_ticks := 30
 
 
 ## The reference's animations: steady; a flame, its zoom and opacity
@@ -59,6 +67,10 @@ func _validate() -> PackedStringArray:
 			problems.append("each animation needs zoom and opacity lists; using the defaults")
 			animations = default_animations()
 			break
+	if flash_scale <= 0.0 or flash_ticks < 0:
+		problems.append("flash_scale must be above 0 and flash_ticks 0 or more; using 2 and 30")
+		flash_scale = 2.0
+		flash_ticks = 30
 	return problems
 
 

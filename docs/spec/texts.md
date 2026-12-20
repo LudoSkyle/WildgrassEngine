@@ -547,6 +547,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.save.file_choice` | File {slot}: {place}, {time} | — |
 | `wg.save.new_file_choice` | File {slot}: new | — |
 | `wg.save.key_save` | SAVE | `100014:4` |
+| `wg.save.line_question` | Would you like to save the game? | — (Studio's save screen, on its bottom line) |
+| `wg.save.line_overwrite` | Write over this save? | — (Studio's save screen, on its bottom line) |
 
 **Quests**
 
@@ -752,6 +754,17 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.world_map.unknown_zone` | Unknown Zone (a species living on no cell of the map shown) | `9000:31` |
 | `wg.world_map.next_map` | Next map (its key's hint) | `9000:32` |
 | `wg.world_map.zoom` | Zoom +/- (its key's hint) | `9000:33` |
+
+**The honey trees**
+
+Studio's `honey_tree_event(id)` (feature 42): the reference's own words,
+with no line in Studio's texts.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.honey_tree.sweet_scent` | There is a sweet scent in the air... (no Pokémon in the tree) | — |
+| `wg.honey_tree.slathered` | The bark is slathered with Honey... (a Pokémon in the tree) | — |
+| `wg.honey_tree.slather` | Do you want to slather this tree with honey? | — |
 
 **The mining game**
 
@@ -1007,6 +1020,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.shadow_tag` | {pokemon}'s {ability} prevents switching! (Shadow Tag, its holder named) | `100019:881` |
 | `wg.battle.illusion_off` | {pokemon}'s illusion wore off! (Illusion) | `100019:478` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
+| `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
 | `wg.battle.burned_out` | {pokemon} burned itself out! (Burn Up) | `100059:1856` |
 | `wg.battle.fell_for_feint` | {pokemon} fell for the feint! (Feint, Hyperspace Hole) | `100019:526` |
 | `wg.battle.throat_chop` | The effects of Throat Chop prevent {pokemon} from using certain moves! (Throat Chop) | `100059:1860` |
@@ -1085,6 +1099,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.snatched.at_wild.wild` | The wild {pokemon} snatched the wild {target}’s move! (a wild one from a wild one) | `100019:758` |
 | `wg.battle.snatched.foe` | The opposing {pokemon} snatched {target}’s move! (a trainer's from the player's) | `100019:759` |
 | `wg.battle.snatched.at_foe.foe` | The opposing {pokemon} snatched the opposing {target}’s move! (a trainer's from a trainer's) | `100019:760` |
+| `wg.battle.reflect_type` | {pokemon}’s type became the same as {target}’s type! (Reflect Type: the player's Pokémon copying its ally's types) | `100019:1095` |
+| `wg.battle.reflect_type.at_wild` | {pokemon}’s type became the same as the wild {target}’s type! (from a wild one) | `100019:1096` |
+| `wg.battle.reflect_type.at_foe` | {pokemon}’s type became the same as the opposing {target}’s type! (from a trainer's) | `100019:1097` |
+| `wg.battle.reflect_type.wild` | The wild {pokemon}’s type became the same as {target}’s type! (a wild one from the player's) | `100019:1098` |
+| `wg.battle.reflect_type.at_wild.wild` | The wild {pokemon}’s type became the same as the wild {target}’s type! (a wild one from a wild one) | `100019:1099` |
+| `wg.battle.reflect_type.foe` | The opposing {pokemon}’s type became the same as {target}’s type! (a trainer's from the player's) | `100019:1100` |
+| `wg.battle.reflect_type.at_foe.foe` | The opposing {pokemon}’s type became the same as the opposing {target}’s type! (a trainer's from a trainer's) | `100019:1101` |
 | `wg.battle.yawn.drowsy` | {pokemon} grew drowsy! | `100019:667` |
 | `wg.battle.yawn.failed_to_affect` | But it failed to affect {pokemon}! (Yawn) | `100059:2048` |
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |

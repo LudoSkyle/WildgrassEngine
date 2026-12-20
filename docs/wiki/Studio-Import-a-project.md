@@ -110,6 +110,7 @@ Rules:
 | `config/particles.json` | the set of particles named by variable 9, `terrain_N` ([Show an emotion](Show-an-emotion)) |
 | `config/reflections.json` | the reflections drawn under the tiles, off on the maps entered while switch 51 is on ([Add life to a map](Add-life-to-a-map)) |
 | `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
+| `config/lights.json` | Flash's switch 55, which grows the player's light until the player leaves the map ([Light a dark map](Light-a-dark-map)) |
 | `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
 | `config/berries.json` | the berry trees' sheets |
 | `config/look.json`, `config/quest_banner.json` | Studio's look ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)) |
@@ -181,12 +182,14 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `ride` | `surf_on_bump`, `current_turns`, `hole_event`, `hole_warps` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole), map 7's holes 35 cells down it (the reference's only ones) |
 | `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
+| `map` | `fly_event`, `fly_values` | 15 (Fly's flight), `variable_26`, `variable_27`, `variable_28`: the map's number, x and y, as Fly's common event reads them |
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
 | `battle` | `wild_ally_variable`, `wild_second_ally_variable`, `wild_ally_format` | `variable_36`, `variable_38`, `trainer_%d` (Studio's trainers fighting beside the player in the wild) |
 | `nuzlocke` | `on_flag`, `defeat_allowed_flag` | `switch_16` (the Nuzlocke mode on), `switch_46` (a defeat allowed in it) |
 | `pokedex` | `condition` | `switch_100` |
+| `lights` | `flash_flag` | `switch_55` (set by Flash's common event 27) |
 | `boxes` | `current_value` | `variable_4` |
 | `daytime` | `on_flag`, `moment_flags`, `moment_values` | `switch_10` (the day and night on, the game's own: off, no tone and nothing set), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |
 | the clock | `daytime`'s source, pause and clock | `switch_7` (the player's clock; off, the game's own, a minute each ten seconds), `switch_8` (the time stopped); `variable_10` hour, `variable_11` minute, `variable_13` day of the week, `variable_14` week, `variable_15` month, `variable_16` day of the month, written each minute; a script writing 10 or 11 sets the game's clock. The game's calendar: weeks of 7 days, months of 28, years of 13 months |
@@ -202,7 +205,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | resources (`res://pokemon/`, `res://items/`…), maps, common events, `data.csv`, `dialogs.csv`, `look.json`, `quest_banner.json`, `berries.json`, `events.txt` | written over |
 | the TileSet | keeps the tiles of every map, adds the new ones |
 | pictures, sounds, fonts copied | copied again only when Studio's file is newer |
-| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
+| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
