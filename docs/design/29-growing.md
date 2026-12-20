@@ -8,10 +8,9 @@ Studio's named checks (its `func` condition, `studio_evolution_checks.gd`)
 that need what the engine has not yet are false, the party logging each
 once:
 
-- those counting steps: a thousand steps (those counting in battle,
-  Farfetch'd, Primeape, Bisharp and Basculin, are the engine's counting
-  conditions: PKM-128, PKM-129);
-- Gimmighoul's coins;
+- Gimmighoul's coins (those counting in battle or by steps, Farfetch'd,
+  Primeape, Bisharp, Basculin, Pawmo, Bramblin and Rellor, are the
+  engine's counting conditions: PKM-128, PKM-129, PKM-134);
 - Ursaring's full moon.
 
 ## The `env` condition
