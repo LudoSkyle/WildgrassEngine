@@ -25,7 +25,7 @@ use of the engine's own, read before its `map_use`. The party config's
 | `share_hp` | Milk Drink, Soft-Boiled | the party screen | a fifth of the user's HP to another one alive and hurt; a user at its last HP faints | the same, a user that would give its last HP refused (main games) |
 | `sweet_scent` | Sweet Scent | the map | no weather and a wild Pokémon there: common event 1; else 39:7 or 39:8 | the same, a roaming Pokémon there first |
 | `defog` | Defog | the map | none (common event 32 empty) | fog only (`defog_weathers`): bar, "used Defog!", none shown until the map changes (Gen 4) |
-| `fly` | Fly | the map | town map in fly mode (part 2) | part 2 |
+| `fly` | Fly | the map | town map in fly mode (part 2) | the same (part 2) |
 
 Surf keeps its common event (9) and the ride's `map_move_usable` filter.
 
@@ -33,7 +33,7 @@ Surf keeps its common event (9) and the ride's `map_move_usable` filter.
 reference has no secret bases, and the main games' field Secret Power
 opens one.
 
-## 2. Fly's town choice
+## 2. Fly's town choice (done: PTY-072, MVE-134, MAP-063, STU-127, SSC-187)
 
 **The reference.** Fly's process opens the world map in mode `fly`
 (`open_town_map_to_fly`), unless the map does not let one fly (switch 20
@@ -62,7 +62,8 @@ scene back. Cancel goes back to the map. A script opens the same mode with
 
 **The Sample.** Studio's sample has no fly point. Its owner chose to add
 two, for the two outside zones Studio lets one fly from: the Tower's
-Exterior (map 019) and the Seaside Route (map 020).
+Exterior (map 019) and the Seaside Route (map 020). They are the Sample's
+own content, kept through a fresh import by the import's extras (part 8).
 
 ## 3. Flash in the dark
 
@@ -75,7 +76,7 @@ once a game.
 player's light grows to `flash_scale` and stays so; the flag is cleared as
 the player leaves the map, so Flash works again in the next cave.
 
-## 4. Headbutt facing a tree
+## 4. Headbutt facing a tree (done: STU-205)
 
 **The reference.** The action key, no event answering, runs common event
 20 when the cell faced has the HeadButt system tag; checked after diving
@@ -85,15 +86,30 @@ and before surfing.
 filter after the dive's, before the ride's, starting common event 20 on a
 cell whose encounter terrain is `headbutt`.
 
-## 5. Honey trees (Gen 4)
+## 5. Honey trees (Gen 4) (done: ENC-062 to ENC-064, STU-206)
 
-Honey slathered on a tree; between 6 and 24 hours later, a Pokémon of the
-tree's table waits there, then leaves with the honey. The engine's part:
-an encounter table drawn by id (`WgEncountersService.draw_table()`), kept
-as `pending` for the event's wild battle; the time is the player's clock
-(`Time.get_unix_time_from_system()`), kept in the event's script memory.
-The Sample's tree (owner's choice): one on the Seaside Route, Platinum's
-table, Honey sold at the shop, the real clock.
+**The reference.** It has its own honey trees: 21 trees, each slathered
+drawing a column (none, the common one, the rare one, or Munchlax's on a
+Munchlax tree), the Pokémon's index and its shakes; the Pokémon can be
+fought after 21,540 seconds of the player's clock and leaves at 86,340.
+Its event, `honey_tree_event(id)`, says the scent or the bark, offers the
+Honey and starts the battle. Its columns are Platinum's.
+
+**The engine.** `WgHoneyTrees` (`Wildgrass.honey_trees`) keeps the trees
+and draws as the reference's, saved (`honey_trees`); the `encounters`
+config holds the columns, levels, waits and item. Studio's
+`honey_tree_event(id)` is the reference's event. No encounter table and
+no timed event: the reference uses neither.
+
+**Kept as the reference's.** Its Munchlax test reads the player's id, not
+the tree: every tree is a Munchlax tree or none is, where Platinum picks
+four. Its last tree and last index are read, never set. One wiki read
+(the other two could not be reached) says so: short of the two the engine
+departs on.
+
+**The Sample** (owner's choice): one tree on the Seaside Route, the real
+clock, Honey sold at the shop. Honey Gather, a Pokémon finding Honey after
+a battle, is the engine's already (ABL-065, ABL-066).
 
 ## 6. Tile changes kept by the save
 
@@ -110,3 +126,14 @@ and the reference's (owner's choice): no Sample example.
 - **The Mach Bike**: the reference has one bike (switch 23), at one
   pace, which climbs the Mach slopes going up; the Acro Bike apart. No
   acceleration. A proposal to the owner, not built.
+
+## 8. The import's extras
+
+A game made from a Studio project adds content of its own on the Godot
+side (the Sample's fly points and honey tree; a game's own later), which a
+fresh import must not lose. The game keeps it in one versioned file of its
+own, `config/import_extras.json`, in the engine's shapes only: a zone's
+fields (`fly_point`), an encounter table, an event. The import reads it
+last and lays it over what it wrote from Studio. The Sample's judges,
+which compare the game with Studio's data, read the same file, so its
+entries are not differences.

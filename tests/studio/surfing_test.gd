@@ -80,6 +80,9 @@ func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 	assert_array([map.fly_flag, map.dig_flag, map.way_back_values]).is_equal(
 		["switch_20", "switch_21", ["variable_23", "variable_24", "variable_25"]]
 	)
+	# Flash's switch 55 grows the player's light (feature 42).
+	var lights := _world.config.get_config(&"lights") as WgLightsConfig
+	assert_str(lights.flash_flag).is_equal("switch_55")
 
 
 func test_studio_s_ride_musics_are_the_rides_roles_the_mach_bike_s_the_bike_s() -> void:

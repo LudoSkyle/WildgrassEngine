@@ -1529,6 +1529,31 @@ surf, as the reference; a project without common event 20 never does.
 
 Tests: `tests/studio/dive_test.gd::test_facing_a_headbutt_tree_the_action_key_runs_common_event_20_after_the_dive`
 
+### STU-206 `honey_tree_event(id)` is the reference's honey tree: the scent, the Honey offered, the Pokémon fought
+
+With a Pokémon in tree `id`, `wg.honey_tree.slathered` is said; once it
+may be fought, it comes out for a wild battle once the script ends (as
+`call_battle_wild`) and the tree is empty again. Otherwise, or with none
+there (`wg.honey_tree.sweet_scent` said first), a player with the
+`encounters` config's `honey_item` is asked `wg.honey_tree.slather`: yes
+takes one and slathers the tree (ENC-062).
+
+- **Given** no Pokémon and no Honey, **when** the tree is visited,
+  **then** only the scent is said.
+- **Given** two Honey, **when** no is answered, **then** both are kept;
+  yes, one is taken and the tree slathered now.
+- **Given** Heracross in tree 2, not ready, **when** it is visited,
+  **then** the bark is said and
+  the Honey offered again; ready, the bark is said, Heracross comes out
+  and the tree is empty, the Honey kept.
+
+Tests: `tests/studio/honey_tree_words_test.gd::test_with_no_pokemon_the_scent_is_said_and_without_honey_nothing_is_asked`,
+`tests/studio/honey_tree_words_test.gd::test_with_honey_no_keeps_it_yes_slathers_the_tree_with_one`,
+`tests/studio/honey_tree_words_test.gd::test_a_pokemon_not_ready_is_said_and_the_honey_offered_again_ready_it_comes_out`
+
+Why: the reference's `Interpreter#honey_tree_event`, its messages its
+own (no Studio line).
+
 ### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
 
 `gp.system_tag` and `gp.terrain_tag` give the tags of the cell the
@@ -1547,14 +1572,15 @@ The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76
 (held on it) are the `ride` config's `bike_flags` and `held_flag`; 20 and
 21 (fly or dig out of the map) the `map` config's `fly_flag` and
 `dig_flag`, read by its `bike_condition`; variables 23 to 25 its
-`way_back_values` (RID-034, MAP-059, MAP-060). The layer gives them as
+`way_back_values` (RID-034, MAP-059, MAP-060); common event 15 its
+`fly_event`, variables 26 to 28 its `fly_values` (MAP-063). The layer gives them as
 config sources; the import writes them into `ride.json` and `map.json`:
 an imported game runs without the layer.
 
 - **Given** the layer installed, **then** the `ride` config's
   `bike_condition` is `switch_20|switch_21`, its `bike_flags` 23 and 17,
   its `held_flag` 76; the `map` config's flags 20 and 21, its way back
-  variables 23 to 25.
+  variables 23 to 25, its fly event 15 and variables 26 to 28.
 - **Given** a game's `map.json` with its tile size, **when** the map
   numbers are imported, **then** its tile size stays and the flags and
   values are Studio's; `ride.json` likewise.
@@ -1567,12 +1593,15 @@ Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_
 
 `fly_reset_attributes`, the reference's word before flying, an Escape
 Rope or Teleport, puts the player back on level 0 and releases its hold
-on the bike, which it keeps; surfing ends where the warp lands it. On
-another character it does nothing.
+on the bike, which it keeps; surfing ends at once, back on the bike
+ridden before it, as the reference's (`WgRideService.take_off()`, PTY-072).
+On another character it does nothing.
 
 - **Given** the player on a bridge, held on its bike, **when** an event
   calls it on itself, **then** nothing changes; on the player, it is on
   level 0, not held, still on its bike.
+- **Given** the player surfing, the bike ridden before, **when** it is
+  called, **then** the player is on the bike.
 
 Tests: `tests/studio/bike_words_test.gd::test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_bike`
 
@@ -2313,16 +2342,20 @@ has is logged; `world_map` then shows the player's.
 Tests: `tests/studio/world_map_words_test.gd::test_a_world_map_s_number_opens_that_one_and_its_french_name_too`,
 `tests/studio/data_import_test.gd::test_world_maps_become_the_game_s_their_names_keyed_their_pictures_copied`
 
-### STU-127 Fly's mode is reported, the town map opened
+### STU-127 Fly's mode opens the fly world map; the zone chosen is flown to by common event 15
 
 `world_map(:fly)`, or a text of three letters as the reference reads it,
-is Fly's mode, not built yet (design 38): reported once, the town map
-opened. Any other mode is the town map's.
+opens the world map in mode `fly` (MVE-134); a zone chosen, Fly goes there
+(MAP-063): Studio's `map` config sets `fly_event` 15 and `fly_values`
+variables 26 to 28, the map's number, x and y, as the reference. Any
+other mode is the town map's. A Studio zone's fly point is its `warp`
+(PKM-093).
 
-- **Given** `world_map("fly")`, **when** it runs, **then** "not handled
-  yet: the world map's fly mode" is logged once and the town map opens.
+- **Given** `world_map("fly")` and the port visited with its point (5, 7),
+  **when** the port is chosen, **then** the script goes on, variables 27
+  and 28 are 5 and 7 and common event 15 is wanted.
 
-Tests: `tests/studio/world_map_words_test.gd::test_fly_s_mode_is_reported_and_the_map_opened_in_view`
+Tests: `tests/studio/world_map_words_test.gd::test_fly_s_mode_flies_to_the_zone_chosen_by_common_event_15`
 
 ### STU-128 `$env` puts the player elsewhere on the world map until reset
 
