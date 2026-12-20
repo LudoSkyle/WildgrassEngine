@@ -14,20 +14,31 @@ static func move_onto(control: Control, at := Vector2.INF) -> void:
 
 ## `button` pressed and let go on `control`'s middle, or at `at` in it, the
 ## left one by default: held, Godot would send the next events to it alone.
+## Let go where it was pressed, even if the press took `control` away.
 static func press_on(control: Control, at := Vector2.INF, button := MOUSE_BUTTON_LEFT) -> void:
+	var viewport := control.get_viewport()
+	var point := _point(control, at)
 	for down: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = button
 		event.pressed = down
-		_push(control, event, at)
+		_send(viewport, event, point)
 
 
 static func _push(control: Control, event: InputEventMouse, at: Vector2) -> void:
-	event.position = (
+	_send(control.get_viewport(), event, _point(control, at))
+
+
+static func _point(control: Control, at: Vector2) -> Vector2:
+	return (
 		control.get_global_rect().get_center()
 		if at == Vector2.INF
 		else control.get_global_transform() * at
 	)
-	event.global_position = event.position
+
+
+static func _send(viewport: Viewport, event: InputEventMouse, point: Vector2) -> void:
+	event.position = point
+	event.global_position = point
 	# Already in the picture's pixels, not the window's.
-	control.get_viewport().push_input(event, true)
+	viewport.push_input(event, true)

@@ -59,6 +59,35 @@ Tests: `tests/party/party_screen_test.gd::test_the_bar_s_three_states_and_the_ic
 
 Tests: `tests/party/party_screen_test.gd::test_the_cursor_goes_a_column_and_a_place_round_the_party_as_the_reference`
 
+### PTY-073 The pointer puts the cursor on a place, a click acts as confirm; the wheel and right button are keys
+
+Every look the same (CTL-029, CTL-030). The pointer moving over a place,
+its pictures and texts included, puts the cursor there with its sound; a
+click there acts as confirm, in every step: asks what to do, picks the
+Pokémon or item to move, moves it, with the confirm sound, or the buzzer
+alone for one refused. Nothing past the party, while a question is asked
+or a Pokémon used, nor once closed. A Pokémon added while open has its
+place on the pointer too. The wheel goes a column, the right button
+cancels.
+
+- **Given** three Pokémon, **when** the pointer moves over the third place
+  twice, **then** the cursor there with one cursor sound; a click on the
+  second asks "Do what with Eevee?" with the confirm sound; meanwhile the
+  pointer moves nothing.
+- **Given** the move key, **when** the first place is clicked, then the
+  third, **then** Ralts, Eevee, Pichu; clicked on itself, the buzzer alone.
+- **Given** the move key, **when** the mouse clicks the first place under
+  the cursor, then the third, **then** Ralts, Eevee, Pichu, three places
+  made again, the pointer on them.
+- **Given** three Pokémon, **when** the wheel down, **then** the third; the
+  wheel up, the first; the right button, the screen closes.
+
+Tests: `tests/party/party_pointer_test.gd::test_the_pointer_moves_the_cursor_and_a_click_asks_what_to_do_there`,
+`tests/party/party_pointer_test.gd::test_a_click_moves_a_pokemon_and_a_click_refused_buzzes_alone`,
+`tests/party/party_pointer_test.gd::test_the_mouse_moves_a_pokemon_its_places_made_again_under_the_click`,
+`tests/party/party_pointer_test.gd::test_a_pokemon_added_while_open_has_its_place_on_the_pointer_too`,
+`tests/party/party_pointer_test.gd::test_the_wheel_goes_a_column_the_right_button_cancels_closed_nothing`
+
 ### PTY-006 The screen follows the party while open
 
 A Pokémon added, moved, gone, an item taken: its place shows it at once.
