@@ -174,6 +174,14 @@ func _show_tool(changed: bool) -> void:
 		_show_flash(held)
 
 
+## Tool `index`'s button, for the pointer: its picture's place and size.
+func _tool_rect(index: int) -> Rect2:
+	var button := _buttons[index]
+	return Rect2(
+		button.position, button.texture.get_size() if button.texture != null else Vector2.ZERO
+	)
+
+
 ## The tool swung over the cell, its spark on it meanwhile; the keys wait
 ## for the swing.
 func _show_hit(blow: WgMiningGrid.Blow) -> void:

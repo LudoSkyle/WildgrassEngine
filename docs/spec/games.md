@@ -234,6 +234,15 @@ Tests: `tests/games/slot_machine_screen_test.gd::test_the_last_coin_lost_the_mac
 `tests/games/slot_machine_screen_test.gd::test_opened_without_coins_it_closes_at_once`,
 `tests/games/slot_machine_screen_test.gd::test_cancel_or_the_quit_button_leaves_while_betting_only`
 
+### GAM-030 The pointer's right button leaves the machine while betting; the wheel is no key
+
+- **Given** the machine betting, **when** the wheel turns, **then** the
+  bet stays; spinning, no reel stops; **when** the right button is
+  pressed while the reels turn, **then** nothing; betting, `cancel` plays
+  and it closes.
+
+Tests: `tests/games/slot_machine_screen_test.gd::test_the_right_button_leaves_while_betting_only_the_wheel_is_no_key`
+
 ## Voltorb Flip
 
 ### GAM-018 A board is drawn at its level: its Voltorbs first, four a line at most, then 24 points
@@ -405,3 +414,27 @@ and still held moves the cursor; one let go is no longer held.
 
 Tests: `tests/games/voltorb_flip_screen_test.gd::test_a_direction_held_when_a_message_ends_moves_the_cursor_as_the_reference_reads_it`,
 `tests/games/voltorb_flip_screen_test.gd::test_a_direction_let_go_during_a_message_is_no_longer_held`
+
+### GAM-031 The pointer puts the cursor on a card, a memo row or quit; a click does confirm there, read with the keys
+
+While a round is played (feature 44): the cursor goes there at once, no
+glide, so a click just after is not lost. A click is read as the keys
+are, as the reference's: lost while the board holds the frame. The
+right button is cancel; the wheel is no key.
+
+- **Given** a round at play, **when** the pointer moves onto a card, a
+  memo row and quit, **then** the cursor is on each at once; gliding at
+  a key, it lands under the pointer.
+- **Given** the game asking to quit, **when** the pointer moves or
+  clicks, **then** nothing, even once No plays on.
+- **Given** a round at play, **when** a card is clicked, **then** it
+  turns up; one clicked while it turns, not; a memo row clicked chooses
+  its mark, a card then marked, the fifth row puts it away; quit clicked
+  asks to quit.
+- **Given** a round at play, **when** the wheel turns, **then** the
+  cursor stays; **when** the right button is pressed, **then** the game
+  asks to quit.
+
+Tests: `tests/games/voltorb_flip_screen_test.gd::test_the_pointer_moves_the_cursor_at_once_onto_a_card_a_memo_row_or_quit`,
+`tests/games/voltorb_flip_screen_test.gd::test_a_click_does_what_confirm_does_there_lost_while_the_board_holds`,
+`tests/games/voltorb_flip_screen_test.gd::test_the_right_button_asks_to_quit_the_wheel_is_no_key`

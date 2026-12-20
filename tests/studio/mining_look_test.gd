@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # stepped by the test, a frame at a time.
 
 const World := preload("res://tests/support/bag_screen_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const FRAME := 1.0 / 60.0
 ## A step finer than a frame, to tell each step's second.
 const STEP := 0.0025
@@ -153,7 +154,7 @@ func test_the_parts_stand_where_the_reference_puts_them_in_its_order() -> void:
 			]
 		)
 	)
-	assert_array(_children(screen)).is_equal(["Playfield", "Curtain"])
+	assert_array(_children(screen)).is_equal(["Playfield", "Curtain", "Pointer"])
 	assert_object(_sprite(screen, "Background").texture).is_same(screen.picture("background"))
 	var buttons := playfield.get_node("Buttons").get_children()
 	(
@@ -521,3 +522,29 @@ func test_the_look_s_keyboard_cursor_stands_a_pixel_out_of_the_cell() -> void:
 	assert_object(cursor.texture).is_same(screen.picture("keyboard_cursor"))
 	assert_that(cursor.size).is_equal(Vector2(20, 20))
 	assert_that(cursor.position).is_equal(Vector2(127, 127))
+
+
+func test_the_pointer_finds_each_tool_s_button_on_its_picture_the_wall_on_the_tiles() -> void:
+	_world.services.mining.dynamite_unlocked = true
+	var screen := await _playing(_grid())
+	var parts := screen.get_node("Pointer")
+	assert_that((parts.get_node("Wall") as Control).get_rect()).is_equal(Rect2(0, 32, 256, 208))
+	var buttons := []
+	for index in 3:
+		buttons.append((parts.get_node("Tool%d" % index) as Control).get_rect())
+	(
+		assert_array(buttons)
+		. is_equal(
+			[
+				Rect2(273, 52, 34, 50),
+				Rect2(273, 116, 34, 50),
+				Rect2(273, 180, 34, 50),
+			]
+		)
+	)
+	# Hovered, a cell takes the look's cursor, a pixel out of it.
+	Mouse.move_onto(parts.get_node("Wall") as Control, Vector2(2 * 16 + 4, 3 * 16 + 4))
+	assert_that(_sprite(screen, "Cursor").position).is_equal(Vector2(31, 79))
+	Mouse.press_on(parts.get_node("Tool2") as Control)
+	assert_str(screen.tool).is_equal("dynamite")
+	assert_that(_cut(screen.part("Playfield/Buttons").get_child(2))).is_equal(Vector2(34, 0))
