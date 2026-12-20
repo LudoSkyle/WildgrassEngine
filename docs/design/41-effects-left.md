@@ -1042,6 +1042,10 @@ Visible choices:
 - Stench rolls a second flinch with Bite in the reference.
 - Power Construct's 59:1922 "transformed into its Complete Forme!" is
   unused by the reference. The main games say it.
+- Shields Down's Meteor form keeps confusion and flinching off too in the
+  reference (every status through the status prevention); the main games
+  keep off the major statuses and Yawn. Reference kept: the wikis don't
+  settle it.
 
 Berserk, Justified, Color Change, Stench and Mummy are built (ABL-162 to
 ABL-166), as the reference's. Berserk and Color Change answer a move's
@@ -1050,7 +1054,8 @@ Berserk reads its holder's HP before the move's first blow on it, as
 Emergency Exit. Color Change goes through `retype()`, Mummy through
 `give_ability()` with "{pokemon}'s Ability became Mummy!" (19:463).
 Stench draws its flinch beside Bite's own, as the reference's. The two
-slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too. 
+slips of batch 39 (Magic Guard, Soul-Heart) are fixed here too.
+
 Zen Mode, Shields Down, Power Construct, Forecast and Flower Gift are
 built (ABL-167 to ABL-171), as the reference's. `schooling.gd` is the base
 of the forms by HP (its `form_wanted()` and `rest_form()` by ability);
@@ -1058,6 +1063,8 @@ of the forms by HP (its `form_wanted()` and `rest_form()` by ability);
 reaching its allies. A form the species lacks is form 0. Shields Down is
 unsaid (Studio lacks the reference's lines); Power Construct says Studio's
 Complete Forme line and keeps its form on a foe's faint, each with a Why.
+Shields Down's Meteor form keeps every status off, confusion and
+flinching too, as the reference's.
 
 ### Batch 41: Defeatist, Rivalry, Slow Start, Wonder Skin, Merciless, Download, Forewarn, Pressure, Shadow Tag, Disguise, Illusion, Stance Change, Harvest, Symbiosis, Pickup
 
