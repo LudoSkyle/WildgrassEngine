@@ -7,6 +7,7 @@ const _WeatherSetter := preload("res://addons/wildgrass/battle/abilities/weather
 const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
 const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
+const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
 const _SilentFactor := preload("res://addons/wildgrass/battle/abilities/silent_factor.gd")
 const _TypeChanging := preload("res://addons/wildgrass/battle/abilities/type_changing.gd")
 const _Odds := preload("res://addons/wildgrass/battle/abilities/odds.gd")
@@ -56,6 +57,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"teravolt": _MoldBreaker,
 	&"turboblaze": _MoldBreaker,
 	&"anticipation": preload("res://addons/wildgrass/battle/abilities/anticipation.gd"),
+	&"download": _Presence,
+	&"forewarn": _Presence,
+	&"pressure": _Presence,
 	&"frisk": preload("res://addons/wildgrass/battle/abilities/frisk.gd"),
 	&"unnerve": preload("res://addons/wildgrass/battle/abilities/unnerve.gd"),
 	&"as_one": preload("res://addons/wildgrass/battle/abilities/as_one.gd"),

@@ -1000,6 +1000,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
 | `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
 | `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
+| `wg.battle.forewarn` | It was alerted to {pokemon}’s {move}! (Forewarn) | `100019:433` |
+| `wg.battle.pressure` | {pokemon} is exerting its pressure! (Pressure) | `100019:487` |
 | `wg.battle.frisked` | {pokemon} frisked {target} and found its {item}! | `100019:439` |
 | `wg.battle.two_abilities` | {pokemon} has two Abilities! | `100059:2062` |
 | `wg.battle.unnerve` | The opposing team is too nervous to eat Berries! | `100018:183` |

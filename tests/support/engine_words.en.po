@@ -3489,6 +3489,24 @@ msgstr "The wild {pokemon} shuddered!"
 msgid "wg.battle.shuddered.foe"
 msgstr "The opposing {pokemon} shuddered!"
 
+msgid "wg.battle.forewarn"
+msgstr "It was alerted to {pokemon}’s {move}!"
+
+msgid "wg.battle.forewarn.wild"
+msgstr "It was alerted to the wild {pokemon}’s {move}!"
+
+msgid "wg.battle.forewarn.foe"
+msgstr "It was alerted to the opposing {pokemon}’s {move}!"
+
+msgid "wg.battle.pressure"
+msgstr "{pokemon} is exerting its pressure!"
+
+msgid "wg.battle.pressure.wild"
+msgstr "The wild {pokemon} is exerting its pressure!"
+
+msgid "wg.battle.pressure.foe"
+msgstr "The opposing {pokemon} is exerting its pressure!"
+
 msgid "wg.battle.two_abilities"
 msgstr "{pokemon} has two Abilities!"
 
