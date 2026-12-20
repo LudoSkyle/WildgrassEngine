@@ -528,3 +528,17 @@ func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing
 	_press("ui_accept")
 	assert_dict(look.built).is_equal(built)
 	TranslationServer.set_locale("en")
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_cancel_s_key_button_leaves_the_party() -> void:
+	_party(2)
+	var screen := _open()
+	_click_key(screen, 3)
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

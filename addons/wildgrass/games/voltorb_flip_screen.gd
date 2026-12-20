@@ -6,6 +6,9 @@
 ## coins. The memo marks the cards face down. A frame goes as the
 ## reference's: the cards turning, then the cursor moving, then the coins
 ## rolling, then the game's step, then the keys, each holding the next ones.
+## The pointer moves the cursor onto a card, a memo row or the quit button;
+## a click there does what confirm does, read with the keys; the right
+## button is cancel (feature 44).
 ##
 ## A game's scene extends it (`_show()`) and points
 ## `wildgrass/screens/voltorb_flip` to it. Opened with `coins`, the story
@@ -50,6 +53,8 @@ enum Turn { NONE, UP, DOWN }
 ## What plays over a card turned up: nothing, its points, a Voltorb's blast.
 enum Effect { NONE, POINTS, BLAST }
 
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
+
 ## The reference's frame, at 60 a second.
 const TICK := 1.0 / 60.0
 const TIME_SLACK := 0.000001
@@ -82,6 +87,10 @@ const SUSPENSE_VOLTORBS := 5
 const SUSPENSE_WAIT_FRAMES := 20
 const SUSPENSE_PAUSE_FRAMES := 200
 const MUSIC_FADE := 0.5
+## Godot's theme: the board's corner, a cell's step and a card's size.
+const BOARD_CORNER := Vector2(6, 42)
+const CELL_STEP := 32
+const CARD_SIZE := Vector2(28, 28)
 
 ## The board's rules, as the reference's (see `WgVoltorbFlipBoard`); the
 ## highest level.
@@ -194,6 +203,7 @@ func _on_open(args: Dictionary) -> void:
 	turned.resize(SIDE * SIDE)
 	marks.resize(SIDE * SIDE)
 	_show()
+	_wire_pointer()
 
 
 func _process(delta: float) -> void:
@@ -241,6 +251,32 @@ func _on_input(event: InputEvent) -> bool:
 		if services.dialogue.is_action(event, key):
 			_pressed.append(key)
 	return true
+
+
+## The pointer's right button is cancel; its wheel is no key here.
+func _takes_pointer_keys() -> bool:
+	return true
+
+
+func _pointer_key(key: String) -> String:
+	return key if key == "cancel" else ""
+
+
+## The pointer over `cell` (feature 44): a card, a memo row or the quit
+## button (`MEMO_COLUMN`, `QUIT_ROW`), the cursor there at once, while a
+## round is played.
+func point_at(cell: Vector2i) -> void:
+	if step == Step.PLAY:
+		cursor = cell
+		cursor_moved = -1
+
+
+## A click on `cell`: the cursor there, then what confirm does there, read
+## with the keys: lost while the board holds the frame, as the reference's.
+func click_on(cell: Vector2i) -> void:
+	if step == Step.PLAY:
+		point_at(cell)
+		_pressed.append("confirm")
 
 
 ## The keys are read each frame: none goes again.
@@ -712,6 +748,33 @@ func _restore_music() -> void:
 		services.audio.restore()
 
 
+## The pointer's parts (`Pointer`, each named `<column>_<row>`) over the
+## look's, on top: the cards, the memo's rows and the quit button.
+func _wire_pointer() -> void:
+	var parts := Control.new()
+	parts.name = "Pointer"
+	parts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(parts)
+	var cells: Array[Vector2i] = [Vector2i(MEMO_COLUMN, QUIT_ROW)]
+	for column in MEMO_COLUMN + 1:
+		for row in SIDE:
+			cells.append(Vector2i(column, row))
+	for cell in cells:
+		var box := _cell_rect(cell)
+		var made := Control.new()
+		made.name = "%d_%d" % [cell.x, cell.y]
+		made.position = box.position
+		made.size = box.size
+		parts.add_child(made)
+		_Pointer.listen(made, point_at.bind(cell), click_on.bind(cell))
+
+
+## Overridden by a look: where the pointer finds `cell`. Godot's theme:
+## where the cursor frames it.
+func _cell_rect(cell: Vector2i) -> Rect2:
+	return Rect2(BOARD_CORNER + Vector2(cell) * CELL_STEP, CARD_SIZE)
+
+
 ## Overridden by a look: shows the board, the cursor, the numbers, the
 ## effect and the veil as they stand.
 func _show() -> void:
@@ -726,8 +789,8 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for place in SIDE * SIDE:
 		@warning_ignore("integer_division")
-		var corner := Vector2(6 + 32 * (place / SIDE), 42 + 32 * (place % SIDE))
-		draw_rect(Rect2(corner, Vector2(28, 28)), Color(0.2, 0.5, 0.3))
+		var corner := _cell_rect(Vector2i(place / SIDE, place % SIDE)).position
+		draw_rect(Rect2(corner, CARD_SIZE), Color(0.2, 0.5, 0.3))
 		var card := board.cards[place]
 		var written := ("V" if card == 0 else str(card)) if faces[place] else "?"
 		draw_string(font, corner + Vector2(10, 20), written)
@@ -740,8 +803,7 @@ func _draw() -> void:
 		draw_string(
 			font, beside, "%d/%d" % [board.points_in_row(line), board.voltorbs_in_row(line)]
 		)
-	var at := Vector2(6 + 32 * cursor.x, 42 + 32 * cursor.y)
-	draw_rect(Rect2(at, Vector2(28, 28)), Color.YELLOW if memo < 0 else Color.CYAN, false)
+	draw_rect(_cell_rect(cursor), Color.YELLOW if memo < 0 else Color.CYAN, false)
 	draw_string(font, Vector2(227, 190), "%07d" % coins_shown)
 	draw_string(font, Vector2(248, 220), "%05d" % gain_shown)
 	if veiled:

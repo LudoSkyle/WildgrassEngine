@@ -260,3 +260,24 @@ blows of each tool. A new game has none.
   back; reset, it is a new game's.
 
 Tests: `tests/mining/mining_service_test.gd::test_the_record_and_the_modes_are_kept_with_the_game_a_new_game_none`
+
+### MIN-022 The pointer moves the cursor over the wall; a click hits there, a click on a tool takes it
+
+Between blows only (feature 44). The cursor stays drawn: hover moves it,
+so it is never elsewhere. A click on a tool's button takes it, its sound
+and flash even if held, as the reference's.
+
+- **Given** a game at play, **when** the pointer moves onto a cell,
+  **then** the cursor is there; dragged off the wall, it holds at its
+  edge; before the ping's words are read or during a blow, it stays.
+- **Given** a game at play, **when** a cell is clicked, **then** the
+  cursor goes there and the pickaxe hits it; a click during the blow
+  hits nothing.
+- **Given** the pickaxe held, **when** the mace's button is clicked twice,
+  then the pickaxe's, **then** the mace, then the pickaxe, each with
+  `mining_tool`; hovering a button does nothing; during a blow, a click
+  takes no tool.
+
+Tests: `tests/mining/mining_screen_test.gd::test_the_pointer_moves_the_cursor_over_the_wall_between_blows_only`,
+`tests/mining/mining_screen_test.gd::test_a_click_hits_the_cell_under_it_once_a_blow_at_a_time`,
+`tests/mining/mining_screen_test.gd::test_a_click_on_a_tool_s_button_takes_it_its_sound_even_if_held`

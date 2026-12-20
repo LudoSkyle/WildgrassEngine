@@ -1078,3 +1078,328 @@ Tests: `tests/battle/pinch_berry_test.gd::test_harvest_eats_a_pinch_berry_once_l
 
 Why: Better than the reference: its Harvest eats a Jaboca, Rowap, Kee or
 Maranga Berry at once, for nothing, a slip; the berry waits for a blow.
+
+## The items strengthening their holder's moves
+
+### HLD-077 The type items, the incenses and Poison Barb strengthen their holder's moves of their type by 1.2
+
+As the reference's, by the type the move is played with: Silk Scarf
+(Normal), Charcoal (Fire), Mystic Water (Water), Magnet (Electric),
+Miracle Seed (Grass), Never-Melt Ice (Ice), Black Belt (Fighting), Sharp
+Beak (Flying), Poison Barb (Poison), Soft Sand (Ground), Twisted Spoon
+(Psychic), Silver Powder (Bug), Hard Stone (Rock), Spell Tag (Ghost),
+Dragon Fang (Dragon), Black Glasses (Dark), Metal Coat (Steel); Sea and
+Wave Incense (Water), Odd Incense (Psychic), Rock Incense (Rock), Rose
+Incense (Grass).
+
+- **Given** a holder of each, **when** it uses a move of the item's type,
+  **then** its power × 1.2; a move of another type, or the foe's move of
+  that type, as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_each_type_item_strengthens_its_holder_s_moves_of_its_type_by_1_2`
+
+### HLD-078 A plate strengthens its holder's moves of the type the config gives it by 1.2
+
+The 17 plates, by the battle config's `plate_types`, the type each gives
+Judgment and Multitype. A plate the config leaves out strengthens
+nothing.
+
+- **Given** a holder of Flame Plate, **when** it uses Ember, **then** more
+  damage than without it; a Water move, as it is.
+- **Given** Flame Plate taken out of `plate_types`, **when** its holder
+  uses a Fire move, **then** its power as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_each_plate_strengthens_the_type_the_config_gives_it`,
+`tests/battle/power_item_test.gd::test_a_plate_strengthens_the_damage_dealt`
+
+### HLD-079 Muscle Band strengthens its holder's physical moves, Wise Glasses its special ones, by 1.1
+
+- **Given** a holder of Muscle Band, **when** it uses a physical move,
+  **then** its power × 1.1; a special one, as it is. Wise Glasses the
+  other way round.
+
+Tests: `tests/battle/power_item_test.gd::test_muscle_band_and_wise_glasses_strengthen_their_category_by_1_1`
+
+### HLD-080 Adamant, Lustrous and Griseous Orb and Soul Dew strengthen two types by 1.2 for one species
+
+Adamant Orb, Dialga's Dragon and Steel moves; Lustrous Orb, Palkia's
+Dragon and Water; Griseous Orb, Giratina's Dragon and Ghost; Soul Dew,
+Latios's Dragon and Psychic. Soul Dew leaves Latias out, as the
+reference's, which registers it for Latias, then again for Latios.
+
+- **Given** a Dialga holding Adamant Orb, **when** it uses a Dragon or a
+  Steel move, **then** its power × 1.2; a Fire move, or another species
+  holding it, as it is.
+- **Given** a Latias holding Soul Dew, **when** it uses a Psychic move,
+  **then** its power as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_an_orb_strengthens_its_two_types_for_its_one_species`,
+`tests/battle/power_item_test.gd::test_soul_dew_strengthens_latios_only_as_the_reference`
+
+
+### HLD-081 Each of the 18 gems strengthens its holder's first move of its type, as HLD-015; a pledge keeps it
+
+Fire Gem to Fairy Gem and Normal Gem, the type their id starts with. A
+pledge (Fire, Grass, Water Pledge), another's move, a typeless move: the
+gem kept, nothing shown. Acrobatics doubles its power for a holder of a
+gem of its type.
+
+- **Given** a holder of each gem, **when** its move of the gem's type is
+  counted, **then** × 1.3 and the gem used up; of another type, kept.
+- **Given** a holder of Fire Gem, **when** its Fire Pledge is counted,
+  **then** × 1 and the gem kept.
+- **Given** a holder of Flying Gem, **when** Acrobatics' power is counted,
+  **then** 110; of Fire Gem, 55.
+
+Tests: `tests/battle/power_item_test.gd::test_each_gem_strengthens_its_type_by_1_3_and_is_used_up`,
+`tests/battle/power_item_test.gd::test_a_gem_is_kept_by_a_pledge_another_s_move_or_a_typeless_move`,
+`tests/battle/power_item_test.gd::test_acrobatics_doubles_with_a_gem_of_its_type_only`
+
+### HLD-082 Expert Belt strengthens its holder's super effective blows by 1.2
+
+The damage's last modifier, silently; the belt is kept.
+
+- **Given** a holder of Expert Belt, **when** its blow hits 2 or 4 times as
+  hard, **then** × 1.2; as hard or less, or the foe's blow, × 1.
+
+Tests: `tests/battle/power_item_test.gd::test_expert_belt_strengthens_a_super_effective_blow_by_1_2`
+
+### HLD-083 The item Metronome adds 0.1 for each success of the move in a row before it, 2 at most
+
+After the critical hit: × 1 on the first use, × 1.1 after one success of
+the same move, × 2 from the tenth. Only its holder's successes count: a
+miss or a failure in between keeps the row, another move's success breaks
+it. Every blow and target of one use are strengthened alike.
+
+- **Given** a holder whose last successes were Tackle twice, a miss
+  between them, **when** its Tackle is counted, **then** × 1.2; after a
+  successful Growl, × 1.
+- **Given** a holder using Bullet Seed two turns running, **when** its
+  second turn's three blows land, **then** each × 1.1 alike.
+
+Tests: `tests/battle/power_item_test.gd::test_metronome_adds_0_1_for_each_success_of_the_move_in_a_row_2_at_most`,
+`tests/battle/power_item_test.gd::test_metronome_s_row_holds_over_a_failure_and_breaks_on_another_success`,
+`tests/battle/power_item_test.gd::test_metronome_strengthens_every_blow_of_one_use_alike`
+
+Why: Better than the reference: it adds 1 to the row at each blow's
+damage, so a multi-hit move's blows grow × 1.1, × 1.2, × 1.3 within one
+use, a slip already reported; the row grows by use here.
+
+## The berries weakening a blow
+
+### HLD-084 Occa to Babiri and Roseli Berry halve a super effective blow of their type on their holder, then are used up
+
+As the reference's: Occa (Fire), Passho (Water), Wacan (Electric), Rindo
+(Grass), Yache (Ice), Chople (Fighting), Kebia (Poison), Shuca (Ground),
+Coba (Flying), Payapa (Psychic), Tanga (Bug), Charti (Rock), Kasib
+(Ghost), Haban (Dragon), Colbur (Dark), Babiri (Steel), Roseli (Fairy).
+The berry is used up, then "The {item} weakened the damage to
+{pokemon}!" (19:219), before the HP fall; the damage × 0.5, the damage's
+last modifier. Its holder counts as having eaten a berry.
+
+- **Given** a Fire holder of Passho Berry, **when** a Water Gun hits it,
+  **then** the berry's words, then half the damage it would take, the
+  berry gone.
+- **Given** a holder of Occa Berry, **when** a Fire blow hits it as hard
+  or less, a Water blow super effectively, or its own Fire blow hits a
+  foe, **then** the berry kept, nothing said.
+
+Tests: `tests/battle/resist_berry_test.gd::test_each_berry_halves_a_super_effective_blow_of_its_type_then_is_used_up`,
+`tests/battle/resist_berry_test.gd::test_a_berry_is_kept_for_a_blow_not_super_effective_another_type_or_another_target`,
+`tests/battle/resist_berry_test.gd::test_the_berry_s_words_come_before_the_hp_fall_of_half_the_damage`
+
+### HLD-085 Chilan Berry halves any Normal blow on its holder
+
+However hard it hits, as the reference's.
+
+- **Given** a holder of Chilan Berry, **when** a Normal blow hits it as
+  hard, **then** × 0.5 and the berry used up; a Fire blow, kept.
+
+Tests: `tests/battle/resist_berry_test.gd::test_chilan_berry_halves_any_normal_blow`
+
+### HLD-086 With Ripen the blow is quartered; a foe with Unnerve or As One keeps the berry; a substitute does not
+
+- **Given** a holder with Ripen, **when** the blow comes, **then** × 0.25.
+- **Given** a foe with Unnerve or As One, **then** × 1 and the berry kept.
+- **Given** a holder behind a substitute, **when** the blow hits the
+  substitute, **then** the berry is eaten and said all the same, as the
+  reference's.
+
+Tests: `tests/battle/resist_berry_test.gd::test_ripen_quarters_the_blow_and_a_foe_with_unnerve_keeps_the_berry`,
+`tests/battle/resist_berry_test.gd::test_a_substitute_taking_the_blow_eats_the_berry_all_the_same`
+
+### HLD-087 Eaten through Pluck, Bug Bite or Fling, the berry does nothing; brought back by Harvest, it waits for a blow
+
+- **Given** a holder of Occa Berry, **when** it is eaten another way,
+  **then** nothing said, its eater counted as having eaten a berry.
+- **Given** Occa Berry brought back by Harvest, **then** it stays held.
+
+Tests: `tests/battle/resist_berry_test.gd::test_eaten_through_pluck_or_brought_back_by_harvest_it_does_nothing`
+
+Why: Better than the reference: its Harvest eats the berry at once, for
+nothing, a slip; the berry waits for a blow.
+
+## The held items a blow sets off
+
+### HLD-088 Air Balloon is said as its holder comes out, keeps Ground moves off it, and pops at the first blow
+
+As the reference's: its holder coming out off the ground, "{pokemon}
+floats in the air with its Air Balloon!" (19:408). Ground moves but
+status moves and Thousand Arrows don't affect it while nothing holds it
+on the ground (Gravity, an Iron Ball, Smack Down), whatever its user's
+ability. The first blow of a move it takes: after the HP fall,
+"{pokemon}'s Air Balloon popped!" (19:411), the balloon gone for good;
+on a blow knocking it out too, unless that blow ends the battle.
+
+- **Given** a holder sent out, **then** its words; held on the ground,
+  none.
+- **Given** a holder, **when** a foe's Mud-Slap aims at it, **then** it
+  keeps its HP and its balloon; a Ground status move or Thousand Arrows
+  is not kept off, nor any Ground move once it is held on the ground.
+- **Given** a holder, **when** Tackle hits it, **then** its HP fall, the
+  balloon's words, no balloon left.
+
+Tests: `tests/battle/hit_item_test.gd::test_air_balloon_is_said_as_its_holder_comes_out_off_the_ground`,
+`tests/battle/hit_item_test.gd::test_air_balloon_keeps_ground_moves_off_but_status_ones_and_on_the_ground`,
+`tests/battle/hit_item_test.gd::test_a_mud_slap_does_not_touch_the_holder_of_an_air_balloon`,
+`tests/battle/hit_item_test.gd::test_the_first_blow_pops_the_air_balloon_after_the_hp_fall`,
+`tests/battle/hit_item_test.gd::test_the_air_balloon_pops_on_a_knock_out_unless_the_battle_ends`,
+`tests/battle/hit_item_test.gd::test_the_air_balloon_stays_on_a_blow_of_no_move_or_of_its_own`
+
+### HLD-089 Weakness Policy raises Attack and Special Attack two stages after a super effective blow, then is used up
+
+As the reference's: the item's banner, the two stats' changes with their
+words, then the policy gone; even with both already at their highest.
+
+- **Given** a Fire holder, **when** a Water Gun hits it, **then** after
+  its HP fall the banner, Attack and Special Attack +2, no policy left.
+- **Given** a holder, **when** Tackle hits it as hard, **then** the
+  policy kept.
+
+Tests: `tests/battle/hit_item_test.gd::test_weakness_policy_raises_both_attacks_two_stages_on_a_super_effective_blow`,
+`tests/battle/hit_item_test.gd::test_weakness_policy_is_kept_on_a_blow_not_super_effective`
+
+### HLD-090 Luminous Moss, Snowball, Absorb Bulb and Cell Battery raise a stat a stage after a blow of their type, if it can change
+
+As the reference's: Luminous Moss, a Water blow, Special Defense;
+Snowball, Ice, Attack; Absorb Bulb, Water, Special Attack; Cell Battery,
+Electric, Attack. The banner, the stat's change, the item used up; kept
+if the stat cannot change that way (Contrary turning it).
+
+- **Given** a holder of each, **when** a blow of its type hits it,
+  **then** its stat +1 and the item gone; of another type, kept.
+- **Given** a holder of Snowball at Attack +6, **then** it is kept; with
+  Contrary at −6, kept; with Contrary at +6, Attack −1 and gone.
+
+Tests: `tests/battle/hit_item_test.gd::test_each_absorbing_item_raises_its_stat_on_a_blow_of_its_type_then_is_used_up`,
+`tests/battle/hit_item_test.gd::test_an_absorbing_item_is_kept_when_its_stat_cannot_change`
+
+### HLD-091 Focus Band holds a move's knocking out blow one time in ten, at 1 HP, silently, and is kept
+
+As the reference's, whatever its holder's HP; not on what is not a
+move's blow, nor on a blow it survives anyway.
+
+- **Given** a holder at 50 HP, **when** blows of 80 come, **then** about
+  one in ten leaves it 1 HP, nothing said, the band kept.
+
+Tests: `tests/battle/hit_item_test.gd::test_focus_band_holds_a_knocking_out_blow_one_time_in_ten_and_is_kept`,
+`tests/battle/hit_item_test.gd::test_focus_band_lets_through_a_blow_that_does_not_knock_out_or_is_no_move_s`
+
+### HLD-092 Shell Bell gives its holder back an eighth of the HP each of its blows takes
+
+As the reference's: the banner, then HP back (at least 1) after each
+blow of its move on another, the target's fainting included; not at full
+HP, nor when its Sheer Force took the move's added effect off.
+
+- **Given** a holder at 10 HP, **when** its blow takes 40 HP, **then** the
+  banner and 5 HP back; 4 taken, 1 back.
+- **Given** a holder at full HP, or with Sheer Force using Ember, **then**
+  nothing.
+
+Tests: `tests/battle/hit_item_test.gd::test_shell_bell_gives_back_an_eighth_of_the_hp_taken_at_least_1`,
+`tests/battle/hit_item_test.gd::test_shell_bell_gives_nothing_at_full_hp_on_itself_or_under_sheer_force`,
+`tests/battle/hit_item_test.gd::test_shell_bell_heals_its_holder_after_its_blow_in_a_turn`
+
+## The held items of the turn's end, of a flinch, of running away and of a blow's reach
+
+### HLD-093 Flame Orb and Toxic Orb burn or badly poison their holder at the turn's end
+
+As the reference's: a standing holder without Magic Guard that the
+status can reach: "{pokemon} was burned by the {item}!" (19:258) or
+"{pokemon} was badly poisoned by the {item}!" (19:240), then the status
+given with its own words too. Never used up.
+
+- **Given** a holder of each, **when** a turn ends, **then** the orb's
+  words, the status' words, the status; the orb still held.
+- **Given** a Fire holder of Flame Orb, a holder with Magic Guard, or a
+  paralysed holder, **then** nothing.
+
+Tests: `tests/battle/turn_item_test.gd::test_each_orb_gives_its_holder_its_status_at_the_turn_s_end_said_twice`,
+`tests/battle/turn_item_test.gd::test_an_orb_gives_nothing_to_a_holder_it_cannot_reach_or_with_magic_guard`
+
+### HLD-094 Sticky Barb hurts its holder by an eighth at the turn's end and goes to the user of a contact blow holding nothing
+
+As the reference's: at each end of turn, a standing holder without Magic
+Guard loses an eighth of its max HP (at least 1), then "{pokemon} is
+hurt by its {item}!" (19:1044). A blow of a move making contact with it
+(Long Reach or Protective Pads: none) moves the barb, silently, to its
+user holding nothing; on a blow knocking the holder out too, unless the
+battle ends.
+
+- **Given** a holder, **when** a turn ends, **then** its HP fall by an
+  eighth, then the words; with Magic Guard, nothing.
+- **Given** a holder, **when** a contact blow of a foe holding nothing
+  hits it, **then** the foe holds the barb, the holder nothing; a blow
+  without contact, or a foe holding an item, the barb stays.
+
+Tests: `tests/battle/turn_item_test.gd::test_sticky_barb_hurts_its_holder_by_an_eighth_at_the_turn_s_end`,
+`tests/battle/turn_item_test.gd::test_sticky_barb_goes_to_the_user_of_a_contact_blow_holding_nothing`,
+`tests/battle/turn_item_test.gd::test_sticky_barb_stays_on_a_blow_that_ends_the_battle`
+
+### HLD-095 King's Rock and Razor Fang make the target of a flagged blow flinch one time in ten
+
+As the reference's: a blow of its holder's move flagged `flinch_item` on
+another, one time in ten (one in five with Serene Grace): the item's
+banner, then the target flinches if it has not acted yet.
+
+- **Given** a holder, **when** its flagged blows land, **then** about one
+  in ten makes the target flinch; with Serene Grace, one in five; an
+  unflagged move, never.
+
+Tests: `tests/battle/turn_item_test.gd::test_king_s_rock_and_razor_fang_make_the_target_flinch_one_time_in_ten`,
+`tests/battle/turn_item_test.gd::test_serene_grace_makes_it_one_time_in_five_and_the_flag_is_needed`
+
+### HLD-096 Smoke Ball always runs away from a wild battle
+
+As the reference's: "{pokemon} fled using its {item}!" (19:1010), no
+draw, no banner; a trainer's battle still refuses it.
+
+- **Given** a slower holder, **when** it runs from a wild battle, **then**
+  the words and the battle over.
+- **Given** a trainer's battle, **then** no running.
+
+Tests: `tests/battle/turn_item_test.gd::test_smoke_ball_always_runs_away_from_a_wild_battle_with_its_words`,
+`tests/battle/turn_item_test.gd::test_smoke_ball_does_not_run_from_a_trainer`
+
+### HLD-097 Protective Pads keep their holder's moves from making contact
+
+As the reference's, as Long Reach: no Rocky Helmet, Static or Sticky
+Barb from its contact moves. Under Klutz the pads do nothing.
+
+- **Given** a holder of Protective Pads, **when** it uses a contact move,
+  **then** it makes no contact; with Klutz, it does.
+
+Tests: `tests/battle/turn_item_test.gd::test_protective_pads_keep_its_holder_s_moves_from_making_contact`
+
+### HLD-098 Ring Target lets a type touch its holder's type that is immune to it
+
+As the reference's: a type that would not touch one of its holder's
+types hits it as a neutral one (Ground a Flying type, Normal a Ghost
+type); other factors as they are.
+
+- **Given** a Flying holder, **when** Ground's factor on it is counted,
+  **then** 1; Electric's, as on any Flying type; without the item, 0.
+- **Given** a Ghost and Rock holder, **when** Normal's factor is counted,
+  **then** 0.5: the Ghost type touched, the Rock one still resisting.
+
+Tests: `tests/battle/turn_item_test.gd::test_ring_target_lets_a_type_touch_its_holder_s_immune_type`

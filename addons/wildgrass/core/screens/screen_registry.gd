@@ -379,10 +379,9 @@ func handle_pointer_key(event: InputEvent, actions: Dictionary) -> bool:
 	var screen := top()
 	if screen == null or not screen._takes_pointer_keys():
 		return false
-	var key := _Pointer.key_of(event)
+	var key := screen._pointer_key(_Pointer.key_of(event))
 	if key.is_empty():
 		return false
-	key = screen._pointer_key(key)
 	var pressed := InputEventAction.new()
 	pressed.action = str(actions.get(key, ""))
 	pressed.pressed = true
