@@ -12,6 +12,7 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
+const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 
 ## A status cure's weight by the status it cures; poison and burn weigh
 ## `1 − HP share / 4`, as the reference's.
@@ -110,11 +111,13 @@ static func usable(battle: WgBattle, battler: WgBattler) -> Array[int]:
 
 
 ## Who comes in place of `gone` (fainted, or leaving: U-turn), the
-## reference's `request_switch`: the bench Pokémon whose best damaging
-## move weighs most on its foe, a tie drawn; null with none. A horde's
-## wild Pokémon weighs with the wild's mind (`level_of()`).
+## reference's `request_switch`: the bench Pokémon (`replacements()` of
+## `battle_rotation.gd`: a rotation battle's back too, for a fainted front)
+## whose best damaging move weighs most on its foe, a tie drawn; null with
+## none. A horde's wild Pokémon weighs with the wild's mind
+## (`level_of()`).
 static func replacement(battle: WgBattle, gone: WgBattler) -> WgBattler:
-	var bench := _BattleTrainer.bench(battle, gone)
+	var bench := _BattleRotation.replacements(battle, gone)
 	if bench.is_empty():
 		return null
 	var weighed: Array[Array] = []

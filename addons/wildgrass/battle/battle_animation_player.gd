@@ -12,7 +12,7 @@ const CELLS := 16
 ## The screen's point of a `SCREEN` cell, and the point it is turned
 ## through for a foe's Pokémon, as the reference's.
 const SCREEN_POINT := Vector2(160, 136)
-const SCREEN_TURN := Vector2(160, 110)
+const SCREEN_TURN := Vector2(160, 86)
 ## The hue turned by the reference's shader, in YIQ.
 const HUE_SHADER := """shader_type canvas_item;
 render_mode %s;
@@ -177,7 +177,11 @@ func _show(
 		if pattern == _Animation.USER_PICTURE or pattern == _Animation.TARGET_PICTURE:
 			_move_picture(screen, animation, numbers, play_of, foe)
 			continue
-		if used >= CELLS:
+		# The screen's cells are drawn once, whatever the targets.
+		if (
+			used >= CELLS
+			or (at > 0 and int(numbers[_Animation.FOCUS]) == WgBattleAnimation.Focus.SCREEN)
+		):
 			continue
 		var sprite := sprites[at * CELLS + used]
 		used += 1
@@ -186,7 +190,7 @@ func _show(
 		sprites[at * CELLS + left].visible = false
 	for timing: Dictionary in animation.timings:
 		if int(timing.get("frame", -1)) == frame:
-			_time(screen, timing, play_of)
+			_time(screen, timing, play_of, at == 0)
 
 
 ## One cell on `sprite`: its region, place, zoom, angle, mirror, opacity
@@ -301,10 +305,11 @@ func _move_picture(
 	sprite.modulate.a = (rest[2] as Color).a * clampf(numbers[_Animation.OPACITY], 0.0, 1.0)
 
 
-## A timing: its sound, its flash.
-func _time(screen: WgBattleScreen, timing: Dictionary, play_of: Dictionary) -> void:
+## A timing: its sound, its flash. Its sound and screen flash only on the
+## `first` play, once whatever the targets.
+func _time(screen: WgBattleScreen, timing: Dictionary, play_of: Dictionary, first: bool) -> void:
 	var sound_name := str(timing.get("sound", ""))
-	if not sound_name.is_empty():
+	if first and not sound_name.is_empty():
 		_sound(
 			StringName(sound_name),
 			float(timing.get("volume", 1.0)),
@@ -314,7 +319,8 @@ func _time(screen: WgBattleScreen, timing: Dictionary, play_of: Dictionary) -> v
 	var color: Color = timing.get("color", Color.WHITE)
 	match str(timing.get("flash", "")):
 		"screen":
-			_flash_screen(color, seconds)
+			if first:
+				_flash_screen(color, seconds)
 		"picture":
 			_flash_picture(screen, play_of["on"], color, seconds)
 		"hide":

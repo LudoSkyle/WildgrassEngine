@@ -59,15 +59,15 @@ static func replaceable(battle: WgBattle, battler: WgBattler) -> bool:
 
 
 ## Those of `battler`'s side that could come in its place: of its trainer
-## (two trainers each send their own, step 8), alive, not out, not an egg,
-## in party order.
+## (two trainers each send their own, step 8), alive, in its ball (not at
+## a rotation battle's back, feature 46), not an egg, in party order.
 static func bench(battle: WgBattle, battler: WgBattler) -> Array[WgBattler]:
 	var found: Array[WgBattler] = []
 	for other: WgBattler in battle.sides[battler.side]:
 		if (
 			other.trainer_index == battler.trainer_index
 			and other.is_alive()
-			and not other.on_field()
+			and other.in_ball()
 			and not other.pokemon.is_egg()
 		):
 			found.append(other)
@@ -82,7 +82,7 @@ static func first_able(battle: WgBattle, side: int, position: int) -> WgBattler:
 		if (
 			battler.trainer_index == owner
 			and battler.is_alive()
-			and not battler.on_field()
+			and battler.in_ball()
 			and not battler.pokemon.is_egg()
 		):
 			return battler
@@ -210,12 +210,14 @@ static func _joined(battle: WgBattle, index: int) -> void:
 ## Whether the player is asked "Switch?" before the trainer sends its next
 ## Pokémon, as the reference's: a trainer's battle, the setup's
 ## `offers_switch` (the `battle_style` option), the player's Pokémon alive
-## and another able to come; never in a double (step 8).
+## and another able to come; never in a double (step 8), nor in a rotation
+## battle (feature 46: its style is always Set).
 static func asks_switch(battle: WgBattle) -> bool:
 	var own := battle.active(0)
 	if (
 		not has_trainer(battle)
 		or battle.places() > 1
+		or battle.setup.rotation
 		or not battle.setup.offers_switch
 		or own == null
 		or not own.is_alive()
@@ -223,7 +225,7 @@ static func asks_switch(battle: WgBattle) -> bool:
 		return false
 	return battle.sides[0].any(
 		func(other: WgBattler) -> bool:
-			return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
+			return other.is_alive() and other.in_ball() and not other.pokemon.is_egg()
 	)
 
 
@@ -251,7 +253,7 @@ static func answer(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
 	var next: WgBattler = own[index] if index >= 0 and index < own.size() else null
 	if (
 		index != -1
-		and (next == null or not next.is_alive() or next.on_field() or next.pokemon.is_egg())
+		and (next == null or not next.is_alive() or not next.in_ball() or next.pokemon.is_egg())
 	):
 		return []
 	var coming := battle.offered

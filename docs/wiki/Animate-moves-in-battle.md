@@ -54,6 +54,7 @@ A sheet alone is read as a `WgBattleAnimation` (`WgBattleAnimation.from_sheet()`
 | Field | What |
 |---|---|
 | `sheet`, `cell_size`, `fps` | the sheet, its cells, its frames a second |
+| `columns` | its cells across; 0 (the default): as many as its width holds |
 | `hue` | degrees its colours turn |
 | `anchor` | where a cell on a Pokémon stands: `TOP`, `MIDDLE` or `BOTTOM` of its picture |
 | `reverse` | for a foe's move: `TURN` (offsets turned), `TURN_CELLS` (cells turned too), `MIRROR` (mirrored), `NEVER` |
@@ -70,6 +71,10 @@ For an animation apart, make a scene whose root is a `WgBattleAnimationScene` wi
 - Its `User`, `Target` and `Between` nodes, if any, are placed on the Pokémon.
 - Animate its `user_offset`, `user_scale`, `user_modulate`, `user_visible`, `user_flash` (and the `target_` ones) to move the pictures.
 - Call `sound()` and `flash()` from a method track.
+
+## From Studio
+
+Studio's import writes the table and a full form for each animation a move plays, from the reference's RPG Maker animations, beside its sheet: `res://graphics/animations/001_ecras_face.tres`, its user's parts as `<number>_<name>_user.tres`. A damaging move its tables leave out plays animation 1, the generic hit; a status move, nothing. Imported again, it adds the moves the table lacks and keeps the rows you changed ([Studio: import a project](Studio-Import-a-project)).
 
 ## Tips
 
