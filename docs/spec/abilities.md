@@ -1077,6 +1077,71 @@ Tests: `tests/battle/unnerve_test.gd::test_as_one_says_it_has_two_abilities_not_
 `tests/battle/unnerve_test.gd::test_leaving_says_nothing`
 
 
+## Type-changing abilities
+
+### ABL-090 Aerilate, Galvanize, Pixilate and Refrigerate turn their holder's Normal moves into their type
+
+As the reference: Flying, Electric, Fairy and Ice, on the type the move
+is played with (`on_move_type_change`); its other moves, and the foe's,
+are left alone. Weather Ball is not turned (Normal under no weather,
+the weather's type else), nor a move whose procedure keeps its type
+(Hidden Power).
+
+- **Given** a holder of each, **when** it uses Tackle or Quick Attack,
+  **then** they are played with its type; Water Gun stays Water.
+- **Given** a Galvanize holder, **when** its Tackle is aimed at a Ground
+  type, **then** no damage.
+- **Given** Aerilate, **when** Weather Ball is used, **then** Normal; in
+  the rain with Refrigerate, Water. Hidden Power keeps its type.
+
+Tests: `tests/battle/type_changing_test.gd::test_each_turns_its_holder_s_normal_moves_into_its_type`,
+`tests/battle/type_changing_test.gd::test_a_galvanized_tackle_hits_as_electric`,
+`tests/battle/type_changing_test.gd::test_neither_turns_weather_ball`,
+`tests/battle/type_changing_test.gd::test_a_type_kept_by_its_procedure_is_not_turned`,
+`tests/battle/type_changing_test.gd::test_the_foe_s_moves_are_left_alone`
+
+### ABL-091 Aerilate, Galvanize, Pixilate and Refrigerate strengthen a move Normal by its data at × 1.3
+
+As the reference: the move's type by its data, so Weather Ball and Hidden
+Power are strengthened too, whatever type they are played with; the
+foe's moves are not.
+
+- **Given** a Galvanize holder, **when** its Tackle hits, **then** 1.3
+  times the damage of a like Electric move.
+- **Given** a Pixilate holder, **when** the power of Tackle, Weather Ball,
+  Hidden Power or a Tackle played as Fairy is counted, **then** × 1.3;
+  Water Gun, or the foe's Tackle, × 1.
+
+Tests: `tests/battle/type_changing_test.gd::test_a_galvanized_tackle_hits_harder_by_3_tenths_than_a_like_electric_move`,
+`tests/battle/type_changing_test.gd::test_the_boost_reads_the_move_s_data_type_and_its_holder_only`
+
+Why: the reference's factor, × 1.3; Poképédia says it is lower from the
+seventh generation, with the other wikis unreachable to confirm a
+departure.
+
+### ABL-092 Normalize turns all its holder's moves Normal, with no boost
+
+As the reference: every move but Weather Ball and a type kept by its
+procedure is played Normal, its power left alone. A Normalized Thunder
+Wave paralyses a Ground type.
+
+- **Given** a Normalize holder, **when** it uses Water Gun or Thunder
+  Shock, **then** they are played Normal; aimed at a Ghost type, no
+  damage.
+- **Given** a Normalize holder, **when** its Thunder Wave is aimed at a
+  Ground type, **then** it is paralysed; without Normalize, not.
+- **Given** a Normalize holder, **when** a move's power is counted,
+  **then** × 1.
+
+Why: as the reference's, no boost; Poképédia gives × 1.2 from the
+seventh generation, with the other wikis unreachable to confirm a
+departure.
+
+Tests: `tests/battle/type_changing_test.gd::test_normalize_turns_every_move_of_its_holder_normal`,
+`tests/battle/type_changing_test.gd::test_a_normalized_move_cannot_touch_a_ghost`,
+`tests/battle/type_changing_test.gd::test_a_normalized_thunder_wave_paralyses_a_ground_type`,
+`tests/battle/type_changing_test.gd::test_normalize_gives_no_boost`
+
 ## Imposter
 
 ### ABL-074 Imposter makes its holder a copy of the foe opposite as it comes in

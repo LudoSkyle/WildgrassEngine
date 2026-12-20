@@ -43,7 +43,7 @@ extends WgConfig
 @export var hatched_friendship := 120
 ## The moves the party screen uses by the engine's own work (feature 42),
 ## each a built-in use's name (`WgFieldMoves`): `share_hp`, `sweet_scent`,
-## `defog`. Such a move is offered whatever its common event, and this use
+## `defog`, `fly`. Such a move is offered whatever its common event, and this use
 ## wins, as the reference's moves of its own process; Defog is the main
 ## games'. A game's `WgFieldMoves.add()` wins over it.
 @export var field_moves: Dictionary = {
@@ -51,6 +51,7 @@ extends WgConfig
 	"soft_boiled": "share_hp",
 	"sweet_scent": "sweet_scent",
 	"defog": "defog",
+	"fly": "fly",
 }
 ## The weathers Defog blows away (feature 42): fog, as the main games'.
 @export var defog_weathers: Array[String] = ["fog"]

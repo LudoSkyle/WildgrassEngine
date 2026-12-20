@@ -702,3 +702,75 @@ Tests: `tests/studio/roaming_words_test.gd::test_user_data_reads_the_roaming_pok
 Why: the reference's `$user_data` holds the roaming Pokémon itself; the
 engine keeps a Pokémon as its data in the story, so it reads the roaming
 one, and the battle's end writes it.
+
+## The honey trees
+
+### ENC-062 A tree slathered draws its Pokémon, there to fight from 6 hours to 24 hours after
+
+Feature 42, as the reference's: `Wildgrass.honey_trees.slather(id)` draws
+tree `id`'s column, the Pokémon's index and its shakes, the time of the
+player's clock kept. `has_pokemon()` holds while the column is not 0 and
+fewer than `honey_tree_leave` seconds have passed (86,340); `can_battle()`
+once more than `honey_tree_wait` have too (21,540). The trees are
+`honey_tree_count` (21), numbered from 0; another number is logged and
+kept all the same.
+
+- **Given** tree 4 slathered at 1000 with a Pokémon drawn, **when** the
+  clock runs, **then** it is
+  there; at 1000 + 21,540 it cannot be fought, a second later it can; at
+  1000 + 86,339 it is still there, at 1000 + 86,340 gone.
+- **Given** tree 21, **when** it is read, **then** "no honey tree 21 (trees 0 to 20)" is
+  logged.
+
+Tests: `tests/wild/honey_trees_test.gd::test_a_pokemon_slathered_for_waits_six_hours_to_fight_and_leaves_at_twenty_four`,
+`tests/wild/honey_trees_test.gd::test_the_save_keeps_the_trees_and_the_last_one_a_tree_not_of_numbers_left`
+
+Why: the reference's clock is the player's (`Graphics.current_time`), as
+Platinum's: the owner chose the real clock for the Sample.
+
+### ENC-063 The draws are the reference's: the column, the index, the shakes, the last tree, the Munchlax trees
+
+The column: 0 (none), 1 or 2 in 10, 70 and 20 out of 100; on a Munchlax
+tree 0 to 3 in 9, 20, 70 and 1. The Pokémon's index in its column: 40,
+20, 20, 10, 5 and 5. The shakes, by column: 20, 59, 20, 1 (column 1); 1,
+20, 75, 4; 1, 1, 5, 93. The last tree (`last_tree`) draws the last index
+(`last_mon_index`) again 90 times in 100; the engine sets neither. A byte
+of the player's id divisible by the trees' count makes every tree a
+Munchlax tree. The Pokémon is the `encounters` config's
+`honey_tree_pokemon[column][index]` (Platinum's), its level in
+`honey_tree_levels` (5 to 15); `take()` gives it and empties the tree.
+
+- **Given** a plain id, **when** a tree is slathered 20,000 times, **then** the columns, the indexes and column
+  1's shakes come out in those hundredths; with a Munchlax id, the
+  Munchlax columns.
+- **Given** ids each with one byte divisible by 21, **when** a tree is
+  asked, **then** it is a Munchlax tree; with none, none is.
+- **Given** tree 4 the last, index 5 the last, **when** it is slathered,
+  **then** index 5 comes out
+  about 90.5 times in 100 there, 5 elsewhere.
+- **Given** tree 3 at column 2, index 5, **when** its Pokémon is asked,
+  **then** Heracross, levels 5 to
+  15 all drawn; tree 6 at column 3 gives Munchlax and is empty after.
+
+Tests: `tests/wild/honey_trees_test.gd::test_the_column_the_index_and_the_shakes_are_drawn_with_the_reference_s_chances`,
+`tests/wild/honey_trees_test.gd::test_a_byte_of_the_player_s_id_divisible_by_the_trees_count_makes_every_tree_munchlax`,
+`tests/wild/honey_trees_test.gd::test_the_last_tree_draws_the_last_pokemon_s_index_again_nine_times_in_ten`,
+`tests/wild/honey_trees_test.gd::test_the_pokemon_is_its_column_s_at_its_index_and_leaves_the_tree_empty_once_taken`
+
+Why: the reference's Munchlax test reads the player's id, not the tree,
+so every tree or none is one; Platinum picks four trees from the id. One
+wiki read says so, short of the two the engine departs on: kept as the
+reference's.
+
+### ENC-064 The trees are saved
+
+The `honey_trees` part keeps each tree slathered, the last tree and the
+last index. A tree whose number or fields are not numbers is left.
+
+- **Given** tree 2 slathered, the last tree 2 and index 3, **when** the
+  part goes through JSON and back, a tree "x" and a tree "7" not of
+  numbers added, **then** tree 2 is as it was, the last ones too, and no
+  other tree is kept.
+
+Tests: `tests/wild/honey_trees_test.gd::test_the_save_keeps_the_trees_and_the_last_one_a_tree_not_of_numbers_left`
+

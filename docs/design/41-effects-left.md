@@ -622,6 +622,14 @@ Visible choices:
   that type); the reference varies.
 - Reflect Type tests Arceus and Silvally on its target, with no words.
 
+Batch 21 is built (MOV-286 to MOV-290). Each sets its types through
+`retype()` of `battle_field.gd`, which says 19:899; Camouflage reads its
+type by the battle's place in `camouflage_types`. Everything keeps the
+reference: the wikis are silent on a move changing nothing, and only
+Poképédia has Reflect Type fail from a Multitype user. Conversion and
+Conversion 2 keep a type added after their user's own, as the reference
+sets only the first two.
+
 ### Batch 22: Entrainment, Role Play, Skill Swap, Simple Beam, Worry Seed, Power of Alchemy, Receiver
 
 An ability given, copied or swapped, with changing an ability and its
@@ -803,6 +811,14 @@ Visible choices:
 - ×1.3 in the reference, ×1.2 in the main games since Gen 7.
 - The reference boosts a move that kept its type (Weather Ball, Hidden
   Power, Judgment).
+
+Batch 33 is built (ABL-090 to ABL-092), as the reference throughout:
+Poképédia gives a lower factor from the seventh generation (and × 1.2 to
+Normalize), but Bulbapedia and the fandom are unreachable, so no
+departure. The abilities are
+`abilities/type_changing.gd` (`on_move_type_change`, and the boost read on
+the move's data type); a Normalize holder's Thunder Wave skips the Ground
+check of `battle_statuses.gd`, as the reference's.
 
 ### Batch 34: Electric Surge, Grassy Surge, Misty Surge, Psychic Surge, Slush Rush, Surge Surfer, Quick Feet
 

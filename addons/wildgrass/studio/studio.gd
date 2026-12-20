@@ -94,11 +94,14 @@ const RIDE := {
 }
 ## The reference's warps out of a map (feature 36): switch 20 where one
 ## flies out (outside), 21 where one digs out (inside); a warp from outside
-## inside keeps the way back in variables 23 to 25.
+## inside keeps the way back in variables 23 to 25. Fly (feature 42) runs
+## common event 15, variables 26 to 28 holding the map's number, x and y.
 const MAP := {
 	"fly_flag": "switch_20",
 	"dig_flag": "switch_21",
 	"way_back_values": ["variable_23", "variable_24", "variable_25"],
+	"fly_event": 15,
+	"fly_values": ["variable_26", "variable_27", "variable_28"],
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.

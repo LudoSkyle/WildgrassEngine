@@ -81,6 +81,9 @@ func read(id: StringName) -> WgZone:
 	var position: Dictionary = data.get("position") if data.get("position") is Dictionary else {}
 	if position.get("x") is float and position.get("y") is float:
 		zone.position = Vector2i(int(position["x"]), int(position["y"]))
+	var warp: Dictionary = data.get("warp") if data.get("warp") is Dictionary else {}
+	if warp.get("x") is float and warp.get("y") is float and not zone.maps.is_empty():
+		zone.fly_point = {"map": zone.maps[0], "cell": Vector2i(int(warp["x"]), int(warp["y"]))}
 	for group: Variant in _list(data, "wildGroups"):
 		zone.encounters.append(StringName(str(group)))
 	return zone

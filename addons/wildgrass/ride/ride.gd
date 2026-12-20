@@ -259,6 +259,19 @@ func get_off() -> bool:
 	return true
 
 
+## Ready for a flight, as the reference's before Fly takes the player away:
+## surfing ends at once, back on the bike ridden before it or on foot;
+## `held` is let go; the player stands on the ground (level 0). A bike
+## ridden stays.
+func take_off() -> void:
+	held = false
+	if surfing():
+		_leave_surf()
+	var player := _player()
+	if player != null:
+		player.level = 0
+
+
 ## Each frame: the surfing player's bob; the engine's landing at the
 ## player's first free frame; the player standing on a hole, no way
 ## pressed, falls; the Acro Bike's tricks.

@@ -1645,6 +1645,83 @@ Why: Better than the reference: the holder plays the move it sends back,
 its user the target, as the main games; the reference has the user play
 it on itself.
 
+### MOV-286 Camouflage gives its user the battle's place's type
+
+Camouflage's user takes as its only type the one of the battle's place,
+the terrain first (`camouflage_types`, the reference's table): "{pokemon}
+transformed into the {type} type!". A type added after its own is gone.
+A place with no type keeps it off, unsaid.
+
+- **Given** a battle in a cave, **when** a Pokémon uses Camouflage,
+  **then** it is Rock alone.
+
+Tests: `tests/battle/typed_moves_test.gd::test_the_batch_s_procedures_are_given_to_the_service`,
+`tests/battle/typed_moves_test.gd::test_retype_sets_one_type_its_added_one_gone_or_kept_saying_so`,
+`tests/battle/typed_moves_test.gd::test_camouflage_takes_the_place_s_type`,
+`tests/battle/typed_moves_test.gd::test_camouflage_reads_the_terrain_first_and_regular_ground_by_default`,
+`tests/battle/typed_moves_test.gd::test_camouflage_on_a_place_with_no_type_changes_nothing_unsaid`,
+`tests/battle/typed_moves_test.gd::test_camouflage_s_types_are_the_reference_s`
+
+### MOV-287 Soak makes its target Water alone
+
+Soak's target is Water alone till it leaves, a type added after its own
+gone, marked so: "{pokemon} transformed into the Water type!". A target
+marked already, Water alone, behind a doll or with Multitype or RKS System
+is left out, as the reference; "But it failed!" when all are. Magic Powder
+gives Psychic the same way.
+
+- **Given** a Normal and Flying foe, **when** a Pokémon uses Soak on it,
+  **then** the foe is Water alone.
+
+Tests: `tests/battle/typed_moves_test.gd::test_soak_makes_its_target_water_alone_till_it_leaves`,
+`tests/battle/typed_moves_test.gd::test_soak_gives_each_move_its_type`,
+`tests/battle/typed_moves_test.gd::test_soak_fails_on_a_target_left_out`,
+`tests/battle/typed_moves_test.gd::test_soak_on_a_water_type_with_another_works`,
+`tests/battle/typed_moves_test.gd::test_soak_leaves_out_only_the_targets_left_out`
+
+### MOV-288 Conversion gives its user its first move's type
+
+Conversion's user takes the type of its first move as its own, a type
+added after them kept, as the reference: "{pokemon} transformed into the
+{type} type!". It works on a user of that type already.
+
+- **Given** a Pokémon knowing Ember first, **when** it uses Conversion,
+  **then** it is Fire.
+
+Tests: `tests/battle/typed_moves_test.gd::test_conversion_takes_its_first_move_s_type_its_added_one_kept`,
+`tests/battle/typed_moves_test.gd::test_conversion_with_a_typeless_first_move_leaves_its_user_typeless`
+
+### MOV-289 Conversion 2 gives its user a type resisting its target's last move
+
+Conversion 2's user takes a type drawn among those resisting the type of
+the move its target used last, an immunity counting, its own types among
+them, a type added after its own kept, as the reference. "But it failed!"
+when its target used no move, or only Struggle, Revelation Dance or a
+typeless one.
+
+- **Given** a foe that used Tackle, **when** a Pokémon uses Conversion 2,
+  **then** it is Ghost or Rock.
+
+Tests: `tests/battle/typed_moves_test.gd::test_conversion_2_takes_a_type_resisting_its_target_s_last_move`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_draws_among_every_resisting_type`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_reads_the_target_that_moved_last`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_fails_on_a_move_it_cannot_read`,
+`tests/battle/typed_moves_test.gd::test_conversion_2_on_a_type_none_resists_changes_nothing`
+
+### MOV-290 Reflect Type gives its user its target's types
+
+Reflect Type's user takes its target's types, the type added after them
+too (its own typeless: Normal): "{pokemon}'s type became the same as
+{target}'s type!". A typeless target, or Arceus or Silvally, changes
+nothing, unsaid, as the reference.
+
+- **Given** a Normal and Flying foe, **when** a Pokémon uses Reflect Type
+  on it, **then** it is Normal and Flying.
+
+Tests: `tests/battle/typed_moves_test.gd::test_reflect_type_copies_its_target_s_types_its_added_one_too`,
+`tests/battle/typed_moves_test.gd::test_reflect_type_on_a_target_with_its_added_type_alone_gives_normal`,
+`tests/battle/typed_moves_test.gd::test_reflect_type_changes_nothing_on_a_typeless_target_or_arceus`
+
 ### MOV-291 Entrainment, Simple Beam and Worry Seed give their target an ability
 
 Entrainment gives its target its user's ability, Simple Beam Simple,
