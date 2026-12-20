@@ -360,6 +360,7 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.party.in_battle` | {pokemon} is already in battle! | `100020:32` |
 | `wg.party.no_energy` | {pokemon} has no energy left to battle! | `100020:33` |
 | `wg.party.egg_cannot_battle` | An Egg can't battle! | `100020:34` |
+| `wg.party.trapped` | {pokemon} can't be switched out! | `100020:36` |
 | `wg.party.move` | Move | `100023:8` |
 | `wg.party.give` | Give | `100023:146` |
 | `wg.party.take` | Take | `100023:147` |
@@ -917,6 +918,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.go.three` | Go! {pokemon}, {other}, and {third}! (a triple) | `100018:14` |
 | `wg.battle.shift` | {pokemon} moved to the center! (a triple's Shift) | `100059:316` |
 | `wg.battle.shift.foe` | The opposing {pokemon} moved to the center! (a wild one's too) | `100059:318` |
+| `wg.battle.rotate.left` | {trainer}'s Pokémon rotated to the left! (a rotation battle's right one in; 18:40 the same words) | `100018:39` |
+| `wg.battle.rotate.right` | {trainer}'s Pokémon rotated to the right! (a rotation battle's left one in; 18:42 the same words) | `100018:41` |
 | `wg.battle.go.in_charge` | You're in charge, {pokemon}! | `100018:22` |
 | `wg.battle.go.for_it` | Go for it, {pokemon}! | `100018:23` |
 | `wg.battle.go.little_more` | Just a little more! Hang in there, {pokemon}! | `100018:24` |

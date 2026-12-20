@@ -32,6 +32,9 @@ const FOE_WAIT := 0.2
 const OPEN := 0.1
 const GROW := 0.1
 const STILL := 0.3
+## A foe's Pokémon without a ball (`WgBattleSetup.foe_without_ball`)
+## glides in from the right edge in `GLIDE`, as a follower would.
+const GLIDE := 0.1
 ## A Pokémon called back: still `BACK_WAIT`, its ball opening at its place
 ## in `OPEN`, then it shrinks into it in `GROW`.
 const BACK_WAIT := 0.2
@@ -52,6 +55,8 @@ const PLAYER_AT_DOUBLE := Vector2(58, 188)
 ## second ally's a step further.
 const ALLY_AT := Vector2(118, 188)
 const ALLY_STEP := Vector2(60, 0)
+## The screen's width, which a Pokémon gliding in starts past.
+const SCREEN_WIDTH := 320.0
 ## Time sums drift: a frame counted this close to its time.
 const EPSILON := 0.0001
 
@@ -246,9 +251,9 @@ static func _leave(screen: WgBattleScreen) -> void:
 
 
 ## A Pokémon sent out: a wild foe as the battle starts slides in, black
-## (the player's picture from the other side), then shows; else out of its
-## ball, the player's thrown from the hand, a foe's at its place; its cry,
-## its bar.
+## (the player's picture from the other side), then shows; a foe's without
+## a ball glides in; else out of its ball, the player's thrown from the
+## hand, a foe's at its place; its cry, its bar.
 static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var battler := event.battler
 	var slot := screen._slot_out(event)
@@ -269,6 +274,9 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		_show_bar(screen, slot, battler, hp)
 	if sliding:
 		await _slide(screen, sprite, anchor)
+	elif battler.side == 1 and screen.battle.setup.foe_without_ball:
+		screen.battle.setup.foe_without_ball = false
+		await _glide(screen, sprite, anchor)
 	else:
 		await _out_of_ball(screen, event, sprite, anchor)
 	screen._cry(battler)
@@ -310,6 +318,14 @@ static func slide_sides(
 			for index in own.size():
 				own[index].position = own_at[index] + shift
 	)
+
+
+static func _glide(screen: WgBattleScreen, sprite: Sprite2D, anchor: Vector2) -> void:
+	var texture := sprite.texture
+	var start := Vector2(SCREEN_WIDTH + (texture.get_width() if texture != null else 0), anchor.y)
+	sprite.visible = true
+	sprite.scale = Vector2.ONE
+	await screen._animate(GLIDE, func(t: float) -> void: sprite.position = start.lerp(anchor, t))
 
 
 static func _out_of_ball(

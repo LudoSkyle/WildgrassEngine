@@ -76,6 +76,8 @@ var _star: TextureRect
 var _in := 1.0
 ## Its place, kept while it slides.
 var _home := Vector2.ZERO
+## How far its `bounce` has it below its place.
+var _lifted := 0
 ## A triple's bar: the `_3v3` pictures' suffix.
 var _suffix := ""
 
@@ -152,7 +154,7 @@ func slide(seconds: float) -> void:
 ## time goes, or is out at once if unseen.
 func _shown_changed() -> void:
 	if _in == 0.0 or _in == 1.0:
-		_home = position
+		_home = position - Vector2(0.0, _lifted)
 	if shown:
 		visible = true
 		_place()
@@ -161,7 +163,8 @@ func _shown_changed() -> void:
 
 
 ## At its share `_in` of the way from its edge to its place: as the
-## reference's discreet move, the pixel cut down.
+## reference's discreet move, the pixel cut down. Shown and in, `bounce`
+## below; its slide moves it alone, as the reference's.
 func _place() -> void:
 	var height := 0.0
 	if _background.texture != null:
@@ -169,7 +172,14 @@ func _place() -> void:
 	var edge := get_parent_area_size().y + height
 	if battler != null and battler.side == 1:
 		edge = -height
-	position = Vector2(_home.x, int(lerpf(edge, _home.y, _in)))
+	_lifted = bounce if shown and _in == 1.0 else 0
+	position = Vector2(_home.x, int(lerpf(edge, _home.y, _in)) + _lifted)
+
+
+## Its `bounce` changed: shown and in, at its place with it.
+func _bounced(_by: int) -> void:
+	if shown and _in == 1.0:
+		_place()
 
 
 func refresh() -> void:

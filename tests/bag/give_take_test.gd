@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 var _gifts: Array[String] = []
@@ -91,6 +92,40 @@ func test_an_item_of_a_reveal_pocket_shows_while_written_then_goes_on_by_itself(
 	assert_object(_reveal()).is_null()
 
 
+func test_a_click_anywhere_on_a_reveal_is_its_message_s_confirm_key_its_wait_kept() -> void:
+	var done := [false]
+	var talk := func() -> void:
+		await _world.dialogue.say("[give=bell]You got the Bell!")
+		done[0] = true
+	talk.call()
+	_world.screens.advance(1.0)
+	var pointer := _reveal().get_node("Pointer") as Control
+	assert_that(pointer.get_rect()).is_equal(Rect2(Vector2.ZERO, _reveal().size))
+	Mouse.press_on(pointer, Vector2(5, 5))
+	assert_str(_box().shown_text()).is_equal("You got the Bell!")
+	Mouse.press_on(pointer, Vector2(5, 5))
+	_box().advance(0.9)
+	assert_bool(done[0]).is_false()
+	_box().advance(0.2)
+	assert_bool(done[0]).is_true()
+
+
+func test_over_a_reveal_the_wheel_and_the_right_button_are_its_message_s_keys() -> void:
+	var answer := [-2]
+	var ask := func() -> void:
+		answer[0] = await _world.dialogue.ask("[reveal=bell]Ring it?", ["Yes", "No"])
+	ask.call()
+	_box().advance(10.0)
+	_world.screens.advance(1.0)
+	var pointer := _reveal().get_node("Pointer") as Control
+	_key(MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(_box()._selected).is_equal(1)
+	_key(MOUSE_BUTTON_WHEEL_UP)
+	assert_int(_box()._selected).is_equal(0)
+	Mouse.press_on(pointer, Vector2(5, 5))
+	assert_int(answer[0]).is_equal(0)
+
+
 func test_a_reveal_closes_with_its_dialogue() -> void:
 	_world.dialogue.say("[give=bell]You got the Bell!")
 	var shown := _reveal()
@@ -126,6 +161,9 @@ func test_a_fading_reveal_fades_in_and_out_then_goes() -> void:
 	reveal.close()
 	assert_bool(reveal.is_closed()).is_true()
 	assert_bool(reveal.is_queued_for_deletion()).is_false()
+	# Fading, it lets the pointer through.
+	var pointer := reveal.get_node("Pointer") as Control
+	assert_int(pointer.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 	reveal.advance(0.1)
 	assert_float(reveal.modulate.a).is_equal_approx(0.5, 0.001)
 	assert_bool(reveal.is_queued_for_deletion()).is_false()
@@ -140,3 +178,8 @@ func test_the_bag_s_tags_keep_no_service_alive() -> void:
 	other.cleanup()
 	other = null
 	assert_object(bag_ref.get_ref()).is_null()
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

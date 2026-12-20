@@ -478,3 +478,29 @@ func test_the_party_balls_are_drawn_again_at_each_choice() -> void:
 	ScreenTrainer.balls(screen, true)
 	await await_idle_frame()
 	assert_str(balls.drawn[0][0]).is_equal("status")
+
+
+func test_the_no_ball_flag_sends_its_first_pokemon_without_a_ball_once_and_is_cleared() -> void:
+	_joey(5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.battles.config().no_ball_flag = "switch_45"
+	_world.story.set_flag(&"switch_45")
+	# A wild battle leaves it on: a trainer's first Pokémon only.
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 2)))).is_equal(
+		"won"
+	)
+	assert_bool(_world.story.has(&"switch_45")).is_true()
+	var balls := func() -> int: return _world.fake_audio.played.count("play ball_open")
+	var thrown: int = balls.call()
+	_world.party.heal()
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start()).is_equal("won")
+	assert_bool(_world.story.has(&"switch_45")).is_false()
+	# The player's ball opens; the foe's Flamon glides in with none.
+	assert_int(balls.call() - thrown).is_equal(1)
+	thrown = balls.call()
+	_world.party.heal()
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start()).is_equal("won")
+	assert_int(balls.call() - thrown).is_equal(2)

@@ -1601,6 +1601,33 @@ Cancel closes, back to the entry; confirm does nothing.
 Tests: `tests/maps/world_map_screen_test.gd::test_in_habitat_cancel_and_confirm_sound_in_view_they_do_not`,
 `tests/maps/world_map_screen_test.gd::test_the_entry_s_habitat_key_opens_the_world_map_on_its_species`
 
+### MVE-135 The pointer puts the cursor on the cell under it, the map staying where it is
+
+Over a cell of the map shown, the cursor goes there at once and the zone
+under it is named, quietly; off the map, nothing. The map does not move
+under the pointer, zoomed or not: only the keys move it. A click on a cell
+puts the cursor there, then is the confirm key, with its sound or not as
+the key's (MVE-112); in Fly's mode, on a zone one may fly to, it flies
+there. The right button is cancel; the wheel does nothing.
+
+- **Given** the town map of North centred in the area, **when** the
+  pointer moves over its cell (3, 0), **then** the cursor is there,
+  "Route"; off the map, it stays.
+- **Given** a map larger than the area, **when** the pointer moves to its
+  edge, **then** the cursor follows and the map stays; after a key moved
+  it, the pointer reads the cell where the map went.
+- **Given** Fly's mode, **when** the town's cell is clicked, **then** the
+  screen closes, flown to the town; on the cave, no fly point, nothing.
+
+Tests: `tests/maps/world_map_screen_test.gd::test_the_pointer_puts_the_cursor_on_the_cell_under_it_naming_its_zone`,
+`tests/maps/world_map_screen_test.gd::test_on_a_map_larger_than_the_area_the_pointer_leaves_it_where_it_is`,
+`tests/maps/world_map_screen_test.gd::test_a_click_on_a_cell_is_confirm_there_its_sound_as_the_key_s`,
+`tests/maps/fly_test.gd::test_a_click_on_a_zone_with_a_fly_point_flies_there_elsewhere_nothing`
+
+Why: the reference's world map takes no pointer; hover and click where
+there is a cursor, as every screen of the engine. Chosen by the owner,
+2026-12-20.
+
 ### MVE-113 The town map spots every roamer and shows its zone, its icon on one of its cells
 
 The icon is centred on a cell of its zone drawn at each opening; a

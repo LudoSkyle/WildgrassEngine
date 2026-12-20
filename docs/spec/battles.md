@@ -552,10 +552,14 @@ Tests: `tests/battle/place_effects_test.gd::test_a_place_s_effect_is_felt_by_who
 - **Given** Studio's lines, **when** the battle's words are read, **then**
   the player's, the wild one's and the trainer's are Studio's three
   lines.
+- **Given** Pay Day's coins, scattered or picked up, **when** Studio's
+  lines are read, **then** each is one line, about no Pokémon: no wild
+  one's, no trainer's.
 
 Tests: `tests/battle/battle_test.gd::test_a_trainer_s_pokemon_has_its_own_words`,
 `tests/battle/battle_test.gd::test_won_once_the_foe_faints_what_the_battle_did_kept`,
-`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`
+`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`,
+`tests/battle/pay_day_test.gd::test_studio_s_pay_day_lines_are_one_each_about_no_pokemon`
 
 ### BTL-022 A move that cannot touch its target has no effect, and says so
 
@@ -1020,7 +1024,7 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_form_changed_shows_its_pictur
 ### BTL-061 In a Studio project, the battle's sounds and switches are Studio's
 
 Its sound design for the battle's sounds and musics, the project's `Down`
-for a faint, switches 40, 41, 42 and 50 for the battle's flags; the
+for a faint, switches 40, 41, 42, 45 and 50 for the battle's flags; the
 importer writes them, with the return point, into the game's `battle`
 config, its other fields kept.
 
@@ -1477,6 +1481,53 @@ the move it chose last, the first at its first choice.
 
 Tests: `tests/battle/double_screen_test.gd::test_each_pokemon_s_moves_show_the_cursor_on_the_move_it_chose_last`
 
+### BTL-230 The Pokémon choosing bounces, its bar the other way, while its menu, its moves or its target show
+
+As the reference's, in both looks (`battle_screen_bounce.gd`): its
+picture stands 0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0 pixels down, a step
+each tenth of a second, round and round on the screen's clock; its bar
+as far up. It goes on from the menu through the moves, starts again from
+its first step for a target asked and on the menu again; leaving for the
+bag, the party screen, a run or once its move is chosen, both are back
+at their place; a picture something else moves meanwhile (the screen
+playing) is let go, left where it is put. Studio's bar bounces only once in: its slide moves it
+alone, as the reference's, whose bar's own move comes after.
+
+- **Given** the menu, **when** 0.05 s then 0.1 s a tick go by, **then**
+  the picture stands 0, 1, … 5, 5, … 1, 0, then 0 again, down, the bar
+  as far up.
+- **Given** FIGHT, **then** it goes on through the moves; Cancel: both at
+  their place, then from the first step again.
+- **Given** POKÉMON, **then** both at their place while the party screen
+  shows.
+- **Given** the picture moved to (10, 10) on the menu, **then** it stays
+  there, bouncing or stopped.
+- **Given** a double, **when** Plainmon's Pound asks its target, **then**
+  it bounces from its first step again; Cancel, the moves again from the
+  first step; the target chosen, it is at its place as Aquamon chooses.
+- **Given** Studio's look, **when** 0.55 s went by on the menu, **then**
+  the picture is 5 pixels below its place, its bar 5 above; its bar shown
+  again with Y, its slide moves it alone until it is in.
+
+Tests: `tests/battle/choosing_screen_test.gd::test_the_step_is_one_a_tenth_of_a_second_the_last_held_round_and_round`,
+`tests/battle/choosing_screen_test.gd::test_the_pokemon_choosing_bounces_down_its_bar_up_through_its_menu_and_moves`,
+`tests/battle/choosing_screen_test.gd::test_in_a_double_it_starts_again_for_the_target_and_stops_once_it_is_chosen`,
+`tests/battle/choosing_screen_test.gd::test_a_picture_something_else_moves_is_let_go_left_where_it_is_put`,
+`tests/battle/choosing_screen_test.gd::test_studio_s_picture_bounces_down_its_bar_up`,
+`tests/studio/battle_motion_look_test.gd::test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is`
+
+### BTL-231 A move the game's data lacks asks no target, the choice taken
+
+A Pokémon may know a move the game's moves do not have (data changed
+under a save). Chosen, no target is asked (the foe in front); the logic
+takes the choice and the turn plays, that move doing nothing.
+
+- **Given** Plainmon's first move `mystery`, unknown, **when** FIGHT
+  then it is chosen, **then** "The wild Flamon used Splash!", "But
+  nothing happened!", and the menu again.
+
+Tests: `tests/battle/choosing_screen_test.gd::test_a_move_the_data_lacks_asks_no_target_and_the_choice_goes_on`
+
 ### BTL-083 A move that may hit more than one asks its target in the box; those out of its reach are dimmed
 
 The foes on top, the player's side below, each as it stands; the cursor
@@ -1770,7 +1821,8 @@ is no option to turn the animations off.
   **when** it goes through, **then** the first on Plainmon, then the
   second on the foe; Plainmon's bar back once it ended.
 - **Given** a spread move in a double, **when** it goes through, **then**
-  its user's part once, then its target's on both foes at once.
+  its user's part once, then its target's on both foes at once; its
+  screen cells, sounds and screen flashes once.
 - **Given** a table naming only Ember, **when** Tackle goes through,
   **then** nothing plays, and the battle takes as long as with no table.
 - **Given** Tackle's file missing, **when** it goes through, **then**
@@ -1780,6 +1832,7 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_the_user_plays_on_the_user_first`,
 `tests/battle/move_animation_screen_test.gd::test_the_user_s_bar_comes_back_once_its_animation_ends`,
 `tests/battle/move_animation_screen_test.gd::test_a_spread_move_plays_its_user_s_part_once_and_its_target_s_on_each_foe`,
+`tests/battle/move_animation_screen_test.gd::test_a_spread_move_draws_its_screen_cells_sounds_and_flashes_once`,
 `tests/battle/move_animation_screen_test.gd::test_a_move_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
 `tests/battle/move_animation_screen_test.gd::test_a_missing_file_plays_nothing_and_is_reported`
 
@@ -1787,7 +1840,8 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 
 As the reference's RPG Maker animations: a cell standing for the user's
 or the target's picture moves, zooms and fades it; a screen cell stands
-at (160, 136), turned through (160, 110) for a foe's move; the sheet's
+at (160, 136), turned through (160, 86) for a foe's move (the
+reference's (160, 36) less its offset); the sheet's
 colours turn by its hue; a timing plays a sound or flashes at its frame.
 A scene's `AnimationPlayer` plays on the same clock and moves the
 pictures through its own fields.
@@ -1799,7 +1853,7 @@ pictures through its own fields.
   **when** it plays, **then** the picture moved, then back, its sound
   played.
 - **Given** a screen cell at (10, 4), **when** a foe's move plays it,
-  **then** it stands at (150, 80).
+  **then** it stands at (150, 32).
 - **Given** a foe's Quick Attack whose cells turn (`TURN_CELLS`), **when**
   it plays, **then** each offset and cell turned, on the top of the
   player's picture, its own picture moved the other way; mirrored
@@ -1821,6 +1875,8 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_full_form_moves_the_t
 - **Given** a sheet of ten cells, seven drawn, **when** read, **then**
   seven frames at 20 a second; an empty cell between two drawn ones is
   kept; an empty sheet plays its first cell.
+- **Given** a sheet 7 cells wide set to 5 across, **then** its sixth cell
+  is the first of its second row.
 - **Given** a row that is not an object and a row with an unknown key,
   **when** the table loads, **then** both are reported and the first left
   out.
@@ -1829,7 +1885,146 @@ Tests: `tests/battle/battle_animation_test.gd::test_a_sheet_plays_each_cell_up_t
 `tests/battle/battle_animation_test.gd::test_a_sheet_keeps_an_empty_cell_before_a_drawn_one`,
 `tests/battle/battle_animation_test.gd::test_an_empty_sheet_plays_its_first_cell_and_none_without_a_sheet`,
 `tests/battle/battle_animation_test.gd::test_a_cell_s_region_goes_left_to_right_then_down`,
+`tests/battle/battle_animation_test.gd::test_a_sheet_of_set_columns_goes_down_after_them_whatever_its_width`,
 `tests/battle/battle_animation_test.gd::test_the_table_reports_a_row_not_an_object_and_an_unknown_key`
+
+## Rotation battles
+
+A rotation battle, as the main games' fifth generation: one Pokémon of
+each side fights at the front, two more stand at its back, and rotating
+brings one of them to the front. The reference has no such format; the
+wikis' rules are the source. A trainer's battle starts one (TRN-130); a
+battle made in code sets `WgBattleSetup.rotation`.
+
+### BTL-147 A rotation battle puts one of each side at the front, its next two standing at its back
+
+As the battle starts, the first three able of each side come out
+together, said as a triple's: "Ace Amy sent out Flamon, Aquamon, and
+Icemon!", "Go! Plainmon, Leafmon, and Birdmon!", each foe seen in the
+Pokédex. The first stands at the front, on the field (`places()` 1); the
+second at its left, the third at its right, out but off the field
+(`WgBattler.ring` `left`, `right`; `on_field()` and `in_ball()` false),
+so nothing on the field reaches them. `WgBattle.ring(side)` gives the
+three, `[front, left, right]`, null where none stands: with fewer than
+three able, the places from the right stay empty.
+
+- **Given** Plainmon, Leafmon, Birdmon and Crowmon against Amy's Flamon,
+  Aquamon and Icemon, **when** the battle starts, **then** one line each
+  side names the three, only Plainmon and Flamon are sent out, Leafmon
+  stands at the left and Birdmon at the right, Crowmon in its ball.
+- **Given** a party whose second has fainted, **when** the battle starts,
+  **then** Plainmon at the front, Birdmon at its left, its right empty.
+
+Tests: `tests/battle/rotation_battle_test.gd::test_the_first_three_come_out_together_the_first_at_the_front_two_at_its_back`,
+`tests/battle/rotation_battle_test.gd::test_with_fewer_than_three_able_the_places_from_the_right_stay_empty`
+
+### BTL-148 The front may rotate one at its back in, before any move; the one coming uses the move chosen
+
+`WgBattleChoice.rotate` (`left`, `right`) asks it with a move, which is
+then the move of the one coming (`WgBattle.can_rotate()`: a rotation
+battle, the front, one standing alive that way). The rotation goes with
+the switches, before items, Mega Evolutions and moves of any priority;
+two rotations, or a rotation and a switch, by speed. The three turn as a
+wheel: from front, left, right, the left one in gives left, right,
+front; the right one in, right, front, left. "{trainer}'s Pokémon rotated
+to the right!" when the left one comes, "…to the left!" when the right
+one does (the word names where the front goes): the player's name for
+the player's side, the trainer's for a foe's; a `rotate` event. A move
+aimed at the front hits whoever stands there when it is used. Refused (no
+one that way, one fainted, a move without PP of the one coming), the
+player chooses again, nothing said; a Mega Evolution asked with a
+rotation is left out. Nothing holds the front in: Mean Look, a trap,
+Shadow Tag never stop a rotation.
+
+- **Given** Plainmon at the front, **when** it rotates Leafmon in with
+  Tackle, **then** "Red's Pokémon rotated to the right!", Leafmon uses
+  Tackle, the three now Leafmon, Birdmon, Plainmon; Plainmon back with
+  the right, "…to the left!".
+- **Given** a foe's Quick Attack, **when** the player rotates Birdmon in,
+  **then** the rotation first, and Quick Attack hits Birdmon.
+- **Given** a front held by Mean Look, **when** it rotates, **then** it
+  may.
+- **Given** Studio's lines, **when** a rotation is said, **then** 18:39 and
+  18:41 (the second of each pair has the same words).
+
+Tests: `tests/battle/rotation_battle_test.gd::test_rotating_brings_the_back_one_in_which_uses_its_move_the_same_turn`,
+`tests/battle/rotation_battle_test.gd::test_a_rotation_goes_with_the_switches_before_any_move_two_by_speed`,
+`tests/battle/rotation_battle_test.gd::test_only_a_front_with_one_standing_that_way_may_rotate_nothing_holds_it_in`,
+`tests/battle/rotation_battle_test.gd::test_a_move_chosen_with_a_rotation_is_the_one_coming_s`,
+`tests/studio/rotation_words_test.gd::test_a_rotation_s_words_are_studio_s_lines_39_and_41`
+
+Why: the main games' rotation is free and comes before the moves
+(Bulbapedia, the fandom wiki); which word goes with which turn, no source
+says: the French and German lines name where the front goes.
+
+### BTL-149 Rotating loses nothing, and at the back nothing counts down and no status hurts
+
+A rotation is not a switch: the one leaving keeps its stages, its status
+and its count, its effects; no entry and no recall. At the back, its
+effects' turns wait (`count_down()` skips it) and no end of turn's
+effect reaches it, poison's neither.
+
+- **Given** a front at +2 Attack, badly poisoned, held, **when** it
+  rotates out, **then** all of it stays.
+- **Given** one at the back poisoned, an effect of 3 turns on it, **when**
+  a turn ends, **then** its HP and its effect's 3 turns stay.
+
+Tests: `tests/battle/rotation_battle_test.gd::test_rotating_keeps_the_stages_the_status_and_the_effects`,
+`tests/battle/rotation_battle_test.gd::test_at_the_back_nothing_counts_down_and_no_status_hurts`
+
+### BTL-150 The back is not the bench: a switch brings one from its ball, and no switch is offered
+
+POKÉMON switches the front with one in its ball, as a single battle's;
+one at the back is refused, the party screen saying it is already in
+battle. The player is never asked to switch when the trainer's Pokémon
+faints: a rotation battle's style is always Set.
+
+- **Given** Crowmon in its ball, **when** the player switches to Leafmon
+  at the back, **then** it is refused; to Crowmon, Crowmon comes to the
+  front, Plainmon to its ball, the back as it was.
+
+Tests: `tests/battle/rotation_battle_test.gd::test_the_back_is_not_the_bench_a_switch_takes_one_in_its_ball`
+
+### BTL-151 A fainted front is replaced from the bench; with none, the one at the back on the left rotates in
+
+At the turn's end, a fainted front is replaced from its trainer's bench,
+as a single battle's: the player chooses (`needs()`' `replace`), a
+trainer's AI weighs; those at the back stay there. With the bench empty,
+the one at the back on the left, else the one on the right, rotates in
+by itself, its words said, the fallen one leaving the ring: no turn
+starts with no Pokémon at the front. The battle is lost only once those
+at the back fell too.
+
+- **Given** the player's front fainted, Crowmon in its ball, **when**
+  asked, **then** Leafmon at the back is refused, Crowmon is sent out.
+- **Given** the player's front fainted, none in its ball, **when** the
+  turn ends, **then** "Red's Pokémon rotated to the right!", Leafmon at
+  the front, Birdmon at its left; with Leafmon fainted too, Birdmon comes,
+  "…to the left!".
+- **Given** a foe's front fainted, **when** the turn ends, **then** its
+  bench's one is sent out; with none, Aquamon at its back rotates in.
+
+Tests: `tests/battle/rotation_battle_test.gd::test_a_fainted_front_is_replaced_from_the_bench_the_back_staying_there`,
+`tests/battle/rotation_battle_test.gd::test_with_no_bench_the_one_at_the_left_rotates_in_at_the_turn_s_end`,
+`tests/battle/rotation_battle_test.gd::test_a_foe_s_fainted_front_is_replaced_from_its_bench_else_from_its_back`
+
+Why: no wiki says what follows a front fainting; two sources that are not
+wikis (a PokéBase answer on *Black and White*, NamuWiki's battle rules)
+bring the replacement from the party to the fallen one's place, and the
+owner chose it. The rotation by itself with the bench empty is the
+engine's: the simplest that never leaves the front empty.
+
+### BTL-152 One rotated in fought this turn; those at the back share as the bench
+
+Experience follows BTL-062: a Pokémon that stood at the front this turn
+fought, the one rotated in as the one rotated out; those at the back
+take the bench's share.
+
+- **Given** Leafmon rotated in knocking Flamon out, **when** experience
+  is given, **then** Leafmon and Plainmon gain a fighter's share, Birdmon
+  at the back the bench's.
+
+Tests: `tests/battle/rotation_battle_test.gd::test_the_one_rotated_in_fought_this_turn_the_back_shares_as_the_bench`
 
 ## Mega Evolution
 
@@ -2214,6 +2409,85 @@ Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_won_or_fled_w
 
 Why: the reference keeps the battle from fading back between two
 evolutions; it goes from the battle to each, then to the map.
+
+### BTL-182 A Pokémon whose evolution counts critical hits counts them, all in one battle
+
+As the reference's: each critical hit it lands counts; as the battle
+ends under the number, its count goes back to 0. Only the player's own
+count (BTL-182 to BTL-184): a foe's or an ally's count stays, as the
+reference's, whose foe caught keeps none.
+
+- **Given** Farfetch'd's evolution by 3 critical hits, **when** it lands
+  2 and the battle ends, **then** its count is 0; 3, it stays 3.
+- **Given** a blow not critical, **when** it lands, **then** nothing is
+  counted.
+
+Tests: `tests/battle/battle_growth_test.gd::test_critical_hits_count_and_go_back_to_0_under_the_number_as_the_battle_ends`,
+`tests/battle/battle_growth_test.gd::test_a_blow_not_critical_counts_no_critical_hit`,
+`tests/battle/battle_growth_test.gd::test_a_foe_s_critical_hits_count_not`
+
+### BTL-183 A move's blows, or the foes of a species holding an item knocked out, count for the evolution that asks
+
+- **Given** Primeape's evolution by Rage Fist, **when** it uses Rage Fist
+  then another move, **then** one is counted.
+- **Given** Bisharp's evolution by Bisharp holding a Leader's Crest,
+  **when** it knocks out one without the item, one holding it and a
+  Pokémon of another species holding it, **then** one is counted.
+
+Tests: `tests/battle/battle_growth_test.gd::test_the_blows_of_the_condition_s_move_count_not_another_s`,
+`tests/battle/battle_growth_test.gd::test_a_foe_of_its_species_holding_its_item_knocked_out_counts`,
+`tests/battle/battle_growth_test.gd::test_one_of_the_player_s_knocked_out_by_a_foe_counts_not_for_the_foe`
+
+### BTL-184 HP lost to recoil count while it stands, back to 0 as it faints
+
+As the reference's for Basculin: the HP its recoil took, once it stands;
+fainted, by recoil or by a foe, its count goes back to 0.
+
+- **Given** Basculin's evolution by recoil, **when** Double-Edge costs it
+  HP, **then** they count; when its recoil knocks it out, the count is 0.
+
+Tests: `tests/battle/battle_growth_test.gd::test_hp_lost_to_recoil_count_while_it_stands_and_go_back_to_0_as_it_faints`,
+`tests/battle/battle_growth_test.gd::test_a_recoil_count_goes_back_to_0_as_a_foe_knocks_it_out`,
+`tests/battle/battle_growth_test.gd::test_a_foe_s_recoil_counts_not_nor_does_its_faint_take_its_count`
+
+Why: the reference counts the recoil asked, before rounding and Rock
+Head's or Magic Guard's; the engine counts the HP lost, as the main games.
+
+### BTL-185 After any battle, each of the player's own whose evolution counts may evolve, without a level
+
+Whatever the result (a defeat leaves none able: none evolves), once:
+added to those that gained a level (BTL-075).
+
+- **Given** a Pokémon whose count reached its number, **when** the battle
+  is won, **then** it evolves without having gained a level.
+- **Given** a battle lost, **when** it ends, **then** the counting
+  Pokémon is asked once, a Pokémon that counts nothing not.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_whose_count_reached_its_number_evolves_and_the_pokerus_spreads`,
+`tests/battle/battle_growth_test.gd::test_each_of_the_player_s_own_that_counts_may_evolve_once_whatever_the_result`
+
+Why: the reference asks for Farfetch'd, Primeape and Bisharp, never for
+Basculin, which so never evolves after a battle; the engine asks for all
+four.
+
+### BTL-186 After any battle, the infected pass the Pokérus on to their neighbours, and who fought may catch it
+
+As the reference's ([the Pokérus](pokemon.md#the-pokérus)): first each of
+the party infected as the battle ended infects its two neighbours, the
+party a ring, those cured or infected left; then each of the player's own
+that was on the field during a turn catches it 3 times in 65,536. Each
+strain drawn by the battle's draws.
+
+- **Given** an infected Pokémon third in a party of three, **when** a
+  battle ends, **then** the second and the first are infected.
+- **Given** a Pokémon that fought, **when** its draw is below 3 in
+  65,536, **then** it is infected; cured, never.
+
+Tests: `tests/battle/battle_growth_test.gd::test_after_a_battle_who_fought_draws_the_pokerus_and_the_infected_pass_it_on`,
+`tests/party/pokerus_test.gd::test_the_infected_pass_it_on_to_their_two_neighbours_the_party_a_ring`,
+`tests/party/pokerus_test.gd::test_one_infected_after_the_battle_passes_it_on_not_one_infected_by_it`,
+`tests/party/pokerus_test.gd::test_who_fought_catches_it_3_times_in_65536`,
+`tests/battle/battle_start_end_test.gd::test_after_a_battle_whose_count_reached_its_number_evolves_and_the_pokerus_spreads`
 
 ### BTL-076 A foe knocked out counts as defeated in the Pokédex, and as beaten for the quests
 

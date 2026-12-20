@@ -88,7 +88,7 @@ func test_the_setup_s_weather_is_on_for_the_whole_battle_unsaid() -> void:
 	assert_object(other.weather).is_same(sun)
 
 
-func test_play_takes_the_weather_shown_on_a_map_outside() -> void:
+func test_play_takes_the_weather_shown_on_a_map_outside_or_inside_if_drawn_there() -> void:
 	var map := WgMap.new()
 	map.outside = true
 	_world.maps.current = map
@@ -115,6 +115,10 @@ func test_play_takes_the_weather_shown_on_a_map_outside() -> void:
 	map.weather = &"shown_rain"
 	map.outside = false
 	assert_str(String(BattleScenery.map_weather(battles))).is_empty()
+	# A game whose weather falls inside too: its battles' as well.
+	_world.weather.config().outside_only = false
+	assert_str(String(BattleScenery.map_weather(battles))).is_equal("rain")
+	_world.weather.config().outside_only = true
 	map.outside = true
 	battles.weather = null
 	assert_str(String(BattleScenery.map_weather(battles))).is_empty()

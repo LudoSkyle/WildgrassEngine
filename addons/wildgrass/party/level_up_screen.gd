@@ -1,6 +1,7 @@
 ## The stats of a Pokémon that grew a level (feature 29): its icon and name,
 ## then each stat of `WgPokemon.GROWN_STATS` as "new (+gain)", as the
-## reference shows them; confirm closes it, and only confirm. The engine's
+## reference shows them; confirm closes it, and only confirm: a click
+## anywhere too (feature 44), the right button not. The engine's
 ## scene uses Godot's default theme; a game points
 ## `wildgrass/screens/level_up` to its own.
 ##
@@ -12,6 +13,7 @@ extends WgScreen
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## The words of each stat, in `WgPokemon.GROWN_STATS`'s order.
 @export var stat_texts: Array[String] = [
@@ -46,6 +48,7 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	show_stats()
+	_Pointer.confirm_anywhere(self)
 
 
 ## Each stat's words and "new (+gain)", the icon and the name.

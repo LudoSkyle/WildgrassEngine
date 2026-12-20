@@ -878,6 +878,74 @@ fandom wiki saying so for the last game each move is in, none saying
 otherwise; a fandom infobox giving an earlier generation's value with no
 generation, the change dated by the other two, is behind, not against).
 
+## Moves' animations
+
+### STU-209 Each move plays the animations the reference's two tables name; a damaging move they leave out, the generic hit
+
+The import writes the `battle_animations` config's `moves` from the
+reference's tables in the project's `Data` folder: the target's
+(`*_MTAT.dat`) and the user's (`*_MTAU.dat`). A move the target's table
+names plays that animation on its target, none if it names nothing; a
+move it leaves out plays animation 1 if it is damaging, nothing if it is
+a status move (the reference plays animation 1 for every move it leaves
+out). The user's table names the user's part. A row already in the config
+is kept as it is; the others are added.
+
+- **Given** Tackle named 2, Growl named nothing, Swing left out with the
+  user's 3, Calm Mind left out, **when** imported, **then** Tackle plays
+  `002_fire.tres`, Swing `003_swing_user.tres` then `001_ecras_face.tres`,
+  Growl and Calm Mind nothing.
+- **Given** a project without the target's table, **then** no move plays
+  the generic hit.
+- **Given** a move naming an animation the project has not, **then** it is
+  reported.
+- **Given** the config naming Tackle's file already, **when** imported
+  again, **then** Tackle's row kept, the others added, nothing written
+  the second time.
+
+Tests: `tests/studio/move_animations_test.gd::test_each_move_plays_its_tables_animations_an_unnamed_damaging_one_the_generic_hit`,
+`tests/studio/move_animations_test.gd::test_without_the_target_s_table_no_move_plays_the_generic_hit`,
+`tests/studio/move_animations_test.gd::test_its_sheets_sounds_animations_and_rows_are_written_a_row_there_kept`,
+`tests/studio/move_animations_test.gd::test_a_config_not_an_object_is_left_and_reported`
+
+### STU-210 An RPG Maker animation becomes a full form, its cells, picture and timings as the reference plays them
+
+Each animation a move plays is written as
+`graphics/animations/<number>_<name>.tres` (`_user` for its user's part,
+which stands on the user), its sheet copied beside it, its sounds to the
+effects. As the reference draws them:
+
+- the sheet 5 cells across, 20 frames a second, its hue;
+- `position` 0, 1, 2: the picture's top, middle, bottom; 3: the screen;
+- the name's flags (`flags/name`): `N` never turned, else `M` mirrored,
+  else `R` its cells turned too; another name turned;
+- a cell's place halved rounding down, its zoom / 200, its opacity / 255,
+  its blending 0 to 2 (another: normal);
+- the 16th cell moves the Pokémon's picture (place halved, zoom / 100),
+  after the other cells; on the next frames without it, the picture stays
+  where it was moved, the other cells on it. On the screen, the reference
+  puts the picture at a point near where it stands: the picture moves from
+  where it stands as that point moves from its first;
+- a timing for a miss is left out; a sound is its file in the game, its
+  volume and pitch / 100; a flash lasts 2 frames at 60 a second a unit,
+  of the picture, the screen, or the picture hidden.
+
+- **Given** `M/ÉCRAS'FACE` on the screen, its picture cell at 136 then
+  152, **when** written, **then** mirrored, its cells on the screen, its
+  picture still then moved by 8, its sound at volume 0.8 and pitch 1.3.
+- **Given** `R/Fire` at the picture's top, hue 390, a cell at (−3, 5),
+  zoom 150, angle 45, mirrored, opacity 102, added, **then** its cells
+  turned for a foe, hue 30, the cell at (−2, 2), zoom 0.75, opacity 0.4;
+  its picture moved, then left there the next frame.
+- **Given** `N/Swing` as a user's part, **then** never turned, on the
+  user's picture's bottom.
+
+Tests: `tests/studio/move_animations_test.gd::test_a_screen_animation_stands_on_the_screen_its_picture_moved_from_its_first_place`,
+`tests/studio/move_animations_test.gd::test_a_picture_animation_s_cells_halved_zoomed_turned_blended_and_its_flashes`,
+`tests/studio/move_animations_test.gd::test_a_user_s_part_stands_on_its_user_and_a_narrow_table_moves_no_picture`,
+`tests/studio/move_animations_test.gd::test_a_name_s_flags_turn_it_as_the_reference_reads_them`,
+`tests/studio/move_animations_test.gd::test_a_sound_studio_has_not_is_reported`
+
 ## Quests' banner
 
 ### STU-065 The quests' banner looks as the reference draws it

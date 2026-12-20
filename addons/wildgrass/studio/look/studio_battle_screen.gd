@@ -161,6 +161,8 @@ var _fade: _Fade
 ## The player's Pokémon in the battle's order as the events played begin.
 var _order: Array = []
 var _run_screen: _Experience
+## The background, a GIF playing on the screen's clock; null if a picture.
+var _backdrop: _Background.Played
 ## Whether the player's first Pokémon came out, the opening over; whether
 ## the battle's end plays.
 var _opened := false
@@ -201,6 +203,7 @@ func _on_open(args: Dictionary) -> void:
 	shown["background"] = _Background.picture(
 		self, args.get("battle") as WgBattle, args.get("background") as Texture2D
 	)
+	_backdrop = shown["background"] as _Background.Played
 	super._on_open(shown)
 	# Nothing said yet: no window.
 	super._show_box(false)
@@ -222,6 +225,8 @@ func advance(delta: float) -> void:
 			_arrows[cursor].time += seconds
 	if _run_screen != null:
 		_run_screen.advance(seconds)
+	if _backdrop != null:
+		_backdrop.advance(seconds)
 	for slot in bars.size():
 		var shown_bar := _bar(slot) as _Bar
 		if shown_bar != null:

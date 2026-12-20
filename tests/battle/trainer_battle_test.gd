@@ -98,6 +98,24 @@ func test_its_party_is_made_fresh_each_battle_a_range_drawn_again_an_unknown_spe
 	assert_int(trainer.make_party(_world.pokemon)[0].level).is_equal(30)
 
 
+func test_a_row_of_form_minus_1_draws_its_form_each_battle_the_row_kept() -> void:
+	var vivillon := WgSpecies.new()
+	vivillon.id = &"vivillon"
+	for number: int in [0, 1, 2, 30]:
+		var form := WgSpeciesForm.new()
+		form.form = number
+		for stat in WgPokemon.STATS:
+			form.base_stats[stat] = 50
+		vivillon.forms.append(form)
+	_world.species.register(vivillon)
+	var trainer := _trainer([{"species": &"vivillon", "level": 12, "form": -1}])
+	var forms: Dictionary[int, bool] = {}
+	for _try in 40:
+		forms[trainer.make_party(_world.pokemon)[0].form] = true
+	assert_array(forms.keys()).contains_exactly_in_any_order([0, 1, 2])
+	assert_int(trainer.party[0]["form"]).is_equal(-1)
+
+
 func test_it_challenges_then_sends_out_its_first_pokemon_then_the_player_s_comes() -> void:
 	var battle := _battle([_world.make(&"plainmon")], [_world.make(&"flamon")])
 	var events := battle.start()

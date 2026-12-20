@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 # the test, a frame at a time.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 const Parts := preload("res://addons/wildgrass/studio/look/studio_pokedex_parts.gd")
 const BattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const FRAME := 1.0 / 60.0
@@ -433,3 +434,77 @@ func test_studio_s_entry_opens_its_species_habitat_at_once_cancel_comes_back() -
 	_press("ui_cancel")
 	_world.screens.advance(1.0)
 	assert_object(_world.screens.top()).is_same(entry)
+
+
+## The pointer onto `at` in the area.
+static func _onto(screen: WgStudioWorldMapScreen, at: Vector2) -> void:
+	Mouse.move_onto(screen.get_node("Area/Pointer") as Control, at)
+
+
+func test_the_pointer_puts_the_cursor_on_the_cell_under_it_at_once_the_map_still() -> void:
+	var screen := _open(&"large", Vector2i(40, 30))
+	assert_that(_node(screen, "Area/Pointer").get_rect()).is_equal(Rect2(0, 0, 257, 168))
+	_onto(screen, Vector2(1, 1))
+	# The origin at (200, 164): the cell (25, 20), shown at once.
+	assert_object(screen.cursor).is_equal(Vector2i(25, 20))
+	assert_object(_node(screen, "Area/Cursor").position).is_equal(Vector2(0, -4))
+	assert_object(screen.origin).is_equal(Vector2i(200, 164))
+	_frames(screen, 5)
+	assert_object(_node(screen, "Area/Cursor").position).is_equal(Vector2(0, -4))
+	assert_object(screen.origin).is_equal(Vector2i(200, 164))
+	# A move under way: stopped, the cursor on the cell pointed.
+	_press("ui_right")
+	_frames(screen, 2)
+	_onto(screen, Vector2(250, 160))
+	assert_object(screen.cursor).is_equal(Vector2i(56, 40))
+	assert_int(screen.move_step).is_equal(-1)
+	assert_object(_node(screen, "Area/Cursor").position).is_equal(Vector2(248, 156))
+	# On the cell a move goes to: the move goes on.
+	_press("ui_left")
+	_frames(screen, 1)
+	# The move brought the origin to the map's corner, (255, 168).
+	assert_object(screen.origin).is_equal(Vector2i(255, 168))
+	_onto(screen, Vector2(55 * 8 - 255 + 1, 40 * 8 - 168 + 1))
+	assert_object(screen.cursor).is_equal(Vector2i(55, 40))
+	assert_int(screen.move_step).is_equal(1)
+	# Zoomed out: toward the area's middle, at half size.
+	_press("ui_focus_next")
+	_onto(screen, Vector2(64.5 + 10, 42.5 + 10))
+	assert_object(screen.cursor).is_equal(Vector2i(34, 23))
+
+
+func test_on_a_small_map_the_pointer_reads_only_its_picture_s_cells() -> void:
+	var screen := _open(&"small", Vector2i.ZERO)
+	# Centred at (68, 44); 15 cells across, 10 down.
+	_onto(screen, Vector2(68 + 25, 44 + 1))
+	assert_object(screen.cursor).is_equal(Vector2i(3, 0))
+	assert_str((_node(screen, "Place") as Label).text).is_equal(screen.place_name())
+	for at: Vector2 in [Vector2(67, 50), Vector2(68 + 120, 50), Vector2(70, 43), Vector2(70, 124)]:
+		_onto(screen, at)
+		assert_object(screen.cursor).is_equal(Vector2i(3, 0))
+	_onto(screen, Vector2(68 + 119, 44 + 79))
+	assert_object(screen.cursor).is_equal(Vector2i(14, 9))
+
+
+func test_a_click_is_confirm_on_the_cell_the_right_button_cancel() -> void:
+	var screen := _open(&"main", Vector2i(3, 2))
+	var taken: Array[bool] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: taken.append(event.has_meta(&"quiet"))
+	)
+	var part := _node(screen, "Area/Pointer")
+	Mouse.press_on(part, Vector2(41, 9))
+	assert_object(screen.cursor).is_equal(Vector2i(5, 1))
+	# In the town map, quiet, as the key.
+	assert_array(taken).is_equal([true])
+	assert_bool(_key(MOUSE_BUTTON_WHEEL_DOWN)).is_false()
+	assert_object(screen.cursor).is_equal(Vector2i(5, 1))
+	assert_array(taken).is_equal([true])
+	assert_bool(_key(MOUSE_BUTTON_RIGHT)).is_true()
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()
+
+
+## The pointer's `button` as the engine gives it; true if taken.
+func _key(button: MouseButton) -> bool:
+	return Mouse.key(_world.screens, _world.dialogue, button)

@@ -220,3 +220,29 @@ func test_start_trainer_gives_the_battle_its_script() -> void:
 	)
 	assert_str(result).is_equal("won")
 	assert_bool(said.begun).is_true()
+
+
+func test_a_trainer_s_own_script_is_its_battles_unless_start_trainer_gives_one() -> void:
+	var joey := WgTrainer.new()
+	joey.id = &"joey"
+	joey.name = "Joey"
+	joey.party.assign([{"species": &"flamon", "level": 2, "moves": [&"tackle"]}])
+	joey.battle_script = Said
+	_world.battles.trainers.register(joey)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var scripts := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		scripts.append(screen.battle.setup.battle_script)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var own := func() -> StringName: return await _world.battles.start_trainer(&"joey")
+	assert_str(await _world.run(own)).is_equal("won")
+	_world.party.heal()
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var given := Said.new()
+	var giving := func() -> StringName:
+		return await _world.battles.start_trainer(&"joey", {"battle_script": given})
+	assert_str(await _world.run(giving)).is_equal("won")
+	assert_int(scripts.size()).is_equal(2)
+	# A new one each battle, begun.
+	assert_bool(scripts[0] is Said and (scripts[0] as Said).begun).is_true()
+	assert_object(scripts[1]).is_same(given)

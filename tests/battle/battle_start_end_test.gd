@@ -99,6 +99,24 @@ func test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lo
 		assert_str(own.species).override_failure_message(case[0]).is_equal(case[3])
 
 
+func test_after_a_battle_whose_count_reached_its_number_evolves_and_the_pokerus_spreads() -> void:
+	var counting := {"type": &"move_hits", "value": 1, "move": &"tackle"}
+	_world.species.find(&"plainmon").forms[0].evolutions.assign(
+		[{"species": &"aquamon", "form": 0, "conditions": [counting]}]
+	)
+	var own := _world.make(&"plainmon", [&"tackle"], 50)
+	var infected := _world.make(&"leafmon", [&"tackle"], 50)
+	infected.pokerus = 0x12
+	_world.add_party([own, infected])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.sides[1][0].hp = 1
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_array(battle.leveled).is_equal([own])
+	assert_str(own.species).is_equal("aquamon")
+	assert_bool(WgPokerus.is_infected(own)).is_true()
+
+
 func test_its_evolutions_come_over_the_battle_screen_which_closes_after_the_last() -> void:
 	_world.species.find(&"plainmon").forms[0].evolutions.assign(
 		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]
@@ -592,3 +610,28 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 			break
 	assert_array(_world.heard).contains(["You can't escape!"])
 	assert_bool(_world.story.has(&"switch_41")).is_false()
+
+
+func test_a_wild_pokemon_of_form_minus_1_is_of_a_form_drawn_among_its_species() -> void:
+	var vivillon := WgSpecies.new()
+	vivillon.id = &"vivillon"
+	# No form 0: one not drawn would be of none.
+	for number: int in [1, 2]:
+		var form := WgSpeciesForm.new()
+		form.form = number
+		for stat in WgPokemon.STATS:
+			form.base_stats[stat] = 50
+		vivillon.forms.append(form)
+	_world.species.register(vivillon)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var forms := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		forms.append(screen.battle.sides[1][0].pokemon.form)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var result := await _world.run(
+		func() -> StringName:
+			return await _world.battles.start_wild({"species": &"vivillon", "form": -1, "level": 2})
+	)
+	assert_str(result).is_equal("won")
+	assert_array(forms).has_size(1)
+	assert_array([1, 2]).contains([forms[0]])

@@ -1,9 +1,12 @@
 ## Shows an item given, while its message is written and a moment after. The
 ## engine's scene uses Godot's default theme; a game points
 ## `wildgrass/screens/item_reveal` to its own. Keys go on to `forward`, the
-## message box below.
+## message box below, and the pointer's too (feature 44): a click anywhere
+## is its confirm key, the right button and the wheel its own keys.
 class_name WgItemReveal
 extends WgScreen
+
+const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 
 ## The `TextureRect` of the item's icon.
 @export var icon: NodePath = ^"Panel/Icon"
@@ -21,6 +24,7 @@ var forward: WgScreen
 var _fade_to := 1.0
 ## True once closed: the fade out under way, freed as it ends.
 var _fading_out := false
+var _pointer: Control
 
 
 func _init() -> void:
@@ -36,10 +40,19 @@ func _on_open(args: Dictionary) -> void:
 		shown.texture = item.icon
 	if fade_seconds > 0.0:
 		_faded().modulate.a = 0.0
+	_pointer = _Pointer.confirm_anywhere(self)
 
 
 func _on_input(event: InputEvent) -> bool:
 	return is_instance_valid(forward) and forward._on_input(event)
+
+
+func _takes_pointer_keys() -> bool:
+	return is_instance_valid(forward) and forward._takes_pointer_keys()
+
+
+func _pointer_key(key: String) -> String:
+	return forward._pointer_key(key) if is_instance_valid(forward) else ""
 
 
 func _process(delta: float) -> void:
@@ -64,6 +77,9 @@ func _close_now() -> void:
 	if not _finish():
 		return
 	_fading_out = true
+	# Fading, it lets the pointer through to what is under it.
+	if _pointer != null:
+		_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# From where the fade in stands: a share of the time.
 	_fade_to = 0.0
 

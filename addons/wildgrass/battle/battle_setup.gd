@@ -10,6 +10,10 @@ var double := false
 ## Three of each side (a triple, as the reference's): `double` then
 ## unread.
 var triple := false
+## A rotation battle (feature 46): one of each side on the field, its next
+## two standing at its back (`battle_rotation.gd`); `double` and `triple`
+## then false.
+var rotation := false
 ## The player's Pokémon (side 0), then the foe's (side 1), in party order.
 var sides: Array[Array] = [[], []]
 ## The foe's trainers (step 7; two at step 8): their words, their money;
@@ -79,6 +83,10 @@ var place: StringName = &""
 ## Whether the battle is fought outside (Burmy's cloak as it ends):
 ## `play()` sets the current map's `outside`.
 var outside := false
+## The foe's first Pokémon sent out comes without a ball, gliding in from
+## the right (the `battle` config's `no_ball_flag`); the screen clears it
+## once it came.
+var foe_without_ball := false
 ## How many species the player has caught (the critical capture's chance),
 ## and whether a species was caught before: `func(species: StringName) ->
 ## bool`; none: never.

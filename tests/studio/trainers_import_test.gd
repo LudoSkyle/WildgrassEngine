@@ -4,6 +4,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const Bytes := preload("res://tests/support/sound_bytes.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const StudioTrainers := preload("res://addons/wildgrass/studio/studio_trainers.gd")
+const StudioBattleWords := preload("res://addons/wildgrass/studio/studio_battle_words.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 
 var _world: World
@@ -373,6 +374,32 @@ func test_a_file_not_a_trainer_and_a_number_not_its_symbol_s_are_problems() -> v
 	)
 	var five := load(_world.sandbox.root + "trainers/trainer_5.tres") as WgTrainer
 	assert_str(five.title).is_equal("nobody")
+
+
+func test_its_battle_id_gives_its_battles_the_game_s_script_once_translated() -> void:
+	_scout()
+	var folder := _world.sandbox.root + "battle_scripts"
+	_world.sandbox.set_setting(StudioBattleWords.BATTLE_SCRIPTS_SETTING, folder)
+	_world.sandbox.write("battle_scripts/00003.gd", "extends WgBattleScript\n")
+	_trainer(10, {"battleId": 3})
+	_trainer(11, {"battleId": 4})
+	_trainer(12, {"battleId": 4})
+	_trainer(13)
+	assert_int(_importer.write_trainers()).is_equal(4)
+	var ten := load(_world.sandbox.root + "trainers/trainer_10.tres") as WgTrainer
+	assert_str(ten.battle_script.resource_path).is_equal(folder.path_join("00003.gd"))
+	for number: int in [11, 12, 13]:
+		var trainer := load(_world.sandbox.root + "trainers/trainer_%d.tres" % number) as WgTrainer
+		assert_object(trainer.battle_script).is_null()
+	# Studio's script 4 not translated yet: said once, whoever names it.
+	assert_array(_importer.problems).contains_exactly(
+		[
+			(
+				"battle script %s is not translated yet: its trainers fight without"
+				% folder.path_join("00004.gd")
+			)
+		]
+	)
 
 
 func test_a_studio_project_read_in_place_gives_its_trainers_their_files_read_there() -> void:

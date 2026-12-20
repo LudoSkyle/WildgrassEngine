@@ -29,6 +29,10 @@ var side := 0
 var party_index := 0
 ## Its place on the field; -1: not on it.
 var position := -1
+## In a rotation battle (feature 46), where it stands out of the field,
+## seen from its trainer: `left` or `right` of the front; empty: at the
+## front, or in its ball.
+var ring: StringName = &""
 ## Its trainer (step 8): on the foe's side, an index into the setup's
 ## `trainers`; 0 on the player's side.
 var trainer_index := 0
@@ -373,6 +377,12 @@ func is_alive() -> bool:
 
 func on_field() -> bool:
 	return position >= 0
+
+
+## True if it is in its ball: neither on the field nor at a rotation
+## battle's back (feature 46), so a switch may bring it out.
+func in_ball() -> bool:
+	return position < 0 and ring.is_empty()
 
 
 ## Its weight in kg, its form's or the one set in the battle

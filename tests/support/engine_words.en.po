@@ -1290,6 +1290,12 @@ msgstr "{pokemon} moved to the center!"
 msgid "wg.battle.shift.foe"
 msgstr "The opposing {pokemon} moved to the center!"
 
+msgid "wg.battle.rotate.left"
+msgstr "{trainer}’s Pokémon rotated to the left!"
+
+msgid "wg.battle.rotate.right"
+msgstr "{trainer}’s Pokémon rotated to the right!"
+
 msgid "wg.battle.come_back"
 msgstr "{pokemon}, come back!"
 
@@ -1457,6 +1463,9 @@ msgstr "{pokemon} has no energy left to battle!"
 
 msgid "wg.party.egg_cannot_battle"
 msgstr "An Egg can't battle!"
+
+msgid "wg.party.trapped"
+msgstr "{pokemon} can't be switched out!"
 
 msgid "wg.pc.selected"
 msgstr "What to do with {pokemon}?"
