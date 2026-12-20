@@ -372,3 +372,27 @@ func test_the_mouse_reaches_a_key_s_picture_a_row_scrolled_away_none() -> void:
 	await get_tree().process_frame
 	Mouse.press_on(screen.cell_picture(0, 0))
 	assert_bool(screen.waiting).is_true()
+
+
+## A click on key button `at` of `screen`, any crossfade over first.
+func _click_key(screen: Node, at: int) -> void:
+	_world.screens.advance(1.0)
+	Mouse.press_on(screen.get_node("Keys/Key%d" % at) as Control)
+
+
+func test_a_click_on_a_key_button_presses_the_action_it_shows_cancel_while_awaiting() -> void:
+	var screen := _open()
+	_click_key(screen, 2)
+	_write()
+	assert_str(_world.dialogue.box.shown_text()).is_equal("Put back the default controls?")
+	_press("ui_cancel")
+	_write()
+	await get_tree().process_frame
+	_press("ui_accept")
+	assert_bool(screen.waiting).is_true()
+	_click_key(screen, 3)
+	assert_bool(screen.waiting).is_false()
+	assert_bool(screen.is_closed()).is_false()
+	_click_key(screen, 3)
+	_world.screens.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()

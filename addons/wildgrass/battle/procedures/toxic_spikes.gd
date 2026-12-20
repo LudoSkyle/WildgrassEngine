@@ -14,6 +14,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if spikes != null and spikes.layers >= _ToxicSpikes.MOST:
 		battle.say("wg.battle.failed")
 		return false
+	animate(battle, user, move, targets)
 	if spikes == null:
 		_BattleStatuses.add_side_effect(battle, side, _ToxicSpikes.new(side))
 	else:

@@ -679,6 +679,22 @@ Tests: `tests/battle/battle_test.gd::test_a_game_s_procedure_wins_over_the_engin
 Tests: `tests/battle/battle_test.gd::test_the_studio_names_of_the_procedures_lose_their_prefix`,
 `tests/studio/battle_moves_test.gd::test_studio_s_flags_work_in_a_battle`
 
+### BTL-180 A move with no PP left as it acts fails, unused
+
+As the reference: once chosen, a move may have lost its last PP before it
+acts (Spite). It is then not used: "no PP left" is said, it fails, and
+its user's history marks it failed. A move another calls or forces (slot
+none: Metronome, a rampage going on) is not stopped.
+
+- **Given** a move chosen with PP, left with none before its turn,
+  **when** it acts, **then** "no PP left", no "used", the foe untouched,
+  its PP still none.
+- **Given** a move with one PP left, **when** it acts, **then** it is used
+  and its PP falls to none.
+
+Tests: `tests/battle/battle_end_test.gd::test_a_move_with_no_pp_left_as_it_acts_fails_unused`,
+`tests/battle/battle_end_test.gd::test_a_move_with_pp_left_as_it_acts_is_used`
+
 ## Statuses
 
 ### BTL-035 Poison and burn take an eighth of the HP at the end of each turn
@@ -1638,7 +1654,7 @@ Tests: `tests/battle/double_screen_test.gd::test_the_player_s_bars_lie_under_the
 `tests/battle/double_screen_test.gd::test_a_single_battle_keeps_its_box_between_messages`,
 `tests/battle/double_screen_test.gd::test_a_move_refused_between_two_shows_the_moves_again_in_their_box`
 
-### BTL-092 The bars show as the reference's with its move animations off: the foes' while choosing, none after a move, one back with its HP
+### BTL-092 The bars show as the reference's: the foes' while choosing, none during a move's animation nor after the move, one back with its HP
 
 In a single battle and a double. While the player chooses, the foes' bars
 show and the player's hide; on the menu, the `battle` config's
@@ -1648,9 +1664,10 @@ when its Pokémon's HP changes or when it comes in. Its experience growing
 shows it too, as the engine fills the gauge on the bar (the reference
 shows it on a screen of its own).
 
-Why: As the reference shows it, animations off. The screen plays a turn
-once the logic is done with it: a bar reads the HP its event gives, not
-the Pokémon's HP at the turn's end.
+Why: As the reference shows it. A move's animation takes every bar away
+while it plays and brings back those of its user and targets (BTL-224).
+The screen plays a turn once the logic is done with it: a bar reads the
+HP its event gives, not the Pokémon's HP at the turn's end.
 
 - **Given** a wild battle, **when** the player chooses, **then** the
   foe's bar shows, the player's not; Y shows the player's and hides the
@@ -1667,6 +1684,152 @@ Tests: `tests/battle/battle_bars_test.gd::test_the_foe_s_bar_while_choosing_all_
 `tests/battle/battle_bars_test.gd::test_a_level_gained_shows_its_hp_then_not_as_it_is_once_the_turn_is_over`,
 `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`,
 `tests/battle/battle_test.gd::test_a_missed_move_is_avoided`
+
+## Move animations
+
+### BTL-220 A move's animation comes after its accuracy and before its damage; a move that reached none has none
+
+The move's procedure writes an `animation` event, its user, its move and
+its targets, after the accuracy and what follows it (feature 47), as the
+reference's. The logic is the same with or without a screen.
+
+- **Given** Tackle on a wild Flamon, **when** it goes through, **then**
+  its animation comes after "used Tackle!" and before the Flamon's HP.
+- **Given** Tackle on a Ghost, **when** used, **then** no animation.
+
+Tests: `tests/battle/move_animation_event_test.gd::test_a_move_s_animation_comes_after_its_words_and_before_its_damage`,
+`tests/battle/move_animation_event_test.gd::test_a_move_that_reaches_none_has_no_animation`
+
+### BTL-221 A move striking several times plays its animation again before each blow after the first
+
+Multi-hit and two-hit moves, Triple Kick and Beat Up, as the reference's.
+
+- **Given** Double Slap striking three times, **when** used, **then**
+  three animations, each before its blow.
+- **Given** Triple Kick, and Beat Up with three standing, **when** used,
+  **then** three animations each.
+
+Tests: `tests/battle/move_animation_event_test.gd::test_each_blow_after_the_first_plays_it_again`,
+`tests/battle/move_animation_event_test.gd::test_triple_kick_and_beat_up_play_it_before_each_blow`
+
+### BTL-222 A status move with nothing left to apply plays no animation; a move on the field plays it once it works
+
+As the reference's: a status move with statuses or stages plays it only
+if one of them could apply to one of its targets; one with neither (a
+protection, Splash) always does. The moves on the field and on a side
+play it once nothing makes them fail; a calling move (Metronome) plays its
+own before the one it calls.
+
+- **Given** Growl, **when** used on a foe whose Attack can fall, **then**
+  its animation; at −6, none.
+- **Given** Splash, **when** used, **then** its animation.
+- **Given** Rain Dance, **when** used, **then** its animation; again with
+  the rain on, none.
+- **Given** Thunder Wave on a burnt foe, **when** used, **then** none; on
+  a foe with no status, its animation.
+- **Given** Protect, **when** used, **then** its animation on its user.
+- **Given** Trick Room, **when** brought, then taken away, **then** its
+  animation each time; Fairy Lock too.
+- **Given** Metronome, **when** used, **then** its own animation first.
+
+Tests: `tests/battle/move_animation_event_test.gd::test_a_status_move_with_nothing_left_to_apply_has_none`,
+`tests/battle/move_animation_event_test.gd::test_a_status_move_with_neither_status_nor_stage_plays_it`,
+`tests/battle/move_animation_event_test.gd::test_a_weather_move_plays_it_unless_its_weather_is_on`,
+`tests/battle/move_animation_event_test.gd::test_a_side_s_guard_plays_it_only_once_it_works`,
+`tests/battle/move_animation_event_test.gd::test_a_status_given_plays_it_unless_the_target_has_one`,
+`tests/battle/move_animation_event_test.gd::test_a_room_brought_or_taken_away_plays_it_and_a_lock_too`,
+`tests/battle/move_animation_event_test.gd::test_a_calling_move_plays_its_own_then_the_called_one_s`
+
+### BTL-223 A two-turn move's first turn writes its `charge` animation, Sky Drop's lifting too
+
+The reference plays none on the first turn; the engine writes the part
+`charge`, which plays only if the table names a `charge` for the move.
+
+- **Given** Skull Bash, **when** its first turn, **then** a `charge`
+  animation; its second turn, its animation.
+- **Given** Sky Drop, **when** it lifts the foe, **then** a `charge`
+  animation on the one lifted.
+
+Tests: `tests/battle/move_animation_event_test.gd::test_a_two_turn_move_charges_then_strikes`,
+`tests/battle/move_animation_event_test.gd::test_sky_drop_lifting_plays_its_charge_on_the_one_lifted`
+
+### BTL-224 The screen plays the file the `battle_animations` table names for the move, the bars gone; nothing named, nothing and no wait
+
+The table names, by move, a file of the `graphics` folder's
+`animations/`: a sheet (`.png`), a `WgBattleAnimation` (`.tres`) or a
+scene (`.tscn`). The user's part plays on the user, then the target's on
+each target at once, on the screen's clock; its `sound` plays as it
+starts. Every bar goes during it; the bars of its user and targets come
+back after it. A missing file plays nothing and is reported once. There
+is no option to turn the animations off.
+
+- **Given** a sheet of four cells named as Tackle's target, **when** the
+  player's Tackle goes through, **then** its cells play centred on the
+  foe's picture, no bar showing, its sound before the hit's.
+- **Given** a sheet named as Tackle's user and another as its target,
+  **when** it goes through, **then** the first on Plainmon, then the
+  second on the foe; Plainmon's bar back once it ended.
+- **Given** a spread move in a double, **when** it goes through, **then**
+  its user's part once, then its target's on both foes at once.
+- **Given** a table naming only Ember, **when** Tackle goes through,
+  **then** nothing plays, and the battle takes as long as with no table.
+- **Given** Tackle's file missing, **when** it goes through, **then**
+  nothing plays and its path is reported.
+
+Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_move_plays_on_its_target_the_bars_gone`,
+`tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_the_user_plays_on_the_user_first`,
+`tests/battle/move_animation_screen_test.gd::test_the_user_s_bar_comes_back_once_its_animation_ends`,
+`tests/battle/move_animation_screen_test.gd::test_a_spread_move_plays_its_user_s_part_once_and_its_target_s_on_each_foe`,
+`tests/battle/move_animation_screen_test.gd::test_a_move_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
+`tests/battle/move_animation_screen_test.gd::test_a_missing_file_plays_nothing_and_is_reported`
+
+### BTL-225 A full form moves the pictures and puts them back, turns its hue, plays its timings; a scene plays too
+
+As the reference's RPG Maker animations: a cell standing for the user's
+or the target's picture moves, zooms and fades it; a screen cell stands
+at (160, 136), turned through (160, 110) for a foe's move; the sheet's
+colours turn by its hue; a timing plays a sound or flashes at its frame.
+A scene's `AnimationPlayer` plays on the same clock and moves the
+pictures through its own fields.
+
+- **Given** a full form whose cells move the target's picture by 10 and
+  zoom it, **when** it plays, **then** the picture moved and zoomed, and
+  back after it; its screen cell on its point, its two sounds in order.
+- **Given** a scene moving the target's picture by 5 and sounding,
+  **when** it plays, **then** the picture moved, then back, its sound
+  played.
+- **Given** a screen cell at (10, 4), **when** a foe's move plays it,
+  **then** it stands at (150, 80).
+- **Given** a foe's Quick Attack whose cells turn (`TURN_CELLS`), **when**
+  it plays, **then** each offset and cell turned, on the top of the
+  player's picture, its own picture moved the other way; mirrored
+  (`MIRROR`), mirrored; never turned (`NEVER`), as drawn.
+- **Given** timings flashing the screen and the target's picture and
+  hiding the user's, and cells added and subtracted, **when** it plays,
+  **then** each shows, and all are gone at its end.
+
+Tests: `tests/battle/move_animation_screen_test.gd::test_a_full_form_moves_the_target_s_picture_then_puts_it_back`,
+`tests/battle/move_animation_screen_test.gd::test_a_scene_plays_moving_the_target_s_picture_and_sounding`,
+`tests/battle/move_animation_screen_test.gd::test_a_screen_cell_turns_through_its_point_for_a_foe`,
+`tests/battle/move_animation_screen_test.gd::test_a_foe_s_animation_is_turned_on_its_target_with_its_cells`,
+`tests/battle/move_animation_screen_test.gd::test_a_mirrored_animation_mirrors_its_cells_for_a_foe`,
+`tests/battle/move_animation_screen_test.gd::test_an_animation_never_turned_plays_as_drawn_for_a_foe`,
+`tests/battle/move_animation_screen_test.gd::test_its_timings_flash_the_screen_and_the_picture_hide_it_and_its_cells_blend`
+
+### BTL-226 A sheet plays each of its cells up to its last one drawn; the table reports what it does not know
+
+- **Given** a sheet of ten cells, seven drawn, **when** read, **then**
+  seven frames at 20 a second; an empty cell between two drawn ones is
+  kept; an empty sheet plays its first cell.
+- **Given** a row that is not an object and a row with an unknown key,
+  **when** the table loads, **then** both are reported and the first left
+  out.
+
+Tests: `tests/battle/battle_animation_test.gd::test_a_sheet_plays_each_cell_up_to_its_last_one_drawn`,
+`tests/battle/battle_animation_test.gd::test_a_sheet_keeps_an_empty_cell_before_a_drawn_one`,
+`tests/battle/battle_animation_test.gd::test_an_empty_sheet_plays_its_first_cell_and_none_without_a_sheet`,
+`tests/battle/battle_animation_test.gd::test_a_cell_s_region_goes_left_to_right_then_down`,
+`tests/battle/battle_animation_test.gd::test_the_table_reports_a_row_not_an_object_and_an_unknown_key`
 
 ## Mega Evolution
 
@@ -1995,6 +2158,32 @@ Tests: `tests/battle/battle_test.gd::test_the_party_keeps_its_hp_status_and_pp_a
   `wild_victory`, then the map's music again, no screen left open.
 
 Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`
+
+### BTL-181 Burmy takes the cloak of where the battle was fought
+
+As the reference: as a battle ends, whatever its result, each Burmy of the
+player's own party, fought or not, takes the cloak of the battle's place:
+Plant (form 0) in grass, or outside on regular ground; Trash (form 2)
+inside on regular ground; Sandy (form 1) anywhere else. `play()` reads
+whether the map is `outside`. The ally's and the foe's keep theirs.
+
+- **Given** each place, outside or not, and each result, **when** the
+  battle ends, **then** the Burmy that fought and the one on the bench
+  take its cloak.
+- **Given** the ally's Burmy, the foe's and another species, **then**
+  each keeps its form.
+- **Given** a map outside, then inside, **when** a battle is set up from
+  it, **then** `outside` follows it.
+
+Tests: `tests/battle/battle_end_test.gd::test_burmy_takes_the_cloak_of_where_it_fought_whatever_the_result`,
+`tests/battle/battle_end_test.gd::test_burmy_s_cloak_leaves_the_ally_s_the_foe_s_and_other_species`,
+`tests/battle/battle_end_test.gd::test_play_reads_whether_the_map_is_outside`
+
+Why: the reference reads the tile under the player, the engine the
+battle's place, one tool for both (Secret Power, Pickup). A tile tagged
+without a place (stairs, a slope) is regular ground here, Plant or Trash,
+where the reference gives Sandy; a headbutt tree's tile, never stood on,
+is grass here.
 
 ### BTL-143 The victory music waits for the last foe to faint on the screen
 

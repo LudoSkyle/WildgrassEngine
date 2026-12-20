@@ -16,8 +16,12 @@ const WEATHERS: Dictionary[StringName, StringName] = {
 
 
 ## On the whole field: no target to reach or miss.
-func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]) -> bool:
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	var weather: StringName = WEATHERS.get(move.id, &"")
+	# Its animation, unless the weather is on already (a refusal's words
+	# come after it).
+	if not weather.is_empty() and (battle.weather == null or battle.weather.name != weather):
+		animate(battle, user, move, targets)
 	if weather.is_empty() or not _Weather.start(battle, weather, user):
 		battle.say("wg.battle.failed")
 		return false

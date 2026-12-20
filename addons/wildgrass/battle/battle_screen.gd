@@ -45,6 +45,7 @@ const _ScreenMessage := preload("res://addons/wildgrass/battle/battle_screen_mes
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_pointer.gd")
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
+const _ScreenAnimation := preload("res://addons/wildgrass/battle/battle_screen_animation.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -334,6 +335,8 @@ var _player_left := false
 var _freed := false
 ## Stands for a node the scene does not have.
 var _spare: Control
+## The move animations, the `battle_animations` config's.
+var _animations: _ScreenAnimation
 
 
 func _on_open(args: Dictionary) -> void:
@@ -372,6 +375,8 @@ func _on_open(args: Dictionary) -> void:
 	for at in 4:
 		_set_text(menu_labels[at], _label(menu_texts[at]) if at < menu_texts.size() else "")
 	_ScreenPointer.wire(self)
+	var table := services.config.get_config(&"battle_animations") as WgBattleAnimationsConfig
+	_animations = _ScreenAnimation.new(self, table, services.paths)
 	queue_redraw()
 
 
@@ -393,7 +398,9 @@ func run() -> StringName:
 		elif kind == &"offer":
 			await _ScreenTrainer.offer(self)
 		else:
-			await _ScreenChoice.choose(self)
+			# Nothing to choose: the ally fights on alone (`ally_can_win`).
+			if not battle.has_chosen():
+				await _ScreenChoice.choose(self)
 			if not battle.is_over() and battle.has_chosen():
 				await _play(battle.play_turn())
 	if _freed:
@@ -454,6 +461,7 @@ func _animate(seconds: float, step: Callable) -> void:
 
 
 func _play(events: Array[WgBattleEvent]) -> void:
+	_animations.prepare(events)
 	var at := 0
 	while at < events.size() and not _freed:
 		var event := events[at]
@@ -532,6 +540,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 					await _ScreenTrainer.move(self, event.what)
 			&"moved":
 				_ScreenBars.moved(self)
+			&"animation":
+				await _animations.play(event)
 			&"ambience", &"music", &"wait":
 				await _ScreenScript.play(self, event)
 
@@ -944,6 +954,8 @@ func _notification(what: int) -> void:
 
 
 func _on_close() -> void:
+	if _animations != null:
+		_animations.close()
 	if _spare != null:
 		_spare.free()
 		_spare = null

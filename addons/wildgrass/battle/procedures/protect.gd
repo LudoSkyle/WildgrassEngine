@@ -23,6 +23,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if not usable(battle, user, move):
 		battle.say("wg.battle.failed")
 		return false
+	animate(battle, user, move, targets)
 	for target in targets:
 		target.add_effect(_Endure.new() if move.id == &"endure" else _Protect.new(move.id))
 		battle.say(WORDS.get(move.id, "wg.battle.protect"), {"pokemon": target.name()}, target)
