@@ -20,6 +20,18 @@ const MOVES: Dictionary[String, Dictionary] = {
 			[{"battleStage": "DFS_STAGE", "modificator": 1}],
 		],
 	},
+	# The Attack and Special Attack of the Grass types on the ground.
+	"rototiller":
+	{
+		"battleStageMod":
+		[
+			[],
+			[
+				{"battleStage": "ATK_STAGE", "modificator": 1},
+				{"battleStage": "ATS_STAGE", "modificator": 1},
+			],
+		],
+	},
 	# One adjacent target, not all of them.
 	"night_daze": {"battleEngineAimedTarget": ["adjacent_all_pokemon", "adjacent_pokemon"]},
 	# A biting move: Strong Jaw powers it up.

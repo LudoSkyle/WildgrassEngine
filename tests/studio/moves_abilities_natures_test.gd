@@ -264,6 +264,7 @@ func test_a_move_takes_the_main_games_values_where_studio_ships_others() -> void
 	_move("psychic_fangs", 706, {"isBite": false, "isDirect": true})
 	_move("night_daze", 539, {"battleEngineAimedTarget": "adjacent_all_pokemon"})
 	_move("shore_up", 659, {"battleEngineAimedTarget": "adjacent_pokemon"})
+	_move("rototiller", 563, {"battleStageMod": []})
 	_move("recover", 105, {"pp": 10})
 	_move("mist_ball", 296, {"power": 70})
 	_move("luster_purge", 295, {"power": 80})
@@ -299,6 +300,9 @@ func test_a_move_takes_the_main_games_values_where_studio_ships_others() -> void
 	)
 	assert_str(_world.moves.find(&"night_daze").target).is_equal("adjacent_pokemon")
 	assert_str(_world.moves.find(&"shore_up").target).is_equal("user")
+	assert_that(_world.moves.find(&"rototiller").stat_changes).is_equal(
+		[{"stat": &"attack", "stages": 1}, {"stat": &"special_attack", "stages": 1}]
+	)
 	assert_int(_world.moves.find(&"recover").pp).is_equal(5)
 	assert_int(_world.moves.find(&"mist_ball").power).is_equal(95)
 	# A power Studio doesn't ship: the project's own, kept.
