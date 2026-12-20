@@ -892,7 +892,13 @@ Truant loafs every other attempt ("{pokemon} is loafing around!",
 19:445), started afresh on a switch: the main games count turns, but with
 Poképédia the only readable wiki, the reference stays. Skill Link gives a
 multi-hit move the most of `multi_hit_counts`; Double Kick keeps two.
-Parental Bond, Dancer and Magic Bounce come in their own change.
+Magic Bounce and Dancer are built (ABL-142, ABL-143), as the
+reference's. Magic Bounce sends a move back through Magic Coat's hook
+(`on_move_reflection`), its banner shown. Dancer dances a move flagged
+`dance` once the action that used it is over (`battle_dancer.gd`),
+slowest holder first, no PP spent and nothing kept in its history; an
+Assault Vest lets it dance a status one. Parental Bond comes in its own
+change.
 
 ### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 
