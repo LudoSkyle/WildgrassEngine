@@ -97,7 +97,7 @@ the player: that code is there but switched off.
 
 ### The joypad, in every game
 
-The engine gives every game Studio's pad buttons (Ludovic, 19/12): A
+The engine gives every game Studio's pad buttons (the owner's choice, 19/12): A
 confirms and talks, B cancels and runs when held, X opens the menu on the
 map (START too), Y the registered items. L, R, L2 and R2 drive the PC. The
 cross and the left stick move.
@@ -128,7 +128,7 @@ cross and the left stick move.
 
 ### The controls screen
 
-Ludovic's choices (19/12): every action the game reads, four keys and one
+The owner's choices (19/12): every action the game reads, four keys and one
 pad button each, a reset; a key another action has asks first, then moves.
 
 #### Rows
@@ -183,7 +183,7 @@ the controls screen) and the engine's words for the others.
   pad plugged in, the pad cell says "No joypad connected." and does not
   capture.
 - **A key another row has** asks "This key is already assigned to '…'. Use
-  it anyway?" (Ludovic). Yes moves it: the key leaves the other action and
+  it anyway?" (the owner's choice). Yes moves it: the key leaves the other action and
   takes this cell. No leaves both as they were. Pad buttons are checked the
   same way: the reference does not check them.
 - **Never locked out.** Confirm, cancel and the four directions always keep
@@ -233,11 +233,16 @@ the controls screen) and the engine's words for the others.
   header (`key_binding/overlay_<language>`), the blue row selector and the
   red cell selector, the key icons, on 320 × 240, its numbers read from the
   reference. Its bottom bar shows the keys' meaning with Studio's words.
-  The Reset row sits under the eighth row, as a ninth line.
+  The owner's choices (20/12): the frame holds eight rows and a Studio
+  project has fourteen, so the list scrolls, Studio's A, B, X, Y and
+  directions first in the reference's order (Studio's `controls` source);
+  Reset is no row but a key at the bottom, Studio's Y, with Studio's
+  ": Reset"; an input no picture shows is refused, "Invalid key", as the
+  reference takes only those. Done: CTL-021 to CTL-028.
 
 ### The mouse
 
-Ludovic's choice (19/12): the same everywhere. Hover moves the cursor, a
+The owner's choice (19/12): the same everywhere. Hover moves the cursor, a
 left click confirms, a right click cancels, the wheel moves up and down. On
 the map, a click on the player opens the menu; a click does not move the
 player.

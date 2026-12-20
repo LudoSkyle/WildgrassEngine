@@ -383,12 +383,13 @@ func test_strong_winds_leave_weather_ball_normal_at_100_and_heal_as_no_weather()
 	var played := battle.procedures.procedure_for(ball).played_move(battle, own, ball)
 	assert_str(String(played.type)).is_equal("normal")
 	assert_int(played.power).is_equal(100)
-	var heal := battle.procedures.procedure_for(battle.moves.find(&"moonlight")) as HealWeather
-	assert_int(heal.amount_of(battle, own)).is_equal(own.max_hp / 2)
+	var moonlight := battle.moves.find(&"moonlight")
+	var heal := battle.procedures.procedure_for(moonlight) as HealWeather
+	assert_int(heal.amount_of(battle, own, moonlight)).is_equal(own.max_hp / 2)
 	battle.weather = Weather.new(&"hardrain", -1)
-	assert_int(heal.amount_of(battle, own)).is_equal(own.max_hp / 4)
+	assert_int(heal.amount_of(battle, own, moonlight)).is_equal(own.max_hp / 4)
 	battle.weather = Weather.new(&"hardsun", -1)
-	assert_int(heal.amount_of(battle, own)).is_equal(own.max_hp * 2 / 3)
+	assert_int(heal.amount_of(battle, own, moonlight)).is_equal(own.max_hp * 2 / 3)
 
 
 # --- The weather felt told -----------------------------------------------------------------

@@ -1494,6 +1494,33 @@ Tests: `tests/battle/double_screen_test.gd::test_the_targets_in_the_box_those_ou
 Tests: `tests/battle/double_battle_test.gd::test_a_move_on_one_hits_the_foe_aimed_at_and_another_of_its_side_once_it_fell`,
 `tests/battle/double_battle_test.gd::test_an_ally_aimed_at_and_fallen_leaves_the_move_with_no_target`
 
+### BTL-145 A move on every Pokémon reaches its user too, last
+
+As the reference's targets: a move on every Pokémon (`all_pokemon`:
+Perish Song, Haze, Wonder Room, the weathers and terrains…) reaches the
+foes, then the allies, then its user; a move on any other one never its
+user. Its user is spared what keeps the move off another: its ability
+(Soundproof), a protection, Crafty Shield, Magic Coat; the move never
+misses it. The moves on the field whatever their targets (the weathers,
+the terrains, Gravity, Trick Room, Fairy Lock…) and Haze, which takes
+every Pokémon on the field itself, are the same either way.
+
+- **Given** a double, **when** a move on every Pokémon is used, **then**
+  it reaches both foes, the ally, then its user; a move on any other one
+  aimed at a foe, that foe.
+- **Given** a triple, **when** a move on every Pokémon is used from an
+  end, **then** the three foes, both allies, then its user.
+- **Given** Perish Song in a double, **when** used, **then** its user,
+  its ally and both foes hear it, a Soundproof user too.
+- **Given** Wonder Room, **when** used, **then** its user's Defense and
+  Sp. Def are swapped with the others'.
+
+Tests: `tests/battle/double_battle_test.gd::test_each_kind_reaches_its_targets`,
+`tests/battle/triple_battle_test.gd::test_a_move_on_several_reaches_those_next_to_its_user_or_all`,
+`tests/battle/perish_song_test.gd::test_in_a_double_its_user_its_ally_and_both_foes_hear_it`,
+`tests/battle/perish_song_test.gd::test_a_soundproof_foe_is_spared_a_soundproof_user_not`,
+`tests/battle/field_rooms_test.gd::test_wonder_room_swaps_the_defences_of_those_on_the_field`
+
 ### BTL-085 A move that hits several deals three quarters to each
 
 The share is the `battle` config's `spread_factor`.
@@ -2393,7 +2420,8 @@ targets:
 - a move on one or all next to it (`adjacent_foe`, `adjacent_pokemon`,
   their `adjacent_all_` kinds, `user_or_adjacent_ally`) reaches the
   places next to its user; one on every foe, a random foe, any other, or
-  every Pokémon reaches all of them; `adjacent_ally`, every ally;
+  every Pokémon reaches all of them (every Pokémon, its user too,
+  BTL-145); `adjacent_ally`, every ally;
 - a target that fell leaves the move to the one next to its place on its
   side (the lower place first), else any of that side it may reach; none
   there, the move has none;

@@ -730,6 +730,13 @@ Visible choices:
 - Lucky Chant already on: refused with no words in the reference; "But
   it failed!" in the main games.
 
+Batch 26 is built (MOV-312 to MOV-315), in `procedures/side_guards.gd`.
+Kept as the reference, the wikis silent or alone: Lucky Chant on already
+fails unsaid; Crafty Shield keeps off every status move but Curse,
+Perish Song included. One slip mended, its Why given: Crafty Shield
+lasts the turn (the reference's own Feint lifts it with Protect). Feint
+lifts Crafty Shield and hits harder after it, as the reference's.
+
 ### Batch 27: Healing Wish, Lunar Dance, Wish, Roost, Shore Up, Floral Healing, Purify
 
 Heals that land later on a place (the next one in, the end of the next
@@ -744,6 +751,15 @@ Visible choices:
   reference.
 - Shore Up is aimed at a neighbour in Studio's data; the main games aim it
   at the user. Proposal: Studio's correction table, as Celebrate's.
+
+Batch 27 is built (MOV-316 to MOV-320), in `procedures/later_heals.gd`,
+`procedures/shared_heals.gd` and `procedures/purify.gd`. Kept as the
+reference, the wikis silent or alone: Healing Wish and Lunar Dance heal
+the next one in whatever its HP. One slip mended, its Why given: Roost
+gives back only the Flying type it took, not over a later type change.
+Shore Up is on its user by Studio's correction table (Poképédia, and the
+fandom wiki's game descriptions). Wish, Healing Wish and Lunar Dance are
+effects on a place, as Future Sight, since a fainted user's effects go.
 
 ### Batch 28: Stockpile, Spit Up, Swallow, Ingrain, Nightmare, Telekinesis, Miracle Eye, Electrify, Powder
 

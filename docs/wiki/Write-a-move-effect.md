@@ -256,6 +256,17 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `trick_room` | 5 turns: the slower moves first; used again, it ends |
 | `wonder_room` | 5 turns: Defense and Sp. Def swapped for those on the field; used again, it ends |
 | `ion_deluge` | Normal moves Electric for the turn; fails while on |
+| `tailwind` | its side's Speed doubled for 4 turns; fails while on |
+| `lucky_chant` | no critical hit on its side for 5 turns; fails unsaid while on |
+| `mist` | its side's stats kept from falling for 5 turns; fails while on |
+| `crafty_shield` | its side's Pokémon guarded from status moves for the turn |
+| `wish` | half its user's max HP to its place at the end of the next turn |
+| `healing_wish` | its user faints; the next in its place gets all its HP and is cured |
+| `lunar_dance` | as `healing_wish`, its PP back too |
+| `roost` | `heal`, its user's Flying type gone for the turn |
+| `shore_up` | `heal`, two thirds in a sandstorm |
+| `floral_healing` | `heal`, two thirds on Grassy Terrain |
+| `purify` | cures its target's status, then heals its user half its max HP |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
