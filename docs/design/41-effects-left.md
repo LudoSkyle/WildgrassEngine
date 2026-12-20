@@ -909,7 +909,7 @@ Assault Vest lets it dance a status one; a danced Petal Dance does not
 rampage; a dance is danced even when its user could not move, as the
 reference's. Poképédia has a move between two Magic Bounce holders end
 on its first target; the reference, and so the engine, sends it back
-once, to its user. Parental Bond comes in its own change.
+once, to its user. Parental Bond goes with the moves' core, in a moves batch.
 
 ### Batch 39: Limber, Magma Armor, Poison Heal, Natural Cure, Healer, Bad Dreams, Aftermath, Innards Out, Beast Boost, Soul-Heart
 
