@@ -275,7 +275,8 @@ func build_command(command: Dictionary) -> WgEventCommand:
 				int(p[0]), 0, _StudioEvents.WEATHERS.size() - 1
 			)]
 			weather.power = int(p[1])
-			weather.seconds = int(p[2]) / 30.0
+			# In frames as given, where a tint, a flash or a shake counts double.
+			weather.seconds = int(p[2]) / 60.0
 			return weather
 		241, 245, 249, 250:
 			var sound := _sound_command(code, p[0] if p[0] is Dictionary else {})

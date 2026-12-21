@@ -724,6 +724,9 @@ editor lines.
 - **Given** Studio's branch, variable, transfer, event location, screen
   and sound commands, **when** they are imported, **then** each is the
   engine's command with its indent.
+- **Given** Studio's weather command of snow at power 5 over 40, **when**
+  it is imported, **then** the snow comes over 40/60 of a second, where a
+  tint, a flash or a shake of 40 takes 40/30.
 
 Tests: `tests/studio/events_test.gd::test_commands_are_the_engine_s_one_to_one_with_their_indent`,
 `tests/studio/events_test.gd::test_variables_take_their_operand_as_rpg_maker_says`,
@@ -732,6 +735,10 @@ Tests: `tests/studio/events_test.gd::test_commands_are_the_engine_s_one_to_one_w
 `tests/studio/events_test.gd::test_the_screen_and_sound_commands_are_written_as_the_engine_s`,
 `tests/studio/events_test.gd::test_a_page_s_way_of_moving_and_its_route_are_the_engine_s`,
 `tests/studio/events_test.gd::test_a_route_imposed_drops_its_editor_lines_and_a_wait_for_moves_follows`
+
+Why: the reference counts a weather's change in frames as the command gives
+them, where it doubles a tint's, a flash's and a shake's; read as the
+others, a weather came twice as slowly as in Studio.
 
 ### SCR-037 In a Studio project, a command with no class is kept raw and counted; a script kept raw holds all its lines
 
