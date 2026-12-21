@@ -1,5 +1,5 @@
 ## The procedures of design 41 from batch 17 on, by name, beside the
-## service's own (`PROCEDURES` of `battles.gd`): `register()` adds them.
+## service's first ones (`base_procedures.gd`): `register()` adds them.
 extends RefCounted
 
 const _Calling := preload("res://addons/wildgrass/battle/procedures/calling.gd")

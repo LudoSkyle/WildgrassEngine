@@ -14,19 +14,8 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
-const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
-const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
-const _LockOnMove := preload("res://addons/wildgrass/battle/procedures/lock_on.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
-const _Feint := preload("res://addons/wildgrass/battle/procedures/feint.gd")
-const _Rollout := preload("res://addons/wildgrass/battle/procedures/rollout.gd")
-const _Counter := preload("res://addons/wildgrass/battle/procedures/counter.gd")
-const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
-const _Outrage := preload("res://addons/wildgrass/battle/procedures/outrage.gd")
-const _TypeByItem := preload("res://addons/wildgrass/battle/procedures/type_by_item.gd")
-const _Revenge := preload("res://addons/wildgrass/battle/procedures/revenge.gd")
-const _Thunder := preload("res://addons/wildgrass/battle/procedures/thunder.gd")
-const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
+const _BaseProcedures := preload("res://addons/wildgrass/battle/base_procedures.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _OwnEffects := preload("res://addons/wildgrass/battle/own_effects.gd")
@@ -36,187 +25,11 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _BattleScenery := preload("res://addons/wildgrass/battle/battle_scenery.gd")
 const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
+const _BattleDefeat := preload("res://addons/wildgrass/battle/battle_defeat.gd")
 
-const PROCEDURES: Dictionary[StringName, GDScript] = {
-	&"basic": _Basic,
-	&"stat": _StatusStat,
-	&"status": _StatusStat,
-	&"self_stat": preload("res://addons/wildgrass/battle/procedures/self_stat.gd"),
-	&"self_status": preload("res://addons/wildgrass/battle/procedures/self_status.gd"),
-	&"struggle": preload("res://addons/wildgrass/battle/procedures/struggle.gd"),
-	&"multi_hit": preload("res://addons/wildgrass/battle/procedures/multi_hit.gd"),
-	&"2hits": preload("res://addons/wildgrass/battle/procedures/two_hits.gd"),
-	&"recoil": preload("res://addons/wildgrass/battle/procedures/recoil.gd"),
-	&"absorb": preload("res://addons/wildgrass/battle/procedures/absorb.gd"),
-	&"dream_eater": preload("res://addons/wildgrass/battle/procedures/dream_eater.gd"),
-	&"stomp": preload("res://addons/wildgrass/battle/procedures/stomp.gd"),
-	&"facade": preload("res://addons/wildgrass/battle/procedures/facade.gd"),
-	&"brine": preload("res://addons/wildgrass/battle/procedures/brine.gd"),
-	&"venoshock": preload("res://addons/wildgrass/battle/procedures/venoshock.gd"),
-	&"hex": preload("res://addons/wildgrass/battle/procedures/hex.gd"),
-	&"smelling_salt": preload("res://addons/wildgrass/battle/procedures/smelling_salt.gd"),
-	&"wakeup_slap": preload("res://addons/wildgrass/battle/procedures/wakeup_slap.gd"),
-	&"electro_ball": preload("res://addons/wildgrass/battle/procedures/electro_ball.gd"),
-	&"gyro_ball": preload("res://addons/wildgrass/battle/procedures/gyro_ball.gd"),
-	&"return": preload("res://addons/wildgrass/battle/procedures/return.gd"),
-	&"frustration": preload("res://addons/wildgrass/battle/procedures/frustration.gd"),
-	&"acrobatics": preload("res://addons/wildgrass/battle/procedures/acrobatics.gd"),
-	&"assurance": preload("res://addons/wildgrass/battle/procedures/assurance.gd"),
-	&"revenge": _Revenge,
-	&"avalanche": _Revenge,
-	&"payback": preload("res://addons/wildgrass/battle/procedures/payback.gd"),
-	&"retaliate": preload("res://addons/wildgrass/battle/procedures/retaliate.gd"),
-	&"stomping_tantrum": preload("res://addons/wildgrass/battle/procedures/stomping_tantrum.gd"),
-	&"last_resort": preload("res://addons/wildgrass/battle/procedures/last_resort.gd"),
-	&"fusion_flare": preload("res://addons/wildgrass/battle/procedures/fusion_flare.gd"),
-	&"fusion_bolt": preload("res://addons/wildgrass/battle/procedures/fusion_bolt.gd"),
-	&"fury_cutter": preload("res://addons/wildgrass/battle/procedures/fury_cutter.gd"),
-	&"echo": preload("res://addons/wildgrass/battle/procedures/echo.gd"),
-	&"rage": preload("res://addons/wildgrass/battle/procedures/rage.gd"),
-	&"psywave": preload("res://addons/wildgrass/battle/procedures/psywave.gd"),
-	&"endeavor": preload("res://addons/wildgrass/battle/procedures/endeavor.gd"),
-	&"final_gambit": preload("res://addons/wildgrass/battle/procedures/final_gambit.gd"),
-	&"trump_card": preload("res://addons/wildgrass/battle/procedures/trump_card.gd"),
-	&"magnitude": preload("res://addons/wildgrass/battle/procedures/magnitude.gd"),
-	&"triple_kick": preload("res://addons/wildgrass/battle/procedures/triple_kick.gd"),
-	&"present": preload("res://addons/wildgrass/battle/procedures/present.gd"),
-	&"judgment": _TypeByItem,
-	&"multi_attack": _TypeByItem,
-	&"revelation_dance": preload("res://addons/wildgrass/battle/procedures/revelation_dance.gd"),
-	&"natural_gift": preload("res://addons/wildgrass/battle/procedures/natural_gift.gd"),
-	&"techno_blast": preload("res://addons/wildgrass/battle/procedures/techno_blast.gd"),
-	&"snore": preload("res://addons/wildgrass/battle/procedures/snore.gd"),
-	&"sucker_punch": preload("res://addons/wildgrass/battle/procedures/sucker_punch.gd"),
-	&"synchronoise": preload("res://addons/wildgrass/battle/procedures/synchronoise.gd"),
-	&"fake_out": _Basic,
-	&"burn_up": preload("res://addons/wildgrass/battle/procedures/burn_up.gd"),
-	&"feint": _Feint,
-	&"hyperspace_hole": _Feint,
-	&"throat_chop": preload("res://addons/wildgrass/battle/procedures/throat_chop.gd"),
-	&"core_enforcer": preload("res://addons/wildgrass/battle/procedures/core_enforcer.gd"),
-	&"spectral_thief": preload("res://addons/wildgrass/battle/procedures/spectral_thief.gd"),
-	&"knock_off": preload("res://addons/wildgrass/battle/procedures/knock_off.gd"),
-	&"incinerate": preload("res://addons/wildgrass/battle/procedures/incinerate.gd"),
-	&"pollen_puff": preload("res://addons/wildgrass/battle/procedures/pollen_puff.gd"),
-	&"sparkling_aria": preload("res://addons/wildgrass/battle/procedures/sparkling_aria.gd"),
-	&"plasma_fists": preload("res://addons/wildgrass/battle/procedures/plasma_fists.gd"),
-	&"secret_power": preload("res://addons/wildgrass/battle/procedures/secret_power.gd"),
-	&"fling": preload("res://addons/wildgrass/battle/procedures/fling.gd"),
-	&"bestow": preload("res://addons/wildgrass/battle/procedures/bestow.gd"),
-	&"recycle": preload("res://addons/wildgrass/battle/procedures/recycle.gd"),
-	&"belch": preload("res://addons/wildgrass/battle/procedures/belch.gd"),
-	&"rollout": _Rollout,
-	&"ice_ball": _Rollout,
-	&"uproar": preload("res://addons/wildgrass/battle/procedures/uproar.gd"),
-	&"bide": preload("res://addons/wildgrass/battle/procedures/bide.gd"),
-	&"pursuit": preload("res://addons/wildgrass/battle/procedures/pursuit.gd"),
-	&"round": preload("res://addons/wildgrass/battle/procedures/round.gd"),
-	&"after_you": preload("res://addons/wildgrass/battle/procedures/after_you.gd"),
-	&"quash": preload("res://addons/wildgrass/battle/procedures/quash.gd"),
-	&"instruct": preload("res://addons/wildgrass/battle/procedures/instruct.gd"),
-	&"destiny_bond": preload("res://addons/wildgrass/battle/procedures/destiny_bond.gd"),
-	&"focus_punch": preload("res://addons/wildgrass/battle/procedures/prepared.gd"),
-	&"beak_blast": preload("res://addons/wildgrass/battle/procedures/beak_blast.gd"),
-	&"shell_trap": preload("res://addons/wildgrass/battle/procedures/shell_trap.gd"),
-	&"counter": _Counter,
-	&"mirror_coat": _Counter,
-	&"metal_burst": _Counter,
-	&"foul_play": preload("res://addons/wildgrass/battle/procedures/foul_play.gd"),
-	&"photon_geyser": preload("res://addons/wildgrass/battle/procedures/photon_geyser.gd"),
-	&"flying_press": preload("res://addons/wildgrass/battle/procedures/flying_press.gd"),
-	&"fell_stinger": preload("res://addons/wildgrass/battle/procedures/fell_stinger.gd"),
-	&"flame_burst": preload("res://addons/wildgrass/battle/procedures/flame_burst.gd"),
-	&"relic_song": preload("res://addons/wildgrass/battle/procedures/relic_song.gd"),
-	&"tri_attack": _Basic,
-	&"a_fang": preload("res://addons/wildgrass/battle/procedures/fang.gd"),
-	&"full_crit": preload("res://addons/wildgrass/battle/procedures/full_crit.gd"),
-	&"sacred_sword": preload("res://addons/wildgrass/battle/procedures/sacred_sword.gd"),
-	&"psyshock": preload("res://addons/wildgrass/battle/procedures/psyshock.gd"),
-	&"false_swipe": preload("res://addons/wildgrass/battle/procedures/false_swipe.gd"),
-	&"fixed_damage": preload("res://addons/wildgrass/battle/procedures/fixed_damage.gd"),
-	&"hp_eq_level": preload("res://addons/wildgrass/battle/procedures/hp_eq_level.gd"),
-	&"super_fang": preload("res://addons/wildgrass/battle/procedures/super_fang.gd"),
-	&"ohko": preload("res://addons/wildgrass/battle/procedures/ohko.gd"),
-	&"flail": preload("res://addons/wildgrass/battle/procedures/flail.gd"),
-	&"eruption": preload("res://addons/wildgrass/battle/procedures/eruption.gd"),
-	&"wring_out": preload("res://addons/wildgrass/battle/procedures/wring_out.gd"),
-	&"low_kick": preload("res://addons/wildgrass/battle/procedures/low_kick.gd"),
-	&"heavy_slam": preload("res://addons/wildgrass/battle/procedures/heavy_slam.gd"),
-	&"stored_power": preload("res://addons/wildgrass/battle/procedures/stored_power.gd"),
-	&"jump_kick": preload("res://addons/wildgrass/battle/procedures/jump_kick.gd"),
-	&"explosion": preload("res://addons/wildgrass/battle/procedures/explosion.gd"),
-	&"2turns": _TwoTurns,
-	&"solar_beam": preload("res://addons/wildgrass/battle/procedures/solar_beam.gd"),
-	&"thunder": _Thunder,
-	&"hurricane": _Thunder,
-	&"weather_ball": preload("res://addons/wildgrass/battle/procedures/weather_ball.gd"),
-	&"hidden_power": preload("res://addons/wildgrass/battle/procedures/hidden_power.gd"),
-	&"growth": preload("res://addons/wildgrass/battle/procedures/growth.gd"),
-	&"reload": preload("res://addons/wildgrass/battle/procedures/reload.gd"),
-	&"outrage": _Outrage,
-	&"thrash": _Outrage,
-	&"future_sight": preload("res://addons/wildgrass/battle/procedures/future_sight.gd"),
-	&"protect": preload("res://addons/wildgrass/battle/procedures/protect.gd"),
-	&"bind": preload("res://addons/wildgrass/battle/procedures/bind.gd"),
-	&"cantflee": preload("res://addons/wildgrass/battle/procedures/cant_flee.gd"),
-	&"smack_down": preload("res://addons/wildgrass/battle/procedures/smack_down.gd"),
-	&"foresight": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
-	&"disable": preload("res://addons/wildgrass/battle/procedures/disable.gd"),
-	&"heal_block": preload("res://addons/wildgrass/battle/procedures/heal_block.gd"),
-	&"leech_seed": preload("res://addons/wildgrass/battle/procedures/leech_seed.gd"),
-	&"payday": preload("res://addons/wildgrass/battle/procedures/payday.gd"),
-	&"attract": preload("res://addons/wildgrass/battle/procedures/attract.gd"),
-	&"taunt": preload("res://addons/wildgrass/battle/procedures/taunt.gd"),
-	&"rest": preload("res://addons/wildgrass/battle/procedures/rest.gd"),
-	&"yawn": preload("res://addons/wildgrass/battle/procedures/yawn.gd"),
-	&"substitute": preload("res://addons/wildgrass/battle/procedures/substitute.gd"),
-	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
-	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),
-	&"ally_switch": preload("res://addons/wildgrass/battle/procedures/ally_switch.gd"),
-	&"mirror_move": preload("res://addons/wildgrass/battle/procedures/mirror_move.gd"),
-	&"heal": preload("res://addons/wildgrass/battle/procedures/heal.gd"),
-	&"heal_bell": preload("res://addons/wildgrass/battle/procedures/heal_bell.gd"),
-	&"haze": preload("res://addons/wildgrass/battle/procedures/haze.gd"),
-	&"splash": preload("res://addons/wildgrass/battle/procedures/splash.gd"),
-	&"add_type": preload("res://addons/wildgrass/battle/procedures/add_type.gd"),
-	&"reflect": preload("res://addons/wildgrass/battle/procedures/reflect.gd"),
-	&"safe_guard": preload("res://addons/wildgrass/battle/procedures/safe_guard.gd"),
-	&"aqua_ring": preload("res://addons/wildgrass/battle/procedures/aqua_ring.gd"),
-	&"perish_song": preload("res://addons/wildgrass/battle/procedures/perish_song.gd"),
-	&"lock_on": _LockOnMove,
-	&"mind_reader": _LockOnMove,
-	&"laser_focus": preload("res://addons/wildgrass/battle/procedures/laser_focus.gd"),
-	&"curse": preload("res://addons/wildgrass/battle/procedures/curse.gd"),
-	&"magnet_rise": preload("res://addons/wildgrass/battle/procedures/magnet_rise.gd"),
-	&"sky_drop": preload("res://addons/wildgrass/battle/procedures/sky_drop.gd"),
-	&"transform": preload("res://addons/wildgrass/battle/procedures/transform.gd"),
-	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
-	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
-	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),
-	&"heal_weather": preload("res://addons/wildgrass/battle/procedures/heal_weather.gd"),
-	&"terrain": preload("res://addons/wildgrass/battle/procedures/terrain.gd"),
-	&"pledge": preload("res://addons/wildgrass/battle/procedures/pledge.gd"),
-	&"u_turn": preload("res://addons/wildgrass/battle/procedures/u_turn.gd"),
-	&"roar": _Roar,
-	&"dragon_tail": _Roar,
-	&"thief": preload("res://addons/wildgrass/battle/procedures/thief.gd"),
-	&"trick": preload("res://addons/wildgrass/battle/procedures/trick.gd"),
-	&"pluck": preload("res://addons/wildgrass/battle/procedures/pluck.gd"),
-	&"spike": preload("res://addons/wildgrass/battle/procedures/spikes.gd"),
-	&"toxic_spike": preload("res://addons/wildgrass/battle/procedures/toxic_spikes.gd"),
-	&"stealth_rock": preload("res://addons/wildgrass/battle/procedures/stealth_rock.gd"),
-	&"sticky_web": preload("res://addons/wildgrass/battle/procedures/sticky_web.gd"),
-	&"rapid_spin": preload("res://addons/wildgrass/battle/procedures/rapid_spin.gd"),
-	&"defog": preload("res://addons/wildgrass/battle/procedures/defog.gd"),
-	&"court_change": preload("res://addons/wildgrass/battle/procedures/court_change.gd"),
-	&"tidy_up": preload("res://addons/wildgrass/battle/procedures/tidy_up.gd"),
-	&"gastro_acid": preload("res://addons/wildgrass/battle/procedures/gastro_acid.gd"),
-	&"embargo": preload("res://addons/wildgrass/battle/procedures/embargo.gd"),
-	&"magic_room": preload("res://addons/wildgrass/battle/procedures/magic_room.gd"),
-	&"baton_pass": preload("res://addons/wildgrass/battle/procedures/baton_pass.gd"),
-	&"happy_hour": preload("res://addons/wildgrass/battle/procedures/happy_hour.gd"),
-	&"psychic_noise": preload("res://addons/wildgrass/battle/procedures/psychic_noise.gd"),
-}
+## The engine's first move procedures by name (`base_procedures.gd`); the
+## later ones are `more_procedures.gd`'s.
+const PROCEDURES: Dictionary[StringName, GDScript] = _BaseProcedures.PROCEDURES
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The trainers the player fights (step 7): `register`, `add_source`,
@@ -624,51 +437,16 @@ func _holds(condition: String) -> bool:
 	return story != null and not condition.is_empty() and story.check(condition)
 
 
-## What the player loses on a defeat (step 3): the `battle` config's
-## `payout` for the trainer's badges times the party's highest level, at most the
-## money they hold, taken from the bag. The reference takes the level of
-## the Pokémon last on the field; the main games, the highest.
+## What the player loses on a defeat (step 3), taken from the bag
+## (`battle_defeat.gd`).
 func lose_money() -> int:
-	var rules := config()
-	var badges := player.badge_count() if player != null else 0
-	var rate: int = rules.payout[mini(badges, rules.payout.size() - 1)]
-	var highest := 0
-	for pokemon: WgPokemon in party.all() if party != null else []:
-		if not pokemon.is_egg():
-			highest = maxi(highest, pokemon.level)
-	var held: int = int(bag.money) if bag != null else 0
-	var lost := clampi(rate * highest, 0, held)
-	if bag != null and lost > 0:
-		bag.spend(lost)
-	return lost
+	return _BattleDefeat.lose_money(self)
 
 
 ## Where a defeat sends the player (step 3): `{map, cell}` from the `battle`
 ## config's return variables; empty if none is set (map 0 or unknown).
 func return_point() -> Dictionary:
-	var rules := config()
-	if maps == null or rules.return_map_variable.is_empty():
-		return {}
-	var number := int(_value(rules.return_map_variable))
-	if number <= 0:
-		return {}
-	var map: StringName = maps.map_of_number(number)
-	if map.is_empty():
-		log.warn(
-			&"battle",
-			(
-				(
-					"no map numbered %d to go back to after a defeat: give it in "
-					+ "the map config's numbers"
-				)
-				% number
-			)
-		)
-		return {}
-	return {
-		"map": map,
-		"cell": Vector2i(int(_value(rules.return_x_variable)), int(_value(rules.return_y_variable)))
-	}
+	return _BattleDefeat.return_point(self)
 
 
 ## Plays `battle` on the battle screen, behind its transition, to its end;
@@ -678,7 +456,7 @@ func return_point() -> Dictionary:
 ## else the trainer's, else `trainer_battle`. The map's music and ambience
 ## come back after. The foes knocked out count as defeated. A
 ## battle lost, unless it may be, costs money and sends the player to the
-## return point (`_send_back()`), or with none heals the party where the
+## return point (`battle_defeat.gd`), or with none heals the party where the
 ## player stands; one that may be lost leaves it as it is, as the
 ## reference. After a battle won or fled, who gained a level evolves. Its
 ## transition is the `battle` config's `transition_variable`'s, if it has
@@ -782,7 +560,7 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 	if audio != null:
 		audio.restore()
 	if blacked_out and not point.is_empty():
-		await _send_back(point)
+		await _BattleDefeat.send_back(self, point)
 	_BattleGrowth.finish(battle, party)
 	# After a defeat none is able, healed after: none evolves. Over the
 	# battle, as the reference's: from it to each evolution, then the map.
@@ -861,25 +639,6 @@ func keep_caught(battle: WgBattle) -> Dictionary:
 	# The Pokémon itself: a quest may ask for its level, its nature, its types.
 	_record(&"catch_pokemon", pokemon)
 	return kept
-
-
-## A defeat sends the player to `point`, facing up, under the battle
-## screen still black; the wild encounters' countdowns are drawn again; the
-## `defeat_common_event` starts (it heals the party, as the reference's).
-## The event list that started the battle stops, the main one or a
-## parallel one (its run's `meet()`): the reference's goes on, its
-## event forgotten, where the player was sent.
-func _send_back(point: Dictionary) -> void:
-	if events != null:
-		events.sent_back += 1
-		if events.main != null and events.main.is_running():
-			events.main.finish()
-	await maps.transfer(point["map"], point["cell"], Vector2i.UP, &"none", 0.0)
-	if encounters != null:
-		encounters.redraw()
-	var common := config().defeat_common_event
-	if events != null and common > 0:
-		events.start_common(common)
 
 
 ## Each Pokémon that gained a level in `battle`, or whose count may make it
