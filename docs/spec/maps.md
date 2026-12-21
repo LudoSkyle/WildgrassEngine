@@ -64,9 +64,14 @@ panorama, or no size, draws none.
 
 Why: a panorama is what the reference draws under every tile, seen through
 their clear pixels; the reference draws one for the whole view, the current
-map's, scrolling with it. The engine gives each map its own, over its cells:
-a neighbour shows its own panorama under its tiles, and beyond every map is
-the clear colour, as on any map.
+map's. The engine gives each map its own, over its cells: a neighbour shows
+its own panorama under its tiles, and beyond every map is the clear colour,
+as on any map. It is fixed to its map's cells because the reference's moves
+with the tiles of a project drawn with 16-pixel tiles, as Studio's sample:
+the reference shifts the panorama by an eighth of the view's position, and
+its 16-pixel tiles by a quarter drawn at half size, so by the same eighth.
+A known gap, not a choice: a project drawn with 32-pixel tiles sees its
+panorama shift at half the pace of its tiles, a parallax not drawn here.
 
 Tests: `tests/maps/panorama_test.gd::test_a_map_s_panorama_repeats_over_its_cells_from_its_corner_under_all_drawn`,
 `tests/maps/panorama_test.gd::test_the_panorama_covers_the_cells_of_the_map_config_s_tile_size`,
