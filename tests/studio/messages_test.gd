@@ -8,6 +8,7 @@ const DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.
 const StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const Events := preload("res://tests/studio/events_test.gd")
+const MarshalWriter := preload("res://tests/support/marshal_writer.gd")
 
 var _sandbox: Sandbox
 var _messages: StudioMessages
@@ -123,11 +124,12 @@ func test_studio_s_codes_become_the_engine_s_placeholders_and_tags() -> void:
 	_messages.text_variables.append("[POKE]")
 	assert_str(_converted("\\v[5] \\N[1] \\n[2] \\E \\f[she§he] \\k[a] \\P[1]")).is_equal(
 		(
-			"{value:variable_5} {player} {actor_2} {flag:switch_1?e|} "
+			"{value:variable_5} {player}  {flag:switch_1?e|} "
 			+ "{flag:switch_1?she|he} {key:ui_accept} {party:1}"
 		)
 	)
-	# Only the actor's name waits for the game; the party's is the engine's.
+	# The project has no actors: the actor's name is counted, the party's is
+	# the engine's.
 	assert_dict(_messages.counts).is_equal({"message: an actor's name": 1})
 	assert_str(_converted("Got \\t[11, 0]! [POKE] [VAR PKNAME(0002)] [VAR 0000] 5 $")).is_equal(
 		"Got Yes! {poke} {pkname_2}  5\u00a0$"
@@ -261,13 +263,78 @@ func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
 
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
 	_sandbox.write(
-		"Data/Text/Dialogs/4.csv", 'en,fr\n"\\G:[can_skip]:Cash\\^ \\img[a,b,0,0]","\\GSous"\n'
+		"Data/Text/Dialogs/4.csv",
+		'en,fr\n"\\G:[shake]:Cash\\^ \\img[a,b,0,0] \\k[home]","\\GSous"\n'
 	)
 	var key := _messages.text_of("4, 0")
-	assert_str(_messages.translations[key]["en"]).is_equal("[money]Cash ")
-	assert_dict(_messages.counts).is_equal(
-		{"message: can_skip": 1, "message: big text": 1, "message: a picture from b": 1}
+	assert_str(_messages.translations[key]["en"]).is_equal("[money]Cash  ")
+	(
+		assert_dict(_messages.counts)
+		. is_equal(
+			{
+				"message: shake": 1,
+				"message: big text": 1,
+				"message: a picture from b": 1,
+				"message: the key home": 1,
+			}
+		)
 	)
+
+
+func test_a_message_that_may_be_walked_away_from_in_its_own_skin() -> void:
+	assert_str(_converted(":[can_skip;windowskin=m_22]:Bye.")).is_equal(
+		"[walk_away][style=m_22]Bye."
+	)
+	assert_str(_converted(":[windowskin=]:Bye.")).is_equal("Bye.")
+	assert_dict(_messages.counts).is_equal({"message: a windowskin without a name": 1})
+
+
+func test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names() -> void:
+	assert_str(_converted("\\d[46,1] \\d[ 7 , 0 ]")).is_equal(
+		"{daycare:variable_46,1} {daycare:variable_7,0}"
+	)
+	assert_dict(_messages.counts).is_empty()
+
+
+func test_studio_s_shoulder_keys_are_the_engine_s_actions() -> void:
+	assert_str(_converted("\\k[L] \\k[r] \\k[L2] \\k[R2] \\k[start]")).is_equal(
+		"{key:button_l} {key:button_r} {key:button_l2} {key:button_r2} {key:ui_menu}"
+	)
+	assert_dict(_messages.counts).is_empty()
+
+
+func test_an_actor_s_name_is_its_name_in_the_project() -> void:
+	var actors := [
+		null,
+		{"class": "RPG::Actor", "id": 1, "name": "Red"},
+		{"class": "RPG::Actor", "id": 2, "name": "Blue[1]"},
+		{"class": "RPG::Actor", "id": 3, "name": ""},
+		{"class": "RPG::Actor", "id": 5, "name": "Green"},
+	]
+	var file := FileAccess.open(_sandbox.root + "Data/Actors.rxdata", FileAccess.WRITE)
+	file.store_buffer(MarshalWriter.bytes_of(actors))
+	file.close()
+	assert_str(_converted("\\N[1], \\n[2], \\N[3], \\N[9], \\N[5]")).is_equal(
+		"{player}, Blue[lb]1], , , Green"
+	)
+	assert_dict(_messages.counts).is_equal({"message: an actor's name": 2})
+
+
+func test_the_reference_s_picture_caches_are_their_folders() -> void:
+	var shown := _converted(
+		(
+			"\\img[a,autotile]\\img[b,tileset]\\img[c,foot_print]\\img[d,b_icon]"
+			+ "\\img[e,poke_front]\\img[f,poke_back]"
+		)
+	)
+	assert_str(shown).is_equal(
+		(
+			"[picture=autotiles/a][picture=tilesets/b][picture=pokedex/footprints/c]"
+			+ "[picture=pokedex/pokeicon/d][picture=pokedex/pokefront/e]"
+			+ "[picture=pokedex/pokeback/f]"
+		)
+	)
+	assert_dict(_messages.counts).is_empty()
 
 
 func test_big_text_is_its_font_1_s_size_to_the_end_around_the_colour_and_styles() -> void:

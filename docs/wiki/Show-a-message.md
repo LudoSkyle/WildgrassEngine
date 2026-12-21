@@ -110,6 +110,7 @@ Taken out of the text and run when writing reaches them, in order, once.
 | `[inset=name]` | the inset picture | |
 | `[picture=icons/713]`, `[picture=name,dx,dy]` | a picture of the graphics folder written in the line, as wide as itself; the line keeps its height, the picture drawn from its top (moved `dx`, `dy`), over the next line if taller; one letter for writing | |
 | `[money]` | the money window | |
+| `[walk_away]`, `[style=name]` | the options `walk_away` and `style`, for that message | |
 | `[flag=name]`, `[unflag=name]`, `[reload]` | sets, clears a flag; reloads the map once the box closes | [Set story flags](Set-story-flags) |
 | `[give=potion]`, `[give=potion*3]` | gives the item and says it, as the game's voice (no speaker) | [Give or take an item](Give-or-take-an-item) |
 | `[reveal=lab_key]` | shows the item over the message without giving it | [Give or take an item](Give-or-take-an-item) |

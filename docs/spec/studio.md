@@ -530,10 +530,10 @@ Tests: `tests/studio/messages_test.gd::test_a_dialog_file_is_read_as_the_game_re
 options before a line; a `[VAR]` with no value shows nothing; a space
 before `$` does not break.
 
-- **Given** `\v[5] \N[1] \n[2] \E \f[she§he] \k[a] \P[1]`, **when**
-  converted, **then** `{value:variable_5} {player} {actor_2}
-  {flag:switch_1?e|} {flag:switch_1?she|he} {key:ui_accept} {party:1}`,
-  and the actor's name is counted.
+- **Given** `\v[5] \N[1] \n[2] \E \f[she§he] \k[a] \P[1]` and a
+  project without actors, **when** converted, **then**
+  `{value:variable_5} {player}  {flag:switch_1?e|} {flag:switch_1?she|he}
+  {key:ui_accept} {party:1}`, and the actor's name is counted.
 - **Given** `\s[b]bold\s[r]`, **then** `[b]bold[/b]`.
 
 Tests: `tests/studio/messages_test.gd::test_studio_s_codes_become_the_engine_s_placeholders_and_tags`
@@ -591,9 +591,9 @@ Tests: `tests/studio/messages_test.gd::test_the_money_window_s_code_shows_the_mo
 
 ### STU-042 What the engine cannot show yet is counted, never kept as code
 
-- **Given** `can_skip`, big text with no fonts and a picture from an
-  unknown cache, **when** converted, **then** none shows and each is
-  counted once.
+- **Given** an unknown property (`shake`), big text with no fonts, a
+  picture from an unknown cache and a key with no action (`\k[home]`),
+  **when** converted, **then** none shows and each is counted once.
 
 Tests: `tests/studio/messages_test.gd::test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code`
 
@@ -611,6 +611,66 @@ Tests: `tests/studio/messages_test.gd::test_big_text_is_its_font_1_s_size_to_the
   **then** `[speed=60/s]`, `[speed=180/s]` and `[speed]`.
 
 Tests: `tests/studio/messages_test.gd::test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again`
+
+### STU-267 A message's `can_skip` and `windowskin` are the engine's `[walk_away]` and `[style]`
+
+The reference's `:[can_skip]:` lets the player walk away from the message
+with a direction other than the one faced, as `walk_away`; its
+`:[windowskin=X]:` shows that message in skin X, the engine's style X
+(Studio's look draws a style as the skin of its name).
+
+- **Given** `:[can_skip;windowskin=m_22]:Bye.`, **when** converted,
+  **then** `[walk_away][style=m_22]Bye.`; **given** an empty windowskin,
+  **then** nothing, and it is counted.
+
+Tests: `tests/studio/messages_test.gd::test_a_message_that_may_be_walked_away_from_in_its_own_skin`
+
+### STU-268 `\d[v,i]` is the day care's Pokémon its variable names
+
+- **Given** `\d[46,1]` and `\d[ 7 , 0 ]`, **when** converted, **then**
+  `{daycare:variable_46,1}` and `{daycare:variable_7,0}`, nothing
+  counted (MSG-090 says what it shows).
+
+Tests: `tests/studio/messages_test.gd::test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names`
+
+### STU-269 `\k` names L, R, L2 and R2 as the engine's actions; a key with none is counted
+
+- **Given** `\k[L] \k[r] \k[L2] \k[R2] \k[start]`, **when** converted,
+  **then** `{key:button_l} {key:button_r} {key:button_l2}
+  {key:button_r2} {key:ui_menu}`; `\k[home]`, L3 and R3, which have no
+  action, show nothing and are counted (STU-042).
+
+Tests: `tests/studio/messages_test.gd::test_studio_s_shoulder_keys_are_the_engine_s_actions`
+
+### STU-270 `\N[n]` past the player is that actor's name in the project; the reference's picture caches are their folders
+
+`\N[1]` is the player's name; another actor's is its name in
+`Actors.rxdata`, as a game starts (a name changed in play is not
+followed); an actor the project has not, or nameless, shows nothing and
+is counted. `\img`'s caches autotile, tileset, foot_print, b_icon,
+poke_front and poke_back are the folders the reference reads them from.
+
+- **Given** actors 1 Red, 2 `Blue[1]`, 3 nameless and 5 Green, **when**
+  `\N[1], \n[2], \N[3], \N[9], \N[5]` is converted, **then** `{player},
+  Blue[lb]1], , , Green` and two actors counted.
+- **Given** `\img[e,poke_front]`, **then** `[picture=pokedex/pokefront/e]`.
+
+Tests: `tests/studio/messages_test.gd::test_an_actor_s_name_is_its_name_in_the_project`,
+`tests/studio/messages_test.gd::test_the_reference_s_picture_caches_are_their_folders`
+
+### STU-271 A script's text keeps Studio's colours
+
+`\c[n]` in a script's text (a choice, a trainer's words) is colour n of
+Studio's palette as the dialogue config has it, to the next `\c` or the
+end; `\c[0]` ends it; a colour the palette has not shows none and is
+reported once. A choice in a colour is that colour as a whole, as the
+reference's window of choices.
+
+- **Given** a palette of 19 colours and `choice(27, 2, "\c[30]Yes",
+  "\c[18]No\c[0]")`, **when** asked, **then** "Yes" in the text's colour,
+  "No" in colour 18, and the missing colour reported once.
+
+Tests: `tests/studio/script_context_test.gd::test_a_choice_asked_by_the_next_message_into_its_variable`
 
 ### STU-045 The translation file holds every key and nothing else, and takes the words as written
 
@@ -1380,8 +1440,8 @@ Tests: `tests/studio/script_context_test.gd::test_numxr_gives_every_number_code_
 
 ### STU-075 `choice` asks with the next message into its variable; `ext_text` reads a dialog line by its key
 
-A choice's value is its place from 1; Studio's colour codes are stripped
-and reported; a line with no key is that line of Studio's texts, in the
+A choice's value is its place from 1; Studio's colour codes are the
+engine's colours (STU-271); a line with no key is that line of Studio's texts, in the
 language shown, or `{text:file:line}` without the layer.
 
 - **Given** `choice(26, -1, …)` then "Where?", **when** cancel, down and

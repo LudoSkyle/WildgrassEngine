@@ -1257,6 +1257,15 @@ msgstr "Huh? {pokemon} stopped evolving!"
 msgid "wg.evolution.evolved"
 msgstr "Congratulations! Your {pokemon} evolved into {species}!"
 
+msgid "wg.daycare.pokemon.male"
+msgstr "{pokemon}♂ Lv. {level}"
+
+msgid "wg.daycare.pokemon.female"
+msgstr "{pokemon}♀ Lv. {level}"
+
+msgid "wg.daycare.pokemon.none"
+msgstr "{pokemon} Lv. {level}"
+
 msgid "wg.hatching.oh"
 msgstr "Oh?"
 

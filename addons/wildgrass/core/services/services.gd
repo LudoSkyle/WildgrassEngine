@@ -352,6 +352,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.texts = texts
 	party.bag = bag
 	texts.add_placeholder("party", party.name_text)
+	daycare.texts = texts
+	daycare.story = story
+	texts.add_placeholder("daycare", daycare.name_text)
 	field_moves = WgFieldMoves.new()
 	field_moves.party = party
 	field_moves.dialogue = dialogue

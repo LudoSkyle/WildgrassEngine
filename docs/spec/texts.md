@@ -731,6 +731,9 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.evolution.evolving` | What? {pokemon} is evolving! | `100031:0` |
 | `wg.evolution.stopped` | Huh? {pokemon} stopped evolving! | `100031:1` |
 | `wg.evolution.evolved` | Congratulations! Your {pokemon} evolved into {species}! | `100031:2` |
+| `wg.daycare.pokemon.male` | {pokemon}♂ Lv. {level} | `100036:34` |
+| `wg.daycare.pokemon.female` | {pokemon}♀ Lv. {level} | `100036:35` |
+| `wg.daycare.pokemon.none` | {pokemon} Lv. {level} | `100036:36` |
 | `wg.hatching.oh` | Oh? | `100036:37` |
 | `wg.hatching.hatched` | {pokemon} hatched from the Egg! | `100036:38` |
 | `wg.hatching.nickname` | Would you like to give a nickname to the newly hatched {pokemon}? | `100036:39` |
