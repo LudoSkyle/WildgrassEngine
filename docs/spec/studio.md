@@ -110,6 +110,32 @@ Tests: `tests/studio/words_test.gd::test_every_key_the_layer_writes_has_its_engl
 
 Tests: `tests/studio/layer_test.gd::test_the_project_s_own_config_wins_field_by_field`
 
+### STU-250 Studio's vsync, mouse and pointer picture are the display config's
+
+Its graphic config's `isVsyncEnabled` is `vsync`; its devices config's
+`isMouseDisabled` is `pointer_off`, its `mouseSkin` the windowskin of that
+name (`graphics/windowskins/<name>.png`) as `pointer` when it is there.
+Its `isSmoothTexture` and its display config's `isPlayerAlwaysCentered`
+are not read: the reference reads neither as the game runs. The data
+import adds the three to the game's `display.json`, its own fields kept,
+the picture copied into the game's graphics: an imported game runs
+without the layer.
+
+- **Given** vsync off, the mouse off and the skin `mouse` with its
+  picture, **when** the display config is read, **then** it has vsync
+  off, the mouse off and that picture.
+- **Given** a skin with no picture, or none named (empty, null, a
+  number), **when** it is read, **then** no pointer picture.
+- **Given** a game's `display.json` with its window scale and vsync,
+  **when** the data is imported, **then** it gets the mouse and the
+  picture, copied, its own fields kept; imported again, nothing is
+  written; a skin Studio has not, **then** no picture.
+
+Tests: `tests/studio/devices_test.gd::test_studio_s_vsync_mouse_and_pointer_picture_are_the_display_config_s`,
+`tests/studio/devices_test.gd::test_a_pointer_picture_studio_does_not_have_leaves_the_system_s`,
+`tests/studio/devices_test.gd::test_no_pointer_named_leaves_the_system_s`,
+`tests/studio/devices_test.gd::test_the_import_adds_them_to_the_game_s_display_config_the_picture_copied`
+
 ### STU-009 A save key is reported, as a broken config is
 
 Games are written as JSON, not encrypted.
