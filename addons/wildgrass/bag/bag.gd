@@ -200,22 +200,26 @@ func items(pocket: StringName) -> Array[StringName]:
 
 
 ## Sorts a pocket, kept in the bag's order and saved: `number`, by the
-## items' positions (the data's order); `name`, by their names as shown
+## items' positions (the data's order); items at one position keep the
+## order received, but in a `numbered` pocket go by their number
+## (`data.number`, those without last), then by id, the numbers in it
+## counted ("tm99" before "tm100"); `name`, by their names as shown
 ## (`texts`), accents and case aside, the numbers in them counted ("TM2"
-## before "TM10"), then by position; `favourites`, the items registered
-## first, in the order of `registered()`. Ties keep the order they had. In a
+## before "TM10"), then as by number; `favourites`, the items registered
+## first, in the order of `registered()`, the others keeping theirs. In a
 ## `registered` pocket, `number` and `name` sort the favourites; the keys'
 ## items stay first.
 func sort(pocket: StringName, by: StringName = &"number") -> void:
 	if by != &"number" and by != &"name" and by != &"favourites":
 		log.warn(&"bag", "cannot sort by '%s': by number, by name or favourites first" % by)
 		return
+	var numbered := bool(config().pocket(pocket).get("numbered", false))
 	if _is_registered_pocket(pocket):
 		if by != &"favourites":
-			_favourites = _sorted(_favourites, by)
+			_favourites = _sorted(_favourites, by, numbered)
 			sorted.emit(pocket)
 		return
-	var ordered := _sorted(items(pocket), by)
+	var ordered := _sorted(items(pocket), by, numbered)
 	var in_pocket: Dictionary[StringName, bool] = {}
 	for id in ordered:
 		in_pocket[id] = true
@@ -463,8 +467,8 @@ func reset() -> void:
 	_favourites.clear()
 
 
-## `ids` sorted `by` number or name; ties keep their order.
-func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
+## `ids` sorted `by` number, name or favourites (`sort()`).
+func _sorted(ids: Array[StringName], by: StringName, numbered: bool) -> Array[StringName]:
 	var ordered: Array[StringName] = ids.duplicate()
 	# Ranks looked up in dictionaries: searched in the lists, sorting four
 	# hundred items took each comparison through them.
@@ -472,6 +476,13 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	for index in ids.size():
 		before[ids[index]] = index
 	var names: Dictionary[StringName, String] = {}
+	var numbers: Dictionary[StringName, int] = {}
+	var id_texts: Dictionary[StringName, String] = {}
+	if numbered:
+		for id in ids:
+			var number := int(_items.item(id).data.get("number", 0))
+			numbers[id] = number if number > 0 else 0x7fffffff
+			id_texts[id] = String(id)
 	var firsts: Dictionary[StringName, int] = {}
 	for id in registered():
 		firsts[id] = firsts.size()
@@ -490,7 +501,18 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 				return names[a].naturalnocasecmp_to(names[b]) < 0
 			var left := _items.item(a).position
 			var right := _items.item(b).position
-			return left < right or (left == right and before[a] < before[b])
+			if left != right:
+				return left < right
+			# Positions left alike (Studio leaves a pocket's at 0): a pocket
+			# the games keep in order goes by number, then by id, numbers
+			# counted, so tm99 comes before tm100; another keeps its order.
+			if numbered:
+				if numbers[a] != numbers[b]:
+					return numbers[a] < numbers[b]
+				var by_id := id_texts[a].naturalnocasecmp_to(id_texts[b])
+				if by_id != 0:
+					return by_id < 0
+			return before[a] < before[b]
 	)
 	return ordered
 

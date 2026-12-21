@@ -8,14 +8,15 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 
 ## Studio's pockets, in Studio's order: its number (`socket`), the engine's
 ## pocket, its name among Studio's texts; giving a key item shows it; the
-## Favourites list the items registered.
+## Favourites list the items registered; TMs and berries sorted by number go
+## by Studio's numbers, as the games keep them.
 const POCKETS: Array[Dictionary] = [
 	{"id": "items", "name": "{text:100015:4}", "socket": 1},
 	{"id": "balls", "name": "{text:100015:1}", "socket": 2},
 	{"id": "medicine", "name": "{text:100015:0}", "socket": 6},
-	{"id": "tms", "name": "{text:100015:5}", "socket": 3},
+	{"id": "tms", "name": "{text:100015:5}", "socket": 3, "numbered": true},
 	{"id": "key_items", "name": "{text:100015:8}", "socket": 5, "reveal": true},
-	{"id": "berries", "name": "{text:100015:3}", "socket": 4},
+	{"id": "berries", "name": "{text:100015:3}", "socket": 4, "numbered": true},
 	{"id": "favourites", "name": "{text:9000:151}", "socket": 8, "registered": true},
 ]
 ## The pockets the bag shows in a battle (feature 33), as the reference's.
@@ -306,8 +307,11 @@ func ids() -> Array[StringName]:
 	var path := _paths.resolve(&"data", FOLDER)
 	if not DirAccess.dir_exists_absolute(path):
 		return found
-	var files := DirAccess.get_files_at(path)
-	files.sort()
+	# Numbers counted: tm99 before tm100, as a player reads them.
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at(path))
+	var natural := func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0
+	files.sort_custom(natural)
 	for file in files:
 		if file.ends_with(".json"):
 			found.append(StringName(file.get_basename()))

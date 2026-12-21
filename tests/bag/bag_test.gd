@@ -84,15 +84,47 @@ func test_an_item_of_a_pocket_the_config_lacks_is_held_and_shown_in_none() -> vo
 	assert_array(_world.bag.find(PackedStringArray(["l"]))).not_contains([&"letter"])
 
 
-func test_ties_keep_the_order_received_in_a_long_pocket() -> void:
-	var received: Array[StringName] = []
+func test_ties_go_by_id_numbers_counted_in_a_long_pocket() -> void:
+	var in_order: Array[StringName] = []
 	for index in 20:
 		var id := StringName("berry_%d" % ((index * 7) % 20))
 		_item(id, &"berries", 0)
 		_world.bag.add(id)
-		received.append(id)
+		in_order.append(StringName("berry_%d" % index))
+	assert_array(_world.bag.items(&"berries")).is_not_equal(in_order)
 	_world.bag.sort(&"berries")
-	assert_array(_world.bag.items(&"berries")).is_equal(received)
+	assert_array(_world.bag.items(&"berries")).is_equal(in_order)
+
+
+func test_tms_at_one_position_sort_by_number_tm99_before_tm100() -> void:
+	for id: StringName in [&"tm100", &"tm10", &"hm01", &"tm99", &"tm2"]:
+		_item(id, &"tms", 0)
+		_world.bag.add(id)
+	_item(&"tm1", &"tms", -1)
+	_world.bag.add(&"tm1")
+	_world.bag.sort(&"tms")
+	assert_array(_world.bag.items(&"tms")).is_equal(
+		[&"tm1", &"hm01", &"tm2", &"tm10", &"tm99", &"tm100"]
+	)
+
+
+func test_a_numbered_pocket_s_ties_go_by_the_items_numbers() -> void:
+	var numbers := {&"pecha": 151, &"aguav": 0, &"cheri": 149, &"chesto": 150}
+	for id: StringName in numbers:
+		var berry := _item(id, &"berries", 0)
+		if numbers[id] > 0:
+			berry.data["number"] = numbers[id]
+		_world.bag.add(id)
+	_world.bag.sort(&"berries")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"cheri", &"chesto", &"pecha", &"aguav"])
+
+
+func test_a_pocket_not_numbered_keeps_the_order_received_at_one_position() -> void:
+	for id: StringName in [&"repel", &"honey", &"escape_rope"]:
+		_item(id, &"items", 0)
+		_world.bag.add(id)
+	_world.bag.sort(&"items")
+	assert_array(_world.bag.items(&"items")).is_equal([&"repel", &"honey", &"escape_rope"])
 
 
 func test_money_stays_between_zero_and_its_maximum() -> void:
@@ -491,6 +523,18 @@ func test_sorting_the_favourites_keeps_the_keys_items_first() -> void:
 	assert_array(told).has_size(2)
 	# The berries' own order is not touched.
 	assert_array(bag.items(&"berries")).is_equal([&"zinc", &"oran", &"aspear", &"cheri"])
+
+
+func test_favourites_at_one_position_keep_their_order_sorted_by_number() -> void:
+	var bag := _world.bag
+	_named(&"pecha", "Pecha", 0)
+	_named(&"cheri", "Cheri", 0)
+	_world.items.item(&"pecha").data["number"] = 151
+	_world.items.item(&"cheri").data["number"] = 149
+	bag.register(&"pecha")
+	bag.register(&"cheri")
+	bag.sort(&"favourites", &"number")
+	assert_array(bag.items(&"favourites")).is_equal([&"pecha", &"cheri"])
 
 
 func test_find_reads_the_names_as_shown_accents_and_case_aside() -> void:

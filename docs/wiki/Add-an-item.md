@@ -46,7 +46,7 @@ The folder is the project setting *wildgrass/paths/items*.
 | `description` | `""` | shown under the list in the bag |
 | `plural` | `""` | the name past one (`name_for(count)` picks); empty: `name` |
 | `pocket` | `&""` | the id of its pocket; one the bag config lacks holds it in no pocket shown |
-| `position` | `0` | its place when a pocket is sorted by number |
+| `position` | `0` | its place when a pocket is sorted by number; items at one position keep the order received, or in a `numbered` pocket go by `data.number`, then by id, numbers counted (`tm99` before `tm100`) |
 | `price` | `0` | what it costs; the engine reads nothing from it yet |
 | `icon` | none | a `Texture2D` |
 | `icon_path` | `""` | its icon's file, loaded the first time it shows; then `icon` is not saved in the resource |
@@ -55,7 +55,7 @@ The folder is the project setting *wildgrass/paths/items*.
 | `usable` | off | the bag offers Use outside battle (and Register) |
 | `battle_usable` | off | the bag shows it in a battle |
 | `holdable` | off | a Pokémon may hold it: the bag offers Give |
-| `data` | `{}` | its kind's numbers: `hp`, `steps`, `berry`… |
+| `data` | `{}` | its kind's numbers: `hp`, `steps`, `berry`…; `number`, its number in the games' list (a Studio item's own), orders a `numbered` pocket |
 
 `max_count` in the bag config (99) caps how many of one item the bag holds. An `icon_path` whose file is missing shows no icon.
 

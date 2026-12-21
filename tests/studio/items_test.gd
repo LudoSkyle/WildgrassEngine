@@ -202,6 +202,16 @@ func test_the_project_s_items_are_listed_by_their_files() -> void:
 	assert_array(_world.items.ids()).contains([&"potion", &"tm56", &"letter"])
 
 
+func test_the_project_s_items_are_listed_numbers_counted() -> void:
+	for id: String in ["tm100", "tm99"]:
+		_world.sandbox.write_json(
+			"Data/Studio/items/%s.json" % id, {"id": 1, "dbSymbol": id, "klass": "TechItem"}
+		)
+	var ids := _world.items.ids()
+	var places := [ids.find(&"tm56"), ids.find(&"tm99"), ids.find(&"tm100")]
+	assert_bool(places[0] >= 0 and places[0] < places[1] and places[1] < places[2]).is_true()
+
+
 func test_the_debug_tools_fill_the_bag_with_the_project_s_items() -> void:
 	_world.debug_tools.fill_bag()
 	assert_int(_world.bag.count(&"potion")).is_greater(0)
