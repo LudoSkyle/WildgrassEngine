@@ -17,6 +17,8 @@ signal placed(at: Vector2i)
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 const _WalkerSheet := preload("res://addons/wildgrass/walking/walker_sheet.gd")
+const _WalkerDrawing := preload("res://addons/wildgrass/walking/walker_drawing.gd")
+const _WalkerGround := preload("res://addons/wildgrass/walking/walker_ground.gd")
 ## The z index of a walker drawn on top.
 const ON_TOP_Z := 100
 ## A tick of a sheet animation: RPG Maker's 60 a second.
@@ -97,26 +99,26 @@ var look_offset := Vector2.ZERO:
 	set(value):
 		look_offset = value
 		if is_node_ready():
-			_lift()
+			_WalkerDrawing.lift(self)
 ## Moves what it shows too, added to `look_offset`, in game pixels: the
 ## ride's bob (feature 36), never saved.
 var bob_offset := Vector2.ZERO:
 	set(value):
 		bob_offset = value
 		if is_node_ready():
-			_lift()
+			_WalkerDrawing.lift(self)
 ## Moves its shadow, in game pixels.
 var shadow_offset := Vector2.ZERO:
 	set(value):
 		shadow_offset = value
 		if is_node_ready():
-			_lift()
+			_WalkerDrawing.lift(self)
 ## False: its shadow never shows.
 var shadow_shown := true:
 	set(value):
 		shadow_shown = value
 		if is_node_ready():
-			_lift()
+			_WalkerDrawing.lift(self)
 ## How deep the swamp it steps into is, read from the cell's tile data
 ## `swamp` as each step or jump starts, as the reference's: 0 out of one, 1
 ## its border, 2 the deep swamp. Its shadow does not show meanwhile.
@@ -128,7 +130,7 @@ var wait_for_sheet := false
 ## `look_offset`, the ride's bob and the height of a jump under way.
 var lifted: Vector2:
 	get:
-		return _lifted()
+		return _WalkerDrawing.lifted(self)
 
 ## The walkers service: the engine's, unless set before entering the tree.
 var walkers: _Walkers
@@ -216,17 +218,10 @@ func _ready() -> void:
 		push_error("%s: no walkers service" % name)
 		set_process(false)
 		return
-	_sprite = get_node_or_null(sprite) as AnimatedSprite2D
-	if _sprite != null:
-		_sprite_rest = _sprite.position
-	_shadow = get_node_or_null(shadow) as CanvasItem
-	if _shadow != null:
-		_shadow.hide()
-		if _shadow is Node2D:
-			_shadow_rest = (_shadow as Node2D).position
+	_WalkerDrawing.find_nodes(self)
 	add_to_group(_Walkers.GROUP)
 	walkers.dress(self)
-	_lift()
+	_WalkerDrawing.lift(self)
 	if controller == null:
 		for child: Node in get_children():
 			if child is WgWalkerController:
@@ -257,9 +252,12 @@ func advance(delta: float) -> void:
 	for _round in 64:
 		if not is_moving:
 			if is_sliding:
-				if not _slide():
+				if not _WalkerGround.slide(self):
 					is_sliding = false
-			elif _slides_down(_slope) and _start_step(_slope, _step_pace(_slope, false), false):
+			elif (
+				_WalkerGround.slides_down(self, _slope)
+				and _start_step(_slope, _step_pace(_slope, false), false)
+			):
 				# Standing on a slope: pushed down it, facing as it did.
 				is_sliding = true
 			elif walkers.is_scripted(self):
@@ -297,12 +295,8 @@ func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
 	if cells.is_empty():
 		stop_sheet_animation()
 		return
-	_end_pose()
-	var pose := options.get("sheet") as Texture2D
-	var shown := _sprite as WgCharacterSprite
-	if pose != null and shown != null:
-		_before_pose = {"sheet": shown.sheet, "facing": facing}
-		shown.sheet = pose
+	_WalkerDrawing.end_pose(self)
+	_WalkerDrawing.start_pose(self, options.get("sheet") as Texture2D)
 	_sheet_animation.start(cells, ticks, options)
 	if is_node_ready():
 		_animate()
@@ -333,21 +327,9 @@ func is_posing() -> bool:
 ## Ends the sheet animation where it is: its walking animation back.
 func stop_sheet_animation() -> void:
 	_sheet_animation.stop()
-	_end_pose()
+	_WalkerDrawing.end_pose(self)
 	if is_node_ready():
 		_animate()
-
-
-## A pose ended: its own sheet and the way it faced back.
-func _end_pose() -> void:
-	if _before_pose.is_empty():
-		return
-	var before := _before_pose
-	_before_pose = {}
-	var shown := _sprite as WgCharacterSprite
-	if shown != null:
-		shown.sheet = before["sheet"]
-	facing = before["facing"]
 
 
 ## True while it keeps walking into something.
@@ -419,7 +401,7 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 		if door != null and door.kind == WgDoor.Kind.EXIT and door.direction == direction:
 			walkers.maps.use(door)
 			return true
-	var way := _across_stairs(direction)
+	var way := _WalkerGround.across_stairs(self, direction)
 	if way != direction:
 		return way != Vector2i.ZERO and _start_step(way, _step_pace(way, run), run)
 	if _start_step(direction, _step_pace(direction, run), run):
@@ -442,7 +424,11 @@ func _step_pace(direction: Vector2i, run: bool) -> float:
 	var swamped := config.swamp_pace(swamp_at(_cell + direction))
 	if swamped > 0.0:
 		base = swamped
-	elif not led_step and base > config.stairs_slowest and _slowed_on_stairs(direction):
+	elif (
+		not led_step
+		and base > config.stairs_slowest
+		and _WalkerGround.slowed_on_stairs(self, direction)
+	):
 		base *= config.stairs_factor
 	return float(walkers.hooks.filter(&"step_pace", base, [self, direction, run]))
 
@@ -502,13 +488,13 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 		and (
 			tiles.data(landing, &"ice") == true
 			or current_at(landing) != Vector2i.ZERO
-			or _slides_down(slope_at(landing))
+			or _WalkerGround.slides_down(self, slope_at(landing))
 		)
 	):
 		is_sliding = true
 	swamp = swamp_at(landing)
-	if is_jumping and _shadow != null and _shadow_may_show():
-		_shadow.show()
+	if is_jumping:
+		_WalkerDrawing.show_shadow(self)
 	step_started.emit(_cell, landing)
 	walkers.walker_moved.emit(self, landing, &"jump" if is_jumping else &"step")
 	return true
@@ -524,7 +510,7 @@ func _move(delta: float) -> float:
 		walkers.walker_entered.emit(self, _to_cell)
 	if _progress < 1.0:
 		global_position = _from.lerp(_to, _progress)
-		_lift()
+		_WalkerDrawing.lift(self)
 		return 0.0
 	var left := (_progress - 1.0) * _length / _pace
 	_finish_step()
@@ -543,7 +529,7 @@ func _finish_step() -> void:
 	global_position = _to
 	is_moving = false
 	is_jumping = false
-	_lift()
+	_WalkerDrawing.lift(self)
 	walkers.settle(self, _cell, level)
 	_slope = slope_at(_cell)
 	if (
@@ -580,64 +566,11 @@ func current_at(at: Vector2i) -> Vector2i:
 	return found if found is Vector2i else Vector2i.ZERO
 
 
-## The way stairs on `at` go up (its tile data `stairs`); zero: none.
-func _stairs_at(at: Vector2i) -> Vector2i:
-	var found: Variant = walkers.tiles.data(at, &"stairs")
-	return found if found is Vector2i else Vector2i.ZERO
-
-
-## Where a step `direction` goes across side stairs, as the reference's:
-## sideways onto stairs going up that way, diagonally up (zero unless they go
-## on above); off stairs going up the other way, diagonally down; else its own.
-func _across_stairs(direction: Vector2i) -> Vector2i:
-	if direction.y == 0 and _stairs_at(_cell + direction) == direction:
-		var up := direction + Vector2i.UP
-		return up if _stairs_at(_cell + up) == direction else Vector2i.ZERO
-	if direction.y == 0 and _stairs_at(_cell) == -direction:
-		return direction + Vector2i.DOWN
-	return direction
-
-
-## True if stairs slow a step `way`, as the reference's: up or down, onto
-## stairs going up or down; sideways, as it climbs them or comes down them.
-func _slowed_on_stairs(way: Vector2i) -> bool:
-	if way.x == 0:
-		return _stairs_at(_cell + way).y != 0
-	var side := Vector2i(signi(way.x), 0)
-	return _stairs_at(_cell + way) == side or _stairs_at(_cell + way - side) == -side
-
-
 ## The way down a slope on `at` (its tile data `slope`, feature 36); zero:
 ## none.
 func slope_at(at: Vector2i) -> Vector2i:
 	var found: Variant = walkers.tiles.data(at, &"slope")
 	return found if found is Vector2i else Vector2i.ZERO
-
-
-## True if a walker that slides is pushed down `slope` (not zero): unless
-## the `slope_holds` filter hook holds it there (the player on the bike
-## pressing the way up, feature 36).
-func _slides_down(slope: Vector2i) -> bool:
-	return (
-		slides
-		and slope != Vector2i.ZERO
-		and not bool(walkers.hooks.filter(&"slope_holds", false, [self, slope]))
-	)
-
-
-## A slide's next step: a current's way, facing as the `slide_facing`
-## filter hook says (that way by default); a slope's way down, facing it;
-## off both, on the way it went.
-func _slide() -> bool:
-	var push := current_at(_cell)
-	if push == Vector2i.ZERO and _slope != Vector2i.ZERO:
-		_face(_slope)
-		return _start_step(_slope, _pace, false)
-	if push == Vector2i.ZERO:
-		return _start_step(_heading, _pace, false)
-	var facing: Variant = walkers.hooks.filter(&"slide_facing", push, [self])
-	_face(facing if facing is Vector2i else push)
-	return _start_step(push, _pace, false)
 
 
 ## Puts the walker on `at` of the current map's grid, at once, on `on_level`,
@@ -663,7 +596,7 @@ func _settle() -> void:
 	is_moving = false
 	is_jumping = false
 	is_sliding = false
-	_lift()
+	_WalkerDrawing.lift(self)
 	_cell = walkers.tiles.cell_of(global_position)
 	global_position = walkers.tiles.center_of(_cell)
 	_place_z()
@@ -731,8 +664,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 	_to_level = level
 	walkers.hold(self, landing, level)
 	swamp = swamp_at(landing)
-	if _shadow != null and _shadow_may_show():
-		_shadow.show()
+	_WalkerDrawing.show_shadow(self)
 	step_started.emit(_cell, landing)
 	walkers.walker_moved.emit(self, landing, &"jump")
 	return true
@@ -798,105 +730,9 @@ func _diagonal_via(direction: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 
-func _lifted() -> Vector2:
-	var height := 0.0
-	if is_jumping:
-		height = (
-			(_jump_height if _jump_height > 0.0 else walkers.movement().jump_height)
-			* 4.0
-			* _progress
-			* (1.0 - _progress)
-		)
-	return look_offset + bob_offset - Vector2(0.0, height)
-
-
-## True if its own `Shadow` may show: it casts one, it is not hidden by a
-## script, it neither swims nor sinks in a swamp, it wears no other (the
-## `movement` config's, `WgWornShadow`).
-func _shadow_may_show() -> bool:
-	return (
-		casts_shadow and shadow_shown and not swims and swamp == 0 and not has_node(^"WornShadow")
-	)
-
-
-## Raises the sprite along the jump's arc; shows the shadow while in the air.
-func _lift() -> void:
-	if _sprite != null:
-		_sprite.position = _sprite_rest + lifted
-	if _shadow != null:
-		if _shadow is Node2D:
-			(_shadow as Node2D).position = _shadow_rest + shadow_offset
-		if not is_jumping or not _shadow_may_show():
-			_shadow.hide()
-
-
+## Plays the animation of what it does now (`walker_drawing.gd`).
 func _animate() -> void:
-	if _sprite == null or _sprite.sprite_frames == null:
-		return
-	if is_sheet_animating():
-		_show_cell(_sheet_animation.cell)
-		return
-	if _sheet_animation.held_cell.x >= 0:
-		if not is_moving and not is_jumping:
-			_show_cell(_sheet_animation.held_cell)
-			return
-		_sheet_animation.held_cell = Vector2i(-1, -1)
-	var state := "idle"
-	if is_jumping:
-		state = "jump"
-	elif is_moving and walk_animation:
-		state = "run" if is_running else "walk"
-	elif _pushing:
-		state = "walk"
-	elif _turning:
-		state = "turn"
-	if always_stepping and state != "jump":
-		_turning = false
-		state = "walk"
-	state = str(walkers.hooks.filter(&"walker_animation", state, [self]))
-	var suffix := "_" + DIRECTION_NAMES[facing]
-	var frames := _sprite.sprite_frames
-	if state == "turn":
-		var turn_name := "turn" + suffix
-		if (
-			frames.has_animation(turn_name)
-			and not (_sprite.animation == turn_name and not _sprite.is_playing())
-		):
-			_play(turn_name, 1.0)
-			return
-		_turning = false
-		state = "idle"
-	if frames.has_animation(state + suffix):
-		var scale := 1.0
-		if is_moving and not always_stepping:
-			scale = _cadence(
-				state + suffix,
-				(
-					_legs_pace()
-					/ (
-						walkers.movement().run_pace
-						if state == "run"
-						else walkers.movement().walk_pace
-					)
-				)
-			)
-		_play(state + suffix, scale)
-	elif state == "idle":
-		if frames.has_animation("walk" + suffix):
-			_sprite.animation = "walk" + suffix
-			_sprite.frame = 0
-			_sprite.pause()
-	elif frames.has_animation("walk" + suffix):
-		_play(
-			"walk" + suffix,
-			(
-				_cadence("walk" + suffix, _legs_pace() / walkers.movement().walk_pace)
-				if is_moving and not always_stepping
-				else 1.0
-			)
-		)
-	if _legs_still():
-		_sprite.pause()
+	_WalkerDrawing.animate(self)
 
 
 ## True while it takes no step of its own: `wait_for_sheet` and a sheet
@@ -908,43 +744,12 @@ func waits_for_sheet() -> bool:
 ## A sheet animation ended: its step and its own sheet back.
 func _sheet_ended() -> void:
 	wait_for_sheet = false
-	_end_pose()
+	_WalkerDrawing.end_pose(self)
 
 
 ## Shows `sheet_cell` from now: it faces its row.
 func _show_sheet_cell(sheet_cell: Vector2i) -> void:
-	var direction := _row_direction(sheet_cell.y)
-	if direction != Vector2i.ZERO:
-		facing = direction
-	if is_node_ready() and _sprite != null and _sprite.sprite_frames != null:
-		_show_cell(sheet_cell)
-
-
-## The direction of row `row` of its sheet, or zero.
-func _row_direction(row: int) -> Vector2i:
-	var rows: Array[String] = ["down", "left", "right", "up"]
-	if _sprite is WgCharacterSprite:
-		rows = (_sprite as WgCharacterSprite).rows_order
-	if row < 0 or row >= rows.size():
-		return Vector2i.ZERO
-	return (
-		DIRECTION_NAMES.find_key(rows[row])
-		if DIRECTION_NAMES.values().has(rows[row])
-		else Vector2i.ZERO
-	)
-
-
-## Shows column `sheet_cell.x` of its walk facing its row's way.
-func _show_cell(sheet_cell: Vector2i) -> void:
-	var direction := _row_direction(sheet_cell.y)
-	var walk := "walk_" + DIRECTION_NAMES[direction if direction != Vector2i.ZERO else facing]
-	if (
-		_sprite.sprite_frames.has_animation(walk)
-		and sheet_cell.x < _sprite.sprite_frames.get_frame_count(walk)
-	):
-		_sprite.animation = walk
-		_sprite.frame = sheet_cell.x
-		_sprite.pause()
+	_WalkerDrawing.show_sheet_cell(self, sheet_cell)
 
 
 ## A sheet animation ended on column `column`: the one it shows at rest,
@@ -953,47 +758,6 @@ func _rest_on(_column: int) -> void:
 	pass
 
 
-## The pace its legs keep: in a swamp, the one it would have out of it, as
-## the reference's, whose drawings go by the walker's own speed.
-func _legs_pace() -> float:
-	return _stride_pace if swamp > 0 and _stride_pace > 0.0 else _pace
-
-
-## The speed `animation_name` plays at while moving: the movement config's
-## cadence at its pace, else `scale` (the pace's ratio to the walk's).
-func _cadence(animation_name: String, scale: float) -> float:
-	var drawings := walkers.movement().drawings_at(_legs_pace())
-	var own := _sprite.sprite_frames.get_animation_speed(animation_name)
-	return drawings / own if drawings > 0.0 and own > 0.0 else scale
-
-
 ## True while its legs stay still: sliding.
 func _legs_still() -> bool:
 	return is_sliding
-
-
-## Plays `animation_name` at `speed`. A step's animation (walk, run)
-## started from rest starts on a foot, the other one than last time, not on
-## the standing drawing the cycle begins with: the reference's character
-## stands still a moment at each step's start, as if it slid. One started
-## while another step's plays (a turn, walk to run) goes on where it was.
-func _play(animation_name: String, speed: float) -> void:
-	_sprite.speed_scale = speed
-	if _sprite.animation == animation_name and _sprite.is_playing():
-		return
-	var was_stepping := _sprite.is_playing() and _is_step(_sprite.animation)
-	var kept_frame := _sprite.frame
-	var kept_progress := _sprite.frame_progress
-	_sprite.play(animation_name)
-	var count := _sprite.sprite_frames.get_frame_count(animation_name)
-	if always_stepping or not _is_step(animation_name) or count < 4:
-		return
-	if was_stepping:
-		_sprite.set_frame_and_progress(kept_frame % count, kept_progress)
-	else:
-		_sprite.frame = _next_foot
-		_next_foot = 4 - _next_foot
-
-
-static func _is_step(animation_name: StringName) -> bool:
-	return animation_name.begins_with("walk_") or animation_name.begins_with("run_")
