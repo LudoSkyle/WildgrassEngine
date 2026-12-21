@@ -590,6 +590,48 @@ offset_bottom = 46.0
 auto_translate_mode = 2
 label_settings = SubResource("Small")
 
+[node name="Ring" type="Panel" parent="Box/Moves"]
+visible = false
+layout_mode = 0
+offset_top = -22.0
+offset_right = 316.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Left" type="Label" parent="Box/Moves/Ring"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 100.0
+offset_bottom = 17.0
+auto_translate_mode = 2
+label_settings = SubResource("Small")
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Front" type="Label" parent="Box/Moves/Ring"]
+layout_mode = 0
+offset_left = 112.0
+offset_top = 1.0
+offset_right = 204.0
+offset_bottom = 17.0
+auto_translate_mode = 2
+label_settings = SubResource("Small")
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Right" type="Label" parent="Box/Moves/Ring"]
+layout_mode = 0
+offset_left = 216.0
+offset_top = 1.0
+offset_right = 308.0
+offset_bottom = 17.0
+auto_translate_mode = 2
+label_settings = SubResource("Small")
+horizontal_alignment = 1
+clip_text = true
+
 [node name="Targets" type="Panel" parent="Box"]
 visible = false
 layout_mode = 0

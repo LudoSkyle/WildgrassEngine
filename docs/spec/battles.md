@@ -2350,6 +2350,75 @@ prevents recalling): nothing stops a rotation; Bulbapedia: a Pokémon
 recharging loses its turn, and with Struggle the player may still
 rotate.
 
+### BTL-159 On the screen, each side's three stand at the triple's places, those at the back darker
+
+The engine's look draws a rotation battle's three a side at the triple's
+places (`triple_anchors`): the front in the middle, the left one and the
+right one at the ends as their trainer sees them (the player's left on
+the screen's left, the foe's on its right). Those at the back stand
+beside the front as the battle starts, drawn darker by the screen's
+`rotation_back_tint` (grey 60 %), their pictures and bars alike; the bars
+are the triple's compact ones at `triple_bars`, and the box goes between
+messages as a triple's, the player's bars under it.
+
+- **Given** a rotation battle, **when** the menu shows, **then** Plainmon
+  stands at the player's middle, Leafmon at its left, Birdmon at its
+  right; Flamon at the foe's middle, Aquamon at its right, Icemon at its
+  left; the four at the back and their bars darker.
+
+Tests: `tests/battle/rotation_screen_test.gd::test_each_side_s_three_stand_at_the_triple_s_places_the_back_darker`
+
+### BTL-160 A rotation slides the three along the ring
+
+A `rotate` event, after its words: the side's three slide to their new
+places in 0.3 s, their bars with them, the one coming to the front
+lightening, the one leaving darkening; no ball, no cry. Each then stands
+at its place, at the HP its bar showed.
+
+- **Given** Leafmon rotating in, **when** the event plays, **then**
+  halfway Leafmon stands between the left and the middle; at the end
+  Leafmon is at the middle, lit, its bar there, Birdmon at the left,
+  Plainmon at the right, darker.
+
+Tests: `tests/battle/rotation_screen_test.gd::test_a_rotation_slides_the_three_along_the_ring`
+
+### BTL-161 The names of the three show above the moves; a move chosen from another's is a rotation
+
+In a rotation battle the moves show, above them, the names of the three
+in a row: the left one, the front, the right one, the one whose moves
+are shown lit, the others dimmed as a target out of reach. Left from the
+moves' left column, right from their right column (or past the last
+move), go to the next one in the row, round, past one that cannot come;
+a click on a name shows its moves. Confirming a move of another chooses
+a rotation with that move (`WgBattleChoice.rotate`); the Mega button
+shows only over the front's moves. Cancel goes back to the menu, the
+front's moves shown next time. With no PP left to one, confirming any
+of its moves uses Struggle. How a rotation is chosen is one helper,
+`battle_screen_rotation_choice.gd`. Out of a rotation battle, no names
+show and left and right stay in the moves.
+
+- **Given** the moves of Plainmon, **when** the player presses left,
+  **then** Leafmon's moves show, its name lit; confirmed, Leafmon rotates
+  in and uses it.
+- **Given** the front's one move, **when** the player presses right
+  twice, **then** Birdmon's, then Leafmon's moves show.
+- **Given** a click on Birdmon's name, **when** the player cancels and
+  chooses FIGHT again, **then** Plainmon's moves show.
+- **Given** a single battle, **when** the moves show, **then** no names.
+- **Given** Studio's look, **when** a rotation is chosen, **then** it
+  plays as the engine's.
+
+Tests: `tests/battle/rotation_screen_test.gd::test_the_names_of_the_three_show_above_the_moves_the_front_s_lit`,
+`tests/battle/rotation_screen_test.gd::test_left_past_the_moves_shows_the_left_one_s_and_its_move_is_a_rotation`,
+`tests/battle/rotation_screen_test.gd::test_right_past_the_last_move_goes_round_to_the_right_one_then_the_left_one`,
+`tests/battle/rotation_screen_test.gd::test_a_click_on_a_name_shows_its_moves_and_cancel_brings_the_front_s_back`,
+`tests/battle/rotation_screen_test.gd::test_out_of_a_rotation_battle_no_names_show_above_the_moves`,
+`tests/studio/rotation_look_test.gd::test_a_rotation_is_chosen_and_played_on_studio_s_look`
+
+Why: the main games choose a rotation on the moves, on their touch
+screen (Bulbapedia's Struggle note); the names above the moves are the
+owner's choice (design 46, Q2).
+
 ### BTL-162 A move on several, Metronome's Acupressure and Flower Gift reach only the front
 
 A move on every Pokémon around its user hurts the opponent's front only,

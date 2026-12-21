@@ -46,6 +46,8 @@ const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_plac
 const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_pointer.gd")
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 const _ScreenAnimation := preload("res://addons/wildgrass/battle/battle_screen_animation.gd")
+const _ScreenHits := preload("res://addons/wildgrass/battle/battle_screen_hits.gd")
+const _ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -140,6 +142,12 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 ## The `Label` asking the chosen Pokémon to Mega Evolve (step 11): shown
 ## when it may, lit once asked (the `battle` config's `mega_action`).
 @export var mega_button: NodePath = ^"Box/Moves/Mega"
+## A rotation battle's names above the moves (feature 46): its row, then
+## the left one's, the front's and the right one's labels.
+@export var rotation_row: NodePath = ^"Box/Moves/Ring"
+@export var rotation_labels: Array[NodePath] = [
+	^"Box/Moves/Ring/Left", ^"Box/Moves/Ring/Front", ^"Box/Moves/Ring/Right"
+]
 ## A double's targets (step 8), their four `Label`s (the foes on top, the
 ## player's side below), then a triple's third places' two; their cursor.
 @export var targets_panel: NodePath = ^"Box/Targets"
@@ -252,6 +260,8 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 ]
 ## A target the move cannot reach, dimmed.
 @export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
+## A rotation battle's two at the back (feature 46): their pictures and bars.
+@export var rotation_back_tint := Color(0.6, 0.6, 0.6)
 ## The sky and the ground drawn when no background is given, and the
 ## ground's two platforms.
 @export var sky := Color(0.62, 0.82, 0.95)
@@ -322,6 +332,8 @@ var _move_at := 0
 ## The move each of the player's Pokémon chose last, its cursor's place
 ## when its moves show again, as the reference's.
 var _moves_chosen: Dictionary[WgBattler, int] = {}
+## In a rotation battle, the ring's place whose moves show: 0 the front.
+var _ring_at := 0
 var _target_at := 0
 var _confirmed := false
 ## The pauses of the message written, `[letter, seconds]`, the next first.
@@ -504,7 +516,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBars.show(self, event.battler)
 				await _hp(event)
 			&"faint":
-				await _faint(event.battler, _last_faint(events, at, event.battler.side))
+				await _faint(event.battler, _ScreenHits.last_faint(events, at, event.battler.side))
 			&"stat":
 				_sound(&"stat_rise" if event.to > event.from else &"stat_fall")
 			&"status":
@@ -531,6 +543,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenPictures.reach(self, event)
 			&"swap":
 				await _ScreenSwap.play(self, event)
+			&"rotate":
+				await _ScreenRotation.play(self, event)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
 				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
@@ -586,9 +600,9 @@ func say(text: String, held := false) -> void:
 
 
 ## True if the box goes between messages, the player's bars under it seen:
-## a double's (step 8), a triple's.
+## a double's (step 8), a triple's, a rotation battle's.
 func _box_goes() -> bool:
-	return battle != null and battle.places() > 1
+	return battle != null and _ScreenPlaces.drawn(self) > 1
 
 
 ## `battler` changed its form (Schooling): its picture, shown at once if
@@ -607,62 +621,16 @@ func _send_out(event: WgBattleEvent) -> void:
 	await _ScreenIntro.send_out(self, event)
 
 
-## A move's hit sounds by its effectiveness; its target blinks; the gauge
-## goes down 1 HP a frame, in 12 to 60 frames.
+## A move's hit: its sounds, its target blinking, its bar going down
+## (`battle_screen_hits.gd`).
 func _hp(event: WgBattleEvent) -> void:
-	var slot := _shown.find(event.battler)
-	var sprite := _picture(slot if slot >= 0 else event.battler.side)
-	if not event.what.is_empty():
-		_sound(StringName("move_" + event.what))
-		for _blink in BLINKS:
-			sprite.visible = false
-			await _wait(BLINK / 2.0)
-			sprite.visible = true
-			await _wait(BLINK / 2.0)
-	if slot < 0:
-		return
-	var bar := _bar(slot)
-	var frames := clampi(absi(event.from - event.to), HP_FRAMES_MIN, HP_FRAMES_MAX)
-	await _animate(
-		frames * FRAME, func(t: float) -> void: bar.show_hp(roundi(lerpf(event.from, event.to, t)))
-	)
+	await _ScreenHits.hp(self, event)
 
 
-## It cries, sinks and fades (from hidden, out of reach, unseen); its bar
-## goes. The `last` of its side to faint in the events played, the battle
-## won or lost with it: the victory's music, or the defeat's.
+## A Pokémon fainting, the `last` of its side this turn
+## (`battle_screen_hits.gd`).
 func _faint(battler: WgBattler, last := true) -> void:
-	var side := battler.side
-	var slot := _shown.find(battler)
-	var sprite := _picture(slot if slot >= 0 else side)
-	_sound(&"faint")
-	_cry(battler)
-	if last and side == 1 and battle.result == &"won":
-		_ScreenTrainer.victory_music(self)
-	elif last and side == 0 and battle.result == &"lost":
-		_ScreenTrainer.lost_music(self)
-	var from := sprite.position
-	var alpha := sprite.modulate.a
-	await _animate(
-		FAINT,
-		func(t: float) -> void:
-			sprite.position = from + Vector2(0.0, FAINT_SINK * t)
-			sprite.modulate.a = alpha * (1.0 - t)
-	)
-	sprite.visible = false
-	_bar(slot if slot >= 0 else side).shown = false
-	if slot >= 0:
-		_shown[slot] = null
-
-
-## True if no Pokémon of `side` faints in `events` from `at` on: the one
-## fainting before `at` is its side's last of the turn.
-static func _last_faint(events: Array[WgBattleEvent], at: int, side: int) -> bool:
-	for index in range(at, events.size()):
-		var event := events[index]
-		if event.kind == &"faint" and event.battler != null and event.battler.side == side:
-			return false
-	return true
+	await _ScreenHits.faint(self, battler, last)
 
 
 ## The player's bar fills with experience (`battle_screen_growth.gd`).

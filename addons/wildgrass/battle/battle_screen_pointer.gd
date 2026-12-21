@@ -7,9 +7,13 @@ extends RefCounted
 
 const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
+const _ScreenRotationChoice := preload(
+	"res://addons/wildgrass/battle/battle_screen_rotation_choice.gd"
+)
 
 
-## Wires the controls the menu, the moves and the targets show.
+## Wires the controls the menu, the moves, the targets and a rotation
+## battle's names show.
 static func wire(screen: WgBattleScreen) -> void:
 	var groups: Dictionary[StringName, Array] = {
 		&"menu": screen.menu_labels,
@@ -24,6 +28,14 @@ static func wire(screen: WgBattleScreen) -> void:
 				_Pointer.listen(
 					control, screen.point_at.bind(what, at), screen.click_on.bind(what, at)
 				)
+	# A rotation battle's names above the moves (feature 46): a click shows
+	# that one's moves.
+	for at in screen.rotation_labels.size():
+		var named := screen.get_node_or_null(screen.rotation_labels[at]) as Control
+		if named != null:
+			_Pointer.listen(
+				named, func() -> void: pass, _ScreenRotationChoice.click_on.bind(screen, at)
+			)
 
 
 ## The cursor on place `at` of `what` (`menu`, `moves`, `targets`), with
