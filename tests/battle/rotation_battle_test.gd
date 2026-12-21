@@ -347,3 +347,37 @@ func test_the_one_rotated_in_fought_this_turn_the_back_shares_as_the_bench() -> 
 	assert_int(gained[2]).is_greater(0)
 	assert_int(battle.sides[0][2].last_battle_turn).is_not_equal(battle.turn)
 	assert_int(battle.sides[0][1].last_battle_turn).is_equal(battle.turn)
+
+
+func test_at_the_end_its_trainer_calls_back_its_front_and_its_back_the_player_none() -> void:
+	# Lost: Amy's front, then the one at its right; the fainted left one not.
+	var battle := _rotation(
+		_team([&"plainmon"], [&"splash"], 5),
+		_team([&"flamon", &"aquamon", &"icemon"], [&"tackle"], 100)
+	)
+	(battle.sides[0][0] as WgBattler).hp = 1
+	(battle.sides[1][1] as WgBattler).hp = 0
+	battle.choose(WgBattleChoice.use(0))
+	var said := World.said(battle.play_turn())
+	assert_str(battle.result).is_equal("lost")
+	var back := said.find("trainer back")
+	assert_int(back).is_greater(1)
+	assert_array(said.slice(back - 2, back)).override_failure_message(str(said)).is_equal(
+		["recall flamon", "recall icemon"]
+	)
+	var recalls := said.filter(func(text: String) -> bool: return text.begins_with("recall"))
+	assert_int(recalls.size()).is_equal(2)
+	# Won: the player's three stay out.
+	var won := _rotation(
+		_team([&"plainmon", &"leafmon", &"birdmon"], [&"tackle"], 100),
+		_team([&"flamon"], [&"splash"], 5)
+	)
+	(won.sides[1][0] as WgBattler).hp = 1
+	won.choose(WgBattleChoice.use(0))
+	said = World.said(won.play_turn())
+	assert_str(won.result).is_equal("won")
+	assert_array(said).contains(["trainer back"])
+	(
+		assert_array(said.filter(func(text: String) -> bool: return text.begins_with("recall")))
+		. is_empty()
+	)

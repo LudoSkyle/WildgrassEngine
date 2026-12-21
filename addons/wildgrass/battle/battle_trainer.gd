@@ -290,7 +290,7 @@ static func used_item(battle: WgBattle, user: WgBattler, item: String) -> void:
 ## for each, one under the other), each one's `won_text`, the money won
 ## (`battle.prize`) and its words. Lost: its picture back, each one's
 ## `lost_text` (the screen then says what the player loses). Its picture
-## comes back once every Pokémon still out is called back, unsaid. With no
+## comes back once its Pokémon still out are called back, unsaid. With no
 ## trainer, the coins Pay Day scattered (`battle.coins`), if any.
 static func finish(battle: WgBattle, how: StringName) -> void:
 	if not has_trainer(battle):
@@ -369,13 +369,21 @@ static func _pick_up(battle: WgBattle, how: StringName) -> void:
 	)
 
 
-## The trainer's picture moves (`in`, `out`, `back`): a `trainer` event.
-## Every Pokémon still out goes back, both sides, as the reference's
-## trainer coming back after the last of its own: none stands over it.
-## Only shown: the battle is over.
+## Before the trainer's picture comes back, each of its Pokémon still out
+## goes back, a `recall` event each: every place of its side, in order,
+## and in a rotation battle its front then the two at its back; none
+## fainted. The player's stay out (the owner's choice): the trainer comes
+## back beside them, never over its own. Only shown: the battle is over.
 static func _call_back(battle: WgBattle) -> void:
-	for battler in battle.fighting():
-		battle.events.append(WgBattleEvent.of(&"recall", battler))
+	var out: Array[WgBattler] = []
+	if battle.setup.rotation:
+		out = battle.ring(1)
+	else:
+		for position in battle.places():
+			out.append(battle.active(1, position))
+	for battler in out:
+		if battler != null and battler.is_alive():
+			battle.events.append(WgBattleEvent.of(&"recall", battler))
 
 
 static func _picture(battle: WgBattle, what: StringName) -> void:

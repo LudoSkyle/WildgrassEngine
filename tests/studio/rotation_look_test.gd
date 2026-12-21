@@ -9,6 +9,7 @@ const World := preload("res://tests/support/battle_screen_world.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
 const Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
+const BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
 
@@ -153,3 +154,30 @@ func test_a_place_of_the_ring_with_none_shows_no_bar() -> void:
 	_moves(screen)
 	var shown: Array = _bars(screen).map(func(bar: TextureRect) -> bool: return bar.visible)
 	assert_array(shown).is_equal([true, true, false])
+
+
+func test_lost_amy_s_three_go_back_at_the_end_the_player_s_staying() -> void:
+	var screen := _opened()
+	var battle := screen.battle
+	_world.fake_audio.played.clear()
+	BattleTrainer.finish(battle, &"lost")
+	await screen._play(battle._take_events())
+	assert_int(_world.fake_audio.played.count("play recall")).is_equal(3)
+	for slot: int in [1, 3, 5]:
+		assert_bool(screen._picture(slot).visible).override_failure_message(str(slot)).is_false()
+		assert_object(screen._shown[slot]).is_null()
+	for slot: int in [0, 2, 4]:
+		assert_bool(screen._picture(slot).visible).is_true()
+
+
+func test_won_none_goes_back_at_the_end_the_player_s_three_still_out() -> void:
+	var screen := _opened()
+	for foe: WgBattler in screen.battle.sides[1]:
+		foe.hp = 0
+	_world.fake_audio.played.clear()
+	BattleTrainer.finish(screen.battle, &"won")
+	await screen._play(screen.battle._take_events())
+	assert_int(_world.fake_audio.played.count("play recall")).is_equal(0)
+	for slot: int in [0, 2, 4]:
+		assert_bool(screen._picture(slot).visible).override_failure_message(str(slot)).is_true()
+		assert_object(screen._shown[slot]).is_not_null()

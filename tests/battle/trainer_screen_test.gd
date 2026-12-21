@@ -225,7 +225,6 @@ func test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one
 			"play faint",
 			"cry flamon",
 			"play trainer_victory",
-			"play recall",
 			"restore"
 		]
 	)

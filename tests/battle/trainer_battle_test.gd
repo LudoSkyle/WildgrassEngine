@@ -332,10 +332,10 @@ func test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_
 	)
 
 
-func test_the_pokemon_still_out_are_called_back_unsaid_before_its_picture_comes_back() -> void:
-	# Lost: the foe's Pokémon goes back; won: the player's; a fainted one
-	# not.
-	for case: Array in [[5, 100, "flamon"], [100, 5, "plainmon"]]:
+func test_its_pokemon_still_out_go_back_unsaid_before_its_picture_comes_back() -> void:
+	# Lost: the foe's Pokémon goes back; won: none, the player's staying
+	# out; a fainted one not.
+	for case: Array in [[5, 100, ["recall flamon"]], [100, 5, []]]:
 		var battle := _battle(
 			[_world.make(&"plainmon", [&"tackle"], case[0])],
 			[_world.make(&"flamon", [&"tackle"], case[1])],
@@ -345,15 +345,28 @@ func test_the_pokemon_still_out_are_called_back_unsaid_before_its_picture_comes_
 		battle.sides[0 if case[0] == 5 else 1][0].hp = 1
 		var said := World.said(_turn(battle))
 		var back := said.find("trainer back")
-		assert_str(said[back - 1]).override_failure_message(str(said)).is_equal(
-			"recall %s" % case[2]
-		)
-		(
-			assert_int(
-				said.filter(func(text: String) -> bool: return text.begins_with("recall")).size()
-			)
-			. is_equal(1)
-		)
+		assert_int(back).is_greater(0)
+		var recalled := said.filter(func(text: String) -> bool: return text.begins_with("recall"))
+		assert_array(recalled).override_failure_message(str(said)).is_equal(case[2])
+		if not recalled.is_empty():
+			assert_str(said[back - 1]).is_equal(recalled[-1])
+
+
+func test_lost_in_a_double_both_of_its_pokemon_go_back_in_place_order() -> void:
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"], 5)],
+		[_world.make(&"flamon", [&"tackle"], 100), _world.make(&"aquamon", [&"tackle"], 100)]
+	)
+	battle.setup.double = true
+	battle.start()
+	battle.sides[0][0].hp = 1
+	var said := World.said(_turn(battle))
+	var back := said.find("trainer back")
+	assert_array(said.slice(back - 2, back)).override_failure_message(str(said)).is_equal(
+		["recall flamon", "recall aquamon"]
+	)
+	var recalls := said.filter(func(text: String) -> bool: return text.begins_with("recall"))
+	assert_int(recalls.size()).is_equal(2)
 
 
 ## A trainer's battle, the player with two Pokémon against two, its first
