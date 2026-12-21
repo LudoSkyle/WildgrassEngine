@@ -126,6 +126,52 @@ Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was
 Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`,
 `tests/audio/audio_test.gd::test_ambience_crossfades_apart_from_the_music`
 
+### SND-048 A music or an ambience tagged with its loop plays to its loop's end and goes back to its start
+
+An Ogg Vorbis file whose tags give `LOOPSTART` and `LOOPLENGTH` (in
+samples, the names in any case) plays from its start to `LOOPSTART +
+LOOPLENGTH`, then from `LOOPSTART`, over and over: the stream played is a
+copy of the file's, its packets cut after the one holding the loop's end,
+the last page's granule set there (the decoder trims that packet to it), and
+Godot's `loop_offset` at `LOOPSTART`. A loop ending at the file's end keeps
+the file whole. Tags missing, not whole numbers, a length of 0 or a loop
+past the file's end, or headers that cannot be read: the file loops whole
+(SND-007). A jingle or an effect is never cut. A WAV keeps its own loop
+points (Godot's import), an MP3 loops whole.
+
+- **Given** a stream whose first audio page ends at 2624 and whose next
+  blocks are short, tagged with its loop from 1600 for 1250, **when** it is
+  played as a music, **then** it ends with the second short block, its
+  granule 2850, and loops back to 1600 (0.05 s at 32 kHz); the file's own
+  stream untouched.
+- **Given** a loop ending on a block, a page or the stream, **then** that
+  block ends it, that page whole, or the stream whole.
+- **Given** a setup header with one mode, clear bits before its count, a
+  packet of no mode or no audio, **then** the blocks are read as Vorbis
+  says: no mode bit, the count written, no sample.
+- **Given** no tags, half of them, a length of 0, a negative or non-integer
+  start, a loop past the end, a WAV, or headers that cannot be read,
+  **then** nothing is cut.
+- **Given** the same tagged file as the music, the ambience and a jingle,
+  **then** the music and the ambience play the loop, the jingle the file.
+
+Why: many game musics, Studio's among them, hold their loop in these tags,
+and the reference plays them so; Godot's Ogg stream has a loop start but no
+loop end, and its decoder trims the last packet to the stream's last
+granule: a cut there ends the stream on the loop's sample. Measured on the
+Sample's 30 tagged musics: the samples before the seam are the file's, those
+after are its loop start's, to the sample at the mix rate (44.1 kHz); a file
+at another rate is resampled, its seam within a millisecond.
+
+Tests: `tests/audio/loop_points_test.gd::test_a_tagged_stream_ends_with_the_packet_of_its_loop_s_end_and_loops_to_its_start`,
+`tests/audio/loop_points_test.gd::test_a_loop_ending_a_block_keeps_it_and_one_ending_the_stream_keeps_it_whole`,
+`tests/audio/loop_points_test.gd::test_with_one_mode_no_mode_bit_is_read`,
+`tests/audio/loop_points_test.gd::test_the_modes_are_counted_by_the_count_before_them`,
+`tests/audio/loop_points_test.gd::test_a_packet_of_no_mode_or_no_audio_gives_no_sample`,
+`tests/audio/loop_points_test.gd::test_no_loop_tags_a_loop_past_the_end_or_another_stream_give_none`,
+`tests/audio/loop_points_test.gd::test_a_stream_whose_headers_cannot_be_read_gives_none`,
+`tests/audio/loop_points_test.gd::test_the_music_and_the_ambience_play_their_loop_and_a_jingle_none`
+
 ### SND-008 The music and the ambience fade out over the time asked, or at once
 
 `stop_music()` fades the music out over the config's `fade_seconds`.
