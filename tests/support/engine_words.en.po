@@ -921,6 +921,12 @@ msgstr "{pokemon}'s base {stat} fell!"
 msgid "wg.use.nature"
 msgstr "{pokemon}'s stats may have changed due to the effects of the {item}!"
 
+msgid "wg.use.ability"
+msgstr "{pokemon} acquired {ability}!"
+
+msgid "wg.use.revived"
+msgstr "{pokemon} recovered from fainting!"
+
 msgid "wg.party.give_to"
 msgstr "Give to which Pokémon?"
 
@@ -1256,6 +1262,15 @@ msgstr "Huh? {pokemon} stopped evolving!"
 
 msgid "wg.evolution.evolved"
 msgstr "Congratulations! Your {pokemon} evolved into {species}!"
+
+msgid "wg.daycare.pokemon.male"
+msgstr "{pokemon}♂ Lv. {level}"
+
+msgid "wg.daycare.pokemon.female"
+msgstr "{pokemon}♀ Lv. {level}"
+
+msgid "wg.daycare.pokemon.none"
+msgstr "{pokemon} Lv. {level}"
 
 msgid "wg.hatching.oh"
 msgstr "Oh?"

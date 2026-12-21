@@ -378,14 +378,6 @@ func _say_item(
 	say_after(("[reveal=%s]" % item.id if revealed else "") + line, {"values": values})
 
 
-## Color `index` of Studio's palette, as the dialogue config has it
-## (`#rrggbb`); "" without one.
-func _studio_color(index: int) -> String:
-	var dialogue: WgDialogueService = _events().dialogue
-	var colors: Array = dialogue.config().colors if dialogue != null else []
-	return "#" + str(colors[index]).trim_prefix("#") if index >= 0 and index < colors.size() else ""
-
-
 ## The item `id`, or null (logged once by the items).
 func _item(id: StringName) -> WgItem:
 	var items: WgItemsService = _events().items

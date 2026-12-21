@@ -912,19 +912,77 @@ Tests: `tests/walking/followers_test.gd::test_out_of_place_it_waits_on_its_leade
 
 ### MVE-068 The line goes with the traveller, never with a map
 
-A warp puts it hidden on the traveller's cell; a seam carries it on in
-step; a reload, back to the title, or a neighbour dropped does not take
-it.
+A warp places it as MVE-138 says; a seam carries it on in step; a reload
+keeps its places; back to the title, or a neighbour dropped, does not
+take it.
 
-- **Given** a follower behind the player, **when** the player goes through
-  a house's door, **then** the follower is in the house, hidden on the
-  player's cell.
+- **Given** a follower one cell behind the player, **when** the map is
+  loaded again, **then** the follower is on the same cell, shown, and
+  steps on with the player.
 
-Tests: `tests/walking/followers_test.gd::test_a_warp_puts_the_line_on_the_new_map_hidden_on_the_travellers_cell`,
-`tests/walking/followers_test.gd::test_crossing_a_seam_carries_the_line_on_in_step`,
-`tests/walking/followers_test.gd::test_the_line_survives_a_reload_and_the_title`,
+Tests: `tests/walking/followers_test.gd::test_crossing_a_seam_carries_the_line_on_in_step`,
+`tests/walking/followers_test.gd::test_the_line_survives_a_reload_keeping_its_places_and_the_title`,
 `tests/walking/followers_test.gd::test_a_neighbour_dropped_on_a_crossing_does_not_take_the_line`,
 `tests/walking/followers_test.gd::test_an_exit_door_does_not_move_it_and_a_map_leaving_does_not_take_it`
+
+### MVE-138 After a warp the line stands behind the traveller, shown at once; between two maps outside it keeps its places
+
+Placed as the traveller arrives, before the screen shows again, as the
+reference's. By default the first follower stands one cell behind the
+traveller (opposite the way it faces), facing that way, shown at once,
+and steps onto the traveller's cell at its next step; the others wait
+hidden under it, each showing as the one before it steps off. Where no
+step leads from there to the traveller (a wall, the map's edge), the line
+waits hidden on the traveller's cell, as when a follower joins. Between
+two maps that are both `outside`, each follower keeps its place beside
+the traveller. The filter hook
+`followers_placed(how, map, why)`, `why` being `arrived`, may answer
+`behind`, `kept` or `waiting`.
+
+The line turned on again (`enabled`), as the reference makes its
+followers anew: on a map `outside`, the first stands one cell behind the
+traveller, shown, the others under it, where a step leads from there;
+else the line waits hidden on the traveller's cell. The same hook, `why`
+being `shown`, is asked `behind` outside, `waiting` inside.
+
+- **Given** two followers, **when** the player goes through a house's
+  door, **then** the first is shown one cell behind the player as it
+  arrives, the second hidden under it; the next step, the first steps
+  onto the player's cell and the second shows, then follows it.
+- **Given** walls all around the mat, **then** the follower waits hidden
+  on the player's cell.
+- **Given** two followers above the player and above left, **when** the
+  player goes from a map outside to another, arriving facing down,
+  **then** they are above it and above left there, shown, and each steps
+  on after the one it follows; from a map inside, **then** the follower
+  stands above the player, facing down.
+- **Given** the line hidden on the player's cell, **when** the player
+  warps, **then** the first shows behind it.
+- **Given** a hook answering `waiting`, **then** the follower waits
+  hidden on the player's cell; the hook was asked `behind`.
+- **Given** two followers and the line off, the player facing down, **when**
+  the line is turned on on a map outside, **then** the first is shown
+  above the player facing down, the second hidden under it; inside, or
+  with a wall above the player, both wait hidden on the player's cell.
+- **Given** a hook answering `behind`, **when** the line is turned on
+  inside, **then** the first is shown above the player; the hook was
+  asked `waiting`, with the map and `shown`.
+
+Why: the reference repositions its followers at the end of every warp,
+one cell behind the player, visible at once; the line hidden until the
+first step showed the player alone at every door. Studio's doors turn
+the line off for the warp and on after it, so where the reference makes
+its followers anew is what shows them there.
+
+Tests: `tests/walking/followers_test.gd::test_a_warp_shows_the_first_follower_at_once_a_cell_behind_the_traveller_the_next_under_it`,
+`tests/walking/followers_test.gd::test_a_warp_with_no_way_behind_the_traveller_leaves_the_line_hidden_on_its_cell`,
+`tests/walking/followers_test.gd::test_between_two_maps_outside_the_line_keeps_its_places`,
+`tests/walking/followers_test.gd::test_from_a_map_inside_to_one_outside_the_line_goes_behind_the_traveller`,
+`tests/walking/followers_test.gd::test_the_followers_placed_hook_may_keep_the_line_waiting_on_the_travellers_cell`,
+`tests/walking/followers_shown_test.gd::test_turned_on_outside_the_first_shows_behind_the_traveller_the_next_under_it`,
+`tests/walking/followers_shown_test.gd::test_turned_on_inside_the_line_waits_on_the_traveller_s_cell`,
+`tests/walking/followers_shown_test.gd::test_turned_on_outside_with_no_way_behind_the_line_waits_on_the_traveller_s_cell`,
+`tests/walking/followers_shown_test.gd::test_the_followers_placed_hook_says_where_the_line_turned_on_stands`
 
 ### MVE-069 `enabled` and the `followers_shown` hook keep the line off a map
 

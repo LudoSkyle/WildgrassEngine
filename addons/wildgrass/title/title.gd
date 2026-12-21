@@ -10,6 +10,8 @@ signal back_to_title
 ## A game is on screen, the black lifted: `new`, a new game.
 signal game_started(slot: int, new: bool)
 signal _game_chosen
+## The introduction map is left: back to the title, or a game begun.
+signal _intro_left
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -42,6 +44,8 @@ var _options: _Options
 var _texts: _Texts
 var _choices: _Entries
 var _starting := false
+## The games begun so far: one begun while the title starts ends that start.
+var _games_begun := 0
 ## The title's pictures kept for the game, by path: the title shown again
 ## (back from the menu) reads them no more, as the reference keeps them.
 var _kept_images: Dictionary[String, Texture2D] = {}
@@ -84,20 +88,66 @@ func config() -> WgTitleConfig:
 	return _config.get_config(&"title") as WgTitleConfig
 
 
-## Shows the splashes, asks the language at first launch, then shows the
-## title. Awaited; a second call while it runs does nothing.
+## Shows the splashes, asks the language at first launch, plays the
+## introduction map, then shows the title. Awaited; a second call while it
+## runs does nothing. A game begun meanwhile (`new_game()` from a script)
+## ends it there, the title not shown.
 func start() -> void:
 	if _starting:
 		return
 	_starting = true
+	var begun := _games_begun
 	for path in config().splashes:
 		var texture := load_image(path, "title splash")
 		if texture != null:
 			await _until_closed(_screens.open(&"splash", {"texture": texture}))
+		if _games_begun != begun:
+			_starting = false
+			return
 	if must_choose_language():
 		await choose_language()
+	if _games_begun == begun:
+		await play_intro()
 	_starting = false
-	show_title()
+	if _games_begun == begun:
+		show_title()
+
+
+## Starts the title over, as the game began: the title screen closes, its
+## music stops, then `start()`. Nothing while the title starts.
+func restart() -> void:
+	if _starting:
+		return
+	if is_instance_valid(screen) and not screen.is_closed():
+		screen.close()
+	if audio != null:
+		audio.stop_music()
+	await start()
+
+
+## Plays the config's `intro_map` behind the fade, a new game's parts the
+## while, the player on its cell (0, 0) facing down, until one of its events
+## goes back to the title (`back()`) or a game begins. False, logged, with
+## no traveller or a map that cannot be reached; false with none.
+func play_intro() -> bool:
+	var map_id := StringName(config().intro_map)
+	if map_id.is_empty():
+		return false
+	if _maps.traveller == null or not _maps.has_map(map_id):
+		log.error(&"title", "the introduction map '%s' cannot be played" % map_id)
+		return false
+	if data != null:
+		await data.wait()
+	var veil := await _cover()
+	_save.reset()
+	if not await _maps.go_to_cell(map_id, Vector2i.ZERO, Vector2i.DOWN):
+		log.error(&"title", "the introduction map '%s' could not be reached" % map_id)
+		_save.reset()
+		await _uncover(veil)
+		return false
+	await _uncover(veil)
+	await _intro_left
+	return true
 
 
 ## True when the language is to be asked: the config wants it, two languages
@@ -154,6 +204,7 @@ func back() -> bool:
 	_close_screens()
 	_save.reset()
 	back_to_title.emit()
+	_intro_left.emit()
 	show_title()
 	return true
 
@@ -219,6 +270,7 @@ func new_game(slot := 1) -> bool:
 		_show_screens(true, veil)
 		await _uncover(veil)
 		return false
+	_began()
 	await _leave(veil)
 	game_started.emit(slot, true)
 	return true
@@ -234,6 +286,7 @@ func continue_game(slot: int) -> bool:
 		await _uncover(veil)
 		return false
 	_show_screens(false, veil)
+	_began()
 	await _leave(veil)
 	game_started.emit(slot, false)
 	return true
@@ -321,6 +374,12 @@ func _uncover(veil: WgTransition) -> void:
 func _leave(veil: WgTransition) -> void:
 	await _uncover(veil)
 	_close_screens()
+
+
+## A game began: an introduction playing is left, a start running ends.
+func _began() -> void:
+	_games_begun += 1
+	_intro_left.emit()
 
 
 ## Closes every open screen, the top one first.

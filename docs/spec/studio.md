@@ -160,6 +160,61 @@ as its name with no prompt, and `title.png` as its logo.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`
 
+### STU-265 Studio's introduction map and music length are the title's `intro_map` and `restart_seconds`
+
+`introMovieMapId` names the Studio map of that number (its file's name,
+the map's id in the game); a number no map has, or 0, gives none.
+`bgmDuration`, in samples of the title's music, becomes seconds at its
+file's rate (an OGG's or WAV's own), 44 100 a second when the file says
+none. A music named without its folder (the credits' `bgm`) is in
+Studio's `audio/bgm`.
+
+- **Given** the introduction map 2 (the file `intro.json`), a duration of
+  88 200 and a music not there, **when** the title config is read,
+  **then** its `intro_map` is "intro" and its `restart_seconds` 2.
+- **Given** a WAV at 22 050 a second, **then** its rate is 22 050; a
+  file that is not there, 44 100.
+- **Given** the credits' music "ending.ogg", **then** it is
+  `audio/bgm/ending.ogg`.
+
+Why: the reference looks for a music named without its folder at the
+project's root, where Studio never puts it, and its credits stay silent;
+the engine finds it where Studio lists it.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`,
+`tests/studio/title_import_test.gd::test_a_music_s_rate_is_its_file_s_else_44100`,
+`tests/studio/title_import_test.gd::test_the_credits_music_named_without_its_folder_is_in_studio_s_bgm`,
+`tests/studio/title_import_test.gd::test_a_studio_project_s_intro_map_is_its_map_of_that_number_none_if_it_has_none`
+
+### STU-266 The data importer writes Studio's title and credits into the game, with their pictures and musics
+
+`import_data.gd` merges the title config of STU-010 and STU-265 into the
+game's `config/title.json` (the start the map importer writes there is
+kept, Studio's fields win) and writes the credits config as
+`config/credits.json`. The title's images (`graphics/titles/`: its
+splashes, `background`, `title`) are copied into the game's graphics
+folder, its music and the credits' into its music folder, named there
+by its file, its extension its bytes' format. A splash or music missing is said, the rest
+written; a game's `title.json` that is not a JSON object is kept and
+said. The reference's own splash and its two buttons are not imported:
+the title stays the engine's.
+
+- **Given** a Studio project with a splash missing, **when** the data is
+  imported, **then** the game's title config has the start it had,
+  Studio's other splash, pictures, music, `restart_seconds` and
+  `intro_map`, its credits config Studio's credits, the files copied, and
+  the missing splash said.
+- **Given** a project with no title, credits or music, **then** a title
+  config with no prompt, empty credits, and the missing music said.
+
+Why: a game made of a Studio project is not a Studio project when it
+runs: it gets the title and the credits as it gets everything else, in its
+own files, written once.
+
+Tests: `tests/studio/title_import_test.gd::test_the_import_writes_studio_s_title_and_credits_into_the_game_its_start_kept`,
+`tests/studio/title_import_test.gd::test_a_project_without_them_writes_empty_configs_its_missing_music_said`,
+`tests/studio/title_import_test.gd::test_a_broken_title_config_of_the_game_is_kept_and_said`
+
 ### STU-011 Studio's highest level and effort limits are the Pokémon config's
 
 - **Given** a highest level of 100 and effort limits of 100 a stat and 300
@@ -556,10 +611,10 @@ Tests: `tests/studio/messages_test.gd::test_a_dialog_file_is_read_as_the_game_re
 options before a line; a `[VAR]` with no value shows nothing; a space
 before `$` does not break.
 
-- **Given** `\v[5] \N[1] \n[2] \E \f[she§he] \k[a] \P[1]`, **when**
-  converted, **then** `{value:variable_5} {player} {actor_2}
-  {flag:switch_1?e|} {flag:switch_1?she|he} {key:ui_accept} {party:1}`,
-  and the actor's name is counted.
+- **Given** `\v[5] \N[1] \n[2] \E \f[she§he] \k[a] \P[1]` and a
+  project without actors, **when** converted, **then**
+  `{value:variable_5} {player}  {flag:switch_1?e|} {flag:switch_1?she|he}
+  {key:ui_accept} {party:1}`, and the actor's name is counted.
 - **Given** `\s[b]bold\s[r]`, **then** `[b]bold[/b]`.
 
 Tests: `tests/studio/messages_test.gd::test_studio_s_codes_become_the_engine_s_placeholders_and_tags`
@@ -617,9 +672,9 @@ Tests: `tests/studio/messages_test.gd::test_the_money_window_s_code_shows_the_mo
 
 ### STU-042 What the engine cannot show yet is counted, never kept as code
 
-- **Given** `can_skip`, big text with no fonts and a picture from an
-  unknown cache, **when** converted, **then** none shows and each is
-  counted once.
+- **Given** an unknown property (`shake`), big text with no fonts, a
+  picture from an unknown cache and a key with no action (`\k[home]`),
+  **when** converted, **then** none shows and each is counted once.
 
 Tests: `tests/studio/messages_test.gd::test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code`
 
@@ -637,6 +692,66 @@ Tests: `tests/studio/messages_test.gd::test_big_text_is_its_font_1_s_size_to_the
   **then** `[speed=60/s]`, `[speed=180/s]` and `[speed]`.
 
 Tests: `tests/studio/messages_test.gd::test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again`
+
+### STU-267 A message's `can_skip` and `windowskin` are the engine's `[walk_away]` and `[style]`
+
+The reference's `:[can_skip]:` lets the player walk away from the message
+with a direction other than the one faced, as `walk_away`; its
+`:[windowskin=X]:` shows that message in skin X, the engine's style X
+(Studio's look draws a style as the skin of its name).
+
+- **Given** `:[can_skip;windowskin=m_22]:Bye.`, **when** converted,
+  **then** `[walk_away][style=m_22]Bye.`; **given** an empty windowskin,
+  **then** nothing, and it is counted.
+
+Tests: `tests/studio/messages_test.gd::test_a_message_that_may_be_walked_away_from_in_its_own_skin`
+
+### STU-268 `\d[v,i]` is the day care's Pokémon its variable names
+
+- **Given** `\d[46,1]` and `\d[ 7 , 0 ]`, **when** converted, **then**
+  `{daycare:variable_46,1}` and `{daycare:variable_7,0}`, nothing
+  counted (MSG-090 says what it shows).
+
+Tests: `tests/studio/messages_test.gd::test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names`
+
+### STU-269 `\k` names L, R, L2 and R2 as the engine's actions; a key with none is counted
+
+- **Given** `\k[L] \k[r] \k[L2] \k[R2] \k[start]`, **when** converted,
+  **then** `{key:button_l} {key:button_r} {key:button_l2}
+  {key:button_r2} {key:ui_menu}`; `\k[home]`, L3 and R3, which have no
+  action, show nothing and are counted (STU-042).
+
+Tests: `tests/studio/messages_test.gd::test_studio_s_shoulder_keys_are_the_engine_s_actions`
+
+### STU-270 `\N[n]` past the player is that actor's name in the project; the reference's picture caches are their folders
+
+`\N[1]` is the player's name; another actor's is its name in
+`Actors.rxdata`, as a game starts (a name changed in play is not
+followed); an actor the project has not, or nameless, shows nothing and
+is counted. `\img`'s caches autotile, tileset, foot_print, b_icon,
+poke_front and poke_back are the folders the reference reads them from.
+
+- **Given** actors 1 Red, 2 `Blue[1]`, 3 nameless and 5 Green, **when**
+  `\N[1], \n[2], \N[3], \N[9], \N[5]` is converted, **then** `{player},
+  Blue[lb]1], , , Green` and two actors counted.
+- **Given** `\img[e,poke_front]`, **then** `[picture=pokedex/pokefront/e]`.
+
+Tests: `tests/studio/messages_test.gd::test_an_actor_s_name_is_its_name_in_the_project`,
+`tests/studio/messages_test.gd::test_the_reference_s_picture_caches_are_their_folders`
+
+### STU-271 A script's text keeps Studio's colours
+
+`\c[n]` in a script's text (a choice, a trainer's words) is colour n of
+Studio's palette as the dialogue config has it, to the next `\c` or the
+end; `\c[0]` ends it; a colour the palette has not shows none and is
+reported once. A choice in a colour is that colour as a whole, as the
+reference's window of choices.
+
+- **Given** a palette of 19 colours and `choice(27, 2, "\c[30]Yes",
+  "\c[18]No\c[0]")`, **when** asked, **then** "Yes" in the text's colour,
+  "No" in colour 18, and the missing colour reported once.
+
+Tests: `tests/studio/script_context_test.gd::test_a_choice_asked_by_the_next_message_into_its_variable`
 
 ### STU-045 The translation file holds every key and nothing else, and takes the words as written
 
@@ -1322,6 +1437,30 @@ Tests: `tests/studio/bindings_test.gd::test_under_switch_47_the_party_screen_off
 Why: the reference's party menu (`BT_Party_Menu_Reminder`); it greys the
 choice with nothing to remind, the engine hides it (PTY-007).
 
+### STU-215 After a warp, switch 22 keeps the line's places once, else switch 18 keeps it waiting
+
+The `followers_placed` filter (MVE-138), as the reference's warp ends:
+switch 22 (`Env_FM_REP`) on, the line keeps its places beside the player,
+and the switch turns off; else switch 18 (`FM_NoReset`) on, the line
+waits on the player's cell, and the switch turns off; else as the engine
+says. The line turned on again (switch 19), switch 18 on puts it behind
+the player inside too, as the reference's, and stays on. Released, the
+switches say nothing.
+
+- **Given** switches 22 and 18 on, **when** the line is placed, **then**
+  it keeps its places and only switch 22 turns off; placed again, it
+  waits and switch 18 turns off; again, it goes behind.
+- **Given** switches 18 and 22 on, **when** the line is turned on,
+  **then** it goes behind the player, both switches left on; switch 18
+  off, as the engine says.
+
+Why: the reference's switch 18 leaves its followers on the cells they had
+on the map left; the engine has no such cells on the new map, so they
+wait on the player's.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_keeps_it_waiting`,
+`tests/studio/follow_me_words_test.gd::test_the_line_turned_on_with_switch_18_on_goes_behind_the_player_inside_too`
+
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
 Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one
@@ -1406,8 +1545,8 @@ Tests: `tests/studio/script_context_test.gd::test_numxr_gives_every_number_code_
 
 ### STU-075 `choice` asks with the next message into its variable; `ext_text` reads a dialog line by its key
 
-A choice's value is its place from 1; Studio's colour codes are stripped
-and reported; a line with no key is that line of Studio's texts, in the
+A choice's value is its place from 1; Studio's colour codes are the
+engine's colours (STU-271); a line with no key is that line of Studio's texts, in the
 language shown, or `{text:file:line}` without the layer.
 
 - **Given** `choice(26, -1, …)` then "Where?", **when** cancel, down and
