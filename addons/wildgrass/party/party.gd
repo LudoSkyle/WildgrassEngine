@@ -605,13 +605,12 @@ func give_pokemon(data: Variant, level := 5) -> void:
 
 
 ## A quest's earning: an egg of `data`, as `give_pokemon()` reads it, at
-## level 1, its steps to hatch its form's.
+## level 1, received (`make_egg()` of the Pokémon maker).
 func give_egg(data: Variant) -> void:
 	var made := _made(data, 1)
 	if made == null:
 		return
-	var form := made.form_data()
-	made.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
+	_maker.make_egg(made)
 	receive(made)
 
 

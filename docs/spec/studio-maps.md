@@ -436,6 +436,16 @@ hideout's arrows slide the player as in the reference.
 
 Tests: `tests/studio/slide_tags_test.gd::test_the_arrow_tags_send_their_way_the_last_four_turning_and_the_stop_stops`
 
+### SMP-043 The side slope tags rise left (415) and right (423)
+
+The reference's side slopes get the engine's `side_slope` data (MVE-139):
+415 rises left, 423 right.
+
+- **Given** the tags, **when** imported, **then** 415 rises left, 423
+  right, the side stairs (417) and plain ground none.
+
+Tests: `tests/studio/slide_tags_test.gd::test_the_side_slope_tags_rise_left_and_right`
+
 ### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
 
 The border (421) is `swamp` 1, the deep swamp (422) `swamp` 2. The

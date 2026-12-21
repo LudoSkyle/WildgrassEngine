@@ -1,10 +1,12 @@
 extends GdUnitTestSuite
 
 # Studio's words for events' scripts on a Pokémon (feature 22): one stored
-# in a box, an egg given, a nickname asked, a move forgotten, the Hidden
-# Power's type, the PC searched, a move known by Studio's number.
+# in a box, an egg given, received or found, a nickname asked, a move
+# forgotten, the Hidden Power's type, the PC searched, a move known by
+# Studio's number; a hash's egg, memo, catch rate and Pokérus.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
+const StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 
 var _world: World
 
@@ -86,9 +88,13 @@ func test_add_egg_gives_an_egg_of_studio_s_hash_holding_nothing_its_steps_its_fo
 	assert_array([egg.species, egg.level, egg.ability, egg.held_item, egg.steps_left]).is_equal(
 		[&"togepi", 1, &"super_luck", &"", 2560]
 	)
+	assert_array([egg.egg_how, egg.egg_at > 0]).is_equal([&"received", true])
 	assert_bool(_world.holds('user_data.value("elm_egg").egg()', null)).is_true()
 	# By its species alone, or a Pokémon given; none of an unknown species.
-	await _world.run_script('add_egg(&"porygon")\nset_gs(3, add_egg(&"missingno") == null)')
+	await _world.run_script(
+		'add_egg(&"porygon", &"found")\nset_gs(3, add_egg(&"missingno") == null)'
+	)
+	assert_str(_world.party.at(1).egg_how).is_equal("found")
 	(
 		assert_array(
 			[_world.party.at(1).species, _world.party.at(1).level, _world.party.at(1).steps_left]
@@ -98,6 +104,73 @@ func test_add_egg_gives_an_egg_of_studio_s_hash_holding_nothing_its_steps_its_fo
 	assert_bool(_world.story.has(&"switch_3")).is_true()
 	await _world.run_script('add_egg(pokemon_from_hash({id = &"togepi", level = 3}))')
 	assert_array([_world.party.at(2).level, _world.party.at(2).is_egg()]).is_equal([3, true])
+
+
+func test_a_hash_gives_its_egg_s_zone_day_and_how_its_own_catch_rate_and_its_pokerus() -> void:
+	var zone := WgZone.new()
+	zone.id = &"zone_4"
+	zone.set_meta(StudioZones.NUMBER, 4)
+	_world.zones.register(zone)
+	var made := 'add_pokemon(pokemon_from_hash({id = &"togepi", level = 5, %s}))'
+	await (
+		_world
+		. run_script(
+			(
+				"\n"
+				. join(
+					[
+						(
+							made
+							% (
+								"egg_in = 4, egg_at = 99, memo_text = [28, 29], rareness = 300, "
+								+ "force_pokerus = true, strain = 6"
+							)
+						),
+						(
+							made
+							% (
+								"memo_text = [28, 31], rareness = 45, pokerus_cured = true, "
+								+ "strain = 20"
+							)
+						),
+						made % "force_pokerus_cured = true, force_pokerus = true, strain = 0",
+						made % "force_pokerus = true, no_pokerus = true, memo_text = [28, 25]",
+						made % "force_pokerus = true, memo_text = [28, 7], strain = 2",
+					]
+				)
+			)
+		)
+	)
+	var got := []
+	for at in 5:
+		var each := _world.party.at(at)
+		got.append([each.egg_in, each.egg_at, each.egg_how, each.own_catch_rate, each.pokerus])
+	(
+		assert_array(got)
+		. is_equal(
+			[
+				[&"zone_4", 99, &"found", 255, 0x63],
+				[&"", 0, &"received", 45, 0xF0],
+				[&"", 0, &"", -1, 0x10],
+				[&"", 0, &"", -1, 0],
+				[&"", 0, &"", -1, 0x23],
+			]
+		)
+	)
+	# The memo text alone not handled: the Pokérus keys are.
+	assert_array(_world.logged_lines("of a Pokémon's hash")).is_equal(
+		["WARN not handled yet: the memo text [28, 7] of a Pokémon's hash"]
+	)
+	# A strain not given is drawn, 1 to 15, its days as the strain says.
+	var drawn := {}
+	_world.pokemon.random.seed = 5
+	for _try in 150:
+		await _world.run_script(made % "force_pokerus = true")
+		var pokerus := _world.party.at(5).pokerus
+		drawn[pokerus >> 4] = pokerus & 0x0F == (pokerus >> 4) % 4 + 1
+		_world.party.remove(5)
+	assert_array(drawn.keys()).contains_exactly_in_any_order(range(1, 16))
+	assert_array(drawn.values().filter(func(right: bool) -> bool: return not right)).is_empty()
 
 
 func test_rename_pokemon_asks_the_nickname_of_the_party_s_pokemon_at_an_index() -> void:
