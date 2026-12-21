@@ -3,6 +3,9 @@
 class_name WgPokemonService
 extends RefCounted
 
+## A Pokémon was made (`make()`), drawn and bound.
+signal pokemon_made(pokemon: WgPokemon)
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -241,7 +244,10 @@ func config() -> WgPokemonConfig:
 ## A Pokémon of `species` at `level`, made as the reference makes it, bound.
 ## `options` gives what is not to be drawn: `shiny` (bool), `shiny_rate`
 ## (shiny once in so many tries, -1 never; the reference's 4096 by
-## default; a wild entry's or its config's), `form`, `nickname`, `ball`,
+## default; a wild entry's or its config's), `shiny_tries` (tries added to
+## the Shiny Charm's: a fishing chain's), `shiny_chance` (from 0 to 1: one
+## more draw after the code's, shiny if below it, as a Studio group's
+## rate; `shiny` false still wins), `form`, `nickname`, `ball`,
 ## `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`,
 ## `gender` (`WgPokemon.Gender`), `friendship`, `evs` and `ivs` (`{stat:
 ## value}`), `conditions`, `nature` (a number or a nature's id), `moves`
@@ -258,7 +264,14 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	pokemon.species = species_id
 	pokemon.maker = self
 	# 1. Its code, its shininess.
-	_draw_code(pokemon, int(options.get("shiny_rate", 0x10000 / WgPokemon.SHINY_RATE)))
+	_draw_code(
+		pokemon,
+		int(options.get("shiny_rate", 0x10000 / WgPokemon.SHINY_RATE)),
+		int(options.get("shiny_tries", 0))
+	)
+	# Drawn only when given: the other draws stay as they were.
+	if options.has("shiny_chance") and float(options["shiny_chance"]) > random.randf():
+		pokemon.set_shiny(true)
 	if options.has("shiny"):
 		pokemon.set_shiny(bool(options["shiny"]))
 	# 2. Its level.
@@ -327,6 +340,7 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	# 9. Its form, if its moves give it.
 	pokemon.follow_moves()
 	pokemon.follow_item()
+	pokemon_made.emit(pokemon)
 	return pokemon
 
 
@@ -414,9 +428,9 @@ func reset() -> void:
 ## shiny: once in `rate` (a wild entry's own, or its config's; the
 ## reference's 4096 by default), -1 never. The code says it: its low 16
 ## bits, rewritten only when the rate is not the reference's.
-func _draw_code(pokemon: WgPokemon, rate: int) -> void:
+func _draw_code(pokemon: WgPokemon, rate: int, more_tries: int) -> void:
 	var shiny := false
-	for _try in _shiny_tries():
+	for _try in _shiny_tries() + maxi(more_tries, 0):
 		pokemon.code = draw(0, CODE_RANGE - 1)
 		shiny = rate > 0 and (pokemon.code & 0xFFFF) * rate < 0x10000
 		if shiny:

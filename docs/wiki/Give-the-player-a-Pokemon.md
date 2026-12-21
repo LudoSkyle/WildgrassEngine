@@ -53,6 +53,8 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 |---|---|---|
 | `shiny` | `true` or `false` | drawn |
 | `shiny_rate` | shiny once in so many tries; `-1`: never | `4096`; three tries with a `shiny_charm` in the bag |
+| `shiny_tries` | tries at the code added to the Shiny Charm's (a fishing chain's) | `0` |
+| `shiny_chance` | from 0 to 1: one more draw after the code's, shiny below it (`shiny: false` still wins) | none, nothing more drawn |
 | `form` | a form number | 0, or the species' rule (below); a form it has not: 0 |
 | `nickname` | its name | empty: the species' name |
 | `gender` | `WgPokemon.Gender.MALE`, `FEMALE` or `NONE` | drawn by the form's `female_rate`, which wins at -1, 0 and 100 |
@@ -144,7 +146,7 @@ Growing, learning and evolving: see [Make Pokémon grow](Make-Pokemon-grow).
 | `name_text("1")` | what `{party:1}` shows in a text: the first one's nickname, else its species' name; empty without one |
 | `give_pokemon(data, level := 5)`, `give_egg(data)`, `can_give()` | a quest's earnings: a species id, or `{"species", "level", …make's options}` |
 
-Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`.
+Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`; its signal `pokemon_made(pokemon)` tells each one `make()` made.
 
 ## The `party` config
 

@@ -352,6 +352,22 @@ Why: the chance was drawn twice, by the wild encounter or Studio's
 one draw, in the maker alone, makes it count everywhere. Changed
 2026-12-08, one tool for one subject.
 
+### PKM-141 A shiny chance is one more draw after the code's; more tries add to the Shiny Charm's
+
+`shiny_chance` (0 to 1) draws once, after the code, and makes the
+Pokémon shiny below it, as a Studio group's rate; `shiny: false` still
+wins. Not given, nothing more is drawn. `shiny_tries` adds tries at the
+code to the Shiny Charm's (a fishing chain's, ENC-067). Each Pokémon made
+is told (`pokemon_made`).
+
+- **Given** a chance of 0.25 and codes never shiny, **when** 2000 are
+  made, **then** about 500 are shiny; with `shiny: false`, none.
+- **Given** 2 more tries, **when** the first two codes are not shiny,
+  **then** a third is drawn.
+
+Tests: `tests/party/shiny_chance_test.gd::test_a_shiny_chance_is_one_more_draw_after_the_code_s`,
+`tests/party/shiny_chance_test.gd::test_more_tries_add_to_the_shiny_charm_s`
+
 ### PKM-025 Shininess may be forced either way
 
 - **Given** `shiny: false`, **when** a shiny code is drawn, **then** the
