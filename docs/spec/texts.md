@@ -415,6 +415,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.use.ev_up` | {pokemon}'s base {stat} rose! | `100022:118` |
 | `wg.use.ev_down` | {pokemon}'s base {stat} fell! | `100022:136` |
 | `wg.use.nature` | {pokemon}'s stats may have changed due to the effects of the {item}! | `100053:168` |
+| `wg.use.ability` | {pokemon} acquired {ability}! | `100019:405` |
+| `wg.use.revived` | {pokemon} recovered from fainting! | `100022:115` |
 | `wg.party.give_to` | Give to which Pokémon? | `100023:23` |
 | `wg.party.select` | Select | `100023:0` |
 | `wg.party.enter` | Enter | `100023:140` |

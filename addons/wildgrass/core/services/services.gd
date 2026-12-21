@@ -185,6 +185,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
 	item_effects.party = party
+	item_effects.abilities = abilities
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -365,6 +366,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_moves.config = config
 	field_moves.ride = ride
 	party.field_moves = field_moves
+	items.add_use(&"honey", field_moves.use_honey)
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 
