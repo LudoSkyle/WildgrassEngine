@@ -34,7 +34,10 @@
 ## map, `used_move` is its common event and `chosen` the Pokémon's index;
 ## on a move whose work runs on the map (`WgFieldMoves`, feature 42),
 ## `used_call` is that work. The `team`, `fuse` and `separate` modes' work
-## is `party_screen_modes.gd`'s; where the cursor goes, `party_screen_cursor.gd`'s.
+## is `party_screen_modes.gd`'s; where the cursor goes, `party_screen_cursor.gd`'s;
+## the menu of a Pokémon, `party_screen_menu.gd`'s; held items,
+## `party_screen_held_items.gd`'s; the `use` and `battle_item` modes' items,
+## `party_screen_item_use.gd`'s.
 class_name WgPartyScreen
 extends WgScreen
 
@@ -54,6 +57,9 @@ const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Cursor := preload("res://addons/wildgrass/party/party_screen_cursor.gd")
 const _Modes := preload("res://addons/wildgrass/party/party_screen_modes.gd")
+const _Menu := preload("res://addons/wildgrass/party/party_screen_menu.gd")
+const _HeldItems := preload("res://addons/wildgrass/party/party_screen_held_items.gd")
+const _ItemUse := preload("res://addons/wildgrass/party/party_screen_item_use.gd")
 
 @export_group("Nodes")
 ## The `Control` the places go in.
@@ -275,7 +281,7 @@ func _on_open(args: Dictionary) -> void:
 		return
 	_build()
 	_Modes.show_team(self)
-	_show_able()
+	_ItemUse.show_able(self)
 	party.changed.connect(_on_party_changed)
 	_set_label(keys, texts.label(keys_text if leave else forced_keys_text))
 	_ask_nothing()
@@ -360,7 +366,7 @@ func _on_party_changed() -> void:
 		return
 	_build()
 	_Modes.show_team(self)
-	_show_able()
+	_ItemUse.show_able(self)
 	index = mini(index, _places.size() - 1)
 	if _picked >= _places.size():
 		_reset()
@@ -411,7 +417,7 @@ func _confirm() -> void:
 		Step.NORMAL:
 			var act: Callable = (
 				{
-					&"battle_item": _use_in_battle,
+					&"battle_item": _ItemUse.use_in_battle.bind(self),
 					&"fuse": _Modes.fuse.bind(self),
 					&"separate": _Modes.separate.bind(self),
 				}
@@ -433,7 +439,7 @@ func _confirm() -> void:
 				return
 			_pick(Step.ITEM_WHERE, item_where_text)
 		Step.ITEM_WHERE:
-			_swap_items()
+			_HeldItems.swap(self)
 		Step.OTHER:
 			_other = index
 			_reset()
@@ -473,20 +479,6 @@ func _swap() -> void:
 	_reset()
 
 
-func _swap_items() -> void:
-	if _picked == index:
-		_buzz()
-		return
-	var first := pokemon_at(_picked)
-	var second := pokemon_at(index)
-	var held := first.held_item
-	first.held_item = second.held_item
-	second.held_item = held
-	_places[_picked].refresh()
-	_places[index].refresh()
-	_reset()
-
-
 ## Back to looking: nothing picked, nothing asked, no item shown.
 func _reset() -> void:
 	if _picked >= 0 and _picked < _places.size():
@@ -519,133 +511,28 @@ func refresh_places() -> void:
 		place.refresh()
 
 
-## Asks what to do with the Pokémon under the cursor, and does it.
+## Asks what to do with the Pokémon under the cursor, and does it: the
+## choices are `party_screen_menu.gd`'s. The wait is the screen's own, so
+## that it ends with the screen.
 func _ask_what() -> void:
-	var pokemon := pokemon_at(index)
-	var choices: Array = []
-	var acts: Array[Callable] = []
-	if mode == &"menu" and not pokemon.is_egg() and moves != null:
-		for slot: WgMoveSlot in pokemon.moves:
-			if slot == null:
-				continue
-			var move := moves.find(slot.move)
-			var use := party.field_moves.use_of(slot.move) if party.field_moves != null else {}
-			if move != null and (move.map_use > 0 or not use.is_empty()):
-				choices.append(texts.label(move.name))
-				acts.append(
-					_use_move.bind(move.map_use) if use.is_empty() else _use_field.bind(use)
-				)
-	# The engine's choices' ids, for those a game adds (`party.add_choice()`).
-	var ids: Array[StringName] = []
-	ids.resize(choices.size())
-	if screens != null and not screens.scene_path(&"summary").is_empty():
-		choices.append(summary_choice)
-		acts.append(_summary)
-		ids.append(&"summary")
-	# A choice that can't be taken isn't shown (the reference greys it).
-	if mode == &"menu":
-		if shown().size() > 1:
-			choices.append(move_choice)
-			acts.append(_pick.bind(Step.MOVE_WHERE, move_where_text))
-			ids.append(&"move")
-		if not pokemon.is_egg():
-			choices.append(give_choice)
-			acts.append(_give)
-			ids.append(&"give")
-			if not pokemon.held_item.is_empty():
-				choices.append(take_choice)
-				acts.append(_take)
-				ids.append(&"take")
-		for added: Dictionary in party.choices(pokemon):
-			var at := ids.find(added["before"])
-			at = at if at >= 0 and not StringName(added["before"]).is_empty() else ids.size()
-			choices.insert(at, added["text"])
-			acts.insert(at, (added["callable"] as Callable).bind(pokemon))
-			ids.insert(at, added["id"])
-	if mode == &"choose":
-		choices.push_front(select_choice)
-		acts.push_front(_select)
-	elif mode == &"give":
-		choices.push_front(give_choice)
-		acts.push_front(_give_and_close)
-	elif mode == &"use":
-		choices.push_front(use_choice)
-		acts.push_front(_use_on)
-	elif mode == &"battle":
-		choices.push_front(switch_choice)
-		acts.push_front(_send)
-	elif mode == &"team":
-		var banned := pokemon.species in excluded
-		if pokemon in team:
-			choices.push_front(withdraw_choice)
-			acts.push_front(_Modes.withdraw.bind(self))
-		elif not banned:
-			choices.push_front(enter_choice)
-			acts.push_front(_Modes.enter.bind(self))
-		choices.append(validate_choice)
-		acts.append(_Modes.validate.bind(self))
-	# On the menu and in a battle the reference has no cancel choice: the
-	# cancel key answers, none taken.
-	var cancel := choices.size()
-	if not mode in [&"menu", &"battle"]:
-		choices.append(cancel_choice)
-		acts.append(Callable())
-		cancel = -1
-	elif choices.is_empty():
+	var menu := _Menu.choices_of(self)
+	if menu.is_empty():
 		_buzz()
 		return
 	_busy = true
-	var values := {"pokemon": pokemon.display_name()}
-	var picked := await _choose(selected_text, choices, values, cancel)
-	if picked >= 0 and picked < acts.size() and acts[picked].is_valid():
-		await acts[picked].call()
+	var values := {"pokemon": pokemon_at(index).display_name()}
+	var picked := await _choose(selected_text, menu["choices"], values, menu["cancel"])
+	var acts: Array = menu["acts"]
+	if picked >= 0 and picked < acts.size() and (acts[picked] as Callable).is_valid():
+		await (acts[picked] as Callable).call()
 	_busy = false
-
-
-## Closes with the Pokémon under the cursor chosen.
-func _select() -> void:
-	chosen = index
-	close()
-
-
-## Closes with the Pokémon under the cursor sent into the battle, unless one
-## is `trapped`, it is an egg, fainted or already there (said, as the reference).
-func _send() -> void:
-	var pokemon := pokemon_at(index)
-	var values := {"values": {"pokemon": pokemon.display_name()}}
-	if trapped >= 0 and pokemon_at(trapped) != null:
-		await dialogue.say(
-			trapped_text, {"values": {"pokemon": pokemon_at(trapped).display_name()}}
-		)
-	elif pokemon.is_egg():
-		await dialogue.say(egg_battle_text)
-	elif not pokemon.is_alive():
-		await dialogue.say(no_energy_text, values)
-	elif index == out or index in outs:
-		await dialogue.say(in_battle_text, values)
-	else:
-		_select()
-
-
-## Closes on a move used on the map: its common event runs once the menu
-## is shut. The `map_move_usable` filter hook may refuse it (Surf with no
-## water ahead, feature 36): "It won't have any effect.", the menu stays.
-func _use_move(common_event: int) -> void:
-	var hooks := services.hooks if services != null else null
-	if (
-		hooks != null
-		and not bool(hooks.filter(&"map_move_usable", true, [pokemon_at(index), common_event]))
-	):
-		await dialogue.say(no_effect_text)
-		return
-	used_move = common_event
-	chosen = index
-	close()
 
 
 ## A move's use of the engine's own (`WgFieldMoves`): its test refusing
 ## says "It won't have any effect.", the menu staying; on the screen, done
-## here; on the map, the screen closes with it as `used_call`.
+## here (it may wait for another Pokémon picked, `pick_other()`); on the
+## map, the screen closes with it as `used_call`. The screen's own, so
+## that a wait on the screen ends with it.
 func _use_field(use: Dictionary) -> void:
 	var pokemon := pokemon_at(index)
 	if not party.field_moves.can_use(use, pokemon):
@@ -660,154 +547,10 @@ func _use_field(use: Dictionary) -> void:
 	close()
 
 
-func _summary() -> void:
-	var opened := screens.open(
-		&"summary",
-		{
-			"pokemon": pokemon_at(index),
-			"list": shown(),
-			"battle": mode in [&"battle", &"battle_item"]
-		}
-	)
-	if opened != null and not opened.is_closed():
-		await opened.closed
-	_places[index].refresh()
-
-
-## Gives the Pokémon an item chosen in the bag, the one it held back in
-## the bag, as the reference.
+## Gives the Pokémon under the cursor an item chosen in the bag
+## (`party_screen_held_items.gd`).
 func _give() -> void:
-	var pokemon := pokemon_at(index)
-	if pokemon.is_egg():
-		await dialogue.say(egg_text)
-		return
-	if bag == null or screens == null:
-		return
-	var opened := (
-		screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets})
-		as WgBagScreen
-	)
-	if opened == null:
-		return
-	if not opened.is_closed():
-		await opened.closed
-	var chosen_item := opened.result
-	if not chosen_item.is_empty():
-		await _hand(chosen_item)
-
-
-## The `give` mode's Give: the bag's item to the Pokémon under the cursor,
-## then closed; an egg holds nothing, and the screen stays.
-func _give_and_close() -> void:
-	if pokemon_at(index).is_egg():
-		await dialogue.say(egg_text)
-		return
-	await _hand(item)
-	chosen = index
-	close()
-
-
-## The `use` mode's Use: the item works on the Pokémon under the cursor,
-## on a move asked first if it works on one; used up, the screen closes,
-## unless the use `stays` and the bag has one more (a TM: another may learn
-## it). One it can't help says so, and the screen stays.
-func _use_on() -> void:
-	var pokemon := pokemon_at(index)
-	var found := items.item(item)
-	var how := items.pokemon_use_of(found)
-	if not _helps(pokemon):
-		await dialogue.say(no_effect_text)
-		return
-	var result: Variant = 0
-	if how.has("move_use"):
-		var slot := await _ask_move(found, pokemon, how)
-		if slot == null:
-			return
-		result = await (how["move_use"] as Callable).call(found, pokemon, slot)
-	else:
-		result = await (how["use"] as Callable).call(found, pokemon)
-	used += int(result)
-	_places[index].refresh()
-	if int(result) <= 0:
-		return
-	chosen = index
-	if how.get("stays", false) and _more_held(found):
-		_show_able()
-		return
-	close()
-
-
-## The `battle_item` mode's choice: refused, said and the screen stays;
-## else, a move asked if the item asks one, it closes with the Pokémon.
-func _use_in_battle() -> void:
-	var refused := str(refusal.call(index)) if refusal.is_valid() else ""
-	if not refused.is_empty():
-		await dialogue.say(refused, {"values": {"pokemon": pokemon_at(index).display_name()}})
-		return
-	if asks_move:
-		var slots: Array = battle_moves.call(index) if battle_moves.is_valid() else []
-		var can := func(at: int) -> bool:
-			return (slots[at] as WgMoveSlot).pp < (slots[at] as WgMoveSlot).max_pp
-		var picked := await _pick_move(which_move_text, can, slots)
-		if picked < 0:
-			return
-		chosen_move = picked
-	chosen = index
-	close()
-
-
-## True if the bag holds one more `found` than those used.
-func _more_held(found: WgItem) -> bool:
-	return not found.consumed or bag != null and bag.count(item) > used
-
-
-## True if the item of the `use` mode would help `pokemon` now.
-func _helps(pokemon: WgPokemon) -> bool:
-	return _can(pokemon) == true
-
-
-## What the item's `can` says of `pokemon`: true, false, or null for one
-## it may not help again (a TM's move known: "learned").
-func _can(pokemon: WgPokemon) -> Variant:
-	var found := items.item(item)
-	var can: Callable = items.pokemon_use_of(found).get("can", Callable())
-	if not can.is_valid():
-		return false
-	var said: Variant = can.call(found, pokemon)
-	return null if said == null else bool(said)
-
-
-## Asks which move of `pokemon` the item works on, on its summary; null if
-## cancelled.
-func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot:
-	var item_can: Callable = how.get("move_can", Callable())
-	var can := func(at: int) -> bool:
-		return not item_can.is_valid() or bool(item_can.call(found, pokemon, pokemon.moves[at]))
-	var picked := await _pick_move(str(how.get("move_text", "")), can)
-	return pokemon.moves[picked] if picked >= 0 else null
-
-
-## The move chosen on the summary of the Pokémon under the cursor, as the
-## reference asks it: `text` its question, `can`, `func(index) -> bool`,
-## the moves the item helps (one it can't, said, and the summary stays),
-## `slots` the moves shown (the Pokémon's, unless given: a battle's); -1 if
-## cancelled, or with no summary screen.
-func _pick_move(text: String, can: Callable, slots: Variant = null) -> int:
-	var args := {
-		"pokemon": pokemon_at(index),
-		"choose_move": text,
-		"move_can": can,
-		"refused": no_effect_text,
-		"battle": mode == &"battle_item"
-	}
-	if slots != null:
-		args["moves"] = slots
-	var opened := screens.open(&"summary", args)
-	if opened == null:
-		return -1
-	if not opened.is_closed():
-		await opened.closed
-	return int(opened.get("chosen_move"))
+	await _HeldItems.give(self)
 
 
 ## Asks `text` (its placeholders `values`) with `choices`, returning the
@@ -819,80 +562,6 @@ func _choose(text: String, choices: Array, values := {}, cancel := -1) -> int:
 	if cancel >= 0:
 		options["cancel"] = cancel
 	return await dialogue.ask(text, choices, options)
-
-
-## Each place's note in the `use` mode: whether the item helps it; an item
-## whose use has `notes` (able, unable, learned: a TM) says them, a third
-## kind `learned` for a Pokémon it may not help again.
-func _show_able() -> void:
-	if mode == &"battle_item":
-		for at in _places.size():
-			var able := refusal.is_valid() and str(refusal.call(at)).is_empty()
-			_places[at].show_note(
-				texts.label(able_text if able else unable_text), &"able" if able else &"unable"
-			)
-		return
-	if mode != &"use":
-		return
-	var notes: Array = items.pokemon_use_of(items.item(item)).get(
-		"notes", [able_text, unable_text, unable_text]
-	)
-	for at in _places.size():
-		var can: Variant = _can(pokemon_at(at))
-		var kind: StringName = &"learned" if can == null else &"able" if can else &"unable"
-		var note: String = notes[2] if can == null else notes[0] if can else notes[1]
-		_places[at].show_note(texts.label(note), kind)
-
-
-## Hands `given` to the Pokémon under the cursor, the one it held back in
-## the bag, and says so; nothing if it already holds it or the bag has none.
-func _hand(given: StringName) -> void:
-	var pokemon := pokemon_at(index)
-	var held := pokemon.held_item
-	if held == given or bag == null:
-		return
-	if not bag.remove(given, 1):
-		return
-	pokemon.held_item = given
-	if not held.is_empty():
-		bag.add(held, 1)
-		await dialogue.say(
-			swapped_text,
-			{
-				"values":
-				{
-					"pokemon": pokemon.display_name(),
-					"item": _item_name(held),
-					"item2": _item_name(given)
-				}
-			}
-		)
-	else:
-		await dialogue.say(
-			given_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(given)}}
-		)
-	_places[index].refresh()
-
-
-## Puts the Pokémon's item back in the bag.
-func _take() -> void:
-	var pokemon := pokemon_at(index)
-	var held := pokemon.held_item
-	if held.is_empty() or bag == null:
-		return
-	if not bag.add(held, 1):
-		_buzz()
-		return
-	pokemon.held_item = &""
-	_places[index].refresh()
-	await dialogue.say(
-		taken_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held)}}
-	)
-
-
-func _item_name(id: StringName) -> String:
-	var item := items.item(id) if items != null else null
-	return item.name if item != null else String(id)
 
 
 func _show_items(shown: bool) -> void:
