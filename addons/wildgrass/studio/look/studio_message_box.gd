@@ -324,8 +324,9 @@ func _open_choices() -> void:
 		elif given:
 			written.add_theme_color_override(&"font_color", color)
 		button.add_child(written)
-		_Look.add_shadow(written, look)
+		# Its price taken out first: its shadow then copies its words alone.
 		_write_price(button, written)
+		_Look.add_shadow(written, look)
 
 
 ## A choice ending in a price (`PRICE`): its words left, the price right in
