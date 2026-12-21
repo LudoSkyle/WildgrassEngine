@@ -339,7 +339,8 @@ func test_it_is_talked_to_like_any_character() -> void:
 
 ## Maps saved for warps: a field with a spawn on (5, 5) and a house door on
 ## (5, 4), a house with its mat on (2, 6).
-func _town() -> void:
+## A field with a house's door; `walls`: the house's walls, by cell.
+func _town(walls := {}) -> void:
 	var build := MapBuilder.new(_world.sandbox)
 	var field := build.map(&"field", Vector2i(20, 20))
 	MapBuilder.spawn(field, "Spawn", Vector2(80, 80))
@@ -349,6 +350,8 @@ func _town() -> void:
 	build.save("field", field)
 	var house := build.map(&"house", Vector2i(8, 8))
 	MapBuilder.door(house, "Mat", Vector2(32, 96), &"field", &"HouseDoor", WgDoor.Kind.EXIT, DOWN)
+	if not walls.is_empty():
+		T.layer(house, _world.tile_set, walls, -1)
 	build.save("house", house)
 
 
@@ -378,8 +381,58 @@ func test_it_sets_off_no_trigger_it_steps_on() -> void:
 	assert_array(triggered).is_empty()
 
 
-func test_a_warp_puts_the_line_on_the_new_map_hidden_on_the_travellers_cell() -> void:
+func test_a_warp_shows_the_first_follower_at_once_a_cell_behind_the_traveller_the_next_under_it(
+) -> void:
 	_town()
+	await _travel(&"field", &"Spawn")
+	var first := _follower()
+	var second := _follower()
+	var arrived := {}
+	_world.maps.traveller_arrived.connect(
+		func(_direction: Vector2i, _point: Node2D) -> void:
+			arrived["cell"] = first.cell
+			arrived["shown"] = first.visible
+	)
+	_step(RIGHT)
+	_step(LEFT)
+	_step(UP)
+	await get_tree().process_frame
+	assert_that(_world.maps.current_id).is_equal(&"house")
+	var behind := _player.cell - _player.facing
+	# Placed as the traveller arrived, before the screen shows again.
+	assert_dict(arrived).is_equal({"cell": behind, "shown": true})
+	assert_object(first.get_parent()).is_same(_world.maps.current.entities_node())
+	assert_that(first.cell).is_equal(behind)
+	assert_bool(first.visible).is_true()
+	assert_that(first.facing).is_equal(_player.facing)
+	assert_bool(first.is_moving).is_false()
+	assert_that(second.cell).is_equal(behind)
+	assert_bool(second.visible).is_false()
+	# The next step, the first steps onto the traveller's cell; the next
+	# shows, then follows it.
+	var was := _player.cell
+	_step(_player.facing)
+	assert_that(first.cell).is_equal(was)
+	assert_bool(second.visible).is_true()
+	assert_that(second.cell).is_equal(behind)
+	_step(_player.facing)
+	assert_that(second.cell).is_equal(was)
+	# Hidden on the traveller's cell before a warp, the first shows behind it.
+	_world.followers.put_back()
+	await _world.maps.go_to(&"house", &"Mat")
+	assert_bool(first.visible).is_true()
+	assert_that(first.cell).is_not_equal(_player.cell)
+
+
+func test_a_warp_with_no_way_behind_the_traveller_leaves_the_line_hidden_on_its_cell() -> void:
+	_town(
+		{
+			Vector2i(1, 6): T.WALL,
+			Vector2i(3, 6): T.WALL,
+			Vector2i(2, 5): T.WALL,
+			Vector2i(2, 7): T.WALL,
+		}
+	)
 	await _travel(&"field", &"Spawn")
 	var follower := _follower()
 	_step(RIGHT)
@@ -387,13 +440,79 @@ func test_a_warp_puts_the_line_on_the_new_map_hidden_on_the_travellers_cell() ->
 	_step(UP)
 	await get_tree().process_frame
 	assert_that(_world.maps.current_id).is_equal(&"house")
-	assert_object(follower.get_parent()).is_same(_world.maps.current.entities_node())
 	assert_that(follower.cell).is_equal(_player.cell)
 	assert_bool(follower.visible).is_false()
-	assert_bool(follower.is_moving).is_false()
 
 
-func test_the_line_survives_a_reload_and_the_title() -> void:
+## A map, outside or not, its spawn on (5, 5) and its gate on `gate` to
+## an outside meadow's arrival on (4, 4), the player facing down there.
+func _gate(outside: bool, gate := Vector2i(8, 5)) -> void:
+	var build := MapBuilder.new(_world.sandbox)
+	var field := build.map(&"", Vector2i(20, 20))
+	field.outside = outside
+	MapBuilder.spawn(field, "Spawn", Vector2(80, 80))
+	MapBuilder.door(field, "Gate", Vector2(gate * 16), &"meadow", &"Arrival")
+	build.save("field", field)
+	var meadow := build.map(&"", Vector2i(10, 10))
+	meadow.outside = true
+	MapBuilder.spawn(meadow, "Arrival", Vector2(64, 64), DOWN)
+	build.save("meadow", meadow)
+
+
+func test_between_two_maps_outside_the_line_keeps_its_places() -> void:
+	_gate(true, Vector2i(6, 6))
+	await _travel(&"field", &"Spawn")
+	var first := _follower()
+	var second := _follower()
+	_step(RIGHT)
+	_step(DOWN)
+	await get_tree().process_frame
+	assert_that(_world.maps.current_id).is_equal(&"meadow")
+	# Above the traveller and above left, as before the warp.
+	assert_that(_player.cell).is_equal(Vector2i(4, 4))
+	assert_array([first.cell, second.cell]).is_equal([Vector2i(4, 3), Vector2i(3, 3)])
+	assert_array([first.visible, second.visible]).is_equal([true, true])
+	# Each steps on after the one it follows.
+	_player.step(DOWN)
+	assert_array([first.destination, second.destination]).is_equal([Vector2i(4, 4), Vector2i(4, 3)])
+	assert_array([first.is_moving, second.is_moving]).is_equal([true, true])
+
+
+func test_from_a_map_inside_to_one_outside_the_line_goes_behind_the_traveller() -> void:
+	_gate(false)
+	await _travel(&"field", &"Spawn")
+	var follower := _follower()
+	_step(RIGHT)
+	_step(RIGHT)
+	_step(RIGHT)
+	await get_tree().process_frame
+	assert_that(_world.maps.current_id).is_equal(&"meadow")
+	assert_that(follower.cell).is_equal(Vector2i(4, 3))
+	assert_that(follower.facing).is_equal(DOWN)
+
+
+func test_the_followers_placed_hook_may_keep_the_line_waiting_on_the_travellers_cell() -> void:
+	_town()
+	await _travel(&"field", &"Spawn")
+	var follower := _follower()
+	var asked: Array[StringName] = []
+	_world.hooks.add(
+		&"followers_placed",
+		&"test",
+		func(how: StringName, _map: WgMap) -> StringName:
+			asked.append(how)
+			return &"waiting"
+	)
+	_step(RIGHT)
+	_step(LEFT)
+	_step(UP)
+	await get_tree().process_frame
+	assert_array(asked).is_equal([&"behind"])
+	assert_that(follower.cell).is_equal(_player.cell)
+	assert_bool(follower.visible).is_false()
+
+
+func test_the_line_survives_a_reload_keeping_its_places_and_the_title() -> void:
 	_town()
 	await _travel(&"field", &"Spawn")
 	var follower := _follower()
@@ -402,8 +521,10 @@ func test_the_line_survives_a_reload_and_the_title() -> void:
 	await _world.maps.reload(&"none")
 	assert_bool(is_instance_valid(follower)).is_true()
 	assert_object(follower.get_parent()).is_same(_world.maps.current.entities_node())
+	assert_that(follower.cell).is_equal(Vector2i(6, 5))
+	assert_bool(follower.visible).is_true()
+	_step(DOWN)
 	assert_that(follower.cell).is_equal(Vector2i(7, 5))
-	assert_bool(follower.visible).is_false()
 	_world.maps.clear()
 	assert_bool(is_instance_valid(follower)).is_true()
 	assert_object(follower.get_parent()).is_null()

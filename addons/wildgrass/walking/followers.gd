@@ -89,6 +89,14 @@ var _people: Array[WgFollower] = []
 var _party: WeakRef
 ## The Pokémon following, in line.
 var _pokemon: Array[WgFollower] = []
+## As the screen was covered for a warp or a reload: whether the map was
+## outside, and each follower's place, [offset from the traveller's cell,
+## facing].
+var _was_outside := false
+var _places: Dictionary[WgFollower, Array] = {}
+## True from a warp's arrival, where the line was placed, to its
+## `map_changed`.
+var _arrived := false
 
 
 func _init(
@@ -106,6 +114,8 @@ func _init(
 	pokemon_scene = str(ProjectSettings.get_setting(POKEMON_SCENE_SETTING, ""))
 	hooks.add(&"map_leaving", &"wildgrass_followers", _on_map_leaving)
 	maps.map_changed.connect(_on_map_changed)
+	maps.covered.connect(_on_covered)
+	maps.traveller_arrived.connect(_on_traveller_arrived)
 	maps.cleared.connect(_take_out)
 	walkers.led_changed.connect(_relink.unbind(1))
 
@@ -489,11 +499,15 @@ func _take_out() -> void:
 			follower.get_parent().remove_child(follower)
 
 
-## A crossing carries the line on in step; a warp or a reload puts it back on
-## the traveller's cell.
+## A crossing carries the line on in step; a warp placed it as the
+## traveller arrived; a reload keeps its places.
 func _on_map_changed(_map: WgMap) -> void:
 	if not maps.is_crossing:
-		_put_back()
+		if _arrived:
+			_arrived = false
+		elif not _keep_places():
+			_put_back()
+		_places.clear()
 		return
 	_relink()
 	if not is_shown():
@@ -508,6 +522,92 @@ func _on_map_changed(_map: WgMap) -> void:
 		_beside(follower, traveller)
 		if not placed:
 			follower.wait_at(at, traveller.level, traveller.facing)
+
+
+## The screen covered for a warp or a reload: the map left and the line's
+## places, kept for its arrival.
+func _on_covered() -> void:
+	_was_outside = maps.current != null and maps.current.outside
+	_places.clear()
+	var traveller := maps.traveller as WgWalker if is_instance_valid(maps.traveller) else null
+	if traveller == null or not traveller.is_inside_tree():
+		return
+	for follower: WgFollower in line:
+		if follower.is_inside_tree():
+			# Where each step under way ends, as the reference's cells.
+			_places[follower] = [follower.destination - traveller.destination, follower.facing]
+
+
+## A warp's arrival, before the screen shows again: the line is placed as
+## the filter hook `followers_placed(how, map)` says, by default as the
+## reference's: between two maps outside, each where it was beside the
+## traveller (`kept`); else one cell behind it, the first shown at once
+## (`behind`). `waiting`: hidden on the traveller's cell until its first step.
+func _on_traveller_arrived(direction: Vector2i, _point: Node2D) -> void:
+	var how := &"kept" if _was_outside and maps.current.outside else &"behind"
+	how = StringName(hooks.filter(&"followers_placed", how, [maps.current]))
+	_arrived = true
+	var placed := false
+	if how == &"kept":
+		placed = _keep_places()
+	elif how == &"behind":
+		placed = _place_behind(direction)
+	if not placed:
+		_put_back()
+	_places.clear()
+
+
+## The line one cell behind the traveller, which arrived facing `direction`:
+## the first shown there facing that way, the others hidden under it, each
+## showing as the one before it steps off, as the reference stacks them.
+## False, placing none, where no step leads from there to the traveller.
+func _place_behind(direction: Vector2i) -> bool:
+	_relink()
+	var everyone := line
+	if not is_shown() or everyone.is_empty():
+		return false
+	var traveller := maps.traveller as WgWalker
+	if everyone[0].leader != traveller:
+		return false
+	var at := walkers.tiles.cell_of(traveller.global_position)
+	var behind := at - direction
+	if not walkers.tiles.can_step(at, -direction, traveller.level, everyone[0]):
+		return false
+	everyone.reverse()
+	for follower: WgFollower in everyone:
+		_beside(follower, traveller)
+	everyone.reverse()
+	everyone[0].stand_at(behind, at, traveller.level, direction)
+	for follower: WgFollower in everyone.slice(1):
+		follower.wait_at(behind, traveller.level, direction)
+	return true
+
+
+## Each follower back where `_places` says beside the traveller, facing
+## as it did, shown, seen as having just stepped from there onto the cell
+## of the one it follows; one that was on that cell waits there, hidden.
+## False, placing none, with no places kept.
+func _keep_places() -> bool:
+	_relink()
+	var everyone := line
+	if not is_shown() or everyone.is_empty() or _places.is_empty():
+		return false
+	var traveller := maps.traveller as WgWalker
+	var at := walkers.tiles.cell_of(traveller.global_position)
+	var ahead := at
+	everyone.reverse()
+	for follower: WgFollower in everyone:
+		_beside(follower, traveller)
+	everyone.reverse()
+	for follower: WgFollower in everyone:
+		var place: Array = _places.get(follower, [Vector2i.ZERO, traveller.facing])
+		var cell: Vector2i = at + place[0]
+		if cell == ahead:
+			follower.wait_at(ahead, traveller.level, place[1])
+		else:
+			follower.stand_at(cell, ahead, traveller.level, place[1])
+		ahead = follower.cell
+	return true
 
 
 ## A follower left the tree: if it was freed, the line closes up once it is

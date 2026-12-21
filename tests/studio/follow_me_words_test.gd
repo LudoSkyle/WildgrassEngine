@@ -92,6 +92,28 @@ func test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count() -
 	_binding = StudioFollowers.new(_world.services)
 
 
+func test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_keeps_it_waiting(
+) -> void:
+	var placed := func() -> StringName:
+		return StringName(_world.hooks.filter(&"followers_placed", &"behind", [null]))
+	assert_that(placed.call()).is_equal(&"behind")
+	_world.story.set_flag(&"switch_22")
+	_world.story.set_flag(&"switch_18")
+	assert_that(placed.call()).is_equal(&"kept")
+	assert_array([_world.story.has(&"switch_22"), _world.story.has(&"switch_18")]).is_equal(
+		[false, true]
+	)
+	assert_that(placed.call()).is_equal(&"waiting")
+	assert_bool(_world.story.has(&"switch_18")).is_false()
+	assert_that(placed.call()).is_equal(&"behind")
+	# Released, the switches say nothing.
+	_binding.release()
+	_world.story.set_flag(&"switch_22")
+	assert_that(placed.call()).is_equal(&"behind")
+	assert_bool(_world.story.has(&"switch_22")).is_true()
+	_binding = StudioFollowers.new(_world.services)
+
+
 func test_in_let_s_go_mode_the_party_screen_offers_follow_or_unfollow_before_give() -> void:
 	var ids := func(pokemon: WgPokemon) -> Array:
 		return _world.party.choices(pokemon).map(

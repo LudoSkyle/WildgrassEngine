@@ -128,7 +128,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **Headbutt**: the action key with no event answering, the player facing a cell of system tag HeadButt (a tree to shake), runs common event 20, after the dive and before the surf, as the reference. Without common event 20, nothing.
 
-**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give.
+**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give. A new game starts with the line off, as switch 19 is. After a warp, switch 22 has the line keep its places once, else switch 18 keeps it waiting on the player's cell once; each turns off.
 
 **The Move Reminder in the party screen**: with switch 47 on, the party screen offers Studio's text 9009:0 on a Pokémon with a move to be reminded of (no egg), before Follow and Give; it opens the move reminder on it. A new game starts with the line off, as switch 19 is.
 

@@ -5,8 +5,10 @@
 ## new game and on a load. The party follows (`follow_party`). Variable 21
 ## above 0 has the commands naming the player (-1) move the line's follower
 ## `n - 1` instead. In Let's Go mode the party screen offers Follow or
-## Unfollow on a Pokémon not an egg, before Give. The Studio layer's;
-## nothing of the engine depends on it.
+## Unfollow on a Pokémon not an egg, before Give. After a warp, switch 22
+## has the line keep its places once, else switch 18 keeps it waiting on the
+## player's cell once. The Studio layer's; nothing of the engine depends on
+## it.
 extends RefCounted
 
 const ENABLED := &"switch_19"
@@ -15,6 +17,11 @@ const PEOPLE := &"variable_18"
 const POKEMON := &"variable_19"
 const FRIENDS := &"variable_20"
 const SELECTED := &"variable_21"
+## Switch 22 (`Env_FM_REP`): at the next warp, the line keeps its places.
+const KEEP_PLACES := &"switch_22"
+## Switch 18 (`FM_NoReset`): at the next warp, the line is not put behind
+## the player.
+const NO_RESET := &"switch_18"
 ## The party screen's choices: Studio's texts 23:164 and 23:165.
 const FOLLOW := &"studio_follow"
 const UNFOLLOW := &"studio_unfollow"
@@ -57,6 +64,7 @@ func _init(services: WgServices) -> void:
 	)
 	story.changed.connect(_on_story_changed)
 	services.hooks.add(&"command_player", HOOK, _command_player)
+	services.hooks.add(&"followers_placed", HOOK, _placed)
 	services.party.add_choice(FOLLOW, FOLLOW_TEXT, _follow, LETS_GO, &"give", _can_follow)
 	services.party.add_choice(UNFOLLOW, UNFOLLOW_TEXT, _unfollow, LETS_GO, &"give", _is_followed)
 	if services.save != null:
@@ -76,6 +84,7 @@ func release() -> void:
 	var hooks: WgHooksService = _hooks.get_ref()
 	if hooks != null:
 		hooks.remove(&"command_player", HOOK)
+		hooks.remove(&"followers_placed", HOOK)
 		hooks.remove(&"interact", &"wildgrass_studio")
 	var save: WgSaveService = _save.get_ref() if _save != null else null
 	if save != null:
@@ -134,6 +143,24 @@ func _command_player(player: WgWalker, _event: WgEvent) -> WgWalker:
 		return player
 	var found := followers.at(int(story.value(SELECTED)) - 1)
 	return found if found != null else player
+
+
+## The `followers_placed` filter, as the reference's warp ends: switch 22
+## on, the line keeps its places, and it turns off; else switch 18 on, the
+## line is not put behind the player, waiting on its cell (the reference's
+## stays on the cells it had on the map left, which the engine has no
+## place for), and it turns off.
+func _placed(how: StringName, _map: WgMap) -> StringName:
+	var story: WgStoryService = _story.get_ref()
+	if story == null:
+		return how
+	if story.has(KEEP_PLACES):
+		story.clear_flag(KEEP_PLACES)
+		return &"kept"
+	if story.has(NO_RESET):
+		story.clear_flag(NO_RESET)
+		return &"waiting"
+	return how
 
 
 func _can_follow(pokemon: WgPokemon) -> bool:
