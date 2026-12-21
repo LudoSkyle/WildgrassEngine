@@ -1,4 +1,4 @@
-This page covers what comes before the first map: splash images, the language asked at first launch, the title screen and its choices, a new game, a game continued, and going back to the title.
+This page covers what comes before the first map: splash images, the language asked at first launch, an introduction map, the title screen and its choices, a new game, a game continued, and going back to the title.
 
 > **Example:** the game shows its team's logo, asks English or French the first time it is launched, then its title over a sky picture with the music `title`. *Play* starts a new game in the player's bedroom; a *Credits* choice rolls the credits.
 
@@ -8,7 +8,8 @@ This page covers what comes before the first map: splash images, the language as
 
 1. each image of the `title` config's `splashes`, on the `splash` screen (it fades in, stays, fades out; confirm skips it);
 2. the `language_choice` screen, **at first launch only**: when `choose_language` is on, two languages or more can be chosen, the player never kept one, and no game is saved. The language picked is kept as the `language` option;
-3. the `title` screen: the black lifts, the logo arrives, a prompt blinks until a key, then the choices.
+3. the `intro_map`, if the config names one: a map played behind a fade, until one of its events goes back to the title (see [An introduction map](#an-introduction-map));
+4. the `title` screen: the black lifts, the logo arrives, a prompt blinks until a key, then the choices. With `restart_seconds`, once the title has shown that long above every other screen (its music played through), it starts over from step 1.
 
 The engine's choices, in order:
 
@@ -106,8 +107,24 @@ A **new game** fades to black over `fade_seconds`, resets every part of the game
 | `background` | `""` | the engine's title's background picture |
 | `logo` | `""` | its logo picture |
 | `music` | `""` | the music it plays, crossfaded into the first map's |
+| `restart_seconds` | `0.0` | after this long above every other screen, the title starts over from its first splash; 0: never |
+| `intro_map` | `""` | a map played after the splashes and the language, before the title; empty: none |
 
 A new game with no `start_map`, a start map that does not exist, or no traveller is refused and logged on the `title` channel; the title stays.
+
+## An introduction map
+
+A map can play before the title, as an animated introduction: its events show pictures, move characters, play sounds, as in a game. Name it in the config:
+
+```json
+{
+	"intro_map": "intro",
+	"music": "title",
+	"restart_seconds": 100.2
+}
+```
+
+The black covers, every part of the game is reset (no slot is played), the traveller arrives on the map's cell (0, 0) facing down, and the black lifts. Give the map an event that starts on its own (*Autorun*) and ends with **Return to the title** (`WgEventReturnToTitle`, or `Wildgrass.title.back()` in a script): the map is dropped and the title shows. A second event running in parallel can do the same when a key is pressed, to let the player skip it. It plays at each `start()`, and again when `restart_seconds` starts the title over. A map that does not exist, or no traveller, is logged on the `title` channel (`the introduction map 'intro' cannot be played`) and the title follows. A game begun by a script meanwhile (`new_game()`) ends the start there: the splash or the introduction is left, and the title does not show.
 
 ## The credits config
 
@@ -153,7 +170,9 @@ From a script, open it as any screen: `await Wildgrass.screens.open(&"credits").
 
 | Call | Does |
 |---|---|
-| `start()` | splashes, the language at first launch, the title; a second call while it runs does nothing |
+| `start()` | splashes, the language at first launch, the introduction map, the title; a second call while it runs does nothing |
+| `restart()` | the title closes, its music stops, then `start()`; nothing while it starts |
+| `play_intro()` | plays the config's `intro_map` until it goes back to the title; false with none or if it cannot be played |
 | `show_title()` | the title screen alone; the one open if it is |
 | `back()` | from a game back to the title; true if done |
 | `new_game(slot = 1)`, `continue_game(slot)` | start or continue a game, as the title does; false, the title staying, if refused |
@@ -175,4 +194,4 @@ Play (*F5*): the title shows, then *Play* starts a game on the start map. With n
 - [Install the engine](Install-the-engine): the first scene that starts the title.
 - [Set up the introduction](Set-up-the-introduction): what a new game does next.
 - [Save the game](Save-the-game): the choice of a game.
-- [Studio: import a project](Studio-Import-a-project): a Studio project's splashes, language choice, name and start map come from its files.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's splashes, language choice, name, music, introduction map and start map, and its credits, come from its files.

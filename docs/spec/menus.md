@@ -622,6 +622,73 @@ and down; the right button is cancel, which does nothing.
 
 Tests: `tests/title/splash_and_language_test.gd::test_the_pointer_puts_the_cursor_on_a_language_and_a_click_picks_it`
 
+### MNU-100 The introduction map plays after the splashes and the language, until one of its events goes back to the title
+
+The `title` config's `intro_map`, none by default. Black covers, every
+part of the game is reset (no slot), the traveller arrives on its cell
+(0, 0) facing down, and black lifts; the map's events play as in a game.
+One of them going back to the title (`Wildgrass.title.back()`, an event's
+"return to the title") ends it: the map is dropped, the game reset, and the
+title shows. It plays at each `start()`, a restart's included. A map that
+is not there, or no traveller, is logged and the title follows at once.
+
+- **Given** a splash and an introduction map, **when** the title starts,
+  **then** the splash, then the map behind the fade, the player on (0, 0),
+  no slot, no screen open; **when** one of its events goes back to the
+  title, **then** the map is gone and the title shows, once.
+- **Given** an introduction map that is not there, cannot be reached, or
+  no traveller, **when** the title starts, **then** each is logged and the
+  title shows.
+
+Why: a game made with Studio has its introduction as a map (Studio's
+`introMovieMapId`): its pictures, sounds and moves are events' commands
+the engine plays already, so the title needs only to play the map and to
+know when it ends, as the reference does.
+
+Tests: `tests/title/title_test.gd::test_the_intro_map_plays_after_the_splashes_until_one_of_its_events_goes_back_to_the_title`,
+`tests/title/title_test.gd::test_an_intro_map_that_cannot_be_played_is_logged_and_the_title_follows`
+
+### MNU-101 After `restart_seconds` above every other screen, the title starts over from its first splash
+
+The `title` config's `restart_seconds`, 0 (never) by default: the time
+counts while the title shows above every other screen and no choice runs,
+so its music has played that long. Then the title closes, its music stops
+and `start()` runs again: the splashes, the language, the introduction
+map, the title. `Wildgrass.title.restart()` does the same at once; it does
+nothing while the title starts.
+
+- **Given** `restart_seconds` 2, **when** the title shows 1.5 s, 1 s under
+  another screen, then 0.4 s, **then** it stays; **when** 0.2 s more go,
+  **then** it closes, its music stops, and a new title opens with its
+  music.
+- **Given** no `restart_seconds`, **when** an hour goes, **then** the title
+  stays.
+
+Tests: `tests/title/title_screen_test.gd::test_once_its_music_has_played_restart_seconds_above_every_screen_the_title_starts_over`,
+`tests/title/title_screen_test.gd::test_without_restart_seconds_the_title_stays`,
+`tests/title/title_test.gd::test_restart_closes_the_title_stops_its_music_and_starts_again_from_the_splashes`,
+`tests/title/title_test.gd::test_the_config_has_its_defaults_and_refuses_negative_times`
+
+### MNU-102 A game begun while the title starts ends that start, the title never shown
+
+A script may begin a game (`new_game()`, `continue_game()`) while
+`start()` runs: the splash or the language choice open closes, no other
+splash follows, the introduction map is left or never played, and the
+title does not show. `back()` later shows it, once.
+
+- **Given** two splashes and an introduction map, **when** a new game
+  begins over the first splash, **then** the game is on its start map, no
+  screen is open, and the title was not shown.
+- **Given** an introduction map playing, **when** a new game begins,
+  **then** the game is on its start map and no title shows; **when** it
+  goes back to the title, **then** the title shows once.
+- **Given** the language asked, **when** a new game begins, **then** no
+  introduction plays.
+
+Tests: `tests/title/title_test.gd::test_a_game_begun_while_the_title_starts_ends_that_start_the_title_never_shown`,
+`tests/title/title_test.gd::test_a_game_begun_during_the_introduction_leaves_it_the_title_never_shown`,
+`tests/title/title_test.gd::test_a_game_begun_while_the_language_is_asked_plays_no_introduction`
+
 ## The title screen
 
 ### MNU-036 Black lifts, the arrival plays, then the prompt; a key cuts the arrival short, opening nothing

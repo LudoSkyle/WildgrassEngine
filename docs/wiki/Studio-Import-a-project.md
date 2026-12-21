@@ -92,6 +92,7 @@ Rules:
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
 | `config/audio.json` | the sound design: each sound copied into its kind's folder; roles not in it, the reference's own files: `tm` `audio/me/rosa_tmobtained.ogg`, the ball's `ball_bounce`, `ball_deflect` `audio/se/pokerebond`, `ball_shake` `audio/se/pokemove`, `ball_caught`, `ball_break` `audio/se/pokeopenbreak`, the dowsing machine's `dowsing` `audio/se/nintendo`, poison's `poison` `audio/se/psn`, the mining game's `mining` `audio/bgm/mining_game` and its effects `audio/se/mining_game/*` |
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
+| `config/title.json`, `config/credits.json` | the title (`scene_title_config`): its extra splashes, language choice, controls' delay, music and `bgmDuration` as `restart_seconds` (in seconds at the music's own rate), `introMovieMapId` as `intro_map`, the game's title as its name, `background.png` and `title.png` as background and logo, no prompt; the credits (`credits_config`). Their pictures copied from `graphics/titles/` into the game's, their musics from `audio/bgm/` into `audio/music/`. Studio's own first splash and its Play and Credits buttons are the reference's, not the project's: the title stays the engine's (see [Set up the title screen](Set-up-the-title-screen)) |
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
 | `config/battle_animations.json` `moves`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
@@ -216,6 +217,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
+| `credits.json`, from `import_data.gd` | written over |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
 | `battle_animations.json` | only the rows each table lacks are added: a row you changed is kept |
 | `project.godot` *Input Map* | only the keys an action lacks |
