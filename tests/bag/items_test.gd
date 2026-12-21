@@ -93,6 +93,19 @@ func test_an_item_is_registered_else_a_resource_of_the_items_folder_else_a_sourc
 	)
 
 
+func test_the_folder_s_items_are_listed_numbers_counted() -> void:
+	var folder := _world.sandbox.root + "items/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	_world.sandbox.set_setting("wildgrass/paths/items", folder)
+	for id: String in ["tm100", "TM200", "tm10", "tm99"]:
+		var item := WgItem.new()
+		item.id = StringName(id)
+		ResourceSaver.save(item, folder + id + ".tres")
+	assert_array(_world.items.ids()).is_equal(
+		[&"potion", &"tm56", &"tm10", &"tm99", &"tm100", &"TM200"]
+	)
+
+
 func test_every_item_id_known_registered_the_folder_s_and_a_listing_source_s() -> void:
 	var folder := _world.sandbox.root + "items/"
 	DirAccess.make_dir_recursive_absolute(folder)

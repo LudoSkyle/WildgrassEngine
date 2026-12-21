@@ -84,15 +84,28 @@ func test_an_item_of_a_pocket_the_config_lacks_is_held_and_shown_in_none() -> vo
 	assert_array(_world.bag.find(PackedStringArray(["l"]))).not_contains([&"letter"])
 
 
-func test_ties_keep_the_order_received_in_a_long_pocket() -> void:
-	var received: Array[StringName] = []
+func test_ties_go_by_id_numbers_counted_in_a_long_pocket() -> void:
+	var in_order: Array[StringName] = []
 	for index in 20:
 		var id := StringName("berry_%d" % ((index * 7) % 20))
 		_item(id, &"berries", 0)
 		_world.bag.add(id)
-		received.append(id)
+		in_order.append(StringName("berry_%d" % index))
+	assert_array(_world.bag.items(&"berries")).is_not_equal(in_order)
 	_world.bag.sort(&"berries")
-	assert_array(_world.bag.items(&"berries")).is_equal(received)
+	assert_array(_world.bag.items(&"berries")).is_equal(in_order)
+
+
+func test_tms_at_one_position_sort_by_number_tm99_before_tm100() -> void:
+	for id: StringName in [&"tm100", &"tm10", &"hm01", &"tm99", &"tm2"]:
+		_item(id, &"tms", 0)
+		_world.bag.add(id)
+	_item(&"tm1", &"tms", -1)
+	_world.bag.add(&"tm1")
+	_world.bag.sort(&"tms")
+	assert_array(_world.bag.items(&"tms")).is_equal(
+		[&"tm1", &"hm01", &"tm2", &"tm10", &"tm99", &"tm100"]
+	)
 
 
 func test_money_stays_between_zero_and_its_maximum() -> void:

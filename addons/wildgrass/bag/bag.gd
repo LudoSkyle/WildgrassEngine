@@ -200,10 +200,11 @@ func items(pocket: StringName) -> Array[StringName]:
 
 
 ## Sorts a pocket, kept in the bag's order and saved: `number`, by the
-## items' positions (the data's order); `name`, by their names as shown
+## items' positions (the data's order), then by their ids, the numbers in
+## them counted ("tm99" before "tm100"); `name`, by their names as shown
 ## (`texts`), accents and case aside, the numbers in them counted ("TM2"
-## before "TM10"), then by position; `favourites`, the items registered
-## first, in the order of `registered()`. Ties keep the order they had. In a
+## before "TM10"), then as by number; `favourites`, the items registered
+## first, in the order of `registered()`, the others keeping theirs. In a
 ## `registered` pocket, `number` and `name` sort the favourites; the keys'
 ## items stay first.
 func sort(pocket: StringName, by: StringName = &"number") -> void:
@@ -463,7 +464,7 @@ func reset() -> void:
 	_favourites.clear()
 
 
-## `ids` sorted `by` number or name; ties keep their order.
+## `ids` sorted `by` number, name or favourites (`sort()`).
 func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	var ordered: Array[StringName] = ids.duplicate()
 	# Ranks looked up in dictionaries: searched in the lists, sorting four
@@ -472,6 +473,9 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	for index in ids.size():
 		before[ids[index]] = index
 	var names: Dictionary[StringName, String] = {}
+	var id_texts: Dictionary[StringName, String] = {}
+	for id in ids:
+		id_texts[id] = String(id)
 	var firsts: Dictionary[StringName, int] = {}
 	for id in registered():
 		firsts[id] = firsts.size()
@@ -490,7 +494,12 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 				return names[a].naturalnocasecmp_to(names[b]) < 0
 			var left := _items.item(a).position
 			var right := _items.item(b).position
-			return left < right or (left == right and before[a] < before[b])
+			if left != right:
+				return left < right
+			# Positions left alike (Studio leaves a pocket's at 0): the ids,
+			# numbers counted, so tm99 comes before tm100.
+			var by_id := id_texts[a].naturalnocasecmp_to(id_texts[b])
+			return by_id < 0 or (by_id == 0 and before[a] < before[b])
 	)
 	return ordered
 

@@ -68,7 +68,8 @@ Tests: `tests/bag/bag_test.gd::test_items_are_added_and_removed_all_or_nothing`,
 
 ### BAG-006 A pocket lists its items in the order received; sorted by number, by their positions
 
-Ties keep the order they had; the order changes as items come and go. An
+Items at one position go by id (BAG-065); the order changes as items come
+and go. An
 item of a pocket the config lacks is held, counted, and shown in no pocket
 nor found by a search, as the reference's Letters.
 
@@ -79,8 +80,37 @@ nor found by a search, as the reference's Letters.
 
 Tests: `tests/bag/bag_test.gd::test_a_pocket_lists_its_items_in_the_order_received_or_by_position`,
 `tests/bag/bag_test.gd::test_an_item_of_a_pocket_the_config_lacks_is_held_and_shown_in_none`,
-`tests/bag/bag_test.gd::test_ties_keep_the_order_received_in_a_long_pocket`,
 `tests/bag/bag_test.gd::test_a_pocket_s_items_follow_what_is_added_tossed_and_sorted`
+
+### BAG-065 Sorted by number, items at one position go by id, the numbers in it counted
+
+- **Given** TM100, TM10, HM01, TM99 and TM2 at position 0 and TM1 at -1,
+  **when** the pocket is sorted by number, **then** TM1, HM01, TM2, TM10,
+  TM99, TM100.
+- **Given** twenty berries at one position received out of order, **when**
+  sorted by number, **then** berry 0 to berry 19.
+
+Tests: `tests/bag/bag_test.gd::test_tms_at_one_position_sort_by_number_tm99_before_tm100`,
+`tests/bag/bag_test.gd::test_ties_go_by_id_numbers_counted_in_a_long_pocket`
+
+Why: Studio leaves the positions of a whole pocket at 0 (every TM of its
+sample project); the reference then keeps the order received, so its sort
+by number does nothing there. The id is the one order every project has,
+and a player reads "tm100" after "tm99".
+
+### BAG-066 The items folder's and a Studio project's items are listed by file, the numbers counted
+
+- **Given** `tm100`, `TM200`, `tm10` and `tm99` in the items folder,
+  **when** the ids are read, **then** the registered first, then tm10,
+  tm99, tm100, TM200, case aside.
+- **Given** Studio's `tm100.json` and `tm99.json`, **when** the ids are
+  read, **then** tm99 comes before tm100.
+
+Tests: `tests/bag/items_test.gd::test_the_folder_s_items_are_listed_numbers_counted`,
+`tests/studio/items_test.gd::test_the_project_s_items_are_listed_numbers_counted`
+
+Why: Fill the bag gives the items in this order (DBG-017); read as plain text,
+TM100 came right after TM10.
 
 ### BAG-007 Money stays between 0 and `max_money`
 
@@ -544,8 +574,8 @@ See SHP-017.
 
 ### BAG-035 Sorted by name, the names are read as shown, accents and case aside, numbers counted
 
-Ties keep their order; the order is saved. Without texts, the labels as
-written. Another way is logged and sorts nothing.
+Names alike go as by number (BAG-065); the order is saved. Without texts,
+the labels as written. Another way is logged and sorts nothing.
 
 - **Given** Zinc, Élixir, TM10, TM2, **when** sorted by name, **then**
   Élixir, TM2, TM10, Zinc.

@@ -46,7 +46,7 @@ The folder is the project setting *wildgrass/paths/items*.
 | `description` | `""` | shown under the list in the bag |
 | `plural` | `""` | the name past one (`name_for(count)` picks); empty: `name` |
 | `pocket` | `&""` | the id of its pocket; one the bag config lacks holds it in no pocket shown |
-| `position` | `0` | its place when a pocket is sorted by number |
+| `position` | `0` | its place when a pocket is sorted by number; items at one position go by id, numbers counted (`tm99` before `tm100`) |
 | `price` | `0` | what it costs; the engine reads nothing from it yet |
 | `icon` | none | a `Texture2D` |
 | `icon_path` | `""` | its icon's file, loaded the first time it shows; then `icon` is not saved in the resource |

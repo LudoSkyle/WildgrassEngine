@@ -306,8 +306,11 @@ func ids() -> Array[StringName]:
 	var path := _paths.resolve(&"data", FOLDER)
 	if not DirAccess.dir_exists_absolute(path):
 		return found
-	var files := DirAccess.get_files_at(path)
-	files.sort()
+	# Numbers counted: tm99 before tm100, as a player reads them.
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at(path))
+	var natural := func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0
+	files.sort_custom(natural)
 	for file in files:
 		if file.ends_with(".json"):
 			found.append(StringName(file.get_basename()))

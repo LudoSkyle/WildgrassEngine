@@ -53,8 +53,11 @@ func ids() -> Array[StringName]:
 	known.assign(_items.keys())
 	var folder := _paths.root(&"items")
 	if not folder.is_empty() and DirAccess.dir_exists_absolute(folder):
-		var files := DirAccess.get_files_at(folder)
-		files.sort()
+		# Numbers counted: tm2, tm10, tm100, as a player reads them.
+		var files: Array[String] = []
+		files.assign(DirAccess.get_files_at(folder))
+		var natural := func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0
+		files.sort_custom(natural)
 		for file in files:
 			var name := file.trim_suffix(".remap")
 			if name.ends_with(".tres") and StringName(name.get_basename()) not in known:
