@@ -33,6 +33,9 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Menu := preload("res://addons/wildgrass/menu/menu.gd")
+const _WalkerFollowing := preload("res://addons/wildgrass/walking/walker_following.gd")
+const _WalkerPaths := preload("res://addons/wildgrass/walking/walker_paths.gd")
+const _MapSavePart := preload("res://addons/wildgrass/walking/map_save_part.gd")
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const WALK_OPTIONS: Array[String] = ["face", "run", "skip_blocked"]
@@ -423,7 +426,7 @@ func walk(walker: WgWalker, directions: Array, options := {}) -> bool:
 ## `can_step` allows, over a few frames; false if there is none within
 ## `pathCells`, or as `walk()`.
 func walk_to(walker: WgWalker, cell: Vector2i, options := {}) -> bool:
-	var path: Variant = await _find_path(walker, cell)
+	var path: Variant = await _WalkerPaths.find(self, walker, cell)
 	if path == null:
 		return false
 	return await walk(walker, path, options)
@@ -495,62 +498,6 @@ func _end_walk(walker: WgWalker, result: bool) -> void:
 		request.finish(result)
 
 
-## The directions from `walker`'s cell to `target`, or null.
-func _find_path(walker: WgWalker, target: Vector2i) -> Variant:
-	if not is_instance_valid(walker) or not walker.is_inside_tree():
-		return null
-	var tree := walker.get_tree()
-	var start := Vector3i(walker.cell.x, walker.cell.y, walker.level)
-	var came_from: Dictionary[Vector3i, Array] = {start: []}
-	var queue: Array[Vector3i] = [start]
-	var visited := 0
-	var budget := movement().path_cells
-	while not queue.is_empty():
-		if visited > 0 and visited % SEARCH_CELLS_PER_FRAME == 0:
-			await tree.process_frame
-			if not is_instance_valid(walker):
-				return null
-		var here: Vector3i = queue.pop_front()
-		if Vector2i(here.x, here.y) == target:
-			var path: Array[Vector2i] = []
-			var key := here
-			while key != start:
-				path.push_front(came_from[key][1])
-				key = came_from[key][0]
-			return path
-		visited += 1
-		if visited > budget:
-			return null
-		_searching = true
-		for next: Array in _moves_from(walker, here):
-			if not came_from.has(next[0]):
-				came_from[next[0]] = [here, next[1]]
-				queue.append(next[0])
-		_searching = false
-	return null
-
-
-## [cell and level after, direction] for each step `walker` could take from
-## `here`, jumps included.
-func _moves_from(walker: WgWalker, here: Vector3i) -> Array[Array]:
-	var moves: Array[Array] = []
-	var cell := Vector2i(here.x, here.y)
-	for direction in DIRECTIONS:
-		var after := cell + direction
-		var level := here.z
-		if walker.jumps and tiles.is_ledge(cell, direction, here.z):
-			if not tiles.can_jump(cell, direction, here.z, walker):
-				continue
-			level = tiles.level_after(after, direction, here.z)
-			after += direction
-		elif tiles.can_step(cell, direction, here.z, walker):
-			level = tiles.level_after(cell, direction, here.z)
-		else:
-			continue
-		moves.append([Vector3i(after.x, after.y, level), direction])
-	return moves
-
-
 ## Has `follower` take a step each time `leader` does, as the reference's
 ## followers: toward the cell `leader` left (by the way `leader` faces), the
 ## same way for a diagonal step, at `leader`'s pace, stairs slowing it no
@@ -611,7 +558,7 @@ func _on_leader_stepped(_from: Vector2i, _to: Vector2i, leader: WgWalker) -> voi
 			follower.step_finished.connect(_on_late_follower.bind(follower), CONNECT_ONE_SHOT)
 		_late[follower] = leader
 		return
-	_follow(leader, follower)
+	_WalkerFollowing.step_after(leader, follower)
 
 
 func _on_late_follower(_cell: Vector2i, follower: WgWalker) -> void:
@@ -622,91 +569,13 @@ func _on_late_follower(_cell: Vector2i, follower: WgWalker) -> void:
 		and led_by(leader as WgWalker) == follower
 		and not follower.is_moving
 	):
-		_follow(leader as WgWalker, follower)
+		_WalkerFollowing.step_after(leader as WgWalker, follower)
 
 
 func _on_leader_placed(at: Vector2i, leader: WgWalker) -> void:
 	var follower := led_by(leader)
 	if follower != null:
 		follower.place_at(at, leader.level, leader.facing)
-
-
-## `follower`'s step after `leader`'s, as the reference's cases: by the way
-## `leader` faces, the axis apart first, then along it when two cells or
-## more apart, back when on the same line.
-func _follow(leader: WgWalker, follower: WgWalker) -> void:
-	var heading := leader.heading
-	var direction := Vector2i.ZERO
-	if heading.x != 0 and heading.y != 0:
-		direction = heading
-	else:
-		var apart := leader.destination - follower.cell
-		match leader.facing:
-			Vector2i.DOWN:
-				direction = (
-					Vector2i.LEFT
-					if apart.x < 0
-					else (
-						Vector2i.RIGHT
-						if apart.x > 0
-						else (
-							Vector2i.DOWN
-							if apart.y > 1
-							else Vector2i.UP if apart.y == 0 else Vector2i.ZERO
-						)
-					)
-				)
-			Vector2i.LEFT:
-				direction = (
-					Vector2i.UP
-					if apart.y < 0
-					else (
-						Vector2i.DOWN
-						if apart.y > 0
-						else (
-							Vector2i.LEFT
-							if apart.x < -1
-							else Vector2i.RIGHT if apart.x == 0 else Vector2i.ZERO
-						)
-					)
-				)
-			Vector2i.RIGHT:
-				direction = (
-					Vector2i.UP
-					if apart.y < 0
-					else (
-						Vector2i.DOWN
-						if apart.y > 0
-						else (
-							Vector2i.RIGHT
-							if apart.x > 1
-							else Vector2i.LEFT if apart.x == 0 else Vector2i.ZERO
-						)
-					)
-				)
-			Vector2i.UP:
-				direction = (
-					Vector2i.LEFT
-					if apart.x < 0
-					else (
-						Vector2i.RIGHT
-						if apart.x > 0
-						else (
-							Vector2i.UP
-							if apart.y < -1
-							else Vector2i.DOWN if apart.y == 0 else Vector2i.ZERO
-						)
-					)
-				)
-	if direction == Vector2i.ZERO:
-		return
-	var kept := follower.pace
-	if not leader.is_jumping and leader.step_pace > 0.0:
-		follower.pace = leader.step_pace
-	follower.led_step = true
-	follower.step(direction)
-	follower.led_step = false
-	follower.pace = kept
 
 
 ## Keeps `walker`'s controller from acting, while it talks say.
@@ -835,133 +704,31 @@ func _known(action_key: String) -> bool:
 	return false
 
 
-## The `map` part of a saved game: the current map, the traveller's cell,
-## level and facing on it, and every walker's of that map, by its path in it,
-## followers aside.
-## Cells are the map's own, from its corner. Empty with no map or traveller.
+## The `map` part of a saved game (`map_save_part.gd`): the current map, the
+## traveller's place on it, and every walker's of that map, followers aside.
 func map_state() -> Dictionary:
-	var map := maps.current
-	if map == null or maps.traveller == null:
-		return {}
-	var state := {"map": str(maps.current_id)}
-	state.merge(_place_of(maps.traveller, map))
-	var traveller := maps.traveller as WgWalker
-	if traveller != null:
-		state["look"] = {
-			"offset": [traveller.look_offset.x, traveller.look_offset.y],
-			"shadow": [traveller.shadow_offset.x, traveller.shadow_offset.y],
-			"shadow_shown": traveller.shadow_shown
-		}
-	var others := {}
-	for walker: WgWalker in _held:
-		if (
-			walker != maps.traveller
-			and is_instance_valid(walker)
-			and not walker is WgFollower
-			and map.is_ancestor_of(walker)
-		):
-			others[str(map.get_path_to(walker))] = _place_of(walker, map)
-	state["walkers"] = others
-	return state
+	return _MapSavePart.state(self)
 
 
 ## Refuses a game whose map no longer exists, unless the filter hook
-## `save_lost_map(map_id, state)` names one that does: the traveller then
-## starts at its first spawn point.
+## `save_lost_map(map_id, state)` names one that does.
 func check_map(state: Dictionary) -> bool:
-	if state.is_empty() or maps.has_map(StringName(str(state.get("map", "")))):
-		return true
-	var lost := str(state.get("map", ""))
-	var instead := StringName(str(hooks.filter(&"save_lost_map", &"", [lost, state])))
-	if not maps.has_map(instead):
-		log.error(&"walking", "the saved map '%s' no longer exists" % lost)
-		return false
-	state["map"] = str(instead)
-	state.erase("cell")
-	state.erase("walkers")
-	return true
+	return _MapSavePart.check(self, state)
 
 
 ## Puts the traveller and the walkers back where `map_state()` saw them.
 func restore_map(state: Dictionary) -> void:
-	if state.is_empty():
-		return
-	var map_id := StringName(str(state["map"]))
-	if not state.has("cell"):
-		await maps.go_to(map_id, &"")
-		return
-	var place := _read_place(state)
-	if not await maps.go_to_cell(map_id, place["cell"], place["facing"]):
-		return
-	var traveller := maps.traveller as WgWalker
-	if traveller != null:
-		traveller.place_at(place["cell"], place["level"], place["facing"])
-		var found: Variant = state.get("look", {})
-		if found is Dictionary:
-			var look: Dictionary = found
-			traveller.look_offset = _read_vector(look.get("offset"))
-			traveller.shadow_offset = _read_vector(look.get("shadow"))
-			traveller.shadow_shown = bool(look.get("shadow_shown", true))
-	var others: Variant = state.get("walkers", {})
-	if not others is Dictionary:
-		return
-	for path: Variant in others:
-		var walker := maps.current.get_node_or_null(NodePath(str(path))) as WgWalker
-		if walker != null and walker != traveller and others[path] is Dictionary:
-			var at := _read_place(others[path])
-			walker.place_at(at["cell"], at["level"], at["facing"])
+	await _MapSavePart.restore(self, state)
 
 
-## A new game: the game warps to its first map itself; the traveller shows
-## as it stands, its shadow allowed.
+## A new game: the traveller shows as it stands, its shadow allowed.
 func reset_map() -> void:
-	var traveller := maps.traveller as WgWalker
-	if traveller != null:
-		traveller.look_offset = Vector2.ZERO
-		traveller.shadow_offset = Vector2.ZERO
-		traveller.shadow_shown = true
+	_MapSavePart.reset(self)
 
 
 ## The `save_summary` hook: a game's card shows where it was left.
 func map_summary(summary: Dictionary, _slot: int) -> Dictionary:
-	summary["map"] = str(maps.current_id)
-	summary["zone"] = str(maps.current.zone) if maps.current != null else ""
-	return summary
-
-
-func _place_of(node: Node2D, map: WgMap) -> Dictionary:
-	var walker := node as WgWalker
-	var cell := tiles.cell_of(node.global_position - map.global_position)
-	if walker != null:
-		cell = walker.cell - tiles.cell_of(map.global_position)
-	var facing := walker.facing if walker != null else Vector2i.DOWN
-	return {
-		"cell": [cell.x, cell.y],
-		"level": walker.level if walker != null else 0,
-		"facing": [facing.x, facing.y]
-	}
-
-
-static func _read_place(saved: Dictionary) -> Dictionary:
-	return {
-		"cell": _read_cell(saved.get("cell")),
-		"level": int(saved.get("level", 0)),
-		"facing": _read_cell(saved.get("facing"))
-	}
-
-
-static func _read_vector(value: Variant) -> Vector2:
-	var pair: Array = value if value is Array else []
-	if pair.size() == 2:
-		return Vector2(float(pair[0]), float(pair[1]))
-	return Vector2.ZERO
-
-
-static func _read_cell(value: Variant) -> Vector2i:
-	var pair: Array = value if value is Array else []
-	if pair.size() == 2:
-		return Vector2i(int(pair[0]), int(pair[1]))
-	return Vector2i.ZERO
+	return _MapSavePart.summary(self, summary)
 
 
 ## A warp or a reload ends every interaction and scripted walk; crossing a
