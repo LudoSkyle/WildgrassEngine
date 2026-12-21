@@ -5,7 +5,7 @@
 ## developer writes each Studio script in GDScript with them (the importer
 ## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_party_words.gd"
+extends "res://addons/wildgrass/studio/studio_detection_words.gd"
 
 # Studio's own spelling, which its scripts write: not CONSTANT_CASE.
 # gdlint: disable=enum-element-name
@@ -132,7 +132,6 @@ enum Sw {
 }
 # gdlint: enable=enum-element-name
 
-const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
 const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
 const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
@@ -142,7 +141,6 @@ const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me
 const _StudioParticleWords := preload("res://addons/wildgrass/studio/studio_particle_words.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
-const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
@@ -151,37 +149,9 @@ const _StudioShopWords := preload("res://addons/wildgrass/studio/studio_shop_wor
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 const _StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
 const _StudioGameSystem := preload("res://addons/wildgrass/studio/studio_game_system.gd")
-const _StudioReceiving := preload("res://addons/wildgrass/studio/studio_receiving.gd")
 ## Studio's system tags by name, as its scripts write them
 ## (`<module>::SystemTags::TGrass` is `SystemTags.TGrass`).
 const SystemTags := _StudioSystemTags.SystemTags  # gdlint: ignore=constant-name
-## Studio's common event shown as a trainer appears (a player seen in a band).
-const APPEARANCE := 2
-## Studio's order of the stats in a Pokémon's hash (`stats`, `bonus`).
-const HASH_STATS: Array[StringName] = [
-	&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"
-]
-## Studio's order of the contest conditions in a Pokémon's hash.
-const HASH_CONDITIONS: Array[StringName] = [
-	&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"
-]
-## A Pokémon's hash's keys read as they are: Studio's key, the option's.
-const HASH_OPTIONS: Dictionary[String, String] = {
-	"given_name": "nickname",
-	"captured_at": "caught_at",
-	"captured_level": "caught_level",
-	"trainer_name": "trainer_name",
-	"trainer_id": "trainer_id",
-	"gender": "gender",
-	"nature": "nature",
-	"item": "held_item",
-	"ability": "ability",
-	"loyalty": "friendship",
-}
-## Studio's names of the directions.
-const NAMED_DIRECTIONS: Dictionary[StringName, int] = {
-	&"down": 2, &"left": 4, &"right": 6, &"up": 8
-}
 ## Studio's item messages (its text file 41), imported as keys.
 const ITEM_TEXTS := 100041
 ## Its lines: an item given, a key item given, a TM given, an item found, a
@@ -320,70 +290,6 @@ func set_self_switch(on: bool, letter: String, event_id := 0, map_id := 0) -> vo
 func get_self_switch(letter: String, event_id := 0, map_id := 0) -> bool:
 	var map := _map_named(map_id)
 	return (map_id == 0 or not map.is_empty()) and local(letter, event_id, map)
-
-
-## True if this event sees the player within `reach` cells ahead, nothing
-## between them (`player_spotted?`). As every detection word here, as the
-## reference's: never while switch 75 (`Env_Detection`) is on.
-func player_spotted(reach: int) -> bool:
-	return not gs(Sw.Env_Detection) and sees_player(reach)
-
-
-## As `player_spotted`, for a trainer: never a player with no Pokémon able
-## to fight, whom no battle could start (the reference's sees it again and
-## again).
-func trainer_spotted(reach: int) -> bool:
-	return not gs(Sw.Env_Detection) and sees_player(reach, 0, null, true)
-
-
-## True if this event sees the player within `reach` cells ahead, in a band
-## `side` cells wide on each side; then Studio's appearance common event
-## starts (`player_spotted_rect?`).
-func player_spotted_rect(reach: int, side: int) -> bool:
-	return _spotted_rect(reach, side, false)
-
-
-func trainer_spotted_rect(reach: int, side: int) -> bool:
-	return _spotted_rect(reach, side, true)
-
-
-## `player_spotted_directional?(up: 3, down: 4…)`: the reach of this event's
-## facing, else the others' in Studio's order, else 1.
-func player_spotted_directional(reaches: Dictionary) -> bool:
-	if this == null or gs(Sw.Env_Detection):
-		return false
-	var orders := {
-		Vector2i.DOWN: [&"down", &"up", &"left", &"right"],
-		Vector2i.UP: [&"up", &"down", &"left", &"right"],
-		Vector2i.LEFT: [&"left", &"right", &"up", &"down"],
-		Vector2i.RIGHT: [&"right", &"left", &"up", &"down"]
-	}
-	for key: StringName in orders.get(this.facing, []):
-		if reaches.has(key) or reaches.has(String(key)):
-			return sees_player(int(reaches.get(key, reaches.get(String(key)))))
-	return sees_player(1)
-
-
-## True if the player is on the line `direction` (`&"right"` or 6…) from
-## this event, at most `reach` cells.
-func detect_player(reach: int, direction: Variant) -> bool:
-	var number: int = (
-		NAMED_DIRECTIONS.get(StringName(direction), 8)
-		if direction is String or direction is StringName
-		else int(direction)
-	)
-	return (
-		not gs(Sw.Env_Detection)
-		and player_in_line(reach, _StudioCharacter.DIRECTIONS.get(number, Vector2i.UP))
-	)
-
-
-func detect_player_rect(across: int, along: int) -> bool:
-	return not gs(Sw.Env_Detection) and player_in_rect(Vector2i(across, along))
-
-
-func detect_player_circle(distance_squared: int) -> bool:
-	return not gs(Sw.Env_Detection) and player_in_circle(distance_squared)
 
 
 ## Studio's `pick_item`: an item found on the ground, its event gone for
@@ -712,15 +618,6 @@ func emotion_on_multiple_npc(
 
 
 ## This event, or in a route's step the character moving, as Studio's.
-## `player_spotted_rect`, `trainer_spotted_rect`: seen in the band, then
-## Studio's appearance common event.
-func _spotted_rect(reach: int, side: int, able_to_fight: bool) -> bool:
-	var seen := not gs(Sw.Env_Detection) and sees_player(reach, side, null, able_to_fight)
-	if seen:
-		start_common(APPEARANCE)
-	return seen
-
-
 func _self_character() -> _StudioCharacter:
 	var found: WgWalker = moving if moving != null else this
 	return _StudioCharacter.new(found, _events()) if found != null else null
@@ -730,148 +627,6 @@ func _self_character() -> _StudioCharacter:
 ## engine's (`character()`).
 static func _engine_number(event_id: int) -> int:
 	return -1 if event_id == 0 else 0 if event_id < 0 else event_id
-
-
-## Plays species `id`'s cry (`options`: `volume`, `tempo`, `form`, as Studio's
-## keyword arguments).
-func cry_pokemon(id: Variant, options := {}) -> void:
-	var audio: WgAudioService = _events().audio
-	if audio == null:
-		return
-	audio.cry(
-		StringName(str(id)),
-		int(_option(options, "form", 0)),
-		float(_option(options, "volume", 100)) / 100.0
-	)
-
-
-## A Pokémon of species `id` at `level` to add or store, `shiny` read as
-## `add_pokemon` reads it; null, logged, if it cannot be made.
-func _made_to_add(id: Variant, level: int, shiny: Variant) -> WgPokemon:
-	var maker: WgPokemonService = _events().pokemon
-	if level < 1 or maker == null or level > int(maker.level_limit):
-		_events().log.error(&"events", "add_pokemon: level %d is out of bounds" % level)
-		return null
-	var options := {}
-	if shiny is bool and shiny:
-		options["shiny"] = true
-	elif shiny is int and shiny == 0:
-		options["shiny"] = false
-	elif shiny is int and shiny > 0:
-		options["shiny_rate"] = shiny
-	return _make(id, level, options)
-
-
-## A keyword argument of Studio's, given as a String or a StringName key.
-static func _option(options: Dictionary, key: String, default: Variant) -> Variant:
-	return options.get(key, options.get(StringName(key), default))
-
-
-## A Pokémon made from Studio's hash (`PFM::Pokemon.generate_from_hash`):
-## `id` (a symbol or a national number), `level`, `shiny`, `no_shiny`,
-## `form`, and the keys the design lists; null if its species is unknown.
-func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
-	var made := _make(
-		_option(hash, "id", null), int(_option(hash, "level", 0)), _hash_options(hash)
-	)
-	return _StudioPokemon.new(made, _events().texts) if made != null else null
-
-
-## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
-## `level`, `shiny` true always, 0 never, n one chance in n (the maker's
-## `shiny_rate`, one draw), false by the draws; a full party sends it to a
-## box, the stored switch says so (`Wildgrass.party.receive`, feature 33).
-## Null, logged, if it cannot be made or the party and the boxes are full.
-func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
-	var given := _StudioPokemon.engine_of(pokemon_or_id)
-	if given == null:
-		given = _made_to_add(pokemon_or_id, level, shiny)
-	if given == null or party == null or party.receive(given)["where"] == &"none":
-		return null
-	return _StudioPokemon.new(given, _events().texts)
-
-
-## Adds the Pokémon Studio's hash describes (see `pokemon_from_hash`).
-func add_specific_pokemon(hash: Dictionary) -> _StudioPokemon:
-	var made := pokemon_from_hash(hash)
-	return add_pokemon(made) if made != null else null
-
-
-## Adds a Pokémon as `add_pokemon`, then asks its nickname on the naming
-## screen, `letters` at most, its icon shown (feature 33).
-func add_rename_pokemon(
-	pokemon_or_id: Variant, level := 5, shiny: Variant = false, letters := 12
-) -> _StudioPokemon:
-	var added := add_pokemon(pokemon_or_id, level, shiny)
-	if added != null:
-		await _StudioReceiving.rename(self, _StudioPokemon.engine_of(added), letters)
-	return added
-
-
-## Stores a Pokémon in a box, never in the party (`store_pokemon`): as
-## `add_pokemon` makes it; the stored switch set. Null, logged, if it
-## cannot be made or the boxes are full.
-func store_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
-	var given := _StudioPokemon.engine_of(pokemon_or_id)
-	if given == null:
-		given = _made_to_add(pokemon_or_id, level, shiny)
-	if given == null or party == null or party.store(given) < 0:
-		if given != null:
-			_events().log.error(&"events", "store_pokemon: the boxes are full")
-		return null
-	return _StudioPokemon.new(given, _events().texts)
-
-
-## Adds an egg as `add_pokemon` adds a Pokémon (`add_egg`): of species `id`,
-## of Studio's hash `id` (see `pokemon_from_hash`), or a Pokémon given; it
-## holds nothing and hatches after its form's steps. Null if it has nowhere
-## to go.
-func add_egg(id: Variant, _how_obtained := &"received") -> _StudioPokemon:
-	var made := _StudioPokemon.engine_of(id)
-	if made == null:
-		var hash: Dictionary = id if id is Dictionary else {"id": id, "level": 1}
-		made = _StudioPokemon.engine_of(pokemon_from_hash(hash))
-	if made == null:
-		return null
-	var form := made.form_data()
-	made.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
-	made.held_item = &""
-	return add_pokemon(made)
-
-
-## Asks the nickname of the party's Pokémon `index_or_pokemon`, or of a
-## Pokémon given, on the naming screen, `letters` at most
-## (`rename_pokemon`).
-func rename_pokemon(index_or_pokemon: Variant, letters := 12) -> void:
-	var named := _StudioPokemon.engine_of(index_or_pokemon)
-	if named == null and index_or_pokemon is int and party != null:
-		named = party.at(index_or_pokemon)
-	if named == null:
-		_events().log.error(&"events", "rename_pokemon: no Pokémon %s" % str(index_or_pokemon))
-		return
-	await _StudioReceiving.rename(self, named, letters)
-
-
-## The type of the Hidden Power of the party's Pokémon `index_or_pokemon`,
-## or of a Pokémon given (`pokemon_hidden_power`); empty if none.
-func pokemon_hidden_power(index_or_pokemon: Variant) -> StringName:
-	var seen := _StudioPokemon.engine_of(index_or_pokemon)
-	if seen == null and index_or_pokemon is int and party != null:
-		seen = party.at(index_or_pokemon)
-	return _StudioPokemon.new(seen, _events().texts).hidden_power() if seen != null else &""
-
-
-## The reference's `receive_pokemon_sequence` (step 11): adds a Pokémon as
-## `add_pokemon`, then says so, asks its nickname until confirmed and says
-## the box it was sent to (`studio_receiving.gd`). A Pokémon given is given
-## as it is: one of a party described by hand, untouched by its battle.
-func receive_pokemon_sequence(
-	pokemon_or_id: Variant, level := 5, shiny: Variant = false
-) -> _StudioPokemon:
-	var added := add_pokemon(pokemon_or_id, level, shiny)
-	if added != null:
-		await _StudioReceiving.sequence(self, _StudioPokemon.engine_of(added))
-	return added
 
 
 ## The next messages written in font `id`, until `reset_message_font()`
@@ -896,72 +651,3 @@ func choice(variable_id: int, cancel_type: int, ...choices: Array) -> void:
 		func(answer: int) -> void: set_gv(variable_id, answer + 1),
 		cancel_type - 1 if cancel_type > 0 else -1
 	)
-
-
-## The engine's options from Studio's hash.
-func _hash_options(hash: Dictionary) -> Dictionary:
-	var options := {}
-	for key: Variant in hash:
-		var name := str(key)
-		var value: Variant = hash[key]
-		if value == null or name in ["id", "level"]:
-			continue
-		if HASH_OPTIONS.has(name):
-			options[HASH_OPTIONS[name]] = value
-			continue
-		match name:
-			"form":
-				options["form"] = int(value)
-			"shiny":
-				if value:
-					options["shiny"] = true
-			"no_shiny":
-				pass
-			"captured_in":
-				options["caught_in"] = _StudioZones.zone_numbered(_events().zones, int(value))
-			"captured_with", "ball":
-				if name == "captured_with" or not _has_option(hash, "captured_with"):
-					options["ball"] = value
-			"stats", "bonus", "conditions":
-				var order := HASH_CONDITIONS if name == "conditions" else HASH_STATS
-				var by_name := {}
-				for index in mini((value as Array).size() if value is Array else 0, order.size()):
-					if value[index] != null:
-						by_name[order[index]] = int(value[index])
-				var option_names := {"stats": "ivs", "bonus": "evs", "conditions": "conditions"}
-				var option: String = option_names[name]
-				options[option] = by_name
-			"moves":
-				var moves := []
-				for move: Variant in value as Array if value is Array else []:
-					if move is StringName and move == &"__remove__":
-						moves.append(&"")
-					elif move is StringName and move != &"__undef__":
-						moves.append(move)
-					else:
-						moves.append(null)
-				options["moves"] = moves
-			_:
-				_unsupported("the key '%s' of a Pokémon's hash" % name)
-	if _has_option(hash, "no_shiny") and _option(hash, "no_shiny", false):
-		options["shiny"] = false
-	return options
-
-
-## A Pokémon of species `id` (a symbol or a national number); null, logged,
-## if there is no such species.
-func _make(id: Variant, level: int, options: Dictionary) -> WgPokemon:
-	var maker: WgPokemonService = _events().pokemon
-	var species: WgSpeciesService = _events().species
-	if maker == null or species == null:
-		_unsupported("Pokémon (no party)")
-		return null
-	var found: WgSpecies = species.of_number(id) if id is int else species.find(StringName(str(id)))
-	if found == null:
-		_events().log.error(&"events", "no species '%s' to make" % id)
-		return null
-	return maker.make(found.id, level, options)
-
-
-static func _has_option(options: Dictionary, key: String) -> bool:
-	return options.has(key) or options.has(StringName(key))
