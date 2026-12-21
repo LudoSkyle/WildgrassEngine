@@ -25,6 +25,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _MapPanorama := preload("res://addons/wildgrass/maps/map_panorama.gd")
 
 ## The map on screen, or null.
 var current: WgMap
@@ -476,8 +477,8 @@ func _keep(path: String, packed: PackedScene) -> void:
 		_kept.erase(_kept.keys()[0])
 
 
-## Builds a map from its scene; the `map_built` hook sees it before it enters
-## the tree.
+## Builds a map from its scene, its panorama drawn; the `map_built` hook
+## sees it before it enters the tree.
 func _instantiate_scene(packed: PackedScene, path: String, map_id: StringName) -> WgMap:
 	if packed == null:
 		_log.error(&"maps", "%s could not be loaded" % path)
@@ -489,6 +490,7 @@ func _instantiate_scene(packed: PackedScene, path: String, map_id: StringName) -
 		return null
 	var map := node as WgMap
 	_ids[map] = map_id
+	_MapPanorama.add(map, _tile_size())
 	_hooks.run(&"map_built", [map, map_id])
 	return map
 

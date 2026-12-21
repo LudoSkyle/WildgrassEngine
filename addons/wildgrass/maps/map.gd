@@ -36,6 +36,10 @@ extends Node2D
 @export var shade := Color.WHITE
 ## Its own weather (feature 17); empty: the one on.
 @export var weather: StringName = &""
+## A picture repeated under all its tiles, seen through their clear pixels
+## (a puddle's water over the sky); none: the clear colour shows there. Drawn
+## over its `size`, from its top left corner, moving with it.
+@export var panorama: Texture2D
 ## The background of its battles (feature 33), 320×240; none: the battle
 ## screen draws its own.
 @export var battle_background: Texture2D
