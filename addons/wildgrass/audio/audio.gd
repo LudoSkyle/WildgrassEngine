@@ -45,7 +45,12 @@ var map_role: StringName = &"":
 			return
 		var was_playing := not _role_sound().is_empty()
 		if not was_playing and _maps != null and music != null:
-			_role_under = music_name()
+			var now: Dictionary = (
+				_pending_music
+				if not _jingle.is_empty() and not _pending_music.is_empty()
+				else music.playing()
+			)
+			_role_under = _sound_of(now)
 		map_role = value
 		if was_playing or not _role_sound().is_empty():
 			_play_map_music(true)
@@ -69,9 +74,9 @@ var _dialogue: WgDialogueService
 var _items: WgItemsService
 var _traveller: WgWalker
 var _bump_left := 0.0
-## The music playing when `map_role` was set: back once it is cleared on a
-## map that keeps the music playing.
-var _role_under: StringName = &""
+## The music playing when `map_role` was set, `{name, volume, pitch}`: back
+## once it is cleared on a map that keeps the music playing.
+var _role_under := {}
 
 
 func _init(
@@ -142,10 +147,10 @@ func _on_map_changed(map: WgMap) -> void:
 	if map == null:
 		return
 	if not map.music.is_empty():
-		_role_under = map.music
+		_role_under = {"name": map.music, "volume": map.music_volume, "pitch": map.music_pitch}
 	_play_map_music()
 	if not (map.ambience.is_empty() and map.keep_ambience):
-		play_ambience(map.ambience)
+		play_ambience(map.ambience, map.ambience_volume, map.ambience_pitch)
 
 
 ## The map's sounds again, as on arrival: the music of `map_role` if the
@@ -158,7 +163,7 @@ func play_map_sounds() -> void:
 	if not _role_sound().is_empty() or not map.music.is_empty():
 		_play_map_music()
 	if not map.ambience.is_empty():
-		play_ambience(map.ambience)
+		play_ambience(map.ambience, map.ambience_volume, map.ambience_pitch)
 
 
 ## The music of `map_role` if it has one the engine plays, else the current
@@ -177,9 +182,13 @@ func _play_map_music(cleared := false) -> void:
 	if map == null:
 		return
 	if not map.music.is_empty() or not map.keep_music:
-		play_music(map.music)
+		play_music(map.music, map.music_volume, map.music_pitch)
 	elif cleared:
-		play_music(_role_under)
+		play_music(
+			_role_under.get("name", &""),
+			_role_under.get("volume", 1.0),
+			_role_under.get("pitch", 1.0)
+		)
 
 
 ## The sound of `map_role` the engine can play; {} none.
@@ -453,7 +462,11 @@ func state() -> Dictionary:
 	if not _memorized.is_empty():
 		saved["memorized"] = _saved_sounds(_memorized)
 	if not map_role.is_empty():
-		saved["role_under"] = str(_role_under)
+		saved["role_under"] = {
+			"name": str(_role_under.get("name", "")),
+			"volume": _role_under.get("volume", 1.0),
+			"pitch": _role_under.get("pitch", 1.0)
+		}
 	if not battle_music.is_empty():
 		saved["battle_music"] = {
 			"name": str(battle_music.get("name", "")),
@@ -494,7 +507,9 @@ func restore_state(saved: Dictionary) -> void:
 		var kept := _sound_of(saved["ambience"])
 		play_ambience(kept.get("name", &""), kept.get("volume", 1.0), kept.get("pitch", 1.0))
 	if saved.has("role_under"):
-		_role_under = StringName(str(saved["role_under"]))
+		# A name alone: a save written before the volume and pitch were kept.
+		var under: Variant = saved["role_under"]
+		_role_under = _sound_of(under if under is Dictionary else {"name": str(under)})
 
 
 ## A sound a save kept, as `{name, volume, pitch}`; {} none.

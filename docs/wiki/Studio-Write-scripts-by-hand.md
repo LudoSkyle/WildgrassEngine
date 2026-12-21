@@ -153,10 +153,10 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | Word | Does |
 |---|---|
 | `add_pokemon(pokemon_or_id, level := 5, shiny := false)` | a Pokémon to the party, else a box; `shiny`: true always, 0 never, `n` one chance in `n` |
-| `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`, `trainer_id`, `trainer_name`, `captured_at` in seconds, `captured_level`, `captured_in` a zone's number in Studio…) |
+| `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`, `trainer_id`, `trainer_name`, `captured_at` in seconds, `captured_level`, `captured_in` a zone's number in Studio, `egg_in` the same, `egg_at` in seconds, `memo_text` `[28, 31]` an egg received or `[28, 29]` found, `rareness` its own catch rate, `force_pokerus`, `pokerus_cured` (or `force_pokerus_cured`), `strain`, `no_pokerus`…) |
 | `add_rename_pokemon(pokemon_or_id, level := 5, shiny := false, letters := 12)` | added, then its nickname asked |
 | `store_pokemon(pokemon_or_id, level := 5, shiny := false)` | to a box even with room in the party, the stored switch set; null if the boxes are full |
-| `add_egg(id)` | an egg of a species, of Studio's hash or of a Pokémon given: it holds nothing and hatches after its form's steps; where `add_pokemon` sends one |
+| `add_egg(id, how := &"received")` | an egg of a species, of Studio's hash or of a Pokémon given: it holds nothing and hatches after its form's steps; received or `&"found"` here and now, as its summary's memo says; where `add_pokemon` sends one |
 | `await rename_pokemon(index_or_pokemon, letters := 12)` | the nickname of the party's Pokémon at an index, or of one given, asked on the naming screen |
 | `pokemon_hidden_power(index_or_pokemon)` | its Hidden Power's type, read from its IVs as the reference reads them |
 | `await receive_pokemon_sequence(pokemon_or_id, level := 5, shiny := false)` | added, then Studio's `receivedCreature` jingle, "received" (8999:15), its nickname asked until confirmed (8999:16, 17), the box it went to (8999:18); the import keeps these lines for a script that says it |

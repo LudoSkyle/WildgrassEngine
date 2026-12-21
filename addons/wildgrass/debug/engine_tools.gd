@@ -7,6 +7,7 @@ class_name WgDebugToolsService
 extends RefCounted
 
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")
+const _PlayTools := preload("res://addons/wildgrass/debug/play_tools.gd")
 
 ## The pages and tools, in order.
 const PAGE := _Debug.ENGINE
@@ -19,6 +20,9 @@ var through_walls := false
 ## How many times faster the traveller walks and runs; the rest of the
 ## game at its own speed.
 var speed := 1.0
+## The tools to play a moment over: the story, a battle, healing, a
+## Pokémon given, the key held to walk through walls.
+var play: _PlayTools
 
 var _debug: _Debug
 ## The engine's services, held weakly: they hold these tools.
@@ -53,6 +57,7 @@ func _init(debug: _Debug, services: WgServices) -> void:
 	_tool(&"encounters", encounters_label, next_encounters)
 	_tool(&"followers", followers_label, toggle_followers)
 	_tool(&"save_here", "wg.debug.save_here", save_here, {"shown": _has_map})
+	play = _PlayTools.new(debug, services)
 
 
 func _tool(id: StringName, label: Variant, action: Callable, options := {}) -> void:

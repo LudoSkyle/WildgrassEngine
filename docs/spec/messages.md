@@ -240,6 +240,34 @@ Tests: `tests/dialogue/message_test.gd::test_hold_returns_once_written_and_keeps
 
 Tests: `tests/dialogue/message_test.gd::test_walk_away_ends_the_message_on_another_direction`
 
+### MSG-089 The words may ask `[walk_away]` and `[style=name]` for their message
+
+As the options of the same names, for that message; `[style=]` without a
+name is warned and the dialogue's style kept.
+
+- **Given** "A sign.[walk_away][style=sign]" and a player facing up,
+  **when** shown, **then** "A sign." in the frame `MessageFrame_sign`; up
+  keeps it, left ends it; **given** "Plain.[style=]", **then** the
+  dialogue's style and "style has no name" warned.
+
+Tests: `tests/dialogue/message_test.gd::test_the_words_may_let_the_player_walk_away_in_a_style_of_their_own`
+
+### MSG-090 `{daycare:day care,index}` names a Pokémon of a day care by its species, gender and level
+
+The day care is a number or the story value holding it; the words are
+`wg.daycare.pokemon.male`, `.female` or `.none` by its gender, given
+`{pokemon}`, its species' name (not its nickname, as the reference's), and
+`{level}`. Nothing in that place, or an argument it cannot read, shows
+nothing.
+
+- **Given** a female Mama nicknamed Mom and a male Papa in day care 2,
+  variable 46 at 2, **when** `{daycare:variable_46,0}` and
+  `{daycare:variable_46, 1}` are shown, **then** "Mama♀ Lv. 30" and
+  "Papa♂ Lv. 30"; a genderless Blob in day care 5, "Blob Lv. 30"; an
+  empty place, an unset variable, no index, a wrong index, nothing.
+
+Tests: `tests/party/daycare_test.gd::test_a_day_care_pokemon_named_by_a_text_its_species_gender_and_level`
+
 ### MSG-020 Another screen, or a game's own box, may show a message
 
 - **Given** a screen `battle_message` extending the box, **when** a

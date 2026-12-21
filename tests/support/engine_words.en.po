@@ -732,6 +732,42 @@ msgstr "Followers: off"
 msgid "wg.debug.save_here"
 msgstr "Save here"
 
+msgid "wg.debug.story"
+msgstr "Flags and values"
+
+msgid "wg.debug.flag_on"
+msgstr "{name}: on"
+
+msgid "wg.debug.flag_off"
+msgstr "{name}: off"
+
+msgid "wg.debug.value"
+msgstr "{name}: {value}"
+
+msgid "wg.debug.value_ask"
+msgstr "{name}?"
+
+msgid "wg.debug.battle"
+msgstr "Test a battle"
+
+msgid "wg.debug.wild_here"
+msgstr "A wild Pokémon here"
+
+msgid "wg.debug.no_wild"
+msgstr "No wild Pokémon here."
+
+msgid "wg.debug.heal"
+msgstr "Heal the party"
+
+msgid "wg.debug.healed"
+msgstr "The party was healed."
+
+msgid "wg.debug.give"
+msgstr "Give a Pokémon"
+
+msgid "wg.debug.given"
+msgstr "{pokemon} was given."
+
 msgid "wg.debug.species_heading"
 msgstr "Species: {count}, {missing} incomplete"
 
@@ -1056,6 +1092,12 @@ msgstr "None"
 msgid "wg.summary.met"
 msgstr "We first met one another on {month}/{day}/{year}, and it was {zone}! At the time, this Pokémon was Lv. {level}."
 
+msgid "wg.summary.hatched_received"
+msgstr "I first met it when it hatched from an Egg. I received the Egg on {egg_month}/{egg_day}/{egg_year} from {egg_zone}. It hatched on {month}/{day}/{year} when I was in {zone}!"
+
+msgid "wg.summary.hatched_found"
+msgstr "I first met it when it hatched from an Egg. I found the Egg on {egg_month}/{egg_day}/{egg_year} in {egg_zone}. It hatched on {month}/{day}/{year} when I was in {zone}!"
+
 msgid "wg.summary.nature"
 msgstr "This Pokémon is pretty {nature} by nature."
 
@@ -1130,6 +1172,18 @@ msgstr "It appears to move occasionally. It may be close to hatching."
 
 msgid "wg.summary.egg_soon"
 msgstr "Sounds can be heard coming from inside! It will hatch soon!"
+
+msgid "wg.summary.egg_received"
+msgstr "A mysterious Pokémon Egg that I was given in {egg_zone} on {egg_month}/{egg_day}/{egg_year}."
+
+msgid "wg.summary.egg_found"
+msgstr "A mysterious Pokémon Egg that I found in {zone}. That was on {month}/{day}/{year}!"
+
+msgid "wg.summary.egg_received_long"
+msgstr "A very mysterious Pokémon Egg I received in {egg_zone}. That was on {egg_month}/{egg_day}/{egg_year}!"
+
+msgid "wg.summary.egg_found_long"
+msgstr "A very mysterious Pokémon Egg I found in {zone}. That was on {month}/{day}/{year}!"
 
 msgid "wg.summary.key_next"
 msgstr "Up/Down: next"
@@ -1262,6 +1316,15 @@ msgstr "Huh? {pokemon} stopped evolving!"
 
 msgid "wg.evolution.evolved"
 msgstr "Congratulations! Your {pokemon} evolved into {species}!"
+
+msgid "wg.daycare.pokemon.male"
+msgstr "{pokemon}♂ Lv. {level}"
+
+msgid "wg.daycare.pokemon.female"
+msgstr "{pokemon}♀ Lv. {level}"
+
+msgid "wg.daycare.pokemon.none"
+msgstr "{pokemon} Lv. {level}"
 
 msgid "wg.hatching.oh"
 msgstr "Oh?"

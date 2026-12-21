@@ -494,6 +494,25 @@ func test_walk_away_ends_the_message_on_another_direction() -> void:
 	player.free()
 
 
+func test_the_words_may_let_the_player_walk_away_in_a_style_of_their_own() -> void:
+	var player := WgWalker.new()
+	player.facing = Vector2i.UP
+	_world.maps.traveller = player
+	var done := _say("A sign.[walk_away][style=sign]")
+	_box().advance(10.0)
+	assert_str(_shown()).is_equal("A sign.")
+	var frame := _box().get_node("Frame") as PanelContainer
+	assert_str(frame.theme_type_variation).is_equal("MessageFrame_sign")
+	_press("ui_up")
+	assert_bool(done[0]).is_false()
+	_press("ui_left")
+	assert_bool(done[0]).is_true()
+	_say("Plain.[style=]")
+	assert_str(frame.theme_type_variation).is_empty()
+	assert_array(_world.logged).is_equal(["WARN style has no name"])
+	player.free()
+
+
 func test_another_screen_can_show_a_message() -> void:
 	_world.screens.register(&"battle_message", "res://addons/wildgrass/dialogue/message_box.tscn")
 	_say("A wild Pokémon appeared!", {"screen": &"battle_message"})

@@ -10,6 +10,16 @@ const _StudioReceiving := preload("res://addons/wildgrass/studio/studio_receivin
 const HASH_STATS: Array[StringName] = [
 	&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"
 ]
+## The memo texts a Pokémon's hash may name (`memo_text`, `[file, line]`):
+## how its egg was got, as Studio's `add_egg` names them; the met memo's,
+## none.
+const HASH_MEMOS: Dictionary[String, StringName] = {
+	"28:31": &"received", "28:29": &"found", "28:25": &""
+}
+## The Pokérus keys of a Pokémon's hash, read together (`_pokerus()`).
+const HASH_POKERUS: Array[String] = [
+	"force_pokerus", "pokerus_cured", "force_pokerus_cured", "strain", "no_pokerus"
+]
 ## Studio's order of the contest conditions in a Pokémon's hash.
 const HASH_CONDITIONS: Array[StringName] = [
 	&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"
@@ -98,19 +108,17 @@ func store_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -
 
 
 ## Adds an egg as `add_pokemon` adds a Pokémon (`add_egg`): of species `id`,
-## of Studio's hash `id` (see `pokemon_from_hash`), or a Pokémon given; it
-## holds nothing and hatches after its form's steps. Null if it has nowhere
-## to go.
-func add_egg(id: Variant, _how_obtained := &"received") -> _StudioPokemon:
+## of Studio's hash `id` (see `pokemon_from_hash`), or a Pokémon given;
+## got `how_obtained` (`:received`, `:found`), as the maker's `make_egg()`
+## makes it. Null if it has nowhere to go.
+func add_egg(id: Variant, how_obtained: Variant = &"received") -> _StudioPokemon:
 	var made := _StudioPokemon.engine_of(id)
 	if made == null:
 		var hash: Dictionary = id if id is Dictionary else {"id": id, "level": 1}
 		made = _StudioPokemon.engine_of(pokemon_from_hash(hash))
-	if made == null:
+	if made == null or _events().pokemon == null:
 		return null
-	var form := made.form_data()
-	made.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
-	made.held_item = &""
+	_events().pokemon.make_egg(made, StringName(str(how_obtained)))
 	return add_pokemon(made)
 
 
@@ -187,6 +195,19 @@ func _hash_options(hash: Dictionary) -> Dictionary:
 				pass
 			"captured_in":
 				options["caught_in"] = _StudioZones.zone_numbered(_events().zones, int(value))
+			"egg_in":
+				options["egg_in"] = _StudioZones.zone_numbered(_events().zones, int(value))
+			"egg_at":
+				options["egg_at"] = int(value)
+			"rareness":
+				options["catch_rate"] = int(value)
+			"memo_text":
+				var pair: Array = value if value is Array else []
+				var line := "%s:%s" % [pair[0], pair[1]] if pair.size() == 2 else ""
+				if HASH_MEMOS.has(line):
+					options["egg_how"] = HASH_MEMOS[line]
+				else:
+					_unsupported("the memo text %s of a Pokémon's hash" % str(value))
 			"captured_with", "ball":
 				if name == "captured_with" or not _has_option(hash, "captured_with"):
 					options["ball"] = value
@@ -210,10 +231,36 @@ func _hash_options(hash: Dictionary) -> Dictionary:
 						moves.append(null)
 				options["moves"] = moves
 			_:
-				_unsupported("the key '%s' of a Pokémon's hash" % name)
+				if name not in HASH_POKERUS:
+					_unsupported("the key '%s' of a Pokémon's hash" % name)
 	if _has_option(hash, "no_shiny") and _option(hash, "no_shiny", false):
 		options["shiny"] = false
+	var pokerus := _pokerus(hash)
+	if pokerus >= 0:
+		options["pokerus"] = pokerus
 	return options
+
+
+## The Pokérus Studio's hash gives, as the reference's: `force_pokerus`
+## infects it, `pokerus_cured` (or the `force_pokerus_cured` Studio
+## documents) cures it, of `strain` (1 to 15) or one drawn; `no_pokerus`
+## wins over both. -1: none given.
+func _pokerus(hash: Dictionary) -> int:
+	if _option(hash, "no_pokerus", false):
+		return 0
+	var cured := (
+		bool(_option(hash, "pokerus_cured", false))
+		or bool(_option(hash, "force_pokerus_cured", false))
+	)
+	if not cured and not _option(hash, "force_pokerus", false):
+		return -1
+	var maker: WgPokemonService = _events().pokemon
+	var strain := (
+		clampi(int(_option(hash, "strain", 1)), 1, 15)
+		if _option(hash, "strain", null) != null
+		else (maker.draw(1, 15) if maker != null else 1)
+	)
+	return strain << 4 | (0 if cured else strain % 4 + 1)
 
 
 ## A Pokémon of species `id` (a symbol or a national number); null, logged,
