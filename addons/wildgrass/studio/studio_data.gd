@@ -483,10 +483,13 @@ func write_daytime_config() -> String:
 
 
 ## Writes the `weather` config: the reference draws its weather on every
-## map, not only outside; a game with its own keeps it. Returns its path, or
-## "".
+## map, not only outside, and a zone's own comes over 40 sixtieths of a
+## second; a game with its own keeps them. Returns its path, or "".
 func write_weather_config() -> String:
-	return _write_or_add(_paths.resolve(&"config", "weather.json"), {"outside_only": false})
+	return _write_or_add(
+		_paths.resolve(&"config", "weather.json"),
+		{"outside_only": false, "zone_fade_seconds": 40.0 / 60.0}
+	)
 
 
 ## Writes the `summary` config's contest and ribbons pages and its

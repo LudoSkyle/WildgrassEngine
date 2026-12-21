@@ -22,6 +22,11 @@ var view := Rect2(0, 0, 320, 240)
 ## How strong the weather is, 0 to 9: (power + 1) tenths of its particles
 ## fall, rounded up, and a layer by power shows as opaque.
 var power := 9
+## How long the next weather or power shown takes to come or go, in seconds
+## (TIM-070): the particles' and the layer's share eases from what shows to
+## what the power asks, and a weather going for none falls on, thinning,
+## until it is gone. Read by the next `show_weather` only; 0: at once.
+var fade_seconds := 0.0
 var sprites: Array[Sprite2D] = []
 var tiles: Array[Sprite2D] = []
 var tone_rect: ColorRect
@@ -38,6 +43,17 @@ var _pulse := 0.0
 var _pulse_way := 1.0
 var _rng := RandomNumberGenerator.new()
 var _scene_from: PackedScene
+## The share shown while fading, the share it eases to, by how much a
+## second; and whether the weather goes once it is reached.
+var _fading := false
+var _share := 0.0
+var _share_to := 0.0
+var _share_rate := 0.0
+var _leaving := false
+## The share drawn by the last weather shown, whatever the power since.
+var _drawn := 0.0
+## The weather shown once the one leaving is gone.
+var _after: WgWeather
 
 
 func _init() -> void:
@@ -62,29 +78,24 @@ func seed(value: int) -> void:
 	_rng.seed = value
 
 
-## Draws `next`, its particles born again.
+## Draws `next`, its particles born again; over `fade_seconds`, if set.
 func show_weather(next: WgWeather) -> void:
+	var seconds := fade_seconds
+	fade_seconds = 0.0
+	var from := _share if _fading else _drawn
+	var to := _power_share() if _falls(next) else 0.0
+	_fading = seconds > 0.0 and not is_equal_approx(from, to)
+	_leaving = _fading and not _falls(next)
+	if _fading:
+		_share = from
+		_share_to = to
+		_share_rate = absf(to - from) / seconds
+		if _leaving:
+			_after = next
+			return
 	weather = next
-	var count := (
-		ceili(next.particle_count * share())
-		if next != null and not next.particles.is_empty()
-		else 0
-	)
-	while sprites.size() > count:
-		var gone: Sprite2D = sprites.pop_back()
-		gone.queue_free()
-	while sprites.size() < count:
-		var sprite := Sprite2D.new()
-		sprite.centered = false
-		add_child(sprite)
-		sprites.append(sprite)
-	_places.resize(count)
-	_lives.resize(count)
-	_shown.resize(count)
-	for rank in count:
-		sprites[rank].texture = next.picture(rank)
-		_lives[rank] = 0.0
-		_shown[rank] = 0.0
+	_drawn = to
+	_fit(true)
 	var picture: Texture2D = next.layer if next != null else null
 	_tiles_wide = ceili(view.size.x / picture.get_width()) + 1 if picture != null else 0
 	_tiles_tall = ceili(view.size.y / picture.get_height()) + 1 if picture != null else 0
@@ -104,8 +115,23 @@ func show_weather(next: WgWeather) -> void:
 	_pulse_way = 1.0
 
 
-## The share of the weather the power shows: a tenth at 0, all at 9.
+## The share of the weather shown: the power's, a tenth at 0, all at 9;
+## while fading, the share reached.
 func share() -> float:
+	return _share if _fading else _power_share()
+
+
+## True while a weather or a power comes or goes over time.
+func is_fading() -> bool:
+	return _fading
+
+
+## True if `shown` draws something: a weather, not `none`.
+static func _falls(shown: WgWeather) -> bool:
+	return shown != null and shown.id != &"none"
+
+
+func _power_share() -> float:
 	return (clampi(power, 0, 9) + 1) / 10.0
 
 
@@ -121,6 +147,14 @@ func locate() -> void:
 
 ## Moves everything on by `delta` seconds.
 func advance(delta: float) -> void:
+	if _fading:
+		_share = move_toward(_share, _share_to, _share_rate * delta)
+		_fading = _share != _share_to
+		if not _fading and _leaving:
+			_leaving = false
+			show_weather(_after)
+		elif weather != null:
+			_fit(false)
 	if weather == null:
 		tone_rect.visible = false
 		return
@@ -133,6 +167,38 @@ func advance(delta: float) -> void:
 	if scene != null:
 		scene.position = view.position
 	_tone(delta)
+
+
+## As many particles as the share shows, each one born again if `again`,
+## else those kept going on; the layer's tiles and the weather's scene.
+func _fit(again: bool) -> void:
+	var next := weather
+	var count := (
+		ceili(next.particle_count * share())
+		if next != null and not next.particles.is_empty()
+		else 0
+	)
+	var kept := 0 if again else mini(count, sprites.size())
+	while sprites.size() > count:
+		var gone: Sprite2D = sprites.pop_back()
+		gone.queue_free()
+	while sprites.size() < count:
+		var sprite := Sprite2D.new()
+		sprite.centered = false
+		add_child(sprite)
+		sprites.append(sprite)
+	_places.resize(count)
+	_lives.resize(count)
+	_shown.resize(count)
+	for rank in range(kept, count):
+		sprites[rank].texture = next.picture(rank)
+		_lives[rank] = 0.0
+		_shown[rank] = 0.0
+	if not again:
+		for tile in tiles:
+			tile.modulate.a = share() if next.layer_by_power else 1.0
+		_show_scene(next.particles_scene)
+		return
 
 
 ## The weather's own scene drawn, kept if it is the one already drawn, so a

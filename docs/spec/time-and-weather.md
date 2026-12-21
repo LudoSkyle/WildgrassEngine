@@ -620,10 +620,11 @@ Tests: `tests/weather/layer_test.gd::test_the_weather_shows_on_maps_outside_only
 Why: the reference draws its weather on every map; the engine's default
 is outside only, and the Studio import asks for every map (TIM-035). Chosen 2026-12-08.
 
-### TIM-035 A Studio project's weather is drawn on every map, unless the game says otherwise
+### TIM-035 A Studio project's weather is drawn on every map, a zone's coming over 40 sixtieths, unless the game says otherwise
 
 - **Given** no `weather` config, **when** a Studio project is imported,
-  **then** it writes `outside_only` false; a game's own `true` is kept.
+  **then** it writes `outside_only` false and `zone_fade_seconds` 40/60
+  (TIM-069); a game's own `true` and 0 are kept.
 
 Tests: `tests/studio/data_import_test.gd::test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise`
 
@@ -767,3 +768,51 @@ the night, the day's kept. Chosen 2026-12-08.
   red and green stay, its blue rises.
 
 Tests: `tests/weather/layer_test.gd::test_the_beat_goes_to_each_channel_as_the_weather_says`
+
+### TIM-070 A weather or a power comes over time: its share eases from what shows, a weather going for none falls on until gone
+
+`WgWeatherService.change(id, power, seconds)` puts the weather and its
+power on at once (saved, told), and the layer draws the change over
+`seconds`: the share of particles and of a layer by power eases, at an
+even pace, from the share shown to the one the power asks. Another weather
+takes over at once from the share shown; `none` leaves the weather shown
+falling, thinning, until its share is 0. Particles kept fall on; those
+added are born. The weather command's `seconds` are its fade; 0 or less:
+at once, as the next change after a fade.
+
+- **Given** a snow of 60 at power 9, **when** it changes to power 4 over
+  1 s, **then** 60 at first, 57 after 0.1 s, 45 and the layer three
+  quarters after 0.5 s, the first particle fallen on; 30 at the end, then
+  no more fading; the next change, at once.
+- **Given** the snow, **when** it goes for none over 2 s, **then** it is
+  still drawn with 30 after 1 s, gone after 2.
+- **Given** none, **when** the snow comes over 1 s, **then** it is drawn
+  with no particle at first, 30 after 0.5 s.
+- **Given** the snow at power 4, **when** a rain comes over 1 s, **then**
+  the rain is drawn with 60 at once, 30 after 1 s.
+- **Given** the service, **when** it changes to snow at 4 over 1 s,
+  **then** the weather on and its power are those at once, the layer
+  fading; a power set after it, at once; with no length, at once.
+- **Given** the weather command with 2 s, **when** it runs, **then** the
+  snow is on, coming.
+
+Tests: `tests/weather/weather_fade_test.gd::test_a_power_eases_to_the_new_one_its_particles_kept_or_added`,
+`tests/weather/weather_fade_test.gd::test_a_weather_going_for_none_falls_on_thinning_until_gone`,
+`tests/weather/weather_fade_test.gd::test_a_weather_coming_from_none_shows_at_once_its_share_growing`,
+`tests/weather/weather_fade_test.gd::test_another_weather_takes_over_at_once_from_the_share_shown`,
+`tests/weather/weather_fade_test.gd::test_the_service_changes_the_weather_over_time_its_state_at_once`,
+`tests/weather/weather_fade_test.gd::test_the_weather_command_s_seconds_are_its_fade`
+
+### TIM-069 A zone's weather comes over the `weather` config's `zone_fade_seconds`; none, only on a map one flies out of
+
+Entering a zone with a weather of its own changes to it at power 9 over the
+config's `zone_fade_seconds` (0: at once, the default). A zone asking for
+`none` takes it off over them only on a map outside one may warp out of
+(`outside`, `warp_out`); elsewhere at once. Studio's import gives 40
+sixtieths of a second (TIM-035).
+
+- **Given** `zone_fade_seconds` 0.5 on a map outside, **when** the player
+  enters a snowy zone, **then** the snow comes; then a zone asking none,
+  the snow goes over 0.5 s; on a map not warped out of, at once.
+
+Tests: `tests/weather/weather_fade_test.gd::test_a_zone_s_weather_comes_over_the_config_s_length_none_only_where_one_flies_out`
