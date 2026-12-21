@@ -352,6 +352,10 @@ func test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own() -> void
 		)
 		. is_equal(["items", "balls", "medicine", "tms", "key_items", "berries", "favourites"])
 	)
+	var numbered := (written["pockets"] as Array).map(
+		func(pocket: Dictionary) -> bool: return pocket.get("numbered", false)
+	)
+	assert_array(numbered).is_equal([false, false, false, true, false, true, false])
 	assert_dict(written["pockets"][4]).is_equal(
 		{"id": "key_items", "name": "wg.pocket.key_items", "reveal": true}
 	)

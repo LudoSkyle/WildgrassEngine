@@ -8,6 +8,7 @@ The `bag` config lists the pockets in the order shown. Each item names its pocke
 
 - **A pocket that `reveal`s** (Key Items) shows its item on screen when a message gives it, and plays the `key_item` jingle instead of `item`.
 - **A pocket that is `registered`** (Favourites) lists the items registered, whatever their pocket, instead of its own.
+- **A pocket that is `numbered`** (TMs, Berries) keeps the games' order when sorted by number: items at one `position` go by their number (`data.number`, a Studio item's own; those without come last), then by id with its numbers counted (`tm99` before `tm100`). In another pocket they keep the order received.
 - **Registered items:** an item `usable` outside battle can be put on one of four keys (up, left, down, right) or kept as a favourite. The shortcuts screen uses the keys' items from the map.
 - The bag screen opens where it was left in each mode (the pocket and the line), saved with the game.
 - While the story flag `bag_locked` is on, the pause menu hides the Bag entry and the shortcuts screen does not open.
@@ -33,8 +34,8 @@ The `bag` config lists the pockets in the order shown. Each item names its pocke
            {"id": "items", "name": "wg.pocket.items"},
            {"id": "medicine", "name": "wg.pocket.medicine"},
            {"id": "balls", "name": "wg.pocket.balls"},
-           {"id": "tms", "name": "wg.pocket.tms"},
-           {"id": "berries", "name": "wg.pocket.berries"},
+           {"id": "tms", "name": "wg.pocket.tms", "numbered": true},
+           {"id": "berries", "name": "wg.pocket.berries", "numbered": true},
            {"id": "key_items", "name": "wg.pocket.key_items", "reveal": true},
            {"id": "favourites", "name": "wg.pocket.favourites", "registered": true}
        ],
@@ -71,7 +72,7 @@ The `bag` config lists the pockets in the order shown. Each item names its pocke
 
 | Field | Default | Meaning |
 |---|---|---|
-| `pockets` | the seven above | `{"id", "name", "reveal", "registered"}` each, in the order shown |
+| `pockets` | the seven above | `{"id", "name", "reveal", "registered", "numbered"}` each, in the order shown |
 | `battle_pockets` | `[]` | the pockets shown in a battle, in order; empty: all but the `registered` one |
 | `sell_pockets` | `[]` | the pockets shown to sell in a shop, in order; empty: all but the `registered` one and those that `reveal` (the key items) |
 | `max_count` | `99` | the most of one item; `0`: no limit |
@@ -122,7 +123,7 @@ To draw either screen your way, see [Replace a screen](Replace-a-screen).
 | `register(id, key)` | puts `id` on `up`, `left`, `down` or `right`; no key: a favourite. The item that had the key becomes a favourite |
 | `unregister(id)`, `is_registered(id)` | |
 | `on_key(key)`, `key_of(id)`, `registered()` | the item on a key, the key of an item, every item registered (the keys', then the favourites) |
-| `sort(pocket, by)` | `by`: `number` (positions, then ids with their numbers counted), `name` or `favourites` |
+| `sort(pocket, by)` | `by`: `number` (positions; at one position, the order received, or in a `numbered` pocket the items' numbers then their ids), `name` or `favourites` |
 | `held()` | every item held, in the order received or sorted |
 | `is_locked()` | true while the story flag `bag_locked` is set: the bag reads empty (`count()` 0, nothing held, in a pocket or found), nothing is taken out, an item given is kept for later, a shop sells nothing; the money is not locked |
 | `find(letters, pockets)` | the items held whose names hold `letters` in a row, accents and case aside |

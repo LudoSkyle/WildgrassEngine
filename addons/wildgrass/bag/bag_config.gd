@@ -3,13 +3,16 @@ class_name WgBagConfig
 extends WgConfig
 
 ## The engine's pockets; `reveal`: giving one of its items shows it;
-## `registered`: the pocket lists the items registered, the Favourites.
+## `registered`: the pocket lists the items registered, the Favourites;
+## `numbered`: sorted by number, its items at one position go by their
+## number, then by id, as the games keep TMs and berries; elsewhere they
+## keep the order received.
 const POCKETS: Array[Dictionary] = [
 	{"id": "items", "name": "wg.pocket.items"},
 	{"id": "medicine", "name": "wg.pocket.medicine"},
 	{"id": "balls", "name": "wg.pocket.balls"},
-	{"id": "tms", "name": "wg.pocket.tms"},
-	{"id": "berries", "name": "wg.pocket.berries"},
+	{"id": "tms", "name": "wg.pocket.tms", "numbered": true},
+	{"id": "berries", "name": "wg.pocket.berries", "numbered": true},
 	{"id": "key_items", "name": "wg.pocket.key_items", "reveal": true},
 	{"id": "favourites", "name": "wg.pocket.favourites", "registered": true},
 ]
@@ -19,7 +22,7 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 }
 const INFOS: Array[String] = ["compact", "wide"]
 
-## Each `{"id", "name", "reveal", "registered"}`, in the order shown;
+## Each `{"id", "name", "reveal", "registered", "numbered"}`, in the order shown;
 ## `name` is a label.
 @export var pockets: Array[Dictionary] = POCKETS.duplicate(true)
 ## The pockets the bag shows in a battle (feature 33), in order; empty:

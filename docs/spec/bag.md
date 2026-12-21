@@ -68,8 +68,8 @@ Tests: `tests/bag/bag_test.gd::test_items_are_added_and_removed_all_or_nothing`,
 
 ### BAG-006 A pocket lists its items in the order received; sorted by number, by their positions
 
-Items at one position go by id (BAG-065); the order changes as items come
-and go. An
+Items at one position keep the order received (BAG-067), or go by number
+in a `numbered` pocket (BAG-065); the order changes as items come and go. An
 item of a pocket the config lacks is held, counted, and shown in no pocket
 nor found by a search, as the reference's Letters.
 
@@ -82,21 +82,31 @@ Tests: `tests/bag/bag_test.gd::test_a_pocket_lists_its_items_in_the_order_receiv
 `tests/bag/bag_test.gd::test_an_item_of_a_pocket_the_config_lacks_is_held_and_shown_in_none`,
 `tests/bag/bag_test.gd::test_a_pocket_s_items_follow_what_is_added_tossed_and_sorted`
 
-### BAG-065 Sorted by number, items at one position go by id, the numbers in it counted
+### BAG-065 Sorted by number, a `numbered` pocket's items at one position go by their number, then by id, numbers counted
+
+The engine's and a Studio project's TMs and Berries pockets are `numbered`
+(BAG-068). An item's number is `data.number`; those without come after
+those with one.
 
 - **Given** TM100, TM10, HM01, TM99 and TM2 at position 0 and TM1 at -1,
-  **when** the pocket is sorted by number, **then** TM1, HM01, TM2, TM10,
-  TM99, TM100.
+  none numbered, **when** the pocket is sorted by number, **then** TM1,
+  HM01, TM2, TM10, TM99, TM100.
 - **Given** twenty berries at one position received out of order, **when**
   sorted by number, **then** berry 0 to berry 19.
+- **Given** Pecha (151), Aguav without a number, Cheri (149) and Chesto
+  (150) received in that order, **when** sorted by number, **then** Cheri,
+  Chesto, Pecha, Aguav.
 
 Tests: `tests/bag/bag_test.gd::test_tms_at_one_position_sort_by_number_tm99_before_tm100`,
-`tests/bag/bag_test.gd::test_ties_go_by_id_numbers_counted_in_a_long_pocket`
+`tests/bag/bag_test.gd::test_ties_go_by_id_numbers_counted_in_a_long_pocket`,
+`tests/bag/bag_test.gd::test_a_numbered_pocket_s_ties_go_by_the_items_numbers`
 
-Why: Studio leaves the positions of a whole pocket at 0 (every TM of its
-sample project); the reference then keeps the order received, so its sort
-by number does nothing there. The id is the one order every project has,
-and a player reads "tm100" after "tm99".
+Why: the games keep TMs and berries in their numbers' order (Cheri,
+Chesto, Pecha…). Studio leaves those pockets' positions at 0, where the
+reference's sort by number does nothing; a Studio item's number is the
+games', and a project without numbers has its ids, read as a player reads
+them ("tm99" before "tm100"). Decided for this engine: these two pockets
+only, where the HMs fall left to the simplest order.
 
 ### BAG-066 The items folder's and a Studio project's items are listed by file, the numbers counted
 
@@ -111,6 +121,30 @@ Tests: `tests/bag/items_test.gd::test_the_folder_s_items_are_listed_numbers_coun
 
 Why: Fill the bag gives the items in this order (DBG-017); read as plain text,
 TM100 came right after TM10.
+
+### BAG-067 Sorted by number, a pocket not `numbered` keeps the order received for items at one position
+
+- **Given** a Repel, a Honey and an Escape Rope at position 0 in Items,
+  received in that order, **when** Items is sorted by number, **then**
+  Repel, Honey, Escape Rope.
+- **Given** Pecha (151) then Cheri (149) registered as favourites, both at
+  position 0, **when** the Favourites are sorted by number, **then** Pecha,
+  Cheri: that pocket is not `numbered`.
+
+Tests: `tests/bag/bag_test.gd::test_a_pocket_not_numbered_keeps_the_order_received_at_one_position`,
+`tests/bag/bag_test.gd::test_favourites_at_one_position_keep_their_order_sorted_by_number`
+
+Why: the games' Items pocket stays in the order the player got its items,
+and the reference keeps the order received where positions are alike.
+Decided for this engine: by default a pocket is in the order received,
+and only the pockets the games sort themselves go by number (BAG-065).
+
+### BAG-068 A Studio project's TMs and Berries pockets are `numbered`
+
+- **Given** a Studio project, **when** its bag config is written, **then**
+  its TMs and Berries pockets are `numbered`, the others not.
+
+Tests: `tests/studio/data_import_test.gd::test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own`
 
 ### BAG-007 Money stays between 0 and `max_money`
 
@@ -574,7 +608,7 @@ See SHP-017.
 
 ### BAG-035 Sorted by name, the names are read as shown, accents and case aside, numbers counted
 
-Names alike go as by number (BAG-065); the order is saved. Without texts,
+Names alike go as by number (BAG-065, BAG-067); the order is saved. Without texts,
 the labels as written. Another way is logged and sorts nothing.
 
 - **Given** Zinc, Élixir, TM10, TM2, **when** sorted by name, **then**
