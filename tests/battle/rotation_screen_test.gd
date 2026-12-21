@@ -226,3 +226,31 @@ func test_won_none_goes_back_at_the_end_the_player_s_three_still_out() -> void:
 	for slot: int in [0, 2, 4]:
 		assert_bool(screen._picture(slot).visible).override_failure_message(str(slot)).is_true()
 		assert_object(screen._shown[slot]).is_not_null()
+
+
+func test_four_moves_left_and_right_leave_the_grid_only_past_its_columns() -> void:
+	var screen := _on_the_menu()
+	var three := screen.battle.ring(0)
+	var front := three[0]
+	for id: StringName in [&"splash", &"pound", &"quick_attack"]:
+		front.moves.append(WgMoveSlot.of(id, 10))
+	_fight(screen)
+	# [move, key, the one whose moves show after, the move then]
+	var cases := [
+		[0, "ui_left", 1, -1],
+		[2, "ui_left", 1, -1],
+		[1, "ui_left", 0, 0],
+		[3, "ui_left", 0, 2],
+		[1, "ui_right", 2, -1],
+		[3, "ui_right", 2, -1],
+		[0, "ui_right", 0, 1],
+		[2, "ui_right", 0, 3],
+	]
+	for case: Array in cases:
+		screen._choosing = front
+		screen._ring_at = 0
+		screen._move_at = case[0]
+		_world.press(case[1])
+		assert_object(screen._choosing).override_failure_message(str(case)).is_same(three[case[2]])
+		if case[3] >= 0:
+			assert_int(screen._move_at).override_failure_message(str(case)).is_equal(case[3])

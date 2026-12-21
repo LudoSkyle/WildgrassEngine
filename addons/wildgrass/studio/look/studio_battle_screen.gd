@@ -277,6 +277,12 @@ func _next_place(what: StringName, at: int, event: InputEvent) -> int:
 	return to if to != at else -1
 
 
+## The moves are a column: left and right always leave them, to the next
+## one of a rotation battle's row.
+func _leaves_the_moves(_way: StringName, _at: int) -> bool:
+	return true
+
+
 func _show_move(own: WgBattler) -> void:
 	_Choices.show_moves(self, own)
 

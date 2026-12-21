@@ -2388,7 +2388,9 @@ In a rotation battle the moves show, above them, the names of the three
 in a row: the left one, the front, the right one, the one whose moves
 are shown lit, the others dimmed as a target out of reach. Left from the
 moves' left column, right from their right column (or past the last
-move), go to the next one in the row, round, past one that cannot come;
+move), go to the next one in the row, round, past one that cannot come
+(a look whose moves are laid out otherwise says when a key leaves them:
+`_leaves_the_moves()`);
 a click on a name shows its moves. Confirming a move of another chooses
 a rotation with that move (`WgBattleChoice.rotate`); the Mega button
 shows only over the front's moves. Cancel goes back to the menu, the
@@ -2409,6 +2411,7 @@ show and left and right stay in the moves.
 Tests: `tests/battle/rotation_screen_test.gd::test_the_names_of_the_three_show_above_the_moves_the_front_s_lit`,
 `tests/battle/rotation_screen_test.gd::test_left_past_the_moves_shows_the_left_one_s_and_its_move_is_a_rotation`,
 `tests/battle/rotation_screen_test.gd::test_right_past_the_last_move_goes_round_to_the_right_one_then_the_left_one`,
+`tests/battle/rotation_screen_test.gd::test_four_moves_left_and_right_leave_the_grid_only_past_its_columns`,
 `tests/battle/rotation_screen_test.gd::test_a_click_on_a_name_shows_its_moves_and_cancel_brings_the_front_s_back`,
 `tests/battle/rotation_screen_test.gd::test_out_of_a_rotation_battle_no_names_show_above_the_moves`
 
@@ -2515,7 +2518,9 @@ bars, `battle/target_bar_player_3v3`, a row from (3, 48), 105 apart,
 between the foes' bars and the moves: the left one, the front, the right
 one, each with its icon at (6, 0), its name at (8, 34) and its gender's
 mark, no efficiency; a place with none, no bar. The one whose moves show has its icon lit, the
-others' at 128 of 255, as a target out of reach. The keys, a click on a
+others' at 128 of 255, as a target out of reach. Its moves are a column
+that up and down go through: left and right always go to the next one in
+the row, from any move (the look's `_leaves_the_moves()`). A click on a
 bar and the rotation played are the engine's (BTL-160, BTL-161).
 
 - **Given** Studio's look, **when** the moves show, **then** three bars
@@ -2525,6 +2530,9 @@ bar and the rotation played are the engine's (BTL-160, BTL-161).
 - **Given** left pressed, **then** Leafmon's icon lit and its moves
   shown; confirmed, Leafmon rotates in and stands in the middle bar next
   time, lit.
+- **Given** Plainmon's four moves, **when** left or right is pressed on
+  any of them, **then** Leafmon's or Birdmon's moves show; down goes to
+  the next move.
 - **Given** a click on Birdmon's bar, **then** Birdmon's moves show, its
   icon lit.
 - **Given** only two able, **when** the moves show, **then** no bar at the
@@ -2533,7 +2541,8 @@ bar and the rotation played are the engine's (BTL-160, BTL-161).
 Tests: `tests/studio/rotation_look_test.gd::test_the_three_show_above_the_moves_on_the_triple_s_target_bars`,
 `tests/studio/rotation_look_test.gd::test_left_lights_the_left_one_its_moves_shown_and_the_rotation_played`,
 `tests/studio/rotation_look_test.gd::test_a_click_on_a_bar_shows_that_one_s_moves`,
-`tests/studio/rotation_look_test.gd::test_a_place_of_the_ring_with_none_shows_no_bar`
+`tests/studio/rotation_look_test.gd::test_a_place_of_the_ring_with_none_shows_no_bar`,
+`tests/studio/rotation_look_test.gd::test_left_and_right_turn_the_row_from_every_move_of_the_column`
 
 Why: neither the reference nor Studio draws a rotation battle; the
 owner's choice (design 46, Q5) reuses the triple's target bars, already
@@ -2541,6 +2550,8 @@ in every Studio project, the shown one lit, the others as a target out
 of reach. Their row's place, between the foes' bars and the moves, is
 the engine's: the triple's own rows (y 32 and 136) would lie under the
 foes' bars and the moves.
+The engine's grid rule (left from the left column only) left one way
+dead on every move of the column: the owner found left doing nothing.
 
 ## Mega Evolution
 

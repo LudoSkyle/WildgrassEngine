@@ -1,9 +1,10 @@
 ## How the player chooses a rotation on the battle screen (feature 46), the
 ## only code that knows it (design 46, Q2): the names of the three above the
 ## moves, the left one, the front one, the right one, the one whose moves
-## are shown lit; left past the moves' left column and right past their
-## right column go to the next one in the row, round; a click on a name
-## shows its moves. A move chosen from another's moves is a rotation with
+## are shown lit; left and right past the moves (the look's
+## `_leaves_the_moves()`: the engine's, past their left column and past
+## their right column) go to the next one in the row, round; a click on a
+## name shows its moves. A move chosen from another's moves is a rotation with
 ## that move. The moves show the front's first each time. While another's
 ## moves show, the screen's `_choosing` is that one. Each takes the screen.
 extends RefCounted
@@ -48,20 +49,18 @@ static func way(screen: WgBattleScreen) -> StringName:
 	return &""
 
 
-## Left past the moves' left column, right past their right column (or past
-## the last move): the next one's moves in the row, true; else false.
+## Left or right past the moves, as the look says
+## (`WgBattleScreen._leaves_the_moves()`): the next one's moves in the row,
+## true; else false.
 static func input(screen: WgBattleScreen, event: InputEvent) -> bool:
 	if not screen.battle.setup.rotation:
 		return false
 	var own := screen.battle.active(0)
 	var at := screen._move_at
 	var step := 0
-	if screen.dialogue.is_action(event, "left") and at % 2 == 0:
+	if screen.dialogue.is_action(event, "left") and screen._leaves_the_moves(&"left", at):
 		step = -1
-	elif (
-		screen.dialogue.is_action(event, "right")
-		and (at % 2 == 1 or at + 1 >= screen._choosing.moves.size())
-	):
+	elif screen.dialogue.is_action(event, "right") and screen._leaves_the_moves(&"right", at):
 		step = 1
 	if step == 0:
 		return false
