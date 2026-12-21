@@ -1539,6 +1539,8 @@ project does).
 | `wg.summary.item` | Item | `100023:7` |
 | `wg.summary.no_item` | None | `100012:0` |
 | `wg.summary.met` | We first met one another on {month}/{day}/{year}, and it was {zone}! At the time, this Pokémon was Lv. {level}. | `100028:25` |
+| `wg.summary.hatched_received` | I first met it when it hatched from an Egg. I received the Egg on {egg_month}/{egg_day}/{egg_year} from {egg_zone}. It hatched on {month}/{day}/{year} when I was in {zone}! | `100028:31` |
+| `wg.summary.hatched_found` | I first met it when it hatched from an Egg. I found the Egg on {egg_month}/{egg_day}/{egg_year} in {egg_zone}. It hatched on {month}/{day}/{year} when I was in {zone}! | `100028:29` |
 | `wg.summary.nature` | This Pokémon is pretty {nature} by nature. | `100028:0` |
 | `wg.summary.hp` | HP | `100027:15` |
 | `wg.summary.attack` | Attack | `100027:18` |
@@ -1564,6 +1566,10 @@ project does).
 | `wg.summary.egg_far` | What will hatch from this? It doesn't seem close to hatching. | `100028:86` |
 | `wg.summary.egg_close` | It appears to move occasionally. It may be close to hatching. | `100028:85` |
 | `wg.summary.egg_soon` | Sounds can be heard coming from inside! It will hatch soon! | `100028:84` |
+| `wg.summary.egg_received` | A mysterious Pokémon Egg that I was given in {egg_zone} on {egg_month}/{egg_day}/{egg_year}. | `100028:79` |
+| `wg.summary.egg_found` | A mysterious Pokémon Egg that I found in {zone}. That was on {month}/{day}/{year}! | `100028:80` |
+| `wg.summary.egg_received_long` | A very mysterious Pokémon Egg I received in {egg_zone}. That was on {egg_month}/{egg_day}/{egg_year}! | `100028:81` |
+| `wg.summary.egg_found_long` | A very mysterious Pokémon Egg I found in {zone}. That was on {month}/{day}/{year}! | `100028:82` |
 | `wg.summary.key_next` | Up/Down: next | — |
 | `wg.summary.key_quit` | Cancel: quit | — |
 | `wg.summary.key_switch` | Confirm: switch | — |

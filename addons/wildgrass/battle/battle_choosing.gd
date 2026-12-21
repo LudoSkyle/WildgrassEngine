@@ -134,12 +134,11 @@ static func _throw(battle: WgBattle, ball: WgItem) -> void:
 		return
 	var event := WgBattleEvent.of(&"throw", target)
 	event.what = ball.id
-	var form := target.pokemon.form_data()
 	var setup := battle.setup
 	if (
 		(setup.kind == &"trainer" and not bool(ball.data.get("thief", false)))
 		or setup.no_catch
-		or (form != null and form.catch_rate <= 0)
+		or target.pokemon.catch_rate() <= 0
 	):
 		event.values = {"shakes": 0, "caught": false, "critical": false, "blocked": true}
 		battle.events.append(event)

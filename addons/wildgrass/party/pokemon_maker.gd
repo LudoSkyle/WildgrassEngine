@@ -178,7 +178,8 @@ func config() -> WgPokemonConfig:
 ## (move ids, replacing from the first; null leaves one; an empty id takes
 ## it away, those after it moving up; one already known moves there, never
 ## twice), `held_item` (empty: none), `ability`,
-## `pokerus`. Null, logged, if the species is unknown.
+## `pokerus`, `egg_how`, `egg_in`, `egg_at`, `catch_rate` (its own, 0 to
+## 255). Null, logged, if the species is unknown.
 func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	var species := _species.find(species_id)
 	if species == null or species.forms.is_empty():
@@ -248,6 +249,11 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 		pokemon.ability_index = index
 		pokemon.ability = data.abilities[index] if index < data.abilities.size() else &""
 	pokemon.pokerus = int(options.get("pokerus", 0))
+	pokemon.egg_how = StringName(str(options.get("egg_how", "")))
+	pokemon.egg_in = StringName(str(options.get("egg_in", "")))
+	pokemon.egg_at = int(options.get("egg_at", 0))
+	if options.has("catch_rate"):
+		pokemon.own_catch_rate = clampi(int(options["catch_rate"]), 0, 255)
 	# 9. Its form, if its moves give it.
 	pokemon.follow_moves()
 	pokemon.follow_item()
@@ -369,6 +375,23 @@ func _catch(pokemon: WgPokemon, options: Dictionary) -> void:
 		pokemon.trainer_id == _trainer.id and pokemon.trainer_name == _trainer.name
 	)
 	pokemon.nickname = str(options.get("nickname", ""))
+
+
+## Makes `pokemon` an egg, as the reference's: hatching after its form's
+## steps, holding nothing, got `how` (`&"received"`, `&"found"`) in the
+## zone the player is in, now; an `egg_in` or `egg_at` it has is kept.
+## Why: better than the reference, which takes the zone the player is in
+## over a script's `egg_in`.
+func make_egg(pokemon: WgPokemon, how: StringName = &"received") -> void:
+	var form := pokemon.form_data()
+	pokemon.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
+	pokemon.held_item = &""
+	pokemon.egg_how = how
+	var zone := _zones.current() if _zones != null else null
+	if pokemon.egg_in.is_empty() and zone != null:
+		pokemon.egg_in = zone.id
+	if pokemon.egg_at == 0:
+		pokemon.egg_at = int(now.call())
 
 
 ## Ends the egg `pokemon`, as the reference's: no step left, caught now at
