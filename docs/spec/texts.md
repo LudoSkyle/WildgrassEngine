@@ -734,6 +734,8 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.hatching.oh` | Oh? | `100036:37` |
 | `wg.hatching.hatched` | {pokemon} hatched from the Egg! | `100036:38` |
 | `wg.hatching.nickname` | Would you like to give a nickname to the newly hatched {pokemon}? | `100036:39` |
+| `wg.poison.cured` | {pokemon} was cured of poisoning. | `100022:110` |
+| `wg.poison.fainted` | {pokemon} fainted! | `100019:0` (22:185, the reference's, is empty) |
 
 **Berry trees**
 

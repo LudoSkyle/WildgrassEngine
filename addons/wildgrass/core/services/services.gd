@@ -58,6 +58,8 @@ var field_moves: WgFieldMoves
 var boxes: WgBoxesService
 ## The day care: Pokémon left to grow and breed.
 var daycare: WgDaycareService
+## What each step on the map does to the party: poison, friendship.
+var field_steps: WgFieldSteps
 ## The engine's ways an item works on a Pokémon (feature 8).
 var item_effects: WgItemEffectsService
 ## What scenes do to the screen: tone, flash, shake, scroll, pictures.
@@ -173,6 +175,11 @@ func build(parent: Node, screen_layer: Node) -> void:
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
 	walkers.traveller_stepped.connect(party.egg_step)
+	field_steps = WgFieldSteps.new(party, config)
+	field_steps.nuzlocke = nuzlocke
+	field_steps.screen = screen
+	walkers.traveller_stepped.connect(field_steps.step)
+	walkers.field_steps = field_steps
 	walkers.party = party
 	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
@@ -323,6 +330,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	nuzlocke.pokedex = pokedex
 	nuzlocke.maker = pokemon
 	nuzlocke.follow(maps, zones)
+	field_steps.story = story
+	field_steps.dialogue = dialogue
+	field_steps.audio = audio
 	mining.screens = screens
 	mining.audio = audio
 	encounters.start = battles.start_wild
@@ -484,6 +494,7 @@ func _add_parts() -> void:
 	save.add_part(&"pokerus", pokerus.state, pokerus.restore, pokerus.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
+	save.add_part(&"field_steps", field_steps.state, field_steps.restore, field_steps.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)
