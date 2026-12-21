@@ -415,6 +415,8 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.use.ev_up` | {pokemon}'s base {stat} rose! | `100022:118` |
 | `wg.use.ev_down` | {pokemon}'s base {stat} fell! | `100022:136` |
 | `wg.use.nature` | {pokemon}'s stats may have changed due to the effects of the {item}! | `100053:168` |
+| `wg.use.ability` | {pokemon} acquired {ability}! | `100019:405` |
+| `wg.use.revived` | {pokemon} recovered from fainting! | `100022:115` |
 | `wg.party.give_to` | Give to which Pokémon? | `100023:23` |
 | `wg.party.select` | Select | `100023:0` |
 | `wg.party.enter` | Enter | `100023:140` |
@@ -731,6 +733,9 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.evolution.evolving` | What? {pokemon} is evolving! | `100031:0` |
 | `wg.evolution.stopped` | Huh? {pokemon} stopped evolving! | `100031:1` |
 | `wg.evolution.evolved` | Congratulations! Your {pokemon} evolved into {species}! | `100031:2` |
+| `wg.daycare.pokemon.male` | {pokemon}♂ Lv. {level} | `100036:34` |
+| `wg.daycare.pokemon.female` | {pokemon}♀ Lv. {level} | `100036:35` |
+| `wg.daycare.pokemon.none` | {pokemon} Lv. {level} | `100036:36` |
 | `wg.hatching.oh` | Oh? | `100036:37` |
 | `wg.hatching.hatched` | {pokemon} hatched from the Egg! | `100036:38` |
 | `wg.hatching.nickname` | Would you like to give a nickname to the newly hatched {pokemon}? | `100036:39` |
@@ -1511,6 +1516,18 @@ project does).
 | `wg.debug.followers_on` | Followers: on | — |
 | `wg.debug.followers_off` | Followers: off | — |
 | `wg.debug.save_here` | Save here | — |
+| `wg.debug.story` | Flags and values | — |
+| `wg.debug.flag_on` | {name}: on | — |
+| `wg.debug.flag_off` | {name}: off | — |
+| `wg.debug.value` | {name}: {value} | — |
+| `wg.debug.value_ask` | {name}? | — |
+| `wg.debug.battle` | Test a battle | — |
+| `wg.debug.wild_here` | A wild Pokémon here | — |
+| `wg.debug.no_wild` | No wild Pokémon here. | — |
+| `wg.debug.heal` | Heal the party | — |
+| `wg.debug.healed` | The party was healed. | — |
+| `wg.debug.give` | Give a Pokémon | — |
+| `wg.debug.given` | {pokemon} was given. | — |
 | `wg.debug.species_heading` | Species: {count}, {missing} incomplete | — |
 | `wg.debug.no_species` | No species. | — |
 | `wg.debug.generation` | Generation | — |
@@ -1534,6 +1551,8 @@ project does).
 | `wg.summary.item` | Item | `100023:7` |
 | `wg.summary.no_item` | None | `100012:0` |
 | `wg.summary.met` | We first met one another on {month}/{day}/{year}, and it was {zone}! At the time, this Pokémon was Lv. {level}. | `100028:25` |
+| `wg.summary.hatched_received` | I first met it when it hatched from an Egg. I received the Egg on {egg_month}/{egg_day}/{egg_year} from {egg_zone}. It hatched on {month}/{day}/{year} when I was in {zone}! | `100028:31` |
+| `wg.summary.hatched_found` | I first met it when it hatched from an Egg. I found the Egg on {egg_month}/{egg_day}/{egg_year} in {egg_zone}. It hatched on {month}/{day}/{year} when I was in {zone}! | `100028:29` |
 | `wg.summary.nature` | This Pokémon is pretty {nature} by nature. | `100028:0` |
 | `wg.summary.hp` | HP | `100027:15` |
 | `wg.summary.attack` | Attack | `100027:18` |
@@ -1559,6 +1578,10 @@ project does).
 | `wg.summary.egg_far` | What will hatch from this? It doesn't seem close to hatching. | `100028:86` |
 | `wg.summary.egg_close` | It appears to move occasionally. It may be close to hatching. | `100028:85` |
 | `wg.summary.egg_soon` | Sounds can be heard coming from inside! It will hatch soon! | `100028:84` |
+| `wg.summary.egg_received` | A mysterious Pokémon Egg that I was given in {egg_zone} on {egg_month}/{egg_day}/{egg_year}. | `100028:79` |
+| `wg.summary.egg_found` | A mysterious Pokémon Egg that I found in {zone}. That was on {month}/{day}/{year}! | `100028:80` |
+| `wg.summary.egg_received_long` | A very mysterious Pokémon Egg I received in {egg_zone}. That was on {egg_month}/{egg_day}/{egg_year}! | `100028:81` |
+| `wg.summary.egg_found_long` | A very mysterious Pokémon Egg I found in {zone}. That was on {month}/{day}/{year}! | `100028:82` |
 | `wg.summary.key_next` | Up/Down: next | — |
 | `wg.summary.key_quit` | Cancel: quit | — |
 | `wg.summary.key_switch` | Confirm: switch | — |

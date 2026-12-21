@@ -413,3 +413,22 @@ func test_a_regular_ground_table_brings_one_out_where_no_tile_names_a_terrain() 
 	assert_array(_met).is_equal(["rattata 3", "rattata 3"])
 	assert_int(_world.encounters.countdown(WgEncounterTable.GROUND)).is_between(1, 1)
 	assert_str(_world.encounters.last["terrain"]).is_equal("regular_ground")
+
+
+func test_two_of_the_party_swapped_draw_the_countdowns_again_the_new_lead_counting() -> void:
+	_node.steps = 30
+	var stench := _world.pokemon.make(&"rattata", 5)
+	stench.ability = &"stench"
+	_world.party.add(stench)
+	_world.encounters.seed(7)
+	_world.encounters.redraw()
+	var plain := _world.encounters.countdown(&"grass")
+	# One more, or the same in the same order: not drawn again.
+	_world.encounters.seed(8)
+	_world.party.add(_world.pokemon.make(&"rattata", 5))
+	_world.party.changed.emit()
+	assert_int(_world.encounters.countdown(&"grass")).is_equal(plain)
+	# Swapped: drawn again, Stench's twice as long.
+	_world.encounters.seed(7)
+	_world.party.swap(0, 1)
+	assert_int(_world.encounters.countdown(&"grass")).is_equal(plain * 2)

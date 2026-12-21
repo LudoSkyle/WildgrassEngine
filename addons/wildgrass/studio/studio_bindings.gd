@@ -1,7 +1,9 @@
 ## Studio's switches and variables the engine's state keeps, as the
 ## reference's: bound alike in a Studio project (`studio.gd`) and in a game
 ## made of one (`wildgrass_module.gd`), whose imported events read them.
-## Its followers (`studio_followers.gd`); its clock (`studio_clock.gd`);
+## Its followers (`studio_followers.gd`); the party screen's Move Reminder
+## choice under switch 47; its clock (`studio_clock.gd`), whose calendar
+## dates the Pokémon made (`date` of `WgPokemonService`);
 ## diving and Headbutt at the action key (`studio_dive.gd`); its gender
 ## switch 1, read from the trainer and written to it; variable 1, the id of
 ## the one played, written at a new game, on a load and as the gender
@@ -31,6 +33,12 @@ const PATH_COSTS: Dictionary[String, int] = {
 	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
 }
 const HOOK := &"wildgrass_studio_bindings"
+## The party screen's Move Reminder choice, shown under this switch (the
+## reference's `BT_Party_Menu_Reminder`) on a Pokémon with a move to be
+## reminded of; its text Studio's 9009:0.
+const REMINDER_SWITCH := "switch_47"
+const REMINDER := &"wildgrass_studio_reminder"
+const REMINDER_TEXT := "{text:9009:0}"
 
 var _followers: _StudioFollowers
 var _clock: _StudioClock
@@ -40,6 +48,8 @@ var _pokedex: WeakRef
 var _save: WeakRef
 var _maps: WeakRef
 var _hooks: WeakRef
+var _party: WeakRef
+var _pokemon: WeakRef
 
 
 ## Binds `services`' state to Studio's switches and variables; a service
@@ -52,6 +62,12 @@ func _init(services: WgServices) -> void:
 	_save = weakref(services.save)
 	_maps = weakref(services.maps)
 	_hooks = weakref(services.hooks)
+	_party = weakref(services.party) if services.party != null else null
+	# Before the followers' choices, as the reference lists it.
+	if services.party != null:
+		services.party.add_choice(
+			REMINDER, REMINDER_TEXT, _remind, REMINDER_SWITCH, &"give", _can_remind
+		)
 	if services.followers != null:
 		_followers = _StudioFollowers.new(services)
 	_StudioDive.install(services)
@@ -60,6 +76,8 @@ func _init(services: WgServices) -> void:
 		_clock = _StudioClock.new(
 			services.daytime, story, services.maps, services.events, services.save
 		)
+		_pokemon = weakref(services.pokemon)
+		services.pokemon.date = _clock.date
 	var trainer := services.trainer
 	if trainer != null:
 		var read := func() -> bool: return trainer.girl
@@ -88,12 +106,18 @@ static func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 
 
 ## Gives back everything bound: the switches the story's own again, the
-## hooks and signals let go.
+## hooks, the choices and the signals let go.
 func release() -> void:
+	var party: WgPartyService = _party.get_ref() if _party != null else null
+	if party != null:
+		party.remove_choice(REMINDER)
 	if _followers != null:
 		_followers.release()
 	_followers = null
 	if _clock != null:
+		var maker: WgPokemonService = _pokemon.get_ref() if _pokemon != null else null
+		if maker != null and maker.date == _clock.date:
+			maker.date = Time.get_date_dict_from_system
 		_clock.release()
 	_clock = null
 	var hooks: WgHooksService = _hooks.get_ref()
@@ -115,6 +139,18 @@ func release() -> void:
 	var maps: WgMapsService = _maps.get_ref()
 	if maps != null:
 		maps.traveller_arrived.disconnect(_on_warped)
+
+
+## The Move Reminder on `pokemon` (mode 0), as the reference's party menu
+## opens it.
+func _remind(pokemon: WgPokemon) -> void:
+	var party: WgPartyService = _party.get_ref() if _party != null else null
+	if party != null:
+		await party.remind(pokemon)
+
+
+static func _can_remind(pokemon: WgPokemon) -> bool:
+	return not pokemon.is_egg() and not pokemon.remindable_moves().is_empty()
 
 
 ## Variables 1 to 3 written from the trainer and the Pokédex.

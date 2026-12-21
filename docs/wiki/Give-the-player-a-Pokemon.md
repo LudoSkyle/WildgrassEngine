@@ -10,7 +10,7 @@ A Pokémon of the player is a `WgPokemon` resource: its species and form, level,
 - A Pokémon is **bound** to the game's data (its species, nature, moves) when made, received or loaded. Its stats, HP and moves need it bound.
 - `Wildgrass.party.receive()` is the way to give one: the party if it has room, else a box (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)). Received, it is seen and caught in the Pokédex, unless it is an egg.
 - The party, the boxes and the level limit are saved with the game (parts `party`, `boxes`, `pokemon`); each Pokémon as plain data.
-- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Each step the player walks brings it a step closer; at none it hatches (see [Run a day care](Run-a-day-care#eggs-hatching)).
+- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Each step the player walks brings it a step closer; at none it hatches (see [Run a day care](Run-a-day-care#eggs-hatching)). `Wildgrass.pokemon.make_egg(pokemon, how)` makes one: its form's `hatch_steps`, no item, received (or `&"found"`) in the player's zone now, unless it has its own `egg_in` and `egg_at`; the day care, the quests and Studio's `add_egg` go through it, and its summary's memo says it.
 
 ## Where things go
 
@@ -53,6 +53,8 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 |---|---|---|
 | `shiny` | `true` or `false` | drawn |
 | `shiny_rate` | shiny once in so many tries; `-1`: never | `4096`; three tries with a `shiny_charm` in the bag |
+| `shiny_tries` | tries at the code added to the Shiny Charm's (a fishing chain's) | `0` |
+| `shiny_chance` | from 0 to 1: one more draw after the code's, shiny below it (`shiny: false` still wins) | none, nothing more drawn |
 | `form` | a form number | 0, or the species' rule (below); a form it has not: 0 |
 | `nickname` | its name | empty: the species' name |
 | `gender` | `WgPokemon.Gender.MALE`, `FEMALE` or `NONE` | drawn by the form's `female_rate`, which wins at -1, 0 and 100 |
@@ -72,13 +74,15 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 
 A move given that it knows already moves to the place asked, never twice. `caught_by_player` is true when the trainer given is the player.
 
-Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender. Add your own:
+Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender, Burmy by where it is made (Plant in grass, Trash on bare ground inside, Sandy anywhere else), Deerling and Sawsbuck by the season (Spring from March 21, Summer from June 21, Autumn from September 21, Winter from December 21). Where comes from `Wildgrass.pokemon.where`, a `Callable` giving `{place, outside}` (the engine's: the battle place under the player and whether the map is outside); the date from `Wildgrass.pokemon.date`, giving `{month, day}` (the player's calendar; a Studio project's game calendar off switch 7). Set either for a game of your own. Add your own rule:
 
 ```gdscript
 Wildgrass.pokemon.form_rules[&"spinda"] = func(made: WgPokemon) -> int: return made.code % 4
 ```
 
 Species whose form follows their moves are in `Wildgrass.pokemon.move_form_rules`: Keldeo is form 1 while it knows Secret Sword. The form is worked out again whenever a move is learnt, forgotten or replaced, when it is made, and when its form is set, as the reference does; a form the species has not is form 0.
+
+Species whose form follows their held item are in `Wildgrass.pokemon.item_form_rules`: Giratina is Origin holding Griseous Orb; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form at their drive's, plate's, memory's, rusted sword's or shield's, or mask's place in `WgPokemonService.ITEM_FORMS`. The form is worked out again whenever the item is given or taken, and after an evolution, which works out the moves' form too.
 
 Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: seed it for a game that must draw the same each time.
 
@@ -100,6 +104,8 @@ Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: s
 | `learnt_moves` | every move it has known |
 | `ball`, `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`, `caught_by_player` | where and how it was caught (the summary's memo) |
 | `steps_left` | above 0: an egg |
+| `egg_how`, `egg_in`, `egg_at` | how its egg was got (`received`, `found`; empty: not from an egg), the zone and when (the summary's memo) |
+| `own_catch_rate` | its own catch rate, 0 to 255, over its form's; -1: its form's (`catch_rate()`) |
 | `pokerus`, `conditions` | Pokérus (see [Make Pokémon grow](Make-Pokemon-grow#the-pokérus)); contest conditions |
 | `evolution_count` | what its counting evolution counted in battle (see [Make Pokémon grow](Make-Pokemon-grow#evolution-conditions)) |
 | `ribbons`, `title_ribbon` | see [Add a ribbon](Add-a-ribbon) |
@@ -112,6 +118,7 @@ Its stats, each division rounded down: HP is `(IV + 2 × base + EV / 4) × level
 | `set_hp(value)` | HP within 0 and the most; at 0 its status ends |
 | `heal()` | HP, status and PP restored |
 | `is_shiny()`, `set_shiny(shiny)`, `is_egg()`, `is_alive()` | what it is (an egg is never alive) |
+| `catch_rate()` | its own catch rate, else its form's: what a ball starts from, 0 blocks it |
 | `knows(move)`, `learn(move)`, `forget(move)` | its moves; `learn` past four forgets the first |
 | `replace_move(index, move)` | `move` in place of the one at `index`, with its full PP |
 | `set_form(form)` | another form its species has, its ability following |
@@ -139,7 +146,7 @@ Growing, learning and evolving: see [Make Pokémon grow](Make-Pokemon-grow).
 | `name_text("1")` | what `{party:1}` shows in a text: the first one's nickname, else its species' name; empty without one |
 | `give_pokemon(data, level := 5)`, `give_egg(data)`, `can_give()` | a quest's earnings: a species id, or `{"species", "level", …make's options}` |
 
-Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`.
+Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`; its signal `pokemon_made(pokemon)` tells each one `make()` made.
 
 ## The `party` config
 

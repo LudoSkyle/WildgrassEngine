@@ -3,6 +3,9 @@
 class_name WgPokemonService
 extends RefCounted
 
+## A Pokémon was made (`make()`), drawn and bound.
+signal pokemon_made(pokemon: WgPokemon)
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -68,14 +71,26 @@ const ITEM_FORMS: Dictionary[StringName, Array] = {
 		&"dark_memory",
 		&"fairy_memory",
 	],
+	&"zacian": [&"", &"rusted_sword"],
+	&"zamazenta": [&"", &"rusted_shield"],
+	&"ogerpon": [&"", &"wellspring_mask", &"hearthflame_mask", &"cornerstone_mask"],
 }
+## Burmy's cloaks: Plant, Sandy, Trash.
+const BURMY_PLANT := 0
+const BURMY_SANDY := 1
+const BURMY_TRASH := 2
 ## Species whose form, when none is given, is drawn from the Pokémon:
 ## `{species: Callable(pokemon) -> form}`. Unown's follows its code,
-## Meowstic's its gender.
+## Meowstic's its gender, Burmy's the place it is made at (`where`),
+## Deerling's and Sawsbuck's the season (`date`).
 var form_rules: Dictionary[StringName, Callable] = {
 	&"unown": func(pokemon: WgPokemon) -> int: return pokemon.code % 28,
 	&"meowstic":
 	func(pokemon: WgPokemon) -> int: return 1 if pokemon.gender == WgPokemon.Gender.FEMALE else 0,
+	# Through the Pokémon's maker: a rule holding this one would keep it.
+	&"burmy": func(pokemon: WgPokemon) -> int: return burmy_form(pokemon.maker._where()),
+	&"deerling": func(pokemon: WgPokemon) -> int: return season_form(pokemon.maker._date()),
+	&"sawsbuck": func(pokemon: WgPokemon) -> int: return season_form(pokemon.maker._date()),
 }
 ## Species whose form follows their moves, worked out again whenever one is
 ## learnt, forgotten or replaced, as it is made too (`follow_moves()` of
@@ -87,8 +102,9 @@ var move_form_rules: Dictionary[StringName, Callable] = {
 ## Species whose form follows their held item, worked out again whenever
 ## it is given or taken, as it is made too (`follow_item()` of
 ## `WgPokemon`), as the reference's: `{species: Callable(pokemon) -> form}`.
-## Giratina is form 1 (Origin) holding Griseous Orb; Genesect, Arceus and
-## Silvally take the form of their drive, plate or memory, its place in
+## Giratina is form 1 (Origin) holding Griseous Orb; Genesect, Arceus,
+## Silvally, Zacian, Zamazenta and Ogerpon take the form of their drive,
+## plate, memory, rusted sword or shield, or mask, its place in
 ## `ITEM_FORMS`; anything else, form 0.
 var item_form_rules: Dictionary[StringName, Callable] = {
 	&"giratina":
@@ -96,6 +112,9 @@ var item_form_rules: Dictionary[StringName, Callable] = {
 	&"genesect": func(pokemon: WgPokemon) -> int: return item_form(&"genesect", pokemon),
 	&"arceus": func(pokemon: WgPokemon) -> int: return item_form(&"arceus", pokemon),
 	&"silvally": func(pokemon: WgPokemon) -> int: return item_form(&"silvally", pokemon),
+	&"zacian": func(pokemon: WgPokemon) -> int: return item_form(&"zacian", pokemon),
+	&"zamazenta": func(pokemon: WgPokemon) -> int: return item_form(&"zamazenta", pokemon),
+	&"ogerpon": func(pokemon: WgPokemon) -> int: return item_form(&"ogerpon", pokemon),
 }
 
 ## The forms a fusion gives, as the reference's (`fuse()` of
@@ -122,6 +141,13 @@ var fusion_moves: Dictionary[StringName, Dictionary] = {
 var random := RandomNumberGenerator.new()
 ## Gives the time a Pokémon is caught at, in seconds since 1970.
 var now := func() -> int: return int(Time.get_unix_time_from_system())
+## Where a Pokémon is made, for Burmy's cloak: `{place, outside}`, the
+## battle place under the player (`place_at()` of `WgEncountersService`)
+## and whether the map is outside; empty when unknown. The game sets it.
+var where := Callable()
+## Today's `{month, day}`, for Deerling's season: the player's calendar's;
+## a game on its own calendar (Studio's game clock) sets it.
+var date := func() -> Dictionary: return Time.get_date_dict_from_system()
 ## The highest level a Pokémon may reach now: the `pokemon` config's
 ## `max_level` at a new game; a game may change it. Kept by the save.
 var level_limit := 100
@@ -135,6 +161,53 @@ var _bag: _Bag
 var _trainer: _Trainer
 var _zones: _Zones
 var _warned: Dictionary[String, bool] = {}
+
+
+## Burmy's cloak where it is made, as the reference's: Trash on bare
+## ground inside, Plant in grass, Sandy anywhere else (a cave, sand, water,
+## bare ground outside). `at`: `{place, outside}` (`where`); empty, Sandy.
+static func burmy_form(at: Dictionary) -> int:
+	var place := StringName(str(at.get("place", "")))
+	if place == &"grass":
+		return BURMY_PLANT
+	if place.is_empty() and at.has("outside") and not bool(at["outside"]):
+		return BURMY_TRASH
+	return BURMY_SANDY
+
+
+## Deerling's and Sawsbuck's season on `today` (`{month, day}`), as the
+## reference's: Spring (0) from March 21, Summer (1) from June 21, Autumn
+## (2) from September 21, Winter (3) from December 21. A month past 12 (a
+## game calendar's 13th), Spring.
+static func season_form(today: Dictionary) -> int:
+	var month := int(today.get("month", 1))
+	var late := int(today.get("day", 1)) >= 21
+	match month:
+		1, 2:
+			return 3
+		3:
+			return 0 if late else 3
+		6:
+			return 1 if late else 0
+		7, 8:
+			return 1
+		9:
+			return 2 if late else 1
+		10, 11:
+			return 2
+		12:
+			return 3 if late else 2
+	return 0
+
+
+func _where() -> Dictionary:
+	var found: Variant = where.call() if where.is_valid() else {}
+	return found if found is Dictionary else {}
+
+
+func _date() -> Dictionary:
+	var found: Variant = date.call() if date.is_valid() else {}
+	return found if found is Dictionary else {}
 
 
 ## The form `pokemon`'s held item gives its species (`species` of
@@ -171,14 +244,18 @@ func config() -> WgPokemonConfig:
 ## A Pokémon of `species` at `level`, made as the reference makes it, bound.
 ## `options` gives what is not to be drawn: `shiny` (bool), `shiny_rate`
 ## (shiny once in so many tries, -1 never; the reference's 4096 by
-## default; a wild entry's or its config's), `form`, `nickname`, `ball`,
+## default; a wild entry's or its config's), `shiny_tries` (tries added to
+## the Shiny Charm's: a fishing chain's), `shiny_chance` (from 0 to 1: one
+## more draw after the code's, shiny if below it, as a Studio group's
+## rate; `shiny` false still wins), `form`, `nickname`, `ball`,
 ## `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`,
 ## `gender` (`WgPokemon.Gender`), `friendship`, `evs` and `ivs` (`{stat:
 ## value}`), `conditions`, `nature` (a number or a nature's id), `moves`
 ## (move ids, replacing from the first; null leaves one; an empty id takes
 ## it away, those after it moving up; one already known moves there, never
 ## twice), `held_item` (empty: none), `ability`,
-## `pokerus`. Null, logged, if the species is unknown.
+## `pokerus`, `egg_how`, `egg_in`, `egg_at`, `catch_rate` (its own, 0 to
+## 255). Null, logged, if the species is unknown.
 func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	var species := _species.find(species_id)
 	if species == null or species.forms.is_empty():
@@ -187,7 +264,14 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	pokemon.species = species_id
 	pokemon.maker = self
 	# 1. Its code, its shininess.
-	_draw_code(pokemon, int(options.get("shiny_rate", 0x10000 / WgPokemon.SHINY_RATE)))
+	_draw_code(
+		pokemon,
+		int(options.get("shiny_rate", 0x10000 / WgPokemon.SHINY_RATE)),
+		int(options.get("shiny_tries", 0))
+	)
+	# Drawn only when given: the other draws stay as they were.
+	if options.has("shiny_chance") and float(options["shiny_chance"]) > random.randf():
+		pokemon.set_shiny(true)
 	if options.has("shiny"):
 		pokemon.set_shiny(bool(options["shiny"]))
 	# 2. Its level.
@@ -248,9 +332,15 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 		pokemon.ability_index = index
 		pokemon.ability = data.abilities[index] if index < data.abilities.size() else &""
 	pokemon.pokerus = int(options.get("pokerus", 0))
+	pokemon.egg_how = StringName(str(options.get("egg_how", "")))
+	pokemon.egg_in = StringName(str(options.get("egg_in", "")))
+	pokemon.egg_at = int(options.get("egg_at", 0))
+	if options.has("catch_rate"):
+		pokemon.own_catch_rate = clampi(int(options["catch_rate"]), 0, 255)
 	# 9. Its form, if its moves give it.
 	pokemon.follow_moves()
 	pokemon.follow_item()
+	pokemon_made.emit(pokemon)
 	return pokemon
 
 
@@ -338,9 +428,9 @@ func reset() -> void:
 ## shiny: once in `rate` (a wild entry's own, or its config's; the
 ## reference's 4096 by default), -1 never. The code says it: its low 16
 ## bits, rewritten only when the rate is not the reference's.
-func _draw_code(pokemon: WgPokemon, rate: int) -> void:
+func _draw_code(pokemon: WgPokemon, rate: int, more_tries: int) -> void:
 	var shiny := false
-	for _try in _shiny_tries():
+	for _try in _shiny_tries() + maxi(more_tries, 0):
 		pokemon.code = draw(0, CODE_RANGE - 1)
 		shiny = rate > 0 and (pokemon.code & 0xFFFF) * rate < 0x10000
 		if shiny:
@@ -369,6 +459,23 @@ func _catch(pokemon: WgPokemon, options: Dictionary) -> void:
 		pokemon.trainer_id == _trainer.id and pokemon.trainer_name == _trainer.name
 	)
 	pokemon.nickname = str(options.get("nickname", ""))
+
+
+## Makes `pokemon` an egg, as the reference's: hatching after its form's
+## steps, holding nothing, got `how` (`&"received"`, `&"found"`) in the
+## zone the player is in, now; an `egg_in` or `egg_at` it has is kept.
+## Why: better than the reference, which takes the zone the player is in
+## over a script's `egg_in`.
+func make_egg(pokemon: WgPokemon, how: StringName = &"received") -> void:
+	var form := pokemon.form_data()
+	pokemon.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
+	pokemon.held_item = &""
+	pokemon.egg_how = how
+	var zone := _zones.current() if _zones != null else null
+	if pokemon.egg_in.is_empty() and zone != null:
+		pokemon.egg_in = zone.id
+	if pokemon.egg_at == 0:
+		pokemon.egg_at = int(now.call())
 
 
 ## Ends the egg `pokemon`, as the reference's: no step left, caught now at

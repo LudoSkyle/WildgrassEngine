@@ -2,17 +2,11 @@
 
 The rest is built and stated in [the spec](../spec/studio-maps.md); the original design is [archived](archive/10c-studio-maps.md).
 
-## Links turned off, and older overlapping links
+## Older overlapping links
 
-Studio has a switch turning every map link off, and a display setting for
-its older links, where neighbours share a three-tile strip. The importer
-reads neither: a map's links are always shown, side by side.
-
-## A map's music at its own volume and pitch
-
-Studio's `bgm` and `bgs` give a `volume` and a `pitch`. The importer copies
-the file, plays it at 100, and reports any other value as a problem. Left:
-the map's music and ambience played at their own volume and pitch.
+Studio has a display setting for its older links, where neighbours share a
+three-tile strip. The importer does not read it: a map's links are shown
+side by side.
 
 ## Importing from the editor, and only what changed
 

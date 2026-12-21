@@ -52,7 +52,7 @@ func test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_
 	_write_studio_sound("audio/bgm/Town Theme.ogg")
 	_write_studio_sound("audio/bgs/wind.ogg")
 	# Studio finds "Wind" in lower case, with its extension.
-	_write_sounds(1, ["Town Theme.ogg", 100, 100], ["Wind", 100, 100])
+	_write_sounds(1, ["Town Theme.ogg", 70, 120], ["Wind", 100, 100])
 	_importer.audio_folder = _world.sandbox.root + "audio"
 	var written := _importer.write_sounds(["map001"])
 	assert_array(written).contains_exactly_in_any_order(
@@ -65,6 +65,11 @@ func test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_
 	var map := _world.import_map()
 	assert_array([map.music, map.keep_music, map.ambience, map.keep_ambience]).is_equal(
 		[&"Town Theme.ogg", false, &"wind.ogg", false]
+	)
+	# Each at its volume and pitch.
+	(
+		assert_array([map.music_volume, map.music_pitch, map.ambience_volume, map.ambience_pitch])
+		. is_equal([0.7, 1.2, 1.0, 1.0])
 	)
 	# The engine finds them there by those names.
 	assert_str(_world.audio.path_of(&"music", map.music)).is_equal(
@@ -104,8 +109,18 @@ func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is
 		[&"", true, &"", false]
 	)
 	var second := _world.import_map("map002")
-	assert_array([second.music, second.keep_music, second.ambience, second.keep_ambience]).is_equal(
-		[&"", false, &"rain.ogg", false]
+	(
+		assert_array(
+			[
+				second.music,
+				second.keep_music,
+				second.ambience,
+				second.keep_ambience,
+				second.ambience_volume,
+				second.ambience_pitch
+			]
+		)
+		. is_equal([&"", false, &"rain.ogg", false, 0.8, 1.5])
 	)
 	(
 		assert_array(_importer.problems)
@@ -113,7 +128,6 @@ func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is
 			[
 				"map001: its ambience 'Storm' is in no file of audio/bgs: silent",
 				"map002: its music 'Old.mid' is MID, which Godot does not play: silent",
-				"map002: its ambience 'rain.ogg' at volume 80 and pitch 150: played at 100",
 			]
 		)
 	)
@@ -135,11 +149,15 @@ func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_
 		{
 			"tile_size": 32.0,
 			"numbers": {"1": "map001", "2": "map002", "5": "harbour"},
+			"links_off_flag": "switch_6",
 			"fly_flag": "switch_20",
 			"dig_flag": "switch_21",
 			"way_back_values": ["variable_23", "variable_24", "variable_25"],
 			"fly_event": 15.0,
-			"fly_values": ["variable_26", "variable_27", "variable_28"]
+			"fly_values": ["variable_26", "variable_27", "variable_28"],
+			"transition_value": "variable_32",
+			"transitions": {"1": "circle", "2": "sweep"},
+			"zoom_flag": "switch_15"
 		}
 	)
 

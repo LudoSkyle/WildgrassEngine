@@ -178,6 +178,21 @@ pixel left of Studio's picture at each such change.
 
 Tests: `tests/studio/look_test.gd::test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_them`
 
+### SLK-034 A choice's price is written at its right end, in the text's own colour
+
+A choice ending in a space then a price (`1000$` or `$500`) is written as
+the reference's window of choices writes it: its words at the left, the
+price at the right end in the text's colour (the choice's colour is not
+the price's), the choice as wide as both and two lines' height between.
+
+- **Given** "50 Coins: 1000$", red "Big $500" and "Exit 5", **when**
+  asked, **then** "50 Coins:" and "1000$" at the right, the width their
+  sum plus two lines; "Big" red and "$500" not; "Exit 5" whole; the
+  words' shadow "50 Coins:" alone, the button drawing neither its own
+  text nor its shadow, so no price shows twice.
+
+Tests: `tests/studio/look_choices_test.gd::test_a_choice_s_price_is_written_at_its_right_end_in_the_text_s_own_colour`
+
 ### SLK-015 A message's lines stand where the reference writes them, every line a line height below the last
 
 Big or not, in any font.

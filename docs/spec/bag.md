@@ -439,6 +439,112 @@ Tests: `tests/party/item_use_test.gd::test_a_tm_teaches_its_move_to_one_that_lea
 
 See PKM-092 and STU-061.
 
+### BAG-069 Honey brings a wild Pokémon of the ground out once the bag is shut; refused on ordinary ground and under a weather
+
+Used: "{player} used the {item}.", used up; the bag and the menu shut and
+a wild Pokémon of the ground the player stands on comes out, as by Sweet
+Scent, a roaming one there first. No table for that ground: "There
+doesn't seem to be anything here...", used up all the same. On ordinary
+ground (no `encounter` tile data), outside or in, or under a weather:
+"{player}! This isn't the time for that!", nothing used.
+
+- **Given** two Honeys on the grass, **when** one is used, **then** "Red
+  used the Honey.", one left, and once the screens are shut an Eevee
+  comes out.
+- **Given** a Honey on ordinary ground, then on the grass in fog, **when**
+  it is used, **then** "Red! This isn't the time for that!" twice and
+  nothing used.
+
+Tests: `tests/party/field_moves_test.gd::test_honey_on_the_grass_is_used_up_and_brings_out_a_pokemon_once_the_bag_is_shut`,
+`tests/party/field_moves_test.gd::test_honey_is_refused_on_ordinary_ground_and_under_a_weather`,
+`tests/party/field_moves_test.gd::test_honey_where_no_table_fits_says_nothing_is_here_and_is_used_up`
+
+Why: the reference's refusals; two of three wikis say Honey works in tall
+grass and caves and Sweet Scent fails under a weather. None says whether
+Honey is lost when nothing comes: the reference loses it. Chosen 21/12.
+
+### BAG-070 Sacred Ash revives every fainted Pokémon of the party at once, all its HP back, its status cured
+
+No Pokémon is chosen: "{player} used the {item}.", then "{pokemon}
+recovered from fainting!" for each, eggs left out. None fainted: "{player}!
+This isn't the time for that!", nothing used. Its PP come back only with
+its `pp` field.
+
+- **Given** Pichu and Rockruff fainted, Eevee hurt and an egg, **when**
+  Sacred Ash is used, **then** both are revived at full HP, Eevee and the
+  egg left, one Sacred Ash gone.
+- **Given** no Pokémon fainted, **when** it is used, **then** not the time,
+  nothing used.
+
+Tests: `tests/party/ability_items_test.gd::test_sacred_ash_revives_every_fainted_one_fully_and_is_used_up_once`,
+`tests/party/ability_items_test.gd::test_sacred_ash_with_none_fainted_is_not_for_now_and_pp_may_be_kept`
+
+Why: the reference also restores their PP, as the second generation did;
+two of three wikis say it restores HP only from the third. Chosen 21/12.
+
+### BAG-071 An Ability Capsule swaps the first and second abilities; an Ability Patch, the hidden one and the first
+
+The `level_up` sound, then "{pokemon} acquired {ability}!". A Capsule is
+refused to an egg, a form whose two abilities are one, a Pokémon holding
+its hidden ability, one whose ability is not its form's, and the species
+its `refused` lists (`zygarde`, or `rockruff:own_tempo` with that ability);
+a Patch to an egg and a form with no other hidden ability.
+
+- **Given** Pichu with Static, its first, **when** a Capsule is used,
+  **then** "Pichu acquired Keen Eye!" and Keen Eye is its second.
+- **Given** Pichu with Keen Eye, **when** a Patch is used twice, **then**
+  Lightning Rod, its hidden one, then Static, its first.
+
+Tests: `tests/party/ability_items_test.gd::test_the_capsule_swaps_the_first_and_second_abilities_with_the_level_up_sound`,
+`tests/party/ability_items_test.gd::test_the_capsule_is_refused_to_an_egg_a_hidden_ability_one_ability_and_the_listed`,
+`tests/party/ability_items_test.gd::test_the_patch_swaps_the_hidden_ability_and_the_first`
+
+### BAG-072 A mint whose nature changes the same stats as the Pokémon's is refused; one used plays the `level_up` sound
+
+- **Given** a Hardy Pichu, **when** a Serious Mint is offered, **then** it
+  would not help; an Adamant Mint would.
+
+Tests: `tests/party/ability_items_test.gd::test_a_mint_of_the_same_stats_is_refused_and_one_used_plays_the_level_up_sound`
+
+Why: as the reference's; no wiki says whether the games refuse it.
+
+### BAG-073 In a Studio project, Honey, Sacred Ash, the Ability Capsule, the Ability Patch and the form items are the engine's kinds
+
+Read by their id: `honey`, `revive_all` (its PP left), `ability` (`swap`
+`first`, refused to Zygarde, Greninja and Rockruff with Own Tempo, as the
+reference's) and `ability` (`swap` `hidden`); Gracidea, the Reveal Glass
+and the Prison Bottle, `form` (BAG-074) for Shaymin at dawn or by day not
+frozen, the forces of nature back and forth, and Hoopa.
+
+- **Given** Studio's Sacred Ash, a `StatusRateHealItem` reviving, **when**
+  it is read, **then** its kind is `revive_all`, `pp` false.
+
+Tests: `tests/studio/items_test.gd::test_studio_s_items_the_reference_works_by_id_are_the_engine_s_kinds`
+
+### BAG-074 A form item gives a listed species its form, its share of HP kept, its cry, then "changed Forme!"
+
+The `form` kind, as the reference's Gracidea, Reveal Glass and Prison
+Bottle: a Pokémon of a species in `species` takes form `form`; already in
+it, it goes back to form 0 with `back`, else it is refused. Refused to an
+egg, another species, a form its species has not; with `moments`, at
+another moment of the day (while the day and night are followed and on);
+with `not_frozen`, to a frozen one. Its share of HP is kept (fainted, it
+stays so), its cry plays, then "{pokemon} changed Forme!".
+
+- **Given** Shaymin at half HP by day, **when** Gracidea is used, **then**
+  form 1, half its new HP, its cry, "Shaymin changed Forme!"; Sky, refused.
+- **Given** Shaymin at night or at dusk, or frozen, **then** Gracidea is
+  refused; at dawn, or the day and night not followed, it is not.
+- **Given** Tornadus, **when** the Reveal Glass is used twice, **then**
+  form 1, then form 0.
+- **Given** Hoopa, **when** the Prison Bottle is used, **then** form 1;
+  again, refused.
+
+Tests: `tests/party/form_items_test.gd::test_gracidea_makes_shaymin_sky_its_share_of_hp_kept_its_cry_played`,
+`tests/party/form_items_test.gd::test_gracidea_is_refused_at_night_or_dusk_frozen_to_an_egg_or_another_species`,
+`tests/party/form_items_test.gd::test_the_reveal_glass_turns_tornadus_therian_and_back`,
+`tests/party/form_items_test.gd::test_the_prison_bottle_unbinds_hoopa_once_and_a_form_it_has_not_is_refused`
+
 ## The bag screen
 
 ### BAG-026 Every pocket shows, an empty one too; the cursor and the pockets go round

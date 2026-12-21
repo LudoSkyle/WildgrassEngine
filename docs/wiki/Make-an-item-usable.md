@@ -78,14 +78,18 @@ On a Pokémon (the party screen opens):
 | `experience` | `experience` | asks how many, then gives that much experience a level at a time: each level said (`wg.party.grew_by_experience`), no stats shown, moves learned, evolving on the way; what goes past the level limit is lost |
 | `tech` | `move` (a move id) | teaches the move to a Pokémon whose form learns it by TM; the party screen stays open for another |
 | `stone` | none: its id | evolves a Pokémon one of whose evolutions needs this item; the screen stays open while one more is held |
+| `ability` | `swap` (`first`: the first and second abilities swapped, an Ability Capsule; `hidden`: the hidden one and the first, an Ability Patch), `refused` (species ids, or `species:ability` with that ability held), `friendship` | the `level_up` sound, then "`{pokemon}` acquired `{ability}`!"; `first` is refused to a Pokémon holding its hidden ability or whose form's two abilities are one, `hidden` to a form with no other hidden ability |
+| `form` | `species` (species ids), `form`, `back` (`true`: in that form, back to form 0), `moments` (the moments of the day it works in), `not_frozen`, `friendship` | the species listed take the form, their share of HP kept, their cry played, then "`{pokemon}` changed Forme!" (`wg.party.changed_form`); already in it, refused, unless `back`; refused at another moment while the day and night are on, or frozen with `not_frozen`. Gracidea: `{"species": ["shaymin"], "form": 1, "moments": ["dawn", "day"], "not_frozen": true}` |
 
-`friendship` (signed) changes the Pokémon's friendship each use, kept between 0 and 255. These kinds, `stone` aside, never work on an egg.
+`friendship` (signed) changes the Pokémon's friendship each use, kept between 0 and 255. These kinds, `stone` aside, never work on an egg. A `nature` item whose nature changes the same stats as the Pokémon's (two neutral natures) would not help, and one used plays the `level_up` sound.
 
 On the map:
 
 | `kind` | `data` | Does |
 |---|---|---|
-| `repel` | `steps` | no wild Pokémon for that many steps; one still working says so and none is used (see [Add wild Pokémon](Add-wild-Pokemon)) |
+| `repel` | `steps` | no wild Pokémon for that many steps, then "`{player}` used the `{item}`." (`wg.bag.used`); one still working says so and none is used (see [Add wild Pokémon](Add-wild-Pokemon)) |
+| `honey` | none | under a weather, or on ordinary ground (no `encounter` tile data): `wg.bag.not_now`, nothing used. Else `wg.bag.used`, used up, then a wild Pokémon of the ground the player stands on comes out once the bag and menu shut, as by Sweet Scent; no table for that ground: `wg.field_moves.nothing_here` |
+| `revive_all` | `pp` (`true`: their PP too) | no Pokémon chosen: `wg.bag.used`, then every fainted Pokémon of the party, eggs aside, gets all its HP back and its status cured, `wg.use.revived` said for each; none fainted: `wg.bag.not_now`, nothing used |
 | `event` | `common_event` (a number), `condition` (a story condition; empty: always) | says "`{player}` used the `{item}`." (`wg.bag.used`), the bag and menu close, then the common event runs; the condition failing says `wg.bag.not_now` and uses nothing |
 | `watering_can` | none | waters the berry tree faced, never used up (see [Plant berries](Plant-berries)) |
 
@@ -105,7 +109,7 @@ The dictionary given to `add_pokemon_use(id_or_kind, use)`:
 | `notes` | | the party screen's three notes: able, unable, `null`'s |
 | `stays` | | `true`: the party screen stays open while the bag holds one more |
 
-`Wildgrass.item_effects` gives the engine's: `heal(read)`, `pp(read)`, `all_pp(read)`, `pp_up(read)`, `ev(read)`, `nature(read)`, `level_increase(read)`, `experience(read)`, `tech()`, `stone()`; `read` (optional) gives an item's fields, its `data` without it.
+`Wildgrass.item_effects` gives the engine's: `heal(read)`, `pp(read)`, `all_pp(read)`, `pp_up(read)`, `ev(read)`, `nature(read)`, `ability(read)`, `form(read)`, `level_increase(read)`, `experience(read)`, `tech()`, `stone()`; `read` (optional) gives an item's fields, its `data` without it.
 
 ## The words
 
@@ -117,14 +121,17 @@ The dictionary given to `add_pokemon_use(id_or_kind, use)`:
 | `wg.use.how_many` | the number asked | `{item}` |
 | `wg.use.ev_up`, `wg.use.ev_down` | an EV item | `{pokemon}`, `{stat}` |
 | `wg.use.nature` | a nature changed | `{pokemon}`, `{item}` |
+| `wg.use.ability` | an ability changed | `{pokemon}`, `{ability}` |
+| `wg.use.revived` | a Pokémon revived by a `revive_all` item | `{pokemon}` |
+| `wg.party.changed_form` | a form changed by a `form` item | `{pokemon}` |
 | `wg.party.which_move_pp`, `wg.party.which_move_pp_up` | which move | |
 | `wg.party.apt`, `wg.party.not_apt`, `wg.party.learned` | a TM's or a stone's notes | |
 | `wg.bag.no_effect` | it would not help | |
 | `wg.party.grew_by_experience` | a level grown by an `experience` item | `{pokemon}`, `{level}` |
 | `wg.bag.no_pokemon` | an item for a Pokémon, with an empty party | |
-| `wg.bag.used`, `wg.bag.not_now` | an `event` item | `{player}`, `{item}` |
+| `wg.bag.used`, `wg.bag.not_now` | an `event`, `repel`, `honey` or `revive_all` item | `{player}`, `{item}` |
 
-The variables of `Wildgrass.item_effects` (`hp_text`, `pp_text`, `pp_up_text`, `how_many_text`, `ev_up_text`, `ev_down_text`, `nature_text`, `which_pp_text`, `which_pp_up_text`, `apt_notes`) name other keys.
+The variables of `Wildgrass.item_effects` (`hp_text`, `pp_text`, `pp_up_text`, `how_many_text`, `ev_up_text`, `ev_down_text`, `nature_text`, `ability_text`, `revived_text`, `changed_form_text`, `used_text`, `not_now_text`, `which_pp_text`, `which_pp_up_text`, `apt_notes`) name other keys.
 
 ## The uses in code
 

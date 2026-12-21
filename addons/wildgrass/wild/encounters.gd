@@ -21,9 +21,18 @@ const _Tiles := preload("res://addons/wildgrass/tiles/tiles.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _DrawnPokemon := preload("res://addons/wildgrass/wild/drawn_pokemon.gd")
 
 ## What the engine's `start` says.
 const ANNOUNCE := "wg.wild.appeared"
+## What of a wild Pokémon the maker takes as its options.
+const MAKER_OPTIONS := _DrawnPokemon.MAKER_OPTIONS
+## The rods, whose Pokémon met in a row make a fishing chain.
+const RODS: Array[StringName] = [&"old_rod", &"good_rod", &"super_rod"]
+## A fishing chain counts this many at most, each giving this many more
+## tries at a shiny code.
+const CHAIN_MAX := 20
+const CHAIN_TRIES := 2
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## -1: the chance; 1: every step that can; 0: never.
@@ -42,13 +51,24 @@ var start: Callable
 ## Pokémon, three with a second, as the reference's. None: never.
 var allied: Callable
 ## The party, whose lead changes what comes out (feature 31), and the
-## weather some of its abilities need: given by the engine.
-var party: WgPartyService
+## weather some of its abilities need: given by the engine. Two of its
+## Pokémon swapped draw the countdowns again, the new lead's ability
+## counting at once.
+var party: WgPartyService:
+	set(value):
+		if party != null:
+			party.changed.disconnect(_on_party_changed)
+		party = value
+		if party != null:
+			party.changed.connect(_on_party_changed)
+		_order = _order_of()
 var weather: WgWeatherService
 ## The items and the bag a Repel is read from and used up in (feature 31).
 var items: WgItemsService
 var bag: WgBagService
-## The Repel's words: still on, worn off, worn off with another in the bag.
+## The Repel's words: used, still on, worn off, worn off with another in
+## the bag.
+var repel_used_text := "wg.bag.used"
 var repel_linger_text := "wg.repel.linger"
 var repel_off_text := "wg.repel.off"
 var repel_again_text := "wg.repel.again"
@@ -60,6 +80,11 @@ var repel_steps := 0
 var repel_item: StringName = &""
 ## The roaming Pokémon: one comes out instead of a wild Pokémon where it is.
 var roaming: WgRoaming
+## The Pokémon met in a row with a rod, as the reference's fishing chain:
+## each one met is made with `CHAIN_TRIES` more tries at a shiny code for
+## each before it (`CHAIN_MAX` at most). A bite missed, one met otherwise,
+## a shiny one met and another map end it. Not saved.
+var fishing_chain := 0
 
 var _config: _ConfigRegistry
 var _maps: _Maps
@@ -78,6 +103,8 @@ var _countdowns: Dictionary[String, int] = {}
 var _repel_ended := false
 ## A game just loaded: its map's arrival moves no roamer, as the reference's.
 var _loaded := false
+## The party's Pokémon in order, by instance id, as last seen.
+var _order: Array[int] = []
 
 
 func _init(
@@ -184,11 +211,7 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 		return {}
 	var chosen: Dictionary = pool[at][0]
 	var drawn_from: WgEncounterTable = pool[at][2]
-	var wanted := drawn_from.count
-	var allies: Array = allied.call() if allied.is_valid() else []
-	for place in allies.size():
-		if not str(allies[place]).is_empty():
-			wanted = maxi(wanted, place + 2)
+	var wanted := amount(drawn_from)
 	var others := _others(drawn_from, wanted, pool[at][3], tool, leader, ability, highest)
 	if others.size() < wanted - 1:
 		return {}
@@ -212,6 +235,17 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	chosen["terrain"] = terrain
 	chosen["tool"] = tool
 	return chosen
+
+
+## How many come out at once from `table`: its `count`, at least two with
+## a trainer beside the player and three with a second (`allied`).
+func amount(table: WgEncounterTable) -> int:
+	var wanted := table.count
+	var allies: Array = allied.call() if allied.is_valid() else []
+	for place in allies.size():
+		if not str(allies[place]).is_empty():
+			wanted = maxi(wanted, place + 2)
+	return wanted
 
 
 ## The terrain and area of the cell `walker` faces: [terrain, area].
@@ -242,6 +276,17 @@ func place_at(cell: Vector2i) -> StringName:
 	return StringName(str(place)) if place != null else &""
 
 
+## Where the player stands, for a Pokémon made there (Burmy's cloak,
+## `where` of `WgPokemonService`): `{place, outside}`, its cell's battle
+## place and whether the map is outside; empty with no player or no map.
+func player_place() -> Dictionary:
+	var walker := _maps.traveller as WgWalker if _maps != null else null
+	var map: WgMap = _maps.current if _maps != null else null
+	if walker == null or map == null:
+		return {}
+	return {"place": place_at(walker.cell), "outside": map.outside}
+
+
 ## True if `tool` brings a wild Pokémon out of the cell `walker` faces
 ## (feature 31: a rod on water, Rock Smash, Headbutt).
 func can_draw_facing(walker: WgWalker, tool: StringName) -> bool:
@@ -267,7 +312,8 @@ func take_pending() -> Dictionary:
 ## True if a fish bites `rod` (feature 31), as the reference's: certain when
 ## 3 or more of the cells around the one faced are not its water; else the
 ## rod's chance (`rod_bites`), times `bite_favour` for the lead's
-## `bite_abilities`, times 1 + 0.1 a cell around not water.
+## `bite_abilities`, times 1 + 0.1 a cell around not water. A bite missed
+## ends the fishing chain.
 func fishing_bite(walker: WgWalker, rod: StringName) -> bool:
 	var at := faced(walker)
 	var cell := walker.cell + walker.facing
@@ -284,11 +330,15 @@ func fishing_bite(walker: WgWalker, rod: StringName) -> bool:
 	if leader != null and String(leader.ability) in rules.bite_abilities:
 		rate *= rules.bite_favour
 	rate *= 1.0 + 0.1 * creek
-	return _rng.randf() * 100.0 < rate
+	var bit := _rng.randf() * 100.0 < rate
+	if not bit:
+		fishing_chain = 0
+	return bit
 
 
 ## Uses Repel `id` (an item of kind `repel`, `data.steps`): its steps
-## from now on; one still on says so and none is used. True if used.
+## from now on, then "{player} used the {item}."; one still on says so and
+## none is used. True if used.
 func use_repel(id: StringName) -> bool:
 	if repel_steps > 0:
 		await _dialogue.say(repel_linger_text)
@@ -298,6 +348,7 @@ func use_repel(id: StringName) -> bool:
 		return false
 	repel_steps = int(found.data["steps"])
 	repel_item = id
+	await _dialogue.say(repel_used_text, {"values": {"item": found.name}})
 	return true
 
 
@@ -441,7 +492,9 @@ func _others(
 
 
 ## An entry drawn: its level (its highest if `highest`), its gender, and
-## the rate its shininess is drawn at when it is made (feature 23).
+## the rate its shininess is drawn at when it is made (feature 23), with
+## its `shiny_chance`; then its `setup`, the maker's options it gives
+## (`MAKER_OPTIONS`, its gender), over what was drawn.
 func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictionary:
 	var low := int(entry.get("min_level", 1))
 	var high := int(entry.get("max_level", low))
@@ -458,7 +511,7 @@ func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictiona
 			if _rng.randf() * 100.0 < data.female_rate
 			else WgPokemon.Gender.MALE
 		)
-	return {
+	var made := {
 		"species": species,
 		"form": form,
 		"level": high if highest else _rng.randi_range(low, high),
@@ -466,50 +519,26 @@ func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictiona
 		"gender": gender,
 		"table": table,
 	}
+	if entry.has("shiny_chance"):
+		made["shiny_chance"] = float(entry["shiny_chance"])
+	var setup: Variant = entry.get("setup", {})
+	if setup is Dictionary:
+		made.merge(setup, true)
+	return made
 
 
-## The item `made` holds with the lead's `item_abilities` (feature 31), or
-## empty: one draw from 0 to 99 walking down its species' chances, each
-## raised. The reference draws the plain chances first, then the raised
-## ones if that gave none: 20 % comes out 24 %, 60 % comes out 80 %; and
-## it reads every item against that one number, so of two 50 % items the
-## second never comes.
+## The item `made` holds with the lead's `item_abilities` (feature 31)
+## (`held_item()` of `drawn_pokemon.gd`), or empty.
 func _held_item(made: Dictionary) -> StringName:
 	var data := _species.form(made["species"], int(made["form"]))
-	if data == null:
-		return &""
-	var rules := config()
-	var draw := float(_rng.randi_range(0, 99))
-	for held: Dictionary in data.held_items:
-		var chance := float(held.get("chance", 0))
-		chance *= rules.item_low_factor if chance <= rules.item_low_chance else rules.item_factor
-		if draw < chance:
-			return StringName(str(held.get("item", "")))
-		draw -= chance
-	return &""
+	return _DrawnPokemon.held_item(data, config(), _rng) if data != null else &""
 
 
-## How much the lead's ability favours `made`: its type, the other gender.
+## How much the lead's ability favours `made` (`favour()` of
+## `drawn_pokemon.gd`).
 func _favour(made: Dictionary, leader: WgPokemon, ability: String) -> float:
-	if leader == null:
-		return 1.0
-	var rules := config()
-	var factor := 1.0
 	var data := _species.form(made["species"], int(made["form"]))
-	if (
-		rules.type_abilities.has(ability)
-		and data != null
-		and StringName(str(rules.type_abilities[ability])) in data.types
-	):
-		factor *= rules.favour
-	if (
-		ability in rules.gender_abilities
-		and leader.gender != WgPokemon.Gender.NONE
-		and made["gender"] != WgPokemon.Gender.NONE
-		and made["gender"] != leader.gender
-	):
-		factor *= rules.favour
-	return factor
+	return _DrawnPokemon.favour(made, data, leader, ability, config())
 
 
 ## What a step of `walker` brings out: a wild Pokémon, or {} (feature 31,
@@ -579,16 +608,38 @@ func countdown(terrain: StringName, area := 0) -> int:
 	return _countdowns.get("%s %d" % [terrain, area], -1)
 
 
-## A new map: its countdowns drawn as it is walked; the roamers may go
-## elsewhere, but on a loaded game's map. A method, not a lambda: the maps
+## A new map: its countdowns drawn as it is walked, the fishing chain
+## ended; the roamers may go elsewhere, but on a loaded game's map. A method, not a lambda: the maps
 ## would keep this alive.
 func _on_map_changed(_map: WgMap) -> void:
 	_countdowns.clear()
+	fishing_chain = 0
 	if _loaded:
 		_loaded = false
 		roaming.drop_fainted()
 	else:
 		roaming.arrived()
+
+
+## The party changed: the same Pokémon in another order draw the
+## countdowns again, as the reference's party screen.
+func _on_party_changed() -> void:
+	var order := _order_of()
+	var was := _order.duplicate()
+	var now := order.duplicate()
+	was.sort()
+	now.sort()
+	var swapped := order != _order and was == now
+	_order = order
+	if swapped:
+		redraw()
+
+
+func _order_of() -> Array[int]:
+	var order: Array[int] = []
+	for member: WgPokemon in party.all() if party != null else []:
+		order.append(member.get_instance_id())
+	return order
 
 
 ## Draws every countdown again: after an encounter, as the reference.
@@ -649,9 +700,11 @@ func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
 
 ## A wild Pokémon comes out: the hook `wild_encounter` may change it or return
 ## {} to cancel it; then it is counted, seen in the Pokédex, and `start` is
-## awaited. A roaming one's battle over, the roaming Pokémon are told
-## (`WgRoaming.ended`). False if cancelled, or if the party has no Pokémon
-## able to fight, as the reference.
+## awaited. Met with a rod, each is made with the fishing chain's tries
+## (`shiny_tries`), then counted in it, a shiny one ending it; met
+## otherwise, the chain ends. A roaming one's battle over, the roaming
+## Pokémon are told (`WgRoaming.ended`). False if cancelled, or if the
+## party has no Pokémon able to fight, as the reference.
 func meet(pokemon: Dictionary) -> bool:
 	if party != null and lead() == null:
 		return false
@@ -662,9 +715,27 @@ func meet(pokemon: Dictionary) -> bool:
 	count += 1
 	last = met
 	redraw()
+	var fishing := StringName(str(met.get("tool", ""))) in RODS
+	if not fishing:
+		fishing_chain = 0
+	var met_all: Array = [met]
+	var others: Variant = met.get("others", [])
+	met_all.append_array(others if others is Array else [])
+	for one: Dictionary in met_all if fishing_chain > 0 else []:
+		one["shiny_tries"] = CHAIN_TRIES * mini(fishing_chain, CHAIN_MAX)
+	# A shiny one made for its battle ends the chain.
+	var shiny := [false]
+	var on_made := func(drawn: WgPokemon) -> void: shiny[0] = shiny[0] or drawn.is_shiny()
+	var maker := roaming.maker
+	if maker != null:
+		maker.pokemon_made.connect(on_made)
 	encountered.emit(met)
 	_pokedex.see(met["species"], int(met.get("form", 0)))
 	var result: Variant = await start.call(met)
+	if maker != null:
+		maker.pokemon_made.disconnect(on_made)
+	if fishing:
+		fishing_chain = 0 if shiny[0] else fishing_chain + met_all.size()
 	var roamer: Variant = met.get("roamer")
 	if roamer is WgRoamer:
 		roaming.ended(roamer, StringName(str(result)) if result != null else &"")

@@ -35,10 +35,14 @@ const CHOSEN_COLOR := 1
 const PLACE_COLOR := 0
 ## How much lower than a line's text the reference draws big text.
 const BIG_DROP := 4
+## A choice ending in a price (`50 Coins: 1000$`, `$500`): its words, then
+## the price, written apart at its right end, as the reference's.
+const PRICE := "^(.+)[ \u00a0](\\$[0-9]+|[0-9]+\\$)$"
 
 var look: WgStudioLookConfig
 var _pulse := 0.0
 var _pace := _Pace.new()
+var _price := RegEx.create_from_string(PRICE)
 var _big := _BigText.new()
 ## Writes the number's figures as Studio's screens write a text.
 var _parts: _Frame
@@ -307,7 +311,11 @@ func _open_choices() -> void:
 		# The colour its words give, the button's until now.
 		var given := button.has_theme_color_override(&"font_color")
 		var color := button.get_theme_color(&"font_color") if given else Color.TRANSPARENT
-		for state: StringName in _MessageTags.CHOICE_COLORS + [&"font_disabled_color"]:
+		# The button draws neither its text nor that text's shadow, which
+		# would show under a price written apart.
+		for state: StringName in (
+			_MessageTags.CHOICE_COLORS + [&"font_disabled_color", &"font_shadow_color"]
+		):
 			button.add_theme_color_override(state, Color.TRANSPARENT)
 		var written := Label.new()
 		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -320,7 +328,39 @@ func _open_choices() -> void:
 		elif given:
 			written.add_theme_color_override(&"font_color", color)
 		button.add_child(written)
+		# Its price taken out first: its shadow then copies its words alone.
+		_write_price(button, written)
 		_Look.add_shadow(written, look)
+
+
+## A choice ending in a price (`PRICE`): its words left, the price right in
+## the text's own colour (a choice's colour is not the price's), the button
+## as wide as both and two lines' height between, as the reference's.
+func _write_price(button: Button, written: Label) -> void:
+	var found := _price.search(written.text)
+	if found == null:
+		return
+	written.text = found.get_string(1)
+	var price := Label.new()
+	price.name = &"Price"
+	price.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	price.text = found.get_string(2)
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	price.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	price.set_anchors_preset(Control.PRESET_FULL_RECT)
+	price.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if button.disabled:
+		price.add_theme_color_override(&"font_color", DISABLED_COLOR)
+	button.add_child(price)
+	_Look.add_shadow(price, look)
+	var font := written.get_theme_font(&"font")
+	var size := written.get_theme_font_size(&"font_size")
+	var wide := (
+		font.get_string_size(written.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		+ font.get_string_size(price.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		+ 2.0 * font.get_height(size)
+	)
+	button.custom_minimum_size.x = maxf(button.custom_minimum_size.x, wide)
 
 
 ## The skin of Studio's first frame, its default; `message` without any.

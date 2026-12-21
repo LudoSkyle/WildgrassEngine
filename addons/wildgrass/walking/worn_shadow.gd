@@ -3,7 +3,8 @@
 ## and in the air. It follows its walker each frame: its bottom centre
 ## `drop` pixels under the walker's ground line, moved by its
 ## `shadow_offset`; a quarter smaller each cell of a jump's height, none
-## from four up; shown while the walker's sprite shows and a shadow may (it
+## from four up; shown while the walker's sprite shows (none without one,
+## as an event with no picture) and a shadow may (it
 ## casts one, no script hides it, it neither swims nor sinks in a swamp),
 ## as faint as its sprite.
 class_name WgWornShadow
@@ -57,7 +58,8 @@ func follow() -> void:
 	var sprite := walker.get_node_or_null(walker.sprite) as CanvasItem
 	visible = (
 		cells < 4
-		and (sprite == null or sprite.visible)
+		and sprite != null
+		and sprite.visible
 		and walker.casts_shadow
 		and walker.shadow_shown
 		and not walker.swims

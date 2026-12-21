@@ -242,6 +242,18 @@ Tests: `tests/core/display_test.gd::test_on_a_screen_of_scale_2_the_window_is_tw
 Why: Godot counts a window in pixels; asking twice as many makes the
 window look the same size on every screen.
 
+### FND-059 The display config's vsync off draws without waiting for the screen; on leaves Godot's
+
+- **Given** the display config's `vsync` off, **when** it is applied,
+  **then** the window's vsync is turned off; on, the default, **then** the
+  window keeps the mode Godot's project settings give it.
+
+Tests: `tests/core/display_pointer_test.gd::test_vsync_off_turns_the_window_s_off_and_on_leaves_godot_s`
+
+Why: Studio's projects say whether to wait for the screen; the engine
+turns it off when asked, and otherwise leaves a game's own choice in
+Godot's settings alone.
+
 ### FND-018 The log drops what is below its level, globally and per channel
 
 See DBG-037, DBG-038, DBG-039 and DBG-040.

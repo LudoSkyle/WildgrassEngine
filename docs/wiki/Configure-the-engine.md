@@ -169,6 +169,9 @@ The `display` config (`WgDisplayConfig`):
 | `resolution` | `{"x": 320, "y": 240}` | the game's size, in game pixels |
 | `window_scale` | `2` | the window at launch: the resolution times this |
 | `fullscreen` | `false` | fullscreen at launch |
+| `vsync` | `true` | off: the screen is drawn without waiting for the display; on: as Godot's project settings say |
+| `pointer` | empty | a picture shown in place of the system's pointer, in game pixels, its top left corner on the tip; empty: the system's |
+| `pointer_off` | `false` | the mouse off: no pointer, and nothing on screen reads it |
 
 - The game is drawn at the window's size, keeping its proportions (bars on the sides), with nearest filtering. Nodes move by fractions of a game pixel, so movement stays smooth.
 - `Wildgrass.display` (a `WgDisplayService`) applies it at start. The window counts the screen's points: on a Retina screen it gets twice the pixels, and looks the same size. `Wildgrass.display.screen_scale` (0: the screen's own) forces a scale.

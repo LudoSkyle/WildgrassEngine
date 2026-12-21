@@ -15,7 +15,6 @@ const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_even
 const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
 const _StudioMapTiles := preload("res://addons/wildgrass/studio/studio_map_tiles.gd")
-const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
@@ -187,7 +186,8 @@ func import_map(symbol: String) -> bool:
 		firsts.append(entry)
 	firsts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["first"] > b["first"])
 	_crack_pictures(symbol, record, firsts)
-	var studio_tiles := _studio_tiles(symbol, record, firsts)
+	var file: Variant = media.map_file(int(record.get("id", 0)))
+	var studio_tiles := _studio_tiles(symbol, record, firsts, file)
 	var width: int = map["width"]
 	var height: int = map["height"]
 	var regular: Array[Dictionary] = []
@@ -209,6 +209,9 @@ func import_map(symbol: String) -> bool:
 	root.warp_out = not records.no_warp_of(int(record.get("id", 0)))
 	root.links = records.links_of(symbol, int(record.get("id", 0)))
 	_set_sounds(root, symbol, record)
+	var panorama := media.panorama_source(int(record.get("id", 0)), file)
+	if not panorama.is_empty():
+		root.panorama = texture_of.call(media.panorama_path(panorama))
 	# The entities of neighbouring maps sort together, as Studio draws its
 	# linked maps as one.
 	root.y_sort_enabled = true
@@ -510,14 +513,12 @@ func _tile_of(raw: int, firsts: Array[Dictionary], symbol: String) -> Vector4i:
 
 ## Studio's tiles of map `symbol` (`gm.data`), from its map file's table and
 ## Studio's `tileMetadata`; {} for a map Studio gives none (no `layerData`).
-func _studio_tiles(symbol: String, record: Dictionary, firsts: Array[Dictionary]) -> Dictionary:
+func _studio_tiles(
+	symbol: String, record: Dictionary, firsts: Array[Dictionary], map: Variant
+) -> Dictionary:
 	var meta: Variant = record.get("tileMetadata")
 	if not meta is Dictionary or not (meta as Dictionary).has("layerData"):
 		return {}
-	var reader := _MarshalReader.new()
-	var map: Variant = reader.read_file(
-		data_folder.path_join("Map%03d.rxdata" % int(record.get("id", 0)))
-	)
 	var data: Variant = (map as Dictionary).get("data") if map is Dictionary else null
 	var table: Variant = (data as Dictionary).get("data") if data is Dictionary else null
 	var specials := {}
@@ -742,7 +743,8 @@ func _make_passages(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("counter", true)
 
 
-## A map's music and ambience, by the name of the file copied; with none,
+## A map's music and ambience, by the name of the file copied, at their
+## volume and pitch; with none,
 ## the one playing goes on, as Studio plays a map's sound only if it names
 ## one. A sound not found or not played by Godot: silence, as in Studio.
 func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
@@ -754,20 +756,10 @@ func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
 			problems.append("%s: %s" % [symbol, found["problem"]])
 		elif found.has("source"):
 			sound_name = StringName(_StudioSounds.game_file(found["source"]))
+			# Studio's 0 to 100 and its pitch in percent: the engine's 1 is 100.
 			var settings: Dictionary = record[key]
-			if int(settings.get("volume", 100)) != 100 or int(settings.get("pitch", 100)) != 100:
-				problems.append(
-					(
-						"%s: its %s '%s' at volume %d and pitch %d: played at 100"
-						% [
-							symbol,
-							kind,
-							found["name"],
-							int(settings.get("volume", 100)),
-							int(settings.get("pitch", 100))
-						]
-					)
-				)
+			root.set(kind + "_volume", float(settings.get("volume", 100)) / 100.0)
+			root.set(kind + "_pitch", float(settings.get("pitch", 100)) / 100.0)
 		root.set(kind, sound_name)
 		root.set("keep_" + kind, found.is_empty())
 

@@ -377,7 +377,7 @@ func _wild_pokemon(found: Dictionary) -> WgPokemon:
 		"form": maker.group_form(species, int(found.get("form", 0))),
 		"gender": int(found.get("gender", WgPokemon.Gender.NONE))
 	}
-	for key: String in ["shiny_rate", "shiny", "nature", "held_item"]:
+	for key: String in WgEncountersService.MAKER_OPTIONS:
 		if found.has(key):
 			options[key] = found[key]
 	return maker.make(species, int(found.get("level", 1)), options)

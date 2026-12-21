@@ -32,6 +32,14 @@ const VALUE_ORDER: Array[StringName] = [
 	&"hp", &"defense", &"attack", &"speed", &"special_attack", &"special_defense"
 ]
 
+## The words of a Pokémon in a day care: by its gender, its species'
+## `{pokemon}` and `{level}` given.
+const NAME_KEYS: Array[String] = [
+	"wg.daycare.pokemon.none",
+	"wg.daycare.pokemon.male",
+	"wg.daycare.pokemon.female",
+]
+
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The species that breeds with anything breeding.
 var ditto: StringName = &"ditto"
@@ -98,6 +106,11 @@ var light_ball: StringName = &"light_ball"
 ## jumps, slides, nor steps a script makes.
 var steps := 0
 
+## The texts, for `name_text()`, and the story, for a day care a value
+## names there.
+var texts: WgTextsService
+var story: WgStoryService
+
 var _maker: _PokemonMaker
 var _bag: _Bag
 ## `{number: {pokemon, levels, rate, baby, egg}}`.
@@ -148,6 +161,30 @@ func price(id: int, index: int) -> int:
 		return 0
 	var levels: Array = _daycares[id]["levels"]
 	return PRICE_RATE * (found.level - int(levels[index]) + 1)
+
+
+## `{daycare:day care,index}` in a text: the Pokémon at `index` of the day
+## care (its number, or the story value holding it: `variable_46`) as a
+## choice names it, the reference's: its species, not its nickname, and its
+## level, in its gender's words (`NAME_KEYS`); "" with none there.
+func name_text(argument: String) -> String:
+	var parts := argument.split(",")
+	var named := parts[0].strip_edges()
+	var id: Variant = named.to_int() if named.is_valid_int() else null
+	if id == null and story != null and not named.is_empty():
+		id = story.value(StringName(named))
+	var index := parts[1].strip_edges() if parts.size() > 1 else ""
+	var found := (
+		pokemon_at(int(id), index.to_int())
+		if (id is int or id is float) and index.is_valid_int() and texts != null
+		else null
+	)
+	var species := found.species_data() if found != null else null
+	if species == null:
+		return ""
+	return texts.label(
+		NAME_KEYS[found.gender], {"pokemon": texts.label(species.name), "level": found.level}
+	)
 
 
 ## The Pokémon at `index` of day care `id`; null if none.
@@ -378,9 +415,7 @@ func _egg(daycare: Dictionary) -> WgPokemon:
 	_pass_ability(made, mother)
 	_pass_moves(made, father, mother)
 	_pass_values(made, father, mother)
-	var form := made.form_data()
-	made.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
-	made.held_item = &""
+	_maker.make_egg(made)
 	return made
 
 

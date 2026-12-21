@@ -53,6 +53,9 @@ A bridge's deck is level 1:
 | `decides` | PackedStringArray | the data it answers for even left unset, hiding the tiles below for those only (Studio's tags decide their ground's particles: a bridge shows none over the pond, its water still below) | this page |
 | `jump` | Vector2i | a ledge, jumped in this direction | [Make the player walk](Make-the-player-walk) |
 | `ice` | bool | a step onto it slides on | [Make the player walk](Make-the-player-walk) |
+| `arrow` | Vector2i | a step onto it slides that way, on past it, until a step is refused or the walker stands on a `slide_stop` | [Make the player walk](Make-the-player-walk) |
+| `arrow_turns` | bool | the walker an `arrow` slides turns a quarter left at each cell | [Make the player walk](Make-the-player-walk) |
+| `slide_stop` | bool | a slide ends on it | [Make the player walk](Make-the-player-walk) |
 | `water` | bool | water: only a swimmer steps onto it, and never off it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `water_event` | String | what a swimmer walking into it runs (`waterfall`…) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `current` | Vector2i | rapids: a walker ending a step on it slides that way, as on ice | [Surf and ride a bike](Surf-and-ride-a-bike) |
@@ -60,6 +63,7 @@ A bridge's deck is level 1:
 | `swamp` | int | a swamp: 1 its border, 2 the deep swamp; slows walkers, the player sinking into the deep one | [Make the player walk](Make-the-player-walk) |
 | `slope` | Vector2i | its way down: a walker on it slides down, but the player on the bike pressing up | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `stairs` | Vector2i | stairs, the way they go up: side stairs left or right (a step sideways that way onto them climbs a row, refused if they do not go on; a step off them the other way comes down a row), other stairs up or down; a step on them may be slowed (`stairs_factor`) | [Make the player walk](Make-the-player-walk) |
+| `side_slope` | Vector2i | a side slope, the way it rises, left or right, in bands along a row: a step off a band's high end that way goes a row up, a step onto it from its top (tagged a row above the band too) a row down; what stands on it is drawn higher along the band, a whole cell at its high end | [Make the player walk](Make-the-player-walk) |
 | `cracks_to` | Vector2i | a cracked floor: the offset in its atlas of the tile it becomes once the player steps on it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `hole` | bool | a hole the player falls through (the `ride` config's `hole_event`) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `hop` | bool | an Acro Bike hop spot: hopped onto, solid or not; the player standing on it hops by itself, held on the bike | [Surf and ride a bike](Surf-and-ride-a-bike) |

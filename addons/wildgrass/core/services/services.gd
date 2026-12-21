@@ -185,6 +185,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
 	item_effects.party = party
+	item_effects.abilities = abilities
+	item_effects.daytime = daytime
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -198,6 +200,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 		[paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue]
 	)
 	walkers.encounters = encounters
+	pokemon.where = encounters.player_place
 	zones.encounters = encounters
 	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
 	honey_trees = WgHoneyTrees.new(log, config)
@@ -353,6 +356,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.texts = texts
 	party.bag = bag
 	texts.add_placeholder("party", party.name_text)
+	daycare.texts = texts
+	daycare.story = story
+	texts.add_placeholder("daycare", daycare.name_text)
 	field_moves = WgFieldMoves.new()
 	field_moves.party = party
 	field_moves.dialogue = dialogue
@@ -366,6 +372,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_moves.config = config
 	field_moves.ride = ride
 	party.field_moves = field_moves
+	items.add_use(&"honey", field_moves.use_honey)
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 
@@ -451,6 +458,11 @@ func _register_screens() -> void:
 	screens.register(
 		&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn"
 	)
+	for teleport: String in ["circle", "sweep", "zoom"]:
+		screens.register(
+			StringName("transition_" + teleport),
+			"res://addons/wildgrass/maps/transitions/%s.tscn" % teleport
+		)
 	screens.register(&"message_box", "res://addons/wildgrass/dialogue/message_box.tscn")
 	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")

@@ -199,7 +199,9 @@ var pokedex: _StudioPokedex:
 ## and make Pokémon roam (`$wild_battle`, feature 31).
 var wild_battle: _StudioWildBattle:
 	get:
-		return _StudioWildBattle.new(_events().encounters, player, _events(), pokemon_from_hash)
+		return _StudioWildBattle.new(
+			_events().encounters, player, _events(), pokemon_from_hash, call_battle_wild
+		)
 ## The quests, by Studio's numbers (`$quests`, feature 7); null without
 ## them.
 var quests: _StudioQuestWords:
@@ -376,14 +378,6 @@ func _say_item(
 		):
 			values[found.get_string(1)] = ""
 	say_after(("[reveal=%s]" % item.id if revealed else "") + line, {"values": values})
-
-
-## Color `index` of Studio's palette, as the dialogue config has it
-## (`#rrggbb`); "" without one.
-func _studio_color(index: int) -> String:
-	var dialogue: WgDialogueService = _events().dialogue
-	var colors: Array = dialogue.config().colors if dialogue != null else []
-	return "#" + str(colors[index]).trim_prefix("#") if index >= 0 and index < colors.size() else ""
 
 
 ## The item `id`, or null (logged once by the items).

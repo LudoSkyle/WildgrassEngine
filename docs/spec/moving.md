@@ -123,6 +123,46 @@ Tests: `tests/walking/stairs_test.gd::test_a_step_sideways_onto_stairs_going_up_
 `tests/walking/stairs_test.gd::test_other_steps_on_and_off_stairs_go_their_own_way`,
 `tests/walking/stairs_test.gd::test_a_step_up_or_down_stairs_going_up_is_plain`
 
+### MVE-139 A step off a side slope's high end goes a row up; onto it from its top, a row down; what stands on it rises along it
+
+Side slopes are cells whose tile data `side_slope` is the way they rise,
+left or right, in bands along a row. A step sideways along a band, or onto
+its low end, is plain; a step off its high end, that way, goes a row up,
+a diagonal step (MVE-009) refused like one; from off a band, a step onto
+a slope rising the other way goes a row down (the band's top cell is
+tagged a row above it too). Steps up and down are plain. What a walker
+shows rises along the band: on a cell of it, by its share of the band
+counted from the cell before its low end, a whole cell on the high end;
+during a step, from its cell's rise to its landing's, so it stays level
+on the step a row up or down. Every walker, as the reference's.
+
+- **Given** a band rising right on row 5, columns 3 to 5, **when** a
+  walker on (2, 5) steps right five times, **then** it reaches (3, 5),
+  (4, 5), (5, 5), (6, 4), (7, 4), facing right.
+- **Given** the band's top cell (5, 4) tagged too, **when** a walker on
+  (6, 4) steps left four times, **then** it reaches (5, 5), (4, 5),
+  (3, 5), (2, 5).
+- **Given** a band rising left, **when** a walker steps along it leftward
+  then rightward, **then** it goes a row up off its high end, a row down
+  onto it.
+- **Given** a walker on the band, **when** it steps up then down, **then**
+  each step is plain; off the high end with both ways round the corner
+  taken, it is refused.
+- **Given** a walker stepping onto the band of three, **then** what it
+  shows rises by its share of a third of a cell, a third once there,
+  two thirds on the next cell, a whole cell on the high end; on the step a row up, it is shown level,
+  and on landing nothing is lifted.
+
+Tests: `tests/walking/side_slopes_test.gd::test_up_a_slope_rising_right_the_step_off_its_high_end_goes_a_row_up`,
+`tests/walking/side_slopes_test.gd::test_onto_a_slope_from_its_top_the_step_goes_a_row_down`,
+`tests/walking/side_slopes_test.gd::test_a_slope_rising_left_goes_up_leftwards_and_down_rightwards`,
+`tests/walking/side_slopes_test.gd::test_up_and_down_on_a_slope_and_a_blocked_high_end_are_plain`,
+`tests/walking/side_slopes_test.gd::test_what_it_shows_rises_along_the_band_and_stays_level_on_the_step_up`
+
+Why: the reference lifts the sprite along the band and moves the
+character a row only at its ends; a diagonal step there keeps the
+camera moving smoothly where the reference scrolls the map a row.
+
 ### MVE-133 A step on stairs goes at the movement config's share of its pace
 
 The `movement` config's `stairs_factor` is the share of its pace a step
@@ -204,7 +244,7 @@ bottom centre `shadow_drop` pixels under the walker's ground line) is put
 under each walker as it enters, and under the walkers kept from map to map
 as each map is built, while `shadow_flag` is on then: the reference's
 character shadows, read as its sprites are made. It shows while the
-walker's sprite does, unless the walker casts none (`casts_shadow`), a
+walker's sprite does (a walker with no sprite, none), unless the walker casts none (`casts_shadow`), a
 script hides it (`shadow_shown`), it swims or sinks in a swamp; as faint as
 its sprite; a quarter smaller each cell of a jump's height, none from four.
 A walker wearing it shows no `Shadow` of its own. No `shadow`: none, as
@@ -217,6 +257,8 @@ before.
 - **Given** its sprite hidden, swimming, sinking, hidden by a script or
   casting none, **then** none shows; at half its sprite's opacity, half
   too.
+- **Given** a walker with no sprite (an event with no picture), **then**
+  none shows.
 - **Given** jumps 8, 40 and 70 px high, **then** at their top it is whole,
   half, and none.
 - **Given** the flag `switch_2` off as a walker enters, **then** none; on
@@ -233,7 +275,12 @@ Tests: `tests/walking/worn_shadow_test.gd::test_with_no_shadow_in_the_config_a_w
 `tests/walking/worn_shadow_test.gd::test_in_the_air_it_is_a_quarter_smaller_each_cell_high_and_none_from_four`,
 `tests/walking/worn_shadow_test.gd::test_its_flag_is_read_as_a_map_is_built_the_walkers_kept_dressed_again`,
 `tests/walking/worn_shadow_test.gd::test_a_shadow_that_is_no_picture_is_logged_once_and_none_worn`,
-`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`
+`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`,
+`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`
+
+Why: it showed under a walker with no sprite, a shadow alone on the
+ground; the reference shows none under an event with no picture.
+Changed 2026-12-21.
 
 ## Ledges and ice
 
@@ -297,6 +344,36 @@ off walks on ice as anywhere.
 Tests: `tests/walking/walker_test.gd::test_ice_slides_the_walker_straight_until_stopped_or_off_the_ice`,
 `tests/walking/walker_test.gd::test_a_walker_that_does_not_slide_walks_on_ice`,
 `tests/walking/walker_test.gd::test_feet_go_on_from_step_to_step_and_freeze_on_ice`
+
+### MVE-137 An arrow slides the walker its way, on past it, until it is stopped or on a stop
+
+A cell's tile data `arrow` (a direction) slides a walker that steps onto
+it, as ice: its next steps go the arrow's way, facing it, asked nothing;
+the way is kept off the arrows, as the reference's Rocket hideout, until a
+step is refused or the walker ends a step on a cell whose `slide_stop` is
+on. An arrow whose `arrow_turns` is on turns the walker a quarter left at
+each cell (down, right, up, left) instead, and once more as a step is
+refused, as the reference's. A current or a slope on the way
+forgets the arrow. A walker whose `slides` is off walks over arrows.
+
+- **Given** an arrow down and a wall four cells below it, **when** a
+  walker steps onto the arrow, **then** it slides down to the cell above
+  the wall, facing down, asked nothing; a step onto ice then slides the
+  way it went.
+- **Given** an arrow down and a stop two cells below, **then** the walker
+  stops on the stop.
+- **Given** a turning arrow right, **when** a walker facing right steps
+  onto it, **then** it slides right facing up, then left, and ends
+  facing down at the wall.
+- **Given** a slope after an arrow right, **then** the walker slides down
+  the slope and stops off it.
+- **Given** a walker that does not slide, **then** it stays on the arrow.
+
+Tests: `tests/walking/arrows_test.gd::test_an_arrow_slides_the_walker_its_way_on_past_it_until_stopped`,
+`tests/walking/arrows_test.gd::test_a_stop_ends_an_arrow_s_slide_on_it`,
+`tests/walking/arrows_test.gd::test_a_turning_arrow_turns_the_walker_a_quarter_left_at_each_cell`,
+`tests/walking/arrows_test.gd::test_a_slope_on_the_way_forgets_the_arrow`,
+`tests/walking/arrows_test.gd::test_a_walker_that_does_not_slide_walks_over_arrows`
 
 ## Animation
 
@@ -557,14 +634,14 @@ Tests: `tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_area`,
 `tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_map_and_area_wherever_the_map_is_shown`,
 `tests/walking/characters_test.gd::test_a_wanderer_never_walks_into_a_neighbour_shown_beside_its_map`
 
-### MVE-040 A wanderer never steps onto a ledge or onto ice
+### MVE-040 A wanderer never steps onto a ledge, ice or an arrow
 
 It would leave its area with no way back.
 
-- **Given** a wanderer boxed by walls, a ledge and ice, **when** it wanders,
-  **then** it never leaves its cell.
+- **Given** a wanderer boxed by a wall, a ledge, ice and an arrow, **when**
+  it wanders, **then** it never leaves its cell.
 
-Tests: `tests/walking/characters_test.gd::test_a_wanderer_never_steps_onto_a_ledge_or_ice`
+Tests: `tests/walking/characters_test.gd::test_a_wanderer_never_steps_onto_a_ledge_ice_or_an_arrow`
 
 ### MVE-041 A wanderer waits its pause, and may only turn
 
@@ -882,19 +959,77 @@ Tests: `tests/walking/followers_test.gd::test_out_of_place_it_waits_on_its_leade
 
 ### MVE-068 The line goes with the traveller, never with a map
 
-A warp puts it hidden on the traveller's cell; a seam carries it on in
-step; a reload, back to the title, or a neighbour dropped does not take
-it.
+A warp places it as MVE-138 says; a seam carries it on in step; a reload
+keeps its places; back to the title, or a neighbour dropped, does not
+take it.
 
-- **Given** a follower behind the player, **when** the player goes through
-  a house's door, **then** the follower is in the house, hidden on the
-  player's cell.
+- **Given** a follower one cell behind the player, **when** the map is
+  loaded again, **then** the follower is on the same cell, shown, and
+  steps on with the player.
 
-Tests: `tests/walking/followers_test.gd::test_a_warp_puts_the_line_on_the_new_map_hidden_on_the_travellers_cell`,
-`tests/walking/followers_test.gd::test_crossing_a_seam_carries_the_line_on_in_step`,
-`tests/walking/followers_test.gd::test_the_line_survives_a_reload_and_the_title`,
+Tests: `tests/walking/followers_test.gd::test_crossing_a_seam_carries_the_line_on_in_step`,
+`tests/walking/followers_test.gd::test_the_line_survives_a_reload_keeping_its_places_and_the_title`,
 `tests/walking/followers_test.gd::test_a_neighbour_dropped_on_a_crossing_does_not_take_the_line`,
 `tests/walking/followers_test.gd::test_an_exit_door_does_not_move_it_and_a_map_leaving_does_not_take_it`
+
+### MVE-138 After a warp the line stands behind the traveller, shown at once; between two maps outside it keeps its places
+
+Placed as the traveller arrives, before the screen shows again, as the
+reference's. By default the first follower stands one cell behind the
+traveller (opposite the way it faces), facing that way, shown at once,
+and steps onto the traveller's cell at its next step; the others wait
+hidden under it, each showing as the one before it steps off. Where no
+step leads from there to the traveller (a wall, the map's edge), the line
+waits hidden on the traveller's cell, as when a follower joins. Between
+two maps that are both `outside`, each follower keeps its place beside
+the traveller. The filter hook
+`followers_placed(how, map, why)`, `why` being `arrived`, may answer
+`behind`, `kept` or `waiting`.
+
+The line turned on again (`enabled`), as the reference makes its
+followers anew: on a map `outside`, the first stands one cell behind the
+traveller, shown, the others under it, where a step leads from there;
+else the line waits hidden on the traveller's cell. The same hook, `why`
+being `shown`, is asked `behind` outside, `waiting` inside.
+
+- **Given** two followers, **when** the player goes through a house's
+  door, **then** the first is shown one cell behind the player as it
+  arrives, the second hidden under it; the next step, the first steps
+  onto the player's cell and the second shows, then follows it.
+- **Given** walls all around the mat, **then** the follower waits hidden
+  on the player's cell.
+- **Given** two followers above the player and above left, **when** the
+  player goes from a map outside to another, arriving facing down,
+  **then** they are above it and above left there, shown, and each steps
+  on after the one it follows; from a map inside, **then** the follower
+  stands above the player, facing down.
+- **Given** the line hidden on the player's cell, **when** the player
+  warps, **then** the first shows behind it.
+- **Given** a hook answering `waiting`, **then** the follower waits
+  hidden on the player's cell; the hook was asked `behind`.
+- **Given** two followers and the line off, the player facing down, **when**
+  the line is turned on on a map outside, **then** the first is shown
+  above the player facing down, the second hidden under it; inside, or
+  with a wall above the player, both wait hidden on the player's cell.
+- **Given** a hook answering `behind`, **when** the line is turned on
+  inside, **then** the first is shown above the player; the hook was
+  asked `waiting`, with the map and `shown`.
+
+Why: the reference repositions its followers at the end of every warp,
+one cell behind the player, visible at once; the line hidden until the
+first step showed the player alone at every door. Studio's doors turn
+the line off for the warp and on after it, so where the reference makes
+its followers anew is what shows them there.
+
+Tests: `tests/walking/followers_test.gd::test_a_warp_shows_the_first_follower_at_once_a_cell_behind_the_traveller_the_next_under_it`,
+`tests/walking/followers_test.gd::test_a_warp_with_no_way_behind_the_traveller_leaves_the_line_hidden_on_its_cell`,
+`tests/walking/followers_test.gd::test_between_two_maps_outside_the_line_keeps_its_places`,
+`tests/walking/followers_test.gd::test_from_a_map_inside_to_one_outside_the_line_goes_behind_the_traveller`,
+`tests/walking/followers_test.gd::test_the_followers_placed_hook_may_keep_the_line_waiting_on_the_travellers_cell`,
+`tests/walking/followers_shown_test.gd::test_turned_on_outside_the_first_shows_behind_the_traveller_the_next_under_it`,
+`tests/walking/followers_shown_test.gd::test_turned_on_inside_the_line_waits_on_the_traveller_s_cell`,
+`tests/walking/followers_shown_test.gd::test_turned_on_outside_with_no_way_behind_the_line_waits_on_the_traveller_s_cell`,
+`tests/walking/followers_shown_test.gd::test_the_followers_placed_hook_says_where_the_line_turned_on_stands`
 
 ### MVE-069 `enabled` and the `followers_shown` hook keep the line off a map
 

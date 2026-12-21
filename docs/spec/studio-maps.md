@@ -424,6 +424,28 @@ Tests: `tests/studio/maps_test.gd::test_the_stairs_tags_go_their_way`,
 `tests/studio/surfing_test.gd::test_studio_s_stairs_slow_a_step_a_speed_from_speed_2`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
 
+### SMP-042 The Rocket hideout's arrow tags slide the player their way; 401 stops them
+
+The reference's arrows 432 to 435 (left, down, up, right) get the
+engine's `arrow` data (MVE-137); its turning arrows 436 to 439, the same
+ways, and `arrow_turns`; its stop (401), `slide_stop`. The Rocket
+hideout's arrows slide the player as in the reference.
+
+- **Given** the tags, **when** imported, **then** 432 to 439 send left,
+  down, up, right, twice; only the last four turn; only 401 stops.
+
+Tests: `tests/studio/slide_tags_test.gd::test_the_arrow_tags_send_their_way_the_last_four_turning_and_the_stop_stops`
+
+### SMP-043 The side slope tags rise left (415) and right (423)
+
+The reference's side slopes get the engine's `side_slope` data (MVE-139):
+415 rises left, 423 right.
+
+- **Given** the tags, **when** imported, **then** 415 rises left, 423
+  right, the side stairs (417) and plain ground none.
+
+Tests: `tests/studio/slide_tags_test.gd::test_the_side_slope_tags_rise_left_and_right`
+
 ### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
 
 The border (421) is `swamp` 1, the deep swamp (422) `swamp` 2. The
@@ -515,6 +537,29 @@ map keeps no ids (`gm.data` reads 0).
 
 Tests: `tests/studio/map_tiles_test.gd::test_a_map_file_unread_or_disagreeing_with_studio_s_tiles_is_reported_keeping_none`,
 `tests/studio/map_tiles_test.gd::test_studio_s_cells_not_the_map_s_size_are_reported`
+
+### SMP-050 A map's tileset's panorama is copied as it is and drawn under the map
+
+The reference draws, under a map's tiles, the panorama of its tileset
+(`Tilesets.rxdata`, the tileset of the map file's `tileset_id`): Beach's and
+Tundra's puddles and ice show it through. The import copies that picture,
+found as Studio finds it (its name in any case), into `panoramas/` beside
+the tiles, once, as it is: it is drawn at one pixel a game pixel, the
+tiles' own scale. The map's `panorama` is it (MAP-066). Its hue is never
+applied, as in the reference.
+
+- **Given** map 1 on a tileset with the panorama `puddle_sky` and the
+  picture `Puddle_Sky.png`, **when** its textures are written and it is
+  imported, **then** the picture is copied whole, once, and is the map's
+  panorama.
+- **Given** a tileset with no panorama, or no `Tilesets.rxdata`, **then**
+  the map has none and nothing is told.
+- **Given** a panorama with no picture, or a `Tilesets.rxdata` that is not
+  Marshal data, **then** it is told, once, and the map has none.
+
+Tests: `tests/studio/map_panorama_test.gd::test_a_map_s_tileset_s_panorama_is_copied_as_it_is_and_drawn_under_its_tiles`,
+`tests/studio/map_panorama_test.gd::test_a_tileset_with_no_panorama_or_none_read_gives_the_map_none`,
+`tests/studio/map_panorama_test.gd::test_a_panorama_without_its_picture_or_tilesets_unread_is_reported`
 
 ### SMP-036 The musics and battle backgrounds scripts name are copied, a name cut over two lines whole
 

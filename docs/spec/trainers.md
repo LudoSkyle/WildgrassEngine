@@ -1496,7 +1496,9 @@ Tests: `tests/studio/trainers_import_test.gd::test_its_battle_id_gives_its_battl
 - **Given** a Beedrill of levels 30 to 32 with a shiny rate of 0, and a
   Whirlipede with a rate of 0.25, **when** they are imported, **then**
   the Beedrill's level is drawn from 30 to 32 and it is never shiny, the
-  Whirlipede shiny once in 4; an automatic one draws as any Pokémon.
+  Whirlipede's code drawn as any Pokémon's, then one more draw at 0.25
+  (`shiny_chance`, as a wild one's, ENC-070); an automatic one draws as
+  any Pokémon.
 - **Given** moves Studio leaves unset (`__undef__`), **when** imported,
   **then** those places keep the moves learned by level; four unset are
   no moves given.
@@ -1504,6 +1506,11 @@ Tests: `tests/studio/trainers_import_test.gd::test_its_battle_id_gives_its_battl
   **then** an empty move: the maker takes that place away (PKM-030).
 
 Tests: `tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`
+
+Why: the reference makes a trainer's Pokémon as a wild group's: the same
+extra settings read, the code drawn, then the rate once. The engine does
+the same (`setup_of` of the encounters' import, shared); the rate was the
+code's, drawn with the Shiny Charm's tries. Changed 2026-12-21.
 
 ### TRN-072 Its pictures and musics are Studio's files, copied into the game
 
