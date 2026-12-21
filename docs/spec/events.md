@@ -62,6 +62,30 @@ on.
 
 Tests: `tests/events/events_test.gd::test_it_blocks_when_it_shows_and_is_not_through`
 
+### EVT-146 A faced event showing nothing is walked over, and only the action key facing it starts it
+
+`faced`: a hidden item. Showing a sheet, it blocks as any event.
+
+- **Given** a faced action event showing nothing ahead, **when** the player
+  steps, **then** the step ends on its cell and nothing starts; showing a
+  sheet, the step fails.
+- **Given** it ahead, **when** the player presses the action key, **then**
+  it starts; under the player, it does not.
+- **Given** a faced touch event, **when** the player steps onto it, **then**
+  nothing starts; faced with the action key, it starts. A faced event touch
+  event under the player never starts.
+
+Tests: `tests/events/faced_events_test.gd::test_showing_nothing_it_blocks_nothing_and_the_player_walks_over_it`,
+`tests/events/faced_events_test.gd::test_showing_a_sheet_it_blocks_as_any_event`,
+`tests/events/faced_events_test.gd::test_the_action_key_starts_it_faced`,
+`tests/events/faced_events_test.gd::test_the_action_key_never_starts_it_under_the_player`,
+`tests/events/faced_events_test.gd::test_a_touch_one_never_starts_stepped_on_but_does_faced`,
+`tests/events/faced_events_test.gd::test_an_event_touch_one_under_the_player_never_starts`
+
+Why: the main games' hidden items are walked over and found by pressing A
+facing them; the reference's player passes any event showing nothing, and
+an invisible one starts only faced.
+
 ## Starting
 
 ### EVT-004 The action key starts the event faced, which faces the player while its list runs, then turns back

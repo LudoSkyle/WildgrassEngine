@@ -121,14 +121,21 @@ func test_the_condition_holds_when_one_is_found() -> void:
 	assert_array(_audio.played).is_equal(["dowsing"])
 
 
-func test_the_import_makes_obj_invisible_or_invisible_in_its_name_an_invisible_blocker() -> void:
+func test_the_import_makes_obj_invisible_or_invisible_in_its_name_faced_never_a_blocker() -> void:
 	var reader := StudioEvents.new("")
-	var blocking: Array = []
+	var read: Array = []
 	for name: String in ["OBJ_INVISIBLE", "invisible_coins", "OBJ_INVISIBLE2", "Coins"]:
 		var made := reader.build_event(EventsTest.event([EventsTest.page([])], name), 16)
-		blocking.append(made.invisible_blocker)
+		read.append([made.faced, made.invisible_blocker])
 		made.free()
-	assert_array(blocking).is_equal([true, true, false, false])
+	assert_array(read).is_equal([[true, false], [true, false], [false, false], [false, false]])
+
+
+func test_one_under_the_player_is_found_and_the_player_keeps_its_way() -> void:
+	_hidden(Vector2i.ZERO, 1)
+	assert_bool(await _search()).is_true()
+	assert_that(_world.player.facing).is_equal(Vector2i.UP)
+	assert_array(_audio.played).is_equal(["dowsing"])
 
 
 class FakeAudio:

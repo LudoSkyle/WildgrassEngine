@@ -543,7 +543,10 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.title = name
 	# A berry tree's place is solid and faced, planted or not (feature 28):
 	# the reference's, never planted, shows nothing and is stepped on.
-	node.invisible_blocker = is_invisible(name) or is_berry_tree(event)
+	node.invisible_blocker = is_berry_tree(event)
+	# An invisible event (a hidden item) is walked over and faced, as the
+	# reference's: its player passes events showing nothing.
+	node.faced = is_invisible(name)
 	node.ground_particles = not (name.contains(PARTICLE_OFF) or name.contains(SPRITE_OFF))
 	node.reflects = name.contains(REFLECTION_ON)
 	node.follows = follows_of(name)

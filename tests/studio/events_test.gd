@@ -103,8 +103,9 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 	made["x"] = 2
 	made["y"] = 3
 	var node := _events.build_event(made, 16)
-	assert_array([node.name, node.event_id, node.position, node.invisible_blocker]).is_equal(
-		[&"Event4", 4, Vector2(40, 56), true]
+	(
+		assert_array([node.name, node.event_id, node.position, node.invisible_blocker, node.faced])
+		. is_equal([&"Event4", 4, Vector2(40, 56), false, true])
 	)
 	assert_str(node.title).is_equal("invisible_box")
 	assert_object(node.get_node("Sprite")).is_instanceof(WgCharacterSprite)

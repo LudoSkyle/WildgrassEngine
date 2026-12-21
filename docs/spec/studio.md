@@ -2310,16 +2310,24 @@ found; one erased until the map is built again is, as the reference.
 Tests: `tests/studio/dowsing_test.gd::test_only_an_invisible_event_is_found_obj_invisible_or_tagged`,
 `tests/studio/dowsing_test.gd::test_one_deleted_for_good_is_not_found_one_erased_for_now_is`
 
-### STU-153 An event named `OBJ_INVISIBLE` is imported an invisible blocker
+### STU-153 An event named `OBJ_INVISIBLE` is imported faced, never a blocker
 
-As one with `invisible_` in its name: it blocks its cell with nothing
-shown and is faced (EVT-003). The sample's map 020 has one (event 15).
+As one with `invisible_` in its name: showing nothing, the player walks
+over it and finds it facing it (EVT-146). The sample's map 020 has one
+(event 15). The dowsing machine finds one under the player, who keeps its
+way.
 
 - **Given** events named `OBJ_INVISIBLE`, `invisible_coins`,
   `OBJ_INVISIBLE2` and `Coins`, **when** imported, **then** the first two
-  are invisible blockers, the others not.
+  are faced, none an invisible blocker.
+- **Given** an invisible event under the player facing up, **when** it
+  searches, **then** it is found, the sound plays, the player faces up.
 
-Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_invisible_in_its_name_an_invisible_blocker`
+Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_invisible_in_its_name_faced_never_a_blocker`,
+`tests/studio/dowsing_test.gd::test_one_under_the_player_is_found_and_the_player_keeps_its_way`
+
+Why: the reference's player passes an event showing nothing, invisible or
+not; it starts only faced (its `over_trigger?` is false).
 
 ## Studio's PC
 
