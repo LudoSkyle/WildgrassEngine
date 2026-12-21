@@ -283,7 +283,8 @@ func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
 				"hold_pockets": ["items", "balls", "medicine", "berries"],
 				"evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd",
 				"evolutions_of": "zero",
-				"stored_flag": "switch_9"
+				"stored_flag": "switch_9",
+				"poison_faint_flag": "switch_77"
 			}
 		)
 	)
@@ -296,7 +297,7 @@ func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
 				FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json")
 			)
 		)
-		. is_equal({"size": 3.0, "stored_flag": "switch_9"})
+		. is_equal({"size": 3.0, "stored_flag": "switch_9", "poison_faint_flag": "switch_77"})
 	)
 	assert_str(_importer.write_party_config()).is_empty()
 

@@ -1,7 +1,8 @@
 ## Drives its walker from the input actions of the `movement` config: tap to
 ## turn, hold to walk, the last direction pressed wins, run while held (or
 ## always, with `auto_run`); the filter hooks `hold_seconds` and `can_run`
-## have their say (a ride's, feature 36), and `step_taken` may take the step
+## have their say (a ride's, feature 36), running only while the `movement`
+## config's `run_condition` holds, and `step_taken` may take the step
 ## (the Acro Bike hopping instead); stuck in the deep swamp, it only turns
 ## until enough turns free it (the `movement` config's `swamp_stuck_chance`
 ## and `swamp_stuck_turns`, at each step into it, as the reference's); the
@@ -81,7 +82,7 @@ func _drive(walker: WgWalker, delta: float) -> void:
 	if _held_for >= hold:
 		if bool(walkers.hooks.filter(&"step_taken", false, [walker, _active])):
 			return
-		var run := walkers.auto_run or walkers.is_held("run")
+		var run := (walkers.auto_run or walkers.is_held("run")) and _may_run(walkers)
 		walker.step(_active, run and bool(walkers.hooks.filter(&"can_run", true, [walker])))
 
 
@@ -89,6 +90,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var walker := get_parent() as WgWalker
 	if walker != null and _PlayerPointer.click(event, walker):
 		get_viewport().set_input_as_handled()
+
+
+## True if the `movement` config's `run_condition` holds now (empty:
+## always): held or always on, running waits for it.
+func _may_run(walkers: WgWalkersService) -> bool:
+	var condition := walkers.movement().run_condition
+	return condition.is_empty() or walkers.story != null and walkers.story.check(condition)
 
 
 ## At each step into the deep swamp, whether it holds the walker, and for

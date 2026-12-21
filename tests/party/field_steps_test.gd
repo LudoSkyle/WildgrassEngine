@@ -1,0 +1,359 @@
+extends GdUnitTestSuite
+
+# What each step on the map does to the party (`WgFieldSteps`): poison
+# hurts the poisoned every fourth step counted, cures one brought to 1 HP
+# or knocks it out under its flag, the Nuzlocke mode burying it, and plays
+# at the step's end; walking makes the party friendlier; the save keeps
+# the steps counted.
+
+const World := preload("res://tests/support/walking_world.gd")
+
+var _world: World
+var _steps: WgFieldSteps
+var _audio: FakeAudio
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_world.trainer.reset()
+	_world.pokemon.reset()
+	for id: StringName in [&"zubat", &"togepi"]:
+		var species := WgSpecies.new()
+		species.id = id
+		species.name = String(id).capitalize()
+		var form := WgSpeciesForm.new()
+		form.base_stats.assign(
+			{
+				&"hp": 100,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
+		form.abilities.assign([&"inner_focus"])
+		form.female_rate = -1.0
+		species.forms.append(form)
+		_world.species.register(species)
+	var nature := WgNature.new()
+	nature.id = &"hardy"
+	_world.natures.register(nature)
+	_steps = _world.services.field_steps
+	_audio = FakeAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_steps.audio = _audio
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+## A Pokémon of the party at `hp`, with `status`.
+func _member(status: StringName = &"", hp := 20, ability: StringName = &"inner_focus") -> WgPokemon:
+	var made := _world.pokemon.make(&"zubat", 30, {"nature": &"hardy", "trainer_id": 7})
+	made.ability = ability
+	made.hp = hp
+	made.status = status
+	_world.party.add(made)
+	return made
+
+
+func _walk(count: int, counted := true) -> void:
+	for _step in count:
+		_steps.step(counted)
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+## Plays what poison did, not waited for: its first value true once over.
+func _play() -> Array:
+	var done := [false]
+	var playing := func() -> void:
+		await _steps.play()
+		done[0] = true
+	playing.call()
+	return done
+
+
+## The message under way once written.
+func _written() -> String:
+	for _frame in 3:
+		await await_idle_frame()
+	var box := _world.dialogue.box
+	box.set_process(false)
+	box.advance(10.0)
+	return box.shown_text()
+
+
+func test_every_fourth_counted_step_hurts_the_poisoned_by_status_not_immunity_nor_an_egg() -> void:
+	var poisoned := _member(&"poison")
+	var badly := _member(&"toxic")
+	var immune := _member(&"poison", 20, &"immunity")
+	var burnt := _member(&"burn")
+	var egg := _member(&"poison")
+	egg.steps_left = 5
+	var told := [0]
+	_world.party.changed.connect(func() -> void: told[0] += 1)
+	# Steps not counted count nothing.
+	_walk(8, false)
+	assert_array([_steps.steps, poisoned.hp, _steps.has_news()]).is_equal([0, 20, false])
+	_walk(3)
+	assert_array([poisoned.hp, badly.hp, _steps.has_news(), told[0]]).is_equal([20, 20, false, 0])
+	_walk(1)
+	assert_array([poisoned.hp, badly.hp, immune.hp, burnt.hp, egg.hp, told[0]]).is_equal(
+		[19, 18, 20, 20, 20, 1]
+	)
+	assert_array([poisoned.status, badly.status, _steps.has_news()]).is_equal(
+		[&"poison", &"toxic", true]
+	)
+	# Every fourth: three more, nothing.
+	_walk(3)
+	assert_int(poisoned.hp).is_equal(19)
+	_walk(1)
+	assert_array([poisoned.hp, badly.hp]).is_equal([18, 16])
+	# Off, as from the fifth generation.
+	_world.party.config().poison_steps = 0
+	_walk(8)
+	assert_array([poisoned.hp, _steps.steps]).is_equal([18, 16])
+	# A rhythm of the game's, and its own spared.
+	_world.party.config().poison_steps = 2
+	_world.party.config().poison_spared.assign(["inner_focus"])
+	_walk(2)
+	assert_array([poisoned.hp, immune.hp]).is_equal([18, 19])
+
+
+func test_brought_down_to_1_hp_it_is_cured_there_then_said_after_the_sound_and_flash() -> void:
+	var weak := _member(&"poison", 2)
+	weak.nickname = "Weak"
+	var badly := _member(&"toxic", 3)
+	badly.nickname = "Badly"
+	badly.status_count = 4
+	var strong := _member(&"poison", 3)
+	var last := _member(&"poison", 1)
+	last.nickname = "Last"
+	_walk(4)
+	(
+		assert_array(
+			[weak.hp, weak.status, badly.hp, badly.status, badly.status_count, last.hp, last.status]
+		)
+		. is_equal([1, &"", 1, &"", 0, 1, &""])
+	)
+	assert_array([strong.hp, strong.status]).is_equal([2, &"poison"])
+	assert_array(_audio.played).is_empty()
+	var done := _play()
+	assert_array(_audio.played).is_equal(["play poison"])
+	assert_object(_world.screen.flash_color).is_equal(Color8(123, 55, 123, 128))
+	assert_str(await _written()).is_equal("Weak was cured of poisoning.")
+	_press("ui_accept")
+	assert_str(await _written()).is_equal("Badly was cured of poisoning.")
+	_press("ui_accept")
+	assert_str(await _written()).is_equal("Last was cured of poisoning.")
+	_press("ui_accept")
+	for _frame in 3:
+		await await_idle_frame()
+	assert_array([done[0], _steps.has_news()]).is_equal([true, false])
+	# Played once: nothing more.
+	await _steps.play()
+	assert_array(_audio.played).is_equal(["play poison"])
+
+
+func test_under_its_flag_it_is_knocked_out_at_0_said_and_buried_by_the_nuzlocke() -> void:
+	_world.party.config().poison_faint_flag = "hard"
+	_world.story.set_flag(&"hard")
+	var fainting := _member(&"poison", 1)
+	fainting.nickname = "Gone"
+	fainting.held_item = &"oran_berry"
+	var staying := _member(&"poison", 2)
+	var healthy := _member()
+	_walk(4)
+	assert_array([fainting.hp, fainting.status, staying.hp, staying.status]).is_equal(
+		[0, &"", 1, &"poison"]
+	)
+	# No Nuzlocke: it stays in the party, knocked out.
+	assert_int(_world.party.size()).is_equal(3)
+	var done := _play()
+	assert_str(await _written()).is_equal("Gone fainted!")
+	_press("ui_accept")
+	for _frame in 3:
+		await await_idle_frame()
+	assert_bool(done[0]).is_true()
+	# The flag off: cured at 1 HP again.
+	_world.story.clear_flag(&"hard")
+	_walk(4)
+	assert_array([staying.hp, staying.status]).is_equal([1, &""])
+	# The Nuzlocke mode on: buried, its item taken back (to the bag).
+	_world.services.nuzlocke.config().on_flag = "nuzlocke"
+	_world.story.set_flag(&"nuzlocke")
+	_world.story.set_flag(&"hard")
+	staying.status = &"poison"
+	_walk(4)
+	assert_array([_world.party.size(), _world.services.nuzlocke.graveyard.size()]).is_equal([1, 2])
+	assert_object(_world.services.nuzlocke.graveyard[1]).is_same(staying)
+	assert_object(_world.services.nuzlocke.graveyard[0]).is_same(fainting)
+	assert_object(_world.party.at(0)).is_same(healthy)
+	assert_str(String(fainting.held_item)).is_empty()
+
+
+func test_poison_plays_at_the_step_s_end_after_the_repel_before_the_hatching_and_battle() -> void:
+	_member(&"poison")
+	var egg := _world.pokemon.make(&"togepi", 1, {"nature": &"hardy", "trainer_id": 7})
+	egg.steps_left = 1
+	_world.party.add(egg)
+	_world.screens.register(&"hatching", "")
+	var fake := FakeEncounters.new(
+		_world.paths,
+		_world.logger,
+		_world.config,
+		_world.maps,
+		_world.story,
+		_world.species,
+		_world.tiles,
+		_world.hooks,
+		_world.pokedex,
+		_world.dialogue
+	)
+	fake.party = _world.party
+	_audio.order = fake.order
+	_audio.waiting = _world.party
+	_world.walkers.encounters = fake
+	_world.map()
+	var player := _world.walker(Vector2i(2, 2))
+	_world.maps.traveller = player
+	_steps.steps = 3
+	player.step(Vector2i.RIGHT)
+	player.advance(1.0)
+	await await_idle_frame()
+	assert_array(fake.order).is_equal(["repel", "poison hatching", "battle hatched"])
+	assert_bool(_steps.has_news()).is_false()
+
+
+func test_poison_alone_at_the_step_s_end_plays_too() -> void:
+	_member(&"poison")
+	_world.walkers.encounters = null
+	_world.map()
+	var player := _world.walker(Vector2i(2, 2))
+	_world.maps.traveller = player
+	_steps.steps = 3
+	player.step(Vector2i.RIGHT)
+	player.advance(1.0)
+	await await_idle_frame()
+	assert_array(_audio.played).is_equal(["play poison"])
+	assert_bool(_steps.has_news()).is_false()
+
+
+func test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friendship() -> void:
+	var low := _member()
+	low.friendship = 50
+	var middle := _member()
+	middle.friendship = 100
+	var high := _member()
+	high.friendship = 220
+	var luxury := _member()
+	luxury.friendship = 50
+	luxury.ball = &"luxury_ball"
+	var belled := _member()
+	belled.friendship = 50
+	belled.held_item = &"soothe_bell"
+	var egg := _member()
+	egg.steps_left = 9
+	egg.friendship = 30
+	# Each bracket its own gain: 100 is the second's first.
+	_world.party.config().walking_friendship.assign([3, 2, 1])
+	var probe := RandomNumberGenerator.new()
+	probe.seed = 7
+	_steps.random.seed = 7
+	var expected := [50, 100, 220, 50, 50, 30]
+	for period in 6:
+		_walk(127)
+		assert_int(low.friendship).is_equal(expected[0])
+		_walk(1)
+		if probe.randi_range(1, 2) == 1:
+			expected[0] += 3
+			expected[1] += 2
+			expected[2] += 1
+			expected[3] += 6
+			# 3 × 1.5, rounded down.
+			expected[4] += 4
+		(
+			assert_array(
+				[
+					low.friendship,
+					middle.friendship,
+					high.friendship,
+					luxury.friendship,
+					belled.friendship,
+					egg.friendship
+				]
+			)
+			. is_equal(expected)
+		)
+	# Both sides of the draw were seen.
+	assert_int(low.friendship).is_between(53, 65)
+	# Off.
+	_world.party.config().friendship_steps = 0
+	_walk(256)
+	assert_int(egg.friendship).is_equal(30)
+
+
+func test_the_save_keeps_the_steps_counted_an_older_one_none() -> void:
+	_walk(3)
+	assert_dict(_steps.state()).is_equal({"steps": 3})
+	_member(&"poison")
+	_walk(1)
+	assert_bool(_steps.has_news()).is_true()
+	_steps.restore({"steps": 9})
+	assert_array([_steps.steps, _steps.has_news()]).is_equal([9, false])
+	_steps.restore({})
+	assert_int(_steps.steps).is_equal(0)
+	_steps.restore({"steps": -2})
+	assert_int(_steps.steps).is_equal(0)
+	_walk(5)
+	_steps.reset()
+	assert_int(_steps.steps).is_equal(0)
+	assert_bool(_world.save.has_part(&"field_steps")).is_true()
+
+
+func test_a_walking_friendship_not_of_three_values_is_the_default_said() -> void:
+	var config := WgPartyConfig.new()
+	var problems := config.load_data({"walking_friendship": [1]}, "party")
+	assert_array(problems).is_equal(["party: walking_friendship: 1 values, not 3; using 2, 2, 1"])
+	assert_array(config.walking_friendship).is_equal([2, 2, 1])
+
+
+## What the walkers ask at a step's end, and what poison played, in order.
+class FakeEncounters:
+	extends WgEncountersService
+	var order: Array[String] = []
+
+	func roll(_walker: WgWalker, counted := true) -> Dictionary:
+		return {"species": &"zubat", "level": 3} if counted else {}
+
+	func repel_ended() -> bool:
+		return true
+
+	func end_repel() -> void:
+		order.append("repel")
+
+	func meet(_pokemon: Dictionary) -> bool:
+		order.append("battle %s" % ("hatching" if party.has_hatched() else "hatched"))
+		return true
+
+
+## The sounds played; with `waiting`, in `order` too, whether its eggs
+## hatched still wait.
+class FakeAudio:
+	extends WgAudioService
+	var played: Array = []
+	var order: Array[String] = []
+	var waiting: WgPartyService
+
+	func play(role: StringName) -> void:
+		played.append("play %s" % role)
+		if waiting != null:
+			order.append("%s %s" % [role, "hatching" if waiting.has_hatched() else "hatched"])

@@ -90,7 +90,7 @@ Rules:
 | `res://pokemon/index.json` | the species' index the engine reads |
 | `config/pokemon.json` | highest level, effort limits (when Studio's settings give a highest level) |
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
-| `config/audio.json` | the sound design: each sound copied into its kind's folder; roles not in it, the reference's own files: `tm` `audio/me/rosa_tmobtained.ogg`, the ball's `ball_bounce`, `ball_deflect` `audio/se/pokerebond`, `ball_shake` `audio/se/pokemove`, `ball_caught`, `ball_break` `audio/se/pokeopenbreak`, the dowsing machine's `dowsing` `audio/se/nintendo`, the mining game's `mining` `audio/bgm/mining_game` and its effects `audio/se/mining_game/*` |
+| `config/audio.json` | the sound design: each sound copied into its kind's folder; roles not in it, the reference's own files: `tm` `audio/me/rosa_tmobtained.ogg`, the ball's `ball_bounce`, `ball_deflect` `audio/se/pokerebond`, `ball_shake` `audio/se/pokemove`, `ball_caught`, `ball_break` `audio/se/pokeopenbreak`, the dowsing machine's `dowsing` `audio/se/nintendo`, poison's `poison` `audio/se/psn`, the mining game's `mining` `audio/bgm/mining_game` and its effects `audio/se/mining_game/*` |
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
 | `config/title.json`, `config/credits.json` | the title (`scene_title_config`): its extra splashes, language choice, controls' delay, music and `bgmDuration` as `restart_seconds` (in seconds at the music's own rate), `introMovieMapId` as `intro_map`, the game's title as its name, `background.png` and `title.png` as background and logo, no prompt; the credits (`credits_config`). Their pictures copied from `graphics/titles/` into the game's, their musics from `audio/bgm/` into `audio/music/`. Studio's own first splash and its Play and Credits buttons are the reference's, not the project's: the title stays the engine's (see [Set up the title screen](Set-up-the-title-screen)) |
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
@@ -156,6 +156,9 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `stairs` | Vector2i | the side stairs, left (417) and right (420); the stairs down (418) and up (419). A step on them goes a speed lower from speed 2 up (`stairs_factor` 0.5, `stairs_slowest` 0.9375) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
+| `arrow` | Vector2i | the Rocket hideout's arrows 432 to 439: left, down, up, right, twice |
+| `arrow_turns` | bool | the turning arrows, 436 to 439 |
+| `slide_stop` | bool | the stop tag, 401 |
 | `rail` | Vector2i | the Acro Bike's rails: `(0, 1)` up and down, `(1, 0)` left and right |
 | `hop` | bool | the Acro Bike's hop spot |
 | `floor` | int | 1 on a bridge's deck, a rail and its ramps |
@@ -199,7 +202,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `boxes` | `current_value` | `variable_4` |
 | `daytime` | `on_flag`, `moment_flags`, `moment_values` | `switch_10` (the day and night on, the game's own: off, no tone and nothing set), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |
 | the clock | `daytime`'s source, pause and clock | `switch_7` (the player's clock; off, the game's own, a minute each ten seconds), `switch_8` (the time stopped); `variable_10` hour, `variable_11` minute, `variable_13` day of the week, `variable_14` week, `variable_15` month, `variable_16` day of the month, written each minute; a script writing 10 or 11 sets the game's clock. The game's calendar: weeks of 7 days, months of 28, years of 13 months |
-| `party` | `chosen_value`, `stored_flag` | `variable_43` (the Pokémon chosen), `switch_9` (a Pokémon sent to a box) |
+| `party` | `chosen_value`, `stored_flag`, `poison_faint_flag` | `variable_43` (the Pokémon chosen), `switch_9` (a Pokémon sent to a box), `switch_77` (poison on the map knocks out) |
 | the trainer | its gender | `switch_1` (on: a girl) |
 
 ## Import again

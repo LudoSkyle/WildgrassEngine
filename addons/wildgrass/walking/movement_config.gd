@@ -24,6 +24,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 @export var walk_pace := 4.0
 ## Running pace, in cells per second.
 @export var run_pace := 8.0
+## A story condition the player runs only while it holds (the reference's
+## running shoes, given by a script); empty: always.
+@export var run_condition := ""
 ## Pace of a ledge jump, two cells long, in cells per second.
 @export var jump_pace := 5.0
 ## Height of a jump's arc, in game pixels.

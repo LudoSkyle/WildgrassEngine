@@ -154,7 +154,8 @@ Tests: `tests/studio/maps_test.gd::test_linked_maps_are_shown_against_the_map_an
 - **Given** the game's map config with a tile size, **when** written,
   **then** it keeps it and gets each Studio map's number.
 - **Given** the game's movement config, **then** the walk pace is 3.75, the
-  run pace 7.5, its patience kept.
+  run pace 7.5, running only with switch 53 (the running shoes), its
+  patience kept.
 
 Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
@@ -422,6 +423,18 @@ On stairs, the reference's walker goes a speed lower from speed 2 up
 Tests: `tests/studio/maps_test.gd::test_the_stairs_tags_go_their_way`,
 `tests/studio/surfing_test.gd::test_studio_s_stairs_slow_a_step_a_speed_from_speed_2`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
+
+### SMP-042 The Rocket hideout's arrow tags slide the player their way; 401 stops them
+
+The reference's arrows 432 to 435 (left, down, up, right) get the
+engine's `arrow` data (MVE-137); its turning arrows 436 to 439, the same
+ways, and `arrow_turns`; its stop (401), `slide_stop`. The Rocket
+hideout's arrows slide the player as in the reference.
+
+- **Given** the tags, **when** imported, **then** 432 to 439 send left,
+  down, up, right, twice; only the last four turn; only 401 stops.
+
+Tests: `tests/studio/slide_tags_test.gd::test_the_arrow_tags_send_their_way_the_last_four_turning_and_the_stop_stops`
 
 ### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
 

@@ -134,12 +134,12 @@ func test_a_wanderer_never_walks_into_a_neighbour_shown_beside_its_map() -> void
 		)
 
 
-func test_a_wanderer_never_steps_onto_a_ledge_or_ice() -> void:
+func test_a_wanderer_never_steps_onto_a_ledge_ice_or_an_arrow() -> void:
 	_world.map(
 		{
 			Vector2i(5, 6): T.LEDGE,
 			Vector2i(6, 5): T.ICE,
-			Vector2i(4, 5): T.WALL,
+			Vector2i(4, 5): T.ARROW_DOWN,
 			Vector2i(5, 4): T.WALL
 		},
 		Vector2i(20, 20)
