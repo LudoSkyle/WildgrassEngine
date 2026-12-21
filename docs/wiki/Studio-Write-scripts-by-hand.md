@@ -104,6 +104,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `enter_in_climbing_up_state()`, `enter_in_climbing_down_state()`, `leave_climbing_state()` | the player climbs a rocky wall: its look holds `climb_up` or `climb_down`, its steps at the reference's speed 5 (15 cells a second), on its bike too; left, its walk's or ride's again. The shadow stays as the script sets it with `shadow_disabled` ([Change the player look](Change-the-player-look)) |
 | `move_forward()` | a step the way it faces; nothing while it moves |
 | `cycling()`, `enter_in_cycling_state()`, `enter_in_acro_bike_state()`, `leave_cycling_state()`, `leave_acro_bike_state()` | the player rides a bike (the Acro Bike too), gets on one, gets off it; off is refused while held on it; on another character, nothing |
+| `await to(map, event, transition, offset_x, offset_y, direction)` | the player to event `event` (its number, or its name) of the map Studio numbers `map`, one cell below it unless the offsets say otherwise, facing `direction` (2, 4, 6, 8; 0 as it faces), with no transition: `transition` 1 the circle, 2 the sweep (variable 32), -1 the zoom onto a map no one warps out of (switch 15). An event the map lacks: its first cell, logged |
 | `await falling_hole_warp()` | the player down the holes of the map shown (the `ride` config's `hole_warps`), waiting until it is there |
 | `player_move_on_cracked_floor_update()` | the player treads where it landed: a cracked floor turns, a hole lets it fall again |
 | `enter_in_walking_state()` | the player on foot, walking: no more running, off its bike (refused while held on it); surfing goes on; on another character, nothing |
@@ -326,6 +327,7 @@ Where Studio's script only reads or writes what an engine service holds, write t
 | `pokemon = <module>::Pokemon.new(:porygon, 30, false, false, -1, { trainer_id: 86548, captured_in: 11, captured_at: Time.new(2023, 7, 3, 15, 3) })`, `npc_trade_sequence(gv[<module>::Var::Party_Menu_Sel], pokemon)` | `var pokemon = pokemon_from_hash({"id": &"porygon", "level": 30, "trainer_id": 86548, "captured_in": 11, "captured_at": Time.get_unix_time_from_datetime_dict({"year": 2023, "month": 7, "day": 3, "hour": 15, "minute": 3})})`, `await npc_trade_sequence(gv(43), pokemon)` |
 | `take_screenshot("technical_demo.png", scale = 2)` | `await take_screenshot("technical_demo.png", 2)` |
 | `$scene.call_scene(<module>::CreditScene)`, `force_save` | `await credits()`, `force_save()` |
+| `Util::Warp.to(5, "Nurse", 1, offset_y: 0)` | `await to(5, "Nurse", 1, 0, 0)`: GDScript names no argument |
 | `can_move_reminder_be_called?`, `!move_reminder` | `can_move_reminder_be_called()`, `not await move_reminder()` |
 | `$actors[0].poisoned?`, `$actors[0].toxic?` | `actors.at(0).pokemon.status == &"poison"`, `== &"toxic"` |
 | `@pokemon.item_db_symbol` | `memory["pokemon"].pokemon.held_item` |

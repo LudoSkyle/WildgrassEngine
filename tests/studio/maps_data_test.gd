@@ -139,7 +139,10 @@ func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_
 			"dig_flag": "switch_21",
 			"way_back_values": ["variable_23", "variable_24", "variable_25"],
 			"fly_event": 15.0,
-			"fly_values": ["variable_26", "variable_27", "variable_28"]
+			"fly_values": ["variable_26", "variable_27", "variable_28"],
+			"transition_value": "variable_32",
+			"transitions": {"1": "circle", "2": "sweep"},
+			"zoom_flag": "switch_15"
 		}
 	)
 

@@ -71,6 +71,8 @@ A setting a zone does not carry, and that only some maps need, is a node of your
 |---|---|---|
 | `tile_size` | `16` | a tile's side, in game pixels |
 | `fade_seconds` | `0.25` | the length of a warp's transition |
+| `transition_value`, `transitions` | empty, none | a story value and the transition each number names (`{"1": "circle", "2": "sweep"}`): while the value is above 0, an event's transfer goes through that transition, whatever it asked for, and sets the value back to 0 |
+| `zoom_flag` | empty | a story flag: while on, an event's transfer with no transition (`none`) onto a map whose `warp_out` is off goes through the zoom |
 | `numbers` | none | the map each number names, for an event's transfer by variables |
 | `kept_maps` | `12` | how many map scenes stay read once left; `0` keeps none |
 | `solid_layers`, `edge_layers` | `[1, 2]`, `[4, 5]` | the physics layers of each level ([Set up tiles](Set-up-tiles)) |

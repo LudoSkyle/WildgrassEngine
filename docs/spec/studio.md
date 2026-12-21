@@ -1854,6 +1854,36 @@ Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_
 `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
+### STU-251 Switch 15 and variable 32 choose a transfer's transition; `to` transfers onto an event
+
+The reference's variable 32 is the `map` config's `transition_value`, 1
+the circle and 2 the sweep (MAP-068), and its switch 15 its `zoom_flag`
+(MAP-069); the import writes them into `map.json`. `to(map, event,
+transition, offset_x, offset_y, direction)` takes the player to the event
+numbered or named `event` of the map Studio numbers `map`, plus the offset
+(one cell below by default), facing `direction` (2, 4, 6, 8; 0 as it
+faces), with no transition: `transition` above 0 sets variable 32, below 0
+turns switch 15 on. An event the map lacks is taken as standing on its
+first cell, as the reference's, and logged; a map with no number is
+logged and the player stays.
+
+- **Given** the layer installed, **then** the `map` config's
+  `transition_value` is variable 32, its `transitions` 1 the circle and 2
+  the sweep, its `zoom_flag` switch 15; imported, `map.json` has them.
+- **Given** event 3, "Nurse", on cell (4, 2) of map 20, **when** a script
+  calls `to(20, 3, 1)`, **then** the player is on (4, 3) of map 20 and
+  variable 32 is 1; `to(20, "Nurse", -1, 2, 0, 4)`, on (6, 2) facing left,
+  switch 15 on.
+- **Given** no event "Nobody", **then** `to(20, "Nobody")` lands on (0, 1)
+  and logs it; `to(7, 3)` logs map 7 and the player stays.
+
+Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/warp_words_test.gd::test_to_takes_the_player_below_the_event_numbered_with_the_circle`,
+`tests/studio/warp_words_test.gd::test_to_finds_the_event_by_its_name_and_turns_the_zoom_on`,
+`tests/studio/warp_words_test.gd::test_to_an_event_the_map_lacks_lands_by_its_first_cell_and_is_logged`,
+`tests/studio/warp_words_test.gd::test_to_a_map_with_no_number_is_logged_and_stays`
+
 ### STU-089 Before flying or an Escape Rope, the player is back on the ground, no more held
 
 `fly_reset_attributes`, the reference's word before flying, an Escape

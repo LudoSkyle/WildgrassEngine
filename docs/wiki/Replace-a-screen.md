@@ -122,6 +122,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `transition_none` | `maps/transitions/none.tscn` | `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `transition_fade` | `maps/transitions/fade.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `transition_dissolve` | `maps/transitions/dissolve.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
+| `transition_circle`, `transition_sweep`, `transition_zoom` | `maps/transitions/circle.tscn`, `sweep.tscn`, `zoom.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `location_banner` | `maps/location_banner.tscn` | `WgLocationBanner` | [Name places](Name-places) |
 | `picture_puzzle` | `games/picture_puzzle_screen.tscn` | `WgPicturePuzzleScreen` | [Set up a picture puzzle](Set-up-a-picture-puzzle) |
 | `slot_machine` | `games/slot_machine_screen.tscn` | `WgSlotMachineScreen` | [Set up a slot machine](Set-up-a-slot-machine) |

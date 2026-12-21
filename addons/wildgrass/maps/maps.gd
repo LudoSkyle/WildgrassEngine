@@ -134,7 +134,7 @@ func transfer(
 	var facing := direction
 	if facing == Vector2i.ZERO and traveller != null:
 		facing = traveller.get(&"facing")
-	return await _warp(map_id, &"", transition, cell, facing, true, seconds)
+	return await _warp(map_id, &"", transition, cell, facing, true, seconds, false, true)
 
 
 ## `map:<id>` in a story condition: the map on screen is map `id`
@@ -164,7 +164,8 @@ func _warp(
 	direction: Vector2i,
 	at_cell: bool,
 	seconds := -1.0,
-	rebuild := false
+	rebuild := false,
+	by_event := false
 ) -> bool:
 	if is_changing:
 		return false
@@ -176,7 +177,12 @@ func _warp(
 		if next == null:
 			return false
 	is_changing = true
-	var screen := await _cover(transition, seconds)
+	var through := (
+		_event_transition(transition, next if next != null else current) if by_event else transition
+	)
+	# The way an event's transfer faces the player (`transfer()` gives it).
+	var facing := direction if direction != Vector2i.ZERO else Vector2i.DOWN
+	var screen := await _cover(through, seconds, facing)
 	var way_back := _way_back()
 	covered.emit()
 	if not same_map:
@@ -701,11 +707,11 @@ func _announce_zone(next: WgMap) -> void:
 	zone_changed.emit(old, _zone)
 
 
-func _cover(transition: StringName, seconds := -1.0) -> WgTransition:
+func _cover(transition: StringName, seconds := -1.0, facing := Vector2i.DOWN) -> WgTransition:
 	var screen := (
 		_screens.open(
 			StringName("transition_" + transition),
-			{"seconds": seconds if seconds >= 0.0 else _fade_seconds()}
+			{"seconds": seconds if seconds >= 0.0 else _fade_seconds(), "facing": facing}
 		)
 		as WgTransition
 	)
@@ -719,6 +725,36 @@ func _uncover(screen: WgTransition) -> void:
 		return
 	await screen.uncover()
 	screen.close()
+
+
+## The transition an event's transfer onto `arrival` goes through: the zoom
+## while the map config's `zoom_flag` is on, `transition` is `none` and
+## `arrival` may not be warped out of (MAP-069); else the one the number in
+## `transition_value` names, the number set back to 0 (MAP-068); else
+## `transition`.
+func _event_transition(transition: StringName, arrival: WgMap) -> StringName:
+	var rules := _map_config()
+	if story == null:
+		return transition
+	if (
+		transition == &"none"
+		and not rules.zoom_flag.is_empty()
+		and story.has(StringName(rules.zoom_flag))
+		and arrival != null
+		and not arrival.warp_out
+	):
+		return &"zoom"
+	if rules.transition_value.is_empty():
+		return transition
+	var read: Variant = story.value(StringName(rules.transition_value))
+	var number := int(read) if read is int or read is float else 0
+	if number <= 0:
+		return transition
+	story.set_value(StringName(rules.transition_value), 0)
+	if not rules.transitions.has(number):
+		_log.warn(&"maps", "no transition numbered %d in the map config" % number)
+		return transition
+	return rules.transitions[number]
 
 
 ## A cell's side, in game pixels: the map config's `tile_size`.
