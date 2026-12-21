@@ -3,6 +3,9 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 
+## What `_with_setup()` gives, as the maker's options.
+const SETUP := {"nickname": "Carny", "friendship": 70, "moves": [&"bite", null, null, null]}
+
 var _world: World
 var _studio: StudioProject.Studio
 
@@ -31,6 +34,24 @@ func _encounter(
 	}
 
 
+## A Pokémon's extra settings as Studio writes them: its nickname, its
+## friendship, its first move, the others unset, contest conditions and
+## rareness left out.
+static func _with_setup(encounter: Dictionary) -> Dictionary:
+	encounter["expandPokemonSetup"] = [
+		{"type": "givenName", "value": "Carny"},
+		{"type": "loyalty", "value": 70},
+		{"type": "moves", "value": ["bite", "__undef__", "__undef__", "__undef__"]},
+		{"type": "rareness", "value": 3},
+		{
+			"type": "conditions",
+			"value":
+			{"coolness": 0, "beauty": 0, "cuteness": 0, "cleverness": 0, "toughness": 0, "sheen": 0}
+		},
+	]
+	return encounter
+
+
 func test_studio_s_groups_become_tables_found_by_id() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/groups/group_16.json",
@@ -49,7 +70,7 @@ func test_studio_s_groups_become_tables_found_by_id() -> void:
 			],
 			"encounters":
 			[
-				_encounter("carnivine", 24, 28, 2),
+				_with_setup(_encounter("carnivine", 24, 28, 2)),
 				_encounter("yanmega", 30, 30, 1, {"kind": "rate", "rate": 0.01}),
 				{
 					"specie": "ditto",
@@ -96,7 +117,8 @@ func test_studio_s_groups_become_tables_found_by_id() -> void:
 					"min_level": 24,
 					"max_level": 28,
 					"weight": 2.0,
-					"shiny_rate": 0
+					"shiny_rate": 0,
+					"setup": SETUP,
 				},
 				{
 					"species": &"yanmega",
@@ -104,7 +126,8 @@ func test_studio_s_groups_become_tables_found_by_id() -> void:
 					"min_level": 30,
 					"max_level": 30,
 					"weight": 1.0,
-					"shiny_rate": 100
+					"shiny_rate": 0,
+					"shiny_chance": 0.01,
 				},
 				{
 					"species": &"ditto",
@@ -194,6 +217,39 @@ func test_a_map_names_a_studio_group_and_never_shiny_holds() -> void:
 	var pokemon := _world.encounters.draw(&"grass")
 	assert_array([pokemon["species"], pokemon["level"], pokemon["shiny_rate"]]).is_equal(
 		[&"ditto", 12, -1]
+	)
+
+
+func test_a_group_s_extra_settings_reach_the_pokemon_met() -> void:
+	_world.sandbox.write_json(
+		"Data/Studio/groups/group_1.json",
+		{
+			"klass": "Group",
+			"dbSymbol": "group_1",
+			"systemTag": "Grass",
+			"terrainTag": 0,
+			"tool": null,
+			"customConditions": [],
+			"encounters": [_with_setup(_encounter("carnivine", 12, 12, 1))],
+			"stepsAverage": 0,
+			"vsType": "simple"
+		}
+	)
+	var carnivine := WgSpecies.new()
+	carnivine.id = &"carnivine"
+	carnivine.forms.append(WgSpeciesForm.new())
+	_world.species.register(carnivine)
+	var bite := WgMove.new()
+	bite.id = &"bite"
+	bite.pp = 25
+	_world.moves.register(bite)
+	_studio = StudioProject.install(_world)
+	var node := WgEncounters.new()
+	node.table_ids.assign([&"group_1"])
+	_world.map().add_child(node)
+	var made := _world.battles._wild_pokemon(_world.encounters.draw(&"grass"))
+	assert_array([made.nickname, made.friendship, made.moves[0].move]).is_equal(
+		["Carny", 70, &"bite"]
 	)
 
 

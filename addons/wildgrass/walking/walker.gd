@@ -183,6 +183,8 @@ var _cell := Vector2i.ZERO
 var _from := Vector2.ZERO
 var _to := Vector2.ZERO
 var _to_cell := Vector2i.ZERO
+## Side slopes' lift on its cell and its landing (`_WalkerDrawing.side_lift`).
+var _side_lift: Array = []
 var _to_level := 0
 var _length := 1
 var _progress := 0.0

@@ -3,7 +3,8 @@
 ## the Pokémon's and `fainted`), `pp` (`pp`, on a move), `all_pp` (`pp`, on
 ## every move), `pp_up` (`max`, on a move), `ev` (`stat`, `count`), `nature`
 ## (`nature`), `level_increase` (`levels`), `experience` (`experience`),
-## `ability` (`swap`, `refused`). Each may change the Pokémon's `friendship`
+## `ability` (`swap`, `refused`), `form` (`species`, `form`, `back`,
+## `moments`, `not_frozen`). Each may change the Pokémon's `friendship`
 ## (signed). On the map, no Pokémon chosen: `revive_all` (`pp`). `add_to()`
 ## gives them to the items; `heal()`… make a kind's use for another kind,
 ## with a reader of its fields.
@@ -40,6 +41,7 @@ var ev_down_text := "wg.use.ev_down"
 var nature_text := "wg.use.nature"
 var ability_text := "wg.use.ability"
 var revived_text := "wg.use.revived"
+var changed_form_text := "wg.party.changed_form"
 ## Said before a map use works, as an `event` item's; and when it may not.
 var used_text := "wg.bag.used"
 var not_now_text := "wg.bag.not_now"
@@ -54,6 +56,8 @@ var apt_notes: Array[String] = ["wg.party.apt", "wg.party.not_apt", "wg.party.le
 var party: WgPartyService
 ## The abilities, whose names an `ability` item says.
 var abilities: WgAbilitiesService
+## The day and night, whose moment a `form` item may ask for (Gracidea).
+var daytime: WgDaytimeService
 
 var _dialogue: WgDialogueService
 var _moves: WgMovesService
@@ -90,9 +94,65 @@ func add_to(items: WgItemsService) -> void:
 	items.add_pokemon_use(&"level_increase", level_increase())
 	items.add_pokemon_use(&"experience", experience())
 	items.add_pokemon_use(&"ability", ability())
+	items.add_pokemon_use(&"form", form())
 	# Weak: the items keep these uses, which would keep them.
 	_items = weakref(items)
 	items.add_use(&"revive_all", revive_all)
+
+
+## A form item, as the reference's Gracidea, Reveal Glass and Prison
+## Bottle: a Pokémon of a species in `species` takes form `form`; one in
+## that form goes back to form 0 with `back` (Reveal Glass), else it is
+## refused. `moments`: the moments of the day it works in (Gracidea: dawn
+## and day), any while the day and night are off or not followed;
+## `not_frozen`: refused to a frozen one. Refused to an egg, and for a form
+## its species has not. Its share of HP kept, its cry played, then it
+## "changed Forme!".
+func form(read := Callable()) -> Dictionary:
+	return {"can": _form_can.bind(read), "use": _form_use.bind(read)}
+
+
+func _form_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
+	return _form_given(_fields(item, read), pokemon) >= 0
+
+
+func _form_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	var fields := _fields(item, read)
+	var given := _form_given(fields, pokemon)
+	if given < 0:
+		return 0
+	var share := float(pokemon.hp) / maxi(pokemon.max_hp(), 1)
+	pokemon.set_form(given)
+	pokemon.hp = maxi(roundi(share * pokemon.max_hp()), 1) if pokemon.hp > 0 else 0
+	_ItemRules.change_friendship(pokemon, fields)
+	if party != null and party.audio != null:
+		party.audio.cry(pokemon.species, pokemon.form)
+	await _say(changed_form_text, {"pokemon": pokemon.display_name()})
+	return 1
+
+
+## The form `pokemon` takes; -1 if refused.
+func _form_given(fields: Dictionary, pokemon: WgPokemon) -> int:
+	var listed: Array = fields.get("species", [])
+	if (
+		pokemon.is_egg()
+		or not listed.any(func(id: Variant) -> bool: return str(id) == pokemon.species)
+	):
+		return -1
+	var given := int(fields.get("form", 0))
+	if pokemon.form == given:
+		if not bool(fields.get("back", false)):
+			return -1
+		given = 0
+	if bool(fields.get("not_frozen", false)) and pokemon.status == &"freeze":
+		return -1
+	var moments: Array = fields.get("moments", [])
+	if not moments.is_empty() and daytime != null and daytime.is_on():
+		var now := String(daytime.moment())
+		if not moments.any(func(moment: Variant) -> bool: return str(moment) == now):
+			return -1
+	var species := pokemon.species_data()
+	return given if species != null and species.find_form(given) != null else -1
 
 
 ## A TM (feature 29): teaches its move (`data.move`) to a Pokémon whose

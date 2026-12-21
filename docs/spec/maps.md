@@ -255,6 +255,105 @@ Tests: `tests/maps/fade_transition_test.gd::test_cover_and_uncover_fade_over_tim
 
 See EVT-055.
 
+### MAP-068 A transfer goes through the transition the `map` config's `transition_value` numbers, then sets it back to 0
+
+While story value `transition_value` is above 0, an event's transfer
+(`transfer()`) goes through the transition its number names in the
+config's `transitions`, whatever transition it asked for, and sets the
+value back to 0. A number with no transition is logged, set back to 0, and
+the transfer's own is used. A warp by a door or `warp()` is not one: it
+keeps its own and leaves the value. The sweep is told the way the transfer
+faces the player, or the way the player faces.
+
+- **Given** `transitions` 1 the circle and 2 the sweep, the value 1,
+  **when** an event transfers, **then** it goes through the circle and the
+  value is 0; given 2 and the transfer facing left, the sweep facing
+  left; given 0, the transfer's own.
+- **Given** the value 3, **then** the transfer's own, the value 0 and a
+  warning naming 3.
+- **Given** the value 1, **when** the player warps by `warp()`, **then**
+  its own transition and the value still 1.
+
+Tests: `tests/maps/teleport_transitions_test.gd::test_a_transfer_goes_through_the_transition_the_value_numbers_then_sets_it_back`,
+`tests/maps/teleport_transitions_test.gd::test_a_number_no_transition_has_is_logged_and_set_back`,
+`tests/maps/teleport_transitions_test.gd::test_a_warp_by_a_door_keeps_its_own_and_the_value`
+
+### MAP-069 Under the `zoom_flag`, a transfer with no transition onto a map not warped out of zooms
+
+While story flag `zoom_flag` is on, an event's transfer asking for no
+transition (`none`) onto a map whose `warp_out` is off goes through
+`zoom`, before the number of MAP-068, which waits for the next transfer.
+A transfer with a transition, or onto a map one warps out of, is as
+asked. The flag stays on.
+
+- **Given** the flag on and the value 1, **when** an event transfers with
+  none onto a map not warped out of, **then** the zoom, the value still 1;
+  with the dissolve, the dissolve; onto a map warped out of, none; again
+  with none, the zoom; the flag off, none.
+
+Tests: `tests/maps/teleport_transitions_test.gd::test_the_zoom_flag_zooms_a_transfer_with_none_onto_a_map_not_warped_out_of`
+
+### MAP-070 The circle closes on the middle of the screen, its edge three rings a quarter lighter each, then opens
+
+`transition_circle` closes a circle on the middle of the screen over its
+`length` (1 s), black outside it; its edge is three rings, ten pixels
+each, three quarters, half and a quarter dark. Closed, the screen stays
+black for `held` (0.25 s); then the circle opens over `length`. Wide
+open, its radius is the screen's height, or enough to clear the corners
+of a wider screen. Its lengths are its own: the `map` config's
+`fade_seconds` is not read.
+
+- **Given** the circle on a 320 × 240 screen, **when** it covers, **then**
+  its radius goes from 240 to 0, the middle black; uncovering, back to
+  240.
+- **Given** a radius of 100, **then** 100 pixels from the middle and
+  beyond is black, 90 three quarters, 80 half, 70 a quarter, 65 clear.
+- **Given** a 480 × 240 screen, **then** wide open, the radius is half
+  its diagonal and three rings.
+
+Tests: `tests/maps/teleport_transitions_test.gd::test_the_circle_closes_on_the_middle_then_opens`,
+`tests/maps/teleport_transitions_test.gd::test_the_circle_s_edge_is_three_rings_a_quarter_lighter_each`,
+`tests/maps/teleport_transitions_test.gd::test_the_circle_wide_open_clears_a_wide_screen_s_corners`
+
+### MAP-071 The sweep brings the dark from the side the player faces, then takes it away the same way
+
+`transition_sweep` covers by moving the dark across the screen against
+the way the player faces (`facing`, given as it opens; down if none or
+not one of the four ways): the dark starts a screen's width past the side
+faced and travels twice the screen's width over `length` (1 s); black for
+`held` (0.25 s); then the dark leaves from the side faced, travelling
+twice the screen's width again, that side shown first. The edge is nine
+steps of ten pixels on the clear side, nine tenths dark down to a tenth.
+
+- **Given** the player facing down, **when** it covers, **then** the
+  screen is clear at first, then wholly dark; uncovering, the dark leaves
+  the bottom first, then the screen is clear.
+- **Given** facing left and the edge at x 100, **then** left of it black,
+  then 0.9, 0.9, 0.8 every five pixels, 0.1 by x 190, clear by 195;
+  uncovering, the dark is right of it, the steps left.
+- **Given** a facing of (2, 0), or none, **then** it faces down.
+
+Tests: `tests/maps/teleport_transitions_test.gd::test_the_sweep_brings_the_dark_from_the_side_faced_then_takes_it_away`,
+`tests/maps/teleport_transitions_test.gd::test_the_sweep_s_edge_is_nine_steps_a_tenth_lighter_each_on_the_clear_side`,
+`tests/maps/teleport_transitions_test.gd::test_the_sweep_draws_each_step_as_a_band_across_the_screen`,
+`tests/maps/teleport_transitions_test.gd::test_the_sweep_faces_down_unless_told_a_way`
+
+### MAP-072 The zoom grows the old map's picture over the new one, then fades it out
+
+`transition_zoom` keeps the picture shown as it covers; uncovering, over
+the new map, the picture grows about the middle by half a hundredth each
+sixtieth of a second for `length` (1 s), then by a hundredth while losing
+9 of 255 of its opacity each sixtieth for `fading` (0.5 s). With no
+picture (no renderer), the new map shows at once.
+
+- **Given** the zoom, **then** its picture is zoomed 1 at first, 1.005⁶⁰
+  after 1 s, 1.005⁶⁰ × 1.01³⁰ after 1.5 s and after; whole until 1 s,
+  1 − 135/255 at 1.25 s, gone at 1.5 s.
+- **Given** no picture, **when** it uncovers, **then** nothing shows.
+
+Tests: `tests/maps/teleport_transitions_test.gd::test_the_zoom_grows_the_old_picture_slowly_then_faster_as_it_fades`,
+`tests/maps/teleport_transitions_test.gd::test_the_zoom_with_no_picture_shows_the_new_map_at_once`
+
 ## Maps kept read
 
 ### MAP-023 The maps read last stay read: going back to one reads no file, the map built fresh
@@ -477,6 +576,36 @@ Tests: `tests/maps/linked_maps_test.gd::test_a_link_that_does_not_come_back_or_d
   in both is the wide one's.
 
 Tests: `tests/maps/linked_maps_test.gd::test_overlapping_neighbours_are_shown_with_a_warning_and_the_first_wins`
+
+### MAP-067 A map set up while the `links_off_flag` is on shows none of its links, the camera within it
+
+The `map` config's `links_off_flag`, a story flag, read as the player
+arrives on a map, crosses into one, or a game is loaded: on, the map shows
+none of the maps it links to, none is walked into, and the camera stays
+within the map as on a map without links. Turned on or off on a map, it
+changes nothing until the next arrival or crossing; a warp within the map
+is no arrival. Empty: links always shown.
+
+- **Given** the flag on, **when** the player arrives on a map linked to
+  another, **then** no neighbour shows, none answers for a cell past its
+  side, and the camera stays within the map; off again, the next arrival
+  on a linked map shows its neighbour, the camera free.
+- **Given** a neighbour shown, **when** the flag is turned on, **then** it
+  stays; **when** the player crosses into it, **then** the new map shows
+  none, the camera within it.
+- **Given** a game saved with the flag on, **when** it is loaded where the
+  flag is off, **then** its map shows none; saved off and loaded while
+  on, its map shows its neighbour.
+- **Given** no flag named, **then** links always show.
+
+Why: Studio's switch 6 turns the links off as a map is set up, for a
+scene where the player must not see or reach the next map; the reference
+then holds its camera within the map.
+
+Tests: `tests/maps/links_off_test.gd::test_a_map_set_up_while_the_flag_is_on_shows_no_link_and_holds_the_camera`,
+`tests/maps/links_off_test.gd::test_the_flag_turned_on_on_a_map_hides_its_links_from_the_next_crossing`,
+`tests/maps/links_off_test.gd::test_a_game_loaded_shows_its_map_as_the_flag_it_was_saved_with_says`,
+`tests/maps/links_off_test.gd::test_with_no_flag_named_the_links_always_show`
 
 ## Tiles: what blocks
 

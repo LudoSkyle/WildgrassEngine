@@ -43,6 +43,9 @@ var is_changing := false
 var is_loading_neighbours := false
 ## True while `map_changed` announces a crossing, not a warp or a reload.
 var is_crossing := false
+## True while the current map shows none of the maps it links to: the
+## `map` config's `links_off_flag` was on as the player arrived or crossed.
+var links_off := false
 ## Takes the flags and values of the `map` config's `fly_flag`, `dig_flag`
 ## and `way_back_values` (feature 36). Held weakly: the story holds the maps.
 var story: WgStoryService:
@@ -135,7 +138,7 @@ func transfer(
 	var facing := direction
 	if facing == Vector2i.ZERO and traveller != null:
 		facing = traveller.get(&"facing")
-	return await _warp(map_id, &"", transition, cell, facing, true, seconds)
+	return await _warp(map_id, &"", transition, cell, facing, true, seconds, false, true)
 
 
 ## `map:<id>` in a story condition: the map on screen is map `id`
@@ -165,7 +168,8 @@ func _warp(
 	direction: Vector2i,
 	at_cell: bool,
 	seconds := -1.0,
-	rebuild := false
+	rebuild := false,
+	by_event := false
 ) -> bool:
 	if is_changing:
 		return false
@@ -177,7 +181,12 @@ func _warp(
 		if next == null:
 			return false
 	is_changing = true
-	var screen := await _cover(transition, seconds)
+	var through := (
+		_event_transition(transition, next if next != null else current) if by_event else transition
+	)
+	# The way an event's transfer faces the player (`transfer()` gives it).
+	var facing := direction if direction != Vector2i.ZERO else Vector2i.DOWN
+	var screen := await _cover(through, seconds, facing)
 	var way_back := _way_back()
 	covered.emit()
 	if not same_map:
@@ -260,6 +269,7 @@ func clear() -> void:
 	_neighbour_ids.clear()
 	current = null
 	current_id = &""
+	links_off = false
 	_zone = &""
 	cleared.emit()
 
@@ -311,6 +321,7 @@ func cross() -> bool:
 	current_id = _neighbour_ids[next]
 	neighbours.clear()
 	_neighbour_ids.clear()
+	links_off = _links_flag_on()
 	var missing: Array[WgMapLink] = []
 	for link: WgMapLink in _valid_links(current, current_id):
 		var shown: WgMap = unused.find_key(link.map)
@@ -502,6 +513,7 @@ func _replace(next: WgMap, next_id: StringName, at: Vector2) -> void:
 	next.position = at
 	host.add_child(next)
 	_hooks.run(&"map_loaded", [next])
+	links_off = _links_flag_on()
 	for link: WgMapLink in _valid_links(next, next_id):
 		var neighbour := _instantiate(link.map)
 		if neighbour != null:
@@ -515,10 +527,11 @@ func _free_map(map: WgMap) -> void:
 	map.free()
 
 
-## The links of `map` that can be shown; the others are logged.
+## The links of `map` that can be shown, none while `links_off`; the others
+## are logged.
 func _valid_links(map: WgMap, map_id: StringName) -> Array[WgMapLink]:
 	var result: Array[WgMapLink] = []
-	if map.links.is_empty():
+	if map.links.is_empty() or links_off:
 		return result
 	if map.size == Vector2i.ZERO:
 		_log.error(&"maps", "%s: links need a size; shown alone" % map_id)
@@ -703,11 +716,11 @@ func _announce_zone(next: WgMap) -> void:
 	zone_changed.emit(old, _zone)
 
 
-func _cover(transition: StringName, seconds := -1.0) -> WgTransition:
+func _cover(transition: StringName, seconds := -1.0, facing := Vector2i.DOWN) -> WgTransition:
 	var screen := (
 		_screens.open(
 			StringName("transition_" + transition),
-			{"seconds": seconds if seconds >= 0.0 else _fade_seconds()}
+			{"seconds": seconds if seconds >= 0.0 else _fade_seconds(), "facing": facing}
 		)
 		as WgTransition
 	)
@@ -723,6 +736,36 @@ func _uncover(screen: WgTransition) -> void:
 	screen.close()
 
 
+## The transition an event's transfer onto `arrival` goes through: the zoom
+## while the map config's `zoom_flag` is on, `transition` is `none` and
+## `arrival` may not be warped out of (MAP-069); else the one the number in
+## `transition_value` names, the number set back to 0 (MAP-068); else
+## `transition`.
+func _event_transition(transition: StringName, arrival: WgMap) -> StringName:
+	var rules := _map_config()
+	if story == null:
+		return transition
+	if (
+		transition == &"none"
+		and not rules.zoom_flag.is_empty()
+		and story.has(StringName(rules.zoom_flag))
+		and arrival != null
+		and not arrival.warp_out
+	):
+		return &"zoom"
+	if rules.transition_value.is_empty():
+		return transition
+	var read: Variant = story.value(StringName(rules.transition_value))
+	var number := int(read) if read is int or read is float else 0
+	if number <= 0:
+		return transition
+	story.set_value(StringName(rules.transition_value), 0)
+	if not rules.transitions.has(number):
+		_log.warn(&"maps", "no transition numbered %d in the map config" % number)
+		return transition
+	return rules.transitions[number]
+
+
 ## A cell's side, in game pixels: the map config's `tile_size`.
 func tile_size() -> int:
 	return _tile_size()
@@ -730,6 +773,12 @@ func tile_size() -> int:
 
 func _tile_size() -> int:
 	return _map_config().tile_size
+
+
+## The `map` config's `links_off_flag` is on.
+func _links_flag_on() -> bool:
+	var flag := _map_config().links_off_flag
+	return not flag.is_empty() and story != null and story.has(StringName(flag))
 
 
 func _map_config() -> WgMapConfig:

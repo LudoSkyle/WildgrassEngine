@@ -187,7 +187,9 @@ the price's), the choice as wide as both and two lines' height between.
 
 - **Given** "50 Coins: 1000$", red "Big $500" and "Exit 5", **when**
   asked, **then** "50 Coins:" and "1000$" at the right, the width their
-  sum plus two lines; "Big" red and "$500" not; "Exit 5" whole.
+  sum plus two lines; "Big" red and "$500" not; "Exit 5" whole; the
+  words' shadow "50 Coins:" alone, the button drawing neither its own
+  text nor its shadow, so no price shows twice.
 
 Tests: `tests/studio/look_choices_test.gd::test_a_choice_s_price_is_written_at_its_right_end_in_the_text_s_own_colour`
 

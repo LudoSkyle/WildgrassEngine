@@ -10,6 +10,10 @@ const _Input := preload("res://addons/wildgrass/studio/studio_input.gd")
 const _Character := preload("res://addons/wildgrass/studio/studio_character.gd")
 ## Studio's variable of the Pokémon chosen in the party menu (`Party_Menu_Sel`).
 const CHOSEN := &"variable_43"
+## Studio's switch and variable of a transfer's own transition, as the
+## Studio layer's map config reads them (MAP-068, MAP-069).
+const ZOOM_FLAG := &"switch_15"
+const TRANSITION_VALUE := &"variable_32"
 
 ## Studio's keys, as its scripts read them (`Input`): `input.press(&"B")`,
 ## `input.trigger(&"UP")`.
@@ -100,6 +104,73 @@ func maitre_capacites(pokemon: Variant = null, mode := 0) -> bool:
 ## `can_move_reminder_be_called`, by its French name.
 func maitre_capacites_appelable(mode := 0) -> bool:
 	return can_move_reminder_be_called(mode)
+
+
+## The reference's `Util::Warp.to`: takes the player to event
+## `name_or_id` (its number, or its name) of map `map_id`, plus `offset_x`
+## and `offset_y` cells (one below, by default), facing `direction` (2, 4, 6
+## or 8; 0: as it faces), with no transition. `transition_type` above 0 goes
+## through the transition the map config's `transitions` number (1 the
+## circle, 2 the sweep); below 0, the zoom where the map may not be warped
+## out of. An event not on the map is taken as standing on its first cell,
+## as the reference's, and logged.
+func to(
+	map_id: int,
+	name_or_id: Variant,
+	transition_type := 0,
+	offset_x := 0,
+	offset_y := 1,
+	direction := 0
+) -> void:
+	var maps := _events().maps
+	var named := maps.map_of_number(map_id)
+	if named.is_empty():
+		_events().log.error(
+			&"events", "no map numbered %d: give it in the map config's numbers" % map_id
+		)
+		return
+	var cell: Variant = event_cell(
+		maps.maps_folder().path_join("%s.tscn" % named), name_or_id, maps.tile_size()
+	)
+	if cell == null:
+		_events().log.error(&"events", "map %s has no event %s" % [named, name_or_id])
+		cell = Vector2i.ZERO
+	if transition_type < 0:
+		_story().set_flag(ZOOM_FLAG)
+	elif transition_type > 0:
+		_story().set_value(TRANSITION_VALUE, transition_type)
+	await maps.transfer(
+		named,
+		(cell as Vector2i) + Vector2i(offset_x, offset_y),
+		_Character.DIRECTIONS.get(direction, Vector2i.ZERO),
+		&"none"
+	)
+
+
+## The cell of event `name_or_id` (its number, or its name) in the map scene
+## at `path`, read unbuilt, its cells `cell_size` wide; null if it has none.
+static func event_cell(path: String, name_or_id: Variant, cell_size: int) -> Variant:
+	var packed := load(path) as PackedScene if ResourceLoader.exists(path) else null
+	if packed == null:
+		return null
+	var state := packed.get_state()
+	for node in state.get_node_count():
+		var read := {}
+		for index in state.get_node_property_count(node):
+			read[state.get_node_property_name(node, index)] = state.get_node_property_value(
+				node, index
+			)
+		if not read.has(&"event_id"):
+			continue
+		var found: bool = (
+			read.get(&"title", "") == name_or_id
+			if name_or_id is String
+			else read[&"event_id"] == name_or_id
+		)
+		if found:
+			var place: Vector2 = read.get(&"position", Vector2.ZERO)
+			return Vector2i((place / cell_size).floor())
+	return null
 
 
 ## The party's Pokémon chosen in the party menu (variable 43, never set:
