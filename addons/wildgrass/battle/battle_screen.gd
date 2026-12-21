@@ -28,29 +28,26 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
-const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
-const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_welcome.gd")
 const _ScreenBanner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
-const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
 const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
-const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
 const _ScreenGrowth := preload("res://addons/wildgrass/battle/battle_screen_growth.gd")
 const _ScreenMessage := preload("res://addons/wildgrass/battle/battle_screen_message.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_pointer.gd")
-const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 const _ScreenAnimation := preload("res://addons/wildgrass/battle/battle_screen_animation.gd")
 const _ScreenHits := preload("res://addons/wildgrass/battle/battle_screen_hits.gd")
 const _ScreenRotationChoice := preload(
 	"res://addons/wildgrass/battle/battle_screen_rotation_choice.gd"
 )
-const _ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
+const _ScreenEvents := preload("res://addons/wildgrass/battle/battle_screen_events.gd")
+const _ScreenOpening := preload("res://addons/wildgrass/battle/battle_screen_opening.gd")
+const _ScreenCourse := preload("res://addons/wildgrass/battle/battle_screen_course.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -355,44 +352,7 @@ var _animations: _ScreenAnimation
 
 
 func _on_open(args: Dictionary) -> void:
-	texts = services.texts
-	dialogue = services.dialogue
-	audio = services.audio
-	screens = services.screens
-	party = services.party
-	moves = services.moves
-	types = services.types
-	abilities = services.abilities
-	battle = args.get("battle")
-	player = str(args.get("player", ""))
-	lose_money = args.get("lose_money", Callable())
-	sent_away = bool(args.get("sent_away", false))
-	if battle == null:
-		close()
-		return
-	var shown := get_node_or_null(background) as TextureRect
-	if shown != null:
-		shown.texture = args.get("background") as Texture2D
-		shown.visible = shown.texture != null
-	for side in 2:
-		for battler: WgBattler in battle.sides[side]:
-			_textures[battler] = _ScreenPictures.picture(self, battler)
-	_ScreenBars.setup(self)
-	_node(ball).visible = false
-	_ScreenTrainer.setup(self)
-	_ScreenBanner.setup(self)
-	_ScreenIntro.setup(self)
-	_node(menu).visible = false
-	_node(moves_panel).visible = false
-	_node(targets_panel).visible = false
-	_node(prompt).visible = false
-	_set_text(message, "")
-	for at in 4:
-		_set_text(menu_labels[at], _label(menu_texts[at]) if at < menu_texts.size() else "")
-	_ScreenPointer.wire(self)
-	var table := services.config.get_config(&"battle_animations") as WgBattleAnimationsConfig
-	_animations = _ScreenAnimation.new(self, table, services.paths)
-	queue_redraw()
+	_ScreenOpening.open(self, args)
 
 
 ## Plays the battle to its end; its result (`won`, `lost`, `fled`,
@@ -401,27 +361,7 @@ func run() -> StringName:
 	if _ran or is_closed() or battle == null:
 		return &""
 	_ran = true
-	# Started as the screen runs, its words played once out of black: what
-	# watches the battle finds its Pokémon out from the start.
-	var started := battle.start()
-	await _ScreenIntro.fade(self)
-	await _play(started)
-	while not battle.is_over() and not _freed:
-		var kind: StringName = battle.needs()["kind"]
-		if kind == &"replace":
-			await _ScreenParty.replace(self)
-		elif kind == &"offer":
-			await _ScreenTrainer.offer(self)
-		else:
-			# Nothing to choose: the ally fights on alone (`ally_can_win`).
-			if not battle.has_chosen():
-				await _ScreenChoice.choose(self)
-			if not battle.is_over() and battle.has_chosen():
-				await _play(battle.play_turn())
-	if _freed:
-		return &""
-	await _end()
-	return battle.result
+	return await _ScreenCourse.run(self)
 
 
 # --- The clock -------------------------------------------------------------
@@ -476,99 +416,7 @@ func _animate(seconds: float, step: Callable) -> void:
 
 
 func _play(events: Array[WgBattleEvent]) -> void:
-	_animations.prepare(events)
-	var at := 0
-	# A faint of a battle won: the victory music once the turn is all played.
-	var won := false
-	while at < events.size() and not _freed:
-		var event := events[at]
-		at += 1
-		if won and _ScreenTrainer.ends_the_turn(event):
-			won = false
-			_ScreenTrainer.victory_music(self)
-		if event.kind == &"message" and event.key.begins_with(GAINED_KEY):
-			var past: int = await _experiences(events, at - 1)
-			if past >= at:
-				at = past
-				continue
-		match event.kind:
-			&"sound":
-				_sound(event.what)
-			&"message":
-				var words := _words_at(events, at - 1)
-				at = int(words[1])
-				# Called back as its words are said (step 9).
-				if _ScreenIntro.called_back_with_words(event, events, at):
-					var jobs: Array[Callable] = [
-						say.bind(str(words[0])), _recall.bind(events[at].battler)
-					]
-					at += 1
-					await _ScreenIntro.together(self, jobs)
-				else:
-					await say(str(words[0]), event.what == &"held")
-			&"send_out":
-				var next: WgBattleEvent = events[at] if at < events.size() else null
-				if _ScreenIntro.sent_with_words(events, at - 1):
-					at = await _ScreenIntro.send_with_words(self, events, at - 1)
-				elif (
-					_ScreenIntro.slides_in(self, event)
-					and next != null
-					and next.kind == &"send_out"
-					and _ScreenIntro.slides_in(self, next)
-				):
-					# A wild double's two slide in together.
-					_send_out(event)
-				else:
-					await _send_out(event)
-			&"hp":
-				_ScreenBars.show(self, event.battler)
-				await _hp(event)
-			&"faint":
-				won = won or battle.result == &"won"
-				await _faint(event.battler, _ScreenHits.last_faint(events, at, event.battler.side))
-			&"stat":
-				_sound(&"stat_rise" if event.to > event.from else &"stat_fall")
-			&"status":
-				_refresh_bar(event.battler)
-			&"recall":
-				await _recall(event.battler)
-			&"experience":
-				_ScreenBars.show(self, event.battler)
-				await _experience(event)
-			&"level":
-				await _level(event)
-			&"learn":
-				await _learn(event)
-			&"throw":
-				await _ScreenBall.throw(self, event)
-			&"caught":
-				_sound(&"caught")
-				_ScreenTrainer.victory_music(self)
-			&"ability", &"item":
-				_ScreenBanner.show(self, event)
-			&"form":
-				await _change_form(event)
-			&"reach":
-				_ScreenPictures.reach(self, event)
-			&"swap":
-				await _ScreenSwap.play(self, event)
-			&"rotate":
-				await _ScreenRotation.play(self, event)
-			&"trainer":
-				# Its first sent as it leaves (step 9).
-				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
-					var leaving := _ScreenTrainer.move.bind(self, event.what)
-					at = await _ScreenIntro.send_with_words(self, events, at, leaving)
-				else:
-					await _ScreenTrainer.move(self, event.what)
-			&"moved":
-				_ScreenBars.moved(self)
-			&"animation":
-				await _animations.play(event)
-			&"ambience", &"music", &"wait":
-				await _ScreenScript.play(self, event)
-	if won and not _freed:
-		_ScreenTrainer.victory_music(self)
+	await _ScreenEvents.play(self, events)
 
 
 ## Places the speaker's `window` over the box, against its left edge.
@@ -688,21 +536,7 @@ func _battle_moves(index: int) -> Array[WgMoveSlot]:
 
 
 func _end() -> void:
-	if battle.result == &"lost" and not battle.setup.can_lose:
-		var money: int = int(lose_money.call()) if lose_money.is_valid() else 0
-		for text in trainer_lost_texts if not battle.setup.trainers.is_empty() else lost_texts:
-			await say(_label(text, {"player": player, "money": money}))
-		if sent_away:
-			# To black, and it stays so while the player is sent back.
-			await _animate(
-				END_FADE, func(t: float) -> void: modulate = Color(1.0 - t, 1.0 - t, 1.0 - t)
-			)
-			return
-	if battle.result in [&"fled", &"foe_fled"]:
-		return
-	if battle.result == &"caught":
-		await _ScreenWelcome.welcome(self)
-	await _animate(END_FADE, func(t: float) -> void: modulate.a = 1.0 - t)
+	await _ScreenCourse.end(self)
 
 
 # --- Input -----------------------------------------------------------------
@@ -739,23 +573,9 @@ func _on_input(event: InputEvent) -> bool:
 
 
 ## The engine draws a sky, the ground and two platforms when no background
-## is given.
+## is given (`battle_screen_opening.gd`).
 func _draw() -> void:
-	var shown := get_node_or_null(background) as TextureRect
-	if shown == null or not shown.visible:
-		draw_rect(Rect2(0, 0, 320, 120), sky)
-		draw_rect(Rect2(0, 120, 320, 120), ground)
-		for side in 2:
-			var anchor := ANCHORS[side]
-			_draw_ellipse(anchor + Vector2(0, -6), Vector2(64, 14))
-
-
-func _draw_ellipse(centre: Vector2, radius: Vector2) -> void:
-	var points := PackedVector2Array()
-	for at in 32:
-		var angle := TAU * at / 32.0
-		points.append(centre + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
-	draw_colored_polygon(points, platform)
+	_ScreenOpening.draw(self)
 
 
 ## The picture of `slot` (a side, 2 more for its second place); null if
