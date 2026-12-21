@@ -26,7 +26,7 @@ static func open(screen: WgBattleScreen, own: WgBattler) -> void:
 		return
 	row.visible = screen.battle.setup.rotation
 	if row.visible:
-		_show_names(screen, own)
+		screen._show_ring(own)
 
 
 ## The moves closed: `own` choosing again, the names hidden.
@@ -101,13 +101,14 @@ static func _show(screen: WgBattleScreen, own: WgBattler, ring_at: int) -> bool:
 		screen._set_text(screen.move_labels[at], screen._label(move.name) if move != null else text)
 	screen._show_move(shown)
 	screen._node(screen.mega_button).visible = ring_at == 0 and screen.battle.can_mega_evolve(own)
-	_show_names(screen, own)
+	screen._show_ring(own)
 	return true
 
 
 ## The names of `own`'s three in the row, the shown one's lit, the others
-## as a target out of reach; a place with none, empty.
-static func _show_names(screen: WgBattleScreen, own: WgBattler) -> void:
+## as a target out of reach; a place with none, empty: the engine's look
+## (`WgBattleScreen._show_ring()`).
+static func show_names(screen: WgBattleScreen, own: WgBattler) -> void:
 	var three := screen.battle.ring(own.side)
 	for at in ROW.size():
 		var ring_at := ROW[at]

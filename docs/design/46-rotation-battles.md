@@ -273,8 +273,10 @@ placed as the reference's and already drawn in both looks:
   confirmed uses Struggle; the others may still be chosen [B].
 - **The two looks**: the engine's draws the names as its target labels do;
   Studio's uses the triple's target bars (`battle/target_bar_*_3v3`), the
-  shown one lit, the others as a target out of reach. No new picture in
-  either.
+  shown one's icon lit, the others' as a target out of reach, no
+  efficiency, in a row from (3, 48) between the foes' bars and the moves
+  (the triple's own rows lie under them). No new picture in either. The
+  screen asks `_show_ring()`, which each look draws its way.
 - The description key (X) works on the moves shown; the box goes between
   messages as a triple's, the player's bars under it, so the bars key (Y)
   works as a triple's. The Mega button shows only over the front's moves:
