@@ -1,10 +1,16 @@
 extends GdUnitTestSuite
 
-# A rotation battle on Studio's look (feature 46): until its own look comes,
-# it plays as the engine's, a rotation chosen and played through.
+# A rotation battle on Studio's look (feature 46): the three above the
+# moves on the triple's target bars (`battle/target_bar_*_3v3`), the one
+# whose moves show lit, the others as a target out of reach; a rotation
+# chosen by the keys or a click and played through.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
+const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
+const Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
+const Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
+const Mouse := preload("res://tests/support/mouse.gd")
 
 var _world: World
 
@@ -19,6 +25,11 @@ func after_test() -> void:
 	_world.cleanup()
 
 
+func _picture(picture_name: String) -> Texture2D:
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	return Look.picture(look, look.interface_folder, picture_name)
+
+
 func _until(screen: WgBattleScreen, phase: StringName) -> void:
 	for _step in 600:
 		if screen.phase == phase:
@@ -27,17 +38,15 @@ func _until(screen: WgBattleScreen, phase: StringName) -> void:
 	assert_str(screen.phase).is_equal(phase)
 
 
-func test_a_rotation_is_chosen_and_played_on_studio_s_look() -> void:
-	(
-		_world
-		. add_party(
-			[
-				_world.make(&"plainmon", [&"tackle"], 30),
-				_world.make(&"leafmon", [&"tackle"], 30),
-				_world.make(&"birdmon", [&"tackle"], 30),
-			]
-		)
-	)
+## Red's Plainmon, Leafmon and Birdmon (the first `count`) against Amy's
+## three, in rotation, the screen opened and run until the menu.
+func _opened(count := 3) -> WgStudioBattleScreen:
+	var own := [
+		_world.make(&"plainmon", [&"tackle"], 30),
+		_world.make(&"leafmon", [&"tackle", &"splash"], 30),
+		_world.make(&"birdmon", [&"tackle"], 30),
+	]
+	_world.add_party(own.slice(0, count))
 	var foes := [
 		_world.make(&"flamon", [&"splash"], 5),
 		_world.make(&"aquamon", [&"splash"], 5),
@@ -56,12 +65,91 @@ func test_a_rotation_is_chosen_and_played_on_studio_s_look() -> void:
 	)
 	screen.run()
 	_until(screen, &"menu")
-	var leaf: WgBattler = battle.sides[0][1]
+	return screen
+
+
+## The moves open, their panel come to its place.
+func _moves(screen: WgStudioBattleScreen) -> void:
 	_world.press("ui_accept")
 	_until(screen, &"moves")
+	screen.advance(Motion.SLIDE)
+
+
+func _bars(screen: WgStudioBattleScreen) -> Array[TextureRect]:
+	var found: Array[TextureRect] = []
+	for path in screen.rotation_labels:
+		found.append(screen.get_node(path) as TextureRect)
+	return found
+
+
+## Each bar's icon: lit (true) or as a target out of reach (false), in
+## the row's order.
+func _lit(screen: WgStudioBattleScreen) -> Array:
+	return _bars(screen).map(func(bar: TextureRect) -> bool: return _alpha(bar) == 1.0)
+
+
+static func _alpha(bar: TextureRect) -> float:
+	return (bar.get_node(^"Icon") as CanvasItem).modulate.a
+
+
+func test_the_three_show_above_the_moves_on_the_triple_s_target_bars() -> void:
+	var screen := _opened()
+	assert_bool((screen.get_node(screen.rotation_row) as CanvasItem).visible).is_false()
+	_moves(screen)
+	assert_bool((screen.get_node(screen.rotation_row) as CanvasItem).visible).is_true()
+	var bars := _bars(screen)
+	(
+		assert_array(bars.map(func(bar: TextureRect) -> Vector2: return bar.global_position))
+		. is_equal([Vector2(3, 48), Vector2(108, 48), Vector2(213, 48)])
+	)
+	var named: Array = bars.map(
+		func(bar: TextureRect) -> String: return (bar.get_node(^"Name") as Label).text
+	)
+	var three: Array = [1, 0, 2].map(
+		func(at: int) -> String: return (screen.battle.sides[0][at] as WgBattler).name()
+	)
+	assert_array(named).is_equal(three)
+	for bar in bars:
+		assert_object(bar.texture).is_same(_picture("battle/target_bar_player_3v3"))
+		assert_that((bar.get_node(^"Icon") as Control).position).is_equal(Vector2(6, 0))
+		assert_that((bar.get_node(^"Name") as Control).position).is_equal(Vector2(8, 34))
+		assert_bool((bar.get_node(^"Efficiency") as CanvasItem).visible).is_false()
+	# The front's moves show: its icon lit, the others' as out of reach.
+	assert_array(_lit(screen)).is_equal([false, true, false])
+	assert_float(_alpha(bars[0])).is_equal_approx(Choices.UNREACHED, 0.001)
+	assert_that(bars[0].size).is_equal(Vector2(104, 72))
+
+
+func test_left_lights_the_left_one_its_moves_shown_and_the_rotation_played() -> void:
+	var screen := _opened()
+	var battle := screen.battle
+	var leaf: WgBattler = battle.sides[0][1]
+	_moves(screen)
 	_world.press("ui_left")
 	assert_object(screen._choosing).is_same(leaf)
+	assert_array(_lit(screen)).is_equal([true, false, false])
+	# Leafmon's two moves on their buttons.
+	assert_bool((screen.get_node(screen.move_labels[1]) as CanvasItem).visible).is_true()
 	_world.press("ui_accept")
 	_until(screen, &"menu")
 	assert_object(battle.active(0)).is_same(leaf)
 	assert_object(screen._shown[0]).is_same(leaf)
+	# The moves again: the new front's lit, in the middle.
+	_moves(screen)
+	assert_array(_lit(screen)).is_equal([false, true, false])
+	assert_str((_bars(screen)[1].get_node(^"Name") as Label).text).is_equal(leaf.name())
+
+
+func test_a_click_on_a_bar_shows_that_one_s_moves() -> void:
+	var screen := _opened()
+	_moves(screen)
+	Mouse.press_on(_bars(screen)[2])
+	assert_object(screen._choosing).is_same(screen.battle.sides[0][2])
+	assert_array(_lit(screen)).is_equal([false, false, true])
+
+
+func test_a_place_of_the_ring_with_none_shows_no_bar() -> void:
+	var screen := _opened(2)
+	_moves(screen)
+	var shown: Array = _bars(screen).map(func(bar: TextureRect) -> bool: return bar.visible)
+	assert_array(shown).is_equal([true, true, false])

@@ -8,6 +8,7 @@ const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const _ScreenPlaces := preload("res://addons/wildgrass/battle/battle_screen_places.gd")
 const _Formulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const _RotationChoice := preload("res://addons/wildgrass/battle/battle_screen_rotation_choice.gd")
 
 ## The moves' buttons, as many as the moves from the bottom up: a row of
 ## `battle/types` (27 high) by the move's type, its name at (28, 6) in
@@ -54,6 +55,12 @@ const TRIPLE_EFFICIENCY_AT := Vector2(1, 51)
 const TRIPLE_ARROW := Vector2(2, 12)
 ## The icon of a Pokémon the move cannot reach, at 128 of 255.
 const UNREACHED := 128.0 / 255.0
+## A rotation battle's three above the moves (feature 46): the triple's
+## target bars, a row from (3, 48), as far apart as a triple's targets,
+## between the foes' bars and the moves; the left one, the front, the
+## right one, the shown one's icon lit, the others' as a target out of
+## reach, no efficiency.
+const RING_ROW := Vector2(3, 48)
 
 
 ## Builds the moves' buttons and the PP's box on `box`.
@@ -75,12 +82,39 @@ static func build_targets(screen: WgStudioBattleScreen, box: Control) -> void:
 	var panel := _panel(box, screen.targets_panel)
 	frame.sprite(panel, "battle/background", -box.position).name = "Background"
 	for at in screen.target_labels.size():
-		var button := frame.sprite(panel, "", TARGETS[mini(at, TARGETS.size() - 1)] - box.position)
-		button.name = String(screen.target_labels[at]).get_file()
-		frame.sprite(button, "", ICON_AT).name = "Icon"
-		_text(frame, button, NAME_AT, 0, false).name = "Name"
-		frame.sprite(button, "", Vector2(0, NAME_AT.y)).name = "Gender"
-		_text(frame, button, EFFICIENCY_AT, EFFICIENCY_WIDTH, true).name = "Efficiency"
+		var at_place := TARGETS[mini(at, TARGETS.size() - 1)] - box.position
+		_target(frame, panel, at_place, "").name = String(screen.target_labels[at]).get_file()
+
+
+## Builds a rotation battle's row of three on the moves' panel, hidden.
+static func build_ring(screen: WgStudioBattleScreen, box: Control) -> void:
+	var row := Control.new()
+	row.name = String(screen.rotation_row).get_file()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.visible = false
+	screen.get_node(NodePath(String(screen.rotation_row).get_base_dir())).add_child(row)
+	for at in screen.rotation_labels.size():
+		var at_place := RING_ROW + Vector2(TRIPLE_STEP.x * at, 0) - box.position
+		# The player's own bar, its size the picture's: the pointer's place.
+		var button := _target(screen._frame, row, at_place, "battle/target_bar_player_3v3")
+		button.name = String(screen.rotation_labels[at]).get_file()
+		_triple_parts(button)
+
+
+## The three of `own`'s ring in the row, each on its target bar; the one
+## whose moves show lit; a place with none, nothing.
+static func show_ring(screen: WgStudioBattleScreen, own: WgBattler) -> void:
+	var three := screen.battle.ring(own.side)
+	for at in screen.rotation_labels.size():
+		var ring_at := _RotationChoice.ROW[at]
+		var battler: WgBattler = three[ring_at]
+		var button := screen.get_node(screen.rotation_labels[at]) as TextureRect
+		button.visible = battler != null
+		if battler == null:
+			continue
+		button.texture = screen._frame.picture("battle/target_bar_" + _kind(battler) + "_3v3")
+		_show_one(screen, button, battler, ring_at == screen._ring_at)
+		(button.get_node(^"Efficiency") as CanvasItem).visible = false
 
 
 ## The moves of `own`, each on its type's button, and the chosen one's PP;
@@ -146,22 +180,10 @@ static func show_targets(screen: WgStudioBattleScreen, move: WgMove) -> void:
 			_place_triple(screen, button, at)
 		var standing := battler != null and battler.is_alive()
 		var reached := battler in screen._targets
-		for part: NodePath in [^"Icon", ^"Name", ^"Gender", ^"Efficiency"]:
-			(button.get_node(part) as CanvasItem).visible = standing
+		_show_one(screen, button, battler, reached)
 		(button.get_node(^"Efficiency") as CanvasItem).visible = standing and reached
 		if not standing:
 			continue
-		var icon := button.get_node(^"Icon") as TextureRect
-		icon.texture = _first_drawing(battler.pokemon.picture(&"icon"))
-		icon.modulate.a = 1.0 if reached else UNREACHED
-		var written := screen._label(battler.name())
-		_write(button.get_node(^"Name"), written)
-		var gender := button.get_node(^"Gender") as TextureRect
-		gender.texture = _Frame.cell(
-			frame.picture("battlebar_gender"), int(battler.pokemon.gender), 3, 1
-		)
-		var name_at := (button.get_node(^"Name") as Control).position
-		gender.position.x = name_at.x + _Text.width_of(screen.look, written) + GENDER_GAP
 		_write(
 			button.get_node(^"Efficiency"),
 			screen._label(screen.efficiency_texts[_efficiency(screen.battle, move, battler)])
@@ -186,10 +208,49 @@ static func _triple_at(at: int) -> Vector2:
 	return TRIPLE_TARGET + TRIPLE_STEP * Vector2(at % 3, at / 3)
 
 
+## A target's bar at `at` on `parent`, `picture` (none if empty): its
+## icon, name, gender and efficiency.
+static func _target(frame: _Frame, parent: Node, at: Vector2, picture: String) -> TextureRect:
+	var button := frame.sprite(parent, picture, at)
+	frame.sprite(button, "", ICON_AT).name = "Icon"
+	_text(frame, button, NAME_AT, 0, false).name = "Name"
+	frame.sprite(button, "", Vector2(0, NAME_AT.y)).name = "Gender"
+	_text(frame, button, EFFICIENCY_AT, EFFICIENCY_WIDTH, true).name = "Efficiency"
+	return button
+
+
+## `battler` on its bar `button`: its icon, dimmed if not `lit`, its name
+## and its gender's mark; nothing of it if it is not standing.
+static func _show_one(
+	screen: WgStudioBattleScreen, button: TextureRect, battler: WgBattler, lit: bool
+) -> void:
+	var standing := battler != null and battler.is_alive()
+	for part: NodePath in [^"Icon", ^"Name", ^"Gender", ^"Efficiency"]:
+		(button.get_node(part) as CanvasItem).visible = standing
+	if not standing:
+		return
+	var icon := button.get_node(^"Icon") as TextureRect
+	icon.texture = _first_drawing(battler.pokemon.picture(&"icon"))
+	icon.modulate.a = 1.0 if lit else UNREACHED
+	var written := screen._label(battler.name())
+	_write(button.get_node(^"Name"), written)
+	var gender := button.get_node(^"Gender") as TextureRect
+	gender.texture = _Frame.cell(
+		screen._frame.picture("battlebar_gender"), int(battler.pokemon.gender), 3, 1
+	)
+	var name_at := (button.get_node(^"Name") as Control).position
+	gender.position.x = name_at.x + _Text.width_of(screen.look, written) + GENDER_GAP
+
+
 ## A triple's target `button`, the grid's `at`: at its place, its parts
 ## at the reference's.
 static func _place_triple(screen: WgStudioBattleScreen, button: Control, at: int) -> void:
 	button.position = _triple_at(at) - (screen.get_node(screen.box) as Control).position
+	_triple_parts(button)
+
+
+## A triple's target `button`'s parts at the reference's.
+static func _triple_parts(button: Control) -> void:
 	(button.get_node(^"Icon") as Control).position = TRIPLE_ICON_AT
 	(button.get_node(^"Name") as Control).position = TRIPLE_NAME_AT
 	(button.get_node(^"Gender") as Control).position.y = TRIPLE_NAME_AT.y + TRIPLE_GENDER_DOWN

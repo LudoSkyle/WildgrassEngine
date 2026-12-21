@@ -285,6 +285,10 @@ func _show_targets(move: WgMove) -> void:
 	_Choices.show_targets(self, move)
 
 
+func _show_ring(own: WgBattler) -> void:
+	_Choices.show_ring(self, own)
+
+
 func _show_description(move: WgMove) -> void:
 	_Description.show(self, move)
 
@@ -358,6 +362,7 @@ func _build() -> void:
 	_drop(targets_panel)
 	_Choices.build_moves(self, shown_box)
 	_Choices.build_targets(self, shown_box)
+	_Choices.build_ring(self, shown_box)
 	_add_arrow(get_node(moves_panel), move_cursor, ARROW_MOVE)
 	_add_arrow(get_node(targets_panel), target_cursor, _Choices.TARGET_MOVE)
 	_motion = _Motion.new(self, [menu, moves_panel], [targets_panel])

@@ -47,6 +47,9 @@ const _ScreenPointer := preload("res://addons/wildgrass/battle/battle_screen_poi
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 const _ScreenAnimation := preload("res://addons/wildgrass/battle/battle_screen_animation.gd")
 const _ScreenHits := preload("res://addons/wildgrass/battle/battle_screen_hits.gd")
+const _ScreenRotationChoice := preload(
+	"res://addons/wildgrass/battle/battle_screen_rotation_choice.gd"
+)
 const _ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
@@ -787,6 +790,12 @@ func _set_picture(slot: int, texture: Texture2D) -> void:
 ## The chosen move's cursor, PP and type.
 func _show_move(own: WgBattler) -> void:
 	_ScreenChoice.show_move(self, own)
+
+
+## A rotation battle's three above the moves (feature 46), the one whose
+## moves show lit; a look draws them its own way.
+func _show_ring(own: WgBattler) -> void:
+	_ScreenRotationChoice.show_names(self, own)
 
 
 ## The Mega button for `own` (step 11): shown if it may Mega Evolve, lit
