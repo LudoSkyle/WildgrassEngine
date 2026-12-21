@@ -24,8 +24,8 @@ A Pokémon's cry is its species' (see [Add a Pokémon](Add-a-Pokemon)); one play
 
 | What | Where | Format |
 |---|---|---|
-| Music | `res://audio/music/` | OGG, WAV or MP3; set the loop in Godot's import settings for a loop point |
-| Ambience | `res://audio/ambience/` | OGG, WAV or MP3 |
+| Music | `res://audio/music/` | OGG, WAV or MP3; an OGG tagged `LOOPSTART` and `LOOPLENGTH` (in samples) plays to its loop's end and back to its start, exactly; else set the loop in Godot's import settings |
+| Ambience | `res://audio/ambience/` | OGG, WAV or MP3; loops as the music |
 | Jingles | `res://audio/jingles/` | OGG, WAV or MP3 |
 | Effects | `res://audio/effects/` | OGG, WAV or MP3 |
 | The roles, folders, buses, fade | `res://config/audio.json` or `.tres` | `WgAudioConfig` |

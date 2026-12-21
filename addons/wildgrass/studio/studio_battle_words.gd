@@ -366,16 +366,38 @@ func ext_text(file: int, line: int) -> String:
 
 
 ## `text`, or the line of Studio's file it names (`"19, 168 …"`). Its
-## colors (`\c[18]`) are left out: a script's own text has no palette
-## (logged once).
+## colors (`\c[18]`) as the engine's (`[color=#…]`), Studio's palette's as
+## the dialogue config has it; `\c[0]`, the text's own, ends one. One the
+## palette has not is left out (logged once).
 func _studio_text(text: String) -> String:
 	var found := RegEx.create_from_string(TEXT_REFERENCE).search(text)
 	if found != null:
 		return ext_text(found.get_string(1).to_int(), found.get_string(3).to_int())
-	var plain := RegEx.create_from_string("\\\\[cC]\\[[0-9]+\\]").sub(text, "", true)
-	if plain != text:
-		_unsupported("Studio's colors in a script's text")
-	return plain
+	var shown := ""
+	var colored := false
+	var from := 0
+	for code: RegExMatch in RegEx.create_from_string("\\\\[cC]\\[([0-9]+)\\]").search_all(text):
+		shown += text.substr(from, code.get_start() - from)
+		from = code.get_end()
+		if colored:
+			shown += "[/color]"
+		var color := _studio_color(code.get_string(1).to_int())
+		colored = code.get_string(1).to_int() != 0 and not color.is_empty()
+		if colored:
+			shown += "[color=%s]" % color
+		elif code.get_string(1).to_int() != 0:
+			_unsupported("a color Studio's palette has not in a script's text")
+	shown += text.substr(from)
+	return shown + ("[/color]" if colored else "")
+
+
+## Color `index` of Studio's palette, as the dialogue config has it
+## (`#rrggbb`); "" without one.
+func _studio_color(index: int) -> String:
+	var events := _events()
+	var dialogue: WgDialogueService = events.dialogue if events != null else null
+	var colors: Array = dialogue.config().colors if dialogue != null else []
+	return "#" + str(colors[index]).trim_prefix("#") if index >= 0 and index < colors.size() else ""
 
 
 ## Studio's trainers by the variable each goes in (0: none), their battle

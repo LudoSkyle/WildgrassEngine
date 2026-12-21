@@ -592,3 +592,19 @@ func test_the_player_s_walk_counts_not_a_jump_a_slide_a_script_nor_an_open_scree
 	_world.screens.open(&"menu")
 	_world.walkers.traveller_moved(player, true)
 	assert_array([daycare.steps, raised.experience - before]).is_equal([2, 6])
+
+
+func test_a_day_care_pokemon_named_by_a_text_its_species_gender_and_level() -> void:
+	var texts: WgTextsService = _world.services.texts
+	var named := _parent(&"mama", FEMALE)
+	named.nickname = "Mom"
+	_daycare().store(2, named)
+	_daycare().store(2, _parent(&"papa", MALE))
+	_daycare().store(5, _parent(&"blob", NONE))
+	_world.services.story.set_value(&"variable_46", 2)
+	# Its species, not its nickname, as the reference's.
+	assert_str(texts.format("{daycare:variable_46,0}")).is_equal("Mama♀ Lv. 30")
+	assert_str(texts.format("{daycare:variable_46, 1}")).is_equal("Papa♂ Lv. 30")
+	assert_str(texts.format("{daycare:5,0}")).is_equal("Blob Lv. 30")
+	for nothing: String in ["variable_46,2", "variable_47,0", "5", "5,x", "9,0"]:
+		assert_str(texts.format("{daycare:%s}" % nothing)).is_empty()

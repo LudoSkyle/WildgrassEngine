@@ -57,6 +57,8 @@ func before_test() -> void:
 	for x in range(3, 6):
 		for y in range(0, 6):
 			cells[Vector2i(x, y)] = T.GRASS
+	# Grass of area 1, where no table is.
+	cells[Vector2i(6, 1)] = T.NORTH_GRASS
 	_world.map(cells, Vector2i(8, 6))
 	_player = _world.walker(Vector2i(4, 2), WgPlayerInput.new())
 	_world.maps.traveller = _player
@@ -70,6 +72,14 @@ func before_test() -> void:
 	_world.encounters.start = func(pokemon: Dictionary) -> void:
 		_met.append("%s %d" % [pokemon["species"], pokemon["level"]])
 	_world.encounters.seed(4)
+	var honey := WgItem.new()
+	honey.id = &"honey"
+	honey.name = "Honey"
+	honey.kind = &"honey"
+	honey.usable = true
+	honey.consumed = true
+	_world.items.register(honey)
+	_world.trainer.name = "Red"
 
 
 func after_test() -> void:
@@ -212,6 +222,47 @@ func test_sweet_scent_closes_the_screen_and_brings_out_a_pokemon_of_the_ground()
 	assert_array(said).is_equal(
 		["There doesn't seem to be anything here...", "The sweet scent faded for some reason..."]
 	)
+
+
+func test_honey_on_the_grass_is_used_up_and_brings_out_a_pokemon_once_the_bag_is_shut() -> void:
+	_party([[&"pichu", [&"tackle"]]])
+	_world.bag.add(&"honey", 2)
+	var said := await _run(_world.bag.use.bind(&"honey"))
+	assert_array(said).is_equal(["Red used the Honey."])
+	assert_int(_world.bag.count(&"honey")).is_equal(1)
+	# Nothing comes out before the screens are shut: it waits for the map.
+	assert_array(_met).is_empty()
+	assert_bool(_world.events.commons.is_common_wanted()).is_true()
+	var waiting: WgEventCall = _world.events.commons.wanted_list[0]
+	_world.events.commons.wanted_list = []
+	await waiting.callable.call()
+	assert_array(_met).is_equal(["eevee 3"])
+
+
+func test_honey_is_refused_on_ordinary_ground_and_under_a_weather() -> void:
+	_party([[&"pichu", [&"tackle"]]])
+	_world.bag.add(&"honey", 1)
+	_player.place_at(Vector2i(1, 2))
+	var said := await _run(_world.bag.use.bind(&"honey"))
+	_player.place_at(Vector2i(4, 2))
+	_world.weather.current = &"fog"
+	said.append_array(await _run(_world.bag.use.bind(&"honey")))
+	assert_array(said).is_equal(
+		["Red! This isn't the time for that!", "Red! This isn't the time for that!"]
+	)
+	assert_int(_world.bag.count(&"honey")).is_equal(1)
+	assert_bool(_world.events.commons.is_common_wanted()).is_false()
+
+
+func test_honey_where_no_table_fits_says_nothing_is_here_and_is_used_up() -> void:
+	_party([[&"pichu", [&"tackle"]]])
+	_world.bag.add(&"honey", 1)
+	_player.place_at(Vector2i(6, 1))
+	assert_array(await _run(_world.bag.use.bind(&"honey"))).is_equal(
+		["Red used the Honey.", "There doesn't seem to be anything here..."]
+	)
+	assert_int(_world.bag.count(&"honey")).is_equal(0)
+	assert_bool(_world.events.commons.is_common_wanted()).is_false()
 
 
 ## Awaits `work`, each message written and passed: the messages said.
