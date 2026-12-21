@@ -46,6 +46,32 @@ Tests: `tests/maps/map_test.gd::test_entities_falls_back_to_the_map_itself`,
 
 Tests: `tests/maps/map_test.gd::test_find_part_finds_a_node_by_type_anywhere`
 
+### MAP-066 A map's panorama repeats under all drawn, over its cells from its corner
+
+A map's `panorama` is drawn by a sprite the maps service gives it as it
+builds the map (its first child, `Panorama`): the picture repeated from the
+map's top left corner over its `size` cells of the `map` config's
+`tile_size`, at the lowest z of the canvas, so that the ground, the
+reflections drawn under it and every other thing show over it. A map with no
+panorama, or no size, draws none.
+
+- **Given** a 3 by 2 map with a 4-pixel panorama, **when** the player goes
+  to it, **then** its first child repeats the picture over 48 by 32 pixels
+  from its corner, at the canvas's lowest z whatever its parents; with
+  32-pixel tiles, over 96 by 64.
+- **Given** a map with no panorama, or a panorama on a map with no width or
+  no height, **then** nothing is drawn.
+
+Why: a panorama is what the reference draws under every tile, seen through
+their clear pixels; the reference draws one for the whole view, the current
+map's, scrolling with it. The engine gives each map its own, over its cells:
+a neighbour shows its own panorama under its tiles, and beyond every map is
+the clear colour, as on any map.
+
+Tests: `tests/maps/panorama_test.gd::test_a_map_s_panorama_repeats_over_its_cells_from_its_corner_under_all_drawn`,
+`tests/maps/panorama_test.gd::test_the_panorama_covers_the_cells_of_the_map_config_s_tile_size`,
+`tests/maps/panorama_test.gd::test_a_map_with_no_panorama_or_no_size_draws_none`
+
 ## Arriving
 
 ### MAP-005 At a spawn point, the traveller stands on it and faces its direction

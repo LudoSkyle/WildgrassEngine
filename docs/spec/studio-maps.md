@@ -515,6 +515,29 @@ map keeps no ids (`gm.data` reads 0).
 Tests: `tests/studio/map_tiles_test.gd::test_a_map_file_unread_or_disagreeing_with_studio_s_tiles_is_reported_keeping_none`,
 `tests/studio/map_tiles_test.gd::test_studio_s_cells_not_the_map_s_size_are_reported`
 
+### SMP-050 A map's tileset's panorama is copied as it is and drawn under the map
+
+The reference draws, under a map's tiles, the panorama of its tileset
+(`Tilesets.rxdata`, the tileset of the map file's `tileset_id`): Beach's and
+Tundra's puddles and ice show it through. The import copies that picture,
+found as Studio finds it (its name in any case), into `panoramas/` beside
+the tiles, once, as it is: it is drawn at one pixel a game pixel, the
+tiles' own scale. The map's `panorama` is it (MAP-066). Its hue is never
+applied, as in the reference.
+
+- **Given** map 1 on a tileset with the panorama `puddle_sky` and the
+  picture `Puddle_Sky.png`, **when** its textures are written and it is
+  imported, **then** the picture is copied whole, once, and is the map's
+  panorama.
+- **Given** a tileset with no panorama, or no `Tilesets.rxdata`, **then**
+  the map has none and nothing is told.
+- **Given** a panorama with no picture, or a `Tilesets.rxdata` that is not
+  Marshal data, **then** it is told, once, and the map has none.
+
+Tests: `tests/studio/map_panorama_test.gd::test_a_map_s_tileset_s_panorama_is_copied_as_it_is_and_drawn_under_its_tiles`,
+`tests/studio/map_panorama_test.gd::test_a_tileset_with_no_panorama_or_none_read_gives_the_map_none`,
+`tests/studio/map_panorama_test.gd::test_a_panorama_without_its_picture_or_tilesets_unread_is_reported`
+
 ### SMP-036 The musics and battle backgrounds scripts name are copied, a name cut over two lines whole
 
 A battle word's `bgm:` or `eye_bgm:`, a battle's `battle_bgm = …` and

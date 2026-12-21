@@ -56,6 +56,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 | `shade` | white | multiplies the day's tint outside: a dark wood |
 | `weather` | empty | its own weather, whatever is on elsewhere ([Add weather](Add-weather)) |
 | `battle_background` | none | the background of the battles fought on it, 320×240; none: the battle screen draws its own |
+| `panorama` | none | a picture repeated under all its tiles, from its top left corner over its `size`, seen through their clear pixels (a puddle's water over the sky); needs `size` |
 
 A setting a zone does not carry, and that only some maps need, is a node of your own inside the map: `map.find_part(MyDarkness)` returns the first node of that script or class.
 

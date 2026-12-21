@@ -19,6 +19,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 ## The engine's cell: a tile of a halved picture.
 const CELL := _StudioTiled.CELL
 
@@ -31,6 +32,9 @@ var target_folder := ""
 
 var _tiled: _StudioTiled
 var _records: _StudioMapRecords
+## The tilesets of `Tilesets.rxdata`, by their id; read once.
+var _tilesets: Dictionary[int, Dictionary] = {}
+var _tilesets_read := false
 
 
 func _init(
@@ -48,7 +52,8 @@ func _init(
 
 
 ## Writes the textures the maps `symbols` need: each art tileset's picture,
-## its key colour made transparent, halved. Returns the pictures written.
+## its key colour made transparent, halved; their tilesets' panoramas as they
+## are. Returns the pictures written.
 func write_textures(symbols: Array[String]) -> Array[String]:
 	var written: Array[String] = []
 	var done: Dictionary[String, bool] = {}
@@ -57,6 +62,10 @@ func write_textures(symbols: Array[String]) -> Array[String]:
 		var record := _records.map_record(symbol)
 		if record.is_empty():
 			continue
+		var id := int(record.get("id", 0))
+		var panorama := panorama_source(id, map_file(id))
+		if not panorama.is_empty():
+			written.append_array(_write_copies([[panorama, panorama_path(panorama)]]))
 		var map := _tiled.read_tmx(_records.tmx_path(record))
 		for tileset: Dictionary in map.get("tilesets", []):
 			var tsx_path: String = tileset["path"]
@@ -240,6 +249,43 @@ func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -
 	return written
 
 
+## The file of map `map_id` (`MapNNN.rxdata`); null with a problem if it
+## cannot be read, null alone if there is none.
+func map_file(map_id: int) -> Variant:
+	var path := data_folder.path_join("Map%03d.rxdata" % map_id)
+	if not FileAccess.file_exists(path):
+		return null
+	var reader := _MarshalReader.new()
+	var read: Variant = reader.read_file(path)
+	if read is Dictionary:
+		return read
+	problems.append("map %d: %s" % [map_id, reader.error])
+	return null
+
+
+## Studio's picture of the panorama of map `map_id`, whose `file` is read
+## (`map_file()`): its tileset's (`Tilesets.rxdata`, by the file's
+## `tileset_id`), as the reference draws it under the map's tiles; "" if
+## none, with a problem (once) if its picture is missing.
+func panorama_source(map_id: int, file: Variant) -> String:
+	if not file is Dictionary:
+		return ""
+	var tileset: Dictionary = _tileset(int((file as Dictionary).get("tileset_id", 0)))
+	var name := str(tileset.get("panorama_name", ""))
+	if name.is_empty():
+		return ""
+	var source := _picture_file("panoramas", name)
+	var missing := "map %d: no panorama graphics/panoramas/%s.png" % [map_id, name]
+	if source.is_empty() and not problems.has(missing):
+		problems.append(missing)
+	return source
+
+
+## Where the panorama copied from `source` goes: beside the tiles.
+func panorama_path(source: String) -> String:
+	return target_folder.path_join("panoramas").path_join(source.get_file().to_lower())
+
+
 ## Where the texture of a tileset `tsx` goes.
 func texture_path(tsx: Dictionary) -> String:
 	return _tiles_folder().path_join((tsx["image"] as String).get_file().get_basename() + ".png")
@@ -363,6 +409,22 @@ func _sound_path(key: String, source: String, audio_folder: String) -> String:
 ## Where the sound effect copied from `source` goes in the game.
 func _effect_path(source: String, audio_folder: String) -> String:
 	return audio_folder.path_join(EFFECTS[0]).path_join(_StudioSounds.game_file(source))
+
+
+## The tileset `id` of `Tilesets.rxdata`; {} if none or unread.
+func _tileset(id: int) -> Dictionary:
+	if not _tilesets_read:
+		_tilesets_read = true
+		var path := data_folder.path_join("Tilesets.rxdata")
+		var reader := _MarshalReader.new()
+		var read: Variant = reader.read_file(path) if FileAccess.file_exists(path) else []
+		if not read is Array:
+			problems.append("%s: no panoramas" % reader.error)
+			read = []
+		for tileset: Variant in read:
+			if tileset is Dictionary:
+				_tilesets[int((tileset as Dictionary).get("id", 0))] = tileset
+	return _tilesets.get(id, {})
 
 
 func _tiles_folder() -> String:
