@@ -848,6 +848,16 @@ func _show_targets(_move: WgMove) -> void:
 	_ScreenChoice.show_targets(self)
 
 
+## True if `way` (`left`, `right`) from the move at `at` leaves the moves,
+## to the next one of a rotation battle's row: past the 2×2 grid's left
+## column, past its right column or its last move. A look whose moves go
+## otherwise says when.
+func _leaves_the_moves(way: StringName, at: int) -> bool:
+	if way == &"left":
+		return at % 2 == 0
+	return at % 2 == 1 or at + 1 >= _choosing.moves.size()
+
+
 ## The place the cursor of `what` (`menu`, `moves`, `targets`) goes to
 ## from `at` on `event`, in the box's 2×2 grid (a triple's targets: 3×2);
 ## -1: none.

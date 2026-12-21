@@ -39,11 +39,12 @@ func _until(screen: WgBattleScreen, phase: StringName) -> void:
 	assert_str(screen.phase).is_equal(phase)
 
 
-## Red's Plainmon, Leafmon and Birdmon (the first `count`) against Amy's
-## three, in rotation, the screen opened and run until the menu.
-func _opened(count := 3) -> WgStudioBattleScreen:
+## Red's Plainmon (knowing `front`), Leafmon and Birdmon (the first
+## `count`) against Amy's three, in rotation, the screen opened and run
+## until the menu.
+func _opened(count := 3, front: Array = [&"tackle"]) -> WgStudioBattleScreen:
 	var own := [
-		_world.make(&"plainmon", [&"tackle"], 30),
+		_world.make(&"plainmon", front, 30),
 		_world.make(&"leafmon", [&"tackle", &"splash"], 30),
 		_world.make(&"birdmon", [&"tackle"], 30),
 	]
@@ -181,3 +182,24 @@ func test_won_none_goes_back_at_the_end_the_player_s_three_still_out() -> void:
 	for slot: int in [0, 2, 4]:
 		assert_bool(screen._picture(slot).visible).override_failure_message(str(slot)).is_true()
 		assert_object(screen._shown[slot]).is_not_null()
+
+
+func test_left_and_right_turn_the_row_from_every_move_of_the_column() -> void:
+	var screen := _opened(3, [&"tackle", &"splash", &"pound", &"quick_attack"])
+	var three := screen.battle.ring(0)
+	_moves(screen)
+	for row in 4:
+		for way: Array in [["ui_left", 1], ["ui_right", 2]]:
+			screen._move_at = row
+			_world.press(way[0])
+			assert_object(screen._choosing).override_failure_message("%s %s" % [row, way]).is_same(
+				three[way[1]]
+			)
+			# Back to the front's moves: the other way.
+			_world.press("ui_right" if way[0] == "ui_left" else "ui_left")
+			assert_object(screen._choosing).is_same(three[0])
+	# Up and down stay in the column.
+	screen._move_at = 0
+	_world.press("ui_down")
+	assert_int(screen._move_at).is_equal(1)
+	assert_object(screen._choosing).is_same(three[0])
