@@ -153,6 +153,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `stairs` | Vector2i | the side stairs, left (417) and right (420); the stairs down (418) and up (419). A step on them goes a speed lower from speed 2 up (`stairs_factor` 0.5, `stairs_slowest` 0.9375) |
+| `side_slope` | Vector2i | the side slopes, rising left (415) and right (423) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `arrow` | Vector2i | the Rocket hideout's arrows 432 to 439: left, down, up, right, twice |
