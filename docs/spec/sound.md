@@ -358,6 +358,30 @@ for the ambience, apart.
 Tests: `tests/audio/places_test.gd::test_a_map_without_music_of_its_own_may_keep_the_one_playing`,
 `tests/audio/places_test.gd::test_the_ambience_is_kept_apart_from_the_music`
 
+### SND-049 A map plays its music and its ambience at its own volume and pitch
+
+`music_volume`, `music_pitch`, `ambience_volume`, `ambience_pitch`, 1 the
+file's own; on arrival, crossing, and when the map's sounds play again. The
+same music on the next map goes on, at that map's. The music under a ride
+comes back at the volume and pitch it played at, a game loaded too.
+
+- **Given** a map playing `town` at 0.5 and pitch 1.5 and `wind` at 0.25
+  and pitch 0.75, **when** the player arrives, **then** both play so; on
+  the square (`town`, 1), the same music goes on at 1.
+- **Given** those sounds played otherwise, **when** the map's sounds play
+  again, **then** at the map's volume and pitch.
+- **Given** a ride started in the town, then that map passed, **when** it
+  ends on a porch keeping the music, **then** `town` plays at 0.5 and 1.5; over a music at 0.25 and
+  0.75, saved and loaded, that music at 0.25 and 0.75; a save naming the
+  music under the ride alone gives it at 1.
+
+Why: Studio, and the reference, play a map's music and ambience at the
+volume and pitch the map gives; the import read them and played them at
+100 (SND-041).
+
+Tests: `tests/audio/places_test.gd::test_a_map_plays_its_music_and_ambience_at_its_own_volume_and_pitch`,
+`tests/audio/places_test.gd::test_the_music_under_a_ride_comes_back_at_its_volume_and_pitch`
+
 ### SND-030 A map's own music wins over keeping; the first map keeping nothing is silent
 
 The first map of a new game; a game loaded plays what it was saved with
@@ -579,12 +603,13 @@ Tests: `tests/studio/sounds_test.gd::test_a_wav_in_ms_adpcm_is_written_decoded_o
 ### SND-041 A Studio map's music and ambience are the files Studio finds, copied into the game
 
 A map naming no music keeps the one playing; one missing, or a MIDI, is
-silent and said; a volume or pitch other than 100 is played at 100, and
-said.
+silent and said. Each plays at Studio's volume and pitch, its 100 the
+engine's 1 (SND-049).
 
 - **Given** a map with music `Town Theme.ogg` and ambience `Wind`, **when**
   it is imported, **then** both files are copied, and the map plays
-  `Town Theme.ogg` and `wind.ogg`.
+  `Town Theme.ogg` and `wind.ogg`; the music at volume 70 and pitch 120
+  plays at 0.7 and 1.2.
 - **Given** a map with no music and a missing ambience, **when** it is
   imported, **then** it keeps the music playing, and has no ambience.
 
