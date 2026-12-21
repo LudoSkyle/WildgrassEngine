@@ -9,6 +9,10 @@ extends WgWalker
 @export var pages: Array[WgEventPage] = []
 ## Blocks and is bumped into, even with nothing to show.
 @export var invisible_blocker := false
+## Started facing it, never by a step onto its cell, even with nothing to
+## show; showing nothing, it still blocks nothing (a hidden item: walked
+## over, found by the action key).
+@export var faced := false
 ## The name its maker gave it, as the editor it came from shows it (a
 ## Studio event's name): what a script finds it by (`event_titled`).
 @export var title := ""
@@ -127,12 +131,13 @@ func is_locked() -> bool:
 
 
 ## True when the player starts it by stepping onto its cell, false when by
-## bumping into it.
+## facing or bumping into it.
 func is_stepped_on() -> bool:
 	if page == null:
 		return false
 	if (
 		invisible_blocker
+		or faced
 		or (_sheet != null and not passes_walls)
 		or (not look_over.is_empty() and look_over[2] and not passes_walls)
 	):
