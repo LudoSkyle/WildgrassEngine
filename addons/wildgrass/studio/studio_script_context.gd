@@ -199,7 +199,9 @@ var pokedex: _StudioPokedex:
 ## and make Pokémon roam (`$wild_battle`, feature 31).
 var wild_battle: _StudioWildBattle:
 	get:
-		return _StudioWildBattle.new(_events().encounters, player, _events(), pokemon_from_hash)
+		return _StudioWildBattle.new(
+			_events().encounters, player, _events(), pokemon_from_hash, call_battle_wild
+		)
 ## The quests, by Studio's numbers (`$quests`, feature 7); null without
 ## them.
 var quests: _StudioQuestWords:

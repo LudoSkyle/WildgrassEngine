@@ -179,6 +179,35 @@ func test_at_none_left_it_hatches_the_player_s_counted_and_waits_for_its_screen(
 		assert_bool(_world.party.has_hatched()).is_false()
 
 
+func test_an_egg_made_hatches_in_its_form_s_steps_got_here_and_now_its_own_place_kept() -> void:
+	var zone := WgZone.new()
+	zone.id = &"cave"
+	_world.zones.register(zone)
+	_world.map().zone = &"cave"
+	_world.pokemon.now = func() -> int: return 1234
+	(_world.species.find(&"togepi").forms[0] as WgSpeciesForm).hatch_steps = 2560
+	var egg := _world.pokemon.make(&"togepi", 1, {"held_item": &"oran_berry"})
+	_world.pokemon.make_egg(egg, &"found")
+	var kept := _world.pokemon.make(&"magby", 1, {"egg_in": "route", "egg_at": 99})
+	_world.pokemon.make_egg(kept)
+	(
+		assert_array(
+			[
+				[egg.steps_left, egg.held_item, egg.egg_how, egg.egg_in, egg.egg_at],
+				[kept.steps_left, kept.egg_how, kept.egg_in, kept.egg_at]
+			]
+		)
+		. is_equal([[2560, &"", &"found", &"cave", 1234], [1, &"received", &"route", 99]])
+	)
+	# Hatched, it keeps them for its memo.
+	_world.party.add(egg)
+	egg.steps_left = 1
+	_world.party.egg_step(true)
+	assert_array([egg.is_egg(), egg.egg_how, egg.egg_in, egg.egg_at]).is_equal(
+		[false, &"found", &"cave", 1234]
+	)
+
+
 func test_a_lead_with_a_hatching_ability_counts_two_never_below_none() -> void:
 	_member(&"magby", 0, &"flame_body")
 	var egg := _member(&"togepi", 4)

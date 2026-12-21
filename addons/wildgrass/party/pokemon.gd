@@ -81,6 +81,17 @@ const MOST_FRIENDSHIP := 255
 @export var caught_by_player := false
 ## Above 0, it is an egg hatching after so many steps.
 @export var steps_left := 0
+## How it was got as an egg (`make_egg()` of the Pokémon maker):
+## `&"received"` or `&"found"`; empty: not from an egg. Its summary's memo
+## says it.
+@export var egg_how: StringName = &""
+## The zone its egg was got in; empty: none.
+@export var egg_in: StringName = &""
+## When its egg was got, in seconds since 1970; 0: never.
+@export var egg_at := 0
+## Its own catch rate, 0 to 255, over its form's (Studio's `rareness`);
+## -1: its form's (`catch_rate()`).
+@export var own_catch_rate := -1
 ## Its strain in the high 4 bits, the days left in the low 4: infected
 ## while days are left, cured once none are (`pokerus.gd`).
 @export var pokerus := 0
@@ -124,6 +135,15 @@ func is_egg() -> bool:
 
 func is_alive() -> bool:
 	return hp > 0 and not is_egg()
+
+
+## Its catch rate: its own (`own_catch_rate`), else its form's; 0 if
+## neither is known.
+func catch_rate() -> int:
+	if own_catch_rate >= 0:
+		return own_catch_rate
+	var form := form_data()
+	return form.catch_rate if form != null else 0
 
 
 ## Gives it ribbon `id`, once; false if it wears it already.
@@ -437,9 +457,11 @@ func level_up() -> Dictionary:
 
 
 ## Becomes species `into`, its form `into_form` (form 0 if it has none), as
-## it evolves (feature 29): its ability by its index, the HP it had lost
-## still lost (fainted, it stays so). False, unchanged, if `into` is not
-## known or it is not bound.
+## it evolves (feature 29): its ability by its index, then the form its held
+## item or its moves give, as the reference works the form out again after
+## an evolution (Type: Null holding a memory evolves into that memory's
+## Silvally), the HP it had lost still lost (fainted, it stays so). False,
+## unchanged, if `into` is not known or it is not bound.
 func evolve_into(into: StringName, into_form := 0) -> bool:
 	if not _bound():
 		return false
@@ -454,6 +476,8 @@ func evolve_into(into: StringName, into_form := 0) -> bool:
 	var data := form_data()
 	if ability_index >= 0 and data != null and ability_index < data.abilities.size():
 		ability = data.abilities[ability_index]
+	follow_item()
+	follow_moves()
 	_keep_lost(lost)
 	return true
 

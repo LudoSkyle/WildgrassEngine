@@ -285,3 +285,83 @@ class Recorder:
 		var pokemon := super.make(species_id, level, options)
 		made.append([pokemon.held_item, pokemon.nature, pokemon.is_shiny()])
 		return null
+
+
+func test_an_entry_s_setup_reaches_the_wild_battle_s_pokemon() -> void:
+	(
+		(_node.tables[0] as WgEncounterTable)
+		. pokemon
+		. assign(
+			[
+				{
+					"species": &"rattata",
+					"min_level": 10,
+					"shiny_chance": 0.5,
+					"setup":
+					{
+						"gender": WgPokemon.Gender.FEMALE,
+						"nickname": "Rat",
+						"nature": &"modest",
+						"held_item": &"oran_berry",
+						"friendship": 70,
+						"ball": &"great_ball",
+						"ability": &"guts",
+						"ivs": {&"hp": 3},
+						"evs": {&"attack": 4},
+						"trainer_name": "Ann",
+						"trainer_id": 7,
+					}
+				}
+			]
+		)
+	)
+	var drawn := _world.encounters.draw(&"grass")
+	assert_float(drawn["shiny_chance"]).is_equal(0.5)
+	var made := _world.battles._wild_pokemon(drawn)
+	(
+		assert_array(
+			[
+				made.gender,
+				made.nickname,
+				made.nature,
+				made.held_item,
+				made.friendship,
+				made.ball,
+				made.ability,
+				made.ivs[&"hp"],
+				made.evs[&"attack"],
+				made.trainer_name,
+				made.trainer_id,
+			]
+		)
+		. is_equal(
+			[
+				WgPokemon.Gender.FEMALE,
+				"Rat",
+				1,
+				&"oran_berry",
+				70,
+				&"great_ball",
+				&"guts",
+				3,
+				4,
+				"Ann",
+				7,
+			]
+		)
+	)
+
+
+func test_the_lead_s_effects_win_over_an_entry_s_setup() -> void:
+	(_node.tables[0] as WgEncounterTable).pokemon.assign(
+		[{"species": &"rattata", "min_level": 10, "setup": {"nature": &"hardy"}}]
+	)
+	_lead.ability = &"synchronize"
+	# The lead's nature half the time, the entry's otherwise.
+	var leads := 0
+	var own := 0
+	for _draw in 400:
+		var nature: Variant = _world.encounters.draw(&"grass")["nature"]
+		leads += 1 if nature is int and nature == _lead.nature else 0
+		own += 1 if nature is StringName and nature == &"hardy" else 0
+	assert_array([leads + own, leads > 150 and leads < 250]).is_equal([400, true])

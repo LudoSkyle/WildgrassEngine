@@ -1,7 +1,9 @@
 ## The party screen's held items (feature 25), as the reference's: Give,
 ## an item chosen in the bag or the bag's own (the `give` mode); Take, the
 ## item back in the bag; and an item moved from one Pokémon to another (the
-## party config's `move_item` key). Each takes the screen; it holds nothing.
+## party config's `move_item` key). A Pokémon whose form follows its item
+## (`follow_item()` of `WgPokemon`) and changes it says so after, as the
+## reference's. Each takes the screen; it holds nothing.
 extends RefCounted
 
 
@@ -46,6 +48,7 @@ static func hand(screen: WgPartyScreen, given: StringName) -> void:
 		return
 	if not bag.remove(given, 1):
 		return
+	var was := pokemon.form
 	pokemon.held_item = given
 	if not held.is_empty():
 		bag.add(held, 1)
@@ -66,6 +69,7 @@ static func hand(screen: WgPartyScreen, given: StringName) -> void:
 			{"values": {"pokemon": pokemon.display_name(), "item": _item_name(screen, given)}}
 		)
 	screen._places[screen.index].refresh()
+	await _say_form(screen, pokemon, was)
 
 
 ## Puts the item of the Pokémon under the cursor back in the bag.
@@ -77,29 +81,46 @@ static func take(screen: WgPartyScreen) -> void:
 	if not screen.bag.add(held, 1):
 		screen._buzz()
 		return
+	var was := pokemon.form
 	pokemon.held_item = &""
 	screen._places[screen.index].refresh()
 	await screen.dialogue.say(
 		screen.taken_text,
 		{"values": {"pokemon": pokemon.display_name(), "item": _item_name(screen, held)}}
 	)
+	await _say_form(screen, pokemon, was)
 
 
-## The items of the Pokémon picked and of the one under the cursor swapped;
-## the same Pokémon twice, the buzzer.
+## The items of the Pokémon picked and of the one under the cursor swapped,
+## the picked one's form said first; the same Pokémon twice, the buzzer.
+## The screen waits meanwhile.
 static func swap(screen: WgPartyScreen) -> void:
 	var picked := screen._picked
 	if picked == screen.index:
 		screen._buzz()
 		return
+	screen._busy = true
 	var first := screen.pokemon_at(picked)
 	var second := screen.pokemon_at(screen.index)
 	var held := first.held_item
+	var was := first.form
 	first.held_item = second.held_item
-	second.held_item = held
 	screen._places[picked].refresh()
+	await _say_form(screen, first, was)
+	was = second.form
+	second.held_item = held
 	screen._places[screen.index].refresh()
+	await _say_form(screen, second, was)
+	screen._busy = false
 	screen._reset()
+
+
+## "changed Forme!" if `pokemon`'s form is no longer `was`.
+static func _say_form(screen: WgPartyScreen, pokemon: WgPokemon, was: int) -> void:
+	if pokemon.form != was:
+		await screen.dialogue.say(
+			screen.changed_form_text, {"values": {"pokemon": pokemon.display_name()}}
+		)
 
 
 static func _item_name(screen: WgPartyScreen, id: StringName) -> String:
