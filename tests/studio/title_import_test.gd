@@ -85,7 +85,8 @@ func _studio_project() -> void:
 func test_the_import_writes_studio_s_title_and_credits_into_the_game_its_start_kept() -> void:
 	_studio_project()
 	_world.sandbox.write_json(
-		"game/config/title.json", {"start_map": "map002", "controls_delay": 2.0}
+		"game/config/title.json",
+		{"start_map": "map002", "controls_delay": 2.0, "start_cell": {"x": 16, "y": 17}}
 	)
 	var root := _world.sandbox.root
 	var written := StudioTitle.write_title(root + "Studio/Data", root + "game/config", _problems)
@@ -123,6 +124,8 @@ func test_the_import_writes_studio_s_title_and_credits_into_the_game_its_start_k
 		. is_empty()
 	)
 	assert_str(title.start_map).is_equal("map002")
+	# The fields kept stay as the game wrote them: whole numbers, not 16.0.
+	assert_str(FileAccess.get_file_as_string(root + "game/config/title.json")).contains('"x": 16,')
 	assert_float(title.controls_delay).is_equal(0.5)
 	assert_array(title.splashes).is_equal([titles + "workshop.png"])
 	assert_str(title.background).is_equal(titles + "background.png")

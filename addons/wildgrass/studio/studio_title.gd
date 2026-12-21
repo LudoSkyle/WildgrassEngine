@@ -131,6 +131,7 @@ static func write_title(
 	if not kept is Dictionary:
 		problems.append("%s: not a JSON object, the title not written" % title_path)
 	else:
+		kept = _whole_numbers(kept)
 		(kept as Dictionary).merge(title, true)
 		if _write_json(title_path, kept, problems):
 			written.append(title_path)
@@ -263,6 +264,19 @@ static func _copy_music(
 	if _StudioSounds.write(source, target) == OK:
 		written.append(target)
 	return {"name": game_name, "file": source}
+
+
+## `value` with its whole floats as ints, in its dictionaries too: the
+## fields kept from `title.json` as written there (`16`, not `16.0`).
+static func _whole_numbers(value: Variant) -> Variant:
+	if value is float and is_equal_approx(value, roundf(value)) and absf(value) < 1e15:
+		return int(value)
+	if value is Dictionary:
+		var whole := {}
+		for key: Variant in value:
+			whole[key] = _whole_numbers((value as Dictionary)[key])
+		return whole
+	return value
 
 
 static func _write_json(path: String, data: Dictionary, problems: Array[String]) -> bool:
