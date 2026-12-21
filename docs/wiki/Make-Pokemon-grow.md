@@ -113,6 +113,10 @@ Each condition is `{"type": …, "value": …}` in an evolution's `conditions`.
 | `move_hits` | its `move` (a move id, in the condition) landed that many blows | a number |
 | `knocked_out` | it knocked out that many foes of `species` holding `item` (both in the condition) | a number |
 | `recoil` | it lost that many HP to recoil without fainting | a number |
+| `steps` | the player took that many steps with it following | a number |
+| `moon` | the moon shows that phase (`WgMoon.phase(Wildgrass.daytime.moon_day())`) | `full_moon`…, or a list |
+| `items` | the bag holds that many of `item` (in the condition), taken out as it evolves | a number |
+| `tile` | the player stands on a cell whose tile data `data` (in the condition) is that value | a value |
 
 Another `type` asks the `evolution_check` hook; unanswered, it is false, logged once.
 
@@ -132,7 +136,7 @@ func _evolution_check(read: Variant, pokemon: WgPokemon, condition: Dictionary) 
 	return read
 ```
 
-The four counting conditions count in battle, one count a Pokémon (`WgPokemon.evolution_count`, kept in the save), as the reference's: its form's first counting condition says what counts. Critical hits count from 0 again after a battle that ended under the number; a faint sets a recoil count back to 0. After any battle, each of the player's own whose evolution counts is checked, as those that gained a level are:
+The counting conditions count, one count a Pokémon (`WgPokemon.evolution_count`, kept in the save), as the reference's. `steps` counts each step of the player that ends, a script's and a slide's too (not a jump), for each of the party's Pokémon following whose evolution has it (`Wildgrass.followers.followed()`, following on, see [Add a follower](Add-a-follower)); it evolves at its next level gained. The four others count in battle: its form's first counting condition says what counts. Critical hits count from 0 again after a battle that ended under the number; a faint sets a recoil count back to 0. After any battle, each of the player's own whose evolution counts is checked, as those that gained a level are:
 
 ```json
 [{ "species": "annihilape", "form": 0, "conditions": [{ "type": "move_hits", "value": 20, "move": "rage_fist" }] }]
@@ -201,4 +205,4 @@ To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Giv
 - [Start a wild battle](Start-a-wild-battle): experience after a battle.
 - [Add a Pokémon](Add-a-Pokemon): `growth_rate`, `moves`, `evolutions`.
 - [Play music and sounds](Play-music-and-sounds): the `level_up`, `evolve` and `evolved` roles.
-- [Studio: import a project](Studio-Import-a-project): a Studio project's evolution conditions are read as these, its own checks included.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's evolution conditions are read as these, its own checks included: those that count, as the counting conditions (Farfetch'd, Primeape, Bisharp, Basculin in battle; Pawmo, Bramblin and Rellor by 1000 steps); Gimmighoul's 999 coins as `items`; Ursaring's full moon at night as `moment` and `moon`; its `env` (a system tag) as `tile` on the tile data `system_tag`.

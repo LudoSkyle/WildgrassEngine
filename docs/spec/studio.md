@@ -920,7 +920,9 @@ effects. As the reference draws them:
 - the name's flags (`flags/name`): `N` never turned, else `M` mirrored,
   else `R` its cells turned too; another name turned;
 - a cell's place halved rounding down, its zoom / 200, its opacity / 255,
-  its blending 0 to 2 (another: normal);
+  its blending 0 to 2 (another: normal); a cell whose pattern lies past
+  its sheet left out, as the reference draws nothing there (without its
+  sheet, kept);
 - the 16th cell moves the Pokémon's picture (place halved, zoom / 100),
   after the other cells; on the next frames without it, the picture stays
   where it was moved, the other cells on it. On the screen, its place is
@@ -943,7 +945,115 @@ Tests: `tests/studio/move_animations_test.gd::test_a_screen_animation_stands_on_
 `tests/studio/move_animations_test.gd::test_a_picture_animation_s_cells_halved_zoomed_turned_blended_and_its_flashes`,
 `tests/studio/move_animations_test.gd::test_a_user_s_part_stands_on_its_user_and_a_narrow_table_moves_no_picture`,
 `tests/studio/move_animations_test.gd::test_a_name_s_flags_turn_it_as_the_reference_reads_them`,
-`tests/studio/move_animations_test.gd::test_a_sound_studio_has_not_is_reported`
+`tests/studio/move_animations_test.gd::test_a_sound_studio_has_not_is_reported`,
+`tests/studio/move_animations_test.gd::test_the_effects_play_the_animations_the_reference_names_a_cell_past_its_sheet_left_out`
+
+### STU-211 The effects play the RPG Maker animations the reference names; the other tables' rows are added, a row there kept
+
+The import writes the config's `effects` with the animations the
+reference plays for them, those the project has: `berserk_gene` 475,
+`flinch` 476, `sand_spit` 494, `snow` 495, `strong_winds` 566, each
+written as a move's (STU-210). It writes `statuses`, `stats`, `weathers`
+and `terrains` too (STU-212, STU-213). In each table a row already there
+is kept, the others added; a table that is not an object is reported and
+left, the others written; an empty table is not written.
+
+- **Given** animations 476 and 494, **when** imported, **then** `flinch`
+  and `sand_spit` named, written, in the config.
+- **Given** `statuses.burn` named already, **when** imported with burn
+  and poison, **then** burn kept, poison added, no `effects`.
+- **Given** `moves` a list, **then** reported and kept, `stats` added.
+
+Tests: `tests/studio/move_animations_test.gd::test_the_effects_play_the_animations_the_reference_names_a_cell_past_its_sheet_left_out`,
+`tests/studio/move_animations_test.gd::test_the_other_tables_rows_are_added_a_row_there_kept`
+
+### STU-212 A status or stat sheet becomes a form standing on the Pokémon's foot, as the reference plays it
+
+Each status sheet of `graphics/animations/status/` and the stat sheets
+`stat_up.png` and `stat_down.png` are copied and written as a form
+beside them (`status/poison.tres`, `stat_up.tres`), as the reference's:
+its cells (across and down as the reference cuts it, their size from
+the picture) each in turn but the last, over its seconds, anchored at
+`FOOT` from the reference's offset, at its zoom, never turned; a status's
+sound of `audio/se/moves` as it starts (the stats': the battle's own).
+
+| Sheet | Cells | Seconds | Offset | Zoom | Sound |
+|---|---|---|---|---|---|
+| poison | 12 × 10 | 1.2 | (−3, 3) | 1 | poison |
+| sleep-front, sleep-back | 12 × 10 | 1 | (−40, 3), (58, −15) | 1 | asleep |
+| freeze | 16 × 15 | 1 | (−3, 31) | 1 | freeze |
+| burn | 9 × 8 | 1 | (2, 44) | 1 | burn |
+| paralysis | 10 × 8 | 1 | (0, 3) | 1 | paralysis |
+| confusion | 12 × 12 | 2 | (−4, −29) | 0.5 | confusion |
+| attract | 18 × 17 | 1 | (0, 0) | 1 | attract |
+| stat_up, stat_down | 12 × 10 | 1.5 | (−2, 10) | 0.75 | — |
+
+The rows: each status its sheet's, toxic poison's (as the reference's),
+sleep `sleep-front`, `sleep_back` `sleep-back`; `rise` and `fall` the
+stats'. A sheet or a sound the project lacks is reported.
+
+- **Given** poison 120 × 100, **when** written, **then** cells of 10,
+  119 frames over 1.2 seconds, the first at (−3, 3) on the foot, its
+  sound `poison.mp3` at frame 0.
+- **Given** confusion and `stat_up`, **then** zoomed 0.5 and 0.75, their
+  cells cut from their picture, the stat's without a sound.
+- **Given** poison and confusion, **then** their rows, toxic poison's.
+- **Given** `stat_down` imported, **when** the foe's Growl lowers
+  Plainmon's Attack, **then** the battle 1.5 seconds longer.
+
+Tests: `tests/studio/animation_tables_test.gd::test_a_status_sheet_is_a_form_of_its_cells_on_the_foot_its_sound_first`,
+`tests/studio/animation_tables_test.gd::test_confusion_and_the_stats_sheets_are_zoomed_their_cells_cut_from_their_picture`,
+`tests/studio/animation_tables_test.gd::test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun_s`,
+`tests/studio/animation_tables_test.gd::test_its_sheets_pictures_sounds_forms_and_scenes_are_written_what_it_lacks_reported`,
+`tests/studio/animation_tables_screen_test.gd::test_a_stat_s_sheet_holds_the_battle_its_1_5_seconds`
+
+### STU-213 A weather's animation becomes a scene as the reference plays it; a terrain's picture, its veil
+
+Rain, heavy rain, sun, sandstorm and hail are written as scenes
+(`weather/rain.tscn`…), their pictures of `graphics/animations/weather/`
+copied beside them, their sound of `audio/se` played as they start at
+0.8, their random places the same at each import (the ids of the files a
+form or a scene uses named after them), as the reference's:
+
+- rain: 120 drops (heavy rain 200, the same picture) above the screen,
+  falling (+100, +1440) as they fade, over 1.5 seconds;
+- sun: 10 rays at (−64, 30), turned up to 30°, opening to 3 times after
+  0.1 seconds, fading at 0.6; 7 hexagons crossing from (−64, 30) to (146,
+  180) and growing from 0.3 to 1.5 times, one each 0.2 seconds after 0.1,
+  seen at half for 0.6 seconds then fading; the screen towards
+  (255, 255, 71) up to 96 of 255 over 0.6 seconds, held 1, back; 2.2
+  seconds;
+- sandstorm: 24 grains, their colour over the white grain, blowing
+  1500 pixels across from 0.2 to 1.4 seconds; the screen towards
+  (189, 148, 82) up to 164;
+- hail: 32 stones at a quarter, falling (+150, +1440) and turning a
+  quarter over 1.5 seconds, fading after 1.
+
+The tone covers the screen over the pictures, last. The harsh sun plays
+the sun's. Each terrain's picture of `graphics/battlebacks/terrain/` is
+copied as `terrain/<name>.png`, its row: its veil (BTL-236). A weather
+lacking a picture has no row; a sound the project lacks is reported.
+
+- **Given** the rain, **when** written, **then** 120 drops, each
+  falling and fading over 1.5 seconds, its sound at once; heavy rain 200.
+- **Given** the sun, **then** 7 hexagons, the last done at 2.2 seconds,
+  10 rays, its tone last.
+- **Given** the sandstorm, **then** 24 grains blowing 1500 across, its
+  tone up to 164; the hail 32 stones turning, its missing sound reported.
+- **Given** a scene written twice, **then** the same file.
+- **Given** the sun imported, **when** the foe's Sunny Day starts it,
+  **then** its sound with its first tick, its tone under the bars, the
+  battle 2.2 seconds longer; Electric Terrain's picture veils the
+  background, the battle no longer.
+
+Tests: `tests/studio/animation_tables_test.gd::test_the_rain_falls_and_fades_over_1_5_seconds_its_sound_first`,
+`tests/studio/animation_tables_test.gd::test_the_sun_opens_its_rays_its_hexagons_cross_the_screen_yellows_then_back`,
+`tests/studio/animation_tables_test.gd::test_the_sandstorm_blows_its_grains_across_the_screen_sandy_then_back`,
+`tests/studio/animation_tables_test.gd::test_the_hail_falls_turning_a_quarter_its_missing_sound_reported`,
+`tests/studio/animation_tables_test.gd::test_a_scene_is_the_same_at_each_import`,
+`tests/studio/animation_tables_screen_test.gd::test_the_sun_s_scene_sounds_as_it_starts_its_tone_under_the_bars`,
+`tests/studio/animation_tables_screen_test.gd::test_a_terrain_s_picture_veils_the_background_the_battle_not_waiting`,
+`tests/studio/animation_tables_test.gd::test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun_s`
 
 ## Quests' banner
 

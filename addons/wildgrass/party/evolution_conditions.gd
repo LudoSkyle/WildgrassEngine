@@ -13,8 +13,15 @@
 ## script, else the `evolution_check` hook); `mega` (never, outside
 ## battle); `critical_hits`, `move_hits` (with `move`), `knocked_out`
 ## (with `species` and `item`), `recoil`: its `evolution_count` reached
-## the number, as its battles counted it (`battle_growth.gd`). Another type
-## asks the `evolution_check` hook; unanswered, it is false, logged once.
+## the number, as its battles counted it (`battle_growth.gd`); `steps`:
+## likewise, as the line of followers counted the traveller's steps
+## (`WgFollowersService.step()`); `moon` (a phase of the moon,
+## `WgMoon.phase()` of
+## `Wildgrass.daytime.moon_day()`, or a list of them); `items` (with
+## `item`): the party's bag holds that many, used up as it evolves;
+## `tile` (with `data`): the traveller stands on a cell whose tile data
+## `data` is that value. Another type asks the `evolution_check` hook;
+## unanswered, it is false, logged once.
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -36,6 +43,7 @@ var daytime: WgDaytimeService
 var weather: WgWeatherService
 var maps: WgMapsService
 var story: WgStoryService
+var tiles: WgTilesService
 
 var _warned: Dictionary[String, bool] = {}
 var _checks: Object
@@ -63,18 +71,8 @@ func evolution_of(
 		return {}
 	if not config.everstone.is_empty() and pokemon.held_item == StringName(config.everstone):
 		return {}
-	var species := pokemon.species_data()
-	var form := pokemon.form_data()
-	if species == null or form == null:
-		return {}
-	var zero := species.find_form(0)
-	if (
-		config.evolutions_of == "zero"
-		or config.evolutions_of == "own_or_zero" and form.evolutions.is_empty()
-	):
-		form = zero if zero != null else form
 	var needed: StringName = REASONS[reason]
-	for evolution: Dictionary in form.evolutions:
+	for evolution: Dictionary in evolutions_listed(pokemon, config):
 		var conditions: Array = evolution.get("conditions", [])
 		if not _for_reason(conditions, needed):
 			continue
@@ -84,6 +82,33 @@ func evolution_of(
 		):
 			return evolution
 	return {}
+
+
+## The evolutions `pokemon`'s form lists, as `evolution_of()` reads them
+## (`own_or_zero`: form 0's when its own has none; `zero`: form 0's
+## always); empty for an unknown species or form.
+static func evolutions_listed(pokemon: WgPokemon, config: WgPartyConfig) -> Array[Dictionary]:
+	var species := pokemon.species_data() if pokemon != null else null
+	var form := pokemon.form_data() if species != null else null
+	if form == null:
+		return []
+	var zero := species.find_form(0)
+	if (
+		config.evolutions_of == "zero"
+		or config.evolutions_of == "own_or_zero" and form.evolutions.is_empty()
+	):
+		form = zero if zero != null else form
+	return form.evolutions
+
+
+## True if one of `pokemon`'s evolutions (`evolutions_listed()`) has a
+## condition of `type`, one that counts what `pokemon` does (`steps`).
+static func counts(pokemon: WgPokemon, type: StringName, config: WgPartyConfig) -> bool:
+	for evolution: Dictionary in evolutions_listed(pokemon, config):
+		for condition: Dictionary in evolution.get("conditions", []):
+			if StringName(str(condition.get("type", ""))) == type:
+				return true
+	return false
 
 
 ## True if `conditions` are for `needed`, a reason's condition: they hold
@@ -133,6 +158,19 @@ func _holds(
 			var each_moment := func(moment: Variant) -> bool:
 				return daytime.moment() == StringName(str(moment))
 			return daytime != null and moments.any(each_moment)
+		&"moon":
+			var phases: Array = value if value is Array else [value]
+			var each_phase := func(phase: Variant) -> bool:
+				return WgMoon.phase(daytime.moon_day()) == StringName(str(phase))
+			return daytime != null and phases.any(each_phase)
+		&"items":
+			return (
+				party != null
+				and party.bag != null
+				and party.bag.has(StringName(str(condition.get("item", ""))), int(value))
+			)
+		&"tile":
+			return _stands_on(StringName(str(condition.get("data", ""))), value)
 		&"maps":
 			return _on_map(value)
 		&"flag":
@@ -141,7 +179,7 @@ func _holds(
 			return reason == type and (type == &"trade" or given == StringName(str(value)))
 		&"mega":
 			return false
-		&"critical_hits", &"move_hits", &"knocked_out", &"recoil":
+		&"critical_hits", &"move_hits", &"knocked_out", &"recoil", &"steps":
 			return pokemon.evolution_count >= int(value)
 		&"check":
 			var named := str(value)
@@ -175,6 +213,18 @@ func _on_map(listed: Variant) -> bool:
 		if not named.is_empty() and named == here:
 			return true
 	return false
+
+
+## True if the traveller stands on a cell whose tile data `data_name` is
+## `value`.
+func _stands_on(data_name: StringName, value: Variant) -> bool:
+	var walker: WgWalker = (
+		maps.traveller as WgWalker if maps != null and is_instance_valid(maps.traveller) else null
+	)
+	if tiles == null or walker == null:
+		return false
+	var found: Variant = tiles.data(walker.cell, data_name)
+	return found != null and str(found) == str(value)
 
 
 ## The party config's `evolution_checks` script, made once.

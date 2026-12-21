@@ -93,11 +93,16 @@ static func _allies_abilities(
 
 ## What refuses `move` to `user` (Choice items, Assault Vest, Disable):
 ## the first answer of the effects of every battler on the field
-## (`on_move_disabled_check`), the events said when the player chooses it;
-## empty when nothing does. Nothing drawn, nothing said: the menu, the AI
-## and the choice ask it (step 6f).
+## (`on_move_disabled_check`), and of `user` itself at the back of a
+## rotation, about to come in with it (feature 46: a Choice item's lock
+## and an Encore are kept there), the events said when the player chooses
+## it; empty when nothing does. Nothing drawn, nothing said: the menu, the
+## AI and the choice ask it (step 6f).
 static func move_refusal(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[WgBattleEvent]:
-	for effect in each_effects(battle, battle.fighting(), false):
+	var asked := battle.fighting()
+	if not user.ring.is_empty():
+		asked.append(user)
+	for effect in each_effects(battle, asked, false):
 		var said := effect.on_move_disabled_check(battle, user, move)
 		if not said.is_empty():
 			return said

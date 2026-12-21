@@ -29,7 +29,8 @@ const BACK := "_back"
 ## `hardrain`, `strong_winds`): played as it starts and at each turn's end
 ## while it lasts.
 @export var weathers: Dictionary = {}
-## By terrain (`electric_terrain`…): played as it starts.
+## By terrain (`electric_terrain`…): played as it starts; a picture
+## (`.png`) is its veil instead, fading out at `none`, as it ends.
 @export var terrains: Dictionary = {}
 ## `flinch` (on the Pokémon that flinched), `strong_winds` (each turn's
 ## end while they blow); `berserk_gene`, `sand_spit` and `snow` are read

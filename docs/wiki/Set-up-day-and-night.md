@@ -86,6 +86,8 @@ The set chosen is `Wildgrass.daytime.tone_set`, saved with the game; a set the c
 | `minutes()` | the game's time in minutes, never going back (counts what grows, as berries) |
 | `day()`, `weekday()` | days since the game started (`game`) or the day of the year (`real`); 0 for Monday to 6 |
 | `days()` | the midnights gone by: the game clock's since day 0 (`game`), else the player's calendar's since 1970 (`real`); unlike `day()`, on over a year's end (the Pokérus counts them) |
+| `moon_day()` | the day of the moon's cycle, 0 to 29, as the reference reckons it (the player's date, `real`; the days gone by, `game`); its phase, `WgMoon.phase(day)`: `new_moon`, `waxing_crescent`, `first_quarter`, `waxing_gibbous`, `full_moon`, `waning_gibbous`, `last_quarter`, `waning_crescent` (`WgMoon.day_of(date)` for a date) |
+| `moon_day_source` | a callable giving the moon's day instead, -1 to leave it to the engine (a Studio project's: its day of the month off the player's clock) |
 | `moment(at)`, `tint(at)`, `light(at)`, `tone(at)` | at hour `at`, now if not given |
 | `map_tint()`, `map_light()`, `map_tone()` | what the current map shows now: white, 0 and no tone inside |
 | `forced_hour`, `forced_minutes` | win over the hour and the minutes; `-1`: none. Not saved |

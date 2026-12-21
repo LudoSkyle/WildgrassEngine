@@ -398,3 +398,80 @@ func test_the_count_and_the_chosen_one_are_saved_by_its_place() -> void:
 	assert_array(_shown()).is_equal([first])
 	_world.followers.restore({"party": true, "chosen": 5})
 	assert_object(_world.followers.chosen).is_null()
+
+
+## Vulpix (form 0) evolves after `steps` steps of the player.
+func _counting_steps(steps := 1000) -> void:
+	_world.species.find(&"vulpix").forms[0].evolutions.assign(
+		[{"species": &"ghost", "form": 0, "conditions": [{"type": &"steps", "value": steps}]}]
+	)
+
+
+## Each step of the player ended, counted or not.
+func _walk(steps: int) -> void:
+	for index in steps:
+		_world.walkers.traveller_stepped.emit(index % 2 == 0)
+
+
+func test_the_party_s_followers_whose_evolution_counts_steps_count_each_step() -> void:
+	_counting_steps()
+	var first := _member()
+	var second := _member()
+	_world.party.add(first)
+	_world.party.add(second)
+	_walk(2)
+	assert_array([first.evolution_count, second.evolution_count]).is_equal([0, 0])
+	_world.followers.follow_party = true
+	_walk(3)
+	assert_array([first.evolution_count, second.evolution_count]).is_equal([3, 0])
+	_world.followers.pokemon_count = 2
+	_walk(1)
+	assert_array([first.evolution_count, second.evolution_count]).is_equal([4, 1])
+	_world.followers.enabled = false
+	_walk(1)
+	assert_array([first.evolution_count, second.evolution_count]).is_equal([4, 1])
+	_world.followers.enabled = true
+	# A fainted one does not follow: it counts nothing.
+	first.set_hp(0)
+	_world.party.swap(0, 0)
+	_walk(1)
+	assert_array([first.evolution_count, second.evolution_count]).is_equal([4, 2])
+
+
+func test_only_the_chosen_one_counts_and_only_if_its_evolution_counts_steps() -> void:
+	_counting_steps()
+	var first := _member()
+	var chosen := _member()
+	_world.party.add(first)
+	_world.party.add(chosen)
+	_world.followers.follow_party = true
+	_world.followers.follow_chosen = true
+	_world.followers.chosen = chosen
+	_walk(2)
+	assert_array([first.evolution_count, chosen.evolution_count]).is_equal([0, 2])
+	# Its form has no evolutions of its own: form 0's, as the config says.
+	chosen.form = 1
+	_walk(1)
+	assert_int(chosen.evolution_count).is_equal(3)
+	_world.party.config().evolutions_of = "own"
+	_walk(1)
+	assert_int(chosen.evolution_count).is_equal(3)
+	_world.party.config().evolutions_of = "own_or_zero"
+	# An evolution by another condition counts no steps.
+	_world.species.find(&"vulpix").forms[0].evolutions.assign(
+		[{"species": &"ghost", "form": 0, "conditions": [{"type": &"min_level", "value": 9}]}]
+	)
+	_walk(1)
+	assert_int(chosen.evolution_count).is_equal(3)
+
+
+func test_an_evolution_by_steps_holds_once_its_count_reached_the_number() -> void:
+	_counting_steps(3)
+	var vulpix := _member()
+	_world.party.add(vulpix)
+	_world.followers.follow_party = true
+	_walk(2)
+	assert_dict(_world.party.evolution_of(vulpix)).is_empty()
+	_walk(1)
+	assert_that(_world.party.evolution_of(vulpix).get("species")).is_equal(&"ghost")
+	assert_int(WgPokemon.from_data(vulpix.to_data()).evolution_count).is_equal(3)
