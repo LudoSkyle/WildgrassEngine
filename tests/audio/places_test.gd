@@ -50,6 +50,15 @@ func before_test() -> void:
 			map.keep_ambience = spec[4]
 		MapBuilder.spawn(map, "Spawn", Vector2(8, 8))
 		build.save(spec[0], map)
+	var loud := build.map(&"", Vector2i(4, 4))
+	loud.music = &"town"
+	loud.music_volume = 0.5
+	loud.music_pitch = 1.5
+	loud.ambience = &"wind"
+	loud.ambience_volume = 0.25
+	loud.ambience_pitch = 0.75
+	MapBuilder.spawn(loud, "Spawn", Vector2(8, 8))
+	build.save("loud", loud)
 	var west := build.map(&"", Vector2i(4, 4))
 	west.music = &"town"
 	MapBuilder.spawn(west, "Spawn", Vector2(8, 8))
@@ -127,6 +136,50 @@ func test_the_title_plays_its_music_crossfaded_into_the_first_map_s() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
 	assert_str(_world.audio.music.name).is_equal("town")
 	assert_str(_world.audio.music.leaving_name).is_equal("title")
+
+
+func test_a_map_plays_its_music_and_ambience_at_its_own_volume_and_pitch() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"loud", &"Spawn")
+	assert_array(_sound(audio.music.playing())).is_equal([&"town", 0.5, 1.5])
+	assert_array(_sound(audio.ambience.playing())).is_equal([&"wind", 0.25, 0.75])
+	# The same music on the square goes on, at the file's own volume and pitch.
+	await _world.maps.go_to(&"square", &"Spawn")
+	assert_array(_sound(audio.music.playing())).is_equal([&"town", 1.0, 1.0])
+	# Played again as on arrival.
+	await _world.maps.go_to(&"loud", &"Spawn")
+	audio.play_music(&"town")
+	audio.play_ambience(&"wind")
+	audio.play_map_sounds()
+	assert_array(_sound(audio.music.playing())).is_equal([&"town", 0.5, 1.5])
+	assert_array(_sound(audio.ambience.playing())).is_equal([&"wind", 0.25, 0.75])
+
+
+func test_the_music_under_a_ride_comes_back_at_its_volume_and_pitch() -> void:
+	var audio := _world.audio
+	_player()
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.map_role = &"surf"
+	# Under the ride, the music of the last map naming one.
+	await _world.maps.go_to(&"loud", &"Spawn")
+	await _world.maps.go_to(&"porch", &"Spawn")
+	audio.map_role = &""
+	assert_array(_sound(audio.music.playing())).is_equal([&"town", 0.5, 1.5])
+	# Set on the porch, then saved and loaded.
+	audio.play_music(&"house", 0.25, 0.75)
+	audio.map_role = &"surf"
+	_world.save.write(1)
+	audio.map_role = &""
+	audio.play_music(&"title")
+	audio.map_role = &"surf"
+	assert_bool(await _world.save.load_game(1)).is_true()
+	audio.map_role = &""
+	assert_array(_sound(audio.music.playing())).is_equal([&"house", 0.25, 0.75])
+	# A save that kept its name alone: the file's own volume and pitch.
+	audio.map_role = &"surf"
+	audio.restore_state({"role_under": "town"})
+	audio.map_role = &""
+	assert_array(_sound(audio.music.playing())).is_equal([&"town", 1.0, 1.0])
 
 
 func test_crossing_into_a_linked_map_plays_its_music() -> void:
@@ -324,3 +377,7 @@ func test_what_memorize_kept_is_saved_and_a_new_game_keeps_none() -> void:
 	audio.reset_state()
 	audio.restore()
 	assert_str(audio.music_name()).is_empty()
+
+
+static func _sound(playing: Dictionary) -> Array:
+	return [playing["name"], playing["volume"], playing["pitch"]]

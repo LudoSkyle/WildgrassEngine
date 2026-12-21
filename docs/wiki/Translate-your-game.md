@@ -66,6 +66,7 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | `{flag:name}` | whether a story flag is set: `{flag:met_oak?again\|for the first time}` |
 | `{value:name}` | a story value, 0 when unset |
 | `{party:1}` | the name of the party's first Pokémon (its nickname, else its species'); empty without one there |
+| `{daycare:2,0}`, `{daycare:variable_46,0}` | the first Pokémon of day care 2, or of the day care the story value holds, as a choice names it: `wg.daycare.pokemon.male`, `.female` or `.none` by its gender, given `{pokemon}` (its species) and `{level}`; empty without one there ([Run a day care](Run-a-day-care)) |
 | `{name:argument}` | a placeholder of yours: `add_placeholder(name, callable)` |
 | `{money}` | an amount of money (a whole number), its digits grouped as the language writes it: `wg.number.group` in your translations ("," in English, a narrow no-break space in French); none given, digits only |
 | `{article:form:name}` | the article the noun of value `name` takes, as its gender says (see [Articles](#articles)): `{article:definite:item}{item}` is "la Cizayoxite"; no gender, no article |

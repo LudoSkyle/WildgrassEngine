@@ -97,8 +97,10 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 |---|---|
 | `\v[n]` | `{value:variable_n}` |
 | `\N[1]`, `\n[1]` | `{player}` |
+| `\N[n]`, n past 1 | that actor's name in the project (`Actors.rxdata`), as the game starts |
+| `\d[v,i]` | `{daycare:variable_v,i}`: the Pokémon at `i` of the day care variable `v` holds, its species, gender and level ([Run a day care](Run-a-day-care)) |
 | `\p[n]` | `{party:n}`: the name of the party's Pokémon n |
-| `\k[a]` | `{key:ui_accept}`: Studio's key names as Godot's actions |
+| `\k[a]` | `{key:ui_accept}`: Studio's key names as Godot's actions; L, R, L2 and R2 are `button_l`, `button_r`, `button_l2`, `button_r2` |
 | `\E`, `\f[girl§boy]` | `{flag:switch_1?e\|}`, `{flag:switch_1?girl\|boy}` |
 | `\t[file, line]` | that line's words, in the same language |
 | `\c[n]` | `[color=#…]`, from the palette `graphics/windowskins/_colors.png` |
@@ -108,7 +110,8 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 | `:[name=Ann]:`, `align`, `lookto` | `[speaker=Ann]`, `[align=…]`, `[look_to=…]` |
 | `:[face=x,name,opacity,mirror]:` | `[portrait=battlers/name,x,opacity]`, `mirror` added when true; the picture copied |
 | `:[city=name]:` | `[inset=pictures/name]`; the picture copied |
-| `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`, the cache's folder of the graphics (`picture`, the default, `pictures/`; `icon` `icons/`…); the picture copied: `\img[713,icon]` is `[picture=icons/713]` |
+| `:[can_skip]:`, `:[windowskin=m_22]:` | `[walk_away]`, `[style=m_22]`: the Studio box draws a style as the skin of its name |
+| `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`, the cache's folder of the graphics (`picture`, the default, `pictures/`; `icon` `icons/`; `autotile`, `tileset`; `foot_print`, `b_icon`, `poke_front`, `poke_back` the Pokédex's `footprints/`, `pokeicon/`, `pokefront/`, `pokeback/`…); the picture copied: `\img[713,icon]` is `[picture=icons/713]` |
 | `\^` | `[font_size=26]` to the end of the message: Studio's big text, its font 1's size; the Studio box draws it where the reference does, its letters a line's box 4 pixels down, its line as high as the others: the next line one line height lower |
 | `\spd[n]` | `[speed=n×60/s]`, Studio's speed whatever the player's: `\spd[1]` is `[speed=60/s]`; `\spd[0]` is `[speed]` |
 | `[VAR PKNICK(0001)]`, `[VAR NAME(0001)]` and the other `[VAR …]` codes | `{pknick_1}`, `{name_1}`: values the scripts give |
@@ -146,8 +149,9 @@ The Studio box writes each text between two of these tags as wide as the referen
 | A script not written | `script <method>` | nothing, warns with its file |
 | A condition on an actor, an enemy, a weapon, an armor, or a script not written | `condition: …` | false |
 | A value of an actor or an enemy | `operand: actor`, `operand: enemy` | 0 |
-| In a message: big text without Studio's font 1, a picture from a cache with no folder, a day-care Pokémon's name, a city or a face whose picture is missing, a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
-| In a message: an actor's name | `message: an actor's name` | written as `{actor_n}`: a value the game gives ([Translate your game](Translate-your-game)) |
+| In a message: big text without Studio's font 1, a picture from a cache with no folder, a city or a face whose picture is missing, a windowskin without a name, a key with no action (`\k[home]`, L3, R3), a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
+| In a message: an actor the project has not, or nameless | `message: an actor's name` | taken out of the words |
+| In a script's text (a choice, a trainer's words): a colour Studio's palette has not | — | warns `not handled yet: …`; the text in its own colour |
 | A route's script step not written | `route script <method>` | nothing; warns `a route's script to write:` and its Ruby |
 | A Studio word in a script the engine cannot do yet (the party screen's other modes, a bike) | — | warns `not handled yet: …` |
 | A map's music at a volume or pitch other than 100 | an import problem | played at 100 |
