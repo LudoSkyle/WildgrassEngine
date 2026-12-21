@@ -9,9 +9,13 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 ## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`,
 ## `[portrait=name,x,opacity,mirror]` (all but the name optional; again for
 ## more); `[inset=name]`, a picture inside the frame, the text beside it;
-## and `[money]`, the player's money shown beside the box.
-const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align", "portrait", "inset"]
-const FLAGS: Array[String] = ["money"]
+## `[style=name]`, the box's style for this message; `[money]`, the
+## player's money shown beside the box; `[walk_away]`, the player may walk
+## away from the message.
+const PROPERTIES: Array[String] = [
+	"speaker", "speaker_color", "align", "portrait", "inset", "style"
+]
+const FLAGS: Array[String] = ["money", "walk_away"]
 const ALIGNS: Array[String] = ["left", "center", "right"]
 
 static var _properties: RegEx
@@ -53,6 +57,11 @@ static func take(text: String, options: Dictionary, log: _Log) -> String:
 					log.warn(&"dialogue", "inset has no picture")
 				else:
 					options["inset"] = value.strip_edges()
+			"style":
+				if value.strip_edges().is_empty():
+					log.warn(&"dialogue", "style has no name")
+				else:
+					options["style"] = value.strip_edges()
 	return result + text.substr(from)
 
 

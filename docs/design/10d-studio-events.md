@@ -18,7 +18,24 @@ the engine's command once the engine has one. Still raw:
 - 351 to 354 Call Menu Screen, Call Save Screen, Game Over, Return to
   Title Screen.
 
-## A day-care Pokémon's name in a message
+## Messages: what is left
 
-Studio's `\d[…]` code in a message is not shown yet. It is counted in the
-report and taken out of the words.
+What a Studio project's scripts may set on the message window, none of it
+used by the sample project, so none of it judged:
+
+- **A place of its own**: `position_overwrite` `:right` (the reference
+  computes its x from the screen's height, a defect) or `[x, y]`; the
+  engine places the box at the top, middle, bottom or left (STU-053).
+- **Its size**: `line_number_overwrite` and `width_overwrite`.
+- **`stay_visible`**: the box left open after its message.
+- **A skin by scene**: `texts_config.json`'s message layouts per scene
+  class; the engine reads the `any` one only.
+- **Switch 25**: the lines of a "Show Text" joined by a space. The
+  reference joins only the raw lines of the event's command, never a
+  line of Studio's files; a filter on every message would join those too,
+  so it waits for the command to carry it.
+- **An actor renamed in play**: `\N[n]` past the player is the actor's
+  name as the project gives it (STU-270), not one a script changes.
+
+The event waiting for the box's fade-out is in
+[Studio look: what is left](27-studio-look.md).
