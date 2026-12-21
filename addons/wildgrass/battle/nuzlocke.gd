@@ -71,18 +71,19 @@ func prepare(setup: WgBattleSetup) -> void:
 func after(battle: WgBattle) -> void:
 	if not is_on():
 		return
-	_bury()
+	bury()
 	for side: Array in battle.sides:
 		for battler: WgBattler in side:
 			if not _BattleTrainer.is_player_s(battler):
 				_lock(battle, battler.pokemon.species)
 
 
-## Each knocked out Pokémon of the party leaves it for the graveyard, its
-## held item back in the bag: after those buried before, in the party's
-## order, as the reference's.
-func _bury() -> void:
-	if party == null:
+## The mode on, each knocked out Pokémon of the party leaves it for the
+## graveyard, its held item back in the bag: after those buried before, in
+## the party's order, as the reference's. After a battle, or poison on the
+## map (`Wildgrass.field_steps`).
+func bury() -> void:
+	if party == null or not is_on():
 		return
 	var at := graveyard.size()
 	for index in range(party.size() - 1, -1, -1):

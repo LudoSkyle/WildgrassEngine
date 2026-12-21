@@ -12,9 +12,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
-const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
-const _StudioDive := preload("res://addons/wildgrass/studio/studio_dive.gd")
+const _StudioBindings := preload("res://addons/wildgrass/studio/studio_bindings.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
@@ -28,7 +27,6 @@ const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
-const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 const _StudioLabels := preload("res://addons/wildgrass/studio/studio_labels.gd")
 const _StudioTitle := preload("res://addons/wildgrass/studio/studio_title.gd")
@@ -43,7 +41,8 @@ const SETTING := "wildgrass/studio/enabled"
 ## Studio's player walks at RPG Maker's speed 3 and runs at speed 4 (cells a
 ## second: 60 × 2^speed / 128); a character's drawings change every
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
-## each speed as the cadence. Jumps stay the engine's; a jump lands in its
+## each speed as the cadence, and runs only once given its running shoes
+## (switch 53). Jumps stay the engine's; a jump lands in its
 ## `dust` particle. On the map, its X opens the menu (`_StudioKeys.MENU`,
 ## with Escape) and its B held runs. While switch 2 is on as a map is built,
 ## each character shows the reference's shadow (`_StudioEvents.SHADOW_SHEET`'s first of
@@ -51,6 +50,7 @@ const SETTING := "wildgrass/studio/enabled"
 const MOVEMENT := {
 	"walk_pace": 3.75,
 	"run_pace": 7.5,
+	"run_condition": "switch_53",
 	"landing_particle": "dust",
 	"shadow": "res://graphics/characters/" + _StudioEvents.SHADOW_SHEET + ".png",
 	"shadow_flag": "switch_2",
@@ -129,10 +129,6 @@ const CONTROLS_FIRST: Array[String] = [
 	"ui_right",
 	"ui_left"
 ]
-## What Studio's paths cost through a cell of these system tags; others 10.
-const PATH_COSTS: Dictionary[String, int] = {
-	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
-}
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Studio's text files.
@@ -160,12 +156,11 @@ var _labels := _StudioLabels.new()
 var _named_context := false
 ## The keys `install` added to Godot's input map, for `uninstall`.
 var _keys_done := {}
-## The story whose gender switch the trainer holds, while installed.
-var _gender_story: WeakRef
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
-var _followers: _StudioFollowers
-var _clock: _StudioClock
+## Studio's switches and variables the engine's state keeps, while
+## installed.
+var _bindings: _StudioBindings
 
 
 func _init(
@@ -195,20 +190,11 @@ func is_project() -> bool:
 	return FileAccess.file_exists(_paths.resolve(&"studio", "project.studio"))
 
 
-## The `path_cost` filter hook: what Studio's paths cost through a cell, by
-## its system tag (its tile data `system_tag`), as the reference weighs
-## them; others the engine's.
-func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
-	if walker == null or walker.walkers == null:
-		return cost
-	var tag: Variant = walker.walkers.tiles.data(cell, &"system_tag")
-	return PATH_COSTS.get(str(tag), cost) if tag != null else cost
-
-
 ## Plugs the project into the engine's `services`: its configs as sources,
 ## its texts, items, pockets, quests, species, types, moves, abilities,
 ## natures, ribbons, Pokédexes, wild groups, zones, words for events' scripts;
-## its gender's, clock's and followers' switches are the engine's. Done once.
+## Studio's switches and variables the engine's state keeps
+## (`studio_bindings.gd`). Done once.
 func install(services: WgServices) -> void:
 	if installed:
 		return
@@ -249,15 +235,9 @@ func install(services: WgServices) -> void:
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language
 	_hooks.add(&"text_tokens", &"wildgrass_studio", texts.tokens)
-	_hooks.add(&"path_cost", &"wildgrass_studio", path_cost)
 	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
-	_followers = _StudioFollowers.new(services)
-	_StudioDive.install(services)
-	_clock = _StudioClock.new(
-		services.daytime, services.story, services.maps, services.events, services.save
-	)
-	services.pokemon.date = _clock.date
+	_bindings = _StudioBindings.new(services)
 	services.items.add_source(_items.read, _items.ids)
 	services.quests.add_source(_quests.read_all)
 	services.species.add_source(_species.read_species, _species.species_ids)
@@ -272,7 +252,6 @@ func install(services: WgServices) -> void:
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
 	if services.battles != null:
 		services.battles.trainers.add_source(_trainers.read_in_place, _trainers.ids)
-	_hold_gender(services.story, services.trainer)
 	_add_translations()
 
 
@@ -295,23 +274,9 @@ func uninstall() -> void:
 	_translations.clear()
 	_StudioKeys.remove(_keys_done)
 	_keys_done = {}
-	var story: WgStoryService = _gender_story.get_ref() if _gender_story != null else null
-	if story != null:
-		story.release_flag(_StudioTrainer.GENDER_SWITCH)
-	_gender_story = null
-	if _followers != null:
-		_followers.release()
-
-
-## Studio's gender switch read from the trainer and written to it: one
-## gender, whether a script sets the switch or the trainer's gender.
-func _hold_gender(story: WgStoryService, trainer: WgTrainerService) -> void:
-	if story == null or trainer == null:
-		return
-	var read := func() -> bool: return trainer.girl
-	var write := func(on: bool) -> void: trainer.girl = on
-	story.hold_flag(_StudioTrainer.GENDER_SWITCH, read, write)
-	_gender_story = weakref(story)
+	if _bindings != null:
+		_bindings.release()
+	_bindings = null
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing.

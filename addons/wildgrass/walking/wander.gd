@@ -50,6 +50,7 @@ func _allowed(walker: WgWalker, direction: Vector2i) -> bool:
 	if (
 		tiles.data(cell, &"ice") == true
 		or walker.current_at(cell) != Vector2i.ZERO
+		or tiles.data(cell, &"arrow") is Vector2i and tiles.data(cell, &"arrow") != Vector2i.ZERO
 		or (jump is Vector2i and jump != Vector2i.ZERO)
 	):
 		return false

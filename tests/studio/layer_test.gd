@@ -910,11 +910,14 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 		assert_array(
 			[
 				_world.party.config().stored_flag,
+				_world.party.config().poison_faint_flag,
 				_world.boxes.config().current_value,
 				_world.bag.config().battle_pockets
 			]
 		)
-		. is_equal(["switch_9", "variable_4", ["items", "balls", "medicine", "berries"]])
+		. is_equal(
+			["switch_9", "switch_77", "variable_4", ["items", "balls", "medicine", "berries"]]
+		)
 	)
 
 
