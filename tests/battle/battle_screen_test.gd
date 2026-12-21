@@ -930,8 +930,7 @@ func test_a_status_tints_the_pokemon_s_picture_going_and_coming_back() -> void:
 	assert_object(sprite.material).is_null()
 
 
-func test_the_victory_music_plays_as_the_last_foe_faints_one_of_the_player_s_fainting_after(
-) -> void:
+func test_the_victory_music_waits_for_the_player_s_pokemon_fainting_after_the_last_foe() -> void:
 	# Double-Edge knocks the foe out, its recoil the player's Pokémon; the
 	# player still has another: won.
 	var battle := _world.battle(
@@ -945,3 +944,5 @@ func test_the_victory_music_plays_as_the_last_foe_faints_one_of_the_player_s_fai
 	var played := _world.fake_audio.played
 	assert_int(played.count("play faint")).is_equal(2)
 	assert_int(played.count("play wild_victory")).is_equal(1)
+	# The turn all played first: the second faint, the recoil's.
+	assert_int(played.find("play wild_victory")).is_greater(played.rfind("play faint"))

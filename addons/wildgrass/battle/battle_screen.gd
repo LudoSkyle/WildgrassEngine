@@ -478,9 +478,14 @@ func _animate(seconds: float, step: Callable) -> void:
 func _play(events: Array[WgBattleEvent]) -> void:
 	_animations.prepare(events)
 	var at := 0
+	# A faint of a battle won: the victory music once the turn is all played.
+	var won := false
 	while at < events.size() and not _freed:
 		var event := events[at]
 		at += 1
+		if won and _ScreenTrainer.ends_the_turn(event):
+			won = false
+			_ScreenTrainer.victory_music(self)
 		if event.kind == &"message" and event.key.begins_with(GAINED_KEY):
 			var past: int = await _experiences(events, at - 1)
 			if past >= at:
@@ -519,6 +524,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBars.show(self, event.battler)
 				await _hp(event)
 			&"faint":
+				won = won or battle.result == &"won"
 				await _faint(event.battler, _ScreenHits.last_faint(events, at, event.battler.side))
 			&"stat":
 				_sound(&"stat_rise" if event.to > event.from else &"stat_fall")
@@ -561,6 +567,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				await _animations.play(event)
 			&"ambience", &"music", &"wait":
 				await _ScreenScript.play(self, event)
+	if won and not _freed:
+		_ScreenTrainer.victory_music(self)
 
 
 ## Places the speaker's `window` over the box, against its left edge.

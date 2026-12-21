@@ -108,7 +108,7 @@ The foe picks a usable move at random, leaving aside a status move that can no l
 
 - **Experience.** Each foe knocked out or caught gives its experience and its EVs. The gauge fills, a level shows its screen, a new move is learnt or offered (see [Make Pokémon grow](Make-Pokemon-grow)).
 - **The Pokédex and quests.** A foe that fought counts toward the quests' `see_pokemon`. One knocked out counts as defeated in the Pokédex (`Wildgrass.pokedex.defeated(species)`) and toward `beat_pokemon`; one caught toward `beat_pokemon` and `catch_pokemon` (see [Set up a quest](Set-up-a-quest)).
-- **Caught.** The `caught` jingle, then the `wild_victory` music (it also plays as a beaten foe faints). A species never caught before is marked caught; if the Pokédex is open, "…'s data was added to the Pokédex." and its entry. If the `battle` config's `nickname_question` is on (default), the player may name it (12 letters). It joins the party, else a box ("… has been transferred to …!"). See [Store Pokémon in boxes](Store-Pokemon-in-boxes).
+- **Caught.** The `caught` jingle, then the `wild_victory` music (it also plays once a beaten foe's turn is all played). A species never caught before is marked caught; if the Pokédex is open, "…'s data was added to the Pokédex." and its entry. If the `battle` config's `nickname_question` is on (default), the player may name it (12 letters). It joins the party, else a box ("… has been transferred to …!"). See [Store Pokémon in boxes](Store-Pokemon-in-boxes).
 - **Won, fled or caught.** Each Pokémon that gained a level and can evolve evolves now, over the battle screen, which closes after the last.
 - **Lost** (unless `can_lose`):
   1. "… has no more Pokémon that can fight!", "… panicked and dropped $…", "… blacked out!".
