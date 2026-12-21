@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # falls on, thinning, until it is gone.
 
 const World := preload("res://tests/support/walking_world.gd")
+const MapBuilder := preload("res://tests/support/map_builder.gd")
 
 var _world: World
 var _layer: WgWeatherLayer
@@ -63,6 +64,36 @@ func test_a_power_eases_to_the_new_one_its_particles_kept_or_added() -> void:
 	_layer.power = 9
 	_layer.show_weather(snow)
 	assert_int(_layer.sprites.size()).is_equal(60)
+
+
+func test_during_a_fade_only_the_same_end_shown_at_once_lets_it_go_on() -> void:
+	var snow := _snow()
+	_layer.show_weather(snow)
+	_layer.fade_seconds = 1.0
+	_layer.power = 4
+	_layer.show_weather(snow)
+	_layer.advance(0.5)
+	# The same end again, with a length of its own: the fade takes it.
+	_layer.fade_seconds = 0.25
+	_layer.show_weather(snow)
+	_layer.advance(0.25)
+	assert_float(_layer.share()).is_equal_approx(0.5, 0.0001)
+	# Another share at once: shown at once.
+	_layer.fade_seconds = 1.0
+	_layer.power = 9
+	_layer.show_weather(snow)
+	_layer.power = 4
+	_layer.show_weather(snow)
+	assert_bool(_layer.is_fading()).is_false()
+	assert_int(_layer.sprites.size()).is_equal(30)
+	# Another weather at once, at the share coming: shown at once.
+	_layer.fade_seconds = 1.0
+	_layer.power = 9
+	_layer.show_weather(snow)
+	var rain := _snow(&"rain")
+	_layer.show_weather(rain)
+	assert_object(_layer.weather).is_same(rain)
+	assert_bool(_layer.is_fading()).is_false()
 
 
 func test_a_weather_going_for_none_falls_on_thinning_until_gone() -> void:
@@ -171,3 +202,59 @@ func test_a_zone_s_weather_comes_over_the_config_s_length_none_only_where_one_fl
 	_world.maps.zone_changed.emit(&"wet", &"clear")
 	assert_bool(layer.is_fading()).is_false()
 	assert_str(layer.weather.id).is_equal("none")
+
+
+## Two maps outside, `dry` (zone clear) and `wet` (zone wet, snowing), side
+## by side; a zone's weather comes over half a second.
+func _zoned_maps() -> void:
+	_world.config.add_source(&"weather", func() -> Dictionary: return {"zone_fade_seconds": 0.5})
+	_world.weather.register(_snow())
+	for spec: Array in [[&"wet", &"snow"], [&"clear", &"none"]]:
+		var zone := WgZone.new()
+		zone.id = spec[0]
+		zone.weather = spec[1]
+		_world.zones.register(zone)
+	var build := MapBuilder.new(_world.sandbox)
+	var dry := build.map(&"clear", Vector2i(4, 4))
+	dry.outside = true
+	MapBuilder.spawn(dry, "Spawn", Vector2(8, 8))
+	MapBuilder.link(dry, WgMapLink.Side.EAST, &"wet")
+	build.save("dry", dry)
+	var wet := build.map(&"wet", Vector2i(4, 4))
+	wet.outside = true
+	MapBuilder.spawn(wet, "Spawn", Vector2(8, 8))
+	MapBuilder.link(wet, WgMapLink.Side.WEST, &"dry")
+	build.save("wet", wet)
+	_world.maps.traveller = Node2D.new()
+
+
+func test_a_zone_s_weather_still_comes_over_time_once_the_map_is_told_it_changed() -> void:
+	_zoned_maps()
+	await _world.maps.go_to(&"dry", &"Spawn")
+	await _world.maps.go_to(&"wet", &"Spawn")
+	var layer := _world.weather.layer
+	assert_str(layer.weather.id).is_equal("snow")
+	assert_bool(layer.is_fading()).is_true()
+	layer.advance(0.25)
+	assert_float(layer.share()).is_equal_approx(0.5, 0.0001)
+	_world.maps.traveller.free()
+
+
+func test_a_zone_s_weather_comes_over_time_when_one_walks_into_its_map() -> void:
+	_zoned_maps()
+	await _world.maps.go_to(&"dry", &"Spawn")
+	var dry := _world.maps.current
+	_world.maps.traveller.global_position = (
+		_world.maps.neighbours[0].global_position + Vector2(8, 8)
+	)
+	assert_bool(_world.maps.cross()).is_true()
+	var layer := _world.weather.layer
+	assert_str(layer.weather.id).is_equal("snow")
+	assert_bool(layer.is_fading()).is_true()
+	# Walking back out: the snow thins over time, not at once.
+	layer.advance(0.5)
+	_world.maps.traveller.global_position = dry.global_position + Vector2(8, 8)
+	assert_bool(_world.maps.cross()).is_true()
+	assert_bool(layer.is_fading()).is_true()
+	assert_str(layer.weather.id).is_equal("snow")
+	_world.maps.traveller.free()

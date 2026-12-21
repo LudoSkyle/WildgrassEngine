@@ -778,7 +778,10 @@ even pace, from the share shown to the one the power asks. Another weather
 takes over at once from the share shown; `none` leaves the weather shown
 falling, thinning, until its share is 0. Particles kept fall on; those
 added are born. The weather command's `seconds` are its fade; 0 or less:
-at once, as the next change after a fade.
+at once, as the next change after a fade. Shown again at once while it
+fades, the same weather at the same share it is going to lets the fade go
+on (the map is told it changed after its zone); another weather or share
+is shown at once.
 
 - **Given** a snow of 60 at power 9, **when** it changes to power 4 over
   1 s, **then** 60 at first, 57 after 0.1 s, 45 and the layer three
@@ -795,13 +798,17 @@ at once, as the next change after a fade.
   fading; a power set after it, at once; with no length, at once.
 - **Given** the weather command with 2 s, **when** it runs, **then** the
   snow is on, coming.
+- **Given** the snow going to power 4, **when** it is shown again with
+  0.25 s, **then** it reaches its share in them; at once at another share,
+  or as a rain, **then** shown at once.
 
 Tests: `tests/weather/weather_fade_test.gd::test_a_power_eases_to_the_new_one_its_particles_kept_or_added`,
 `tests/weather/weather_fade_test.gd::test_a_weather_going_for_none_falls_on_thinning_until_gone`,
 `tests/weather/weather_fade_test.gd::test_a_weather_coming_from_none_shows_at_once_its_share_growing`,
 `tests/weather/weather_fade_test.gd::test_another_weather_takes_over_at_once_from_the_share_shown`,
 `tests/weather/weather_fade_test.gd::test_the_service_changes_the_weather_over_time_its_state_at_once`,
-`tests/weather/weather_fade_test.gd::test_the_weather_command_s_seconds_are_its_fade`
+`tests/weather/weather_fade_test.gd::test_the_weather_command_s_seconds_are_its_fade`,
+`tests/weather/weather_fade_test.gd::test_during_a_fade_only_the_same_end_shown_at_once_lets_it_go_on`
 
 ### TIM-069 A zone's weather comes over the `weather` config's `zone_fade_seconds`; none, only on a map one flies out of
 
@@ -814,5 +821,11 @@ sixtieths of a second (TIM-035).
 - **Given** `zone_fade_seconds` 0.5 on a map outside, **when** the player
   enters a snowy zone, **then** the snow comes; then a zone asking none,
   the snow goes over 0.5 s; on a map not warped out of, at once.
+- **Given** two maps outside, a clear one and a snowy one, **when** the
+  player goes to the snowy one by a warp or walks into it, **then** the
+  snow is still coming once the map is told it changed; walking back, it
+  still goes over time.
 
-Tests: `tests/weather/weather_fade_test.gd::test_a_zone_s_weather_comes_over_the_config_s_length_none_only_where_one_flies_out`
+Tests: `tests/weather/weather_fade_test.gd::test_a_zone_s_weather_comes_over_the_config_s_length_none_only_where_one_flies_out`,
+`tests/weather/weather_fade_test.gd::test_a_zone_s_weather_still_comes_over_time_once_the_map_is_told_it_changed`,
+`tests/weather/weather_fade_test.gd::test_a_zone_s_weather_comes_over_time_when_one_walks_into_its_map`

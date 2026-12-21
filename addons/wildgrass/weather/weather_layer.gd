@@ -84,6 +84,10 @@ func show_weather(next: WgWeather) -> void:
 	fade_seconds = 0.0
 	var from := _share if _fading else _drawn
 	var to := _power_share() if _falls(next) else 0.0
+	# Shown again, at once, as what is already coming: the change goes on
+	# (a zone's weather comes before the map is told it changed).
+	if seconds <= 0.0 and _fading and next == _coming() and is_equal_approx(to, _share_to):
+		return
 	_fading = seconds > 0.0 and not is_equal_approx(from, to)
 	_leaving = _fading and not _falls(next)
 	if _fading:
@@ -129,6 +133,11 @@ func is_fading() -> bool:
 ## True if `shown` draws something: a weather, not `none`.
 static func _falls(shown: WgWeather) -> bool:
 	return shown != null and shown.id != &"none"
+
+
+## The weather a fade under way ends on.
+func _coming() -> WgWeather:
+	return _after if _leaving else weather
 
 
 func _power_share() -> float:
