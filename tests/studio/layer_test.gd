@@ -161,8 +161,9 @@ func test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning() -> voi
 		"Data/configs/scene_title_config.json",
 		{
 			"klass": "Configs::Project::SceneTitle",
-			"introMovieMapId": 1,
+			"introMovieMapId": 2,
 			"bgmName": "audio/bgm/title.ogg",
+			"bgmDuration": 88200,
 			"isLanguageSelectionEnabled": true,
 			"additionalSplashes": ["workshop", "studio"],
 			"controlWaitTime": 0.5
@@ -174,8 +175,14 @@ func test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning() -> voi
 	)
 	_world.sandbox.write("graphics/titles/title.png", "")
 	_world.sandbox.write_json("config/title.json", {"controls_delay": 1.0})
+	_world.sandbox.write_json("Data/Studio/maps/intro.json", {"klass": "Map", "id": 2})
+	_world.sandbox.write_json("Data/Studio/maps/hall.json", {"klass": "Map", "id": 1})
 	_studio = StudioProject.install(_world)
 	var title := _world.title.config()
+	assert_str(title.intro_map).is_equal("intro")
+	# The music's 88 200 samples, at 44 100 a second when its file says none.
+	assert_float(title.restart_seconds).is_equal(2.0)
+	assert_str(String(title.music)).is_equal(_world.sandbox.root + "audio/bgm/title.ogg")
 	var titles := _world.sandbox.root + "graphics/titles/"
 	assert_array(title.splashes).is_equal([titles + "workshop.png", titles + "studio.png"])
 	assert_bool(title.choose_language).is_true()
@@ -910,11 +917,14 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 		assert_array(
 			[
 				_world.party.config().stored_flag,
+				_world.party.config().poison_faint_flag,
 				_world.boxes.config().current_value,
 				_world.bag.config().battle_pockets
 			]
 		)
-		. is_equal(["switch_9", "variable_4", ["items", "balls", "medicine", "berries"]])
+		. is_equal(
+			["switch_9", "switch_77", "variable_4", ["items", "balls", "medicine", "berries"]]
+		)
 	)
 
 

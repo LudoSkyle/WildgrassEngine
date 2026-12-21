@@ -363,15 +363,15 @@ Tests: `tests/wild/lead_test.gd::test_what_was_drawn_reaches_the_wild_battle_s_p
 
 ## The Repel
 
-### ENC-033 A Repel used from the bag sets its steps; one still on refuses another
+### ENC-033 A Repel used from the bag sets its steps and says so; one still on refuses another
 
-"Since a repellent's effects still linger, you can't use this now.",
-nothing used.
+Used: "{player} used the {item}." (`wg.bag.used`). Still on: "Since a
+repellent's effects still linger, you can't use this now.", nothing used.
 
-- **Given** two Repels, **when** one is used, **then** 3 steps and one
-  left; used again, the words, and still one.
+- **Given** two Repels, **when** one is used, **then** 3 steps, "Red used
+  the Repel." and one left; used again, the words, and still one.
 
-Tests: `tests/wild/repel_test.gd::test_used_from_the_bag_and_not_again_while_it_lasts`
+Tests: `tests/wild/repel_test.gd::test_used_from_the_bag_said_and_not_again_while_it_lasts`
 
 ### ENC-034 While it lasts, no Pokémon below the lead's level comes out by a step
 

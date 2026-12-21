@@ -11,6 +11,7 @@ const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 
 ## Studio's money sign, after a space that must not break.
 const MONEY := " $"
@@ -34,23 +35,33 @@ const KEYS: Dictionary[String, String] = {
 	"right": "ui_right",
 	"start": "ui_menu",
 	"select": "ui_select",
+	"l": "button_l",
+	"r": "button_r",
+	"l2": "button_l2",
+	"r2": "button_r2",
 }
 ## The reference's picture caches a picture in the text names (`\img[name,
 ## icon]`), as their folders of the graphics.
 const PICTURE_FOLDERS: Dictionary[String, String] = {
 	"animation": "animations",
+	"autotile": "autotiles",
+	"b_icon": "pokedex/pokeicon",
 	"ball": "ball",
 	"battleback": "battlebacks",
 	"battler": "battlers",
 	"character": "characters",
 	"fog": "fogs",
+	"foot_print": "pokedex/footprints",
 	"icon": "icons",
 	"interface": "interface",
 	"panorama": "panoramas",
 	"particle": "particles",
 	"pc": "pc",
 	"picture": "pictures",
+	"poke_back": "pokedex/pokeback",
+	"poke_front": "pokedex/pokefront",
 	"pokedex": "pokedex",
+	"tileset": "tilesets",
 	"title": "titles",
 	"transition": "transitions",
 	"windowskin": "windowskins",
@@ -76,6 +87,7 @@ var _counting := true
 var _colors: Image
 var _big := -1
 var _languages: Array[String] = []
+var _actors: Dictionary[int, String] = {}
 var _ref := RegEx.create_from_string("^([0-9]+),( |)([0-9]+)")
 var _whole_text := RegEx.create_from_string("^\\\\t\\[([0-9]+), *([0-9]+)\\]$")
 var _properties_pattern := RegEx.create_from_string(":\\[([^\\]]+)\\]:")
@@ -83,7 +95,7 @@ var _markers_pattern := RegEx.create_from_string(
 	(
 		"(?i)\\\\c\\[([0-9]+)\\]|\\[WAIT "
 		+ "([0-9]+)\\]|\\\\s\\[([bir]+)\\]|\\\\\\^|\\\\spd\\[([0-9]+)\\]|"
-		+ "\\\\img\\[([^\\]]+)\\]|\\\\d\\[[^\\]]*\\]"
+		+ "\\\\img\\[([^\\]]+)\\]"
 	)
 )
 
@@ -190,10 +202,11 @@ func convert_text(text: String, language: String) -> String:
 	)
 	text = _sub(
 		text,
-		"(?i)\\\\k\\[([^\\]]+)\\]",
+		"\\\\d\\[ *([0-9]+) *, *([0-9]+) *\\]",
 		func(m: RegExMatch) -> String:
-			return "{key:%s}" % KEYS.get(m.get_string(1).to_lower(), "ui_accept")
+			return "{daycare:variable_%s,%s}" % [m.get_string(1), m.get_string(2)]
 	)
+	text = _sub(text, "(?i)\\\\k\\[([^\\]]+)\\]", _key_name)
 	text = text.replace("\\E", "{flag:%s?e|}" % GIRL)
 	text = _sub(text, "(?i)\\\\f\\[([^\\]]+)\\]", _gendered)
 	text = _sub(
@@ -300,11 +313,36 @@ func _default_language() -> String:
 	return codes[0] if not codes.is_empty() else "en"
 
 
-## `\N[1]`, the player's name; another actor's is counted.
+## `\N[1]`, the player's name; another actor's, its name in the project
+## (`Actors.rxdata`), as the game starts; one it has not is counted.
 func _actor_name(found: RegExMatch) -> String:
 	if found.get_string(1) == "1":
 		return "{player}"
-	return _count("message: an actor's name", "{actor_%s}" % found.get_string(1))
+	var named := str(_actor_names().get(found.get_string(1).to_int(), ""))
+	if named.is_empty():
+		return _count("message: an actor's name", "")
+	return named
+
+
+## Studio's names of keys (`\k[L]`) as `{key:action}`; one without an
+## action (L3, R3, Home) counted.
+func _key_name(found: RegExMatch) -> String:
+	var key := found.get_string(1).to_lower()
+	if not KEYS.has(key):
+		return _count("message: the key %s" % key, "")
+	return "{key:%s}" % KEYS[key]
+
+
+## The project's actors' names by their number, read once.
+func _actor_names() -> Dictionary[int, String]:
+	if _actors.is_empty():
+		_actors[0] = ""
+		var listed: Variant = _MarshalReader.new().read_file(data_folder.path_join("Actors.rxdata"))
+		for actor: Variant in listed if listed is Array else []:
+			var fields: Dictionary = actor if actor is Dictionary else {}
+			if fields.get("name") is String:
+				_actors[int(fields.get("id", 0))] = fields["name"]
+	return _actors
 
 
 ## `\f[girl§boy]`: the form for the player's gender.
@@ -333,6 +371,14 @@ func _properties(properties: String) -> String:
 				tags += _portrait(value)
 			"city":
 				tags += _inset(value)
+			"can_skip":
+				tags += "[walk_away]"
+			"windowskin":
+				tags += (
+					"[style=%s]" % _escaped(value.strip_edges())
+					if not value.strip_edges().is_empty()
+					else _count("message: a windowskin without a name", "")
+				)
 			_:
 				_count("message: %s" % key, "")
 	return tags
@@ -430,10 +476,8 @@ func _markers(text: String) -> String:
 			# The reference's speed, its letters a second whatever the player's.
 			var speed := found.get_string(4).to_int() * _Studio.LETTERS_PER_SECOND
 			result += "[speed=%d/s]" % speed if speed > 0.0 else "[speed]"
-		elif not found.get_string(5).is_empty():
-			result += _picture(found.get_string(5))
 		else:
-			_count("message: a day-care Pokémon's name", "")
+			result += _picture(found.get_string(5))
 	result += _escaped(text.substr(from))
 	while not styles.is_empty():
 		result += "[/%s]" % styles.pop_back()

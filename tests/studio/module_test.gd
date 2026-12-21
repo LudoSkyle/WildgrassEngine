@@ -115,7 +115,7 @@ func test_where_studio_s_scripts_run_a_loaded_game_s_look_is_found_again() -> vo
 		remove_child(engine)
 
 
-func test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_line() -> void:
+func test_in_a_game_made_of_a_studio_project_studio_s_switches_and_variables_are_bound() -> void:
 	var context := _sandbox.write(
 		"game_context.gd", 'extends "res://addons/wildgrass/studio/studio_script_context.gd"\n'
 	)
@@ -132,11 +132,23 @@ func test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_l
 	assert_bool(engine.followers.enabled).is_true()
 	assert_int(engine.followers.pokemon_count).is_equal(2)
 	assert_bool(engine.hooks.has(&"interact", &"wildgrass_studio")).is_true()
+	# The rest of Studio's switches and variables too: the clock, the
+	# gender, the Pokédex's counts, diving, the paths' costs.
+	engine.story.clear_flag(&"switch_7")
+	engine.story.set_value(&"variable_10", 9)
+	assert_int(engine.daytime.clock_minute).is_equal(9 * 60)
+	engine.story.set_flag(&"switch_1")
+	assert_bool(engine.trainer.girl).is_true()
+	assert_int(engine.story.value(&"variable_1")).is_equal(engine.trainer.id)
+	assert_bool(engine.hooks.has(&"interact", &"wildgrass_studio_dive")).is_true()
+	assert_bool(engine.hooks.has(&"path_cost", &"wildgrass_studio_bindings")).is_true()
 	module.stop()
 	# Given back: switch 19 a flag of the story's own again.
 	engine.story.clear_flag(&"switch_19")
 	assert_bool(engine.followers.enabled).is_true()
 	assert_bool(engine.hooks.has(&"interact", &"wildgrass_studio")).is_false()
+	assert_bool(engine.hooks.has(&"interact", &"wildgrass_studio_dive")).is_false()
+	assert_bool(engine.hooks.has(&"path_cost", &"wildgrass_studio_bindings")).is_false()
 	assert_array(engine.save.new_game_started.get_connections()).has_size(1)
 	remove_child(engine)
 

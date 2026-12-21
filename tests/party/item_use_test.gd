@@ -60,6 +60,8 @@ func before_test() -> void:
 		var nature := WgNature.new()
 		nature.id = [&"hardy", &"adamant"][at]
 		nature.number = at
+		if at == 1:
+			nature.stats.assign({&"attack": 110, &"special_attack": 90})
 		_world.natures.register(nature)
 	_item(&"potion", "Potion", &"heal", {"hp": 20})
 	_item(&"super_potion", "Super Potion", &"heal", {"hp_rate": 0.5, "friendship": -3})

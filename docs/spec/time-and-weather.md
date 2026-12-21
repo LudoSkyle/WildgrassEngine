@@ -488,6 +488,17 @@ of its months of 28 days. With switch 7, the engine's reckoning
 
 Tests: `tests/studio/studio_clock_test.gd::test_off_the_player_s_clock_the_moon_s_day_is_the_day_of_the_month`
 
+### TIM-068 Released, Studio's clock lets go of the day and night, the story and the save
+
+The layer stopping takes it back: the clock, the story and the save no
+longer tell it anything, and the moon's day is the engine's reckoning.
+
+- **Given** the clock released, **when** variable 10 is written, a minute
+  passes or a game is loaded, **then** nothing of Studio's listens; the
+  moon's day is reckoned.
+
+Tests: `tests/studio/studio_clock_test.gd::test_released_it_lets_go_of_the_day_and_night_the_story_and_the_save`
+
 ### TIM-027 A Studio map is outside when its zone lets the player fly from it and does not keep warps out
 
 - **Given** a zone allowing flight and one also keeping warps out,

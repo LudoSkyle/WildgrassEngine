@@ -24,8 +24,8 @@ A Pokémon's cry is its species' (see [Add a Pokémon](Add-a-Pokemon)); one play
 
 | What | Where | Format |
 |---|---|---|
-| Music | `res://audio/music/` | OGG, WAV or MP3; set the loop in Godot's import settings for a loop point |
-| Ambience | `res://audio/ambience/` | OGG, WAV or MP3 |
+| Music | `res://audio/music/` | OGG, WAV or MP3; an OGG tagged `LOOPSTART` and `LOOPLENGTH` (in samples) plays to its loop's end and back to its start, exactly; else set the loop in Godot's import settings |
+| Ambience | `res://audio/ambience/` | OGG, WAV or MP3; loops as the music |
 | Jingles | `res://audio/jingles/` | OGG, WAV or MP3 |
 | Effects | `res://audio/effects/` | OGG, WAV or MP3 |
 | The roles, folders, buses, fade | `res://config/audio.json` or `.tres` | `WgAudioConfig` |
@@ -99,7 +99,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `caught` | jingle | a Pokémon is caught |
 | `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `mega_evolve` | effect | in a battle, as their names say |
 
-Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the mining game's `mining`, `mining_ping` and the others ([Set up the mining game](Set-up-the-mining-game)), the picture puzzle's `puzzle_step` and the others ([Set up a picture puzzle](Set-up-a-picture-puzzle)), Voltorb Flip's `voltorb_points` and the others ([Set up Voltorb Flip](Set-up-Voltorb-Flip)), the battle's `ability`.
+Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the mining game's `mining`, `mining_ping` and the others ([Set up the mining game](Set-up-the-mining-game)), the picture puzzle's `puzzle_step` and the others ([Set up a picture puzzle](Set-up-a-picture-puzzle)), Voltorb Flip's `voltorb_points` and the others ([Set up Voltorb Flip](Set-up-Voltorb-Flip)), the battle's `ability`, poison hurting on the map's `poison` ([Make Pokémon grow](Make-Pokemon-grow#walking-on-the-map)).
 
 ## The `audio` config
 

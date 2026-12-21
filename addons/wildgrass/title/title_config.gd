@@ -35,6 +35,15 @@ extends WgConfig
 @export var logo := ""
 ## The title's music (feature 15), crossfaded into the first map's.
 @export var music: StringName = &""
+## Seconds of the title's music after which the title starts again from its
+## first splash, the introduction map included, while it shows above every
+## other screen; 0: never.
+@export var restart_seconds := 0.0
+## A map played before the title, once the splashes and the language are
+## done, a new game's the while, the player on its cell (0, 0): one of its
+## events goes back to the title (`Wildgrass.title.back()`) to end it.
+## Empty: none.
+@export var intro_map := ""
 
 
 ## The name shown: `name`, else the project's.
@@ -54,4 +63,7 @@ func _validate() -> PackedStringArray:
 	if fade_seconds < 0.0:
 		problems.append("fade_seconds cannot be negative, got %s; using 0" % fade_seconds)
 		fade_seconds = 0.0
+	if restart_seconds < 0.0:
+		problems.append("restart_seconds cannot be negative, got %s; using 0" % restart_seconds)
+		restart_seconds = 0.0
 	return problems

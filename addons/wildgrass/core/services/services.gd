@@ -58,6 +58,8 @@ var field_moves: WgFieldMoves
 var boxes: WgBoxesService
 ## The day care: Pokémon left to grow and breed.
 var daycare: WgDaycareService
+## What each step on the map does to the party: poison, friendship.
+var field_steps: WgFieldSteps
 ## The engine's ways an item works on a Pokémon (feature 8).
 var item_effects: WgItemEffectsService
 ## What scenes do to the screen: tone, flash, shake, scroll, pictures.
@@ -173,11 +175,17 @@ func build(parent: Node, screen_layer: Node) -> void:
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
 	walkers.traveller_stepped.connect(party.egg_step)
+	field_steps = WgFieldSteps.new(party, config)
+	field_steps.nuzlocke = nuzlocke
+	field_steps.screen = screen
+	walkers.traveller_stepped.connect(field_steps.step)
+	walkers.field_steps = field_steps
 	walkers.party = party
 	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
 	item_effects.party = party
+	item_effects.abilities = abilities
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -323,6 +331,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	nuzlocke.pokedex = pokedex
 	nuzlocke.maker = pokemon
 	nuzlocke.follow(maps, zones)
+	field_steps.story = story
+	field_steps.dialogue = dialogue
+	field_steps.audio = audio
 	mining.screens = screens
 	mining.audio = audio
 	encounters.start = battles.start_wild
@@ -342,6 +353,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.texts = texts
 	party.bag = bag
 	texts.add_placeholder("party", party.name_text)
+	daycare.texts = texts
+	daycare.story = story
+	texts.add_placeholder("daycare", daycare.name_text)
 	field_moves = WgFieldMoves.new()
 	field_moves.party = party
 	field_moves.dialogue = dialogue
@@ -355,6 +369,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_moves.config = config
 	field_moves.ride = ride
 	party.field_moves = field_moves
+	items.add_use(&"honey", field_moves.use_honey)
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 
@@ -484,6 +499,7 @@ func _add_parts() -> void:
 	save.add_part(&"pokerus", pokerus.state, pokerus.restore, pokerus.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
+	save.add_part(&"field_steps", field_steps.state, field_steps.restore, field_steps.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)

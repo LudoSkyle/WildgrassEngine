@@ -197,7 +197,13 @@ func test_a_choice_asked_by_the_next_message_into_its_variable() -> void:
 	var asked := WgEventSay.new()
 	asked.text = "Where?"
 	var second := WgEventScript.new()
-	second.source = 'choice(27, 2, "Yes", "\\\\c[18]No")'
+	second.source = 'choice(27, 2, "\\\\c[30]Yes", "\\\\c[18]No\\\\c[0]")'
+	# Studio's palette: its color 18, red; none past it.
+	var colors: Array[String] = []
+	colors.resize(19)
+	colors.fill("#ffffff")
+	colors[18] = "#e03030"
+	_world.dialogue.config().colors = colors
 	var again := WgEventSay.new()
 	again.text = "Sure?"
 	event.pages[0].commands.assign([first, asked, second, again])
@@ -225,12 +231,30 @@ func test_a_choice_asked_by_the_next_message_into_its_variable() -> void:
 		assert_array(asked_again.map(func(button: Button) -> String: return button.text))
 		. is_equal(["Yes", "No"])
 	)
+	# A color of Studio's palette colors its choice; one it has not, none.
+	var no: Button = asked_again[1]
+	assert_object(no.get_theme_color(&"font_color")).is_equal(Color("#e03030"))
+	assert_bool((asked_again[0] as Button).has_theme_color_override(&"font_color")).is_false()
+	# Each colour to the next code or the end; 0, the text's own, ends one.
+	var colored := '_studio_text("\\\\c[18]No\\\\c[0] x \\\\c[30]y \\\\c[18]z")'
+	(
+		assert_bool(
+			_world.holds(
+				colored + ' == "[color=#e03030]No[/color] x y [color=#e03030]z[/color]"', null
+			)
+		)
+		. is_true()
+	)
 	_world.press("ui_cancel")
 	for _frame in 3:
 		_world.events.advance(1.0 / 60.0)
 	assert_int(int(_world.story.value(&"variable_27"))).is_equal(2)
 	(
-		assert_array(_world.logged_lines("not handled yet: Studio's colors in a script's text"))
+		assert_array(
+			_world.logged_lines(
+				"not handled yet: a color Studio's palette has not in a script's text"
+			)
+		)
 		. has_size(1)
 	)
 
@@ -399,7 +423,11 @@ func test_the_studio_layer_names_its_context_unless_the_game_names_one() -> void
 func test_studio_s_gender_switch_is_the_trainer_s_gender() -> void:
 	_studio = StudioProject.install(_world)
 	var changes: Array[StringName] = []
-	_world.story.changed.connect(func(flag: StringName) -> void: changes.append(flag))
+	# The switches only: variable 1, the player's id, follows the gender.
+	var record := func(flag: StringName) -> void:
+		if str(flag).begins_with("switch_"):
+			changes.append(flag)
+	_world.story.changed.connect(record)
 	await _world.run_script("set_gs(Sw.Gender, true)")
 	assert_bool(_world.trainer.girl).is_true()
 	_world.trainer.girl = false

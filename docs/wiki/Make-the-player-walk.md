@@ -45,7 +45,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
    { "walk_pace": 4, "run_pace": 8, "hold_seconds": 0.12 }
    ```
 
-5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. Both are set up in [Set up tiles](Set-up-tiles).
+5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. An arrow (`arrow` data) slides it its way, the way kept past the arrow until a step is refused or the walker stands on a stop (`slide_stop`); a turning arrow (`arrow_turns`) spins it a quarter left at each cell. Both are set up in [Set up tiles](Set-up-tiles).
 
 ## The walker's fields
 
@@ -101,6 +101,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 |---|---|---|
 | `walk_pace` | `4` | cells a second, walking |
 | `run_pace` | `8` | cells a second, running |
+| `run_condition` | none | a story condition the player runs only while it holds, held or with auto run (running shoes a script gives: `"shoes"`); none: always |
 | `jump_pace` | `5` | cells a second of a ledge's jump (two cells) |
 | `jump_height` | `8` | pixels a jump's arc rises |
 | `landing_particle` | none | the particle a jump's landing shows (the reference's `dust`), unless the cell's `landing_particle` names another ([Show an emotion](Show-an-emotion)) |

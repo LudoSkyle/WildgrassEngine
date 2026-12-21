@@ -51,6 +51,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 | `keep_music` | off | with no `music`, the music playing goes on |
 | `ambience` | empty | the ambience under the music; empty: none, unless `keep_ambience` |
 | `keep_ambience` | off | with no `ambience`, the ambience playing goes on |
+| `music_volume`, `music_pitch`, `ambience_volume`, `ambience_pitch` | `1.0` | the volume and the pitch its music and its ambience play at: 0.5 half as loud, a pitch of 1.5 half again as fast and high |
 | `outside` | off | tinted by the moment of the day, and shows the weather ([Set up day and night](Set-up-day-and-night)) |
 | `warp_out` | on | flying, digging or an Escape Rope may take the player out of it (the config's `fly_flag` and `dig_flag`) |
 | `shade` | white | multiplies the day's tint outside: a dark wood |

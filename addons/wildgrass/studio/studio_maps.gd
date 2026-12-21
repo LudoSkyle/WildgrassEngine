@@ -743,7 +743,8 @@ func _make_passages(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("counter", true)
 
 
-## A map's music and ambience, by the name of the file copied; with none,
+## A map's music and ambience, by the name of the file copied, at their
+## volume and pitch; with none,
 ## the one playing goes on, as Studio plays a map's sound only if it names
 ## one. A sound not found or not played by Godot: silence, as in Studio.
 func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
@@ -755,20 +756,10 @@ func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
 			problems.append("%s: %s" % [symbol, found["problem"]])
 		elif found.has("source"):
 			sound_name = StringName(_StudioSounds.game_file(found["source"]))
+			# Studio's 0 to 100 and its pitch in percent: the engine's 1 is 100.
 			var settings: Dictionary = record[key]
-			if int(settings.get("volume", 100)) != 100 or int(settings.get("pitch", 100)) != 100:
-				problems.append(
-					(
-						"%s: its %s '%s' at volume %d and pitch %d: played at 100"
-						% [
-							symbol,
-							kind,
-							found["name"],
-							int(settings.get("volume", 100)),
-							int(settings.get("pitch", 100))
-						]
-					)
-				)
+			root.set(kind + "_volume", float(settings.get("volume", 100)) / 100.0)
+			root.set(kind + "_pitch", float(settings.get("pitch", 100)) / 100.0)
 		root.set(kind, sound_name)
 		root.set("keep_" + kind, found.is_empty())
 

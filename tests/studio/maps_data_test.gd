@@ -52,7 +52,7 @@ func test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_
 	_write_studio_sound("audio/bgm/Town Theme.ogg")
 	_write_studio_sound("audio/bgs/wind.ogg")
 	# Studio finds "Wind" in lower case, with its extension.
-	_write_sounds(1, ["Town Theme.ogg", 100, 100], ["Wind", 100, 100])
+	_write_sounds(1, ["Town Theme.ogg", 70, 120], ["Wind", 100, 100])
 	_importer.audio_folder = _world.sandbox.root + "audio"
 	var written := _importer.write_sounds(["map001"])
 	assert_array(written).contains_exactly_in_any_order(
@@ -65,6 +65,11 @@ func test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_
 	var map := _world.import_map()
 	assert_array([map.music, map.keep_music, map.ambience, map.keep_ambience]).is_equal(
 		[&"Town Theme.ogg", false, &"wind.ogg", false]
+	)
+	# Each at its volume and pitch.
+	(
+		assert_array([map.music_volume, map.music_pitch, map.ambience_volume, map.ambience_pitch])
+		. is_equal([0.7, 1.2, 1.0, 1.0])
 	)
 	# The engine finds them there by those names.
 	assert_str(_world.audio.path_of(&"music", map.music)).is_equal(
@@ -104,8 +109,18 @@ func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is
 		[&"", true, &"", false]
 	)
 	var second := _world.import_map("map002")
-	assert_array([second.music, second.keep_music, second.ambience, second.keep_ambience]).is_equal(
-		[&"", false, &"rain.ogg", false]
+	(
+		assert_array(
+			[
+				second.music,
+				second.keep_music,
+				second.ambience,
+				second.keep_ambience,
+				second.ambience_volume,
+				second.ambience_pitch
+			]
+		)
+		. is_equal([&"", false, &"rain.ogg", false, 0.8, 1.5])
 	)
 	(
 		assert_array(_importer.problems)
@@ -113,7 +128,6 @@ func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is
 			[
 				"map001: its ambience 'Storm' is in no file of audio/bgs: silent",
 				"map002: its music 'Old.mid' is MID, which Godot does not play: silent",
-				"map002: its ambience 'rain.ogg' at volume 80 and pitch 150: played at 100",
 			]
 		)
 	)
@@ -171,6 +185,8 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 		. is_equal([[1.875, 0.9375], 0.5, {"x": 4.0, "y": 7.0}])
 	)
 	assert_array([written["stairs_factor"], written["stairs_slowest"]]).is_equal([0.5, 0.9375])
+	# The running shoes: switch 53.
+	assert_str(written["run_condition"]).is_equal("switch_53")
 
 
 # An imported game surfs as the reference: its common events, switch 4.

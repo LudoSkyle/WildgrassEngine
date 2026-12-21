@@ -48,7 +48,9 @@ var weather: WgWeatherService
 ## The items and the bag a Repel is read from and used up in (feature 31).
 var items: WgItemsService
 var bag: WgBagService
-## The Repel's words: still on, worn off, worn off with another in the bag.
+## The Repel's words: used, still on, worn off, worn off with another in
+## the bag.
+var repel_used_text := "wg.bag.used"
 var repel_linger_text := "wg.repel.linger"
 var repel_off_text := "wg.repel.off"
 var repel_again_text := "wg.repel.again"
@@ -288,7 +290,8 @@ func fishing_bite(walker: WgWalker, rod: StringName) -> bool:
 
 
 ## Uses Repel `id` (an item of kind `repel`, `data.steps`): its steps
-## from now on; one still on says so and none is used. True if used.
+## from now on, then "{player} used the {item}."; one still on says so and
+## none is used. True if used.
 func use_repel(id: StringName) -> bool:
 	if repel_steps > 0:
 		await _dialogue.say(repel_linger_text)
@@ -298,6 +301,7 @@ func use_repel(id: StringName) -> bool:
 		return false
 	repel_steps = int(found.data["steps"])
 	repel_item = id
+	await _dialogue.say(repel_used_text, {"values": {"item": found.name}})
 	return true
 
 
