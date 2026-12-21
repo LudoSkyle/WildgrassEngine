@@ -15,6 +15,7 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 const _Channel := preload("res://addons/wildgrass/audio/channel.gd")
 const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
+const _LoopPoints := preload("res://addons/wildgrass/audio/loop_points.gd")
 
 ## The formats looked for, in order.
 const FORMATS: Array[String] = ["ogg", "mp3", "wav"]
@@ -631,7 +632,12 @@ func _stream(kind: StringName, sound_name: StringName, looping: bool) -> AudioSt
 			else:
 				_paths.report_missing(path, "audio")
 		elif looping:
-			_set_loop(loaded)
+			# Its own loop points, else the whole file looped.
+			var looped := _LoopPoints.looped(loaded)
+			if looped != null:
+				loaded = looped
+			else:
+				_set_loop(loaded)
 		_streams[path] = loaded
 	return _streams[path]
 

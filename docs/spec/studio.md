@@ -1276,6 +1276,26 @@ Why: Prof. Birch (the Sample's map 013) says `\v[2]` and gives his gift by
 it: never written, he counted 0. After a first Strength, every boulder
 moved with no question asked.
 
+### STU-242 Under switch 47 the party screen offers the Move Reminder, before Follow and Give
+
+The choice of Studio's text 9009:0 on a Pokémon not an egg with a move to
+be reminded of (`remindable_moves()`), before the followers' Follow and
+Give; taken, the move reminder opens on it (mode 0). Bound alike in a
+Studio project and in a game made of one; released, gone.
+
+- **Given** switch 47 off, **when** a Pokémon that has learnt Growl is
+  confirmed, **then** no Move Reminder; on, it is offered; not on one with
+  nothing to remind, nor on an egg.
+- **Given** switch 29 on too, **then** the Move Reminder, then Follow.
+- **Given** it taken, **then** the move reminder shows Growl for it.
+- **Given** the bindings released, **then** it is not offered.
+
+Tests: `tests/studio/bindings_test.gd::test_under_switch_47_the_party_screen_offers_the_move_reminder_before_follow_and_give`,
+`tests/studio/bindings_test.gd::test_released_everything_is_given_back`
+
+Why: the reference's party menu (`BT_Party_Menu_Reminder`); it greys the
+choice with nothing to remind, the engine hides it (PTY-007).
+
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
 Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one

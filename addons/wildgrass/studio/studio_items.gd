@@ -157,6 +157,22 @@ const EFFECTS: Dictionary[StringName, StringName] = {
 	&"stat_boost": &"stat_boost",
 	&"fleeing": &"fleeing",
 }
+## Studio's items the reference works by their id, as the engine's kinds
+## and fields: Honey brings a wild Pokémon out; Sacred Ash revives the whole
+## party, its PP left as the main games' (the reference's restores them);
+## the Ability Capsule swaps the first and second abilities, refused to
+## Zygarde, Greninja and Rockruff with Own Tempo; the Ability Patch, the
+## hidden one and the first.
+const BY_ID: Dictionary[StringName, Dictionary] = {
+	&"honey": {"kind": &"honey", "fields": {}},
+	&"sacred_ash": {"kind": &"revive_all", "fields": {"pp": false}},
+	&"ability_capsule":
+	{
+		"kind": &"ability",
+		"fields": {"swap": "first", "refused": ["zygarde", "greninja", "rockruff:own_tempo"]}
+	},
+	&"ability_patch": {"kind": &"ability", "fields": {"swap": "hidden"}},
+}
 ## Facing a pond, the sea or rapids: the reference's water to fish in.
 const FACING_WATER := (
 	"faces:system_tag=pond|faces:system_tag=sea|"
@@ -164,13 +180,12 @@ const FACING_WATER := (
 	+ "faces:system_tag=rapids_up|faces:system_tag=rapids_down"
 )
 ## The reference's conditions of the items that start a common event
-## (feature 32), by common event: the bikes, on one or outdoors or in a
-## cave (switches 23 or 17, 20, 21); the Escape Rope and Dig, in a cave;
-## the rods, facing a pond, the sea or rapids. "Not surfing" comes with
-## surfing.
+## (feature 32), by common event: the bikes, not surfing, on one or
+## outdoors or in a cave (switches 23 or 17, 20, 21); the Escape Rope and
+## Dig, in a cave; the rods, facing a pond, the sea or rapids.
 const EVENT_CONDITIONS: Dictionary[int, String] = {
-	11: "switch_23|switch_20|switch_21",
-	33: "switch_17|switch_20|switch_21",
+	11: "!ride:surf,switch_23|switch_20|switch_21",
+	33: "!ride:surf,switch_17|switch_20|switch_21",
 	13: "switch_21",
 	14: "switch_21",
 	22: FACING_WATER,
@@ -197,6 +212,8 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 		return {
 			"kind": &"nature", "fields": {"nature": StringName(String(id).trim_suffix("_mint"))}
 		}
+	if BY_ID.has(id):
+		return BY_ID[id].duplicate(true)
 	if BATTLE_KINDS.has(id):
 		return {"kind": BATTLE_KINDS[id], "fields": {"friendship": friendship}}
 	match EFFECTS.get(kind, &""):

@@ -303,6 +303,27 @@ func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> vo
 	)
 
 
+func test_studio_s_items_the_reference_works_by_id_are_the_engine_s_kinds() -> void:
+	var ash := {"hp_rate": 1, "status_list": ["DEATH"]}
+	assert_dict(StudioItems.effect(&"status_rate_heal", &"sacred_ash", ash)).is_equal(
+		{"kind": &"revive_all", "fields": {"pp": false}}
+	)
+	assert_dict(StudioItems.effect(&"", &"honey", {})).is_equal({"kind": &"honey", "fields": {}})
+	assert_dict(StudioItems.effect(&"", &"ability_capsule", {})).is_equal(
+		{
+			"kind": &"ability",
+			"fields": {"swap": "first", "refused": ["zygarde", "greninja", "rockruff:own_tempo"]}
+		}
+	)
+	assert_dict(StudioItems.effect(&"", &"ability_patch", {})).is_equal(
+		{"kind": &"ability", "fields": {"swap": "hidden"}}
+	)
+	# Each read its own, which the importer may change.
+	var read := StudioItems.effect(&"", &"ability_capsule", {})
+	var refused: Array = read["fields"]["refused"]
+	assert_array([read.is_read_only(), refused.is_read_only()]).is_equal([false, false])
+
+
 func test_studio_s_balls_get_their_rule_their_rate_and_what_they_do() -> void:
 	assert_dict(StudioItems.ball(&"poke_ball", {"catch_rate": 1})).is_equal({"catch_rate": 1.0})
 	assert_dict(StudioItems.ball(&"master_ball", {"catch_rate": 255})).is_equal(
@@ -354,10 +375,10 @@ func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condi
 		return [item.kind, item.data["common_event"], item.data["condition"], item.consumed]
 	assert_array(read.call(&"old_rod")).is_equal([&"event", 22, StudioItems.FACING_WATER, false])
 	assert_array(read.call(&"bike")).is_equal(
-		[&"event", 11, "switch_23|switch_20|switch_21", false]
+		[&"event", 11, "!ride:surf,switch_23|switch_20|switch_21", false]
 	)
 	assert_array(read.call(&"acro_bike")).is_equal(
-		[&"event", 33, "switch_17|switch_20|switch_21", false]
+		[&"event", 33, "!ride:surf,switch_17|switch_20|switch_21", false]
 	)
 	assert_array(read.call(&"escape_rope")).is_equal([&"event", 13, "switch_21", true])
 	assert_array(read.call(&"town_map")).is_equal([&"event", 6, "", false])
@@ -378,12 +399,16 @@ func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condi
 			+ "faces:system_tag=rapids_up|faces:system_tag=rapids_down"
 		)
 	)
-	# On the bike, outdoors or in a cave, as the reference reads it.
+	# On the bike, outdoors or in a cave, as the reference reads it; never
+	# surfing.
 	var bike: String = _world.items.item(&"bike").data["condition"]
 	assert_bool(_world.story.check(bike)).is_false()
 	for on: StringName in [&"switch_23", &"switch_20", &"switch_21"]:
 		_world.story.set_flag(on)
 		assert_bool(_world.story.check(bike)).override_failure_message(on).is_true()
+		_world.services.ride.restore({"mode": "surf"})
+		assert_bool(_world.story.check(bike)).override_failure_message(on).is_false()
+		_world.services.ride.reset()
 		_world.story.clear_flag(on)
 
 

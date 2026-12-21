@@ -3,8 +3,9 @@ extends GdUnitTestSuite
 # Studio's switches and variables the engine's state keeps, bound alike in
 # a Studio project and in a game made of one: the player's id (variable 1),
 # the species seen and caught (2 and 3), Strength off at a warp (switch
-# 24), the gender switch, the clock, diving and the paths' costs; all given
-# back by `release()`.
+# 24), the gender switch, the clock, diving, the paths' costs and the
+# party screen's Move Reminder under switch 47; all given back by
+# `release()`.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _StudioBindings := preload("res://addons/wildgrass/studio/studio_bindings.gd")
@@ -84,6 +85,45 @@ func test_the_clock_the_dive_and_the_paths_costs_are_bound() -> void:
 	assert_bool(_world.hooks.has(&"path_cost", _StudioBindings.HOOK)).is_true()
 
 
+func test_under_switch_47_the_party_screen_offers_the_move_reminder_before_follow_and_give(
+) -> void:
+	var ids := func(pokemon: WgPokemon) -> Array:
+		return _world.party.choices(pokemon).map(
+			func(choice: Dictionary) -> Array:
+				return [choice["id"], choice["text"], choice["before"]]
+		)
+	var reminded := _world.pokemon.make(&"mon0", 5)
+	reminded.learnt_moves.append(&"growl")
+	var nothing := _world.pokemon.make(&"mon1", 5)
+	var egg := _world.pokemon.make(&"mon2", 5)
+	egg.learnt_moves.append(&"growl")
+	egg.steps_left = 5
+	assert_array(ids.call(reminded)).is_empty()
+	_world.story.set_flag(&"switch_47")
+	var reminder := [_StudioBindings.REMINDER, "{text:9009:0}", &"give"]
+	assert_array([ids.call(reminded), ids.call(nothing), ids.call(egg)]).is_equal(
+		[[reminder], [], []]
+	)
+	# Before the followers' Follow, as the reference lists them.
+	_world.story.set_flag(&"switch_29")
+	var shown: Array = ids.call(reminded)
+	(
+		assert_array(shown.map(func(each: Array) -> StringName: return each[0]))
+		. is_equal([_StudioBindings.REMINDER, &"studio_follow"])
+	)
+	# Taken: the move reminder opens on it.
+	_world.screens.register(
+		&"move_reminder", "res://addons/wildgrass/party/move_reminder_screen.tscn"
+	)
+	var take: Callable = _world.party.choices(reminded)[0]["callable"]
+	take.call(reminded)
+	await await_idle_frame()
+	var top := _world.screens.top() as WgMoveReminderScreen
+	assert_object(top).is_not_null()
+	assert_array([top.pokemon, top.moves]).is_equal([reminded, [&"growl"]])
+	top.close()
+
+
 func test_released_everything_is_given_back() -> void:
 	# Kept alive: what it listens to is let go by `release()`, not freed.
 	var kept := _bindings
@@ -94,6 +134,10 @@ func test_released_everything_is_given_back() -> void:
 	assert_bool(_world.hooks.has(&"interact", _StudioDive.HOOK)).is_false()
 	assert_bool(_world.hooks.has(&"path_cost", _StudioBindings.HOOK)).is_false()
 	assert_bool(_world.daytime.moon_day_source.is_valid()).is_false()
+	_world.story.set_flag(&"switch_47")
+	var reminded := _world.pokemon.make(&"mon0", 5)
+	reminded.learnt_moves.append(&"growl")
+	assert_array(_world.party.choices(reminded)).is_empty()
 	# Switch 1 the story's own again: the trainer no longer follows it.
 	_world.story.set_flag(&"switch_1")
 	assert_bool(_world.trainer.girl).is_false()
