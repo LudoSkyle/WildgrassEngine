@@ -286,6 +286,18 @@ static func offer(screen: WgBattleScreen) -> void:
 		await screen._play(battle.replace(index))
 
 
+## True if `event` starts the end of a battle won, its turn all played:
+## its trainer's picture (coming back: it moves at no other time then), or
+## the coins picked up after a wild one. The victory music (`victory_music()`) starts there, as the
+## reference's, after every event the turn shows: a heal or a drain after
+## the last foe fainted, the experience; with neither, after the last
+## event.
+static func ends_the_turn(event: WgBattleEvent) -> bool:
+	if event.kind == &"trainer":
+		return true
+	return event.kind == &"message" and event.key == _BattleTrainer.PICKED_UP
+
+
 ## The music once the player won: the trainer's `won_music`, else the
 ## `trainer_victory` role; with no trainer (a wild Pokémon, one caught),
 ## `wild_victory`.

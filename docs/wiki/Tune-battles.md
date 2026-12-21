@@ -223,9 +223,9 @@ The `audio` config's roles a battle plays:
 |---|---|
 | `battle_start` | on the map, before the transition |
 | `wild_battle` | the battle music, unless an event chose one (`WgEventBattleMusic`) |
-| `wild_victory` | the music once the last foe faints, or once caught |
+| `wild_victory` | the music once the last foe is beaten and the turn is all played (its drains, heals and experience shown), or once caught |
 | `trainer_battle` | a trainer's battle music, unless `start_trainer` or the trainer gives one |
-| `trainer_victory` | the music once a trainer is beaten, unless it has its `won_music` |
+| `trainer_victory` | the music once a trainer is beaten, as its picture comes back, unless it has its `won_music` |
 | `trainer_eye`, `exclamation` | a trainer that saw the player: its eye music, unless it has its `eye_music`; the sound as it sees |
 | `send_out`, `ball_open`, `recall` | a ball thrown, opened, a Pokémon called back |
 | `faint` | a Pokémon faints (its cry plays too) |

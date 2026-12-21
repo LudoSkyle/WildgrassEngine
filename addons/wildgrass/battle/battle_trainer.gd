@@ -11,6 +11,9 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 
+## The words of the coins Pay Day scattered, picked up after a wild battle.
+const PICKED_UP := "wg.battle.pay_day.picked_up"
+
 
 ## True in a trainer's battle: its setup has the foe's trainers.
 static func has_trainer(battle: WgBattle) -> bool:
@@ -364,9 +367,7 @@ static func _pick_up(battle: WgBattle, how: StringName) -> void:
 	if battle.coins <= 0 or how not in [&"won", &"foe_fled", &"caught"]:
 		return
 	battle.prize = battle.coins * 2 if doubled(battle) else battle.coins
-	battle.say(
-		"wg.battle.pay_day.picked_up", {"player": battle.setup.player, "money": battle.prize}
-	)
+	battle.say(PICKED_UP, {"player": battle.setup.player, "money": battle.prize})
 
 
 ## Before the trainer's picture comes back, each of its Pokémon still out

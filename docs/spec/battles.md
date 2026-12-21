@@ -2896,19 +2896,40 @@ without a place (stairs, a slope) is regular ground here, Plant or Trash,
 where the reference gives Sandy; a headbutt tree's tile, never stood on,
 is grass here.
 
-### BTL-143 The victory music waits for the last foe to faint on the screen
+### BTL-143 The victory music waits for the turn to be all played
 
-The turn's events are all known before they play: the music starts as
-the last foe of the turn faints on the screen, not as the first does.
+The turn's events are all known before they play. Won, the music starts
+once every event the turn shows is played, as the reference's: after the
+last foe faints, after what comes after it (a drain, a heal, a recoil, a
+Pokémon of the player's fainting), after the experience; it starts as
+the trainer's picture comes back, before the coins picked up after a
+wild battle, else after the last event. A Pokémon caught plays it at
+once; lost, the defeat's music plays as the player's last faints.
 
 - **Given** a double where both foes faint the same turn, **when** the
   turn plays, **then** `wild_victory` plays once, after the second faint.
 - **Given** the foe's last Pokémon knocked out by Double-Edge, its
   recoil knocking out the player's, who has another, **when** the turn
-  plays, **then** `wild_victory` plays as the foe faints.
+  plays, **then** `wild_victory` plays after the player's faints.
+- **Given** the last foe knocked out by Giga Drain, **when** the turn
+  plays, **then** the music starts after "…had its energy drained!" and
+  the experience gained; a trainer's, before "You defeated…"; a wild
+  one with Pay Day's coins, before "…picked up $50!".
+- **Given** Double-Edge knocking out the foe's last and, by its recoil,
+  the player's last, **when** the turn plays, **then** the battle is
+  lost and no victory music plays.
 
 Tests: `tests/battle/double_screen_test.gd::test_the_victory_music_waits_for_the_last_foe_to_faint`,
-`tests/battle/battle_screen_test.gd::test_the_victory_music_plays_as_the_last_foe_faints_one_of_the_player_s_fainting_after`
+`tests/battle/battle_screen_test.gd::test_the_victory_music_waits_for_the_player_s_pokemon_fainting_after_the_last_foe`,
+`tests/battle/victory_music_screen_test.gd::test_wild_the_victory_music_waits_for_the_drain_after_the_last_foe_faints`,
+`tests/battle/victory_music_screen_test.gd::test_wild_the_victory_music_starts_before_the_coins_picked_up`,
+`tests/battle/victory_music_screen_test.gd::test_a_trainer_s_victory_music_after_the_drain_as_its_picture_comes_back`,
+`tests/battle/victory_music_screen_test.gd::test_lost_with_the_last_foe_fainting_too_no_victory_music`,
+`tests/studio/victory_music_look_test.gd::test_the_victory_music_after_the_drain_and_the_experience`
+
+Why: the owner saw it start before a heal of the turn had played. The
+reference starts it once the battle's end is handled, after the turn and
+its experience.
 
 ### BTL-075 After a battle won or fled, a Pokémon that gained a level evolves; never after one lost
 

@@ -29,17 +29,16 @@ static func hp(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 
 
 ## It cries, sinks and fades (from hidden, out of reach, unseen); its bar
-## goes. The `last` of its side to faint in the events played, the battle
-## won or lost with it: the victory's music, or the defeat's.
+## goes. The `last` of the player's side to faint in the events played,
+## the battle lost with it: the defeat's music. The victory's waits for
+## the turn's end (`WgBattleScreen._play()`).
 static func faint(screen: WgBattleScreen, battler: WgBattler, last := true) -> void:
 	var side := battler.side
 	var slot := screen._shown.find(battler)
 	var sprite := screen._picture(slot if slot >= 0 else side)
 	screen._sound(&"faint")
 	screen._cry(battler)
-	if last and side == 1 and screen.battle.result == &"won":
-		_ScreenTrainer.victory_music(screen)
-	elif last and side == 0 and screen.battle.result == &"lost":
+	if last and side == 0 and screen.battle.result == &"lost":
 		_ScreenTrainer.lost_music(screen)
 	var from := sprite.position
 	var alpha := sprite.modulate.a
