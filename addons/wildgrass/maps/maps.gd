@@ -305,7 +305,7 @@ func cross() -> bool:
 	if is_changing or traveller == null or current == null:
 		return false
 	var at := traveller.global_position
-	var next := _crossed_to(at)
+	var next := _MapOverlap.crossed_to(current, neighbours, at, _tile_size())
 	if next == null or next == current:
 		return false
 	var unused: Dictionary[WgMap, StringName] = _neighbour_ids.duplicate()
@@ -348,22 +348,6 @@ func map_at(global_position: Vector2) -> WgMap:
 		if rect(map).has_point(global_position):
 			return map
 	return null
-
-
-## The map the traveller at `at` crosses into: the current one on the cells
-## it stays on (`_MapOverlap.kept_cells()`), else a neighbour there, else
-## `map_at()`'s. With no cells shared along the links (`link_overlap`), no
-## neighbour covers the current map's: `map_at()`'s.
-func _crossed_to(at: Vector2) -> WgMap:
-	if current.size == Vector2i.ZERO:
-		return map_at(at)
-	var cell := Vector2i(((at - current.global_position) / _tile_size()).floor())
-	if _MapOverlap.kept_cells(current.size).has_point(cell):
-		return current
-	for map: WgMap in neighbours:
-		if rect(map).has_point(at):
-			return map
-	return map_at(at)
 
 
 ## The maps folder: where a map id is looked for.

@@ -27,3 +27,21 @@ static func link_tiles(own: Vector2i, other: Vector2i, link: WgMapLink, overlap 
 ## right.
 static func kept_cells(size: Vector2i) -> Rect2i:
 	return Rect2i(NEAR_EDGE, size - NEAR_EDGE - FAR_EDGE)
+
+
+## The map the traveller at `at` crosses into from `current`: `current` on
+## the cells it stays on (`kept_cells()`), else one of `neighbours` there;
+## null elsewhere, and for a map with no size. With no cells shared along
+## the links, no neighbour covers `current`'s cells.
+static func crossed_to(
+	current: WgMap, neighbours: Array[WgMap], at: Vector2, tile_size: int
+) -> WgMap:
+	if current.size == Vector2i.ZERO:
+		return null
+	var cell := Vector2i(((at - current.global_position) / tile_size).floor())
+	if kept_cells(current.size).has_point(cell):
+		return current
+	for map: WgMap in neighbours:
+		if Rect2(map.global_position, Vector2(map.size * tile_size)).has_point(at):
+			return map
+	return null
