@@ -11,6 +11,10 @@ const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 const _MessagePointer := preload("res://addons/wildgrass/dialogue/message_pointer.gd")
 const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 const _Pictures := preload("res://addons/wildgrass/dialogue/message_pictures.gd")
+const _Choices := preload("res://addons/wildgrass/dialogue/message_choices.gd")
+const _Layout := preload("res://addons/wildgrass/dialogue/message_layout.gd")
+const _Number := preload("res://addons/wildgrass/dialogue/message_number.gd")
+const _Pages := preload("res://addons/wildgrass/dialogue/message_pages.gd")
 
 @export_group("Nodes")
 ## The box's frame; `style` sets its `theme_type_variation`.
@@ -186,18 +190,7 @@ func _ready() -> void:
 	if _cost != null:
 		_cost.hide()
 	if _choices != null:
-		_model = _first_button(_choices)
-		if _model != null:
-			_choice_list = _model.get_parent() as Control
-			# Kept hidden in the box, out of the list: freed with it, the box
-			# kept between conversations holds no node out of the tree.
-			_choice_list.remove_child(_model)
-			_model.hide()
-			add_child(_model)
-		_cursor = get_node_or_null(choice_cursor) as Control
-		if _cursor != null:
-			_cursor.hide()
-		_choices.hide()
+		_Choices.prepare(self)
 	if _frame == null or _text == null:
 		push_error("%s: a message box needs a frame and a RichTextLabel" % name)
 		return
@@ -253,7 +246,7 @@ func show_message(
 	# while going: drawn at once.
 	_going = 0.0
 	modulate.a = 1.0
-	_close_choices()
+	_Choices.close(self)
 	if _number != null:
 		_number.hide()
 	if _cost != null:
@@ -279,7 +272,7 @@ func show_message(
 	_total = _text.get_total_character_count()
 	_lines = 0 if _total == 0 else _text.get_character_line(_total - 1) + 1
 	# Blank lines below the text, so that its last line can scroll to the top.
-	_text.text = split["text"] + "\n".repeat(_padding())
+	_text.text = split["text"] + "\n".repeat(_Pages.padding(self))
 	_tag_index = 0
 	_shown = 0
 	_carry = 0.0
@@ -289,7 +282,7 @@ func show_message(
 	_blocked = false
 	_top = 0
 	_show_waiting(false)
-	_open_window()
+	_Pages.open_window(self)
 	state = State.WRITING
 	dialogue.page_shown.emit()
 	_write(0.0)
@@ -302,7 +295,7 @@ func advance(delta: float) -> void:
 		State.WRITING:
 			_write(delta)
 		State.SCROLLING:
-			_scroll(delta)
+			_Pages.scroll(self, delta)
 		State.WRITTEN:
 			if _options.get("skip", false):
 				# Goes on as the key would, without it: a hold asked on the way
@@ -346,7 +339,7 @@ func confirm() -> bool:
 		State.PAGE_WRITTEN:
 			_show_waiting(false)
 			dialogue.advanced.emit()
-			_next_page()
+			_Pages.next_page(self)
 		State.WRITTEN:
 			if _options.get("locked", false):
 				return false
@@ -423,19 +416,7 @@ func _on_input(event: InputEvent) -> bool:
 ## A key while a number is asked: confirm, cancel, up and down, left and
 ## right, as `_NumberEntry` takes them. True if the key is one of those.
 func _on_number_input(event: InputEvent) -> bool:
-	for key: String in ["confirm", "cancel", "up", "down", "left", "right"]:
-		if not dialogue.is_action(event, key):
-			continue
-		match _entry.press(key):
-			_NumberEntry.Outcome.CONFIRMED:
-				_answer_number(_entry.value)
-			_NumberEntry.Outcome.CANCELLED:
-				_answer_number(null)
-			_NumberEntry.Outcome.MOVED:
-				_show_number()
-				_show_cost()
-		return true
-	return false
+	return _Number.press(self, event)
 
 
 ## A number entered a digit at a time: left and right choose a place once
@@ -447,18 +428,7 @@ func _repeats(key: String) -> bool:
 ## A key while choosing: confirm, cancel if the question has a cancel
 ## answer, up and down round the choices. True if the key is one of those.
 func _on_choice_input(event: InputEvent) -> bool:
-	if dialogue.is_action(event, "confirm"):
-		_pick(_selected)
-	elif dialogue.is_action(event, "cancel"):
-		if int(_options["cancel"]) >= 0:
-			_answer(int(_options["cancel"]))
-	elif dialogue.is_action(event, "up"):
-		_select(posmod(_selected - 1, _answers.size()))
-	elif dialogue.is_action(event, "down"):
-		_select(posmod(_selected + 1, _answers.size()))
-	else:
-		return false
-	return true
+	return _Choices.press(self, event)
 
 
 ## A message held, written and waiting for nothing, lets keys through to
@@ -571,7 +541,7 @@ func _page_written() -> void:
 		_open_choices()
 		return
 	if not _range.is_empty():
-		_open_number()
+		_Number.open(self)
 		return
 	if _options.get("hold", false):
 		state = State.HELD
@@ -606,155 +576,28 @@ func _end() -> void:
 
 
 func _open_choices() -> void:
-	if _choices == null or _model == null:
-		dialogue.log.error(&"dialogue", "%s: no choices to show a question in" % name)
-		_answer(int(_options["cancel"]))
-		return
-	for index in _answers.size():
-		var button := _model.duplicate() as Button
-		button.show()
-		_MessageTags.write_choice(button, _answers[index]["text"])
-		button.disabled = _answers[index]["disabled"]
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.pressed.connect(_pick.bind(index))
-		_MessagePointer.listen_choice(self, button, index)
-		_choice_list.add_child(button)
-		_buttons.append(button)
-	_choices.show()
-	_room = dialogue.config().max_choices
-	if arrange:
-		_room = mini(_room, _rows_that_fit())
-	_first_shown = 0
-	_select(clampi(int(_options.get("default", 0)), 0, _answers.size() - 1), false)
-	if arrange:
-		_place_choices()
-
-
-func _close_choices() -> void:
-	for button in _buttons:
-		button.queue_free()
-		_choice_list.remove_child(button)
-	_buttons.clear()
-	if _cursor != null:
-		_cursor.hide()
-	if _choices != null:
-		_choices.hide()
+	_Choices.open(self)
 
 
 ## Selects a choice, keeping it among those shown.
 func _select(index: int, announce := true) -> void:
-	_selected = index
-	var room := _room
-	if _selected < _first_shown:
-		_first_shown = _selected
-	elif _selected >= _first_shown + room:
-		_first_shown = _selected - room + 1
-	for i in _buttons.size():
-		_buttons[i].visible = i >= _first_shown and i < _first_shown + room
-		_buttons[i].set_pressed_no_signal(i == _selected)
-	if _cursor != null:
-		_point_at.call_deferred(_selected)
-	if announce:
-		dialogue.choice_moved.emit(_selected)
+	_Choices.select(self, index, announce)
 
 
 ## Puts the cursor at the left of choice `index`, once the choices are laid
 ## out, its middle at the choice's.
 func _point_at(index: int) -> void:
-	if (
-		_cursor == null
-		or index != _selected
-		or index >= _buttons.size()
-		or not is_instance_valid(_buttons[index])
-	):
-		return
-	var button := _buttons[index]
-	var parent := _cursor.get_parent() as CanvasItem
-	var left := (
-		button.get_global_rect().position
-		+ Vector2(-_cursor.size.x, (button.size.y - _cursor.size.y) / 2.0)
-	)
-	_cursor.global_position = left
-	_cursor.show()
-	if parent != null and not parent.is_visible_in_tree():
-		_cursor.hide()
-
-
-static func _first_button(node: Node) -> Button:
-	for child: Node in node.get_children():
-		if child is Button:
-			return child
-		var deeper := _first_button(child)
-		if deeper != null:
-			return deeper
-	return null
+	_Choices.point_at(self, index)
 
 
 func _pick(index: int) -> void:
-	if state != State.CHOOSING:
-		return
-	if _answers[index]["disabled"]:
-		_buttons[index].set_pressed_no_signal(index == _selected)
-		dialogue.choice_refused.emit(index)
-		return
-	dialogue.choice_made.emit(index)
-	_answer(index)
+	_Choices.pick(self, index)
 
 
 func _answer(index: int) -> void:
 	state = State.IDLE
-	_close_choices()
+	_Choices.close(self)
 	dialogue._message_done(index)
-
-
-## Rows of choices between the frame and the edge of the screen, at least one.
-func _rows_that_fit() -> int:
-	var row := _buttons[0].get_combined_minimum_size().y
-	var gap := (
-		float(_choice_list.get_theme_constant(&"separation"))
-		if _choice_list is BoxContainer
-		else 0.0
-	)
-	var area := _frame.get_rect()
-	var below := str(_options.get("place", "bottom")) == "top"
-	var space := (size.y - area.end.y if below else area.position.y) - margin - beside_gap
-	return maxi(1, floori((space + gap) / (row + gap)))
-
-
-## Against the frame's right edge: above it, below when the box is at the top;
-## at the screen's top left, `margin` in, while the dialogue config's
-## `choices_on_top` holds.
-func _place_choices() -> void:
-	_place_beside(_choices)
-	var on_top := dialogue.config().choices_on_top
-	if not on_top.is_empty() and services != null and services.story.check(on_top):
-		_choices.position = Vector2(margin, margin)
-
-
-func _place_beside(node: Control) -> void:
-	node.reset_size()
-	var area := _frame.get_rect()
-	var below := str(_options.get("place", "bottom")) == "top"
-	node.position = Vector2(
-		area.end.x - node.size.x,
-		area.end.y + beside_gap if below else area.position.y - node.size.y - beside_gap
-	)
-
-
-func _open_number() -> void:
-	if _number == null:
-		dialogue.log.error(&"dialogue", "%s: no number to ask in" % name)
-		_answer_number(null)
-		return
-	if number_by_digit and int(_range["min"]) < 0:
-		dialogue.log.warn(&"dialogue", "a number below 0 is entered whole, not a digit at a time")
-	state = State.NUMBER
-	_entry.start(_range, number_by_digit, _options.get("can_cancel", true))
-	_show_number()
-	_number.show()
-	_show_cost()
 
 
 ## Writes the number: whole in its `Label`, or a place a `Label` of
@@ -767,102 +610,13 @@ func _show_number() -> void:
 ## Against the frame's right edge: above it, below when the box is at the
 ## top.
 func _place_number() -> void:
-	_place_beside(_number)
-	if _cost != null and _cost.visible:
-		_place_beside(_cost)
-		_number.position.x = _cost.position.x - _number.size.x
+	_Number.place(self)
 
 
 ## The number × the question's `cost`, as money, when it gives one; the
 ## number placed again, its cost's width changed.
 func _show_cost() -> void:
-	if _cost != null:
-		_cost.visible = _options.has("cost")
-		if _cost.visible and _cost_amount != null and services != null:
-			var amount: int = _entry.value * int(_options["cost"])
-			_cost_amount.text = services.texts.label(money_amount_text, {"money": amount})
-	if arrange:
-		_place_number()
-
-
-func _answer_number(value: Variant) -> void:
-	state = State.IDLE
-	if _number != null:
-		_number.hide()
-	if _cost != null:
-		_cost.hide()
-	dialogue._message_done(value)
-
-
-func _next_page() -> void:
-	var next := _bottom + 1
-	if (
-		dialogue.config().advance == WgDialogueConfig.Advance.SCROLL
-		and _line_start(next) not in _breaks
-	):
-		state = State.SCROLLING
-		_scroll_position = _text.get_line_offset(_top)
-		_scroll_target = _text.get_line_offset(_top + 1)
-		return
-	_top = next
-	_open_window()
-	state = State.WRITING
-	dialogue.page_shown.emit()
-	_write(0.0)
-
-
-## Slides the lines up; the scrollbar keeps whole pixels, the position its
-## fraction.
-func _scroll(delta: float) -> void:
-	_scroll_position = move_toward(
-		_scroll_position, _scroll_target, dialogue.config().scroll_speed * delta
-	)
-	_text.get_v_scroll_bar().value = _scroll_position
-	if _scroll_position < _scroll_target:
-		return
-	_top += 1
-	_fit_window()
-	state = State.WRITING
-	dialogue.page_shown.emit()
-	_write(0.0)
-
-
-## Shows the lines from `_top` on, scrolled to the top of the text.
-func _open_window() -> void:
-	_fit_window()
-	if _lines > 0:
-		_text.scroll_to_line(_top)
-
-
-## The lines from `_top` that fit, up to a `[page]`.
-func _fit_window() -> void:
-	_bottom = _top
-	if _lines == 0:
-		_page_end = 0
-		return
-	var room := _text.get_v_scroll_bar().page
-	var start := _text.get_line_offset(_top)
-	while _bottom + 1 < _lines:
-		var next := _bottom + 1
-		if (
-			_line_start(next) in _breaks
-			or _text.get_line_offset(next) + _text.get_line_height(next) - start > room + 0.5
-		):
-			break
-		_bottom = next
-	_page_end = _total if _bottom == _lines - 1 else _text.get_line_range(_bottom).y
-	_shown = maxi(_shown, _line_start(_top))
-	_text.visible_characters = _shown
-
-
-func _line_start(line: int) -> int:
-	return _text.get_line_range(line).x
-
-
-## Blank lines enough to fill the box below the last line.
-func _padding() -> int:
-	var line_height := maxf(_text.get_line_height(0), 1.0) if _lines > 0 else 1.0
-	return ceili(_text.get_v_scroll_bar().page / line_height) + 1
+	_Number.show_cost(self)
 
 
 ## Speaker and its style, portrait, style and place, then the layout, so that lines are
@@ -881,60 +635,13 @@ func _dress() -> void:
 	)
 	if arrange:
 		_arrange(str(_options.get("place", "bottom")))
-	var node: Node = _text.get_parent()
-	var containers: Array[Container] = []
-	while node != null and node != self:
-		if node is Container:
-			containers.push_front(node)
-		node = node.get_parent()
-	for container in containers:
-		container.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	_Layout.sort(self)
 	if _inset != null and _inset.visible:
 		_place_inset()
 
 
 func _arrange(place: String) -> void:
-	_frame.anchor_left = 0.0
-	_frame.anchor_right = 1.0
-	_frame.offset_left = margin
-	_frame.offset_right = -margin
-	match place:
-		"top":
-			_frame.anchor_top = 0.0
-			_frame.anchor_bottom = 0.0
-			_frame.offset_top = margin
-			_frame.offset_bottom = margin + _frame_height
-		"middle":
-			_frame.anchor_top = 0.5
-			_frame.anchor_bottom = 0.5
-			_frame.offset_top = -_frame_height / 2.0
-			_frame.offset_bottom = _frame_height / 2.0
-		_:
-			_frame.anchor_top = 1.0
-			_frame.anchor_bottom = 1.0
-			_frame.offset_top = -margin - _frame_height
-			_frame.offset_bottom = -margin
-	var area := _frame.get_rect()
-	var below := place == "top"
-	var x := area.position.x + margin
-	for shown: TextureRect in _portraits:
-		if not shown.visible:
-			continue
-		var top := area.end.y if below else area.position.y - shown.size.y
-		if shown.has_meta(&"x"):
-			shown.position = Vector2(portrait_middle(shown) - floorf(shown.size.x / 2.0), top)
-		else:
-			shown.position = Vector2(x, top)
-			x += shown.size.x + margin
-	if _speaker != null and _speaker.visible:
-		_speaker.reset_size()
-		_speaker.position = Vector2(x, area.end.y if below else area.position.y - _speaker.size.y)
-	if _waiting is Control:
-		var marker := _waiting as Control
-		marker.position = area.end - marker.size - Vector2(margin, margin)
-	if _money != null and _money.visible:
-		_money.reset_size()
-		_money.position = Vector2(size.x - margin - _money.size.x, margin)
+	_Layout.arrange(self, place)
 
 
 ## The player's money beside the box, its words written as the message
@@ -957,12 +664,7 @@ func _show_inset(picture: Texture2D) -> void:
 ## Places the `inset` picture, once the box is laid out: at the text's top
 ## left. A game's box may place it elsewhere.
 func _place_inset() -> void:
-	var own := _text.get_theme_stylebox(&"normal")
-	var corner := _text.get_global_rect().position - get_global_rect().position
-	_inset.position = (
-		corner
-		+ Vector2(own.get_margin(SIDE_LEFT) - _inset.size.x - inset_gap, own.get_margin(SIDE_TOP))
-	)
+	_Layout.place_inset(self)
 
 
 ## What fades in as a conversation opens the box: its text and the
