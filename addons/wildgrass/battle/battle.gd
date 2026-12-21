@@ -19,7 +19,6 @@ const _Burn := preload("res://addons/wildgrass/battle/effects/burn.gd")
 const _Paralysis := preload("res://addons/wildgrass/battle/effects/paralysis.gd")
 const _Freeze := preload("res://addons/wildgrass/battle/effects/freeze.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
-const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -32,14 +31,13 @@ const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
-const _ProtectEffect := preload("res://addons/wildgrass/battle/effects/protect.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
-const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _BattleDancer := preload("res://addons/wildgrass/battle/battle_dancer.gd")
 const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
-const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
-const _Presence := preload("res://addons/wildgrass/battle/abilities/presence.gd")
+const _BattleMoveUse := preload("res://addons/wildgrass/battle/battle_move_use.gd")
+const _BattleComingAndGoing := preload("res://addons/wildgrass/battle/battle_coming_and_going.gd")
+const _BattleTurnEnd := preload("res://addons/wildgrass/battle/battle_turn_end.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -631,18 +629,7 @@ func cure(battler: WgBattler, told := false) -> void:
 ## name the key `wg.battle.struggle`.
 func struggle() -> WgMove:
 	if _struggle == null:
-		var found: WgMove = (
-			moves.find(&"struggle") if moves != null and moves.has(&"struggle") else null
-		)
-		_struggle = found.duplicate() if found != null else WgMove.new()
-		if found == null:
-			_struggle.id = &"struggle"
-			_struggle.name = "wg.battle.struggle"
-			_struggle.power = 50
-		_struggle.type = &""
-		_struggle.category = WgMove.Category.PHYSICAL
-		_struggle.accuracy = 0
-		_struggle.effect = &"struggle"
+		_struggle = _BattleMoveUse.struggle(moves)
 	return _struggle
 
 
@@ -699,15 +686,8 @@ func _attack(action: Dictionary) -> void:
 
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
-## aimed at: can it act (`prevention()` of `battle_field.gd`), its PP (none
-## left, as Spite may leave it: "no PP left" and it fails, as the
-## reference's), "used", its targets, then its procedure plays it as
-## changed (`played()` of `battle_field.gd`), its user remembering `move`;
-## stolen (Snatch: `snatcher()` of `battle_field.gd`), played by its thief
-## on itself.
-## Not `stoppable`: a move another calls (Mirror Move's copy), nothing
-## stops it and its user's history marks it `called`. A `used_line` says
-## `{move}` in place of "used" (Metronome's "Waggling a finger…").
+## aimed at (`battle_move_use.gd`). Not `stoppable`: a move another calls
+## (Mirror Move's copy). A `used_line` says `{move}` in place of "used".
 func use_move(
 	user: WgBattler,
 	move: WgMove,
@@ -717,113 +697,26 @@ func use_move(
 	stoppable := true,
 	used_line := ""
 ) -> void:
-	var targets := _targets(user, move, target_side, target_position)
-	var procedure := procedures.procedure_for(move)
-	var called := not stoppable
-	var stopped := _BattleField.prevention(self, user, targets, move) if stoppable else &""
-	if stopped == WgBattleEffect.PREVENT:
-		procedure.on_failure(self, user, move, targets, &"usable_by_user")
-		user.remember(move, turn, false, called, target_side, target_position)
-		return
-	if stopped != &"":
-		return
-	if slot >= 0 and slot < user.moves.size() and user.moves[slot].pp <= 0:
-		say("wg.battle.no_pp")
-		procedure.on_failure(self, user, move, targets, &"usable_by_user")
-		user.remember(move, turn, false, called, target_side, target_position)
-		return
-	if slot >= 0 and slot < user.moves.size():
-		user.moves[slot].pp = maxi(user.moves[slot].pp - _Presence.pp_cost(self, user), 0)
-	if used_line.is_empty():
-		procedure.say_used(self, user, move)
-	else:
-		say(used_line, {"move": move.name})
-	targets = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
-	var alone := _BattleTargets.lacks_ally(self, user, move)
-	if targets.is_empty() or alone:
-		say("wg.battle.failed" if alone else "wg.battle.nothing")
-		procedure.on_failure(self, user, move, targets, &"no_target")
-		user.remember(move, turn, false, called, target_side, target_position)
-		return
-	var acting := _BattleField.snatcher(self, user, move)
-	if acting != null:
-		targets = [acting]
-	acting = user if acting == null else acting
-	var played := _BattleField.played(self, procedure, acting, move, targets)
-	_spread = targets.size() > 1
-	mold_breaking_user = acting if played.id in BREAKING_MOVES else null
-	var reached := procedure.proceed(self, acting, played, targets)
-	_spread = false
-	mold_breaking_user = null
-	if reached and String(move.id) in config.protect_lifting:
-		_lift_protections()
-	user.remember(move, turn, reached, called, target_side, target_position)
-	# Gone through: the screen's bars go (step 8, the reference's).
-	if reached:
-		events.append(WgBattleEvent.of(&"moved", user))
-
-
-## Each Pokémon the move hit (`blows`) loses its protection for the rest of
-## the turn, as the main games (the `battle` config's `protect_lifting`:
-## Phantom Force…); Quick Guard and Wide Guard stay.
-func _lift_protections() -> void:
-	for blow: Dictionary in blows:
-		var shield := (blow["target"] as WgBattler).effect(&"protect") as _ProtectEffect
-		if shield != null:
-			shield.lift(false)
+	_BattleMoveUse.use(self, user, move, slot, target_side, target_position, stoppable, used_line)
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:
 	return _BattleTargets.targets(self, user, move, side, position)
 
 
+# --- Coming and going (`battle_coming_and_going.gd`) -------------------------
+
+
 func _switch(gone: WgBattler, next: WgBattler) -> void:
-	if not next.is_alive() or not next.in_ball():
-		return
-	var position := gone.position
-	if _BattleTrainer.is_player_s(gone):
-		_BattleGo.come_back(self, gone)
-	else:
-		_BattleTrainer.withdrew(self, gone)
-	var passing := _BatonPass.taken(gone)
-	_recall(gone)
-	_send_out(next, position)
-	if _BattleTrainer.is_player_s(next):
-		_BattleGo.say_go(self, [next])
-	else:
-		_BattleTrainer.came(self, next)
-	_BatonPass.given(self, passing, next)
-	_BattleField.enter(self, gone, next)
+	_BattleComingAndGoing.switch(self, gone, next)
 
 
-## `battler` comes on the field at `position`. A foe is seen in the
-## Pokédex as it comes: a trainer's each one, an ally's too (step 8).
 func _send_out(battler: WgBattler, position: int) -> void:
-	battler.position = position
-	battler.last_battle_turn = turn
-	battler.came_out = turn
-	battler.planned_move = null
-	_BattleIllusion.take(self, battler)
-	if (
-		not _BattleTrainer.is_player_s(battler)
-		and procedures != null
-		and procedures.pokedex != null
-	):
-		procedures.pokedex.see(battler.shown_like().species, battler.shown_form())
-	var event := WgBattleEvent.of(&"send_out", battler)
-	event.values = {"position": position, "hp": battler.hp}
-	events.append(event)
-	_meet()
+	_BattleComingAndGoing.send_out(self, battler, position)
 
 
-## Each of the player's Pokémon on the field meets each foe on the field.
 func _meet() -> void:
-	for own: WgBattler in sides[0]:
-		if not own.on_field():
-			continue
-		for foe: WgBattler in sides[1]:
-			if foe.on_field() and not foe in own.met:
-				own.met.append(foe)
+	_BattleComingAndGoing.meet(self)
 
 
 ## Off the field: its stages, effects and type added end; toxic's count
@@ -844,39 +737,7 @@ func _recall(battler: WgBattler) -> void:
 
 
 func _faint(battler: WgBattler) -> void:
-	# The others' abilities first, its allies' then its foes', its effects
-	# still on it (Receiver, Soul-Heart).
-	for other in allies_of(battler) + foes_of(battler):
-		var told := _BattleField.ability_of(self, other)
-		if told != null:
-			told.on_battler_fainted(self, battler)
-	for side in 2:
-		for other: WgBattler in sides[side]:
-			for effect: WgBattleEffect in other.effects.duplicate():
-				if not effect.is_dead():
-					effect.on_battler_fainted(self, battler)
-	battler.status = &""
-	battler.status_count = 0
-	battler.status_effect = null
-	battler.add_type(&"")
-	for effect in battler.effects:
-		effect.kill()
-	battler.effects.clear()
-	battler.hidden = false
-	events.append(WgBattleEvent.of(&"faint", battler))
-	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
-	var own := _BattleField.ability_of(self, battler)
-	if own != null:
-		own.on_battler_fainted(self, battler)
-	_BattleField.tell_weather(self)
-	_BattleTransform.revert(self, battler)
-	if _BattleTrainer.is_player_s(battler):
-		# Friendship lost, as the reference's: more to a foe far stronger.
-		var by := _acting if _acting != null and _acting.side != battler.side else null
-		var lost := 1
-		if by != null and by.level - battler.level >= 30:
-			lost = 5 if battler.pokemon.friendship < 200 else 10
-		battler.pokemon.friendship -= lost
+	_BattleComingAndGoing.faint(self, battler)
 
 
 ## The action an effect forces on `battler` this turn; null if none.
@@ -890,76 +751,15 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 	return null
 
 
-## The end of turn: each effect's event, in the reference's order, those on
-## the field by speed (a tie drawn); the battle is judged once they all
-## acted, as the reference's: the player's last Pokémon and the foe's both
-## fainted, it is lost, whichever fainted first. Then the foes they knocked
-## out give their experience together, as the reference's; then every
-## counter goes down; then the foe's fainted Pokémon are replaced, place by
-## place.
+## The end of turn (`battle_turn_end.gd`).
 func _end_turn() -> void:
-	for effect in each_effects(fighting()):
-		if effect.holder != null and not effect.holder.is_alive():
-			continue
-		effect.on_end_turn_event(self)
-	_BattleEnd.check_over(self, false)
-	if is_over():
-		return
-	_BattleExperience.give_experience(self)
-	_BattleField.count_down(self)
-	scripted(&"on_turn_end")
-	for side: int in [1, 0]:
-		for position in places():
-			var gone := active(side, position)
-			if gone == null or gone.is_alive() or _BattleTrainer.is_player_s(gone):
-				continue
-			var next := _BattleAi.replacement(self, gone)
-			# Never asked in a double, so never for an ally's.
-			if next != null and _BattleTrainer.asks_switch(self):
-				offered = next
-			elif next != null:
-				_BattleTrainer.send_next(self, gone, next)
-	_BattleRotation.fill_fronts(self)
-	# Who is to leave (Emergency Exit), but not if fainted since.
-	var standing := func(asked: Dictionary) -> bool: return (asked["who"] as WgBattler).is_alive()
-	switch_requests.assign(switch_requests.filter(standing))
-	_switch_as_asked()
-	_mid_turn = false
-	_BattleShift.end_turn(self, _fainted_own() != null or _leaving != null)
-	_BattleEnd.check_over(self)
+	_BattleTurnEnd.end_turn(self)
 
 
 ## Makes the switches the action just played asked for; true if the turn
-## waits for the player's choice (its Pokémon leaving), the requests left
-## kept for after it (two Eject Buttons on one move).
+## waits for the player's choice (`battle_turn_end.gd`).
 func _switch_as_asked() -> bool:
-	while not switch_requests.is_empty() and not is_over():
-		var request: Dictionary = switch_requests.pop_front()
-		var who: WgBattler = request["who"]
-		if request.get("away", false):
-			_BattleEnd.finish(self, &"blown_away")
-			break
-		var bench := _BattleTrainer.bench(self, who)
-		if bench.is_empty():
-			continue
-		if _BattleTrainer.is_player_s(who) and not request.get("dragged", false):
-			_leaving = who
-			return true
-		var next: WgBattler = (
-			_BattleAi.replacement(self, who)
-			if (not request.get("dragged", false) and _BattleTrainer.trainer_of(self, who) != null)
-			else bench[random.randi_range(0, bench.size() - 1)]
-		)
-		var position := who.position
-		var passing := _BatonPass.taken(who)
-		_recall(who)
-		_send_out(next, position)
-		if request.get("dragged", false):
-			say("wg.battle.dragged_out", {"pokemon": next.name()}, next)
-		_BatonPass.given(self, passing, next)
-		_BattleField.enter(self, who, next)
-	switch_requests.clear()
-	return false
+	return _BattleTurnEnd.switch_as_asked(self)
 
 
 func _first_able(side: int) -> WgBattler:
