@@ -98,6 +98,20 @@ static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 	return found
 
 
+## The friendship `gained` comes to: times the `friendship_items` factor
+## of the `item` held, rounded down; then, if above 0, plus the
+## `friendship_balls` bonus of the `ball` it was caught in (the third
+## generation's order). At a level, and walking on the map.
+static func friendship_gained(
+	rules: WgBattleConfig, gained: int, ball: StringName, item: StringName
+) -> int:
+	var factor := float(rules.friendship_items.get(String(item), 1.0))
+	var total := floori(gained * factor)
+	if total > 0:
+		total += int(rules.friendship_balls.get(String(ball), 0))
+	return total
+
+
 ## The reference's `exp_multipliers`: the Lucky Egg, not caught by the
 ## player, friendship over 200, evolving by level now.
 static func _experience_factor(battle: WgBattle, receiver: WgBattler) -> float:
@@ -196,16 +210,14 @@ static func _grant(battle: WgBattle, receiver: WgBattler, amount: int) -> void:
 		from = reached
 		receiver.refresh()
 		var gains := battle.config.friendship_levels
-		var gained := float(
-			(
-				gains[0]
-				if pokemon.friendship < 100
-				else (gains[1] if pokemon.friendship < 200 else gains[2])
-			)
+		var gained: int = (
+			gains[0]
+			if pokemon.friendship < 100
+			else (gains[1] if pokemon.friendship < 200 else gains[2])
 		)
-		gained *= battle.config.friendship_balls.get(String(pokemon.ball), 1.0)
-		gained *= battle.config.friendship_items.get(String(receiver.held_item), 1.0)
-		pokemon.friendship += floori(gained)
+		pokemon.friendship += friendship_gained(
+			battle.config, gained, pokemon.ball, receiver.held_item
+		)
 		var shown := WgBattleEvent.of(&"level", receiver)
 		shown.from = level["level"] - 1
 		shown.to = level["level"]
