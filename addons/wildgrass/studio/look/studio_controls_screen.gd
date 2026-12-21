@@ -243,6 +243,8 @@ func _build() -> void:
 	window.position = Vector2(0, FIRST_Y)
 	window.size = Vector2(framed.size.x, ROW_STEP * SHOWN)
 	framed.add_child(window)
+	var edge_rows: Array[Control] = [window]
+	_Pointer.scroll_at_edges(self, edge_rows, _can_step)
 	_list = Control.new()
 	_list.name = "List"
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -288,7 +290,7 @@ func _show_rows() -> void:
 		for at_cell in PAD_CELL + 1:
 			var picture := _frame.sprite(line, "", Vector2(KEYS_X + KEY_STEP * at_cell, 0))
 			picture.name = "Cell%d" % at_cell
-			_Pointer.listen(picture, point_at.bind(at, at_cell), click_on.bind(at, at_cell))
+			_Pointer.listen(picture, _point_cell.bind(at, at_cell), click_on.bind(at, at_cell))
 			_show_cell(at, at_cell)
 	_list.move_child(_row_selector, -1)
 	_list.move_child(_cell_selector, -1)
@@ -320,7 +322,7 @@ func _show_cell(at: int, at_cell: int) -> void:
 func _show_cursor() -> void:
 	if _list == null:
 		return
-	first = clampi(row - SHOWN / 2 + 1, 0, maxi(rows.size() - SHOWN, 0))
+	first = _first_for(row)
 	_list.position.y = -ROW_STEP * first
 	var top := ROW_STEP * row + 1
 	_row_selector.position = Vector2(NAME_X - 1, top)
@@ -366,3 +368,21 @@ func _key_cells() -> Array[int]:
 ## The actions the key buttons show and a click on one presses.
 func _key_actions() -> Array[String]:
 	return ["ui_accept", "ui_right", reset_action, "ui_cancel"]
+
+
+## Over a cell, the cursor there only where the list stays: a list moving
+## under the pointer would bring another row under it. The list's edges
+## step it (`_Pointer.scroll_at_edges`).
+func _point_cell(at: int, at_cell: int) -> void:
+	if _first_for(at) == first:
+		point_at(at, at_cell)
+
+
+## The first row shown with the cursor on row `at`.
+func _first_for(at: int) -> int:
+	return clampi(at - SHOWN / 2 + 1, 0, maxi(rows.size() - SHOWN, 0))
+
+
+## A step `direction` stays in the list, nothing running.
+func _can_step(direction: int) -> bool:
+	return _pointable(row + direction, cell)

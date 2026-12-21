@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # reference draws it; pictures made by the test, their sizes Studio's, and
 # a bitmap font whose ascent the test knows. Time is stepped by the test.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
 const FieldMove := preload("res://addons/wildgrass/studio/look/studio_field_move_screen.gd")
@@ -587,36 +588,37 @@ func test_the_mouse_reaches_the_list_shown_a_jump_at_rest_a_step_slides() -> voi
 	var screen := _open()
 	_world.screens.advance(1.0)
 	await get_tree().process_frame
+	# The chosen quest heads the list: over another, nothing.
 	Mouse.move_onto(screen.rows()[3].get_node("Frame") as Control)
-	assert_str(screen.selected()).is_equal("q3")
-	assert_bool(screen.busy).is_false()
-	assert_array(_titles(screen.rows())).is_equal(["Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9"])
-	assert_array(_ys(screen.rows())).is_equal([41, 69, 97, 125, 153, 181, 209])
-	Mouse.move_onto(screen.rows()[1].get_node("Frame") as Control)
-	assert_str(screen.selected()).is_equal("q4")
-	assert_bool(screen.busy).is_true()
-	Mouse.move_onto(screen.rows()[3].get_node("Frame") as Control)
-	assert_str(screen.selected()).is_equal("q4")
+	assert_array([screen.selected(), screen.busy]).is_equal(["q0", false])
+	# Resting at the list's bottom edge: a step, sliding.
+	var last := screen.rows()[6]
+	Mouse.move_onto(last, Vector2(4, last.size.y - 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_array([screen.selected(), screen.busy]).is_equal(["q1", true])
 	Mouse.press_on(screen.rows()[0].get_node("Frame") as Control)
 	assert_bool(screen.unfolded).is_false()
 	_pass(screen, 1.0)
-	Mouse.press_on(screen.rows()[0].get_node("Frame") as Control)
-	assert_bool(screen.unfolded).is_true()
+	# A click further down, at rest: a jump there, unfolded; the step left
+	# the last button faded out, the jump shows it again.
+	Mouse.press_on(screen.rows()[2].get_node("Frame") as Control)
+	assert_array([screen.selected(), screen.unfolded]).is_equal(["q3", true])
+	# Unfolded, up and down move the goals: the list's edges step nothing.
+	assert_bool(screen._can_step(1)).is_false()
+	assert_array(_titles(screen.rows())).is_equal(["Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9"])
+	assert_array(_ys(screen.rows())).is_equal([41, 69, 97, 125, 153, 181, 209])
+	assert_float(screen.rows()[6].modulate.a).is_equal(1.0)
 	_pass(screen, 1.0)
 	_press("ui_cancel")
 	_pass(screen, 1.0)
-	# The step left the last button faded out: the jump shows it again.
-	Mouse.move_onto(screen.rows()[2].get_node("Frame") as Control)
-	assert_str(screen.selected()).is_equal("q6")
-	assert_array(_titles(screen.rows())).is_equal(["Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12"])
-	assert_float(screen.rows()[6].modulate.a).is_equal(1.0)
+	assert_bool(screen._can_step(1)).is_true()
 	Mouse.press_on(screen.part("Right") as Control)
 	assert_str(screen.category).is_equal("secondary")
 	Mouse.press_on(screen.part("Left") as Control)
 	assert_str(screen.category).is_equal("secondary")
 	_pass(screen, 2.0)
 	Mouse.move_onto(screen.rows()[2].get_node("Frame") as Control)
-	assert_str(screen.selected()).is_equal("s2")
+	assert_str(screen.selected()).is_equal("s0")
 	Mouse.press_on(screen.part("Left") as Control)
 	assert_str(screen.category).is_equal("primary")
 

@@ -279,7 +279,8 @@ func pace() -> float:
 
 
 ## The pointer over a button, or a click on it: its place in the list now,
-## the buttons turning as the list slides (feature 45).
+## the buttons turning as the list slides (feature 45); over one, nothing
+## (`point_at()`).
 func _point_button(button: Control) -> void:
 	point_at(rows().find(button))
 
@@ -456,6 +457,9 @@ func _build() -> void:
 			_set_quest(button, shown[at] if at < shown.size() else &"")
 			buttons.append(button)
 		_rows[each] = buttons
+		if each == CATEGORIES[0]:
+			# Every deck's buttons stand at the same places.
+			_Pointer.scroll_at_edges(self, buttons, _can_step)
 		if each != category:
 			made.modulate.a = 0.0
 	_frame.sprite(self, "quest/frame", Vector2.ZERO).name = "Frame"

@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # as the reference draws it; pictures made by the test, their sizes
 # Studio's.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Controls := preload("res://tests/controls/controls_test.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
@@ -363,6 +364,14 @@ func test_the_mouse_reaches_a_key_s_picture_a_row_scrolled_away_none() -> void:
 	# reach.
 	Mouse.move_onto(screen.cell_picture(9, 0))
 	assert_int(screen.row).is_equal(1)
+	# Row 5 would scroll the list under the pointer: nothing.
+	Mouse.move_onto(screen.cell_picture(5, 0))
+	assert_int(screen.row).is_equal(1)
+	# Resting at the list's bottom edge: a row at a time.
+	var window := _node(screen, "Frame/Rows")
+	Mouse.move_onto(window, Vector2(4, window.size.y - 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_array([screen.row, screen.cell]).is_equal([2, 2])
 	Mouse.press_on(screen.cell_picture(0, WgControlsScreen.PAD_CELL))
 	assert_array([screen.row, screen.cell]).is_equal([0, WgControlsScreen.PAD_CELL])
 	# No joypad: the pad cell says so; a key cell waits.

@@ -90,6 +90,7 @@ func _on_open(args: Dictionary) -> void:
 	texts = services.texts
 	_build()
 	super._on_open(args)
+	_Pointer.scroll_at_edges(self, _cards, _can_step)
 
 
 func _process(delta: float) -> void:
@@ -277,6 +278,11 @@ static func figures_text(row: Dictionary) -> String:
 ## further, the cursor on the third.
 func _first_in_view(at: int, _first: int) -> int:
 	return -1 if _rows.size() < LONG_LIST or at < 2 else at - 2
+
+
+## A step `direction` stays in the list, nothing running.
+func _can_step(direction: int) -> bool:
+	return _pointable(cursor + direction)
 
 
 ## The entry drifts on from the list's background.

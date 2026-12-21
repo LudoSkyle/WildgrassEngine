@@ -673,16 +673,19 @@ Why: Better than the reference: it counts one page more than the earnings
 fill when they fill their pages (8, 12…), an empty one; and it writes
 "Money" in English for every language.
 
-### SCR-098 The pointer moves the list to the quest under it, a click unfolds it
+### SCR-098 The pointer resting at the list's edge steps it, a click unfolds the quest under it
 
-Folded, the pointer moving over a quest shown chooses it, the list moved
-quietly as the keys move it; a left click there chooses it and unfolds
+The quest chosen heads the list: the pointer moving over another chooses
+nothing, the list would slide under it. Folded, resting at the list's top
+or bottom edge steps it quietly, as the keys (CTL-035); a left click on a
+quest chooses it and unfolds
 it, as confirm. A click on a category's arrow shows that category. The
 wheel and the right button are keys: up, down and cancel (feature 45).
 Unfolded, closed or while a look plays, the pointer chooses nothing.
 
 - **Given** nine quests, **when** the pointer moves over the third card,
-  **then** the third quest is chosen.
+  **then** the first stays chosen; resting at the bottom edge, the
+  second.
 - **Given** an unfolded quest, **when** the pointer moves over another
   card, **then** the quest chosen stays.
 - **Given** the book, **when** the right arrow is clicked, **then** the

@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # sizes Studio's, and a bitmap font whose letters' advances and ink the
 # test knows.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/shop_world.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
@@ -486,14 +487,22 @@ func test_the_mouse_reaches_the_buttons_a_line_slides_a_click_buys() -> void:
 	var screen := _open()
 	_world.screens.advance(1.0)
 	await get_tree().process_frame
+	# The chosen line stays on the second button: over the third, nothing.
 	Mouse.move_onto(screen.button_node(2))
+	assert_dict(screen.selected()).contains_key_value("id", &"poke_ball")
+	# Resting at the list's bottom edge: the next line, sliding.
+	var last := screen.button_node(2)
+	Mouse.move_onto(last, Vector2(4, last.size.y - 1))
+	var edges := screen.get_node("PointerEdges") as Edges
+	edges.advance(Edges.STEP_SECONDS)
 	assert_dict(screen.selected()).contains_key_value("id", &"potion")
 	assert_int(screen.slide_frame).is_equal(0)
-	Mouse.press_on(screen.button_node(1))
+	Mouse.press_on(screen.button_node(1), Vector2(4, 8))
 	assert_bool(_world.dialogue.is_open()).is_false()
 	_frames(screen, 4)
 	assert_int(screen.slide_frame).is_equal(-1)
-	Mouse.move_onto(screen.button_node(0))
+	Mouse.move_onto(screen.button_node(0), Vector2(4, 1))
+	edges.advance(Edges.STEP_SECONDS)
 	assert_dict(screen.selected()).contains_key_value("id", &"poke_ball")
 	_frames(screen, 4)
 	Mouse.press_on(screen.button_node(1))

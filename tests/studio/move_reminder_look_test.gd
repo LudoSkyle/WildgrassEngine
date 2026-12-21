@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # the reference draws it; pictures made by the test, their sizes Studio's; a
 # bitmap font whose letters' advances and ink the test knows.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
@@ -444,10 +445,16 @@ func test_six_moves_the_list_follows_the_cursor_in_its_middle_but_at_its_ends() 
 
 # Feature 45: a row takes the pointer by its selector's place, the list
 # following the cursor as the keys make it.
-func test_the_mouse_moves_the_cursor_on_a_row_the_list_following() -> void:
+func test_the_mouse_moves_the_cursor_where_the_list_stays_its_edges_step_it() -> void:
 	var screen := _open(10, [], 1)
 	_world.screens.advance(1.0)
 	Mouse.move_onto(_node(screen, "Rows/Move3"))
+	assert_array([screen.cursor, screen.offset, _selected(screen)]).is_equal([0, 0, [0]])
+	Mouse.move_onto(_node(screen, "Rows/Move2"))
+	assert_array([screen.cursor, screen.offset, _selected(screen)]).is_equal([2, 0, [2]])
+	var bottom := _node(screen, "Rows/Move4") as Control
+	Mouse.move_onto(bottom, Vector2(4, bottom.size.y - 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
 	assert_array([screen.cursor, screen.offset, _selected(screen)]).is_equal([3, 1, [2]])
 	screen.close()
 

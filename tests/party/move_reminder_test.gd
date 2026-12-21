@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # the party's `remind` and the `move_reminder` screen's keys, list and
 # question.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const TeachTest := preload("res://tests/party/teach_test.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
@@ -325,9 +326,9 @@ func _recorded() -> Recorded:
 	return audio
 
 
-# Feature 45: the pointer moves the cursor on a row, the list following as
-# the keys make it; a click teaches the move; the wheel and the right
-# button are keys.
+# Feature 45: the pointer moves the cursor on a row where the list stays,
+# its edges step it slowly; a click teaches the move; the wheel and the
+# right button are keys.
 func test_the_pointer_moves_the_cursor_on_a_row_a_click_teaches_it() -> void:
 	var audio := _recorded()
 	var pichu := _pichu([&"tackle"], [&"surf"])
@@ -335,14 +336,28 @@ func test_the_pointer_moves_the_cursor_on_a_row_a_click_teaches_it() -> void:
 	var screen := await _screen()
 	var row := func(at: int) -> Control:
 		return screen.get_node("Panel/Rows/List/Move%d" % at) as Control
+	# Row 3 would move the list under the pointer: nothing.
 	Mouse.move_onto(row.call(3))
-	assert_array([screen.cursor, screen.offset]).is_equal([3, 1])
+	assert_array([screen.cursor, screen.offset]).is_equal([0, 0])
+	# On the first move, resting at the list's top edge: no going round.
+	Mouse.move_onto(row.call(0), Vector2(4, 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_array([screen.cursor, screen.offset]).is_equal([0, 0])
+	Mouse.move_onto(row.call(1))
+	assert_array([screen.cursor, screen.offset]).is_equal([1, 0])
 	# The row now under the cursor's move: nothing, no sound again.
+	Mouse.move_onto(row.call(1), Vector2(4, 4))
 	Mouse.move_onto(row.call(2))
-	assert_array([screen.cursor, screen.offset]).is_equal([3, 1])
-	Mouse.move_onto(row.call(4))
-	assert_array([screen.cursor, screen.offset]).is_equal([5, 2])
+	assert_array([screen.cursor, screen.offset]).is_equal([2, 0])
 	assert_array(audio.played).is_equal([&"cursor", &"cursor"])
+	# Resting at the list's bottom edge: a step at a time.
+	var bottom := row.call(4) as Control
+	Mouse.move_onto(bottom, Vector2(4, bottom.size.y - 1))
+	var edges := screen.get_node("PointerEdges") as Edges
+	for step in 3:
+		edges.advance(Edges.STEP_SECONDS)
+	assert_array([screen.cursor, screen.offset]).is_equal([5, 2])
+	Mouse.move_onto(row.call(1))
 	_button(MOUSE_BUTTON_WHEEL_UP)
 	assert_int(screen.cursor).is_equal(4)
 	screen.teaching = true

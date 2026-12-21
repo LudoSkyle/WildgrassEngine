@@ -110,10 +110,11 @@ func _on_input(event: InputEvent) -> bool:
 
 
 ## The pointer over the card at `slot`: the cursor on its row, with the
-## cursor's sound.
+## cursor's sound; nothing where the view would move (`_first_in_view()`):
+## the view moving under the pointer would bring another row under it.
 func point_at(slot: int) -> void:
 	var at := _first + slot
-	if not _pointable(at) or at == cursor:
+	if not _pointable(at) or at == cursor or _first_in_view(at, _first) != _first:
 		return
 	cursor = at
 	_show_cursor()

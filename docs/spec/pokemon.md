@@ -931,13 +931,15 @@ Tests: `tests/party/move_reminder_test.gd::test_with_no_reminder_to_open_it_is_l
 ### PKM-126 The pointer moves the reminder's cursor on a row, a click teaches the move
 
 The pointer moving over a row shown puts the cursor on its move, with the
-`cursor` sound, the list following as the keys make it. A left click puts
+`cursor` sound, only where the list stays: resting at its top or bottom
+edge steps it, as the keys (CTL-035). A left click puts
 the cursor there and teaches the move, with the `confirm` sound. A row
 past the moves, or while a move is taught, takes nothing. The wheel moves
 the cursor and the right button closes, as their keys (feature 45).
 
 - **Given** seven moves, **when** the pointer moves onto the fourth row,
-  **then** the cursor is on the fourth move, the list one down.
+  **then** nothing; onto the second and third, the cursor there; resting
+  at the bottom edge, three steps, the sixth move, the list two down.
 - **Given** the list one down, **when** the first row is clicked,
   **then** its move is taught.
 

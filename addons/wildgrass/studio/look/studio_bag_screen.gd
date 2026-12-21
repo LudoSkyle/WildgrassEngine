@@ -327,6 +327,17 @@ func _line_at(slot: int) -> int:
 	return _line() - CURSOR_SLOT + slot
 
 
+## Over a line, nothing: the list keeps the cursor's line in one place, so
+## any other moves it. The list's edges step it (`_Pointer.scroll_at_edges`).
+func _point_slot(_slot: int) -> void:
+	pass
+
+
+## A step `direction` stays in the list, nothing running.
+func _can_step(direction: int) -> bool:
+	return _pointable(_line() + direction)
+
+
 func _build(shown_mode: StringName) -> void:
 	_frame.add_background(self)
 	_bag = _sprite(self, "", Vector2.ZERO)
@@ -356,6 +367,9 @@ func _build(shown_mode: StringName) -> void:
 		_Pointer.listen(button, _point_slot.bind(slot), _click_slot.bind(slot))
 		_text(button, Vector2(7, 4), 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 13).name = "Name"
 		_buttons.append(button)
+	var rows: Array[Control] = []
+	rows.assign(_buttons)
+	_Pointer.scroll_at_edges(self, rows, _can_step)
 	_arrow = _sprite(self, "bag/arrow", ARROW_AT)
 	_arrow.name = "Arrow"
 	_sprite(self, "bag/scroll", SCROLL_AT).name = "Scroll"

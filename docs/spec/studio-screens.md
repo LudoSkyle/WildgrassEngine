@@ -216,13 +216,15 @@ Tests: `tests/studio/bag_look_test.gd::test_the_pockets_bar_the_shown_one_raised
 
 ### SSC-193 The mouse reaches the bag's buttons and pockets through their pictures
 
-The buttons stand about the cursor's line: the one under the pointer
-shows the line two before or after it.
+The buttons stand about the cursor's line, the third its own: the
+pointer over another moves nothing, the list's edges step it (CTL-035); a
+click on one takes its line.
 
 - **Given** five Potions, **when** the mouse moves onto the fifth button,
-  **then** Potion 2; pressed on the first pocket, it shows; onto the
-  second, Medicine again; pressed on the eighth button, the Cancel line,
-  the bag closes.
+  **then** Potion 0 still; resting at the list's bottom edge, Potion 1
+  after 0.3 s; pressed on the first pocket, it shows; onto the second,
+  Medicine again; pressed on the eighth button, the Cancel line, the bag
+  closes.
 
 Tests: `tests/studio/bag_look_test.gd::test_the_mouse_reaches_the_buttons_and_the_pockets_through_their_pictures`
 
@@ -897,9 +899,13 @@ language was chosen by Ludovic, 2026-12-07.
 
 ### SSC-189 The mouse reaches the list's buttons through what is drawn on them
 
+A long list keeps its cursor on the third button: the pointer moves the
+cursor only where the list stays; resting at its edge steps it (CTL-035).
+
 - **Given** eight seen, **when** the pointer moves over the third button,
-  **then** the cursor on the second row; a click on the fourth opens the
-  third row's entry.
+  **then** the cursor on the second row; over the fifth, nothing; resting
+  at the bottom edge, the third row, the list one down; a click on the
+  fourth opens the fourth row's entry.
 
 Tests: `tests/studio/pokedex_look_test.gd::test_the_mouse_reaches_the_buttons_through_what_is_drawn_on_them`
 
@@ -953,12 +959,18 @@ Tests: `tests/studio/options_look_test.gd::test_cancel_closes_without_a_sound_an
 ### SSC-198 The options' buttons take the pointer
 
 As the engine's rows (MNU-097): a button under the pointer gets the
-cursor, a click confirms there.
+cursor, a click confirms there. Past four options, the pointer moves the
+cursor only where the list stays; resting at its edge steps it (CTL-035).
 
 - **Given** the options, **when** the frame's button is clicked, **then**
   the cursor is on it and its name is said.
+- **Given** six options, **when** the pointer moves onto the third
+  button, **then** nothing; onto the second, the cursor there; resting at
+  the bottom edge, the third, the list 40 up, then one at a time to the
+  sixth and no further.
 
-Tests: `tests/studio/options_look_test.gd::test_the_mouse_moves_the_cursor_on_a_button_a_click_confirms_there`
+Tests: `tests/studio/options_look_test.gd::test_the_mouse_moves_the_cursor_on_a_button_a_click_confirms_there`,
+`tests/studio/options_look_test.gd::test_past_four_the_pointer_moves_where_the_list_stays_its_edge_steps_it`
 
 ## Saving and loading
 
@@ -1295,10 +1307,11 @@ As the engine's (PKM-126); a row is as large as its selector's picture,
 shown under the cursor only.
 
 - **Given** six moves, **when** the pointer moves onto the fourth row,
-  **then** the cursor is on the fourth move, the list one down, its
-  selector on the third row.
+  **then** nothing (the list would move); onto the third, the cursor
+  there; resting at the list's bottom edge, the fourth move, the list one
+  down, its selector on the third row.
 
-Tests: `tests/studio/move_reminder_look_test.gd::test_the_mouse_moves_the_cursor_on_a_row_the_list_following`
+Tests: `tests/studio/move_reminder_look_test.gd::test_the_mouse_moves_the_cursor_where_the_list_stays_its_edges_step_it`
 
 Why: Better than the reference: a click on next or previous moves the
 cursor the key would; the reference's moves the list's alone, so a
@@ -1506,13 +1519,14 @@ whatever the line chosen.
 ### SSC-196 The mouse reaches the buttons about the cursor's line; a line slides to the one under it
 
 Button `slot` shows the line `slot - 1` from the cursor's. The pointer
-onto a button beside slides the list a line to it, as the key; nothing
-is read while it slides. A click on the chosen one buys it (SHP-038).
+onto a button beside moves nothing; resting at the list's edge slides it
+a line, as the key (CTL-035); nothing is read while it slides. A click on
+the chosen one buys it (SHP-038).
 
 - **Given** four goods, **when** the pointer moves onto the third button,
-  **then** the Potion, the list sliding; a click meanwhile does nothing;
-  slid, onto the first, the Poké Ball; a click on the second, "How many
-  Poké Balls?".
+  **then** the Poké Ball still; resting at its bottom edge, the Potion,
+  the list sliding; a click meanwhile does nothing; slid, resting at the
+  top edge, the Poké Ball; a click on the second, "How many Poké Balls?".
 
 Tests: `tests/studio/shop_look_test.gd::test_the_mouse_reaches_the_buttons_a_line_slides_a_click_buys`
 
@@ -1698,15 +1712,19 @@ Tests: `tests/studio/quest_book_look_test.gd::test_the_arrow_steps_two_pixels_le
 ### SSC-197 The pointer reaches the list shown; a jump lays it at rest, a step slides
 
 The buttons of the category shown take the pointer, not the other lists
-standing see-through beneath them. The pointer over the quest after or
-before the one chosen slides the list one step, as the key; further, the
-list is laid at rest on its quest at once, the slide taking one step
-only. A click while the list slides does nothing.
+standing see-through beneath them. As the engine's (SCR-098), the pointer
+over a quest chooses nothing; resting at the list's edge steps it,
+sliding, as the key. A click on the quest after or before the one chosen
+slides the list one step; further, the list is laid at rest on its quest
+at once, the slide taking one step only, then it unfolds. A click while
+the list slides does nothing.
 
 - **Given** nine quests, **when** the pointer moves over the fourth
-  button, **then** the fourth quest is chosen, the list at rest.
+  button, **then** the first stays chosen; resting at the bottom edge,
+  the second, sliding; at rest, a click on the third button, the fourth
+  quest, laid at once and unfolded, the last button shown again.
 - **Given** the side quests shown, **when** the pointer moves over their
-  third button, **then** the third side quest is chosen.
+  third button, **then** the first side quest stays chosen.
 
 Tests: `tests/studio/quest_book_look_test.gd::test_the_mouse_reaches_the_list_shown_a_jump_at_rest_a_step_slides`
 
