@@ -1507,8 +1507,10 @@ Tests: `tests/studio/trainers_import_test.gd::test_its_battle_id_gives_its_battl
 
 Tests: `tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`
 
-Why: the rate was the code's, drawn with the Shiny Charm's tries, where
-the reference draws the code, then the rate once. Changed 2026-12-21.
+Why: the reference makes a trainer's Pokémon as a wild group's: the same
+extra settings read, the code drawn, then the rate once. The engine does
+the same (`setup_of` of the encounters' import, shared); the rate was the
+code's, drawn with the Shiny Charm's tries. Changed 2026-12-21.
 
 ### TRN-072 Its pictures and musics are Studio's files, copied into the game
 

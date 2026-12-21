@@ -414,6 +414,10 @@ Tests: `tests/wild/repel_test.gd::test_while_it_lasts_none_below_the_lead_comes_
 Why: the reference first tests a group by its highest level, then draws:
 a common event may start and no battle come.
 
+Why: a tool brings them all, the Repel acting on steps only. The
+reference turns them away at Rock Smash and Headbutt too; Bulbapedia lets
+Headbutt's come. Chosen by Ludovic, 2026-12-21.
+
 ### ENC-035 Under a Repel, a double with too few able to come brings no one
 
 - **Given** a double under a Repel with one Pokémon strong enough, **when**
