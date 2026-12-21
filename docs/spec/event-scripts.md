@@ -905,11 +905,14 @@ Tests: `tests/studio/script_context_characters_test.gd::test_seeing_the_player_a
 
 - **Given** `gp.offset_screen_y -= 16`, **when** it runs, **then** the
   player is drawn 8 game pixels higher.
+- **Given** `ge(7).z = -1` and `gp.z = 5`, **when** they run, **then**
+  event 7 is drawn `below` and its `z` is 0, the player is raised to 5
+  (MVE-140) on its level; `gp.z = 1` puts it back on the ground.
 - **Given** `gm.scroll_up(16)`, **when** it runs, **then** the view moves
   by Studio's map units.
 
 Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_and_its_shadow_in_studio_s_screen_units`,
-`tests/studio/script_context_characters_test.gd::test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level`,
+`tests/studio/script_context_characters_test.gd::test_a_character_s_z_under_1_draws_it_below_from_2_up_raises_it_1_puts_it_down`,
 `tests/studio/script_context_characters_test.gd::test_gm_nudges_the_view_in_studio_s_map_units`
 
 ### SCR-048 Studio's words turn the followers' line off and back as it was

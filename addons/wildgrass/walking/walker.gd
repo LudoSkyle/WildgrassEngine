@@ -19,6 +19,7 @@ const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 const _WalkerSheet := preload("res://addons/wildgrass/walking/walker_sheet.gd")
 const _WalkerDrawing := preload("res://addons/wildgrass/walking/walker_drawing.gd")
 const _WalkerGround := preload("res://addons/wildgrass/walking/walker_ground.gd")
+const _WalkerHeight := preload("res://addons/wildgrass/walking/walker_height.gd")
 ## The z index of a walker drawn on top.
 const ON_TOP_Z := 100
 ## A tick of a sheet animation: RPG Maker's 60 a second.
@@ -33,6 +34,13 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 @export var facing := Vector2i.DOWN
 ## 0 is the ground; see the tiles' levels and bridges.
 @export var level := 0
+## Raised above its level, from 2 (Studio's `[z=N]`); 0: at its level's.
+## It meets only walkers within 1 of it, and is drawn over its level's.
+## A tile's `height` data sets it as the walker comes onto the tile.
+@export var height := 0:
+	set(value):
+		height = value
+		_place_z()
 ## The AnimatedSprite2D, if any.
 @export var sprite: NodePath = ^"Sprite"
 ## Shown while jumping, if present.
@@ -494,6 +502,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	_to = tiles.center_of(landing)
 	_to_cell = landing
 	_to_level = next_level
+	_WalkerHeight.track(tiles, self, landing)
 	walkers.hold(self, landing, next_level)
 	if _WalkerGround.slides_onto(self, landing):
 		is_sliding = true
@@ -586,9 +595,10 @@ func place_at(at: Vector2i, on_level := level, direction := Vector2i.ZERO) -> vo
 
 
 ## Its `z_index`: `ON_TOP_Z` on top, else twice its level, one less below
-## its level's walkers (a deck's: drawn after it if later in the tree).
+## its level's walkers (a deck's: drawn after it if later in the tree), one
+## more raised.
 func _place_z() -> void:
-	z_index = ON_TOP_Z if on_top else level * 2 - (1 if below else 0)
+	z_index = ON_TOP_Z if on_top else level * 2 - (1 if below else 0) + (1 if height > 0 else 0)
 
 
 ## Stops any step and takes the cell under the walker, at its centre.
@@ -599,6 +609,7 @@ func _settle() -> void:
 	_WalkerDrawing.lift(self)
 	_cell = walkers.tiles.cell_of(global_position)
 	global_position = walkers.tiles.center_of(_cell)
+	_WalkerHeight.track(walkers.tiles, self, _cell)
 	_place_z()
 	walkers.settle(self, _cell, level)
 	_slope = slope_at(_cell)
@@ -644,7 +655,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 			return false
 		if not passes_walls and not onto_solid and tiles.is_solid(landing, level):
 			return false
-		var other := walkers.at(landing, level)
+		var other := walkers.at(landing, level, self)
 		if not through and other != null and other != self:
 			return false
 	is_moving = true
@@ -662,6 +673,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := fals
 	_to = tiles.center_of(landing)
 	_to_cell = landing
 	_to_level = level
+	_WalkerHeight.track(tiles, self, landing)
 	walkers.hold(self, landing, level)
 	swamp = swamp_at(landing)
 	_WalkerDrawing.show_shadow(self)

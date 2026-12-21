@@ -67,12 +67,21 @@ func test_front_event_calling_finds_the_faced_event_past_comments_and_switches_s
 	assert_bool(_world.holds("front_event_calling(21)", null)).is_false()
 
 
-func test_front_event_calling_is_false_for_an_event_saying_first_or_on_another_level() -> void:
-	_event(Vector2i(5, 5), 4, [WgEventSay.new(), _calls(21)])
+func test_front_event_calling_is_false_for_an_event_saying_first_on_another_level_or_too_high(
+) -> void:
+	var saying := _event(Vector2i(5, 5), 4, [WgEventSay.new(), _calls(21)])
 	assert_bool(_world.holds("front_event_calling(21)", null)).is_false()
 	var above := _event(Vector2i(5, 5), 5, [_calls(25)])
 	above.level = 1
 	assert_bool(_world.holds("front_event_calling(25)", null)).is_false()
+	# Raised out of the player's reach, then near it (`WgWalker.height`).
+	_world.events.erase(saying)
+	above.level = 0
+	above.height = 5
+	assert_bool(_world.holds("front_event_calling(25)", null)).is_false()
+	above.height = 2
+	assert_bool(_world.holds("front_event_calling(25)", null)).is_true()
+	above.height = 5
 	var erased := _event(Vector2i(5, 5), 6, [_calls(30)])
 	_world.events.erase(erased)
 	assert_bool(_world.holds("front_event_calling(30)", null)).is_false()

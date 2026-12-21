@@ -208,6 +208,10 @@ static var _script_battleback := RegEx.create_from_string(
 ## An event name's offsets (`OFFSET_UNITS`).
 static var _offset_x := RegEx.create_from_string("\\[offset_x=([0-9\\-]+)\\]")
 static var _offset_y := RegEx.create_from_string("\\[offset_y=([0-9\\-]+)\\]")
+## An event name's height, the reference's `[z=N]`: under 1, drawn below
+## the walkers (`WgWalker.below`); from 2 up, its own height
+## (`WgWalker.height`, MVE-140); 1, the ground's, as without it.
+static var _height := RegEx.create_from_string("\\[z=([0-9\\-]+)\\]")
 
 ## Gives the texture of a character sheet, by its Godot path. Default: load().
 var texture_of := Callable()
@@ -521,6 +525,11 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	)
 	node.add_child(sprite)
 	node.casts_shadow = not (name.begins_with(NO_SHADOW) or name.begins_with(SUP))
+	var raised := _height.search(name)
+	if raised != null:
+		var z := raised.get_string(1).to_int()
+		node.below = z < 1
+		node.height = z if z >= 2 else 0
 	return node
 
 

@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 
 # Studio's tags that move a walker on, on the tiny Studio project of the map
-# tests: the Rocket hideout's arrows and the stop, the side slopes.
+# tests: the Rocket hideout's arrows and the stop, the side slopes; and its
+# height tags.
 
 const World := preload("res://tests/studio/support/studio_maps_world.gd")
 
@@ -66,3 +67,11 @@ func test_the_side_slope_tags_rise_left_and_right() -> void:
 		func(tag: int) -> Vector2i: return _tag(tag).get_custom_data("side_slope")
 	)
 	assert_array(ways).is_equal([Vector2i.LEFT, Vector2i.RIGHT, Vector2i.ZERO, Vector2i.ZERO])
+
+
+func test_the_height_tags_give_a_walker_their_height_0_and_1_its_level_s() -> void:
+	_world.import_map()
+	var heights: Array = [424, 425, 426, 430, 402, 385].map(
+		func(tag: int) -> int: return _tag(tag).get_custom_data("height")
+	)
+	assert_array(heights).is_equal([1, 1, 2, 6, 0, 0])

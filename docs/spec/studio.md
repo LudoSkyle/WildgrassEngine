@@ -2087,24 +2087,27 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_th
 
 ### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 
-The event on the cell the player faces, at the player's height, is asked
-as `event_calling` asks one. A list running for no event, a common event
+The event on the cell the player faces that the player meets (MVE-140)
+is asked as `event_calling` asks one. A list running for no event, a common event
 the party menu started, then runs for that one: `ge()` is it, its local
 switches are its own, erasing erases it. A list running for an event keeps
 its own.
 
 - **Given** the player facing an event that calls common event 21 after a
   comment and switches and variables set, **when** asked for 21, **then**
-  yes; for 12, facing elsewhere, an event saying something first, one on another level
-  or one erased, no.
+  yes; for 12, facing elsewhere, an event saying something first, one on another level,
+  one raised to 5 or one erased, no; raised to 2, yes.
 - **Given** a list run for no event, **when** it asks while the player
   faces event 4, **then** its local switch A is event 4's and `ge()` is
   it; a list run for event 7 still has event 7.
 
 Tests: `tests/studio/event_words_test.gd::test_front_event_calling_finds_the_faced_event_past_comments_and_switches_set`,
-`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_or_on_another_level`,
+`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_on_another_level_or_too_high`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_no_event_then_runs_for_the_faced_one`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_an_event_keeps_it_when_another_is_faced`
+
+Why: the reference's `front_tile_event` asks one of the player's very
+height; the engine asks the one the player meets, as its keys start it.
 
 ### STU-109 An event's local variables are story values, 0 until set, saved with the game
 

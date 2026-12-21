@@ -446,6 +446,16 @@ The reference's side slopes get the engine's `side_slope` data (MVE-139):
 
 Tests: `tests/studio/slide_tags_test.gd::test_the_side_slope_tags_rise_left_and_right`
 
+### SMP-044 The height tags give a walker coming onto them their height; 0 and 1 its level's
+
+The reference's height tags (424 to 430, heights 0 to 6) get the engine's
+`height` data (MVE-141): their height, 1 for heights 0 and 1.
+
+- **Given** the tags, **when** imported, **then** heights 0 and 1 give 1,
+  2 gives 2, 6 gives 6, a bridge and plain ground nothing.
+
+Tests: `tests/studio/slide_tags_test.gd::test_the_height_tags_give_a_walker_their_height_0_and_1_its_level_s`
+
 ### SMP-038 The swamp tags are depths; Studio's swamps slow, sink and hold the player as the reference's
 
 The border (421) is `swamp` 1, the deep swamp (422) `swamp` 2. The

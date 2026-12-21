@@ -38,6 +38,7 @@ func _guard() -> WgWalker:
 func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
 	_player.place_at(Vector2i(3, 4), 1, Vector2i.LEFT)
+	_player.height = 6
 	_guard().place_at(Vector2i(6, 2), 0, Vector2i.UP)
 	_world.save.write(1)
 	var summary := _world.save.summary(1)
@@ -47,6 +48,7 @@ func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> 
 	assert_str(_world.maps.current_id).is_equal("town")
 	assert_that(_player.cell).is_equal(Vector2i(3, 4))
 	assert_int(_player.level).is_equal(1)
+	assert_int(_player.height).is_equal(6)
 	assert_that(_player.facing).is_equal(Vector2i.LEFT)
 	assert_that(_guard().cell).is_equal(Vector2i(6, 2))
 	assert_that(_guard().facing).is_equal(Vector2i.UP)
@@ -59,9 +61,13 @@ func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> 
 			"map": "town",
 			"cell": [3.0, 4.0],
 			"level": 1.0,
+			"height": 6.0,
 			"facing": [-1.0, 0.0],
 			"walkers":
-			{"Entities/Guard": {"cell": [6.0, 2.0], "level": 0.0, "facing": [0.0, -1.0]}},
+			{
+				"Entities/Guard":
+				{"cell": [6.0, 2.0], "level": 0.0, "height": 0.0, "facing": [0.0, -1.0]}
+			},
 			"look": {"offset": [0.0, 0.0], "shadow": [0.0, 0.0], "shadow_shown": true}
 		}
 	)
@@ -94,6 +100,19 @@ func test_cells_are_the_map_s_own_and_a_walker_gone_from_it_is_skipped() -> void
 	await _world.walkers.restore_map(state)
 	assert_that(_player.cell).is_equal(Vector2i(3, 4))
 	assert_array(_world.logged).is_empty()
+
+
+func test_a_game_saved_before_heights_leaves_each_walker_its_own_the_scene_s_on_a_map_built_again(
+) -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	_player.place_at(Vector2i(3, 4))
+	var state := _world.walkers.map_state()
+	state.erase("height")
+	(state["walkers"]["Entities/Guard"] as Dictionary).erase("height")
+	_player.height = 6
+	_guard().height = 5
+	await _world.walkers.restore_map(state)
+	assert_array([_player.height, _guard().height]).is_equal([6, 0])
 
 
 func test_a_lost_map_refuses_the_load_unless_the_game_names_another() -> void:

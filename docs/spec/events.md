@@ -147,8 +147,36 @@ Tests: `tests/events/events_test.gd::test_the_action_key_reaches_an_event_past_a
 
 Tests: `tests/events/events_test.gd::test_an_event_on_another_level_starts_neither_by_the_action_key_nor_by_touch`
 
-Why: the reference also starts an event of a close height; the engine
-starts only one of the player's level, where it blocks.
+Why: the reference counts heights, not levels; the engine starts one of
+the player's level, where it blocks, heights aside (EVT-148).
+
+### EVT-148 An event raised starts only for a player within 1 of its height
+
+The player starts an event, by the action key, bumping into it, stepping
+on it or the event touching it, only if they meet (MVE-140).
+
+- **Given** events raised to 5 faced, bumped into, stepped on and an
+  event touch one under the player, **when** each is tried, **then** none
+  starts; raised to 2, each starts.
+
+Tests: `tests/events/event_heights_test.gd::test_an_event_raised_out_of_the_player_s_reach_starts_by_nothing_one_near_it_does`
+
+### EVT-149 A Studio event named `[z=N]` stands at height N from 2 up, below the walkers under 1
+
+The reference's `[z=N]` in an event's name sets its height: from 2 up the
+event's `height` (MVE-140), its level kept; under 1 it is drawn `below`;
+1, the ground's, changes nothing.
+
+- **Given** events named `§[z=5] Blocker`, `[z=2]Ledge`, `[z=1] Lucie`,
+  `[z=0]Door`, `[z=-1] Mat` and `Runner`, **when** imported, **then** the
+  first two stand at heights 5 and 2, the next and the last at none, the
+  door and the mat drawn below; all on level 0.
+
+Why: The reference's hideout puts blockers and platforms named `[z=5]` on
+a deck reached by height-6 ramps; at level 0 without their height, they
+blocked the player walking under the deck.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1`
 
 ### EVT-010 A moving event is on the cell its step goes to, from the step's first frame
 

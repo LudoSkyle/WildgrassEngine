@@ -29,6 +29,7 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Tiles := preload("res://addons/wildgrass/tiles/tiles.gd")
+const _WalkerHeight := preload("res://addons/wildgrass/walking/walker_height.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
@@ -91,6 +92,8 @@ var _held: Dictionary[WgWalker, Array] = {}
 ## (x, y, level) -> the walkers holding that cell: `at()` asked for each cell
 ## looked at. Untyped: a freed walker stays until its cell is settled again.
 var _by_cell: Dictionary = {}
+## Every level a walker held a cell on: where `at()` looks for raised ones.
+var _levels: Dictionary[int, bool] = {}
 var _missing_actions: Array[String] = []
 ## Walker -> [what it interacts with (weakly), the interaction's number].
 var _busy: Dictionary[WgWalker, Array] = {}
@@ -189,11 +192,20 @@ func seed(value: int) -> void:
 
 
 ## The walker standing or stepping into `cell` on `level`, or null. Walkers
-## going `through` are never found.
-func at(cell: Vector2i, level := 0) -> WgWalker:
-	for walker: Variant in _by_cell.get(Vector3i(cell.x, cell.y, level), []):
-		if is_instance_valid(walker) and not (walker as WgWalker).through:
-			return walker
+## going `through` are never found. With `asker`, the one `asker` meets
+## there on `level` (`WgWalker.height`), raised ones of any level too.
+func at(cell: Vector2i, level := 0, asker: WgWalker = null) -> WgWalker:
+	for other_level: int in _levels if asker != null else [level]:
+		for walker: Variant in _by_cell.get(Vector3i(cell.x, cell.y, other_level), []):
+			if (
+				is_instance_valid(walker)
+				and not (walker as WgWalker).through
+				and (
+					asker == null
+					or _WalkerHeight.meets(tiles, asker, cell, level, walker, other_level)
+				)
+			):
+				return walker
 	return null
 
 
@@ -212,6 +224,7 @@ func hold(walker: WgWalker, cell: Vector2i, level: int) -> void:
 	held.append([cell, level])
 	var here: Array = _by_cell.get_or_add(Vector3i(cell.x, cell.y, level), [])
 	here.append(walker)
+	_levels[level] = true
 
 
 ## `walker` holds only `cell` on `level`.
@@ -768,5 +781,5 @@ func _keep_walkers_apart(
 		return false
 	if _searching or (walker is WgWalker and (walker as WgWalker).through):
 		return allowed
-	var other := at(cell + direction, tiles.level_after(cell, direction, level))
+	var other := at(cell + direction, tiles.level_after(cell, direction, level), walker as WgWalker)
 	return other == null or other == walker or (other.is_moving and other.cell == cell + direction)

@@ -70,6 +70,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | `walk_animation` | on | moves its legs as it walks; off: it glides |
 | `on_top` | off | drawn over the map and the walkers (`z_index` 100) |
 | `below` | off | drawn under the walkers of its level, over its ground: something lying on the floor |
+| `height` | 0 | from 2, raised above its level: meets only walkers within 1 of it, drawn over its level's ([Set up tiles](Set-up-tiles)) |
 
 ## The animations
 
