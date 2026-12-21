@@ -124,7 +124,7 @@ A map can play before the title, as an animated introduction: its events show pi
 }
 ```
 
-The black covers, every part of the game is reset (no slot is played), the traveller arrives on the map's cell (0, 0) facing down, and the black lifts. Give the map an event that starts on its own (*Autorun*) and ends with **Return to the title** (`WgEventReturnToTitle`, or `Wildgrass.title.back()` in a script): the map is dropped and the title shows. A second event running in parallel can do the same when a key is pressed, to let the player skip it. It plays at each `start()`, and again when `restart_seconds` starts the title over. A map that does not exist, or no traveller, is logged on the `title` channel (`the introduction map 'intro' cannot be played`) and the title follows.
+The black covers, every part of the game is reset (no slot is played), the traveller arrives on the map's cell (0, 0) facing down, and the black lifts. Give the map an event that starts on its own (*Autorun*) and ends with **Return to the title** (`WgEventReturnToTitle`, or `Wildgrass.title.back()` in a script): the map is dropped and the title shows. A second event running in parallel can do the same when a key is pressed, to let the player skip it. It plays at each `start()`, and again when `restart_seconds` starts the title over. A map that does not exist, or no traveller, is logged on the `title` channel (`the introduction map 'intro' cannot be played`) and the title follows. A game begun by a script meanwhile (`new_game()`) ends the start there: the splash or the introduction is left, and the title does not show.
 
 ## The credits config
 

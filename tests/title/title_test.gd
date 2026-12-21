@@ -615,3 +615,76 @@ class Music:
 
 	func stop_music() -> void:
 		stopped.append(true)
+
+
+func test_a_game_begun_while_the_title_starts_ends_that_start_the_title_never_shown() -> void:
+	_settings(
+		{
+			"start_map": "home",
+			"start_point": "Bed",
+			"splashes": [_image("studio.png"), _image("engine.png")],
+			"intro_map": "home",
+		}
+	)
+	var started := [false]
+	var starting := func() -> void:
+		await _world.title.start()
+		started[0] = true
+	starting.call()
+	assert_array(_open_names()).is_equal([&"splash"])
+	# A script begins a game over the first splash: it closes; no other
+	# splash, no introduction, no title.
+	assert_bool(await _world.title.new_game(1)).is_true()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_bool(started[0]).is_true()
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+
+
+func test_a_game_begun_during_the_introduction_leaves_it_the_title_never_shown() -> void:
+	_settings({"start_map": "home", "start_point": "Bed", "intro_map": "home"})
+	var started := [false]
+	var starting := func() -> void:
+		await _world.title.start()
+		started[0] = true
+	starting.call()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i.ZERO, 0]
+	)
+	assert_bool(started[0]).is_false()
+	assert_bool(await _world.title.new_game(1)).is_true()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_bool(started[0]).is_true()
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+	# Back to the title later: shown once, the start not run again.
+	_world.title.back()
+	assert_array(_open_names()).is_equal([&"title"])
+	assert_array(_events.slice(2)).is_equal(["back to title", "title shown"])
+
+
+func test_a_game_begun_while_the_language_is_asked_plays_no_introduction() -> void:
+	_settings(
+		{"start_map": "home", "start_point": "Bed", "intro_map": "home", "choose_language": true}
+	)
+	_languages()
+	_world.title.start()
+	assert_object(_world.screens.top() as WgLanguageChoiceScreen).is_not_null()
+	assert_bool(await _world.title.new_game(1)).is_true()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])

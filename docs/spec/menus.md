@@ -669,6 +669,26 @@ Tests: `tests/title/title_screen_test.gd::test_once_its_music_has_played_restart
 `tests/title/title_test.gd::test_restart_closes_the_title_stops_its_music_and_starts_again_from_the_splashes`,
 `tests/title/title_test.gd::test_the_config_has_its_defaults_and_refuses_negative_times`
 
+### MNU-102 A game begun while the title starts ends that start, the title never shown
+
+A script may begin a game (`new_game()`, `continue_game()`) while
+`start()` runs: the splash or the language choice open closes, no other
+splash follows, the introduction map is left or never played, and the
+title does not show. `back()` later shows it, once.
+
+- **Given** two splashes and an introduction map, **when** a new game
+  begins over the first splash, **then** the game is on its start map, no
+  screen is open, and the title was not shown.
+- **Given** an introduction map playing, **when** a new game begins,
+  **then** the game is on its start map and no title shows; **when** it
+  goes back to the title, **then** the title shows once.
+- **Given** the language asked, **when** a new game begins, **then** no
+  introduction plays.
+
+Tests: `tests/title/title_test.gd::test_a_game_begun_while_the_title_starts_ends_that_start_the_title_never_shown`,
+`tests/title/title_test.gd::test_a_game_begun_during_the_introduction_leaves_it_the_title_never_shown`,
+`tests/title/title_test.gd::test_a_game_begun_while_the_language_is_asked_plays_no_introduction`
+
 ## The title screen
 
 ### MNU-036 Black lifts, the arrival plays, then the prompt; a key cuts the arrival short, opening nothing
