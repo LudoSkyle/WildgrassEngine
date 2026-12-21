@@ -34,6 +34,7 @@ var _daytime: WeakRef
 var _story: WeakRef
 var _maps: WeakRef
 var _events: WeakRef
+var _save: WeakRef
 ## Set while the clock writes its variables: the story's changes are its own.
 var _writing := false
 ## The game's clock's minute of the day last written; -1: none.
@@ -57,9 +58,29 @@ func _init(
 	if maps != null:
 		maps.map_changed.connect(_on_map_changed)
 	if save != null:
-		save.loaded.connect(_on_game_started.unbind(1))
-		save.new_game_started.connect(_on_game_started.unbind(1))
+		_save = weakref(save)
+		save.loaded.connect(_on_game_begun)
+		save.new_game_started.connect(_on_game_begun)
 	_on_game_started()
+
+
+## Lets go of the daytime, story, maps and save it listens to; the moon's
+## day the engine's reckoning again.
+func release() -> void:
+	var daytime: WgDaytimeService = _daytime.get_ref()
+	if daytime != null:
+		daytime.clock_minute_changed.disconnect(_on_minute)
+		daytime.moon_day_source = Callable()
+	var story: WgStoryService = _story.get_ref()
+	if story != null:
+		story.changed.disconnect(_on_story_changed)
+	var maps: WgMapsService = _maps.get_ref()
+	if maps != null and maps.map_changed.is_connected(_on_map_changed):
+		maps.map_changed.disconnect(_on_map_changed)
+	if _save != null and _save.get_ref() != null:
+		var save: WgSaveService = _save.get_ref()
+		save.loaded.disconnect(_on_game_begun)
+		save.new_game_started.disconnect(_on_game_begun)
 
 
 ## Studio's `current_time` of `story`: minutes of the player's clock in its
@@ -123,6 +144,10 @@ func _on_game_started() -> void:
 			story.set_value(value_name, 1)
 	_writing = false
 	_set_clock()
+
+
+func _on_game_begun(_slot: int) -> void:
+	_on_game_started()
 
 
 func _on_story_changed(value_name: StringName) -> void:

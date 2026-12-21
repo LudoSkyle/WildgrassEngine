@@ -431,6 +431,18 @@ Decided at each step.
 Tests: `tests/walking/player_test.gd::test_the_run_action_runs`,
 `tests/walking/player_test.gd::test_with_auto_run_walking_runs_the_run_action_not_held`
 
+### MVE-136 The player runs only while the `movement` config's `run_condition` holds
+
+A story condition, empty by default: always. Held or with `auto_run`, the
+player walks while it does not hold, as the reference's player before its
+running shoes (Studio's switch 53, given by a script).
+
+- **Given** `run_condition` `shoes`, **when** the player walks with the
+  run action held, or with `auto_run`, **then** it walks; `shoes` set,
+  **then** the next step runs.
+
+Tests: `tests/walking/player_test.gd::test_the_run_condition_lets_the_player_run_only_while_it_holds`
+
 ### MVE-030 Nothing is read while a screen is open or a warp runs
 
 - **Given** a menu open, **when** Right is held, **then** the player neither

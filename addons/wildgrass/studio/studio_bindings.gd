@@ -1,0 +1,160 @@
+## Studio's switches and variables the engine's state keeps, as the
+## reference's: bound alike in a Studio project (`studio.gd`) and in a game
+## made of one (`wildgrass_module.gd`), whose imported events read them.
+## Its followers (`studio_followers.gd`); its clock (`studio_clock.gd`);
+## diving and Headbutt at the action key (`studio_dive.gd`); its gender
+## switch 1, read from the trainer and written to it; variable 1, the id of
+## the one played, written at a new game, on a load and as the gender
+## changes; variables 2 and 3, the species seen and caught (any Pokédex),
+## written at each mark, at a new game and on a load; switch 24 (Strength
+## in use) turned off at each warp; what its paths cost through a cell, by
+## its system tag. `release()` gives everything back. The Studio layer's;
+## nothing of the engine depends on it.
+extends RefCounted
+
+const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
+const _StudioDive := preload("res://addons/wildgrass/studio/studio_dive.gd")
+const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
+const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
+
+## The id of the one played (the reference's `Player_ID`).
+const PLAYER_ID := &"variable_1"
+## The species seen and caught, any Pokédex (`Pokedex_Seen`,
+## `Pokedex_Catch`).
+const SEEN := &"variable_2"
+const CAUGHT := &"variable_3"
+## On while Strength is in use (common event 12); off at each warp.
+const STRENGTH := &"switch_24"
+## What Studio's paths cost through a cell of these system tags; others the
+## engine's.
+const PATH_COSTS: Dictionary[String, int] = {
+	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
+}
+const HOOK := &"wildgrass_studio_bindings"
+
+var _followers: _StudioFollowers
+var _clock: _StudioClock
+var _story: WeakRef
+var _trainer: WeakRef
+var _pokedex: WeakRef
+var _save: WeakRef
+var _maps: WeakRef
+var _hooks: WeakRef
+
+
+## Binds `services`' state to Studio's switches and variables; a service
+## missing leaves its part unbound.
+func _init(services: WgServices) -> void:
+	var story := services.story
+	_story = weakref(story)
+	_trainer = weakref(services.trainer)
+	_pokedex = weakref(services.pokedex)
+	_save = weakref(services.save)
+	_maps = weakref(services.maps)
+	_hooks = weakref(services.hooks)
+	if services.followers != null:
+		_followers = _StudioFollowers.new(services)
+	_StudioDive.install(services)
+	services.hooks.add(&"path_cost", HOOK, path_cost)
+	if services.daytime != null:
+		_clock = _StudioClock.new(
+			services.daytime, story, services.maps, services.events, services.save
+		)
+	var trainer := services.trainer
+	if trainer != null:
+		var read := func() -> bool: return trainer.girl
+		var write := func(on: bool) -> void: trainer.girl = on
+		story.hold_flag(_StudioTrainer.GENDER_SWITCH, read, write)
+	story.changed.connect(_on_story_changed)
+	if services.pokedex != null:
+		services.pokedex.seen.connect(_on_marked)
+		services.pokedex.caught.connect(_on_marked)
+	if services.save != null:
+		services.save.new_game_started.connect(_on_game_started)
+		services.save.loaded.connect(_on_game_started)
+	if services.maps != null:
+		services.maps.traveller_arrived.connect(_on_warped)
+	_write_all()
+
+
+## The `path_cost` filter hook: what Studio's paths cost through a cell, by
+## its system tag (its tile data `system_tag`), as the reference weighs
+## them; others the engine's.
+static func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
+	if walker == null or walker.walkers == null:
+		return cost
+	var tag: Variant = walker.walkers.tiles.data(cell, &"system_tag")
+	return PATH_COSTS.get(str(tag), cost) if tag != null else cost
+
+
+## Gives back everything bound: the switches the story's own again, the
+## hooks and signals let go.
+func release() -> void:
+	if _followers != null:
+		_followers.release()
+	_followers = null
+	if _clock != null:
+		_clock.release()
+	_clock = null
+	var hooks: WgHooksService = _hooks.get_ref()
+	if hooks != null:
+		hooks.remove(&"interact", _StudioDive.HOOK)
+		hooks.remove(&"path_cost", HOOK)
+	var story: WgStoryService = _story.get_ref()
+	if story != null:
+		story.release_flag(_StudioTrainer.GENDER_SWITCH)
+		story.changed.disconnect(_on_story_changed)
+	var pokedex: WgPokedexService = _pokedex.get_ref()
+	if pokedex != null:
+		pokedex.seen.disconnect(_on_marked)
+		pokedex.caught.disconnect(_on_marked)
+	var save: WgSaveService = _save.get_ref()
+	if save != null:
+		save.new_game_started.disconnect(_on_game_started)
+		save.loaded.disconnect(_on_game_started)
+	var maps: WgMapsService = _maps.get_ref()
+	if maps != null:
+		maps.traveller_arrived.disconnect(_on_warped)
+
+
+## Variables 1 to 3 written from the trainer and the Pokédex.
+func _write_all() -> void:
+	_write_player_id()
+	_write_counts()
+
+
+func _write_player_id() -> void:
+	var story: WgStoryService = _story.get_ref()
+	var trainer: WgTrainerService = _trainer.get_ref()
+	if story != null and trainer != null:
+		story.set_value(PLAYER_ID, trainer.id)
+
+
+## The species seen and caught, in any Pokédex, as the reference counts
+## them.
+func _write_counts() -> void:
+	var story: WgStoryService = _story.get_ref()
+	var pokedex: WgPokedexService = _pokedex.get_ref()
+	if story != null and pokedex != null:
+		story.set_value(SEEN, pokedex.seen_count(&"national"))
+		story.set_value(CAUGHT, pokedex.caught_count(&"national"))
+
+
+func _on_marked(_id: StringName, _form: int, first: bool) -> void:
+	if first:
+		_write_counts()
+
+
+func _on_game_started(_slot: int) -> void:
+	_write_all()
+
+
+func _on_story_changed(value_name: StringName) -> void:
+	if value_name == _StudioTrainer.GENDER_SWITCH:
+		_write_player_id()
+
+
+func _on_warped(_direction: Vector2i, _point: Node2D) -> void:
+	var story: WgStoryService = _story.get_ref()
+	if story != null:
+		story.clear_flag(STRENGTH)

@@ -154,7 +154,8 @@ Tests: `tests/studio/maps_test.gd::test_linked_maps_are_shown_against_the_map_an
 - **Given** the game's map config with a tile size, **when** written,
   **then** it keeps it and gets each Studio map's number.
 - **Given** the game's movement config, **then** the walk pace is 3.75, the
-  run pace 7.5, its patience kept.
+  run pace 7.5, running only with switch 53 (the running shoes), its
+  patience kept.
 
 Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`

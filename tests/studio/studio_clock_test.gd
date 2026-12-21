@@ -214,6 +214,20 @@ func test_a_new_game_or_a_game_loaded_takes_its_switches_clock() -> void:
 	assert_bool(_world.daytime.paused).is_true()
 
 
+func test_released_it_lets_go_of_the_day_and_night_the_story_and_the_save() -> void:
+	_clock.release()
+	assert_bool(_world.daytime.moon_day_source.is_valid()).is_false()
+	for signal_held: Signal in [
+		_world.daytime.clock_minute_changed,
+		_world.story.changed,
+		_world.maps.map_changed,
+		_world.save.loaded,
+		_world.save.new_game_started,
+	]:
+		for connection: Dictionary in signal_held.get_connections():
+			assert_object((connection["callable"] as Callable).get_object()).is_not_same(_clock)
+
+
 func test_off_the_player_s_clock_the_moon_s_day_is_the_day_of_the_month() -> void:
 	_set_gv(16, 14)
 	assert_int(_world.daytime.moon_day()).is_equal(14)
