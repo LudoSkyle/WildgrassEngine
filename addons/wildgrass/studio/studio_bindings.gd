@@ -2,7 +2,8 @@
 ## reference's: bound alike in a Studio project (`studio.gd`) and in a game
 ## made of one (`wildgrass_module.gd`), whose imported events read them.
 ## Its followers (`studio_followers.gd`); the party screen's Move Reminder
-## choice under switch 47; its clock (`studio_clock.gd`);
+## choice under switch 47; its clock (`studio_clock.gd`), whose calendar
+## dates the Pokémon made (`date` of `WgPokemonService`);
 ## diving and Headbutt at the action key (`studio_dive.gd`); its gender
 ## switch 1, read from the trainer and written to it; variable 1, the id of
 ## the one played, written at a new game, on a load and as the gender
@@ -48,6 +49,7 @@ var _save: WeakRef
 var _maps: WeakRef
 var _hooks: WeakRef
 var _party: WeakRef
+var _pokemon: WeakRef
 
 
 ## Binds `services`' state to Studio's switches and variables; a service
@@ -74,6 +76,8 @@ func _init(services: WgServices) -> void:
 		_clock = _StudioClock.new(
 			services.daytime, story, services.maps, services.events, services.save
 		)
+		_pokemon = weakref(services.pokemon)
+		services.pokemon.date = _clock.date
 	var trainer := services.trainer
 	if trainer != null:
 		var read := func() -> bool: return trainer.girl
@@ -111,6 +115,9 @@ func release() -> void:
 		_followers.release()
 	_followers = null
 	if _clock != null:
+		var maker: WgPokemonService = _pokemon.get_ref() if _pokemon != null else null
+		if maker != null and maker.date == _clock.date:
+			maker.date = Time.get_date_dict_from_system
 		_clock.release()
 	_clock = null
 	var hooks: WgHooksService = _hooks.get_ref()

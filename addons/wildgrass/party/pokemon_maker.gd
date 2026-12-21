@@ -68,14 +68,26 @@ const ITEM_FORMS: Dictionary[StringName, Array] = {
 		&"dark_memory",
 		&"fairy_memory",
 	],
+	&"zacian": [&"", &"rusted_sword"],
+	&"zamazenta": [&"", &"rusted_shield"],
+	&"ogerpon": [&"", &"wellspring_mask", &"hearthflame_mask", &"cornerstone_mask"],
 }
+## Burmy's cloaks: Plant, Sandy, Trash.
+const BURMY_PLANT := 0
+const BURMY_SANDY := 1
+const BURMY_TRASH := 2
 ## Species whose form, when none is given, is drawn from the Pokémon:
 ## `{species: Callable(pokemon) -> form}`. Unown's follows its code,
-## Meowstic's its gender.
+## Meowstic's its gender, Burmy's the place it is made at (`where`),
+## Deerling's and Sawsbuck's the season (`date`).
 var form_rules: Dictionary[StringName, Callable] = {
 	&"unown": func(pokemon: WgPokemon) -> int: return pokemon.code % 28,
 	&"meowstic":
 	func(pokemon: WgPokemon) -> int: return 1 if pokemon.gender == WgPokemon.Gender.FEMALE else 0,
+	# Through the Pokémon's maker: a rule holding this one would keep it.
+	&"burmy": func(pokemon: WgPokemon) -> int: return burmy_form(pokemon.maker._where()),
+	&"deerling": func(pokemon: WgPokemon) -> int: return season_form(pokemon.maker._date()),
+	&"sawsbuck": func(pokemon: WgPokemon) -> int: return season_form(pokemon.maker._date()),
 }
 ## Species whose form follows their moves, worked out again whenever one is
 ## learnt, forgotten or replaced, as it is made too (`follow_moves()` of
@@ -87,8 +99,9 @@ var move_form_rules: Dictionary[StringName, Callable] = {
 ## Species whose form follows their held item, worked out again whenever
 ## it is given or taken, as it is made too (`follow_item()` of
 ## `WgPokemon`), as the reference's: `{species: Callable(pokemon) -> form}`.
-## Giratina is form 1 (Origin) holding Griseous Orb; Genesect, Arceus and
-## Silvally take the form of their drive, plate or memory, its place in
+## Giratina is form 1 (Origin) holding Griseous Orb; Genesect, Arceus,
+## Silvally, Zacian, Zamazenta and Ogerpon take the form of their drive,
+## plate, memory, rusted sword or shield, or mask, its place in
 ## `ITEM_FORMS`; anything else, form 0.
 var item_form_rules: Dictionary[StringName, Callable] = {
 	&"giratina":
@@ -96,6 +109,9 @@ var item_form_rules: Dictionary[StringName, Callable] = {
 	&"genesect": func(pokemon: WgPokemon) -> int: return item_form(&"genesect", pokemon),
 	&"arceus": func(pokemon: WgPokemon) -> int: return item_form(&"arceus", pokemon),
 	&"silvally": func(pokemon: WgPokemon) -> int: return item_form(&"silvally", pokemon),
+	&"zacian": func(pokemon: WgPokemon) -> int: return item_form(&"zacian", pokemon),
+	&"zamazenta": func(pokemon: WgPokemon) -> int: return item_form(&"zamazenta", pokemon),
+	&"ogerpon": func(pokemon: WgPokemon) -> int: return item_form(&"ogerpon", pokemon),
 }
 
 ## The forms a fusion gives, as the reference's (`fuse()` of
@@ -122,6 +138,13 @@ var fusion_moves: Dictionary[StringName, Dictionary] = {
 var random := RandomNumberGenerator.new()
 ## Gives the time a Pokémon is caught at, in seconds since 1970.
 var now := func() -> int: return int(Time.get_unix_time_from_system())
+## Where a Pokémon is made, for Burmy's cloak: `{place, outside}`, the
+## battle place under the player (`place_at()` of `WgEncountersService`)
+## and whether the map is outside; empty when unknown. The game sets it.
+var where := Callable()
+## Today's `{month, day}`, for Deerling's season: the player's calendar's;
+## a game on its own calendar (Studio's game clock) sets it.
+var date := func() -> Dictionary: return Time.get_date_dict_from_system()
 ## The highest level a Pokémon may reach now: the `pokemon` config's
 ## `max_level` at a new game; a game may change it. Kept by the save.
 var level_limit := 100
@@ -135,6 +158,53 @@ var _bag: _Bag
 var _trainer: _Trainer
 var _zones: _Zones
 var _warned: Dictionary[String, bool] = {}
+
+
+## Burmy's cloak where it is made, as the reference's: Trash on bare
+## ground inside, Plant in grass, Sandy anywhere else (a cave, sand, water,
+## bare ground outside). `at`: `{place, outside}` (`where`); empty, Sandy.
+static func burmy_form(at: Dictionary) -> int:
+	var place := StringName(str(at.get("place", "")))
+	if place == &"grass":
+		return BURMY_PLANT
+	if place.is_empty() and at.has("outside") and not bool(at["outside"]):
+		return BURMY_TRASH
+	return BURMY_SANDY
+
+
+## Deerling's and Sawsbuck's season on `today` (`{month, day}`), as the
+## reference's: Spring (0) from March 21, Summer (1) from June 21, Autumn
+## (2) from September 21, Winter (3) from December 21. A month past 12 (a
+## game calendar's 13th), Spring.
+static func season_form(today: Dictionary) -> int:
+	var month := int(today.get("month", 1))
+	var late := int(today.get("day", 1)) >= 21
+	match month:
+		1, 2:
+			return 3
+		3:
+			return 0 if late else 3
+		6:
+			return 1 if late else 0
+		7, 8:
+			return 1
+		9:
+			return 2 if late else 1
+		10, 11:
+			return 2
+		12:
+			return 3 if late else 2
+	return 0
+
+
+func _where() -> Dictionary:
+	var found: Variant = where.call() if where.is_valid() else {}
+	return found if found is Dictionary else {}
+
+
+func _date() -> Dictionary:
+	var found: Variant = date.call() if date.is_valid() else {}
+	return found if found is Dictionary else {}
 
 
 ## The form `pokemon`'s held item gives its species (`species` of

@@ -3,9 +3,9 @@ extends GdUnitTestSuite
 # Studio's switches and variables the engine's state keeps, bound alike in
 # a Studio project and in a game made of one: the player's id (variable 1),
 # the species seen and caught (2 and 3), Strength off at a warp (switch
-# 24), the gender switch, the clock, diving, the paths' costs and the
-# party screen's Move Reminder under switch 47; all given back by
-# `release()`.
+# 24), the gender switch, the clock (dating the Pokémon made), diving, the
+# paths' costs and the party screen's Move Reminder under switch 47; all
+# given back by `release()`.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _StudioBindings := preload("res://addons/wildgrass/studio/studio_bindings.gd")
@@ -83,6 +83,10 @@ func test_the_clock_the_dive_and_the_paths_costs_are_bound() -> void:
 	assert_int(_world.daytime.clock_minute).is_equal(7 * 60 + 30)
 	assert_bool(_world.hooks.has(&"interact", _StudioDive.HOOK)).is_true()
 	assert_bool(_world.hooks.has(&"path_cost", _StudioBindings.HOOK)).is_true()
+	# The game's calendar dates the Pokémon made (Deerling's season).
+	_world.story.set_value(&"variable_15", 7)
+	_world.story.set_value(&"variable_16", 2)
+	assert_dict(_world.pokemon.date.call()).is_equal({"month": 7, "day": 2})
 
 
 func test_under_switch_47_the_party_screen_offers_the_move_reminder_before_follow_and_give(
@@ -134,6 +138,9 @@ func test_released_everything_is_given_back() -> void:
 	assert_bool(_world.hooks.has(&"interact", _StudioDive.HOOK)).is_false()
 	assert_bool(_world.hooks.has(&"path_cost", _StudioBindings.HOOK)).is_false()
 	assert_bool(_world.daytime.moon_day_source.is_valid()).is_false()
+	var today := Time.get_date_dict_from_system()
+	var dated: Dictionary = _world.pokemon.date.call()
+	assert_array([dated["month"], dated["day"]]).is_equal([today["month"], today["day"]])
 	_world.story.set_flag(&"switch_47")
 	var reminded := _world.pokemon.make(&"mon0", 5)
 	reminded.learnt_moves.append(&"growl")
@@ -155,6 +162,15 @@ func test_released_everything_is_given_back() -> void:
 	]:
 		assert_array(_studio_connections(signal_held)).is_empty()
 	assert_object(clock).is_not_null()
+
+
+func test_released_a_date_the_game_gave_since_is_kept() -> void:
+	var kept := _bindings
+	_bindings = null
+	var own := func() -> Dictionary: return {"month": 4, "day": 1}
+	_world.pokemon.date = own
+	kept.release()
+	assert_dict(_world.pokemon.date.call()).is_equal({"month": 4, "day": 1})
 
 
 ## The connections of `signal_held` to the Studio layer's objects.
