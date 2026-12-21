@@ -65,6 +65,17 @@ Tests: `tests/wild/step_test.gd::test_the_countdown_is_drawn_as_the_reference_s_
 Tests: `tests/wild/step_test.gd::test_its_chance_lost_off_the_grass_and_drawn_again`,
 `tests/wild/step_test.gd::test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one`
 
+### ENC-065 Two of the party swapped draw every countdown again, the new lead's ability counting at once
+
+As the reference's party screen. Another change of the party (one added
+or taken away, one hurt) draws none.
+
+- **Given** a lead with no ability on steps and a second with Stench,
+  **when** a Pokémon joins the party, **then** the countdown stays;
+  **when** the two are swapped, **then** it is drawn again, twice as long.
+
+Tests: `tests/wild/step_test.gd::test_two_of_the_party_swapped_draw_the_countdowns_again_the_new_lead_counting`
+
 ### ENC-006 A terrain's tables share the first one's steps, else the map's; none brings no one
 
 - **Given** a map of 0 steps whose first grass table has none and its
@@ -363,6 +374,23 @@ Tests: `tests/wild/lead_test.gd::test_what_was_drawn_reaches_the_wild_battle_s_p
 
 ## The Repel
 
+### ENC-066 An entry's `setup` is the Pokémon's, the lead's effects still winning
+
+Its maker's options (`MAKER_OPTIONS`: nickname, ball, gender, nature,
+held item, ability, friendship, moves, original trainer, IVs, EVs) go
+to the Pokémon its battle makes, over what was drawn; the lead's
+Synchronize and Compound Eyes still change its nature and item after, as
+the reference alters a wild one made.
+
+- **Given** an entry whose setup gives a female Rattata named "Rat",
+  bold, holding a Berry, of friendship 70, **when** it is drawn and its
+  battle starts, **then** the Pokémon is all of that.
+- **Given** the same under a lead with Synchronize, **when** it is drawn
+  many times, **then** about half take the lead's nature.
+
+Tests: `tests/wild/lead_test.gd::test_an_entry_s_setup_reaches_the_wild_battle_s_pokemon`,
+`tests/wild/lead_test.gd::test_the_lead_s_effects_win_over_an_entry_s_setup`
+
 ### ENC-033 A Repel used from the bag sets its steps and says so; one still on refuses another
 
 Used: "{player} used the {item}." (`wg.bag.used`). Still on: "Since a
@@ -447,6 +475,35 @@ Always with three or more of them.
 Tests: `tests/wild/tools_test.gd::test_a_bite_by_the_rod_the_lead_and_the_cells_around`
 
 ## Roaming Pokémon
+
+### ENC-067 Each Pokémon met with a rod gives those met after it two more tries at a shiny code
+
+The reference's fishing chain (`fishing_chain`): met with an Old, Good or
+Super Rod, each Pokémon of a horde counting, the next ones are made with
+two more tries at a shiny code for each before them (`shiny_tries`), 20
+at most, on top of the Shiny Charm's.
+
+- **Given** three Magikarp met in a row with a rod, **when** each is
+  made, **then** with 0, 2 and 4 more tries; after a horde of three, 2
+  each, and the chain counts four.
+- **Given** a chain of 25, **when** one more is met, **then** 40 more
+  tries.
+
+Tests: `tests/wild/fishing_chain_test.gd::test_each_one_met_with_a_rod_gives_those_after_it_two_more_tries`,
+`tests/wild/fishing_chain_test.gd::test_a_horde_counts_each_one_and_each_is_made_with_the_tries`,
+`tests/wild/fishing_chain_test.gd::test_the_chain_gives_twenty_at_most`,
+`tests/wild/fishing_chain_test.gd::test_the_battle_makes_each_with_the_chain_s_tries`
+
+### ENC-068 A shiny one met, a bite missed, one met otherwise and another map end the chain
+
+It is not saved, as the reference's. One met otherwise is any not met
+with a rod: on a step, by another tool, by a script's own battle.
+
+- **Given** a chain, **when** a shiny one is made for its battle, a rod
+  misses, a Pokémon comes out of the grass, or the map changes, **then**
+  the chain is 0.
+
+Tests: `tests/wild/fishing_chain_test.gd::test_a_shiny_one_met_a_bite_missed_one_met_otherwise_and_a_new_map_end_it`
 
 ### ENC-052 A roaming Pokémon is placed at once on one of its maps, the map on screen as any other
 
@@ -571,6 +628,36 @@ Tests: `tests/studio/encounters_test.gd::test_studio_s_groups_become_tables_foun
 
 Tests: `tests/studio/encounters_test.gd::test_a_map_names_a_studio_group_and_never_shiny_holds`
 
+### ENC-069 A Studio group's extra settings are its Pokémon's
+
+Its `expandPokemonSetup`, read as a trainer's Pokémon's (TRN-071), is the
+entry's `setup`: nickname, ball, gender, nature, held item, ability,
+friendship, moves, original trainer, IVs, EVs. Contest conditions and
+rareness are left out.
+
+- **Given** a group's Carnivine named "Carny", friendship 70, its first
+  move Bite and the others unset, **when** the group is read, **then**
+  its entry's setup gives those.
+
+Tests: `tests/studio/encounters_test.gd::test_studio_s_groups_become_tables_found_by_id`,
+`tests/studio/encounters_test.gd::test_a_group_s_extra_settings_reach_the_pokemon_met`
+
+### ENC-070 A Studio group's shiny rate is one more draw after the code's
+
+A rate above 0 is its `shiny_chance`: the code drawn as any Pokémon's
+(the Shiny Charm's tries, the fishing chain's), then one draw at the
+rate. A rate of 0 stays never (ENC-042).
+
+- **Given** a Pokémon of rate 0.01 and the Shiny Charm, **when** it is
+  made 5000 times, **then** about 1.07 % are shiny, not 3 %.
+
+Tests: `tests/studio/encounters_test.gd::test_studio_s_groups_become_tables_found_by_id`,
+`tests/party/shiny_chance_test.gd::test_a_shiny_chance_is_one_more_draw_after_the_code_s`
+
+Why: the rate was the code's, drawn with the Shiny Charm's three tries
+(about 3 % for 0.01), where the reference draws the code, then the rate
+once. Changed 2026-12-21.
+
 ### ENC-043 A group's system tag is its terrain; Headbutt is a terrain and its tool
 
 - **Given** a `HeadButt` group and a `Cave` group of Rock Smash, **when**
@@ -648,6 +735,27 @@ The faced cell's system tag reads as the reference's number.
 Tests: `tests/studio/wild_battle_test.gd::test_the_reference_s_script_words_fish_and_smash`,
 `tests/studio/wild_battle_test.gd::test_rock_smash_on_regular_ground_and_rods_only_in_water_faced`,
 `tests/studio/wild_battle_test.gd::test_the_system_tag_faced_by_the_reference_s_number`
+
+### ENC-071 Studio's other `$wild_battle` words are the reference's
+
+`start_battle(id, level = 70, *others)` plays a wild battle once the
+script ends, never lost (as `call_battle_wild`); `init_battle` keeps the
+same Pokémon for the next event's wild battle; `available?` is true when
+the party has one able to fight, and a tool brought one out or the
+player's cell has a step table where a roaming Pokémon is, or whose
+Pokémon a Repel does not all keep away; `is_roaming?` is `roaming?`; `encounter_amount(group)` its count,
+raised by the trainers beside the player; `compute_fishing_chain` the
+chain, 20 at most; `reset_encounters_history` ends it; `load_groups`
+draws the countdowns again.
+
+- **Given** a script's `init_battle(:magikarp, 12)`, **when** the event's
+  wild battle runs, **then** a Magikarp of level 12.
+- **Given** the player on grass under a Repel, all the grass's Pokémon
+  below the lead's level, **when** a script asks `available?`, **then**
+  no; with no Repel, yes.
+
+Tests: `tests/studio/wild_battle_test.gd::test_start_battle_and_init_battle_as_the_reference_s`,
+`tests/studio/wild_battle_test.gd::test_available_the_amount_and_the_fishing_chain_as_the_reference_s`
 
 ### ENC-051 Studio's wild and Repel words are the project's lines
 

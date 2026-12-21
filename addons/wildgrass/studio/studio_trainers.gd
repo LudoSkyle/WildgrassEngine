@@ -30,36 +30,9 @@ const CLASS := &"studio_class"
 ## Studio's `vsType` of a trainer fighting two at a time, three at a time.
 const DOUBLE := 2
 const TRIPLE := 3
-## Studio's move left as it is, and its move taken away.
-const UNSET := "__undef__"
-const REMOVED := "__remove__"
 ## Studio's musics, as the trainer's fields.
 const MUSICS: Dictionary[String, StringName] = {
 	"bgm": &"music", "victory": &"won_music", "defeat": &"lost_music", "encounter": &"eye_music"
-}
-## Studio's extra settings of a Pokémon, as the maker's options.
-const EXTRAS: Dictionary[String, String] = {
-	"givenName": "nickname",
-	"caughtWith": "ball",
-	"gender": "gender",
-	"nature": "nature",
-	"itemHeld": "held_item",
-	"ability": "ability",
-	"loyalty": "friendship",
-	"moves": "moves",
-	"originalTrainerName": "trainer_name",
-	"originalTrainerId": "trainer_id",
-	"ivs": "ivs",
-	"evs": "evs",
-}
-## Studio's stats in its `ivs` and `evs`, as the engine's.
-const STATS: Dictionary[String, StringName] = {
-	"hp": &"hp",
-	"atk": &"attack",
-	"dfe": &"defense",
-	"spd": &"speed",
-	"ats": &"special_attack",
-	"dfs": &"special_defense",
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
@@ -143,10 +116,9 @@ func ids() -> Array[StringName]:
 
 ## A row of Studio's party as the trainer's: its species, form and level
 ## (fixed, or a range drawn), its shininess (automatic: the maker's draw;
-## a rate of 0: never; else one chance in 1 ÷ the rate) and its extra
-## settings (`expandPokemonSetup`) as the maker's options. Contest
-## conditions and rareness, which a trainer's Pokémon does not use, are
-## left out.
+## a rate of 0: never; else the maker's draw, then one more at the rate,
+## as a wild one's) and its extra settings (`setup_of()` of
+## `studio_encounters.gd`) as the maker's options.
 func pokemon_of(encounter: Dictionary) -> Dictionary:
 	var drawn := _StudioEncounters.drawn_pokemon(encounter)
 	var row := {"species": drawn["species"], "form": drawn["form"]}
@@ -155,49 +127,12 @@ func pokemon_of(encounter: Dictionary) -> Dictionary:
 	else:
 		row["min_level"] = drawn["min_level"]
 		row["max_level"] = drawn["max_level"]
-	match int(drawn["shiny_rate"]):
-		0:
-			pass
-		-1:
-			row["shiny"] = false
-		var rate:
-			row["shiny_rate"] = rate
-	var extras: Variant = encounter.get("expandPokemonSetup", [])
-	for extra: Variant in extras if extras is Array else []:
-		var kind := str((extra as Dictionary).get("type", "")) if extra is Dictionary else ""
-		if not EXTRAS.has(kind):
-			continue
-		var value: Variant = extra["value"]
-		match kind:
-			"ivs", "evs":
-				var stats := {}
-				for stat: String in STATS:
-					if value is Dictionary and (value as Dictionary).has(stat):
-						stats[STATS[stat]] = int(value[stat])
-				value = stats
-			"moves":
-				value = _moves(value if value is Array else [])
-				if value == null:
-					continue
-			"gender", "loyalty", "originalTrainerId":
-				value = int(value)
-			"givenName", "originalTrainerName":
-				value = str(value)
-			_:
-				value = StringName(str(value))
-		row[EXTRAS[kind]] = value
+	if drawn["shiny_rate"] == -1:
+		row["shiny"] = false
+	if drawn.has("shiny_chance"):
+		row["shiny_chance"] = drawn["shiny_chance"]
+	row.merge(_StudioEncounters.setup_of(encounter), true)
 	return row
-
-
-## Studio's moves as the maker's: a move by its id, null where Studio
-## says `__undef__` (the move learned by level stays), an empty id where it
-## says `__remove__` (that place taken away); null for none set.
-static func _moves(moves: Array) -> Variant:
-	var given := []
-	for move: Variant in moves:
-		var id := str(move) if move != null else UNSET
-		given.append(null if id == UNSET else (&"" if id == REMOVED else StringName(id)))
-	return given if given.any(func(move: Variant) -> bool: return move != null) else null
 
 
 ## Its class as a label of Studio's line: the class's number in file 78;
