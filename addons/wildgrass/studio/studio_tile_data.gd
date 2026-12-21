@@ -150,6 +150,21 @@ const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
 const STAIRS: Dictionary[int, Vector2i] = {
 	417: Vector2i.LEFT, 418: Vector2i.DOWN, 419: Vector2i.UP, 420: Vector2i.RIGHT
 }
+## The arrows of the reference's Rocket hideout, by their way: a walker
+## stepping on one slides that way until something stops it or it stands on
+## the stop (401); the four last turn it a quarter left at each cell.
+const ARROWS: Dictionary[int, Vector2i] = {
+	432: Vector2i.LEFT,
+	433: Vector2i.DOWN,
+	434: Vector2i.UP,
+	435: Vector2i.RIGHT,
+	436: Vector2i.LEFT,
+	437: Vector2i.DOWN,
+	438: Vector2i.UP,
+	439: Vector2i.RIGHT,
+}
+const TURNING_ARROWS: Array[int] = [436, 437, 438, 439]
+const SLIDE_STOP := 401
 const CRACKS: Dictionary[int, int] = {409: 410}
 const HOLE := 410
 ## A bridge's deck: crossed up and down, or left and right.
@@ -220,6 +235,9 @@ const DATA: Dictionary[String, int] = {
 	"swamp": TYPE_INT,
 	"slope": TYPE_VECTOR2I,
 	"stairs": TYPE_VECTOR2I,
+	"arrow": TYPE_VECTOR2I,
+	"arrow_turns": TYPE_BOOL,
+	"slide_stop": TYPE_BOOL,
 	"cracks_to": TYPE_VECTOR2I,
 	"hole": TYPE_BOOL,
 	"hop": TYPE_BOOL,
@@ -291,6 +309,12 @@ static func write_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("slope", SLOPES[tag])
 		if STAIRS.has(tag):
 			data.set_custom_data("stairs", STAIRS[tag])
+		if ARROWS.has(tag):
+			data.set_custom_data("arrow", ARROWS[tag])
+		if tag in TURNING_ARROWS:
+			data.set_custom_data("arrow_turns", true)
+		if tag == SLIDE_STOP:
+			data.set_custom_data("slide_stop", true)
 		if CRACKS.has(tag):
 			data.set_custom_data(
 				"cracks_to", _coords(source, CRACKS[tag] - TAG_BASE) - _coords(source, index)
