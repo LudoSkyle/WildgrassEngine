@@ -204,7 +204,7 @@ To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Giv
 `Wildgrass.field_steps` (`WgFieldSteps`) counts the player's steps on the map, those the day care counts: none while a script runs, a message shows, a screen is open or the player slides. By the `party` config:
 
 - **Friendship**: every `friendship_steps` steps (128), one time in two, each Pokémon of the party but the eggs gains `walking_friendship` (2 under 100, 2 under 200, 1 from 200), times its ball's and its held item's factors as at a level gained in battle (the `battle` config's `friendship_balls`, `friendship_items`: the Luxury Ball, the Soothe Bell), rounded down.
-- **Poison**: every `poison_steps` steps (4, as the main games' up to the fourth generation; `0` turns it off, as from the fifth), each poisoned Pokémon loses its status' `poison_damage` (`{"poison": 1, "toxic": 2}`), unless its ability is in `poison_spared` (`["immunity"]`). Brought down to 1 HP, it is cured there, "{pokemon} was cured of poisoning." (`wg.poison.cured`), as the fourth generation's. While the story flag `poison_faint_flag` holds, it is knocked out at 0 HP instead, "{pokemon} fainted!" (`wg.poison.fainted`), as the first three's; the Nuzlocke mode buries it. A whole party knocked out this way is not sent back to a Pokémon Center.
+- **Poison**: every `poison_steps` steps (4, as the main games' up to the fourth generation; `0` turns it off, as from the fifth), each poisoned Pokémon loses its status' `poison_damage` (`{"poison": 1, "toxic": 2}`), unless its ability is in `poison_spared` (`["immunity"]`). Brought down to 1 HP, it is cured there, "{pokemon} was cured of poisoning." (`wg.poison.cured`), as the fourth generation's. While the story flag `poison_faint_flag` holds, it is knocked out at 0 HP instead, "{pokemon} fainted!" (`wg.poison.fainted`), as the first three's; the Nuzlocke mode buries it. The last Pokémon able knocked out this way (an egg is not), the player blacks out as from a wild battle lost: "{player} has no more Pokémon that can fight!", the money dropped, "{player} blacked out!" (`lost_texts`), the `blacked_out` hook run given null, then the player sent through a fade to the `battle` config's return point, the `defeat_common_event` started, or the party healed where it stands without one ([Tune battles](Tune-battles)). No battle starts on that step.
 - At the step's end, before the eggs hatched and a wild battle, poison plays once: the `poison` sound, the map flashing `poison_flash` (purple; clear: none) and shaking a little, then each message in turn.
 
 ```gdscript
@@ -223,7 +223,7 @@ Wildgrass.story.set_flag(&"hard_mode")
 | `friendship_steps` | `128` |
 | `walking_friendship` | `[2, 2, 1]` |
 
-The steps counted are the save's `field_steps` part. The messages are `cured_text` and `fainted_text` of `Wildgrass.field_steps`.
+The steps counted are the save's `field_steps` part. The messages are `cured_text`, `fainted_text` and `lost_texts` of `Wildgrass.field_steps`.
 
 ## See also
 

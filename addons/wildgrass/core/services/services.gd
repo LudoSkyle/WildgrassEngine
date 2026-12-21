@@ -336,6 +336,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_steps.story = story
 	field_steps.dialogue = dialogue
 	field_steps.audio = audio
+	field_steps.battles = battles
 	mining.screens = screens
 	mining.audio = audio
 	encounters.start = battles.start_wild
