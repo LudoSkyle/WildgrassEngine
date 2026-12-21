@@ -167,10 +167,16 @@ func _on_input(event: InputEvent) -> bool:
 	return super._on_input(event)
 
 
-## The buttons stand about the cursor's line: button `slot` shows the
-## line `CHOSEN_SLOT` before it, and so on.
-func _point_slot(slot: int) -> void:
-	point_at(_cursor - CHOSEN_SLOT + slot)
+## Over a line, nothing: the list keeps the cursor's line on the button
+## `CHOSEN_SLOT`, so any other moves it. The list's edges step it
+## (`_Pointer.scroll_at_edges`).
+func _point_slot(_slot: int) -> void:
+	pass
+
+
+## A step `direction` stays in the list, nothing running.
+func _can_step(direction: int) -> bool:
+	return _pointable(_cursor + direction)
 
 
 func _click_slot(slot: int) -> void:
@@ -283,6 +289,7 @@ func _build(for_pokemon: bool) -> void:
 		_Frame.unshadow(price_label)
 		_Pointer.listen(button, _point_slot.bind(slot), _click_slot.bind(slot))
 		_buttons.append(button)
+	_Pointer.scroll_at_edges(self, _buttons, _can_step)
 	var window := _frame.sprite(self, "shop/money_window", MONEY_AT)
 	window.name = "Money"
 	var title := _plain(window, MONEY_TITLE_BOX, -1)

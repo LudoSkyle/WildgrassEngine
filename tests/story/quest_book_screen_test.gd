@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # running under the quest chosen, a quest unfolded in three parts, its keys
 # and their one sound, as the reference.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
 
@@ -363,6 +364,11 @@ func test_the_goals_lines_move_until_the_last_shows_each_arrow_while_they_can_go
 	assert_array(_lines(screen)).is_equal(
 		["", "Speak to P0", "Speak to P1", "Speak to P2", "Speak to P3", "▼"]
 	)
+	# The list's edge steps the list only, never the goals unfolded.
+	var last := screen._cards[-1] as Control
+	Mouse.move_onto(last, Vector2(4, last.size.y - 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_int(screen.goals_top).is_equal(0)
 	assert_bool(_press("ui_down")).is_true()
 	assert_array(_lines(screen)).is_equal(
 		["▲", "Speak to P1", "Speak to P2", "Speak to P3", "Speak to P4", ""]
@@ -505,10 +511,16 @@ func test_the_pointer_moves_the_list_to_a_quest_a_click_unfolds_it() -> void:
 	_start(found)
 	var screen := _open()
 	await get_tree().process_frame
+	# The chosen quest heads the list: over another, nothing.
 	Mouse.move_onto(screen._cards[2])
-	assert_str(screen.selected()).is_equal("q2")
+	assert_str(screen.selected()).is_equal("q0")
+	# Resting at the list's bottom edge: the next quest, a step at a time.
+	var last := screen._cards[-1] as Control
+	Mouse.move_onto(last, Vector2(4, last.size.y - 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_str(screen.selected()).is_equal("q1")
 	Mouse.move_onto(screen._cards[0])
-	assert_str(screen.selected()).is_equal("q2")
+	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
 	assert_bool(_button(MOUSE_BUTTON_WHEEL_DOWN)).is_true()
 	assert_str(screen.selected()).is_equal("q3")
 	Mouse.press_on(screen._cards[1])

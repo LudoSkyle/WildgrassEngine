@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # the reference draws them; pictures made by the test, their sizes Studio's,
 # and a bitmap font whose letters' advances and ink the test knows.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const _Parts := preload("res://addons/wildgrass/studio/look/studio_pokedex_parts.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
@@ -562,11 +563,21 @@ func test_the_mouse_reaches_the_buttons_through_what_is_drawn_on_them() -> void:
 	Mouse.move_onto(buttons[2])
 	_world.screens.advance(1.0)
 	assert_int(screen.cursor).is_equal(1)
-	# A click on the fourth opens the third row's entry.
+	# Over the fifth, the fourth row would move the list: nothing.
+	Mouse.move_onto(buttons[4])
+	assert_int(screen.cursor).is_equal(1)
+	# Resting at the list's bottom edge: a row at a time.
+	var last := buttons[-1]
+	Mouse.move_onto(last, Vector2(4, last.size.y - 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_int(screen.cursor).is_equal(2)
+	Mouse.move_onto(buttons[2], Vector2(4, 8))
+	# The list moved a row: a click on the fourth opens the fourth row's
+	# entry.
 	Mouse.press_on(buttons[3])
 	_world.screens.advance(1.0)
 	assert_object(_entry()).is_not_null()
-	assert_str(String(_entry().row()["species"])).is_equal("mon2")
+	assert_str(String(_entry().row()["species"])).is_equal("mon3")
 
 
 ## A click on key button `at` of `screen`, any crossfade over first.

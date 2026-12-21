@@ -84,10 +84,13 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	moves = pokemon.remindable_moves(mode)
+	var rows: Array[Control] = []
 	for slot in SHOWN:
 		var row := _pointer_row(slot)
 		if row != null:
 			_Pointer.listen(row, point_at.bind(slot), click_on.bind(slot))
+			rows.append(row)
+	_Pointer.scroll_at_edges(self, rows, _can_step)
 	refresh()
 
 
@@ -129,18 +132,16 @@ func move_cursor(index: int) -> void:
 	if moves.is_empty():
 		return
 	cursor = posmod(index, moves.size())
-	var middle := SHOWN / 2
-	if moves.size() <= SHOWN or cursor <= middle:
-		offset = 0
-	else:
-		offset = mini(cursor - middle, moves.size() - SHOWN)
+	offset = _offset_for(cursor)
 	refresh()
 
 
 ## The pointer over the row `slot` of those shown: the cursor on its move,
-## with its sound, the list following as the keys make it (feature 45).
+## with its sound (feature 45); nothing where the list would move under the
+## pointer, bringing another row under it: its edges step it
+## (`_Pointer.scroll_at_edges`).
 func point_at(slot: int) -> void:
-	if not _pointable(slot) or offset + slot == cursor:
+	if not _pointable(slot) or offset + slot == cursor or _offset_for(offset + slot) != offset:
 		return
 	_show_help(false)
 	move_cursor(offset + slot)
@@ -171,6 +172,21 @@ func _pointer_row(slot: int) -> Control:
 
 func _pointable(slot: int) -> bool:
 	return not teaching and not is_closed() and offset + slot < moves.size()
+
+
+## The first move shown with the cursor on `index`: the cursor in the
+## list's middle, but at its ends, as the reference's.
+func _offset_for(index: int) -> int:
+	var middle := SHOWN / 2
+	if moves.size() <= SHOWN or index <= middle:
+		return 0
+	return mini(index - middle, moves.size() - SHOWN)
+
+
+## A step `direction` stays in the list, nothing running.
+func _can_step(direction: int) -> bool:
+	var at := cursor + direction
+	return not teaching and not is_closed() and at >= 0 and at < moves.size()
 
 
 func _play(role: StringName) -> void:

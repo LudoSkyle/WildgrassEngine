@@ -166,6 +166,7 @@ Every game plays with a joypad, as a Studio project does. As it starts, the engi
 Every screen takes the mouse, in the engine's look and Studio's: where there is a cursor, hover and click; where a screen waits for a key, a click goes on and the right button cancels.
 
 - **Hover** puts the cursor on the choice or row under the pointer, only when the pointer moves: a list scrolled by a key under a still pointer chooses nothing.
+- **A list that keeps its cursor in one place** (the bag, shop, options, controls and Pokédex in Studio's look, the move reminder, the quest book) never moves under the pointer: hover moves the cursor only where the list stays, and the pointer resting at the list's top or bottom edge steps it, one line every 0.3 s.
 - **A left click** confirms what is under the pointer.
 - **The right button** is cancel, **the wheel** up and down, one step a notch, read before any button or list under the pointer.
 - **In the summary**, while moves are picked or one is chosen for an item, hovering a move puts the cursor on it and a click confirms there; the wheel is up and down, the Pokémon before and after, and the right button goes back.
@@ -208,6 +209,19 @@ func _takes_pointer_keys() -> bool:
 ```
 
 (`res://screens/thanks_screen.gd`: each row of `List` chosen by the pointer, run at a click.)
+
+A list of yours that keeps its cursor in one place steps at its edges the same way. Give `scroll_at_edges()` its rows and, if your keys go round the list, which way the cursor may go; the pointer resting at the top or bottom edge presses your screen's up or down key, and your hover leaves the cursor where it is wherever the list would move:
+
+```gdscript
+func _on_open(_args: Dictionary) -> void:
+	var rows: Array[Control] = []
+	rows.assign($List.get_children())
+	_Pointer.scroll_at_edges(self, rows, _can_step)
+
+
+func _can_step(direction: int) -> bool:
+	return cursor + direction >= 0 and cursor + direction < lines.size()
+```
 
 A screen whose choices stand in a row turns the wheel sideways: `func _pointer_key(key: String) -> String: return {"up": "left", "down": "right"}.get(key, key)`.
 

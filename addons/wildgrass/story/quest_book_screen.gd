@@ -138,6 +138,8 @@ func _on_open(_args: Dictionary) -> void:
 		if box != null:
 			box.add_child(card)
 		_Pointer.listen(card, point_at.bind(slot), click_on.bind(slot))
+	if not _cards.is_empty():
+		_Pointer.scroll_at_edges(self, _cards, _can_step)
 	for pair: Array in [[left_arrow, -1], [right_arrow, 1]]:
 		var arrow := get_node_or_null(pair[0] as NodePath) as Control
 		if arrow != null:
@@ -236,11 +238,12 @@ func move(step: int) -> bool:
 	return true
 
 
-## The pointer over the quest `slot` places under the one chosen: the list
-## moved to it, quietly as the keys (feature 45).
-func point_at(slot: int) -> void:
-	if _pointable(slot) and slot != 0:
-		move(slot)
+## The pointer over the quest `slot` places under the one chosen: nothing
+## (feature 45). The chosen quest heads the list, so moving to another
+## would slide the list under the pointer; the list's edges step it
+## (`_Pointer.scroll_at_edges`), a click chooses.
+func point_at(_slot: int) -> void:
+	pass
 
 
 ## A click on the quest `slot` places under the one chosen: the list moved
@@ -379,6 +382,12 @@ func _takes_pointer_keys() -> bool:
 ## `unfold()` refuse the rest, an unfolded quest among it.
 func _pointable(slot: int) -> bool:
 	return not busy and not is_closed() and index() + slot < listed().size()
+
+
+## The list's edges step it folded only: unfolded, up and down move the
+## goals' lines. Its keys stop at the list's ends.
+func _can_step(_direction: int) -> bool:
+	return not unfolded
 
 
 ## An arrow has no cursor: the pointer over it does nothing.

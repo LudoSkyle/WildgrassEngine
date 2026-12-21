@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 # Studio's bag (feature 27, step 3): the engine's bag screen drawn as the
 # reference draws it; pictures made by the test, their sizes Studio's.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
@@ -183,9 +184,22 @@ func test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own() -
 func test_the_mouse_reaches_the_buttons_and_the_pockets_through_their_pictures() -> void:
 	var screen := _open()
 	_world.screens.advance(1.0)
-	# The cursor on the third button: the fifth shows the third line.
+	# The cursor's line stays on the third button: over the fifth, nothing.
 	Mouse.move_onto(_node(screen, "List/Button4"))
-	assert_str(screen.selected()).is_equal("potion_2")
+	assert_str(screen.selected()).is_equal("potion_0")
+	# At the first line, resting at the list's top edge: nothing, no going
+	# round.
+	Mouse.move_onto(_node(screen, "List/Button0"), Vector2(5, 1))
+	(screen.get_node("PointerEdges") as Edges).advance(Edges.STEP_SECONDS)
+	assert_str(screen.selected()).is_equal("potion_0")
+	# Resting at the list's bottom edge: the next line, a step at a time.
+	var last := _node(screen, "List/Button8") as Control
+	Mouse.move_onto(last, Vector2(5, last.size.y - 1))
+	var edges := screen.get_node("PointerEdges") as Edges
+	edges.advance(Edges.STEP_SECONDS - 0.01)
+	assert_str(screen.selected()).is_equal("potion_0")
+	edges.advance(0.02)
+	assert_str(screen.selected()).is_equal("potion_1")
 	var cells := _node(screen, "Pockets").get_children()
 	Mouse.press_on(cells[0])
 	assert_str(screen.pocket).is_equal(String(screen.pockets[0]))

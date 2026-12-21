@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # the reference draws it; pictures made by the test, their sizes Studio's,
 # and a bitmap font whose letters' advances and ink the test knows.
 
+const Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
@@ -298,6 +299,28 @@ func test_the_mouse_moves_the_cursor_on_a_button_a_click_confirms_there() -> voi
 	assert_int(screen.cursor).is_equal(1)
 	assert_bool(_world.dialogue.is_busy()).is_true()
 	_world.dialogue.close()
+
+
+# Past four options, the pointer moves the cursor only where the list
+# stays; resting at the list's bottom edge steps it, to the last.
+func test_past_four_the_pointer_moves_where_the_list_stays_its_edge_steps_it() -> void:
+	for id: StringName in [&"one", &"two"]:
+		_world.options.add_option(id, {"name": str(id), "values": [false, true], "default": false})
+	_world.options.config().order.append_array(["one", "two"])
+	var screen := _open()
+	_world.screens.advance(1.0)
+	Mouse.move_onto(screen.button(2))
+	assert_int(screen.cursor).is_equal(0)
+	Mouse.move_onto(screen.button(1))
+	assert_int(screen.cursor).is_equal(1)
+	var window := _node(screen, "Buttons")
+	Mouse.move_onto(window, Vector2(20, window.size.y - 1))
+	var edges := screen.get_node("PointerEdges") as Edges
+	edges.advance(Edges.STEP_SECONDS)
+	assert_array([screen.cursor, _node(screen, "Buttons/List").position.y]).is_equal([2, -40.0])
+	for step in 6:
+		edges.advance(Edges.STEP_SECONDS)
+	assert_int(screen.cursor).is_equal(5)
 
 
 func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:

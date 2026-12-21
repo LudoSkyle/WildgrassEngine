@@ -14,7 +14,11 @@ const KEYS: Dictionary[MouseButton, String] = {
 }
 ## Godot's actions of the keys `press()` gives on a screen without a
 ## `dialogue`.
-const UI_KEYS: Dictionary[String, String] = {"confirm": "ui_accept", "cancel": "ui_cancel"}
+const UI_KEYS: Dictionary[String, String] = {
+	"confirm": "ui_accept", "cancel": "ui_cancel", "up": "ui_up", "down": "ui_down"
+}
+
+const _Edges := preload("res://addons/wildgrass/core/screens/pointer_edges.gd")
 
 
 ## Wires `control`: the pointer moving over it calls `on_point`, a left
@@ -47,6 +51,20 @@ static func listen_rows(tree: Tree, on_point: Callable, on_click: Callable) -> v
 static func listen_cells(tree: Tree, on_point: Callable, on_click: Callable) -> void:
 	tree.mouse_filter = Control.MOUSE_FILTER_STOP
 	tree.gui_input.connect(_on_cells_input.bind(tree, on_point, on_click))
+
+
+## Wires a list of `screen` that keeps its cursor's line in one place, its
+## rows `rows`: the pointer resting in the list's top or bottom edge
+## presses `screen`'s up or down key, slowly (`pointer_edges.gd`), while
+## `screen` is on top and `can_step` (-1 up, 1 down) says the cursor may go
+## that way: none for keys that stop at the list's ends by themselves, a
+## check for keys that go round. The screen's hover leaves its cursor where
+## it is wherever that would move the list. The part watching is returned.
+static func scroll_at_edges(screen: WgScreen, rows: Array[Control], can_step := Callable()) -> Node:
+	var edges := _Edges.new(rows, _step_at_edge.bind(screen, can_step))
+	# Internal: a screen's own parts, as games and tests list them, stay its own.
+	screen.add_child(edges, false, Node.INTERNAL_MODE_BACK)
+	return edges
 
 
 ## A part covering `screen`, put over all it shows, named `Pointer`: to
@@ -133,3 +151,11 @@ static func _on_cells_input(
 	if row != null:
 		var at := [row.get_index(), tree.get_column_at_position(mouse.position)]
 		_on_input(event, tree, on_point.bindv(at), on_click.bindv(at))
+
+
+static func _step_at_edge(direction: int, screen: WgScreen, can_step: Callable) -> void:
+	var services := screen.services
+	if services == null or services.screens == null or services.screens.top() != screen:
+		return
+	if not can_step.is_valid() or can_step.call(direction):
+		press(screen, "down" if direction > 0 else "up")

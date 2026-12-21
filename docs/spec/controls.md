@@ -326,9 +326,14 @@ fourteen actions (the owner's choice, 20/12: a list that scrolls).
 
 ### CTL-032 The mouse reaches a key's picture; a row scrolled away, none
 
+The pointer moves the cursor only where the list stays; resting at its
+edge steps it (CTL-035).
+
 - **Given** ten rows, **when** the mouse moves onto Back's third key
   picture, **then** the cursor there, its red selector at (241, 17); onto
-  the tenth row's, cut away below the eight shown, nothing; pressed on
+  the tenth row's, cut away below the eight shown, nothing; onto the
+  sixth row's, which would scroll the list, nothing; resting at the
+  list's bottom edge, the third row, same cell; pressed on
   Go's pad picture with no joypad, "No joypad connected."; on Go's first
   key, a key awaited.
 
@@ -472,3 +477,36 @@ button and the wheel stay the screen's pointer keys.
   as the pointer's.
 
 Tests: `tests/core/pointer_test.gd::test_a_screen_read_as_a_whole_takes_a_click_anywhere_as_its_confirm_key`
+
+### CTL-035 A list that keeps its cursor in one place steps slowly while the pointer rests at its top or bottom edge
+
+`pointer.gd` `scroll_at_edges()`, one place for every such list (the bag,
+shop, options, controls and Pokédex in Studio's look, the move reminder,
+the quest book). The edges are 8 % of the list's height
+(`pointer_edges.gd` `EDGE_SHARE`); resting there presses the screen's up
+or down key every 0.3 s (`STEP_SECONDS`), the first one 0.3 s after the
+pointer came, never two at once after a long frame. Only a move into an
+edge starts it; a move out, a key, the pointer leaving the window, the
+list hidden or another screen on top stop it; a step past the list's
+ends is not pressed. Over the rest of the list, the pointer moves the
+cursor only where the list stays.
+
+- **Given** a list 40 high, **when** the pointer rests 1 px under its
+  top, **then** up after 0.3 s, then once more after a long frame; at its
+  bottom, down.
+- **Given** the pointer in the bottom edge, **when** a key is pressed,
+  the pointer moves out, every row hides or the pointer leaves the
+  window, **then** nothing more; one row hidden past an end, the list
+  still steps.
+- **Given** the list at its end, or another screen on top, **when** the
+  pointer rests at the edge, **then** nothing is pressed.
+
+Tests: `tests/core/pointer_edges_test.gd::test_the_pointer_resting_in_an_edge_steps_slowly_and_never_twice_at_once`,
+`tests/core/pointer_edges_test.gd::test_the_edges_are_a_share_of_the_list_s_height_inside_it`,
+`tests/core/pointer_edges_test.gd::test_a_key_leaving_the_edge_or_the_list_hidden_stop_it`,
+`tests/core/pointer_edges_test.gd::test_no_step_past_the_list_s_end_nor_under_another_screen`
+
+Why: a list that keeps its cursor's line in one place moved under a
+pointer pointing at a line, bringing another under it: it ran away and
+no line could be clicked (the owner, 21/12). The reference turns hover
+off in its bag for it.

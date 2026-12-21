@@ -117,6 +117,14 @@ func button(at: int) -> Control:
 	return _list.get_node_or_null(NodePath("Button%d" % at)) as Control if _list != null else null
 
 
+## Over a row, the cursor there only where the list stays: a list moving
+## under the pointer would bring another row under it. The list's edges
+## step it (`_Pointer.scroll_at_edges`).
+func point_at(at: int) -> void:
+	if _scroll_for(at) == scroll:
+		super.point_at(at)
+
+
 ## A button per row, made once and written again after.
 func _show_rows() -> void:
 	for at in maxi(rows.size(), _list.get_child_count() - 1):
@@ -149,7 +157,7 @@ func _show_value(at: int) -> void:
 ## The arrow before the chosen button, the list scrolled as the reference
 ## scrolls it, and the option's name and description.
 func _show_cursor() -> void:
-	scroll = clampi(cursor - SHOWN / 2 + 1, 0, maxi(rows.size() - SHOWN, 0)) * BUTTON_STEP
+	scroll = _scroll_for(cursor)
 	_list.position.y = -scroll
 	_arrow.position.y = BUTTON_STEP * cursor + ARROW_Y
 	_arrow.visible = not rows.is_empty()
@@ -187,12 +195,20 @@ func _build() -> void:
 	window.position = BUTTONS_AT
 	window.size = BUTTONS_SIZE
 	add_child(window)
+	var edge_rows: Array[Control] = [window]
+	# Its keys stop at the list's ends.
+	_Pointer.scroll_at_edges(self, edge_rows)
 	_list = Control.new()
 	_list.name = "List"
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	window.add_child(_list)
 	_arrow = _frame.sprite(_list, "options/arrow", Vector2(0, ARROW_Y))
 	_arrow.name = "Arrow"
+
+
+## How far the list is scrolled with the cursor on row `at`.
+func _scroll_for(at: int) -> int:
+	return clampi(at - SHOWN / 2 + 1, 0, maxi(rows.size() - SHOWN, 0)) * BUTTON_STEP
 
 
 func _make_button(at: int) -> Control:
