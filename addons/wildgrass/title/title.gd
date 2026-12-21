@@ -84,8 +84,9 @@ func config() -> WgTitleConfig:
 	return _config.get_config(&"title") as WgTitleConfig
 
 
-## Shows the splashes, asks the language at first launch, then shows the
-## title. Awaited; a second call while it runs does nothing.
+## Shows the splashes, asks the language at first launch, plays the
+## introduction map, then shows the title. Awaited; a second call while it
+## runs does nothing.
 func start() -> void:
 	if _starting:
 		return
@@ -96,8 +97,46 @@ func start() -> void:
 			await _until_closed(_screens.open(&"splash", {"texture": texture}))
 	if must_choose_language():
 		await choose_language()
+	await play_intro()
 	_starting = false
 	show_title()
+
+
+## Starts the title over, as the game began: the title screen closes, its
+## music stops, then `start()`. Nothing while the title starts.
+func restart() -> void:
+	if _starting:
+		return
+	if is_instance_valid(screen) and not screen.is_closed():
+		screen.close()
+	if audio != null:
+		audio.stop_music()
+	await start()
+
+
+## Plays the config's `intro_map` behind the fade, a new game's parts the
+## while, the player on its cell (0, 0) facing down, until one of its events
+## goes back to the title (`back()`). False, logged, with no traveller or a
+## map that cannot be reached; false with none.
+func play_intro() -> bool:
+	var map_id := StringName(config().intro_map)
+	if map_id.is_empty():
+		return false
+	if _maps.traveller == null or not _maps.has_map(map_id):
+		log.error(&"title", "the introduction map '%s' cannot be played" % map_id)
+		return false
+	if data != null:
+		await data.wait()
+	var veil := await _cover()
+	_save.reset()
+	if not await _maps.go_to_cell(map_id, Vector2i.ZERO, Vector2i.DOWN):
+		log.error(&"title", "the introduction map '%s' could not be reached" % map_id)
+		_save.reset()
+		await _uncover(veil)
+		return false
+	await _uncover(veil)
+	await back_to_title
+	return true
 
 
 ## True when the language is to be asked: the config wants it, two languages

@@ -134,6 +134,61 @@ as its name with no prompt, and `title.png` as its logo.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`
 
+### STU-265 Studio's introduction map and music length are the title's `intro_map` and `restart_seconds`
+
+`introMovieMapId` names the Studio map of that number (its file's name,
+the map's id in the game); a number no map has, or 0, gives none.
+`bgmDuration`, in samples of the title's music, becomes seconds at its
+file's rate (an OGG's or WAV's own), 44 100 a second when the file says
+none. A music named without its folder (the credits' `bgm`) is in
+Studio's `audio/bgm`.
+
+- **Given** the introduction map 2 (the file `intro.json`), a duration of
+  88 200 and a music not there, **when** the title config is read,
+  **then** its `intro_map` is "intro" and its `restart_seconds` 2.
+- **Given** a WAV at 22 050 a second, **then** its rate is 22 050; a
+  file that is not there, 44 100.
+- **Given** the credits' music "ending.ogg", **then** it is
+  `audio/bgm/ending.ogg`.
+
+Why: the reference looks for a music named without its folder at the
+project's root, where Studio never puts it, and its credits stay silent;
+the engine finds it where Studio lists it.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`,
+`tests/studio/title_import_test.gd::test_a_music_s_rate_is_its_file_s_else_44100`,
+`tests/studio/title_import_test.gd::test_the_credits_music_named_without_its_folder_is_in_studio_s_bgm`,
+`tests/studio/title_import_test.gd::test_a_studio_project_s_intro_map_is_its_map_of_that_number_none_if_it_has_none`
+
+### STU-266 The data importer writes Studio's title and credits into the game, with their pictures and musics
+
+`import_data.gd` merges the title config of STU-010 and STU-265 into the
+game's `config/title.json` (the start the map importer writes there is
+kept, Studio's fields win) and writes the credits config as
+`config/credits.json`. The title's images (`graphics/titles/`: its
+splashes, `background`, `title`) are copied into the game's graphics
+folder, its music and the credits' into its music folder, named there
+by its file, its extension its bytes' format. A splash or music missing is said, the rest
+written; a game's `title.json` that is not a JSON object is kept and
+said. The reference's own splash and its two buttons are not imported:
+the title stays the engine's.
+
+- **Given** a Studio project with a splash missing, **when** the data is
+  imported, **then** the game's title config has the start it had,
+  Studio's other splash, pictures, music, `restart_seconds` and
+  `intro_map`, its credits config Studio's credits, the files copied, and
+  the missing splash said.
+- **Given** a project with no title, credits or music, **then** a title
+  config with no prompt, empty credits, and the missing music said.
+
+Why: a game made of a Studio project is not a Studio project when it
+runs: it gets the title and the credits as it gets everything else, in its
+own files, written once.
+
+Tests: `tests/studio/title_import_test.gd::test_the_import_writes_studio_s_title_and_credits_into_the_game_its_start_kept`,
+`tests/studio/title_import_test.gd::test_a_project_without_them_writes_empty_configs_its_missing_music_said`,
+`tests/studio/title_import_test.gd::test_a_broken_title_config_of_the_game_is_kept_and_said`
+
 ### STU-011 Studio's highest level and effort limits are the Pokémon config's
 
 - **Given** a highest level of 100 and effort limits of 100 a stat and 300
