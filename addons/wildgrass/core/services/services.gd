@@ -129,13 +129,15 @@ func build(parent: Node, screen_layer: Node) -> void:
 	# A local: a lambda reaching a field would hold this object, and with it
 	# every service, as long as the maps live.
 	var scrolled := screen
-	var day := daytime
+	# Held weakly: the day holds the maps, which would hold it back.
+	var day: WeakRef = weakref(daytime)
 	# A scene's tone goes at once, as the reference redraws the map with the
 	# day's while the day and night are on.
 	maps.traveller_arrived.connect(
 		func(_direction: Vector2i, _point: Node2D) -> void:
 			scrolled.reset_scroll()
-			if day.is_on():
+			var shown := day.get_ref() as WgDaytimeService
+			if shown != null and shown.is_on():
 				scrolled.tone_to(Vector4.ZERO)
 	)
 	weather.daytime = daytime
