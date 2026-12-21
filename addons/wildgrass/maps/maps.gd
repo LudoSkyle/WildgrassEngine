@@ -25,6 +25,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _MapOverlap := preload("res://addons/wildgrass/maps/map_overlap.gd")
 
 ## The map on screen, or null.
 var current: WgMap
@@ -304,7 +305,7 @@ func cross() -> bool:
 	if is_changing or traveller == null or current == null:
 		return false
 	var at := traveller.global_position
-	var next := map_at(at)
+	var next := _crossed_to(at)
 	if next == null or next == current:
 		return false
 	var unused: Dictionary[WgMap, StringName] = _neighbour_ids.duplicate()
@@ -347,6 +348,21 @@ func map_at(global_position: Vector2) -> WgMap:
 		if rect(map).has_point(global_position):
 			return map
 	return null
+
+
+## The map the traveller at `at` crosses into: `map_at()`'s; with cells
+## shared along the links (`link_overlap`), the current one until it leaves
+## the cells it stays on (`_MapOverlap.kept_cells()`).
+func _crossed_to(at: Vector2) -> WgMap:
+	if _map_config().link_overlap <= 0 or current.size == Vector2i.ZERO:
+		return map_at(at)
+	var cell := Vector2i(((at - current.global_position) / _tile_size()).floor())
+	if _MapOverlap.kept_cells(current.size).has_point(cell):
+		return current
+	for map: WgMap in neighbours:
+		if rect(map).has_point(at):
+			return map
+	return map_at(at)
 
 
 ## The maps folder: where a map id is looked for.
@@ -551,7 +567,15 @@ func _show_neighbour(neighbour: WgMap, link: WgMapLink) -> void:
 		return
 	_check_link_back(neighbour, link)
 	neighbour.position = (
-		current.position + Vector2(_link_tiles(current.size, neighbour.size, link) * _tile_size())
+		current.position
+		+ Vector2(
+			(
+				_MapOverlap.link_tiles(
+					current.size, neighbour.size, link, _map_config().link_overlap
+				)
+				* _tile_size()
+			)
+		)
 	)
 	host.add_child(neighbour)
 	for other: WgMap in neighbours:
@@ -562,19 +586,6 @@ func _show_neighbour(neighbour: WgMap, link: WgMapLink) -> void:
 	neighbours.append(neighbour)
 	_neighbour_ids[neighbour] = link.map
 	_hooks.run(&"map_loaded", [neighbour])
-
-
-## Top-left tile of a map of `other` size linked to a map of `own` size.
-static func _link_tiles(own: Vector2i, other: Vector2i, link: WgMapLink) -> Vector2i:
-	match link.side:
-		WgMapLink.Side.NORTH:
-			return Vector2i(link.offset, -other.y)
-		WgMapLink.Side.SOUTH:
-			return Vector2i(link.offset, own.y)
-		WgMapLink.Side.EAST:
-			return Vector2i(own.x, link.offset)
-		_:
-			return Vector2i(-other.x, link.offset)
 
 
 func _check_link_back(neighbour: WgMap, link: WgMapLink) -> void:

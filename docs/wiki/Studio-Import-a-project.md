@@ -191,6 +191,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
 | `map` | `links_off_flag` | `switch_6`: on as a map is set up, it shows none of its links |
+| `map` | `link_overlap` | 3 if Studio's old map links setting (display config) is on, else 0: linked maps share three cells |
 | `map` | `fly_event`, `fly_values` | 15 (Fly's flight), `variable_26`, `variable_27`, `variable_28`: the map's number, x and y, as Fly's common event reads them |
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |

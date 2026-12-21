@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
 const Events := preload("res://tests/studio/events_test.gd")
 const Maps := preload("res://tests/studio/maps_test.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
@@ -154,9 +155,30 @@ func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_
 			"dig_flag": "switch_21",
 			"way_back_values": ["variable_23", "variable_24", "variable_25"],
 			"fly_event": 15.0,
-			"fly_values": ["variable_26", "variable_27", "variable_28"]
+			"fly_values": ["variable_26", "variable_27", "variable_28"],
+			"link_overlap": 0.0
 		}
 	)
+
+
+func test_studio_s_old_map_links_setting_read_by_its_name_s_start_shares_three_cells() -> void:
+	_importer.config_folder = _world.sandbox.root + "config"
+	var prefix := StudioMapConfigs.OLD_LINKS_KEY_PREFIX
+	var overlaps: Array = []
+	for settings: Dictionary in [
+		{prefix + "Name": "not a switch", prefix + "Style": true},
+		{prefix + "Style": false},
+		{"tilemapClass": "16"},
+	]:
+		_world.sandbox.write_json("Data/configs/display_config.json", {"tilemapSettings": settings})
+		_importer.write_map_numbers()
+		var written: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string(_world.sandbox.root + "config/map.json")
+		)
+		overlaps.append(written["link_overlap"])
+	assert_array(overlaps).is_equal([3.0, 0.0, 0.0])
+	_world.sandbox.write_json("Data/configs/display_config.json", {prefix + "Style": true})
+	assert_bool(_importer.configs.old_links()).is_true()
 
 
 func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept() -> void:

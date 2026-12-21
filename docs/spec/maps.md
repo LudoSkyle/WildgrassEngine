@@ -477,6 +477,43 @@ Tests: `tests/maps/links_off_test.gd::test_a_map_set_up_while_the_flag_is_on_sho
 `tests/maps/links_off_test.gd::test_a_game_loaded_shows_its_map_as_the_flag_it_was_saved_with_says`,
 `tests/maps/links_off_test.gd::test_with_no_flag_named_the_links_always_show`
 
+### MAP-073 Linked maps may share cells along their side; the traveller crosses two cells from a north or west edge, one from a south or east edge
+
+The `map` config's `link_overlap` (0 by default) is how many cells two
+linked maps share along their side, drawn by both: a neighbour stands that
+many cells into the map it links to. With some shared, crossing goes by
+the map's own cells, not by where the maps meet: the traveller stays on
+the current map until it stands two cells from its north or west edge, or
+one cell from its south or east edge, inside a neighbour; then that
+neighbour is the current map. Arrived, it stands inside the cells it stays
+on, so it does not cross back at once. A negative overlap is refused, 0
+used.
+
+- **Given** a 6 by 6 town with 6 by 6 maps north and east, sharing 3
+  cells, **when** the town is shown, **then** the north one stands at
+  (0, -48), the east one at (48, 0).
+- **Given** the traveller on the town's row 2, **when** it lands there,
+  **then** it stays; on row 1, it crosses north, standing on the north's row 4, where it stays; on
+  that map's row 5, it crosses back.
+- **Given** the traveller on the town's column 4, **when** it lands
+  there, **then** it stays; on
+  column 5, it crosses east, standing on its column 2, where it stays; on
+  its column 1, it crosses back.
+- **Given** no cells shared, **when** the town is shown, **then** maps
+  stand side by side, crossed at their edge.
+
+Why: as Studio's old map links setting (display config), where linked
+maps repeat three cells of each other; the reference crosses there at
+those distances.
+
+A known gap: the reference draws a neighbour's events only past the cells
+the two maps share; here a neighbour's events in them show too.
+
+Tests: `tests/maps/map_overlap_test.gd::test_maps_sharing_three_cells_stand_three_cells_into_each_other`,
+`tests/maps/map_overlap_test.gd::test_with_shared_cells_one_crosses_two_cells_from_a_north_edge_one_from_a_south_edge`,
+`tests/maps/map_overlap_test.gd::test_with_shared_cells_one_crosses_one_cell_from_an_east_edge_two_from_a_west_edge`,
+`tests/maps/map_overlap_test.gd::test_with_no_shared_cells_maps_stand_side_by_side_crossed_at_their_edge`
+
 ## Tiles: what blocks
 
 ### MAP-042 Cells are world cells of the configured tile size

@@ -160,6 +160,21 @@ Tests: `tests/studio/maps_test.gd::test_linked_maps_are_shown_against_the_map_an
 Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
 
+### SMP-051 Studio's old map links setting (display config) makes linked maps share three cells
+
+The map config's `link_overlap` is 3 where Studio's old map links setting
+(display config) is on, 0 where it is off or missing (MAP-073). The
+setting is read by the start of its name (`OLD_LINKS_KEY_PREFIX`): in the
+display config's tilemap settings, else at its top, the first key starting
+so whose value is true or false.
+
+- **Given** tilemap settings with a key starting so whose value is a name,
+  then one set to true, **when** the map config is written, **then** its
+  `link_overlap` is 3; set to false or missing, 0; such a key at the
+  display config's top is read too.
+
+Tests: `tests/studio/maps_data_test.gd::test_studio_s_old_map_links_setting_read_by_its_name_s_start_shares_three_cells`
+
 ### SMP-016 Studio's options and message speeds go into the options and dialogue configs
 
 Studio's order, its one volume shown as three, the screen's scale not
