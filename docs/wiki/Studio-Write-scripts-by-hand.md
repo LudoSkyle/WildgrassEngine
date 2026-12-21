@@ -120,7 +120,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `delete_this_event_forever()`, `delete_event_forever(event_id)`, `delete_event(event_id)` | the event gone for good, even when its map is built again |
 | `player_spotted(reach)`, `trainer_spotted(reach)` | this event sees the player within `reach` cells ahead, nothing between them; `trainer_spotted` never with no Pokémon able to fight in the party |
 | `player_spotted_rect(reach, side)`, `trainer_spotted_rect(reach, side)` | the same in a band `side` cells wide each side; then common event 2 starts (`trainer_spotted_rect` as `trainer_spotted`) |
-| `player_spotted_directional({"up": 3, "down": 4})` | the reach of this event's facing |
+| `player_spotted_directional({"up": 3, "down": 4})` | the reach of this event's facing; none of these `_spotted` words sees the player in the Safari (variable 50 at 5), and one that sees it turns switch 52 (running) off |
 | `detect_player(reach, direction)`, `detect_player_rect(across, along)`, `detect_player_circle(distance_squared)` | the player on a line, in a rectangle, in a circle around this event; while switch 75 is on (`Env_Detection`), none of these words sees the player |
 | `event_calling(common, event_id)` | event `event_id` starts by calling common event `common`, past its comments and its switches and variables set |
 | `trigger_event_in(minutes, letter, event_id := 0, map_id := 0)`, `timed_event_remaining_time(event_id := 0, map_id := 0)`, `current_time()` | local switch `letter` of an event (0: this one) of the map numbered `map_id` off now, on once `minutes` of Studio's clock passed, the player on that map; the minutes left (0: none); Studio's clock in minutes |
