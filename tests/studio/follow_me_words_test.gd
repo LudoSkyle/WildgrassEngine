@@ -95,7 +95,7 @@ func test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count() -
 func test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_keeps_it_waiting(
 ) -> void:
 	var placed := func() -> StringName:
-		return StringName(_world.hooks.filter(&"followers_placed", &"behind", [null]))
+		return StringName(_world.hooks.filter(&"followers_placed", &"behind", [null, &"arrived"]))
 	assert_that(placed.call()).is_equal(&"behind")
 	_world.story.set_flag(&"switch_22")
 	_world.story.set_flag(&"switch_18")
@@ -112,6 +112,18 @@ func test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_kee
 	assert_that(placed.call()).is_equal(&"behind")
 	assert_bool(_world.story.has(&"switch_22")).is_true()
 	_binding = StudioFollowers.new(_world.services)
+
+
+func test_the_line_turned_on_with_switch_18_on_goes_behind_the_player_inside_too() -> void:
+	var shown := func() -> StringName:
+		return StringName(_world.hooks.filter(&"followers_placed", &"waiting", [null, &"shown"]))
+	assert_that(shown.call()).is_equal(&"waiting")
+	_world.story.set_flag(&"switch_18")
+	_world.story.set_flag(&"switch_22")
+	assert_that(shown.call()).is_equal(&"behind")
+	assert_array([_world.story.has(&"switch_18"), _world.story.has(&"switch_22")]).is_equal(
+		[true, true]
+	)
 
 
 func test_in_let_s_go_mode_the_party_screen_offers_follow_or_unfollow_before_give() -> void:

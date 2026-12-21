@@ -28,13 +28,20 @@ var line: Array[WgFollower]:
 			if is_instance_valid(follower):
 				found.append(follower)
 		return found
-## False: no one follows.
+## False: no one follows. Turned on, the line comes back on the
+## traveller's cell, hidden; on a map outside, the first one cell behind it,
+## shown, as the reference's (`followers_placed` says, with `shown`).
 var enabled := true:
 	set(value):
 		if enabled == value:
 			return
 		enabled = value
 		_put_back()
+		if is_shown():
+			var how := &"behind" if maps.current.outside else &"waiting"
+			how = StringName(hooks.filter(&"followers_placed", how, [maps.current, &"shown"]))
+			if how == &"behind":
+				_place_behind((maps.traveller as WgWalker).facing)
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 var hooks: _Hooks
@@ -539,13 +546,14 @@ func _on_covered() -> void:
 
 
 ## A warp's arrival, before the screen shows again: the line is placed as
-## the filter hook `followers_placed(how, map)` says, by default as the
-## reference's: between two maps outside, each where it was beside the
-## traveller (`kept`); else one cell behind it, the first shown at once
-## (`behind`). `waiting`: hidden on the traveller's cell until its first step.
+## the filter hook `followers_placed(how, map, why)` says (`why`:
+## `arrived`), by default as the reference's: between two maps outside, each
+## where it was beside the traveller (`kept`); else one cell behind it, the
+## first shown at once (`behind`). `waiting`: hidden on the traveller's cell
+## until its first step.
 func _on_traveller_arrived(direction: Vector2i, _point: Node2D) -> void:
 	var how := &"kept" if _was_outside and maps.current.outside else &"behind"
-	how = StringName(hooks.filter(&"followers_placed", how, [maps.current]))
+	how = StringName(hooks.filter(&"followers_placed", how, [maps.current, &"arrived"]))
 	_arrived = true
 	var placed := false
 	if how == &"kept":

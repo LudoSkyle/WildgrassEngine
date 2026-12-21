@@ -499,7 +499,7 @@ func test_the_followers_placed_hook_may_keep_the_line_waiting_on_the_travellers_
 	_world.hooks.add(
 		&"followers_placed",
 		&"test",
-		func(how: StringName, _map: WgMap) -> StringName:
+		func(how: StringName, _map: WgMap, _why: StringName) -> StringName:
 			asked.append(how)
 			return &"waiting"
 	)

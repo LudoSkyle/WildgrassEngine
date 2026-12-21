@@ -149,11 +149,14 @@ func _command_player(player: WgWalker, _event: WgEvent) -> WgWalker:
 ## on, the line keeps its places, and it turns off; else switch 18 on, the
 ## line is not put behind the player, waiting on its cell (the reference's
 ## stays on the cells it had on the map left, which the engine has no
-## place for), and it turns off.
-func _placed(how: StringName, _map: WgMap) -> StringName:
+## place for), and it turns off. The line shown again (switch 19 on):
+## switch 18 on puts it behind the player inside too, left on.
+func _placed(how: StringName, _map: WgMap, why: StringName) -> StringName:
 	var story: WgStoryService = _story.get_ref()
 	if story == null:
 		return how
+	if why == &"shown":
+		return &"behind" if story.has(NO_RESET) else how
 	if story.has(KEEP_PLACES):
 		story.clear_flag(KEEP_PLACES)
 		return &"kept"

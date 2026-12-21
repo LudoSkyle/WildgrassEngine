@@ -77,13 +77,13 @@ This page covers followers: the Pokémon walking behind the player, people who w
 
    The line waits off that map, and comes back on the next one.
 
-5. **Choose where the line stands after a warp.** The filter hook `followers_placed(how, map)` gets `behind` (one cell behind the player) or `kept` (between two maps outside: each where it was beside the player), and may answer either, or `waiting` (hidden on the player's cell until its first step):
+5. **Choose where the line stands after a warp.** The filter hook `followers_placed(how, map, why)` gets `behind` (one cell behind the player) or `kept` (between two maps outside: each where it was beside the player), and may answer either, or `waiting` (hidden on the player's cell until its first step). `why` is `arrived` after a warp, `shown` when the line is turned on again (`enabled`): then it gets `behind` on a map outside, `waiting` inside:
 
    ```gdscript
    Wildgrass.hooks.add(&"followers_placed", &"cutscene", _followers_placed)
 
 
-   func _followers_placed(how: StringName, _map: WgMap) -> StringName:
+   func _followers_placed(how: StringName, _map: WgMap, _why: StringName) -> StringName:
    	return &"waiting" if Wildgrass.story.has(&"in_cutscene") else how
    ```
 

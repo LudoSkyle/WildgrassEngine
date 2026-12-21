@@ -1302,17 +1302,23 @@ The `followers_placed` filter (MVE-138), as the reference's warp ends:
 switch 22 (`Env_FM_REP`) on, the line keeps its places beside the player,
 and the switch turns off; else switch 18 (`FM_NoReset`) on, the line
 waits on the player's cell, and the switch turns off; else as the engine
-says. Released, the switches say nothing.
+says. The line turned on again (switch 19), switch 18 on puts it behind
+the player inside too, as the reference's, and stays on. Released, the
+switches say nothing.
 
 - **Given** switches 22 and 18 on, **when** the line is placed, **then**
   it keeps its places and only switch 22 turns off; placed again, it
   waits and switch 18 turns off; again, it goes behind.
+- **Given** switches 18 and 22 on, **when** the line is turned on,
+  **then** it goes behind the player, both switches left on; switch 18
+  off, as the engine says.
 
 Why: the reference's switch 18 leaves its followers on the cells they had
 on the map left; the engine has no such cells on the new map, so they
 wait on the player's.
 
-Tests: `tests/studio/follow_me_words_test.gd::test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_keeps_it_waiting`
+Tests: `tests/studio/follow_me_words_test.gd::test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_keeps_it_waiting`,
+`tests/studio/follow_me_words_test.gd::test_the_line_turned_on_with_switch_18_on_goes_behind_the_player_inside_too`
 
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 

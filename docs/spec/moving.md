@@ -936,7 +936,14 @@ step leads from there to the traveller (a wall, the map's edge), the line
 waits hidden on the traveller's cell, as when a follower joins. Between
 two maps that are both `outside`, each follower keeps its place beside
 the traveller. The filter hook
-`followers_placed(how, map)` may answer `behind`, `kept` or `waiting`.
+`followers_placed(how, map, why)`, `why` being `arrived`, may answer
+`behind`, `kept` or `waiting`.
+
+The line turned on again (`enabled`), as the reference makes its
+followers anew: on a map `outside`, the first stands one cell behind the
+traveller, shown, the others under it, where a step leads from there;
+else the line waits hidden on the traveller's cell. The same hook, `why`
+being `shown`, is asked `behind` outside, `waiting` inside.
 
 - **Given** two followers, **when** the player goes through a house's
   door, **then** the first is shown one cell behind the player as it
@@ -953,16 +960,29 @@ the traveller. The filter hook
   warps, **then** the first shows behind it.
 - **Given** a hook answering `waiting`, **then** the follower waits
   hidden on the player's cell; the hook was asked `behind`.
+- **Given** two followers and the line off, the player facing down, **when**
+  the line is turned on on a map outside, **then** the first is shown
+  above the player facing down, the second hidden under it; inside, or
+  with a wall above the player, both wait hidden on the player's cell.
+- **Given** a hook answering `behind`, **when** the line is turned on
+  inside, **then** the first is shown above the player; the hook was
+  asked `waiting`, with the map and `shown`.
 
 Why: the reference repositions its followers at the end of every warp,
 one cell behind the player, visible at once; the line hidden until the
-first step showed the player alone at every door.
+first step showed the player alone at every door. Studio's doors turn
+the line off for the warp and on after it, so where the reference makes
+its followers anew is what shows them there.
 
 Tests: `tests/walking/followers_test.gd::test_a_warp_shows_the_first_follower_at_once_a_cell_behind_the_traveller_the_next_under_it`,
 `tests/walking/followers_test.gd::test_a_warp_with_no_way_behind_the_traveller_leaves_the_line_hidden_on_its_cell`,
 `tests/walking/followers_test.gd::test_between_two_maps_outside_the_line_keeps_its_places`,
 `tests/walking/followers_test.gd::test_from_a_map_inside_to_one_outside_the_line_goes_behind_the_traveller`,
-`tests/walking/followers_test.gd::test_the_followers_placed_hook_may_keep_the_line_waiting_on_the_travellers_cell`
+`tests/walking/followers_test.gd::test_the_followers_placed_hook_may_keep_the_line_waiting_on_the_travellers_cell`,
+`tests/walking/followers_shown_test.gd::test_turned_on_outside_the_first_shows_behind_the_traveller_the_next_under_it`,
+`tests/walking/followers_shown_test.gd::test_turned_on_inside_the_line_waits_on_the_traveller_s_cell`,
+`tests/walking/followers_shown_test.gd::test_turned_on_outside_with_no_way_behind_the_line_waits_on_the_traveller_s_cell`,
+`tests/walking/followers_shown_test.gd::test_the_followers_placed_hook_says_where_the_line_turned_on_stands`
 
 ### MVE-069 `enabled` and the `followers_shown` hook keep the line off a map
 
