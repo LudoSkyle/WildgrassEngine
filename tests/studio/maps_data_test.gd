@@ -171,6 +171,8 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 		. is_equal([[1.875, 0.9375], 0.5, {"x": 4.0, "y": 7.0}])
 	)
 	assert_array([written["stairs_factor"], written["stairs_slowest"]]).is_equal([0.5, 0.9375])
+	# The running shoes: switch 53.
+	assert_str(written["run_condition"]).is_equal("switch_53")
 
 
 # An imported game surfs as the reference: its common events, switch 4.

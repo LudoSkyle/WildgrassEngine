@@ -233,6 +233,13 @@ var daycare: WgDaycareService:
 	set(_value):
 		_refuse_replace(&"daycare")
 
+## What each step on the map does to the party: poison, friendship.
+var field_steps: WgFieldSteps:
+	get:
+		return services.field_steps
+	set(_value):
+		_refuse_replace(&"field_steps")
+
 var item_effects: WgItemEffectsService:
 	get:
 		return services.item_effects

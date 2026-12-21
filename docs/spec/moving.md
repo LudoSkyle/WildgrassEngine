@@ -298,6 +298,36 @@ Tests: `tests/walking/walker_test.gd::test_ice_slides_the_walker_straight_until_
 `tests/walking/walker_test.gd::test_a_walker_that_does_not_slide_walks_on_ice`,
 `tests/walking/walker_test.gd::test_feet_go_on_from_step_to_step_and_freeze_on_ice`
 
+### MVE-137 An arrow slides the walker its way, on past it, until it is stopped or on a stop
+
+A cell's tile data `arrow` (a direction) slides a walker that steps onto
+it, as ice: its next steps go the arrow's way, facing it, asked nothing;
+the way is kept off the arrows, as the reference's Rocket hideout, until a
+step is refused or the walker ends a step on a cell whose `slide_stop` is
+on. An arrow whose `arrow_turns` is on turns the walker a quarter left at
+each cell (down, right, up, left) instead, and once more as a step is
+refused, as the reference's. A current or a slope on the way
+forgets the arrow. A walker whose `slides` is off walks over arrows.
+
+- **Given** an arrow down and a wall four cells below it, **when** a
+  walker steps onto the arrow, **then** it slides down to the cell above
+  the wall, facing down, asked nothing; a step onto ice then slides the
+  way it went.
+- **Given** an arrow down and a stop two cells below, **then** the walker
+  stops on the stop.
+- **Given** a turning arrow right, **when** a walker facing right steps
+  onto it, **then** it slides right facing up, then left, and ends
+  facing down at the wall.
+- **Given** a slope after an arrow right, **then** the walker slides down
+  the slope and stops off it.
+- **Given** a walker that does not slide, **then** it stays on the arrow.
+
+Tests: `tests/walking/arrows_test.gd::test_an_arrow_slides_the_walker_its_way_on_past_it_until_stopped`,
+`tests/walking/arrows_test.gd::test_a_stop_ends_an_arrow_s_slide_on_it`,
+`tests/walking/arrows_test.gd::test_a_turning_arrow_turns_the_walker_a_quarter_left_at_each_cell`,
+`tests/walking/arrows_test.gd::test_a_slope_on_the_way_forgets_the_arrow`,
+`tests/walking/arrows_test.gd::test_a_walker_that_does_not_slide_walks_over_arrows`
+
 ## Animation
 
 ### MVE-019 Each state plays its animation facing its way, or falls back on the walk
@@ -431,6 +461,18 @@ Decided at each step.
 Tests: `tests/walking/player_test.gd::test_the_run_action_runs`,
 `tests/walking/player_test.gd::test_with_auto_run_walking_runs_the_run_action_not_held`
 
+### MVE-136 The player runs only while the `movement` config's `run_condition` holds
+
+A story condition, empty by default: always. Held or with `auto_run`, the
+player walks while it does not hold, as the reference's player before its
+running shoes (Studio's switch 53, given by a script).
+
+- **Given** `run_condition` `shoes`, **when** the player walks with the
+  run action held, or with `auto_run`, **then** it walks; `shoes` set,
+  **then** the next step runs.
+
+Tests: `tests/walking/player_test.gd::test_the_run_condition_lets_the_player_run_only_while_it_holds`
+
 ### MVE-030 Nothing is read while a screen is open or a warp runs
 
 - **Given** a menu open, **when** Right is held, **then** the player neither
@@ -545,14 +587,14 @@ Tests: `tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_area`,
 `tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_map_and_area_wherever_the_map_is_shown`,
 `tests/walking/characters_test.gd::test_a_wanderer_never_walks_into_a_neighbour_shown_beside_its_map`
 
-### MVE-040 A wanderer never steps onto a ledge or onto ice
+### MVE-040 A wanderer never steps onto a ledge, ice or an arrow
 
 It would leave its area with no way back.
 
-- **Given** a wanderer boxed by walls, a ledge and ice, **when** it wanders,
-  **then** it never leaves its cell.
+- **Given** a wanderer boxed by a wall, a ledge, ice and an arrow, **when**
+  it wanders, **then** it never leaves its cell.
 
-Tests: `tests/walking/characters_test.gd::test_a_wanderer_never_steps_onto_a_ledge_or_ice`
+Tests: `tests/walking/characters_test.gd::test_a_wanderer_never_steps_onto_a_ledge_ice_or_an_arrow`
 
 ### MVE-041 A wanderer waits its pause, and may only turn
 

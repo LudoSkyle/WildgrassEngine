@@ -337,6 +337,9 @@ const LABELS: Dictionary[String, String] = {
 	"wg.hatching.oh": "100036:37",
 	"wg.hatching.hatched": "100036:38",
 	"wg.hatching.nickname": "100036:39",
+	"wg.poison.cured": "100022:110",
+	# The reference's own line, 22:185, is empty in Studio's texts.
+	"wg.poison.fainted": "100019:0",
 	"wg.shop.held": "100011:17",
 	"wg.shop.in_stock": "9003:0",
 	"wg.shop.no_money": "100011:24",
@@ -401,6 +404,8 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.evolution.evolved": {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"},
 	"wg.hatching.hatched": {"PKNAME(0000)": "pokemon"},
 	"wg.hatching.nickname": {"PKNAME(0000)": "pokemon"},
+	"wg.poison.cured": {"PKNICK(0000)": "pokemon"},
+	"wg.poison.fainted": {"PKNICK(0000)": "pokemon"},
 	"wg.shop.one": {"NUM2(0001)": "count", "ITEM2(0000)": "item", "NUM7(0002)": "money"},
 	"wg.shop.confirm": {"NUM2(0001)": "count", "ITEM2(0000)": "item", "NUM7(0002)": "money"},
 	"wg.shop.tm": {"NUM3(0000)": "number", "MOVE(0001)": "move", "NUM7(0002)": "money"},

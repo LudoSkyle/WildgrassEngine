@@ -128,7 +128,11 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **Headbutt**: the action key with no event answering, the player facing a cell of system tag HeadButt (a tree to shake), runs common event 20, after the dive and before the surf, as the reference. Without common event 20, nothing.
 
-**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give. A new game starts with the line off, as switch 19 is. A game made of an imported Studio project (its script context Studio's, or made from it) gets the same, without being a Studio project itself.
+**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give.
+
+**The Move Reminder in the party screen**: with switch 47 on, the party screen offers Studio's text 9009:0 on a Pokémon with a move to be reminded of (no egg), before Follow and Give; it opens the move reminder on it. A new game starts with the line off, as switch 19 is.
+
+**Switches and variables the engine keeps**: switch 1 is the gender played, both ways; variable 1 the player's id; variables 2 and 3 the species seen and caught, in any Pokédex; switch 24 (Strength in use) turns off at each warp; switch 53 lets the player run (its running shoes); the clock's switches 7 and 8 and variables 10 to 16 (the clock in [Studio: import a project](Studio-Import-a-project)). A game made of an imported Studio project (its script context Studio's, or made from it) gets all of these and the followers, the dive and Headbutt too, without being a Studio project itself.
 
 **Screens**: fifteen drawn as Studio's ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 

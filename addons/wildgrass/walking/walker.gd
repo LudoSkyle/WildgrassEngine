@@ -143,7 +143,13 @@ var cell: Vector2i:
 var is_moving := false
 var is_running := false
 var is_jumping := false
-var is_sliding := false
+## True while it slides (ice, a current, a slope, an arrow); set false, the
+## way the last arrow sent it is forgotten.
+var is_sliding := false:
+	set(value):
+		is_sliding = value
+		if not value:
+			_arrow = Vector2i.ZERO
 ## The cell it ends on: the one its step goes to, else its own.
 var destination: Vector2i:
 	get:
@@ -188,6 +194,10 @@ var _step_held := false
 var _heading := Vector2i.ZERO
 ## The way down of the slope it stands on (tile data `slope`); zero: none.
 var _slope := Vector2i.ZERO
+## The way the last arrow sent it while it slides (tile data `arrow`), and
+## whether that arrow turns it; zero: none.
+var _arrow := Vector2i.ZERO
+var _arrow_turns := false
 var _pushing := false
 var _pushed := false
 ## True once the step reached halfway into its last cell.
@@ -483,14 +493,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	_to_cell = landing
 	_to_level = next_level
 	walkers.hold(self, landing, next_level)
-	if (
-		slides
-		and (
-			tiles.data(landing, &"ice") == true
-			or current_at(landing) != Vector2i.ZERO
-			or _WalkerGround.slides_down(self, slope_at(landing))
-		)
-	):
+	if _WalkerGround.slides_onto(self, landing):
 		is_sliding = true
 	swamp = swamp_at(landing)
 	if is_jumping:
@@ -532,12 +535,7 @@ func _finish_step() -> void:
 	_WalkerDrawing.lift(self)
 	walkers.settle(self, _cell, level)
 	_slope = slope_at(_cell)
-	if (
-		is_sliding
-		and walkers.tiles.data(_cell, &"ice") != true
-		and current_at(_cell) == Vector2i.ZERO
-		and _slope == Vector2i.ZERO
-	):
+	if is_sliding and not _WalkerGround.slides_on(self):
 		is_sliding = false
 	step_finished.emit(_cell)
 	if _is_traveller():
