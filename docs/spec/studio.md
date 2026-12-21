@@ -1970,21 +1970,23 @@ character stands on (0 where there is none); `gp.front_system_tag` and
 
 Tests: `tests/studio/dive_test.gd::test_a_cell_s_tags_read_by_every_word_alike`
 
-### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
+### STU-086 Switches 23, 17, 76, 20, 21, 6 and variables 23 to 25 are the engine's, named by the Studio configs
 
 The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76
 (held on it) are the `ride` config's `bike_flags` and `held_flag`; 20 and
 21 (fly or dig out of the map) the `map` config's `fly_flag` and
 `dig_flag`, read by its `bike_condition`; variables 23 to 25 its
 `way_back_values` (RID-034, MAP-059, MAP-060); common event 15 its
-`fly_event`, variables 26 to 28 its `fly_values` (MAP-063). The layer gives them as
+`fly_event`, variables 26 to 28 its `fly_values` (MAP-063); switch 6 (the
+links off) its `links_off_flag` (MAP-067). The layer gives them as
 config sources; the import writes them into `ride.json` and `map.json`:
 an imported game runs without the layer.
 
 - **Given** the layer installed, **then** the `ride` config's
   `bike_condition` is `switch_20|switch_21`, its `bike_flags` 23 and 17,
-  its `held_flag` 76; the `map` config's flags 20 and 21, its way back
-  variables 23 to 25, its fly event 15 and variables 26 to 28.
+  its `held_flag` 76; the `map` config's flags 20 and 21, its links off
+  6, its way back variables 23 to 25, its fly event 15 and variables 26 to
+  28.
 - **Given** a game's `map.json` with its tile size, **when** the map
   numbers are imported, **then** its tile size stays and the flags and
   values are Studio's; `ride.json` likewise.

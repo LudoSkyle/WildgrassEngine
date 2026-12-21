@@ -96,7 +96,9 @@ const RIDE := {
 ## flies out (outside), 21 where one digs out (inside); a warp from outside
 ## inside keeps the way back in variables 23 to 25. Fly (feature 42) runs
 ## common event 15, variables 26 to 28 holding the map's number, x and y.
+## Switch 6 on as a map is set up shows it without the maps it links to.
 const MAP := {
+	"links_off_flag": "switch_6",
 	"fly_flag": "switch_20",
 	"dig_flag": "switch_21",
 	"way_back_values": ["variable_23", "variable_24", "variable_25"],
