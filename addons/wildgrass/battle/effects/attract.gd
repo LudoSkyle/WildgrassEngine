@@ -18,6 +18,8 @@ var loved: WgBattler:
 		return _loved.get_ref() as WgBattler
 
 var _loved: WeakRef
+## True once the one it loves left the field or fainted, unsaid.
+var _left := false
 
 
 func _init(by: WgBattler) -> void:
@@ -25,9 +27,13 @@ func _init(by: WgBattler) -> void:
 	_loved = weakref(by)
 
 
+## Over for good once the one it loves left the field: back at the front
+## from a rotation's back (feature 46) or from its ball, it is not loved
+## again.
 func is_dead() -> bool:
 	var by := loved
-	return super() or by == null or not by.on_field() or not by.is_alive()
+	_left = _left or by == null or not by.on_field() or not by.is_alive()
+	return super() or _left
 
 
 func on_move_prevention_user(
