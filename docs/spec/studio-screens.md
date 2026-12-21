@@ -2990,7 +2990,8 @@ from the bottom (as far below it), in 0.2 s, a whole pixel at a time
 their place. A bar hidden at once as the battle begins stays in: its
 first showing is at once. A bar hidden while unseen is out: shown, it
 slides in. Shown or hidden again on its way, it turns back from where it
-is. They slide whenever the battle shows or hides them (BTL-091): the
+is. Shown again before it has moved (a move's animation shows the bars
+back, then its HP again), it still slides to its own place. They slide whenever the battle shows or hides them (BTL-091): the
 player's choosing, Y, the description, the last item, a move going
 through, a Pokémon fainting, called back, sent out or caught.
 
@@ -3002,8 +3003,12 @@ through, a Pokémon fainting, called back, sent out or caught.
 - **Given** a double's second bar in, **when** hidden at once then
   shown, **then** at its place at once; hidden on its way while unseen
   then shown, **then** at the bottom edge.
+- **Given** the player's bar and the foe's out, **when** each is shown
+  twice before the time moves, **then** 0.2 s later each at its place,
+  (2, 198) and (184, 9); hidden then shown twice again, (2, 198) again.
 
 Tests: `tests/studio/battle_motion_look_test.gd::test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is`,
+`tests/studio/battle_motion_look_test.gd::test_a_bar_shown_twice_before_it_moves_still_slides_in_to_its_place`,
 `tests/studio/battle_motion_look_test.gd::test_a_foe_s_bar_slides_up_out_of_the_top_then_back_down`,
 `tests/studio/battle_motion_look_test.gd::test_a_bar_hidden_at_once_shows_at_once_one_hidden_unseen_slides_in`,
 `tests/studio/battle_last_item_look_test.gd::test_confirm_or_x_again_uses_it_cancel_takes_it_away`

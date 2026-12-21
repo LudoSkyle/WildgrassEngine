@@ -105,6 +105,20 @@ func test_the_screen_s_scroll_goes_back_when_the_player_reaches_a_map() -> void:
 	assert_vector(services.screen.scroll_offset).is_equal(Vector2.ZERO)
 
 
+func test_a_scene_s_tone_goes_at_once_when_the_player_reaches_a_map_while_the_day_is_on() -> void:
+	var services := _build()
+	services.screen.tone_to(Vector4(-255, -255, -255, 0), 0.5)
+	services.screen.advance(1.0 / 60.0)
+	services.maps.traveller_arrived.emit(Vector2i.DOWN, null)
+	services.screen.advance(1.0 / 60.0)
+	assert_vector(services.screen.tone).is_equal(Vector4.ZERO)
+	assert_float(services.screen.day_share).is_equal(1.0)
+	services.daytime.config().load_data({"on_flag": "lit"}, "test")
+	services.screen.tone_to(Vector4(-255, -255, -255, 0))
+	services.maps.traveller_arrived.emit(Vector2i.DOWN, null)
+	assert_vector(services.screen.tone).is_equal(Vector4(-255, -255, -255, 0))
+
+
 func test_a_service_given_before_the_build_is_kept() -> void:
 	var services := WgServices.new()
 	var given_log := WgLogService.new()

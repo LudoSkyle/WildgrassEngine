@@ -231,6 +231,32 @@ func test_a_bar_hidden_at_once_shows_at_once_one_hidden_unseen_slides_in() -> vo
 	assert_that(own.position).is_equal(Vector2(screen.double_bars[2].x, 240 + _height(own)))
 
 
+func test_a_bar_shown_twice_before_it_moves_still_slides_in_to_its_place() -> void:
+	var screen := _choosing()
+	var own := screen._bar(0)
+	var foe := screen._bar(1)
+	foe.shown = false
+	screen.advance(0.2)
+	assert_bool(own.visible).is_false()
+	assert_bool(foe.visible).is_false()
+	# A move's animation shows the bars back, then its HP shows them again,
+	# before the screen's clock moves.
+	for bar: WgBattleBar in [own, foe]:
+		bar.shown = true
+		bar.shown = true
+	screen.advance(0.2)
+	assert_that(own.position).is_equal(Vector2(2, 198 + own.bounce))
+	assert_that(foe.position).is_equal(Vector2(184, 9))
+	# Hidden, then shown twice again: the same place.
+	own.shown = false
+	screen.advance(0.2)
+	assert_that(own.position).is_equal(Vector2(2, 198))
+	own.shown = true
+	own.shown = true
+	screen.advance(0.2)
+	assert_that(own.position).is_equal(Vector2(2, 198 + own.bounce))
+
+
 ## The words of the message window and their shadows: their opacity, the
 ## window's frame's, and the whole window's.
 func _window(screen: WgStudioBattleScreen) -> Array:

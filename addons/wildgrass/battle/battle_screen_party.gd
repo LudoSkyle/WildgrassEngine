@@ -82,6 +82,7 @@ static func party(screen: WgBattleScreen, forced: bool, trapped := -1) -> int:
 					"out": out[0] if not out.is_empty() else -1,
 					"outs": out,
 					"trapped": trapped,
+					"fighting": fighting(battle),
 				}
 			)
 		)
@@ -122,6 +123,16 @@ static func replace(screen: WgBattleScreen) -> void:
 					break
 
 
+## The player's own Pokémon in `battle`, by their index there: the team it
+## was given (not the party's whole), a level cap's copies; not an ally's.
+static func fighting(battle: WgBattle) -> Array[WgPokemon]:
+	var found: Array[WgPokemon] = []
+	for battler: WgBattler in battle.sides[0]:
+		if battler.trainer_index == 0:
+			found.append(battler.pokemon)
+	return found
+
+
 ## True while `own` is still to choose.
 static func still(screen: WgBattleScreen, own: WgBattler) -> bool:
 	var battle := screen.battle
@@ -150,6 +161,7 @@ static func _item_on_party(screen: WgBattleScreen, id: StringName) -> WgBattleCh
 		"asks_move": _BattleBag.item_asks_move(battle, id),
 		"refusal": refusal,
 		"battle_moves": screen._battle_moves,
+		"fighting": fighting(battle),
 	}
 	var opened := screens.open(&"party", args) as WgPartyScreen
 	if opened == null:

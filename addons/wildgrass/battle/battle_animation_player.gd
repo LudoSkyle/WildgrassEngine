@@ -9,10 +9,12 @@ extends RefCounted
 const _Animation := preload("res://addons/wildgrass/battle/battle_animation.gd")
 ## The cells a part plays at most at once: the reference's 16.
 const CELLS := 16
-## The screen's point of a `SCREEN` cell, and the point it is turned
-## through for a foe's Pokémon, as the reference's.
+## The screen's point of a `SCREEN` cell, as the reference's, and the
+## point it is turned through for a foe's Pokémon: the reference's turn
+## (220 - y), its lift of 24 counted once, not again after the turn (on the
+## player's picture, not 48 pixels over it).
 const SCREEN_POINT := Vector2(160, 136)
-const SCREEN_TURN := Vector2(160, 86)
+const SCREEN_TURN := Vector2(160, 110)
 ## The screen's point a `SCREEN` picture cell puts a picture's foot at, by
 ## its offset, as the reference's.
 const PICTURE_POINT := Vector2(160, 160)

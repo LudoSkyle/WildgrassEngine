@@ -326,6 +326,18 @@ Why: the reference writes the day's tone and a scene's into the same tone,
 so the clock wipes a scene's tone at its next change (each minute with a
 set of a tone each hour); here it lasts until the scene takes it back.
 
+### TIM-067 While the day and night are on, a scene's tone goes at once when the player reaches a map
+
+The same map included: a scene that darkens the screen, then moves the
+player, finds it shown again, as the reference redraws the map with the
+day's tone. With the day and night off, the scene's tone stays.
+
+- **Given** a scene's tone toward black, under way, **when** the player
+  reaches a map, **then** the tone is neutral and the day has its whole
+  share back; with `on_flag` off, a black tone stays black.
+
+Tests: `tests/core/services_test.gd::test_a_scene_s_tone_goes_at_once_when_the_player_reaches_a_map_while_the_day_is_on`
+
 ## A Studio project's day
 
 ### TIM-023 A Studio project's day is the reference's: its hours, its moments untinted, its default set

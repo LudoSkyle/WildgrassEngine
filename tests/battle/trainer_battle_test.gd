@@ -332,6 +332,30 @@ func test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_
 	)
 
 
+func test_the_pokemon_still_out_are_called_back_unsaid_before_its_picture_comes_back() -> void:
+	# Lost: the foe's Pokémon goes back; won: the player's; a fainted one
+	# not.
+	for case: Array in [[5, 100, "flamon"], [100, 5, "plainmon"]]:
+		var battle := _battle(
+			[_world.make(&"plainmon", [&"tackle"], case[0])],
+			[_world.make(&"flamon", [&"tackle"], case[1])],
+			_trainer([], 0)
+		)
+		battle.start()
+		battle.sides[0 if case[0] == 5 else 1][0].hp = 1
+		var said := World.said(_turn(battle))
+		var back := said.find("trainer back")
+		assert_str(said[back - 1]).override_failure_message(str(said)).is_equal(
+			"recall %s" % case[2]
+		)
+		(
+			assert_int(
+				said.filter(func(text: String) -> bool: return text.begins_with("recall")).size()
+			)
+			. is_equal(1)
+		)
+
+
 ## A trainer's battle, the player with two Pokémon against two, its first
 ## one about to be knocked out.
 func _two_on_two() -> WgBattle:

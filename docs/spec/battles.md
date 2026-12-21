@@ -1840,10 +1840,9 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 
 As the reference's RPG Maker animations: a cell standing for the user's
 or the target's picture moves, zooms and fades it; a screen cell stands
-at (160, 136), turned through (160, 86) for a foe's move (the
-reference's (160, 36) less its offset); a screen cell moving a picture
-on a single target, not turned, puts its foot at (160, 160) and its
-offset; turned, or on several targets, it moves each picture from where
+at (160, 136), turned through (160, 110) for a foe's move; a screen
+cell moving a picture on a single target, not turned, puts its foot at
+(160, 160) and its offset; turned, or on several targets, it moves each picture from where
 it stands as that point moves from its first; the sheet's colours turn
 by its hue; a timing plays a sound or flashes at its frame.
 A scene's `AnimationPlayer` plays on the same clock and moves the
@@ -1854,7 +1853,10 @@ of 14 pixels and its shake of 8. Turned, the reference puts the picture
 at 320 − x, 220 − y, a formula made for its old 640 × 480 screen: the
 player's Pokémon, at rest at (78, 184), jumps to (92, 96), 88 pixels up.
 On several targets, it brings them all to the same point, one over the
-other. Both are visible faults of the reference, not kept.
+other. A screen cell turned, the reference lifts it by 24 again after
+turning it (220 − y): a foe's move on the player's Pokémon plays 48
+pixels over its picture. All three are visible faults of the reference,
+not kept.
 
 - **Given** a full form whose cells move the target's picture by 10 and
   zoom it, **when** it plays, **then** the picture moved and zoomed, and
@@ -1863,7 +1865,7 @@ other. Both are visible faults of the reference, not kept.
   **when** it plays, **then** the picture moved, then back, its sound
   played.
 - **Given** a screen cell at (10, 4), **when** a foe's move plays it,
-  **then** it stands at (150, 32).
+  **then** it stands at (150, 80).
 - **Given** a foe's Quick Attack whose cells turn (`TURN_CELLS`), **when**
   it plays, **then** each offset and cell turned, on the top of the
   player's picture, its own picture moved the other way; mirrored

@@ -151,9 +151,11 @@ func slide(seconds: float) -> void:
 
 
 ## Shown, it comes from where it is, at once if in; hidden, it goes as
-## time goes, or is out at once if unseen.
+## time goes, or is out at once if unseen. Its place is read only where it
+## rests there: in, or out and unseen; out and seen it stands at its edge
+## (shown again before the time moved).
 func _shown_changed() -> void:
-	if _in == 0.0 or _in == 1.0:
+	if _in == 1.0 or (_in == 0.0 and not visible):
 		_home = position - Vector2(0.0, _lifted)
 	if shown:
 		visible = true

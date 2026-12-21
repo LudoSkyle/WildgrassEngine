@@ -14,7 +14,7 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 | `fuse`, `separate` | `Wildgrass.party.choose({"mode": &"fuse", …})` | no question: confirm picks the Pokémon at once |
 | `give` | the bag's Give | Give, Summary, Cancel |
 | `use` | an item used from the bag (`Wildgrass.party.use_item(id)`) | Use, Summary, Cancel; each place says Able or Unable |
-| `battle`, `battle_item` | a battle | Switch; an item used on a Pokémon |
+| `battle`, `battle_item` | a battle | Switch; an item used on a Pokémon; the battle's own Pokémon shown (`fighting`: its team, its level cap's copies), not the party's |
 
 - Up and down go a column, left and right a place, round the party; cancel goes back a step, then closes.
 - The screen follows the party while open: a Pokémon added, moved or gone shows at once.

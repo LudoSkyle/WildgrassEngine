@@ -23,7 +23,8 @@
 ## take closes with it as `chosen`, and for an item that asks a move
 ## (`asks_move`) the move of `battle_moves`, `func(index) ->
 ## Array[WgMoveSlot]`, chosen on the summary, as `chosen_move`; nothing is
-## used here, the battle uses it) or `fuse` (as the reference's absofusion:
+## used here, the battle uses it; in both, the battle's own Pokémon,
+## `fighting`, are shown in place of the party's) or `fuse` (as the reference's absofusion:
 ## Confirm picks a Pokémon of species `base`, then one of the `partners`
 ## species to fuse into it, `fuse()` of the party; closes once fused) or
 ## `separate` (Confirm on a fused Pokémon of species `base` separates it,
@@ -211,6 +212,10 @@ var out := -1
 var outs: Array[int] = []
 ## The `battle` mode's Pokémon held in (Wrap), -1 if none: none is sent.
 var trapped := -1
+## In the `battle` and `battle_item` modes: the battle's own Pokémon, in
+## its order (a team chosen, a level cap's copies), shown instead of the
+## party's; empty: the party's.
+var fighting: Array[WgPokemon] = []
 
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
@@ -238,6 +243,7 @@ func _on_open(args: Dictionary) -> void:
 	out = int(args.get("out", -1))
 	outs.assign(args.get("outs", [out]))
 	trapped = int(args.get("trapped", -1))
+	fighting.assign(args.get("fighting", []))
 	refusal = args.get("refusal", Callable())
 	battle_moves = args.get("battle_moves", Callable())
 	asks_move = bool(args.get("asks_move", false))
@@ -252,7 +258,7 @@ func _on_open(args: Dictionary) -> void:
 			party.log.error(&"party", "a team of %d Pokémon: from 1 to 6" % count)
 			close()
 			return
-	if party.is_empty():
+	if shown().is_empty():
 		party.log.warn(&"party", "the party screen opened with no Pokémon")
 		close()
 		return
@@ -305,6 +311,18 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
+## The Pokémon shown, in order: the battle's (`fighting`), else the party's.
+func shown() -> Array[WgPokemon]:
+	return party.all() if fighting.is_empty() else fighting.duplicate()
+
+
+## The Pokémon shown at `at`, null past them.
+func pokemon_at(at: int) -> WgPokemon:
+	if fighting.is_empty():
+		return party.at(at)
+	return fighting[at] if at >= 0 and at < fighting.size() else null
+
+
 ## The places, a Pokémon each.
 func _build() -> void:
 	var holder := get_node_or_null(places)
@@ -315,7 +333,7 @@ func _build() -> void:
 		holder.remove_child(place)
 		place.queue_free()
 	_places.clear()
-	for at in party.size():
+	for at in shown().size():
 		var place := place_scene.instantiate() as WgPartyPlace
 		place.texts = texts
 		place.items = items
@@ -323,7 +341,7 @@ func _build() -> void:
 		holder.add_child(place)
 		if at < positions.size():
 			place.position = positions[at]
-		place.show_pokemon(party.at(at))
+		place.show_pokemon(pokemon_at(at))
 		_Cursor.listen(self, place, at)
 		_places.append(place)
 
@@ -410,7 +428,7 @@ func _confirm() -> void:
 		Step.MOVE_WHERE:
 			_swap()
 		Step.ITEM_WHICH:
-			if party.at(index).held_item.is_empty():
+			if pokemon_at(index).held_item.is_empty():
 				_buzz()
 				return
 			_pick(Step.ITEM_WHERE, item_where_text)
@@ -429,7 +447,7 @@ func _start(wanted: Step) -> void:
 		await _Modes.validate(self)
 		_busy = false
 		return
-	if mode != &"menu" or step != Step.NORMAL or party.size() <= 1:
+	if mode != &"menu" or step != Step.NORMAL or shown().size() <= 1:
 		_buzz()
 		return
 	step = wanted
@@ -459,8 +477,8 @@ func _swap_items() -> void:
 	if _picked == index:
 		_buzz()
 		return
-	var first := party.at(_picked)
-	var second := party.at(index)
+	var first := pokemon_at(_picked)
+	var second := pokemon_at(index)
 	var held := first.held_item
 	first.held_item = second.held_item
 	second.held_item = held
@@ -503,7 +521,7 @@ func refresh_places() -> void:
 
 ## Asks what to do with the Pokémon under the cursor, and does it.
 func _ask_what() -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	var choices: Array = []
 	var acts: Array[Callable] = []
 	if mode == &"menu" and not pokemon.is_egg() and moves != null:
@@ -526,7 +544,7 @@ func _ask_what() -> void:
 		ids.append(&"summary")
 	# A choice that can't be taken isn't shown (the reference greys it).
 	if mode == &"menu":
-		if party.size() > 1:
+		if shown().size() > 1:
 			choices.append(move_choice)
 			acts.append(_pick.bind(Step.MOVE_WHERE, move_where_text))
 			ids.append(&"move")
@@ -593,10 +611,12 @@ func _select() -> void:
 ## Closes with the Pokémon under the cursor sent into the battle, unless one
 ## is `trapped`, it is an egg, fainted or already there (said, as the reference).
 func _send() -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	var values := {"values": {"pokemon": pokemon.display_name()}}
-	if trapped >= 0 and party.at(trapped) != null:
-		await dialogue.say(trapped_text, {"values": {"pokemon": party.at(trapped).display_name()}})
+	if trapped >= 0 and pokemon_at(trapped) != null:
+		await dialogue.say(
+			trapped_text, {"values": {"pokemon": pokemon_at(trapped).display_name()}}
+		)
 	elif pokemon.is_egg():
 		await dialogue.say(egg_battle_text)
 	elif not pokemon.is_alive():
@@ -614,7 +634,7 @@ func _use_move(common_event: int) -> void:
 	var hooks := services.hooks if services != null else null
 	if (
 		hooks != null
-		and not bool(hooks.filter(&"map_move_usable", true, [party.at(index), common_event]))
+		and not bool(hooks.filter(&"map_move_usable", true, [pokemon_at(index), common_event]))
 	):
 		await dialogue.say(no_effect_text)
 		return
@@ -627,7 +647,7 @@ func _use_move(common_event: int) -> void:
 ## says "It won't have any effect.", the menu staying; on the screen, done
 ## here; on the map, the screen closes with it as `used_call`.
 func _use_field(use: Dictionary) -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	if not party.field_moves.can_use(use, pokemon):
 		await dialogue.say(no_effect_text)
 		return
@@ -644,8 +664,8 @@ func _summary() -> void:
 	var opened := screens.open(
 		&"summary",
 		{
-			"pokemon": party.at(index),
-			"list": party.all(),
+			"pokemon": pokemon_at(index),
+			"list": shown(),
 			"battle": mode in [&"battle", &"battle_item"]
 		}
 	)
@@ -657,7 +677,7 @@ func _summary() -> void:
 ## Gives the Pokémon an item chosen in the bag, the one it held back in
 ## the bag, as the reference.
 func _give() -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	if pokemon.is_egg():
 		await dialogue.say(egg_text)
 		return
@@ -679,7 +699,7 @@ func _give() -> void:
 ## The `give` mode's Give: the bag's item to the Pokémon under the cursor,
 ## then closed; an egg holds nothing, and the screen stays.
 func _give_and_close() -> void:
-	if party.at(index).is_egg():
+	if pokemon_at(index).is_egg():
 		await dialogue.say(egg_text)
 		return
 	await _hand(item)
@@ -692,7 +712,7 @@ func _give_and_close() -> void:
 ## unless the use `stays` and the bag has one more (a TM: another may learn
 ## it). One it can't help says so, and the screen stays.
 func _use_on() -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	var found := items.item(item)
 	var how := items.pokemon_use_of(found)
 	if not _helps(pokemon):
@@ -722,7 +742,7 @@ func _use_on() -> void:
 func _use_in_battle() -> void:
 	var refused := str(refusal.call(index)) if refusal.is_valid() else ""
 	if not refused.is_empty():
-		await dialogue.say(refused, {"values": {"pokemon": party.at(index).display_name()}})
+		await dialogue.say(refused, {"values": {"pokemon": pokemon_at(index).display_name()}})
 		return
 	if asks_move:
 		var slots: Array = battle_moves.call(index) if battle_moves.is_valid() else []
@@ -774,7 +794,7 @@ func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot
 ## cancelled, or with no summary screen.
 func _pick_move(text: String, can: Callable, slots: Variant = null) -> int:
 	var args := {
-		"pokemon": party.at(index),
+		"pokemon": pokemon_at(index),
 		"choose_move": text,
 		"move_can": can,
 		"refused": no_effect_text,
@@ -818,7 +838,7 @@ func _show_able() -> void:
 		"notes", [able_text, unable_text, unable_text]
 	)
 	for at in _places.size():
-		var can: Variant = _can(party.at(at))
+		var can: Variant = _can(pokemon_at(at))
 		var kind: StringName = &"learned" if can == null else &"able" if can else &"unable"
 		var note: String = notes[2] if can == null else notes[0] if can else notes[1]
 		_places[at].show_note(texts.label(note), kind)
@@ -827,7 +847,7 @@ func _show_able() -> void:
 ## Hands `given` to the Pokémon under the cursor, the one it held back in
 ## the bag, and says so; nothing if it already holds it or the bag has none.
 func _hand(given: StringName) -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	var held := pokemon.held_item
 	if held == given or bag == null:
 		return
@@ -856,7 +876,7 @@ func _hand(given: StringName) -> void:
 
 ## Puts the Pokémon's item back in the bag.
 func _take() -> void:
-	var pokemon := party.at(index)
+	var pokemon := pokemon_at(index)
 	var held := pokemon.held_item
 	if held.is_empty() or bag == null:
 		return

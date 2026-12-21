@@ -86,7 +86,7 @@ A sheet alone is read as a `WgBattleAnimation` (`WgBattleAnimation.from_sheet()`
 | `columns` | its cells across; 0 (the default): as many as its width holds |
 | `hue` | degrees its colours turn |
 | `anchor` | where a cell on a Pokémon stands: `TOP`, `MIDDLE` or `BOTTOM` of its picture, or its bottom on the picture's (`FOOT`) |
-| `reverse` | for a foe's move: `TURN` (offsets turned), `TURN_CELLS` (cells turned too), `MIRROR` (mirrored), `NEVER` |
+| `reverse` | for a foe's move: `TURN` (offsets turned; a `SCREEN` cell's point turned through (160, 110)), `TURN_CELLS` (cells turned too), `MIRROR` (mirrored), `NEVER` |
 | `frames` | each frame's cells, `WgBattleAnimation.CELL_FIELDS` numbers each: pattern, x, y, zoom across and down, angle, mirror, opacity, blending, focus |
 | `timings` | at a `frame`: a `sound` (with `volume` and `pitch`), a `flash` of the `picture` or the `screen` (its `color`, fading in `seconds`), or `hide` the picture that long |
 
