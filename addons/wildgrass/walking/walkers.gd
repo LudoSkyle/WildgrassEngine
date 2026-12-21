@@ -67,6 +67,8 @@ var menu: _Menu
 var encounters: WgEncountersService
 ## The party, whose eggs hatched on a step play there (`encounter_at`).
 var party: WgPartyService
+## Plays what poison did on a step (`Wildgrass.field_steps`); null: nothing.
+var field_steps: WgFieldSteps
 ## The player runs as it walks, the run action not held (the `auto_run`
 ## option, feature 10).
 var auto_run := false
@@ -356,8 +358,8 @@ func trigger_at(walker: WgWalker) -> void:
 ## held until it is over. Not while it interacts, a script walks it, a screen
 ## is open or the map changes. A step not `counted` (a jump, a slide) counts
 ## no countdown down (feature 31). The Repel worn off on this step is said
-## first, then the eggs hatched play (`play_hatched()` of the party), as the
-## reference's.
+## first, then what poison did (`play()` of the field steps), then the eggs
+## hatched play (`play_hatched()` of the party), as the reference's.
 func encounter_at(walker: WgWalker, counted := true) -> void:
 	if (
 		walker != maps.traveller
@@ -370,7 +372,8 @@ func encounter_at(walker: WgWalker, counted := true) -> void:
 	var pokemon: Dictionary = encounters.roll(walker, counted) if encounters != null else {}
 	var repel_ended: bool = encounters != null and encounters.repel_ended()
 	var hatched := party != null and party.has_hatched()
-	if pokemon.is_empty() and not repel_ended and not hatched:
+	var poisoned := field_steps != null and field_steps.has_news()
+	if pokemon.is_empty() and not repel_ended and not hatched and not poisoned:
 		return
 	walker.is_sliding = false
 	_interactions += 1
@@ -379,6 +382,8 @@ func encounter_at(walker: WgWalker, counted := true) -> void:
 	# The Repel wore off on this step: said first, as the reference's.
 	if repel_ended:
 		await encounters.end_repel()
+	if poisoned:
+		await field_steps.play()
 	if hatched:
 		await party.play_hatched()
 	if not pokemon.is_empty():

@@ -1134,13 +1134,13 @@ Tests: `tests/studio/data_import_test.gd::test_quests_become_the_game_s_their_te
 ### STU-069 The party's, bag's and Pokémon's configs are written as Studio's unless the game has its own
 
 A game's own config is kept as it is, and gets only the party's stored
-switch or the bag's battle pockets when it lacks them; then nothing is
-written.
+switch and poison's switch or the bag's battle pockets when it lacks them;
+then nothing is written.
 
 - **Given** no party config, **when** imported, **then** the chosen
-  variable 43, four holding pockets, Studio's evolution checks and the
-  stored switch 9; **given** the game's own with a size of 3, **then** the
-  size and the stored switch 9 only.
+  variable 43, four holding pockets, Studio's evolution checks, the
+  stored switch 9 and the poison's switch 77; **given** the game's own
+  with a size of 3, **then** the size and switches 9 and 77 only.
 - **Given** a bag of 999, **then** seven pockets, the key items revealed,
   the favourites registered; **given** the game's own count of 5, **then**
   that count and Studio's four battle pockets only.
