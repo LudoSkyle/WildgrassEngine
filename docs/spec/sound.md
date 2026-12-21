@@ -126,6 +126,52 @@ Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was
 Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`,
 `tests/audio/audio_test.gd::test_ambience_crossfades_apart_from_the_music`
 
+### SND-048 A music or an ambience tagged with its loop plays to its loop's end and goes back to its start
+
+An Ogg Vorbis file whose tags give `LOOPSTART` and `LOOPLENGTH` (in
+samples, the names in any case) plays from its start to `LOOPSTART +
+LOOPLENGTH`, then from `LOOPSTART`, over and over: the stream played is a
+copy of the file's, its packets cut after the one holding the loop's end,
+the last page's granule set there (the decoder trims that packet to it), and
+Godot's `loop_offset` at `LOOPSTART`. A loop ending at the file's end keeps
+the file whole. Tags missing, not whole numbers, a length of 0 or a loop
+past the file's end, or headers that cannot be read: the file loops whole
+(SND-007). A jingle or an effect is never cut. A WAV keeps its own loop
+points (Godot's import), an MP3 loops whole.
+
+- **Given** a stream whose first audio page ends at 2624 and whose next
+  blocks are short, tagged with its loop from 1600 for 1250, **when** it is
+  played as a music, **then** it ends with the second short block, its
+  granule 2850, and loops back to 1600 (0.05 s at 32 kHz); the file's own
+  stream untouched.
+- **Given** a loop ending on a block, a page or the stream, **then** that
+  block ends it, that page whole, or the stream whole.
+- **Given** a setup header with one mode, clear bits before its count, a
+  packet of no mode or no audio, **then** the blocks are read as Vorbis
+  says: no mode bit, the count written, no sample.
+- **Given** no tags, half of them, a length of 0, a negative or non-integer
+  start, a loop past the end, a WAV, or headers that cannot be read,
+  **then** nothing is cut.
+- **Given** the same tagged file as the music, the ambience and a jingle,
+  **then** the music and the ambience play the loop, the jingle the file.
+
+Why: many game musics, Studio's among them, hold their loop in these tags,
+and the reference plays them so; Godot's Ogg stream has a loop start but no
+loop end, and its decoder trims the last packet to the stream's last
+granule: a cut there ends the stream on the loop's sample. Measured on the
+Sample's 30 tagged musics: the samples before the seam are the file's, those
+after are its loop start's, to the sample at the mix rate (44.1 kHz); a file
+at another rate is resampled, its seam within a millisecond.
+
+Tests: `tests/audio/loop_points_test.gd::test_a_tagged_stream_ends_with_the_packet_of_its_loop_s_end_and_loops_to_its_start`,
+`tests/audio/loop_points_test.gd::test_a_loop_ending_a_block_keeps_it_and_one_ending_the_stream_keeps_it_whole`,
+`tests/audio/loop_points_test.gd::test_with_one_mode_no_mode_bit_is_read`,
+`tests/audio/loop_points_test.gd::test_the_modes_are_counted_by_the_count_before_them`,
+`tests/audio/loop_points_test.gd::test_a_packet_of_no_mode_or_no_audio_gives_no_sample`,
+`tests/audio/loop_points_test.gd::test_no_loop_tags_a_loop_past_the_end_or_another_stream_give_none`,
+`tests/audio/loop_points_test.gd::test_a_stream_whose_headers_cannot_be_read_gives_none`,
+`tests/audio/loop_points_test.gd::test_the_music_and_the_ambience_play_their_loop_and_a_jingle_none`
+
 ### SND-008 The music and the ambience fade out over the time asked, or at once
 
 `stop_music()` fades the music out over the config's `fade_seconds`.
@@ -358,6 +404,30 @@ for the ambience, apart.
 Tests: `tests/audio/places_test.gd::test_a_map_without_music_of_its_own_may_keep_the_one_playing`,
 `tests/audio/places_test.gd::test_the_ambience_is_kept_apart_from_the_music`
 
+### SND-049 A map plays its music and its ambience at its own volume and pitch
+
+`music_volume`, `music_pitch`, `ambience_volume`, `ambience_pitch`, 1 the
+file's own; on arrival, crossing, and when the map's sounds play again. The
+same music on the next map goes on, at that map's. The music under a ride
+comes back at the volume and pitch it played at, a game loaded too.
+
+- **Given** a map playing `town` at 0.5 and pitch 1.5 and `wind` at 0.25
+  and pitch 0.75, **when** the player arrives, **then** both play so; on
+  the square (`town`, 1), the same music goes on at 1.
+- **Given** those sounds played otherwise, **when** the map's sounds play
+  again, **then** at the map's volume and pitch.
+- **Given** a ride started in the town, then that map passed, **when** it
+  ends on a porch keeping the music, **then** `town` plays at 0.5 and 1.5; over a music at 0.25 and
+  0.75, saved and loaded, that music at 0.25 and 0.75; a save naming the
+  music under the ride alone gives it at 1.
+
+Why: Studio, and the reference, play a map's music and ambience at the
+volume and pitch the map gives; the import read them and played them at
+100 (SND-041).
+
+Tests: `tests/audio/places_test.gd::test_a_map_plays_its_music_and_ambience_at_its_own_volume_and_pitch`,
+`tests/audio/places_test.gd::test_the_music_under_a_ride_comes_back_at_its_volume_and_pitch`
+
 ### SND-030 A map's own music wins over keeping; the first map keeping nothing is silent
 
 The first map of a new game; a game loaded plays what it was saved with
@@ -579,12 +649,13 @@ Tests: `tests/studio/sounds_test.gd::test_a_wav_in_ms_adpcm_is_written_decoded_o
 ### SND-041 A Studio map's music and ambience are the files Studio finds, copied into the game
 
 A map naming no music keeps the one playing; one missing, or a MIDI, is
-silent and said; a volume or pitch other than 100 is played at 100, and
-said.
+silent and said. Each plays at Studio's volume and pitch, its 100 the
+engine's 1 (SND-049).
 
 - **Given** a map with music `Town Theme.ogg` and ambience `Wind`, **when**
   it is imported, **then** both files are copied, and the map plays
-  `Town Theme.ogg` and `wind.ogg`.
+  `Town Theme.ogg` and `wind.ogg`; the music at volume 70 and pitch 120
+  plays at 0.7 and 1.2.
 - **Given** a map with no music and a missing ambience, **when** it is
   imported, **then** it keeps the music playing, and has no ambience.
 

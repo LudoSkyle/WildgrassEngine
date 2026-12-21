@@ -95,9 +95,17 @@ func _read(no := false) -> String:
 	return said
 
 
-func test_used_from_the_bag_and_not_again_while_it_lasts() -> void:
+func test_used_from_the_bag_said_and_not_again_while_it_lasts() -> void:
+	_world.trainer.name = "Red"
 	_world.bag.add(&"repel", 2)
-	assert_bool(await _world.bag.use(&"repel")).is_true()
+	var used := [null]
+	var use := func() -> void: used[0] = await _world.bag.use(&"repel")
+	use.call()
+	# Said once it works, as the reference and the main games.
+	assert_int(_world.encounters.repel_steps).is_equal(3)
+	assert_str(await _read()).is_equal("Red used the Repel.")
+	await get_tree().process_frame
+	assert_bool(used[0]).is_true()
 	(
 		assert_array(
 			[

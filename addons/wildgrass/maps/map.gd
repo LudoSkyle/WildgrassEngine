@@ -21,6 +21,12 @@ extends Node2D
 @export var ambience: StringName = &""
 ## With no `ambience`: the ambience playing goes on.
 @export var keep_ambience := false
+## The volume and the pitch its `music` and its `ambience` play at: 1 the
+## file's own, 0.5 half as loud, a pitch of 1.5 half again as fast and high.
+@export var music_volume := 1.0
+@export var music_pitch := 1.0
+@export var ambience_volume := 1.0
+@export var ambience_pitch := 1.0
 ## Outside: tinted by the moment of the day (feature 16).
 @export var outside := false
 ## Flying, digging or an Escape Rope may take the player out of it (the

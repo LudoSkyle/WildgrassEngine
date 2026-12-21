@@ -459,7 +459,9 @@ Why: the reference takes the item, then stops the game with an error.
 
 - **Given** Studio's Old Rod, bike and Escape Rope, **when** they are
   read, **then** they start common events 22, 11 and 13, on facing water,
-  on `switch_23|switch_20|switch_21`, and on `switch_21`.
+  on `!ride:surf,switch_23|switch_20|switch_21`, and on `switch_21`.
+- **Given** the bike outdoors, **when** the player surfs, **then** its
+  condition fails: "This isn't the time for that!", as the reference's.
 
 Tests: `tests/studio/items_test.gd::test_studio_s_event_items_start_their_common_event_on_the_reference_s_condition`
 
