@@ -25,6 +25,10 @@ const BUILT_IN: Array[StringName] = [SHARE_HP, SWEET_SCENT, DEFOG, FLY]
 var nothing_here_text := "wg.field_moves.nothing_here"
 var scent_faded_text := "wg.field_moves.scent_faded"
 var used_text := "wg.battle.used"
+## Said by Honey used from the bag (an item of kind `honey`): used, and
+## not the time.
+var honey_used_text := "wg.bag.used"
+var not_now_text := "wg.bag.not_now"
 ## Asked choosing the Pokémon Milk Drink or Soft-Boiled heals.
 var share_which_text := "wg.party.choose"
 ## Said when a use is refused: the party screen's.
@@ -117,6 +121,39 @@ func sweet_scent(_pokemon: WgPokemon) -> void:
 		return
 	var player := maps.traveller as WgWalker if maps != null else null
 	var drawn := encounters.draw_here(player) if encounters != null and player != null else {}
+	if drawn.is_empty() or not await encounters.meet(drawn):
+		await dialogue.say(nothing_here_text)
+
+
+## Honey used from the bag (an item of kind `honey`), as the reference's:
+## under a weather, or where the player stands on no wild Pokémon's ground
+## (ordinary ground, outside or in), "{player}! This isn't the time for
+## that!" and nothing used. Else "{player} used the {item}." and it is used
+## up: with no table for that ground, "There doesn't seem to be anything
+## here..."; with one, the bag and the menu shut and a wild Pokémon of the
+## ground comes out, as by Sweet Scent (`draw_here()`), a roaming one there
+## first.
+func use_honey(id: StringName) -> bool:
+	var player := maps.traveller as WgWalker if maps != null else null
+	var at: Array = encounters.terrain_at(player.cell) if player != null else []
+	if (
+		at.is_empty()
+		or at[0] == WgEncounterTable.GROUND
+		or weather != null and weather.shown() != &"none"
+	):
+		await dialogue.say(not_now_text)
+		return false
+	var found: WgItem = encounters.items.item(id) if encounters.items != null else null
+	await dialogue.say(honey_used_text, {"values": {"item": found.name if found != null else id}})
+	if encounters.tables_for(at[0], &"", at[1]).is_empty():
+		await dialogue.say(nothing_here_text)
+	else:
+		events.commons.start_call(_lure.bind(player))
+	return true
+
+
+func _lure(player: WgWalker) -> void:
+	var drawn := encounters.draw_here(player)
 	if drawn.is_empty() or not await encounters.meet(drawn):
 		await dialogue.say(nothing_here_text)
 

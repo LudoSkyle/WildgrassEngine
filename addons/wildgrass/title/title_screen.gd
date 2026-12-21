@@ -66,6 +66,9 @@ var cursor: StringName = &""
 
 ## Seconds into the current stage.
 var _time := 0.0
+## Seconds the title has shown above every other screen, its music playing:
+## at the config's `restart_seconds`, the title starts over.
+var _shown_seconds := 0.0
 ## The config's `controls_delay` is waited once, the first time the choices
 ## show.
 var _controls_ready := false
@@ -101,6 +104,12 @@ func advance(delta: float) -> void:
 	if is_closed():
 		return
 	_time += delta
+	if stage != Stage.BUSY and services.screens != null and services.screens.top() == self:
+		_shown_seconds += delta
+		var restart_after := title.config().restart_seconds
+		if restart_after > 0.0 and _shown_seconds >= restart_after:
+			title.restart()
+			return
 	match stage:
 		Stage.ARRIVAL:
 			_show_arrival()

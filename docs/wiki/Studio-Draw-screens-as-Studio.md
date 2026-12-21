@@ -45,7 +45,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 
 | Setting *wildgrass/screens/…* | Scene | Class | Draws |
 |---|---|---|---|
-| `message_box` | `studio_message_box` | `WgStudioMessageBox` | the box, 316 × 48, two lines; the speaker's window; the choices; the waiting arrow; the money window; faces and city pictures; the number asked and its cost |
+| `message_box` | `studio_message_box` | `WgStudioMessageBox` | the box, 316 × 48, two lines; the speaker's window; the choices, a price ending one (`50 Coins: 1000$`) at its right end in the text's colour; the waiting arrow; the money window; faces and city pictures; the number asked and its cost |
 | `menu` | `studio_menu_screen` | `WgStudioMenuScreen` | a button per entry against the right, its icon rocking while chosen, the map blurred |
 | `menu` | `studio_column_menu_screen` | `WgStudioColumnMenuScreen` | the older column: the entries in a 96-wide window of the player's message frame in the top right corner, fitting them, Studio's cursor, the first entry at each opening; offered beside the sliding menu by the options' `menu_styles` ([Add an option](Add-an-option)) |
 | `bag` | `studio_bag_screen` | `WgStudioBagScreen` | the pockets' bar, the bag's drawing, a sliding list, the item's compact or wide info, the search bar |

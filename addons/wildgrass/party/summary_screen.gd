@@ -79,6 +79,8 @@ const MOVE_PLACES: Array[Vector2] = [
 	"item": "wg.summary.item",
 	"no_item": "wg.summary.no_item",
 	"met": "wg.summary.met",
+	"hatched_received": "wg.summary.hatched_received",
+	"hatched_found": "wg.summary.hatched_found",
 	"nature": "wg.summary.nature",
 	"hp": "wg.summary.hp",
 	"attack": "wg.summary.attack",
@@ -106,6 +108,10 @@ const MOVE_PLACES: Array[Vector2] = [
 	"egg_far": "wg.summary.egg_far",
 	"egg_close": "wg.summary.egg_close",
 	"egg_soon": "wg.summary.egg_soon",
+	"egg_received": "wg.summary.egg_received",
+	"egg_found": "wg.summary.egg_found",
+	"egg_received_long": "wg.summary.egg_received_long",
+	"egg_found_long": "wg.summary.egg_found_long",
 	"key_next": "wg.summary.key_next",
 	"key_quit": "wg.summary.key_quit",
 	"key_switch": "wg.summary.key_switch",
@@ -475,14 +481,16 @@ func can_select() -> bool:
 	return page_shown == &"ribbons" and not pokemon.ribbons.is_empty()
 
 
-## Its memo: when and where it was caught, at which level.
+## Its memo: when and where it was caught, at which level; hatched, when
+## and where its egg was got too.
 func memo() -> String:
 	return _SummaryMemo.met(self)
 
 
-## How close an egg is to hatching, as the reference's egg watch.
+## An egg's memo: how, when and where it was got, then how close it is to
+## hatching, as the reference's egg watch.
 func _egg_text() -> String:
-	return _SummaryMemo.egg_watch(self)
+	return _SummaryMemo.egg(self)
 
 
 ## Its number in the Pokédex shown; 0 if it is not in it.

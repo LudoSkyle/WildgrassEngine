@@ -89,6 +89,26 @@ func wait_at(at: Vector2i, on_level: int, direction: Vector2i) -> void:
 	place_at(at, on_level, direction)
 
 
+## Puts it on `at`, shown, facing `direction`, as if it had just stepped
+## there behind its leader on `ahead`: its leader's next step, it steps onto
+## `ahead`.
+func stand_at(at: Vector2i, ahead: Vector2i, on_level: int, direction: Vector2i) -> void:
+	_replaying = false
+	_stray_cue = -1
+	place_at(at, on_level, direction)
+	show()
+	var way := ahead - at
+	_last = {
+		"from": at,
+		"to": ahead,
+		"level": on_level,
+		"direction": Vector2i(signi(way.x), signi(way.y)),
+		"run": false,
+		"jump": false,
+		"slide": false,
+	}
+
+
 func _on_leader_step(from: Vector2i, to: Vector2i) -> void:
 	var previous := _last
 	_last = {

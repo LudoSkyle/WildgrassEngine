@@ -202,6 +202,12 @@ const LABELS: Dictionary[String, String] = {
 	"wg.summary.item": "100023:7",
 	"wg.summary.no_item": "100012:0",
 	"wg.summary.met": "100028:25",
+	"wg.summary.hatched_received": "100028:31",
+	"wg.summary.hatched_found": "100028:29",
+	"wg.summary.egg_received": "100028:79",
+	"wg.summary.egg_found": "100028:80",
+	"wg.summary.egg_received_long": "100028:81",
+	"wg.summary.egg_found_long": "100028:82",
 	"wg.summary.nature": "100028:0",
 	"wg.summary.hp": "100027:15",
 	"wg.summary.attack": "100027:18",
@@ -276,6 +282,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.use.ev_up": "100022:118",
 	"wg.use.ev_down": "100022:136",
 	"wg.use.nature": "100053:168",
+	"wg.use.ability": "100019:405",
+	"wg.use.revived": "100022:115",
 	"wg.party.give_to": "100023:23",
 	"wg.party.select": "100023:0",
 	"wg.party.enter": "100023:140",
@@ -332,6 +340,9 @@ const LABELS: Dictionary[String, String] = {
 	"wg.evolution.evolving": "100031:0",
 	"wg.evolution.stopped": "100031:1",
 	"wg.evolution.evolved": "100031:2",
+	"wg.daycare.pokemon.male": "100036:34",
+	"wg.daycare.pokemon.female": "100036:35",
+	"wg.daycare.pokemon.none": "100036:36",
 	"wg.hatching.oh": "100036:37",
 	"wg.hatching.hatched": "100036:38",
 	"wg.hatching.nickname": "100036:39",
@@ -353,6 +364,20 @@ const LABELS: Dictionary[String, String] = {
 	"wg.shop.sold": "100022:172",
 	"wg.shop.cannot_sell": "100022:174",
 	"wg.shop.no_room": "100055:16",
+}
+## The memo's placeholders in Studio's lines of an egg and of a Pokémon
+## hatched from one: the day it was met or the egg got, the egg's day, the
+## level, the zones.
+const MEMO_VALUES: Dictionary[String, String] = {
+	"NUM2(0000)": "year",
+	"NUM2(0001)": "month",
+	"NUM2(0002)": "day",
+	"NUM3(0003)": "level",
+	"0105(0004)": "zone",
+	"NUM2(0005)": "egg_year",
+	"NUM2(0006)": "egg_month",
+	"NUM2(0007)": "egg_day",
+	"0105(0008)": "egg_zone",
 }
 ## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
 ## say; every other code of the line says nothing, as Studio's text parser
@@ -377,6 +402,8 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.use.ev_up": {"PKNICK(0000)": "pokemon", "EVSTAT(0001)": "stat"},
 	"wg.use.ev_down": {"PKNICK(0000)": "pokemon", "EVSTAT(0001)": "stat"},
 	"wg.use.nature": {"PKNICK(0000)": "pokemon", "ITEM2(0000)": "item"},
+	"wg.use.ability": {"PKNICK(0000)": "pokemon", "ABILITY(0001)": "ability"},
+	"wg.use.revived": {"PKNICK(0000)": "pokemon"},
 	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
 	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
 	"wg.party.grew": {"PKNICK(0000)": "pokemon", "NUM3(0001)": "level"},
@@ -398,6 +425,9 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.evolution.evolving": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.stopped": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.evolved": {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"},
+	"wg.daycare.pokemon.male": {"PKNAME(0000)": "pokemon", "NUM3(0001)": "level"},
+	"wg.daycare.pokemon.female": {"PKNAME(0000)": "pokemon", "NUM3(0001)": "level"},
+	"wg.daycare.pokemon.none": {"PKNAME(0000)": "pokemon", "NUM3(0001)": "level"},
 	"wg.hatching.hatched": {"PKNAME(0000)": "pokemon"},
 	"wg.hatching.nickname": {"PKNAME(0000)": "pokemon"},
 	"wg.poison.cured": {"PKNICK(0000)": "pokemon"},
@@ -418,13 +448,27 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 		"NUM3(0003)": "level",
 		"0105(0004)": "zone"
 	},
+	"wg.summary.hatched_received": MEMO_VALUES,
+	"wg.summary.hatched_found": MEMO_VALUES,
+	"wg.summary.egg_received": MEMO_VALUES,
+	"wg.summary.egg_found": MEMO_VALUES,
+	"wg.summary.egg_received_long": MEMO_VALUES,
+	"wg.summary.egg_found_long": MEMO_VALUES,
 }
 ## The labels whose line names a word between two color codes: that word
 ## is the placeholder given (the nature sentence's nature's name).
 const LABEL_WORDS: Dictionary[String, String] = {"wg.summary.nature": "nature"}
 ## The labels shown as Studio breaks them: a line break before a word and
 ## its colon that follow a number or a full stop (the memo's `Provenance :`).
-const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
+const LABEL_BREAKS: Array[String] = [
+	"wg.summary.met",
+	"wg.summary.hatched_received",
+	"wg.summary.hatched_found",
+	"wg.summary.egg_received",
+	"wg.summary.egg_found",
+	"wg.summary.egg_received_long",
+	"wg.summary.egg_found_long",
+]
 ## The labels whose plural branches say their singular, their `.wild` and
 ## `.foe` lines too: the player is one (feature 33's "{player} used
 ## {item}.", a plural in French); a held item is one (Quick Claw's and
