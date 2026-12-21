@@ -311,7 +311,11 @@ func _open_choices() -> void:
 		# The colour its words give, the button's until now.
 		var given := button.has_theme_color_override(&"font_color")
 		var color := button.get_theme_color(&"font_color") if given else Color.TRANSPARENT
-		for state: StringName in _MessageTags.CHOICE_COLORS + [&"font_disabled_color"]:
+		# The button draws neither its text nor that text's shadow, which
+		# would show under a price written apart.
+		for state: StringName in (
+			_MessageTags.CHOICE_COLORS + [&"font_disabled_color", &"font_shadow_color"]
+		):
 			button.add_theme_color_override(state, Color.TRANSPARENT)
 		var written := Label.new()
 		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
