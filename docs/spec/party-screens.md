@@ -711,13 +711,48 @@ Tests: `tests/party/summary_screen_test.gd::test_the_memo_s_date_is_the_machine_
 
 Tests: `tests/party/summary_screen_test.gd::test_the_level_limit_needs_nothing_more_and_a_cured_pokemon_says_so`
 
-### PTY-040 An egg shows its picture, name and ball, says how close it is to hatching, and stays on Memo
+### PTY-040 An egg shows its picture, name and ball, says where it was got and how close it is to hatching, and stays on Memo
 
-- **Given** an egg 1280 steps from hatching, **when** its summary opens,
-  **then** "Egg" and "Sounds can be heard coming from inside! It will hatch
-  soon!", and left or right keep Memo.
+Its memo is the line of how it was got (PTY-083), a line break, then its
+egg watch.
+
+- **Given** an egg received in Dark Cave, 1280 steps from hatching, **when**
+  its summary opens, **then** "Egg" and "A mysterious Pokémon Egg that I
+  was given in Dark Cave on …", then "Sounds can be heard coming from
+  inside! It will hatch soon!", and left or right keep Memo.
 
 Tests: `tests/party/summary_screen_test.gd::test_an_egg_says_how_close_it_is_to_hatching_and_stays_on_memo`
+
+### PTY-083 An egg's memo says it received or found, a very mysterious one if long to hatch
+
+Received (or not known): `egg_received`, from the zone and on the day its
+egg was got. Found: `egg_found`, in the zone it was made in. Its form
+hatching after 10240 steps or more: the `_long` line of each, a very
+mysterious egg. An egg of no known day (`egg_at` 0) says today.
+
+- **Given** a Ralts egg found, its form hatching in 10239 steps, **when**
+  its memo shows, **then** "A mysterious Pokémon Egg that I found in Route
+  1…"; at 10240, "A very mysterious Pokémon Egg I found…"; received, "…I
+  received in Dark Cave…"; of no known day, today's date.
+
+Tests: `tests/party/summary_screen_test.gd::test_an_egg_found_or_long_to_hatch_says_so_one_of_no_known_day_today`
+
+Why: as the reference's memo of an egg (its lines 79 to 82).
+
+### PTY-084 A Pokémon hatched from an egg says when and where its egg was got and where it hatched
+
+Its `egg_how` set: `hatched_received` or `hatched_found` in place of the
+met memo, with the egg's day (its catch's if not known) and zone.
+
+- **Given** a Pichu hatched on Route 1 from an egg received in Dark Cave,
+  **when** its memo shows, **then** "…I received the Egg on … from Dark
+  Cave. It hatched on … when I was in Route 1!"; one found with no egg
+  day, the hatching's day twice.
+
+Tests: `tests/party/summary_screen_test.gd::test_a_pokemon_hatched_from_an_egg_says_when_and_where_the_egg_was_got`
+
+Why: better than the reference, which says so only of an egg a script
+or the day care gave; any egg hatched here knows where it was got.
 
 ### PTY-041 Stats show its nature, the stat it raises and the one it lowers marked, EVs, IVs and its ability
 

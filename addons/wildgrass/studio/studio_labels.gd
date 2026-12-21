@@ -202,6 +202,12 @@ const LABELS: Dictionary[String, String] = {
 	"wg.summary.item": "100023:7",
 	"wg.summary.no_item": "100012:0",
 	"wg.summary.met": "100028:25",
+	"wg.summary.hatched_received": "100028:31",
+	"wg.summary.hatched_found": "100028:29",
+	"wg.summary.egg_received": "100028:79",
+	"wg.summary.egg_found": "100028:80",
+	"wg.summary.egg_received_long": "100028:81",
+	"wg.summary.egg_found_long": "100028:82",
 	"wg.summary.nature": "100028:0",
 	"wg.summary.hp": "100027:15",
 	"wg.summary.attack": "100027:18",
@@ -351,6 +357,20 @@ const LABELS: Dictionary[String, String] = {
 	"wg.shop.cannot_sell": "100022:174",
 	"wg.shop.no_room": "100055:16",
 }
+## The memo's placeholders in Studio's lines of an egg and of a Pokémon
+## hatched from one: the day it was met or the egg got, the egg's day, the
+## level, the zones.
+const MEMO_VALUES: Dictionary[String, String] = {
+	"NUM2(0000)": "year",
+	"NUM2(0001)": "month",
+	"NUM2(0002)": "day",
+	"NUM3(0003)": "level",
+	"0105(0004)": "zone",
+	"NUM2(0005)": "egg_year",
+	"NUM2(0006)": "egg_month",
+	"NUM2(0007)": "egg_day",
+	"0105(0008)": "egg_zone",
+}
 ## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
 ## say; every other code of the line says nothing, as Studio's text parser
 ## leaves it out.
@@ -413,13 +433,27 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 		"NUM3(0003)": "level",
 		"0105(0004)": "zone"
 	},
+	"wg.summary.hatched_received": MEMO_VALUES,
+	"wg.summary.hatched_found": MEMO_VALUES,
+	"wg.summary.egg_received": MEMO_VALUES,
+	"wg.summary.egg_found": MEMO_VALUES,
+	"wg.summary.egg_received_long": MEMO_VALUES,
+	"wg.summary.egg_found_long": MEMO_VALUES,
 }
 ## The labels whose line names a word between two color codes: that word
 ## is the placeholder given (the nature sentence's nature's name).
 const LABEL_WORDS: Dictionary[String, String] = {"wg.summary.nature": "nature"}
 ## The labels shown as Studio breaks them: a line break before a word and
 ## its colon that follow a number or a full stop (the memo's `Provenance :`).
-const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
+const LABEL_BREAKS: Array[String] = [
+	"wg.summary.met",
+	"wg.summary.hatched_received",
+	"wg.summary.hatched_found",
+	"wg.summary.egg_received",
+	"wg.summary.egg_found",
+	"wg.summary.egg_received_long",
+	"wg.summary.egg_found_long",
+]
 ## The labels whose plural branches say their singular, their `.wild` and
 ## `.foe` lines too: the player is one (feature 33's "{player} used
 ## {item}.", a plural in French); a held item is one (Quick Claw's and

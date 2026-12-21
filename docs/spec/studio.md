@@ -1936,14 +1936,51 @@ Tests: `tests/studio/pokemon_words_test.gd::test_store_pokemon_sends_one_to_a_bo
 ### STU-115 `add_egg` gives an egg of a species, of Studio's hash or of a Pokémon given
 
 It holds nothing and hatches after its form's steps; a hash keeps its
-ability; it goes where `add_pokemon` sends one. Null for an unknown
-species.
+ability; it goes where `add_pokemon` sends one; received, or found as its
+second argument says (`make_egg()`, PKM-160). Null for an unknown species.
 
 - **Given** Studio's hash of a level 1 Togepi with Super Luck holding an
   Oran Berry, **when** a script adds it as an egg, **then** the party's
-  first is an egg of 2560 steps with Super Luck, holding nothing.
+  first is an egg of 2560 steps with Super Luck, holding nothing, received
+  now.
+- **Given** `add_egg(&"porygon", &"found")`, **then** an egg found.
 
 Tests: `tests/studio/pokemon_words_test.gd::test_add_egg_gives_an_egg_of_studio_s_hash_holding_nothing_its_steps_its_form_s`
+
+### STU-240 A hash gives its egg's zone, day and how, its own catch rate and its Pokérus
+
+`egg_in` (a zone's number), `egg_at`; `memo_text` [28, 31] received,
+[28, 29] found, [28, 25] none, another said not handled; `rareness` its own
+catch rate, 0 to 255; `force_pokerus` infects it, `pokerus_cured` or the
+`force_pokerus_cured` Studio documents cure it, of `strain` (1 to 15) or
+one drawn, its days `strain % 4 + 1`; `no_pokerus` wins over both.
+
+- **Given** zone 4, **when** hashes say `egg_in: 4, egg_at: 99, memo_text:
+  [28, 29], rareness: 300, force_pokerus, strain: 6`, then `[28, 31],
+  rareness: 45, pokerus_cured, strain: 20`, then both cures and strain 0,
+  then `no_pokerus`, **then** zone 4, 99, found, 255, 0x63; received, 45,
+  0xF0; 0x10; 0.
+- **Given** `memo_text: [28, 7]`, **then** logged not handled.
+- **Given** no strain, **then** each of 1 to 15 drawn, its days its own.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_a_hash_gives_its_egg_s_zone_day_and_how_its_own_catch_rate_and_its_pokerus`
+
+Why: the reference reads `pokerus_cured`, not the `force_pokerus_cured`
+it documents; both are read here.
+
+### STU-241 Studio's memo lines of an egg and of one hatched say the memo's values
+
+Lines 28:29, 28:31 and 28:79 to 28:82: `NUM2(0000)`…`(0002)` the day met
+(an egg's day for an egg), `NUM3(0003)` the level, `0105(0004)` its zone,
+`NUM2(0005)`…`(0007)` its egg's day, `0105(0008)` its egg's zone; other
+codes say nothing; broken before `Provenance :` and `Lieu :` as the met
+memo is.
+
+- **Given** Studio's lines 31, 79 and 80, **when** said in English and
+  French, **then** "I received the Egg on 10/02/2023 from Day Care…",
+  "Œuf de Pokémon mystérieux reçu le 02/10/2023.\nProvenance : Day Care".
+
+Tests: `tests/studio/memo_words_test.gd::test_an_egg_s_and_a_hatched_one_s_memo_say_studio_s_lines_with_their_values`
 
 ### STU-116 `rename_pokemon` asks the nickname of the party's Pokémon at an index
 
