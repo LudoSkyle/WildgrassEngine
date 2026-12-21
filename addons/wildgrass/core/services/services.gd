@@ -179,6 +179,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	item_effects.add_to(items)
 	item_effects.party = party
 	item_effects.abilities = abilities
+	item_effects.daytime = daytime
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -192,6 +193,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 		[paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue]
 	)
 	walkers.encounters = encounters
+	pokemon.where = encounters.player_place
 	zones.encounters = encounters
 	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
 	honey_trees = WgHoneyTrees.new(log, config)

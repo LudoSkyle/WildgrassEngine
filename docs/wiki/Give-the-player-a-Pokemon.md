@@ -72,13 +72,15 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 
 A move given that it knows already moves to the place asked, never twice. `caught_by_player` is true when the trainer given is the player.
 
-Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender. Add your own:
+Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender, Burmy by where it is made (Plant in grass, Trash on bare ground inside, Sandy anywhere else), Deerling and Sawsbuck by the season (Spring from March 21, Summer from June 21, Autumn from September 21, Winter from December 21). Where comes from `Wildgrass.pokemon.where`, a `Callable` giving `{place, outside}` (the engine's: the battle place under the player and whether the map is outside); the date from `Wildgrass.pokemon.date`, giving `{month, day}` (the player's calendar; a Studio project's game calendar off switch 7). Set either for a game of your own. Add your own rule:
 
 ```gdscript
 Wildgrass.pokemon.form_rules[&"spinda"] = func(made: WgPokemon) -> int: return made.code % 4
 ```
 
 Species whose form follows their moves are in `Wildgrass.pokemon.move_form_rules`: Keldeo is form 1 while it knows Secret Sword. The form is worked out again whenever a move is learnt, forgotten or replaced, when it is made, and when its form is set, as the reference does; a form the species has not is form 0.
+
+Species whose form follows their held item are in `Wildgrass.pokemon.item_form_rules`: Giratina is Origin holding Griseous Orb; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form at their drive's, plate's, memory's, rusted sword's or shield's, or mask's place in `WgPokemonService.ITEM_FORMS`. The form is worked out again whenever the item is given or taken, and after an evolution, which works out the moves' form too.
 
 Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: seed it for a game that must draw the same each time.
 

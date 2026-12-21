@@ -257,6 +257,7 @@ func install(services: WgServices) -> void:
 	_clock = _StudioClock.new(
 		services.daytime, services.story, services.maps, services.events, services.save
 	)
+	services.pokemon.date = _clock.date
 	services.items.add_source(_items.read, _items.ids)
 	services.quests.add_source(_quests.read_all)
 	services.species.add_source(_species.read_species, _species.species_ids)

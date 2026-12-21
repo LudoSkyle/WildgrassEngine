@@ -98,6 +98,16 @@ static func force_update_tone(story: WgStoryService, daytime: WgDaytimeService) 
 	daytime.tone_at_once = true
 
 
+## Today's `{month, day}` as the reference reads it for Deerling's season
+## (`date` of `WgPokemonService`): the player's calendar's with switch 7,
+## else the game's calendar's (variables 15 and 16, 13 months of 28 days).
+func date() -> Dictionary:
+	var story: WgStoryService = _story.get_ref()
+	if story == null or story.has(REAL_TIME):
+		return Time.get_date_dict_from_system()
+	return {"month": int(story.value(MONTH)), "day": int(story.value(MONTH_DAY))}
+
+
 ## The day of the moon's cycle, as the reference's off the player's clock:
 ## its day of the month (variable 16); with the player's clock, -1, the
 ## engine's reckoning.

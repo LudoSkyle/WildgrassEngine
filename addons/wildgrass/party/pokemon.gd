@@ -437,9 +437,11 @@ func level_up() -> Dictionary:
 
 
 ## Becomes species `into`, its form `into_form` (form 0 if it has none), as
-## it evolves (feature 29): its ability by its index, the HP it had lost
-## still lost (fainted, it stays so). False, unchanged, if `into` is not
-## known or it is not bound.
+## it evolves (feature 29): its ability by its index, then the form its held
+## item or its moves give, as the reference works the form out again after
+## an evolution (Type: Null holding a memory evolves into that memory's
+## Silvally), the HP it had lost still lost (fainted, it stays so). False,
+## unchanged, if `into` is not known or it is not bound.
 func evolve_into(into: StringName, into_form := 0) -> bool:
 	if not _bound():
 		return false
@@ -454,6 +456,8 @@ func evolve_into(into: StringName, into_form := 0) -> bool:
 	var data := form_data()
 	if ability_index >= 0 and data != null and ability_index < data.abilities.size():
 		ability = data.abilities[ability_index]
+	follow_item()
+	follow_moves()
 	_keep_lost(lost)
 	return true
 

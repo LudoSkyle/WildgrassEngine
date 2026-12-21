@@ -244,6 +244,17 @@ func place_at(cell: Vector2i) -> StringName:
 	return StringName(str(place)) if place != null else &""
 
 
+## Where the player stands, for a Pokémon made there (Burmy's cloak,
+## `where` of `WgPokemonService`): `{place, outside}`, its cell's battle
+## place and whether the map is outside; empty with no player or no map.
+func player_place() -> Dictionary:
+	var walker := _maps.traveller as WgWalker if _maps != null else null
+	var map: WgMap = _maps.current if _maps != null else null
+	if walker == null or map == null:
+		return {}
+	return {"place": place_at(walker.cell), "outside": map.outside}
+
+
 ## True if `tool` brings a wild Pokémon out of the cell `walker` faces
 ## (feature 31: a rod on water, Rock Smash, Headbutt).
 func can_draw_facing(walker: WgWalker, tool: StringName) -> bool:
