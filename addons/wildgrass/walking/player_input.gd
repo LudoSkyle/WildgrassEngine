@@ -35,6 +35,17 @@ var _stuck := 0
 var _steps := -1
 
 
+## Stops `walker` running: the rest of the step under way walked, at its
+## walking pace and look, as the reference's player a trainer spots. Held,
+## the run key runs again from the next step.
+static func walk_on(walker: WgWalker) -> void:
+	if not walker.is_running:
+		return
+	walker.is_running = false
+	if walker.is_moving:
+		walker._pace = walker._step_pace(walker._heading, false)
+
+
 func _drive(walker: WgWalker, delta: float) -> void:
 	_listen(walker)
 	var walkers := walker.walkers
