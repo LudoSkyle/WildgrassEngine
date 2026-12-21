@@ -37,6 +37,16 @@ extends WgConfig
 ## 28; 0: the engine's own, the field move bar then a warp facing down.
 @export var fly_event := 0
 @export var fly_values: Array[String] = []
+## The transfers' own transitions (an event's, MAP-068): while story value
+## `transition_value` is above 0, the next transfer goes through the
+## transition its number names in `transitions`, and sets it back to 0.
+## Empty: none.
+@export var transition_value := ""
+@export var transitions: Dictionary[int, StringName] = {}
+## While story flag `zoom_flag` is on, a transfer with no transition onto a
+## map one may not warp out of (`WgMap.warp_out` off) goes through `zoom`
+## (MAP-069). Empty: never.
+@export var zoom_flag := ""
 
 
 func _validate() -> PackedStringArray:

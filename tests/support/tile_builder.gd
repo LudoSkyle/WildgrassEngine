@@ -4,7 +4,7 @@
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
 ## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int),
-## jump, current, slope, stairs, cracks_to, rail, arrow (Vector2i), arrow_turns,
+## jump, current, slope, stairs, side_slope, cracks_to, rail, arrow (Vector2i), arrow_turns,
 ## slide_stop (bool), message (String),
 ## encounter (String), encounter_area (int), water_event, landing_particle,
 ## particles, system_tag (String), terrain_tag (int), step_particle,
@@ -98,6 +98,9 @@ const HEADBUTT_TREE := Vector2i(7, 5)
 const ARROW_DOWN := Vector2i(8, 5)
 const TURNING_ARROW_RIGHT := Vector2i(9, 5)
 const SLIDE_STOP := Vector2i(0, 6)
+## Side slopes rising right, and rising left (tile data `side_slope`).
+const SIDE_SLOPE_RIGHT := Vector2i(1, 6)
+const SIDE_SLOPE_LEFT := Vector2i(2, 6)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -133,6 +136,7 @@ static func tile_set(size := 16) -> TileSet:
 		["no_bike", TYPE_BOOL],
 		["slope", TYPE_VECTOR2I],
 		["stairs", TYPE_VECTOR2I],
+		["side_slope", TYPE_VECTOR2I],
 		["arrow", TYPE_VECTOR2I],
 		["arrow_turns", TYPE_BOOL],
 		["slide_stop", TYPE_BOOL],
@@ -210,6 +214,8 @@ static func tile_set(size := 16) -> TileSet:
 		ARROW_DOWN,
 		TURNING_ARROW_RIGHT,
 		SLIDE_STOP,
+		SIDE_SLOPE_RIGHT,
+		SIDE_SLOPE_LEFT,
 		HEADBUTT_TREE
 	]:
 		source.create_tile(coords)
@@ -306,6 +312,8 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, TURNING_ARROW_RIGHT, "arrow", Vector2i.RIGHT)
 	_data(source, TURNING_ARROW_RIGHT, "arrow_turns", true)
 	_data(source, SLIDE_STOP, "slide_stop", true)
+	_data(source, SIDE_SLOPE_RIGHT, "side_slope", Vector2i.RIGHT)
+	_data(source, SIDE_SLOPE_LEFT, "side_slope", Vector2i.LEFT)
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
 	_data(source, HOP, "hop", true)

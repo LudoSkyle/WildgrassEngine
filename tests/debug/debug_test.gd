@@ -251,13 +251,16 @@ func test_a_wrong_config_is_corrected() -> void:
 		{
 			"enabled": "sometimes",
 			"hours": [["dawn", 6], ["late", 25], "noon"],
-			"speeds": [2, 0, -1, 4, 8]
+			"speeds": [2, 0, -1, 4, 8],
+			"walk_through_key": "Ctrlz",
+			"give_level": 101
 		}
 	)
 	var config := _world.debug.config()
 	assert_str(config.enabled).is_equal("auto")
 	assert_array(config.hours).is_equal([["dawn", 6.0]])
 	assert_array(config.speeds).is_equal([2.0, 4.0])
+	assert_array([config.walk_through_key, config.give_level]).is_equal(["Ctrl", 50])
 	(
 		assert_int(
 			(
@@ -267,7 +270,7 @@ func test_a_wrong_config_is_corrected() -> void:
 				. size()
 			)
 		)
-		. is_equal(6)
+		. is_equal(8)
 	)
 
 

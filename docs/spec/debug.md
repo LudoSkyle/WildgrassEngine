@@ -26,11 +26,14 @@ Tests: `tests/debug/debug_test.gd::test_the_entry_shows_as_enabled_says_auto_mea
 ### DBG-003 A wrong `debug` config is corrected and logged
 
 A wrong `enabled` is `auto`; an hour out of 0 to 24, not a pair, or given
-twice is left out; a speed not above 0 or above 4 is left out.
+twice is left out; a speed not above 0 or above 4 is left out; a
+`walk_through_key` Godot does not know is `Ctrl`; a `give_level` out of 1
+to 100 is 50.
 
 - **Given** `enabled` `sometimes`, the hours dawn 6 and late 25, the
-  speeds 2, 0, -1, 4, 8, **when** the config is read, **then** `auto`,
-  dawn 6 alone, 2 and 4, and each fix is logged.
+  speeds 2, 0, -1, 4, 8, the key `Ctrlz`, the level 101, **when** the
+  config is read, **then** `auto`, dawn 6 alone, 2 and 4, `Ctrl`, 50, and
+  each fix is logged.
 
 Tests: `tests/debug/debug_test.gd::test_a_wrong_config_is_corrected`,
 `tests/debug/debug_test.gd::test_an_hour_given_twice_is_kept_once`
@@ -169,11 +172,12 @@ See TXT-001.
 
 Fill the bag, Quests, Hour, Weather, Species, Fill the Pokédex, Speed,
 Empty the bag, Empty the Pokédex, Warp, Reload the map, Through walls,
-Encounters, Followers, Save here.
+Encounters, Followers, Save here, Flags and values, Test a battle, Heal
+the party, Give a Pokémon.
 
 - **Given** a map shown and no quest nor species, **when** the page is
-  read, **then** the list without Quests and Species; a quest and a
-  species registered, both come in their places.
+  read, **then** the list without Quests, Species and Give a Pokémon; a
+  quest and a species registered, they come in their places.
 
 Tests: `tests/debug/engine_tools_test.gd::test_the_engine_page_lists_mirage_s_tools_then_the_others`
 
@@ -321,6 +325,89 @@ weather on, TIM-049) is the game's, saved with it.
   loaded, **then** they are off, and the saved weather is on.
 
 Tests: `tests/debug/engine_tools_test.gd::test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved`
+
+### DBG-044 Flags and values lists the story's flags, on or off, then its values; a flag chosen turns over
+
+The page stays open. A flag turned off stays listed, off, until the game
+quits.
+
+- **Given** the flag `met_rival` on and the values `badges` 2 and `name`
+  "Alix", **when** the page is read, **then** "met_rival: on",
+  "badges: 2", "name: Alix"; the flag chosen, it is off and listed "off";
+  chosen again, on; the name chosen, it stays "Alix".
+
+Tests: `tests/debug/play_tools_test.gd::test_the_story_page_turns_flags_on_and_off_and_keeps_one_turned_off`
+
+### DBG-045 A whole value chosen is asked once the tools close, from 0 to 99999; cancelled, it stays
+
+A value already below 0 or above 99999 may be kept: the range reaches it.
+
+- **Given** `badges` 2, **when** it is chosen, **then** the tools close,
+  "badges?" is asked from 2, one up gives 3; asked again and cancelled, 3.
+- **Given** `debt` -5, **when** it is asked and confirmed, **then** -5.
+
+Tests: `tests/debug/play_tools_test.gd::test_a_whole_value_is_asked_once_the_tools_close_cancelled_it_stays`,
+`tests/debug/play_tools_test.gd::test_a_value_below_zero_may_be_kept`
+
+### DBG-046 Test a battle lists a wild battle on the player's ground, then each trainer; each starts once the tools close
+
+The wild Pokémon is drawn as Sweet Scent draws it; none there, it is said.
+
+- **Given** the trainer `youngster_joey`, **when** the page is read,
+  **then** "A wild Pokémon here", "youngster_joey".
+- **Given** a ground table of Pichu, **when** the wild battle is chosen,
+  **then** after the tools close a Pichu comes out; with no table, "No
+  wild Pokémon here.".
+- **Given** a trainer unknown, **when** chosen, **then** after the tools
+  close the battle is refused and logged.
+
+Tests: `tests/debug/play_tools_test.gd::test_the_battle_page_lists_a_wild_battle_then_each_trainer`,
+`tests/debug/play_tools_test.gd::test_a_wild_battle_brings_out_a_pokemon_of_the_player_s_ground`,
+`tests/debug/play_tools_test.gd::test_a_wild_battle_where_none_lives_is_said`,
+`tests/debug/play_tools_test.gd::test_a_trainer_battle_starts_once_the_tools_close`
+
+### DBG-047 Heal the party heals every Pokémon and says so
+
+- **Given** a Pichu at 1 HP, **when** Heal the party is chosen, **then**
+  it is at its most and "The party was healed." is said.
+
+Tests: `tests/debug/play_tools_test.gd::test_heal_the_party_heals_and_says_it`
+
+### DBG-048 Give a Pokémon lists each species and gives one at the config's `give_level`
+
+Shown only with species. Given as a Pokémon received: to the party, else
+to the PC.
+
+- **Given** no species, **when** the page's lines are read, **then** none;
+  **given** Pichu and `give_level` 12, **when** it is chosen, **then** a
+  Pichu of level 12 in the party and "Pichu was given.".
+
+Tests: `tests/debug/play_tools_test.gd::test_give_lists_each_species_and_gives_one_at_the_config_s_level`
+
+### DBG-049 The `walk_through_key` held, the player alone walks through tiles and characters
+
+The key is physical, `Ctrl` by default; with the tools off it does
+nothing.
+
+- **Given** a wall right of the player, **when** Ctrl is held, **then**
+  the player may step there and another walker is still blocked;
+  released, not.
+- **Given** Shift held, **then** not; **given** the key `Shift`, **then**
+  Shift lets it; the tools off, not.
+
+Tests: `tests/debug/play_tools_test.gd::test_the_key_held_lets_the_traveller_alone_walk_anywhere`,
+`tests/debug/play_tools_test.gd::test_another_key_or_the_tools_off_walk_through_nothing`
+
+### DBG-050 While the key is held, no wild Pokémon comes out
+
+- **Given** a wild Pokémon about to come out, **when** the key is held,
+  **then** the `wild_encounter` hook cancels it; released, it comes.
+
+Tests: `tests/debug/play_tools_test.gd::test_no_wild_pokemon_comes_out_while_the_key_is_held`
+
+Why: the reference counts no step while the key is held. Here the step
+counts (a Repel's steps go down, the countdowns too) but no Pokémon comes
+out: the same walk, one hook instead of a second path for steps.
 
 ### DBG-042 In a Studio project, the same tools, its items and quests listed
 

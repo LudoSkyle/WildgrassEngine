@@ -767,6 +767,18 @@ Never further aside than its reach.
 Tests: `tests/events/conditions_test.gd::test_a_band_sees_on_the_player_s_line_the_way_across_clear`,
 `tests/events/conditions_test.gd::test_a_band_sees_the_player_aside_and_starts_its_common_event`
 
+### EVT-147 A running player a watcher sees walks the rest of its step
+
+Its walking look and pace, as the reference's player a trainer spots;
+running out of sight, it runs on.
+
+- **Given** a watcher of reach 4 facing down, **when** the player runs
+  down beside its line, **then** it runs on; **when** it runs down on its
+  line within its reach, **then** it is seen and walks the rest of its
+  step, at the walking pace.
+
+Tests: `tests/events/conditions_test.gd::test_a_running_player_seen_walks_the_rest_of_its_step`
+
 ### EVT-062 The action key, pressed facing the watcher, is seen from any side
 
 On the watcher's level only.
