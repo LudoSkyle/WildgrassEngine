@@ -732,6 +732,42 @@ msgstr "Followers: off"
 msgid "wg.debug.save_here"
 msgstr "Save here"
 
+msgid "wg.debug.story"
+msgstr "Flags and values"
+
+msgid "wg.debug.flag_on"
+msgstr "{name}: on"
+
+msgid "wg.debug.flag_off"
+msgstr "{name}: off"
+
+msgid "wg.debug.value"
+msgstr "{name}: {value}"
+
+msgid "wg.debug.value_ask"
+msgstr "{name}?"
+
+msgid "wg.debug.battle"
+msgstr "Test a battle"
+
+msgid "wg.debug.wild_here"
+msgstr "A wild Pokémon here"
+
+msgid "wg.debug.no_wild"
+msgstr "No wild Pokémon here."
+
+msgid "wg.debug.heal"
+msgstr "Heal the party"
+
+msgid "wg.debug.healed"
+msgstr "The party was healed."
+
+msgid "wg.debug.give"
+msgstr "Give a Pokémon"
+
+msgid "wg.debug.given"
+msgstr "{pokemon} was given."
+
 msgid "wg.debug.species_heading"
 msgstr "Species: {count}, {missing} incomplete"
 
