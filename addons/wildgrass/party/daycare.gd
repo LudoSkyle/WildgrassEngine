@@ -415,9 +415,7 @@ func _egg(daycare: Dictionary) -> WgPokemon:
 	_pass_ability(made, mother)
 	_pass_moves(made, father, mother)
 	_pass_values(made, father, mother)
-	var form := made.form_data()
-	made.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
-	made.held_item = &""
+	_maker.make_egg(made)
 	return made
 
 

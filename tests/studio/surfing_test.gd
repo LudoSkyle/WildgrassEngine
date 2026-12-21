@@ -80,6 +80,10 @@ func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 	assert_array([map.fly_flag, map.dig_flag, map.way_back_values]).is_equal(
 		["switch_20", "switch_21", ["variable_23", "variable_24", "variable_25"]]
 	)
+	# A transfer's own transitions: variable 32's number, switch 15's zoom.
+	assert_array([map.transition_value, map.transitions, map.zoom_flag]).is_equal(
+		["variable_32", {1: &"circle", 2: &"sweep"}, "switch_15"]
+	)
 	# Flash's switch 55 grows the player's light (feature 42).
 	var lights := _world.config.get_config(&"lights") as WgLightsConfig
 	assert_str(lights.flash_flag).is_equal("switch_55")

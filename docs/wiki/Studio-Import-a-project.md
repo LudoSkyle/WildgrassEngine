@@ -92,6 +92,7 @@ Rules:
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
 | `config/audio.json` | the sound design: each sound copied into its kind's folder; roles not in it, the reference's own files: `tm` `audio/me/rosa_tmobtained.ogg`, the ball's `ball_bounce`, `ball_deflect` `audio/se/pokerebond`, `ball_shake` `audio/se/pokemove`, `ball_caught`, `ball_break` `audio/se/pokeopenbreak`, the dowsing machine's `dowsing` `audio/se/nintendo`, poison's `poison` `audio/se/psn`, the mining game's `mining` `audio/bgm/mining_game` and its effects `audio/se/mining_game/*` |
 | `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
+| `config/title.json`, `config/credits.json` | the title (`scene_title_config`): its extra splashes, language choice, controls' delay, music and `bgmDuration` as `restart_seconds` (in seconds at the music's own rate), `introMovieMapId` as `intro_map`, the game's title as its name, `background.png` and `title.png` as background and logo, no prompt; the credits (`credits_config`). Their pictures copied from `graphics/titles/` into the game's, their musics from `audio/bgm/` into `audio/music/`. Studio's own first splash and its Play and Credits buttons are the reference's, not the project's: the title stays the engine's (see [Set up the title screen](Set-up-the-title-screen)) |
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
 | `config/battle_animations.json` `moves`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
@@ -153,6 +154,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `stairs` | Vector2i | the side stairs, left (417) and right (420); the stairs down (418) and up (419). A step on them goes a speed lower from speed 2 up (`stairs_factor` 0.5, `stairs_slowest` 0.9375) |
+| `side_slope` | Vector2i | the side slopes, rising left (415) and right (423) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `arrow` | Vector2i | the Rocket hideout's arrows 432 to 439: left, down, up, right, twice |
@@ -186,6 +188,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `result_flags`: `won`, `lost`, `fled` and `blown_away`, `foe_fled`, `caught` | `switch_37`, `switch_36`, `switch_35`, `switch_34`, `switch_38` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
+| `map` | `transition_value`, `transitions`, `zoom_flag` | `variable_32` (1 the circle, 2 the sweep), `switch_15` (the zoom onto a map no one warps out of): a transfer's own transition, as the script word `to(map, event, transition, …)` sets them |
 | `ride` | `surf_on_bump`, `current_turns`, `hole_event`, `hole_warps` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole), map 7's holes 35 cells down it (the reference's only ones) |
 | `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
@@ -216,6 +219,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
+| `credits.json`, from `import_data.gd` | written over |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
 | `battle_animations.json` | only the rows each table lacks are added: a row you changed is kept |
 | `project.godot` *Input Map* | only the keys an action lacks |

@@ -14,6 +14,11 @@ const MAX_SPEED := 4.0
 @export var hours: Array = [["dawn", 6.5], ["day", 12.0], ["dusk", 19.0], ["night", 23.0]]
 ## The player's speeds the Speed tool cycles, up to `MAX_SPEED`.
 @export var speeds: Array = [1.0, 2.0, 4.0]
+## The key held to walk through walls, the reference's: a key's name as
+## Godot reads it (`OS.find_keycode_from_string`), on the keyboard's place.
+@export var walk_through_key := "Ctrl"
+## The level of a Pokémon the Give tool gives.
+@export var give_level := 50
 
 
 ## JSON's true and false read as "true" and "false".
@@ -63,4 +68,10 @@ func _validate() -> PackedStringArray:
 				)
 			)
 	speeds = kept_speeds if not kept_speeds.is_empty() else [1.0]
+	if OS.find_keycode_from_string(walk_through_key) == KEY_NONE:
+		problems.append('walk_through_key "%s" is no key; using "Ctrl"' % walk_through_key)
+		walk_through_key = "Ctrl"
+	if give_level < 1 or give_level > 100:
+		problems.append("give_level goes from 1 to 100, got %d; using 50" % give_level)
+		give_level = 50
 	return problems

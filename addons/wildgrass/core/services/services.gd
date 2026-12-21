@@ -457,6 +457,11 @@ func _register_screens() -> void:
 	screens.register(
 		&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn"
 	)
+	for teleport: String in ["circle", "sweep", "zoom"]:
+		screens.register(
+			StringName("transition_" + teleport),
+			"res://addons/wildgrass/maps/transitions/%s.tscn" % teleport
+		)
 	screens.register(&"message_box", "res://addons/wildgrass/dialogue/message_box.tscn")
 	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")

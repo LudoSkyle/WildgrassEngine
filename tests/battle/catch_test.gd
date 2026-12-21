@@ -336,6 +336,24 @@ func test_blocked_by_a_trainer_a_species_never_caught_or_the_flag_the_ball_back(
 	assert_object(stolen.caught).is_same(foe)
 
 
+func test_a_pokemon_s_own_catch_rate_wins_over_its_form_s_0_blocking_the_ball() -> void:
+	_ball(&"poke_ball")
+	var battle := _battle()
+	var foe := battle.active(1)
+	foe.pokemon.own_catch_rate = 90
+	# A third of 90, at full HP, its form's 45 left aside.
+	assert_int(_rate(battle, _ball(&"poke_ball"))).is_equal(30)
+	foe.pokemon.own_catch_rate = 0
+	assert_bool(battle.choose(WgBattleChoice.use_item(&"poke_ball"))[0].values["blocked"]).is_true()
+	var unblocked := _battle()
+	unblocked.active(1).pokemon.form_data().catch_rate = 0
+	unblocked.active(1).pokemon.own_catch_rate = 45
+	(
+		assert_bool(unblocked.choose(WgBattleChoice.use_item(&"poke_ball"))[0].values["blocked"])
+		. is_false()
+	)
+
+
 func test_a_ball_refused_with_no_room_anywhere() -> void:
 	_ball(&"poke_ball")
 	var battle := _battle()

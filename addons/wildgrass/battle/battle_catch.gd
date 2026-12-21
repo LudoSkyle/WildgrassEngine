@@ -133,13 +133,13 @@ static func _moon(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: flo
 	return rate
 
 
-## The species' rate through `ball`: a tenth for an Ultra Beast, five times
-## by the Beast Ball (its rule `beast`); else the ball's rule, if any.
+## The Pokémon's rate (`catch_rate()`: its own, else its form's) through
+## `ball`: a tenth for an Ultra Beast, five times by the Beast Ball (its
+## rule `beast`); else the ball's rule, if any.
 static func species_rate(
 	battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]
 ) -> float:
-	var form := target.pokemon.form_data()
-	var rate := float(form.catch_rate if form != null else 0)
+	var rate := float(target.pokemon.catch_rate())
 	var rule := StringName(str(ball.data.get("catch_rule", "")))
 	if String(target.pokemon.species) in battle.config.ultra_beasts:
 		return rate * (5.0 if rule == &"beast" else 0.1)

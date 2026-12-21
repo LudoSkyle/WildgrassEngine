@@ -81,6 +81,17 @@ const MOST_FRIENDSHIP := 255
 @export var caught_by_player := false
 ## Above 0, it is an egg hatching after so many steps.
 @export var steps_left := 0
+## How it was got as an egg (`make_egg()` of the Pokémon maker):
+## `&"received"` or `&"found"`; empty: not from an egg. Its summary's memo
+## says it.
+@export var egg_how: StringName = &""
+## The zone its egg was got in; empty: none.
+@export var egg_in: StringName = &""
+## When its egg was got, in seconds since 1970; 0: never.
+@export var egg_at := 0
+## Its own catch rate, 0 to 255, over its form's (Studio's `rareness`);
+## -1: its form's (`catch_rate()`).
+@export var own_catch_rate := -1
 ## Its strain in the high 4 bits, the days left in the low 4: infected
 ## while days are left, cured once none are (`pokerus.gd`).
 @export var pokerus := 0
@@ -124,6 +135,15 @@ func is_egg() -> bool:
 
 func is_alive() -> bool:
 	return hp > 0 and not is_egg()
+
+
+## Its catch rate: its own (`own_catch_rate`), else its form's; 0 if
+## neither is known.
+func catch_rate() -> int:
+	if own_catch_rate >= 0:
+		return own_catch_rate
+	var form := form_data()
+	return form.catch_rate if form != null else 0
 
 
 ## Gives it ribbon `id`, once; false if it wears it already.

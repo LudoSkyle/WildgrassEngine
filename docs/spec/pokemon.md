@@ -1746,6 +1746,38 @@ flash a third of a second and the Pokémon, white, its white going from
 
 Tests: `tests/party/hatching_test.gd::test_its_animation_rocks_glows_warms_flashes_and_shows_it_whitened`
 
+### PKM-160 An egg is made hatching after its form's steps, holding nothing, got received or found here and now
+
+`make_egg(pokemon, how)` of the Pokémon maker, for the day care's eggs,
+the quests' and Studio's `add_egg`: its steps its form's (1 at least), no
+item, `egg_how` (`received` by default, `found`), `egg_in` the zone the
+player is in, `egg_at` now. An `egg_in` or `egg_at` it has is kept, and
+all three stay once it hatched, for its memo.
+
+- **Given** the player in Dark Cave at 1234, **when** a Togepi holding an
+  Oran Berry is made an egg found, **then** 2560 steps, no item, found,
+  Dark Cave, 1234; one with a place and day given keeps them, received.
+- **Given** that egg hatched, **then** it keeps found, Dark Cave, 1234.
+- **Given** a day care's or a quest's egg, **then** received.
+
+Tests: `tests/party/hatching_test.gd::test_an_egg_made_hatches_in_its_form_s_steps_got_here_and_now_its_own_place_kept`,
+`tests/party/daycare_test.gd::test_the_egg_is_the_mother_s_baby_at_level_1_holding_nothing_hatching_in_its_steps`,
+`tests/story/quest_pokemon_test.gd::test_a_pokemon_and_an_egg_are_given_as_earnings`
+
+Why: the reference's `egg_init`, but a script's `egg_in` is kept, where
+the reference takes the player's zone over it.
+
+### PKM-161 A Pokémon's own catch rate wins over its form's; at 0 a ball is blocked
+
+`own_catch_rate`, 0 to 255 (Studio's `rareness`), -1 for its form's:
+`catch_rate()` is what a ball's rate starts from, and 0 blocks the ball.
+
+- **Given** a wild foe of catch rate 45 at full HP with its own at 90,
+  **when** a Poké Ball's rate is counted, **then** 30; its own at 0, the
+  ball blocked; its form's at 0 and its own at 45, not blocked.
+
+Tests: `tests/battle/catch_test.gd::test_a_pokemon_s_own_catch_rate_wins_over_its_form_s_0_blocking_the_ball`
+
 ## Walking on the map
 
 How to use it: the wiki's [Make Pokémon grow](../wiki/Make-Pokemon-grow.md#walking-on-the-map).

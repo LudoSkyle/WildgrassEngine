@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 signal choice_done(close_title: bool)
 
 const World := preload("res://tests/support/walking_world.gd")
+const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 
 var _world: World
 var _ran: Array[String] = []
@@ -351,6 +352,52 @@ func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_ba
 	assert_int(screen.stage).is_equal(WgTitleScreen.Stage.PROMPT)
 	screen.point_at(1)
 	assert_str(screen.selected()).is_equal("credits")
+
+
+func test_once_its_music_has_played_restart_seconds_above_every_screen_the_title_starts_over(
+) -> void:
+	_settings({"restart_seconds": 2.0, "music": "title"})
+	_world.screens.register(&"cover", _world.sandbox.scene("cover.tscn", RecordingScreen))
+	var music := Music.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.title.audio = music
+	_waiting_choice(&"wait")
+	var screen := _open()
+	screen.advance(1.5)
+	# Under another screen, the time stops.
+	var cover := _world.screens.open(&"cover")
+	screen.advance(1.0)
+	cover.close()
+	screen.advance(0.4)
+	assert_bool(screen.is_closed()).is_false()
+	assert_array(music.musics).is_equal([&"title"])
+	# While a choice runs, the time stops too.
+	_press("ui_accept")
+	_press("ui_accept")
+	assert_array(_ran).is_equal(["wait"])
+	screen.advance(1.0)
+	assert_bool(screen.is_closed()).is_false()
+	choice_done.emit(false)
+	screen.advance(0.2)
+	assert_bool(screen.is_closed()).is_true()
+	assert_array(music.musics).is_equal([&"title", &"", &"title"])
+	var again := _world.screens.top() as WgTitleScreen
+	assert_object(again).is_not_same(screen)
+	assert_object(_world.title.screen).is_same(again)
+	_world.title.audio = null
+
+
+func test_without_restart_seconds_the_title_stays() -> void:
+	var screen := _open()
+	screen.advance(3600.0)
+	assert_bool(screen.is_closed()).is_false()
+
+
+class Music:
+	extends WgAudioService
+	var musics: Array[StringName] = []
+
+	func play_music(sound_name: StringName, _volume := 1.0, _pitch := 1.0) -> void:
+		musics.append(sound_name)
 
 
 class Sounds:

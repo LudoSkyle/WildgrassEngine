@@ -10,7 +10,7 @@ A Pokémon of the player is a `WgPokemon` resource: its species and form, level,
 - A Pokémon is **bound** to the game's data (its species, nature, moves) when made, received or loaded. Its stats, HP and moves need it bound.
 - `Wildgrass.party.receive()` is the way to give one: the party if it has room, else a box (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)). Received, it is seen and caught in the Pokédex, unless it is an egg.
 - The party, the boxes and the level limit are saved with the game (parts `party`, `boxes`, `pokemon`); each Pokémon as plain data.
-- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Each step the player walks brings it a step closer; at none it hatches (see [Run a day care](Run-a-day-care#eggs-hatching)).
+- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Each step the player walks brings it a step closer; at none it hatches (see [Run a day care](Run-a-day-care#eggs-hatching)). `Wildgrass.pokemon.make_egg(pokemon, how)` makes one: its form's `hatch_steps`, no item, received (or `&"found"`) in the player's zone now, unless it has its own `egg_in` and `egg_at`; the day care, the quests and Studio's `add_egg` go through it, and its summary's memo says it.
 
 ## Where things go
 
@@ -102,6 +102,8 @@ Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: s
 | `learnt_moves` | every move it has known |
 | `ball`, `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`, `caught_by_player` | where and how it was caught (the summary's memo) |
 | `steps_left` | above 0: an egg |
+| `egg_how`, `egg_in`, `egg_at` | how its egg was got (`received`, `found`; empty: not from an egg), the zone and when (the summary's memo) |
+| `own_catch_rate` | its own catch rate, 0 to 255, over its form's; -1: its form's (`catch_rate()`) |
 | `pokerus`, `conditions` | Pokérus (see [Make Pokémon grow](Make-Pokemon-grow#the-pokérus)); contest conditions |
 | `evolution_count` | what its counting evolution counted in battle (see [Make Pokémon grow](Make-Pokemon-grow#evolution-conditions)) |
 | `ribbons`, `title_ribbon` | see [Add a ribbon](Add-a-ribbon) |
@@ -114,6 +116,7 @@ Its stats, each division rounded down: HP is `(IV + 2 × base + EV / 4) × level
 | `set_hp(value)` | HP within 0 and the most; at 0 its status ends |
 | `heal()` | HP, status and PP restored |
 | `is_shiny()`, `set_shiny(shiny)`, `is_egg()`, `is_alive()` | what it is (an egg is never alive) |
+| `catch_rate()` | its own catch rate, else its form's: what a ball starts from, 0 blocks it |
 | `knows(move)`, `learn(move)`, `forget(move)` | its moves; `learn` past four forgets the first |
 | `replace_move(index, move)` | `move` in place of the one at `index`, with its full PP |
 | `set_form(form)` | another form its species has, its ability following |
