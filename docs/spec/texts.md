@@ -1511,6 +1511,18 @@ project does).
 | `wg.debug.followers_on` | Followers: on | — |
 | `wg.debug.followers_off` | Followers: off | — |
 | `wg.debug.save_here` | Save here | — |
+| `wg.debug.story` | Flags and values | — |
+| `wg.debug.flag_on` | {name}: on | — |
+| `wg.debug.flag_off` | {name}: off | — |
+| `wg.debug.value` | {name}: {value} | — |
+| `wg.debug.value_ask` | {name}? | — |
+| `wg.debug.battle` | Test a battle | — |
+| `wg.debug.wild_here` | A wild Pokémon here | — |
+| `wg.debug.no_wild` | No wild Pokémon here. | — |
+| `wg.debug.heal` | Heal the party | — |
+| `wg.debug.healed` | The party was healed. | — |
+| `wg.debug.give` | Give a Pokémon | — |
+| `wg.debug.given` | {pokemon} was given. | — |
 | `wg.debug.species_heading` | Species: {count}, {missing} incomplete | — |
 | `wg.debug.no_species` | No species. | — |
 | `wg.debug.generation` | Generation | — |
