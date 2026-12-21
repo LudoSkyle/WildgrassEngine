@@ -92,6 +92,9 @@ func _initialize() -> void:
 	var summary := importer.write_summary_config()
 	if not summary.is_empty():
 		print("the summary's pages: %s" % summary)
+	var display := importer.write_display_config()
+	if not display.is_empty():
+		print("the display's vsync, mouse and pointer: %s" % display)
 	var daytime := importer.write_daytime_config()
 	if not daytime.is_empty():
 		print("the moments' switches: %s" % daytime)
