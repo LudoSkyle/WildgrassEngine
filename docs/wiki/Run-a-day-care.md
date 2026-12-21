@@ -75,6 +75,7 @@ Each egg of the party hatches by itself as the player walks, whether laid at a d
 | `withdraw(id, index)` | takes it back, the other moving up; null if none |
 | `price(id, index)` | 100 by level gained there, plus 100; 0 if none |
 | `pokemon_at(id, index)` | the Pokémon there, left in; null if none |
+| `name_text("2,0")` | the text `{daycare:2,0}` shows: its species, gender and level in your words `wg.daycare.pokemon.male`, `.female`, `.none` (`{pokemon} Lv. {level}`); the day care may be a story value, `{daycare:variable_46,0}`; "" if none |
 | `is_full(id)`, `is_empty(id)` | two left; none |
 | `has_egg(id)`, `take_egg(id)` | an egg waits; takes it, null if none |
 | `egg_rate(id)` | the chance in 100 of an egg at each try |
