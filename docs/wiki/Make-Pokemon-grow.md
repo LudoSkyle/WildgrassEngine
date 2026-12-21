@@ -1,4 +1,4 @@
-This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook and the Pokérus.
+This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook, the Pokérus, and what walking does to the party (friendship, poison).
 
 > **Example:** the player's Pichu, very friendly, wins a battle and reaches level 12: its stats show, it learns Sweet Kiss, then it evolves into Pikachu. Later a Thunder Stone makes the Pikachu a Raichu.
 
@@ -199,10 +199,36 @@ A Pokémon's `pokerus` holds its strain (1 to 15) in the high 4 bits and the day
 
 To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Give the player a Pokémon](Give-the-player-a-Pokemon).
 
+## Walking on the map
+
+`Wildgrass.field_steps` (`WgFieldSteps`) counts the player's steps on the map, those the day care counts: none while a script runs, a message shows, a screen is open or the player slides. By the `party` config:
+
+- **Friendship**: every `friendship_steps` steps (128), one time in two, each Pokémon of the party but the eggs gains `walking_friendship` (2 under 100, 2 under 200, 1 from 200), times its ball's and its held item's factors as at a level gained in battle (the `battle` config's `friendship_balls`, `friendship_items`: the Luxury Ball, the Soothe Bell), rounded down.
+- **Poison**: every `poison_steps` steps (4, as the main games' up to the fourth generation; `0` turns it off, as from the fifth), each poisoned Pokémon loses its status' `poison_damage` (`{"poison": 1, "toxic": 2}`), unless its ability is in `poison_spared` (`["immunity"]`). Brought down to 1 HP, it is cured there, "{pokemon} was cured of poisoning." (`wg.poison.cured`), as the fourth generation's. While the story flag `poison_faint_flag` holds, it is knocked out at 0 HP instead, "{pokemon} fainted!" (`wg.poison.fainted`), as the first three's; the Nuzlocke mode buries it. A whole party knocked out this way is not sent back to a Pokémon Center.
+- At the step's end, before the eggs hatched and a wild battle, poison plays once: the `poison` sound, the map flashing `poison_flash` (purple; clear: none) and shaking a little, then each message in turn.
+
+```gdscript
+# Poison on the map knocks out, as in the first games, once this flag is set.
+Wildgrass.party.config().poison_faint_flag = "hard_mode"
+Wildgrass.story.set_flag(&"hard_mode")
+```
+
+| Field of the `party` config | Default |
+|---|---|
+| `poison_steps` | `4` |
+| `poison_damage` | `{"poison": 1, "toxic": 2}` |
+| `poison_spared` | `["immunity"]` |
+| `poison_faint_flag` | `""` |
+| `poison_flash` | `Color8(123, 55, 123, 128)` |
+| `friendship_steps` | `128` |
+| `walking_friendship` | `[2, 2, 1]` |
+
+The steps counted are the save's `field_steps` part. The messages are `cured_text` and `fainted_text` of `Wildgrass.field_steps`.
+
 ## See also
 
 - [Make an item usable](Make-an-item-usable): Rare Candy, TMs, evolution stones.
 - [Start a wild battle](Start-a-wild-battle): experience after a battle.
 - [Add a Pokémon](Add-a-Pokemon): `growth_rate`, `moves`, `evolutions`.
-- [Play music and sounds](Play-music-and-sounds): the `level_up`, `evolve` and `evolved` roles.
+- [Play music and sounds](Play-music-and-sounds): the `level_up`, `evolve`, `evolved` and `poison` roles.
 - [Studio: import a project](Studio-Import-a-project): a Studio project's evolution conditions are read as these, its own checks included: those that count, as the counting conditions (Farfetch'd, Primeape, Bisharp, Basculin in battle; Pawmo, Bramblin and Rellor by 1000 steps); Gimmighoul's 999 coins as `items`; Ursaring's full moon at night as `moment` and `moon`; its `env` (a system tag) as `tile` on the tile data `system_tag`.

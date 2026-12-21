@@ -6,7 +6,7 @@ extends WgImportModule
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 const _StudioPlayerLook := preload("res://addons/wildgrass/studio/studio_player_look.gd")
-const _StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
+const _StudioBindings := preload("res://addons/wildgrass/studio/studio_bindings.gd")
 const _CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
 
 ## The Studio layer; null until `start()`.
@@ -19,10 +19,10 @@ var _fought: Signal
 ## The hooks the player's look's `save_upgrade` is in, where Studio's
 ## scripts run; null elsewhere.
 var _hooks: WgHooksService
-## Studio's followers on the engine's line (`studio_followers.gd`), in a
-## game made of a Studio project; null elsewhere (a Studio project's layer
-## binds its own).
-var _followers: _StudioFollowers
+## Studio's switches and variables the engine's state keeps
+## (`studio_bindings.gd`), in a game made of a Studio project; null
+## elsewhere (a Studio project's layer binds its own).
+var _bindings: _StudioBindings
 
 
 func _init() -> void:
@@ -39,8 +39,8 @@ func path_defaults() -> Dictionary[StringName, String]:
 ## Studio's scripts run, keeps their `$user_data` as each battle against a
 ## roaming Pokémon leaves it, and finds a loaded game's player look again
 ## from its appearance set (`save_upgrade`, `studio_player_look.gd`); in a
-## game made of a Studio project, its events' switches 19 and 29 and
-## variables 19 and 21 are the followers' line, as the layer binds them.
+## game made of a Studio project, binds Studio's switches and variables
+## its imported events read, as the layer does for a Studio project.
 func start(services: WgServices) -> void:
 	service = (
 		services.make(
@@ -57,8 +57,8 @@ func start(services: WgServices) -> void:
 	if runs_studio_scripts():
 		_hooks = services.hooks
 		_hooks.add(&"save_upgrade", &"wildgrass_studio_look", _StudioPlayerLook.upgrade)
-		if not is_installed() and services.followers != null:
-			_followers = _StudioFollowers.new(services)
+		if not is_installed():
+			_bindings = _StudioBindings.new(services)
 
 
 func is_installed() -> bool:
@@ -74,9 +74,9 @@ func stop() -> void:
 	if _hooks != null:
 		_hooks.remove(&"save_upgrade", &"wildgrass_studio_look")
 	_hooks = null
-	if _followers != null:
-		_followers.release()
-	_followers = null
+	if _bindings != null:
+		_bindings.release()
+	_bindings = null
 
 
 ## True if the game's events run Studio's scripts: its script context is

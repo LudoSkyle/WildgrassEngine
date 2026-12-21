@@ -101,6 +101,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 |---|---|---|
 | `walk_pace` | `4` | cells a second, walking |
 | `run_pace` | `8` | cells a second, running |
+| `run_condition` | none | a story condition the player runs only while it holds, held or with auto run (running shoes a script gives: `"shoes"`); none: always |
 | `jump_pace` | `5` | cells a second of a ledge's jump (two cells) |
 | `jump_height` | `8` | pixels a jump's arc rises |
 | `landing_particle` | none | the particle a jump's landing shows (the reference's `dust`), unless the cell's `landing_particle` names another ([Show an emotion](Show-an-emotion)) |

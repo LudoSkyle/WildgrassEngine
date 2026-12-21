@@ -1652,8 +1652,9 @@ Tests: `tests/party/hatching_test.gd::test_at_none_left_it_hatches_the_player_s_
 
 ### PKM-122 The hatching plays at the step's end: the Repel's words first, then each egg in turn, then a wild battle
 
-As the reference's. A jump ends no step: nothing hatches. The `hatching`
-screen unknown, nothing shows.
+As the reference's; what poison did plays between the Repel's words and
+the hatching (PKM-157). A jump ends no step: nothing hatches. The
+`hatching` screen unknown, nothing shows.
 
 - **Given** a Repel wearing off and an egg hatching on a step where a wild
   Pokémon comes out, **when** the step ends, **then** the Repel's words,
@@ -1723,3 +1724,101 @@ the reference takes the player's zone over it.
   ball blocked; its form's at 0 and its own at 45, not blocked.
 
 Tests: `tests/battle/catch_test.gd::test_a_pokemon_s_own_catch_rate_wins_over_its_form_s_0_blocking_the_ball`
+
+## Walking on the map
+
+How to use it: the wiki's [Make Pokémon grow](../wiki/Make-Pokemon-grow.md#walking-on-the-map).
+The steps counted are PKM-111's: not a slide, a jump, one while a script
+runs or a screen is open (`Wildgrass.field_steps`).
+
+### PKM-155 Every fourth step counted, each poisoned Pokémon loses 1 HP, 2 badly poisoned; not with Immunity
+
+By the `party` config: `poison_steps`, `poison_damage`, `poison_spared`.
+An egg, a Pokémon knocked out or of another status is not hurt; each hurt
+tells the party changed once.
+
+Why: the main games hurt every 4 steps up to the fourth generation
+(Bulbapedia and Poképédia), the reference every 8; from the fifth, poison
+does nothing on the map: `poison_steps` 0. The 2 HP of a badly poisoned
+Pokémon and Immunity sparing it are the reference's: the wikis do not
+settle them.
+
+- **Given** a poisoned, a badly poisoned, a poisoned with Immunity, a
+  burnt and an egg, all at 20 HP, **when** 3 steps are counted, **then**
+  nothing; at the fourth, 19 and 18, the others 20; steps not counted,
+  nothing.
+- **Given** `poison_steps` 0, **when** 8 steps, **then** nothing.
+
+Tests: `tests/party/field_steps_test.gd::test_every_fourth_counted_step_hurts_the_poisoned_by_status_not_immunity_nor_an_egg`
+
+### PKM-156 Brought down to 1 HP, it is cured there; under the faint flag, knocked out at 0, the Nuzlocke burying it
+
+While the story flag `poison_faint_flag` holds, it is knocked out at 0
+HP (its status gone with its HP); else, at 1 HP or below, it keeps 1 HP
+and is cured. The Nuzlocke mode on buries the knocked out at once
+(`bury()`), their held item back in the bag.
+
+Why: cured at 1 HP is the fourth generation's (Bulbapedia, Poképédia) and
+the reference's with its switch 77 off; knocked out, the first three
+generations' and the reference's with it on. A whole party knocked out is
+not sent back to a Pokémon Center, as the reference's.
+
+- **Given** poisoned at 2 HP, badly poisoned at 3, poisoned at 1, **when**
+  the fourth step, **then** each at 1 HP, cured; poisoned at 3, 2 HP,
+  still poisoned.
+- **Given** the flag, poisoned at 1 and 2 HP, **when** the fourth step,
+  **then** 0 and 1, the first knocked out, still in the party; the
+  Nuzlocke mode on, both buried in order, the healthy one left.
+
+Tests: `tests/party/field_steps_test.gd::test_brought_down_to_1_hp_it_is_cured_there_then_said_after_the_sound_and_flash`,
+`tests/party/field_steps_test.gd::test_under_its_flag_it_is_knocked_out_at_0_said_and_buried_by_the_nuzlocke`
+
+### PKM-157 Poison plays at the step's end, after the Repel's words, before the eggs hatched and a battle
+
+Once: the `poison` sound, the map flashing the `party` config's
+`poison_flash` (the reference's purple) over a third of a second and
+shaking a little; then, in turn, "{pokemon} was cured of poisoning."
+(`wg.poison.cured`) or "{pokemon} fainted!" (`wg.poison.fainted`) for
+each, in the party's order. Played, nothing more plays.
+
+- **Given** three cured, **when** played, **then** the sound and the flash,
+  then three messages in order.
+- **Given** a poisoned Pokémon and an egg hatching on a step where the
+  Repel wears off and a wild Pokémon comes out, **when** the step ends,
+  **then** the Repel's words, the poison's sound with the egg still
+  waiting, the battle after the hatching.
+- **Given** a poisoned Pokémon hurt on a step where nothing else
+  happens, **when** the step ends, **then** the poison's sound still plays.
+
+Tests: `tests/party/field_steps_test.gd::test_brought_down_to_1_hp_it_is_cured_there_then_said_after_the_sound_and_flash`,
+`tests/party/field_steps_test.gd::test_poison_plays_at_the_step_s_end_after_the_repel_before_the_hatching_and_battle`,
+`tests/party/field_steps_test.gd::test_poison_alone_at_the_step_s_end_plays_too`
+
+### PKM-158 Every 128th step counted, one time in two, each but an egg gains 2, 2 or 1 friendship, its ball and item multiplying
+
+By the `party` config: `friendship_steps`, `walking_friendship` (under 100,
+under 200, from 200; not three values: the default, said). The factors are
+a level's in battle (the `battle` config's `friendship_balls` and
+`friendship_items`: Luxury Ball 2, Soothe Bell 1.5), rounded down.
+
+Why: 128 steps, one time in two, 2 under 200 and 1 above, are the sixth
+and seventh generations' (Bulbapedia, Poképédia) and the reference's. The
+wikis give the Luxury Ball +1, not 2 times: the engine keeps one rule for
+every friendship gained, the battle's.
+
+- **Given** friendships 50, 150, 220, 50 in a Luxury Ball, 50 with a
+  Soothe Bell and an egg, **when** 128 steps, six times, **then** each
+  time the draw wins, +2, +2, +1, +4, +3 and the egg unchanged; 127, none.
+- **Given** `friendship_steps` 0, **when** 256 steps, **then** none.
+
+Tests: `tests/party/field_steps_test.gd::test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friendship`,
+`tests/party/field_steps_test.gd::test_a_walking_friendship_not_of_three_values_is_the_default_said`
+
+### PKM-159 The save keeps the steps counted; an older save, none
+
+The `field_steps` part; a restored game has nothing left to play.
+
+- **Given** 3 steps, **when** saved, **then** 3; restored from 9, 9 and
+  nothing to play; from none or below none, 0.
+
+Tests: `tests/party/field_steps_test.gd::test_the_save_keeps_the_steps_counted_an_older_one_none`

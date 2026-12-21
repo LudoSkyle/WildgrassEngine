@@ -399,7 +399,11 @@ func test_the_studio_layer_names_its_context_unless_the_game_names_one() -> void
 func test_studio_s_gender_switch_is_the_trainer_s_gender() -> void:
 	_studio = StudioProject.install(_world)
 	var changes: Array[StringName] = []
-	_world.story.changed.connect(func(flag: StringName) -> void: changes.append(flag))
+	# The switches only: variable 1, the player's id, follows the gender.
+	var record := func(flag: StringName) -> void:
+		if str(flag).begins_with("switch_"):
+			changes.append(flag)
+	_world.story.changed.connect(record)
 	await _world.run_script("set_gs(Sw.Gender, true)")
 	assert_bool(_world.trainer.girl).is_true()
 	_world.trainer.girl = false

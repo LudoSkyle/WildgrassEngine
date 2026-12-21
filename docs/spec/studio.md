@@ -1134,13 +1134,13 @@ Tests: `tests/studio/data_import_test.gd::test_quests_become_the_game_s_their_te
 ### STU-069 The party's, bag's and Pokémon's configs are written as Studio's unless the game has its own
 
 A game's own config is kept as it is, and gets only the party's stored
-switch or the bag's battle pockets when it lacks them; then nothing is
-written.
+switch and poison's switch or the bag's battle pockets when it lacks them;
+then nothing is written.
 
 - **Given** no party config, **when** imported, **then** the chosen
-  variable 43, four holding pockets, Studio's evolution checks and the
-  stored switch 9; **given** the game's own with a size of 3, **then** the
-  size and the stored switch 9 only.
+  variable 43, four holding pockets, Studio's evolution checks, the
+  stored switch 9 and the poison's switch 77; **given** the game's own
+  with a size of 3, **then** the size and switches 9 and 77 only.
 - **Given** a bag of 999, **then** seven pockets, the key items revealed,
   the favourites registered; **given** the game's own count of 5, **then**
   that count and Studio's four battle pockets only.
@@ -1215,30 +1215,66 @@ new game turns the line off, as switch 19 starts. Variables 18 and 20
 
 Tests: `tests/studio/follow_me_words_test.gd::test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count`
 
-### STU-201 A game made of a Studio project binds the followers as a Studio project does
+### STU-201 A game made of a Studio project binds Studio's switches and variables as a Studio project does
 
 A game whose events run Studio's scripts (its script context Studio's or
-made from it), not a Studio project itself, gets the same binding: its
-imported events turn switch 19 on and set variable 19, and the line
-follows. The layer takes it back when it stops: switch 19 the story's own
-again, talking to the line's Pokémon and the saved games no longer its.
+made from it), not a Studio project itself, gets the same bindings
+(STU-214): its imported events turn switch 19 on and set variable 19, and
+the line follows; they read the clock, the gender, the Pokédex's counts,
+and the action key dives or shakes a tree. The layer takes them back when
+it stops: switch 19 the story's own again, talking to the line's Pokémon,
+diving, the paths' costs and the saved games no longer its.
 
 - **Given** a game whose context is made from Studio's, **when** a new
   game starts, **then** the line is off and follows the party; switch 19
-  on and variable 19 at 2, **then** it is on and two follow; the layer
-  stopped, **then** switch 19 no longer turns it.
+  on and variable 19 at 2, **then** it is on and two follow; switch 7 off
+  and variable 10 at 9, **then** the clock says 9:00; switch 1 on, **then**
+  a girl is played and variable 1 is her id; the layer stopped, **then**
+  switch 19 no longer turns the line, and no hook of the layer is left.
 - **Given** no context or the engine's own, **when** switch 19 turns on,
   **then** the line is as it was.
 - **Given** a Studio project, **then** the layer binds them once; it
   stopped, **then** no binding listens to a new game.
 
-Tests: `tests/studio/module_test.gd::test_in_a_game_made_of_a_studio_project_switch_19_and_variable_19_are_the_line`,
+Tests: `tests/studio/module_test.gd::test_in_a_game_made_of_a_studio_project_studio_s_switches_and_variables_are_bound`,
 `tests/studio/module_test.gd::test_elsewhere_switch_19_is_only_the_story_s`,
 `tests/studio/module_test.gd::test_a_studio_project_binds_the_followers_once_given_back_when_it_stops`
 
 Why: the Sample, made of Studio's sample project, never showed a
-follower: the binding came only with a Studio project's layer, so the
-Pokéfan of map 015 turned on a switch nothing read.
+follower, and its Timelord (map 019) changed no hour: the bindings came
+only with a Studio project's layer, so its events turned on switches and
+set variables nothing read.
+
+### STU-214 Variables 1 to 3 are the player's id and the species seen and caught; switch 24 is off after a warp
+
+As the reference keeps them: variable 1 the id of the one played, written
+at a new game, on a load and as the gender switch turns; variables 2 and 3
+the species seen and caught, any Pokédex, written at each first mark, at a
+new game and on a load (a save made before the binding has them right
+once loaded); switch 24, Strength in use (common event 12), turned off at
+each warp. Released, nothing writes them.
+
+- **Given** one species seen in two forms, **when** another two are
+  caught, **then** variables 2 and 3 are 3 and 2.
+- **Given** variable 2 at 0 and two species seen, **when** the game is
+  loaded, **then** it is 2.
+- **Given** a boy played, **when** switch 1 turns on, **then** variable 1
+  is the girl's id; off, the boy's.
+- **Given** switch 24 on, **when** the player warps, **then** it is off.
+- **Given** the bindings released, **when** a species is seen or the
+  player warps, **then** nothing is written; no hook nor signal of the
+  layer is left.
+
+Tests: `tests/studio/bindings_test.gd::test_variables_2_and_3_count_the_species_seen_and_caught_at_each_mark`,
+`tests/studio/bindings_test.gd::test_variables_1_to_3_are_written_at_a_new_game_and_on_a_load`,
+`tests/studio/bindings_test.gd::test_variable_1_is_the_id_of_the_one_played_as_the_gender_changes`,
+`tests/studio/bindings_test.gd::test_strength_is_off_after_a_warp`,
+`tests/studio/bindings_test.gd::test_the_clock_the_dive_and_the_paths_costs_are_bound`,
+`tests/studio/bindings_test.gd::test_released_everything_is_given_back`
+
+Why: Prof. Birch (the Sample's map 013) says `\v[2]` and gives his gift by
+it: never written, he counted 0. After a first Strength, every boulder
+moved with no question asked.
 
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 

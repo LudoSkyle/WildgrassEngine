@@ -55,6 +55,30 @@ extends WgConfig
 }
 ## The weathers Defog blows away (feature 42): fog, as the main games'.
 @export var defog_weathers: Array[String] = ["fog"]
+## Every this many steps the player counts on the map, each poisoned
+## Pokémon of the party is hurt (`Wildgrass.field_steps`): the main games'
+## 4, up to the fourth generation (the reference's 8). 0: never, as from the
+## fifth.
+@export var poison_steps := 4
+## What each status hurts by then, in HP: the reference's 1, and 2 badly
+## poisoned. A status not here is not hurt.
+@export var poison_damage: Dictionary[String, int] = {"poison": 1, "toxic": 2}
+## The abilities whose Pokémon poison does not hurt on the map: Immunity, as
+## the reference's.
+@export var poison_spared: Array[String] = ["immunity"]
+## A story flag: while it holds, poison knocks a Pokémon out at 0 HP, as the
+## first three generations'; else, brought down to 1 HP, it is cured, as
+## the fourth's and the reference's (its switch 77). Empty: never.
+@export var poison_faint_flag := ""
+## The flash as poison hurts: the reference's purple, half seen. Clear:
+## none.
+@export var poison_flash := Color8(123, 55, 123, 128)
+## Every this many steps, one time in two, the party gains friendship by
+## walking: 128, as the main games' and the reference's. 0: never.
+@export var friendship_steps := 128
+## The friendship walking gives a Pokémon, under 100, under 200, from 200:
+## the sixth and seventh generations' and the reference's.
+@export var walking_friendship: Array[int] = [2, 2, 1]
 
 
 func _validate() -> PackedStringArray:
@@ -67,6 +91,11 @@ func _validate() -> PackedStringArray:
 	if size < 1:
 		problems.append("size %d is below 1; using 6" % size)
 		size = 6
+	if walking_friendship.size() != 3:
+		problems.append(
+			"walking_friendship: %d values, not 3; using 2, 2, 1" % walking_friendship.size()
+		)
+		walking_friendship.assign([2, 2, 1])
 	if evolutions_of not in ["own", "own_or_zero", "zero"]:
 		problems.append(
 			"evolutions_of: '%s' is not own, own_or_zero or zero; using own_or_zero" % evolutions_of

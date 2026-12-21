@@ -29,13 +29,17 @@ const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
-## berries.
+## berries; poison on the map knocking out while switch 77 is on.
 const PARTY_CONFIG := {
 	"chosen_value": "variable_43",
 	"hold_pockets": ["items", "balls", "medicine", "berries"],
 	"evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd",
-	"stored_flag": "switch_9"
+	"stored_flag": "switch_9",
+	"poison_faint_flag": "switch_77",
 }
+## What `write_party_config()` adds to a game's own `party` config, each
+## unless it has it: the reference's switches.
+const PARTY_SWITCHES: Array[String] = ["stored_flag", "poison_faint_flag"]
 ## A sound the design names without a file Godot plays: said only if its
 ## role is written.
 const MISSING_SOUND := "?missing:"
@@ -455,7 +459,10 @@ func _write_config(path: String, given: Dictionary) -> String:
 func write_party_config() -> String:
 	var path := _paths.resolve(&"config", "party.json")
 	if FileAccess.file_exists(path):
-		return _write_or_add(path, {"stored_flag": PARTY_CONFIG["stored_flag"]})
+		var switches := {}
+		for key: String in PARTY_SWITCHES:
+			switches[key] = PARTY_CONFIG[key]
+		return _write_or_add(path, switches)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
