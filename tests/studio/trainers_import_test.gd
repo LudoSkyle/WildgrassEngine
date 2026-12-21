@@ -238,7 +238,7 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 					"species": &"whirlipede",
 					"form": 0,
 					"level": 29,
-					"shiny_rate": 4,
+					"shiny_chance": 0.25,
 					"moves": [&"", &"poison_sting"]
 				},
 			]

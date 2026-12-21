@@ -62,15 +62,20 @@ A door used in code goes the same way: `await Wildgrass.maps.use(door)`. The map
 
 ## Transitions
 
-A transition is a screen named `transition_<name>` that covers the screen while the map changes. It swallows every key while open. The engine ships three:
+A transition is a screen named `transition_<name>` that covers the screen while the map changes. It swallows every key while open. The engine ships six:
 
 | Name | Shows |
 |---|---|
 | `none` | nothing: a cut |
 | `fade` | fades to black, then back |
 | `dissolve` | keeps the last picture and dissolves it into the new map (an event's transfer, by default) |
+| `circle` | closes a circle on the middle of the screen, its edge three rings a quarter lighter each, holds black, then opens it |
+| `sweep` | the dark comes from the side the player faces, its edge nine steps a tenth lighter each; it holds black, then leaves from that side |
+| `zoom` | keeps the last picture and, over the new map, grows it slowly, then faster as it fades out |
 
-Each lasts the `map` config's `fade_seconds` (`0.25`), unless the warp gives its own length (`transfer(..., seconds)`). An unknown transition is logged and the warp happens without one.
+`none`, `fade` and `dissolve` last the `map` config's `fade_seconds` (`0.25`), unless the warp gives its own length (`transfer(..., seconds)`). The other three have their own, set on their scripts: `length` (1 s to close, 1 s to open, for the zoom 1 s before it fades), `held` (0.25 s black) and the zoom's `fading` (0.5 s). An unknown transition is logged and the warp happens without one.
+
+An event's transfer can be sent through one of them by the story: the `map` config's `transition_value` numbers the next transfer's transition, and its `zoom_flag` zooms a transfer with none onto a map not warped out of ([Add a map](Add-a-map)).
 
 **Your own transition**: make a scene whose root is a full-screen `Control` with a script extending `WgTransition`, and a `ColorRect` child named `Veil` (white, *Modulate* alpha 0):
 

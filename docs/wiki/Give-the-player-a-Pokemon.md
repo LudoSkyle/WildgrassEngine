@@ -53,6 +53,8 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 |---|---|---|
 | `shiny` | `true` or `false` | drawn |
 | `shiny_rate` | shiny once in so many tries; `-1`: never | `4096`; three tries with a `shiny_charm` in the bag |
+| `shiny_tries` | tries at the code added to the Shiny Charm's (a fishing chain's) | `0` |
+| `shiny_chance` | from 0 to 1: one more draw after the code's, shiny below it (`shiny: false` still wins) | none, nothing more drawn |
 | `form` | a form number | 0, or the species' rule (below); a form it has not: 0 |
 | `nickname` | its name | empty: the species' name |
 | `gender` | `WgPokemon.Gender.MALE`, `FEMALE` or `NONE` | drawn by the form's `female_rate`, which wins at -1, 0 and 100 |
@@ -72,13 +74,15 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 
 A move given that it knows already moves to the place asked, never twice. `caught_by_player` is true when the trainer given is the player.
 
-Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender. Add your own:
+Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender, Burmy by where it is made (Plant in grass, Trash on bare ground inside, Sandy anywhere else), Deerling and Sawsbuck by the season (Spring from March 21, Summer from June 21, Autumn from September 21, Winter from December 21). Where comes from `Wildgrass.pokemon.where`, a `Callable` giving `{place, outside}` (the engine's: the battle place under the player and whether the map is outside); the date from `Wildgrass.pokemon.date`, giving `{month, day}` (the player's calendar; a Studio project's game calendar off switch 7). Set either for a game of your own. Add your own rule:
 
 ```gdscript
 Wildgrass.pokemon.form_rules[&"spinda"] = func(made: WgPokemon) -> int: return made.code % 4
 ```
 
 Species whose form follows their moves are in `Wildgrass.pokemon.move_form_rules`: Keldeo is form 1 while it knows Secret Sword. The form is worked out again whenever a move is learnt, forgotten or replaced, when it is made, and when its form is set, as the reference does; a form the species has not is form 0.
+
+Species whose form follows their held item are in `Wildgrass.pokemon.item_form_rules`: Giratina is Origin holding Griseous Orb; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form at their drive's, plate's, memory's, rusted sword's or shield's, or mask's place in `WgPokemonService.ITEM_FORMS`. The form is worked out again whenever the item is given or taken, and after an evolution, which works out the moves' form too.
 
 Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: seed it for a game that must draw the same each time.
 
@@ -142,7 +146,7 @@ Growing, learning and evolving: see [Make Pokémon grow](Make-Pokemon-grow).
 | `name_text("1")` | what `{party:1}` shows in a text: the first one's nickname, else its species' name; empty without one |
 | `give_pokemon(data, level := 5)`, `give_egg(data)`, `can_give()` | a quest's earnings: a species id, or `{"species", "level", …make's options}` |
 
-Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`.
+Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`; its signal `pokemon_made(pokemon)` tells each one `make()` made.
 
 ## The `party` config
 

@@ -26,6 +26,7 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _MapOverlap := preload("res://addons/wildgrass/maps/map_overlap.gd")
+const _MapPanorama := preload("res://addons/wildgrass/maps/map_panorama.gd")
 
 ## The map on screen, or null.
 var current: WgMap
@@ -138,7 +139,7 @@ func transfer(
 	var facing := direction
 	if facing == Vector2i.ZERO and traveller != null:
 		facing = traveller.get(&"facing")
-	return await _warp(map_id, &"", transition, cell, facing, true, seconds)
+	return await _warp(map_id, &"", transition, cell, facing, true, seconds, false, true)
 
 
 ## `map:<id>` in a story condition: the map on screen is map `id`
@@ -168,7 +169,8 @@ func _warp(
 	direction: Vector2i,
 	at_cell: bool,
 	seconds := -1.0,
-	rebuild := false
+	rebuild := false,
+	by_event := false
 ) -> bool:
 	if is_changing:
 		return false
@@ -180,7 +182,12 @@ func _warp(
 		if next == null:
 			return false
 	is_changing = true
-	var screen := await _cover(transition, seconds)
+	var through := (
+		_event_transition(transition, next if next != null else current) if by_event else transition
+	)
+	# The way an event's transfer faces the player (`transfer()` gives it).
+	var facing := direction if direction != Vector2i.ZERO else Vector2i.DOWN
+	var screen := await _cover(through, seconds, facing)
 	var way_back := _way_back()
 	covered.emit()
 	if not same_map:
@@ -471,8 +478,8 @@ func _keep(path: String, packed: PackedScene) -> void:
 		_kept.erase(_kept.keys()[0])
 
 
-## Builds a map from its scene; the `map_built` hook sees it before it enters
-## the tree.
+## Builds a map from its scene, its panorama drawn; the `map_built` hook
+## sees it before it enters the tree.
 func _instantiate_scene(packed: PackedScene, path: String, map_id: StringName) -> WgMap:
 	if packed == null:
 		_log.error(&"maps", "%s could not be loaded" % path)
@@ -484,6 +491,7 @@ func _instantiate_scene(packed: PackedScene, path: String, map_id: StringName) -
 		return null
 	var map := node as WgMap
 	_ids[map] = map_id
+	_MapPanorama.add(map, _tile_size())
 	_hooks.run(&"map_built", [map, map_id])
 	return map
 
@@ -704,11 +712,11 @@ func _announce_zone(next: WgMap) -> void:
 	zone_changed.emit(old, _zone)
 
 
-func _cover(transition: StringName, seconds := -1.0) -> WgTransition:
+func _cover(transition: StringName, seconds := -1.0, facing := Vector2i.DOWN) -> WgTransition:
 	var screen := (
 		_screens.open(
 			StringName("transition_" + transition),
-			{"seconds": seconds if seconds >= 0.0 else _fade_seconds()}
+			{"seconds": seconds if seconds >= 0.0 else _fade_seconds(), "facing": facing}
 		)
 		as WgTransition
 	)
@@ -722,6 +730,36 @@ func _uncover(screen: WgTransition) -> void:
 		return
 	await screen.uncover()
 	screen.close()
+
+
+## The transition an event's transfer onto `arrival` goes through: the zoom
+## while the map config's `zoom_flag` is on, `transition` is `none` and
+## `arrival` may not be warped out of (MAP-069); else the one the number in
+## `transition_value` names, the number set back to 0 (MAP-068); else
+## `transition`.
+func _event_transition(transition: StringName, arrival: WgMap) -> StringName:
+	var rules := _map_config()
+	if story == null:
+		return transition
+	if (
+		transition == &"none"
+		and not rules.zoom_flag.is_empty()
+		and story.has(StringName(rules.zoom_flag))
+		and arrival != null
+		and not arrival.warp_out
+	):
+		return &"zoom"
+	if rules.transition_value.is_empty():
+		return transition
+	var read: Variant = story.value(StringName(rules.transition_value))
+	var number := int(read) if read is int or read is float else 0
+	if number <= 0:
+		return transition
+	story.set_value(StringName(rules.transition_value), 0)
+	if not rules.transitions.has(number):
+		_log.warn(&"maps", "no transition numbered %d in the map config" % number)
+		return transition
+	return rules.transitions[number]
 
 
 ## A cell's side, in game pixels: the map config's `tile_size`.

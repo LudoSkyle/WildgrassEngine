@@ -15,7 +15,7 @@ How often:
 - Each terrain and area of the map's step tables has a **countdown**, drawn as `rand(steps) + rand(steps) + 1` (1 to `2 × steps − 1`, most often near `steps`).
 - Every step of the player counts **every** countdown down, wherever the player walks.
 - On the step one reaches 0, a Pokémon of that terrain comes out **if the player stands on it**; otherwise the chance is lost. That countdown is drawn again.
-- All countdowns are drawn again on arriving on a map and after an encounter.
+- All countdowns are drawn again on arriving on a map, after an encounter, and when two of the party are swapped (the new lead's ability counts at once).
 - A jump or a slide counts no step. Turning on the spot counts nothing.
 
 Who comes out:
@@ -61,6 +61,8 @@ The tables' folder is the project setting *wildgrass/paths/encounters*. A Studio
    | `min_level`, `max_level` | its level, drawn between the two | `1`, `min_level` |
    | `weight` | how often, against the others | `1.0` |
    | `shiny_rate` | shiny once in this many; `0`: the config's; `-1`: never | `0` |
+   | `shiny_chance` | from 0 to 1: one more draw after the code's, shiny below it (a Studio group's rate) | none |
+   | `setup` | the maker's options it is made with (`MAKER_OPTIONS` of `WgEncountersService`: `nickname`, `ball`, `gender`, `nature`, `held_item`, `ability`, `friendship`, `moves`, `ivs`, `evs`, `trainer_name`, `trainer_id`); the lead's Synchronize and Compound Eyes still win | none |
 
    An entry with an unknown species, levels the wrong way round or no weight is logged once and left out.
 3. **Give the map its encounters.** Open the map scene, add a child node `WgEncounters`. Set `steps` to `20` (0: none comes out by a step), and add `route_2_grass` to `table_ids`. A table used by this map only can go in `tables` instead, as an embedded resource.
@@ -128,6 +130,8 @@ if Wildgrass.encounters.can_draw_facing(player, &"old_rod"):
 - `fishing_bite(walker, rod)`: a fish bites. Certain when 3 or more of the 4 cells around the one faced are not its water; else the rod's `rod_bites`, times `bite_favour` for the lead's `bite_abilities`, times 1 + 0.1 for each cell around that is not water.
 - `draw_facing(walker, tool)`: draws one and keeps it in `pending`; `{}` if none fits or the lead scared it off. `take_pending()` returns it and empties `pending`. An event's **Wild Battle** command (`WgEventWildBattle`, its `can_flee` and `can_lose`) fights the one pending; see [Event commands](Event-commands).
 
+**The fishing chain.** Each Pokémon met with a rod in a row (each of a horde counting) gives those met after it two more tries at a shiny code, 20 at most (`fishing_chain`; `CHAIN_TRIES`, `CHAIN_MAX`), on top of the Shiny Charm's. A shiny one met, a bite missed, one met otherwise (a step, another tool, a script's battle) and another map end it. It is not saved.
+
 ## Repels
 
 An item of kind `repel` with `data` `{"steps": 100}` is a Repel: the engine registers its use. While it lasts, a step brings out no Pokémon below the lead's level (tools still do). One still on refuses another (`wg.repel.linger`). When it wears off, the engine says `wg.repel.off`, or with another in the bag asks `wg.repel.again` and Yes uses it. Its steps left are saved with the game. See [Make an item usable](Make-an-item-usable).
@@ -188,6 +192,8 @@ The `encounters` config holds the rest, Platinum's by default:
 | `meet(pokemon)` | it comes out: the hook, counted, seen, then `start` awaited; false if cancelled or no Pokémon can fight |
 | `start` | the Callable `meet()` awaits; the engine sets it to `Wildgrass.battles.start_wild`; `announce(pokemon)` only says "A wild … appeared!" (`wg.wild.appeared`) |
 | `countdown(terrain, area)`, `redraw()` | steps left on a countdown; every countdown drawn again |
+| `amount(table)` | how many come out at once from a table: its `count`, raised by the trainers beside the player |
+| `fishing_chain` | the Pokémon met in a row with a rod (above) |
 | `forced` | `-1` the countdown (default), `1` every step on a terrain that can, `0` never |
 | `seed(value)` | the same draws again |
 | `count`, `last` | how many came out, the last one |

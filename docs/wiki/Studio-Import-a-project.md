@@ -29,6 +29,7 @@ Rules:
 | Cries | `res://audio/cries/` | as Studio has them |
 | Maps | `res://maps/<dbSymbol>.tscn` | `WgMap` scenes |
 | The maps' tiles | `res://maps/studio_tiles.tres`, `res://maps/tiles/` | one TileSet for every map; 16 px textures |
+| The tilesets' panoramas | `res://maps/panoramas/` | PNG, as Studio has them |
 | Messages and choices of the events | `res://maps/dialogs.csv` | a translation file (`dialogs.<lang>.translation`) |
 | Common events | `res://common_events/<number>.tres` | `WgCommonEvent` |
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
@@ -102,8 +103,9 @@ Rules:
 
 | Written | From Studio |
 |---|---|
-| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience at their volume and pitch, zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
+| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience at their volume and pitch, its tileset's panorama (`panorama`), zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
 | the TileSet and its textures | Studio's tilesets, halved to 16 px |
+| the panoramas | the panorama of each map's tileset (`Tilesets.rxdata`, by the map file's `tileset_id`), `graphics/panoramas/` |
 | common events | the project's common events |
 | emotions (`res://particles/`) | Studio's particles |
 | `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
@@ -154,6 +156,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `stairs` | Vector2i | the side stairs, left (417) and right (420); the stairs down (418) and up (419). A step on them goes a speed lower from speed 2 up (`stairs_factor` 0.5, `stairs_slowest` 0.9375) |
+| `side_slope` | Vector2i | the side slopes, rising left (415) and right (423) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `arrow` | Vector2i | the Rocket hideout's arrows 432 to 439: left, down, up, right, twice |
@@ -187,6 +190,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `result_flags`: `won`, `lost`, `fled` and `blown_away`, `foe_fled`, `caught` | `switch_37`, `switch_36`, `switch_35`, `switch_34`, `switch_38` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
+| `map` | `transition_value`, `transitions`, `zoom_flag` | `variable_32` (1 the circle, 2 the sweep), `switch_15` (the zoom onto a map no one warps out of): a transfer's own transition, as the script word `to(map, event, transition, …)` sets them |
 | `ride` | `surf_on_bump`, `current_turns`, `hole_event`, `hole_warps` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole), map 7's holes 35 cells down it (the reference's only ones) |
 | `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |

@@ -45,7 +45,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
    { "walk_pace": 4, "run_pace": 8, "hold_seconds": 0.12 }
    ```
 
-5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. An arrow (`arrow` data) slides it its way, the way kept past the arrow until a step is refused or the walker stands on a stop (`slide_stop`); a turning arrow (`arrow_turns`) spins it a quarter left at each cell. Both are set up in [Set up tiles](Set-up-tiles).
+5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. An arrow (`arrow` data) slides it its way, the way kept past the arrow until a step is refused or the walker stands on a stop (`slide_stop`); a turning arrow (`arrow_turns`) spins it a quarter left at each cell. Along a side slope (`side_slope`), the walker is drawn higher cell by cell; off its high end it goes a row up, onto it from its top a row down. All are set up in [Set up tiles](Set-up-tiles).
 
 ## The walker's fields
 

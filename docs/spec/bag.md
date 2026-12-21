@@ -508,16 +508,42 @@ Tests: `tests/party/ability_items_test.gd::test_a_mint_of_the_same_stats_is_refu
 
 Why: as the reference's; no wiki says whether the games refuse it.
 
-### BAG-073 In a Studio project, Honey, Sacred Ash, the Ability Capsule and the Ability Patch are the engine's kinds
+### BAG-073 In a Studio project, Honey, Sacred Ash, the Ability Capsule, the Ability Patch and the form items are the engine's kinds
 
 Read by their id: `honey`, `revive_all` (its PP left), `ability` (`swap`
 `first`, refused to Zygarde, Greninja and Rockruff with Own Tempo, as the
-reference's) and `ability` (`swap` `hidden`).
+reference's) and `ability` (`swap` `hidden`); Gracidea, the Reveal Glass
+and the Prison Bottle, `form` (BAG-074) for Shaymin at dawn or by day not
+frozen, the forces of nature back and forth, and Hoopa.
 
 - **Given** Studio's Sacred Ash, a `StatusRateHealItem` reviving, **when**
   it is read, **then** its kind is `revive_all`, `pp` false.
 
 Tests: `tests/studio/items_test.gd::test_studio_s_items_the_reference_works_by_id_are_the_engine_s_kinds`
+
+### BAG-074 A form item gives a listed species its form, its share of HP kept, its cry, then "changed Forme!"
+
+The `form` kind, as the reference's Gracidea, Reveal Glass and Prison
+Bottle: a Pokémon of a species in `species` takes form `form`; already in
+it, it goes back to form 0 with `back`, else it is refused. Refused to an
+egg, another species, a form its species has not; with `moments`, at
+another moment of the day (while the day and night are followed and on);
+with `not_frozen`, to a frozen one. Its share of HP is kept (fainted, it
+stays so), its cry plays, then "{pokemon} changed Forme!".
+
+- **Given** Shaymin at half HP by day, **when** Gracidea is used, **then**
+  form 1, half its new HP, its cry, "Shaymin changed Forme!"; Sky, refused.
+- **Given** Shaymin at night or at dusk, or frozen, **then** Gracidea is
+  refused; at dawn, or the day and night not followed, it is not.
+- **Given** Tornadus, **when** the Reveal Glass is used twice, **then**
+  form 1, then form 0.
+- **Given** Hoopa, **when** the Prison Bottle is used, **then** form 1;
+  again, refused.
+
+Tests: `tests/party/form_items_test.gd::test_gracidea_makes_shaymin_sky_its_share_of_hp_kept_its_cry_played`,
+`tests/party/form_items_test.gd::test_gracidea_is_refused_at_night_or_dusk_frozen_to_an_egg_or_another_species`,
+`tests/party/form_items_test.gd::test_the_reveal_glass_turns_tornadus_therian_and_back`,
+`tests/party/form_items_test.gd::test_the_prison_bottle_unbinds_hoopa_once_and_a_form_it_has_not_is_refused`
 
 ## The bag screen
 
