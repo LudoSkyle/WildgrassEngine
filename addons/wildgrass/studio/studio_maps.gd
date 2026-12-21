@@ -445,10 +445,11 @@ func write_look() -> String:
 
 ## Writes the words of the messages and choices imported so far into the
 ## translation file `dialogs.csv` beside the maps, which the game lists in its
-## localization settings. Returns its path, or "".
-func write_translations() -> String:
+## localization settings; `some_maps`, only some imported: the other maps'
+## words in it stay. Returns its path, or "".
+func write_translations(some_maps := false) -> String:
 	var path := target_folder.path_join("dialogs.csv")
-	return path if _events_reader().messages.write_translations(path) else ""
+	return path if _events_reader().messages.write_translations(path, some_maps) else ""
 
 
 func _special_values(

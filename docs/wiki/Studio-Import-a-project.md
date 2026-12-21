@@ -212,6 +212,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | File | Imported again |
 |---|---|
 | resources (`res://pokemon/`, `res://items/`…), maps, common events, `data.csv`, `dialogs.csv`, `look.json`, `quest_banner.json`, `berries.json`, `events.txt` | written over |
+| `dialogs.csv`, with only some maps named | the other maps' words kept, the maps named written over; `events.txt` still counts every map |
 | the TileSet | keeps the tiles of every map, adds the new ones |
 | pictures, sounds, fonts copied | copied again only when Studio's file is newer |
 | `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
