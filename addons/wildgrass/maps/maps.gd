@@ -42,6 +42,9 @@ var is_changing := false
 var is_loading_neighbours := false
 ## True while `map_changed` announces a crossing, not a warp or a reload.
 var is_crossing := false
+## True while the current map shows none of the maps it links to: the
+## `map` config's `links_off_flag` was on as the player arrived or crossed.
+var links_off := false
 ## Takes the flags and values of the `map` config's `fly_flag`, `dig_flag`
 ## and `way_back_values` (feature 36). Held weakly: the story holds the maps.
 var story: WgStoryService:
@@ -259,6 +262,7 @@ func clear() -> void:
 	_neighbour_ids.clear()
 	current = null
 	current_id = &""
+	links_off = false
 	_zone = &""
 	cleared.emit()
 
@@ -310,6 +314,7 @@ func cross() -> bool:
 	current_id = _neighbour_ids[next]
 	neighbours.clear()
 	_neighbour_ids.clear()
+	links_off = _links_flag_on()
 	var missing: Array[WgMapLink] = []
 	for link: WgMapLink in _valid_links(current, current_id):
 		var shown: WgMap = unused.find_key(link.map)
@@ -500,6 +505,7 @@ func _replace(next: WgMap, next_id: StringName, at: Vector2) -> void:
 	next.position = at
 	host.add_child(next)
 	_hooks.run(&"map_loaded", [next])
+	links_off = _links_flag_on()
 	for link: WgMapLink in _valid_links(next, next_id):
 		var neighbour := _instantiate(link.map)
 		if neighbour != null:
@@ -513,10 +519,11 @@ func _free_map(map: WgMap) -> void:
 	map.free()
 
 
-## The links of `map` that can be shown; the others are logged.
+## The links of `map` that can be shown, none while `links_off`; the others
+## are logged.
 func _valid_links(map: WgMap, map_id: StringName) -> Array[WgMapLink]:
 	var result: Array[WgMapLink] = []
-	if map.links.is_empty():
+	if map.links.is_empty() or links_off:
 		return result
 	if map.size == Vector2i.ZERO:
 		_log.error(&"maps", "%s: links need a size; shown alone" % map_id)
@@ -728,6 +735,12 @@ func tile_size() -> int:
 
 func _tile_size() -> int:
 	return _map_config().tile_size
+
+
+## The `map` config's `links_off_flag` is on.
+func _links_flag_on() -> bool:
+	var flag := _map_config().links_off_flag
+	return not flag.is_empty() and story != null and story.has(StringName(flag))
 
 
 func _map_config() -> WgMapConfig:

@@ -75,6 +75,7 @@ A setting a zone does not carry, and that only some maps need, is a node of your
 | `kept_maps` | `12` | how many map scenes stay read once left; `0` keeps none |
 | `solid_layers`, `edge_layers` | `[1, 2]`, `[4, 5]` | the physics layers of each level ([Set up tiles](Set-up-tiles)) |
 | `fly_flag`, `dig_flag` | empty | story flags set at each arrival: on while the map is outside and `warp_out` (one flies out), while it is inside and `warp_out` (one digs out); a script may set them until the next arrival |
+| `links_off_flag` | empty | a story flag: on as the player arrives on a map or crosses into one, that map shows none of the maps it links to, and the camera stays within it |
 | `fly_event`, `fly_values` | 0, none | the common event that takes Fly's flight, its three story values given the fly point's map number (`numbers`, 0 if none), x and y first; 0: the engine takes the player there itself, facing down |
 | `way_back_values` | none | three story values: a warp from a map the `fly_flag` holds on onto one the `dig_flag` holds on keeps the map left's number and the player's cell on it, from its origin; an Escape Rope's transfer by variables takes it back there |
 

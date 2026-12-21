@@ -22,6 +22,10 @@ extends WgConfig
 ## inside and one may (digging, an Escape Rope). Empty: none.
 @export var fly_flag := ""
 @export var dig_flag := ""
+## A story flag: while it is on as the player arrives on a map or crosses
+## into one, that map shows none of the maps it links to, and the camera
+## stays within it. Empty: links always shown.
+@export var links_off_flag := ""
 ## Three story values (the map's number, x, y): a warp from a map
 ## `fly_flag` holds on onto one `dig_flag` holds on keeps where the player
 ## stood, counted from the map's origin, the way an Escape Rope takes back.

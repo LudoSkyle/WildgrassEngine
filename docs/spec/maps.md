@@ -447,6 +447,36 @@ Tests: `tests/maps/linked_maps_test.gd::test_a_link_that_does_not_come_back_or_d
 
 Tests: `tests/maps/linked_maps_test.gd::test_overlapping_neighbours_are_shown_with_a_warning_and_the_first_wins`
 
+### MAP-067 A map set up while the `links_off_flag` is on shows none of its links, the camera within it
+
+The `map` config's `links_off_flag`, a story flag, read as the player
+arrives on a map, crosses into one, or a game is loaded: on, the map shows
+none of the maps it links to, none is walked into, and the camera stays
+within the map as on a map without links. Turned on or off on a map, it
+changes nothing until the next arrival or crossing; a warp within the map
+is no arrival. Empty: links always shown.
+
+- **Given** the flag on, **when** the player arrives on a map linked to
+  another, **then** no neighbour shows, none answers for a cell past its
+  side, and the camera stays within the map; off again, the next arrival
+  on a linked map shows its neighbour, the camera free.
+- **Given** a neighbour shown, **when** the flag is turned on, **then** it
+  stays; **when** the player crosses into it, **then** the new map shows
+  none, the camera within it.
+- **Given** a game saved with the flag on, **when** it is loaded where the
+  flag is off, **then** its map shows none; saved off and loaded while
+  on, its map shows its neighbour.
+- **Given** no flag named, **then** links always show.
+
+Why: Studio's switch 6 turns the links off as a map is set up, for a
+scene where the player must not see or reach the next map; the reference
+then holds its camera within the map.
+
+Tests: `tests/maps/links_off_test.gd::test_a_map_set_up_while_the_flag_is_on_shows_no_link_and_holds_the_camera`,
+`tests/maps/links_off_test.gd::test_the_flag_turned_on_on_a_map_hides_its_links_from_the_next_crossing`,
+`tests/maps/links_off_test.gd::test_a_game_loaded_shows_its_map_as_the_flag_it_was_saved_with_says`,
+`tests/maps/links_off_test.gd::test_with_no_flag_named_the_links_always_show`
+
 ## Tiles: what blocks
 
 ### MAP-042 Cells are world cells of the configured tile size

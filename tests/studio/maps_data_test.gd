@@ -135,6 +135,7 @@ func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_
 		{
 			"tile_size": 32.0,
 			"numbers": {"1": "map001", "2": "map002", "5": "harbour"},
+			"links_off_flag": "switch_6",
 			"fly_flag": "switch_20",
 			"dig_flag": "switch_21",
 			"way_back_values": ["variable_23", "variable_24", "variable_25"],

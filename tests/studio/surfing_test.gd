@@ -77,8 +77,8 @@ func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 		["switch_20|switch_21", {"bike": "switch_23", "acro_bike": "switch_17"}, "switch_76"]
 	)
 	var map := _world.config.get_config(&"map") as WgMapConfig
-	assert_array([map.fly_flag, map.dig_flag, map.way_back_values]).is_equal(
-		["switch_20", "switch_21", ["variable_23", "variable_24", "variable_25"]]
+	assert_array([map.fly_flag, map.dig_flag, map.way_back_values, map.links_off_flag]).is_equal(
+		["switch_20", "switch_21", ["variable_23", "variable_24", "variable_25"], "switch_6"]
 	)
 	# Flash's switch 55 grows the player's light (feature 42).
 	var lights := _world.config.get_config(&"lights") as WgLightsConfig
