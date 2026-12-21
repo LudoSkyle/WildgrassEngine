@@ -1,0 +1,60 @@
+extends GdUnitTestSuite
+
+# Studio's tags that slide a walker, on the tiny Studio project of the map
+# tests: the Rocket hideout's arrows and the stop.
+
+const World := preload("res://tests/studio/support/studio_maps_world.gd")
+
+var _world: World
+
+
+func before_test() -> void:
+	_world = World.new(self)
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+## The data of system tag `tag` in the imported tile set.
+func _tag(tag: int) -> TileData:
+	var tile_set := _world.importer.tile_set()
+	var tags := (
+		tile_set.get_source(tile_set.get_meta(&"studio_sources")["systemtags.tsx"])
+		as TileSetAtlasSource
+	)
+	var index := tag - 384
+	var columns := tags.get_atlas_grid_size().x
+	return tags.get_tile_data(Vector2i(index % columns, index / columns), 0)
+
+
+func test_the_arrow_tags_send_their_way_the_last_four_turning_and_the_stop_stops() -> void:
+	_world.import_map()
+	var ways: Array = [432, 433, 434, 435, 436, 437, 438, 439, 401].map(
+		func(tag: int) -> Vector2i: return _tag(tag).get_custom_data("arrow")
+	)
+	(
+		assert_array(ways)
+		. is_equal(
+			[
+				Vector2i.LEFT,
+				Vector2i.DOWN,
+				Vector2i.UP,
+				Vector2i.RIGHT,
+				Vector2i.LEFT,
+				Vector2i.DOWN,
+				Vector2i.UP,
+				Vector2i.RIGHT,
+				Vector2i.ZERO,
+			]
+		)
+	)
+	var turns: Array = [432, 435, 436, 439, 401].map(
+		func(tag: int) -> bool: return _tag(tag).get_custom_data("arrow_turns")
+	)
+	assert_array(turns).is_equal([false, false, true, true, false])
+	var stops: Array = [401, 432, 385].map(
+		func(tag: int) -> bool: return _tag(tag).get_custom_data("slide_stop")
+	)
+	assert_array(stops).is_equal([true, false, false])

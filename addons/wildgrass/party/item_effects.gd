@@ -2,10 +2,11 @@
 ## fields in the item's `data`: `heal` (`hp`, `hp_rate`, `statuses`, among
 ## the Pokémon's and `fainted`), `pp` (`pp`, on a move), `all_pp` (`pp`, on
 ## every move), `pp_up` (`max`, on a move), `ev` (`stat`, `count`), `nature`
-## (`nature`), `level_increase` (`levels`), `experience` (`experience`). Each
-## may change the Pokémon's `friendship` (signed). `add_to()` gives them to
-## the items; `heal()`… make a kind's use for another kind, with a reader of
-## its fields.
+## (`nature`), `level_increase` (`levels`), `experience` (`experience`),
+## `ability` (`swap`, `refused`). Each may change the Pokémon's `friendship`
+## (signed). On the map, no Pokémon chosen: `revive_all` (`pp`). `add_to()`
+## gives them to the items; `heal()`… make a kind's use for another kind,
+## with a reader of its fields.
 class_name WgItemEffectsService
 extends RefCounted
 
@@ -37,20 +38,29 @@ var how_many_text := "wg.use.how_many"
 var ev_up_text := "wg.use.ev_up"
 var ev_down_text := "wg.use.ev_down"
 var nature_text := "wg.use.nature"
+var ability_text := "wg.use.ability"
+var revived_text := "wg.use.revived"
+## Said before a map use works, as an `event` item's; and when it may not.
+var used_text := "wg.bag.used"
+var not_now_text := "wg.bag.not_now"
 ## The questions of the uses on a move.
 var which_pp_text := "wg.party.which_move_pp"
 var which_pp_up_text := "wg.party.which_move_pp_up"
 ## The party screen's notes of a TM or a stone (feature 29): able, unable,
 ## learned.
 var apt_notes: Array[String] = ["wg.party.apt", "wg.party.not_apt", "wg.party.learned"]
-## The party, which teaches a TM's move (feature 29).
+## The party, which teaches a TM's move (feature 29), plays the
+## `level_up` sound and holds the Pokémon `revive_all` revives.
 var party: WgPartyService
+## The abilities, whose names an `ability` item says.
+var abilities: WgAbilitiesService
 
 var _dialogue: WgDialogueService
 var _moves: WgMovesService
 var _natures: WgNaturesService
 var _config: WgConfigService
 var _bag: WgBagService
+var _items: WeakRef
 
 
 func _init(
@@ -79,6 +89,10 @@ func add_to(items: WgItemsService) -> void:
 	items.add_pokemon_use(&"stone", stone())
 	items.add_pokemon_use(&"level_increase", level_increase())
 	items.add_pokemon_use(&"experience", experience())
+	items.add_pokemon_use(&"ability", ability())
+	# Weak: the items keep these uses, which would keep them.
+	_items = weakref(items)
+	items.add_use(&"revive_all", revive_all)
 
 
 ## A TM (feature 29): teaches its move (`data.move`) to a Pokémon whose
@@ -200,6 +214,104 @@ func _experience_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 		taken = int(asked)
 	await party.give_experience(pokemon, taken * per)
 	return taken
+
+
+## An Ability Capsule (`swap` `first`) or an Ability Patch (`swap`
+## `hidden`), as the reference's: the Pokémon's ability takes its other
+## place, its first and second swapped, or its hidden one and its first;
+## then the `level_up` sound and `ability_text`. Refused: an egg, a species
+## `refused` lists (`species`, or `species:ability` with that ability), an
+## ability not of its form's; swapping first, a form whose first and second
+## are one, or the hidden ability held; swapping hidden, a form whose three
+## are one, or with no hidden one.
+func ability(read := Callable()) -> Dictionary:
+	return {"can": _ability_can.bind(read), "use": _ability_use.bind(read)}
+
+
+func _ability_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
+	return _ability_place(_fields(item, read), pokemon) >= 0
+
+
+func _ability_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	var fields := _fields(item, read)
+	var place := _ability_place(fields, pokemon)
+	if place < 0:
+		return 0
+	pokemon.ability_index = place
+	pokemon.ability = pokemon.form_data().abilities[place]
+	_ItemRules.change_friendship(pokemon, fields)
+	_play_level_up()
+	var found: WgAbility = abilities.find(pokemon.ability) if abilities != null else null
+	await _say(
+		ability_text,
+		{
+			"pokemon": pokemon.display_name(),
+			"ability": found.name if found != null else String(pokemon.ability)
+		}
+	)
+	return 1
+
+
+## The place among its form's abilities `pokemon`'s goes to; -1 if refused.
+static func _ability_place(fields: Dictionary, pokemon: WgPokemon) -> int:
+	var data := pokemon.form_data()
+	if pokemon.is_egg() or data == null or data.abilities.size() < 2:
+		return -1
+	for refused: Variant in fields.get("refused", []):
+		var rule := str(refused).split(":")
+		if (
+			StringName(rule[0]) == pokemon.species
+			and (rule.size() < 2 or StringName(rule[1]) == pokemon.ability)
+		):
+			return -1
+	var listed := data.abilities
+	var hidden: StringName = listed[2] if listed.size() > 2 else &""
+	var held := pokemon.ability_index
+	if held < 0 or held >= listed.size() or listed[held] != pokemon.ability:
+		held = listed.find(pokemon.ability)
+	if held < 0:
+		return -1
+	if str(fields.get("swap", "first")) == "hidden":
+		if hidden.is_empty() or listed[0] == hidden and listed[1] == hidden:
+			return -1
+		return 0 if pokemon.ability == hidden else 2
+	if listed[0] == listed[1] or pokemon.ability == hidden:
+		return -1
+	return 1 if held == 0 else 0
+
+
+## Sacred Ash, on the map (no Pokémon chosen), as the reference's: with a
+## Pokémon of the party fainted, not an egg, `used_text`, then each fainted
+## one gets all its HP back and its status cured (and its PP with `pp`),
+## `revived_text` said for each; with none, `not_now_text` and nothing used.
+func revive_all(id: StringName) -> bool:
+	var items := _items.get_ref() as WgItemsService if _items != null else null
+	var item: WgItem = items.item(id) if items != null else null
+	var fainted: Array[WgPokemon] = []
+	for member: WgPokemon in party.all() if party != null else []:
+		if not member.is_egg() and not member.is_alive():
+			fainted.append(member)
+	if item == null or fainted.is_empty():
+		await _say(not_now_text, {})
+		return false
+	await _say(used_text, {"item": item.name})
+	for member in fainted:
+		var moves_kept: Array[int] = []
+		for slot: WgMoveSlot in member.moves:
+			moves_kept.append(slot.pp if slot != null else 0)
+		member.heal()
+		if not bool(_fields(item, Callable()).get("pp", false)):
+			for at in member.moves.size():
+				if member.moves[at] != null:
+					member.moves[at].pp = moves_kept[at]
+		await _say(revived_text, {"pokemon": member.display_name()})
+	party.changed.emit()
+	return true
+
+
+func _play_level_up() -> void:
+	if party != null and party.audio != null:
+		party.audio.play(&"level_up")
 
 
 ## Each kind's use; `read`, called with the item, gives its fields as the
@@ -394,15 +506,26 @@ func _nature_of(fields: Dictionary) -> WgNature:
 	return _natures.find(id) if _natures != null and not id.is_empty() else null
 
 
+## Not an egg, and a nature whose stats differ from its own, as the
+## reference's: a neutral mint on a neutral nature changes nothing.
 func _nature_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
 	var found := _nature_of(_fields(item, read))
-	return not pokemon.is_egg() and found != null and found.number != pokemon.nature
+	if pokemon.is_egg() or found == null or found.number == pokemon.nature:
+		return false
+	var own := _natures.of_number(pokemon.nature)
+	if own == null:
+		return true
+	for stat: StringName in WgNature.STATS:
+		if own.factor(stat) != found.factor(stat):
+			return true
+	return false
 
 
 func _nature_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var fields := _fields(item, read)
 	pokemon.nature = _nature_of(fields).number
 	_ItemRules.change_friendship(pokemon, fields)
+	_play_level_up()
 	await _say(nature_text, {"pokemon": pokemon.display_name(), "item": item.name})
 	return 1
 

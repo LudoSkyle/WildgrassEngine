@@ -1,5 +1,5 @@
 ## What the ground under a walker does to its steps (feature 36): side
-## stairs, slopes and currents. Static: each function takes the walker first.
+## stairs, slopes, currents and arrows. Static: each function takes the walker first.
 extends RefCounted
 
 
@@ -43,11 +43,61 @@ static func slides_down(walker: WgWalker, slope: Vector2i) -> bool:
 	)
 
 
-## A slide's next step: a current's way, facing as the `slide_facing`
-## filter hook says (that way by default); a slope's way down, facing it;
-## off both, on the way it went.
+## The way an arrow on `at` sends a walker (its tile data `arrow`); zero:
+## none.
+static func arrow_at(walker: WgWalker, at: Vector2i) -> Vector2i:
+	var found: Variant = walker.walkers.tiles.data(at, &"arrow")
+	return found if found is Vector2i else Vector2i.ZERO
+
+
+## True if a walker stepping onto `at` starts to slide there: one that
+## slides, onto ice, a current, a slope pushing it down or an arrow.
+static func slides_onto(walker: WgWalker, at: Vector2i) -> bool:
+	return (
+		walker.slides
+		and (
+			walker.walkers.tiles.data(at, &"ice") == true
+			or walker.current_at(at) != Vector2i.ZERO
+			or slides_down(walker, walker.slope_at(at))
+			or arrow_at(walker, at) != Vector2i.ZERO
+		)
+	)
+
+
+## True if a sliding walker that ended a step slides on: never from a cell
+## whose `slide_stop` is on; from ice, a current, a slope or an arrow; off
+## them, while the last arrow it crossed sends it on, as the reference's.
+static func slides_on(walker: WgWalker) -> bool:
+	var tiles := walker.walkers.tiles
+	var at := walker.cell
+	if tiles.data(at, &"slide_stop") == true:
+		return false
+	return (
+		tiles.data(at, &"ice") == true
+		or walker.current_at(at) != Vector2i.ZERO
+		or walker._slope != Vector2i.ZERO
+		or arrow_at(walker, at) != Vector2i.ZERO
+		or walker._arrow != Vector2i.ZERO
+	)
+
+
+## A slide's next step: on an arrow, its way, kept until the slide stops
+## (a current or a slope forgets it); facing that way, or, if the arrow turns
+## (`arrow_turns`), a quarter left of its facing at each cell. Else a
+## current's way, facing as the `slide_facing` filter hook says (that way by
+## default); a slope's way down, facing it; off both, on the way it went.
 static func slide(walker: WgWalker) -> bool:
 	var push := walker.current_at(walker.cell)
+	var arrow := arrow_at(walker, walker.cell)
+	if arrow != Vector2i.ZERO:
+		walker._arrow = arrow
+		walker._arrow_turns = walker.walkers.tiles.data(walker.cell, &"arrow_turns") == true
+	elif push != Vector2i.ZERO or walker._slope != Vector2i.ZERO:
+		walker._arrow = Vector2i.ZERO
+	if walker._arrow != Vector2i.ZERO:
+		var turned := Vector2i(walker.facing.y, -walker.facing.x)
+		walker._face(turned if walker._arrow_turns else walker._arrow)
+		return walker._start_step(walker._arrow, walker._pace, false)
 	if push == Vector2i.ZERO and walker._slope != Vector2i.ZERO:
 		walker._face(walker._slope)
 		return walker._start_step(walker._slope, walker._pace, false)
