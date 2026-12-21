@@ -638,8 +638,8 @@ level cap's copies, never an ally's; each index chosen is the battle's.
 The same for an item used in a battle.
 
 - **Given** a party of three and a battle given the third then the first,
-  **when** POKÉMON is chosen, or an item of the bag, **then** the party
-  screen shows the third, then the first.
+  an ally's Pokémon beside them, **when** POKÉMON is chosen, or an item of
+  the bag, **then** the party screen shows the third, then the first.
 - **Given** the first, second there, fainted, **when** Switch is chosen
   on it, **then** "Plainmon has no energy left to battle!" and the screen
   stays, though the party's second is not fainted.

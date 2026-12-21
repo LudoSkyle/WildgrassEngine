@@ -18,17 +18,24 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-## The party of three, the battle fought by the third then the first; the
-## battle stopped as its party screen opens after `inputs`: its places'.
+## The party of three, the battle fought by the third then the first, an
+## ally's Pokémon beside them; the battle stopped as its party screen opens
+## after `inputs`: its places'.
 func _shown_after(inputs: Array[String]) -> Array:
 	var first := _world.make(&"plainmon", [&"tackle"], 50)
 	_world.add_party(
 		[first, _world.make(&"aquamon", [&"tackle"], 100), _world.make(&"flamon", [&"tackle"], 20)]
 	)
-	var team: Array[WgPokemon] = [_world.party.at(2), first]
+	var side: Array[WgPokemon] = [
+		_world.party.at(2), first, _world.make(&"aquamon", [&"tackle"], 30)
+	]
+	var setup := WgBattleSetup.wild(side, [_world.make(&"flamon", [&"swords_dance"], 5)])
+	setup.trainer_indexes[0].assign([0, 0, 1])
+	var battle := _world.battles.create(setup)
+	battle.config.critical_rates.assign([0])
 	_world.inputs.assign(inputs)
 	_world.stop_on = WgPartyScreen
-	await _world.play(_world.battle(team, [_world.make(&"flamon", [&"swords_dance"], 5)]))
+	await _world.play(battle)
 	var top := _world.screens.top()
 	assert_object(top).is_instanceof(WgPartyScreen)
 	return top.get_node("Places").get_children().map(
