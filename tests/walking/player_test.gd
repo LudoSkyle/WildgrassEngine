@@ -138,6 +138,26 @@ func test_with_auto_run_walking_runs_the_run_action_not_held() -> void:
 	assert_bool(walker.is_running).is_false()
 
 
+func test_the_run_condition_lets_the_player_run_only_while_it_holds() -> void:
+	_field()
+	var walker: WgWalker = await _player(&"field", &"Spawn")
+	_world.walkers.movement().run_condition = "shoes"
+	Input.action_press("ui_right")
+	Input.action_press("run")
+	walker.advance(0.12)
+	walker.advance(0.125)
+	assert_bool(walker.is_running).is_false()
+	# Auto run waits for it as well.
+	Input.action_release("run")
+	_world.walkers.auto_run = true
+	walker.advance(0.25)
+	assert_bool(walker.is_running).is_false()
+	_world.story.set_flag(&"shoes")
+	walker.advance(0.25)
+	assert_bool(walker.is_running).is_true()
+	_world.walkers.auto_run = false
+
+
 func test_nothing_is_read_while_a_screen_is_open_or_a_warp_runs() -> void:
 	_field()
 	var walker: WgWalker = await _player(&"field", &"Spawn")
