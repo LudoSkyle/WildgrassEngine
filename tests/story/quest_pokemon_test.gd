@@ -145,6 +145,7 @@ func test_a_pokemon_and_an_egg_are_given_as_earnings() -> void:
 	assert_str(got[2]).is_equal("bushmon 30 bold 0")
 	assert_str(got[3].get_slice(" ", 0) + " " + got[3].get_slice(" ", 1)).is_equal("leafmon 1")
 	assert_int(_world.party.at(3).steps_left).is_equal(2560)
+	assert_str(_world.party.at(3).egg_how).is_equal("received")
 	assert_bool(_world.quests.is_claimed(&"gift")).is_true()
 
 

@@ -8,12 +8,6 @@ Studio has a display setting for its older links, where neighbours share a
 three-tile strip. The importer does not read it: a map's links are shown
 side by side.
 
-## A map's music at its own volume and pitch
-
-Studio's `bgm` and `bgs` give a `volume` and a `pitch`. The importer copies
-the file, plays it at 100, and reports any other value as a problem. Left:
-the map's music and ambience played at their own volume and pitch.
-
 ## Importing from the editor, and only what changed
 
 - The editor's menu to import a Studio project from Godot; today the import

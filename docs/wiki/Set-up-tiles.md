@@ -53,6 +53,9 @@ A bridge's deck is level 1:
 | `decides` | PackedStringArray | the data it answers for even left unset, hiding the tiles below for those only (Studio's tags decide their ground's particles: a bridge shows none over the pond, its water still below) | this page |
 | `jump` | Vector2i | a ledge, jumped in this direction | [Make the player walk](Make-the-player-walk) |
 | `ice` | bool | a step onto it slides on | [Make the player walk](Make-the-player-walk) |
+| `arrow` | Vector2i | a step onto it slides that way, on past it, until a step is refused or the walker stands on a `slide_stop` | [Make the player walk](Make-the-player-walk) |
+| `arrow_turns` | bool | the walker an `arrow` slides turns a quarter left at each cell | [Make the player walk](Make-the-player-walk) |
+| `slide_stop` | bool | a slide ends on it | [Make the player walk](Make-the-player-walk) |
 | `water` | bool | water: only a swimmer steps onto it, and never off it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `water_event` | String | what a swimmer walking into it runs (`waterfall`…) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `current` | Vector2i | rapids: a walker ending a step on it slides that way, as on ice | [Surf and ride a bike](Surf-and-ride-a-bike) |

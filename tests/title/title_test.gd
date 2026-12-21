@@ -89,12 +89,16 @@ func test_the_config_has_its_defaults_and_refuses_negative_times() -> void:
 		str(ProjectSettings.get_setting("application/config/name"))
 	)
 	var settings := WgTitleConfig.new()
+	assert_float(defaults.restart_seconds).is_equal(0.0)
+	assert_str(defaults.intro_map).is_empty()
 	var problems := settings.load_data(
-		{"controls_delay": -1, "fade_seconds": -0.5, "name": "Mirage"}, "title.json"
+		{"controls_delay": -1, "fade_seconds": -0.5, "restart_seconds": -2, "name": "Mirage"},
+		"title.json"
 	)
-	assert_int(problems.size()).is_equal(2)
+	assert_int(problems.size()).is_equal(3)
 	assert_float(settings.controls_delay).is_equal(0.0)
 	assert_float(settings.fade_seconds).is_equal(0.0)
+	assert_float(settings.restart_seconds).is_equal(0.0)
 	assert_str(settings.game_name()).is_equal("Mirage")
 
 
@@ -125,6 +129,85 @@ func test_start_shows_each_splash_then_the_title_and_skips_a_missing_one_reporte
 	assert_array(missing).is_equal(["gone.png"])
 	assert_array(_events).is_equal(["title shown"])
 	assert_object(_world.title.screen).is_same(_world.screens.top())
+
+
+func test_the_intro_map_plays_after_the_splashes_until_one_of_its_events_goes_back_to_the_title(
+) -> void:
+	_settings({"intro_map": "home", "splashes": [_image("studio.png")], "fade_seconds": 0.25})
+	_world.story.set_flag(&"old_flag")
+	var started := [false]
+	var starting := func() -> void:
+		await _world.title.start()
+		started[0] = true
+	starting.call()
+	assert_array(_open_names()).is_equal([&"splash"])
+	(_world.screens.top() as WgSplashScreen).advance(2.0)
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_str(_world.maps.current_id).is_equal("home")
+	assert_that(_player.cell).is_equal(Vector2i.ZERO)
+	assert_that(_player.facing).is_equal(Vector2i.DOWN)
+	assert_bool(_world.story.check("old_flag")).is_false()
+	assert_int(_world.save.slot).is_equal(0)
+	assert_array(RecordingTransition.calls).is_equal(["cover 0.25", "uncover"])
+	assert_array(_open_names()).is_empty()
+	assert_bool(started[0]).is_false()
+	# Its events end it: back to the title, once.
+	var run := EventRun.new(_world.events)
+	run.setup([WgEventReturnToTitle.new()] as Array[WgEventCommand], null)
+	run.advance(0.1)
+	await get_tree().process_frame
+	assert_bool(started[0]).is_true()
+	assert_object(_world.maps.current).is_null()
+	assert_array(_open_names()).is_equal([&"title"])
+	assert_array(_events).is_equal(["back to title", "title shown"])
+	assert_array(_world.logged).is_empty()
+
+
+func test_an_intro_map_that_cannot_be_played_is_logged_and_the_title_follows() -> void:
+	_world.sandbox.scene("maps/broken.tscn")
+	for intro: String in ["nowhere", "broken"]:
+		_settings({"intro_map": intro})
+		await _world.title.start()
+		assert_array(_open_names()).is_equal([&"title"])
+		_world.title.screen.close()
+	_settings({"intro_map": "home"})
+	_world.maps.traveller = null
+	await _world.title.start()
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR the introduction map 'nowhere' cannot be played",
+				"ERROR %smaps/broken.tscn: the root is not a WgMap" % _world.sandbox.root,
+				"ERROR the introduction map 'broken' could not be reached",
+				"ERROR the introduction map 'home' cannot be played",
+			]
+		)
+	)
+	assert_array(RecordingTransition.calls).is_equal(["cover 0.6", "uncover"])
+	assert_array(_open_names()).is_equal([&"title"])
+	assert_int(_world.save.slot).is_equal(0)
+
+
+func test_restart_closes_the_title_stops_its_music_and_starts_again_from_the_splashes() -> void:
+	_settings({"splashes": [_image("studio.png")]})
+	var title_screen := _world.title.show_title()
+	var music := Music.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.title.audio = music
+	_world.title.restart()
+	assert_bool(title_screen.is_closed()).is_true()
+	assert_array(_open_names()).is_equal([&"splash"])
+	assert_array(music.stopped).is_equal([true])
+	# Again while it starts: nothing.
+	_world.title.restart()
+	assert_array(_open_names()).is_equal([&"splash"])
+	assert_array(music.stopped).is_equal([true])
+	_world.title.audio = null
+	(_world.screens.top() as WgSplashScreen).advance(2.0)
+	await get_tree().process_frame
+	assert_array(_open_names()).is_equal([&"title"])
+	assert_array(_events).is_equal(["title shown", "title shown"])
 
 
 func test_the_title_screen_is_given_the_services_and_the_title_and_opens_once() -> void:
@@ -524,3 +607,84 @@ func test_with_no_title_a_list_going_back_to_it_ends_and_says_so() -> void:
 		)
 		. has_size(1)
 	)
+
+
+class Music:
+	extends WgAudioService
+	var stopped: Array[bool] = []
+
+	func stop_music() -> void:
+		stopped.append(true)
+
+
+func test_a_game_begun_while_the_title_starts_ends_that_start_the_title_never_shown() -> void:
+	_settings(
+		{
+			"start_map": "home",
+			"start_point": "Bed",
+			"splashes": [_image("studio.png"), _image("engine.png")],
+			"intro_map": "home",
+		}
+	)
+	var started := [false]
+	var starting := func() -> void:
+		await _world.title.start()
+		started[0] = true
+	starting.call()
+	assert_array(_open_names()).is_equal([&"splash"])
+	# A script begins a game over the first splash: it closes; no other
+	# splash, no introduction, no title.
+	assert_bool(await _world.title.new_game(1)).is_true()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_bool(started[0]).is_true()
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+
+
+func test_a_game_begun_during_the_introduction_leaves_it_the_title_never_shown() -> void:
+	_settings({"start_map": "home", "start_point": "Bed", "intro_map": "home"})
+	var started := [false]
+	var starting := func() -> void:
+		await _world.title.start()
+		started[0] = true
+	starting.call()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i.ZERO, 0]
+	)
+	assert_bool(started[0]).is_false()
+	assert_bool(await _world.title.new_game(1)).is_true()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_bool(started[0]).is_true()
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+	# Back to the title later: shown once, the start not run again.
+	_world.title.back()
+	assert_array(_open_names()).is_equal([&"title"])
+	assert_array(_events.slice(2)).is_equal(["back to title", "title shown"])
+
+
+func test_a_game_begun_while_the_language_is_asked_plays_no_introduction() -> void:
+	_settings(
+		{"start_map": "home", "start_point": "Bed", "intro_map": "home", "choose_language": true}
+	)
+	_languages()
+	_world.title.start()
+	assert_object(_world.screens.top() as WgLanguageChoiceScreen).is_not_null()
+	assert_bool(await _world.title.new_game(1)).is_true()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
