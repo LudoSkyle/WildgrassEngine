@@ -40,6 +40,29 @@ jobs:
           "$RUNNER_TEMP/gdtoolkit/bin/gdlint" addons/wildgrass
           cd tests && "$RUNNER_TEMP/gdtoolkit/bin/gdlint" .
 
+      # gdlint refuses a script over 1000 lines (max-file-lines); this warns
+      # from 800, without failing, so that a file is split by subject before
+      # it blocks a change. GitHub shows 10 warnings a step, the largest
+      # first; the run's summary lists them all.
+      - name: Warn about scripts over 800 lines
+        run: |
+          find addons/wildgrass tests -name '*.gd' -exec wc -l {} + \
+            | awk '$2 != "total" && $1 > 800 { print $1, $2 }' | sort -rn > "$RUNNER_TEMP/large"
+          [ -s "$RUNNER_TEMP/large" ] || exit 0
+          {
+            echo "### Scripts over 800 lines"
+            echo
+            echo "Split each by subject before adding code: gdlint refuses 1000."
+            echo
+            echo "| Lines | Script |"
+            echo "|---:|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r lines file; do
+            echo "::warning file=$file,title=Over 800 lines::$file has $lines lines." \
+              "Split it by subject before adding code: gdlint refuses 1000 (CONTRIBUTING.md)."
+            echo "| $lines | \`$file\` |" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/large"
+
       # The wiki's pages (docs/wiki/) against the code: a feature changes
       # its pages in the same pull request (CONTRIBUTING.md, Docs).
       - name: Check the wiki's pages

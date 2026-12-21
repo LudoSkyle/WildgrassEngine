@@ -77,6 +77,8 @@ One feature at a time:
   a function that is one flat `match` more returns: a
   `# gdlint: disable=` comment says why. Otherwise, split by subject into
   preloaded helpers.
+- The CI warns about a script over 800 lines (gdlint refuses 1000): split
+  it by subject before adding code, and a split brings every file under 800.
 
 ## Tests
 
