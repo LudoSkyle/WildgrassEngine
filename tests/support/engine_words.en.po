@@ -921,6 +921,12 @@ msgstr "{pokemon}'s base {stat} fell!"
 msgid "wg.use.nature"
 msgstr "{pokemon}'s stats may have changed due to the effects of the {item}!"
 
+msgid "wg.use.ability"
+msgstr "{pokemon} acquired {ability}!"
+
+msgid "wg.use.revived"
+msgstr "{pokemon} recovered from fainting!"
+
 msgid "wg.party.give_to"
 msgstr "Give to which Pokémon?"
 
