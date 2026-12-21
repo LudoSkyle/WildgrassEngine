@@ -2,7 +2,8 @@
 ## switch 7 takes the player's clock, else the game's own; its switch 8
 ## stops the time; its variables 10 (hour), 11 (minute), 13 (day of the
 ## week), 14 (week), 15 (month) and 16 (day of the month) are written each
-## minute, and a script writing 10 or 11 sets the game's own clock. Each
+## minute, and a script writing 10 or 11 sets the game's own clock; off the
+## player's clock, the day of the month is the moon's day. Each
 ## minute, and as the player arrives on a map, the timed events of the map
 ## shown that are due turn their local switch on (`trigger_event_in`). The
 ## Studio layer's; nothing of the engine depends on it.
@@ -51,6 +52,7 @@ func _init(
 	_maps = weakref(maps)
 	_events = weakref(events)
 	daytime.clock_minute_changed.connect(_on_minute)
+	daytime.moon_day_source = _moon_day
 	story.changed.connect(_on_story_changed)
 	if maps != null:
 		maps.map_changed.connect(_on_map_changed)
@@ -94,6 +96,14 @@ static func force_update_tone(story: WgStoryService, daytime: WgDaytimeService) 
 	if story.has(REAL_TIME):
 		write_real_time(story)
 	daytime.tone_at_once = true
+
+
+## The day of the moon's cycle, as the reference's off the player's clock:
+## its day of the month (variable 16); with the player's clock, -1, the
+## engine's reckoning.
+func _moon_day() -> int:
+	var story: WgStoryService = _story.get_ref()
+	return -1 if story == null or story.has(REAL_TIME) else int(story.value(MONTH_DAY))
 
 
 ## A new game or a game loaded: the clock's source and pause from the

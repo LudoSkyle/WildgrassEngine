@@ -104,6 +104,30 @@ Tests: `tests/daytime/daytime_test.gd::test_each_minute_of_the_clock_is_told_onc
 
 Tests: `tests/daytime/daytime_test.gd::test_the_source_clock_and_pause_are_saved_a_new_game_forgets_them`
 
+### TIM-065 The moon's phase follows the day of its cycle, as the reference reckons it
+
+The day of the moon's cycle, 0 to 29: with the player's clock, the
+reference's Julian day of the player's date from a new moon, modulo its
+lunar cycle of 29.530588853 days; with the game's own, the days gone by
+modulo that cycle. A game may give the day instead (`moon_day_source`).
+The phase by the day (`WgMoon.phase()`): new moon on 0 and 29, waxing
+crescent 1 to 6,
+first quarter 7 to 9, waxing gibbous 10 to 12, full moon 13 to 16, waning
+gibbous 17 to 20, last quarter 21 to 24, waning crescent 25 to 28.
+
+- **Given** 25 January 2024, **when** its moon's day is reckoned,
+  **then** its Julian day is 2460335, the moon's day 14, a full moon; on
+  10 February 2024, day 0.
+- **Given** the game's own clock from day 0, **when** 14 days go by,
+  **then** a full moon; 30 days, day 0.
+- **Given** a game giving day 9, **when** the phase is asked, **then**
+  the first quarter; giving 0 on the engine's day 14, a new moon; giving
+  -1, the engine's day.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_moon_s_day_is_the_reference_s_from_the_julian_day`,
+`tests/daytime/daytime_test.gd::test_the_moon_s_phase_is_named_by_its_day_as_the_reference_s`,
+`tests/daytime/daytime_test.gd::test_the_game_s_own_moon_goes_by_its_days_unless_a_source_gives_the_day`
+
 ## Moments
 
 ### TIM-005 Between two marks the tint and the light glide; two marks of one moment hold
@@ -450,6 +474,19 @@ Tests: `tests/studio/studio_clock_test.gd::test_a_timed_event_due_turns_its_loca
   forces the tone, **then** variable 10 is the player's clock's hour.
 
 Tests: `tests/studio/studio_clock_test.gd::test_force_update_tone_shows_the_tone_at_once_the_player_s_clock_read_again`
+
+### TIM-066 Off the player's clock, a Studio project's moon's day is its day of the month
+
+As the reference: variable 16, so a full moon from the 13th to the 16th
+of its months of 28 days. With switch 7, the engine's reckoning
+(TIM-065).
+
+- **Given** variable 16 at 14, **when** the moon's phase is asked,
+  **then** a full moon; at 28, a waning crescent.
+- **Given** switch 7 on, **when** the moon's day is asked, **then** it is
+  reckoned from the player's date, whatever variable 16 holds.
+
+Tests: `tests/studio/studio_clock_test.gd::test_off_the_player_s_clock_the_moon_s_day_is_the_day_of_the_month`
 
 ### TIM-027 A Studio map is outside when its zone lets the player fly from it and does not keep warps out
 

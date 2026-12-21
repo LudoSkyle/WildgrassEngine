@@ -275,3 +275,63 @@ func test_the_source_clock_and_pause_are_saved_a_new_game_forgets_them() -> void
 	daytime.restore({"minutes": 60.0, "source": "sundial"})
 	assert_str(daytime.source).is_equal("real")
 	assert_bool(daytime.paused).is_false()
+
+
+func test_the_moon_s_day_is_the_reference_s_from_the_julian_day() -> void:
+	# The reference's own reckoning, run for these dates.
+	var rows := [
+		[2000, 1, 6, 2451550, 29],
+		[1999, 12, 31, 2451544, 23],
+		[2024, 1, 25, 2460335, 14],
+		[2024, 2, 10, 2460351, 0],
+		[2024, 3, 25, 2460395, 15],
+		[2026, 2, 28, 2461100, 11],
+		[2026, 3, 1, 2461101, 12],
+		[2026, 12, 24, 2461399, 15],
+	]
+	for row: Array in rows:
+		var date := {"year": row[0], "month": row[1], "day": row[2]}
+		(
+			assert_array([WgMoon.julian_day(date), WgMoon.day_of(date)])
+			. override_failure_message(str(date))
+			. is_equal([row[3], row[4]])
+		)
+	assert_int(_world.daytime.moon_day()).is_equal(WgMoon.day_of(Time.get_date_dict_from_system()))
+
+
+func test_the_moon_s_phase_is_named_by_its_day_as_the_reference_s() -> void:
+	var phases := []
+	for day in 31:
+		phases.append(WgMoon.phase(day))
+	var expected := [&"new_moon"]
+	for named: Array in [
+		[&"waxing_crescent", 6],
+		[&"first_quarter", 3],
+		[&"waxing_gibbous", 3],
+		[&"full_moon", 4],
+		[&"waning_gibbous", 4],
+		[&"last_quarter", 4],
+		[&"waning_crescent", 4],
+		[&"new_moon", 2],
+	]:
+		for count in int(named[1]):
+			expected.append(named[0])
+	assert_array(phases).is_equal(expected)
+
+
+func test_the_game_s_own_moon_goes_by_its_days_unless_a_source_gives_the_day() -> void:
+	_settings({"source": "game", "start_hour": 0.0, "minutes_per_second": 1440.0})
+	assert_int(_world.daytime.moon_day()).is_equal(0)
+	_world.daytime.advance(14.0)
+	assert_int(_world.daytime.moon_day()).is_equal(14)
+	_world.daytime.moon_day_source = func() -> int: return 0
+	assert_int(_world.daytime.moon_day()).is_equal(0)
+	_world.daytime.moon_day_source = Callable()
+	assert_str(WgMoon.phase(_world.daytime.moon_day())).is_equal("full_moon")
+	_world.daytime.advance(16.0)
+	assert_int(_world.daytime.moon_day()).is_equal(0)
+	var given := [9]
+	_world.daytime.moon_day_source = func() -> int: return given[0]
+	assert_str(WgMoon.phase(_world.daytime.moon_day())).is_equal("first_quarter")
+	given[0] = -1
+	assert_int(_world.daytime.moon_day()).is_equal(0)

@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const CatchTest := preload("res://tests/battle/catch_test.gd")
+const T := preload("res://tests/support/tile_builder.gd")
 
 const GAME_CHECKS := "res://tests/support/game_evolution_checks.gd"
 
@@ -190,6 +191,60 @@ func test_each_condition_holds_only_as_it_says() -> void:
 			. override_failure_message("%s %s not held" % [row[0], row[1]])
 			. is_false()
 		)
+
+
+## Gimmighoul's coins, as many as the bag holds of one item.
+func _coins() -> void:
+	var coin := WgItem.new()
+	coin.id = &"gimmighoul_coin"
+	coin.stacks = true
+	_world.items.register(coin)
+	_world.items.bag_config().max_count = 0
+
+
+func test_the_moon_s_phase_holds_by_the_day_of_its_cycle() -> void:
+	var day := [14]
+	_world.daytime.moon_day_source = func() -> int: return day[0]
+	var full := _pokemon([{"type": &"moon", "value": "full_moon"}])
+	var either := _pokemon([{"type": &"moon", "value": ["full_moon", "new_moon"]}])
+	assert_array([_evolves(full), _evolves(either)]).is_equal([true, true])
+	day[0] = 12
+	assert_array([_evolves(full), _evolves(either)]).is_equal([false, false])
+	day[0] = 29
+	assert_array([_evolves(full), _evolves(either)]).is_equal([false, true])
+
+
+func test_the_bag_s_items_hold_from_their_number_and_are_used_up_as_it_evolves() -> void:
+	_coins()
+	var condition := {"type": &"items", "value": 999, "item": &"gimmighoul_coin"}
+	var pokemon := _pokemon([condition])
+	_world.bag.add(&"gimmighoul_coin", 998)
+	assert_bool(_evolves(pokemon)).is_false()
+	_world.bag.add(&"gimmighoul_coin", 2)
+	assert_bool(_evolves(pokemon)).is_true()
+	# Not evolved, none used up.
+	await _evolve(pokemon, {"species": &"missingno", "form": 0, "conditions": [condition]})
+	assert_int(_world.bag.count(&"gimmighoul_coin")).is_equal(1000)
+	await _evolve(pokemon, _world.party.evolution_of(pokemon))
+	assert_array([pokemon.species, _world.bag.count(&"gimmighoul_coin")]).is_equal([&"to", 1])
+	(
+		assert_bool(_world.party.evolutions._holds(condition, pokemon, &"level", &"", null, null))
+		. is_false()
+	)
+
+
+func test_the_tile_the_player_stands_on_holds_by_its_data() -> void:
+	_world.map({Vector2i(2, 2): T.HEADBUTT_TREE, Vector2i(3, 2): T.GROUND})
+	var pokemon := _pokemon([{"type": &"tile", "data": &"system_tag", "value": "headbutt"}])
+	assert_bool(_evolves(pokemon)).is_false()
+	var player := _world.walker(Vector2i(2, 2))
+	_world.maps.traveller = player
+	assert_bool(_evolves(pokemon)).is_true()
+	player.place_at(Vector2i(3, 2))
+	assert_bool(_evolves(pokemon)).is_false()
+	var no_data := _pokemon([{"type": &"tile", "value": "headbutt"}])
+	player.place_at(Vector2i(2, 2))
+	assert_bool(_evolves(no_data)).is_false()
 
 
 func test_all_its_conditions_hold_and_the_first_that_does_wins() -> void:

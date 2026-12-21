@@ -226,19 +226,48 @@ the wiki page "Animate moves in battle" shows it:
   moves from its first, leaving out the reference's 88-pixel jump up and
   its targets piled on one point (two reports to the reference).
 
-Left as they are, for later:
+Left for later: Berserk Gene, Sand Spit and the snow (the keys are
+read, the engine lacks the mechanics); a stage set rather than changed
+(Psych Up, Topsy-Turvy, the swaps) plays nothing, as the engine writes no
+change for it.
 
-- A terrain's background stays in the reference until the terrain ends;
-  the engine plays its row once as it starts. A scene that stays needs an
-  end event: pull request 4, with the terrains' scenes.
-- The status's sound and the hard sun playing the sun's: in the files
-  and rows Studio writes (pull request 4).
-- Berserk Gene, Sand Spit and the snow: the keys are read, the engine
-  lacks the mechanics.
-- A stage set rather than changed (Psych Up, Topsy-Turvy, the swaps)
-  plays nothing, as the engine writes no change for it.
+## What pull request 4 does
 
-What is left below is for pull requests 4 and 5.
+The spec states it (BTL-236, STU-211 to STU-213; BTL-234, BTL-235 and
+STU-210 changed):
+
+- the engine: `FOOT`, a form's cells standing on the picture's bottom;
+  an effect's row turned for a foe as its form says (the reference
+  reverses its RPG Maker animations on a foe); a terrain's picture as its
+  veil, under the Pokémon, fading in and out over 0.3 seconds without the
+  battle waiting, `none` played as the terrain ends;
+- Studio: the status and stat sheets as forms on the foot, each cell in
+  turn but the last over the reference's seconds (cell
+  floor(p × (cells − 1))), blank cells kept, as the battle waits that
+  long; toxic plays poison's, the harsh sun the sun's; the five fixed
+  RPG Maker animations as `effects`, a cell whose pattern lies past its
+  sheet left out (402 junk cells in 168 of the Sample's files, all at a
+  multiple of 256; the reference draws nothing there); rain, heavy rain,
+  sun, sandstorm and hail as scenes of one sprite per drop, ray, hexagon,
+  grain or stone, keyed as the reference moves them, their random places
+  from a fixed seed so a reimport writes the same files (not a particles
+  node: the reference's paths are kept), the tone a rect over them; the
+  terrains' pictures copied as their veils.
+
+Not as the reference, or not checked:
+
+- The status's sound: the reference sends `moves/<status>` without
+  `Audio/SE/`, as its scripted move animations do (Poison Powder's
+  `moves/poison-powder`); whether it sounds there is not checked. The
+  import plays it.
+- The status tint: a linear triangle in the reference (2 s up, 2 s
+  down); the engine's is a cosine (BTL-107), left as it is.
+- Not checked in the reference running: whether rain and hail draw over
+  the Pokémon (no z, no sort: the scenes draw them over), the angle's
+  sign of the sun's rays (taken as the RPG Maker cells'), the stat
+  sheet's origin.
+- Hail's sound `hail_battle` is not in the Sample: reported, the scene
+  silent.
 
 ## What is left
 
@@ -248,8 +277,8 @@ One config, `battle_animations` (`config/battle_animations.tres` or
 `.json`, like every config), links each thing to its files.
 
 - `moves`: done (pull requests 1 and 2).
-- `statuses`, `stats`, `weathers`, `terrains` and `effects`: done in the
-  engine (pull request 3); Studio fills them in pull request 4.
+- `statuses`, `stats`, `weathers`, `terrains` and `effects`: done
+  (pull requests 3 and 4).
 
 A move with no row plays nothing. There are no fallbacks by category or
 type: the reference registers none (Q3). The Studio import fills the
@@ -294,9 +323,9 @@ How a move plays:
 3. **Done.** **Engine:** statuses and stat changes (the `status` and `stat` events
    play the table's `statuses` and `stats`), the effects' `animation`
    events, weathers and terrains.
-4. **Studio:** the status and stat sheets as full forms, the five
+4. **Done.** **Studio:** the status and stat sheets as full forms, the five
    fixed animations, and the weathers' and terrains' animations rebuilt
-   as scenes (rain as one particles node).
+   as scenes.
 5. **Studio:** the 19 scripted animations, rebuilt identical as scenes
    from the project's sheets and sounds, last (Q4).
 
