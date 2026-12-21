@@ -337,3 +337,57 @@ func test_a_config_not_an_object_is_left_and_reported() -> void:
 	assert_array(importer.problems).contains(
 		[_root + "game/config/battle_animations.json: not a JSON object, left as it is"]
 	)
+
+
+func test_the_effects_play_the_animations_the_reference_names_a_cell_past_its_sheet_left_out(
+) -> void:
+	var animations := []
+	animations.resize(567)
+	var cells := {0: [2, 80, -16, 100, 0, 0, 255, 0], 1: [5120, 0, 0, 100, 0, 0, 255, 0]}
+	animations[476] = _animation("Flinch", 0, [_frame(cells)], [])
+	animations[494] = _animation("N/Sand", 3, [_frame(cells)], [], 0, "missing")
+	_write("Data/Animations.rxdata", animations)
+	var importer := _importer()
+	assert_dict(importer.effects()).is_equal(
+		{"flinch": "476_flinch.tres", "sand_spit": "494_sand.tres"}
+	)
+	assert_array(importer.uses().keys()).contains(["476_flinch.tres", "494_sand.tres"])
+	# Its sheet of 5 patterns: the 5120th draws nothing, as the reference's.
+	importer.write_media()
+	var flinch := importer.animation(476, false)
+	assert_int(flinch.cells_in(0)).is_equal(1)
+	assert_float(flinch.frames[0][WgBattleAnimation.PATTERN]).is_equal(2.0)
+	# Without its sheet, each kept.
+	assert_int(importer.animation(494, false).cells_in(0)).is_equal(2)
+	importer.write_animations()
+	assert_str(importer.write_config()).is_equal(_root + "game/config/battle_animations.json")
+	var table: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
+	)
+	assert_dict(table["effects"]).is_equal(importer.effects())
+
+
+func test_the_other_tables_rows_are_added_a_row_there_kept() -> void:
+	_sandbox.write_json(
+		"game/config/battle_animations.json",
+		{"moves": {"tackle": {"target": "mine.png"}}, "statuses": {"burn": "mine.png"}}
+	)
+	var importer := _importer()
+	var rows := {"statuses": {"burn": "status/burn.tres", "poison": "status/poison.tres"}}
+	assert_str(importer.write_config(rows)).is_equal(_root + "game/config/battle_animations.json")
+	var table: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
+	)
+	assert_dict(table["statuses"]).is_equal({"burn": "mine.png", "poison": "status/poison.tres"})
+	assert_bool(table.has("effects")).is_false()
+	# A table not an object: left, the others added.
+	_sandbox.write_json("game/config/battle_animations.json", {"moves": [], "stats": {}})
+	assert_str(importer.write_config({"stats": {"rise": "up.tres"}})).is_not_empty()
+	table = JSON.parse_string(
+		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
+	)
+	assert_array(table["moves"]).is_empty()
+	assert_dict(table["stats"]).is_equal({"rise": "up.tres"})
+	assert_array(importer.problems).contains(
+		[_root + "game/config/battle_animations.json: its moves not an object, left as they are"]
+	)

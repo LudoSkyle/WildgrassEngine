@@ -241,6 +241,12 @@ func _draw_cell(
 	sprite.region_rect = region
 	sprite.position = _point(screen, animation, focus, offset, play_of, turned)
 	sprite.scale = Vector2(numbers[_Animation.ZOOM_X], numbers[_Animation.ZOOM_Y])
+	if (
+		animation.anchor == WgBattleAnimation.Anchor.FOOT
+		and focus <= WgBattleAnimation.Focus.TARGET
+	):
+		# Its bottom on the picture's.
+		sprite.position.y -= region.size.y * absf(sprite.scale.y) / 2.0
 	sprite.rotation_degrees = -angle
 	sprite.flip_h = mirrored
 	sprite.modulate = Color(1, 1, 1, clampf(numbers[_Animation.OPACITY], 0.0, 1.0))
@@ -278,7 +284,7 @@ static func _point(
 
 
 ## The centre of `battler`'s picture, an eighth of its height up or down
-## by `anchor`.
+## by `anchor`; its bottom's middle for `FOOT`.
 static func _centre(screen: WgBattleScreen, battler: WgBattler, anchor: int) -> Vector2:
 	var slot := screen._slot_of(battler)
 	var sprite := screen._picture(slot)
@@ -286,7 +292,9 @@ static func _centre(screen: WgBattleScreen, battler: WgBattler, anchor: int) -> 
 		return screen._anchor(slot)
 	var size := sprite.texture.get_size() * sprite.scale
 	var centre := sprite.position + (sprite.offset + sprite.texture.get_size() / 2.0) * sprite.scale
-	if anchor == WgBattleAnimation.Anchor.TOP:
+	if anchor == WgBattleAnimation.Anchor.FOOT:
+		centre.y += size.y / 2.0
+	elif anchor == WgBattleAnimation.Anchor.TOP:
 		centre.y -= size.y / 8.0
 	elif anchor == WgBattleAnimation.Anchor.BOTTOM:
 		centre.y += size.y / 8.0

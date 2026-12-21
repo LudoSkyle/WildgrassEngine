@@ -11,6 +11,7 @@ extends SceneTree
 
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioAnimations := preload("res://addons/wildgrass/studio/studio_animations.gd")
+const _StudioAnimationTables := preload("res://addons/wildgrass/studio/studio_animation_tables.gd")
 
 
 func _initialize() -> void:
@@ -63,6 +64,13 @@ func _initialize() -> void:
 	var audio := importer.write_audio_config()
 	var animations := _StudioAnimations.new(args[0])
 	print("%d sheets and sounds of the moves' animations copied" % animations.write_media().size())
+	var tables := _StudioAnimationTables.new(args[0])
+	print(
+		(
+			"%d sheets, pictures and sounds of the other animations copied"
+			% tables.write_media().size()
+		)
+	)
 	var output: Array = []
 	OS.execute(
 		OS.get_executable_path(),
@@ -91,10 +99,12 @@ func _initialize() -> void:
 	if not weather.is_empty():
 		print("the weather on every map: %s" % weather)
 	print("%d moves' animations written" % animations.write_animations())
-	var table := animations.write_config()
+	print("%d statuses', stats' and weathers' animations written" % tables.write_animations())
+	var table := animations.write_config(tables.rows())
 	if not table.is_empty():
 		print("the moves' animations: %s" % table)
 	importer.problems.append_array(animations.problems)
+	importer.problems.append_array(tables.problems)
 	for problem in importer.problems:
 		printerr(problem)
 	quit(0 if importer.problems.is_empty() else 1)

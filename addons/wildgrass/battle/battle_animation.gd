@@ -12,8 +12,10 @@ extends Resource
 ## screen (`SCREEN`).
 enum Focus { USER, TARGET, BETWEEN, SCREEN }
 ## Where `USER` and `TARGET` cells stand on a picture: its centre an eighth
-## of its height up, its centre, or an eighth down, as the reference's.
-enum Anchor { TOP, MIDDLE, BOTTOM }
+## of its height up, its centre, or an eighth down, as the reference's RPG
+## Maker animations; or each cell's bottom on the picture's (`FOOT`), as
+## its status and stat sheets.
+enum Anchor { TOP, MIDDLE, BOTTOM, FOOT }
 ## How it plays for a foe's Pokémon: each offset turned through its focus
 ## (`TURN`), the cells turned too (`TURN_CELLS`), mirrored as well
 ## (`MIRROR`), or as it is (`NEVER`): the reference's names' `R`, `M` and

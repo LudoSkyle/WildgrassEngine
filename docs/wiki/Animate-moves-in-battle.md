@@ -66,13 +66,15 @@ The same table has five more lists, each naming a file by its id:
 | `statuses` | `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze`, `confusion`, `attract` | on the Pokémon as it gets it, before its words; each turn too as it suffers it: poison and burn between their words and their damage, paralysis when it stops its holder, sleep and freeze while they last, confusion but on its last turn |
 | `stats` | `rise`, `fall` | on the Pokémon once a stat of it changes, whatever its stages, after the stat's sound |
 | `weathers` | `rain`, `sunny`, `sandstorm`, `hail`, `fog`, `hardsun`, `hardrain`, `strong_winds` | as it starts, and at each turn's end while it lasts (the strong winds' turns: `effects`) |
-| `terrains` | `electric_terrain`, `grassy_terrain`, `misty_terrain`, `psychic_terrain` | as it starts |
+| `terrains` | `electric_terrain`, `grassy_terrain`, `misty_terrain`, `psychic_terrain`; `none` | as it starts; `none` as it ends (not when another takes its place) |
 | `effects` | `flinch`, `strong_winds` | before "flinched"; at each turn's end while the strong winds blow, on the first Pokémon fighting |
 
-- A row plays as drawn, never turned for a foe's. For the player's side, `<id>_back` plays instead when named (the reference's sleep has a sheet for each side).
+- A row plays as drawn, never turned for a foe's, but an effect's: an RPG Maker animation, turned as its form says. For the player's side, `<id>_back` plays instead when named (the reference's sleep has a sheet for each side).
 - A weather or a terrain plays on no Pokémon: a sheet stands at the screen's point (160, 136).
+- A terrain's picture (`.png`) is a veil instead: drawn from the screen's top left, over the background and under the Pokémon, it fades in over 0.3 seconds while the battle goes on, stays, and fades out at `none`. Another terrain's veil takes its place at once. Give it the colour and the strength you want in its own alpha (the reference's are one flat colour, about half see-through).
+- A full form anchored at `FOOT` stands each cell's bottom on the Pokémon's picture's bottom, its offset from there: the status and stat sheets' anchor.
 - The bars stay as they are. A status's animation does not play behind a doll (Substitute), and nothing plays for a Pokémon out of reach (Fly, Dig).
-- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene`, `sand_spit` and `snow` for the day the engine has them.
+- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene`, `sand_spit` and `snow` for the day the engine has them: the import writes them, nothing plays them yet.
 
 ## A full form: `WgBattleAnimation`
 
@@ -83,7 +85,7 @@ A sheet alone is read as a `WgBattleAnimation` (`WgBattleAnimation.from_sheet()`
 | `sheet`, `cell_size`, `fps` | the sheet, its cells, its frames a second |
 | `columns` | its cells across; 0 (the default): as many as its width holds |
 | `hue` | degrees its colours turn |
-| `anchor` | where a cell on a Pokémon stands: `TOP`, `MIDDLE` or `BOTTOM` of its picture |
+| `anchor` | where a cell on a Pokémon stands: `TOP`, `MIDDLE` or `BOTTOM` of its picture, or its bottom on the picture's (`FOOT`) |
 | `reverse` | for a foe's move: `TURN` (offsets turned), `TURN_CELLS` (cells turned too), `MIRROR` (mirrored), `NEVER` |
 | `frames` | each frame's cells, `WgBattleAnimation.CELL_FIELDS` numbers each: pattern, x, y, zoom across and down, angle, mirror, opacity, blending, focus |
 | `timings` | at a `frame`: a `sound` (with `volume` and `pitch`), a `flash` of the `picture` or the `screen` (its `color`, fading in `seconds`), or `hide` the picture that long |
@@ -101,7 +103,7 @@ For an animation apart, make a scene whose root is a `WgBattleAnimationScene` wi
 
 ## From Studio
 
-Studio's import writes the table and a full form for each animation a move plays, from the reference's RPG Maker animations, beside its sheet: `res://graphics/animations/001_ecras_face.tres`, its user's parts as `<number>_<name>_user.tres`. A damaging move its tables leave out plays animation 1, the generic hit; a status move, nothing. Imported again, it adds the moves the table lacks and keeps the rows you changed ([Studio: import a project](Studio-Import-a-project)).
+Studio's import writes the table and a full form for each animation a move plays, from the reference's RPG Maker animations, beside its sheet: `res://graphics/animations/001_ecras_face.tres`, its user's parts as `<number>_<name>_user.tres`. A damaging move its tables leave out plays animation 1, the generic hit; a status move, nothing. It writes the other tables too: the reference's status and stat sheets as forms anchored at `FOOT`, its weathers' animations as scenes (rain's drops, the sun's rays and hexagons, the sandstorm's grains, hail's stones, the screen's tone), its terrains' pictures as their veils, and the RPG Maker animations it plays for a flinch, the strong winds, Berserk Gene, Sand Spit and snow as `effects`. Imported again, it adds the rows the tables lack and keeps the rows you changed ([Studio: import a project](Studio-Import-a-project)).
 
 ## Tips
 

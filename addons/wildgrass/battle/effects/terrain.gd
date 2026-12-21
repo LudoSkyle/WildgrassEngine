@@ -153,6 +153,8 @@ func on_end_turn_event(battle: WgBattle) -> void:
 ## field told (`tell_terrain()`).
 func end(battle: WgBattle) -> void:
 	_close(battle, self)
+	# Its veil fades out; none in place of another (`start()`).
+	_BattleAnimate.play(battle, null, &"terrains", &"none")
 	_BattleField.tell_terrain(battle, &"", name)
 
 
