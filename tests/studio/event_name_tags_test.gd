@@ -40,6 +40,17 @@ func test_an_offset_in_its_name_moves_its_sprite_not_its_cell() -> void:
 	plain.free()
 
 
+func test_a_height_under_1_in_its_name_lies_on_the_floor() -> void:
+	var below: Array = []
+	for name: String in [
+		"§[z=0] door left", "[z=-1]Light", "[z=1]Lucie", "§[z=5]Blocker", "Chansey"
+	]:
+		var made := _events.build_event(EventsTest.event([EventsTest.page([])], name), 16)
+		below.append(made.below)
+		made.free()
+	assert_array(below).is_equal([true, true, false, false, false])
+
+
 func test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground() -> void:
 	var shown: Array = []
 	for name: String in ["[particle=off] Froslass", "Suie[sprite=off]", "Chansey"]:

@@ -1390,8 +1390,12 @@ reflects, what turns it off and its life with its walker and map are the
   on level 1, 16 px lower.
 - **Given** a walker hidden, or that does not reflect, **then** it shows
   none; back in `over_water`, it gets the over-water reflection.
+- **Given** its sprite at rest 8 pixels lower (a Studio event's
+  `[offset_y]`), **then** its reflection is turned about that picture's
+  own bottom: 72 to 96.
 
 Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
+`tests/life/reflections_test.gd::test_under_the_tiles_a_picture_drawn_moved_is_turned_about_its_own_bottom`,
 `tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
 
 ### MVE-118 A map entered while the `off_condition` holds shows no reflection
