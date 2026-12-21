@@ -350,11 +350,12 @@ func map_at(global_position: Vector2) -> WgMap:
 	return null
 
 
-## The map the traveller at `at` crosses into: `map_at()`'s; with cells
-## shared along the links (`link_overlap`), the current one until it leaves
-## the cells it stays on (`_MapOverlap.kept_cells()`).
+## The map the traveller at `at` crosses into: the current one on the cells
+## it stays on (`_MapOverlap.kept_cells()`), else a neighbour there, else
+## `map_at()`'s. With no cells shared along the links (`link_overlap`), no
+## neighbour covers the current map's: `map_at()`'s.
 func _crossed_to(at: Vector2) -> WgMap:
-	if _map_config().link_overlap <= 0 or current.size == Vector2i.ZERO:
+	if current.size == Vector2i.ZERO:
 		return map_at(at)
 	var cell := Vector2i(((at - current.global_position) / _tile_size()).floor())
 	if _MapOverlap.kept_cells(current.size).has_point(cell):

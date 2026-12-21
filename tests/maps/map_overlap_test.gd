@@ -122,3 +122,11 @@ func test_with_no_shared_cells_maps_stand_side_by_side_crossed_at_their_edge() -
 	assert_that(_shown(&"north").position).is_equal(Vector2(0, -96))
 	assert_bool(_cross_at(Vector2.ZERO, Vector2i(3, 0))).is_false()
 	assert_bool(_cross_at(Vector2.ZERO, Vector2i(3, -1))).is_true()
+
+
+func test_a_negative_overlap_is_refused_none_shared() -> void:
+	var config := WgMapConfig.new()
+	assert_array(config.load_data({"link_overlap": -1}, "map.json")).is_equal(
+		["map.json: link_overlap cannot be negative, got -1; using 0"]
+	)
+	assert_int(config.link_overlap).is_equal(0)

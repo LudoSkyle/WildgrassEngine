@@ -501,6 +501,8 @@ used.
   its column 1, it crosses back.
 - **Given** no cells shared, **when** the town is shown, **then** maps
   stand side by side, crossed at their edge.
+- **Given** an overlap of -1, **when** the config is read, **then** it is
+  refused and 0 used.
 
 Why: as Studio's old map links setting (display config), where linked
 maps repeat three cells of each other; the reference crosses there at
@@ -512,7 +514,8 @@ the two maps share; here a neighbour's events in them show too.
 Tests: `tests/maps/map_overlap_test.gd::test_maps_sharing_three_cells_stand_three_cells_into_each_other`,
 `tests/maps/map_overlap_test.gd::test_with_shared_cells_one_crosses_two_cells_from_a_north_edge_one_from_a_south_edge`,
 `tests/maps/map_overlap_test.gd::test_with_shared_cells_one_crosses_one_cell_from_an_east_edge_two_from_a_west_edge`,
-`tests/maps/map_overlap_test.gd::test_with_no_shared_cells_maps_stand_side_by_side_crossed_at_their_edge`
+`tests/maps/map_overlap_test.gd::test_with_no_shared_cells_maps_stand_side_by_side_crossed_at_their_edge`,
+`tests/maps/map_overlap_test.gd::test_a_negative_overlap_is_refused_none_shared`
 
 ## Tiles: what blocks
 
