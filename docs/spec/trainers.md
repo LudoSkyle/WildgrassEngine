@@ -254,20 +254,35 @@ Tests: `tests/battle/trainer_screen_test.gd::test_its_picture_comes_says_its_cha
 `tests/battle/trainer_screen_test.gd::test_a_trainer_with_no_picture_shows_none`,
 `tests/battle/trainer_battle_test.gd::test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_a_trainer`
 
-### TRN-132 Before its picture comes back, every Pokémon still out goes back to its ball, unsaid
+### TRN-132 Before its picture comes back, its Pokémon still out go back to their balls, unsaid; the player's stay out
 
-Both sides, whatever the screen's look: its picture never stands over
-its Pokémon, nor the player's beside it.
+The trainer's side only, whatever the screen's look: every place of it
+(a double's two, a triple's three), and in a rotation battle its front
+then the two at its back. A fainted one does not. The player never calls
+back their own at the end of a battle: its picture comes back beside
+them.
 
 - **Given** Joey's last Pokémon still out as the player's last faints,
   **when** the battle ends, **then** it goes back, then his picture
-  comes; beaten, the player's goes back first; a fainted one does not.
+  comes; beaten, nothing goes back, the player's still out.
+- **Given** Amy in rotation, her right one and her front still out, **when**
+  the player's last faints, **then** the front goes back, then the right
+  one, then her picture comes.
 
-Tests: `tests/battle/trainer_battle_test.gd::test_the_pokemon_still_out_are_called_back_unsaid_before_its_picture_comes_back`,
-`tests/battle/trainer_screen_test.gd::test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s_goes_on`
+Tests: `tests/battle/trainer_battle_test.gd::test_its_pokemon_still_out_go_back_unsaid_before_its_picture_comes_back`,
+`tests/battle/trainer_battle_test.gd::test_lost_in_a_double_both_of_its_pokemon_go_back_in_place_order`,
+`tests/battle/rotation_battle_test.gd::test_at_the_end_its_trainer_calls_back_its_front_and_its_back_the_player_none`,
+`tests/battle/rotation_screen_test.gd::test_lost_amy_s_three_go_back_at_the_end_the_player_s_staying`,
+`tests/battle/rotation_screen_test.gd::test_won_none_goes_back_at_the_end_the_player_s_three_still_out`,
+`tests/studio/rotation_look_test.gd::test_lost_amy_s_three_go_back_at_the_end_the_player_s_staying`,
+`tests/studio/rotation_look_test.gd::test_won_none_goes_back_at_the_end_the_player_s_three_still_out`,
+`tests/battle/trainer_screen_test.gd::test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s_goes_on`,
+`tests/battle/trainer_screen_test.gd::test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one`
 
-Why: the reference calls them back only under its sixth generation's VS;
-under its other looks, the picture slides in under the foe's Pokémon.
+Why: the owner's choice. The trainer goes back to its own before
+returning; the player, still facing it, keeps theirs out. The reference
+calls them back only under its sixth generation's VS; under its other
+looks, the picture slides in under the foe's Pokémon.
 
 ### TRN-019 The party balls show while the player chooses, in a trainer's battle only
 

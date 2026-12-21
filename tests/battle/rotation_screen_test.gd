@@ -9,6 +9,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
+const BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 
 var _world: World
 
@@ -198,3 +199,30 @@ func test_out_of_a_rotation_battle_no_names_show_above_the_moves() -> void:
 	assert_bool((screen.get_node(screen.rotation_row) as CanvasItem).visible).is_false()
 	_world.press("ui_left")
 	assert_object(screen._choosing).is_same(screen._shown[0])
+
+
+func test_lost_amy_s_three_go_back_at_the_end_the_player_s_staying() -> void:
+	var screen := _on_the_menu()
+	var battle := screen.battle
+	_world.fake_audio.played.clear()
+	BattleTrainer.finish(battle, &"lost")
+	await screen._play(battle._take_events())
+	assert_int(_world.fake_audio.played.count("play recall")).is_equal(3)
+	for slot: int in [1, 3, 5]:
+		assert_bool(screen._picture(slot).visible).override_failure_message(str(slot)).is_false()
+		assert_object(screen._shown[slot]).is_null()
+	for slot: int in [0, 2, 4]:
+		assert_bool(screen._picture(slot).visible).is_true()
+
+
+func test_won_none_goes_back_at_the_end_the_player_s_three_still_out() -> void:
+	var screen := _on_the_menu()
+	for foe: WgBattler in screen.battle.sides[1]:
+		foe.hp = 0
+	_world.fake_audio.played.clear()
+	BattleTrainer.finish(screen.battle, &"won")
+	await screen._play(screen.battle._take_events())
+	assert_int(_world.fake_audio.played.count("play recall")).is_equal(0)
+	for slot: int in [0, 2, 4]:
+		assert_bool(screen._picture(slot).visible).override_failure_message(str(slot)).is_true()
+		assert_object(screen._shown[slot]).is_not_null()
