@@ -1103,3 +1103,57 @@ Tests: `tests/overlays/overlays_test.gd::test_the_view_draws_the_fog_then_the_ov
 
 Why: the reference's order: the overlay is blended over the map, then
 the colour and tone are laid on top.
+### MAP-088 An animation on a character draws its cells over every character, on its picture or at the screen's point
+
+`Wildgrass.overlays.animate(walker, animation)`: the cells of a
+`WgBattleAnimation`, 16 at most, drawn as in battle (their region, zoom,
+angle, mirror, opacity, blend, the sheet's hue) by the battle's own
+drawing; on the middle of the character's picture, an eighth of its
+height up or down by the animation's anchor, or, for the screen's cells,
+at the screen's middle 104 pixels over its bottom, as the reference's.
+A battle's Pokémon picture cell draws nothing on the map.
+
+- **Given** an animation whose cell stands at (4, -2) from its target,
+  **when** it plays on the player, **then** its cell is drawn 4 right and
+  2 up of the middle of the player's picture, over every character.
+- **Given** the top anchor and a picture 32 high, **when** a cell is
+  placed, **then** it stands 4 over the picture's middle; with the
+  bottom anchor, 4 under; a screen's cell at (162, 136) on a screen of
+  320 × 240 for an offset of (2, 0).
+
+Tests: `tests/overlays/character_animation_test.gd::test_the_command_plays_on_the_character_over_its_picture_and_the_list_goes_on`,
+`tests/overlays/character_animation_test.gd::test_its_cells_stand_on_the_picture_by_its_anchor_or_at_the_screen_s_point`,
+`tests/overlays/character_animation_test.gd::test_a_frame_with_fewer_cells_hides_the_others_a_battle_picture_cell_draws_none`
+
+### MAP-089 An animation on a character plays once on the overlays' clock, a new one in its place; a load stops them
+
+It waits while the map stands still, ends after its frames and is
+freed; another on the same character replaces it; a load or a new game
+stops every one (none is saved).
+
+- **Given** an animation of 3 frames at 20 a second, **when** the map
+  stands still, **then** it waits; then after 3 frames it ends.
+- **Given** an animation playing, **when** another plays on the same
+  character, **then** only the new one plays; after a load, none.
+
+Tests: `tests/overlays/character_animation_test.gd::test_it_ends_after_its_frames_and_is_freed_a_still_map_holding_it`,
+`tests/overlays/character_animation_test.gd::test_a_new_animation_replaces_the_one_playing_and_a_load_stops_them`
+
+### MAP-090 An animation's timings sound, flash the screen, flash or hide the character
+
+At its frame, a timing plays its sound, flashes the screen (the screen's
+flash), flashes the character's picture in its colour fading over its
+seconds, or hides the picture that long; the picture then comes back as
+it was, its own material too.
+
+- **Given** a sound at frame 0 and a red screen flash at frame 1,
+  **when** the animation plays, **then** the sound is heard at once and
+  the screen flashes red a frame later.
+- **Given** a white flash of 0.4 seconds, **when** 0.1 has passed,
+  **then** the picture's tint is at three quarters; after 0.4 its own
+  material is back. A hiding hides the picture until it ends, or until a
+  load.
+
+Tests: `tests/overlays/character_animation_test.gd::test_its_timings_sound_and_flash_the_screen`,
+`tests/overlays/character_animation_test.gd::test_the_character_flashes_or_hides_and_comes_back_as_it_was`
+

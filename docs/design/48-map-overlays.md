@@ -255,9 +255,14 @@ the coordinator. The rest is the reference's or invisible.
 2. The module, its seven presets, the save part, the words, the wiki page
    *Put an overlay on the map*, `docs/spec/maps.md` (MAP-080…). The one
    line in the words' chain is announced to the coordinator first.
-3. The commands 204 kinds 0/1, 205, 206, 207, the map's fog, the
-   tileset's fog in the import, the map's animation player (EVT-180…,
-   STU-360…, SAV-085…), after the commands batch's first pull request.
+3. The engine's commands for 204 kinds 0/1, 205 and 206, the event's
+   panorama, the tileset's fog in the import (EVT-180…, SAV-087,
+   STU-364…).
+4. Show Animation (207): the map's animation player, the cells' drawing
+   shared with the battle's (EVT-184, MAP-088…).
+5. Studio's command table lines for 204 kinds 0/1, 205, 206 and 207, and
+   the animations 207 names in the import, after the commands batch's
+   first pull request.
 
 The shaders compile only with a renderer: the headless suite cannot see
 a broken one. Each preset is checked once in a window off screen (the

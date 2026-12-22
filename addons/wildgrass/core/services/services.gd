@@ -329,6 +329,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	screen.paused = is_map_still
 	lights.paused = is_map_still
 	overlays.paused = is_map_still
+	overlays.audio = audio
+	overlays.screen = screen
 	walkers.in_battle = battles.is_playing
 	battles.encounters = encounters
 	battles.quests = quests
