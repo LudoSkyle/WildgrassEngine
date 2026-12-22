@@ -29,13 +29,13 @@ Rules:
 | Cries | `res://audio/cries/` | as Studio has them |
 | Maps | `res://maps/<dbSymbol>.tscn` | `WgMap` scenes |
 | The maps' tiles | `res://maps/studio_tiles.tres`, `res://maps/tiles/` | one TileSet for every map; 16 px textures |
-| The tilesets' panoramas | `res://maps/panoramas/` | PNG, as Studio has them |
+| The panoramas and fogs, the tilesets' and those events show | `res://maps/panoramas/`, `res://maps/fogs/` | PNG, as Studio has them, named in lower case |
 | Messages and choices of the events | `res://maps/dialogs.csv` | a translation file (`dialogs.<lang>.translation`) |
 | Common events | `res://common_events/<number>.tres` | `WgCommonEvent` |
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
 | Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them; a WAV Godot cannot read written so it can (Microsoft ADPCM decoded, an extensible header holding PCM or float written plain), another left out and said; a file holding another format than its extension says (an MP3 named `.ogg`) written and named with its own, a copy an earlier import left under the old name removed |
 | Emotions | `res://particles/`, `res://graphics/particles/`, `res://audio/effects/particles/` | `WgParticle` |
-| The moves' animations | `res://graphics/animations/`, their sounds in `res://audio/effects/` | `WgBattleAnimation` (`<number>_<name>.tres`) beside its sheet ([Animate moves in battle](Animate-moves-in-battle)) |
+| The moves' animations, and those events show (Show Animation) | `res://graphics/animations/`, their sounds in `res://audio/effects/` | `WgBattleAnimation` (`<number>_<name>.tres`) beside its sheet ([Animate moves in battle](Animate-moves-in-battle)) |
 | The statuses', stats', weathers' and terrains' animations | `res://graphics/animations/status/`, `stat_up.tres`, `stat_down.tres`, `weather/`, `terrain/`; their sounds in `res://audio/effects/` | a `WgBattleAnimation` beside each sheet, a scene (`.tscn`) for each weather, each terrain's picture its veil |
 | The dynamic lights' pictures | `res://graphics/particles/dynamic_light/` | PNG, the whole folder ([Light a dark map](Light-a-dark-map)) |
 | Studio's fonts, windowskins, screen pictures | `res://fonts/`, `res://graphics/windowskins/`, `res://graphics/interface/` | TTF, PNG |
@@ -104,9 +104,10 @@ Rules:
 
 | Written | From Studio |
 |---|---|
-| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience at their volume and pitch, its tileset's panorama (`panorama`), zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
+| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience at their volume and pitch, its tileset's panorama (`panorama`) and fog (`fog`), zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
 | the TileSet and its textures | Studio's tilesets, halved to 16 px |
-| the panoramas | the panorama of each map's tileset (`Tilesets.rxdata`, by the map file's `tileset_id`), `graphics/panoramas/` |
+| the panoramas and fogs | the panorama and fog of each map's tileset (`Tilesets.rxdata`, by the map file's `tileset_id`) and those Change Map Settings (204) shows, `graphics/panoramas/`, `graphics/fogs/` |
+| the animations events show (`res://graphics/animations/`) | the RPG Maker animations Show Animation (207) plays, from `Data/Animations.rxdata`, as the moves' with their sheets and sounds; each written once, as the first event showing it is imported |
 | common events | the project's common events |
 | emotions (`res://particles/`) | Studio's particles |
 | `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
