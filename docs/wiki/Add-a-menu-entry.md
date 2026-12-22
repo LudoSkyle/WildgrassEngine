@@ -96,7 +96,7 @@ A screen of yours that extends it may move as it opens and closes by overriding 
 | `add_entry(id, text, callable, condition = "", before = &"exit")` | adds or replaces an entry |
 | `remove_entry(id)` | takes it away; false if there was none |
 | `entries()`, `shown()` | every entry's id; the entries shown now |
-| `open()` | opens the menu as its key does; null if it cannot now |
+| `open(forced)` | opens the menu as its key does; null if it cannot now. `forced`: even while it is shut (an event's `WgEventOpenMenu`), never over a screen open |
 | `open_entry(id)` | runs an entry as its key does; false if it cannot now |
 | `show_screen(id, args = {})` | from an entry: opens a screen over the hidden menu and waits for it |
 | `open_bag()`, `open_options()`, `open_save()`, `exit()` | the engine's entries' callables |

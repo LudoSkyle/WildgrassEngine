@@ -2660,6 +2660,63 @@ Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_inv
 Why: the reference's player passes an event showing nothing, invisible or
 not; it starts only faced (its `over_trigger?` is false).
 
+## Studio's event commands
+
+The RPG Maker commands of a Studio event the engine got last, none of
+them used by the sample project.
+
+### STU-280 Studio's Control Timer is the engine's timer command
+
+Command 124 becomes `WgEventTimer` (EVT-150): 0 starts it on its seconds,
+1 stops it.
+
+- **Given** `[0, 95]` and `[1, 95]`, **when** built, **then** a start on
+  95 and a stop, none counted raw.
+
+Tests: `tests/studio/event_commands_test.gd::test_control_timer_starts_on_its_seconds_or_stops`
+
+### STU-281 Studio's Change Items is the engine's, its item by number
+
+Command 126 becomes `WgEventChangeItems` (EVT-155): the item by its
+database number, 1 takes, then a constant or a variable.
+
+- **Given** `[4, 0, 0, 3]`, **when** built, **then** 3 of item 4 given;
+  `[17, 1, 1, 9]`, item 17 taken by variable 9.
+
+Tests: `tests/studio/event_commands_test.gd::test_change_items_gives_or_takes_its_item_by_number_an_amount_or_a_variable`
+
+### STU-282 Studio's Change Encounter forbids on 0, allows on 1
+
+Command 136 becomes `WgEventEncounters` (EVT-156).
+
+- **Given** `[0]`, **when** built, **then** forbidden; `[1]`, allowed.
+
+Tests: `tests/studio/event_commands_test.gd::test_change_encounter_forbids_on_0_and_allows_on_1`
+
+### STU-283 Studio's Button Input listens to Studio's buttons by their numbers
+
+Command 105 becomes `WgEventButtonInput` (EVT-157) on its variable, with
+every button of Studio's keys and the reference's number: A 13, B 12, X
+14, Y 15, L 17, R 18, the arrows 8, 2, 4, 6, L2 16, R2 25.
+
+- **Given** `[7]`, **when** built, **then** variable 7 and those
+  twelve, A first.
+
+Tests: `tests/studio/event_commands_test.gd::test_button_input_listens_to_studio_s_buttons_by_their_numbers`
+
+### STU-284 Studio's transparency, menu and save screen are the engine's; game over stays raw
+
+Commands 208 (0 transparent), 351 and 352 become `WgEventPlayerTransparent`,
+`WgEventOpenMenu` and `WgEventOpenSave` (EVT-158 to EVT-160). Game Over
+(353) stays raw on purpose: the engine has no game over screen.
+
+- **Given** 208 `[0]` and `[1]`, 351 and 352, **when** built, **then**
+  transparent, opaque, the menu and the save screen, none raw.
+- **Given** 353, **when** built, **then** raw, counted "Game Over".
+
+Tests: `tests/studio/event_commands_test.gd::test_the_transparent_flag_the_menu_and_the_save_screen_are_the_engine_s`,
+`tests/studio/event_commands_test.gd::test_game_over_stays_raw_counted`
+
 ## Studio's `$pokemon_party`
 
 The party's words of Studio's scripts (`pokemon_party`): a species is its
