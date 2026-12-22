@@ -61,15 +61,18 @@ func _init(services: WgServices) -> void:
 	_hooks = weakref(services.hooks)
 	_talk = _StudioFollowerTalk.new(followers, services.events)
 	services.hooks.add(&"interact", &"wildgrass_studio", _talk.on_interact)
+	# Held weakly: the story keeps these, and the followers lead back to it.
+	# Neither would be freed as the game quits, and Godot crashes.
+	var line: WeakRef = weakref(followers)
 	story.hold_flag(
 		ENABLED,
-		func() -> bool: return followers.enabled,
-		func(on: bool) -> void: followers.enabled = on
+		func() -> bool: return (line.get_ref() as WgFollowersService).enabled,
+		func(on: bool) -> void: (line.get_ref() as WgFollowersService).enabled = on
 	)
 	story.hold_flag(
 		LETS_GO,
-		func() -> bool: return followers.follow_chosen,
-		func(on: bool) -> void: followers.follow_chosen = on
+		func() -> bool: return (line.get_ref() as WgFollowersService).follow_chosen,
+		func(on: bool) -> void: (line.get_ref() as WgFollowersService).follow_chosen = on
 	)
 	story.changed.connect(_on_story_changed)
 	services.hooks.add(&"command_player", HOOK, _command_player)

@@ -306,3 +306,23 @@ func test_a_screen_freed_under_the_level_up_screen_lets_its_battle_go() -> void:
 	_world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
 	await _freed_under(_fainting, ["ui_accept", "ui_accept"], WgLevelUpScreen)
+
+
+func test_a_transition_freed_as_it_plays_lets_its_battle_go() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	_world.battles.play(battle)
+	var transition := _world.screens.top() as WgBattleTransition
+	assert_object(transition).is_not_null()
+	transition.advance(0.5)
+	var kept: WeakRef = weakref(battle)
+	battle = null
+	transition = null
+	var heard := _world.fake_audio.played.duplicate()
+	_world.root.free()
+	assert_array(_world.fake_audio.played).is_equal(heard)
+	assert_object(kept.get_ref()).is_null()
+	assert_array(_world.screens.stack()).is_empty()
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)

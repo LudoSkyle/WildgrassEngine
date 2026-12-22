@@ -4585,6 +4585,16 @@ Tests: `tests/studio/player_words_test.gd::test_studio_s_variables_1_to_3_follow
 
 ## Studio's videos
 
+### STU-424 Studio's switches bound to the engine keep no service alive
+
+The story keeps what reads and writes each switch. A service held there is
+never freed, and Godot crashes as the game quits.
+
+- **Given** the services with Studio's bindings, **when** let go, **then**
+  none of them is left in memory.
+
+Tests: `tests/studio/bindings_freed_test.gd::test_the_services_bound_are_all_freed_as_the_game_quits`
+
 ### STU-390 `play_movie` plays a file of the Studio project's folder and waits for it
 
 - **Given** a video at `Movies/intro.tres` in the Studio project's
