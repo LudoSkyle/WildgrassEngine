@@ -493,7 +493,9 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 		. is_not_null()
 	)
 	assert_object((_built(322, [1, "", 0, "hero", 0]) as WgEventPlayerGraphic).sheet).is_same(sheet)
-	assert_object(_built(322, [2, "", 0, "hero", 0]) as WgEventRaw).is_not_null()
+	assert_str((_built(322, [2, "", 0, "hero", 0]) as WgEventScript).source).is_equal(
+		'set_value(&"studio_actor_2_sheet", "hero")'
+	)
 	assert_int((_built(303, [1, 12]) as WgEventNameInput).letters).is_equal(12)
 	assert_object(_built(303, [2, 12]) as WgEventRaw).is_not_null()
 	# The sheets they show, copied with the maps'.

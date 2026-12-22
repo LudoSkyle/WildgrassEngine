@@ -1,5 +1,5 @@
 ## The line of followers behind the traveller: people first, in the order
-## added, then the Pokémon. Each follows the one before it, the first the
+## added, then the Pokémon, then `guests`. Each follows the one before it, the first the
 ## traveller. The line never goes with a map.
 class_name WgFollowersService
 extends RefCounted
@@ -24,7 +24,7 @@ const POKEMON_FPS := 6.0
 var line: Array[WgFollower]:
 	get:
 		var found: Array[WgFollower] = []
-		for follower: Variant in _people + _pokemon:
+		for follower: Variant in _people + _pokemon + _guests:
 			if is_instance_valid(follower):
 				found.append(follower)
 		return found
@@ -86,6 +86,25 @@ var follow_chosen := false:
 			return
 		follow_chosen = value
 		_follow_from_party()
+## Pokémon following after the party's, in line: someone else's (a partner's
+## team). Those fainted or eggs do not follow. Not saved: who sets them sets
+## them again.
+var guests: Array[WgPokemon] = []:
+	set(value):
+		guests = value
+		_follow_guests()
+## True: the line stays where it is as the traveller walks, and looks as it
+## did, a script moving its followers; a warp still places it. No longer,
+## each stays until its leader's next step. Not saved.
+var held := false:
+	set(value):
+		if held == value:
+			return
+		held = value
+		for follower: WgFollower in line:
+			follower.held = value
+		_follow_from_party()
+		_follow_guests()
 ## The line's first Pokémon, or null.
 var pokemon: WgFollower:
 	get:
@@ -96,6 +115,8 @@ var _people: Array[WgFollower] = []
 var _party: WeakRef
 ## The Pokémon following, in line.
 var _pokemon: Array[WgFollower] = []
+## Those showing `guests`, in line.
+var _guests: Array[WgFollower] = []
 ## As the screen was covered for a warp or a reload: whether the map was
 ## outside, and each follower's place, [offset from the traveller's cell,
 ## facing].
@@ -131,7 +152,7 @@ func _init(
 ## the line. No method of this object can run here.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for follower: Variant in _people + _pokemon:
+		for follower: Variant in _people + _pokemon + _guests:
 			if is_instance_valid(follower) and (follower as Node).get_parent() == null:
 				(follower as Node).free()
 
@@ -152,6 +173,7 @@ func remove(follower: WgFollower) -> void:
 		return
 	_people.erase(follower)
 	_pokemon.erase(follower)
+	_guests.erase(follower)
 	_leave(follower)
 	_relink()
 	line_changed.emit()
@@ -205,10 +227,13 @@ func follow_pokemon(
 	species_id: StringName, form := 0, shiny := false, female := false
 ) -> WgFollower:
 	stop_pokemon()
-	return _add_pokemon(species_id, form, shiny, female)
+	return _add_pokemon(_pokemon, species_id, form, shiny, female)
 
 
-func _add_pokemon(species_id: StringName, form: int, shiny: bool, female: bool) -> WgFollower:
+## Puts a Pokémon at the end of `row` (`_pokemon` or `_guests`).
+func _add_pokemon(
+	row: Array[WgFollower], species_id: StringName, form: int, shiny: bool, female: bool
+) -> WgFollower:
 	var species_form := species.form(species_id, form) if species.has(species_id) else null
 	if species_form == null:
 		log.error(&"followers", "no species '%s' to follow" % species_id)
@@ -224,7 +249,7 @@ func _add_pokemon(species_id: StringName, form: int, shiny: bool, female: bool) 
 	follower.form = species_form.form
 	follower.shiny = shiny
 	follower.female = female
-	_pokemon.append(follower)
+	row.append(follower)
 	_joined(follower)
 	return follower
 
@@ -238,13 +263,13 @@ func watch_party(party: WgPartyService) -> void:
 
 ## No Pokémon follows any more.
 func stop_pokemon() -> void:
-	_stop_pokemon_from(0)
+	_stop_from(_pokemon, 0)
 
 
-## The Pokémon from `index` on leave the line, freed.
-func _stop_pokemon_from(index: int) -> void:
-	var leaving := _pokemon.slice(index)
-	_pokemon.resize(mini(index, _pokemon.size()))
+## The Pokémon of `row` from `index` on leave the line, freed.
+func _stop_from(row: Array[WgFollower], index: int) -> void:
+	var leaving := row.slice(index)
+	row.resize(mini(index, row.size()))
 	var left := false
 	for following: Variant in leaving:
 		if is_instance_valid(following):
@@ -293,7 +318,7 @@ func _make_pokemon() -> WgFollower:
 func state() -> Dictionary:
 	var people: Array[String] = []
 	for follower: Variant in _people:
-		if not is_instance_valid(follower):
+		if not is_instance_valid(follower) or not (follower as WgFollower).saved:
 			continue
 		var path := (follower as Node).scene_file_path
 		if path.is_empty():
@@ -361,6 +386,9 @@ func reset() -> void:
 		follower.free()
 	_people.clear()
 	_pokemon.clear()
+	_guests.clear()
+	guests = []
+	held = false
 	enabled = true
 	follow_party = false
 	pokemon_count = 1
@@ -376,15 +404,27 @@ func _follow_from_party() -> void:
 	var party: WgPartyService = _party.get_ref() if _party != null else null
 	if not follow_party or party == null:
 		return
-	var wanted := followed()
+	_follow_in(_pokemon, followed())
+
+
+func _follow_guests() -> void:
+	_follow_in(_guests, guests.filter(func(member: WgPokemon) -> bool: return member.is_alive()))
+
+
+## `wanted` in `row`, those already in their place kept. A line held keeps
+## its looks: only those too many leave.
+func _follow_in(row: Array[WgFollower], wanted: Array[WgPokemon]) -> void:
+	if held:
+		_stop_from(row, wanted.size())
+		return
 	var kept := 0
-	while kept < wanted.size() and kept < _pokemon.size() and _shows(_pokemon[kept], wanted[kept]):
+	while kept < wanted.size() and kept < row.size() and _shows(row[kept], wanted[kept]):
 		kept += 1
-	_stop_pokemon_from(kept)
+	_stop_from(row, kept)
 	for index in range(kept, wanted.size()):
 		var member := wanted[index]
 		var female := member.gender == WgPokemon.Gender.FEMALE
-		var made := _add_pokemon(member.species, member.form, member.is_shiny(), female)
+		var made := _add_pokemon(row, member.species, member.form, member.is_shiny(), female)
 		if made == null:
 			return
 		made.party_pokemon = member
@@ -413,6 +453,7 @@ func _place_of(member: WgPokemon) -> int:
 func _joined(follower: WgFollower) -> void:
 	if follower.walkers == null:
 		follower.walkers = walkers
+	follower.held = held
 	follower.tree_exited.connect(_on_follower_exited)
 	_put_back(false)
 	line_changed.emit()
@@ -625,14 +666,17 @@ func _on_follower_exited() -> void:
 
 
 func _close_up() -> void:
-	var before := _people.size() + _pokemon.size()
+	var before := _people.size() + _pokemon.size() + _guests.size()
 	_people.assign(
 		_people.filter(func(follower: Variant) -> bool: return is_instance_valid(follower))
 	)
 	_pokemon.assign(
 		_pokemon.filter(func(follower: Variant) -> bool: return is_instance_valid(follower))
 	)
-	if _people.size() + _pokemon.size() == before:
+	_guests.assign(
+		_guests.filter(func(follower: Variant) -> bool: return is_instance_valid(follower))
+	)
+	if _people.size() + _pokemon.size() + _guests.size() == before:
 		return
 	_relink()
 	line_changed.emit()

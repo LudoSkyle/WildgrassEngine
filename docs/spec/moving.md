@@ -1158,7 +1158,8 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_following_the_party_s_firs
 ### MVE-075 The line is saved, and put back hidden on the player's cell
 
 `enabled`, the Pokémon and the people's scenes, restored before the map;
-where they stand is not saved. One made in code is not saved, and logged.
+where they stand is not saved. One made in code is not saved, and logged,
+unless its `saved` is off (who made it makes it again).
 A new game empties the line and turns following on.
 
 - **Given** a friend's scene and a Pokémon following, **when** the game is
@@ -1169,7 +1170,45 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_an
 `tests/walking/followers_pokemon_test.gd::test_a_new_game_empties_the_line_and_turns_following_on`,
 `tests/walking/followers_pokemon_test.gd::test_the_line_is_put_back_on_the_player_s_cell_hidden`,
 `tests/walking/followers_test.gd::test_followers_are_left_out_of_the_map_part`,
+`tests/walking/followers_test.gd::test_a_follower_not_saved_is_left_out_with_no_word`,
 `tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
+
+### MVE-145 Held, the line stays where it is as the player walks, until its next step once released
+
+`followers.held`, for a script moving the followers: they replay nothing
+and keep their looks (only those too many leave); a warp still places
+them. Released, each stays until its leader's next step, then goes on
+from the cell its leader leaves. Not saved.
+
+- **Given** two followers held, **when** the player takes two steps,
+  **then** both stay; released, they stay still, and the first is on the
+  cell the player leaves at its next step.
+- **Given** a line held then released with nobody having moved, **when**
+  the player steps, **then** the follower steps after it.
+
+Tests: `tests/walking/followers_test.gd::test_held_the_line_stays_as_the_traveller_walks_until_its_next_step_once_released`,
+`tests/walking/followers_test.gd::test_released_with_its_leader_unmoved_it_replays_its_step`
+
+### MVE-146 `guests`, someone else's Pokémon, follow after the party's
+
+Those able to fight, in order; the party changing makes none of them
+again. Not saved: who sets them sets them again.
+
+- **Given** one of the party following and two guests, the first fainted,
+  **when** the line is made, **then** the second guest follows after the
+  party's; the game saved and loaded, the party's follows alone.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_guests_follow_after_the_party_s_the_able_ones_and_are_not_saved`
+
+### MVE-147 A follower told to stay on a cell stays there until its leader steps
+
+`stay_at()`, shown, out of the line meanwhile.
+
+- **Given** a follower behind the player, **when** it is told to stay on a
+  cell apart, **then** it is there, shown, while the player stands; the
+  player stepping, **then** it is on the cell the player leaves.
+
+Tests: `tests/walking/followers_test.gd::test_told_to_stay_on_a_cell_it_stays_until_its_leader_steps`
 
 ### MVE-119 The party's first `pokemon_count` alive follow, in its order
 

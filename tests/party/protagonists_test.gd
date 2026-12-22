@@ -234,7 +234,12 @@ func test_pokemon_taken_away_are_kept_then_given_back_not_caught_again() -> void
 	for species: StringName in [&"pichu", &"eevee", &"ralts"]:
 		_world.party.add(_made(species))
 	var caught := _world.pokedex.times_caught(&"eevee")
+	var changes := [0]
+	_protagonists.parts_changed.connect(func() -> void: changes[0] += 1)
 	var taken := _protagonists.take_pokemon([2, 0, 7, 0], "stolen")
+	assert_int(changes[0]).is_equal(1)
+	assert_array(_species(_protagonists.pokemon_of("stolen"))).is_equal([&"ralts", &"pichu"])
+	assert_array(_protagonists.pokemon_of("may")).is_empty()
 	assert_array(_species(taken)).is_equal([&"ralts", &"pichu"])
 	assert_array(_species(_world.party.all())).is_equal([&"eevee"])
 	assert_array(_protagonists.parts_of("stolen")).is_equal([&"party"])
