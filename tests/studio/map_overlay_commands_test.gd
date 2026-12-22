@@ -219,6 +219,9 @@ func test_the_animations_events_show_are_copied_written_once_and_found() -> void
 	var played := (built[0] as WgEventCharacterAnimation).animation
 	assert_str(played.resource_path).is_equal(path)
 	assert_int(played.frames.size()).is_equal(1)
+	# Played on its target, as a move's on its target.
+	var on_target := reader.studio_animations().animation(2, false)
+	assert_array(Array(played.frames[0])).is_equal(Array(on_target.frames[0]))
 	assert_object(played.sheet).is_not_null()
 	assert_str(other.battle_animation(2).resource_path).is_equal(path)
 	# Written once: gone, it is not written again.

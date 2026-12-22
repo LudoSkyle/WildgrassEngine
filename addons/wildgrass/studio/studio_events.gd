@@ -531,7 +531,7 @@ func battle_animation(number: int) -> WgBattleAnimation:
 	var path := animations_folder.path_join(file)
 	if writes_animations and not path in _animations_written:
 		_animations_written.append(path)
-		studio_animations().write_animations_of({file: [number, false]})
+		studio_animations().write_animations_of(studio_animations().shown([number]))
 	return load(path) as WgBattleAnimation if ResourceLoader.exists(path) else null
 
 
