@@ -97,17 +97,17 @@ static func line_gap(height: int, ascent: float, descent: float) -> int:
 	return height - roundi(ascent + descent)
 
 
-## A window in the skin `skin_name`, cut by its builder (a choices' window
-## of an `m_` skin 10 pixels wider), for a skin no frame of the look names:
-## a script's (`m_21`). Built once for the look; null without the skin.
-static func window(look: WgStudioLookConfig, skin_name: String, choices := false) -> StyleBox:
-	var key := "window %s %s" % [skin_name, choices]
+## A window in the skin `skin_name`, cut by its builder (`wider`, a choices'
+## or a speaker's: 10 pixels more for an `m_` skin), for a skin no frame of
+## the look names: a script's (`m_21`). Built once for the look; null without the skin.
+static func window(look: WgStudioLookConfig, skin_name: String, wider := false) -> StyleBox:
+	var key := "window %s %s" % [skin_name, wider]
 	if not look.built.has(key):
 		var texture := skin(look, skin_name)
 		var made: StyleBoxTexture = null
 		if texture != null:
 			made = skin_box(texture, builder_of(skin_name, look.builders))
-			if choices and skin_name.to_lower().begins_with("m_"):
+			if wider and skin_name.to_lower().begins_with("m_"):
 				made.content_margin_right += 10
 		look.built[key] = made
 	return look.built[key]
@@ -342,8 +342,9 @@ static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
 			var type := StringName(prefix + skin_name)
 			theme.set_type_variation(type, &"PanelContainer")
 			var box := skin_box(texture, builder)
-			# A skin of the message box's own: its choices 10 pixels wider.
-			if prefix == "StudioChoices_" and skin_name.to_lower().begins_with("m_"):
+			# A skin of the message box's own, its right edge thick: its
+			# choices and speaker's window 10 pixels wider.
+			if prefix != "MessageFrame_" and skin_name.to_lower().begins_with("m_"):
 				box.content_margin_right += 10
 			theme.set_stylebox(&"panel", type, box)
 	_add_message_fonts(theme, look)

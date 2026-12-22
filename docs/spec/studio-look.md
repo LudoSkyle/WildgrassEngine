@@ -54,12 +54,13 @@ Tests: `tests/studio/look_test.gd::test_a_skin_keeps_its_corners_tiles_its_edges
 
 ### SLK-005 The theme has a frame and a choices' window for each frame, and the name's window
 
-An `m_` skin's choices are 10 pixels wider. The text is `#101821` at 13,
-its shadow `#D0D0C8`.
+An `m_` skin's choices and speaker's window are 10 pixels wider, its thick
+right edge clear of the text. The text is `#101821` at 13, its shadow
+`#D0D0C8`.
 
 - **Given** the frames `message` and `m_1`, **when** the theme is built,
-  **then** each has its frame and choices, `m_1`'s choices 26 in on the
-  right, `message`'s 16, and `StudioName` exists.
+  **then** each has its frame and choices, `m_1`'s choices and speaker's
+  window 26 in on the right, `message`'s choices 16, and `StudioName` exists.
 
 Tests: `tests/studio/look_test.gd::test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name_s_window`
 
@@ -281,7 +282,7 @@ Tests: `tests/studio/look_test.gd::test_the_speaker_s_window_takes_a_frame_s_ski
 Made once for the look; the next message takes the theme's again.
 
 - **Given** `m_21`, **when** a question is asked in it, **then** the frame,
-  the name and the choices are cut in it, the choices 10 wider; the next
+  the name and the choices are cut in it, the last two 10 wider; the next
   plain message is in `message`.
 
 Tests: `tests/studio/look_test.gd::test_a_skin_no_frame_names_dresses_the_box_s_windows_for_its_message`

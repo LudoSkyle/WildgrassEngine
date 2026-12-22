@@ -103,9 +103,9 @@ func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name
 		. is_equal(16.0)
 	)
 	assert_bool(theme.has_stylebox(&"panel", &"StudioName")).is_true()
-	# A speaker's window in a frame's skin: its builder, not the choices' width.
+	# A speaker's window in a frame's skin: its builder, as wide as the choices'.
 	var speaker := theme.get_stylebox(&"panel", &"MessageSpeaker_m_1") as StyleBoxTexture
-	assert_array([speaker.texture_margin_left, speaker.content_margin_right]).is_equal([14.0, 16.0])
+	assert_array([speaker.texture_margin_left, speaker.content_margin_right]).is_equal([14.0, 26.0])
 	(
 		assert_array(
 			[
@@ -447,12 +447,11 @@ func test_a_skin_no_frame_names_dresses_the_box_s_windows_for_its_message() -> v
 	# Made once for the look.
 	assert_object(Look.window(look, "m_21")).is_same(Look.window(look, "m_21"))
 	assert_array(skinned.call()).is_equal([m_21, m_21, m_21])
-	(
-		assert_float(
-			(windows[2].get_theme_stylebox(&"panel") as StyleBoxTexture).content_margin_right
-		)
-		. is_equal(26.0)
+	var rights := windows.map(
+		func(window: Control) -> float:
+			return window.get_theme_stylebox(&"panel").content_margin_right
 	)
+	assert_array(rights).is_equal([16.0, 26.0, 26.0])
 	_press("ui_accept")
 	_world.dialogue.say("Plain.", {"speaker": "Malo"})
 	for window in windows:
