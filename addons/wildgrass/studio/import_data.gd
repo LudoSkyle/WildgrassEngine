@@ -110,7 +110,7 @@ func _initialize() -> void:
 		print("the weather on every map: %s" % weather)
 	print("%d moves' animations written" % animations.write_animations())
 	print("%d statuses', stats' and weathers' animations written" % tables.write_animations())
-	var table := animations.write_config(tables.rows())
+	var table := animations.write_config(tables.rows(), importer.extras.config("battle_animations"))
 	if not table.is_empty():
 		print("the moves' animations: %s" % table)
 	importer.problems.append_array(animations.problems)

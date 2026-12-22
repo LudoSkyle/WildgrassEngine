@@ -97,7 +97,7 @@ Rules:
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map and a zone's coming over 40 sixtieths of a second |
 | `config/display.json` | Studio's vsync (`isVsyncEnabled`), its mouse off (`isMouseDisabled`) and its pointer picture (`mouseSkin`, copied from `graphics/windowskins/`); its smooth textures and its camera always on the player are not read, the reference reading neither as the game runs |
-| `config/battle_animations.json` `moves`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
+| `config/battle_animations.json` `moves` and `defaults`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, the `physical` and `special` `defaults`, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
 | `config/battle_animations.json` `effects`, `statuses`, `stats`, `weathers`, `terrains` | the RPG Maker animations the reference plays for Berserk Gene (475), a flinch (476), Sand Spit (494), snow (495) and the strong winds (566); the status sheets of `graphics/animations/status/` and `stat_up.png`, `stat_down.png` as forms standing on the Pokémon's foot (toxic plays poison's, a sleeping Pokémon of the player's `sleep-back`), their sounds from `audio/se/moves/`; rain, heavy rain, sun (the harsh sun's too), sandstorm and hail as scenes of the pictures of `graphics/animations/weather/`, their sounds from `audio/se/`; the terrains' pictures of `graphics/battlebacks/terrain/` |
 
 `import_maps.gd`:
@@ -229,7 +229,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `credits.json`, from `import_data.gd` | written over |
 | `audio.json`, `boxes.json`, `display.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
-| `battle_animations.json` | only the rows each table lacks are added: a row you changed is kept |
+| `battle_animations.json` | only the rows each table lacks are added: a row you changed is kept; the rows `extras.json` names under `configs`, `battle_animations` are laid over them |
 | `project.godot` *Input Map* | only the keys an action lacks |
 | a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |
 | a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |
@@ -262,7 +262,7 @@ Content your game adds of its own to what Studio has, such as a zone's fly point
 - **`zones`**: a zone's fields, each value written as Godot writes one in a `.tres` (`var_to_str`). `import_data.gd` sets them on the zone it writes.
 - **`events`**: for each map (its dbSymbol), event scenes, each a `WgEvent` saved as a scene of its own. `import_maps.gd` puts them among the map's events, a single map's import too, as the map's own nodes. Give each one a number (`event_id`) none of the map's events has, such as 1000: its local switches are kept by that number.
 - **`pages`**: for each map, an event of Studio's by its number, and the event scene whose pages it runs instead of its own. Its place, name and number stay Studio's.
-- **`configs`**: for each config the import adds Studio's values to (`movement`, `battle`, `nuzlocke`, `ride`, `particles`, `reflections`, `lights`, `pokedex`, `options`, `dialogue`), the fields your game sets itself, such as how much stairs slow a step.
+- **`configs`**: for each config the import adds Studio's values to (`movement`, `battle`, `nuzlocke`, `ride`, `particles`, `reflections`, `lights`, `pokedex`, `options`, `dialogue`), the fields your game sets itself, such as how much stairs slow a step; for `battle_animations`, the rows of each of its tables ([Animate moves in battle](Animate-moves-in-battle)).
 - Each event added carries the metadata `import_extra`, so a tool comparing your game with Studio's data can leave it out.
 
 The import notes what it leaves out among its problems: a zone the project has not, a field a zone has not or a value of another type, an event scene that is none, a number already taken, another `version`.

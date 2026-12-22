@@ -6,7 +6,7 @@ This page covers the animations in battle: a move's, a status's, a stat's, a wea
 
 - A move plays its animation as its user's move goes through: after the accuracy, before the damage. A move that strikes several times plays it again before each blow; a two-turn move can play a `charge` animation on its first turn.
 - The **`battle_animations` config** (`WgBattleAnimationsConfig`) is the table: by move id, the file played on the user, then the one played on each target at once.
-- A move the table does not name plays nothing, and the battle does not wait for it. A file that is missing plays nothing either, and is reported once in the log.
+- A move the table does not name plays the **default** of its type and category, if you set one ([below](#defaults-the-moves-the-table-does-not-name)); with none, it plays nothing, and the battle does not wait for it. A file that is missing plays nothing either, and is reported once in the log.
 - The animations play on the battle screen's clock: the fast key speeds them up. Every bar goes during an animation; the bars of its user and targets come back after it.
 - There is no option to turn them off.
 
@@ -46,6 +46,29 @@ This page covers the animations in battle: a move's, a status's, a stat's, a wea
 | `target` | then on each target, all at once |
 | `charge` | on the user, on a two-turn move's first turn (Fly, Skull Bash…) |
 | `sound` | an effect of the `audio` config, as the animation starts |
+
+## Defaults: the moves the table does not name
+
+A new move needs no row: give each type and category an animation once, in the table's `defaults`.
+
+```json
+{
+	"moves": {
+		"splash": {}
+	},
+	"defaults": {
+		"fire_special": {"target": "flame.png", "sound": "burn"},
+		"fire_physical": {"target": "fire_punch.png"},
+		"physical": {"target": "hit.png"},
+		"special": {"target": "beam.png"},
+		"status": {"user": "glow.png"}
+	}
+}
+```
+
+- The name is `<type>_<category>`, the move's own in its data; with none, `<category>` alone: `physical`, `special` or `status`. A row has the keys of a move's row.
+- The first row found plays whole: nothing in it is filled from another. The same goes for a move's own row, so one that names only a `user` part gets no default target, and an empty row (`{}`) keeps a move silent.
+- A status move never plays a hit: only a default ending with `status` reaches it.
 
 ## Statuses, stats, weathers, terrains, effects
 
@@ -103,7 +126,7 @@ For an animation apart, make a scene whose root is a `WgBattleAnimationScene` wi
 
 ## From Studio
 
-Studio's import writes the table and a full form for each animation a move plays, from the reference's RPG Maker animations, beside its sheet: `res://graphics/animations/001_ecras_face.tres`, its user's parts as `<number>_<name>_user.tres`. A damaging move its tables leave out plays animation 1, the generic hit; a status move, nothing. It writes the other tables too: the reference's status and stat sheets as forms anchored at `FOOT`, its weathers' animations as scenes (rain's drops, the sun's rays and hexagons, the sandstorm's grains, hail's stones, the screen's tone), its terrains' pictures as their veils, and the RPG Maker animations it plays for a flinch, the strong winds, Berserk Gene, Sand Spit and snow as `effects`. Imported again, it adds the rows the tables lack and keeps the rows you changed ([Studio: import a project](Studio-Import-a-project)).
+Studio's import writes the table and a full form for each animation a move plays, from the reference's RPG Maker animations, beside its sheet: `res://graphics/animations/001_ecras_face.tres`, its user's parts as `<number>_<name>_user.tres`. A damaging move its tables leave out plays animation 1, the generic hit, written as the `physical` and `special` `defaults`; a status move, nothing. A move its tables name with nothing to play has an empty row. It writes the other tables too: the reference's status and stat sheets as forms anchored at `FOOT`, its weathers' animations as scenes (rain's drops, the sun's rays and hexagons, the sandstorm's grains, hail's stones, the screen's tone), its terrains' pictures as their veils, and the RPG Maker animations it plays for a flinch, the strong winds, Berserk Gene, Sand Spit and snow as `effects`. Imported again, it adds the rows the tables lack and keeps the rows you changed; to keep your own through a fresh import, name them in `res://studio/extras/extras.json`, under `configs`, `battle_animations` ([Studio: import a project](Studio-Import-a-project)).
 
 ## Tips
 
