@@ -2177,7 +2177,7 @@ logged and changes nothing.
 - **Given** 10, **when** taken 3, multiplied by 4, divided by 5 and so on,
   **then** each operation gives Studio's result: 7, 28, 5; -7 divided by 2
   is -4.
-- **Given** operation "toggle" or map 42 unnumbered, **then** an error is
+- **Given** operation "spin" or map 42 unnumbered, **then** an error is
   logged and nothing is set; a variable with no name is never set.
 
 Tests: `tests/studio/event_words_test.gd::test_a_local_variable_counts_from_0_for_this_event_or_another_by_its_number`,
@@ -2549,11 +2549,16 @@ Tests: `tests/studio/move_reminder_words_test.gd::test_it_can_be_called_for_a_po
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
 (the run's too), X `ui_focus_next`, Y `ui_focus_prev`, the directions,
-L, R, L2, R2; a name in either case. A button with none (START, SELECT)
-is never held, said once in the log.
+L, R, L2, R2, and L3, R3, START, SELECT, HOME on `button_l3`,
+`button_r3`, `button_start`, `button_select`, `button_home` (the
+reference's keys: 4, Y, F2; 5, U, F3; J, Insert; H, Pause; the semicolon,
+Home; no pad button); a name in either case. A name that is no button is
+never held, said once in the log.
 
 - **Given** `ui_up` just pressed, **when** a script asks, **then** UP is
-  triggered and held; a frame on, held only; START never, logged once.
+  triggered and held; a frame on, held only; `button_start` held, START
+  held and SELECT not; each of SELECT, L3, R3, HOME held on its action; Z
+  never, logged once.
 
 Tests: `tests/studio/forced_bike_words_test.gd::test_studio_s_buttons_read_on_their_actions_as_studio_s_keys_give_them`
 
@@ -3267,6 +3272,46 @@ still on. `add_particle` takes `params` too; neither reads them.
   again by `seen`. On a number, not a character, nothing.
 
 Tests: `tests/studio/path_and_particle_words_test.gd::test_a_named_particle_shows_once_at_a_time`
+
+### STU-346 A local variable's true and false, as Ruby's
+
+`get_local_variable`'s `&"toggle"`, `&"and"`, `&"or"` and `&"xor"` work
+as Ruby's on the reference's variables: only false and nil are false, 0
+(the unset variable's) is true; `and` gives the operand if the variable
+is true, else the variable; `or` the variable if true, else the operand;
+`xor` two numbers' bits, or true or false against the operand's truth.
+Another `xor` is logged and changes nothing. True and false are kept by
+the story as the texts `studio:true` and `studio:false`, read back as
+true and false (a story value is a number or a text).
+
+- **Given** an unset variable, **when** toggled twice, then and 0, and
+  false, and true, or 7, xor true, xor nil, xor 0, or 4, **then** false,
+  true, 0, false, false, 7, 7, 7, 7, 7.
+- **Given** true set, **then** kept as `studio:true`, read as true; true
+  xor 1, false; xor 0, true; 6 xor 3, 5; a text xor 1, logged, kept.
+
+Tests: `tests/studio/event_words_test.gd::test_a_local_variable_s_true_and_false_as_ruby_s`
+
+### STU-347 Studio's words by their French and short names
+
+`demarrer_pc`, `set_ss`, `get_ss`, `attendre_event`,
+`attendre_fin_deplacement_cet_event`, `emotion_on_multiple_pnj`,
+`appel_menu_equipe`, `ajouter_pokemon`, `ajouter_stocker_pokemon`,
+`stocker_pokemon`, `ajouter_pokemon_param`, `renommer_pokemon`,
+`ajouter_renommer_pokemon`, `ajouter_oeuf` and `demarrer_combat` are the
+words the reference names so (`start_pc`, `set_self_switch`…,
+`add_pokemon` for both `ajouter_pokemon` and `ajouter_stocker_pokemon`).
+
+- **Given** a script, **when** it calls each, **then** each does as the English
+  word: the local switch set and read, the waits held, the emotions shown,
+  the PC and the party screen opened until closed, the Pokémon added,
+  stored, named, the egg given, the wild battle of two played.
+
+Tests: `tests/studio/french_names_test.gd::test_local_switches_and_waits_by_their_short_and_french_names`,
+`tests/studio/french_names_test.gd::test_emotions_over_several_characters_by_the_french_name`,
+`tests/studio/french_names_test.gd::test_the_pc_and_the_party_menu_by_their_french_names`,
+`tests/studio/pokemon_words_test.gd::test_the_french_names_add_store_and_name_pokemon_as_the_english_ones`,
+`tests/studio/battle_words_test.gd::test_the_wild_battle_word_by_its_french_name`
 
 ## Studio's PC
 

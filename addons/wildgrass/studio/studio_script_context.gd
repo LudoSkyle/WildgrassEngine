@@ -287,11 +287,19 @@ func set_self_switch(on: bool, letter: String, event_id := 0, map_id := 0) -> vo
 		set_local(letter, on, event_id, map)
 
 
+func set_ss(on: bool, letter: String, event_id := 0, map_id := 0) -> void:
+	set_self_switch(on, letter, event_id, map_id)
+
+
 ## True if local switch `letter` of event `event_id` of the map numbered
 ## `map_id` is on (0: as `set_self_switch`).
 func get_self_switch(letter: String, event_id := 0, map_id := 0) -> bool:
 	var map := _map_named(map_id)
 	return (map_id == 0 or not map.is_empty()) and local(letter, event_id, map)
+
+
+func get_ss(letter: String, event_id := 0, map_id := 0) -> bool:
+	return get_self_switch(letter, event_id, map_id)
 
 
 ## Studio's `pick_item`: an item found on the ground, its event gone for
@@ -549,6 +557,14 @@ func wait_character_move_completion(event_id := -1) -> void:
 	wait_event(event_id)
 
 
+func attendre_event(event_id := -1) -> void:
+	wait_event(event_id)
+
+
+func attendre_fin_deplacement_cet_event(event_id := -1) -> void:
+	wait_event(event_id)
+
+
 ## This event finds its way (a character's `find_path`).
 func find_path(options: Dictionary) -> void:
 	var walking := _self_character()
@@ -609,6 +625,12 @@ func emotion_on_multiple_npc(
 ) -> void:
 	for char_id: Variant in chars_id:
 		emotion(type, int(char_id), wait, params)
+
+
+func emotion_on_multiple_pnj(
+	type: Variant, chars_id: Array = [0], wait: Variant = 34, params: Variant = {}
+) -> void:
+	emotion_on_multiple_npc(type, chars_id, wait, params)
 
 
 ## This event, or in a route's step the character moving, as Studio's.
