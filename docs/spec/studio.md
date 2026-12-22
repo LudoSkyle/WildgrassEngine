@@ -2983,6 +2983,85 @@ attack, special defense); `total_ev` adds them up.
 
 Tests: `tests/studio/pokemon_view_words_test.gd::test_its_effort_and_individual_values_by_studio_s_names`
 
+### STU-330 The bag's other names: stored, dropped, empty, a pocket's order sorted, its shortcuts and last battle item
+
+`bag.store_item` and `drop_item` are `add_item` and `remove_item`;
+`empty()` holds for a bag with nothing, or locked. `get_order(socket)`
+gives the items of Studio's pocket `socket` (its number, 8 or
+`:favorites` the favourites), none for another; `reset_order` (`sort_ids`)
+sorts it by the items' positions, `sort_alpha` by their names, and both
+give it; Z to A (`reverse`) is not the engine's: logged, A to Z.
+`shortcuts()` (`get_shortcuts`) gives the items on the four keys, up,
+left, down, right, `:__undef__` where none is;
+`last_battle_item_db_symbol` reads and sets the last item used in a
+battle, `last_battle_item()` reads it. Without a bag, the words answer
+nothing.
+
+- **Given** an empty bag, **when** 3 potions and Studio's item 9 are
+  stored, then 2 and 1 dropped, **then** it was empty, then 1 potion is
+  left; locked, it reads empty.
+- **Given** Antidote, Potion and Zinc received in that order, positions
+  9, 1 and 3, **when** pocket 6 is sorted, **then** Potion, Zinc, Antidote
+  by position, Antidote, Potion, Zinc by name; pocket 99, none.
+- **Given** Zinc on the left key and Potion a favourite, **when** asked,
+  **then** the favourites are Zinc then Potion, the shortcuts
+  `[:__undef__, :zinc, :__undef__, :__undef__]`; the last battle item set
+  to Potion is the bag's.
+
+Tests: `tests/studio/interpreter_words_test.gd::test_the_bag_s_other_names_and_whether_it_is_empty`,
+`tests/studio/interpreter_words_test.gd::test_a_pocket_s_order_by_studio_s_number_sorted_by_position_or_name`,
+`tests/studio/interpreter_words_test.gd::test_the_favourites_the_shortcuts_and_the_last_battle_item`,
+`tests/studio/interpreter_words_test.gd::test_the_bag_s_words_answer_nothing_without_a_bag`
+
+### STU-331 Pokémon withdrawn from the party by species or by place
+
+`withdraw_pokemon(id, counter := 1)` (`retirer_pokemon`) takes the first
+`counter` Pokémon of species `id` (a symbol or Studio's number) out of
+the party, eggs included; `withdraw_pokemon_at(index)`
+(`retirer_pokemon_index`) takes the one at `index` out, -1 the last, and
+gives Studio's view of it, null if none.
+
+- **Given** Pikachu, Eevee, Pikachu, Pikachu, Eevee, **when** Pikachu is
+  withdrawn once, then 25 twice with another Pikachu added, five times,
+  Eevee 0 times and Mew once,
+  **then** Eevee, Pikachu, Pikachu, Eevee, then one Pikachu left, then
+  Eevee, Eevee, unchanged.
+- **Given** three Pokémon, **when** -1 then 1 are withdrawn, **then** the
+  level 11 one then the level 9 one are given; 3 and -4 give null.
+
+Tests: `tests/studio/interpreter_words_test.gd::test_the_first_pokemon_of_a_species_withdrawn_by_symbol_or_number`,
+`tests/studio/interpreter_words_test.gd::test_a_pokemon_withdrawn_at_its_place_the_last_from_the_end`
+
+### STU-332 The player's back a script gives comes first in the next battles
+
+`set_player_back(picture_name)` keeps `graphics/battlers/<picture_name>.png`
+in the story as the player's picture from behind, before actor 1's
+battler and the appearance set (SSC-102's order); null or empty, the
+others again.
+
+- **Given** actor 1's battler `hero_01`, **when** a script gives `player`,
+  **then** the battle shows `player`; emptied, `hero_01`.
+
+Tests: `tests/studio/interpreter_words_test.gd::test_the_player_s_back_given_kept_in_the_story_emptied_by_nothing`,
+`tests/studio/battle_player_test.gd::test_the_back_a_script_gave_comes_before_actor_1_s_battler_emptied_passed_over`
+
+### STU-333 The shops' words by their French names and the game state's
+
+`shop.ouvrir_magasin`, `ajouter_un_magasin_limite`,
+`ajouter_objets_magasin`, `enlever_objets_magasin`,
+`ouvrir_magasin_pokemon`, `ajouter_nouveau_magasin_pokemon`,
+`ajouter_pokemon_au_magasin` and `enlever_pokemon_du_magasin` are the
+interpreter's words by their French names; `create_new_limited_shop`,
+`refill_limited_shop`, `remove_from_limited_shop` and
+`remove_from_pokemon_shop`, the game state's shop's names.
+
+- **Given** no shop, **when** each is made, stocked and taken from by
+  those names, **then** they hold what the English names would; opened by
+  the French names, the shop screens show their goods and the script
+  waits.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_the_shops_words_by_their_french_names_and_the_game_state_s`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

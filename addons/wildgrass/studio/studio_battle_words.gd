@@ -9,6 +9,7 @@
 extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
 
 const _GameTemp := preload("res://addons/wildgrass/studio/studio_game_temp.gd")
+const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 ## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
@@ -342,6 +343,13 @@ func add_trainer(info: BattleInfo, bank: int, trainer_id: int) -> void:
 		party.append(_StudioPokemon.new(pokemon, _events().texts, _events().party))
 	info.add_party(bank, party)
 	info.foes[-1]["trainer"] = trainer
+
+
+## The player's picture from behind in the next battles (`set_player_back`):
+## `graphics/battlers/<picture_name>.png`, kept in the story; empty, the
+## others again (`studio_battle_player.gd`).
+func set_player_back(picture_name: Variant) -> void:
+	set_value(_StudioBattlePlayer.BACK, str(picture_name) if picture_name != null else "")
 
 
 ## Variable `number` (`gv[number]`, `$game_variables[number]`): 0 if never set.

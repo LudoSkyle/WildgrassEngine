@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Studio's shops' API: each public method is a word Studio's scripts call.
 ## Studio's shops as its scripts open and stock them (feature 34): the
 ## interpreter's commands (`open_shop`, `pokemon_shop_open`, the limited
 ## shops') and `PFM.game_state.shop`'s, on `Wildgrass.shops`. A script
@@ -149,6 +151,81 @@ func refill_pokemon_shop(
 	shop: StringName, ids: Array, prices := [], params := [], quantities := [], options := {}
 ) -> void:
 	add_pokemon_to_shop(shop, ids, prices, params, quantities, options)
+
+
+## `PFM.game_state.shop.create_new_limited_shop`: `add_limited_shop`.
+func create_new_limited_shop(
+	shop: StringName, items := [], quantities := [], options := {}
+) -> void:
+	add_limited_shop(shop, items, quantities, options)
+
+
+## `PFM.game_state.shop.refill_limited_shop`: `add_items_to_limited_shop`.
+func refill_limited_shop(shop: StringName, items := [], quantities := []) -> void:
+	add_items_to_limited_shop(shop, items, quantities)
+
+
+## `PFM.game_state.shop.remove_from_limited_shop`:
+## `remove_items_from_limited_shop`.
+func remove_from_limited_shop(shop: StringName, items: Array, quantities := []) -> void:
+	remove_items_from_limited_shop(shop, items, quantities)
+
+
+## `PFM.game_state.shop.remove_from_pokemon_shop`: `remove_pokemon_from_shop`.
+func remove_from_pokemon_shop(
+	shop: StringName, ids: Array, param_form := [], quantities := []
+) -> void:
+	remove_pokemon_from_shop(shop, ids, param_form, quantities)
+
+
+## The interpreter's French names: `open_shop`.
+func ouvrir_magasin(goods: Variant, prices := {}, options := {}) -> void:
+	await open_shop(goods, prices, options)
+
+
+## `add_limited_shop`.
+func ajouter_un_magasin_limite(
+	shop: StringName, items := [], quantities := [], options := {}
+) -> void:
+	add_limited_shop(shop, items, quantities, options)
+
+
+## `add_items_to_limited_shop`.
+func ajouter_objets_magasin(shop: StringName, items := [], quantities := []) -> void:
+	add_items_to_limited_shop(shop, items, quantities)
+
+
+## `remove_items_from_limited_shop`.
+func enlever_objets_magasin(shop: StringName, items: Array, quantities := []) -> void:
+	remove_items_from_limited_shop(shop, items, quantities)
+
+
+## `pokemon_shop_open`.
+func ouvrir_magasin_pokemon(
+	goods: Variant, prices: Variant = [], params: Variant = [], options := {}
+) -> void:
+	await pokemon_shop_open(goods, prices, params, options)
+
+
+## `add_new_pokemon_shop`.
+func ajouter_nouveau_magasin_pokemon(
+	shop: StringName, ids: Array, prices: Array, params: Array, quantities := [], options := {}
+) -> void:
+	add_new_pokemon_shop(shop, ids, prices, params, quantities, options)
+
+
+## `add_pokemon_to_shop`.
+func ajouter_pokemon_au_magasin(
+	shop: StringName, ids: Array, prices: Array, params: Array, quantities := [], options := {}
+) -> void:
+	add_pokemon_to_shop(shop, ids, prices, params, quantities, options)
+
+
+## `remove_pokemon_from_shop`.
+func enlever_pokemon_du_magasin(
+	shop: StringName, ids: Array, param_form := [], quantities := []
+) -> void:
+	remove_pokemon_from_shop(shop, ids, param_form, quantities)
 
 
 ## `PFM.game_state.shop.shop_list[shop]`: the limited shop's items and
