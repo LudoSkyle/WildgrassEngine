@@ -1099,3 +1099,14 @@ empties.
 Tests: `tests/party/protagonists_test.gd::test_a_game_s_own_part_is_switched_with_the_others`,
 `tests/party/protagonists_test.gd::test_a_part_not_added_is_logged_and_skipped`
 
+### PTY-090 Growing or gaining experience may force the evolution
+
+`Wildgrass.party.grow(pokemon, levels, forced)` and
+`give_experience(pokemon, amount, forced)` pass `forced` (false by
+default) to `evolve()`: an evolution on the way may not be cancelled.
+
+- **Given** Pichu evolving at 11, **when** it grows a level and its
+  evolution is cancelled, **then** a Pichu; forced, cancelling does
+  nothing and it evolves; the same gaining experience.
+
+Tests: `tests/studio/grow_words_test.gd::test_an_evolution_cancelled_unless_forced`
