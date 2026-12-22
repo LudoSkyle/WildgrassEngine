@@ -14,6 +14,10 @@ func show_sheet(sheet: Texture2D) -> void:
 	_draw_cell(0)
 
 
+func sheet() -> Texture2D:
+	return _sheet
+
+
 ## The drawing shown after `seconds` shown: 0 to 3.
 static func cell_at(seconds: float) -> int:
 	return int(floorf(seconds / STEP)) % 4

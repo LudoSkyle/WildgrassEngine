@@ -76,8 +76,9 @@ theme_type_variation = &"StudioChoices_message"
 layout_mode = 2
 theme_override_constants/margin_left = 12
 
-[node name="List" type="VBoxContainer" parent="Choices/Indent"]
+[node name="List" type="BoxContainer" parent="Choices/Indent"]
 layout_mode = 2
+vertical = true
 theme_override_constants/separation = 0
 
 [node name="Choice" type="Button" parent="Choices/Indent/List"]
@@ -90,6 +91,11 @@ visible = false
 layout_mode = 0
 offset_right = 16.0
 offset_bottom = 16.0
+
+[node name="Selector" type="NinePatchRect" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
 
 [node name="Number" type="Control" parent="."]
 visible = false

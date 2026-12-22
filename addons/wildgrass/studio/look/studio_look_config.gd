@@ -17,6 +17,10 @@ extends WgConfig
 var builders: Dictionary = {"generic": [16, 16, 8, 8, 16, 8], "message_box": [14, 7, 8, 8, 16, 8]}
 ## The frames the player may pick: `[{skin, name}]`, the first the default.
 @export var frames: Array = [{"skin": "message", "name": "X/Y"}]
+## A frame's skin -> its message kit (`studio_message_kit.gd`): what its box,
+## name plate, choices, selector, arrow and item window are drawn with. A
+## frame without one is drawn as Studio's.
+@export var message_kits: Dictionary = {}
 ## The message box's lines and its spacing from the screen's edges.
 @export var message_lines := 2
 @export var border := 2
@@ -55,3 +59,12 @@ var builders: Dictionary = {"generic": [16, 16, 8, 8, 16, 8], "message_box": [14
 ## What was built from this look, kept for the game (`studio_look.gd`):
 ## fonts and pictures by file, themes by the fields they are made of.
 var built: Dictionary = {}
+
+
+func _validate() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for skin_name: Variant in message_kits.keys():
+		if not message_kits[skin_name] is Dictionary:
+			problems.append("message_kits: %s is no object; left out" % skin_name)
+			message_kits.erase(skin_name)
+	return problems

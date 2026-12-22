@@ -25,10 +25,7 @@ var _frame: _Frame
 ## look's first.
 func skin_name() -> String:
 	_build()
-	if dialogue != null and not dialogue.style.is_empty():
-		return dialogue.style
-	var first: Variant = look.frames[0] if not look.frames.is_empty() else {}
-	return str((first as Dictionary).get("skin", "message")) if first is Dictionary else "message"
+	return _Look.window_skin(look, dialogue.style if dialogue != null else "")
 
 
 func _make_window(

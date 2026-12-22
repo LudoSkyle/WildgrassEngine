@@ -118,6 +118,21 @@ static func skin(look: WgStudioLookConfig, skin_name: String) -> Texture2D:
 	return picture(look, look.skins_folder, skin_name)
 
 
+## The skin of a window in the message frame picked, `style`, or the look's
+## first while none is: a frame with a message kit gives the skin its kit
+## names for the windows the kit does not draw.
+static func window_skin(look: WgStudioLookConfig, style: String) -> String:
+	var picked := style if not style.is_empty() else first_skin(look)
+	var kit: Variant = look.message_kits.get(picked)
+	return str((kit as Dictionary).get("windows", "message")) if kit is Dictionary else picked
+
+
+## The skin of the look's first frame, its default; `message` without any.
+static func first_skin(look: WgStudioLookConfig) -> String:
+	var first: Variant = look.frames[0] if not look.frames.is_empty() else {}
+	return str((first as Dictionary).get("skin", "message")) if first is Dictionary else "message"
+
+
 ## The `look` config of a config registry, declared there if it was not;
 ## the look's defaults without a registry.
 static func config_of(registry: WgConfigService) -> WgStudioLookConfig:
