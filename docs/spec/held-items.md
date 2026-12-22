@@ -1644,3 +1644,35 @@ stays as HLD-111 says.
 
 Tests: `tests/party/form_items_test.gd::test_an_item_given_or_taken_that_changes_the_form_says_so_after`,
 `tests/party/form_items_test.gd::test_items_moved_between_two_that_change_forms_say_the_picked_one_s_first`
+
+### HLD-113 Frozen in a battle, a Sky Shaymin is Land again and says so
+
+As the reference's, once frozen and its effects told: the battler shows
+Land, its types and stats Land's, "{pokemon} changed Forme!" (22:157)
+said after the freeze's words; its Pokémon is Land too, the player's or
+the foe's. A Land Shaymin, another species or another status: nothing.
+
+- **Given** a Sky Shaymin, **when** it is frozen, **then** "is frozen
+  solid", then the form shown and "Shaymin changed Forme!"; it is Land,
+  grass only, and stays frozen.
+- **Given** a Land Shaymin or a Hoopa Unbound frozen, or a Sky Shaymin
+  burnt, **then** its form stays.
+
+Tests: `tests/battle/temporary_forms_battle_test.gd::test_a_sky_shaymin_frozen_in_battle_is_land_again_and_says_so`,
+`tests/battle/temporary_forms_battle_test.gd::test_frozen_a_land_shaymin_or_another_species_changes_nothing`,
+`tests/battle/temporary_forms_battle_test.gd::test_a_frozen_foe_shaymin_is_land_again_too`
+
+### HLD-114 As a battle ends, the player's own fainted or frozen Sky Shaymin is Land again
+
+After their HP and statuses are written back, whatever the result; a
+night battle's is Land at the next minute (PKM-142). The foe's and an
+ally's are not touched.
+
+- **Given** the player's fainted Sky Shaymin, another standing, and a
+  fainted foe Sky Shaymin, **when** the battle is won, **then** the
+  fainted one is Land; the others stay Sky.
+
+Tests: `tests/battle/temporary_forms_battle_test.gd::test_as_a_battle_ends_the_player_s_fainted_sky_shaymin_is_land_again`
+
+Why: the reference brings it back frozen, or out of morning and day, as a
+battle ends; fainted, never. Chosen by Ludovic, 2026-12-22.

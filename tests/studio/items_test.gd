@@ -318,19 +318,22 @@ func test_studio_s_items_the_reference_works_by_id_are_the_engine_s_kinds() -> v
 	assert_dict(StudioItems.effect(&"", &"ability_patch", {})).is_equal(
 		{"kind": &"ability", "fields": {"swap": "hidden"}}
 	)
+	var gracidea := {
+		"species": ["shaymin"],
+		"form": 1,
+		"moments": ["dawn", "day"],
+		"not_frozen": true,
+		"not_fainted": true,
+	}
 	assert_dict(StudioItems.effect(&"", &"gracidea", {})).is_equal(
-		{
-			"kind": &"form",
-			"fields":
-			{"species": ["shaymin"], "form": 1, "moments": ["dawn", "day"], "not_frozen": true}
-		}
+		{"kind": &"form", "fields": gracidea}
 	)
 	var glass: Dictionary = StudioItems.effect(&"", &"reveal_glass", {})["fields"]
 	assert_array([glass["species"], glass["back"]]).is_equal(
 		[["tornadus", "thundurus", "landorus", "enamorus"], true]
 	)
 	assert_dict(StudioItems.effect(&"", &"prison_bottle", {})).is_equal(
-		{"kind": &"form", "fields": {"species": ["hoopa"], "form": 1}}
+		{"kind": &"form", "fields": {"species": ["hoopa"], "form": 1, "back": true, "days": 3}}
 	)
 	# Each read its own, which the importer may change.
 	var read := StudioItems.effect(&"", &"ability_capsule", {})

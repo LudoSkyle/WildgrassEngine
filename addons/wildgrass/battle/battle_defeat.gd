@@ -50,18 +50,21 @@ static func return_point(battles: WgBattlesService) -> Dictionary:
 
 
 ## A defeat sends the player to `point`, facing up, under the battle
-## screen still black; the wild encounters' countdowns are drawn again; the
-## `defeat_common_event` starts (it heals the party, as the reference's).
+## screen still black (`transition` none), or through `transition` over
+## the map config's fade (poison on the map); the wild encounters'
+## countdowns are drawn again; the `defeat_common_event` starts (it heals
+## the party, as the reference's).
 ## The event list that started the battle stops, the main one or a
 ## parallel one (its run's `meet()`): the reference's goes on, its
 ## event forgotten, where the player was sent.
-static func send_back(battles: WgBattlesService, point: Dictionary) -> void:
+static func send_back(battles: WgBattlesService, point: Dictionary, transition := &"none") -> void:
 	var events := battles.events
 	if events != null:
 		events.sent_back += 1
 		if events.main != null and events.main.is_running():
 			events.main.finish()
-	await battles.maps.transfer(point["map"], point["cell"], Vector2i.UP, &"none", 0.0)
+	var seconds := 0.0 if transition == &"none" else -1.0
+	await battles.maps.transfer(point["map"], point["cell"], Vector2i.UP, transition, seconds)
 	if battles.encounters != null:
 		battles.encounters.redraw()
 	var common := battles.config().defeat_common_event

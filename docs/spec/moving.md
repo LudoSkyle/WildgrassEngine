@@ -244,7 +244,7 @@ bottom centre `shadow_drop` pixels under the walker's ground line) is put
 under each walker as it enters, and under the walkers kept from map to map
 as each map is built, while `shadow_flag` is on then: the reference's
 character shadows, read as its sprites are made. It shows while the
-walker's sprite does, unless the walker casts none (`casts_shadow`), a
+walker's sprite does (a walker with no sprite, none), unless the walker casts none (`casts_shadow`), a
 script hides it (`shadow_shown`), it swims or sinks in a swamp; as faint as
 its sprite; a quarter smaller each cell of a jump's height, none from four.
 A walker wearing it shows no `Shadow` of its own. No `shadow`: none, as
@@ -257,6 +257,8 @@ before.
 - **Given** its sprite hidden, swimming, sinking, hidden by a script or
   casting none, **then** none shows; at half its sprite's opacity, half
   too.
+- **Given** a walker with no sprite (an event with no picture), **then**
+  none shows.
 - **Given** jumps 8, 40 and 70 px high, **then** at their top it is whole,
   half, and none.
 - **Given** the flag `switch_2` off as a walker enters, **then** none; on
@@ -273,7 +275,12 @@ Tests: `tests/walking/worn_shadow_test.gd::test_with_no_shadow_in_the_config_a_w
 `tests/walking/worn_shadow_test.gd::test_in_the_air_it_is_a_quarter_smaller_each_cell_high_and_none_from_four`,
 `tests/walking/worn_shadow_test.gd::test_its_flag_is_read_as_a_map_is_built_the_walkers_kept_dressed_again`,
 `tests/walking/worn_shadow_test.gd::test_a_shadow_that_is_no_picture_is_logged_once_and_none_worn`,
-`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`
+`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`,
+`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`
+
+Why: it showed under a walker with no sprite, a shadow alone on the
+ground; the reference shows none under an event with no picture.
+Changed 2026-12-21.
 
 ## Ledges and ice
 
@@ -1430,8 +1437,12 @@ reflects, what turns it off and its life with its walker and map are the
   on level 1, 16 px lower.
 - **Given** a walker hidden, or that does not reflect, **then** it shows
   none; back in `over_water`, it gets the over-water reflection.
+- **Given** its sprite at rest 8 pixels lower (a Studio event's
+  `[offset_y]`), **then** its reflection is turned about that picture's
+  own bottom: 72 to 96.
 
 Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
+`tests/life/reflections_test.gd::test_under_the_tiles_a_picture_drawn_moved_is_turned_about_its_own_bottom`,
 `tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
 
 ### MVE-118 A map entered while the `off_condition` holds shows no reflection

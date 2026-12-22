@@ -986,3 +986,16 @@ func test_the_tags_name_the_battle_s_place_as_the_reference_s_locations() -> voi
 	)
 	# A tag naming none leaves it to the tile below.
 	assert_str(Maps._tag_data(tags, 431).get_custom_data("battle_place")).is_empty()
+
+
+func test_the_maps_words_written_after_some_maps_keep_the_others() -> void:
+	var path := _world.sandbox.root + "maps/dialogs.csv"
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var old := FileAccess.open(path, FileAccess.WRITE)
+	old.store_csv_line(PackedStringArray(["keys", "en", "fr"]))
+	old.store_csv_line(PackedStringArray(["dialogs.9.1", "Elsewhere", "Ailleurs"]))
+	old.close()
+	assert_str(_importer.write_translations(true)).is_equal(path)
+	assert_str(FileAccess.get_file_as_string(path)).contains("dialogs.9.1")
+	_importer.write_translations()
+	assert_str(FileAccess.get_file_as_string(path)).not_contains("dialogs.9.1")

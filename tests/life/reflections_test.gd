@@ -236,6 +236,15 @@ func test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_
 	assert_that(_glass().global_position).is_equal(Vector2(56, 92))
 
 
+func test_under_the_tiles_a_picture_drawn_moved_is_turned_about_its_own_bottom() -> void:
+	_under_tiles()
+	_ground.set_cell(Vector2i(3, 4), 0, T.GROUND)
+	# Its sprite at rest 8 pixels lower (an event's `[offset_y]`): its
+	# picture spans y 48 to 72, its reflection 72 to 96.
+	_sprite.position.y += 8
+	assert_that(_glass().global_position).is_equal(Vector2(56, 84))
+
+
 func test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none() -> void:
 	_under_tiles()
 	_walker.reflects = false

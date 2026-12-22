@@ -115,3 +115,24 @@ static func cloak(battle: WgBattle) -> void:
 	for battler: WgBattler in battle.sides[0]:
 		if battler.trainer_index == 0 and battler.pokemon.species == &"burmy":
 			battler.pokemon.set_form(cloak_form)
+
+
+## `battler`, just frozen, of a species whose other forms go frozen
+## (`WgTemporaryForms.BY_DAY`: Shaymin), in another form: its Pokémon takes
+## its first form back, and the battler, not transformed, shows it,
+## "{pokemon} changed Forme!" said (22:157), as the reference's.
+static func frozen(battle: WgBattle, battler: WgBattler) -> void:
+	if not WgTemporaryForms.BY_DAY.has(battler.pokemon.species) or battler.form == 0:
+		return
+	WgTemporaryForms.back(battler.pokemon)
+	if not battler.is_transformed():
+		change(battle, battler, 0, "wg.battle.changed_form")
+
+
+## As a battle ends, after its HP and statuses are written back, each of
+## the player's own Pokémon is settled (`WgTemporaryForms.settle()`): a
+## Shaymin fainted or frozen in Sky Forme is Land again.
+static func settle(battle: WgBattle) -> void:
+	for battler: WgBattler in battle.sides[0]:
+		if battler.trainer_index == 0:
+			WgTemporaryForms.settle(battler.pokemon)

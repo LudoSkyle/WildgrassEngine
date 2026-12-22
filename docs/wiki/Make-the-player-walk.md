@@ -69,7 +69,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
 | `fixed_direction` | off | keeps its facing when it steps or turns |
 | `walk_animation` | on | moves its legs as it walks; off: it glides |
 | `on_top` | off | drawn over the map and the walkers (`z_index` 100) |
-| `below` | off | drawn under the walkers of its level, over its ground: something lying on the floor |
+| `below` | off | drawn under the walkers of its level, over its ground: something lying on the floor; a Studio event with `[z=0]` (or less) in its name |
 
 ## The animations
 
@@ -115,7 +115,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
 | `patience` | `2` | seconds a scripted walk waits for a cell before giving up ([Make an NPC move](Make-an-NPC-move)) |
 | `path_cells` | `400` | cells a path search visits at most |
-| `shadow` | none | a picture every walker wears under its feet, at rest and in the air: its first cell of `shadow_grid`, its bottom centre `shadow_drop` pixels under the walker's ground line. Shown with the walker's sprite, as faint, a quarter smaller each cell of a jump's height, none from four; none while it swims, sinks in a swamp, casts none (`casts_shadow`) or a script hides it (`shadow_shown`). None: walkers show only their own `Shadow`, while jumping |
+| `shadow` | none | a picture every walker wears under its feet, at rest and in the air: its first cell of `shadow_grid`, its bottom centre `shadow_drop` pixels under the walker's ground line. Shown with the walker's sprite, as faint (none under a walker with no sprite, as an event with no picture), a quarter smaller each cell of a jump's height, none from four; none while it swims, sinks in a swamp, casts none (`casts_shadow`) or a script hides it (`shadow_shown`). None: walkers show only their own `Shadow`, while jumping |
 | `shadow_flag` | none | a flag read as a map is built (and as a walker enters): off, no walker wears the shadow. None: always worn |
 | `shadow_grid` | `{"x": 1, "y": 1}` | the cells across and down the `shadow` picture is cut into |
 | `shadow_drop` | `0` | pixels its bottom lies under the walker's ground line |

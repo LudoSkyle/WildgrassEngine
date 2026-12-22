@@ -1,4 +1,4 @@
-This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook, the Pokérus, and what walking does to the party (friendship, poison).
+This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook, the Pokérus, the forms worn for a while, and what walking does to the party (friendship, poison).
 
 > **Example:** the player's Pichu, very friendly, wins a battle and reaches level 12: its stats show, it learns Sweet Kiss, then it evolves into Pikachu. Later a Thunder Stone makes the Pikachu a Raichu.
 
@@ -199,12 +199,26 @@ A Pokémon's `pokerus` holds its strain (1 to 15) in the high 4 bits and the day
 
 To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Give the player a Pokémon](Give-the-player-a-Pokemon).
 
+## Forms worn for a while
+
+Shaymin's Sky Forme and Hoopa Unbound (given by Gracidea and the Prison Bottle, see [Make an item usable](Make-an-item-usable)) do not last. `Wildgrass.temporary_forms` (`WgTemporaryForms`) gives their first form back, their share of HP kept, silently:
+
+- **Shaymin** (`BY_DAY`): each minute of the clock, a Sky Shaymin of the party that is frozen, fainted, or out of dawn and day (the Gracidea's moments) while the day and night are on is Land again. Knocked out by poison on the map, at once. In a battle, frozen, it is Land again and "`{pokemon}` changed Forme!" (`wg.battle.changed_form`) is said; as the battle ends, each of the player's own fainted or frozen is Land again.
+- **Hoopa** (`COUNTED`): its `form_days`, 3 from the Prison Bottle, lose one each midnight of the game's day as the Pokérus's days do, 4 at most at once, none while the game's time stands still. None left, it is Confined again; one Unbound with none (an older save) is Confined at the next midnight. Kept in the save with the Pokémon; the last day counted is the save's `temporary_forms` part.
+- **Laid in a box** (`BACK_IN_BOXES`): Shaymin and Hoopa take their first form back. **Left in the day care** (`BACK_IN_DAYCARE`): Hoopa only.
+
+| Call | Does |
+|---|---|
+| `WgTemporaryForms.back(pokemon)` | its first form back, its share of HP kept, its days gone; false if it wears it |
+| `WgTemporaryForms.settle(pokemon, daytime := null)` | a Sky Shaymin frozen, fainted, or (with `daytime`) out of its moments: Land again |
+| `WgTemporaryForms.pass_days(pokemon_list, days)` | takes `days` off each counted form |
+
 ## Walking on the map
 
 `Wildgrass.field_steps` (`WgFieldSteps`) counts the player's steps on the map, those the day care counts: none while a script runs, a message shows, a screen is open or the player slides. By the `party` config:
 
 - **Friendship**: every `friendship_steps` steps (128), one time in two, each Pokémon of the party but the eggs gains `walking_friendship` (2 under 100, 2 under 200, 1 from 200), times its ball's and its held item's factors as at a level gained in battle (the `battle` config's `friendship_balls`, `friendship_items`: the Luxury Ball, the Soothe Bell), rounded down.
-- **Poison**: every `poison_steps` steps (4, as the main games' up to the fourth generation; `0` turns it off, as from the fifth), each poisoned Pokémon loses its status' `poison_damage` (`{"poison": 1, "toxic": 2}`), unless its ability is in `poison_spared` (`["immunity"]`). Brought down to 1 HP, it is cured there, "{pokemon} was cured of poisoning." (`wg.poison.cured`), as the fourth generation's. While the story flag `poison_faint_flag` holds, it is knocked out at 0 HP instead, "{pokemon} fainted!" (`wg.poison.fainted`), as the first three's; the Nuzlocke mode buries it. A whole party knocked out this way is not sent back to a Pokémon Center.
+- **Poison**: every `poison_steps` steps (4, as the main games' up to the fourth generation; `0` turns it off, as from the fifth), each poisoned Pokémon loses its status' `poison_damage` (`{"poison": 1, "toxic": 2}`), unless its ability is in `poison_spared` (`["immunity"]`). Brought down to 1 HP, it is cured there, "{pokemon} was cured of poisoning." (`wg.poison.cured`), as the fourth generation's. While the story flag `poison_faint_flag` holds, it is knocked out at 0 HP instead, "{pokemon} fainted!" (`wg.poison.fainted`), as the first three's; the Nuzlocke mode buries it. The last Pokémon able knocked out this way (an egg is not), the player blacks out as from a wild battle lost: "{player} has no more Pokémon that can fight!", the money dropped, "{player} blacked out!" (`lost_texts`), the `blacked_out` hook run given null, then the player sent through a fade to the `battle` config's return point, the `defeat_common_event` started, or the party healed where it stands without one ([Tune battles](Tune-battles)). No battle starts on that step.
 - At the step's end, before the eggs hatched and a wild battle, poison plays once: the `poison` sound, the map flashing `poison_flash` (purple; clear: none) and shaking a little, then each message in turn.
 
 ```gdscript
@@ -223,7 +237,7 @@ Wildgrass.story.set_flag(&"hard_mode")
 | `friendship_steps` | `128` |
 | `walking_friendship` | `[2, 2, 1]` |
 
-The steps counted are the save's `field_steps` part. The messages are `cured_text` and `fainted_text` of `Wildgrass.field_steps`.
+The steps counted are the save's `field_steps` part. The messages are `cured_text`, `fainted_text` and `lost_texts` of `Wildgrass.field_steps`.
 
 ## See also
 

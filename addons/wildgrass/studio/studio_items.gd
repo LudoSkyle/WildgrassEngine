@@ -178,7 +178,13 @@ const BY_ID: Dictionary[StringName, Dictionary] = {
 	{
 		"kind": &"form",
 		"fields":
-		{"species": ["shaymin"], "form": 1, "moments": ["dawn", "day"], "not_frozen": true}
+		{
+			"species": ["shaymin"],
+			"form": 1,
+			"moments": ["dawn", "day"],
+			"not_frozen": true,
+			"not_fainted": true,
+		}
 	},
 	&"reveal_glass":
 	{
@@ -186,7 +192,8 @@ const BY_ID: Dictionary[StringName, Dictionary] = {
 		"fields":
 		{"species": ["tornadus", "thundurus", "landorus", "enamorus"], "form": 1, "back": true}
 	},
-	&"prison_bottle": {"kind": &"form", "fields": {"species": ["hoopa"], "form": 1}},
+	&"prison_bottle":
+	{"kind": &"form", "fields": {"species": ["hoopa"], "form": 1, "back": true, "days": 3}},
 }
 ## Facing a pond, the sea or rapids: the reference's water to fish in.
 const FACING_WATER := (

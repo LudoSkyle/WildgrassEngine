@@ -370,6 +370,40 @@ func test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again() -> vo
 	assert_dict(_messages.counts).is_empty()
 
 
+func test_some_maps_imported_keep_the_other_maps_words_all_imported_write_anew() -> void:
+	var path := _sandbox.root + "maps/dialogs.csv"
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var old := FileAccess.open(path, FileAccess.WRITE)
+	old.store_csv_line(PackedStringArray(["keys", "en", "fr"]))
+	old.store_csv_line(PackedStringArray(["dialogs.9.1", "Elsewhere", "Ailleurs"]))
+	old.store_csv_line(PackedStringArray(["dialogs.3.0", "Stale", "Vieux"]))
+	old.close()
+	_messages.text_of("3, 0")
+	assert_bool(_messages.write_translations(path, true)).is_true()
+	var rows := _rows(path)
+	(
+		assert_array(rows.map(func(row: Array) -> String: return row[0]))
+		. is_equal(["dialogs.3.0", "dialogs.9.1"])
+	)
+	# The words written now win; the other map's stay, in every language.
+	assert_str(rows[0][1]).is_not_equal("Stale")
+	assert_array(rows[1]).is_equal(["dialogs.9.1", "Elsewhere", "Ailleurs"])
+	assert_bool(_messages.write_translations(path)).is_true()
+	(
+		assert_array(_rows(path).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["dialogs.3.0"])
+	)
+
+
+func _rows(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	file.get_csv_line()
+	var rows := []
+	while file.get_position() < file.get_length():
+		rows.append(Array(file.get_csv_line()))
+	return rows
+
+
 func test_the_translation_file_holds_every_key_and_takes_the_words_as_written() -> void:
 	_messages.text_of("3, 0")
 	_messages.text_of(":[name=X]:\\t[11, 0]")

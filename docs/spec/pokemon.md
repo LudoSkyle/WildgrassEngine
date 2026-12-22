@@ -1364,6 +1364,130 @@ Why: the reference counts its game clock's midnights one at a time, and
 catches up only on a game loaded in real time; the engine catches up
 whichever the clock, 4 days at most.
 
+## Forms worn for a while
+
+### PKM-142 A Sky Shaymin of the party is Land again out of dawn and day, while the day and night are on
+
+Each minute of the clock (`WgTemporaryForms.tell_minute()`), as the
+reference's each hour: out of the Gracidea's moments (dusk and night), its
+first form back, its share of HP kept, nothing said. The day and night off
+or not followed, it stays Sky. The boxes' are Land already (PKM-149).
+
+- **Given** a Sky Shaymin of the party at half HP, **when** the clock is
+  at noon or at dawn, **then** it stays Sky; at dusk, Land, at half its
+  HP; at night, Land.
+- **Given** the day and night off, **when** it is night, **then** it
+  stays Sky.
+
+Tests: `tests/party/temporary_forms_test.gd::test_a_sky_shaymin_of_the_party_is_land_again_out_of_dawn_and_day_its_hp_share_kept`,
+`tests/party/temporary_forms_test.gd::test_with_the_day_and_night_off_a_sky_shaymin_stays_so_by_night`
+
+Why: the main games bring it back at night; the reference, out of morning
+and day, dusk too, the moments the Gracidea is refused in. Chosen by
+Ludovic, 2026-12-22.
+
+### PKM-143 Frozen or fainted, a Sky Shaymin of the party is Land again at any hour
+
+At the next minute of the clock, the day and night on or not; knocked
+out by poison on the map, at once. In a battle, HLD-113 and HLD-114.
+
+- **Given** a frozen Sky Shaymin, a fainted one and a burnt one, the day
+  and night off, **when** a minute goes by, **then** the first two are
+  Land, the fainted one at 0 HP; the burnt one stays Sky.
+- **Given** a poisoned Sky Shaymin at 1 HP under the faint flag, **when**
+  poison knocks it out, **then** it is Land.
+
+Tests: `tests/party/temporary_forms_test.gd::test_frozen_or_fainted_a_sky_shaymin_of_the_party_is_land_again_at_any_hour`,
+`tests/party/temporary_forms_test.gd::test_knocked_out_by_poison_a_sky_shaymin_is_land_again_at_once`
+
+Why: the reference and the main games bring it back frozen; neither
+fainted. Chosen by Ludovic, 2026-12-22.
+
+### PKM-144 Hoopa Unbound is Confined again once its days are gone, a day off each midnight
+
+Its `form_days` (3 from the Prison Bottle, BAG-075) lose a day at each
+midnight of the game's day (`Wildgrass.daytime.days()`), as the Pokérus's
+(PKM-131): the game's own clock's or the player's calendar's, never the
+hours gone by. None left, it is Confined, its share of HP kept. Another
+species keeps its form, days or none.
+
+- **Given** a Hoopa Unbound of the party with 3 days left, **when** a
+  midnight goes by, **then** 2 are left; two more, Confined, none left.
+
+Tests: `tests/party/temporary_forms_test.gd::test_hoopa_unbound_is_confined_again_once_its_days_are_gone`
+
+Why: as the reference's, its days counted by midnights, not in real
+hours. Chosen by Ludovic, 2026-12-22.
+
+### PKM-145 Hoopa's days go 4 at most at once, none while time stands still
+
+A game loaded days later takes 4 at most, as the reference's; while the
+game's time stands still the days go by uncounted; the hour's source
+changed, the next day is only noted.
+
+- **Given** a Hoopa Unbound with 9 days left, **when** ten midnights go by
+  at once, **then** 5 are left; the time standing still, two more leave
+  them.
+- **Given** the hour's source changed, **then** no day is taken.
+
+Tests: `tests/party/temporary_forms_test.gd::test_4_days_at_most_go_at_once_none_while_time_stands_still`,
+`tests/party/temporary_forms_test.gd::test_another_source_of_the_hour_counts_its_days_afresh`
+
+Why: the reference catches up only on a game loaded in real time; the
+engine whichever the clock, as the Pokérus's.
+
+### PKM-146 A Hoopa Unbound with no day left is Confined at the next midnight
+
+Made Unbound by hand, or read from an older save without days: as the
+reference's, its count goes below none at the next midnight.
+
+- **Given** a Hoopa Unbound of the party with no day left, **when** the
+  first minute is told, **then** it stays Unbound; at the next midnight,
+  Confined.
+
+Tests: `tests/party/temporary_forms_test.gd::test_an_unbound_hoopa_with_no_day_left_is_confined_at_the_next_day`
+
+### PKM-147 Hoopa's days left and the last day counted are kept in the save
+
+`form_days` with the Pokémon (none in an older save); the last day
+counted and its source in the save's `temporary_forms` part.
+
+- **Given** a Hoopa Unbound with 2 days left, **when** it is written and
+  read, **then** 2 days left; written without them, none.
+
+Tests: `tests/party/temporary_forms_test.gd::test_the_days_left_and_the_last_day_counted_are_kept_in_the_save`
+
+### PKM-148 Left in the day care, Hoopa Unbound is Confined again; Shaymin stays Sky
+
+Its first form back as it is left, its days gone.
+
+- **Given** a Hoopa Unbound and a Sky Shaymin, **when** both are left in
+  the day care, **then** Hoopa is Confined, Shaymin Sky.
+
+Tests: `tests/party/temporary_forms_test.gd::test_left_in_the_day_care_hoopa_is_confined_again_shaymin_stays_sky`
+
+Why: the reference brings back neither there. Two wikis of three bring
+Hoopa back at the day care (Bulbapedia, Poképédia; the fandom wiki says
+nothing of it); only Bulbapedia brings Shaymin back there. Chosen by
+Ludovic, 2026-12-22.
+
+### PKM-149 Laid in a box, Shaymin and Hoopa take their first form back
+
+Laid by the PC, stored with the party full or put in a battle box
+(`_keep()` of `WgBoxesService`): Land, Confined, no day left. Another
+species keeps its form.
+
+- **Given** a Sky Shaymin, two Hoopa Unbound and a Tornadus in form 1,
+  **when** they are put in a box, stored and put in a battle box, **then**
+  Shaymin and Hoopa are in form 0; Tornadus stays in form 1.
+
+Tests: `tests/party/temporary_forms_test.gd::test_laid_in_a_box_shaymin_and_hoopa_take_their_first_form_back`
+
+Why: as the reference's, as they are laid in a box. The three wikis
+(Bulbapedia, Poképédia, the fandom wiki) say so for both before the
+seventh generation; from it, as they are taken out. Chosen by Ludovic,
+2026-12-22.
+
 ## TMs, stones and Rare Candies
 
 ### PKM-080 A TM teaches its move to one that learns it by TM, never to an egg
@@ -1829,8 +1953,8 @@ and is cured. The Nuzlocke mode on buries the knocked out at once
 
 Why: cured at 1 HP is the fourth generation's (Bulbapedia, Poképédia) and
 the reference's with its switch 77 off; knocked out, the first three
-generations' and the reference's with it on. A whole party knocked out is
-not sent back to a Pokémon Center, as the reference's.
+generations' and the reference's with it on. A whole party knocked out
+blacks out: PKM-162.
 
 - **Given** poisoned at 2 HP, badly poisoned at 3, poisoned at 1, **when**
   the fourth step, **then** each at 1 HP, cured; poisoned at 3, 2 HP,
@@ -1862,6 +1986,41 @@ each, in the party's order. Played, nothing more plays.
 Tests: `tests/party/field_steps_test.gd::test_brought_down_to_1_hp_it_is_cured_there_then_said_after_the_sound_and_flash`,
 `tests/party/field_steps_test.gd::test_poison_plays_at_the_step_s_end_after_the_repel_before_the_hatching_and_battle`,
 `tests/party/field_steps_test.gd::test_poison_alone_at_the_step_s_end_plays_too`
+
+### PKM-162 Poison knocking the last Pokémon able out, the player blacks out as from a wild battle lost
+
+Its fainting said, poison plays a wild battle's defeat (BTL-106's path):
+"{player} has no more Pokémon that can fight!", "{player} panicked and
+dropped ${money}...", "{player} blacked out!" (the `lost_texts`, as the
+battle screen's), the money lost as a battle's (`lose_money()`); the
+`blacked_out` hook runs on the map, given null (no battle); then the
+player goes to the `battle` config's return point, facing up, through a
+fade (the map config's `fade_seconds`), the `defeat_common_event`
+started; no return point, the party is healed where it stands. Nothing
+else plays on that step: a wild Pokémon met on it starts no battle. An
+egg left is not able. A save restored forgets a black out not played.
+
+Why: the first three generations black the player out when poison knocks
+the last Pokémon out on the map, as a battle lost: money lost, sent back
+to the last Pokémon Center (Bulbapedia, Poképédia). The reference has no
+such black out: its party stays knocked out where it stands.
+
+- **Given** the faint flag, a poisoned Pokémon at 1 HP and an egg, a
+  return point in town, $500, **when** the fourth step plays, **then**
+  its fainting, the three defeat lines with $240 dropped, $260 left, the
+  hook given null on the field, the player in town at (5, 6) facing up
+  through the fade, the common event wanted, the party left to it.
+- **Given** one knocked out and one standing, **when** played, **then**
+  no black out; the last one down with no return point, both healed
+  where they stand.
+- **Given** a black out not played, **when** a save is restored and
+  poison hurts again, **then** no black out.
+- **Given** a wild Pokémon met on the step that blacks out, **when** the
+  step ends, **then** the Repel's words, no battle.
+
+Tests: `tests/party/field_steps_test.gd::test_the_last_able_knocked_out_by_poison_blacks_out_as_a_wild_battle_lost`,
+`tests/party/field_steps_test.gd::test_a_survivor_keeps_the_player_standing_no_return_point_heals_where_it_stands`,
+`tests/party/field_steps_test.gd::test_blacked_out_by_poison_on_a_step_no_battle_starts`
 
 ### PKM-158 Every 128th step counted, one time in two, each but an egg gains 2, 2 or 1 friendship, its ball and item multiplying
 

@@ -221,6 +221,14 @@ var pokerus: WgPokerus:
 	set(_value):
 		_refuse_replace(&"pokerus")
 
+## The forms worn for a while going back: Shaymin's by night, Hoopa's
+## after its days (feature 8).
+var temporary_forms: WgTemporaryForms:
+	get:
+		return services.temporary_forms
+	set(_value):
+		_refuse_replace(&"temporary_forms")
+
 var boxes: WgBoxesService:
 	get:
 		return services.boxes
@@ -506,6 +514,7 @@ func _ready() -> void:
 	# window in Godot's settings and gives none keeps that window.
 	if config.is_given(&"display") or not display.project_sets_window():
 		display.apply(config.get_config(&"display") as WgDisplayConfig, get_window())
+	display.show_pointer(config.get_config(&"display") as WgDisplayConfig, get_tree().root)
 	texts.apply_default()
 	options.read()
 	options.add_engine_options(dialogue, texts)

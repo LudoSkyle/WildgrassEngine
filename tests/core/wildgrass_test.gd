@@ -120,6 +120,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"field_steps",
 			&"clock",
 			&"daytime",
+			&"temporary_forms",
 			&"weather",
 			&"pokedex",
 			&"encounters",
@@ -258,6 +259,8 @@ func test_a_window_chosen_in_godot_s_settings_stands_unless_a_display_config_is_
 			. override_failure_message(setting[0])
 			. is_empty()
 		)
+		# Its pointer shown all the same.
+		assert_array((engine.display as RecordingDisplay).pointers).has_size(1)
 		remove_child(engine)
 		_sandbox.set_setting(setting[0], ProjectSettings.property_get_revert(setting[0]))
 	_sandbox.set_setting("display/window/size/viewport_width", 1280)
@@ -669,6 +672,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgSummaryConfig",
 			"WgSummaryScreen",
 			"WgTalk",
+			"WgTemporaryForms",
 			"WgTextsService",
 			"WgTilesService",
 			"WgTitleConfig",

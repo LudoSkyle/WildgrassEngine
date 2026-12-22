@@ -4,10 +4,10 @@
 ## every move), `pp_up` (`max`, on a move), `ev` (`stat`, `count`), `nature`
 ## (`nature`), `level_increase` (`levels`), `experience` (`experience`),
 ## `ability` (`swap`, `refused`), `form` (`species`, `form`, `back`,
-## `moments`, `not_frozen`). Each may change the Pokémon's `friendship`
-## (signed). On the map, no Pokémon chosen: `revive_all` (`pp`). `add_to()`
-## gives them to the items; `heal()`… make a kind's use for another kind,
-## with a reader of its fields.
+## `days`, `moments`, `not_frozen`, `not_fainted`). Each may change the
+## Pokémon's `friendship` (signed). On the map, no Pokémon chosen:
+## `revive_all` (`pp`). `add_to()` gives them to the items; `heal()`… make
+## a kind's use for another kind, with a reader of its fields.
 class_name WgItemEffectsService
 extends RefCounted
 
@@ -102,12 +102,13 @@ func add_to(items: WgItemsService) -> void:
 
 ## A form item, as the reference's Gracidea, Reveal Glass and Prison
 ## Bottle: a Pokémon of a species in `species` takes form `form`; one in
-## that form goes back to form 0 with `back` (Reveal Glass), else it is
-## refused. `moments`: the moments of the day it works in (Gracidea: dawn
-## and day), any while the day and night are off or not followed;
-## `not_frozen`: refused to a frozen one. Refused to an egg, and for a form
-## its species has not. Its share of HP kept, its cry played, then it
-## "changed Forme!".
+## that form goes back to form 0 with `back` (Reveal Glass, Prison Bottle),
+## else it is refused. `days`: the days the form lasts (`form_days`, Prison
+## Bottle: 3; `temporary_forms.gd`). `moments`: the moments of the day it
+## works in (Gracidea: dawn and day), any while the day and night are off
+## or not followed; `not_frozen`, `not_fainted`: refused to a frozen one, a
+## fainted one. Refused to an egg, and for a form its species has not. Its
+## share of HP kept, its cry played, then it "changed Forme!".
 func form(read := Callable()) -> Dictionary:
 	return {"can": _form_can.bind(read), "use": _form_use.bind(read)}
 
@@ -123,6 +124,7 @@ func _form_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 		return 0
 	var share := float(pokemon.hp) / maxi(pokemon.max_hp(), 1)
 	pokemon.set_form(given)
+	pokemon.form_days = int(fields.get("days", 0)) if given != 0 else 0
 	pokemon.hp = maxi(roundi(share * pokemon.max_hp()), 1) if pokemon.hp > 0 else 0
 	_ItemRules.change_friendship(pokemon, fields)
 	if party != null and party.audio != null:
@@ -145,6 +147,8 @@ func _form_given(fields: Dictionary, pokemon: WgPokemon) -> int:
 			return -1
 		given = 0
 	if bool(fields.get("not_frozen", false)) and pokemon.status == &"freeze":
+		return -1
+	if bool(fields.get("not_fainted", false)) and pokemon.hp <= 0:
 		return -1
 	var moments: Array = fields.get("moments", [])
 	if not moments.is_empty() and daytime != null and daytime.is_on():

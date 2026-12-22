@@ -3105,7 +3105,8 @@ Tests: `tests/battle/battle_start_end_test.gd::test_a_battle_that_may_be_lost_le
 The engine's one moment of a defeat for the rest of the game to act on:
 the run hook `blacked_out`, given the battle, once the screen is done,
 on the map the player lost on, with or without a return point. A battle
-that may be lost runs none.
+that may be lost runs none. Poison blacking the player out on the map
+runs it given null (PKM-162).
 
 - **Given** a wild battle lost with no return point, **then** the hook
   runs once, with the battle.

@@ -359,7 +359,8 @@ func trigger_at(walker: WgWalker) -> void:
 ## is open or the map changes. A step not `counted` (a jump, a slide) counts
 ## no countdown down (feature 31). The Repel worn off on this step is said
 ## first, then what poison did (`play()` of the field steps), then the eggs
-## hatched play (`play_hatched()` of the party), as the reference's.
+## hatched play (`play_hatched()` of the party), as the reference's. The
+## player blacked out by poison, no battle starts.
 func encounter_at(walker: WgWalker, counted := true) -> void:
 	if (
 		walker != maps.traveller
@@ -382,11 +383,13 @@ func encounter_at(walker: WgWalker, counted := true) -> void:
 	# The Repel wore off on this step: said first, as the reference's.
 	if repel_ended:
 		await encounters.end_repel()
+	var blacked_out := false
 	if poisoned:
-		await field_steps.play()
+		blacked_out = await field_steps.play()
 	if hatched:
 		await party.play_hatched()
-	if not pokemon.is_empty():
+	# Blacked out by poison and sent back: no battle on that step.
+	if not pokemon.is_empty() and not blacked_out:
 		await encounters.meet(pokemon)
 	if _busy.has(walker) and _busy[walker][1] == number:
 		_busy.erase(walker)

@@ -95,6 +95,9 @@ const MOST_FRIENDSHIP := 255
 ## Its strain in the high 4 bits, the days left in the low 4: infected
 ## while days are left, cured once none are (`pokerus.gd`).
 @export var pokerus := 0
+## The days left in a form worn for a while (Hoopa Unbound), each day gone
+## by taking one off; none left, its first form back (`temporary_forms.gd`).
+@export var form_days := 0
 ## What its species' counting evolution counted, as the reference's single
 ## count: critical hits, a move's hits, foes knocked out, HP lost to
 ## recoil (`battle_growth.gd`).
