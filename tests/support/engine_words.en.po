@@ -4752,6 +4752,15 @@ msgstr "The wild {pokemon} returned its status to normal using its {item}!"
 msgid "wg.battle.white_herb.foe"
 msgstr "The opposing {pokemon} returned its status to normal using its {item}!"
 
+msgid "wg.battle.mirror_herb"
+msgstr "{pokemon} used its Mirror Herb to mirror its opponent’s stat changes!"
+
+msgid "wg.battle.mirror_herb.wild"
+msgstr "The wild {pokemon} used its Mirror Herb to mirror its opponent’s stat changes!"
+
+msgid "wg.battle.mirror_herb.foe"
+msgstr "The opposing {pokemon} used its Mirror Herb to mirror its opponent’s stat changes!"
+
 msgid "wg.battle.throat_spray"
 msgstr "The {item} raised {pokemon}’s Special Attack!"
 

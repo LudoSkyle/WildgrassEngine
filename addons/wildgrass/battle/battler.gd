@@ -59,6 +59,9 @@ var used_up_item: StringName = &""
 ## True once it ate a berry this battle, its own or another's (Pluck, one
 ## thrown at it), or threw one (Fling): Belch works.
 var ate_berry := false
+## True while its stats rise as a foe's did (Mirror Herb): no foe is told
+## of those rises (`on_foe_stat_rise`), or two would copy each other for ever.
+var copying_rises := false
 ## Its ability in battle: none while suppressed (Gastro Acid), as the
 ## reference's `battle_ability_db_symbol`, so that every read, its effect's
 ## (`ability_of()`) and the direct ones (Levitate's, Magic Guard's), goes

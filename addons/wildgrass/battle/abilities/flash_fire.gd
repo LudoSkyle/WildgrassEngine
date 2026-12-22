@@ -19,7 +19,7 @@ func on_move_prevention_target(
 ) -> bool:
 	if target != holder or user == holder or move.type != &"fire":
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	if holder.status == &"freeze":

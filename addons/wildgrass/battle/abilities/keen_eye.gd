@@ -32,7 +32,7 @@ func on_stat_decrease_prevention(
 	var kept: Array = KEPT.get(name, [&"", ""])
 	if target != holder or stat != kept[0] or launcher == null or launcher == holder:
 		return &""
-	if _BattleAbilities.breaks_the_mold(battle, launcher):
+	if _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return &""
 	show_banner(battle)
 	battle.say(kept[1], {"pokemon": holder.name()}, holder)

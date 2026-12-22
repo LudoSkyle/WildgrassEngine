@@ -179,8 +179,15 @@ static func end(battle: WgBattle) -> void:
 	_BattleField.tell_weather(battle)
 
 
-func mod1_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool) -> float:
-	if not felt:
+## True if `battler` holds a working Utility Umbrella and `weather` is the
+## sun or the rain, primal or not: it does not feel it, as the main games.
+## The item has no effect of its own.
+static func sheltered(battle: WgBattle, battler: WgBattler, weather: StringName) -> bool:
+	return FACTORS.has(weather) and battler.active_item(battle) == &"utility_umbrella"
+
+
+func mod1_multiplier(_user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
+	if not felt or (target != null and sheltered(current_battle, target, name)):
 		return 1.0
 	var factors: Dictionary = FACTORS.get(name, {})
 	return float(factors.get(move.type, 1.0))

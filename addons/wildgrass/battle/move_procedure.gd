@@ -256,6 +256,9 @@ func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -
 	battle.say(
 		"wg.battle.avoided" if chance > 0.0 else "wg.battle.failed_to_affect", values, target
 	)
+	if chance > 0.0:
+		for effect in _BattleField.each_effects(battle, [user], false):
+			effect.on_move_missed(battle, user, target, move)
 	return &"accuracy"
 
 

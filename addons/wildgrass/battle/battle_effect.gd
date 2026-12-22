@@ -251,6 +251,20 @@ func on_stat_change_post(
 	pass
 
 
+## `stat` of `foe`, a foe of the holder, rose by `stages`, all it could
+## (Mirror Herb); not told of a rise that copies another's
+## (`copying_rises` of `WgBattler`).
+func on_foe_stat_rise(_battle: WgBattle, _foe: WgBattler, _stat: StringName, _stages: int) -> void:
+	pass
+
+
+## `move` of `user` missed `target` on its accuracy, its words said (Blunder
+## Policy): not one kept off (Protect, an immunity) nor one that could not
+## hit (a target out of reach). Asked of the user's effects.
+func on_move_missed(_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove) -> void:
+	pass
+
+
 ## `target` now holds `item` (&"": none), changed by `launcher`'s `move`
 ## or by no one (`change_item()` of `battle_items.gd`; Unburden), as the
 ## reference's `on_post_item_change`. Asked of the effects of `target`

@@ -30,7 +30,7 @@ func on_status_prevention(
 ) -> StringName:
 	if target != holder or status not in _statuses():
 		return &""
-	if _BattleAbilities.breaks_the_mold(battle, launcher):
+	if _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return &""
 	show_banner(battle)
 	battle.say(KEPT[name][1], {"pokemon": holder.name()}, holder)

@@ -79,12 +79,24 @@ const KEPT_FROM: Dictionary[StringName, Array] = {
 }
 
 
+## True if `battler` holds a working Ability Shield: its ability can't be
+## changed, suppressed nor ignored, as the main games (one suppressed before
+## stays so). The item has no effect of its own.
+static func shielded(battle: WgBattle, battler: WgBattler) -> bool:
+	return battler.active_item(battle) == &"ability_shield"
+
+
 ## True if `launcher` ignores the ability asking (Thick Fat, Clear Body…):
 ## it has one of `BREAKERS`, whose banner shows once a move, the first time
 ## asked, as the reference's `can_be_lowered_or_canceled?`; or it is
 ## playing one of the battle's `BREAKING_MOVES` (Moongeist Beam), with no
-## banner, as the main games. False with no launcher.
-static func breaks_the_mold(battle: WgBattle, launcher: WgBattler) -> bool:
+## banner, as the main games. False with no launcher, and against the
+## ability of `keeper` when it is `shielded()`.
+static func breaks_the_mold(
+	battle: WgBattle, launcher: WgBattler, keeper: WgBattler = null
+) -> bool:
+	if keeper != null and shielded(battle, keeper):
+		return false
 	if launcher != null and battle != null and battle.mold_breaking_user == launcher:
 		return true
 	if launcher == null or launcher.ability not in BREAKERS:
@@ -98,18 +110,18 @@ static func breaks_the_mold(battle: WgBattle, launcher: WgBattler) -> bool:
 	return true
 
 
-## The weather `effect`'s battle feels (none under Air Lock); none without
-## a battle.
+## The weather `effect`'s holder feels (none under Air Lock, no sun nor rain
+## under its Utility Umbrella); none without a battle.
 static func weather_of(effect: WgBattleEffect) -> StringName:
 	var battle := effect.current_battle
-	return _BattleField.weather_felt(battle) if battle != null else &""
+	return _BattleField.weather_felt(battle, effect.holder) if battle != null else &""
 
 
-## True if `effect`'s battle feels `weather` (`feels()` of
+## True if `effect`'s holder feels `weather` (`feels()` of
 ## `battle_field.gd`: snow as hail too); false without a battle.
 static func feels(effect: WgBattleEffect, weather: StringName) -> bool:
 	var battle := effect.current_battle
-	return battle != null and _BattleField.feels(battle, weather)
+	return battle != null and _BattleField.feels(battle, weather, effect.holder)
 
 
 ## True if `battler` loses HP to what is not a move's blow (poison, a
@@ -138,8 +150,11 @@ static func change_ability(battle: WgBattle, battler: WgBattler, ability: String
 ## 22), as the reference's: `giver` has one (none while suppressed), the
 ## receiver's is not of `UNCHANGEABLE`, the giver's not of `UNRECEIVABLE`,
 ## and the receiver's is not one `move_id` can't replace (`KEPT_FROM`). No
-## giver: an ability the move gives (Simple Beam).
+## giver: an ability the move gives (Simple Beam). A `shielded()` receiver
+## keeps its own.
 static func can_change(receiver: WgBattler, giver: WgBattler, move_id := &"") -> bool:
+	if shielded(null, receiver):
+		return false
 	if giver != null and (giver.ability.is_empty() or giver.ability in UNRECEIVABLE):
 		return false
 	return (
