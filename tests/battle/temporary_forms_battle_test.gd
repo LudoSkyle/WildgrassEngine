@@ -82,11 +82,15 @@ func test_as_a_battle_ends_the_player_s_fainted_sky_shaymin_is_land_again() -> v
 	var fainted := _mon(&"shaymin", 1)
 	var standing := _mon(&"shaymin", 1)
 	var foe := _mon(&"shaymin", 1)
-	var battle := _battle([fainted, standing, _mon()], [foe])
+	var ally := _mon(&"shaymin", 1)
+	var battle := _battle([fainted, standing, ally], [foe])
 	(battle.sides[0][0] as WgBattler).hp = 0
+	(battle.sides[0][2] as WgBattler).hp = 0
+	(battle.sides[0][2] as WgBattler).trainer_index = 1
 	(battle.sides[1][0] as WgBattler).hp = 0
+	foe.hp = 0
 	BattleEnd.finish(battle, &"won")
 	assert_array([fainted.hp, fainted.form]).is_equal([0, 0])
 	assert_int(standing.form).is_equal(1)
-	# The foe's is not the player's.
-	assert_int(foe.form).is_equal(1)
+	# The foe's and the ally's are not the player's.
+	assert_array([foe.form, ally.form]).is_equal([1, 1])

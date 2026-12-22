@@ -150,11 +150,16 @@ func test_an_unbound_hoopa_with_no_day_left_is_confined_at_the_next_day() -> voi
 
 
 func test_another_source_of_the_hour_counts_its_days_afresh() -> void:
+	# The game's own clock on its first day, the player's calendar decades
+	# later.
+	var daytime := _world.services.daytime
+	daytime.restore({"minutes": 100.0, "source": "game", "tone_set": ""})
 	var hoopa := _member(&"hoopa", 1, 1)
 	_forms.tell_minute()
-	_world.services.daytime.source = "real"
+	daytime.source = "real"
 	_forms.tell_minute()
 	assert_int(hoopa.form).is_equal(1)
+	assert_dict(_forms.state()).is_equal({"last_day": daytime.days(), "source": "real"})
 
 
 func test_laid_in_a_box_shaymin_and_hoopa_take_their_first_form_back() -> void:
