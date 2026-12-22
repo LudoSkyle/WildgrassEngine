@@ -59,6 +59,7 @@ const _CriticalItem := preload("res://addons/wildgrass/battle/items/critical_ite
 const _TerrainSeed := preload("res://addons/wildgrass/battle/items/terrain_seed.gd")
 const _Schooling := preload("res://addons/wildgrass/battle/abilities/schooling.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
+const _LaterAbilities := preload("res://addons/wildgrass/battle/later_abilities.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -454,3 +455,4 @@ static func register(battles: WgBattlesService) -> void:
 		battles.register_effect(&"ability", symbol, ABILITIES[symbol])
 	for symbol: StringName in ITEMS:
 		battles.register_effect(&"item", symbol, ITEMS[symbol])
+	_LaterAbilities.register(battles)
