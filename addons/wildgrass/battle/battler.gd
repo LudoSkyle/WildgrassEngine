@@ -73,6 +73,9 @@ var ability: StringName = &"":
 var own_ability: StringName = &""
 ## It Mega Evolved (step 11): it stays so until the battle ends.
 var mega := false
+## The abilities it used that work once a battle (Intrepid Sword); kept as it
+## leaves the field.
+var abilities_used: Array[StringName] = []
 ## The effects of its ability and its held item, made by the battle
 ## (`battle_field.gd`); null until asked, or with none.
 var ability_effect: WgAbilityEffect
