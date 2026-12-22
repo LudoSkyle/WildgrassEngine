@@ -105,6 +105,13 @@ static func weather_of(effect: WgBattleEffect) -> StringName:
 	return _BattleField.weather_felt(battle) if battle != null else &""
 
 
+## True if `effect`'s battle feels `weather` (`feels()` of
+## `battle_field.gd`: snow as hail too); false without a battle.
+static func feels(effect: WgBattleEffect, weather: StringName) -> bool:
+	var battle := effect.current_battle
+	return battle != null and _BattleField.feels(battle, weather)
+
+
 ## True if `battler` loses HP to what is not a move's blow (poison, a
 ## burn, Wrap, recoil, a crash, Spiky Shield): not with Magic Guard, as
 ## the reference's tests in each (step 6e''b).

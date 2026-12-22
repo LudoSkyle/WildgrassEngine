@@ -6,7 +6,9 @@ extends Resource
 @export var id: StringName = &""
 ## A label, shown through `Wildgrass.texts.label()`.
 @export var name := ""
-## `none`, `rain`, `hail`, `sandstorm`, `sun`, `fog`: what battles will read.
+## `none`, `rain`, `hail`, `snow`, `sandstorm`, `sun`, `fog`: what battles
+## read. `hail` hurts, `snow` shields Ice types: a map drawn in snow may be
+## either.
 @export var category: StringName = &"none"
 
 @export_group("Particles")

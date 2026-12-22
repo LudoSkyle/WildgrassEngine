@@ -88,9 +88,9 @@ The same table has five more lists, each naming a file by its id:
 |---|---|---|
 | `statuses` | `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze`, `confusion`, `attract` | on the Pokémon as it gets it, before its words; each turn too as it suffers it: poison and burn between their words and their damage, paralysis when it stops its holder, sleep and freeze while they last, confusion but on its last turn |
 | `stats` | `rise`, `fall` | on the Pokémon once a stat of it changes, whatever its stages, after the stat's sound |
-| `weathers` | `rain`, `sunny`, `sandstorm`, `hail`, `fog`, `hardsun`, `hardrain`, `strong_winds` | as it starts, and at each turn's end while it lasts (the strong winds' turns: `effects`) |
+| `weathers` | `rain`, `sunny`, `sandstorm`, `hail`, `snow`, `fog`, `hardsun`, `hardrain`, `strong_winds` | as it starts, and at each turn's end while it lasts (the strong winds' and the snow's turns: `effects`) |
 | `terrains` | `electric_terrain`, `grassy_terrain`, `misty_terrain`, `psychic_terrain`; `none` | as it starts; `none` as it ends (not when another takes its place) |
-| `effects` | `flinch`, `strong_winds`, `shiny` | before "flinched"; at each turn's end while the strong winds blow, on the first Pokémon fighting; on a shiny Pokémon as it comes in |
+| `effects` | `flinch`, `strong_winds`, `snow`, `shiny` | before "flinched"; at each turn's end while the strong winds blow or it snows, on the first Pokémon fighting; on a shiny Pokémon as it comes in |
 
 - A row plays as drawn, never turned for a foe's, but an effect's: an RPG Maker animation, turned as its form says. For the player's side, `<id>_back` plays instead when named (the reference's sleep has a sheet for each side).
 - A weather or a terrain plays on no Pokémon: a sheet stands at the screen's point (160, 136).
@@ -98,7 +98,7 @@ The same table has five more lists, each naming a file by its id:
 - A full form anchored at `FOOT` stands each cell's bottom on the Pokémon's picture's bottom, its offset from there: the status and stat sheets' anchor.
 - The sparkles of a `shiny` play with the `shiny` sound ([Play music and sounds](Play-music-and-sounds)): with the cry of a wild Pokémon sliding in, 0.3 seconds after it for one out of its ball. The battle goes on meanwhile, so they never touch the Pokémon's picture: a cell, a timing or a scene's property that would move, flash or hide it is left out. They end early if it leaves the field.
 - The bars stay as they are. A status's animation does not play behind a doll (Substitute), and nothing plays for a Pokémon out of reach (Fly, Dig).
-- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene`, `sand_spit` and `snow` for the day the engine has them: the import writes them, nothing plays them yet.
+- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene` and `sand_spit` for the day the engine has them: the import writes them, nothing plays them yet.
 
 ## A full form: `WgBattleAnimation`
 

@@ -226,7 +226,7 @@ func test_power_construct_does_nothing_fainted_or_on_another_species() -> void:
 func test_forecast_takes_the_weather_s_form() -> void:
 	var battle := _battle([_mon(&"castmon", &"forecast")], [_mon(&"plainmon", &"")])
 	var own: WgBattler = battle.sides[0][0]
-	for pair: Array in [[&"sunny", 2], [&"rain", 3], [&"hail", 6], [&"sandstorm", 0]]:
+	for pair: Array in [[&"sunny", 2], [&"snow", 6], [&"rain", 3], [&"hail", 6], [&"sandstorm", 0]]:
 		var told := _told_by(battle, Weather.start.bind(battle, pair[0], null))
 		assert_int(own.form).is_equal(pair[1])
 		assert_array(told).contains(["ability castmon", "form castmon %d" % pair[1]])
