@@ -97,7 +97,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `ev_limits` | each stat's most EVs, and the total's | `[252, 510]` |
 | `player` | the player's name in messages | empty |
 | `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
-| `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
+| `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail`, `snow`, `fog` | none |
 | `place` | where the battle is fought, for Secret Power: `grass`, `cave`, `water`, `building`…; a terrain on goes first (`current_place()`) | the tile's `battle_place` under the player, else regular ground |
 | `outside` | whether the battle is fought outside: Burmy's cloak as it ends | the current map's `outside` in `play()`; else `false` |
 | `foe_without_ball` | the foe's first Pokémon sent out glides in without a ball; the screen clears it once it came | the `battle` config's `no_ball_flag` in `play()`; else `false` |

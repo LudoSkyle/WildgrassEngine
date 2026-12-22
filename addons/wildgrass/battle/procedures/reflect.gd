@@ -1,7 +1,7 @@
 ## `reflect` (feature 33, steps 5d and 6b): Reflect, Light Screen and
 ## Aurora Veil raise their wall on their user's side, "Reflect raised your
 ## team's Defense!"; it fails when the side has it already, and Aurora
-## Veil fails out of hail felt. Aurora Veil's words are the engine's, the
+## Veil fails out of hail or snow felt. Aurora Veil's words are the engine's, the
 ## main games' (Studio has none: decision 10).
 extends WgMoveProcedure
 
@@ -19,7 +19,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if (
 		not RAISED.has(move.id)
 		or _BattleStatuses.side_effect(battle, user.side, move.id) != null
-		or (move.id == &"aurora_veil" and _BattleField.weather_felt(battle) != &"hail")
+		or (move.id == &"aurora_veil" and not _BattleField.feels(battle, &"hail"))
 	):
 		battle.say("wg.battle.failed")
 		return false

@@ -2,7 +2,8 @@
 ## the reference's: on entering, its banner, then its weather for 5 turns
 ## (8 with its rock held), with its words. Already on (even under Air
 ## Lock), or refused by a primal weather: nothing, unsaid. Snow Warning
-## brings hail, as the reference's (Studio has no snow).
+## brings hail, as the reference's (snow, in the main games since
+## Generation IX).
 extends WgAbilityEffect
 
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")

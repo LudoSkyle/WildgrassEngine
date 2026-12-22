@@ -9,6 +9,7 @@ const BATTLE_WEATHERS: Dictionary[StringName, StringName] = {
 	&"sun": &"sunny",
 	&"sandstorm": &"sandstorm",
 	&"hail": &"hail",
+	&"snow": &"snow",
 	&"fog": &"fog",
 }
 
@@ -32,7 +33,7 @@ static func fill(battles: WgBattlesService, setup: WgBattleSetup) -> Texture2D:
 
 
 ## The battle's name of the weather shown on the current map: `rain`,
-## `sunny`, `sandstorm`, `hail`, `fog`; empty for none. A map inside shows
+## `sunny`, `sandstorm`, `hail`, `snow`, `fog`; empty for none. A map inside shows
 ## none, unless the `weather` config's `outside_only` is off.
 static func map_weather(battles: WgBattlesService) -> StringName:
 	var map: WgMap = battles.maps.current if battles.maps != null else null
