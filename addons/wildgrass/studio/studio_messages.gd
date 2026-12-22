@@ -242,9 +242,12 @@ func line(file: int, at: int, language: String) -> String:
 ## Writes the words of every key into `path`, a translation file Godot reads
 ## (`keys`, then a column per language), and sets its import to take the
 ## words as written: Godot would read `\v` in Studio's own words as a code.
-## Returns false if it cannot.
-func write_translations(path: String) -> bool:
+## `keep_others`: the file's keys not written now stay, with their words (a
+## part of the maps imported). Returns false if it cannot.
+func write_translations(path: String, keep_others := false) -> bool:
 	var codes := languages()
+	var rows: Dictionary = _rows_of(path) if keep_others else {}
+	rows.merge(translations, true)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -252,15 +255,34 @@ func write_translations(path: String) -> bool:
 	var header := PackedStringArray(["keys"])
 	header.append_array(PackedStringArray(codes))
 	file.store_csv_line(header)
-	var keys := translations.keys()
+	var keys := rows.keys()
 	keys.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 	for key: String in keys:
 		var row := PackedStringArray([key])
 		for code in codes:
-			row.append(str(translations[key].get(code, "")))
+			row.append(str((rows[key] as Dictionary).get(code, "")))
 		file.store_csv_line(row)
 	file.close()
 	return _keep_words_as_written(path + ".import")
+
+
+## The words of each key of the translation file at `path`, by language
+## code; {} if there is none.
+static func _rows_of(path: String) -> Dictionary:
+	var rows := {}
+	var file := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+	if file == null:
+		return rows
+	var header := file.get_csv_line()
+	while file.get_position() < file.get_length():
+		var line := file.get_csv_line()
+		if line.is_empty() or line[0].is_empty():
+			continue
+		var words := {}
+		for column in range(1, mini(line.size(), header.size())):
+			words[header[column]] = line[column]
+		rows[line[0]] = words
+	return rows
 
 
 ## The import settings of the translation file at `import_path`: its words
