@@ -3,6 +3,9 @@
 ## function takes the walker first.
 extends RefCounted
 
+## A blended sprite's own material, in a list (it may have none).
+const OWN_MATERIAL := &"wildgrass_own_material"
+
 const _WalkerGround := preload("res://addons/wildgrass/walking/walker_ground.gd")
 
 
@@ -265,17 +268,23 @@ static func _is_step(animation_name: StringName) -> bool:
 	return animation_name.begins_with("walk_") or animation_name.begins_with("run_")
 
 
-## Its sprite blended as `blend` with what is behind it.
+## Its sprite blended as `blend` with what is behind it. `NORMAL` takes away
+## the blend put here alone: a material the game gave its sprite stays.
 static func blend_with(walker: WgWalker, blend: WgScreenService.Blend) -> void:
 	var drawn := walker.get_node_or_null(walker.sprite) as CanvasItem
 	if drawn == null:
 		return
-	var blending: CanvasItemMaterial = null
-	if blend != WgScreenService.Blend.NORMAL:
-		blending = CanvasItemMaterial.new()
-		blending.blend_mode = (
-			CanvasItemMaterial.BLEND_MODE_ADD
-			if blend == WgScreenService.Blend.ADD
-			else CanvasItemMaterial.BLEND_MODE_SUB
-		)
+	if blend == WgScreenService.Blend.NORMAL:
+		if drawn.has_meta(OWN_MATERIAL):
+			drawn.material = drawn.get_meta(OWN_MATERIAL)[0]
+			drawn.remove_meta(OWN_MATERIAL)
+		return
+	if not drawn.has_meta(OWN_MATERIAL):
+		drawn.set_meta(OWN_MATERIAL, [drawn.material])
+	var blending := CanvasItemMaterial.new()
+	blending.blend_mode = (
+		CanvasItemMaterial.BLEND_MODE_ADD
+		if blend == WgScreenService.Blend.ADD
+		else CanvasItemMaterial.BLEND_MODE_SUB
+	)
 	drawn.material = blending

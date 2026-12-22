@@ -1464,6 +1464,8 @@ page. The importer reads it from the page's graphic (`blend_type`).
   added; a route blending 2, 1, 0 then 9: subtracted, added, plain,
   subtracted.
 - **Given** then a page without a blend, or no page, **then** plain.
+- **Given** a sprite the game gave a material, **when** a page blends it,
+  then another does not, **then** its material is back.
 - **Given** a Studio page whose graphic's `blend_type` is 2, **when**
   imported, **then** `SUBTRACT`; one without, `NORMAL`.
 

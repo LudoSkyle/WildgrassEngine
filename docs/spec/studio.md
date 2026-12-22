@@ -4130,18 +4130,6 @@ Tests: `tests/studio/script_context_quests_test.gd::test_an_item_told_by_its_sym
 
 Tests: `tests/studio/french_names_test.gd::test_local_switches_and_waits_by_their_short_and_french_names`
 
-Why: other words of the reference's scripts are left out:
-
-- `mirror_picture`: the reference turns the picture back on its next
-  update, so nothing ever shows of it.
-- `add_parallax`, `add_building`: pictures laid in the map by a script,
-  their files named nowhere the importer reads. A map's own scene holds
-  such pictures.
-- `launch_scene_skip_event_with_save`: it keeps an event from being
-  played again once loaded a save made in the screen it opens; the
-  engine's saved games resume no event's list.
-- `mystery_gift` and its screens: the engine has no such feature.
-
 ## Studio's mining game
 
 ### STU-172 `mining_game` without the Explorer Kit only says the wall's or the rock's words
@@ -4575,3 +4563,19 @@ Tests: `tests/studio/movie_words_test.gd::test_play_movie_plays_a_file_of_the_st
 Why: the reference plays WebM through the library it carries; Godot plays
 Ogg Theora alone, so a Studio project's videos are converted to `.ogv`
 or read by an addon of the game.
+
+
+## Words of the reference's scripts left out
+
+Said here so that nobody looks for them; a script using one is reported
+as any unknown word:
+
+- `mirror_picture`: the reference turns the picture back on its next
+  update, so nothing ever shows of it.
+- `add_parallax`, `add_building`: pictures laid in the map by a script,
+  their files named nowhere the importer reads. A map's own scene holds
+  such pictures.
+- `launch_scene_skip_event_with_save`: it keeps an event from being
+  played again once loaded a save made in the screen it opens; a game
+  file of the engine keeps no running list (SAV-065).
+- `mystery_gift` and its screens: the engine has no such feature.

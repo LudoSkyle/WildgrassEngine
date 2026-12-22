@@ -439,4 +439,15 @@ func test_a_page_and_a_route_blend_the_sheet_added_or_subtracted_until_another_p
 	event.apply_page(page)
 	event.apply_page(null)
 	assert_int(mode.call()).is_equal(-1)
+	# A material the game gave its sprite comes back.
+	var own := ShaderMaterial.new()
+	sprite.material = own
+	event.apply_page(Events.page())
+	assert_object(sprite.material).is_same(own)
+	event.apply_page(page)
+	_world.events.routes.force_route(event, route([[K.BLENDING, 2]]))
+	_run(0.1)
+	assert_int(mode.call()).is_equal(CanvasItemMaterial.BLEND_MODE_SUB)
+	event.apply_page(Events.page())
+	assert_object(sprite.material).is_same(own)
 	assert_array(_world.logged).is_empty()
