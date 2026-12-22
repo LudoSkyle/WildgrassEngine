@@ -33,6 +33,10 @@ var party: WgPartyService:
 var trainer: WgTrainerService:
 	get:
 		return _events().trainer if _events() != null else null
+## The protagonists played in turn (feature 50); null without them.
+var protagonists: WgProtagonistsService:
+	get:
+		return _events().protagonists if _events() != null else null
 ## Wildgrass, every service, for what has no word yet; null outside the
 ## game (in tests).
 var engine: Node:
