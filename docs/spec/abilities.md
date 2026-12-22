@@ -2754,3 +2754,159 @@ goes on, but Perish Song.
 
 Tests: `tests/battle/later_row_abilities_test.gd::test_armor_tail_stops_a_foe_s_move_going_first`,
 `tests/battle/later_row_abilities_test.gd::test_armor_tail_guards_its_allies_but_not_from_what_aims_elsewhere`
+
+## Later games: as the holder comes in
+
+### ABL-204 Tablets, Sword, Vessel and Beads of Ruin weaken every other's stat by a quarter
+
+As its holder comes in: its banner and "{pokemon}'s Tablets of Ruin weakened
+the Attack of all surrounding Pokémon!" (66:1650 to 1662). While it stands on
+the field, the Attack (Tablets), Defense (Sword), Sp. Atk (Vessel) or Sp. Def
+(Beads) of every other Pokémon there, ally or foe, is ×0.75 in a move's
+damage, but of those with the same ability. Several do not add up. Strength
+Sap's heal and a confusion's damage are as without it.
+
+Why: Better than the reference: a Pokémon coming in after the holder is
+weakened too, as in the main games; the reference weakens those there as the
+holder comes in.
+
+- **Given** a double, **when** a Sword of Ruin holder comes in, **then** its ally's and its
+  foes' Defense ×0.75, its own as it is; with a second holder, still ×0.75.
+- **Given** its holder gone, **then** the stats as they were.
+
+Tests: `tests/battle/later_ruin_abilities_test.gd::test_ruin_says_its_words_as_it_comes_in`,
+`tests/battle/later_ruin_abilities_test.gd::test_ruin_weakens_every_other_s_stat_by_a_quarter_not_twice`,
+`tests/battle/later_ruin_abilities_test.gd::test_ruin_ends_as_its_holder_leaves`,
+`tests/battle/later_ruin_abilities_test.gd::test_ruin_counts_in_a_blow_s_damage`
+
+### ABL-205 Intrepid Sword and Dauntless Shield give a stage once a battle
+
+As its holder comes in, its banner, then its Attack or its Defense +1.
+
+Why: Better than the reference: once a battle, the main games' since
+Generation IX (Bulbapedia, Poképédia); the reference's, each time it comes in.
+
+- **Given** an Intrepid Sword holder, **when** it comes in, **then** "…'s
+  Attack rose!"; coming in again, nothing.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_a_stage_gained_once_a_battle_as_it_comes_in`
+
+### ABL-206 Supersweet Syrup lowers the evasion of the foes next to it, once a battle
+
+Its banner, "A supersweet aroma is wafting from the syrup covering
+{pokemon}!" (66:1750), then the evasion of each foe next to it −1, unless
+something keeps it.
+
+Why: Better than the reference: it says its line and reaches the foes next to
+it alone, the main games'; the reference's is silent and reaches a triple's
+far foe.
+
+- **Given** a double, **when** its holder comes in, **then** both foes'
+  evasion −1, but of one with Clear Body; coming in again, nothing.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_supersweet_syrup_lowers_the_near_foes_evasion_once`
+
+### ABL-207 Hospitality heals an ally by a quarter as its holder comes in
+
+An ally on the field that can be healed, drawn: its banner, then 1/4 of that
+one's max HP back. None: nothing, unsaid.
+
+- **Given** a double with an ally hurt, **when** its holder comes in, **then**
+  its banner and the ally's HP up by a quarter; the ally at full HP, nothing.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_hospitality_heals_an_ally_hurt_by_a_quarter`,
+`tests/battle/later_entry_abilities_test.gd::test_hospitality_does_nothing_with_no_ally_to_heal`
+
+### ABL-208 Curious Medicine ends its allies' stages as its holder comes in
+
+Its banner, then each ally next to it with a stage changed loses them all,
+"{pokemon}'s stat changes were removed!". None: nothing, unsaid.
+
+- **Given** an ally of Attack +2 and a foe of Attack +2, **when** its holder
+  comes in, **then** the ally's 0, the foe's +2.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_curious_medicine_ends_its_allies_stages_alone`
+
+### ABL-209 Costar copies an ally's stages and Focus Energy as its holder comes in
+
+An ally with a stage changed or a Focus Energy, drawn: its banner, "{pokemon}
+copied {target}'s stat changes!", its stages and a Focus Energy of its own.
+
+Why: Better than the reference: the critical stage is copied too, as in the
+main games.
+
+- **Given** an ally of Attack +2, evasion −1 with a Focus Energy, **when** its
+  holder comes in, **then** it has the same; the ally as it was, nothing.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_costar_copies_an_ally_s_stages_and_focus_energy`
+
+### ABL-210 Screen Cleaner ends the walls of both sides as its holder comes in
+
+Its banner once, then Reflect, Light Screen and Aurora Veil end on the foes'
+side, then on its own, with their words. None: nothing, unsaid.
+
+- **Given** three walls on each side, **when** its holder comes in, **then**
+  none is left, one banner; coming in again, no banner.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_screen_cleaner_ends_the_walls_of_both_sides`
+
+### ABL-211 Supreme Overlord's moves gain a tenth for each fainted Pokémon of its party
+
+Counted as its holder comes in, five at most: its banner, "{pokemon} gained
+strength from the fallen!" (66:1666), its moves ×1.1 to ×1.5. None: nothing.
+
+Why: Better than the reference: the Pokémon down are counted, as in the main
+games; the reference adds up every time each one fainted, brought back or not.
+
+- **Given** two fainted in its party, **when** its holder comes in, **then**
+  its moves ×1.2; a third fainting later, still ×1.2.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_supreme_overlord_gains_a_tenth_for_each_fallen_up_to_five`
+
+### ABL-212 Pastel Veil keeps poison off its side and cures its allies as it comes in
+
+Immunity's row reaching allies: no poison given to its holder nor its allies,
+"… cannot be poisoned!" naming the one aimed at, unless the launcher breaks
+the mold. As its holder comes in, each poisoned ally is cured, its banner
+then the cure's words.
+
+Why: Better than the reference: both lines name the Pokémon aimed at or
+cured; the reference names the holder.
+
+- **Given** a badly poisoned ally, **when** its holder comes in, **then** its
+  banner and "… was cured of its poisoning."; burned, nothing.
+- **Given** a foe poisoning the ally, **then** its banner and "… cannot be
+  poisoned!"; a mold breaker poisons it.
+
+Tests: `tests/battle/later_entry_abilities_test.gd::test_pastel_veil_cures_its_allies_as_it_comes_in`,
+`tests/battle/later_entry_abilities_test.gd::test_pastel_veil_keeps_poison_off_its_side_but_from_a_mold_breaker`
+
+### ABL-213 Orichalcum Pulse brings the sun and strikes a third harder in it
+
+Its banner, then the sun for 5 turns (8 with a Heat Rock), "{pokemon} turned
+the sunlight harsh, sending its ancient pulse into a frenzy!" (66:1686) said
+in place of the sun's line; in the sun already, primal too, "{pokemon} basked
+in the sunlight…" (66:1690); a primal weather refusing it, nothing. In the sun felt, its moves hit with
+5461/4096 of its Attack.
+
+Why: Better than the reference, and as the main games: it says the sun's usual
+line, and nothing when the sun is on already.
+
+- **Given** no weather, **when** its holder comes in, **then** the sun, its
+  own line, and its Attack ×1.333; in rain, its Attack as it is.
+
+Tests: `tests/battle/later_ruin_abilities_test.gd::test_orichalcum_pulse_brings_the_sun_and_strikes_harder_in_it`,
+`tests/battle/later_ruin_abilities_test.gd::test_orichalcum_pulse_basks_in_a_sun_on_already_and_is_silent_in_a_primal_rain`
+
+### ABL-214 Hadron Engine brings Electric Terrain and strikes a third harder on it
+
+Orichalcum Pulse's rule with Electric Terrain (8 turns with a Terrain
+Extender), its Sp. Atk and its own lines (66:1694, 1698), grounded or not.
+
+Why: Better than the reference, and as the main games: it says nothing when
+the terrain is on already.
+
+- **Given** no terrain, **when** its holder comes in, **then** Electric
+  Terrain and its Sp. Atk ×1.333; on Misty Terrain, as it is.
+
+Tests: `tests/battle/later_ruin_abilities_test.gd::test_hadron_engine_brings_electric_terrain_and_strikes_harder_on_it`

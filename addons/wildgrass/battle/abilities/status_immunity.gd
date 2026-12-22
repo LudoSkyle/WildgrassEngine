@@ -17,6 +17,7 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 ## Each one's statuses, and the words keeping one off.
 const KEPT: Dictionary[StringName, Array] = {
 	&"immunity": [[&"poison", &"toxic"], "wg.battle.cannot.poison"],
+	&"pastel_veil": [[&"poison", &"toxic"], "wg.battle.cannot.poison"],
 	&"insomnia": [[&"sleep"], "wg.battle.stays_awake"],
 	&"vital_spirit": [[&"sleep"], "wg.battle.stays_awake"],
 	&"water_bubble": [[&"burn"], "wg.battle.cannot.burn"],

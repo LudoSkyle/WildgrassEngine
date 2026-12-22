@@ -5,6 +5,10 @@ extends RefCounted
 const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
 const _PowerFactor := preload("res://addons/wildgrass/battle/abilities/power_factor.gd")
 const _AllyPower := preload("res://addons/wildgrass/battle/abilities/ally_power.gd")
+const _Ruin := preload("res://addons/wildgrass/battle/abilities/ruin.gd")
+const _EntryStage := preload("res://addons/wildgrass/battle/abilities/entry_stage.gd")
+const _EntryHelp := preload("res://addons/wildgrass/battle/abilities/entry_help.gd")
+const _Frenzy := preload("res://addons/wildgrass/battle/abilities/frenzy.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -23,6 +27,21 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"lingering_aroma": preload("res://addons/wildgrass/battle/abilities/mummy.gd"),
 	&"gorilla_tactics": preload("res://addons/wildgrass/battle/abilities/gorilla_tactics.gd"),
 	&"armor_tail": preload("res://addons/wildgrass/battle/abilities/armor_tail.gd"),
+	&"tablets_of_ruin": _Ruin,
+	&"sword_of_ruin": _Ruin,
+	&"vessel_of_ruin": _Ruin,
+	&"beads_of_ruin": _Ruin,
+	&"intrepid_sword": _EntryStage,
+	&"dauntless_shield": _EntryStage,
+	&"supersweet_syrup": _EntryStage,
+	&"hospitality": _EntryHelp,
+	&"curious_medicine": _EntryHelp,
+	&"costar": _EntryHelp,
+	&"screen_cleaner": preload("res://addons/wildgrass/battle/abilities/screen_cleaner.gd"),
+	&"supreme_overlord": preload("res://addons/wildgrass/battle/abilities/supreme_overlord.gd"),
+	&"pastel_veil": preload("res://addons/wildgrass/battle/abilities/pastel_veil.gd"),
+	&"orichalcum_pulse": _Frenzy,
+	&"hadron_engine": _Frenzy,
 }
 
 
