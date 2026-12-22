@@ -250,7 +250,7 @@ func _dress_window(node: Control, prefix: String) -> void:
 	var variation := String(node.theme_type_variation)
 	if not variation.begins_with(prefix) or theme.has_stylebox(&"panel", variation):
 		return
-	var made := _Look.window(look, variation.trim_prefix(prefix), prefix == "StudioChoices_")
+	var made := _Look.window(look, variation.trim_prefix(prefix), prefix != "MessageFrame_")
 	if made != null:
 		node.add_theme_stylebox_override(&"panel", made)
 
