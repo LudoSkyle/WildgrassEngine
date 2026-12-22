@@ -1420,14 +1420,20 @@ Tests: `tests/battle/experience_test.gd::test_evs_doubled_by_the_macho_brace_and
 
 ### BTL-071 Friendship: 5, 4 or 3 a level, more in a Luxury Ball or with a Soothe Bell; 1 lost on fainting, 5 or 10 against a foe 30 levels higher
 
-A foe that faints loses none.
+The held item's factor first (`friendship_items`: the Soothe Bell's 1.5),
+rounded down; then, if any is gained, the ball's bonus
+(`friendship_balls`: the Luxury Ball's +1). A foe that faints loses none.
+
+Why: the Luxury Ball adds 1 (Bulbapedia, Poképédia); the reference
+doubles. The bell before the ball is the third generation's order.
 
 - **Given** a Pokémon at 150 friendship in a Luxury Ball with a Soothe
-  Bell, **when** it gains a level, **then** 162.
+  Bell, **when** it gains a level, **then** 157 (4 × 1.5, then 1); at 50
+  in a Luxury Ball, 56; nothing gained, the ball adds nothing.
 - **Given** a level 5 Pokémon at 100, **when** a level 35 foe knocks it
   out, **then** 95.
 
-Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell`,
+Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_one_more_in_a_luxury_ball_half_more_with_a_soothe_bell`,
 `tests/battle/experience_test.gd::test_fainting_takes_1_friendship_5_or_10_against_a_foe_30_levels_higher`,
 `tests/battle/experience_test.gd::test_a_foe_fainting_loses_no_friendship`
 
