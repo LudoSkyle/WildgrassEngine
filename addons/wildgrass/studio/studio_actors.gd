@@ -20,7 +20,7 @@ func at(index: int) -> _StudioPokemon:
 	if party == null:
 		return null
 	var found: WgPokemon = party.at(index + int(party.size()) if index < 0 else index)
-	return _StudioPokemon.new(found, _texts.get_ref()) if found != null else null
+	return _StudioPokemon.new(found, _texts.get_ref(), party) if found != null else null
 
 
 ## `$actors.empty?`.

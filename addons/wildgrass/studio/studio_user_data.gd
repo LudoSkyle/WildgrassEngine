@@ -27,7 +27,7 @@ func value(key: String) -> Variant:
 	var story := events.story
 	if story.has_value(StringName(POKEMON_PREFIX + key)):
 		var found := _pokemon(events, str(story.value(StringName(POKEMON_PREFIX + key))))
-		return _StudioPokemon.new(found, events.texts) if found != null else null
+		return _StudioPokemon.new(found, events.texts, events.party) if found != null else null
 	if story.has_value(StringName(PREFIX + key)):
 		return story.value(StringName(PREFIX + key))
 	return true if story.has(StringName(PREFIX + key)) else null

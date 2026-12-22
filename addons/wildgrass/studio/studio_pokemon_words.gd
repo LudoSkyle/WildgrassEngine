@@ -59,7 +59,7 @@ func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 	var made := _make(
 		_option(hash, "id", null), int(_option(hash, "level", 0)), _hash_options(hash)
 	)
-	return _StudioPokemon.new(made, _events().texts) if made != null else null
+	return _StudioPokemon.new(made, _events().texts, _events().party) if made != null else null
 
 
 ## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
@@ -73,7 +73,7 @@ func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> 
 		given = _made_to_add(pokemon_or_id, level, shiny)
 	if given == null or party == null or party.receive(given)["where"] == &"none":
 		return null
-	return _StudioPokemon.new(given, _events().texts)
+	return _StudioPokemon.new(given, _events().texts, _events().party)
 
 
 ## Adds the Pokémon Studio's hash describes (see `pokemon_from_hash`).
@@ -104,7 +104,7 @@ func store_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -
 		if given != null:
 			_events().log.error(&"events", "store_pokemon: the boxes are full")
 		return null
-	return _StudioPokemon.new(given, _events().texts)
+	return _StudioPokemon.new(given, _events().texts, _events().party)
 
 
 ## Adds an egg as `add_pokemon` adds a Pokémon (`add_egg`): of species `id`,
@@ -141,7 +141,11 @@ func pokemon_hidden_power(index_or_pokemon: Variant) -> StringName:
 	var seen := _StudioPokemon.engine_of(index_or_pokemon)
 	if seen == null and index_or_pokemon is int and party != null:
 		seen = party.at(index_or_pokemon)
-	return _StudioPokemon.new(seen, _events().texts).hidden_power() if seen != null else &""
+	return (
+		_StudioPokemon.new(seen, _events().texts, _events().party).hidden_power()
+		if seen != null
+		else &""
+	)
 
 
 ## The reference's `receive_pokemon_sequence` (step 11): adds a Pokémon as
