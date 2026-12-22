@@ -226,6 +226,21 @@ Tests: `tests/studio/maps_data_test.gd::test_a_new_game_starts_where_studio_s_do
 Tests: `tests/studio/maps_data_test.gd::test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events_too`,
 `tests/studio/maps_data_test.gd::test_what_the_events_reader_meets_is_the_importer_s_problem`
 
+### SMP-052 Importing some maps keeps the other maps' words; the events report covers every map
+
+Named on the command line, only some maps are imported: the translation
+file `dialogs.csv` keeps the keys of the others with their words, the words
+written now winning; all imported, it is written anew. The events report
+(`maps/events.txt`) counts every map's events, whichever were imported.
+
+- **Given** a translation file with a key of another map and a stale one
+  of this map, **when** this map's words are written after some maps,
+  **then** both keys are there, the other's words kept in every language,
+  this map's new; written after all maps, only this map's key.
+
+Tests: `tests/studio/messages_test.gd::test_some_maps_imported_keep_the_other_maps_words_all_imported_write_anew`,
+`tests/studio/maps_data_test.gd::test_the_maps_words_written_after_some_maps_keep_the_others`
+
 ### SMP-022 A map and its common events imported twice are the same files
 
 Their built-in resources are named by their place (the Studio layer's STU-072).

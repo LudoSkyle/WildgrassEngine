@@ -208,7 +208,7 @@ func _initialize() -> void:
 			]
 		)
 	)
-	var translations := importer.write_translations()
+	var translations := importer.write_translations(wanted.size() < importer.map_symbols().size())
 	if not translations.is_empty():
 		print(
 			(
@@ -219,7 +219,8 @@ func _initialize() -> void:
 				% translations
 			)
 		)
-	var counts := importer.write_event_report(wanted)
+	# Every map's events, whichever were imported.
+	var counts := importer.write_event_report(importer.map_symbols())
 	print(
 		(
 			"%d events, %d commands, %d not run yet (maps/events.txt)"

@@ -62,17 +62,19 @@ var direction: int:
 
 ## How far it shows from its cell (`offset_screen_x`, `offset_screen_y`) and
 ## its shadow (`offset_shadow_screen_x`, `offset_shadow_screen_y`), in
-## Studio's screen units; set to `null`, 0.
+## Studio's screen units; set to `null`, 0. An event's start from its
+## name's `[offset_x=N]`, `[offset_y=N]`, drawn by its sprite's rest:
+## read with it, set over it.
 var offset_screen_x: Variant:
 	get:
-		return _units(walker.look_offset.x)
+		return _units(walker.look_offset.x) + int(_named_offset().x)
 	set(value):
-		walker.look_offset.x = _pixels(value)
+		walker.look_offset.x = _pixels(value) - _pixels(_named_offset().x)
 var offset_screen_y: Variant:
 	get:
-		return _units(walker.look_offset.y)
+		return _units(walker.look_offset.y) + int(_named_offset().y)
 	set(value):
-		walker.look_offset.y = _pixels(value)
+		walker.look_offset.y = _pixels(value) - _pixels(_named_offset().y)
 var offset_shadow_screen_x: Variant:
 	get:
 		return _units(walker.shadow_offset.x)
@@ -700,6 +702,13 @@ func _unit() -> float:
 	var events: WgEventsService = _events.get_ref()
 	var maps: WgMapsService = events.maps if events != null else null
 	return (float(maps.tile_size()) if maps != null else 16.0) / 32.0
+
+
+## The offset its event's name gives (`_StudioEvents.offset_of`); none for
+## the player.
+func _named_offset() -> Vector2:
+	var event := walker as WgEvent
+	return _StudioEvents.offset_of(event.title) if event != null else Vector2.ZERO
 
 
 func _units(pixels: float) -> int:

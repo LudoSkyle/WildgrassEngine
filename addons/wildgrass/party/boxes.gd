@@ -518,6 +518,7 @@ func _keep(pokemon: WgPokemon) -> void:
 	if config().heal_stored:
 		pokemon.heal()
 	_maker.bind(pokemon)
+	WgTemporaryForms.in_box(pokemon)
 	pokemon.fetch_picture(&"icon", fetch)
 
 

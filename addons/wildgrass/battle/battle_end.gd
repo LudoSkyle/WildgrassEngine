@@ -49,6 +49,7 @@ static func finish(battle: WgBattle, how: StringName) -> void:
 	if how == &"won":
 		_BattleItems.pick_up(battle)
 	battle.write_back_party()
+	_BattleForms.settle(battle)
 
 
 ## Natural Cure (design 41, batch 39), as the reference's: as a battle ends

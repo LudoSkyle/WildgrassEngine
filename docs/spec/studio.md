@@ -2551,6 +2551,44 @@ with the map shown.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
 
+### STU-252 An event named with a height lies on the floor under 1, stands at that height from 2 up
+
+`[z=N]` in an event's name is its height, as the reference reads it. Under
+1 (`[z=0]`, a door, a platform lying flat), the event is drawn `below`:
+under the walkers of its level, whoever walks over it shown above. The
+reference puts such an event back to 1 at its first step; a still one, as
+these are, keeps it. From 2 up, its `height` is N (MVE-140), its level
+kept: drawn over its level's walkers, it meets (blocks, starts, is started
+by) only a walker within 1 of it, while its tiles' passage stays the
+ground's. 1, the ground's, changes nothing.
+
+Known gaps, not choices: `¤` at the start of a name (drawn 2 pixels
+further down the order), and `[alias=name]` (a script naming the event by
+`name`), are not read.
+
+- **Given** events named `§[z=5] Blocker`, `[z=2]Ledge`, `[z=1] Lucie`,
+  `[z=0]Door`, `[z=-1] Mat` and `Runner`, **when** imported, **then** the
+  first two stand at heights 5 and 2, the next and the last at none, the
+  door and the mat drawn below; all on level 0.
+
+Why: The reference's hideout puts blockers and platforms named `[z=5]` on
+a deck reached by height-6 ramps; at level 0 without their height, they
+blocked the player walking under the deck.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1`
+
+### STU-253 An event's offset in its name is read and set by a script as the reference's
+
+`offset_screen_x` and `offset_screen_y` read an event's `[offset_x=N]` and
+`[offset_y=N]` (SCR-035) with what a script added; set, they replace them:
+`null` draws the event on its cell.
+
+- **Given** `§[offset_x=-8][offset_y=32]Platform`, **when** a script
+  reads its offsets, **then** -8 and 32; **when** it sets 40 and `null`,
+  **then** it is drawn 40 units down, none across.
+
+Tests: `tests/studio/event_offset_words_test.gd::test_an_event_s_offset_from_its_name_is_read_and_set_over`
+
 ### STU-150 `gp.search_item` finds an invisible event at most 10 columns and 7 rows away
 
 The dowsing machine (common event 19 of the sample) asks `gp.search_item`,

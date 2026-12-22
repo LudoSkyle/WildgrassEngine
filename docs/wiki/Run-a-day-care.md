@@ -71,7 +71,7 @@ Each egg of the party hatches by itself as the player walks, whether laid at a d
 
 | Call | Does |
 |---|---|
-| `store(id, pokemon)` | leaves it in day care `id`; false if full or none |
+| `store(id, pokemon)` | leaves it in day care `id`, Hoopa Unbound Confined again; false if full or none |
 | `withdraw(id, index)` | takes it back, the other moving up; null if none |
 | `price(id, index)` | 100 by level gained there, plus 100; 0 if none |
 | `pokemon_at(id, index)` | the Pokémon there, left in; null if none |

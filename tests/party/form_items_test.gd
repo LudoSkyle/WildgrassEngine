@@ -36,10 +36,17 @@ func before_test() -> void:
 	_item(
 		&"gracidea",
 		"Gracidea",
-		{"species": ["shaymin"], "form": 1, "moments": ["dawn", "day"], "not_frozen": true}
+		{
+			"species": ["shaymin"],
+			"form": 1,
+			"moments": ["dawn", "day"],
+			"not_frozen": true,
+			"not_fainted": true,
+		}
 	)
 	_item(&"reveal_glass", "Reveal Glass", {"species": ["tornadus"], "form": 1, "back": true})
-	_item(&"prison_bottle", "Prison Bottle", {"species": ["hoopa"], "form": 1})
+	var bottle := {"species": ["hoopa"], "form": 1, "back": true, "days": 3}
+	_item(&"prison_bottle", "Prison Bottle", bottle)
 	_item(&"far_bottle", "Far Bottle", {"species": ["hoopa"], "form": 5})
 	for id: StringName in [&"griseous_orb", &"oran_berry"]:
 		var held := WgItem.new()
@@ -151,7 +158,7 @@ func test_gracidea_makes_shaymin_sky_its_share_of_hp_kept_its_cry_played() -> vo
 	assert_bool(_can(&"gracidea", shaymin)).is_false()
 
 
-func test_gracidea_is_refused_at_night_or_dusk_frozen_to_an_egg_or_another_species() -> void:
+func test_gracidea_is_refused_by_night_frozen_fainted_to_an_egg_or_another_species() -> void:
 	var shaymin := _make(&"shaymin")
 	assert_bool(_can(&"gracidea", shaymin)).is_true()
 	_world.services.daytime.forced_hour = 6.8
@@ -171,6 +178,8 @@ func test_gracidea_is_refused_at_night_or_dusk_frozen_to_an_egg_or_another_speci
 	assert_bool(_can(&"gracidea", shaymin)).is_false()
 	shaymin.status = &"burn"
 	assert_bool(_can(&"gracidea", shaymin)).is_true()
+	shaymin.hp = 0
+	assert_bool(_can(&"gracidea", shaymin)).is_false()
 	assert_bool(_can(&"gracidea", _make(&"pichu"))).is_false()
 	var egg := _make(&"shaymin")
 	egg.steps_left = 100
@@ -187,12 +196,15 @@ func test_the_reveal_glass_turns_tornadus_therian_and_back() -> void:
 	assert_array(_cries).is_equal([[&"tornadus", 1], [&"tornadus", 0]])
 
 
-func test_the_prison_bottle_unbinds_hoopa_once_and_a_form_it_has_not_is_refused() -> void:
+func test_the_prison_bottle_unbinds_hoopa_for_3_days_and_binds_it_back() -> void:
 	var hoopa := _make(&"hoopa")
 	assert_bool(_can(&"far_bottle", hoopa)).is_false()
+	assert_array(await _apply(&"prison_bottle", hoopa)).is_equal([1, ["Hoopa changed Forme!"]])
+	assert_array([hoopa.form, hoopa.form_days]).is_equal([1, 3])
+	assert_bool(_can(&"prison_bottle", hoopa)).is_true()
 	await _apply(&"prison_bottle", hoopa)
-	assert_int(hoopa.form).is_equal(1)
-	assert_bool(_can(&"prison_bottle", hoopa)).is_false()
+	assert_array([hoopa.form, hoopa.form_days]).is_equal([0, 0])
+	assert_array(_cries).is_equal([[&"hoopa", 1], [&"hoopa", 0]])
 	# Fainted, it stays so.
 	var fainted := _make(&"hoopa")
 	fainted.hp = 0

@@ -519,10 +519,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	# Its sprite's rest: the walker keeps it as it moves and jumps.
-	sprite.position = (
-		Vector2(_tag_value(_offset_x, name), _tag_value(_offset_y, name))
-		* (cell_size / OFFSET_UNITS)
-	)
+	sprite.position = offset_of(name) * (cell_size / OFFSET_UNITS)
 	node.add_child(sprite)
 	node.casts_shadow = not (name.begins_with(NO_SHADOW) or name.begins_with(SUP))
 	var raised := _height.search(name)
@@ -531,6 +528,12 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 		node.below = z < 1
 		node.height = z if z >= 2 else 0
 	return node
+
+
+## How far an event named `name` is drawn from its cell, in Studio's screen
+## units (`OFFSET_UNITS`): its `[offset_x=N]` and `[offset_y=N]`.
+static func offset_of(name: String) -> Vector2:
+	return Vector2(_tag_value(_offset_x, name), _tag_value(_offset_y, name))
 
 
 ## The number `tag` reads in an event's `name`; 0 without it.
