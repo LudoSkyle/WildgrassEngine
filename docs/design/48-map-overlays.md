@@ -234,6 +234,8 @@ Wildgrass.overlays.stop()
 | A fog or panorama set by an event, then a load | gone: the map starts again from its tileset's | **proposed: kept** (an event that set it and will not run again would leave the map without it); else as the reference |
 | The fog kept by `save_this_fog`, then quitting | forgotten (not in the save) | **proposed: kept** in the save |
 | An unknown preset | an error stops the script | reported, nothing starts, the script goes on |
+| The subtract blend | the map taken from the overlay | the overlay taken from the map, as the name says |
+| The overlay and screen blends | the opacity setting ignored | the opacity setting followed, as by the other blends |
 | Fog and panorama hue | ignored | ignored, as the reference: a Studio project was made looking at it |
 | The overlay's clock after a load | from 0 | from 0 |
 
