@@ -1216,7 +1216,8 @@ time (its height |cos(2.5πt)·e^(−2t)|), a `ball_bounce` at 0.2, 0.6 and
 foe's bar gone, the ball left where it is. Else: `ball_break`, 0.5 s
 breaking, then the foe grows back in 0.2 s and the ball is gone. The
 engine's ball rocks as it shakes, sparkles then dims once it caught, and
-fades as it breaks.
+fades as it breaks. A critical capture adds its sound as it is thrown
+(SND-056).
 
 - **Given** a ball that catches after three shakes, **when** thrown,
   **then** `send_out` at once, `ball_open` 0.8 s in, the bounces 1.5, 1.9 and 2.3 s in, the

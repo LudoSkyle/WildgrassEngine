@@ -99,7 +99,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `hall_of_fame`, `hall_of_fame_sound` | music, effect | the Hall of Fame's music, and the sound as each Pokémon comes on (see [Enter the Hall of Fame](Enter-the-Hall-of-Fame)) |
 | `exclamation` | effect | a trainer sees the player |
 | `caught` | jingle | a Pokémon is caught |
-| `battle_start`, `send_out`, `ball_open`, `shiny` (a shiny Pokémon comes in), `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `mega_evolve` | effect | in a battle, as their names say |
+| `battle_start`, `send_out`, `ball_open`, `shiny` (a shiny Pokémon comes in), `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `critical_capture` (its ball is thrown), `mega_evolve` | effect | in a battle, as their names say |
 
 Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the mining game's `mining`, `mining_ping` and the others ([Set up the mining game](Set-up-the-mining-game)), the picture puzzle's `puzzle_step` and the others ([Set up a picture puzzle](Set-up-a-picture-puzzle)), Voltorb Flip's `voltorb_points` and the others ([Set up Voltorb Flip](Set-up-Voltorb-Flip)), the battle's `ability`, poison hurting on the map's `poison` ([Make Pokémon grow](Make-Pokemon-grow#walking-on-the-map)).
 

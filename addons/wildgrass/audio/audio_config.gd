@@ -51,6 +51,7 @@ const ROLES: Dictionary[String, String] = {
 	"ball_caught": "effect",
 	"ball_break": "effect",
 	"ball_deflect": "effect",
+	"critical_capture": "effect",
 	"mega_evolve": "effect",
 	"surf": "music",
 	"bike": "music",
