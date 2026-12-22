@@ -30,7 +30,7 @@ A **new game** fades to black over `fade_seconds`, resets every part of the game
 | Splash images, background, logo | `res://graphics/titles/` (any path) | PNG, shown whole and centred |
 | The title's music | `res://audio/music/` | a music name (see [Play music and sounds](Play-music-and-sounds)) |
 | Your own title screen | `res://screens/title_screen.tscn` | a scene inheriting `res://addons/wildgrass/title/title_screen.tscn` |
-| Its words | your translations | keys `wg.title.play`, `wg.title.options`, `wg.title.quit`, `wg.title.prompt` |
+| Its words | your translations | keys `wg.title.play`, `wg.title.options`, `wg.title.credits`, `wg.title.quit`, `wg.title.prompt` |
 | The credits | `res://config/credits.json` or `.tres` | `WgCreditsConfig` |
 
 ## Steps
