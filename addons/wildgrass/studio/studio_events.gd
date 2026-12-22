@@ -89,6 +89,7 @@ const COMMANDS: Dictionary[int, String] = {
 	340: "Abort Battle",
 	351: "Call Menu Screen",
 	352: "Call Save Screen",
+	# Kept raw on purpose: the engine has no game over screen.
 	353: "Game Over",
 	354: "Return to Title Screen",
 	355: "Script",
