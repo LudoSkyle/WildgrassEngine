@@ -3204,3 +3204,60 @@ Tests: `tests/studio/moves_abilities_natures_test.gd::test_secret_power_s_map_us
 Why: Studio's data gives Secret Power common event 30, "Rock climb
 (check)", which the reference runs from the party screen; the reference
 has no secret bases.
+
+## Studio's protagonists
+
+### STU-380 `switch_player` switches the parts its options leave on
+
+The reference's keyword arguments are a dictionary last, each part on
+unless given false; every one off, nothing happens.
+
+- **Given** a potion and 500 money, **when** `switch_player("brendan",
+  "may")` runs, then `switch_player("may", "brendan")`, **then** both are
+  gone, then back.
+- **Given** a potion and money, **when** it runs with `{"switch_bag":
+  false, "switch_pokedex": false}`, **then** the potion stays, the money
+  goes.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_sets_every_part_aside_and_takes_the_other_s_back`,
+`tests/studio/player_words_test.gd::test_switch_player_s_flags_keep_their_parts_with_the_one_playing`,
+`tests/studio/player_words_test.gd::test_switch_player_with_every_flag_off_does_nothing`
+
+### STU-381 `switch_player_safe` switches from variable 51, at first 1
+
+- **Given** variable 51 unset, **when** `switch_player_safe("may")` runs,
+  **then** the parts are set aside under "1" and variable 51 is "may";
+  `switch_player_safe(1)` switches back, variable 51 the number 1; again,
+  nothing.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_safe_reads_and_writes_variable_51_as_one_at_first`
+
+Why: the reference counts variable 51 from 1 (its actors' first).
+
+### STU-382 Pokémon stolen and each part alone, by the reference's words
+
+- **Given** two Pokémon, **when** `steal_pokemon([1], "thief")` runs,
+  **then** the second leaves;
+  `retreive_stolen_pokemon("thief")` gives it back; with `no_save` none
+  is kept.
+- **Given** a bag, **when** `empty_and_save_bag()` runs, **then** the
+  items go, the money stays;
+  each `empty_and_save_<part>("x")` and `retrieve_saved_<part>("x")` sets
+  aside and takes back that part alone; the names 2 and 2.0 are one.
+
+Tests: `tests/studio/player_words_test.gd::test_pokemon_stolen_are_given_back_and_an_unsaved_theft_keeps_none`,
+`tests/studio/player_words_test.gd::test_each_part_is_set_aside_and_taken_back_alone`
+
+Why: the reference's `combine_with_saved_bag`, `..._pokedex` and
+`..._money` are not handled: no Studio project uses them, and a script
+writes them with the bag's, the Pokédex's and the money's own words.
+
+### STU-383 Variables 1 to 3 follow a change of protagonist
+
+- **Given** Studio's bindings and a species caught, **when**
+  `switch_player_safe("may")` runs, **then** variable 1 is the new
+  trainer's id, variables 2 and 3 are 0; released, the bindings give the
+  protagonists' `current_value` back.
+
+Tests: `tests/studio/player_words_test.gd::test_studio_s_variables_1_to_3_follow_a_switch`
+

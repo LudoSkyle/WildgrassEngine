@@ -71,6 +71,8 @@ var particles: WgParticlesService
 var lights: WgLightsService
 ## How the player looks: its sheets (feature 24).
 var player_look: WgPlayerLookService
+## The protagonists played in turn, each keeping their own parts (feature 50).
+var protagonists: WgProtagonistsService
 var pokedex: WgPokedexService
 var encounters: WgEncountersService
 ## The honey trees (feature 42).
@@ -246,6 +248,12 @@ func build(parent: Node, screen_layer: Node) -> void:
 	lights.story = story
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
+	protagonists = make(
+		&"protagonists",
+		WgProtagonistsService,
+		[log, story, bag, party, trainer, player_look, pokedex]
+	)
+	events.protagonists = protagonists
 	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
 	ride.start_common = events.start_common
 	ride.story = story
@@ -535,6 +543,7 @@ func _add_parts() -> void:
 	save.add_part(&"lights", lights.state, lights.restore, lights.reset)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
+	save.add_part(&"protagonists", protagonists.state, protagonists.restore, protagonists.reset)
 	save.add_part(&"audio", audio.state, audio.restore_state, audio.reset_state)
 	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
 	save.add_part(

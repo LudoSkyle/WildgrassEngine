@@ -103,8 +103,8 @@ Parts are restored in the order added, each awaited. The engine's parts:
 `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
 `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`,
 `encounters`, `zones`, `nuzlocke`, `mining`, `followers`, `ride`, `map`,
-`lights`, `screen`, `look`, `audio`, `lists`, `timer`, `messages`. A name
-added twice is refused, logged.
+`lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`,
+`messages`. A name added twice is refused, logged.
 
 - **Given** a game's part whose restore waits on a signal, and one added
   after it, **when** the game is loaded, **then** the second, the load
@@ -437,6 +437,15 @@ See MSG-077 and MSG-078.
 ### SAV-037 What the debug tools force is never saved
 
 See DBG-030.
+
+### SAV-090 What protagonists set aside is kept
+
+- **Given** a switch to May, **when** the `protagonists` and `story`
+  parts go through JSON and back, **then** switching back takes the first
+  protagonist's parts back; what is set aside under a name and is not a
+  dictionary is left out.
+
+Tests: `tests/party/protagonists_test.gd::test_kept_by_the_save_through_json`
 
 ## The save screen
 
