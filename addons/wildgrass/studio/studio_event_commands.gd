@@ -9,6 +9,7 @@ const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _Conditions := preload("res://addons/wildgrass/studio/studio_event_conditions.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
+const _StudioFogs := preload("res://addons/wildgrass/studio/studio_fogs.gd")
 
 ## RPG Maker's numbers of Studio's buttons, as Button Input Processing (105)
 ## gives them; L3, R3, START and SELECT have no action in the engine.
@@ -298,12 +299,43 @@ func build_command(command: Dictionary) -> WgEventCommand:
 				)
 				return graphic
 		204:
-			# Its battle background (2); the panorama's and the fog's stay raw.
-			if int(p[0]) == 2:
-				var chosen := WgEventBattleBackground.new()
-				if not str(p[1]).is_empty():
-					chosen.background = _picture("battlebacks", str(p[1]))
-				return chosen
+			# Its panorama (0), fog (1) and battle background (2), each
+			# none for no name.
+			match int(p[0]):
+				0:
+					var panorama := WgEventPanorama.new()
+					if not str(p[1]).is_empty():
+						panorama.picture = _picture("panoramas", str(p[1]))
+					return panorama
+				1:
+					# Its name, hue (ignored), opacity, blend, zoom and drift.
+					if p.size() > 7:
+						return _map_fog(p)
+				2:
+					var chosen := WgEventBattleBackground.new()
+					if not str(p[1]).is_empty():
+						chosen.background = _picture("battlebacks", str(p[1]))
+					return chosen
+		205:
+			var toned_fog := WgEventFogTone.new()
+			var fog_tone := _four(p[0])
+			toned_fog.tone = Vector4(fog_tone[0], fog_tone[1], fog_tone[2], fog_tone[3])
+			toned_fog.seconds = _StudioFogs.seconds(int(p[1]))
+			return toned_fog
+		206:
+			var faded_fog := WgEventFogOpacity.new()
+			faded_fog.opacity = clampi(int(p[0]), 0, 255) / 255.0
+			faded_fog.seconds = _StudioFogs.seconds(int(p[1]))
+			return faded_fog
+		207:
+			var animated := WgEventCharacterAnimation.new()
+			animated.character = int(p[0])
+			var number := int(p[1])
+			if number > 0:
+				animated.animation = events.battle_animation(number)
+				if animated.animation == null:
+					events.problems.append("no animation %d" % number)
+			return animated
 		221:
 			return WgEventFreezeScreen.new()
 		222:
@@ -477,11 +509,22 @@ func _picture_command(code: int, p: Array) -> WgEventPicture:
 	return made
 
 
-## Picture `name` of `kind` (`pictures`, `transitions`, `battlebacks`)
-## where the game has it; null, reported, if it has none.
+## Change Map Settings' fog (204 kind 1) as `WgEventMapFog`: none for no
+## name, or for a picture the game lacks (reported).
+func _map_fog(p: Array) -> WgEventMapFog:
+	var made := WgEventMapFog.new()
+	var picture := _picture("fogs", str(p[1])) if not str(p[1]).is_empty() else null
+	if picture != null:
+		made.fog = _StudioFogs.fog(picture, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
+	return made
+
+
+## Picture `name` of `kind` (`pictures`, `transitions`, `panoramas`,
+## `fogs`, `battlebacks`) where the game has it; null, reported, if it has
+## none.
 func _picture(kind: String, name: String) -> Texture2D:
 	var events := _reader()
-	var path := events.folder_of(kind).path_join(name + ".png")
+	var path := events.picture_path(kind, name)
 	var found: Texture2D = events.texture_of.call(path) if events.texture_of.is_valid() else null
 	if found == null:
 		events.problems.append("no picture %s" % path)

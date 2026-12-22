@@ -9,6 +9,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _Routes := preload("res://addons/wildgrass/studio/studio_event_routes.gd")
 const _Commands := preload("res://addons/wildgrass/studio/studio_event_commands.gd")
 const _Conditions := preload("res://addons/wildgrass/studio/studio_event_conditions.gd")
+const _StudioAnimations := preload("res://addons/wildgrass/studio/studio_animations.gd")
 
 ## RPG Maker's commands, by code, as the report names them.
 const COMMANDS: Dictionary[int, String] = {
@@ -97,6 +98,8 @@ const COMMANDS: Dictionary[int, String] = {
 ## The lines that go on a command before them: text, choices' and branches'
 ## ends, comments, move routes, scripts.
 const CONTINUATIONS: Array[int] = [401, 402, 403, 408, 509, 655]
+## Change Map Settings (204): the pictures of its kinds, by number.
+const MAP_SETTINGS: Dictionary[int, String] = {0: "panoramas", 1: "fogs", 2: "battlebacks"}
 ## A battle's branches, If Win, If Escape, If Lose: the results each runs
 ## its block for (step 10). A Pokémon roared away counts as fled.
 const BATTLE_BRANCHES: Dictionary[int, Array] = {
@@ -225,6 +228,18 @@ var pictures_folder := "res://graphics/pictures"
 var transitions_folder := "res://graphics/transitions"
 ## Where the battle backgrounds an event chooses go (feature 33).
 var battlebacks_folder := "res://graphics/battlebacks"
+## Where the panoramas and fogs an event shows go: the tilesets' (feature
+## 48).
+var panoramas_folder := "res://maps/panoramas"
+var fogs_folder := "res://maps/fogs"
+## Gives the engine's animation of RPG Maker's animation, by its number,
+## in place of `battle_animation()`'s own.
+var battle_animation_of := Callable()
+## Where the animations events show go: the moves' (feature 47).
+var animations_folder := "res://graphics/animations"
+## Whether `battle_animation()` writes the animations it gives (the maps'
+## import), or only finds them written (its report).
+var writes_animations := false
 ## The commands kept raw, by what they are: "Show Text", "script give_item".
 var raw_counts: Dictionary[String, int] = {}
 ## Each Studio map's id (its RPG Maker number) and its dbSymbol, the engine's
@@ -236,6 +251,9 @@ var _berry_commons: Array[int] = []
 var _berry_commons_read := false
 
 var _reader := _Reader.new()
+## Studio's animations, read once, and those written by this reader.
+var _animations: _StudioAnimations
+var _animations_written: Array[String] = []
 var _routes: _Routes
 var _commands: _Commands
 
@@ -443,10 +461,11 @@ static func _uncut(name: String) -> String:
 	return name.replace("\n", "")
 
 
-## The pictures (231), transition pictures (222) and battle backgrounds
-## (204's, and those scripts name: `battleback_name = 'back_ice'`) the
-## commands of `lists` show: `[kind, name]` each (`pictures`,
-## `transitions`, `battlebacks`), once.
+## The pictures (231), transition pictures (222), panoramas, fogs and
+## battle backgrounds (204's, and the backgrounds scripts name:
+## `battleback_name = 'back_ice'`) the commands of `lists` show: `[kind,
+## name]` each (`pictures`, `transitions`, `panoramas`, `fogs`,
+## `battlebacks`), once.
 static func pictures_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
@@ -454,11 +473,11 @@ static func pictures_of(lists: Array) -> Array[Array]:
 			if not command is Dictionary or code_of(command) not in [204, 222, 231]:
 				continue
 			var p: Array = parameters_of(command)
-			var kind: String = {204: "battlebacks", 222: "transitions"}.get(
-				code_of(command), "pictures"
-			)
-			if kind == "battlebacks" and int(p[0]) != 2:
-				continue
+			var kind: String = {222: "transitions"}.get(code_of(command), "pictures")
+			if code_of(command) == 204:
+				kind = MAP_SETTINGS.get(int(p[0]), "")
+				if kind.is_empty():
+					continue
 			var named := str(p[1] if kind != "transitions" else p[0])
 			if not named.is_empty() and not [kind, named] in found:
 				found.append([kind, named])
@@ -476,12 +495,69 @@ static func sound_file(data: String, folder: String, name: String) -> String:
 	return _StudioSounds.sound_file(data, folder, name)
 
 
-## Where the pictures of `kind` (`pictures`, `transitions`,
-## `battlebacks`) go in the game.
+## Where the pictures of `kind` (`pictures`, `transitions`, `panoramas`,
+## `fogs`, `battlebacks`) go in the game.
 func folder_of(kind: String) -> String:
-	return {"transitions": transitions_folder, "battlebacks": battlebacks_folder}.get(
-		kind, pictures_folder
+	return (
+		{
+			"transitions": transitions_folder,
+			"panoramas": panoramas_folder,
+			"fogs": fogs_folder,
+			"battlebacks": battlebacks_folder
+		}
+		. get(kind, pictures_folder)
 	)
+
+
+## Where the picture `name` of `kind` goes in the game, its file's
+## `extension`: a panorama's and a fog's name in lower case, as the
+## tilesets' (feature 48).
+func picture_path(kind: String, name: String, extension := "png") -> String:
+	var file := name.to_lower() if kind in ["panoramas", "fogs"] else name
+	return folder_of(kind).path_join(file + "." + extension)
+
+
+## The engine's animation of RPG Maker's `number`, for Show Animation
+## (207; feature 48), in `animations_folder`: written there the first time
+## this reader meets it if it `writes_animations`, its sheet imported
+## (copied with the events' pictures); null if Studio has none, or if it is
+## not written.
+func battle_animation(number: int) -> WgBattleAnimation:
+	if battle_animation_of.is_valid():
+		return battle_animation_of.call(number)
+	var file := studio_animations().file_of(number)
+	if file.is_empty():
+		return null
+	var path := animations_folder.path_join(file)
+	if writes_animations and not path in _animations_written:
+		_animations_written.append(path)
+		studio_animations().write_animations_of({file: [number, false]})
+	return load(path) as WgBattleAnimation if ResourceLoader.exists(path) else null
+
+
+## Studio's animations, read once; their problems are the reader's, and
+## they are written in `animations_folder`.
+func studio_animations() -> _StudioAnimations:
+	if _animations == null:
+		_animations = _StudioAnimations.new(data_folder.trim_suffix("/"))
+		_animations.problems = problems
+	_animations.animations_folder = animations_folder
+	return _animations
+
+
+## The animations Show Animation (207) plays in `lists`, by their number,
+## once; none (0) left out.
+static func animations_of(lists: Array) -> Array[int]:
+	var found: Array[int] = []
+	for list: Variant in lists:
+		for command: Variant in list if list is Array else []:
+			if not command is Dictionary or code_of(command) != 207:
+				continue
+			var p: Array = parameters_of(command)
+			var number := int(p[1]) if p.size() > 1 else 0
+			if number > 0 and not number in found:
+				found.append(number)
+	return found
 
 
 ## Where the sheet `name` goes in the game.

@@ -165,7 +165,9 @@ func write_effects(lists: Array, audio_folder: String) -> Array[String]:
 
 ## Copies what the command `lists` play and show into the game, once each:
 ## their music, ambiences, jingles and effects into `audio_folder`, their
-## pictures and transition pictures into the folders of `events`. Returns
+## pictures, transition pictures, panoramas, fogs and battle backgrounds
+## where `events` finds them (`picture_path`), the sheets and sounds of the
+## animations they play. Returns
 ## the files written.
 func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> Array[String]:
 	var written: Array[String] = []
@@ -190,14 +192,14 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 			problems.append("no picture graphics/%s/%s.png" % entry)
 			continue
 		copies.append(
-			[
-				source,
-				events.folder_of(entry[0]).path_join(
-					entry[1] + "." + source.get_extension().to_lower()
-				)
-			]
+			[source, events.picture_path(entry[0], entry[1], source.get_extension().to_lower())]
 		)
 	written.append_array(_write_copies(copies))
+	# The sheets and sounds of the animations Show Animation (207) plays.
+	var animations := events.studio_animations()
+	animations.sounds_folder = audio_folder.path_join(EFFECTS[0])
+	var shown := animations.shown(_StudioEvents.animations_of(lists))
+	written.append_array(animations.write_media_of(shown))
 	return written
 
 
