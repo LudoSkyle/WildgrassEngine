@@ -5899,7 +5899,8 @@ whatever keeps it from eating (Unnerve, Magic Room), used up, then the
 stage (the move's `stat_changes`, else +2). With no berry held it can't be
 chosen, "You can't use this move!" (`refusal()` of `move_procedure.gd`,
 asked by `move_refusal()` of `battle_field.gd`: the menu, the choice, the
-AI); its berry lost since, "But it failed!".
+AI; with no other move left, Struggle); its berry lost since, "But it
+failed!".
 
 - **Given** a user holding a Sitrus Berry, **when** it is used, **then**
   the berry's HP come back, its Defense is at +2, the berry is gone for
@@ -5909,7 +5910,8 @@ Tests: `tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_eats_its_be
 `tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_wakes_cheek_pouch_once`,
 `tests/battle/team_and_stats_moves_test.gd::test_a_berry_with_no_effect_of_its_own_is_eaten_and_used_up_too`,
 `tests/battle/team_and_stats_moves_test.gd::test_what_symbiosis_gives_in_its_place_is_kept`,
-`tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_can_t_be_chosen_without_a_berry`
+`tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_can_t_be_chosen_without_a_berry`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_leaves_out_a_move_refused_and_struggle_comes_with_none_left`
 
 Why: Better than the reference: Unnerve and Magic Room don't stop it, as
 the main games (Bulbapedia and the Pokémon fandom wiki saying so, none
