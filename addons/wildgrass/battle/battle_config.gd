@@ -403,6 +403,12 @@ const _SKY_REACHING: Array[String] = [
 @export var one_species_moves: Dictionary[String, String] = {
 	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1", "techno_blast": "genesect"
 }
+## What a move becomes from a species' form, as the reference's: a move's id
+## -> `species/form` (or the species alone, any other form) -> `power` and
+## `blows` (Water Shuriken, always three of 20 from Ash-Greninja).
+@export var form_moves: Dictionary[String, Dictionary] = {
+	"water_shuriken": {"greninja/1": {"power": 20, "blows": 3}},
+}
 ## The status an item thrown by Fling gives its target, as the
 ## reference's, given with all its tests: an item's id -> its status.
 @export var fling_statuses: Dictionary[String, String] = {

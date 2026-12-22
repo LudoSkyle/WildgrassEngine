@@ -171,6 +171,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `pickup_items` | empty: the engine's (`pickup_items.gd`) | Pickup's finds by place (`grass`, `cave`, `water`, `common`), each eleven rows (a tenth of the highest level each) of ten items |
 | `camouflage_types` | regular ground and building: Normal; grass: Grass; desert and shallow water: Ground; cave: Rock; water: Water; snow and icy cave: Ice; volcanic: Fire; burial: Ghost; soaring: Flying; space: Dragon; … each terrain's | Camouflage's type by the battle's place; a place not there keeps the move off |
 | `one_species_moves` | Dark Void: `darkrai`; Hyperspace Fury: `hoopa/1`; Techno Blast: `genesect` | the moves only a species (and form, after `/`) may use; another fails |
+| `form_moves` | Water Shuriken: `greninja/1`, `power` 20 and `blows` 3 | what a move becomes from a species and form (or a species alone, any other form) |
 | `out_of_reach_doubled` | Earthquake and Magnitude on Dig, Gust and Twister on Fly and Bounce, Surf and Whirlpool on Dive | the moves dealing twice their damage to a Pokémon hidden by each |
 | `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
 | `rampage_turns` | `[2, 3]` | Outrage's turns |
