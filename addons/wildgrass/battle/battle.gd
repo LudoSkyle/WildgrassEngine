@@ -444,9 +444,11 @@ func play_turn() -> Array[WgBattleEvent]:
 		return _take_events()
 	turn += 1
 	_mid_turn = true
+	for side: Array in sides:
+		for battler: WgBattler in side:
+			battler.acted = false
 	for battler in fighting():
 		battler.last_battle_turn = turn
-		battler.acted = false
 		battler.used_item = false
 		battler.attack_order = -1
 	_meet()
@@ -726,6 +728,8 @@ func _meet() -> void:
 func _recall(battler: WgBattler) -> void:
 	battler.position = -1
 	battler.reset_stages()
+	battler.raised_on = -1
+	battler.lowered_on = -1
 	battler.add_type(&"")
 	for effect in battler.effects:
 		effect.kill()
