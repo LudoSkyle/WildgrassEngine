@@ -72,7 +72,7 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 | `portrait` | none | a picture beside the box: a `Texture2D` or a name in the graphics folder; or several, an array of `{"picture", "x", "opacity", "mirror"}` (`x` in game pixels from the left, from the right if negative; `opacity` 0 to 255) |
 | `inset` | none | a picture inside the frame at the text's top left, the text beside it (a town's sign) |
 | `style` | `Wildgrass.dialogue.style` | the frame: the theme type variation `MessageFrame_<style>` |
-| `speaker_style` | the scene's | the speaker's frame: `MessageSpeaker_<style>` |
+| `speaker_style` | the config's `speaker_style`, else the frame the player picked | the speaker's frame: `MessageSpeaker_<style>`; the scene's own where your Theme has none for the player's |
 | `place` | `bottom` | `top`, `middle` |
 | `align` | `left` | `center`, `right` |
 | `font` | the scene's | the text's font: the theme type variation `MessageText_<font>` |
@@ -175,6 +175,7 @@ A box of your own may override `_faded_in()` (what else fades in), `_place_inset
 | `repeating` | `["up", "down", "left", "right"]` | keys that repeat when held, on any screen |
 | `repeat_delay`, `repeat_interval` | 0.35, 0.11 | seconds before a held key repeats, then between repeats |
 | `frames` | none | the frames the player may pick: `{"style", "name"}`, `name` a text |
+| `speaker_style` | `""` | the frame of every speaker's name (`MessageSpeaker_<style>`); empty: the one the player picked |
 | `colors` | none | numbered text colors (`"#rrggbb"`), for a Studio project's scripts; the engine's box does not read them |
 
 ## The dialogue in code

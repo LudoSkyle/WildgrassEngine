@@ -42,6 +42,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## The frames the player may pick in the options, each `{"style", "name"}`:
 ## the box's `style` (feature 4), and its name, a text.
 @export var frames: Array[Dictionary] = []
+## The frame of every speaker's window (`MessageSpeaker_<style>`), unless a
+## message gives its own; empty: the frame the player picks.
+@export var speaker_style := ""
 ## Text colors by number (`"#rrggbb"`): a game's numbered colors (a Studio
 ## project's palette, its `\c[n]`).
 @export var colors: Array = []

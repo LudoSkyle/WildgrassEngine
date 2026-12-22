@@ -367,6 +367,12 @@ func test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_
 	_press("ui_accept")
 	_world.dialogue.say("Plain.", {"speaker": "Malo"})
 	assert_array(window.call()).is_equal(["StudioName", 16.0])
+	box.advance(10.0)
+	_press("ui_accept")
+	# The frame the player picks: the name's too.
+	_world.dialogue.style = "m_1"
+	_world.dialogue.say("Picked.", {"speaker": "Malo"})
+	assert_array(window.call()).is_equal(["MessageSpeaker_m_1", 14.0])
 
 
 func _studio_box_with_frames() -> void:

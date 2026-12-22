@@ -63,6 +63,15 @@ static func dialogue_frames(look: Dictionary) -> Array:
 	return frames
 
 
+## The skin the project gives its speakers' windows (`nameWindowSkin`), ""
+## if none.
+static func speaker_skin(data_folder: String) -> String:
+	var texts := _json(data_folder.path_join("configs/texts_config.json"))
+	var messages: Dictionary = (texts.get("messages", {}) as Dictionary).get("any", {})
+	var skin: Variant = messages.get("nameWindowSkin")
+	return skin if skin is String else ""
+
+
 static func _json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}

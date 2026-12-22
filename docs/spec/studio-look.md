@@ -263,12 +263,18 @@ Tests: `tests/studio/choices_look_test.gd::test_the_mouse_reaches_studio_s_choic
 
 Tests: `tests/studio/look_test.gd::test_the_box_fades_as_the_reference_s`
 
-### SLK-019 The speaker's window takes a frame's skin for one message, then Studio's name window
+### SLK-019 The speaker's window takes a frame's skin for one message, then the player's, Studio's name window with none picked
 
 - **Given** a message with the speaker in `m_1`, **when** it shows, **then**
   its window is `m_1`'s; the next, `StudioName`.
+- **Given** the player's frame `m_1`, **then** it is `m_1`'s (MSG-091): the
+  reference keeps `message` for every speaker.
+- **Given** a project whose messages have a `nameWindowSkin`, **when**
+  imported, **then** the `dialogue` config's `speaker_style` is it; none,
+  the config's is left as it is.
 
-Tests: `tests/studio/look_test.gd::test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_s_name`
+Tests: `tests/studio/look_test.gd::test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_s_name`,
+`tests/studio/speaker_skin_import_test.gd::test_the_project_s_skin_for_its_speakers_is_read`
 
 ### SLK-020 A skin no frame names dresses the box's windows for its message
 

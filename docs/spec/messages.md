@@ -288,6 +288,29 @@ Tests: `tests/dialogue/message_test.gd::test_another_screen_can_show_a_message`,
 Tests: `tests/dialogue/message_test.gd::test_a_message_s_font_is_its_text_s_variation_the_next_without_it_the_scene_s`,
 `tests/dialogue/message_test.gd::test_a_scene_s_own_text_variation_is_the_one_given_back`
 
+### MSG-091 A speaker's window takes the frame the player picked, unless a message or the config gives it one
+
+The player's (`Wildgrass.dialogue.style`), whatever frame the message
+itself has (a sign's). First the message's `speaker_style`, then the
+`dialogue` config's `speaker_style`, then `MessageSpeaker_<style>` of the
+frame picked if the theme has it, else the box scene's own variation.
+
+- **Given** the player's frame "gold" and a theme with
+  `MessageSpeaker_gold`, **when** Alix speaks, **then** the speaker's
+  window is that one, in a message of style "sign" too; with a
+  `speaker_style` "plain", `MessageSpeaker_plain`, for that message alone.
+- **Given** the player's frame "dark" the theme has no speaker's window
+  for, or none picked, **then** the scene's own.
+- **Given** the config's `speaker_style` "plain", **then**
+  `MessageSpeaker_plain` whatever the player picked; a message's own wins.
+
+Why: the reference keeps one skin for every speaker, so the name stays in
+the first frame when the player picks another. Chosen 2026-12-22.
+
+Tests: `tests/dialogue/speaker_frame_test.gd::test_the_speaker_s_window_follows_the_player_s_frame_a_message_s_own_wins`,
+`tests/dialogue/speaker_frame_test.gd::test_a_frame_the_theme_has_no_speaker_s_window_for_leaves_the_scene_s`,
+`tests/dialogue/speaker_frame_test.gd::test_the_config_s_frame_wins_over_the_player_s`
+
 ### MSG-022 A message holding a narrating tag shows no speaker
 
 The next message shows its speaker again.
