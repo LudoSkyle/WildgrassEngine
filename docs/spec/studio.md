@@ -3413,3 +3413,25 @@ writes them with the bag's, the Pokédex's and the money's own words.
 
 Tests: `tests/studio/player_words_test.gd::test_studio_s_variables_1_to_3_follow_a_switch`
 
+
+## Studio's videos
+
+### STU-390 `play_movie` plays a file of the Studio project's folder and waits for it
+
+- **Given** a video at `Movies/intro.tres` in the Studio project's
+  folder, **when** a script runs
+  `await play_movie("Movies/intro.tres", true, 0.05)`, **then** the
+  `video` screen plays it pixelated, skipped after 0.05 seconds, and the
+  script goes on once confirm closes it.
+- **Given** `play_movie("Movies/intro.tres")`, **then** it is never
+  skipped nor pixelated.
+- **Given** a movie missing, **then** it is logged with its path in the
+  project's folder and the script goes on.
+
+Tests: `tests/studio/movie_words_test.gd::test_play_movie_plays_a_file_of_the_studio_folder_and_waits_for_it`,
+`tests/studio/movie_words_test.gd::test_by_default_play_movie_is_never_skipped_nor_pixelated`,
+`tests/studio/movie_words_test.gd::test_a_movie_missing_is_logged_and_the_script_goes_on`
+
+Why: the reference plays WebM through the library it carries; Godot plays
+Ogg Theora alone, so a Studio project's videos are converted to `.ogv`
+or read by an addon of the game.

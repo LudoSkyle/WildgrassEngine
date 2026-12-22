@@ -94,6 +94,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `splash` | `title/splash_screen.tscn` | `WgSplashScreen` | [Set up the title screen](Set-up-the-title-screen) |
 | `language_choice` | `title/language_choice_screen.tscn` | `WgLanguageChoiceScreen` | [Set up the title screen](Set-up-the-title-screen) |
 | `credits` | `title/credits_screen.tscn` | `WgCreditsScreen` | [Set up the title screen](Set-up-the-title-screen) |
+| `video` | `video/video_screen.tscn` | `WgVideoScreen` | [Play a video](Play-a-video) |
 | `save` | `save/save_screen.tscn` | `WgSaveScreen` | [Save the game](Save-the-game) |
 | `save_slots` | `save/save_slots_screen.tscn` | `WgSaveSlotsScreen` | [Save the game](Save-the-game) |
 | `menu` | `menu/menu_screen.tscn` | `WgMenuScreen` | [Add a menu entry](Add-a-menu-entry) |

@@ -151,6 +151,7 @@ The last two exist only with the Studio module. A Studio project gets most confi
 | `common_events` | `res://common_events/` | [Add a common event](Add-a-common-event) |
 | `particles` | `res://particles/` | [Show an emotion](Show-an-emotion) |
 | `trainers` | `res://trainers/` | [Add a trainer](Add-a-trainer) |
+| `videos` | `res://videos/` | videos named by a short path: [Play a video](Play-a-video) |
 
 An import module adds its own kinds: the Studio module adds `data` (`res://Data/`) and `studio` (`res://`). In code, `Wildgrass.paths.resolve(&"maps", "town.tscn")` gives a file's full path, `Wildgrass.paths.root(&"maps")` the folder, and `Wildgrass.paths.texture(path)` a picture: the imported resource, else the PNG file read as it is (null if none, no error for a missing one).
 
@@ -158,7 +159,7 @@ An import module adds its own kinds: the Studio module adds `data` (`res://Data/
 
 Each is `Wildgrass.<name>`, typed (`Wildgrass.party` is a `WgPartyService`). These are replaceable through *wildgrass/services/&lt;name&gt;*:
 
-`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `lights`, `player_look`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. The whole set is a `WgServices`; a screen reads it as `services`.
+`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `lights`, `player_look`, `protagonists`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. The whole set is a `WgServices`; a screen reads it as `services`.
 
 ## The window
 
