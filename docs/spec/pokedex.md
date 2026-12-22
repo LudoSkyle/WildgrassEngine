@@ -473,6 +473,10 @@ Up to `max_form` (29); a female picture where the species is not all one
 gender; the form's own name, picture, types, weight and height. A single
 one to show: the buzzer.
 
+Why: the forms seen are one record, whatever the Pokédex; every form seen
+shows, and counts as seen, in a regional Pokédex too. The reference keeps
+a regional Pokédex to its region's forms: a difference, chosen.
+
 - **Given** Bulbasaur caught, its forms 1 and 30 seen, half female with a
   female picture, **when** the key is pressed, **then** form 0, its female
   picture, form 1, then form 0 again; form 30 never.
