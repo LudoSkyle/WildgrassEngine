@@ -20,13 +20,37 @@ enum Operand {
 	GAME,
 	## An operand the engine cannot read yet (`about` says which): 0.
 	UNSUPPORTED,
+	## Of the party's Pokémon at `value` (0 the first): `pokemon_value`; 0
+	## without one there.
+	POKEMON,
 }
 ## CHARACTER: what is read.
 enum Of { X, Y, FACING, SCREEN_X, SCREEN_Y, TERRAIN_TAG }
 ## GAME: what is read.
 enum Game { MAP_ID, PARTY_SIZE, MONEY, STEPS, PLAY_TIME, TIMER, SAVE_COUNT }
+## POKEMON: what is read.
+enum Stat {
+	LEVEL,
+	EXPERIENCE,
+	HP,
+	MAX_HP,
+	FRIENDSHIP,
+	ATTACK,
+	DEFENSE,
+	SPEED,
+	SPECIAL_ATTACK,
+	SPECIAL_DEFENSE,
+}
 
 const LIMIT := 99999999
+## POKEMON: the stats read by `stat()`.
+const STATS: Dictionary[Stat, StringName] = {
+	Stat.ATTACK: &"attack",
+	Stat.DEFENSE: &"defense",
+	Stat.SPEED: &"speed",
+	Stat.SPECIAL_ATTACK: &"special_attack",
+	Stat.SPECIAL_DEFENSE: &"special_defense",
+}
 ## RPG Maker's numbers of the directions.
 const FACINGS: Dictionary[Vector2i, int] = {
 	Vector2i.DOWN: 2, Vector2i.LEFT: 4, Vector2i.RIGHT: 6, Vector2i.UP: 8
@@ -41,6 +65,7 @@ const FACINGS: Dictionary[Vector2i, int] = {
 @export var item: StringName = &""
 @export var character_value := Of.X
 @export var game_value := Game.MAP_ID
+@export var pokemon_value := Stat.LEVEL
 @export var about := ""
 
 
@@ -97,6 +122,28 @@ func operand_value(running: _Run) -> int:
 			return int(screen.x if character_value == Of.SCREEN_X else screen.y)
 		Operand.GAME:
 			return int(running.events.values.game_value(game_value))
+		Operand.POKEMON:
+			var party := running.events.party
+			var pokemon := party.at(value) if party != null else null
+			return pokemon_stat(pokemon, pokemon_value) if pokemon != null else 0
 	running.events.report_unsupported("operand %s" % about)
 	return 0
+
+
 # gdlint: enable=max-returns
+
+
+## `which` of `pokemon`.
+static func pokemon_stat(pokemon: WgPokemon, which: Stat) -> int:
+	match which:
+		Stat.LEVEL:
+			return pokemon.level
+		Stat.EXPERIENCE:
+			return pokemon.experience
+		Stat.HP:
+			return pokemon.hp
+		Stat.MAX_HP:
+			return pokemon.max_hp()
+		Stat.FRIENDSHIP:
+			return pokemon.friendship
+	return pokemon.stat(STATS[which])

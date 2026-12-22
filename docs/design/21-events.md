@@ -8,12 +8,10 @@ The set is meant to be RPG Maker's whole; a command with no class yet is
 kept raw, logged once, and the list goes on. Still without a class, by the
 design's groups:
 
-- Story: the timer (its condition reads it, and is false while there is
-  none), items given or taken (*Change Items*).
 - Moving: change map settings.
 - Screen: show an animation.
-- Game: shop, party and actor changes, call the menu, call the save
-  screen, game over, back to the title.
+- Game: party and actor changes. Game over: none, on purpose (no game
+  over screen).
 
 Each is a resource a game edits in the inspector, run by the engine's own
 services, and the Studio importer writes it from its code. They come with

@@ -8,6 +8,24 @@ extends RefCounted
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _Conditions := preload("res://addons/wildgrass/studio/studio_event_conditions.gd")
+const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
+
+## RPG Maker's numbers of Studio's buttons, as Button Input Processing (105)
+## gives them; L3, R3, START and SELECT have no action in the engine.
+const BUTTON_NUMBERS: Dictionary[StringName, int] = {
+	&"A": 13,
+	&"B": 12,
+	&"X": 14,
+	&"Y": 15,
+	&"L": 17,
+	&"R": 18,
+	&"UP": 8,
+	&"DOWN": 2,
+	&"LEFT": 4,
+	&"RIGHT": 6,
+	&"L2": 16,
+	&"R2": 25,
+}
 
 var _events: WeakRef
 var _conditions: _Conditions
@@ -26,6 +44,18 @@ static func _four(value: Variant) -> Array[float]:
 			data.decode_double(24)
 		]
 	return [0.0, 0.0, 0.0, 0.0]
+
+
+## Studio's buttons as Button Input Processing (105) listens to them: each
+## button's action (`studio_keys.gd`) -> its number, in the reference's
+## order.
+static func button_numbers() -> Dictionary[StringName, int]:
+	var made: Dictionary[StringName, int] = {}
+	for button: StringName in BUTTON_NUMBERS:
+		var action := _StudioKeys.action_of(button)
+		if not action.is_empty():
+			made[StringName(action)] = BUTTON_NUMBERS[button]
+	return made
 
 
 func _init(events: _StudioEvents) -> void:
@@ -184,6 +214,40 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			scrolled.cells = int(p[1])
 			scrolled.speed = clampi(int(p[2]), 1, 6)
 			return scrolled
+		124:
+			# Start (0) on a number of seconds, or stop (1).
+			var timer := WgEventTimer.new()
+			timer.start = int(p[0]) == 0
+			timer.seconds = int(p[1]) if timer.start and p.size() > 1 else 0
+			return timer
+		126:
+			# Its item, then RPG Maker's operation and operand, as 125's.
+			var items := WgEventChangeItems.new()
+			items.item = _conditions.item_of(int(p[0]))
+			items.take = int(p[1]) == 1
+			items.by_variable = int(p[2]) == 1
+			if items.by_variable:
+				items.variable = int(p[3])
+			else:
+				items.amount = int(p[3])
+			return items
+		136:
+			var encounters := WgEventEncounters.new()
+			encounters.allowed = not p.is_empty() and int(p[0]) != 0
+			return encounters
+		105:
+			var button := WgEventButtonInput.new()
+			button.variable = int(p[0])
+			button.buttons = button_numbers()
+			return button
+		208:
+			var transparent := WgEventPlayerTransparent.new()
+			transparent.on = p.is_empty() or int(p[0]) == 0
+			return transparent
+		351:
+			return WgEventOpenMenu.new()
+		352:
+			return WgEventOpenSave.new()
 		125:
 			var money := WgEventChangeMoney.new()
 			money.take = int(p[0]) == 1
