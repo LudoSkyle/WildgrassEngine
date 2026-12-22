@@ -13,7 +13,8 @@ enum Kind {
 	## Local switch `letter` is on (`on`) or off: of the event, or of event
 	## `event` of `map` (empty: the map the list started on).
 	LOCAL_SWITCH,
-	## The timer shows at least (`on`) or at most `value` seconds.
+	## The timer is on and shows at least (`on`) or at most `value` seconds;
+	## off: false.
 	TIMER,
 	## Character `number` (-1 the player, 0 this event) faces `direction`.
 	FACING,
@@ -138,10 +139,10 @@ func _holds(running: _Run) -> bool:
 			var flag := running.local_switch(letter, event, map)
 			return not flag.is_empty() and story.has(flag) == on
 		Kind.TIMER:
-			var seconds: Variant = running.events.values.timer_seconds()
-			if seconds == null:
+			var values := running.events.values
+			if not values.is_timer_on():
 				return false
-			return int(seconds) >= value if on else int(seconds) <= value
+			return values.timer_seconds() >= value if on else values.timer_seconds() <= value
 		Kind.FACING:
 			var walker := running.character(number)
 			return walker != null and walker.facing == direction

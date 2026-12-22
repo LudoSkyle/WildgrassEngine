@@ -202,11 +202,13 @@ func _init(
 	maps.covered.connect(_compile_ahead)
 
 
-## Each frame: pages chosen again if the story changed, events started by
-## themselves, the parallel lists and the one holding the player advanced.
+## Each frame: the timer counted down, pages chosen again if the story
+## changed, events started by themselves, the parallel lists and the one
+## holding the player advanced.
 func advance(delta: float) -> void:
 	if paused.call():
 		return
+	values.advance_timer(delta)
 	_refresh_if_wanted()
 	routes.prune()
 	# While a map changes, its scripts wait for the screen covered.

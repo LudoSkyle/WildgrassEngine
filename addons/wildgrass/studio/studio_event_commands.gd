@@ -184,6 +184,12 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			scrolled.cells = int(p[1])
 			scrolled.speed = clampi(int(p[2]), 1, 6)
 			return scrolled
+		124:
+			# Start (0) on a number of seconds, or stop (1).
+			var timer := WgEventTimer.new()
+			timer.start = int(p[0]) == 0
+			timer.seconds = int(p[1]) if timer.start and p.size() > 1 else 0
+			return timer
 		125:
 			var money := WgEventChangeMoney.new()
 			money.take = int(p[0]) == 1

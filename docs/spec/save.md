@@ -103,8 +103,8 @@ Parts are restored in the order added, each awaited. The engine's parts:
 `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
 `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`,
 `encounters`, `zones`, `nuzlocke`, `mining`, `followers`, `ride`, `map`,
-`lights`, `screen`, `look`, `audio`, `lists`, `messages`. A name added
-twice is refused, logged.
+`lights`, `screen`, `look`, `audio`, `lists`, `timer`, `messages`. A name
+added twice is refused, logged.
 
 - **Given** a game's part whose restore waits on a signal, and one added
   after it, **when** the game is loaded, **then** the second, the load
