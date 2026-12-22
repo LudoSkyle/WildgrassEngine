@@ -404,6 +404,15 @@ func test_utility_umbrella_holds_back_its_holder_s_weather_abilities() -> void:
 		assert_bool(own.hp == own.max_hp).is_equal(not item.is_empty())
 
 
+func test_utility_umbrella_leaves_orichalcum_pulse_its_strength() -> void:
+	var battle := _battle([_mon(&"utility_umbrella", [&"splash"], &"orichalcum_pulse")], [_mon()])
+	battle.weather = Weather.new(&"sunny", 5)
+	var own := _own(battle)
+	var pulse := BattleField.ability_of(battle, own)
+	var factor := pulse.attack_multiplier(own, _foe(battle), _move(&"tackle"), &"attack")
+	assert_float(factor).is_greater(1.3)
+
+
 func test_utility_umbrella_changes_the_form_of_a_cherrim_that_gets_or_loses_it() -> void:
 	var made := WgSpecies.new()
 	made.id = &"cherrymon"

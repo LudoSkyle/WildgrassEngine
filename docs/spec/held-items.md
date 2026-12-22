@@ -1722,7 +1722,8 @@ Tests: `tests/battle/power_item_test.gd::test_punching_glove_strengthens_the_pun
 
 As the reference's: a status, a flinch, a confusion or a stat lowered by
 a damaging move of another is kept off, the item's banner shown, no
-words; Anchor Shot does not hold it. As the main games, Psychic Noise
+words; Anchor Shot does not hold it, Sappy Seed does not seed it, Eerie
+Spell takes none of its PP. As the main games, Psychic Noise
 does not block its healing either. Gone through: a status move's effect,
 its own move's, an ability's or no one's, a stat raised.
 
@@ -1735,7 +1736,8 @@ its own move's, an ability's or no one's, a stat raised.
 
 Tests: `tests/battle/later_items_test.gd::test_covert_cloak_keeps_a_damaging_move_s_added_effects_off_its_holder`,
 `tests/battle/later_items_test.gd::test_covert_cloak_lets_status_moves_its_own_and_no_move_s_through`,
-`tests/battle/later_items_test.gd::test_covert_cloak_keeps_psychic_noise_and_anchor_shot_from_acting`
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_psychic_noise_and_anchor_shot_from_acting`,
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_sappy_seed_and_eerie_spell_from_acting`
 
 Why: the reference lets Psychic Noise through; two of the three wikis say
 the cloak stops it. Left as they are, told by one wiki only: Poison
@@ -1800,6 +1802,8 @@ leaves by the same action (Parting Shot's user, a faster holder).
 Tests: `tests/battle/later_items_test.gd::test_eject_pack_makes_its_holder_leave_once_a_foe_lowered_a_stat`,
 `tests/battle/later_items_test.gd::test_eject_pack_asks_the_player_after_its_own_drop`,
 `tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_as_the_battle_starts`,
+`tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_that_comes_in_during_the_battle`,
+`tests/battle/later_items_test.gd::test_eject_pack_answers_a_sticky_web_as_its_holder_comes_in`,
 `tests/battle/later_items_test.gd::test_eject_pack_is_kept_with_no_one_to_come_in_a_rampage_or_on_a_rise`,
 `tests/battle/later_items_test.gd::test_eject_pack_is_kept_when_parting_shot_s_user_already_leaves`
 
@@ -1907,7 +1911,8 @@ abilities of the sun and the rain (Chlorophyll, Swift Swim, Rain Dish, Dry
 Skin, Hydration, Solar Power, Leaf Guard) do nothing, and Cherrim and
 Castform keep their form, changed at once when the umbrella is got or
 lost. Its own Fire and Water moves are strengthened by the target's
-weather, and an ally's Flower Gift still reaches it.
+weather, an ally's Flower Gift still reaches it, and Orichalcum Pulse keeps
+its strength.
 
 - **Given** the sun or the rain and a holder, **when** a Fire or a Water
   move hits it, **then** no weather factor; a holder's on another, × 1.5.
@@ -1919,6 +1924,7 @@ weather, and an ally's Flower Gift still reaches it.
 Tests: `tests/battle/later_items_more_test.gd::test_utility_umbrella_keeps_the_sun_and_the_rain_off_its_holder`,
 `tests/battle/later_items_more_test.gd::test_utility_umbrella_holds_back_its_holder_s_weather_moves`,
 `tests/battle/later_items_more_test.gd::test_utility_umbrella_holds_back_its_holder_s_weather_abilities`,
+`tests/battle/later_items_more_test.gd::test_utility_umbrella_leaves_orichalcum_pulse_its_strength`,
 `tests/battle/later_items_more_test.gd::test_utility_umbrella_changes_the_form_of_a_cherrim_that_gets_or_loses_it`,
 `tests/battle/later_items_more_test.gd::test_utility_umbrella_lets_leaf_guard_s_holder_fall_asleep_in_the_sun`
 
