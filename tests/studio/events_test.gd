@@ -83,6 +83,7 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 	first["graphic"]["direction"] = 4
 	first["graphic"]["pattern"] = 2
 	first["graphic"]["opacity"] = 51
+	first["graphic"]["blend_type"] = 2
 	first["direction_fix"] = true
 	first["step_anime"] = true
 	var second := page([])
@@ -129,6 +130,7 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 		. is_equal([Vector2i.LEFT, 2, WgEventPage.Trigger.TOUCH, true, true, true])
 	)
 	assert_float(shown.opacity).is_equal_approx(0.2, 0.001)
+	assert_array([shown.blend, node.pages[1].blend]).is_equal([2, 0])
 	assert_object(node.pages[1].sheet).is_null()
 	node.free()
 

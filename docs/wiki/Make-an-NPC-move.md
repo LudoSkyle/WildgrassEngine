@@ -127,7 +127,7 @@ A `WgMoveRoute` is a list of steps one after another: steps, turns, waits, chang
 | `WALK_ANIMATION_ON/OFF`, `STEP_ANIMATION_ON/OFF`, `FIXED_DIRECTION_ON/OFF`, `THROUGH_ON/OFF`, `ON_TOP_ON/OFF` | | as an event page's fields (`THROUGH`: through walls and walkers) |
 | `GRAPHIC` | `sheet`, `direction`, `pattern` | shows that sheet (none: nothing), facing `direction`, column `pattern` |
 | `OPACITY` | `value` | 0 to 255 |
-| `BLENDING` | `value` | logged, not done |
+| `BLENDING` | `value` | 0 plain, 1 the sheet added to the map, 2 taken away from it, until the next page |
 | `SOUND` | `sound`, `volume`, `pitch` (percent, 100) | a sound effect |
 | `CALL` | `call` | GDScript in the script words, run at once (see [Write an event script](Write-an-event-script)) |
 

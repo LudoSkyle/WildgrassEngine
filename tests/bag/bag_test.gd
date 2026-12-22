@@ -302,6 +302,10 @@ func test_a_pocket_sorted_by_name_reads_the_names_as_shown_accents_and_case_asid
 		[&"cancel", &"elixir", &"oran_a", &"oran_c", &"oran_b", &"tm2", &"tm10", &"zinc"]
 	)
 	assert_array(told).is_equal([&"berries"])
+	_world.bag.sort(&"berries", &"name", true)
+	assert_array(_world.bag.items(&"berries")).is_equal(
+		[&"zinc", &"tm10", &"tm2", &"oran_b", &"oran_c", &"oran_a", &"elixir", &"cancel"]
+	)
 	_world.bag.sort(&"berries", &"number")
 	assert_array(_world.bag.items(&"berries")).is_equal(
 		[&"zinc", &"elixir", &"tm10", &"cancel", &"tm2", &"oran_a", &"oran_c", &"oran_b"]
@@ -492,6 +496,11 @@ func test_favourites_first_puts_the_registered_first_in_the_bag_s_order() -> voi
 		[&"antidote", &"elixir", &"potion", &"super_potion"]
 	)
 	assert_array(told).is_equal([&"medicine"])
+	# No other way round for it.
+	bag.sort(&"medicine", &"favourites", true)
+	assert_array(bag.items(&"medicine")).is_equal(
+		[&"antidote", &"elixir", &"potion", &"super_potion"]
+	)
 	(
 		assert_array(
 			(bag.state()["items"] as Array).map(func(entry: Array) -> String: return entry[0])
@@ -521,6 +530,8 @@ func test_sorting_the_favourites_keeps_the_keys_items_first() -> void:
 	bag.sort(&"favourites", &"favourites")
 	assert_array(bag.items(&"favourites")).is_equal([&"cheri", &"zinc", &"aspear", &"oran"])
 	assert_array(told).has_size(2)
+	bag.sort(&"favourites", &"name", true)
+	assert_array(bag.items(&"favourites")).is_equal([&"cheri", &"zinc", &"oran", &"aspear"])
 	# The berries' own order is not touched.
 	assert_array(bag.items(&"berries")).is_equal([&"zinc", &"oran", &"aspear", &"cheri"])
 

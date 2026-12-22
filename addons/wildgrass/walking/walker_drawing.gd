@@ -263,3 +263,19 @@ static func _play(walker: WgWalker, animation_name: String, speed: float) -> voi
 
 static func _is_step(animation_name: StringName) -> bool:
 	return animation_name.begins_with("walk_") or animation_name.begins_with("run_")
+
+
+## Its sprite blended as `blend` with what is behind it.
+static func blend_with(walker: WgWalker, blend: WgScreenService.Blend) -> void:
+	var drawn := walker.get_node_or_null(walker.sprite) as CanvasItem
+	if drawn == null:
+		return
+	var blending: CanvasItemMaterial = null
+	if blend != WgScreenService.Blend.NORMAL:
+		blending = CanvasItemMaterial.new()
+		blending.blend_mode = (
+			CanvasItemMaterial.BLEND_MODE_ADD
+			if blend == WgScreenService.Blend.ADD
+			else CanvasItemMaterial.BLEND_MODE_SUB
+		)
+	drawn.material = blending

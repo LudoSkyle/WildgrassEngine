@@ -47,6 +47,7 @@ The engine's simpler nodes (`WgTalk`, `WgSign`, `WgDoor`, `WgItemBall`) do commo
 | `direction` | down | the way it faces when the page shows; a new page turns it only when its direction differs |
 | `pattern` | 0 | the column of the sheet it shows at rest |
 | `opacity` | 1.0 | 0 to 1 |
+| `blend` | `NORMAL` | how the sheet is laid on the map: `NORMAL`, `ADD` (a glow), `SUBTRACT` (a dark shape) |
 | `trigger` | `ACTION` | what starts it, below |
 | `through` | false | walks through and is walked through |
 | `always_on_top` | false | drawn over the map's tiles and walkers |

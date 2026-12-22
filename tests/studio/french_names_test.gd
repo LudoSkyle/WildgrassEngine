@@ -28,10 +28,17 @@ func test_local_switches_and_waits_by_their_short_and_french_names() -> void:
 	run.setup([] as Array[WgEventCommand], event)
 	await run.run_script("attendre_event(0)\nattendre_fin_deplacement_cet_event()")
 	assert_int(run.holds.size()).is_equal(2)
+	var player := _Run.new(_world.events)
+	player.setup([] as Array[WgEventCommand], event)
+	await player.run_script("wait_for_player()\nattendre_joueur()")
 	_world.events.routes.force_route(_world.player, _route_left())
 	(
 		assert_array(run.holds.map(func(until: Callable) -> bool: return until.call()))
 		. is_equal([true, false])
+	)
+	(
+		assert_array(player.holds.map(func(until: Callable) -> bool: return until.call()))
+		. is_equal([true, true])
 	)
 
 

@@ -208,8 +208,8 @@ func items(pocket: StringName) -> Array[StringName]:
 ## before "TM10"), then as by number; `favourites`, the items registered
 ## first, in the order of `registered()`, the others keeping theirs. In a
 ## `registered` pocket, `number` and `name` sort the favourites; the keys'
-## items stay first.
-func sort(pocket: StringName, by: StringName = &"number") -> void:
+## items stay first. `backwards`: `number` and `name` the other way round.
+func sort(pocket: StringName, by: StringName = &"number", backwards := false) -> void:
 	if by != &"number" and by != &"name" and by != &"favourites":
 		log.warn(&"bag", "cannot sort by '%s': by number, by name or favourites first" % by)
 		return
@@ -217,9 +217,13 @@ func sort(pocket: StringName, by: StringName = &"number") -> void:
 	if _is_registered_pocket(pocket):
 		if by != &"favourites":
 			_favourites = _sorted(_favourites, by, numbered)
+			if backwards:
+				_favourites.reverse()
 			sorted.emit(pocket)
 		return
 	var ordered := _sorted(items(pocket), by, numbered)
+	if backwards and by != &"favourites":
+		ordered.reverse()
 	var in_pocket: Dictionary[StringName, bool] = {}
 	for id in ordered:
 		in_pocket[id] = true

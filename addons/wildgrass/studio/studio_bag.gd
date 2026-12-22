@@ -100,12 +100,9 @@ func sort_ids(socket: Variant) -> Array[StringName]:
 
 
 ## Sorts Studio's pocket `socket` by the items' names as shown
-## (`sort_alpha`); `reverse`, the reference's Z to A, is not the engine's:
-## logged, sorted A to Z.
+## (`sort_alpha`); `reverse`: Z to A.
 func sort_alpha(socket: Variant, reverse := false) -> Array[StringName]:
-	if reverse and _bag != null:
-		_bag.log.warn(&"bag", "sort_alpha: Z to A is sorted A to Z")
-	return _sorted(socket, &"name")
+	return _sorted(socket, &"name", reverse)
 
 
 ## The items registered on the four keys, up, left, down and right,
@@ -161,11 +158,11 @@ func item_id(id: Variant) -> StringName:
 	return (_items.get_meta(&"studio_numbers") as Dictionary).get(int(id), &"")
 
 
-func _sorted(socket: Variant, by: StringName) -> Array[StringName]:
+func _sorted(socket: Variant, by: StringName, backwards := false) -> Array[StringName]:
 	var pocket := _pocket_of(socket)
 	if _bag == null or pocket.is_empty():
 		return []
-	_bag.sort(pocket, by)
+	_bag.sort(pocket, by, backwards)
 	return _bag.items(pocket)
 
 

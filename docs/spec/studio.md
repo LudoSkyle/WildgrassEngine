@@ -257,7 +257,9 @@ too.
 The engine's buttons (CTL-001), which every game gets: A is the pad's A,
 B its B, X its X (`ui_focus_next` and `menu`, START `menu` too), Y its Y;
 the directions are the pad's directions and the left stick pushed that
-way, as the reference reads them. A button or a stick side already there
+way, as the reference reads them. The buttons only scripts read get the
+reference's too, with Studio's keys alone: L3 and R3 the sticks pressed,
+START, SELECT the pad's back; HOME none. A button or a stick side already there
 is not added again.
 
 - **Given** up with the pad's up and the stick pushed up at 0.8, **when**
@@ -265,6 +267,9 @@ is not added again.
   `ui_focus_prev` and `menu` get A, B, X, Y, and X and START; up keeps its two and
   gets nothing more; down, left and right get the pad's direction and the
   stick that way.
+- **Given** `button_l3`, `button_r3`, `button_start`, `button_select`
+  (with the pad's back already) and `button_home`, **then** each has its
+  one button, HOME none.
 - **Given** the stick pushed up, **then** the stick pushed down is not
   already there, nor is A among the keys or beside B.
 
@@ -2629,7 +2634,7 @@ Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
 L, R, L2, R2, and L3, R3, START, SELECT, HOME on `button_l3`,
 `button_r3`, `button_start`, `button_select`, `button_home` (the
 reference's keys: 4, Y, F2; 5, U, F3; J, Insert; H, Pause; the semicolon,
-Home; no pad button); a name in either case. A name that is no button is
+Home; the pad's, STU-091); a name in either case. A name that is no button is
 never held, said once in the log.
 
 - **Given** `ui_up` just pressed, **when** a script asks, **then** UP is
@@ -2678,6 +2683,21 @@ and for a map kept without them.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_import_keeps_each_cell_s_id_and_what_each_id_draws`,
 `tests/studio/map_tiles_test.gd::test_off_the_map_gm_data_reads_0_and_set_data_does_nothing`
+
+### STU-421 `gm.get_tile(x, y)` reads a cell's highest tile, `detect_invalid_tile` looks for one in a zone
+
+`gm.get_tile(x, y)`: the id on layer 2, else 1, else 0; 0 with none or
+off the map. `detect_invalid_tile(x, y, width, height, tile_id)`: true if
+a cell of the zone, from its top left, has that id highest (a soot floor
+not walked).
+
+- **Given** cells of one, two and three layers, **when** read, **then**
+  each its highest id; off the map, 0.
+- **Given** a tile in the last cell of a zone of 2 by 2, **when** looked
+  for, **then** true; the zone a column or a row less, false; a tile under
+  another, false.
+
+Tests: `tests/studio/map_tiles_test.gd::test_get_tile_reads_the_highest_tile_and_detect_invalid_tile_finds_it_in_a_zone`
 
 ### STU-134 `gm.set_data(x, y, z, id)` turns the cell into the id's, its pictures, passage and tags
 
@@ -3263,8 +3283,8 @@ Tests: `tests/studio/pokemon_view_words_test.gd::test_its_effort_and_individual_
 `empty()` holds for a bag with nothing, or locked. `get_order(socket)`
 gives the items of Studio's pocket `socket` (its number, 8 or
 `:favorites` the favourites), none for another; `reset_order` (`sort_ids`)
-sorts it by the items' positions, `sort_alpha` by their names, and both
-give it; Z to A (`reverse`) is not the engine's: logged, A to Z.
+sorts it by the items' positions, `sort_alpha` by their names (`reverse`:
+Z to A), and both give it.
 `shortcuts()` (`get_shortcuts`) gives the items on the four keys, up,
 left, down, right, `:__undef__` where none is;
 `last_battle_item_db_symbol` reads and sets the last item used in a
@@ -4089,6 +4109,38 @@ was new. Started again, a quest is new again.
 - **Given** quest 2 failed, **when** started again, **then** it is new.
 
 Tests: `tests/studio/script_context_quests_test.gd::test_a_quest_started_is_new_until_seen_by_the_player_new_again_once_restarted`
+
+### STU-422 `quests.add_item(id, nb)` counts an item for the quests asking for it, the bag left as it is
+
+By its symbol or its number, one if no count is given. The bag counts
+what it receives by itself (`bag.add_item`).
+
+- **Given** a quest for 9 potions, **when** `add_item` runs with the
+  symbol, then with its number and 3, **then** 1, then 4; an item of no
+  such number, nothing; the bag has none.
+
+Tests: `tests/studio/script_context_quests_test.gd::test_an_item_told_by_its_symbol_or_number_counts_for_the_quests_not_in_the_bag`
+
+### STU-423 `wait_for_player` waits for the player's route or path
+
+`attendre_joueur` too: `wait_event(0)`.
+
+- **Given** both, **when** a script runs them while the player walks a
+  route, **then** the list is held twice until it ends.
+
+Tests: `tests/studio/french_names_test.gd::test_local_switches_and_waits_by_their_short_and_french_names`
+
+Why: other words of the reference's scripts are left out:
+
+- `mirror_picture`: the reference turns the picture back on its next
+  update, so nothing ever shows of it.
+- `add_parallax`, `add_building`: pictures laid in the map by a script,
+  their files named nowhere the importer reads. A map's own scene holds
+  such pictures.
+- `launch_scene_skip_event_with_save`: it keeps an event from being
+  played again once loaded a save made in the screen it opens; the
+  engine's saved games resume no event's list.
+- `mystery_gift` and its screens: the engine has no such feature.
 
 ## Studio's mining game
 

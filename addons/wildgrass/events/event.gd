@@ -80,6 +80,9 @@ func apply_page(shown: WgEventPage) -> void:
 	var sprite_node := get_node_or_null(sprite)
 	if sprite_node is CanvasItem:
 		(sprite_node as CanvasItem).modulate.a = shown.opacity if shown != null else 1.0
+		_WalkerDrawing.blend_with(
+			self, shown.blend if shown != null else WgScreenService.Blend.NORMAL
+		)
 	if shown != null and shown.direction != _page_direction:
 		_page_direction = shown.direction
 		facing = shown.direction

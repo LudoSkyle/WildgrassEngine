@@ -64,6 +64,26 @@ func data(x: int, y: int, z: int) -> int:
 	return _StudioMapTiles.ids_of(map)[at] if at >= 0 else 0
 
 
+## The highest tile's id on (`x`, `y`) of the map shown (`get_tile`): its
+## layer 2's, else 1's, else 0's; 0 if none.
+func get_tile(x: int, y: int) -> int:
+	for z: int in [2, 1, 0]:
+		var id := data(x, y, z)
+		if id > 0:
+			return id
+	return 0
+
+
+## True if tile `id` is the highest of a cell of the zone `width` by
+## `height` from (`x`, `y`) (`detect_invalid_tile`).
+func has_tile(x: int, y: int, width: int, height: int, id: int) -> bool:
+	for row in range(y, y + height):
+		for column in range(x, x + width):
+			if get_tile(column, row) == id:
+				return true
+	return false
+
+
 ## Puts Studio's tile `id` on (`x`, `y`) of the map shown, on its layer `z`,
 ## as `gm.data[x, y, z] = id`: the pictures of the tile there turn into the
 ## id's, and the cell's passage and tags into what its tiles now give, as
