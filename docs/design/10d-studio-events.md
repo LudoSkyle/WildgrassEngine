@@ -20,6 +20,13 @@ The timer (124) shows as the engine draws it, a label in Godot's theme;
 Studio's look (its font, colour 9, 48 pixels from the right edge) is not
 drawn yet.
 
+Conditions and values not read yet:
+
+- the weapon (9) and armor (10) tests of a Conditional Branch, and an
+  actor or enemy test of another number;
+- an actor's or an enemy's SP, max SP, accuracy and evasion: a constant
+  0, as out of battle; in battle the stages are not read.
+
 ## Messages: what is left
 
 What a Studio project's scripts may set on the message window, none of it

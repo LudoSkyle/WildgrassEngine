@@ -97,6 +97,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `CELL` | `number`, `axis`, `comparison`, `value` | character `number`'s cell on the map, x (`axis` 0) or y (1), compares to `value` |
 | `ALL` / `ANY` | `terms` | each / one of `terms` (other `WgEventIf`) holds |
 | `SCRIPT` | `source` | a GDScript expression in the script words is `true` |
+| `POKEMON` | `number`, `check`, `what` | the party's Pokémon at `number` (0 the first) passes `check`: `ALIVE` (HP left, no egg), `NAMED` (the name it shows is `what`), `KNOWS` (the move `what`; an egg none), `HOLDS` (the item `what`), `ABILITY`, `STATUS` (`what` empty: none); no Pokémon there: never |
 | `BATTLE_RESULT` | `results` | the last battle this list started ended with one of `results` (`won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played: never. Put it after a `WgEventTrainerBattle` or `WgEventWildBattle` to branch on how it ended |
 | `UNSUPPORTED` | `about` | never: logs "not handled yet" once; makes a whole `ALL` or `ANY` false |
 
@@ -129,7 +130,7 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 |---|---|---|
 | `WgEventSetSwitches` | `first`, `last` (1), `on` | switches `first` to `last` on or off |
 | `WgEventSetLocalSwitch` | `letter` (`A` to `D`), `on`, `event`, `map` | a local switch of the running event, or of event `event` of map `map` (empty: the map the list started on) |
-| `WgEventSetVariables` | `first`, `last`, `operation`, `operand`, `value`, `value_max`, `item`, `character_value`, `game_value`, `about` | variables `first` to `last`, by an operation on an operand; whole numbers, between -99 999 999 and 99 999 999, division floored |
+| `WgEventSetVariables` | `first`, `last`, `operation`, `operand`, `value`, `value_max`, `item`, `character_value`, `game_value`, `pokemon_value`, `about` | variables `first` to `last`, by an operation on an operand; whole numbers, between -99 999 999 and 99 999 999, division floored |
 | `WgEventChangeMoney` | `amount`, `by_variable`, `variable`, `take` | gives money, or takes it (`take`): `amount`, or variable `variable` when `by_variable`; never below 0 nor above the bag's most |
 | `WgEventTimer` | `start` (true), `seconds` (0) | starts the timer on `seconds`, or stops it (`start` false), its seconds kept (see [The timer](#the-timer)) |
 | `WgEventChangeItems` | `item`, `amount` (1), `by_variable`, `variable`, `take` | gives `item`, or takes it (`take`): `amount`, or variable `variable` when `by_variable`; below 0 goes the other way. Given all or nothing, with the bag's jingle; taken, all held at most (see [Give or take an item](Give-or-take-an-item)) |
@@ -143,9 +144,10 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 | Field | Values |
 |---|---|
 | `operation` | `SET`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `MODULO` |
-| `operand` | `CONSTANT` (`value`), `VARIABLE` (variable `value`), `RANDOM` (from `value` to `value_max`), `ITEM` (the count of `item` in the bag), `CHARACTER` (of character `value`: `character_value`), `GAME` (`game_value`), `UNSUPPORTED` (0, logged) |
+| `operand` | `CONSTANT` (`value`), `VARIABLE` (variable `value`), `RANDOM` (from `value` to `value_max`), `ITEM` (the count of `item` in the bag), `CHARACTER` (of character `value`: `character_value`), `GAME` (`game_value`), `POKEMON` (of the party's Pokémon at `value`, 0 the first: `pokemon_value`; none there: 0), `UNSUPPORTED` (0, logged) |
 | `character_value` | `X`, `Y` (its cell on the map), `FACING` (2 down, 4 left, 6 right, 8 up), `SCREEN_X`, `SCREEN_Y`, `TERRAIN_TAG` (the tile data `terrain_tag`) |
-| `game_value` | `MAP_ID` (the last three digits of the map's id: `map019` gives 19), `MONEY`, `PLAY_TIME` (seconds), `TIMER` (the timer's seconds, kept once stopped; 0 if never started); `PARTY_SIZE`, `STEPS`, `SAVE_COUNT` give 0, logged |
+| `game_value` | `MAP_ID` (the last three digits of the map's id: `map019` gives 19), `MONEY`, `PLAY_TIME` (seconds), `TIMER` (the timer's seconds, kept once stopped; 0 if never started), `PARTY_SIZE` (eggs too), `STEPS` (the steps the field steps count), `SAVE_COUNT` (the game's writes, `Wildgrass.save.writes`) |
+| `pokemon_value` | `LEVEL`, `EXPERIENCE`, `HP`, `MAX_HP`, `FRIENDSHIP`, `ATTACK`, `DEFENSE`, `SPEED`, `SPECIAL_ATTACK`, `SPECIAL_DEFENSE` |
 
 ### The timer
 

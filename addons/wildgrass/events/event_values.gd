@@ -81,6 +81,9 @@ func reset_timer() -> void:
 	restore_timer({})
 
 
+# One return per case of a single match: a table would read worse.
+# gdlint: disable=max-returns
+## A value of the game (`WgEventSetVariables.Game`); 0 without what holds it.
 func game_value(which: int) -> int:
 	var events := _events()
 	match which:
@@ -93,8 +96,20 @@ func game_value(which: int) -> int:
 			return int(events.clock.seconds) if events.clock != null else 0
 		WgEventSetVariables.Game.TIMER:
 			return timer_seconds()
-	events.report_unsupported("game value %s" % WgEventSetVariables.Game.keys()[which])
+		WgEventSetVariables.Game.PARTY_SIZE:
+			return events.party.size() if events.party != null else 0
+		WgEventSetVariables.Game.STEPS:
+			var walkers := events.walkers
+			return (
+				walkers.field_steps.steps if walkers != null and walkers.field_steps != null else 0
+			)
+		WgEventSetVariables.Game.SAVE_COUNT:
+			return events.save.writes if events.save != null else 0
+	events.report_unsupported("game value %d" % which)
 	return 0
+
+
+# gdlint: enable=max-returns
 
 
 ## The display shows the timer while it is on, its whole seconds; made the
