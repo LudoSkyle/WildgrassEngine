@@ -746,9 +746,10 @@ See SHP-017.
 
 Names alike go as by number (BAG-065, BAG-067); the order is saved. Without texts,
 the labels as written. Another way is logged and sorts nothing.
+`backwards`: the whole order turned round, by name or by number.
 
 - **Given** Zinc, Élixir, TM10, TM2, **when** sorted by name, **then**
-  Élixir, TM2, TM10, Zinc.
+  Élixir, TM2, TM10, Zinc; `backwards`, Zinc, TM10, TM2, Élixir.
 
 Tests: `tests/bag/bag_test.gd::test_a_pocket_sorted_by_name_reads_the_names_as_shown_accents_and_case_aside`,
 `tests/bag/bag_test.gd::test_without_texts_a_sort_by_name_reads_the_labels_as_written`,

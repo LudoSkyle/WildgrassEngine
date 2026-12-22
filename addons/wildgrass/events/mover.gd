@@ -7,6 +7,7 @@ extends RefCounted
 
 ## One of RPG Maker's frames.
 const _Path := preload("res://addons/wildgrass/events/path.gd")
+const _WalkerDrawing := preload("res://addons/wildgrass/walking/walker_drawing.gd")
 const TICK := 1.0 / 60.0
 ## The directions RPG Maker turns through.
 const RIGHT_OF: Dictionary[Vector2i, Vector2i] = {
@@ -454,8 +455,7 @@ func _special(command: WgMoveStep) -> void:
 			if audio != null and not command.sound.is_empty():
 				audio.effect(command.sound, command.volume / 100.0, command.pitch / 100.0)
 		WgMoveStep.Kind.BLENDING:
-			if events != null:
-				events.report_unsupported("a route's blending")
+			_WalkerDrawing.blend_with(walker, clampi(command.value, 0, 2) as WgScreenService.Blend)
 		WgMoveStep.Kind.CALL:
 			if events == null:
 				return

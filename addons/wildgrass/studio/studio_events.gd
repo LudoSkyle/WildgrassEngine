@@ -660,6 +660,7 @@ func build_page(page: Dictionary, shown: Dictionary = {}) -> WgEventPage:
 	made.direction = DIRECTIONS.get(int(graphic.get("direction", 2)), Vector2i.DOWN)
 	made.pattern = int(graphic.get("pattern", 0))
 	made.opacity = int(graphic.get("opacity", 255)) / 255.0
+	made.blend = clampi(int(graphic.get("blend_type", 0)), 0, 2) as WgScreenService.Blend
 	made.trigger = clampi(int(page.get("trigger", 0)), 0, 4) as WgEventPage.Trigger
 	made.through = bool(page.get("through", false))
 	made.always_on_top = bool(page.get("always_on_top", false))

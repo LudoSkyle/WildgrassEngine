@@ -55,7 +55,7 @@ enum Kind {
 	GRAPHIC,
 	## `value` from 0 to 255.
 	OPACITY,
-	## RPG Maker's blending `value`.
+	## RPG Maker's blending `value`: 0 none, 1 added, 2 subtracted.
 	BLENDING,
 	## The sound effect `sound`, at `volume` and `pitch` (percent).
 	SOUND,

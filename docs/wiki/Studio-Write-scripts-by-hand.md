@@ -122,6 +122,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 
 | Word | Does |
 |---|---|
+| `wait_for_player()`, `attendre_joueur()` | the list waits for the player's route or path: `wait_event(0)` |
 | `wait_event(event_id := -1)`, `wait_character_move_completion(event_id := -1)`, `wait_charset_animation(event_id := -1)` | once the script ends, the list waits for that character's route or path, or its sheet animation (0 the player; none: this event) |
 | `emotion(type, char_id := 0, wait := 34, params := {})`, `emotion_on_multiple_npc(type, chars_id, wait, params)` | an emotion over a character (-1 the player, 0 this event), then the list waits `wait` ticks; `params`: `ox_offset`, `oy_offset` |
 | `delete_this_event_forever()`, `delete_event_forever(event_id)`, `delete_event(event_id)` | the event gone for good, even when its map is built again |
@@ -147,7 +148,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `bag.contain_item(id, quantity := 1)`, `bag.has_item(id, quantity := 1)`, `bag.item_quantity(id)`, `bag.item_id(id)` | what the bag holds; an item's id from Studio's number |
 | `bag.locked` | the menu's Bag hidden while true |
 | `bag.store_item(id, count := 1)`, `bag.drop_item(id, count := 999)`, `bag.empty()` | `add_item` and `remove_item` by their other names; whether the bag holds nothing (or is locked) |
-| `bag.get_order(socket)`, `bag.reset_order(socket)` (`sort_ids`), `bag.sort_alpha(socket)` | the items of Studio's pocket `socket` (its number, 8 or `:favorites` the favourites); sorted by position or by name, then given (Z to A is sorted A to Z, logged) |
+| `bag.get_order(socket)`, `bag.reset_order(socket)` (`sort_ids`), `bag.sort_alpha(socket, reverse := false)` | the items of Studio's pocket `socket` (its number, 8 or `:favorites` the favourites); sorted by position or by name, then given (`reverse`: Z to A) |
 | `bag.shortcuts()` (`get_shortcuts`), `bag.last_battle_item_db_symbol`, `bag.last_battle_item()` | the items on the up, left, down and right keys, `:__undef__` where none is; the last item used in a battle, read or set |
 | `pokedex.mark_seen(id, form := 0, forced := false)` | a species seen; unless forced, only while switch 100 is on and for a species of the Pokédex shown (any with switch 99) |
 | `pokedex.variant`, `pokedex.seen_variants`, `pokedex.delete_seen_variant(id)` | the Pokédex shown (set it to show and give one), the player's, one taken |
@@ -236,7 +237,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `fast_travel(x, y)`, `fast_travel(:north)` | the player finds its way to cell (x, y) of its map, or to its map's side, running |
 | `await move_camera_to_event(event_id, seconds, block := true, {distortion = &"SMOOTH_DISTORTION"})`, `await move_camera_to_tiles(x, y, seconds, block := true, …)` | the view slides until the event (-1 the player) or the map's cell is at its centre, held within the map, and stays so until moved again; `block` false: the script goes on meanwhile |
 | `demarrer_pc`, `set_ss`, `get_ss`, `attendre_event`, `attendre_fin_deplacement_cet_event`, `emotion_on_multiple_pnj`, `appel_menu_equipe`, `ajouter_pokemon`, `ajouter_stocker_pokemon`, `stocker_pokemon`, `ajouter_pokemon_param`, `renommer_pokemon`, `ajouter_renommer_pokemon`, `ajouter_oeuf`, `demarrer_combat` | the reference's French and short names of `start_pc`, `set_self_switch`, `get_self_switch`, `wait_character_move_completion`, `emotion_on_multiple_npc`, `call_party_menu`, `add_pokemon`, `store_pokemon`, `add_specific_pokemon`, `rename_pokemon`, `add_rename_pokemon`, `add_egg`, `call_battle_wild` |
-| `input.press(&"B")`, `input.trigger(&"UP")` | Studio's button held, or pressed this frame, on its action (A `ui_accept`, B `ui_cancel`, the run's too, X `ui_focus_next`, Y `ui_focus_prev`, the directions, L, R, L2, R2, and L3, R3, START, SELECT, HOME on `button_l3`… with the reference's keys: 4, Y, F2; 5, U, F3; J, Insert; H, Pause; the semicolon, Home); another name never, said in the log |
+| `input.press(&"B")`, `input.trigger(&"UP")` | Studio's button held, or pressed this frame, on its action (A `ui_accept`, B `ui_cancel`, the run's too, X `ui_focus_next`, Y `ui_focus_prev`, the directions, L, R, L2, R2, and L3, R3, START, SELECT, HOME on `button_l3`… with the reference's keys: 4, Y, F2; 5, U, F3; J, Insert; H, Pause; the semicolon, Home; and the pad's sticks pressed, start and back; HOME has none); another name never, said in the log |
 | `game_temp.message_window_showing` | a message's box is open |
 | `gp.charset_base` | the player's appearance set, `set_appearance_set()`'s; "" if none |
 | `gp.search_item()` | the dowsing machine: true if an event named `OBJ_INVISIBLE` or with `invisible_` in its name, not deleted for good, is at most 10 columns and 7 rows away; the first by number, the player turned toward it, the `dowsing` sound played |
@@ -288,6 +289,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 
 | Word | Does |
 |---|---|
+| `quests.add_item(id, nb := 1)` | the item, by its symbol or its number, counted as obtained by the quests asking for it, none given (`bag.add_item` counts by itself) |
 | `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)`, `is_new(n)` (`new?`), `seen_by_player(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
 | `ivars.reward = …`, `ivars.reward` | what Studio's scripts keep in `@reward`: one for the event's list as it runs, its next scripts reading it |
 | `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list; a Pokémon kept reads as the party's or the roaming one of its code, as it is now |
@@ -311,6 +313,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
 | `gm.autoplay()` | the map's music and ambience again, the ride's music while the player rides; a map naming none keeps the one playing |
 | `gm.data(x, y, z)`, `gm.set_data(x, y, z, id)` | Studio's tile id on a cell of the map shown, on its layer `z` (0 to 2), as Studio's map file numbers it (from 384; 0 off the map); set, the cell's pictures, passage and tags turn into the id's, as a cracked floor turns, until the map is shown again. An id the map does not use, of another priority, or more pictures than the old: the id reads the new, what is drawn not wholly, logged |
+| `gm.get_tile(x, y)`, `detect_invalid_tile(x, y, width, height, tile_id)` | the id of the cell's highest tile, 0 if none; whether a cell of the zone has `tile_id` highest (a floor puzzle not finished) |
 | `gm.system_tag_here(x, y, tag)` | true if the cell (`x`, `y`) of the map has the system tag `tag` (`SystemTags.RClimb`) |
 
 ## Battle scripts

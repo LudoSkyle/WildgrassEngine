@@ -7,7 +7,8 @@
 ## gets Studio's keyboard keys, by their place on the keyboard: Z Q S D on
 ## an AZERTY keyboard are W A S D on a QWERTY one.
 ## Each gets the engine's joypad buttons too (`pad_defaults.gd`), the
-## reference's: A, B, X, Y, the pad's directions and the left stick.
+## reference's: A, B, X, Y, the pad's directions and the left stick; L3,
+## R3, START and SELECT get theirs here (`PADS`), HOME has none.
 ## Godot's own keys stay.
 extends RefCounted
 
@@ -36,6 +37,14 @@ const KEYS: Dictionary[String, Array] = {
 	"button_start": [KEY_J, KEY_INSERT],
 	"button_select": [KEY_H, KEY_PAUSE],
 	"button_home": [KEY_SEMICOLON, KEY_HOME],
+}
+
+## The joypad's button of those the engine does not use, the reference's.
+const PADS: Dictionary[String, JoyButton] = {
+	"button_l3": JOY_BUTTON_LEFT_STICK,
+	"button_r3": JOY_BUTTON_RIGHT_STICK,
+	"button_start": JOY_BUTTON_START,
+	"button_select": JOY_BUTTON_BACK,
 }
 
 ## Studio's buttons as its scripts name them (`Input.press?(:B)`): the
@@ -108,7 +117,12 @@ static func added(events_of: Callable) -> Dictionary[String, Array]:
 			var event := key_event(key)
 			if not has_key(events, event):
 				events.append(event)
-		given[action] = _PadDefaults.with_buttons(action, events)
+		events = _PadDefaults.with_buttons(action, events)
+		if PADS.has(action):
+			var pad := _PadDefaults.button_event(PADS[action])
+			if not _PadDefaults.has_button(events, pad):
+				events.append(pad)
+		given[action] = events
 	return given
 
 

@@ -135,9 +135,9 @@ func test_a_pocket_s_order_by_studio_s_number_sorted_by_position_or_name() -> vo
 	for script: String in asked:
 		found[script] = _world.holds(script, null)
 	assert_dict(found).is_equal(asked)
-	# Z to A is not the engine's: A to Z, logged.
-	assert_bool(_world.holds("bag.sort_alpha(6, true)[0] == &'antidote'", null)).is_true()
-	assert_array(_world.logged_lines("Z to A")).is_not_empty()
+	var backwards := "bag.sort_alpha(6, true) == [&'zinc', &'potion', &'antidote']"
+	assert_bool(_world.holds(backwards, null)).is_true()
+	assert_bool(_world.holds("bag.get_order(6)[0] == &'zinc'", null)).is_true()
 
 
 func test_the_favourites_the_shortcuts_and_the_last_battle_item() -> void:

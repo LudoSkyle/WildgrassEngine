@@ -204,7 +204,7 @@ var wild_battle: _StudioWildBattle:
 var quests: _StudioQuestWords:
 	get:
 		var found: WgQuestsService = _events().quests
-		return _StudioQuestWords.new(found, _events().story) if found != null else null
+		return _StudioQuestWords.new(found, _events().story, bag) if found != null else null
 ## The dynamic lights, as Studio's scripts call them (`dynamic_light`,
 ## `<module>::DynamicLight`, feature 40); null without them.
 var dynamic_light: _StudioLightWords:
@@ -567,6 +567,20 @@ func wait_event(event_id := -1) -> void:
 
 func wait_character_move_completion(event_id := -1) -> void:
 	wait_event(event_id)
+
+
+func wait_for_player() -> void:
+	wait_event(0)
+
+
+## True if Studio's tile `tile_id` is the highest of a cell of the zone
+## `width` by `height` from (`x`, `y`) of the map shown.
+func detect_invalid_tile(x: int, y: int, width: int, height: int, tile_id: int) -> bool:
+	return gm.has_tile(x, y, width, height, tile_id)
+
+
+func attendre_joueur() -> void:
+	wait_event(0)
 
 
 func attendre_event(event_id := -1) -> void:

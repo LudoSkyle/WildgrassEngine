@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
+const StudioContext := preload("res://addons/wildgrass/studio/studio_script_context.gd")
 const StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const StudioMapTiles := preload("res://addons/wildgrass/studio/studio_map_tiles.gd")
 
@@ -401,3 +402,38 @@ func test_a_map_away_from_the_origin_turns_its_own_cell() -> void:
 	assert_that(ground.get_cell_atlas_coords(Vector2i(3, 0))).is_equal(Vector2i(1, 0))
 	assert_that(ground.get_cell_atlas_coords(Vector2i(1, 0))).is_equal(Vector2i(0, 0))
 	assert_array(_unsupported()).is_empty()
+
+
+func test_get_tile_reads_the_highest_tile_and_detect_invalid_tile_finds_it_in_a_zone() -> void:
+	_studio()
+	_world.import_map("map002")
+	(
+		assert_array(
+			[
+				_gm.get_tile(0, 0),
+				_gm.get_tile(1, 0),
+				_gm.get_tile(1, 1),
+				_gm.get_tile(2, 2),
+				_gm.get_tile(1, 3),
+				_gm.get_tile(-1, 0)
+			]
+		)
+		. is_equal([386, 388, 384, 392, _gm.data(1, 3, 0), 0])
+	)
+	var context := StudioContext.new()
+	context._events_ref = weakref(_world.events)
+	(
+		assert_array(
+			[
+				# The zone's last column and row are in, the next out.
+				context.detect_invalid_tile(1, 1, 2, 2, 392),
+				context.detect_invalid_tile(1, 1, 1, 2, 392),
+				context.detect_invalid_tile(1, 1, 2, 1, 392),
+				context.detect_invalid_tile(0, 0, 1, 1, 386),
+				context.detect_invalid_tile(0, 2, 1, 1, 390),
+				# Under another tile, not seen.
+				context.detect_invalid_tile(1, 1, 1, 1, 385)
+			]
+		)
+		. is_equal([true, false, false, true, true, false])
+	)

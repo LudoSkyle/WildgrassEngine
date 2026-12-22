@@ -5,15 +5,19 @@
 ## layer's; nothing of the engine depends on it.
 extends RefCounted
 
+const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 ## The story's flag of a quest the player has seen since it started.
 const SEEN_FLAG := "quest_seen_%s"
 
 var _quests: WgQuestsService
 var _story: WeakRef
+var _bag: _StudioBag
 
 
-func _init(quests: WgQuestsService, story: WgStoryService = null) -> void:
+## `bag`: Studio's bag, reading an item by its symbol or its number.
+func _init(quests: WgQuestsService, story: WgStoryService = null, bag: _StudioBag = null) -> void:
+	_bag = bag
 	_quests = quests
 	_story = weakref(story)
 
@@ -72,6 +76,12 @@ func speak_to_npc(number: int, npc: int) -> bool:
 		return false
 	_quests.complete(id_of(number), at)
 	return true
+
+
+## `count` of the item `id` (its symbol or its number) counted as obtained
+## for every active quest asking for it (`add_item`); none given.
+func add_item(id: Variant, count := 1) -> void:
+	_quests.record(&"obtain_item", _bag.item_id(id) if _bag != null else str(id), count)
 
 
 ## NPC `npc` beaten once more for quest `number` (`beat_npc`).

@@ -123,7 +123,7 @@ To draw either screen your way, see [Replace a screen](Replace-a-screen).
 | `register(id, key)` | puts `id` on `up`, `left`, `down` or `right`; no key: a favourite. The item that had the key becomes a favourite |
 | `unregister(id)`, `is_registered(id)` | |
 | `on_key(key)`, `key_of(id)`, `registered()` | the item on a key, the key of an item, every item registered (the keys', then the favourites) |
-| `sort(pocket, by)` | `by`: `number` (positions; at one position, the order received, or in a `numbered` pocket the items' numbers then their ids), `name` or `favourites` |
+| `sort(pocket, by, backwards := false)` | `backwards`: the other way round, by number or by name; `by`: `number` (positions; at one position, the order received, or in a `numbered` pocket the items' numbers then their ids), `name` or `favourites` |
 | `held()` | every item held, in the order received or sorted |
 | `is_locked()` | true while the story flag `bag_locked` is set: the bag reads empty (`count()` 0, nothing held, in a pocket or found), nothing is taken out, an item given is kept for later, a shop sells nothing; the money is not locked |
 | `find(letters, pockets)` | the items held whose names hold `letters` in a row, accents and case aside |

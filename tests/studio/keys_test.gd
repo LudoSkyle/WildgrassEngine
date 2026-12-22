@@ -117,6 +117,29 @@ func test_each_button_gets_the_reference_s_joypad_button_and_the_stick_godot_s_k
 			]
 		)
 	)
+	# Those only scripts read, HOME with none; one there kept once.
+	now["button_select"] = [PadDefaults.button_event(JOY_BUTTON_BACK)]
+	all = StudioKeys.added(func(action: String) -> Array: return now.get(action, []))
+	(
+		assert_array(
+			[
+				_pads(all["button_l3"]),
+				_pads(all["button_r3"]),
+				_pads(all["button_start"]),
+				_pads(all["button_select"]),
+				_pads(all["button_home"]),
+			]
+		)
+		. is_equal(
+			[
+				[JOY_BUTTON_LEFT_STICK],
+				[JOY_BUTTON_RIGHT_STICK],
+				[JOY_BUTTON_START],
+				[JOY_BUTTON_BACK],
+				[]
+			]
+		)
+	)
 	# The pad's directions and the left stick, those there kept once.
 	(
 		assert_array(

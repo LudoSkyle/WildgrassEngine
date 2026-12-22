@@ -136,3 +136,23 @@ func _answers(asked: Dictionary) -> Dictionary:
 	for script: String in asked:
 		found[script] = _world.holds(script, null)
 	return found
+
+
+func test_an_item_told_by_its_symbol_or_number_counts_for_the_quests_not_in_the_bag() -> void:
+	var item := WgItem.new()
+	item.id = &"potion"
+	item.pocket = &"medicine"
+	item.data["number"] = 17
+	_world.items.register(item)
+	var quest := WgQuest.new()
+	quest.id = &"quest_7"
+	quest.objectives = [_objective(&"obtain_item", ["potion"], 9)]
+	_world.quests.register(quest)
+	_world.quests.start(&"quest_7")
+	await _world.run_script("quests.add_item(&'potion')")
+	assert_int(_world.quests.progress(&"quest_7", 0)).is_equal(1)
+	await _world.run_script("quests.add_item(17, 3)")
+	assert_int(_world.quests.progress(&"quest_7", 0)).is_equal(4)
+	await _world.run_script("quests.add_item(18)")
+	assert_int(_world.quests.progress(&"quest_7", 0)).is_equal(4)
+	assert_int(_world.bag.count(&"potion")).is_equal(0)

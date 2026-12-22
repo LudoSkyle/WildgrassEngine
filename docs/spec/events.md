@@ -1453,3 +1453,21 @@ read must not hold the list forever.
   it, then switch 9 is on.
 
 Tests: `tests/video/video_screen_test.gd::test_an_event_s_video_holds_its_list_until_the_screen_closes`
+
+### EVT-200 A page's blend, and a route's, add the event's sheet to what is behind it or take it away
+
+`WgEventPage.blend` (`NORMAL`, `ADD`, `SUBTRACT`), and a route's `BLENDING`
+step (0, 1, 2; another the nearest) on any walker, until the event's next
+page. The importer reads it from the page's graphic (`blend_type`).
+
+- **Given** a page with `ADD`, **when** it shows, **then** its sheet is
+  added; a route blending 2, 1, 0 then 9: subtracted, added, plain,
+  subtracted.
+- **Given** then a page without a blend, or no page, **then** plain.
+- **Given** a sprite the game gave a material, **when** a page blends it,
+  then another does not, **then** its material is back.
+- **Given** a Studio page whose graphic's `blend_type` is 2, **when**
+  imported, **then** `SUBTRACT`; one without, `NORMAL`.
+
+Tests: `tests/events/moves_test.gd::test_a_page_and_a_route_blend_the_sheet_added_or_subtracted_until_another_page`,
+`tests/studio/events_test.gd::test_an_event_is_written_with_every_page_its_condition_look_and_trigger`

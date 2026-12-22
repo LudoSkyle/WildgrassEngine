@@ -409,3 +409,45 @@ func test_an_event_touch_event_walking_into_the_player_starts() -> void:
 	_event(Vector2i(5, 5), page)
 	_run(3.0)
 	assert_bool(_world.story.has(&"switch_1")).is_true()
+
+
+func test_a_page_and_a_route_blend_the_sheet_added_or_subtracted_until_another_page() -> void:
+	var page := Events.page()
+	page.blend = WgScreenService.Blend.ADD
+	var event := _event(Vector2i(8, 3), page)
+	var sprite := event.get_node("Sprite") as CanvasItem
+	var mode := func() -> int:
+		var blending := sprite.material as CanvasItemMaterial
+		return blending.blend_mode if blending != null else -1
+	event.apply_page(page)
+	assert_int(mode.call()).is_equal(CanvasItemMaterial.BLEND_MODE_ADD)
+	var modes: Array[int] = []
+	for value: int in [2, 1, 0, 9]:
+		_world.events.routes.force_route(event, route([[K.BLENDING, value]]))
+		_run(0.1)
+		modes.append(mode.call())
+	assert_array(modes).is_equal(
+		[
+			CanvasItemMaterial.BLEND_MODE_SUB,
+			CanvasItemMaterial.BLEND_MODE_ADD,
+			-1,
+			CanvasItemMaterial.BLEND_MODE_SUB
+		]
+	)
+	event.apply_page(Events.page())
+	assert_int(mode.call()).is_equal(-1)
+	event.apply_page(page)
+	event.apply_page(null)
+	assert_int(mode.call()).is_equal(-1)
+	# A material the game gave its sprite comes back.
+	var own := ShaderMaterial.new()
+	sprite.material = own
+	event.apply_page(Events.page())
+	assert_object(sprite.material).is_same(own)
+	event.apply_page(page)
+	_world.events.routes.force_route(event, route([[K.BLENDING, 2]]))
+	_run(0.1)
+	assert_int(mode.call()).is_equal(CanvasItemMaterial.BLEND_MODE_SUB)
+	event.apply_page(Events.page())
+	assert_object(sprite.material).is_same(own)
+	assert_array(_world.logged).is_empty()
