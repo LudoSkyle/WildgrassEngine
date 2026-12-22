@@ -2131,7 +2131,7 @@ each event among the map's events, its own nodes and pages, marked
 `import_extra`, and gives an event of Studio's, by its number, the pages of
 an event scene (`pages`), the rest of it Studio's. A config the import adds
 Studio's fields to (`movement`, `battle`, `nuzlocke`, `ride`, `particles`,
-`reflections`, `lights`, `pokedex`, `options`, `dialogue`) gets the fields `configs` names for it over Studio's. Each import alike.
+`reflections`, `lights`, `pokedex`, `options`, `dialogue`, `look`) gets the fields `configs` names for it over Studio's; the look's `frames` are then the dialogue's too. Each import alike.
 Left out and noted: a zone the project has not, a field a zone has not, a
 value of another type, a scene that is no event, a number an event of the
 map has, another version, a file that is no object. No file: nothing.
@@ -2148,6 +2148,9 @@ map has, another version, a file that is no object. No file: nothing.
   those pages; 998 is noted.
 - **Given** the `movement` config's `stairs_factor` 0.8, **when** the paces
   are imported twice, **then** it is 0.8, the rest Studio's.
+- **Given** the `look`'s `frames` and `message_kits`, **when** the look is
+  written twice, **then** both are the game's, the folders Studio's, and
+  the dialogue's frames are the game's.
 - **Given** no file, **then** nothing; version 2 or `[1]`, **then** left
   out, noted.
 
@@ -2155,6 +2158,7 @@ Tests: `tests/studio/extras_test.gd::test_a_zone_s_fields_are_laid_over_studio_s
 `tests/studio/extras_test.gd::test_a_map_gets_the_extras_events_as_its_own_once_each_import_a_taken_number_left_out`,
 `tests/studio/extras_test.gd::test_an_event_of_studio_s_runs_the_extras_pages_an_unknown_one_noted`,
 `tests/studio/extras_test.gd::test_a_config_s_fields_the_extras_name_are_laid_over_studio_s_each_import`,
+`tests/studio/message_kit_look_test.gd::test_the_game_s_kits_and_frames_are_kept_through_each_import`,
 `tests/studio/extras_test.gd::test_no_file_adds_nothing_another_version_or_no_object_is_left_out_noted`
 
 Why: a game made from a Studio project adds content of its own (the

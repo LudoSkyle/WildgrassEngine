@@ -81,6 +81,15 @@ func test_a_window_of_the_player_s_frame_the_words_in_colour_13_the_name_in_0() 
 	assert_float(window.position.x).is_equal(roundf((_banner().size.x - 160) / 2.0))
 
 
+func test_in_a_frame_with_a_message_kit_its_window_takes_the_skin_the_kit_names() -> void:
+	_look().message_kits = {"kit": {"windows": "m_3"}}
+	_world.dialogue.style = "kit"
+	_world.map()
+	_world.quests.start(&"bell")
+	var box := _window().get_theme_stylebox(&"panel") as StyleBoxTexture
+	assert_object(box.texture).is_same(_Look.skin(_look(), "m_3"))
+
+
 func test_finished_in_colour_13_failed_in_12_in_the_frame_picked() -> void:
 	_world.dialogue.style = "m_3"
 	_world.map()

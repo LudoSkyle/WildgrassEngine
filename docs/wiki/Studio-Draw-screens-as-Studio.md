@@ -45,9 +45,9 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 
 | Setting *wildgrass/screens/…* | Scene | Class | Draws |
 |---|---|---|---|
-| `message_box` | `studio_message_box` | `WgStudioMessageBox` | the box, 316 × 48, two lines; the speaker's window; the choices, a price ending one (`50 Coins: 1000$`) at its right end in the text's colour; the waiting arrow; the money window; faces and city pictures; the number asked and its cost |
+| `message_box` | `studio_message_box` | `WgStudioMessageBox` | the box, 316 × 48, two lines; the speaker's window; the choices, a price ending one (`50 Coins: 1000$`) at its right end in the text's colour; the waiting arrow; the money window; faces and city pictures; the number asked and its cost; a frame with a [message kit](#message-kits) as the kit draws it |
 | `menu` | `studio_menu_screen` | `WgStudioMenuScreen` | a button per entry against the right, its icon rocking while chosen, the map blurred |
-| `menu` | `studio_column_menu_screen` | `WgStudioColumnMenuScreen` | the older column: the entries in a 96-wide window of the player's message frame in the top right corner, fitting them, Studio's cursor, the first entry at each opening; offered beside the sliding menu by the options' `menu_styles` ([Add an option](Add-an-option)) |
+| `menu` | `studio_column_menu_screen` | `WgStudioColumnMenuScreen` | the older column: the entries in a 96-wide window of the player's message frame in the top right corner, fitting them, Studio's cursor, the first entry at each opening (in the skin a [message kit](#message-kits) names for it); offered beside the sliding menu by the options' `menu_styles` ([Add an option](Add-an-option)) |
 | `bag` | `studio_bag_screen` | `WgStudioBagScreen` | the pockets' bar, the bag's drawing, a sliding list, the item's compact or wide info, the search bar |
 | `party` | `studio_party_screen` | `WgStudioPartyScreen` | six places in two columns, each a `WgStudioPartyPlace` (the screen's `place_scene`, `studio_party_place.tscn`) |
 | `boxes` | `studio_boxes_screen` | `WgStudioBoxesScreen` | the PC ([Use the PC](Use-the-PC)): the box on its wallpaper (`pc/f_<n>`, its name on `pc/t_<n>`), the party's or battle box's places, each a `WgStudioBoxPlace` (`studio_box_place.tscn`), the view's band, the hand bobbing and gliding, the details panel (`WgStudioBoxDetails`) sliding up, the key bar, the impossible choices left out as the bag's and the party's |
@@ -78,7 +78,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `shortcuts` | `studio_shortcuts_screen` | `WgStudioShortcutsScreen` | over the map blurred, a row per key, up the highest: the item's icon, its name, `ｘ` and its count, the key's picture; quit alone; a click on a row uses its item |
 | `naming` | `studio_naming_screen` | `WgStudioNamingScreen` | the name typed, the character's sheet or the Pokémon's icon, the hint |
 | `location_banner` | `studio_location_banner` | `WgStudioLocationBanner` | the place's panel (windowskin `panel_<id>`) moving down from the top |
-| `item_reveal` | `studio_item_reveal` | `WgStudioItemReveal` | a key item received ([Give or take an item](Give-or-take-an-item)): its icon in a 48 × 48 window of the player's message frame, across the middle just above the message box (below it when the box stands at the top), fading in and out in 0.2 s |
+| `item_reveal` | `studio_item_reveal` | `WgStudioItemReveal` | a key item received ([Give or take an item](Give-or-take-an-item)): its icon in a 48 × 48 window of the player's message frame, across the middle just above the message box (below it when the box stands at the top), fading in and out in 0.2 s; a [message kit](#message-kits) has its own window |
 | `debug` | `studio_debug_screen` | `WgStudioDebugScreen` | the debug tools ([Add a debug option](Add-a-debug-option)): the drifting background, the page's title in a band across the top, the lines in a window of the player's message frame, ten at a time, following Studio's cursor; confirm and cancel at the bottom |
 | `quest_banner` | `studio_quest_banner` | `WgStudioQuestBanner` | a quest told ([Set up a quest](Set-up-a-quest#the-banner)), in the window style: a window of the player's message frame centred at the top, its words in colour 13 (12 for a quest failed), the quest's name below in colour 0; in the lines style, the reference's |
 | `timer` | `studio_timer` | `WgStudioTimer` | the events' timer ([Event commands](Event-commands#the-timer)): `MM:SS` in font 0, colour 9, shadowed, centred in the 48 pixels at the top right |
@@ -111,7 +111,7 @@ The quests' banner: the import writes `config/quest_banner.json` from the look (
 
 ## The look config
 
-`res://config/look.json` (a `WgStudioLookConfig`). The import writes it whole from the Studio project, and writes it again at each maps import.
+`res://config/look.json` (a `WgStudioLookConfig`). The import writes it whole from the Studio project, and writes it again at each maps import: the fields your game sets itself go in the extras, under `configs`, `look` ([Your own content](Studio-Import-a-project#your-own-content-the-extras)), and are kept.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -121,6 +121,7 @@ The quests' banner: the import writes `config/quest_banner.json` from the look (
 | `fonts` | `{"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}}` | each font id: its file, its size and line height in game pixels; font 0 writes messages, choices and names, a message's lines font 0's line height apart whatever the font's own height |
 | `builders` | `generic`: `[16, 16, 8, 8, 16, 8]`; `message_box`: `[14, 7, 8, 8, 16, 8]` | how a windowskin is cut in nine: `[x, y, width, height, left, top(, right, bottom)]`; `message_box` for a skin named `m_…`, `generic` for the others |
 | `frames` | `[{"skin": "message", "name": "X/Y"}]` | the message frames a player picks in the options; the first is the default |
+| `message_kits` | none | a frame's skin → its [message kit](#message-kits) |
 | `message_lines` | `2` | the message box's lines |
 | `border` | `2` | the box's spacing from the screen's edges, in pixels |
 | `text_color`, `shadow_color` | `#101821`, `#d0d0c8` | a message's text and its shadow |
@@ -146,6 +147,69 @@ func run() -> void:
 	await say("The stones glow.")
 	game_system.windowskin_name = null
 ```
+
+## Message kits
+
+A frame may come with a **kit**: its own box, name plate, choices, selector, arrow and item window. The player picks it in the options like any other frame; one without a kit stays Studio's.
+
+In a kit's frame the speaker's name is centred on its plate (unless the `dialogue` config's `speaker_style` or the message gives the name another frame), two or three choices stand side by side above the box (left and right move between them, as up and down do), a selector goes around the chosen one, and a key item received shows in the kit's own window. More choices, or ones too wide, make a column.
+
+1. **Draw the pictures**, beside the windowskins (`skins_folder`), named after the frame's skin. With a skin `kit_wood`:
+
+   | Picture | What it is |
+   |---|---|
+   | `kit_wood.png` | the box, cut in nine by `frame` |
+   | `kit_wood_name.png` | the name plate, cut by `name` |
+   | `kit_wood_button.png` | a choice, cut by `button` |
+   | `kit_wood_item.png` | the item window, drawn at its own size |
+   | `kit_wood_selector.png` | the selector, an odd square whose middle pixel stretches |
+   | `kit_wood_arrow.png` | the waiting arrow, four drawings as Studio's `pause2.png`: two across, two down |
+
+2. **Describe the kit** in the `look` config. In a game made from a Studio project, write it in `res://studio/extras/extras.json` so that the next import keeps it; name every frame of the game in `frames`, as the list replaces Studio's:
+
+   ```json
+   {
+   	"version": 1,
+   	"configs": {
+   		"look": {
+   			"frames": [{ "skin": "kit_wood", "name": "Wood" }, { "skin": "message", "name": "X/Y" }],
+   			"message_kits": {
+   				"kit_wood": {
+   					"windows": "message",
+   					"side": 2, "edge": 2, "gap": 7,
+   					"frame": [16, 16, 8, 8, 16, 8, 16, 8],
+   					"name": [8, 8, 8, 8, 10, 2, 10, 2], "name_width": 80,
+   					"button": [8, 8, 8, 8, 10, 3, 10, 3], "button_size": [47, 22],
+   					"text_color": "#fffbe0", "text_shadow": "#5a3010",
+   					"colors": { "#3050c8": "#94b4f0" }
+   				}
+   			}
+   		}
+   	}
+   }
+   ```
+
+3. **Import the maps again**, and pick the frame in the options.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `frame`, `name`, `button`, `item` | `[8, 8, 8, 8, 8, 8, 8, 8]` | how each picture is cut: `[x, y, width, height, left, top, right, bottom]`, the middle part then the text's margins |
+| `side`, `edge` | `0` | the box's gap from the screen's sides, and from its bottom (or top) |
+| `gap` | `7` | between the box and the name plate, the choices or the item window |
+| `name_width` | `0` | the name plate's least width |
+| `button_size` | `[47, 20]` | a choice's least size; all are as wide as the widest |
+| `button_gap`, `button_inset` | `6`, `0` | between two choices; from the box's right |
+| `button_row` | `3` | at most this many choices side by side |
+| `selector_reach` | `4` | how far the selector goes out of the choice |
+| `arrow` | `[17, 11]` | the arrow's top left, from the box's bottom right |
+| `item_top` | `40` | the item window's top; higher if the box is in its way |
+| `text_color`, `text_shadow` | white, none | the message's words and their shade |
+| `name_color`, `name_shadow`, `button_color`, `button_shadow` | the text's | the same for the name and the choices |
+| `colors` | none | a colour the messages name → the one written instead, to be read on this box |
+| `plate_colors` | `colors` | the same for the name and the choices |
+| `windows` | `message` | the skin of the windows a kit does not draw: the column menu, the debug tools, the quests' banner |
+
+The money and number windows stay Studio's in every frame. A kit's fields can be changed without code; to draw something else, extend `WgStudioMessageBox` in a scene of your own ([below](#a-screen-of-your-own-over-studios)).
 
 A menu entry of your own (see [Add a menu entry](Add-a-menu-entry)) gets a button like the others, with an icon once you give its row in `menu_icons`. Nine buttons fit; more need a menu scene of your own.
 

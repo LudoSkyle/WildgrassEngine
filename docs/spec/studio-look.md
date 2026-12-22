@@ -405,3 +405,136 @@ Its minutes and seconds in font 0 with their shadow, centred in the last
   follows each second.
 
 Tests: `tests/studio/timer_look_test.gd::test_its_time_in_colour_9_centred_in_the_48_pixels_at_the_top_right`
+
+## Message kits
+
+A frame of the message box may come with a kit: a picture and settings of
+its own for the box, the name plate, the choices, the selector, the arrow
+and the item window. The look's `message_kits` maps a frame's skin to it;
+its pictures stand beside the skin (`<skin>_name`, `_button`, `_item`,
+`_selector`, `_arrow`). A frame without a kit is drawn as Studio's.
+
+### SLK-036 In a kit's frame, the box, the name plate and the arrow stand where the kit says
+
+The box keeps the kit's gaps from the screen's sides and bottom; it is as
+high as its lines and its builder's margins, its text starting at the
+builder's top. The name is centred on the kit's plate, at least
+`name_width` wide, the kit's gap away; it too starts at its builder's top.
+The arrow is the kit's sheet, from the frame's bottom right.
+
+- **Given** sides 3, bottom 5, gap 7, a plate 89 wide, margins 11 and 8
+  and the arrow at (21, 16), **when** Malo speaks, **then** the box stands
+  so, 51 high; the plate 7 above it, 89 wide; the arrow 21 and 16 from the
+  corner. A longer name widens its plate.
+- **Given** a box at the top, **then** the plate and the choices stand 7
+  below it.
+- **Given** the name's own frame (MSG-091: the message's or the config's
+  `speaker_style`, else the player's), **when** it has a kit, **then** the
+  name is on its plate, even above a box in another frame; without one, in
+  Studio's window, even above a kit's box.
+- **Given** no frame picked and the look's first with a kit, **then** the
+  box and the name are the kit's.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_the_box_the_name_s_plate_and_the_arrow_stand_where_the_kit_says`,
+`tests/studio/message_kit_look_test.gd::test_a_name_longer_than_the_plate_widens_it`,
+`tests/studio/message_kit_look_test.gd::test_a_kit_s_text_starts_at_its_builder_s_top`,
+`tests/studio/message_kit_look_test.gd::test_below_a_box_at_the_top_its_plate_and_choices_stand_the_same_gap`,
+`tests/studio/message_kit_look_test.gd::test_the_name_s_plate_is_its_own_frame_s_whatever_the_message_s`,
+`tests/studio/message_kit_look_test.gd::test_while_no_frame_is_picked_the_box_and_the_name_are_in_the_first_one_s_kit`
+
+### SLK-037 In a kit's frame, few choices stand side by side as buttons, the selector around the chosen one
+
+Up to `button_row` choices, as wide as the widest, stand in a row at the
+frame's right; more, or ones too wide to fit beside the name plate, make a
+column. In a row left and right move as up and down do, going round, with
+the same rest between two moves. The kit's selector stands `selector_reach`
+out of the chosen button and follows it; Studio's cursor is hidden. With a
+price among them, every choice's words are at the left. A disabled choice
+is written fainter.
+
+- **Given** "Yes" and "A longer no", **when** asked, **then** two buttons
+  alike, 6 apart, 2 from the frame's right, 7 above it, the selector 5
+  around the first, still around it once the button is laid out again.
+- **Given** three choices, **when** left is pressed twice then right twice,
+  **then** 3, 2, 3, 1; a press during the rest moves nothing.
+- **Given** four choices, or two that do not fit beside the name, **then**
+  a column, where right moves nothing.
+- **Given** "50 Coins: 1000$" and a disabled "Leave", **then** both at the
+  left, the price at the right margin, "Leave" at 0.45 of its colour.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_a_few_choices_stand_side_by_side_the_selector_around_the_chosen_one`,
+`tests/studio/message_kit_look_test.gd::test_left_and_right_go_round_a_row_as_up_and_down_do`,
+`tests/studio/message_kit_look_test.gd::test_too_many_choices_or_too_wide_ones_make_a_column`,
+`tests/studio/message_kit_look_test.gd::test_with_a_price_every_choice_s_words_go_left_a_disabled_one_faint`
+
+Why: a question of two or three answers reads at a glance beside the box;
+the row stays off when it would cover the name. Chosen by Ludovic,
+2026-12-22.
+
+### SLK-038 In a kit's frame, the words take the kit's colours, and a colour a message names the one that reads there
+
+`colors` replaces the colours of a message's words, `plate_colors` (else
+`colors`) those of a name and of the choices. The words have the kit's own
+shade, one pixel right and down, instead of Studio's shadow.
+
+- **Given** blue, red and green words in a kit replacing blue and red,
+  **when** they show, **then** those two are the kit's, the green as given;
+  a red name takes the plate's red. In another frame, all as given.
+- **Given** a kit without `plate_colors`, **then** its names and choices
+  take `colors`.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_the_words_take_the_kit_s_colours_and_its_own_shade`,
+`tests/studio/message_kit_look_test.gd::test_a_colour_a_message_names_is_written_as_the_kit_s`,
+`tests/studio/message_kit_look_test.gd::test_the_kits_are_read_as_the_game_starts_and_freed_with_the_look`
+
+Why: Studio's message colours are made for a white box; on a dark or a
+wooden one some cannot be read. Chosen 2026-12-22.
+
+### SLK-039 A frame without a kit is drawn as before, after one with
+
+- **Given** a question in `message` and one in a kit's frame, **when** the
+  first is asked again, **then** it is drawn as it was: places, windows,
+  colours, shadows, arrow, cursor and buttons.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_a_frame_without_a_kit_is_drawn_as_before_after_one_with`
+
+### SLK-040 A key item received shows in the kit's item window, at its height
+
+The window is as large as the kit's `_item` picture, the icon in its
+middle, its top at `item_top`, or higher so as to stay the kit's gap above
+the box; below a box in the screen's top half.
+
+- **Given** a 56 by 56 picture and `item_top` 40, **when** the Bell is
+  received, **then** its window is 56 by 56 at 40, centred; with a box in
+  its way, 7 above it; with a box at the top, 7 below.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_a_rare_item_shows_in_the_kit_s_window_at_its_height`
+
+### SLK-041 The other windows of the player's frame take the skin the kit names
+
+The column menu, the debug tools and the quests' banner are drawn in the
+kit's `windows` skin (`message` without it), cut as any skin.
+
+- **Given** a kit whose `windows` is `m_1`, **when** its frame is the
+  player's, or the look's first while none is picked, **then** the menu and
+  the debug tools are in `m_1`; the banner in the skin its kit names.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_the_other_windows_of_the_player_s_frame_take_the_skin_the_kit_names`,
+`tests/studio/quest_banner_look_test.gd::test_in_a_frame_with_a_message_kit_its_window_takes_the_skin_the_kit_names`
+
+Why: a kit's picture is drawn for a box two lines high; a tall window cut
+in it would not look right. Chosen 2026-12-22.
+
+### SLK-042 The kits are read once, as the game starts; what one lacks is done without
+
+- **Given** the look's kits, **when** the box is prepared, **then** each
+  kit and its pictures are read and nothing more is read on opening; the
+  kits are freed with the look.
+- **Given** a kit that is no object, **then** it is noted and left out.
+- **Given** a kit without its pictures, its fields missing or of the wrong
+  shape, **when** a question is asked in it, **then** it shows with the
+  defaults.
+
+Tests: `tests/studio/message_kit_look_test.gd::test_the_kits_are_read_as_the_game_starts_and_freed_with_the_look`,
+`tests/studio/message_kit_look_test.gd::test_the_box_prepared_has_read_its_kits`,
+`tests/studio/message_kit_look_test.gd::test_a_kit_that_is_no_object_is_left_out_a_missing_picture_or_field_does_without`

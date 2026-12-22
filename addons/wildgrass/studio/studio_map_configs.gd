@@ -562,7 +562,9 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## picture puzzle's (`puzzle_ruines *`) into it, and every battle background
 ## into `battlebacks/` beside it (feature 33), writes the `look`
 ## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
-## `dialogue` config, the rest of it kept. Returns the look's path, or "".
+## `dialogue` config, the rest of it kept. The look's fields the extras name
+## are theirs: a game's frames and message kits, its frames the dialogue's
+## too. Returns the look's path, or "".
 func write_look(
 	config_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String
 ) -> String:
@@ -651,6 +653,8 @@ func write_look(
 			)
 			_copy_if_changed(from, target)
 	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder, interface_folder)
+	if extras != null:
+		look.merge(extras.config("look"), true)
 	var path := config_folder.path_join("look.json")
 	if not _write_json(path, look):
 		return ""

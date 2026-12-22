@@ -67,10 +67,7 @@ func _process(delta: float) -> void:
 ## look's first.
 func skin_name() -> String:
 	var talk: WgDialogueService = services.dialogue if services != null else null
-	if talk != null and not talk.style.is_empty():
-		return talk.style
-	var first: Variant = look.frames[0] if not look.frames.is_empty() else {}
-	return str((first as Dictionary).get("skin", "message")) if first is Dictionary else "message"
+	return _Look.window_skin(look, talk.style if talk != null else "")
 
 
 func refresh() -> void:
