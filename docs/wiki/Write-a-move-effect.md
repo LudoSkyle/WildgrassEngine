@@ -309,6 +309,16 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `teleport` | its user flees a wild battle, switches in a trainer's |
 | `beat_up` | a blow from each of its side standing, its base Attack / 10 + 5 |
 | `parting_shot` | its stages, then its user leaves if one could land |
+| `glitzy_glow`, `baddy_bad` | hits, then Light Screen or Reflect on its user's side |
+| `stone_axe`, `ceaseless_edge` | hits, then Stealth Rock or a layer of Spikes on its target's side |
+| `freezy_frost` | hits, then every stage on the field is reset |
+| `sappy_seed` | hits, then seeds its target as Leech Seed |
+| `sparkly_swirl` | hits, then cures its user's party and its allies on the field |
+| `ice_spinner`, `steel_roller` | hits, then ends the terrain; Steel Roller fails with none |
+| `eerie_spell` | hits, then its target's last move loses 3 PP |
+| `upper_hand` | hits a foe about to use a damaging move of priority 1 to 3, else fails |
+| `clear_smog` | hits, then resets its target's stages |
+| `do_nothing` | nothing, unsaid (Celebrate still congratulates) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
