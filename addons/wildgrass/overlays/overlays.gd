@@ -142,16 +142,7 @@ func make(preset: StringName) -> WgOverlay:
 func picture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
-	if not _pictures.has(path):
-		var full := _paths.resolve(&"graphics", path)
-		var found := _paths.texture(full)
-		if found == null:
-			_paths.report_missing(full, "overlays")
-		elif found.resource_path.is_empty():
-			# Read from its file: named, so the save finds it again.
-			found.resource_path = full
-		_pictures[path] = found
-	return _pictures[path]
+	return _texture(_paths.resolve(&"graphics", path))
 
 
 ## Shows `fog` as the map's fog (null: none), until the player leaves the
@@ -320,11 +311,24 @@ func _take(overlay: WgOverlay, settings: Variant) -> void:
 		if name == "shader":
 			overlay.shader = _shader(text) if not text.is_empty() else null
 		elif name in ["picture", "gradient"]:
-			overlay.set(name, _paths.texture(text) if not text.is_empty() else null)
+			overlay.set(name, _texture(text) if not text.is_empty() else null)
 		else:
 			var value: Variant = str_to_var(text)
 			if typeof(value) == typeof(current):
 				overlay.set(name, value)
+
+
+## The picture at the full `path`, read once; null, and reported, if there
+## is none. One read from its file is named by it, so the save finds it.
+func _texture(path: String) -> Texture2D:
+	if not _pictures.has(path):
+		var found := _paths.texture(path)
+		if found == null:
+			_paths.report_missing(path, "overlays")
+		elif found.resource_path.is_empty():
+			found.resource_path = path
+		_pictures[path] = found
+	return _pictures[path]
 
 
 func _shader(path: String) -> Shader:

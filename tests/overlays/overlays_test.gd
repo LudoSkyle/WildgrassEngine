@@ -356,6 +356,26 @@ func test_the_save_keeps_the_overlay_and_its_changes_its_clock_from_0() -> void:
 	)
 
 
+func test_a_picture_changed_comes_back_named_and_saved_again_the_same() -> void:
+	var fog := _overlays.start(&"fog")
+	fog.picture = _overlays.picture(WgOverlaysConfig.IMAGE)
+	_arrive(&"marsh", false, null)
+	_overlays.set_map_fog(WgOverlaysService.new_map_fog(_overlays.picture(WgOverlaysConfig.IMAGE)))
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_overlays.state()))
+
+	_overlays.reset()
+	_overlays.restore(saved)
+
+	assert_str(_overlays.current.picture.resource_path).ends_with(WgOverlaysConfig.IMAGE)
+	assert_str(_overlays.map_fog.picture.resource_path).ends_with(WgOverlaysConfig.IMAGE)
+	assert_dict(JSON.parse_string(JSON.stringify(_overlays.state()))).is_equal(saved)
+	# A picture never read in this session (a game just started, loaded).
+	_picture("fogs/dawn.png", Vector2i(2, 2))
+	var dawn := _world.sandbox.root + "graphics/fogs/dawn.png"
+	_overlays.restore({"overlay": {"preset": "fog", "settings": {"picture": dawn}}})
+	assert_str(_overlays.current.picture.resource_path).is_equal(dawn)
+
+
 func test_the_save_keeps_the_maps_fog_on_its_map_only() -> void:
 	_arrive(&"marsh", true, null)
 	var by_event := _fog()

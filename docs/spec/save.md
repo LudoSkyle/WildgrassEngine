@@ -453,7 +453,8 @@ it, as a new game.
 
 Tests: `tests/overlays/overlays_test.gd::test_the_save_keeps_the_overlay_and_its_changes_its_clock_from_0`,
 `tests/overlays/overlays_test.gd::test_an_old_save_or_a_lost_preset_loads_without_an_overlay`,
-`tests/overlays/overlays_test.gd::test_a_saved_setting_of_the_wrong_kind_is_left_out`
+`tests/overlays/overlays_test.gd::test_a_saved_setting_of_the_wrong_kind_is_left_out`,
+`tests/overlays/overlays_test.gd::test_a_picture_changed_comes_back_named_and_saved_again_the_same`
 
 ### SAV-086 The map's fog is kept with its map, and the fog put aside always
 
