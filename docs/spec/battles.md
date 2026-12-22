@@ -938,7 +938,7 @@ Tests: `tests/battle/foe_flees_test.gd::test_a_foe_that_runs_away_flees_after_th
 `tests/battle/foe_flees_test.gd::test_only_a_wild_foe_runs_and_only_when_its_battle_says_so`,
 `tests/battle/battle_screen_test.gd::test_a_foe_that_runs_away_ends_the_battle_at_once_with_no_victory`,
 `tests/studio/battle_words_test.gd::test_a_battle_s_end_is_given_to_battle_proc_as_the_reference_s_number`,
-`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
 Why: the reference's roaming Pokémon, its Flee action, its words
 (19:767) and its switch 34 (`BT_Wild_Flee`); roaming itself is its own
@@ -1033,7 +1033,7 @@ config, its other fields kept.
   `faint` is the project's `Down`.
 
 Tests: `tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`,
-`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
 ### BTL-093 A battle screen freed while the player chooses lets its battle go
 
@@ -1420,14 +1420,20 @@ Tests: `tests/battle/experience_test.gd::test_evs_doubled_by_the_macho_brace_and
 
 ### BTL-071 Friendship: 5, 4 or 3 a level, more in a Luxury Ball or with a Soothe Bell; 1 lost on fainting, 5 or 10 against a foe 30 levels higher
 
-A foe that faints loses none.
+The held item's factor first (`friendship_items`: the Soothe Bell's 1.5),
+rounded down; then, if any is gained, the ball's bonus
+(`friendship_balls`: the Luxury Ball's +1). A foe that faints loses none.
+
+Why: the Luxury Ball adds 1 (Bulbapedia, Poképédia); the reference
+doubles. The bell before the ball is the third generation's order.
 
 - **Given** a Pokémon at 150 friendship in a Luxury Ball with a Soothe
-  Bell, **when** it gains a level, **then** 162.
+  Bell, **when** it gains a level, **then** 157 (4 × 1.5, then 1); at 50
+  in a Luxury Ball, 56; nothing gained, the ball adds nothing.
 - **Given** a level 5 Pokémon at 100, **when** a level 35 foe knocks it
   out, **then** 95.
 
-Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell`,
+Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_one_more_in_a_luxury_ball_half_more_with_a_soothe_bell`,
 `tests/battle/experience_test.gd::test_fainting_takes_1_friendship_5_or_10_against_a_foe_30_levels_higher`,
 `tests/battle/experience_test.gd::test_a_foe_fainting_loses_no_friendship`
 
@@ -3168,7 +3174,7 @@ Tests: `tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_in_the_
 `tests/battle/triple_allies_screen_test.gd::test_in_the_wild_the_second_ally_alone_or_two_foes_the_first_beside`,
 `tests/wild/tables_test.gd::test_a_second_trainer_beside_the_player_makes_a_single_table_a_triple`,
 `tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`,
-`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
 Why: the reference's wild battles read variable 36 (`Allied_Trainer_ID`)
 to draw two Pokémon and add the ally's party; with one Pokémon its battle
@@ -3234,7 +3240,7 @@ Tests: `tests/battle/nuzlocke_test.gd::test_the_knocked_out_leave_the_party_for_
 `tests/battle/nuzlocke_test.gd::test_a_wild_battle_lost_buries_the_party_and_locks_the_zone`,
 `tests/battle/nuzlocke_test.gd::test_its_locks_zone_and_graveyard_are_saved_a_new_game_has_none`,
 `tests/studio/nuzlocke_switches_test.gd::test_studio_s_nuzlocke_reads_switches_16_and_46`,
-`tests/studio/maps_data_test.gd::test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept`
 
 Why: the reference's Nuzlocke, read from its switch 16 and 46, its
 zone the last one with a panel. Its rules chosen by Ludovic, 2026-12-14.

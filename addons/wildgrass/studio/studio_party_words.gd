@@ -2,7 +2,7 @@
 ## 25): to choose a Pokémon or a team, and to fuse or separate one. The
 ## script context extends it, its own file being full. The Studio layer's;
 ## nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_event_words.gd"
+extends "res://addons/wildgrass/studio/studio_overlay_words.gd"
 
 const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 

@@ -106,9 +106,10 @@ const _SKY_REACHING: Array[String] = [
 ## Held items that give 1.5 times the experience (the Lucky Egg).
 @export var lucky_items: Array[String] = ["lucky_egg"]
 ## Friendship gained at a level: +5 under 100, +4 under 200, +3 above;
-## times a ball's factor it was caught in, and a held item's.
+## times a held item's factor, rounded down; then, if any is gained, plus
+## the bonus of the ball it was caught in (the Luxury Ball's 1).
 @export var friendship_levels: Array[int] = [5, 4, 3]
-@export var friendship_balls: Dictionary[String, float] = {"luxury_ball": 2.0}
+@export var friendship_balls: Dictionary[String, int] = {"luxury_ball": 1}
 @export var friendship_items: Dictionary[String, float] = {"soothe_bell": 1.5}
 ## Held items that double the EVs gained (the Macho Brace), and those that
 ## add `ev_item_bonus` to one stat (the Power items).

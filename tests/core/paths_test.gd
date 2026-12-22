@@ -28,6 +28,7 @@ func test_resolve_uses_the_engine_s_folders_by_default() -> void:
 	assert_str(paths.resolve(&"dex", "kanto.tres")).is_equal("res://dex/kanto.tres")
 	assert_str(paths.resolve(&"encounters", "route.tres")).is_equal("res://encounters/route.tres")
 	assert_str(paths.resolve(&"weather", "rain.tres")).is_equal("res://weather/rain.tres")
+	assert_str(paths.resolve(&"videos", "intro.ogv")).is_equal("res://videos/intro.ogv")
 
 
 func test_resolve_follows_the_project_setting_with_or_without_trailing_slash() -> void:
