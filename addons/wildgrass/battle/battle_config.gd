@@ -580,7 +580,9 @@ const _SKY_REACHING: Array[String] = [
 ## The items held for good by a species only (Giratina's Griseous Orb…),
 ## as the reference's.
 @export var held_by_species: Dictionary[String, Array] = {
-	"giratina": ["griseous_orb"],
+	"giratina": ["griseous_orb", "griseous_core"],
+	"dialga": ["adamant_crystal"],
+	"palkia": ["lustrous_globe"],
 	"arceus":
 	[
 		"flame_plate",

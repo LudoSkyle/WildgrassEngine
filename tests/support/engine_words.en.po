@@ -4752,6 +4752,15 @@ msgstr "The wild {pokemon} returned its status to normal using its {item}!"
 msgid "wg.battle.white_herb.foe"
 msgstr "The opposing {pokemon} returned its status to normal using its {item}!"
 
+msgid "wg.battle.throat_spray"
+msgstr "The {item} raised {pokemon}’s Special Attack!"
+
+msgid "wg.battle.throat_spray.wild"
+msgstr "The {item} raised the wild {pokemon}’s Special Attack!"
+
+msgid "wg.battle.throat_spray.foe"
+msgstr "The {item} raised the opposing {pokemon}’s Special Attack!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 
@@ -5351,6 +5360,15 @@ msgstr "The wild {pokemon}'s Ability became Mummy!"
 
 msgid "wg.battle.mummy.foe"
 msgstr "The opposing {pokemon}'s Ability became Mummy!"
+
+msgid "wg.battle.lingering_aroma"
+msgstr "A lingering aroma clings to {pokemon}!"
+
+msgid "wg.battle.lingering_aroma.wild"
+msgstr "A lingering aroma clings to the wild {pokemon}!"
+
+msgid "wg.battle.lingering_aroma.foe"
+msgstr "A lingering aroma clings to the opposing {pokemon}!"
 
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"

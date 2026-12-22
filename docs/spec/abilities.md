@@ -2599,3 +2599,158 @@ the second failing, slips.
 
 Why: Better than the reference: Echoed Voice grows once a turn under
 Parental Bond as without it; the reference's no longer grows, a slip.
+
+## Later games: the power of moves and the moves taken
+
+### ABL-191 Dragon's Maw, Rocky Payload and Transistor strengthen their type's moves at any HP
+
+Steelworker's row: Dragon and Rock moves of the holder ×1.5, Electric ones
+×1.3. No banner.
+
+Why: Better than the reference: Transistor is ×1.3, the main games' since
+Generation IX (Bulbapedia, Poképédia, Pokémon Wiki); the reference's ×1.5.
+
+- **Given** a Transistor holder, **when** it uses an Electric move,
+  **then** its power ×1.3; a foe's, or another type's, as it is.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_an_ability_strengthens_its_type_at_any_hp`
+
+### ABL-192 Sharpness strengthens its holder's slicing moves by half
+
+The moves flagged `slicing`. No banner.
+
+- **Given** a Sharpness holder, **when** it uses a slicing move, **then**
+  its power ×1.5.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_sharpness_strengthens_its_slicing_moves`
+
+### ABL-193 Punk Rock strengthens its holder's sounds and halves those on it
+
+Sound moves of the holder ×1.3; on the holder ×0.5, unless their user
+breaks the mold.
+
+- **Given** a Punk Rock holder, **when** a foe's sound move hits it,
+  **then** its power ×0.5; a mold breaker's, as it is.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_punk_rock_strengthens_its_sounds_and_softens_those_on_it`
+
+### ABL-194 Ice Scales halves special moves on its holder
+
+By the move's category, so Psyshock too, unless its user breaks the mold.
+
+- **Given** an Ice Scales holder, **when** a special move hits it, **then**
+  its power ×0.5; a physical one's, as it is.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_ice_scales_softens_special_moves_whatever_defense_they_hit`
+
+### ABL-195 Power Spot strengthens its allies' moves, not its holder's
+
+It reaches allies: their moves ×1.3, any type and category.
+
+Why: Better than the reference: ×1.3 for the allies alone, the main games'
+(Bulbapedia, Poképédia); the reference's is ×1.2, its holder's moves too.
+
+- **Given** a double with a Power Spot holder, **when** its ally uses a
+  move, **then** its power ×1.3; the holder's own and a foe's, as they are.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_power_spot_strengthens_its_allies_moves_not_its_holder_s`
+
+### ABL-196 Steely Spirit strengthens its side's Steel moves, several adding up
+
+Its holder's and its allies' ×1.5, once for each holder on the side.
+
+- **Given** a double with two Steely Spirit holders, **when** one uses a
+  Steel move, **then** its power ×2.25; with one holder, ×1.5.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_steely_spirit_strengthens_its_side_s_steel_moves_and_adds_up`
+
+### ABL-197 Earth Eater takes Ground moves and heals a quarter
+
+Water Absorb's row for Ground moves.
+
+- **Given** an Earth Eater holder hurt, **when** a Ground move is used on
+  it, **then** its banner, no damage and 1/4 of its max HP back.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_earth_eater_heals_by_a_ground_move`
+
+### ABL-198 Well-Baked Body takes Fire moves for two stages of Defense
+
+Sap Sipper's row for Fire moves, status moves too, unless their user breaks
+the mold.
+
+Why: Better than the reference: Will-O-Wisp is taken too, as every Fire
+move in the main games; the reference's takes the damaging ones only.
+
+- **Given** a Well-Baked Body holder, **when** a Fire move is used on it,
+  **then** its banner, no damage, "…'s Defense rose sharply!".
+- **Given** the same from a mold breaker, **then** its damage, no stage.
+
+Tests: `tests/battle/later_power_abilities_test.gd::test_well_baked_body_takes_fire_moves_for_two_stages_of_defense`,
+`tests/battle/later_power_abilities_test.gd::test_well_baked_body_takes_a_fire_status_move_too`
+
+## Later games: rows near a built ability
+
+### ABL-199 Libero is Protean under another name
+
+Its banner is its own; the words and the rule are Protean's, before each
+move.
+
+- **Given** a Libero holder, **when** it uses Water Gun, **then** its banner,
+  "… transformed into the Water type!" and Water its only type.
+
+Tests: `tests/battle/later_row_abilities_test.gd::test_libero_takes_the_type_of_its_move_as_protean`
+
+### ABL-200 Mind's Eye is Keen Eye whose Normal and Fighting moves hit Ghosts
+
+Its accuracy lowered by no other, unless that one breaks the mold; the
+target's evasion not counted; a Ghost type hit as by Scrappy. Intimidate
+still scares it.
+
+- **Given** a Mind's Eye holder and a Ghost of evasion +6, **when** it uses
+  a Normal move of accuracy 100, **then** it hits, neutral.
+- **Given** a foe lowering its accuracy, **then** its banner and "…'s
+  accuracy was not lowered!"; lowered by itself or a mold breaker.
+
+Tests: `tests/battle/later_row_abilities_test.gd::test_mind_s_eye_hits_ghosts_past_the_evasion`,
+`tests/battle/later_row_abilities_test.gd::test_mind_s_eye_keeps_its_accuracy_but_from_itself_or_a_mold_breaker`
+
+### ABL-201 Lingering Aroma spreads as Mummy, with its own words
+
+"A lingering aroma clings to {pokemon}!" (66:1610) in place of Mummy's.
+Neither replaces the other.
+
+- **Given** a Lingering Aroma holder, **when** a contact move hits it,
+  **then** its user has Lingering Aroma, with these words.
+- **Given** a Mummy holder touching it, **then** it keeps Mummy.
+
+Tests: `tests/battle/later_row_abilities_test.gd::test_lingering_aroma_spreads_to_who_touches_it_with_its_own_words`,
+`tests/battle/later_row_abilities_test.gd::test_mummy_and_lingering_aroma_leave_each_other`
+
+### ABL-202 Gorilla Tactics raises the Attack by half and holds its holder to one move
+
+The Attack ×1.5, a Choice Band's on top. Once it used a move since it came
+onto the field, any other but Struggle is refused, as a Choice item: chosen,
+its banner and "… cannot use …!"; used anyway, "But it failed!".
+
+- **Given** a holder with a Choice Band, **then** its Attack ×2.25.
+- **Given** a holder that used Splash, **when** Tackle is chosen, **then**
+  its banner and "… cannot use Tackle!"; the menu leaves it out.
+
+Tests: `tests/battle/later_row_abilities_test.gd::test_gorilla_tactics_raises_its_attack_even_with_a_choice_band`,
+`tests/battle/later_row_abilities_test.gd::test_gorilla_tactics_holds_it_to_its_first_move`,
+`tests/battle/later_row_abilities_test.gd::test_gorilla_tactics_come_since_the_choice_makes_the_move_fail`
+
+### ABL-203 Armor Tail stops a foe's move going first at its side
+
+A foe's move of priority 1 or more, as its user's abilities make it, aimed
+at the holder or its ally, does nothing at all: its banner, then "… cannot
+use …!", unless its user breaks the mold. A move Protect would not stop
+goes on, but Perish Song.
+
+- **Given** an Armor Tail holder, **when** a foe uses a move of priority 1
+  on it or its ally, **then** its banner and "… cannot use …!".
+- **Given** a move of priority 0, one aimed at the foe's own side, or one
+  Protect would not stop, **then** it goes on; Perish Song, no.
+
+Tests: `tests/battle/later_row_abilities_test.gd::test_armor_tail_stops_a_foe_s_move_going_first`,
+`tests/battle/later_row_abilities_test.gd::test_armor_tail_guards_its_allies_but_not_from_what_aims_elsewhere`

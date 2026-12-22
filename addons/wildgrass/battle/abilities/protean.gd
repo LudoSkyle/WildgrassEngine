@@ -1,4 +1,4 @@
-## Protean (feature 33, step 6e'''b), as the reference's: before the
+## Protean (feature 33, step 6e'''b) and Libero, as the reference's: before the
 ## accuracy of each of its moves but `UNCHANGED`'s, the holder takes the
 ## move's type as played (Weather Ball's, Liquid Voice's) as its only
 ## type, unless it already has that one alone: its banner, then

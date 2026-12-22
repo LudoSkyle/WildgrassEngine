@@ -31,6 +31,8 @@ func before_test() -> void:
 	var giratina := _species(&"giratina", 2)
 	giratina.forms[1].abilities.assign([&"levitate", &"levitate", &"levitate"])
 	giratina.forms[1].base_stats[&"attack"] = 120
+	_species(&"dialga", 2)
+	_species(&"palkia", 2)
 	_species(&"arceus", 18)
 	_species(&"silvally", 19)
 	_species(&"genesect", 3)
@@ -83,6 +85,24 @@ func test_giratina_is_origin_holding_griseous_orb_given_or_taken() -> void:
 	giratina.held_item = &"griseous_orb"
 	giratina.held_item = &""
 	assert_int(giratina.form).is_equal(0)
+
+
+func test_dialga_palkia_and_giratina_are_origin_holding_their_hisui_orb() -> void:
+	var orbs := {
+		&"dialga": &"adamant_crystal", &"palkia": &"lustrous_globe", &"giratina": &"griseous_core"
+	}
+	var kept := WgBattleConfig.new().held_by_species
+	for species: StringName in orbs:
+		var pokemon := _make(species)
+		assert_int(pokemon.form).is_equal(0)
+		for item: StringName in orbs.values():
+			pokemon.held_item = item
+			assert_int(pokemon.form).is_equal(1 if item == orbs[species] else 0)
+		pokemon.held_item = &""
+		assert_int(pokemon.form).is_equal(0)
+		assert_array(kept[String(species)]).contains([String(orbs[species])])
+	# The orbs of the older games change no form of theirs.
+	assert_int(_make(&"dialga", &"adamant_orb").form).is_equal(0)
 
 
 func test_giratina_made_holding_its_orb_is_origin() -> void:

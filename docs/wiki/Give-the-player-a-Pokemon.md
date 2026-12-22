@@ -82,7 +82,7 @@ Wildgrass.pokemon.form_rules[&"spinda"] = func(made: WgPokemon) -> int: return m
 
 Species whose form follows their moves are in `Wildgrass.pokemon.move_form_rules`: Keldeo is form 1 while it knows Secret Sword. The form is worked out again whenever a move is learnt, forgotten or replaced, when it is made, and when its form is set, as the reference does; a form the species has not is form 0.
 
-Species whose form follows their held item are in `Wildgrass.pokemon.item_form_rules`: Giratina is Origin holding Griseous Orb; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form at their drive's, plate's, memory's, rusted sword's or shield's, or mask's place in `WgPokemonService.ITEM_FORMS`. The form is worked out again whenever the item is given or taken, and after an evolution, which works out the moves' form too.
+Species whose form follows their held item are in `Wildgrass.pokemon.item_form_rules`: Giratina is Origin holding Griseous Orb or Griseous Core, Dialga holding Adamant Crystal, Palkia holding Lustrous Globe; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form at their drive's, plate's, memory's, rusted sword's or shield's, or mask's place in `WgPokemonService.ITEM_FORMS`. The form is worked out again whenever the item is given or taken, and after an evolution, which works out the moves' form too.
 
 Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: seed it for a game that must draw the same each time.
 
