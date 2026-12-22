@@ -8,7 +8,7 @@ This page covers followers: the Pokémon walking behind the player, people who w
 
 - **Each follower replays the step its leader made before**, in the same frame and for as long as the leader's new step: walking, running, jumping a ledge, sliding. Nothing blocks it, since its leader passed there. At rest, it faces its leader.
 - **It is `through`**: it blocks no one, triggers nothing, opens no door, meets no wild Pokémon.
-- **Arriving on a map** (a door, a warp, a loaded game), the line waits hidden on the player's cell and unfolds as the player walks. Across a linked map's seam, it goes on in step.
+- **Arriving on a map** (a door, a warp, a loaded game), the first follower stands one cell behind the player, shown at once, the others hidden under it, unfolding as the player walks; where no step leads from there to the player (a wall), the line waits hidden on the player's cell. Between two maps that are both `outside`, each follower keeps its place beside the player. A reload keeps its places. Across a linked map's seam, it goes on in step.
 - **It never belongs to a map**: as a map leaves, the line is taken out of it and put back beside the player.
 - **The Pokémon says nothing** when talked to; in a Studio project, it turns toward the player and common event 5 runs, as Studio's follower speech.
 - **The Pokémon shows its species' `character` sheet** ([Add a Pokémon](Add-a-Pokemon)): four rows, down, left, right, up, of four columns. Its walk plays all the time (`always_stepping`), it leaves no prints.
@@ -76,6 +76,16 @@ This page covers followers: the Pokémon walking behind the player, people who w
    ```
 
    The line waits off that map, and comes back on the next one.
+
+5. **Choose where the line stands after a warp.** The filter hook `followers_placed(how, map, why)` gets `behind` (one cell behind the player) or `kept` (between two maps outside: each where it was beside the player), and may answer either, or `waiting` (hidden on the player's cell until its first step). `why` is `arrived` after a warp, `shown` when the line is turned on again (`enabled`): then it gets `behind` on a map outside, `waiting` inside:
+
+   ```gdscript
+   Wildgrass.hooks.add(&"followers_placed", &"cutscene", _followers_placed)
+
+
+   func _followers_placed(how: StringName, _map: WgMap, _why: StringName) -> StringName:
+   	return &"waiting" if Wildgrass.story.has(&"in_cutscene") else how
+   ```
 
 ## The followers in code
 

@@ -3,7 +3,8 @@
 ## project, as its own resources and translations, with the species'
 ## pictures and cries, the items', ribbons' and trainers' pictures, the
 ## doll's (Substitute), the trainers' musics, the sound design's files and
-## the moves' animations (features 23, 22, 15, 26, 33 and 47):
+## the moves' animations, the title and the credits (features 23, 22, 15,
+## 26, 33, 47 and 11):
 ##   godot --headless --path <game> \
 ##     -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
 ## A resource already there is written over.
@@ -12,6 +13,8 @@ extends SceneTree
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioAnimations := preload("res://addons/wildgrass/studio/studio_animations.gd")
 const _StudioAnimationTables := preload("res://addons/wildgrass/studio/studio_animation_tables.gd")
+const _StudioTitle := preload("res://addons/wildgrass/studio/studio_title.gd")
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 
 
 func _initialize() -> void:
@@ -62,6 +65,10 @@ func _initialize() -> void:
 		print("the doll's pictures (Substitute): %s" % dolls)
 	print("%d pictures, cries and icons copied; Godot imports them and the words" % importer.copied)
 	var audio := importer.write_audio_config()
+	var title := _StudioTitle.write_title(
+		args[0], _Paths.new(false).root(&"config"), importer.problems
+	)
+	print("the title and the credits, their pictures and musics: %d files written" % title.size())
 	var animations := _StudioAnimations.new(args[0])
 	print("%d sheets and sounds of the moves' animations copied" % animations.write_media().size())
 	var tables := _StudioAnimationTables.new(args[0])
@@ -92,6 +99,9 @@ func _initialize() -> void:
 	var summary := importer.write_summary_config()
 	if not summary.is_empty():
 		print("the summary's pages: %s" % summary)
+	var display := importer.write_display_config()
+	if not display.is_empty():
+		print("the display's vsync, mouse and pointer: %s" % display)
 	var daytime := importer.write_daytime_config()
 	if not daytime.is_empty():
 		print("the moments' switches: %s" % daytime)

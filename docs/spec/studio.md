@@ -110,6 +110,32 @@ Tests: `tests/studio/words_test.gd::test_every_key_the_layer_writes_has_its_engl
 
 Tests: `tests/studio/layer_test.gd::test_the_project_s_own_config_wins_field_by_field`
 
+### STU-250 Studio's vsync, mouse and pointer picture are the display config's
+
+Its graphic config's `isVsyncEnabled` is `vsync`; its devices config's
+`isMouseDisabled` is `pointer_off`, its `mouseSkin` the windowskin of that
+name (`graphics/windowskins/<name>.png`) as `pointer` when it is there.
+Its `isSmoothTexture` and its display config's `isPlayerAlwaysCentered`
+are not read: the reference reads neither as the game runs. The data
+import adds the three to the game's `display.json`, its own fields kept,
+the picture copied into the game's graphics: an imported game runs
+without the layer.
+
+- **Given** vsync off, the mouse off and the skin `mouse` with its
+  picture, **when** the display config is read, **then** it has vsync
+  off, the mouse off and that picture.
+- **Given** a skin with no picture, or none named (empty, null, a
+  number), **when** it is read, **then** no pointer picture.
+- **Given** a game's `display.json` with its window scale and vsync,
+  **when** the data is imported, **then** it gets the mouse and the
+  picture, copied, its own fields kept; imported again, nothing is
+  written; a skin Studio has not, **then** no picture.
+
+Tests: `tests/studio/devices_test.gd::test_studio_s_vsync_mouse_and_pointer_picture_are_the_display_config_s`,
+`tests/studio/devices_test.gd::test_a_pointer_picture_studio_does_not_have_leaves_the_system_s`,
+`tests/studio/devices_test.gd::test_no_pointer_named_leaves_the_system_s`,
+`tests/studio/devices_test.gd::test_the_import_adds_them_to_the_game_s_display_config_the_picture_copied`
+
 ### STU-009 A save key is reported, as a broken config is
 
 Games are written as JSON, not encrypted.
@@ -133,6 +159,61 @@ as its name with no prompt, and `title.png` as its logo.
   choice, a delay of 1.0, the name "Mirage", no prompt and the logo.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`
+
+### STU-265 Studio's introduction map and music length are the title's `intro_map` and `restart_seconds`
+
+`introMovieMapId` names the Studio map of that number (its file's name,
+the map's id in the game); a number no map has, or 0, gives none.
+`bgmDuration`, in samples of the title's music, becomes seconds at its
+file's rate (an OGG's or WAV's own), 44 100 a second when the file says
+none. A music named without its folder (the credits' `bgm`) is in
+Studio's `audio/bgm`.
+
+- **Given** the introduction map 2 (the file `intro.json`), a duration of
+  88 200 and a music not there, **when** the title config is read,
+  **then** its `intro_map` is "intro" and its `restart_seconds` 2.
+- **Given** a WAV at 22 050 a second, **then** its rate is 22 050; a
+  file that is not there, 44 100.
+- **Given** the credits' music "ending.ogg", **then** it is
+  `audio/bgm/ending.ogg`.
+
+Why: the reference looks for a music named without its folder at the
+project's root, where Studio never puts it, and its credits stay silent;
+the engine finds it where Studio lists it.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`,
+`tests/studio/title_import_test.gd::test_a_music_s_rate_is_its_file_s_else_44100`,
+`tests/studio/title_import_test.gd::test_the_credits_music_named_without_its_folder_is_in_studio_s_bgm`,
+`tests/studio/title_import_test.gd::test_a_studio_project_s_intro_map_is_its_map_of_that_number_none_if_it_has_none`
+
+### STU-266 The data importer writes Studio's title and credits into the game, with their pictures and musics
+
+`import_data.gd` merges the title config of STU-010 and STU-265 into the
+game's `config/title.json` (the start the map importer writes there is
+kept, Studio's fields win) and writes the credits config as
+`config/credits.json`. The title's images (`graphics/titles/`: its
+splashes, `background`, `title`) are copied into the game's graphics
+folder, its music and the credits' into its music folder, named there
+by its file, its extension its bytes' format. A splash or music missing is said, the rest
+written; a game's `title.json` that is not a JSON object is kept and
+said. The reference's own splash and its two buttons are not imported:
+the title stays the engine's.
+
+- **Given** a Studio project with a splash missing, **when** the data is
+  imported, **then** the game's title config has the start it had,
+  Studio's other splash, pictures, music, `restart_seconds` and
+  `intro_map`, its credits config Studio's credits, the files copied, and
+  the missing splash said.
+- **Given** a project with no title, credits or music, **then** a title
+  config with no prompt, empty credits, and the missing music said.
+
+Why: a game made of a Studio project is not a Studio project when it
+runs: it gets the title and the credits as it gets everything else, in its
+own files, written once.
+
+Tests: `tests/studio/title_import_test.gd::test_the_import_writes_studio_s_title_and_credits_into_the_game_its_start_kept`,
+`tests/studio/title_import_test.gd::test_a_project_without_them_writes_empty_configs_its_missing_music_said`,
+`tests/studio/title_import_test.gd::test_a_broken_title_config_of_the_game_is_kept_and_said`
 
 ### STU-011 Studio's highest level and effort limits are the Pokémon config's
 
@@ -1356,6 +1437,30 @@ Tests: `tests/studio/bindings_test.gd::test_under_switch_47_the_party_screen_off
 Why: the reference's party menu (`BT_Party_Menu_Reminder`); it greys the
 choice with nothing to remind, the engine hides it (PTY-007).
 
+### STU-215 After a warp, switch 22 keeps the line's places once, else switch 18 keeps it waiting
+
+The `followers_placed` filter (MVE-138), as the reference's warp ends:
+switch 22 (`Env_FM_REP`) on, the line keeps its places beside the player,
+and the switch turns off; else switch 18 (`FM_NoReset`) on, the line
+waits on the player's cell, and the switch turns off; else as the engine
+says. The line turned on again (switch 19), switch 18 on puts it behind
+the player inside too, as the reference's, and stays on. Released, the
+switches say nothing.
+
+- **Given** switches 22 and 18 on, **when** the line is placed, **then**
+  it keeps its places and only switch 22 turns off; placed again, it
+  waits and switch 18 turns off; again, it goes behind.
+- **Given** switches 18 and 22 on, **when** the line is turned on,
+  **then** it goes behind the player, both switches left on; switch 18
+  off, as the engine says.
+
+Why: the reference's switch 18 leaves its followers on the cells they had
+on the map left; the engine has no such cells on the new map, so they
+wait on the player's.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_after_a_warp_switch_22_keeps_the_line_s_places_once_else_switch_18_keeps_it_waiting`,
+`tests/studio/follow_me_words_test.gd::test_the_line_turned_on_with_switch_18_on_goes_behind_the_player_inside_too`
+
 ### STU-131 In Let's Go mode the party screen offers Follow or Unfollow before Give
 
 Follow (23:164) on a Pokémon not followed, Unfollow (23:165) on the one
@@ -1891,21 +1996,23 @@ character stands on (0 where there is none); `gp.front_system_tag` and
 
 Tests: `tests/studio/dive_test.gd::test_a_cell_s_tags_read_by_every_word_alike`
 
-### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
+### STU-086 Switches 23, 17, 76, 20, 21, 6 and variables 23 to 25 are the engine's, named by the Studio configs
 
 The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76
 (held on it) are the `ride` config's `bike_flags` and `held_flag`; 20 and
 21 (fly or dig out of the map) the `map` config's `fly_flag` and
 `dig_flag`, read by its `bike_condition`; variables 23 to 25 its
 `way_back_values` (RID-034, MAP-059, MAP-060); common event 15 its
-`fly_event`, variables 26 to 28 its `fly_values` (MAP-063). The layer gives them as
+`fly_event`, variables 26 to 28 its `fly_values` (MAP-063); switch 6 (the
+links off) its `links_off_flag` (MAP-067). The layer gives them as
 config sources; the import writes them into `ride.json` and `map.json`:
 an imported game runs without the layer.
 
 - **Given** the layer installed, **then** the `ride` config's
   `bike_condition` is `switch_20|switch_21`, its `bike_flags` 23 and 17,
-  its `held_flag` 76; the `map` config's flags 20 and 21, its way back
-  variables 23 to 25, its fly event 15 and variables 26 to 28.
+  its `held_flag` 76; the `map` config's flags 20 and 21, its links off
+  6, its way back variables 23 to 25, its fly event 15 and variables 26 to
+  28.
 - **Given** a game's `map.json` with its tile size, **when** the map
   numbers are imported, **then** its tile size stays and the flags and
   values are Studio's; `ride.json` likewise.
@@ -1913,6 +2020,36 @@ an imported game runs without the layer.
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
 `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+
+### STU-251 Switch 15 and variable 32 choose a transfer's transition; `to` transfers onto an event
+
+The reference's variable 32 is the `map` config's `transition_value`, 1
+the circle and 2 the sweep (MAP-068), and its switch 15 its `zoom_flag`
+(MAP-069); the import writes them into `map.json`. `to(map, event,
+transition, offset_x, offset_y, direction)` takes the player to the event
+numbered or named `event` of the map Studio numbers `map`, plus the offset
+(one cell below by default), facing `direction` (2, 4, 6, 8; 0 as it
+faces), with no transition: `transition` above 0 sets variable 32, below 0
+turns switch 15 on. An event the map lacks is taken as standing on its
+first cell, as the reference's, and logged; a map with no number is
+logged and the player stays.
+
+- **Given** the layer installed, **then** the `map` config's
+  `transition_value` is variable 32, its `transitions` 1 the circle and 2
+  the sweep, its `zoom_flag` switch 15; imported, `map.json` has them.
+- **Given** event 3, "Nurse", on cell (4, 2) of map 20, **when** a script
+  calls `to(20, 3, 1)`, **then** the player is on (4, 3) of map 20 and
+  variable 32 is 1; `to(20, "Nurse", -1, 2, 0, 4)`, on (6, 2) facing left,
+  switch 15 on.
+- **Given** no event "Nobody", **then** `to(20, "Nobody")` lands on (0, 1)
+  and logs it; `to(7, 3)` logs map 7 and the player stays.
+
+Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/warp_words_test.gd::test_to_takes_the_player_below_the_event_numbered_with_the_circle`,
+`tests/studio/warp_words_test.gd::test_to_finds_the_event_by_its_name_and_turns_the_zoom_on`,
+`tests/studio/warp_words_test.gd::test_to_an_event_the_map_lacks_lands_by_its_first_cell_and_is_logged`,
+`tests/studio/warp_words_test.gd::test_to_a_map_with_no_number_is_logged_and_stays`
 
 ### STU-089 Before flying or an Escape Rope, the player is back on the ground, no more held
 
@@ -2052,14 +2189,51 @@ Tests: `tests/studio/pokemon_words_test.gd::test_store_pokemon_sends_one_to_a_bo
 ### STU-115 `add_egg` gives an egg of a species, of Studio's hash or of a Pokémon given
 
 It holds nothing and hatches after its form's steps; a hash keeps its
-ability; it goes where `add_pokemon` sends one. Null for an unknown
-species.
+ability; it goes where `add_pokemon` sends one; received, or found as its
+second argument says (`make_egg()`, PKM-160). Null for an unknown species.
 
 - **Given** Studio's hash of a level 1 Togepi with Super Luck holding an
   Oran Berry, **when** a script adds it as an egg, **then** the party's
-  first is an egg of 2560 steps with Super Luck, holding nothing.
+  first is an egg of 2560 steps with Super Luck, holding nothing, received
+  now.
+- **Given** `add_egg(&"porygon", &"found")`, **then** an egg found.
 
 Tests: `tests/studio/pokemon_words_test.gd::test_add_egg_gives_an_egg_of_studio_s_hash_holding_nothing_its_steps_its_form_s`
+
+### STU-240 A hash gives its egg's zone, day and how, its own catch rate and its Pokérus
+
+`egg_in` (a zone's number), `egg_at`; `memo_text` [28, 31] received,
+[28, 29] found, [28, 25] none, another said not handled; `rareness` its own
+catch rate, 0 to 255; `force_pokerus` infects it, `pokerus_cured` or the
+`force_pokerus_cured` Studio documents cure it, of `strain` (1 to 15) or
+one drawn, its days `strain % 4 + 1`; `no_pokerus` wins over both.
+
+- **Given** zone 4, **when** hashes say `egg_in: 4, egg_at: 99, memo_text:
+  [28, 29], rareness: 300, force_pokerus, strain: 6`, then `[28, 31],
+  rareness: 45, pokerus_cured, strain: 20`, then both cures and strain 0,
+  then `no_pokerus`, **then** zone 4, 99, found, 255, 0x63; received, 45,
+  0xF0; 0x10; 0.
+- **Given** `memo_text: [28, 7]`, **then** logged not handled.
+- **Given** no strain, **then** each of 1 to 15 drawn, its days its own.
+
+Tests: `tests/studio/pokemon_words_test.gd::test_a_hash_gives_its_egg_s_zone_day_and_how_its_own_catch_rate_and_its_pokerus`
+
+Why: the reference reads `pokerus_cured`, not the `force_pokerus_cured`
+it documents; both are read here.
+
+### STU-241 Studio's memo lines of an egg and of one hatched say the memo's values
+
+Lines 28:29, 28:31 and 28:79 to 28:82: `NUM2(0000)`…`(0002)` the day met
+(an egg's day for an egg), `NUM3(0003)` the level, `0105(0004)` its zone,
+`NUM2(0005)`…`(0007)` its egg's day, `0105(0008)` its egg's zone; other
+codes say nothing; broken before `Provenance :` and `Lieu :` as the met
+memo is.
+
+- **Given** Studio's lines 31, 79 and 80, **when** said in English and
+  French, **then** "I received the Egg on 10/02/2023 from Day Care…",
+  "Œuf de Pokémon mystérieux reçu le 02/10/2023.\nProvenance : Day Care".
+
+Tests: `tests/studio/memo_words_test.gd::test_an_egg_s_and_a_hatched_one_s_memo_say_studio_s_lines_with_their_values`
 
 ### STU-116 `rename_pokemon` asks the nickname of the party's Pokémon at an index
 

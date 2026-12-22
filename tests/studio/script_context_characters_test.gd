@@ -125,6 +125,48 @@ func test_no_one_sees_the_player_while_switch_75_is_on() -> void:
 	assert_bool(_world.holds("player_spotted_rect(4, 1)", watcher)).is_true()
 
 
+func test_in_the_safari_no_sight_spots_the_player_and_a_player_spotted_stops_running() -> void:
+	var watcher := _world.event_at(Vector2i(5, 2), 1)
+	var able := WgPokemon.new()
+	able.hp = 10
+	_world.party.add(able)
+	_world.story.set_value(&"variable_50", 5)
+	for words: String in [
+		"player_spotted(4)",
+		"trainer_spotted(4)",
+		"player_spotted_directional({up = 4, down = 4})",
+	]:
+		assert_bool(_world.holds(words, watcher)).override_failure_message(words).is_false()
+	# The lines, rectangles and circles see it still, as the reference's.
+	assert_bool(_world.holds('detect_player(4, &"down")', watcher)).is_true()
+	_player.place_at(Vector2i(6, 4))
+	assert_bool(_world.holds("player_spotted_rect(4, 1)", watcher)).is_false()
+	assert_bool(_world.holds("trainer_spotted_rect(4, 1)", watcher)).is_false()
+	assert_int(_world.events.commons.wanted).is_equal(0)
+	# Out of the Safari: spotted, switch 52 (running) turns off.
+	_world.story.set_value(&"variable_50", 0)
+	for words: String in [
+		"player_spotted_rect(4, 1)",
+		"trainer_spotted_rect(4, 1)",
+	]:
+		_world.story.set_flag(&"switch_52")
+		assert_bool(_world.holds(words, watcher)).override_failure_message(words).is_true()
+		assert_bool(_world.story.has(&"switch_52")).override_failure_message(words).is_false()
+	_player.place_at(Vector2i(5, 5))
+	for words: String in [
+		"player_spotted(4)",
+		"trainer_spotted(4)",
+		"player_spotted_directional({up = 4, down = 4})",
+	]:
+		_world.story.set_flag(&"switch_52")
+		assert_bool(_world.holds(words, watcher)).override_failure_message(words).is_true()
+		assert_bool(_world.story.has(&"switch_52")).override_failure_message(words).is_false()
+	# Not spotted, it runs on.
+	_world.story.set_flag(&"switch_52")
+	assert_bool(_world.holds("player_spotted(2)", watcher)).is_false()
+	assert_bool(_world.story.has(&"switch_52")).is_true()
+
+
 func test_a_trainer_does_not_see_a_player_with_no_pokemon_able_to_fight() -> void:
 	var watcher := _world.event_at(Vector2i(5, 2), 1)
 	var fainted := WgPokemon.new()

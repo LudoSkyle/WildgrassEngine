@@ -506,6 +506,7 @@ func _ready() -> void:
 	# window in Godot's settings and gives none keeps that window.
 	if config.is_given(&"display") or not display.project_sets_window():
 		display.apply(config.get_config(&"display") as WgDisplayConfig, get_window())
+	display.show_pointer(config.get_config(&"display") as WgDisplayConfig, get_tree().root)
 	texts.apply_default()
 	options.read()
 	options.add_engine_options(dialogue, texts)

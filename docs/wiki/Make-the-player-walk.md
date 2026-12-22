@@ -45,7 +45,7 @@ The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by 
    { "walk_pace": 4, "run_pace": 8, "hold_seconds": 0.12 }
    ```
 
-5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. An arrow (`arrow` data) slides it its way, the way kept past the arrow until a step is refused or the walker stands on a stop (`slide_stop`); a turning arrow (`arrow_turns`) spins it a quarter left at each cell. Both are set up in [Set up tiles](Set-up-tiles).
+5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. An arrow (`arrow` data) slides it its way, the way kept past the arrow until a step is refused or the walker stands on a stop (`slide_stop`); a turning arrow (`arrow_turns`) spins it a quarter left at each cell. Along a side slope (`side_slope`), the walker is drawn higher cell by cell; off its high end it goes a row up, onto it from its top a row down. All are set up in [Set up tiles](Set-up-tiles).
 
 ## The walker's fields
 
@@ -115,7 +115,7 @@ Limits change under a warp's transition, never during a crossing. `apply_limits(
 | `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
 | `patience` | `2` | seconds a scripted walk waits for a cell before giving up ([Make an NPC move](Make-an-NPC-move)) |
 | `path_cells` | `400` | cells a path search visits at most |
-| `shadow` | none | a picture every walker wears under its feet, at rest and in the air: its first cell of `shadow_grid`, its bottom centre `shadow_drop` pixels under the walker's ground line. Shown with the walker's sprite, as faint, a quarter smaller each cell of a jump's height, none from four; none while it swims, sinks in a swamp, casts none (`casts_shadow`) or a script hides it (`shadow_shown`). None: walkers show only their own `Shadow`, while jumping |
+| `shadow` | none | a picture every walker wears under its feet, at rest and in the air: its first cell of `shadow_grid`, its bottom centre `shadow_drop` pixels under the walker's ground line. Shown with the walker's sprite, as faint (none under a walker with no sprite, as an event with no picture), a quarter smaller each cell of a jump's height, none from four; none while it swims, sinks in a swamp, casts none (`casts_shadow`) or a script hides it (`shadow_shown`). None: walkers show only their own `Shadow`, while jumping |
 | `shadow_flag` | none | a flag read as a map is built (and as a walker enters): off, no walker wears the shadow. None: always worn |
 | `shadow_grid` | `{"x": 1, "y": 1}` | the cells across and down the `shadow` picture is cut into |
 | `shadow_drop` | `0` | pixels its bottom lies under the walker's ground line |

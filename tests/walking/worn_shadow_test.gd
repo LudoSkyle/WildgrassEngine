@@ -97,6 +97,17 @@ func test_the_shadow_worn_hides_with_its_sprite_swimming_sinking_or_hidden_and_i
 	assert_float(worn.modulate.a).is_equal(0.5)
 
 
+func test_a_walker_with_no_sprite_shows_none() -> void:
+	_shadow_config()
+	var walker := _world.walker(Vector2i(3, 3), null, World.frames(["walk_down"]))
+	var worn := _worn(walker)
+	worn.follow()
+	var before := worn.visible
+	walker.get_node("Sprite").free()
+	worn.follow()
+	assert_array([before, worn.visible]).is_equal([true, false])
+
+
 func test_in_the_air_it_is_a_quarter_smaller_each_cell_high_and_none_from_four() -> void:
 	_shadow_config()
 	var walker := _world.walker(Vector2i(3, 3), null, World.frames(["jump_down"]))

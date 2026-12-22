@@ -510,3 +510,46 @@ Why: a list that keeps its cursor's line in one place moved under a
 pointer pointing at a line, bringing another under it: it ran away and
 no line could be clicked (the owner, 21/12). The reference turns hover
 off in its bag for it.
+
+### CTL-036 The display config's pointer picture follows the pointer over everything, the system's hidden
+
+`pointer`: a picture, imported or a plain file, drawn in game pixels, its
+top left corner on the pointer's tip, on a layer over every screen
+(128), from the pointer's first move and while it is over the window;
+the system's pointer is hidden. Shown at start, whether the engine sets
+the window or the project's own settings do. A picture that is not there
+is said, and the system's pointer stays; none named: the system's.
+
+- **Given** a 10 × 17 picture, **when** the pointer is shown, **then** the
+  system's is hidden, and once the frame ends a layer 128 is the root's
+  last child, its picture not centred, hidden until the pointer moves,
+  then at the pointer's place; the pointer leaving the window hides it,
+  coming back shows it.
+- **Given** a project whose window is its own, **when** the engine
+  starts, **then** the pointer is shown all the same.
+- **Given** no picture named, **then** nothing is added and the system's
+  pointer stays; a picture not there, **then** it is said and none kept.
+
+Tests: `tests/core/display_pointer_test.gd::test_a_pointer_picture_follows_the_pointer_over_everything_the_system_s_hidden`,
+`tests/core/wildgrass_test.gd::test_a_window_chosen_in_godot_s_settings_stands_unless_a_display_config_is_given`,
+`tests/core/display_pointer_test.gd::test_with_no_pointer_nothing_is_added_and_the_system_s_stays`,
+`tests/core/display_pointer_test.gd::test_a_pointer_picture_that_is_not_there_is_said_and_the_system_s_kept`
+
+Why: a game drawn in big pixels shows a pointer of its own, at its scale,
+as Studio's projects do (their `mouse` windowskin); the system's, drawn
+in the screen's pixels, looks out of place.
+
+### CTL-037 The mouse off reaches nothing on screen and shows no pointer
+
+`pointer_off`: the system's pointer hidden, and every mouse event dropped
+by the root's last child before any node or control reads it; the keys
+go through.
+
+- **Given** the mouse off, **when** the pointer moves and clicks over a
+  button, **then** the button hears neither, and no pointer shows, even
+  back over the window; that node gone, the button hears it again.
+
+Tests: `tests/core/display_pointer_test.gd::test_the_mouse_off_reaches_nothing_on_screen_and_shows_no_pointer`
+
+Why: Studio's projects may turn the mouse off; a game played with keys
+alone then never has a screen move under a stray pointer.

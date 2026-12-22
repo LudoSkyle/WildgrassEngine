@@ -186,6 +186,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	item_effects.add_to(items)
 	item_effects.party = party
 	item_effects.abilities = abilities
+	item_effects.daytime = daytime
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -199,6 +200,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 		[paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue]
 	)
 	walkers.encounters = encounters
+	pokemon.where = encounters.player_place
 	zones.encounters = encounters
 	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
 	honey_trees = WgHoneyTrees.new(log, config)
@@ -334,6 +336,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_steps.story = story
 	field_steps.dialogue = dialogue
 	field_steps.audio = audio
+	field_steps.battles = battles
 	mining.screens = screens
 	mining.audio = audio
 	encounters.start = battles.start_wild
@@ -455,6 +458,11 @@ func _register_screens() -> void:
 	screens.register(
 		&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn"
 	)
+	for teleport: String in ["circle", "sweep", "zoom"]:
+		screens.register(
+			StringName("transition_" + teleport),
+			"res://addons/wildgrass/maps/transitions/%s.tscn" % teleport
+		)
 	screens.register(&"message_box", "res://addons/wildgrass/dialogue/message_box.tscn")
 	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")

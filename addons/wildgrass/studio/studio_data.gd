@@ -11,6 +11,7 @@
 ## `import_data.gd`.
 extends RefCounted
 
+const _StudioDevices := preload("res://addons/wildgrass/studio/studio_devices.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
@@ -480,6 +481,19 @@ func write_daytime_config() -> String:
 	if FileAccess.file_exists(path):
 		return ""
 	return _write_config(path, _StudioDaytime.config())
+
+
+## Writes Studio's vsync, its mouse turned off and its pointer picture,
+## copied into the game's graphics, into the `display` config, a game's own
+## fields kept: an imported game runs without the layer. Returns its path,
+## or "" if nothing was written.
+func write_display_config() -> String:
+	var picture_of := func(skin: String) -> String:
+		return _into_graphics(_paths.resolve(&"graphics", _StudioDevices.POINTERS + skin + ".png"))
+	return _write_or_add(
+		_paths.resolve(&"config", "display.json"),
+		_StudioDevices.devices(_studio_config, picture_of)
+	)
 
 
 ## Writes the `weather` config: the reference draws its weather on every

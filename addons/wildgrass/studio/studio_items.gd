@@ -162,7 +162,9 @@ const EFFECTS: Dictionary[StringName, StringName] = {
 ## party, its PP left as the main games' (the reference's restores them);
 ## the Ability Capsule swaps the first and second abilities, refused to
 ## Zygarde, Greninja and Rockruff with Own Tempo; the Ability Patch, the
-## hidden one and the first.
+## hidden one and the first. Gracidea makes Shaymin Sky at dawn or by day,
+## not frozen; the Reveal Glass turns the forces of nature Therian and back;
+## the Prison Bottle makes Hoopa Unbound.
 const BY_ID: Dictionary[StringName, Dictionary] = {
 	&"honey": {"kind": &"honey", "fields": {}},
 	&"sacred_ash": {"kind": &"revive_all", "fields": {"pp": false}},
@@ -172,6 +174,19 @@ const BY_ID: Dictionary[StringName, Dictionary] = {
 		"fields": {"swap": "first", "refused": ["zygarde", "greninja", "rockruff:own_tempo"]}
 	},
 	&"ability_patch": {"kind": &"ability", "fields": {"swap": "hidden"}},
+	&"gracidea":
+	{
+		"kind": &"form",
+		"fields":
+		{"species": ["shaymin"], "form": 1, "moments": ["dawn", "day"], "not_frozen": true}
+	},
+	&"reveal_glass":
+	{
+		"kind": &"form",
+		"fields":
+		{"species": ["tornadus", "thundurus", "landorus", "enamorus"], "form": 1, "back": true}
+	},
+	&"prison_bottle": {"kind": &"form", "fields": {"species": ["hoopa"], "form": 1}},
 }
 ## Facing a pond, the sea or rapids: the reference's water to fish in.
 const FACING_WATER := (

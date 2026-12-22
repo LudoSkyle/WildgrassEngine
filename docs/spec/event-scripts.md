@@ -897,8 +897,16 @@ Tests: `tests/studio/script_context_characters_test.gd::test_characters_as_studi
   the `_rect` and `_directional` ones, is asked, **then** none sees the
   player and no appearance common event is wanted; off, they see again.
 
+- **Given** variable 50 at 5 (the Safari), **when** `player_spotted`,
+  `trainer_spotted`, their `_rect` and `_directional` ones are asked,
+  **then** none spots the player and no appearance common event is
+  wanted; `detect_player` still sees it. Out of the Safari, each that
+  spots the player turns switch 52 (running) off; one that does not
+  leaves it on.
+
 Tests: `tests/studio/script_context_characters_test.gd::test_seeing_the_player_as_studio_s_words_say`,
-`tests/studio/script_context_characters_test.gd::test_no_one_sees_the_player_while_switch_75_is_on`
+`tests/studio/script_context_characters_test.gd::test_no_one_sees_the_player_while_switch_75_is_on`,
+`tests/studio/script_context_characters_test.gd::test_in_the_safari_no_sight_spots_the_player_and_a_player_spotted_stops_running`
 
 ### SCR-047 Studio's words lift a character, its shadow, set its depth and nudge the view, in Studio's units
 

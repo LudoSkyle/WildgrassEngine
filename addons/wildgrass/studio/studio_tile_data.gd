@@ -150,6 +150,9 @@ const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
 const STAIRS: Dictionary[int, Vector2i] = {
 	417: Vector2i.LEFT, 418: Vector2i.DOWN, 419: Vector2i.UP, 420: Vector2i.RIGHT
 }
+## The side slopes, by the way they rise: left (415) and right (423); a
+## step off a band's high end goes a row up, onto it from its top a row down.
+const SIDE_SLOPES: Dictionary[int, Vector2i] = {415: Vector2i.LEFT, 423: Vector2i.RIGHT}
 ## The arrows of the reference's Rocket hideout, by their way: a walker
 ## stepping on one slides that way until something stops it or it stands on
 ## the stop (401); the four last turn it a quarter left at each cell.
@@ -235,6 +238,7 @@ const DATA: Dictionary[String, int] = {
 	"swamp": TYPE_INT,
 	"slope": TYPE_VECTOR2I,
 	"stairs": TYPE_VECTOR2I,
+	"side_slope": TYPE_VECTOR2I,
 	"arrow": TYPE_VECTOR2I,
 	"arrow_turns": TYPE_BOOL,
 	"slide_stop": TYPE_BOOL,
@@ -309,6 +313,8 @@ static func write_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("slope", SLOPES[tag])
 		if STAIRS.has(tag):
 			data.set_custom_data("stairs", STAIRS[tag])
+		if SIDE_SLOPES.has(tag):
+			data.set_custom_data("side_slope", SIDE_SLOPES[tag])
 		if ARROWS.has(tag):
 			data.set_custom_data("arrow", ARROWS[tag])
 		if tag in TURNING_ARROWS:
