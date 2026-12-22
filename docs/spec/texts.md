@@ -1553,6 +1553,17 @@ project does).
 | `wg.debug.edit.none` | none | — |
 | `wg.debug.edit.shiny_on` | Shiny: yes | — |
 | `wg.debug.edit.shiny_off` | Shiny: no | — |
+| `wg.debug.give_items` | Give items | — |
+| `wg.debug.money` | Money: ${money} | — |
+| `wg.debug.money.add` | +${money} | — |
+| `wg.debug.money.most` | The most | — |
+| `wg.debug.money.none` | None | — |
+| `wg.debug.money.other` | Another amount | — |
+| `wg.debug.badges` | Badges | — |
+| `wg.debug.warp_cell` | To a cell | — |
+| `wg.debug.warp_here` | This map | — |
+| `wg.debug.warp_column` | Which column? | — |
+| `wg.debug.warp_row` | Which row? | — |
 | `wg.debug.species_heading` | Species: {count}, {missing} incomplete | — |
 | `wg.debug.no_species` | No species. | — |
 | `wg.debug.generation` | Generation | — |

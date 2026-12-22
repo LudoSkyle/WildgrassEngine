@@ -191,11 +191,12 @@ See TXT-001.
 Fill the bag, Quests, Hour, Weather, Species, Fill the Pokédex, Speed,
 Empty the bag, Empty the Pokédex, Warp, Reload the map, Through walls,
 Encounters, Followers, Save here, Flags and values, Test a battle, Heal
-the party, Give a Pokémon, Edit a Pokémon (with a Pokémon only, DBG-057).
+the party, Give a Pokémon, Edit a Pokémon (with a Pokémon only, DBG-057),
+Give items (with items only), Money, Badges (with badges only).
 
 - **Given** a map shown and no quest nor species, **when** the page is
-  read, **then** the list without Quests, Species, Give a Pokémon and
-  Edit a Pokémon; a quest and a species registered, they come in their
+  read, **then** the list without Quests, Species, Give a Pokémon, Edit a
+  Pokémon and Give items; a quest and a species registered, they come in their
   places.
 
 Tests: `tests/debug/engine_tools_test.gd::test_the_engine_page_lists_mirage_s_tools_then_the_others`
@@ -290,6 +291,35 @@ A file that is no map is not listed.
   spawn point.
 
 Tests: `tests/debug/engine_tools_test.gd::test_warp_lists_the_maps_and_goes_to_the_first_spawn_point`
+
+### DBG-070 Warp's first line, To a cell, lists the map shown then every map, and asks a column and a row
+
+- **Given** the town shown, **when** To a cell is opened, **then** This
+  map, cave, town; with no map shown, cave, town.
+
+Tests: `tests/debug/engine_tools_test.gd::test_warp_offers_a_cell_first_of_the_map_shown_then_of_each`
+
+### DBG-071 A cell is asked within the map's size, from its middle, and reached once the tools close, whatever stands there
+
+Up to 999 on a map of no size.
+
+- **Given** a cave of 8 by 8 cells, **when** its column is asked, **then**
+  from 4, ten more goes round to 6; the row 5 chosen, the player stands on
+  (6, 5) of the cave.
+
+Tests: `tests/debug/engine_tools_test.gd::test_a_cell_of_another_map_is_asked_within_its_size_then_reached`,
+`tests/debug/engine_tools_test.gd::test_a_map_of_no_size_asks_up_to_999`
+
+### DBG-072 On the map shown, the cell asked starts from the player's; cancelled, the page stays
+
+Counted from that map's corner, though it stands beside another.
+
+- **Given** the player on (5, 7), **when** This map is chosen, **then**
+  the column from 5, the row from 7; either cancelled, the tools stay
+  open and the player does not move.
+
+Tests: `tests/debug/engine_tools_test.gd::test_a_cell_of_the_map_shown_starts_from_the_player_a_cancel_stays`,
+`tests/debug/engine_tools_test.gd::test_the_map_shown_away_from_the_origin_counts_its_own_cells`
 
 ### DBG-026 Reload the map and Save here show on a map only; Reload builds the map again, the player where it stood
 
@@ -402,6 +432,45 @@ to the party, else to the PC.
   Pichu of level 12 in the party and "Pichu was given.".
 
 Tests: `tests/debug/play_tools_test.gd::test_give_lists_each_species_and_gives_one_at_the_config_s_level`
+
+### DBG-073 Give items lists the pockets the game has items for, then each item with how many the bag holds
+
+- **Given** a Repel, a Potion, an Antidote and a bike, the bag holding 3
+  Potions, **when** the pages are read, **then** Items, Medicine, Key
+  Items; in Medicine, "Antidote: 0", "Potion: 3".
+
+Tests: `tests/debug/gift_tools_test.gd::test_items_are_listed_by_pocket_with_how_many_the_bag_holds`
+
+### DBG-074 An item chosen, the number the bag then holds is asked, from 0 to the bag's most
+
+- **Given** 3 Potions and the bag's `max_count` 40, **when** ten more is
+  asked, **then** 13; one less, 12; cancelled, 12; 0, none left.
+
+Tests: `tests/debug/gift_tools_test.gd::test_an_item_s_number_is_asked_up_to_the_bag_s_most_and_set`
+
+### DBG-075 An item kept once is asked up to 1; in a bag of no limit, up to 999
+
+- **Given** a bike, neither used up nor stacking, **when** 5 is set,
+  **then** 1.
+
+Tests: `tests/debug/gift_tools_test.gd::test_an_item_kept_is_given_once_and_a_bag_of_no_limit_asks_up_to_999`
+
+### DBG-076 Money adds 1,000, 10,000 or 100,000, goes to the most or to none, or asks an amount, its page kept open
+
+Its line reads what the player has.
+
+- **Given** $500 and the bag's `max_money` 50000, **when** +$1,000 is
+  chosen, **then** $1,500; The most, $50,000; None, $0.
+
+Tests: `tests/debug/gift_tools_test.gd::test_money_is_added_by_amounts_filled_emptied_or_asked`
+
+### DBG-077 Badges lists the `trainer` config's, on or off; one chosen turns over; hidden with none
+
+- **Given** the badges `stone` and `wave`, the second won, **when** each
+  is chosen, **then** "stone: on", "wave: off".
+
+Tests: `tests/debug/gift_tools_test.gd::test_a_badge_is_given_or_taken_in_place`,
+`tests/debug/gift_tools_test.gd::test_a_game_of_no_badge_has_no_badges_page`
 
 ### DBG-049 The `walk_through_key` held, the player alone walks through tiles and characters
 

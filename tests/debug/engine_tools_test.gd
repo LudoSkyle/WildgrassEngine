@@ -104,7 +104,9 @@ func test_the_engine_page_lists_mirage_s_tools_then_the_others() -> void:
 			"Save here",
 			"Flags and values",
 			"Test a battle",
-			"Heal the party"
+			"Heal the party",
+			"Money: $0",
+			"Badges"
 		]
 	)
 	var quest := WgQuest.new()
@@ -316,6 +318,94 @@ func test_warp_lists_the_maps_and_goes_to_the_first_spawn_point() -> void:
 	await _changed()
 	assert_that(_world.maps.current_id).is_equal(&"cave")
 	assert_that(_player.cell).is_equal(Vector2i(1, 1))
+
+
+## The number asked over the tools, written out; `keys` pressed on it.
+func _answer(keys: Array[String]) -> String:
+	var box := _world.dialogue.box
+	box.set_process(false)
+	box.advance(10.0)
+	var shown := "%s %s" % [box.shown_text(), (box.get_node("Number/Value") as Label).text]
+	for key in keys:
+		var event := InputEventAction.new()
+		event.action = key
+		event.pressed = true
+		_world.screens.handle_input(event)
+	await get_tree().process_frame
+	return shown
+
+
+## Runs the line `label` of the cells' page; what it answered, in the array
+## once it ends.
+func _ask_cell(label: String) -> Array:
+	var answered := []
+	var run := func() -> void:
+		for line: Dictionary in _tools.cell_lines():
+			if _world.debug.label_of(line, _world.texts) == label:
+				answered.append(await (line["action"] as Callable).call())
+	run.call()
+	return answered
+
+
+func test_warp_offers_a_cell_first_of_the_map_shown_then_of_each() -> void:
+	var labels := func(lines: Array) -> Array:
+		return lines.map(
+			func(line: Dictionary) -> String: return _world.debug.label_of(line, _world.texts)
+		)
+	assert_array(labels.call(_world.debug.lines(&"warp"))).is_equal(["To a cell", "cave", "town"])
+	assert_array(labels.call(_tools.cell_lines())).is_equal(["cave", "town"])
+	await _world.maps.go_to(&"town", &"Spawn")
+	assert_array(labels.call(_tools.cell_lines())).is_equal(["This map", "cave", "town"])
+
+
+func test_a_cell_of_another_map_is_asked_within_its_size_then_reached() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	var answered := _ask_cell("cave")
+	# The cave is 8 by 8: from its middle, ten more goes round.
+	assert_str(await _answer(["ui_right", "ui_accept"])).is_equal("Which column? 4")
+	assert_str(await _answer(["ui_up", "ui_accept"])).is_equal("Which row? 4")
+	assert_array(answered).is_equal([false])
+	_world.debug._run_pending()
+	await _changed()
+	assert_that(_world.maps.current_id).is_equal(&"cave")
+	assert_that(_player.cell).is_equal(Vector2i(6, 5))
+
+
+func test_a_cell_of_the_map_shown_starts_from_the_player_a_cancel_stays() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	_player.place_at(Vector2i(5, 7))
+	var answered := _ask_cell("This map")
+	await _answer(["ui_cancel"])
+	assert_array(answered).is_equal([true])
+	answered = _ask_cell("This map")
+	assert_str(await _answer(["ui_accept"])).is_equal("Which column? 5")
+	assert_str(await _answer(["ui_cancel"])).is_equal("Which row? 7")
+	assert_array(answered).is_equal([true])
+	answered = _ask_cell("This map")
+	await _answer(["ui_down", "ui_accept"])
+	await _answer(["ui_accept"])
+	_world.debug._run_pending()
+	await _changed()
+	assert_that(_player.cell).is_equal(Vector2i(4, 7))
+
+
+func test_the_map_shown_away_from_the_origin_counts_its_own_cells() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	_world.maps.current.position = Vector2(48, 0)
+	_player.place_at(Vector2i(5, 7))
+	_ask_cell("This map")
+	assert_str(await _answer(["ui_cancel"])).is_equal("Which column? 2")
+
+
+func test_a_map_of_no_size_asks_up_to_999() -> void:
+	var build := MapBuilder.new(_world.sandbox)
+	build.save("void", build.map(&"", Vector2i.ZERO))
+	_ask_cell("void")
+	assert_str(await _answer(["ui_down", "ui_accept"])).is_equal("Which column? 0")
+	assert_str(await _answer(["ui_accept"])).is_equal("Which row? 0")
+	_world.debug._run_pending()
+	await _changed()
+	assert_that(_player.cell).is_equal(Vector2i(999, 0))
 
 
 func test_reload_and_save_here_show_on_a_map_only() -> void:

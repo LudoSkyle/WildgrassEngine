@@ -819,6 +819,39 @@ msgstr "Shiny: yes"
 msgid "wg.debug.edit.shiny_off"
 msgstr "Shiny: no"
 
+msgid "wg.debug.give_items"
+msgstr "Give items"
+
+msgid "wg.debug.money"
+msgstr "Money: ${money}"
+
+msgid "wg.debug.money.add"
+msgstr "+${money}"
+
+msgid "wg.debug.money.most"
+msgstr "The most"
+
+msgid "wg.debug.money.none"
+msgstr "None"
+
+msgid "wg.debug.money.other"
+msgstr "Another amount"
+
+msgid "wg.debug.badges"
+msgstr "Badges"
+
+msgid "wg.debug.warp_cell"
+msgstr "To a cell"
+
+msgid "wg.debug.warp_here"
+msgstr "This map"
+
+msgid "wg.debug.warp_column"
+msgstr "Which column?"
+
+msgid "wg.debug.warp_row"
+msgstr "Which row?"
+
 msgid "wg.debug.species_heading"
 msgstr "Species: {count}, {missing} incomplete"
 

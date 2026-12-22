@@ -1,6 +1,6 @@
 ## The lines of a debug page that picks one of the game's species, natures,
 ## abilities, moves or items: each its name, running `action` with its id.
-## Species and natures by number, the others by name.
+## Species and natures by number, the others by name. `pick` holds the id.
 extends RefCounted
 
 
@@ -54,7 +54,8 @@ static func line(
 ) -> Dictionary:
 	return {
 		"label": services.texts.label(name) if not name.is_empty() else String(id),
-		"action": action.bind(id)
+		"action": action.bind(id),
+		"pick": id
 	}
 
 
