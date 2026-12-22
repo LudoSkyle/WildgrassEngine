@@ -44,6 +44,8 @@ The folder is the project setting *wildgrass/paths/weather*. A Studio project's 
    { "outside_only": false }
    ```
 
+   The same config's `zone_fade_seconds` (0, at once) is how long a zone's own weather takes to come as the player enters it; a zone asking `none` takes it off over that time only on a map outside one may warp out of, elsewhere at once.
+
 ## The `WgWeather` fields
 
 | Field | Default | Meaning |
@@ -76,6 +78,7 @@ The folder is the project setting *wildgrass/paths/weather*. A Studio project's 
 |---|---|
 | `current` | the weather on, by id; set it to change it |
 | `power` | 0 to 9: how many particles fall, how opaque a layer by power is |
+| `change(id, power, seconds)` | puts both on at once, and draws the change over `seconds`: the share of particles (and of a layer by power) eases from what shows to what the power asks; another weather takes over at once from the share shown; `none` lets the weather shown fall on, thinning, until it is gone. The weather event command's `seconds` |
 | `shown()`, `weather()` | the id shown now (the map's own, else `current`); its `WgWeather`, `none` if unknown |
 | `find(id)`, `ids()` | a weather by id (null, logged once, if unknown); every id, `none` first |
 | `register(weather)`, `add_source(read, ids)` | weathers made in code, or from elsewhere; they win over the folder |

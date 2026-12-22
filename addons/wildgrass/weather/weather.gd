@@ -39,6 +39,8 @@ var _shown: StringName = &"none"
 ## Blown away until the map changes (Defog, feature 42).
 var _cleared := false
 var _config: _ConfigRegistry
+## How long the change under way takes to come (`change()`).
+var _fade_seconds := 0.0
 
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry) -> void:
@@ -106,13 +108,28 @@ func reset() -> void:
 	current = &"none"
 
 
-## Entering a zone with a weather of its own puts it on, at full power.
+## Puts weather `id` on at `new_power` (0 to 9), coming over `seconds`
+## (TIM-070): its share of particles eases in from what shows; for `none`,
+## the weather shown falls on, thinning, until it is gone. `current` and
+## `power` are the new ones at once.
+func change(id: StringName, new_power: int, seconds := 0.0) -> void:
+	_fade_seconds = maxf(seconds, 0.0)
+	power = new_power
+	current = id
+	_fade_seconds = 0.0
+
+
+## Entering a zone with a weather of its own puts it on, at full power, over
+## the config's `zone_fade_seconds`; `none` over them only on a map one flies
+## out of (outside, `warp_out`), else at once (TIM-069).
 func _on_zone_changed(_old: StringName, new_zone: StringName) -> void:
 	var zone: WgZone = zones.find(new_zone) if zones != null and zones.has(new_zone) else null
 	if zone == null or zone.weather.is_empty():
 		return
-	power = 9
-	current = zone.weather
+	var map: WgMap = _maps.current if _maps != null else null
+	var flown_out := map != null and map.outside and map.warp_out
+	var seconds := config().zone_fade_seconds if zone.weather != &"none" or flown_out else 0.0
+	change(zone.weather, 9, seconds)
 
 
 func _on_map_changed(_map: WgMap) -> void:
@@ -173,6 +190,7 @@ func _refresh() -> void:
 		layer.reparent(_maps.host, false)
 	layer.daytime = daytime
 	layer.power = power
+	layer.fade_seconds = _fade_seconds
 	var map: WgMap = _maps.current
 	var drawn := map != null and (map.outside or not config().outside_only)
 	layer.show_weather(weather() if drawn else null)

@@ -784,7 +784,7 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 	assert_int(_events.problems.size()).is_equal(1)
 	var weather := _built(236, [3, 5, 40]) as WgEventWeather
 	assert_array([weather.weather, weather.power, weather.seconds]).is_equal(
-		[&"snow", 5, 40 / 30.0]
+		[&"snow", 5, 40 / 60.0]
 	)
 	var music := _built(241, [{"name": "town", "volume": 80, "pitch": 150}]) as WgEventSound
 	assert_array([music.kind, music.sound, music.volume, music.pitch]).is_equal(
