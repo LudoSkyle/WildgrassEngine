@@ -207,7 +207,7 @@ var wild_battle: _StudioWildBattle:
 var quests: _StudioQuestWords:
 	get:
 		var found: WgQuestsService = _events().quests
-		return _StudioQuestWords.new(found) if found != null else null
+		return _StudioQuestWords.new(found, _events().story) if found != null else null
 ## The dynamic lights, as Studio's scripts call them (`dynamic_light`,
 ## `<module>::DynamicLight`, feature 40); null without them.
 var dynamic_light: _StudioLightWords:

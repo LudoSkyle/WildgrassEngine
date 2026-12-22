@@ -1629,6 +1629,60 @@ list being a copy.
 Why: Better than the reference: the player's last Pokédex stays, where the
 reference may take it and leave none to show.
 
+### STU-320 Switch 100 turns the Pokédex on; switch 99 opens every species, the national Pokédex shown
+
+`pokedex.enable()`, `disable()` and `enabled()` are Studio's switch 100.
+`pokedex.national = true` sets switch 99 and shows the national
+Pokédex, the player's last; `false` clears the switch, takes the national
+Pokédex back and shows the player's first. `creature_unlocked(id)` holds
+for a species of the Pokédex shown, or any with switch 99 or the
+national one shown.
+
+- **Given** a new game, **when** the Pokédex is enabled then disabled,
+  **then** switch 100 is set then cleared.
+- **Given** the regional Pokédex, **when** `national` is set on, **then**
+  switch 99 is set, the national Pokédex the player's and shown, Latias
+  open; set off, the switch cleared, only the regional one, shown.
+
+Tests: `tests/studio/pokedex_script_words_test.gd::test_the_pokedex_on_and_off_by_switch_100`,
+`tests/studio/pokedex_script_words_test.gd::test_national_opens_every_species_and_shows_the_national_one_off_takes_it_back`
+
+### STU-321 A species is marked caught when open, taken back by form or whole, its forms told as bits
+
+`pokedex.mark_captured(id, form := 0)` marks a species open (STU-320)
+caught, the Pokédex on or off. `unmark_captured(id, form := -1)` takes a
+form back, or every form, the species still seen; `unmark_seen(id, form
+:= -1)` takes it from what was seen and caught (DEX-050). `has_seen` and
+`has_captured` ask with a form or not; `form_seen` (`get_forms`) and
+`form_caught` give one bit per form. `pokemon_seen()` and
+`pokemon_captured()` count every species.
+
+- **Given** Latias out of the Pokédex shown, **when** marked caught,
+  **then** nothing; Rattata's form 2 is caught with the Pokédex off.
+- **Given** Rattata seen in forms 0 and 2 and caught in 2, **when**
+  asked, **then** forms seen 5, caught 4; form 2 uncaught, still seen;
+  form 0 unseen, form 2 left; every form unseen, not seen.
+
+Tests: `tests/studio/pokedex_script_words_test.gd::test_a_species_marked_caught_when_open_taken_back_by_form_or_whole`
+
+### STU-322 The species defeated and caught are counted while the Pokédex is on; a Pokédex's own counted
+
+`increase_creature_fought(id)` (`pokemon_fought_inc`),
+`set_creature_fought(id, count)` and `increase_creature_caught_count(id)`
+(`pokemon_captured_inc`) count only while switch 100 is on;
+`creature_fought(id)` reads it. `variant_creature_seen(dex := "")` and
+`variant_creature_caught` count a Pokédex's species, the one shown with
+none, an unknown one 0.
+
+- **Given** the Pokédex off, **when** Rattata is defeated and caught,
+  **then** nothing is counted; on, twice each, Latias set to 4.
+- **Given** Rattata caught, Latias seen and Latios caught, **when** the
+  regional and tower Pokédexes are counted, **then** 1 and 1, 2 and 1; an
+  unknown one, 0.
+
+Tests: `tests/studio/pokedex_script_words_test.gd::test_the_species_defeated_and_caught_counted_while_the_pokedex_is_on`,
+`tests/studio/pokedex_script_words_test.gd::test_the_species_of_a_pokedex_seen_and_caught_counted`
+
 ### STU-198 A script shows a species' Pokédex page alone with `show_pokemon`, the list waiting
 
 `show_pokemon(id, form)` takes a species' symbol or national number and a
@@ -2280,6 +2334,57 @@ Each as Studio's view of it, as the reference's `any_pokemon?`.
 
 Tests: `tests/studio/pokemon_words_test.gd::test_storage_any_pokemon_asks_of_each_one_of_the_boxes_not_the_battle_boxes`
 
+### STU-323 `storage` stores a Pokémon and tells and sets the current box and battle box
+
+`storage.store(pokemon)` puts one in the first free place from the
+current box, true if it found one; `current_box` and
+`current_battle_box` read and set the boxes'; `box_count()` (`max_box`)
+counts the boxes. Without the boxes, the words answer nothing and do
+nothing.
+
+- **Given** the current box 2, **when** the party's Rattata is stored,
+  **then** it is box 2's first, the answer true; none given, false.
+- **Given** no boxes, **when** each word is called, **then** 0, null,
+  empty or false.
+
+Tests: `tests/studio/storage_words_test.gd::test_a_pokemon_stored_and_the_current_box_and_battle_box`,
+`tests/studio/storage_words_test.gd::test_the_words_answer_nothing_without_the_boxes`
+
+### STU-324 A box's Pokémon, name and wallpaper, its index wrapping
+
+`get_box_content(index)` (`get_box`) gives each place of a box, null
+where empty; `get_box_name`, `set_box_name`, `get_box_theme` and
+`set_box_theme` read and set its name and wallpaper. An index past the
+boxes wraps around them, a negative one from the last.
+
+- **Given** 3 boxes of 4, Rattata in box 1 at place 2, **when** asked,
+  **then** box 1 has 4 places, box 4 is box 1; box 4 renamed is box 1,
+  box -1 given wallpaper 5 is box 2, wallpaper 9 refused.
+
+Tests: `tests/studio/storage_words_test.gd::test_a_box_s_pokemon_name_and_wallpaper_its_index_wrapping`
+
+### STU-325 A place of the current box is read, emptied and filled, never over a Pokémon
+
+`info(slot)` and `slot_contain_pokemon(slot)` read a place of the
+current box; `remove_pokemon_at(slot)` (`remove`) takes its Pokémon out
+and gives it; `store_pokemon_at(pokemon, slot)` puts one in an empty
+place, false on a taken one. `count_pokemon(include_dead := true)`
+counts the boxes' Pokémon, `each_pokemon(block)` calls `block` with each
+in order. `add_box(name)` adds a box; `delete_box(index)` removes an
+empty one, never the last.
+
+- **Given** Rattata at place 0 of the current box, **when** another is
+  stored there, **then** false, Rattata kept; at place 3, stored; both
+  taken out, the places empty.
+- **Given** a fainted Rattata in box 0 and a level 9 one in box 2,
+  **when** counted, **then** 2, 1 alive; gone through, 5 then 9.
+- **Given** a Pokémon in box 0, **when** a box is added and 0 then 1
+  removed, **then** 0 refused, 1 removed.
+
+Tests: `tests/studio/storage_words_test.gd::test_a_place_of_the_current_box_read_emptied_and_filled_never_over_one`,
+`tests/studio/storage_words_test.gd::test_the_pokemon_counted_alive_or_not_and_gone_through`,
+`tests/studio/storage_words_test.gd::test_a_box_added_named_and_an_empty_one_removed_not_the_last`
+
 ### STU-120 `has_skill` knows a move by Studio's number too
 
 - **Given** Dive, Studio's 291, known by the party's second, **when** a
@@ -2660,6 +2765,118 @@ Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_inv
 Why: the reference's player passes an event showing nothing, invisible or
 not; it starts only faced (its `over_trigger?` is false).
 
+## Studio's event commands
+
+The RPG Maker commands of a Studio event the engine got last, none of
+them used by the sample project.
+
+### STU-280 Studio's Control Timer is the engine's timer command
+
+Command 124 becomes `WgEventTimer` (EVT-150): 0 starts it on its seconds,
+1 stops it.
+
+- **Given** `[0, 95]` and `[1, 95]`, **when** built, **then** a start on
+  95 and a stop, none counted raw.
+
+Tests: `tests/studio/event_commands_test.gd::test_control_timer_starts_on_its_seconds_or_stops`
+
+### STU-281 Studio's Change Items is the engine's, its item by number
+
+Command 126 becomes `WgEventChangeItems` (EVT-155): the item by its
+database number, 1 takes, then a constant or a variable.
+
+- **Given** `[4, 0, 0, 3]`, **when** built, **then** 3 of item 4 given;
+  `[17, 1, 1, 9]`, item 17 taken by variable 9.
+
+Tests: `tests/studio/event_commands_test.gd::test_change_items_gives_or_takes_its_item_by_number_an_amount_or_a_variable`
+
+### STU-282 Studio's Change Encounter forbids on 0, allows on 1
+
+Command 136 becomes `WgEventEncounters` (EVT-156).
+
+- **Given** `[0]`, **when** built, **then** forbidden; `[1]`, allowed.
+
+Tests: `tests/studio/event_commands_test.gd::test_change_encounter_forbids_on_0_and_allows_on_1`
+
+### STU-283 Studio's Button Input listens to Studio's buttons by their numbers
+
+Command 105 becomes `WgEventButtonInput` (EVT-157) on its variable, with
+every button of Studio's keys and the reference's number: A 13, B 12, X
+14, Y 15, L 17, R 18, the arrows 8, 2, 4, 6, L2 16, R2 25.
+
+- **Given** `[7]`, **when** built, **then** variable 7 and those
+  twelve, A first.
+
+Tests: `tests/studio/event_commands_test.gd::test_button_input_listens_to_studio_s_buttons_by_their_numbers`
+
+### STU-284 Studio's transparency, menu and save screen are the engine's; game over stays raw
+
+Commands 208 (0 transparent), 351 and 352 become `WgEventPlayerTransparent`,
+`WgEventOpenMenu` and `WgEventOpenSave` (EVT-158 to EVT-160). Game Over
+(353) stays raw on purpose: the engine has no game over screen.
+
+- **Given** 208 `[0]` and `[1]`, 351 and 352, **when** built, **then**
+  transparent, opaque, the menu and the save screen, none raw.
+- **Given** 353, **when** built, **then** raw, counted "Game Over".
+
+Tests: `tests/studio/event_commands_test.gd::test_the_transparent_flag_the_menu_and_the_save_screen_are_the_engine_s`,
+`tests/studio/event_commands_test.gd::test_game_over_stays_raw_counted`
+
+### STU-285 Studio's actor and enemy values are the party Pokémon's at their index
+
+Control Variables' actor (operand 4) and enemy (5) read the party's
+Pokémon at `p[4]`, 0 the first, as the reference reads its party
+(EVT-162). The actor's values by number: level, experience, HP, SP, max
+HP, max SP, friendship, accuracy, speed, special attack, attack, defense,
+special defense, evasion; the enemy's: HP, SP, max HP, max SP,
+friendship, accuracy, speed, special attack, attack, defense, special
+defense, evasion. SP, max SP and the accuracy and evasion stages are 0
+out of battle, a constant 0, as is a number past them.
+
+- **Given** an actor's or an enemy's value of each number, **when**
+  built, **then** that value of the party's Pokémon at 2, or a constant
+  0; none counted raw.
+
+Tests: `tests/studio/event_commands_test.gd::test_an_actor_s_value_is_the_party_pokemon_s_at_its_index_sp_and_stages_0`,
+`tests/studio/event_commands_test.gd::test_an_enemy_s_value_is_the_party_pokemon_s_too`
+
+### STU-286 Studio's actor and enemy tests check the party Pokémon at their index
+
+Conditional Branch's actor test (4) checks the party's Pokémon at `p[1]`:
+0 alive, 1 named `p[3]`, 2 knowing the move, 3 holding the item, 4 with
+the ability numbered `p[3]` (by their dbSymbol, else `move_<n>`,
+`ability_<n>`), 5 with the status of the reference's number (0 none, 1
+poison, 2 paralysis, 3 burn, 4 sleep, 5 freeze, 6 confusion, 7 flinch,
+8 toxic, 9 KO; the last three never held out of battle). The enemy's (5):
+0 alive, 1 the status, of the party's Pokémon too.
+
+- **Given** each actor test, **when** built, **then** that check of the
+  Pokémon at its index, the move, item and ability by name, an unknown
+  number by its number.
+- **Given** the enemy's tests at 3 and 1, **then** alive and poisoned.
+
+Tests: `tests/studio/event_commands_test.gd::test_an_actor_condition_tests_the_party_pokemon_at_its_index`,
+`tests/studio/event_commands_test.gd::test_the_reference_s_status_numbers`,
+`tests/studio/event_commands_test.gd::test_an_enemy_condition_tests_the_party_pokemon_alive_or_its_status`
+
+Why: the reference's actor test reads RPG Maker's actors, which have
+none of these, and its enemy test asks a battle for a method it has not:
+both fail in the reference. Its variables' actor and enemy both read the
+party by index, so its tests read the same.
+
+### STU-287 A test or an operand the engine has not stays unsupported, counted by name
+
+A weapon or an armor test, another actor or enemy test, a condition or an
+operand of no kind: unsupported, counted as `condition: weapon
+condition`, `condition: actor condition 6`, `condition: condition of type
+13`, `operand: of type 9`.
+
+- **Given** those, **when** built, **then** unsupported, each counted
+  once by that name.
+
+Tests: `tests/studio/event_commands_test.gd::test_tests_the_engine_has_not_stay_unsupported_counted_by_name`,
+`tests/studio/event_commands_test.gd::test_an_operand_of_no_kind_stays_unsupported_by_its_number`
+
 ## Studio's `$pokemon_party`
 
 The party's words of Studio's scripts (`pokemon_party`): a species is its
@@ -2763,6 +2980,120 @@ without its sign; `steps` the field steps'.
   lost, 0; 80 set, 80; -20 lost, 100; the Repel set to -150, 150.
 
 Tests: `tests/studio/party_words_test.gd::test_the_level_limit_money_repel_and_steps_are_the_engine_s`
+
+## Studio's words on a Pokémon
+
+The words of Studio's view of a Pokémon (`actors.at(i)`, `PFM::Pokemon`),
+each on the engine's `WgPokemon`.
+
+### STU-310 A Pokémon's level is set within the limit, its experience read and set, a level gained
+
+`level` set takes the level within 1 and the level limit, its experience
+that level's, its HP as it was; `exp` reads its experience, set (never
+below 0) its level stays, as the reference's; `exp_lvl` is the experience
+its next level starts at. `level_up()` gains a level, the HP it had lost
+still lost; false at the limit.
+
+- **Given** Pikachu 10, **when** asked, **then** its experience is level
+  10's, `exp_lvl` level 11's; set to 20, level 20, its experience that
+  level's, its HP kept; to 500, 100; to 0, 1; `exp` 5000, level 1 still;
+  -3, 0.
+- **Given** Pikachu 10 with 3 HP lost, **when** `level_up()`, **then**
+  true, level 11, 3 HP lost still; with the limit at 11, false, 11.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_its_level_set_within_the_limit_and_its_experience_as_studio_s`,
+`tests/studio/pokemon_view_words_test.gd::test_level_up_gains_one_level_its_lost_hp_kept_none_at_the_limit`
+
+Why: the reference's `level_up` fills the experience and leaves the level
+to the next battle; here the level follows.
+
+### STU-311 Its held item, gender, nature and ability are read and set as Studio's
+
+`item_holding` and `item_db_symbol` are its held item's id, set its form
+following; `gender` is 0, 1 or 2, set as the reference's (a letter "i",
+"m", "f" too; the species' rate wins: one with no gender stays so, one
+always male or female too), `genderless()`, `male()`, `female()`;
+`nature_id` its nature's number, `nature_db_symbol` its id (empty if
+unknown); `ability` and `ability_db_symbol` its ability's id.
+
+- **Given** Pikachu, **when** its item, nature 15, ability and gender 2
+  are set, **then** the Pokémon has them, Modest, female; "M" male; 7
+  female; "x" genderless.
+- **Given** a male-only Nidoran and a genderless Magnemite, **when** set
+  female and male, **then** male and genderless.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_its_held_item_gender_nature_and_ability_read_and_set`
+
+### STU-312 A move is learnt while it knows fewer than four; a ribbon given once
+
+`learn_skill(move)` is true once learnt, null with four moves (nothing
+learnt), false for a move it knows or an unknown one; `skill_learnt(move,
+only_in_move_set)` (`has_skill`) holds for a move it knows, not as an
+egg, with false a move it has known too. `add_ribbon`, `remove_ribbon`
+and `ribbon(id)` give, take and ask a ribbon.
+
+- **Given** Pikachu knowing Tackle, having known Growl, **when**
+  Thunderbolt is learnt twice and an unknown move once, **then** true,
+  false, false; Growl not known, known before; Surf neither.
+- **Given** four moves, **when** Quick Attack is learnt, **then** null,
+  four moves, not learnt; Growl, known, false; an egg knows none.
+- **Given** a ribbon given twice, **then** it wears it once; taken, not.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_learn_skill_while_it_knows_fewer_than_four_and_skill_learnt`,
+`tests/studio/pokemon_view_words_test.gd::test_ribbons_given_once_taken_and_asked`
+
+### STU-313 `evolve_check` answers the party's evolution for Studio's reasons
+
+`evolve_check(reason, extend_data)`: `level_up`, `trade`, `stone`
+(`extend_data` the item), `tradeWith` (`extend_data` the Pokémon traded
+with) as the party's `evolution_of` answers them: `[species, form]`,
+false if none (an Everstone held, none). A view made without the party
+(the PC's, the day care's) answers false.
+
+- **Given** Pikachu 10 evolving by Thunder Stone into Raichu form 1, by
+  trade with a Pichu into Pichu, at 30 into Raichu, **when** asked,
+  **then** none by level, Raichu 1 by Thunder Stone, none by Fire Stone,
+  Pichu traded with a Pichu, none by trade or an unknown reason; at 30,
+  Raichu 0; holding an Everstone, none.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_evolve_check_answers_the_party_s_evolution_for_studio_s_reasons`
+
+### STU-314 A status is taken with none or forced, alive only, and asked
+
+`status_poison`, `status_paralyze`, `status_burn`, `status_frozen`,
+`status_sleep(forcing, turns)` give it a status when it has none or with
+`forcing`, alive only: true if it took; `status_toxic` is forced unless
+told not to, its count from 0; a sleep lasts `turns`, else 2 to 5 drawn,
+halved with Early Bird. `poisoned()`, `paralyzed()`, `burn()` (`burnt`),
+`asleep()`, `frozen()`, `toxic()`, `has_status()` ask; `status` and
+`status_count` read and set; `fully_heal()` heals all.
+`can_be_poisoned()` (not Poison nor Steel), `can_be_paralyzed()` (not
+Electric), `can_be_burn()` (not Fire), `can_be_asleep()`,
+`can_be_frozen(skill_type)` (not Ice against Studio's type 6) hold with no
+status.
+
+- **Given** Pikachu with no status, **when** asked, **then** none holds; poisoned,
+  poisoned; burnt only forced; toxic not unforced, forced with count 0;
+  paralysis, freeze, sleep 3 forced; Early Bird's sleep 5 is 2; drawn, 2
+  to 5; fainted, no status taken.
+- **Given** Pikachu, Magnemite, Nidoran, Vulpix and Snorunt, **when**
+  asked, **then**
+  each type refuses its status; asleep, none can take another.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_a_status_taken_with_none_or_forced_alive_only_and_asked`,
+`tests/studio/pokemon_view_words_test.gd::test_whether_a_status_could_be_taken_by_its_types`
+
+### STU-315 Its effort and individual values by Studio's names
+
+`ev_hp`, `ev_atk`, `ev_dfe`, `ev_spd`, `ev_ats`, `ev_dfs` and `iv_*` read
+and set the engine's `evs` and `ivs` (hp, attack, defense, speed, special
+attack, special defense); `total_ev` adds them up.
+
+- **Given** a Pokémon, **when** each is set from 1 to 6 and 31 to 26,
+  **then** the engine's in
+  that order, `total_ev` 21; cleared, 0.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_its_effort_and_individual_values_by_studio_s_names`
 
 ## Studio's PC
 
@@ -3075,6 +3406,19 @@ Studio's text of quests' goals (100070) at the number it gives.
 
 Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`
 
+
+### STU-326 A quest started is new until the player has seen it
+
+`quests.is_new(n)` (`new?`; `new` is every script's constructor) holds
+for an active quest the player has not seen since it started;
+`seen_by_player(n)` records it seen in the story and answers true if it
+was new. Started again, a quest is new again.
+
+- **Given** quest 2 not started, **when** asked, **then** not new, not
+  seen; started, new; seen, true once, then not new.
+- **Given** quest 2 failed, **when** started again, **then** it is new.
+
+Tests: `tests/studio/script_context_quests_test.gd::test_a_quest_started_is_new_until_seen_by_the_player_new_again_once_restarted`
 
 ## Studio's mining game
 

@@ -245,7 +245,7 @@ func battle_info_of(
 	)
 	var team := []
 	for pokemon: WgPokemon in party.all() if party != null else []:
-		team.append(_StudioPokemon.new(pokemon, _events().texts))
+		team.append(_StudioPokemon.new(pokemon, _events().texts, _events().party))
 	info.parties = [[team], []]
 	return info
 
@@ -339,7 +339,7 @@ func add_trainer(info: BattleInfo, bank: int, trainer_id: int) -> void:
 		return
 	var party := []
 	for pokemon in trainer.make_party(maker):
-		party.append(_StudioPokemon.new(pokemon, _events().texts))
+		party.append(_StudioPokemon.new(pokemon, _events().texts, _events().party))
 	info.add_party(bank, party)
 	info.foes[-1]["trainer"] = trainer
 
