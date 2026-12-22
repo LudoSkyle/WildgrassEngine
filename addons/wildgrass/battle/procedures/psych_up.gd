@@ -1,7 +1,8 @@
 ## `psych_up` (Psych Up, design 41, batch 23), as the reference's: its
 ## user's stages become its target's, accuracy and evasion too, "{pokemon}
 ## copied {target}'s stat changes!" (19:1053); its target's Focus Energy
-## copied, its own gone if its target has none.
+## (or Dragon Cheer) copied in place of its own, gone if its target has
+## none.
 ##
 ## Why: Better than the reference: its user takes a Focus Energy of its
 ## own; the reference hands it its target's, which works for its target
@@ -33,9 +34,11 @@ func deal_effect(
 ## `user` takes `target`'s Focus Energy, or loses its own if `target` has
 ## none.
 static func _copy_focus(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
-	var own := user.effect(&"focus_energy")
-	if target.effect(&"focus_energy") == null:
-		if own != null:
-			own.kill()
-	elif own == null:
-		user.add_effect(_FocusEnergy.new(battle, user))
+	var own := user.effect(&"focus_energy") as _FocusEnergy
+	var theirs := target.effect(&"focus_energy") as _FocusEnergy
+	if own != null and theirs != null and own.stages == theirs.stages:
+		return
+	if own != null:
+		own.kill()
+	if theirs != null:
+		user.add_effect(theirs.on_baton_pass(battle, user))

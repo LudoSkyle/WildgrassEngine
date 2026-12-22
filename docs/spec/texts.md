@@ -1211,6 +1211,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
 | `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
+| `wg.battle.teatime` | It’s teatime! Everyone dug in to their Berries! (Teatime) | `100060:404` |
+| `wg.battle.cannot_use_it` | You can’t use this move! (Stuff Cheeks chosen with no berry held) | `100060:508` |
 | `wg.battle.disguise.busted` | {pokemon}’s disguise was busted! | `100059:1910` |
 | `wg.battle.stance_change.blade` | Changed to Blade Forme! (Stance Change) | `100018:252` |
 | `wg.battle.stance_change.shield` | Changed to Shield Forme! | `100018:253` |
@@ -1365,6 +1367,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.knocked_off.at_wild.wild` | The wild {pokemon} knocked off the wild {target}’s {item}! (its ally's) | `100019:1060` |
 | `wg.battle.knocked_off.foe` | The opposing {pokemon} knocked off {target}’s {item}! (a trainer's the player's) | `100019:1061` |
 | `wg.battle.knocked_off.at_foe.foe` | The opposing {pokemon} knocked off the opposing {target}’s {item}! (its ally's) | `100019:1062` |
+| `wg.battle.corroded` | {pokemon} corroded {target}’s {item}! (Corrosive Gas: the player's Pokémon its ally's) | `100059:2022` |
+| `wg.battle.corroded.at_wild` | {pokemon} corroded the wild {target}’s {item}! (a wild one's) | `100059:2023` |
+| `wg.battle.corroded.at_foe` | {pokemon} corroded the opposing {target}’s {item}! (a trainer's) | `100059:2024` |
+| `wg.battle.corroded.wild` | The wild {pokemon} corroded {target}’s {item}! (a wild one the player's) | `100059:2026` |
+| `wg.battle.corroded.at_wild.wild` | The wild {pokemon} corroded the wild {target}’s {item}! (its ally's) | `100059:2027` |
+| `wg.battle.corroded.foe` | The opposing {pokemon} corroded {target}’s {item}! (a trainer's the player's) | `100059:2028` |
+| `wg.battle.corroded.at_foe.foe` | The opposing {pokemon} corroded the opposing {target}’s {item}! (its ally's) | `100059:2029` |
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |
