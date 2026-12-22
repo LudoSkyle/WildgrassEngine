@@ -112,7 +112,7 @@ On the **Engine** page (`&"engine"`), in this order:
 | `followers` | Followers | on or off (`Wildgrass.followers.enabled`) |
 | `save_here` | Save here | writes the game in its slot, even where saving is off; hidden with no map |
 | `story_state` | Flags and values | a page: each flag, on or off (choose it to turn it over; one turned off stays listed), then each value (a whole number is asked again once the tools close, 0 to 99999) |
-| `test_battle` | Test a battle | a page: *A wild Pokémon here* (one of the player's ground, as Sweet Scent draws it), then a line per trainer; the battle starts once the tools close |
+| `test_battle` | Test a battle | a page: *Choose the foes* (below), then *A wild Pokémon here* (one of the player's ground, as Sweet Scent draws it), then a line per trainer; the battle starts once the tools close |
 | `heal_party` | Heal the party | every Pokémon of the party healed: HP, PP, status |
 | `give_pokemon` | Give a Pokémon | a page: a line per species; one given at the config's `give_level`, to the party, else to the PC. Hidden with no species |
 | `edit_pokemon` | Edit a Pokémon | a page: a line per Pokémon of the party, then per box holding some; each opens what may be changed in it (below). Hidden with no Pokémon |
@@ -120,11 +120,15 @@ On the **Engine** page (`&"engine"`), in this order:
 | `money` | Money | a page: $1,000, $10,000 or $100,000 more, the bag's `max_money`, none, or an amount asked |
 | `badges` | Badges | a page: each badge of the `trainer` config, on or off; choose it to give it or take it back. Hidden with none |
 
+**Choose the foes** starts a wild battle against one foe or two (a double), each of the species and the level you choose; lost, the player is not sent back.
+
+**In a battle**, a key each ends it: *F4* won, *F5* lost, *F6* fled, *F7* the first foe caught, even with two standing (the buzzer in a trainer's battle, where balls are forbidden, for a species no ball catches, or with no room for it). Pressed while a turn plays, it acts at the next choice. Won so, a trainer gives its money but no Pokémon gains experience. They work only while the Debug entry shows.
+
 **Edit a Pokémon** changes one thing at a time, and the change is the game's, saved with it: species, form (when it has several), level (up to the level limit), IVs (0 to 31), EVs (within the `pokemon` config's `max_ev` and `max_ev_total`), nature, ability (its form's first, then every other), each move, the item held (the bag is untouched), shiny or not. A new species keeps the level, the HP lost, the moves and the nickname; its ability and gender become ones it has. Its experience follows its level.
 
 Hold the config's `walk_through_key` (*Ctrl* by default) while walking: the player goes through tiles and characters, bumps into nothing, and meets no wild Pokémon; events stepped on still start. It works only while the Debug entry shows.
 
-`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `warp_to_cell(&"town", Vector2i(12, 8))`, `through_walls`, `speed`; the tools from *Flags and values* to *Give a Pokémon* through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`; a Pokémon changed through `Wildgrass.debug_tools.editor`: `set_species(pokemon, &"pichu")`, `set_level()`, `set_nature()`, `set_ability()`, `set_move()`, `set_item()`, `toggle_shiny()`; items, money and badges through `Wildgrass.debug_tools.gifts`: `set_count(&"potion", 20)`, `set_money(5000)`, `toggle_badge(&"badge_1")`).
+`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `warp_to_cell(&"town", Vector2i(12, 8))`, `through_walls`, `speed`; the tools from *Flags and values* to *Give a Pokémon* through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`; a Pokémon changed through `Wildgrass.debug_tools.editor`: `set_species(pokemon, &"pichu")`, `set_level()`, `set_nature()`, `set_ability()`, `set_move()`, `set_item()`, `toggle_shiny()`; items, money and badges through `Wildgrass.debug_tools.gifts`: `set_count(&"potion", 20)`, `set_money(5000)`, `toggle_badge(&"badge_1")`; battles through `Wildgrass.debug_tools.fights`: `end_battle(&"won")`, `set_foe(0, &"pichu")`, `start()`).
 
 ## The debug config
 
@@ -136,6 +140,7 @@ Hold the config's `walk_through_key` (*Ctrl* by default) while walking: the play
 | `hours` | `[["dawn", 6.5], ["day", 12.0], ["dusk", 19.0], ["night", 23.0]]` | the hours the Hour tool forces, each `[moment, hour]` |
 | `speeds` | `[1.0, 2.0, 4.0]` | the speeds the Speed tool cycles, above 0, 4 at most |
 | `walk_through_key` | `"Ctrl"` | the physical key held to walk through walls, as Godot names keys (`"Shift"`, `"F2"`) |
+| `win_key`, `lose_key`, `flee_key`, `catch_key` | `"F4"`, `"F5"`, `"F6"`, `"F7"` | the physical keys that end a battle at once |
 | `give_level` | `50` | the level of a Pokémon *Give a Pokémon* gives, 1 to 100 |
 
 ```json

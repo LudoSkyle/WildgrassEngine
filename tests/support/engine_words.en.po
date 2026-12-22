@@ -852,6 +852,21 @@ msgstr "Which column?"
 msgid "wg.debug.warp_row"
 msgstr "Which row?"
 
+msgid "wg.debug.battle.choose"
+msgstr "Choose the foes"
+
+msgid "wg.debug.battle.foe"
+msgstr "Foe {number}: {value}"
+
+msgid "wg.debug.battle.level"
+msgstr "Level of foe {number}: {value}"
+
+msgid "wg.debug.battle.start"
+msgstr "Start the battle"
+
+msgid "wg.debug.battle.none_able"
+msgstr "No Pokémon of the party can fight."
+
 msgid "wg.debug.species_heading"
 msgstr "Species: {count}, {missing} incomplete"
 

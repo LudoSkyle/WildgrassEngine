@@ -75,9 +75,19 @@ func wild(foe: WgPokemon) -> WgBattle:
 
 ## Presses `action` on the screens.
 ## `action` pressed; or the mouse: "point:<what>:<at>" moves over the menu's,
-## the moves' or the targets' place, "click:<what>:<at>" clicks it, and
+## the moves' or the targets' place, "click:<what>:<at>" clicks it,
+## "key:<name>" presses a key, "tick" lets the battle go on 0.1 s, and
 ## "wheel_up", "wheel_down", "right_button" go as the engine sends them.
 func press(action: String) -> void:
+	if action == "tick":
+		battle_screen().advance(0.1)
+		return
+	if action.begins_with("key:"):
+		var key := InputEventKey.new()
+		key.physical_keycode = OS.find_keycode_from_string(action.substr(4))
+		key.pressed = true
+		screens.handle_input(key)
+		return
 	if action.contains(":"):
 		_mouse_on(action.split(":"))
 		return

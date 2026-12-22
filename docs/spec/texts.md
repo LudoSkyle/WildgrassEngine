@@ -1564,6 +1564,11 @@ project does).
 | `wg.debug.warp_here` | This map | — |
 | `wg.debug.warp_column` | Which column? | — |
 | `wg.debug.warp_row` | Which row? | — |
+| `wg.debug.battle.choose` | Choose the foes | — |
+| `wg.debug.battle.foe` | Foe {number}: {value} | — |
+| `wg.debug.battle.level` | Level of foe {number}: {value} | — |
+| `wg.debug.battle.start` | Start the battle | — |
+| `wg.debug.battle.none_able` | No Pokémon of the party can fight. | — |
 | `wg.debug.species_heading` | Species: {count}, {missing} incomplete | — |
 | `wg.debug.no_species` | No species. | — |
 | `wg.debug.generation` | Generation | — |
