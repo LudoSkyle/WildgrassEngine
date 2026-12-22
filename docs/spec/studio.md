@@ -2717,6 +2717,61 @@ Commands 208 (0 transparent), 351 and 352 become `WgEventPlayerTransparent`,
 Tests: `tests/studio/event_commands_test.gd::test_the_transparent_flag_the_menu_and_the_save_screen_are_the_engine_s`,
 `tests/studio/event_commands_test.gd::test_game_over_stays_raw_counted`
 
+### STU-285 Studio's actor and enemy values are the party Pokémon's at their index
+
+Control Variables' actor (operand 4) and enemy (5) read the party's
+Pokémon at `p[4]`, 0 the first, as the reference reads its party
+(EVT-162). The actor's values by number: level, experience, HP, SP, max
+HP, max SP, friendship, accuracy, speed, special attack, attack, defense,
+special defense, evasion; the enemy's: HP, SP, max HP, max SP,
+friendship, accuracy, speed, special attack, attack, defense, special
+defense, evasion. SP, max SP and the accuracy and evasion stages are 0
+out of battle, a constant 0, as is a number past them.
+
+- **Given** an actor's or an enemy's value of each number, **when**
+  built, **then** that value of the party's Pokémon at 2, or a constant
+  0; none counted raw.
+
+Tests: `tests/studio/event_commands_test.gd::test_an_actor_s_value_is_the_party_pokemon_s_at_its_index_sp_and_stages_0`,
+`tests/studio/event_commands_test.gd::test_an_enemy_s_value_is_the_party_pokemon_s_too`
+
+### STU-286 Studio's actor and enemy tests check the party Pokémon at their index
+
+Conditional Branch's actor test (4) checks the party's Pokémon at `p[1]`:
+0 alive, 1 named `p[3]`, 2 knowing the move, 3 holding the item, 4 with
+the ability numbered `p[3]` (by their dbSymbol, else `move_<n>`,
+`ability_<n>`), 5 with the status of the reference's number (0 none, 1
+poison, 2 paralysis, 3 burn, 4 sleep, 5 freeze, 6 confusion, 7 flinch,
+8 toxic, 9 KO; the last three never held out of battle). The enemy's (5):
+0 alive, 1 the status, of the party's Pokémon too.
+
+- **Given** each actor test, **when** built, **then** that check of the
+  Pokémon at its index, the move, item and ability by name, an unknown
+  number by its number.
+- **Given** the enemy's tests at 3 and 1, **then** alive and poisoned.
+
+Tests: `tests/studio/event_commands_test.gd::test_an_actor_condition_tests_the_party_pokemon_at_its_index`,
+`tests/studio/event_commands_test.gd::test_the_reference_s_status_numbers`,
+`tests/studio/event_commands_test.gd::test_an_enemy_condition_tests_the_party_pokemon_alive_or_its_status`
+
+Why: the reference's actor test reads RPG Maker's actors, which have
+none of these, and its enemy test asks a battle for a method it has not:
+both fail in the reference. Its variables' actor and enemy both read the
+party by index, so its tests read the same.
+
+### STU-287 A test or an operand the engine has not stays unsupported, counted by name
+
+A weapon or an armor test, another actor or enemy test, a condition or an
+operand of no kind: unsupported, counted as `condition: weapon
+condition`, `condition: actor condition 6`, `condition: condition of type
+13`, `operand: of type 9`.
+
+- **Given** those, **when** built, **then** unsupported, each counted
+  once by that name.
+
+Tests: `tests/studio/event_commands_test.gd::test_tests_the_engine_has_not_stay_unsupported_counted_by_name`,
+`tests/studio/event_commands_test.gd::test_an_operand_of_no_kind_stays_unsupported_by_its_number`
+
 ## Studio's `$pokemon_party`
 
 The party's words of Studio's scripts (`pokemon_party`): a species is its

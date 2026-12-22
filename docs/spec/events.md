@@ -1028,6 +1028,56 @@ the reference calls it whatever its flag.
 
 Tests: `tests/events/game_commands_test.gd::test_the_save_screen_called_opens_even_while_saving_is_shut_and_the_list_waits`
 
+## The game's and the party's values
+
+### EVT-161 A variable reads the party's size, the steps and the saves
+
+The variables' `PARTY_SIZE` (eggs counted, as the reference's party),
+`STEPS` (the steps the field steps count, saved), `SAVE_COUNT`
+(SAV-075). Without the
+party or the field steps, 0, nothing logged.
+
+- **Given** no Pokémon, **when** read, **then** 0 and 0 steps; **given**
+  two and 1234 steps, **then** 2 and 1234, nothing logged.
+- **Given** the party and the field steps taken away, **then** 0 and 0.
+
+Tests: `tests/events/party_values_test.gd::test_the_party_s_size_and_the_steps_are_read`,
+`tests/events/party_values_test.gd::test_without_a_party_or_its_steps_they_read_0_nothing_logged`,
+`tests/events/party_values_test.gd::test_the_saves_are_counted_by_every_write_kept_in_the_file_back_with_a_load`
+
+### EVT-162 A variable reads a party Pokémon's level, experience, HP, stats or friendship
+
+The operand `POKEMON`: the party's Pokémon at `value`, 0 the first, its
+`pokemon_value`. None there (an index past the party or below 0), or no
+party: 0, nothing logged.
+
+- **Given** a second Pokémon of level 50, 2300 experience points, 17 HP
+  and friendship 140, **when** each value of index 1 is read, **then**
+  those, its max HP and its five stats, each its own; index 0 reads the
+  first's level.
+- **Given** one Pokémon, **when** index 1 or -1 is read, **then** 0;
+  without the party, 0.
+
+Tests: `tests/events/party_values_test.gd::test_a_party_pokemon_s_values_are_read_at_its_index`,
+`tests/events/party_values_test.gd::test_no_pokemon_at_the_index_or_no_party_reads_0`
+
+### EVT-163 A condition checks a party Pokémon: alive, named, knows, holds, its ability, its status
+
+The kind `POKEMON`: the party's Pokémon at `number`, 0 the first, passes
+`check` against `what`: `ALIVE` (HP left, no egg), `NAMED` (the name it
+shows, translated), `KNOWS` (a move it knows, no egg), `HOLDS`, `ABILITY`, `STATUS`
+(empty: none). None there, or no party: false.
+
+- **Given** a second Pokémon "Sparky" holding a Potion, Static, poisoned,
+  knowing Thunder Shock, **when** each is checked, **then** it holds; the
+  first is named Pikachu, with no status.
+- **Given** the same, **when** named Pikachu, knowing Tackle, the first
+  holding the Potion or with Static, Sparky with no status, index 2 or -1
+  alive, **then** none holds; at 0 HP, Sparky is not alive; an egg with
+  HP is not alive and knows no move; without the party, nothing.
+
+Tests: `tests/events/party_values_test.gd::test_a_condition_on_a_party_pokemon_checks_it_at_its_index`
+
 ## The screen and the sound
 
 ### EVT-066 Tone, flash and shake start, and the list goes on
