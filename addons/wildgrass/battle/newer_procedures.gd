@@ -5,6 +5,9 @@ extends RefCounted
 
 const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _ByForm := preload("res://addons/wildgrass/battle/procedures/by_form.gd")
+const _RaisedTargetStatus := preload(
+	"res://addons/wildgrass/battle/procedures/raised_target_status.gd"
+)
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"3hits": preload("res://addons/wildgrass/battle/procedures/three_hits.gd"),
@@ -22,6 +25,18 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	preload("res://addons/wildgrass/battle/procedures/super_duper_effective.gd"),
 	&"genies_storm": preload("res://addons/wildgrass/battle/procedures/genies_storm.gd"),
 	&"custom_stats_based": preload("res://addons/wildgrass/battle/procedures/psyshock.gd"),
+	&"terrain_boosting": preload("res://addons/wildgrass/battle/procedures/terrain_boosting.gd"),
+	&"terrain_pulse": preload("res://addons/wildgrass/battle/procedures/terrain_pulse.gd"),
+	&"expanding_force": preload("res://addons/wildgrass/battle/procedures/expanding_force.gd"),
+	&"rising_voltage": preload("res://addons/wildgrass/battle/procedures/rising_voltage.gd"),
+	&"misty_explosion": preload("res://addons/wildgrass/battle/procedures/misty_explosion.gd"),
+	&"grassy_glide": preload("res://addons/wildgrass/battle/procedures/grassy_glide.gd"),
+	&"last_respects": preload("res://addons/wildgrass/battle/procedures/last_respects.gd"),
+	&"lash_out": preload("res://addons/wildgrass/battle/procedures/lash_out.gd"),
+	&"burning_jealousy": _RaisedTargetStatus,
+	&"alluring_voice": _RaisedTargetStatus,
+	&"fishious_rend": preload("res://addons/wildgrass/battle/procedures/fishious_rend.gd"),
+	&"make_it_rain": preload("res://addons/wildgrass/battle/procedures/make_it_rain.gd"),
 }
 ## The blows Population Bomb is weighed for: ten drawn at 90 accuracy each,
 ## 4 to 10 with the Loaded Dice, ten with Skill Link.

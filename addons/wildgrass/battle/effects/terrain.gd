@@ -6,7 +6,8 @@
 ## - electric: their Electric moves × `terrain_boost`; they don't fall
 ##   asleep;
 ## - grassy: their Grass moves × `terrain_boost`; 1/16 of their max HP
-##   back at each end of turn but its last; Earthquake, Bulldoze and
+##   back at each end of turn but its last; their Grassy Glide's
+##   priority + 1; Earthquake, Bulldoze and
 ##   Magnitude halved against them (the reference never halves them);
 ## - misty: no status nor confusion for them; Dragon moves halved against
 ##   them;
@@ -94,6 +95,16 @@ func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical
 	):
 		return 0.5 if _BattleField.on_terrain(battle, target) else 1.0
 	return 1.0
+
+
+func move_priority(user: WgBattler, move: WgMove, priority: int) -> int:
+	if (
+		name == &"grassy_terrain"
+		and move.effect == &"grassy_glide"
+		and _BattleField.on_terrain(current_battle, user)
+	):
+		return priority + 1
+	return priority
 
 
 func on_status_prevention(
