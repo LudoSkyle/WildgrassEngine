@@ -45,8 +45,8 @@ const CATEGORIES: Dictionary[WgMove.Category, String] = {
 @export var terrains: Dictionary = {}
 ## `flinch` (on the Pokémon that flinched), `strong_winds` and `snow` (each
 ## turn's end while they last), `shiny` (on a shiny Pokémon as it comes in, the
-## battle not waiting for it); `berserk_gene` and `sand_spit` are read for
-## the day the engine has them.
+## battle not waiting for it), `berserk_gene` (on the holder it confuses);
+## `sand_spit` is read for the day the engine has it.
 @export var effects: Dictionary = {}
 
 

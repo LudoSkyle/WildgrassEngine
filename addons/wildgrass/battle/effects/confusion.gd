@@ -1,9 +1,9 @@
-## Confusion (feature 33): 2 to 5 turns (`confusion_min`, `confusion_max`),
-## one less at each end of turn; at its last, it ends as its holder tries to
-## act. Before, 1 in 3 (`confusion_chance`) it hurts itself instead: a
-## typeless physical blow of 40 power, the formula of any move (the
-## reference leaves out its +2 and its random factor). Not while asleep or
-## frozen.
+## Confusion (feature 33): 2 to 5 turns (`confusion_min`, `confusion_max`)
+## or the turns given (Berserk Gene), one less at each end of turn; at its
+## last, it ends as its holder tries to act. Before, 1 in 3
+## (`confusion_chance`) it hurts itself instead: a typeless physical blow
+## of 40 power, the formula of any move (the reference leaves out its +2
+## and its random factor). Not while asleep or frozen.
 extends WgBattleEffect
 
 const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
@@ -13,10 +13,14 @@ var _chance := 33
 var _power := 40
 
 
-func _init(battle: WgBattle, battler: WgBattler) -> void:
+func _init(battle: WgBattle, battler: WgBattler, turns := 0) -> void:
 	name = &"confusion"
 	holder = battler
-	counter = battle.random.randi_range(battle.config.confusion_min, battle.config.confusion_max)
+	counter = turns
+	if turns <= 0:
+		counter = battle.random.randi_range(
+			battle.config.confusion_min, battle.config.confusion_max
+		)
 	_chance = battle.config.confusion_chance
 	_power = battle.config.confusion_power
 

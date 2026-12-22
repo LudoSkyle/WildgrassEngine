@@ -3,11 +3,13 @@
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _WEIGHTS: Array[float] = [10.0, 25.0, 50.0, 100.0, 200.0]
 
 
 func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, _move: WgMove) -> int:
-	var weight := target.weight(not _BattleAbilities.breaks_the_mold(battle, user, target))
+	var felt := not _BattleAbilities.breaks_the_mold(battle, user, target)
+	var weight := _Items.weight_of(battle, target, felt)
 	var index := 0
 	while index < _WEIGHTS.size() and weight >= _WEIGHTS[index]:
 		index += 1
