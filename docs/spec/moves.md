@@ -5703,6 +5703,142 @@ are plain damaging moves; the main games, they ignore the target's ability
 as Mold Breaker does (Bulbapedia, Poképédia and the Pokémon fandom wiki
 saying so).
 
+
+## The field, the team and the stats, Generations VII to IX
+
+`field_and_team_procedures.gd` holds these moves' procedures; each keeps
+its reference's name, its power, stages and statuses its own data.
+
+### MOV-420 Glitzy Glow and Baddy Bad hit, then raise Light Screen or Reflect
+
+`wall_blow.gd`, as the reference's: the wall on their user's side, with
+its own words and turns (`raise()` of `reflect.gd`: the `battle` config's
+`wall_turns`, `light_clay_turns` with a Light Clay).
+
+- **Given** a side without the wall, **when** the move lands, **then** the
+  wall is up, "Light Screen raised your team's Special Defense!"; up
+  already, it only hits; a doll takes the blow, no wall.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_glitzy_glow_and_baddy_bad_hit_then_raise_their_wall`,
+`tests/battle/hit_then_field_test.gd::test_their_wall_stands_5_turns_8_with_a_light_clay_as_reflect_s`,
+`tests/battle/hit_then_field_test.gd::test_a_doll_taking_the_blow_keeps_all_that_follows_off`
+
+### MOV-421 Stone Axe and Ceaseless Edge hit, then scatter Stealth Rock or Spikes
+
+`hazard_blow.gd`, as the reference's: on their target's side, with the
+words of the move itself (`scatter()` of `stealth_rock.gd` and
+`spikes.gd`).
+
+- **Given** a foe, **when** Stone Axe lands, **then** Stealth Rock is
+  around its side; there already, it only hits; Ceaseless Edge adds a
+  layer of Spikes, three at most, a fourth unsaid.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_stone_axe_hits_then_scatters_stealth_rock_on_its_target_s_side`,
+`tests/battle/hit_then_field_test.gd::test_ceaseless_edge_adds_a_layer_of_spikes_three_at_most`,
+`tests/battle/hit_then_field_test.gd::test_a_doll_taking_the_blow_keeps_all_that_follows_off`
+
+### MOV-422 Freezy Frost hits, then resets every stage on the field
+
+`freezy_frost.gd`, as the reference's: its user's, its allies' and its
+foes' stages, each with Haze's words; one with none isn't told.
+
+- **Given** a double, stages on three Pokémon, **when** it lands, **then**
+  all are at 0, three told; none staged, it only hits.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_freezy_frost_hits_then_resets_every_stage_on_the_field`,
+`tests/battle/hit_then_field_test.gd::test_freezy_frost_with_no_stage_only_hits`
+
+### MOV-423 Sappy Seed hits, then seeds its target as Leech Seed
+
+`sappy_seed.gd`, as the reference's (`plant()` of `leech_seed.gd`): not
+one of the Grass type, seeded already, fainted, or behind a doll, unsaid.
+
+- **Given** a foe, **when** it lands, **then** "… was seeded!", drained at
+  the end of the turn; a second lands with no word; a Grass type is only
+  hit.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_sappy_seed_hits_then_seeds_its_target_once`,
+`tests/battle/hit_then_field_test.gd::test_sappy_seed_leaves_a_grass_type_and_one_knocked_out_unseeded`
+
+### MOV-424 Sparkly Swirl hits, then cures its user's team
+
+`sparkly_swirl.gd`: the status of each Pokémon of its user's trainer still
+standing, on the field or not, and of its allies on the field, each said.
+
+- **Given** its user burned, one benched poisoned, one fainted poisoned,
+  **when** it lands, **then** the first two are cured; another trainer's
+  ally is cured on the field, not that trainer's benched one.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_sparkly_swirl_hits_then_cures_its_user_s_party`,
+`tests/battle/hit_then_field_test.gd::test_sparkly_swirl_cures_another_trainer_s_ally_on_the_field_only`
+
+Why: Better than the reference: its ally is cured though no Pokémon of the
+user's trainer has a status, when the reference does nothing; the main
+games cure the user's allies with no such test (Bulbapedia and the Pokémon
+fandom wiki saying so, none saying otherwise).
+
+### MOV-425 Ice Spinner and Steel Roller hit, then end the terrain
+
+`ice_spinner.gd`, as the reference's: the terrain ends with its words;
+Steel Roller fails with none on, and the AI weighs it low then, from the
+level that sees a move's kind (3).
+
+- **Given** a terrain, **when** either lands, **then** it ends; without
+  one, Ice Spinner only hits, Steel Roller: "But it failed!".
+
+Tests: `tests/battle/hit_then_field_test.gd::test_ice_spinner_and_steel_roller_hit_then_end_the_terrain`,
+`tests/battle/hit_then_field_test.gd::test_with_no_terrain_ice_spinner_only_hits_steel_roller_fails`,
+`tests/battle/hit_then_field_test.gd::test_the_ai_weighs_steel_roller_low_with_no_terrain_from_level_3`
+
+### MOV-426 Eerie Spell hits, then takes 3 PP from its target's last move
+
+`eerie_spell.gd` (`CUT`), as the reference's: the move its target tried
+last, at most the PP left, with Spite's words; a sound move, past a doll.
+
+- **Given** a foe that used Tackle, **when** it lands, **then** Tackle
+  loses 3 PP, said; before its first move, it is only hit.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_eerie_spell_hits_then_takes_3_pp_from_its_target_s_last_move`,
+`tests/battle/hit_then_field_test.gd::test_eerie_spell_goes_past_a_doll`
+
+### MOV-427 Upper Hand hits and flinches a foe about to rush
+
+`upper_hand.gd`: its target, yet to act, must plan a damaging move of
+priority 1 to 3, its ability's priority counted (Gale Wings); else "But it
+failed!". Its flinch (the move's `statuses`) is sure.
+
+- **Given** a foe planning Quick Attack, **when** it is used first,
+  **then** the foe is hit and flinches; planning Tackle, a status move or
+  a move of priority 4, or having acted, it fails.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_upper_hand_hits_and_flinches_a_foe_rushing_with_a_blow`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_fails_on_any_other_plan`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_fails_on_a_foe_that_already_acted`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_fails_on_a_move_of_priority_4_put_off`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_counts_the_priority_an_ability_gives`
+
+Why: Better than the reference: a move of a priority over 3 makes it fail;
+the main games work on 1 to 3 (Bulbapedia and the Pokémon fandom wiki
+saying so, none saying otherwise), the reference on any over 0.
+
+### MOV-428 Clear Smog has its own name, played by Haze's procedure
+
+- **Given** a move of effect `clear_smog`, **when** it lands, **then** its
+  target alone loses its stages, as with `haze`.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_clear_smog_by_its_own_name_resets_its_target_alone`,
+`tests/battle/hit_then_field_test.gd::test_the_service_has_each_procedure`
+
+### MOV-429 A move that does nothing says nothing
+
+`do_nothing.gd`, as the reference's; Celebrate, given this effect, still
+congratulates the player.
+
+- **Given** a move of effect `do_nothing`, **when** it is used, **then**
+  only its use is said; Celebrate: "Congratulations, Ash!".
+
+Tests: `tests/battle/hit_then_field_test.gd::test_do_nothing_says_nothing_but_celebrate_congratulates`
+
 ## Generations 8 and 9: power, damage and blows
 
 The procedures of `newer_procedures.gd`, beside the others.

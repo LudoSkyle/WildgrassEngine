@@ -21,6 +21,11 @@ func deal_effect(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		target.add_effect(_LeechSeed.new(user, move))
-		battle.say("wg.battle.leech_seed.seeded", {"pokemon": target.name()}, target)
+		plant(battle, user, move, target)
 	return true
+
+
+## Seeds `target`, drained by `user`, with its words.
+static func plant(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler) -> void:
+	target.add_effect(_LeechSeed.new(user, move))
+	battle.say("wg.battle.leech_seed.seeded", {"pokemon": target.name()}, target)

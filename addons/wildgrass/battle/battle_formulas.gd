@@ -8,6 +8,7 @@ extends RefCounted
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
+const _Ruin := preload("res://addons/wildgrass/battle/abilities/ruin.gd")
 const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.gd")
 
 ## The reference gives no recoil after a blow a doll took (Substitute), the
@@ -408,6 +409,8 @@ static func damage(  # gdlint: ignore=function-arguments-number
 	for effect in both:
 		attack = floori(attack * effect.attack_multiplier(user, target, move, attack_stat))
 		defense = floori(defense * effect.defense_multiplier(user, target, move, defense_stat))
+	attack = floori(attack * _Ruin.factor(battle, user, attack_stat))
+	defense = floori(defense * _Ruin.factor(battle, target, defense_stat))
 	defense = maxi(defense, 1)
 	var mod1 := 1.0
 	var own_power := move.power if power < 0 else power
