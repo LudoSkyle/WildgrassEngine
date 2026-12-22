@@ -1,5 +1,5 @@
 ## `weather_ball` (feature 33, step 6b): `basic`, of the weather's type
-## (Fire in harsh sunlight, Water in rain, Ice in hail, Rock in a
+## (Fire in harsh sunlight, Water in rain, Ice in hail or snow, Rock in a
 ## sandstorm) and power 100 in any weather, as the reference's. The move
 ## played is a copy of it with that type (`played_move()`): its
 ## immunities, its damage, its effectiveness and the weather's factors
@@ -11,6 +11,7 @@ const TYPES: Dictionary[StringName, StringName] = {
 	&"sunny": &"fire",
 	&"rain": &"water",
 	&"hail": &"ice",
+	&"snow": &"ice",
 	&"sandstorm": &"rock",
 }
 ## Its power in any weather.

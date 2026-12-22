@@ -2,7 +2,7 @@
 
 This page states what the weather and the terrains do in battle today, and
 why where they differ from the reference: the weather a battle starts in,
-rain and sun on damage, a sandstorm and hail, Air Lock, the abilities that
+rain and sun on damage, a sandstorm and hail, snow, Air Lock, the abilities that
 bring a weather, the primal weathers, the moves that read it, who is on the ground, the four
 terrains and Aurora Veil. The moves that start a weather or a terrain are
 on [Moves](moves.md); the weather shown on the map is on
@@ -15,7 +15,8 @@ and [Tune battles](../wiki/Tune-battles.md).
 
 ### WTR-001 A battle on a map outside starts in the weather shown there, unsaid, for the whole battle
 
-Rain, harsh sunlight, a sandstorm, hail or fog (WTR-036), by the
+Rain, harsh sunlight, a sandstorm, hail, snow (WTR-044) or fog
+(WTR-036), by the
 weather's category; none, no weather; a map inside, none, unless the
 weather is drawn inside too (the `weather` config's `outside_only` off,
 TIM-034). A weather already set on the battle stays. Whatever the battle's weather becomes, the map's is
@@ -112,6 +113,64 @@ A physical move deals as much; hail raises nothing.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_makes_a_rock_type_s_special_defense_1_5`
 
+## Snow
+
+### WTR-044 Snow is a weather apart from hail, on the map and in battle
+
+A map's weather of the `snow` category gives its battles snow; one of the
+`hail` category, hail, however it is drawn. In battle, one takes the
+other's place as any two weathers.
+
+- **Given** a map outside in a weather of the `snow` category, **when** its
+  battle's weather is read, **then** `snow`; of the `hail` category,
+  `hail`.
+- **Given** hail, **when** Snowscape is used, **then** "It started to
+  snow!"; then Hail, "It started to hail!".
+
+Tests: `tests/battle/snow_test.gd::test_a_map_of_the_snow_category_gives_snow_one_of_hail_still_hail`,
+`tests/battle/snow_test.gd::test_snow_and_hail_take_each_other_s_place`
+
+Why: a Studio project's snow is the reference's hail, and stays so: a
+game wanting snow gives its weather the `snow` category.
+
+### WTR-045 Snow hurts no one and raises an Ice type's Defense by half
+
+The defense the blow meets counts, not the move's category; its Special
+Defense is left as it is. Each turn's end plays the `snow` row of the
+`effects` animations on the first Pokémon fighting, unsaid; its last, "The
+snow stopped.".
+
+- **Given** an Ice foe, **when** it snows, **then** Tackle deals less to
+  it, Water Gun as much; under Air Lock, Tackle deals as much too.
+- **Given** 2 turns of snow, **when** two turns end, **then** no one is
+  hurt, nothing said but its end.
+
+Tests: `tests/battle/snow_test.gd::test_snow_raises_an_ice_type_s_defense_by_half_not_its_special_defense`,
+`tests/battle/snow_test.gd::test_snow_hurts_no_one_and_says_only_its_end`
+
+Why: the reference reads the move's category, so a special move that hits
+the Defense passes the snow; the main games raise the stat (Bulbapedia
+and Poképédia saying "the Defense"). It says a line at each turn's end
+that its texts don't have; Bulbapedia lists words for its start and its
+end alone.
+
+### WTR-046 What reads hail reads snow too
+
+Blizzard never misses, Aurora Veil can be raised, Weather Ball is an Ice
+move of 100, Solar Beam and Solar Blade have half their power, Moonlight
+heals a quarter; Slush Rush, Snow Cloak, Ice Body and Forecast are at
+work; the AI raises Aurora Veil. What reads snow does not read hail
+(`feels()` of `battle_field.gd`).
+
+- **Given** snow, **when** Blizzard is aimed, **then** it cannot miss;
+  Slush Rush's Speed is doubled.
+
+Tests: `tests/battle/snow_test.gd::test_snow_is_felt_as_hail_too_hail_not_as_snow`,
+`tests/battle/snow_test.gd::test_the_moves_that_read_hail_read_snow`,
+`tests/battle/snow_test.gd::test_the_abilities_that_read_hail_read_snow`,
+`tests/battle/snow_test.gd::test_the_ai_raises_aurora_veil_in_snow`,
+`tests/battle/hp_weather_forms_test.gd::test_forecast_takes_the_weather_s_form`
+
 ## Fog
 
 ### WTR-036 Fog, the map's, lasts the battle and changes nothing but what reads any weather
@@ -158,7 +217,8 @@ Tests: `tests/battle/weather_at_work_test.gd::test_under_air_lock_the_weather_co
 
 ### WTR-010 Drizzle, Drought, Sand Stream and Snow Warning show their banner and bring their weather for 5 turns
 
-Snow Warning brings hail.
+Snow Warning brings hail, as the reference's (snow in the main games since
+Generation IX).
 
 - **Given** a foe with Drought, **when** the battle starts, **then** its
   banner, "The sunlight turned harsh!", and 5 turns of sun.

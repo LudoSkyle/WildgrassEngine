@@ -316,6 +316,8 @@ Tests: `tests/battle/abilities_first_test.gd::test_hydration_cures_in_the_rain_f
 
 ### ABL-025 Rain Dish in the rain, Ice Body in hail, give back a sixteenth of the max HP, not at full HP
 
+Snow counts as hail (WTR-046).
+
 - **Given** Rain Dish at 10 HP in the rain, **when** the turn ends,
   **then** its banner, "…'s HP was restored.", and a sixteenth more.
 
@@ -578,6 +580,8 @@ Tests: `tests/battle/abilities_guards_test.gd::test_prankster_hastens_status_mov
 ### ABL-051 Compound Eyes raises its moves' chance to hit by 30 %; Sand Veil and Snow Cloak lower the chance on them by a fifth in their weather
 
 Sand Veil not against a mold breaker. A move that can't miss stays sure.
+
+Snow counts as hail (WTR-046).
 
 - **Given** Compound Eyes's Thunder, **when** its chance is counted,
   **then** 91 %; on Snow Cloak in hail, 56 %.
@@ -1994,6 +1998,8 @@ Tests: `tests/battle/terrain_surges_test.gd::test_each_surge_brings_its_terrain_
 As the reference: ×2 in hail, unless an Air Lock or a Cloud Nine is on
 the field. Hail still hurts its holder (it is not among those hail
 spares).
+
+Snow counts as hail (WTR-046).
 
 - **Given** a Slush Rush holder, **when** its Speed is read in hail,
   **then** twice its Speed; in the rain, or in hail beside Cloud Nine,

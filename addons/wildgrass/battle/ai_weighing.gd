@@ -98,6 +98,11 @@ static func register(battles: WgBattlesService) -> void:
 		3
 	)
 	battles.register_ai_weighing(
+		&"chilly_reception",
+		{"weigh": _chilly_reception, "effectiveness": true, "power": false, "always": true},
+		1
+	)
+	battles.register_ai_weighing(
 		&"terrain", {"weigh": _terrain, "effectiveness": true, "power": false, "always": true}, 1
 	)
 	battles.register_ai_weighing(
@@ -318,12 +323,12 @@ static func _curing(battle: WgBattle, _move: WgMove, _user: WgBattler, target: W
 
 
 ## Reflect, Light Screen, Aurora Veil: none when its wall is up, nor Aurora
-## Veil out of hail; 0.8 when no foe has a move it would weaken (the
+## Veil out of hail or snow; 0.8 when no foe has a move it would weaken (the
 ## reference turns that test around); else 0.9 to 1.
 static func _wall(battle: WgBattle, move: WgMove, user: WgBattler, _target: WgBattler) -> float:
 	if _BattleStatuses.side_effect(battle, user.side, move.id) != null:
 		return 0.0
-	if move.id == &"aurora_veil" and _BattleField.weather_felt(battle) != &"hail":
+	if move.id == &"aurora_veil" and not _BattleField.feels(battle, &"hail"):
 		return 0.0
 	var weakened := {&"reflect": WgMove.Category.PHYSICAL, &"light_screen": WgMove.Category.SPECIAL}
 	if weakened.has(move.id) and not _foes_have(battle, user, weakened[move.id]):
@@ -356,6 +361,17 @@ static func _weather_with_item(
 	var weight := _weather(battle, move, user, target)
 	var rock: StringName = _Weather.ROCKS.get(_WeatherMove.WEATHERS.get(move.id, &""), &"")
 	return weight * 1.1 if not rock.is_empty() and user.active_item(battle) == rock else weight
+
+
+## Chilly Reception: 0.8, low only when it would do nothing: snow that
+## would not start and no one to come in its user's place.
+static func _chilly_reception(
+	battle: WgBattle, _move: WgMove, user: WgBattler, _target: WgBattler
+) -> float:
+	var futile := (
+		not _Weather.appliable(battle, &"snow") and _BattleTrainer.bench(battle, user).is_empty()
+	)
+	return 0.8 * (low_odd(battle) if futile else 1.0)
 
 
 ## Electric Terrain…: 0.8, low when its terrain is on already.
