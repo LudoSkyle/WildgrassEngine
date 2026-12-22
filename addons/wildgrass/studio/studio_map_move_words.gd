@@ -1,7 +1,7 @@
 ## Studio's words for events' scripts of the moves used on the map (feature
-## 36) and of the move reminder (feature 29): the script context extends
-## it, its own file being full. The Studio layer's; nothing of the engine
-## depends on it.
+## 36), of the move reminder (feature 29) and of the camera: the script
+## context extends it, its own file being full. The Studio layer's; nothing
+## of the engine depends on it.
 extends "res://addons/wildgrass/studio/studio_screen_words.gd"
 
 const _Pokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
@@ -14,6 +14,11 @@ const CHOSEN := &"variable_43"
 ## Studio layer's map config reads them (MAP-068, MAP-069).
 const ZOOM_FLAG := &"switch_15"
 const TRANSITION_VALUE := &"variable_32"
+## The reference's camera moves' `distortion:`, the share of the way gone at
+## each share of the time: steady, or slow at both ends.
+const CAMERA_DISTORTIONS: Array[StringName] = [&"UNICITY_DISTORTION", &"SMOOTH_DISTORTION"]
+## The screen's meta holding the camera's move under way.
+const CAMERA_MOVE := &"studio_camera_move"
 
 ## Studio's keys, as its scripts read them (`Input`): `input.press(&"B")`,
 ## `input.trigger(&"UP")`.
@@ -173,8 +178,6 @@ static func event_cell(path: String, name_or_id: Variant, cell_size: int) -> Var
 	return null
 
 
-## The party's Pokémon chosen in the party menu (variable 43, never set:
-## 0); null out of the party.
 ## The reference's `fast_travel`: the player finds its way to cell
 ## (`to_x`, `to_y`) of its map or, with no `to_y`, to its map's edge `to_x`
 ## (`:north`, `:south`, `:east`, `:west`; a character's `find_path`). It
@@ -190,6 +193,77 @@ func fast_travel(to_x: Variant, to_y: Variant = null, _move_speed := 5) -> void:
 		walking.find_path({"to": [to_x, to_y], "running": true})
 
 
+## The reference's `move_camera_to_event`: over `duration` seconds the view
+## slides until event `event_id` (-1 the player) is at its centre, held
+## within the map, then stays so as the player walks; the script waits
+## unless `block_interpreter` is false. `options`, Ruby's keyword argument
+## `distortion` (`CAMERA_DISTORTIONS`). Event 0 or one missing: nothing.
+func move_camera_to_event(
+	event_id: int, duration: float, block_interpreter: Variant = true, options := {}
+) -> void:
+	if block_interpreter is Dictionary:
+		options = block_interpreter
+		block_interpreter = true
+	var target: WgWalker = character(event_id) if event_id != 0 else null
+	if target != null:
+		await _move_camera(target.global_position, duration, bool(block_interpreter), options)
+
+
+## The reference's `move_camera_to_tiles`: as `move_camera_to_event()`, to
+## the cell (`x`, `y`) of the map shown, counted from its origin.
+func move_camera_to_tiles(
+	x: int, y: int, duration: float, block_interpreter: Variant = true, options := {}
+) -> void:
+	if block_interpreter is Dictionary:
+		options = block_interpreter
+		block_interpreter = true
+	var events := _events()
+	var player := events.maps.traveller as WgWalker
+	if player == null:
+		return
+	var cell := events.map_origin_of(player) + Vector2i(x, y)
+	await _move_camera(events.tiles.center_of(cell), duration, bool(block_interpreter), options)
+
+
+## The party's Pokémon chosen in the party menu (variable 43, never set:
+## 0); null out of the party.
 func _chosen() -> WgPokemon:
 	var index := int(value(CHOSEN)) if _story().has_value(CHOSEN) else 0
 	return party.at(index) if party != null else null
+
+
+## The view slides to `place` (game pixels) over `seconds`, the move under
+## way stopped.
+func _move_camera(place: Vector2, seconds: float, blocks: bool, options: Dictionary) -> void:
+	var events := _events()
+	var screen: WgScreenService = events.screen
+	var player := events.maps.traveller as WgWalker
+	if screen == null or player == null:
+		_unsupported("moving the camera (no screen)")
+		return
+	var kind := StringName(str(options.get("distortion", options.get(&"distortion", ""))))
+	if kind.is_empty():
+		kind = CAMERA_DISTORTIONS[0]
+	if not kind in CAMERA_DISTORTIONS:
+		_unsupported("the camera's %s" % kind)
+		kind = CAMERA_DISTORTIONS[0]
+	var from := screen.scroll_offset
+	var to := place - player.global_position
+	var slide := func(share: float) -> void:
+		screen.scroll_by(from.lerp(to, _distorted(kind, share)) - screen.scroll_offset)
+	# A new move takes the last one's place, as the reference's.
+	var last: Variant = screen.get_meta(CAMERA_MOVE, null)
+	if last is Tween and (last as Tween).is_valid():
+		(last as Tween).kill()
+	var tween := player.create_tween()
+	screen.set_meta(CAMERA_MOVE, tween)
+	tween.tween_method(slide, 0.0, 1.0, maxf(seconds, 0.0))
+	if blocks:
+		await tween.finished
+
+
+## The share of the way gone at `share` of the time, as `kind` distorts it.
+static func _distorted(kind: StringName, share: float) -> float:
+	if kind == &"SMOOTH_DISTORTION":
+		return 1.0 - pow(cos(PI / 2.0 * pow(share, 1.5)), 5.0)
+	return share

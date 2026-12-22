@@ -3388,6 +3388,35 @@ set before the name: the engine's trainer keeps a name for each.
 Tests: `tests/studio/message_words_test.gd::test_name_player_names_the_trainer_and_gives_its_look_and_gender`,
 `tests/studio/message_words_test.gd::test_name_player_s_keywords_its_question_and_no_look`
 
+### STU-352 The camera slides to an event or a cell
+
+`await move_camera_to_event(event_id, duration, block_interpreter := true,
+options := {})` slides the view over `duration` seconds until event
+`event_id` (-1 the player) is at its centre, held within the map; it stays
+so, the player walking, until moved again. `move_camera_to_tiles(x, y, …)`
+slides it to cell (`x`, `y`) of the map shown, counted from its origin.
+The script waits unless `block_interpreter` is false; Ruby's keyword
+argument `distortion` (in `options`, or in place of `block_interpreter`)
+is `UNICITY_DISTORTION` (steady, the default) or `SMOOTH_DISTORTION` (the
+reference's `1 − cos(π/2 · t^1.5)^5`); another is logged and steady. A
+move takes the last one's place, from where the view is. Event 0 or one
+missing: nothing.
+
+- **Given** an event 3 cells right of the player, **when** the camera
+  moves to it, **then** the view is 3 cells right once the script goes on;
+  to -1, back on the player; to 0, even from an event's script, or 9,
+  unchanged.
+- **Given** a move not blocking, **when** awaited, **then** the script goes
+  on at once and the view arrives after; a move from 3 cells right starts
+  there; a move after it stops it.
+- **Given** a map placed 2 cells right and 1 down, **when** the camera
+  moves to cell (5, 2), **then** that cell of the map, 4 cells above the
+  player.
+
+Tests: `tests/studio/camera_words_test.gd::test_the_view_slides_to_an_event_the_script_waiting`,
+`tests/studio/camera_words_test.gd::test_the_view_slides_to_a_cell_the_script_going_on_if_not_blocking`,
+`tests/studio/camera_words_test.gd::test_the_camera_s_distortions_steady_or_slow_at_both_ends`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
