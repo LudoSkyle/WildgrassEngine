@@ -1,9 +1,10 @@
 ## `eerie_spell` (spec MOV-426): `basic`, then the move its target
 ## tried last loses `CUT` PP, at most those left, with Spite's words
 ## (`drain()` of `spite.gd`), as the reference's; nothing more, unsaid,
-## when it tried none or has none left. A sound move, it goes past a doll.
+## when it tried none, has none left or has a Covert Cloak. A sound move, it goes past a doll.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
+const _CovertCloak := preload("res://addons/wildgrass/battle/items/covert_cloak.gd")
 const _Spite := preload("res://addons/wildgrass/battle/procedures/spite.gd")
 
 ## The PP it takes.
@@ -15,8 +16,9 @@ func _init() -> void:
 
 
 func deal_effect(
-	battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		_Spite.drain(battle, target, CUT)
+		if not _CovertCloak.keeps_off(battle, user, target, move):
+			_Spite.drain(battle, target, CUT)
 	return true

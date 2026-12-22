@@ -287,6 +287,38 @@ func test_tar_shot_does_nothing_to_a_doll_s_holder() -> void:
 		assert_object(_foe(battle).effect(&"tar_shot")).is_null()
 
 
+func test_a_covert_cloak_keeps_salt_sappy_seed_and_eerie_spell_off() -> void:
+	var cloak := WgItem.new()
+	cloak.id = &"covert_cloak"
+	cloak.name = "Covert Cloak"
+	_world.items.register(cloak)
+	for id: StringName in [&"sappy_seed", &"eerie_spell"]:
+		_world._move(id, &"normal", WgMove.Category.SPECIAL, 10, {"effect": id})
+	for worn: bool in [true, false]:
+		var held := {"held_item": &"covert_cloak" if worn else &""}
+		var battle := _battle(
+			[_mon([&"salt_cure", &"sappy_seed", &"eerie_spell"])], [_mon([&"splash"], held)]
+		)
+		var foe := _foe(battle)
+		foe.set_basis(&"speed", 900)
+		for slot: int in 3:
+			_turn(battle, slot)
+		assert_bool(foe.effect(&"salt_cure") == null).is_equal(worn)
+		assert_bool(foe.effect(&"leech_seed") == null).is_equal(worn)
+		# Its three Splashes, and Eerie Spell's 3.
+		assert_int(foe.moves[0].pp).is_equal(7 if worn else 4)
+
+
+func test_a_covert_cloak_does_not_stop_the_syrup() -> void:
+	var cloak := WgItem.new()
+	cloak.id = &"covert_cloak"
+	_world.items.register(cloak)
+	var foe := _mon([&"splash"], {"held_item": &"covert_cloak"})
+	var battle := _battle([_mon([&"syrup_bomb"])], [foe])
+	_turn(battle)
+	assert_int(_foe(battle).stages[&"speed"]).is_equal(-1)
+
+
 # --- Shed Tail -----------------------------------------------------------------
 
 

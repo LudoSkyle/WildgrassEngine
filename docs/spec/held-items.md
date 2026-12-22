@@ -1124,7 +1124,9 @@ Tests: `tests/battle/power_item_test.gd::test_muscle_band_and_wise_glasses_stren
 
 Adamant Orb, Dialga's Dragon and Steel moves; Lustrous Orb, Palkia's
 Dragon and Water; Griseous Orb, Giratina's Dragon and Ghost; Soul Dew,
-Latios's Dragon and Psychic. Soul Dew leaves Latias out, as the
+Latios's Dragon and Psychic; the later games' Adamant Crystal, Lustrous
+Globe and Griseous Core as the orb of the same species. Soul Dew leaves
+Latias out, as the
 reference's, which registers it for Latias, then again for Latios.
 
 - **Given** a Dialga holding Adamant Orb, **when** it uses a Dragon or a
@@ -1596,11 +1598,12 @@ fainted, it takes its own form and ability back as it leaves the field
 Tests: `tests/battle/primal_orb_test.gd::test_a_primal_switched_out_stays_primal_and_comes_back_unsaid`,
 `tests/battle/primal_orb_test.gd::test_a_fainted_primal_takes_its_own_form_and_ability_back_as_it_leaves`
 
-### HLD-111 Out of battle, Giratina, Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form their item gives
+### HLD-111 Out of battle, Dialga, Palkia, Giratina, Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form their item gives
 
 As the reference's, whenever the item is given or taken, and as the
-Pokémon is made: Giratina is form 1 (Origin) holding Griseous Orb, else
-form 0; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take
+Pokémon is made: Giratina is form 1 (Origin) holding Griseous Orb or
+Griseous Core, Dialga holding Adamant Crystal, Palkia holding Lustrous
+Globe, else form 0 (a Dialga holding Adamant Orb too); Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take
 the form at their drive's, plate's, memory's, rusted sword's or shield's,
 or mask's place (`ITEM_FORMS` of `WgPokemonService`), form 0
 for any other item, none, or a form their species has not. Only what the
@@ -1614,6 +1617,10 @@ from a save, unbound, keeps the form it was saved with.
   1, Levitate, a higher Attack, the same HP; given another item or none,
   form 0 and Pressure.
 - **Given** a Giratina made holding Griseous Orb, **then** form 1.
+- **Given** Dialga, Palkia and Giratina, **when** each is given Adamant
+  Crystal, Lustrous Globe and Griseous Core, **then** form 1 for its own,
+  form 0 for the others' and for none; no move takes or gives its own
+  (`held_by_species`).
 - **Given** Arceus, Silvally, Genesect, Zacian, Zamazenta or Ogerpon
   given each item, **then** the form at its place (Zacian Crowned with the
   Rusted Sword, Ogerpon form 3 with the Cornerstone Mask); another item
@@ -1623,6 +1630,7 @@ from a save, unbound, keeps the form it was saved with.
 
 Tests: `tests/party/item_form_test.gd::test_giratina_is_origin_holding_griseous_orb_given_or_taken`,
 `tests/party/item_form_test.gd::test_giratina_made_holding_its_orb_is_origin`,
+`tests/party/item_form_test.gd::test_dialga_palkia_and_giratina_are_origin_holding_their_hisui_orb`,
 `tests/party/item_form_test.gd::test_arceus_silvally_genesect_zacian_zamazenta_and_ogerpon_take_their_item_s_form`,
 `tests/party/item_form_test.gd::test_a_form_its_species_has_not_is_form_0`,
 `tests/party/item_form_test.gd::test_another_species_or_an_unbound_pokemon_keeps_its_form`
@@ -1676,3 +1684,149 @@ Tests: `tests/battle/temporary_forms_battle_test.gd::test_as_a_battle_ends_the_p
 
 Why: the reference brings it back frozen, or out of morning and day, as a
 battle ends; fainted, never. Chosen by Ludovic, 2026-12-22.
+
+### HLD-115 Fairy Feather strengthens the Fairy moves by 1.2
+
+As the other type items (HLD-077), as the reference's.
+
+- **Given** a holder of Fairy Feather, **when** its Fairy move is counted,
+  **then** its power × 1.2; another type's, as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_each_type_item_strengthens_its_holder_s_moves_of_its_type_by_1_2`
+
+### HLD-116 A mask strengthens every move of Ogerpon by 1.2
+
+Wellspring, Hearthflame and Cornerstone Mask, whatever the move's type,
+beside the form they give (HLD-111); nothing for another species.
+
+- **Given** an Ogerpon holding a mask, **when** any of its moves is
+  counted, **then** its power × 1.2; a foe's, or another species holding
+  the mask, as it is.
+
+Tests: `tests/battle/power_item_test.gd::test_a_mask_strengthens_every_move_of_ogerpon_only_by_1_2`
+
+Why: the main games; the reference only gives the form.
+
+### HLD-117 Punching Glove strengthens the punches by 1.1 and keeps them from making contact
+
+As the reference's: the moves flagged `punch`. Its holder's other contact
+moves still touch. Under Klutz the glove does nothing.
+
+- **Given** a holder of Punching Glove, **when** it uses a punch, **then**
+  its power × 1.1 and no contact; another contact move, its power as it
+  is and contact made; with Klutz, the punch touches.
+
+Tests: `tests/battle/power_item_test.gd::test_punching_glove_strengthens_the_punches_by_1_1_and_they_touch_nothing`
+
+### HLD-118 Covert Cloak keeps the added effects of another's damaging move off its holder
+
+As the reference's: a status, a flinch, a confusion or a stat lowered by
+a damaging move of another is kept off, the item's banner shown, no
+words; Anchor Shot does not hold it. As the main games, Psychic Noise
+does not block its healing either. Gone through: a status move's effect,
+its own move's, an ability's or no one's, a stat raised.
+
+- **Given** a holder of Covert Cloak, **when** another's damaging move
+  would burn it, make it flinch, confuse it or lower a stat, **then**
+  nothing but the banner; the damage is dealt.
+- **Given** the same, **when** it is hit by Psychic Noise or Anchor Shot,
+  **then** it is hurt, neither blocked nor held; Mean Look holds it.
+- **Given** the same with Klutz, **then** the cloak does nothing.
+
+Tests: `tests/battle/later_items_test.gd::test_covert_cloak_keeps_a_damaging_move_s_added_effects_off_its_holder`,
+`tests/battle/later_items_test.gd::test_covert_cloak_lets_status_moves_its_own_and_no_move_s_through`,
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_psychic_noise_and_anchor_shot_from_acting`
+
+Why: the reference lets Psychic Noise through; two of the three wikis say
+the cloak stops it. Left as they are, told by one wiki only: Poison
+Touch, Throat Chop and Sparkling Aria against a holder.
+
+### HLD-119 Clear Amulet keeps its holder's stats from being lowered by others
+
+A move's, an ability's (Intimidate) or no one's (Sticky Web): the item's
+banner, "{pokemon}'s stats were not lowered!", nothing changed. Its own
+drops (Overheat) and every rise go through. A mold breaker does not pass
+it: an item is no ability.
+
+- **Given** a holder of Clear Amulet, **when** another's Growl, an
+  Intimidate or a Sticky Web would lower a stat, **then** the banner, the
+  words and the stat kept, a Mold Breaker's Growl too.
+- **Given** the same, **when** it lowers its own stat, or one rises,
+  **then** it changes.
+
+Tests: `tests/battle/later_items_test.gd::test_clear_amulet_keeps_its_holder_s_stats_from_another_s_drops`,
+`tests/battle/later_items_test.gd::test_clear_amulet_lets_its_holder_s_own_drops_rises_and_the_others_through`,
+`tests/battle/later_items_test.gd::test_clear_amulet_keeps_an_intimidate_off`
+
+Why: the main games; the reference has it not.
+
+### HLD-120 Room Service lowers its holder's Speed a stage under Trick Room, then is used up
+
+Once the move that brought Trick Room is over, or as its holder comes in
+under it: the banner, the Speed's words, the item used up. Kept while the
+Speed can't fall (−6), and by one not on the field.
+
+- **Given** a foe holding Room Service, **when** Trick Room starts,
+  **then** its Speed at −1 after Trick Room's words, the item used up.
+- **Given** Trick Room on, **when** a holder comes in, **then** the same.
+- **Given** a holder at −6, **then** the item kept.
+
+Tests: `tests/battle/later_items_test.gd::test_room_service_lowers_the_speed_once_trick_room_starts_then_is_used_up`,
+`tests/battle/later_items_test.gd::test_room_service_acts_as_its_holder_comes_in_under_trick_room`,
+`tests/battle/later_items_test.gd::test_room_service_is_kept_while_the_speed_can_t_fall_or_its_holder_is_out`
+
+Why: the main games; the reference has it not. Kept at −6: told by one
+wiki only.
+
+### HLD-121 Eject Pack makes its holder leave once one of its stats is lowered
+
+By another or by itself: once the action is over, the banner, the pack
+used up, and its trainer chooses who comes in (as Eject Button, HLD-094).
+Outside an action, at once; on an Intimidate as the battle starts, the
+player chooses before the first turn (BTL-290). Kept with no one to come
+in, in the middle of a rampage, on a rise, and when another already
+leaves by the same action (Parting Shot's user, a faster holder).
+
+- **Given** a foe holding Eject Pack with one on its bench, **when** a
+  Growl lowers its Attack, **then** its words, then the banner, the pack
+  used up and the other one in.
+- **Given** the player's holder, **when** its Overheat lowers its Special
+  Attack, **then** the player is asked who comes in.
+- **Given** a holder with no bench, in a rampage, or whose stat rose,
+  **then** the pack kept, the drop then forgotten.
+- **Given** a Parting Shot's user that leaves, **then** the target's pack
+  kept.
+
+Tests: `tests/battle/later_items_test.gd::test_eject_pack_makes_its_holder_leave_once_a_foe_lowered_a_stat`,
+`tests/battle/later_items_test.gd::test_eject_pack_asks_the_player_after_its_own_drop`,
+`tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_as_the_battle_starts`,
+`tests/battle/later_items_test.gd::test_eject_pack_is_kept_with_no_one_to_come_in_a_rampage_or_on_a_rise`,
+`tests/battle/later_items_test.gd::test_eject_pack_is_kept_when_parting_shot_s_user_already_leaves`
+
+Why: the main games; the reference has it not. Kept on a Parting Shot, or
+by the slower of two holders: told by one wiki only.
+
+### HLD-122 Throat Spray raises its holder's Special Attack after a sound move, then is used up
+
+As the reference's: once its holder's action is over, a move flagged
+`sound` having worked, a status move too: the banner, Special Attack +1,
+"The {item} raised {pokemon}'s Special Attack!" in place of the stage's
+words, the spray used up. With Contrary the stage falls, said by its own
+words. Kept when the move failed, is not a sound, was used before the
+spray was held, once the battle is won, or at +6.
+
+- **Given** a holder of Throat Spray, **when** its Hyper Voice or Sing
+  worked, **then** Special Attack +1, those words, the spray used up.
+- **Given** the same, **when** its Hyper Voice does nothing to a Ghost
+  type, wins the battle, or its Special Attack is at +6, **then** the
+  spray kept.
+- **Given** the same with Contrary, **then** Special Attack −1.
+
+Tests: `tests/battle/later_items_test.gd::test_throat_spray_raises_the_special_attack_after_a_sound_move_then_is_used_up`,
+`tests/battle/later_items_test.gd::test_throat_spray_is_kept_after_another_move_a_failure_or_a_foe_s_sound`,
+`tests/battle/later_items_test.gd::test_throat_spray_is_kept_once_the_battle_is_won_or_at_the_highest_stage`,
+`tests/battle/later_items_test.gd::test_throat_spray_got_after_the_sound_move_waits_for_the_next`,
+`tests/battle/later_items_test.gd::test_throat_spray_turned_by_contrary_says_the_stage_that_fell`
+
+Why: the reference uses it up after a failed move or at +6 all the same;
+the main games keep it.

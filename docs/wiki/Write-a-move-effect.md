@@ -161,6 +161,16 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `grav_apple` | ×1.5 power under Gravity |
 | `super_duper_effective` | ×1.33 damage when super effective |
 | `genies_storm` | `basic`, sure to hit in rain |
+| `terrain_boosting` | ×1.5 power on its terrain (Psyblade: Electric Terrain) |
+| `terrain_pulse` | the terrain's type; ×2 power from a user it reaches |
+| `expanding_force` | from a user a Psychic Terrain reaches, ×1.5 power on every foe next to it |
+| `rising_voltage` | ×2 power on a target an Electric Terrain reaches |
+| `grassy_glide` | priority + 1 from a user a Grassy Terrain reaches |
+| `last_respects` | its power once more for each time a Pokémon of the user's party fainted, 101 times at most |
+| `lash_out` | ×2 power when a stat of the user fell this turn |
+| `burning_jealousy`, `alluring_voice` | burns, or confuses, the targets a stat of which rose this turn |
+| `fishious_rend` | ×2 power on a target that has not acted this turn |
+| `make_it_rain` | `self_stat`, then Pay Day's coins for each target it hurt |
 | `smelling_salt` | ×2 power on a paralysed target, then cures it |
 | `wakeup_slap` | ×2 power on a target asleep, then wakes it |
 | `electro_ball` | power by how many times faster the user is: 150, 120, 80, 60 or 40 |
@@ -344,6 +354,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `stored_power` | +20 a stage the user raised (Punishment: the target's) |
 | `jump_kick` | the user crashes for half its max HP when it misses |
 | `explosion` | `basic`, then the user faints |
+| `misty_explosion` | `explosion`, ×1.5 power on a Misty Terrain |
 | `2turns` | charges a turn (`charge_stages`, out of reach for `out_of_reach_moves`), hits the next |
 | `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail, snow |
 | `thunder`, `hurricane` | sure to hit in rain, 50 accuracy in harsh sunlight |
