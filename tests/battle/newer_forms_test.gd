@@ -9,6 +9,7 @@ const World := preload("res://tests/support/battle_world.gd")
 const Weighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const ShellSideArm := preload("res://addons/wildgrass/battle/procedures/shell_side_arm.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
+const Field := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 var _newer: Newer
 
@@ -92,6 +93,8 @@ func test_shell_side_arm_strikes_as_the_harder_category_special_on_a_tie() -> vo
 	assert_bool(played.has_flag(&"protectable")).is_true()
 	assert_bool(arm.has_flag(&"contact")).is_false()
 	foe.stages[&"defense"] = 1
+	# Special, it makes no contact, even when its data say it does.
+	assert_bool(ShellSideArm.struck_as(own, foe, played).has_flag(&"contact")).is_false()
 	assert_int(ShellSideArm.struck_as(own, foe, arm).category).is_equal(special)
 	own.stages[&"attack"] = 2
 	assert_int(ShellSideArm.struck_as(own, foe, arm).category).is_equal(physical)
@@ -155,6 +158,20 @@ func test_aura_wheel_is_one_species_and_takes_its_form_s_type_raising_its_speed(
 	Newer.play(battle, wheel, [foe])
 	assert_int(own.stages[&"speed"]).is_equal(1)
 	assert_int(foe.stages[&"speed"]).is_equal(0)
+
+
+func test_no_ability_changes_the_type_of_raging_bull_and_aura_wheel() -> void:
+	for id: StringName in [&"raging_bull", &"aura_wheel"]:
+		var used := _newer.move(id, &"electric", 90)
+		var battle := _newer.duel([id], &"plainmon", &"plainmon", {"ability": &"normalize"})
+		battle.config.form_moves[String(id)] = {"plainmon/1": {"type": "water"}}
+		var own: WgBattler = battle.sides[0][0]
+		var procedure := Newer.procedure(battle, used)
+		var aimed: Array[WgBattler] = [battle.sides[1][0]]
+		for form in 2:
+			own.form = form
+			var played := Field.played(battle, procedure, own, used, aimed)
+			assert_str(String(played.type)).is_equal(["electric", "water"][form])
 
 
 func test_the_config_gives_the_forms_masks_and_species_of_these_moves() -> void:

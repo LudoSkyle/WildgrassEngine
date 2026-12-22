@@ -6144,6 +6144,7 @@ one-hit KO on a higher level still fails.
   as ever.
 
 Tests: `tests/battle/newer_effects_test.gd::test_glaive_rush_leaves_its_user_open_till_its_next_move`,
+`tests/battle/newer_effects_test.gd::test_no_kick_of_a_triple_kick_misses_a_target_open_from_glaive_rush`,
 `tests/battle/newer_effects_test.gd::test_glaive_rush_used_again_leaves_its_user_open_again`,
 `tests/battle/newer_effects_test.gd::test_glaive_rush_that_hits_nothing_leaves_its_user_as_it_was`,
 `tests/battle/newer_effects_test.gd::test_glaive_rush_s_opening_ends_with_the_next_turn_without_a_move`,
@@ -6170,6 +6171,7 @@ its hungry form. The move played is a copy; no effect changes that type.
 Tests: `tests/battle/newer_forms_test.gd::test_ivy_cudgel_takes_its_mask_s_type_else_its_own`,
 `tests/battle/newer_forms_test.gd::test_raging_bull_takes_its_user_s_form_s_type_and_breaks_the_walls`,
 `tests/battle/newer_forms_test.gd::test_aura_wheel_is_one_species_and_takes_its_form_s_type_raising_its_speed`,
+`tests/battle/newer_forms_test.gd::test_no_ability_changes_the_type_of_raging_bull_and_aura_wheel`,
 `tests/battle/newer_forms_test.gd::test_the_config_gives_the_forms_masks_and_species_of_these_moves`
 
 ### MOV-402 The AI weighs Body Press, Shell Side Arm, Dragon Darts and Poltergeist by their rule

@@ -146,8 +146,9 @@ func test_poltergeist_fails_on_a_target_with_no_item_that_works() -> void:
 	var haunt := _newer.move(&"poltergeist", &"normal", 40)
 	for more: Dictionary in [{}, {"held_item": &"odd_thing", "ability": &"klutz"}]:
 		var battle := _newer.duel([&"poltergeist"], &"plainmon", &"plainmon", {}, more)
-		var keys := World.keys(Newer.play(battle, haunt, [battle.sides[1][0]]))
-		assert_array(keys).is_equal(["wg.battle.failed"])
+		var events := Newer.play(battle, haunt, [battle.sides[1][0]])
+		assert_array(World.keys(events)).is_equal(["wg.battle.failed"])
+		assert_array(Newer.lost(events, battle.sides[1][0])).is_empty()
 
 
 func test_the_ai_weighs_poltergeist_low_on_a_target_with_no_item() -> void:
@@ -213,15 +214,25 @@ func test_glaive_rush_leaves_its_user_open_till_its_next_move() -> void:
 	var foe: WgBattler = battle.sides[1][0]
 	var procedure := Newer.procedure(battle, blow)
 	var plain := procedure.damage_of(battle, foe, own, blow, false)
+	var given := procedure.damage_of(battle, own, foe, blow, false)
 	Newer.play(battle, rush, [foe])
 	assert_object(own.effect(&"glaive_rush")).is_not_null()
 	assert_int(procedure.damage_of(battle, foe, own, blow, false)).is_equal(plain * 2)
 	assert_float(procedure.chance_on(battle, foe, own, blow)).is_equal(-1.0)
 	# Its own blows, and those on another, as ever.
 	assert_float(procedure.chance_on(battle, own, foe, blow)).is_equal(50.0)
+	assert_int(procedure.damage_of(battle, own, foe, blow, false)).is_equal(given)
 	Newer.turn(battle, 1)
 	assert_object(own.effect(&"glaive_rush")).is_null()
 	assert_int(procedure.damage_of(battle, foe, own, blow, false)).is_equal(plain)
+
+
+func test_no_kick_of_a_triple_kick_misses_a_target_open_from_glaive_rush() -> void:
+	var kick := _newer.move(&"triple_kick", &"normal", 1, {"accuracy": 1})
+	var battle := _newer.duel([&"triple_kick"])
+	var foe: WgBattler = battle.sides[1][0]
+	foe.add_effect(GlaiveRush.new(battle.turn))
+	assert_array(Newer.lost(Newer.play(battle, kick, [foe]), foe)).has_size(3)
 
 
 func test_glaive_rush_used_again_leaves_its_user_open_again() -> void:
