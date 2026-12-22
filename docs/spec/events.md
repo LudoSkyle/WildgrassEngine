@@ -1064,8 +1064,8 @@ Tests: `tests/events/party_values_test.gd::test_a_party_pokemon_s_values_are_rea
 ### EVT-163 A condition checks a party Pokémon: alive, named, knows, holds, its ability, its status
 
 The kind `POKEMON`: the party's Pokémon at `number`, 0 the first, passes
-`check` against `what`: `ALIVE` (HP left), `NAMED` (the name it shows,
-translated), `KNOWS` (a move it knows), `HOLDS`, `ABILITY`, `STATUS`
+`check` against `what`: `ALIVE` (HP left, no egg), `NAMED` (the name it
+shows, translated), `KNOWS` (a move it knows, no egg), `HOLDS`, `ABILITY`, `STATUS`
 (empty: none). None there, or no party: false.
 
 - **Given** a second Pokémon "Sparky" holding a Potion, Static, poisoned,
@@ -1073,8 +1073,8 @@ translated), `KNOWS` (a move it knows), `HOLDS`, `ABILITY`, `STATUS`
   first is named Pikachu, with no status.
 - **Given** the same, **when** named Pikachu, knowing Tackle, the first
   holding the Potion or with Static, Sparky with no status, index 2 or -1
-  alive, **then** none holds; at 0 HP, Sparky is not alive; without the
-  party, nothing.
+  alive, **then** none holds; at 0 HP, Sparky is not alive; an egg with
+  HP is not alive and knows no move; without the party, nothing.
 
 Tests: `tests/events/party_values_test.gd::test_a_condition_on_a_party_pokemon_checks_it_at_its_index`
 

@@ -62,11 +62,11 @@ enum Kind {
 enum Comparison { EQUAL, AT_LEAST, AT_MOST, MORE, LESS, NOT_EQUAL }
 ## POKEMON: what is checked.
 enum Check {
-	## It has HP left.
+	## It has HP left, no egg.
 	ALIVE,
 	## The name it shows, translated, is `what`.
 	NAMED,
-	## It knows the move `what`.
+	## It knows the move `what`, no egg.
 	KNOWS,
 	## It holds the item `what`.
 	HOLDS,
@@ -231,12 +231,12 @@ func _holds(running: _Run) -> bool:
 func _passes(pokemon: WgPokemon, texts: WgTextsService) -> bool:
 	match check:
 		Check.ALIVE:
-			return pokemon.hp > 0
+			return pokemon.is_alive()
 		Check.NAMED:
 			var shown := pokemon.display_name()
 			return (texts.label(shown) if texts != null else shown) == String(what)
 		Check.KNOWS:
-			return pokemon.knows(what)
+			return not pokemon.is_egg() and pokemon.knows(what)
 		Check.HOLDS:
 			return pokemon.held_item == what
 		Check.ABILITY:

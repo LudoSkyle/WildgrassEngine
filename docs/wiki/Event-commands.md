@@ -97,7 +97,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `CELL` | `number`, `axis`, `comparison`, `value` | character `number`'s cell on the map, x (`axis` 0) or y (1), compares to `value` |
 | `ALL` / `ANY` | `terms` | each / one of `terms` (other `WgEventIf`) holds |
 | `SCRIPT` | `source` | a GDScript expression in the script words is `true` |
-| `POKEMON` | `number`, `check`, `what` | the party's Pokémon at `number` (0 the first) passes `check`: `ALIVE` (HP left), `NAMED` (the name it shows is `what`), `KNOWS` (the move `what`), `HOLDS` (the item `what`), `ABILITY`, `STATUS` (`what` empty: none); no Pokémon there: never |
+| `POKEMON` | `number`, `check`, `what` | the party's Pokémon at `number` (0 the first) passes `check`: `ALIVE` (HP left, no egg), `NAMED` (the name it shows is `what`), `KNOWS` (the move `what`; an egg none), `HOLDS` (the item `what`), `ABILITY`, `STATUS` (`what` empty: none); no Pokémon there: never |
 | `BATTLE_RESULT` | `results` | the last battle this list started ended with one of `results` (`won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played: never. Put it after a `WgEventTrainerBattle` or `WgEventWildBattle` to branch on how it ended |
 | `UNSUPPORTED` | `about` | never: logs "not handled yet" once; makes a whole `ALL` or `ANY` false |
 

@@ -225,6 +225,14 @@ func test_a_condition_on_a_party_pokemon_checks_it_at_its_index() -> void:
 	)
 	second.set_hp(0)
 	assert_bool(_holds(1, check.ALIVE)).is_false()
+	# An egg is not alive and knows no move, as the reference's.
+	var egg := _pikachu(5)
+	egg.moves = [WgMoveSlot.of(&"thunder_shock", 30)]
+	_world.pokemon.make_egg(egg)
+	(
+		assert_array([egg.hp > 0, _holds(2, check.ALIVE), _holds(2, check.KNOWS, &"thunder_shock")])
+		. is_equal([true, false, false])
+	)
 	_world.events.party = null
 	assert_bool(_holds(0, check.ALIVE)).is_false()
 	assert_array(_world.logged).is_empty()
