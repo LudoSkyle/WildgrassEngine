@@ -94,6 +94,7 @@ func test_a_game_written_comes_back_whole() -> void:
 			"overlays",
 			"screen",
 			"look",
+			"protagonists",
 			"audio",
 			"lists",
 			"messages"
@@ -245,6 +246,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 			&"overlays",
 			&"screen",
 			&"look",
+			&"protagonists",
 			&"audio",
 			&"lists",
 			&"messages",

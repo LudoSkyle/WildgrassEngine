@@ -405,7 +405,7 @@ func _friendship_after_level(friendship: int, ball := &"poke_ball", item := &"")
 	return own.friendship
 
 
-func test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell(
+func test_friendship_per_level_5_4_3_one_more_in_a_luxury_ball_half_more_with_a_soothe_bell(
 ) -> void:
 	(
 		assert_array(
@@ -420,9 +420,14 @@ func test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_s
 		)
 		. is_equal([5, 104, 104, 203, 203, 255])
 	)
-	assert_int(_friendship_after_level(50, &"luxury_ball")).is_equal(60)
+	assert_int(_friendship_after_level(50, &"luxury_ball")).is_equal(56)
 	assert_int(_friendship_after_level(150, &"poke_ball", &"soothe_bell")).is_equal(156)
-	assert_int(_friendship_after_level(150, &"luxury_ball", &"soothe_bell")).is_equal(162)
+	# The bell first, 4 × 1.5, then the ball's 1.
+	assert_int(_friendship_after_level(150, &"luxury_ball", &"soothe_bell")).is_equal(157)
+	# Nothing gained, the ball adds nothing.
+	var rules := WgBattleConfig.new()
+	assert_int(BattleExperience.friendship_gained(rules, 0, &"luxury_ball", &"")).is_equal(0)
+	assert_int(BattleExperience.friendship_gained(rules, 3, &"luxury_ball", &"")).is_equal(4)
 
 
 ## The friendship of a level-5 Pokémon knocked out by a foe of `level`.

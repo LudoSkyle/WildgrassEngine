@@ -47,6 +47,7 @@
 - [Set story flags](Set-story-flags)
 - [Set up a quest](Set-up-a-quest)
 - [Give badges](Give-badges)
+- [Switch protagonists](Switch-protagonists)
 
 **Items and money**
 - [Add an item](Add-an-item)

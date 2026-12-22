@@ -2,9 +2,10 @@
 ## its scripts say them: `start_overlay(:fog)`, `stop_overlay`,
 ## `current_overlay_preset` (`map_overlay`) and its settings by the
 ## reference's names, `update_overlay_position`, `save_this_fog`,
-## `clear_saved_fog`. The script context's chain holds it under the
-## screen's words. The Studio layer's; nothing of the engine depends on it.
-extends WgScriptContext
+## `clear_saved_fog`. The script context's chain holds it between the
+## events' words and the party's. The Studio layer's; nothing of the engine
+## depends on it.
+extends "res://addons/wildgrass/studio/studio_event_words.gd"
 
 ## Where the reference's pictures of overlays are, under the graphics folder.
 const FOGS := "fogs/"

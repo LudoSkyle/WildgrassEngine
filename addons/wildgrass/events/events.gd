@@ -141,6 +141,8 @@ var followers: WgFollowersService
 var particles: WgParticlesService
 ## How the player looks (feature 24).
 var player_look: WgPlayerLookService
+## The protagonists played in turn (feature 50), for the words of scripts.
+var protagonists: WgProtagonistsService
 ## The player's ride, for the `ride` command (feature 36).
 var ride: WgRideService
 ## The mining game, for scripts' words.

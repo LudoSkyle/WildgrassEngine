@@ -273,6 +273,12 @@ var player_look: WgPlayerLookService:
 	set(_value):
 		_refuse_replace(&"player_look")
 
+var protagonists: WgProtagonistsService:
+	get:
+		return services.protagonists
+	set(_value):
+		_refuse_replace(&"protagonists")
+
 var pokedex: WgPokedexService:
 	get:
 		return services.pokedex

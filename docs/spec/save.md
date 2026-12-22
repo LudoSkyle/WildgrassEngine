@@ -103,7 +103,7 @@ Parts are restored in the order added, each awaited. The engine's parts:
 `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
 `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`,
 `encounters`, `zones`, `nuzlocke`, `mining`, `followers`, `ride`, `map`,
-`lights`, `screen`, `look`, `audio`, `lists`, `messages`. A name added
+`lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `messages`. A name added
 twice is refused, logged.
 
 - **Given** a game's part whose restore waits on a signal, and one added
@@ -467,10 +467,19 @@ other the map's own shows. The fog put aside by `save_this_fog` is kept.
 
 Tests: `tests/overlays/overlays_test.gd::test_the_save_keeps_the_maps_fog_on_its_map_only`
 
-Why: the reference keeps neither: its fog is the tileset's, and the fog
-put aside lives only until the game closes. An event's fog lost at each
+Why: better than the reference, which keeps neither: its fog is the
+tileset's, and the fog put aside lives only until the game closes. An event's fog lost at each
 load, or a fog put aside on a cave's way out lost by a save, would show
 the player another map than the one they saved on.
+
+### SAV-090 What protagonists set aside is kept
+
+- **Given** a switch to May, **when** the `protagonists` and `story`
+  parts go through JSON and back, **then** switching back takes the first
+  protagonist's parts back; what is set aside under a name and is not a
+  dictionary is left out.
+
+Tests: `tests/party/protagonists_test.gd::test_kept_by_the_save_through_json`
 
 ## The save screen
 

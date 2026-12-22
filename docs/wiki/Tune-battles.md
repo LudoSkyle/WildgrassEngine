@@ -98,8 +98,8 @@ An event's list can then branch on how its battle ended:
 | `exp_share_item` | `exp_share` | in the bag, the whole party gains; held, its holder does |
 | `lucky_items` | `["lucky_egg"]` | held, ×1.5 experience |
 | `friendship_levels` | `[5, 4, 3]` | friendship gained at a level: under 100, under 200, above |
-| `friendship_balls` | `{"luxury_ball": 2.0}` | that, times this for the ball it was caught in |
-| `friendship_items` | `{"soothe_bell": 1.5}` | and for the item it holds |
+| `friendship_items` | `{"soothe_bell": 1.5}` | that, times this for the item it holds, rounded down |
+| `friendship_balls` | `{"luxury_ball": 1}` | then, if any is gained, plus this for the ball it was caught in |
 | `ev_doubling_items` | `["macho_brace"]` | held, EVs ×2 |
 | `ev_items`, `ev_item_bonus` | the Power items → their stat; `4` | held, this many EVs more in that stat |
 
