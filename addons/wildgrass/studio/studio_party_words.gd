@@ -15,8 +15,11 @@ const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 ## into `id_var`; `:menu` as from the menu; `:absofusion`, `extend_data`
 ## `[species, [species fused into it, …]]`, and `:separate`, `extend_data`
 ## the species, as the party screen's `fuse` and `separate` modes, -1 into
-## `id_var`. Another party than the player's shows the player's; the other
-## modes are not handled yet. Then two ticks' wait, as the reference.
+## `id_var`; `:item` to use the item `extend_data` (its id or Studio's
+## number) on a Pokémon, `:hold` to give it one to hold, the Pokémon's
+## index into `id_var` (-1: none); any other mode as `:menu`, as the
+## reference's. Another party than the player's shows the player's. Then
+## two ticks' wait, as the reference.
 func call_party_menu(
 	id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null
 ) -> void:
@@ -27,8 +30,11 @@ func call_party_menu(
 	match asked:
 		&"map":
 			chosen = await party.choose({"mode": &"choose"})
-		&"menu":
-			await party.choose({"mode": &"menu"})
+		&"item", &"hold":
+			var events := _events()
+			var item := _StudioBag.new(events.bag, events.items, events.story).item_id(extend_data)
+			var given := {"mode": &"use" if asked == &"item" else &"give", "item": item}
+			chosen = await party.choose(given)
 		&"select":
 			await party.choose(
 				{"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)}
@@ -44,7 +50,7 @@ func call_party_menu(
 		&"separate":
 			await party.choose({"mode": &"separate", "base": _species_id(extend_data)})
 		_:
-			_unsupported("the party screen's mode %s" % asked)
+			await party.choose({"mode": &"menu"})
 	set_gv(int(id_var), chosen)
 	wait_after(2.0 / 60.0)
 

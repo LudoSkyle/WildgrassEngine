@@ -479,15 +479,17 @@ The script waits for the screen, then 2 ticks, as the reference. `:select` makes
 count, species excluded by Studio's numbers; `:absofusion` opens the `fuse`
 mode, `extend_data` `[species, [species fused into it]]`, and `:separate`
 the `separate` mode, `extend_data` the species, by ids or Studio's numbers,
-the variable -1 (PTY-061 to PTY-066); the modes not handled yet are logged,
-the variable -1.
+the variable -1 (PTY-061 to PTY-066); `:item` opens the `use` mode and
+`:hold` the `give` mode, `extend_data` the item by id or Studio's number,
+the chosen index into the variable; any other mode opens the `menu` mode.
 
 - **Given** `call_party_menu(45)`, **when** the second Pokémon is
   selected, **then** variable 45 is 1 and the script goes on.
 
 Tests: `tests/studio/script_context_party_test.gd::test_call_party_menu_chooses_into_its_variable_and_the_list_waits`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp`,
-`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_are_told_not_handled`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_item_and_hold_use_or_give_an_item_by_id_or_number`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_open_it_as_the_menu`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_absofusion_and_separate_open_the_fuse_and_separate_modes`
 
 ## Fusions
