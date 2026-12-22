@@ -2022,21 +2022,23 @@ Tests: `tests/party/field_steps_test.gd::test_the_last_able_knocked_out_by_poiso
 `tests/party/field_steps_test.gd::test_a_survivor_keeps_the_player_standing_no_return_point_heals_where_it_stands`,
 `tests/party/field_steps_test.gd::test_blacked_out_by_poison_on_a_step_no_battle_starts`
 
-### PKM-158 Every 128th step counted, one time in two, each but an egg gains 2, 2 or 1 friendship, its ball and item multiplying
+### PKM-158 Every 128th step counted, one time in two, each but an egg gains 2, 2 or 1 friendship, its item multiplying, its ball adding
 
 By the `party` config: `friendship_steps`, `walking_friendship` (under 100,
-under 200, from 200; not three values: the default, said). The factors are
-a level's in battle (the `battle` config's `friendship_balls` and
-`friendship_items`: Luxury Ball 2, Soothe Bell 1.5), rounded down.
+under 200, from 200; not three values: the default, said). As a level's
+in battle (BTL-071): times the held item's factor (the `battle` config's
+`friendship_items`: Soothe Bell 1.5), rounded down, then, if any is
+gained, plus the ball's bonus (`friendship_balls`: Luxury Ball 1).
 
 Why: 128 steps, one time in two, 2 under 200 and 1 above, are the sixth
 and seventh generations' (Bulbapedia, Poképédia) and the reference's. The
-wikis give the Luxury Ball +1, not 2 times: the engine keeps one rule for
-every friendship gained, the battle's.
+Luxury Ball's +1 is the wikis'; one rule for every friendship gained, the
+battle's.
 
-- **Given** friendships 50, 150, 220, 50 in a Luxury Ball, 50 with a
-  Soothe Bell and an egg, **when** 128 steps, six times, **then** each
-  time the draw wins, +2, +2, +1, +4, +3 and the egg unchanged; 127, none.
+- **Given** gains 3, 2, 0 and friendships 50, 100, 220, 50 in a Luxury
+  Ball, 50 with a Soothe Bell, 50 with both, 220 in a Luxury Ball and an
+  egg, **when** 128 steps, six times, **then** each time the draw wins,
+  +3, +2, 0, +4, +4, +5, 0 and the egg unchanged; 127, none.
 - **Given** `friendship_steps` 0, **when** 256 steps, **then** none.
 
 Tests: `tests/party/field_steps_test.gd::test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friendship`,

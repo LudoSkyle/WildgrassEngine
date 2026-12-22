@@ -435,15 +435,23 @@ func test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friends
 	var belled := _member()
 	belled.friendship = 50
 	belled.held_item = &"soothe_bell"
+	var both := _member()
+	both.friendship = 50
+	both.ball = &"luxury_ball"
+	both.held_item = &"soothe_bell"
+	# Nothing gained from 200: its ball adds nothing either.
+	var high_luxury := _member()
+	high_luxury.friendship = 220
+	high_luxury.ball = &"luxury_ball"
 	var egg := _member()
 	egg.steps_left = 9
 	egg.friendship = 30
 	# Each bracket its own gain: 100 is the second's first.
-	_world.party.config().walking_friendship.assign([3, 2, 1])
+	_world.party.config().walking_friendship.assign([3, 2, 0])
 	var probe := RandomNumberGenerator.new()
 	probe.seed = 7
 	_steps.random.seed = 7
-	var expected := [50, 100, 220, 50, 50, 30]
+	var expected := [50, 100, 220, 50, 50, 50, 220, 30]
 	for period in 6:
 		_walk(127)
 		assert_int(low.friendship).is_equal(expected[0])
@@ -451,10 +459,12 @@ func test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friends
 		if probe.randi_range(1, 2) == 1:
 			expected[0] += 3
 			expected[1] += 2
-			expected[2] += 1
-			expected[3] += 6
+			# 3 and the Luxury Ball's 1.
+			expected[3] += 4
 			# 3 × 1.5, rounded down.
 			expected[4] += 4
+			# The bell first, then the ball.
+			expected[5] += 5
 		(
 			assert_array(
 				[
@@ -463,6 +473,8 @@ func test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friends
 					high.friendship,
 					luxury.friendship,
 					belled.friendship,
+					both.friendship,
+					high_luxury.friendship,
 					egg.friendship
 				]
 			)

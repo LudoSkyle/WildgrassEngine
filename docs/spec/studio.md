@@ -2018,8 +2018,8 @@ an imported game runs without the layer.
   values are Studio's; `ride.json` likewise.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-251 Switch 15 and variable 32 choose a transfer's transition; `to` transfers onto an event
 
@@ -2045,7 +2045,7 @@ logged and the player stays.
   and logs it; `to(7, 3)` logs map 7 and the player stays.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/warp_words_test.gd::test_to_takes_the_player_below_the_event_numbered_with_the_circle`,
 `tests/studio/warp_words_test.gd::test_to_finds_the_event_by_its_name_and_turns_the_zoom_on`,
 `tests/studio/warp_words_test.gd::test_to_an_event_the_map_lacks_lands_by_its_first_cell_and_is_logged`,
@@ -2083,7 +2083,7 @@ itself.
 
 Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on`,
 `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 
@@ -3406,3 +3406,130 @@ Tests: `tests/studio/moves_abilities_natures_test.gd::test_secret_power_s_map_us
 Why: Studio's data gives Secret Power common event 30, "Rock climb
 (check)", which the reference runs from the party screen; the reference
 has no secret bases.
+
+## Studio's overlays
+
+### STU-360 `start_overlay` starts a preset, `stop_overlay` takes it off
+
+`start_overlay` gives the preset started, `current_overlay_preset` and
+`map_overlay` the one shown, null when none. An unknown preset starts
+nothing, is said in the log, and the script goes on.
+
+- **Given** a script, **when** `start_overlay(:fog)` runs, **then** fog
+  shows; after `stop_overlay`, none.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_start_overlay_starts_a_preset_and_stop_overlay_takes_it_off`,
+`tests/studio/script_context_overlays_test.gd::test_an_unknown_preset_starts_nothing_and_the_script_goes_on`
+
+### STU-361 A preset's settings go by the reference's names
+
+`opacity`, `blend_mode`, `sample_color`, `distance_factor`,
+`extra_texture_name` and `noise_texture_name` (a picture of
+`graphics/fogs`), `color_gradient_texture_name`, `direction1` (a share of
+the screen a clock unit, the picture's point moving, so the picture
+drifts the other way), `map_affix`, `zoom` and `paused`. A blend mode
+that is none is said and left as it was.
+
+- **Given** `start_overlay(:scroll)`, **when** `direction1` is
+  (0.2, -0.1), **then** the picture drifts 32 pixels a second left and
+  12 down on a screen 320 wide and 240 high.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_the_presets_settings_go_by_the_references_names`,
+`tests/studio/script_context_overlays_test.gd::test_a_blend_mode_that_is_none_is_said_and_left`
+
+### STU-362 `update_overlay_position` sets the ripple's point, a cell or the player
+
+`[x, y]` is a cell of the map, `:game_player` the player as it walks;
+anything else is said and left. With no overlay it does nothing.
+
+- **Given** the ripple, **when** `update_overlay_position([3, 4])` runs,
+  **then** it spreads from (3, 4).
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_update_overlay_position_moves_the_ripple_to_a_cell_or_the_player`,
+`tests/studio/script_context_overlays_test.gd::test_update_overlay_position_without_an_overlay_does_nothing`
+
+### STU-363 `save_this_fog` puts the map's fog aside, `clear_saved_fog` forgets it
+
+- **Given** a map with a fog, **when** `save_this_fog` runs, **then** the
+  fog is put aside (MAP-085); `clear_saved_fog` forgets it.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_save_this_fog_puts_the_maps_fog_aside_and_clear_saved_fog_forgets_it`
+
+## Studio's protagonists
+
+### STU-380 `switch_player` switches the parts its options leave on
+
+The reference's keyword arguments are a dictionary last, each part on
+unless given false; every one off, nothing happens.
+
+- **Given** a potion and 500 money, **when** `switch_player("brendan",
+  "may")` runs, then `switch_player("may", "brendan")`, **then** both are
+  gone, then back.
+- **Given** a potion and money, **when** it runs with `{"switch_bag":
+  false, "switch_pokedex": false}`, **then** the potion stays, the money
+  goes.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_sets_every_part_aside_and_takes_the_other_s_back`,
+`tests/studio/player_words_test.gd::test_switch_player_s_flags_keep_their_parts_with_the_one_playing`,
+`tests/studio/player_words_test.gd::test_switch_player_with_every_flag_off_does_nothing`
+
+### STU-381 `switch_player_safe` switches from variable 51, at first 1
+
+- **Given** variable 51 unset, **when** `switch_player_safe("may")` runs,
+  **then** the parts are set aside under "1" and variable 51 is "may";
+  `switch_player_safe(1)` switches back, variable 51 the number 1; again,
+  nothing.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_safe_reads_and_writes_variable_51_as_one_at_first`
+
+Why: the reference counts variable 51 from 1 (its actors' first).
+
+### STU-382 Pokémon stolen and each part alone, by the reference's words
+
+- **Given** two Pokémon, **when** `steal_pokemon([1], "thief")` runs,
+  **then** the second leaves;
+  `retreive_stolen_pokemon("thief")` gives it back; with `no_save` none
+  is kept.
+- **Given** a bag, **when** `empty_and_save_bag()` runs, **then** the
+  items go, the money stays;
+  each `empty_and_save_<part>("x")` and `retrieve_saved_<part>("x")` sets
+  aside and takes back that part alone; the names 2 and 2.0 are one.
+
+Tests: `tests/studio/player_words_test.gd::test_pokemon_stolen_are_given_back_and_an_unsaved_theft_keeps_none`,
+`tests/studio/player_words_test.gd::test_each_part_is_set_aside_and_taken_back_alone`
+
+Why: the reference's `combine_with_saved_bag`, `..._pokedex` and
+`..._money` are not handled: no Studio project uses them, and a script
+writes them with the bag's, the Pokédex's and the money's own words.
+
+### STU-383 Variables 1 to 3 follow a change of protagonist
+
+- **Given** Studio's bindings and a species caught, **when**
+  `switch_player_safe("may")` runs, **then** variable 1 is the new
+  trainer's id, variables 2 and 3 are 0; released, the bindings give the
+  protagonists' `current_value` back.
+
+Tests: `tests/studio/player_words_test.gd::test_studio_s_variables_1_to_3_follow_a_switch`
+
+
+## Studio's videos
+
+### STU-390 `play_movie` plays a file of the Studio project's folder and waits for it
+
+- **Given** a video at `Movies/intro.tres` in the Studio project's
+  folder, **when** a script runs
+  `await play_movie("Movies/intro.tres", true, 0.05)`, **then** the
+  `video` screen plays it pixelated, skipped after 0.05 seconds, and the
+  script goes on once confirm closes it.
+- **Given** `play_movie("Movies/intro.tres")`, **then** it is never
+  skipped nor pixelated.
+- **Given** a movie missing, **then** it is logged with its path in the
+  project's folder and the script goes on.
+
+Tests: `tests/studio/movie_words_test.gd::test_play_movie_plays_a_file_of_the_studio_folder_and_waits_for_it`,
+`tests/studio/movie_words_test.gd::test_by_default_play_movie_is_never_skipped_nor_pixelated`,
+`tests/studio/movie_words_test.gd::test_a_movie_missing_is_logged_and_the_script_goes_on`
+
+Why: the reference plays WebM through the library it carries; Godot plays
+Ogg Theora alone, so a Studio project's videos are converted to `.ogv`
+or read by an addon of the game.
