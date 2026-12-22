@@ -85,7 +85,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 
 | Word on a character | Does |
 |---|---|
-| `x`, `y`, `direction` (2, 4, 6, 8), `z` | its cell from the map's origin, its facing (set at once), its height (1 on the ground) |
+| `x`, `y`, `direction` (2, 4, 6, 8), `z` | its cell from the map's origin, its facing (set at once), its height (1 on the ground; under 1 drawn `below`, from 2 raised: `height`, [Set up tiles](Set-up-tiles)) |
 | `moveto(x, y)` | put on that cell at once |
 | `move_random_within_zone(lx, rx, ty, dy)`, `move_random_within_systemtag(tag)` | a step at random within columns `lx`–`rx` and rows `ty`–`dy`, or onto cells of that system tag |
 | `find_path({"to": [x, y]})`, `stop_path()` | finds its way to a cell (or a character) and walks it; `radius`, `tries`, `running` as options |

@@ -208,9 +208,9 @@ static var _script_battleback := RegEx.create_from_string(
 ## An event name's offsets (`OFFSET_UNITS`).
 static var _offset_x := RegEx.create_from_string("\\[offset_x=([0-9\\-]+)\\]")
 static var _offset_y := RegEx.create_from_string("\\[offset_y=([0-9\\-]+)\\]")
-## An event's height in its name, `[z=N]`: under 1, it lies on the floor
-## (`below`). Above 1 is not read yet: the walkers have no height apart
-## from their tiles' level (STU-252).
+## An event name's height, the reference's `[z=N]`: under 1, drawn below
+## the walkers (`WgWalker.below`); from 2 up, its own height
+## (`WgWalker.height`, MVE-140); 1, the ground's, as without it.
 static var _height := RegEx.create_from_string("\\[z=([0-9\\-]+)\\]")
 
 ## Gives the texture of a character sheet, by its Godot path. Default: load().
@@ -516,14 +516,17 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.pages = pages
 	node.swims = name.contains(SURFING)
 	node.slides = not name.contains(NO_SLIDE)
-	var height := _height.search(name)
-	node.below = height != null and height.get_string(1).to_int() < 1
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	# Its sprite's rest: the walker keeps it as it moves and jumps.
 	sprite.position = offset_of(name) * (cell_size / OFFSET_UNITS)
 	node.add_child(sprite)
 	node.casts_shadow = not (name.begins_with(NO_SHADOW) or name.begins_with(SUP))
+	var raised := _height.search(name)
+	if raised != null:
+		var z := raised.get_string(1).to_int()
+		node.below = z < 1
+		node.height = z if z >= 2 else 0
 	return node
 
 

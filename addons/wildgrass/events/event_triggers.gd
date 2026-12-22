@@ -3,6 +3,8 @@
 ## holds the service weakly.
 extends RefCounted
 
+const _WalkerHeight := preload("res://addons/wildgrass/walking/walker_height.gd")
+
 var _service: WeakRef
 
 
@@ -18,14 +20,14 @@ func by_action(walker: WgWalker) -> bool:
 	if events.main.is_running():
 		return false
 	for faced in events.walkers.faced_cells(walker):
-		for event in at(faced, walker.level):
+		for event in at(faced, walker.level, walker):
 			if (
 				(event.page.trigger == WgEventPage.Trigger.ACTION or _touched_by(event))
 				and not event.is_stepped_on()
 			):
 				events.start(event)
 				return true
-	for event in at(walker.cell, walker.level):
+	for event in at(walker.cell, walker.level, walker):
 		if event.page.trigger == WgEventPage.Trigger.ACTION and event.is_stepped_on():
 			events.start(event)
 			return true
@@ -38,7 +40,7 @@ func touch_here(walker: WgWalker) -> bool:
 	var events := _events()
 	if events.main.is_running():
 		return false
-	for event in at(walker.cell, walker.level):
+	for event in at(walker.cell, walker.level, walker):
 		if _touched_by(event) and event.is_stepped_on():
 			events.start(event)
 			return true
@@ -51,23 +53,29 @@ func touch_there(walker: WgWalker, direction: Vector2i) -> bool:
 	var events := _events()
 	if events.main.is_running():
 		return false
-	for event in at(walker.cell + direction, walker.level):
+	for event in at(walker.cell + direction, walker.level, walker):
 		if _touched_by(event) and not event.is_stepped_on():
 			events.start(event)
 			return true
 	return false
 
 
-## The events showing on `cell`, on any map shown. A moving event is on the
-## cell its step goes to from the step's start, never on the one it leaves;
-## one in the air is on none.
-func at(cell: Vector2i, level: int) -> Array[WgEvent]:
+## The events showing on `cell` at `level`, on any map shown. A moving
+## event is on the cell its step goes to from the step's start, never on the
+## one it leaves; one in the air is on none. With `asker`, those it meets
+## there (`WgWalker.height`).
+func at(cell: Vector2i, level: int, asker: WgWalker = null) -> Array[WgEvent]:
 	var found: Array[WgEvent] = []
+	var tiles: WgTilesService = _events().walkers.tiles if asker != null else null
 	for event in _events().shown():
 		if (
 			event.page != null
 			and event.destination == cell
-			and event.level == level
+			and (
+				event.level == level
+				if asker == null
+				else _WalkerHeight.meets(tiles, asker, cell, level, event, event.level)
+			)
 			and not event.is_jumping
 		):
 			found.append(event)

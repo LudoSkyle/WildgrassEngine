@@ -40,17 +40,6 @@ func test_an_offset_in_its_name_moves_its_sprite_not_its_cell() -> void:
 	plain.free()
 
 
-func test_a_height_under_1_in_its_name_lies_on_the_floor() -> void:
-	var below: Array = []
-	for name: String in [
-		"§[z=0] door left", "[z=-1]Light", "[z=1]Lucie", "§[z=5]Blocker", "Chansey"
-	]:
-		var made := _events.build_event(EventsTest.event([EventsTest.page([])], name), 16)
-		below.append(made.below)
-		made.free()
-	assert_array(below).is_equal([true, true, false, false, false])
-
-
 func test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground() -> void:
 	var shown: Array = []
 	for name: String in ["[particle=off] Froslass", "Suie[sprite=off]", "Chansey"]:
@@ -85,3 +74,26 @@ func test_an_event_named_with_follow_follows_that_event_of_its_map() -> void:
 		follows.append(made.follows)
 		made.free()
 	assert_array(follows).is_equal([13, 7, 0])
+
+
+func test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1() -> void:
+	var heights: Array = []
+	for name: String in [
+		"§[z=5] Blocker", "[z=2]Ledge", "[z=1] Lucie", "[z=0]Door", "[z=-1] Mat", "Runner"
+	]:
+		var made := _events.build_event(EventsTest.event([EventsTest.page([])], name), 16)
+		heights.append([made.height, made.below, made.level])
+		made.free()
+	(
+		assert_array(heights)
+		. is_equal(
+			[
+				[5, false, 0],
+				[2, false, 0],
+				[0, false, 0],
+				[0, true, 0],
+				[0, true, 0],
+				[0, false, 0],
+			]
+		)
+	)

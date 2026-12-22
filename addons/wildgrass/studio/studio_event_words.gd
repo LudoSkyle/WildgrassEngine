@@ -206,13 +206,14 @@ func _map_named(map_id: int) -> StringName:
 	return named
 
 
-## The event on the cell the player faces, at its height; null if none.
+## The event on the cell the player faces that it meets (`WgWalker.height`);
+## null if none.
 func _faced_event() -> WgEvent:
 	var player_walker := player
 	if player_walker == null:
 		return null
 	var found := _events().triggers.at(
-		player_walker.cell + player_walker.facing, player_walker.level
+		player_walker.cell + player_walker.facing, player_walker.level, player_walker
 	)
 	return found[0] if not found.is_empty() else null
 

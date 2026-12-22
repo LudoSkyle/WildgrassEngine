@@ -2087,24 +2087,27 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_th
 
 ### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 
-The event on the cell the player faces, at the player's height, is asked
-as `event_calling` asks one. A list running for no event, a common event
+The event on the cell the player faces that the player meets (MVE-140)
+is asked as `event_calling` asks one. A list running for no event, a common event
 the party menu started, then runs for that one: `ge()` is it, its local
 switches are its own, erasing erases it. A list running for an event keeps
 its own.
 
 - **Given** the player facing an event that calls common event 21 after a
   comment and switches and variables set, **when** asked for 21, **then**
-  yes; for 12, facing elsewhere, an event saying something first, one on another level
-  or one erased, no.
+  yes; for 12, facing elsewhere, an event saying something first, one on another level,
+  one raised to 5 or one erased, no; raised to 2, yes.
 - **Given** a list run for no event, **when** it asks while the player
   faces event 4, **then** its local switch A is event 4's and `ge()` is
   it; a list run for event 7 still has event 7.
 
 Tests: `tests/studio/event_words_test.gd::test_front_event_calling_finds_the_faced_event_past_comments_and_switches_set`,
-`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_or_on_another_level`,
+`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_on_another_level_or_too_high`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_no_event_then_runs_for_the_faced_one`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_an_event_keeps_it_when_another_is_faced`
+
+Why: the reference's `front_tile_event` asks one of the player's very
+height; the engine asks the one the player meets, as its keys start it.
 
 ### STU-109 An event's local variables are story values, 0 until set, saved with the game
 
@@ -2548,27 +2551,31 @@ with the map shown.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
 
-### STU-252 An event named with a height under 1 lies on the floor; a height above 1 is not read yet
+### STU-252 An event named with a height lies on the floor under 1, stands at that height from 2 up
 
 `[z=N]` in an event's name is its height, as the reference reads it. Under
 1 (`[z=0]`, a door, a platform lying flat), the event is drawn `below`:
 under the walkers of its level, whoever walks over it shown above. The
 reference puts such an event back to 1 at its first step; a still one, as
-these are, keeps it.
+these are, keeps it. From 2 up, its `height` is N (MVE-140), its level
+kept: drawn over its level's walkers, it meets (blocks, starts, is started
+by) only a walker within 1 of it, while its tiles' passage stays the
+ground's. 1, the ground's, changes nothing.
 
-A known gap, not a choice: above 1, the reference draws the event a row
-higher for each unit and lets it touch or block only characters within 1
-of its height (`|dz| <= 1`), while its tiles' passage stays the ground's.
-The walkers have no height apart from their tiles' level, so `[z=5]` is not
-read: the event stands, is drawn and touches as one on the ground. So is
-`¤` at the start of a name (drawn 2 pixels further down the order), and
-`[alias=name]` (a script naming the event by `name`).
+Known gaps, not choices: `¤` at the start of a name (drawn 2 pixels
+further down the order), and `[alias=name]` (a script naming the event by
+`name`), are not read.
 
-- **Given** `§[z=0] door left`, `[z=-1]Light`, `[z=1]Lucie`,
-  `§[z=5]Blocker` and `Chansey`, **when** they are imported, **then** the
-  first two are `below`, the others not.
+- **Given** events named `§[z=5] Blocker`, `[z=2]Ledge`, `[z=1] Lucie`,
+  `[z=0]Door`, `[z=-1] Mat` and `Runner`, **when** imported, **then** the
+  first two stand at heights 5 and 2, the next and the last at none, the
+  door and the mat drawn below; all on level 0.
 
-Tests: `tests/studio/event_name_tags_test.gd::test_a_height_under_1_in_its_name_lies_on_the_floor`
+Why: The reference's hideout puts blockers and platforms named `[z=5]` on
+a deck reached by height-6 ramps; at level 0 without their height, they
+blocked the player walking under the deck.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1`
 
 ### STU-253 An event's offset in its name is read and set by a script as the reference's
 

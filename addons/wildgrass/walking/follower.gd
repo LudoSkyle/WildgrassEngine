@@ -86,7 +86,7 @@ func wait_at(at: Vector2i, on_level: int, direction: Vector2i) -> void:
 	_stray_cue = -1
 	# Hidden first: put there, it shows nothing of the ground.
 	hide()
-	place_at(at, on_level, direction)
+	_place(at, on_level, direction)
 
 
 ## Puts it on `at`, shown, facing `direction`, as if it had just stepped
@@ -95,7 +95,7 @@ func wait_at(at: Vector2i, on_level: int, direction: Vector2i) -> void:
 func stand_at(at: Vector2i, ahead: Vector2i, on_level: int, direction: Vector2i) -> void:
 	_replaying = false
 	_stray_cue = -1
-	place_at(at, on_level, direction)
+	_place(at, on_level, direction)
 	show()
 	var way := ahead - at
 	_last = {
@@ -133,7 +133,7 @@ func _on_leader_step(from: Vector2i, to: Vector2i) -> void:
 		_replay(previous, leader.step_seconds)
 		return
 	# Out of place: it goes where its leader steps off, as on arrival.
-	place_at(from, leader.level, leader.facing)
+	_place(from, leader.level, leader.facing)
 	show()
 
 
@@ -186,7 +186,7 @@ func _keep_in_place() -> void:
 	if _cell == at:
 		# Waiting there: on its leader's level, as a loaded game puts it.
 		if not visible and level != leader.level:
-			place_at(at, leader.level, leader.facing)
+			_place(at, leader.level, leader.facing)
 		return
 	if not (_last.get("to") == at and _last.get("from") == _cell):
 		wait_at(at, leader.level, leader.facing)
@@ -206,3 +206,10 @@ func _on_own_step(_from: Vector2i, _to: Vector2i) -> void:
 
 func _legs_still() -> bool:
 	return is_sliding or (_replaying and _sliding_replay)
+
+
+## Puts it on `at` as `place_at` does, at its leader's height.
+func _place(at: Vector2i, on_level: int, direction: Vector2i) -> void:
+	if leader != null:
+		height = leader.height
+	place_at(at, on_level, direction)

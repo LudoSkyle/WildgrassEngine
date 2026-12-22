@@ -5,8 +5,8 @@
 extends RefCounted
 
 
-## The current map, the traveller's cell, level and facing on it, and every
-## walker's of that map, by its path in it, followers aside.
+## The current map, the traveller's cell, level, height and facing on it,
+## and every walker's of that map, by its path in it, followers aside.
 ## Cells are the map's own, from its corner. Empty with no map or traveller.
 static func state(walkers: WgWalkersService) -> Dictionary:
 	var maps := walkers.maps
@@ -67,7 +67,7 @@ static func restore(walkers: WgWalkersService, saved: Dictionary) -> void:
 		return
 	var traveller := maps.traveller as WgWalker
 	if traveller != null:
-		traveller.place_at(place["cell"], place["level"], place["facing"])
+		_put(traveller, place)
 		var found: Variant = saved.get("look", {})
 		if found is Dictionary:
 			var look: Dictionary = found
@@ -81,7 +81,7 @@ static func restore(walkers: WgWalkersService, saved: Dictionary) -> void:
 		var walker := maps.current.get_node_or_null(NodePath(str(path))) as WgWalker
 		if walker != null and walker != traveller and others[path] is Dictionary:
 			var at := _read_place(others[path])
-			walker.place_at(at["cell"], at["level"], at["facing"])
+			_put(walker, at)
 
 
 ## A new game: the game warps to its first map itself; the traveller shows
@@ -111,6 +111,7 @@ static func _place_of(tiles: WgTilesService, node: Node2D, map: WgMap) -> Dictio
 	return {
 		"cell": [cell.x, cell.y],
 		"level": walker.level if walker != null else 0,
+		"height": walker.height if walker != null else 0,
 		"facing": [facing.x, facing.y]
 	}
 
@@ -119,8 +120,17 @@ static func _read_place(saved: Dictionary) -> Dictionary:
 	return {
 		"cell": _read_cell(saved.get("cell")),
 		"level": int(saved.get("level", 0)),
+		"height": int(saved.get("height", -1)),
 		"facing": _read_cell(saved.get("facing"))
 	}
+
+
+## Puts `walker` on the place `_read_place()` read; a game saved before
+## heights were leaves it its own.
+static func _put(walker: WgWalker, place: Dictionary) -> void:
+	walker.place_at(place["cell"], place["level"], place["facing"])
+	if place["height"] >= 0:
+		walker.height = place["height"]
 
 
 static func _read_vector(value: Variant) -> Vector2:
