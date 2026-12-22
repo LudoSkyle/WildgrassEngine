@@ -826,11 +826,11 @@ bike, the snow's a print too, the
 
 Tests: `tests/studio/maps_test.gd::test_the_ground_tags_name_their_particles_and_a_terrain_tag_its_set`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`,
-`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
 `tests/studio/event_name_tags_test.gd::test_particle_off_or_sprite_off_in_its_name_shows_no_particle_of_the_ground`,
 `tests/studio/event_name_tags_test.gd::test_only_an_event_named_with_reflection_on_shows_its_reflection`,
 `tests/studio/surfing_test.gd::test_studio_s_reflections_are_under_the_tiles_off_by_switch_51`,
-`tests/studio/maps_data_test.gd::test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept`,
 `tests/studio/particles_test.gd::test_the_grass_s_numbered_particles_are_written_by_its_tags_names`,
 `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
 `tests/studio/surfing_test.gd::test_variable_9_names_the_terrain_of_the_particles_read_where_the_ground_names_none`

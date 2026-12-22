@@ -26,6 +26,11 @@ extends WgConfig
 ## into one, that map shows none of the maps it links to, and the camera
 ## stays within it. Empty: links always shown.
 @export var links_off_flag := ""
+## How many cells two linked maps share along their side, drawn by both: 0,
+## side by side; Studio's old map links setting, 3. With some shared, the
+## traveller crosses two cells from a north or west edge, one from a south
+## or east edge.
+@export var link_overlap := 0
 ## Three story values (the map's number, x, y): a warp from a map
 ## `fly_flag` holds on onto one `dig_flag` holds on keeps where the player
 ## stood, counted from the map's origin, the way an Escape Rope takes back.
@@ -60,6 +65,9 @@ func _validate() -> PackedStringArray:
 	if kept_maps < 0:
 		problems.append("kept_maps cannot be negative, got %d; using 0" % kept_maps)
 		kept_maps = 0
+	if link_overlap < 0:
+		problems.append("link_overlap cannot be negative, got %d; using 0" % link_overlap)
+		link_overlap = 0
 	if not _valid_layers():
 		problems.append(
 			(
