@@ -438,6 +438,39 @@ See MSG-077 and MSG-078.
 
 See DBG-030.
 
+### SAV-085 The overlay keeps its preset and what an event changed of it, not its clock
+
+The `overlays` part keeps the preset's name and the settings that differ
+from the preset as the config gives it; once loaded, the clock and the
+drift start again from 0, as in the reference. A preset gone from the
+config, a save with no part, or a setting of the wrong kind loads without
+it, as a new game.
+
+- **Given** the water preset at half opacity, **when** the game is saved
+  and loaded, **then** water shows at half opacity, its clock at 0.
+- **Given** a save whose preset the config no longer has, **when** it is
+  loaded, **then** no overlay shows and the load goes on.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_save_keeps_the_overlay_and_its_changes_its_clock_from_0`,
+`tests/overlays/overlays_test.gd::test_an_old_save_or_a_lost_preset_loads_without_an_overlay`,
+`tests/overlays/overlays_test.gd::test_a_saved_setting_of_the_wrong_kind_is_left_out`
+
+### SAV-086 The map's fog is kept with its map, and the fog put aside always
+
+A fog an event set comes back only on the map it was saved on; on any
+other the map's own shows. The fog put aside by `save_this_fog` is kept.
+
+- **Given** an event's fog on the meadow, **when** the game is saved and
+  loaded on the meadow, **then** that fog shows; loaded elsewhere, the
+  map's own.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_save_keeps_the_maps_fog_on_its_map_only`
+
+Why: the reference keeps neither: its fog is the tileset's, and the fog
+put aside lives only until the game closes. An event's fog lost at each
+load, or a fog put aside on a cave's way out lost by a save, would show
+the player another map than the one they saved on.
+
 ## The save screen
 
 ### SAV-038 The save screen shows the game's place and play time

@@ -94,6 +94,9 @@ var shops: WgShopsService
 var quests: WgQuestsService
 ## The dynamic lights (feature 40), for the words of scripts.
 var lights: WgLightsService
+## The map overlays and the map's fog (feature 48), for the commands and
+## the words of scripts.
+var overlays: WgOverlaysService
 ## The Pokédex (feature 13), for the words of scripts.
 var pokedex: WgPokedexService
 ## The party, the Pokémon maker and the trainer, for scripts' words
