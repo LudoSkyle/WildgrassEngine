@@ -498,6 +498,7 @@ func _register_screens() -> void:
 	screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
 	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
 	screens.register(&"credits", "res://addons/wildgrass/title/credits_screen.tscn")
+	screens.register(&"video", "res://addons/wildgrass/video/video_screen.tscn")
 	screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	screens.register(&"trainer_card", "res://addons/wildgrass/party/trainer_card_screen.tscn")
 	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
