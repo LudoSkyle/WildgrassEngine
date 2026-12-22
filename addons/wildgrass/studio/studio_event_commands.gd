@@ -10,6 +10,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _Conditions := preload("res://addons/wildgrass/studio/studio_event_conditions.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioFogs := preload("res://addons/wildgrass/studio/studio_fogs.gd")
+const _LinePeople := preload("res://addons/wildgrass/studio/studio_line_people.gd")
 
 ## RPG Maker's numbers of Studio's buttons, as Button Input Processing (105)
 ## gives them; L3, R3, START and SELECT have no action in the engine.
@@ -298,6 +299,16 @@ func build_command(command: Dictionary) -> WgEventCommand:
 					else null
 				)
 				return graphic
+			# Another actor's: the one of the followers' line it is.
+			var given := WgEventScript.new()
+			given.source = (
+				"set_value(&%s, %s)"
+				% [
+					var_to_str(_LinePeople.SHEET % int(p[0])),
+					var_to_str(str(p[3]) if p.size() > 3 else "")
+				]
+			)
+			return given
 		204:
 			# Its panorama (0), fog (1) and battle background (2), each
 			# none for no name.

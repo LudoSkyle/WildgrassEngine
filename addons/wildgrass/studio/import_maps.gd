@@ -9,6 +9,7 @@ extends SceneTree
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioParticles := preload("res://addons/wildgrass/studio/studio_particles.gd")
+const _LinePeople := preload("res://addons/wildgrass/studio/studio_line_people.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 
 
@@ -53,6 +54,9 @@ func _initialize() -> void:
 	var numbers := importer.write_map_numbers()
 	if not numbers.is_empty():
 		print("map numbers, for transfers: %s" % numbers)
+	var actors := _LinePeople.write(args[0])
+	if not actors.is_empty():
+		print("the actors who may follow the player: %s" % actors)
 	var movement := importer.write_movement()
 	if not movement.is_empty():
 		print("Studio's paces, cadence and map keys: %s" % movement)

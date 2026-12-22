@@ -113,6 +113,7 @@ Rules:
 | `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
 | `config/title.json` `start_map`, `start_cell`, `start_direction` | Studio's start |
 | `config/movement.json` | Studio's walk and run paces and the walking cadence; the swamps' paces and the deep swamp's hold, half the time for 4 to 7 turns; the `menu` and `run` actions; the characters' shadow, `0 ombre translucide` (copied with the sheets), worn while switch 2 is on as a map is built, none on an event whose name starts with `§` or `¤` (`casts_shadow` off) |
+| `studio/actors.json` | the character sheet of each of Studio's actors (`Actors.rxdata`), for those variable 18 has follow the player; their sheets copied with the others |
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
 | `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |

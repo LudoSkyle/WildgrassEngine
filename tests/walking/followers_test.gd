@@ -789,3 +789,63 @@ func test_a_command_names_the_player_unless_the_hook_names_another() -> void:
 	)
 	assert_object(_world.events.character(-1, null)).is_same(follower)
 	assert_object(_world.events.character(0, null)).is_null()
+
+
+func test_held_the_line_stays_as_the_traveller_walks_until_its_next_step_once_released() -> void:
+	_field()
+	var first := _follower()
+	var second := _follower()
+	_step(RIGHT)
+	_step(RIGHT)
+	_world.followers.held = true
+	var stood := [first.cell, second.cell]
+	_step(RIGHT)
+	_step(DOWN)
+	_tick(0.1)
+	assert_array([first.cell, second.cell]).is_equal(stood)
+	assert_bool(first.visible).is_true()
+	# One joining is held too.
+	var third := _follower()
+	assert_bool(third.held).is_true()
+	_world.followers.held = false
+	_tick(0.1)
+	assert_array([first.cell, second.cell]).is_equal(stood)
+	_step(DOWN)
+	assert_that(first.cell).is_equal(Vector2i(8, 6))
+	_step(DOWN)
+	assert_that(first.cell).is_equal(Vector2i(8, 7))
+	# A new game holds no line.
+	_world.followers.held = true
+	_world.followers.reset()
+	assert_bool(_world.followers.held).is_false()
+
+
+func test_released_with_its_leader_unmoved_it_replays_its_step() -> void:
+	_field()
+	var follower := _follower()
+	_step(RIGHT)
+	_world.followers.held = true
+	_world.followers.held = false
+	_player.step(RIGHT)
+	assert_bool(follower.is_moving).is_true()
+	assert_that(follower.destination).is_equal(Vector2i(6, 5))
+
+
+func test_told_to_stay_on_a_cell_it_stays_until_its_leader_steps() -> void:
+	_field()
+	var follower := _follower()
+	_step(RIGHT)
+	follower.stay_at(Vector2i(2, 2), 0, UP)
+	_tick(0.1)
+	assert_array([follower.cell, follower.facing, follower.visible]).is_equal(
+		[Vector2i(2, 2), UP, true]
+	)
+	_step(RIGHT)
+	assert_that(follower.cell).is_equal(Vector2i(6, 5))
+
+
+func test_a_follower_not_saved_is_left_out_with_no_word() -> void:
+	_field()
+	_follower().saved = false
+	assert_array(_world.followers.state()["people"]).is_empty()
+	assert_array(_world.logged).is_empty()

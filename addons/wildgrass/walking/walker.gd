@@ -186,7 +186,7 @@ var led_step := false
 ## How long its step under way lasts, in seconds; 0 at rest.
 var step_seconds: float:
 	get:
-		return _length / _pace if is_moving and _pace > 0.0 else 0.0
+		return _length * _behind / _pace if is_moving and _pace > 0.0 else 0.0
 ## Steps started since it was made.
 var step_count := 0
 
@@ -198,6 +198,9 @@ var _to_cell := Vector2i.ZERO
 var _side_lift: Array = []
 var _to_level := 0
 var _length := 1
+## How many times its length its step under way is drawn over: more than 1
+## as it catches up with its cell (`walker_following.gd`).
+var _behind := 1.0
 var _progress := 0.0
 var _pace := 0.0
 ## The pace its legs keep: its pace out of the swamp it walks in.
@@ -525,7 +528,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 func _move(delta: float) -> float:
 	if _step_held:
 		return 0.0
-	_progress += delta * _pace / _length
+	_progress += delta * _pace / (_length * _behind)
 	if not _entered and _progress >= 1.0 - 0.5 / _length:
 		_entered = true
 		walkers.walker_entered.emit(self, _to_cell)
@@ -533,7 +536,8 @@ func _move(delta: float) -> float:
 		global_position = _from.lerp(_to, _progress)
 		_WalkerDrawing.lift(self)
 		return 0.0
-	var left := (_progress - 1.0) * _length / _pace
+	var left := (_progress - 1.0) * _length * _behind / _pace
+	_behind = 1.0
 	_finish_step()
 	return left
 
@@ -613,6 +617,7 @@ func _settle() -> void:
 	is_moving = false
 	is_jumping = false
 	is_sliding = false
+	_behind = 1.0
 	_WalkerDrawing.lift(self)
 	_cell = walkers.tiles.cell_of(global_position)
 	global_position = walkers.tiles.center_of(_cell)

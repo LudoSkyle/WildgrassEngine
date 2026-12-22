@@ -87,11 +87,12 @@ On `Wildgrass.protagonists`:
 | `take_back(name, parts := []) -> bool` | each part kept under `name` put back and forgotten; true if one was |
 | `has(name) -> bool`, `parts_of(name) -> Array[StringName]` | what is set aside under `name` |
 | `take_pokemon(indexes, name := "", keep := true) -> Array[WgPokemon]` | the party's Pokémon at `indexes` taken out, kept under `name` |
+| `pokemon_of(name := "") -> Array[WgPokemon]` | the Pokémon kept under `name` as their party, each read anew: changing one changes nothing kept |
 | `give_back_pokemon(name := "") -> int` | the Pokémon kept under `name` back in the party, else a box; how many |
 | `add_part(name, state, restore, reset) -> bool`, `part_names()` | a part of your own; false if the name is taken |
 | `current_value` | the story value holding the one played; `protagonist` |
 | signal `switched(from, to)` | after `switch_to()` |
-| signal `parts_changed` | after a switch, `set_aside()`, `take_back()` or `give_back_pokemon()` |
+| signal `parts_changed` | after a switch, `set_aside()`, `take_back()`, `take_pokemon()` keeping them, or `give_back_pokemon()` |
 
 The engine's parts are named by constants: `WgProtagonistsService.BAG`, `MONEY`, `PARTY`, `TRAINER`, `LOOK`, `POKEDEX`.
 

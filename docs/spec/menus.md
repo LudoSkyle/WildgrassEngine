@@ -1097,13 +1097,14 @@ Tests: `tests/events/introduction_test.gd::test_the_battles_music_is_kept_and_sa
 ### MNU-056 In a Studio project, its introduction's commands and scripts are the engine's
 
 Studio's commands 125 (money), 132 (the battles' music), 322 and 303 on
-the first actor (its sheet, its name); on another actor, left raw. The
+the first actor (its sheet, its name); on another actor, 322 gives its
+sheet to the one in the followers' line (STU-410), 303 is left raw. The
 sheets they show are copied with the maps'. Its scripts set the player's
 gender, name and look.
 
 - **Given** Studio's command 322 on the first actor with `hero`, **when**
   it is read, **then** the player is given the sheet `hero`; on the
-  second actor, the command is left raw.
+  second actor, that actor is.
 
 Tests: `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`,
 `tests/studio/script_context_characters_test.gd::test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them`
