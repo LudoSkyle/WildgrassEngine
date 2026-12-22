@@ -189,9 +189,11 @@ const FOLLOW := "\\[follow=([0-9]+)\\]"
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
 ## An event named starting so casts no shadow (`casts_shadow` off); one
-## named starting with `SUP` neither, as the reference.
+## named starting with `SUP` neither, drawn over whoever stands on its row
+## (`SUP_UNITS` further down), as the reference.
 const NO_SHADOW := "§"
 const SUP := "¤"
+const SUP_UNITS := 2.0
 ## The sheet of the reference's characters' shadow, among the characters'.
 const SHADOW_SHEET := "0 ombre translucide"
 ## An event drawn moved from its cell, in Studio's screen units (32 a
@@ -214,6 +216,9 @@ static var _script_battleback := RegEx.create_from_string(
 ## An event name's offsets (`OFFSET_UNITS`).
 static var _offset_x := RegEx.create_from_string("\\[offset_x=([0-9\\-]+)\\]")
 static var _offset_y := RegEx.create_from_string("\\[offset_y=([0-9\\-]+)\\]")
+## An event name's alias, naming it for the scripts
+## (`get_character(:name)`): `[alias=name]`.
+static var _alias := RegEx.create_from_string("\\[alias=([a-z\\-0-9_]+)\\]")
 ## An event name's height, the reference's `[z=N]`: under 1, drawn below
 ## the walkers (`WgWalker.below`); from 2 up, its own height
 ## (`WgWalker.height`, MVE-140); 1, the ground's, as without it.
@@ -598,7 +603,15 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	# Its sprite's rest: the walker keeps it as it moves and jumps.
-	sprite.position = offset_of(name) * (cell_size / OFFSET_UNITS)
+	var unit := cell_size / OFFSET_UNITS
+	sprite.position = offset_of(name) * unit
+	# Its shadow goes aside with it, not up or down, as the reference's.
+	node.shadow_offset = Vector2(sprite.position.x, 0.0)
+	if name.begins_with(SUP):
+		# Its sprite sorted by itself, that much further down, drawn as before.
+		node.y_sort_enabled = true
+		sprite.foot_line += sprite.position.y - SUP_UNITS * unit
+		sprite.position.y = SUP_UNITS * unit
 	node.add_child(sprite)
 	node.casts_shadow = not (name.begins_with(NO_SHADOW) or name.begins_with(SUP))
 	var raised := _height.search(name)
@@ -613,6 +626,12 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 ## units (`OFFSET_UNITS`): its `[offset_x=N]` and `[offset_y=N]`.
 static func offset_of(name: String) -> Vector2:
 	return Vector2(_tag_value(_offset_x, name), _tag_value(_offset_y, name))
+
+
+## The alias an event named `name` has for the scripts; "" without one.
+static func alias_of(name: String) -> String:
+	var found := _alias.search(name)
+	return found.get_string(1) if found != null else ""
 
 
 ## The number `tag` reads in an event's `name`; 0 without it.
