@@ -5699,3 +5699,180 @@ Why: Better than the reference: its Moongeist Beam and Sunsteel Strike
 are plain damaging moves; the main games, they ignore the target's ability
 as Mold Breaker does (Bulbapedia, Poképédia and the Pokémon fandom wiki
 saying so).
+
+## Generations 8 and 9: power, damage and blows
+
+The procedures of `newer_procedures.gd`, beside the others.
+
+### MOV-370 A three-hits move strikes three times
+
+`3hits` (Triple Dive, Surging Strikes): `multi_hit`, always three blows,
+whatever `multi_hit_counts` says; Surging Strikes' critical hits are its
+data's (`critical_rate`).
+
+- **Given** Triple Dive on a Fire type, **when** it is used, **then**
+  three blows, "It's super effective!" once, "Hit 3 times!".
+
+Tests: `tests/battle/newer_blows_test.gd::test_a_three_hits_move_always_strikes_three_times_its_effectiveness_said_once`
+
+### MOV-371 Population Bomb strikes up to ten times, each blow after the first drawing its accuracy
+
+As the reference: `triple_kick`, ten blows of the same power. A miss ends
+it; so does its target or its user fainting. With Skill Link, ten blows
+and no more accuracy drawn; with the Loaded Dice, 4 to 10 drawn and no more
+accuracy either; both, Skill Link's. The effectiveness is said at the tenth
+blow, or at the one its target faints from.
+
+- **Given** Population Bomb at 90 accuracy, **when** its fourth blow
+  misses, **then** three blows, "{pokemon} avoided the attack!", "Hit 3
+  times!".
+
+Tests: `tests/battle/newer_blows_test.gd::test_population_bomb_strikes_ten_times_with_the_same_power`,
+`tests/battle/newer_blows_test.gd::test_population_bomb_draws_its_accuracy_before_each_blow_and_a_miss_ends_it`,
+`tests/battle/newer_blows_test.gd::test_population_bomb_with_skill_link_draws_its_accuracy_once`,
+`tests/battle/newer_blows_test.gd::test_population_bomb_with_the_loaded_dice_strikes_4_to_10_times_with_no_more_accuracy`,
+`tests/battle/newer_blows_test.gd::test_population_bomb_stops_once_its_target_faints_its_effectiveness_said`
+
+### MOV-372 Scale Shot changes its user's stages once, after its blows
+
+`scale_shot`: `multi_hit`, its `stat_changes` (Speed +1, Defense −1) on its
+user, once.
+
+- **Given** Scale Shot drawn to 4, **when** it is used, **then** four
+  blows, then its user's Speed +1 and Defense −1, its target's unchanged.
+
+Tests: `tests/battle/newer_blows_test.gd::test_scale_shot_changes_its_user_s_stages_once_after_its_blows`
+
+### MOV-373 Double Iron Bash strikes twice, twice as hard and surely on a Minimized target
+
+`double_iron_bash`: `2hits`, with Stomp's rule, as the reference's.
+
+- **Given** a target that used Minimize, **when** Double Iron Bash is used,
+  **then** 120 power for each blow, and it cannot miss.
+
+Tests: `tests/battle/newer_blows_test.gd::test_double_iron_bash_strikes_twice_and_doubles_and_never_misses_a_minimized_target`
+
+### MOV-374 Water Shuriken's power and blows follow its user's form
+
+`water_shuriken`: `multi_hit`, but where the `battle` config's `form_moves`
+names its user's species and form (`greninja/1`), or its species alone, it
+has the `power` and `blows` given there: three blows of 20 from
+Ash-Greninja. The species and form are those its user looks like: a Pokémon
+transformed counts.
+
+- **Given** a Greninja of form 1, **when** it uses Water Shuriken,
+  **then** three blows of 20 power; of form 0, 2 to 5 of 15.
+- **Given** a form given a power and no blows, **then** its power, and
+  blows drawn as any multi-hit move's.
+
+Tests: `tests/battle/newer_blows_test.gd::test_water_shuriken_strikes_as_a_multi_hit_move_but_from_its_form`,
+`tests/battle/newer_blows_test.gd::test_the_config_gives_water_shuriken_its_form_s_blows`
+
+### MOV-375 Triple Arrows draws its flinch and its stage apart
+
+`triple_arrows`: 30 % for its status, 50 % for its stage, whatever the
+`chance` its data gives; each drawn for each target, its user's effects
+counting (Serene Grace: 60 % and always). Sheer Force takes both off.
+
+- **Given** Triple Arrows, **when** it is used 400 times, **then** a flinch in about 30 %,
+  Defense −1 in about 50 %, both in about 15 %.
+
+Tests: `tests/battle/newer_blows_test.gd::test_triple_arrows_draws_its_flinch_and_its_stage_apart`,
+`tests/battle/newer_blows_test.gd::test_triple_arrows_counts_serene_grace_on_both`,
+`tests/battle/newer_blows_test.gd::test_triple_arrows_draws_for_each_target_apart`
+
+Why: the reference draws each once for all its targets; the engine draws
+every added effect for each target (MOV-004).
+
+### MOV-376 Steel Beam costs its user half its max HP, hit or missed
+
+`steel_beam`: Mind Blown's rule (`HALF_MAX_HP` of `recoil.gd`), rounded up,
+none from a Magic Guard; but a Pokémon of Damp does not stop it
+(`STOPPED_BY_DAMP`: Mind Blown alone).
+
+- **Given** Steel Beam that misses, **when** it is used, **then** its user
+  loses half its max HP.
+- **Given** a Pokémon of Damp on the field, **when** Steel Beam is used,
+  **then** it hits.
+
+Tests: `tests/battle/newer_power_test.gd::test_steel_beam_costs_half_its_user_s_max_hp_hit_or_missed`,
+`tests/battle/newer_power_test.gd::test_steel_beam_spares_a_magic_guard_and_no_damp_stops_it`
+
+Why: Better than the reference: its Steel Beam fails with Damp on the field;
+the main games' Damp stops Self-Destruct, Explosion, Mind Blown and Misty
+Explosion only (Poképédia and the Pokémon fandom wiki listing those four).
+
+### MOV-377 Hard Press, Grav Apple and Infernal Parade follow the target or the field
+
+`hard_press`: Wring Out's power, 100 at most, 1 at least. `grav_apple`: 1.5
+times its power under Gravity, rounded down. `infernal_parade`: twice its
+power on a target with a status.
+
+- **Given** a target at half its HP, **when** Hard Press is used, **then**
+  50 power.
+- **Given** Gravity, **when** Grav Apple (85) is used, **then** 127 power.
+- **Given** a burnt target, **when** Infernal Parade (60) is used,
+  **then** 120 power; its user burnt, 60.
+
+Tests: `tests/battle/newer_power_test.gd::test_hard_press_has_100_power_at_full_hp_and_1_at_least`,
+`tests/battle/newer_power_test.gd::test_grav_apple_has_half_more_power_under_gravity`,
+`tests/battle/newer_power_test.gd::test_infernal_parade_doubles_on_a_status_and_bitter_malice_does_not`
+
+### MOV-378 Bitter Malice only lowers its target's Attack
+
+`bitter_malice` is `basic`: its power stays its own on a target with a
+status.
+
+- **Given** a burnt target, **when** Bitter Malice (75) is used, **then**
+  75 power, and its Attack −1.
+
+Tests: `tests/battle/newer_power_test.gd::test_infernal_parade_doubles_on_a_status_and_bitter_malice_does_not`
+
+Why: Better than the reference: it doubles its power on a status, the rule
+of Legends: Arceus; from Scarlet and Violet on it lowers the Attack instead
+(Poképédia and the Pokémon fandom wiki saying so).
+
+### MOV-379 Collision Course and Electro Drift hit a third harder when super effective
+
+`super_duper_effective`: its damage × 5461 / 4096, rounded down, when the
+target's types make it super effective.
+
+- **Given** a target it is super effective on, **when** Collision Course is
+  used, **then** 1.333 times the damage of a plain move of its power; on
+  any other, the same.
+
+Tests: `tests/battle/newer_power_test.gd::test_a_super_duper_effective_move_hits_a_third_harder_only_when_super_effective`
+
+### MOV-380 The genies' storms never miss in rain
+
+`genies_storm` (Bleakwind, Wildbolt and Sandsear Storm): sure in a rain that
+is felt, its own accuracy in any other weather, harsh sunlight included.
+
+- **Given** rain, **when** Bleakwind Storm (80) is used, **then** it cannot
+  miss; under a Cloud Nine, or in the sun, 80.
+
+Tests: `tests/battle/newer_power_test.gd::test_a_genie_s_storm_never_misses_in_rain_and_keeps_its_accuracy_in_the_sun`,
+`tests/battle/newer_power_test.gd::test_a_genie_s_storm_may_miss_in_a_rain_no_one_feels`
+
+### MOV-381 `custom_stats_based` is Psyshock's other name
+
+The reference's name for the moves hitting with one stat against another
+category's (Psyshock, Psystrike, Secret Sword): the engine's `psyshock`.
+
+- **Given** a special move of `custom_stats_based`, **when** its target's
+  Special Defense doubles, **then** the same damage; its Defense, less.
+
+Tests: `tests/battle/newer_power_test.gd::test_custom_stats_based_is_psyshock_s_other_name`
+
+### MOV-382 The AI weighs these moves for the blows they may land
+
+From level 3, as the other multi-hit moves: 3 for `3hits`, 2 for Double
+Iron Bash, 3.1 for Scale Shot and Water Shuriken (4.5 with the Loaded Dice,
+5 with Skill Link; its form's blows where `form_moves` sets them), 6 for
+Population Bomb (7 with the Loaded Dice, 10 with Skill Link).
+
+- **Given** a trainer's AI of level 3, **when** it weighs Population Bomb,
+  **then** as one blow of six times its power.
+
+Tests: `tests/battle/newer_blows_test.gd::test_the_ai_weighs_the_blows_each_may_land`,
+`tests/battle/newer_blows_test.gd::test_the_ai_weighs_water_shuriken_s_blows_from_its_form`

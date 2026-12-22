@@ -390,16 +390,18 @@ static func _terrain_with_item(
 
 ## A multi-hit move: its kind, times the power of the blows it may land.
 static func _multi_hit(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
-	var hits := MULTI_HITS
-	if user.active_item(battle) == &"loaded_dice":
-		hits = LOADED_DICE_HITS
+	return blows_weight(battle, move, user, target, expected_hits(battle, user))
+
+
+## The blows a multi-hit move of `user` may land, on average.
+static func expected_hits(battle: WgBattle, user: WgBattler) -> float:
 	if user.ability == &"skill_link":
-		hits = SKILL_LINK_HITS
-	return _blows(battle, move, user, target, hits)
+		return SKILL_LINK_HITS
+	return LOADED_DICE_HITS if user.active_item(battle) == &"loaded_dice" else MULTI_HITS
 
 
 static func _two_hits(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
-	return _blows(battle, move, user, target, 2.0)
+	return blows_weight(battle, move, user, target, 2.0)
 
 
 ## Triple Kick: weighed for six times its power (10 + 20 + 30), as the
@@ -407,7 +409,7 @@ static func _two_hits(battle: WgBattle, move: WgMove, user: WgBattler, target: W
 static func _triple_kick(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
 ) -> float:
-	return _blows(battle, move, user, target, TRIPLE_KICK_HITS)
+	return blows_weight(battle, move, user, target, TRIPLE_KICK_HITS)
 
 
 ## Endeavor, as the reference's: none on a target its type keeps it off
@@ -429,7 +431,9 @@ static func _endeavor(
 	return weight * minf(0.5 + gap / mean * ENDEAVOR_SCALE, 1.5)
 
 
-static func _blows(
+## The weight of a move landing `hits` blows: its kind's, times the weight of
+## their power put together.
+static func blows_weight(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler, hits: float
 ) -> float:
 	var procedure: _Procedure = battle.procedures.procedure_for(move)

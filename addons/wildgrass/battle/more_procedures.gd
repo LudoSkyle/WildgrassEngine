@@ -100,3 +100,4 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 static func register(battles: WgBattlesService) -> void:
 	for name: StringName in PROCEDURES:
 		battles.register_procedure(name, PROCEDURES[name])
+	preload("res://addons/wildgrass/battle/newer_procedures.gd").register(battles)
