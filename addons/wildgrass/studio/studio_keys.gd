@@ -1,7 +1,9 @@
 ## Studio's keys. Its buttons are the Godot actions the engine already takes
 ## for them: A `ui_accept`, B `ui_cancel`, X `ui_focus_next`, Y
 ## `ui_focus_prev`, the directions `ui_up`… The map's menu has its own
-## action, `menu`; L, R, L2 and R2 theirs, `button_l`… (the PC's). Each
+## action, `menu`; L, R, L2 and R2 theirs, `button_l`… (the PC's); L3, R3,
+## START, SELECT and HOME theirs too, `button_l3`…, which only scripts read
+## (`input.press(&"START")`), on the reference's keys alone. Each
 ## gets Studio's keyboard keys, by their place on the keyboard: Z Q S D on
 ## an AZERTY keyboard are W A S D on a QWERTY one.
 ## Each gets the engine's joypad buttons too (`pad_defaults.gd`), the
@@ -29,6 +31,11 @@ const KEYS: Dictionary[String, Array] = {
 	"button_r": [KEY_G, KEY_3, KEY_KP_9],
 	"button_l2": [KEY_R],
 	"button_r2": [KEY_T],
+	"button_l3": [KEY_4, KEY_Y, KEY_F2],
+	"button_r3": [KEY_5, KEY_U, KEY_F3],
+	"button_start": [KEY_J, KEY_INSERT],
+	"button_select": [KEY_H, KEY_PAUSE],
+	"button_home": [KEY_SEMICOLON, KEY_HOME],
 }
 
 ## Studio's buttons as its scripts name them (`Input.press?(:B)`): the
@@ -47,6 +54,11 @@ const BUTTON_ACTIONS: Dictionary[StringName, String] = {
 	&"R": "button_r",
 	&"L2": "button_l2",
 	&"R2": "button_r2",
+	&"L3": "button_l3",
+	&"R3": "button_r3",
+	&"START": "button_start",
+	&"SELECT": "button_select",
+	&"HOME": "button_home",
 }
 
 

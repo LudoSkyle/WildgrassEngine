@@ -289,3 +289,46 @@ func test_has_skill_knows_a_move_by_studio_s_number_too() -> void:
 		)
 		. is_equal([true, true, true, false, false, true])
 	)
+
+
+func test_the_french_names_add_store_and_name_pokemon_as_the_english_ones() -> void:
+	await _world.run_script(
+		(
+			'ajouter_pokemon(&"togepi", 7)\najouter_stocker_pokemon(&"porygon", 8)\n'
+			+ 'ajouter_pokemon_param({id = &"togepi", level = 9})\n'
+			+ 'ajouter_oeuf(&"porygon")\nstocker_pokemon(&"togepi", 10)'
+		)
+	)
+	(
+		assert_array(
+			_world.party.all().map(
+				func(made: WgPokemon) -> Array: return [made.species, made.level, made.egg_how]
+			)
+		)
+		. is_equal(
+			[
+				[&"togepi", 7, &""],
+				[&"porygon", 8, &""],
+				[&"togepi", 9, &""],
+				[&"porygon", 1, &"received"]
+			]
+		)
+	)
+	assert_array([_world.boxes.at(0, 0).species, _world.boxes.at(0, 0).level]).is_equal(
+		[&"togepi", 10]
+	)
+	# Named on the naming screen, as `rename_pokemon` and `add_rename_pokemon`.
+	for script: String in [
+		"await renommer_pokemon(0, 4)", 'await ajouter_renommer_pokemon(&"porygon", 5, false, 3)'
+	]:
+		var done := [false]
+		var run := func() -> void:
+			await _world.run_script(script)
+			done[0] = true
+		run.call()
+		var naming := _world.screens.top() as WgNamingScreen
+		assert_int(naming.max_length).is_equal(4 if script.contains("renommer_pokemon(0") else 3)
+		naming.confirm()
+		await get_tree().process_frame
+		assert_bool(done[0]).is_true()
+	assert_array([_world.party.size(), _world.party.at(4).level]).is_equal([5, 5])

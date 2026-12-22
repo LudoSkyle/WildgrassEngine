@@ -14,6 +14,7 @@
 - [Save the game](Save-the-game)
 - [Add a menu entry](Add-a-menu-entry)
 - [Show the trainer card](Show-the-trainer-card)
+- [Enter the Hall of Fame](Enter-the-Hall-of-Fame)
 - [Add an option](Add-an-option)
 - [Change the controls](Change-the-controls)
 - [Add a debug option](Add-a-debug-option)

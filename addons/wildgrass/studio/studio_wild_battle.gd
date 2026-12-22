@@ -192,7 +192,7 @@ func add_roaming_pokemon(chance: int, proc_id: int, pokemon: Variant) -> _Studio
 		int(route.get("zone_type", 0)), WgEncounterTable.GROUND
 	)
 	var made := _encounters.roaming.add(given, maps, terrain, int(route.get("tag", 0)), chance)
-	return _StudioPokemon.new(made.pokemon, events.texts) if made != null else null
+	return _StudioPokemon.new(made.pokemon, events.texts, events.party) if made != null else null
 
 
 ## Stops `pokemon` from roaming (`remove_roaming_pokemon`).
@@ -215,7 +215,10 @@ func roaming_pokemons() -> Array[WgRoamer]:
 func each_roaming_pokemon(block: Callable) -> void:
 	var events := _events_service()
 	for roamer in _encounters.roaming.all():
-		block.call(_StudioPokemon.new(roamer.pokemon, events.texts if events != null else null))
+		var party: WgPartyService = events.party if events != null else null
+		block.call(
+			_StudioPokemon.new(roamer.pokemon, events.texts if events != null else null, party)
+		)
 
 
 ## The world map was seen: every roaming Pokémon is spotted

@@ -133,14 +133,11 @@ enum Sw {
 # gdlint: enable=enum-element-name
 
 const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
-const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioDaycare := preload("res://addons/wildgrass/studio/studio_daycare.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
 const _StudioParticleWords := preload("res://addons/wildgrass/studio/studio_particle_words.gd")
-const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
-const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
@@ -207,7 +204,7 @@ var wild_battle: _StudioWildBattle:
 var quests: _StudioQuestWords:
 	get:
 		var found: WgQuestsService = _events().quests
-		return _StudioQuestWords.new(found) if found != null else null
+		return _StudioQuestWords.new(found, _events().story) if found != null else null
 ## The dynamic lights, as Studio's scripts call them (`dynamic_light`,
 ## `<module>::DynamicLight`, feature 40); null without them.
 var dynamic_light: _StudioLightWords:
@@ -287,11 +284,19 @@ func set_self_switch(on: bool, letter: String, event_id := 0, map_id := 0) -> vo
 		set_local(letter, on, event_id, map)
 
 
+func set_ss(on: bool, letter: String, event_id := 0, map_id := 0) -> void:
+	set_self_switch(on, letter, event_id, map_id)
+
+
 ## True if local switch `letter` of event `event_id` of the map numbered
 ## `map_id` is on (0: as `set_self_switch`).
 func get_self_switch(letter: String, event_id := 0, map_id := 0) -> bool:
 	var map := _map_named(map_id)
 	return (map_id == 0 or not map.is_empty()) and local(letter, event_id, map)
+
+
+func get_ss(letter: String, event_id := 0, map_id := 0) -> bool:
+	return get_self_switch(letter, event_id, map_id)
 
 
 ## Studio's `pick_item`: an item found on the ground, its event gone for
@@ -549,6 +554,14 @@ func wait_character_move_completion(event_id := -1) -> void:
 	wait_event(event_id)
 
 
+func attendre_event(event_id := -1) -> void:
+	wait_event(event_id)
+
+
+func attendre_fin_deplacement_cet_event(event_id := -1) -> void:
+	wait_event(event_id)
+
+
 ## This event finds its way (a character's `find_path`).
 func find_path(options: Dictionary) -> void:
 	var walking := _self_character()
@@ -609,6 +622,12 @@ func emotion_on_multiple_npc(
 ) -> void:
 	for char_id: Variant in chars_id:
 		emotion(type, int(char_id), wait, params)
+
+
+func emotion_on_multiple_pnj(
+	type: Variant, chars_id: Array = [0], wait: Variant = 34, params: Variant = {}
+) -> void:
+	emotion_on_multiple_npc(type, chars_id, wait, params)
 
 
 ## This event, or in a route's step the character moving, as Studio's.

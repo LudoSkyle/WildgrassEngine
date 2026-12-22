@@ -382,7 +382,7 @@ static func _is_species(pokemon: WgPokemon, id: Variant) -> bool:
 
 func _view(pokemon: WgPokemon) -> _StudioPokemon:
 	var events: WgEventsService = _events.get_ref()
-	return _StudioPokemon.new(pokemon, events.texts if events != null else null)
+	return _StudioPokemon.new(pokemon, events.texts if events != null else null, _party.get_ref())
 
 
 ## A move's name: `move` itself, or the move of Studio's number `move`;

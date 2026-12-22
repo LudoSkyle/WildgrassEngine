@@ -13,7 +13,7 @@ This page covers saved games: slots and their files, what is saved, saving and l
 - The game is not written while a battle is open: `write()` answers false (a game's own code asking to save during a battle; the map's lists stand still then).
 - Options are not saved with a game: they are the player's, for every game (see [Add an option](Add-an-option)).
 
-The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`, `encounters`, `zones`, `nuzlocke`, `mining`, `followers`, `ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
+The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`, `encounters`, `zones`, `nuzlocke`, `hall_of_fame`, `mining`, `followers`, `ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
 
 ## Where things go
 
@@ -114,6 +114,7 @@ The saves folder is the project setting *wildgrass/paths/saves* (`user://`). A g
 	"game_version": "1.1",
 	"saved_at": "2026-11-21T10:12:00",
 	"summary": { "seconds": 3754.2, "map": "town", "stars": 3 },
+	"writes": 12,
 	"parts": { "story": {}, "bag": {}, "my_game_walks": { "steps": 42, "visited": ["town"] } }
 }
 ```
@@ -167,6 +168,7 @@ The option is listed last in the options' default `order`. A game with its own `
 | Call | Does |
 |---|---|
 | `slot` | the slot of the game played; 0: none yet |
+| `writes` | how many times the game played was written (RPG Maker's save count): each file holds its own write; a load reads it back, a new game starts at 0 |
 | `write(slot = 0)` | writes the game; false, logged, if it cannot |
 | `write_quietly(slot = 0)` | the autosave's write: the parts read now, the file made on a thread (at once where `threaded` is false, as on a web export without threads); `written_quietly(slot)` once in place, no `save` sound |
 | `is_writing()`, `finish_writing()` | whether a quiet write runs; waits for it (a save, a load, a new game, the title and the engine's end do) |

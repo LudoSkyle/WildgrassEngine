@@ -21,7 +21,7 @@ var temp_team: Array:
 		var events := _events()
 		if events != null and events.party != null:
 			for chosen: WgPokemon in events.party.chosen_team():
-				team.append(_StudioPokemon.new(chosen, events.texts))
+				team.append(_StudioPokemon.new(chosen, events.texts, events.party))
 		return team
 ## The background of the battles to come, a picture of the game's
 ## `graphics/battlebacks/`, until the next warp (`Wildgrass.battles

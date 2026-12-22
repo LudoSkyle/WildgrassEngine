@@ -479,15 +479,17 @@ The script waits for the screen, then 2 ticks, as the reference. `:select` makes
 count, species excluded by Studio's numbers; `:absofusion` opens the `fuse`
 mode, `extend_data` `[species, [species fused into it]]`, and `:separate`
 the `separate` mode, `extend_data` the species, by ids or Studio's numbers,
-the variable -1 (PTY-061 to PTY-066); the modes not handled yet are logged,
-the variable -1.
+the variable -1 (PTY-061 to PTY-066); `:item` opens the `use` mode and
+`:hold` the `give` mode, `extend_data` the item by id or Studio's number,
+the chosen index into the variable; any other mode opens the `menu` mode.
 
 - **Given** `call_party_menu(45)`, **when** the second Pokémon is
   selected, **then** variable 45 is 1 and the script goes on.
 
 Tests: `tests/studio/script_context_party_test.gd::test_call_party_menu_chooses_into_its_variable_and_the_list_waits`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp`,
-`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_are_told_not_handled`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_item_and_hold_use_or_give_an_item_by_id_or_number`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_open_it_as_the_menu`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_absofusion_and_separate_open_the_fuse_and_separate_modes`
 
 ## Fusions
@@ -1099,3 +1101,14 @@ empties.
 Tests: `tests/party/protagonists_test.gd::test_a_game_s_own_part_is_switched_with_the_others`,
 `tests/party/protagonists_test.gd::test_a_part_not_added_is_logged_and_skipped`
 
+### PTY-090 Growing or gaining experience may force the evolution
+
+`Wildgrass.party.grow(pokemon, levels, forced)` and
+`give_experience(pokemon, amount, forced)` pass `forced` (false by
+default) to `evolve()`: an evolution on the way may not be cancelled.
+
+- **Given** Pichu evolving at 11, **when** it grows a level and its
+  evolution is cancelled, **then** a Pichu; forced, cancelling does
+  nothing and it evolves; the same gaining experience.
+
+Tests: `tests/studio/grow_words_test.gd::test_an_evolution_cancelled_unless_forced`

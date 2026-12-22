@@ -13,7 +13,8 @@ enum Kind {
 	## Local switch `letter` is on (`on`) or off: of the event, or of event
 	## `event` of `map` (empty: the map the list started on).
 	LOCAL_SWITCH,
-	## The timer shows at least (`on`) or at most `value` seconds.
+	## The timer is on and shows at least (`on`) or at most `value` seconds;
+	## off: false.
 	TIMER,
 	## Character `number` (-1 the player, 0 this event) faces `direction`.
 	FACING,
@@ -54,8 +55,26 @@ enum Kind {
 	## `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played:
 	## false.
 	BATTLE_RESULT,
+	## The party's Pokémon at `number` (0 the first) passes `check` with
+	## `what`; none there: false.
+	POKEMON,
 }
 enum Comparison { EQUAL, AT_LEAST, AT_MOST, MORE, LESS, NOT_EQUAL }
+## POKEMON: what is checked.
+enum Check {
+	## It has HP left, no egg.
+	ALIVE,
+	## The name it shows, translated, is `what`.
+	NAMED,
+	## It knows the move `what`, no egg.
+	KNOWS,
+	## It holds the item `what`.
+	HOLDS,
+	## Its ability is `what`.
+	ABILITY,
+	## Its status is `what` (empty: none).
+	STATUS,
+}
 
 ## The facings `reaches` follows.
 const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]
@@ -92,6 +111,9 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGH
 @export_multiline var source := ""
 ## BATTLE_RESULT: the results it holds for.
 @export var results: Array[StringName] = []
+## POKEMON: what is checked, and against what.
+@export var check := Check.ALIVE
+@export var what: StringName = &""
 
 
 ## A script condition (`SCRIPT`) may wait (`_Run.branch_on_script()`); any
@@ -138,10 +160,10 @@ func _holds(running: _Run) -> bool:
 			var flag := running.local_switch(letter, event, map)
 			return not flag.is_empty() and story.has(flag) == on
 		Kind.TIMER:
-			var seconds: Variant = running.events.values.timer_seconds()
-			if seconds == null:
+			var values := running.events.values
+			if not values.is_timer_on():
 				return false
-			return int(seconds) >= value if on else int(seconds) <= value
+			return values.timer_seconds() >= value if on else values.timer_seconds() <= value
 		Kind.FACING:
 			var walker := running.character(number)
 			return walker != null and walker.facing == direction
@@ -179,6 +201,10 @@ func _holds(running: _Run) -> bool:
 			return running.check_script(source)
 		Kind.BATTLE_RESULT:
 			return running.battle_result in results
+		Kind.POKEMON:
+			var party := running.events.party
+			var pokemon := party.at(number) if party != null else null
+			return pokemon != null and _passes(pokemon, running.events.texts)
 		Kind.CELL:
 			var walker := running.character(number)
 			if walker == null:
@@ -199,6 +225,23 @@ func _holds(running: _Run) -> bool:
 
 
 # gdlint: enable=max-returns
+
+
+## Whether `pokemon` passes `check`; its name as `texts` shows it.
+func _passes(pokemon: WgPokemon, texts: WgTextsService) -> bool:
+	match check:
+		Check.ALIVE:
+			return pokemon.is_alive()
+		Check.NAMED:
+			var shown := pokemon.display_name()
+			return (texts.label(shown) if texts != null else shown) == String(what)
+		Check.KNOWS:
+			return not pokemon.is_egg() and pokemon.knows(what)
+		Check.HOLDS:
+			return pokemon.held_item == what
+		Check.ABILITY:
+			return pokemon.ability == what
+	return pokemon.status == what
 
 
 func _compare(left: int, right: int) -> bool:

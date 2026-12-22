@@ -85,8 +85,12 @@ func follower_entities() -> Array:
 
 
 func _views(found: Array) -> Array:
-	var texts: WgTextsService = (_events.get_ref() as WgEventsService).texts
-	return found.map(func(pokemon: WgPokemon) -> Variant: return _StudioPokemon.new(pokemon, texts))
+	var events := _events.get_ref() as WgEventsService
+	var texts: WgTextsService = events.texts
+	var party: WgPartyService = events.party
+	var view := func(pokemon: WgPokemon) -> Variant:
+		return _StudioPokemon.new(pokemon, texts, party)
+	return found.map(view)
 
 
 func _followers() -> WgFollowersService:

@@ -34,7 +34,7 @@ var storage: _StudioStorage:
 var env: _StudioEnv:
 	get:
 		var zones: WgZonesService = _events().zones
-		return _StudioEnv.new(zones) if zones != null else null
+		return _StudioEnv.new(zones, _events()) if zones != null else null
 
 ## The mining game's record and modes as Studio's scripts see them
 ## (`PFM.game_state.mining_game`); null without the mining game.
@@ -49,6 +49,10 @@ var mining: _StudioMining:
 ## closes. Without screens, reported.
 func start_pc() -> void:
 	await _open_boxes({})
+
+
+func demarrer_pc() -> void:
+	await start_pc()
 
 
 ## Opens the box screen as `GamePlay.open_pokemon_storage_system` does: only

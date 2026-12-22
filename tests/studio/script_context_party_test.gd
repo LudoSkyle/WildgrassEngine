@@ -775,19 +775,68 @@ func test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_te
 	)
 
 
-func test_call_party_menu_s_other_modes_are_told_not_handled() -> void:
+func test_call_party_menu_s_item_and_hold_use_or_give_an_item_by_id_or_number() -> void:
+	_party_data()
+	var pikachu := _world.pokemon.make(&"pikachu", 5)
+	_world.party.add(pikachu)
+	var potion := WgItem.new()
+	potion.id = &"potion"
+	potion.name = "Potion"
+	potion.kind = &"heal"
+	potion.pocket = &"medicine"
+	potion.usable = true
+	potion.data = {"hp": 20, "number": 17}
+	_world.items.register(potion)
+	_world.bag.add(&"potion", 3)
+	var ended := []
+	_running('set_gv(43, 5)\nawait call_party_menu(43, actors, &"hold", &"potion")', ended)
+	await _settle()
+	var screen := _world.screens.top() as WgPartyScreen
+	assert_array([screen.mode, screen.item]).is_equal([&"give", &"potion"])
+	await _until_ended(ended)
+	assert_array([_world.story.value(&"variable_43"), pikachu.held_item]).is_equal([0, &"potion"])
+	# Studio's number of the item; cancelled, none.
+	pikachu.hp = 1
+	_running('set_gv(44, 5)\nawait call_party_menu(44, actors, &"item", 17)', ended)
+	await _settle()
+	screen = _world.screens.top() as WgPartyScreen
+	assert_array([screen.mode, screen.item]).is_equal([&"use", &"potion"])
+	await _until_ended(ended)
+	assert_array([_world.story.value(&"variable_44"), pikachu.hp]).is_equal([0, pikachu.max_hp()])
+	_running('set_gv(45, 5)\nawait call_party_menu(45, actors, &"hold", &"potion")', ended)
+	await _settle()
+	_world.press("ui_cancel")
+	await _settle()
+	assert_int(_world.story.value(&"variable_45")).is_equal(-1)
+
+
+func test_call_party_menu_s_other_modes_open_it_as_the_menu() -> void:
 	_party_data()
 	_world.party.add(_world.pokemon.make(&"pikachu", 5))
-	await _world.run_script('set_gv(43, 0)\nawait call_party_menu(43, actors, &"hold", &"potion")')
+	var ended := []
+	_running('set_gv(43, 0)\nawait call_party_menu(43, actors, &"spin")', ended)
+	await _settle()
+	assert_str((_world.screens.top() as WgPartyScreen).mode).is_equal("menu")
+	_world.press("ui_cancel")
+	await _settle()
+	assert_array(ended).is_equal([true])
 	assert_int(_world.story.value(&"variable_43")).is_equal(-1)
-	(
-		assert_array(
-			_world.logged.filter(
-				func(line: String) -> bool: return line.contains("the party screen's mode hold")
-			)
-		)
-		. is_not_empty()
-	)
+	assert_array(_world.logged_lines("the party screen's mode")).is_empty()
+
+
+## Takes the first Pokémon, reading each message, until the script ends.
+func _until_ended(ended: Array) -> void:
+	var count := ended.size()
+	_world.press("ui_accept")
+	for _frame in 120:
+		if ended.size() > count:
+			return
+		await get_tree().process_frame
+		var box := _world.dialogue.box
+		if box != null and box.visible and _world.screens.top() == box:
+			box.set_process(false)
+			box.advance(10.0)
+			_world.press("ui_accept")
 
 
 func test_call_party_menu_s_absofusion_and_separate_open_the_fuse_and_separate_modes() -> void:

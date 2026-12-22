@@ -84,6 +84,8 @@ var battles: WgBattlesService
 var nuzlocke: WgNuzlockeService
 ## The mining game, its record.
 var mining: WgMiningService
+## The victories registered and their scene (feature 49).
+var hall_of_fame: WgHallOfFameService
 var audio: WgAudioService
 var daytime: WgDaytimeService
 ## Berry trees (feature 28).
@@ -179,6 +181,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	temporary_forms = WgTemporaryForms.new(party, daytime)
 	daytime.clock_minute_changed.connect(temporary_forms.tell_minute)
 	daycare = make(&"daycare", WgDaycareService, [log, pokemon, bag])
+	hall_of_fame = make(&"hall_of_fame", WgHallOfFameService, [log, party, clock, trainer])
+	hall_of_fame.maker = pokemon
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
 	walkers.traveller_stepped.connect(party.egg_step)
@@ -223,6 +227,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.quests = quests
 	events.pokedex = pokedex
 	events.zones = zones
+	events.values.layer = screen_layer
 	events.pokemon = pokemon
 	events.trainer = trainer
 	events.species = species
@@ -308,6 +313,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	boxes.pokedex = pokedex
 	party.evolutions.daytime = daytime
 	daytime.story = story
+	weather.story = story
 	encounters.party = party
 	encounters.roaming.maker = pokemon
 	hooks.add(WgRoaming.MOVE_HOOK, &"wildgrass_roaming", encounters.roaming.move_as_the_reference)
@@ -356,6 +362,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_steps.battles = battles
 	mining.screens = screens
 	mining.audio = audio
+	hall_of_fame.screens = screens
 	encounters.start = battles.start_wild
 	encounters.allied = battles.wild_allies
 	events.encounters = encounters
@@ -468,6 +475,9 @@ func _register_screens() -> void:
 	screens.register(&"hatching", "res://addons/wildgrass/party/hatching_screen.tscn")
 	screens.register(&"field_move", "res://addons/wildgrass/party/field_move_screen.tscn")
 	screens.register(&"graveyard", "res://addons/wildgrass/battle/graveyard_screen.tscn")
+	screens.register(
+		&"hall_of_fame", "res://addons/wildgrass/hall_of_fame/hall_of_fame_screen.tscn"
+	)
 	screens.register(&"boxes", "res://addons/wildgrass/party/boxes_screen.tscn")
 	screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
 	screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
@@ -508,6 +518,7 @@ func _register_screens() -> void:
 	screens.register(&"voltorb_flip", "res://addons/wildgrass/games/voltorb_flip_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
 	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
+	screens.register(&"timer", "res://addons/wildgrass/events/timer_display.tscn")
 	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")
 	screens.register(&"species_view", "res://addons/wildgrass/debug/species_view_screen.tscn")
 
@@ -538,6 +549,7 @@ func _add_parts() -> void:
 	save.add_part(&"honey_trees", honey_trees.state, honey_trees.restore, honey_trees.reset)
 	save.add_part(&"zones", zones.state, zones.restore, zones.reset)
 	save.add_part(&"nuzlocke", nuzlocke.state, nuzlocke.restore, nuzlocke.reset)
+	save.add_part(&"hall_of_fame", hall_of_fame.state, hall_of_fame.restore, hall_of_fame.reset)
 	save.add_part(&"mining", mining.state, mining.restore, mining.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
@@ -553,6 +565,9 @@ func _add_parts() -> void:
 	save.add_part(&"protagonists", protagonists.state, protagonists.restore, protagonists.reset)
 	save.add_part(&"audio", audio.state, audio.restore_state, audio.reset_state)
 	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
+	save.add_part(
+		&"timer", events.values.timer_state, events.values.restore_timer, events.values.reset_timer
+	)
 	# After the lists: stopping them all drops the frame until changed.
 	save.add_part(
 		&"messages", events.messages.state, events.messages.restore, events.messages.reset

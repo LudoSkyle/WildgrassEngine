@@ -7,6 +7,10 @@ extends "res://addons/wildgrass/studio/studio_battle_words.gd"
 
 const _StudioClock := preload("res://addons/wildgrass/studio/studio_clock.gd")
 const _StudioTrainerData := preload("res://addons/wildgrass/studio/studio_trainer_data.gd")
+## A local variable's true and false, as the story keeps them: a value is
+## a number or a text.
+const TRUE_KEPT := "studio:true"
+const FALSE_KEPT := "studio:false"
 
 
 ## True if the event on the cell the player faces, at its height, starts by
@@ -41,7 +45,11 @@ func event_calling(common: int, event_id: int) -> bool:
 ## event_id, name, …)` for one of the map numbered `map_id`. The
 ## operation, done first, changes it: `&"set"`, `&"del"`, `&"add"`,
 ## `&"sub"`, `&"mul"`, `&"div"`, `&"mod"`, `&"count"` (one more),
-## `&"uncount"` (one less). Returns what it holds after.
+## `&"uncount"` (one less), and Ruby's on true and false: `&"toggle"`
+## (not), `&"and"`, `&"or"` (the operand or the variable, as Ruby's: only
+## false and nil are false, 0 is true), `&"xor"` (two numbers' bits, or
+## true or false against the operand). Returns what it holds after; true
+## and false are kept as texts and read back as they were set.
 func get_local_variable(...args: Array) -> Variant:
 	var at := 0
 	var event_id := 0
@@ -59,7 +67,7 @@ func get_local_variable(...args: Array) -> Variant:
 		return null
 	var operation: StringName = StringName(str(args[at + 1])) if args.size() > at + 1 else &""
 	var operand: Variant = args[at + 2] if args.size() > at + 2 else null
-	var held: Variant = _story().value(name)
+	var held: Variant = _read_kept(_story().value(name))
 	match operation:
 		&"":
 			return held
@@ -89,11 +97,24 @@ func get_local_variable(...args: Array) -> Variant:
 			held += 1
 		&"uncount":
 			held -= 1
+		&"toggle":
+			held = not _true_in_ruby(held)
+		&"and":
+			held = operand if _true_in_ruby(held) else held
+		&"or":
+			held = held if _true_in_ruby(held) else operand
+		&"xor":
+			if held is int and operand is int:
+				held = held ^ operand
+			elif held is bool:
+				held = held != _true_in_ruby(operand)
+			else:
+				_unsupported("get_local_variable's xor of %s" % type_string(typeof(held)))
 		_:
 			_unsupported("get_local_variable's operation %s" % operation)
 			return held
-	_story().set_value(name, held)
-	return _story().value(name)
+	_story().set_value(name, _kept(held))
+	return _read_kept(_story().value(name))
 
 
 ## Sets local variable `id_var` of event `id_event` (0: this one) of the
@@ -101,7 +122,7 @@ func get_local_variable(...args: Array) -> Variant:
 func set_local_variable(value: Variant, id_var: Variant, id_event := 0, id_map := 0) -> void:
 	var name := _local_variable(str(id_var), id_event, id_map)
 	if not name.is_empty():
-		_story().set_value(name, value)
+		_story().set_value(name, _kept(value))
 
 
 ## Studio's `current_time`, in minutes: the game's calendar's, or the
@@ -233,3 +254,22 @@ static func _calls_first(event: WgEvent, common: int) -> bool:
 			command is WgEventCallCommon and (command as WgEventCallCommon).common_event == common
 		)
 	return false
+
+
+## `value` as the story keeps it: true and false as texts.
+static func _kept(value: Variant) -> Variant:
+	if value is bool:
+		return TRUE_KEPT if value else FALSE_KEPT
+	return value
+
+
+## A value the story kept, true and false read back.
+static func _read_kept(value: Variant) -> Variant:
+	if value is String and (value == TRUE_KEPT or value == FALSE_KEPT):
+		return value == TRUE_KEPT
+	return value
+
+
+## True as Ruby's: anything but false and nil.
+static func _true_in_ruby(value: Variant) -> bool:
+	return value != null and not (value is bool and not value)
