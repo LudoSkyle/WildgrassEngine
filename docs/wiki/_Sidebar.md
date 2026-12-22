@@ -64,6 +64,7 @@
 - [Play music and sounds](Play-music-and-sounds)
 - [Control the screen](Control-the-screen)
 - [Show a picture](Show-a-picture)
+- [Play a video](Play-a-video)
 
 **Pokémon**
 - [Add a Pokémon](Add-a-Pokemon)
