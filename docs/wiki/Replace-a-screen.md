@@ -129,8 +129,9 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `slot_machine` | `games/slot_machine_screen.tscn` | `WgSlotMachineScreen` | [Set up a slot machine](Set-up-a-slot-machine) |
 | `voltorb_flip` | `games/voltorb_flip_screen.tscn` | `WgVoltorbFlipScreen` | [Set up Voltorb Flip](Set-up-Voltorb-Flip) |
 | `quest_banner` | `story/quest_banner.tscn` | `WgQuestBanner` | [Set up a quest](Set-up-a-quest) |
+| `timer` | `events/timer_display.tscn` | `WgTimerDisplay` | [Event commands](Event-commands#the-timer) |
 
-The two banners are not screens: they show over the map without taking a key or stopping anyone, and their scene's root must be a `WgLocationBanner` or a `WgQuestBanner`. They are replaced the same way, through *wildgrass/screens/location_banner* and *wildgrass/screens/quest_banner*.
+The two banners and the timer are not screens: they show over the map without taking a key or stopping anyone, and their scene's root must be a `WgLocationBanner`, a `WgQuestBanner` or a `WgTimerDisplay`. They are replaced the same way, through *wildgrass/screens/location_banner*, *wildgrass/screens/quest_banner* and *wildgrass/screens/timer*.
 
 A Studio project draws many of these screens as Studio does, through ready-made scenes the settings point to (see [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
