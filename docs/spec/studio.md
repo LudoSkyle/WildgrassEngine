@@ -3224,6 +3224,64 @@ a world map numbered `n` a zone of which the player entered.
 
 Tests: `tests/studio/env_words_test.gd::test_the_zone_and_the_world_maps_visited_by_studio_s_numbers`
 
+### STU-337 A character's steps and turns are a move route's, forced at once
+
+On a character (`gp`, `ge(n)`), `move_down`, `move_left`, `move_right`,
+`move_up`, the four aslant, `move_random`, `move_away_from_player`,
+`move_backward`, `jump(x_plus, y_plus)` and the turns `turn_down`…
+`turn_away_from_player` are the move route's step of that name, forced
+at once as a route of one step passed over when blocked; with
+`turn_enabled` false, a step as it faces, without turning.
+`turn_toward_character(character)` turns toward a character (Studio's
+view or the engine's); none while its direction is fixed.
+
+- **Given** an event facing down below the player, **when** each turn is
+  called, **then** it faces as the move route's would; its direction
+  fixed, it does not turn.
+- **Given** an event at (2, 2), **when** each step is called, **then** it
+  goes where the move route's would; `move_left(false)` steps left still
+  facing up.
+- **Given** an event below the player, **when** it steps away and jumps 2
+  left, **then** it is at (5, 10), then (3, 10); a jump into a wall,
+  none.
+
+Tests: `tests/studio/character_moves_test.gd::test_each_turn_as_a_move_route_s_none_while_its_direction_is_fixed`,
+`tests/studio/character_moves_test.gd::test_a_character_turned_toward_another_the_player_or_an_event`,
+`tests/studio/character_moves_test.gd::test_each_step_as_a_move_route_s_or_as_it_faces_without_turning`,
+`tests/studio/character_moves_test.gd::test_a_step_away_from_the_player_and_a_jump`
+
+### STU-338 A character's `through` and an event's lock
+
+`through` reads and sets whether it goes through walls and characters.
+`lock()` has an event face the player and keep still while a list runs
+(the engine's lock of an event), `unlock()` turns it back, `locked()`
+(`lock?`) tells; the player is never locked.
+
+- **Given** an event facing down below the player, **when** locked,
+  **then** it faces up, locked; unlocked, down again.
+- **Given** the player, **when** locked, **then** it is not.
+
+Tests: `tests/studio/character_moves_test.gd::test_through_read_and_set`,
+`tests/studio/character_moves_test.gd::test_an_event_locked_faces_the_player_then_turns_back_the_player_never`
+
+### STU-339 The cell and the event a character faces; the player looks at the main list's event
+
+`front_tile()` is the cell it faces, `[x, y]` from its map's origin;
+`front_tile_event()` Studio's view of the event of its map there at its
+level, `front_tile_event_id()` its number (null, 0 if none).
+`look_this_event()` turns it toward the event the main list runs for, as
+the reference's. Without the events, nothing.
+
+- **Given** the player at (5, 6) facing up, **when** asked, **then**
+  `[5, 5]`, no event; event 3 there, 3; on another level, none.
+- **Given** the main list run for an event right of the player, **when**
+  the player looks at it, **then** it faces right; no main event, it
+  does not turn.
+
+Tests: `tests/studio/character_moves_test.gd::test_the_cell_and_the_event_faced`,
+`tests/studio/character_moves_test.gd::test_the_player_looks_at_the_event_the_main_list_runs_for`,
+`tests/studio/character_moves_test.gd::test_the_words_do_nothing_without_the_events`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

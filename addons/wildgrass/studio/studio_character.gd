@@ -5,7 +5,7 @@
 ## right, up), how far it shows from its cell and its shadow (Studio's
 ## screen units, 32 a cell). The Studio layer's; nothing of the engine
 ## depends on it.
-extends RefCounted
+extends "res://addons/wildgrass/studio/studio_character_moves.gd"
 
 const DIRECTIONS: Dictionary[int, Vector2i] = {
 	2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP
@@ -26,8 +26,6 @@ const _StudioPlayerLook := preload("res://addons/wildgrass/studio/studio_player_
 ## How far the dowsing machine finds an invisible event: columns, rows.
 const SEARCH_REACH := Vector2i(10, 7)
 
-## The engine's character.
-var walker: WgWalker
 var x: int:
 	get:
 		return walker.cell.x - _origin().x
@@ -142,13 +140,6 @@ var follower: Variant:
 					break
 		return (get_script() as GDScript).new(found, events) if found != null else null
 
-var _events: WeakRef
-
-
-func _init(moved: WgWalker, events: WgEventsService) -> void:
-	walker = moved
-	_events = weakref(events)
-
 
 ## The dowsing machine (`search_item`), as the reference's: the first
 ## invisible event (`OBJ_INVISIBLE`, or tagged `invisible_`) of the maps
@@ -254,25 +245,6 @@ func leave_climbing_state() -> void:
 	var events: WgEventsService = _events.get_ref()
 	if _is_player() and events.player_look != null:
 		events.player_look.release()
-
-
-## A step the way it faces; nothing while it moves (the surf's own step).
-func move_forward() -> void:
-	walker.step(walker.facing)
-
-
-## A step toward the player, as a move route's: along the longer way, either
-## at random when they are as long; none on the player's cell.
-func move_toward_player() -> void:
-	var events: WgEventsService = _events.get_ref()
-	if events == null:
-		return
-	var step := WgMoveStep.new()
-	step.kind = WgMoveStep.Kind.MOVE_TOWARD_PLAYER
-	var route := WgMoveRoute.new()
-	route.steps.append(step)
-	route.skippable = true
-	events.routes.force_route(walker, route)
 
 
 ## Nothing to put back: the player's look already follows its ride, its
@@ -487,19 +459,6 @@ static func _option(options: Dictionary, key: String, default: Variant) -> Varia
 
 
 ## The engine's character of `character` (one of these, or a walker), or null.
-static func _walker_of(character: Variant) -> WgWalker:
-	if character is WgWalker:
-		return character
-	if character is RefCounted and (character as RefCounted).get(&"walker") is WgWalker:
-		return (character as RefCounted).get(&"walker")
-	return null
-
-
-func _origin() -> Vector2i:
-	var events: WgEventsService = _events.get_ref()
-	return events.map_origin_of(walker) if events != null else Vector2i.ZERO
-
-
 ## Studio lets go of the characters following this one, down the line of
 ## those led; the player's line is put back on its cell.
 func reset_follower() -> void:

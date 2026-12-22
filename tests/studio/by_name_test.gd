@@ -11,12 +11,12 @@ const FOLDER := "res://addons/wildgrass/studio/"
 const KEPT: Array[Array] = [
 	# A view a Studio project's script is given.
 	[
-		"studio/studio_character.gd",
+		"studio/studio_character_moves.gd",
 		'if character is RefCounted and (character as RefCounted).get(&"walker") is WgWalker:',
 		"a Studio character view, or anything"
 	],
 	[
-		"studio/studio_character.gd",
+		"studio/studio_character_moves.gd",
 		'return (character as RefCounted).get(&"walker")',
 		"a Studio character view, or anything"
 	],
