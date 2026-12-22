@@ -84,7 +84,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `SWITCH` | `number`, `on` | switch `number` is on (`on`) or off |
 | `VARIABLE` | `number`, `comparison`, `value`, `against_variable` | variable `number` compares to `value`, or to variable `value` when `against_variable` |
 | `LOCAL_SWITCH` | `letter`, `on`, `event`, `map` | local switch `letter` of the running event, or of event `event` of map `map` (empty: the map the list started on), is on (`on`) or off |
-| `TIMER` | `on`, `value` | never yet: the engine has no timer; logs "not handled yet" once |
+| `TIMER` | `on`, `value` | the timer is on and shows at least (`on`) or at most `value` seconds; stopped or never started: never (see [The timer](#the-timer)) |
 | `FACING` | `number`, `direction` | character `number` faces `direction` |
 | `MONEY` | `on`, `value` | the money is at least (`on`) or at most `value` |
 | `ITEM` | `item` | the bag holds the item |
@@ -97,6 +97,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `CELL` | `number`, `axis`, `comparison`, `value` | character `number`'s cell on the map, x (`axis` 0) or y (1), compares to `value` |
 | `ALL` / `ANY` | `terms` | each / one of `terms` (other `WgEventIf`) holds |
 | `SCRIPT` | `source` | a GDScript expression in the script words is `true` |
+| `POKEMON` | `number`, `check`, `what` | the party's Pokémon at `number` (0 the first) passes `check`: `ALIVE` (HP left, no egg), `NAMED` (the name it shows is `what`), `KNOWS` (the move `what`; an egg none), `HOLDS` (the item `what`), `ABILITY`, `STATUS` (`what` empty: none); no Pokémon there: never |
 | `BATTLE_RESULT` | `results` | the last battle this list started ended with one of `results` (`won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played: never. Put it after a `WgEventTrainerBattle` or `WgEventWildBattle` to branch on how it ended |
 | `UNSUPPORTED` | `about` | never: logs "not handled yet" once; makes a whole `ALL` or `ANY` false |
 
@@ -129,17 +130,40 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 |---|---|---|
 | `WgEventSetSwitches` | `first`, `last` (1), `on` | switches `first` to `last` on or off |
 | `WgEventSetLocalSwitch` | `letter` (`A` to `D`), `on`, `event`, `map` | a local switch of the running event, or of event `event` of map `map` (empty: the map the list started on) |
-| `WgEventSetVariables` | `first`, `last`, `operation`, `operand`, `value`, `value_max`, `item`, `character_value`, `game_value`, `about` | variables `first` to `last`, by an operation on an operand; whole numbers, between -99 999 999 and 99 999 999, division floored |
+| `WgEventSetVariables` | `first`, `last`, `operation`, `operand`, `value`, `value_max`, `item`, `character_value`, `game_value`, `pokemon_value`, `about` | variables `first` to `last`, by an operation on an operand; whole numbers, between -99 999 999 and 99 999 999, division floored |
 | `WgEventChangeMoney` | `amount`, `by_variable`, `variable`, `take` | gives money, or takes it (`take`): `amount`, or variable `variable` when `by_variable`; never below 0 nor above the bag's most |
+| `WgEventTimer` | `start` (true), `seconds` (0) | starts the timer on `seconds`, or stops it (`start` false), its seconds kept (see [The timer](#the-timer)) |
+| `WgEventChangeItems` | `item`, `amount` (1), `by_variable`, `variable`, `take` | gives `item`, or takes it (`take`): `amount`, or variable `variable` when `by_variable`; below 0 goes the other way. Given all or nothing, with the bag's jingle; taken, all held at most (see [Give or take an item](Give-or-take-an-item)) |
+| `WgEventEncounters` | `allowed` (true) | forbids wild encounters (`allowed` false) or allows them again; saved (see [Add wild Pokémon](Add-wild-Pokemon)) |
+| `WgEventButtonInput` | `variable` (1), `buttons` | waits until an action of `buttons` is pressed and sets variable `variable` to its number; default: the arrows 2, 4, 6, 8, `ui_cancel` 12, `ui_accept` 13. A key held as the list starts is not taken; of two pressed at once, the later in `buttons` wins; an action the project has not is logged |
+| `WgEventOpenMenu` | | opens the pause menu, even while it is shut; the list waits until it closes. Over a screen already open: nothing, the list goes on |
+| `WgEventOpenSave` | | opens the save screen, even while saving is shut; the list waits until it closes |
 
 `WgEventSetVariables`:
 
 | Field | Values |
 |---|---|
 | `operation` | `SET`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `MODULO` |
-| `operand` | `CONSTANT` (`value`), `VARIABLE` (variable `value`), `RANDOM` (from `value` to `value_max`), `ITEM` (the count of `item` in the bag), `CHARACTER` (of character `value`: `character_value`), `GAME` (`game_value`), `UNSUPPORTED` (0, logged) |
+| `operand` | `CONSTANT` (`value`), `VARIABLE` (variable `value`), `RANDOM` (from `value` to `value_max`), `ITEM` (the count of `item` in the bag), `CHARACTER` (of character `value`: `character_value`), `GAME` (`game_value`), `POKEMON` (of the party's Pokémon at `value`, 0 the first: `pokemon_value`; none there: 0), `UNSUPPORTED` (0, logged) |
 | `character_value` | `X`, `Y` (its cell on the map), `FACING` (2 down, 4 left, 6 right, 8 up), `SCREEN_X`, `SCREEN_Y`, `TERRAIN_TAG` (the tile data `terrain_tag`) |
-| `game_value` | `MAP_ID` (the last three digits of the map's id: `map019` gives 19), `MONEY`, `PLAY_TIME` (seconds); `PARTY_SIZE`, `STEPS`, `TIMER`, `SAVE_COUNT` give 0, logged |
+| `game_value` | `MAP_ID` (the last three digits of the map's id: `map019` gives 19), `MONEY`, `PLAY_TIME` (seconds), `TIMER` (the timer's seconds, kept once stopped; 0 if never started), `PARTY_SIZE` (eggs too), `STEPS` (the steps the field steps count), `SAVE_COUNT` (the game's writes, `Wildgrass.save.writes`) |
+| `pokemon_value` | `LEVEL`, `EXPERIENCE`, `HP`, `MAX_HP`, `FRIENDSHIP`, `ATTACK`, `DEFENSE`, `SPEED`, `SPECIAL_ATTACK`, `SPECIAL_DEFENSE` |
+
+### The timer
+
+RPG Maker's timer, one for the whole game (`Wildgrass.events.values`). Started by a `WgEventTimer`, it counts down while the map plays: not under a battle, nor under a screen that stills the map (the menu, the bag). At 0 it stays on, showing `00:00`, until stopped: nothing else happens, so a parallel event checks it with a `TIMER` condition and does what the game wants. The save keeps it, on or stopped, with its seconds.
+
+While it is on, its minutes and seconds (`MM:SS`) show at the top right, under every screen: the screen `timer`, a `WgTimerDisplay`, made the first time the timer starts. It is not a screen of the stack: it takes no key and stops no one. For your own, inherit `res://addons/wildgrass/events/timer_display.tscn`, change its look (its `Time` label, or any node: override `show_seconds()`), and point the setting *wildgrass/screens/timer* to it (see [Replace a screen](Replace-a-screen)).
+
+From code:
+
+```gdscript
+var values := Wildgrass.events.values
+values.start_timer(90)        # 01:30, counting down on the map
+values.is_timer_on()          # true
+values.timer_seconds()        # whole seconds left, rounded down
+values.stop_timer()           # hidden, its seconds kept
+```
 
 ## Moving
 
@@ -152,6 +176,7 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 | `WgEventScrollMap` | `direction`, `cells` (1), `speed` (1 to 6, 4) | slides the view, held within the map; it stays there until a scroll brings it back. Waits for a scroll under way first |
 | `WgEventSetTile` | `cell`, `layer`, `tile`, `kept` (on) | puts `tile` (source, atlas x and y, alternative; a source below 0 empties) on `cell` of the layer of that node name, counted from the event's map; `kept`, it stays when the map is built again and in the save ([Set up tiles](Set-up-tiles)) |
 | `WgEventPlayerGraphic` | `sheet` | the player shows that character sheet (none: nothing) until a look is set (see [Change the player look](Change-the-player-look)) |
+| `WgEventPlayerTransparent` | `on` (true) | the player is not drawn (`on`), still there and walking, or drawn again; saved with the player's look |
 
 ## Screen
 
