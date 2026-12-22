@@ -99,7 +99,7 @@ A cell costs 10 to cross; the filter hook `path_cost(cost, cell, walker)` change
 
 ## Leading
 
-`lead(leader, follower)`: the follower takes a step each time the leader does, toward the cell the leader left, at its pace; placed on the leader's cell when the leader is. One leads one; a walker led may lead another. `let_go(leader)` ends it; `led_by(leader)` returns the walker led, or null. For Pokémon following the player, see [Add a follower](Add-a-follower).
+`lead(leader, follower)`: the follower takes a step each time the leader does, toward the cell the leader left, at its pace (one slowed behind goes on at once, drawn catching up); placed on the leader's cell when the leader is. One leads one; a walker led may lead another. `let_go(leader)` ends it; `led_by(leader)` returns the walker led, or null. For Pokémon following the player, see [Add a follower](Add-a-follower).
 
 ## Routes
 

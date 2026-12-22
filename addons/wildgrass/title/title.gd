@@ -74,8 +74,14 @@ func _init(
 	_choices = _Entries.new(story)
 	add_choice(&"play", "wg.title.play", play, "", &"")
 	add_choice(&"options", "wg.title.options", open_options, "", &"")
+	_choices.add(&"credits", "wg.title.credits", _open_credits, "", &"", _has_credits)
 	if _quits_here():
 		add_choice(&"quit", "wg.title.quit", quit, "", &"")
+
+
+## The credits' choice shows only when the `credits` config has some.
+func _has_credits(_subject: Variant) -> bool:
+	return (_config.get_config(&"credits") as WgCreditsConfig).has_any()
 
 
 ## Seam for the tests: false on the web and on a phone, where a game is not
@@ -326,6 +332,17 @@ func choose_game() -> bool:
 
 func open_options() -> bool:
 	await _until_closed(_screens.open(&"options"))
+	return false
+
+
+## Rolls the credits over the title, left at any time, then the title's music
+## again from its start.
+func _open_credits() -> bool:
+	await _until_closed(_screens.open(&"credits", {"can_leave": true}))
+	if audio != null:
+		audio.play_music(config().music)
+	if screen is WgTitleScreen:
+		(screen as WgTitleScreen).music_restarted()
 	return false
 
 

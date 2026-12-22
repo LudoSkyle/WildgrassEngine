@@ -1,14 +1,17 @@
 ## Studio's followers as the reference keeps them, on the engine's line
 ## (`Wildgrass.followers`): its switch 19 is the line on (`enabled`), its
 ## switch 29 the Let's Go mode (`follow_chosen`), both ways; its variable 19
-## how many of the party follow (`pokemon_count`), read as it is set, on a
-## new game and on a load. The party follows (`follow_party`). Variable 21
-## above 0 has the commands naming the player (-1) move the line's follower
-## `n - 1` instead. In Let's Go mode the party screen offers Follow or
-## Unfollow on a Pokémon not an egg, before Give. After a warp, switch 22
-## has the line keep its places once, else switch 18 keeps it waiting on the
-## player's cell once. The Studio layer's; nothing of the engine depends on
-## it.
+## how many of the party follow (`pokemon_count`), its variable 18 how many
+## of the project's actors do before them (`studio_line_people.gd`), its
+## variable 20 how many of the other party after them (`guests`: the team
+## set aside under no name), read as they are set, on a new game and on a
+## load. The party follows (`follow_party`). Variable 21 above 0 has the
+## commands naming the player (-1) move the line's follower `n - 1` instead,
+## the line staying where it is meanwhile (`held`). In Let's Go mode the
+## party screen offers Follow or Unfollow on a Pokémon not an egg, before
+## Give. After a warp, switch 22 has the line keep its places once, else
+## switch 18 keeps it waiting on the player's cell once. The Studio layer's;
+## nothing of the engine depends on it.
 extends RefCounted
 
 const ENABLED := &"switch_19"
@@ -29,14 +32,20 @@ const FOLLOW_TEXT := "{text:100023:164}"
 const UNFOLLOW_TEXT := "{text:100023:165}"
 const HOOK := &"wildgrass_studio_followers"
 
+const _LinePeople := preload("res://addons/wildgrass/studio/studio_line_people.gd")
 const _StudioFollowerTalk := preload("res://addons/wildgrass/studio/studio_follower_talk.gd")
+
+## The people of variable 18.
+var people: _LinePeople
 
 var _followers: WeakRef
 var _story: WeakRef
 var _party: WeakRef
-var _events: WeakRef
 var _hooks: WeakRef
 var _save: WeakRef
+var _protagonists: WeakRef
+## The other party, as last read.
+var _friends: Array[WgPokemon] = []
 var _talk: _StudioFollowerTalk
 
 
@@ -48,7 +57,7 @@ func _init(services: WgServices) -> void:
 	_followers = weakref(followers)
 	_story = weakref(story)
 	_party = weakref(services.party)
-	_events = weakref(services.events)
+	people = _LinePeople.new(followers, story, services.paths)
 	_hooks = weakref(services.hooks)
 	_talk = _StudioFollowerTalk.new(followers, services.events)
 	services.hooks.add(&"interact", &"wildgrass_studio", _talk.on_interact)
@@ -67,6 +76,9 @@ func _init(services: WgServices) -> void:
 	services.hooks.add(&"followers_placed", HOOK, _placed)
 	services.party.add_choice(FOLLOW, FOLLOW_TEXT, _follow, LETS_GO, &"give", _can_follow)
 	services.party.add_choice(UNFOLLOW, UNFOLLOW_TEXT, _unfollow, LETS_GO, &"give", _is_followed)
+	if services.protagonists != null:
+		_protagonists = weakref(services.protagonists)
+		services.protagonists.parts_changed.connect(_on_parts_changed)
 	if services.save != null:
 		_save = weakref(services.save)
 		services.save.new_game_started.connect(_on_new_game_started)
@@ -90,6 +102,14 @@ func release() -> void:
 	if save != null:
 		save.new_game_started.disconnect(_on_new_game_started)
 		save.loaded.disconnect(_on_game_loaded)
+	var protagonists := _set_aside()
+	if protagonists != null:
+		protagonists.parts_changed.disconnect(_on_parts_changed)
+	var followers: WgFollowersService = _followers.get_ref()
+	if followers != null:
+		people.follow(0)
+		followers.guests = []
+		followers.held = false
 	var party: WgPartyService = _party.get_ref()
 	if party != null:
 		party.remove_choice(FOLLOW)
@@ -115,23 +135,45 @@ func _on_new_game() -> void:
 func _on_loaded() -> void:
 	var followers: WgFollowersService = _followers.get_ref()
 	followers.follow_party = true
-	followers.pokemon_count = int((_story.get_ref() as WgStoryService).value(POKEMON))
+	followers.held = false
+	for value_name: StringName in [PEOPLE, POKEMON]:
+		_on_story_changed(value_name)
+	people.refresh()
+	_on_parts_changed()
+	_on_story_changed(SELECTED)
+
+
+## The other party changed: its first ones follow.
+func _on_parts_changed() -> void:
+	var protagonists := _set_aside()
+	_friends = protagonists.pokemon_of() if protagonists != null else ([] as Array[WgPokemon])
+	_on_story_changed(FRIENDS)
+
+
+func _set_aside() -> WgProtagonistsService:
+	return _protagonists.get_ref() if _protagonists != null else null
 
 
 func _on_story_changed(value_name: StringName) -> void:
 	var story: WgStoryService = _story.get_ref()
+	var followers: WgFollowersService = _followers.get_ref()
+	if story == null or followers == null:
+		return
 	match value_name:
 		POKEMON:
-			(_followers.get_ref() as WgFollowersService).pokemon_count = int(story.value(POKEMON))
-		PEOPLE, FRIENDS:
-			var events: WgEventsService = _events.get_ref()
-			if int(story.value(value_name)) > 0 and events != null:
-				events.report_unsupported(
-					(
-						"Studio's followers of %s (%s)"
-						% [value_name, "its actors" if value_name == PEOPLE else "the other party"]
-					)
-				)
+			followers.pokemon_count = int(story.value(POKEMON))
+		PEOPLE:
+			people.follow(int(story.value(PEOPLE)))
+		FRIENDS:
+			var able := func(pokemon: WgPokemon) -> bool: return pokemon.is_alive()
+			var found := _friends.filter(able).slice(0, maxi(0, int(story.value(FRIENDS))))
+			if found != followers.guests:
+				followers.guests = found
+		SELECTED:
+			followers.held = int(story.value(SELECTED)) > 0
+		_:
+			if value_name.begins_with("studio_actor_"):
+				people.refresh()
 
 
 ## The reference's `get_character(-1)`: with variable 21 above 0, the

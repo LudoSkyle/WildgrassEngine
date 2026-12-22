@@ -720,8 +720,9 @@ Tests: `tests/title/title_screen_test.gd::test_the_engine_s_scene_shows_the_conf
 
 See SND-031.
 
-### MNU-039 Past the prompt come the choices Play, Options and Quit; cancel goes back to the prompt
+### MNU-039 Past the prompt come the choices Play, Options, Credits if any, and Quit; cancel goes back to the prompt
 
+Credits shows once the `credits` config has something to show (MNU-103).
 Up and down go round. They take keys only after `controls_delay`, the
 first time they show. Their words follow the language.
 
@@ -867,6 +868,29 @@ Every key is taken meanwhile.
   comes, **then** nothing.
 
 Tests: `tests/title/credits_screen_test.gd::test_confirm_or_a_click_closes_it_before_the_text_scrolls_not_after`
+
+### MNU-103 The title's Credits rolls them, left at any time, then the title's music plays from its start
+
+The choice shows only while the `credits` config has a text, a splash, a
+chief or a leader. It opens the credits with `can_leave`: confirm, cancel
+or a click closes them, the text scrolling too. Back at the title, its
+music starts again, and the time before the title starts over with it.
+
+- **Given** no credits, **then** no such choice; a text, a splash, a chief
+  or a leader, **then** it shows, before Quit.
+- **Given** the credits opened with `can_leave`, the text scrolling,
+  **when** confirm, cancel or a click comes, **then** they close; without
+  it, cancel does nothing.
+- **Given** a title that starts over after 10 s, shown for 8 s, **when**
+  the credits are rolled and left, **then** its music plays again and it
+  starts over 10 s later.
+
+Tests: `tests/title/title_test.gd::test_the_credits_are_a_choice_once_the_config_has_some`,
+`tests/title/credits_screen_test.gd::test_opened_to_be_left_confirm_cancel_or_a_click_closes_it_at_any_time`,
+`tests/title/title_screen_test.gd::test_the_credits_left_the_title_s_music_and_its_time_start_again`
+
+Why: the reference's title has the choice, but its credits cannot be left
+once the text scrolls; from the title, a player would wait minutes.
 
 ### MNU-090 A quarter second in, the music playing stops and the config's plays
 
@@ -1068,18 +1092,28 @@ Tests: `tests/events/introduction_test.gd::test_money_given_taken_and_by_a_varia
 - **Given** an event setting `Wild Battle` at 90% volume, **when** the
   game is saved and read back, **then** the same music, volume and pitch.
 
-Tests: `tests/events/introduction_test.gd::test_the_battles_music_is_kept_and_saved`
+- **Given** an event setting the music once won (`won`), **when** the game
+  is saved and read back, **then** it is kept apart; with no music, the
+  sounds' own again.
+- **Given** it set, **when** a wild battle is won, **then** it plays, not
+  `wild_victory`.
+
+Tests: `tests/events/introduction_test.gd::test_the_battles_music_is_kept_and_saved`,
+`tests/events/introduction_test.gd::test_the_won_battles_music_is_kept_and_saved_apart`,
+`tests/battle/battle_start_end_test.gd::test_the_music_an_event_chose_once_won_plays_instead`
 
 ### MNU-056 In a Studio project, its introduction's commands and scripts are the engine's
 
 Studio's commands 125 (money), 132 (the battles' music), 322 and 303 on
-the first actor (its sheet, its name); on another actor, left raw. The
+the first actor (its sheet, its name); on another actor, 322 gives its
+sheet to the one in the followers' line (STU-410), 303 asks its name
+(STU-419). The
 sheets they show are copied with the maps'. Its scripts set the player's
 gender, name and look.
 
 - **Given** Studio's command 322 on the first actor with `hero`, **when**
   it is read, **then** the player is given the sheet `hero`; on the
-  second actor, the command is left raw.
+  second actor, that actor is.
 
 Tests: `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`,
 `tests/studio/script_context_characters_test.gd::test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them`
@@ -1096,6 +1130,18 @@ second, shown again on a letter typed.
 
 Tests: `tests/naming/naming_screen_test.gd::test_it_starts_with_the_name_given_its_phrase_hint_and_character`,
 `tests/naming/naming_screen_test.gd::test_the_next_slot_blinks_every_half_second_and_shows_again_on_a_letter`
+
+### MNU-150 An event names someone else, kept in a story value
+
+`WgEventNameInput` with a `value`: the screen starts with that story
+value, `first` while it is unset, `sheet` beside it, with the engine's own
+phrase; the name confirmed is the value's, the player's unchanged.
+
+- **Given** the value `rival` unset and `first` Blue, **when** the list
+  runs and "s" is typed, **then** `rival` is Blues, the player still
+  Ethan, the list gone on; asked again, it starts with Blues.
+
+Tests: `tests/naming/naming_screen_test.gd::test_a_list_names_someone_else_in_a_story_value`
 
 ### MNU-058 Letters typed add themselves up to its most; Backspace erases; Enter confirms
 

@@ -358,13 +358,15 @@ An unset one stays as written.
 
 Tests: `tests/story/story_test.gd::test_a_value_shows_in_texts_unless_a_text_value_has_its_name`
 
-### STY-036 `{value:name}` in a text gives the story's value, 0 when unset
+### STY-036 `{value:name}` in a text gives the story's value, 0 when unset; `{value:name,words}`, the words
 
 It reads the story even where the game set a text value of that name.
 
 - **Given** `badges` 3 and a text value `badges` "eight", **when**
   "{value:badges} badges, {value:steps} steps" is shown, **then** "3
   badges, 0 steps".
+- **Given** `rival` "Al" and `guide` unset, **when** "{value:rival,Blue},
+  {value:guide,Oak, the old}" is shown, **then** "Al, Oak, the old".
 
 Tests: `tests/story/story_test.gd::test_value_in_a_text_gives_the_story_s_value_and_0_when_unset`
 

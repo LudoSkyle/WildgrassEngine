@@ -143,6 +143,7 @@ func _make_display() -> WgTimerDisplay:
 		if node != null:
 			node.free()
 		return null
+	made.config = events.walkers.config
 	# Under every screen: a transition or a message covers it.
 	layer.add_child(made)
 	layer.move_child(made, 0)

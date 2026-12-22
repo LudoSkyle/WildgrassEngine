@@ -318,18 +318,26 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_route_waiting_for_its_shee
 
 ### SCR-018 A walker led steps into the cell its leader left, at its pace, until let go
 
-The other axis first; late once its own step ends; never into its
-leader's cell; put with its leader when it is placed. Its pace is its
+The other axis first; never into its leader's cell; put with its leader when it is placed. Its pace is its
 leader's step's, stairs not slowing it again (MVE-133): it keeps in step,
 as the reference's follower, whose cell changes as soon as its leader
-moves, never falls behind.
+moves, never falls behind. One slower (in a swamp) is still on its way as
+its leader steps again: it goes on from the cell it was going to at once,
+drawn catching up from where it is at the same pace. Jumping, or with
+something in its way, it ends its step first.
 
 - **Given** the player led by an event walking up, up, right, **when**
   the route ends, **then** the player is on the cell the event left,
   facing up.
+- **Given** the player led, a tenth of the way to its cell, **when** its
+  leader steps on, **then** the player's cell is the one it was going to,
+  it is drawn where it was, and covers the 1.9 cells left at its leader's
+  pace.
 
 Tests: `tests/events/led_and_animated_test.gd::test_a_led_walker_steps_into_the_cell_its_leader_left`,
 `tests/events/led_and_animated_test.gd::test_a_walker_led_steps_late_once_its_own_step_ends`,
+`tests/events/led_and_animated_test.gd::test_a_slower_walker_led_goes_on_at_once_and_is_drawn_catching_up`,
+`tests/events/led_and_animated_test.gd::test_a_walker_led_jumping_or_blocked_ends_its_step_first`,
 `tests/events/led_and_animated_test.gd::test_a_walker_led_goes_along_the_other_axis_first`,
 `tests/events/led_and_animated_test.gd::test_a_walker_on_its_leader_s_cell_waits_for_a_cell_between_them`,
 `tests/events/led_and_animated_test.gd::test_a_walker_led_is_put_with_its_leader_until_let_go`
@@ -953,8 +961,9 @@ Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the
 ### SCR-085 Studio's words read who follows, as Studio's Pokémon
 
 `follow_me.player_pokemon_entities()`, `player_pokemon_lets_go_entity()`,
-`follower_entities()`, `in_lets_go_mode()`; `storage.lets_go_follower`
-reads and sets the one chosen (a view, a Pokémon or null).
+`follower_entities()` (the people, the party's, the other party's, in
+line), `in_lets_go_mode()`; `storage.lets_go_follower` reads and sets the
+one chosen (a view, a Pokémon or null).
 
 - **Given** two following, **when** the words are read, **then** the first
   entity is the line's first; in Let's Go mode the one chosen alone.

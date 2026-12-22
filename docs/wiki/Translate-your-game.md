@@ -64,7 +64,7 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | `{name?yes\|no}` | `yes` if the value is true, a number other than 0 or a text not empty; else `no` (a value never set too): plurals, gendered words |
 | `{key:action}` | the key bound to an input action (`{key:ui_accept}`: *Enter*), through the `key_name` hook |
 | `{flag:name}` | whether a story flag is set: `{flag:met_oak?again\|for the first time}` |
-| `{value:name}` | a story value, 0 when unset |
+| `{value:name}` | a story value, 0 when unset; `{value:name,words}`: the words when unset |
 | `{party:1}` | the name of the party's first Pokémon (its nickname, else its species'); empty without one there |
 | `{daycare:2,0}`, `{daycare:variable_46,0}` | the first Pokémon of day care 2, or of the day care the story value holds, as a choice names it: `wg.daycare.pokemon.male`, `.female` or `.none` by its gender, given `{pokemon}` (its species) and `{level}`; empty without one there ([Run a day care](Run-a-day-care)) |
 | `{name:argument}` | a placeholder of yours: `add_placeholder(name, callable)` |

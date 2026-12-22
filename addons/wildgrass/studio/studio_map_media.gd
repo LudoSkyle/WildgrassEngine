@@ -14,6 +14,7 @@ const STUDIO_SOUND_FORMATS: Array[String] = [
 	"ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"
 ]
 
+const _LinePeople := preload("res://addons/wildgrass/studio/studio_line_people.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
@@ -220,7 +221,8 @@ func write_message_pictures(pictures: Array) -> Array[String]:
 
 
 ## Copies the character sheets the command `lists` and the events of the
-## maps `symbols` show into the game, once each, and the characters' shadow
+## maps `symbols` show into the game, once each, the project's actors'
+## (`studio_line_people.gd`) and the characters' shadow
 ## (`_StudioEvents.SHADOW_SHEET`) if the project has it. Returns the files
 ## written.
 func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -> Array[String]:
@@ -228,13 +230,19 @@ func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -
 	var names: Array[String] = []
 	for name in events.sheets_of([], lists):
 		names.append(name)
+	var folder := data_folder.path_join("../graphics/characters").simplify_path()
+	# The actors', who may follow the player.
+	var actors := _LinePeople.sheets_in(data_folder)
+	for number in actors:
+		var name := actors[number]
+		if not name in names and FileAccess.file_exists(folder.path_join(name + ".png")):
+			names.append(name)
 	for symbol in symbols:
 		var record := _records.map_record(symbol)
 		if not record.is_empty():
 			for name in events.sheets_of(events.events_of(int(record.get("id", 0)))):
 				if not name in names:
 					names.append(name)
-	var folder := data_folder.path_join("../graphics/characters").simplify_path()
 	# The characters' shadow (the movement config's), shown by no event: if
 	# the project has it.
 	var shadow := _StudioEvents.SHADOW_SHEET

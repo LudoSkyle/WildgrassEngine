@@ -574,6 +574,7 @@ func _add_parts() -> void:
 	save.add_part(
 		&"messages", events.messages.state, events.messages.restore, events.messages.reset
 	)
+	save.loaded.connect(_settle_loaded.unbind(1))
 	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
 	hooks.add(&"save_summary", &"wildgrass_pokedex", pokedex.save_summary)
@@ -581,6 +582,16 @@ func _add_parts() -> void:
 	hooks.add(&"save_summary", &"wildgrass_trainer", trainer.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_party", party.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_look", player_look.save_summary)
+
+
+## A game loaded: the forms that follow the date are today's, the party's
+## and the roaming Pokémon's; those in the boxes as they are made.
+func _settle_loaded() -> void:
+	pokemon.settle_loaded(party.all())
+	var roaming: Array[WgPokemon] = []
+	for roamer in encounters.roaming.all():
+		roaming.append(roamer.pokemon)
+	pokemon.settle_loaded(roaming)
 
 
 ## The engine's entries of the pause menu every game has, in order (the

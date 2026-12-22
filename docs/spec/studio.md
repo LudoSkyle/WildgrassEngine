@@ -711,6 +711,8 @@ Tests: `tests/studio/messages_test.gd::test_a_message_that_may_be_walked_away_fr
 - **Given** `\d[46,1]` and `\d[ 7 , 0 ]`, **when** converted, **then**
   `{daycare:variable_46,1}` and `{daycare:variable_7,0}`, nothing
   counted (MSG-090 says what it shows).
+- **Given** `\d[46]` or `\d[x,1]`, **when** converted, **then** it is taken
+  out, and counted.
 
 Tests: `tests/studio/messages_test.gd::test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names`
 
@@ -726,14 +728,17 @@ Tests: `tests/studio/messages_test.gd::test_studio_s_shoulder_keys_are_the_engin
 ### STU-270 `\N[n]` past the player is that actor's name in the project; the reference's picture caches are their folders
 
 `\N[1]` is the player's name; another actor's is its name in
-`Actors.rxdata`, as a game starts (a name changed in play is not
-followed); an actor the project has not, or nameless, shows nothing and
+`Actors.rxdata`, or the one an event gave it (STU-419), the project's
+written in the message as its value's words while unset
+(`{value:studio_actor_5_name,Green}`); a name holding `{`, `}`, `?`, `|`
+or `[` is written alone, a change not followed. An actor the project has not, or nameless, shows nothing and
 is counted. `\img`'s caches autotile, tileset, foot_print, b_icon,
 poke_front and poke_back are the folders the reference reads them from.
 
 - **Given** actors 1 Red, 2 `Blue[1]`, 3 nameless and 5 Green, **when**
   `\N[1], \n[2], \N[3], \N[9], \N[5]` is converted, **then** `{player},
-  Blue[lb]1], , , Green` and two actors counted.
+  Blue[lb]1], , , {value:studio_actor_5_name,Green}` and two actors
+  counted.
 - **Given** `\img[e,poke_front]`, **then** `[picture=pokedex/pokefront/e]`.
 
 Tests: `tests/studio/messages_test.gd::test_an_actor_s_name_is_its_name_in_the_project`,
@@ -1389,8 +1394,7 @@ Tests: `tests/studio/follower_talk_test.gd::test_talked_to_it_turns_toward_the_p
 ### STU-130 Switches 19 and 29 are the line on and Let's Go mode; variable 19 its count
 
 Both ways; variable 19 read as it is set, on a new game and on a load; a
-new game turns the line off, as switch 19 starts. Variables 18 and 20
-(people of Studio's actors, the other party) are logged.
+new game turns the line off, as switch 19 starts.
 
 - **Given** variable 19 at 2, **when** switch 29 turns on, **then**
   nobody follows until one is chosen.
@@ -1515,12 +1519,75 @@ Tests: `tests/studio/follow_me_words_test.gd::test_in_let_s_go_mode_the_party_sc
 ### STU-132 With variable 21 above 0, the player's commands move that follower
 
 A route on the player (-1) moves the line's follower `n - 1`, the player
-still; with none there, the player.
+still; with none there, the player. The line follows the player no more
+meanwhile (MVE-145), read again on a load.
 
 - **Given** variable 21 at 2, **when** a route steps the player down,
   **then** the second follower steps down and stays there.
 
-Tests: `tests/studio/follow_me_words_test.gd::test_with_variable_21_the_player_s_route_moves_that_follower_instead`
+Tests: `tests/studio/follow_me_words_test.gd::test_with_variable_21_the_player_s_route_moves_that_follower_instead`,
+`tests/studio/follow_me_words_test.gd::test_while_variable_21_is_set_the_line_does_not_follow_the_player`
+
+### STU-410 Variable 18 has the project's actors from the second on follow, before the Pokémon
+
+Each shows its character sheet, or the one a Change Actor Graphic gave
+it, kept with the game. An actor the project has not is passed over; one
+with no sheet has its place in the line, unseen. Read again on a new game
+and on a load.
+
+- **Given** actors 2 and 3 with their sheets, **when** variable 18 is 2,
+  **then** both walk before the party's Pokémon; at 1, the first stays;
+  an event gives actor 2 another sheet, **then** it shows it, after a load
+  too.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_variable_18_has_the_project_s_actors_from_the_second_follow_before_the_pokemon`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-411 A game made of a Studio project keeps its actors and their sheets
+
+The import writes each actor's sheet name in `res://studio/actors.json`
+and copies the sheets the project has.
+
+- **Given** a game with no `Actors.rxdata`, its actors kept by the
+  import, **when** variable 18 is 1, **then** actor 2 follows with its
+  sheet.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_a_game_made_of_the_project_reads_its_actors_from_the_import`,
+`tests/studio/maps_data_test.gd::test_the_sheets_of_the_project_s_actors_are_copied_for_the_line`
+
+### STU-412 Variable 20 has the other party's Pokémon follow after the player's
+
+The other party: the Pokémon set aside under no name (`steal_pokemon`,
+`empty_and_save_party`). The first able to fight, as many as the variable
+says, followed again as that party changes.
+
+- **Given** variables 19 and 20 at 1, **when** a script takes two of the
+  party away, **then** one of them follows after the player's; given back,
+  **then** none does.
+
+Why: the reference takes the first places and drops the fainted; here
+the first able are counted, as the party's (MVE-119).
+
+Tests: `tests/studio/follow_me_words_test.gd::test_variable_20_has_the_other_party_s_follow_after_the_player_s`
+
+### STU-413 Studio's `follow_me` words set the line and reach each follower
+
+`enabled`, `human_count`, `pokemon_count`, `other_pokemon_count`,
+`selected_follower` (0 to the line's size) and `lets_go_mode` read and set
+the switches and variables above. `get_follower(i)` (the player when none
+is there), `each_follower(block)`, `is_player_follower(character)`,
+`human_entities()`, `other_pokemon_entities()`,
+`set_player_follower_particles(shown)`; `set_positions(places)` puts each
+on its column and row, facing its direction, until its leader steps
+(MVE-147). `save_follower_positions()` and
+`reload_position_after_battle()` have nothing to do: the line keeps its
+places through a battle.
+
+- **Given** three in line, **when** `selected_follower = 9`, **then** it is
+  3; `set_positions([[2, 3, 6], [4, 4, 8]])`, **then** the first stands on
+  (2, 3) facing right and the second on (4, 4) facing up.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_the_follow_me_words_set_the_line_and_reach_each_follower`
 
 ## Studio's script words
 
@@ -2723,10 +2790,6 @@ kept: drawn over its level's walkers, it meets (blocks, starts, is started
 by) only a walker within 1 of it, while its tiles' passage stays the
 ground's. 1, the ground's, changes nothing.
 
-Known gaps, not choices: `¤` at the start of a name (drawn 2 pixels
-further down the order), and `[alias=name]` (a script naming the event by
-`name`), are not read.
-
 - **Given** events named `§[z=5] Blocker`, `[z=2]Ledge`, `[z=1] Lucie`,
   `[z=0]Door`, `[z=-1] Mat` and `Runner`, **when** imported, **then** the
   first two stand at heights 5 and 2, the next and the last at none, the
@@ -2737,6 +2800,40 @@ a deck reached by height-6 ramps; at level 0 without their height, they
 blocked the player walking under the deck.
 
 Tests: `tests/studio/event_name_tags_test.gd::test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1`
+
+### STU-414 An event named starting with `¤` is sorted 2 units further down
+
+In Studio's screen units (32 a cell): it is drawn over a character
+standing on its row, itself where it would be. It casts no shadow
+(STU-202).
+
+- **Given** cells of 16 and events named `¤Leaves` and
+  `¤[offset_x=8][offset_y=-24] Wingull`, **when** imported, **then** each
+  sprite is sorted by itself, 1 px under its cell's middle, its feet 8 px
+  under it and 4 px over it; `Leaves¤` is sorted as any event.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_name_starting_with_the_reference_s_sup_sign_is_sorted_two_units_down`
+
+### STU-415 An event's shadow goes aside with `[offset_x=N]`, not up or down with `[offset_y=N]`
+
+- **Given** cells of 16 and `[offset_x=8][offset_y=-24] Wingull`, **when**
+  imported, **then** its `shadow_offset` is (4, 0), kept in its map's
+  scene.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_an_offset_aside_in_its_name_moves_its_shadow_too_not_one_down`
+
+### STU-416 A script names an event by the alias in its name
+
+`[alias=name]` (small letters, digits, `-` and `_`) in an event's name:
+`get_character(&"name")` and `ge(&"name")` are that event, `&"player"` the
+player. Two events of a map with the same alias: the last one.
+
+- **Given** events 4 and 5 with the aliases `rival-1` and `guard`, **when**
+  a script asks for each, for `player` and for `nobody`, **then** event 4,
+  event 5, the player and null; **when** both are `rival-1`, **then**
+  event 5.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_character_is_named_by_the_alias_in_its_event_s_name`
 
 ### STU-253 An event's offset in its name is read and set by a script as the reference's
 
@@ -2920,12 +3017,62 @@ none of these, and its enemy test asks a battle for a method it has not:
 both fail in the reference. Its variables' actor and enemy both read the
 party by index, so its tests read the same.
 
+### STU-417 A weapon or an armor is never held
+
+RPG Maker's Conditional Branch on a weapon (9) or an armor (10): false, as
+in the reference, whose games have neither; nothing counted.
+
+- **Given** each, **when** built, **then** a test that never holds.
+
+Tests: `tests/studio/event_commands_test.gd::test_a_weapon_or_an_armor_is_never_held`
+
+### STU-418 RPG Maker's commands on weapons, armors and battlers do nothing
+
+127 and 128 (Change Weapons, Armor), 311 to 319 and 321 (HP, SP, state,
+recovery, experience, level, parameters, skills, equipment, class) and 340
+(Abort Battle) do nothing in the reference: each is a comment saying so,
+not counted among what waits. Change Party Member (129) stays raw and
+counted: the reference has RPG Maker's party beside the Pokémon's, seen
+only by the player's look; the engine has none, and 322 changes the look.
+
+- **Given** each of them, **when** built, **then** a comment naming the
+  command, nothing counted.
+
+Tests: `tests/studio/event_commands_test.gd::test_commands_doing_nothing_in_studio_are_comments_not_counted`
+
+### STU-419 An actor's name is changed by its command, or asked of the player
+
+Change Actor Name (320) on the first actor names the player; on another,
+its name is kept in the story value `studio_actor_<n>_name`, which
+`\N[n]` shows (STU-270). Name Input Processing (303) on another actor
+asks that name on the naming screen, starting with the one it has, its
+sheet beside it.
+
+- **Given** 320 on actor 1 with Ann and on actor 3, **when** built,
+  **then** the player's name is Ann, the value `studio_actor_3_name` the
+  other's.
+- **Given** 303 on actor 2, Blue, with 7 letters, **when** built, **then**
+  7 letters, `studio_actor_2_name`, Blue and its sheet.
+
+Tests: `tests/studio/event_commands_test.gd::test_an_actor_s_name_is_changed_in_the_story_the_player_s_as_its_name`,
+`tests/studio/event_commands_test.gd::test_another_actor_is_named_from_its_own_name_beside_its_sheet`
+
+### STU-420 Change Battle End ME is the music once a battle is won
+
+133, its music looked for among Studio's `bgm`, where the reference reads
+it, and copied as music (MNU-055, TRN-021).
+
+- **Given** 133 with `fight` at 80%, **when** built, **then**
+  `WgEventBattleMusic` with `won`, its file copied as music.
+
+Tests: `tests/studio/sounds_test.gd::test_an_event_s_sound_music_and_route_s_sound_named_by_their_bytes`,
+`tests/studio/events_test.gd::test_the_screen_and_sound_commands_are_written_as_the_engine_s`
+
 ### STU-287 A test or an operand the engine has not stays unsupported, counted by name
 
-A weapon or an armor test, another actor or enemy test, a condition or an
-operand of no kind: unsupported, counted as `condition: weapon
-condition`, `condition: actor condition 6`, `condition: condition of type
-13`, `operand: of type 9`.
+Another actor or enemy test, a condition or an operand of no kind:
+unsupported, counted as `condition: actor condition 6`, `condition:
+condition of type 13`, `operand: of type 9`.
 
 - **Given** those, **when** built, **then** unsupported, each counted
   once by that name.

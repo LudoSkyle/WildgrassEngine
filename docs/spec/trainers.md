@@ -314,6 +314,8 @@ Tests: `tests/battle/trainer_screen_test.gd::test_its_musics_the_battle_s_own_el
 
 - **Given** a trainer with no `won_music`, **when** it is beaten, **then**
   `trainer_victory` plays, not `wild_victory`.
+- **Given** a music an event chose for battles won (MNU-055), **when** it
+  is beaten, **then** that one plays, unless it has its `won_music`.
 
 Tests: `tests/battle/trainer_screen_test.gd::test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one`,
 `tests/battle/trainer_screen_test.gd::test_its_musics_the_battle_s_own_else_the_trainer_s`

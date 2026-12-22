@@ -387,3 +387,14 @@ Tests: `tests/studio/banner_look_test.gd::test_panel_first_then_pannel_and_a_col
   backgrounds are read and the palette is not.
 
 Tests: `tests/studio/banner_look_test.gd::test_its_backgrounds_are_read_as_the_game_starts`
+
+### SLK-035 The timer is drawn in Studio's font, colour 9, at the top right
+
+Its minutes and seconds in font 0 with their shadow, centred in the last
+48 pixels of the screen, their line 32 high from its top.
+
+- **Given** the timer at 95 seconds on a screen 320 wide, **when** it
+  shows, **then** "01:35" in colour 9, its middle at x 296; its shadow
+  follows each second.
+
+Tests: `tests/studio/timer_look_test.gd::test_its_time_in_colour_9_centred_in_the_48_pixels_at_the_top_right`
