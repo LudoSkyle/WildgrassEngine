@@ -624,7 +624,8 @@ is outside only, and the Studio import asks for every map (TIM-035). Chosen 2026
 
 - **Given** no `weather` config, **when** a Studio project is imported,
   **then** it writes `outside_only` false and `zone_fade_seconds` 40/60
-  (TIM-069); a game's own `true` and 0 are kept.
+  (TIM-069), and its switches of the weather (STU-354); a game's own
+  `true` and 0 are kept, the switches added.
 
 Tests: `tests/studio/data_import_test.gd::test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise`
 

@@ -309,6 +309,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	boxes.pokedex = pokedex
 	party.evolutions.daytime = daytime
 	daytime.story = story
+	weather.story = story
 	encounters.party = party
 	encounters.roaming.maker = pokemon
 	hooks.add(WgRoaming.MOVE_HOOK, &"wildgrass_roaming", encounters.roaming.move_as_the_reference)

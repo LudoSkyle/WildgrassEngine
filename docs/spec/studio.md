@@ -3557,6 +3557,28 @@ Tests: `tests/studio/grow_words_test.gd::test_give_level_grows_as_a_rare_candy_i
 Why: the reference's `give_level` says each level without the stats
 screen; the engine's one way of growing a level shows them.
 
+### STU-354 Studio's switches 56 to 60 say the weather shown
+
+The `weather` config's `weather_flags` turns story flags on while their
+weather shows, those of the others cleared, as soon as it changes: a
+zone's, a map's, an event's, Defog's `none`. A Studio project's, imported
+or installed: 56 rain (an event's storm too), 57 sun, 58 sandstorm, 59
+hail and snow, 60 fog.
+
+- **Given** rain, snow then hail, **when** each shows, **then** only its
+  flags are on; a flag two share stays on; cleared on the map, none.
+- **Given** a Studio project, **when** the player enters a zone of rain,
+  then one of snow, **then** switch 56 is on at once, then 59 alone.
+
+Tests: `tests/weather/weather_test.gd::test_the_flags_of_the_weather_shown_are_on_the_others_cleared`,
+`tests/studio/weather_switches_test.gd::test_a_zone_s_weather_turns_its_switch_on_at_once_the_last_one_s_off`,
+`tests/studio/data_import_test.gd::test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise`
+
+Why: the reference sets these switches only through `apply_weather`
+(an event's weather, a zone's, a battle's), and lists 59 twice, so its
+hail turns 59 off as soon as it is on and its snow has none; here they
+follow the weather shown on the map, a battle's own weather left out.
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
