@@ -35,7 +35,8 @@ const DEFLECT_ARC := 48.0
 
 ## A ball thrown at the foe, as the reference's: from the left in an arc;
 ## blocked, knocked back; else it opens, the foe goes in, it closes, falls
-## and bounces, shakes, then holds it or breaks, the foe back.
+## and bounces, shakes, then holds it or breaks, the foe back. A critical
+## capture is heard as it is thrown, if the game names its sound.
 static func throw(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var thrown := screen._node(screen.ball) as WgBattleBall
 	var slot := screen._slot_of(event.battler) if event.battler != null else 1
@@ -47,6 +48,8 @@ static func throw(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	thrown.centre_on(start)
 	thrown.visible = true
 	screen._sound(&"send_out")
+	if bool(event.values.get("critical", false)):
+		screen._sound(&"critical_capture")
 	await screen._animate(THROW, _flight.bind(thrown, start, hit, ARC, true))
 	if bool(event.values.get("blocked", false)):
 		screen._sound(&"ball_deflect")
