@@ -1,5 +1,6 @@
 ## The battle screen's animations (feature 47): an `animation` event played
-## with the files the `battle_animations` config names for its move, or in
+## with the files the `battle_animations` config names for its move (else
+## for its type and category), or in
 ## another of its tables (`values`' `table`: a status, a stat, a weather…),
 ## found in the `graphics` folder's `animations/`: a sheet alone (`.png`),
 ## a `WgBattleAnimation` (`.tres`), or a `WgBattleAnimationScene`
@@ -73,7 +74,7 @@ func play(event: WgBattleEvent) -> void:
 	if plays.is_empty():
 		return
 	_ScreenBars.moved(screen)
-	var sound := _table.file_of(event.what, "sound")
+	var sound := _file(event, "sound")
 	if not sound.is_empty() and screen.audio != null:
 		screen.audio.effect(StringName(sound))
 	for each in plays:
@@ -164,7 +165,9 @@ func _file(event: WgBattleEvent, part: String) -> String:
 	if table != &"":
 		var back := event.battler != null and event.battler.side == 0
 		return _table.file_for(table, event.what, back)
-	return _table.file_of(event.what, part)
+	var screen := _screen.get_ref() as WgBattleScreen
+	var move := screen._find_move(event.what) if screen != null else null
+	return _table.file_of(event.what, part, move)
 
 
 ## The table of `event` other than `moves`, else none.

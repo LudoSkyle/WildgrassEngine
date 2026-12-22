@@ -1026,33 +1026,56 @@ generation, the change dated by the other two, is behind, not against).
 
 ## Moves' animations
 
-### STU-209 Each move plays the animations the reference's two tables name; a damaging move they leave out, the generic hit
+### STU-209 Each move plays the animations the reference's two tables name; the generic hit is the default of a damaging move they leave out
 
 The import writes the `battle_animations` config's `moves` from the
 reference's tables in the project's `Data` folder: the target's
 (`*_MTAT.dat`) and the user's (`*_MTAU.dat`). A move the target's table
-names plays that animation on its target, none if it names nothing; a
-move it leaves out plays animation 1 if it is damaging, nothing if it is
-a status move (the reference plays animation 1 for every move it leaves
-out). The user's table names the user's part. A row already in the config
-is kept as it is; the others are added.
+names plays that animation on its target, none if it names nothing (with
+no user's part either, an empty row: no default). The user's table names
+the user's part. A move the target's table leaves out has no row; the
+config's `defaults` name animation 1, the reference's generic hit, for
+`physical` and `special` (BTL-240), nothing for `status` (the reference
+plays animation 1 for every move it leaves out). A damaging one with a
+user's part names animation 1 in its own row, a row being read whole. A
+row already in the config is kept as it is; the others are added.
 
 - **Given** Tackle named 2, Growl named nothing, Swing left out with the
-  user's 3, Calm Mind left out, **when** imported, **then** Tackle plays
-  `002_fire.tres`, Swing `003_swing_user.tres` then `001_ecras_face.tres`,
-  Growl and Calm Mind nothing.
-- **Given** a project without the target's table, **then** no move plays
-  the generic hit.
+  user's 3, New Hit and Calm Mind left out, **when** imported, **then**
+  Tackle plays `002_fire.tres`, Swing `003_swing_user.tres` then
+  `001_ecras_face.tres`, Growl has an empty row, New Hit and Calm Mind
+  none; `defaults` names `001_ecras_face.tres` for `physical` and
+  `special` only, and it is written.
+- **Given** a project without the target's table, or without animation 1,
+  **then** no default is written.
 - **Given** a move naming an animation the project has not, **then** it is
   reported.
 - **Given** the config naming Tackle's file already, **when** imported
   again, **then** Tackle's row kept, the others added, nothing written
   the second time.
 
-Tests: `tests/studio/move_animations_test.gd::test_each_move_plays_its_tables_animations_an_unnamed_damaging_one_the_generic_hit`,
+Tests: `tests/studio/move_animations_test.gd::test_each_move_plays_its_tables_animations_an_unnamed_damaging_one_the_default_hit`,
+`tests/studio/move_animations_test.gd::test_the_generic_hit_is_written_though_only_the_defaults_name_it`,
 `tests/studio/move_animations_test.gd::test_without_the_target_s_table_no_move_plays_the_generic_hit`,
 `tests/studio/move_animations_test.gd::test_its_sheets_sounds_animations_and_rows_are_written_a_row_there_kept`,
 `tests/studio/move_animations_test.gd::test_a_config_not_an_object_is_left_and_reported`
+
+### STU-395 The game's own rows of the `battle_animations` config are laid over the import's
+
+What `extras.json` (STU-207) names under `configs`, `battle_animations`,
+table by table, is written over the import's rows and those already in
+the config, each import alike: a default by type, a move's own animation.
+A table that is not an object is left out.
+
+- **Given** `defaults` for `special` and `fire_special`, Tackle's row and
+  a terrain's in the extras, **when** imported twice, **then** each is the
+  extras', the import's other rows beside them, and nothing is written the
+  second time.
+
+Tests: `tests/studio/move_animations_test.gd::test_the_game_s_own_rows_are_laid_over_the_import_s_each_time`
+
+Why: the import knows only the reference's one hit; a game made of a
+Studio project keeps the defaults it chose through a fresh import.
 
 ### STU-210 An RPG Maker animation becomes a full form, its cells, picture and timings as the reference plays them
 

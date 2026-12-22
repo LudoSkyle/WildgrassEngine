@@ -280,9 +280,10 @@ One config, `battle_animations` (`config/battle_animations.tres` or
 - `statuses`, `stats`, `weathers`, `terrains` and `effects`: done
   (pull requests 3 and 4).
 
-A move with no row plays nothing. There are no fallbacks by category or
-type: the reference registers none (Q3). The Studio import fills the
-table and a game maker edits it by hand, in the inspector or the JSON.
+A move with no row plays the default of its type and category, else of
+its category, that the config's `defaults` name; with none, nothing
+(BTL-240). The Studio import fills the table and a game maker edits it by
+hand, in the inspector or the JSON.
 
 How a move plays:
 
@@ -347,7 +348,11 @@ Studio import fills it; a game maker edits it by hand.
 **Q3 — The moves without an animation. Chosen by the owner, 20/12:** the
 generic hit (animation 1) only for the 57 damaging moves that no table
 names, nothing for the 19 status moves. The appendix lists the 76 so the
-owner can look for animations for them.
+owner can look for animations for them. **Completed 22/12:** a default by
+type and category (BTL-240): the import writes the generic hit as the
+`physical` and `special` defaults instead of 57 rows (STU-209; Stored
+Power and Fusion Bolt, which have a user's part, keep theirs), and a game
+names better ones by type through its extras (STU-395).
 
 **Q4 — The 19 scripted animations. Chosen by the owner, 20/12:** rebuilt
 identical, in the last pull request.
@@ -377,7 +382,8 @@ the Studio import writes; a scene stays possible for an animation apart.
 
 ## Appendix: the 76 moves the target's table leaves out
 
-The 57 damaging ones get the generic hit, the 19 status ones none (Q3);
+The 57 damaging ones get the default of their type and category (the
+generic hit as imported), the 19 status ones none (Q3);
 20 of them (Stored Power, Fusion Bolt and 18 of the status moves) have a
 user's animation all the same.
 Names in English and French, as the Sample's texts.

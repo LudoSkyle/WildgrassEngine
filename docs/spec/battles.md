@@ -1829,8 +1829,9 @@ is no option to turn the animations off.
 - **Given** a spread move in a double, **when** it goes through, **then**
   its user's part once, then its target's on both foes at once; its
   screen cells, sounds and screen flashes once.
-- **Given** a table naming only Ember, **when** Tackle goes through,
-  **then** nothing plays, and the battle takes as long as with no table.
+- **Given** a table naming only Ember and no default (BTL-240), **when**
+  Tackle goes through, **then** nothing plays, and the battle takes as
+  long as with no table.
 - **Given** Tackle's file missing, **when** it goes through, **then**
   nothing plays and its path is reported.
 
@@ -1841,6 +1842,38 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 `tests/battle/move_animation_screen_test.gd::test_a_spread_move_draws_its_screen_cells_sounds_and_flashes_once`,
 `tests/battle/move_animation_screen_test.gd::test_a_move_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
 `tests/battle/move_animation_screen_test.gd::test_a_missing_file_plays_nothing_and_is_reported`
+
+### BTL-240 A move the table does not name plays the default of its type and category, else of its category; none set, nothing
+
+The `battle_animations` config's `defaults` holds rows as `moves` does
+(`user`, `target`, `charge`, `sound`), by `<type>_<category>`
+(`fire_special`), else by `<category>` alone (`physical`, `special`,
+`status`): the move's own, as its data gives them. The first row found is
+read whole. A move `moves` names never plays a default, its row read
+whole too: an empty row (`{}`) keeps it silent. No default set: nothing,
+as before (BTL-224).
+
+Why: the reference has a table by category and type and registers nothing
+in it; it plays one hit for every move its table leaves out, a status one
+too. Here a status move plays only a default made for `status`, never a
+hit. Chosen 2026-12-22.
+
+- **Given** defaults for `fire_special`, `special` and `physical`, **when**
+  a move with no row plays, **then** a special Fire one plays the first, a
+  special Water one the second, a physical Fire one the third, a status
+  Fire one nothing.
+- **Given** a move whose row names only its user's part, or an empty row,
+  **then** no default fills its target's.
+- **Given** a default for `physical` with a sound, **when** Growl, then
+  Tackle, neither named, go through, **then** Growl plays nothing, Tackle
+  the default on the foe, its sound once.
+- **Given** a default that is not an object, an unknown key, a name ending
+  with no category, **when** the table loads, **then** each is reported,
+  the first left out.
+
+Tests: `tests/battle/battle_animation_test.gd::test_a_move_with_no_row_plays_its_type_and_category_s_default_else_its_category_s`,
+`tests/battle/battle_animation_test.gd::test_the_defaults_report_a_row_not_an_object_an_unknown_key_and_no_category`,
+`tests/battle/move_animation_screen_test.gd::test_a_move_with_no_row_plays_its_category_s_default_a_status_one_none`
 
 ### BTL-225 A full form moves the pictures and puts them back, turns its hue, plays its timings; a scene plays too
 
