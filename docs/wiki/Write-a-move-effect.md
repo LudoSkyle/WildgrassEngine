@@ -306,7 +306,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `jump_kick` | the user crashes for half its max HP when it misses |
 | `explosion` | `basic`, then the user faints |
 | `2turns` | charges a turn (`charge_stages`, out of reach for `out_of_reach_moves`), hits the next |
-| `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail |
+| `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail, snow |
 | `thunder`, `hurricane` | sure to hit in rain, 50 accuracy in harsh sunlight |
 | `weather_ball` | type and power by the weather |
 | `hidden_power` | the type the user's IVs make, which no effect changes |
@@ -351,6 +351,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `brick_break` | breaks the target's walls, then hits |
 | `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |
 | `weather` | starts its weather (`weather_turns`) |
+| `chilly_reception` | starts snow, then its user leaves |
 | `heal_weather` | heals by the weather (`heal_weather_*_part`) |
 | `terrain` | starts its terrain (`terrain_turns`) |
 | `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 150 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |

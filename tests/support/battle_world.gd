@@ -804,9 +804,11 @@ func _weather_moves() -> void:
 		[&"rain_dance", &"water"],
 		[&"sunny_day", &"fire"],
 		[&"sandstorm", &"rock"],
-		[&"hail", &"ice"]
+		[&"hail", &"ice"],
+		[&"snowscape", &"ice"],
 	]:
 		_move(move[0], move[1], status, 0, field.merged({"effect": &"weather"}))
+	_move(&"chilly_reception", &"ice", status, 0, field.merged({"effect": &"chilly_reception"}))
 	for move: Array in [
 		[&"electric_terrain", &"electric"],
 		[&"grassy_terrain", &"grass"],
