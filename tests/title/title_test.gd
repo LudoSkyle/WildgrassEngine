@@ -270,7 +270,7 @@ func test_the_language_is_not_asked_unless_wanted_once_kept_with_a_game_saved_or
 
 func test_the_engine_choices_and_a_game_s_go_before_quit_or_another() -> void:
 	var title := _world.title
-	assert_array(title.choices()).is_equal([&"play", &"options", &"quit"])
+	assert_array(title.choices()).is_equal([&"play", &"options", &"credits", &"quit"])
 	title.add_choice(&"credits", "Credits", func() -> bool: return false)
 	title.add_choice(&"mystery", "Mystery", func() -> bool: return false, "met_ghost", &"play")
 	title.add_choice(&"credits", "Thanks", func() -> bool: return false)
@@ -283,6 +283,22 @@ func test_the_engine_choices_and_a_game_s_go_before_quit_or_another() -> void:
 	assert_str(title.shown()[0]["text"]).is_equal("Mystery")
 	assert_bool(title.remove_choice(&"mystery")).is_true()
 	assert_bool(title.remove_choice(&"mystery")).is_false()
+
+
+func test_the_credits_are_a_choice_once_the_config_has_some() -> void:
+	var shows := func() -> bool:
+		return _world.title.shown().any(
+			func(choice: Dictionary) -> bool: return choice["id"] == &"credits"
+		)
+	assert_bool(shows.call()).is_false()
+	var credits := _world.config.get_config(&"credits") as WgCreditsConfig
+	for field: String in ["text", "splash", "chief_title", "chief_name"]:
+		credits.set(field, "Someone")
+		assert_bool(shows.call()).is_true()
+		credits.set(field, "")
+		assert_bool(shows.call()).is_false()
+	credits.leaders.assign([{"title": "Art", "name": "Someone"}])
+	assert_bool(shows.call()).is_true()
 
 
 func test_play_with_no_game_starts_one_in_slot_1_on_the_start_map_behind_the_fade() -> void:
@@ -510,7 +526,7 @@ func test_quit_is_not_a_choice_on_the_web_or_a_phone() -> void:
 		services.options,
 		services.texts
 	)
-	assert_array(title.choices()).is_equal([&"play", &"options"])
+	assert_array(title.choices()).is_equal([&"play", &"options", &"credits"])
 	assert_array(_world.title.choices()).contains([&"quit"])
 
 

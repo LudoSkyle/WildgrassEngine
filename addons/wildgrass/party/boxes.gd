@@ -228,6 +228,7 @@ func _made(slots: Array, slot: int) -> WgPokemon:
 			log.warn(
 				&"boxes", "the stored Pokémon's species '%s' is not in the game" % made.species
 			)
+		_maker.settle_loaded([made] as Array[WgPokemon])
 		slots[slot] = made
 		return made
 	return held as WgPokemon

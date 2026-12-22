@@ -8,8 +8,8 @@ extends RefCounted
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 
 ## Control Variables' actor values (122, operand 4), by number, as the
-## reference reads `$actors[n]`; -1: 0 out of battle (SP, max SP, accuracy,
-## evasion).
+## reference reads `$actors[n]`; -1: 0, as the reference's: SP and max SP it
+## has not, accuracy and evasion stages none has out of a battle.
 const ACTOR_VALUES: Array[int] = [
 	WgEventSetVariables.Stat.LEVEL,
 	WgEventSetVariables.Stat.EXPERIENCE,
@@ -56,8 +56,6 @@ const STATUSES: Dictionary[int, StringName] = {
 	8: &"toxic",
 	9: &"fainted",
 }
-## Conditional Branch's tests the engine has not, by number.
-const UNREAD_CONDITIONS: Dictionary[int, String] = {9: "weapon condition", 10: "armor condition"}
 
 var _events: WeakRef
 ## Studio's numbers of a kind (`items`, `moves`, `abilities`) -> dbSymbol.
@@ -126,6 +124,10 @@ func conditional_branch(p: Array) -> WgEventIf:
 			made.action = _StudioEvents.BUTTONS.get(int(p[1]), &"ui_accept")
 		4, 5:
 			_pokemon_condition(made, p)
+		9, 10:
+			# A weapon or an armor held: never, as the reference's.
+			made.kind = WgEventIf.Kind.SCRIPT
+			made.source = "false"
 		12:
 			var source := events.translated(str(p[1]), true)
 			if source.is_empty():
@@ -137,7 +139,7 @@ func conditional_branch(p: Array) -> WgEventIf:
 				made.kind = WgEventIf.Kind.SCRIPT
 				made.source = source
 		_:
-			_unread(made, UNREAD_CONDITIONS.get(int(p[0]), "condition of type %d" % int(p[0])))
+			_unread(made, "condition of type %d" % int(p[0]))
 	return made
 
 

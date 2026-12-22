@@ -29,6 +29,17 @@ extends WgConfig
 @export var leader_spacing := 48
 
 
+## True if there is something to show.
+func has_any() -> bool:
+	return not (
+		text.is_empty()
+		and splash.is_empty()
+		and chief_title.is_empty()
+		and chief_name.is_empty()
+		and leaders.is_empty()
+	)
+
+
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	if line_height < 1:

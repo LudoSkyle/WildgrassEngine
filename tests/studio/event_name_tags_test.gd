@@ -97,3 +97,30 @@ func test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1() -> void
 			]
 		)
 	)
+
+
+func test_an_offset_aside_in_its_name_moves_its_shadow_too_not_one_down() -> void:
+	var made := _events.build_event(
+		EventsTest.event([EventsTest.page([])], "[offset_x=8][offset_y=-24] Wingull"), 16
+	)
+	assert_that(made.shadow_offset).is_equal(Vector2(4, 0))
+	# Kept in its map's scene.
+	var packed := PackedScene.new()
+	packed.pack(made)
+	made.free()
+	var read := packed.instantiate() as WgEvent
+	assert_that(read.shadow_offset).is_equal(Vector2(4, 0))
+	read.free()
+
+
+func test_a_name_starting_with_the_reference_s_sup_sign_is_sorted_two_units_down() -> void:
+	var drawn: Array = []
+	for name: String in ["¤Leaves", "¤[offset_x=8][offset_y=-24] Wingull", "Leaves¤"]:
+		var made := _events.build_event(EventsTest.event([EventsTest.page([])], name), 16)
+		var sprite := made.get_node("Sprite") as WgCharacterSprite
+		drawn.append([made.y_sort_enabled, sprite.position, sprite.position.y + sprite.foot_line])
+		made.free()
+	# Drawn where it would be: its feet on its cell's bottom, 8, and its offset.
+	assert_array(drawn).is_equal(
+		[[true, Vector2(0, 1), 8.0], [true, Vector2(4, 1), -4.0], [false, Vector2.ZERO, 8.0]]
+	)

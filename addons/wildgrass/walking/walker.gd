@@ -104,6 +104,12 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 		below = value
 		_place_z()
 
+## Moves its shadow, in game pixels.
+@export var shadow_offset := Vector2.ZERO:
+	set(value):
+		shadow_offset = value
+		if is_node_ready():
+			_WalkerDrawing.lift(self)
 ## Moves what it shows, its cell unchanged, in game pixels: a scene lifting
 ## it off the ground.
 var look_offset := Vector2.ZERO:
@@ -116,12 +122,6 @@ var look_offset := Vector2.ZERO:
 var bob_offset := Vector2.ZERO:
 	set(value):
 		bob_offset = value
-		if is_node_ready():
-			_WalkerDrawing.lift(self)
-## Moves its shadow, in game pixels.
-var shadow_offset := Vector2.ZERO:
-	set(value):
-		shadow_offset = value
 		if is_node_ready():
 			_WalkerDrawing.lift(self)
 ## False: its shadow never shows.
@@ -186,7 +186,7 @@ var led_step := false
 ## How long its step under way lasts, in seconds; 0 at rest.
 var step_seconds: float:
 	get:
-		return _length / _pace if is_moving and _pace > 0.0 else 0.0
+		return _length * _behind / _pace if is_moving and _pace > 0.0 else 0.0
 ## Steps started since it was made.
 var step_count := 0
 
@@ -198,6 +198,9 @@ var _to_cell := Vector2i.ZERO
 var _side_lift: Array = []
 var _to_level := 0
 var _length := 1
+## How many times its length its step under way is drawn over: more than 1
+## as it catches up with its cell (`walker_following.gd`).
+var _behind := 1.0
 var _progress := 0.0
 var _pace := 0.0
 ## The pace its legs keep: its pace out of the swamp it walks in.
@@ -259,6 +262,10 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and walkers != null:
 		walkers.forget(self)
+	elif what == NOTIFICATION_ENTER_TREE and walkers != null and is_node_ready():
+		# Kept out of the tree while a map was built (at the title): dressed as
+		# those entering now.
+		walkers.dress(self)
 
 
 func _process(delta: float) -> void:
@@ -521,7 +528,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 func _move(delta: float) -> float:
 	if _step_held:
 		return 0.0
-	_progress += delta * _pace / _length
+	_progress += delta * _pace / (_length * _behind)
 	if not _entered and _progress >= 1.0 - 0.5 / _length:
 		_entered = true
 		walkers.walker_entered.emit(self, _to_cell)
@@ -529,7 +536,8 @@ func _move(delta: float) -> float:
 		global_position = _from.lerp(_to, _progress)
 		_WalkerDrawing.lift(self)
 		return 0.0
-	var left := (_progress - 1.0) * _length / _pace
+	var left := (_progress - 1.0) * _length * _behind / _pace
+	_behind = 1.0
 	_finish_step()
 	return left
 
@@ -609,6 +617,7 @@ func _settle() -> void:
 	is_moving = false
 	is_jumping = false
 	is_sliding = false
+	_behind = 1.0
 	_WalkerDrawing.lift(self)
 	_cell = walkers.tiles.cell_of(global_position)
 	global_position = walkers.tiles.center_of(_cell)
@@ -616,6 +625,9 @@ func _settle() -> void:
 	_place_z()
 	walkers.settle(self, _cell, level)
 	_slope = slope_at(_cell)
+	# Put out of a swamp at once: no step ends its sinking.
+	if swamp_at(_cell) == 0:
+		swamp = 0
 
 
 func _on_traveller_arrived(direction: Vector2i, _point: Node2D) -> void:

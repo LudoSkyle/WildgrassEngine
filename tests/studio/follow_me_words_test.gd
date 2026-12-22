@@ -6,6 +6,8 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const StudioFollowers := preload("res://addons/wildgrass/studio/studio_followers.gd")
+const LinePeople := preload("res://addons/wildgrass/studio/studio_line_people.gd")
+const Writer := preload("res://tests/support/marshal_writer.gd")
 const StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
 
 var _world: World
@@ -76,14 +78,6 @@ func test_switches_19_and_29_are_the_line_and_let_s_go_variable_19_its_count() -
 	_world.followers.reset()
 	_world.save.loaded.emit(1)
 	assert_array([_world.followers.enabled, _world.followers.pokemon_count]).is_equal([true, 1])
-	# Variables 18 and 20: people of Studio's actors and the other party,
-	# none here.
-	_world.story.set_value(&"variable_18", 0)
-	assert_array(_world.logged_lines("Studio's followers")).is_empty()
-	_world.story.set_value(&"variable_18", 1)
-	_world.story.set_value(&"variable_20", 2)
-	assert_array(_world.logged_lines("Studio's followers of variable_18 (its actors)")).has_size(1)
-	assert_array(_world.logged_lines("of variable_20 (the other party)")).has_size(1)
 	# Released, the switches are the story's again.
 	_binding.release()
 	_world.story.clear_flag(&"switch_19")
@@ -279,3 +273,162 @@ func test_move_toward_player_takes_a_step_closer_along_the_longer_way() -> void:
 	await _world.run_script("ge(8).move_toward_player()", near)
 	await _frames(40)
 	assert_that(near.cell).is_equal(Vector2i(3, 5))
+
+
+## `Data/Actors.rxdata` in the sandbox, actors 1 to 3, and their sheets.
+func _actors() -> void:
+	var root := _world.sandbox.root
+	_world.sandbox.set_setting("wildgrass/paths/data", root + "Data/")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", root + "graphics/")
+	DirAccess.make_dir_recursive_absolute(root + "Data")
+	DirAccess.make_dir_recursive_absolute(root + "graphics/characters")
+	var listed: Array = [null]
+	for index in 3:
+		listed.append(
+			{
+				"class": "RPG::Actor",
+				"id": index + 1,
+				"name": "Actor",
+				"character_name": ["", "rival", "friend"][index]
+			}
+		)
+	var file := FileAccess.open(root + "Data/Actors.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of(listed))
+	file.close()
+	# Each sheet as wide as its name is long, to tell them apart.
+	for sheet_name: String in ["rival", "friend", "disguise"]:
+		Image.create(sheet_name.length() * 4, 64, false, Image.FORMAT_RGBA8).save_png(
+			root + "graphics/characters/%s.png" % sheet_name
+		)
+
+
+func _people() -> Array:
+	var names := []
+	for follower: WgFollower in _world.followers.line:
+		var person := follower as LinePeople.Person
+		if person != null:
+			var sheet := (person.get_node(^"Sprite") as WgCharacterSprite).sheet
+			names.append([person.actor, floori(sheet.get_width() / 4.0) if sheet != null else 0])
+	return names
+
+
+func test_variable_18_has_the_project_s_actors_from_the_second_follow_before_the_pokemon() -> void:
+	_actors()
+	_world.story.set_value(&"variable_19", 1)
+	_world.story.set_value(&"variable_18", 2)
+	assert_array(_people()).is_equal([[2, 5], [3, 6]])
+	assert_object(_world.followers.at(2).party_pokemon).is_same(_first)
+	var rival := _world.followers.at(0)
+	# One the project has not is passed over.
+	_world.story.set_value(&"variable_18", 9)
+	assert_array(_people()).is_equal([[2, 5], [3, 6]])
+	_world.story.set_value(&"variable_18", 1)
+	assert_array(_people()).is_equal([[2, 5]])
+	assert_object(_world.followers.at(0)).is_same(rival)
+	# An event gives the actor another sheet.
+	await _world.run_script("set_value(&'studio_actor_2_sheet', 'disguise')")
+	assert_array(_people()).is_equal([[2, 8]])
+	var words := "follow_me.human_entities()[0].character_name == 'disguise'"
+	assert_bool(_world.holds(words, null)).is_true()
+	# Not saved but by the variable: back on a load, gone with a new game's.
+	assert_array(_world.followers.state()["people"]).is_empty()
+	assert_array(_world.logged_lines("made in code")).is_empty()
+	_world.followers.restore(_world.followers.state())
+	assert_array(_people()).is_empty()
+	_world.save.loaded.emit(1)
+	assert_array(_people()).is_equal([[2, 8]])
+	_binding.release()
+	assert_array(_people()).is_empty()
+	_binding = StudioFollowers.new(_world.services)
+	_world.story.set_value(&"variable_18", 0)
+	assert_array(_people()).is_empty()
+
+
+func test_a_game_made_of_the_project_reads_its_actors_from_the_import() -> void:
+	_actors()
+	var root := _world.sandbox.root
+	var kept := root + "studio/actors.json"
+	assert_str(LinePeople.write(root + "Data", kept)).is_equal(kept)
+	assert_str(LinePeople.write(root + "none", root + "none.json")).is_empty()
+	DirAccess.remove_absolute(root + "Data/Actors.rxdata")
+	_binding.people.file = kept
+	_world.story.set_value(&"variable_18", 1)
+	assert_array(_people()).is_equal([[2, 5]])
+
+
+func test_variable_20_has_the_other_party_s_follow_after_the_player_s() -> void:
+	_world.party.add(_member())
+	_world.story.set_value(&"variable_19", 1)
+	_world.story.set_value(&"variable_20", 1)
+	assert_array(_shown()).is_equal([_first])
+	await _world.run_script("steal_pokemon([1, 2])")
+	assert_int(_world.followers.line.size()).is_equal(2)
+	assert_array(_world.followers.guests).has_size(1)
+	assert_bool(_world.holds("follow_me.other_pokemon_entities().size() == 1", null)).is_true()
+	assert_bool(_world.holds("follow_me.follower_entities().size() == 2", null)).is_true()
+	_world.story.set_value(&"variable_20", 5)
+	assert_int(_world.followers.line.size()).is_equal(3)
+	_world.followers.restore(_world.followers.state())
+	_world.save.loaded.emit(1)
+	assert_int(_world.followers.line.size()).is_equal(3)
+	await _world.run_script("retrieve_stolen_pokemon()")
+	assert_array(_shown()).is_equal([_first])
+
+
+func test_while_variable_21_is_set_the_line_does_not_follow_the_player() -> void:
+	_world.story.set_value(&"variable_19", 1)
+	_world.followers.enabled = true
+	_world.story.set_value(&"variable_21", 1)
+	assert_bool(_world.followers.held).is_true()
+	_world.followers.held = false
+	_world.save.loaded.emit(1)
+	assert_bool(_world.followers.held).is_true()
+	_world.story.set_value(&"variable_21", 0)
+	assert_bool(_world.followers.held).is_false()
+	_world.story.set_value(&"variable_21", 1)
+	_binding.release()
+	assert_bool(_world.followers.held).is_false()
+	_binding = StudioFollowers.new(_world.services)
+
+
+func test_the_follow_me_words_set_the_line_and_reach_each_follower() -> void:
+	_actors()
+	await _world.run_script(
+		(
+			"follow_me.enabled = true\nfollow_me.human_count = 1\n"
+			+ "follow_me.pokemon_count = 2\nfollow_me.other_pokemon_count = 3"
+		)
+	)
+	assert_int(_world.followers.line.size()).is_equal(3)
+	assert_bool(_world.followers.enabled).is_true()
+	assert_bool(_world.holds("follow_me.enabled and follow_me.human_count == 1", null)).is_true()
+	assert_bool(_world.holds("follow_me.pokemon_count == 2", null)).is_true()
+	assert_bool(_world.holds("follow_me.other_pokemon_count == 3", null)).is_true()
+	# At most the line's last, at least none.
+	await _world.run_script("follow_me.selected_follower = 9")
+	assert_bool(_world.holds("follow_me.selected_follower == 3", null)).is_true()
+	await _world.run_script("follow_me.selected_follower = -1")
+	assert_bool(_world.holds("follow_me.selected_follower == 0", null)).is_true()
+	assert_bool(_world.holds("follow_me.get_follower(9).walker == gp.walker", null)).is_true()
+	assert_bool(_world.holds("follow_me.is_player_follower(gp)", null)).is_false()
+	(
+		assert_bool(_world.holds("follow_me.is_player_follower(follow_me.get_follower(1))", null))
+		. is_true()
+	)
+	await _world.run_script("follow_me.set_positions([[2, 3, 6], [4, 4, 8]])")
+	var first := _world.followers.at(0)
+	var second := _world.followers.at(1)
+	await _frames(3)
+	assert_array([first.cell, first.facing, first.visible]).is_equal(
+		[Vector2i(2, 3), Vector2i.RIGHT, true]
+	)
+	assert_array([second.cell, second.facing]).is_equal([Vector2i(4, 4), Vector2i.UP])
+	await _world.run_script("follow_me.set_positions([1, 1, 2])")
+	assert_that(first.cell).is_equal(Vector2i(1, 1))
+	await _world.run_script("follow_me.each_follower(func(c): c.direction = 4)")
+	assert_array([first.facing, second.facing]).is_equal([Vector2i.LEFT, Vector2i.LEFT])
+	await _world.run_script("follow_me.set_player_follower_particles(false)")
+	assert_array([first.ground_particles, second.ground_particles]).is_equal([false, false])
+	await _world.run_script("follow_me.lets_go_mode = true")
+	assert_bool(_world.followers.follow_chosen).is_true()
+	assert_bool(_world.holds("follow_me.lets_go_mode", null)).is_true()

@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 # Pokémon read by Conditional Branch and Control Variables.
 
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+const MarshalWriter := preload("res://tests/support/marshal_writer.gd")
 const Sandbox := preload("res://tests/support/sandbox.gd")
 
 var _events := StudioEvents.new("")
@@ -257,7 +258,7 @@ func test_an_enemy_condition_tests_the_party_pokemon_alive_or_its_status() -> vo
 
 func test_tests_the_engine_has_not_stay_unsupported_counted_by_name() -> void:
 	var abouts: Array[String] = []
-	for parameters: Array in [[4, 0, 6], [5, 0, 2, 1], [9, 1], [10, 1], [13, 0]]:
+	for parameters: Array in [[4, 0, 6], [5, 0, 2, 1], [13, 0]]:
 		var test := _test(parameters)
 		assert_int(test.kind).is_equal(WgEventIf.Kind.UNSUPPORTED)
 		abouts.append(test.about)
@@ -267,8 +268,6 @@ func test_tests_the_engine_has_not_stay_unsupported_counted_by_name() -> void:
 			[
 				"actor condition 6",
 				"enemy condition 2",
-				"weapon condition",
-				"armor condition",
 				"condition of type 13",
 			]
 		)
@@ -279,9 +278,57 @@ func test_tests_the_engine_has_not_stay_unsupported_counted_by_name() -> void:
 			{
 				"condition: actor condition 6": 1,
 				"condition: enemy condition 2": 1,
-				"condition: weapon condition": 1,
-				"condition: armor condition": 1,
 				"condition: condition of type 13": 1,
 			}
 		)
 	)
+
+
+func test_a_weapon_or_an_armor_is_never_held() -> void:
+	for parameters: Array in [[9, 1], [10, 1]]:
+		var test := _test(parameters)
+		assert_array([test.kind, test.source]).is_equal([WgEventIf.Kind.SCRIPT, "false"])
+	assert_dict(_events.raw_counts).is_empty()
+
+
+func test_commands_doing_nothing_in_studio_are_comments_not_counted() -> void:
+	for code: int in [127, 128, 311, 312, 313, 314, 315, 316, 317, 318, 319, 321, 340]:
+		var made := _built(code, [0, 0, 0, 1]) as WgEventComment
+		assert_str(made.text).is_equal(
+			"%s: does nothing in Pokémon Studio" % StudioEvents.COMMANDS[code]
+		)
+	assert_dict(_events.raw_counts).is_empty()
+
+
+func test_an_actor_s_name_is_changed_in_the_story_the_player_s_as_its_name() -> void:
+	assert_str((_built(320, [1, "Ann"]) as WgEventScript).source).is_equal(
+		'game_trainer.name = "Ann"'
+	)
+	assert_str((_built(320, [3, 'Al "x"']) as WgEventScript).source).is_equal(
+		'set_value(&"studio_actor_3_name", "Al \\"x\\"")'
+	)
+
+
+func test_another_actor_is_named_from_its_own_name_beside_its_sheet() -> void:
+	DirAccess.make_dir_recursive_absolute(_sandbox.root + "Data")
+	var file := FileAccess.open(_sandbox.root + "Data/Actors.rxdata", FileAccess.WRITE)
+	var actors := [
+		null,
+		{"class": "RPG::Actor", "id": 1, "name": "Red", "character_name": "hero"},
+		{"class": "RPG::Actor", "id": 2, "name": "Blue", "character_name": "rival"},
+	]
+	file.store_buffer(MarshalWriter.bytes_of(actors))
+	file.close()
+	var asked: Array[String] = []
+	var picture := PlaceholderTexture2D.new()
+	_events.texture_of = func(path: String) -> Texture2D:
+		asked.append(path)
+		return picture
+	var made := _built(303, [2, 7]) as WgEventNameInput
+	assert_array([made.letters, made.value, made.first]).is_equal(
+		[7, &"studio_actor_2_name", "Blue"]
+	)
+	assert_object(made.sheet).is_same(picture)
+	assert_array(asked).is_equal([_events.sheet_path("rival")])
+	assert_str(String((_built(303, [1, 7]) as WgEventNameInput).value)).is_empty()
+	assert_dict(_events.raw_counts).is_empty()

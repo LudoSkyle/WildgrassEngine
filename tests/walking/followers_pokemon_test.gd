@@ -475,3 +475,42 @@ func test_an_evolution_by_steps_holds_once_its_count_reached_the_number() -> voi
 	_walk(1)
 	assert_that(_world.party.evolution_of(vulpix).get("species")).is_equal(&"ghost")
 	assert_int(WgPokemon.from_data(vulpix.to_data()).evolution_count).is_equal(3)
+
+
+func test_guests_follow_after_the_party_s_the_able_ones_and_are_not_saved() -> void:
+	var mine := _member()
+	_world.party.add(mine)
+	_world.followers.follow_party = true
+	var friend := _member()
+	var fainted := _member()
+	fainted.hp = 0
+	_world.followers.guests = [fainted, friend] as Array[WgPokemon]
+	var shown := func() -> Array:
+		return _world.followers.line.map(
+			func(follower: WgFollower) -> WgPokemon: return follower.party_pokemon
+		)
+	assert_array(shown.call()).is_equal([mine, friend])
+	var kept := _world.followers.at(1)
+	# The party changing makes none of them again, and stands before them.
+	var second := _member()
+	_world.party.add(second)
+	_world.followers.pokemon_count = 2
+	assert_array(shown.call()).is_equal([mine, second, friend])
+	assert_object(_world.followers.at(2)).is_same(kept)
+	assert_array(_world.followers.followed()).is_equal([mine, second])
+	# Held, the line keeps its looks: only those too many leave.
+	_world.followers.held = true
+	second.form = 1
+	_world.party.changed.emit()
+	assert_int(_world.followers.at(1).form).is_equal(0)
+	_world.followers.guests = [] as Array[WgPokemon]
+	assert_array(shown.call()).is_equal([mine, second])
+	_world.followers.held = false
+	assert_int(_world.followers.at(1).form).is_equal(1)
+	_world.followers.guests = [friend] as Array[WgPokemon]
+	_world.followers.restore(_world.followers.state())
+	assert_array(shown.call()).is_equal([mine, second])
+	_world.followers.guests = [friend] as Array[WgPokemon]
+	_world.followers.at(2).free()
+	await get_tree().process_frame
+	assert_array(shown.call()).is_equal([mine, second])

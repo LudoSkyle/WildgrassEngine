@@ -395,7 +395,11 @@ func _pose(cells: Array[Vector2i]) -> void:
 
 ## Puts it on cell (`to_x`, `to_y`) of its map, at once.
 func moveto(to_x: int, to_y: int) -> void:
-	walker.place_at(_origin() + Vector2i(to_x, to_y), walker.level)
+	var at := _origin() + Vector2i(to_x, to_y)
+	if walker is WgFollower:
+		(walker as WgFollower).stay_at(at)
+	else:
+		walker.place_at(at, walker.level)
 
 
 ## A step at random within the zone from column `lx` to `rx` and row `ty`

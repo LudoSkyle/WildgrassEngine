@@ -203,6 +203,8 @@ func _init(
 	story.changed.connect(_on_story_changed)
 	story.restored.connect(_on_story_restored)
 	maps.cleared.connect(_on_cleared)
+	_hooks.add(&"map_loaded", &"wildgrass_events", _on_map_loaded)
+	maps.map_changed.connect(_hide_shared.unbind(1))
 	maps.map_changed.connect(_prepare_destinations)
 	maps.covered.connect(_compile_ahead)
 
@@ -274,7 +276,7 @@ func events_of(map: WgMap) -> Array[WgEvent]:
 ## it is the page already shown.
 func refresh(event: WgEvent) -> void:
 	var chosen: WgEventPage = null
-	if not event.erased:
+	if not event.erased and not event.shared:
 		for index in range(event.pages.size() - 1, -1, -1):
 			var page := event.pages[index]
 			if page != null and story.check(page.condition, event):
@@ -427,6 +429,29 @@ func _on_map_built(map: Node, built_id: StringName = &"") -> void:
 		for shown in event.pages:
 			_queue_scripts(shown.commands, shown.move_route)
 	_lead_followers(found)
+
+
+## A map stands beside the others: where its events start, and those of a
+## neighbour starting on the current map's cells hidden.
+func _on_map_loaded(map: WgMap) -> void:
+	for event in events_of(map):
+		event.start = event.global_position - map.global_position
+	_hide_shared()
+
+
+## Linked maps sharing cells (the `map` config's `link_overlap`): the
+## neighbours' events that start on the current map's cells are not there,
+## as the reference's; back once their map is the current one.
+func _hide_shared() -> void:
+	if maps.current == null:
+		return
+	var own := maps.rect(maps.current)
+	for map: WgMap in [maps.current] + maps.neighbours:
+		for event in events_of(map):
+			var hidden := map != maps.current and own.has_point(map.global_position + event.start)
+			if event.shared != hidden:
+				event.shared = hidden
+				refresh(event)
 
 
 ## Each event of a map just built that follows another (`follows`) is led by

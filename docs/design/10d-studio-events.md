@@ -9,23 +9,18 @@ is a `WgEventRaw`, with its code and parameters as they are, and counted
 by name in `<maps>/events.txt`, the list of what to add. Each one becomes
 the engine's command once the engine has one. Still raw:
 
-- 127 to 129 Change Weapons, Armor, Party Member;
-- 133 Change Battle End ME;
+- 129 Change Party Member: the engine has no party of RPG Maker's actors
+  (STU-418);
 - 204 to 207 Change Map Settings, Fog Color Tone, Fog Opacity, Show
   Animation;
-- 311 to 321, the actors' commands; 340 Abort Battle;
 - 353 Game Over, on purpose: the engine has no game over screen.
-
-The timer (124) shows as the engine draws it, a label in Godot's theme;
-Studio's look (its font, colour 9, 48 pixels from the right edge) is not
-drawn yet.
 
 Conditions and values not read yet:
 
-- the weapon (9) and armor (10) tests of a Conditional Branch, and an
-  actor or enemy test of another number;
-- an actor's or an enemy's SP, max SP, accuracy and evasion: a constant
-  0, as out of battle; in battle the stages are not read.
+- an actor or enemy test of another number;
+- an actor's or an enemy's accuracy and evasion: a constant 0, as out of
+  battle, where alone lists run; its SP and max SP are 0 in the reference
+  too.
 
 ## Messages: what is left
 
@@ -43,8 +38,8 @@ used by the sample project, so none of it judged:
   reference joins only the raw lines of the event's command, never a
   line of Studio's files; a filter on every message would join those too,
   so it waits for the command to carry it.
-- **An actor renamed in play**: `\N[n]` past the player is the actor's
-  name as the project gives it (STU-270), not one a script changes.
+- **An actor renamed by a script**: `\N[n]` past the player follows the
+  events' commands (STU-419), not a script's own words.
 
 The event waiting for the box's fade-out is in
 [Studio look: what is left](27-studio-look.md).

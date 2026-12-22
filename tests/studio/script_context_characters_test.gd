@@ -702,3 +702,18 @@ func test_a_page_route_s_step_wandering_stands_its_frequency_between_steps() -> 
 			moves += 1
 			last = event.cell
 	assert_int(moves).is_equal(2)
+
+
+func test_a_character_is_named_by_the_alias_in_its_event_s_name() -> void:
+	var first := _world.event_at(Vector2i(2, 2), 4)
+	first.title = "[alias=rival-1] Blue"
+	var other := _world.event_at(Vector2i(3, 2), 5)
+	other.title = "[alias=guard]"
+	assert_bool(_world.holds("get_character(&'rival-1').walker == ge(4).walker", null)).is_true()
+	assert_bool(_world.holds("ge('guard').walker == ge(5).walker", null)).is_true()
+	assert_bool(_world.holds("get_character(&'player').walker == gp.walker", null)).is_true()
+	assert_bool(_world.holds("get_character(&'nobody') == null", null)).is_true()
+	assert_bool(_world.holds("ge().walker == ge(5).walker", other)).is_true()
+	# Twice on a map: the last, as the reference's.
+	other.title = "[alias=rival-1]"
+	assert_bool(_world.holds("ge(&'rival-1').walker == ge(5).walker", null)).is_true()

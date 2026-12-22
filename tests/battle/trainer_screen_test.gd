@@ -241,6 +241,19 @@ func test_its_musics_the_battle_s_own_else_the_trainer_s() -> void:
 	assert_array(played).contains(["music duel 1.0", "music joey_beaten 1.0"])
 	assert_array(played).not_contains(["music joey_battle 1.0", "play trainer_battle"])
 	assert_array(played).not_contains(["play trainer_victory", "play wild_victory"])
+	# Over the one an event chose, which comes over the `trainer_victory` role.
+	played.clear()
+	_world.fake_audio.battle_won_music = {"name": &"chosen", "volume": 0.8, "pitch": 1.0}
+	for own: StringName in [&"joey_beaten", &""]:
+		joey.won_music = own
+		_world.inputs.assign(["ui_accept", "ui_accept"])
+		_world.party.at(0).hp = _world.party.at(0).max_hp()
+		assert_str(await _start({"music": &"duel"})).is_equal("won")
+	assert_int(played.count("music joey_beaten 1.0")).is_equal(1)
+	assert_int(played.count("music chosen 0.8")).is_equal(1)
+	assert_array(played).not_contains(["play trainer_victory"])
+	joey.won_music = &"joey_beaten"
+	_world.fake_audio.battle_won_music = {}
 	# With none given, the trainer's.
 	played.clear()
 	_world.inputs.assign(["ui_accept", "ui_accept"])

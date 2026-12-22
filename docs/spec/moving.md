@@ -305,7 +305,7 @@ Tests: `tests/walking/walker_test.gd::test_its_looks_and_shadow_move_apart_from_
 
 The `movement` config's `shadow` (its first cell of `shadow_grid`, its
 bottom centre `shadow_drop` pixels under the walker's ground line) is put
-under each walker as it enters, and under the walkers kept from map to map
+under each walker as it enters the tree, and under the walkers kept from map to map
 as each map is built, while `shadow_flag` is on then: the reference's
 character shadows, read as its sprites are made. It shows while the
 walker's sprite does (a walker with no sprite, none), unless the walker casts none (`casts_shadow`), a
@@ -328,6 +328,9 @@ before.
 - **Given** the flag `switch_2` off as a walker enters, **then** none; on
   and a map built, the walker kept wears it, one entering too; off and a
   map built, neither.
+- **Given** the player back at the title, out of the tree, wearing none,
+  **when** a game whose flag is on builds its map, then takes the player in,
+  **then** the player wears it; taken in again with the flag off, none.
 - **Given** a shadow that is no picture, **then** it is logged once and
   none is worn.
 - **Given** a walker with a `Shadow` of its own, **when** it jumps, **then**
@@ -340,11 +343,15 @@ Tests: `tests/walking/worn_shadow_test.gd::test_with_no_shadow_in_the_config_a_w
 `tests/walking/worn_shadow_test.gd::test_its_flag_is_read_as_a_map_is_built_the_walkers_kept_dressed_again`,
 `tests/walking/worn_shadow_test.gd::test_a_shadow_that_is_no_picture_is_logged_once_and_none_worn`,
 `tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`,
-`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`
+`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`,
+`tests/walking/worn_shadow_test.gd::test_back_from_the_title_the_player_wears_the_shadow_of_the_game_loaded`
 
 Why: it showed under a walker with no sprite, a shadow alone on the
 ground; the reference shows none under an event with no picture.
-Changed 2026-12-21.
+Changed 2026-12-21. The player, one node from game to game, kept what the
+game before had it wear: a game left before its flag was on, another
+loaded, and the player alone had no shadow until the next map was built.
+Changed 2026-12-22.
 
 ## Ledges and ice
 
@@ -1151,7 +1158,8 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_following_the_party_s_firs
 ### MVE-075 The line is saved, and put back hidden on the player's cell
 
 `enabled`, the Pokémon and the people's scenes, restored before the map;
-where they stand is not saved. One made in code is not saved, and logged.
+where they stand is not saved. One made in code is not saved, and logged,
+unless its `saved` is off (who made it makes it again).
 A new game empties the line and turns following on.
 
 - **Given** a friend's scene and a Pokémon following, **when** the game is
@@ -1162,7 +1170,45 @@ Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_an
 `tests/walking/followers_pokemon_test.gd::test_a_new_game_empties_the_line_and_turns_following_on`,
 `tests/walking/followers_pokemon_test.gd::test_the_line_is_put_back_on_the_player_s_cell_hidden`,
 `tests/walking/followers_test.gd::test_followers_are_left_out_of_the_map_part`,
+`tests/walking/followers_test.gd::test_a_follower_not_saved_is_left_out_with_no_word`,
 `tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
+
+### MVE-145 Held, the line stays where it is as the player walks, until its next step once released
+
+`followers.held`, for a script moving the followers: they replay nothing
+and keep their looks (only those too many leave); a warp still places
+them. Released, each stays until its leader's next step, then goes on
+from the cell its leader leaves. Not saved.
+
+- **Given** two followers held, **when** the player takes two steps,
+  **then** both stay; released, they stay still, and the first is on the
+  cell the player leaves at its next step.
+- **Given** a line held then released with nobody having moved, **when**
+  the player steps, **then** the follower steps after it.
+
+Tests: `tests/walking/followers_test.gd::test_held_the_line_stays_as_the_traveller_walks_until_its_next_step_once_released`,
+`tests/walking/followers_test.gd::test_released_with_its_leader_unmoved_it_replays_its_step`
+
+### MVE-146 `guests`, someone else's Pokémon, follow after the party's
+
+Those able to fight, in order; the party changing makes none of them
+again. Not saved: who sets them sets them again.
+
+- **Given** one of the party following and two guests, the first fainted,
+  **when** the line is made, **then** the second guest follows after the
+  party's; the game saved and loaded, the party's follows alone.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_guests_follow_after_the_party_s_the_able_ones_and_are_not_saved`
+
+### MVE-147 A follower told to stay on a cell stays there until its leader steps
+
+`stay_at()`, shown, out of the line meanwhile.
+
+- **Given** a follower behind the player, **when** it is told to stay on a
+  cell apart, **then** it is there, shown, while the player stands; the
+  player stepping, **then** it is on the cell the player leaves.
+
+Tests: `tests/walking/followers_test.gd::test_told_to_stay_on_a_cell_it_stays_until_its_leader_steps`
 
 ### MVE-119 The party's first `pokemon_count` alive follow, in its order
 
@@ -1230,8 +1276,9 @@ Tests: `tests/walking/followers_test.gd::test_moved_by_a_script_its_leader_still
 
 A cell's tile data `swamp` gives its depth: 1, a swamp's border; 2, the
 deep swamp. As in the reference, a walker reads it from the cell it steps
-or jumps into as the step starts, and keeps it until its next one: placed
-elsewhere, it keeps the depth it had.
+or jumps into as the step starts, and keeps it until its next one. Placed
+at once on a cell with no swamp (a warp, a scene), it is out of it; on a
+swamp's cell, it keeps the depth it had.
 
 ### MVE-124 A swamp slows every walker, running or not, its legs at their own pace
 
@@ -1256,8 +1303,14 @@ on out of it, a shadow an event turned off itself staying off.
 - **Given** a walker on the border, **when** it jumps in place, **then**
   its shadow does not show; on the ground, it does, its `shadow_shown`
   untouched.
+- **Given** the player in a swamp, **when** it warps to dry ground, **then**
+  its shadow shows at once.
 
-Tests: `tests/walking/swamp_test.gd::test_in_a_swamp_its_shadow_does_not_show_and_its_own_choice_is_kept`
+Tests: `tests/walking/swamp_test.gd::test_in_a_swamp_its_shadow_does_not_show_and_its_own_choice_is_kept`,
+`tests/walking/worn_shadow_test.gd::test_warped_out_of_a_swamp_the_player_s_shadow_shows_at_once`
+
+Why: better than the reference, whose character warped out of a swamp has
+no shadow and its slowness until its next step.
 
 ### MVE-126 The player shows `swamp` on the border, `swamp_run` running there, `sinking` in the deep swamp
 

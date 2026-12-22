@@ -294,6 +294,9 @@ func test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names() -> v
 		"{daycare:variable_46,1} {daycare:variable_7,0}"
 	)
 	assert_dict(_messages.counts).is_empty()
+	# One that names none is taken out and counted.
+	assert_str(_converted("a\\d[46]b\\d[x,1]c")).is_equal("abc")
+	assert_dict(_messages.counts).is_equal({"message: a day care's Pokémon": 2})
 
 
 func test_studio_s_shoulder_keys_are_the_engine_s_actions() -> void:
@@ -315,7 +318,7 @@ func test_an_actor_s_name_is_its_name_in_the_project() -> void:
 	file.store_buffer(MarshalWriter.bytes_of(actors))
 	file.close()
 	assert_str(_converted("\\N[1], \\n[2], \\N[3], \\N[9], \\N[5]")).is_equal(
-		"{player}, Blue[lb]1], , , Green"
+		"{player}, Blue[lb]1], , , {value:studio_actor_5_name,Green}"
 	)
 	assert_dict(_messages.counts).is_equal({"message: an actor's name": 2})
 

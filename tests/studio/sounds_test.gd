@@ -286,7 +286,8 @@ func test_an_event_s_sound_music_and_route_s_sound_named_by_their_bytes() -> voi
 		[
 			Events.command(250, [{"name": "door"}]),
 			Events.command(132, [{"name": "fight"}]),
-			Events.command(209, [-1, route])
+			Events.command(209, [-1, route]),
+			Events.command(133, [{"name": "fight", "volume": 80}])
 		]
 	)
 	(
@@ -294,10 +295,13 @@ func test_an_event_s_sound_music_and_route_s_sound_named_by_their_bytes() -> voi
 			[
 				(built[0] as WgEventSound).sound,
 				(built[1] as WgEventBattleMusic).music,
-				(built[2] as WgEventMoveRoute).route.steps[0].sound
+				(built[2] as WgEventMoveRoute).route.steps[0].sound,
+				(built[1] as WgEventBattleMusic).won,
+				(built[3] as WgEventBattleMusic).music,
+				(built[3] as WgEventBattleMusic).won
 			]
 		)
-		. is_equal([&"door.mp3", &"fight.mp3", &"step.mp3"])
+		. is_equal([&"door.mp3", &"fight.mp3", &"step.mp3", false, &"fight.mp3", true])
 	)
 
 
