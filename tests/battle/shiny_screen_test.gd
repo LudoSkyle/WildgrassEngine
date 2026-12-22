@@ -30,7 +30,8 @@ func after_test() -> void:
 
 
 ## The sparkles, `effects.shiny`: a cell at (-5, 20) from the foot and one
-## that would move the Pokémon's picture; `row` its name in the table.
+## that would move the Pokémon's picture, its timings that would flash and
+## hide it; `row` its name in the table.
 func _sparkles(row := "shiny") -> void:
 	var animation := WgBattleAnimation.new()
 	var image := Image.create(192, 192, false, Image.FORMAT_RGBA8)
@@ -45,6 +46,8 @@ func _sparkles(row := "shiny") -> void:
 	)
 	for _at in FRAMES:
 		animation.frames.append(frame)
+	for flash: String in ["picture", "hide"]:
+		animation.timings.append({"frame": 0, "flash": flash, "seconds": 1.4})
 	ResourceSaver.save(animation, _folder + row + ".tres")
 	_world.sandbox.write_json(
 		"config/battle_animations.json", {"effects": {"shiny": row + ".tres"}}
@@ -171,8 +174,10 @@ func test_the_sparkles_stand_on_the_pokemon_s_foot_its_picture_left_alone() -> v
 		var foot := screen._anchor(side)
 		# A cell 192 high, its bottom at (-5, 20) from the foot.
 		assert_array(_cells(screen)).is_equal([[foot + Vector2(-5, 20 - 96), 0.0]])
-		# Neither moved while they play…
+		# Neither moved, flashed nor hidden while they play…
 		assert_vector(sprite.position).is_equal(foot)
+		assert_bool(sprite.visible).is_true()
+		assert_bool(sprite.material is ShaderMaterial).is_false()
 		# … nor put back once they are over, had it moved or gone meanwhile.
 		sprite.visible = false
 		sprite.position = foot + Vector2(7, 0)
