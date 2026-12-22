@@ -5,11 +5,13 @@
 ##   {"version": 1,
 ##    "zones": {"zone_2": {"fly_point": "{\"map\": &\"map020\", \"cell\": Vector2i(7, 9)}"}},
 ##    "events": {"map020": ["res://studio/extras/honey_tree.tscn"]},
-##    "pages": {"map007": {"27": "res://studio/extras/ladder.tscn"}}}
+##    "pages": {"map007": {"27": "res://studio/extras/ladder.tscn"}},
+##    "configs": {"movement": {"stairs_factor": 0.8}}}
 ## A zone's field takes its value as Godot writes one (`var_to_str`); a map
 ## gets each event scene (a `WgEvent`) among its events, as its own nodes,
 ## marked `import_extra` (`META`); one of Studio's events, by its number,
-## runs the pages of an event scene instead of its own. An extra on a zone
+## runs the pages of an event scene instead of its own; a config the import
+## adds Studio's fields to keeps the game's for those named. An extra on a zone
 ## Studio has not, a field a zone has not or a value of another type, an event
 ## whose number an event of the map has, or pages for a number none has, is
 ## left out, noted. No file: nothing added.
@@ -27,6 +29,7 @@ var problems: Array[String] = []
 var _zones: Dictionary = {}
 var _events: Dictionary = {}
 var _pages: Dictionary = {}
+var _configs: Dictionary = {}
 
 
 func _init(path := PATH) -> void:
@@ -48,6 +51,8 @@ func _init(path := PATH) -> void:
 	_events = events if events is Dictionary else {}
 	var pages: Variant = read.get("pages", {})
 	_pages = pages if pages is Dictionary else {}
+	var configs: Variant = read.get("configs", {})
+	_configs = configs if configs is Dictionary else {}
 
 
 ## The zones the extras name.
@@ -137,6 +142,12 @@ func _event_in(path: String) -> WgEvent:
 	if root != null:
 		root.free()
 	return null
+
+
+## The fields of config `config_name` (`movement`…) the game sets itself.
+func config(config_name: String) -> Dictionary:
+	var named: Variant = _configs.get(config_name, {})
+	return (named as Dictionary).duplicate(true) if named is Dictionary else {}
 
 
 ## The problems noted since the last call, forgotten.

@@ -86,7 +86,10 @@ var records: _StudioMapRecords
 var media: _StudioMapMedia
 var configs: _StudioMapConfigs
 ## The game's own events added to its maps (`studio_extras.gd`).
-var extras: _StudioExtras
+var extras: _StudioExtras:
+	set(value):
+		extras = value
+		configs.extras = value
 ## The messages the maps' events said, as imported so far: their words and
 ## pictures.
 var messages: _StudioMessages:

@@ -165,3 +165,16 @@ func test_an_event_of_studio_s_runs_the_extras_pages_an_unknown_one_noted() -> v
 	assert_array(_world.importer.problems).contains(
 		["extras: no event 998 on map001; its pages left out"]
 	)
+
+
+func test_a_config_s_fields_the_extras_name_are_laid_over_studio_s_each_import() -> void:
+	_write_extras(
+		{"version": 1, "configs": {"movement": {"stairs_factor": 0.8}, "battle": [1], "ride": 2}}
+	)
+	_world.importer.config_folder = _world.sandbox.root + "config"
+	_world.importer.extras = StudioExtras.new(_extras_path)
+	for import in 2:
+		var path := _world.importer.write_movement()
+		var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		assert_array([written["stairs_factor"], written["walk_pace"]]).is_equal([0.8, 3.75])
+	assert_str(_world.importer.write_battle()).is_not_empty()
