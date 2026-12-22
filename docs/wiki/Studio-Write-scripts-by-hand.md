@@ -175,6 +175,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `set_player_back(picture_name)` | the player's picture from behind in the next battles, `graphics/battlers/<picture_name>.png`; null, the one the project gives again |
 | `add_egg(id, how := &"received")` | an egg of a species, of Studio's hash or of a Pokémon given: it holds nothing and hatches after its form's steps; received or `&"found"` here and now, as its summary's memo says; where `add_pokemon` sends one |
 | `await rename_pokemon(index_or_pokemon, letters := 12)` | the nickname of the party's Pokémon at an index, or of one given, asked on the naming screen |
+| `await give_level(index, levels, {force_evolution = true})`, `await give_exp(index, amount, …)`, `give_level_all(levels, …)`, `give_exp_all(amount, …)` | the party's Pokémon grows as with a Rare Candy (its stats shown), or gains experience; then evolves, the player unable to cancel with `force_evolution`; an egg or one at the level limit stays as it is |
 | `pokemon_hidden_power(index_or_pokemon)` | its Hidden Power's type, read from its IVs as the reference reads them |
 | `await receive_pokemon_sequence(pokemon_or_id, level := 5, shiny := false)` | added, then Studio's `receivedCreature` jingle, "received" (8999:15), its nickname asked until confirmed (8999:16, 17), the box it went to (8999:18); the import keeps these lines for a script that says it |
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |

@@ -1,6 +1,7 @@
 ## Studio's words for events' scripts that open the party screen (feature
-## 25): to choose a Pokémon or a team, and to fuse or separate one. The
-## script context extends it, its own file being full. The Studio layer's;
+## 25): to choose a Pokémon or a team, and to fuse or separate one; and
+## that grow its Pokémon. The script context extends it, its own file being
+## full. The Studio layer's;
 ## nothing of the engine depends on it.
 extends "res://addons/wildgrass/studio/studio_overlay_words.gd"
 
@@ -92,6 +93,42 @@ func retirer_pokemon_index(index: int) -> _StudioActors._StudioPokemon:
 	return withdraw_pokemon_at(index)
 
 
+## The reference's `give_exp`: the party's Pokémon `index` (held within the
+## party) gains `amount` experience, a level at a time, each level said
+## and its moves taught, then whether it evolves (`give_experience`).
+## `options`, Ruby's keyword `force_evolution`: its evolution not
+## cancelled. Nothing for an egg or one at the level limit.
+func give_exp(index: int, amount: int, options := {}) -> void:
+	var found := _growing(clampi(index, 0, party.size() - 1) if party != null else index)
+	if found != null:
+		await party.give_experience(
+			found, amount, bool(_Character._option(options, "force_evolution", false))
+		)
+
+
+## `give_exp()` for each of the party's Pokémon.
+func give_exp_all(amount: int, options := {}) -> void:
+	for index in party.size() if party != null else 0:
+		await give_exp(index, amount, options)
+
+
+## The reference's `give_level`: the party's Pokémon `index` grows by
+## `amount` levels, as a Rare Candy grows it, its stats shown (`grow`):
+## the reference's says each level without them. `options` as
+## `give_exp()`'s. Nothing for an egg or one at the level limit; no
+## Pokémon there: logged.
+func give_level(index: int, amount: int, options := {}) -> void:
+	var found := _growing(index)
+	if found != null:
+		await party.grow(found, amount, bool(_Character._option(options, "force_evolution", false)))
+
+
+## `give_level()` for each of the party's Pokémon.
+func give_level_all(amount: int, options := {}) -> void:
+	for index in party.size() if party != null else 0:
+		await give_level(index, amount, options)
+
+
 ## `listed` (species ids or Studio's numbers) as species ids.
 func _species_ids(listed: Variant) -> Array[StringName]:
 	var ids: Array[StringName] = []
@@ -113,3 +150,13 @@ func _species_ids(listed: Variant) -> Array[StringName]:
 func _species_id(entry: Variant) -> StringName:
 	var ids := _species_ids([entry] if entry != null else [])
 	return ids[0] if not ids.is_empty() else &""
+
+
+## The party's Pokémon `index` if it may grow: null for an egg or one at
+## the level limit; none there, logged.
+func _growing(index: int) -> WgPokemon:
+	var found: WgPokemon = party.at(index) if party != null else null
+	if found == null:
+		_events().log.error(&"events", "growing: no Pokémon %d" % index)
+		return null
+	return null if found.is_egg() or found.experience_to_next() == 0 else found

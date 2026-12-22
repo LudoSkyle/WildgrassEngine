@@ -3529,6 +3529,34 @@ Tests: `tests/studio/camera_words_test.gd::test_the_view_slides_to_an_event_the_
 `tests/studio/camera_words_test.gd::test_the_view_slides_to_a_cell_the_script_going_on_if_not_blocking`,
 `tests/studio/camera_words_test.gd::test_the_camera_s_distortions_steady_or_slow_at_both_ends`
 
+### STU-353 The party's Pokémon given levels or experience
+
+`await give_level(index, amount, options := {})` grows the party's
+Pokémon `index` by `amount` levels as a Rare Candy does (PKM-057,
+PKM-058): each level's sound, message and stats screen, its moves
+taught, then whether it evolves. `await give_exp(index, amount, …)`
+gives it `amount` experience, a level at a time, without the stats
+screen (`give_experience`); `index` is held within the party, as the
+reference's. `give_level_all` and `give_exp_all` do so for each.
+`options`, Ruby's keyword `force_evolution`: the evolution may not be
+cancelled (PTY-090). An egg, or one at the level limit, is left as it is;
+`give_level` on an index with no Pokémon is logged.
+
+- **Given** Pichu at 9 evolving at 11, **when** given 3 levels, **then**
+  three stats screens, one evolution, a Pikachu at 12.
+- **Given** a Pichu at 5, **when** given 10 experience at index 7, **then**
+  10 more; given its next level's at -2, level 6, no stats screen.
+- **Given** a Pichu, an egg and one at the limit, **when** all are given 2
+  levels, **then** only the first grows; experience the same.
+
+Tests: `tests/studio/grow_words_test.gd::test_give_level_grows_as_a_rare_candy_its_stats_shown_then_it_evolves`,
+`tests/studio/grow_words_test.gd::test_an_evolution_cancelled_unless_forced`,
+`tests/studio/grow_words_test.gd::test_give_exp_gains_experience_without_the_stats_its_index_held_in_the_party`,
+`tests/studio/grow_words_test.gd::test_the_whole_party_an_egg_and_one_at_the_limit_left_as_they_are`
+
+Why: the reference's `give_level` says each level without the stats
+screen; the engine's one way of growing a level shows them.
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
