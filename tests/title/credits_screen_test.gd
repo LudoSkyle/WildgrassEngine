@@ -241,6 +241,20 @@ func test_confirm_or_a_click_closes_it_before_the_text_scrolls_not_after() -> vo
 	assert_bool(late.is_closed()).is_false()
 
 
+func test_opened_to_be_left_confirm_cancel_or_a_click_closes_it_at_any_time() -> void:
+	(_world.config.get_config(&"credits") as WgCreditsConfig).text = "One\nTwo"
+	for leave: Callable in [_press.bind("ui_accept"), _press.bind("ui_cancel"), _click]:
+		var screen := _world.screens.open(&"credits", {"can_leave": true}) as WgCreditsScreen
+		screen.set_process(false)
+		screen.advance(screen.scroll_start() + 0.5)
+		assert_bool(screen.is_closed()).is_false()
+		leave.call()
+		assert_bool(screen.is_closed()).is_true()
+	var held := _open({})
+	_press("ui_cancel")
+	assert_bool(held.is_closed()).is_false()
+
+
 func test_the_music_stops_after_a_quarter_second_and_the_config_s_plays() -> void:
 	_world.audio.play_music(&"town")
 	var screen := _open({"music": &"credits_theme", "text": "Thanks"})

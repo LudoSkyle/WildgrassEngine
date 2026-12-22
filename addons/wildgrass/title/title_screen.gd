@@ -145,6 +145,12 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
+## The title's music plays from its start again: so does the time before the
+## title starts over (`restart_seconds`).
+func music_restarted() -> void:
+	_shown_seconds = 0.0
+
+
 ## The pointer over choice `index`: the cursor there, with its sound.
 func point_at(index: int) -> void:
 	if not _pointable(index) or index == _cursor():
