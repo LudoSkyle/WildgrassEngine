@@ -1364,6 +1364,130 @@ Why: the reference counts its game clock's midnights one at a time, and
 catches up only on a game loaded in real time; the engine catches up
 whichever the clock, 4 days at most.
 
+## Forms worn for a while
+
+### PKM-142 A Sky Shaymin of the party is Land again out of dawn and day, while the day and night are on
+
+Each minute of the clock (`WgTemporaryForms.tell_minute()`), as the
+reference's each hour: out of the Gracidea's moments (dusk and night), its
+first form back, its share of HP kept, nothing said. The day and night off
+or not followed, it stays Sky. The boxes' are Land already (PKM-149).
+
+- **Given** a Sky Shaymin of the party at half HP, **when** the clock is
+  at noon or at dawn, **then** it stays Sky; at dusk, Land, at half its
+  HP; at night, Land.
+- **Given** the day and night off, **when** it is night, **then** it
+  stays Sky.
+
+Tests: `tests/party/temporary_forms_test.gd::test_a_sky_shaymin_of_the_party_is_land_again_out_of_dawn_and_day_its_hp_share_kept`,
+`tests/party/temporary_forms_test.gd::test_with_the_day_and_night_off_a_sky_shaymin_stays_so_by_night`
+
+Why: the main games bring it back at night; the reference, out of morning
+and day, dusk too, the moments the Gracidea is refused in. Chosen by
+Ludovic, 2026-12-22.
+
+### PKM-143 Frozen or fainted, a Sky Shaymin of the party is Land again at any hour
+
+At the next minute of the clock, the day and night on or not; knocked
+out by poison on the map, at once. In a battle, HLD-113 and HLD-114.
+
+- **Given** a frozen Sky Shaymin, a fainted one and a burnt one, the day
+  and night off, **when** a minute goes by, **then** the first two are
+  Land, the fainted one at 0 HP; the burnt one stays Sky.
+- **Given** a poisoned Sky Shaymin at 1 HP under the faint flag, **when**
+  poison knocks it out, **then** it is Land.
+
+Tests: `tests/party/temporary_forms_test.gd::test_frozen_or_fainted_a_sky_shaymin_of_the_party_is_land_again_at_any_hour`,
+`tests/party/temporary_forms_test.gd::test_knocked_out_by_poison_a_sky_shaymin_is_land_again_at_once`
+
+Why: the reference and the main games bring it back frozen; neither
+fainted. Chosen by Ludovic, 2026-12-22.
+
+### PKM-144 Hoopa Unbound is Confined again once its days are gone, a day off each midnight
+
+Its `form_days` (3 from the Prison Bottle, BAG-075) lose a day at each
+midnight of the game's day (`Wildgrass.daytime.days()`), as the Pokérus's
+(PKM-131): the game's own clock's or the player's calendar's, never the
+hours gone by. None left, it is Confined, its share of HP kept. Another
+species keeps its form, days or none.
+
+- **Given** a Hoopa Unbound of the party with 3 days left, **when** a
+  midnight goes by, **then** 2 are left; two more, Confined, none left.
+
+Tests: `tests/party/temporary_forms_test.gd::test_hoopa_unbound_is_confined_again_once_its_days_are_gone`
+
+Why: as the reference's, its days counted by midnights, not in real
+hours. Chosen by Ludovic, 2026-12-22.
+
+### PKM-145 Hoopa's days go 4 at most at once, none while time stands still
+
+A game loaded days later takes 4 at most, as the reference's; while the
+game's time stands still the days go by uncounted; the hour's source
+changed, the next day is only noted.
+
+- **Given** a Hoopa Unbound with 9 days left, **when** ten midnights go by
+  at once, **then** 5 are left; the time standing still, two more leave
+  them.
+- **Given** the hour's source changed, **then** no day is taken.
+
+Tests: `tests/party/temporary_forms_test.gd::test_4_days_at_most_go_at_once_none_while_time_stands_still`,
+`tests/party/temporary_forms_test.gd::test_another_source_of_the_hour_counts_its_days_afresh`
+
+Why: the reference catches up only on a game loaded in real time; the
+engine whichever the clock, as the Pokérus's.
+
+### PKM-146 A Hoopa Unbound with no day left is Confined at the next midnight
+
+Made Unbound by hand, or read from an older save without days: as the
+reference's, its count goes below none at the next midnight.
+
+- **Given** a Hoopa Unbound of the party with no day left, **when** the
+  first minute is told, **then** it stays Unbound; at the next midnight,
+  Confined.
+
+Tests: `tests/party/temporary_forms_test.gd::test_an_unbound_hoopa_with_no_day_left_is_confined_at_the_next_day`
+
+### PKM-147 Hoopa's days left and the last day counted are kept in the save
+
+`form_days` with the Pokémon (none in an older save); the last day
+counted and its source in the save's `temporary_forms` part.
+
+- **Given** a Hoopa Unbound with 2 days left, **when** it is written and
+  read, **then** 2 days left; written without them, none.
+
+Tests: `tests/party/temporary_forms_test.gd::test_the_days_left_and_the_last_day_counted_are_kept_in_the_save`
+
+### PKM-148 Left in the day care, Hoopa Unbound is Confined again; Shaymin stays Sky
+
+Its first form back as it is left, its days gone.
+
+- **Given** a Hoopa Unbound and a Sky Shaymin, **when** both are left in
+  the day care, **then** Hoopa is Confined, Shaymin Sky.
+
+Tests: `tests/party/temporary_forms_test.gd::test_left_in_the_day_care_hoopa_is_confined_again_shaymin_stays_sky`
+
+Why: the reference brings back neither there. Two wikis of three bring
+Hoopa back at the day care (Bulbapedia, Poképédia; the fandom wiki says
+nothing of it); only Bulbapedia brings Shaymin back there. Chosen by
+Ludovic, 2026-12-22.
+
+### PKM-149 Laid in a box, Shaymin and Hoopa take their first form back
+
+Laid by the PC, stored with the party full or put in a battle box
+(`_keep()` of `WgBoxesService`): Land, Confined, no day left. Another
+species keeps its form.
+
+- **Given** a Sky Shaymin, two Hoopa Unbound and a Tornadus in form 1,
+  **when** they are put in a box, stored and put in a battle box, **then**
+  Shaymin and Hoopa are in form 0; Tornadus stays in form 1.
+
+Tests: `tests/party/temporary_forms_test.gd::test_laid_in_a_box_shaymin_and_hoopa_take_their_first_form_back`
+
+Why: as the reference's, as they are laid in a box. The three wikis
+(Bulbapedia, Poképédia, the fandom wiki) say so for both before the
+seventh generation; from it, as they are taken out. Chosen by Ludovic,
+2026-12-22.
+
 ## TMs, stones and Rare Candies
 
 ### PKM-080 A TM teaches its move to one that learns it by TM, never to an egg

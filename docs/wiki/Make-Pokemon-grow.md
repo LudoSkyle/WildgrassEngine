@@ -1,4 +1,4 @@
-This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook, the Pokérus, and what walking does to the party (friendship, poison).
+This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config, the `evolution_check` hook, the Pokérus, the forms worn for a while, and what walking does to the party (friendship, poison).
 
 > **Example:** the player's Pichu, very friendly, wins a battle and reaches level 12: its stats show, it learns Sweet Kiss, then it evolves into Pikachu. Later a Thunder Stone makes the Pikachu a Raichu.
 
@@ -198,6 +198,20 @@ A Pokémon's `pokerus` holds its strain (1 to 15) in the high 4 bits and the day
 | `Wildgrass.pokerus` | the days going by; its last day counted is the save's `pokerus` part |
 
 To give one, write `pokerus` as you make it (`0x13`: strain 1, 3 days), see [Give the player a Pokémon](Give-the-player-a-Pokemon).
+
+## Forms worn for a while
+
+Shaymin's Sky Forme and Hoopa Unbound (given by Gracidea and the Prison Bottle, see [Make an item usable](Make-an-item-usable)) do not last. `Wildgrass.temporary_forms` (`WgTemporaryForms`) gives their first form back, their share of HP kept, silently:
+
+- **Shaymin** (`BY_DAY`): each minute of the clock, a Sky Shaymin of the party that is frozen, fainted, or out of dawn and day (the Gracidea's moments) while the day and night are on is Land again. Knocked out by poison on the map, at once. In a battle, frozen, it is Land again and "`{pokemon}` changed Forme!" (`wg.battle.changed_form`) is said; as the battle ends, each of the player's own fainted or frozen is Land again.
+- **Hoopa** (`COUNTED`): its `form_days`, 3 from the Prison Bottle, lose one each midnight of the game's day as the Pokérus's days do, 4 at most at once, none while the game's time stands still. None left, it is Confined again; one Unbound with none (an older save) is Confined at the next midnight. Kept in the save with the Pokémon; the last day counted is the save's `temporary_forms` part.
+- **Laid in a box** (`BACK_IN_BOXES`): Shaymin and Hoopa take their first form back. **Left in the day care** (`BACK_IN_DAYCARE`): Hoopa only.
+
+| Call | Does |
+|---|---|
+| `WgTemporaryForms.back(pokemon)` | its first form back, its share of HP kept, its days gone; false if it wears it |
+| `WgTemporaryForms.settle(pokemon, daytime := null)` | a Sky Shaymin frozen, fainted, or (with `daytime`) out of its moments: Land again |
+| `WgTemporaryForms.pass_days(pokemon_list, days)` | takes `days` off each counted form |
 
 ## Walking on the map
 

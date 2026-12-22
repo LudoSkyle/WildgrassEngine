@@ -221,6 +221,14 @@ var pokerus: WgPokerus:
 	set(_value):
 		_refuse_replace(&"pokerus")
 
+## The forms worn for a while going back: Shaymin's by night, Hoopa's
+## after its days (feature 8).
+var temporary_forms: WgTemporaryForms:
+	get:
+		return services.temporary_forms
+	set(_value):
+		_refuse_replace(&"temporary_forms")
+
 var boxes: WgBoxesService:
 	get:
 		return services.boxes

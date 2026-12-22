@@ -153,6 +153,7 @@ func _poison(party_config: WgPartyConfig) -> void:
 			pokemon.set_hp(left)
 			if pokemon.hp <= 0:
 				knocked_out = true
+				WgTemporaryForms.settle(pokemon)
 				_said.append({"text": fainted_text, "pokemon": pokemon.display_name()})
 		elif left <= 1:
 			pokemon.set_hp(1)

@@ -129,6 +129,7 @@ func store(id: int, pokemon: WgPokemon) -> bool:
 	if pokemon == null or is_full(id):
 		return false
 	var daycare := _daycare(id)
+	WgTemporaryForms.in_daycare(pokemon)
 	(daycare["pokemon"] as Array).append(pokemon)
 	(daycare["levels"] as Array).append(pokemon.level)
 	if (daycare["pokemon"] as Array).size() == 2:
