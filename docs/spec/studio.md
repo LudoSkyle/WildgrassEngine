@@ -3579,6 +3579,34 @@ Why: the reference sets these switches only through `apply_weather`
 hail turns 59 off as soon as it is on and its snow has none; here they
 follow the weather shown on the map, a battle's own weather left out.
 
+### STU-355 `$env`'s weather by the reference's numbers and names
+
+`env.apply_weather(id, duration)` puts the reference's weather on, by its
+number (0 none, 1 rain, 2 sun, 3 sandstorm, 4 hail, 5 fog, 6 harsh sun,
+7 heavy rain, 8 strong winds, 9 snow) or name, at the weather's power:
+its hail and snow as the engine's snow, its harsh sun and heavy rain as
+sun and rain, its strong winds and an unknown one as none.
+`current_weather()`, `current_weather_db_symbol()` and the questions
+(`rain()`, `global_rain()`, `hail()`, `global_snowing()`, `normal()`…)
+read the weather shown back: a snow as its hail, a storm as its rain, a
+weather it has not as none.
+
+- **Given** the rain at power 4, **when** a script calls
+  `env.apply_weather(4)`, **then** snow shows at power 4, read as hail
+  (4), `global_snowing()` too.
+- **Given** a game's own `hardrain`, **when** it shows, **then**
+  `hardrain()` and `global_rain()`, number 7.
+
+Tests: `tests/studio/env_words_test.gd::test_the_weather_put_on_and_read_by_the_reference_s_numbers_and_names`,
+`tests/studio/env_words_test.gd::test_the_words_answer_nothing_without_the_events`
+
+Why: the reference's `apply_weather` sets only the battle's weather and
+its switches, the map's drawn weather left to the screen; the engine has
+one weather, the one shown, so it is put on there. Its `duration` (a
+battle's) and `weather_duration` are left out. Its zones' and events'
+snow is its hail, so `snowing()` holds only for a weather the engine never
+shows.
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

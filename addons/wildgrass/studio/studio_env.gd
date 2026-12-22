@@ -3,7 +3,8 @@
 ## The environment's words of Studio's scripts (`$env`): the world map's
 ## (feature 38), the player's place on it, put elsewhere until the next
 ## warp, and a script's markers; the ground under the player by Studio's
-## system tags, the moment of the day by its switches, the zones visited.
+## system tags, the moment of the day by its switches, the zones visited,
+## the weather shown by the reference's numbers.
 ## A world map or a zone is named by its number in Studio (`studio_number`).
 extends RefCounted
 
@@ -28,6 +29,32 @@ const ZONE_TYPES: Dictionary[int, int] = {
 	_Tags.SystemTags.TSnow: 9,
 	_Tags.SystemTags.TIce: 10,
 }
+
+## The reference's weathers by number (`apply_weather`,
+## `current_weather`).
+const WEATHER_NAMES: Array[StringName] = [
+	&"none",
+	&"rain",
+	&"sunny",
+	&"sandstorm",
+	&"hail",
+	&"fog",
+	&"hardsun",
+	&"hardrain",
+	&"strong_winds",
+	&"snow",
+]
+## The weather the engine shows for the reference's that it has not: its
+## hail drawn as snow, its harsh sun and heavy rain as sun and rain.
+const SHOWN_AS: Dictionary[StringName, StringName] = {
+	&"hail": &"snow",
+	&"hardsun": &"sunny",
+	&"hardrain": &"rain",
+	&"strong_winds": &"none",
+}
+## The reference's weather of the one the engine shows: a snow (a zone's or
+## an event's) is its hail, a storm its rain.
+const READ_AS: Dictionary[StringName, StringName] = {&"snow": &"hail", &"storm": &"rain"}
 
 var _zones: WgZonesService
 var _events: WeakRef
@@ -219,6 +246,91 @@ func visited_worldmap(worldmap: int) -> bool:
 	return false
 
 
+## Puts the reference's weather `id` (its number or name) on, at the
+## weather's power (`apply_weather`); a battle's `duration` is the battle's
+## own, left out. An unknown one is none.
+func apply_weather(id: Variant, _duration: Variant = null) -> void:
+	var weather := _weather()
+	if weather == null:
+		return
+	var named: StringName = (
+		StringName(str(id)) if id is String or id is StringName else _weather_named(int(id))
+	)
+	if not named in WEATHER_NAMES:
+		named = &"none"
+	weather.current = SHOWN_AS.get(named, named)
+
+
+## The reference's number of the weather shown (`current_weather`), its
+## name (`current_weather_db_symbol`); a weather it has not is 0, `none`.
+func current_weather() -> int:
+	return WEATHER_NAMES.find(current_weather_db_symbol())
+
+
+func current_weather_db_symbol() -> StringName:
+	var weather := _weather()
+	var shown: StringName = weather.shown() if weather != null else &"none"
+	var named: StringName = READ_AS.get(shown, shown)
+	return named if named in WEATHER_NAMES else &"none"
+
+
+## The weather shown by the reference's names: `rain?`, `hardrain?`,
+## `global_rain?` (either), `sunny?`, `hardsun?`, `global_sunny?`,
+## `strong_winds?`, `sandstorm?`, `hail?`, `snowing?`,
+## `global_snowing?` (snow or hail), `fog?`, `normal?` (none).
+## `snowing?` never holds: the engine's one snow is the reference's hail.
+func rain() -> bool:
+	return current_weather_db_symbol() == &"rain"
+
+
+func hardrain() -> bool:
+	return current_weather_db_symbol() == &"hardrain"
+
+
+func global_rain() -> bool:
+	return rain() or hardrain()
+
+
+func sunny() -> bool:
+	return current_weather_db_symbol() == &"sunny"
+
+
+func hardsun() -> bool:
+	return current_weather_db_symbol() == &"hardsun"
+
+
+func global_sunny() -> bool:
+	return sunny() or hardsun()
+
+
+func strong_winds() -> bool:
+	return current_weather_db_symbol() == &"strong_winds"
+
+
+func sandstorm() -> bool:
+	return current_weather_db_symbol() == &"sandstorm"
+
+
+func hail() -> bool:
+	return current_weather_db_symbol() == &"hail"
+
+
+func snowing() -> bool:
+	return current_weather_db_symbol() == &"snow"
+
+
+func global_snowing() -> bool:
+	return snowing() or hail()
+
+
+func fog() -> bool:
+	return current_weather_db_symbol() == &"fog"
+
+
+func normal() -> bool:
+	return current_weather_db_symbol() == &"none"
+
+
 func _moment(moment: StringName) -> bool:
 	for flag: String in _StudioDaytime.MOMENT_FLAGS.get(String(moment), []):
 		if _story_has(StringName(flag)):
@@ -239,6 +351,15 @@ func _player() -> WgWalker:
 func _tiles() -> WgTilesService:
 	var events: WgEventsService = _events.get_ref()
 	return events.tiles if events != null else null
+
+
+func _weather() -> WgWeatherService:
+	var events: WgEventsService = _events.get_ref()
+	return events.weather if events != null else null
+
+
+static func _weather_named(number: int) -> StringName:
+	return WEATHER_NAMES[number] if number >= 0 and number < WEATHER_NAMES.size() else &"none"
 
 
 func _story_has(flag: StringName) -> bool:
