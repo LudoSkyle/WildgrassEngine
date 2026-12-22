@@ -140,6 +140,24 @@ Tests: `tests/debug/debug_test.gd::test_from_the_pause_menu_a_tool_closing_close
 
 Tests: `tests/debug/debug_test.gd::test_a_page_taller_than_the_screen_scrolls_with_the_cursor`
 
+### DBG-055 A tool that answers `BACK` goes up a page, to the line it was opened from
+
+A choice made on a page of choices: the page above shows what was chosen.
+
+- **Given** a page Second line, opened from the second line of its page,
+  **when** a tool of it answers `BACK`, **then** the page above shows, the
+  cursor on Second line.
+
+Tests: `tests/debug/debug_test.gd::test_a_choice_made_goes_up_a_page_to_the_line_it_was_opened_from`
+
+### DBG-056 Left and right move ten lines, stopping at the first and the last
+
+- **Given** a page of thirty tools, **when** right is pressed on the first,
+  **then** the eleventh; right again and again, Back; left from the third,
+  the first.
+
+Tests: `tests/debug/debug_test.gd::test_left_and_right_move_ten_lines_stopping_at_the_ends`
+
 ### DBG-043 A game's debug screen may draw its lines its own way
 
 `WgDebugScreen.refresh()` reads the page, then calls `_draw_lines()`,
@@ -173,11 +191,12 @@ See TXT-001.
 Fill the bag, Quests, Hour, Weather, Species, Fill the Pokédex, Speed,
 Empty the bag, Empty the Pokédex, Warp, Reload the map, Through walls,
 Encounters, Followers, Save here, Flags and values, Test a battle, Heal
-the party, Give a Pokémon.
+the party, Give a Pokémon, Edit a Pokémon (with a Pokémon only, DBG-057).
 
 - **Given** a map shown and no quest nor species, **when** the page is
-  read, **then** the list without Quests, Species and Give a Pokémon; a
-  quest and a species registered, they come in their places.
+  read, **then** the list without Quests, Species, Give a Pokémon and
+  Edit a Pokémon; a quest and a species registered, they come in their
+  places.
 
 Tests: `tests/debug/engine_tools_test.gd::test_the_engine_page_lists_mirage_s_tools_then_the_others`
 
@@ -375,8 +394,8 @@ Tests: `tests/debug/play_tools_test.gd::test_heal_the_party_heals_and_says_it`
 
 ### DBG-048 Give a Pokémon lists each species and gives one at the config's `give_level`
 
-Shown only with species. Given as a Pokémon received: to the party, else
-to the PC.
+By national number; shown only with species. Given as a Pokémon received:
+to the party, else to the PC.
 
 - **Given** no species, **when** the page's lines are read, **then** none;
   **given** Pichu and `give_level` 12, **when** it is chosen, **then** a
@@ -418,6 +437,121 @@ out: the same walk, one hook instead of a second path for steps.
 
 Tests: `tests/studio/items_test.gd::test_the_debug_tools_fill_the_bag_with_the_project_s_items`,
 `tests/studio/quests_test.gd::test_the_debug_tools_list_studio_s_quests`
+
+## The Pokémon editor
+
+One page, for the party and the boxes, in the debug tools: the party's
+menu and the PC stay the player's. What it changes is the game's, saved
+with it.
+
+### DBG-057 Edit a Pokémon lists the party, then each box holding some; hidden with no Pokémon
+
+- **Given** a Pokémon in the party and one in a box, **when** the page is
+  read, **then** a line for the first with its level, a line for the box
+  with how many it holds, which opens its Pokémon.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_the_page_lists_the_party_then_each_box_holding_some`,
+`tests/debug/pokemon_editor_test.gd::test_a_box_s_pokemon_changed_is_saved_so`
+
+### DBG-058 A Pokémon lists its species, form, level, IVs, EVs, nature, ability, four moves, item and shininess, each with what it is
+
+The form shows when its species has several; a move's line, up to the
+first free one. A fused one has no line for its species and form, which
+its fusion made; an egg none for its item.
+
+- **Given** a Pokémon of one move, **when** its lines are read, **then**
+  a line for that move and one for the second, none.
+- **Given** a fused one, **then** neither species nor form; **given** an
+  egg, **then** no item.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_pokemon_lists_what_may_be_changed_with_what_it_is`,
+`tests/debug/pokemon_editor_test.gd::test_a_fused_one_keeps_its_species_and_form_an_egg_holds_nothing`
+
+### DBG-059 A choice made goes up a page, and the party and the boxes are told
+
+- **Given** the species page, by national number, **when** one is chosen, **then** the
+  Pokémon's page shows it, and the party's `changed` was emitted.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_species_chosen_goes_up_a_page_and_the_party_is_told`
+
+### DBG-060 A new species keeps the level, the HP lost, the moves and the nickname; its ability and gender become ones it has
+
+The ability at the same place, else the first; a species with one gender
+gives it, one with none takes it away. Its experience is its level's in
+the new growth. It is caught in the Pokédex, unless an egg.
+
+- **Given** a Pokémon 5 HP short, **when** its species changes for one of
+  another growth, **then** the same level, 5 HP short, the experience of
+  that level, an ability and a gender of the new species.
+- **Given** an egg, **when** its species changes, **then** the Pokédex has
+  not caught it.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_new_species_keeps_the_level_the_hp_lost_and_fits_ability_and_gender`,
+`tests/debug/pokemon_editor_test.gd::test_an_egg_s_new_species_is_not_caught`
+
+### DBG-061 A form is listed by its number and its name
+
+- **Given** a species of two forms, **when** the second is chosen,
+  **then** the Pokémon has it.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_form_is_listed_by_number_and_name_and_taken`
+
+### DBG-062 The level is asked over the tools, from 1 to the level limit, cancelled it stays
+
+- **Given** the level limit 60, **when** the level is asked at 1 and down
+  is pressed, **then** 60; asked and cancelled, it stays; the tools are
+  still open on its page.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_level_is_asked_over_the_tools_up_to_the_limit_the_hp_lost_kept`
+
+### DBG-063 A change never makes a Pokémon faint, nor wakes a fainted one
+
+- **Given** a Pokémon at 1 HP, **when** its level goes down, **then** 1
+  HP; **given** a fainted one, **when** its level goes up, **then** 0.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_the_hp_never_falls_to_0_and_a_fainted_one_stays_so`
+
+### DBG-064 An IV goes from 0 to 31, an EV up to what the `pokemon` config leaves it
+
+`max_ev` in one stat, `max_ev_total` in all.
+
+- **Given** `max_ev` 100 and `max_ev_total` 130, **when** an EV is put at
+  its most, then another, **then** 100 then 30.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_an_iv_goes_to_31_an_ev_to_what_the_config_leaves`
+
+### DBG-065 Natures are listed by number; the form's abilities first, then every other by name
+
+- **Given** a form of two abilities, **when** the second is chosen,
+  **then** the Pokémon has it at its place, so that an evolution keeps
+  the place; another ability chosen has no place.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_nature_is_taken_by_its_number`,
+`tests/debug/pokemon_editor_test.gd::test_its_form_s_abilities_come_first_at_their_place_then_every_other`
+
+### DBG-066 A move is replaced, added after the last, or forgotten unless it is the only one
+
+The moves it knows are not listed.
+
+- **Given** a Pokémon of one move, **when** its page opens, **then** no
+  line None; a second added, None forgets it.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_a_move_is_replaced_added_or_forgotten_but_the_only_one`
+
+### DBG-067 The item held is any a Pokémon can hold, or none; the bag is untouched
+
+- **Given** an item it can hold and a key item, **when** the page is
+  read, **then** None and the first; chosen, it is held and the bag still
+  empty.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_an_item_a_pokemon_can_hold_is_given_the_bag_untouched`
+
+### DBG-068 Shiny turns over in place, its page kept open
+
+- **Given** a Pokémon not shiny, **when** Shiny is chosen twice, **then**
+  shiny, then not, on the same page.
+
+Tests: `tests/debug/pokemon_editor_test.gd::test_shiny_turns_over_in_place`
 
 ## The species view
 

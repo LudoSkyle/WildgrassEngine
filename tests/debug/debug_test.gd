@@ -302,3 +302,35 @@ func test_an_hour_given_twice_is_kept_once() -> void:
 		"config/debug.json", {"hours": [["dawn", 6], ["morning", 6], ["day", 12]]}
 	)
 	assert_array(_world.debug.config().hours).is_equal([["dawn", 6.0], ["day", 12.0]])
+
+
+func test_a_choice_made_goes_up_a_page_to_the_line_it_was_opened_from() -> void:
+	var pick := {"label": "Pick", "action": func() -> StringName: return _world.debug.BACK}
+	var picks := func() -> Array: return [pick]
+	var made := func() -> Array: return [{"label": "One"}, {"label": "Two", "lines": picks}]
+	_world.debug.add_page(&"bell", "Bell quest", {"lines": made})
+	var screen := _open()
+	for action: String in ["ui_down", "ui_accept", "ui_accept", "ui_down", "ui_accept"]:
+		_press(action)
+	assert_array(screen.labels()).is_equal(["Pick", "Back"])
+	_press("ui_accept")
+	assert_array(screen.labels()).is_equal(["One", "Two", "Back"])
+	assert_int(screen.cursor).is_equal(1)
+	assert_bool(screen.is_closed()).is_false()
+
+
+func test_left_and_right_move_ten_lines_stopping_at_the_ends() -> void:
+	for at in 13:
+		_world.debug.add_tool(StringName("tool_%d" % at), "Tool %d" % at, Callable())
+	var screen := _open()
+	_press("ui_down")
+	_press("ui_accept")
+	_press("ui_down")
+	_press("ui_right")
+	assert_int(screen.cursor).is_equal(11)
+	_press("ui_right")
+	assert_int(screen.cursor).is_equal(13)
+	_press("ui_left")
+	assert_int(screen.cursor).is_equal(3)
+	_press("ui_left")
+	assert_int(screen.cursor).is_equal(0)

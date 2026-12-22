@@ -13,6 +13,8 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 const FIRST := &"first"
 const ENGINE := &"engine"
 const GAME := &"game"
+## What a tool's action returns to go back up a page, once a choice is made.
+const BACK := &"back"
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 
@@ -53,7 +55,8 @@ func is_enabled() -> bool:
 
 
 ## A tool: `label` a text (translated) or a callable giving it (shown as
-## given), `action` awaited, returning true to keep the page open. Options:
+## given), `action` awaited, returning true to keep the page open, `BACK` to
+## go up a page, else the tools close. Options:
 ## `page` (`game` by default), `before` (a tool of that page), `shown` (a
 ## callable; false hides the line). An id taken again replaces that tool.
 func add_tool(id: StringName, label: Variant, action: Callable, options := {}) -> void:

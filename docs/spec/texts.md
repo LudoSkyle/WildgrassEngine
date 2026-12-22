@@ -1537,6 +1537,22 @@ project does).
 | `wg.debug.healed` | The party was healed. | — |
 | `wg.debug.give` | Give a Pokémon | — |
 | `wg.debug.given` | {pokemon} was given. | — |
+| `wg.debug.edit` | Edit a Pokémon | — |
+| `wg.debug.edit.box` | {box}: {count} | — |
+| `wg.debug.edit.pokemon` | {pokemon} Lv. {level} | — |
+| `wg.debug.edit.species` | Species: {value} | — |
+| `wg.debug.edit.form` | Form: {value} | — |
+| `wg.debug.edit.level` | Level: {value} | — |
+| `wg.debug.edit.level_ask` | Which level? | — |
+| `wg.debug.edit.ivs` | IVs | — |
+| `wg.debug.edit.evs` | EVs | — |
+| `wg.debug.edit.nature` | Nature: {value} | — |
+| `wg.debug.edit.ability` | Ability: {value} | — |
+| `wg.debug.edit.move` | Move {number}: {value} | — |
+| `wg.debug.edit.item` | Held item: {value} | — |
+| `wg.debug.edit.none` | none | — |
+| `wg.debug.edit.shiny_on` | Shiny: yes | — |
+| `wg.debug.edit.shiny_off` | Shiny: no | — |
 | `wg.debug.species_heading` | Species: {count}, {missing} incomplete | — |
 | `wg.debug.no_species` | No species. | — |
 | `wg.debug.generation` | Generation | — |
