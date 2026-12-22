@@ -5,7 +5,9 @@
 ## (19:201), unless that one breaks the mold. Keen Eye's moves ignore the
 ## target's evasion (`battle_formulas.gd`). Big Pecks (design 41, batch
 ## 36) keeps the Defense: "{pokemon}'s Defense was not lowered!" (19:204;
-## the reference says Hyper Cutter's 19:201).
+## the reference says Hyper Cutter's 19:201). Mind's Eye is Keen Eye, and
+## its Normal and Fighting moves hit Ghost types, as Scrappy's
+## (`battle_formulas.gd`).
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -13,6 +15,7 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 ## Each one's stat kept, and its words.
 const KEPT: Dictionary[StringName, Array] = {
 	&"keen_eye": [&"accuracy", "wg.battle.accuracy_not_lowered"],
+	&"mind_s_eye": [&"accuracy", "wg.battle.accuracy_not_lowered"],
 	&"hyper_cutter": [&"attack", "wg.battle.attack_not_lowered"],
 	&"big_pecks": [&"defense", "wg.battle.defense_not_lowered"],
 }

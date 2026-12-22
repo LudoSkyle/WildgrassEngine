@@ -180,6 +180,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.acquired": "100019:405",
 	"wg.battle.swapped_abilities": "100019:508",
 	"wg.battle.mummy": "100019:463",
+	"wg.battle.lingering_aroma": "100066:1610",
 	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.type_changed": "100019:899",
