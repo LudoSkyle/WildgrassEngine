@@ -42,8 +42,8 @@ func _map(id: String, links: Dictionary[int, StringName], cells: Array[Vector2i]
 	_build.save(id, map)
 
 
-## The town, the north above it, the peak above the north, sharing `overlap` rows: rows 3 to 5 of the
-## north are rows 0 to 2 of the town at 3.
+## The town, the north above it, the peak above the north, sharing `overlap`
+## rows: at 3, rows 3 to 5 of the north are rows 0 to 2 of the town.
 func _town(overlap: int) -> void:
 	_world = World.new(self, {"link_overlap": overlap})
 	_build = MapBuilder.new(_world.sandbox)
