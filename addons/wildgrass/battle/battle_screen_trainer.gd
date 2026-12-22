@@ -298,17 +298,24 @@ static func ends_the_turn(event: WgBattleEvent) -> bool:
 	return event.kind == &"message" and event.key == _BattleTrainer.PICKED_UP
 
 
-## The music once the player won: the trainer's `won_music`, else the
-## `trainer_victory` role; with no trainer (a wild Pokémon, one caught),
-## `wild_victory`.
+## The music once the player won: the trainer's `won_music`, else the one an
+## event chose (`battle_won_music`), else the `trainer_victory` role; with no
+## trainer (a wild Pokémon, one caught), `wild_victory`.
 static func victory_music(screen: WgBattleScreen) -> void:
 	if screen.audio == null:
 		return
 	var trainer := _first(screen.battle)
-	if trainer == null:
-		screen.audio.play(&"wild_victory")
-	elif not trainer.won_music.is_empty():
+	var chosen: Dictionary = screen.audio.battle_won_music
+	if trainer != null and not trainer.won_music.is_empty():
 		screen.audio.play_music(trainer.won_music)
+	elif not chosen.is_empty():
+		screen.audio.play_music(
+			StringName(str(chosen.get("name", ""))),
+			float(chosen.get("volume", 1.0)),
+			float(chosen.get("pitch", 1.0))
+		)
+	elif trainer == null:
+		screen.audio.play(&"wild_victory")
 	else:
 		screen.audio.play(&"trainer_victory")
 

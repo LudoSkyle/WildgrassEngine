@@ -25,6 +25,11 @@ extends WgWalker
 var page: WgEventPage
 ## Erased by a command: no page until its map is built again.
 var erased := false
+## Where it starts, from its map's origin; set as its map is shown.
+var start := Vector2.INF
+## Of a neighbour, starting on a cell the current map has too: no page
+## meanwhile.
+var shared := false
 ## Started, waiting for the events service to run it.
 var starting := false
 ## The column of its sheet it shows at rest: its page's, or a route's.

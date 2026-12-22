@@ -47,6 +47,15 @@ func test_a_foe_knocked_out_counts_as_seen_defeated_and_beaten() -> void:
 	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(1)
 
 
+func test_the_music_an_event_chose_once_won_plays_instead() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.fake_audio.battle_won_music = {"name": &"won", "volume": 0.8, "pitch": 1.0}
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))
+	assert_array(_world.fake_audio.played).contains(["play wild_battle", "music won 0.8"])
+	assert_array(_world.fake_audio.played).not_contains(["play wild_victory"])
+
+
 func test_the_music_an_event_chose_plays_instead() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.fake_audio.battle_music = {"name": &"gym", "volume": 0.8, "pitch": 1.0}

@@ -11,6 +11,18 @@ var shiny := false
 var female := false
 ## The party's Pokémon it is, if one (`WgFollowersService.follow_party`).
 var party_pokemon: WgPokemon
+## False: the saved game leaves it out, whoever added it adding it again.
+var saved := true
+## True: it stays where it is as its leader steps
+## (`WgFollowersService.held`). No longer, it stays until its leader's next
+## step.
+var held := false:
+	set(value):
+		if held == value:
+			return
+		held = value
+		if not held and is_instance_valid(leader):
+			_stray_cue = leader.step_count
 
 ## Who it follows: the traveller, or the follower before it in the line.
 var leader: WgWalker:
@@ -109,7 +121,21 @@ func stand_at(at: Vector2i, ahead: Vector2i, on_level: int, direction: Vector2i)
 	}
 
 
+## Puts it on `at`, shown, out of the line: it stays there until its
+## leader's next step, as one a script moved.
+func stay_at(at: Vector2i, on_level := level, direction := Vector2i.ZERO) -> void:
+	_replaying = false
+	_last = {}
+	place_at(at, on_level, direction)
+	show()
+	if is_instance_valid(leader):
+		_stray_cue = leader.step_count
+
+
 func _on_leader_step(from: Vector2i, to: Vector2i) -> void:
+	if held:
+		_last = {}
+		return
 	var previous := _last
 	_last = {
 		"from": from,
@@ -172,7 +198,8 @@ func _replay(step: Dictionary, seconds: float) -> void:
 ## out of place, it waits on its leader's cell.
 func _keep_in_place() -> void:
 	if (
-		not is_instance_valid(leader)
+		held
+		or not is_instance_valid(leader)
 		or leader.is_moving
 		or not is_inside_tree()
 		or walkers.is_scripted(self)

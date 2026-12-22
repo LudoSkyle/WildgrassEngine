@@ -165,6 +165,25 @@ func test_money_given_taken_and_by_a_variable() -> void:
 	assert_int(_world.bag.money).is_equal(2750)
 
 
+func test_the_won_battles_music_is_kept_and_saved_apart() -> void:
+	var music := WgEventBattleMusic.new()
+	music.music = &"Won.ogg"
+	music.volume = 0.8
+	music.won = true
+	_run_list([music] as Array[WgEventCommand])
+	var audio := _world.audio
+	assert_dict(audio.battle_music).is_empty()
+	var saved := audio.state()
+	audio.reset_state()
+	assert_dict(audio.battle_won_music).is_empty()
+	audio.restore_state(JSON.parse_string(JSON.stringify(saved)))
+	assert_dict(audio.battle_won_music).is_equal({"name": &"Won.ogg", "volume": 0.8, "pitch": 1.0})
+	# No name: the sounds' own again.
+	music.music = &""
+	_run_list([music] as Array[WgEventCommand])
+	assert_dict(audio.battle_won_music).is_empty()
+
+
 func test_the_battles_music_is_kept_and_saved() -> void:
 	var music := WgEventBattleMusic.new()
 	music.music = &"Wild Battle.ogg"

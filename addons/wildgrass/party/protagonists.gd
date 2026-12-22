@@ -147,7 +147,20 @@ func take_pokemon(indexes: Array, who := "", keep := true) -> Array[WgPokemon]:
 		kept[str(PARTY)] = {
 			"pokemon": taken.map(func(pokemon: WgPokemon) -> Dictionary: return pokemon.to_data())
 		}
+		parts_changed.emit()
 	return taken
+
+
+## The Pokémon set aside under `who` as their party, in its order, each
+## read anew: changing one changes nothing kept.
+func pokemon_of(who := "") -> Array[WgPokemon]:
+	var kept: Variant = (_set_aside.get(who, {}) as Dictionary).get(str(PARTY), {})
+	var listed: Variant = (kept as Dictionary).get("pokemon", []) if kept is Dictionary else []
+	var found: Array[WgPokemon] = []
+	for data: Variant in listed if listed is Array else []:
+		if data is Dictionary:
+			found.append(WgPokemon.from_data(data))
+	return found
 
 
 ## Gives back the Pokémon set aside under `who` as their party: each in the

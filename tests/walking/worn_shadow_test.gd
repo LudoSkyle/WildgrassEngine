@@ -172,3 +172,42 @@ func test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_conf
 	walker.advance(0.5)
 	seen.append(own.visible)
 	assert_array(seen).is_equal([true, false, false])
+
+
+func test_warped_out_of_a_swamp_the_player_s_shadow_shows_at_once() -> void:
+	_shadow_config()
+	var player := _world.walker(Vector2i(5, 5), null, World.frames(["walk_down"]))
+	_world.maps.traveller = player
+	assert_bool(player.step(Vector2i.RIGHT)).is_true()
+	player.advance(5.0)
+	assert_that(player.cell).is_equal(Vector2i(6, 5))
+	_worn(player).follow()
+	assert_bool(_worn(player).visible).is_false()
+	# Put on the swamp's own cell, it is still in it.
+	player.place_at(Vector2i(6, 5))
+	assert_int(player.swamp).is_equal(1)
+	player.global_position = _world.tiles.center_of(Vector2i(2, 2))
+	_world.maps.traveller_arrived.emit(Vector2i.DOWN, null)
+	_worn(player).follow()
+	assert_int(player.swamp).is_equal(0)
+	assert_bool(_worn(player).visible).is_true()
+
+
+func test_back_from_the_title_the_player_wears_the_shadow_of_the_game_loaded() -> void:
+	_shadow_config(&"switch_2")
+	var player := _world.walker(Vector2i(3, 3), null, World.frames(["walk_down"]))
+	_world.maps.traveller = player
+	assert_object(_worn(player)).is_null()
+	# Back at the title the player leaves the tree; another game's flag is on,
+	# its map built before the player enters it.
+	var entities := player.get_parent()
+	entities.remove_child(player)
+	_world.story.set_flag(&"switch_2")
+	_world.hooks.run(&"map_built", [_world.maps.current, &""])
+	entities.add_child(player)
+	assert_object(_worn(player)).is_not_null()
+	entities.remove_child(player)
+	_world.story.clear_flag(&"switch_2")
+	entities.add_child(player)
+	await await_idle_frame()
+	assert_object(_worn(player)).is_null()

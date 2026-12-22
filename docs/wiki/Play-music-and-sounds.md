@@ -99,7 +99,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `hall_of_fame`, `hall_of_fame_sound` | music, effect | the Hall of Fame's music, and the sound as each Pokémon comes on (see [Enter the Hall of Fame](Enter-the-Hall-of-Fame)) |
 | `exclamation` | effect | a trainer sees the player |
 | `caught` | jingle | a Pokémon is caught |
-| `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `mega_evolve` | effect | in a battle, as their names say |
+| `battle_start`, `send_out`, `ball_open`, `shiny` (a shiny Pokémon comes in), `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `critical_capture` (its ball is thrown), `mega_evolve` | effect | in a battle, as their names say |
 
 Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the mining game's `mining`, `mining_ping` and the others ([Set up the mining game](Set-up-the-mining-game)), the picture puzzle's `puzzle_step` and the others ([Set up a picture puzzle](Set-up-a-picture-puzzle)), Voltorb Flip's `voltorb_points` and the others ([Set up Voltorb Flip](Set-up-Voltorb-Flip)), the battle's `ability`, poison hurting on the map's `poison` ([Make Pokémon grow](Make-Pokemon-grow#walking-on-the-map)).
 
@@ -128,7 +128,8 @@ Other features name a role you add yourself: the quest banner's `quest_progressi
 | `memorize()`, `restore()` | keeps the music and ambience playing, plays them again; what is kept is saved with the game, and a new game keeps none |
 | `play_over(role, name)` | music `name`, else the `role`'s sound, over the music playing: `memorize()` keeps the one under until another music is asked (a trainer's eye music over the map's) |
 | `battle_music` | `{"name", "volume", "pitch"}`: the music battles play; empty: the battle config's; saved |
-| `state()`, `restore_state(saved)` | the save's `audio` part: the music and ambience playing (as `memorize()` keeps them), what `memorize()` kept, and `battle_music`; restored after the map's, played over it |
+| `battle_won_music` | the same once a battle is won, instead of `wild_victory` and `trainer_victory`; a trainer's own `won_music` comes first; saved |
+| `state()`, `restore_state(saved)` | the save's `audio` part: the music and ambience playing (as `memorize()` keeps them), what `memorize()` kept, `battle_music` and `battle_won_music`; restored after the map's, played over it |
 | `map_role` | a role whose music plays instead of each map's, as it changes and on each arrival (the ride sets `surf`, `bike`, `acro_bike`); a role with no sound the engine plays changes nothing; empty: the map's again, or on a map keeping the music, the one before the role |
 | `play_map_sounds()` | the map's sounds again, as on arrival: the `map_role`'s music if the engine plays it, else the map's, and its ambience; a map naming none keeps the one playing |
 | `path_of(kind, name)` | the file a name finds; `kind` is a folder key (`music`, `jingles`…) |

@@ -237,6 +237,52 @@ func test_the_next_slot_blinks_every_half_second_and_shows_again_on_a_letter() -
 	assert_bool(after.visible).is_false()
 
 
+## Runs `commands` as an event of the map starting by itself.
+func _run_list(commands: Array[WgEventCommand]) -> void:
+	var event := WgEvent.new()
+	event.name = "Event1"
+	event.event_id = 1
+	event.walkers = _world.walkers
+	event.pages = [Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN})]
+	_world.maps.current.entities_node().add_child(event)
+	event.set_process(false)
+	_world.events.refresh(event)
+	_world.events.advance(1.0 / 60.0)
+
+
+func test_a_list_names_someone_else_in_a_story_value() -> void:
+	_world.maps.traveller = _world.walker(Vector2i(3, 3), WgPlayerInput.new())
+	_world.trainer.reset()
+	_world.trainer.name = "Ethan"
+	var named := WgEventNameInput.new()
+	named.letters = 5
+	named.value = &"rival"
+	named.first = "Blue"
+	named.sheet = _sheet
+	_run_list([named, Events.switch_on(9)] as Array[WgEventCommand])
+	var screen := _world.screens.top() as WgNamingScreen
+	var character := screen.get_node("Window/Character") as TextureRect
+	assert_array([_slots(screen), (character.texture as AtlasTexture).atlas]).is_equal(
+		["Blue_", _sheet]
+	)
+	assert_str((screen.get_node("Window/Phrase") as Label).text).is_not_equal("What is your name?")
+	_world.events.advance(1.0 / 60.0)
+	assert_bool(_world.story.has(&"switch_9")).is_false()
+	_type("s")
+	_key(KEY_ENTER)
+	await get_tree().process_frame
+	_world.events.advance(1.0 / 60.0)
+	(
+		assert_array(
+			[_world.trainer.name, _world.story.value(&"rival"), _world.story.has(&"switch_9")]
+		)
+		. is_equal(["Ethan", "Blues", true])
+	)
+	# Asked again, it starts with the name given.
+	_run_list([named] as Array[WgEventCommand])
+	assert_str(_slots(_world.screens.top() as WgNamingScreen)).is_equal("Blues")
+
+
 func test_a_list_names_the_player_and_waits() -> void:
 	var player := _world.walker(Vector2i(3, 3), WgPlayerInput.new())
 	var sprite := WgCharacterSprite.new()
@@ -249,20 +295,7 @@ func test_a_list_names_the_player_and_waits() -> void:
 	_world.trainer.name = "Ethan"
 	var named := WgEventNameInput.new()
 	named.letters = 5
-	var event := WgEvent.new()
-	event.name = "Event1"
-	event.event_id = 1
-	event.walkers = _world.walkers
-	event.pages = [
-		Events.page(
-			[named, Events.switch_on(9)] as Array[WgEventCommand],
-			{"trigger": WgEventPage.Trigger.AUTORUN}
-		)
-	]
-	_world.maps.current.entities_node().add_child(event)
-	event.set_process(false)
-	_world.events.refresh(event)
-	_world.events.advance(1.0 / 60.0)
+	_run_list([named, Events.switch_on(9)] as Array[WgEventCommand])
 	var screen := _world.screens.top() as WgNamingScreen
 	assert_object(screen).is_not_null()
 	(

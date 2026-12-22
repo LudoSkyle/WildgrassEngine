@@ -115,7 +115,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventTextOptions` | `place` (`TOP`, `MIDDLE`, `BOTTOM`), `frame` (true) | where the next messages of every list show, and whether with their frame (without: the style `transparent`) |
 | `WgEventMessageStyle` | `style` | the frame of every message of the lists from now on, until changed; empty gives the player's frame back (see [Show a message](Show-a-message)) |
 | `WgEventMessageWindow` | `style`, `speaker_style`, `skip` | the next message alone: its frame, its speaker's frame, and whether it goes on by itself once written (see [Show a message](Show-a-message)) |
-| `WgEventNameInput` | `letters` (8) | opens the `naming` screen on the player's name; the name confirmed is the trainer's (see [Set up the introduction](Set-up-the-introduction)) |
+| `WgEventNameInput` | `letters` (8), `value`, `first`, `sheet` | opens the `naming` screen on the player's name; the name confirmed is the trainer's (see [Set up the introduction](Set-up-the-introduction)). With `value`, someone else's name, a rival's: kept in that story value, starting with it (`first` while unset), `sheet` beside it; a text writes it with `{value:rival}` |
 | `WgEventShop` | `goods` (item ids), `prices` (item id → price) | opens the shop; the list waits until it closes (see [Open a shop](Open-a-shop)) |
 | `WgEventBoxes` | | opens the PC's box screen (`boxes`); the list waits until it closes (see [Use the PC](Use-the-PC)) |
 | `WgEventVideo` | `video` (a `VideoStream`), `skip_after` (-1: never), `pixelated` (false) | plays a video (`video` screen); the list waits until it ends or is skipped (see [Play a video](Play-a-video)) |
@@ -200,7 +200,7 @@ values.stop_timer()           # hidden, its seconds kept
 | `WgEventFadeSound` | `kind` (`MUSIC`, `AMBIENCE`), `seconds` (0: at once) | fades it out |
 | `WgEventMemorizeSound` / `WgEventRestoreSound` | | keeps the music and ambience playing / plays them again |
 | `WgEventStopEffects` | | stops every effect playing |
-| `WgEventBattleMusic` | `music`, `volume`, `pitch` | the music the next battles play (`Wildgrass.audio.battle_music`), saved |
+| `WgEventBattleMusic` | `music`, `volume`, `pitch`, `won` | the music the next battles play (`Wildgrass.audio.battle_music`), saved; with `won`, the one once they are won (`battle_won_music`; no music: the sounds' own) |
 | `WgEventBattleBackground` | `background` | the background the next battles show over the map's (`Wildgrass.battles.background`), until a warp; none: the map's again; not saved |
 
 See [Play music and sounds](Play-music-and-sounds).

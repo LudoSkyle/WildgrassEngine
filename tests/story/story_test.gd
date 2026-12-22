@@ -260,6 +260,11 @@ func test_value_in_a_text_gives_the_story_s_value_and_0_when_unset() -> void:
 	assert_str(_world.texts.format("{value:badges} badges, {value:steps} steps")).is_equal(
 		"3 badges, 0 steps"
 	)
+	# Its own words while unset.
+	_world.story.set_value(&"rival", "Al")
+	assert_str(_world.texts.format("{value:rival,Blue}, {value:guide,Oak, the old}")).is_equal(
+		"Al, Oak, the old"
+	)
 
 
 func test_a_map_term_holds_on_that_map_only() -> void:

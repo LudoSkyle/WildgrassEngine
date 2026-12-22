@@ -255,7 +255,8 @@ static func _leave(screen: WgBattleScreen) -> void:
 ## A Pokémon sent out: a wild foe as the battle starts slides in, black
 ## (the player's picture from the other side), then shows; a foe's without
 ## a ball glides in; else out of its ball, the player's thrown from the
-## hand, a foe's at its place; its cry, its bar. A rotation battle's front
+## hand, a foe's at its place; its cry, its bar, a shiny's sparkles (once
+## still, out of a ball), not waited for. A rotation battle's front
 ## as it starts: the two at its back stand beside it (feature 46).
 static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var battler := event.battler
@@ -264,6 +265,7 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	if sprite == null:
 		return
 	var sliding := slides_in(screen, event)
+	var by_ball := false
 	screen._shown[slot] = battler
 	screen._set_picture(slot, screen._textures.get(battler))
 	var anchor := screen._anchor(slot)
@@ -281,12 +283,17 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		screen.battle.setup.foe_without_ball = false
 		await _glide(screen, sprite, anchor)
 	else:
+		by_ball = true
 		await _out_of_ball(screen, event, sprite, anchor)
 	screen._cry(battler)
 	_show_bar(screen, slot, battler, hp)
 	_ScreenRotation.stand_back(screen, battler.side)
+	if not by_ball:
+		screen._animations.sparkle(battler)
 	if not sliding:
 		await screen._wait(STILL)
+	if by_ball:
+		screen._animations.sparkle(battler)
 
 
 static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler, hp: int) -> void:

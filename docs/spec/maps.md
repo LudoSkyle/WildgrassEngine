@@ -633,19 +633,26 @@ used.
   stand side by side, crossed at their edge.
 - **Given** an overlap of -1, **when** the config is read, **then** it is
   refused and 0 used.
+- **Given** an event of the north starting on its row 3, shared with the
+  town, and one on its row 2, **when** the town is shown, **then** the
+  first has no page (not seen, not met), the second has; **when** the
+  traveller crosses north, **then** both have, and the town's event
+  starting on a shared row has none.
+- **Given** the event of row 2, **when** it walks onto the shared rows,
+  **then** it stays.
 
 Why: as Studio's old map links setting (display config), where linked
 maps repeat three cells of each other; the reference crosses there at
 those distances.
 
-A known gap: the reference draws a neighbour's events only past the cells
-the two maps share; here a neighbour's events in them show too.
-
 Tests: `tests/maps/map_overlap_test.gd::test_maps_sharing_three_cells_stand_three_cells_into_each_other`,
 `tests/maps/map_overlap_test.gd::test_with_shared_cells_one_crosses_two_cells_from_a_north_edge_one_from_a_south_edge`,
 `tests/maps/map_overlap_test.gd::test_with_shared_cells_one_crosses_one_cell_from_an_east_edge_two_from_a_west_edge`,
 `tests/maps/map_overlap_test.gd::test_with_no_shared_cells_maps_stand_side_by_side_crossed_at_their_edge`,
-`tests/maps/map_overlap_test.gd::test_a_negative_overlap_is_refused_none_shared`
+`tests/maps/map_overlap_test.gd::test_a_negative_overlap_is_refused_none_shared`,
+`tests/events/shared_cells_test.gd::test_a_neighbour_s_events_starting_on_shared_cells_come_once_its_map_is_the_current_one`,
+`tests/events/shared_cells_test.gd::test_a_neighbour_s_event_walking_onto_shared_cells_stays`,
+`tests/events/shared_cells_test.gd::test_with_no_shared_cells_every_neighbour_s_event_is_there`
 
 ## Tiles: what blocks
 

@@ -1,10 +1,10 @@
 ## Studio's other battle animations as the engine's (feature 47), as the
-## reference plays them: its status and stat sheets written as full forms
-## standing on the Pokémon's foot, its weathers' animations made scenes,
-## its terrains' pictures their veils, copied to the game's
+## reference plays them: its status, stat and shiny sheets written as full
+## forms standing on the Pokémon's foot, its weathers' animations made
+## scenes, its terrains' pictures their veils, copied to the game's
 ## `graphics/animations` with their sounds; the `battle_animations`
-## config's `statuses`, `stats`, `weathers` and `terrains` (`rows()`, which
-## the move animations' `write_config()` writes).
+## config's `statuses`, `stats`, `effects`' `shiny`, `weathers` and
+## `terrains` (`rows()`, which the move animations' `write_config()` writes).
 extends RefCounted
 
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
@@ -26,6 +26,8 @@ const SHEETS := {
 	"status/attract.png": [Vector2i(18, 17), 1.0, Vector2.ZERO, 1.0, "attract"],
 	"stat_up.png": [Vector2i(12, 10), 1.5, Vector2(-2, 10), 0.75, ""],
 	"stat_down.png": [Vector2i(12, 10), 1.5, Vector2(-2, 10), 0.75, ""],
+	# Its cells, 150 high, centred 20 above the foot: their bottom 55 under.
+	"shiny.png": [Vector2i(12, 10), 1.5, Vector2(-5, 55), 1.0, ""],
 }
 ## The weathers' scenes: the pictures (Studio's `graphics/animations/weather`)
 ## and the sound (Studio's `audio/se`) each uses. The reference's harsh sun
@@ -57,6 +59,7 @@ const ROWS := {
 		"attract": "status/attract.png",
 	},
 	"stats": {"rise": "stat_up.png", "fall": "stat_down.png"},
+	"effects": {"shiny": "shiny.png"},
 	"weathers":
 	{
 		"rain": "rain",

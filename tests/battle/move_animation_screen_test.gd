@@ -151,6 +151,23 @@ func test_a_move_the_table_does_not_name_plays_nothing_and_waits_for_nothing() -
 	)
 
 
+func test_a_move_with_no_row_plays_its_category_s_default_a_status_one_none() -> void:
+	_sheet("hit.png", 4)
+	_world.sandbox.write_json(
+		"config/battle_animations.json",
+		{"defaults": {"physical": {"target": "hit.png", "sound": "hit"}}}
+	)
+	# Growl first, the foe's too: no hit. Then Tackle.
+	_world.add_party([_world.make(&"plainmon", [&"growl", &"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"])
+	var foe := _world.make(&"flamon", [&"growl"], 5)
+	assert_str(await _world.play(_world.wild(foe))).is_equal("won")
+	var shown := _with_cells(_seen)
+	assert_int(shown.size()).is_equal(2)
+	assert_int(_world.fake_audio.played.count("effect hit")).is_equal(1)
+	assert_object(shown[0]["cells"][0][0]).is_equal(shown[0]["foe"] + Vector2(0, -24))
+
+
 func test_a_missing_file_plays_nothing_and_is_reported() -> void:
 	_table({"tackle": {"target": "gone.png"}})
 	var missing: Array[String] = []

@@ -92,6 +92,9 @@ var form_rules: Dictionary[StringName, Callable] = {
 	&"deerling": func(pokemon: WgPokemon) -> int: return season_form(pokemon.maker._date()),
 	&"sawsbuck": func(pokemon: WgPokemon) -> int: return season_form(pokemon.maker._date()),
 }
+## Species whose form of `form_rules` is worked out again as a game is
+## loaded, as the reference's: Deerling's and Sawsbuck's season.
+var loaded_forms: Array[StringName] = [&"deerling", &"sawsbuck"]
 ## Species whose form follows their moves, worked out again whenever one is
 ## learnt, forgotten or replaced, as it is made too (`follow_moves()` of
 ## `WgPokemon`): `{species: Callable(pokemon) -> form}`. Keldeo is form 1
@@ -198,6 +201,14 @@ static func season_form(today: Dictionary) -> int:
 		12:
 			return 3 if late else 2
 	return 0
+
+
+## Each of `pokemon`, of a game just loaded, takes the form its rule gives
+## it now, if its species is one of `loaded_forms`.
+func settle_loaded(pokemon: Array[WgPokemon]) -> void:
+	for each: WgPokemon in pokemon:
+		if each != null and each.species in loaded_forms and form_rules.has(each.species):
+			each.set_form(int(form_rules[each.species].call(each)))
 
 
 func _where() -> Dictionary:
