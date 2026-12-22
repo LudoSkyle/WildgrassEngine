@@ -52,8 +52,8 @@ func _init(
 
 
 ## Writes the textures the maps `symbols` need: each art tileset's picture,
-## its key colour made transparent, halved; their tilesets' panoramas as they
-## are. Returns the pictures written.
+## its key colour made transparent, halved; their tilesets' panoramas and
+## fogs as they are. Returns the pictures written.
 func write_textures(symbols: Array[String]) -> Array[String]:
 	var written: Array[String] = []
 	var done: Dictionary[String, bool] = {}
@@ -66,6 +66,9 @@ func write_textures(symbols: Array[String]) -> Array[String]:
 		var panorama := panorama_source(id, map_file(id))
 		if not panorama.is_empty():
 			written.append_array(_write_copies([[panorama, panorama_path(panorama)]]))
+		var fog := fog_source(id, map_file(id))
+		if not fog.is_empty():
+			written.append_array(_write_copies([[fog, fog_path(fog)]]))
 		var map := _tiled.read_tmx(_records.tmx_path(record))
 		for tileset: Dictionary in map.get("tilesets", []):
 			var tsx_path: String = tileset["path"]
@@ -284,6 +287,34 @@ func panorama_source(map_id: int, file: Variant) -> String:
 ## Where the panorama copied from `source` goes: beside the tiles.
 func panorama_path(source: String) -> String:
 	return target_folder.path_join("panoramas").path_join(source.get_file().to_lower())
+
+
+## Studio's picture of the fog of map `map_id`, whose `file` is read
+## (`map_file()`): its tileset's, as the reference draws it over the map;
+## "" if none, with a problem (once) if its picture is missing.
+func fog_source(map_id: int, file: Variant) -> String:
+	var name := str(fog_settings(file).get("fog_name", ""))
+	if name.is_empty():
+		return ""
+	var source := _picture_file("fogs", name)
+	var missing := "map %d: no fog graphics/fogs/%s.png" % [map_id, name]
+	if source.is_empty() and not problems.has(missing):
+		problems.append(missing)
+	return source
+
+
+## The fog's numbers of the tileset of a map's `file`: `fog_name`,
+## `fog_opacity`, `fog_blend_type`, `fog_zoom`, `fog_sx`, `fog_sy`; empty
+## for none.
+func fog_settings(file: Variant) -> Dictionary:
+	if not file is Dictionary:
+		return {}
+	return _tileset(int((file as Dictionary).get("tileset_id", 0)))
+
+
+## Where the fog copied from `source` goes: beside the tiles.
+func fog_path(source: String) -> String:
+	return target_folder.path_join("fogs").path_join(source.get_file().to_lower())
 
 
 ## Where the texture of a tileset `tsx` goes.

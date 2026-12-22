@@ -1,14 +1,16 @@
 ## Map overlays (feature 48), as the reference's: one full-screen effect at
 ## a time over the map, started from a preset of the `overlays` config and
-## kept across maps; and the map's fog, RPG Maker's, each map's own until an
-## event changes it. Purely visual. The state only: its view
-## (`overlays_view.gd`) draws it. Kept by the save.
+## kept across maps; and the map's fog and panorama, RPG Maker's, each
+## map's own until an event changes them. Purely visual. The state only:
+## its view (`overlays_view.gd`) draws the overlays, the map its panorama.
+## Kept by the save.
 class_name WgOverlaysService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _MapPanorama := preload("res://addons/wildgrass/maps/map_panorama.gd")
 
 ## One of RPG Maker's frames: the map's fog fades and tones a tick at a time.
 const TICK := 1.0 / 60.0
@@ -55,6 +57,13 @@ var map_fog: WgOverlay:
 		return _map_fog
 ## How far the map's fog drifted, in game pixels.
 var fog_offset := Vector2.ZERO
+## The map's panorama showing, null for none: the map's own
+## (`WgMap.panorama`), else what an event set since (`set_panorama()`).
+var panorama: Texture2D:
+	get:
+		if _panorama_set:
+			return _panorama
+		return _maps.current.panorama if _maps.current != null else null
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -63,6 +72,10 @@ var _current: WgOverlay
 var _map_fog: WgOverlay
 ## The fog `keep_map_fog()` put aside, null for none.
 var _kept: WgOverlay
+## The panorama an event set on the map shown, and that map.
+var _panorama: Texture2D
+var _panorama_set := false
+var _panorama_map: WeakRef
 var _shaders: Dictionary[String, Shader] = {}
 var _pictures: Dictionary[String, Texture2D] = {}
 var _fade_target := 0.0
@@ -140,9 +153,7 @@ func make(preset: StringName) -> WgOverlay:
 ## The picture at `path` under the graphics folder, read once; null, and
 ## reported, if there is none.
 func picture(path: String) -> Texture2D:
-	if path.is_empty():
-		return null
-	return _texture(_paths.resolve(&"graphics", path))
+	return _texture(_paths.resolve(&"graphics", path)) if not path.is_empty() else null
 
 
 ## Shows `fog` as the map's fog (null: none), until the player leaves the
@@ -152,6 +163,16 @@ func set_map_fog(fog: WgOverlay) -> void:
 	fog_offset = Vector2.ZERO
 	_fade_ticks = 0
 	_tone_ticks = 0
+
+
+## Shows `picture` as the map's panorama (null: none), until the player
+## leaves the map.
+func set_panorama(picture: Texture2D) -> void:
+	_panorama = picture
+	_panorama_set = true
+	_panorama_map = weakref(_maps.current)
+	if _maps.current != null:
+		_MapPanorama.show(_maps.current, picture, _maps.tile_size())
 
 
 ## Takes the map's fog's opacity to `target` (0 to 1) over `seconds`, in
@@ -220,6 +241,11 @@ func state() -> Dictionary:
 		}
 	if _kept != null:
 		saved["kept"] = _settings(_kept, new_map_fog())
+	if _panorama_set:
+		saved["panorama"] = {
+			"map": str(_maps.current_id),
+			"picture": _panorama.resource_path if _panorama != null else "",
+		}
 	return saved
 
 
@@ -241,10 +267,13 @@ func restore(saved: Dictionary) -> void:
 	if saved.get("kept") is Dictionary:
 		_kept = new_map_fog()
 		_take(_kept, saved["kept"])
+	var shown: Dictionary = saved.get("panorama") if saved.get("panorama") is Dictionary else {}
+	if not shown.is_empty() and StringName(str(shown.get("map", ""))) == _maps.current_id:
+		set_panorama(_texture(str(shown.get("picture", ""))))
 
 
 ## A new game, or an old save without the part: no overlay, nothing put
-## aside, the map's own fog.
+## aside, the map's own fog and panorama.
 func reset() -> void:
 	stop()
 	_kept = null
@@ -254,8 +283,15 @@ func reset() -> void:
 
 
 ## The map's fog as the player arrives on `map`: its own, else the one put
-## aside if it is outside, else none.
+## aside if it is outside, else none. The panorama an event set goes back
+## to its map's own.
 func _arrive(map: WgMap) -> void:
+	var left := _panorama_map.get_ref() as WgMap if _panorama_map != null else null
+	if _panorama_set and is_instance_valid(left):
+		_MapPanorama.show(left, left.panorama, _maps.tile_size())
+	_panorama = null
+	_panorama_set = false
+	_panorama_map = null
 	var fog: WgOverlay = null
 	if map != null and map.fog != null:
 		fog = map.fog.duplicate() as WgOverlay
@@ -311,7 +347,7 @@ func _take(overlay: WgOverlay, settings: Variant) -> void:
 		if name == "shader":
 			overlay.shader = _shader(text) if not text.is_empty() else null
 		elif name in ["picture", "gradient"]:
-			overlay.set(name, _texture(text) if not text.is_empty() else null)
+			overlay.set(name, _texture(text))
 		else:
 			var value: Variant = str_to_var(text)
 			if typeof(value) == typeof(current):
@@ -319,8 +355,11 @@ func _take(overlay: WgOverlay, settings: Variant) -> void:
 
 
 ## The picture at the full `path`, read once; null, and reported, if there
-## is none. One read from its file is named by it, so the save finds it.
+## is none; null for no path. One read from its file is named by it, so
+## the save finds it.
 func _texture(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
 	if not _pictures.has(path):
 		var found := _paths.texture(path)
 		if found == null:

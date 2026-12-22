@@ -11,6 +11,7 @@ const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
+const _StudioFogs := preload("res://addons/wildgrass/studio/studio_fogs.gd")
 const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
 const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
@@ -212,6 +213,20 @@ func import_map(symbol: String) -> bool:
 	var panorama := media.panorama_source(int(record.get("id", 0)), file)
 	if not panorama.is_empty():
 		root.panorama = texture_of.call(media.panorama_path(panorama))
+	var fog := media.fog_source(int(record.get("id", 0)), file)
+	if not fog.is_empty():
+		var tileset := media.fog_settings(file)
+		root.fog = (
+			_StudioFogs
+			. fog(
+				texture_of.call(media.fog_path(fog)),
+				int(tileset.get("fog_opacity", 64)),
+				int(tileset.get("fog_blend_type", 0)),
+				int(tileset.get("fog_zoom", 200)),
+				int(tileset.get("fog_sx", 0)),
+				int(tileset.get("fog_sy", 0)),
+			)
+		)
 	# The entities of neighbouring maps sort together, as Studio draws its
 	# linked maps as one.
 	root.y_sort_enabled = true

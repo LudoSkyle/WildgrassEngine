@@ -77,6 +77,7 @@ This page covers map overlays: a full-screen effect an event puts over the map (
 | `fade_map_fog(opacity, seconds)`, `tone_map_fog(tone, seconds)` | take the map's fog's opacity (0 to 1) or tone to a target, in RPG Maker's steps (each tick a share of the way left) |
 | `keep_map_fog()`, `forget_map_fog()`, `kept_map_fog()` | put the map's fog aside: a map outside with no fog of its own shows it as the player arrives |
 | `new_map_fog(picture)` | a blank map's fog: `picture` on the map, no clear middle |
+| `panorama`, `set_panorama(picture)` | the map's panorama showing; shows `picture` (null: none) in its place until the player leaves the map |
 | `time` | the overlay's clock |
 
 ## The `overlays` config
@@ -112,9 +113,21 @@ Wildgrass.overlays.set_map_fog(fog)
 Wildgrass.overlays.fade_map_fog(0.6, 2.0)
 ```
 
+## In an event's list
+
+| Command | Does |
+|---|---|
+| `WgEventOverlay` | starts its `preset`; none: takes the overlay off |
+| `WgEventMapFog` | shows a copy of its `fog` (a `WgOverlay`; null: none) until the next map |
+| `WgEventFogTone` | takes the map's fog's tone to `tone` over `seconds` |
+| `WgEventFogOpacity` | takes the map's fog's opacity to `opacity` (0 to 1) over `seconds` |
+| `WgEventPanorama` | shows its `picture` as the map's panorama (null: none) until the next map |
+
+Each lets the list go on at once.
+
 ## Notes
 
-- **Saved:** the overlay (its preset and the settings changed since), the map's fog with its map, and the fog put aside. A loaded game shows the fog only on the map it was saved on; a preset the config no longer has is left out, said in the log.
+- **Saved:** the overlay (its preset and the settings changed since), the map's fog and the panorama an event showed, each with its map, and the fog put aside. A loaded game shows the fog only on the map it was saved on; a preset the config no longer has is left out, said in the log.
 - **Better than the reference:** an unknown preset is said in the log and starts nothing; the reference stops the script with an error.
 - **Better than the reference:** with the `OVERLAY` and `SCREEN` blends, `opacity` lowers the overlay; the reference's ignores it.
-- **From Studio:** scripts call `start_overlay(:fog)`, `stop_overlay`, `current_overlay_preset` (or `map_overlay`) and its settings by the reference's names, `update_overlay_position`, `save_this_fog` and `clear_saved_fog` ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)). The project's `graphics/fogs/` holds the pictures.
+- **From Studio:** scripts call `start_overlay(:fog)`, `stop_overlay`, `current_overlay_preset` (or `map_overlay`) and its settings by the reference's names, `update_overlay_position`, `save_this_fog` and `clear_saved_fog` ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)). The project's `graphics/fogs/` holds the pictures. A map's tileset's fog comes with the map's import, copied into `fogs/` beside the tiles, at the tileset's opacity, blend, zoom and drift; its hue is ignored, as the reference's.

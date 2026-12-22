@@ -4198,6 +4198,39 @@ Tests: `tests/studio/script_context_overlays_test.gd::test_update_overlay_positi
 
 Tests: `tests/studio/script_context_overlays_test.gd::test_save_this_fog_puts_the_maps_fog_aside_and_clear_saved_fog_forgets_it`
 
+### STU-364 A map's tileset's fog is copied as it is and shown over the map
+
+As its panorama (SMP-050): the fog of the map's tileset, its picture
+copied into `fogs/` beside the tiles, once; the map's `fog` (MAP-084) at
+the tileset's opacity (of 255), blend (normal, add, subtract), zoom (a
+percent), drifting by its `sx` and `sy` (an eighth of half a pixel a
+frame each, 60 frames a second), following the map at half its scroll,
+as the reference draws it. Its hue is ignored.
+
+- **Given** map 1 on a tileset with the fog `forest_mist`, opacity 51,
+  add, zoom 200, `sx` 4 and `sy` -2, **when** it is imported, **then** its
+  fog shows the picture at 0.2, added, twice as large, drifting 15 and
+  -7.5 pixels a second, at half the map's scroll.
+- **Given** a tileset with no fog, **then** the map has none; a fog with
+  no picture is told and the map has none.
+
+Tests: `tests/studio/map_fog_test.gd::test_a_map_s_tileset_s_fog_is_copied_and_shown_as_the_reference_draws_it`,
+`tests/studio/map_fog_test.gd::test_a_tileset_with_no_fog_gives_the_map_none_a_missing_picture_is_reported`
+
+### STU-365 RPG Maker's fog numbers are brought within its own; a command's duration counts two frames each
+
+An opacity within 0 and 255, a blend unknown is normal, a zoom of at
+least 1 percent; a duration of n is 2n frames of 60 a second, none below
+0.
+
+- **Given** opacity 300, blend 5 and zoom 0, **when** the fog is made,
+  **then** it is opaque, normal, at a hundredth.
+- **Given** a duration of 15, **when** it is counted, **then** it is half
+  a second.
+
+Tests: `tests/studio/map_fog_test.gd::test_odd_numbers_are_brought_within_rpg_maker_s`,
+`tests/studio/map_fog_test.gd::test_a_fog_command_s_duration_counts_two_frames_each`
+
 ## Studio's protagonists
 
 ### STU-380 `switch_player` switches the parts its options leave on

@@ -24,3 +24,20 @@ static func add(map: WgMap, tile_size: int) -> Sprite2D:
 	map.add_child(sprite)
 	map.move_child(sprite, 0)
 	return sprite
+
+
+## Shows `picture` as the panorama of `map` in place of its own (null: none),
+## until `show()` again; the node is made if the map had none. Returns it,
+## or null for no picture.
+static func show(map: WgMap, picture: Texture2D, tile_size: int) -> Sprite2D:
+	var sprite := map.get_node_or_null(NodePath(NODE)) as Sprite2D
+	if sprite == null and picture != null:
+		var own := map.panorama
+		map.panorama = picture
+		sprite = add(map, tile_size)
+		map.panorama = own
+		return sprite
+	if sprite != null:
+		sprite.texture = picture
+		sprite.visible = picture != null
+	return sprite if picture != null else null
