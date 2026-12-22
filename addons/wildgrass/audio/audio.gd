@@ -74,6 +74,8 @@ var _dialogue: WgDialogueService
 var _items: WgItemsService
 var _traveller: WgWalker
 var _bump_left := 0.0
+## The action key just started something: its first message sounds `talk`.
+var _talking := false
 ## The music playing when `map_role` was set, `{name, volume, pitch}`: back
 ## once it is cleared on a map that keeps the music playing.
 var _role_under := {}
@@ -133,6 +135,7 @@ func follow_game(
 	_items = items
 	screens.input_taken.connect(_on_input_taken)
 	screens.screen_opened.connect(_on_screen_opened)
+	_dialogue.opened.connect(_on_message_opened)
 	_maps.door_used.connect(_on_door_used)
 	_maps.traveller_arrived.connect(_on_traveller_arrived)
 	save.written.connect(_on_written)
@@ -214,14 +217,28 @@ func _watch_traveller() -> void:
 	_traveller = walker
 	walker.bumped.connect(_on_bumped)
 	walker.step_started.connect(_on_step_started)
+	walker.interacted.connect(_on_interacted)
+
+
+func _on_interacted() -> void:
+	_talking = true
+
+
+## The first message the action key started opens: the `talk` sound.
+func _on_message_opened() -> void:
+	if _talking:
+		_talking = false
+		play(&"talk")
 
 
 func _on_bumped(_direction: Vector2i) -> void:
+	_talking = false
 	play(&"bump")
 	_bump_left = config().bump_seconds
 
 
 func _on_step_started(_from: Vector2i, _to: Vector2i) -> void:
+	_talking = false
 	if _traveller.is_jumping:
 		play(&"jump")
 

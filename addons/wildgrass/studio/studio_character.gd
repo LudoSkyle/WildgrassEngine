@@ -38,10 +38,10 @@ const SEARCH_REACH := Vector2i(10, 7)
 
 var x: int:
 	get:
-		return walker.cell.x - _origin().x
+		return walker.destination.x - _origin().x
 var y: int:
 	get:
-		return walker.cell.y - _origin().y
+		return walker.destination.y - _origin().y
 ## Its height as Studio counts it: its `height` raised, else 1 on the
 ## ground, its level + 1 on a deck. Under 1, Studio draws it 32 pixels a
 ## unit higher in its order, under whoever stands on its cell or the one

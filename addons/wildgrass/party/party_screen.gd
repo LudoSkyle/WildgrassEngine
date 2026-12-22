@@ -188,6 +188,11 @@ var step := Step.NORMAL
 var used_move := 0
 ## Closed on a move whose work runs on the map: that work, else not valid.
 var used_call := Callable()
+## In the `choose` mode: the move the one chosen will be taught, each place
+## noting whether its Pokémon can learn it, or knows it; empty: no note.
+## `anyone`: any but an egg can, its form learning it or not.
+var lesson: StringName = &""
+var anyone := false
 ## The index of the Pokémon chosen, -1 if none.
 var chosen := -1
 ## In the `battle_item` mode: the move chosen for an item that asks one,
@@ -245,6 +250,8 @@ func _on_open(args: Dictionary) -> void:
 		return
 	mode = StringName(args.get("mode", &"menu"))
 	item = StringName(str(args.get("item", "")))
+	lesson = StringName(str(args.get("move", "")))
+	anyone = bool(args.get("anyone", false))
 	leave = bool(args.get("leave", true))
 	out = int(args.get("out", -1))
 	outs.assign(args.get("outs", [out]))

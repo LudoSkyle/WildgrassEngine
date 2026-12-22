@@ -80,6 +80,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 |---|---|---|
 | `cursor`, `confirm`, `cancel` | effect | a screen takes a direction, confirm, cancel |
 | `menu` | effect | the pause menu opens |
+| `talk` | effect | the first message opens after the action key: a character, a sign, an event |
 | `buzzer` | effect | a screen refuses what was asked |
 | `bump` | effect | the player walks into something, again every `bump_seconds` while pushing |
 | `jump` | effect | a ledge jump starts |

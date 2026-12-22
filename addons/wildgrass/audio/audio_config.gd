@@ -9,6 +9,7 @@ const ROLES: Dictionary[String, String] = {
 	"confirm": "effect",
 	"cancel": "effect",
 	"menu": "effect",
+	"talk": "effect",
 	"buzzer": "effect",
 	"bump": "effect",
 	"jump": "effect",

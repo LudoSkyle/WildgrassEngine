@@ -4,12 +4,15 @@
 ## only, and the import lays them over what it writes from Studio:
 ##   {"version": 1,
 ##    "zones": {"zone_2": {"fly_point": "{\"map\": &\"map020\", \"cell\": Vector2i(7, 9)}"}},
-##    "events": {"map020": ["res://studio/extras/honey_tree.tscn"]}}
+##    "events": {"map020": ["res://studio/extras/honey_tree.tscn"]},
+##    "pages": {"map007": {"27": "res://studio/extras/ladder.tscn"}}}
 ## A zone's field takes its value as Godot writes one (`var_to_str`); a map
 ## gets each event scene (a `WgEvent`) among its events, as its own nodes,
-## marked `import_extra` (`META`). An extra on a zone Studio has not, a field
-## a zone has not or a value of another type, or an event whose number an
-## event of the map has, is left out, noted. No file: nothing added.
+## marked `import_extra` (`META`); one of Studio's events, by its number,
+## runs the pages of an event scene instead of its own. An extra on a zone
+## Studio has not, a field a zone has not or a value of another type, an event
+## whose number an event of the map has, or pages for a number none has, is
+## left out, noted. No file: nothing added.
 extends RefCounted
 
 const PATH := "res://studio/extras/extras.json"
@@ -23,6 +26,7 @@ var problems: Array[String] = []
 
 var _zones: Dictionary = {}
 var _events: Dictionary = {}
+var _pages: Dictionary = {}
 
 
 func _init(path := PATH) -> void:
@@ -42,6 +46,8 @@ func _init(path := PATH) -> void:
 	_zones = zones if zones is Dictionary else {}
 	var events: Variant = read.get("events", {})
 	_events = events if events is Dictionary else {}
+	var pages: Variant = read.get("pages", {})
+	_pages = pages if pages is Dictionary else {}
 
 
 ## The zones the extras name.
@@ -84,16 +90,9 @@ func events_of(symbol: String, taken: Array[int]) -> Array[WgEvent]:
 	var made: Array[WgEvent] = []
 	var listed: Variant = _events.get(symbol, [])
 	for path: Variant in listed if listed is Array else []:
-		var scene: PackedScene = (
-			load(str(path)) as PackedScene if ResourceLoader.exists(str(path)) else null
-		)
-		var root: Node = scene.instantiate() if scene != null else null
-		if not root is WgEvent:
-			problems.append("extras: %s is no event scene; left out" % path)
-			if root != null:
-				root.free()
+		var event := _event_in(str(path))
+		if event == null:
 			continue
-		var event := root as WgEvent
 		if event.event_id in taken:
 			problems.append(
 				"extras: %s's event %d is taken on %s; left out" % [path, event.event_id, symbol]
@@ -107,6 +106,37 @@ func events_of(symbol: String, taken: Array[int]) -> Array[WgEvent]:
 		taken.append(event.event_id)
 		made.append(event)
 	return made
+
+
+## Gives the events under `entities`, map `symbol`'s, the pages the extras
+## name for them.
+func replace_pages(symbol: String, entities: Node) -> void:
+	var listed: Variant = _pages.get(symbol, {})
+	var asked: Dictionary = listed if listed is Dictionary else {}
+	for number: Variant in asked:
+		var found := entities.get_children().filter(
+			func(child: Node) -> bool:
+				return child is WgEvent and str((child as WgEvent).event_id) == str(number)
+		)
+		if found.is_empty():
+			problems.append("extras: no event %s on %s; its pages left out" % [number, symbol])
+			continue
+		var event := _event_in(str(asked[number]))
+		if event != null:
+			(found[0] as WgEvent).pages = event.pages
+			event.free()
+
+
+## The event scene at `path`, made; null, noted, if it is none.
+func _event_in(path: String) -> WgEvent:
+	var scene: PackedScene = load(path) as PackedScene if ResourceLoader.exists(path) else null
+	var root: Node = scene.instantiate() if scene != null else null
+	if root is WgEvent:
+		return root
+	problems.append("extras: %s is no event scene; left out" % path)
+	if root != null:
+		root.free()
+	return null
 
 
 ## The problems noted since the last call, forgotten.

@@ -499,3 +499,24 @@ func test_the_pointer_moves_the_cursor_on_a_move_a_click_chooses_it() -> void:
 	assert_array(answers).is_equal([2, -1, -1])
 	assert_array(audio.played).is_equal([&"cursor", &"cursor", &"confirm", &"confirm"])
 	screen.close()
+
+
+func test_choosing_whom_to_teach_a_move_notes_who_can_learn_it() -> void:
+	_pichu([&"surf"])
+	_pichu([&"tackle"])
+	_pichu([&"tackle"]).steps_left = 5
+	var kinds := func(options: Dictionary) -> Array:
+		_world.party.choose(options)
+		var screen := _world.screens.top() as WgPartyScreen
+		var shown := screen._places.map(
+			func(place: WgPartyPlace) -> String: return String(place.note_kind)
+		)
+		screen.close()
+		return shown
+	assert_array(kinds.call({"move": &"surf"})).is_equal(["learned", "able", "unable"])
+	assert_array(kinds.call({"move": &"kiss"})).is_equal(["unable", "unable", "unable"])
+	assert_array(kinds.call({"move": &"kiss", "anyone": true})).is_equal(["able", "able", "unable"])
+	assert_array(kinds.call({"move": &"surf", "anyone": true})).is_equal(
+		["learned", "able", "unable"]
+	)
+	assert_array(kinds.call({})).is_equal(["", "", ""])

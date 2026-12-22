@@ -473,6 +473,7 @@ func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() 
 				"cursor": {"kind": "effect", "name": "choose.wav", "volume": 80.0, "pitch": 100.0},
 				"confirm": {"kind": "effect", "name": "select.wav", "volume": 80.0, "pitch": 100.0},
 				"menu": {"kind": "effect", "name": "select.wav", "volume": 80.0, "pitch": 100.0},
+				"talk": {"kind": "effect", "name": "select.wav", "volume": 80.0, "pitch": 100.0},
 				"key_item": {"kind": "jingle", "name": "key.ogg", "volume": 90.0, "pitch": 110.0},
 				"stat_rise":
 				{"kind": "effect", "name": "rise.mp3", "volume": 100.0, "pitch": 100.0},

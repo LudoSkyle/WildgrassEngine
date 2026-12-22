@@ -632,6 +632,28 @@ Tests: `tests/events/moves_test.gd::test_a_route_imposed_on_the_player_moves_it_
 
 Tests: `tests/events/moves_test.gd::test_a_new_page_ends_the_route_imposed_on_its_event`
 
+### EVT-194 An event keeps its page's column as it glides
+
+With `walk_animation` off, a step shows the page's `pattern`, not the
+sheet's first column.
+
+- **Given** a page's column 2 and `walk_animation` off, **when** the event
+  steps right, **then** column 2 of its right row shows all along; on,
+  its legs move.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_page_s_column_stays_shown_as_it_glides_and_its_cell_is_the_one_it_goes_to`
+
+### EVT-195 A character's cell, for a command or a script, is the one its step goes to
+
+From the step's start: a variable, a condition, a script's `x` and `y`. A
+list that moved a boulder so sees at once it moved, and waits for it, the
+player held.
+
+- **Given** an event at (2, 2) stepping right, **when** a variable takes
+  its x and y midway, **then** 3 and 2.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_page_s_column_stays_shown_as_it_glides_and_its_cell_is_the_one_it_goes_to`
+
 ### EVT-047 An event-touch event walking into the player starts
 
 - **Given** an `EVENT_TOUCH` event coming toward the player, **when** its

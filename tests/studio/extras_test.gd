@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 # each import alike.
 
 const World := preload("res://tests/studio/support/studio_maps_world.gd")
+const Events := preload("res://tests/studio/events_test.gd")
+const Writer := preload("res://tests/support/marshal_writer.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 
@@ -140,4 +142,26 @@ func test_no_file_adds_nothing_another_version_or_no_object_is_left_out_noted() 
 	_world.sandbox.write("studio/extras/extras.json", "[1]")
 	assert_array(StudioExtras.new(_extras_path).problems).is_equal(
 		["%s: not a JSON object, left out" % _extras_path]
+	)
+
+
+func test_an_event_of_studio_s_runs_the_extras_pages_an_unknown_one_noted() -> void:
+	var door := Events.event([Events.page([Events.command(123, ["A", 0])])], "Door")
+	door["id"] = 27
+	var file := FileAccess.open(_world.data + "Map001.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::Map", "events": {27: door}}))
+	file.close()
+	var ladder := _event_scene("ladder.tscn", 7, "climb()")
+	_write_extras(
+		{"version": 1, "pages": {"map001": {"27": ladder, "998": ladder, "999": "res://none.tscn"}}}
+	)
+	_world.importer.extras = StudioExtras.new(_extras_path)
+	var map := _world.import_map()
+	var event := map.entities_node().get_node("Event27") as WgEvent
+	assert_array([event.event_id, event.title]).is_equal([27, "Door"])
+	assert_bool(event.has_meta(StudioExtras.META)).is_false()
+	assert_int(event.pages.size()).is_equal(1)
+	assert_str((event.pages[0].commands[0] as WgEventScript).source).is_equal("climb()")
+	assert_array(_world.importer.problems).contains(
+		["extras: no event 998 on map001; its pages left out"]
 	)

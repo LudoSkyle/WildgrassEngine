@@ -209,7 +209,7 @@ func _holds(running: _Run) -> bool:
 			var walker := running.character(number)
 			if walker == null:
 				return false
-			var at := walker.cell - Vector2i(running.events.map_origin_of(walker))
+			var at := walker.destination - Vector2i(running.events.map_origin_of(walker))
 			return _compare(at.x if axis == 0 else at.y, value)
 		Kind.ALL:
 			return terms.all(

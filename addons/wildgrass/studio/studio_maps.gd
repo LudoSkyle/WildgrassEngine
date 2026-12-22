@@ -300,6 +300,7 @@ func import_map(symbol: String) -> bool:
 		entities.add_child(_events_reader().build_event(event, CELL))
 	# The game's own events, after Studio's (feature 42).
 	var taken: Array[int] = []
+	extras.replace_pages(symbol, entities)
 	for child in entities.get_children():
 		if child is WgEvent:
 			taken.append((child as WgEvent).event_id)

@@ -202,7 +202,7 @@ func _animate() -> void:
 		page == null
 		or pattern == 0
 		or is_sheet_animating()
-		or is_moving
+		or (is_moving and (walk_animation or is_jumping))
 		or always_stepping
 		or _sprite == null
 		or _sprite.sprite_frames == null

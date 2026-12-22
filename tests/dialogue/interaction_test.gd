@@ -138,6 +138,16 @@ func test_an_interactable_covers_its_size_on_its_level() -> void:
 	assert_array(met).is_equal([_player])
 
 
+func test_the_walker_is_told_before_what_it_faces_speaks() -> void:
+	_field()
+	var open: Array[bool] = []
+	_player.interacted.connect(func() -> void: open.append(_world.dialogue.is_open()))
+	_sign(Vector2i(5, 4), "Hello")
+	_interact()
+	assert_array(open).is_equal([false])
+	assert_str(_shown()).is_equal("Hello")
+
+
 func test_one_inside_a_walker_is_that_walker_on_its_level() -> void:
 	_field()
 	var npc := _world.walker(Vector2i(5, 4))

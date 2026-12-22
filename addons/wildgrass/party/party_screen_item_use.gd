@@ -61,7 +61,8 @@ static func use_in_battle(screen: WgPartyScreen) -> void:
 ## Each place's note in the `use` mode: whether the item helps it; an item
 ## whose use has `notes` (able, unable, learned: a TM) says them, a third
 ## kind `learned` for a Pokémon it may not help again. In the `battle_item`
-## mode, whether the battle lets it take the item.
+## mode, whether the battle lets it take the item; choosing whom to teach a
+## move (`lesson`), whether it can learn it.
 static func show_able(screen: WgPartyScreen) -> void:
 	var places := screen._places
 	var texts := screen.texts
@@ -73,16 +74,38 @@ static func show_able(screen: WgPartyScreen) -> void:
 				&"able" if able else &"unable"
 			)
 		return
+	if screen.mode == &"choose" and not screen.lesson.is_empty():
+		for at in places.size():
+			_show_can(
+				screen,
+				at,
+				_can_be_taught(screen, screen.pokemon_at(at)),
+				screen.services.item_effects.apt_notes
+			)
+		return
 	if screen.mode != &"use":
 		return
 	var notes: Array = screen.items.pokemon_use_of(screen.items.item(screen.item)).get(
 		"notes", [screen.able_text, screen.unable_text, screen.unable_text]
 	)
 	for at in places.size():
-		var can: Variant = _can(screen, screen.pokemon_at(at))
-		var kind: StringName = &"learned" if can == null else &"able" if can else &"unable"
-		var note: String = notes[2] if can == null else notes[0] if can else notes[1]
-		places[at].show_note(texts.label(note), kind)
+		_show_can(screen, at, _can(screen, screen.pokemon_at(at)), notes)
+
+
+## Place `at`'s note among `notes` (able, unable, learned) for `can`: true,
+## false, or null for learned.
+static func _show_can(screen: WgPartyScreen, at: int, can: Variant, notes: Array) -> void:
+	var kind: StringName = &"learned" if can == null else &"able" if can else &"unable"
+	var note: String = notes[2] if can == null else notes[0] if can else notes[1]
+	screen._places[at].show_note(screen.texts.label(note), kind)
+
+
+## Whether `pokemon` can be taught the screen's `lesson`, as
+## `WgPokemon.can_learn()`: null if it knows it.
+static func _can_be_taught(screen: WgPartyScreen, pokemon: WgPokemon) -> Variant:
+	if screen.anyone and not pokemon.is_egg() and not pokemon.knows(screen.lesson):
+		return true
+	return pokemon.can_learn(screen.lesson)
 
 
 ## True if the bag holds one more `found` than those used.

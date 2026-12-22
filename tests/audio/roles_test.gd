@@ -12,7 +12,9 @@ var _paths := {}
 func before_test() -> void:
 	_world = World.new(self)
 	var sounds := {}
-	for role: String in ["cursor", "confirm", "cancel", "menu", "bump", "jump", "door", "bell"]:
+	for role: String in [
+		"cursor", "confirm", "cancel", "menu", "talk", "bump", "jump", "door", "bell"
+	]:
 		_paths[_wav("audio/effects/%s.wav" % role, 0.5)] = role
 		sounds[role] = {"kind": "effect", "name": role}
 	for role: String in ["save", "item", "key_item", "tm", "berry", "fanfare"]:
@@ -250,3 +252,26 @@ func test_bumping_sounds_again_at_its_pace_while_it_goes_on_and_a_jump_sounds() 
 	player.step(Vector2i.DOWN)
 	assert_bool(player.is_jumping).is_true()
 	assert_array(_played()).is_equal(["jump"])
+
+
+func test_the_first_message_the_action_key_starts_sounds_not_one_after_a_bump_or_a_step() -> void:
+	_world.map({}, Vector2i(12, 12))
+	var player := _world.walker(Vector2i(5, 5))
+	_world.maps.traveller = player
+	_world.maps.map_changed.emit(_world.maps.current)
+	var message := func() -> Array[String]:
+		_stop_all()
+		_world.dialogue.say("Hello")
+		var played := _played()
+		_world.dialogue.close()
+		return played
+	assert_array(message.call()).is_empty()
+	player.interacted.emit()
+	assert_array(message.call()).is_equal(["talk"])
+	assert_array(message.call()).is_empty()
+	player.interacted.emit()
+	player.bumped.emit(Vector2i.UP)
+	assert_array(message.call()).is_empty()
+	player.interacted.emit()
+	player.step_started.emit(Vector2i(5, 5), Vector2i(5, 6))
+	assert_array(message.call()).is_empty()

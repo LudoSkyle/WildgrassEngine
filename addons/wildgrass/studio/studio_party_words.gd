@@ -8,18 +8,19 @@ extends "res://addons/wildgrass/studio/studio_overlay_words.gd"
 const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 
 
-## Opens the party screen as Studio's `call_party_menu` (feature 25): `:map`
-## (or none) to choose a Pokémon, its index into variable `id_var` (-1:
-## none); `:select` for a team of variable 6's count, `extend_data` the
-## species that can't enter (ids or numbers), the team in `$game_temp`, -1
-## into `id_var`; `:menu` as from the menu; `:absofusion`, `extend_data`
-## `[species, [species fused into it, …]]`, and `:separate`, `extend_data`
-## the species, as the party screen's `fuse` and `separate` modes, -1 into
-## `id_var`; `:item` to use the item `extend_data` (its id or Studio's
-## number) on a Pokémon, `:hold` to give it one to hold, the Pokémon's
-## index into `id_var` (-1: none); any other mode as `:menu`, as the
-## reference's. Another party than the player's shows the player's. Then
-## two ticks' wait, as the reference.
+## Opens the party screen as Studio's `call_party_menu` (feature 25):
+## `:map` (or none) to choose a Pokémon, its index into variable `id_var`
+## (-1: none), `extend_data` `{move = …}` noting who can learn that move
+## (`WgPartyService.choose()`'s options); `:select` for a team of variable
+## 6's count, `extend_data` the species that can't enter (ids or numbers),
+## the team in `$game_temp`, -1 into `id_var`; `:menu` as from the menu;
+## `:absofusion`, `extend_data` `[species, [species fused into it, …]]`,
+## and `:separate`, `extend_data` the species, as the party screen's `fuse`
+## and `separate` modes, -1 into `id_var`; `:item` to use the item
+## `extend_data` (its id or Studio's number) on a Pokémon, `:hold` to give
+## it one to hold, the Pokémon's index into `id_var` (-1: none); any other
+## mode as `:menu`, as the reference's. Another party than the player's
+## shows the player's. Then two ticks' wait, as the reference.
 func call_party_menu(
 	id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null
 ) -> void:
@@ -29,7 +30,10 @@ func call_party_menu(
 	var chosen := -1
 	match asked:
 		&"map":
-			chosen = await party.choose({"mode": &"choose"})
+			var given := {"mode": &"choose"}
+			if extend_data is Dictionary:
+				given.merge(extend_data as Dictionary)
+			chosen = await party.choose(given)
 		&"item", &"hold":
 			var events := _events()
 			var item := _StudioBag.new(events.bag, events.items, events.story).item_id(extend_data)

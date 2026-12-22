@@ -111,9 +111,9 @@ func operand_value(running: _Run) -> int:
 				return 0
 			match character_value:
 				Of.X:
-					return walker.cell.x - int(running.events.map_origin_of(walker).x)
+					return walker.destination.x - int(running.events.map_origin_of(walker).x)
 				Of.Y:
-					return walker.cell.y - int(running.events.map_origin_of(walker).y)
+					return walker.destination.y - int(running.events.map_origin_of(walker).y)
 				Of.FACING:
 					return FACINGS.get(walker.facing, 2)
 				Of.TERRAIN_TAG:

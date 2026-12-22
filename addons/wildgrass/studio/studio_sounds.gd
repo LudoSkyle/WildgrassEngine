@@ -222,6 +222,8 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 			}
 	if sounds.has("confirm") and not sounds.has("menu"):
 		sounds["menu"] = (sounds["confirm"] as Dictionary).duplicate()
+	if sounds.has("confirm") and not sounds.has("talk"):
+		sounds["talk"] = (sounds["confirm"] as Dictionary).duplicate()
 	if not sounds.has("faint"):
 		var faint: String = played.call("effect", FAINT_SOUND)
 		if not faint.is_empty():
