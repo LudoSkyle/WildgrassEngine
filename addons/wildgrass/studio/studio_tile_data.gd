@@ -230,6 +230,7 @@ const DATA: Dictionary[String, int] = {
 	"counter": TYPE_BOOL,
 	"floor": TYPE_INT,
 	"ramp": TYPE_BOOL,
+	"height": TYPE_INT,
 	"encounter_area": TYPE_INT,
 	"water": TYPE_BOOL,
 	"water_event": TYPE_STRING,
@@ -347,8 +348,12 @@ static func write_terrains(source: TileSetAtlasSource) -> void:
 
 ## A bridge's deck is a floor above the ground; a height from 2 up is the
 ## ramp to it: a walker steps onto the deck from there, and off it back
-## there, as in Studio. The Acro Bike's rails are decks; its hop spot.
+## there, as in Studio. The Acro Bike's rails are decks; its hop spot. A
+## height tag gives a walker coming onto it its height (`height`, 1 for
+## heights 0 and 1: its level's), as Studio's.
 static func _write_heights(data: TileData, tag: int) -> void:
+	if tag >= HEIGHT_0 and tag <= HEIGHT_6:
+		data.set_custom_data("height", maxi(tag - HEIGHT_0, 1))
 	if tag in BRIDGES:
 		data.set_custom_data("floor", DECK)
 	if RAILS.has(tag):

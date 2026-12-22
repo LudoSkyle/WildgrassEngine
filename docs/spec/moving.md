@@ -229,6 +229,70 @@ Tests: `tests/walking/walker_test.gd::test_a_ramp_lifts_the_walker_and_its_z_ind
 
 Tests: `tests/walking/walker_test.gd::test_a_walker_below_is_drawn_under_its_level_s_walkers_on_any_level_on_top_winning`
 
+### MVE-140 A raised walker meets only walkers within 1 of its height, and is drawn over its level's
+
+A walker's `height`, from 2, raises it above its level (Studio's `[z=N]`);
+0 leaves it at its level's. Two walkers on a cell meet, blocking each other
+and starting one another (EVT-148), if neither is raised and they share a
+level (MVE-012), or if their heights are at most 1 apart: a raised one's
+own, else 1 on the ground, 0 under a deck, its level + 1 on one. A raised
+walker meets those of its level and the raised ones of any level. It is
+drawn one over its level's walkers.
+
+- **Given** a walker raised to 5 and one to 2 on the ground, **when** a
+  walker of the ground steps into the first, then the second, **then** it
+  passes the first, the second stops it; the one at 2 is stopped by it.
+- **Given** a deck reached by a ramp raising to 6 and a walker raised to 5
+  on the deck, **when** a walker climbs to it and steps toward it, **then**
+  it is stopped; a walker on the ground walks under it.
+- **Given** a walker raised to 2, then 3, **when** a walker of the ground
+  jumps onto its cell, **then** it is refused, then it goes.
+- **Given** a deck reached by a plain ramp, **when** a walker climbs it,
+  **then** one raised to 3 on the deck stops it; under the deck, one
+  raised to 2 does not stop a walker of the ground, on open ground it does.
+
+Tests: `tests/walking/walker_height_test.gd::test_a_raised_walker_meets_only_walkers_within_1_of_it`,
+`tests/walking/walker_height_test.gd::test_on_a_deck_one_raised_by_its_ramp_is_stopped_by_one_raised_near_it_one_below_passes`,
+`tests/walking/walker_height_test.gd::test_one_not_raised_stands_at_its_deck_s_level_plus_1_and_at_0_under_a_deck`,
+`tests/walking/walker_height_test.gd::test_a_raised_walker_is_not_jumped_onto_by_one_it_meets`
+
+Why: the reference counts one height, its `z`, for its characters'
+contacts and order; the engine keeps its levels for the tiles and counts
+heights only where one is raised, so a game without heights meets as
+before. One raised to 2 on the ground never meets a deck's walker not
+raised, though the reference's would at 2: it looks among its level's
+walkers and the raised ones only. The reference
+draws a unit of height a row lower in its order; Godot sorts a node by its
+position alone, so the engine draws a raised walker one over its level.
+
+### MVE-141 A tile's `height` raises the walker coming onto it; its followers and a saved game keep it
+
+A tile whose data `height` is set gives a walker its height as its step
+onto it starts, or as it is put there; 1 brings it back to its level's.
+A follower put in line takes its leader's; a saved game keeps each
+walker's, and one saved before leaves each its own.
+
+- **Given** a ramp whose `height` is 6, **when** a walker steps onto it,
+  **then** it is raised to 6 from the step's start, on level 1, drawn at 3;
+  back onto a ground whose `height` is 1, it is at its level's, drawn at 0.
+- **Given** a walker raised to 5, **when** it jumps onto a ground whose
+  `height` is 1, then is put on the ramp, **then** it is at its level's
+  from the jump's start, then raised to 6.
+- **Given** a leader raised to 6, **when** a follower is put in line,
+  **then** it is raised to 6.
+- **Given** the player raised to 6 on level 1, **when** the game is saved
+  and loaded, **then** it is raised to 6 again; a game saved without
+  heights leaves the player's.
+
+Tests: `tests/walking/walker_height_test.gd::test_a_height_tile_raises_the_walker_coming_onto_it_and_draws_it_over_its_level`,
+`tests/walking/walker_height_test.gd::test_a_jump_or_a_place_onto_a_height_tile_sets_the_walker_s_height`,
+`tests/walking/walker_height_test.gd::test_a_follower_put_in_line_takes_its_leader_s_height`,
+`tests/save/map_part_test.gd::test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood`,
+`tests/save/map_part_test.gd::test_a_game_saved_before_heights_leaves_each_walker_its_own_the_scene_s_on_a_map_built_again`
+
+Why: the reference sets its characters' `z` from the height tags at each
+step, events too; an event's `[z=N]` holds until one walks onto such a tag.
+
 ### MVE-014 A walker's picture and shadow can be drawn away from its cell, its shadow hidden
 
 - **Given** a walker drawn 40 px up, **when** it jumps a ledge, **then** its
@@ -1437,8 +1501,12 @@ reflects, what turns it off and its life with its walker and map are the
   on level 1, 16 px lower.
 - **Given** a walker hidden, or that does not reflect, **then** it shows
   none; back in `over_water`, it gets the over-water reflection.
+- **Given** its sprite at rest 8 pixels lower (a Studio event's
+  `[offset_y]`), **then** its reflection is turned about that picture's
+  own bottom: 72 to 96.
 
 Tests: `tests/life/reflections_test.gd::test_under_the_tiles_it_is_the_picture_upside_down_about_its_bottom_a_cell_lower_a_level`,
+`tests/life/reflections_test.gd::test_under_the_tiles_a_picture_drawn_moved_is_turned_about_its_own_bottom`,
 `tests/life/reflections_test.gd::test_under_the_tiles_a_walker_hidden_or_that_does_not_reflect_shows_none`
 
 ### MVE-118 A map entered while the `off_condition` holds shows no reflection

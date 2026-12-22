@@ -85,7 +85,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 
 | Word on a character | Does |
 |---|---|
-| `x`, `y`, `direction` (2, 4, 6, 8), `z` | its cell from the map's origin, its facing (set at once), its height (1 on the ground) |
+| `x`, `y`, `direction` (2, 4, 6, 8), `z` | its cell from the map's origin, its facing (set at once), its height (1 on the ground; under 1 drawn `below`, from 2 raised: `height`, [Set up tiles](Set-up-tiles)) |
 | `moveto(x, y)` | put on that cell at once |
 | `move_random_within_zone(lx, rx, ty, dy)`, `move_random_within_systemtag(tag)` | a step at random within columns `lx`–`rx` and rows `ty`–`dy`, or onto cells of that system tag |
 | `find_path({"to": [x, y]})`, `stop_path()` | finds its way to a cell (or a character) and walks it; `radius`, `tries`, `running` as options |
@@ -162,6 +162,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `await receive_pokemon_sequence(pokemon_or_id, level := 5, shiny := false)` | added, then Studio's `receivedCreature` jingle, "received" (8999:15), its nickname asked until confirmed (8999:16, 17), the box it went to (8999:18); the import keeps these lines for a script that says it |
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
 | `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp`; `&"absofusion"`, `extend_data` `[&"kyurem", [&"zekrom", &"reshiram"]]`, fuses one into the first; `&"separate"`, `extend_data` `&"kyurem"`, separates it |
+| `switch_player(from, to, options := {})`, `switch_player_safe(to, options := {})`, `steal_pokemon(indexes, id := null, no_save := false)`, `retrieve_stolen_pokemon(id := null)`, `empty_and_save_bag(id := null)` / `retrieve_saved_bag(id := null)` and the same for `party`, `trainer`, `pokedex`, `money`, `appearance` | the protagonists' parts set aside and taken back, the PC shared; the one played is variable 51 (see [Switch protagonists](Switch-protagonists)) |
 | `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
 | `open_pokemon_storage_system()` | the same screen without `pcStart` (`GamePlay.open_pokemon_storage_system`) |
 | `storage.any_pokemon_alive()` | a Pokémon of the boxes or the battle boxes can fight (`$storage.any_pokemon_alive?`) |

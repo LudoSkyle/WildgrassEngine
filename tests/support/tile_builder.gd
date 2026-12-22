@@ -3,7 +3,7 @@
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
-## hole, hop, step_print, no_bike_particle (bool), floor, swamp (int),
+## hole, hop, step_print, no_bike_particle (bool), floor, swamp, height (int),
 ## jump, current, slope, stairs, side_slope, cracks_to, rail, arrow (Vector2i), arrow_turns,
 ## slide_stop (bool), message (String),
 ## encounter (String), encounter_area (int), water_event, landing_particle,
@@ -101,6 +101,11 @@ const SLIDE_STOP := Vector2i(0, 6)
 ## Side slopes rising right, and rising left (tile data `side_slope`).
 const SIDE_SLOPE_RIGHT := Vector2i(1, 6)
 const SIDE_SLOPE_LEFT := Vector2i(2, 6)
+## A ramp to a deck that raises a walker coming onto it to 6 (`height`), and
+## a ground that brings it back to its level's (`height` 1), as Studio's
+## height tags.
+const HIGH_RAMP := Vector2i(3, 6)
+const LEVEL_GROUND := Vector2i(4, 6)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -122,6 +127,7 @@ static func tile_set(size := 16) -> TileSet:
 		["covers", TYPE_BOOL],
 		["ramp", TYPE_BOOL],
 		["floor", TYPE_INT],
+		["height", TYPE_INT],
 		["ice", TYPE_BOOL],
 		["jump", TYPE_VECTOR2I],
 		["counter", TYPE_BOOL],
@@ -216,6 +222,8 @@ static func tile_set(size := 16) -> TileSet:
 		SLIDE_STOP,
 		SIDE_SLOPE_RIGHT,
 		SIDE_SLOPE_LEFT,
+		HIGH_RAMP,
+		LEVEL_GROUND,
 		HEADBUTT_TREE
 	]:
 		source.create_tile(coords)
@@ -275,6 +283,10 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, RAMP, "ramp", true)
 	_data(source, RAILED_RAMP, "floor", 1)
 	_data(source, RAILED_RAMP, "ramp", true)
+	_data(source, HIGH_RAMP, "floor", 1)
+	_data(source, HIGH_RAMP, "ramp", true)
+	_data(source, HIGH_RAMP, "height", 6)
+	_data(source, LEVEL_GROUND, "height", 1)
 	_data(source, ICE, "ice", true)
 	_data(source, LEDGE, "jump", Vector2i.DOWN)
 	_data(source, OPEN_LEDGE, "jump", Vector2i.DOWN)

@@ -147,8 +147,19 @@ Tests: `tests/events/events_test.gd::test_the_action_key_reaches_an_event_past_a
 
 Tests: `tests/events/events_test.gd::test_an_event_on_another_level_starts_neither_by_the_action_key_nor_by_touch`
 
-Why: the reference also starts an event of a close height; the engine
-starts only one of the player's level, where it blocks.
+Why: the reference counts heights, not levels; the engine starts one of
+the player's level, where it blocks, heights aside (EVT-148).
+
+### EVT-148 An event raised starts only for a player within 1 of its height
+
+The player starts an event, by the action key, bumping into it, stepping
+on it or the event touching it, only if they meet (MVE-140).
+
+- **Given** events raised to 5 faced, bumped into, stepped on and an
+  event touch one under the player, **when** each is tried, **then** none
+  starts; raised to 2, each starts.
+
+Tests: `tests/events/event_heights_test.gd::test_an_event_raised_out_of_the_player_s_reach_starts_by_nothing_one_near_it_does`
 
 ### EVT-010 A moving event is on the cell its step goes to, from the step's first frame
 

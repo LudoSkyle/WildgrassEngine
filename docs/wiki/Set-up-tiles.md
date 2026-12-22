@@ -43,12 +43,17 @@ A bridge's deck is level 1:
 3. The deck's railings are edges on layer `5`: a walker on the deck meets them; one walking under, on level 0, does not.
 4. The deck's tiles have no polygon on layer `1`: level 0 passes under them. Put the deck on its own layer at *Z Index* `1` (2L − 1 for level L), between the walkers below (`0`) and above (`2`).
 
+### Heights
+
+A walker's `height`, from 2, raises it above its level: it meets (blocks, starts) only walkers within 1 of it, counting 1 on the ground, 0 under a deck and the level + 1 on one for a walker not raised, and it is drawn one over its level's walkers. A raised event stands out of the reach of a player who is not near its height: a platform's blocker on a deck stops the player who climbed to it, never one walking under. A tile whose `height` is set gives a walker coming onto it that height, 1 its level's: put the deck's height on its ramps and 1 on the ground where they end. Without any `height`, walkers meet by level alone.
+
 ## The tile data the engine reads
 
 | Name | Type | Meaning | Page |
 |---|---|---|---|
 | `floor` | int | the level of the deck the tile carries | this page |
 | `ramp` | bool | a bridge's ramp or stairs, to its `floor` | this page |
+| `height` | int | the height a walker coming onto it takes, 1 its level's | this page |
 | `covers` | bool | hides the data of every tile below it (a jetty over the sea is no water) | this page |
 | `decides` | PackedStringArray | the data it answers for even left unset, hiding the tiles below for those only (Studio's tags decide their ground's particles: a bridge shows none over the pond, its water still below) | this page |
 | `jump` | Vector2i | a ledge, jumped in this direction | [Make the player walk](Make-the-player-walk) |

@@ -12,6 +12,7 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
+const _WalkerHeight := preload("res://addons/wildgrass/walking/walker_height.gd")
 const _Clock := preload("res://addons/wildgrass/core/clock/clock.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const _Scripts := preload("res://addons/wildgrass/events/scripts.gd")
@@ -137,6 +138,8 @@ var followers: WgFollowersService
 var particles: WgParticlesService
 ## How the player looks (feature 24).
 var player_look: WgPlayerLookService
+## The protagonists played in turn (feature 50), for the words of scripts.
+var protagonists: WgProtagonistsService
 ## The player's ride, for the `ride` command (feature 36).
 var ride: WgRideService
 ## The mining game, for scripts' words.
@@ -551,7 +554,7 @@ func _collect(node: Node, found: Array[WgEvent]) -> void:
 
 
 ## An autorun page starts its event; an event touch one under the player,
-## stepped on, does too.
+## stepped on, met (`WgWalker.height`), does too.
 func _check_auto(event: WgEvent) -> void:
 	if event.page == null or event.starting:
 		return
@@ -559,7 +562,14 @@ func _check_auto(event: WgEvent) -> void:
 		event.starting = not event.page.commands.is_empty()
 	elif event.page.trigger == WgEventPage.Trigger.EVENT_TOUCH and not maps.is_changing:
 		var player := maps.traveller as WgWalker
-		if player != null and player.cell == event.cell and event.is_stepped_on():
+		if (
+			player != null
+			and player.cell == event.cell
+			and event.is_stepped_on()
+			and _WalkerHeight.meets(
+				walkers.tiles, player, player.cell, player.level, event, event.level
+			)
+		):
 			event.starting = true
 
 

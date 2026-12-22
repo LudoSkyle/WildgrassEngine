@@ -513,8 +513,9 @@ Why: as the reference's; no wiki says whether the games refuse it.
 Read by their id: `honey`, `revive_all` (its PP left), `ability` (`swap`
 `first`, refused to Zygarde, Greninja and Rockruff with Own Tempo, as the
 reference's) and `ability` (`swap` `hidden`); Gracidea, the Reveal Glass
-and the Prison Bottle, `form` (BAG-074) for Shaymin at dawn or by day not
-frozen, the forces of nature back and forth, and Hoopa.
+and the Prison Bottle, `form` (BAG-074) for Shaymin at dawn or by day,
+not frozen nor fainted, the forces of nature back and forth, and Hoopa
+back and forth for 3 days (BAG-075).
 
 - **Given** Studio's Sacred Ash, a `StatusRateHealItem` reviving, **when**
   it is read, **then** its kind is `revive_all`, `pp` false.
@@ -528,8 +529,10 @@ Bottle: a Pokémon of a species in `species` takes form `form`; already in
 it, it goes back to form 0 with `back`, else it is refused. Refused to an
 egg, another species, a form its species has not; with `moments`, at
 another moment of the day (while the day and night are followed and on);
-with `not_frozen`, to a frozen one. Its share of HP is kept (fainted, it
-stays so), its cry plays, then "{pokemon} changed Forme!".
+with `not_frozen`, to a frozen one; with `not_fainted`, to a fainted one
+(BAG-076). With `days`, the form lasts so many days (BAG-075). Its share
+of HP is kept (fainted, it stays so), its cry plays, then "{pokemon}
+changed Forme!".
 
 - **Given** Shaymin at half HP by day, **when** Gracidea is used, **then**
   form 1, half its new HP, its cry, "Shaymin changed Forme!"; Sky, refused.
@@ -537,13 +540,40 @@ stays so), its cry plays, then "{pokemon} changed Forme!".
   refused; at dawn, or the day and night not followed, it is not.
 - **Given** Tornadus, **when** the Reveal Glass is used twice, **then**
   form 1, then form 0.
-- **Given** Hoopa, **when** the Prison Bottle is used, **then** form 1;
-  again, refused.
+- **Given** Hoopa, **when** a bottle giving a form Hoopa has not is
+  offered, **then** it is refused.
 
 Tests: `tests/party/form_items_test.gd::test_gracidea_makes_shaymin_sky_its_share_of_hp_kept_its_cry_played`,
-`tests/party/form_items_test.gd::test_gracidea_is_refused_at_night_or_dusk_frozen_to_an_egg_or_another_species`,
+`tests/party/form_items_test.gd::test_gracidea_is_refused_by_night_frozen_fainted_to_an_egg_or_another_species`,
 `tests/party/form_items_test.gd::test_the_reveal_glass_turns_tornadus_therian_and_back`,
-`tests/party/form_items_test.gd::test_the_prison_bottle_unbinds_hoopa_once_and_a_form_it_has_not_is_refused`
+`tests/party/form_items_test.gd::test_the_prison_bottle_unbinds_hoopa_for_3_days_and_binds_it_back`
+
+### BAG-075 The Prison Bottle unbinds Hoopa for 3 days, and binds an Unbound Hoopa back
+
+Its `back` and `days` 3: Confined, it is Unbound with 3 days left
+(`form_days`, PKM-144); Unbound, Confined again, no day left.
+
+- **Given** Hoopa, **when** the Prison Bottle is used, **then** form 1, 3
+  days left; used again, form 0, none left, its cry each time.
+
+Tests: `tests/party/form_items_test.gd::test_the_prison_bottle_unbinds_hoopa_for_3_days_and_binds_it_back`
+
+Why: the reference unbinds it only, the bottle refused to Hoopa Unbound;
+the main games bind it back with the bottle too. Chosen by Ludovic,
+2026-12-22.
+
+### BAG-076 Gracidea is refused to a fainted Shaymin
+
+Its `not_fainted`, beside `not_frozen` and its moments of the day.
+
+- **Given** a Land Shaymin at 0 HP by day, **when** Gracidea is offered,
+  **then** it is refused.
+
+Tests: `tests/party/form_items_test.gd::test_gracidea_is_refused_by_night_frozen_fainted_to_an_egg_or_another_species`
+
+Why: the reference lets it fly fainted; a fainted Sky Shaymin is Land
+again (PKM-143), so the engine refuses it, as it does frozen. Chosen by
+Ludovic, 2026-12-22.
 
 ## The bag screen
 

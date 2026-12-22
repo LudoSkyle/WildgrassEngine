@@ -260,16 +260,22 @@ func test_a_character_looks_to_an_event_by_its_number_or_itself_along_the_longer
 	assert_that(_player.facing).is_equal(Vector2i.UP)
 
 
-func test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level() -> void:
+func test_a_character_s_z_under_1_draws_it_below_from_2_up_raises_it_1_puts_it_down() -> void:
 	var event := _world.event_at(Vector2i(2, 3), 7)
 	await _world.run_script("ge(7).z = 0", event)
 	assert_array([event.below, event.z_index]).is_equal([true, -1])
 	assert_bool(_world.holds("ge(7).z == 0 and gp.z == 1", event)).is_true()
-	await _world.run_script("ge(7).z = -1\ngp.z = 2", event)
-	assert_array([event.below, _player.below, _player.level]).is_equal([true, false, 1])
-	assert_bool(_world.holds("ge(7).z == 0 and gp.z == 2", event)).is_true()
+	await _world.run_script("ge(7).z = -1\ngp.z = 5", event)
+	assert_array([event.below, _player.below, _player.height, _player.level]).is_equal(
+		[true, false, 5, 0]
+	)
+	assert_bool(_world.holds("ge(7).z == 0 and gp.z == 5", event)).is_true()
+	_player.place_at(_player.cell, 1)
 	await _world.run_script("ge(7).z = 1\ngp.z = 1", event)
-	assert_array([event.below, event.z_index, _player.level]).is_equal([false, 0, 0])
+	assert_array([event.below, event.z_index, _player.height, _player.level]).is_equal(
+		[false, 0, 0, 0]
+	)
+	assert_bool(_world.holds("gp.z == 1", event)).is_true()
 
 
 func test_reset_follower_puts_the_player_s_line_back() -> void:

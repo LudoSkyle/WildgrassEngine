@@ -52,6 +52,7 @@ var pokemon: WgPokemonService
 var party: WgPartyService
 ## The Pokérus' days going by for the party (feature 29).
 var pokerus: WgPokerus
+var temporary_forms: WgTemporaryForms
 ## The moves the party screen uses by the engine's own work (feature 42).
 var field_moves: WgFieldMoves
 ## Where the Pokémon go when the party is full (feature 33).
@@ -70,6 +71,8 @@ var particles: WgParticlesService
 var lights: WgLightsService
 ## How the player looks: its sheets (feature 24).
 var player_look: WgPlayerLookService
+## The protagonists played in turn, each keeping their own parts (feature 50).
+var protagonists: WgProtagonistsService
 var pokedex: WgPokedexService
 var encounters: WgEncountersService
 ## The honey trees (feature 42).
@@ -171,6 +174,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.boxes = boxes
 	pokerus = WgPokerus.new(party, daytime)
 	daytime.clock_minute_changed.connect(pokerus.tell_minute)
+	temporary_forms = WgTemporaryForms.new(party, daytime)
+	daytime.clock_minute_changed.connect(temporary_forms.tell_minute)
 	daycare = make(&"daycare", WgDaycareService, [log, pokemon, bag])
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
@@ -242,6 +247,12 @@ func build(parent: Node, screen_layer: Node) -> void:
 	lights.story = story
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
+	protagonists = make(
+		&"protagonists",
+		WgProtagonistsService,
+		[log, story, bag, party, trainer, player_look, pokedex]
+	)
+	events.protagonists = protagonists
 	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
 	ride.start_common = events.start_common
 	ride.story = story
@@ -510,6 +521,9 @@ func _add_parts() -> void:
 	save.add_part(&"field_steps", field_steps.state, field_steps.restore, field_steps.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
+	save.add_part(
+		&"temporary_forms", temporary_forms.state, temporary_forms.restore, temporary_forms.reset
+	)
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
@@ -527,6 +541,7 @@ func _add_parts() -> void:
 	save.add_part(&"lights", lights.state, lights.restore, lights.reset)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
+	save.add_part(&"protagonists", protagonists.state, protagonists.restore, protagonists.reset)
 	save.add_part(&"audio", audio.state, audio.restore_state, audio.reset_state)
 	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
 	# After the lists: stopping them all drops the frame until changed.

@@ -8,7 +8,9 @@
 ## switch 1, read from the trainer and written to it; variable 1, the id of
 ## the one played, written at a new game, on a load and as the gender
 ## changes; variables 2 and 3, the species seen and caught (any Pokédex),
-## written at each mark, at a new game and on a load; switch 24 (Strength
+## written at each mark, at a new game, on a load and after a change of
+## protagonist's parts; variable 51, the protagonist played (feature 50);
+## switch 24 (Strength
 ## in use) turned off at each warp; what its paths cost through a cell, by
 ## its system tag. `release()` gives everything back. The Studio layer's;
 ## nothing of the engine depends on it.
@@ -25,6 +27,8 @@ const PLAYER_ID := &"variable_1"
 ## `Pokedex_Catch`).
 const SEEN := &"variable_2"
 const CAUGHT := &"variable_3"
+## The protagonist played (`Current_Player_ID`).
+const CURRENT_PLAYER := &"variable_51"
 ## On while Strength is in use (common event 12); off at each warp.
 const STRENGTH := &"switch_24"
 ## What Studio's paths cost through a cell of these system tags; others the
@@ -50,6 +54,9 @@ var _maps: WeakRef
 var _hooks: WeakRef
 var _party: WeakRef
 var _pokemon: WeakRef
+var _protagonists: WeakRef
+## The protagonists' `current_value` before it was bound.
+var _current_value: StringName
 
 
 ## Binds `services`' state to Studio's switches and variables; a service
@@ -92,6 +99,11 @@ func _init(services: WgServices) -> void:
 		services.save.loaded.connect(_on_game_started)
 	if services.maps != null:
 		services.maps.traveller_arrived.connect(_on_warped)
+	if services.protagonists != null:
+		_protagonists = weakref(services.protagonists)
+		_current_value = services.protagonists.current_value
+		services.protagonists.current_value = CURRENT_PLAYER
+		services.protagonists.parts_changed.connect(_write_all)
 	_write_all()
 
 
@@ -139,6 +151,12 @@ func release() -> void:
 	var maps: WgMapsService = _maps.get_ref()
 	if maps != null:
 		maps.traveller_arrived.disconnect(_on_warped)
+	var protagonists: WgProtagonistsService = (
+		_protagonists.get_ref() if _protagonists != null else null
+	)
+	if protagonists != null:
+		protagonists.current_value = _current_value
+		protagonists.parts_changed.disconnect(_write_all)
 
 
 ## The Move Reminder on `pokemon` (mode 0), as the reference's party menu

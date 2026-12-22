@@ -6,6 +6,7 @@ extends RefCounted
 
 const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
 const _Confusion := preload("res://addons/wildgrass/battle/effects/confusion.gd")
 const _Flinch := preload("res://addons/wildgrass/battle/effects/flinch.gd")
 
@@ -70,6 +71,8 @@ static func give_status(
 	_BattleAnimate.play(battle, target, &"statuses", status)
 	battle.say("wg.battle.status." + status, {"pokemon": target.name()}, target)
 	_after(battle, status, target, launcher, move)
+	if status == &"freeze":
+		_BattleForms.frozen(battle, target)
 	return true
 
 

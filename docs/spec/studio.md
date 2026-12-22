@@ -2087,24 +2087,27 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_th
 
 ### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 
-The event on the cell the player faces, at the player's height, is asked
-as `event_calling` asks one. A list running for no event, a common event
+The event on the cell the player faces that the player meets (MVE-140)
+is asked as `event_calling` asks one. A list running for no event, a common event
 the party menu started, then runs for that one: `ge()` is it, its local
 switches are its own, erasing erases it. A list running for an event keeps
 its own.
 
 - **Given** the player facing an event that calls common event 21 after a
   comment and switches and variables set, **when** asked for 21, **then**
-  yes; for 12, facing elsewhere, an event saying something first, one on another level
-  or one erased, no.
+  yes; for 12, facing elsewhere, an event saying something first, one on another level,
+  one raised to 5 or one erased, no; raised to 2, yes.
 - **Given** a list run for no event, **when** it asks while the player
   faces event 4, **then** its local switch A is event 4's and `ge()` is
   it; a list run for event 7 still has event 7.
 
 Tests: `tests/studio/event_words_test.gd::test_front_event_calling_finds_the_faced_event_past_comments_and_switches_set`,
-`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_or_on_another_level`,
+`tests/studio/event_words_test.gd::test_front_event_calling_is_false_for_an_event_saying_first_on_another_level_or_too_high`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_no_event_then_runs_for_the_faced_one`,
 `tests/studio/event_words_test.gd::test_a_list_run_for_an_event_keeps_it_when_another_is_faced`
+
+Why: the reference's `front_tile_event` asks one of the player's very
+height; the engine asks the one the player meets, as its keys start it.
 
 ### STU-109 An event's local variables are story values, 0 until set, saved with the game
 
@@ -2547,6 +2550,44 @@ with the map shown.
   and pictures are the import's.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
+
+### STU-252 An event named with a height lies on the floor under 1, stands at that height from 2 up
+
+`[z=N]` in an event's name is its height, as the reference reads it. Under
+1 (`[z=0]`, a door, a platform lying flat), the event is drawn `below`:
+under the walkers of its level, whoever walks over it shown above. The
+reference puts such an event back to 1 at its first step; a still one, as
+these are, keeps it. From 2 up, its `height` is N (MVE-140), its level
+kept: drawn over its level's walkers, it meets (blocks, starts, is started
+by) only a walker within 1 of it, while its tiles' passage stays the
+ground's. 1, the ground's, changes nothing.
+
+Known gaps, not choices: `¤` at the start of a name (drawn 2 pixels
+further down the order), and `[alias=name]` (a script naming the event by
+`name`), are not read.
+
+- **Given** events named `§[z=5] Blocker`, `[z=2]Ledge`, `[z=1] Lucie`,
+  `[z=0]Door`, `[z=-1] Mat` and `Runner`, **when** imported, **then** the
+  first two stand at heights 5 and 2, the next and the last at none, the
+  door and the mat drawn below; all on level 0.
+
+Why: The reference's hideout puts blockers and platforms named `[z=5]` on
+a deck reached by height-6 ramps; at level 0 without their height, they
+blocked the player walking under the deck.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1`
+
+### STU-253 An event's offset in its name is read and set by a script as the reference's
+
+`offset_screen_x` and `offset_screen_y` read an event's `[offset_x=N]` and
+`[offset_y=N]` (SCR-035) with what a script added; set, they replace them:
+`null` draws the event on its cell.
+
+- **Given** `§[offset_x=-8][offset_y=32]Platform`, **when** a script
+  reads its offsets, **then** -8 and 32; **when** it sets 40 and `null`,
+  **then** it is drawn 40 units down, none across.
+
+Tests: `tests/studio/event_offset_words_test.gd::test_an_event_s_offset_from_its_name_is_read_and_set_over`
 
 ### STU-150 `gp.search_item` finds an invisible event at most 10 columns and 7 rows away
 
@@ -3147,3 +3188,60 @@ Tests: `tests/studio/moves_abilities_natures_test.gd::test_secret_power_s_map_us
 Why: Studio's data gives Secret Power common event 30, "Rock climb
 (check)", which the reference runs from the party screen; the reference
 has no secret bases.
+
+## Studio's protagonists
+
+### STU-380 `switch_player` switches the parts its options leave on
+
+The reference's keyword arguments are a dictionary last, each part on
+unless given false; every one off, nothing happens.
+
+- **Given** a potion and 500 money, **when** `switch_player("brendan",
+  "may")` runs, then `switch_player("may", "brendan")`, **then** both are
+  gone, then back.
+- **Given** a potion and money, **when** it runs with `{"switch_bag":
+  false, "switch_pokedex": false}`, **then** the potion stays, the money
+  goes.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_sets_every_part_aside_and_takes_the_other_s_back`,
+`tests/studio/player_words_test.gd::test_switch_player_s_flags_keep_their_parts_with_the_one_playing`,
+`tests/studio/player_words_test.gd::test_switch_player_with_every_flag_off_does_nothing`
+
+### STU-381 `switch_player_safe` switches from variable 51, at first 1
+
+- **Given** variable 51 unset, **when** `switch_player_safe("may")` runs,
+  **then** the parts are set aside under "1" and variable 51 is "may";
+  `switch_player_safe(1)` switches back, variable 51 the number 1; again,
+  nothing.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_safe_reads_and_writes_variable_51_as_one_at_first`
+
+Why: the reference counts variable 51 from 1 (its actors' first).
+
+### STU-382 Pokémon stolen and each part alone, by the reference's words
+
+- **Given** two Pokémon, **when** `steal_pokemon([1], "thief")` runs,
+  **then** the second leaves;
+  `retreive_stolen_pokemon("thief")` gives it back; with `no_save` none
+  is kept.
+- **Given** a bag, **when** `empty_and_save_bag()` runs, **then** the
+  items go, the money stays;
+  each `empty_and_save_<part>("x")` and `retrieve_saved_<part>("x")` sets
+  aside and takes back that part alone; the names 2 and 2.0 are one.
+
+Tests: `tests/studio/player_words_test.gd::test_pokemon_stolen_are_given_back_and_an_unsaved_theft_keeps_none`,
+`tests/studio/player_words_test.gd::test_each_part_is_set_aside_and_taken_back_alone`
+
+Why: the reference's `combine_with_saved_bag`, `..._pokedex` and
+`..._money` are not handled: no Studio project uses them, and a script
+writes them with the bag's, the Pokédex's and the money's own words.
+
+### STU-383 Variables 1 to 3 follow a change of protagonist
+
+- **Given** Studio's bindings and a species caught, **when**
+  `switch_player_safe("may")` runs, **then** variable 1 is the new
+  trainer's id, variables 2 and 3 are 0; released, the bindings give the
+  protagonists' `current_value` back.
+
+Tests: `tests/studio/player_words_test.gd::test_studio_s_variables_1_to_3_follow_a_switch`
+

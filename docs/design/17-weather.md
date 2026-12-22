@@ -2,12 +2,6 @@
 
 The rest is built and stated in [the spec](../spec/time-and-weather.md); the original design is [archived](archive/17-weather.md).
 
-## Fading from one weather to the next
-
-A weather changes at once. The weather command keeps a `seconds` field, for
-how long the weather fades in, which nothing reads yet. This comes when a
-game asks for it.
-
 ## A storm's lightning
 
 This comes when a game asks for it.

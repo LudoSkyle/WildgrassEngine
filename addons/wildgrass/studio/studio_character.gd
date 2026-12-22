@@ -34,20 +34,24 @@ var x: int:
 var y: int:
 	get:
 		return walker.cell.y - _origin().y
-## Its height as Studio counts it: 1 on the ground, 2 and up on a bridge's
-## deck (its level + 1). Under 1, Studio draws it 32 pixels a unit higher in
-## its order, under whoever stands on its cell or the one above: what lies on
-## the floor (an escalator, a light). It is drawn `below` its level's walkers
-## here, whatever cell they stand on: Studio's offset put a character two
-## cells above it behind it. Set from 1 up on a character standing, it is put
-## on that level, as on a bridge.
+## Its height as Studio counts it: its `height` raised, else 1 on the
+## ground, its level + 1 on a deck. Under 1, Studio draws it 32 pixels a
+## unit higher in its order, under whoever stands on its cell or the one
+## above: what lies on the floor (an escalator, a light). It is drawn
+## `below` its level's walkers here, whatever cell they stand on: Studio's
+## offset put a character two cells above it behind it. Set to 1, a
+## character standing is put back on the ground; from 2 up, it is raised to
+## it (`WgWalker.height`), its level kept.
 var z: int:
 	get:
-		return 0 if walker.below else walker.level + 1
+		if walker.below:
+			return 0
+		return walker.height if walker.height > 0 else walker.level + 1
 	set(value):
 		walker.below = value < 1
-		if value >= 1 and value - 1 != walker.level and not walker.is_moving:
-			walker.place_at(walker.cell, value - 1)
+		walker.height = value if value >= 2 else 0
+		if value == 1 and walker.level != 0 and not walker.is_moving:
+			walker.place_at(walker.cell, 0)
 ## Set as Studio sets it: at once, whatever fixes its direction.
 var direction: int:
 	get:
@@ -58,17 +62,19 @@ var direction: int:
 
 ## How far it shows from its cell (`offset_screen_x`, `offset_screen_y`) and
 ## its shadow (`offset_shadow_screen_x`, `offset_shadow_screen_y`), in
-## Studio's screen units; set to `null`, 0.
+## Studio's screen units; set to `null`, 0. An event's start from its
+## name's `[offset_x=N]`, `[offset_y=N]`, drawn by its sprite's rest:
+## read with it, set over it.
 var offset_screen_x: Variant:
 	get:
-		return _units(walker.look_offset.x)
+		return _units(walker.look_offset.x) + int(_named_offset().x)
 	set(value):
-		walker.look_offset.x = _pixels(value)
+		walker.look_offset.x = _pixels(value) - _pixels(_named_offset().x)
 var offset_screen_y: Variant:
 	get:
-		return _units(walker.look_offset.y)
+		return _units(walker.look_offset.y) + int(_named_offset().y)
 	set(value):
-		walker.look_offset.y = _pixels(value)
+		walker.look_offset.y = _pixels(value) - _pixels(_named_offset().y)
 var offset_shadow_screen_x: Variant:
 	get:
 		return _units(walker.shadow_offset.x)
@@ -696,6 +702,13 @@ func _unit() -> float:
 	var events: WgEventsService = _events.get_ref()
 	var maps: WgMapsService = events.maps if events != null else null
 	return (float(maps.tile_size()) if maps != null else 16.0) / 32.0
+
+
+## The offset its event's name gives (`_StudioEvents.offset_of`); none for
+## the player.
+func _named_offset() -> Vector2:
+	var event := walker as WgEvent
+	return _StudioEvents.offset_of(event.title) if event != null else Vector2.ZERO
 
 
 func _units(pixels: float) -> int:

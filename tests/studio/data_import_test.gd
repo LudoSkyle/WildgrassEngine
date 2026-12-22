@@ -917,13 +917,17 @@ func test_ribbons_become_the_game_s_their_texts_keyed_an_empty_title_none() -> v
 func test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise() -> void:
 	var path := _world.sandbox.root + "config/weather.json"
 	assert_str(_importer.write_weather_config()).is_equal(path)
-	assert_that(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
-		{"outside_only": false}
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	(
+		assert_array([written["outside_only"], snappedf(written["zone_fade_seconds"], 0.0001)])
+		. is_equal([false, snappedf(40.0 / 60.0, 0.0001)])
 	)
-	_world.sandbox.write_json("config/weather.json", {"outside_only": true})
+	_world.sandbox.write_json(
+		"config/weather.json", {"outside_only": true, "zone_fade_seconds": 0.0}
+	)
 	assert_str(_importer.write_weather_config()).is_empty()
 	assert_that(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
-		{"outside_only": true}
+		{"outside_only": true, "zone_fade_seconds": 0.0}
 	)
 
 
