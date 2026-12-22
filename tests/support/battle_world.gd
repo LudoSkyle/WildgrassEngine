@@ -567,6 +567,9 @@ func make(species_id: StringName, known: Array = [&"tackle"], level := 50, more 
 	var made := pokemon.make(species_id, level, options)
 	# Only the moves given, none it would learn by level.
 	made.moves = made.moves.filter(func(slot: WgMoveSlot) -> bool: return slot.move in known)
+	# Shiny only when asked: it sparkles and sounds as it comes in.
+	if made.is_shiny() and not more.has("shiny"):
+		made.set_shiny(false)
 	return made
 
 

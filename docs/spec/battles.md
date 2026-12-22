@@ -2100,6 +2100,60 @@ Tests: `tests/battle/table_animation_screen_test.gd::test_a_foot_anchored_cell_s
 `tests/battle/table_animation_screen_test.gd::test_a_terrain_s_veil_fades_out_as_it_ends`,
 `tests/battle/table_animation_screen_test.gd::test_another_terrain_s_veil_pops_from_nothing_in_place_of_the_one_shown`
 
+### BTL-241 A shiny Pokémon sparkles as it comes into battle, at the reference's times
+
+Wild, a trainer's, the player's, at the start as at any later switch: the
+`shiny` sound (SND-055) and the `battle_animations` table's
+`effects.shiny` (BTL-235) on it. One that slides or glides in sparkles
+with its cry; one out of its ball once still, 0.3 s after its cry. The
+Pokémon it shows counts (an illusion's), as its cry and its bar's star.
+
+- **Given** a wild shiny Flamon, **when** it has slid in, **then** its cry
+  and its sparkles at once.
+- **Given** a shiny Plainmon thrown and a trainer's shiny Flamon, **when**
+  out of their balls, **then** each sparkles 0.3 s after its cry.
+- **Given** a shiny foe without a ball, **when** it has glided in,
+  **then** it sparkles with its cry.
+- **Given** one not shiny, **then** neither.
+- **Given** no `effects.shiny`, **then** the sound alone.
+- **Given** a Pokémon under the illusion of a shiny one, **then** it
+  sparkles; a shiny one under that of a plain one does not.
+
+Tests: `tests/battle/shiny_screen_test.gd::test_a_shiny_wild_foe_sparkles_as_it_cries_once_it_slid_in`,
+`tests/battle/shiny_screen_test.gd::test_out_of_its_ball_a_shiny_sparkles_once_still_on_both_sides`,
+`tests/battle/shiny_screen_test.gd::test_a_foe_without_a_ball_sparkles_as_it_cries`,
+`tests/battle/shiny_screen_test.gd::test_one_not_shiny_neither_sparkles_nor_sounds`,
+`tests/battle/shiny_screen_test.gd::test_nothing_named_the_sound_alone`,
+`tests/battle/shiny_screen_test.gd::test_an_illusion_sparkles_if_the_pokemon_it_shows_is_shiny`
+
+### BTL-242 The sparkles play beside the battle, which does not wait, and leave the pictures alone
+
+Each in its own layer over the pictures and under the bars, several at
+once, gone at its end; its cells never move the Pokémon's picture nor put
+it back. They end as their Pokémon leaves the field. The file is asked
+of the loader with the events sending a shiny out.
+
+- **Given** sparkles of 1.5 s, **when** a shiny comes in, **then** the
+  battle goes on at once, the sparkles shown 1.5 s.
+- **Given** a cell anchored at `FOOT`, one moving the picture, **when**
+  they play on each side, **then** the first on the foot, not turned; the
+  picture where it was, and as it became meanwhile once they are over.
+- **Given** two shinies out together, **then** both sparkle.
+- **Given** its Pokémon gone, **when** the screen ticks, **then** no
+  sparkles left, a scene's too.
+
+Tests: `tests/battle/shiny_screen_test.gd::test_a_shiny_wild_foe_sparkles_as_it_cries_once_it_slid_in`,
+`tests/battle/shiny_screen_test.gd::test_the_sparkles_stand_on_the_pokemon_s_foot_its_picture_left_alone`,
+`tests/battle/shiny_screen_test.gd::test_two_shinies_sparkle_together_each_over_the_pictures`,
+`tests/battle/shiny_screen_test.gd::test_the_sparkles_end_as_their_pokemon_leaves`,
+`tests/battle/shiny_screen_test.gd::test_a_scene_sparkles_too_and_ends_as_its_pokemon_leaves`,
+`tests/battle/shiny_screen_test.gd::test_the_sparkles_file_is_read_with_the_events_sending_a_shiny_out`,
+`tests/battle/shiny_screen_test.gd::test_a_screen_closed_while_it_sparkles_lets_go`
+
+Why: the reference lets them end where they are once the Pokémon has
+gone; over an empty place, or another Pokémon, they would lie. Chosen
+2026-12-22.
+
 ## Rotation battles
 
 A rotation battle, as the main games' fifth generation: one Pokémon of

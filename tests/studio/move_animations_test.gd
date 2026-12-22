@@ -427,6 +427,14 @@ func test_the_effects_play_the_animations_the_reference_names_a_cell_past_its_sh
 		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
 	)
 	assert_dict(table["effects"]).is_equal(importer.effects())
+	# The other tables' effect beside them.
+	importer.write_config({"effects": {"shiny": "shiny.tres"}})
+	table = JSON.parse_string(
+		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
+	)
+	assert_dict(table["effects"]).is_equal(
+		{"flinch": "476_flinch.tres", "sand_spit": "494_sand.tres", "shiny": "shiny.tres"}
+	)
 
 
 func test_the_other_tables_rows_are_added_a_row_there_kept() -> void:

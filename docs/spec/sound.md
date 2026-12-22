@@ -560,6 +560,18 @@ Tests: `tests/audio/roles_test.gd::test_the_first_message_the_action_key_starts_
 Why: the reference sounds only as a message goes on, its first one
 opening in silence. Chosen 2026-12-22.
 
+### SND-055 A shiny Pokémon coming into battle sounds `shiny`
+
+An effect, silent until the game names it, as its sparkles start
+(BTL-241), whether or not it has any. Studio's sound design names it
+`shiny` too (SND-035).
+
+- **Given** a wild shiny Flamon, **when** it has slid in, **then** `shiny`
+  right after its cry; none for one not shiny.
+
+Tests: `tests/battle/shiny_screen_test.gd::test_nothing_named_the_sound_alone`,
+`tests/battle/shiny_screen_test.gd::test_one_not_shiny_neither_sparkles_nor_sounds`
+
 ## A Studio project
 
 ### SND-035 Studio's sound design becomes the engine's named sounds

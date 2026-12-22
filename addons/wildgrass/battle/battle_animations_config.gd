@@ -44,7 +44,8 @@ const CATEGORIES: Dictionary[WgMove.Category, String] = {
 ## (`.png`) is its veil instead, fading out at `none`, as it ends.
 @export var terrains: Dictionary = {}
 ## `flinch` (on the Pokémon that flinched), `strong_winds` (each turn's
-## end while they blow); `berserk_gene`, `sand_spit` and `snow` are read
+## end while they blow), `shiny` (on a shiny Pokémon as it comes in, the
+## battle not waiting for it); `berserk_gene`, `sand_spit` and `snow` are read
 ## for the day the engine has them.
 @export var effects: Dictionary = {}
 

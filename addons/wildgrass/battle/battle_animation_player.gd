@@ -24,6 +24,10 @@ const PICTURE_POINT := Vector2(160, 160)
 var layer: Node2D
 ## The sprites made, reused by every animation of the battle.
 var sprites: Array[Sprite2D] = []
+## True for an animation played beside the battle, which goes on
+## meanwhile (a shiny's sparkles): it leaves the pictures alone, and ends
+## as soon as its Pokémon has left its place.
+var beside := false
 
 var _screen: WeakRef
 ## The cells' drawing, its materials made once.
@@ -54,7 +58,7 @@ func play(
 	var foe := user.side == 1 and not as_drawn
 	var passed := 0.0
 	var shown := -1
-	while not screen.is_freed():
+	while not screen.is_freed() and not _left(screen, user):
 		var frame := mini(int(passed * animation.fps + 0.0001), animation.frames.size())
 		while shown < frame and shown < animation.frames.size() - 1:
 			shown += 1
@@ -91,7 +95,7 @@ func play_scene(
 		instance.start(user.side == 1 and not as_drawn)
 		made.append(instance)
 		_place(screen, instance, plays[at], at == 0)
-	while not screen.is_freed() and not made.all(_done):
+	while not screen.is_freed() and not made.all(_done) and not _left(screen, user):
 		var seconds: float = await screen._await(screen.ticked, 0.0)
 		for at in made.size():
 			made[at].step(seconds)
@@ -103,7 +107,7 @@ func play_scene(
 
 ## Each play: `{"on": the Pokémon it plays on, "user", "target", "alone":
 ## whether it is the only play, "rest": its pictures as they were}`.
-static func _plays(
+func _plays(
 	screen: WgBattleScreen, user: WgBattler, targets: Array[WgBattler], on_user: bool
 ) -> Array[Dictionary]:
 	var plays: Array[Dictionary] = []
@@ -122,7 +126,10 @@ static func _plays(
 		)
 	for play_of in plays:
 		var rest := {}
-		for battler: WgBattler in [play_of["user"], play_of["target"]]:
+		var moved: Array[WgBattler] = []
+		if not beside:
+			moved.assign([play_of["user"], play_of["target"]])
+		for battler in moved:
 			var sprite := screen._picture(screen._slot_of(battler))
 			if sprite != null and not rest.has(sprite):
 				rest[sprite] = [
@@ -132,12 +139,18 @@ static func _plays(
 	return plays
 
 
+## True once `battler`, whose animation plays `beside` the battle, is no
+## longer on the field.
+func _left(screen: WgBattleScreen, battler: WgBattler) -> bool:
+	return beside and not battler in screen._shown
+
+
 ## Makes the layer over the pictures and the sprites `plays` need.
 func _prepare(screen: WgBattleScreen, plays: int) -> void:
 	if layer == null:
 		layer = Node2D.new()
-		layer.name = "Animations"
-		screen.add_child(layer)
+		layer.name = "Beside" if beside else "Animations"
+		screen.add_child(layer, true)
 		var after := -1
 		for slot in screen.pictures.size():
 			var sprite := screen._picture(slot)

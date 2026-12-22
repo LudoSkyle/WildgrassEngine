@@ -1171,6 +1171,24 @@ Tests: `tests/studio/animation_tables_test.gd::test_a_status_sheet_is_a_form_of_
 `tests/studio/animation_tables_test.gd::test_its_sheets_pictures_sounds_forms_and_scenes_are_written_what_it_lacks_reported`,
 `tests/studio/animation_tables_screen_test.gd::test_a_stat_s_sheet_holds_the_battle_its_1_5_seconds`
 
+### STU-396 The shiny sheet becomes the sparkles' form, centred over the Pokémon's foot
+
+`graphics/animations/shiny.png` is copied and written as `shiny.tres`,
+the config's `effects.shiny` (BTL-241), as STU-212's: 12 × 10 cells, 1.5
+seconds, zoom 1, never turned, no sound of its own (the `shiny` role's).
+The reference centres each cell at (−5, −20) from the foot: its bottom,
+its cells 150 high, 55 under it. The RPG Maker effects (STU-211) stay
+beside it.
+
+- **Given** `shiny.png` 1800 × 1500, **when** written, **then** cells of
+  150, 119 frames over 1.5 seconds, their centre at (−5, −20).
+- **Given** `flinch` and `sand_spit`, **when** the config is written with
+  `shiny`, **then** the three in `effects`.
+
+Tests: `tests/studio/animation_tables_test.gd::test_the_shiny_sheet_s_cells_are_centred_over_the_foot_its_sound_the_battle_s`,
+`tests/studio/animation_tables_test.gd::test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun_s`,
+`tests/studio/move_animations_test.gd::test_the_effects_play_the_animations_the_reference_names_a_cell_past_its_sheet_left_out`
+
 ### STU-213 A weather's animation becomes a scene as the reference plays it; a terrain's picture, its veil
 
 Rain, heavy rain, sun, sandstorm and hail are written as scenes
