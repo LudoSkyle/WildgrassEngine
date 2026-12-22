@@ -1629,6 +1629,60 @@ list being a copy.
 Why: Better than the reference: the player's last Pokédex stays, where the
 reference may take it and leave none to show.
 
+### STU-320 Switch 100 turns the Pokédex on; switch 99 opens every species, the national Pokédex shown
+
+`pokedex.enable()`, `disable()` and `enabled()` are Studio's switch 100.
+`pokedex.national = true` sets switch 99 and shows the national
+Pokédex, the player's last; `false` clears the switch, takes the national
+Pokédex back and shows the player's first. `creature_unlocked(id)` holds
+for a species of the Pokédex shown, or any with switch 99 or the
+national one shown.
+
+- **Given** a new game, **when** the Pokédex is enabled then disabled,
+  **then** switch 100 is set then cleared.
+- **Given** the regional Pokédex, **when** `national` is set on, **then**
+  switch 99 is set, the national Pokédex the player's and shown, Latias
+  open; set off, the switch cleared, only the regional one, shown.
+
+Tests: `tests/studio/pokedex_script_words_test.gd::test_the_pokedex_on_and_off_by_switch_100`,
+`tests/studio/pokedex_script_words_test.gd::test_national_opens_every_species_and_shows_the_national_one_off_takes_it_back`
+
+### STU-321 A species is marked caught when open, taken back by form or whole, its forms told as bits
+
+`pokedex.mark_captured(id, form := 0)` marks a species open (STU-320)
+caught, the Pokédex on or off. `unmark_captured(id, form := -1)` takes a
+form back, or every form, the species still seen; `unmark_seen(id, form
+:= -1)` takes it from what was seen and caught (DEX-050). `has_seen` and
+`has_captured` ask with a form or not; `form_seen` (`get_forms`) and
+`form_caught` give one bit per form. `pokemon_seen()` and
+`pokemon_captured()` count every species.
+
+- **Given** Latias out of the Pokédex shown, **when** marked caught,
+  **then** nothing; Rattata's form 2 is caught with the Pokédex off.
+- **Given** Rattata seen in forms 0 and 2 and caught in 2, **when**
+  asked, **then** forms seen 5, caught 4; form 2 uncaught, still seen;
+  form 0 unseen, form 2 left; every form unseen, not seen.
+
+Tests: `tests/studio/pokedex_script_words_test.gd::test_a_species_marked_caught_when_open_taken_back_by_form_or_whole`
+
+### STU-322 The species defeated and caught are counted while the Pokédex is on; a Pokédex's own counted
+
+`increase_creature_fought(id)` (`pokemon_fought_inc`),
+`set_creature_fought(id, count)` and `increase_creature_caught_count(id)`
+(`pokemon_captured_inc`) count only while switch 100 is on;
+`creature_fought(id)` reads it. `variant_creature_seen(dex := "")` and
+`variant_creature_caught` count a Pokédex's species, the one shown with
+none, an unknown one 0.
+
+- **Given** the Pokédex off, **when** Rattata is defeated and caught,
+  **then** nothing is counted; on, twice each, Latias set to 4.
+- **Given** Rattata caught, Latias seen and Latios caught, **when** the
+  regional and tower Pokédexes are counted, **then** 1 and 1, 2 and 1; an
+  unknown one, 0.
+
+Tests: `tests/studio/pokedex_script_words_test.gd::test_the_species_defeated_and_caught_counted_while_the_pokedex_is_on`,
+`tests/studio/pokedex_script_words_test.gd::test_the_species_of_a_pokedex_seen_and_caught_counted`
+
 ### STU-198 A script shows a species' Pokédex page alone with `show_pokemon`, the list waiting
 
 `show_pokemon(id, form)` takes a species' symbol or national number and a
@@ -2279,6 +2333,57 @@ Each as Studio's view of it, as the reference's `any_pokemon?`.
   Porygon, **then** false; one in a box, true.
 
 Tests: `tests/studio/pokemon_words_test.gd::test_storage_any_pokemon_asks_of_each_one_of_the_boxes_not_the_battle_boxes`
+
+### STU-323 `storage` stores a Pokémon and tells and sets the current box and battle box
+
+`storage.store(pokemon)` puts one in the first free place from the
+current box, true if it found one; `current_box` and
+`current_battle_box` read and set the boxes'; `box_count()` (`max_box`)
+counts the boxes. Without the boxes, the words answer nothing and do
+nothing.
+
+- **Given** the current box 2, **when** the party's Rattata is stored,
+  **then** it is box 2's first, the answer true; none given, false.
+- **Given** no boxes, **when** each word is called, **then** 0, null,
+  empty or false.
+
+Tests: `tests/studio/storage_words_test.gd::test_a_pokemon_stored_and_the_current_box_and_battle_box`,
+`tests/studio/storage_words_test.gd::test_the_words_answer_nothing_without_the_boxes`
+
+### STU-324 A box's Pokémon, name and wallpaper, its index wrapping
+
+`get_box_content(index)` (`get_box`) gives each place of a box, null
+where empty; `get_box_name`, `set_box_name`, `get_box_theme` and
+`set_box_theme` read and set its name and wallpaper. An index past the
+boxes wraps around them, a negative one from the last.
+
+- **Given** 3 boxes of 4, Rattata in box 1 at place 2, **when** asked,
+  **then** box 1 has 4 places, box 4 is box 1; box 4 renamed is box 1,
+  box -1 given wallpaper 5 is box 2, wallpaper 9 refused.
+
+Tests: `tests/studio/storage_words_test.gd::test_a_box_s_pokemon_name_and_wallpaper_its_index_wrapping`
+
+### STU-325 A place of the current box is read, emptied and filled, never over a Pokémon
+
+`info(slot)` and `slot_contain_pokemon(slot)` read a place of the
+current box; `remove_pokemon_at(slot)` (`remove`) takes its Pokémon out
+and gives it; `store_pokemon_at(pokemon, slot)` puts one in an empty
+place, false on a taken one. `count_pokemon(include_dead := true)`
+counts the boxes' Pokémon, `each_pokemon(block)` calls `block` with each
+in order. `add_box(name)` adds a box; `delete_box(index)` removes an
+empty one, never the last.
+
+- **Given** Rattata at place 0 of the current box, **when** another is
+  stored there, **then** false, Rattata kept; at place 3, stored; both
+  taken out, the places empty.
+- **Given** a fainted Rattata in box 0 and a level 9 one in box 2,
+  **when** counted, **then** 2, 1 alive; gone through, 5 then 9.
+- **Given** a Pokémon in box 0, **when** a box is added and 0 then 1
+  removed, **then** 0 refused, 1 removed.
+
+Tests: `tests/studio/storage_words_test.gd::test_a_place_of_the_current_box_read_emptied_and_filled_never_over_one`,
+`tests/studio/storage_words_test.gd::test_the_pokemon_counted_alive_or_not_and_gone_through`,
+`tests/studio/storage_words_test.gd::test_a_box_added_named_and_an_empty_one_removed_not_the_last`
 
 ### STU-120 `has_skill` knows a move by Studio's number too
 
@@ -3189,6 +3294,19 @@ Studio's text of quests' goals (100070) at the number it gives.
 
 Tests: `tests/studio/quests_test.gd::test_the_book_names_whom_to_speak_to_or_beat_and_says_a_quest_s_own_goal_its_text`
 
+
+### STU-326 A quest started is new until the player has seen it
+
+`quests.is_new(n)` (`new?`; `new` is every script's constructor) holds
+for an active quest the player has not seen since it started;
+`seen_by_player(n)` records it seen in the story and answers true if it
+was new. Started again, a quest is new again.
+
+- **Given** quest 2 not started, **when** asked, **then** not new, not
+  seen; started, new; seen, true once, then not new.
+- **Given** quest 2 failed, **when** started again, **then** it is new.
+
+Tests: `tests/studio/script_context_quests_test.gd::test_a_quest_started_is_new_until_seen_by_the_player_new_again_once_restarted`
 
 ## Studio's mining game
 

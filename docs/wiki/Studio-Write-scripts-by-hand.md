@@ -144,6 +144,11 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokedex.creature_caught(id, form := -1)` | whether that species was caught; with a form, that form |
 | `pokedex.creature_caught_count(id)`, `pokedex.set_creature_caught_count(id, count)` | how many of that species were caught; set it |
 | `pokedex.pokemon_seen()` | the species seen, in every Pokédex |
+| `pokedex.enable()`, `disable()`, `enabled()`; `pokedex.national`, `pokedex.national = on` | the Pokédex on or off (switch 100); every species open and the national Pokédex shown (switch 99), set off to take it back |
+| `pokedex.mark_captured(id, form := 0)`, `unmark_captured(id, form := -1)`, `unmark_seen(id, form := -1)`, `creature_unlocked(id)` | a species caught when open to the Pokédex shown; a form or every form taken back; whether a species is open |
+| `pokedex.has_seen(id, form := -1)`, `has_captured(id, form := -1)`, `form_seen(id)` (`get_forms`), `form_caught(id)`, `pokemon_captured()` | seen or caught, a form or any; the forms as bits (forms 0 and 2: 5); the species caught in every Pokédex |
+| `pokedex.creature_fought(id)`, `set_creature_fought(id, count)`, `increase_creature_fought(id)` (`pokemon_fought_inc`), `increase_creature_caught_count(id)` (`pokemon_captured_inc`) | how many of a species were defeated; counted only while the Pokédex is on |
+| `pokedex.variant_creature_seen(dex := "")`, `variant_creature_caught(dex := "")` | a Pokédex's species seen or caught, the one shown with none |
 | `await show_pokemon(id, form := 0)`, `await show_pokemon(pokemon)` | a species' Pokédex page alone, by symbol or national number, or a Pokémon's with its form and gender; the script waiting until it closes, then two frames. Its keys: the cry (a species seen) and quit |
 | `init_berry(map_id, event_id, berry, stage := 4)`, `plant_berry(event_id, berry)`, `take_berries(event_id := 0)` | a berry tree set, planted, picked |
 | `berry_here(event_id := 0)`, `berry_stage(event_id := 0)`, `berry_number(event_id := 0)`, `berry_tag(event_id := 0)`, `choose_berry()` | what grows there; the bag opened on its berries (-1: none chosen) |
@@ -166,6 +171,10 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `open_pokemon_storage_system()` | the same screen without `pcStart` (`GamePlay.open_pokemon_storage_system`) |
 | `storage.any_pokemon_alive()` | a Pokémon of the boxes or the battle boxes can fight (`$storage.any_pokemon_alive?`) |
 | `storage.any_pokemon(test)` | `test` holds for a Pokémon of the boxes, each as Studio sees it; the battle boxes not looked at (`$storage.any_pokemon?`) |
+| `storage.store(pokemon)`, `storage.current_box`, `storage.current_battle_box`, `storage.box_count()` (`max_box`) | a Pokémon stored in the first free place; the box and battle box shown, read or set; how many boxes |
+| `storage.get_box_content(i)` (`get_box`), `get_box_name(i)`, `set_box_name(i, name)`, `get_box_theme(i)`, `set_box_theme(i, n)` | a box's places (null where empty), name and wallpaper; an index past the boxes wraps around |
+| `storage.info(slot)`, `slot_contain_pokemon(slot)`, `remove_pokemon_at(slot)` (`remove`), `store_pokemon_at(pokemon, slot)` | a place of the current box read, emptied, or filled when empty (false on a taken one) |
+| `storage.count_pokemon(include_dead := true)`, `each_pokemon(block)`, `add_box(name)`, `delete_box(i)` | the boxes' Pokémon counted or gone through; a box added; an empty one removed, never the last |
 | `await world_map(mode := &"view", id := -1)`, `carte_du_monde(…)` | the town map (see [Name places](Name-places)), on world map `id`, its number in Studio, else the player's; the script waits until it closes; Fly's mode (`"fly"`, or any text of three letters) opens it in mode `fly` and flies to the zone chosen by common event 15 |
 | `await mining_game(wanted := null, music := "audio/bgm/mining_game", options := {})` | the mining game ([Set up the mining game](Set-up-the-mining-game)): without the Explorer Kit, file 9005's wall's words (a rock's when the event's name holds `miningrock`); with it, the question, a game of `wanted` (none, a number of items, or their ids), then the event erased for good unless `{"delete_after": false}` (in `music`'s place or after it) |
 | `mining.first_time`, `dynamite_unlocked`, `hard_mode`, `nb_game_launched`, `nb_game_success`, `nb_game_failed`, `nb_items_dug`, `nb_pickaxe_hit`, `nb_mace_hit`, `nb_dynamite_hit` | the mining game's record and modes (`PFM.game_state.mining_game`), read and set |
@@ -252,7 +261,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 
 | Word | Does |
 |---|---|
-| `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
+| `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)`, `is_new(n)` (`new?`), `seen_by_player(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
 | `ivars.reward = …`, `ivars.reward` | what Studio's scripts keep in `@reward`: one for the event's list as it runs, its next scripts reading it |
 | `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list; a Pokémon kept reads as the party's or the roaming one of its code, as it is now |
 | `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off (switch 98 remembers it was on, the player leads no one), back as it was, back on the player's cell; `update()` needs nothing |
