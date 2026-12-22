@@ -7,7 +7,9 @@
 ## its last line has left the top. It closes by itself. A part the config
 ## leaves empty is left out; with nothing to show, it closes at once, the
 ## music left as it is. Confirm or a click closes it before the text
-## scrolls, not after (the reference's: its keys are no longer read then).
+## scrolls, not after (the reference's: its keys are no longer read then);
+## opened with `can_leave` true, confirm, cancel or a click closes it at any
+## time.
 ## It never goes to the title by itself: the title's own choice opens it
 ## and comes back.
 ##
@@ -62,11 +64,15 @@ var lines: Array[Array] = []
 ## after the other.
 var groups: Array[Control] = []
 
+## True: confirm, cancel or a click closes it while the text scrolls too.
+var can_leave := false
+
 var _has_splash := false
 var _music_started := false
 
 
-func _on_open(_args: Dictionary) -> void:
+func _on_open(args: Dictionary) -> void:
+	can_leave = bool(args.get("can_leave", false))
 	dialogue = services.dialogue if services != null else null
 	var found := (
 		services.config.get_config(&"credits")
@@ -90,7 +96,7 @@ func _process(delta: float) -> void:
 
 
 func _on_input(event: InputEvent) -> bool:
-	if clock >= 0.0 and clock < scroll_start() and _skips(event):
+	if clock >= 0.0 and (can_leave or clock < scroll_start()) and _skips(event):
 		close()
 	return true
 
@@ -246,6 +252,8 @@ static func _ratio(part: float, whole: float) -> float:
 
 func _skips(event: InputEvent) -> bool:
 	if dialogue != null and dialogue.is_action(event, "confirm"):
+		return true
+	if can_leave and dialogue != null and dialogue.is_action(event, "cancel"):
 		return true
 	var click := event as InputEventMouseButton
 	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT

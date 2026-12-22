@@ -54,6 +54,9 @@ msgstr "Play"
 msgid "wg.title.options"
 msgstr "Options"
 
+msgid "wg.title.credits"
+msgstr "Credits"
+
 msgid "wg.title.quit"
 msgstr "Quit"
 

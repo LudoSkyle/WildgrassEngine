@@ -262,6 +262,10 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and walkers != null:
 		walkers.forget(self)
+	elif what == NOTIFICATION_ENTER_TREE and walkers != null and is_node_ready():
+		# Kept out of the tree while a map was built (at the title): dressed as
+		# those entering now.
+		walkers.dress(self)
 
 
 func _process(delta: float) -> void:
@@ -621,6 +625,9 @@ func _settle() -> void:
 	_place_z()
 	walkers.settle(self, _cell, level)
 	_slope = slope_at(_cell)
+	# Put out of a swamp at once: no step ends its sinking.
+	if swamp_at(_cell) == 0:
+		swamp = 0
 
 
 func _on_traveller_arrived(direction: Vector2i, _point: Node2D) -> void:

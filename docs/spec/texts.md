@@ -509,6 +509,7 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 |---|---|---|
 | `wg.title.play` | Play | `100032:77` |
 | `wg.title.options` | Options | `100014:5` |
+| `wg.title.credits` | Credits | none |
 | `wg.title.quit` | Quit | `9000:26` |
 | `wg.title.prompt` | Press {key:ui_accept} | `100032:113` |
 
