@@ -472,6 +472,22 @@ tileset's, and the fog put aside lives only until the game closes. An event's fo
 load, or a fog put aside on a cave's way out lost by a save, would show
 the player another map than the one they saved on.
 
+### SAV-087 The panorama an event showed is kept with its map
+
+As the map's fog (SAV-086): it comes back only on the map it was saved
+on, none if the event took it off.
+
+- **Given** an event's panorama on the marsh, **when** the game is saved
+  and loaded on the marsh, **then** it is drawn; loaded elsewhere, the
+  map's own.
+
+Tests: `tests/overlays/overlay_commands_test.gd::test_the_save_keeps_the_panorama_of_an_event_on_its_map_only`,
+`tests/overlays/overlay_commands_test.gd::test_a_panorama_of_none_saved_comes_back_as_none`
+
+Why: better than the reference, whose map starts again from its
+tileset's at each load: an event that will not run again would leave the
+map another than the one saved.
+
 ### SAV-090 What protagonists set aside is kept
 
 - **Given** a switch to May, **when** the `protagonists` and `story`

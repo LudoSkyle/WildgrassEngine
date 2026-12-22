@@ -1094,3 +1094,54 @@ then goes to the title.
   **then** it starts and the main list runs; once it ends, the list ends.
 
 Tests: `tests/party/field_moves_test.gd::test_a_use_on_the_map_runs_once_the_screens_are_shut_holding_the_player`
+
+## The map's overlays, fog and panorama
+
+### EVT-180 The overlay command starts a preset, none takes it off, and the list goes on
+
+`WgEventOverlay`: its `preset` of the `overlays` config (MAP-080); an
+empty one stops the overlay.
+
+- **Given** a list starting water, **when** it runs, **then** water
+  shows and the list is over; a list with no preset takes it off.
+
+Tests: `tests/overlays/overlay_commands_test.gd::test_the_overlay_command_starts_a_preset_and_none_takes_it_off`
+
+### EVT-181 RPG Maker's map fog of an event shows a copy until the next map
+
+`WgEventMapFog` (204 kind 1): a copy of its `fog`, so the fog's changes
+leave the command's as it was; none takes the fog off. The next map shows
+its own (MAP-084).
+
+- **Given** a fog at a quarter's opacity, **when** the command runs and
+  the fog shown is changed, **then** the command's is still a quarter.
+- **Given** an event's fog, **when** the player arrives on a map with
+  none, **then** none shows.
+
+Tests: `tests/overlays/overlay_commands_test.gd::test_the_map_fog_command_shows_a_copy_until_the_next_map`
+
+### EVT-182 The fog's tone and opacity commands go in RPG Maker's steps, and the list goes on
+
+`WgEventFogTone` (205) and `WgEventFogOpacity` (206), over their
+`seconds` (MAP-086).
+
+- **Given** a fog at half opacity, a tone and an opacity of 0.2 over 3
+  ticks, **when** the list runs and a tick passes, **then** the tone is a
+  third of the way and the opacity 0.4; after two more, 0.2.
+
+Tests: `tests/overlays/overlay_commands_test.gd::test_the_fog_tones_and_fades_in_rpg_makers_steps_and_the_list_goes_on`
+
+### EVT-183 RPG Maker's panorama of an event shows until the next map
+
+`WgEventPanorama` (204 kind 0): its `picture` drawn as the map's
+panorama in place of the map's own, the map's `panorama` unchanged; none
+hides it. A map with no panorama gets one over its cells. Leaving the
+map, its own comes back.
+
+- **Given** a map with its panorama, **when** an event shows another,
+  **then** it is drawn, `overlays.panorama` is it; with none, nothing is
+  drawn.
+- **Given** an event's panorama, **when** the player leaves, **then** the
+  map left draws its own again, and the next map its own.
+
+Tests: `tests/overlays/overlay_commands_test.gd::test_the_panorama_command_shows_a_picture_until_the_next_map`
