@@ -101,3 +101,4 @@ static func register(battles: WgBattlesService) -> void:
 	for name: StringName in PROCEDURES:
 		battles.register_procedure(name, PROCEDURES[name])
 	preload("res://addons/wildgrass/battle/field_and_team_procedures.gd").register(battles)
+	preload("res://addons/wildgrass/battle/newer_procedures.gd").register(battles)

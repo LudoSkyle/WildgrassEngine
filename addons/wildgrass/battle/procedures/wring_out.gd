@@ -5,6 +5,11 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 const _MOST := 120
 
 
+## Its power on a target at full HP.
+func most() -> int:
+	return _MOST
+
+
 func power_of(_battle: WgBattle, _user: WgBattler, target: WgBattler, _move: WgMove) -> int:
 	@warning_ignore("integer_division")
-	return maxi(_MOST * target.hp / maxi(target.max_hp, 1), 1)
+	return maxi(most() * target.hp / maxi(target.max_hp, 1), 1)
