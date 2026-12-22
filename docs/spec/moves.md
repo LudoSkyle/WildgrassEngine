@@ -5700,6 +5700,286 @@ are plain damaging moves; the main games, they ignore the target's ability
 as Mold Breaker does (Bulbapedia, Poképédia and the Pokémon fandom wiki
 saying so).
 
+
+## The field, the team and the stats, Generations VII to IX
+
+`field_and_team_procedures.gd` holds these moves' procedures; each keeps
+its reference's name, its power, stages and statuses its own data.
+
+### MOV-420 Glitzy Glow and Baddy Bad hit, then raise Light Screen or Reflect
+
+`wall_blow.gd`, as the reference's: the wall on their user's side, with
+its own words and turns (`raise()` of `reflect.gd`: the `battle` config's
+`wall_turns`, `light_clay_turns` with a Light Clay).
+
+- **Given** a side without the wall, **when** the move lands, **then** the
+  wall is up, "Light Screen raised your team's Special Defense!"; up
+  already, it only hits; a doll takes the blow, no wall.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_glitzy_glow_and_baddy_bad_hit_then_raise_their_wall`,
+`tests/battle/hit_then_field_test.gd::test_their_wall_stands_5_turns_8_with_a_light_clay_as_reflect_s`,
+`tests/battle/hit_then_field_test.gd::test_a_doll_taking_the_blow_keeps_all_that_follows_off`
+
+### MOV-421 Stone Axe and Ceaseless Edge hit, then scatter Stealth Rock or Spikes
+
+`hazard_blow.gd`, as the reference's: on their target's side, with the
+words of the move itself (`scatter()` of `stealth_rock.gd` and
+`spikes.gd`).
+
+- **Given** a foe, **when** Stone Axe lands, **then** Stealth Rock is
+  around its side; there already, it only hits; Ceaseless Edge adds a
+  layer of Spikes, three at most, a fourth unsaid.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_stone_axe_hits_then_scatters_stealth_rock_on_its_target_s_side`,
+`tests/battle/hit_then_field_test.gd::test_ceaseless_edge_adds_a_layer_of_spikes_three_at_most`,
+`tests/battle/hit_then_field_test.gd::test_a_doll_taking_the_blow_keeps_all_that_follows_off`
+
+### MOV-422 Freezy Frost hits, then resets every stage on the field
+
+`freezy_frost.gd`, as the reference's: its user's, its allies' and its
+foes' stages, each with Haze's words; one with none isn't told.
+
+- **Given** a double, stages on three Pokémon, **when** it lands, **then**
+  all are at 0, three told; none staged, it only hits.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_freezy_frost_hits_then_resets_every_stage_on_the_field`,
+`tests/battle/hit_then_field_test.gd::test_freezy_frost_with_no_stage_only_hits`
+
+### MOV-423 Sappy Seed hits, then seeds its target as Leech Seed
+
+`sappy_seed.gd`, as the reference's (`plant()` of `leech_seed.gd`): not
+one of the Grass type, seeded already, fainted, or behind a doll, unsaid.
+
+- **Given** a foe, **when** it lands, **then** "… was seeded!", drained at
+  the end of the turn; a second lands with no word; a Grass type is only
+  hit.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_sappy_seed_hits_then_seeds_its_target_once`,
+`tests/battle/hit_then_field_test.gd::test_sappy_seed_leaves_a_grass_type_and_one_knocked_out_unseeded`
+
+### MOV-424 Sparkly Swirl hits, then cures its user's team
+
+`sparkly_swirl.gd`: the status of each Pokémon of its user's trainer still
+standing, on the field or not, and of its allies on the field, each said.
+
+- **Given** its user burned, one benched poisoned, one fainted poisoned,
+  **when** it lands, **then** the first two are cured; another trainer's
+  ally is cured on the field, not that trainer's benched one.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_sparkly_swirl_hits_then_cures_its_user_s_party`,
+`tests/battle/hit_then_field_test.gd::test_sparkly_swirl_cures_another_trainer_s_ally_on_the_field_only`
+
+Why: Better than the reference: its ally is cured though no Pokémon of the
+user's trainer has a status, when the reference does nothing; the main
+games cure the user's allies with no such test (Bulbapedia and the Pokémon
+fandom wiki saying so, none saying otherwise).
+
+### MOV-425 Ice Spinner and Steel Roller hit, then end the terrain
+
+`ice_spinner.gd`, as the reference's: the terrain ends with its words;
+Steel Roller fails with none on, and the AI weighs it low then, from the
+level that sees a move's kind (3).
+
+- **Given** a terrain, **when** either lands, **then** it ends; without
+  one, Ice Spinner only hits, Steel Roller: "But it failed!".
+
+Tests: `tests/battle/hit_then_field_test.gd::test_ice_spinner_and_steel_roller_hit_then_end_the_terrain`,
+`tests/battle/hit_then_field_test.gd::test_with_no_terrain_ice_spinner_only_hits_steel_roller_fails`,
+`tests/battle/hit_then_field_test.gd::test_the_ai_weighs_steel_roller_low_with_no_terrain_from_level_3`
+
+### MOV-426 Eerie Spell hits, then takes 3 PP from its target's last move
+
+`eerie_spell.gd` (`CUT`), as the reference's: the move its target tried
+last, at most the PP left, with Spite's words; a sound move, past a doll.
+
+- **Given** a foe that used Tackle, **when** it lands, **then** Tackle
+  loses 3 PP, said; before its first move, it is only hit.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_eerie_spell_hits_then_takes_3_pp_from_its_target_s_last_move`,
+`tests/battle/hit_then_field_test.gd::test_eerie_spell_goes_past_a_doll`
+
+### MOV-427 Upper Hand hits and flinches a foe about to rush
+
+`upper_hand.gd`: its target, yet to act, must plan a damaging move of
+priority 1 to 3, its ability's priority counted (Gale Wings); else "But it
+failed!". Its flinch (the move's `statuses`) is sure.
+
+- **Given** a foe planning Quick Attack, **when** it is used first,
+  **then** the foe is hit and flinches; planning Tackle, a status move or
+  a move of priority 4, or having acted, it fails.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_upper_hand_hits_and_flinches_a_foe_rushing_with_a_blow`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_fails_on_any_other_plan`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_fails_on_a_foe_that_already_acted`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_fails_on_a_move_of_priority_4_put_off`,
+`tests/battle/hit_then_field_test.gd::test_upper_hand_counts_the_priority_an_ability_gives`
+
+Why: Better than the reference: a move of a priority over 3 makes it fail;
+the main games work on 1 to 3 (Bulbapedia and the Pokémon fandom wiki
+saying so, none saying otherwise), the reference on any over 0.
+
+### MOV-428 Clear Smog has its own name, played by Haze's procedure
+
+- **Given** a move of effect `clear_smog`, **when** it lands, **then** its
+  target alone loses its stages, as with `haze`.
+
+Tests: `tests/battle/hit_then_field_test.gd::test_clear_smog_by_its_own_name_resets_its_target_alone`,
+`tests/battle/hit_then_field_test.gd::test_the_service_has_each_procedure`
+
+### MOV-429 A move that does nothing says nothing
+
+`do_nothing.gd`, as the reference's; Celebrate, given this effect, still
+congratulates the player.
+
+- **Given** a move of effect `do_nothing`, **when** it is used, **then**
+  only its use is said; Celebrate: "Congratulations, Ash!".
+
+Tests: `tests/battle/hit_then_field_test.gd::test_do_nothing_says_nothing_but_celebrate_congratulates`
+
+### MOV-430 Clangorous Soul and Fillet Away raise their stats for a part of their HP
+
+`hp_for_stats.gd`: their stages (the move's `stat_changes`, else
+Clangorous Soul's five by 1, Fillet Away's Attack, Special Attack and
+Speed by 2), then a third or half their user's max HP lost, rounded down,
+unsaid. The AI weighs each low when it would fail, from level 1.
+
+- **Given** a user at full HP, **when** Clangorous Soul is used, **then**
+  its five stats are at +1, a third of its HP gone; Fillet Away: three
+  stats at +2, half its HP gone.
+- **Given** a user with just the HP it costs, or none of whose stats can
+  rise, **when** it is used, **then** "But it failed!"; with 1 HP more, or
+  one stat that can rise, it works.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_clangorous_soul_raises_five_stats_for_a_third_of_its_hp`,
+`tests/battle/team_and_stats_moves_test.gd::test_fillet_away_raises_three_stats_once_by_two_for_half_its_hp`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_move_s_own_stages_win`,
+`tests/battle/team_and_stats_moves_test.gd::test_they_fail_at_the_hp_they_cost_not_one_above`,
+`tests/battle/team_and_stats_moves_test.gd::test_they_fail_when_none_of_their_stats_can_rise`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_weighs_low_a_move_that_would_fail`
+
+Why: Better than the reference: its Fillet Away raises its stages again
+after the move's own; its Clangorous Soul reads a third as 0.33 and faints
+a user at exactly a third. The main games raise by 2 once, and fail at a
+third (Bulbapedia, and Poképédia or the Pokémon fandom wiki, saying so,
+none saying otherwise).
+
+### MOV-431 Take Heart raises its stats and cures its user
+
+`take_heart.gd`, as the reference's: the move's own stages, then its
+user's status, said.
+
+- **Given** a burned user, **when** it is used, **then** its stats rise
+  and its burn is cured.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_take_heart_raises_its_stats_and_cures_its_user`
+
+### MOV-432 Life Dew and Jungle Healing heal the team a quarter
+
+`team_heal.gd`, as the reference's: `heal`, a quarter of the max HP of its
+user and of each ally on the field, a doll or not; Jungle Healing then
+cures the status of each. The AI weighs them by the HP they would give
+back, twice, and 1 more for each status Jungle Healing cures.
+
+- **Given** a double, both hurt, **when** Life Dew is used, **then** each
+  gets back a quarter; Jungle Healing cures them too, at full HP or not;
+  no foe is touched.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_life_dew_heals_its_user_and_its_ally_a_quarter`,
+`tests/battle/team_and_stats_moves_test.gd::test_jungle_healing_cures_them_too_at_full_hp_or_not`,
+`tests/battle/team_and_stats_moves_test.gd::test_they_worked_if_they_healed_or_jungle_healing_cured`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_weighs_the_team_s_heals_by_the_hp_they_give`
+
+### MOV-433 Stuff Cheeks eats its berry, then raises Defense by 2
+
+`eat_berries.gd`: the berry its user holds eaten whatever its HP and
+whatever keeps it from eating (Unnerve, Magic Room), used up, then the
+stage (the move's `stat_changes`, else +2). With no berry held it can't be
+chosen, "You can't use this move!" (`refusal()` of `move_procedure.gd`,
+asked by `move_refusal()` of `battle_field.gd`: the menu, the choice, the
+AI); its berry lost since, "But it failed!".
+
+- **Given** a user holding a Sitrus Berry, **when** it is used, **then**
+  the berry's HP come back, its Defense is at +2, the berry is gone for
+  good; its Cheek Pouch heals it once; what Symbiosis hands it stays.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_eats_its_berry_then_raises_defense_by_two`,
+`tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_wakes_cheek_pouch_once`,
+`tests/battle/team_and_stats_moves_test.gd::test_a_berry_with_no_effect_of_its_own_is_eaten_and_used_up_too`,
+`tests/battle/team_and_stats_moves_test.gd::test_what_symbiosis_gives_in_its_place_is_kept`,
+`tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_can_t_be_chosen_without_a_berry`
+
+Why: Better than the reference: Unnerve and Magic Room don't stop it, as
+the main games (Bulbapedia and the Pokémon fandom wiki saying so, none
+saying otherwise).
+
+### MOV-434 Teatime has everyone on the field eat their berry
+
+`eat_berries.gd`: "It's teatime! Everyone dug in to their Berries!", then
+each Pokémon it reaches, its user included, behind a doll or not, eats the
+berry it holds as Stuff Cheeks does; none holds one: "But nothing
+happened!".
+
+- **Given** two holding berries, one behind a doll, **when** it is used,
+  **then** both berries are eaten and gone, other items kept.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_teatime_has_everyone_eat_even_behind_a_doll`,
+`tests/battle/team_and_stats_moves_test.gd::test_teatime_with_no_berry_does_nothing`
+
+Why: Better than the reference: its berries are eaten but stay held, to be
+eaten again; the main games use them up (Bulbapedia, Poképédia and the
+Pokémon fandom wiki saying they are consumed).
+
+### MOV-435 Corrosive Gas melts the items around its user
+
+`corrosive_gas.gd`: each Pokémon next to its user loses its item, "…
+corroded …'s …!" by both Pokémon's sides, back after the battle; not
+through Sticky Hold, a doll, nor an item held for good (`can_lose()` of
+`battle_items.gd`). With none to melt, "But it failed!".
+
+- **Given** a double, **when** it is used, **then** its ally's and its
+  foes' items are gone, its own kept; Recycle and Harvest bring none back.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_corrosive_gas_melts_the_items_around_it_till_the_battle_s_end`,
+`tests/battle/team_and_stats_moves_test.gd::test_corrosive_gas_leaves_a_sticky_hold_s_item`,
+`tests/battle/team_and_stats_moves_test.gd::test_corrosive_gas_fails_with_no_item_to_melt`
+
+Why: Better than the reference: Recycle gives the item back there; the
+main games keep it melted till the battle's end (Bulbapedia and Poképédia
+saying so, none saying otherwise).
+
+### MOV-436 Doodle gives its target's ability to its user and its allies
+
+`doodle.gd`, as the reference's: each of its user's side on the field, its
+user first, "… acquired …!"; not one that has it already or whose ability
+can't change; "But it failed!" when none can take it.
+
+- **Given** a double and a foe of Levitate, **when** it is used, **then**
+  its user and its ally have Levitate; again, it fails; an ally of
+  Multitype keeps it.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_doodle_gives_its_user_and_its_ally_the_target_s_ability`,
+`tests/battle/team_and_stats_moves_test.gd::test_doodle_leaves_an_ability_that_can_t_change_and_fails_on_one_not_given`
+
+### MOV-437 Dragon Cheer raises its allies' critical stage, twice for a Dragon
+
+`dragon_cheer.gd` and `effects/dragon_cheer.gd`: "… is getting pumped!",
+one critical stage, two for a Dragon type; a Focus Energy, so neither adds
+to the other, Baton Pass passes it and Psych Up copies it, its stages
+kept. "But it failed!" with no ally, or with one that has either. The AI
+weighs it low then, from level 1.
+
+- **Given** a double, **when** it is used, **then** its ally's critical
+  stage is 1, a Dragon's 2, and stays so whatever its type becomes.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_dragon_cheer_gives_its_ally_a_critical_stage_two_to_a_dragon`,
+`tests/battle/team_and_stats_moves_test.gd::test_dragon_cheer_fails_with_no_ally_or_one_focused_already`,
+`tests/battle/team_and_stats_moves_test.gd::test_dragon_cheer_is_passed_and_copied_with_its_own_stages`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_weighs_dragon_cheer_by_its_allies`
+
+Why: Better than the reference: it reads the ally's type at each blow; the
+main games, as the move is used (Bulbapedia and the Pokémon fandom wiki
+saying so, none saying otherwise).
+
 ## Generations 8 and 9: power, damage and blows
 
 The procedures of `newer_procedures.gd`, beside the others.

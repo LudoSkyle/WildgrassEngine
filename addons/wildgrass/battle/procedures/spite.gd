@@ -19,15 +19,21 @@ func deal_effect(
 	battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		var slot := drained_slot(target)
-		if slot == null:
-			continue
-		var cut := mini(battle.config.spite_pp, slot.pp)
-		slot.pp -= cut
-		var values := {"pokemon": target.name(), "move": battle.moves.find(slot.move).name}
-		values["count"] = cut
-		battle.say("wg.battle.spite", values, target)
+		drain(battle, target, battle.config.spite_pp)
 	return true
+
+
+## Takes `most` PP, at most those left, from the move `target` tried last
+## (`drained_slot()`), with its words; nothing without one.
+static func drain(battle: WgBattle, target: WgBattler, most: int) -> void:
+	var slot := drained_slot(target)
+	if slot == null:
+		return
+	var cut := mini(most, slot.pp)
+	slot.pp -= cut
+	var values := {"pokemon": target.name(), "move": battle.moves.find(slot.move).name}
+	values["count"] = cut
+	battle.say("wg.battle.spite", values, target)
 
 
 ## The slot of the move `target` tried last, with PP left; null if none.
