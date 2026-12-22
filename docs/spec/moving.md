@@ -123,6 +123,46 @@ Tests: `tests/walking/stairs_test.gd::test_a_step_sideways_onto_stairs_going_up_
 `tests/walking/stairs_test.gd::test_other_steps_on_and_off_stairs_go_their_own_way`,
 `tests/walking/stairs_test.gd::test_a_step_up_or_down_stairs_going_up_is_plain`
 
+### MVE-139 A step off a side slope's high end goes a row up; onto it from its top, a row down; what stands on it rises along it
+
+Side slopes are cells whose tile data `side_slope` is the way they rise,
+left or right, in bands along a row. A step sideways along a band, or onto
+its low end, is plain; a step off its high end, that way, goes a row up,
+a diagonal step (MVE-009) refused like one; from off a band, a step onto
+a slope rising the other way goes a row down (the band's top cell is
+tagged a row above it too). Steps up and down are plain. What a walker
+shows rises along the band: on a cell of it, by its share of the band
+counted from the cell before its low end, a whole cell on the high end;
+during a step, from its cell's rise to its landing's, so it stays level
+on the step a row up or down. Every walker, as the reference's.
+
+- **Given** a band rising right on row 5, columns 3 to 5, **when** a
+  walker on (2, 5) steps right five times, **then** it reaches (3, 5),
+  (4, 5), (5, 5), (6, 4), (7, 4), facing right.
+- **Given** the band's top cell (5, 4) tagged too, **when** a walker on
+  (6, 4) steps left four times, **then** it reaches (5, 5), (4, 5),
+  (3, 5), (2, 5).
+- **Given** a band rising left, **when** a walker steps along it leftward
+  then rightward, **then** it goes a row up off its high end, a row down
+  onto it.
+- **Given** a walker on the band, **when** it steps up then down, **then**
+  each step is plain; off the high end with both ways round the corner
+  taken, it is refused.
+- **Given** a walker stepping onto the band of three, **then** what it
+  shows rises by its share of a third of a cell, a third once there,
+  two thirds on the next cell, a whole cell on the high end; on the step a row up, it is shown level,
+  and on landing nothing is lifted.
+
+Tests: `tests/walking/side_slopes_test.gd::test_up_a_slope_rising_right_the_step_off_its_high_end_goes_a_row_up`,
+`tests/walking/side_slopes_test.gd::test_onto_a_slope_from_its_top_the_step_goes_a_row_down`,
+`tests/walking/side_slopes_test.gd::test_a_slope_rising_left_goes_up_leftwards_and_down_rightwards`,
+`tests/walking/side_slopes_test.gd::test_up_and_down_on_a_slope_and_a_blocked_high_end_are_plain`,
+`tests/walking/side_slopes_test.gd::test_what_it_shows_rises_along_the_band_and_stays_level_on_the_step_up`
+
+Why: the reference lifts the sprite along the band and moves the
+character a row only at its ends; a diagonal step there keeps the
+camera moving smoothly where the reference scrolls the map a row.
+
 ### MVE-133 A step on stairs goes at the movement config's share of its pace
 
 The `movement` config's `stairs_factor` is the share of its pace a step
@@ -204,7 +244,7 @@ bottom centre `shadow_drop` pixels under the walker's ground line) is put
 under each walker as it enters, and under the walkers kept from map to map
 as each map is built, while `shadow_flag` is on then: the reference's
 character shadows, read as its sprites are made. It shows while the
-walker's sprite does, unless the walker casts none (`casts_shadow`), a
+walker's sprite does (a walker with no sprite, none), unless the walker casts none (`casts_shadow`), a
 script hides it (`shadow_shown`), it swims or sinks in a swamp; as faint as
 its sprite; a quarter smaller each cell of a jump's height, none from four.
 A walker wearing it shows no `Shadow` of its own. No `shadow`: none, as
@@ -217,6 +257,8 @@ before.
 - **Given** its sprite hidden, swimming, sinking, hidden by a script or
   casting none, **then** none shows; at half its sprite's opacity, half
   too.
+- **Given** a walker with no sprite (an event with no picture), **then**
+  none shows.
 - **Given** jumps 8, 40 and 70 px high, **then** at their top it is whole,
   half, and none.
 - **Given** the flag `switch_2` off as a walker enters, **then** none; on
@@ -233,7 +275,12 @@ Tests: `tests/walking/worn_shadow_test.gd::test_with_no_shadow_in_the_config_a_w
 `tests/walking/worn_shadow_test.gd::test_in_the_air_it_is_a_quarter_smaller_each_cell_high_and_none_from_four`,
 `tests/walking/worn_shadow_test.gd::test_its_flag_is_read_as_a_map_is_built_the_walkers_kept_dressed_again`,
 `tests/walking/worn_shadow_test.gd::test_a_shadow_that_is_no_picture_is_logged_once_and_none_worn`,
-`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`
+`tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`,
+`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`
+
+Why: it showed under a walker with no sprite, a shadow alone on the
+ground; the reference shows none under an event with no picture.
+Changed 2026-12-21.
 
 ## Ledges and ice
 

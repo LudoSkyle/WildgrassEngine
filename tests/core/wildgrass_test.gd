@@ -258,6 +258,8 @@ func test_a_window_chosen_in_godot_s_settings_stands_unless_a_display_config_is_
 			. override_failure_message(setting[0])
 			. is_empty()
 		)
+		# Its pointer shown all the same.
+		assert_array((engine.display as RecordingDisplay).pointers).has_size(1)
 		remove_child(engine)
 		_sandbox.set_setting(setting[0], ProjectSettings.property_get_revert(setting[0]))
 	_sandbox.set_setting("display/window/size/viewport_width", 1280)

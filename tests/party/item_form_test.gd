@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 
-# The forms a held item gives out of battle (held items, batch 5):
-# Giratina, Genesect, Arceus, Silvally (`follow_item()` of `WgPokemon`).
+# The forms a held item gives out of battle (held items, batch 5; the
+# bilan's batch 5): Giratina, Genesect, Arceus, Silvally, Zacian, Zamazenta,
+# Ogerpon (`follow_item()` of `WgPokemon`), and after an evolution.
 
 const World := preload("res://tests/support/walking_world.gd")
 const PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
@@ -34,6 +35,11 @@ func before_test() -> void:
 	_species(&"silvally", 19)
 	_species(&"genesect", 3)
 	_species(&"plainmon", 2)
+	_species(&"zacian", 2)
+	_species(&"zamazenta", 2)
+	_species(&"ogerpon", 4)
+	_species(&"type_null", 1)
+	_species(&"keldeo", 2)
 
 
 func after_test() -> void:
@@ -84,7 +90,7 @@ func test_giratina_made_holding_its_orb_is_origin() -> void:
 	assert_array([giratina.form, giratina.ability]).is_equal([1, &"levitate"])
 
 
-func test_arceus_silvally_and_genesect_take_their_item_s_form_at_its_place() -> void:
+func test_arceus_silvally_genesect_zacian_zamazenta_and_ogerpon_take_their_item_s_form() -> void:
 	var cases := [
 		[&"arceus", &"flame_plate", 1],
 		[&"arceus", &"pixie_plate", 17],
@@ -96,6 +102,14 @@ func test_arceus_silvally_and_genesect_take_their_item_s_form_at_its_place() -> 
 		[&"genesect", &"burn_drive", 1],
 		[&"genesect", &"chill_drive", 2],
 		[&"genesect", &"", 0],
+		[&"zacian", &"rusted_sword", 1],
+		[&"zacian", &"rusted_shield", 0],
+		[&"zamazenta", &"rusted_shield", 1],
+		[&"zamazenta", &"rusted_sword", 0],
+		[&"ogerpon", &"wellspring_mask", 1],
+		[&"ogerpon", &"hearthflame_mask", 2],
+		[&"ogerpon", &"cornerstone_mask", 3],
+		[&"ogerpon", &"", 0],
 	]
 	for case: Array in cases:
 		var made := _make(case[0])
@@ -124,3 +138,21 @@ func test_another_species_or_an_unbound_pokemon_keeps_its_form() -> void:
 	read.form = 1
 	read.held_item = &""
 	assert_int(read.form).is_equal(1)
+
+
+func test_evolved_it_takes_the_form_its_item_and_its_moves_give() -> void:
+	var type_null := _make(&"type_null", &"fire_memory")
+	assert_bool(type_null.evolve_into(&"silvally")).is_true()
+	assert_array([type_null.species, type_null.form]).is_equal([&"silvally", 10])
+	var other := _make(&"type_null")
+	other.evolve_into(&"silvally", 1)
+	assert_int(other.form).is_equal(0)
+	# Its moves too: a Keldeo knowing Secret Sword is Resolute.
+	var plain := _make(&"plainmon")
+	var sword := WgMove.new()
+	sword.id = &"secret_sword"
+	sword.pp = 10
+	_world.moves.register(sword)
+	plain.moves.append(WgMoveSlot.of(&"secret_sword", 10))
+	plain.evolve_into(&"keldeo")
+	assert_int(plain.form).is_equal(1)

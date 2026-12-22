@@ -110,8 +110,14 @@ On the **Engine** page (`&"engine"`), in this order:
 | `encounters` | Encounters | cycles chance, always, never (`Wildgrass.encounters.forced`) |
 | `followers` | Followers | on or off (`Wildgrass.followers.enabled`) |
 | `save_here` | Save here | writes the game in its slot, even where saving is off; hidden with no map |
+| `story_state` | Flags and values | a page: each flag, on or off (choose it to turn it over; one turned off stays listed), then each value (a whole number is asked again once the tools close, 0 to 99999) |
+| `test_battle` | Test a battle | a page: *A wild Pokémon here* (one of the player's ground, as Sweet Scent draws it), then a line per trainer; the battle starts once the tools close |
+| `heal_party` | Heal the party | every Pokémon of the party healed: HP, PP, status |
+| `give_pokemon` | Give a Pokémon | a page: a line per species; one given at the config's `give_level`, to the party, else to the PC. Hidden with no species |
 
-`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `through_walls`, `speed`).
+Hold the config's `walk_through_key` (*Ctrl* by default) while walking: the player goes through tiles and characters, bumps into nothing, and meets no wild Pokémon; events stepped on still start. It works only while the Debug entry shows.
+
+`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `through_walls`, `speed`; the four last tools through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`).
 
 ## The debug config
 
@@ -122,6 +128,8 @@ On the **Engine** page (`&"engine"`), in this order:
 | `enabled` | `"auto"` | `"auto"`: the Debug entry in debug builds only; `true`, `false` |
 | `hours` | `[["dawn", 6.5], ["day", 12.0], ["dusk", 19.0], ["night", 23.0]]` | the hours the Hour tool forces, each `[moment, hour]` |
 | `speeds` | `[1.0, 2.0, 4.0]` | the speeds the Speed tool cycles, above 0, 4 at most |
+| `walk_through_key` | `"Ctrl"` | the physical key held to walk through walls, as Godot names keys (`"Shift"`, `"F2"`) |
+| `give_level` | `50` | the level of a Pokémon *Give a Pokémon* gives, 1 to 100 |
 
 ```json
 { "enabled": true, "speeds": [1.0, 3.0] }

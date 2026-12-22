@@ -50,6 +50,11 @@ func test_a_choice_s_price_is_written_at_its_right_end_in_the_text_s_own_colour(
 		["50 Coins:", "1000$", HORIZONTAL_ALIGNMENT_RIGHT]
 	)
 	assert_object(price.get_node_or_null("Shadow10")).is_not_null()
+	# The words' shadow is of the words alone, the button's own text drawn
+	# neither nor its shadow: no price behind the price.
+	assert_str((written.get_node("Shadow10") as Label).text).is_equal("50 Coins:")
+	assert_float(coins.get_theme_color(&"font_shadow_color").a).is_equal(0.0)
+	assert_float(coins.get_theme_color(&"font_color").a).is_equal(0.0)
 	# As wide as its words, its price and two lines' height between.
 	var font := written.get_theme_font(&"font")
 	var size := written.get_theme_font_size(&"font_size")

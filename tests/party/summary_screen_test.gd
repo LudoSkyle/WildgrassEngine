@@ -32,6 +32,7 @@ func before_test() -> void:
 		["move.growl", "Growl"],
 		["move.tackle", "Tackle"],
 		["zone.route", "Route 1"],
+		["zone.cave", "Dark Cave"],
 		["item.potion", "Potion"],
 		["item.poke_ball", "Poké Ball"]
 	]:
@@ -97,10 +98,11 @@ func before_test() -> void:
 	nature.name = "nature.lonely"
 	nature.stats.assign({&"attack": 110, &"defense": 90})
 	_world.natures.register(nature)
-	var zone := WgZone.new()
-	zone.id = &"route"
-	zone.name = "zone.route"
-	_world.zones.register(zone)
+	for id: StringName in [&"route", &"cave"]:
+		var zone := WgZone.new()
+		zone.id = id
+		zone.name = "zone.%s" % id
+		_world.zones.register(zone)
 	for pair: Array in [[&"potion", "item.potion"], [&"poke_ball", "item.poke_ball"]]:
 		var item := WgItem.new()
 		item.id = pair[0]
@@ -127,6 +129,9 @@ func _made(id: StringName, options := {}) -> WgPokemon:
 	made.caught_level = 5
 	made.held_item = options.get("held", &"")
 	made.steps_left = options.get("egg", 0)
+	made.egg_how = options.get("how", &"")
+	made.egg_in = &"cave"
+	made.egg_at = options.get("egg_at", 1600000000)
 	made.pokerus = options.get("pokerus", 0)
 	made.status = options.get("status", &"")
 	# Its code drawn at random: shiny one time in 4096, a ★ among its marks.
@@ -157,6 +162,14 @@ func _page(screen: WgSummaryScreen) -> Array[String]:
 		if child is Label and (child as Label).visible:
 			shown.append((child as Label).text)
 	return shown
+
+
+## `at`'s day on the machine, as the memo says it.
+func _day(at: int) -> String:
+	var day := Time.get_datetime_dict_from_unix_time(
+		at + Time.get_time_zone_from_system().get("bias", 0) * 60
+	)
+	return "%02d/%02d/%04d" % [day["month"], day["day"], day["year"]]
 
 
 func _top(screen: WgSummaryScreen, node: String) -> String:
@@ -222,9 +235,10 @@ func test_an_egg_says_how_close_it_is_to_hatching_and_stays_on_memo() -> void:
 		1281: "It appears to move occasionally. It may be close to hatching.",
 		1280: "Sounds can be heard coming from inside! It will hatch soon!"
 	}
+	var got := "A mysterious Pokémon Egg that I was given in Dark Cave on %s.\n" % _day(1600000000)
 	for steps: int in expected:
-		var screen := _open(_made(&"ralts", {"egg": steps}))
-		assert_array(_page(screen)).is_equal(["Name", "Egg", expected[steps]])
+		var screen := _open(_made(&"ralts", {"egg": steps, "how": &"received"}))
+		assert_array(_page(screen)).is_equal(["Name", "Egg", got + expected[steps]])
 		(
 			assert_array([_top(screen, "Name"), _top(screen, "Gender"), _top(screen, "Marks")])
 			. is_equal(["Egg", "", "Poké Ball"])
@@ -234,6 +248,76 @@ func test_an_egg_says_how_close_it_is_to_hatching_and_stays_on_memo() -> void:
 		assert_str(screen.page_shown).is_equal("memo")
 		screen.close()
 		await get_tree().process_frame
+
+
+func test_an_egg_found_or_long_to_hatch_says_so_one_of_no_known_day_today() -> void:
+	var form: WgSpeciesForm = _world.species.find(&"ralts").forms[0]
+	var watch := "\nSounds can be heard coming from inside! It will hatch soon!"
+	var shown := []
+	for row: Array in [[10239, &"found"], [10240, &"found"], [10240, &""]]:
+		form.hatch_steps = row[0]
+		var egg := _made(&"ralts", {"egg": 5, "how": row[1]})
+		shown.append(_open(egg)._egg_text())
+	var today := _day(int(Time.get_unix_time_from_system()))
+	shown.append(_open(_made(&"ralts", {"egg": 5, "egg_at": 0}))._egg_text())
+	(
+		assert_array(shown)
+		. is_equal(
+			[
+				(
+					(
+						"A mysterious Pokémon Egg that I found in Route 1. That was on %s!"
+						% _day(1600000000)
+					)
+					+ watch
+				),
+				(
+					(
+						"A very mysterious Pokémon Egg I found in Route 1. That was on %s!"
+						% _day(1600000000)
+					)
+					+ watch
+				),
+				(
+					(
+						"A very mysterious Pokémon Egg I received in Dark Cave. That was on %s!"
+						% _day(1600000000)
+					)
+					+ watch
+				),
+				(
+					"A very mysterious Pokémon Egg I received in Dark Cave. That was on %s!" % today
+					+ watch
+				),
+			]
+		)
+	)
+
+
+func test_a_pokemon_hatched_from_an_egg_says_when_and_where_the_egg_was_got() -> void:
+	var received := _made(&"pichu", {"how": &"received"})
+	var found := _made(&"pichu", {"how": &"found", "egg_at": 0})
+	(
+		assert_array([_open(received).memo(), _open(found).memo()])
+		. is_equal(
+			[
+				(
+					(
+						"I first met it when it hatched from an Egg. I received the Egg on %s from "
+						+ "Dark Cave. It hatched on %s when I was in Route 1!"
+					)
+					% [_day(1600000000), _day(1700000000)]
+				),
+				(
+					(
+						"I first met it when it hatched from an Egg. I found the Egg on %s in Dark "
+						+ "Cave. It hatched on %s when I was in Route 1!"
+					)
+					% [_day(1700000000), _day(1700000000)]
+				),
+			]
+		)
+	)
 
 
 func test_stats_mark_the_nature_s_stats_and_show_the_ability() -> void:

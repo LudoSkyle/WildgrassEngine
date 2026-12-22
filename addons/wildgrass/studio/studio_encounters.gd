@@ -13,6 +13,33 @@ const COUNTS: Dictionary[String, int] = {"simple": 1, "double": 2, "triple": 3, 
 const FOLDER := "Studio/groups/"
 ## The condition kinds the reference reads; another is never true there.
 const KINDS: Array[String] = ["enabledSwitch", "mapId"]
+## Studio's move left as it is, and its move taken away.
+const UNSET := "__undef__"
+const REMOVED := "__remove__"
+## Studio's extra settings of a Pokémon, as the maker's options.
+const EXTRAS: Dictionary[String, String] = {
+	"givenName": "nickname",
+	"caughtWith": "ball",
+	"gender": "gender",
+	"nature": "nature",
+	"itemHeld": "held_item",
+	"ability": "ability",
+	"loyalty": "friendship",
+	"moves": "moves",
+	"originalTrainerName": "trainer_name",
+	"originalTrainerId": "trainer_id",
+	"ivs": "ivs",
+	"evs": "evs",
+}
+## Studio's stats in its `ivs` and `evs`, as the engine's.
+const STATS: Dictionary[String, StringName] = {
+	"hp": &"hp",
+	"atk": &"attack",
+	"dfe": &"defense",
+	"spd": &"speed",
+	"ats": &"special_attack",
+	"dfs": &"special_defense",
+}
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 
@@ -180,13 +207,18 @@ func _map_id(number: int) -> StringName:
 func _pokemon(encounter: Dictionary) -> Dictionary:
 	var drawn := drawn_pokemon(encounter)
 	drawn["weight"] = float(encounter.get("randomEncounterChance", 1))
+	var setup := setup_of(encounter)
+	if not setup.is_empty():
+		drawn["setup"] = setup
 	return drawn
 
 
 ## A Pokémon of Studio's (a group's encounter, a trainer's party): its
 ## `species`, `form`, `min_level` and `max_level` (a fixed level is both),
-## its `shiny_rate`: 0 Studio's automatic draw, -1 never (a rate of 0),
-## else one chance in 1 ÷ the rate.
+## its `shiny_rate`: 0 the maker's draw, -1 never (a rate of 0); a rate
+## above 0 is also its `shiny_chance`, the maker's draw then one more at
+## that rate, as the reference's (the Shiny Charm's tries are the code's
+## only).
 static func drawn_pokemon(encounter: Dictionary) -> Dictionary:
 	var found_setup: Variant = encounter.get("levelSetup", {})
 	var low := 1
@@ -203,17 +235,66 @@ static func drawn_pokemon(encounter: Dictionary) -> Dictionary:
 			high = low
 	var found_shiny: Variant = encounter.get("shinySetup", {})
 	var shiny: Dictionary = found_shiny if found_shiny is Dictionary else {}
-	var shiny_rate := 0
-	if str(shiny.get("kind", "")) == "rate":
-		var chance := float(shiny.get("rate", 0.0))
-		shiny_rate = maxi(1, roundi(1.0 / chance)) if chance > 0.0 else -1
-	return {
+	var drawn := {
 		"species": StringName(str(encounter.get("specie", ""))),
 		"form": int(encounter.get("form", 0)),
 		"min_level": low,
 		"max_level": high,
-		"shiny_rate": shiny_rate,
+		"shiny_rate": 0,
 	}
+	if str(shiny.get("kind", "")) == "rate":
+		var chance := float(shiny.get("rate", 0.0))
+		if chance > 0.0:
+			drawn["shiny_chance"] = chance
+		else:
+			drawn["shiny_rate"] = -1
+	return drawn
+
+
+## The extra settings of a Pokémon of Studio's (`expandPokemonSetup`) as
+## the maker's options: its nickname, ball, gender, nature, held item,
+## ability, friendship, moves (`__undef__` keeps the one learnt by level,
+## `__remove__` takes it away; none set, no moves given), original
+## trainer, IVs and EVs. Contest conditions and rareness, which the engine
+## does not use, are left out.
+static func setup_of(encounter: Dictionary) -> Dictionary:
+	var setup := {}
+	var extras: Variant = encounter.get("expandPokemonSetup", [])
+	for extra: Variant in extras if extras is Array else []:
+		var kind := str((extra as Dictionary).get("type", "")) if extra is Dictionary else ""
+		if not EXTRAS.has(kind):
+			continue
+		var value: Variant = extra["value"]
+		match kind:
+			"ivs", "evs":
+				var stats := {}
+				for stat: String in STATS:
+					if value is Dictionary and (value as Dictionary).has(stat):
+						stats[STATS[stat]] = int(value[stat])
+				value = stats
+			"moves":
+				value = _moves(value if value is Array else [])
+				if value == null:
+					continue
+			"gender", "loyalty", "originalTrainerId":
+				value = int(value)
+			"givenName", "originalTrainerName":
+				value = str(value)
+			_:
+				value = StringName(str(value))
+		setup[EXTRAS[kind]] = value
+	return setup
+
+
+## Studio's moves as the maker's: a move by its id, null where Studio
+## says `__undef__` (the move learned by level stays), an empty id where it
+## says `__remove__` (that place taken away); null for none set.
+static func _moves(moves: Array) -> Variant:
+	var given := []
+	for move: Variant in moves:
+		var id := str(move) if move != null else UNSET
+		given.append(null if id == UNSET else (&"" if id == REMOVED else StringName(id)))
+	return given if given.any(func(move: Variant) -> bool: return move != null) else null
 
 
 func _warn_once(level: StringName, message: String) -> void:

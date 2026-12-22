@@ -3,6 +3,8 @@
 ## function takes the walker first.
 extends RefCounted
 
+const _WalkerGround := preload("res://addons/wildgrass/walking/walker_ground.gd")
+
 
 ## Finds its `sprite` and `shadow` nodes, their rest places kept, the shadow
 ## hidden.
@@ -31,7 +33,26 @@ static func lifted(walker: WgWalker) -> Vector2:
 			* walker._progress
 			* (1.0 - walker._progress)
 		)
-	return walker.look_offset + walker.bob_offset - Vector2(0.0, height)
+	return walker.look_offset + walker.bob_offset - Vector2(0.0, height + side_lift(walker))
+
+
+## How high side slopes lift what it shows, in pixels: from its cell's
+## lift to its landing's as the step goes (`slope_lift`), kept per step.
+static func side_lift(walker: WgWalker) -> float:
+	if walker.walkers == null or walker.walkers.tiles == null:
+		return 0.0
+	var to := walker._to_cell if walker.is_moving else walker._cell
+	var kept := walker._side_lift
+	if kept.size() != 4 or kept[0] != walker._cell or kept[1] != to:
+		kept = [
+			walker._cell,
+			to,
+			_WalkerGround.slope_lift(walker, walker._cell),
+			_WalkerGround.slope_lift(walker, to),
+		]
+		walker._side_lift = kept
+	var cells := lerpf(kept[2], kept[3], walker._progress if walker.is_moving else 1.0)
+	return cells * walker.walkers.tiles.tile_size()
 
 
 ## True if its own `Shadow` may show: it casts one, it is not hidden by a
@@ -60,7 +81,9 @@ static func lift(walker: WgWalker) -> void:
 	var shown := walker._shadow
 	if shown != null:
 		if shown is Node2D:
-			(shown as Node2D).position = walker._shadow_rest + walker.shadow_offset
+			(shown as Node2D).position = (
+				walker._shadow_rest + walker.shadow_offset - Vector2(0.0, side_lift(walker))
+			)
 		if not walker.is_jumping or not shadow_may_show(walker):
 			shown.hide()
 

@@ -101,7 +101,10 @@ func test_the_engine_page_lists_mirage_s_tools_then_the_others() -> void:
 			"Through walls: off",
 			"Encounters: chance",
 			"Followers: on",
-			"Save here"
+			"Save here",
+			"Flags and values",
+			"Test a battle",
+			"Heal the party"
 		]
 	)
 	var quest := WgQuest.new()

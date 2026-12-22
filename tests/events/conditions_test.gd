@@ -129,6 +129,26 @@ func test_a_band_sees_on_the_player_s_line_the_way_across_clear() -> void:
 	assert_bool(_holds(wide, watcher)).override_failure_message("beyond its reach").is_false()
 
 
+func test_a_running_player_seen_walks_the_rest_of_its_step() -> void:
+	var watcher := _watcher(Vector2i(5, 2))
+	var seen := _if(K.PLAYER_SEEN, {"reach": 4})
+	var walk_seconds := 1.0 / _world.walkers.movement().walk_pace
+	# Running beside its line: it runs on.
+	_at(Vector2i(4, 5))
+	_player.step(Vector2i.DOWN, true)
+	assert_bool(_holds(seen, watcher)).is_false()
+	assert_bool(_player.is_running).is_true()
+	assert_float(_player.step_seconds).is_less(walk_seconds)
+	_player.advance(1.0)
+	# Running on its line, within its reach: seen, it walks the rest of the
+	# step.
+	_at(Vector2i(5, 5))
+	_player.step(Vector2i.DOWN, true)
+	assert_bool(_holds(seen, watcher)).is_true()
+	assert_bool(_player.is_running).is_false()
+	assert_float(_player.step_seconds).is_equal_approx(walk_seconds, 0.0001)
+
+
 func test_a_watcher_s_reach_follows_its_facing() -> void:
 	var watcher := _watcher(Vector2i(5, 2))
 	var seen := _if(K.PLAYER_SEEN, {"reaches": [2, 9, 9, 9] as Array[int]})

@@ -30,6 +30,7 @@ const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battl
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 const _StudioLabels := preload("res://addons/wildgrass/studio/studio_labels.gd")
 const _StudioTitle := preload("res://addons/wildgrass/studio/studio_title.gd")
+const _StudioDevices := preload("res://addons/wildgrass/studio/studio_devices.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -96,12 +97,19 @@ const RIDE := {
 ## flies out (outside), 21 where one digs out (inside); a warp from outside
 ## inside keeps the way back in variables 23 to 25. Fly (feature 42) runs
 ## common event 15, variables 26 to 28 holding the map's number, x and y.
+## Switch 6 on as a map is set up shows it without the maps it links to.
 const MAP := {
+	"links_off_flag": "switch_6",
 	"fly_flag": "switch_20",
 	"dig_flag": "switch_21",
 	"way_back_values": ["variable_23", "variable_24", "variable_25"],
 	"fly_event": 15,
 	"fly_values": ["variable_26", "variable_27", "variable_28"],
+	# A transfer's own transition (`Util::Warp.to`): the circle, the sweep,
+	# the zoom.
+	"transition_value": "variable_32",
+	"transitions": {1: "circle", 2: "sweep"},
+	"zoom_flag": "switch_15",
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -202,7 +210,7 @@ func install(services: WgServices) -> void:
 	var engine_texts := services.texts
 	_texts = engine_texts
 	name_script_context()
-	_config.add_source(&"display", _display)
+	_config.add_source(&"display", _StudioDevices.display_config.bind(config_file, _paths))
 	_config.add_source(&"language", _language)
 	_config.add_source(&"save", _save)
 	_config.add_source(&"options", _options)
@@ -302,17 +310,6 @@ func _fields(file_name: String, names: Dictionary) -> Dictionary:
 		if data.has(key):
 			given[names[key]] = data[key]
 	return given
-
-
-func _display() -> Dictionary:
-	return _fields(
-		"display_config",
-		{
-			"gameResolution": "resolution",
-			"windowScale": "window_scale",
-			"isFullscreen": "fullscreen"
-		}
-	)
 
 
 func _language() -> Dictionary:

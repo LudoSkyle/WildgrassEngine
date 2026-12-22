@@ -35,7 +35,8 @@ func after_test() -> void:
 
 
 func _mon(ability := &"", species := &"plainmon", known: Array = [&"tackle"]) -> WgPokemon:
-	return _world.make(species, known, 50, {"ability": ability})
+	# Form 0: Burmy made with none would wear the cloak of no place, Sandy.
+	return _world.make(species, known, 50, {"ability": ability, "form": 0})
 
 
 ## A wild battle started.

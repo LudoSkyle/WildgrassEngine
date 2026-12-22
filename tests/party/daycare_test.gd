@@ -289,8 +289,8 @@ func test_the_egg_is_the_mother_s_baby_at_level_1_holding_nothing_hatching_in_it
 	assert_array([egg.species, egg.level, egg.is_egg(), egg.steps_left]).is_equal(
 		[&"babymon", 1, true, 30]
 	)
-	# Its species' wild item, held always, is not.
-	assert_array([egg.held_item, egg.hp]).is_equal([&"", egg.max_hp()])
+	# Its species' wild item, held always, is not; received, for its memo.
+	assert_array([egg.held_item, egg.hp, egg.egg_how]).is_equal([&"", egg.max_hp(), &"received"])
 	assert_bool(_daycare().has_egg(0)).is_false()
 	# Ditto's partner, of either gender, is the mother.
 	assert_str(_egg(_parent(&"ditto", NONE), _parent(&"pikachu", MALE)).species).is_equal("pichu")
