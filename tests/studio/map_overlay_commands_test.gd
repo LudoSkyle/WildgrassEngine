@@ -113,6 +113,7 @@ func test_the_panoramas_fogs_and_animations_events_show_are_listed_once() -> voi
 			Events.command(204, [1, "", 0, 64, 0, 100, 0, 0]),
 			Events.command(204, [2, "back_forest"]),
 			Events.command(204, [0, "sky", 0]),
+			Events.command(204, [3, "odd"]),
 			Events.command(207, [0, 4]),
 			Events.command(207, [-1, 0]),
 		],
@@ -170,7 +171,10 @@ func test_the_animations_events_show_are_copied_written_once_and_found() -> void
 		"R/Flame",
 		0,
 		[MoveAnimations._frame({0: [0, 0, 0, 100, 0, 0, 255, 0]})],
-		[MoveAnimations._timing(0, {"name": "hit"}, 0)],
+		[
+			MoveAnimations._timing(0, {"name": "hit"}, 0),
+			MoveAnimations._timing(1, {"name": "gone"}, 0)
+		],
 		0,
 		"Fire"
 	)
@@ -222,6 +226,6 @@ func test_the_animations_events_show_are_copied_written_once_and_found() -> void
 	reader.battle_animation(2)
 	assert_bool(FileAccess.file_exists(path)).is_false()
 	reader.build_commands([Events.command(207, [0, 5])])
-	assert_array(world.importer.problems).is_equal(["no animation 5"])
+	assert_array(world.importer.problems).is_equal(["animation 2: no sound gone", "no animation 5"])
 	world.root.free()
 	world.cleanup()
