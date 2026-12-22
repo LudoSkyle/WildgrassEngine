@@ -45,6 +45,13 @@ The folder is the project setting *wildgrass/paths/weather*. A Studio project's 
    ```
 
    The same config's `zone_fade_seconds` (0, at once) is how long a zone's own weather takes to come as the player enters it; a zone asking `none` takes it off over that time only on a map outside one may warp out of, elsewhere at once.
+7. **Let events read the weather.** The config's `weather_flags` names the story flags on while a weather shows; those of the others are cleared as it changes (a zone, a map, an event, Defog):
+
+   ```json
+   { "weather_flags": { "rain": ["switch_56"], "snow": ["switch_59"] } }
+   ```
+
+   A Studio project gets the reference's switches 56 to 60.
 
 ## The `WgWeather` fields
 

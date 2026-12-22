@@ -4,8 +4,10 @@
 ## `path_cost(cost, cell, walker)` filter hook says; going on straight costs
 ## one less); once found, the walker walks it, and the path is searched
 ## again when its way is blocked or the walker it goes to moves. It ends as
-## soon as the walker stands (or steps) within `radius` cells of its target,
-## or when no way is found and no try is left. The events service owns it
+## soon as the walker stands (or steps) within `radius` cells of its target
+## (`away`: farther than `radius` from it, fleeing it; `edge`: on or past the
+## line of its target cell that way), or when no way is found and no try is
+## left. The events service owns it
 ## and ticks it; the walker's mover walks it.
 extends RefCounted
 
@@ -39,6 +41,11 @@ var target_cell := Vector2i.ZERO
 ## The walker to reach, or null.
 var target: WgWalker
 var radius := 0
+## Fleeing the target: reached once farther than `radius` cells from it.
+var away := false
+## A way (`Vector2i.UP` toward the top…): reached on or past the target
+## cell's line that way, whatever the cell along it; zero: the target itself.
+var edge := Vector2i.ZERO
 ## Searches left when none is found; -1: as many as needed.
 var tries := TRIES
 var running := false
@@ -69,6 +76,9 @@ func _init(moved: WgWalker, hooks: WgHooksService, options: Dictionary) -> void:
 	_hooks = hooks
 	radius = maxi(int(options.get("radius", 0)), 0)
 	running = bool(options.get("running", false))
+	away = bool(options.get("away", false))
+	var way: Variant = options.get("edge")
+	edge = way if way is Vector2i else Vector2i.ZERO
 	var given: Variant = options.get("tries", TRIES)
 	tries = -1 if given is StringName or given is String or int(given) < 0 else int(given)
 	_tries = tries
@@ -124,7 +134,11 @@ func next_step() -> Vector2i:
 
 func _reached(cell: Vector2i) -> bool:
 	var goal := target.destination if target != null else target_cell
-	return absi(goal.x - cell.x) + absi(goal.y - cell.y) <= radius
+	if edge != Vector2i.ZERO:
+		var past := cell - goal
+		return past.x * edge.x + past.y * edge.y >= 0
+	var gap := absi(goal.x - cell.x) + absi(goal.y - cell.y)
+	return gap > radius if away else gap <= radius
 
 
 func _reload() -> void:

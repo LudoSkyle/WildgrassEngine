@@ -2177,7 +2177,7 @@ logged and changes nothing.
 - **Given** 10, **when** taken 3, multiplied by 4, divided by 5 and so on,
   **then** each operation gives Studio's result: 7, 28, 5; -7 divided by 2
   is -4.
-- **Given** operation "toggle" or map 42 unnumbered, **then** an error is
+- **Given** operation "spin" or map 42 unnumbered, **then** an error is
   logged and nothing is set; a variable with no name is never set.
 
 Tests: `tests/studio/event_words_test.gd::test_a_local_variable_counts_from_0_for_this_event_or_another_by_its_number`,
@@ -2549,11 +2549,16 @@ Tests: `tests/studio/move_reminder_words_test.gd::test_it_can_be_called_for_a_po
 
 Each button's action is `studio_keys.gd`'s: A `ui_accept`, B `ui_cancel`
 (the run's too), X `ui_focus_next`, Y `ui_focus_prev`, the directions,
-L, R, L2, R2; a name in either case. A button with none (START, SELECT)
-is never held, said once in the log.
+L, R, L2, R2, and L3, R3, START, SELECT, HOME on `button_l3`,
+`button_r3`, `button_start`, `button_select`, `button_home` (the
+reference's keys: 4, Y, F2; 5, U, F3; J, Insert; H, Pause; the semicolon,
+Home; no pad button); a name in either case. A name that is no button is
+never held, said once in the log.
 
 - **Given** `ui_up` just pressed, **when** a script asks, **then** UP is
-  triggered and held; a frame on, held only; START never, logged once.
+  triggered and held; a frame on, held only; `button_start` held, START
+  held and SELECT not; each of SELECT, L3, R3, HOME held on its action; Z
+  never, logged once.
 
 Tests: `tests/studio/forced_bike_words_test.gd::test_studio_s_buttons_read_on_their_actions_as_studio_s_keys_give_them`
 
@@ -3094,6 +3099,514 @@ attack, special defense); `total_ev` adds them up.
   that order, `total_ev` 21; cleared, 0.
 
 Tests: `tests/studio/pokemon_view_words_test.gd::test_its_effort_and_individual_values_by_studio_s_names`
+
+### STU-330 The bag's other names: stored, dropped, empty, a pocket's order sorted, its shortcuts and last battle item
+
+`bag.store_item` and `drop_item` are `add_item` and `remove_item`;
+`empty()` holds for a bag with nothing, or locked. `get_order(socket)`
+gives the items of Studio's pocket `socket` (its number, 8 or
+`:favorites` the favourites), none for another; `reset_order` (`sort_ids`)
+sorts it by the items' positions, `sort_alpha` by their names, and both
+give it; Z to A (`reverse`) is not the engine's: logged, A to Z.
+`shortcuts()` (`get_shortcuts`) gives the items on the four keys, up,
+left, down, right, `:__undef__` where none is;
+`last_battle_item_db_symbol` reads and sets the last item used in a
+battle, `last_battle_item()` reads it. Without a bag, the words answer
+nothing.
+
+- **Given** an empty bag, **when** 3 potions and Studio's item 9 are
+  stored, then 2 and 1 dropped, **then** it was empty, then 1 potion is
+  left; locked, it reads empty.
+- **Given** Antidote, Potion and Zinc received in that order, positions
+  9, 1 and 3, **when** pocket 6 is sorted, **then** Potion, Zinc, Antidote
+  by position, Antidote, Potion, Zinc by name; pocket 99, none.
+- **Given** Zinc on the left key and Potion a favourite, **when** asked,
+  **then** the favourites are Zinc then Potion, the shortcuts
+  `[:__undef__, :zinc, :__undef__, :__undef__]`; the last battle item set
+  to Potion is the bag's.
+
+Tests: `tests/studio/interpreter_words_test.gd::test_the_bag_s_other_names_and_whether_it_is_empty`,
+`tests/studio/interpreter_words_test.gd::test_a_pocket_s_order_by_studio_s_number_sorted_by_position_or_name`,
+`tests/studio/interpreter_words_test.gd::test_the_favourites_the_shortcuts_and_the_last_battle_item`,
+`tests/studio/interpreter_words_test.gd::test_the_bag_s_words_answer_nothing_without_a_bag`
+
+### STU-331 Pokémon withdrawn from the party by species or by place
+
+`withdraw_pokemon(id, counter := 1)` (`retirer_pokemon`) takes the first
+`counter` Pokémon of species `id` (a symbol or Studio's number) out of
+the party, eggs included; `withdraw_pokemon_at(index)`
+(`retirer_pokemon_index`) takes the one at `index` out, -1 the last, and
+gives Studio's view of it, null if none.
+
+- **Given** Pikachu, Eevee, Pikachu, Pikachu, Eevee, **when** Pikachu is
+  withdrawn once, then 25 twice with another Pikachu added, five times,
+  Eevee 0 times and Mew once,
+  **then** Eevee, Pikachu, Pikachu, Eevee, then one Pikachu left, then
+  Eevee, Eevee, unchanged.
+- **Given** three Pokémon, **when** -1 then 1 are withdrawn, **then** the
+  level 11 one then the level 9 one are given; 3 and -4 give null.
+
+Tests: `tests/studio/interpreter_words_test.gd::test_the_first_pokemon_of_a_species_withdrawn_by_symbol_or_number`,
+`tests/studio/interpreter_words_test.gd::test_a_pokemon_withdrawn_at_its_place_the_last_from_the_end`
+
+### STU-332 The player's back a script gives comes first in the next battles
+
+`set_player_back(picture_name)` keeps `graphics/battlers/<picture_name>.png`
+in the story as the player's picture from behind, before actor 1's
+battler and the appearance set (SSC-102's order); null or empty, the
+others again.
+
+- **Given** actor 1's battler `hero_01`, **when** a script gives `player`,
+  **then** the battle shows `player`; emptied, `hero_01`.
+
+Tests: `tests/studio/interpreter_words_test.gd::test_the_player_s_back_given_kept_in_the_story_emptied_by_nothing`,
+`tests/studio/battle_player_test.gd::test_the_back_a_script_gave_comes_before_actor_1_s_battler_emptied_passed_over`
+
+### STU-333 The shops' words by their French names and the game state's
+
+`shop.ouvrir_magasin`, `ajouter_un_magasin_limite`,
+`ajouter_objets_magasin`, `enlever_objets_magasin`,
+`ouvrir_magasin_pokemon`, `ajouter_nouveau_magasin_pokemon`,
+`ajouter_pokemon_au_magasin` and `enlever_pokemon_du_magasin` are the
+interpreter's words by their French names; `create_new_limited_shop`,
+`refill_limited_shop`, `remove_from_limited_shop` and
+`remove_from_pokemon_shop`, the game state's shop's names.
+
+- **Given** no shop, **when** each is made, stocked and taken from by
+  those names, **then** they hold what the English names would; opened by
+  the French names, the shop screens show their goods and the script
+  waits.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_the_shops_words_by_their_french_names_and_the_game_state_s`
+
+### STU-334 `$env` tells inside from outside and the ground under the player by Studio's system tags
+
+`env.building()` holds with switch 20 (outside) off and no system tag
+under the player; `grass()`, as the reference's, with it on and no tag.
+`tall_grass()`, `very_tall_grass()`, `cave()`, `mount()`, `sand()` (wet
+sand too), `pond()`, `sea()`, `under_water()`, `ice()` and `snow()` (ice
+too) read Studio's system tag under the player (`studio_maps.gd`'s
+names). `get_zone_type(ice_prio := false)` numbers the ground: 1 tall
+grass to 10 ice, ice 9 unless `ice_prio`, wet sand 5, 0 for any other;
+`convert_zone_type(tag)` numbers a tag, wet sand 0. `can_fish()` holds
+facing a pond or the sea. Without the events, inside, no tag.
+
+- **Given** switch 20 off and no tag, **when** asked, **then** a
+  building; on, grass; on a tag, neither; off on a tag, not a building.
+- **Given** each tag under the player, **when** every word is asked,
+  **then** only its own holds (ice: ice and snow), its zone type the
+  reference's, ice 10 with `ice_prio`.
+- **Given** a pond, then the sea faced, **then** the player can fish;
+  standing on the sea facing grass, not.
+
+Tests: `tests/studio/env_words_test.gd::test_inside_or_outside_by_switch_20_with_no_tag_under_the_player`,
+`tests/studio/env_words_test.gd::test_the_ground_under_the_player_by_its_system_tag_and_its_number`,
+`tests/studio/env_words_test.gd::test_a_system_tag_as_its_zone_type_wet_sand_none`,
+`tests/studio/env_words_test.gd::test_fishing_on_the_pond_or_the_sea_faced`,
+`tests/studio/env_words_test.gd::test_the_words_answer_nothing_without_the_events`
+
+### STU-335 `$env` tells the moment of the day by switches 11 to 14
+
+`env.day()`, `night()`, `morning()` and `sunset()` hold while Studio's
+switch of that moment is on (11, 12, 13, 14, the day and night's
+`MOMENT_FLAGS`).
+
+- **Given** each of switches 11 to 14 alone on, **when** the four are
+  asked, **then** only that moment holds.
+
+Tests: `tests/studio/env_words_test.gd::test_the_moment_of_the_day_by_switches_11_to_14`
+
+### STU-336 `$env` tells the player's zone and the zones and world maps visited by Studio's numbers
+
+`env.current_zone()` (`get_current_zone`) is Studio's number of the
+current map's zone, -1 if none; `visited_zone(zone)` holds for a zone
+(its number, or the zone) the player entered; `visited_worldmap(n)` for
+a world map numbered `n` a zone of which the player entered.
+
+- **Given** no zone, **when** asked, **then** -1, none visited; on the
+  town (4) after visiting it and the isle (2), 4, town and isle visited,
+  not the cave (9) nor an unknown number.
+
+Tests: `tests/studio/env_words_test.gd::test_the_zone_and_the_world_maps_visited_by_studio_s_numbers`
+
+### STU-337 A character's steps and turns are a move route's, forced at once
+
+On a character (`gp`, `ge(n)`), `move_down`, `move_left`, `move_right`,
+`move_up`, the four aslant, `move_random`, `move_away_from_player`,
+`move_backward`, `jump(x_plus, y_plus)` and the turns `turn_down`…
+`turn_away_from_player` are the move route's step of that name, forced
+at once as a route of one step passed over when blocked; with
+`turn_enabled` false, a step as it faces, without turning.
+`turn_toward_character(character)` turns toward a character (Studio's
+view or the engine's); none while its direction is fixed.
+
+- **Given** an event facing down below the player, **when** each turn is
+  called, **then** it faces as the move route's would; its direction
+  fixed, it does not turn.
+- **Given** an event at (2, 2), **when** each step is called, **then** it
+  goes where the move route's would; `move_left(false)` steps left still
+  facing up.
+- **Given** an event below the player, **when** it steps away and jumps 2
+  left, **then** it is at (5, 10), then (3, 10); a jump into a wall,
+  none.
+
+Tests: `tests/studio/character_moves_test.gd::test_each_turn_as_a_move_route_s_none_while_its_direction_is_fixed`,
+`tests/studio/character_moves_test.gd::test_a_character_turned_toward_another_the_player_or_an_event`,
+`tests/studio/character_moves_test.gd::test_each_step_as_a_move_route_s_or_as_it_faces_without_turning`,
+`tests/studio/character_moves_test.gd::test_a_step_away_from_the_player_and_a_jump`
+
+### STU-338 A character's `through` and an event's lock
+
+`through` reads and sets whether it goes through walls and characters.
+`lock()` has an event face the player and keep still while a list runs
+(the engine's lock of an event), `unlock()` turns it back, `locked()`
+(`lock?`) tells; the player is never locked.
+
+- **Given** an event facing down below the player, **when** locked,
+  **then** it faces up, locked; unlocked, down again.
+- **Given** the player, **when** locked, **then** it is not.
+
+Tests: `tests/studio/character_moves_test.gd::test_through_read_and_set`,
+`tests/studio/character_moves_test.gd::test_an_event_locked_faces_the_player_then_turns_back_the_player_never`
+
+### STU-339 The cell and the event a character faces; the player looks at the main list's event
+
+`front_tile()` is the cell it faces, `[x, y]` from its map's origin;
+`front_tile_event()` Studio's view of the event of its map there at its
+level, `front_tile_event_id()` its number (null, 0 if none).
+`look_this_event()` turns it toward the event the main list runs for, as
+the reference's. Without the events, nothing.
+
+- **Given** the player at (5, 6) facing up, **when** asked, **then**
+  `[5, 5]`, no event; event 3 there, 3; on another level, none.
+- **Given** the main list run for an event right of the player, **when**
+  the player looks at it, **then** it faces right; no main event, it
+  does not turn.
+
+Tests: `tests/studio/character_moves_test.gd::test_the_cell_and_the_event_faced`,
+`tests/studio/character_moves_test.gd::test_the_player_looks_at_the_event_the_main_list_runs_for`,
+`tests/studio/character_moves_test.gd::test_the_words_do_nothing_without_the_events`
+
+### STU-340 The player saves or uses a skill on its Pokémon centre sheet until it returns
+
+`gp.enter_in_saving_state()` and `enter_in_using_skill_state()` hold the
+player's look's `pokecenter` state: it faces up (saving) or right (a
+skill), its drawings 0 to 3 a step each 12 ticks, the last kept.
+`return_to_previous_state()` lets the pose go and faces it the way it faced
+before the first pose (kept in the story's `studio_prelock_direction`,
+removed then), as the reference's. It lets no other held state go; on
+another character the words do nothing; a look without the sheet is told
+("no pokecenter sheet"), nothing held.
+
+- **Given** the player facing left, **when** it saves, **then** it faces
+  up, drawings 0, 1, 2, 3, then 3 kept; returned, nothing held, facing
+  left, no drawing kept, no value left.
+- **Given** a skill then saving, **when** it returns, **then** it faces as
+  before the skill.
+- **Given** `fish` held, **when** it returns, **then** `fish` stays; an
+  event's words: nothing.
+- **Given** a look without `pokecenter`, **when** it uses a skill,
+  **then** told once, nothing held, its direction kept.
+
+Tests: `tests/studio/player_poses_test.gd::test_saving_it_faces_up_its_four_drawings_the_last_kept_until_it_returns`,
+`tests/studio/player_poses_test.gd::test_a_skill_faces_right_and_a_second_pose_keeps_the_first_direction`,
+`tests/studio/player_poses_test.gd::test_returning_lets_no_other_state_go_and_another_character_poses_not`,
+`tests/studio/player_poses_test.gd::test_a_look_without_the_pokecenter_sheet_is_told_and_nothing_held`
+
+### STU-341 The player waters berries on Studio's `_misc2` sheet
+
+A look set from Studio's characters takes `<base>_<m|f>_misc2` as its
+`watering` state (and the sheets a list's look needs count it).
+`gp.enter_in_watering_berries_state()` holds it, the player's steps at
+their own pace; `leave_watering_berries_state()` lets it go, no other held
+state. On another character, nothing.
+
+- **Given** `hero_m_walk` and `hero_m_misc2`, **when** the look is set,
+  **then** its states are `walk` and `watering`.
+- **Given** the player, **when** it waters, **then** `watering` held, its
+  pace its own; an event leaving, held still; left, nothing held; `fish`
+  held, leaving keeps it.
+
+Tests: `tests/studio/player_poses_test.gd::test_the_look_takes_studio_s_misc2_sheet_as_watering`,
+`tests/studio/player_poses_test.gd::test_watering_berries_holds_its_sheet_at_the_walk_s_pace_until_left`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-342 `enter_in_running_state` changes nothing
+
+The engine's player runs by its run action. The reference's word, called
+while a list runs, walks again at its next frame (switch 52 on, then off).
+
+- **Given** the player, **when** a script makes it run, **then** it does
+  not run, nothing held, switch 52 off.
+
+Tests: `tests/studio/player_poses_test.gd::test_running_changes_nothing_the_run_action_runs`
+
+### STU-343 `find_path` flees a character or goes to its map's border
+
+`type: :Character_Reject` flees character `to` until farther than `radius`
+(a path `away`); `:Border` goes to its map's side `to` (`:north`, `:south`,
+`:east`, `:west`), the line `radius` cells inside it (a path to an
+`edge`); `:Coords` and `:Character`, or none, as before. A side, a target
+or a type it cannot take is told ("find_path to …", "find_path of type
+…"), nothing walked; a map of no size has no border.
+
+- **Given** event 4 on the 12 × 12 map, **when** it goes to each border
+  with radius 1, **then** up to y 1, down to y 10, right to x 10, left to
+  x 1; the map moved, the line moves with it.
+- **Given** `:Character_Reject` to the player, radius 4, **then** a path
+  away from it, radius 4; `:Character` and `"Coords"` go to it.
+- **Given** a cell to flee, the side `up`, the type `Spiral` or a map of
+  no size, **then** each told once, nothing walked.
+
+Tests: `tests/studio/path_and_particle_words_test.gd::test_a_path_to_each_border_of_the_map_within_its_radius`,
+`tests/studio/path_and_particle_words_test.gd::test_a_path_fleeing_a_character`,
+`tests/studio/path_and_particle_words_test.gd::test_what_a_path_cannot_go_to_is_told_and_nothing_walked`
+
+### STU-344 `fast_travel` runs the player to a cell or a border
+
+`fast_travel(x, y)` has the player find its way to cell (x, y) of its map,
+`fast_travel(side)` to its map's border; running, where the reference
+sets the player's speed (`ms`, 5) instead.
+
+- **Given** the player, **when** `fast_travel(3, 4)`, **then** a path to
+  (3, 4), running; `fast_travel(:west, nil, 4)`, a path to x 0, left.
+
+Tests: `tests/studio/path_and_particle_words_test.gd::test_fast_travel_runs_the_player_to_a_cell_or_a_border`
+
+### STU-345 A particle shown by a name shows once at a time
+
+`particles.add_named_particle(name, character, id, params)` shows the
+particle as `add_particle` does, unless the one last shown by `name` is
+still on. `add_particle` takes `params` too; neither reads them.
+
+- **Given** a particle on by name `seen`, **when** shown again by that
+  name, **then** nothing more; by another name, shown; once ended, shown
+  again by `seen`. On a number, not a character, nothing.
+
+Tests: `tests/studio/path_and_particle_words_test.gd::test_a_named_particle_shows_once_at_a_time`
+
+### STU-346 A local variable's true and false, as Ruby's
+
+`get_local_variable`'s `&"toggle"`, `&"and"`, `&"or"` and `&"xor"` work
+as Ruby's on the reference's variables: only false and nil are false, 0
+(the unset variable's) is true; `and` gives the operand if the variable
+is true, else the variable; `or` the variable if true, else the operand;
+`xor` two numbers' bits, or true or false against the operand's truth.
+Another `xor` is logged and changes nothing. True and false are kept by
+the story as the texts `studio:true` and `studio:false`, read back as
+true and false (a story value is a number or a text).
+
+- **Given** an unset variable, **when** toggled twice, then and 0, and
+  false, and true, or 7, xor true, xor nil, xor 0, or 4, **then** false,
+  true, 0, false, false, 7, 7, 7, 7, 7.
+- **Given** true set, **then** kept as `studio:true`, read as true; true
+  xor 1, false; xor 0, true; 6 xor 3, 5; a text xor 1, logged, kept.
+
+Tests: `tests/studio/event_words_test.gd::test_a_local_variable_s_true_and_false_as_ruby_s`
+
+### STU-347 Studio's words by their French and short names
+
+`demarrer_pc`, `set_ss`, `get_ss`, `attendre_event`,
+`attendre_fin_deplacement_cet_event`, `emotion_on_multiple_pnj`,
+`appel_menu_equipe`, `ajouter_pokemon`, `ajouter_stocker_pokemon`,
+`stocker_pokemon`, `ajouter_pokemon_param`, `renommer_pokemon`,
+`ajouter_renommer_pokemon`, `ajouter_oeuf` and `demarrer_combat` are the
+words the reference names so (`start_pc`, `set_self_switch`…,
+`add_pokemon` for both `ajouter_pokemon` and `ajouter_stocker_pokemon`).
+
+- **Given** a script, **when** it calls each, **then** each does as the English
+  word: the local switch set and read, the waits held, the emotions shown,
+  the PC and the party screen opened until closed, the Pokémon added,
+  stored, named, the egg given, the wild battle of two played.
+
+Tests: `tests/studio/french_names_test.gd::test_local_switches_and_waits_by_their_short_and_french_names`,
+`tests/studio/french_names_test.gd::test_emotions_over_several_characters_by_the_french_name`,
+`tests/studio/french_names_test.gd::test_the_pc_and_the_party_menu_by_their_french_names`,
+`tests/studio/pokemon_words_test.gd::test_the_french_names_add_store_and_name_pokemon_as_the_english_ones`,
+`tests/studio/battle_words_test.gd::test_the_wild_battle_word_by_its_french_name`
+
+### STU-348 A message the script waits for, its choices
+
+`await message(text, cancel_type := 0, ...choices)` shows `text` (or the
+line of Studio's file it names, `"19, 168"`) and waits until it is read;
+the player turns to this event first, unless Studio's switch 28
+(`MSG_Noturn`) is on. With choices, it asks them and returns the one
+taken, from 0; `cancel_type`, from 1, the one cancelling takes, 0 none.
+Without choices it returns 0; without a dialogue, -1 (logged).
+
+- **Given** an event left of the player, **when** its script says a
+  message, **then** the player faces it, the script holds until it is
+  read, and gets 0; with switch 28 on, the player stays as it stood.
+- **Given** three choices, **when** the third is taken, **then** 2;
+  cancelled with `cancel_type` 2, 1; with 0, cancelling does nothing.
+- **Given** no dialogue, **when** a message is said, **then** -1, logged
+  once; a yes or no is false.
+
+Tests: `tests/studio/message_words_test.gd::test_a_message_waits_until_read_the_player_turned_to_the_event`,
+`tests/studio/message_words_test.gd::test_a_message_s_choices_return_the_one_taken_and_cancel_takes_cancel_type_s`,
+`tests/studio/message_words_test.gd::test_without_a_dialogue_a_message_is_minus_one_and_a_yes_no_false`
+
+### STU-349 A yes or a no
+
+`await yes_no_choice(text, yes := null, no := null)` asks `text` with the
+engine's yes and no (`wg.yes`, `wg.no`), or the words given; cancelling
+takes the no. True if the yes is taken.
+
+- **Given** the question, **when** the yes is taken, **then** true; the
+  no or a cancel, false; with "Boy" and "Girl", those are the choices.
+
+Tests: `tests/studio/message_words_test.gd::test_yes_no_choice_is_true_on_the_yes_its_cancel_the_no`
+
+### STU-350 Studio's system messages by name
+
+`await show_message(name, options := {})` says Studio's message `name`,
+as `message()`: `received_pokemon`, `give_nickname_question`,
+`is_nickname_correct_qesion`, `pokemon_stored_to_box` (its file 8999),
+`bag_store_item_in_pocket` (its item file, line 9),
+`pokemon_shop_unavailable` (file 9003). `options`, Ruby's keyword
+arguments, give its values as the reference's: `pokemon` (`pokemon_1`…)
+`[VAR PKNAME(000n)]` the species' name and `[VAR PKNICK(000n)]` its own,
+`item` (`item_1`…) `[VAR ITEM2(000n)]` the item's name (its id or Studio's
+number), `num1`, `num2`, `num3` (`num1_1`…) the number codes, `header` a
+text before it, another key (`"[TEAM]"`) that token. Another name: logged,
+nothing said.
+
+- **Given** a nicknamed Pokémon, **when** `received_pokemon` is said with
+  it and a header, **then** the header, the nickname and the species'
+  name show, a second Pokémon's too; an item's message shows its name by
+  Studio's number, its number and a token's value; a line not imported
+  is Studio's own; an unknown name is logged once.
+
+Tests: `tests/studio/message_words_test.gd::test_show_message_says_a_system_message_its_values_from_its_options`
+
+### STU-351 The player's name asked
+
+`await name_player(default_name, character_filename, max_char := 12,
+options := {})` opens the naming screen, `default_name` to start with,
+`max_char` letters at most, the sheet `characters/<character_filename>`
+beside it; the name confirmed is the trainer's. `options`: `message`,
+the question as `[file, line]` of Studio's text files (`[43, 0]`), or a
+text; `set_appearance` (true) gives the player the look of
+`character_filename` without its gender and state ending (`_m_walk`,
+`_f_…`, `_nb…`), whose `m` or `f` sets the gender played. The gender is
+set before the name: the engine's trainer keeps a name for each.
+
+- **Given** `"Red"`, `"hero_f_walk"` and 5, **when** "dy" is typed,
+  **then** the screen allowed 5 letters, a girl named "Reddy" is played,
+  her look `hero`.
+- **Given** `set_appearance = false` and a question, **when** confirmed,
+  **then** "Ash", the look and gender kept, 12 letters allowed.
+
+Tests: `tests/studio/message_words_test.gd::test_name_player_names_the_trainer_and_gives_its_look_and_gender`,
+`tests/studio/message_words_test.gd::test_name_player_s_keywords_its_question_and_no_look`
+
+### STU-352 The camera slides to an event or a cell
+
+`await move_camera_to_event(event_id, duration, block_interpreter := true,
+options := {})` slides the view over `duration` seconds until event
+`event_id` (-1 the player) is at its centre, held within the map; it stays
+so, the player walking, until moved again. `move_camera_to_tiles(x, y, …)`
+slides it to cell (`x`, `y`) of the map shown, counted from its origin.
+The script waits unless `block_interpreter` is false; Ruby's keyword
+argument `distortion` (in `options`, or in place of `block_interpreter`)
+is `UNICITY_DISTORTION` (steady, the default) or `SMOOTH_DISTORTION` (the
+reference's `1 − cos(π/2 · t^1.5)^5`); another is logged and steady. A
+move takes the last one's place, from where the view is. Event 0 or one
+missing: nothing.
+
+- **Given** an event 3 cells right of the player, **when** the camera
+  moves to it, **then** the view is 3 cells right once the script goes on;
+  to -1, back on the player; to 0, even from an event's script, or 9,
+  unchanged.
+- **Given** a move not blocking, **when** awaited, **then** the script goes
+  on at once and the view arrives after; a move from 3 cells right starts
+  there; a move after it stops it.
+- **Given** a map placed 2 cells right and 1 down, **when** the camera
+  moves to cell (5, 2), **then** that cell of the map, 4 cells above the
+  player.
+
+Tests: `tests/studio/camera_words_test.gd::test_the_view_slides_to_an_event_the_script_waiting`,
+`tests/studio/camera_words_test.gd::test_the_view_slides_to_a_cell_the_script_going_on_if_not_blocking`,
+`tests/studio/camera_words_test.gd::test_the_camera_s_distortions_steady_or_slow_at_both_ends`
+
+### STU-353 The party's Pokémon given levels or experience
+
+`await give_level(index, amount, options := {})` grows the party's
+Pokémon `index` by `amount` levels as a Rare Candy does (PKM-057,
+PKM-058): each level's sound, message and stats screen, its moves
+taught, then whether it evolves. `await give_exp(index, amount, …)`
+gives it `amount` experience, a level at a time, without the stats
+screen (`give_experience`); `index` is held within the party, as the
+reference's. `give_level_all` and `give_exp_all` do so for each.
+`options`, Ruby's keyword `force_evolution`: the evolution may not be
+cancelled (PTY-090). An egg, or one at the level limit, is left as it is;
+`give_level` on an index with no Pokémon is logged.
+
+- **Given** Pichu at 9 evolving at 11, **when** given 3 levels, **then**
+  three stats screens, one evolution, a Pikachu at 12.
+- **Given** a Pichu at 5, **when** given 10 experience at index 7, **then**
+  10 more; given its next level's at -2, level 6, no stats screen.
+- **Given** a Pichu, an egg and one at the limit, **when** all are given 2
+  levels, **then** only the first grows; experience the same.
+
+Tests: `tests/studio/grow_words_test.gd::test_give_level_grows_as_a_rare_candy_its_stats_shown_then_it_evolves`,
+`tests/studio/grow_words_test.gd::test_an_evolution_cancelled_unless_forced`,
+`tests/studio/grow_words_test.gd::test_give_exp_gains_experience_without_the_stats_its_index_held_in_the_party`,
+`tests/studio/grow_words_test.gd::test_the_whole_party_an_egg_and_one_at_the_limit_left_as_they_are`
+
+Why: the reference's `give_level` says each level without the stats
+screen; the engine's one way of growing a level shows them.
+
+### STU-354 Studio's switches 56 to 60 say the weather shown
+
+The `weather` config's `weather_flags` turns story flags on while their
+weather shows, those of the others cleared, as soon as it changes: a
+zone's, a map's, an event's, Defog's `none`. A Studio project's, imported
+or installed: 56 rain (an event's storm too), 57 sun, 58 sandstorm, 59
+hail and snow, 60 fog.
+
+- **Given** rain, snow then hail, **when** each shows, **then** only its
+  flags are on; a flag two share stays on; cleared on the map, none.
+- **Given** a Studio project, **when** the player enters a zone of rain,
+  then one of snow, **then** switch 56 is on at once, then 59 alone.
+
+Tests: `tests/weather/weather_test.gd::test_the_flags_of_the_weather_shown_are_on_the_others_cleared`,
+`tests/studio/weather_switches_test.gd::test_a_zone_s_weather_turns_its_switch_on_at_once_the_last_one_s_off`,
+`tests/studio/data_import_test.gd::test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise`
+
+Why: the reference sets these switches only through `apply_weather`
+(an event's weather, a zone's, a battle's), and lists 59 twice, so its
+hail turns 59 off as soon as it is on and its snow has none; here they
+follow the weather shown on the map, a battle's own weather left out.
+
+### STU-355 `$env`'s weather by the reference's numbers and names
+
+`env.apply_weather(id, duration)` puts the reference's weather on, by its
+number (0 none, 1 rain, 2 sun, 3 sandstorm, 4 hail, 5 fog, 6 harsh sun,
+7 heavy rain, 8 strong winds, 9 snow) or name, at the weather's power:
+its hail and snow as the engine's snow, its harsh sun and heavy rain as
+sun and rain, its strong winds and an unknown one as none.
+`current_weather()`, `current_weather_db_symbol()` and the questions
+(`rain()`, `global_rain()`, `hail()`, `global_snowing()`, `normal()`…)
+read the weather shown back: a snow as its hail, a storm as its rain, a
+weather it has not as none.
+
+- **Given** the rain at power 4, **when** a script calls
+  `env.apply_weather(4)`, **then** snow shows at power 4, read as hail
+  (4), `global_snowing()` too.
+- **Given** a game's own `hardrain`, **when** it shows, **then**
+  `hardrain()` and `global_rain()`, number 7.
+
+Tests: `tests/studio/env_words_test.gd::test_the_weather_put_on_and_read_by_the_reference_s_numbers_and_names`,
+`tests/studio/env_words_test.gd::test_the_words_answer_nothing_without_the_events`
+
+Why: the reference's `apply_weather` sets its environment's weather (the
+one battles take) and its switches but draws nothing, the screen's
+weather drawn apart; the engine has one weather, the one shown, so it is
+put on there and shows. Its `duration` (a
+battle's) and `weather_duration` are left out. Its zones' and events'
+snow is its hail, so `snowing()` holds only for a weather the engine never
+shows.
 
 ## Studio's PC
 

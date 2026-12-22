@@ -1,6 +1,6 @@
 ## Studio's keys as its scripts read them (`Input.press?`, `Input.trigger?`):
-## each button's action, `studio_keys.gd`'s. A button with none (START,
-## SELECT…) is reported, never held. The Studio layer's; nothing of the
+## each button's action, `studio_keys.gd`'s. A name that is no button is
+## reported, never held. The Studio layer's; nothing of the
 ## engine depends on it.
 extends RefCounted
 

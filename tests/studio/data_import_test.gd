@@ -925,10 +925,11 @@ func test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherw
 	_world.sandbox.write_json(
 		"config/weather.json", {"outside_only": true, "zone_fade_seconds": 0.0}
 	)
+	assert_str(_importer.write_weather_config()).is_equal(path)
+	written = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert_array([written["outside_only"], written["zone_fade_seconds"]]).is_equal([true, 0.0])
+	assert_array(written["weather_flags"]["snow"]).is_equal(["switch_59"])
 	assert_str(_importer.write_weather_config()).is_empty()
-	assert_that(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
-		{"outside_only": true, "zone_fade_seconds": 0.0}
-	)
 
 
 func test_the_summary_s_config_as_studio_s_settings_unless_the_game_has_its_own() -> void:

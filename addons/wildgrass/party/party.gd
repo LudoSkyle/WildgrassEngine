@@ -174,9 +174,9 @@ func use_item(id: StringName) -> int:
 ## gained, the `level_up` sound, `grew_text` said, the `level_up` screen
 ## showing its stats until confirmed, that level's moves taught; then,
 ## gained or not, whether it evolves by level (`evolve()`, the player may
-## cancel), as the reference's: one at the level limit may still evolve.
-## Stops at the limit; returns the levels gained.
-func grow(pokemon: WgPokemon, levels := 1) -> int:
+## cancel, unless `forced`), as the reference's: one at the level limit may
+## still evolve. Stops at the limit; returns the levels gained.
+func grow(pokemon: WgPokemon, levels := 1, forced := false) -> int:
 	var gained := 0
 	for _level in levels:
 		var stats := pokemon.level_up()
@@ -185,7 +185,7 @@ func grow(pokemon: WgPokemon, levels := 1) -> int:
 			await _grown(pokemon, stats)
 		var evolution := evolution_of(pokemon)
 		if not evolution.is_empty():
-			await evolve(pokemon, evolution)
+			await evolve(pokemon, evolution, forced)
 		if stats.is_empty():
 			break
 	return gained
@@ -195,9 +195,9 @@ func grow(pokemon: WgPokemon, levels := 1) -> int:
 ## experience item does: each level gained, the `level_up` sound,
 ## `grew_by_experience_text` said, no stats shown, that level's moves
 ## taught, then whether it evolves by level (`evolve()`, the player may
-## cancel); evolved, it goes on growing. What goes past the level limit is
-## lost. Returns the levels gained.
-func give_experience(pokemon: WgPokemon, amount: int) -> int:
+## cancel, unless `forced`); evolved, it goes on growing. What goes past the
+## level limit is lost. Returns the levels gained.
+func give_experience(pokemon: WgPokemon, amount: int, forced := false) -> int:
 	var gained := 0
 	var left := amount
 	while left > 0 and pokemon.experience_to_next() > 0:
@@ -210,7 +210,7 @@ func give_experience(pokemon: WgPokemon, amount: int) -> int:
 		await _grown(pokemon, grown[0], grew_by_experience_text)
 		var evolution := evolution_of(pokemon)
 		if not evolution.is_empty():
-			await evolve(pokemon, evolution)
+			await evolve(pokemon, evolution, forced)
 	return gained
 
 
