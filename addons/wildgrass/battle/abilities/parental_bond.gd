@@ -17,6 +17,7 @@ const ONE_BLOW: Array[StringName] = [
 	&"ohko",
 	&"fling",
 	&"explosion",
+	&"misty_explosion",
 	&"final_gambit",
 	&"uproar",
 	&"rollout",

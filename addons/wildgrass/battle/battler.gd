@@ -105,6 +105,11 @@ var attack_order := -1
 var planned_move: WgMove
 ## It has acted this turn.
 var acted := false
+## The last turn a stat of its rose, and the last one fell, by a stage
+## changed (`change_stage()` of `battle_statuses.gd`: Burning Jealousy, Lash
+## Out); -1: none since it came out.
+var raised_on := -1
+var lowered_on := -1
 ## A bag item was used in its place this turn (Core Enforcer).
 var used_item := false
 ## It changed places this turn (a triple's Shift): a move it aimed at the
