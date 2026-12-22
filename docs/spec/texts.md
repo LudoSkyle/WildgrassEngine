@@ -350,6 +350,14 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.card.time_separator` | : (between the hours and the minutes of Studio's card) | `100025:6` |
 | `wg.card.key_quit` | : quit (Studio's card) | `9000:115` |
 
+**Hall of Fame**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.hall_of_fame.welcome` | Hall of Fame (each Pokémon's window, its team's phase) | `100032:109` |
+| `wg.hall_of_fame.champion` | Congratulations on becoming Pokémon League Champion! (its champion's phase) | `100032:111` |
+| `wg.hall_of_fame.champion_girl` | Congratulations on becoming Pokémon League Champion! (its champion's phase, the girl played) | `100032:112` |
+
 **Party screen**
 
 | Key | English | Studio line |
