@@ -73,6 +73,9 @@ var ability: StringName = &"":
 var own_ability: StringName = &""
 ## It Mega Evolved (step 11): it stays so until the battle ends.
 var mega := false
+## The abilities it used that work once a battle (Intrepid Sword); kept as it
+## leaves the field.
+var abilities_used: Array[StringName] = []
 ## The effects of its ability and its held item, made by the battle
 ## (`battle_field.gd`); null until asked, or with none.
 var ability_effect: WgAbilityEffect
@@ -105,6 +108,11 @@ var attack_order := -1
 var planned_move: WgMove
 ## It has acted this turn.
 var acted := false
+## The last turn a stat of its rose, and the last one fell, by a stage
+## changed (`change_stage()` of `battle_statuses.gd`: Burning Jealousy, Lash
+## Out); -1: none since it came out.
+var raised_on := -1
+var lowered_on := -1
 ## A bag item was used in its place this turn (Core Enforcer).
 var used_item := false
 ## It changed places this turn (a triple's Shift): a move it aimed at the

@@ -23,6 +23,18 @@ const STATS: Dictionary[StringName, StringName] = {
 const FACTOR := 1.5
 
 
+## True if `battler` is held to the move it used last since it came onto the
+## field, not `move` (a Choice item, Gorilla Tactics).
+static func locked_out(battler: WgBattler, move: WgMove) -> bool:
+	if move.id == &"struggle":
+		return false
+	for index in range(battler.history.size() - 1, -1, -1):
+		var used: WgMove = battler.history[index]["move"]
+		if used.id != &"struggle":
+			return battler.history[index]["turn"] > battler.came_out and used.id != move.id
+	return false
+
+
 func stat_modifier(stat: StringName) -> float:
 	return FACTOR if STATS.get(name) == stat else 1.0
 
@@ -53,13 +65,7 @@ func on_move_prevention_user(
 func _refuses(move: WgMove) -> bool:
 	if name == &"assault_vest":
 		return move.category == WgMove.Category.STATUS and not _dancing()
-	if move.id == &"struggle":
-		return false
-	for index in range(holder.history.size() - 1, -1, -1):
-		var used: WgMove = holder.history[index]["move"]
-		if used.id != &"struggle":
-			return holder.history[index]["turn"] > holder.came_out and used.id != move.id
-	return false
+	return locked_out(holder, move)
 
 
 func _dancing() -> bool:

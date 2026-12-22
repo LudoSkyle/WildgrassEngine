@@ -6156,3 +6156,157 @@ Population Bomb (7 with the Loaded Dice, 10 with Skill Link).
 
 Tests: `tests/battle/newer_blows_test.gd::test_the_ai_weighs_the_blows_each_may_land`,
 `tests/battle/newer_blows_test.gd::test_the_ai_weighs_water_shuriken_s_blows_from_its_form`
+
+### MOV-383 Psyblade has half more power on an Electric Terrain
+
+`terrain_boosting`: 1.5 times its power, rounded down, while the terrain its
+move is given in `TERRAINS` is on, its user grounded or not, as the
+reference's.
+
+- **Given** an Electric Terrain, **when** Psyblade (80) is used, **then**
+  120 power, from a Flying type too; on another terrain, 80.
+
+Tests: `tests/battle/newer_terrain_test.gd::test_psyblade_has_half_more_power_on_an_electric_terrain_its_user_grounded_or_not`,
+`tests/battle/newer_terrain_test.gd::test_another_terrain_boosting_move_keeps_its_power`
+
+### MOV-384 Terrain Pulse takes the terrain's type, and doubles from a user it reaches
+
+`terrain_pulse`: Electric, Grass, Fairy or Psychic by the terrain, its user
+grounded or not, as the reference's; twice its power only when the terrain
+reaches its user (`on_terrain()`: grounded, not out of reach). The move
+played is a copy, so its immunities and its same type's bonus follow.
+
+- **Given** a Grassy Terrain, **when** a grounded user uses Terrain Pulse
+  (50), **then** a Grass move of 100; from a Flying type, a Grass move of
+  50; with no terrain, a Normal move of 50.
+
+Tests: `tests/battle/newer_terrain_test.gd::test_terrain_pulse_takes_the_terrain_s_type_and_doubles_from_a_grounded_user`
+
+### MOV-385 Expanding Force strikes every foe next to its user on a Psychic Terrain
+
+`expanding_force`: from a user a Psychic Terrain reaches, 1.5 times its
+power, on every foe next to it, whomever it was aimed at. Each foe is
+reached, protected and hit on its own; several, the spread's factor on each
+(`spread_factor`), as any spread move.
+
+- **Given** a double on a Psychic Terrain, **when** a grounded user uses
+  Expanding Force on one foe, **then** both are hit at 120 power times the
+  spread's factor; one of them protected, the other alone.
+- **Given** a Flying user, or no Psychic Terrain, **when** it is used,
+  **then** the foe aimed at alone, at 80.
+
+Tests: `tests/battle/newer_terrain_test.gd::test_expanding_force_strikes_one_foe_with_its_power_off_a_psychic_terrain`,
+`tests/battle/newer_terrain_test.gd::test_expanding_force_strikes_every_foe_half_harder_on_a_psychic_terrain`,
+`tests/battle/newer_terrain_test.gd::test_expanding_force_spares_a_protected_foe_and_is_whole_on_the_one_left`
+
+Why: Better than the reference: it hits the second foe past its accuracy
+and its protections, and neither with the spread's factor.
+
+### MOV-386 Rising Voltage doubles on a target an Electric Terrain reaches
+
+`rising_voltage`: the target alone counts, its user grounded or not.
+
+- **Given** an Electric Terrain, **when** Rising Voltage (70) is used on a
+  grounded target, **then** 140 power; on a Flying type, 70.
+
+Tests: `tests/battle/newer_terrain_test.gd::test_rising_voltage_doubles_on_a_target_an_electric_terrain_reaches`
+
+### MOV-387 Misty Explosion is an Explosion with half more power on a Misty Terrain
+
+`misty_explosion`: Explosion's rules (its user faints; Damp stops it;
+Parental Bond strikes it once), 1.5 times its power on a Misty Terrain, its
+user grounded or not, as the reference's.
+
+- **Given** a Misty Terrain, **when** Misty Explosion (100) is used,
+  **then** 150 power, and its user faints.
+- **Given** a Pokémon of Damp on the field, **when** it is used, **then**
+  "But it failed!", its user standing.
+
+Tests: `tests/battle/newer_terrain_test.gd::test_misty_explosion_has_half_more_power_on_a_misty_terrain_and_faints_its_user`,
+`tests/battle/newer_terrain_test.gd::test_damp_stops_misty_explosion_and_parental_bond_strikes_it_once`
+
+### MOV-388 Grassy Glide goes first on a Grassy Terrain
+
+`grassy_glide`: `basic`; the terrain gives it priority + 1
+(`move_priority()` of `effects/terrain.gd`) from a user it reaches.
+
+- **Given** a Grassy Terrain, **when** a slower grounded Pokémon uses Grassy
+  Glide, **then** it strikes before a foe's move of priority 0; from a
+  Flying type, or with no terrain, by its speed.
+
+Tests: `tests/battle/newer_terrain_test.gd::test_grassy_glide_goes_first_on_a_grassy_terrain_from_a_grounded_user`,
+`tests/battle/newer_terrain_test.gd::test_a_slower_grassy_glide_strikes_before_a_faster_foe`
+
+### MOV-389 Last Respects adds its power for each time its party fainted
+
+`last_respects`: its power × (1 + the faints of its user's trainer's
+Pokémon in the battle, `ko` of their `damage_taken`), 101 times at most. One
+revived and fainted again counts twice; another trainer's of the same side
+does not count.
+
+- **Given** two faints in its user's party, **when** Last Respects (50) is
+  used, **then** 150 power.
+
+Tests: `tests/battle/newer_turn_test.gd::test_last_respects_adds_its_power_for_each_time_its_party_fainted`,
+`tests/battle/newer_turn_test.gd::test_last_respects_goes_up_to_101_times_its_power`
+
+### MOV-390 Lash Out doubles when a stat of its user fell this turn
+
+`lash_out` reads `lowered_on` of `WgBattler`: the last turn a stage of its
+changed down (`change_stage()`), by its own move or another's. A stage kept
+from falling, or at its bound, does not count; leaving the field forgets it.
+
+- **Given** a user whose Speed fell, then its Attack rose, this turn,
+  **when** it uses Lash Out (75), **then** 150 power; the turn after, 75.
+
+Tests: `tests/battle/newer_turn_test.gd::test_lash_out_doubles_when_a_stat_of_its_user_fell_this_turn`,
+`tests/battle/newer_turn_test.gd::test_a_stage_kept_from_changing_does_not_count`,
+`tests/battle/newer_turn_test.gd::test_a_pokemon_leaving_the_field_forgets_its_stats_changed`
+
+Why: Better than the reference: it reads the last change alone, so a rise
+after the fall hides it; the main games count any fall of the turn.
+
+### MOV-391 Burning Jealousy burns, Alluring Voice confuses, those a stat of which rose this turn
+
+`burning_jealousy`, `alluring_voice`: `basic`, then a burn or a confusion,
+no draw, for each target whose `raised_on` is this turn, whatever the
+move's `statuses` say. Behind a doll, nothing.
+
+- **Given** two foes, one with a stat risen this turn, **when** Burning
+  Jealousy hits both, **then** that one alone is burnt, a stat of its fallen
+  since or not.
+
+Tests: `tests/battle/newer_turn_test.gd::test_burning_jealousy_and_alluring_voice_touch_only_those_risen_this_turn`,
+`tests/battle/newer_turn_test.gd::test_a_rise_of_the_turn_before_does_not_count_nor_one_behind_a_doll`
+
+Why: Better than the reference: it reads the last change alone, as for Lash
+Out.
+
+### MOV-392 Fishious Rend doubles on a target that has not acted
+
+`fishious_rend` (Fishious Rend, Bolt Beak): twice its power on a target
+that has not acted this turn, one sent out this turn included, even if it
+acted on its last turn out: every Pokémon's `acted` is cleared as a turn
+starts, on the field or not (Payback reads it too).
+
+- **Given** a faster user, **when** it uses Fishious Rend, **then** twice
+  its power; a slower one, its power.
+- **Given** a foe switching, **when** Fishious Rend hits the one sent out,
+  **then** twice its power.
+
+Tests: `tests/battle/newer_turn_test.gd::test_fishious_rend_doubles_on_a_target_that_has_not_acted`,
+`tests/battle/newer_turn_test.gd::test_fishious_rend_doubles_on_a_target_sent_out_this_turn_having_acted_before`
+
+### MOV-393 Make It Rain scatters coins for each target it hurt
+
+`make_it_rain`: `self_stat` (its user's Special Attack −1, once), then Pay
+Day's rule: its user's level × 5 for each target, "Coins were scattered
+everywhere!" once; the player's party alone.
+
+- **Given** a double, **when** the player's Pokémon of level 50 hits both
+  foes, **then** 500 coins, and its Special Attack −1.
+- **Given** a foe's, or an ally trainer's, **when** it is used, **then**
+  no coins and no words.
+
+Tests: `tests/battle/newer_turn_test.gd::test_make_it_rain_scatters_coins_for_each_target_and_lowers_its_user_s_stat`,
+`tests/battle/newer_turn_test.gd::test_make_it_rain_of_a_foe_or_an_ally_trainer_scatters_nothing`

@@ -56,6 +56,7 @@ const EXPECTED_TYPES: Dictionary[StringName, StringName] = {
 	&"dragon_fang": &"dragon",
 	&"black_glasses": &"dark",
 	&"metal_coat": &"steel",
+	&"fairy_feather": &"fairy",
 }
 
 var _world: World
@@ -186,6 +187,40 @@ func test_muscle_band_and_wise_glasses_strengthen_their_category_by_1_1() -> voi
 	assert_float(glasses.base_power_multiplier(own, foe, physical, 40)).is_equal(1.0)
 
 
+func test_punching_glove_strengthens_the_punches_by_1_1_and_they_touch_nothing() -> void:
+	var battle := _battle([_mon()], [_mon()])
+	var own := _own(battle)
+	var foe := _foe(battle)
+	var punch := _world.moves.find(&"mega_punch")
+	var contact := _played(&"normal")
+	contact.flags.assign([&"contact"])
+	assert_bool(BattleField.makes_contact(own, punch)).is_true()
+	var glove := _holding(battle, &"punching_glove")
+	assert_float(glove.base_power_multiplier(own, foe, punch, 80)).is_equal(1.1)
+	assert_float(glove.base_power_multiplier(own, foe, contact, 40)).is_equal(1.0)
+	assert_float(glove.base_power_multiplier(foe, own, punch, 80)).is_equal(1.0)
+	assert_bool(BattleField.makes_contact(own, punch)).is_false()
+	assert_bool(BattleField.makes_contact(own, contact)).is_true()
+	assert_bool(BattleField.makes_contact(foe, punch)).is_true()
+	own.ability = &"klutz"
+	assert_bool(BattleField.makes_contact(own, punch)).is_true()
+
+
+func test_a_mask_strengthens_every_move_of_ogerpon_only_by_1_2() -> void:
+	var battle := _battle([_mon()], [_mon()])
+	var own := _own(battle)
+	var foe := _foe(battle)
+	for mask: StringName in [&"wellspring_mask", &"hearthflame_mask", &"cornerstone_mask"]:
+		var effect := _holding(battle, mask)
+		own.pokemon.species = &"ogerpon"
+		for type: StringName in [&"grass", &"normal"]:
+			assert_float(effect.base_power_multiplier(own, foe, _played(type), 40)).is_equal(1.2)
+		foe.pokemon.species = &"ogerpon"
+		assert_float(effect.base_power_multiplier(foe, own, _played(&"grass"), 40)).is_equal(1.0)
+		own.pokemon.species = &"plainmon"
+		assert_float(effect.base_power_multiplier(own, foe, _played(&"grass"), 40)).is_equal(1.0)
+
+
 # --- Orbs and Soul Dew ---------------------------------------------------------
 
 
@@ -197,6 +232,9 @@ func test_an_orb_strengthens_its_two_types_for_its_one_species() -> void:
 		&"adamant_orb": [&"dialga", &"dragon", &"steel"],
 		&"lustrous_orb": [&"palkia", &"dragon", &"water"],
 		&"griseous_orb": [&"giratina", &"dragon", &"ghost"],
+		&"adamant_crystal": [&"dialga", &"dragon", &"steel"],
+		&"lustrous_globe": [&"palkia", &"dragon", &"water"],
+		&"griseous_core": [&"giratina", &"dragon", &"ghost"],
 	}
 	for orb: StringName in cases:
 		var expected: Array = cases[orb]

@@ -180,6 +180,17 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.acquired": "100019:405",
 	"wg.battle.swapped_abilities": "100019:508",
 	"wg.battle.mummy": "100019:463",
+	"wg.battle.lingering_aroma": "100066:1610",
+	"wg.battle.tablets_of_ruin": "100066:1658",
+	"wg.battle.sword_of_ruin": "100066:1654",
+	"wg.battle.vessel_of_ruin": "100066:1650",
+	"wg.battle.beads_of_ruin": "100066:1662",
+	"wg.battle.supersweet_syrup": "100066:1750",
+	"wg.battle.supreme_overlord": "100066:1666",
+	"wg.battle.orichalcum_pulse": "100066:1686",
+	"wg.battle.orichalcum_pulse.already": "100066:1690",
+	"wg.battle.hadron_engine": "100066:1694",
+	"wg.battle.hadron_engine.already": "100066:1698",
 	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.type_changed": "100019:899",
@@ -226,6 +237,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.yawn.failed_to_affect": "100059:2048",
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
+	"wg.battle.throat_spray": "100019:950",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
@@ -709,6 +721,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.smoke_ball")
 			or key.begins_with("wg.battle.power_herb")
 			or key.begins_with("wg.battle.white_herb")
+			or key.begins_with("wg.battle.throat_spray")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")
 		):

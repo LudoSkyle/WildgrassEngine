@@ -6,7 +6,8 @@
 ## - electric: their Electric moves × `terrain_boost`; they don't fall
 ##   asleep;
 ## - grassy: their Grass moves × `terrain_boost`; 1/16 of their max HP
-##   back at each end of turn but its last; Earthquake, Bulldoze and
+##   back at each end of turn but its last; their Grassy Glide's
+##   priority + 1; Earthquake, Bulldoze and
 ##   Magnitude halved against them (the reference never halves them);
 ## - misty: no status nor confusion for them; Dragon moves halved against
 ##   them;
@@ -54,9 +55,10 @@ func _init(terrain: StringName, terrain_turns: int, battle: WgBattle = null) -> 
 ## `terrain` starts in place of the terrain on, for the `battle` config's
 ## `terrain_turns` (`terrain_extender_turns` when `user` holds a Terrain
 ## Extender), the one before ending first with its words, then its own
-## words (Electric Terrain, Electric Surge…). False, with nothing done, if
+## words (Electric Terrain, Electric Surge…), or `words`, a line about
+## `user`, in their place (Hadron Engine). False, with nothing done, if
 ## it is already on.
-static func start(battle: WgBattle, terrain: StringName, user: WgBattler) -> bool:
+static func start(battle: WgBattle, terrain: StringName, user: WgBattler, words := "") -> bool:
 	if not appliable(battle, terrain):
 		return false
 	var turns_on := (
@@ -70,7 +72,10 @@ static func start(battle: WgBattle, terrain: StringName, user: WgBattler) -> boo
 		_close(battle, battle.terrain)
 	battle.terrain = new(terrain, turns_on, battle)
 	_BattleAnimate.play(battle, null, &"terrains", terrain)
-	battle.say(STARTED[terrain])
+	if words.is_empty():
+		battle.say(STARTED[terrain])
+	else:
+		battle.say(words, {"pokemon": user.name()}, user)
 	_BattleField.tell_terrain(battle, terrain, last)
 	return true
 
@@ -90,6 +95,16 @@ func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical
 	):
 		return 0.5 if _BattleField.on_terrain(battle, target) else 1.0
 	return 1.0
+
+
+func move_priority(user: WgBattler, move: WgMove, priority: int) -> int:
+	if (
+		name == &"grassy_terrain"
+		and move.effect == &"grassy_glide"
+		and _BattleField.on_terrain(current_battle, user)
+	):
+		return priority + 1
+	return priority
 
 
 func on_status_prevention(

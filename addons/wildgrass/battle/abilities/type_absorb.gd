@@ -1,5 +1,5 @@
-## Water Absorb, Volt Absorb (feature 33, step 6c) and Dry Skin's Water
-## (step 6d, `dry_skin.gd`), as the reference's:
+## Water Absorb, Volt Absorb (feature 33, step 6c), Dry Skin's Water
+## (step 6d, `dry_skin.gd`) and Earth Eater, as the reference's:
 ## a move of its type from another, status moves too, doesn't reach the
 ## holder: its banner, then 1/4 of its max HP back, "{pokemon}'s HP was
 ## restored." or "{pokemon}'s HP is full!"; under Heal Block, full or not,
@@ -15,6 +15,7 @@ const TYPES: Dictionary[StringName, StringName] = {
 	&"water_absorb": &"water",
 	&"volt_absorb": &"electric",
 	&"dry_skin": &"water",
+	&"earth_eater": &"ground",
 }
 
 
