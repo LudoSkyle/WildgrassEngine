@@ -2876,6 +2876,120 @@ without its sign; `steps` the field steps'.
 
 Tests: `tests/studio/party_words_test.gd::test_the_level_limit_money_repel_and_steps_are_the_engine_s`
 
+## Studio's words on a Pokémon
+
+The words of Studio's view of a Pokémon (`actors.at(i)`, `PFM::Pokemon`),
+each on the engine's `WgPokemon`.
+
+### STU-310 A Pokémon's level is set within the limit, its experience read and set, a level gained
+
+`level` set takes the level within 1 and the level limit, its experience
+that level's, its HP as it was; `exp` reads its experience, set (never
+below 0) its level stays, as the reference's; `exp_lvl` is the experience
+its next level starts at. `level_up()` gains a level, the HP it had lost
+still lost; false at the limit.
+
+- **Given** Pikachu 10, **when** asked, **then** its experience is level
+  10's, `exp_lvl` level 11's; set to 20, level 20, its experience that
+  level's, its HP kept; to 500, 100; to 0, 1; `exp` 5000, level 1 still;
+  -3, 0.
+- **Given** Pikachu 10 with 3 HP lost, **when** `level_up()`, **then**
+  true, level 11, 3 HP lost still; with the limit at 11, false, 11.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_its_level_set_within_the_limit_and_its_experience_as_studio_s`,
+`tests/studio/pokemon_view_words_test.gd::test_level_up_gains_one_level_its_lost_hp_kept_none_at_the_limit`
+
+Why: the reference's `level_up` fills the experience and leaves the level
+to the next battle; here the level follows.
+
+### STU-311 Its held item, gender, nature and ability are read and set as Studio's
+
+`item_holding` and `item_db_symbol` are its held item's id, set its form
+following; `gender` is 0, 1 or 2, set as the reference's (a letter "i",
+"m", "f" too; the species' rate wins: one with no gender stays so, one
+always male or female too), `genderless()`, `male()`, `female()`;
+`nature_id` its nature's number, `nature_db_symbol` its id (empty if
+unknown); `ability` and `ability_db_symbol` its ability's id.
+
+- **Given** Pikachu, **when** its item, nature 15, ability and gender 2
+  are set, **then** the Pokémon has them, Modest, female; "M" male; 7
+  female; "x" genderless.
+- **Given** a male-only Nidoran and a genderless Magnemite, **when** set
+  female and male, **then** male and genderless.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_its_held_item_gender_nature_and_ability_read_and_set`
+
+### STU-312 A move is learnt while it knows fewer than four; a ribbon given once
+
+`learn_skill(move)` is true once learnt, null with four moves (nothing
+learnt), false for a move it knows or an unknown one; `skill_learnt(move,
+only_in_move_set)` (`has_skill`) holds for a move it knows, not as an
+egg, with false a move it has known too. `add_ribbon`, `remove_ribbon`
+and `ribbon(id)` give, take and ask a ribbon.
+
+- **Given** Pikachu knowing Tackle, having known Growl, **when**
+  Thunderbolt is learnt twice and an unknown move once, **then** true,
+  false, false; Growl not known, known before; Surf neither.
+- **Given** four moves, **when** Quick Attack is learnt, **then** null,
+  four moves, not learnt; Growl, known, false; an egg knows none.
+- **Given** a ribbon given twice, **then** it wears it once; taken, not.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_learn_skill_while_it_knows_fewer_than_four_and_skill_learnt`,
+`tests/studio/pokemon_view_words_test.gd::test_ribbons_given_once_taken_and_asked`
+
+### STU-313 `evolve_check` answers the party's evolution for Studio's reasons
+
+`evolve_check(reason, extend_data)`: `level_up`, `trade`, `stone`
+(`extend_data` the item), `tradeWith` (`extend_data` the Pokémon traded
+with) as the party's `evolution_of` answers them: `[species, form]`,
+false if none (an Everstone held, none). A view made without the party
+(the PC's, the day care's) answers false.
+
+- **Given** Pikachu 10 evolving by Thunder Stone into Raichu form 1, by
+  trade with a Pichu into Pichu, at 30 into Raichu, **when** asked,
+  **then** none by level, Raichu 1 by Thunder Stone, none by Fire Stone,
+  Pichu traded with a Pichu, none by trade or an unknown reason; at 30,
+  Raichu 0; holding an Everstone, none.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_evolve_check_answers_the_party_s_evolution_for_studio_s_reasons`
+
+### STU-314 A status is taken with none or forced, alive only, and asked
+
+`status_poison`, `status_paralyze`, `status_burn`, `status_frozen`,
+`status_sleep(forcing, turns)` give it a status when it has none or with
+`forcing`, alive only: true if it took; `status_toxic` is forced unless
+told not to, its count from 0; a sleep lasts `turns`, else 2 to 5 drawn,
+halved with Early Bird. `poisoned()`, `paralyzed()`, `burn()` (`burnt`),
+`asleep()`, `frozen()`, `toxic()`, `has_status()` ask; `status` and
+`status_count` read and set; `fully_heal()` heals all.
+`can_be_poisoned()` (not Poison nor Steel), `can_be_paralyzed()` (not
+Electric), `can_be_burn()` (not Fire), `can_be_asleep()`,
+`can_be_frozen(skill_type)` (not Ice against Studio's type 6) hold with no
+status.
+
+- **Given** Pikachu with no status, **when** asked, **then** none holds; poisoned,
+  poisoned; burnt only forced; toxic not unforced, forced with count 0;
+  paralysis, freeze, sleep 3 forced; Early Bird's sleep 5 is 2; drawn, 2
+  to 5; fainted, no status taken.
+- **Given** Pikachu, Magnemite, Nidoran, Vulpix and Snorunt, **when**
+  asked, **then**
+  each type refuses its status; asleep, none can take another.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_a_status_taken_with_none_or_forced_alive_only_and_asked`,
+`tests/studio/pokemon_view_words_test.gd::test_whether_a_status_could_be_taken_by_its_types`
+
+### STU-315 Its effort and individual values by Studio's names
+
+`ev_hp`, `ev_atk`, `ev_dfe`, `ev_spd`, `ev_ats`, `ev_dfs` and `iv_*` read
+and set the engine's `evs` and `ivs` (hp, attack, defense, speed, special
+attack, special defense); `total_ev` adds them up.
+
+- **Given** a Pokémon, **when** each is set from 1 to 6 and 31 to 26,
+  **then** the engine's in
+  that order, `total_ev` 21; cleared, 0.
+
+Tests: `tests/studio/pokemon_view_words_test.gd::test_its_effort_and_individual_values_by_studio_s_names`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
