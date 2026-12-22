@@ -18,10 +18,12 @@ func before_test() -> void:
 	_world.pokemon.reset()
 	_world.services.boxes.reset()
 	_editor = _world.debug_tools.editor
-	_species(&"pichu", "Pichu", [&"static", &"", &"lightning_rod"], {"forms": 2})
-	_species(&"magnemite", "Magnemite", [&"sturdy"], {"rate": -1.0, "growth": 1, "hp": 90})
-	_species(&"chansey", "Chansey", [&"cure", &"", &"healer"], {"rate": 100.0})
-	_species(&"tauros", "Tauros", [&"cure"], {"rate": 0.0})
+	_species(&"pichu", "Pichu", [&"static", &"", &"lightning_rod"], {"number": 172, "forms": 2})
+	_species(
+		&"magnemite", "Magnemite", [&"sturdy"], {"number": 81, "rate": -1.0, "growth": 1, "hp": 90}
+	)
+	_species(&"chansey", "Chansey", [&"cure", &"", &"healer"], {"number": 113, "rate": 100.0})
+	_species(&"tauros", "Tauros", [&"cure"], {"number": 128, "rate": 0.0})
 	for ability: String in ["Static", "Lightning Rod", "Sturdy", "Cure", "Healer", "Adaptability"]:
 		var made := WgAbility.new()
 		made.id = StringName(ability.to_snake_case())
@@ -52,6 +54,7 @@ func _species(id: StringName, name: String, abilities: Array, options := {}) -> 
 	var species := WgSpecies.new()
 	species.id = id
 	species.name = name
+	species.number = int(options.get("number", 0))
 	for number: int in options.get("forms", 1):
 		var form := WgSpeciesForm.new()
 		# Forms' numbers may skip some.
@@ -179,9 +182,8 @@ func test_a_species_chosen_goes_up_a_page_and_the_party_is_told() -> void:
 	_world.party.add(pichu)
 	_watch()
 	var lines := _editor.species_lines(pichu)
-	assert_array(_shown(lines)).contains_exactly_in_any_order(
-		["Pichu", "Magnemite", "Chansey", "Tauros"]
-	)
+	# By national number.
+	assert_array(_shown(lines)).is_equal(["Magnemite", "Chansey", "Tauros", "Pichu"])
 	var at := _shown(lines).find("Magnemite")
 	assert_that((lines[at]["action"] as Callable).call()).is_equal(_Debug.BACK)
 	assert_that(pichu.species).is_equal(&"magnemite")
