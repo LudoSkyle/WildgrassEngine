@@ -518,7 +518,8 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			"rockclimb_up",
 			"rockclimb_down",
 			"fish",
-			"surf_fish"
+			"surf_fish",
+			"misc2"
 		]:
 			expected.append("player_%s_%s" % [who, suffix])
 	assert_array(StudioEvents.sheets_of([], lists)).is_equal(expected)

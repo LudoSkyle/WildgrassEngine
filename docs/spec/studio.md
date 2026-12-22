@@ -3170,6 +3170,60 @@ Tests: `tests/studio/character_moves_test.gd::test_the_cell_and_the_event_faced`
 `tests/studio/character_moves_test.gd::test_the_player_looks_at_the_event_the_main_list_runs_for`,
 `tests/studio/character_moves_test.gd::test_the_words_do_nothing_without_the_events`
 
+### STU-340 The player saves or uses a skill on its Pokémon centre sheet until it returns
+
+`gp.enter_in_saving_state()` and `enter_in_using_skill_state()` hold the
+player's look's `pokecenter` state: it faces up (saving) or right (a
+skill), its drawings 0 to 3 a step each 12 ticks, the last kept.
+`return_to_previous_state()` lets the pose go and faces it the way it faced
+before the first pose (kept in the story's `studio_prelock_direction`,
+removed then), as the reference's. It lets no other held state go; on
+another character the words do nothing; a look without the sheet is told
+("no pokecenter sheet"), nothing held.
+
+- **Given** the player facing left, **when** it saves, **then** it faces
+  up, drawings 0, 1, 2, 3, then 3 kept; returned, nothing held, facing
+  left, no drawing kept, no value left.
+- **Given** a skill then saving, **when** it returns, **then** it faces as
+  before the skill.
+- **Given** `fish` held, **when** it returns, **then** `fish` stays; an
+  event's words: nothing.
+- **Given** a look without `pokecenter`, **when** it uses a skill,
+  **then** told once, nothing held, its direction kept.
+
+Tests: `tests/studio/player_poses_test.gd::test_saving_it_faces_up_its_four_drawings_the_last_kept_until_it_returns`,
+`tests/studio/player_poses_test.gd::test_a_skill_faces_right_and_a_second_pose_keeps_the_first_direction`,
+`tests/studio/player_poses_test.gd::test_returning_lets_no_other_state_go_and_another_character_poses_not`,
+`tests/studio/player_poses_test.gd::test_a_look_without_the_pokecenter_sheet_is_told_and_nothing_held`
+
+### STU-341 The player waters berries on Studio's `_misc2` sheet
+
+A look set from Studio's characters takes `<base>_<m|f>_misc2` as its
+`watering` state (and the sheets a list's look needs count it).
+`gp.enter_in_watering_berries_state()` holds it, the player's steps at
+their own pace; `leave_watering_berries_state()` lets it go, no other held
+state. On another character, nothing.
+
+- **Given** `hero_m_walk` and `hero_m_misc2`, **when** the look is set,
+  **then** its states are `walk` and `watering`.
+- **Given** the player, **when** it waters, **then** `watering` held, its
+  pace its own; an event leaving, held still; left, nothing held; `fish`
+  held, leaving keeps it.
+
+Tests: `tests/studio/player_poses_test.gd::test_the_look_takes_studio_s_misc2_sheet_as_watering`,
+`tests/studio/player_poses_test.gd::test_watering_berries_holds_its_sheet_at_the_walk_s_pace_until_left`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-342 `enter_in_running_state` changes nothing
+
+The engine's player runs by its run action. The reference's word, called
+while a list runs, walks again at its next frame (switch 52 on, then off).
+
+- **Given** the player, **when** a script makes it run, **then** it does
+  not run, nothing held, switch 52 off.
+
+Tests: `tests/studio/player_poses_test.gd::test_running_changes_nothing_the_run_action_runs`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
