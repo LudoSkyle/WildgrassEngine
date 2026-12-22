@@ -195,6 +195,23 @@ Why: in the reference no map list runs during a battle, so none can save
 one half fought. The engine's lists stand still too (EVT-139); this
 guards a game's own code.
 
+### SAV-075 The saves of the game played are counted: each file holds its own write
+
+`writes`, RPG Maker's save count (EVT-161): a write, quiet or not, counts
+once its file is in place, the file holding the count with itself; a
+write refused counts none. A load reads the count back, a new game and the
+title start at 0. A file without it, or with a count below 0 or not a
+number, loads as 0.
+
+- **Given** a new game, **when** written twice, then quietly, **then** 3,
+  the file saying 3; refused, still 3; a new game, 0; the first game
+  loaded, 3; back to the title, 0.
+- **Given** a file without its count, **when** loaded, **then** 0; with
+  -4 or `[5]`, 0.
+
+Tests: `tests/events/party_values_test.gd::test_the_saves_are_counted_by_every_write_kept_in_the_file_back_with_a_load`,
+`tests/events/party_values_test.gd::test_a_game_written_before_the_count_loads_with_none_counted`
+
 ## Autosave
 
 The `save` config's `autosave`, off by default, and the player's option

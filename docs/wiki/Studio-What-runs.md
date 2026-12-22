@@ -94,7 +94,7 @@ Three places tell you what waits:
 | Call Menu Screen (351), Call Save Screen (352) | `WgEventOpenMenu`, `WgEventOpenSave`: open even while shut |
 | Script (355) | `WgEventScript`, once written |
 
-Conditions read: a switch, a variable, a local switch, the timer, a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, a character's place, facing or terrain tag, the map, the party, the money, the steps, the play time, the timer, the saves.
+Conditions read: a switch, a variable, a local switch, the timer, an actor or an enemy (the party's Pokémon at that index: alive, its name, a move, its item, its ability, its status), a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, an actor's or an enemy's (the party's Pokémon at that index: level, experience, HP, max HP, friendship, stats; SP and the accuracy and evasion stages 0), a character's place, facing or terrain tag, the map, the party's size, the money, the steps, the play time, the timer, the saves.
 
 **Messages**: Studio's codes become the engine's tags and placeholders ([Show a message](Show-a-message)):
 
@@ -152,8 +152,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |
-| A condition on an actor, an enemy, a weapon, an armor, or a script not written | `condition: …` | false |
-| A value of an actor or an enemy | `operand: actor`, `operand: enemy` | 0 |
+| A condition on a weapon, an armor, an actor or an enemy the engine has not (`actor condition 6`), or a script not written | `condition: …` | false |
 | In a message: big text without Studio's font 1, a picture from a cache with no folder, a city or a face whose picture is missing, a windowskin without a name, a key with no action (`\k[home]`, L3, R3), a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
 | In a message: an actor the project has not, or nameless | `message: an actor's name` | taken out of the words |
 | In a script's text (a choice, a trainer's words): a colour Studio's palette has not | — | warns `not handled yet: …`; the text in its own colour |

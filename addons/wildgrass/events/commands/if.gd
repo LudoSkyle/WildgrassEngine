@@ -55,8 +55,26 @@ enum Kind {
 	## `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played:
 	## false.
 	BATTLE_RESULT,
+	## The party's Pokémon at `number` (0 the first) passes `check` with
+	## `what`; none there: false.
+	POKEMON,
 }
 enum Comparison { EQUAL, AT_LEAST, AT_MOST, MORE, LESS, NOT_EQUAL }
+## POKEMON: what is checked.
+enum Check {
+	## It has HP left.
+	ALIVE,
+	## The name it shows, translated, is `what`.
+	NAMED,
+	## It knows the move `what`.
+	KNOWS,
+	## It holds the item `what`.
+	HOLDS,
+	## Its ability is `what`.
+	ABILITY,
+	## Its status is `what` (empty: none).
+	STATUS,
+}
 
 ## The facings `reaches` follows.
 const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]
@@ -93,6 +111,9 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGH
 @export_multiline var source := ""
 ## BATTLE_RESULT: the results it holds for.
 @export var results: Array[StringName] = []
+## POKEMON: what is checked, and against what.
+@export var check := Check.ALIVE
+@export var what: StringName = &""
 
 
 ## A script condition (`SCRIPT`) may wait (`_Run.branch_on_script()`); any
@@ -180,6 +201,10 @@ func _holds(running: _Run) -> bool:
 			return running.check_script(source)
 		Kind.BATTLE_RESULT:
 			return running.battle_result in results
+		Kind.POKEMON:
+			var party := running.events.party
+			var pokemon := party.at(number) if party != null else null
+			return pokemon != null and _passes(pokemon, running.events.texts)
 		Kind.CELL:
 			var walker := running.character(number)
 			if walker == null:
@@ -200,6 +225,23 @@ func _holds(running: _Run) -> bool:
 
 
 # gdlint: enable=max-returns
+
+
+## Whether `pokemon` passes `check`; its name as `texts` shows it.
+func _passes(pokemon: WgPokemon, texts: WgTextsService) -> bool:
+	match check:
+		Check.ALIVE:
+			return pokemon.hp > 0
+		Check.NAMED:
+			var shown := pokemon.display_name()
+			return (texts.label(shown) if texts != null else shown) == String(what)
+		Check.KNOWS:
+			return pokemon.knows(what)
+		Check.HOLDS:
+			return pokemon.held_item == what
+		Check.ABILITY:
+			return pokemon.ability == what
+	return pokemon.status == what
 
 
 func _compare(left: int, right: int) -> bool:
