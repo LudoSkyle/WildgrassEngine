@@ -263,17 +263,32 @@ func set_gs(number: int, on: bool) -> void:
 	set_flag(StringName("switch_%d" % number), on)
 
 
-## Event `id` of the map (`ge(id)`), this event with none (`ge`); null if
-## there is none.
-func ge(id := 0) -> _StudioCharacter:
+## Event `id` of the map (`ge(id)`), this event with none (`ge`), one by
+## its alias; null if there is none.
+func ge(id: Variant = 0) -> _StudioCharacter:
 	return get_character(id)
 
 
 ## A character as Studio names it: -1 the player, 0 this event, else an
-## event of the map; null if there is none.
-func get_character(id: int) -> _StudioCharacter:
-	var found := character(id)
+## event of the map; or by its alias, `[alias=name]` in its name (`:player`
+## the player); null if there is none.
+func get_character(id: Variant) -> _StudioCharacter:
+	var number: Variant = _number_of(id) if id is String or id is StringName else id
+	var found := character(number) if number is int else null
 	return _StudioCharacter.new(found, _events()) if found != null else null
+
+
+## The number of the event of the map shown whose alias is `alias`, the last
+## with it, as the reference's; null if none has it.
+func _number_of(alias: String) -> Variant:
+	if alias == "player":
+		return -1
+	var events := _events()
+	var number: Variant = null
+	for event in events.events_of(events.maps.current) if events != null else []:
+		if _StudioEvents.alias_of(event.title) == alias:
+			number = event.event_id
+	return number
 
 
 ## Turns local switch `letter` of event `event_id` (0: this one) of the map

@@ -135,6 +135,24 @@ func test_deerling_and_sawsbuck_made_take_the_season_of_the_date() -> void:
 	assert_int(maker.make(&"deerling", 5).form).is_equal(PokemonMaker.season_form(today))
 
 
+func test_a_game_loaded_gives_deerling_and_sawsbuck_today_s_season() -> void:
+	_world.pokemon.date = func() -> Dictionary: return {"month": 7, "day": 2}
+	var mine := _world.pokemon.make(&"deerling", 5)
+	var roaming := _world.pokemon.make(&"sawsbuck", 40)
+	var burmy := _world.pokemon.make(&"burmy", 5, {"form": 2})
+	_world.party.add(mine)
+	_world.party.add(burmy)
+	_world.boxes.store(_world.pokemon.make(&"sawsbuck", 40))
+	_world.services.encounters.roaming.add(roaming, [&"field"])
+	var boxes := _world.boxes.state()
+	_world.pokemon.date = func() -> Dictionary: return {"month": 10, "day": 2}
+	_world.boxes.restore(boxes)
+	assert_int(mine.form).is_equal(1)
+	_world.save.loaded.emit(1)
+	assert_array([mine.form, roaming.form, burmy.form]).is_equal([2, 2, 2])
+	assert_int(_world.boxes.at(0, 0).form).is_equal(2)
+
+
 func test_in_a_studio_project_the_season_is_the_game_s_calendar_s_or_the_player_s_clock_s() -> void:
 	_studio = StudioProject.install(_world)
 	_world.story.set_value(&"variable_15", 7)

@@ -81,7 +81,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `set_self_switch(on, letter, event_id := 0, map_id := 0)`, `get_self_switch(letter, event_id := 0, map_id := 0)` | local switch `letter` of an event (0: this one) of the map numbered `map_id` (0: the map the list started on) |
 | `get_local_variable(name)`, `get_local_variable(name, operation, value)`, `get_local_variable(event_id, name, …)`, `get_local_variable(map_id, event_id, name, …)`, `set_local_variable(value, name, event_id := 0, map_id := 0)` | an event's own variable, 0 until set, saved with the game; `operation` first changes it: `&"set"`, `&"del"`, `&"add"`, `&"sub"`, `&"mul"`, `&"div"` (whole numbers round down), `&"mod"`, `&"count"`, `&"uncount"`, and Ruby's `&"toggle"`, `&"and"`, `&"or"`, `&"xor"` (only false and nil are false: 0 is true); it returns what it holds after, true and false as set |
 
-**Characters.** `gp` is the player, `ge()` this event, `ge(n)` event `n` of the map, `get_character(n)` (-1 the player, 0 this event); null if there is none. An event looked up by its name (`$game_map.events.values.find { |e| e&.event&.name == "§ Computer" }`) is `event_titled("§ Computer")`: the import keeps each event's name as its `title`.
+**Characters.** `gp` is the player, `ge()` this event, `ge(n)` event `n` of the map, `get_character(n)` (-1 the player, 0 this event); null if there is none. Both take the alias an event's name gives it too: `get_character(&"rival")` is the event named `[alias=rival]…`. An event looked up by its name (`$game_map.events.values.find { |e| e&.event&.name == "§ Computer" }`) is `event_titled("§ Computer")`: the import keeps each event's name as its `title`.
 
 | Word on a character | Does |
 |---|---|
