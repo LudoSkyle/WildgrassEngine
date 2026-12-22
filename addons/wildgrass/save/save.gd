@@ -28,6 +28,10 @@ var refused_now: Callable = func() -> bool: return false
 ## True while a game is restored (`load_game`): its own warp is no change of
 ## map for the autosave.
 var is_loading := false
+## How many times the game played was written (RPG Maker's save count): a
+## file holds its count, its own write counted; a load reads it back, a new
+## game starts at 0.
+var writes := 0
 ## False: a quiet write is made at once, not on a thread. Off where
 ## threads cannot run (a web export without them: no `threads` feature).
 var threaded := OS.has_feature("threads")
@@ -163,6 +167,7 @@ func write(game_slot := 0) -> bool:
 		return false
 	_summaries.erase(target)
 	slot = target
+	writes += 1
 	written.emit(target)
 	return true
 
@@ -239,6 +244,8 @@ func load_game(game_slot: int) -> bool:
 		if not has_part(StringName(str(key))):
 			_kept[key] = parts[key]
 	slot = game_slot
+	var count: Variant = game.get("writes", 0)
+	writes = maxi(int(count), 0) if count is float or count is int else 0
 	is_loading = true
 	for part: Dictionary in _parts:
 		var key := str(part["name"])
@@ -257,6 +264,7 @@ func load_game(game_slot: int) -> bool:
 func new_game(game_slot := 0) -> void:
 	finish_writing()
 	_kept = {}
+	writes = 0
 	for part: Dictionary in _parts:
 		(part["reset"] as Callable).call()
 	slot = game_slot if game_slot > 0 else first_empty()
@@ -269,6 +277,7 @@ func reset() -> void:
 	finish_writing()
 	_kept = {}
 	slot = 0
+	writes = 0
 	for part: Dictionary in _parts:
 		(part["reset"] as Callable).call()
 
@@ -355,6 +364,7 @@ func _game(target: int) -> Dictionary:
 		"game_version": str(ProjectSettings.get_setting("application/config/version", "")),
 		"saved_at": Time.get_datetime_string_from_system(),
 		"summary": summary_now(target),
+		"writes": writes + 1,
 		"parts": parts,
 	}
 
@@ -381,6 +391,7 @@ func _end_writing(problem: String) -> void:
 		return
 	_summaries.erase(_writing_slot)
 	slot = _writing_slot
+	writes += 1
 	written_quietly.emit(_writing_slot)
 
 

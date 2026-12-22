@@ -69,9 +69,10 @@ func is_shut() -> bool:
 	return not enabled or _story.check("menu_disabled")
 
 
-## Opens the `menu` screen, unless it is shut or a screen is open. Null if not.
-func open() -> WgScreen:
-	if is_shut() or not _screens.stack().is_empty():
+## Opens the `menu` screen, unless it is shut (`forced`: even so, as a list
+## asks) or a screen is open. Null if not.
+func open(forced := false) -> WgScreen:
+	if is_shut() and not forced or not _screens.stack().is_empty():
 		return null
 	if not keep_cursor:
 		cursor = &""
