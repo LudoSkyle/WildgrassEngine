@@ -1,12 +1,13 @@
 ## The weather of a battle (feature 33, steps 5e and 6b): rain, harsh
-## sunlight, a sandstorm or hail, for the `battle` config's `weather_turns`
+## sunlight, a sandstorm, hail or snow, for the `battle` config's `weather_turns`
 ## (with its rock, `weather_rock_turns`), counting the turn it starts; the
 ## map's lasts the whole battle (`turns` below 0). At each end of turn, a
 ## sandstorm or hail says it rages, then hurts each battler it can (1/16 of
 ## its max HP, at least 1), with its words; on its last, the weather ends
 ## with its words, as the reference's. Rain makes Water moves ×1.5 and Fire
 ## moves ×0.5, harsh sunlight the other way round; a sandstorm makes a Rock
-## type's Special Defense ×1.5. Unless `felt` is false (Air Lock, Cloud
+## type's Special Defense ×1.5, snow an Ice type's Defense; snow hurts no
+## one, and each turn's end plays its animation unsaid. Unless `felt` is false (Air Lock, Cloud
 ## Nine: `battle_field.gd`), when it only counts its turns. Fog, the map's
 ## only, changes nothing but what reads any weather (Moonlight's heal,
 ## Weather Ball's power), as the reference's; Defog lifts it.
@@ -50,6 +51,16 @@ const FOILED: Dictionary[StringName, Array] = {
 	&"hardsun": [&"water", "wg.battle.hardsun.evaporated"],
 	&"hardrain": [&"fire", "wg.battle.hardrain.fizzled"],
 }
+## The defense a weather raises, `[its stat, the type it raises it for]`.
+const SHIELDS: Dictionary[StringName, Array] = {
+	&"sandstorm": [&"special_defense", &"rock"],
+	&"snow": [&"defense", &"ice"],
+}
+## A shield's factor.
+const SHIELD := 1.5
+## The weathers whose turns' end plays their row of `effects`, on the first
+## Pokémon fighting, in place of their weather's, as the reference's.
+const TURN_EFFECTS: Array[StringName] = [&"strong_winds", &"snow"]
 ## The ability that keeps strong winds on.
 const WINDS_ABILITY := &"delta_stream"
 
@@ -59,6 +70,7 @@ const STARTED: Dictionary[StringName, String] = {
 	&"sunny": "wg.battle.sunny",
 	&"sandstorm": "wg.battle.sandstorm",
 	&"hail": "wg.battle.hail",
+	&"snow": "wg.battle.snow",
 	&"fog": "wg.battle.fog",
 	&"hardsun": "wg.battle.hardsun",
 	&"hardrain": "wg.battle.hardrain",
@@ -75,6 +87,7 @@ const ROCKS: Dictionary[StringName, StringName] = {
 	&"sunny": &"heat_rock",
 	&"sandstorm": &"smooth_rock",
 	&"hail": &"icy_rock",
+	&"snow": &"icy_rock",
 }
 ## Who a sandstorm or hail doesn't hurt: its types, its abilities; and
 ## anyone holding `SPARED_ITEM` or out of reach (Dig, Dive).
@@ -215,9 +228,10 @@ func on_post_accuracy_check(
 func defense_multiplier(
 	_user: WgBattler, target: WgBattler, _move: WgMove, stat: StringName
 ) -> float:
-	if felt and name == &"sandstorm" and stat == &"special_defense" and target.has_type(&"rock"):
-		return 1.5
-	return 1.0
+	var shield: Array = SHIELDS.get(name, [])
+	if not felt or shield.is_empty() or stat != shield[0] or not target.has_type(shield[1]):
+		return 1.0
+	return SHIELD
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
@@ -235,9 +249,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 				if STARTED.has(name):
 					battle.say(STARTED[name] + ".ended")
 			return
-	if name == &"strong_winds":
-		# The winds go on blowing: the reference's own animation, on the
-		# first Pokémon fighting.
+	if name in TURN_EFFECTS:
 		var fighting := battle.fighting()
 		_BattleAnimate.play(
 			battle, fighting[0] if not fighting.is_empty() else null, &"effects", name

@@ -7,18 +7,21 @@
 ## and the target's, they take a move aimed at another too when it aims at
 ## one Pokémon (`SINGLE`); never while one on the field draws moves to
 ## itself (Follow Me). They and Motor Drive take status moves too, Thunder
-## Wave with them; the reference, damaging moves only.
+## Wave with them; the reference, damaging moves only. Well-Baked Body takes
+## Fire moves, two stages of Defense (Will-O-Wisp too, as the main games; the
+## reference, damaging moves only).
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
-## The type each takes, and the stat it raises.
+## The type each takes, the stat it raises and its stages.
 const TAKEN: Dictionary[StringName, Array] = {
-	&"sap_sipper": [&"grass", &"attack"],
-	&"storm_drain": [&"water", &"special_attack"],
-	&"motor_drive": [&"electric", &"speed"],
-	&"lightning_rod": [&"electric", &"special_attack"],
+	&"sap_sipper": [&"grass", &"attack", 1],
+	&"storm_drain": [&"water", &"special_attack", 1],
+	&"motor_drive": [&"electric", &"speed", 1],
+	&"lightning_rod": [&"electric", &"special_attack", 1],
+	&"well_baked_body": [&"fire", &"defense", 2],
 }
 ## Those taking a move aimed at another.
 const DRAWING: Array[StringName] = [&"lightning_rod", &"storm_drain"]
@@ -35,7 +38,7 @@ func reaches_allies() -> bool:
 func on_move_prevention_target(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> bool:
-	var taken: Array = TAKEN.get(name, [&"", &""])
+	var taken: Array = TAKEN.get(name, [&"", &"", 0])
 	if user == holder or move.type != taken[0] or move.id == &"aromatherapy":
 		return false
 	if name in DRAWING:
@@ -46,7 +49,7 @@ func on_move_prevention_target(
 	if _BattleAbilities.breaks_the_mold(battle, user):
 		return false
 	show_banner(battle)
-	_BattleStatuses.change_stage(battle, holder, taken[1], 1, holder, move)
+	_BattleStatuses.change_stage(battle, holder, taken[1], taken[2], holder, move)
 	return true
 
 

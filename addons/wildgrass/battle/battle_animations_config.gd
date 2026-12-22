@@ -36,17 +36,17 @@ const CATEGORIES: Dictionary[WgMove.Category, String] = {
 @export var statuses: Dictionary = {}
 ## `rise` and `fall`: played on a Pokémon once a stat of it changes.
 @export var stats: Dictionary = {}
-## By weather (`rain`, `sunny`, `sandstorm`, `hail`, `fog`, `hardsun`,
+## By weather (`rain`, `sunny`, `sandstorm`, `hail`, `snow`, `fog`, `hardsun`,
 ## `hardrain`, `strong_winds`): played as it starts and at each turn's end
 ## while it lasts.
 @export var weathers: Dictionary = {}
 ## By terrain (`electric_terrain`…): played as it starts; a picture
 ## (`.png`) is its veil instead, fading out at `none`, as it ends.
 @export var terrains: Dictionary = {}
-## `flinch` (on the Pokémon that flinched), `strong_winds` (each turn's
-## end while they blow), `shiny` (on a shiny Pokémon as it comes in, the
-## battle not waiting for it); `berserk_gene`, `sand_spit` and `snow` are read
-## for the day the engine has them.
+## `flinch` (on the Pokémon that flinched), `strong_winds` and `snow` (each
+## turn's end while they last), `shiny` (on a shiny Pokémon as it comes in, the
+## battle not waiting for it); `berserk_gene` and `sand_spit` are read for
+## the day the engine has them.
 @export var effects: Dictionary = {}
 
 

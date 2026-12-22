@@ -58,7 +58,7 @@ The folder is the project setting *wildgrass/paths/weather*. A Studio project's 
 | Field | Default | Meaning |
 |---|---|---|
 | `id`, `name` | empty | its id; `name`, a text key |
-| `category` | `none` | `none`, `rain`, `hail`, `sandstorm`, `sun`, `fog`: what battles read (fog: Defog lifts it, nothing else in battle but what reads any weather) |
+| `category` | `none` | `none`, `rain`, `hail`, `snow`, `sandstorm`, `sun`, `fog`: what battles read, whatever its `id` and its pictures (hail hurts all but Ice types; snow hurts no one and raises an Ice type's Defense by half; fog: Defog lifts it, nothing else in battle but what reads any weather) |
 | **Particles** | | |
 | `particles` | none | the pictures that fall; a particle's picture follows its rank |
 | `particle_velocity` | `(0, 0)` | pixels a second, the way they fall |

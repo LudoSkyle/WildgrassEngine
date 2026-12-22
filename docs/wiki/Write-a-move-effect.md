@@ -127,7 +127,7 @@ func _weigh_pay_day(
 | `power` | `true` | false: the power is left out |
 | `always` | `false` | true: it counts below the level that sees `kind` (3 by default) |
 
-The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, multi-hit, `2hits`, Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
+The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, the moves striking many blows (`multi_hit`, `2hits`, `3hits`, Population Bomb…), Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
 
 A trainer's AI never picks a move whose procedure the engine does not have (`Wildgrass.battles.has_procedure(name)`).
 
@@ -140,8 +140,14 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `self_stat`, `self_status` | as `basic`, its stages or its status on its user; Howl's on its allies too, not a Soundproof |
 | `struggle` | `basic`, the user loses max HP / `struggle_recoil`, a Magic Guard too |
 | `multi_hit` | 2 to 5 blows, drawn from `multi_hit_counts`; Twineedle's added effect drawn after each |
-| `2hits` | two blows |
+| `2hits`, `3hits` | two blows, three |
+| `scale_shot` | `multi_hit`, its stages on its user, once |
+| `double_iron_bash` | two blows; ×2 power and sure to hit against a Minimized target |
+| `water_shuriken` | `multi_hit`, its power and blows set by its user's form (`form_moves`) |
+| `population_bomb` | up to ten blows, each after the first drawing its accuracy (not with Skill Link or the Loaded Dice) |
+| `triple_arrows` | `basic`, its status drawn at 30 %, its stages at 50 %, apart |
 | `recoil` | `basic`, the user loses damage / `recoil_factors` (else `recoil_factor`); Mind Blown, half its max HP, hit or kept off, and Damp stops it |
+| `steel_beam` | the user loses half its max HP, hit or missed |
 | `absorb` | `basic`, the user gets back damage / `drain_factors` (else `drain_factor`) |
 | `dream_eater` | `absorb`, but a target not asleep is not affected |
 | `stomp` | ×2 power and sure to hit against a Minimized target |
@@ -149,6 +155,11 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `brine` | ×2 power on a target at half its HP or less |
 | `venoshock` | ×2 power on a target poisoned |
 | `hex` | ×2 power on a target with a status, ×2 damage on Comatose |
+| `infernal_parade` | ×2 power on a target with a status |
+| `bitter_malice` | `basic` |
+| `grav_apple` | ×1.5 power under Gravity |
+| `super_duper_effective` | ×1.33 damage when super effective |
+| `genies_storm` | `basic`, sure to hit in rain |
 | `smelling_salt` | ×2 power on a paralysed target, then cures it |
 | `wakeup_slap` | ×2 power on a target asleep, then wakes it |
 | `electro_ball` | power by how many times faster the user is: 150, 120, 80, 60 or 40 |
@@ -291,7 +302,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |
-| `psyshock` | special, hits the Defense |
+| `psyshock`, `custom_stats_based` | special, hits the Defense |
 | `false_swipe` | leaves the target 1 HP |
 | `fixed_damage` | `fixed_damages` of the move (Sonic Boom 20, Dragon Rage 40), else 1 |
 | `hp_eq_level` | damage equal to the user's level |
@@ -300,13 +311,14 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `flail` | power by the user's HP left in 48ths: 20 to 200 |
 | `eruption` | power times the user's HP share |
 | `wring_out` | 120 times the target's HP share |
+| `hard_press` | 100 times the target's HP share |
 | `low_kick` | power by the target's weight |
 | `heavy_slam` | power by the target's weight over the user's |
 | `stored_power` | +20 a stage the user raised (Punishment: the target's) |
 | `jump_kick` | the user crashes for half its max HP when it misses |
 | `explosion` | `basic`, then the user faints |
 | `2turns` | charges a turn (`charge_stages`, out of reach for `out_of_reach_moves`), hits the next |
-| `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail |
+| `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail, snow |
 | `thunder`, `hurricane` | sure to hit in rain, 50 accuracy in harsh sunlight |
 | `weather_ball` | type and power by the weather |
 | `hidden_power` | the type the user's IVs make, which no effect changes |
@@ -351,6 +363,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `brick_break` | breaks the target's walls, then hits |
 | `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |
 | `weather` | starts its weather (`weather_turns`) |
+| `chilly_reception` | starts snow, then its user leaves |
 | `heal_weather` | heals by the weather (`heal_weather_*_part`) |
 | `terrain` | starts its terrain (`terrain_turns`) |
 | `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 150 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |

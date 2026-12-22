@@ -1059,6 +1059,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hail` | It started to hail! | `100018:90` |
 | `wg.battle.hail.raging` | The hail is crashing down. | `100018:99` |
 | `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
+| `wg.battle.snow` | It started to snow! | — |
+| `wg.battle.snow.ended` | The snow stopped. | — |
 | `wg.battle.fog` | Fog crept up as thick as soup! (said only when a game starts it: the map's is on unsaid) | `100018:91` |
 | `wg.battle.fog.ended` | The fog lifted. (Defog) | `100018:96` |
 | `wg.battle.hardsun` | The sunlight turned extremely harsh! | `100018:271` |
@@ -1107,6 +1109,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
 | `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
 | `wg.battle.mummy` | {pokemon}'s Ability became Mummy! (Mummy) | `100019:463` |
+| `wg.battle.lingering_aroma` | A lingering aroma clings to {pokemon}! (Lingering Aroma) | `100066:1610` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |

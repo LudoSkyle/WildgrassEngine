@@ -98,6 +98,11 @@ static func register(battles: WgBattlesService) -> void:
 		3
 	)
 	battles.register_ai_weighing(
+		&"chilly_reception",
+		{"weigh": _chilly_reception, "effectiveness": true, "power": false, "always": true},
+		1
+	)
+	battles.register_ai_weighing(
 		&"terrain", {"weigh": _terrain, "effectiveness": true, "power": false, "always": true}, 1
 	)
 	battles.register_ai_weighing(
@@ -318,12 +323,12 @@ static func _curing(battle: WgBattle, _move: WgMove, _user: WgBattler, target: W
 
 
 ## Reflect, Light Screen, Aurora Veil: none when its wall is up, nor Aurora
-## Veil out of hail; 0.8 when no foe has a move it would weaken (the
+## Veil out of hail or snow; 0.8 when no foe has a move it would weaken (the
 ## reference turns that test around); else 0.9 to 1.
 static func _wall(battle: WgBattle, move: WgMove, user: WgBattler, _target: WgBattler) -> float:
 	if _BattleStatuses.side_effect(battle, user.side, move.id) != null:
 		return 0.0
-	if move.id == &"aurora_veil" and _BattleField.weather_felt(battle) != &"hail":
+	if move.id == &"aurora_veil" and not _BattleField.feels(battle, &"hail"):
 		return 0.0
 	var weakened := {&"reflect": WgMove.Category.PHYSICAL, &"light_screen": WgMove.Category.SPECIAL}
 	if weakened.has(move.id) and not _foes_have(battle, user, weakened[move.id]):
@@ -358,6 +363,17 @@ static func _weather_with_item(
 	return weight * 1.1 if not rock.is_empty() and user.active_item(battle) == rock else weight
 
 
+## Chilly Reception: 0.8, low only when it would do nothing: snow that
+## would not start and no one to come in its user's place.
+static func _chilly_reception(
+	battle: WgBattle, _move: WgMove, user: WgBattler, _target: WgBattler
+) -> float:
+	var futile := (
+		not _Weather.appliable(battle, &"snow") and _BattleTrainer.bench(battle, user).is_empty()
+	)
+	return 0.8 * (low_odd(battle) if futile else 1.0)
+
+
 ## Electric Terrain…: 0.8, low when its terrain is on already.
 static func _terrain(battle: WgBattle, move: WgMove, _user: WgBattler, _target: WgBattler) -> float:
 	var on := battle.terrain != null and battle.terrain.name == move.id
@@ -374,16 +390,18 @@ static func _terrain_with_item(
 
 ## A multi-hit move: its kind, times the power of the blows it may land.
 static func _multi_hit(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
-	var hits := MULTI_HITS
-	if user.active_item(battle) == &"loaded_dice":
-		hits = LOADED_DICE_HITS
+	return blows_weight(battle, move, user, target, expected_hits(battle, user))
+
+
+## The blows a multi-hit move of `user` may land, on average.
+static func expected_hits(battle: WgBattle, user: WgBattler) -> float:
 	if user.ability == &"skill_link":
-		hits = SKILL_LINK_HITS
-	return _blows(battle, move, user, target, hits)
+		return SKILL_LINK_HITS
+	return LOADED_DICE_HITS if user.active_item(battle) == &"loaded_dice" else MULTI_HITS
 
 
 static func _two_hits(battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler) -> float:
-	return _blows(battle, move, user, target, 2.0)
+	return blows_weight(battle, move, user, target, 2.0)
 
 
 ## Triple Kick: weighed for six times its power (10 + 20 + 30), as the
@@ -391,7 +409,7 @@ static func _two_hits(battle: WgBattle, move: WgMove, user: WgBattler, target: W
 static func _triple_kick(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
 ) -> float:
-	return _blows(battle, move, user, target, TRIPLE_KICK_HITS)
+	return blows_weight(battle, move, user, target, TRIPLE_KICK_HITS)
 
 
 ## Endeavor, as the reference's: none on a target its type keeps it off
@@ -413,7 +431,9 @@ static func _endeavor(
 	return weight * minf(0.5 + gap / mean * ENDEAVOR_SCALE, 1.5)
 
 
-static func _blows(
+## The weight of a move landing `hits` blows: its kind's, times the weight of
+## their power put together.
+static func blows_weight(
 	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler, hits: float
 ) -> float:
 	var procedure: _Procedure = battle.procedures.procedure_for(move)

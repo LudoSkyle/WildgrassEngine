@@ -2,8 +2,9 @@
 ## each target / its factor (the `battle` config's `recoil_factors`, else
 ## `recoil_factor`), at least 1; none after a blow a doll took, as the
 ## reference's (`RECOIL_FROM_A_DOLL` of the formulas). One of `HALF_MAX_HP`
-## (Mind Blown) costs its user half its max HP, rounded up, whether it hits
-## or not, and fails with a Pokémon of Damp on the field, as the main games:
+## (Mind Blown, Steel Beam) costs its user half its max HP, rounded up,
+## whether it hits or not; one of `STOPPED_BY_DAMP` (Mind Blown alone)
+## fails with a Pokémon of Damp on the field, as the main games:
 ## the first one's banner, then "But it failed!", as the reference's.
 ## Striking twice (Parental Bond), its user loses it once, for both blows,
 ## after the second; the second not coming, after the move.
@@ -12,7 +13,9 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 ## The moves whose user loses half its max HP, hit or missed.
-const HALF_MAX_HP: Array[StringName] = [&"mind_blown"]
+const HALF_MAX_HP: Array[StringName] = [&"mind_blown", &"steel_beam"]
+## The moves a Pokémon of Damp keeps from being used.
+const STOPPED_BY_DAMP: Array[StringName] = [&"mind_blown"]
 
 ## The damage of a first blow whose recoil waits for the second; 0 between
 ## moves.
@@ -20,7 +23,7 @@ var _kept := 0
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if move.id in HALF_MAX_HP and not _BattleAbilities.breaks_the_mold(battle, user):
+	if move.id in STOPPED_BY_DAMP and not _BattleAbilities.breaks_the_mold(battle, user):
 		var damp := _damp_holder(battle)
 		if damp != null:
 			var banner := WgBattleEvent.of(&"ability", damp)

@@ -21,8 +21,9 @@ func deal_damage(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	var kicked: Array[WgBattler] = targets.duplicate()
+	var planned := kicks(battle, user)
 	var count := 0
-	while count < KICKS and user.is_alive() and kicked.all(_alive):
+	while count < planned and user.is_alive() and kicked.all(_alive):
 		if count > 0:
 			kicked = _still_hit(battle, user, move, kicked)
 			if kicked.is_empty():
@@ -32,21 +33,38 @@ func deal_damage(
 			# Its animation again for each blow after the first, as the reference's.
 			animate(battle, user, move, kicked)
 		var kick := move.duplicate() as WgMove
-		kick.power = move.power * count
+		kick.power = kick_power(move, count)
 		for target in kicked:
 			var critical := is_critical(battle, user, target, move)
+			var dealt := damage_of(battle, user, target, kick, critical)
 			_BattleFormulas.hurt_by_move(
 				battle,
 				user,
 				move,
 				target,
-				damage_of(battle, user, target, kick, critical),
+				dealt,
 				critical,
 				effectiveness_of(battle, user, target, move),
-				count == KICKS
+				told_at(count == planned, target, dealt)
 			)
 	battle.say("wg.battle.hit_times", {"count": count, "plural": count != 1})
 	return user.is_alive()
+
+
+## How many kicks it goes for.
+func kicks(_battle: WgBattle, _user: WgBattler) -> int:
+	return KICKS
+
+
+## The power of its kick number `kick`, from 1.
+func kick_power(move: WgMove, kick: int) -> int:
+	return move.power * kick
+
+
+## True if the effectiveness is said at a kick dealing `dealt` to `target`,
+## the `last` it goes for or not.
+func told_at(last: bool, _target: WgBattler, _dealt: int) -> bool:
+	return last
 
 
 ## The targets its next kick reaches, each one's accuracy drawn, as the

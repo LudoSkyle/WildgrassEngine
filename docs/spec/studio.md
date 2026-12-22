@@ -3806,16 +3806,21 @@ follow the weather shown on the map, a battle's own weather left out.
 `env.apply_weather(id, duration)` puts the reference's weather on, by its
 number (0 none, 1 rain, 2 sun, 3 sandstorm, 4 hail, 5 fog, 6 harsh sun,
 7 heavy rain, 8 strong winds, 9 snow) or name, at the weather's power:
-its hail and snow as the engine's snow, its harsh sun and heavy rain as
+its hail as the engine's snow, its snow as the game's first weather of the
+`snow` category (else as its hail), its harsh sun and heavy rain as
 sun and rain, its strong winds and an unknown one as none.
 `current_weather()`, `current_weather_db_symbol()` and the questions
 (`rain()`, `global_rain()`, `hail()`, `global_snowing()`, `normal()`…)
-read the weather shown back: a snow as its hail, a storm as its rain, a
+read the weather shown back: one of the `snow` category as its snow, any
+other `snow` as its hail, a storm as its rain, a
 weather it has not as none.
 
 - **Given** the rain at power 4, **when** a script calls
   `env.apply_weather(4)`, **then** snow shows at power 4, read as hail
   (4), `global_snowing()` too.
+- **Given** a game's `flakes` of the `snow` category, **when** a script
+  calls `env.apply_weather(9)`, **then** they show, read as snow (9),
+  `snowing()` and `global_snowing()`.
 - **Given** a game's own `hardrain`, **when** it shows, **then**
   `hardrain()` and `global_rain()`, number 7.
 
@@ -3827,8 +3832,8 @@ one battles take) and its switches but draws nothing, the screen's
 weather drawn apart; the engine has one weather, the one shown, so it is
 put on there and shows. Its `duration` (a
 battle's) and `weather_duration` are left out. Its zones' and events'
-snow is its hail, so `snowing()` holds only for a weather the engine never
-shows.
+snow is its hail, so `snowing()` holds only for a weather the game gives
+the `snow` category.
 
 ## Studio's PC
 
