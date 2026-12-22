@@ -104,6 +104,12 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 		below = value
 		_place_z()
 
+## Moves its shadow, in game pixels.
+@export var shadow_offset := Vector2.ZERO:
+	set(value):
+		shadow_offset = value
+		if is_node_ready():
+			_WalkerDrawing.lift(self)
 ## Moves what it shows, its cell unchanged, in game pixels: a scene lifting
 ## it off the ground.
 var look_offset := Vector2.ZERO:
@@ -116,12 +122,6 @@ var look_offset := Vector2.ZERO:
 var bob_offset := Vector2.ZERO:
 	set(value):
 		bob_offset = value
-		if is_node_ready():
-			_WalkerDrawing.lift(self)
-## Moves its shadow, in game pixels.
-var shadow_offset := Vector2.ZERO:
-	set(value):
-		shadow_offset = value
 		if is_node_ready():
 			_WalkerDrawing.lift(self)
 ## False: its shadow never shows.

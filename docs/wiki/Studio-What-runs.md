@@ -107,7 +107,7 @@ Conditions read: a weapon or an armor (never held, as in Studio), a switch, a va
 | `\v[n]` | `{value:variable_n}` |
 | `\N[1]`, `\n[1]` | `{player}` |
 | `\N[n]`, n past 1 | `{value:studio_actor_n_name,Blue}`: the name an event gave that actor, else its own in the project (`Actors.rxdata`) |
-| `\d[v,i]` | `{daycare:variable_v,i}`: the Pokémon at `i` of the day care variable `v` holds, its species, gender and level ([Run a day care](Run-a-day-care)) |
+| `\d[v,i]` | `{daycare:variable_v,i}`: the Pokémon at `i` of the day care variable `v` holds, its species, gender and level ([Run a day care](Run-a-day-care)); one naming no variable and number is taken out, counted |
 | `\p[n]` | `{party:n}`: the name of the party's Pokémon n |
 | `\k[a]` | `{key:ui_accept}`: Studio's key names as Godot's actions; L, R, L2 and R2 are `button_l`, `button_r`, `button_l2`, `button_r2` |
 | `\E`, `\f[girl§boy]` | `{flag:switch_1?e\|}`, `{flag:switch_1?girl\|boy}` |

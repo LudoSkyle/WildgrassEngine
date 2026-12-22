@@ -433,9 +433,13 @@ bindings are released, unless the game gave its own since. A form given is kept.
   Sawsbuck Autumn.
 - **Given** a Studio project, month 7 of the game's calendar, **then**
   Summer; month 13, Spring; with switch 7, the player's calendar.
+- **Given** a Deerling of the party, a Sawsbuck roaming and one in a box,
+  all in Summer, **when** a game is loaded on October 2, **then** all are
+  in Autumn; a Burmy keeps its cloak.
 
 Tests: `tests/party/made_forms_test.gd::test_deerling_s_season_turns_on_the_21st_of_march_june_september_and_december`,
 `tests/party/made_forms_test.gd::test_deerling_and_sawsbuck_made_take_the_season_of_the_date`,
+`tests/party/made_forms_test.gd::test_a_game_loaded_gives_deerling_and_sawsbuck_today_s_season`,
 `tests/party/made_forms_test.gd::test_in_a_studio_project_the_season_is_the_game_s_calendar_s_or_the_player_s_clock_s`,
 `tests/studio/bindings_test.gd::test_the_clock_the_dive_and_the_paths_costs_are_bound`,
 `tests/studio/bindings_test.gd::test_released_everything_is_given_back`,

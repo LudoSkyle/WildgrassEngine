@@ -711,6 +711,8 @@ Tests: `tests/studio/messages_test.gd::test_a_message_that_may_be_walked_away_fr
 - **Given** `\d[46,1]` and `\d[ 7 , 0 ]`, **when** converted, **then**
   `{daycare:variable_46,1}` and `{daycare:variable_7,0}`, nothing
   counted (MSG-090 says what it shows).
+- **Given** `\d[46]` or `\d[x,1]`, **when** converted, **then** it is taken
+  out, and counted.
 
 Tests: `tests/studio/messages_test.gd::test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names`
 
@@ -2747,10 +2749,6 @@ kept: drawn over its level's walkers, it meets (blocks, starts, is started
 by) only a walker within 1 of it, while its tiles' passage stays the
 ground's. 1, the ground's, changes nothing.
 
-Known gaps, not choices: `¤` at the start of a name (drawn 2 pixels
-further down the order), and `[alias=name]` (a script naming the event by
-`name`), are not read.
-
 - **Given** events named `§[z=5] Blocker`, `[z=2]Ledge`, `[z=1] Lucie`,
   `[z=0]Door`, `[z=-1] Mat` and `Runner`, **when** imported, **then** the
   first two stand at heights 5 and 2, the next and the last at none, the
@@ -2761,6 +2759,40 @@ a deck reached by height-6 ramps; at level 0 without their height, they
 blocked the player walking under the deck.
 
 Tests: `tests/studio/event_name_tags_test.gd::test_a_height_in_its_name_raises_it_from_2_draws_it_below_under_1`
+
+### STU-414 An event named starting with `¤` is sorted 2 units further down
+
+In Studio's screen units (32 a cell): it is drawn over a character
+standing on its row, itself where it would be. It casts no shadow
+(STU-202).
+
+- **Given** cells of 16 and events named `¤Leaves` and
+  `¤[offset_x=8][offset_y=-24] Wingull`, **when** imported, **then** each
+  sprite is sorted by itself, 1 px under its cell's middle, its feet 8 px
+  under it and 4 px over it; `Leaves¤` is sorted as any event.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_name_starting_with_the_reference_s_sup_sign_is_sorted_two_units_down`
+
+### STU-415 An event's shadow goes aside with `[offset_x=N]`, not up or down with `[offset_y=N]`
+
+- **Given** cells of 16 and `[offset_x=8][offset_y=-24] Wingull`, **when**
+  imported, **then** its `shadow_offset` is (4, 0), kept in its map's
+  scene.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_an_offset_aside_in_its_name_moves_its_shadow_too_not_one_down`
+
+### STU-416 A script names an event by the alias in its name
+
+`[alias=name]` (small letters, digits, `-` and `_`) in an event's name:
+`get_character(&"name")` and `ge(&"name")` are that event, `&"player"` the
+player. Two events of a map with the same alias: the last one.
+
+- **Given** events 4 and 5 with the aliases `rival-1` and `guard`, **when**
+  a script asks for each, for `player` and for `nobody`, **then** event 4,
+  event 5, the player and null; **when** both are `rival-1`, **then**
+  event 5.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_character_is_named_by_the_alias_in_its_event_s_name`
 
 ### STU-253 An event's offset in its name is read and set by a script as the reference's
 

@@ -294,6 +294,9 @@ func test_a_day_care_pokemon_s_name_reads_the_day_care_its_variable_names() -> v
 		"{daycare:variable_46,1} {daycare:variable_7,0}"
 	)
 	assert_dict(_messages.counts).is_empty()
+	# One that names none is taken out and counted.
+	assert_str(_converted("a\\d[46]b\\d[x,1]c")).is_equal("abc")
+	assert_dict(_messages.counts).is_equal({"message: a day care's Pokémon": 2})
 
 
 func test_studio_s_shoulder_keys_are_the_engine_s_actions() -> void:

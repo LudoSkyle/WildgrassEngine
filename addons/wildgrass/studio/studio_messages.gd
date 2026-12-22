@@ -206,6 +206,11 @@ func convert_text(text: String, language: String) -> String:
 		func(m: RegExMatch) -> String:
 			return "{daycare:variable_%s,%s}" % [m.get_string(1), m.get_string(2)]
 	)
+	text = _sub(
+		text,
+		"\\\\d\\[[^\\]]*\\]",
+		func(_m: RegExMatch) -> String: return _count("message: a day care's Pokémon", "")
+	)
 	text = _sub(text, "(?i)\\\\k\\[([^\\]]+)\\]", _key_name)
 	text = text.replace("\\E", "{flag:%s?e|}" % GIRL)
 	text = _sub(text, "(?i)\\\\f\\[([^\\]]+)\\]", _gendered)
