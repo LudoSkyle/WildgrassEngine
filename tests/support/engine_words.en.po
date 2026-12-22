@@ -3765,6 +3765,42 @@ msgstr "The wild {pokemon} is locked in a nightmare!"
 msgid "wg.battle.nightmare.locked.foe"
 msgstr "The opposing {pokemon} is locked in a nightmare!"
 
+msgid "wg.battle.octolock"
+msgstr "{pokemon} can no longer escape because of Octolock!"
+
+msgid "wg.battle.octolock.wild"
+msgstr "The wild {pokemon} can no longer escape because of Octolock!"
+
+msgid "wg.battle.octolock.foe"
+msgstr "The opposing {pokemon} can no longer escape because of Octolock!"
+
+msgid "wg.battle.salt_cure"
+msgstr "{pokemon} is being salt cured!"
+
+msgid "wg.battle.salt_cure.wild"
+msgstr "The wild {pokemon} is being salt cured!"
+
+msgid "wg.battle.salt_cure.foe"
+msgstr "The opposing {pokemon} is being salt cured!"
+
+msgid "wg.battle.syrup_bomb"
+msgstr "{pokemon} got covered in sticky candy syrup!"
+
+msgid "wg.battle.syrup_bomb.wild"
+msgstr "The wild {pokemon} got covered in sticky candy syrup!"
+
+msgid "wg.battle.syrup_bomb.foe"
+msgstr "The opposing {pokemon} got covered in sticky candy syrup!"
+
+msgid "wg.battle.revived"
+msgstr "{pokemon} was revived and is ready to fight again!"
+
+msgid "wg.battle.revived.wild"
+msgstr "The wild {pokemon} was revived and is ready to fight again!"
+
+msgid "wg.battle.revived.foe"
+msgstr "The opposing {pokemon} was revived and is ready to fight again!"
+
 msgid "wg.battle.telekinesis"
 msgstr "{pokemon} was hurled into the air!"
 

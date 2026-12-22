@@ -48,6 +48,12 @@ A battle made in code does nothing around it: no transition, no music, no money,
    				return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
    		)
    		events.append_array(battle.replace(next))
+   	elif battle.needs()["kind"] == &"revive":
+   		var fainted := battle.sides[0].find_custom(
+   			func(other: WgBattler) -> bool:
+   				return not other.is_alive() and other.trainer_index == 0
+   		)
+   		events.append_array(battle.replace(fainted))
    	else:
    		var own: WgBattler = battle.needs()["battler"]
    		var usable := battle.usable_moves(own)
@@ -128,14 +134,14 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 |---|---|
 | `seed_all(value)` | seeds the four draws: `damage_random`, `critical_random`, `accuracy_random`, `random` |
 | `start()` | the foe appears, the player's first able Pokémon comes out (two of each in a double) |
-| `needs()` | `{kind: choice, battler}` (the one choosing), `{kind: replace, position}` (the place to fill), `{kind: offer, battler}` (the trainer's next Pokémon, kept in `offered`) or `{kind: none}` |
+| `needs()` | `{kind: choice, battler}` (the one choosing), `{kind: replace, position}` (the place to fill), `{kind: revive, battler}` (whom its Revival Blessing brings back), `{kind: offer, battler}` (the trainer's next Pokémon, kept in `offered`) or `{kind: none}` |
 | `choose(choice)` | the choice of the Pokémon choosing; running and balls act at once |
 | `take_back()` | undoes the last choice this turn, an item back in the bag; false if none |
 | `has_chosen()` | every choice is made, or forced |
 | `places()` | the places of each side: 1, 2 in a double, 3 in a triple |
 | `allies_of(battler)`, `choosable_targets(user, move)` | its partner on the field; who a move may aim at (empty: it asks none) |
 | `play_turn()` | the foe chooses, every action in order, the end of the turn |
-| `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn); for an offer, the player's switch (-1: none), then the trainer's Pokémon |
+| `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn); for an offer, the player's switch (-1: none), then the trainer's Pokémon; for `revive`, the fainted one revived |
 | `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`; empty while it goes on |
 | `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
 | `usable_moves(battler)` | the moves it may choose |

@@ -28,6 +28,7 @@ const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
+const _BattleRevive := preload("res://addons/wildgrass/battle/battle_revive.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
@@ -127,8 +128,11 @@ var terrain: WgBattleEffect
 ## the reference's: `{who}` leaves, its trainer choosing who comes (U-turn;
 ## the player: `needs()` asks, `replace()` goes on); `{who, dragged: true}`
 ## leaves, one of its side drawn to come (Roar); `{who, away: true}` is
-## blown away, the battle over (Roar on a wild Pokémon).
+## blown away, the battle over (Roar on a wild Pokémon); `{who, revive:
+## true}` stays, the player choosing whom it revives (`battle_revive.gd`).
 var switch_requests: Array[Dictionary] = []
+## True while the player chooses whom `_leaving` revives, staying itself.
+var reviving := false
 ## The services the battle reads, for its helpers (`battle_*.gd`): the
 ## types' chart, the moves, the battles' procedures and item uses.
 var types: _Types
@@ -275,15 +279,18 @@ func _send_first(side: int) -> Array[WgBattler]:
 
 ## What the logic waits for: `{kind: none}` once over; `{kind: offer,
 ## battler}` while the player is asked to switch before the trainer sends
-## `battler` (`replace()` answers); `{kind: replace, position}` when the
-## player's Pokémon there fainted and another can come, or leaves in the
-## middle of a turn (U-turn); else `{kind: choice, battler}`, the player's
-## next Pokémon to choose (in a double, the first, then the second).
+## `battler` (`replace()` answers); `{kind: revive, battler}` while they
+## choose whom `battler` revives (`replace()`); `{kind: replace, position}`
+## when the player's Pokémon there fainted and another can come, or leaves
+## in the middle of a turn (U-turn); else `{kind: choice, battler}`, the
+## player's next to choose (in a double, the first, then the second).
 func needs() -> Dictionary:
 	if is_over():
 		return {"kind": &"none"}
 	if offered != null:
 		return {"kind": &"offer", "battler": offered}
+	if reviving:
+		return {"kind": &"revive", "battler": _leaving}
 	var gone := _leaving if _leaving != null else _fainted_own()
 	if gone != null:
 		return {"kind": &"replace", "position": gone.position}
@@ -499,10 +506,12 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 
 ## The player sends `party_index` out in place of its fainted Pokémon, or
 ## of the one leaving in the middle of a turn (U-turn): the turn goes on.
-## Asked to switch (`needs()`'s `offer`), -1 answers no.
+## Asked to switch (`needs()`'s `offer`), -1 answers no; `revive`: whom.
 func replace(party_index: int) -> Array[WgBattleEvent]:
 	if offered != null:
 		return _BattleTrainer.answer(self, party_index)
+	if reviving:
+		return _BattleRevive.answer(self, party_index)
 	var next: WgBattler = (
 		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
 	)
@@ -519,8 +528,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	if _leaving != null:
 		_leaving = null
 		_switch(gone, next)
-		if not _switch_as_asked() and _mid_turn:
-			_play_actions(_rest)
+		_go_on()
 		return _take_events()
 	var position := gone.position
 	gone.position = -1
@@ -533,8 +541,6 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 		_BattleShift.center(self)
 	return _take_events()
 
-
-# --- Items and catching (step 4) ------------------------------------------
 
 # --- What effects and procedures use -------------------------------------
 
@@ -754,6 +760,12 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 ## The end of turn (`battle_turn_end.gd`).
 func _end_turn() -> void:
 	_BattleTurnEnd.end_turn(self)
+
+
+## The turn goes on, the player's choice in its middle made.
+func _go_on() -> void:
+	if not _switch_as_asked() and _mid_turn:
+		_play_actions(_rest)
 
 
 ## Makes the switches the action just played asked for; true if the turn

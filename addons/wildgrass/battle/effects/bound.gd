@@ -6,6 +6,7 @@
 ## was freed from Wrap!". It ends, silently, once its user leaves the field.
 extends WgBattleEffect
 
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 
 var move: WgMove

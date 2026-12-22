@@ -1301,6 +1301,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.freed` | {pokemon} was freed from {move}! | `100019:375` |
 | `wg.battle.cant_escape_now` | {pokemon} can no longer escape! | `100019:875` |
 | `wg.battle.cant_escape` | {pokemon} can't escape! | `100019:878` |
+| `wg.battle.octolock` | {pokemon} can no longer escape because of Octolock! (at each end of turn) | `100059:1978` |
+| `wg.battle.salt_cure` | {pokemon} is being salt cured! (Salt Cure) | `100066:1594` |
+| `wg.battle.syrup_bomb` | {pokemon} got covered in sticky candy syrup! (Syrup Bomb) | `100066:1746` |
+| `wg.battle.revived` | {pokemon} was revived and is ready to fight again! (Revival Blessing) | `100066:1590` |
 | `wg.battle.fell_down` | {pokemon} fell straight down! | `100019:1134` |
 | `wg.battle.identified` | {pokemon} was identified! | `100019:369` |
 | `wg.battle.bind.<move>` | {pokemon} was squeezed by {user}! (Bind and its kind; `.by_foe`: the player's Pokémon bound by a trainer's) | `100019:806`… |

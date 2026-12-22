@@ -5980,6 +5980,127 @@ Why: Better than the reference: it reads the ally's type at each blow; the
 main games, as the move is used (Bulbapedia and the Pokémon fandom wiki
 saying so, none saying otherwise).
 
+### MOV-438 Jaw Lock hits, then neither its user nor its target can leave
+
+`jaw_lock.gd`: Mean Look's effect on both, each held by the other, "… can
+no longer escape!" for each; one of them held so already, neither is.
+
+- **Given** a foe, **when** it lands, **then** both are held; one gone, the
+  other is free; the foe knocked out, or its doll hit, no one is held.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_jaw_lock_holds_its_user_and_its_target`,
+`tests/battle/lasting_moves_test.gd::test_jaw_lock_holds_neither_when_one_is_held_already`,
+`tests/battle/lasting_moves_test.gd::test_jaw_lock_s_user_is_free_once_its_target_is_gone`,
+`tests/battle/lasting_moves_test.gd::test_jaw_lock_holds_no_one_when_its_target_faints_or_has_a_doll`
+
+Why: Better than the reference: its user is held by itself, so it stays
+held once its target is gone; the main games free both (Bulbapedia and
+Poképédia saying so, none saying otherwise).
+
+### MOV-439 No Retreat raises every stat, once, for its user staying in
+
+`no_retreat.gd` and `effects/no_retreat.gd`, as the reference's: its own
+stages, then its user can neither run away nor switch out, unsaid; so held,
+"But it failed!". A Ghost, or one held by another move, is not held by it
+and uses it again. Not passed by Baton Pass.
+
+- **Given** its user, **when** it uses it twice, **then** its stats rise
+  once, then it fails; held by Mean Look, they rise twice.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_no_retreat_raises_its_user_holds_it_and_works_once`,
+`tests/battle/lasting_moves_test.gd::test_no_retreat_again_and_again_for_a_ghost_or_one_held_already`,
+`tests/battle/lasting_moves_test.gd::test_no_retreat_s_hold_is_not_passed_on`,
+`tests/battle/lasting_moves_test.gd::test_the_ai_weighs_low_those_that_would_fail`
+
+### MOV-440 Octolock holds its target and wears down its defenses
+
+`octolock.gd` and `effects/octolock.gd`, as the reference's: one of Bind's
+kind with no end, so it fails on a target bound already and Rapid Spin
+frees from it; at each end of turn, its words, then Defense and Special
+Defense by -1, no HP lost. Gone with its user.
+
+- **Given** a target, **when** two turns end, **then** both stats are at
+  -2 and it can't switch out; its user gone, it is free.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_octolock_holds_its_target_and_wears_it_down_each_turn`,
+`tests/battle/lasting_moves_test.gd::test_octolock_ends_with_its_user_gone`,
+`tests/battle/lasting_moves_test.gd::test_the_ai_weighs_low_those_that_would_fail`
+
+### MOV-441 Salt Cure hits, then hurts its target each turn
+
+`coating.gd` and `effects/salt_cure.gd`, as the reference's: "… is being
+salt cured!", then 1/8 of its max HP at each end of turn, 1/4 of the Water
+or Steel type, "… is hurt by Salt Cure!", until it leaves. Magic Guard
+loses nothing; coated already, or its doll hit, it is only hit.
+
+- **Given** a Normal, a Water and a Steel type, **when** a turn ends,
+  **then** they lose 1/8, 1/4 and 1/4.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_salt_cure_hurts_each_turn_twice_as_much_water_and_steel`,
+`tests/battle/lasting_moves_test.gd::test_salt_cure_leaves_magic_guard_and_a_doll_s_holder_alone`
+
+### MOV-442 Syrup Bomb hits, then lowers its target's Speed for 3 turns
+
+`coating.gd` and `effects/syrup_bomb.gd` (`TURNS`), as the reference's: "…
+got covered in sticky candy syrup!", then Speed by -1 at each end of turn,
+the one it is hit in included; not put again while it lasts.
+
+- **Given** a foe hit, **when** five turns end, **then** its Speed is at -3.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_syrup_bomb_lowers_speed_for_three_turns`,
+`tests/battle/lasting_moves_test.gd::test_salt_cure_leaves_magic_guard_and_a_doll_s_holder_alone`
+
+### MOV-443 Tar Shot has the Fire type hit its target twice as hard
+
+`tar_shot.gd` and `effects/tar_shot.gd`, as the reference's: its stages,
+then the Fire type's factor on its target's first type doubled, once,
+unsaid, until it leaves; "But it failed!" on a doll.
+
+- **Given** a target of two types, **when** it lands twice, **then** Speed
+  is at -2 and Fire hits it ×2, not ×4, against before.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_tar_shot_doubles_the_fire_type_once`,
+`tests/battle/lasting_moves_test.gd::test_tar_shot_does_nothing_to_a_doll_s_holder`
+
+### MOV-444 Shed Tail leaves a doll to the one coming in
+
+`shed_tail.gd` and `effects/shed_tail.gd`, as the reference's: Substitute
+for half its user's max HP, which leaves as by U-turn, held or not. The one
+coming has the doll, a quarter of its own max HP, and nothing else of its
+user's; entry hazards hurt it all the same. "But it failed!" with no one to
+come; Substitute's words with half its HP or less, or a doll already.
+
+- **Given** its user, **when** it lands, **then** the player chooses who
+  comes, whose doll takes the next blow.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_shed_tail_leaves_its_doll_to_the_one_the_player_sends`,
+`tests/battle/lasting_moves_test.gd::test_shed_tail_s_doll_does_not_stop_the_hazards`,
+`tests/battle/lasting_moves_test.gd::test_shed_tail_fails_with_no_one_to_come_too_little_hp_or_a_doll`,
+`tests/battle/lasting_moves_test.gd::test_the_ai_weighs_low_those_that_would_fail`
+
+### MOV-445 Revival Blessing brings a fainted Pokémon back with half its HP
+
+`revival_blessing.gd` and `battle_revive.gd`, as the reference's: one of
+its user's trainer, not an egg, "… was revived and is ready to fight
+again!". The player chooses whom right after the move (BTL-310); another
+trainer's is the first of the highest level. Its place still empty, it is
+back on it, its action of the turn lost. "But it failed!" with none
+fainted; the AI weighs it low then.
+
+- **Given** a trainer's with three fainted, **when** it uses it, **then**
+  the one of the highest level has half its max HP.
+- **Given** the Nuzlocke mode, **when** the player's uses it, **then** it
+  fails.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_revival_blessing_waits_for_the_player_to_choose_a_fainted_one`,
+`tests/battle/lasting_moves_test.gd::test_revival_blessing_fails_with_no_one_fainted_or_a_nuzlocke_s`,
+`tests/battle/lasting_moves_test.gd::test_a_trainer_s_revives_its_highest_level`,
+`tests/battle/lasting_moves_test.gd::test_one_revived_on_its_empty_place_is_back_its_action_lost`,
+`tests/battle/lasting_moves_test.gd::test_an_egg_is_not_fainted`,
+`tests/battle/lasting_moves_test.gd::test_the_ai_weighs_low_those_that_would_fail`
+
+Why: a game's own mode, the Nuzlocke one revives no one by an item either.
+
 ## Generations 8 and 9: power, damage and blows
 
 The procedures of `newer_procedures.gd`, beside the others.

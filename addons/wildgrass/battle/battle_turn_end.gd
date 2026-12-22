@@ -3,6 +3,7 @@
 ## Roar). Each takes the battle.
 extends RefCounted
 
+const _BattleRevive := preload("res://addons/wildgrass/battle/battle_revive.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -62,6 +63,10 @@ static func switch_as_asked(battle: WgBattle) -> bool:
 		if request.get("away", false):
 			_BattleEnd.finish(battle, &"blown_away")
 			break
+		if request.get("revive", false):
+			if _BattleRevive.wait(battle, who):
+				return true
+			continue
 		var bench := _BattleTrainer.bench(battle, who)
 		if bench.is_empty():
 			continue
