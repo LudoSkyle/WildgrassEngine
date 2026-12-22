@@ -473,6 +473,10 @@ Up to `max_form` (29); a female picture where the species is not all one
 gender; the form's own name, picture, types, weight and height. A single
 one to show: the buzzer.
 
+Why: the forms seen are one record, whatever the Pokédex; every form seen
+shows, and counts as seen, in a regional Pokédex too. The reference keeps
+a regional Pokédex to its region's forms: a difference, chosen.
+
 - **Given** Bulbasaur caught, its forms 1 and 30 seen, half female with a
   female picture, **when** the key is pressed, **then** form 0, its female
   picture, form 1, then form 0 again; form 30 never.
@@ -540,7 +544,7 @@ See STU-107.
   its own fields kept.
 
 Tests: `tests/studio/species_test.gd::test_without_a_regional_pokedex_the_national_one_is_shown_the_species_seen_only`,
-`tests/studio/maps_data_test.gd::test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept`
 
 Why: the reference's menu shows the Pokédex while its switch 100 is on;
 kept as it is, though the Pokédex then leaves the menu until a project's

@@ -31,6 +31,7 @@
 - [Set up day and night](Set-up-day-and-night)
 - [Add weather](Add-weather)
 - [Light a dark map](Light-a-dark-map)
+- [Put an overlay on the map](Put-an-overlay-on-the-map)
 - [Add life to a map](Add-life-to-a-map)
 - [Name places](Name-places)
 - [Show an emotion](Show-an-emotion)
@@ -47,6 +48,7 @@
 - [Set story flags](Set-story-flags)
 - [Set up a quest](Set-up-a-quest)
 - [Give badges](Give-badges)
+- [Switch protagonists](Switch-protagonists)
 
 **Items and money**
 - [Add an item](Add-an-item)
@@ -64,6 +66,7 @@
 - [Play music and sounds](Play-music-and-sounds)
 - [Control the screen](Control-the-screen)
 - [Show a picture](Show-a-picture)
+- [Play a video](Play-a-video)
 
 **Pokémon**
 - [Add a Pokémon](Add-a-Pokemon)

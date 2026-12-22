@@ -69,8 +69,12 @@ var screen: WgScreenService
 var particles: WgParticlesService
 ## The dark of a map and the lights on its characters (feature 40).
 var lights: WgLightsService
+## Full-screen effects over the map and the map's fog (feature 48).
+var overlays: WgOverlaysService
 ## How the player looks: its sheets (feature 24).
 var player_look: WgPlayerLookService
+## The protagonists played in turn, each keeping their own parts (feature 50).
+var protagonists: WgProtagonistsService
 var pokedex: WgPokedexService
 var encounters: WgEncountersService
 ## The honey trees (feature 42).
@@ -80,7 +84,7 @@ var battles: WgBattlesService
 var nuzlocke: WgNuzlockeService
 ## The mining game, its record.
 var mining: WgMiningService
-## The victories registered and their scene (feature 48).
+## The victories registered and their scene (feature 52).
 var hall_of_fame: WgHallOfFameService
 var audio: WgAudioService
 var daytime: WgDaytimeService
@@ -247,8 +251,17 @@ func build(parent: Node, screen_layer: Node) -> void:
 	maps.cleared.connect(lights.reset)
 	events.lights = lights
 	lights.story = story
+	overlays = make(&"overlays", WgOverlaysService, [log, paths, config, maps])
+	maps.cleared.connect(overlays.reset)
+	events.overlays = overlays
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
+	protagonists = make(
+		&"protagonists",
+		WgProtagonistsService,
+		[log, story, bag, party, trainer, player_look, pokedex]
+	)
+	events.protagonists = protagonists
 	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
 	ride.start_common = events.start_common
 	ride.story = story
@@ -319,6 +332,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.paused = is_map_still
 	screen.paused = is_map_still
 	lights.paused = is_map_still
+	overlays.paused = is_map_still
 	walkers.in_battle = battles.is_playing
 	battles.encounters = encounters
 	battles.quests = quests
@@ -445,6 +459,7 @@ func _register_configs() -> void:
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"particles", WgParticlesConfig, "particles")
 	config.register(&"lights", WgLightsConfig, "lights")
+	config.register(&"overlays", WgOverlaysConfig, "overlays")
 	config.register(&"debug", WgDebugConfig, "debug")
 
 
@@ -489,6 +504,7 @@ func _register_screens() -> void:
 	screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
 	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
 	screens.register(&"credits", "res://addons/wildgrass/title/credits_screen.tscn")
+	screens.register(&"video", "res://addons/wildgrass/video/video_screen.tscn")
 	screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	screens.register(&"trainer_card", "res://addons/wildgrass/party/trainer_card_screen.tscn")
 	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
@@ -540,8 +556,10 @@ func _add_parts() -> void:
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)
 	save.add_part(&"lights", lights.state, lights.restore, lights.reset)
+	save.add_part(&"overlays", overlays.state, overlays.restore, overlays.reset)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
+	save.add_part(&"protagonists", protagonists.state, protagonists.restore, protagonists.reset)
 	save.add_part(&"audio", audio.state, audio.restore_state, audio.reset_state)
 	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
 	# After the lists: stopping them all drops the frame until changed.

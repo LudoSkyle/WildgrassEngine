@@ -1,4 +1,4 @@
-# Feature 48 — The Hall of Fame
+# Feature 52 — The Hall of Fame
 
 The owner chose to build the Hall of Fame (2026-12-22), as the reference
 has it: a record of each victory, and the scene that shows it.

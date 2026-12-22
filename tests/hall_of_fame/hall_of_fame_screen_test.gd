@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# The Hall of Fame's scene (feature 48): the team one by one, the
+# The Hall of Fame's scene (feature 52): the team one by one, the
 # graveyard, then the champion, as the reference's.
 
 const World := preload("res://tests/support/battle_screen_world.gd")

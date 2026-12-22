@@ -244,7 +244,7 @@ var actors: _StudioActors:
 ## The party's words, as Studio's scripts call them (`$pokemon_party`).
 var pokemon_party: _StudioParty:
 	get:
-		return _StudioParty.new(party, _events().daytime, _events().moves)
+		return _StudioParty.new(party, _events().daytime, _events().moves, _events())
 ## The day care's words, as Studio's scripts call them (`$daycare`).
 var daycare: _StudioDaycare:
 	get:

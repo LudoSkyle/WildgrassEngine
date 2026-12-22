@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# The Hall of Fame's record (feature 48): each victory registered with a
+# The Hall of Fame's record (feature 52): each victory registered with a
 # copy of the team, the play time, the day and the trainer; saved.
 
 const World := preload("res://tests/support/battle_screen_world.gd")

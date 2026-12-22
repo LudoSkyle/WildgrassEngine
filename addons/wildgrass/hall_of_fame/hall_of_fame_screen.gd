@@ -1,4 +1,4 @@
-## The Hall of Fame's scene (feature 48), the reference's three phases on
+## The Hall of Fame's scene (feature 52), the reference's three phases on
 ## a black background, for one entry:
 ## 1. the team, each Pokémon after the other: its back crossing the
 ##    screen, a window of welcome at the top and one of its name and level

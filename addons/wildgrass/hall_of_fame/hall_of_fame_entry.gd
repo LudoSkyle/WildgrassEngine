@@ -1,4 +1,4 @@
-## One victory in the Hall of Fame (feature 48): how it was won, the team
+## One victory in the Hall of Fame (feature 52): how it was won, the team
 ## as it was, the play time and the day, and the trainer who won it.
 ## `WgHallOfFameService.register()` makes it; the save keeps it.
 class_name WgHallOfFameEntry

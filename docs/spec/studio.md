@@ -2018,8 +2018,8 @@ an imported game runs without the layer.
   values are Studio's; `ride.json` likewise.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-251 Switch 15 and variable 32 choose a transfer's transition; `to` transfers onto an event
 
@@ -2045,7 +2045,7 @@ logged and the player stays.
   and logs it; `to(7, 3)` logs map 7 and the player stays.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/warp_words_test.gd::test_to_takes_the_player_below_the_event_numbered_with_the_circle`,
 `tests/studio/warp_words_test.gd::test_to_finds_the_event_by_its_name_and_turns_the_zoom_on`,
 `tests/studio/warp_words_test.gd::test_to_an_event_the_map_lacks_lands_by_its_first_cell_and_is_logged`,
@@ -2083,7 +2083,7 @@ itself.
 
 Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on`,
 `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 
@@ -2660,6 +2660,110 @@ Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_inv
 Why: the reference's player passes an event showing nothing, invisible or
 not; it starts only faced (its `over_trigger?` is false).
 
+## Studio's `$pokemon_party`
+
+The party's words of Studio's scripts (`pokemon_party`): a species is its
+id or Studio's number, a move and an ability too. A word that answers an
+index answers false when none is found, as the reference's.
+
+### STU-300 The party is dead with none able to fight, its first alive and a species alive found
+
+`dead()` holds for an empty party or one with none able to fight (no HP,
+or an egg); `alive()` is its opposite; `first_pokemon_alive_index()` is
+the first able to fight, null if none; `max_level()` the highest level, 0
+if empty. `specific_alive(id, test)` holds if one of species `id` is able
+to fight; with a callable `test`, given Studio's view of each, it holds
+for it too, a null `id` meaning any species, as the reference's block.
+
+- **Given** an empty party, **when** asked, **then** dead, the highest
+  level 0, the first alive null, no species alive.
+- **Given** Pikachu 12, a fainted Eevee 30 and an egg, **when** asked,
+  **then** alive, the first alive 0, the highest level 30, Pikachu alive
+  by number or id, Eevee not; a test on level 12 holds, on 11 not, and
+  holds for any species.
+- **Given** Pikachu fainted too, **then** dead, none alive; Eevee healed,
+  the first alive is 1.
+
+Tests: `tests/studio/party_words_test.gd::test_an_empty_party_is_dead_its_highest_level_0_its_first_alive_none`,
+`tests/studio/party_words_test.gd::test_the_party_alive_or_dead_its_first_alive_and_a_species_alive`,
+`tests/studio/party_words_test.gd::test_the_words_answer_nothing_once_the_game_is_gone`
+
+### STU-301 `remove_pokemon` takes one out by index, or by species one or all; `switch_pokemon` swaps two
+
+`remove_pokemon(which, by_id, all)` takes out the Pokémon at index
+`which`; with `by_id`, the first of species `which`, every one with
+`all`. `switch_pokemon(a, b)` swaps two; one index past the party's end,
+the other Pokémon goes last, as the reference's.
+
+- **Given** Eevee, Pikachu, Eevee, Pikachu, **when** index 0 is removed,
+  then species 133 by id, **then** Pikachu, Pikachu; with an Eevee added,
+  every Pikachu by id leaves Eevee.
+- **Given** Pikachu, **when** `remove_pokemon(&"eevee")`, species 133 by
+  id or index 7 are removed, **then** Pikachu stays.
+- **Given** A, B, C, **when** 0 and 2 are switched, **then** C, B, A;
+  then 0 and 9, B, A, C; 8 and 1, B, C, A; 8 and 9, or -1 and 0,
+  nothing.
+
+Tests: `tests/studio/party_words_test.gd::test_remove_pokemon_by_index_by_species_one_or_all`,
+`tests/studio/party_words_test.gd::test_switch_pokemon_swaps_two_or_sends_one_last`
+
+Why: the reference reads a species' id without `by_id` as an index, its
+national number; here it is a species.
+
+### STU-302 A species, a move or an ability is found in the party with its index; a Pokémon by its properties
+
+`pokemon_index(id, level, form, shiny)`, `has_pokemon(…, index)` and
+`contain_matching_pokemon` give the first such Pokémon's index;
+`pokemon_skill_index(move)` the first knowing it; `has_ability(ability,
+index)` and `pokemon_ability_index` the first with it; `can_learn(move,
+index)` and `can_learn_index` the first that can learn it (one knowing
+it, or an egg, cannot); `can_learn_or_learnt(move, index)` and
+`can_learn_or_learnt_index` the first that can learn it or knows it.
+`find_pokemon(criteria)` is the first whose properties, read on Studio's
+view of it, are the criteria's values; none given, the first.
+
+- **Given** Pikachu 12 and Eevee 10, **when** asked, **then** Pikachu's
+  index is 0, an int; Eevee 10's 1; Eevee 11, false; Eevee found by
+  `db_symbol` is level 10, not at level 12, nor by a property Studio has
+  not; no criteria, Pikachu.
+- **Given** Eevee (Run Away, 50) and Pikachu (Static, 9), **when** asked,
+  **then** Static at 1, Run Away at 0, ability 77 nowhere; Tackle known at
+  0; Thunderbolt (85) learnt by Pikachu at 1, Tackle by none, but known.
+- **Given** Pikachu knowing Thunderbolt and Eevee an egg, **then** none
+  can learn it; known or learnable, Pikachu for both.
+
+Tests: `tests/studio/party_words_test.gd::test_a_species_index_and_a_pokemon_found_by_its_properties`,
+`tests/studio/party_words_test.gd::test_a_move_known_or_learnable_and_an_ability_by_id_or_number_with_their_index`
+
+### STU-303 A team can be chosen when the Pokémon not banned are at least variable 6
+
+`has_enough_selectable_pokemon(banned)` (`contain_enough_selectable_pokemon`)
+holds when variable 6 is 1 or more and no more than the Pokémon whose
+species is not among `banned`.
+
+- **Given** Pikachu and two Eevee and variable 6 at 2, **when** asked,
+  **then** yes, Pikachu banned yes, Eevee banned no, both banned no; at
+  0 or 4 no, at 3 yes.
+
+Tests: `tests/studio/party_words_test.gd::test_a_team_can_be_chosen_with_enough_pokemon_not_banned`
+
+Why: the reference's own raises before answering.
+
+### STU-304 The level limit, the money, the Repel's steps and the steps are the engine's
+
+`level_max_limit` is the Pokémon maker's `level_limit`; `money` the
+bag's, `add_money(n)` and `lose_money(n)` change it within 0 and the
+bag's most, a negative amount the other way; `repel_count`
+(`set_repel_count`, `get_repel_count`) the encounters' `repel_steps`, set
+without its sign; `steps` the field steps'.
+
+- **Given** 500 money, 42 steps and 7 Repel steps, **when** asked,
+  **then** limit 100, 500, 42, 7.
+- **Given** the limit set to 50 and 25 added, **then** 50 and 525; 600
+  lost, 0; 80 set, 80; -20 lost, 100; the Repel set to -150, 150.
+
+Tests: `tests/studio/party_words_test.gd::test_the_level_limit_money_repel_and_steps_are_the_engine_s`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
@@ -3188,3 +3292,130 @@ Tests: `tests/studio/moves_abilities_natures_test.gd::test_secret_power_s_map_us
 Why: Studio's data gives Secret Power common event 30, "Rock climb
 (check)", which the reference runs from the party screen; the reference
 has no secret bases.
+
+## Studio's overlays
+
+### STU-360 `start_overlay` starts a preset, `stop_overlay` takes it off
+
+`start_overlay` gives the preset started, `current_overlay_preset` and
+`map_overlay` the one shown, null when none. An unknown preset starts
+nothing, is said in the log, and the script goes on.
+
+- **Given** a script, **when** `start_overlay(:fog)` runs, **then** fog
+  shows; after `stop_overlay`, none.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_start_overlay_starts_a_preset_and_stop_overlay_takes_it_off`,
+`tests/studio/script_context_overlays_test.gd::test_an_unknown_preset_starts_nothing_and_the_script_goes_on`
+
+### STU-361 A preset's settings go by the reference's names
+
+`opacity`, `blend_mode`, `sample_color`, `distance_factor`,
+`extra_texture_name` and `noise_texture_name` (a picture of
+`graphics/fogs`), `color_gradient_texture_name`, `direction1` (a share of
+the screen a clock unit, the picture's point moving, so the picture
+drifts the other way), `map_affix`, `zoom` and `paused`. A blend mode
+that is none is said and left as it was.
+
+- **Given** `start_overlay(:scroll)`, **when** `direction1` is
+  (0.2, -0.1), **then** the picture drifts 32 pixels a second left and
+  12 down on a screen 320 wide and 240 high.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_the_presets_settings_go_by_the_references_names`,
+`tests/studio/script_context_overlays_test.gd::test_a_blend_mode_that_is_none_is_said_and_left`
+
+### STU-362 `update_overlay_position` sets the ripple's point, a cell or the player
+
+`[x, y]` is a cell of the map, `:game_player` the player as it walks;
+anything else is said and left. With no overlay it does nothing.
+
+- **Given** the ripple, **when** `update_overlay_position([3, 4])` runs,
+  **then** it spreads from (3, 4).
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_update_overlay_position_moves_the_ripple_to_a_cell_or_the_player`,
+`tests/studio/script_context_overlays_test.gd::test_update_overlay_position_without_an_overlay_does_nothing`
+
+### STU-363 `save_this_fog` puts the map's fog aside, `clear_saved_fog` forgets it
+
+- **Given** a map with a fog, **when** `save_this_fog` runs, **then** the
+  fog is put aside (MAP-085); `clear_saved_fog` forgets it.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_save_this_fog_puts_the_maps_fog_aside_and_clear_saved_fog_forgets_it`
+
+## Studio's protagonists
+
+### STU-380 `switch_player` switches the parts its options leave on
+
+The reference's keyword arguments are a dictionary last, each part on
+unless given false; every one off, nothing happens.
+
+- **Given** a potion and 500 money, **when** `switch_player("brendan",
+  "may")` runs, then `switch_player("may", "brendan")`, **then** both are
+  gone, then back.
+- **Given** a potion and money, **when** it runs with `{"switch_bag":
+  false, "switch_pokedex": false}`, **then** the potion stays, the money
+  goes.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_sets_every_part_aside_and_takes_the_other_s_back`,
+`tests/studio/player_words_test.gd::test_switch_player_s_flags_keep_their_parts_with_the_one_playing`,
+`tests/studio/player_words_test.gd::test_switch_player_with_every_flag_off_does_nothing`
+
+### STU-381 `switch_player_safe` switches from variable 51, at first 1
+
+- **Given** variable 51 unset, **when** `switch_player_safe("may")` runs,
+  **then** the parts are set aside under "1" and variable 51 is "may";
+  `switch_player_safe(1)` switches back, variable 51 the number 1; again,
+  nothing.
+
+Tests: `tests/studio/player_words_test.gd::test_switch_player_safe_reads_and_writes_variable_51_as_one_at_first`
+
+Why: the reference counts variable 51 from 1 (its actors' first).
+
+### STU-382 Pokémon stolen and each part alone, by the reference's words
+
+- **Given** two Pokémon, **when** `steal_pokemon([1], "thief")` runs,
+  **then** the second leaves;
+  `retreive_stolen_pokemon("thief")` gives it back; with `no_save` none
+  is kept.
+- **Given** a bag, **when** `empty_and_save_bag()` runs, **then** the
+  items go, the money stays;
+  each `empty_and_save_<part>("x")` and `retrieve_saved_<part>("x")` sets
+  aside and takes back that part alone; the names 2 and 2.0 are one.
+
+Tests: `tests/studio/player_words_test.gd::test_pokemon_stolen_are_given_back_and_an_unsaved_theft_keeps_none`,
+`tests/studio/player_words_test.gd::test_each_part_is_set_aside_and_taken_back_alone`
+
+Why: the reference's `combine_with_saved_bag`, `..._pokedex` and
+`..._money` are not handled: no Studio project uses them, and a script
+writes them with the bag's, the Pokédex's and the money's own words.
+
+### STU-383 Variables 1 to 3 follow a change of protagonist
+
+- **Given** Studio's bindings and a species caught, **when**
+  `switch_player_safe("may")` runs, **then** variable 1 is the new
+  trainer's id, variables 2 and 3 are 0; released, the bindings give the
+  protagonists' `current_value` back.
+
+Tests: `tests/studio/player_words_test.gd::test_studio_s_variables_1_to_3_follow_a_switch`
+
+
+## Studio's videos
+
+### STU-390 `play_movie` plays a file of the Studio project's folder and waits for it
+
+- **Given** a video at `Movies/intro.tres` in the Studio project's
+  folder, **when** a script runs
+  `await play_movie("Movies/intro.tres", true, 0.05)`, **then** the
+  `video` screen plays it pixelated, skipped after 0.05 seconds, and the
+  script goes on once confirm closes it.
+- **Given** `play_movie("Movies/intro.tres")`, **then** it is never
+  skipped nor pixelated.
+- **Given** a movie missing, **then** it is logged with its path in the
+  project's folder and the script goes on.
+
+Tests: `tests/studio/movie_words_test.gd::test_play_movie_plays_a_file_of_the_studio_folder_and_waits_for_it`,
+`tests/studio/movie_words_test.gd::test_by_default_play_movie_is_never_skipped_nor_pixelated`,
+`tests/studio/movie_words_test.gd::test_a_movie_missing_is_logged_and_the_script_goes_on`
+
+Why: the reference plays WebM through the library it carries; Godot plays
+Ogg Theora alone, so a Studio project's videos are converted to `.ogv`
+or read by an addon of the game.

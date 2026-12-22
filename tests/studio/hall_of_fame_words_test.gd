@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# Studio's words for the Hall of Fame (feature 48): `open_hall_of_fame` and
+# Studio's words for the Hall of Fame (feature 52): `open_hall_of_fame` and
 # `hall_of_fame`, a victory registered and shown, its music as the
 # reference's, then two frames.
 

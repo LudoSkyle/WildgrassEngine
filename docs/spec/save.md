@@ -103,7 +103,7 @@ Parts are restored in the order added, each awaited. The engine's parts:
 `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
 `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`,
 `encounters`, `zones`, `nuzlocke`, `hall_of_fame`, `mining`, `followers`,
-`ride`, `map`, `lights`, `screen`, `look`, `audio`, `lists`, `messages`. A name added
+`ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `messages`. A name added
 twice is refused, logged.
 
 - **Given** a game's part whose restore waits on a signal, and one added
@@ -437,6 +437,49 @@ See MSG-077 and MSG-078.
 ### SAV-037 What the debug tools force is never saved
 
 See DBG-030.
+
+### SAV-085 The overlay keeps its preset and what an event changed of it, not its clock
+
+The `overlays` part keeps the preset's name and the settings that differ
+from the preset as the config gives it; once loaded, the clock and the
+drift start again from 0, as in the reference. A preset gone from the
+config, a save with no part, or a setting of the wrong kind loads without
+it, as a new game.
+
+- **Given** the water preset at half opacity, **when** the game is saved
+  and loaded, **then** water shows at half opacity, its clock at 0.
+- **Given** a save whose preset the config no longer has, **when** it is
+  loaded, **then** no overlay shows and the load goes on.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_save_keeps_the_overlay_and_its_changes_its_clock_from_0`,
+`tests/overlays/overlays_test.gd::test_an_old_save_or_a_lost_preset_loads_without_an_overlay`,
+`tests/overlays/overlays_test.gd::test_a_saved_setting_of_the_wrong_kind_is_left_out`,
+`tests/overlays/overlays_test.gd::test_a_picture_changed_comes_back_named_and_saved_again_the_same`
+
+### SAV-086 The map's fog is kept with its map, and the fog put aside always
+
+A fog an event set comes back only on the map it was saved on; on any
+other the map's own shows. The fog put aside by `save_this_fog` is kept.
+
+- **Given** an event's fog on the meadow, **when** the game is saved and
+  loaded on the meadow, **then** that fog shows; loaded elsewhere, the
+  map's own.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_save_keeps_the_maps_fog_on_its_map_only`
+
+Why: better than the reference, which keeps neither: its fog is the
+tileset's, and the fog put aside lives only until the game closes. An event's fog lost at each
+load, or a fog put aside on a cave's way out lost by a save, would show
+the player another map than the one they saved on.
+
+### SAV-090 What protagonists set aside is kept
+
+- **Given** a switch to May, **when** the `protagonists` and `story`
+  parts go through JSON and back, **then** switching back takes the first
+  protagonist's parts back; what is set aside under a name and is not a
+  dictionary is left out.
+
+Tests: `tests/party/protagonists_test.gd::test_kept_by_the_save_through_json`
 
 ## The save screen
 
