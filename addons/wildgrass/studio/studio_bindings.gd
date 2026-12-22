@@ -85,10 +85,11 @@ func _init(services: WgServices) -> void:
 		)
 		_pokemon = weakref(services.pokemon)
 		services.pokemon.date = _clock.date
-	var trainer := services.trainer
-	if trainer != null:
-		var read := func() -> bool: return trainer.girl
-		var write := func(on: bool) -> void: trainer.girl = on
+	if services.trainer != null:
+		# Held weakly, as the followers' switches (`studio_followers.gd`).
+		var trainer: WeakRef = weakref(services.trainer)
+		var read := func() -> bool: return (trainer.get_ref() as WgTrainerService).girl
+		var write := func(on: bool) -> void: (trainer.get_ref() as WgTrainerService).girl = on
 		story.hold_flag(_StudioTrainer.GENDER_SWITCH, read, write)
 	story.changed.connect(_on_story_changed)
 	if services.pokedex != null:

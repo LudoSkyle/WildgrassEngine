@@ -1168,6 +1168,14 @@ Tests: `tests/battle/event_background_test.gd::test_an_event_s_background_over_t
 Why: As the reference's (RPG Maker's Change Map Settings), which keeps
 it for the battles until the next warp.
 
+### BTL-274 A transition freed while it plays lets its battle go
+
+- **Given** a wild battle as its transition flashes, **when** the screen
+  is freed (the game quitting), **then** the battle is gone, nothing more
+  heard and no battle screen opened.
+
+Tests: `tests/battle/freed_screen_test.gd::test_a_transition_freed_as_it_plays_lets_its_battle_go`
+
 ### BTL-095 A battle screen freed while it plays lets its battle go
 
 The game quitting mid-battle can also free the screen as it plays: a

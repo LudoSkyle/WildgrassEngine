@@ -520,6 +520,9 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		transition = screens.open(&"battle_transition", {"battle": battle}) as WgBattleTransition
 	if transition != null and not transition.is_closed():
 		await transition.run()
+		# Freed as the game quits: nothing more, as the battle screen's.
+		if transition.is_freed():
+			return &""
 	if battle.setup.player.is_empty() and player != null:
 		battle.setup.player = str(player.name)
 	var shown := _BattleScenery.fill(self, battle.setup)

@@ -25,6 +25,21 @@ var clock := -1.0
 ## The battle it leads to; none: a wild one's default.
 var battle: WgBattle
 
+var _freed := false
+
+
+## Freed as it plays (the game quitting), it is over: the battle waiting
+## for it would be kept, and every service with it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_freed = true
+		finished.emit()
+
+
+## Whether it is being freed: the battle it leads to is not played.
+func is_freed() -> bool:
+	return _freed
+
 
 func _on_open(args: Dictionary) -> void:
 	battle = args.get("battle") as WgBattle
