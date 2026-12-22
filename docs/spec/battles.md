@@ -2130,13 +2130,14 @@ Tests: `tests/battle/shiny_screen_test.gd::test_a_shiny_wild_foe_sparkles_as_it_
 ### BTL-242 The sparkles play beside the battle, which does not wait, and leave the pictures alone
 
 Each in its own layer over the pictures and under the bars, several at
-once, gone at its end; its cells never move the Pokémon's picture nor put
-it back. They end as their Pokémon leaves the field. The file is asked
+once, gone at its end; they never move, flash or hide the Pokémon's picture,
+nor put it back. They end as their Pokémon leaves the field. The file is asked
 of the loader with the events sending a shiny out.
 
 - **Given** sparkles of 1.5 s, **when** a shiny comes in, **then** the
   battle goes on at once, the sparkles shown 1.5 s.
-- **Given** a cell anchored at `FOOT`, one moving the picture, **when**
+- **Given** a cell anchored at `FOOT`, one moving the picture, timings
+  flashing and hiding it, **when**
   they play on each side, **then** the first on the foot, not turned; the
   picture where it was, and as it became meanwhile once they are over.
 - **Given** two shinies out together, **then** both sparkle.

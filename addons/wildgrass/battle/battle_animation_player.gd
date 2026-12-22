@@ -345,9 +345,11 @@ func _time(screen: WgBattleScreen, timing: Dictionary, play_of: Dictionary, firs
 			if first:
 				_flash_screen(color, seconds)
 		"picture":
-			_flash_picture(screen, play_of["on"], color, seconds)
+			if not beside:
+				_flash_picture(screen, play_of["on"], color, seconds)
 		"hide":
-			_hide_picture(screen, play_of["on"], seconds)
+			if not beside:
+				_hide_picture(screen, play_of["on"], seconds)
 
 
 func _sound(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
