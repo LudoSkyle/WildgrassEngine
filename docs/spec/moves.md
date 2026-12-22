@@ -5443,9 +5443,12 @@ damage or not; one sent out this turn has not.
   hits, **then** a blow of 100 power.
 - **Given** a target that has not acted, **when** Payback is used,
   **then** 50.
+- **Given** a target that acted on an earlier turn, then left, **when** it
+  is sent out again and Payback hits it that turn, **then** 50.
 
 Tests: `tests/battle/blows_taken_test.gd::test_payback_doubles_on_a_target_that_acted_first`,
-`tests/battle/blows_taken_test.gd::test_payback_after_a_target_that_moved_with_no_damage_doubles_in_the_turn`
+`tests/battle/blows_taken_test.gd::test_payback_after_a_target_that_moved_with_no_damage_doubles_in_the_turn`,
+`tests/battle/blows_taken_test.gd::test_payback_does_not_double_on_a_target_sent_out_this_turn_having_acted_before`
 
 Why: Better than the reference: it doubles when anyone hurt its user
 this turn; the main games when its user moves after its target
