@@ -108,6 +108,63 @@ func test_the_table_reports_a_row_not_an_object_and_an_unknown_key() -> void:
 	assert_str(table.file_of(&"ember", "target")).is_equal("fire.png")
 
 
+static func _move(type: StringName, category: WgMove.Category) -> WgMove:
+	var move := WgMove.new()
+	move.type = type
+	move.category = category
+	return move
+
+
+func test_a_move_with_no_row_plays_its_type_and_category_s_default_else_its_category_s() -> void:
+	var table := WgBattleAnimationsConfig.new()
+	table.moves = {"ember": {"user": "lunge.png"}, "splash": {}}
+	table.defaults = {
+		"fire_special": {"target": "flame.png", "sound": "burn"},
+		"special": {"target": "ray.png"},
+		"physical": {"target": "hit.png"},
+	}
+	var fire := _move(&"fire", WgMove.Category.SPECIAL)
+	assert_str(table.file_of(&"new_fire", "target", fire)).is_equal("flame.png")
+	assert_str(table.file_of(&"new_fire", "sound", fire)).is_equal("burn")
+	var punch := _move(&"fire", WgMove.Category.PHYSICAL)
+	assert_str(table.file_of(&"new_punch", "target", punch)).is_equal("hit.png")
+	# The row found is read whole: a category's fills nothing in a type's.
+	table.defaults["special"] = {"target": "ray.png", "user": "aim.png"}
+	assert_str(table.file_of(&"new_fire", "user", fire)).is_empty()
+	var water := _move(&"water", WgMove.Category.SPECIAL)
+	assert_str(table.file_of(&"new_water", "target", water)).is_equal("ray.png")
+	# A status move has the hit of no other category.
+	var glow := _move(&"fire", WgMove.Category.STATUS)
+	assert_str(table.file_of(&"new_glow", "target", glow)).is_empty()
+	table.defaults["status"] = {"user": "glow.png"}
+	assert_str(table.file_of(&"new_glow", "user", glow)).is_equal("glow.png")
+	# A move's own row is read whole too, an empty one playing nothing.
+	assert_str(table.file_of(&"ember", "target", fire)).is_empty()
+	assert_str(table.file_of(&"splash", "target", fire)).is_empty()
+	# Without its data, none.
+	assert_str(table.file_of(&"new_fire", "target")).is_empty()
+
+
+func test_the_defaults_report_a_row_not_an_object_an_unknown_key_and_no_category() -> void:
+	var table := WgBattleAnimationsConfig.new()
+	table.defaults = {
+		"physical": "hit.png",
+		"dark_matter_special": {"target": "ray.png", "colour": "red"},
+		"fire": {"target": "flame.png"},
+	}
+	(
+		assert_array(Array(table._validate()))
+		. is_equal(
+			[
+				"defaults.physical must be an object; left out",
+				"defaults.dark_matter_special: unknown key 'colour'",
+				"defaults.fire: ends with no category (physical, special, status)",
+			]
+		)
+	)
+	assert_bool(table.defaults.has("physical")).is_false()
+
+
 func test_the_other_tables_name_a_file_and_the_player_s_side_its_back_one() -> void:
 	var table := WgBattleAnimationsConfig.new()
 	table.statuses = {"sleep": "sleep.png", "sleep_back": "sleep_back.png", "burn": "burn.png"}

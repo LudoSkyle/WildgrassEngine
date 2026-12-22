@@ -302,9 +302,14 @@ func flag_text(argument: String) -> bool:
 	return has(StringName(argument))
 
 
-## `{value:name}` in a text: the value, 0 when unset.
+## `{value:name}` in a text: the value, 0 when unset; `{value:name,text}`:
+## `text` when unset.
 func value_text(argument: String) -> Variant:
-	return value(StringName(argument))
+	var comma := argument.find(",")
+	if comma < 0:
+		return value(StringName(argument))
+	var value_name := StringName(argument.left(comma))
+	return value(value_name) if has_value(value_name) else argument.substr(comma + 1)
 
 
 static func _map_of(node: Node) -> WgMap:

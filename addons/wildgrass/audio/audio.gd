@@ -34,6 +34,9 @@ var voices: Array[AudioStreamPlayer] = []
 ## The music battles play, as a list set it: `name`, `volume`, `pitch`;
 ## empty: the config's. Kept by the save.
 var battle_music: Dictionary = {}
+## The same for the music once a battle is won, over the `wild_victory` and
+## `trainer_victory` roles; a trainer's own `won_music` comes first.
+var battle_won_music: Dictionary = {}
 ## A role of the config's `sounds` whose music plays instead of each map's
 ## while it is set: the player's ride (`surf`, `bike`, `acro_bike`; feature
 ## 36), as it changes and on each arrival. A role with no sound the engine
@@ -484,12 +487,15 @@ func state() -> Dictionary:
 			"volume": _role_under.get("volume", 1.0),
 			"pitch": _role_under.get("pitch", 1.0)
 		}
-	if not battle_music.is_empty():
-		saved["battle_music"] = {
-			"name": str(battle_music.get("name", "")),
-			"volume": battle_music.get("volume", 1.0),
-			"pitch": battle_music.get("pitch", 1.0)
-		}
+	var chosen := {"battle_music": battle_music, "battle_won_music": battle_won_music}
+	for kind: String in chosen:
+		var sound: Dictionary = chosen[kind]
+		if not sound.is_empty():
+			saved[kind] = {
+				"name": str(sound.get("name", "")),
+				"volume": sound.get("volume", 1.0),
+				"pitch": sound.get("pitch", 1.0)
+			}
 	return saved
 
 
@@ -511,6 +517,7 @@ static func _saved_sounds(sounds: Dictionary) -> Dictionary:
 ## `memorize()` kept is the save's: none if it kept none.
 func restore_state(saved: Dictionary) -> void:
 	battle_music = _sound_of(saved.get("battle_music"))
+	battle_won_music = _sound_of(saved.get("battle_won_music"))
 	_memorized = {}
 	var memorized: Variant = saved.get("memorized")
 	if memorized is Dictionary:
@@ -543,6 +550,7 @@ static func _sound_of(found: Variant) -> Dictionary:
 
 func reset_state() -> void:
 	battle_music = {}
+	battle_won_music = {}
 	_memorized = {}
 
 

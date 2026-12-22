@@ -1216,7 +1216,8 @@ time (its height |cos(2.5πt)·e^(−2t)|), a `ball_bounce` at 0.2, 0.6 and
 foe's bar gone, the ball left where it is. Else: `ball_break`, 0.5 s
 breaking, then the foe grows back in 0.2 s and the ball is gone. The
 engine's ball rocks as it shakes, sparkles then dims once it caught, and
-fades as it breaks.
+fades as it breaks. A critical capture adds its sound as it is thrown
+(SND-056).
 
 - **Given** a ball that catches after three shakes, **when** thrown,
   **then** `send_out` at once, `ball_open` 0.8 s in, the bounces 1.5, 1.9 and 2.3 s in, the
@@ -1829,8 +1830,9 @@ is no option to turn the animations off.
 - **Given** a spread move in a double, **when** it goes through, **then**
   its user's part once, then its target's on both foes at once; its
   screen cells, sounds and screen flashes once.
-- **Given** a table naming only Ember, **when** Tackle goes through,
-  **then** nothing plays, and the battle takes as long as with no table.
+- **Given** a table naming only Ember and no default (BTL-240), **when**
+  Tackle goes through, **then** nothing plays, and the battle takes as
+  long as with no table.
 - **Given** Tackle's file missing, **when** it goes through, **then**
   nothing plays and its path is reported.
 
@@ -1841,6 +1843,38 @@ Tests: `tests/battle/move_animation_screen_test.gd::test_a_sheet_named_for_a_mov
 `tests/battle/move_animation_screen_test.gd::test_a_spread_move_draws_its_screen_cells_sounds_and_flashes_once`,
 `tests/battle/move_animation_screen_test.gd::test_a_move_the_table_does_not_name_plays_nothing_and_waits_for_nothing`,
 `tests/battle/move_animation_screen_test.gd::test_a_missing_file_plays_nothing_and_is_reported`
+
+### BTL-240 A move the table does not name plays the default of its type and category, else of its category; none set, nothing
+
+The `battle_animations` config's `defaults` holds rows as `moves` does
+(`user`, `target`, `charge`, `sound`), by `<type>_<category>`
+(`fire_special`), else by `<category>` alone (`physical`, `special`,
+`status`): the move's own, as its data gives them. The first row found is
+read whole. A move `moves` names never plays a default, its row read
+whole too: an empty row (`{}`) keeps it silent. No default set: nothing,
+as before (BTL-224).
+
+Why: the reference has a table by category and type and registers nothing
+in it; it plays one hit for every move its table leaves out, a status one
+too. Here a status move plays only a default made for `status`, never a
+hit. Chosen 2026-12-22.
+
+- **Given** defaults for `fire_special`, `special` and `physical`, **when**
+  a move with no row plays, **then** a special Fire one plays the first, a
+  special Water one the second, a physical Fire one the third, a status
+  Fire one nothing.
+- **Given** a move whose row names only its user's part, or an empty row,
+  **then** no default fills its target's.
+- **Given** a default for `physical` with a sound, **when** Growl, then
+  Tackle, neither named, go through, **then** Growl plays nothing, Tackle
+  the default on the foe, its sound once.
+- **Given** a default that is not an object, an unknown key, a name ending
+  with no category, **when** the table loads, **then** each is reported,
+  the first left out.
+
+Tests: `tests/battle/battle_animation_test.gd::test_a_move_with_no_row_plays_its_type_and_category_s_default_else_its_category_s`,
+`tests/battle/battle_animation_test.gd::test_the_defaults_report_a_row_not_an_object_an_unknown_key_and_no_category`,
+`tests/battle/move_animation_screen_test.gd::test_a_move_with_no_row_plays_its_category_s_default_a_status_one_none`
 
 ### BTL-225 A full form moves the pictures and puts them back, turns its hue, plays its timings; a scene plays too
 
@@ -2066,6 +2100,61 @@ Tests: `tests/battle/table_animation_screen_test.gd::test_a_foot_anchored_cell_s
 `tests/battle/table_animation_screen_test.gd::test_the_battle_does_not_wait_for_a_terrain_s_veil`,
 `tests/battle/table_animation_screen_test.gd::test_a_terrain_s_veil_fades_out_as_it_ends`,
 `tests/battle/table_animation_screen_test.gd::test_another_terrain_s_veil_pops_from_nothing_in_place_of_the_one_shown`
+
+### BTL-241 A shiny Pokémon sparkles as it comes into battle, at the reference's times
+
+Wild, a trainer's, the player's, at the start as at any later switch: the
+`shiny` sound (SND-055) and the `battle_animations` table's
+`effects.shiny` (BTL-235) on it. One that slides or glides in sparkles
+with its cry; one out of its ball once still, 0.3 s after its cry. The
+Pokémon it shows counts (an illusion's), as its cry and its bar's star.
+
+- **Given** a wild shiny Flamon, **when** it has slid in, **then** its cry
+  and its sparkles at once.
+- **Given** a shiny Plainmon thrown and a trainer's shiny Flamon, **when**
+  out of their balls, **then** each sparkles 0.3 s after its cry.
+- **Given** a shiny foe without a ball, **when** it has glided in,
+  **then** it sparkles with its cry.
+- **Given** one not shiny, **then** neither.
+- **Given** no `effects.shiny`, **then** the sound alone.
+- **Given** a Pokémon under the illusion of a shiny one, **then** it
+  sparkles; a shiny one under that of a plain one does not.
+
+Tests: `tests/battle/shiny_screen_test.gd::test_a_shiny_wild_foe_sparkles_as_it_cries_once_it_slid_in`,
+`tests/battle/shiny_screen_test.gd::test_out_of_its_ball_a_shiny_sparkles_once_still_on_both_sides`,
+`tests/battle/shiny_screen_test.gd::test_a_foe_without_a_ball_sparkles_as_it_cries`,
+`tests/battle/shiny_screen_test.gd::test_one_not_shiny_neither_sparkles_nor_sounds`,
+`tests/battle/shiny_screen_test.gd::test_nothing_named_the_sound_alone`,
+`tests/battle/shiny_screen_test.gd::test_an_illusion_sparkles_if_the_pokemon_it_shows_is_shiny`
+
+### BTL-242 The sparkles play beside the battle, which does not wait, and leave the pictures alone
+
+Each in its own layer over the pictures and under the bars, several at
+once, gone at its end; they never move, flash or hide the Pokémon's picture,
+nor put it back. They end as their Pokémon leaves the field. The file is asked
+of the loader with the events sending a shiny out.
+
+- **Given** sparkles of 1.5 s, **when** a shiny comes in, **then** the
+  battle goes on at once, the sparkles shown 1.5 s.
+- **Given** a cell anchored at `FOOT`, one moving the picture, timings
+  flashing and hiding it, **when**
+  they play on each side, **then** the first on the foot, not turned; the
+  picture where it was, and as it became meanwhile once they are over.
+- **Given** two shinies out together, **then** both sparkle.
+- **Given** its Pokémon gone, **when** the screen ticks, **then** no
+  sparkles left, a scene's too.
+
+Tests: `tests/battle/shiny_screen_test.gd::test_a_shiny_wild_foe_sparkles_as_it_cries_once_it_slid_in`,
+`tests/battle/shiny_screen_test.gd::test_the_sparkles_stand_on_the_pokemon_s_foot_its_picture_left_alone`,
+`tests/battle/shiny_screen_test.gd::test_two_shinies_sparkle_together_each_over_the_pictures`,
+`tests/battle/shiny_screen_test.gd::test_the_sparkles_end_as_their_pokemon_leaves`,
+`tests/battle/shiny_screen_test.gd::test_a_scene_sparkles_too_and_ends_as_its_pokemon_leaves`,
+`tests/battle/shiny_screen_test.gd::test_the_sparkles_file_is_read_with_the_events_sending_a_shiny_out`,
+`tests/battle/shiny_screen_test.gd::test_a_screen_closed_while_it_sparkles_lets_go`
+
+Why: the reference lets them end where they are once the Pokémon has
+gone; over an empty place, or another Pokémon, they would lie. Chosen
+2026-12-22.
 
 ## Rotation battles
 

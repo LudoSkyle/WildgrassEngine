@@ -4,8 +4,9 @@
 ## user's part `<number>_<name>_user.tres`), its sheet copied beside it and
 ## its sounds to the effects; the two tables linking each move to its
 ## animations (the target's, `*_MTAT.dat`, and the user's, `*_MTAU.dat`)
-## written as the `battle_animations` config's `moves`, and the
-## animations the reference plays for its effects as its `effects`.
+## written as the `battle_animations` config's `moves`, the reference's
+## generic hit as its `defaults`, and the animations the reference plays
+## for its effects as its `effects`.
 extends RefCounted
 
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
@@ -13,7 +14,8 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 
 ## The animation a damaging move plays on its target when the target's
-## table does not name it: the reference's table's default.
+## table does not name it: the reference's table's default, written as the
+## config's `defaults`.
 const DEFAULT_TARGET := 1
 ## The cells the reference draws from a sheet, and its cell standing for
 ## the Pokémon's picture.
@@ -82,6 +84,7 @@ var _moves := {}
 ## The rows and the files they play (file -> [number, whether on its
 ## user]), made once.
 var _rows := {}
+var _defaults := {}
 var _effects := {}
 var _uses := {}
 var _made := false
@@ -118,9 +121,11 @@ func _init(data_folder: String) -> void:
 
 
 ## Each move's row of the table, by its id: `target` and `user`, the files
-## of its animations. The target's table names it, else a damaging move
-## plays `DEFAULT_TARGET`, a status move nothing; the user's table names its
-## user's. A move with neither has no row.
+## of its animations, each named by its table. A move the target's table
+## leaves out has no row, so that it plays its default (`defaults()`), but a
+## damaging one with a user's part names `DEFAULT_TARGET`, as a row is read
+## whole. One the target's table names, with nothing to play, has an empty
+## row: it plays nothing.
 func rows() -> Dictionary:
 	if _made:
 		return _rows
@@ -131,7 +136,8 @@ func rows() -> Dictionary:
 		var id: String = _moves[number][0]
 		var row := {}
 		var target: Variant = _targets.get(number)
-		if not _targets.has(number) and _has_targets and not _moves[number][1]:
+		var unnamed := _has_targets and not _targets.has(number)
+		if unnamed and not _moves[number][1] and _users.get(number) != null:
 			target = DEFAULT_TARGET
 		for part: Array in [["user", _users.get(number), true], ["target", target, false]]:
 			if part[1] == null:
@@ -142,14 +148,25 @@ func rows() -> Dictionary:
 			else:
 				row[part[0]] = file
 				_uses[file] = [int(part[1]), part[2]]
-		if not row.is_empty():
+		if not row.is_empty() or _targets.has(number):
 			_rows[id] = row
+	var hit := _file_of(DEFAULT_TARGET, false)
+	if _has_targets and not hit.is_empty():
+		_defaults = {"physical": {"target": hit}, "special": {"target": hit}}
+		_uses[hit] = [DEFAULT_TARGET, false]
 	for effect: String in EFFECTS:
 		var file := _file_of(EFFECTS[effect], false)
 		if not file.is_empty():
 			_effects[effect] = file
 			_uses[file] = [EFFECTS[effect], false]
 	return _rows
+
+
+## The `defaults` table: the generic hit for a damaging move no table
+## names, none for a status move; empty without the target's table.
+func defaults() -> Dictionary:
+	rows()
+	return _defaults
 
 
 ## The `effects` table: the file of each effect's animation Studio has.
@@ -239,10 +256,11 @@ func write_animations_of(played: Dictionary) -> int:
 	return count
 
 
-## Adds the rows to the `battle_animations` config, `moves` and
+## Adds the rows to the `battle_animations` config, `moves`, `defaults` and
 ## `effects`, and `tables`' (table -> its rows): a row already there is
-## kept as it is. Its path, or "" if nothing was added.
-func write_config(tables := {}) -> String:
+## kept as it is. The game's own rows, `extras` (table -> its rows), are
+## laid over them all. Its path, or "" if nothing changed.
+func write_config(tables := {}, extras := {}) -> String:
 	var data := {}
 	if FileAccess.file_exists(config_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(config_path))
@@ -250,8 +268,11 @@ func write_config(tables := {}) -> String:
 			problems.append("%s: not a JSON object, left as it is" % config_path)
 			return ""
 		data = parsed
-	var made := {"moves": rows(), "effects": effects()}
-	made.merge(tables)
+	var made := {"moves": rows(), "defaults": defaults(), "effects": effects().duplicate()}
+	for table: String in tables:
+		(made.get_or_add(table, {}) as Dictionary).merge(tables[table])
+	for table: String in extras:
+		made.get_or_add(table, {})
 	var added := false
 	for table: String in made:
 		var kept: Variant = data.get(table, {})
@@ -261,6 +282,11 @@ func write_config(tables := {}) -> String:
 		for id: String in made[table]:
 			if not (kept as Dictionary).has(id):
 				kept[id] = made[table][id]
+				added = true
+		var own: Variant = extras.get(table, {})
+		for id: String in own if own is Dictionary else {}:
+			if (kept as Dictionary).get(id) != own[id]:
+				kept[id] = own[id]
 				added = true
 		if not (kept as Dictionary).is_empty():
 			data[table] = kept

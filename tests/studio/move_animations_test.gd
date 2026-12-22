@@ -63,6 +63,7 @@ func before_test() -> void:
 	_move("ghost_hit", 5, "special")
 	_move("shield", 6, "status")
 	_move("far_hit", 7, "physical")
+	_move("new_hit", 8, "special")
 	DirAccess.make_dir_recursive_absolute(_root + "graphics/animations")
 	Image.create(960, 192, false, Image.FORMAT_RGBA8).save_png(
 		_root + "graphics/animations/Sheet.png"
@@ -153,15 +154,30 @@ static func _timing(
 	}
 
 
-func test_each_move_plays_its_tables_animations_an_unnamed_damaging_one_the_generic_hit() -> void:
+func test_each_move_plays_its_tables_animations_an_unnamed_damaging_one_the_default_hit() -> void:
 	var importer := _importer()
 	(
 		assert_dict(importer.rows())
 		. is_equal(
 			{
 				"tackle": {"target": "002_fire.tres"},
+				# Named with nothing to play: an empty row, no default.
+				"growl": {},
 				"swing": {"user": "003_swing_user.tres", "target": "001_ecras_face.tres"},
+				"ghost_hit": {},
 				"shield": {"user": "003_swing_user.tres"},
+				"far_hit": {},
+			}
+		)
+	)
+	# Those no table names (`new_hit`, `calm_mind`) play their default: the
+	# generic hit for a damaging one, nothing for a status one.
+	(
+		assert_dict(importer.defaults())
+		. is_equal(
+			{
+				"physical": {"target": "001_ecras_face.tres"},
+				"special": {"target": "001_ecras_face.tres"},
 			}
 		)
 	)
@@ -182,9 +198,21 @@ func test_each_move_plays_its_tables_animations_an_unnamed_damaging_one_the_gene
 
 func test_without_the_target_s_table_no_move_plays_the_generic_hit() -> void:
 	DirAccess.remove_absolute(_root + "Data/Game_MTAT.dat")
-	assert_dict(_importer().rows()).is_equal(
+	var importer := _importer()
+	assert_dict(importer.rows()).is_equal(
 		{"swing": {"user": "003_swing_user.tres"}, "shield": {"user": "003_swing_user.tres"}}
 	)
+	assert_dict(importer.defaults()).is_empty()
+	assert_bool(importer.uses().has("001_ecras_face.tres")).is_false()
+
+
+func test_the_generic_hit_is_written_though_only_the_defaults_name_it() -> void:
+	_write("Data/Game_MTAU.dat", {})
+	var importer := _importer()
+	assert_bool(importer.rows().has("swing")).is_false()
+	assert_array(importer.uses()["001_ecras_face.tres"]).is_equal([1, false])
+	_write("Data/Animations.rxdata", [null, null])
+	assert_dict(_importer().defaults()).is_empty()
 
 
 func test_a_screen_animation_stands_on_the_screen_its_picture_put_at_a_point() -> void:
@@ -313,13 +341,47 @@ func test_its_sheets_sounds_animations_and_rows_are_written_a_row_there_kept() -
 		. is_equal(
 			{
 				"tackle": {"target": "mine.png"},
+				"growl": {},
 				"swing": {"user": "003_swing_user.tres", "target": "001_ecras_face.tres"},
+				"ghost_hit": {},
 				"shield": {"user": "003_swing_user.tres"},
+				"far_hit": {},
 			}
 		)
 	)
+	assert_array((table["defaults"] as Dictionary).keys()).is_equal(["physical", "special"])
 	# Again: nothing to add.
 	assert_str(importer.write_config()).is_empty()
+
+
+func test_the_game_s_own_rows_are_laid_over_the_import_s_each_time() -> void:
+	var extras := {
+		"defaults": {"special": {"target": "ray.tres"}, "fire_special": {"target": "fire.tres"}},
+		"moves": {"tackle": {"target": "mine.tres"}},
+		"terrains": {"misty_terrain": "mist.png"},
+		"stats": 3,
+	}
+	for import in 2:
+		var path := _importer().write_config({}, extras)
+		# Written once: the second time, nothing changed.
+		assert_bool(path.is_empty()).is_equal(import == 1)
+		var table: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
+		)
+		(
+			assert_dict(table["defaults"])
+			. is_equal(
+				{
+					"physical": {"target": "001_ecras_face.tres"},
+					"special": {"target": "ray.tres"},
+					"fire_special": {"target": "fire.tres"},
+				}
+			)
+		)
+		assert_dict(table["moves"]["tackle"]).is_equal({"target": "mine.tres"})
+		assert_dict(table["moves"]["shield"]).is_equal({"user": "003_swing_user.tres"})
+		assert_dict(table["terrains"]).is_equal({"misty_terrain": "mist.png"})
+		assert_bool(table.has("stats")).is_false()
 
 
 func test_a_sound_studio_has_not_is_reported() -> void:
@@ -365,6 +427,14 @@ func test_the_effects_play_the_animations_the_reference_names_a_cell_past_its_sh
 		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
 	)
 	assert_dict(table["effects"]).is_equal(importer.effects())
+	# The other tables' effect beside them.
+	importer.write_config({"effects": {"shiny": "shiny.tres"}})
+	table = JSON.parse_string(
+		FileAccess.get_file_as_string(_root + "game/config/battle_animations.json")
+	)
+	assert_dict(table["effects"]).is_equal(
+		{"flinch": "476_flinch.tres", "sand_spit": "494_sand.tres", "shiny": "shiny.tres"}
+	)
 
 
 func test_the_other_tables_rows_are_added_a_row_there_kept() -> void:

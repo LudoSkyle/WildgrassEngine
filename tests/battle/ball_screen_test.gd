@@ -76,6 +76,28 @@ func _heard(seen: Array) -> Array:
 	return heard
 
 
+func test_a_critical_capture_sounds_as_it_is_thrown_the_rest_as_any_other() -> void:
+	var values := {"caught": true, "critical": true}
+	(
+		assert_array(_heard(_throw(_screen(), values, 1, 90)))
+		. is_equal(
+			[
+				[0, "play send_out"],
+				[0, "play critical_capture"],
+				[16, "play ball_open"],
+				[30, "play ball_bounce"],
+				[38, "play ball_bounce"],
+				[46, "play ball_bounce"],
+				[56, "play ball_shake"],
+				[76, "play ball_caught"],
+			]
+		)
+	)
+	assert_str(WgAudioConfig.ROLES.get("critical_capture", "")).is_equal("effect")
+	# Silent until the game names it.
+	assert_str(str(WgAudioConfig.new().sounds["critical_capture"]["name"])).is_empty()
+
+
 func test_a_ball_caught_its_way_and_timings_are_the_reference_s() -> void:
 	var screen := _screen()
 	var anchor := screen._anchor(1)

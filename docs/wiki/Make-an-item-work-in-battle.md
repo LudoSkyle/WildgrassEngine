@@ -65,7 +65,7 @@ The caught Pokémon keeps its ball (`WgPokemon.ball`).
 **The catch**, for a foe of max HP `M` and HP `H`:
 
 - `a = floor((3M − 2H) × rate × catch_rate × status / 3M)`, where `rate` is the species' `catch_rate` through the ball's rule, and `status` the config's `catch_status_rates` (sleep, freeze 2.5; poison, toxic, paralysis, burn 1.5).
-- A **critical capture** may come first: its chance grows with the species caught (`critical_capture_counts` 31, 151, 301, 451, 601 → `critical_capture_factors` 0.5 to 2.5). It needs one shake.
+- A **critical capture** may come first: its chance grows with the species caught (`critical_capture_counts` 31, 151, 301, 451, 601 → `critical_capture_factors` 0.5 to 2.5). It needs one shake. The `critical_capture` effect sounds as its ball is thrown, once you name it in the `audio` config ([Play music and sounds](Play-music-and-sounds)); the Studio import names none.
 - Else `a` of 255 or more catches; below, four shake tests, the first failure frees the Pokémon. The messages say how many shakes it held (`wg.battle.ball.shake_0` to `shake_3`).
 - Caught: "Gotcha! … was caught!", the experience, then the welcome (see [Start a wild battle](Start-a-wild-battle)). Not caught: the foe's turn.
 

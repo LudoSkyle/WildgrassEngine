@@ -19,6 +19,7 @@ func before_test() -> void:
 	_picture("graphics/animations/status/poison.png", Vector2i(120, 100))
 	_picture("graphics/animations/status/confusion.png", Vector2i(24, 12))
 	_picture("graphics/animations/stat_up.png", Vector2i(2400, 2000))
+	_picture("graphics/animations/shiny.png", Vector2i(1800, 1500))
 	for picture: String in ["rain_drop", "hexagon-blurry", "sunny-ray", "sandstorm-grain", "ice"]:
 		_picture("graphics/animations/weather/%s.png" % picture, Vector2i(8, 8))
 	_picture("graphics/battlebacks/terrain/grassy_terrain.png", Vector2i(448, 364))
@@ -102,6 +103,22 @@ func test_confusion_and_the_stats_sheets_are_zoomed_their_cells_cut_from_their_p
 	assert_array(rise.timings).is_empty()
 
 
+func test_the_shiny_sheet_s_cells_are_centred_over_the_foot_its_sound_the_battle_s() -> void:
+	var made := _tables().form("shiny.png")
+	assert_object(made.cell_size).is_equal(Vector2i(150, 150))
+	assert_int(made.columns).is_equal(12)
+	assert_int(made.frames.size()).is_equal(119)
+	assert_float(made.length()).is_equal_approx(1.5, 0.0001)
+	assert_int(made.reverse).is_equal(WgBattleAnimation.Reverse.NEVER)
+	assert_float(made.frames[7][WgBattleAnimation.ZOOM_X]).is_equal(1.0)
+	# Its bottom on the foot moved by its offset: its centre, half a cell
+	# higher, at (-5, -20) from the foot.
+	assert_int(made.anchor).is_equal(WgBattleAnimation.Anchor.FOOT)
+	var bottom := Vector2(made.frames[7][WgBattleAnimation.X], made.frames[7][WgBattleAnimation.Y])
+	assert_vector(bottom - Vector2(0, 75)).is_equal(Vector2(-5, -20))
+	assert_array(made.timings).is_empty()
+
+
 func test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun_s() -> void:
 	(
 		assert_dict(_tables().rows())
@@ -114,6 +131,7 @@ func test_the_rows_name_what_studio_has_toxic_poison_s_and_the_harsh_sun_the_sun
 					"confusion": "status/confusion.tres",
 				},
 				"stats": {"rise": "stat_up.tres"},
+				"effects": {"shiny": "shiny.tres"},
 				"weathers":
 				{
 					"rain": "weather/rain.tscn",
@@ -273,8 +291,8 @@ func test_its_sheets_pictures_sounds_forms_and_scenes_are_written_what_it_lacks_
 	)
 	# Again: nothing new.
 	assert_array(tables.write_media()).is_empty()
-	# Three sheets, five scenes.
-	assert_int(tables.write_animations()).is_equal(8)
+	# Four sheets, five scenes.
+	assert_int(tables.write_animations()).is_equal(9)
 	var form := load(game + "graphics/animations/status/poison.tres") as WgBattleAnimation
 	assert_int(form.frames.size()).is_equal(119)
 	var scene := load(game + "graphics/animations/weather/sunny.tscn") as PackedScene

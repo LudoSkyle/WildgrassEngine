@@ -560,6 +560,35 @@ Tests: `tests/audio/roles_test.gd::test_the_first_message_the_action_key_starts_
 Why: the reference sounds only as a message goes on, its first one
 opening in silence. Chosen 2026-12-22.
 
+### SND-055 A shiny Pokémon coming into battle sounds `shiny`
+
+An effect, silent until the game names it, as its sparkles start
+(BTL-241), whether or not it has any. Studio's sound design names it
+`shiny` too (SND-035).
+
+- **Given** a wild shiny Flamon, **when** it has slid in, **then** `shiny`
+  right after its cry; none for one not shiny.
+
+Tests: `tests/battle/shiny_screen_test.gd::test_nothing_named_the_sound_alone`,
+`tests/battle/shiny_screen_test.gd::test_one_not_shiny_neither_sparkles_nor_sounds`
+
+### SND-056 A critical capture sounds `critical_capture` as its ball is thrown
+
+An effect, silent until the game names it, with `send_out`; the rest is
+any throw's (BTL-096), its one shake (CAT-022). The Studio import names
+none.
+
+- **Given** a ball that catches critically, **when** thrown, **then**
+  `send_out` and `critical_capture` at once, then the ball's own sounds,
+  one shake; a throw that is not critical, none.
+
+Tests: `tests/battle/ball_screen_test.gd::test_a_critical_capture_sounds_as_it_is_thrown_the_rest_as_any_other`,
+`tests/battle/ball_screen_test.gd::test_a_ball_caught_its_way_and_timings_are_the_reference_s`
+
+Why: the main games whistle as such a ball is thrown; the reference plays
+nothing of its own, and its project has no sound for it. A game names one
+if it has one. Chosen 2026-12-22.
+
 ## A Studio project
 
 ### SND-035 Studio's sound design becomes the engine's named sounds

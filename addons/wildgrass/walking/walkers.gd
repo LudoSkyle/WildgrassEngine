@@ -577,6 +577,8 @@ func _on_leader_stepped(_from: Vector2i, _to: Vector2i, leader: WgWalker) -> voi
 		let_go(leader)
 		return
 	if follower.is_moving:
+		if _WalkerFollowing.catch_up(leader, follower):
+			return
 		# Its step under way ends first: it follows then.
 		if not _late.has(follower):
 			follower.step_finished.connect(_on_late_follower.bind(follower), CONNECT_ONE_SHOT)
