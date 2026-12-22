@@ -3293,6 +3293,54 @@ Why: Studio's data gives Secret Power common event 30, "Rock climb
 (check)", which the reference runs from the party screen; the reference
 has no secret bases.
 
+## Studio's overlays
+
+### STU-360 `start_overlay` starts a preset, `stop_overlay` takes it off
+
+`start_overlay` gives the preset started, `current_overlay_preset` and
+`map_overlay` the one shown, null when none. An unknown preset starts
+nothing, is said in the log, and the script goes on.
+
+- **Given** a script, **when** `start_overlay(:fog)` runs, **then** fog
+  shows; after `stop_overlay`, none.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_start_overlay_starts_a_preset_and_stop_overlay_takes_it_off`,
+`tests/studio/script_context_overlays_test.gd::test_an_unknown_preset_starts_nothing_and_the_script_goes_on`
+
+### STU-361 A preset's settings go by the reference's names
+
+`opacity`, `blend_mode`, `sample_color`, `distance_factor`,
+`extra_texture_name` and `noise_texture_name` (a picture of
+`graphics/fogs`), `color_gradient_texture_name`, `direction1` (a share of
+the screen a clock unit, the picture's point moving, so the picture
+drifts the other way), `map_affix`, `zoom` and `paused`. A blend mode
+that is none is said and left as it was.
+
+- **Given** `start_overlay(:scroll)`, **when** `direction1` is
+  (0.2, -0.1), **then** the picture drifts 32 pixels a second left and
+  12 down on a screen 320 wide and 240 high.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_the_presets_settings_go_by_the_references_names`,
+`tests/studio/script_context_overlays_test.gd::test_a_blend_mode_that_is_none_is_said_and_left`
+
+### STU-362 `update_overlay_position` sets the ripple's point, a cell or the player
+
+`[x, y]` is a cell of the map, `:game_player` the player as it walks;
+anything else is said and left. With no overlay it does nothing.
+
+- **Given** the ripple, **when** `update_overlay_position([3, 4])` runs,
+  **then** it spreads from (3, 4).
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_update_overlay_position_moves_the_ripple_to_a_cell_or_the_player`,
+`tests/studio/script_context_overlays_test.gd::test_update_overlay_position_without_an_overlay_does_nothing`
+
+### STU-363 `save_this_fog` puts the map's fog aside, `clear_saved_fog` forgets it
+
+- **Given** a map with a fog, **when** `save_this_fog` runs, **then** the
+  fog is put aside (MAP-085); `clear_saved_fog` forgets it.
+
+Tests: `tests/studio/script_context_overlays_test.gd::test_save_this_fog_puts_the_maps_fog_aside_and_clear_saved_fog_forgets_it`
+
 ## Studio's protagonists
 
 ### STU-380 `switch_player` switches the parts its options leave on

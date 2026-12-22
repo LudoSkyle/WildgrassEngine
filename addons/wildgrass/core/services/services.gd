@@ -69,6 +69,8 @@ var screen: WgScreenService
 var particles: WgParticlesService
 ## The dark of a map and the lights on its characters (feature 40).
 var lights: WgLightsService
+## Full-screen effects over the map and the map's fog (feature 48).
+var overlays: WgOverlaysService
 ## How the player looks: its sheets (feature 24).
 var player_look: WgPlayerLookService
 ## The protagonists played in turn, each keeping their own parts (feature 50).
@@ -245,6 +247,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	maps.cleared.connect(lights.reset)
 	events.lights = lights
 	lights.story = story
+	overlays = make(&"overlays", WgOverlaysService, [log, paths, config, maps])
+	maps.cleared.connect(overlays.reset)
+	events.overlays = overlays
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
 	protagonists = make(
@@ -323,6 +328,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.paused = is_map_still
 	screen.paused = is_map_still
 	lights.paused = is_map_still
+	overlays.paused = is_map_still
 	walkers.in_battle = battles.is_playing
 	battles.encounters = encounters
 	battles.quests = quests
@@ -448,6 +454,7 @@ func _register_configs() -> void:
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"particles", WgParticlesConfig, "particles")
 	config.register(&"lights", WgLightsConfig, "lights")
+	config.register(&"overlays", WgOverlaysConfig, "overlays")
 	config.register(&"debug", WgDebugConfig, "debug")
 
 
@@ -540,6 +547,7 @@ func _add_parts() -> void:
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)
 	save.add_part(&"lights", lights.state, lights.restore, lights.reset)
+	save.add_part(&"overlays", overlays.state, overlays.restore, overlays.reset)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
 	save.add_part(&"protagonists", protagonists.state, protagonists.restore, protagonists.reset)

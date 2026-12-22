@@ -23,7 +23,7 @@ func test_the_engine_holds_no_picture_sound_or_font() -> void:
 		)
 	)
 	for path: String in _files("res://addons/wildgrass/"):
-		if path.get_extension() not in ["gd", "tscn", "gdshader", "uid", "cfg"]:
+		if path.get_extension() not in ["gd", "tscn", "gdshader", "gdshaderinc", "uid", "cfg"]:
 			found.append(path)
 		elif path.ends_with(".tscn") and kinds.search(FileAccess.get_file_as_string(path)) != null:
 			found.append(path)

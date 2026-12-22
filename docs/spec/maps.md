@@ -956,3 +956,150 @@ point facing down (PTY-072).
 
 Tests: `tests/maps/fly_test.gd::test_fly_cancelled_stays_and_a_fly_event_takes_the_flight_with_its_values`
 
+
+## Overlays
+
+### MAP-080 An overlay starts from a preset of the `overlays` config, one at a time, a fresh copy each start
+
+`Wildgrass.overlays.start(preset)` shows a copy of the preset in place of
+the overlay before and gives it; `stop()` takes it off. The config has the
+reference's seven presets, `static_image`, `scroll`, `water`, `fog`,
+`nausea`, `ripple` and `godrays`, with the reference's settings: its
+pictures under `graphics/fogs/`, its clear middle 1.5, its colours, its
+blends (`multiply` for the water, `screen` for the rays). Purely visual:
+the weather keeps its own effects.
+
+- **Given** the `fog` preset, **when** it starts, **then** it shows, its
+  colour (204, 204, 204), its clear middle 1.5, its drift (16, 12), its
+  noise read from `fogs/noise_texture.png`; the water starts with
+  `MULTIPLY` and its gradient, the ripple at the player, the rays with
+  `SCREEN`.
+- **Given** an overlay changed, **when** the same preset starts again,
+  **then** it is a new copy with the preset's settings.
+- **Given** an overlay, **when** it stops, **then** none shows.
+
+Tests: `tests/overlays/overlays_test.gd::test_a_preset_starts_as_the_config_gives_it`,
+`tests/overlays/overlays_test.gd::test_each_start_is_a_fresh_copy_of_its_preset`,
+`tests/overlays/overlays_test.gd::test_the_reference_has_seven_presets`,
+`tests/overlays/overlays_test.gd::test_stop_takes_the_overlay_off`
+
+### MAP-081 An unknown preset starts nothing and is said in the log
+
+**Why:** the reference raises an error and stops the script; a game goes
+on without its effect.
+
+- **Given** an overlay showing, **when** a preset the config lacks starts,
+  **then** it gives null, the overlay stays, and "no overlay preset" is
+  logged.
+
+Tests: `tests/overlays/overlays_test.gd::test_an_unknown_preset_starts_nothing_and_is_reported`
+
+### MAP-082 The overlay's clock goes half a unit a second, from 0 to 100, and waits while the map stands still
+
+As the reference's. A start sets it back to 0, with the drift. A paused
+overlay holds its clock and its drift; the whole service holds while the
+map stands still (a battle, a screen of its own).
+
+- **Given** the fog, **when** 2 seconds pass, **then** the clock is 1 and
+  the drift (32, 24); after 199 more, it is 0.5.
+- **Given** the fog paused, or the map still, **when** time passes,
+  **then** the clock and the drift stay.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_clock_goes_half_a_unit_a_second_and_wraps_at_100`,
+`tests/overlays/overlays_test.gd::test_a_paused_overlay_and_a_still_map_hold_the_clock`,
+`tests/overlays/overlays_test.gd::test_a_new_start_sets_the_clock_back_to_0`
+
+### MAP-083 A game adds its own presets; a wrong one is left out and said
+
+A preset gives its `shader` (an engine shader's name or a `res://`
+path), then any of `WgOverlay`'s settings: pictures under the graphics
+folder, `blend` by its name, `color` as 0 to 255 numbers, `drift`,
+`point` and `tone` as lists. A preset without a shader is left out, an
+unknown key or blend is said; a value of the wrong kind is said and left
+as it was. A missing picture is reported once and draws nothing.
+
+- **Given** a preset `haze` with its settings, **when** it starts,
+  **then** each holds as given.
+- **Given** a colour of two numbers, a drift of text, **then** both are
+  said and keep their defaults.
+- **Given** presets without a shader, with an unknown shader, with an
+  unknown key and blend, **then** the first two are left out and four
+  problems said.
+- **Given** a preset whose picture is missing, **when** it starts twice,
+  **then** its picture is null and the path is reported once.
+
+Tests: `tests/overlays/overlays_test.gd::test_a_game_adds_a_preset_with_its_own_shader`,
+`tests/overlays/overlays_test.gd::test_a_wrong_setting_of_a_preset_is_reported_and_left_as_it_was`,
+`tests/overlays/overlays_test.gd::test_the_config_leaves_out_a_preset_without_a_shader_and_names_odd_keys`,
+`tests/overlays/overlays_test.gd::test_a_missing_picture_is_reported_once_and_draws_nothing`
+
+### MAP-084 The map's fog is each map's own as the player arrives; an event's lasts until the next map
+
+As the reference's RPG Maker fog: a picture over the map, moving with it
+(`WgMap.fog`). The service shows a copy of it as the player arrives on a
+map (a warp, a reload, a crossing); `set_map_fog()` changes it for the
+map shown.
+
+- **Given** a map with a fog, **when** the player arrives, **then** a copy
+  of it shows; changing it leaves the map's.
+- **Given** a fog set by an event, **when** the player arrives on a map
+  without one, **then** none shows.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_map_shows_its_own_fog_as_the_player_arrives`,
+`tests/overlays/overlays_test.gd::test_a_fog_set_by_an_event_lasts_until_the_next_map`
+
+### MAP-085 A fog put aside shows on a map outside that has none of its own
+
+`keep_map_fog()` copies the fog showing (none: none); arriving on a map
+outside with no fog, the player sees a copy of it, until
+`forget_map_fog()`. A map inside, or with its own fog, shows its own.
+
+- **Given** a fog put aside, then changed, **when** the player arrives
+  inside, then outside, then on a map outside with its own fog, **then**
+  none, the fog as it was put aside, the map's own; forgotten, none.
+
+Tests: `tests/overlays/overlays_test.gd::test_a_fog_put_aside_shows_on_a_map_outside_without_its_own`,
+`tests/overlays/overlays_test.gd::test_keeping_no_fog_puts_none_aside`
+
+### MAP-086 The map's fog fades and tones in RPG Maker's steps, and drifts
+
+`fade_map_fog(opacity, seconds)` and `tone_map_fog(tone, seconds)`: each
+tick (60 a second) takes a share of the way left, as RPG Maker's; at once
+for 0 seconds; waiting while the map stands still. The fog's picture
+drifts by its own `drift`.
+
+- **Given** a fog of opacity 0.5, **when** it fades to 1 and tones to
+  (30, 0, -30, 60) over 3 ticks, **then** after one tick it is a third of
+  the way, after three there.
+- **Given** a still map, **then** a fade waits.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_fog_fades_and_tones_in_rpg_makers_steps`,
+`tests/overlays/overlays_test.gd::test_a_fade_of_no_time_is_at_once_and_a_still_map_waits`,
+`tests/overlays/overlays_test.gd::test_the_fog_drifts_by_its_own_drift`
+
+### MAP-087 The fog, then the overlay, are drawn over the map, under the screen's tone, in the map's photo
+
+Each a full-screen rectangle after a copy of the screen, its shader
+reading the screen under it: the fog first, then the overlay over the map
+and the fog, on canvas layer 5, under the tone (10); in `wg_in_picture`.
+Nothing shows without a map. The view gives each shader the clock, the
+drift brought within one repeat of the picture, and a ripple's point in
+screen fractions.
+
+- **Given** no map, **when** the view draws, **then** neither shows;
+  **given** a fog and an overlay, **when** it draws, **then** both show in
+  that order, each after a copy of the screen, the overlay's material
+  with its shader and settings.
+- **Given** a fog of an 8 × 4 picture at zoom 2 drifted (-6, 6), the
+  overlay's clock at 1.5, **when** the view draws, **then** the fog's
+  shader is given (10, 6), its picture repeating every 16 × 8, and a clock
+  of 0; the overlay's, 1.5.
+- **Given** a ripple on cell (1, 2), **when** the view draws, **then** its
+  point is the middle of that cell; at the player, the player's.
+
+Tests: `tests/overlays/overlays_test.gd::test_the_view_draws_the_fog_then_the_overlay_under_the_tone`,
+`tests/overlays/overlays_test.gd::test_the_view_hands_the_clock_and_a_wrapped_drift`,
+`tests/overlays/overlays_test.gd::test_a_ripple_starts_on_its_cell_or_the_player`
+
+Why: the reference's order: the overlay is blended over the map, then
+the colour and tone are laid on top.
