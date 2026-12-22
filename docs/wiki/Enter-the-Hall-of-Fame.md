@@ -30,6 +30,7 @@ The Hall of Fame is a service, `Wildgrass.hall_of_fame` (`WgHallOfFameService`),
    |---|---|
    | `wg.hall_of_fame.welcome` | Hall of Fame |
    | `wg.hall_of_fame.champion` | Congratulations on becoming Pokémon League Champion! |
+   | `wg.hall_of_fame.champion_girl` | The same, when the girl was played (Studio's line 32:112, a woman champion in the languages that mark it) |
 
    The level says `wg.summary.level` before it ("Lv. 50"), the id `wg.card.id` as the trainer card's ("ID No. 56789"); the play time is `HH:MM`.
 2. **Give its music and sound**, in `res://config/audio.json`:
@@ -65,7 +66,7 @@ To register a victory without the scene, call `register()`; to show the last one
 | *Places* | the reference's on 320 × 240: `foot_y`, `back_x`, `front_x`, `silhouette_x`, `welcome_place`, `name_place`, `echo_drift`, `stars_place`, `star_places`, `ball_center`, `trainer_place`, `trainer_y`, `champion_place`, `champion_y`, `info_place`, `info_y`, `team_xs`, `team_ys`, `team_sides`, `star_field`; `no_echo` (the types whose background has no echo: Flying) |
 | *Pictures* | `star_sheet` (six frames side by side, the first blank), `ball_picture`, `trainer_picture` (none: the look's `card` picture, see [Change the player's look](Change-the-player-look)) |
 | *Nodes* | each node it moves: `type_echo`, `type_front`, `silhouette`, `back`, `front`, `welcome_box`, `name_box`, `stars`, `ball`, `team`, `trainer`, `champion_box`, `info_box`, `end_stars`, and their labels |
-| *Texts* | `welcome_text`, `champion_text`, `level_text`, `id_text` |
+| *Texts* | `welcome_text`, `champion_text`, `champion_girl_text`, `level_text`, `id_text` |
 
 The engine's scene draws no picture of its own: each type's colour (`WgType.color`) fills its background and tints its silhouette, plain panels are its windows, and the stars and the ball show once you set their pictures. To draw it your own way, inherit its scene and override `_type_picture(type_id)`, `_type_tint(type_id)`, `_silhouette_color(type_id)`, `_show_pokemon(index)` (each Pokémon's windows) or `_trainer_picture()`; `draw_at(seconds)` and `draw_champion_at(seconds)` place everything from the time alone.
 

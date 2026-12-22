@@ -1,4 +1,4 @@
-## The Hall of Fame (feature 52), as the reference keeps it: each victory
+## The Hall of Fame (feature 49), as the reference keeps it: each victory
 ## registered, the League beaten or the title kept, with a copy of the
 ## team, the play time, the day and the trainer; saved, never forgotten.
 ## `enter()` registers one and shows it on the screen `hall_of_fame`.

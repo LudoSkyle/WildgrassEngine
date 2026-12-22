@@ -1,8 +1,8 @@
 ## Studio's words for events' scripts that enter the Hall of Fame (feature
-## 52): `open_hall_of_fame` and its other name `hall_of_fame`, as the
-## reference's. The script context extends it, through the screens' words.
+## 49): `open_hall_of_fame` and its other name `hall_of_fame`, as the
+## reference's. The script context extends it, through the battles' words.
 ## The Studio layer's; nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_player_words.gd"
+extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
 
 ## The Hall of Fame's music in Studio's project, the reference's own.
 const HALL_OF_FAME_MUSIC := "audio/bgm/Hall-of-Fame"

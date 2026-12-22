@@ -1,4 +1,4 @@
-## The Hall of Fame drawn as Studio draws it (feature 52), from the look's
+## The Hall of Fame drawn as Studio draws it (feature 49), from the look's
 ## interface folder: `hall_of_fame/black_background` behind; each type's
 ## background `hall_of_fame/<n>` and its row of `hall_of_fame/type_window`
 ## (the name's window mirrored), `n` the type's number in Studio's data;

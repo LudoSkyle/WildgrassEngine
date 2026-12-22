@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# Studio's look of the Hall of Fame (feature 52): the reference's pictures
+# Studio's look of the Hall of Fame (feature 49): the reference's pictures
 # of `hall_of_fame/`, each type's by its number, the silhouette in the
 # reference's colour, the words white with no shadow; the graveyard opened
 # in it without its crossfade.

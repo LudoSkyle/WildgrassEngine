@@ -84,7 +84,7 @@ var battles: WgBattlesService
 var nuzlocke: WgNuzlockeService
 ## The mining game, its record.
 var mining: WgMiningService
-## The victories registered and their scene (feature 52).
+## The victories registered and their scene (feature 49).
 var hall_of_fame: WgHallOfFameService
 var audio: WgAudioService
 var daytime: WgDaytimeService

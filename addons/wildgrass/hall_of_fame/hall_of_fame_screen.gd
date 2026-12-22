@@ -1,4 +1,4 @@
-## The Hall of Fame's scene (feature 52), the reference's three phases on
+## The Hall of Fame's scene (feature 49), the reference's three phases on
 ## a black background, for one entry:
 ## 1. the team, each Pokémon after the other: its back crossing the
 ##    screen, a window of welcome at the top and one of its name and level
@@ -162,6 +162,8 @@ static var _plain: ImageTexture
 @export_group("Texts")
 @export var welcome_text := "wg.hall_of_fame.welcome"
 @export var champion_text := "wg.hall_of_fame.champion"
+## The champion's words when the girl was played.
+@export var champion_girl_text := "wg.hall_of_fame.champion_girl"
 ## Before the level, as the reference's "Lv." of the summary.
 @export var level_text := "wg.summary.level"
 ## The id, as the trainer card's: `{id}` its five digits.
@@ -356,6 +358,12 @@ func level_of(pokemon: WgPokemon) -> String:
 	return "%s %d" % [_label(level_text), pokemon.level]
 
 
+## The key of the champion's words: `champion_girl_text` if the girl was
+## played, else `champion_text`.
+func champion_words() -> String:
+	return champion_girl_text if entry.girl else champion_text
+
+
 ## The id the trainer's window says.
 func id_words() -> String:
 	var texts: WgTextsService = services.texts if services != null else null
@@ -505,7 +513,7 @@ func _build() -> void:
 	fill.shader = _Silhouette
 	_node(silhouette).material = fill
 	_write(welcome_label, _label(welcome_text))
-	_write(champion_label, _label(champion_text))
+	_write(champion_label, _label(champion_words()))
 	_write(info_name_label, entry.trainer_name)
 	_write(info_id_label, id_words())
 	_write(info_time_label, time_words())

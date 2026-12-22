@@ -233,6 +233,22 @@ digits; the play time `HH:MM`.
 
 Tests: `tests/hall_of_fame/hall_of_fame_screen_test.gd::test_its_words_say_each_pokemon_and_the_trainer`
 
+### HOF-021 When the girl was played, the champion's words are hers
+
+The champion's window says `champion_girl_text` (`wg.hall_of_fame.champion_girl`,
+Studio's line 32:112) when the entry's trainer is the girl, else
+`champion_text`.
+
+- **Given** a victory won by the girl, **when** the scene opens, **then**
+  its champion's words are `wg.hall_of_fame.champion_girl`'s; won by the
+  boy, `wg.hall_of_fame.champion`'s.
+
+Why: Better than the reference: it always says line 111, the champion as
+a man, though Studio's texts give line 112 for a woman, which differs in
+the languages that mark it (Italian "Campionessa", Spanish "Campeona").
+
+Tests: `tests/hall_of_fame/hall_of_fame_screen_test.gd::test_the_champion_s_words_are_the_girl_s_when_she_was_played`
+
 ## In a Studio project
 
 ### HOF-030 Studio's `hall_of_fame` and `open_hall_of_fame` enter the Hall of Fame, then wait two frames

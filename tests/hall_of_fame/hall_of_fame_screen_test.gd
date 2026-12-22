@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# The Hall of Fame's scene (feature 52): the team one by one, the
+# The Hall of Fame's scene (feature 49): the team one by one, the
 # graveyard, then the champion, as the reference's.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
@@ -327,3 +327,25 @@ func test_a_short_id_takes_five_digits_a_third_pokemon_the_row_above() -> void:
 	assert_str(_text(screen, screen.info_id_label)).is_equal("ID No. 00042")
 	assert_object(screen.team_place(2)).is_equal(Vector2(69, 150))
 	assert_object(screen.from_place(0)).is_equal(Vector2(-48, 150))
+
+
+func test_the_champion_s_words_are_the_girl_s_when_she_was_played() -> void:
+	_enter()
+	assert_str(_open().champion_words()).is_equal("wg.hall_of_fame.champion")
+	_world.trainer.girl = true
+	_world.trainer.name = "Leaf"
+	_fame.register()
+	# Words that tell the two apart, as French's do.
+	var words := Translation.new()
+	words.locale = "fr"
+	words.add_message("wg.hall_of_fame.champion", "Maître")
+	words.add_message("wg.hall_of_fame.champion_girl", "Maîtresse")
+	TranslationServer.add_translation(words)
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("fr")
+	var screen := _open()
+	TranslationServer.set_locale(locale)
+	TranslationServer.remove_translation(words)
+	assert_str(screen.champion_words()).is_equal("wg.hall_of_fame.champion_girl")
+	assert_str(_text(screen, screen.champion_label)).is_equal("Maîtresse")
+	assert_str(_text(screen, screen.info_name_label)).is_equal("Leaf")

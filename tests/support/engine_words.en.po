@@ -5261,3 +5261,6 @@ msgstr "Hall of Fame"
 
 msgid "wg.hall_of_fame.champion"
 msgstr "Congratulations on becoming Pokémon League Champion!"
+
+msgid "wg.hall_of_fame.champion_girl"
+msgstr "Congratulations on becoming Pokémon League Champion!"

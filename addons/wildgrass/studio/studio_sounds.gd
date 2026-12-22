@@ -44,7 +44,7 @@ const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
 ## ball thrown's (feature 33), a knocked away ball bouncing; the dowsing
 ## machine's, an item found (`gp.search_item`); poison hurting on the map;
 ## the mining game's, its music; the Hall of Fame's music and sound (feature
-## 52); the picture puzzle's; Voltorb Flip's
+## 49); the picture puzzle's; Voltorb Flip's
 ## (`kind`: an effect unless said; `volume`: 100 unless said).
 const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},

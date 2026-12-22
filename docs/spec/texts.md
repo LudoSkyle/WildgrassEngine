@@ -356,6 +356,7 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 |---|---|---|
 | `wg.hall_of_fame.welcome` | Hall of Fame (each Pokémon's window, its team's phase) | `100032:109` |
 | `wg.hall_of_fame.champion` | Congratulations on becoming Pokémon League Champion! (its champion's phase) | `100032:111` |
+| `wg.hall_of_fame.champion_girl` | Congratulations on becoming Pokémon League Champion! (its champion's phase, the girl played) | `100032:112` |
 
 **Party screen**
 

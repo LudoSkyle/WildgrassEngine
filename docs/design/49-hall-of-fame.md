@@ -1,4 +1,4 @@
-# Feature 52 — The Hall of Fame
+# Feature 49 — The Hall of Fame
 
 The owner chose to build the Hall of Fame (2026-12-22), as the reference
 has it: a record of each victory, and the scene that shows it.
@@ -93,7 +93,7 @@ closes it. The map stands still meanwhile.
   (effect), silent by default; Studio's sounds set them to the
   reference's files.
 - **Texts.** New keys `wg.hall_of_fame.welcome` (32:109) and
-  `wg.hall_of_fame.champion` (32:111); the level and the id reuse
+  `wg.hall_of_fame.champion` (32:111), `wg.hall_of_fame.champion_girl` (32:112) when the girl was played, better than the reference's 111 for all (HOF-021); the level and the id reuse
   `wg.summary.level` and `wg.card.id_word`, the play time `HH:MM`.
 
 ### Studio: the word
