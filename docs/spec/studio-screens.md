@@ -2813,7 +2813,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 `tests/studio/battle_transition_trainers_look_test.gd::test_a_tile_s_steps_the_right_column_first`,
 `tests/studio/battle_transition_look_test.gd::test_its_pictures_are_read_as_the_game_starts`,
 `tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`,
-`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
