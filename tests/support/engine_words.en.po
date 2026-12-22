@@ -5433,6 +5433,96 @@ msgstr "A lingering aroma clings to the wild {pokemon}!"
 msgid "wg.battle.lingering_aroma.foe"
 msgstr "A lingering aroma clings to the opposing {pokemon}!"
 
+msgid "wg.battle.tablets_of_ruin"
+msgstr "{pokemon}'s Tablets of Ruin weakened the Attack of all surrounding Pokémon!"
+
+msgid "wg.battle.tablets_of_ruin.wild"
+msgstr "The wild {pokemon}'s Tablets of Ruin weakened the Attack of all surrounding Pokémon!"
+
+msgid "wg.battle.tablets_of_ruin.foe"
+msgstr "The opposing {pokemon}'s Tablets of Ruin weakened the Attack of all surrounding Pokémon!"
+
+msgid "wg.battle.sword_of_ruin"
+msgstr "{pokemon}'s Sword of Ruin weakened the Defense of all surrounding Pokémon!"
+
+msgid "wg.battle.sword_of_ruin.wild"
+msgstr "The wild {pokemon}'s Sword of Ruin weakened the Defense of all surrounding Pokémon!"
+
+msgid "wg.battle.sword_of_ruin.foe"
+msgstr "The opposing {pokemon}'s Sword of Ruin weakened the Defense of all surrounding Pokémon!"
+
+msgid "wg.battle.vessel_of_ruin"
+msgstr "{pokemon}'s Vessel of Ruin weakened the Sp. Atk of all surrounding Pokémon!"
+
+msgid "wg.battle.vessel_of_ruin.wild"
+msgstr "The wild {pokemon}'s Vessel of Ruin weakened the Sp. Atk of all surrounding Pokémon!"
+
+msgid "wg.battle.vessel_of_ruin.foe"
+msgstr "The opposing {pokemon}'s Vessel of Ruin weakened the Sp. Atk of all surrounding Pokémon!"
+
+msgid "wg.battle.beads_of_ruin"
+msgstr "{pokemon}'s Beads of Ruin weakened the Sp. Def of all surrounding Pokémon!"
+
+msgid "wg.battle.beads_of_ruin.wild"
+msgstr "The wild {pokemon}'s Beads of Ruin weakened the Sp. Def of all surrounding Pokémon!"
+
+msgid "wg.battle.beads_of_ruin.foe"
+msgstr "The opposing {pokemon}'s Beads of Ruin weakened the Sp. Def of all surrounding Pokémon!"
+
+msgid "wg.battle.supersweet_syrup"
+msgstr "A supersweet aroma is wafting from the syrup covering {pokemon}!"
+
+msgid "wg.battle.supersweet_syrup.wild"
+msgstr "A supersweet aroma is wafting from the syrup covering the wild {pokemon}!"
+
+msgid "wg.battle.supersweet_syrup.foe"
+msgstr "A supersweet aroma is wafting from the syrup covering the opposing {pokemon}!"
+
+msgid "wg.battle.supreme_overlord"
+msgstr "{pokemon} gained strength from the fallen!"
+
+msgid "wg.battle.supreme_overlord.wild"
+msgstr "The wild {pokemon} gained strength from the fallen!"
+
+msgid "wg.battle.supreme_overlord.foe"
+msgstr "The opposing {pokemon} gained strength from the fallen!"
+
+msgid "wg.battle.orichalcum_pulse"
+msgstr "{pokemon} turned the sunlight harsh, sending its ancient pulse into a frenzy!"
+
+msgid "wg.battle.orichalcum_pulse.wild"
+msgstr "The wild {pokemon} turned the sunlight harsh, sending its ancient pulse into a frenzy!"
+
+msgid "wg.battle.orichalcum_pulse.foe"
+msgstr "The opposing {pokemon} turned the sunlight harsh, sending its ancient pulse into a frenzy!"
+
+msgid "wg.battle.orichalcum_pulse.already"
+msgstr "{pokemon} basked in the sunlight, sending its ancient pulse into a frenzy!"
+
+msgid "wg.battle.orichalcum_pulse.already.wild"
+msgstr "The wild {pokemon} basked in the sunlight, sending its ancient pulse into a frenzy!"
+
+msgid "wg.battle.orichalcum_pulse.already.foe"
+msgstr "The opposing {pokemon} basked in the sunlight, sending its ancient pulse into a frenzy!"
+
+msgid "wg.battle.hadron_engine"
+msgstr "{pokemon} turned the ground into Electric Terrain, energizing its futuristic engine!"
+
+msgid "wg.battle.hadron_engine.wild"
+msgstr "The wild {pokemon} turned the ground into Electric Terrain, energizing its futuristic engine!"
+
+msgid "wg.battle.hadron_engine.foe"
+msgstr "The opposing {pokemon} turned the ground into Electric Terrain, energizing its futuristic engine!"
+
+msgid "wg.battle.hadron_engine.already"
+msgstr "{pokemon} used the Electric Terrain to energize its futuristic engine!"
+
+msgid "wg.battle.hadron_engine.already.wild"
+msgstr "The wild {pokemon} used the Electric Terrain to energize its futuristic engine!"
+
+msgid "wg.battle.hadron_engine.already.foe"
+msgstr "The opposing {pokemon} used the Electric Terrain to energize its futuristic engine!"
+
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"
 
