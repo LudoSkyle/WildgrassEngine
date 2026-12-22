@@ -9,6 +9,7 @@ const _Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 const _ReflectionsDriver := preload("res://addons/wildgrass/life/reflections_driver.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 const _LightsView := preload("res://addons/wildgrass/lights/lights_view.gd")
+const _OverlaysView := preload("res://addons/wildgrass/overlays/overlays_view.gd")
 const _AfterWalkers := preload("res://addons/wildgrass/walking/after_walkers.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 const _PadDefaults := preload("res://addons/wildgrass/controls/pad_defaults.gd")
@@ -272,6 +273,12 @@ var player_look: WgPlayerLookService:
 	set(_value):
 		_refuse_replace(&"player_look")
 
+var protagonists: WgProtagonistsService:
+	get:
+		return services.protagonists
+	set(_value):
+		_refuse_replace(&"protagonists")
+
 var pokedex: WgPokedexService:
 	get:
 		return services.pokedex
@@ -346,6 +353,13 @@ var lights: WgLightsService:
 	set(_value):
 		_refuse_replace(&"lights")
 
+## Full-screen effects over the map and the map's fog (feature 48).
+var overlays: WgOverlaysService:
+	get:
+		return services.overlays
+	set(_value):
+		_refuse_replace(&"overlays")
+
 var reflections: WgReflectionsService:
 	get:
 		return services.reflections
@@ -397,9 +411,13 @@ func _init() -> void:
 	map_host = maps.host as Node2D
 	add_child(_ScreenView.new(screen))
 	add_child(_LightsView.new(lights))
+	add_child(_OverlaysView.new(overlays, maps))
 	var after_walkers := _AfterWalkers.new()
 	after_walkers.calls = [
-		particles.advance, func(_delta: float) -> void: player_look.advance(), lights.advance
+		particles.advance,
+		func(_delta: float) -> void: player_look.advance(),
+		lights.advance,
+		overlays.advance,
 	]
 	add_child(after_walkers)
 	var reflections_driver := _ReflectionsDriver.new()

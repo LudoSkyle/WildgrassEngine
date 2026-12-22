@@ -28,6 +28,7 @@ const FLASH_SECONDS := 20.0 / 60.0
 const FRIENDSHIP_CHANCE := 2
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _BattleDefeat := preload("res://addons/wildgrass/battle/battle_defeat.gd")
+const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 
 ## The text said of a Pokémon cured of poison at 1 HP.
 var cured_text := "wg.poison.cured"
@@ -146,9 +147,9 @@ func reset() -> void:
 
 ## Each Pokémon of the party not an egg gains the config's
 ## `walking_friendship` for its friendship (under 100, under 200, from
-## 200), times its ball's and held item's factors as at a level gained
-## in battle (the `battle` config's `friendship_balls` and
-## `friendship_items`), rounded down.
+## 200), as at a level gained in battle: times its held item's factor
+## (the `battle` config's `friendship_items`), rounded down, plus its
+## ball's bonus (`friendship_balls`).
 func _befriend(party_config: WgPartyConfig) -> void:
 	var gains := party_config.walking_friendship
 	var battle_config := _config.get_config(&"battle") as WgBattleConfig
@@ -156,11 +157,12 @@ func _befriend(party_config: WgPartyConfig) -> void:
 		if pokemon.is_egg():
 			continue
 		var bracket := 0 if pokemon.friendship < 100 else (1 if pokemon.friendship < 200 else 2)
-		var gained := float(gains[bracket])
+		var gained: int = gains[bracket]
 		if battle_config != null:
-			gained *= battle_config.friendship_balls.get(String(pokemon.ball), 1.0)
-			gained *= battle_config.friendship_items.get(String(pokemon.held_item), 1.0)
-		pokemon.friendship += floori(gained)
+			gained = _BattleExperience.friendship_gained(
+				battle_config, gained, pokemon.ball, pokemon.held_item
+			)
+		pokemon.friendship += gained
 
 
 ## Each poisoned Pokémon of the party whose ability is not spared loses its

@@ -454,7 +454,7 @@ first. The map importer writes them into the
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
 `tests/studio/options_order_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`,
-`tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`
+`tests/studio/maps_configs_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`
 
 Why: the reference has one volume and a screen scale row; the engine keeps
 the three volumes apart, and its window is resized by hand. Chosen by
@@ -477,7 +477,7 @@ names it. It shows only when the game offers two styles (MNU-093).
   **then** it stays where it is named, once.
 
 Tests: `tests/studio/options_order_test.gd::test_studio_s_order_gets_the_menu_style_after_the_message_frame_else_before_the_language`,
-`tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`
+`tests/studio/maps_configs_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`
 
 Why: the import rewrites the options' order from Studio's, which has no
 such row; the option was lost at the first import though the game offers

@@ -1094,3 +1094,62 @@ then goes to the title.
   **then** it starts and the main list runs; once it ends, the list ends.
 
 Tests: `tests/party/field_moves_test.gd::test_a_use_on_the_map_runs_once_the_screens_are_shut_holding_the_player`
+
+## Videos
+
+How to use them: the wiki's [Play a video](../wiki/Play-a-video.md).
+
+### EVT-190 A video plays to its end on its screen, its proportions kept, the map still
+
+- **Given** a video of 0.2 seconds, **when** the `video` screen opens on
+  it, **then** the map stands still, the screen is open a frame later and
+  closes by itself at its end, nothing logged.
+- **Given** a video 4 × 2, **then** its frame keeps the ratio 2; with
+  `pixelated`, it is drawn without smoothing, else smoothed.
+
+Tests: `tests/video/video_screen_test.gd::test_a_video_plays_to_its_end_the_music_paused_meanwhile_then_going_on`,
+`tests/video/video_screen_test.gd::test_drawn_with_its_proportions_and_pixelated_when_asked`
+
+Why: the reference stretches the video to the screen's width, which
+crops one taller than the screen; the engine fits it whole.
+
+### EVT-191 A key stops a video only after its delay, never by default
+
+- **Given** a video skipped after 0.05 seconds, **when** confirm is
+  pressed at once, **then** it plays on; once 0.05 seconds have played, a
+  right click does nothing and confirm stops it.
+- **Given** a video skipped after 0 seconds, **when** cancel or a left
+  click comes, **then** it stops.
+- **Given** a video with no delay given, **when** confirm and a left click
+  come after five frames, **then** it plays on.
+
+Tests: `tests/video/video_screen_test.gd::test_a_key_stops_it_only_after_its_delay`,
+`tests/video/video_screen_test.gd::test_cancel_and_a_left_click_stop_it_too`,
+`tests/video/video_screen_test.gd::test_by_default_no_key_stops_it`
+
+### EVT-192 A video missing or that cannot play is logged and its screen closes
+
+- **Given** the path `intro.ogv` with no such file, and a file that is
+  not a video, **when** the screen opens on each, **then** each closes at
+  once, logged `no video at '<the videos folder>intro.ogv'` and
+  `'<path>' is not a video`, and the music is not left paused.
+- **Given** a video that never starts, **then** the screen closes, logged
+  `the video stopped before its end: it could not be played`.
+- **Given** the path `Movies/intro.ogv` and the folder `graphics`,
+  **then** it is looked for in the `graphics` folder.
+
+Tests: `tests/video/video_screen_test.gd::test_a_video_missing_or_not_a_video_is_logged_and_closes_at_once`,
+`tests/video/video_screen_test.gd::test_a_video_that_cannot_play_is_logged_and_closes`,
+`tests/video/video_screen_test.gd::test_a_path_is_read_in_the_folder_asked`
+
+Why: Godot plays Ogg Theora alone; a format an addon of the game does not
+read must not hold the list forever.
+
+### EVT-193 An event's video holds its list until its screen closes
+
+- **Given** an event whose list is `WgEventVideo` (skipped after 0,
+  pixelated) then switch 9 on, **when** it runs, **then** the `video`
+  screen opens with those options and switch 9 stays off; confirm closes
+  it, then switch 9 is on.
+
+Tests: `tests/video/video_screen_test.gd::test_an_event_s_video_holds_its_list_until_the_screen_closes`
