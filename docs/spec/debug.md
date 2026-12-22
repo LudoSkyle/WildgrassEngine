@@ -27,7 +27,9 @@ Tests: `tests/debug/debug_test.gd::test_the_entry_shows_as_enabled_says_auto_mea
 
 A wrong `enabled` is `auto`; an hour out of 0 to 24, not a pair, or given
 twice is left out; a speed not above 0 or above 4 is left out; a
-`walk_through_key` Godot does not know is `Ctrl`; a `give_level` out of 1
+key Godot does not know is its default (`walk_through_key` `Ctrl`,
+`win_key` `F4`, `lose_key` `F5`, `flee_key` `F6`, `catch_key` `F7`); a
+`give_level` out of 1
 to 100 is 50.
 
 - **Given** `enabled` `sometimes`, the hours dawn 6 and late 25, the
@@ -402,8 +404,8 @@ Tests: `tests/debug/play_tools_test.gd::test_a_whole_value_is_asked_once_the_too
 
 The wild Pokémon is drawn as Sweet Scent draws it; none there, it is said.
 
-- **Given** the trainer `youngster_joey`, **when** the page is read,
-  **then** "A wild Pokémon here", "youngster_joey".
+- **Given** no species and the trainer `youngster_joey`, **when** the page
+  is read, **then** "A wild Pokémon here", "youngster_joey".
 - **Given** a ground table of Pichu, **when** the wild battle is chosen,
   **then** after the tools close a Pichu comes out; with no table, "No
   wild Pokémon here.".
@@ -414,6 +416,57 @@ Tests: `tests/debug/play_tools_test.gd::test_the_battle_page_lists_a_wild_battle
 `tests/debug/play_tools_test.gd::test_a_wild_battle_brings_out_a_pokemon_of_the_player_s_ground`,
 `tests/debug/play_tools_test.gd::test_a_wild_battle_where_none_lives_is_said`,
 `tests/debug/play_tools_test.gd::test_a_trainer_battle_starts_once_the_tools_close`
+
+### DBG-080 In a battle, a key each wins it, loses it, flees or catches the foe
+
+The config's `win_key`, `lose_key`, `flee_key`, `catch_key`: F4 to F7 by
+default, physical keys. What each does: BTL-270 to BTL-273.
+
+- **Given** a wild battle, **when** F4 is pressed on the menu, **then** it
+  is won; `win_key` `P`, F4 does nothing and P wins it.
+- **Given** a key held or released, **then** nothing.
+
+Tests: `tests/debug/battle_tools_test.gd::test_a_key_wins_with_no_experience`,
+`tests/debug/battle_tools_test.gd::test_the_keys_are_the_config_s`,
+`tests/debug/battle_tools_test.gd::test_a_key_released_or_held_ends_nothing`
+
+### DBG-081 With the tools off, as in a release build, no key ends a battle
+
+- **Given** the tools off, **when** F4 is pressed on the menu, **then**
+  the battle goes on.
+
+Tests: `tests/debug/battle_tools_test.gd::test_with_the_tools_off_or_another_key_the_battle_goes_on`
+
+### DBG-082 Test a battle's first line, Choose the foes, lists one or two foes, each its species and level, then Start
+
+The first foe is the first species until chosen, the second none; the
+level the config's `give_level`, up to the level limit. They are kept
+until the game quits.
+
+- **Given** nothing chosen, **when** the page is read, **then** the first
+  species at 50, "Foe 2: none", "Start the battle"; a second foe chosen,
+  its level shows.
+- **Given** the level limit 60, **when** a level is asked from 50, **then**
+  twenty more goes round to 10.
+
+Tests: `tests/debug/battle_tools_test.gd::test_the_foes_chosen_are_listed_with_their_level`,
+`tests/debug/battle_tools_test.gd::test_a_foe_s_level_is_asked_up_to_the_limit`
+
+### DBG-083 The battle chosen starts once the tools close, a double with two foes; lost, the player is not sent back
+
+What it does to the party stays, as any wild battle's.
+
+- **Given** a Flamon of level 12, **when** Start is chosen, **then** a
+  wild battle against it; a second foe, both at once.
+
+Tests: `tests/debug/battle_tools_test.gd::test_the_battle_chosen_starts_once_the_tools_close_a_double_with_two_foes`
+
+### DBG-084 With no Pokémon able to fight, the battle chosen does not start, and it is said
+
+- **Given** an empty party, one fainted or an egg alone, **when** Start is
+  chosen, **then** "No Pokémon of the party can fight.".
+
+Tests: `tests/debug/battle_tools_test.gd::test_with_none_able_to_fight_it_is_said`
 
 ### DBG-047 Heal the party heals every Pokémon and says so
 

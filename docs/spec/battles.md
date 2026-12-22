@@ -3727,3 +3727,49 @@ Why: the reference's scripts start a wild battle against a Pokémon they
 keep (a quest's, healed or not between tries), and its battle fights that
 Pokémon itself.
 
+## Ended at once
+
+What the debug tools' keys ask of the battle screen (DBG-080).
+
+### BTL-270 A battle ended at once ends from the player's choice; asked while a turn plays, at the next one
+
+- **Given** the menu, the moves or the targets shown, **when** the end is
+  asked, **then** at once.
+- **Given** the battle's first words playing, **when** a flight then a
+  defeat are asked, **then** the words end, then the player flees: the
+  first asked.
+
+Tests: `tests/debug/battle_tools_test.gd::test_a_key_flees_from_the_target_where_running_away_is_refused`,
+`tests/debug/battle_tools_test.gd::test_a_key_loses_and_blacks_the_player_out`,
+`tests/debug/battle_tools_test.gd::test_a_key_pressed_while_the_turn_plays_waits_for_the_next_choice`
+
+### BTL-271 Won at once, no experience is gained; a trainer says its words and gives its money
+
+- **Given** a trainer of two Pokémon of level 50 and of money 10, **when**
+  its battle is won at once, **then** its words, $500.
+
+Tests: `tests/debug/battle_tools_test.gd::test_a_key_wins_with_no_experience`,
+`tests/debug/battle_tools_test.gd::test_a_key_wins_a_trainer_s_battle_with_its_words_and_its_money`
+
+Why: no foe was knocked out; the reference gives none either.
+
+### BTL-272 Lost at once, the player blacks out as in any defeat; fled at once, it gets away even where it could not run
+
+- **Given** a battle one cannot run from, **when** it is fled at once,
+  **then** "You got away safely!".
+
+Tests: `tests/debug/battle_tools_test.gd::test_a_key_loses_and_blacks_the_player_out`,
+`tests/debug/battle_tools_test.gd::test_a_key_flees_from_the_target_where_running_away_is_refused`
+
+### BTL-273 Caught at once, the foe in front is caught in a Poké Ball the bag does not lose; the buzzer where no ball could
+
+A trainer's battle, balls forbidden, a species no ball catches, no room in
+the party nor in the boxes: the battle goes on.
+
+- **Given** a foe of full HP, **when** it is caught at once, **then** it
+  joins the party, in a `poke_ball`.
+
+Tests: `tests/debug/battle_tools_test.gd::test_a_key_catches_a_foe_of_full_hp_the_bag_untouched`,
+`tests/debug/battle_tools_test.gd::test_where_no_ball_catches_the_buzzer_then_the_battle_goes_on`,
+`tests/debug/battle_tools_test.gd::test_a_species_no_ball_catches_the_buzzer_too`,
+`tests/debug/battle_tools_test.gd::test_with_no_room_for_it_the_buzzer_too`

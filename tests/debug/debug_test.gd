@@ -253,6 +253,8 @@ func test_a_wrong_config_is_corrected() -> void:
 			"hours": [["dawn", 6], ["late", 25], "noon"],
 			"speeds": [2, 0, -1, 4, 8],
 			"walk_through_key": "Ctrlz",
+			"win_key": "P",
+			"catch_key": "F99x",
 			"give_level": 101
 		}
 	)
@@ -261,6 +263,7 @@ func test_a_wrong_config_is_corrected() -> void:
 	assert_array(config.hours).is_equal([["dawn", 6.0]])
 	assert_array(config.speeds).is_equal([2.0, 4.0])
 	assert_array([config.walk_through_key, config.give_level]).is_equal(["Ctrl", 50])
+	assert_array([config.win_key, config.catch_key]).is_equal(["P", "F7"])
 	(
 		assert_int(
 			(
@@ -270,7 +273,7 @@ func test_a_wrong_config_is_corrected() -> void:
 				. size()
 			)
 		)
-		. is_equal(8)
+		. is_equal(9)
 	)
 
 

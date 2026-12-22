@@ -7,6 +7,7 @@ class_name WgDebugToolsService
 extends RefCounted
 
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")
+const _BattleTools := preload("res://addons/wildgrass/debug/battle_tools.gd")
 const _GiftTools := preload("res://addons/wildgrass/debug/gift_tools.gd")
 const _PlayTools := preload("res://addons/wildgrass/debug/play_tools.gd")
 const _PokemonEditor := preload("res://addons/wildgrass/debug/pokemon_editor.gd")
@@ -31,6 +32,8 @@ var play: _PlayTools
 var editor: _PokemonEditor
 ## Items, money and badges given.
 var gifts: _GiftTools
+## A battle ended at once by a key, or fought against foes chosen.
+var fights: _BattleTools
 
 var _debug: _Debug
 ## The engine's services, held weakly: they hold these tools.
@@ -68,6 +71,7 @@ func _init(debug: _Debug, services: WgServices) -> void:
 	play = _PlayTools.new(debug, services)
 	editor = _PokemonEditor.new(debug, services)
 	gifts = _GiftTools.new(debug, services)
+	fights = _BattleTools.new(debug, services)
 
 
 func _tool(id: StringName, label: Variant, action: Callable, options := {}) -> void:
