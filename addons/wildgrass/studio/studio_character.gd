@@ -17,6 +17,12 @@ const CLIMB_PACE := 15.0
 ## on foot it stands 8 Studio screen units lower, as the reference's.
 const FISHING_TICKS := 6
 const FISHING_LOWER := 8
+## The player's look's Pokémon centre and berry watering states.
+const POKECENTER := &"pokecenter"
+const WATERING := &"watering"
+## The story's value keeping the direction the player faced before a held
+## Pokémon centre pose, as the reference's `@prelock_direction`.
+const PRELOCK_DIRECTION := &"studio_prelock_direction"
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
@@ -247,10 +253,73 @@ func leave_climbing_state() -> void:
 		events.player_look.release()
 
 
-## Nothing to put back: the player's look already follows its ride, its
-## surfing or its walk (`return_to_previous_state`).
+## The reference's `return_to_previous_state`: after a held Pokémon centre
+## pose (`enter_in_saving_state`, `enter_in_using_skill_state`), the player's
+## look lets it go, its walk's, ride's or surf's again, and it faces the way
+## it faced before. Else nothing to put back: the look already follows its
+## ride, its surfing or its walk.
 func return_to_previous_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if not _is_player() or events.player_look == null:
+		return
+	if events.player_look.held != POKECENTER:
+		return
+	walker.stop_sheet_animation()
+	events.player_look.release()
+	if events.story != null and events.story.has_value(PRELOCK_DIRECTION):
+		direction = int(events.story.value(PRELOCK_DIRECTION))
+		events.story.set_value(PRELOCK_DIRECTION, null)
+
+
+## The reference's `enter_in_saving_state` and `enter_in_using_skill_state`:
+## the player's look holds its `pokecenter` sheet; it faces up (saving) or
+## right (a skill used on the map) and shows its four drawings, one each 12
+## ticks, the last kept until `return_to_previous_state()`. None for another
+## character; a look without that sheet is told.
+func enter_in_saving_state() -> void:
+	_held_pose(Vector2i.UP)
+
+
+func enter_in_using_skill_state() -> void:
+	_held_pose(Vector2i.RIGHT)
+
+
+## The reference's `enter_in_watering_berries_state`: the player's look holds
+## `watering` (Studio's `_misc2` sheet) until
+## `leave_watering_berries_state()`, back to its walk's or ride's. Nothing on
+## another character.
+func enter_in_watering_berries_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if _is_player() and events.player_look != null:
+		events.player_look.hold(WATERING)
+
+
+func leave_watering_berries_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if _is_player() and events.player_look != null and events.player_look.held == WATERING:
+		events.player_look.release()
+
+
+## Nothing: the engine's player runs by its run action. The reference's,
+## called while a list runs, walks again at its next frame.
+func enter_in_running_state() -> void:
 	pass
+
+
+func _held_pose(facing: Vector2i) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if not _is_player() or events.player_look == null:
+		return
+	var looks := events.player_look
+	var girl := events.trainer != null and bool(events.trainer.girl)
+	if looks.look == null or looks.look.own_sheet(girl, POKECENTER) == null:
+		events.report_unsupported("the player's Pokémon centre pose (no pokecenter sheet)")
+		return
+	if looks.held != POKECENTER and events.story != null:
+		events.story.set_value(PRELOCK_DIRECTION, direction)
+	looks.hold(POKECENTER)
+	walker.facing = facing
+	looks.play([0, 1, 2, 3], 12, true)
 
 
 func _climb(state: StringName) -> void:
