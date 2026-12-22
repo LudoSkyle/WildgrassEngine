@@ -91,7 +91,7 @@ func _read_term(read: Variant, term: String, _node: Node) -> Variant:
 
 A translation that loses one of these tags is logged as an error: the story would change in one language only.
 
-In a text, `{flag:name?yes|no}` writes `yes` or `no` by the flag, `{value:name}` the value (0 unset). A value set also shows as `{name}`, unless the game set a text value of that name (see [Translate your game](Translate-your-game)).
+In a text, `{flag:name?yes|no}` writes `yes` or `no` by the flag, `{value:name}` the value (0 unset), `{value:rival,Blue}` the value or `Blue` while unset. A value set also shows as `{name}`, unless the game set a text value of that name (see [Translate your game](Translate-your-game)).
 
 ## Local flags
 

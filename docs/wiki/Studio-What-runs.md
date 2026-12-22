@@ -1,6 +1,6 @@
 This page covers what the engine runs of an imported Studio project, and how it tells you what it does not run yet: the events report, the warnings while playing, and the scripts left to write.
 
-> **Example:** after importing your project, a rival's battle ends on the usual jingle, not the one its event chose. `maps/events.txt` lists `1 Change Battle End ME`, and the log said `not handled yet: command 133` when you talked to the rival: the engine has no class for that command yet, so you play the jingle from the event.
+> **Example:** after importing your project, an event that should end the game goes on. `maps/events.txt` lists `1 Game Over`, and the log said `not handled yet: command 353` when it ran: the engine has no class for that command, so you write what it does yourself.
 
 ## Principle
 
@@ -72,7 +72,7 @@ Three places tell you what waits:
 | Control Timer (124) | `WgEventTimer` |
 | Change Gold (125), Change Items (126) | `WgEventChangeMoney`, `WgEventChangeItems` (the item by its number) |
 | Change Windowskin (131) | `WgEventMessageStyle`, as the scripts' `game_system.windowskin_name` |
-| Change Battle BGM (132) | `WgEventBattleMusic` |
+| Change Battle BGM (132), Change Battle End ME (133) | `WgEventBattleMusic`; 133 with `won`: the music once a battle is won, its file read among the `bgm` as Studio does |
 | Change Save Access (134), Change Menu Access (135) | `WgEventScript`, as the scripts' `game_system.save_disabled`, `menu_disabled`: the story flags `save_disabled` and `menu_disabled`, saved |
 | Change Encounter (136) | `WgEventEncounters`, saved |
 | Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
@@ -91,12 +91,14 @@ Three places tell you what waits:
 | Battle Processing (301) with another troop | `WgEventTrainerBattle` by variables 8, 35 and 36, `trainer_<number>`, no local switch changed |
 | If Win, If Escape, If Lose (601–603) | `WgEventIf` of kind `BATTLE_RESULT`: won; fled or roared away; lost |
 | Shop Processing (302) with its goods (605), items only | `WgEventShop` (see [Open a shop](Open-a-shop)) |
-| Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic`; 322 for another actor, a script giving its sheet to the one in the followers' line |
+| Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic`; 322 for another actor, a script giving its sheet to the one in the followers' line; 303 for another (a rival's name), the same command with its `value`, `studio_actor_<n>_name` |
+| Change Actor Name (320) | a script: the player's name, or the value `studio_actor_<n>_name`, which `\N[n]` shows |
+| Change Weapons, Change Armor (127, 128), Change HP to Change Equipment, Change Actor Class (311–319, 321), Abort Battle (340) | a `WgEventComment`: they do nothing in Studio's games either |
 | Change Transparent Flag (208) | `WgEventPlayerTransparent`, saved |
 | Call Menu Screen (351), Call Save Screen (352) | `WgEventOpenMenu`, `WgEventOpenSave`: open even while shut |
 | Script (355) | `WgEventScript`, once written |
 
-Conditions read: a switch, a variable, a local switch, the timer, an actor or an enemy (the party's Pokémon at that index: alive, its name, a move, its item, its ability, its status), a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, an actor's or an enemy's (the party's Pokémon at that index: level, experience, HP, max HP, friendship, stats; SP and the accuracy and evasion stages 0), a character's place, facing or terrain tag, the map, the party's size, the money, the steps, the play time, the timer, the saves.
+Conditions read: a weapon or an armor (never held, as in Studio), a switch, a variable, a local switch, the timer, an actor or an enemy (the party's Pokémon at that index: alive, its name, a move, its item, its ability, its status), a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, an actor's or an enemy's (the party's Pokémon at that index: level, experience, HP, max HP, friendship, stats; SP and the accuracy and evasion stages 0), a character's place, facing or terrain tag, the map, the party's size, the money, the steps, the play time, the timer, the saves.
 
 **Messages**: Studio's codes become the engine's tags and placeholders ([Show a message](Show-a-message)):
 
@@ -104,7 +106,7 @@ Conditions read: a switch, a variable, a local switch, the timer, an actor or an
 |---|---|
 | `\v[n]` | `{value:variable_n}` |
 | `\N[1]`, `\n[1]` | `{player}` |
-| `\N[n]`, n past 1 | that actor's name in the project (`Actors.rxdata`), as the game starts |
+| `\N[n]`, n past 1 | `{value:studio_actor_n_name,Blue}`: the name an event gave that actor, else its own in the project (`Actors.rxdata`) |
 | `\d[v,i]` | `{daycare:variable_v,i}`: the Pokémon at `i` of the day care variable `v` holds, its species, gender and level ([Run a day care](Run-a-day-care)); one naming no variable and number is taken out, counted |
 | `\p[n]` | `{party:n}`: the name of the party's Pokémon n |
 | `\k[a]` | `{key:ui_accept}`: Studio's key names as Godot's actions; L, R, L2 and R2 are `button_l`, `button_r`, `button_l2`, `button_r2` |
@@ -150,11 +152,11 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Change Party Member (129), Change Battle End ME (133), Change HP to Change Actor Class (311–321), Abort Battle (340), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Change Party Member (129: the engine has no party of actors; use Change Actor Graphic for the player's look), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |
-| A condition on a weapon, an armor, an actor or an enemy the engine has not (`actor condition 6`), or a script not written | `condition: …` | false |
+| A condition on an actor or an enemy the engine has not (`actor condition 6`), or a script not written | `condition: …` | false |
 | In a message: big text without Studio's font 1, a picture from a cache with no folder, a city or a face whose picture is missing, a windowskin without a name, a key with no action (`\k[home]`, L3, R3), a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
 | In a message: an actor the project has not, or nameless | `message: an actor's name` | taken out of the words |
 | In a script's text (a choice, a trainer's words): a colour Studio's palette has not | — | warns `not handled yet: …`; the text in its own colour |
