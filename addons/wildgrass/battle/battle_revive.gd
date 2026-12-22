@@ -48,17 +48,16 @@ static func wait(battle: WgBattle, user: WgBattler) -> bool:
 	return true
 
 
-## The player revives its Pokémon `index`: the turn goes on. Nothing done
-## for one that is not fainted.
-static func answer(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
+## The player revives its Pokémon `index`; false, nothing done, for one that
+## is not fainted.
+static func answer(battle: WgBattle, index: int) -> bool:
 	for battler in fainted(battle, battle._leaving):
 		if battler.party_index == index:
 			battle.reviving = false
 			battle._leaving = null
 			_revive(battle, battler)
-			battle._go_on()
-			return battle._take_events()
-	return []
+			return true
+	return false
 
 
 ## `battler` back on the place that stayed empty since it fainted.

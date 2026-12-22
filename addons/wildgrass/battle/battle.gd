@@ -28,7 +28,6 @@ const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
-const _BattleRevive := preload("res://addons/wildgrass/battle/battle_revive.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
@@ -515,7 +514,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	if offered != null:
 		return _BattleTrainer.answer(self, party_index)
 	if reviving:
-		return _BattleRevive.answer(self, party_index)
+		return _BattleTurnEnd.revive(self, party_index)
 	var next: WgBattler = (
 		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
 	)
@@ -532,7 +531,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	if _leaving != null:
 		_leaving = null
 		_switch(gone, next)
-		_go_on()
+		_BattleTurnEnd.go_on(self)
 		return _take_events()
 	var position := gone.position
 	gone.position = -1
@@ -766,12 +765,6 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 ## The end of turn (`battle_turn_end.gd`).
 func _end_turn() -> void:
 	_BattleTurnEnd.end_turn(self)
-
-
-## The turn goes on, the player's choice in its middle made.
-func _go_on() -> void:
-	if not _switch_as_asked() and _mid_turn:
-		_play_actions(_rest)
 
 
 ## Makes the switches the action just played asked for; true if the turn

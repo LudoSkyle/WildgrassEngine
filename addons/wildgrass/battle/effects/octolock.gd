@@ -5,6 +5,8 @@
 ## lost. Rapid Spin frees from it.
 extends "res://addons/wildgrass/battle/effects/bound.gd"
 
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+
 
 func on_end_turn_event(battle: WgBattle) -> void:
 	if not holder.is_alive():

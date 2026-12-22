@@ -275,6 +275,14 @@ func test_tar_shot_doubles_the_fire_type_once() -> void:
 		assert_float(BattleFormulas.type_factor(battle, &"fire", foe)).is_equal(before * 2.0)
 
 
+func test_tar_shot_leaves_fire_neutral_on_a_target_of_no_type() -> void:
+	var battle := _battle([_mon([&"tar_shot"])], [_mon([&"splash"])])
+	_foe(battle).types.clear()
+	_turn(battle)
+	assert_object(_foe(battle).effect(&"tar_shot")).is_not_null()
+	assert_float(BattleFormulas.type_factor(battle, &"fire", _foe(battle))).is_equal(1.0)
+
+
 func test_tar_shot_does_nothing_to_a_doll_s_holder() -> void:
 	# With its stages, refused with words; with none of its own, unsaid.
 	for staged: bool in [true, false]:

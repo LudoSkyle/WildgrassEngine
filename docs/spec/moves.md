@@ -6061,12 +6061,14 @@ Tests: `tests/battle/lasting_moves_test.gd::test_syrup_bomb_lowers_speed_for_thr
 
 `tar_shot.gd` and `effects/tar_shot.gd`, as the reference's: its stages,
 then the Fire type's factor on its target's first type doubled, once,
-unsaid, until it leaves; "But it failed!" on a doll.
+unsaid, until it leaves; one of no type stays neutral; "But it failed!" on
+a doll.
 
 - **Given** a target of two types, **when** it lands twice, **then** Speed
   is at -2 and Fire hits it ×2, not ×4, against before.
 
 Tests: `tests/battle/lasting_moves_test.gd::test_tar_shot_doubles_the_fire_type_once`,
+`tests/battle/lasting_moves_test.gd::test_tar_shot_leaves_fire_neutral_on_a_target_of_no_type`,
 `tests/battle/lasting_moves_test.gd::test_tar_shot_does_nothing_to_a_doll_s_holder`
 
 ### MOV-444 Shed Tail leaves a doll to the one coming in
