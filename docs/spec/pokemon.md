@@ -1953,8 +1953,8 @@ and is cured. The Nuzlocke mode on buries the knocked out at once
 
 Why: cured at 1 HP is the fourth generation's (Bulbapedia, Poképédia) and
 the reference's with its switch 77 off; knocked out, the first three
-generations' and the reference's with it on. A whole party knocked out is
-not sent back to a Pokémon Center, as the reference's.
+generations' and the reference's with it on. A whole party knocked out
+blacks out: PKM-162.
 
 - **Given** poisoned at 2 HP, badly poisoned at 3, poisoned at 1, **when**
   the fourth step, **then** each at 1 HP, cured; poisoned at 3, 2 HP,
@@ -1986,6 +1986,41 @@ each, in the party's order. Played, nothing more plays.
 Tests: `tests/party/field_steps_test.gd::test_brought_down_to_1_hp_it_is_cured_there_then_said_after_the_sound_and_flash`,
 `tests/party/field_steps_test.gd::test_poison_plays_at_the_step_s_end_after_the_repel_before_the_hatching_and_battle`,
 `tests/party/field_steps_test.gd::test_poison_alone_at_the_step_s_end_plays_too`
+
+### PKM-162 Poison knocking the last Pokémon able out, the player blacks out as from a wild battle lost
+
+Its fainting said, poison plays a wild battle's defeat (BTL-106's path):
+"{player} has no more Pokémon that can fight!", "{player} panicked and
+dropped ${money}...", "{player} blacked out!" (the `lost_texts`, as the
+battle screen's), the money lost as a battle's (`lose_money()`); the
+`blacked_out` hook runs on the map, given null (no battle); then the
+player goes to the `battle` config's return point, facing up, through a
+fade (the map config's `fade_seconds`), the `defeat_common_event`
+started; no return point, the party is healed where it stands. Nothing
+else plays on that step: a wild Pokémon met on it starts no battle. An
+egg left is not able. A save restored forgets a black out not played.
+
+Why: the first three generations black the player out when poison knocks
+the last Pokémon out on the map, as a battle lost: money lost, sent back
+to the last Pokémon Center (Bulbapedia, Poképédia). The reference has no
+such black out: its party stays knocked out where it stands.
+
+- **Given** the faint flag, a poisoned Pokémon at 1 HP and an egg, a
+  return point in town, $500, **when** the fourth step plays, **then**
+  its fainting, the three defeat lines with $240 dropped, $260 left, the
+  hook given null on the field, the player in town at (5, 6) facing up
+  through the fade, the common event wanted, the party left to it.
+- **Given** one knocked out and one standing, **when** played, **then**
+  no black out; the last one down with no return point, both healed
+  where they stand.
+- **Given** a black out not played, **when** a save is restored and
+  poison hurts again, **then** no black out.
+- **Given** a wild Pokémon met on the step that blacks out, **when** the
+  step ends, **then** the Repel's words, no battle.
+
+Tests: `tests/party/field_steps_test.gd::test_the_last_able_knocked_out_by_poison_blacks_out_as_a_wild_battle_lost`,
+`tests/party/field_steps_test.gd::test_a_survivor_keeps_the_player_standing_no_return_point_heals_where_it_stands`,
+`tests/party/field_steps_test.gd::test_blacked_out_by_poison_on_a_step_no_battle_starts`
 
 ### PKM-158 Every 128th step counted, one time in two, each but an egg gains 2, 2 or 1 friendship, its ball and item multiplying
 
