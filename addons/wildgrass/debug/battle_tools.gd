@@ -138,10 +138,10 @@ func _ask_level(index: int) -> bool:
 	return true
 
 
-## The first foe is the first species until one is chosen.
+## The first foe is the first species, by number, until one is chosen.
 func _species_of(index: int) -> StringName:
 	var chosen: StringName = foes[index]["species"]
-	return _s.species.ids()[0] if chosen.is_empty() and index == 0 else chosen
+	return _s.species.all()[0].id if chosen.is_empty() and index == 0 else chosen
 
 
 ## The config's `give_level` until one is chosen, up to the level limit.

@@ -439,7 +439,7 @@ Tests: `tests/debug/battle_tools_test.gd::test_with_the_tools_off_or_another_key
 
 ### DBG-082 Test a battle's first line, Choose the foes, lists one or two foes, each its species and level, then Start
 
-The first foe is the first species until chosen, the second none; the
+The first foe is the first species, by number, until chosen, the second none; the
 level the config's `give_level`, up to the level limit. They are kept
 until the game quits.
 

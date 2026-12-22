@@ -173,8 +173,8 @@ func test_the_keys_are_the_config_s() -> void:
 
 
 func test_the_foes_chosen_are_listed_with_their_level() -> void:
-	var first: StringName = _world.species.ids()[0]
-	var named := _world.texts.label(_world.species.find(first).name)
+	_world.species.find(&"flamon").number = -1
+	var named := _world.texts.label(_world.species.find(&"flamon").name)
 	assert_array(_shown(_world.debug.lines(&"test_battle"))).contains(["Choose the foes"])
 	assert_array(_shown(_fights.foe_lines())).is_equal(
 		["Foe 1: " + named, "Level of foe 1: 50", "Foe 2: none", "Start the battle"]
@@ -184,7 +184,7 @@ func test_the_foes_chosen_are_listed_with_their_level() -> void:
 	assert_str(second[0]["label"]).is_equal("wg.debug.edit.none")
 	var chosen: Variant = (second[2]["action"] as Callable).call()
 	assert_that(chosen).is_equal(_Debug.BACK)
-	assert_that(_fights.foes[1]["species"]).is_equal(_world.species.ids()[1])
+	assert_that(_fights.foes[1]["species"]).is_equal(_world.species.all()[1].id)
 	_world.pokemon.level_limit = 30
 	assert_array(_shown(_fights.foe_lines()).slice(3, 4)).is_equal(["Level of foe 2: 30"])
 	(second[0]["action"] as Callable).call()
