@@ -174,17 +174,52 @@ func test_a_local_variable_s_unknown_operation_or_map_is_logged_and_changes_noth
 	var event := _world.event_at(Vector2i(2, 3), 3)
 	await _world.run_script(
 		(
-			'set_local_variable(4, &"n")\nget_local_variable(&"n", &"toggle")\n'
+			'set_local_variable(4, &"n")\nget_local_variable(&"n", &"spin")\n'
 			+ 'get_local_variable(42, 3, &"n", &"set", 1)\nset_local_variable(5, "")\n'
-			+ 'get_local_variable(&"never", &"toggle")'
+			+ 'get_local_variable(&"never", &"spin")'
 		),
 		event
 	)
 	assert_bool(_world.story.has_value(_world.story.local(event, &"never"))).is_false()
 	assert_bool(_world.story.has_value(_world.story.local(event, &""))).is_false()
 	assert_int(int(_world.story.value(_world.story.local(event, &"n")))).is_equal(4)
-	assert_array(_world.logged_lines("operation toggle")).has_size(1)
+	assert_array(_world.logged_lines("operation spin")).has_size(1)
 	assert_array(_world.logged_lines("no map numbered 42")).has_size(1)
+
+
+func test_a_local_variable_s_true_and_false_as_ruby_s() -> void:
+	var event := _world.event_at(Vector2i(2, 3), 3)
+	await _world.run_script(
+		(
+			'var seen := [get_local_variable(&"t", &"toggle"), get_local_variable(&"t", &"toggle"),'
+			+ ' get_local_variable(&"t", &"and", 0), get_local_variable(&"t", &"and", false),'
+			+ ' get_local_variable(&"t", &"and", true), get_local_variable(&"t", &"or", 7),'
+			+ ' get_local_variable(&"t", &"xor", true), get_local_variable(&"t", &"xor", null),'
+			+ ' get_local_variable(&"t", &"xor", 0), get_local_variable(&"t", &"or", 4)]\n'
+			+ 'set_gv(1, ",".join(seen.map(func(n): return str(n))))\n'
+			+ 'set_local_variable(true, &"s")\nset_gs(2, get_local_variable(&"s") is bool)\n'
+			+ 'set_local_variable(6, &"b")\nset_gv(3, get_local_variable(&"b", &"xor", 3))\n'
+			+ 'get_local_variable(&"b", &"set", "x")\nget_local_variable(&"b", &"xor", 1)\n'
+			+ 'set_local_variable(true, &"c")\n'
+			+ 'set_gs(5, get_local_variable(&"c", &"xor", 1) == false)\n'
+			+ 'set_gs(6, get_local_variable(&"c", &"xor", 0) == true)\n'
+			+ 'set_gs(8, get_local_variable(&"c", &"xor", null) == true)'
+		),
+		event
+	)
+	# Ruby's: unset is 0, true; `and` gives the operand, `or` the variable.
+	assert_str(str(_world.story.value(&"variable_1"))).is_equal(
+		"false,true,0,false,false,7,7,7,7,7"
+	)
+	assert_str(str(_world.story.value(_world.story.local(event, &"s")))).is_equal("studio:true")
+	assert_bool(_world.story.has(&"switch_2")).is_true()
+	assert_int(int(_world.story.value(&"variable_3"))).is_equal(5)
+	# Ruby's nil is false: true xor nil is true.
+	var switches := [&"switch_5", &"switch_6", &"switch_8"]
+	var held := switches.map(func(on: StringName) -> bool: return _world.story.has(on))
+	assert_array(held).is_equal([true, true, true])
+	assert_array(_world.logged_lines("xor of String")).has_size(1)
+	assert_str(str(_world.story.value(_world.story.local(event, &"b")))).is_equal("x")
 
 
 func test_a_trainer_s_data_gives_its_name_and_its_class_in_the_language_shown() -> void:

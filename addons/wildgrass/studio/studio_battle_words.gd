@@ -191,6 +191,14 @@ static func _sound_of(given: Variant) -> Array:
 ## `game_temp.battle_proc` is called. Then two ticks' wait, as the
 ## reference.
 func call_battle_wild(id: Variant, level: Variant, ...args: Array) -> void:
+	_battle_wild(id, level, args)
+
+
+func demarrer_combat(id: Variant, level: Variant, ...args: Array) -> void:
+	_battle_wild(id, level, args)
+
+
+func _battle_wild(id: Variant, level: Variant, args: Array) -> void:
 	var run := _run()
 	if run == null:
 		_unsupported("a wild battle in a route's step")

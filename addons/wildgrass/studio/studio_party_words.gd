@@ -48,6 +48,12 @@ func call_party_menu(
 	wait_after(2.0 / 60.0)
 
 
+func appel_menu_equipe(
+	id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null
+) -> void:
+	await call_party_menu(id_var, shown, mode, extend_data)
+
+
 ## Takes the first `counter` Pokémon of species `id` (a symbol or Studio's
 ## number) out of the party (`withdraw_pokemon`), eggs included, as the
 ## reference's.

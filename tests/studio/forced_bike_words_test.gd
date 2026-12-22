@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # a route's step.
 
 const World := preload("res://tests/studio/support/studio_script_world.gd")
+const StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 
 var _world: World
 
@@ -45,9 +46,23 @@ func test_studio_s_buttons_read_on_their_actions_as_studio_s_keys_give_them() ->
 	assert_bool(_world.holds('input.press(&"A") and not input.press(&"B")', null)).is_true()
 	Input.action_press(&"ui_focus_next")
 	assert_bool(_world.holds('input.press(&"X") and not input.press(&"Y")', null)).is_true()
-	# A button with no action: never held, said once.
-	assert_bool(_world.holds('input.press(&"START") or input.trigger(&"START")', null)).is_false()
-	assert_array(_world.logged_lines("not handled yet: Studio's button START")).has_size(1)
+	# START, SELECT, L3, R3 and HOME on their own actions, once Studio's keys
+	# are in the input map.
+	var done := StudioKeys.add_to_input_map()
+	Input.action_press(&"button_start")
+	(
+		assert_bool(_world.holds('input.press(&"START") and not input.press(&"SELECT")', null))
+		. is_true()
+	)
+	Input.action_release(&"button_start")
+	for button: String in ["select", "l3", "r3", "home"]:
+		Input.action_press("button_" + button)
+		assert_bool(_world.holds('input.press(&"%s")' % button.to_upper(), null)).is_true()
+		Input.action_release("button_" + button)
+	StudioKeys.remove(done)
+	# A name that is no button: never held, said once.
+	assert_bool(_world.holds('input.press(&"Z") or input.trigger(&"Z")', null)).is_false()
+	assert_array(_world.logged_lines("not handled yet: Studio's button Z")).has_size(1)
 
 
 func test_message_window_showing_while_a_message_s_box_is_open() -> void:

@@ -51,6 +51,10 @@ func start_pc() -> void:
 	await _open_boxes({})
 
 
+func demarrer_pc() -> void:
+	await start_pc()
+
+
 ## Opens the box screen as `GamePlay.open_pokemon_storage_system` does: only
 ## its closing sound (`pc_off`); waits until it closes.
 func open_pokemon_storage_system() -> void:
