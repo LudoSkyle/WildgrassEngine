@@ -2548,6 +2548,40 @@ with the map shown.
 
 Tests: `tests/studio/map_tiles_test.gd::test_the_map_shown_again_has_studio_s_tiles_back`
 
+### STU-252 An event named with a height under 1 lies on the floor; a height above 1 is not read yet
+
+`[z=N]` in an event's name is its height, as the reference reads it. Under
+1 (`[z=0]`, a door, a platform lying flat), the event is drawn `below`:
+under the walkers of its level, whoever walks over it shown above. The
+reference puts such an event back to 1 at its first step; a still one, as
+these are, keeps it.
+
+A known gap, not a choice: above 1, the reference draws the event a row
+higher for each unit and lets it touch or block only characters within 1
+of its height (`|dz| <= 1`), while its tiles' passage stays the ground's.
+The walkers have no height apart from their tiles' level, so `[z=5]` is not
+read: the event stands, is drawn and touches as one on the ground. So is
+`¤` at the start of a name (drawn 2 pixels further down the order), and
+`[alias=name]` (a script naming the event by `name`).
+
+- **Given** `§[z=0] door left`, `[z=-1]Light`, `[z=1]Lucie`,
+  `§[z=5]Blocker` and `Chansey`, **when** they are imported, **then** the
+  first two are `below`, the others not.
+
+Tests: `tests/studio/event_name_tags_test.gd::test_a_height_under_1_in_its_name_lies_on_the_floor`
+
+### STU-253 An event's offset in its name is read and set by a script as the reference's
+
+`offset_screen_x` and `offset_screen_y` read an event's `[offset_x=N]` and
+`[offset_y=N]` (SCR-035) with what a script added; set, they replace them:
+`null` draws the event on its cell.
+
+- **Given** `§[offset_x=-8][offset_y=32]Platform`, **when** a script
+  reads its offsets, **then** -8 and 32; **when** it sets 40 and `null`,
+  **then** it is drawn 40 units down, none across.
+
+Tests: `tests/studio/event_offset_words_test.gd::test_an_event_s_offset_from_its_name_is_read_and_set_over`
+
 ### STU-150 `gp.search_item` finds an invisible event at most 10 columns and 7 rows away
 
 The dowsing machine (common event 19 of the sample) asks `gp.search_item`,
