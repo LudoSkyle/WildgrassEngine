@@ -6173,17 +6173,24 @@ Tests: `tests/battle/newer_turn_test.gd::test_make_it_rain_scatters_coins_for_ea
 ### MOV-394 Body Press hits with its user's Defense
 
 `body_press`: the damage reads its user's Defense and that stat's stages
-(`attacking` of `damage()`); a critical hit leaves those stages out, raised
-or lowered, as the reference's. What changes its user's Attack (Choice Band,
-Huge Power, a burn) still does.
+(`attacking` of `damage()`); a critical hit leaves those stages out when
+lowered, as any move's. What changes its user's Attack (Choice Band, Huge
+Power, a burn) still does.
 
 - **Given** a user of 100 Attack and 200 Defense, **when** it uses Body
   Press, **then** the damage of a plain move from 200 Attack; its Attack's
   stages change nothing, its Defense's do.
+- **Given** its user's Defense raised by 2, **when** Body Press is a
+  critical hit, **then** more damage than a critical hit with it unchanged;
+  lowered by 2, as much.
 
 Tests: `tests/battle/newer_forms_test.gd::test_body_press_hits_with_its_user_s_defense_and_its_stages`,
-`tests/battle/newer_forms_test.gd::test_a_critical_body_press_leaves_its_user_s_defense_stages_out`,
+`tests/battle/newer_forms_test.gd::test_a_critical_body_press_leaves_its_user_s_lowered_defense_out_not_its_raised`,
 `tests/battle/newer_forms_test.gd::test_a_choice_band_strengthens_body_press`
+
+Why: Better than the reference: its critical hit leaves the raised stages
+out too, and may hurt less than a plain one after Iron Defense; no wiki
+says so of Body Press.
 
 ### MOV-395 Shell Side Arm strikes as the category that hits harder
 

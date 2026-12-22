@@ -1,7 +1,10 @@
 ## `body_press`: `basic`, its damage from its user's Defense and that
-## stat's stages; a critical hit leaves them out, raised or lowered, as the
-## reference's. What changes its user's Attack (Choice Band, a burn) still
-## does (`attacking` of `damage()`).
+## stat's stages; a critical hit leaves them out when lowered. What changes
+## its user's Attack (Choice Band, a burn) still does (`attacking` of
+## `damage()`).
+##
+## Why: Better than the reference: its critical hit leaves the raised
+## stages out too, and may hurt less than a plain one.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 

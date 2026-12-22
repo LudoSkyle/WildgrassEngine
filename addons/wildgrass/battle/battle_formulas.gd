@@ -359,7 +359,7 @@ static func held_back(
 ## its stages it reads, the user's unless given (Foul Play: the target's;
 ## a critical hit then leaves all its stages out, as the reference's);
 ## `attacking`: the attacker's stat it reads, else its category's (Body
-## Press: its Defense; a critical hit leaves its stages out too). A
+## Press: its Defense; a critical hit leaves its lowered stages out). A
 ## move reaching several deals the `battle` config's `spread_factor` of it
 ## (a double, step 8). On a doll it meets (`meets()` of
 ## `effects/substitute.gd`), at most the doll's HP, as the reference's.
@@ -387,9 +387,7 @@ static func damage(  # gdlint: ignore=function-arguments-number
 	var attack_stage: int = stats_from.stages.get(read_stat, 0)
 	var defense_stage: int = target.stages.get(defense_stat, 0) if defense_stages else 0
 	if critical:
-		attack_stage = (
-			maxi(attack_stage, 0) if stats_from == user and read_stat == attack_stat else 0
-		)
+		attack_stage = maxi(attack_stage, 0) if stats_from == user else 0
 		defense_stage = mini(defense_stage, 0)
 	else:
 		# Unaware (design 41, batch 37), as the reference's: its holder

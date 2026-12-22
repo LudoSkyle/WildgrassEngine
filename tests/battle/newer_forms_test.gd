@@ -52,14 +52,16 @@ func test_body_press_hits_with_its_user_s_defense_and_its_stages() -> void:
 	assert_int(Newer.damage(battle, plain)).is_equal(usual)
 
 
-func test_a_critical_body_press_leaves_its_user_s_defense_stages_out() -> void:
+func test_a_critical_body_press_leaves_its_user_s_lowered_defense_out_not_its_raised() -> void:
 	var press := _newer.move(&"body_press", &"fighting", 80)
 	var battle := _newer.duel([&"body_press"])
 	var own: WgBattler = battle.sides[0][0]
 	var usual := Newer.damage(battle, press, true)
-	for stage: int in [2, -2]:
-		own.stages[&"defense"] = stage
-		assert_int(Newer.damage(battle, press, true)).is_equal(usual)
+	own.stages[&"defense"] = -2
+	assert_int(Newer.damage(battle, press, true)).is_equal(usual)
+	own.stages[&"defense"] = 2
+	assert_int(Newer.damage(battle, press, true)).is_greater(usual)
+	assert_int(Newer.damage(battle, press, true)).is_greater(Newer.damage(battle, press))
 
 
 func test_a_choice_band_strengthens_body_press() -> void:
