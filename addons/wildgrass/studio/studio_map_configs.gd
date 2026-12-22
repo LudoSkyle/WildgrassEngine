@@ -269,6 +269,10 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/hidden_move_strobes_01": "transitions/hidden_move_strobes_01",
 }
 
+## Studio's old map links setting (display config), read by the start of
+## its name: on, linked maps share `OLD_LINK_OVERLAP` cells along their side.
+const OLD_LINKS_KEY_PREFIX := "isOldMap"
+const OLD_LINK_OVERLAP := 3
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
@@ -314,6 +318,7 @@ func write_map_numbers(config_folder: String) -> String:
 	data["numbers"] = numbers
 	# The warps out of a map: an imported game runs without the Studio layer.
 	data.merge(_Studio.MAP.duplicate(true), true)
+	data["link_overlap"] = OLD_LINK_OVERLAP if old_links() else 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -321,6 +326,29 @@ func write_map_numbers(config_folder: String) -> String:
 		return ""
 	file.store_string(JSON.stringify(data, "\t") + "\n")
 	return path
+
+
+## True if Studio's old map links setting is on: in its display config's
+## tilemap settings (or at its top), the first key starting with
+## `OLD_LINKS_KEY_PREFIX` whose value is true or false.
+func old_links() -> bool:
+	var path := data_folder.path_join("configs/display_config.json")
+	if not FileAccess.file_exists(path):
+		return false
+	var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not read is Dictionary:
+		problems.append("%s: not a JSON object, old map links not read" % path)
+		return false
+	var display: Dictionary = read
+	var settings: Variant = display.get("tilemapSettings", {})
+	for where: Variant in [settings, display]:
+		if not where is Dictionary:
+			continue
+		for key: Variant in (where as Dictionary).keys():
+			var value: Variant = (where as Dictionary)[key]
+			if str(key).begins_with(OLD_LINKS_KEY_PREFIX) and value is bool:
+				return value
+	return false
 
 
 ## Writes where a new game starts, Studio's (`System.rxdata`'s start map and

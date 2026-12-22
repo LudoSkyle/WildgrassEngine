@@ -2018,8 +2018,8 @@ an imported game runs without the layer.
   values are Studio's; `ride.json` likewise.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-251 Switch 15 and variable 32 choose a transfer's transition; `to` transfers onto an event
 
@@ -2045,7 +2045,7 @@ logged and the player stays.
   and logs it; `to(7, 3)` logs map 7 and the player stays.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/warp_words_test.gd::test_to_takes_the_player_below_the_event_numbered_with_the_circle`,
 `tests/studio/warp_words_test.gd::test_to_finds_the_event_by_its_name_and_turns_the_zoom_on`,
 `tests/studio/warp_words_test.gd::test_to_an_event_the_map_lacks_lands_by_its_first_cell_and_is_logged`,
@@ -2083,7 +2083,7 @@ itself.
 
 Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on`,
 `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-108 `front_event_calling` asks the event the player faces; a list run for no event then runs for it
 

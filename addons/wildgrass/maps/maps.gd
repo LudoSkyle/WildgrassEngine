@@ -25,6 +25,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _MapOverlap := preload("res://addons/wildgrass/maps/map_overlap.gd")
 const _MapPanorama := preload("res://addons/wildgrass/maps/map_panorama.gd")
 
 ## The map on screen, or null.
@@ -311,7 +312,7 @@ func cross() -> bool:
 	if is_changing or traveller == null or current == null:
 		return false
 	var at := traveller.global_position
-	var next := map_at(at)
+	var next := _MapOverlap.crossed_to(current, neighbours, at, _tile_size())
 	if next == null or next == current:
 		return false
 	var unused: Dictionary[WgMap, StringName] = _neighbour_ids.duplicate()
@@ -559,7 +560,15 @@ func _show_neighbour(neighbour: WgMap, link: WgMapLink) -> void:
 		return
 	_check_link_back(neighbour, link)
 	neighbour.position = (
-		current.position + Vector2(_link_tiles(current.size, neighbour.size, link) * _tile_size())
+		current.position
+		+ Vector2(
+			(
+				_MapOverlap.link_tiles(
+					current.size, neighbour.size, link, _map_config().link_overlap
+				)
+				* _tile_size()
+			)
+		)
 	)
 	host.add_child(neighbour)
 	for other: WgMap in neighbours:
@@ -570,19 +579,6 @@ func _show_neighbour(neighbour: WgMap, link: WgMapLink) -> void:
 	neighbours.append(neighbour)
 	_neighbour_ids[neighbour] = link.map
 	_hooks.run(&"map_loaded", [neighbour])
-
-
-## Top-left tile of a map of `other` size linked to a map of `own` size.
-static func _link_tiles(own: Vector2i, other: Vector2i, link: WgMapLink) -> Vector2i:
-	match link.side:
-		WgMapLink.Side.NORTH:
-			return Vector2i(link.offset, -other.y)
-		WgMapLink.Side.SOUTH:
-			return Vector2i(link.offset, own.y)
-		WgMapLink.Side.EAST:
-			return Vector2i(own.x, link.offset)
-		_:
-			return Vector2i(-other.x, link.offset)
 
 
 func _check_link_back(neighbour: WgMap, link: WgMapLink) -> void:
