@@ -40,6 +40,27 @@ Tests: `tests/pokedex/pokedex_test.gd::test_an_unknown_species_is_refused`
 
 Tests: `tests/pokedex/pokedex_test.gd::test_seeing_and_catching_keep_each_form_and_tell_the_first_time`
 
+### DEX-050 A form unseen is neither seen nor caught, a form uncaught still seen; a species with no form left is not seen
+
+`unsee(id, form)` and `uncatch(id, form)` take a form back (-1: every
+form): unseen, it is not caught either.
+
+- **Given** Rattata's forms 0 and 1 caught, **when** form 1 is uncaught,
+  **then** both seen, 0 caught; 0 unseen, 1 seen and none caught; 1
+  unseen too, Rattata is not seen.
+- **Given** Pikachu's forms 0 and 2 caught, **when** form 5 is unseen,
+  **then** 0 and 2 seen; uncaught whole, seen, not caught; unseen whole,
+  not seen; Mew never seen, unseen, nothing.
+
+Tests: `tests/pokedex/pokedex_test.gd::test_a_form_unseen_or_uncaught_a_species_with_none_left_not_seen`
+
+### DEX-051 How many of a species were defeated is set, 0 at least, an unknown species not
+
+- **Given** Rattata defeated once, **when** set to 7, **then** 7; an
+  unknown species, 0; set to -1, 0.
+
+Tests: `tests/pokedex/pokedex_test.gd::test_each_species_defeated_is_set_at_0_at_least_an_unknown_one_not`
+
 ### DEX-005 The debug tools fill the Pokédex shown and empty it
 
 See DBG-021.
