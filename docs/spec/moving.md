@@ -305,7 +305,7 @@ Tests: `tests/walking/walker_test.gd::test_its_looks_and_shadow_move_apart_from_
 
 The `movement` config's `shadow` (its first cell of `shadow_grid`, its
 bottom centre `shadow_drop` pixels under the walker's ground line) is put
-under each walker as it enters, and under the walkers kept from map to map
+under each walker as it enters the tree, and under the walkers kept from map to map
 as each map is built, while `shadow_flag` is on then: the reference's
 character shadows, read as its sprites are made. It shows while the
 walker's sprite does (a walker with no sprite, none), unless the walker casts none (`casts_shadow`), a
@@ -328,6 +328,9 @@ before.
 - **Given** the flag `switch_2` off as a walker enters, **then** none; on
   and a map built, the walker kept wears it, one entering too; off and a
   map built, neither.
+- **Given** the player back at the title, out of the tree, wearing none,
+  **when** a game whose flag is on builds its map, then takes the player in,
+  **then** the player wears it; taken in again with the flag off, none.
 - **Given** a shadow that is no picture, **then** it is logged once and
   none is worn.
 - **Given** a walker with a `Shadow` of its own, **when** it jumps, **then**
@@ -340,11 +343,15 @@ Tests: `tests/walking/worn_shadow_test.gd::test_with_no_shadow_in_the_config_a_w
 `tests/walking/worn_shadow_test.gd::test_its_flag_is_read_as_a_map_is_built_the_walkers_kept_dressed_again`,
 `tests/walking/worn_shadow_test.gd::test_a_shadow_that_is_no_picture_is_logged_once_and_none_worn`,
 `tests/walking/worn_shadow_test.gd::test_its_own_shadow_shows_in_the_air_unless_it_casts_none_or_wears_the_config_s`,
-`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`
+`tests/walking/worn_shadow_test.gd::test_a_walker_with_no_sprite_shows_none`,
+`tests/walking/worn_shadow_test.gd::test_back_from_the_title_the_player_wears_the_shadow_of_the_game_loaded`
 
 Why: it showed under a walker with no sprite, a shadow alone on the
 ground; the reference shows none under an event with no picture.
-Changed 2026-12-21.
+Changed 2026-12-21. The player, one node from game to game, kept what the
+game before had it wear: a game left before its flag was on, another
+loaded, and the player alone had no shadow until the next map was built.
+Changed 2026-12-22.
 
 ## Ledges and ice
 
@@ -1230,8 +1237,9 @@ Tests: `tests/walking/followers_test.gd::test_moved_by_a_script_its_leader_still
 
 A cell's tile data `swamp` gives its depth: 1, a swamp's border; 2, the
 deep swamp. As in the reference, a walker reads it from the cell it steps
-or jumps into as the step starts, and keeps it until its next one: placed
-elsewhere, it keeps the depth it had.
+or jumps into as the step starts, and keeps it until its next one. Placed
+at once on a cell with no swamp (a warp, a scene), it is out of it; on a
+swamp's cell, it keeps the depth it had.
 
 ### MVE-124 A swamp slows every walker, running or not, its legs at their own pace
 
@@ -1256,8 +1264,14 @@ on out of it, a shadow an event turned off itself staying off.
 - **Given** a walker on the border, **when** it jumps in place, **then**
   its shadow does not show; on the ground, it does, its `shadow_shown`
   untouched.
+- **Given** the player in a swamp, **when** it warps to dry ground, **then**
+  its shadow shows at once.
 
-Tests: `tests/walking/swamp_test.gd::test_in_a_swamp_its_shadow_does_not_show_and_its_own_choice_is_kept`
+Tests: `tests/walking/swamp_test.gd::test_in_a_swamp_its_shadow_does_not_show_and_its_own_choice_is_kept`,
+`tests/walking/worn_shadow_test.gd::test_warped_out_of_a_swamp_the_player_s_shadow_shows_at_once`
+
+Why: better than the reference, whose character warped out of a swamp has
+no shadow and its slowness until its next step.
 
 ### MVE-126 The player shows `swamp` on the border, `swamp_run` running there, `sinking` in the deep swamp
 
