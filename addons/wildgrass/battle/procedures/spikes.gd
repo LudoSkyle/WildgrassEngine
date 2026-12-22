@@ -15,9 +15,18 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		battle.say("wg.battle.failed")
 		return false
 	animate(battle, user, move, targets)
+	scatter(battle, side)
+	return true
+
+
+## One more layer of spikes on `side`, with its words; nothing over
+## `_Spikes.MOST`.
+static func scatter(battle: WgBattle, side: int) -> void:
+	var spikes := _BattleStatuses.side_effect(battle, side, &"spikes") as _Spikes
 	if spikes == null:
 		_BattleStatuses.add_side_effect(battle, side, _Spikes.new(side))
-	else:
+	elif spikes.layers < _Spikes.MOST:
 		spikes.layers += 1
+	else:
+		return
 	battle.say("wg.battle.spikes" + ("" if side == 0 else ".foe"))
-	return true
