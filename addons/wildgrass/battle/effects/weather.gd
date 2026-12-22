@@ -120,10 +120,11 @@ func _init(weather: StringName, weather_turns: int) -> void:
 ## `weather` starts in place of the weather on, with its words: for 5 turns
 ## (8 when `user` holds its rock), a primal one for good (Rain Dance,
 ## Drizzle, Desolate Land…), then the effects on the field are told
-## (`tell()`). False, with nothing done, if it is already on. Refused by a
+## (`tell()`). `words`, a line about `user`, replaces its words (Orichalcum
+## Pulse). False, with nothing done, if it is already on. Refused by a
 ## primal weather (`refusal()`), nothing starts and its words are said:
 ## true, as the reference's move, which does not fail.
-static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> bool:
+static func start(battle: WgBattle, weather: StringName, user: WgBattler, words := "") -> bool:
 	if battle.weather != null and battle.weather.name == weather:
 		return false
 	var refused := refusal(battle, weather)
@@ -144,7 +145,10 @@ static func start(battle: WgBattle, weather: StringName, user: WgBattler) -> boo
 	battle.weather = new(weather, turns_on)
 	battle.weather.current_battle = battle
 	_BattleAnimate.play(battle, null, &"weathers", weather)
-	battle.say(STARTED[weather])
+	if words.is_empty():
+		battle.say(STARTED[weather])
+	else:
+		battle.say(words, {"pokemon": user.name()}, user)
 	_BattleField.tell_weather(battle)
 	return true
 

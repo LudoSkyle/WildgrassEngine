@@ -14,6 +14,14 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		battle.say("wg.battle.failed")
 		return false
 	animate(battle, user, move, targets)
+	scatter(battle, side)
+	return true
+
+
+## Pointed stones around `side`, with their words; nothing if they are
+## there already.
+static func scatter(battle: WgBattle, side: int) -> void:
+	if _BattleStatuses.side_effect(battle, side, &"stealth_rock") != null:
+		return
 	_BattleStatuses.add_side_effect(battle, side, _StealthRock.new(side))
 	battle.say("wg.battle.stealth_rock" + ("" if side == 0 else ".foe"))
-	return true
