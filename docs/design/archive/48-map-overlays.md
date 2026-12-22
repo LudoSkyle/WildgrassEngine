@@ -1,7 +1,8 @@
 # Feature 48 — Map overlays: full-screen effects an event puts on the map
 
-Status: proposed. Approved in principle by the owner (22/12); this design
-says how.
+Status: built (pull requests #859, #864, #869 and #881), approved by the
+owner (22/12). The spec now states what the engine does: MAP-080 to
+MAP-090, EVT-180 to EVT-184, SAV-085 to SAV-087, STU-360 to STU-368.
 
 A map overlay is a purely visual effect over the whole map: a picture
 drifting over it, water, a fog that thickens toward the edges, the map
