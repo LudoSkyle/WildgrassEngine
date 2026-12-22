@@ -113,6 +113,19 @@ func forget(id: StringName) -> void:
 	_caught.erase(id)
 
 
+## Form `form` of species `id` as never seen, nor caught (-1: every form,
+## as `forget()`); a species with no form left is not seen.
+func unsee(id: StringName, form := -1) -> void:
+	_remove(_seen, id, form)
+	_remove(_caught, id, form)
+
+
+## Form `form` of species `id` as never caught (-1: every form), still
+## seen.
+func uncatch(id: StringName, form := -1) -> void:
+	_remove(_caught, id, form)
+
+
 ## Makes `found` known by its id; it wins over a resource or a source's.
 func register(found: WgDex) -> void:
 	_catalog.register(found, found.id)
@@ -268,6 +281,13 @@ func defeated(id: StringName) -> int:
 	return _defeated.get(id, 0)
 
 
+## Sets how many of species `id` the player defeated (0 at least); an
+## unknown species changes nothing.
+func set_defeated(id: StringName, count: int) -> void:
+	if _species.find(id) != null:
+		_defeated[id] = maxi(count, 0)
+
+
 ## Counts one more of species `id` caught (the reference's "captured"): the
 ## party counts each Pokémon it takes in, in the party or a box, and each it
 ## evolves, never an egg. Nothing shows it; a script or a game may read it.
@@ -349,6 +369,13 @@ static func _add(forms: Dictionary[StringName, Array], id: StringName, form: int
 	held.append(form)
 	held.sort()
 	return true
+
+
+static func _remove(forms: Dictionary[StringName, Array], id: StringName, form: int) -> void:
+	var held: Array = forms.get(id, [])
+	held.erase(form)
+	if form < 0 or held.is_empty():
+		forms.erase(id)
 
 
 static func _has(forms: Dictionary[StringName, Array], id: StringName, form: int) -> bool:

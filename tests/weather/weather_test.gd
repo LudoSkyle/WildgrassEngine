@@ -115,6 +115,34 @@ func test_entering_a_zone_with_a_weather_puts_it_on_at_full_power_kept_after_it(
 	assert_str(_world.weather.current).is_equal("none")
 
 
+func test_the_flags_of_the_weather_shown_are_on_the_others_cleared() -> void:
+	var flags := {"rain": ["wet"], "snow": ["cold", "white"], "hail": ["cold"]}
+	_world.config.add_source(&"weather", func() -> Dictionary: return {"weather_flags": flags})
+	for id: StringName in [&"rain", &"snow", &"hail", &"fog"]:
+		_world.weather.register(_weather(id))
+	var story := _world.story
+	var named: Array[StringName] = [&"wet", &"cold", &"white"]
+	var held := func() -> Array: return named.filter(story.has)
+	_world.weather.current = &"rain"
+	assert_array(held.call()).is_equal([&"wet"])
+	_world.weather.current = &"snow"
+	assert_array(held.call()).is_equal([&"cold", &"white"])
+	# A flag two weathers share stays on from one to the other.
+	_world.weather.current = &"hail"
+	assert_array(held.call()).is_equal([&"cold"])
+	_world.weather.clear_on_map()
+	assert_array(held.call()).is_empty()
+	_world.maps.map_changed.emit(_world.map())
+	assert_array(held.call()).is_equal([&"cold"])
+	_world.weather.current = &"fog"
+	assert_array(held.call()).is_empty()
+	# Without a story, the weather still changes.
+	_world.weather.story = null
+	_world.weather.current = &"rain"
+	assert_str(_world.weather.shown()).is_equal("rain")
+	assert_bool(story.has(&"wet")).is_false()
+
+
 func test_cycle_goes_through_every_weather_then_none() -> void:
 	_world.weather.register(_weather(&"rain"))
 	_world.weather.register(_weather(&"snow"))

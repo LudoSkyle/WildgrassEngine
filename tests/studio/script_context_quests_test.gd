@@ -109,3 +109,30 @@ func test_a_number_no_quest_has_is_logged() -> void:
 	assert_array(_world.logged_lines("numbered")).is_equal(
 		["ERROR no quest numbered 9", "ERROR no quest numbered 9", "ERROR no quest numbered 9"]
 	)
+
+
+func test_a_quest_started_is_new_until_seen_by_the_player_new_again_once_restarted() -> void:
+	var asked := {
+		"quests.is_new(2)": false,
+		"quests.seen_by_player(2)": false,
+		"quests.is_new(9)": false,
+	}
+	assert_dict(_answers(asked)).is_equal(asked)
+	await _world.run_script("quests.start(2)")
+	assert_bool(_world.holds("quests.is_new(2)", null)).is_true()
+	assert_bool(_world.holds("quests.seen_by_player(2)", null)).is_true()
+	assert_bool(_world.story.has(&"quest_seen_quest_2")).is_true()
+	var seen := {"quests.is_new(2)": false, "quests.seen_by_player(2)": false}
+	assert_dict(_answers(seen)).is_equal(seen)
+	# Failed, then started again: new again.
+	await _world.run_script("quests.fail_quest(2)")
+	assert_bool(_world.holds("quests.is_new(2)", null)).is_false()
+	await _world.run_script("quests.start(2)")
+	assert_bool(_world.holds("quests.is_new(2)", null)).is_true()
+
+
+func _answers(asked: Dictionary) -> Dictionary:
+	var found := {}
+	for script: String in asked:
+		found[script] = _world.holds(script, null)
+	return found

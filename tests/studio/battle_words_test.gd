@@ -348,6 +348,17 @@ func test_a_wild_battle_word_of_a_species_or_two_together() -> void:
 	assert_int(int(_world.story.value(&"variable_6"))).is_equal(10)
 
 
+func test_the_wild_battle_word_by_its_french_name() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	await _play(
+		[_script('demarrer_combat(&"flamon", 4, &"plainmon", 6)')] as Array[WgEventCommand],
+		_event(),
+		_accepts(20)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	assert_int(_battles[0].setup.sides[1].size()).is_equal(2)
+
+
 func test_a_wild_battle_word_against_a_pokemon_made_it_keeps_what_the_battle_did() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	await _play(

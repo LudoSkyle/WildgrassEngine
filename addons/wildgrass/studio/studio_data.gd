@@ -41,6 +41,17 @@ const PARTY_CONFIG := {
 ## What `write_party_config()` adds to a game's own `party` config, each
 ## unless it has it: the reference's switches.
 const PARTY_SWITCHES: Array[String] = ["stored_flag", "poison_faint_flag"]
+## The reference's switches of the weather shown: 56 rain (a storm too, the
+## reference's rain), 57 sun, 58 sandstorm, 59 hail and snow, 60 fog.
+const WEATHER_FLAGS := {
+	"rain": ["switch_56"],
+	"storm": ["switch_56"],
+	"sunny": ["switch_57"],
+	"sandstorm": ["switch_58"],
+	"hail": ["switch_59"],
+	"snow": ["switch_59"],
+	"fog": ["switch_60"],
+}
 ## A sound the design names without a file Godot plays: said only if its
 ## role is written.
 const MISSING_SOUND := "?missing:"
@@ -496,14 +507,10 @@ func write_display_config() -> String:
 	)
 
 
-## Writes the `weather` config: the reference draws its weather on every
-## map, not only outside, and a zone's own comes over 40 sixtieths of a
-## second; a game with its own keeps them. Returns its path, or "".
+## Writes the `weather` config (`weather_config()`); a game with its own
+## gets those it lacks. Returns its path, or "".
 func write_weather_config() -> String:
-	return _write_or_add(
-		_paths.resolve(&"config", "weather.json"),
-		{"outside_only": false, "zone_fade_seconds": 40.0 / 60.0}
-	)
+	return _write_or_add(_paths.resolve(&"config", "weather.json"), weather_config())
 
 
 ## Writes the `summary` config's contest and ribbons pages and its
@@ -514,6 +521,17 @@ func write_summary_config() -> String:
 		_paths.resolve(&"config", "summary.json"),
 		summary_config(_studio_config("settings_config"), _studio_config("conditions"))
 	)
+
+
+## The `weather` config as the reference's: its weather drawn on every map,
+## not only outside, a zone's own coming over 40 sixtieths of a second, and
+## its switches 56 to 60 on while their weather shows (`WEATHER_FLAGS`).
+static func weather_config() -> Dictionary:
+	return {
+		"outside_only": false,
+		"zone_fade_seconds": 40.0 / 60.0,
+		"weather_flags": WEATHER_FLAGS.duplicate(true),
+	}
 
 
 ## The `summary` config by Studio's `settings` (its contest and ribbons

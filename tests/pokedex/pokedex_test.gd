@@ -362,3 +362,43 @@ func test_each_species_caught_is_counted_set_at_0_at_least_an_unknown_one_not() 
 	)
 	pokedex.set_times_caught(&"rattata", -3)
 	assert_int(pokedex.times_caught(&"rattata")).is_equal(0)
+
+
+func test_a_form_unseen_or_uncaught_a_species_with_none_left_not_seen() -> void:
+	var pokedex := _world.pokedex
+	pokedex.catch(&"rattata", 0)
+	pokedex.catch(&"rattata", 1)
+	pokedex.uncatch(&"rattata", 1)
+	assert_array([pokedex.forms_seen(&"rattata"), pokedex.forms_caught(&"rattata")]).is_equal(
+		[[0, 1], [0]]
+	)
+	pokedex.unsee(&"rattata", 0)
+	assert_array([pokedex.forms_seen(&"rattata"), pokedex.forms_caught(&"rattata")]).is_equal(
+		[[1], []]
+	)
+	assert_bool(pokedex.is_caught(&"rattata")).is_false()
+	pokedex.unsee(&"rattata", 1)
+	assert_bool(pokedex.is_seen(&"rattata")).is_false()
+	# Every form; a form not seen, nothing.
+	pokedex.catch(&"pikachu", 0)
+	pokedex.catch(&"pikachu", 2)
+	pokedex.unsee(&"pikachu", 5)
+	assert_array(pokedex.forms_seen(&"pikachu")).is_equal([0, 2])
+	pokedex.uncatch(&"pikachu")
+	assert_array([pokedex.is_seen(&"pikachu"), pokedex.is_caught(&"pikachu")]).is_equal(
+		[true, false]
+	)
+	pokedex.unsee(&"pikachu")
+	assert_bool(pokedex.is_seen(&"pikachu")).is_false()
+	pokedex.unsee(&"mew", 0)
+	assert_bool(pokedex.is_seen(&"mew")).is_false()
+
+
+func test_each_species_defeated_is_set_at_0_at_least_an_unknown_one_not() -> void:
+	var pokedex := _world.pokedex
+	pokedex.defeat(&"rattata")
+	pokedex.set_defeated(&"rattata", 7)
+	pokedex.set_defeated(&"glitch", 7)
+	assert_array([pokedex.defeated(&"rattata"), pokedex.defeated(&"glitch")]).is_equal([7, 0])
+	pokedex.set_defeated(&"rattata", -1)
+	assert_int(pokedex.defeated(&"rattata")).is_equal(0)

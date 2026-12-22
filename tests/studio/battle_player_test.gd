@@ -1,9 +1,10 @@
 extends GdUnitTestSuite
 
 # The player's picture from behind in a Studio battle (feature 33, step 9),
-# read as the battle starts as the reference reads it: actor 1's battler,
-# else the appearance set a script gave, else the battle config's, else
-# `dp_back_03`; each `graphics/battlers/<name>.png`.
+# read as the battle starts as the reference reads it: the back a script
+# gave (`set_player_back`), actor 1's battler, else the appearance set a
+# script gave, else the battle config's, else `dp_back_03`; each
+# `graphics/battlers/<name>.png`.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
@@ -91,3 +92,12 @@ func test_actor_1_s_battler_and_the_look_set_none_if_unread() -> void:
 	for actors: Array in [[null], [null, "Red"]]:
 		_write_actors(actors)
 		assert_str(read.actor_battler()).is_empty()
+
+
+func test_the_back_a_script_gave_comes_before_actor_1_s_battler_emptied_passed_over() -> void:
+	_actors("hero_01")
+	_world.story.set_value(BattlePlayer.APPEARANCE_SET, "config")
+	_world.story.set_value(BattlePlayer.BACK, "player")
+	assert_int(_read()).is_equal("player".length())
+	_world.story.set_value(BattlePlayer.BACK, "")
+	assert_int(_read()).is_equal("hero_01".length())

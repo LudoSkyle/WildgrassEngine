@@ -59,7 +59,7 @@ func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 	var made := _make(
 		_option(hash, "id", null), int(_option(hash, "level", 0)), _hash_options(hash)
 	)
-	return _StudioPokemon.new(made, _events().texts) if made != null else null
+	return _StudioPokemon.new(made, _events().texts, _events().party) if made != null else null
 
 
 ## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
@@ -73,13 +73,27 @@ func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> 
 		given = _made_to_add(pokemon_or_id, level, shiny)
 	if given == null or party == null or party.receive(given)["where"] == &"none":
 		return null
-	return _StudioPokemon.new(given, _events().texts)
+	return _StudioPokemon.new(given, _events().texts, _events().party)
+
+
+func ajouter_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
+	return add_pokemon(pokemon_or_id, level, shiny)
+
+
+func ajouter_stocker_pokemon(
+	pokemon_or_id: Variant, level := 5, shiny: Variant = false
+) -> _StudioPokemon:
+	return add_pokemon(pokemon_or_id, level, shiny)
 
 
 ## Adds the Pokémon Studio's hash describes (see `pokemon_from_hash`).
 func add_specific_pokemon(hash: Dictionary) -> _StudioPokemon:
 	var made := pokemon_from_hash(hash)
 	return add_pokemon(made) if made != null else null
+
+
+func ajouter_pokemon_param(hash: Dictionary) -> _StudioPokemon:
+	return add_specific_pokemon(hash)
 
 
 ## Adds a Pokémon as `add_pokemon`, then asks its nickname on the naming
@@ -93,6 +107,12 @@ func add_rename_pokemon(
 	return added
 
 
+func ajouter_renommer_pokemon(
+	pokemon_or_id: Variant, level := 5, shiny: Variant = false, letters := 12
+) -> _StudioPokemon:
+	return await add_rename_pokemon(pokemon_or_id, level, shiny, letters)
+
+
 ## Stores a Pokémon in a box, never in the party (`store_pokemon`): as
 ## `add_pokemon` makes it; the stored switch set. Null, logged, if it
 ## cannot be made or the boxes are full.
@@ -104,7 +124,11 @@ func store_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -
 		if given != null:
 			_events().log.error(&"events", "store_pokemon: the boxes are full")
 		return null
-	return _StudioPokemon.new(given, _events().texts)
+	return _StudioPokemon.new(given, _events().texts, _events().party)
+
+
+func stocker_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
+	return store_pokemon(pokemon_or_id, level, shiny)
 
 
 ## Adds an egg as `add_pokemon` adds a Pokémon (`add_egg`): of species `id`,
@@ -122,6 +146,10 @@ func add_egg(id: Variant, how_obtained: Variant = &"received") -> _StudioPokemon
 	return add_pokemon(made)
 
 
+func ajouter_oeuf(id: Variant, how_obtained: Variant = &"received") -> _StudioPokemon:
+	return add_egg(id, how_obtained)
+
+
 ## Asks the nickname of the party's Pokémon `index_or_pokemon`, or of a
 ## Pokémon given, on the naming screen, `letters` at most
 ## (`rename_pokemon`).
@@ -135,13 +163,21 @@ func rename_pokemon(index_or_pokemon: Variant, letters := 12) -> void:
 	await _StudioReceiving.rename(self, named, letters)
 
 
+func renommer_pokemon(index_or_pokemon: Variant, letters := 12) -> void:
+	await rename_pokemon(index_or_pokemon, letters)
+
+
 ## The type of the Hidden Power of the party's Pokémon `index_or_pokemon`,
 ## or of a Pokémon given (`pokemon_hidden_power`); empty if none.
 func pokemon_hidden_power(index_or_pokemon: Variant) -> StringName:
 	var seen := _StudioPokemon.engine_of(index_or_pokemon)
 	if seen == null and index_or_pokemon is int and party != null:
 		seen = party.at(index_or_pokemon)
-	return _StudioPokemon.new(seen, _events().texts).hidden_power() if seen != null else &""
+	return (
+		_StudioPokemon.new(seen, _events().texts, _events().party).hidden_power()
+		if seen != null
+		else &""
+	)
 
 
 ## The reference's `receive_pokemon_sequence` (step 11): adds a Pokémon as

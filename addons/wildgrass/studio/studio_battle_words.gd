@@ -9,6 +9,7 @@
 extends "res://addons/wildgrass/studio/studio_hall_of_fame_words.gd"
 
 const _GameTemp := preload("res://addons/wildgrass/studio/studio_game_temp.gd")
+const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 ## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
@@ -190,6 +191,14 @@ static func _sound_of(given: Variant) -> Array:
 ## `game_temp.battle_proc` is called. Then two ticks' wait, as the
 ## reference.
 func call_battle_wild(id: Variant, level: Variant, ...args: Array) -> void:
+	_battle_wild(id, level, args)
+
+
+func demarrer_combat(id: Variant, level: Variant, ...args: Array) -> void:
+	_battle_wild(id, level, args)
+
+
+func _battle_wild(id: Variant, level: Variant, args: Array) -> void:
 	var run := _run()
 	if run == null:
 		_unsupported("a wild battle in a route's step")
@@ -245,7 +254,7 @@ func battle_info_of(
 	)
 	var team := []
 	for pokemon: WgPokemon in party.all() if party != null else []:
-		team.append(_StudioPokemon.new(pokemon, _events().texts))
+		team.append(_StudioPokemon.new(pokemon, _events().texts, _events().party))
 	info.parties = [[team], []]
 	return info
 
@@ -339,9 +348,16 @@ func add_trainer(info: BattleInfo, bank: int, trainer_id: int) -> void:
 		return
 	var party := []
 	for pokemon in trainer.make_party(maker):
-		party.append(_StudioPokemon.new(pokemon, _events().texts))
+		party.append(_StudioPokemon.new(pokemon, _events().texts, _events().party))
 	info.add_party(bank, party)
 	info.foes[-1]["trainer"] = trainer
+
+
+## The player's picture from behind in the next battles (`set_player_back`):
+## `graphics/battlers/<picture_name>.png`, kept in the story; empty, the
+## others again (`studio_battle_player.gd`).
+func set_player_back(picture_name: Variant) -> void:
+	set_value(_StudioBattlePlayer.BACK, str(picture_name) if picture_name != null else "")
 
 
 ## Variable `number` (`gv[number]`, `$game_variables[number]`): 0 if never set.
