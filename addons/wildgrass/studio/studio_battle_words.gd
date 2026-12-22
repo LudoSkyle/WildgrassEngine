@@ -6,7 +6,7 @@
 ## (`game_temp.battle_can_lose`, `game_temp.battle_proc`) applies to it. The
 ## script context extends it, its own file being full. The Studio layer's;
 ## nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
+extends "res://addons/wildgrass/studio/studio_hall_of_fame_words.gd"
 
 const _GameTemp := preload("res://addons/wildgrass/studio/studio_game_temp.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")

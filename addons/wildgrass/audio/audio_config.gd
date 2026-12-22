@@ -53,6 +53,8 @@ const ROLES: Dictionary[String, String] = {
 	"surf": "music",
 	"bike": "music",
 	"acro_bike": "music",
+	"hall_of_fame": "music",
+	"hall_of_fame_sound": "effect",
 }
 
 ## A crossfade, in seconds.

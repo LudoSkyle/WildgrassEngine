@@ -13,7 +13,7 @@ This page covers saved games: slots and their files, what is saved, saving and l
 - The game is not written while a battle is open: `write()` answers false (a game's own code asking to save during a battle; the map's lists stand still then).
 - Options are not saved with a game: they are the player's, for every game (see [Add an option](Add-an-option)).
 
-The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`, `encounters`, `zones`, `nuzlocke`, `mining`, `followers`, `ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
+The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`, `encounters`, `zones`, `nuzlocke`, `hall_of_fame`, `mining`, `followers`, `ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
 
 ## Where things go
 
