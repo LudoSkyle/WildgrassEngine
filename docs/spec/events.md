@@ -867,6 +867,83 @@ Tests: `tests/events/waiting_condition_test.gd::test_a_branch_waits_for_its_scri
 `tests/events/waiting_condition_test.gd::test_a_list_set_up_again_while_it_waits_runs_its_new_list_whole`,
 `tests/events/waiting_condition_test.gd::test_a_condition_that_waits_anywhere_else_is_false_at_once_logged`
 
+## The timer
+
+### EVT-150 A command starts the timer on its seconds, and it counts down while the map plays
+
+RPG Maker's Control Timer: one timer for the game, started on a number of
+seconds (none below 0), read in whole seconds rounded down. It counts down
+with the events, so not while a battle or a screen stills the map, as the
+reference counts it on the map's scene only. Thirty frames of 1/30 s make
+a whole second, though their sum falls short of 1 by a hair.
+
+- **Given** a timer started on 62, **when** a quarter of a second passes,
+  **then** it reads 61; after a whole second, 61 still; a quarter more,
+  60.
+- **Given** a timer on 2, **when** thirty frames of 1/30 s pass, **then**
+  it reads 1.
+- **Given** the map still, **when** two seconds pass, **then** it has not
+  moved.
+- **Given** a start on -4, **then** it reads 0.
+
+Tests: `tests/events/timer_test.gd::test_a_started_timer_counts_down_on_the_map_whole_seconds_rounded_down`,
+`tests/events/timer_test.gd::test_thirty_frames_of_a_thirtieth_make_a_whole_second`,
+`tests/events/timer_test.gd::test_it_does_not_count_while_the_map_is_still`,
+`tests/events/timer_test.gd::test_a_start_below_nothing_starts_at_nothing`
+
+### EVT-151 At 0 the timer stays on; stopped, it keeps its seconds
+
+Nothing happens at 0, as in the reference: a list checks it. A new start
+sets it again.
+
+- **Given** a timer on 1, **when** three seconds pass, **then** it is on at
+  0, showing `00:00`.
+- **Given** a timer on 30 stopped after 2 seconds, **when** 2 more pass,
+  **then** it is off at 28, hidden; started on 5, it is on at 5.
+
+Tests: `tests/events/timer_test.gd::test_at_zero_it_stays_on_and_shown`,
+`tests/events/timer_test.gd::test_stopped_it_keeps_its_value_hidden_and_a_new_start_sets_it_again`
+
+### EVT-152 A condition reads the timer while it is on; a variable reads its seconds, on or not
+
+As the reference: the condition is false while the timer is off, and the
+variables' `TIMER` reads the seconds kept.
+
+- **Given** no timer, **when** "at most 0" is asked, **then** false;
+  **given** a timer on 20, **then** at least 20 and at most 20 hold, at
+  least 21 and at most 19 do not; stopped, none holds.
+- **Given** no timer, **when** a variable reads it, **then** 0; **given** a
+  timer on 45 stopped after 1.25 s, **then** 43, nothing logged.
+
+Tests: `tests/events/timer_test.gd::test_the_condition_reads_it_while_on_and_never_once_stopped`,
+`tests/events/timer_test.gd::test_a_variable_reads_its_seconds_even_stopped`
+
+### EVT-153 The timer shows its minutes and seconds at the top right while it is on
+
+The screen `timer` (`WgTimerDisplay`), made the first time the timer
+starts, put under every screen and never on their stack, as the location
+banner. Minutes past 99 show whole. A scene that is no `WgTimerDisplay`
+is logged; the timer counts on.
+
+- **Given** a timer on 62, **then** `01:02`; 6000 seconds show `100:00`.
+- **Given** the screen `timer` pointing to no scene, **when** the timer
+  starts, **then** no display, the error logged, the timer on 3.
+
+Tests: `tests/events/timer_test.gd::test_a_started_timer_counts_down_on_the_map_whole_seconds_rounded_down`,
+`tests/events/timer_test.gd::test_minutes_past_ninety_nine_are_shown_whole`,
+`tests/events/timer_test.gd::test_no_display_where_the_screen_points_is_logged_the_timer_counting_still`
+
+### EVT-154 The save keeps the timer, on or not, with its seconds; a new game has none
+
+The part `timer`.
+
+- **Given** a timer on 90 after half a second, **when** saved through
+  JSON, a new game started, then restored, **then** none after the new
+  game, then on at 89 (89.5 left), `01:29` shown, 88 a second later;
+  stopped, saved and restored, it is off at 88, hidden.
+
+Tests: `tests/events/timer_test.gd::test_the_save_keeps_it_through_json_and_a_new_game_has_none`
+
 ## The screen and the sound
 
 ### EVT-066 Tone, flash and shake start, and the list goes on

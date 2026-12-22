@@ -2660,6 +2660,22 @@ Tests: `tests/studio/dowsing_test.gd::test_the_import_makes_obj_invisible_or_inv
 Why: the reference's player passes an event showing nothing, invisible or
 not; it starts only faced (its `over_trigger?` is false).
 
+## Studio's event commands
+
+The RPG Maker commands of a Studio event the engine got last, none of
+them used by the sample project. Studio's Game Over (353) stays raw on
+purpose: the engine has no game over screen.
+
+### STU-280 Studio's Control Timer is the engine's timer command
+
+Command 124 becomes `WgEventTimer` (EVT-150): 0 starts it on its seconds,
+1 stops it.
+
+- **Given** `[0, 95]` and `[1, 95]`, **when** built, **then** a start on
+  95 and a stop, none counted raw.
+
+Tests: `tests/studio/event_commands_test.gd::test_control_timer_starts_on_its_seconds_or_stops`
+
 ## Studio's `$pokemon_party`
 
 The party's words of Studio's scripts (`pokemon_party`): a species is its

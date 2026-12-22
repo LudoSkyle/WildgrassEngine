@@ -149,6 +149,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"protagonists",
 			&"audio",
 			&"lists",
+			&"timer",
 			&"messages"
 		]
 	)
@@ -548,6 +549,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventSound",
 			"WgEventStopEffects",
 			"WgEventTextOptions",
+			"WgEventTimer",
 			"WgEventTrainerBattle",
 			"WgEventTrainerSight",
 			"WgEventTransfer",
@@ -692,6 +694,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgTemporaryForms",
 			"WgTextsService",
 			"WgTilesService",
+			"WgTimerDisplay",
 			"WgTitleConfig",
 			"WgTitleScreen",
 			"WgTitleService",
