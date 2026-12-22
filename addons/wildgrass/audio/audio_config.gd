@@ -35,6 +35,7 @@ const ROLES: Dictionary[String, String] = {
 	"exclamation": "effect",
 	"send_out": "effect",
 	"ball_open": "effect",
+	"shiny": "effect",
 	"recall": "effect",
 	"faint": "effect",
 	"stat_rise": "effect",

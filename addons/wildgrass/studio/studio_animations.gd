@@ -268,8 +268,9 @@ func write_config(tables := {}, extras := {}) -> String:
 			problems.append("%s: not a JSON object, left as it is" % config_path)
 			return ""
 		data = parsed
-	var made := {"moves": rows(), "defaults": defaults(), "effects": effects()}
-	made.merge(tables)
+	var made := {"moves": rows(), "defaults": defaults(), "effects": effects().duplicate()}
+	for table: String in tables:
+		(made.get_or_add(table, {}) as Dictionary).merge(tables[table])
 	for table: String in extras:
 		made.get_or_add(table, {})
 	var added := false

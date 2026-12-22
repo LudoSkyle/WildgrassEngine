@@ -109,6 +109,7 @@ Evolution and the ball play anyway. **The engine has no such option**
 |---|---|
 | Status given | `animations/status/<status>.png`, a sheet of 9 × 8 to 18 × 17 cells played in 1 to 2 s (confusion's 2 s, at zoom 0.5), the sound `moves/<status>`, then the looping tint |
 | Stat changed | `stat_up` or `stat_down`: 12 × 10 cells of 200 × 200 at zoom 0.75, in 1.5 s, with its sound |
+| A shiny coming in | `shiny`: 12 × 10 cells of 150 × 150 in 1.5 s, centred at (−5, −20) from its foot, with its sound; the battle goes on (BTL-241) |
 | Weather starting | rain: 120 drops (200 for hard rain), each 1.5 s, the sound `rain_battle` (the background darkened only in 3D); sun, sandstorm and hail have their own |
 | Terrain | each terrain's background animation |
 | Flinch, Berserk Gene, Sand Spit, snow, strong winds | the RPG Maker animation of their number |

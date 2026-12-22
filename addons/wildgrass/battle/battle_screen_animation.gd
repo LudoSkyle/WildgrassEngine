@@ -39,7 +39,10 @@ func _init(screen: WgBattleScreen, table: WgBattleAnimationsConfig, paths: WgPat
 
 ## Asks the loader for the files `events`' animations play, read meanwhile.
 func prepare(events: Array[WgBattleEvent]) -> void:
-	for event in events:
+	for each in events:
+		var event := each
+		if event.kind == &"send_out" and event.battler.shown_like().is_shiny():
+			event = _sparkles(event.battler)
 		if event.kind != &"animation":
 			continue
 		for part in _parts(event):
@@ -91,6 +94,37 @@ func play(event: WgBattleEvent) -> void:
 		_ScreenBars.show(screen, target)
 
 
+## `battler`, just come in, sparkles if the Pokémon it shows is shiny:
+## the `shiny` sound and the `effects`' `shiny` on it, over its picture.
+## The battle does not wait for them.
+func sparkle(battler: WgBattler) -> void:
+	var screen := _screen.get_ref() as WgBattleScreen
+	if screen == null or screen.is_freed():
+		return
+	var look: Dictionary = screen._looks.get(battler, {})
+	var shown := look.get("look", battler.pokemon) as WgPokemon
+	if not shown.is_shiny():
+		return
+	screen._sound(&"shiny")
+	var event := _sparkles(battler)
+	var played := _resource(_file(event, "on"), "on")
+	if played == null:
+		return
+	# Its own player: another's may come meanwhile, the battle's own too.
+	var beside := _Player.new(screen)
+	beside.beside = true
+	await _play_on(beside, played, battler, false)
+	if is_instance_valid(beside.layer):
+		beside.layer.queue_free()
+
+
+static func _sparkles(battler: WgBattler) -> WgBattleEvent:
+	var event := WgBattleEvent.of(&"animation", battler)
+	event.what = &"shiny"
+	event.values = {"table": &"effects"}
+	return event
+
+
 ## Plays the row of another table on its Pokémon as drawn, never turned
 ## for a foe's (a side has its own in a `_back` file) but an effect's; on
 ## none (a weather, a terrain) a sheet is drawn at the screen's point. A
@@ -110,12 +144,16 @@ func _play_row(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var played := _resource(_file(event, part), part)
 	if on == null or played == null:
 		return
+	await _play_on(player, played, on, _table_of(event) != &"effects")
+
+
+## `played`, a file read, on `on` alone by `by`.
+static func _play_on(by: _Player, played: Resource, on: WgBattler, as_drawn: bool) -> void:
 	var targets: Array[WgBattler] = [on]
-	var as_drawn := _table_of(event) != &"effects"
 	if played is PackedScene:
-		await player.play_scene(played, on, targets, true, as_drawn)
+		await by.play_scene(played as PackedScene, on, targets, true, as_drawn)
 	else:
-		await player.play(played, on, targets, true, as_drawn)
+		await by.play(played as WgBattleAnimation, on, targets, true, as_drawn)
 
 
 ## True if `event`, a terrain's, is its veil's: shown, or faded out.
