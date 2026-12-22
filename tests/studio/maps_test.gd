@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 # Studio's maps made Godot maps (feature 10 ter), on a tiny Studio project the
 # tests write: a 4 × 4 map, an art tileset of two tiles, the special tilesets.
 # Here: the scene, its layers and tiles, animated tiles, bridges, links. The
-# sounds, configs, events and media written beside: maps_data_test.gd.
+# sounds, events and media written beside: maps_data_test.gd; the configs
+# filled in: maps_configs_test.gd.
 
 const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")

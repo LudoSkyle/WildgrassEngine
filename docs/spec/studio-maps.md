@@ -157,8 +157,8 @@ Tests: `tests/studio/maps_test.gd::test_linked_maps_are_shown_against_the_map_an
   run pace 7.5, running only with switch 53 (the running shoes), its
   patience kept.
 
-Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
-`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
+Tests: `tests/studio/maps_configs_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
 
 ### SMP-051 Studio's old map links setting (display config) makes linked maps share three cells
 
@@ -173,7 +173,7 @@ so whose value is true or false.
   `link_overlap` is 3; set to false or missing, 0; such a key at the
   display config's top is read too.
 
-Tests: `tests/studio/maps_data_test.gd::test_studio_s_old_map_links_setting_read_by_its_name_s_start_shares_three_cells`
+Tests: `tests/studio/maps_configs_test.gd::test_studio_s_old_map_links_setting_read_by_its_name_s_start_shares_three_cells`
 
 ### SMP-016 Studio's options and message speeds go into the options and dialogue configs
 
@@ -188,8 +188,8 @@ first. Without Studio's order the game's stays; a broken one is reported.
 - **Given** an options config that is no JSON object, **then** the game's
   order stays, reported.
 
-Tests: `tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`,
-`tests/studio/maps_data_test.gd::test_without_studio_s_order_the_game_s_is_kept_and_a_broken_one_is_said`
+Tests: `tests/studio/maps_configs_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`,
+`tests/studio/maps_configs_test.gd::test_without_studio_s_order_the_game_s_is_kept_and_a_broken_one_is_said`
 
 ### SMP-017 An event calling a berry tree's common event is solid
 
@@ -208,7 +208,7 @@ Tests: `tests/studio/maps_data_test.gd::test_a_berry_tree_s_place_is_solid_and_f
   two berries' sheets and others, **then** the three are copied and the
   config names the planted one and `z_b{number}.png`.
 
-Tests: `tests/studio/maps_data_test.gd::test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config`
+Tests: `tests/studio/maps_configs_test.gd::test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config`
 
 ### SMP-019 Studio's text colours go into the dialogue config, its other fields kept
 
@@ -216,7 +216,7 @@ Tests: `tests/studio/maps_data_test.gd::test_studio_s_berry_trees_sheets_are_cop
   the dialogue config has white and red and keeps its letters a second; with
   no palette, nothing.
 
-Tests: `tests/studio/maps_data_test.gd::test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept`
+Tests: `tests/studio/maps_configs_test.gd::test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept`
 
 ### SMP-020 A new game starts where Studio's does
 
@@ -227,7 +227,7 @@ and not written.
 - **Given** Studio's start on map 2 at (16, 17), **when** written, **then**
   the title starts on map002 at that cell facing down.
 
-Tests: `tests/studio/maps_data_test.gd::test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept`
+Tests: `tests/studio/maps_configs_test.gd::test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept`
 
 ### SMP-021 A map's events are written in its scene, their sheets and common events too, with a report
 
@@ -405,7 +405,7 @@ reading whether the player surfs reads the ride (`ride:surf`).
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
 `tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`,
-`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### SMP-032 The bike tags keep bikes off, slope, crack, open into holes, lay rails and hop spots
 
@@ -452,7 +452,7 @@ On stairs, the reference's walker goes a speed lower from speed 2 up
 
 Tests: `tests/studio/maps_test.gd::test_the_stairs_tags_go_their_way`,
 `tests/studio/surfing_test.gd::test_studio_s_stairs_slow_a_step_a_speed_from_speed_2`,
-`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
 
 ### SMP-042 The Rocket hideout's arrow tags slide the player their way; 401 stops them
 
@@ -501,7 +501,7 @@ aside.
 
 Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots`,
 `tests/studio/surfing_test.gd::test_studio_s_swamps_are_the_reference_s_speeds_and_holds`,
-`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
+`tests/studio/maps_configs_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`,
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_swamp_sheets`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
 

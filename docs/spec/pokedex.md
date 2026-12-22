@@ -540,7 +540,7 @@ See STU-107.
   its own fields kept.
 
 Tests: `tests/studio/species_test.gd::test_without_a_regional_pokedex_the_national_one_is_shown_the_species_seen_only`,
-`tests/studio/maps_data_test.gd::test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept`
 
 Why: the reference's menu shows the Pokédex while its switch 100 is on;
 kept as it is, though the Pokédex then leaves the menu until a project's
