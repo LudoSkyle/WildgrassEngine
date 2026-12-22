@@ -6,10 +6,8 @@ extends RefCounted
 
 static func species(services: WgServices, action: Callable) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for id: StringName in services.species.ids():
-		var each := services.species.find(id)
-		if each != null:
-			found.append(line(services, id, each.name, action))
+	for each in services.species.all():
+		found.append(line(services, each.id, each.name, action))
 	return found
 
 

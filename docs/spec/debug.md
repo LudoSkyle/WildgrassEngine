@@ -394,8 +394,8 @@ Tests: `tests/debug/play_tools_test.gd::test_heal_the_party_heals_and_says_it`
 
 ### DBG-048 Give a Pokémon lists each species and gives one at the config's `give_level`
 
-Shown only with species. Given as a Pokémon received: to the party, else
-to the PC.
+By national number; shown only with species. Given as a Pokémon received:
+to the party, else to the PC.
 
 - **Given** no species, **when** the page's lines are read, **then** none;
   **given** Pichu and `give_level` 12, **when** it is chosen, **then** a
@@ -469,7 +469,7 @@ Tests: `tests/debug/pokemon_editor_test.gd::test_a_pokemon_lists_what_may_be_cha
 
 ### DBG-059 A choice made goes up a page, and the party and the boxes are told
 
-- **Given** the species page, **when** one is chosen, **then** the
+- **Given** the species page, by national number, **when** one is chosen, **then** the
   Pokémon's page shows it, and the party's `changed` was emitted.
 
 Tests: `tests/debug/pokemon_editor_test.gd::test_a_species_chosen_goes_up_a_page_and_the_party_is_told`
