@@ -3,7 +3,8 @@
 This page states what the engine does for the party screen and the summary
 today, and why where it differs from the reference. How to use them: the
 wiki's [Show the party and summary](../wiki/Show-the-party-and-summary.md)
-and [Add a ribbon](../wiki/Add-a-ribbon.md). How Studio's look draws them
+and [Add a ribbon](../wiki/Add-a-ribbon.md); switching protagonists,
+[Switch protagonists](../wiki/Switch-protagonists.md). How Studio's look draws them
 is on the Studio look's page; what an item does to a Pokémon, and ribbons
 as data, on the Pokémon's.
 
@@ -969,3 +970,132 @@ party's choices; they are refused, as the reference does.
   it, **then** it shows "PP 4/35", and the Pokémon still knows Cut.
 
 Tests: `tests/party/summary_move_choice_test.gd::test_the_moves_given_are_shown_the_pokemon_s_own_untouched`
+
+## Switching protagonists
+
+### PTY-100 A protagonist never played starts new in every part
+
+- **Given** the one played with a potion, 300 money, a Pokémon, a badge,
+  a look of their own and a species caught, **when** the game switches to
+  May, never played, **then** May has an empty bag, no money, no Pokémon,
+  a new trainer (default names, a new id, no badge), the player's own
+  sheet and an empty Pokédex.
+
+Tests: `tests/party/protagonists_test.gd::test_a_protagonist_never_played_starts_new_in_every_part`
+
+Why: the reference crashes at the first switch to a protagonist never
+played: what it takes back for the bag and the party is nothing.
+
+### PTY-101 Switching back takes every part back and forgets what was set aside
+
+- **Given** a switch to May, **when** the game switches back, **then**
+  the bag, the money, the
+  party, the trainer, the look and the Pokédex are as they were, and
+  nothing is set aside under the first protagonist's name any more.
+
+Tests: `tests/party/protagonists_test.gd::test_switching_back_takes_every_part_back_and_forgets_it`
+
+### PTY-102 The PC, the story, the quests and the clock stay shared
+
+- **Given** a Pokémon in a box and a flag set, **when** the game switches
+  to May, **then** the box still holds it and the flag is still set.
+
+Tests: `tests/party/protagonists_test.gd::test_the_pc_and_the_story_stay_shared`
+
+Why: the reference switches the bag, the party, the trainer, the
+appearance, the money and the Pokédex only; the owner chose the PC
+shared (22/12). The play time is the clock's, the game's: the
+reference's is the trainer's, which a switch sets back to 0:00.
+
+### PTY-103 Only the parts asked are switched; the bag and the money apart
+
+- **Given** the one played, **when** only the party and the trainer
+  switch, **then** the bag, the money and the Pokédex stay.
+- **Given** the one played, **when** only the bag switches, **then** the
+  money stays; when only the money switches, the items stay.
+
+Tests: `tests/party/protagonists_test.gd::test_only_the_parts_asked_are_switched`,
+`tests/party/protagonists_test.gd::test_the_bag_and_the_money_switch_apart`
+
+### PTY-104 Switching to the one played does nothing
+
+- **Given** the one played named "", **when** the game switches to "",
+  **then** it returns false, nothing is set aside and no switch is told.
+
+Tests: `tests/party/protagonists_test.gd::test_switching_to_the_one_played_does_nothing`
+
+### PTY-105 The one played is a story value, a switch told once
+
+The value is the service's `current_value`, `protagonist` by default;
+unset, the one played is "". A number read back from a save is the whole
+number it was.
+
+- **Given** `current_value` variable 51 at 1.0, **when** the game switches
+  to "2", **then** the parts are set aside under "1" and variable 51 is
+  "2"; with the default value, a condition `protagonist = may` holds
+  after a switch to May; `switched` and `parts_changed` are emitted once
+  each.
+
+Tests: `tests/party/protagonists_test.gd::test_the_one_played_is_a_story_value_named_by_the_service`,
+`tests/party/protagonists_test.gd::test_a_protagonist_never_played_starts_new_in_every_part`,
+`tests/party/protagonists_test.gd::test_a_switch_is_told_once_with_both_names`
+
+### PTY-106 A part is set aside and taken back alone; nothing set aside changes nothing
+
+- **Given** a bag with potions and money, **when** the bag is set aside
+  under "rival", **then** the items are gone, the money stays; taken
+  back, the items are back, a potion picked up meanwhile gone.
+- **Given** nothing set aside under "nobody", **when** it is taken back,
+  **then** nothing changes.
+
+Tests: `tests/party/protagonists_test.gd::test_a_part_set_aside_alone_and_taken_back_alone`,
+`tests/party/protagonists_test.gd::test_taking_back_what_was_never_set_aside_changes_nothing`
+
+Why: the reference crashes taking back a bag or a party never set aside.
+
+### PTY-107 A party taken back sends the one there to the PC, if it can hold it
+
+- **Given** a party set aside, then another Pokémon in the party, **when**
+  the first is taken back, **then** the other is in a box.
+- **Given** boxes with room for one and a party of two, **when** a party
+  is taken back, **then** nothing moves, it stays set aside, logged.
+
+Tests: `tests/party/protagonists_test.gd::test_a_party_taken_back_sends_the_one_there_to_the_pc`,
+`tests/party/protagonists_test.gd::test_a_party_the_pc_cannot_hold_keeps_the_other_aside`
+
+Why: the reference sends the party to the PC with no room checked: a
+Pokémon the boxes cannot take is lost.
+
+### PTY-108 Pokémon taken away are given back as withdrawn from the PC
+
+They are kept where a party set aside under the same name is, as the
+reference's. Given back, each goes to the party, else a box; one with
+nowhere to go stays kept, logged.
+
+- **Given** three Pokémon, **when** those at 2, 0, 7 and 0 are taken
+  under "stolen", **then** the third and the first leave the party; given
+  back, they follow the one left, the Pokédex's counts unchanged, and a
+  second giving back gives none.
+- **Given** a full party and room for one in the boxes, **when** two are
+  given back, **then** one goes to the box, the other stays kept.
+- **Given** a Pokémon, **when** it is taken away unkept, **then** nothing
+  is set aside.
+
+Tests: `tests/party/protagonists_test.gd::test_pokemon_taken_away_are_kept_then_given_back_not_caught_again`,
+`tests/party/protagonists_test.gd::test_pokemon_given_back_to_a_full_party_go_to_a_box_or_stay_aside`,
+`tests/party/protagonists_test.gd::test_pokemon_taken_away_unkept_are_gone`,
+`tests/party/protagonists_test.gd::test_pokemon_taken_away_are_the_party_set_aside_under_that_name`
+
+Why: the reference counts each Pokémon given back as caught again, and
+gives the same Pokémon twice from its unnamed place, which it never
+empties.
+
+### PTY-109 A game's own part is switched with the others
+
+- **Given** a game's part added, **when** the game switches to May and
+  back, **then** it is reset, then restored. A name taken is refused, a
+  part asked but not added is logged and skipped.
+
+Tests: `tests/party/protagonists_test.gd::test_a_game_s_own_part_is_switched_with_the_others`,
+`tests/party/protagonists_test.gd::test_a_part_not_added_is_logged_and_skipped`
+
