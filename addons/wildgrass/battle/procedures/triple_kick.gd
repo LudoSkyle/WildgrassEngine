@@ -76,7 +76,7 @@ func _still_hit(
 		return targets
 	var hit: Array[WgBattler] = []
 	for target in targets:
-		if _BattleFormulas.hits(battle, chance_of_hit(battle, user, target, move)):
+		if _BattleFormulas.hits(battle, chance_on(battle, user, target, move)):
 			hit.append(target)
 		else:
 			battle.say("wg.battle.avoided", {"pokemon": target.name()}, target)

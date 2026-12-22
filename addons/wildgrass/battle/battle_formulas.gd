@@ -353,11 +353,13 @@ static func held_back(
 ## `factors`: how hard it hits each of the target's types, else as its
 ## effects say (`type_factors()`); `attacker`: whose attacking stat and
 ## its stages it reads, the user's unless given (Foul Play: the target's;
-## a critical hit then leaves all its stages out, as the reference's). A
+## a critical hit then leaves all its stages out, as the reference's);
+## `attacking`: the attacker's stat it reads, else its category's (Body
+## Press: its Defense; a critical hit leaves its stages out too). A
 ## move reaching several deals the `battle` config's `spread_factor` of it
 ## (a double, step 8). On a doll it meets (`meets()` of
 ## `effects/substitute.gd`), at most the doll's HP, as the reference's.
-static func damage(
+static func damage(  # gdlint: ignore=function-arguments-number
 	battle: WgBattle,
 	user: WgBattler,
 	target: WgBattler,
@@ -367,7 +369,8 @@ static func damage(
 	defended := &"",
 	defense_stages := true,
 	factors: Array[float] = [],
-	attacker: WgBattler = null
+	attacker: WgBattler = null,
+	attacking := &""
 ) -> int:
 	var physical := move.category == WgMove.Category.PHYSICAL
 	var stats_from := user if attacker == null else attacker
@@ -375,10 +378,14 @@ static func damage(
 	var defense_stat := (
 		defended if not defended.is_empty() else &"defense" if physical else &"special_defense"
 	)
-	var attack_stage: int = stats_from.stages.get(attack_stat, 0)
+	# The effects still change it as its category's (Choice Band, a burn).
+	var read_stat := attacking if not attacking.is_empty() else attack_stat
+	var attack_stage: int = stats_from.stages.get(read_stat, 0)
 	var defense_stage: int = target.stages.get(defense_stat, 0) if defense_stages else 0
 	if critical:
-		attack_stage = maxi(attack_stage, 0) if stats_from == user else 0
+		attack_stage = (
+			maxi(attack_stage, 0) if stats_from == user and read_stat == attack_stat else 0
+		)
 		defense_stage = mini(defense_stage, 0)
 	else:
 		# Unaware (design 41, batch 37), as the reference's: its holder
@@ -388,7 +395,7 @@ static func damage(
 			attack_stage = 0
 		if _unaware(battle, user, target):
 			defense_stage = 0
-	var attack := floori(stats_from.basis(attack_stat) * stage_factor(attack_stage))
+	var attack := floori(stats_from.basis(read_stat) * stage_factor(attack_stage))
 	for effect in battle.each_effects([user]):
 		attack = floori(attack * effect.stat_modifier(attack_stat))
 	var defense := floori(target.basis(defense_stat) * stage_factor(defense_stage))
