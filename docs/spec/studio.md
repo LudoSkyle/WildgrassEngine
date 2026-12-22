@@ -3224,6 +3224,50 @@ while a list runs, walks again at its next frame (switch 52 on, then off).
 
 Tests: `tests/studio/player_poses_test.gd::test_running_changes_nothing_the_run_action_runs`
 
+### STU-343 `find_path` flees a character or goes to its map's border
+
+`type: :Character_Reject` flees character `to` until farther than `radius`
+(a path `away`); `:Border` goes to its map's side `to` (`:north`, `:south`,
+`:east`, `:west`), the line `radius` cells inside it (a path to an
+`edge`); `:Coords` and `:Character`, or none, as before. A side, a target
+or a type it cannot take is told ("find_path to …", "find_path of type
+…"), nothing walked; a map of no size has no border.
+
+- **Given** event 4 on the 12 × 12 map, **when** it goes to each border
+  with radius 1, **then** up to y 1, down to y 10, right to x 10, left to
+  x 1; the map moved, the line moves with it.
+- **Given** `:Character_Reject` to the player, radius 4, **then** a path
+  away from it, radius 4; `:Character` and `"Coords"` go to it.
+- **Given** a cell to flee, the side `up`, the type `Spiral` or a map of
+  no size, **then** each told once, nothing walked.
+
+Tests: `tests/studio/path_and_particle_words_test.gd::test_a_path_to_each_border_of_the_map_within_its_radius`,
+`tests/studio/path_and_particle_words_test.gd::test_a_path_fleeing_a_character`,
+`tests/studio/path_and_particle_words_test.gd::test_what_a_path_cannot_go_to_is_told_and_nothing_walked`
+
+### STU-344 `fast_travel` runs the player to a cell or a border
+
+`fast_travel(x, y)` has the player find its way to cell (x, y) of its map,
+`fast_travel(side)` to its map's border; running, where the reference
+sets the player's speed (`ms`, 5) instead.
+
+- **Given** the player, **when** `fast_travel(3, 4)`, **then** a path to
+  (3, 4), running; `fast_travel(:west, nil, 4)`, a path to x 0, left.
+
+Tests: `tests/studio/path_and_particle_words_test.gd::test_fast_travel_runs_the_player_to_a_cell_or_a_border`
+
+### STU-345 A particle shown by a name shows once at a time
+
+`particles.add_named_particle(name, character, id, params)` shows the
+particle as `add_particle` does, unless the one last shown by `name` is
+still on. `add_particle` takes `params` too; neither reads them.
+
+- **Given** a particle on by name `seen`, **when** shown again by that
+  name, **then** nothing more; by another name, shown; once ended, shown
+  again by `seen`. On a number, not a character, nothing.
+
+Tests: `tests/studio/path_and_particle_words_test.gd::test_a_named_particle_shows_once_at_a_time`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

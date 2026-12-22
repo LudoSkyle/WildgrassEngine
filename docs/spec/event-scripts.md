@@ -382,6 +382,26 @@ The player runs; an event walks at speed 4, its own pace back after.
 Tests: `tests/events/led_and_animated_test.gd::test_the_player_runs_a_path_and_an_event_goes_at_speed_four`,
 `tests/events/led_and_animated_test.gd::test_the_path_cost_hook_steers_the_way`
 
+### SCR-100 A path may flee its target, or go to a line
+
+Option `away`: it ends once farther than `radius` cells from its target, as
+the reference's path fleeing a character. Option `edge`, a way: it ends on
+or past its target cell's line that way, wherever along it, as the
+reference's path to a map's border. An `edge` that is no way is left out.
+
+- **Given** an event next to the player, **when** it flees it with radius
+  3, **then** it ends 4 cells away in 3 steps; already 6 away with radius
+  2, it takes no step.
+- **Given** an event at (8, 5), **when** it walks to the line y 1 upward,
+  **then** it ends at (8, 1) in 4 steps; to x 3 leftward, round the wall,
+  at x 3; down to y 10, right to x 12, likewise.
+- **Given** `edge` "up", **when** walked, **then** it goes to the cell.
+
+Tests: `tests/events/path_away_and_edge_test.gd::test_a_path_away_ends_once_farther_than_its_radius`,
+`tests/events/path_away_and_edge_test.gd::test_a_path_away_already_far_enough_takes_no_step`,
+`tests/events/path_away_and_edge_test.gd::test_a_path_to_an_edge_ends_on_its_line_wherever_along_it`,
+`tests/events/path_away_and_edge_test.gd::test_an_edge_that_is_no_way_goes_to_the_cell`
+
 ## Quests
 
 ### SCR-023 A quest finishes the moment its last objective is done

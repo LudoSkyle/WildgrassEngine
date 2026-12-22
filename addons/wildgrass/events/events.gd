@@ -320,7 +320,9 @@ func start_by_action(walker: WgWalker) -> bool:
 ## `target`. `WgEventWaitForMoves` waits for it, searching included.
 ## Options: `radius` (0), `running` (an event at RPG Maker's speed 4, the
 ## player running), `tries` (searches when none is found, 5; -1 or
-## `&"infinity"`: until one is).
+## `&"infinity"`: until one is), `away` (true: fleeing `target`, until
+## farther than `radius`), `edge` (a way, `Vector2i.UP` toward the top…:
+## until on or past `target`'s line that way, as a map's edge).
 func walk_path(walker: WgWalker, target: Variant, options := {}) -> void:
 	routes.walk_path(walker, target, options)
 
