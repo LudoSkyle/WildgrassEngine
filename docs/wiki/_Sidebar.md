@@ -30,6 +30,7 @@
 - [Set up day and night](Set-up-day-and-night)
 - [Add weather](Add-weather)
 - [Light a dark map](Light-a-dark-map)
+- [Put an overlay on the map](Put-an-overlay-on-the-map)
 - [Add life to a map](Add-life-to-a-map)
 - [Name places](Name-places)
 - [Show an emotion](Show-an-emotion)

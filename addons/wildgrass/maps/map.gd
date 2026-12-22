@@ -40,6 +40,10 @@ extends Node2D
 ## (a puddle's water over the sky); none: the clear colour shows there. Drawn
 ## over its `size`, from its top left corner, moving with it.
 @export var panorama: Texture2D
+## Its fog (feature 48), RPG Maker's: a picture over it, shown as the player
+## arrives (`Wildgrass.overlays.map_fog`); none: no fog, or the one put
+## aside on a map outside.
+@export var fog: WgOverlay
 ## The background of its battles (feature 33), 320×240; none: the battle
 ## screen draws its own.
 @export var battle_background: Texture2D
