@@ -273,6 +273,7 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 ## its name: on, linked maps share `OLD_LINK_OVERLAP` cells along their side.
 const OLD_LINKS_KEY_PREFIX := "isOldMap"
 const OLD_LINK_OVERLAP := 3
+const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
@@ -285,6 +286,8 @@ const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 ## Problems met, each a line: the importer's list, appended to.
 var problems: Array[String] = []
+## The fields the game sets itself, over Studio's; none by default.
+var extras: _StudioExtras
 ## The Studio project's `Data` folder.
 var data_folder := ""
 
@@ -686,6 +689,8 @@ func _merge_config(
 			return ""
 		data = parsed
 	data.merge(given.duplicate(true), true)
+	if extras != null:
+		data.merge(extras.config(file_name.get_basename()), true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:

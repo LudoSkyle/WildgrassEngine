@@ -811,6 +811,8 @@ func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 	assert_bool(audio.sounds.has("game_over")).is_false()
 	# The menu opens with the decision sound.
 	assert_that(audio.sounds["menu"]).is_equal(audio.sounds["confirm"])
+	# So does the first message of a talk.
+	assert_that(audio.sounds["talk"]).is_equal(audio.sounds["confirm"])
 	assert_str(_world.title.config().music).is_equal(root + "audio/bgm/title.ogg")
 	(
 		assert_str(_world.audio.path_of(&"effects", StringName(audio.sounds["confirm"]["name"])))

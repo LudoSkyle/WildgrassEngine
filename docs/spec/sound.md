@@ -546,12 +546,26 @@ Tests: `tests/video/video_screen_test.gd::test_a_video_plays_to_its_end_the_musi
 Why: the reference stops the music as a video starts and never plays it
 again; the map stays silent until the next map's music.
 
+### SND-051 The first message the action key starts sounds `talk`
+
+Whatever answers the key: a character, a sign, an event, a tile's words.
+A bump or a step before that message lets it go.
+
+- **Given** the player talking to a character, **when** its first message
+  opens, **then** `talk` sounds, not for the next one; nor for a message
+  opening by itself, after a bump or a step.
+
+Tests: `tests/audio/roles_test.gd::test_the_first_message_the_action_key_starts_sounds_not_one_after_a_bump_or_a_step`
+
+Why: the reference sounds only as a message goes on, its first one
+opening in silence. Chosen 2026-12-22.
+
 ## A Studio project
 
 ### SND-035 Studio's sound design becomes the engine's named sounds
 
-Its folders `bgm`, `bgs`, `me`, `se`; `decision` → `confirm`, and `menu`
-unless the project names one; `receiveKeyItem` → `key_item`,
+Its folders `bgm`, `bgs`, `me`, `se`; `decision` → `confirm`, `menu`
+and `talk` unless the project names them; `receiveKeyItem` → `key_item`,
 `receiveBerry` → `berry`; `tm`, not in the sound design, the reference's
 own file `audio/me/rosa_tmobtained.ogg`; `dowsing`, the dowsing machine's
 item found, the reference's `audio/se/nintendo` (STU-150); every other
@@ -561,7 +575,7 @@ one with no name left out.
 - **Given** Studio's `decision`, `receiveKeyItem`, `receiveBerry`,
   `battleStart`, `acroBike` and an empty `gameOver`, **when** the project
   is read,
-  **then** `confirm` and `menu` are `decision`'s, `key_item` a jingle,
+  **then** `confirm`, `menu` and `talk` are `decision`'s, `key_item` a jingle,
   `berry` is `receiveBerry`'s, `tm` the reference's file,
   `battle_start` plays `battleStart`'s file, `acro_bike` is a music, and
   there is no `game_over`.

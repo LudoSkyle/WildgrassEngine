@@ -312,13 +312,16 @@ func interact(walker: WgWalker) -> void:
 	_busy[walker] = [weakref(target if target != null else walker), number]
 	var handled := false
 	if target != null:
+		walker.interacted.emit()
 		await target.interact(walker)
 		handled = true
 	elif events != null and events.start_by_action(walker):
+		walker.interacted.emit()
 		handled = true
 	else:
 		var message: Variant = tiles.data(cell, &"message")
 		if message is String and not (message as String).is_empty() and dialogue != null:
+			walker.interacted.emit()
 			await dialogue.say(message)
 			handled = true
 	hooks.filter(&"interact", handled, [cell, walker])

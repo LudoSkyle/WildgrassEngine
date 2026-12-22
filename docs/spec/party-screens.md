@@ -440,6 +440,27 @@ Tests: `tests/party/item_use_test.gd::test_a_move_is_chosen_on_the_summary_one_i
 
 Tests: `tests/party/party_screen_test.gd::test_choose_selects_a_pokemon_into_the_chosen_value_or_cancels_with_none`
 
+### PTY-110 Choosing whom to teach a move, each place says who can learn it
+
+`choose({"move": …})`: Able, Unable or Learned, as a TM's (PTY-023), the
+move learnt in any way but from an egg; `anyone` true: every Pokémon but
+an egg is able. Any may still be selected: the script says no. In a Studio
+project, `call_party_menu`'s fourth argument gives them.
+
+- **Given** one knowing Surf, one whose form learns it by TM and an egg,
+  **when** one is chosen for Surf, **then** learned, able, unable; for a
+  move learnt from an egg only, all unable, but the two first able with
+  `anyone`.
+- **Given** no move, **then** no note.
+- **Given** `call_party_menu(43, null, &"map", {move = &"cut"})`, **then**
+  the party screen has that move.
+
+Tests: `tests/party/teach_test.gd::test_choosing_whom_to_teach_a_move_notes_who_can_learn_it`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_given_a_move_notes_who_can_learn_it`
+
+Why: the reference notes it for a TM only, a tutor's player choosing
+blind. Chosen 2026-12-22.
+
 ### PTY-027 With `leave` false, cancel does not close the screen
 
 - **Given** `choose({"leave": false})`, **when** cancel is pressed,

@@ -11,6 +11,9 @@ signal step_started(from: Vector2i, to: Vector2i)
 signal step_finished(cell: Vector2i)
 ## The walker started pushing against something in `direction`.
 signal bumped(direction: Vector2i)
+## The action key it pressed started something: what it faces answers it
+## (`Wildgrass.walkers.interact()`).
+signal interacted
 ## The walker was put on `at` at once (`place_at`).
 signal placed(at: Vector2i)
 

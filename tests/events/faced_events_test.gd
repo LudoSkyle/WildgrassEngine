@@ -54,6 +54,16 @@ func test_the_action_key_starts_it_faced() -> void:
 	assert_bool(_flag()).is_true()
 
 
+func test_the_action_key_tells_the_walker_only_when_something_answers() -> void:
+	var told: Array[int] = []
+	_player.interacted.connect(func() -> void: told.append(1))
+	_world.walkers.interact(_player)
+	assert_array(told).is_empty()
+	_faced(Vector2i(5, 4), WgEventPage.Trigger.ACTION)
+	_world.walkers.interact(_player)
+	assert_array(told).is_equal([1])
+
+
 func test_the_action_key_never_starts_it_under_the_player() -> void:
 	_faced(Vector2i(5, 5), WgEventPage.Trigger.ACTION)
 	_world.walkers.interact(_player)

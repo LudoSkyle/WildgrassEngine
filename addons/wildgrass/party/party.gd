@@ -129,7 +129,8 @@ func _choice_entries() -> _Entries:
 
 ## Opens the party screen to choose (feature 25) and returns the index of
 ## the Pokémon chosen, -1 if none; the config's `chosen_value` gets it too.
-## `options`: `mode`, `choose` (one Pokémon, the default) or `team` (a
+## `options`: `mode`, `choose` (one Pokémon, the default; `move`, the move it
+## will be taught, notes who can learn it, `anyone` true: any can) or `team` (a
 ## team of `count`, 1 to 6, `excluded` species ids, given by
 ## `chosen_team()`; -1 returned), `fuse` (a Pokémon of species `base`
 ## fused with one of the `partners` species, `fuse()`; -1 returned) or

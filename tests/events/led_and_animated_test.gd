@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 # Sheets animated, characters led, paths found (feature 22, step 5): events
 # and lists built by the tests; walkers advanced by hand, tick by tick.
 
+const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
 const Moves := preload("res://tests/events/moves_test.gd")
@@ -453,3 +454,24 @@ func test_waiting_for_one_character_s_moves_lets_another_s_go_on() -> void:
 	_tick(30)
 	assert_bool(_world.story.has(&"switch_9")).is_true()
 	assert_bool(_world.events.routes.is_forced(slow)).is_true()
+
+
+func test_a_page_s_column_stays_shown_as_it_glides_and_its_cell_is_the_one_it_goes_to() -> void:
+	var event := _event(Vector2i(2, 2), 1, [], {"pattern": 2})
+	event.walk_animation = false
+	event.step(Vector2i.RIGHT)
+	_tick(2)
+	assert_bool(event.is_moving).is_true()
+	assert_array(_shown(event)).is_equal([&"walk_right", 2])
+	# Scripts and variables read the cell its step goes to, from its start.
+	var reading := WgEventSetVariables.new()
+	reading.operand = WgEventSetVariables.Operand.CHARACTER
+	reading.value = 1
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], event)
+	assert_int(reading.operand_value(run)).is_equal(3)
+	reading.character_value = WgEventSetVariables.Of.Y
+	assert_int(reading.operand_value(run)).is_equal(2)
+	event.walk_animation = true
+	_tick(1)
+	assert_array(_shown(event)).is_not_equal([&"walk_right", 2])

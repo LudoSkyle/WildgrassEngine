@@ -44,6 +44,8 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 
    ```gdscript
    var index := await Wildgrass.party.choose()
+   # A tutor: each place says who can learn the move (`anyone`: any can).
+   var pupil := await Wildgrass.party.choose({"move": &"cut", "anyone": false})
    if index >= 0:
    	var chosen := Wildgrass.party.at(index)
    ```

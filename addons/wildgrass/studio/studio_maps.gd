@@ -86,7 +86,10 @@ var records: _StudioMapRecords
 var media: _StudioMapMedia
 var configs: _StudioMapConfigs
 ## The game's own events added to its maps (`studio_extras.gd`).
-var extras: _StudioExtras
+var extras: _StudioExtras:
+	set(value):
+		extras = value
+		configs.extras = value
 ## The messages the maps' events said, as imported so far: their words and
 ## pictures.
 var messages: _StudioMessages:
@@ -300,6 +303,7 @@ func import_map(symbol: String) -> bool:
 		entities.add_child(_events_reader().build_event(event, CELL))
 	# The game's own events, after Studio's (feature 42).
 	var taken: Array[int] = []
+	extras.replace_pages(symbol, entities)
 	for child in entities.get_children():
 		if child is WgEvent:
 			taken.append((child as WgEvent).event_id)

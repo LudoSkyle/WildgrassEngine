@@ -899,3 +899,16 @@ func test_the_pc_holds_a_pokemon_able_to_fight_as_studio_s_scripts_ask_battle_bo
 	boxes.battle_take(0, 2)
 	fainted.hp = 1
 	assert_bool(asks.call()).is_true()
+
+
+func test_call_party_menu_given_a_move_notes_who_can_learn_it() -> void:
+	_party_data()
+	_world.party.add(_world.pokemon.make(&"pikachu", 5))
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], null)
+	run.run_script('await call_party_menu(43, null, &"map", {move = &"cut", anyone = true})')
+	await _settle()
+	var screen := _world.screens.top() as WgPartyScreen
+	assert_array([screen.mode, screen.lesson, screen.anyone]).is_equal([&"choose", &"cut", true])
+	screen.close()
+	await _settle()

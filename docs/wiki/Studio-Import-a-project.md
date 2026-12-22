@@ -249,12 +249,20 @@ Content your game adds of its own to what Studio has, such as a zone's fly point
 	},
 	"events": {
 		"map020": ["res://studio/extras/honey_tree.tscn"]
+	},
+	"pages": {
+		"map007": {"27": "res://studio/extras/ladder.tscn"}
+	},
+	"configs": {
+		"movement": {"stairs_factor": 0.8}
 	}
 }
 ```
 
 - **`zones`**: a zone's fields, each value written as Godot writes one in a `.tres` (`var_to_str`). `import_data.gd` sets them on the zone it writes.
 - **`events`**: for each map (its dbSymbol), event scenes, each a `WgEvent` saved as a scene of its own. `import_maps.gd` puts them among the map's events, a single map's import too, as the map's own nodes. Give each one a number (`event_id`) none of the map's events has, such as 1000: its local switches are kept by that number.
+- **`pages`**: for each map, an event of Studio's by its number, and the event scene whose pages it runs instead of its own. Its place, name and number stay Studio's.
+- **`configs`**: for each config the import adds Studio's values to (`movement`, `battle`, `nuzlocke`, `ride`, `particles`, `reflections`, `lights`, `pokedex`, `options`, `dialogue`), the fields your game sets itself, such as how much stairs slow a step.
 - Each event added carries the metadata `import_extra`, so a tool comparing your game with Studio's data can leave it out.
 
 The import notes what it leaves out among its problems: a zone the project has not, a field a zone has not or a value of another type, an event scene that is none, a number already taken, another `version`.
