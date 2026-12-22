@@ -10,14 +10,9 @@ const _ToxicSpikes := preload("res://addons/wildgrass/battle/effects/toxic_spike
 ## Sent back (Magic Coat), it lands on its user's side (`thrower()`).
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	var side := 1 - thrower(battle, user, move, targets).side
-	var spikes := _BattleStatuses.side_effect(battle, side, &"toxic_spikes") as _ToxicSpikes
-	if spikes != null and spikes.layers >= _ToxicSpikes.MOST:
+	if _ToxicSpikes.full(battle, side):
 		battle.say("wg.battle.failed")
 		return false
 	animate(battle, user, move, targets)
-	if spikes == null:
-		_BattleStatuses.add_side_effect(battle, side, _ToxicSpikes.new(side))
-	else:
-		spikes.layers += 1
-	battle.say("wg.battle.toxic_spikes" + ("" if side == 0 else ".foe"))
+	_ToxicSpikes.lay(battle, side)
 	return true

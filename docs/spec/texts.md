@@ -1120,6 +1120,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.orichalcum_pulse.already` | {pokemon} basked in the sunlight, sending its ancient pulse into a frenzy! (Orichalcum Pulse, in the sun already) | `100066:1690` |
 | `wg.battle.hadron_engine` | {pokemon} turned the ground into Electric Terrain, energizing its futuristic engine! (Hadron Engine, the terrain it brings) | `100066:1694` |
 | `wg.battle.hadron_engine.already` | {pokemon} used the Electric Terrain to energize its futuristic engine! (Hadron Engine, on Electric Terrain already) | `100066:1698` |
+| `wg.battle.charged_up` | Being hit by {move} charged {pokemon} with power! (Electromorphosis, Wind Power) | `100066:1614` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
