@@ -303,4 +303,4 @@ other fields kept: an imported game runs without the layer.
   `flash_flag` is `switch_55`.
 
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
-`tests/studio/maps_data_test.gd::test_flash_s_switch_goes_into_the_lights_config_its_other_fields_kept`
+`tests/studio/maps_configs_test.gd::test_flash_s_switch_goes_into_the_lights_config_its_other_fields_kept`
