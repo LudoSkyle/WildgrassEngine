@@ -1,6 +1,6 @@
 # Feature 48 — Map overlays: full-screen effects an event puts on the map
 
-Status: proposed. Approved in principle by Ludovic (22/12); this design
+Status: proposed. Approved in principle by the owner (22/12); this design
 says how.
 
 A map overlay is a purely visual effect over the whole map: a picture
@@ -231,16 +231,16 @@ Wildgrass.overlays.stop()
 
 | Point | Reference | We |
 |---|---|---|
-| A fog or panorama set by an event, then a load | gone: the map starts again from its tileset's | **proposed: kept** (an event that set it and will not run again would leave the map without it); else as the reference |
-| The fog kept by `save_this_fog`, then quitting | forgotten (not in the save) | **proposed: kept** in the save |
+| A fog or panorama set by an event, then a load | gone: the map starts again from its tileset's | **kept** with its map, better than the reference (an event that set it and will not run again would leave the map without it); else as the reference |
+| The fog kept by `save_this_fog`, then quitting | forgotten (not in the save) | **kept** in the save, better than the reference |
 | An unknown preset | an error stops the script | reported, nothing starts, the script goes on |
 | The subtract blend | the map taken from the overlay | the overlay taken from the map, as the name says |
 | The overlay and screen blends | the opacity setting ignored | the opacity setting followed, as by the other blends |
 | Fog and panorama hue | ignored | ignored, as the reference: a Studio project was made looking at it |
 | The overlay's clock after a load | from 0 | from 0 |
 
-The first two change what the player sees after a load: the
-coordinator decides. The rest is the reference's or invisible.
+The first two change what the player sees after a load: agreed with
+the coordinator. The rest is the reference's or invisible.
 
 ## Settings
 
