@@ -122,8 +122,18 @@ Wildgrass.overlays.fade_map_fog(0.6, 2.0)
 | `WgEventFogTone` | takes the map's fog's tone to `tone` over `seconds` |
 | `WgEventFogOpacity` | takes the map's fog's opacity to `opacity` (0 to 1) over `seconds` |
 | `WgEventPanorama` | shows its `picture` as the map's panorama (null: none) until the next map |
+| `WgEventCharacterAnimation` | plays its `animation` (a `WgBattleAnimation`) once on its `character`: -1 the player, 0 this event, a number an event of its map |
 
 Each lets the list go on at once.
+
+## An animation on a character
+
+```gdscript
+# RPG Maker's Show Animation: once, over the map, the event going on.
+Wildgrass.overlays.animate(player, load("res://graphics/animations/001_hit.tres"))
+```
+
+The animation is a battle animation (see [Animate moves in battle](Animate-moves-in-battle)): its cells stand on the middle of the character's picture (`anchor`: an eighth of its height up or down), or, for its screen's cells, at the screen's middle 104 pixels over its bottom. Its timings play their sounds, flash the screen, flash the character's picture or hide it. It waits while the map stands still; another on the same character replaces it; a load stops it.
 
 ## Notes
 

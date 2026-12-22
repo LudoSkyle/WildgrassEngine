@@ -7,6 +7,7 @@
 extends RefCounted
 
 const _Animation := preload("res://addons/wildgrass/battle/battle_animation.gd")
+const _Cells := preload("res://addons/wildgrass/battle/battle_animation_cells.gd")
 ## The cells a part plays at most at once: the reference's 16.
 const CELLS := 16
 ## The screen's point of a `SCREEN` cell, as the reference's, and the
@@ -18,27 +19,6 @@ const SCREEN_TURN := Vector2(160, 110)
 ## The screen's point a `SCREEN` picture cell puts a picture's foot at, by
 ## its offset, as the reference's.
 const PICTURE_POINT := Vector2(160, 160)
-## The hue turned by the reference's shader, in YIQ.
-const HUE_SHADER := """shader_type canvas_item;
-render_mode %s;
-uniform float hue = 0.0;
-void fragment() {
-	vec4 colour = texture(TEXTURE, UV);
-	float y = dot(colour.rgb, vec3(0.299, 0.587, 0.114));
-	float i = dot(colour.rgb, vec3(0.596, -0.275, -0.321));
-	float q = dot(colour.rgb, vec3(0.212, -0.523, 0.311));
-	float angle = atan(q, i) + hue;
-	float chroma = sqrt(i * i + q * q);
-	i = chroma * cos(angle);
-	q = chroma * sin(angle);
-	colour.rgb = vec3(
-		dot(vec3(y, i, q), vec3(1.0, 0.956, 0.621)),
-		dot(vec3(y, i, q), vec3(1.0, -0.272, -0.647)),
-		dot(vec3(y, i, q), vec3(1.0, -1.107, 1.704)));
-	COLOR = colour * COLOR;
-}
-"""
-const _MODES: Array[String] = ["blend_mix", "blend_add", "blend_sub"]
 
 ## The node the animations are drawn in, over the pictures.
 var layer: Node2D
@@ -46,10 +26,8 @@ var layer: Node2D
 var sprites: Array[Sprite2D] = []
 
 var _screen: WeakRef
-## The blending materials, and the hue ones by sheet, hue and blending.
-var _blends: Array[Material] = [null, null, null]
-var _hues: Dictionary[String, ShaderMaterial] = {}
-var _hue_shaders: Array[Shader] = [null, null, null]
+## The cells' drawing, its materials made once.
+var _cells := _Cells.new()
 ## The screen's flash over all, made at its first flash.
 var _flash: ColorRect
 
@@ -211,8 +189,7 @@ func _show(
 			_time(screen, timing, play_of, at == 0)
 
 
-## One cell on `sprite`: its region, place, zoom, angle, mirror, opacity
-## and blending.
+## One cell on `sprite`, turned for a foe's by the animation's `reverse`.
 func _draw_cell(
 	screen: WgBattleScreen,
 	animation: WgBattleAnimation,
@@ -221,10 +198,6 @@ func _draw_cell(
 	play_of: Dictionary,
 	foe: bool
 ) -> void:
-	var region := animation.region_of(int(numbers[_Animation.PATTERN]))
-	if not region.has_area():
-		sprite.visible = false
-		return
 	var focus := int(numbers[_Animation.FOCUS])
 	var offset := Vector2(numbers[_Animation.X], numbers[_Animation.Y])
 	var angle := float(numbers[_Animation.ANGLE])
@@ -239,21 +212,8 @@ func _draw_cell(
 			angle += 180.0
 		elif animation.reverse == WgBattleAnimation.Reverse.MIRROR:
 			mirrored = not mirrored
-	sprite.texture = animation.sheet
-	sprite.region_rect = region
-	sprite.position = _point(screen, animation, focus, offset, play_of, turned)
-	sprite.scale = Vector2(numbers[_Animation.ZOOM_X], numbers[_Animation.ZOOM_Y])
-	if (
-		animation.anchor == WgBattleAnimation.Anchor.FOOT
-		and focus <= WgBattleAnimation.Focus.TARGET
-	):
-		# Its bottom on the picture's.
-		sprite.position.y -= region.size.y * absf(sprite.scale.y) / 2.0
-	sprite.rotation_degrees = -angle
-	sprite.flip_h = mirrored
-	sprite.modulate = Color(1, 1, 1, clampf(numbers[_Animation.OPACITY], 0.0, 1.0))
-	sprite.material = _material(animation, int(numbers[_Animation.BLEND]))
-	sprite.visible = true
+	var point := _point(screen, animation, focus, offset, play_of, turned)
+	_cells.draw(animation, numbers, sprite, point, angle, mirrored)
 
 
 ## Where a cell of `focus` at `offset` stands on the screen.
@@ -502,34 +462,6 @@ func _end(plays: Array[Dictionary]) -> void:
 			sprite.modulate = rest[2]
 			sprite.visible = rest[3]
 			sprite.material = rest[4]
-
-
-## The material of `blend` with the animation's hue, made once.
-func _material(animation: WgBattleAnimation, blend: int) -> Material:
-	blend = blend if blend >= 0 and blend < 3 else WgBattleAnimation.Blend.NORMAL
-	if animation.hue % 360 == 0:
-		if blend == WgBattleAnimation.Blend.NORMAL:
-			return null
-		if _blends[blend] == null:
-			var blending := CanvasItemMaterial.new()
-			blending.blend_mode = (
-				CanvasItemMaterial.BLEND_MODE_ADD
-				if blend == WgBattleAnimation.Blend.ADD
-				else CanvasItemMaterial.BLEND_MODE_SUB
-			)
-			_blends[blend] = blending
-		return _blends[blend]
-	var key := "%s|%d|%d" % [animation.sheet.get_rid().get_id(), animation.hue, blend]
-	if not _hues.has(key):
-		if _hue_shaders[blend] == null:
-			var shader := Shader.new()
-			shader.code = HUE_SHADER % _MODES[blend]
-			_hue_shaders[blend] = shader
-		var hued := ShaderMaterial.new()
-		hued.shader = _hue_shaders[blend]
-		hued.set_shader_parameter(&"hue", deg_to_rad(360 - animation.hue))
-		_hues[key] = hued
-	return _hues[key]
 
 
 static func _done(instance: WgBattleAnimationScene) -> bool:

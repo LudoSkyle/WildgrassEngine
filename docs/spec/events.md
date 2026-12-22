@@ -1357,6 +1357,22 @@ map, its own comes back.
 
 Tests: `tests/overlays/overlay_commands_test.gd::test_the_panorama_command_shows_a_picture_until_the_next_map`
 
+### EVT-184 RPG Maker's Show Animation plays on a character, and the list goes on at once
+
+`WgEventCharacterAnimation` (207): its `animation` (a
+`WgBattleAnimation`) once on its `character` (-1 the player, 0 this
+event, a number an event of its map), over the map (MAP-088). A character
+missing, or no animation, plays nothing.
+
+- **Given** a list showing an animation on the player then turning
+  switch 9 on, **when** it runs, **then** the animation plays on the
+  player and switch 9 is on at once.
+- **Given** event 7 missing, **when** the command runs on it, **then**
+  nothing plays and the list goes on.
+
+Tests: `tests/overlays/character_animation_test.gd::test_the_command_plays_on_the_character_over_its_picture_and_the_list_goes_on`,
+`tests/overlays/character_animation_test.gd::test_a_character_missing_or_no_animation_plays_nothing`
+
 ## Videos
 
 How to use them: the wiki's [Play a video](../wiki/Play-a-video.md).

@@ -11,6 +11,8 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _MapPanorama := preload("res://addons/wildgrass/maps/map_panorama.gd")
+const _CharacterAnimation := preload("res://addons/wildgrass/overlays/character_animation.gd")
+const _Cells := preload("res://addons/wildgrass/battle/battle_animation_cells.gd")
 
 ## One of RPG Maker's frames: the map's fog fades and tones a tick at a time.
 const TICK := 1.0 / 60.0
@@ -42,6 +44,10 @@ const _IMAGE_SHADER := "res://addons/wildgrass/overlays/overlay_image.gdshader"
 ## True while the map stands still (a battle played, a screen of its own
 ## open, given by the engine): the clocks and the fog's changes wait.
 var paused: Callable = func() -> bool: return false
+## Where the animations played on characters sound and flash the screen;
+## given by the engine, null for none.
+var audio: WgAudioService
+var screen: WgScreenService
 ## The overlay showing, null for none: `start()` and `stop()` change it.
 var current: WgOverlay:
 	get:
@@ -76,6 +82,9 @@ var _kept: WgOverlay
 var _panorama: Texture2D
 var _panorama_set := false
 var _panorama_map: WeakRef
+## The animations playing on characters, and their cells' materials.
+var _animations: Array[_CharacterAnimation] = []
+var _cells := _Cells.new()
 var _shaders: Dictionary[String, Shader] = {}
 var _pictures: Dictionary[String, Texture2D] = {}
 var _fade_target := 0.0
@@ -175,6 +184,31 @@ func set_panorama(picture: Texture2D) -> void:
 		_MapPanorama.show(_maps.current, picture, _maps.tile_size())
 
 
+## Plays `animation` once on `walker`, in place of the one it played, over
+## the map: RPG Maker's Show Animation. The event goes on at once.
+func animate(walker: WgWalker, animation: WgBattleAnimation) -> void:
+	if walker == null or animation == null or animation.frames.is_empty():
+		return
+	var before := walker.get_node_or_null(^"Animation") as _CharacterAnimation
+	if before != null:
+		_animations.erase(before)
+		before.stop()
+		walker.remove_child(before)
+	var played := _CharacterAnimation.new(animation, walker, _cells, audio)
+	played.screen = screen
+	played.screen_size = screen_size()
+	walker.add_child(played)
+	_animations.append(played)
+	played.step(0.0)
+
+
+## The animations playing on characters.
+func animations() -> Array[Node2D]:
+	var playing: Array[Node2D] = []
+	playing.assign(_animations)
+	return playing
+
+
 ## Takes the map's fog's opacity to `target` (0 to 1) over `seconds`, in
 ## RPG Maker's steps; at once for 0.
 func fade_map_fog(target: float, seconds := 0.0) -> void:
@@ -218,6 +252,9 @@ func advance(delta: float) -> void:
 		offset += _current.drift * delta
 	if _map_fog != null and not _map_fog.paused:
 		fog_offset += _map_fog.drift * delta
+	for played: _CharacterAnimation in _animations.duplicate():
+		if not is_instance_valid(played) or not played.step(delta):
+			_animations.erase(played)
 	_ticks_time += delta
 	while _ticks_time >= TICK:
 		_ticks_time -= TICK
@@ -276,6 +313,10 @@ func restore(saved: Dictionary) -> void:
 ## aside, the map's own fog and panorama.
 func reset() -> void:
 	stop()
+	for played: _CharacterAnimation in _animations:
+		if is_instance_valid(played):
+			played.stop()
+	_animations.clear()
 	_kept = null
 	time = 0.0
 	offset = Vector2.ZERO
