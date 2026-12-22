@@ -352,6 +352,22 @@ Why: the chance was drawn twice, by the wild encounter or Studio's
 one draw, in the maker alone, makes it count everywhere. Changed
 2026-12-08, one tool for one subject.
 
+### PKM-141 A shiny chance is one more draw after the code's; more tries add to the Shiny Charm's
+
+`shiny_chance` (0 to 1) draws once, after the code, and makes the
+Pokémon shiny below it, as a Studio group's rate; `shiny: false` still
+wins. Not given, nothing more is drawn. `shiny_tries` adds tries at the
+code to the Shiny Charm's (a fishing chain's, ENC-067). Each Pokémon made
+is told (`pokemon_made`).
+
+- **Given** a chance of 0.25 and codes never shiny, **when** 2000 are
+  made, **then** about 500 are shiny; with `shiny: false`, none.
+- **Given** 2 more tries, **when** the first two codes are not shiny,
+  **then** a third is drawn.
+
+Tests: `tests/party/shiny_chance_test.gd::test_a_shiny_chance_is_one_more_draw_after_the_code_s`,
+`tests/party/shiny_chance_test.gd::test_more_tries_add_to_the_shiny_charm_s`
+
 ### PKM-025 Shininess may be forced either way
 
 - **Given** `shiny: false`, **when** a shiny code is drawn, **then** the
@@ -385,6 +401,45 @@ Tests: `tests/party/pokemon_test.gd::test_the_nature_from_the_code_s_high_bits_m
   female Meowstic is form 1.
 
 Tests: `tests/party/pokemon_test.gd::test_unown_s_form_follows_its_code_meowstic_s_its_gender`
+
+### PKM-138 Burmy made with no form given wears the cloak of where the player stands
+
+As the reference's: Plant in grass, Trash on bare ground inside, Sandy
+anywhere else (a cave, sand, water, bare ground outside), and Sandy with
+no player or no map. The place is the battle place of the player's cell
+and the map's `outside` (`player_place()` of `WgEncountersService`, the
+maker's `where`). A form given is kept; a wild group's -1 is left to the
+rule. This is not the cloak a battle gives as it ends (BTL-181), which
+puts Plant on bare ground outside.
+
+- **Given** the player in grass inside, **when** Burmy is made, **then**
+  Plant; on bare ground inside, Trash; outside on bare ground or on water,
+  Sandy.
+- **Given** form 1 given, **then** form 1.
+
+Tests: `tests/party/made_forms_test.gd::test_burmy_s_cloak_is_trash_on_bare_ground_inside_plant_in_grass_sandy_else`,
+`tests/party/made_forms_test.gd::test_a_burmy_made_takes_the_cloak_of_where_the_player_stands`
+
+### PKM-139 Deerling and Sawsbuck made with no form given take the season of the date
+
+As the reference's: Spring (0) from March 21, Summer (1) from June 21,
+Autumn (2) from September 21, Winter (3) from December 21; a 13th month,
+Spring. The date is the maker's `date`: the player's calendar, or in a
+Studio project or a game made of one the game's calendar (variables
+15 and 16), the player's with switch 7; the player's again once Studio's
+bindings are released, unless the game gave its own since. A form given is kept.
+
+- **Given** July 2, **when** Deerling is made, **then** Summer; October 2,
+  Sawsbuck Autumn.
+- **Given** a Studio project, month 7 of the game's calendar, **then**
+  Summer; month 13, Spring; with switch 7, the player's calendar.
+
+Tests: `tests/party/made_forms_test.gd::test_deerling_s_season_turns_on_the_21st_of_march_june_september_and_december`,
+`tests/party/made_forms_test.gd::test_deerling_and_sawsbuck_made_take_the_season_of_the_date`,
+`tests/party/made_forms_test.gd::test_in_a_studio_project_the_season_is_the_game_s_calendar_s_or_the_player_s_clock_s`,
+`tests/studio/bindings_test.gd::test_the_clock_the_dive_and_the_paths_costs_are_bound`,
+`tests/studio/bindings_test.gd::test_released_everything_is_given_back`,
+`tests/studio/bindings_test.gd::test_released_a_date_the_game_gave_since_is_kept`
 
 ### PKM-029 It knows the last four moves it learnt by level, in level order
 
@@ -1257,6 +1312,20 @@ of that value.
   stands on that tile, **then** it does not evolve.
 
 Tests: `tests/party/evolution_test.gd::test_the_tile_the_player_stands_on_holds_by_its_data`
+
+### PKM-140 Evolved, it takes the form its held item or its moves give
+
+As the reference works the form out again after an evolution
+(`follow_item()` and `follow_moves()` of `WgPokemon`), before its HP is
+set: Type: Null holding a memory evolves into that memory's Silvally; a
+form given by the evolution that its item does not give is form 0.
+
+- **Given** Type: Null holding Fire Memory, **when** it evolves into
+  Silvally, **then** form 10; holding none, given form 1, form 0.
+- **Given** a Pokémon knowing Secret Sword, **when** it evolves into
+  Keldeo, **then** form 1.
+
+Tests: `tests/party/item_form_test.gd::test_evolved_it_takes_the_form_its_item_and_its_moves_give`
 
 ## The Pokérus
 
