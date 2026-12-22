@@ -237,7 +237,9 @@ func test_variables_take_their_operand_as_rpg_maker_says() -> void:
 		[operands.GAME, WgEventSetVariables.Game.MONEY]
 	)
 	var actor := _built(122, [1, 1, 0, 4, 1, 0]) as WgEventSetVariables
-	assert_array([actor.operand, actor.about]).is_equal([operands.UNSUPPORTED, "actor"])
+	assert_array([actor.operand, actor.value, actor.pokemon_value]).is_equal(
+		[operands.POKEMON, 1, WgEventSetVariables.Stat.LEVEL]
+	)
 
 
 func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> void:
@@ -247,7 +249,7 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 		command(655, ["more"]),
 		command(204, [0, "panorama", 0]),
 		command(111, [12, "$bag.empty?"]),
-		command(111, [4, 1, 0]),
+		command(111, [9, 1]),
 	]
 	var built := _events.build_commands(list)
 	(
@@ -273,7 +275,7 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 			[
 				WgEventIf.Kind.UNSUPPORTED,
 				"a script to write: %s.gd" % StudioEvents.hash_of("$bag.empty?"),
-				"actor condition"
+				"weapon condition"
 			]
 		)
 	)
@@ -292,7 +294,7 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 			"script smart_disable": 1,
 			"Change Map Settings": 1,
 			"condition: script empty?": 1,
-			"condition: actor condition": 1
+			"condition: weapon condition": 1
 		}
 	)
 

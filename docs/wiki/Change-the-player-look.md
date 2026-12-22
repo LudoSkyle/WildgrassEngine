@@ -74,6 +74,7 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 | `release(after_sheet, then)` | lets the held state go, then calls `then`; `after_sheet`: once the drawings playing end. A `hold()` meanwhile, a new game or a load calls it off, `then` never called |
 | `play(columns, ticks, hold_last)` | plays those drawings of the held state's sheet, `ticks` of 60 a second each; `hold_last`: the last kept while the player stands. Nothing without a held state and a sheet for it |
 | `look`, `graphic`, `graphic_set`, `held` | the look; the sheet set and whether one is; the state held, empty for none |
+| `set_transparent(on)`, `transparent` | the player not drawn (`on`), still there and walking; saved. An event's `WgEventPlayerTransparent` does it |
 | `apply()` | shows now the sheet it should |
 | `WgPlayerLook.sheet(girl, state)` | the sheet of a state; a `_stop` state with none, its ride's; else the `walk` one |
 | `WgPlayerLook.own_sheet(girl, state)` | the sheet of a state, or null |

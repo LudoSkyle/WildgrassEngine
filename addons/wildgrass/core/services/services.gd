@@ -223,6 +223,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.quests = quests
 	events.pokedex = pokedex
 	events.zones = zones
+	events.values.layer = screen_layer
 	events.pokemon = pokemon
 	events.trainer = trainer
 	events.species = species
@@ -508,6 +509,7 @@ func _register_screens() -> void:
 	screens.register(&"voltorb_flip", "res://addons/wildgrass/games/voltorb_flip_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
 	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
+	screens.register(&"timer", "res://addons/wildgrass/events/timer_display.tscn")
 	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")
 	screens.register(&"species_view", "res://addons/wildgrass/debug/species_view_screen.tscn")
 
@@ -553,6 +555,9 @@ func _add_parts() -> void:
 	save.add_part(&"protagonists", protagonists.state, protagonists.restore, protagonists.reset)
 	save.add_part(&"audio", audio.state, audio.restore_state, audio.reset_state)
 	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
+	save.add_part(
+		&"timer", events.values.timer_state, events.values.restore_timer, events.values.reset_timer
+	)
 	# After the lists: stopping them all drops the frame until changed.
 	save.add_part(
 		&"messages", events.messages.state, events.messages.restore, events.messages.reset
