@@ -29,6 +29,7 @@ Rules:
 | Cries | `res://audio/cries/` | as Studio has them |
 | Maps | `res://maps/<dbSymbol>.tscn` | `WgMap` scenes |
 | The maps' tiles | `res://maps/studio_tiles.tres`, `res://maps/tiles/` | one TileSet for every map; 16 px textures |
+| The tilesets' panoramas | `res://maps/panoramas/` | PNG, as Studio has them |
 | Messages and choices of the events | `res://maps/dialogs.csv` | a translation file (`dialogs.<lang>.translation`) |
 | Common events | `res://common_events/<number>.tres` | `WgCommonEvent` |
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
@@ -95,6 +96,7 @@ Rules:
 | `config/title.json`, `config/credits.json` | the title (`scene_title_config`): its extra splashes, language choice, controls' delay, music and `bgmDuration` as `restart_seconds` (in seconds at the music's own rate), `introMovieMapId` as `intro_map`, the game's title as its name, `background.png` and `title.png` as background and logo, no prompt; the credits (`credits_config`). Their pictures copied from `graphics/titles/` into the game's, their musics from `audio/bgm/` into `audio/music/`. Studio's own first splash and its Play and Credits buttons are the reference's, not the project's: the title stays the engine's (see [Set up the title screen](Set-up-the-title-screen)) |
 | `config/battle.json` | a doll's pictures (Substitute), `pokedex/pokefront/substitute.png` and `pokeback/substitute.png` copied into the game's `graphics/` |
 | `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
+| `config/display.json` | Studio's vsync (`isVsyncEnabled`), its mouse off (`isMouseDisabled`) and its pointer picture (`mouseSkin`, copied from `graphics/windowskins/`); its smooth textures and its camera always on the player are not read, the reference reading neither as the game runs |
 | `config/battle_animations.json` `moves`, `res://graphics/animations/` | each move's animations from the reference's two tables (`Data/*_MTAT.dat` for the target, `Data/*_MTAU.dat` for the user); a damaging move the target's table leaves out plays animation 1, a status move nothing. Each animation a move plays, from `Data/Animations.rxdata`, as a full form beside its sheet (from `graphics/animations/`), its sounds from `audio/se/` |
 | `config/battle_animations.json` `effects`, `statuses`, `stats`, `weathers`, `terrains` | the RPG Maker animations the reference plays for Berserk Gene (475), a flinch (476), Sand Spit (494), snow (495) and the strong winds (566); the status sheets of `graphics/animations/status/` and `stat_up.png`, `stat_down.png` as forms standing on the Pokémon's foot (toxic plays poison's, a sleeping Pokémon of the player's `sleep-back`), their sounds from `audio/se/moves/`; rain, heavy rain, sun (the harsh sun's too), sandstorm and hail as scenes of the pictures of `graphics/animations/weather/`, their sounds from `audio/se/`; the terrains' pictures of `graphics/battlebacks/terrain/` |
 
@@ -102,8 +104,9 @@ Rules:
 
 | Written | From Studio |
 |---|---|
-| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience at their volume and pitch, zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
+| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience at their volume and pitch, its tileset's panorama (`panorama`), zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events; Studio's tile ids by cell and z, with what each draws, for `gm.data` (in the root's `studio_tiles` metadata) | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events and tile tables |
 | the TileSet and its textures | Studio's tilesets, halved to 16 px |
+| the panoramas | the panorama of each map's tileset (`Tilesets.rxdata`, by the map file's `tileset_id`), `graphics/panoramas/` |
 | common events | the project's common events |
 | emotions (`res://particles/`) | Studio's particles |
 | `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
@@ -154,6 +157,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `swamp` | int | 1 the swamp border, 2 the deep swamp ([Make the player walk](Make-the-player-walk)) |
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `stairs` | Vector2i | the side stairs, left (417) and right (420); the stairs down (418) and up (419). A step on them goes a speed lower from speed 2 up (`stairs_factor` 0.5, `stairs_slowest` 0.9375) |
+| `side_slope` | Vector2i | the side slopes, rising left (415) and right (423) |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `arrow` | Vector2i | the Rocket hideout's arrows 432 to 439: left, down, up, right, twice |
@@ -187,9 +191,11 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `result_flags`: `won`, `lost`, `fled` and `blown_away`, `foe_fled`, `caught` | `switch_37`, `switch_36`, `switch_35`, `switch_34`, `switch_38` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
+| `map` | `transition_value`, `transitions`, `zoom_flag` | `variable_32` (1 the circle, 2 the sweep), `switch_15` (the zoom onto a map no one warps out of): a transfer's own transition, as the script word `to(map, event, transition, …)` sets them |
 | `ride` | `surf_on_bump`, `current_turns`, `hole_event`, `hole_warps` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole), map 7's holes 35 cells down it (the reference's only ones) |
 | `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
+| `map` | `links_off_flag` | `switch_6`: on as a map is set up, it shows none of its links |
 | `map` | `fly_event`, `fly_values` | 15 (Fly's flight), `variable_26`, `variable_27`, `variable_28`: the map's number, x and y, as Fly's common event reads them |
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
@@ -219,7 +225,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `credits.json`, from `import_data.gd` | written over |
-| `audio.json`, `boxes.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
+| `audio.json`, `boxes.json`, `display.json`, `summary.json`, `weather.json`; `battle.json`'s doll pictures, from `import_data.gd` | only the fields the game's file lacks are added |
 | `battle_animations.json` | only the rows each table lacks are added: a row you changed is kept |
 | `project.godot` *Input Map* | only the keys an action lacks |
 | a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |

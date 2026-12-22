@@ -352,6 +352,22 @@ Why: the chance was drawn twice, by the wild encounter or Studio's
 one draw, in the maker alone, makes it count everywhere. Changed
 2026-12-08, one tool for one subject.
 
+### PKM-141 A shiny chance is one more draw after the code's; more tries add to the Shiny Charm's
+
+`shiny_chance` (0 to 1) draws once, after the code, and makes the
+Pokémon shiny below it, as a Studio group's rate; `shiny: false` still
+wins. Not given, nothing more is drawn. `shiny_tries` adds tries at the
+code to the Shiny Charm's (a fishing chain's, ENC-067). Each Pokémon made
+is told (`pokemon_made`).
+
+- **Given** a chance of 0.25 and codes never shiny, **when** 2000 are
+  made, **then** about 500 are shiny; with `shiny: false`, none.
+- **Given** 2 more tries, **when** the first two codes are not shiny,
+  **then** a third is drawn.
+
+Tests: `tests/party/shiny_chance_test.gd::test_a_shiny_chance_is_one_more_draw_after_the_code_s`,
+`tests/party/shiny_chance_test.gd::test_more_tries_add_to_the_shiny_charm_s`
+
 ### PKM-025 Shininess may be forced either way
 
 - **Given** `shiny: false`, **when** a shiny code is drawn, **then** the
@@ -385,6 +401,45 @@ Tests: `tests/party/pokemon_test.gd::test_the_nature_from_the_code_s_high_bits_m
   female Meowstic is form 1.
 
 Tests: `tests/party/pokemon_test.gd::test_unown_s_form_follows_its_code_meowstic_s_its_gender`
+
+### PKM-138 Burmy made with no form given wears the cloak of where the player stands
+
+As the reference's: Plant in grass, Trash on bare ground inside, Sandy
+anywhere else (a cave, sand, water, bare ground outside), and Sandy with
+no player or no map. The place is the battle place of the player's cell
+and the map's `outside` (`player_place()` of `WgEncountersService`, the
+maker's `where`). A form given is kept; a wild group's -1 is left to the
+rule. This is not the cloak a battle gives as it ends (BTL-181), which
+puts Plant on bare ground outside.
+
+- **Given** the player in grass inside, **when** Burmy is made, **then**
+  Plant; on bare ground inside, Trash; outside on bare ground or on water,
+  Sandy.
+- **Given** form 1 given, **then** form 1.
+
+Tests: `tests/party/made_forms_test.gd::test_burmy_s_cloak_is_trash_on_bare_ground_inside_plant_in_grass_sandy_else`,
+`tests/party/made_forms_test.gd::test_a_burmy_made_takes_the_cloak_of_where_the_player_stands`
+
+### PKM-139 Deerling and Sawsbuck made with no form given take the season of the date
+
+As the reference's: Spring (0) from March 21, Summer (1) from June 21,
+Autumn (2) from September 21, Winter (3) from December 21; a 13th month,
+Spring. The date is the maker's `date`: the player's calendar, or in a
+Studio project or a game made of one the game's calendar (variables
+15 and 16), the player's with switch 7; the player's again once Studio's
+bindings are released, unless the game gave its own since. A form given is kept.
+
+- **Given** July 2, **when** Deerling is made, **then** Summer; October 2,
+  Sawsbuck Autumn.
+- **Given** a Studio project, month 7 of the game's calendar, **then**
+  Summer; month 13, Spring; with switch 7, the player's calendar.
+
+Tests: `tests/party/made_forms_test.gd::test_deerling_s_season_turns_on_the_21st_of_march_june_september_and_december`,
+`tests/party/made_forms_test.gd::test_deerling_and_sawsbuck_made_take_the_season_of_the_date`,
+`tests/party/made_forms_test.gd::test_in_a_studio_project_the_season_is_the_game_s_calendar_s_or_the_player_s_clock_s`,
+`tests/studio/bindings_test.gd::test_the_clock_the_dive_and_the_paths_costs_are_bound`,
+`tests/studio/bindings_test.gd::test_released_everything_is_given_back`,
+`tests/studio/bindings_test.gd::test_released_a_date_the_game_gave_since_is_kept`
 
 ### PKM-029 It knows the last four moves it learnt by level, in level order
 
@@ -1258,6 +1313,20 @@ of that value.
 
 Tests: `tests/party/evolution_test.gd::test_the_tile_the_player_stands_on_holds_by_its_data`
 
+### PKM-140 Evolved, it takes the form its held item or its moves give
+
+As the reference works the form out again after an evolution
+(`follow_item()` and `follow_moves()` of `WgPokemon`), before its HP is
+set: Type: Null holding a memory evolves into that memory's Silvally; a
+form given by the evolution that its item does not give is form 0.
+
+- **Given** Type: Null holding Fire Memory, **when** it evolves into
+  Silvally, **then** form 10; holding none, given form 1, form 0.
+- **Given** a Pokémon knowing Secret Sword, **when** it evolves into
+  Keldeo, **then** form 1.
+
+Tests: `tests/party/item_form_test.gd::test_evolved_it_takes_the_form_its_item_and_its_moves_give`
+
 ## The Pokérus
 
 ### PKM-130 A strain lasts its number modulo 4 plus 1 days; infected or cured, a Pokémon is not infected again
@@ -1760,8 +1829,8 @@ and is cured. The Nuzlocke mode on buries the knocked out at once
 
 Why: cured at 1 HP is the fourth generation's (Bulbapedia, Poképédia) and
 the reference's with its switch 77 off; knocked out, the first three
-generations' and the reference's with it on. A whole party knocked out is
-not sent back to a Pokémon Center, as the reference's.
+generations' and the reference's with it on. A whole party knocked out
+blacks out: PKM-162.
 
 - **Given** poisoned at 2 HP, badly poisoned at 3, poisoned at 1, **when**
   the fourth step, **then** each at 1 HP, cured; poisoned at 3, 2 HP,
@@ -1793,6 +1862,41 @@ each, in the party's order. Played, nothing more plays.
 Tests: `tests/party/field_steps_test.gd::test_brought_down_to_1_hp_it_is_cured_there_then_said_after_the_sound_and_flash`,
 `tests/party/field_steps_test.gd::test_poison_plays_at_the_step_s_end_after_the_repel_before_the_hatching_and_battle`,
 `tests/party/field_steps_test.gd::test_poison_alone_at_the_step_s_end_plays_too`
+
+### PKM-162 Poison knocking the last Pokémon able out, the player blacks out as from a wild battle lost
+
+Its fainting said, poison plays a wild battle's defeat (BTL-106's path):
+"{player} has no more Pokémon that can fight!", "{player} panicked and
+dropped ${money}...", "{player} blacked out!" (the `lost_texts`, as the
+battle screen's), the money lost as a battle's (`lose_money()`); the
+`blacked_out` hook runs on the map, given null (no battle); then the
+player goes to the `battle` config's return point, facing up, through a
+fade (the map config's `fade_seconds`), the `defeat_common_event`
+started; no return point, the party is healed where it stands. Nothing
+else plays on that step: a wild Pokémon met on it starts no battle. An
+egg left is not able. A save restored forgets a black out not played.
+
+Why: the first three generations black the player out when poison knocks
+the last Pokémon out on the map, as a battle lost: money lost, sent back
+to the last Pokémon Center (Bulbapedia, Poképédia). The reference has no
+such black out: its party stays knocked out where it stands.
+
+- **Given** the faint flag, a poisoned Pokémon at 1 HP and an egg, a
+  return point in town, $500, **when** the fourth step plays, **then**
+  its fainting, the three defeat lines with $240 dropped, $260 left, the
+  hook given null on the field, the player in town at (5, 6) facing up
+  through the fade, the common event wanted, the party left to it.
+- **Given** one knocked out and one standing, **when** played, **then**
+  no black out; the last one down with no return point, both healed
+  where they stand.
+- **Given** a black out not played, **when** a save is restored and
+  poison hurts again, **then** no black out.
+- **Given** a wild Pokémon met on the step that blacks out, **when** the
+  step ends, **then** the Repel's words, no battle.
+
+Tests: `tests/party/field_steps_test.gd::test_the_last_able_knocked_out_by_poison_blacks_out_as_a_wild_battle_lost`,
+`tests/party/field_steps_test.gd::test_a_survivor_keeps_the_player_standing_no_return_point_heals_where_it_stands`,
+`tests/party/field_steps_test.gd::test_blacked_out_by_poison_on_a_step_no_battle_starts`
 
 ### PKM-158 Every 128th step counted, one time in two, each but an egg gains 2, 2 or 1 friendship, its ball and item multiplying
 

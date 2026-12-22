@@ -3,10 +3,12 @@ extends GdUnitTestSuite
 # What each step on the map does to the party (`WgFieldSteps`): poison
 # hurts the poisoned every fourth step counted, cures one brought to 1 HP
 # or knocks it out under its flag, the Nuzlocke mode burying it, and plays
-# at the step's end; walking makes the party friendlier; the save keeps
-# the steps counted.
+# at the step's end; the last one able knocked out, the player blacks out
+# as from a wild battle lost; walking makes the party friendlier; the save
+# keeps the steps counted.
 
 const World := preload("res://tests/support/walking_world.gd")
+const MapBuilder := preload("res://tests/support/map_builder.gd")
 
 var _world: World
 var _steps: WgFieldSteps
@@ -245,6 +247,179 @@ func test_poison_alone_at_the_step_s_end_plays_too() -> void:
 	await await_idle_frame()
 	assert_array(_audio.played).is_equal(["play poison"])
 	assert_bool(_steps.has_news()).is_false()
+
+
+## Two maps saved, field and town (number 3); the player on field; the
+## return point town (5, 6), common event 3 after a defeat: the player.
+func _return_point() -> WgWalker:
+	(_world.config.get_config(&"map") as WgMapConfig).numbers[3] = &"town"
+	var build := MapBuilder.new(_world.sandbox)
+	for id: String in ["field", "town"]:
+		var made := build.map(&"", Vector2i(12, 12))
+		MapBuilder.spawn(made, "Spawn", _world.tiles.center_of(Vector2i(1, 1)), Vector2i.DOWN)
+		build.save(id, made)
+	_world.map({}, Vector2i(12, 12))
+	var player := _world.walker(Vector2i(0, 0))
+	_world.maps.traveller = player
+	await _world.maps.go_to(&"field", &"Spawn")
+	var rules := _world.battles.config()
+	rules.return_map_variable = "variable_47"
+	rules.return_x_variable = "variable_48"
+	rules.return_y_variable = "variable_49"
+	rules.defeat_common_event = 3
+	for value: Array in [[&"variable_47", 3], [&"variable_48", 5], [&"variable_49", 6]]:
+		_world.story.set_value(value[0], value[1])
+	return player
+
+
+## The `blacked_out` hook's runs: what it was given, the map it ran on.
+func _blacked_out() -> Array:
+	var blacked := []
+	_world.hooks.add(
+		&"blacked_out",
+		&"test",
+		func(battle: Object) -> void: blacked.append([battle, _world.maps.current_id])
+	)
+	return blacked
+
+
+func test_the_last_able_knocked_out_by_poison_blacks_out_as_a_wild_battle_lost() -> void:
+	var player := await _return_point()
+	var blacked := _blacked_out()
+	_world.trainer.name = "Red"
+	_world.bag.add_money(500)
+	_world.party.config().poison_faint_flag = "hard"
+	_world.story.set_flag(&"hard")
+	var gone := _member(&"poison", 1)
+	gone.nickname = "Gone"
+	# An egg is not able: it does not keep the player standing.
+	var egg := _member()
+	egg.steps_left = 5
+	# Sent back through the fade, not under a black battle screen.
+	_world.screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
+	(_world.config.get_config(&"map") as WgMapConfig).fade_seconds = 0.0
+	var opened: Array[StringName] = []
+	_world.screens.screen_opened.connect(
+		func(screen_name: StringName, _screen: WgScreen) -> void: opened.append(screen_name)
+	)
+	_walk(4)
+	var result := [null]
+	var playing := func() -> void: result[0] = await _steps.play()
+	playing.call()
+	var said: Array[String] = []
+	for _text in 4:
+		said.append(await _written())
+		_press("ui_accept")
+	for _frame in 5:
+		await await_idle_frame()
+	assert_array(said).is_equal(
+		[
+			"Gone fainted!",
+			"Red has no more Pokémon that can fight!",
+			"Red panicked and dropped $240...",
+			"Red blacked out!"
+		]
+	)
+	assert_bool(result[0]).is_true()
+	# Dropped as a wild battle lost: the first payout, 8, times level 30.
+	assert_int(_world.bag.money).is_equal(260)
+	# The hook ran on the map the player blacked out on, given no battle.
+	assert_array(blacked).is_equal([[null, &"field"]])
+	assert_str(_world.maps.current_id).is_equal("town")
+	assert_array([player.cell, player.facing]).is_equal([Vector2i(5, 6), Vector2i.UP])
+	assert_array(opened).contains([&"transition_fade"])
+	assert_array(_world.screens.stack()).is_empty()
+	# The common event heals: the party is left to it.
+	assert_bool(_world.events.commons.is_common_wanted()).is_true()
+	assert_int(gone.hp).is_equal(0)
+	# Played once: poison hurting again blacks out no more.
+	gone.hp = 20
+	gone.status = &"poison"
+	_walk(4)
+	var again := _play()
+	for _frame in 3:
+		await await_idle_frame()
+	assert_array([again[0], _world.dialogue.is_open(), gone.hp]).is_equal([true, false, 19])
+
+
+func test_a_survivor_keeps_the_player_standing_no_return_point_heals_where_it_stands() -> void:
+	_world.trainer.name = "Red"
+	_world.party.config().poison_faint_flag = "hard"
+	_world.story.set_flag(&"hard")
+	var gone := _member(&"poison", 1)
+	var standing := _member()
+	_walk(4)
+	var done := _play()
+	await _written()
+	_press("ui_accept")
+	for _frame in 3:
+		await await_idle_frame()
+	assert_bool(done[0]).is_true()
+	assert_array([gone.hp, standing.hp, _world.dialogue.is_open()]).is_equal([0, 20, false])
+	# The last one down, no return point: healed where it stands.
+	standing.status = &"poison"
+	standing.hp = 1
+	_walk(4)
+	var result := [null]
+	var playing := func() -> void: result[0] = await _steps.play()
+	playing.call()
+	for _text in 4:
+		await _written()
+		_press("ui_accept")
+	for _frame in 3:
+		await await_idle_frame()
+	assert_bool(result[0]).is_true()
+	assert_array([gone.hp, standing.hp, standing.status]).is_equal(
+		[gone.max_hp(), standing.max_hp(), &""]
+	)
+	# A save restored forgets a black out not played: poison after it
+	# hurts, no more.
+	standing.status = &"poison"
+	standing.hp = 1
+	gone.hp = 0
+	_walk(4)
+	_steps.restore({"steps": 4})
+	standing.hp = 20
+	standing.status = &"poison"
+	_walk(4)
+	var again := _play()
+	for _frame in 3:
+		await await_idle_frame()
+	assert_array([again[0], _world.dialogue.is_open(), standing.hp]).is_equal([true, false, 19])
+
+
+func test_blacked_out_by_poison_on_a_step_no_battle_starts() -> void:
+	_world.party.config().poison_faint_flag = "hard"
+	_world.story.set_flag(&"hard")
+	_member(&"poison", 1)
+	var fake := FakeEncounters.new(
+		_world.paths,
+		_world.logger,
+		_world.config,
+		_world.maps,
+		_world.story,
+		_world.species,
+		_world.tiles,
+		_world.hooks,
+		_world.pokedex,
+		_world.dialogue
+	)
+	fake.party = _world.party
+	_audio.order = fake.order
+	_world.walkers.encounters = fake
+	_world.map()
+	var player := _world.walker(Vector2i(2, 2))
+	_world.maps.traveller = player
+	_steps.steps = 3
+	player.step(Vector2i.RIGHT)
+	player.advance(1.0)
+	for _text in 4:
+		await _written()
+		_press("ui_accept")
+	for _frame in 5:
+		await await_idle_frame()
+	assert_array(fake.order).is_equal(["repel"])
+	assert_bool(_world.walkers.is_busy(player)).is_false()
 
 
 func test_every_128th_counted_step_one_time_in_two_each_but_an_egg_gains_friendship() -> void:

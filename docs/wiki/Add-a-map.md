@@ -57,6 +57,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 | `shade` | white | multiplies the day's tint outside: a dark wood |
 | `weather` | empty | its own weather, whatever is on elsewhere ([Add weather](Add-weather)) |
 | `battle_background` | none | the background of the battles fought on it, 320×240; none: the battle screen draws its own |
+| `panorama` | none | a picture repeated under all its tiles, from its top left corner over its `size`, seen through their clear pixels (a puddle's water over the sky); needs `size` |
 
 A setting a zone does not carry, and that only some maps need, is a node of your own inside the map: `map.find_part(MyDarkness)` returns the first node of that script or class.
 
@@ -72,10 +73,13 @@ A setting a zone does not carry, and that only some maps need, is a node of your
 |---|---|---|
 | `tile_size` | `16` | a tile's side, in game pixels |
 | `fade_seconds` | `0.25` | the length of a warp's transition |
+| `transition_value`, `transitions` | empty, none | a story value and the transition each number names (`{"1": "circle", "2": "sweep"}`): while the value is above 0, an event's transfer goes through that transition, whatever it asked for, and sets the value back to 0 |
+| `zoom_flag` | empty | a story flag: while on, an event's transfer with no transition (`none`) onto a map whose `warp_out` is off goes through the zoom |
 | `numbers` | none | the map each number names, for an event's transfer by variables |
 | `kept_maps` | `12` | how many map scenes stay read once left; `0` keeps none |
 | `solid_layers`, `edge_layers` | `[1, 2]`, `[4, 5]` | the physics layers of each level ([Set up tiles](Set-up-tiles)) |
 | `fly_flag`, `dig_flag` | empty | story flags set at each arrival: on while the map is outside and `warp_out` (one flies out), while it is inside and `warp_out` (one digs out); a script may set them until the next arrival |
+| `links_off_flag` | empty | a story flag: on as the player arrives on a map or crosses into one, that map shows none of the maps it links to, and the camera stays within it |
 | `fly_event`, `fly_values` | 0, none | the common event that takes Fly's flight, its three story values given the fly point's map number (`numbers`, 0 if none), x and y first; 0: the engine takes the player there itself, facing down |
 | `way_back_values` | none | three story values: a warp from a map the `fly_flag` holds on onto one the `dig_flag` holds on keeps the map left's number and the player's cell on it, from its origin; an Escape Rope's transfer by variables takes it back there |
 

@@ -1596,12 +1596,13 @@ fainted, it takes its own form and ability back as it leaves the field
 Tests: `tests/battle/primal_orb_test.gd::test_a_primal_switched_out_stays_primal_and_comes_back_unsaid`,
 `tests/battle/primal_orb_test.gd::test_a_fainted_primal_takes_its_own_form_and_ability_back_as_it_leaves`
 
-### HLD-111 Out of battle, Giratina, Genesect, Arceus and Silvally take the form their item gives
+### HLD-111 Out of battle, Giratina, Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take the form their item gives
 
 As the reference's, whenever the item is given or taken, and as the
 Pokémon is made: Giratina is form 1 (Origin) holding Griseous Orb, else
-form 0; Genesect, Arceus and Silvally take the form at their drive's,
-plate's or memory's place (`ITEM_FORMS` of `WgPokemonService`), form 0
+form 0; Genesect, Arceus, Silvally, Zacian, Zamazenta and Ogerpon take
+the form at their drive's, plate's, memory's, rusted sword's or shield's,
+or mask's place (`ITEM_FORMS` of `WgPokemonService`), form 0
 for any other item, none, or a form their species has not. Only what the
 main games change follows: the form, its ability (by its place) and its
 stats; the HP stays as it is (each of these species' forms has the same
@@ -1613,14 +1614,33 @@ from a save, unbound, keeps the form it was saved with.
   1, Levitate, a higher Attack, the same HP; given another item or none,
   form 0 and Pressure.
 - **Given** a Giratina made holding Griseous Orb, **then** form 1.
-- **Given** Arceus, Silvally or Genesect given each item, **then** the
-  form at its place; another item or none, form 0; a form the species has
-  not, form 0.
+- **Given** Arceus, Silvally, Genesect, Zacian, Zamazenta or Ogerpon
+  given each item, **then** the form at its place (Zacian Crowned with the
+  Rusted Sword, Ogerpon form 3 with the Cornerstone Mask); another item
+  or none, form 0; a form the species has not, form 0.
 - **Given** another species, or an unbound Pokémon, **then** its form
   kept.
 
 Tests: `tests/party/item_form_test.gd::test_giratina_is_origin_holding_griseous_orb_given_or_taken`,
 `tests/party/item_form_test.gd::test_giratina_made_holding_its_orb_is_origin`,
-`tests/party/item_form_test.gd::test_arceus_silvally_and_genesect_take_their_item_s_form_at_its_place`,
+`tests/party/item_form_test.gd::test_arceus_silvally_genesect_zacian_zamazenta_and_ogerpon_take_their_item_s_form`,
 `tests/party/item_form_test.gd::test_a_form_its_species_has_not_is_form_0`,
 `tests/party/item_form_test.gd::test_another_species_or_an_unbound_pokemon_keeps_its_form`
+
+### HLD-112 An item given, taken or moved on the party screen that changes a form says so after
+
+As the reference's: after "is now holding", "Took… and gave it…" or
+"Received…", "{pokemon} changed Forme!" (`changed_form_text`) when its
+form is no longer the one it had; items moved between two, the picked
+one's first, then the other's; nothing more when no form changed. The HP
+stays as HLD-111 says.
+
+- **Given** Giratina, **when** it is given Griseous Orb in place of an Oran
+  Berry, **then** the swap's words, then "Giratina changed Forme!"; taken,
+  the same after "Received…".
+- **Given** two Giratina, the picked one holding Griseous Orb, **when**
+  their items are moved, **then** the picked one's words first, then the
+  other's.
+
+Tests: `tests/party/form_items_test.gd::test_an_item_given_or_taken_that_changes_the_form_says_so_after`,
+`tests/party/form_items_test.gd::test_items_moved_between_two_that_change_forms_say_the_picked_one_s_first`

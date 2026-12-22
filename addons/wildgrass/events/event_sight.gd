@@ -18,7 +18,8 @@ func _init(service: WgEventsService) -> void:
 ## not (step 7d). The action key, pressed by the player facing it, is seen
 ## too. A player with no Pokémon able to fight is seen, as the reference's
 ## (an event may stop one that has none), unless `able_to_fight`: a
-## trainer's sight, no battle could start.
+## trainer's sight, no battle could start. Seen, a running player walks the
+## rest of its step (`WgPlayerInput.walk_on()`), as the reference's.
 func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := false) -> bool:
 	var events := _events()
 	var player := events.maps.traveller as WgWalker
@@ -33,6 +34,7 @@ func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := fals
 	):
 		return false
 	if Input.is_action_just_pressed(&"ui_accept") and player.cell + player.facing == watcher.cell:
+		WgPlayerInput.walk_on(player)
 		return true
 	var ahead := watcher.facing
 	var across := Vector2i(ahead.y, ahead.x)
@@ -53,6 +55,7 @@ func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := fals
 		if not tiles.can_step(at, path[index], watcher.level, watcher):
 			return false
 		at += path[index]
+	WgPlayerInput.walk_on(player)
 	return true
 
 
