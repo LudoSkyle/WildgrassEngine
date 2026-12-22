@@ -13,9 +13,9 @@ const CHOOSING: Array[StringName] = [&"menu", &"moves", &"targets"]
 ## Ends `screen`'s battle as `how` (`won`, `lost`, `fled`, `caught`), from
 ## the player's choice: now, or the next one if its turn is playing or
 ## another screen shows. Won: the trainers' words and money, no
-## experience. Caught: the foe in front, by a ball that never fails; the
-## buzzer, and the battle goes on, where no ball could. False if it did not
-## end it.
+## experience. Caught: the first foe standing, by a ball that never fails;
+## the buzzer, and the battle goes on, where no ball may (`can_catch()`).
+## False if it did not end it.
 static func end(screen: WgBattleScreen, how: StringName) -> bool:
 	var battle := screen.battle
 	while not (screen.is_freed() or battle.is_over() or screen.phase in CHOOSING):

@@ -98,6 +98,21 @@ func test_a_key_catches_a_foe_of_full_hp_the_bag_untouched() -> void:
 	assert_array(_world.bag.held()).is_empty()
 
 
+func test_of_two_foes_standing_the_first_is_caught_a_locked_zone_too() -> void:
+	_party(2)
+	var first := _world.make(&"flamon", [&"tackle"], 50)
+	first.form_data().catch_rate = 45
+	var fought := _world.battle(
+		_world.party.all(), [first, _world.make(&"plainmon", [&"tackle"], 50)]
+	)
+	fought.setup.double = true
+	fought.setup.catch_locked = true
+	_world.inputs.assign(["key:F7"])
+	assert_str(await _world.play(fought)).is_equal("caught")
+	assert_int(_world.party.size()).is_equal(3)
+	assert_that(_world.party.all()[2].species).is_equal(&"flamon")
+
+
 func test_where_no_ball_catches_the_buzzer_then_the_battle_goes_on() -> void:
 	_party()
 	var barred := _wild()

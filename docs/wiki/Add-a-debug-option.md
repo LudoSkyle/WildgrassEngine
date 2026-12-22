@@ -122,7 +122,7 @@ On the **Engine** page (`&"engine"`), in this order:
 
 **Choose the foes** starts a wild battle against one foe or two (a double), each of the species and the level you choose; lost, the player is not sent back.
 
-**In a battle**, a key each ends it: *F4* won, *F5* lost, *F6* fled, *F7* the foe caught (the buzzer where no ball could catch it). Pressed while a turn plays, it acts at the next choice. Won so, a trainer gives its money but no Pokémon gains experience. They work only while the Debug entry shows.
+**In a battle**, a key each ends it: *F4* won, *F5* lost, *F6* fled, *F7* the first foe caught, even with two standing (the buzzer in a trainer's battle, where balls are forbidden, for a species no ball catches, or with no room for it). Pressed while a turn plays, it acts at the next choice. Won so, a trainer gives its money but no Pokémon gains experience. They work only while the Debug entry shows.
 
 **Edit a Pokémon** changes one thing at a time, and the change is the game's, saved with it: species, form (when it has several), level (up to the level limit), IVs (0 to 31), EVs (within the `pokemon` config's `max_ev` and `max_ev_total`), nature, ability (its form's first, then every other), each move, the item held (the bag is untouched), shiny or not. A new species keeps the level, the HP lost, the moves and the nickname; its ability and gender become ones it has. Its experience follows its level.
 

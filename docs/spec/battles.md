@@ -3761,15 +3761,20 @@ Why: no foe was knocked out; the reference gives none either.
 Tests: `tests/debug/battle_tools_test.gd::test_a_key_loses_and_blacks_the_player_out`,
 `tests/debug/battle_tools_test.gd::test_a_key_flees_from_the_target_where_running_away_is_refused`
 
-### BTL-273 Caught at once, the foe in front is caught in a Poké Ball the bag does not lose; the buzzer where no ball could
+### BTL-273 Caught at once, the first foe standing is caught in a Poké Ball the bag does not lose; the buzzer in a battle no ball may catch in
 
 A trainer's battle, balls forbidden, a species no ball catches, no room in
-the party nor in the boxes: the battle goes on.
+the party nor in the boxes: the battle goes on. What only stops a ball for
+now does not: two foes standing (the first is caught, the battle ends),
+one out of sight, a zone the Nuzlocke mode locked.
 
 - **Given** a foe of full HP, **when** it is caught at once, **then** it
   joins the party, in a `poke_ball`.
+- **Given** two foes standing in a locked zone, **when** one is caught at
+  once, **then** the first joins the party and the battle is over.
 
 Tests: `tests/debug/battle_tools_test.gd::test_a_key_catches_a_foe_of_full_hp_the_bag_untouched`,
+`tests/debug/battle_tools_test.gd::test_of_two_foes_standing_the_first_is_caught_a_locked_zone_too`,
 `tests/debug/battle_tools_test.gd::test_where_no_ball_catches_the_buzzer_then_the_battle_goes_on`,
 `tests/debug/battle_tools_test.gd::test_a_species_no_ball_catches_the_buzzer_too`,
 `tests/debug/battle_tools_test.gd::test_with_no_room_for_it_the_buzzer_too`
