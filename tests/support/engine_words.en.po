@@ -771,6 +771,54 @@ msgstr "Give a Pokémon"
 msgid "wg.debug.given"
 msgstr "{pokemon} was given."
 
+msgid "wg.debug.edit"
+msgstr "Edit a Pokémon"
+
+msgid "wg.debug.edit.box"
+msgstr "{box}: {count}"
+
+msgid "wg.debug.edit.pokemon"
+msgstr "{pokemon} Lv. {level}"
+
+msgid "wg.debug.edit.species"
+msgstr "Species: {value}"
+
+msgid "wg.debug.edit.form"
+msgstr "Form: {value}"
+
+msgid "wg.debug.edit.level"
+msgstr "Level: {value}"
+
+msgid "wg.debug.edit.level_ask"
+msgstr "Which level?"
+
+msgid "wg.debug.edit.ivs"
+msgstr "IVs"
+
+msgid "wg.debug.edit.evs"
+msgstr "EVs"
+
+msgid "wg.debug.edit.nature"
+msgstr "Nature: {value}"
+
+msgid "wg.debug.edit.ability"
+msgstr "Ability: {value}"
+
+msgid "wg.debug.edit.move"
+msgstr "Move {number}: {value}"
+
+msgid "wg.debug.edit.item"
+msgstr "Held item: {value}"
+
+msgid "wg.debug.edit.none"
+msgstr "none"
+
+msgid "wg.debug.edit.shiny_on"
+msgstr "Shiny: yes"
+
+msgid "wg.debug.edit.shiny_off"
+msgstr "Shiny: no"
+
 msgid "wg.debug.species_heading"
 msgstr "Species: {count}, {missing} incomplete"
 

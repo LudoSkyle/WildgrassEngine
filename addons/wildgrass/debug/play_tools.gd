@@ -4,6 +4,7 @@
 extends RefCounted
 
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")
+const _PickLines := preload("res://addons/wildgrass/debug/pick_lines.gd")
 
 ## The page the tools stand on.
 const PAGE := _Debug.ENGINE
@@ -157,11 +158,7 @@ func heal() -> bool:
 
 ## A line per species, giving one at the config's `give_level`.
 func give_lines() -> Array:
-	var found := []
-	for id: StringName in _s.species.ids():
-		var species := _s.species.find(id)
-		found.append({"label": _label(species.name), "action": give.bind(id)})
-	return found
+	return _PickLines.species(_s, give)
 
 
 ## Gives a Pokémon of species `id` at the config's `give_level`, as a

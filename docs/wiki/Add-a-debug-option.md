@@ -12,9 +12,10 @@ This page covers the debug tools: the pause menu's Debug entry, the engine's too
 A tool is an **id**, a **label**, and an **action** (a callable, awaited):
 
 - the action returns **true to keep the page open** (a setting cycled in place, its label read again);
+- it returns **`WgDebugService.BACK` to go up a page**, to the line it was opened from (a choice made on a page of choices);
 - it returns **false to close the tools and the pause menu**: what it asked with `Wildgrass.debug.then()` (a message, a warp) then runs over the game.
 
-A page lists its tools, then *Back*. Up and down move round, confirm runs a line, cancel goes back a page.
+A page lists its tools, then *Back*. Up and down move round, left and right ten lines at a time, confirm runs a line, cancel goes back a page.
 
 What a tool forces outside the game's state (the hour, the speed, walls, encounters) lasts until changed or the game quits, and is never saved. What it changes in the game's state (the bag, the Pokédex, quests, the followers, the weather on) is saved with it.
 
@@ -114,10 +115,13 @@ On the **Engine** page (`&"engine"`), in this order:
 | `test_battle` | Test a battle | a page: *A wild Pokémon here* (one of the player's ground, as Sweet Scent draws it), then a line per trainer; the battle starts once the tools close |
 | `heal_party` | Heal the party | every Pokémon of the party healed: HP, PP, status |
 | `give_pokemon` | Give a Pokémon | a page: a line per species; one given at the config's `give_level`, to the party, else to the PC. Hidden with no species |
+| `edit_pokemon` | Edit a Pokémon | a page: a line per Pokémon of the party, then per box holding some; each opens what may be changed in it (below). Hidden with no Pokémon |
+
+**Edit a Pokémon** changes one thing at a time, and the change is the game's, saved with it: species, form (when it has several), level (up to the level limit), IVs (0 to 31), EVs (within the `pokemon` config's `max_ev` and `max_ev_total`), nature, ability (its form's first, then every other), each move, the item held (the bag is untouched), shiny or not. A new species keeps the level, the HP lost, the moves and the nickname; its ability and gender become ones it has. Its experience follows its level.
 
 Hold the config's `walk_through_key` (*Ctrl* by default) while walking: the player goes through tiles and characters, bumps into nothing, and meets no wild Pokémon; events stepped on still start. It works only while the Debug entry shows.
 
-`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `through_walls`, `speed`; the four last tools through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`).
+`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `through_walls`, `speed`; the tools from *Flags and values* to *Give a Pokémon* through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`; a Pokémon changed through `Wildgrass.debug_tools.editor`: `set_species(pokemon, &"pichu")`, `set_level()`, `set_nature()`, `set_ability()`, `set_move()`, `set_item()`, `toggle_shiny()`).
 
 ## The debug config
 

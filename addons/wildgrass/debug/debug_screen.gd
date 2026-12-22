@@ -1,8 +1,9 @@
 ## The debug tools' screen: a page at a time, its lines then Back, in a
 ## column against the top left corner that scrolls with the cursor. Up and
-## down move round, confirm runs a tool or opens a page, cancel goes back a
-## page, and from the first closes. The engine's scene uses Godot's default
-## theme; a game points `wildgrass/screens/debug` to its own.
+## down move round, left and right ten lines without going round, confirm
+## runs a tool or opens a page, cancel goes back a page, to the line it was
+## opened from, and from the first closes. The engine's scene uses Godot's
+## default theme; a game points `wildgrass/screens/debug` to its own.
 ##
 ## Opened by `Wildgrass.debug`; arguments: `debug`, `dialogue`, `texts`.
 class_name WgDebugScreen
@@ -11,6 +12,9 @@ extends WgScreen
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+
+## How many lines left and right move.
+const PAGE_STEP := 10
 
 @export_group("Nodes")
 ## The page's title.
@@ -26,7 +30,7 @@ var debug: _Debug
 var dialogue: _Dialogue
 var texts: _Texts
 ## The pages open, the last shown: each {"title", "page"} or {"title",
-## "lines"} (a callable).
+## "lines"} (a callable), and "cursor", its line left to open the next.
 var pages: Array[Dictionary] = []
 ## The line under the cursor on the page shown.
 var cursor := 0
@@ -62,18 +66,22 @@ func _on_input(event: InputEvent) -> bool:
 		_move(-1)
 	elif dialogue.is_action(event, "down"):
 		_move(1)
+	elif dialogue.is_action(event, "left"):
+		_jump(-PAGE_STEP)
+	elif dialogue.is_action(event, "right"):
+		_jump(PAGE_STEP)
 	else:
 		return false
 	return true
 
 
-## Back a page; from the first, closes.
+## Back a page, on the line it was opened from; from the first, closes.
 func back() -> void:
 	if pages.size() <= 1:
 		close()
 		return
 	pages.pop_back()
-	cursor = 0
+	cursor = int((pages.back() as Dictionary).get("cursor", 0))
 	refresh()
 
 
@@ -135,6 +143,12 @@ func _move(step: int) -> void:
 	_show_cursor()
 
 
+## Moves the cursor `step` lines, stopping at the first and the last.
+func _jump(step: int) -> void:
+	cursor = clampi(cursor + step, 0, _shown.size() - 1)
+	_show_cursor()
+
+
 func _show_cursor() -> void:
 	for index in _buttons.size():
 		var button := _buttons[index] as BaseButton
@@ -151,24 +165,28 @@ func _follow(scroller: ScrollContainer, button: Control) -> void:
 		scroller.ensure_control_visible(button)
 
 
+## Opens `page` over the one shown, whose line is kept for `back()`.
+func _open_page(page: Dictionary) -> void:
+	(pages.back() as Dictionary)["cursor"] = cursor
+	pages.append(page)
+	cursor = 0
+	refresh()
+
+
 func _run() -> void:
 	var line: Dictionary = _shown[cursor]
 	if line.get("id") == &"back":
 		back()
 		return
 	if not StringName(str(line.get("opens", ""))).is_empty():
-		pages.append({"title": line["label"], "page": line["opens"]})
-		cursor = 0
-		refresh()
+		_open_page({"title": line["label"], "page": line["opens"]})
 		return
 	if (
 		line.get("lines") is Callable
 		and (line["lines"] as Callable).is_valid()
 		and not line.has("action")
 	):
-		pages.append({"title": line["label"], "lines": line["lines"]})
-		cursor = 0
-		refresh()
+		_open_page({"title": line["label"], "lines": line["lines"]})
 		return
 	var action: Variant = line.get("action")
 	if not action is Callable or not (action as Callable).is_valid():
@@ -180,6 +198,8 @@ func _run() -> void:
 		return
 	if stay is bool and stay:
 		refresh()
+	elif stay is StringName and stay == _Debug.BACK:
+		back()
 	else:
 		closed_by_tool = true
 		close()
