@@ -237,6 +237,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.yawn.failed_to_affect": "100059:2048",
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
+	"wg.battle.throat_spray": "100019:950",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
@@ -698,6 +699,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.smoke_ball")
 			or key.begins_with("wg.battle.power_herb")
 			or key.begins_with("wg.battle.white_herb")
+			or key.begins_with("wg.battle.throat_spray")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")
 		):

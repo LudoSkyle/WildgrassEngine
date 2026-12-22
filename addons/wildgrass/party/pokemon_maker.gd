@@ -24,6 +24,8 @@ const SHINY_CHARM_TRIES := 2
 ## The draw from 0 to 99 below which the ability is the first, the second;
 ## else the third.
 const ABILITY_CHANCES: Array[int] = [49, 98, 100]
+## The items giving Giratina its Origin form.
+const ORIGIN_ITEMS: Array[StringName] = [&"griseous_orb", &"griseous_core"]
 ## The items giving each form, at the form's place, as the reference's
 ## (empty: no item gives it), read by `item_form()`.
 const ITEM_FORMS: Dictionary[StringName, Array] = {
@@ -71,6 +73,8 @@ const ITEM_FORMS: Dictionary[StringName, Array] = {
 		&"dark_memory",
 		&"fairy_memory",
 	],
+	&"dialga": [&"", &"adamant_crystal"],
+	&"palkia": [&"", &"lustrous_globe"],
 	&"zacian": [&"", &"rusted_sword"],
 	&"zamazenta": [&"", &"rusted_shield"],
 	&"ogerpon": [&"", &"wellspring_mask", &"hearthflame_mask", &"cornerstone_mask"],
@@ -105,13 +109,16 @@ var move_form_rules: Dictionary[StringName, Callable] = {
 ## Species whose form follows their held item, worked out again whenever
 ## it is given or taken, as it is made too (`follow_item()` of
 ## `WgPokemon`), as the reference's: `{species: Callable(pokemon) -> form}`.
-## Giratina is form 1 (Origin) holding Griseous Orb; Genesect, Arceus,
+## Giratina is form 1 (Origin) holding one of `ORIGIN_ITEMS`, Dialga
+## holding Adamant Crystal, Palkia holding Lustrous Globe; Genesect, Arceus,
 ## Silvally, Zacian, Zamazenta and Ogerpon take the form of their drive,
 ## plate, memory, rusted sword or shield, or mask, its place in
 ## `ITEM_FORMS`; anything else, form 0.
 var item_form_rules: Dictionary[StringName, Callable] = {
 	&"giratina":
-	func(pokemon: WgPokemon) -> int: return 1 if pokemon.held_item == &"griseous_orb" else 0,
+	func(pokemon: WgPokemon) -> int: return 1 if pokemon.held_item in ORIGIN_ITEMS else 0,
+	&"dialga": func(pokemon: WgPokemon) -> int: return item_form(&"dialga", pokemon),
+	&"palkia": func(pokemon: WgPokemon) -> int: return item_form(&"palkia", pokemon),
 	&"genesect": func(pokemon: WgPokemon) -> int: return item_form(&"genesect", pokemon),
 	&"arceus": func(pokemon: WgPokemon) -> int: return item_form(&"arceus", pokemon),
 	&"silvally": func(pokemon: WgPokemon) -> int: return item_form(&"silvally", pokemon),
