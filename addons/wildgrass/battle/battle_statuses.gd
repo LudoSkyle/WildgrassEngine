@@ -85,14 +85,16 @@ static func can_have(target: WgBattler, status: StringName) -> bool:
 ## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words:
 ## first turned by its effects (Contrary), then its preventions (a doll's,
 ## either way; Mist's, down); once changed, its effects told (Defiant).
-## True if it changed.
+## Not `told`, the change's own words are left out: the caller says its
+## (Throat Spray). True if it changed.
 static func change_stage(
 	battle: WgBattle,
 	target: WgBattler,
 	stat: StringName,
 	stages: int,
 	launcher: WgBattler = null,
-	move: WgMove = null
+	move: WgMove = null,
+	told := true
 ) -> bool:
 	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
 		return false
@@ -116,15 +118,16 @@ static func change_stage(
 	battle.events.append(event)
 	# Once a stat changes, whatever its stages, as the reference's.
 	_BattleAnimate.play(battle, target, &"stats", &"rise" if after > now else &"fall")
-	var size := mini(absi(after - now), 3) - 1
-	battle.say(
-		(
-			WgBattle.STAT_KEY
-			+ "%s.%s" % [stat, WgBattle.STAT_CHANGES[size + (0 if stages > 0 else 3)]]
-		),
-		values,
-		target
-	)
+	if told:
+		var size := mini(absi(after - now), 3) - 1
+		battle.say(
+			(
+				WgBattle.STAT_KEY
+				+ "%s.%s" % [stat, WgBattle.STAT_CHANGES[size + (0 if stages > 0 else 3)]]
+			),
+			values,
+			target
+		)
 	for effect in battle.each_effects([target]):
 		effect.on_stat_change_post(battle, target, stat, after - now, launcher, move)
 	return true

@@ -216,6 +216,8 @@ func start() -> Array[WgBattleEvent]:
 		_BattleGo.say_go(self, own)
 	_BattleField.start(self)
 	_BattleEnd.check_over(self)
+	# One leaving already (Eject Pack on an Intimidate).
+	_switch_as_asked()
 	scripted(&"on_begin")
 	return _take_events()
 
