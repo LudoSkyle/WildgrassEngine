@@ -161,6 +161,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.card.started_word": "100034:14",
 	"wg.card.id_word": "100034:2",
 	"wg.graveyard.memory": "9004:0",
+	"wg.hall_of_fame.welcome": "100032:109",
+	"wg.hall_of_fame.champion": "100032:111",
 	"wg.card.time_separator": "100025:6",
 	"wg.card.key_quit": "9000:115",
 	"wg.options.auto_run": "100042:66",

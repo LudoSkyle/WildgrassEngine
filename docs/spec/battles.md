@@ -3282,9 +3282,10 @@ Tests: `tests/battle/graveyard_screen_test.gd::test_the_graveyard_parades_the_fi
 `tests/battle/graveyard_screen_test.gd::test_show_graveyard_shows_it_and_the_list_waits_until_it_closes`,
 `tests/studio/graveyard_look_test.gd::test_studio_s_graveyard_draws_the_hall_of_fame_s_background_and_windows`
 
-Why: the reference shows the graveyard only inside its Hall of Fame,
-which the engine has not; a script shows it alone, so a game opens it
-where it wants (a Hall of Fame later).
+Why: the reference shows the graveyard only inside its Hall of Fame; the
+engine's Hall of Fame opens this screen between its team and its champion
+(HOF-016), and a script shows it alone too, so a game opens it where it
+wants.
 
 ### BTL-135 Under Heal Block, a battle's heals give nothing, some saying so; the bag's items and Regenerator heal all the same
 

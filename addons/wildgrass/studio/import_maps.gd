@@ -161,6 +161,8 @@ func _initialize() -> void:
 					+ "res://addons/wildgrass/studio/look/studio_shop_screen.tscn, "
 					+ "wildgrass/screens/graveyard to "
 					+ "res://addons/wildgrass/studio/look/studio_graveyard_screen.tscn, "
+					+ "wildgrass/screens/hall_of_fame to "
+					+ "res://addons/wildgrass/studio/look/studio_hall_of_fame_screen.tscn, "
 					+ "wildgrass/screens/quests to "
 					+ "res://addons/wildgrass/studio/look/studio_quest_book_screen.tscn, "
 					+ "wildgrass/screens/move_reminder to "

@@ -5,7 +5,7 @@
 ## game written at once (feature 11).
 ## The script context extends it, through the moves' words, its own file being full. The
 ## Studio layer's; nothing of the engine depends on it.
-extends WgScriptContext
+extends "res://addons/wildgrass/studio/studio_hall_of_fame_words.gd"
 
 const _StudioStorage := preload("res://addons/wildgrass/studio/studio_storage.gd")
 const _StudioEnv := preload("res://addons/wildgrass/studio/studio_env.gd")

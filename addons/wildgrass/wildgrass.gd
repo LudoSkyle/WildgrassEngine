@@ -309,6 +309,12 @@ var mining: WgMiningService:
 	set(_value):
 		_refuse_replace(&"mining")
 
+var hall_of_fame: WgHallOfFameService:
+	get:
+		return services.hall_of_fame
+	set(_value):
+		_refuse_replace(&"hall_of_fame")
+
 var audio: WgAudioService:
 	get:
 		return services.audio

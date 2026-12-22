@@ -8,8 +8,8 @@
 ## "discreet" move). Keys wait meanwhile. With the mode off or nobody
 ## buried, it closes at once, as the reference shows nothing then.
 ##
-## The reference shows it only inside its Hall of Fame, which the engine
-## has not: here a script opens it, `show_graveyard()`, or code,
+## The reference shows it only inside its Hall of Fame: here the Hall of
+## Fame opens it (feature 48), a script, `show_graveyard()`, or code,
 ## `Wildgrass.screens.open(&"graveyard")`. The engine's scene draws a plain
 ## window; a game points `wildgrass/screens/graveyard` to its own.
 class_name WgGraveyardScreen

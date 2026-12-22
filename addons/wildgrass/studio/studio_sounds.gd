@@ -43,7 +43,8 @@ const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
 ## Sounds not in the sound design, the reference playing these files: a
 ## ball thrown's (feature 33), a knocked away ball bouncing; the dowsing
 ## machine's, an item found (`gp.search_item`); poison hurting on the map;
-## the mining game's, its music; the picture puzzle's; Voltorb Flip's
+## the mining game's, its music; the Hall of Fame's music and sound (feature
+## 48); the picture puzzle's; Voltorb Flip's
 ## (`kind`: an effect unless said; `volume`: 100 unless said).
 const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},
@@ -54,6 +55,8 @@ const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"dowsing": {"name": "audio/se/nintendo", "pitch": 100.0},
 	"poison": {"name": "audio/se/psn", "pitch": 100.0},
 	"mining": {"name": "audio/bgm/mining_game", "pitch": 100.0, "kind": "music"},
+	"hall_of_fame": {"name": "audio/bgm/Hall-of-Fame", "pitch": 100.0, "kind": "music"},
+	"hall_of_fame_sound": {"name": "audio/se/hall_of_fame_sound", "pitch": 100.0},
 	"mining_ping": {"name": "audio/se/mining_game/ping", "pitch": 100.0},
 	"mining_pickaxe": {"name": "audio/se/mining_game/pickaxe", "pitch": 100.0},
 	"mining_mace": {"name": "audio/se/mining_game/mace", "pitch": 100.0},
