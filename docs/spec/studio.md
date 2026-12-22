@@ -3313,6 +3313,81 @@ Tests: `tests/studio/french_names_test.gd::test_local_switches_and_waits_by_thei
 `tests/studio/pokemon_words_test.gd::test_the_french_names_add_store_and_name_pokemon_as_the_english_ones`,
 `tests/studio/battle_words_test.gd::test_the_wild_battle_word_by_its_french_name`
 
+### STU-348 A message the script waits for, its choices
+
+`await message(text, cancel_type := 0, ...choices)` shows `text` (or the
+line of Studio's file it names, `"19, 168"`) and waits until it is read;
+the player turns to this event first, unless Studio's switch 28
+(`MSG_Noturn`) is on. With choices, it asks them and returns the one
+taken, from 0; `cancel_type`, from 1, the one cancelling takes, 0 none.
+Without choices it returns 0; without a dialogue, -1 (logged).
+
+- **Given** an event left of the player, **when** its script says a
+  message, **then** the player faces it, the script holds until it is
+  read, and gets 0; with switch 28 on, the player stays as it stood.
+- **Given** three choices, **when** the third is taken, **then** 2;
+  cancelled with `cancel_type` 2, 1; with 0, cancelling does nothing.
+- **Given** no dialogue, **when** a message is said, **then** -1, logged
+  once; a yes or no is false.
+
+Tests: `tests/studio/message_words_test.gd::test_a_message_waits_until_read_the_player_turned_to_the_event`,
+`tests/studio/message_words_test.gd::test_a_message_s_choices_return_the_one_taken_and_cancel_takes_cancel_type_s`,
+`tests/studio/message_words_test.gd::test_without_a_dialogue_a_message_is_minus_one_and_a_yes_no_false`
+
+### STU-349 A yes or a no
+
+`await yes_no_choice(text, yes := null, no := null)` asks `text` with the
+engine's yes and no (`wg.yes`, `wg.no`), or the words given; cancelling
+takes the no. True if the yes is taken.
+
+- **Given** the question, **when** the yes is taken, **then** true; the
+  no or a cancel, false; with "Boy" and "Girl", those are the choices.
+
+Tests: `tests/studio/message_words_test.gd::test_yes_no_choice_is_true_on_the_yes_its_cancel_the_no`
+
+### STU-350 Studio's system messages by name
+
+`await show_message(name, options := {})` says Studio's message `name`,
+as `message()`: `received_pokemon`, `give_nickname_question`,
+`is_nickname_correct_qesion`, `pokemon_stored_to_box` (its file 8999),
+`bag_store_item_in_pocket` (its item file, line 9),
+`pokemon_shop_unavailable` (file 9003). `options`, Ruby's keyword
+arguments, give its values as the reference's: `pokemon` (`pokemon_1`…)
+`[VAR PKNAME(000n)]` the species' name and `[VAR PKNICK(000n)]` its own,
+`item` (`item_1`…) `[VAR ITEM2(000n)]` the item's name (its id or Studio's
+number), `num1`, `num2`, `num3` (`num1_1`…) the number codes, `header` a
+text before it, another key (`"[TEAM]"`) that token. Another name: logged,
+nothing said.
+
+- **Given** a nicknamed Pokémon, **when** `received_pokemon` is said with
+  it and a header, **then** the header, the nickname and the species'
+  name show, a second Pokémon's too; an item's message shows its name by
+  Studio's number, its number and a token's value; a line not imported
+  is Studio's own; an unknown name is logged once.
+
+Tests: `tests/studio/message_words_test.gd::test_show_message_says_a_system_message_its_values_from_its_options`
+
+### STU-351 The player's name asked
+
+`await name_player(default_name, character_filename, max_char := 12,
+options := {})` opens the naming screen, `default_name` to start with,
+`max_char` letters at most, the sheet `characters/<character_filename>`
+beside it; the name confirmed is the trainer's. `options`: `message`,
+the question as `[file, line]` of Studio's text files (`[43, 0]`), or a
+text; `set_appearance` (true) gives the player the look of
+`character_filename` without its gender and state ending (`_m_walk`,
+`_f_…`, `_nb…`), whose `m` or `f` sets the gender played. The gender is
+set before the name: the engine's trainer keeps a name for each.
+
+- **Given** `"Red"`, `"hero_f_walk"` and 5, **when** "dy" is typed,
+  **then** the screen allowed 5 letters, a girl named "Reddy" is played,
+  her look `hero`.
+- **Given** `set_appearance = false` and a question, **when** confirmed,
+  **then** "Ash", the look and gender kept, 12 letters allowed.
+
+Tests: `tests/studio/message_words_test.gd::test_name_player_names_the_trainer_and_gives_its_look_and_gender`,
+`tests/studio/message_words_test.gd::test_name_player_s_keywords_its_question_and_no_look`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds

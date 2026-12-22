@@ -268,6 +268,10 @@ The same moves on this event (or, in a route's step, on the character moving): `
 |---|---|
 | `choice(variable_id, cancel_type, "12, 14 Tower", …)` | the next message asks these choices; the one taken, from 1, into `variable_id`; `"12, 14 …"` is line 14 of Studio's file 12 |
 | `ext_text(file, line)` | that line of Studio's texts, in the language shown |
+| `await message(text, cancel_type := 0, choice, …)` | `text` (or `"19, 168"`, a line of Studio's file 19) said, the script waiting until it is read, the player turned to this event unless switch 28 is on; with choices, the one taken, from 0 (`cancel_type`: the one cancelling takes, from 1; 0 none) |
+| `await yes_no_choice(text, yes := null, no := null)` | true if the yes is taken; cancelling takes the no |
+| `await show_message(&"received_pokemon", {pokemon = p, item = &"potion", num1 = 3, header = "…"})` | Studio's system message by name (`received_pokemon`, `give_nickname_question`, `is_nickname_correct_qesion`, `pokemon_stored_to_box`, `bag_store_item_in_pocket`, `pokemon_shop_unavailable`), its values from the options |
+| `await name_player(default_name, character_filename, max_char := 12, {message = [43, 0], set_appearance = true})` | the player's name asked on the naming screen; the player's look and gender from the file's name (`hero_f_walk`: `hero`, a girl) |
 | `say(words)`, `ask(words, choices)` | the engine's: Studio's markers are read in its dialog files only, so a script's own words use the engine's tags, `\img[713,icon]` as `[picture=icons/713]`, `\spd[1]` as `[speed=60/s]`: `say("[picture=icons/713]It is perfect to store a\n             Bike.")` ([Show a message](Show-a-message)) |
 | `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show; `text.NUMXR` as the token sets every number code (`[VAR NUM5(0001)]`…) |
 | `text.set_pknick(pokemon, n := 0)` | `[VAR PKNICK(000n)]` says the Pokémon's name (a Pokémon of `actors`, or a text) |

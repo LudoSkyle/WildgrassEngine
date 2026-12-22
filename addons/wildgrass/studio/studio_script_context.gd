@@ -133,14 +133,11 @@ enum Sw {
 # gdlint: enable=enum-element-name
 
 const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
-const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioDaycare := preload("res://addons/wildgrass/studio/studio_daycare.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
 const _StudioParticleWords := preload("res://addons/wildgrass/studio/studio_particle_words.gd")
-const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
-const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioPokedex := preload("res://addons/wildgrass/studio/studio_pokedex.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
