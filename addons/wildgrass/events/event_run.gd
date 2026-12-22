@@ -383,28 +383,39 @@ func name_player(letters: int) -> void:
 		if events.texts != null
 		else tr("wg.naming.player")
 	)
+	var asked := {
+		"name": str(trainer.name),
+		"max": letters,
+		"character": sprite.sheet if sprite != null else null,
+		"phrase": question,
+	}
+	_ask_name(asked, func(chosen: String) -> void: trainer.name = chosen)
+
+
+## Asks the name `command` keeps in its story value, as `name_player()`.
+func name_someone(command: WgEventNameInput) -> void:
+	if events.walkers == null or events.walkers.screens == null:
+		_unsupported("naming someone (no screens)")
+		return
+	var story := events.story
+	var first := command.first
+	if story.has_value(command.value):
+		first = str(story.value(command.value))
+	var asked := {"name": first, "max": command.letters, "character": command.sheet}
+	_ask_name(asked, func(chosen: String) -> void: story.set_value(command.value, chosen))
+
+
+## Opens the naming screen with `asked`, the list waiting; `keep` is given
+## the name confirmed.
+func _ask_name(asked: Dictionary, keep: Callable) -> void:
 	var mine := _start_wait()
-	var screen := (
-		(
-			screens
-			. open(
-				&"naming",
-				{
-					"name": str(trainer.name),
-					"max": letters,
-					"character": sprite.sheet if sprite != null else null,
-					"phrase": question,
-				}
-			)
-		)
-		as WgNamingScreen
-	)
+	var screen := events.walkers.screens.open(&"naming", asked) as WgNamingScreen
 	if screen == null:
 		_end_wait(mine)
 		return
 	if not screen.is_closed():
 		await screen.closed
-	trainer.name = screen.result
+	keep.call(screen.result)
 	_end_wait(mine)
 
 

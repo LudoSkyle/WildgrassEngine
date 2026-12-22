@@ -12,6 +12,8 @@ const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const FILE := "res://studio/actors.json"
 ## The story value keeping the sheet given to an actor, by its number.
 const SHEET := "studio_actor_%d_sheet"
+## The one keeping its name once an event changes it.
+const NAME := "studio_actor_%d_name"
 
 ## Where the actors the import kept are.
 var file := FILE
@@ -98,13 +100,22 @@ func refresh() -> void:
 ## The sheet each actor of `data_folder`'s `Actors.rxdata` shows, by its
 ## number.
 static func sheets_in(data_folder: String) -> Dictionary[int, String]:
+	return _field_in(data_folder, "character_name")
+
+
+## The name of each actor of `data_folder`'s `Actors.rxdata`, by its number.
+static func names_in(data_folder: String) -> Dictionary[int, String]:
+	return _field_in(data_folder, "name")
+
+
+static func _field_in(data_folder: String, field: String) -> Dictionary[int, String]:
 	var found: Dictionary[int, String] = {}
 	var path := data_folder.path_join("Actors.rxdata")
 	var listed: Variant = _Reader.new().read_file(path) if FileAccess.file_exists(path) else null
 	for actor: Variant in listed if listed is Array else []:
 		if actor is Dictionary:
 			var fields: Dictionary = actor
-			found[int(fields.get("id", 0))] = str(fields.get("character_name", ""))
+			found[int(fields.get("id", 0))] = str(fields.get(field, ""))
 	return found
 
 

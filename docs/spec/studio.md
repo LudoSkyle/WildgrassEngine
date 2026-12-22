@@ -726,14 +726,17 @@ Tests: `tests/studio/messages_test.gd::test_studio_s_shoulder_keys_are_the_engin
 ### STU-270 `\N[n]` past the player is that actor's name in the project; the reference's picture caches are their folders
 
 `\N[1]` is the player's name; another actor's is its name in
-`Actors.rxdata`, as a game starts (a name changed in play is not
-followed); an actor the project has not, or nameless, shows nothing and
+`Actors.rxdata`, or the one an event gave it (STU-419), the project's
+written in the message as its value's words while unset
+(`{value:studio_actor_5_name,Green}`); a name holding `{`, `}`, `?`, `|`
+or `[` is written alone, a change not followed. An actor the project has not, or nameless, shows nothing and
 is counted. `\img`'s caches autotile, tileset, foot_print, b_icon,
 poke_front and poke_back are the folders the reference reads them from.
 
 - **Given** actors 1 Red, 2 `Blue[1]`, 3 nameless and 5 Green, **when**
   `\N[1], \n[2], \N[3], \N[9], \N[5]` is converted, **then** `{player},
-  Blue[lb]1], , , Green` and two actors counted.
+  Blue[lb]1], , , {value:studio_actor_5_name,Green}` and two actors
+  counted.
 - **Given** `\img[e,poke_front]`, **then** `[picture=pokedex/pokefront/e]`.
 
 Tests: `tests/studio/messages_test.gd::test_an_actor_s_name_is_its_name_in_the_project`,
@@ -2941,12 +2944,62 @@ none of these, and its enemy test asks a battle for a method it has not:
 both fail in the reference. Its variables' actor and enemy both read the
 party by index, so its tests read the same.
 
+### STU-417 A weapon or an armor is never held
+
+RPG Maker's Conditional Branch on a weapon (9) or an armor (10): false, as
+in the reference, whose games have neither; nothing counted.
+
+- **Given** each, **when** built, **then** a test that never holds.
+
+Tests: `tests/studio/event_commands_test.gd::test_a_weapon_or_an_armor_is_never_held`
+
+### STU-418 RPG Maker's commands on weapons, armors and battlers do nothing
+
+127 and 128 (Change Weapons, Armor), 311 to 319 and 321 (HP, SP, state,
+recovery, experience, level, parameters, skills, equipment, class) and 340
+(Abort Battle) do nothing in the reference: each is a comment saying so,
+not counted among what waits. Change Party Member (129) stays raw and
+counted: the reference has RPG Maker's party beside the Pokémon's, seen
+only by the player's look; the engine has none, and 322 changes the look.
+
+- **Given** each of them, **when** built, **then** a comment naming the
+  command, nothing counted.
+
+Tests: `tests/studio/event_commands_test.gd::test_commands_doing_nothing_in_studio_are_comments_not_counted`
+
+### STU-419 An actor's name is changed by its command, or asked of the player
+
+Change Actor Name (320) on the first actor names the player; on another,
+its name is kept in the story value `studio_actor_<n>_name`, which
+`\N[n]` shows (STU-270). Name Input Processing (303) on another actor
+asks that name on the naming screen, starting with the one it has, its
+sheet beside it.
+
+- **Given** 320 on actor 1 with Ann and on actor 3, **when** built,
+  **then** the player's name is Ann, the value `studio_actor_3_name` the
+  other's.
+- **Given** 303 on actor 2, Blue, with 7 letters, **when** built, **then**
+  7 letters, `studio_actor_2_name`, Blue and its sheet.
+
+Tests: `tests/studio/event_commands_test.gd::test_an_actor_s_name_is_changed_in_the_story_the_player_s_as_its_name`,
+`tests/studio/event_commands_test.gd::test_another_actor_is_named_from_its_own_name_beside_its_sheet`
+
+### STU-420 Change Battle End ME is the music once a battle is won
+
+133, its music looked for among Studio's `bgm`, where the reference reads
+it, and copied as music (MNU-055, TRN-021).
+
+- **Given** 133 with `fight` at 80%, **when** built, **then**
+  `WgEventBattleMusic` with `won`, its file copied as music.
+
+Tests: `tests/studio/sounds_test.gd::test_an_event_s_sound_music_and_route_s_sound_named_by_their_bytes`,
+`tests/studio/events_test.gd::test_the_screen_and_sound_commands_are_written_as_the_engine_s`
+
 ### STU-287 A test or an operand the engine has not stays unsupported, counted by name
 
-A weapon or an armor test, another actor or enemy test, a condition or an
-operand of no kind: unsupported, counted as `condition: weapon
-condition`, `condition: actor condition 6`, `condition: condition of type
-13`, `operand: of type 9`.
+Another actor or enemy test, a condition or an operand of no kind:
+unsupported, counted as `condition: actor condition 6`, `condition:
+condition of type 13`, `operand: of type 9`.
 
 - **Given** those, **when** built, **then** unsupported, each counted
   once by that name.

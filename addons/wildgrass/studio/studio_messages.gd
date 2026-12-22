@@ -11,7 +11,7 @@ const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
-const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
+const _LinePeople := preload("res://addons/wildgrass/studio/studio_line_people.gd")
 
 ## Studio's money sign, after a space that must not break.
 const MONEY := " $"
@@ -335,15 +335,20 @@ func _default_language() -> String:
 	return codes[0] if not codes.is_empty() else "en"
 
 
-## `\N[1]`, the player's name; another actor's, its name in the project
-## (`Actors.rxdata`), as the game starts; one it has not is counted.
+## `\N[1]`, the player's name; another actor's, the one an event gave it,
+## else its name in the project (`Actors.rxdata`); one it has not is
+## counted.
 func _actor_name(found: RegExMatch) -> String:
 	if found.get_string(1) == "1":
 		return "{player}"
 	var named := str(_actor_names().get(found.get_string(1).to_int(), ""))
 	if named.is_empty():
 		return _count("message: an actor's name", "")
-	return named
+	for sign: String in ["{", "}", "?", "|", "["]:
+		if named.contains(sign):
+			# No placeholder's default holds it.
+			return named
+	return "{value:%s,%s}" % [_LinePeople.NAME % found.get_string(1).to_int(), named]
 
 
 ## Studio's names of keys (`\k[L]`) as `{key:action}`; one without an
@@ -358,12 +363,8 @@ func _key_name(found: RegExMatch) -> String:
 ## The project's actors' names by their number, read once.
 func _actor_names() -> Dictionary[int, String]:
 	if _actors.is_empty():
+		_actors = _LinePeople.names_in(data_folder)
 		_actors[0] = ""
-		var listed: Variant = _MarshalReader.new().read_file(data_folder.path_join("Actors.rxdata"))
-		for actor: Variant in listed if listed is Array else []:
-			var fields: Dictionary = actor if actor is Dictionary else {}
-			if fields.get("name") is String:
-				_actors[int(fields.get("id", 0))] = fields["name"]
 	return _actors
 
 

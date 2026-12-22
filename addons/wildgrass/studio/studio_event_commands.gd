@@ -275,9 +275,10 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			trainer_battle.disable = ""
 			trainer_battle.enable = ""
 			return trainer_battle
-		132:
-			var battle := _battle_music(p[0] if p[0] is Dictionary else {})
+		132, 133:
+			var battle := _battle_music(code, p[0] if p[0] is Dictionary else {})
 			if battle != null:
+				battle.won = code == 133
 				return battle
 			# Counted by what it lacks.
 			var kept_music := WgEventRaw.new()
@@ -289,6 +290,18 @@ func build_command(command: Dictionary) -> WgEventCommand:
 				var named := WgEventNameInput.new()
 				named.letters = int(p[1])
 				return named
+			return _named_actor(int(p[0]), int(p[1]))
+		320:
+			var renamed := WgEventScript.new()
+			renamed.source = (
+				"game_trainer.name = %s" % var_to_str(str(p[1]))
+				if int(p[0]) == 1
+				else (
+					"set_value(&%s, %s)"
+					% [var_to_str(_LinePeople.NAME % int(p[0])), var_to_str(str(p[1]))]
+				)
+			)
+			return renamed
 		322:
 			if int(p[0]) == 1:
 				var graphic := WgEventPlayerGraphic.new()
@@ -412,6 +425,10 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			local.letter = str(p[0])
 			local.on = int(p[1]) == 0
 			return local
+	if code in _StudioEvents.DO_NOTHING:
+		var nothing := WgEventComment.new()
+		nothing.text = "%s: does nothing in Pokémon Studio" % _StudioEvents.COMMANDS[code]
+		return nothing
 	var raw := WgEventRaw.new()
 	raw.code = code
 	raw.parameters = p
@@ -467,9 +484,23 @@ func _sound_command(code: int, sound: Dictionary) -> WgEventSound:
 	return made
 
 
-## The battles' music `sound` (an RPG Maker sound) as the engine's command,
-## its file copied as music; null if no file Godot plays.
-func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
+## Name Input Processing for actor `number`, not the player: the name an
+## event gave it, else its own, beside its sheet.
+func _named_actor(number: int, letters: int) -> WgEventNameInput:
+	var events := _reader()
+	var made := WgEventNameInput.new()
+	made.letters = letters
+	made.value = StringName(_LinePeople.NAME % number)
+	made.first = _LinePeople.names_in(events.data_folder).get(number, "")
+	var sheet: String = _LinePeople.sheets_in(events.data_folder).get(number, "")
+	if not sheet.is_empty() and events.texture_of.is_valid():
+		made.sheet = events.texture_of.call(events.sheet_path(sheet))
+	return made
+
+
+## The battles' music `sound` (an RPG Maker sound) of the command `code` as
+## the engine's, its file copied as music; null if no file Godot plays.
+func _battle_music(code: int, sound: Dictionary) -> WgEventBattleMusic:
 	var events := _reader()
 	var made := WgEventBattleMusic.new()
 	made.volume = int(sound.get("volume", 100)) / 100.0
@@ -479,7 +510,7 @@ func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
 		return made
 	var source := _StudioEvents.sound_file(events.data_folder, "bgm", name)
 	if source.is_empty() or not _StudioSounds.is_played(source):
-		var what := "%s: a sound with no file Godot plays" % _StudioEvents.COMMANDS[132]
+		var what := "%s: a sound with no file Godot plays" % _StudioEvents.COMMANDS[code]
 		events.raw_counts[what] = events.raw_counts.get(what, 0) + 1
 		return null
 	made.music = StringName(_StudioSounds.game_file(source))

@@ -255,7 +255,8 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 	var door := Events.event(
 		[
 			Events.page(
-				[Events.transfer(2, Vector2i(3, 1), 2), Events.command(340, [])], {"trigger": 1}
+				[Events.transfer(2, Vector2i(3, 1), 2), Events.command(129, [1, 0, 0])],
+				{"trigger": 1}
 			)
 		],
 		"Door"
@@ -315,7 +316,7 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 				"Studio events, as the importer writes them.",
 				"2 events on 2 maps, 6 commands.",
 				"What the engine does not run yet, by count:",
-				"  1 Abort Battle",
+				"  1 Change Party Member",
 				"",
 			]
 		)

@@ -244,12 +244,12 @@ func test_variables_take_their_operand_as_rpg_maker_says() -> void:
 
 func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> void:
 	var list := [
-		command(340, [1, 5]),
+		command(353, []),
 		command(355, ["Mod::Follow.smart_disable"]),
 		command(655, ["more"]),
-		command(133, [{"name": "win"}]),
+		command(129, [1, 0, 0]),
 		command(111, [12, "$bag.empty?"]),
-		command(111, [9, 1]),
+		command(111, [13, 1]),
 	]
 	var built := _events.build_commands(list)
 	(
@@ -258,11 +258,11 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 				func(made: WgEventCommand) -> int: return (made as WgEventRaw).code
 			)
 		)
-		. is_equal([340, 355, 133])
+		. is_equal([353, 355, 129])
 	)
 	# A script kept raw holds its lines: they are no commands of their own.
 	assert_array((built[1] as WgEventRaw).parameters).is_equal(["Mod::Follow.smart_disable\nmore"])
-	assert_array((built[2] as WgEventRaw).parameters).is_equal([{"name": "win"}])
+	assert_array((built[2] as WgEventRaw).parameters).is_equal([1, 0, 0])
 	(
 		assert_array(
 			[
@@ -275,7 +275,7 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 			[
 				WgEventIf.Kind.UNSUPPORTED,
 				"a script to write: %s.gd" % StudioEvents.hash_of("$bag.empty?"),
-				"weapon condition"
+				"condition of type 13"
 			]
 		)
 	)
@@ -290,11 +290,11 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 	counts.merge(_events.raw_counts)
 	assert_dict(counts).is_equal(
 		{
-			"Abort Battle": 1,
+			"Game Over": 1,
 			"script smart_disable": 1,
-			"Change Battle End ME": 1,
+			"Change Party Member": 1,
 			"condition: script empty?": 1,
-			"condition: weapon condition": 1
+			"condition: condition of type 13": 1
 		}
 	)
 
@@ -497,7 +497,6 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 		'set_value(&"studio_actor_2_sheet", "hero")'
 	)
 	assert_int((_built(303, [1, 12]) as WgEventNameInput).letters).is_equal(12)
-	assert_object(_built(303, [2, 12]) as WgEventRaw).is_not_null()
 	# The sheets they show, copied with the maps'.
 	var lists := [
 		[
@@ -838,13 +837,16 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 			command(241, [{"name": "Town"}]),
 			command(250, [{"name": "door"}]),
 			command(250, [{"name": "door"}]),
+			command(133, [{"name": "Won"}]),
 			command(231, [2, "intro", 0, 0, 0, 0, 100, 100, 255, 0])
 		]
 	]
 	assert_array(StudioEvents.pictures_of(lists)).is_equal(
 		[["pictures", "intro"], ["transitions", "swirl"]]
 	)
-	assert_array(StudioEvents.event_sounds_of(lists)).is_equal([["bgm", "Town"], ["se", "door"]])
+	assert_array(StudioEvents.event_sounds_of(lists)).is_equal(
+		[["bgm", "Town"], ["se", "door"], ["bgm", "Won"]]
+	)
 	for file: String in [
 		"audio/bgm/Town.ogg",
 		"audio/me/Fanfare.ogg",

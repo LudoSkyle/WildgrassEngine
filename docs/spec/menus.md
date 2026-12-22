@@ -1092,13 +1092,22 @@ Tests: `tests/events/introduction_test.gd::test_money_given_taken_and_by_a_varia
 - **Given** an event setting `Wild Battle` at 90% volume, **when** the
   game is saved and read back, **then** the same music, volume and pitch.
 
-Tests: `tests/events/introduction_test.gd::test_the_battles_music_is_kept_and_saved`
+- **Given** an event setting the music once won (`won`), **when** the game
+  is saved and read back, **then** it is kept apart; with no music, the
+  sounds' own again.
+- **Given** it set, **when** a wild battle is won, **then** it plays, not
+  `wild_victory`.
+
+Tests: `tests/events/introduction_test.gd::test_the_battles_music_is_kept_and_saved`,
+`tests/events/introduction_test.gd::test_the_won_battles_music_is_kept_and_saved_apart`,
+`tests/battle/battle_start_end_test.gd::test_the_music_an_event_chose_once_won_plays_instead`
 
 ### MNU-056 In a Studio project, its introduction's commands and scripts are the engine's
 
 Studio's commands 125 (money), 132 (the battles' music), 322 and 303 on
 the first actor (its sheet, its name); on another actor, 322 gives its
-sheet to the one in the followers' line (STU-410), 303 is left raw. The
+sheet to the one in the followers' line (STU-410), 303 asks its name
+(STU-419). The
 sheets they show are copied with the maps'. Its scripts set the player's
 gender, name and look.
 
@@ -1121,6 +1130,18 @@ second, shown again on a letter typed.
 
 Tests: `tests/naming/naming_screen_test.gd::test_it_starts_with_the_name_given_its_phrase_hint_and_character`,
 `tests/naming/naming_screen_test.gd::test_the_next_slot_blinks_every_half_second_and_shows_again_on_a_letter`
+
+### MNU-150 An event names someone else, kept in a story value
+
+`WgEventNameInput` with a `value`: the screen starts with that story
+value, `first` while it is unset, `sheet` beside it, with the engine's own
+phrase; the name confirmed is the value's, the player's unchanged.
+
+- **Given** the value `rival` unset and `first` Blue, **when** the list
+  runs and "s" is typed, **then** `rival` is Blues, the player still
+  Ethan, the list gone on; asked again, it starts with Blues.
+
+Tests: `tests/naming/naming_screen_test.gd::test_a_list_names_someone_else_in_a_story_value`
 
 ### MNU-058 Letters typed add themselves up to its most; Backspace erases; Enter confirms
 

@@ -315,7 +315,7 @@ func test_an_actor_s_name_is_its_name_in_the_project() -> void:
 	file.store_buffer(MarshalWriter.bytes_of(actors))
 	file.close()
 	assert_str(_converted("\\N[1], \\n[2], \\N[3], \\N[9], \\N[5]")).is_equal(
-		"{player}, Blue[lb]1], , , Green"
+		"{player}, Blue[lb]1], , , {value:studio_actor_5_name,Green}"
 	)
 	assert_dict(_messages.counts).is_equal({"message: an actor's name": 2})
 

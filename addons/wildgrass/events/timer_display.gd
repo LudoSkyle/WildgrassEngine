@@ -7,6 +7,8 @@ extends Control
 ## The Label showing the time.
 @export var label: NodePath = ^"Time"
 
+## The game's configs, given before it enters the tree: a look's.
+var config: WgConfigService
 ## The whole seconds shown.
 var seconds := 0
 
