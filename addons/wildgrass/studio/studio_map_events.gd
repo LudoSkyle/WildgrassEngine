@@ -35,6 +35,9 @@ func new_reader(texture_of: Callable, scripts_folder: String) -> _StudioEvents:
 	made.problems = problems
 	made.texture_of = texture_of
 	made.scripts_folder = scripts_folder
+	# The events' panoramas and fogs beside the tilesets'.
+	made.panoramas_folder = target_folder.path_join("panoramas")
+	made.fogs_folder = target_folder.path_join("fogs")
 	var lists: Array = []
 	for symbol in _records.map_symbols():
 		var record := _records.map_record(symbol)

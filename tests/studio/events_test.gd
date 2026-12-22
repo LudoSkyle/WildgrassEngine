@@ -244,10 +244,10 @@ func test_variables_take_their_operand_as_rpg_maker_says() -> void:
 
 func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> void:
 	var list := [
-		command(207, [1, 5]),
+		command(340, [1, 5]),
 		command(355, ["Mod::Follow.smart_disable"]),
 		command(655, ["more"]),
-		command(204, [0, "panorama", 0]),
+		command(133, [{"name": "win"}]),
 		command(111, [12, "$bag.empty?"]),
 		command(111, [9, 1]),
 	]
@@ -258,11 +258,11 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 				func(made: WgEventCommand) -> int: return (made as WgEventRaw).code
 			)
 		)
-		. is_equal([207, 355, 204])
+		. is_equal([340, 355, 133])
 	)
 	# A script kept raw holds its lines: they are no commands of their own.
 	assert_array((built[1] as WgEventRaw).parameters).is_equal(["Mod::Follow.smart_disable\nmore"])
-	assert_array((built[2] as WgEventRaw).parameters).is_equal([0, "panorama", 0])
+	assert_array((built[2] as WgEventRaw).parameters).is_equal([{"name": "win"}])
 	(
 		assert_array(
 			[
@@ -290,9 +290,9 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 	counts.merge(_events.raw_counts)
 	assert_dict(counts).is_equal(
 		{
-			"Show Animation": 1,
+			"Abort Battle": 1,
 			"script smart_disable": 1,
-			"Change Map Settings": 1,
+			"Change Battle End ME": 1,
 			"condition: script empty?": 1,
 			"condition: weapon condition": 1
 		}
@@ -855,7 +855,7 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 		DirAccess.remove_absolute(root.path_join(folder))
 
 
-func test_a_battle_background_is_the_engine_s_the_panorama_and_the_fog_stay_raw() -> void:
+func test_a_battle_background_is_the_engine_s_its_picture_copied() -> void:
 	var picture := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
 	_events.texture_of = func(path: String) -> Texture2D:
 		return picture if path == "res://graphics/battlebacks/back_forest.png" else null
@@ -865,8 +865,6 @@ func test_a_battle_background_is_the_engine_s_the_panorama_and_the_fog_stay_raw(
 	# None: the map's again.
 	assert_object((_built(204, [2, ""]) as WgEventBattleBackground).background).is_null()
 	assert_array(_events.problems).is_empty()
-	assert_object(_built(204, [0, "sky", 0]) as WgEventRaw).is_not_null()
-	assert_object(_built(204, [1, "mist", 0, 64, 0, 100, 0, 0]) as WgEventRaw).is_not_null()
 	# The one missing, reported.
 	assert_object((_built(204, [2, "back_lost"]) as WgEventBattleBackground).background).is_null()
 	(
@@ -876,7 +874,6 @@ func test_a_battle_background_is_the_engine_s_the_panorama_and_the_fog_stay_raw(
 	var lists := [
 		[
 			command(204, [2, "back_forest"]),
-			command(204, [0, "sky", 0]),
 			command(204, [2, ""]),
 			command(204, [2, "back_forest"]),
 		]

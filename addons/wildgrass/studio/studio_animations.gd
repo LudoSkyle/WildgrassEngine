@@ -164,13 +164,37 @@ func uses() -> Dictionary:
 	return _uses
 
 
+## The animations events show (Show Animation, 207; feature 48), by their
+## `numbers`, each on its target: file -> [number, false], as `uses()`.
+## A number Studio has no animation for is left out: the event's command
+## reports it.
+func shown(numbers: Array[int]) -> Dictionary:
+	var made := {}
+	for number in numbers:
+		var file := file_of(number)
+		if not file.is_empty():
+			made[file] = [number, false]
+	return made
+
+
+## The file animation `number` is written to, played on its target
+## (`<number>_<name>.tres`); "" if Studio has none.
+func file_of(number: int) -> String:
+	return _file_of(number, false)
+
+
 ## Copies the sheets and sounds the animations played use; the paths
 ## written.
 func write_media() -> Array[String]:
+	return write_media_of(uses())
+
+
+## Copies the sheets and sounds the animations `played` use (file ->
+## [number, whether on its user], as `uses()`); the paths written.
+func write_media_of(played: Dictionary) -> Array[String]:
 	var written: Array[String] = []
 	var sheets := {}
 	var sounds := {}
-	var played := uses()
 	for file: String in played:
 		var animation: Dictionary = _animations[played[file][0]]
 		var sheet := _sheet_file(animation)
@@ -199,8 +223,13 @@ func write_media() -> Array[String]:
 ## Writes each animation the rows play; how many. Their sheets must be
 ## imported.
 func write_animations() -> int:
+	return write_animations_of(uses())
+
+
+## Writes each animation of `played` (as `uses()`); how many. Their sheets
+## must be imported.
+func write_animations_of(played: Dictionary) -> int:
 	var count := 0
-	var played := uses()
 	for file: String in played:
 		var made := animation(played[file][0], played[file][1])
 		var path := animations_folder.path_join(file)

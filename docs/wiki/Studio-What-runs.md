@@ -77,7 +77,9 @@ Three places tell you what waits:
 | Change Encounter (136) | `WgEventEncounters`, saved |
 | Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
 | Set Event Location (202), Scroll Map (203) | `WgEventSetEventLocation`, `WgEventScrollMap` |
-| Change Map Settings (204), its battle background | `WgEventBattleBackground`, its picture copied into `graphics/battlebacks/`; the panorama's and the fog's stay raw |
+| Change Map Settings (204): its panorama, fog, battle background | `WgEventPanorama`, `WgEventMapFog` (RPG Maker's opacity, blend, zoom and drift in the engine's units, its hue ignored), `WgEventBattleBackground`; the panoramas and fogs copied beside the tilesets' (`res://maps/panoramas/`, `res://maps/fogs/`, named in lower case), the battle backgrounds into `graphics/battlebacks/`; no name, none |
+| Change Fog Color Tone (205), Change Fog Opacity (206) | `WgEventFogTone`, `WgEventFogOpacity`, over the reference's duration (two frames each, at 60 a second) |
+| Show Animation (207) | `WgEventCharacterAnimation`, its animation written as the moves' (`graphics/animations/<number>_<name>.tres`), its sheet and sounds copied; none (0), nothing played |
 | Set Move Route (209), Wait for Move's Completion (210) | `WgEventMoveRoute`, `WgEventWaitForMoves` |
 | Prepare for Transition (221), Execute Transition (222) | `WgEventFreezeScreen`, `WgEventScreenTransition` |
 | Change Screen Color Tone (223), Screen Flash (224), Screen Shake (225) | `WgEventScreenTone`, `WgEventScreenFlash`, `WgEventScreenShake` |
@@ -148,7 +150,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Change Party Member (129), Change Battle End ME (133), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change HP to Change Actor Class (311–321), Abort Battle (340), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Change Party Member (129), Change Battle End ME (133), Change HP to Change Actor Class (311–321), Abort Battle (340), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |

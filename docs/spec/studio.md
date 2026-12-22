@@ -4231,6 +4231,63 @@ least 1 percent; a duration of n is 2n frames of 60 a second, none below
 Tests: `tests/studio/map_fog_test.gd::test_odd_numbers_are_brought_within_rpg_maker_s`,
 `tests/studio/map_fog_test.gd::test_a_fog_command_s_duration_counts_two_frames_each`
 
+### STU-366 Change Map Settings' panorama and fog are the engine's, their pictures beside the tilesets'
+
+Its panorama (204 kind 0) is a `WgEventPanorama`, its fog (kind 1) a
+`WgEventMapFog` in the engine's units (STU-365), its hue ignored; no
+name, none. Their pictures are copied with the events' others, beside
+the tilesets' (STU-364): `panoramas/` and `fogs/` by the maps, named in
+lower case.
+
+- **Given** Change Map Settings 0, `Night_Sky`, **when** it is imported,
+  **then** a panorama of the game's `maps/panoramas/night_sky.png`; an
+  empty name, none; a name the game lacks, none and a problem.
+- **Given** Change Map Settings 1, `Mist`, opacity 51, blend 2, zoom
+  200, drift 4 and -2, **then** a fog of `maps/fogs/mist.png` at 0.2,
+  subtracted, twice as large, drifting 15 and -7.5 pixels a second; an
+  empty name or a picture the game lacks, none (the latter a problem);
+  its numbers missing, a raw command.
+- **Given** an event showing the panorama `sky` and the fog `Mist`,
+  **when** the maps' pictures are copied, **then** `panoramas/sky.png`
+  and `fogs/mist.png` beside the maps, once; a fog Studio lacks, a
+  problem.
+
+Tests: `tests/studio/map_overlay_commands_test.gd::test_change_map_settings_panorama_is_the_engine_s_none_for_no_name`,
+`tests/studio/map_overlay_commands_test.gd::test_change_map_settings_fog_is_the_engine_s_in_rpg_maker_s_units`,
+`tests/studio/map_overlay_commands_test.gd::test_the_panoramas_fogs_and_animations_events_show_are_listed_once`,
+`tests/studio/map_overlay_commands_test.gd::test_an_event_s_panorama_and_fog_are_copied_beside_the_tilesets`
+
+### STU-367 Change Fog Color Tone and Change Fog Opacity go over RPG Maker's duration
+
+- **Given** Change Fog Color Tone (205) to (-68, 34, 255, 17) over 15,
+  **when** it is imported, **then** a `WgEventFogTone` to that tone over
+  half a second (two frames each, STU-365).
+- **Given** Change Fog Opacity (206) to 51 over 30, **then** a
+  `WgEventFogOpacity` to 0.2 over a second; 300, 1; -5, 0.
+
+Tests: `tests/studio/map_overlay_commands_test.gd::test_the_fog_s_tone_and_opacity_go_over_rpg_maker_s_duration`
+
+### STU-368 Show Animation plays the animation of its number, written as the moves' once
+
+Show Animation (207) is a `WgEventCharacterAnimation` on its character
+(EVT-184). Its animation is RPG Maker's of that number, played on its
+target, written as the moves' (STU-209:
+`graphics/animations/<number>_<name>.tres`), its sheet and sounds copied
+with the events' pictures and sounds. The maps' import writes it once,
+as it meets it; the report's reader writes none.
+
+- **Given** Show Animation on the player, animation 2 `R/Flame`, **when**
+  the maps' media are copied, **then** its sheet and sound are; **when**
+  the event is imported, **then** its command plays
+  `002_flame.tres`, written then, with its frames and sheet.
+- **Given** animation 0, **then** nothing played, nothing reported; an
+  animation Studio lacks, nothing played and a problem.
+- **Given** the written animation removed, **when** the reader meets it
+  again, **then** it is not written again.
+
+Tests: `tests/studio/map_overlay_commands_test.gd::test_show_animation_plays_the_animation_of_its_number_on_its_character`,
+`tests/studio/map_overlay_commands_test.gd::test_the_animations_events_show_are_copied_written_once_and_found`
+
 ## Studio's protagonists
 
 ### STU-380 `switch_player` switches the parts its options leave on

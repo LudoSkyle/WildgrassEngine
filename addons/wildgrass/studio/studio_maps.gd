@@ -783,6 +783,8 @@ func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
 func _events_reader() -> _StudioEvents:
 	if _events == null:
 		_events = _map_events.new_reader(texture_of, scripts_folder)
+		# The animations its events show, written as their maps are.
+		_events.writes_animations = true
 	return _events
 
 
