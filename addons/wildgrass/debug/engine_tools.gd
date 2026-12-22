@@ -7,6 +7,7 @@ class_name WgDebugToolsService
 extends RefCounted
 
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")
+const _GiftTools := preload("res://addons/wildgrass/debug/gift_tools.gd")
 const _PlayTools := preload("res://addons/wildgrass/debug/play_tools.gd")
 const _PokemonEditor := preload("res://addons/wildgrass/debug/pokemon_editor.gd")
 
@@ -15,6 +16,8 @@ const PAGE := _Debug.ENGINE
 
 ## Walking through walls runs after every other `can_step` hook.
 const WALLS_PRIORITY := 1000
+## The last column and row asked on a map of no size.
+const NO_EDGE := 999
 
 ## Walking through tiles and characters, for the traveller.
 var through_walls := false
@@ -26,6 +29,8 @@ var speed := 1.0
 var play: _PlayTools
 ## The party's and the boxes' Pokémon, changed field by field.
 var editor: _PokemonEditor
+## Items, money and badges given.
+var gifts: _GiftTools
 
 var _debug: _Debug
 ## The engine's services, held weakly: they hold these tools.
@@ -54,7 +59,7 @@ func _init(debug: _Debug, services: WgServices) -> void:
 	_tool(&"speed", speed_label, next_speed)
 	_tool(&"empty_bag", "wg.debug.empty_bag", empty_bag)
 	_tool(&"empty_pokedex", "wg.debug.empty_pokedex", empty_pokedex)
-	debug.add_page(&"warp", "wg.debug.warp", {"page": PAGE, "lines": map_lines})
+	debug.add_page(&"warp", "wg.debug.warp", {"page": PAGE, "lines": warp_lines})
 	_tool(&"reload", "wg.debug.reload", reload_map, {"shown": _has_map})
 	_tool(&"walls", walls_label, toggle_walls)
 	_tool(&"encounters", encounters_label, next_encounters)
@@ -62,6 +67,7 @@ func _init(debug: _Debug, services: WgServices) -> void:
 	_tool(&"save_here", "wg.debug.save_here", save_here, {"shown": _has_map})
 	play = _PlayTools.new(debug, services)
 	editor = _PokemonEditor.new(debug, services)
+	gifts = _GiftTools.new(debug, services)
 
 
 func _tool(id: StringName, label: Variant, action: Callable, options := {}) -> void:
@@ -285,6 +291,64 @@ func next_speed() -> bool:
 ## `speed` times faster; its followers keep up with it.
 func _faster(pace: float, walker: Node, _direction: Vector2i, _running: bool) -> float:
 	return pace * speed if walker != null and walker == _s.maps.traveller else pace
+
+
+## A line to warp to a cell chosen, then the maps.
+func warp_lines() -> Array:
+	return [{"label": "wg.debug.warp_cell", "lines": cell_lines}] + map_lines()
+
+
+## The map shown, then each of the maps folder: chosen, its column and its
+## row are asked.
+func cell_lines() -> Array:
+	var found := []
+	if _has_map():
+		found.append({"label": "wg.debug.warp_here", "action": _ask_cell.bind(_s.maps.current_id)})
+	for id: StringName in _map_ids():
+		found.append({"label": str(id), "action": _ask_cell.bind(id)})
+	return found
+
+
+## Asks a cell of map `id` over the tools, the player's own at first on the
+## map shown, then warps there; cancelled, the page stays.
+func _ask_cell(id: StringName) -> bool:
+	var size := _size_of(id)
+	var last := size - Vector2i.ONE if size.x > 0 and size.y > 0 else Vector2i.ONE * NO_EDGE
+	var from := size / 2
+	var traveller := _s.maps.traveller as WgWalker
+	if id == _s.maps.current_id and traveller != null:
+		from = traveller.cell - _s.tiles.cell_of(_s.maps.current.global_position)
+	var column: Variant = await _s.dialogue.ask_number(
+		_label("wg.debug.warp_column"), {"min": 0, "max": last.x, "default": from.x}
+	)
+	if column == null:
+		return true
+	var row: Variant = await _s.dialogue.ask_number(
+		_label("wg.debug.warp_row"), {"min": 0, "max": last.y, "default": from.y}
+	)
+	if row == null:
+		return true
+	return warp_to_cell(id, Vector2i(int(column), int(row)))
+
+
+## Once the tools close, warps to `cell` of map `id`, whatever stands there.
+func warp_to_cell(id: StringName, cell: Vector2i) -> bool:
+	var maps := _s.maps
+	_debug.then(func() -> void: await maps.transfer(id, cell, Vector2i.ZERO, &"fade"))
+	return false
+
+
+## The size of map `id` in cells, read from its scene when it is not the
+## one shown; zero if it has none.
+func _size_of(id: StringName) -> Vector2i:
+	if id == _s.maps.current_id and _has_map():
+		return _s.maps.current.size
+	var packed := load(_s.maps.maps_folder().path_join("%s.tscn" % id)) as PackedScene
+	var root := packed.instantiate() if packed != null else null
+	var size := (root as WgMap).size if root is WgMap else Vector2i.ZERO
+	if root != null:
+		root.free()
+	return size
 
 
 ## A line per map of the maps folder, warping to its first spawn point.

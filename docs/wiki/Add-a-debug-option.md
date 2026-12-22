@@ -105,7 +105,7 @@ On the **Engine** page (`&"engine"`), in this order:
 | `speed` | Speed | cycles the config's `speeds`: the player's steps that many times faster, its followers keeping up |
 | `empty_bag` | Empty the bag | takes everything out |
 | `empty_pokedex` | Empty the Pokédex | forgets every species seen |
-| `warp` | Warp | a page: a line per map of the maps folder; warps to its first spawn point |
+| `warp` | Warp | a page: *To a cell* (a map, then its column and its row, counted from 0 from its top left corner, asked over the tools), then a line per map of the maps folder; warps to its first spawn point |
 | `reload` | Reload the map | the map built again, its characters back where they start; hidden with no map |
 | `walls` | Through walls | the player walks through tiles and characters; doors and triggers still work |
 | `encounters` | Encounters | cycles chance, always, never (`Wildgrass.encounters.forced`) |
@@ -116,12 +116,15 @@ On the **Engine** page (`&"engine"`), in this order:
 | `heal_party` | Heal the party | every Pokémon of the party healed: HP, PP, status |
 | `give_pokemon` | Give a Pokémon | a page: a line per species; one given at the config's `give_level`, to the party, else to the PC. Hidden with no species |
 | `edit_pokemon` | Edit a Pokémon | a page: a line per Pokémon of the party, then per box holding some; each opens what may be changed in it (below). Hidden with no Pokémon |
+| `give_items` | Give items | a page: a line per pocket, each a page of its items with how many the bag holds; one chosen, the number it then holds is asked, from 0 to the bag's `max_count` (1 for an item kept once). Hidden with no item |
+| `money` | Money | a page: $1,000, $10,000 or $100,000 more, the bag's `max_money`, none, or an amount asked |
+| `badges` | Badges | a page: each badge of the `trainer` config, on or off; choose it to give it or take it back. Hidden with none |
 
 **Edit a Pokémon** changes one thing at a time, and the change is the game's, saved with it: species, form (when it has several), level (up to the level limit), IVs (0 to 31), EVs (within the `pokemon` config's `max_ev` and `max_ev_total`), nature, ability (its form's first, then every other), each move, the item held (the bag is untouched), shiny or not. A new species keeps the level, the HP lost, the moves and the nickname; its ability and gender become ones it has. Its experience follows its level.
 
 Hold the config's `walk_through_key` (*Ctrl* by default) while walking: the player goes through tiles and characters, bumps into nothing, and meets no wild Pokémon; events stepped on still start. It works only while the Debug entry shows.
 
-`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `through_walls`, `speed`; the tools from *Flags and values* to *Give a Pokémon* through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`; a Pokémon changed through `Wildgrass.debug_tools.editor`: `set_species(pokemon, &"pichu")`, `set_level()`, `set_nature()`, `set_ability()`, `set_move()`, `set_item()`, `toggle_shiny()`).
+`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `warp_to_cell(&"town", Vector2i(12, 8))`, `through_walls`, `speed`; the tools from *Flags and values* to *Give a Pokémon* through `Wildgrass.debug_tools.play`: `heal()`, `give(&"pichu")`, `trainer_battle(&"joey")`, `is_held()`; a Pokémon changed through `Wildgrass.debug_tools.editor`: `set_species(pokemon, &"pichu")`, `set_level()`, `set_nature()`, `set_ability()`, `set_move()`, `set_item()`, `toggle_shiny()`; items, money and badges through `Wildgrass.debug_tools.gifts`: `set_count(&"potion", 20)`, `set_money(5000)`, `toggle_badge(&"badge_1")`).
 
 ## The debug config
 
