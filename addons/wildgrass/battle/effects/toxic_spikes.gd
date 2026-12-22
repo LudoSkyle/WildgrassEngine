@@ -22,22 +22,6 @@ func _init(on_side := 0) -> void:
 	side = on_side
 
 
-## True if `on_side` has as many layers as it can.
-static func full(battle: WgBattle, on_side: int) -> bool:
-	var spikes := _BattleStatuses.side_effect(battle, on_side, &"toxic_spikes")
-	return spikes != null and int(spikes.get(&"layers")) >= MOST
-
-
-## A layer more on `on_side`, not full, with its words.
-static func lay(battle: WgBattle, on_side: int) -> void:
-	var spikes := _BattleStatuses.side_effect(battle, on_side, &"toxic_spikes")
-	if spikes == null:
-		_BattleStatuses.add_side_effect(battle, on_side, new(on_side))
-	else:
-		spikes.set(&"layers", int(spikes.get(&"layers")) + 1)
-	battle.say("wg.battle.toxic_spikes" + ("" if on_side == 0 else ".foe"))
-
-
 func rapid_spin_affected() -> bool:
 	return true
 

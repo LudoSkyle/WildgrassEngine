@@ -3,7 +3,7 @@
 ## side: its banner, then the move's words; nothing, unsaid, with two.
 extends WgAbilityEffect
 
-const _ToxicSpikes := preload("res://addons/wildgrass/battle/effects/toxic_spikes.gd")
+const _Move := preload("res://addons/wildgrass/battle/procedures/toxic_spikes.gd")
 
 
 func on_post_damage(
@@ -12,7 +12,7 @@ func on_post_damage(
 	if target != holder or launcher == null or launcher == holder or move == null:
 		return
 	var side := 1 - holder.side
-	if move.category != WgMove.Category.PHYSICAL or _ToxicSpikes.full(battle, side):
+	if move.category != WgMove.Category.PHYSICAL or _Move.full(battle, side):
 		return
 	show_banner(battle)
-	_ToxicSpikes.lay(battle, side)
+	_Move.lay(battle, side)
