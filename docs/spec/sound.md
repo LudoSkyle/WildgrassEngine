@@ -528,6 +528,24 @@ Tests: `tests/audio/audio_test.gd::test_three_volumes_each_their_bus_s_and_the_d
 
 Tests: `tests/options/options_test.gd::test_the_engine_s_options_apply_to_the_dialogue_the_sound_and_the_language`
 
+## Under a video
+
+### SND-050 A video pauses the music, which goes on where it was once it ends
+
+- **Given** a music playing, **when** a video plays, **then** the music
+  is paused and the ambience is not; once the video ends, the music goes
+  on, the same.
+- **Given** a video skipped, missing or that cannot play, **then** the
+  music is not left paused.
+
+Tests: `tests/video/video_screen_test.gd::test_a_video_plays_to_its_end_the_music_paused_meanwhile_then_going_on`,
+`tests/video/video_screen_test.gd::test_a_key_stops_it_only_after_its_delay`,
+`tests/video/video_screen_test.gd::test_a_video_missing_or_not_a_video_is_logged_and_closes_at_once`,
+`tests/video/video_screen_test.gd::test_a_video_that_cannot_play_is_logged_and_closes`
+
+Why: the reference stops the music as a video starts and never plays it
+again; the map stays silent until the next map's music.
+
 ## A Studio project
 
 ### SND-035 Studio's sound design becomes the engine's named sounds

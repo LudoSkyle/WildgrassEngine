@@ -63,8 +63,7 @@ video = "intro.ogv", skip_after = 2.0
 ## Studio
 
 The word `play_movie(filename, aliased := false, skip_delay := INF)`, in
-the Studio words' own file (`studio/studio_movie_words.gd`, below the
-protagonists' words in the chain): the path from the Studio project's
+the protagonists' words' file (`studio/studio_player_words.gd`): the path from the Studio project's
 folder (`wildgrass/paths/studio`), as the reference's. A Studio project
 keeping WebM videos plays nothing until they are converted to `.ogv` or an
 addon is added: the wiki says so.

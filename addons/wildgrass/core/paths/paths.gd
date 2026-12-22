@@ -30,6 +30,7 @@ const DEFAULTS: Dictionary[StringName, String] = {
 	&"common_events": "res://common_events/",
 	&"particles": "res://particles/",
 	&"trainers": "res://trainers/",
+	&"videos": "res://videos/",
 }
 
 ## The kinds of folder import modules added, with their defaults.
