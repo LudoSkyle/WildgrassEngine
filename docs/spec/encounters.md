@@ -127,6 +127,31 @@ Tests: `tests/wild/step_test.gd::test_a_trigger_or_a_screen_comes_first`,
 
 Tests: `tests/wild/step_test.gd::test_forced_always_or_never_and_a_jump_counts_no_step`
 
+### ENC-075 Forbidden, none comes out, the Repel counting on; allowed again, the countdowns are drawn again
+
+`disabled`, set by RPG Maker's Change Encounter (EVT-156), wins over
+`forced`. The countdowns stand still while forbidden and are drawn again
+once allowed, not taken back where they stood.
+
+- **Given** forbidden encounters, `forced` 1 and a Repel of 5, **when**
+  two steps are taken in the grass, **then** none comes out and the Repel
+  has 3 left; with `forced` -1 and a map of 1 step, none either.
+- **Given** them allowed again, **then** the countdown is drawn anew and
+  the next step counts it down by 1.
+
+Tests: `tests/wild/step_test.gd::test_forbidden_none_comes_out_the_countdowns_still_the_repel_counting_drawn_again_once_allowed`
+
+### ENC-076 The save keeps encounters forbidden; a new game allows them
+
+Part of the `encounters` state, as the reference's game system keeps its
+flag.
+
+- **Given** forbidden encounters, **when** saved through JSON, a new game
+  started, then restored, **then** allowed after the new game, forbidden
+  again once restored.
+
+Tests: `tests/wild/step_test.gd::test_forbidden_encounters_are_saved_and_a_new_game_allows_them`
+
 ### ENC-010 None comes out while the party has no Pokémon able to fight
 
 - **Given** a party whose only Pokémon fainted, **when** the player steps

@@ -195,6 +195,7 @@ The `encounters` config holds the rest, Platinum's by default:
 | `amount(table)` | how many come out at once from a table: its `count`, raised by the trainers beside the player |
 | `fishing_chain` | the Pokémon met in a row with a rod (above) |
 | `forced` | `-1` the countdown (default), `1` every step on a terrain that can, `0` never |
+| `disabled` | true: none comes out, `forced` 1 too; the Repel still counts; allowed again, the countdowns are drawn anew. Set by an event's `WgEventEncounters` ([Event commands](Event-commands)), saved |
 | `seed(value)` | the same draws again |
 | `count`, `last` | how many came out, the last one |
 | `lead()`, `frequency_factor()` | the lead, and the factor it gives the countdowns |

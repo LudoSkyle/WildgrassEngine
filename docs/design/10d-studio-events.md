@@ -9,13 +9,11 @@ is a `WgEventRaw`, with its code and parameters as they are, and counted
 by name in `<maps>/events.txt`, the list of what to add. Each one becomes
 the engine's command once the engine has one. Still raw:
 
-- 105 Button Input;
-- 126 to 129 Change Items, Weapons, Armor, Party Member;
-- 133 Change Battle End ME, 136 Change Encounter;
-- 204 to 208 Change Map Settings, Fog Color Tone, Fog Opacity, Show
-  Animation, Change Transparent Flag;
+- 127 to 129 Change Weapons, Armor, Party Member;
+- 133 Change Battle End ME;
+- 204 to 207 Change Map Settings, Fog Color Tone, Fog Opacity, Show
+  Animation;
 - 311 to 321, the actors' commands; 340 Abort Battle;
-- 351, 352 Call Menu Screen, Call Save Screen;
 - 353 Game Over, on purpose: the engine has no game over screen.
 
 The timer (124) shows as the engine draws it, a label in Godot's theme;

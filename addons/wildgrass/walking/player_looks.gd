@@ -23,6 +23,9 @@ var graphic: Texture2D
 var graphic_set := false
 ## The state a script holds (`hold()`), shown over every other; empty: none.
 var held: StringName = &""
+## True: the player is not drawn (RPG Maker's Change Transparent Flag),
+## though it walks and meets events. Saved.
+var transparent := false
 
 var _maps: _Maps
 var _trainer: WgTrainerService
@@ -158,10 +161,19 @@ func advance() -> void:
 		player.wait_for_sheet = true
 
 
-## Shows the sheet it should on the player's sprite now.
+## Draws the player (false) or not (`transparent`), from now.
+func set_transparent(on: bool) -> void:
+	transparent = on
+	apply()
+
+
+## Shows the sheet it should on the player's sprite now, drawn unless
+## `transparent`.
 func apply() -> void:
 	var sprite := _sprite()
 	var player := _maps.traveller as WgWalker
+	if player != null and player.visible == transparent:
+		player.visible = not transparent
 	if sprite == null or player != null and player.is_posing():
 		return
 	var wanted := _own
@@ -194,9 +206,10 @@ func save_summary(summary: Dictionary, _slot: int) -> Dictionary:
 	return summary
 
 
-## The `look` part of a saved game: the look's sheets and the sheet set.
+## The `look` part of a saved game: the look's sheets, the sheet set and
+## `transparent`.
 func state() -> Dictionary:
-	var saved := {"graphic_set": graphic_set, "graphic": _path(graphic)}
+	var saved := {"graphic_set": graphic_set, "graphic": _path(graphic), "transparent": transparent}
 	if look != null:
 		for who: String in ["boy", "girl"]:
 			var sheets := {}
@@ -226,6 +239,7 @@ func restore(saved: Dictionary) -> void:
 			look.set(who, sheets)
 	graphic_set = bool(saved.get("graphic_set", false))
 	graphic = _load(str(saved.get("graphic", "")))
+	transparent = bool(saved.get("transparent", false))
 	apply()
 
 
@@ -239,6 +253,7 @@ func reset() -> void:
 	_release_waits = false
 	_then = Callable()
 	_state = &"walk"
+	transparent = false
 	apply()
 
 
