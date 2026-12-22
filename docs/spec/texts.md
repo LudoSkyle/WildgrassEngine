@@ -1109,6 +1109,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.acquired` | {pokemon} acquired {ability}! (Entrainment, Simple Beam, Worry Seed, Role Play) | `100019:405` |
 | `wg.battle.swapped_abilities` | {pokemon} swapped Abilities with its target! (Skill Swap) | `100019:508` |
 | `wg.battle.mummy` | {pokemon}'s Ability became Mummy! (Mummy) | `100019:463` |
+| `wg.battle.lingering_aroma` | A lingering aroma clings to {pokemon}! (Lingering Aroma) | `100066:1610` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
@@ -1202,6 +1203,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.pay_day.picked_up` | {player} picked up ${money}! (Pay Day's coins, a wild battle) | `100018:61` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
+| `wg.battle.throat_spray` | The {item} raised {pokemon}’s Special Attack! (Throat Spray) | `100019:950` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |

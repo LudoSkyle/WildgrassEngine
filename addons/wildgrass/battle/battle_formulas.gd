@@ -16,9 +16,12 @@ const RECOIL_FROM_A_DOLL := false
 ## The reference gives no drain's HP after a blow a doll took, the main
 ## games do: true gives theirs, the doll's damage counted.
 const DRAIN_FROM_A_DOLL := true
-## The types a Scrappy holder's moves hit a Ghost type with, as a neutral
-## one.
+## The abilities whose holder's moves of `SCRAPPY_TYPES` hit a Ghost type, as
+## a neutral one.
+const SCRAPPY: Array[StringName] = [&"scrappy", &"mind_s_eye"]
 const SCRAPPY_TYPES: Array[StringName] = [&"normal", &"fighting"]
+## The abilities whose holder's moves pass over the target's evasion.
+const KEEN: Array[StringName] = [&"keen_eye", &"mind_s_eye"]
 
 
 ## True `percent` times in 100, on the generic draw.
@@ -45,9 +48,9 @@ static func type_factors(
 		return factors
 	var effects := battle.each_effects([battler])
 	var grounded := type == &"ground" and battle.is_grounded(battler)
-	# Scrappy (design 41, batch 37): its Normal and Fighting moves hit a
+	# Scrappy (design 41, batch 37) and Mind's Eye: their Normal and Fighting moves hit a
 	# Ghost type as a neutral one, as the reference's.
-	var scrappy := user != null and user.ability == &"scrappy" and type in SCRAPPY_TYPES
+	var scrappy := user != null and user.ability in SCRAPPY and type in SCRAPPY_TYPES
 	for defending in battler.types:
 		var one := battle.types.factor(type, [defending])
 		if grounded and defending == &"flying":
@@ -125,9 +128,9 @@ static func chance_of_hit(
 	# counts.
 	if target.effect(&"foresight") != null or target.effect(&"miracle_eye") != null:
 		evasion = mini(evasion, 0)
-	# Keen Eye: none of it counts, raised or lowered; Unaware (batch 37)
+	# Keen Eye, Mind's Eye: none of it counts, raised or lowered; Unaware (batch 37)
 	# too, unless the target breaks the mold.
-	if user.ability == &"keen_eye" or _unaware(battle, user, target):
+	if user.ability in KEEN or _unaware(battle, user, target):
 		evasion = 0
 	var accuracy: int = user.stages.get(&"accuracy", 0)
 	# A target's Unaware: the user's accuracy stages do not count.

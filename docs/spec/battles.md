@@ -3875,3 +3875,15 @@ Tests: `tests/debug/battle_tools_test.gd::test_a_key_catches_a_foe_of_full_hp_th
 `tests/debug/battle_tools_test.gd::test_where_no_ball_catches_the_buzzer_then_the_battle_goes_on`,
 `tests/debug/battle_tools_test.gd::test_a_species_no_ball_catches_the_buzzer_too`,
 `tests/debug/battle_tools_test.gd::test_with_no_room_for_it_the_buzzer_too`
+
+### BTL-290 One made to leave as the battle starts is replaced before the first turn
+
+An item or an ability of the first ones out may make one leave (Eject
+Pack on an Intimidate): once the battle has started, the foe's trainer
+sends another, the player is asked who comes in; the first turn follows.
+
+- **Given** the player's first holding Eject Pack and a foe with
+  Intimidate, **when** the battle starts, **then** a replacement is asked,
+  the turn still 0; once given, the first choice is asked.
+
+Tests: `tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_as_the_battle_starts`
