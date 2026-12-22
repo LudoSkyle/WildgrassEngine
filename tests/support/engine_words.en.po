@@ -3996,6 +3996,12 @@ msgstr "The hail is crashing down."
 msgid "wg.battle.hail.ended"
 msgstr "The hail stopped."
 
+msgid "wg.battle.snow"
+msgstr "It started to snow!"
+
+msgid "wg.battle.snow.ended"
+msgstr "The snow stopped."
+
 msgid "wg.battle.fog"
 msgstr "Fog crept up as thick as soup!"
 

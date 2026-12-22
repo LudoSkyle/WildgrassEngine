@@ -19,7 +19,8 @@ const _Substitute := preload("res://addons/wildgrass/battle/effects/substitute.g
 const _LockOn := preload("res://addons/wildgrass/battle/effects/lock_on.gd")
 const _ParentalBond := preload("res://addons/wildgrass/battle/abilities/parental_bond.gd")
 
-## The moves that can't miss in a weather (the reference's Blizzard).
+## The moves that can't miss in a weather, or in snow for hail's (the
+## reference's Blizzard).
 const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
 ## The moves super effective on a type whatever their own (Freeze-Dry on
 ## Water), as the main games.
@@ -278,7 +279,7 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 
 ## The chance in 100 it reaches `target`; -1: it cannot miss.
 ## Its user aiming at it (Lock-On: `effects/lock_on.gd`) or copying the
-## move by Me First (`effects/me_first.gd`), Blizzard in hail
+## move by Me First (`effects/me_first.gd`), Blizzard in hail or snow
 ## (`SURE_IN_WEATHER`), Toxic from a Poison type (`SURE_FROM_TYPE`); a
 ## target lifted by Telekinesis (a one-hit KO has its own).
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
@@ -290,10 +291,7 @@ func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: W
 		return -1.0
 	if SURE_FROM_TYPE.has(move.id) and user.has_type(SURE_FROM_TYPE[move.id]):
 		return -1.0
-	if (
-		SURE_IN_WEATHER.has(move.id)
-		and _BattleField.weather_felt(battle) == SURE_IN_WEATHER[move.id]
-	):
+	if SURE_IN_WEATHER.has(move.id) and _BattleField.feels(battle, SURE_IN_WEATHER[move.id]):
 		return -1.0
 	return _BattleFormulas.chance_of_hit(battle, user, target, move)
 

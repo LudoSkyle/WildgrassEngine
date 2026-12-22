@@ -53,7 +53,8 @@ const SHOWN_AS: Dictionary[StringName, StringName] = {
 	&"strong_winds": &"none",
 }
 ## The reference's weather of the one the engine shows: a snow (a zone's or
-## an event's) is its hail, a storm its rain.
+## an event's) is its hail, a storm its rain; one of the `snow` category,
+## its snow.
 const READ_AS: Dictionary[StringName, StringName] = {&"snow": &"hail", &"storm": &"rain"}
 
 var _zones: WgZonesService
@@ -247,7 +248,8 @@ func visited_worldmap(worldmap: int) -> bool:
 
 
 ## Puts the reference's weather `id` (its number or name) on, at the
-## weather's power (`apply_weather`); a battle's `duration` is the battle's
+## weather's power (`apply_weather`), its snow the game's first weather of
+## the `snow` category, else its hail's; a battle's `duration` is the battle's
 ## own, left out. An unknown one is none.
 func apply_weather(id: Variant, _duration: Variant = null) -> void:
 	var weather := _weather()
@@ -258,7 +260,7 @@ func apply_weather(id: Variant, _duration: Variant = null) -> void:
 	)
 	if not named in WEATHER_NAMES:
 		named = &"none"
-	weather.current = SHOWN_AS.get(named, named)
+	weather.current = _snow_of(weather) if named == &"snow" else SHOWN_AS.get(named, named)
 
 
 ## The reference's number of the weather shown (`current_weather`), its
@@ -270,6 +272,8 @@ func current_weather() -> int:
 func current_weather_db_symbol() -> StringName:
 	var weather := _weather()
 	var shown: StringName = weather.shown() if weather != null else &"none"
+	if shown != &"none" and weather.weather().category == &"snow":
+		return &"snow"
 	var named: StringName = READ_AS.get(shown, shown)
 	return named if named in WEATHER_NAMES else &"none"
 
@@ -278,7 +282,7 @@ func current_weather_db_symbol() -> StringName:
 ## `global_rain?` (either), `sunny?`, `hardsun?`, `global_sunny?`,
 ## `strong_winds?`, `sandstorm?`, `hail?`, `snowing?`,
 ## `global_snowing?` (snow or hail), `fog?`, `normal?` (none).
-## `snowing?` never holds: the engine's one snow is the reference's hail.
+## `snowing?` holds for a weather of the `snow` category alone.
 func rain() -> bool:
 	return current_weather_db_symbol() == &"rain"
 
@@ -356,6 +360,15 @@ func _tiles() -> WgTilesService:
 func _weather() -> WgWeatherService:
 	var events: WgEventsService = _events.get_ref()
 	return events.weather if events != null else null
+
+
+## The first weather of the `snow` category; `snow` (its hail's) if none.
+static func _snow_of(weather: WgWeatherService) -> StringName:
+	for id in weather.ids():
+		var known := weather.find(id)
+		if known != null and known.category == &"snow":
+			return id
+	return &"snow"
 
 
 static func _weather_named(number: int) -> StringName:

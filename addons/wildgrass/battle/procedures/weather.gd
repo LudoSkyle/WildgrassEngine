@@ -1,5 +1,5 @@
 ## `weather` (feature 33, steps 5e and 6b): Rain Dance, Sunny Day,
-## Sandstorm and Hail start their weather, "It started to rain!", in place
+## Sandstorm, Hail and Snowscape start their weather, "It started to rain!", in place
 ## of another (`effects/weather.gd`'s `start()`); the same weather already:
 ## "But it failed!"; refused by a primal weather, its words, as the
 ## reference's.
@@ -12,6 +12,7 @@ const WEATHERS: Dictionary[StringName, StringName] = {
 	&"sunny_day": &"sunny",
 	&"sandstorm": &"sandstorm",
 	&"hail": &"hail",
+	&"snowscape": &"snow",
 }
 
 

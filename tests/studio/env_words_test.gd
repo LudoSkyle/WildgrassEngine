@@ -227,8 +227,21 @@ func test_the_weather_put_on_and_read_by_the_reference_s_numbers_and_names() -> 
 		weather.current = &"rain"
 		await _world.run_script("env.apply_weather(%s)" % unknown, null)
 		assert_str(weather.current).is_equal("none")
+	# Its snow is the game's weather of that category, else its hail's.
 	await _world.run_script("env.apply_weather(9)")
 	assert_str(weather.current).is_equal("snow")
+	assert_array(said.call()).is_equal(["hail", "global_snowing", 4, &"hail"])
+	for spec: Array in [[&"snow", &"hail"], [&"flakes", &"snow"]]:
+		var drawn := WgWeather.new()
+		drawn.id = spec[0]
+		drawn.category = spec[1]
+		weather.register(drawn)
+	await _world.run_script('env.apply_weather(&"snow")')
+	assert_str(weather.current).is_equal("flakes")
+	assert_array(said.call()).is_equal(["snowing", "global_snowing", 9, &"snow"])
+	await _world.run_script("env.apply_weather(4)")
+	assert_str(weather.current).is_equal("snow")
+	assert_array(said.call()).is_equal(["hail", "global_snowing", 4, &"hail"])
 
 
 func test_the_words_answer_nothing_without_the_events() -> void:

@@ -4762,6 +4762,40 @@ Tests: `tests/battle/procedure_weather_test.gd::test_moonlight_gives_back_by_the
 
 Tests: `tests/battle/procedure_weather_test.gd::test_a_pledge_alone_is_a_plain_special_move_of_80`
 
+### MOV-470 Snowscape brings snow for 5 turns, 8 with an Icy Rock
+
+As the other weather moves: on snow already, "But it failed!", its turns
+kept.
+
+- **Given** an Icy Rock held, **when** Snowscape is used, **then** "It
+  started to snow!" and 7 turns left at the turn's end.
+
+Tests: `tests/battle/snow_test.gd::test_snowscape_brings_5_turns_of_snow_8_with_an_icy_rock_and_fails_on_snow`
+
+### MOV-471 Chilly Reception brings snow, then its user leaves
+
+5 turns, 8 with an Icy Rock; its user then leaves as U-turn's (MOV-068),
+even held. Snow on already keeps its turns and a primal weather says its
+refusal: its user leaves all the same. With no one to come, it only
+brings snow. The AI weighs it as a weather move, low only when it would
+do nothing: snow that would not start and no one to come.
+
+- **Given** snow of 3 turns and a foe with Shadow Tag, **when** Chilly
+  Reception is used, **then** no words, 3 turns still, and the player
+  chooses who comes.
+- **Given** heavy rain, **when** it is used, **then** "There is no relief
+  from this heavy rain!" and its user leaves.
+
+Tests: `tests/battle/snow_test.gd::test_chilly_reception_brings_snow_then_its_user_leaves`,
+`tests/battle/snow_test.gd::test_chilly_reception_on_snow_keeps_its_turns_and_still_leaves_even_held`,
+`tests/battle/snow_test.gd::test_chilly_reception_alone_only_brings_snow`,
+`tests/battle/snow_test.gd::test_chilly_reception_under_a_primal_weather_says_its_words_and_leaves`,
+`tests/battle/snow_test.gd::test_the_ai_weighs_chilly_reception_low_only_when_it_would_do_nothing`
+
+Why: Better than the reference: its move brings hail; the main games',
+snow (Bulbapedia and Poképédia). The joke's words before the move, given
+by Bulbapedia alone, are not said.
+
 ## Switches and items
 
 ### MOV-068 After U-turn, the player chooses who comes, then the turn goes on

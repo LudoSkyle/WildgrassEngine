@@ -328,6 +328,14 @@ static func weather_felt(battle: WgBattle) -> StringName:
 	return _Weather.COUNTS_AS.get(felt.name, felt.name)
 
 
+## True if the battle feels `weather`; snow counts as hail too, for what
+## reads either (Blizzard, Aurora Veil, Slush Rush…), as the reference's
+## `global_snowing?`.
+static func feels(battle: WgBattle, weather: StringName) -> bool:
+	var felt := weather_felt(battle)
+	return felt == weather or (felt == &"snow" and weather == &"hail")
+
+
 ## Each effect on the field is told the weather felt (`weather_felt()`)
 ## changed since it was last told (`on_weather_change`): a weather started,
 ## ended or cleared, Air Lock coming or going; nothing if it did not.
