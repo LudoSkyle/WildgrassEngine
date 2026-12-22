@@ -175,6 +175,21 @@ static func event_cell(path: String, name_or_id: Variant, cell_size: int) -> Var
 
 ## The party's Pokémon chosen in the party menu (variable 43, never set:
 ## 0); null out of the party.
+## The reference's `fast_travel`: the player finds its way to cell
+## (`to_x`, `to_y`) of its map or, with no `to_y`, to its map's edge `to_x`
+## (`:north`, `:south`, `:east`, `:west`; a character's `find_path`). It
+## runs: the reference's sets its speed to `_move_speed` instead, 5 by
+## default.
+func fast_travel(to_x: Variant, to_y: Variant = null, _move_speed := 5) -> void:
+	if player == null:
+		return
+	var walking := _Character.new(player, _events())
+	if to_y == null:
+		walking.find_path({"to": to_x, "type": &"Border", "running": true})
+	else:
+		walking.find_path({"to": [to_x, to_y], "running": true})
+
+
 func _chosen() -> WgPokemon:
 	var index := int(value(CHOSEN)) if _story().has_value(CHOSEN) else 0
 	return party.at(index) if party != null else null

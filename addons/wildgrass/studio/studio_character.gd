@@ -23,6 +23,10 @@ const WATERING := &"watering"
 ## The story's value keeping the direction the player faced before a held
 ## Pokémon centre pose, as the reference's `@prelock_direction`.
 const PRELOCK_DIRECTION := &"studio_prelock_direction"
+## The reference's map edges a path may go to, and their ways.
+const EDGES: Dictionary[String, Vector2i] = {
+	"north": Vector2i.UP, "south": Vector2i.DOWN, "east": Vector2i.RIGHT, "west": Vector2i.LEFT
+}
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
@@ -600,27 +604,54 @@ func wait_charset_animation() -> void:
 
 ## Finds its way and walks it (`Wildgrass.events.walk_path`): `to` a cell
 ## `[x, y]` of its map or a character; `radius`, `tries` (`&"infinity"`),
-## `running`.
+## `running`. `type` `:Character_Reject`: it flees character `to` until
+## farther than `radius`; `:Border`: it walks to its map's edge `to`
+## (`:north`, `:south`, `:east`, `:west`), within `radius` cells of it.
+## Another `to` or `type` is told, nothing walked.
 func find_path(options: Dictionary) -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events == null:
 		return
 	var to: Variant = _option(options, "to", null)
-	var target: Variant = null
-	if _walker_of(to) != null:
-		target = _walker_of(to)
-	elif to is Array and (to as Array).size() >= 2:
-		target = _origin() + Vector2i(int(to[0]), int(to[1]))
-	if target == null:
-		events.report_unsupported("find_path to %s" % str(to))
-		return
-	if _option(options, "type", null) != null:
-		events.report_unsupported("find_path of type %s" % str(_option(options, "type", null)))
+	var type := str(_option(options, "type", ""))
 	var walking := {}
 	for key: String in ["radius", "tries", "running"]:
 		if _option(options, key, null) != null:
 			walking[key] = _option(options, key, null)
+	var target: Variant = null
+	if type == "Border":
+		target = _edge_cell(str(to), int(walking.get("radius", 0)))
+		walking["edge"] = EDGES.get(str(to), Vector2i.ZERO)
+	elif type in ["", "Coords", "Character", "Character_Reject"]:
+		walking["away"] = type == "Character_Reject"
+		if _walker_of(to) != null:
+			target = _walker_of(to)
+		elif to is Array and (to as Array).size() >= 2 and type != "Character_Reject":
+			target = _origin() + Vector2i(int(to[0]), int(to[1]))
+	else:
+		events.report_unsupported("find_path of type %s" % type)
+		return
+	if target == null:
+		events.report_unsupported("find_path to %s" % str(to))
+		return
 	events.walk_path(walker, target, walking)
+
+
+## A cell on the line `radius` cells inside its map's edge `side`, as the
+## reference's border; null for another side or a map of no size.
+func _edge_cell(side: String, radius: int) -> Variant:
+	var way: Vector2i = EDGES.get(side, Vector2i.ZERO)
+	var map: Node = walker
+	while map != null and not map is WgMap:
+		map = map.get_parent()
+	if way == Vector2i.ZERO or map == null or (map as WgMap).size == Vector2i.ZERO:
+		return null
+	var last := _origin() + (map as WgMap).size - Vector2i.ONE
+	var first := _origin()
+	return Vector2i(
+		first.x + radius if way.x < 0 else (last.x - radius if way.x > 0 else walker.cell.x),
+		first.y + radius if way.y < 0 else (last.y - radius if way.y > 0 else walker.cell.y)
+	)
 
 
 ## Turns toward event `target` of the map shown, or toward a character
