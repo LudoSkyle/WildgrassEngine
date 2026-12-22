@@ -34,7 +34,7 @@ var storage: _StudioStorage:
 var env: _StudioEnv:
 	get:
 		var zones: WgZonesService = _events().zones
-		return _StudioEnv.new(zones) if zones != null else null
+		return _StudioEnv.new(zones, _events()) if zones != null else null
 
 ## The mining game's record and modes as Studio's scripts see them
 ## (`PFM.game_state.mining_game`); null without the mining game.
