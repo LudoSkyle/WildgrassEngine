@@ -82,8 +82,9 @@ One feature at a time:
 
 ## Tests
 
-- **Every test passes, all the time.** The whole suite runs before a push
-  or a merge; something already broken is fixed too.
+- **Every test passes, all the time.** Before a push, run the folders the
+  change touches (and those of what calls it); the CI runs the whole suite
+  before a merge. Something already broken is fixed too.
 - One test, one behaviour, named after what it guarantees.
 - No duplicates: check that no other test already covers it.
 - No obsolete tests: when behaviour changes, fix or delete them.
@@ -110,7 +111,9 @@ GODOT=/path/to/godot tools/run_tests.sh res://tests/walking res://tests/tiles/ti
 With paths, only those folders and files run.
 
 The CI (`.github/workflows/tests.yml`) runs the whole suite headless on Linux
-for every pull request to `develop` and every push to it.
+for every pull request to `develop` and every push to it, in four parts side
+by side (`tools/test_shard.py`), beside the format, lint, spec and wiki
+checks. A pull request that changes only `docs/` runs the checks alone.
 
 ## Docs
 
