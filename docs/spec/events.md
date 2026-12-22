@@ -944,6 +944,90 @@ The part `timer`.
 
 Tests: `tests/events/timer_test.gd::test_the_save_keeps_it_through_json_and_a_new_game_has_none`
 
+## Items, encounters, buttons and screens
+
+### EVT-155 A command gives or takes an item, an amount or a variable's
+
+RPG Maker's Change Items, on the bag (`WgEventChangeItems`). A value
+below 0 goes the other way. Given, all or nothing through the bag, with
+its jingle; taken, all held at most.
+
+- **Given** no potion, **when** 3 are given, **then** 3 and the jingle;
+  **when** 5 are taken, **then** none; **when** 1 more is taken, **then**
+  still none.
+- **Given** variable 4 at 6, **when** given by it, **then** 6; at -2, 4;
+  taken by it, 6 again.
+- **Given** 2 of a key item, held one at most, and an unknown item,
+  **when** given, **then** nothing given, no jingle; 1 of the key item
+  is.
+
+Tests: `tests/events/game_commands_test.gd::test_items_are_given_with_their_jingle_or_taken_all_at_most`,
+`tests/events/game_commands_test.gd::test_items_by_a_variable_a_value_below_nothing_going_the_other_way`,
+`tests/events/game_commands_test.gd::test_items_the_bag_cannot_hold_are_given_none`
+
+### EVT-156 A command forbids encounters or allows them again
+
+RPG Maker's Change Encounter (`WgEventEncounters`), the encounters'
+`disabled` (ENC-075).
+
+- **Given** a forbidding command, **when** run, **then** encounters are
+  forbidden; **when** an allowing one runs, **then** allowed.
+
+Tests: `tests/events/game_commands_test.gd::test_encounters_are_forbidden_then_allowed_again`
+
+### EVT-157 A command waits for a button and sets a variable to its number
+
+RPG Maker's Button Input Processing (`WgEventButtonInput`). The list waits
+until one of its actions is pressed, not counting the frame it started
+in; the last of the table pressed at once wins. By default the arrows,
+cancel and accept, numbered as RPG Maker's buttons (2, 4, 6, 8, 12, 13).
+An action the project has not is logged, never pressed.
+
+- **Given** accept held as the list starts, **then** the list waits, the
+  variable 0; **when** up and cancel are pressed later, **then** the
+  variable is 12 and the list goes on.
+- **Given** a table of up and an unknown action, **when** accept is
+  pressed, **then** it waits on; up, **then** 8, the unknown action
+  logged once.
+
+Tests: `tests/events/game_commands_test.gd::test_a_button_pressed_after_the_command_sets_its_number_the_list_waiting_until`,
+`tests/events/game_commands_test.gd::test_a_button_input_listens_only_to_its_buttons_an_unknown_action_logged`
+
+### EVT-158 A command makes the player transparent, and the save keeps it
+
+RPG Maker's Change Transparent Flag (`WgEventPlayerTransparent`): the
+player is not drawn, still there. Kept by the player's look, in the part
+`look`.
+
+- **Given** a player made transparent, **when** saved through JSON and
+  reset, **then** drawn; restored, not drawn; made opaque, drawn.
+
+Tests: `tests/events/game_commands_test.gd::test_the_player_made_transparent_is_not_drawn_and_the_save_keeps_it`
+
+### EVT-159 A command opens the menu, shut or not, and the list waits for it
+
+RPG Maker's Call Menu Screen (`WgEventOpenMenu`): `menu.open(true)`, as
+the reference opens it whatever its flag. Over a screen already open it
+does not open, and the list goes on.
+
+- **Given** the menu shut, **when** called, **then** it opens and the
+  list waits until it closes.
+- **Given** a screen open, **when** called, **then** nothing more opens,
+  the list goes on.
+
+Tests: `tests/events/game_commands_test.gd::test_the_menu_called_opens_even_shut_and_the_list_waits_for_it`,
+`tests/events/game_commands_test.gd::test_the_menu_called_over_an_open_screen_does_not_open_and_the_list_goes_on`
+
+### EVT-160 A command opens the save screen, saving shut or not, and the list waits for it
+
+RPG Maker's Call Save Screen (`WgEventOpenSave`): the screen `save`, as
+the reference calls it whatever its flag.
+
+- **Given** saving shut, **when** called, **then** the save screen opens
+  and the list waits until it closes.
+
+Tests: `tests/events/game_commands_test.gd::test_the_save_screen_called_opens_even_while_saving_is_shut_and_the_list_waits`
+
 ## The screen and the sound
 
 ### EVT-066 Tone, flash and shake start, and the list goes on

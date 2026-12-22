@@ -432,3 +432,52 @@ func test_two_of_the_party_swapped_draw_the_countdowns_again_the_new_lead_counti
 	_world.encounters.seed(7)
 	_world.party.swap(0, 1)
 	assert_int(_world.encounters.countdown(&"grass")).is_equal(plain * 2)
+
+
+func test_forbidden_none_comes_out_the_countdowns_still_the_repel_counting_drawn_again_once_allowed(
+) -> void:
+	var encounters := _world.encounters
+	_node.steps = 30
+	# What seed 8 draws, to see the countdowns drawn again.
+	encounters.seed(8)
+	encounters.redraw()
+	var anew := encounters.countdown(&"grass")
+	encounters.seed(7)
+	encounters.redraw()
+	var left := encounters.countdown(&"grass")
+	assert_int(left).is_not_equal(anew)
+	encounters.repel_steps = 5
+	encounters.disabled = true
+	encounters.forced = 1
+	_step(Vector2i.RIGHT)
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	assert_int(encounters.repel_steps).is_equal(3)
+	# No Repel: still none, not even forced.
+	encounters.repel_steps = 0
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	encounters.forced = -1
+	_node.steps = 1
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	# Allowed again: drawn again, not where they stood.
+	_node.steps = 30
+	encounters.seed(8)
+	encounters.disabled = false
+	assert_int(encounters.countdown(&"grass")).is_equal(anew)
+	_step(Vector2i.RIGHT)
+	assert_int(encounters.countdown(&"grass")).is_equal(anew - 1)
+	# Set to what it is: nothing drawn again.
+	encounters.disabled = false
+	assert_int(encounters.countdown(&"grass")).is_equal(anew - 1)
+
+
+func test_forbidden_encounters_are_saved_and_a_new_game_allows_them() -> void:
+	var encounters := _world.encounters
+	encounters.disabled = true
+	var saved: Variant = JSON.parse_string(JSON.stringify(encounters.state()))
+	encounters.reset()
+	assert_bool(encounters.disabled).is_false()
+	encounters.restore(saved)
+	assert_bool(encounters.disabled).is_true()

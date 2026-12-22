@@ -132,6 +132,11 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 | `WgEventSetVariables` | `first`, `last`, `operation`, `operand`, `value`, `value_max`, `item`, `character_value`, `game_value`, `about` | variables `first` to `last`, by an operation on an operand; whole numbers, between -99 999 999 and 99 999 999, division floored |
 | `WgEventChangeMoney` | `amount`, `by_variable`, `variable`, `take` | gives money, or takes it (`take`): `amount`, or variable `variable` when `by_variable`; never below 0 nor above the bag's most |
 | `WgEventTimer` | `start` (true), `seconds` (0) | starts the timer on `seconds`, or stops it (`start` false), its seconds kept (see [The timer](#the-timer)) |
+| `WgEventChangeItems` | `item`, `amount` (1), `by_variable`, `variable`, `take` | gives `item`, or takes it (`take`): `amount`, or variable `variable` when `by_variable`; below 0 goes the other way. Given all or nothing, with the bag's jingle; taken, all held at most (see [Give or take an item](Give-or-take-an-item)) |
+| `WgEventEncounters` | `allowed` (true) | forbids wild encounters (`allowed` false) or allows them again; saved (see [Add wild Pokémon](Add-wild-Pokemon)) |
+| `WgEventButtonInput` | `variable` (1), `buttons` | waits until an action of `buttons` is pressed and sets variable `variable` to its number; default: the arrows 2, 4, 6, 8, `ui_cancel` 12, `ui_accept` 13. A key held as the list starts is not taken; of two pressed at once, the later in `buttons` wins; an action the project has not is logged |
+| `WgEventOpenMenu` | | opens the pause menu, even while it is shut; the list waits until it closes. Over a screen already open: nothing, the list goes on |
+| `WgEventOpenSave` | | opens the save screen, even while saving is shut; the list waits until it closes |
 
 `WgEventSetVariables`:
 
@@ -169,6 +174,7 @@ values.stop_timer()           # hidden, its seconds kept
 | `WgEventScrollMap` | `direction`, `cells` (1), `speed` (1 to 6, 4) | slides the view, held within the map; it stays there until a scroll brings it back. Waits for a scroll under way first |
 | `WgEventSetTile` | `cell`, `layer`, `tile`, `kept` (on) | puts `tile` (source, atlas x and y, alternative; a source below 0 empties) on `cell` of the layer of that node name, counted from the event's map; `kept`, it stays when the map is built again and in the save ([Set up tiles](Set-up-tiles)) |
 | `WgEventPlayerGraphic` | `sheet` | the player shows that character sheet (none: nothing) until a look is set (see [Change the player look](Change-the-player-look)) |
+| `WgEventPlayerTransparent` | `on` (true) | the player is not drawn (`on`), still there and walking, or drawn again; saved with the player's look |
 
 ## Screen
 
