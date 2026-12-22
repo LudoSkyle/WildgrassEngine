@@ -48,6 +48,44 @@ func call_party_menu(
 	wait_after(2.0 / 60.0)
 
 
+## Takes the first `counter` Pokémon of species `id` (a symbol or Studio's
+## number) out of the party (`withdraw_pokemon`), eggs included, as the
+## reference's.
+func withdraw_pokemon(id: Variant, counter := 1) -> void:
+	if party == null:
+		return
+	var species := _species_id(id)
+	var left := counter
+	var index := 0
+	while left > 0 and index < party.size():
+		if party.at(index).species == species:
+			party.remove(index)
+			left -= 1
+		else:
+			index += 1
+
+
+## `withdraw_pokemon`, by its French name.
+func retirer_pokemon(id: Variant, counter := 1) -> void:
+	withdraw_pokemon(id, counter)
+
+
+## Takes the party's Pokémon at `index` out (`withdraw_pokemon_at`), -1 the
+## last; Studio's view of it, null if none.
+func withdraw_pokemon_at(index: int) -> _StudioActors._StudioPokemon:
+	if party == null:
+		return null
+	var taken := party.remove(index + party.size() if index < 0 else index)
+	if taken == null:
+		return null
+	return _StudioActors._StudioPokemon.new(taken, _events().texts, party)
+
+
+## `withdraw_pokemon_at`, by its French name.
+func retirer_pokemon_index(index: int) -> _StudioActors._StudioPokemon:
+	return withdraw_pokemon_at(index)
+
+
 ## `listed` (species ids or Studio's numbers) as species ids.
 func _species_ids(listed: Variant) -> Array[StringName]:
 	var ids: Array[StringName] = []
