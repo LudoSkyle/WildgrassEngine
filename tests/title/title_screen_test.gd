@@ -175,11 +175,11 @@ func test_without_a_prompt_the_choices_come_after_the_arrival_and_cancel_stays()
 
 func test_the_choices_take_keys_after_the_controls_delay_once() -> void:
 	_settings({"show_prompt": false, "controls_delay": 0.5})
-	_waiting_choice(&"credits")
+	_waiting_choice(&"extra")
 	var screen := _open()
 	_press("ui_accept")
 	_press("ui_down")
-	assert_str(screen.selected()).is_equal("credits")
+	assert_str(screen.selected()).is_equal("extra")
 	screen.advance(0.5)
 	_press("ui_accept")
 	choice_done.emit(false)
@@ -241,7 +241,7 @@ func test_a_choice_hides_the_logo_and_the_prompt_while_it_runs_then_shows_them_a
 
 func test_a_node_already_hidden_stays_hidden_and_a_choice_returning_true_closes_the_title() -> void:
 	_settings({"logo": _image("logo.png")})
-	_waiting_choice(&"credits")
+	_waiting_choice(&"extra")
 	_world.title.add_choice(&"bonus", "Bonus", func() -> bool: return false, "credits_seen")
 	var screen := _open()
 	_press("ui_accept")
@@ -250,7 +250,7 @@ func test_a_node_already_hidden_stays_hidden_and_a_choice_returning_true_closes_
 	assert_bool(_node(screen, "Logo").visible).is_false()
 	_world.story.set_flag(&"credits_seen")
 	choice_done.emit(false)
-	assert_array(_labels(screen)).is_equal(["[credits]", "Play", "Options", "Bonus", "Quit"])
+	assert_array(_labels(screen)).is_equal(["[extra]", "Play", "Options", "Bonus", "Quit"])
 	assert_bool(_node(screen, "Logo").visible).is_true()
 	assert_bool(_node(screen, "Name").visible).is_false()
 	assert_int(screen.stage).is_equal(WgTitleScreen.Stage.CHOICES)
@@ -298,7 +298,7 @@ func test_a_scene_without_a_list_leaves_no_button_without_a_parent() -> void:
 
 func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_back() -> void:
 	_settings({"controls_delay": 0.5})
-	_waiting_choice(&"credits")
+	_waiting_choice(&"extra")
 	var screen := _open()
 	var actions := _world.dialogue.config().actions
 	# Not before the choices show, nor before they take keys.
@@ -306,14 +306,14 @@ func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_ba
 	_press("ui_accept")
 	_press("ui_accept")
 	screen.point_at(2)
-	assert_str(screen.selected()).is_equal("credits")
+	assert_str(screen.selected()).is_equal("extra")
 	screen.advance(0.5)
 	# Over a choice's button: the cursor there; a still pointer chooses none.
 	var buttons := screen.get_node("Choices/Margin/List").get_children()
 	assert_int((buttons[2] as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	var still := InputEventMouseMotion.new()
 	(buttons[3] as Control).gui_input.emit(still)
-	assert_str(screen.selected()).is_equal("credits")
+	assert_str(screen.selected()).is_equal("extra")
 	var moved := InputEventMouseMotion.new()
 	moved.relative = Vector2(2, 0)
 	var sounds := Sounds.new(
@@ -321,7 +321,7 @@ func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_ba
 	)
 	_world.services.audio = sounds
 	(buttons[3] as Control).gui_input.emit(moved)
-	assert_array(_labels(screen)).is_equal(["credits", "Play", "Options", "[Quit]"])
+	assert_array(_labels(screen)).is_equal(["extra", "Play", "Options", "[Quit]"])
 	# Over the choice chosen already, or past the last, nothing.
 	(buttons[3] as Control).gui_input.emit(moved)
 	screen.point_at(4)
@@ -339,10 +339,10 @@ func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_ba
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	(buttons[0] as Control).gui_input.emit(click)
-	assert_array(_ran).is_equal(["credits"])
+	assert_array(_ran).is_equal(["extra"])
 	screen.point_at(3)
 	screen.click_on(3)
-	assert_str(screen.selected()).is_equal("credits")
+	assert_str(screen.selected()).is_equal("extra")
 	choice_done.emit(false)
 	# The right button: back to the prompt.
 	var right := InputEventMouseButton.new()
@@ -351,7 +351,7 @@ func test_the_pointer_chooses_a_choice_a_click_runs_it_the_right_button_comes_ba
 	assert_bool(_world.screens.handle_pointer_key(right, actions)).is_true()
 	assert_int(screen.stage).is_equal(WgTitleScreen.Stage.PROMPT)
 	screen.point_at(1)
-	assert_str(screen.selected()).is_equal("credits")
+	assert_str(screen.selected()).is_equal("extra")
 
 
 func test_once_its_music_has_played_restart_seconds_above_every_screen_the_title_starts_over(
@@ -383,6 +383,32 @@ func test_once_its_music_has_played_restart_seconds_above_every_screen_the_title
 	var again := _world.screens.top() as WgTitleScreen
 	assert_object(again).is_not_same(screen)
 	assert_object(_world.title.screen).is_same(again)
+	_world.title.audio = null
+
+
+## Runs the title's Credits.
+func _run_credits() -> void:
+	for choice in _world.title.shown():
+		if choice["id"] == &"credits":
+			(choice["callable"] as Callable).call()
+
+
+func test_the_credits_left_the_title_s_music_and_its_time_start_again() -> void:
+	_settings({"restart_seconds": 10.0, "music": "title"})
+	(_world.config.get_config(&"credits") as WgCreditsConfig).text = "One"
+	var music := Music.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.title.audio = music
+	var screen := _open()
+	screen.advance(8.0)
+	_run_credits()
+	var credits := _world.screens.top() as WgCreditsScreen
+	assert_bool(credits.can_leave).is_true()
+	credits.close()
+	assert_array(music.musics).is_equal([&"title", &"title"])
+	screen.advance(9.0)
+	assert_bool(screen.is_closed()).is_false()
+	screen.advance(1.0)
+	assert_bool(screen.is_closed()).is_true()
 	_world.title.audio = null
 
 

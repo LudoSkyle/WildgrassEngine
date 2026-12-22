@@ -720,8 +720,9 @@ Tests: `tests/title/title_screen_test.gd::test_the_engine_s_scene_shows_the_conf
 
 See SND-031.
 
-### MNU-039 Past the prompt come the choices Play, Options and Quit; cancel goes back to the prompt
+### MNU-039 Past the prompt come the choices Play, Options, Credits if any, and Quit; cancel goes back to the prompt
 
+Credits shows once the `credits` config has something to show (MNU-103).
 Up and down go round. They take keys only after `controls_delay`, the
 first time they show. Their words follow the language.
 
@@ -867,6 +868,29 @@ Every key is taken meanwhile.
   comes, **then** nothing.
 
 Tests: `tests/title/credits_screen_test.gd::test_confirm_or_a_click_closes_it_before_the_text_scrolls_not_after`
+
+### MNU-103 The title's Credits rolls them, left at any time, then the title's music plays from its start
+
+The choice shows only while the `credits` config has a text, a splash, a
+chief or a leader. It opens the credits with `can_leave`: confirm, cancel
+or a click closes them, the text scrolling too. Back at the title, its
+music starts again, and the time before the title starts over with it.
+
+- **Given** no credits, **then** no such choice; a text, a splash, a chief
+  or a leader, **then** it shows, before Quit.
+- **Given** the credits opened with `can_leave`, the text scrolling,
+  **when** confirm, cancel or a click comes, **then** they close; without
+  it, cancel does nothing.
+- **Given** a title that starts over after 10 s, shown for 8 s, **when**
+  the credits are rolled and left, **then** its music plays again and it
+  starts over 10 s later.
+
+Tests: `tests/title/title_test.gd::test_the_credits_are_a_choice_once_the_config_has_some`,
+`tests/title/credits_screen_test.gd::test_opened_to_be_left_confirm_cancel_or_a_click_closes_it_at_any_time`,
+`tests/title/title_screen_test.gd::test_the_credits_left_the_title_s_music_and_its_time_start_again`
+
+Why: the reference's title has the choice, but its credits cannot be left
+once the text scrolls; from the title, a player would wait minutes.
 
 ### MNU-090 A quarter second in, the music playing stops and the config's plays
 

@@ -1,6 +1,6 @@
 This page covers what comes before the first map: splash images, the language asked at first launch, an introduction map, the title screen and its choices, a new game, a game continued, and going back to the title.
 
-> **Example:** the game shows its team's logo, asks English or French the first time it is launched, then its title over a sky picture with the music `title`. *Play* starts a new game in the player's bedroom; a *Credits* choice rolls the credits.
+> **Example:** the game shows its team's logo, asks English or French the first time it is launched, then its title over a sky picture with the music `title`. *Play* starts a new game in the player's bedroom; the *Credits* choice rolls the credits.
 
 ## Principle
 
@@ -17,6 +17,7 @@ The engine's choices, in order:
 |---|---|---|
 | `play` | `wg.title.play` | no game saved: a new game in slot 1; else the `save_slots` screen, to continue a game or start one |
 | `options` | `wg.title.options` | opens the `options` screen, then back to the title |
+| `credits` | `wg.title.credits` | rolls the credits, left by confirm, cancel or a click, then the title's music again; only when [the `credits` config](#the-credits-config) has something to show |
 | `quit` | `wg.title.quit` | quits the game; not on the web or mobile |
 
 A **new game** fades to black over `fade_seconds`, resets every part of the game (the `new_game` hook runs), puts the traveller on `start_map`, lifts the black, then closes the title. A game **continued** leaves the same way, its saved game loaded. Both emit `game_started(slot, new)` once the black has lifted.
@@ -54,18 +55,18 @@ A **new game** fades to black over `fade_seconds`, resets every part of the game
 
    ```gdscript
    func _ready() -> void:
-   	Wildgrass.title.add_choice(&"credits", "title.credits", _roll_credits)
+   	Wildgrass.title.add_choice(&"gallery", "title.gallery", _open_gallery)
    	Wildgrass.title.start()
 
 
-   func _roll_credits() -> bool:
-   	var credits := Wildgrass.screens.open(&"credits")
-   	if credits != null and not credits.is_closed():
-   		await credits.closed
+   func _open_gallery() -> bool:
+   	var gallery := Wildgrass.screens.open(&"gallery")
+   	if gallery != null and not gallery.is_closed():
+   		await gallery.closed
    	return false
    ```
 
-   The engine's `credits` screen rolls the `credits` config (see [The credits config](#the-credits-config)). The text is a key of your translations, or plain text. The callable is awaited: it returns true to close the title (it started a game), false to come back to it. A fourth argument is a story condition (the choice shows while it holds); a fifth, the choice it goes before (`&"quit"` by default).
+   `gallery` is a screen of yours (see [Replace a screen](Replace-a-screen)). The text is a key of your translations, or plain text. The callable is awaited: it returns true to close the title (it started a game), false to come back to it. A fourth argument is a story condition (the choice shows while it holds); a fifth, the choice it goes before (`&"quit"` by default).
 5. **Let the player go back to the title** from the pause menu:
 
    ```gdscript
@@ -162,7 +163,7 @@ From a script, open it as any screen: `await Wildgrass.screens.open(&"credits").
 
 **`language_choice`** (`WgLanguageChoiceScreen`): a column of the languages by their names; up and down move round, confirm picks one, there is no cancel. Opened with `{"languages": […]}`; signal `chosen(code)`.
 
-**`credits`** (`WgCreditsScreen`): a quarter second, the splash (`splash_fade` 0.25 in and out, `splash_stay` 1.5, from `splash_zoom` 3), the chief, then each pair of leaders (`name_before` 0.1, `name_shown` 2, `name_after` 0.15; with no leaders, `no_leaders_wait` 0.1), then the text scrolls up by whole pixels until its last line has left the top, and it closes. Confirm or a click closes it before the text scrolls, not after, as the reference's. The lines are copies of its hidden labels `Line`, `Title1`, `Title2`, `Title3` (the chief's and leaders' titles take `Title1`, their names `Line`); the columns stand `column_gap` (10) pixels from the middle. Its nodes: `Splash`, `Names`, `Scroll`. With Studio's look, the import points it to Studio's credits ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+**`credits`** (`WgCreditsScreen`): a quarter second, the splash (`splash_fade` 0.25 in and out, `splash_stay` 1.5, from `splash_zoom` 3), the chief, then each pair of leaders (`name_before` 0.1, `name_shown` 2, `name_after` 0.15; with no leaders, `no_leaders_wait` 0.1), then the text scrolls up by whole pixels until its last line has left the top, and it closes. Confirm or a click closes it before the text scrolls, not after, as the reference's; opened with `{"can_leave": true}`, as the title does, confirm, cancel or a click closes it at any time. The lines are copies of its hidden labels `Line`, `Title1`, `Title2`, `Title3` (the chief's and leaders' titles take `Title1`, their names `Line`); the columns stand `column_gap` (10) pixels from the middle. Its nodes: `Splash`, `Names`, `Scroll`. With Studio's look, the import points it to Studio's credits ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 **`save_slots`**: the choice of a game *Play* opens when a game is saved. Its settings (a row of cards, an Options card…): see [Save the game](Save-the-game).
 
