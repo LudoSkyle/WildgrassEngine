@@ -1,6 +1,6 @@
 This page covers what the engine runs of an imported Studio project, and how it tells you what it does not run yet: the events report, the warnings while playing, and the scripts left to write.
 
-> **Example:** after importing your project, a man promises a Potion but none comes. `maps/events.txt` lists `1 Change Items`, and the log said `not handled yet: command 126` when you talked to him: the engine has no class for that command yet, so you give the item from his event.
+> **Example:** after importing your project, a rival's battle ends on the usual jingle, not the one its event chose. `maps/events.txt` lists `1 Change Battle End ME`, and the log said `not handled yet: command 133` when you talked to the rival: the engine has no class for that command yet, so you play the jingle from the event.
 
 ## Principle
 
@@ -38,13 +38,13 @@ Three places tell you what waits:
    What the engine does not run yet, by count:
      6 Play SE: a sound with no file Godot plays
      3 script open_shop
-     1 Change Items
+     1 Change Battle End ME
      1 condition: script any?
      1 message: writing speed
    Scripts to translate: 12, in res://studio/scripts/to_translate/ (each to fill, then move up a folder).
    ```
 
-   A line is a Studio command's name (`Change Items`), `script <method>` for a script not written (by the method it calls), `route script <method>` for a route's step, `condition: …` for a condition not read, `operand: …` for a value not read, `message: …` for a message code not shown.
+   A line is a Studio command's name (`Change Battle End ME`), `script <method>` for a script not written (by the method it calls), `route script <method>` for a route's step, `condition: …` for a condition not read, `operand: …` for a value not read, `message: …` for a message code not shown.
 3. **Write the scripts** of the commonest lines first, then import the maps again: their counts go down.
 4. **Play**, the log open, through the maps you care about. Each `not handled yet:` line names what that event needed: `command <code>` (the codes are in the tables below), or the file of a script not written.
 5. **Fill each gap your way**: an event command of the engine in its place ([Event commands](Event-commands)), a script, or a feature of your own.
@@ -62,16 +62,19 @@ Three places tell you what waits:
 | Show Text (101) | `WgEventSay`, its words a key of `dialogs.csv` |
 | Show Choices (102), When (402), When Cancel (403) | `WgEventChoices`, `WgEventWhen`, `WgEventWhenCancel` |
 | Input Number (103), Change Text Options (104) | `WgEventInputNumber`, `WgEventTextOptions` |
+| Button Input Processing (105) | `WgEventButtonInput`, every button of Studio's keys by its number |
 | Wait (106), Comment (108) | `WgEventWait` (ticks / 30 s), `WgEventComment` |
 | Conditional Branch (111), Else (411), ends of blocks | `WgEventIf`, `WgEventElse`, `WgEventBlockEnd` |
 | Loop (112), Repeat (413), Break Loop (113), Exit (115), Label (118), Jump to Label (119) | `WgEventLoop`, `WgEventRepeat`, `WgEventBreak`, `WgEventExit`, `WgEventLabel`, `WgEventJump` |
 | Erase Event (116), Call Common Event (117) | `WgEventErase`, `WgEventCallCommon` |
 | Return to Title Screen (354) | `WgEventReturnToTitle` |
 | Control Switches (121), Control Variables (122), Control Self Switch (123) | `WgEventSetSwitches`, `WgEventSetVariables`, `WgEventSetLocalSwitch` |
-| Change Gold (125) | `WgEventChangeMoney` |
+| Control Timer (124) | `WgEventTimer` |
+| Change Gold (125), Change Items (126) | `WgEventChangeMoney`, `WgEventChangeItems` (the item by its number) |
 | Change Windowskin (131) | `WgEventMessageStyle`, as the scripts' `game_system.windowskin_name` |
 | Change Battle BGM (132) | `WgEventBattleMusic` |
 | Change Save Access (134), Change Menu Access (135) | `WgEventScript`, as the scripts' `game_system.save_disabled`, `menu_disabled`: the story flags `save_disabled` and `menu_disabled`, saved |
+| Change Encounter (136) | `WgEventEncounters`, saved |
 | Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
 | Set Event Location (202), Scroll Map (203) | `WgEventSetEventLocation`, `WgEventScrollMap` |
 | Change Map Settings (204), its battle background | `WgEventBattleBackground`, its picture copied into `graphics/battlebacks/`; the panorama's and the fog's stay raw |
@@ -87,9 +90,11 @@ Three places tell you what waits:
 | If Win, If Escape, If Lose (601–603) | `WgEventIf` of kind `BATTLE_RESULT`: won; fled or roared away; lost |
 | Shop Processing (302) with its goods (605), items only | `WgEventShop` (see [Open a shop](Open-a-shop)) |
 | Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic` |
+| Change Transparent Flag (208) | `WgEventPlayerTransparent`, saved |
+| Call Menu Screen (351), Call Save Screen (352) | `WgEventOpenMenu`, `WgEventOpenSave`: open even while shut |
 | Script (355) | `WgEventScript`, once written |
 
-Conditions read: a switch, a variable, a local switch, the timer, a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, a character's place, facing or terrain tag, the map, the party, the money, the steps, the play time, the timer, the saves.
+Conditions read: a switch, a variable, a local switch, the timer, an actor or an enemy (the party's Pokémon at that index: alive, its name, a move, its item, its ability, its status), a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, an actor's or an enemy's (the party's Pokémon at that index: level, experience, HP, max HP, friendship, stats; SP and the accuracy and evasion stages 0), a character's place, facing or terrain tag, the map, the party's size, the money, the steps, the play time, the timer, the saves.
 
 **Messages**: Studio's codes become the engine's tags and placeholders ([Show a message](Show-a-message)):
 
@@ -143,12 +148,11 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Battle End ME (133), Change Encounter (136), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Change Party Member (129), Change Battle End ME (133), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change HP to Change Actor Class (311–321), Abort Battle (340), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |
-| A condition on an actor, an enemy, a weapon, an armor, or a script not written | `condition: …` | false |
-| A value of an actor or an enemy | `operand: actor`, `operand: enemy` | 0 |
+| A condition on a weapon, an armor, an actor or an enemy the engine has not (`actor condition 6`), or a script not written | `condition: …` | false |
 | In a message: big text without Studio's font 1, a picture from a cache with no folder, a city or a face whose picture is missing, a windowskin without a name, a key with no action (`\k[home]`, L3, R3), a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
 | In a message: an actor the project has not, or nameless | `message: an actor's name` | taken out of the words |
 | In a script's text (a choice, a trainer's words): a colour Studio's palette has not | — | warns `not handled yet: …`; the text in its own colour |

@@ -19,6 +19,9 @@ var layer: WgWeatherLayer
 var daytime: WgDaytimeService
 ## The zones whose weather is put on as the player enters them.
 var zones: WgZonesService
+## The story whose flags say the weather shown (the config's
+## `weather_flags`), given by the engine.
+var story: WgStoryService
 ## The weather on, unless the current map has its own; saved.
 var current: StringName = &"none":
 	set(value):
@@ -173,8 +176,22 @@ func _tell() -> void:
 	if now != _shown:
 		var old := _shown
 		_shown = now
+		_flag(now)
 		changed.emit(old, now)
 		_refresh()
+
+
+## Sets the story flags of weather `now` (`weather_flags`), those of the
+## other weathers cleared first.
+func _flag(now: StringName) -> void:
+	if story == null:
+		return
+	var flags: Dictionary = config().weather_flags
+	for other: Variant in flags:
+		for flag: Variant in flags[other]:
+			story.clear_flag(StringName(str(flag)))
+	for flag: Variant in flags.get(String(now), []):
+		story.set_flag(StringName(str(flag)))
 
 
 ## The layer draws the weather shown on a map outside, nothing inside; on

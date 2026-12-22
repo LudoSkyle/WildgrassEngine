@@ -5,7 +5,7 @@
 ## right, up), how far it shows from its cell and its shadow (Studio's
 ## screen units, 32 a cell). The Studio layer's; nothing of the engine
 ## depends on it.
-extends RefCounted
+extends "res://addons/wildgrass/studio/studio_character_moves.gd"
 
 const DIRECTIONS: Dictionary[int, Vector2i] = {
 	2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP
@@ -17,6 +17,16 @@ const CLIMB_PACE := 15.0
 ## on foot it stands 8 Studio screen units lower, as the reference's.
 const FISHING_TICKS := 6
 const FISHING_LOWER := 8
+## The player's look's Pokémon centre and berry watering states.
+const POKECENTER := &"pokecenter"
+const WATERING := &"watering"
+## The story's value keeping the direction the player faced before a held
+## Pokémon centre pose, as the reference's `@prelock_direction`.
+const PRELOCK_DIRECTION := &"studio_prelock_direction"
+## The reference's map edges a path may go to, and their ways.
+const EDGES: Dictionary[String, Vector2i] = {
+	"north": Vector2i.UP, "south": Vector2i.DOWN, "east": Vector2i.RIGHT, "west": Vector2i.LEFT
+}
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
@@ -26,8 +36,6 @@ const _StudioPlayerLook := preload("res://addons/wildgrass/studio/studio_player_
 ## How far the dowsing machine finds an invisible event: columns, rows.
 const SEARCH_REACH := Vector2i(10, 7)
 
-## The engine's character.
-var walker: WgWalker
 var x: int:
 	get:
 		return walker.cell.x - _origin().x
@@ -142,13 +150,6 @@ var follower: Variant:
 					break
 		return (get_script() as GDScript).new(found, events) if found != null else null
 
-var _events: WeakRef
-
-
-func _init(moved: WgWalker, events: WgEventsService) -> void:
-	walker = moved
-	_events = weakref(events)
-
 
 ## The dowsing machine (`search_item`), as the reference's: the first
 ## invisible event (`OBJ_INVISIBLE`, or tagged `invisible_`) of the maps
@@ -256,29 +257,73 @@ func leave_climbing_state() -> void:
 		events.player_look.release()
 
 
-## A step the way it faces; nothing while it moves (the surf's own step).
-func move_forward() -> void:
-	walker.step(walker.facing)
-
-
-## A step toward the player, as a move route's: along the longer way, either
-## at random when they are as long; none on the player's cell.
-func move_toward_player() -> void:
-	var events: WgEventsService = _events.get_ref()
-	if events == null:
-		return
-	var step := WgMoveStep.new()
-	step.kind = WgMoveStep.Kind.MOVE_TOWARD_PLAYER
-	var route := WgMoveRoute.new()
-	route.steps.append(step)
-	route.skippable = true
-	events.routes.force_route(walker, route)
-
-
-## Nothing to put back: the player's look already follows its ride, its
-## surfing or its walk (`return_to_previous_state`).
+## The reference's `return_to_previous_state`: after a held Pokémon centre
+## pose (`enter_in_saving_state`, `enter_in_using_skill_state`), the player's
+## look lets it go, its walk's, ride's or surf's again, and it faces the way
+## it faced before. Else nothing to put back: the look already follows its
+## ride, its surfing or its walk.
 func return_to_previous_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if not _is_player() or events.player_look == null:
+		return
+	if events.player_look.held != POKECENTER:
+		return
+	walker.stop_sheet_animation()
+	events.player_look.release()
+	if events.story != null and events.story.has_value(PRELOCK_DIRECTION):
+		direction = int(events.story.value(PRELOCK_DIRECTION))
+		events.story.set_value(PRELOCK_DIRECTION, null)
+
+
+## The reference's `enter_in_saving_state` and `enter_in_using_skill_state`:
+## the player's look holds its `pokecenter` sheet; it faces up (saving) or
+## right (a skill used on the map) and shows its four drawings, one each 12
+## ticks, the last kept until `return_to_previous_state()`. None for another
+## character; a look without that sheet is told.
+func enter_in_saving_state() -> void:
+	_held_pose(Vector2i.UP)
+
+
+func enter_in_using_skill_state() -> void:
+	_held_pose(Vector2i.RIGHT)
+
+
+## The reference's `enter_in_watering_berries_state`: the player's look holds
+## `watering` (Studio's `_misc2` sheet) until
+## `leave_watering_berries_state()`, back to its walk's or ride's. Nothing on
+## another character.
+func enter_in_watering_berries_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if _is_player() and events.player_look != null:
+		events.player_look.hold(WATERING)
+
+
+func leave_watering_berries_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if _is_player() and events.player_look != null and events.player_look.held == WATERING:
+		events.player_look.release()
+
+
+## Nothing: the engine's player runs by its run action. The reference's,
+## called while a list runs, walks again at its next frame.
+func enter_in_running_state() -> void:
 	pass
+
+
+func _held_pose(facing: Vector2i) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if not _is_player() or events.player_look == null:
+		return
+	var looks := events.player_look
+	var girl := events.trainer != null and bool(events.trainer.girl)
+	if looks.look == null or looks.look.own_sheet(girl, POKECENTER) == null:
+		events.report_unsupported("the player's Pokémon centre pose (no pokecenter sheet)")
+		return
+	if looks.held != POKECENTER and events.story != null:
+		events.story.set_value(PRELOCK_DIRECTION, direction)
+	looks.hold(POKECENTER)
+	walker.facing = facing
+	looks.play([0, 1, 2, 3], 12, true)
 
 
 func _climb(state: StringName) -> void:
@@ -487,19 +532,6 @@ static func _option(options: Dictionary, key: String, default: Variant) -> Varia
 
 
 ## The engine's character of `character` (one of these, or a walker), or null.
-static func _walker_of(character: Variant) -> WgWalker:
-	if character is WgWalker:
-		return character
-	if character is RefCounted and (character as RefCounted).get(&"walker") is WgWalker:
-		return (character as RefCounted).get(&"walker")
-	return null
-
-
-func _origin() -> Vector2i:
-	var events: WgEventsService = _events.get_ref()
-	return events.map_origin_of(walker) if events != null else Vector2i.ZERO
-
-
 ## Studio lets go of the characters following this one, down the line of
 ## those led; the player's line is put back on its cell.
 func reset_follower() -> void:
@@ -572,27 +604,54 @@ func wait_charset_animation() -> void:
 
 ## Finds its way and walks it (`Wildgrass.events.walk_path`): `to` a cell
 ## `[x, y]` of its map or a character; `radius`, `tries` (`&"infinity"`),
-## `running`.
+## `running`. `type` `:Character_Reject`: it flees character `to` until
+## farther than `radius`; `:Border`: it walks to its map's edge `to`
+## (`:north`, `:south`, `:east`, `:west`), within `radius` cells of it.
+## Another `to` or `type` is told, nothing walked.
 func find_path(options: Dictionary) -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events == null:
 		return
 	var to: Variant = _option(options, "to", null)
-	var target: Variant = null
-	if _walker_of(to) != null:
-		target = _walker_of(to)
-	elif to is Array and (to as Array).size() >= 2:
-		target = _origin() + Vector2i(int(to[0]), int(to[1]))
-	if target == null:
-		events.report_unsupported("find_path to %s" % str(to))
-		return
-	if _option(options, "type", null) != null:
-		events.report_unsupported("find_path of type %s" % str(_option(options, "type", null)))
+	var type := str(_option(options, "type", ""))
 	var walking := {}
 	for key: String in ["radius", "tries", "running"]:
 		if _option(options, key, null) != null:
 			walking[key] = _option(options, key, null)
+	var target: Variant = null
+	if type == "Border":
+		target = _edge_cell(str(to), int(walking.get("radius", 0)))
+		walking["edge"] = EDGES.get(str(to), Vector2i.ZERO)
+	elif type in ["", "Coords", "Character", "Character_Reject"]:
+		walking["away"] = type == "Character_Reject"
+		if _walker_of(to) != null:
+			target = _walker_of(to)
+		elif to is Array and (to as Array).size() >= 2 and type != "Character_Reject":
+			target = _origin() + Vector2i(int(to[0]), int(to[1]))
+	else:
+		events.report_unsupported("find_path of type %s" % type)
+		return
+	if target == null:
+		events.report_unsupported("find_path to %s" % str(to))
+		return
 	events.walk_path(walker, target, walking)
+
+
+## A cell on the line `radius` cells inside its map's edge `side`, as the
+## reference's border; null for another side or a map of no size.
+func _edge_cell(side: String, radius: int) -> Variant:
+	var way: Vector2i = EDGES.get(side, Vector2i.ZERO)
+	var map: Node = walker
+	while map != null and not map is WgMap:
+		map = map.get_parent()
+	if way == Vector2i.ZERO or map == null or (map as WgMap).size == Vector2i.ZERO:
+		return null
+	var last := _origin() + (map as WgMap).size - Vector2i.ONE
+	var first := _origin()
+	return Vector2i(
+		first.x + radius if way.x < 0 else (last.x - radius if way.x > 0 else walker.cell.x),
+		first.y + radius if way.y < 0 else (last.y - radius if way.y > 0 else walker.cell.y)
+	)
 
 
 ## Turns toward event `target` of the map shown, or toward a character

@@ -216,3 +216,34 @@ func test_selling_opens_the_bag_to_sell_and_waits_once_there_is_something_to_sel
 	screen.close()
 	await _end()
 	assert_bool(_ended).is_true()
+
+
+func test_the_shops_words_by_their_french_names_and_the_game_state_s() -> void:
+	await _script("shop.ajouter_un_magasin_limite('mart', [&'potion', &'poke_ball'], [2, 3])")
+	await _script("shop.ajouter_objets_magasin('mart', [17], [1])")
+	await _script("shop.enlever_objets_magasin('mart', [&'poke_ball'], [1])")
+	assert_dict(_world.shops.stock_of(&"mart")).is_equal({&"potion": 3, &"poke_ball": 2})
+	await _script("shop.create_new_limited_shop('kiosk', [&'poke_ball'], [4])")
+	await _script("shop.refill_limited_shop('kiosk', [&'potion'], [2])")
+	await _script("shop.remove_from_limited_shop('kiosk', [&'poke_ball'], [3])")
+	assert_dict(_world.shops.stock_of(&"kiosk")).is_equal({&"poke_ball": 1, &"potion": 2})
+	_world.pokemon_species()
+	await _script("shop.ajouter_nouveau_magasin_pokemon('farm', [52], [3500], [25], [2])")
+	await _script("shop.ajouter_pokemon_au_magasin('farm', [&'pikachu'], [900], [10])")
+	await _script("shop.enlever_pokemon_du_magasin('farm', [52], [], [1])")
+	var counts := _world.shops.pokemon_stock_of(&"farm").map(
+		func(entry: Dictionary) -> Array: return [entry["species"], entry["count"]]
+	)
+	assert_array(counts).is_equal([[&"pikachu", 1], [&"meowth", 1]])
+	await _script("shop.remove_from_pokemon_shop('farm', [&'pikachu'])")
+	assert_int(_world.shops.pokemon_stock_of(&"farm").size()).is_equal(1)
+	var screen := _start("await shop.ouvrir_magasin([&'potion'], {&'potion': 50})") as WgShopScreen
+	assert_array(_world.goods_rows(screen)).is_equal([["Potion", "$50"]])
+	screen.close()
+	await _end()
+	assert_bool(_ended).is_true()
+	screen = _start("await shop.ouvrir_magasin_pokemon('farm')") as WgShopScreen
+	assert_array(_world.goods_rows(screen)).is_equal([["Meowth", "$3,500"]])
+	screen.close()
+	await _end()
+	assert_bool(_ended).is_true()

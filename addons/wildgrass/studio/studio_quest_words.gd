@@ -6,12 +6,16 @@
 extends RefCounted
 
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
+## The story's flag of a quest the player has seen since it started.
+const SEEN_FLAG := "quest_seen_%s"
 
 var _quests: WgQuestsService
+var _story: WeakRef
 
 
-func _init(quests: WgQuestsService) -> void:
+func _init(quests: WgQuestsService, story: WgStoryService = null) -> void:
 	_quests = quests
+	_story = weakref(story)
 
 
 ## The id of the quest numbered `number`; empty, logged, if none.
@@ -25,9 +29,39 @@ func id_of(number: int) -> StringName:
 
 
 ## Starts quest `number` (`start`); false if unknown, active or finished.
+## Started, it is new to the player again.
 func start(number: int) -> bool:
 	var id := id_of(number)
-	return not id.is_empty() and _quests.start(id)
+	if id.is_empty() or not _quests.start(id):
+		return false
+	var story: WgStoryService = _story.get_ref()
+	if story != null:
+		story.clear_flag(StringName(SEEN_FLAG % id))
+	return true
+
+
+## True if active quest `number` was not seen by the player since it
+## started (`new?`; `new` is every script's constructor in Godot).
+func is_new(number: int) -> bool:
+	var id := id_of(number)
+	var story: WgStoryService = _story.get_ref()
+	return (
+		not id.is_empty()
+		and _quests.is_active(id)
+		and story != null
+		and not story.has(StringName(SEEN_FLAG % id))
+	)
+
+
+## Active quest `number` seen by the player (`seen_by_player`), kept in the
+## story; true if it was new.
+# Better than the reference: its `new?` and `seen_by_player` always answer
+# false, its flag never set.
+func seen_by_player(number: int) -> bool:
+	if not is_new(number):
+		return false
+	(_story.get_ref() as WgStoryService).set_flag(StringName(SEEN_FLAG % id_of(number)))
+	return true
 
 
 ## Its objective to speak to NPC `npc` is done (`speak_to_npc`); false if

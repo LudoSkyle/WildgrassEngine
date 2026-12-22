@@ -37,6 +37,14 @@ const CHAIN_TRIES := 2
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## -1: the chance; 1: every step that can; 0: never.
 var forced := -1
+## True: no wild Pokémon comes out of a step (RPG Maker's Change
+## Encounter), the countdowns standing still and drawn again once allowed;
+## the debug tool's `forced` 1 neither. Saved.
+var disabled := false:
+	set(value):
+		if value != disabled:
+			_countdowns.clear()
+		disabled = value
 ## How many wild Pokémon came out.
 var count := 0
 ## The last one.
@@ -372,16 +380,20 @@ func end_repel() -> void:
 			repel_steps = int(found.data.get("steps", 0))
 
 
-## The Repel and the roaming Pokémon, as the save keeps them.
+## The Repel, the roaming Pokémon and `disabled`, as the save keeps them.
 func state() -> Dictionary:
 	return {
-		"repel_steps": repel_steps, "repel_item": String(repel_item), "roamers": roaming.state()
+		"repel_steps": repel_steps,
+		"repel_item": String(repel_item),
+		"roamers": roaming.state(),
+		"disabled": disabled,
 	}
 
 
 func restore(saved: Dictionary) -> void:
 	repel_steps = int(saved.get("repel_steps", 0))
 	repel_item = StringName(str(saved.get("repel_item", "")))
+	disabled = bool(saved.get("disabled", false))
 	_repel_ended = false
 	roaming.restore(saved.get("roamers", []))
 	_loaded = not saved.is_empty()
@@ -554,7 +566,7 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 	if repel_steps > 0:
 		repel_steps -= 1
 		_repel_ended = repel_steps == 0
-	if forced == 0:
+	if forced == 0 or disabled:
 		return {}
 	var at := terrain_at(walker.cell)
 	var here := "%s %d" % at

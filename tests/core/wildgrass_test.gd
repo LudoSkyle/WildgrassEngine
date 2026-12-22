@@ -137,6 +137,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"honey_trees",
 			&"zones",
 			&"nuzlocke",
+			&"hall_of_fame",
 			&"mining",
 			&"followers",
 			&"ride",
@@ -149,6 +150,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"protagonists",
 			&"audio",
 			&"lists",
+			&"timer",
 			&"messages"
 		]
 	)
@@ -502,14 +504,17 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventBlockEnd",
 			"WgEventBoxes",
 			"WgEventBreak",
+			"WgEventButtonInput",
 			"WgEventCall",
 			"WgEventCallCommon",
+			"WgEventChangeItems",
 			"WgEventChangeMoney",
 			"WgEventCharacterAnimation",
 			"WgEventChoices",
 			"WgEventCommand",
 			"WgEventComment",
 			"WgEventElse",
+			"WgEventEncounters",
 			"WgEventErase",
 			"WgEventExit",
 			"WgEventFadeSound",
@@ -528,11 +533,14 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventMessageWindow",
 			"WgEventMoveRoute",
 			"WgEventNameInput",
+			"WgEventOpenMenu",
+			"WgEventOpenSave",
 			"WgEventOverlay",
 			"WgEventPage",
 			"WgEventPanorama",
 			"WgEventPicture",
 			"WgEventPlayerGraphic",
+			"WgEventPlayerTransparent",
 			"WgEventRaw",
 			"WgEventRepeat",
 			"WgEventRestoreSound",
@@ -554,6 +562,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventSound",
 			"WgEventStopEffects",
 			"WgEventTextOptions",
+			"WgEventTimer",
 			"WgEventTrainerBattle",
 			"WgEventTrainerSight",
 			"WgEventTransfer",
@@ -574,6 +583,9 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgFollower",
 			"WgFollowersService",
 			"WgGraveyardScreen",
+			"WgHallOfFameEntry",
+			"WgHallOfFameScreen",
+			"WgHallOfFameService",
 			"WgHatchingScreen",
 			"WgHoneyTrees",
 			"WgHooksService",
@@ -698,6 +710,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgTemporaryForms",
 			"WgTextsService",
 			"WgTilesService",
+			"WgTimerDisplay",
 			"WgTitleConfig",
 			"WgTitleScreen",
 			"WgTitleService",
@@ -886,12 +899,12 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 			and property["name"] != "data"
 		):
 			names.append(property["name"])
-	assert_int(names.size()).is_equal(56)
+	assert_int(names.size()).is_equal(57)
 	for service_name in names:
 		var kept: Object = engine.get(service_name)
 		engine.set(service_name, null)
 		assert_object(engine.get(service_name)).is_same(kept)
-	assert_int(errors.size()).is_equal(57)
+	assert_int(errors.size()).is_equal(58)
 
 
 func test_a_missing_asset_is_logged_once() -> void:

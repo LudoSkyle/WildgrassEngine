@@ -89,6 +89,7 @@ const COMMANDS: Dictionary[int, String] = {
 	340: "Abort Battle",
 	351: "Call Menu Screen",
 	352: "Call Save Screen",
+	# Kept raw on purpose: the engine has no game over screen.
 	353: "Game Over",
 	354: "Return to Title Screen",
 	355: "Script",
@@ -114,7 +115,8 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 ## (feature 36), on a swamp's border walking and running, sinking into the
 ## deep swamp, climbing a rocky wall up and down (the states the Studio
 ## words `enter_in_climbing_up_state()` and `…_down_state()` hold), fishing
-## on foot and surfing (`enter_in_fishing_state()`).
+## on foot and surfing (`enter_in_fishing_state()`), watering berries
+## (`enter_in_watering_berries_state()`).
 const LOOK_SHEETS: Dictionary[String, Array] = {
 	"walk": ["walk"],
 	"run": ["run"],
@@ -131,6 +133,7 @@ const LOOK_SHEETS: Dictionary[String, Array] = {
 	"rockclimb_down": ["climb_down"],
 	"fish": ["fish"],
 	"surf_fish": ["surf_fish"],
+	"misc2": ["watering"],
 }
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).
