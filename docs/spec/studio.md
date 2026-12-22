@@ -3600,9 +3600,10 @@ weather it has not as none.
 Tests: `tests/studio/env_words_test.gd::test_the_weather_put_on_and_read_by_the_reference_s_numbers_and_names`,
 `tests/studio/env_words_test.gd::test_the_words_answer_nothing_without_the_events`
 
-Why: the reference's `apply_weather` sets only the battle's weather and
-its switches, the map's drawn weather left to the screen; the engine has
-one weather, the one shown, so it is put on there. Its `duration` (a
+Why: the reference's `apply_weather` sets its environment's weather (the
+one battles take) and its switches but draws nothing, the screen's
+weather drawn apart; the engine has one weather, the one shown, so it is
+put on there and shows. Its `duration` (a
 battle's) and `weather_duration` are left out. Its zones' and events'
 snow is its hail, so `snowing()` holds only for a weather the engine never
 shows.
