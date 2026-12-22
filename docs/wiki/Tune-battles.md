@@ -191,7 +191,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
 | `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.3` (`1.5`) | the terrain |
 | `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
-| `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
+| `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb, Griseous Core, Adamant Crystal, Lustrous Globe and the like, by species | items no move takes or gives |
 | `plate_types`, `memory_types`, `drive_types` | the main games' plates, memories and drives | the type each gives Judgment and Multitype, Multi-Attack and RKS System, Techno Blast |
 | `calling` | a `WgCallingConfig` | the moves calling another: `metronome_excluded`, `assist_excluded`, `sleep_talk_excluded`, `me_first_excluded`, `copycat_excluded`, `mimic_excluded` (the moves each never calls or copies, the reference's lists), `sketch_excluded` (the moves Sketch never copies: Chatter, Struggle, as the main games), `instruct_excluded` (the moves Instruct does not have used again, with those of the `charge` or `recharge` flag), `nature_power_moves` (Nature Power's move by the battle's place: Tri Attack on plain ground and in a building, Energy Ball in grass, Thunderbolt on Electric Terrain…; a place not there fails) |
 

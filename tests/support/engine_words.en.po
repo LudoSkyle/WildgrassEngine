@@ -4746,6 +4746,15 @@ msgstr "The wild {pokemon} returned its status to normal using its {item}!"
 msgid "wg.battle.white_herb.foe"
 msgstr "The opposing {pokemon} returned its status to normal using its {item}!"
 
+msgid "wg.battle.throat_spray"
+msgstr "The {item} raised {pokemon}’s Special Attack!"
+
+msgid "wg.battle.throat_spray.wild"
+msgstr "The {item} raised the wild {pokemon}’s Special Attack!"
+
+msgid "wg.battle.throat_spray.foe"
+msgstr "The {item} raised the opposing {pokemon}’s Special Attack!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 

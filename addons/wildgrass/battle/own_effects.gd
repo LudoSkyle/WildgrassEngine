@@ -307,6 +307,7 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"dragon_fang": _TypePower,
 	&"black_glasses": _TypePower,
 	&"metal_coat": _TypePower,
+	&"fairy_feather": _TypePower,
 	&"flame_plate": _TypePower,
 	&"splash_plate": _TypePower,
 	&"zap_plate": _TypePower,
@@ -330,6 +331,13 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"lustrous_orb": _TypePower,
 	&"griseous_orb": _TypePower,
 	&"soul_dew": _TypePower,
+	&"adamant_crystal": _TypePower,
+	&"lustrous_globe": _TypePower,
+	&"griseous_core": _TypePower,
+	&"wellspring_mask": _TypePower,
+	&"hearthflame_mask": _TypePower,
+	&"cornerstone_mask": _TypePower,
+	&"punching_glove": _TypePower,
 	&"electric_gem": _Gem,
 	&"fire_gem": _Gem,
 	&"water_gem": _Gem,
@@ -446,6 +454,11 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"black_sludge": preload("res://addons/wildgrass/battle/items/black_sludge.gd"),
 	&"red_card": preload("res://addons/wildgrass/battle/items/red_card.gd"),
 	&"eject_button": preload("res://addons/wildgrass/battle/items/eject_button.gd"),
+	&"covert_cloak": preload("res://addons/wildgrass/battle/items/covert_cloak.gd"),
+	&"clear_amulet": preload("res://addons/wildgrass/battle/items/clear_amulet.gd"),
+	&"room_service": preload("res://addons/wildgrass/battle/items/room_service.gd"),
+	&"eject_pack": preload("res://addons/wildgrass/battle/items/eject_pack.gd"),
+	&"throat_spray": preload("res://addons/wildgrass/battle/items/throat_spray.gd"),
 }
 
 
