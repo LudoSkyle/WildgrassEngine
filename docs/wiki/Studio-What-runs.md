@@ -91,7 +91,7 @@ Three places tell you what waits:
 | Battle Processing (301) with another troop | `WgEventTrainerBattle` by variables 8, 35 and 36, `trainer_<number>`, no local switch changed |
 | If Win, If Escape, If Lose (601–603) | `WgEventIf` of kind `BATTLE_RESULT`: won; fled or roared away; lost |
 | Shop Processing (302) with its goods (605), items only | `WgEventShop` (see [Open a shop](Open-a-shop)) |
-| Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic` |
+| Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic`; 322 for another actor, a script giving its sheet to the one in the followers' line |
 | Change Transparent Flag (208) | `WgEventPlayerTransparent`, saved |
 | Call Menu Screen (351), Call Save Screen (352) | `WgEventOpenMenu`, `WgEventOpenSave`: open even while shut |
 | Script (355) | `WgEventScript`, once written |
@@ -138,7 +138,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **Headbutt**: the action key with no event answering, the player facing a cell of system tag HeadButt (a tree to shake), runs common event 20, after the dive and before the surf, as the reference. Without common event 20, nothing.
 
-**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 21 above 0 has the player's routes move that follower instead. In Let's Go mode the party screen offers Follow and Unfollow, before Give. A new game starts with the line off, as switch 19 is. After a warp, switch 22 has the line keep its places once, else switch 18 keeps it waiting on the player's cell once; each turns off. Switch 19 turned on again (Studio's doors turn it off for the warp), the line shows behind the player on a map outside, or inside with switch 18 on.
+**The followers**: switch 19 turns the line on, switch 29 Let's Go mode, variable 19 says how many of the party follow (the first alive), variable 18 how many people walk before them (the project's actors from the second on, each with its character sheet or the one a Change Actor Graphic gave it), variable 20 how many of the other party after them (the Pokémon `steal_pokemon` or `empty_and_save_party` set aside under no name). Variable 21 above 0 has the player's routes move that follower instead, the line staying where it is as the player walks, until it is 0 again and the player steps. In Let's Go mode the party screen offers Follow and Unfollow, before Give. A new game starts with the line off, as switch 19 is. After a warp, switch 22 has the line keep its places once, else switch 18 keeps it waiting on the player's cell once; each turns off. Switch 19 turned on again (Studio's doors turn it off for the warp), the line shows behind the player on a map outside, or inside with switch 18 on.
 
 **The Move Reminder in the party screen**: with switch 47 on, the party screen offers Studio's text 9009:0 on a Pokémon with a move to be reminded of (no egg), before Follow and Give; it opens the move reminder on it. A new game starts with the line off, as switch 19 is.
 

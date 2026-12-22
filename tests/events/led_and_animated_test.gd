@@ -222,6 +222,55 @@ func test_a_walker_led_steps_late_once_its_own_step_ends() -> void:
 	assert_array([leader.cell, _player.cell]).is_equal([Vector2i(3, 8), Vector2i(3, 9)])
 
 
+func test_a_slower_walker_led_goes_on_at_once_and_is_drawn_catching_up() -> void:
+	var leader := _event(Vector2i(3, 9))
+	_world.walkers.lead(leader, _player)
+	_player.place_at(Vector2i(3, 11), 0, Vector2i.UP)
+	_player.pace = 1.0
+	_player.step(Vector2i.UP)
+	_player.advance(0.1)
+	var drawn := _player.global_position
+	leader.step(Vector2i.UP)
+	# On the cell it was going to, stepping from there, drawn where it was.
+	assert_array([_player.cell, _player.destination]).is_equal([Vector2i(3, 10), Vector2i(3, 9)])
+	assert_that(_player.global_position).is_equal(drawn)
+	# 1.9 cells left at its leader's pace, not one.
+	assert_float(_player.step_pace).is_equal_approx(leader.step_pace, 0.0001)
+	assert_float(_player.step_seconds).is_equal_approx(1.9 / leader.step_pace, 0.0001)
+	_player.advance(1.0 / leader.step_pace)
+	assert_bool(_player.is_moving).is_true()
+	assert_float(drawn.y - _player.global_position.y).is_equal_approx(16.0, 0.01)
+	_player.advance(0.91 / leader.step_pace)
+	assert_bool(_player.is_moving).is_false()
+	assert_that(_player.global_position).is_equal(_world.tiles.center_of(Vector2i(3, 9)))
+	# Its next step takes its own time again.
+	_player.step(Vector2i.RIGHT)
+	assert_float(_player.step_seconds).is_equal_approx(1.0, 0.0001)
+
+
+func test_a_walker_led_jumping_or_blocked_ends_its_step_first() -> void:
+	var leader := _event(Vector2i(3, 9))
+	_world.walkers.lead(leader, _player)
+	_player.place_at(Vector2i(3, 10), 0, Vector2i.UP)
+	_player.jump_by(Vector2i.ZERO, 0.5)
+	leader.step(Vector2i.UP)
+	assert_array([_player.is_jumping, _player.destination]).is_equal([true, Vector2i(3, 10)])
+	leader.advance(1.0)
+	_player.advance(0.5)
+	assert_that(_player.destination).is_equal(Vector2i(3, 9))
+	# Someone on the cell its leader left: its step goes on.
+	_event(Vector2i(3, 9), 2)
+	leader.place_at(Vector2i(3, 9), 0, Vector2i.UP)
+	_player.place_at(Vector2i(3, 11), 0, Vector2i.UP)
+	_player.pace = 1.0
+	_player.step(Vector2i.UP)
+	_player.advance(0.1)
+	var drawn := _player.global_position
+	leader.step(Vector2i.UP)
+	assert_that(_player.global_position).is_equal(drawn)
+	assert_array([_player.is_moving, _player.destination]).is_equal([true, Vector2i(3, 10)])
+
+
 func test_a_walker_led_goes_along_the_other_axis_first() -> void:
 	var leader := _event(Vector2i(4, 7))
 	_player.place_at(Vector2i(3, 8), 0, Vector2i.UP)

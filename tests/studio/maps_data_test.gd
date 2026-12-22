@@ -614,3 +614,31 @@ func test_the_maps_words_written_after_some_maps_keep_the_others() -> void:
 	assert_str(FileAccess.get_file_as_string(path)).contains("dialogs.9.1")
 	_importer.write_translations()
 	assert_str(FileAccess.get_file_as_string(path)).not_contains("dialogs.9.1")
+
+
+func test_the_sheets_of_the_project_s_actors_are_copied_for_the_line() -> void:
+	_importer._events_reader().sheets_folder = _world.sandbox.root + "graphics/game_characters"
+	var file := FileAccess.open(_importer.data_folder.path_join("Actors.rxdata"), FileAccess.WRITE)
+	(
+		file
+		. store_buffer(
+			(
+				Writer
+				. bytes_of(
+					[
+						null,
+						{"class": "RPG::Actor", "id": 1, "character_name": ""},
+						{"class": "RPG::Actor", "id": 2, "character_name": "rival"},
+						{"class": "RPG::Actor", "id": 3, "character_name": "missing"},
+					]
+				)
+			)
+		)
+	)
+	file.close()
+	_world.sandbox.write("graphics/characters/rival.png", "rival")
+	var none: Array[String] = []
+	assert_array(_importer.media.write_sheets(_importer._events_reader(), [], none)).is_equal(
+		[_world.sandbox.root + "graphics/game_characters/rival.png"]
+	)
+	assert_array(_importer.media.problems).is_empty()

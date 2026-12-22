@@ -1348,8 +1348,7 @@ Tests: `tests/studio/follower_talk_test.gd::test_talked_to_it_turns_toward_the_p
 ### STU-130 Switches 19 and 29 are the line on and Let's Go mode; variable 19 its count
 
 Both ways; variable 19 read as it is set, on a new game and on a load; a
-new game turns the line off, as switch 19 starts. Variables 18 and 20
-(people of Studio's actors, the other party) are logged.
+new game turns the line off, as switch 19 starts.
 
 - **Given** variable 19 at 2, **when** switch 29 turns on, **then**
   nobody follows until one is chosen.
@@ -1474,12 +1473,75 @@ Tests: `tests/studio/follow_me_words_test.gd::test_in_let_s_go_mode_the_party_sc
 ### STU-132 With variable 21 above 0, the player's commands move that follower
 
 A route on the player (-1) moves the line's follower `n - 1`, the player
-still; with none there, the player.
+still; with none there, the player. The line follows the player no more
+meanwhile (MVE-145), read again on a load.
 
 - **Given** variable 21 at 2, **when** a route steps the player down,
   **then** the second follower steps down and stays there.
 
-Tests: `tests/studio/follow_me_words_test.gd::test_with_variable_21_the_player_s_route_moves_that_follower_instead`
+Tests: `tests/studio/follow_me_words_test.gd::test_with_variable_21_the_player_s_route_moves_that_follower_instead`,
+`tests/studio/follow_me_words_test.gd::test_while_variable_21_is_set_the_line_does_not_follow_the_player`
+
+### STU-410 Variable 18 has the project's actors from the second on follow, before the Pokémon
+
+Each shows its character sheet, or the one a Change Actor Graphic gave
+it, kept with the game. An actor the project has not is passed over; one
+with no sheet has its place in the line, unseen. Read again on a new game
+and on a load.
+
+- **Given** actors 2 and 3 with their sheets, **when** variable 18 is 2,
+  **then** both walk before the party's Pokémon; at 1, the first stays;
+  an event gives actor 2 another sheet, **then** it shows it, after a load
+  too.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_variable_18_has_the_project_s_actors_from_the_second_follow_before_the_pokemon`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-411 A game made of a Studio project keeps its actors and their sheets
+
+The import writes each actor's sheet name in `res://studio/actors.json`
+and copies the sheets the project has.
+
+- **Given** a game with no `Actors.rxdata`, its actors kept by the
+  import, **when** variable 18 is 1, **then** actor 2 follows with its
+  sheet.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_a_game_made_of_the_project_reads_its_actors_from_the_import`,
+`tests/studio/maps_data_test.gd::test_the_sheets_of_the_project_s_actors_are_copied_for_the_line`
+
+### STU-412 Variable 20 has the other party's Pokémon follow after the player's
+
+The other party: the Pokémon set aside under no name (`steal_pokemon`,
+`empty_and_save_party`). The first able to fight, as many as the variable
+says, followed again as that party changes.
+
+- **Given** variables 19 and 20 at 1, **when** a script takes two of the
+  party away, **then** one of them follows after the player's; given back,
+  **then** none does.
+
+Why: the reference takes the first places and drops the fainted; here
+the first able are counted, as the party's (MVE-119).
+
+Tests: `tests/studio/follow_me_words_test.gd::test_variable_20_has_the_other_party_s_follow_after_the_player_s`
+
+### STU-413 Studio's `follow_me` words set the line and reach each follower
+
+`enabled`, `human_count`, `pokemon_count`, `other_pokemon_count`,
+`selected_follower` (0 to the line's size) and `lets_go_mode` read and set
+the switches and variables above. `get_follower(i)` (the player when none
+is there), `each_follower(block)`, `is_player_follower(character)`,
+`human_entities()`, `other_pokemon_entities()`,
+`set_player_follower_particles(shown)`; `set_positions(places)` puts each
+on its column and row, facing its direction, until its leader steps
+(MVE-147). `save_follower_positions()` and
+`reload_position_after_battle()` have nothing to do: the line keeps its
+places through a battle.
+
+- **Given** three in line, **when** `selected_follower = 9`, **then** it is
+  3; `set_positions([[2, 3, 6], [4, 4, 8]])`, **then** the first stands on
+  (2, 3) facing right and the second on (4, 4) facing up.
+
+Tests: `tests/studio/follow_me_words_test.gd::test_the_follow_me_words_set_the_line_and_reach_each_follower`
 
 ## Studio's script words
 

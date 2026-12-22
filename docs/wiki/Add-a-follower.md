@@ -4,7 +4,7 @@ This page covers followers: the Pokémon walking behind the player, people who w
 
 ## Principle
 
-`Wildgrass.followers` (a `WgFollowersService`) keeps a **line** of `WgFollower` nodes behind the traveller: people first, in the order added, then the Pokémon. A `WgFollower` is a `WgWalker` that replays its leader's steps one behind.
+`Wildgrass.followers` (a `WgFollowersService`) keeps a **line** of `WgFollower` nodes behind the traveller: people first, in the order added, then the Pokémon, then `guests` (someone else's Pokémon). A `WgFollower` is a `WgWalker` that replays its leader's steps one behind.
 
 - **Each follower replays the step its leader made before**, in the same frame and for as long as the leader's new step: walking, running, jumping a ledge, sliding. Nothing blocks it, since its leader passed there. At rest, it faces its leader.
 - **It is `through`**: it blocks no one, triggers nothing, opens no door, meets no wild Pokémon.
@@ -98,11 +98,13 @@ This page covers followers: the Pokémon walking behind the player, people who w
 | `followed()` | the party's Pokémon following now, in line; each step of the player counts for those whose evolution counts steps ([Make Pokémon grow](Make-Pokemon-grow)) |
 | `at(index)` | the line's follower at `index`, the first behind the player at 0; null past its end |
 | `add(follower)`, `remove(follower)` | a person joins (hidden on the player's cell) or leaves the line |
+| `guests` | someone else's Pokémon (`Array[WgPokemon]`), a partner's team: those able to fight follow after the party's. Not saved: set them again on a load |
+| `held` | true: the line stays where it is as the player walks, a script moving its followers; false again, each goes on at its leader's next step. Not saved |
 | `line`, `pokemon` | the line, the first behind the player; the line's Pokémon or null |
 | `enabled` | false: no one follows (on by default; a new game turns it back on) |
 | `is_shown()`, `put_back()` | whether the line shows on this map; the line back on the player's cell, hidden |
 
-Signal `line_changed`. A follower freed leaves the line, which closes up. A person made in code, not from a scene, is not saved (logged). On a `WgFollower`: `leader`, the walker it follows; `species`, `form`, `shiny`, `female` for the Pokémon, `party_pokemon` the party's one it is; `stop()` ends its step where it goes and shows it.
+Signal `line_changed`. A follower freed leaves the line, which closes up. A person made in code, not from a scene, is not saved (logged, unless its `saved` is false: you add it again yourself). On a `WgFollower`: `leader`, the walker it follows; `species`, `form`, `shiny`, `female` for the Pokémon, `party_pokemon` the party's one it is; `stop()` ends its step where it goes and shows it; `stay_at(cell, level, direction)` puts it on a cell, where it stays until its leader steps.
 
 **A Pokémon drawn your way**: set *wildgrass/followers/pokemon_scene* to a scene whose root is a `WgFollower`, with a `WgCharacterSprite` named `Sprite` (a scale, a shadow always shown under another name than `Shadow`, its `casts_shadow` off if the `movement` config's `shadow` is worn too, [Make the player walk](Make-the-player-walk#the-movement-config)). With a sprite of another kind, override `_dress(species_form, shiny, female) -> bool` in its script to draw it. The engine's own walks at 6 drawings a second.
 
