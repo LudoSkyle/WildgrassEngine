@@ -2,9 +2,10 @@
 ## Studio's words for events' scripts that switch protagonists (feature
 ## 50): what Studio's scripts call, on the engine's `protagonists`. A name
 ## is any value (Studio's scripts use texts and numbers), kept as a text;
-## none (`null`) is the one unnamed place. The first of Studio's words: the
-## script context extends it, through the screens' words. The Studio
-## layer's; nothing of the engine depends on it.
+## none (`null`) is the one unnamed place. And the word that plays a video
+## (feature 51, `play_movie`). The first of Studio's words: the script
+## context extends it, through the screens' words. The Studio layer's;
+## nothing of the engine depends on it.
 extends WgScriptContext
 
 ## The protagonist played (`Current_Player_ID`), which Studio's bindings
@@ -146,3 +147,25 @@ static func _key(id_storage: Variant) -> String:
 	if id_storage is float and is_equal_approx(id_storage, roundf(id_storage)):
 		return str(int(id_storage))
 	return str(id_storage)
+
+
+## Plays the video `filename`, its path from the Studio project's folder
+## (`wildgrass/paths/studio`), as the reference's; `aliased`: drawn
+## without smoothing; `skip_delay`: seconds before a key stops it, never
+## by default. Waits until it closes. Godot plays Ogg Theora (`.ogv`); a
+## video of another format plays nothing, logged, unless an addon reads it.
+func play_movie(filename: String, aliased := false, skip_delay := INF) -> void:
+	var events := _events()
+	var screens := events.walkers.screens if events != null and events.walkers != null else null
+	if screens == null:
+		_unsupported("a video (no screens)")
+		return
+	var args := {
+		"video": filename,
+		"folder": &"studio",
+		"skip_after": skip_delay if is_finite(skip_delay) else WgVideoScreen.NEVER,
+		"pixelated": aliased,
+	}
+	var screen := screens.open(&"video", args)
+	if screen != null and not screen.is_closed():
+		await screen.closed
