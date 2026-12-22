@@ -109,6 +109,10 @@ static func change_stage(
 		return false
 	var after := clampi(now + stages, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE)
 	target.stages[stat] = after
+	if after > now:
+		target.raised_on = battle.turn
+	else:
+		target.lowered_on = battle.turn
 	var event := WgBattleEvent.of(&"stat", target)
 	event.what = stat
 	event.from = now
