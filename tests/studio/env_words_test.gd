@@ -164,8 +164,76 @@ func test_the_zone_and_the_world_maps_visited_by_studio_s_numbers() -> void:
 	assert_bool(env.visited_zone(_world.zones.find(&"town"))).is_true()
 
 
+func test_the_weather_put_on_and_read_by_the_reference_s_numbers_and_names() -> void:
+	var weather := _world.weather
+	var env := _StudioEnv.new(_world.zones, _world.events)
+	weather.power = 4
+	# Each word, what it says of the weather shown.
+	var words: Array[String] = [
+		"rain",
+		"hardrain",
+		"global_rain",
+		"sunny",
+		"hardsun",
+		"global_sunny",
+		"strong_winds",
+		"sandstorm",
+		"hail",
+		"snowing",
+		"global_snowing",
+		"fog",
+		"normal",
+	]
+	var said := func() -> Array:
+		var held := []
+		for word in words:
+			if _world.holds("env.%s()" % word, null):
+				held.append(word)
+		held.append(env.current_weather())
+		held.append(env.current_weather_db_symbol())
+		return held
+	assert_array(said.call()).is_equal(["normal", 0, &"none"])
+	await _world.run_script("env.apply_weather(1)")
+	assert_array([weather.current, weather.power]).is_equal([&"rain", 4])
+	assert_array(said.call()).is_equal(["rain", "global_rain", 1, &"rain"])
+	await _world.run_script('env.apply_weather(&"sandstorm", 5)')
+	assert_array(said.call()).is_equal(["sandstorm", 3, &"sandstorm"])
+	await _world.run_script('env.apply_weather("fog")')
+	assert_array(said.call()).is_equal(["fog", 5, &"fog"])
+	# Its hail is the engine's snow, read back as hail; its harsh sun, sun.
+	await _world.run_script("env.apply_weather(4)")
+	assert_str(weather.current).is_equal("snow")
+	assert_array(said.call()).is_equal(["hail", "global_snowing", 4, &"hail"])
+	await _world.run_script('env.apply_weather(&"hardsun")')
+	assert_array(said.call()).is_equal(["sunny", "global_sunny", 2, &"sunny"])
+	await _world.run_script("env.apply_weather(7)")
+	assert_str(weather.current).is_equal("rain")
+	await _world.run_script("env.apply_weather(8)")
+	assert_str(weather.current).is_equal("none")
+	# An event's storm is its rain; a weather it has not, none.
+	weather.current = &"storm"
+	assert_array(said.call()).is_equal(["rain", "global_rain", 1, &"rain"])
+	# A game's own weather of those names is read as the reference's.
+	weather.current = &"hardrain"
+	assert_array(said.call()).is_equal(["hardrain", "global_rain", 7, &"hardrain"])
+	weather.current = &"hardsun"
+	assert_array(said.call()).is_equal(["hardsun", "global_sunny", 6, &"hardsun"])
+	weather.current = &"strong_winds"
+	assert_array(said.call()).is_equal(["strong_winds", 8, &"strong_winds"])
+	weather.current = &"ash"
+	assert_array(said.call()).is_equal(["normal", 0, &"none"])
+	# An unknown number or name puts none on.
+	for unknown: String in ["10", "-1", '&"lava"']:
+		weather.current = &"rain"
+		await _world.run_script("env.apply_weather(%s)" % unknown, null)
+		assert_str(weather.current).is_equal("none")
+	await _world.run_script("env.apply_weather(9)")
+	assert_str(weather.current).is_equal("snow")
+
+
 func test_the_words_answer_nothing_without_the_events() -> void:
 	var env := _StudioEnv.new(_world.zones)
+	env.apply_weather(1)
 	(
 		assert_array(
 			[
@@ -174,10 +242,12 @@ func test_the_words_answer_nothing_without_the_events() -> void:
 				env.cave(),
 				env.can_fish(),
 				env.night(),
-				env.get_zone_type()
+				env.get_zone_type(),
+				env.normal(),
+				env.current_weather(),
 			]
 		)
-		. is_equal([true, false, false, false, false, 0])
+		. is_equal([true, false, false, false, false, 0, true, 0])
 	)
 
 
