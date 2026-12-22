@@ -37,14 +37,19 @@ func deal_effect(
 		var ability: StringName = GIVEN.get(
 			move.effect, (target if receiver == user else user).ability
 		)
-		_BattleAbilities.give_ability(
-			battle,
-			receiver,
-			ability,
-			"wg.battle.acquired",
-			{"pokemon": receiver.name(), "ability": _BattleAbilities.ability_name(battle, ability)}
-		)
+		give(battle, receiver, ability)
 	return true
+
+
+## `receiver` takes `ability`, "{pokemon} acquired {ability}!".
+static func give(battle: WgBattle, receiver: WgBattler, ability: StringName) -> void:
+	_BattleAbilities.give_ability(
+		battle,
+		receiver,
+		ability,
+		"wg.battle.acquired",
+		{"pokemon": receiver.name(), "ability": _BattleAbilities.ability_name(battle, ability)}
+	)
 
 
 ## True if `move` of `user` changes an ability with `target`.
