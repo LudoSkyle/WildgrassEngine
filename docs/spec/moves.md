@@ -6172,6 +6172,7 @@ Tests: `tests/battle/newer_forms_test.gd::test_ivy_cudgel_takes_its_mask_s_type_
 `tests/battle/newer_forms_test.gd::test_raging_bull_takes_its_user_s_form_s_type_and_breaks_the_walls`,
 `tests/battle/newer_forms_test.gd::test_aura_wheel_is_one_species_and_takes_its_form_s_type_raising_its_speed`,
 `tests/battle/newer_forms_test.gd::test_no_ability_changes_the_type_of_raging_bull_and_aura_wheel`,
+`tests/battle/newer_forms_test.gd::test_no_ability_changes_the_type_of_ivy_cudgel`,
 `tests/battle/newer_forms_test.gd::test_the_config_gives_the_forms_masks_and_species_of_these_moves`
 
 ### MOV-402 The AI weighs Body Press, Shell Side Arm, Dragon Darts and Poltergeist by their rule

@@ -174,6 +174,17 @@ func test_no_ability_changes_the_type_of_raging_bull_and_aura_wheel() -> void:
 			assert_str(String(played.type)).is_equal(["electric", "water"][form])
 
 
+func test_no_ability_changes_the_type_of_ivy_cudgel() -> void:
+	var cudgel := _newer.move(&"ivy_cudgel", &"grass", 100)
+	for case: Array in [[&"", "grass"], [&"wellspring_mask", "water"]]:
+		var more := {"ability": &"normalize", "held_item": case[0]}
+		var battle := _newer.duel([&"ivy_cudgel"], &"plainmon", &"plainmon", more)
+		var procedure := Newer.procedure(battle, cudgel)
+		var aimed: Array[WgBattler] = [battle.sides[1][0]]
+		var played := Field.played(battle, procedure, battle.sides[0][0], cudgel, aimed)
+		assert_str(String(played.type)).is_equal(case[1])
+
+
 func test_the_config_gives_the_forms_masks_and_species_of_these_moves() -> void:
 	var config := WgBattleConfig.new()
 	(
