@@ -3174,6 +3174,56 @@ interpreter's words by their French names; `create_new_limited_shop`,
 
 Tests: `tests/studio/script_context_shops_test.gd::test_the_shops_words_by_their_french_names_and_the_game_state_s`
 
+### STU-334 `$env` tells inside from outside and the ground under the player by Studio's system tags
+
+`env.building()` holds with switch 20 (outside) off and no system tag
+under the player; `grass()`, as the reference's, with it on and no tag.
+`tall_grass()`, `very_tall_grass()`, `cave()`, `mount()`, `sand()` (wet
+sand too), `pond()`, `sea()`, `under_water()`, `ice()` and `snow()` (ice
+too) read Studio's system tag under the player (`studio_maps.gd`'s
+names). `get_zone_type(ice_prio := false)` numbers the ground: 1 tall
+grass to 10 ice, ice 9 unless `ice_prio`, wet sand 5, 0 for any other;
+`convert_zone_type(tag)` numbers a tag, wet sand 0. `can_fish()` holds
+facing a pond or the sea. Without the events, inside, no tag.
+
+- **Given** switch 20 off and no tag, **when** asked, **then** a
+  building; on, grass; on a tag, neither; off on a tag, not a building.
+- **Given** each tag under the player, **when** every word is asked,
+  **then** only its own holds (ice: ice and snow), its zone type the
+  reference's, ice 10 with `ice_prio`.
+- **Given** a pond, then the sea faced, **then** the player can fish;
+  standing on the sea facing grass, not.
+
+Tests: `tests/studio/env_words_test.gd::test_inside_or_outside_by_switch_20_with_no_tag_under_the_player`,
+`tests/studio/env_words_test.gd::test_the_ground_under_the_player_by_its_system_tag_and_its_number`,
+`tests/studio/env_words_test.gd::test_a_system_tag_as_its_zone_type_wet_sand_none`,
+`tests/studio/env_words_test.gd::test_fishing_on_the_pond_or_the_sea_faced`,
+`tests/studio/env_words_test.gd::test_the_words_answer_nothing_without_the_events`
+
+### STU-335 `$env` tells the moment of the day by switches 11 to 14
+
+`env.day()`, `night()`, `morning()` and `sunset()` hold while Studio's
+switch of that moment is on (11, 12, 13, 14, the day and night's
+`MOMENT_FLAGS`).
+
+- **Given** each of switches 11 to 14 alone on, **when** the four are
+  asked, **then** only that moment holds.
+
+Tests: `tests/studio/env_words_test.gd::test_the_moment_of_the_day_by_switches_11_to_14`
+
+### STU-336 `$env` tells the player's zone and the zones and world maps visited by Studio's numbers
+
+`env.current_zone()` (`get_current_zone`) is Studio's number of the
+current map's zone, -1 if none; `visited_zone(zone)` holds for a zone
+(its number, or the zone) the player entered; `visited_worldmap(n)` for
+a world map numbered `n` a zone of which the player entered.
+
+- **Given** no zone, **when** asked, **then** -1, none visited; on the
+  town (4) after visiting it and the isle (2), 4, town and isle visited,
+  not the cave (9) nor an unknown number.
+
+Tests: `tests/studio/env_words_test.gd::test_the_zone_and_the_world_maps_visited_by_studio_s_numbers`
+
 ## Studio's PC
 
 ### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
