@@ -4,20 +4,23 @@ extends RefCounted
 
 
 ## The speaker's window shown with a name (`speaker`), in its
-## `speaker_style` (`MessageSpeaker_<style>`) or the scene's `variation`,
-## the name in its `speaker_color` or the theme's.
+## `speaker_style` (`MessageSpeaker_<style>`), else in the frame the player
+## picked (`picked_style`) if the theme has it for a speaker, else in the
+## scene's `variation`; the name in its `speaker_color` or the theme's.
 static func speaker(
 	window: Control, name: Label, options: Dictionary, variation: StringName
 ) -> void:
 	var speaker_text := str(options.get("speaker", ""))
 	if window != null:
 		window.visible = not speaker_text.is_empty()
-		var speaker_style := str(options.get("speaker_style", ""))
-		window.theme_type_variation = (
-			StringName("MessageSpeaker_" + speaker_style)
-			if not speaker_style.is_empty()
-			else variation
-		)
+		var given := str(options.get("speaker_style", ""))
+		var picked := StringName("MessageSpeaker_" + str(options.get("picked_style", "")))
+		if not given.is_empty():
+			window.theme_type_variation = StringName("MessageSpeaker_" + given)
+		elif window.has_theme_stylebox(&"panel", picked):
+			window.theme_type_variation = picked
+		else:
+			window.theme_type_variation = variation
 	if name != null:
 		name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		name.text = speaker_text

@@ -74,7 +74,8 @@ const DIRECTIONS: Dictionary[String, Vector2i] = {
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The box on screen, or null.
 var box: WgMessageBox
-## The frame style of messages that give none: a frame the player picks.
+## The frame style of messages that give none, and of their speaker's
+## window: a frame the player picks.
 var style := ""
 ## Letters written per second; 0 writes each page at once. From the config
 ## until set.
@@ -595,4 +596,8 @@ func _checked(options: Dictionary) -> Dictionary:
 			log.warn(&"dialogue", "portrait %s is not a picture" % [picture])
 	if not checked.has("style") and not style.is_empty():
 		checked["style"] = style
+	if not checked.has("speaker_style") and not config().speaker_style.is_empty():
+		checked["speaker_style"] = config().speaker_style
+	# The player's, whatever frame the message itself has.
+	checked["picked_style"] = style
 	return checked

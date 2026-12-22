@@ -662,6 +662,9 @@ func write_look(
 		if parsed is Dictionary:
 			dialogue = parsed
 	dialogue["frames"] = _StudioLookSource.dialogue_frames(look)
+	var speaker_skin := _StudioLookSource.speaker_skin(data_folder)
+	if not speaker_skin.is_empty():
+		dialogue["speaker_style"] = speaker_skin
 	# A full box scrolls a line up, 16 pixels in 16 frames.
 	dialogue["advance"] = "scroll"
 	dialogue["scroll_speed"] = 60.0
