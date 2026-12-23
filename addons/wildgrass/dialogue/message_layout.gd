@@ -92,3 +92,22 @@ static func place_inset(box: WgMessageBox) -> void:
 			own.get_margin(SIDE_LEFT) - box._inset.size.x - box.inset_gap, own.get_margin(SIDE_TOP)
 		)
 	)
+
+
+## `text` cut `accent_room()` higher than its top, drawn where it was: called
+## once Godot has drawn it, which cuts it at its own rectangle.
+static func uncut_accents(text: RichTextLabel, top: int) -> void:
+	var room := accent_room(text, top)
+	RenderingServer.canvas_item_set_custom_rect(
+		text.get_canvas_item(), true, Rect2(0.0, -room, text.size.x, text.size.y + room)
+	)
+
+
+## How far above `text` its first line shown, `top`, may draw: a capital's
+## accent rises over the height many pixel fonts give, by less than a third
+## of their size. Nothing once scrolled if the lines overlap: Godot then
+## draws the end of the line above too.
+static func accent_room(text: RichTextLabel, top: int) -> float:
+	if top > 0 and text.get_theme_constant(&"line_separation") < 0:
+		return 0.0
+	return ceilf(text.get_theme_font_size(&"normal_font_size") / 3.0)

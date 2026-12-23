@@ -202,6 +202,7 @@ func _ready() -> void:
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
+	_text.draw.connect(_on_text_drawn)
 	if _text.has_theme_stylebox_override(&"normal"):
 		_text_style = _text.get_theme_stylebox(&"normal")
 	for optional: CanvasItem in [_speaker, _portrait, _waiting]:
@@ -638,6 +639,11 @@ func _dress() -> void:
 	_Layout.sort(self)
 	if _inset != null and _inset.visible:
 		_place_inset()
+
+
+## Its accents kept whole: Godot sets where a text is cut each time it draws.
+func _on_text_drawn() -> void:
+	_Layout.uncut_accents(_text, _top)
 
 
 func _arrange(place: String) -> void:

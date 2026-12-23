@@ -1027,3 +1027,19 @@ Its nickname, else its species' name.
   [{party:3}]" is filled, **then** "Zap, Eevee; []".
 
 Tests: `tests/party/party_test.gd::test_a_text_s_party_placeholder_is_a_pokemon_s_name_empty_without_one`
+
+## Accents
+
+### MSG-092 A capital's accent shows whole on every line, the first shown too
+
+Many pixel fonts give a height their accented capitals rise above. The text
+is cut a third of its size above its top, and stands where it did.
+
+- **Given** a text of size 13, **when** its first line shows, **then** 5
+  pixels above it are drawn too; the same once scrolled.
+- **Given** lines that overlap, **when** scrolled, **then** nothing above the
+  first line shown: the end of the line before it would show.
+
+Tests: `tests/dialogue/message_accents_test.gd::test_the_first_line_shown_has_a_third_of_its_size_above_it_for_accents`,
+`tests/dialogue/message_accents_test.gd::test_lines_that_overlap_have_no_room_above_once_scrolled`,
+`tests/dialogue/message_accents_test.gd::test_the_box_makes_the_room_each_time_its_text_is_drawn_the_text_not_moved`
