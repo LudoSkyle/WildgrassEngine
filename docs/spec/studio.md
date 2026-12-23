@@ -572,6 +572,56 @@ Each key names every code its lines use.
 
 Tests: `tests/studio/later_words_test.gd::test_no_value_of_a_line_is_lost_whichever_code_says_it`
 
+### STU-450 A kanji of Studio's lines is said by its reading
+
+Studio's Japanese lines of the later games write a kanji with its reading,
+`{相手|あいて}`; the others are in kana alone. A reading is kana: anything
+else between braces stays as written.
+
+- **Given** `{相手|あいて}の　[VAR PKNICK(0000)]は ダメージを　{受|う}けた！`,
+  **when** it is read, or imported with an event, **then**
+  "あいての　Pichuは ダメージを　うけた！".
+- **Given** `{a|b}`, `{ガ|が|ぎ}` and `{flag:switch_1?え|お}`, **when** each
+  is read, **then** it stays as written.
+
+Tests: `tests/studio/line_words_test.gd::test_a_kanji_is_said_by_its_reading_in_a_text_and_in_an_event`,
+`tests/studio/line_words_test.gd::test_only_a_kana_reading_is_said_other_braces_stay`
+
+Why: the reference has no rule for them and shows them as written. The
+reading matches the kana of Studio's other Japanese lines. Chosen
+2026-12-24.
+
+### STU-451 A code that says nothing leaves one space, not two
+
+An article of another language than French, a particle, an item's mark: the
+code goes with one of the two spaces around it, or with the one after it at
+a line's start; before a no-break space, the plain one goes. The double
+spaces a line writes itself stay.
+
+- **Given** "Du setzt [VAR 1606(0001,0000)] [VAR 0110(0001)] ein.",
+  **when** said of an Orb, **then** "Du setzt Orb ein.".
+- **Given** "One  two [VAR 1700(0001)] three", **when** it is read, **then**
+  "One  two three"; "One  [VAR 1700(0001)] two" is "One  two".
+
+Tests: `tests/studio/line_words_test.gd::test_an_item_used_to_flee_names_the_player_where_the_line_does_one_space_kept`,
+`tests/studio/line_words_test.gd::test_a_code_said_nothing_leaves_one_space_the_line_s_own_stay`
+
+Why: the reference erases the code alone and shows both spaces. Chosen
+2026-12-24.
+
+### STU-452 An item used to flee names the player where Studio's line does
+
+Korean and Japanese say who used the item; the other languages say "you".
+
+- **Given** Red using an Orb to flee, **when** it is said, **then** "Red
+  Orb 썼다!" and "Redは Orbを　つかった！"; in English, "You used Orb.".
+
+Tests: `tests/studio/line_words_test.gd::test_an_item_used_to_flee_names_the_player_where_the_line_does_one_space_kept`,
+`tests/battle/battle_items_test.gd::test_a_poke_doll_runs_away_at_once_never_from_a_trainer`
+
+Why: the reference gives this line the item alone, under a code these
+languages do not use, and says neither. Chosen 2026-12-24.
+
 ### STU-029 A Studio text file is read once, whole or by line, and serves every language
 
 - **Given** a file read in French, **when** it is changed on disk and read

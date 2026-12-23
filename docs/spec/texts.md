@@ -1467,7 +1467,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 |---|---|---|
 | `wg.battle.item.used` | {player} used {item}. (French's plural branch read singular) | `100018:34` |
 | `wg.battle.item.no_effect` | But it had no effect! | `100018:70` |
-| `wg.battle.item.fled` | You used {item}. (a fleeing item) | `100053:110` |
+| `wg.battle.item.fled` | You used {item}. (a fleeing item; `{player}` is given too, as Korean and Japanese say it) | `100053:110` |
 | `wg.battle.mist` | Your team became shrouded in mist! | `100018:142` |
 | `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
 | `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |

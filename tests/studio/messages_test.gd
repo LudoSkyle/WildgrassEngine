@@ -132,7 +132,7 @@ func test_studio_s_codes_become_the_engine_s_placeholders_and_tags() -> void:
 	# the engine's.
 	assert_dict(_messages.counts).is_equal({"message: an actor's name": 1})
 	assert_str(_converted("Got \\t[11, 0]! [POKE] [VAR PKNAME(0002)] [VAR 0000] 5 $")).is_equal(
-		"Got Yes! {poke} {pkname_2}  5\u00a0$"
+		"Got Yes! {poke} {pkname_2} 5\u00a0$"
 	)
 	assert_str(_converted("\\s[b]bold\\s[bi]both\\s[r] plain")).is_equal(
 		"[b]bold[/b][b][i]both[/i][/b] plain"

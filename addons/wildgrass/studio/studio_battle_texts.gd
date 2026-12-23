@@ -774,7 +774,13 @@ static func values() -> Dictionary[String, Dictionary]:
 		elif key == "wg.battle.item.used":
 			all[key] = {"TRNAME(0000)": "player", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.fled":
-			all[key] = {"0109(0001)": "item", "0110(0001)": "item", "ITEM2(0001)": "item"}
+			# Korean and Japanese say who used it.
+			all[key] = {
+				"TRNAME(0000)": "player",
+				"0109(0001)": "item",
+				"0110(0001)": "item",
+				"ITEM2(0001)": "item"
+			}
 		elif (
 			key
 			in [
