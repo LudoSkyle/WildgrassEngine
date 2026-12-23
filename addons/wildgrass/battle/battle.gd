@@ -108,6 +108,10 @@ var leveled: Array[WgPokemon] = []
 ## The foe caught (step 4), and the ball that caught it; null if none.
 var caught: WgBattler
 var caught_ball: WgItem
+## The first ball thrown that caught nothing (none: empty), and whether Ball
+## Fetch took it back.
+var lost_ball: StringName = &""
+var ball_fetched := false
 ## Each side's effects (Mist…), the player's then the foe's.
 var side_effects: Array[Array] = [[], []]
 ## Each place's effects, by side then position (Future Sight's attack;
