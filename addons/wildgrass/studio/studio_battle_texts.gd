@@ -191,6 +191,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.orichalcum_pulse.already": "100066:1690",
 	"wg.battle.hadron_engine": "100066:1694",
 	"wg.battle.hadron_engine.already": "100066:1698",
+	"wg.battle.charged_up": "100066:1614",
 	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.type_changed": "100019:899",

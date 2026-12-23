@@ -5487,6 +5487,15 @@ msgstr "The wild {pokemon} used the Electric Terrain to energize its futuristic 
 msgid "wg.battle.hadron_engine.already.foe"
 msgstr "The opposing {pokemon} used the Electric Terrain to energize its futuristic engine!"
 
+msgid "wg.battle.charged_up"
+msgstr "Being hit by {move} charged {pokemon} with power!"
+
+msgid "wg.battle.charged_up.wild"
+msgstr "Being hit by {move} charged the wild {pokemon} with power!"
+
+msgid "wg.battle.charged_up.foe"
+msgstr "Being hit by {move} charged the opposing {pokemon} with power!"
+
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"
 
