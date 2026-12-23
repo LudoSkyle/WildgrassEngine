@@ -14,17 +14,10 @@ const TYPES: Dictionary[StringName, StringName] = {
 	&"psychic_terrain": &"psychic",
 }
 
-## True while its types are a terrain's.
-var _changed := false
 
-
-func on_switch_event(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
-	if with == holder:
-		_changed = false
-		if battle.terrain != null:
-			_follow(battle, battle.terrain.name)
-	elif who == holder:
-		_changed = false
+func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
+	if with == holder and battle.terrain != null:
+		_follow(battle, battle.terrain.name)
 
 
 func on_terrain_change(battle: WgBattle, terrain: StringName, _last: StringName) -> void:
@@ -42,14 +35,11 @@ func _follow(battle: WgBattle, terrain: StringName) -> void:
 	var wanted: Array[StringName] = []
 	if not type.is_empty():
 		wanted.append(type)
-	elif _changed:
+	else:
 		var own := holder.pokemon.species_data().find_form(holder.form)
 		if own == null:
 			return
 		wanted.assign(own.types)
-	else:
-		return
-	_changed = not type.is_empty()
 	var added := holder.added_type
 	var before := holder.types.filter(func(one: StringName) -> bool: return one != added)
 	if before == wanted:

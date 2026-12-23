@@ -73,7 +73,8 @@ func test_mimicry_as_it_comes_in_and_nothing_without_a_terrain() -> void:
 	Terrain.start(battle, &"grassy_terrain", battle.active(1))
 	assert_array(_out(battle, 1)).contains(["wg.battle.mimicry"])
 	assert_array(_types(battle.active(0))).is_equal(["grass"])
-	_out(battle, 0)
+	battle.active(0).set_types([&"water"] as Array[StringName])
+	assert_array(_out(battle, 0)).not_contains(["ability 0 mimicry"])
 	(battle.terrain as Terrain).end(battle)
 	assert_array(_out(battle, 1)).not_contains(["wg.battle.mimicry", "wg.battle.mimicry.ended"])
 	assert_array(_types(battle.active(0))).is_equal(["normal"])
@@ -119,6 +120,12 @@ func test_mimicry_says_nothing_when_it_has_that_type_already() -> void:
 	battle.events.clear()
 	Terrain.start(battle, &"grassy_terrain", own)
 	assert_array(_told(battle.events)).not_contains(["ability 0 mimicry"])
+	Terrain.start(battle, &"misty_terrain", own)
+	own.set_types([&"grass"] as Array[StringName])
+	own.add_type(&"ghost")
+	battle.events.clear()
+	Terrain.start(battle, &"grassy_terrain", own)
+	assert_array(_told(battle.events)).not_contains(["ability 0 mimicry"])
 
 
 func test_hunger_switch_changes_form_each_turn_and_leaves_as_it_came() -> void:
@@ -138,7 +145,9 @@ func test_hunger_switch_does_nothing_to_one_transformed_or_of_one_form() -> void
 	_turn(alone)
 	assert_int(alone.active(0).form).is_equal(0)
 	_species(&"morpeko", 2)
-	var battle := _battle([_mon(&"splash")], [_mon(&"hunger_switch", [&"splash"], &"morpeko")])
+	var battle := _battle(
+		[_mon(&"", [&"splash"], &"schoolmon")], [_mon(&"hunger_switch", [&"splash"], &"morpeko")]
+	)
 	var own := battle.active(0)
 	own.transform_into(battle.active(1))
 	_turn(battle)
@@ -175,6 +184,10 @@ func test_ice_face_comes_back_with_hail_or_snow() -> void:
 		Weather.start(battle, weather, own)
 		assert_int(own.form).is_equal(1 if weather == &"rain" else 0)
 		assert_int(_told(battle.events).count("ability 0 ice_face")).is_equal(own.form ^ 1)
+	own.change_form(0)
+	battle.events.clear()
+	Weather.start(battle, &"snow", own)
+	assert_array(_told(battle.events)).not_contains(["ability 0 ice_face"])
 
 
 func test_ice_face_stays_broken_out_of_the_field_till_it_comes_in_the_snow() -> void:
@@ -218,7 +231,13 @@ func test_gulp_missile_catches_a_prey_by_its_hp_with_surf_or_dive_alone() -> voi
 	assert_int(_caught(&"surf").active(0).form).is_equal(1)
 	assert_int(_caught(&"dive").active(0).form).is_equal(1)
 	assert_int(_caught(&"surf", 51).active(0).form).is_equal(1)
-	assert_int(_caught(&"surf", 50).active(0).form).is_equal(2)
+	assert_int(_caught(&"surf", 49).active(0).form).is_equal(2)
+	var half := _caught(&"water_gun")
+	half.active(0).max_hp = 100
+	half.active(0).hp = 50
+	var surf := _world.moves.find(&"surf")
+	BattleFormulas.after_blow(half, half.active(0), surf, half.active(1), 10)
+	assert_int(half.active(0).form).is_equal(2)
 	assert_int(_caught(&"water_gun").active(0).form).is_equal(0)
 	var battle := _caught(&"surf")
 	assert_array(_told(battle.events)).not_contains(["ability 0 gulp_missile"])
@@ -261,7 +280,7 @@ func test_gulp_missile_catches_nothing_transformed_or_fainted() -> void:
 	own.transform_into(battle.active(1))
 	own.ability = &"gulp_missile"
 	BattleFormulas.after_blow(battle, own, _world.moves.find(&"surf"), battle.active(1), 10)
-	assert_int(own.form).is_equal(0)
+	assert_int(own.look_form()).is_equal(0)
 
 
 func test_gulp_missile_loses_its_prey_as_it_leaves() -> void:

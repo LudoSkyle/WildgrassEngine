@@ -3119,6 +3119,7 @@ field.
   **then** a quarter of its HP back once more.
 
 Tests: `tests/battle/later_guard_abilities_test.gd::test_cud_chew_eats_its_berry_again_at_the_end_of_the_next_turn_once`,
+`tests/battle/later_guard_abilities_test.gd::test_cud_chew_waits_for_the_next_turn_after_a_berry_eaten_in_this_one`,
 `tests/battle/later_guard_abilities_test.gd::test_cud_chew_forgets_its_berry_as_it_leaves`
 
 ### ABL-232 Good as Gold keeps another's status moves off

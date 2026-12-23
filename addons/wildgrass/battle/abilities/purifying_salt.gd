@@ -13,5 +13,5 @@ func attack_multiplier(
 	return 1.0 if _BattleAbilities.breaks_the_mold(current_battle, user) else 0.5
 
 
-func _words(target: WgBattler, status: StringName, _launcher: WgBattler) -> String:
-	return LEAF_GUARD[status] if target == holder and LEAF_GUARD.has(status) else "-"
+func _words(_target: WgBattler, status: StringName, _launcher: WgBattler) -> String:
+	return LEAF_GUARD.get(status, "-")

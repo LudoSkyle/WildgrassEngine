@@ -18,7 +18,7 @@ func _ball(id: StringName, consumed := true) -> void:
 	# Never caught.
 	item.data = {"catch_rate": 0.0}
 	_world.items.register(item)
-	_world.bag.add(id, 5)
+	_world.bag.add(id, 5 if consumed else 1)
 	_world.species.find(&"plainmon").forms[0].catch_rate = 45
 
 
@@ -111,6 +111,7 @@ func test_purifying_salt_halves_a_ghost_blow_s_attack() -> void:
 		int(usual * 0.45), int(usual * 0.55)
 	)
 	assert_int(_lost(&"ghost", &"mold_breaker", &"purifying_salt")).is_equal(usual)
+	assert_int(_lost(&"ghost", &"purifying_salt", &"")).is_equal(usual)
 	assert_int(_lost(&"normal", &"", &"purifying_salt")).is_equal(_lost(&"normal", &"", &""))
 
 
@@ -173,7 +174,9 @@ func test_ball_fetch_does_nothing_with_no_ball_lost_nor_to_a_foe() -> void:
 	assert_str(battle.active(0).held_item).is_empty()
 	_throw(battle, &"poke_ball")
 	assert_str(battle.active(0).held_item).is_equal("poke_ball")
-	assert_str(battle.active(1).held_item).is_empty()
+	var foe_s := _battle([_mon()], [_fetcher()])
+	assert_array(_throw(foe_s, &"poke_ball")).not_contains(["ability 1 ball_fetch"])
+	assert_str(foe_s.active(1).held_item).is_empty()
 
 
 ## A holder of Cud Chew that has just eaten a Sitrus Berry, at 1 HP.
@@ -197,6 +200,17 @@ func test_cud_chew_eats_its_berry_again_at_the_end_of_the_next_turn_once() -> vo
 	for turn in 2:
 		assert_array(_turn(battle)).not_contains(["ability 0 cud_chew"])
 	assert_int(own.hp).is_equal(1 + 2 * part)
+
+
+func test_cud_chew_waits_for_the_next_turn_after_a_berry_eaten_in_this_one() -> void:
+	var battle := _chewer()
+	var own := battle.active(0)
+	@warning_ignore("integer_division")
+	own.hp = own.max_hp / 2 + 1
+	battle.active(1).moves[0].move = &"tackle"
+	assert_array(_turn(battle)).not_contains(["ability 0 cud_chew"])
+	assert_str(own.held_item).is_empty()
+	assert_array(_turn(battle)).contains(["ability 0 cud_chew"])
 
 
 func test_cud_chew_forgets_its_berry_as_it_leaves() -> void:

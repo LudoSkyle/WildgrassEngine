@@ -12,9 +12,9 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 
 
 func on_move_ability_immunity(
-	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
+	battle: WgBattle, user: WgBattler, _target: WgBattler, move: WgMove
 ) -> bool:
-	if target != holder or move.target == &"all_pokemon":
+	if move.target == &"all_pokemon":
 		return false
 	if move.category != WgMove.Category.STATUS or _BattleAbilities.breaks_the_mold(battle, user):
 		return false
