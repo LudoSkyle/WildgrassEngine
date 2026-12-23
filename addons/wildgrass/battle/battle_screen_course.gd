@@ -24,6 +24,8 @@ static func run(screen: WgBattleScreen) -> StringName:
 		var kind: StringName = battle.needs()["kind"]
 		if kind == &"replace":
 			await _ScreenParty.replace(screen)
+		elif kind == &"revive":
+			await _ScreenParty.revive(screen)
 		elif kind == &"offer":
 			await _ScreenTrainer.offer(screen)
 		else:

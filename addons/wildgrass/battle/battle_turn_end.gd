@@ -3,6 +3,7 @@
 ## Roar). Each takes the battle.
 extends RefCounted
 
+const _BattleRevive := preload("res://addons/wildgrass/battle/battle_revive.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -63,6 +64,10 @@ static func switch_as_asked(battle: WgBattle) -> bool:
 		if request.get("away", false):
 			_BattleEnd.finish(battle, &"blown_away")
 			break
+		if request.get("revive", false):
+			if _BattleRevive.wait(battle, who):
+				return true
+			continue
 		var bench := _BattleTrainer.bench(battle, who)
 		if bench.is_empty() or _Commander.bound(who):
 			continue
@@ -86,3 +91,17 @@ static func switch_as_asked(battle: WgBattle) -> bool:
 		_BattleField.enter(battle, who, next)
 	battle.switch_requests.clear()
 	return false
+
+
+## The turn goes on, the player's choice in its middle made.
+static func go_on(battle: WgBattle) -> void:
+	if not battle._switch_as_asked() and battle._mid_turn:
+		battle._play_actions(battle._rest)
+
+
+## The player revives its Pokémon `index`, then the turn goes on; nothing
+## for one that is not fainted.
+static func revive(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
+	if _BattleRevive.answer(battle, index):
+		go_on(battle)
+	return battle._take_events()

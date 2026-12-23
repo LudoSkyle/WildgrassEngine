@@ -5,6 +5,7 @@
 extends RefCounted
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+const _BattleRevive := preload("res://addons/wildgrass/battle/battle_revive.gd")
 
 
 ## The bag in its battle mode (step 4), then for an item used on a Pokémon
@@ -121,6 +122,35 @@ static func replace(screen: WgBattleScreen) -> void:
 				if battler.is_alive() and not battler.on_field():
 					await screen._play(battle.replace(battler.party_index))
 					break
+
+
+## The player's Pokémon used Revival Blessing (`needs()`' `revive`): the
+## party screen in its `battle_item` mode, which can't be left, until they
+## choose a fainted one; the first that can be with no party screen.
+static func revive(screen: WgBattleScreen) -> void:
+	var battle := screen.battle
+	while not screen._freed and battle.needs()["kind"] == &"revive":
+		var able: Array[int] = []
+		for battler in _BattleRevive.fainted(battle, battle.needs()["battler"]):
+			able.append(battler.party_index)
+		var index := able[0]
+		if screen.screens != null and not str(screen.screens.scene_path(&"party")).is_empty():
+			battle.write_back_party()
+			var args := {
+				"mode": &"battle_item",
+				"leave": false,
+				"refusal": func(at: int) -> String: return "" if at in able else "wg.bag.no_effect",
+				"fighting": fighting(battle),
+			}
+			var opened := screen.screens.open(&"party", args) as WgPartyScreen
+			if opened != null and not opened.is_closed():
+				await opened.closed
+			index = opened.chosen if opened != null else -1
+			if index < 0 and not await back(screen):
+				return
+		var events := battle.replace(index)
+		if not events.is_empty():
+			await screen._play(events)
 
 
 ## The player's own Pokémon in `battle`, by their index there: the team it

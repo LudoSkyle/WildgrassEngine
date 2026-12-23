@@ -11,9 +11,16 @@ const _IceSpinner := preload("res://addons/wildgrass/battle/procedures/ice_spinn
 const _HpForStats := preload("res://addons/wildgrass/battle/procedures/hp_for_stats.gd")
 const _TeamHeal := preload("res://addons/wildgrass/battle/procedures/team_heal.gd")
 const _EatBerries := preload("res://addons/wildgrass/battle/procedures/eat_berries.gd")
+const _Coating := preload("res://addons/wildgrass/battle/procedures/coating.gd")
+const _ShedTail := preload("res://addons/wildgrass/battle/procedures/shed_tail.gd")
 
 ## The part of its max HP Life Dew gives back to each.
 const TEAM_HEALED := 0.25
+
+## The status moves the AI weighs low when they would fail.
+const WHILE_USABLE: Array[StringName] = [
+	&"clangorous_soul", &"fillet_away", &"stuff_cheeks", &"no_retreat", &"revival_blessing"
+]
 
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"glitzy_glow": _WallBlow,
@@ -40,6 +47,14 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"doodle": preload("res://addons/wildgrass/battle/procedures/doodle.gd"),
 	&"dragon_cheer": preload("res://addons/wildgrass/battle/procedures/dragon_cheer.gd"),
 	&"order_up": preload("res://addons/wildgrass/battle/procedures/order_up.gd"),
+	&"jaw_lock": preload("res://addons/wildgrass/battle/procedures/jaw_lock.gd"),
+	&"no_retreat": preload("res://addons/wildgrass/battle/procedures/no_retreat.gd"),
+	&"octolock": preload("res://addons/wildgrass/battle/procedures/octolock.gd"),
+	&"salt_cure": _Coating,
+	&"syrup_bomb": _Coating,
+	&"tar_shot": preload("res://addons/wildgrass/battle/procedures/tar_shot.gd"),
+	&"shed_tail": _ShedTail,
+	&"revival_blessing": preload("res://addons/wildgrass/battle/procedures/revival_blessing.gd"),
 }
 
 
@@ -52,11 +67,13 @@ static func register(battles: WgBattlesService) -> void:
 		{"weigh": _while_usable, "effectiveness": true, "power": true, "always": false},
 		3
 	)
-	for name: StringName in [&"clangorous_soul", &"fillet_away", &"stuff_cheeks"]:
+	for name: StringName in WHILE_USABLE:
 		battles.register_ai_weighing(name, _status(_while_usable, true), 1)
 	for name: StringName in [&"life_dew", &"jungle_healing"]:
 		battles.register_ai_weighing(name, _status(_team_healing, false), 1)
 	battles.register_ai_weighing(&"dragon_cheer", _status(_unless_focused, true), 1)
+	battles.register_ai_weighing(&"octolock", _status(_unless_bound, true), 1)
+	battles.register_ai_weighing(&"shed_tail", _status(_while_shed, true), 1)
 
 
 ## A status move's weighing: the effectiveness left out, the power (since
@@ -102,3 +119,24 @@ static func _unless_focused(
 		if ally.effect(&"focus_energy") == null:
 			return _AiWeighing.kind_weight(battle, move, user, target)
 	return _AiWeighing.low_odd(battle)
+
+
+## Octolock: low on a target Bind or its kind holds already, as Mean
+## Look's on one held.
+static func _unless_bound(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	if target.effect(&"bind") != null:
+		return _AiWeighing.low_odd(battle)
+	return _AiWeighing.kind_weight(battle, move, user, target)
+
+
+## Shed Tail: low while its user can't put in its doll, or with no one to
+## come.
+static func _while_shed(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	var procedure := battle.procedures.procedure_for(move) as _ShedTail
+	if procedure != null and not procedure.refused(battle, user).is_empty():
+		return _AiWeighing.low_odd(battle)
+	return _AiWeighing.kind_weight(battle, move, user, target)
