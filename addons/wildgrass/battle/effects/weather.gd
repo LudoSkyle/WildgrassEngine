@@ -33,6 +33,11 @@ const FACTORS: Dictionary[StringName, Dictionary] = {
 	&"hardsun": {&"fire": 1.5},
 	&"hardrain": {&"water": 1.5},
 }
+## The moves a weather gives a factor of their own, whatever their type
+## (Hydro Steam), unless their user is sheltered from it (`sheltered()`).
+const OWN_FACTORS: Dictionary[StringName, Dictionary] = {
+	&"sunny": {&"hydro_steam": 1.5},
+}
 ## What each primal weather counts as for its readers (Solar Beam,
 ## Chlorophyll…).
 const COUNTS_AS: Dictionary[StringName, StringName] = {
@@ -190,9 +195,12 @@ static func sheltered(battle: WgBattle, battler: WgBattler, weather: StringName)
 	return FACTORS.has(weather) and battler.active_item(battle) == &"utility_umbrella"
 
 
-func mod1_multiplier(_user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
+func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
 	if not felt or (target != null and sheltered(current_battle, target, name)):
 		return 1.0
+	var own: Dictionary = OWN_FACTORS.get(name, {})
+	if own.has(move.id) and (user == null or not sheltered(current_battle, user, name)):
+		return float(own[move.id])
 	var factors: Dictionary = FACTORS.get(name, {})
 	return float(factors.get(move.type, 1.0))
 

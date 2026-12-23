@@ -362,6 +362,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail, snow |
 | `thunder`, `hurricane` | sure to hit in rain, 50 accuracy in harsh sunlight |
 | `weather_ball` | type and power by the weather |
+| `basic`, of the move `hydro_steam` | ×1.5 in harsh sunlight, not ×0.5 (`OWN_FACTORS` of `effects/weather.gd`, by the move's id) |
 | `hidden_power` | the type the user's IVs make, which no effect changes |
 | `growth` | its stats up, two stages in harsh sunlight |
 | `reload` | the user recharges next turn |
