@@ -20,9 +20,10 @@ const GENDER_BRANCH := "\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^
 const SILENT := "(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]"
 ## Studio's pause in frames, `[WAIT 20]`.
 const WAIT := "\\[WAIT ([0-9]+)\\]"
-## Studio's French article codes, 1400 to 1407 (STU-106), as the engine's
+## Studio's French article codes, 1400 to 1408 (STU-106), as the engine's
 ## article forms (`{article:<form>:<value>}`, TXT-021): the even ones
-## inside a sentence, the odd ones opening it.
+## inside a sentence, the odd ones opening it; 1408, "de" alone, whatever
+## the name's gender.
 const ARTICLE_FORMS: Dictionary[String, String] = {
 	"1400": "definite",
 	"1401": "definite_capital",
@@ -32,9 +33,10 @@ const ARTICLE_FORMS: Dictionary[String, String] = {
 	"1405": "to_definite_capital",
 	"1406": "of_definite",
 	"1407": "of_definite_capital",
+	"1408": "of",
 }
 ## An article code, then the code of the value it is said before.
-const ARTICLE_CODE := "\\[VAR (140[0-7])\\([^)]*\\)\\](?=\\[VAR ([^\\]]+)\\])"
+const ARTICLE_CODE := "\\[VAR (140[0-8])\\([^)]*\\)\\](?=\\[VAR ([^\\]]+)\\])"
 
 static var _code := RegEx.create_from_string(CODE)
 static var _plural_branch := RegEx.create_from_string(PLURAL_BRANCH)

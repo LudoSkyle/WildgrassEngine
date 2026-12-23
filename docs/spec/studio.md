@@ -469,14 +469,16 @@ Tests: `tests/studio/held_item_words_test.gd::test_a_mega_evolution_s_words_are_
 
 ### STU-106 In a Studio project, the French article codes before a name are said as its gender asks
 
-In an engine word's Studio line, Studio's code 1400 to 1407 before a
+In an engine word's Studio line, Studio's code 1400 to 1408 before a
 value becomes `{article:<form>:<value>}` (TXT-021), 1400 and 1401 the
 definite article (`definite`, `definite_capital`: le, la, l’, les), 1402
 and 1403 the indefinite (`indefinite`, `indefinite_capital`: un, une,
 des), 1404 and 1405 "à" with it (`to_definite`, `to_definite_capital`:
 au, à la, à l’, aux), 1406 and 1407 "de" with it (`of_definite`,
 `of_definite_capital`: du, de la, de l’, des). The even ones are written
-inside a sentence, the odd ones open it. The words are the game's
+inside a sentence, the odd ones open it. 1408 is "de" alone (`of`: de,
+d’), said whatever the name's gender: before a nickname too, its target's
+as its own. The words are the game's
 `wg.article.<form>.…` keys. A plural branch on an item in a line said
 for one follows the item's number. The game's own dialogs still say no
 article.
@@ -488,14 +490,22 @@ gender as `item.<id>.gender` in each language that has one.
 - **Given** a line with each code 1400 to 1408 before an item, **when**
   it is said of the Scizorite (`f`), **then** "la Scizorite|La
   Scizorite|une Scizorite|Une Scizorite|à la Scizorite|À la Scizorite|de
-  la Scizorite|De la Scizorite|Scizorite"; of the Bracelet (`m`), "le
+  la Scizorite|De la Scizorite|de Scizorite"; of the Bracelet (`m`), "le
   Bracelet|…|au Bracelet|…|du Bracelet|…"; of the Elixir (`m`), "l’Élixir|…|à
   l’Élixir|…"; of the Mega Glasses (`fp`), "les Méga-Lunettes|…|aux
   Méga-Lunettes|…|des Méga-Lunettes|…"; of a Silk Scarf with no gender, no
-  article, as the reference; code 1401 before a Pokémon's nickname, which
+  article, as the reference, but "de Mouchoir Soie"; code 1401 before a Pokémon's nickname, which
   has no gender, says nothing.
 
-Tests: `tests/studio/held_item_words_test.gd::test_studio_s_article_codes_are_said_as_the_name_s_gender_asks`
+- **Given** "L’Attaque", code 1408, a Pokémon's name, "est renforcée !",
+  **when** said of Pichu, Évoli, Hélédelle (`m'`) and Yanma (`m*`),
+  **then** "de Pichu", "d’Évoli", "d’Hélédelle" and "de Yanma"; code
+  1408 before the target's name (`PKNICK(0001)`), "Évoli corrode Orbe de
+  Pichu !"; the game giving no words for `of`, "L’Attaque Pichu est
+  renforcée !".
+
+Tests: `tests/studio/held_item_words_test.gd::test_studio_s_article_codes_are_said_as_the_name_s_gender_asks`,
+`tests/studio/later_words_test.gd::test_french_says_de_before_a_name_elided_before_a_vowel_the_target_s_too`
 
 Why: Better than the reference: it erases these codes, and its French
 lines lose their articles ("Cizayoxite de Razor réagit Méga-Bracelet de Red !").
@@ -529,6 +539,38 @@ untranslated.
 
 Tests: `tests/studio/texts_test.gd::test_an_empty_cell_falls_back_to_the_fallback_locale_then_the_first_column`,
 `tests/studio/texts_test.gd::test_a_cell_studio_left_untranslated_falls_back_as_an_empty_one`
+
+### STU-425 The `\r` Studio's lines keep after a word is not said
+
+Studio's lines of the later games write it in full where those games break
+theirs ("the Defense\r of\r all"). It goes, with a space before it, only
+before a space or at the cell's end: the words stay apart, one space
+between them. The engine breaks its lines itself.
+
+- **Given** the Sword of Ruin's English line, **when** said of Pichu,
+  **then** "Pichu weakened the Defense of all surrounding Pokémon!".
+- **Given** "All\r of\r it \r here\nlor there\r", **when** the line is
+  read, **then** "All of it here", a new line, "or there"; "\red \rx"
+  stays as written.
+
+Tests: `tests/studio/later_words_test.gd::test_the_return_marks_studio_s_lines_keep_are_not_said_the_spaces_single`
+
+### STU-426 A line says its values whichever code its language writes them with
+
+Studio writes one value with another code from one language to the next: an
+item is `ITEM2`, `0109` or, in German, `0110`; a type `TYPE` or `0103`.
+Each key names every code its lines use.
+
+- **Given** the lines of a foe's item turned on it (Poltergeist), a type
+  that follows the terrain (Mimicry), a blow that charges, a commander
+  swallowed, an item used to flee and a powder that explodes, in English,
+  French and German, **when** each is said, **then** no value is lost:
+  "Pichu is about to be attacked by its Orb!", "The wild Pichu’s type
+  changed to Fire!", "Being hit by Ember charged Pichu with power!",
+  "Pichu was swallowed by Dondozo and became Dondozo’s commander!", "Du
+  setzt Orb ein.", "Ember explodiert!".
+
+Tests: `tests/studio/later_words_test.gd::test_no_value_of_a_line_is_lost_whichever_code_says_it`
 
 ### STU-029 A Studio text file is read once, whole or by line, and serves every language
 

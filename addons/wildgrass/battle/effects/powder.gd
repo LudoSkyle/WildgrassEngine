@@ -21,7 +21,7 @@ func on_move_prevention_user(
 	if move.type != &"fire":
 		return &""
 	battle.procedures.procedure_for(move).say_used(battle, user, move)
-	battle.say("wg.battle.powder.exploded")
+	battle.say("wg.battle.powder.exploded", {"move": move.name})
 	@warning_ignore("integer_division")
 	battle.hurt(user, maxi(user.max_hp / PART, 1))
 	return PREVENT

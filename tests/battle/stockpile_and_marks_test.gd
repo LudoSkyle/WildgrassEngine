@@ -592,6 +592,9 @@ func test_powder_makes_its_target_s_fire_move_explode_a_quarter_of_its_hp() -> v
 	var used := said.rfind("wg.battle.used.wild")
 	assert_int(used).is_greater(said.find("wg.battle.powder.wild"))
 	assert_int(said.find("wg.battle.powder.exploded")).is_equal(used + 1)
+	assert_array(_values(events, "wg.battle.powder.exploded")).is_equal(
+		[{"move": _world.moves.find(&"ember").name}]
+	)
 	assert_int(foe.hp).is_equal(175 - 43)
 	assert_int(own.hp).is_equal(own.max_hp)
 	assert_object(foe.effect(&"powder")).is_null()

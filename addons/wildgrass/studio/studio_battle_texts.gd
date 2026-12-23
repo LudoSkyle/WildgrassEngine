@@ -626,6 +626,7 @@ static func values() -> Dictionary[String, Dictionary]:
 		elif (
 			key.begins_with("wg.battle.melted")
 			or key.begins_with("wg.battle.took_attack")
+			or key.begins_with("wg.battle.charged_up")
 			or (
 				key.trim_suffix(".wild").trim_suffix(".foe")
 				in [
@@ -654,6 +655,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.type_changed")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
+		elif key.begins_with("wg.battle.mimicry") and not key.contains(".ended"):
+			all[key] = {"PKNICK(0000)": "pokemon", "0103(0001)": "type"}
 		elif (
 			key.begins_with("wg.battle.traced")
 			or key.begins_with("wg.battle.shadow_tag")
@@ -713,6 +716,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.snatched")
 			or key.begins_with("wg.battle.reflect_type")
 			or key.begins_with("wg.battle.stages_copied")
+			or key.begins_with("wg.battle.commander")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target"}
 		elif (
@@ -749,9 +753,11 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.throat_spray")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")
-			or key.begins_with("wg.battle.poltergeist")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
+		elif key.begins_with("wg.battle.poltergeist"):
+			# English and German say the item in a code of its own.
+			all[key] = {"PKNICK(0000)": "pokemon", "0109(0001)": "item", "ITEM2(0001)": "item"}
 		elif key.begins_with("wg.battle.symbiosis"):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item", "PKNICK(0002)": "ally"}
 		elif key.begins_with("wg.battle.mega.reacting"):
@@ -768,7 +774,7 @@ static func values() -> Dictionary[String, Dictionary]:
 		elif key == "wg.battle.item.used":
 			all[key] = {"TRNAME(0000)": "player", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.fled":
-			all[key] = {"0109(0001)": "item", "ITEM2(0001)": "item"}
+			all[key] = {"0109(0001)": "item", "0110(0001)": "item", "ITEM2(0001)": "item"}
 		elif (
 			key
 			in [
@@ -795,7 +801,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "NUM1(0001)": "count"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
-		elif key in ["wg.battle.metronome", "wg.battle.nature_power"]:
+		elif key in ["wg.battle.metronome", "wg.battle.nature_power", "wg.battle.powder.exploded"]:
 			all[key] = {"MOVE(0000)": "move"}
 		elif key == "wg.box.sent":
 			all[key] = {"PKNICK(0000)": "pokemon", "BOX(0001)": "box"}

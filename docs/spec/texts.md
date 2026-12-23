@@ -209,7 +209,9 @@ when it does not though it begins with a vowel (`m*`: "le Yanma"). A
 plural takes `.plural`; else a name beginning with a vowel, accented or
 not, unless marked `*`, or marked `'`, takes `.elided` when the game gives
 it; else `.m` or `.f`. With no gender, no article: a language without
-them says none, as does a name nobody gave a gender.
+them says none, as does a name nobody gave a gender. A form the game gives
+`.any` asks no gender (French's "de"): `.elided` before a vowel, as above,
+else `.any`, a plural's too, a nickname's too.
 
 `texts.named(values)` gives a text's values as labels, each name's gender
 beside it: for a value that is a key ending `.name`

@@ -14,6 +14,9 @@ const MOST_STAGE := 6
 ## The PP of each move it copies as it transforms (Transform, Imposter),
 ## its most too, as the reference's.
 const TRANSFORMED_PP := 5
+## The effects its ability reads none under, kept till it is out: suppressed
+## (Gastro Acid), and by a Neutralizing Gas.
+const SUPPRESSING: Array[StringName] = [&"ability_suppressed", &"neutralized"]
 ## Every battle message's key starts so; one about a Pokémon of the foe's
 ## side ends in `.wild` or `.foe` (`key()`).
 const KEYS := "wg.battle."
@@ -69,8 +72,9 @@ var copying_rises := false
 ## Guard's), goes without it. Its Pokémon's is `own_ability`.
 var ability: StringName = &"":
 	get:
-		if effect(&"ability_suppressed") != null or effect(&"neutralized") != null:
-			return &""
+		for name_of in SUPPRESSING:
+			if effect(name_of) != null:
+				return &""
 		return _ability
 	set(value):
 		_ability = value

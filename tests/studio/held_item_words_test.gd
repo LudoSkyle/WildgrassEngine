@@ -22,6 +22,8 @@ const ARTICLES := {
 	"of_definite": ["du ", "de la ", "de l’", "des "],
 	"of_definite_capital": ["Du ", "De la ", "De l’", "Des "],
 }
+## The game's French "de" before a name, whatever its gender (code 1408).
+const OF := {"any": "de ", "elided": "d’"}
 ## The game's French items: name, gender (none for the scarf).
 const ITEMS := {
 	"white_herb": ["Herbe Blanche", "f'"],
@@ -265,24 +267,24 @@ func test_studio_s_article_codes_are_said_as_the_name_s_gender_asks() -> void:
 			[
 				(
 					"la Scizorite|La Scizorite|une Scizorite|Une Scizorite|à la Scizorite"
-					+ "|À la Scizorite|de la Scizorite|De la Scizorite|Scizorite|Pichu"
+					+ "|À la Scizorite|de la Scizorite|De la Scizorite|de Scizorite|Pichu"
 				),
 				(
 					"le Bracelet|Le Bracelet|un Bracelet|Un Bracelet|au Bracelet"
-					+ "|Au Bracelet|du Bracelet|Du Bracelet|Bracelet|Pichu"
+					+ "|Au Bracelet|du Bracelet|Du Bracelet|de Bracelet|Pichu"
 				),
 				(
 					"l’Élixir|L’Élixir|un Élixir|Un Élixir|à l’Élixir"
-					+ "|À l’Élixir|de l’Élixir|De l’Élixir|Élixir|Pichu"
+					+ "|À l’Élixir|de l’Élixir|De l’Élixir|d’Élixir|Pichu"
 				),
 				(
 					"les Méga-Lunettes|Les Méga-Lunettes|des Méga-Lunettes|Des Méga-Lunettes"
 					+ "|aux Méga-Lunettes|Aux Méga-Lunettes|des Méga-Lunettes"
-					+ "|Des Méga-Lunettes|Méga-Lunettes|Pichu"
+					+ "|Des Méga-Lunettes|de Méga-Lunettes|Pichu"
 				),
 				(
 					"Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie"
-					+ "|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Pichu"
+					+ "|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|de Mouchoir Soie|Pichu"
 				),
 			]
 		)
@@ -327,6 +329,8 @@ func _install(lines: Dictionary, count: int) -> void:
 	for form: String in ARTICLES:
 		for at in 4:
 			french.add_message("wg.article.%s.%s" % [form, GENDERS[at]], ARTICLES[form][at])
+	for word: String in OF:
+		french.add_message("wg.article.of.%s" % word, OF[word])
 	for item: String in ITEMS:
 		french.add_message("item.%s.name" % item, ITEMS[item][0])
 		if not str(ITEMS[item][1]).is_empty():
