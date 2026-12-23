@@ -1238,6 +1238,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.zen_mode` | Zen Mode triggered! (Zen Mode, naming no Pokémon) | `100018:191` |
 | `wg.battle.zen_mode.ended` | Zen Mode ended! | `100018:192` |
 | `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
+| `wg.battle.poltergeist` | {pokemon} is about to be attacked by its {item}! (Poltergeist) | `100066:1470` |
+| `wg.battle.fickle_beam` | {pokemon} is going all out for this attack! (Fickle Beam at twice its power) | `100066:1758` |
 | `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
 | `wg.battle.teatime` | It’s teatime! Everyone dug in to their Berries! (Teatime) | `100060:404` |

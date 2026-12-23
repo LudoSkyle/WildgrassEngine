@@ -5456,9 +5456,12 @@ damage or not; one sent out this turn has not.
   hits, **then** a blow of 100 power.
 - **Given** a target that has not acted, **when** Payback is used,
   **then** 50.
+- **Given** a target that acted on an earlier turn, then left, **when** it
+  is sent out again and Payback hits it that turn, **then** 50.
 
 Tests: `tests/battle/blows_taken_test.gd::test_payback_doubles_on_a_target_that_acted_first`,
-`tests/battle/blows_taken_test.gd::test_payback_after_a_target_that_moved_with_no_damage_doubles_in_the_turn`
+`tests/battle/blows_taken_test.gd::test_payback_after_a_target_that_moved_with_no_damage_doubles_in_the_turn`,
+`tests/battle/blows_taken_test.gd::test_payback_does_not_double_on_a_target_sent_out_this_turn_having_acted_before`
 
 Why: Better than the reference: it doubles when anyone hurt its user
 this turn; the main games when its user moves after its target
@@ -5525,8 +5528,8 @@ otherwise).
 
 The `battle` config's `one_species_moves`: a move's id, its species' id,
 `/` and a form to ask for one (Dark Void, `darkrai`; Hyperspace Fury,
-`hoopa/1`, Hoopa Unbound; Techno Blast, `genesect`). From another, "But
-it failed!".
+`hoopa/1`, Hoopa Unbound; Techno Blast, `genesect`; Aura Wheel,
+`morpeko`). From another, "But it failed!".
 
 - **Given** Dark Void Flamon's alone, **when** a Plainmon uses it,
   **then** "But it failed!", its target awake; Flamon's puts it to sleep;
@@ -6323,3 +6326,165 @@ everywhere!" once; the player's party alone.
 
 Tests: `tests/battle/newer_turn_test.gd::test_make_it_rain_scatters_coins_for_each_target_and_lowers_its_user_s_stat`,
 `tests/battle/newer_turn_test.gd::test_make_it_rain_of_a_foe_or_an_ally_trainer_scatters_nothing`
+
+### MOV-394 Body Press hits with its user's Defense
+
+`body_press`: the damage reads its user's Defense and that stat's stages
+(`attacking` of `damage()`); a critical hit leaves those stages out when
+lowered, as any move's. What changes its user's Attack (Choice Band, Huge
+Power, a burn) still does.
+
+- **Given** a user of 100 Attack and 200 Defense, **when** it uses Body
+  Press, **then** the damage of a plain move from 200 Attack; its Attack's
+  stages change nothing, its Defense's do.
+- **Given** its user's Defense raised by 2, **when** Body Press is a
+  critical hit, **then** more damage than a critical hit with it unchanged;
+  lowered by 2, as much.
+
+Tests: `tests/battle/newer_forms_test.gd::test_body_press_hits_with_its_user_s_defense_and_its_stages`,
+`tests/battle/newer_forms_test.gd::test_a_critical_body_press_leaves_its_user_s_lowered_defense_out_not_its_raised`,
+`tests/battle/newer_forms_test.gd::test_a_choice_band_strengthens_body_press`
+
+Why: Better than the reference: its critical hit leaves the raised stages
+out too, and may hurt less than a plain one after Iron Defense; no wiki
+says so of Body Press.
+
+### MOV-395 Shell Side Arm strikes as the category that hits harder
+
+`shell_side_arm`: physical, and making contact, when its user's Attack over
+its target's Defense, each with its stages, is more than its Special Attack
+over the Special Defense; special on a tie, making none. A copy of the move
+is played with that category, so the walls, the abilities and the items read
+it.
+
+- **Given** a user whose Attack is the better, **when** it uses Shell Side
+  Arm on a Rough Skin, **then** a physical blow, and it is hurt by the
+  skin; its Special Attack the better, a special blow, unhurt.
+
+Tests: `tests/battle/newer_forms_test.gd::test_shell_side_arm_strikes_as_the_harder_category_special_on_a_tie`,
+`tests/battle/newer_forms_test.gd::test_shell_side_arm_struck_physically_meets_a_contact_ability`
+
+Why: Better than the reference: it reckons both damages, each with its own
+draws, so the weaker category may win by luck.
+
+### MOV-396 Dragon Darts shares its two darts between two foes
+
+`dragon_darts`: in a single battle, both darts on its target. Else one on
+its target, one on an ally next to it (drawn if it has two), each reached,
+protected and immune on its own; if one is not reached, both darts on the
+other. Both on its target too when it is its user's ally, or draws the moves
+to itself (Follow Me). Then "Hit {count} time(s)!". Parental Bond adds none.
+
+- **Given** a double, **when** Dragon Darts is used, **then** one blow on
+  each foe, "Hit 2 times!".
+- **Given** one foe protected, or immune, or fainted, **when** it is used,
+  **then** two blows on the other.
+
+Tests: `tests/battle/newer_effects_test.gd::test_dragon_darts_strikes_a_lone_target_twice`,
+`tests/battle/newer_effects_test.gd::test_dragon_darts_strikes_each_foe_of_a_pair_once`,
+`tests/battle/newer_effects_test.gd::test_dragon_darts_strikes_twice_the_one_left_of_a_pair`,
+`tests/battle/newer_effects_test.gd::test_dragon_darts_strikes_twice_its_ally_or_who_draws_the_moves`
+
+Why: Better than the reference: its second dart, kept off the second foe,
+is lost, and "Hit 1 time!" is not said.
+
+### MOV-397 Fickle Beam goes all out three times in ten
+
+`fickle_beam`: once it reached its target, 30 %: "{pokemon} is going all
+out for this attack!" (100066:1758), then twice its power. Missed or kept
+off, nothing is drawn nor said. The AI reads its power undoubled.
+
+- **Given** Fickle Beam, **when** it is used 400 times, **then** about 120
+  said so, those alone doubled.
+
+Tests: `tests/battle/newer_effects_test.gd::test_fickle_beam_goes_all_out_30_times_in_100_said_and_twice_as_strong`,
+`tests/battle/newer_effects_test.gd::test_a_fickle_beam_kept_off_draws_and_says_nothing`,
+`tests/battle/newer_effects_test.gd::test_the_words_of_these_moves_are_studio_s`
+
+Why: Better than the reference: it says Razor Wind's line.
+
+### MOV-398 Poltergeist needs its target's item, and names it
+
+`poltergeist`: "But it failed!" when its target holds no item that works
+(`active_item()`: none under Klutz, Embargo or Magic Room); else "{pokemon}
+is about to be attacked by its {item}!" (100066:1470) once it reached it,
+before the blow.
+
+- **Given** a target holding Leftovers, **when** Poltergeist hits it,
+  **then** the words, then the blow; holding nothing, it fails.
+
+Tests: `tests/battle/newer_effects_test.gd::test_poltergeist_names_its_target_s_item_before_its_blow`,
+`tests/battle/newer_effects_test.gd::test_poltergeist_fails_on_a_target_with_no_item_that_works`,
+`tests/battle/newer_effects_test.gd::test_the_words_of_these_moves_are_studio_s`
+
+### MOV-399 Gigaton Hammer can't be chosen twice in a row
+
+`gigaton_hammer` (Blood Moon too): used, hit or not, its user can't choose
+the same move again right after: "{pokemon} cannot use {move}!"
+(`effects/not_in_a_row.gd`). Another move used, or its user back from its
+Ball, it can. Another move of the same procedure is not refused.
+
+- **Given** a user of Gigaton Hammer last turn, **when** it chooses it
+  again, **then** it is refused, its other moves are not; the turn after
+  another move, it may.
+
+Tests: `tests/battle/newer_effects_test.gd::test_gigaton_hammer_cannot_be_chosen_twice_in_a_row`,
+`tests/battle/newer_effects_test.gd::test_gigaton_hammer_missed_is_refused_too_but_not_once_its_user_left`,
+`tests/battle/newer_effects_test.gd::test_another_move_of_its_procedure_is_not_refused`
+
+### MOV-400 Glaive Rush leaves its user open till its next move
+
+`glaive_rush`, having hit: till its user tries its next move, or the next
+turn ends, another's move cannot miss it (`chance_on()`, whatever the
+move's procedure) and hurts it twice as much (`effects/glaive_rush.gd`). A
+one-hit KO on a higher level still fails.
+
+- **Given** a Pokémon that used Glaive Rush, **when** a foe strikes it
+  before its next move, **then** surely, for twice the damage; after it,
+  as ever.
+
+Tests: `tests/battle/newer_effects_test.gd::test_glaive_rush_leaves_its_user_open_till_its_next_move`,
+`tests/battle/newer_effects_test.gd::test_no_kick_of_a_triple_kick_misses_a_target_open_from_glaive_rush`,
+`tests/battle/newer_effects_test.gd::test_glaive_rush_used_again_leaves_its_user_open_again`,
+`tests/battle/newer_effects_test.gd::test_glaive_rush_that_hits_nothing_leaves_its_user_as_it_was`,
+`tests/battle/newer_effects_test.gd::test_glaive_rush_s_opening_ends_with_the_next_turn_without_a_move`,
+`tests/battle/newer_effects_test.gd::test_a_one_hit_ko_never_reaches_a_higher_level_even_open`
+
+Why: Better than the reference: it doubles every blow but those on its
+user, and lets them miss.
+
+### MOV-401 Ivy Cudgel, Raging Bull and Aura Wheel take their user's type
+
+`ivy_cudgel`: by the mask held (`mask_types`), else its own type.
+`raging_bull`: Brick Break's rules, its type by its user's form
+(`form_moves`: Fighting, Fire, Water for the Paldean Tauros 1, 2, 3).
+`aura_wheel`: `self_stat`, Morpeko's alone (`one_species_moves`), Dark from
+its hungry form. The move played is a copy; no effect changes that type.
+
+- **Given** a holder of the Wellspring Mask, **when** it uses Ivy Cudgel,
+  **then** a Water move; with no mask, a Grass one.
+- **Given** a Tauros of form 3, **when** it uses Raging Bull on a side
+  behind Reflect, **then** a Water move, the wall gone.
+- **Given** another species, **when** it uses Aura Wheel, **then** "But it
+  failed!".
+
+Tests: `tests/battle/newer_forms_test.gd::test_ivy_cudgel_takes_its_mask_s_type_else_its_own`,
+`tests/battle/newer_forms_test.gd::test_raging_bull_takes_its_user_s_form_s_type_and_breaks_the_walls`,
+`tests/battle/newer_forms_test.gd::test_aura_wheel_is_one_species_and_takes_its_form_s_type_raising_its_speed`,
+`tests/battle/newer_forms_test.gd::test_no_ability_changes_the_type_of_raging_bull_and_aura_wheel`,
+`tests/battle/newer_forms_test.gd::test_no_ability_changes_the_type_of_ivy_cudgel`,
+`tests/battle/newer_forms_test.gd::test_the_config_gives_the_forms_masks_and_species_of_these_moves`
+
+### MOV-402 The AI weighs Body Press, Shell Side Arm, Dragon Darts and Poltergeist by their rule
+
+From level 3: Body Press by its user's Defense, Shell Side Arm by the
+category it would strike with, Dragon Darts for two blows. From level 2,
+Poltergeist low (0.25 to 0.5) on a target with no item that works.
+
+- **Given** a trainer's AI of level 3 with 400 Defense against 100,
+  **when** it weighs Body Press, **then** its kind weighs 2.
+
+Tests: `tests/battle/newer_forms_test.gd::test_the_ai_weighs_body_press_by_its_user_s_defense`,
+`tests/battle/newer_forms_test.gd::test_the_ai_weighs_shell_side_arm_as_it_would_strike`,
+`tests/battle/newer_effects_test.gd::test_the_ai_weighs_dragon_darts_for_two_blows`,
+`tests/battle/newer_effects_test.gd::test_the_ai_weighs_poltergeist_low_on_a_target_with_no_item`
