@@ -36,8 +36,11 @@ const FADE := 8.0 / 60.0
 ## place in `RETURN`, showing, then to it in `RETURN`.
 const WAIT := 0.3
 const RETURN := 0.4
-## A trainer's `picture` in place of its artworks stands on the box.
+## A trainer's `picture` in place of its artworks: its middle on the VS's
+## band, `BAND_MIDDLE`, its feet on the box at the lowest; on the box once
+## the VS is gone.
 const ON_BOX := 188.0
+const BAND_MIDDLE := 95.0
 ## As the first games': where a trainer's picture's feet stand, alone or
 ## the first of two, or of three, each next `NEXT` from it; it goes right in
 ## `FIRST_LEAVE`, its width off the screen; it comes back at the end from
@@ -76,7 +79,7 @@ static func setup(screen: WgBattleScreen) -> void:
 		vs.hold(smalls)
 		for index in vs.smalls.size():
 			var small := vs.smalls[index]
-			small.position = Vector2(small.offset.x / 2.0, _ground(trainers[index]))
+			small.position = Vector2(small.offset.x / 2.0, _on_band(trainers[index]))
 	var places := positions(trainers.size())
 	for index in screen.trainer_pictures.size():
 		var sprite := _sprite(screen, index)
@@ -91,7 +94,7 @@ static func setup(screen: WgBattleScreen) -> void:
 		var size := texture.get_size() if texture != null else Vector2.ZERO
 		sprite.offset = Vector2(-size.x / 2.0, -size.y)
 		if trainer != null:
-			sprite.position = Vector2(places[index], _ground(trainer))
+			sprite.position = Vector2(places[index], _on_band(trainer))
 
 
 static func _first_games(screen: WgBattleScreen) -> void:
@@ -182,7 +185,9 @@ static func move(screen: WgBattleScreen, what: StringName) -> void:
 			if vs != null:
 				await screen._animate(FADE, func(t: float) -> void: vs.modulate.a = 1.0 - t)
 				vs.visible = false
+			_off_band(bigs, trainers)
 		&"back":
+			_off_band(bigs, trainers)
 			await screen._wait(WAIT)
 			await _move(screen, bigs, places, RETURN, GONE, -BACK, 0.0, 1.0)
 			await _move(screen, bigs, places, RETURN, -BACK, 0.0, 1.0, 1.0)
@@ -379,6 +384,22 @@ static func _big(trainer: WgTrainer) -> Texture2D:
 ## A trainer's small artwork: its own, else its big one.
 static func _small(trainer: WgTrainer) -> Texture2D:
 	return trainer.artwork_small if trainer.artwork_small != null else _big(trainer)
+
+
+## Where a trainer's artworks stand over the VS: the screen's foot, or its
+## picture in their place in the middle of the band.
+static func _on_band(trainer: WgTrainer) -> float:
+	var ground := _ground(trainer)
+	if ground != ON_BOX or trainer.picture == null:
+		return ground
+	return minf(BAND_MIDDLE + ceilf(trainer.picture.get_height() / 2.0), ON_BOX)
+
+
+## The trainers' big artworks where they stand with the VS gone.
+static func _off_band(bigs: Array[Sprite2D], trainers: Array[WgTrainer]) -> void:
+	for index in bigs.size():
+		if bigs[index] != null:
+			bigs[index].position.y = _ground(trainers[index])
 
 
 ## Where a trainer's artworks stand: the screen's foot, or on the box for

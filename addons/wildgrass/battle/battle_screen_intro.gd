@@ -328,6 +328,7 @@ static func slide_sides(
 				sprites[index].position = places[index] - shift
 			for index in own.size():
 				own[index].position = own_at[index] + shift
+			screen._slide_scenery(shift.x)
 	)
 
 

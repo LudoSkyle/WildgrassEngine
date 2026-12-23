@@ -8,7 +8,8 @@
 ## itself first in the foe trainers' (`_<picture>`). The first the game
 ## has, as a GIF or a picture: its GIF plays if it has one (`Played`), as
 ## the reference's; with none, the background given stays (none: the
-## engine's sky and ground).
+## engine's sky and ground). A game whose day and night no flag turns on
+## (the `daytime` config's `on_flag`) has its moment's forms by its hour.
 extends RefCounted
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
@@ -23,12 +24,26 @@ const MOMENTS: Array[Array] = [
 	["switch_14", ["sunset", "night"]],
 	["switch_12", ["night"]],
 ]
+## The `daytime` config's moments, each with its forms.
+const DAYTIME_FORMS: Dictionary[StringName, Array] = {
+	&"dawn": ["morning", "day"],
+	&"day": ["day"],
+	&"dusk": ["sunset", "night"],
+	&"night": ["night"],
+}
 
 
 ## The background of `battle` on `screen`, `given` the one an event or the
 ## map chose; `given` if the game has none of its names. A GIF is a
 ## `Played`, its first frame shown.
 static func picture(screen: WgStudioBattleScreen, battle: WgBattle, given: Texture2D) -> Texture2D:
+	return find(screen, battle, given)["picture"]
+
+
+## The same (`picture`), and what its platforms are named after: `name`,
+## the background's without its forms (empty: none), the `forms` of the
+## moment and the `trainers`' ones.
+static func find(screen: WgStudioBattleScreen, battle: WgBattle, given: Texture2D) -> Dictionary:
 	var maps: WgMapsService = screen.services.maps
 	var outside := WgStudioEvolutionScreen.outside(maps)
 	var bases: Array[String] = []
@@ -39,16 +54,30 @@ static func picture(screen: WgStudioBattleScreen, battle: WgBattle, given: Textu
 			WgStudioEvolutionScreen.tag_under_player(maps), outside
 		)
 	)
-	var forms := moment_forms(screen.services.story, outside)
-	var named := names(bases, forms, trainer_forms(battle))
-	var folder := screen.look.interface_folder.path_join("../battlebacks").simplify_path()
-	for name: String in named:
-		var played := Played.of(_animation(screen.look, folder.path_join(name + ".gif")))
-		if played != null:
-			return played
-		if _exists(folder.path_join(name + ".png")):
-			return _Look.picture(screen.look, folder, name)
-	return given
+	var forms := moment_forms(screen.services.story, outside, screen.services.daytime)
+	var trainers := trainer_forms(battle)
+	var found := {"picture": given, "name": "", "forms": forms, "trainers": trainers}
+	if bases.size() > 1:
+		found["name"] = bases[0]
+	var folder := folder_of(screen.look)
+	for base in bases:
+		var own: Array[String] = [base]
+		for name: String in names(own, forms, trainers):
+			var shown: Texture2D = Played.of(
+				_animation(screen.look, folder.path_join(name + ".gif"))
+			)
+			if shown == null and has_file(folder.path_join(name + ".png")):
+				shown = _Look.picture(screen.look, folder, name)
+			if shown != null:
+				found["picture"] = shown
+				found["name"] = base
+				return found
+	return found
+
+
+## The look's battle backgrounds' folder.
+static func folder_of(look: WgStudioLookConfig) -> String:
+	return look.interface_folder.path_join("../battlebacks").simplify_path()
 
 
 ## Every name to look for, in order: for each of `bases`, its `forms`' each
@@ -74,13 +103,20 @@ static func names(bases: Array[String], forms: Array, trainers: Array[String]) -
 	return once
 
 
-## The moment's forms: none with the day and night off, or inside.
-static func moment_forms(story: WgStoryService, outside: bool) -> Array:
-	if story == null or not outside or not story.check(MOMENTS_ON):
+## The moment's forms: none inside; by the reference's switches, the day and
+## night on; with it off, by `daytime`'s moment if no flag turns it on.
+static func moment_forms(
+	story: WgStoryService, outside: bool, daytime: WgDaytimeService = null
+) -> Array:
+	if not outside:
 		return []
-	for moment: Array in MOMENTS:
-		if story.check(moment[0]):
-			return moment[1]
+	if story != null and story.check(MOMENTS_ON):
+		for moment: Array in MOMENTS:
+			if story.check(moment[0]):
+				return moment[1]
+		return []
+	if daytime != null and daytime.config().on_flag.is_empty():
+		return DAYTIME_FORMS.get(daytime.moment(), [])
 	return []
 
 
@@ -95,7 +131,7 @@ static func trainer_forms(battle: WgBattle) -> Array[String]:
 	return found
 
 
-static func _exists(path: String) -> bool:
+static func has_file(path: String) -> bool:
 	return ResourceLoader.exists(path) or FileAccess.file_exists(path)
 
 

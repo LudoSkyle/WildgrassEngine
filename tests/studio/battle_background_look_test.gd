@@ -19,6 +19,8 @@ var _pictures: Dictionary[String, Texture2D] = {}
 func before_test() -> void:
 	_world = World.new(self)
 	StudioBattleLook.prepare(_world)
+	# Noon: no day and night flag, the hour gives the forms.
+	_world.services.daytime.forced_hour = 12.0
 
 
 func after_test() -> void:
@@ -158,6 +160,33 @@ func test_the_moment_s_forms_by_the_reference_s_switches_outside_with_the_day_an
 	story.clear_flag(&"switch_10")
 	assert_array(Background.moment_forms(story, true)).is_empty()
 	assert_array(Background.moment_forms(null, true)).is_empty()
+
+
+func test_with_no_flag_turning_the_day_and_night_on_the_hour_s_moment_gives_the_forms() -> void:
+	var daytime: WgDaytimeService = _world.services.daytime
+	var story := _world.story
+	for hour: Array in [
+		[0.0, ["night"]], [6.5, ["morning", "day"]], [12.0, ["day"]], [19.0, ["sunset", "night"]]
+	]:
+		daytime.forced_hour = hour[0]
+		assert_array(Background.moment_forms(story, true, daytime)).is_equal(hour[1])
+	assert_array(Background.moment_forms(story, false, daytime)).is_empty()
+	# The reference's switches first.
+	story.set_flag(&"switch_10")
+	story.set_flag(&"switch_12")
+	daytime.forced_hour = 12.0
+	assert_array(Background.moment_forms(story, true, daytime)).is_equal(["night"])
+	# A flag of the game's, off: none.
+	story.clear_flag(&"switch_10")
+	daytime.config().on_flag = "switch_10"
+	assert_array(Background.moment_forms(story, true, daytime)).is_empty()
+
+
+func test_at_night_by_the_hour_the_night_s_background() -> void:
+	_backs(["back_grass", "back_grass_night"])
+	_world.services.daytime.forced_hour = 0.0
+	_stand("", true)
+	assert_object(_shown()).is_same(_back("back_grass_night"))
 
 
 func test_the_foe_trainers_forms_their_pictures_names_each_once() -> void:

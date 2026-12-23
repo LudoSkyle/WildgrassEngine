@@ -86,10 +86,10 @@ func test_three_trainers_come_together_each_picture_at_a_quarter_of_the_screen()
 		assert_array(seen.slice(1))
 		. is_equal(
 			[
-				# At the screen's quarters, on the box.
-				[true, Vector2(80, 188)],
-				[true, Vector2(160, 188)],
-				[true, Vector2(240, 188)]
+				# At the screen's quarters, in the middle of the band.
+				[true, Vector2(80, 119)],
+				[true, Vector2(160, 119)],
+				[true, Vector2(240, 119)]
 			]
 		)
 	)
@@ -118,7 +118,7 @@ func test_a_lone_trainer_of_three_stands_in_the_middle_and_sends_its_three_toget
 	assert_str(await _start(&"amy")).is_equal("won")
 	assert_bool((seen[0] as WgBattle).setup.triple).is_true()
 	# One artwork, in the middle.
-	assert_array(seen.slice(1, 3)).is_equal([[true, Vector2(160, 188)], [false, Vector2.ZERO]])
+	assert_array(seen.slice(1, 3)).is_equal([[true, Vector2(160, 119)], [false, Vector2.ZERO]])
 	assert_array(_world.heard).contains(
 		[
 			"You are challenged by Twins Amy!",

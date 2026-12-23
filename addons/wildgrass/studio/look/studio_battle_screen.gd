@@ -32,6 +32,8 @@ const _Experience := preload("res://addons/wildgrass/studio/look/studio_battle_e
 const _Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
 const _Fade := preload("res://addons/wildgrass/studio/look/studio_battle_fade.gd")
 const _Background := preload("res://addons/wildgrass/studio/look/studio_battle_background.gd")
+const _Platforms := preload("res://addons/wildgrass/studio/look/studio_battle_platforms.gd")
+const _Intro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _Mega := preload("res://addons/wildgrass/studio/look/studio_battle_mega.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
@@ -163,6 +165,8 @@ var _order: Array = []
 var _run_screen: _Experience
 ## The background, a GIF playing on the screen's clock; null if a picture.
 var _backdrop: _Background.Played
+## The platforms under the Pokémon; null for none.
+var _platforms: _Platforms
 ## Whether the player's first Pokémon came out, the opening over; whether
 ## the battle's end plays.
 var _opened := false
@@ -200,14 +204,17 @@ func _on_open(args: Dictionary) -> void:
 	_frame = _Frame.new(look, services.texts)
 	_build()
 	var shown := args.duplicate()
-	shown["background"] = _Background.picture(
+	var found := _Background.find(
 		self, args.get("battle") as WgBattle, args.get("background") as Texture2D
 	)
+	shown["background"] = found["picture"]
 	_backdrop = shown["background"] as _Background.Played
 	super._on_open(shown)
 	# Nothing said yet: no window.
 	super._show_box(false)
 	if battle != null:
+		_platforms = _Platforms.of(self, found) as _Platforms
+		_slide_scenery(0.0 if _Intro.on_vs(battle) else _Intro.SLIDE_X)
 		_order = battle.sides[0].filter(
 			func(battler: WgBattler) -> bool: return battler.trainer_index == 0
 		)
@@ -252,6 +259,12 @@ func _box_goes() -> bool:
 func _end() -> void:
 	_ending = true
 	await super._end()
+
+
+## The platforms slide in with the opening's pictures.
+func _slide_scenery(shift: float) -> void:
+	if _platforms != null:
+		_platforms.slide(shift)
 
 
 ## The arrow goes to the chosen button, the menu's, a move's or a target's:

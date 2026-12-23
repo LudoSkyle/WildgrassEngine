@@ -143,7 +143,7 @@ func _watch_picture() -> Array:
 		screen.said.connect(
 			func(text: String) -> void:
 				if text != "A critical hit!":
-					seen.append([text, seen_now.call(), sprite.position == Vector2(160, 188)])
+					seen.append([text, seen_now.call(), sprite.position])
 		)
 	return seen
 
@@ -160,17 +160,17 @@ func test_its_picture_comes_says_its_challenge_leaves_and_comes_back_once_beaten
 		. is_equal(
 			[
 				# Unseen over the VS as the screen comes from black; in the
-				# middle, on the box, for its challenge; leaving as it
-				# sends its first out.
+				# middle of the band for its challenge; leaving as it sends
+				# its first out; back on the box, the VS gone.
 				[false, true],
-				["You are challenged by Youngster Joey!", true, true],
-				["Youngster Joey sent out Flamon!", true, true],
-				["Go! Plainmon!", false, false],
-				["Plainmon used Tackle!", false, false],
-				["The opposing Flamon fainted!", false, false],
-				["You defeated Youngster Joey!", true, true],
-				["My Flamon!", true, true],
-				["Red received $50 for winning!", true, true]
+				["You are challenged by Youngster Joey!", true, Vector2(160, 119)],
+				["Youngster Joey sent out Flamon!", true, Vector2(160, 119)],
+				["Go! Plainmon!", false, Vector2(480, 188)],
+				["Plainmon used Tackle!", false, Vector2(480, 188)],
+				["The opposing Flamon fainted!", false, Vector2(480, 188)],
+				["You defeated Youngster Joey!", true, Vector2(160, 188)],
+				["My Flamon!", true, Vector2(160, 188)],
+				["Red received $50 for winning!", true, Vector2(160, 188)]
 			]
 		)
 	)
@@ -185,7 +185,7 @@ func test_lost_its_picture_comes_back_before_its_text() -> void:
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	var seen := _watch_picture()
 	assert_str(await _start({"can_lose": true})).is_equal("lost")
-	assert_array(seen.back()).is_equal(["Too easy!", true, true])
+	assert_array(seen.back()).is_equal(["Too easy!", true, Vector2(160, 188)])
 	assert_bool(seen[-2][1]).is_false()
 
 

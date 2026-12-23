@@ -264,7 +264,8 @@ artwork (`artwork_small`, else its big one) stands a quarter of its
 width left of the screen; its big one (`artwork_big`, else its
 `picture`) at its place, unseen: the middle of the screen, the two
 trainers' at its thirds (106 and 212), their feet at the screen's foot,
-a `picture` in their place on the box (188). Once the screen is clear,
+a `picture` in their place its middle on the band (95), its feet on the
+box (188) at the lowest, and there once the VS is gone. Once the screen is clear,
 the small ones slide to their places in 0.6 s, stay 0.3 s, and fade in
 0.4 s as the big ones show; the challenge is said. As the trainers send
 their first out, their words said meanwhile, the big ones go 40 left in
@@ -294,7 +295,7 @@ plain backdrop and band; Studio's, the reference's pictures (SSC-103).
 Tests: `tests/battle/vs_screen_test.gd::test_its_artworks_slide_in_over_the_vs_then_its_big_one_shows_for_its_challenge`,
 `tests/battle/vs_screen_test.gd::test_its_big_one_leaves_as_it_sends_its_first_out_the_vs_fading_then_its_ball`,
 `tests/battle/vs_screen_test.gd::test_it_comes_back_at_the_end_from_where_it_went`,
-`tests/battle/vs_screen_test.gd::test_two_trainers_at_the_screen_s_thirds_a_picture_in_place_of_an_artwork_on_the_box`,
+`tests/battle/vs_screen_test.gd::test_two_trainers_at_the_screen_s_thirds_a_picture_for_an_artwork_on_the_band`,
 `tests/battle/vs_screen_test.gd::test_no_vs_in_a_wild_battle_and_nothing_drawn_for_a_trainer_with_no_picture`,
 `tests/battle/vs_screen_test.gd::test_the_band_grows_past_its_height_as_it_shows_then_settles`,
 `tests/battle/vs_screen_test.gd::test_holding_again_lets_go_of_the_ones_held_before`,
@@ -307,9 +308,9 @@ Why: Step 7c slid the trainer's picture in from the left, black, out to
 the right before its first came, and back from the right. Both looks now
 take the reference's sixth generation VS and timings, as the main games
 from the sixth on: the trainer shown big for its challenge, leaving as
-its first is sent out. A trainer without artworks shows its picture, on
-the box so the box hides none of it, rather than nothing, as the
-reference would.
+its first is sent out. A trainer without artworks shows its picture, in
+the middle of the band, rather than nothing, as the reference would; a
+small picture standing on the box was under the band.
 
 ### BTL-103 A trainer's battle of another transition opens as the first games'
 

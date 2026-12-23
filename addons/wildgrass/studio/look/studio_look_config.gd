@@ -27,6 +27,13 @@ var builders: Dictionary = {"generic": [16, 16, 8, 8, 16, 8], "message_box": [14
 ## A message's text color and its shadow (Studio's color 0).
 @export var text_color := Color("101821")
 @export var shadow_color := Color("d0d0c8")
+## Whether a battle's background comes with its platforms, the pictures
+## `ground_<name>` and `ground_<name>_back` beside `back_<name>`, under the
+## foe's Pokémon and the player's; and how far each is from its place, in
+## game pixels.
+@export var battle_platforms := false
+@export var foe_platform_shift := Vector2.ZERO
+@export var player_platform_shift := Vector2.ZERO
 ## The pause menu's icons: an entry's row in `menu_icons.png`; an entry
 ## without one shows none. The Bag's row when a girl is played.
 @export var menu_icons: Dictionary = {
