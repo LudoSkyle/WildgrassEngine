@@ -6607,3 +6607,31 @@ Tests: `tests/battle/newer_forms_test.gd::test_the_ai_weighs_body_press_by_its_u
 `tests/battle/newer_forms_test.gd::test_the_ai_weighs_shell_side_arm_as_it_would_strike`,
 `tests/battle/newer_effects_test.gd::test_the_ai_weighs_dragon_darts_for_two_blows`,
 `tests/battle/newer_effects_test.gd::test_the_ai_weighs_poltergeist_low_on_a_target_with_no_item`
+
+### MOV-403 The sun strengthens Hydro Steam
+
+`OWN_FACTORS` of `effects/weather.gd`, by the move's id, whatever its type
+and its effect: ×1.5 in harsh sunlight, not a Water move's ×0.5. In any
+other weather, a Water move: extremely harsh sunlight evaporates it. Its
+user holding a working Utility Umbrella (HLD-126), ×0.5; its target, no
+factor, as any Water move. The AI reads no weather in a move's power, this
+one's neither, as the reference's.
+
+- **Given** the sun, **when** Hydro Steam is used, **then** 1.5 times its
+  damage before its other factors; another Water move, half.
+- **Given** the sun, **when** a holder of Utility Umbrella uses it, **then**
+  half; on a holder, no factor.
+- **Given** extremely harsh sunlight, **when** it is used, **then** "The
+  Water-type attack evaporated in the harsh sunlight!", no HP lost.
+
+Tests: `tests/battle/hydro_steam_test.gd::test_the_sun_strengthens_hydro_steam_where_it_weakens_any_water_move`,
+`tests/battle/hydro_steam_test.gd::test_the_sun_strengthens_hydro_steam_of_another_type`,
+`tests/battle/hydro_steam_test.gd::test_hydro_steam_in_the_rain_or_the_sand_is_a_water_move`,
+`tests/battle/hydro_steam_test.gd::test_a_sheltered_user_s_hydro_steam_is_weakened_as_any_water_move`,
+`tests/battle/hydro_steam_test.gd::test_on_a_sheltered_target_hydro_steam_has_no_factor`,
+`tests/battle/hydro_steam_test.gd::test_hydro_steam_has_no_factor_when_the_sun_is_not_felt`,
+`tests/battle/hydro_steam_test.gd::test_extremely_harsh_sunlight_evaporates_hydro_steam`
+
+Why: the umbrella as the main games, the reference has it not: a holder's
+Hydro Steam is not strengthened (Bulbapedia and Poképédia; the half,
+Bulbapedia).
