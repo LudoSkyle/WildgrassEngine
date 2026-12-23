@@ -154,6 +154,8 @@ static func _throw(battle: WgBattle, ball: WgItem) -> void:
 	battle.events.append(event)
 	if not bool(thrown["caught"]):
 		battle.say("wg.battle.ball.shake_%d" % int(thrown["shakes"]))
+		if battle.lost_ball.is_empty() and ball.consumed:
+			battle.lost_ball = ball.id
 		battle._turn_lost = true
 		return
 	battle.caught = target

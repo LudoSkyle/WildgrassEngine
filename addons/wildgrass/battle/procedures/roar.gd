@@ -16,7 +16,7 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 
 ## The abilities that keep their holder from being made to leave (Mold
 ## Breaker ignores them).
-const HELD_FAST_BY: Array[StringName] = [&"suction_cups"]
+const HELD_FAST_BY: Array[StringName] = [&"suction_cups", &"guard_dog"]
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:

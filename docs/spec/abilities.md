@@ -3094,3 +3094,156 @@ reference asks no species, nor do we: a game gives it to whom it wants.
 
 Tests: `tests/battle/later_answer_abilities_test.gd::test_poison_puppeteer_confuses_who_its_moves_poison`,
 `tests/battle/later_answer_abilities_test.gd::test_poison_puppeteer_does_nothing_without_a_move_or_to_one_confused`
+
+### ABL-230 Ball Fetch takes back the first ball lost
+
+At the end of a turn, the player's holder standing and holding nothing: its
+banner, that ball held, kept after the battle; once a battle. A ball blocked,
+or never used up, is not one lost.
+
+- **Given** a Poké Ball then a Great Ball thrown for nothing, **when** the
+  turn ends, **then** the holder holds the Poké Ball.
+
+Tests: `tests/battle/later_guard_abilities_test.gd::test_ball_fetch_takes_back_the_first_ball_lost_once`,
+`tests/battle/later_guard_abilities_test.gd::test_ball_fetch_does_nothing_with_no_ball_lost_nor_to_a_foe`
+
+Why: The reference gives back the last ball thrown; the main games, the first.
+
+### ABL-231 Cud Chew eats the last berry again a turn later
+
+At the end of the turn after it was eaten (its own, Pluck's, one flung): its
+banner, then the berry's effect; not a third time, nor once it left the
+field.
+
+- **Given** a Sitrus Berry eaten on a turn, **when** the next one ends,
+  **then** a quarter of its HP back once more.
+
+Tests: `tests/battle/later_guard_abilities_test.gd::test_cud_chew_eats_its_berry_again_at_the_end_of_the_next_turn_once`,
+`tests/battle/later_guard_abilities_test.gd::test_cud_chew_forgets_its_berry_as_it_leaves`
+
+### ABL-232 Good as Gold keeps another's status moves off
+
+Its banner, then "It doesn't affect {pokemon}…"; the user then pays nothing
+(Memento). Not a blow, its own moves, a move on every Pokémon (Haze), one
+laid on a side (Spikes), nor a mold breaker's.
+
+- **Given** Good as Gold, **when** a foe uses Growl, **then** its Attack
+  unchanged.
+
+Tests: `tests/battle/later_guard_abilities_test.gd::test_good_as_gold_keeps_a_status_move_off`,
+`tests/battle/later_guard_abilities_test.gd::test_good_as_gold_lets_a_blow_and_its_own_move_through`,
+`tests/battle/later_guard_abilities_test.gd::test_good_as_gold_lets_a_move_on_all_and_a_mold_breaker_s_through`,
+`tests/battle/later_guard_abilities_test.gd::test_good_as_gold_keeps_memento_s_user_standing`
+
+Why: The reference lets a move on several foes through and keeps a mold
+breaker's off; the main games do neither.
+
+### ABL-233 Purifying Salt keeps every major status off
+
+Its banner, then the status' words; not a mold breaker's, and one it has is
+not cured. Its Rest fails.
+
+- **Given** Purifying Salt, **when** given a burn, **then** none.
+
+Tests: `tests/battle/later_guard_abilities_test.gd::test_purifying_salt_keeps_every_major_status_off`,
+`tests/battle/later_guard_abilities_test.gd::test_purifying_salt_does_not_keep_a_mold_breaker_s_off_nor_cure_it`,
+`tests/battle/later_guard_abilities_test.gd::test_purifying_salt_makes_rest_fail`
+
+### ABL-234 Purifying Salt halves the attack of a Ghost blow
+
+- **Given** Purifying Salt, **when** hit by a Ghost move, **then** half its
+  damage, but from a mold breaker.
+
+Tests: `tests/battle/later_guard_abilities_test.gd::test_purifying_salt_halves_a_ghost_blow_s_attack`
+
+### ABL-235 Mimicry takes the terrain's type
+
+Alone, but for a type added: as it comes in, rotates in, or as the terrain
+changes; its own types back without one. Its banner and words each time; none
+when it has that type already.
+
+- **Given** Mimicry, **when** Electric Terrain starts, **then** Electric; once
+  it ends, its own types.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_mimicry_takes_the_terrain_s_type_and_gives_it_back`,
+`tests/battle/later_form_abilities_test.gd::test_mimicry_as_it_comes_in_and_nothing_without_a_terrain`,
+`tests/battle/later_form_abilities_test.gd::test_mimicry_follows_the_terrain_as_it_rotates_in`,
+`tests/battle/later_form_abilities_test.gd::test_mimicry_keeps_a_type_added_but_the_terrain_s_own`,
+`tests/battle/later_form_abilities_test.gd::test_mimicry_says_nothing_when_it_has_that_type_already`
+
+### ABL-236 Guard Dog gains Attack from Intimidate and is not made to leave
+
+Its banner, then a stage of Attack. Roar, Dragon Tail and Red Card leave it on
+the field, but from a mold breaker's move.
+
+- **Given** Guard Dog, **when** a foe with Intimidate comes in, **then**
+  Attack +1.
+
+Tests: `tests/battle/later_guard_abilities_test.gd::test_guard_dog_gains_attack_from_intimidate`,
+`tests/battle/later_guard_abilities_test.gd::test_guard_dog_is_not_made_to_leave`
+
+### ABL-237 Hunger Switch changes form at each end of turn
+
+Form 0 to 1 and back, unsaid; not one transformed. Leaving, it is in form 0
+again.
+
+- **Given** Hunger Switch in form 0, **when** two turns end, **then** form 1,
+  then 0.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_hunger_switch_changes_form_each_turn_and_leaves_as_it_came`,
+`tests/battle/later_form_abilities_test.gd::test_hunger_switch_does_nothing_to_one_transformed_or_of_one_form`
+
+### ABL-238 Ice Face keeps a physical blow off once
+
+In form 0: its banner, no HP lost, form 1. Not a special blow, nor a mold
+breaker's.
+
+- **Given** Ice Face in form 0, **when** hit by Tackle twice, **then** hurt by
+  the second alone.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_ice_face_keeps_a_physical_blow_off_once`,
+`tests/battle/later_form_abilities_test.gd::test_ice_face_lets_a_special_or_a_mold_breaker_s_blow_through`
+
+### ABL-239 Ice Face is whole again with hail or snow
+
+As it starts, or as the holder comes in in it: its banner, then form 0. Broken
+in it, it stays so, out of the field too; whole once fainted.
+
+- **Given** Ice Face in form 1, **when** snow starts, **then** form 0.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_ice_face_comes_back_with_hail_or_snow`,
+`tests/battle/later_form_abilities_test.gd::test_ice_face_stays_broken_out_of_the_field_till_it_comes_in_the_snow`,
+`tests/battle/later_form_abilities_test.gd::test_ice_face_is_whole_again_once_fainted`
+
+### ABL-240 Gulp Missile catches a prey with Surf or Dive
+
+Their blow dealt, in form 0: form 1 above half its HP, else 2, unsaid. Lost as
+it leaves the field.
+
+- **Given** Gulp Missile at full HP, **when** its Surf hits, **then** form 1.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_gulp_missile_catches_a_prey_by_its_hp_with_surf_or_dive_alone`,
+`tests/battle/later_form_abilities_test.gd::test_gulp_missile_catches_nothing_transformed_or_fainted`,
+`tests/battle/later_form_abilities_test.gd::test_gulp_missile_loses_its_prey_as_it_leaves`
+
+### ABL-241 Gulp Missile spits its prey at who hits it
+
+Its banner, a quarter of the attacker's max HP lost (not with Magic Guard),
+its Defense -1 (form 1) or paralyzed (form 2), then form 0; even knocked out.
+
+- **Given** Gulp Missile in form 2, **when** hit, **then** the attacker
+  paralyzed, a quarter of its HP lost.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_gulp_missile_spits_its_prey_at_who_hits_it`,
+`tests/battle/later_form_abilities_test.gd::test_gulp_missile_spits_even_knocked_out_and_magic_guard_loses_no_hp`
+
+### ABL-242 Zero to Hero takes its form 1 as it leaves
+
+Standing; it keeps it till the battle ends. Coming in again: its banner, then
+"{pokemon} underwent a heroic transformation!", once.
+
+- **Given** Zero to Hero, **when** switched out and in, **then** form 1, said
+  once.
+
+Tests: `tests/battle/later_form_abilities_test.gd::test_zero_to_hero_changes_as_it_leaves_and_says_so_once_back`,
+`tests/battle/later_form_abilities_test.gd::test_zero_to_hero_does_nothing_to_one_fainted_or_of_one_form`

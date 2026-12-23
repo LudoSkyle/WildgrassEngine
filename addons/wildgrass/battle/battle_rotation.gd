@@ -11,6 +11,7 @@ const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
 const _WeatherForm := preload("res://addons/wildgrass/battle/abilities/weather_form.gd")
+const _Mimicry := preload("res://addons/wildgrass/battle/abilities/mimicry.gd")
 const _SkyDropped := preload("res://addons/wildgrass/battle/effects/sky_dropped.gd")
 
 ## Where a Pokémon at the back stands, seen from its trainer.
@@ -184,6 +185,8 @@ static func _turn(battle: WgBattle, side: int, way: StringName, at_end := false)
 	var own := _BattleField.ability_of(battle, next)
 	if own is _WeatherForm:
 		(own as _WeatherForm).rotated_in(battle)
+	elif own is _Mimicry:
+		(own as _Mimicry).rotated_in(battle)
 
 
 ## `front` rotates out, not switching: what it keeps stays (its effects,
