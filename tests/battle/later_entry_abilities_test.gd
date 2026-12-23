@@ -102,6 +102,14 @@ func test_costar_copies_an_ally_s_stages_and_focus_energy() -> void:
 	assert_int(holder.effect(&"focus_energy").critical_count_modifier(holder, null, null)).is_equal(
 		1
 	)
+	# One it has already (Baton Pass) stays alone.
+	_come(battle, 0)
+	holder.add_effect(DragonCheer.new(battle, holder))
+	_come(battle, 2)
+	var focused := holder.effects.filter(
+		func(one: WgBattleEffect) -> bool: return one.name == &"focus_energy"
+	)
+	assert_int(focused.size()).is_equal(1)
 
 
 # --- The sides --------------------------------------------------------------------
