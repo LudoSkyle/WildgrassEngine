@@ -4796,6 +4796,20 @@ Why: Better than the reference: its move brings hail; the main games',
 snow (Bulbapedia and Poképédia). The joke's words before the move, given
 by Bulbapedia alone, are not said.
 
+### MOV-472 Order Up raises the stat of its commander's form
+
+Its blow dealt, with a commander in its user's mouth (ABL-249): Attack +1 in
+form 0, Defense in form 1, Speed in form 2, even with Sheer Force. Without
+one, it only hits.
+
+- **Given** a commander in form 2, **when** its ally uses Order Up, **then**
+  its Speed +1.
+
+Tests: `tests/battle/commander_test.gd::test_order_up_raises_the_stat_of_the_commander_s_form`,
+`tests/battle/commander_test.gd::test_order_up_without_a_commander_only_hits`,
+`tests/battle/commander_test.gd::test_order_up_of_another_ally_raises_nothing`,
+`tests/battle/commander_test.gd::test_order_up_raises_whatever_its_chance_even_with_sheer_force`
+
 ## Switches and items
 
 ### MOV-068 After U-turn, the player chooses who comes, then the turn goes on

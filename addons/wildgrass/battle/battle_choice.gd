@@ -5,7 +5,8 @@ extends RefCounted
 
 ## `move`, `switch`, `run` or `item`; `mega`, a Mega Evolution the battle
 ## plays (step 11); `shift`, a triple's end to the middle; `rotate`, a
-## rotation the battle plays (feature 46).
+## rotation the battle plays (feature 46); `none`, nothing, an effect's
+## (Commander).
 var kind: StringName = &"move"
 ## The move's index among its moves; -1: Struggle. An item's: the move it
 ## gives PP to, -1 if none.
@@ -51,6 +52,13 @@ static func switch_to(index: int) -> WgBattleChoice:
 static func shift() -> WgBattleChoice:
 	var choice := WgBattleChoice.new()
 	choice.kind = &"shift"
+	return choice
+
+
+## Do nothing, by an effect (`forced_choice()`).
+static func nothing() -> WgBattleChoice:
+	var choice := WgBattleChoice.new()
+	choice.kind = &"none"
 	return choice
 
 

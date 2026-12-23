@@ -12,7 +12,7 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 func on_stat_reflection(
 	battle: WgBattle, target: WgBattler, _stat: StringName, launcher: WgBattler, _move: WgMove
 ) -> bool:
-	if target != holder or _BattleAbilities.breaks_the_mold(battle, launcher):
+	if target != holder or _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return false
 	show_banner(battle)
 	return true

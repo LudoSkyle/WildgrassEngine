@@ -23,6 +23,7 @@
 ## (`COUNTS_AS`), as the reference's.
 extends WgBattleEffect
 
+const _OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach.gd")
 const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
@@ -290,8 +291,15 @@ func spares(battle: WgBattle, battler: WgBattler) -> bool:
 		or types.any(battler.has_type)
 		or battler.ability in abilities
 		or battler.active_item(battle) == SPARED_ITEM
-		or battler.effect(&"out_of_reach") != null
+		or _is_sheltered(battler)
 	)
+
+
+## True if `battler` is out of reach where no weather gets (Dig), not in its
+## ally's mouth (Commander).
+static func _is_sheltered(battler: WgBattler) -> bool:
+	var away := battler.effect(&"out_of_reach") as _OutOfReach
+	return away != null and away.sheltered
 
 
 ## Each battler on the field it doesn't spare, by place: the player's

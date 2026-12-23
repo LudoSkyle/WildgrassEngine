@@ -30,6 +30,8 @@ const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
+const _BattleGas := preload("res://addons/wildgrass/battle/battle_gas.gd")
+const _Commander := preload("res://addons/wildgrass/battle/abilities/commander.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
@@ -112,6 +114,8 @@ var caught_ball: WgItem
 ## Fetch took it back.
 var lost_ball: StringName = &""
 var ball_fetched := false
+## True while Neutralizing Gas fills the field (`battle_gas.gd`).
+var gas_out := false
 ## Each side's effects (Mist…), the player's then the foe's.
 var side_effects: Array[Array] = [[], []]
 ## Each place's effects, by side then position (Future Sight's attack;
@@ -500,6 +504,7 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 	_rest = actions
 	while not _rest.is_empty() and not is_over():
 		_act(_rest.pop_front())
+		_BattleGas.settle(self)
 		for effect in each_effects(fighting()):
 			effect.on_post_action_event(self)
 		if _switch_as_asked():
@@ -655,8 +660,12 @@ func _act(action: Dictionary) -> void:
 	if not battler.on_field() or not battler.is_alive():
 		return
 	match choice.kind:
+		&"none":
+			pass
 		&"switch":
-			_switch(battler, sides[battler.side][choice.party_index])
+			# Held since it was chosen (Commander).
+			if not _Commander.bound(battler):
+				_switch(battler, sides[battler.side][choice.party_index])
 		&"item":
 			_BattleBag.use_item(self, battler, choice)
 			battler.used_item = true
@@ -732,17 +741,24 @@ func _meet() -> void:
 	_BattleComingAndGoing.meet(self)
 
 
-## Off the field: its stages, effects and type added end; toxic's count
-## starts again; no longer hidden (`show_reach()`), unsaid.
+## Off the field: its Neutralizing Gas gone first (`battle_gas.gd`); its
+## stages, effects and type added end; toxic's count starts again; no longer
+## hidden (`show_reach()`), unsaid.
 func _recall(battler: WgBattler) -> void:
+	_BattleGas.settle(self, battler)
 	battler.position = -1
 	battler.reset_stages()
 	battler.raised_on = -1
 	battler.lowered_on = -1
 	battler.add_type(&"")
+	# Its ability stays suppressed till it is out (`enter()`: Regenerator).
+	var gas := battler.effect(&"neutralized")
 	for effect in battler.effects:
-		effect.kill()
+		if effect != gas:
+			effect.kill()
 	battler.effects.clear()
+	if gas != null:
+		battler.effects.append(gas)
 	battler.hidden = false
 	if battler.status_effect != null and battler.status_effect.has_method(&"reset"):
 		battler.status_effect.call(&"reset")

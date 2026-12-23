@@ -19,7 +19,10 @@ func blow_prevention(
 	var species := holder.looks_like().species_data()
 	if species == null or species.find_form(1) == null:
 		return false
-	if move.category != WgMove.Category.PHYSICAL or _BattleAbilities.breaks_the_mold(battle, user):
+	if (
+		move.category != WgMove.Category.PHYSICAL
+		or _BattleAbilities.breaks_the_mold(battle, user, holder)
+	):
 		return false
 	_BattleForms.change(battle, holder, 1, "", self)
 	return true

@@ -10,6 +10,7 @@ const _EntryStage := preload("res://addons/wildgrass/battle/abilities/entry_stag
 const _EntryHelp := preload("res://addons/wildgrass/battle/abilities/entry_help.gd")
 const _Frenzy := preload("res://addons/wildgrass/battle/abilities/frenzy.gd")
 const _ChargedUp := preload("res://addons/wildgrass/battle/abilities/charged_up.gd")
+const _Paradox := preload("res://addons/wildgrass/battle/abilities/paradox.gd")
 const _BlowField := preload("res://addons/wildgrass/battle/abilities/blow_field.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
@@ -67,6 +68,11 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"ice_face": preload("res://addons/wildgrass/battle/abilities/ice_face.gd"),
 	&"gulp_missile": preload("res://addons/wildgrass/battle/abilities/gulp_missile.gd"),
 	&"zero_to_hero": preload("res://addons/wildgrass/battle/abilities/zero_to_hero.gd"),
+	&"neutralizing_gas": preload("res://addons/wildgrass/battle/abilities/neutralizing_gas.gd"),
+	&"protosynthesis": _Paradox,
+	&"quark_drive": _Paradox,
+	&"commander": preload("res://addons/wildgrass/battle/abilities/commander.gd"),
+	&"opportunist": preload("res://addons/wildgrass/battle/abilities/opportunist.gd"),
 	&"poison_puppeteer": preload("res://addons/wildgrass/battle/abilities/poison_puppeteer.gd"),
 }
 

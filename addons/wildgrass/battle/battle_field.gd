@@ -9,6 +9,7 @@ const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _Snatch := preload("res://addons/wildgrass/battle/effects/snatch.gd")
 const _BattleEnd := preload("res://addons/wildgrass/battle/battle_end.gd")
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
+const _BattleGas := preload("res://addons/wildgrass/battle/battle_gas.gd")
 
 ## The abilities that keep the weather from being felt.
 const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
@@ -502,6 +503,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	var both: Array[WgBattler] = [with]
 	if who != null and who != with:
 		both.push_front(who)
+	_BattleGas.settle(battle)
 	_BattleForms.primal_reversion(battle, with)
 	for effect in each_effects(battle, both):
 		if battle.is_over():
@@ -512,6 +514,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	if not with.is_alive():
 		_BattleEnd.check_over(battle)
 	if who != null and who != with:
+		who.effects.clear()
 		who.ability = who.own_ability
 		var form := who.form_data()
 		if form != null:

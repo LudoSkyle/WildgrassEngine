@@ -10,7 +10,7 @@ func attack_multiplier(
 ) -> float:
 	if target != holder or move.type != &"ghost":
 		return 1.0
-	return 1.0 if _BattleAbilities.breaks_the_mold(current_battle, user) else 0.5
+	return 1.0 if _BattleAbilities.breaks_the_mold(current_battle, user, holder) else 0.5
 
 
 func _words(_target: WgBattler, status: StringName, _launcher: WgBattler) -> String:

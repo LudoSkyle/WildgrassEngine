@@ -339,6 +339,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `corrosive_gas` | those around lose their item till the battle ends |
 | `doodle` | its user and its allies take its target's ability |
 | `dragon_cheer` | its allies' critical stage +1, a Dragon type's +2 |
+| `order_up` | `basic`, then its user's Attack, Defense or Speed +1 by its commander's form (Commander) |
 | `jaw_lock` | hits, then its user and its target can't leave while both stand |
 | `no_retreat` | its stages, then its user can't leave; fails once so held |
 | `octolock` | its target can't leave, its Defense and Special Defense down 1 each turn |

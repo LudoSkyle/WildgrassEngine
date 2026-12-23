@@ -53,8 +53,7 @@ func deal_effect(
 					battle.say("wg.battle.charging", {"pokemon": target.name()}, target)
 			&"focus_energy":
 				if target.effect(&"focus_energy") == null:
-					target.add_effect(_FocusEnergy.new(battle, target))
-					battle.say("wg.battle.focused", {"pokemon": target.name()}, target)
+					_FocusEnergy.take(battle, target, _FocusEnergy.new(battle, target))
 			&"minimize":
 				if target.effect(&"minimize") == null:
 					target.add_effect(_Minimize.new())

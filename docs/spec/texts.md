@@ -1124,6 +1124,18 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mimicry` | {pokemon}'s type changed to {type}! () | `100059:1212` |
 | `wg.battle.mimicry.ended` | {pokemon} returned to its original type! () | `100059:2002` |
 | `wg.battle.zero_to_hero` | {pokemon} underwent a heroic transformation! () | `100066:1618` |
+| `wg.battle.protosynthesis` | The harsh sunlight activated {pokemon}'s Protosynthesis! (Protosynthesis, in the sun) | `100066:1630` |
+| `wg.battle.protosynthesis.booster` | {pokemon} used its Booster Energy to activate Protosynthesis! (by its Booster Energy) | `100066:1626` |
+| `wg.battle.protosynthesis.ended` | The effects of {pokemon}'s Protosynthesis wore off! (the sun over) | `100066:1634` |
+| `wg.battle.quark_drive` | The Electric Terrain activated {pokemon}'s Quark Drive! (Quark Drive, on Electric Terrain) | `100066:1642` |
+| `wg.battle.quark_drive.booster` | {pokemon} used its Booster Energy to activate its Quark Drive! (by its Booster Energy) | `100066:1638` |
+| `wg.battle.quark_drive.ended` | The effects of {pokemon}'s Quark Drive wore off! (the terrain over) | `100066:1646` |
+| `wg.battle.heightened.attack` | {pokemon}'s Attack was heightened! (Protosynthesis, Quark Drive: the stat raised) | `100066:1702` |
+| `wg.battle.heightened.defense` | {pokemon}'s Defense was heightened! (Protosynthesis, Quark Drive: the stat raised) | `100066:1706` |
+| `wg.battle.heightened.special_attack` | {pokemon}'s Sp. Atk was heightened! (Protosynthesis, Quark Drive: the stat raised) | `100066:1710` |
+| `wg.battle.heightened.special_defense` | {pokemon}'s Sp. Def was heightened! (Protosynthesis, Quark Drive: the stat raised) | `100066:1714` |
+| `wg.battle.heightened.speed` | {pokemon}'s Speed was heightened! (Protosynthesis, Quark Drive: the stat raised) | `100066:1718` |
+| `wg.battle.commander` | {pokemon} was swallowed by {target} and became {target}'s commander! (Commander) | `100066:1622` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
@@ -1237,6 +1249,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.stance_change.shield` | Changed to Shield Forme! | `100018:253` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
+| `wg.battle.neutralizing_gas` | Neutralizing gas filled the area! | `100060:407` |
+| `wg.battle.neutralizing_gas.ended` | The effects of the neutralizing gas wore off! | `100060:408` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |
 | `wg.battle.grassy_terrain.ended` | The grass disappeared from the battlefield. | `100060:223` |
 | `wg.battle.misty_terrain` | Mist swirled around the battlefield! | `100060:224` |

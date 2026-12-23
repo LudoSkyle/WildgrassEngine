@@ -267,6 +267,13 @@ func on_foe_stat_rise(_battle: WgBattle, _foe: WgBattler, _stat: StringName, _st
 	pass
 
 
+## A foe took `focus` by a move: Focus Energy, or Dragon Cheer built on it
+## (`take()` of `effects/focus_energy.gd`; Opportunist). Asked as
+## `on_foe_stat_rise()`.
+func on_foe_focus(_battle: WgBattle, _foe: WgBattler, _focus: WgBattleEffect) -> void:
+	pass
+
+
 ## `move` of `user` missed `target` on its accuracy, its words said (Blunder
 ## Policy): not one kept off (Protect, an immunity) nor one that could not
 ## hit (a target out of reach). Asked of the user's effects.

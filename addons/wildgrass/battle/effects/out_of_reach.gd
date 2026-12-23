@@ -8,6 +8,8 @@ extends WgBattleEffect
 var reaching: Array[StringName] = []
 var procedures: Array[StringName] = []
 var doubled: Array[StringName] = []
+## True if a sandstorm or hail spares it there.
+var sheltered := true
 
 
 func _init(by: Array, through: Array, twice: Array = []) -> void:
