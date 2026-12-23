@@ -125,6 +125,8 @@ The quests' banner: the import writes `config/quest_banner.json` from the look (
 | `message_lines` | `2` | the message box's lines |
 | `border` | `2` | the box's spacing from the screen's edges, in pixels |
 | `text_color`, `shadow_color` | `#101821`, `#d0d0c8` | a message's text and its shadow |
+| `battle_platforms` | `false` | whether a battle's Pokémon stand on [platforms](#battle-platforms) |
+| `foe_platform_shift`, `player_platform_shift` | `{"x": 0, "y": 0}` | how far each platform is from its place, in game pixels; a positive `y` is lower |
 | `menu_icons` | `pokedex` 0, `pokemon` 1, `bag` 2, `trainer_card` 3, `options` 4, `save` 5, `exit` 6 | a menu entry's row in `menu_icons.png`; an entry with none shows no icon |
 | `menu_girl_bag` | `7` | the Bag's row when a girl is played |
 | `type_rows` | `normal` 1 … `fairy` 18 | a type's row in the types' sheet (`types_<language>.png`) |
@@ -135,6 +137,19 @@ The quests' banner: the import writes `config/quest_banner.json` from the look (
 	"frames": [{ "skin": "message", "name": "X/Y" }, { "skin": "m_1", "name": "Gold" }]
 }
 ```
+
+### Battle platforms
+
+With `battle_platforms` on, the background `back_<name>.png` of `graphics/battlebacks/` comes with two pictures of the same folder:
+
+| Picture | Under | Placed by |
+|---|---|---|
+| `ground_<name>.png` (128×64) | the foe's Pokémon | its middle |
+| `ground_<name>_back.png` (256×32) | the player's | its top: a taller picture goes further down, under the buttons |
+
+A background without them shows none. In a double or a triple, one platform a side, in the middle of its places.
+
+Outside, a background and its platforms may each have forms for the time of day: `_morning`, `_day`, `_sunset` and `_night` after the name (`back_grass_night.png`, `ground_grass_night.png`, `ground_grass_night_back.png`). The morning without its own takes the day's, the evening the night's, then the picture without a form. The time is the `daytime` config's moment (`dawn`, `day`, `dusk`, `night`), or switches 10 to 14 in a game that uses them.
 
 **Frames from the events.** Studio's scripts change the frame without the player's choice ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)): `scene.message_window.windowskin_overwrite = "m_18"` for the next message only, `game_system.windowskin_name = "m_22"` for every message of the events until changed (`null` gives the player's frame back), as the event command Change Windowskin (`WgEventMessageStyle`). A skin no frame lists (`m_21`, `m_22`) is cut as the frames are, once, from `skins_folder`.
 

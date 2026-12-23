@@ -110,9 +110,9 @@ func test_two_trainers_come_together_each_picture_at_a_third_of_the_screen() -> 
 		assert_array(pictures)
 		. is_equal(
 			[
-				# At the screen's thirds, on the box.
-				[true, Vector2(106, 188)],
-				[true, Vector2(212, 188)],
+				# At the screen's thirds, in the middle of the band.
+				[true, Vector2(106, 119)],
+				[true, Vector2(212, 119)],
 				[false, Vector2.ZERO]
 			]
 		)
@@ -148,7 +148,7 @@ func test_a_lone_trainer_fighting_double_sends_its_first_two_together() -> void:
 	assert_str(await _start(&"amy")).is_equal("won")
 	# One artwork, in the middle.
 	assert_array(pictures).is_equal(
-		[[true, Vector2(160, 188)], [false, Vector2.ZERO], [false, Vector2.ZERO]]
+		[[true, Vector2(160, 119)], [false, Vector2.ZERO], [false, Vector2.ZERO]]
 	)
 	assert_array(_world.heard).contains(
 		[

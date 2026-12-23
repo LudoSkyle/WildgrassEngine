@@ -3104,6 +3104,9 @@ the event's across a warp while switch 49 is on
   tag outside, `back_grass`; inside, `back_building`.
 - **Given** an event's `back_forest` the game has, **then** it; one it
   lacks, the tag's.
+- **Given** switch 10 off and no `on_flag` in the `daytime` config,
+  **then** outside, the hour's moment's forms: `dawn` the morning's and
+  the day's, `day`, `dusk` the evening's and the night's, `night`.
 - **Given** the evening outside and `back_grass_night`, **then** it;
   inside, `back_building`.
 - **Given** a trainer `youngster` and `back_grass_youngster`, **then**
@@ -3120,6 +3123,8 @@ the event's across a warp while switch 49 is on
 
 Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its_moment_s_forms_each_in_the_trainers_then_in_theirs`,
 `tests/studio/battle_background_look_test.gd::test_the_moment_s_forms_by_the_reference_s_switches_outside_with_the_day_and_night_on`,
+`tests/studio/battle_background_look_test.gd::test_with_no_flag_turning_the_day_and_night_on_the_hour_s_moment_gives_the_forms`,
+`tests/studio/battle_background_look_test.gd::test_at_night_by_the_hour_the_night_s_background`,
 `tests/studio/battle_background_look_test.gd::test_the_foe_trainers_forms_their_pictures_names_each_once`,
 `tests/studio/battle_background_look_test.gd::test_the_tag_s_background_under_the_player_grass_outside_a_building_inside`,
 `tests/studio/battle_background_look_test.gd::test_inside_with_no_tag_a_building`,
@@ -3135,6 +3140,37 @@ Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its
 Why: As the reference's, its snow and ice each their own as for the
 evolution (SSC-076). Its GIF backgrounds, terrain pictures and 3D camera
 wait for a game that needs them.
+
+### SSC-208 With the look's `battle_platforms`, each side's Pokémon stand on a picture named after the background
+
+Off by default: the reference draws none. `ground_<name>` is under the
+foe's and `ground_<name>_back` under the player's, beside the background
+`back_<name>` shown, each first in the same forms (SSC-110), else its
+own; a side whose picture is missing has none, and none show with no
+background. They are pictures of their own just over the background: the
+Pokémon come and go over them. The foe's has its middle 7 pixels over
+where the foe stands, the player's its top 28 over where theirs does,
+however high it is; in a double or a triple, the middle of the side's
+places. `foe_platform_shift` and `player_platform_shift` move each. They
+slide in with the opening's pictures, and are in place under a trainer's
+VS.
+
+- **Given** `back_grass`, `ground_grass` (128 × 64) and
+  `ground_grass_back` (256 × 32), **when** a battle opens, **then** they are at (178, 99) and
+  (-50, 156); in a double, at (168, 99) and (-40, 156).
+- **Given** the night and `ground_grass_night`, **then** it under the foe,
+  `ground_grass_back` under the player's.
+- **Given** an event's `back_forest` and only `ground_forest`, **then** it
+  under the foe, none under the player's.
+
+Tests: `tests/studio/battle_platforms_look_test.gd::test_each_side_has_the_picture_named_after_the_background_just_over_it`,
+`tests/studio/battle_platforms_look_test.gd::test_none_unless_the_look_asks_nor_with_no_picture_nor_no_background`,
+`tests/studio/battle_platforms_look_test.gd::test_with_no_background_the_engine_s_own_platforms_stay_alone`,
+`tests/studio/battle_platforms_look_test.gd::test_its_moment_s_form_first_else_its_own`,
+`tests/studio/battle_platforms_look_test.gd::test_they_stand_under_the_pokemon_moved_by_the_look_s_shifts`,
+`tests/studio/battle_platforms_look_test.gd::test_a_double_s_stand_in_the_middle_of_its_two_places`,
+`tests/studio/battle_platforms_look_test.gd::test_they_slide_in_with_the_opening_s_pictures_then_stay`,
+`tests/studio/battle_platforms_look_test.gd::test_on_a_trainer_s_vs_they_are_in_place_from_the_start`
 
 ### SSC-112 The Mega button is the reference's, lit once asked
 

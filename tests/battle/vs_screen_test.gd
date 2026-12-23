@@ -178,7 +178,7 @@ func test_it_comes_back_at_the_end_from_where_it_went() -> void:
 	assert_bool(done[0]).is_true()
 
 
-func test_two_trainers_at_the_screen_s_thirds_a_picture_in_place_of_an_artwork_on_the_box() -> void:
+func test_two_trainers_at_the_screen_s_thirds_a_picture_for_an_artwork_on_the_band() -> void:
 	assert_array([ScreenTrainer.positions(1), ScreenTrainer.positions(2)]).is_equal(
 		[[160.0], [106.0, 212.0]]
 	)
@@ -189,12 +189,17 @@ func test_two_trainers_at_the_screen_s_thirds_a_picture_in_place_of_an_artwork_o
 	for path in screen.trainer_pictures:
 		bigs.append(screen.get_node(path) as Sprite2D)
 	assert_array([bigs[0].position, bigs[1].position]).is_equal(
-		[Vector2(106, 240), Vector2(212, 188)]
+		[Vector2(106, 240), Vector2(212, 127)]
 	)
 	# No artwork: its picture for both.
 	assert_object(bigs[1].texture).is_same(screen.battle.setup.trainers[1].picture)
 	assert_object(vs.smalls[1].texture).is_same(screen.battle.setup.trainers[1].picture)
-	assert_array([vs.smalls[0].position.y, vs.smalls[1].position.y]).is_equal([240.0, 188.0])
+	assert_array([vs.smalls[0].position.y, vs.smalls[1].position.y]).is_equal([240.0, 127.0])
+	# Too tall for the band: its feet on the box.
+	var tall := WgTrainer.new()
+	tall.picture = _picture(80, 200)
+	var on_box := _screen([tall])
+	assert_float((on_box.get_node(on_box.trainer_pictures[0]) as Node2D).position.y).is_equal(188.0)
 	# A small artwork missing: the big one.
 	var big_only := _joey([_picture(200, 100), null])
 	var alone := _screen([big_only])

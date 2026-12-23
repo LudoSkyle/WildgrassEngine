@@ -578,6 +578,12 @@ func _draw() -> void:
 	_ScreenOpening.draw(self)
 
 
+## The opening's pictures are `shift` from their places, the foes' to the
+## left, the player's to the right; a look slides what it draws under them.
+func _slide_scenery(_shift: float) -> void:
+	pass
+
+
 ## The picture of `slot` (a side, 2 more for its second place); null if
 ## the scene has none.
 func _picture(slot: int) -> Sprite2D:

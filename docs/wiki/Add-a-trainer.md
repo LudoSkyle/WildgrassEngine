@@ -44,7 +44,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `bag` | the items it may use in battle and how many (below) | empty |
    | `won_text` | said once the player won; empty: nothing | `trainer.joey.won` |
    | `lost_text` | said once the player lost; empty: nothing | `trainer.joey.lost` |
-   | `picture` | its picture in battle, standing on the box when it has no artworks, and the one shown when its battle opens as the first games'; none: no picture | `joey.png` |
+   | `picture` | its picture in battle, in the middle of the VS's band when it has no artworks, and the one shown when its battle opens as the first games'; none: no picture | `joey.png` |
    | `artwork_big` | its big artwork as its battle starts, its foot at the screen's; none: its `picture` | `joey_big.png` |
    | `artwork_small` | its small artwork, sliding in first; none: its big one | `joey_small.png` |
    | `vs_bar`, `mugshot` | its bar and its mugshot as a gym leader's or Team Rocket's battle starts (Studio's look, transitions 3, 10 and 11); none: not drawn, the rest plays | none |
