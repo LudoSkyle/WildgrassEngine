@@ -1203,32 +1203,24 @@ Why: Better than the reference: its banner is its holder's, as every
 ability's in the engine; the reference shows the guarded Pokémon's own
 ability instead, a slip.
 
-### ABL-131 Queenly Majesty and Dazzling keep a move of priority 1 or more off their holder
+### ABL-131 Queenly Majesty and Dazzling do as Armor Tail
 
-A move Protect would stop, of priority 1 or more as its user's effects
-make it (Prankster), aimed at the holder: its banner, then "{pokemon}
-cannot use {move}!" naming the user, and the move fails on it. It does
-not reach allies; the holder's own such move on an ally is kept off too,
-as the reference's. A mold breaker's move goes through.
+A foe's move of priority 1 or more, as its user's effects make it
+(Prankster), aimed at the holder or its ally does nothing at all, as ABL-203
+says; the holder's own such move on an ally goes on.
 
 - **Given** Queenly Majesty, **when** a foe uses Aqua Jet on it, **then**
   its HP whole, its banner, then the words.
-- **Given** Dazzling, **when** a foe's Tackle, Quick Attack (not one
-  Protect stops) or a Tackle Protect stops is aimed at it, or its own Aqua
-  Jet at a foe, **then** it goes on.
-- **Given** a Prankster foe's Growl that Protect stops, **when** aimed at
-  Queenly Majesty, **then** kept off; the holder's own, not.
-- **Given** Queenly Majesty's ally, **when** a foe's Aqua Jet is aimed at
-  it, **then** it goes on; the holder's own Aqua Jet on it is kept off; a
-  Mold Breaker's on the holder goes on.
+- **Given** Queenly Majesty, **when** a foe uses a Growl that Protect stops,
+  **then** its Attack falls; not from a Prankster.
 
 Tests: `tests/battle/ally_abilities_test.gd::test_queenly_majesty_keeps_a_foe_s_priority_move_off_its_holder`,
-`tests/battle/ally_abilities_test.gd::test_queenly_majesty_lets_other_moves_through`,
 `tests/battle/ally_abilities_test.gd::test_queenly_majesty_reads_the_priority_its_user_s_effects_give`,
-`tests/battle/ally_abilities_test.gd::test_queenly_majesty_does_not_reach_allies_nor_hold_against_a_mold_breaker`
+`tests/battle/later_row_abilities_test.gd::test_armor_tail_and_its_kin_guard_their_allies_but_not_from_what_aims_elsewhere`
 
-Why: as the reference's, it guards only its holder; the main games guard
-its allies too, with no two wikis to settle it.
+Why: Better than the reference, whose two guard their holder alone and stop
+its own move on an ally; the main games' three do the same (Bulbapedia and
+Poképédia).
 
 ## Shadow Tag
 
@@ -2752,8 +2744,8 @@ goes on, but Perish Song.
 - **Given** a move of priority 0, one aimed at the foe's own side, or one
   Protect would not stop, **then** it goes on; Perish Song, no.
 
-Tests: `tests/battle/later_row_abilities_test.gd::test_armor_tail_stops_a_foe_s_move_going_first`,
-`tests/battle/later_row_abilities_test.gd::test_armor_tail_guards_its_allies_but_not_from_what_aims_elsewhere`
+Tests: `tests/battle/later_row_abilities_test.gd::test_armor_tail_and_its_kin_stop_a_foe_s_move_going_first`,
+`tests/battle/later_row_abilities_test.gd::test_armor_tail_and_its_kin_guard_their_allies_but_not_from_what_aims_elsewhere`
 
 ## Later games: as the holder comes in
 
@@ -2830,7 +2822,8 @@ Tests: `tests/battle/later_entry_abilities_test.gd::test_curious_medicine_ends_i
 ### ABL-209 Costar copies an ally's stages and Focus Energy as its holder comes in
 
 An ally with a stage changed or a Focus Energy, drawn: its banner, "{pokemon}
-copied {target}'s stat changes!", its stages and a Focus Energy of its own.
+copied {target}'s stat changes!", its stages and a Focus Energy of its own, of as many critical
+stages (a Dragon Cheer's).
 
 Why: Better than the reference: the critical stage is copied too, as in the
 main games.
@@ -2996,13 +2989,14 @@ Tests: `tests/battle/later_blow_abilities_test.gd::test_steam_engine_gains_six_s
 ### ABL-221 Seed Sower and Sand Spit change the field when hit
 
 Its banner, then Grassy Terrain (8 turns with a Terrain Extender, else 5) or
-a sandstorm (8 with a Smooth Rock), unless on already or refused by a primal
-weather.
+a sandstorm (8 with a Smooth Rock), then the animation `sand_spit` on the
+holder, unless on already or refused by a primal weather.
 
 - **Given** Seed Sower, **when** hit twice, **then** Grassy Terrain at the
   first blow, nothing at the second; Sand Spit the same with a sandstorm.
 
 Tests: `tests/battle/later_blow_abilities_test.gd::test_seed_sower_and_sand_spit_change_the_field_as_they_are_hit`,
+`tests/battle/later_blow_abilities_test.gd::test_sand_spit_plays_its_animation_on_its_holder_once`,
 `tests/battle/later_blow_abilities_test.gd::test_sand_spit_does_nothing_in_a_primal_weather`
 
 ### ABL-222 Thermal Exchange gains a stage of Attack from a Fire move and never burns
@@ -3389,7 +3383,7 @@ Tests: `tests/battle/commander_test.gd::test_the_commander_does_nothing_and_is_n
 ### ABL-251 Neither the commander nor its ally leaves the field
 
 A switch is refused, "{pokemon} can't escape!", or not made if chosen before;
-Whirlwind fails; U-turn only hits. The ally stays held once its commander
+Whirlwind fails; U-turn only hits; Revival Blessing still works. The ally stays held once its commander
 fainted.
 
 - **Given** a commanded Dondozo, **when** it uses U-turn, **then** its blow is
@@ -3399,6 +3393,7 @@ Tests: `tests/battle/commander_test.gd::test_neither_leaves_the_field`,
 `tests/battle/commander_test.gd::test_another_s_switch_is_not_refused`,
 `tests/battle/commander_test.gd::test_a_switch_chosen_before_the_command_is_not_made`,
 `tests/battle/commander_test.gd::test_u_turn_deals_its_blow_and_its_user_stays`,
+`tests/battle/commander_test.gd::test_a_bound_one_still_revives_another`,
 `tests/battle/commander_test.gd::test_its_ally_stays_held_once_the_commander_faints`
 
 ### ABL-252 Opportunist takes the rises of a foe's stats

@@ -12,7 +12,6 @@ extends WgAbilityEffect
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
-const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
@@ -59,8 +58,10 @@ func _copy(battle: WgBattle) -> void:
 	show_banner(battle)
 	for stat in WgBattler.STAGED:
 		_BattleStatuses.set_stage(battle, holder, stat, ally.stages[stat])
-	if ally.effect(&"focus_energy") != null and holder.effect(&"focus_energy") == null:
-		holder.add_effect(_FocusEnergy.new(battle, holder))
+	var focus := ally.effect(&"focus_energy")
+	if focus != null and holder.effect(&"focus_energy") == null:
+		# Its stages kept: a Dragon Cheer's may be one.
+		holder.add_effect(focus.on_baton_pass(battle, holder))
 	battle.say("wg.battle.stages_copied", {"pokemon": holder.name(), "target": ally.name()}, holder)
 
 

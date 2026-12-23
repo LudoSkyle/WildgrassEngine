@@ -1,8 +1,8 @@
-## Armor Tail, as the reference's: a foe's move of priority 1 or more (as its
-## user's effects make it) aimed at its holder or at an ally of it does
-## nothing at all, unless its user breaks the mold: its banner, then
-## "{pokemon} cannot use {move}!" (19:911). A move Protect would not stop
-## (Spikes) goes on, but Perish Song.
+## Armor Tail, Queenly Majesty and Dazzling, as the reference's Armor Tail:
+## a foe's move of priority 1 or more (as its user's effects make it) aimed
+## at its holder or at an ally of it does nothing at all, unless its user
+## breaks the mold: its banner, then "{pokemon} cannot use {move}!"
+## (19:911). A move Protect would not stop (Spikes) goes on, but Perish Song.
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
