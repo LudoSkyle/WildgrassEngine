@@ -48,7 +48,7 @@ func defense_multiplier(
 				factor = 1.5
 		&"fur_coat":
 			factor = 2.0
-	if factor == 1.0 or _BattleAbilities.breaks_the_mold(current_battle, user):
+	if factor == 1.0 or _BattleAbilities.breaks_the_mold(current_battle, user, holder):
 		return 1.0
 	return factor
 

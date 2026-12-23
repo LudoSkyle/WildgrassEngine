@@ -11,7 +11,7 @@
 ## neither line of the sun nor that of a terrain on already.
 extends WgAbilityEffect
 
-const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 
@@ -55,5 +55,10 @@ func attack_multiplier(
 			and terrain.name == &"electric_terrain"
 		)
 	else:
-		frenzied = stat == &"attack" and _BattleAbilities.feels(self, &"sunny")
+		# The battle's sun: its holder's Utility Umbrella changes nothing.
+		frenzied = (
+			stat == &"attack"
+			and current_battle != null
+			and _BattleField.feels(current_battle, &"sunny")
+		)
 	return FACTOR if frenzied else 1.0

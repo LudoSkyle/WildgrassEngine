@@ -212,6 +212,13 @@ func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	)
 
 
+## What keeps `move` from being chosen by `user`, the events said when the
+## player tries (`move_refusal()` of `battle_field.gd`); empty: nothing.
+## Nothing drawn, said or changed: the menu and the AI ask it.
+func refusal(_battle: WgBattle, _user: WgBattler, _move: WgMove) -> Array[WgBattleEvent]:
+	return []
+
+
 ## The move played when `user` uses `move`: `move` itself, or a copy of it
 ## changed (Weather Ball's type and power), never `move` changed. Its
 ## user's effects may still change its type (`use_move()` of `WgBattle`).
@@ -257,6 +264,9 @@ func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -
 	battle.say(
 		"wg.battle.avoided" if chance > 0.0 else "wg.battle.failed_to_affect", values, target
 	)
+	if chance > 0.0:
+		for effect in _BattleField.each_effects(battle, [user], false):
+			effect.on_move_missed(battle, user, target, move)
 	return &"accuracy"
 
 

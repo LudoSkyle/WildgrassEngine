@@ -14,6 +14,7 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 	return (
 		target.effect(&"ability_suppressed") != null
 		or target.ability in _BattleAbilities.UNCHANGEABLE
+		or _BattleAbilities.shielded(battle, target)
 		or super(battle, user, target, move)
 	)
 

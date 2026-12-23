@@ -29,7 +29,7 @@ func deal_effect(
 		if _CovertCloak.keeps_off(battle, user, target, move):
 			continue
 		var veil := _BattleMental.veil_of(battle, target)
-		if veil != null and not _BattleAbilities.breaks_the_mold(battle, user):
+		if veil != null and not _BattleAbilities.breaks_the_mold(battle, user, veil.holder):
 			veil.show_banner(battle)
 			battle.say("wg.battle.aroma_veil.protected", {"pokemon": target.name()}, target)
 			continue

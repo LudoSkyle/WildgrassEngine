@@ -5839,6 +5839,150 @@ congratulates the player.
 
 Tests: `tests/battle/hit_then_field_test.gd::test_do_nothing_says_nothing_but_celebrate_congratulates`
 
+### MOV-430 Clangorous Soul and Fillet Away raise their stats for a part of their HP
+
+`hp_for_stats.gd`: their stages (the move's `stat_changes`, else
+Clangorous Soul's five by 1, Fillet Away's Attack, Special Attack and
+Speed by 2), then a third or half their user's max HP lost, rounded down,
+unsaid. The AI weighs each low when it would fail, from level 1.
+
+- **Given** a user at full HP, **when** Clangorous Soul is used, **then**
+  its five stats are at +1, a third of its HP gone; Fillet Away: three
+  stats at +2, half its HP gone.
+- **Given** a user with just the HP it costs, or none of whose stats can
+  rise, **when** it is used, **then** "But it failed!"; with 1 HP more, or
+  one stat that can rise, it works.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_clangorous_soul_raises_five_stats_for_a_third_of_its_hp`,
+`tests/battle/team_and_stats_moves_test.gd::test_fillet_away_raises_three_stats_once_by_two_for_half_its_hp`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_move_s_own_stages_win`,
+`tests/battle/team_and_stats_moves_test.gd::test_they_fail_at_the_hp_they_cost_not_one_above`,
+`tests/battle/team_and_stats_moves_test.gd::test_they_fail_when_none_of_their_stats_can_rise`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_weighs_low_a_move_that_would_fail`
+
+Why: Better than the reference: its Fillet Away raises its stages again
+after the move's own; its Clangorous Soul reads a third as 0.33 and faints
+a user at exactly a third. The main games raise by 2 once, and fail at a
+third (Bulbapedia, and Poképédia or the Pokémon fandom wiki, saying so,
+none saying otherwise).
+
+### MOV-431 Take Heart raises its stats and cures its user
+
+`take_heart.gd`, as the reference's: the move's own stages, then its
+user's status, said.
+
+- **Given** a burned user, **when** it is used, **then** its stats rise
+  and its burn is cured.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_take_heart_raises_its_stats_and_cures_its_user`
+
+### MOV-432 Life Dew and Jungle Healing heal the team a quarter
+
+`team_heal.gd`, as the reference's: `heal`, a quarter of the max HP of its
+user and of each ally on the field, a doll or not; Jungle Healing then
+cures the status of each. The AI weighs them by the HP they would give
+back, twice, and 1 more for each status Jungle Healing cures.
+
+- **Given** a double, both hurt, **when** Life Dew is used, **then** each
+  gets back a quarter; Jungle Healing cures them too, at full HP or not;
+  no foe is touched.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_life_dew_heals_its_user_and_its_ally_a_quarter`,
+`tests/battle/team_and_stats_moves_test.gd::test_jungle_healing_cures_them_too_at_full_hp_or_not`,
+`tests/battle/team_and_stats_moves_test.gd::test_they_worked_if_they_healed_or_jungle_healing_cured`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_weighs_the_team_s_heals_by_the_hp_they_give`
+
+### MOV-433 Stuff Cheeks eats its berry, then raises Defense by 2
+
+`eat_berries.gd`: the berry its user holds eaten whatever its HP and
+whatever keeps it from eating (Unnerve, Magic Room), used up, then the
+stage (the move's `stat_changes`, else +2). With no berry held it can't be
+chosen, "You can't use this move!" (`refusal()` of `move_procedure.gd`,
+asked by `move_refusal()` of `battle_field.gd`: the menu, the choice, the
+AI); its berry lost since, "But it failed!".
+
+- **Given** a user holding a Sitrus Berry, **when** it is used, **then**
+  the berry's HP come back, its Defense is at +2, the berry is gone for
+  good; its Cheek Pouch heals it once; what Symbiosis hands it stays.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_eats_its_berry_then_raises_defense_by_two`,
+`tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_wakes_cheek_pouch_once`,
+`tests/battle/team_and_stats_moves_test.gd::test_a_berry_with_no_effect_of_its_own_is_eaten_and_used_up_too`,
+`tests/battle/team_and_stats_moves_test.gd::test_what_symbiosis_gives_in_its_place_is_kept`,
+`tests/battle/team_and_stats_moves_test.gd::test_stuff_cheeks_can_t_be_chosen_without_a_berry`
+
+Why: Better than the reference: Unnerve and Magic Room don't stop it, as
+the main games (Bulbapedia and the Pokémon fandom wiki saying so, none
+saying otherwise).
+
+### MOV-434 Teatime has everyone on the field eat their berry
+
+`eat_berries.gd`: "It's teatime! Everyone dug in to their Berries!", then
+each Pokémon it reaches, its user included, behind a doll or not, eats the
+berry it holds as Stuff Cheeks does; none holds one: "But nothing
+happened!".
+
+- **Given** two holding berries, one behind a doll, **when** it is used,
+  **then** both berries are eaten and gone, other items kept.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_teatime_has_everyone_eat_even_behind_a_doll`,
+`tests/battle/team_and_stats_moves_test.gd::test_teatime_with_no_berry_does_nothing`
+
+Why: Better than the reference: its berries are eaten but stay held, to be
+eaten again; the main games use them up (Bulbapedia, Poképédia and the
+Pokémon fandom wiki saying they are consumed).
+
+### MOV-435 Corrosive Gas melts the items around its user
+
+`corrosive_gas.gd`: each Pokémon next to its user loses its item, "…
+corroded …'s …!" by both Pokémon's sides, back after the battle; not
+through Sticky Hold, a doll, nor an item held for good (`can_lose()` of
+`battle_items.gd`). With none to melt, "But it failed!".
+
+- **Given** a double, **when** it is used, **then** its ally's and its
+  foes' items are gone, its own kept; Recycle and Harvest bring none back.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_corrosive_gas_melts_the_items_around_it_till_the_battle_s_end`,
+`tests/battle/team_and_stats_moves_test.gd::test_corrosive_gas_leaves_a_sticky_hold_s_item`,
+`tests/battle/team_and_stats_moves_test.gd::test_corrosive_gas_fails_with_no_item_to_melt`
+
+Why: Better than the reference: Recycle gives the item back there; the
+main games keep it melted till the battle's end (Bulbapedia and Poképédia
+saying so, none saying otherwise).
+
+### MOV-436 Doodle gives its target's ability to its user and its allies
+
+`doodle.gd`, as the reference's: each of its user's side on the field, its
+user first, "… acquired …!"; not one that has it already or whose ability
+can't change; "But it failed!" when none can take it.
+
+- **Given** a double and a foe of Levitate, **when** it is used, **then**
+  its user and its ally have Levitate; again, it fails; an ally of
+  Multitype keeps it.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_doodle_gives_its_user_and_its_ally_the_target_s_ability`,
+`tests/battle/team_and_stats_moves_test.gd::test_doodle_leaves_an_ability_that_can_t_change_and_fails_on_one_not_given`
+
+### MOV-437 Dragon Cheer raises its allies' critical stage, twice for a Dragon
+
+`dragon_cheer.gd` and `effects/dragon_cheer.gd`: "… is getting pumped!",
+one critical stage, two for a Dragon type; a Focus Energy, so neither adds
+to the other, Baton Pass passes it and Psych Up copies it, its stages
+kept. "But it failed!" with no ally, or with one that has either. The AI
+weighs it low then, from level 1.
+
+- **Given** a double, **when** it is used, **then** its ally's critical
+  stage is 1, a Dragon's 2, and stays so whatever its type becomes.
+
+Tests: `tests/battle/team_and_stats_moves_test.gd::test_dragon_cheer_gives_its_ally_a_critical_stage_two_to_a_dragon`,
+`tests/battle/team_and_stats_moves_test.gd::test_dragon_cheer_fails_with_no_ally_or_one_focused_already`,
+`tests/battle/team_and_stats_moves_test.gd::test_dragon_cheer_is_passed_and_copied_with_its_own_stages`,
+`tests/battle/team_and_stats_moves_test.gd::test_the_ai_weighs_dragon_cheer_by_its_allies`
+
+Why: Better than the reference: it reads the ally's type at each blow; the
+main games, as the move is used (Bulbapedia and the Pokémon fandom wiki
+saying so, none saying otherwise).
+
 ## Generations 8 and 9: power, damage and blows
 
 The procedures of `newer_procedures.gd`, beside the others.

@@ -7,7 +7,7 @@ const SUNNY_ACCURACY := 50
 
 
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
-	var weather := _BattleField.weather_felt(battle)
+	var weather := _BattleField.weather_felt(battle, target)
 	if weather == &"rain":
 		return -1.0
 	var chance := super(battle, user, target, move)

@@ -14,6 +14,8 @@ extends "res://addons/wildgrass/battle/procedures/basic.gd"
 const EFFECT_EACH_BLOW: Array[StringName] = [&"twineedle"]
 ## The ability giving it its most blows.
 const SKILL_LINK := &"skill_link"
+## The item giving it one of its two most.
+const LOADED_DICE := &"loaded_dice"
 
 
 func _init() -> void:
@@ -60,11 +62,15 @@ func effect_working(
 
 ## How many blows: the most of the config's `multi_hit_counts` for a
 ## Skill Link user, as the reference's 5 (design 41, batch 38); else one
-## of them, drawn.
+## of them, drawn, among its two highest numbers (4 or 5) for a holder of
+## Loaded Dice, one as likely as the other, as the main games.
 func blows(battle: WgBattle, user: WgBattler, _move: WgMove) -> int:
 	var counts := battle.config.multi_hit_counts
 	if user.ability == SKILL_LINK:
 		return counts.max()
+	if user.active_item(battle) == LOADED_DICE:
+		var most: int = counts.max()
+		return battle.random.randi_range(maxi(most - 1, counts.min()), most)
 	return counts[battle.random.randi_range(0, counts.size() - 1)]
 
 

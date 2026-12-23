@@ -26,7 +26,7 @@ func mod3_multiplier(
 		var softened := (
 			target == holder
 			and effectiveness >= 2.0
-			and not _BattleAbilities.breaks_the_mold(current_battle, user)
+			and not _BattleAbilities.breaks_the_mold(current_battle, user, holder)
 		)
 		return 0.75 if softened else 1.0
 	if user != holder:

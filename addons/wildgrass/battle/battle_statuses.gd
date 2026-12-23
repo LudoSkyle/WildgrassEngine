@@ -84,7 +84,8 @@ static func can_have(target: WgBattler, status: StringName) -> bool:
 
 ## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words:
 ## first turned by its effects (Contrary), then its preventions (a doll's,
-## either way; Mist's, down); once changed, its effects told (Defiant).
+## either way; Mist's, down), then what sends a drop back to its launcher
+## (Mirror Armor); once changed, its effects told (Defiant).
 ## Not `told`, the change's own words are left out: the caller says its
 ## (Throat Spray). True if it changed.
 static func change_stage(
@@ -100,6 +101,9 @@ static func change_stage(
 		return false
 	stages = _turned(battle, target, stat, stages, launcher, move)
 	if _prevented(battle, target, stat, stages, launcher, move):
+		return false
+	if _sent_back(battle, target, stat, stages, launcher, move):
+		change_stage(battle, launcher, stat, stages)
 		return false
 	var now: int = target.stages[stat]
 	var values := {"pokemon": target.name()}
@@ -134,12 +138,16 @@ static func change_stage(
 		)
 	for effect in battle.each_effects([target]):
 		effect.on_stat_change_post(battle, target, stat, after - now, launcher, move)
+	if after > now and not target.copying_rises:
+		# Nothing drawn: a tie in speed would change the battle's draws.
+		for effect in _BattleField.each_effects(battle, battle.foes_of(target), false):
+			effect.on_foe_stat_rise(battle, target, stat, after - now)
 	return true
 
 
-## True if `target`'s `stat` would change by `stages` (`change_stage()`):
-## turned, not prevented, not at its bound; nothing said nor shown (design
-## 41, batch 23: Acupressure's draw).
+## True if `target`'s `stat` would change by `stages` (`change_stage()`), or
+## its launcher's, sent back: turned, not prevented, not at its bound;
+## nothing said nor shown (design 41, batch 23: Acupressure's draw).
 static func stage_changes(
 	battle: WgBattle,
 	target: WgBattler,
@@ -153,7 +161,10 @@ static func stage_changes(
 	var said := battle.events.size()
 	stages = _turned(battle, target, stat, stages, launcher, move)
 	var kept := _prevented(battle, target, stat, stages, launcher, move)
+	var back := not kept and _sent_back(battle, target, stat, stages, launcher, move)
 	battle.events.resize(said)
+	if back:
+		return stage_changes(battle, launcher, stat, stages)
 	var now: int = target.stages[stat]
 	return not kept and (now < WgBattler.MOST_STAGE if stages > 0 else now > -WgBattler.MOST_STAGE)
 
@@ -262,6 +273,24 @@ static func _prevented(
 	return false
 
 
+## True if one of `target`'s effects sends the drop of its `stat` by
+## another's back to that one (Mirror Armor), its banner shown.
+static func _sent_back(
+	battle: WgBattle,
+	target: WgBattler,
+	stat: StringName,
+	stages: int,
+	launcher: WgBattler,
+	move: WgMove
+) -> bool:
+	if stages >= 0 or launcher == null or launcher == target:
+		return false
+	for effect in battle.each_effects([target]):
+		if effect.on_stat_reflection(battle, target, stat, launcher, move):
+			return true
+	return false
+
+
 ## Confusion, with its words; or a flinch, only before the target acts.
 static func _give_effect(battle: WgBattle, target: WgBattler, status: StringName) -> bool:
 	if status == &"confusion":
@@ -275,12 +304,18 @@ static func _give_effect(battle: WgBattle, target: WgBattler, status: StringName
 	return true
 
 
-## After `status` was given to `target`: its effects are asked (Steadfast).
+## After `status` was given to `target`: its effects are asked (Steadfast),
+## then its launcher's ability (Poison Puppeteer).
 static func _after(
 	battle: WgBattle, status: StringName, target: WgBattler, launcher: WgBattler, move: WgMove
 ) -> void:
 	for effect in battle.each_effects([target]):
 		effect.on_post_status_change(battle, status, target, launcher, move)
+	if launcher == null or launcher == target or not target.is_alive():
+		return
+	var own := _BattleField.ability_of(battle, launcher)
+	if own != null:
+		own.on_post_status_change(battle, status, target, launcher, move)
 
 
 ## Why `target` cannot have `status`: a message key, or "" if it can. A

@@ -14,7 +14,7 @@ func on_move_ability_immunity(
 		target != holder
 		or move.effect == &"struggle"
 		or move.category == WgMove.Category.STATUS
-		or _BattleAbilities.breaks_the_mold(battle, user)
+		or _BattleAbilities.breaks_the_mold(battle, user, holder)
 		or _BattleFormulas.type_factor(battle, move.type, target, user) > 1.0
 	):
 		return false

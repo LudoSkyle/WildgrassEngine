@@ -31,7 +31,7 @@ func _kept(battle: WgBattle, target: WgBattler, launcher: WgBattler, move: WgMov
 		return &""
 	if (
 		move.category == WgMove.Category.STATUS
-		or _BattleAbilities.breaks_the_mold(battle, launcher)
+		or _BattleAbilities.breaks_the_mold(battle, launcher, holder)
 	):
 		return &""
 	show_banner(battle)

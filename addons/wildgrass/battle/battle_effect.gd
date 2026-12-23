@@ -224,6 +224,15 @@ func on_stat_decrease_prevention(
 	return &""
 
 
+## `stat` of `target` is to be lowered by `launcher`, another, nothing
+## keeping it: true sends the drop back, `launcher`'s stat falling in its
+## place (Mirror Armor), its banner given.
+func on_stat_reflection(
+	_battle: WgBattle, _target: WgBattler, _stat: StringName, _launcher: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
 ## `stat` of `target` is to change by `stages`, before any bound or
 ## prevention: the stages it changes by (Contrary turns them), as the
 ## reference's `on_stat_change`.
@@ -248,6 +257,20 @@ func on_stat_change_post(
 	_launcher: WgBattler,
 	_move: WgMove
 ) -> void:
+	pass
+
+
+## `stat` of `foe`, a foe of the holder, rose by `stages`, all it could
+## (Mirror Herb); not told of a rise that copies another's
+## (`copying_rises` of `WgBattler`).
+func on_foe_stat_rise(_battle: WgBattle, _foe: WgBattler, _stat: StringName, _stages: int) -> void:
+	pass
+
+
+## `move` of `user` missed `target` on its accuracy, its words said (Blunder
+## Policy): not one kept off (Protect, an immunity) nor one that could not
+## hit (a target out of reach). Asked of the user's effects.
+func on_move_missed(_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove) -> void:
 	pass
 
 

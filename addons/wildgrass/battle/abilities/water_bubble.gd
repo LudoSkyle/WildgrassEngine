@@ -15,4 +15,4 @@ func attack_multiplier(
 func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _power: int) -> float:
 	if target != holder or move.type != &"fire":
 		return 1.0
-	return 1.0 if _BattleAbilities.breaks_the_mold(current_battle, user) else 0.5
+	return 1.0 if _BattleAbilities.breaks_the_mold(current_battle, user, holder) else 0.5

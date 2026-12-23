@@ -39,7 +39,7 @@ const UNCOPIABLE: Array[StringName] = [
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
-	if with != holder:
+	if with != holder or _BattleAbilities.shielded(battle, holder):
 		return
 	var foes := battle.foes_of(holder).filter(
 		func(foe: WgBattler) -> bool:

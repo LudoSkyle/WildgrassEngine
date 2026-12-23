@@ -106,6 +106,40 @@ func test_a_held_item_s_words_agree_with_the_item_its_wild_line_too() -> void:
 	)
 
 
+func test_throat_spray_s_words_agree_with_the_item_mirror_herb_s_name_the_pokemon() -> void:
+	var raised := (
+		"[VAR 1401(0001)][VAR ITEM2(0001)] %s [VAR PKNICK(0000)] "
+		+ "f[VAR NUMBRNCH(0001,0202)]aiont augmenter son Attaque Spéciale !"
+	)
+	var copied := "%s[VAR PKNICK(0000)] copie les changements de stats !"
+	var lines := {
+		950: ["x", raised % "de"],
+		952: ["x", raised % "du ennemi"],
+		1253: ["x", copied % ""],
+		1254: ["x", copied % "Le sauvage "],
+	}
+	_install(lines, 1256)
+	_world.texts.language = "fr"
+	var said: Array[String] = []
+	for item: String in ["white_herb", "leftovers"]:
+		said.append(_said("wg.battle.throat_spray", {"pokemon": "Pichu", "item": item}))
+	said.append(_said("wg.battle.throat_spray.foe", {"pokemon": "Pichu", "item": "elixir"}))
+	said.append(_said("wg.battle.mirror_herb", {"pokemon": "Pichu"}))
+	said.append(_said("wg.battle.mirror_herb.wild", {"pokemon": "Pichu"}))
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				"L’Herbe Blanche de Pichu fait augmenter son Attaque Spéciale !",
+				"Les Restes de Pichu font augmenter son Attaque Spéciale !",
+				"L’Élixir du ennemi Pichu fait augmenter son Attaque Spéciale !",
+				"Pichu copie les changements de stats !",
+				"Le sauvage Pichu copie les changements de stats !",
+			]
+		)
+	)
+
+
 func test_leppa_berry_s_words_agree_with_the_item_and_name_the_move() -> void:
 	var lines := {
 		917:

@@ -5,6 +5,7 @@
 ## Ability was suppressed!", whatever the ability (Multitype too).
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _GastroAcid := preload("res://addons/wildgrass/battle/procedures/gastro_acid.gd")
 
 
@@ -20,6 +21,7 @@ func deal_effect(
 			target.is_alive()
 			and (target.acted or target.used_item)
 			and target.effect(&"ability_suppressed") == null
+			and not _BattleAbilities.shielded(battle, target)
 		):
 			_GastroAcid.suppress(battle, target)
 	return true

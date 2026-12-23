@@ -9,6 +9,8 @@ const _Ruin := preload("res://addons/wildgrass/battle/abilities/ruin.gd")
 const _EntryStage := preload("res://addons/wildgrass/battle/abilities/entry_stage.gd")
 const _EntryHelp := preload("res://addons/wildgrass/battle/abilities/entry_help.gd")
 const _Frenzy := preload("res://addons/wildgrass/battle/abilities/frenzy.gd")
+const _ChargedUp := preload("res://addons/wildgrass/battle/abilities/charged_up.gd")
+const _BlowField := preload("res://addons/wildgrass/battle/abilities/blow_field.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -42,6 +44,21 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"pastel_veil": preload("res://addons/wildgrass/battle/abilities/pastel_veil.gd"),
 	&"orichalcum_pulse": _Frenzy,
 	&"hadron_engine": _Frenzy,
+	&"electromorphosis": _ChargedUp,
+	&"wind_power": _ChargedUp,
+	&"seed_sower": _BlowField,
+	&"sand_spit": _BlowField,
+	&"anger_shell": preload("res://addons/wildgrass/battle/abilities/berserk.gd"),
+	&"steam_engine": preload("res://addons/wildgrass/battle/abilities/justified.gd"),
+	&"toxic_chain": preload("res://addons/wildgrass/battle/abilities/poison_touch.gd"),
+	&"cotton_down": preload("res://addons/wildgrass/battle/abilities/cotton_down.gd"),
+	&"wind_rider": preload("res://addons/wildgrass/battle/abilities/wind_rider.gd"),
+	&"thermal_exchange": preload("res://addons/wildgrass/battle/abilities/thermal_exchange.gd"),
+	&"toxic_debris": preload("res://addons/wildgrass/battle/abilities/toxic_debris.gd"),
+	&"wandering_spirit": preload("res://addons/wildgrass/battle/abilities/wandering_spirit.gd"),
+	&"perish_body": preload("res://addons/wildgrass/battle/abilities/perish_body.gd"),
+	&"mirror_armor": preload("res://addons/wildgrass/battle/abilities/mirror_armor.gd"),
+	&"poison_puppeteer": preload("res://addons/wildgrass/battle/abilities/poison_puppeteer.gd"),
 }
 
 

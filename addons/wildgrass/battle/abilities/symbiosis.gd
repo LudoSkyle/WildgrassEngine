@@ -57,7 +57,10 @@ func _give(battle: WgBattle, ally: WgBattler, move: WgMove) -> void:
 	for request: Dictionary in battle.switch_requests:
 		if request.get("who") == ally:
 			return
-	if not _BattleItems.can_lose(battle, holder, holder):
+	if (
+		not _BattleItems.can_lose(battle, holder, holder)
+		or not _BattleItems.can_receive(battle, ally, holder.held_item)
+	):
 		return
 	var item := holder.held_item
 	var found := _BattleBag.item_of(battle, item)
