@@ -35,7 +35,7 @@ const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.
 const _EmergencyExit := preload("res://addons/wildgrass/battle/abilities/emergency_exit.gd")
 const _Aura := preload("res://addons/wildgrass/battle/abilities/aura.gd")
 const _PrimalWeather := preload("res://addons/wildgrass/battle/abilities/primal_weather.gd")
-const _QueenlyMajesty := preload("res://addons/wildgrass/battle/abilities/queenly_majesty.gd")
+const _ArmorTail := preload("res://addons/wildgrass/battle/abilities/armor_tail.gd")
 const _ClearBody := preload("res://addons/wildgrass/battle/abilities/clear_body.gd")
 const _Defiant := preload("res://addons/wildgrass/battle/abilities/defiant.gd")
 const _ShadowTag := preload("res://addons/wildgrass/battle/abilities/shadow_tag.gd")
@@ -226,8 +226,8 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"battery": preload("res://addons/wildgrass/battle/abilities/battery.gd"),
 	&"friend_guard": preload("res://addons/wildgrass/battle/abilities/friend_guard.gd"),
 	&"flower_veil": preload("res://addons/wildgrass/battle/abilities/flower_veil.gd"),
-	&"queenly_majesty": _QueenlyMajesty,
-	&"dazzling": _QueenlyMajesty,
+	&"queenly_majesty": _ArmorTail,
+	&"dazzling": _ArmorTail,
 	&"desolate_land": _PrimalWeather,
 	&"primordial_sea": _PrimalWeather,
 	&"delta_stream": _PrimalWeather,

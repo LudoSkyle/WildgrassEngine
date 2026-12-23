@@ -8,6 +8,9 @@ const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.g
 
 # --- Types and accuracy ----------------------------------------------------------
 
+## The abilities keeping a foe's move of priority 1 or more off their side.
+const FIRST_STOPPERS: Array[StringName] = [&"armor_tail", &"queenly_majesty", &"dazzling"]
+
 
 func test_libero_takes_the_type_of_its_move_as_protean() -> void:
 	var battle := _battle([_mon(&"libero", [&"water_gun"])], [_mon()])
@@ -103,37 +106,40 @@ func test_gorilla_tactics_come_since_the_choice_makes_the_move_fail() -> void:
 # --- Armor Tail ---------------------------------------------------------------------
 
 
-func test_armor_tail_stops_a_foe_s_move_going_first() -> void:
-	var battle := _battle([_mon(&"", [&"swift_jab", &"jab"])], [_mon(&"armor_tail")])
-	var foe := battle.active(1)
-	assert_array(_turn(battle)).contains(["ability 1 armor_tail", "wg.battle.cannot_use"])
-	assert_int(foe.hp).is_equal(foe.max_hp)
-	assert_array(_turn(battle, 1)).not_contains(["ability 1 armor_tail"])
-	assert_int(foe.hp).is_less(foe.max_hp)
-	foe.hp = foe.max_hp
-	battle.active(0).ability = &"mold_breaker"
-	_turn(battle)
-	assert_int(foe.hp).is_less(foe.max_hp)
+func test_armor_tail_and_its_kin_stop_a_foe_s_move_going_first() -> void:
+	for ability in FIRST_STOPPERS:
+		var battle := _battle([_mon(&"", [&"swift_jab", &"jab"])], [_mon(ability)])
+		var foe := battle.active(1)
+		var banner := "ability 1 %s" % ability
+		assert_array(_turn(battle)).contains([banner, "wg.battle.cannot_use"])
+		assert_int(foe.hp).is_equal(foe.max_hp)
+		assert_array(_turn(battle, 1)).not_contains([banner])
+		assert_int(foe.hp).is_less(foe.max_hp)
+		foe.hp = foe.max_hp
+		battle.active(0).ability = &"mold_breaker"
+		_turn(battle)
+		assert_int(foe.hp).is_less(foe.max_hp)
 
 
-## What Armor Tail, on the first foe, answers to `move` of `user` on `targets`.
+## What the first foe's ability answers to `move` of `user` on `targets`.
 func _stopped(
 	battle: WgBattle, user: WgBattler, targets: Array[WgBattler], move: WgMove
 ) -> StringName:
 	for effect in battle.each_effects([battle.active(1)]):
-		if effect.name == &"armor_tail":
+		if effect.name in FIRST_STOPPERS:
 			return effect.on_move_prevention_foe(battle, user, targets, move)
 	return &"none"
 
 
-func test_armor_tail_guards_its_allies_but_not_from_what_aims_elsewhere() -> void:
-	var battle := _battle([_mon(), _mon()], [_mon(&"armor_tail"), _mon()], true)
-	var own := battle.active(0)
-	var jab := _world.moves.find(&"swift_jab")
-	assert_str(_stopped(battle, own, [battle.active(1, 1)], jab)).is_equal("prevent")
-	assert_str(_stopped(battle, own, [battle.active(0, 1)], jab)).is_empty()
-	var spikes := _change(&"tackle", {"priority": 1, "flags": []})
-	assert_str(_stopped(battle, own, [battle.active(1)], spikes)).is_empty()
-	var song := spikes.duplicate() as WgMove
-	song.id = &"perish_song"
-	assert_str(_stopped(battle, own, battle.fighting(), song)).is_equal("prevent")
+func test_armor_tail_and_its_kin_guard_their_allies_but_not_from_what_aims_elsewhere() -> void:
+	for ability in FIRST_STOPPERS:
+		var battle := _battle([_mon(), _mon()], [_mon(ability), _mon()], true)
+		var own := battle.active(0)
+		var jab := _world.moves.find(&"swift_jab")
+		assert_str(_stopped(battle, own, [battle.active(1, 1)], jab)).is_equal("prevent")
+		assert_str(_stopped(battle, own, [battle.active(0, 1)], jab)).is_empty()
+		var spikes := _change(&"tackle", {"priority": 1, "flags": []})
+		assert_str(_stopped(battle, own, [battle.active(1)], spikes)).is_empty()
+		var song := spikes.duplicate() as WgMove
+		song.id = &"perish_song"
+		assert_str(_stopped(battle, own, battle.fighting(), song)).is_equal("prevent")

@@ -50,14 +50,6 @@ static func _power(battle: WgBattle, user: WgBattler, target: WgBattler, id: Str
 	return factor
 
 
-## True if an effect keeps `move` of `user` off `target`, as a move asks.
-static func _kept_off(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
-	for effect in battle.each_effects([user, target]):
-		if effect.on_move_prevention_target(battle, user, target, move):
-			return true
-	return false
-
-
 ## The messages' keys and the banners ("ability battery").
 static func _told(events: Array[WgBattleEvent]) -> Array[String]:
 	var found: Array[String] = []
@@ -195,40 +187,12 @@ func test_queenly_majesty_keeps_a_foe_s_priority_move_off_its_holder() -> void:
 			assert_str(event.values["move"]).is_equal("Aqua Jet")
 
 
-func test_queenly_majesty_lets_other_moves_through() -> void:
-	var battle := _battle([_mon(&"dazzling")], [_mon()])
-	var queen: WgBattler = battle.sides[0][0]
-	var foe: WgBattler = battle.sides[1][0]
-	assert_bool(_kept_off(battle, foe, queen, battle.moves.find(&"aqua_jet"))).is_true()
-	assert_bool(_kept_off(battle, foe, queen, battle.moves.find(&"tackle"))).is_false()
-	# Quick Attack has no "protectable" here: Protect would not stop it.
-	assert_bool(_kept_off(battle, foe, queen, battle.moves.find(&"quick_attack"))).is_false()
-	var tackle := (battle.moves.find(&"tackle") as WgMove).duplicate() as WgMove
-	tackle.flags.append(&"protectable")
-	assert_bool(_kept_off(battle, foe, queen, tackle)).is_false()
-	# Its holder's own on a foe.
-	assert_bool(_kept_off(battle, queen, foe, battle.moves.find(&"aqua_jet"))).is_false()
-
-
 func test_queenly_majesty_reads_the_priority_its_user_s_effects_give() -> void:
-	var growl := (_world.moves.find(&"growl") as WgMove).duplicate() as WgMove
-	growl.flags.append(&"protectable")
-	var battle := _battle([_mon(&"queenly_majesty")], [_mon(&"prankster")])
-	var queen: WgBattler = battle.sides[0][0]
-	var foe: WgBattler = battle.sides[1][0]
-	assert_bool(_kept_off(battle, foe, queen, growl)).is_true()
-	assert_bool(_kept_off(battle, queen, foe, growl)).is_false()
-
-
-func test_queenly_majesty_does_not_reach_allies_nor_hold_against_a_mold_breaker() -> void:
-	var battle := _battle([_mon(), _mon(&"queenly_majesty")], [_mon(), _mon()], true)
-	var ally: WgBattler = battle.sides[0][0]
-	var queen: WgBattler = battle.sides[0][1]
-	var foe: WgBattler = battle.sides[1][0]
-	var jet := battle.moves.find(&"aqua_jet")
-	assert_bool(_kept_off(battle, foe, ally, jet)).is_false()
-	# Its holder's own on an ally, as the reference's.
-	assert_bool(_kept_off(battle, queen, ally, jet)).is_true()
-	var broken := _battle([_mon(&"queenly_majesty")], [_mon(&"mold_breaker")])
-	var holder: WgBattler = broken.sides[0][0]
-	assert_bool(_kept_off(broken, broken.sides[1][0], holder, jet)).is_false()
+	_world.moves.find(&"growl").flags.append(&"protectable")
+	for prankster: bool in [false, true]:
+		var foe := _mon(&"prankster" if prankster else &"", &"plainmon", [&"growl"])
+		var battle := _battle([_mon(&"queenly_majesty")], [foe])
+		battle.choose(WgBattleChoice.use(0))
+		battle.play_turn()
+		var stage: int = battle.active(0).stages[&"attack"]
+		assert_int(stage).is_equal(0 if prankster else -1)

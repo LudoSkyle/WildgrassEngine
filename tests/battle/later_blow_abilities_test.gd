@@ -171,6 +171,20 @@ func test_seed_sower_and_sand_spit_change_the_field_as_they_are_hit() -> void:
 		)
 
 
+func test_sand_spit_plays_its_animation_on_its_holder_once() -> void:
+	var battle := _battle([_mon(&"sand_spit")], [_mon()])
+	var played := func(one: WgBattleEvent) -> bool:
+		return one.kind == &"animation" and one.what == &"sand_spit"
+	for times: int in [1, 0]:
+		battle.events.clear()
+		_blow(battle, &"tackle")
+		var found := battle.events.filter(played)
+		assert_int(found.size()).is_equal(times)
+		for event: WgBattleEvent in found:
+			assert_object(event.battler).is_same(battle.active(0))
+			assert_dict(event.values).is_equal({"table": &"effects"})
+
+
 func test_sand_spit_does_nothing_in_a_primal_weather() -> void:
 	var battle := _battle([_mon(&"sand_spit")], [_mon()])
 	battle.weather = Weather.new(&"hardrain", -1)

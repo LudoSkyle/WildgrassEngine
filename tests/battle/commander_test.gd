@@ -360,3 +360,10 @@ func test_a_move_locked_in_is_over_at_once() -> void:
 		effect.on_switch_event(battle, commander, commander)
 	assert_bool(Commander.commands(commander)).is_true()
 	assert_object(commander.effect(&"forced_move")).is_null()
+
+
+func test_a_bound_one_still_revives_another() -> void:
+	var battle := _pair()
+	(battle.sides[0][2] as WgBattler).hp = 0
+	battle.switch_requests.append({"who": battle.sides[0][0], "revive": true})
+	assert_bool(battle._switch_as_asked()).is_true()

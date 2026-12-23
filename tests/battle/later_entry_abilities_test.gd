@@ -6,7 +6,7 @@ extends "res://tests/support/ability_suite.gd"
 
 const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
-const FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
+const DragonCheer := preload("res://addons/wildgrass/battle/effects/dragon_cheer.gd")
 const Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 
 
@@ -91,13 +91,25 @@ func test_costar_copies_an_ally_s_stages_and_focus_energy() -> void:
 	_come(battle, 0)
 	ally.stages[&"attack"] = 2
 	ally.stages[&"evasion"] = -1
-	ally.add_effect(FocusEnergy.new(battle, ally))
+	# A Dragon Cheer of one stage.
+	ally.add_effect(DragonCheer.new(battle, ally))
 	assert_array(_come(battle, 2)).contains(["ability 0 costar", "wg.battle.stages_copied"])
 	var holder := battle.active(0)
 	assert_int(holder.stages[&"attack"]).is_equal(2)
 	assert_int(holder.stages[&"evasion"]).is_equal(-1)
 	assert_object(holder.effect(&"focus_energy")).is_not_null()
 	assert_object(holder.effect(&"focus_energy").holder).is_same(holder)
+	assert_int(holder.effect(&"focus_energy").critical_count_modifier(holder, null, null)).is_equal(
+		1
+	)
+	# One it has already (Baton Pass) stays alone.
+	_come(battle, 0)
+	holder.add_effect(DragonCheer.new(battle, holder))
+	_come(battle, 2)
+	var focused := holder.effects.filter(
+		func(one: WgBattleEffect) -> bool: return one.name == &"focus_energy"
+	)
+	assert_int(focused.size()).is_equal(1)
 
 
 # --- The sides --------------------------------------------------------------------
