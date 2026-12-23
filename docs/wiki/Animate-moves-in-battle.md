@@ -98,7 +98,7 @@ The same table has five more lists, each naming a file by its id:
 - A full form anchored at `FOOT` stands each cell's bottom on the Pokémon's picture's bottom, its offset from there: the status and stat sheets' anchor.
 - The sparkles of a `shiny` play with the `shiny` sound ([Play music and sounds](Play-music-and-sounds)): with the cry of a wild Pokémon sliding in, 0.3 seconds after it for one out of its ball. The battle goes on meanwhile, so they never touch the Pokémon's picture: a cell, a timing or a scene's property that would move, flash or hide it is left out. They end early if it leaves the field.
 - The bars stay as they are. A status's animation does not play behind a doll (Substitute), and nothing plays for a Pokémon out of reach (Fly, Dig).
-- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene` and `sand_spit` for the day the engine has them: the import writes them, nothing plays them yet.
+- A value that is not a file name is reported and left out. `effects` also reads `berserk_gene`, played on the holder of a Berserk Gene as it is confused, and `sand_spit` for the day the engine has it: the import writes it, nothing plays it yet.
 
 ## A full form: `WgBattleAnimation`
 

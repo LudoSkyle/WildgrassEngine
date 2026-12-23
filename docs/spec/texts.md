@@ -1121,6 +1121,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hadron_engine` | {pokemon} turned the ground into Electric Terrain, energizing its futuristic engine! (Hadron Engine, the terrain it brings) | `100066:1694` |
 | `wg.battle.hadron_engine.already` | {pokemon} used the Electric Terrain to energize its futuristic engine! (Hadron Engine, on Electric Terrain already) | `100066:1698` |
 | `wg.battle.charged_up` | Being hit by {move} charged {pokemon} with power! (Electromorphosis, Wind Power) | `100066:1614` |
+| `wg.battle.mimicry` | {pokemon}'s type changed to {type}! () | `100059:1212` |
+| `wg.battle.mimicry.ended` | {pokemon} returned to its original type! () | `100059:2002` |
+| `wg.battle.zero_to_hero` | {pokemon} underwent a heroic transformation! () | `100066:1618` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |

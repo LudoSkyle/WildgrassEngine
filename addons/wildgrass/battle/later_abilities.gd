@@ -58,6 +58,15 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"wandering_spirit": preload("res://addons/wildgrass/battle/abilities/wandering_spirit.gd"),
 	&"perish_body": preload("res://addons/wildgrass/battle/abilities/perish_body.gd"),
 	&"mirror_armor": preload("res://addons/wildgrass/battle/abilities/mirror_armor.gd"),
+	&"ball_fetch": preload("res://addons/wildgrass/battle/abilities/ball_fetch.gd"),
+	&"cud_chew": preload("res://addons/wildgrass/battle/abilities/cud_chew.gd"),
+	&"good_as_gold": preload("res://addons/wildgrass/battle/abilities/good_as_gold.gd"),
+	&"purifying_salt": preload("res://addons/wildgrass/battle/abilities/purifying_salt.gd"),
+	&"mimicry": preload("res://addons/wildgrass/battle/abilities/mimicry.gd"),
+	&"hunger_switch": preload("res://addons/wildgrass/battle/abilities/hunger_switch.gd"),
+	&"ice_face": preload("res://addons/wildgrass/battle/abilities/ice_face.gd"),
+	&"gulp_missile": preload("res://addons/wildgrass/battle/abilities/gulp_missile.gd"),
+	&"zero_to_hero": preload("res://addons/wildgrass/battle/abilities/zero_to_hero.gd"),
 	&"poison_puppeteer": preload("res://addons/wildgrass/battle/abilities/poison_puppeteer.gd"),
 }
 

@@ -19,8 +19,9 @@ const PRIMAL_ORBS: Dictionary[StringName, StringName] = {
 const PRIMAL_FORM := 1
 
 ## The species that take their own form back as they leave the field
-## (Meloetta, turned by Relic Song), as the reference's.
-const BACK_ON_LEAVING: Array[StringName] = [&"meloetta"]
+## (Meloetta, turned by Relic Song; Morpeko, by Hunger Switch; Cramorant, by
+## Gulp Missile), as the reference's.
+const BACK_ON_LEAVING: Array[StringName] = [&"meloetta", &"morpeko", &"cramorant"]
 ## Burmy's forms by its cloak, as the reference's: Plant, Sandy, Trash.
 const PLANT_CLOAK := 0
 const SANDY_CLOAK := 1

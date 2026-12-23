@@ -462,6 +462,8 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"throat_spray": preload("res://addons/wildgrass/battle/items/throat_spray.gd"),
 	&"mirror_herb": preload("res://addons/wildgrass/battle/items/mirror_herb.gd"),
 	&"blunder_policy": preload("res://addons/wildgrass/battle/items/blunder_policy.gd"),
+	&"berserk_gene": preload("res://addons/wildgrass/battle/items/berserk_gene.gd"),
+	&"adrenaline_orb": preload("res://addons/wildgrass/battle/items/adrenaline_orb.gd"),
 }
 
 
