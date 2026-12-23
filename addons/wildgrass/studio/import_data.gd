@@ -66,7 +66,7 @@ func _initialize() -> void:
 	print("%d pictures, cries and icons copied; Godot imports them and the words" % importer.copied)
 	var audio := importer.write_audio_config()
 	var title := _StudioTitle.write_title(
-		args[0], _Paths.new(false).root(&"config"), importer.problems
+		args[0], _Paths.new(false).root(&"config"), importer.problems, importer.extras
 	)
 	print("the title and the credits, their pictures and musics: %d files written" % title.size())
 	var animations := _StudioAnimations.new(args[0])

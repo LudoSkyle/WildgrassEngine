@@ -2164,7 +2164,7 @@ Tests: `tests/studio/honey_tree_words_test.gd::test_with_no_pokemon_the_scent_is
 Why: the reference's `Interpreter#honey_tree_event`, its messages its
 own (no Studio line).
 
-### STU-207 The import lays the game's extras over what it writes: a zone's fields, a map's own events, an event's pages, a config's fields
+### STU-207 The import lays the game's extras over what it writes: a zone's fields, a map's own events, an event's pages, a config's fields, its pictures and credits
 
 Feature 42. `res://studio/extras/extras.json` (version 1) names, per
 zone, fields and their values as Godot writes them; per map, event scenes.
@@ -2174,6 +2174,9 @@ each event among the map's events, its own nodes and pages, marked
 an event scene (`pages`), the rest of it Studio's. A config the import adds
 Studio's fields to (`movement`, `battle`, `nuzlocke`, `ride`, `particles`,
 `reflections`, `lights`, `pokedex`, `options`, `dialogue`, `look`) gets the fields `configs` names for it over Studio's; the look's `frames` are then the dialogue's too. Each import alike.
+A picture the game has at a path `pictures` names (`*`: any characters)
+stays when `import_maps.gd` copies Studio's; the game's `credits` come
+before Studio's in `credits.json`.
 Left out and noted: a zone the project has not, a field a zone has not, a
 value of another type, a scene that is no event, a number an event of the
 map has, another version, a file that is no object. No file: nothing.
@@ -2193,6 +2196,12 @@ map has, another version, a file that is no object. No file: nothing.
 - **Given** the `look`'s `frames` and `message_kits`, **when** the look is
   written twice, **then** both are the game's, the folders Studio's, and
   the dialogue's frames are the game's.
+- **Given** `back_*.png` among the `pictures`, the game's own `back_cave`
+  and none for `back_sea`, **when** the look and the events' pictures are
+  imported twice, **then** `back_cave` is the game's, `back_sea` and
+  `ground_cave` Studio's.
+- **Given** the game's `credits`, **when** the credits are imported twice,
+  **then** they come once, before Studio's.
 - **Given** no file, **then** nothing; version 2 or `[1]`, **then** left
   out, noted.
 
@@ -2201,6 +2210,11 @@ Tests: `tests/studio/extras_test.gd::test_a_zone_s_fields_are_laid_over_studio_s
 `tests/studio/extras_test.gd::test_an_event_of_studio_s_runs_the_extras_pages_an_unknown_one_noted`,
 `tests/studio/extras_test.gd::test_a_config_s_fields_the_extras_name_are_laid_over_studio_s_each_import`,
 `tests/studio/message_kit_look_test.gd::test_the_game_s_kits_and_frames_are_kept_through_each_import`,
+`tests/studio/extras_test.gd::test_the_pictures_the_extras_name_stay_the_game_s_through_each_import`,
+`tests/studio/extras_test.gd::test_an_event_s_picture_the_extras_name_stays_the_game_s`,
+`tests/studio/extras_test.gd::test_the_character_sheets_the_extras_name_stay_the_game_s`,
+`tests/studio/extras_test.gd::test_extras_of_another_type_keep_no_picture_and_add_no_credits`,
+`tests/studio/title_import_test.gd::test_the_game_s_own_credits_come_before_studio_s_each_import`,
 `tests/studio/extras_test.gd::test_no_file_adds_nothing_another_version_or_no_object_is_left_out_noted`
 
 Why: a game made from a Studio project adds content of its own (the

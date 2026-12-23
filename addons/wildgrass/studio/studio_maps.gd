@@ -90,6 +90,7 @@ var extras: _StudioExtras:
 	set(value):
 		extras = value
 		configs.extras = value
+		media.extras = value
 ## The messages the maps' events said, as imported so far: their words and
 ## pictures.
 var messages: _StudioMessages:

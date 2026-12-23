@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const StudioTitle := preload("res://addons/wildgrass/studio/studio_title.gd")
+const StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 
 var _world: World
 var _problems: Array[String] = []
@@ -229,3 +230,16 @@ func test_a_studio_project_s_intro_map_is_its_map_of_that_number_none_if_it_has_
 	assert_str(StudioTitle.map_symbol(maps, 3)).is_equal("hall")
 	assert_str(StudioTitle.map_symbol(maps, 4)).is_empty()
 	assert_str(StudioTitle.map_symbol(maps + "/gone", 3)).is_empty()
+
+
+func test_the_game_s_own_credits_come_before_studio_s_each_import() -> void:
+	_studio_project()
+	var root := _world.sandbox.root
+	_world.sandbox.write_json("extras.json", {"version": 1, "credits": "# Game\nAnn\n"})
+	var extras := StudioExtras.new(root + "extras.json")
+	for import in 2:
+		StudioTitle.write_title(root + "Studio/Data", root + "game/config", _problems, extras)
+		var credits: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string(root + "game/config/credits.json")
+		)
+		assert_str(credits["text"]).is_equal("# Game\nAnn\n\n# Team\n")

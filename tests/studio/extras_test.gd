@@ -8,6 +8,7 @@ const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const Events := preload("res://tests/studio/events_test.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 
 const FLY_POINT := '{"map": &"map020", "cell": Vector2i(7, 9)}'
@@ -178,3 +179,72 @@ func test_a_config_s_fields_the_extras_name_are_laid_over_studio_s_each_import()
 		var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		assert_array([written["stairs_factor"], written["walk_pace"]]).is_equal([0.8, 3.75])
 	assert_str(_world.importer.write_battle()).is_not_empty()
+
+
+func test_the_pictures_the_extras_name_stay_the_game_s_through_each_import() -> void:
+	var root := _world.sandbox.root
+	_write_extras({"version": 1, "pictures": [root + "game/battlebacks/back_*.png"]})
+	for name: String in ["back_cave", "back_sea", "ground_cave"]:
+		_world.sandbox.write("graphics/battlebacks/%s.png" % name, "Studio's")
+	for name: String in ["back_cave", "ground_cave"]:
+		_world.sandbox.write("game/battlebacks/%s.png" % name, "the game's")
+	_world.importer.config_folder = root + "config"
+	_world.importer.fonts_folder = root + "game/fonts/"
+	_world.importer.skins_folder = root + "game/skins/"
+	_world.importer.interface_folder = root + "game/interface/"
+	_world.importer.extras = StudioExtras.new(_extras_path)
+	for import in 2:
+		assert_str(_world.importer.write_look()).is_not_empty()
+		var found := ["back_cave", "back_sea", "ground_cave"].map(
+			func(name: String) -> String:
+				return FileAccess.get_file_as_string(root + "game/battlebacks/%s.png" % name)
+		)
+		assert_array(found).is_equal(["the game's", "Studio's", "Studio's"])
+
+
+func test_an_event_s_picture_the_extras_name_stays_the_game_s() -> void:
+	var root := _world.sandbox.root
+	_world.sandbox.set_setting("wildgrass/paths/graphics", root + "game/graphics/")
+	_write_extras({"version": 1, "pictures": [root + "game/graphics/battlers/ann.png"]})
+	for name: String in ["ann", "bob"]:
+		_world.sandbox.write("game/graphics/battlers/%s.png" % name, "the game's")
+	# Studio's files newer than the game's: copied, but for the game's own.
+	await await_millis(1100)
+	for name: String in ["ann", "bob"]:
+		_world.sandbox.write("graphics/battlers/%s.png" % name, "Studio's")
+	_world.importer.extras = StudioExtras.new(_extras_path)
+	var written := _world.importer.media.write_message_pictures(["battlers/ann", "battlers/bob"])
+	assert_array(written).is_equal([root + "game/graphics/battlers/bob.png"])
+	assert_str(FileAccess.get_file_as_string(root + "game/graphics/battlers/ann.png")).is_equal(
+		"the game's"
+	)
+
+
+func test_extras_of_another_type_keep_no_picture_and_add_no_credits() -> void:
+	var own := _world.sandbox.write("game/own.png", "the game's")
+	_write_extras({"version": 1, "pictures": own, "credits": ["Ann"]})
+	var extras := StudioExtras.new(_extras_path)
+	assert_bool(extras.keeps_picture(own)).is_false()
+	assert_str(extras.credits_before("Studio's")).is_equal("Studio's")
+
+
+func test_the_character_sheets_the_extras_name_stay_the_game_s() -> void:
+	var root := _world.sandbox.root
+	_write_extras({"version": 1, "pictures": [root + "game/characters/*"]})
+	var names: Array[String] = [StudioEvents.SHADOW_SHEET, "z_b1", "z_b2"]
+	for name: String in names.slice(0, 2):
+		_world.sandbox.write("game/characters/%s.png" % name, "the game's")
+	# Studio's files newer than the game's.
+	await await_millis(1100)
+	for name: String in names:
+		_world.sandbox.write("graphics/characters/%s.png" % name, "Studio's")
+	_world.importer.extras = StudioExtras.new(_extras_path)
+	var events := _world.importer.events
+	events.sheets_folder = root + "game/characters/"
+	assert_array(_world.importer.media.write_sheets(events, [], [])).is_empty()
+	assert_str(_world.importer.configs.write_berries(events, root + "config")).is_not_empty()
+	var found := names.map(
+		func(name: String) -> String:
+			return FileAccess.get_file_as_string(root + "game/characters/%s.png" % name)
+	)
+	assert_array(found).is_equal(["the game's", "the game's", "Studio's"])

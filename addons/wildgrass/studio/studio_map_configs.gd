@@ -415,8 +415,12 @@ func write_berries(events: _StudioEvents, config_folder: String) -> String:
 		elif prefix.is_empty():
 			prefix = found.get_string(1)
 		var target := events.sheet_path(file.get_basename())
-		if not _StudioMapMedia.is_fresh(
-			target, FileAccess.get_modified_time(folder.path_join(file))
+		var kept := extras != null and extras.keeps_picture(target)
+		if (
+			not kept
+			and not _StudioMapMedia.is_fresh(
+				target, FileAccess.get_modified_time(folder.path_join(file))
+			)
 		):
 			DirAccess.make_dir_recursive_absolute(
 				ProjectSettings.globalize_path(target.get_base_dir())
@@ -676,7 +680,11 @@ func write_look(
 	return path
 
 
-static func _copy_if_changed(from: String, target: String) -> void:
+## Studio's picture or font `from` as `target`, unless the same is there
+## already or the game keeps its own (`extras`).
+func _copy_if_changed(from: String, target: String) -> void:
+	if extras != null and extras.keeps_picture(target):
+		return
 	if FileAccess.get_sha256(from) != FileAccess.get_sha256(target):
 		DirAccess.copy_absolute(from, ProjectSettings.globalize_path(target))
 
