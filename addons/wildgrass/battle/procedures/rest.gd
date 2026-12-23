@@ -3,7 +3,7 @@
 ## asleep!", then "{pokemon} slept and became healthy!" (19:306, 638),
 ## Heal Block or not. Asleep two turns, it acts on the third. It fails,
 ## "{pokemon} stays awake!" (19:451): with Insomnia, Vital Spirit, Sweet
-## Veil or Comatose, the ability's banner first; at full HP. On Electric or Misty
+## Veil, Comatose or Purifying Salt, the ability's banner first; at full HP. On Electric or Misty
 ## Terrain, it fails with the terrain's words; while a Pokémon makes an
 ## uproar, "But the uproar kept {pokemon} awake!" (19:709). Heal Block refuses it as a
 ## move healing (its `heal` flag). As the main games: an ally's Sweet Veil
@@ -24,7 +24,9 @@ const TURNS := 3
 ## The one berry told its holder fell asleep, as the reference's.
 const CHESTO := &"chesto_berry"
 ## The abilities of its user that keep it awake.
-const KEEPING_AWAKE: Array[StringName] = [&"insomnia", &"vital_spirit", &"sweet_veil", &"comatose"]
+const KEEPING_AWAKE: Array[StringName] = [
+	&"insomnia", &"vital_spirit", &"sweet_veil", &"comatose", &"purifying_salt"
+]
 
 
 func effect_working(
