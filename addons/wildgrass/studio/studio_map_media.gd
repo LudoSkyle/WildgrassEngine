@@ -20,6 +20,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _MarshalReader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 ## The engine's cell: a tile of a halved picture.
 const CELL := _StudioTiled.CELL
@@ -30,6 +31,8 @@ var problems: Array[String] = []
 var data_folder := ""
 ## Where maps go; the textures in `tiles/` beside them.
 var target_folder := ""
+## The game's own pictures, left as they are; none by default.
+var extras: _StudioExtras
 
 var _tiled: _StudioTiled
 var _records: _StudioMapRecords
@@ -254,7 +257,7 @@ func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -
 		if not FileAccess.file_exists(source):
 			problems.append("no character sheet graphics/characters/%s.png" % name)
 			continue
-		if is_fresh(target, FileAccess.get_modified_time(source)):
+		if _is_kept(target) or is_fresh(target, FileAccess.get_modified_time(source)):
 			continue
 		DirAccess.make_dir_recursive_absolute(target.get_base_dir())
 		if DirAccess.copy_absolute(source, ProjectSettings.globalize_path(target)) == OK:
@@ -407,12 +410,17 @@ static func _keep_alpha(png: String) -> void:
 	settings.save(png + ".import")
 
 
-## Each `[source, target]` copied, unless the target is newer. Returns the
-## targets written.
+## Whether the game keeps its own picture at `path` (`extras`).
+func _is_kept(path: String) -> bool:
+	return extras != null and extras.keeps_picture(path)
+
+
+## Each `[source, target]` copied, unless the target is newer or the game's
+## own. Returns the targets written.
 func _write_copies(copies: Array[Array]) -> Array[String]:
 	var written: Array[String] = []
 	for copy: Array in copies:
-		if is_fresh(copy[1], FileAccess.get_modified_time(copy[0])):
+		if _is_kept(copy[1]) or is_fresh(copy[1], FileAccess.get_modified_time(copy[0])):
 			continue
 		DirAccess.make_dir_recursive_absolute(
 			ProjectSettings.globalize_path(str(copy[1]).get_base_dir())

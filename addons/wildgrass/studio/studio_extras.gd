@@ -6,12 +6,17 @@
 ##    "zones": {"zone_2": {"fly_point": "{\"map\": &\"map020\", \"cell\": Vector2i(7, 9)}"}},
 ##    "events": {"map020": ["res://studio/extras/honey_tree.tscn"]},
 ##    "pages": {"map007": {"27": "res://studio/extras/ladder.tscn"}},
-##    "configs": {"movement": {"stairs_factor": 0.8}}}
+##    "configs": {"movement": {"stairs_factor": 0.8}},
+##    "pictures": ["res://graphics/battlebacks/back_*.png"],
+##    "credits": "# My game\n\n## Maps\nAnn"}
 ## A zone's field takes its value as Godot writes one (`var_to_str`); a map
 ## gets each event scene (a `WgEvent`) among its events, as its own nodes,
 ## marked `import_extra` (`META`); one of Studio's events, by its number,
 ## runs the pages of an event scene instead of its own; a config the import
-## adds Studio's fields to keeps the game's for those named. An extra on a zone
+## adds Studio's fields to keeps the game's for those named; a picture the
+## game has at a path named (`*`: any characters) stays the game's when the
+## maps' import copies Studio's; the credits' text rolls before Studio's. An
+## extra on a zone
 ## Studio has not, a field a zone has not or a value of another type, an event
 ## whose number an event of the map has, or pages for a number none has, is
 ## left out, noted. No file: nothing added.
@@ -30,6 +35,8 @@ var _zones: Dictionary = {}
 var _events: Dictionary = {}
 var _pages: Dictionary = {}
 var _configs: Dictionary = {}
+var _pictures: Array = []
+var _credits := ""
 
 
 func _init(path := PATH) -> void:
@@ -53,6 +60,10 @@ func _init(path := PATH) -> void:
 	_pages = pages if pages is Dictionary else {}
 	var configs: Variant = read.get("configs", {})
 	_configs = configs if configs is Dictionary else {}
+	var pictures: Variant = read.get("pictures", [])
+	_pictures = pictures if pictures is Array else []
+	var credits: Variant = read.get("credits", "")
+	_credits = credits if credits is String else ""
 
 
 ## The zones the extras name.
@@ -148,6 +159,20 @@ func _event_in(path: String) -> WgEvent:
 func config(config_name: String) -> Dictionary:
 	var named: Variant = _configs.get(config_name, {})
 	return (named as Dictionary).duplicate(true) if named is Dictionary else {}
+
+
+## Whether the picture at `path` is the game's own, left as it is by the
+## import: named by the extras, and there (else Studio's is copied).
+func keeps_picture(path: String) -> bool:
+	return (
+		_pictures.any(func(named: Variant) -> bool: return path.match(str(named)))
+		and FileAccess.file_exists(path)
+	)
+
+
+## Studio's credits, `text`, after the game's own.
+func credits_before(text: String) -> String:
+	return text if _credits.is_empty() else _credits.strip_edges(false) + "\n\n" + text
 
 
 ## The problems noted since the last call, forgotten.

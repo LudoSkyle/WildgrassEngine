@@ -5,6 +5,7 @@
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _StudioExtras := preload("res://addons/wildgrass/studio/studio_extras.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
 ## The title's images, inside the graphics folder.
@@ -111,9 +112,13 @@ static func credits_fields(read: Callable, picture: Callable, music: Callable) -
 ## `config_folder`'s `title.json`, its other fields kept (the start the map
 ## importer writes), the `credits` config as `credits.json`; their images
 ## copied into the game's `graphics/titles/`, their musics into its music
-## folder. Returns the files written; what is missing goes to `problems`.
+## folder. The game's own credits (`extras`, the import's) come before
+## Studio's. Returns the files written; what is missing goes to `problems`.
 static func write_title(
-	data_folder: String, config_folder: String, problems: Array[String]
+	data_folder: String,
+	config_folder: String,
+	problems: Array[String],
+	extras: _StudioExtras = null
 ) -> Array[String]:
 	var written: Array[String] = []
 	var read := _read_config.bind(data_folder, problems)
@@ -136,7 +141,12 @@ static func write_title(
 		if _write_json(title_path, kept, problems):
 			written.append(title_path)
 	var credits_path := config_folder.path_join("credits.json")
-	if _write_json(credits_path, credits_fields(read, picture, music), problems):
+	var credits := credits_fields(read, picture, music)
+	if extras != null:
+		var text := extras.credits_before(str(credits.get("text", "")))
+		if not text.is_empty():
+			credits["text"] = text
+	if _write_json(credits_path, credits, problems):
 		written.append(credits_path)
 	return written
 
