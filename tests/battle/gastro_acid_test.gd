@@ -86,6 +86,21 @@ func test_its_ability_is_back_once_it_left_the_field() -> void:
 	assert_that(back.ability).is_equal(&"levitate")
 
 
+func test_suppressed_its_ability_does_not_act_as_it_leaves() -> void:
+	for ability: StringName in [&"regenerator", &"natural_cure"]:
+		for suppressed: bool in [true, false]:
+			var own := [_mon([&"splash"], ability), _mon([&"splash"])]
+			var hers: StringName = &"gastro_acid" if suppressed else &"splash"
+			var battle := _battle(own, [_mon([hers])], false)
+			_turn(battle)
+			var holder: WgBattler = battle.sides[0][0]
+			holder.hp = 1
+			holder.status = &"paralysis"
+			_turn(battle, WgBattleChoice.switch_to(1))
+			var acted := holder.hp > 1 if ability == &"regenerator" else holder.status == &""
+			assert_bool(acted).override_failure_message(ability).is_equal(not suppressed)
+
+
 func test_not_on_one_already_suppressed_nor_on_an_unchangeable_ability() -> void:
 	var battle := _battle([_mon([&"gastro_acid"])], [_mon([&"splash"])])
 	_turn(battle)

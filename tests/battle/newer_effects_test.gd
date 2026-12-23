@@ -285,6 +285,6 @@ func test_the_words_of_these_moves_are_studio_s() -> void:
 	assert_bool(labels.has("wg.battle.fickle_beam.foe")).is_false()
 	var values := StudioTexts.values()
 	assert_dict(values["wg.battle.poltergeist.foe"]).is_equal(
-		{"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
+		{"PKNICK(0000)": "pokemon", "0109(0001)": "item", "ITEM2(0001)": "item"}
 	)
 	assert_dict(values["wg.battle.fickle_beam"]).is_equal({"PKNICK(0000)": "pokemon"})

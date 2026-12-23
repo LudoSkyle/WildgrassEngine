@@ -9,6 +9,8 @@ const FOLDER := "Text/Dialogs/"
 
 ## What Studio writes in a cell not translated: `[~ 0]`, `[~ 1]`…
 static var _untranslated := RegEx.create_from_string("^\\[~ ?\\d+\\]$")
+## The `\r` written in full after a word, a space before it with it.
+static var _return_mark := RegEx.create_from_string(" ?\\\\r(?=\\s|$)")
 
 ## Path -> `{"header": its language codes, "rows": its lines}`; empty if missing.
 var _files: Dictionary[String, Dictionary] = {}
@@ -24,7 +26,7 @@ func read(path: String) -> Dictionary:
 
 ## Line `at` (one `has_line()` holds) of a file `read()` gave, in `locale`
 ## (its column found by `column()`), else the fallback locale's, else the
-## first cell with a text; `\nl` is a line break. Empty if it has no text.
+## first cell with a text, as `plain()` writes it. Empty if it has no text.
 static func pick(data: Dictionary, at: int, locale: String, columns := {}) -> String:
 	var header: PackedStringArray = data["header"]
 	var row: PackedStringArray = data["rows"][at]
@@ -32,11 +34,17 @@ static func pick(data: Dictionary, at: int, locale: String, columns := {}) -> St
 	for code: String in [locale, fallback]:
 		var index := column(header, code, columns)
 		if index >= 0 and index < row.size() and not is_empty(row[index]):
-			return row[index].replace("\\nl", "\n")
+			return plain(row[index])
 	for cell in row:
 		if not is_empty(cell):
-			return cell.replace("\\nl", "\n")
+			return plain(cell)
 	return ""
+
+
+## A cell's text: `\nl` is a line break; the `\r` Studio's lines keep after a
+## word shows nothing (STU-425).
+static func plain(cell: String) -> String:
+	return _return_mark.sub(cell, "", true).replace("\\nl", "\n")
 
 
 ## The column of a Godot locale in `header`: mapped by `columns`

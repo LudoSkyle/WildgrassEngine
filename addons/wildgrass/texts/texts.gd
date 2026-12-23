@@ -279,24 +279,27 @@ func _fill_placeholder(found: RegExMatch, escape: bool, values: Dictionary) -> S
 
 ## The article `form` of the noun value `named` gives (TXT-021): the
 ## game's `wg.article.<form>.plural`, `.elided`, `.f` or `.m`, as the
-## value's `<named>_gender` asks; "" with no gender.
+## value's `<named>_gender` asks; "" with no gender. A form with `.any` asks
+## no gender: `.elided` before a vowel, else it.
 func _article(form: String, named: String, values: Dictionary) -> String:
 	var gender_name := "%s_gender" % named
 	var given: Variant = (
 		values[gender_name] if values.has(gender_name) else value(StringName(gender_name))
 	)
 	var gender := str(given) if given != null else ""
-	if gender.is_empty():
-		return ""
 	var base := "wg.article.%s." % form
-	if gender.contains("p"):
+	var any := String(TranslationServer.translate(base + "any"))
+	var asks := any == base + "any"
+	if asks and gender.is_empty():
+		return ""
+	if asks and gender.contains("p"):
 		return translate(base + "plural")
 	var noun := str(values[named] if values.has(named) else value(StringName(named)))
 	if gender.contains("'") or (elides(noun) and not gender.contains("*")):
 		var elided := String(TranslationServer.translate(base + "elided"))
 		if elided != base + "elided":
 			return elided
-	return translate(base + ("f" if gender.begins_with("f") else "m"))
+	return translate(base + ("f" if gender.begins_with("f") else "m")) if asks else any
 
 
 ## True if `noun` begins with a vowel, accented or not, whatever its case:

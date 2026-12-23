@@ -60,7 +60,7 @@ func cells(file: int, at: int) -> Dictionary:
 	var header: PackedStringArray = data["header"]
 	for index in mini(header.size(), row.size()):
 		if not _DialogFiles.is_empty(row[index]):
-			found[header[index]] = row[index].replace("\\nl", "\n")
+			found[header[index]] = _DialogFiles.plain(row[index])
 	return found
 
 
