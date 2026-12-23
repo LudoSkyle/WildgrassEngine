@@ -129,7 +129,7 @@ func _weigh_pay_day(
 | `power` | `true` | false: the power is left out |
 | `always` | `false` | true: it counts below the level that sees `kind` (3 by default) |
 
-The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, the moves striking many blows (`multi_hit`, `2hits`, `3hits`, Population Bomb…), Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. It also weighs low, where the reference does not, a Clangorous Soul, Fillet Away, Stuff Cheeks or Steel Roller that would fail, and Life Dew and Jungle Healing by the HP they would give back. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
+The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, the moves striking many blows (`multi_hit`, `2hits`, `3hits`, Population Bomb…), Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. It also weighs low, where the reference does not, a Clangorous Soul, Fillet Away, Stuff Cheeks, Steel Roller, No Retreat, Octolock, Shed Tail or Revival Blessing that would fail, and Life Dew and Jungle Healing by the HP they would give back. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
 
 A trainer's AI never picks a move whose procedure the engine does not have (`Wildgrass.battles.has_procedure(name)`).
 
@@ -339,6 +339,14 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `corrosive_gas` | those around lose their item till the battle ends |
 | `doodle` | its user and its allies take its target's ability |
 | `dragon_cheer` | its allies' critical stage +1, a Dragon type's +2 |
+| `jaw_lock` | hits, then its user and its target can't leave while both stand |
+| `no_retreat` | its stages, then its user can't leave; fails once so held |
+| `octolock` | its target can't leave, its Defense and Special Defense down 1 each turn |
+| `salt_cure` | hits, then its target loses 1/8 of its HP each turn, 1/4 of Water or Steel |
+| `syrup_bomb` | hits, then its target's Speed goes down 1 for 3 turns |
+| `tar_shot` | its stages, then the Fire type hits its target twice as hard |
+| `shed_tail` | for half its HP, its user leaves a doll to the one coming in |
+| `revival_blessing` | a fainted one of its trainer's back with half its HP |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

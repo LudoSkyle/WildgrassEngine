@@ -310,6 +310,17 @@ func test_stuff_cheeks_can_t_be_chosen_without_a_berry() -> void:
 		)
 
 
+func test_the_ai_leaves_out_a_move_refused_and_struggle_comes_with_none_left() -> void:
+	var battle := _battle([_mon([&"stuff_cheeks"])], [_mon([&"stuff_cheeks", &"splash"])])
+	for draw in 10:
+		assert_int(BattleAi.choose(battle, _foe(battle)).move).is_equal(1)
+	battle = _battle([_mon([&"stuff_cheeks"])], [_mon([&"stuff_cheeks"])])
+	assert_int(BattleAi.choose(battle, _foe(battle)).move).is_equal(-1)
+	_turn(battle)
+	for battler: WgBattler in [_own(battle), _foe(battle)]:
+		assert_str(battler.history.back()["move"].id).is_equal("struggle")
+
+
 func test_teatime_has_everyone_eat_even_behind_a_doll() -> void:
 	var held := {"held_item": &"sitrus_berry"}
 	var battle := _battle(

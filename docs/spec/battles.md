@@ -3887,3 +3887,23 @@ sends another, the player is asked who comes in; the first turn follows.
   the turn still 0; once given, the first choice is asked.
 
 Tests: `tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_as_the_battle_starts`
+
+## Choosing whom to revive
+
+### BTL-310 The turn waits while the player chooses whom to revive
+
+`needs()` is `{kind: revive, battler}`, `battler` the one that used
+Revival Blessing (MOV-445); `replace()` answers with a fainted one's index,
+then the turn goes on. The battle screen opens the party screen in its
+`battle_item` mode, which can't be left, each place noted able or not; with
+no party screen, the first fainted is revived.
+
+- **Given** the move used, **when** the player presses cancel or picks one
+  standing, **then** the screen stays; a fainted one picked, it is revived
+  and the foe acts.
+
+Tests: `tests/battle/lasting_moves_test.gd::test_revival_blessing_waits_for_the_player_to_choose_a_fainted_one`,
+`tests/battle/revive_screen_test.gd::test_the_player_chooses_a_fainted_one_on_the_party_screen`,
+`tests/battle/revive_screen_test.gd::test_the_party_screen_notes_who_can_be`,
+`tests/battle/revive_screen_test.gd::test_with_no_party_screen_the_first_fainted_is_revived`,
+`tests/battle/revive_screen_test.gd::test_a_screen_freed_as_it_asks_lets_its_battle_go`

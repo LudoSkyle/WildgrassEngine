@@ -7,6 +7,7 @@
 ## (step 6e'''a).
 extends RefCounted
 
+const _BattleRevive := preload("res://addons/wildgrass/battle/battle_revive.gd")
 const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -315,9 +316,7 @@ static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 		_BattleHealth.heal(battle, battler, amount, "wg.battle.hp_restored", false)
 	if fainted and battler.is_alive() and battler.on_field():
 		# Its place stayed empty (none left to send): back on it.
-		var back := WgBattleEvent.of(&"send_out", battler)
-		back.values = {"position": battler.position, "hp": battler.hp}
-		battle.events.append(back)
+		_BattleRevive.back(battle, battler)
 	if not battler.status.is_empty() and battler.status in statuses:
 		battle.cure(battler, true)
 	var confused := battler.effect(&"confusion")

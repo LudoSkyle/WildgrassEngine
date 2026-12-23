@@ -8,21 +8,29 @@
 ## "{pokemon} put in a substitute!" (19:785).
 extends WgMoveProcedure
 
-## Below this max HP, no doll.
-const LEAST_MAX_HP := 4
+## The part of its user's max HP it costs (Shed Tail's: 2); below this max
+## HP, no doll.
+var part := 4
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if user.max_hp < LEAST_MAX_HP:
-		battle.say("wg.battle.failed")
-		return false
-	if user.hp * LEAST_MAX_HP <= user.max_hp:
-		battle.say("wg.battle.substitute.weak")
-		return false
+	var why := refused(battle, user)
+	if why == "wg.battle.substitute.already":
+		battle.say(why, {"pokemon": user.name()}, user)
+	elif not why.is_empty():
+		battle.say(why)
+	return why.is_empty() and super(battle, user, move, targets)
+
+
+## The key of why `user` can't put in a doll, "" if it can.
+func refused(_battle: WgBattle, user: WgBattler) -> String:
+	if user.max_hp < part:
+		return "wg.battle.failed"
+	if user.hp * part <= user.max_hp:
+		return "wg.battle.substitute.weak"
 	if user.effect(&"substitute") != null:
-		battle.say("wg.battle.substitute.already", {"pokemon": user.name()}, user)
-		return false
-	return super(battle, user, move, targets)
+		return "wg.battle.substitute.already"
+	return ""
 
 
 func deal_effect(
@@ -30,7 +38,8 @@ func deal_effect(
 ) -> bool:
 	var doll := _Substitute.new(battle, user)
 	battle.events.append(_Substitute.picture(user, true))
-	battle.hurt(user, doll.hp)
+	@warning_ignore("integer_division")
+	battle.hurt(user, user.max_hp / part)
 	user.add_effect(doll)
 	var bound := user.effect(&"bind")
 	if bound != null:
