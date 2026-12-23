@@ -224,6 +224,15 @@ func on_stat_decrease_prevention(
 	return &""
 
 
+## `stat` of `target` is to be lowered by `launcher`, another, nothing
+## keeping it: true sends the drop back, `launcher`'s stat falling in its
+## place (Mirror Armor), its banner given.
+func on_stat_reflection(
+	_battle: WgBattle, _target: WgBattler, _stat: StringName, _launcher: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
 ## `stat` of `target` is to change by `stages`, before any bound or
 ## prevention: the stages it changes by (Contrary turns them), as the
 ## reference's `on_stat_change`.
