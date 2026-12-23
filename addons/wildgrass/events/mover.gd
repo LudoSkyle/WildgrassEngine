@@ -474,7 +474,7 @@ func _special(command: WgMoveStep) -> void:
 ## The path's next step, once found; blocked, it stays to take, the path
 ## searched again as it sees.
 func _walk_path() -> void:
-	if path.is_pending() or not path.watch():
+	if path.arrived or path.is_pending() or not path.watch():
 		return
 	var direction := path.next_step()
 	if direction == Vector2i.ZERO:

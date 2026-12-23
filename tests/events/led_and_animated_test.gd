@@ -327,6 +327,43 @@ func test_a_path_goes_round_a_wall_and_a_list_waits_for_it() -> void:
 	assert_bool(_world.story.has(&"switch_9")).is_true()
 
 
+func test_a_path_ends_once_its_last_step_does() -> void:
+	var event := _event(Vector2i(8, 2), 2)
+	var routes := _world.events.routes
+	_walk_path(event, Vector2i(10, 2))
+	var early := false
+	for _frame in 200:
+		_tick(1)
+		if not routes.is_forced(event):
+			break
+		early = early or event.step_count == 2 and event.is_moving
+	assert_bool(early).is_true()
+	assert_bool(routes.is_forced(event) or routes.any_forced_route()).is_false()
+	assert_bool(event.is_moving).is_false()
+	assert_that(event.cell).is_equal(Vector2i(10, 2))
+	event.turn(Vector2i.UP)
+	assert_that(event.facing).is_equal(Vector2i.UP)
+
+
+func test_a_path_that_arrived_takes_no_other_step() -> void:
+	var event := _event(Vector2i(6, 2), 2)
+	var target := _event(Vector2i(12, 2), 3)
+	_walk_path(event, target, {"radius": 3})
+	for _frame in 200:
+		_tick(1)
+		if event.is_moving:
+			break
+	# Its first step under way, the target comes within reach, then leaves.
+	target.place_at(Vector2i(10, 2))
+	_tick(1)
+	target.place_at(Vector2i(12, 2))
+	# A long frame: time left for another step once the last one ended.
+	event.advance(1.0)
+	_tick(200)
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
+	assert_array([event.cell, event.step_count]).is_equal([Vector2i(7, 2), 1])
+
+
 func test_the_way_is_the_one_the_reference_s_search_finds() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	_walk_path(event, Vector2i(11, 5))

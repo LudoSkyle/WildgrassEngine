@@ -350,8 +350,17 @@ land, and starts where a step under way ends.
 - **Given** a wall between an event and its target, **when** it walks a
   path, **then** it goes round in 12 steps, and a list waiting for it
   goes on once there.
+- **Given** a list waiting for a path, then turning its walker, **when** the
+  path's last step ends, **then** the walker stands on its cell and turns.
+- **Given** a path to a walker coming closer, **when** a step brings it
+  within its radius, **then** it takes no other, even if that walker leaves.
+
+Why: Better than the reference, whose path ends as its last step starts: a
+turn asked right after the wait would be refused, the walker still moving.
 
 Tests: `tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_wall_and_a_list_waits_for_it`,
+`tests/events/led_and_animated_test.gd::test_a_path_ends_once_its_last_step_does`,
+`tests/events/led_and_animated_test.gd::test_a_path_that_arrived_takes_no_other_step`,
 `tests/events/led_and_animated_test.gd::test_the_way_is_the_one_the_reference_s_search_finds`,
 `tests/events/led_and_animated_test.gd::test_a_path_jumps_a_ledge_open_on_its_near_side`,
 `tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_ledge_with_nowhere_to_land`,

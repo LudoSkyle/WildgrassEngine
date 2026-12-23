@@ -3,11 +3,11 @@
 ## over a few ticks, the cheapest way first (a cell costs 10, or what the
 ## `path_cost(cost, cell, walker)` filter hook says; going on straight costs
 ## one less); once found, the walker walks it, and the path is searched
-## again when its way is blocked or the walker it goes to moves. It ends as
-## soon as the walker stands (or steps) within `radius` cells of its target
+## again when its way is blocked or the walker it goes to moves. Its last step
+## is the one that brings the walker within `radius` cells of its target
 ## (`away`: farther than `radius` from it, fleeing it; `edge`: on or past the
-## line of its target cell that way), or when no way is found and no try is
-## left. The events service owns it
+## line of its target cell that way): it ends once that step does, or when no
+## way is found and no try is left. The events service owns it
 ## and ticks it; the walker's mover walks it.
 extends RefCounted
 
@@ -53,6 +53,9 @@ var state := State.SEARCH
 ## The directions to walk; empty while searching.
 var steps: Array[Vector2i] = []
 var index := 0
+## True once its target is reached, its last step maybe still under way: no
+## other is taken.
+var arrived := false
 ## True once it ended: reached, or given up.
 var ended := false
 
@@ -110,8 +113,11 @@ func tick() -> void:
 	if target != null and not is_instance_valid(target):
 		ended = true
 		return
-	if _reached(walker.destination):
-		ended = true
+	# Better than the reference, whose path ends as its last step starts: what
+	# waits for it would find the walker moving, a turn refused.
+	if arrived or _reached(walker.destination):
+		arrived = true
+		ended = not walker.is_moving
 		return
 	match state:
 		State.SEARCH:
