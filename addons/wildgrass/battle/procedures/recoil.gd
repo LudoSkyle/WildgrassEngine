@@ -23,8 +23,8 @@ var _kept := 0
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if move.id in STOPPED_BY_DAMP and not _BattleAbilities.breaks_the_mold(battle, user):
-		var damp := _damp_holder(battle)
+	if move.id in STOPPED_BY_DAMP:
+		var damp := _damp_holder(battle, _BattleAbilities.breaks_the_mold(battle, user))
 		if damp != null:
 			var banner := WgBattleEvent.of(&"ability", damp)
 			banner.what = &"damp"
@@ -39,10 +39,13 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 
 ## The first Pokémon of Damp on the field (the player's side first, by
-## place), as the reference's; null if none.
-static func _damp_holder(battle: WgBattle) -> WgBattler:
+## place), as the reference's; null if none. Its ability `ignored` (a mold
+## breaker's move), only one its Ability Shield keeps.
+static func _damp_holder(battle: WgBattle, ignored: bool) -> WgBattler:
 	for battler in battle.fighting():
-		if battler.ability == &"damp":
+		if battler.ability != &"damp":
+			continue
+		if not ignored or _BattleAbilities.shielded(battle, battler):
 			return battler
 	return null
 

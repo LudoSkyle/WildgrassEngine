@@ -19,7 +19,7 @@ const WEATHER_POWER := 100
 
 
 func played_move(battle: WgBattle, user: WgBattler, move: WgMove) -> WgMove:
-	var weather := _BattleField.weather_felt(battle)
+	var weather := _BattleField.weather_felt(battle, user)
 	if weather.is_empty():
 		return super(battle, user, move)
 	var played := move.duplicate() as WgMove

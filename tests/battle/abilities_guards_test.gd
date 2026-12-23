@@ -284,15 +284,15 @@ func test_damp_keeps_explosion_from_going_off() -> void:
 	assert_int(own.hp).is_equal(own.max_hp)
 	assert_int(foe.hp).is_equal(foe.max_hp)
 	# Its own Damp too; not a fainted one's.
-	assert_bool(Explosion._damp(battle)).is_true()
+	assert_bool(Explosion._damp(battle, battle.sides[0][0])).is_true()
 	foe.ability = &""
-	assert_bool(Explosion._damp(battle)).is_false()
+	assert_bool(Explosion._damp(battle, battle.sides[0][0])).is_false()
 	own.ability = &"damp"
-	assert_bool(Explosion._damp(battle)).is_true()
+	assert_bool(Explosion._damp(battle, battle.sides[0][0])).is_true()
 	own.ability = &""
 	foe.ability = &"damp"
 	foe.hp = 0
-	assert_bool(Explosion._damp(battle)).is_false()
+	assert_bool(Explosion._damp(battle, battle.sides[0][0])).is_false()
 	foe.hp = foe.max_hp
 	# A mold breaker's goes off.
 	var explosion := _move(battle, &"explosion")
@@ -306,6 +306,6 @@ func test_damp_of_one_off_the_field_does_nothing() -> void:
 	var battle := _battle(
 		[_mon(&"plainmon", {}, [&"explosion"]), _mon(&"plainmon", {"ability": &"damp"})], [_mon()]
 	)
-	assert_bool(Explosion._damp(battle)).is_false()
+	assert_bool(Explosion._damp(battle, battle.sides[0][0])).is_false()
 	_turn(battle)
 	assert_int(battle.sides[0][0].hp).is_equal(0)

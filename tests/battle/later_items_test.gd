@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_world.gd")
 const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const Statuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+const StickyWeb := preload("res://addons/wildgrass/battle/effects/sticky_web.gd")
 const TrickRoom := preload("res://addons/wildgrass/battle/effects/trick_room.gd")
 
 const ITEMS: Array[StringName] = [
@@ -34,6 +35,8 @@ func before_test() -> void:
 	_world._move(
 		&"sing", &"normal", status, 0, {"accuracy": 0, "effect": &"splash", "flags": [&"sound"]}
 	)
+	for id: StringName in [&"sappy_seed", &"eerie_spell"]:
+		_world._move(id, &"normal", WgMove.Category.PHYSICAL, 40, {"effect": id})
 	var down := [{"stat": &"attack", "stages": -1}, {"stat": &"special_attack", "stages": -1}]
 	_world._move(
 		&"parting_shot", &"normal", status, 0, {"effect": &"parting_shot", "stat_changes": down}
@@ -154,6 +157,25 @@ func test_covert_cloak_keeps_psychic_noise_and_anchor_shot_from_acting() -> void
 		assert_object(foe.effect(&"cant_escape")).is_not_null()
 
 
+func test_covert_cloak_keeps_sappy_seed_and_eerie_spell_from_acting() -> void:
+	for worn: bool in [true, false]:
+		var item := &"covert_cloak" if worn else &""
+		var battle := _battle(
+			[_mon(&"", [&"sappy_seed", &"eerie_spell"])],
+			[_mon(item, [&"splash"], &"", 100)],
+			&"wild"
+		)
+		var foe := _foe(battle)
+		var told := _turn(battle)
+		assert_bool(foe.effect(&"leech_seed") == null).is_equal(worn)
+		assert_int(told.count("item 1 covert_cloak")).is_equal(1 if worn else 0)
+		var left := foe.moves[0].pp
+		told = _turn(battle, 1)
+		# Its own Splash this turn costs one.
+		assert_int(foe.moves[0].pp).is_equal(left - 1 if worn else left - 4)
+		assert_int(told.count("item 1 covert_cloak")).is_equal(1 if worn else 0)
+
+
 # --- Clear Amulet --------------------------------------------------------------
 
 
@@ -269,6 +291,38 @@ func test_eject_pack_answers_an_intimidate_as_the_battle_starts() -> void:
 	battle.replace(1)
 	assert_object(battle.active(0)).is_same(battle.sides[0][1])
 	assert_int(battle.turn).is_equal(0)
+	assert_str(battle.needs()["kind"]).is_equal("choice")
+
+
+func test_eject_pack_answers_an_intimidate_that_comes_in_during_the_battle() -> void:
+	# In place of a fainted one, at the end of the turn: the player is asked.
+	var scary := _mon(&"", [&"splash"], &"intimidate")
+	var battle := _battle([_mon(&"eject_pack", [&"tackle"]), _mon()], [_mon(), scary])
+	_foe(battle).hp = 1
+	assert_array(_turn(battle)).contains(["item 0 eject_pack"])
+	assert_str(battle.needs()["kind"]).is_equal("replace")
+	battle.replace(1)
+	assert_object(battle.active(0)).is_same(battle.sides[0][1])
+	assert_str(battle.needs()["kind"]).is_equal("choice")
+	# The player's, chosen in place of its fainted one: the foe leaves at once.
+	battle = _battle([_mon(), scary], [_mon(&"eject_pack", [&"tackle"]), _mon()])
+	_own(battle).hp = 1
+	_turn(battle)
+	battle.replace(1)
+	assert_object(battle.active(1)).is_same(battle.sides[1][1])
+	assert_array(battle.switch_requests).is_empty()
+	assert_str(battle.needs()["kind"]).is_equal("choice")
+
+
+func test_eject_pack_answers_a_sticky_web_as_its_holder_comes_in() -> void:
+	var battle := _battle([_mon(), _mon(&"eject_pack"), _mon()], [_mon()])
+	battle.side_effects[0].append(StickyWeb.new())
+	battle.choose(WgBattleChoice.switch_to(1))
+	battle.play_turn()
+	assert_str(battle.sides[0][1].held_item).is_empty()
+	assert_str(battle.needs()["kind"]).is_equal("replace")
+	battle.replace(2)
+	assert_object(battle.active(0)).is_same(battle.sides[0][2])
 	assert_str(battle.needs()["kind"]).is_equal("choice")
 
 

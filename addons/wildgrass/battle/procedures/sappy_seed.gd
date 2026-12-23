@@ -1,7 +1,7 @@
 ## `sappy_seed` (spec MOV-423): `basic`, then its target is seeded as
 ## by Leech Seed (`plant()` of `leech_seed.gd`), as the reference's; not one
-## fainted, of the Grass type, seeded already, or whose doll took the blow,
-## unsaid, nor one with a Covert Cloak.
+## fainted, of the Grass type, seeded already, whose doll took the blow, or
+## wearing a Covert Cloak, unsaid.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _CovertCloak := preload("res://addons/wildgrass/battle/items/covert_cloak.gd")

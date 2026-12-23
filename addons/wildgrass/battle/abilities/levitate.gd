@@ -19,4 +19,4 @@ func on_move_ability_immunity(
 		return false
 	if battle.is_grounded(holder):
 		return false
-	return not _BattleAbilities.breaks_the_mold(battle, user)
+	return not _BattleAbilities.breaks_the_mold(battle, user, holder)

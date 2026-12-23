@@ -23,6 +23,10 @@ const NO_EFFECT := "wg.bag.no_effect"
 ## The item Honey Gather finds.
 const HONEY := &"honey"
 
+## The items of `held_by_species` its species can't be given either (Booster
+## Energy, its Paradox Pokémon).
+const NEVER_GIVEN: Array[StringName] = [&"booster_energy"]
+
 
 ## `holder` uses its item up (a gem, a sash, a berry: step 6f), or
 ## `launcher`'s `move` takes it to nothing (Pluck): `change_item()` to
@@ -182,7 +186,20 @@ static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -
 	return (
 		holder.ability != &"sticky_hold"
 		or launcher == holder
-		or _BattleAbilities.breaks_the_mold(battle, launcher)
+		or _BattleAbilities.breaks_the_mold(battle, launcher, holder)
+	)
+
+
+## True if `battler` can be given `item` by a move or an ability: not one of
+## `NEVER_GIVEN` the `battle` config's `held_by_species` keeps on its
+## species, as the main games.
+static func can_receive(battle: WgBattle, battler: WgBattler, item: StringName) -> bool:
+	return not (
+		item in NEVER_GIVEN
+		and (
+			String(item)
+			in battle.config.held_by_species.get(String(battler.looks_like().species), [])
+		)
 	)
 
 

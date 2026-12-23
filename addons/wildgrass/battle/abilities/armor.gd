@@ -7,4 +7,4 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 
 
 func prevents_critical_hit(user: WgBattler, target: WgBattler, _move: WgMove) -> bool:
-	return target == holder and not _BattleAbilities.breaks_the_mold(current_battle, user)
+	return target == holder and not _BattleAbilities.breaks_the_mold(current_battle, user, holder)

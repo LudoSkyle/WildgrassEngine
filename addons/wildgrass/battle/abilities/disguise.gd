@@ -21,7 +21,7 @@ func blow_prevention(
 	var species := holder.looks_like().species_data()
 	if species == null or species.find_form(1) == null:
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	battle.hurt(holder, clampi(holder.max_hp / 8, 1, holder.hp))

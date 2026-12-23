@@ -5756,7 +5756,7 @@ one of the Grass type, seeded already, fainted, or behind a doll, unsaid, nor wi
 
 Tests: `tests/battle/hit_then_field_test.gd::test_sappy_seed_hits_then_seeds_its_target_once`,
 `tests/battle/hit_then_field_test.gd::test_sappy_seed_leaves_a_grass_type_and_one_knocked_out_unseeded`,
-`tests/battle/lasting_moves_test.gd::test_a_covert_cloak_keeps_salt_sappy_seed_and_eerie_spell_off`
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_sappy_seed_and_eerie_spell_from_acting`
 
 ### MOV-424 Sparkly Swirl hits, then cures its user's team
 
@@ -5799,7 +5799,7 @@ from a Covert Cloak's holder.
 
 Tests: `tests/battle/hit_then_field_test.gd::test_eerie_spell_hits_then_takes_3_pp_from_its_target_s_last_move`,
 `tests/battle/hit_then_field_test.gd::test_eerie_spell_goes_past_a_doll`,
-`tests/battle/lasting_moves_test.gd::test_a_covert_cloak_keeps_salt_sappy_seed_and_eerie_spell_off`
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_sappy_seed_and_eerie_spell_from_acting`
 
 ### MOV-427 Upper Hand hits and flinches a foe about to rush
 
@@ -6044,7 +6044,7 @@ only hit.
 
 Tests: `tests/battle/lasting_moves_test.gd::test_salt_cure_hurts_each_turn_twice_as_much_water_and_steel`,
 `tests/battle/lasting_moves_test.gd::test_salt_cure_leaves_magic_guard_and_a_doll_s_holder_alone`,
-`tests/battle/lasting_moves_test.gd::test_a_covert_cloak_keeps_salt_sappy_seed_and_eerie_spell_off`
+`tests/battle/lasting_moves_test.gd::test_a_covert_cloak_keeps_the_salt_off`
 
 ### MOV-442 Syrup Bomb hits, then lowers its target's Speed for 3 turns
 

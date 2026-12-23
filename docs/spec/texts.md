@@ -1120,6 +1120,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.orichalcum_pulse.already` | {pokemon} basked in the sunlight, sending its ancient pulse into a frenzy! (Orichalcum Pulse, in the sun already) | `100066:1690` |
 | `wg.battle.hadron_engine` | {pokemon} turned the ground into Electric Terrain, energizing its futuristic engine! (Hadron Engine, the terrain it brings) | `100066:1694` |
 | `wg.battle.hadron_engine.already` | {pokemon} used the Electric Terrain to energize its futuristic engine! (Hadron Engine, on Electric Terrain already) | `100066:1698` |
+| `wg.battle.charged_up` | Being hit by {move} charged {pokemon} with power! (Electromorphosis, Wind Power) | `100066:1614` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
@@ -1214,6 +1215,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
 | `wg.battle.throat_spray` | The {item} raised {pokemon}’s Special Attack! (Throat Spray) | `100019:950` |
+| `wg.battle.mirror_herb` | {pokemon} used its Mirror Herb to mirror its opponent’s stat changes! | `100019:1253` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |

@@ -1722,7 +1722,8 @@ Tests: `tests/battle/power_item_test.gd::test_punching_glove_strengthens_the_pun
 
 As the reference's: a status, a flinch, a confusion or a stat lowered by
 a damaging move of another is kept off, the item's banner shown, no
-words; Anchor Shot does not hold it. As the main games, Psychic Noise
+words; Anchor Shot does not hold it, Sappy Seed does not seed it, Eerie
+Spell takes none of its PP. As the main games, Psychic Noise
 does not block its healing either. Gone through: a status move's effect,
 its own move's, an ability's or no one's, a stat raised.
 
@@ -1735,7 +1736,8 @@ its own move's, an ability's or no one's, a stat raised.
 
 Tests: `tests/battle/later_items_test.gd::test_covert_cloak_keeps_a_damaging_move_s_added_effects_off_its_holder`,
 `tests/battle/later_items_test.gd::test_covert_cloak_lets_status_moves_its_own_and_no_move_s_through`,
-`tests/battle/later_items_test.gd::test_covert_cloak_keeps_psychic_noise_and_anchor_shot_from_acting`
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_psychic_noise_and_anchor_shot_from_acting`,
+`tests/battle/later_items_test.gd::test_covert_cloak_keeps_sappy_seed_and_eerie_spell_from_acting`
 
 Why: the reference lets Psychic Noise through; two of the three wikis say
 the cloak stops it. Left as they are, told by one wiki only: Poison
@@ -1800,6 +1802,8 @@ leaves by the same action (Parting Shot's user, a faster holder).
 Tests: `tests/battle/later_items_test.gd::test_eject_pack_makes_its_holder_leave_once_a_foe_lowered_a_stat`,
 `tests/battle/later_items_test.gd::test_eject_pack_asks_the_player_after_its_own_drop`,
 `tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_as_the_battle_starts`,
+`tests/battle/later_items_test.gd::test_eject_pack_answers_an_intimidate_that_comes_in_during_the_battle`,
+`tests/battle/later_items_test.gd::test_eject_pack_answers_a_sticky_web_as_its_holder_comes_in`,
 `tests/battle/later_items_test.gd::test_eject_pack_is_kept_with_no_one_to_come_in_a_rampage_or_on_a_rise`,
 `tests/battle/later_items_test.gd::test_eject_pack_is_kept_when_parting_shot_s_user_already_leaves`
 
@@ -1830,3 +1834,136 @@ Tests: `tests/battle/later_items_test.gd::test_throat_spray_raises_the_special_a
 
 Why: the reference uses it up after a failed move or at +6 all the same;
 the main games keep it.
+
+### HLD-123 Mirror Herb gives its holder a foe's stat rises, then is used up
+
+As the reference's: every stage a foe's stats rose in an action, or as it
+came in, seen; once the action is over, the banner, "{pokemon} used its
+Mirror Herb to mirror its opponent's stat changes!", each rise taken in
+order with its words, the herb used up. Outside an action (the end of the
+turn), at once. What truly rose is taken: one stage of a Swords Dance at
++5. A drop, a rise of its own side, or one a foe took by its own Mirror
+Herb: nothing.
+
+- **Given** a foe holding Mirror Herb, **when** the player's Swords Dance
+  raises its Attack, **then** after it the banner, the words, the foe's
+  Attack +2, the herb used up.
+- **Given** a holder on each side, **when** one's Speed rises, **then**
+  the other's rises too, its herb used up; the first keeps its own.
+
+Tests: `tests/battle/later_items_more_test.gd::test_mirror_herb_takes_a_foe_s_rises_once_its_action_is_over`,
+`tests/battle/later_items_more_test.gd::test_mirror_herb_takes_only_what_rose`,
+`tests/battle/later_items_more_test.gd::test_mirror_herb_acts_at_once_outside_an_action`,
+`tests/battle/later_items_more_test.gd::test_mirror_herb_is_kept_on_a_drop_or_its_own_side_s_rise`,
+`tests/battle/later_items_more_test.gd::test_two_mirror_herbs_do_not_copy_each_other`
+
+### HLD-124 Blunder Policy raises its holder's Speed by two after a miss, then is used up
+
+When its move misses a target on its accuracy, even one of several: after
+"avoided the attack!", the banner, Speed +2, the item used up. Kept after
+a hit, an immunity, a Protect, a target that could not be hit, a one-hit
+KO move, a foe's miss, a kick of Triple Kick after the first, or while the
+Speed can't change.
+
+- **Given** a holder of Blunder Policy, **when** its move misses, **then**
+  Speed +2 and the item used up.
+- **Given** the same, **when** its Fissure misses, its move does nothing to
+  a Ghost type, or its Speed is at +6, **then** the item kept.
+
+Tests: `tests/battle/later_items_more_test.gd::test_blunder_policy_raises_the_speed_by_two_after_a_miss_then_is_used_up`,
+`tests/battle/later_items_more_test.gd::test_blunder_policy_is_kept_after_a_hit_a_ko_move_a_foe_s_miss_or_at_the_top`,
+`tests/battle/later_items_more_test.gd::test_blunder_policy_is_kept_when_the_target_could_not_be_hit`
+
+Why: the main games; the reference has it not. Kept for Triple Kick's
+later kicks and at +6: told by one wiki only.
+
+### HLD-125 Ability Shield keeps its holder's ability from being changed, suppressed or ignored
+
+Mold Breaker and the moves that ignore abilities do not ignore it, without
+a banner; Gastro Acid has no effect, Core Enforcer only hurts; Worry Seed,
+Simple Beam, Entrainment, Skill Swap, Role Play, Mummy and Receiver leave
+it its own, its holder's own Role Play or Trace too. Its ability can still
+be copied. One suppressed before the shield is held stays so.
+
+- **Given** a holder with Clear Body, **when** a Mold Breaker's Growl
+  reaches it, **then** its Attack kept; without the shield, lowered.
+- **Given** a holder, **when** Gastro Acid, Worry Seed or Core Enforcer
+  reaches it, **then** its ability kept; without the shield, not.
+- **Given** a holder with Trace, **when** it comes in, **then** nothing is
+  copied.
+
+Tests: `tests/battle/later_items_more_test.gd::test_ability_shield_keeps_its_holder_s_ability_from_being_ignored`,
+`tests/battle/later_items_more_test.gd::test_ability_shield_keeps_damp_and_unaware_against_a_mold_breaker`,
+`tests/battle/later_items_more_test.gd::test_ability_shield_keeps_an_explosion_a_weight_and_a_veil_from_a_mold_breaker`,
+`tests/battle/later_items_more_test.gd::test_ability_shield_keeps_its_holder_s_ability_from_being_changed`,
+`tests/battle/later_items_more_test.gd::test_ability_shield_keeps_a_trace_from_copying`
+
+Why: the main games; the reference has it not. Under Klutz it does
+nothing, as any item here; in-game tests say it still works, no wiki does.
+
+### HLD-126 Utility Umbrella keeps the sun and the rain off its holder
+
+The primal ones too; a sandstorm, hail and snow are felt. Hit by a Fire or Water
+move, no weather factor; Thunder and the storms at their own accuracy. Its own Weather Ball
+stays Normal, its Solar Beam charges and is not halved in the rain, its
+Growth raises one stage, its Synthesis heals as in no weather. Its
+abilities of the sun and the rain (Chlorophyll, Swift Swim, Rain Dish, Dry
+Skin, Hydration, Solar Power, Leaf Guard) do nothing, and Cherrim and
+Castform keep their form, changed at once when the umbrella is got or
+lost. Its own Fire and Water moves are strengthened by the target's
+weather, an ally's Flower Gift still reaches it, and Orichalcum Pulse keeps
+its strength.
+
+- **Given** the sun or the rain and a holder, **when** a Fire or a Water
+  move hits it, **then** no weather factor; a holder's on another, × 1.5.
+- **Given** the sun, **when** a holder uses Weather Ball, Solar Beam,
+  Growth or Synthesis, **then** each as in no weather.
+- **Given** a holder with Leaf Guard in the sun, **then** Yawn and Rest put
+  it to sleep.
+
+Tests: `tests/battle/later_items_more_test.gd::test_utility_umbrella_keeps_the_sun_and_the_rain_off_its_holder`,
+`tests/battle/later_items_more_test.gd::test_utility_umbrella_holds_back_its_holder_s_weather_moves`,
+`tests/battle/later_items_more_test.gd::test_utility_umbrella_holds_back_its_holder_s_weather_abilities`,
+`tests/battle/later_items_more_test.gd::test_utility_umbrella_leaves_orichalcum_pulse_its_strength`,
+`tests/battle/later_items_more_test.gd::test_utility_umbrella_changes_the_form_of_a_cherrim_that_gets_or_loses_it`,
+`tests/battle/later_items_more_test.gd::test_utility_umbrella_lets_leaf_guard_s_holder_fall_asleep_in_the_sun`
+
+Why: the main games; the reference has it not. Castform, Hydration, Rain
+Dish, Dry Skin, Solar Power and Leaf Guard: no wiki read lists them all;
+done as Chlorophyll.
+
+### HLD-127 Loaded Dice makes a move of two to five blows strike four or five times
+
+One as likely as the other: the two highest of the `battle` config's
+`multi_hit_counts`. Skill Link still gives five; a move of two blows keeps
+them; Triple Kick draws its accuracy once, as the reference's.
+
+- **Given** a holder of Loaded Dice, **when** its Bullet Seed is drawn 200
+  times, **then** 4 or 5 blows, each about half the time; with Skill Link,
+  5; Double Kick, 2.
+
+Tests: `tests/battle/later_items_more_test.gd::test_loaded_dice_makes_a_multi_hit_move_strike_four_or_five_times`
+
+Why: the main games; the reference's Loaded Dice only counts for Triple
+Kick and the AI.
+
+### HLD-128 No move nor ability takes Booster Energy from a Paradox Pokémon, nor gives it one
+
+Sixteen species in the `battle` config's `held_by_species`. As Giratina's
+orb, theirs is not taken; it is not given to them either (Trick, Bestow,
+Thief, Magician, Pickpocket, Symbiosis), which fails or does nothing.
+Koraidon and Miraidon are not concerned. What the item does is Protosynthesis' and Quark
+Drive's.
+
+- **Given** a Paradox Pokémon holding Booster Energy, **when** a Trick or a
+  Thief reaches it, **then** it keeps it.
+- **Given** one holding nothing, **when** it is given one by Trick or
+  Bestow, or its Thief hits a holder, **then** each keeps its own.
+
+Tests: `tests/battle/later_items_more_test.gd::test_booster_energy_can_neither_be_taken_from_nor_given_to_a_paradox_pokemon`,
+`tests/battle/later_items_more_test.gd::test_a_move_or_an_ability_does_not_give_a_paradox_pokemon_booster_energy`,
+`tests/battle/later_items_more_test.gd::test_an_ability_does_not_give_a_paradox_pokemon_booster_energy`,
+`tests/battle/later_items_more_test.gd::test_the_paradox_pokemon_keep_booster_energy_for_good`
+
+Why: the main games. Gouging Fire, Raging Bolt, Iron Boulder and Iron
+Crown are left out: the wikis disagree on them.

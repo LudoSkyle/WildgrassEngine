@@ -49,4 +49,7 @@ static func _can_swap(target: WgBattler, battle: WgBattle, user: WgBattler) -> b
 	for holder: WgBattler in [user, target]:
 		if not holder.held_item.is_empty() and not _Items.can_lose(battle, holder, user):
 			return false
-	return true
+	return (
+		_Items.can_receive(battle, target, user.held_item)
+		and _Items.can_receive(battle, user, target.held_item)
+	)

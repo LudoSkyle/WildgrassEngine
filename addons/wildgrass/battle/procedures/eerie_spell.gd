@@ -1,7 +1,7 @@
 ## `eerie_spell` (spec MOV-426): `basic`, then the move its target
 ## tried last loses `CUT` PP, at most those left, with Spite's words
 ## (`drain()` of `spite.gd`), as the reference's; nothing more, unsaid,
-## when it tried none, has none left or has a Covert Cloak. A sound move, it goes past a doll.
+## when it tried none, has none left or wears a Covert Cloak. A sound move, it goes past a doll.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _CovertCloak := preload("res://addons/wildgrass/battle/items/covert_cloak.gd")
