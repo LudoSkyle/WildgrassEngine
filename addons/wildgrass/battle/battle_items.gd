@@ -40,6 +40,15 @@ static func use_up(
 		holder.kept_item = &""
 
 
+## `battler`'s weight in kg as a move reads it: `WgBattler.weight()`, half
+## with a Float Stone, 0.1 at least.
+static func weight_of(battle: WgBattle, battler: WgBattler, ability_felt := true) -> float:
+	var found := battler.weight(ability_felt)
+	if battler.active_item(battle) != &"float_stone":
+		return found
+	return maxf(found / 2.0, 0.1)
+
+
 ## Honey Gather (feature 33, step 6g), as the reference's: as a battle
 ## ends but in a defeat, each of the player's Pokémon whose own ability is
 ## Honey Gather, holding nothing after the battle (`kept_item`), draws: below

@@ -9,6 +9,7 @@
 ## affect a Flying type nor one with Levitate. Stopped, the target is free.
 extends "res://addons/wildgrass/battle/procedures/two_turns.gd"
 
+const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _SkyDrop := preload("res://addons/wildgrass/battle/effects/sky_drop.gd")
 const _SkyDropped := preload("res://addons/wildgrass/battle/effects/sky_dropped.gd")
 ## The weight, in kg, from which a Pokémon is too heavy to carry.
@@ -22,7 +23,9 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 			targets.filter(func(target: WgBattler) -> bool: return carries(user, target))
 		)
 		return super(battle, user, move, carried)
-	var lifted := targets.filter(func(target: WgBattler) -> bool: return can_lift(user, target))
+	var lifted := targets.filter(
+		func(target: WgBattler) -> bool: return can_lift(battle, user, target)
+	)
 	if lifted.is_empty():
 		battle.say("wg.battle.failed")
 		return false
@@ -56,12 +59,12 @@ func on_failure(
 
 ## True if `user` may carry `target` up: of the other side, not out of
 ## reach, behind no doll, lighter than `HEAVY`.
-static func can_lift(user: WgBattler, target: WgBattler) -> bool:
+static func can_lift(battle: WgBattle, user: WgBattler, target: WgBattler) -> bool:
 	return (
 		target.side != user.side
 		and target.effect(&"out_of_reach") == null
 		and target.effect(&"substitute") == null
-		and target.weight() < HEAVY
+		and _Items.weight_of(battle, target) < HEAVY
 	)
 
 

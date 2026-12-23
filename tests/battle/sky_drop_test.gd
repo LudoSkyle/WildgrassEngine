@@ -118,16 +118,16 @@ func test_it_fails_on_its_own_side_out_of_reach_a_doll_or_200_kg() -> void:
 	var battle := _battle()
 	var own := battle.active(0)
 	var foe := battle.active(1)
-	assert_bool(SkyDropMove.can_lift(own, foe)).is_true()
-	assert_bool(SkyDropMove.can_lift(own, own)).is_false()
+	assert_bool(SkyDropMove.can_lift(battle, own, foe)).is_true()
+	assert_bool(SkyDropMove.can_lift(battle, own, own)).is_false()
 	foe.add_effect(OutOfReach.new([], []))
-	assert_bool(SkyDropMove.can_lift(own, foe)).is_false()
+	assert_bool(SkyDropMove.can_lift(battle, own, foe)).is_false()
 	var species: WgSpecies = _world.species.find(&"leafmon")
 	battle = _battle()
 	species.forms[0].weight = 199.9
-	assert_bool(SkyDropMove.can_lift(battle.active(0), battle.active(1))).is_true()
+	assert_bool(SkyDropMove.can_lift(battle, battle.active(0), battle.active(1))).is_true()
 	species.forms[0].weight = 200.0
-	assert_bool(SkyDropMove.can_lift(battle.active(0), battle.active(1))).is_false()
+	assert_bool(SkyDropMove.can_lift(battle, battle.active(0), battle.active(1))).is_false()
 	species.forms[0].weight = 10.0
 	battle = _battle()
 	foe = battle.active(1)
