@@ -399,15 +399,26 @@ const _SKY_REACHING: Array[String] = [
 ## The moves only a species may use, else "But it failed!", as the main
 ## games: a move's id -> its species' id, `/` and a form to ask for one
 ## (Dark Void, Darkrai's; Hyperspace Fury, Hoopa Unbound's; Techno Blast,
-## Genesect's, as the reference's).
+## Genesect's; Aura Wheel, Morpeko's, as the reference's).
 @export var one_species_moves: Dictionary[String, String] = {
-	"dark_void": "darkrai", "hyperspace_fury": "hoopa/1", "techno_blast": "genesect"
+	"dark_void": "darkrai",
+	"hyperspace_fury": "hoopa/1",
+	"techno_blast": "genesect",
+	"aura_wheel": "morpeko"
 }
 ## What a move becomes from a species' form, as the reference's: a move's id
 ## -> `species/form` (or the species alone, any other form) -> `power` and
-## `blows` (Water Shuriken, always three of 20 from Ash-Greninja).
+## `blows` (Water Shuriken, always three of 20 from Ash-Greninja), `type`
+## (Raging Bull from Paldean Tauros, Aura Wheel from a hungry Morpeko).
 @export var form_moves: Dictionary[String, Dictionary] = {
 	"water_shuriken": {"greninja/1": {"power": 20, "blows": 3}},
+	"raging_bull":
+	{
+		"tauros/1": {"type": "fighting"},
+		"tauros/2": {"type": "fire"},
+		"tauros/3": {"type": "water"},
+	},
+	"aura_wheel": {"morpeko/1": {"type": "dark"}},
 }
 ## The status an item thrown by Fling gives its target, as the
 ## reference's, given with all its tests: an item's id -> its status.
@@ -645,6 +656,10 @@ const _SKY_REACHING: Array[String] = [
 	"zacian": ["rusted_sword"],
 	"zamazenta": ["rusted_shield"],
 	"ogerpon": ["wellspring_mask", "hearthflame_mask", "cornerstone_mask"],
+}
+## The type each mask gives Ivy Cudgel, as the reference's.
+@export var mask_types: Dictionary[String, String] = {
+	"wellspring_mask": "water", "hearthflame_mask": "fire", "cornerstone_mask": "rock"
 }
 ## The type each plate gives Judgment and its holder of Multitype, as the
 ## reference's.

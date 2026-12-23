@@ -86,6 +86,7 @@ func deal_effect(
 | `say_used(battle, user, move)` | | "{pokemon} used {move}!" (`wg.battle.used`), before the targets are looked at |
 | `prepare(battle, user, move)` | | nothing; asked at the start of the turn, before any action, of each move to be used (Focus Punch, Beak Blast and Shell Trap get ready) |
 | `on_failure(battle, user, move, targets, reason)` | | nothing |
+| `on_reached(battle, user, move, reached)` | | nothing; the targets it reached are known, its animation not played yet |
 | `deal_damage(battle, user, move, targets)` | false stops the chain | nothing (a status move) |
 | `effect_working(battle, user, move, targets)` | its added effect happens | always |
 | `deal_status(battle, user, move, targets)` | false stops | one of the move's `statuses` on each target |
@@ -171,6 +172,16 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `burning_jealousy`, `alluring_voice` | burns, or confuses, the targets a stat of which rose this turn |
 | `fishious_rend` | ×2 power on a target that has not acted this turn |
 | `make_it_rain` | `self_stat`, then Pay Day's coins for each target it hurt |
+| `body_press` | hits with the user's Defense and its stages |
+| `shell_side_arm` | physical, with contact, or special: the harder on the target |
+| `dragon_darts` | two blows, one on each of two foes; both on the one left |
+| `fickle_beam` | 30 %: ×2 power, said |
+| `poltergeist` | fails on a target with no item that works; names it |
+| `gigaton_hammer` | can't be chosen twice in a row |
+| `glaive_rush` | till its next move, blows on the user can't miss and hurt twice |
+| `ivy_cudgel` | the type of the mask held (`mask_types`), else its own |
+| `raging_bull` | `brick_break`, its type by the user's form (`form_moves`) |
+| `aura_wheel` | Morpeko's alone, `self_stat`, its type by the user's form (`form_moves`) |
 | `smelling_salt` | ×2 power on a paralysed target, then cures it |
 | `wakeup_slap` | ×2 power on a target asleep, then wakes it |
 | `electro_ball` | power by how many times faster the user is: 150, 120, 80, 60 or 40 |

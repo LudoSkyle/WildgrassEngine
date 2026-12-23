@@ -86,6 +86,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	told.append_array(reached)
 	for effect in _BattleField.each_effects(battle, told, false):
 		effect.on_post_accuracy_check(battle, user, reached, move)
+	on_reached(battle, user, move, reached)
 	reached_several = reached.size() > 1
 	if animation_plays(battle, user, move, reached):
 		animate(battle, user, move, targets)
@@ -257,7 +258,7 @@ func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -
 		return &"immunity"
 	if _blocked(battle, user, target, move):
 		return &"blocked"
-	var chance := chance_of_hit(battle, user, target, move)
+	var chance := chance_on(battle, user, target, move)
 	if _BattleFormulas.hits(battle, chance):
 		return &""
 	battle.say(
@@ -285,6 +286,14 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 		target != user
 		and _BattleFormulas.product(type_factors_of(battle, user, target, move)) == 0.0
 	)
+
+
+## `chance_of_hit()` as its draw reads it: -1 on a target that used Glaive
+## Rush (`effects/glaive_rush.gd`), whatever the procedure, unless it is 0
+## (a one-hit KO on a higher level).
+func chance_on(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
+	var chance := chance_of_hit(battle, user, target, move)
+	return -1.0 if chance > 0.0 and target.effect(&"glaive_rush") != null else chance
 
 
 ## The chance in 100 it reaches `target`; -1: it cannot miss.
@@ -387,6 +396,15 @@ func animate(
 	event.what = move.id
 	event.values = {"targets": targets.duplicate(), "part": part}
 	battle.events.append(event)
+
+
+## It reached `reached`, before its animation (the reference's
+## `post_accuracy_check_move`): Poltergeist names their items, Fickle Beam
+## draws its power.
+func on_reached(
+	_battle: WgBattle, _user: WgBattler, _move: WgMove, _reached: Array[WgBattler]
+) -> void:
+	pass
 
 
 ## True if its animation plays on `reached`: always but for a status move

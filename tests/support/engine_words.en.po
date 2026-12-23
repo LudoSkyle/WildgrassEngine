@@ -5238,6 +5238,18 @@ msgstr "This key is already assigned to '{action}'. Use it anyway?"
 msgid "wg.controls.needed"
 msgstr "{action} needs at least one key."
 
+msgid "wg.battle.fickle_beam"
+msgstr "{pokemon} is going all out for this attack!"
+
+msgid "wg.battle.poltergeist"
+msgstr "{pokemon} is about to be attacked by its {item}!"
+
+msgid "wg.battle.poltergeist.wild"
+msgstr "The wild {pokemon} is about to be attacked by its {item}!"
+
+msgid "wg.battle.poltergeist.foe"
+msgstr "The opposing {pokemon} is about to be attacked by its {item}!"
+
 msgid "wg.battle.mimic"
 msgstr "{pokemon} learned {move}!"
 
