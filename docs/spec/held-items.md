@@ -1967,3 +1967,69 @@ Tests: `tests/battle/later_items_more_test.gd::test_booster_energy_can_neither_b
 
 Why: the main games. Gouging Fire, Raging Bolt, Iron Boulder and Iron
 Crown are left out: the wikis disagree on them.
+
+### HLD-129 Berserk Gene raises its holder's Attack two stages as it comes in, is used up, and confuses it for 256 turns
+
+As the reference's: the banner, Attack +2, the gene used up, then, unless
+it is confused already, the animation `berserk_gene` of the battle
+animations' `effects` on it and "{pokemon} became confused!". Nothing
+prevents that confusion (Own Tempo, Safeguard, Misty Terrain). It ends as
+any other, once its turns are over or the holder leaves.
+
+- **Given** a holder of Berserk Gene, **when** it comes in, at the start
+  of the battle too, **then** in this order the banner, Attack +2, the
+  animation, the words; the gene used up, the confusion's counter 256.
+- **Given** the same with Own Tempo, **then** confused.
+- **Given** a holder confused already, **then** Attack +2, the gene used
+  up, its confusion as it was, nothing more said nor played.
+
+Tests: `tests/battle/older_items_test.gd::test_berserk_gene_raises_the_attack_and_confuses_its_holder_as_it_comes_in`,
+`tests/battle/older_items_test.gd::test_berserk_gene_confuses_for_256_turns_without_a_draw`,
+`tests/battle/older_items_test.gd::test_berserk_gene_confuses_a_holder_with_own_tempo_at_the_battle_s_start`,
+`tests/battle/older_items_test.gd::test_berserk_gene_leaves_a_confusion_already_there`
+
+Why: the reference has it; the main games only in generation 2.
+
+### HLD-130 Adrenaline Orb raises its holder's Speed when a foe's Intimidate lowers its Attack, then is used up
+
+The banner, Speed +1 with its words, the orb used up, after Rattled. With
+Contrary, Attack rises and Speed falls. Kept when Intimidate changes no
+Attack (Clear Body, Own Tempo, a doll, Attack at −6), when something else
+lowers it, and while Speed can't change: at +6, at −6 with Contrary.
+
+- **Given** a holder of Adrenaline Orb, **when** a foe with Intimidate
+  comes in, **then** Attack −1, the banner, Speed +1, the orb used up.
+- **Given** the same with Clear Body, or hit by Growl, or its Speed at +6,
+  **then** the orb kept.
+
+Tests: `tests/battle/older_items_test.gd::test_adrenaline_orb_raises_the_speed_after_intimidate_then_is_used_up`,
+`tests/battle/older_items_test.gd::test_adrenaline_orb_is_kept_when_intimidate_does_not_reach_the_attack`,
+`tests/battle/older_items_test.gd::test_adrenaline_orb_is_kept_when_another_thing_lowers_the_attack`,
+`tests/battle/older_items_test.gd::test_adrenaline_orb_is_kept_while_its_holder_s_speed_can_t_change`,
+`tests/battle/older_items_test.gd::test_adrenaline_orb_comes_after_rattled_and_contrary_turns_it`
+
+Why: the main games; the reference has it not. Kept at the Speed's bound:
+a single wiki. Kept when Intimidate changes no Attack: no wiki read says
+it; done as Rattled.
+
+### HLD-131 Float Stone halves its holder's weight
+
+What Low Kick, Heavy Slam and Sky Drop read, as target and as user; 0.1 kg
+at least. After Autotomize, whose 100 kg are taken from the weight without
+the stone, and with the abilities: a quarter with Light Metal, its own
+weight with Heavy Metal. A mold breaker ignores the ability, not the
+stone. Nothing while its item does nothing (Klutz, Embargo, Magic Room).
+
+- **Given** a Pokémon of 200 kg, **when** it holds a Float Stone, **then**
+  Low Kick on it has 100 of power, not 120, and Sky Drop lifts it.
+- **Given** a user of 300 kg and a target of 100 kg, **when** the user
+  holds the stone, **then** Heavy Slam has 40 of power, not 80.
+- **Given** a holder of 300 kg, **when** it uses Autotomize, **then**
+  100 kg.
+
+Tests: `tests/battle/older_items_test.gd::test_float_stone_halves_the_weight_the_moves_read`,
+`tests/battle/older_items_test.gd::test_float_stone_as_its_user_s_item_weakens_its_heavy_slam`,
+`tests/battle/older_items_test.gd::test_float_stone_counts_with_the_weight_abilities_but_not_under_klutz`,
+`tests/battle/older_items_test.gd::test_float_stone_leaves_at_least_0_1_kg_and_autotomize_does_not_count_it`
+
+Why: the main games; the reference has it not.

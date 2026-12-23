@@ -227,8 +227,8 @@ the wiki page "Animate moves in battle" shows it:
   moves from its first, leaving out the reference's 88-pixel jump up and
   its targets piled on one point (two reports to the reference).
 
-Left for later: Berserk Gene and Sand Spit (the keys are
-read, the engine lacks the mechanics); a stage set rather than changed
+Left for later: Sand Spit (the key is read, the engine lacks the
+mechanics; Berserk Gene plays its own since HLD-129); a stage set rather than changed
 (Psych Up, Topsy-Turvy, the swaps) plays nothing, as the engine writes no
 change for it.
 
