@@ -41,7 +41,7 @@ func on_status_prevention(
 func _guards(battle: WgBattle, target: WgBattler, launcher: WgBattler) -> bool:
 	if launcher == null or not target.has_type(&"grass"):
 		return false
-	return not _BattleAbilities.breaks_the_mold(battle, launcher)
+	return not _BattleAbilities.breaks_the_mold(battle, launcher, holder)
 
 
 func reaches_allies() -> bool:

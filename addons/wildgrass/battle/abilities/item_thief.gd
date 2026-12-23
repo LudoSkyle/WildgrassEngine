@@ -46,7 +46,7 @@ func on_post_damage(
 func _picks(battle: WgBattle, launcher: WgBattler, move: WgMove) -> bool:
 	if not _BattleField.makes_contact(launcher, move):
 		return false
-	if not _Items.can_lose(battle, launcher, holder):
+	if not _can_take(battle, launcher):
 		return false
 	return not (
 		launcher.ability == &"sheer_force"
@@ -55,7 +55,7 @@ func _picks(battle: WgBattle, launcher: WgBattler, move: WgMove) -> bool:
 
 
 func _conjures(battle: WgBattle, target: WgBattler, lost: int, move: WgMove) -> bool:
-	if not holder.is_alive() or not _Items.can_lose(battle, target, holder):
+	if not holder.is_alive() or not _can_take(battle, target):
 		return false
 	if move.effect == &"recoil":
 		var factor: float = battle.config.recoil_factors.get(
@@ -72,3 +72,11 @@ func _conjures(battle: WgBattle, target: WgBattler, lost: int, move: WgMove) -> 
 		):
 			return false
 	return true
+
+
+## True if the holder can take the item of `victim`.
+func _can_take(battle: WgBattle, victim: WgBattler) -> bool:
+	return (
+		_Items.can_lose(battle, victim, holder)
+		and _Items.can_receive(battle, holder, victim.held_item)
+	)

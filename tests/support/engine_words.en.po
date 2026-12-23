@@ -4779,6 +4779,15 @@ msgstr "The wild {pokemon} returned its status to normal using its {item}!"
 msgid "wg.battle.white_herb.foe"
 msgstr "The opposing {pokemon} returned its status to normal using its {item}!"
 
+msgid "wg.battle.mirror_herb"
+msgstr "{pokemon} used its Mirror Herb to mirror its opponent’s stat changes!"
+
+msgid "wg.battle.mirror_herb.wild"
+msgstr "The wild {pokemon} used its Mirror Herb to mirror its opponent’s stat changes!"
+
+msgid "wg.battle.mirror_herb.foe"
+msgstr "The opposing {pokemon} used its Mirror Herb to mirror its opponent’s stat changes!"
+
 msgid "wg.battle.throat_spray"
 msgstr "The {item} raised {pokemon}’s Special Attack!"
 
@@ -5192,6 +5201,18 @@ msgstr "This key is already assigned to '{action}'. Use it anyway?"
 
 msgid "wg.controls.needed"
 msgstr "{action} needs at least one key."
+
+msgid "wg.battle.fickle_beam"
+msgstr "{pokemon} is going all out for this attack!"
+
+msgid "wg.battle.poltergeist"
+msgstr "{pokemon} is about to be attacked by its {item}!"
+
+msgid "wg.battle.poltergeist.wild"
+msgstr "The wild {pokemon} is about to be attacked by its {item}!"
+
+msgid "wg.battle.poltergeist.foe"
+msgstr "The opposing {pokemon} is about to be attacked by its {item}!"
 
 msgid "wg.battle.mimic"
 msgstr "{pokemon} learned {move}!"

@@ -11,6 +11,6 @@ func defense_multiplier(
 ) -> float:
 	if target != holder or stat != &"defense" or holder.status.is_empty():
 		return 1.0
-	if _BattleAbilities.breaks_the_mold(current_battle, user):
+	if _BattleAbilities.breaks_the_mold(current_battle, user, holder):
 		return 1.0
 	return 1.5

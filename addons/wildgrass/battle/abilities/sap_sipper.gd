@@ -46,7 +46,7 @@ func on_move_prevention_target(
 			return false
 	elif target != holder:
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	_BattleStatuses.change_stage(battle, holder, taken[1], taken[2], holder, move)

@@ -20,6 +20,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		targets.is_empty()
 		or not _BattleItems.can_lose(battle, user, user)
 		or not targets[0].held_item.is_empty()
+		or not _BattleItems.can_receive(battle, targets[0], user.held_item)
 	):
 		battle.say("wg.battle.failed")
 		return false

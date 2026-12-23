@@ -9,7 +9,7 @@ const FACTOR := 0.75
 
 
 func base_power_multiplier(user: WgBattler, target: WgBattler, _move: WgMove, _power: int) -> float:
-	if target.side != holder.side or _BattleAbilities.breaks_the_mold(current_battle, user):
+	if target.side != holder.side or _BattleAbilities.breaks_the_mold(current_battle, user, holder):
 		return 1.0
 	return FACTOR
 

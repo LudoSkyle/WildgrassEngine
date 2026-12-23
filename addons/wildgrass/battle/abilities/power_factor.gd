@@ -81,4 +81,4 @@ func _came_out_now(target: WgBattler) -> bool:
 
 
 func _broken(user: WgBattler) -> bool:
-	return _BattleAbilities.breaks_the_mold(current_battle, user)
+	return _BattleAbilities.breaks_the_mold(current_battle, user, holder)

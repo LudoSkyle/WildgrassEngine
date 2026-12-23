@@ -16,7 +16,7 @@ func on_move_ability_immunity(
 ) -> bool:
 	if not _BattleMental.gives_one(move):
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	return true

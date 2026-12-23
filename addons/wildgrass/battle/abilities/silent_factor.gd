@@ -42,7 +42,7 @@ func chance_of_hit_multiplier(user: WgBattler, target: WgBattler, move: WgMove) 
 		name == &"wonder_skin"
 		and target == holder
 		and move.category == WgMove.Category.STATUS
-		and not _BattleAbilities.breaks_the_mold(current_battle, user)
+		and not _BattleAbilities.breaks_the_mold(current_battle, user, holder)
 	):
 		return 0.5
 	return 1.0

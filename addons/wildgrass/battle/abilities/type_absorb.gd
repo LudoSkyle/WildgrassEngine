@@ -24,7 +24,7 @@ func on_move_prevention_target(
 ) -> bool:
 	if target != holder or user == holder or move.type != TYPES.get(name, &""):
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	if not _BattleHealth.blocked(holder) and not _BattleHealth.can_heal(battle, holder):

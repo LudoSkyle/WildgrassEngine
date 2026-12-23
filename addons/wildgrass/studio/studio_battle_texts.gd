@@ -242,11 +242,13 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
 	"wg.battle.throat_spray": "100019:950",
+	"wg.battle.mirror_herb": "100019:1253",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
 	"wg.battle.power_construct": "100059:1922",
 	"wg.battle.harvested": "100019:475",
+	"wg.battle.poltergeist": "100066:1470",
 	"wg.battle.symbiosis": "100019:1219",
 	"wg.battle.disguise.busted": "100059:1910",
 	"wg.battle.uproar.caused": "100019:703",
@@ -482,6 +484,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.swamp.foe": "100018:179",
 	"wg.battle.swamp.ended": "100018:180",
 	"wg.battle.swamp.ended.foe": "100018:181",
+	"wg.battle.fickle_beam": "100066:1758",
 	"wg.battle.pledge.joined": "100018:193",
 	"wg.battle.pledge.waiting": "100019:1152",
 	"wg.battle.pledge.waiting.wild": "100019:1156",
@@ -728,6 +731,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.throat_spray")
 			or key.begins_with("wg.battle.burned_up")
 			or key.begins_with("wg.battle.harvested")
+			or key.begins_with("wg.battle.poltergeist")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
 		elif key.begins_with("wg.battle.symbiosis"):
