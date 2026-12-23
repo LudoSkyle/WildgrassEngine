@@ -24,11 +24,20 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		battle.say("wg.battle.failed")
 		return false
 	animate(battle, user, move, targets)
+	raise(battle, user, move.id)
+	return true
+
+
+## Raises `wall` (a key of `RAISED`) on `user`'s side, with its words, for
+## the `battle` config's `wall_turns` (`light_clay_turns` when `user` holds
+## a Light Clay); nothing if the side has it already.
+static func raise(battle: WgBattle, user: WgBattler, wall: StringName) -> void:
+	if _BattleStatuses.side_effect(battle, user.side, wall) != null:
+		return
 	var turns := (
 		battle.config.light_clay_turns
 		if user.active_item(battle) == &"light_clay"
 		else battle.config.wall_turns
 	)
-	_BattleStatuses.add_side_effect(battle, user.side, _Wall.new(battle, move.id, user.side, turns))
-	battle.say(RAISED[move.id] + ("" if user.side == 0 else ".foe"))
-	return true
+	_BattleStatuses.add_side_effect(battle, user.side, _Wall.new(battle, wall, user.side, turns))
+	battle.say(RAISED[wall] + ("" if user.side == 0 else ".foe"))
