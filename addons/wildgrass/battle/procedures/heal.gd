@@ -19,8 +19,13 @@ const DOLL_STOPS: Array[StringName] = [&"heal_pulse", &"floral_healing"]
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	var hurt := false
 	for target in targets:
-		hurt = hurt or target.hp < target.max_hp
+		hurt = hurt or helps(target, move)
 	return super(battle, user, move, targets) and hurt
+
+
+## True if `move` has something to give `target`: HP it lacks.
+func helps(target: WgBattler, _move: WgMove) -> bool:
+	return target.hp < target.max_hp
 
 
 func deal_effect(

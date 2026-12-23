@@ -4404,6 +4404,33 @@ msgstr "The opposing {pokemon} knocked off {target}’s {item}!"
 msgid "wg.battle.knocked_off.at_foe.foe"
 msgstr "The opposing {pokemon} knocked off the opposing {target}’s {item}!"
 
+msgid "wg.battle.corroded"
+msgstr "{pokemon} corroded {target}’s {item}!"
+
+msgid "wg.battle.corroded.at_wild"
+msgstr "{pokemon} corroded the wild {target}’s {item}!"
+
+msgid "wg.battle.corroded.at_foe"
+msgstr "{pokemon} corroded the opposing {target}’s {item}!"
+
+msgid "wg.battle.corroded.wild"
+msgstr "The wild {pokemon} corroded {target}’s {item}!"
+
+msgid "wg.battle.corroded.at_wild.wild"
+msgstr "The wild {pokemon} corroded the wild {target}’s {item}!"
+
+msgid "wg.battle.corroded.foe"
+msgstr "The opposing {pokemon} corroded {target}’s {item}!"
+
+msgid "wg.battle.corroded.at_foe.foe"
+msgstr "The opposing {pokemon} corroded the opposing {target}’s {item}!"
+
+msgid "wg.battle.teatime"
+msgstr "It’s teatime! Everyone dug in to their Berries!"
+
+msgid "wg.battle.cannot_use_it"
+msgstr "You can’t use this move!"
+
 msgid "wg.battle.hurt_by_item"
 msgstr "{pokemon} is hurt by its {item}!"
 
@@ -5468,6 +5495,15 @@ msgstr "The wild {pokemon} used the Electric Terrain to energize its futuristic 
 
 msgid "wg.battle.hadron_engine.already.foe"
 msgstr "The opposing {pokemon} used the Electric Terrain to energize its futuristic engine!"
+
+msgid "wg.battle.charged_up"
+msgstr "Being hit by {move} charged {pokemon} with power!"
+
+msgid "wg.battle.charged_up.wild"
+msgstr "Being hit by {move} charged the wild {pokemon} with power!"
+
+msgid "wg.battle.charged_up.foe"
+msgstr "Being hit by {move} charged the opposing {pokemon} with power!"
 
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"

@@ -2910,3 +2910,187 @@ the terrain is on already.
   Terrain and its Sp. Atk ×1.333; on Misty Terrain, as it is.
 
 Tests: `tests/battle/later_ruin_abilities_test.gd::test_hadron_engine_brings_electric_terrain_and_strikes_harder_on_it`
+
+### ABL-215 Anger Shell trades its defenses for its offense once half its HP is gone
+
+Berserk's rule (another's move bringing it from above half its HP to half or
+less, at the last blow): its banner, then Attack, Sp. Atk and Speed +1,
+Defense and Sp. Def -1, but those that can't change.
+
+- **Given** its holder above half its HP, **when** a move brings it to half,
+  **then** the five stages, once.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_anger_shell_trades_its_defenses_once_half_its_hp_is_gone`
+
+### ABL-216 Cotton Down lowers the Speed of every other Pokémon on the field at each blow
+
+Its banner, then Speed -1 for each other Pokémon, ally or foe, whose Speed
+can fall.
+
+- **Given** a double with a Clear Body foe, **when** Cotton Down is hit,
+  **then** its ally and the other foe slower; all at -6, nothing.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_cotton_down_slows_every_other_that_can_be`
+
+### ABL-217 Electromorphosis charges its holder when hit, till it uses an Electric move
+
+Its banner, then "Being hit by {move} charged {pokemon} with power!"
+(66:1614), as it faints too; its next Electric move has twice its power. It
+does not add up.
+
+Why: Better than the reference, and as the main games: the reference ends it
+after a turn or two.
+
+- **Given** Electromorphosis hit, **when** it uses other moves for three
+  turns, **then** still charged; once it used an Electric move, no longer.
+- **Given** a Charge already on it, **when** hit, **then** its line again and
+  the lasting charge in its place.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_electromorphosis_charges_till_an_electric_move_is_used`,
+`tests/battle/later_blow_abilities_test.gd::test_electromorphosis_replaces_a_charge_and_does_not_stack`,
+`tests/battle/later_blow_abilities_test.gd::test_electromorphosis_says_its_line_as_it_faints`,
+`tests/battle/later_blow_abilities_test.gd::test_electromorphosis_leaves_a_tailwind_alone`
+
+### ABL-218 Wind Power does the same for wind moves, and as a Tailwind rises on its side
+
+Moves with the `wind` flag alone; a Tailwind used by itself or an ally
+charges it once, its line naming that move. Coming in on one already there
+does not.
+
+- **Given** Wind Power, **when** a Tailwind rises on its side, **then** its
+  banner that turn, not the next; on the other side, nothing.
+- **Given** a Tailwind on its side, **when** it comes in, **then** nothing.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_wind_power_answers_the_wind_alone`,
+`tests/battle/later_blow_abilities_test.gd::test_wind_power_answers_a_tailwind_rising_on_its_side_once`,
+`tests/battle/later_blow_abilities_test.gd::test_wind_power_is_not_charged_as_it_comes_in_on_a_tailwind`,
+`tests/battle/later_blow_abilities_test.gd::test_wind_power_got_back_leaves_a_tailwind_risen_before`
+
+### ABL-219 Wind Rider takes wind moves for a stage of Attack
+
+A damaging `wind` move, or a status one that can be sent back (Whirlwind; not
+a Sandstorm), does not reach it: its banner, Attack +1; a mold breaker's
+does. So too as a Tailwind rises on its side, or as it comes in with one on.
+
+- **Given** Wind Rider, **when** hit by a wind move, **then** no HP lost and
+  Attack +1; by a mold breaker's, hurt.
+- **Given** a Tailwind on its side, **when** it comes in, **then** Attack +1,
+  once.
+
+Tests: `tests/battle/later_answer_abilities_test.gd::test_wind_rider_takes_the_wind_for_a_stage_of_attack`,
+`tests/battle/later_answer_abilities_test.gd::test_wind_rider_takes_whirlwind_but_not_a_sandstorm`,
+`tests/battle/later_answer_abilities_test.gd::test_wind_rider_rises_with_a_tailwind_of_its_side_once`,
+`tests/battle/later_answer_abilities_test.gd::test_wind_rider_rises_as_it_comes_in_on_a_tailwind_once`
+
+### ABL-220 Steam Engine gains six stages of Speed from a Fire or Water move
+
+Its banner, then Speed +6; nothing at +6 already.
+
+Why: Better than the reference, and as the main games: the reference gives three.
+
+- **Given** Steam Engine, **when** hit by a Fire or a Water move, **then**
+  Speed +6; by a Normal one, nothing.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_steam_engine_gains_six_stages_of_speed_from_fire_and_water`
+
+### ABL-221 Seed Sower and Sand Spit change the field when hit
+
+Its banner, then Grassy Terrain (8 turns with a Terrain Extender, else 5) or
+a sandstorm (8 with a Smooth Rock), unless on already or refused by a primal
+weather.
+
+- **Given** Seed Sower, **when** hit twice, **then** Grassy Terrain at the
+  first blow, nothing at the second; Sand Spit the same with a sandstorm.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_seed_sower_and_sand_spit_change_the_field_as_they_are_hit`,
+`tests/battle/later_blow_abilities_test.gd::test_sand_spit_does_nothing_in_a_primal_weather`
+
+### ABL-222 Thermal Exchange gains a stage of Attack from a Fire move and never burns
+
+It takes the damage all the same. A burn is kept off ("{pokemon} cannot be
+burned!") as by Water Veil, or cured if a mold breaker gave it.
+
+- **Given** Thermal Exchange, **when** hit by a Fire move, **then** its
+  banner and Attack +1; at +6, nothing.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_thermal_exchange_gains_attack_from_fire_and_never_burns`
+
+### ABL-223 Toxic Chain badly poisons who its holder's damaging moves hit, 3 times in 10
+
+Drawn at each blow, contact or not; its banner, then the status's words
+alone. Shield Dust and Covert Cloak stop it, as a move's added effect.
+
+- **Given** Toxic Chain, **when** its moves hit, **then** badly poisoned 3
+  times in 10; Shield Dust, never.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_toxic_chain_badly_poisons_three_times_in_ten`,
+`tests/battle/later_blow_abilities_test.gd::test_toxic_chain_is_stopped_by_shield_dust`
+
+### ABL-224 Toxic Debris lays Toxic Spikes when hit by a physical move
+
+A layer at each blow on the side opposing its holder, whoever hit it: its
+banner, then the move's words; nothing with two.
+
+- **Given** Toxic Debris, **when** hit by physical blows, **then** a layer
+  each, two at most; by a special one, nothing.
+
+Tests: `tests/battle/later_blow_abilities_test.gd::test_toxic_debris_lays_two_layers_on_the_opposing_side_at_most`
+
+### ABL-225 Wandering Spirit swaps abilities with who touches it
+
+Skill Swap's banners and words, its holder fainted or not (a fainted one's
+new ability does not act); not with an ability that can't be changed or
+taken, nor its own, nor once the battle is decided.
+
+- **Given** Guts touching Wandering Spirit, **when** its blow lands, **then**
+  each has the other's.
+
+Tests: `tests/battle/later_answer_abilities_test.gd::test_wandering_spirit_swaps_with_who_touches_it`,
+`tests/battle/later_answer_abilities_test.gd::test_wandering_spirit_leaves_what_cannot_change`,
+`tests/battle/later_answer_abilities_test.gd::test_wandering_spirit_swaps_as_it_faints_its_new_ability_silent`
+
+### ABL-226 Perish Body counts down its holder and who touches it
+
+Its banner, "All Pokémon that hear the song will faint in three turns!",
+then Perish Song's count on both; nothing if one of them has it already.
+
+- **Given** Perish Body, **when** touched, **then** both counted down.
+
+Tests: `tests/battle/later_answer_abilities_test.gd::test_perish_body_counts_both_down`,
+`tests/battle/later_answer_abilities_test.gd::test_perish_body_does_nothing_with_one_counted_down_already`
+
+### ABL-227 Mirror Armor sends a drop of its stats back to who caused it
+
+A move's or an ability's: its banner, then the launcher's stat falls
+(`on_stat_reflection()`), not sent back a second time; its own drops and a
+mold breaker's go through. Asking whether a stage would change
+(`stage_changes()`) answers for the launcher, changing nothing.
+
+- **Given** Mirror Armor, **when** a foe uses Growl, **then** that foe's
+  Attack -1, its own unchanged.
+
+Tests: `tests/battle/later_answer_abilities_test.gd::test_mirror_armor_sends_a_drop_back`,
+`tests/battle/later_answer_abilities_test.gd::test_mirror_armor_keeps_rises_its_own_drops_and_a_mold_breaker_s`,
+`tests/battle/later_answer_abilities_test.gd::test_mirror_armor_s_drop_is_not_sent_again_and_a_question_changes_nothing`
+
+### ABL-228 Mirror Armor sends Sticky Web's drop to who laid it
+
+If still on the field; else no one's Speed falls.
+
+- **Given** a foe's Sticky Web, **when** Mirror Armor comes in, **then** that
+  foe's Speed -1; once that foe left, no one's.
+
+Tests: `tests/battle/later_answer_abilities_test.gd::test_mirror_armor_sends_sticky_web_s_drop_to_who_laid_it`,
+`tests/battle/later_answer_abilities_test.gd::test_sticky_web_the_move_knows_who_laid_it`
+
+### ABL-229 Poison Puppeteer confuses who its holder's moves poison
+
+Badly or not: its banner, then confusion's words; not one confused already,
+nor when no move gave the poison. The main games keep it to Pecharunt; the
+reference asks no species, nor do we: a game gives it to whom it wants.
+
+- **Given** Poison Puppeteer, **when** its move poisons a foe, **then** that
+  foe confused; burned, not.
+
+Tests: `tests/battle/later_answer_abilities_test.gd::test_poison_puppeteer_confuses_who_its_moves_poison`,
+`tests/battle/later_answer_abilities_test.gd::test_poison_puppeteer_does_nothing_without_a_move_or_to_one_confused`

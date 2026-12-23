@@ -73,6 +73,7 @@ func deal_effect(
 |---|---|---|
 | `proceed(battle, user, move, targets)` | true if it reached a target | the chain above |
 | `usable(battle, user, move)` | false if it fails before reaching anyone; call `super` to keep the tests every move has | a move of its first turn out, a move of one species |
+| `refusal(battle, user, move)` | what is said when the player tries to choose a move that can't be (Stuff Cheeks with no berry); the AI never picks it | `[]`: it can be chosen |
 | `played_move(battle, user, move)` | the move played: itself, or a changed copy (Weather Ball's type) | the move |
 | `reach(battle, user, target, move)` | `""` if reached, else `immunity`, `blocked` or `accuracy` | immunity, blocking, accuracy |
 | `is_immune(battle, user, target, move)` | true if it cannot touch the target | a type factor of 0 (not a status move) |
@@ -127,7 +128,7 @@ func _weigh_pay_day(
 | `power` | `true` | false: the power is left out |
 | `always` | `false` | true: it counts below the level that sees `kind` (3 by default) |
 
-The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, the moves striking many blows (`multi_hit`, `2hits`, `3hits`, Population Bomb…), Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
+The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own procedures this way where the reference does: healing (Roost, Healing Wish and Lunar Dance included), Rest, Heal Bell, Reflect, weather, terrain, the moves striking many blows (`multi_hit`, `2hits`, `3hits`, Population Bomb…), Endeavor, Fake Out, Last Resort, Belch, Transform; the effects that do not add up (Mean Look, Foresight, Disable, Aqua Ring, Encore, Taunt, Torment, Embargo, Yawn, Leech Seed, Ingrain, Miracle Eye, Magnet Rise, Focus Energy) and the side ones (Safeguard, Lucky Chant, Mist, Tailwind, Stealth Rock, Sticky Web, Spikes and Toxic Spikes at their most layers), low once in place; and the moves that read sleep (Sleep Talk, Snore, Dream Eater, Nightmare), by the turns slept. It also weighs low, where the reference does not, a Clangorous Soul, Fillet Away, Stuff Cheeks or Steel Roller that would fail, and Life Dew and Jungle Healing by the HP they would give back. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
 
 A trainer's AI never picks a move whose procedure the engine does not have (`Wildgrass.battles.has_procedure(name)`).
 
@@ -319,6 +320,14 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `upper_hand` | hits a foe about to use a damaging move of priority 1 to 3, else fails |
 | `clear_smog` | hits, then resets its target's stages |
 | `do_nothing` | nothing, unsaid (Celebrate still congratulates) |
+| `clangorous_soul`, `fillet_away` | its stages, for a third or half its user's HP |
+| `take_heart` | its stages, then its user is cured |
+| `life_dew`, `jungle_healing` | `heal`, a quarter, its user and its allies; Jungle Healing cures them too |
+| `stuff_cheeks` | its user eats its berry, then its Defense up 2; can't be chosen without one |
+| `teatime` | everyone on the field eats their berry |
+| `corrosive_gas` | those around lose their item till the battle ends |
+| `doodle` | its user and its allies take its target's ability |
+| `dragon_cheer` | its allies' critical stage +1, a Dragon type's +2 |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

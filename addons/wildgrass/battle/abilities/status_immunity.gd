@@ -21,6 +21,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"insomnia": [[&"sleep"], "wg.battle.stays_awake"],
 	&"vital_spirit": [[&"sleep"], "wg.battle.stays_awake"],
 	&"water_bubble": [[&"burn"], "wg.battle.cannot.burn"],
+	&"thermal_exchange": [[&"burn"], "wg.battle.cannot.burn"],
 	&"limber": [[&"paralysis"], "wg.battle.cannot.paralysis"],
 	&"magma_armor": [[&"freeze"], "wg.battle.cannot.freeze"],
 }

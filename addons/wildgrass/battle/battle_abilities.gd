@@ -207,10 +207,11 @@ static func _set_ability(battle: WgBattle, battler: WgBattler, ability: StringNa
 	battler.ability = ability
 
 
-## Its ability comes in as on entering (a traced Intimidate scares).
+## Its ability comes in as on entering (a traced Intimidate scares); not a
+## fainted one's (Wandering Spirit).
 static func _enter(battle: WgBattle, battler: WgBattler) -> void:
 	var effect := _BattleField.ability_of(battle, battler)
-	if effect != null:
+	if effect != null and battler.is_alive():
 		effect.on_switch_event(battle, battler, battler)
 
 

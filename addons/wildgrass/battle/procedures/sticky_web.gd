@@ -9,11 +9,12 @@ const _StickyWeb := preload("res://addons/wildgrass/battle/effects/sticky_web.gd
 
 ## Sent back (Magic Coat), it lands on its user's side (`thrower()`).
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	var side := 1 - thrower(battle, user, move, targets).side
+	var by := thrower(battle, user, move, targets)
+	var side := 1 - by.side
 	if _BattleStatuses.side_effect(battle, side, &"sticky_web") != null:
 		battle.say("wg.battle.failed")
 		return false
 	animate(battle, user, move, targets)
-	_BattleStatuses.add_side_effect(battle, side, _StickyWeb.new(side))
+	_BattleStatuses.add_side_effect(battle, side, _StickyWeb.new(side, by))
 	battle.say("wg.battle.sticky_web" + ("" if side == 0 else ".foe"))
 	return true

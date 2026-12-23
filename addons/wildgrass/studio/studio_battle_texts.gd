@@ -191,6 +191,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.orichalcum_pulse.already": "100066:1690",
 	"wg.battle.hadron_engine": "100066:1694",
 	"wg.battle.hadron_engine.already": "100066:1698",
+	"wg.battle.charged_up": "100066:1614",
 	"wg.battle.taken_over": "100059:1902",
 	"wg.battle.protean": "100019:899",
 	"wg.battle.type_changed": "100019:899",
@@ -303,6 +304,17 @@ const STOLE_LINES: Dictionary[String, String] = {
 	"wg.battle.stole.from_foe": "100019:1065",
 	"wg.battle.stole.wild": "100019:1066",
 	"wg.battle.stole.foe": "100019:1068",
+}
+## Corrosive Gas's words, by the two Pokémon's sides as
+## `TWO_SIDED_LINES`, its lines not in a row.
+const CORRODED_LINES: Dictionary[String, String] = {
+	"wg.battle.corroded": "100059:2022",
+	"wg.battle.corroded.at_wild": "100059:2023",
+	"wg.battle.corroded.at_foe": "100059:2024",
+	"wg.battle.corroded.wild": "100059:2026",
+	"wg.battle.corroded.at_wild.wild": "100059:2027",
+	"wg.battle.corroded.foe": "100059:2028",
+	"wg.battle.corroded.at_foe.foe": "100059:2029",
 }
 ## Words of a Pokémon about another, by both Pokémon's sides, each the
 ## first of seven lines in a row: a target of the foe's side, wild
@@ -528,6 +540,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.psychic_terrain": "100060:346",
 	"wg.battle.psychic_terrain.ended": "100060:347",
 	"wg.battle.disguise": "100060:364",
+	"wg.battle.teatime": "100060:404",
+	"wg.battle.cannot_use_it": "100060:508",
 	"wg.battle.stance_change.blade": "100018:252",
 	"wg.battle.stance_change.shield": "100018:253",
 }
@@ -561,6 +575,7 @@ static func labels() -> Dictionary[String, String]:
 				"%s:%d" % [place[0], int(place[1]) + variant]
 			)
 	all.merge(STOLE_LINES)
+	all.merge(CORRODED_LINES)
 	for key: String in TWO_SIDED_LINES:
 		for index in TWO_SIDED_VARIANTS.size():
 			all[key + TWO_SIDED_VARIANTS[index]] = "100019:%d" % (TWO_SIDED_LINES[key] + index)
@@ -685,6 +700,14 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.bestowed")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target", "ITEM2(0002)": "item"}
+		elif key.begins_with("wg.battle.corroded"):
+			# English says the item in a code of its own.
+			all[key] = {
+				"PKNICK(0000)": "pokemon",
+				"PKNICK(0001)": "target",
+				"0109(0002)": "item",
+				"ITEM2(0002)": "item"
+			}
 		elif (
 			key.begins_with("wg.battle.pumped")
 			or key.begins_with("wg.battle.obtained")
