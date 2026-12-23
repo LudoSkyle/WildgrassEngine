@@ -6,6 +6,7 @@ extends "res://tests/support/ability_suite.gd"
 const BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const BattleGas := preload("res://addons/wildgrass/battle/battle_gas.gd")
 const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const Statuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const ComingAndGoing := preload("res://addons/wildgrass/battle/battle_coming_and_going.gd")
 const FILLED := "wg.battle.neutralizing_gas"
@@ -167,6 +168,19 @@ func test_an_illusion_wears_off_in_the_gas() -> void:
 	assert_object(battle.active(1).illusion).is_not_null()
 	assert_array(_out(battle, 1)).contains(["wg.battle.illusion_off"])
 	assert_object(battle.active(1).illusion).is_null()
+
+
+func test_an_ability_acting_as_one_leaves_does_nothing_in_the_gas() -> void:
+	for ability: StringName in [&"regenerator", &"natural_cure"]:
+		var battle := _start([_mon(ability), _mon()], [_mon(GAS)])
+		var own := battle.active(0)
+		own.hp = 10
+		Statuses.give_status(battle, own, &"burn", null)
+		assert_str(String(own.status)).is_equal("burn")
+		_out(battle, 1)
+		assert_int(own.hp).is_equal(10)
+		assert_str(String(own.status)).is_equal("burn")
+		assert_str(String(own.ability)).is_equal(String(ability))
 
 
 func test_a_neutralized_one_has_its_ability_back_off_the_field() -> void:

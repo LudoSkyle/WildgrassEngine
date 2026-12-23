@@ -3,7 +3,7 @@ extends "res://tests/support/ability_suite.gd"
 # Protosynthesis and Quark Drive: the highest stat raised in the sun, on
 # Electric Terrain or by a Booster Energy.
 
-const BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const PROTO := "wg.battle.protosynthesis"
@@ -63,6 +63,9 @@ func test_each_stat_may_be_the_one_raised() -> void:
 		)
 		var factor := 1.5 if stat == &"speed" else 1.3
 		assert_dict(_raises(battle.active(1))).is_equal({stat: factor})
+		assert_int(BattleFormulas.stat_of(battle, battle.active(1), stat)).is_equal(
+			roundi(120 * factor)
+		)
 
 
 func test_a_tie_goes_to_the_first_and_the_stages_count() -> void:
@@ -176,3 +179,30 @@ func test_the_raise_is_gone_as_it_leaves_then_begins_anew() -> void:
 	battle.choose(WgBattleChoice.switch_to(0))
 	assert_array(_heard(battle.play_turn())).contains([PROTO])
 	assert_int(_raises(own).size()).is_equal(1)
+
+
+func test_a_blow_dealt_and_taken_feels_the_raise() -> void:
+	var lost: Array[Array] = []
+	for stat: StringName in [&"", &"attack", &"defense"]:
+		var battle := _battle([_mon(&"", [&"tackle"])], [_mon(&"protosynthesis", [&"tackle"])])
+		battle.active(1).moves[0].pp = 10
+		_even(battle.active(1), stat)
+		if stat != &"":
+			Weather.start(battle, &"sunny", battle.active(0))
+			battle.active(1).set_basis(stat, 100)
+		_turn(battle)
+		lost.append(
+			[
+				battle.active(0).max_hp - battle.active(0).hp,
+				battle.active(1).max_hp - battle.active(1).hp
+			]
+		)
+	assert_int(lost[1][0]).is_greater(lost[0][0])
+	assert_int(lost[1][1]).is_equal(lost[0][1])
+	assert_int(lost[2][0]).is_equal(lost[0][0])
+	assert_int(lost[2][1]).is_less(lost[0][1])
+
+
+func test_the_sun_of_desolate_land_too() -> void:
+	var battle := _battle([_mon(&"desolate_land")], [_mon(&"protosynthesis")])
+	assert_int(_raises(battle.active(1)).size()).is_equal(1)

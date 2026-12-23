@@ -3254,7 +3254,8 @@ Tests: `tests/battle/later_form_abilities_test.gd::test_zero_to_hero_changes_as_
 As its holder comes in, before anything else: its banner, "Neutralizing gas
 filled the area!", then every other battler there has no ability (Intimidate
 scares no one, a primal weather ends, an illusion wears off), and those who
-come after too, unsaid.
+come after too, unsaid. One leaving stays so till it is out (Regenerator
+heals nothing).
 
 - **Given** Intimidate facing Neutralizing Gas, **when** the battle starts,
   **then** the gas's words alone, no stat lowered.
@@ -3263,7 +3264,8 @@ Tests: `tests/battle/neutralizing_gas_test.gd::test_the_gas_comes_before_any_ent
 `tests/battle/neutralizing_gas_test.gd::test_who_comes_in_the_gas_has_no_ability_and_nothing_is_said_again`,
 `tests/battle/neutralizing_gas_test.gd::test_the_weather_is_felt_again_as_the_gas_silences_air_lock`,
 `tests/battle/neutralizing_gas_test.gd::test_a_primal_weather_ends_as_the_gas_comes`,
-`tests/battle/neutralizing_gas_test.gd::test_an_illusion_wears_off_in_the_gas`
+`tests/battle/neutralizing_gas_test.gd::test_an_illusion_wears_off_in_the_gas`,
+`tests/battle/neutralizing_gas_test.gd::test_an_ability_acting_as_one_leaves_does_nothing_in_the_gas`
 
 ### ABL-244 Some abilities are kept from the gas
 
@@ -3318,6 +3320,8 @@ transformed.
   × 1.3 till it ends.
 
 Tests: `tests/battle/paradox_abilities_test.gd::test_each_stat_may_be_the_one_raised`,
+`tests/battle/paradox_abilities_test.gd::test_a_blow_dealt_and_taken_feels_the_raise`,
+`tests/battle/paradox_abilities_test.gd::test_the_sun_of_desolate_land_too`,
 `tests/battle/paradox_abilities_test.gd::test_a_tie_goes_to_the_first_and_the_stages_count`,
 `tests/battle/paradox_abilities_test.gd::test_the_raise_keeps_its_stat_then_ends_with_the_sun`,
 `tests/battle/paradox_abilities_test.gd::test_another_item_or_ability_raises_nothing`,

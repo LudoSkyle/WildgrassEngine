@@ -746,9 +746,14 @@ func _recall(battler: WgBattler) -> void:
 	battler.raised_on = -1
 	battler.lowered_on = -1
 	battler.add_type(&"")
+	# Its ability stays suppressed till it is out (`enter()`: Regenerator).
+	var gas := battler.effect(&"neutralized")
 	for effect in battler.effects:
-		effect.kill()
+		if effect != gas:
+			effect.kill()
 	battler.effects.clear()
+	if gas != null:
+		battler.effects.append(gas)
 	battler.hidden = false
 	if battler.status_effect != null and battler.status_effect.has_method(&"reset"):
 		battler.status_effect.call(&"reset")

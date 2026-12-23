@@ -16,6 +16,8 @@ func _init() -> void:
 func deal_effect(
 	battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
+	if user.effect(&"commanded") == null:
+		return true
 	for ally in battle.allies_of(user):
 		if _Commander.commands(ally) and ally.form < STATS.size():
 			_BattleStatuses.change_stage(battle, user, STATS[ally.form], 1, user, move)

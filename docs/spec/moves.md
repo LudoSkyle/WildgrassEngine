@@ -4807,6 +4807,7 @@ one, it only hits.
 
 Tests: `tests/battle/commander_test.gd::test_order_up_raises_the_stat_of_the_commander_s_form`,
 `tests/battle/commander_test.gd::test_order_up_without_a_commander_only_hits`,
+`tests/battle/commander_test.gd::test_order_up_of_another_ally_raises_nothing`,
 `tests/battle/commander_test.gd::test_order_up_raises_whatever_its_chance_even_with_sheer_force`
 
 ## Switches and items

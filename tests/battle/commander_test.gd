@@ -221,6 +221,29 @@ func test_order_up_without_a_commander_only_hits() -> void:
 	assert_int(battle.active(1).hp).is_less(battle.active(1).max_hp)
 
 
+func test_order_up_of_another_ally_raises_nothing() -> void:
+	var battle := _world.battle(
+		[_mon(&"", [&"splash"], &"dondozo"), _tatsugiri(), _mon(&"", [&"order_up"])],
+		[_mon(), _mon(), _mon()],
+		1,
+		&"trainer"
+	)
+	battle.setup.triple = true
+	battle.start()
+	var other: WgBattler = battle.sides[0][2]
+	assert_bool(Commander.commands(battle.sides[0][1])).is_true()
+	battle.use_move(other, _world.moves.find(&"order_up"), 0, 1, 1)
+	assert_int((battle.sides[1][1] as WgBattler).hp).is_less(
+		(battle.sides[1][1] as WgBattler).max_hp
+	)
+	assert_int(other.stages[&"attack"]).is_equal(0)
+	# Nor does that ally's own form count for Dondozo.
+	(battle.sides[0][1] as WgBattler).form = 2
+	battle.use_move(battle.sides[0][0], _world.moves.find(&"order_up"), 0, 1, 0)
+	assert_int(battle.active(0).stages[&"attack"]).is_equal(2)
+	assert_int(battle.active(0).stages[&"speed"]).is_equal(3)
+
+
 func test_order_up_raises_whatever_its_chance_even_with_sheer_force() -> void:
 	_change(&"order_up", {"effect_chance": 1})
 	var battle := _pair([&"order_up"])

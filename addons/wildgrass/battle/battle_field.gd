@@ -514,6 +514,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	if not with.is_alive():
 		_BattleEnd.check_over(battle)
 	if who != null and who != with:
+		who.effects.clear()
 		who.ability = who.own_ability
 		var form := who.form_data()
 		if form != null:
