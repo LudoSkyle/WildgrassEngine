@@ -13,7 +13,7 @@ func on_move_ability_immunity(
 ) -> bool:
 	if target != holder or move.effect != &"ohko":
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	return true
@@ -35,7 +35,7 @@ func damage_from_move(
 		or amount < target.hp
 	):
 		return amount
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return amount
 	var banner := WgBattleEvent.of(&"ability", holder)
 	banner.what = name

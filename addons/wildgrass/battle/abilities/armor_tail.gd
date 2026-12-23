@@ -18,7 +18,7 @@ func on_move_prevention_foe(
 		return &""
 	if _BattleField.priority_of(battle, user, move) < 1:
 		return &""
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return &""
 	show_banner(battle)
 	battle.say("wg.battle.cannot_use", {"pokemon": user.name(), "move": move.name}, user)

@@ -13,7 +13,7 @@ func on_move_prevention_target(
 ) -> bool:
 	if target != holder or user.side != holder.side or move.category == WgMove.Category.STATUS:
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	show_banner(battle)
 	battle.say("wg.battle.telepathy", {"pokemon": holder.name()}, holder)

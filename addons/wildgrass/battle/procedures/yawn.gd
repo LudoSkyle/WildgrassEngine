@@ -64,7 +64,10 @@ func _kept_off(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 		or target.effect(&"drowsiness") != null
 		or _Substitute.meets(user, target, move)
 		or target.ability in KEEPING_AWAKE
-		or (target.ability == &"leaf_guard" and _BattleField.weather_felt(battle) == &"sunny")
+		or (
+			target.ability == &"leaf_guard"
+			and _BattleField.weather_felt(battle, target) == &"sunny"
+		)
 		or (target.pokemon.species == METEOR_SPECIES and target.form == METEOR_FORM)
 	)
 

@@ -323,19 +323,20 @@ static func weather_effect(battle: WgBattle) -> WgBattleEffect:
 ## none. A primal weather is named as what it counts as (extremely harsh
 ## sunlight as `sunny`, heavy rain as `rain`: `COUNTS_AS` of
 ## `effects/weather.gd`), as the reference's readers; strong winds by
-## their own name.
-static func weather_felt(battle: WgBattle) -> StringName:
+## their own name. `by`, given, is who feels it: none of the sun nor of the
+## rain under its Utility Umbrella (`sheltered()` of `effects/weather.gd`).
+static func weather_felt(battle: WgBattle, by: WgBattler = null) -> StringName:
 	var felt := weather_effect(battle)
-	if felt == null:
+	if felt == null or (by != null and _Weather.sheltered(battle, by, felt.name)):
 		return &""
 	return _Weather.COUNTS_AS.get(felt.name, felt.name)
 
 
 ## True if the battle feels `weather`; snow counts as hail too, for what
 ## reads either (Blizzard, Aurora Veil, Slush Rush…), as the reference's
-## `global_snowing?`.
-static func feels(battle: WgBattle, weather: StringName) -> bool:
-	var felt := weather_felt(battle)
+## `global_snowing?`. `by`, given, is who feels it, as `weather_felt()`.
+static func feels(battle: WgBattle, weather: StringName, by: WgBattler = null) -> bool:
+	var felt := weather_felt(battle, by)
 	return felt == weather or (felt == &"snow" and weather == &"hail")
 
 

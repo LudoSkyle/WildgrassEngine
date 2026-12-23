@@ -7,7 +7,7 @@ const _WEIGHTS: Array[float] = [10.0, 25.0, 50.0, 100.0, 200.0]
 
 
 func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, _move: WgMove) -> int:
-	var weight := target.weight(not _BattleAbilities.breaks_the_mold(battle, user))
+	var weight := target.weight(not _BattleAbilities.breaks_the_mold(battle, user, target))
 	var index := 0
 	while index < _WEIGHTS.size() and weight >= _WEIGHTS[index]:
 		index += 1

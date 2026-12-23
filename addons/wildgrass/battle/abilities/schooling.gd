@@ -51,7 +51,7 @@ func on_status_prevention(
 ) -> StringName:
 	if name != &"shields_down" or target != holder or holder.look_form() != 0:
 		return &""
-	if launcher == null or _BattleAbilities.breaks_the_mold(battle, launcher):
+	if launcher == null or _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return &""
 	show_banner(battle)
 	return PREVENT

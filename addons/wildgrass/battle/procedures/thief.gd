@@ -20,7 +20,10 @@ func deal_effect(
 	for target in targets:
 		if not user.is_alive() or not user.held_item.is_empty():
 			continue
-		if not _Items.can_lose(battle, target, user):
+		if (
+			not _Items.can_lose(battle, target, user)
+			or not _Items.can_receive(battle, user, target.held_item)
+		):
 			continue
 		_Items.say_stolen(battle, user, target)
 		_Items.steal(battle, user, target, user, move)

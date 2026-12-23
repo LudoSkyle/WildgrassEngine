@@ -19,7 +19,7 @@ func on_stat_decrease_prevention(
 ) -> StringName:
 	if target != holder or launcher == holder:
 		return &""
-	if name != &"full_metal_body" and _BattleAbilities.breaks_the_mold(battle, launcher):
+	if name != &"full_metal_body" and _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return &""
 	show_banner(battle)
 	battle.say("wg.battle.stats_not_lowered", {"pokemon": holder.name()}, holder)

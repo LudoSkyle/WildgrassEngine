@@ -449,4 +449,6 @@ static func damage(
 ## True if `holder`'s Unaware leaves `other`'s stages out (design 41, batch
 ## 37): unless `other` breaks the mold.
 static func _unaware(battle: WgBattle, holder: WgBattler, other: WgBattler) -> bool:
-	return holder.ability == &"unaware" and not _BattleAbilities.breaks_the_mold(battle, other)
+	return (
+		holder.ability == &"unaware" and not _BattleAbilities.breaks_the_mold(battle, other, holder)
+	)

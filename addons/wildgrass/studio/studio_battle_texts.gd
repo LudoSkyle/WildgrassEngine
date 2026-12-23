@@ -239,6 +239,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.quick_claw": "100019:1031",
 	"wg.battle.white_herb": "100019:1016",
 	"wg.battle.throat_spray": "100019:950",
+	"wg.battle.mirror_herb": "100019:1253",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
