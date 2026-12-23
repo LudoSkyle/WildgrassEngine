@@ -13,6 +13,8 @@ const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.
 const _Rattled := preload("res://addons/wildgrass/battle/abilities/rattled.gd")
 
 const IMMUNE: Array[StringName] = [&"own_tempo", &"oblivious", &"inner_focus", &"scrappy"]
+## The ability that raises its holder's Attack a stage instead, its banner first.
+const GUARD_DOG := &"guard_dog"
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
@@ -23,10 +25,12 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 		return
 	show_banner(battle)
 	for foe in foes:
-		if foe.ability in IMMUNE:
+		if foe.ability in IMMUNE or foe.ability == GUARD_DOG:
 			var banner := WgBattleEvent.of(&"ability", foe)
 			banner.what = foe.ability
 			battle.events.append(banner)
+			if foe.ability == GUARD_DOG:
+				_BattleStatuses.change_stage(battle, foe, &"attack", 1, with)
 		elif _BattleStatuses.change_stage(battle, foe, &"attack", -1, with):
 			var rattled := _BattleField.ability_of(battle, foe) as _Rattled
 			if rattled != null:

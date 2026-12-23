@@ -5202,6 +5202,18 @@ msgstr "This key is already assigned to '{action}'. Use it anyway?"
 msgid "wg.controls.needed"
 msgstr "{action} needs at least one key."
 
+msgid "wg.battle.fickle_beam"
+msgstr "{pokemon} is going all out for this attack!"
+
+msgid "wg.battle.poltergeist"
+msgstr "{pokemon} is about to be attacked by its {item}!"
+
+msgid "wg.battle.poltergeist.wild"
+msgstr "The wild {pokemon} is about to be attacked by its {item}!"
+
+msgid "wg.battle.poltergeist.foe"
+msgstr "The opposing {pokemon} is about to be attacked by its {item}!"
+
 msgid "wg.battle.mimic"
 msgstr "{pokemon} learned {move}!"
 
@@ -5504,6 +5516,33 @@ msgstr "Being hit by {move} charged the wild {pokemon} with power!"
 
 msgid "wg.battle.charged_up.foe"
 msgstr "Being hit by {move} charged the opposing {pokemon} with power!"
+
+msgid "wg.battle.mimicry"
+msgstr "{pokemon}'s type changed to {type}!"
+
+msgid "wg.battle.mimicry.wild"
+msgstr "The wild {pokemon}'s type changed to {type}!"
+
+msgid "wg.battle.mimicry.foe"
+msgstr "The opposing {pokemon}'s type changed to {type}!"
+
+msgid "wg.battle.mimicry.ended"
+msgstr "{pokemon} returned to its original type!"
+
+msgid "wg.battle.mimicry.ended.wild"
+msgstr "The wild {pokemon} returned to its original type!"
+
+msgid "wg.battle.mimicry.ended.foe"
+msgstr "The opposing {pokemon} returned to its original type!"
+
+msgid "wg.battle.zero_to_hero"
+msgstr "{pokemon} underwent a heroic transformation!"
+
+msgid "wg.battle.zero_to_hero.wild"
+msgstr "The wild {pokemon} underwent a heroic transformation!"
+
+msgid "wg.battle.zero_to_hero.foe"
+msgstr "The opposing {pokemon} underwent a heroic transformation!"
 
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"

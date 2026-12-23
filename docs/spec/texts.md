@@ -1121,6 +1121,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hadron_engine` | {pokemon} turned the ground into Electric Terrain, energizing its futuristic engine! (Hadron Engine, the terrain it brings) | `100066:1694` |
 | `wg.battle.hadron_engine.already` | {pokemon} used the Electric Terrain to energize its futuristic engine! (Hadron Engine, on Electric Terrain already) | `100066:1698` |
 | `wg.battle.charged_up` | Being hit by {move} charged {pokemon} with power! (Electromorphosis, Wind Power) | `100066:1614` |
+| `wg.battle.mimicry` | {pokemon}'s type changed to {type}! () | `100059:1212` |
+| `wg.battle.mimicry.ended` | {pokemon} returned to its original type! () | `100059:2002` |
+| `wg.battle.zero_to_hero` | {pokemon} underwent a heroic transformation! () | `100066:1618` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |
@@ -1223,6 +1226,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.zen_mode` | Zen Mode triggered! (Zen Mode, naming no Pokémon) | `100018:191` |
 | `wg.battle.zen_mode.ended` | Zen Mode ended! | `100018:192` |
 | `wg.battle.harvested` | {pokemon} harvested one {item}! (Harvest) | `100019:475` |
+| `wg.battle.poltergeist` | {pokemon} is about to be attacked by its {item}! (Poltergeist) | `100066:1470` |
+| `wg.battle.fickle_beam` | {pokemon} is going all out for this attack! (Fickle Beam at twice its power) | `100066:1758` |
 | `wg.battle.symbiosis` | {pokemon} shared its {item} with {ally}! (Symbiosis) | `100019:1219` |
 | `wg.battle.disguise` | Its disguise served it as a decoy! (Disguise) | `100060:364` |
 | `wg.battle.teatime` | It’s teatime! Everyone dug in to their Berries! (Teatime) | `100060:404` |

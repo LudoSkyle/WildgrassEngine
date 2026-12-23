@@ -162,6 +162,19 @@ func test_payback_after_a_target_that_moved_with_no_damage_doubles_in_the_turn()
 	assert_int(lost[0]).is_equal(BattleFormulas.damage(battle, own, foe, payback, false, 100))
 
 
+func test_payback_does_not_double_on_a_target_sent_out_this_turn_having_acted_before() -> void:
+	var battle := _battle([&"splash"], [&"payback"])
+	var back: WgBattler = battle.sides[0][1]
+	var foe: WgBattler = battle.sides[1][0]
+	# It acted on its last turn out.
+	back.acted = true
+	battle.choose(WgBattleChoice.switch_to(1))
+	var payback := _world.moves.find(&"payback")
+	assert_int(_lost(battle.play_turn(), back)[0]).is_equal(
+		BattleFormulas.damage(battle, foe, back, payback, false, 50)
+	)
+
+
 # --- Retaliate --------------------------------------------------------------------
 
 
