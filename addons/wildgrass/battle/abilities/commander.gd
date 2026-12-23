@@ -24,8 +24,8 @@ func reaches_allies() -> bool:
 	return true
 
 
-func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
-	if with.side != holder.side or not holder.on_field() or not holder.is_alive():
+func on_switch_event(battle: WgBattle, _who: WgBattler, _with: WgBattler) -> void:
+	if not holder.on_field() or not holder.is_alive():
 		return
 	if commands(holder) or not COMMANDED.has(holder.pokemon.species):
 		return
@@ -45,7 +45,6 @@ func _take(battle: WgBattle, ally: WgBattler) -> void:
 		var effect := holder.effect(name_of)
 		if effect != null:
 			effect.kill()
-			holder.effects.erase(effect)
 	ally.add_effect(_Commanded.new())
 	holder.add_effect(_Commanding.new(ally))
 	battle.show_reach()

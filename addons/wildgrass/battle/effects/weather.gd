@@ -23,6 +23,7 @@
 ## (`COUNTS_AS`), as the reference's.
 extends WgBattleEffect
 
+const _OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach.gd")
 const _BattleAnimate := preload("res://addons/wildgrass/battle/battle_animate.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
@@ -183,8 +184,15 @@ static func end(battle: WgBattle) -> void:
 	_BattleField.tell_weather(battle)
 
 
-func mod1_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool) -> float:
-	if not felt:
+## True if `battler` holds a working Utility Umbrella and `weather` is the
+## sun or the rain, primal or not: it does not feel it, as the main games.
+## The item has no effect of its own.
+static func sheltered(battle: WgBattle, battler: WgBattler, weather: StringName) -> bool:
+	return FACTORS.has(weather) and battler.active_item(battle) == &"utility_umbrella"
+
+
+func mod1_multiplier(_user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
+	if not felt or (target != null and sheltered(current_battle, target, name)):
 		return 1.0
 	var factors: Dictionary = FACTORS.get(name, {})
 	return float(factors.get(move.type, 1.0))
@@ -275,8 +283,15 @@ func spares(battle: WgBattle, battler: WgBattler) -> bool:
 		or types.any(battler.has_type)
 		or battler.ability in abilities
 		or battler.active_item(battle) == SPARED_ITEM
-		or battler.effect(&"out_of_reach") != null
+		or _is_sheltered(battler)
 	)
+
+
+## True if `battler` is out of reach where no weather gets (Dig), not in its
+## ally's mouth (Commander).
+static func _is_sheltered(battler: WgBattler) -> bool:
+	var away := battler.effect(&"out_of_reach") as _OutOfReach
+	return away != null and away.sheltered
 
 
 ## Each battler on the field it doesn't spare, by place: the player's

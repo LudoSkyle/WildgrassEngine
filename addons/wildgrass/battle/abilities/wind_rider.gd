@@ -19,7 +19,7 @@ func on_move_prevention_target(
 		return false
 	if move.category == WgMove.Category.STATUS and not move.has_flag(&"reflectable"):
 		return false
-	if _BattleAbilities.breaks_the_mold(battle, user):
+	if _BattleAbilities.breaks_the_mold(battle, user, holder):
 		return false
 	_rise(battle)
 	return true

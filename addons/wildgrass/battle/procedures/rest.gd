@@ -84,7 +84,7 @@ func _keeper(battle: WgBattle, user: WgBattler) -> WgAbilityEffect:
 	if own != null:
 		if own.name in KEEPING_AWAKE:
 			return own
-		if own.name == &"leaf_guard" and _BattleField.weather_felt(battle) == &"sunny":
+		if own.name == &"leaf_guard" and _BattleField.weather_felt(battle, user) == &"sunny":
 			return own
 	for ally in battle.allies_of(user):
 		var veil := _BattleField.ability_of(battle, ally)

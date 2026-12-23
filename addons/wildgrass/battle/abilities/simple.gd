@@ -14,7 +14,7 @@ func on_stat_change(
 	launcher: WgBattler,
 	_move: WgMove
 ) -> int:
-	if target != holder or _BattleAbilities.breaks_the_mold(battle, launcher):
+	if target != holder or _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return stages
 	show_banner(battle)
 	return stages * 2

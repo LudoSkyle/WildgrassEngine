@@ -16,7 +16,10 @@ func on_move_ability_immunity(
 ) -> bool:
 	if move.target == &"all_pokemon":
 		return false
-	if move.category != WgMove.Category.STATUS or _BattleAbilities.breaks_the_mold(battle, user):
+	if (
+		move.category != WgMove.Category.STATUS
+		or _BattleAbilities.breaks_the_mold(battle, user, holder)
+	):
 		return false
 	show_banner(battle)
 	return true

@@ -14,7 +14,7 @@ func chance_of_hit_multiplier(user: WgBattler, target: WgBattler, _move: WgMove)
 		name == &"tangled_feet"
 		and target == holder
 		and holder.effect(&"confusion") != null
-		and not _BattleAbilities.breaks_the_mold(current_battle, user)
+		and not _BattleAbilities.breaks_the_mold(current_battle, user, holder)
 	):
 		return 0.5
 	return 1.0

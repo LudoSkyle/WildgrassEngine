@@ -72,6 +72,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"protosynthesis": _Paradox,
 	&"quark_drive": _Paradox,
 	&"commander": preload("res://addons/wildgrass/battle/abilities/commander.gd"),
+	&"opportunist": preload("res://addons/wildgrass/battle/abilities/opportunist.gd"),
 	&"poison_puppeteer": preload("res://addons/wildgrass/battle/abilities/poison_puppeteer.gd"),
 }
 

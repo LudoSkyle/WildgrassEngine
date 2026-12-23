@@ -3248,3 +3248,182 @@ Standing; it keeps it till the battle ends. Coming in again: its banner, then
 
 Tests: `tests/battle/later_form_abilities_test.gd::test_zero_to_hero_changes_as_it_leaves_and_says_so_once_back`,
 `tests/battle/later_form_abilities_test.gd::test_zero_to_hero_does_nothing_to_one_fainted_or_of_one_form`
+
+### ABL-243 Neutralizing Gas suppresses the other abilities on the field
+
+As its holder comes in, before anything else: its banner, "Neutralizing gas
+filled the area!", then every other battler there has no ability (Intimidate
+scares no one, a primal weather ends, an illusion wears off), and those who
+come after too, unsaid.
+
+- **Given** Intimidate facing Neutralizing Gas, **when** the battle starts,
+  **then** the gas's words alone, no stat lowered.
+
+Tests: `tests/battle/neutralizing_gas_test.gd::test_the_gas_comes_before_any_entry_and_silences_the_others`,
+`tests/battle/neutralizing_gas_test.gd::test_who_comes_in_the_gas_has_no_ability_and_nothing_is_said_again`,
+`tests/battle/neutralizing_gas_test.gd::test_the_weather_is_felt_again_as_the_gas_silences_air_lock`,
+`tests/battle/neutralizing_gas_test.gd::test_a_primal_weather_ends_as_the_gas_comes`,
+`tests/battle/neutralizing_gas_test.gd::test_an_illusion_wears_off_in_the_gas`
+
+### ABL-244 Some abilities are kept from the gas
+
+Those of `NEVER_NEUTRALIZED` (`battle_gas.gd`: Disguise, Ice Face,
+Multitype…) and the one an Ability Shield keeps, as it keeps Good as Gold,
+Mirror Armor, Wind Rider, Purifying Salt and Ice Face from a mold breaker.
+
+- **Given** Intimidate with an Ability Shield, **when** it faces Neutralizing
+  Gas, **then** it scares.
+
+Tests: `tests/battle/neutralizing_gas_test.gd::test_some_abilities_are_never_neutralized`,
+`tests/battle/neutralizing_gas_test.gd::test_an_ability_shield_keeps_its_holder_s`,
+`tests/battle/later_form_abilities_test.gd::test_an_ability_shield_keeps_the_later_abilities_from_a_mold_breaker`
+
+Why: Better than the reference, which keeps every ability no move changes
+(Hunger Switch, Protosynthesis, Commander); the main games suppress those
+(Bulbapedia and Poképédia).
+
+### ABL-245 The abilities come back as the gas goes
+
+Its last holder fainted, its ability changed or suppressed, or about to leave
+the field: "The effects of the neutralizing gas wore off!", then each ability
+comes in as on entering, the fastest first, but Unnerve and Imposter, silent.
+Nothing said once the battle is over. One off the field has its own.
+
+- **Given** Neutralizing Gas facing Intimidate, **when** it is switched out,
+  **then** the words, then Intimidate on it, not on who replaces it.
+
+Tests: `tests/battle/neutralizing_gas_test.gd::test_the_abilities_come_back_as_on_entering_before_the_holder_leaves`,
+`tests/battle/neutralizing_gas_test.gd::test_the_gas_ends_as_its_holder_faints`,
+`tests/battle/neutralizing_gas_test.gd::test_the_gas_ends_as_its_holder_faints_out_of_an_action`,
+`tests/battle/neutralizing_gas_test.gd::test_one_rotated_out_has_its_ability_back_unsaid`,
+`tests/battle/neutralizing_gas_test.gd::test_the_gas_ends_as_its_holder_s_ability_is_suppressed_or_changed`,
+`tests/battle/neutralizing_gas_test.gd::test_the_gas_stays_while_another_holder_does`,
+`tests/battle/neutralizing_gas_test.gd::test_nothing_is_said_when_the_battle_ends_with_the_gas`,
+`tests/battle/neutralizing_gas_test.gd::test_unnerve_and_imposter_come_back_unsaid`,
+`tests/battle/neutralizing_gas_test.gd::test_the_gas_ends_for_the_fastest_first`,
+`tests/battle/neutralizing_gas_test.gd::test_a_neutralized_one_has_its_ability_back_off_the_field`
+
+Why: Better than the reference, which gives them back once the holder left;
+the main games', before (Bulbapedia and Poképédia).
+
+### ABL-246 Protosynthesis raises its holder's highest stat in the sun
+
+Its banner, "The harsh sunlight activated {pokemon}'s Protosynthesis!",
+"{pokemon}'s Attack was heightened!": × 1.3, Speed × 1.5. Its stages count;
+of a tie, Attack, Defense, Sp. Atk, Sp. Def, then Speed. The stat stays the
+same till the sun ends, said; even under a Utility Umbrella; not one
+transformed.
+
+- **Given** a holder of even stats, **when** the sun comes, **then** Attack
+  × 1.3 till it ends.
+
+Tests: `tests/battle/paradox_abilities_test.gd::test_each_stat_may_be_the_one_raised`,
+`tests/battle/paradox_abilities_test.gd::test_a_tie_goes_to_the_first_and_the_stages_count`,
+`tests/battle/paradox_abilities_test.gd::test_the_raise_keeps_its_stat_then_ends_with_the_sun`,
+`tests/battle/paradox_abilities_test.gd::test_another_item_or_ability_raises_nothing`,
+`tests/battle/paradox_abilities_test.gd::test_a_transformed_one_raises_nothing`
+
+Why: Better than the reference, which draws the stat anew at each change of
+weather and says nothing as the raise ends.
+
+### ABL-247 Quark Drive does the same on Electric Terrain
+
+With its own words; grounded or not.
+
+- **Given** Quark Drive, **when** Electric Terrain starts then ends, **then**
+  its highest stat raised, then no more.
+
+Tests: `tests/battle/paradox_abilities_test.gd::test_quark_drive_on_electric_terrain_alone`
+
+### ABL-248 A Booster Energy does it without the sun nor the terrain
+
+As its holder comes in, or once the sun or the terrain ended: the item's
+banner, "{pokemon} used its Booster Energy to activate Protosynthesis!", the
+item used up. The raise lasts till the holder leaves the field, whatever the
+weather.
+
+- **Given** Protosynthesis with a Booster Energy in the sun, **when** the sun
+  ends, **then** its end said, then the item used.
+
+Tests: `tests/battle/paradox_abilities_test.gd::test_the_booster_is_used_up_as_the_holder_comes_in_and_lasts`,
+`tests/battle/paradox_abilities_test.gd::test_the_booster_waits_for_the_sun_to_end`,
+`tests/battle/paradox_abilities_test.gd::test_the_raise_is_gone_as_it_leaves_then_begins_anew`
+
+### ABL-249 Commander puts Tatsugiri in Dondozo's mouth
+
+On the field together, either coming last: its banner, "{pokemon} was
+swallowed by {target} and became {target}'s commander!", the ally's five
+stats +2. One ally has one commander, once.
+
+- **Given** a double, Tatsugiri with Commander, **when** Dondozo comes in,
+  **then** its five stats +2.
+
+Tests: `tests/battle/commander_test.gd::test_it_commands_as_it_comes_in_with_its_ally_raised`,
+`tests/battle/commander_test.gd::test_it_commands_its_ally_coming_later_too`,
+`tests/battle/commander_test.gd::test_no_command_without_the_two_species`,
+`tests/battle/commander_test.gd::test_a_second_commander_finds_no_room`,
+`tests/battle/commander_test.gd::test_a_commander_takes_one_ally_alone`,
+`tests/battle/commander_test.gd::test_one_leaving_or_fainted_commands_no_one_coming`,
+`tests/battle/commander_test.gd::test_one_leaving_beside_a_dondozo_commands_no_one`
+
+### ABL-250 The commander is out of reach and does nothing
+
+No choice is asked, a move already chosen or charging is dropped, and no move
+reaches it; a sandstorm or poison still hurts it. It is back once its ally
+faints.
+
+- **Given** a commander, **when** a foe aims Tackle at it, **then** it
+  avoids it.
+
+Tests: `tests/battle/commander_test.gd::test_the_commander_does_nothing_and_is_not_asked`,
+`tests/battle/commander_test.gd::test_no_move_reaches_the_commander`,
+`tests/battle/commander_test.gd::test_the_commander_s_own_charge_is_over`,
+`tests/battle/commander_test.gd::test_a_move_locked_in_is_over_at_once`,
+`tests/battle/commander_test.gd::test_a_sandstorm_still_hurts_the_commander`,
+`tests/battle/commander_test.gd::test_the_commander_comes_back_as_its_ally_faints`
+
+### ABL-251 Neither the commander nor its ally leaves the field
+
+A switch is refused, "{pokemon} can't escape!", or not made if chosen before;
+Whirlwind fails; U-turn only hits. The ally stays held once its commander
+fainted.
+
+- **Given** a commanded Dondozo, **when** it uses U-turn, **then** its blow is
+  dealt and it stays.
+
+Tests: `tests/battle/commander_test.gd::test_neither_leaves_the_field`,
+`tests/battle/commander_test.gd::test_another_s_switch_is_not_refused`,
+`tests/battle/commander_test.gd::test_a_switch_chosen_before_the_command_is_not_made`,
+`tests/battle/commander_test.gd::test_u_turn_deals_its_blow_and_its_user_stays`,
+`tests/battle/commander_test.gd::test_its_ally_stays_held_once_the_commander_faints`
+
+### ABL-252 Opportunist takes the rises of a foe's stats
+
+Once the action is over, those of one stat added up; at once outside one: its
+banner, then each rise. Not an ally's, nor one taken by copying (another
+Opportunist, a Mirror Herb).
+
+- **Given** Opportunist, **when** a foe raises its Attack by 1 and its Speed by
+  2 in a move, **then** its own too, one banner, after the move.
+
+Tests: `tests/battle/opportunist_test.gd::test_each_rise_is_taken_once_the_move_is_over`,
+`tests/battle/opportunist_test.gd::test_the_rises_of_one_stat_add_up`,
+`tests/battle/opportunist_test.gd::test_outside_an_action_at_once_and_not_a_fall`,
+`tests/battle/opportunist_test.gd::test_two_opportunists_do_not_copy_each_other`,
+`tests/battle/opportunist_test.gd::test_an_ally_s_rise_is_not_taken`,
+`tests/battle/opportunist_test.gd::test_one_fainted_takes_nothing`
+
+Why: Better than the reference, which copies each rise as it happens, in the
+move; the main games add them up after it (Bulbapedia).
+
+### ABL-253 Opportunist takes a foe's Focus Energy or Dragon Cheer
+
+Its banner, "{pokemon} is getting pumped!", with the critical stages its own
+type gets; not one focused already.
+
+- **Given** Opportunist, **when** a foe uses Focus Energy, **then** its
+  critical stage +2 too.
+
+Tests: `tests/battle/opportunist_test.gd::test_focus_energy_is_taken_unless_focused_already`,
+`tests/battle/opportunist_test.gd::test_a_focus_taken_by_copying_is_not_taken`,
+`tests/battle/opportunist_test.gd::test_dragon_cheer_is_taken_by_the_holder_s_own_type`

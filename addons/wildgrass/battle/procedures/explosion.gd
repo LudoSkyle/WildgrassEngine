@@ -10,7 +10,7 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
-	if _damp(battle) and not _BattleAbilities.breaks_the_mold(battle, user):
+	if _damp(battle, user):
 		battle.say("wg.battle.failed")
 		return false
 	return super(battle, user, move, targets)
@@ -34,9 +34,12 @@ func on_failure(
 		battle.hurt(user, user.hp)
 
 
-static func _damp(battle: WgBattle) -> bool:
+## True if a Pokémon of Damp on the field stops `user`, not breaking its mold.
+static func _damp(battle: WgBattle, user: WgBattler) -> bool:
 	for side: Array in battle.sides:
 		for battler: WgBattler in side:
-			if battler.on_field() and battler.is_alive() and battler.ability == &"damp":
+			if not battler.on_field() or not battler.is_alive() or battler.ability != &"damp":
+				continue
+			if not _BattleAbilities.breaks_the_mold(battle, user, battler):
 				return true
 	return false

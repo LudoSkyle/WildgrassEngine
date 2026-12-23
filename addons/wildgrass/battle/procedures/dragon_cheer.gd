@@ -20,8 +20,7 @@ func deal_effect(
 ) -> bool:
 	for target in targets:
 		if _calm(target):
-			target.add_effect(_DragonCheer.new(battle, target))
-			battle.say("wg.battle.focused", {"pokemon": target.name()}, target)
+			_DragonCheer.take(battle, target, _DragonCheer.new(battle, target))
 	return true
 
 

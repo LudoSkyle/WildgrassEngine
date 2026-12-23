@@ -11,10 +11,10 @@ const HALVING: Array[StringName] = [&"rain", &"sandstorm", &"hail", &"snow"]
 ## In harsh sunlight at once, nothing asked (a Power Herb kept), as the
 ## reference's; else as any two-turn move.
 func shortcut(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
-	return _BattleField.weather_felt(battle) == &"sunny" or super(battle, user, move)
+	return _BattleField.weather_felt(battle, user) == &"sunny" or super(battle, user, move)
 
 
 func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> int:
 	var power := super(battle, user, target, move)
 	@warning_ignore("integer_division")
-	return power / 2 if _BattleField.weather_felt(battle) in HALVING else power
+	return power / 2 if _BattleField.weather_felt(battle, user) in HALVING else power

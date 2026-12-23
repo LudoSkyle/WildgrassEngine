@@ -314,3 +314,42 @@ func test_zero_to_hero_does_nothing_to_one_fainted_or_of_one_form() -> void:
 	_out(alone, 1)
 	assert_int(alone.sides[0][0].form).is_equal(0)
 	assert_array(_out(alone, 0)).not_contains(["ability 0 zero_to_hero"])
+
+
+func test_an_ability_shield_keeps_the_later_abilities_from_a_mold_breaker() -> void:
+	var item := WgItem.new()
+	item.id = &"ability_shield"
+	_world.items.register(item)
+	_species(&"eiscue", 2)
+	var lowering := [{"stat": &"attack", "stages": -1}]
+	_world._move(
+		&"dull",
+		&"normal",
+		WgMove.Category.STATUS,
+		0,
+		{"accuracy": 0, "effect": &"stat", "stat_changes": lowering}
+	)
+	_world._move(&"gust", &"normal", WgMove.Category.SPECIAL, 40, {"flags": [&"wind"]})
+	_world._move(&"shade", &"ghost", WgMove.Category.SPECIAL, 40)
+	for pair: Array in [
+		[&"good_as_gold", &"dull"],
+		[&"mirror_armor", &"dull"],
+		[&"wind_rider", &"gust"],
+		[&"purifying_salt", &"shade"],
+		[&"ice_face", &"tackle"]
+	]:
+		var broken := _outcome(pair[0], pair[1], &"mold_breaker", &"")
+		var kept := _outcome(pair[0], pair[1], &"mold_breaker", &"ability_shield")
+		assert_array(kept).is_equal(_outcome(pair[0], pair[1], &"", &""))
+		assert_array(kept).is_not_equal(broken)
+
+
+## The foe of `ability` hit by `move`: its HP, its Attack's stage, its form,
+## then the attacker's Attack's stage.
+func _outcome(ability: StringName, move: StringName, own: StringName, item: StringName) -> Array:
+	var foe := _mon(ability, [&"splash"], &"eiscue")
+	foe.held_item = item
+	var battle := _battle([_mon(own, [move])], [foe])
+	_turn(battle)
+	var hit := battle.active(1)
+	return [hit.hp, hit.stages[&"attack"], hit.form, battle.active(0).stages[&"attack"]]

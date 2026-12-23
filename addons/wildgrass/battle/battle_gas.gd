@@ -1,10 +1,11 @@
 ## Neutralizing Gas, as the main games: while a holder is on the field, the
 ## other battlers' abilities there are suppressed (`effects/neutralized.gd`),
-## but those of `NEVER_NEUTRALIZED`. It starts before anything as the holder
-## comes in: its banner, "Neutralizing gas filled the area!". The last holder
-## gone (fainted, its ability changed or suppressed) or about to leave: "The
-## effects of the neutralizing gas wore off!", then each ability it kept comes
-## in as on entering, the fastest first.
+## but those of `NEVER_NEUTRALIZED` and one an Ability Shield keeps. It
+## starts before anything as the holder comes in: its banner, "Neutralizing
+## gas filled the area!". The last holder gone (fainted, its ability changed
+## or suppressed) or about to leave: "The effects of the neutralizing gas
+## wore off!", then each ability it kept comes in as on entering, the
+## fastest first.
 ## Why: The reference keeps from it the abilities no move changes (Hunger
 ## Switch, Protosynthesis…), and gives them back once the holder left.
 extends RefCounted
@@ -57,6 +58,7 @@ static func settle(battle: WgBattle, leaving: WgBattler = null) -> void:
 			battler.ability.is_empty()
 			or battler.ability in NEVER_NEUTRALIZED
 			or battler.effect(&"neutralized") != null
+			or _BattleAbilities.shielded(battle, battler)
 		):
 			continue
 		for effect in _BattleField.each_effects(battle, [battler], false):
@@ -74,7 +76,6 @@ static func _clear(battle: WgBattle) -> void:
 			var effect := battler.effect(&"neutralized")
 			if effect != null:
 				effect.kill()
-				battler.effects.erase(effect)
 				if battler.on_field() and battler.is_alive():
 					freed.append(battler)
 	if not _BattleEnd.able(battle, 0) or not _BattleEnd.able(battle, 1):

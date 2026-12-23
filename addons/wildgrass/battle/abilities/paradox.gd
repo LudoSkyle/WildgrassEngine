@@ -28,7 +28,7 @@ var _by_item := false
 func on_switch_event(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	if who == holder and with != holder:
 		_stat = &""
-	elif with == holder:
+	else:
 		_settle(battle)
 
 

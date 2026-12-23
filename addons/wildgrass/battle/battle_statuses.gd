@@ -138,6 +138,10 @@ static func change_stage(
 		)
 	for effect in battle.each_effects([target]):
 		effect.on_stat_change_post(battle, target, stat, after - now, launcher, move)
+	if after > now and not target.copying_rises:
+		# Nothing drawn: a tie in speed would change the battle's draws.
+		for effect in _BattleField.each_effects(battle, battle.foes_of(target), false):
+			effect.on_foe_stat_rise(battle, target, stat, after - now)
 	return true
 
 

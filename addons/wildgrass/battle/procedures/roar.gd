@@ -81,4 +81,7 @@ static func _lone_wild(battle: WgBattle) -> bool:
 static func _held_fast(battle: WgBattle, user: WgBattler, target: WgBattler) -> bool:
 	if target.effect(&"ingrain") != null or target.effect(&"commanded") != null:
 		return true
-	return target.ability in HELD_FAST_BY and not _BattleAbilities.breaks_the_mold(battle, user)
+	return (
+		target.ability in HELD_FAST_BY
+		and not _BattleAbilities.breaks_the_mold(battle, user, target)
+	)

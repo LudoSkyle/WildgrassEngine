@@ -8,6 +8,6 @@ const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilitie
 func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _power: int) -> float:
 	if target != holder or move.type not in [&"fire", &"ice"]:
 		return 1.0
-	if _BattleAbilities.breaks_the_mold(current_battle, user):
+	if _BattleAbilities.breaks_the_mold(current_battle, user, holder):
 		return 1.0
 	return 0.5

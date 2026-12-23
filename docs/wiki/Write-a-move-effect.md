@@ -328,6 +328,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `corrosive_gas` | those around lose their item till the battle ends |
 | `doodle` | its user and its allies take its target's ability |
 | `dragon_cheer` | its allies' critical stage +1, a Dragon type's +2 |
+| `order_up` | `basic`, then its user's Attack, Defense or Speed +1 by its commander's form (Commander) |
 | `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
 | `full_crit` | always a critical hit |
 | `sacred_sword` | ignores the target's defense stages and evasion |

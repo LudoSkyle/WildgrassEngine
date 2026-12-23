@@ -43,27 +43,35 @@ func on_weather_change(battle: WgBattle, _felt: StringName, _last: StringName) -
 	_take(battle, _wanted(battle), true)
 
 
+## Its Utility Umbrella got or lost: the form follows at once.
+func on_post_item_change(
+	battle: WgBattle, target: WgBattler, _item: StringName, _launcher: WgBattler, _move: WgMove
+) -> void:
+	if target == holder:
+		_take(battle, _wanted(battle), true)
+
+
 func on_pre_ability_change(battle: WgBattle, _ability: StringName, target: WgBattler) -> void:
 	if target == holder:
 		_take(battle, 0, false)
 
 
 func stat_modifier(stat: StringName) -> float:
-	if name != &"flower_gift" or _BattleField.weather_felt(current_battle) != &"sunny":
+	if name != &"flower_gift" or _BattleField.weather_felt(current_battle, holder) != &"sunny":
 		return 1.0
 	if stat == &"attack":
 		return FACTOR
 	if stat != &"special_defense":
 		return 1.0
 	var acting := current_battle._acting
-	if acting != null and _BattleAbilities.breaks_the_mold(current_battle, acting):
+	if acting != null and _BattleAbilities.breaks_the_mold(current_battle, acting, holder):
 		return 1.0
 	return FACTOR
 
 
 func _wanted(battle: WgBattle) -> int:
 	var forms: Dictionary = FORMS.get(name, {})
-	return forms.get(_BattleField.weather_felt(battle), 0)
+	return forms.get(_BattleField.weather_felt(battle, holder), 0)
 
 
 ## Takes `form` (form 0 if its species lacks it), its banner first if

@@ -460,6 +460,8 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"room_service": preload("res://addons/wildgrass/battle/items/room_service.gd"),
 	&"eject_pack": preload("res://addons/wildgrass/battle/items/eject_pack.gd"),
 	&"throat_spray": preload("res://addons/wildgrass/battle/items/throat_spray.gd"),
+	&"mirror_herb": preload("res://addons/wildgrass/battle/items/mirror_herb.gd"),
+	&"blunder_policy": preload("res://addons/wildgrass/battle/items/blunder_policy.gd"),
 }
 
 

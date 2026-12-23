@@ -33,7 +33,7 @@ func on_status_prevention(
 	battle: WgBattle, target: WgBattler, status: StringName, launcher: WgBattler, _move: WgMove
 ) -> StringName:
 	var words := _words(target, status, launcher)
-	if words == "-" or _BattleAbilities.breaks_the_mold(battle, launcher):
+	if words == "-" or _BattleAbilities.breaks_the_mold(battle, launcher, holder):
 		return &""
 	show_banner(battle)
 	if not words.is_empty():

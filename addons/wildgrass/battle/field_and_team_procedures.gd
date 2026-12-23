@@ -39,6 +39,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"corrosive_gas": preload("res://addons/wildgrass/battle/procedures/corrosive_gas.gd"),
 	&"doodle": preload("res://addons/wildgrass/battle/procedures/doodle.gd"),
 	&"dragon_cheer": preload("res://addons/wildgrass/battle/procedures/dragon_cheer.gd"),
+	&"order_up": preload("res://addons/wildgrass/battle/procedures/order_up.gd"),
 }
 
 
