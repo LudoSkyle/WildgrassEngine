@@ -6,6 +6,7 @@ extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _BattleGas := preload("res://addons/wildgrass/battle/battle_gas.gd")
 const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
@@ -92,6 +93,7 @@ static func faint(battle: WgBattle, battler: WgBattler) -> void:
 	var own := _BattleField.ability_of(battle, battler)
 	if own != null:
 		own.on_battler_fainted(battle, battler)
+	_BattleGas.settle(battle)
 	_BattleField.tell_weather(battle)
 	_BattleTransform.revert(battle, battler)
 	if _BattleTrainer.is_player_s(battler):

@@ -5523,6 +5523,120 @@ msgstr "The wild {pokemon} underwent a heroic transformation!"
 msgid "wg.battle.zero_to_hero.foe"
 msgstr "The opposing {pokemon} underwent a heroic transformation!"
 
+msgid "wg.battle.neutralizing_gas"
+msgstr "Neutralizing gas filled the area!"
+
+msgid "wg.battle.neutralizing_gas.ended"
+msgstr "The effects of the neutralizing gas wore off!"
+
+msgid "wg.battle.protosynthesis"
+msgstr "The harsh sunlight activated {pokemon}'s Protosynthesis!"
+
+msgid "wg.battle.protosynthesis.wild"
+msgstr "The harsh sunlight activated the wild {pokemon}'s Protosynthesis!"
+
+msgid "wg.battle.protosynthesis.foe"
+msgstr "The harsh sunlight activated the opposing {pokemon}'s Protosynthesis!"
+
+msgid "wg.battle.protosynthesis.booster"
+msgstr "{pokemon} used its Booster Energy to activate Protosynthesis!"
+
+msgid "wg.battle.protosynthesis.booster.wild"
+msgstr "The wild {pokemon} used its Booster Energy to activate Protosynthesis!"
+
+msgid "wg.battle.protosynthesis.booster.foe"
+msgstr "The opposing {pokemon} used its Booster Energy to activate Protosynthesis!"
+
+msgid "wg.battle.protosynthesis.ended"
+msgstr "The effects of {pokemon}'s Protosynthesis wore off!"
+
+msgid "wg.battle.protosynthesis.ended.wild"
+msgstr "The effects of the wild {pokemon}'s Protosynthesis wore off!"
+
+msgid "wg.battle.protosynthesis.ended.foe"
+msgstr "The effects of the opposing {pokemon}'s Protosynthesis wore off!"
+
+msgid "wg.battle.quark_drive"
+msgstr "The Electric Terrain activated {pokemon}'s Quark Drive!"
+
+msgid "wg.battle.quark_drive.wild"
+msgstr "The Electric Terrain activated the wild {pokemon}'s Quark Drive!"
+
+msgid "wg.battle.quark_drive.foe"
+msgstr "The Electric Terrain activated the opposing {pokemon}'s Quark Drive!"
+
+msgid "wg.battle.quark_drive.booster"
+msgstr "{pokemon} used its Booster Energy to activate its Quark Drive!"
+
+msgid "wg.battle.quark_drive.booster.wild"
+msgstr "The wild {pokemon} used its Booster Energy to activate its Quark Drive!"
+
+msgid "wg.battle.quark_drive.booster.foe"
+msgstr "The opposing {pokemon} used its Booster Energy to activate its Quark Drive!"
+
+msgid "wg.battle.quark_drive.ended"
+msgstr "The effects of {pokemon}'s Quark Drive wore off!"
+
+msgid "wg.battle.quark_drive.ended.wild"
+msgstr "The effects of the wild {pokemon}'s Quark Drive wore off!"
+
+msgid "wg.battle.quark_drive.ended.foe"
+msgstr "The effects of the opposing {pokemon}'s Quark Drive wore off!"
+
+msgid "wg.battle.heightened.attack"
+msgstr "{pokemon}'s Attack was heightened!"
+
+msgid "wg.battle.heightened.attack.wild"
+msgstr "The wild {pokemon}'s Attack was heightened!"
+
+msgid "wg.battle.heightened.attack.foe"
+msgstr "The opposing {pokemon}'s Attack was heightened!"
+
+msgid "wg.battle.heightened.defense"
+msgstr "{pokemon}'s Defense was heightened!"
+
+msgid "wg.battle.heightened.defense.wild"
+msgstr "The wild {pokemon}'s Defense was heightened!"
+
+msgid "wg.battle.heightened.defense.foe"
+msgstr "The opposing {pokemon}'s Defense was heightened!"
+
+msgid "wg.battle.heightened.special_attack"
+msgstr "{pokemon}'s Sp. Atk was heightened!"
+
+msgid "wg.battle.heightened.special_attack.wild"
+msgstr "The wild {pokemon}'s Sp. Atk was heightened!"
+
+msgid "wg.battle.heightened.special_attack.foe"
+msgstr "The opposing {pokemon}'s Sp. Atk was heightened!"
+
+msgid "wg.battle.heightened.special_defense"
+msgstr "{pokemon}'s Sp. Def was heightened!"
+
+msgid "wg.battle.heightened.special_defense.wild"
+msgstr "The wild {pokemon}'s Sp. Def was heightened!"
+
+msgid "wg.battle.heightened.special_defense.foe"
+msgstr "The opposing {pokemon}'s Sp. Def was heightened!"
+
+msgid "wg.battle.heightened.speed"
+msgstr "{pokemon}'s Speed was heightened!"
+
+msgid "wg.battle.heightened.speed.wild"
+msgstr "The wild {pokemon}'s Speed was heightened!"
+
+msgid "wg.battle.heightened.speed.foe"
+msgstr "The opposing {pokemon}'s Speed was heightened!"
+
+msgid "wg.battle.commander"
+msgstr "{pokemon} was swallowed by {target} and became {target}'s commander!"
+
+msgid "wg.battle.commander.wild"
+msgstr "The wild {pokemon} was swallowed by {target} and became {target}'s commander!"
+
+msgid "wg.battle.commander.foe"
+msgstr "The opposing {pokemon} was swallowed by {target} and became {target}'s commander!"
+
 msgid "wg.battle.taken_over"
 msgstr "{pokemon}’s {ability} was taken over!"
 

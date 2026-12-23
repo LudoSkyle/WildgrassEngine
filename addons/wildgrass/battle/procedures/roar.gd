@@ -1,8 +1,8 @@
 ## `roar` and `dragon_tail` (feature 33, step 5f): Roar, Whirlwind; Dragon
 ## Tail, Circle Throw (`basic` first). Its target leaves, one of its side
 ## drawn to come, "{pokemon} was dragged out!", even held (Wrap, Mean
-## Look), but not one anchored (`HELD_FAST_BY`, or rooted by Ingrain). A
-## wild Pokémon alone is blown away when its level is not above the
+## Look), but not one anchored (`HELD_FAST_BY`, or rooted by Ingrain, or its
+## commander in its mouth). A wild Pokémon alone is blown away when its level is not above the
 ## user's: the battle ends. Roar and Whirlwind (status moves) against a
 ## lone wild Pokémon end the battle from either side, as the main games;
 ## with several wild Pokémon, the player's side's fail and a wild one's
@@ -77,8 +77,8 @@ static func _lone_wild(battle: WgBattle) -> bool:
 
 
 ## True if `target` is anchored: one of `HELD_FAST_BY` (unless `user`
-## breaks the mold), or rooted by Ingrain.
+## breaks the mold), rooted by Ingrain, or commanded.
 static func _held_fast(battle: WgBattle, user: WgBattler, target: WgBattler) -> bool:
-	if target.effect(&"ingrain") != null:
+	if target.effect(&"ingrain") != null or target.effect(&"commanded") != null:
 		return true
 	return target.ability in HELD_FAST_BY and not _BattleAbilities.breaks_the_mold(battle, user)

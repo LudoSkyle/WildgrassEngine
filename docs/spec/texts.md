@@ -1124,6 +1124,20 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.mimicry` | {pokemon}'s type changed to {type}! () | `100059:1212` |
 | `wg.battle.mimicry.ended` | {pokemon} returned to its original type! () | `100059:2002` |
 | `wg.battle.zero_to_hero` | {pokemon} underwent a heroic transformation! () | `100066:1618` |
+| `wg.battle.neutralizing_gas` | Neutralizing gas filled the area! () | `100060:407` |
+| `wg.battle.neutralizing_gas.ended` | The effects of the neutralizing gas wore off! () | `100060:408` |
+| `wg.battle.protosynthesis` | The harsh sunlight activated {pokemon}'s Protosynthesis! () | `100066:1630` |
+| `wg.battle.protosynthesis.booster` | {pokemon} used its Booster Energy to activate Protosynthesis! () | `100066:1626` |
+| `wg.battle.protosynthesis.ended` | The effects of {pokemon}'s Protosynthesis wore off! () | `100066:1634` |
+| `wg.battle.quark_drive` | The Electric Terrain activated {pokemon}'s Quark Drive! () | `100066:1642` |
+| `wg.battle.quark_drive.booster` | {pokemon} used its Booster Energy to activate its Quark Drive! () | `100066:1638` |
+| `wg.battle.quark_drive.ended` | The effects of {pokemon}'s Quark Drive wore off! () | `100066:1646` |
+| `wg.battle.heightened.attack` | {pokemon}'s Attack was heightened! () | `100066:1702` |
+| `wg.battle.heightened.defense` | {pokemon}'s Defense was heightened! () | `100066:1706` |
+| `wg.battle.heightened.special_attack` | {pokemon}'s Sp. Atk was heightened! () | `100066:1710` |
+| `wg.battle.heightened.special_defense` | {pokemon}'s Sp. Def was heightened! () | `100066:1714` |
+| `wg.battle.heightened.speed` | {pokemon}'s Speed was heightened! () | `100066:1718` |
+| `wg.battle.commander` | {pokemon} was swallowed by {target} and became {target}'s commander! () | `100066:1622` |
 | `wg.battle.taken_over` | {pokemon}’s {ability} was taken over! (Power of Alchemy, Receiver: the holder named, the fainted ally's ability said) | `100059:1902` |
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.type_changed` | {pokemon} transformed into the {type} type! (Soak, Camouflage, Conversion, Conversion 2) | `100019:899` |

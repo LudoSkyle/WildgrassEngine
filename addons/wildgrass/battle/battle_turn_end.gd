@@ -10,6 +10,7 @@ const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
+const _Commander := preload("res://addons/wildgrass/battle/abilities/commander.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 
 
@@ -63,7 +64,7 @@ static func switch_as_asked(battle: WgBattle) -> bool:
 			_BattleEnd.finish(battle, &"blown_away")
 			break
 		var bench := _BattleTrainer.bench(battle, who)
-		if bench.is_empty():
+		if bench.is_empty() or _Commander.bound(who):
 			continue
 		if _BattleTrainer.is_player_s(who) and not request.get("dragged", false):
 			battle._leaving = who

@@ -59,13 +59,15 @@ var used_up_item: StringName = &""
 ## True once it ate a berry this battle, its own or another's (Pluck, one
 ## thrown at it), or threw one (Fling): Belch works.
 var ate_berry := false
-## Its ability in battle: none while suppressed (Gastro Acid), as the
-## reference's `battle_ability_db_symbol`, so that every read, its effect's
-## (`ability_of()`) and the direct ones (Levitate's, Magic Guard's), goes
-## without it. Its Pokémon's is `own_ability`.
+## Its ability in battle: none while suppressed (Gastro Acid, Neutralizing
+## Gas), as the reference's `battle_ability_db_symbol`, so that every read,
+## its effect's (`ability_of()`) and the direct ones (Levitate's, Magic
+## Guard's), goes without it. Its Pokémon's is `own_ability`.
 var ability: StringName = &"":
 	get:
-		return &"" if effect(&"ability_suppressed") != null else _ability
+		if effect(&"ability_suppressed") != null or effect(&"neutralized") != null:
+			return &""
+		return _ability
 	set(value):
 		_ability = value
 ## The ability it has back as it leaves the field: its Pokémon's, its Mega
