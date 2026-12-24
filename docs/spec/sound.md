@@ -327,10 +327,14 @@ Tests: `tests/party/party_screen_test.gd::test_without_a_cancel_choice_the_cance
 ### SND-023 A door used and a game saved each sound
 
 - **Given** a door, **when** it is used, **then** `door` sounds.
+- **Given** a door drawn opening (MVE-148), **when** it opens, **then** its
+  `open_sound`, else `door`, sounds; **when** it shuts, its `close_sound`,
+  if any; **when** it is used, nothing.
 - **Given** a game, **when** it is written, **then** the `save` jingle
   plays.
 
-Tests: `tests/audio/roles_test.gd::test_a_door_and_a_save_sound`
+Tests: `tests/audio/roles_test.gd::test_a_door_and_a_save_sound`,
+`tests/audio/roles_test.gd::test_a_door_drawn_opening_sounds_as_it_opens_and_shuts_not_as_it_is_used`
 
 ### SND-024 Walking into something sounds, again at its pace while it goes on; a jump sounds
 

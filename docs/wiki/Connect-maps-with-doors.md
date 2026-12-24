@@ -46,6 +46,18 @@ A door is a `WgDoor` node (an `Area2D`) placed in a map: it sends the traveller 
 
    The second warps with no transition to the cell below `Ladder`, facing down.
 
+## A door that opens
+
+A house's door can open before the player goes in, and shut behind:
+
+1. Under the outside `WgDoor` (kind `Contact`), add an `AnimatedSprite2D` named `Sprite`, placed over the door drawn on the tiles.
+2. In its *Sprite Frames*, add an animation named `open`: its first frame the door shut, its last the door open. Its *Loop* does not matter.
+3. Set the door's `open_sound` and `close_sound`, effects of `res://audio/effects/`, if you want others than the `door` role as it opens and nothing as it shuts.
+
+The player walking onto it waits for the door to open, walks in, and the door shuts (`open` backwards) before the transition. Coming back to that door, the player comes out of it once the map shows, and it shuts behind. When a scene starts on arrival (an `AUTORUN` event, a list still running), the player arrives one cell out, the door shut, as at any door. A step by a script, or a slide, does not open it.
+
+The maps service emits `door_moved(door, opening)` as it starts opening or shutting.
+
 ## The fields
 
 | `WgDoor` field | Default | Meaning |
@@ -55,6 +67,8 @@ A door is a `WgDoor` node (an `Area2D`) placed in a map: it sends the traveller 
 | `kind` | `Contact` | `Contact`: used by stepping onto it; `Exit`: by stepping off it in `direction` |
 | `direction` | down | contact: where you arrive and face on arriving at it; exit: the way out |
 | `transition` | `fade` | the transition's name, without its `transition_` prefix |
+| `open_sound` | empty | a door that opens: the effect as it opens; empty: the `door` role |
+| `close_sound` | empty | a door that opens: the effect as it shuts; empty: none |
 
 A contact door with no direction is logged and taken as down. `WgSpawnPoint` has one field, `direction` (down).
 

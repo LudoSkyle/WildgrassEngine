@@ -19,6 +19,8 @@ signal neighbours_loaded
 signal cleared
 ## A door is used, before its warp.
 signal door_used(door: WgDoor)
+## A door drawn opening (`WgDoor.opens()`) starts opening, or shutting.
+signal door_moved(door: WgDoor, opening: bool)
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
