@@ -146,7 +146,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `mega_action` | `ui_focus_prev` | on the moves: asks the chosen Pokémon to Mega Evolve with its move, and back; the buzzer when it may not |
 | `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back; on the menu: shows the last item used, which Confirm or the key again uses |
 | `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
-| `trainer_return` | `(0, 0)` | where a trainer's picture comes back at the end of its battle, before its last words: its feet's middle on the 320×240 screen (`[242, 108]`: over the foe's place); two or three stand side by side around it; `(0, 0)`: where it stood for its challenge |
+| `trainer_return` | `{"x": 0, "y": 0}` | where a trainer's picture comes back at the end of its battle, before its last words: its feet's middle on the 320×240 screen (`{"x": 242, "y": 108}`: over the foe's place); two or three stand side by side around it; `(0, 0)`: where it stood for its challenge |
 | `background_kept_condition` | empty | a story condition keeping the background an event chose (`WgEventBattleBackground`) across a warp; empty: a warp forgets it |
 | `no_ball_flag` | empty | a story flag sending a trainer's first Pokémon out without a ball, gliding in from the right as a follower would; read and cleared as a trainer's battle starts, a wild one leaving it; empty: none |
 | `player_picture` | empty | the player's picture from behind on the battle screen, its frames one under the other, each as wide as high (the first standing, the next its throw): a texture's path or a picture's file; the battle's own (`setup.player_picture`) comes first, and the `battle_player_picture` hook may give another (see [Hook into the engine](Hook-into-the-engine)); empty: none |
@@ -193,7 +193,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `sport_turns`, `sport_factor` | `5`, `1/3` (`0.5`) | Mud Sport and Water Sport |
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
 | `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.3` (`1.5`) | the terrain |
-| `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
+| `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `{"x": 1, "y": 2}` (1/2), `{"x": 2, "y": 3}`, `{"x": 1, "y": 4}` | Moonlight's part of max HP: no weather, sun, another |
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb, Griseous Core, Adamant Crystal, Lustrous Globe, the Paradox Pokémon's Booster Energy and the like, by species | items no move takes or gives |
 | `plate_types`, `memory_types`, `drive_types` | the main games' plates, memories and drives | the type each gives Judgment and Multitype, Multi-Attack and RKS System, Techno Blast |
 | `calling` | a `WgCallingConfig` | the moves calling another: `metronome_excluded`, `assist_excluded`, `sleep_talk_excluded`, `me_first_excluded`, `copycat_excluded`, `mimic_excluded` (the moves each never calls or copies, the reference's lists), `sketch_excluded` (the moves Sketch never copies: Chatter, Struggle, as the main games), `instruct_excluded` (the moves Instruct does not have used again, with those of the `charge` or `recharge` flag), `nature_power_moves` (Nature Power's move by the battle's place: Tri Attack on plain ground and in a building, Energy Ball in grass, Thunderbolt on Electric Terrain…; a place not there fails) |
@@ -229,7 +229,7 @@ In a Studio project they are switch 16 and switch 46.
 | `bait_picture`, `mud_picture` | empty | what flies, its frames one under the other, each as wide as high: a texture's path or a picture's file; empty: a plain round shape. The battle's own (`setup.bait_picture`, `mud_picture`) come first |
 | `balls` | `30` | the Safari Balls a visit gives |
 | `steps` | `500` | the steps it lasts; `0`: no limit |
-| `exit_map`, `exit_cell` | empty, `(0, 0)` | where its end sends the player: a map's id and a cell of it; empty: they stay |
+| `exit_map`, `exit_cell` | empty, `{"x": 0, "y": 0}` | where its end sends the player: a map's id and a cell of it; empty: they stay |
 | `end_text` | `wg.safari.over` | what is said as it ends: a text or a translation key; empty: nothing |
 | `mode_variable`, `mode_number` | empty, `5` | a story value at that number during a visit, 0 after it. Set there by your own events with no visit, every wild battle is a Safari one, nothing given, counted nor ended. In a Studio project, `variable_50` |
 
