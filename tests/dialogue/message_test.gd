@@ -513,6 +513,19 @@ func test_the_words_may_let_the_player_walk_away_in_a_style_of_their_own() -> vo
 	player.free()
 
 
+func test_a_narration_is_in_italics_with_no_speaker() -> void:
+	_say("[narration]Dad looks at his hands.", {"speaker": "Dad"})
+	_box().advance(10.0)
+	assert_str(_shown()).is_equal("Dad looks at his hands.")
+	var text := _box().get_node(_box().text) as RichTextLabel
+	assert_str(text.text.strip_edges()).is_equal("[i]Dad looks at his hands.[/i]")
+	assert_bool((_box().get_node(_box().speaker) as CanvasItem).visible).is_false()
+	_press("ui_accept")
+	_say("The sea rises.", {"narration": true})
+	assert_str(text.text.strip_edges()).is_equal("[i]The sea rises.[/i]")
+	assert_array(_world.logged).is_empty()
+
+
 func test_another_screen_can_show_a_message() -> void:
 	_world.screens.register(&"battle_message", "res://addons/wildgrass/dialogue/message_box.tscn")
 	_say("A wild Pokémon appeared!", {"screen": &"battle_message"})

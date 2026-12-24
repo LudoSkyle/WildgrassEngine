@@ -4,6 +4,9 @@ extends RefCounted
 
 const _ShadowShader := preload("res://addons/wildgrass/studio/look/studio_shadow.gdshader")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+## How far italics lean, for each pixel up: a row of letters moves aside by
+## whole pixels, its font drawn without antialiasing.
+const LEAN := 0.25
 ## Seconds the reference takes from one screen to another: its transition
 ## of 16 ticks, the screen it leaves held still and mixed into the new one.
 const CROSSFADE := 16.0 / 60.0
@@ -81,6 +84,14 @@ static func _read_font(path: String, size: int) -> FontFile:
 	return made
 
 
+## `used` leaning to the right, for italics: the same letters, as wide.
+static func leaning(used: Font) -> FontVariation:
+	var made := FontVariation.new()
+	made.base_font = used
+	made.variation_transform = Transform2D(Vector2(1.0, LEAN), Vector2(0.0, 1.0), Vector2.ZERO)
+	return made
+
+
 ## The size and line height of font `id`.
 static func font_size(look: WgStudioLookConfig, id: String) -> int:
 	return int((look.fonts.get(id, {}) as Dictionary).get("size", 13))
@@ -151,7 +162,7 @@ static func picture(look: WgStudioLookConfig, folder: String, picture_name: Stri
 	var path := folder.path_join(picture_name + ".png")
 	var key := "picture " + path
 	if not look.built.has(key):
-		look.built[key] = _read_picture(path)
+		look.built[key] = read_picture(path)
 	return look.built[key]
 
 
@@ -165,7 +176,9 @@ static func image(look: WgStudioLookConfig, folder: String, picture_name: String
 	return look.built[key]
 
 
-static func _read_picture(path: String) -> Texture2D:
+## The picture in `path`: an imported resource, else read from its file;
+## null if none.
+static func read_picture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	var image := Image.load_from_file(path) if FileAccess.file_exists(path) else null
@@ -263,6 +276,8 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 	var text_font := font(look, "0")
 	if text_font != null:
 		theme.default_font = text_font
+		for kind: StringName in [&"italics_font", &"bold_italics_font"]:
+			theme.set_font(kind, &"RichTextLabel", leaning(text_font))
 	var size := font_size(look, "0")
 	theme.default_font_size = size
 	var separation := maxi(line_height(look, "0") - size, 0)
@@ -297,10 +312,10 @@ static func _add_message_fonts(theme: Theme, look: WgStudioLookConfig) -> void:
 			continue
 		var type := StringName("MessageText_%s" % id)
 		theme.set_type_variation(type, &"RichTextLabel")
-		for kind: StringName in [
-			&"normal_font", &"bold_font", &"italics_font", &"bold_italics_font"
-		]:
+		for kind: StringName in [&"normal_font", &"bold_font"]:
 			theme.set_font(kind, type, used)
+		for kind: StringName in [&"italics_font", &"bold_italics_font"]:
+			theme.set_font(kind, type, leaning(used))
 		theme.set_constant(
 			&"line_separation", type, line_gap(line, used.get_ascent(size), used.get_descent(size))
 		)

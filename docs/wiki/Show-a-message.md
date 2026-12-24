@@ -76,6 +76,7 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 | `place` | `bottom` | `top`, `middle` |
 | `align` | `left` | `center`, `right` |
 | `font` | the scene's | the text's font: the theme type variation `MessageText_<font>` |
+| `narration` | false | a gesture or a thought told: no speaker, the whole message in italics |
 | `money` | false | the player's money in a window at the top right of the screen |
 | `values` | none | placeholders for this message alone: `{"values": {"item": "potion_name"}}` fills `{item}` (each translated) |
 | `auto` | 0 | seconds after the last page before going on by itself |
@@ -110,6 +111,7 @@ Taken out of the text and run when writing reaches them, in order, once.
 | `[inset=name]` | the inset picture | |
 | `[picture=icons/713]`, `[picture=name,dx,dy]` | a picture of the graphics folder written in the line, as wide as itself; the line keeps its height, the picture drawn from its top (moved `dx`, `dy`), over the next line if taller; one letter for writing | |
 | `[money]` | the money window | |
+| `[narration]` | the option `narration`: `[narration]Dad looks at his hands.` | |
 | `[walk_away]`, `[style=name]` | the options `walk_away` and `style`, for that message | |
 | `[flag=name]`, `[unflag=name]`, `[reload]` | sets, clears a flag; reloads the map once the box closes | [Set story flags](Set-story-flags) |
 | `[give=potion]`, `[give=potion*3]` | gives the item and says it, as the game's voice (no speaker) | [Give or take an item](Give-or-take-an-item) |
@@ -150,6 +152,8 @@ A text a hook puts into a message goes through `WgDialogueService.escape()` firs
 A box of your own may override `_faded_in()` (what else fades in), `_place_inset()`, `_show_number()` and `_place_number()` to draw those its way.
 
 **Frames.** `style` sets `theme_type_variation` on the frame: define `MessageFrame_sign` in your Theme and every sign uses it. The player picks a frame in the options from the config's `frames`; `Wildgrass.dialogue.style` holds it.
+
+**Italics.** `[i]…[/i]` writes in the Theme's `italics_font` of `RichTextLabel`. Studio's look gives its fonts one, leaning by whole pixels. In a Theme of your own that sets a default font, set `italics_font` too (a `FontVariation` of your font, its transform leaning): without it, italics look like the rest.
 
 **Fonts.** `font` sets `theme_type_variation` on the text the same way: define `MessageText_runes` in your Theme (based on `RichTextLabel`, with its `normal_font`, `bold_font`, `italics_font` and their sizes) and `say("…", {"font": "runes"})` writes in it. For every message of the events until changed, set `Wildgrass.events.message_font = "runes"` (`""` gives the text's own back).
 

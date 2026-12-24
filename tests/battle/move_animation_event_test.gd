@@ -224,3 +224,48 @@ func test_sky_drop_lifting_plays_its_charge_on_the_one_lifted() -> void:
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	assert_array(_animations(_use(battle), own)).is_equal([[&"sky_drop", [foe], &"charge"]])
+
+
+func test_bide_plays_it_only_as_it_is_unleashed() -> void:
+	_world._move(
+		&"bide", &"normal", WgMove.Category.PHYSICAL, 0, {"accuracy": 0, "effect": &"bide"}
+	)
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"bide"], 50)], [_world.make(&"plainmon", [&"tackle"], 50)]
+	)
+	var own: WgBattler = battle.sides[0][0]
+	var foe: WgBattler = battle.sides[1][0]
+	assert_array(_animations(_use(battle), own)).is_equal([[&"bide", [foe], &"charge"]])
+	assert_array(_animations(battle.play_turn(), own)).is_equal([[&"bide", [foe], &"charge"]])
+	assert_array(_animations(battle.play_turn(), own)).is_equal([[&"bide", [foe], &""]])
+
+
+func test_a_foreseen_attack_plays_it_as_it_falls() -> void:
+	_world.moves.find(&"future_sight").accuracy = 0
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"future_sight"], 100)],
+		[_world.make(&"plainmon", [&"splash"], 100)]
+	)
+	var own: WgBattler = battle.sides[0][0]
+	var foe: WgBattler = battle.sides[1][0]
+	assert_array(_animations(_use(battle), own)).is_equal([[&"future_sight", [foe], &"charge"]])
+	# Foreseen already: it fails, nothing played.
+	assert_array(_animations(_use(battle), own)).is_empty()
+	var falls := _use(battle)
+	assert_array(_animations(falls, own)).is_equal([[&"future_sight", [foe], &""]])
+	assert_int(_at(falls, &"animation", own)).is_less(_at(falls, &"hp", foe))
+
+
+func test_a_move_that_only_fails_has_none() -> void:
+	_world._move(
+		&"encore", &"normal", WgMove.Category.STATUS, 0, {"accuracy": 0, "effect": &"encore"}
+	)
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"encore"], 100)], [_world.make(&"flamon", [&"splash"], 5)]
+	)
+	var own: WgBattler = battle.sides[0][0]
+	# The foe has used no move yet.
+	var events := _use(battle)
+	assert_array(World.keys(events)).contains(["wg.battle.failed"])
+	assert_array(_animations(events, own)).is_empty()
+	assert_int(_animations(_use(battle), own).size()).is_equal(1)

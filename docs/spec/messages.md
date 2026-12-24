@@ -263,6 +263,26 @@ name is warned and the dialogue's style kept.
 
 Tests: `tests/dialogue/message_test.gd::test_the_words_may_let_the_player_walk_away_in_a_style_of_their_own`
 
+### MSG-101 A narration is said in italics, with no speaker
+
+The option `narration`, or `[narration]` in the message's own words: a
+gesture or a thought told.
+
+- **Given** "[narration]Dad looks at his hands.", its speaker "Dad",
+  **when** said, **then** "Dad looks at his hands." in italics, no speaker shown.
+
+Tests: `tests/dialogue/message_test.gd::test_a_narration_is_in_italics_with_no_speaker`
+
+### MSG-102 Studio's look leans its fonts for italics
+
+Its fonts have no italics: each row of a letter's pixels moves right as
+it goes up, one for four, whole pixels, the letters as wide.
+
+- **Given** a look with font 7, **when** its theme is made, **then** the
+  italics of its messages are font 7's letters, leaning.
+
+Tests: `tests/studio/message_font_look_test.gd::test_each_font_is_a_text_variation_its_file_at_font_0_s_size_its_lines_as_font_0_s`
+
 ### MSG-090 `{daycare:day care,index}` names a Pokémon of a day care by its species, gender and level
 
 The day care is a number or the story value holding it; the words are

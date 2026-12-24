@@ -11,11 +11,12 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 ## more); `[inset=name]`, a picture inside the frame, the text beside it;
 ## `[style=name]`, the box's style for this message; `[money]`, the
 ## player's money shown beside the box; `[walk_away]`, the player may walk
-## away from the message.
+## away from the message; `[narration]`, a gesture or a thought told: no
+## speaker, all in italics.
 const PROPERTIES: Array[String] = [
 	"speaker", "speaker_color", "align", "portrait", "inset", "style"
 ]
-const FLAGS: Array[String] = ["money", "walk_away"]
+const FLAGS: Array[String] = ["money", "walk_away", "narration"]
 const ALIGNS: Array[String] = ["left", "center", "right"]
 
 static var _properties: RegEx

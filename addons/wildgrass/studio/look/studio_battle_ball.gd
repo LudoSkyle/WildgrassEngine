@@ -4,6 +4,7 @@
 ## no dimming. A ball without its sheet shows nothing.
 extends WgBattleBall
 
+const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 ## The sheet's cells, one under the other.
 const CELLS := 32
 ## The cell of a ball closed.
@@ -99,5 +100,5 @@ static func _sheet(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
 	if not _sheets.has(path):
-		_sheets[path] = ImageTexture.create_from_image(Image.load_from_file(path))
+		_sheets[path] = _Look.read_picture(path)
 	return _sheets[path]

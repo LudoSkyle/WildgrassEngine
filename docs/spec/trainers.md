@@ -833,19 +833,25 @@ blocks the way until the player has one).
 
 ### TRN-049 Seeing the player, a trainer turns, shows its surprise and plays its eye music
 
-Unless next to the player: the `exclamation` sound and emotion, 54
-frames. The eye music: the command's, else the trainer's `eye_music`,
+Unless the player spoke to it (the action key): the `exclamation` sound
+and emotion once the player's step has ended, 54 frames, next to the
+player too. The eye music: the command's, else the trainer's `eye_music`,
 else the `audio` config's `trainer_eye`, over the map's, which comes back
 after the battle.
 
 - **Given** Joey seeing the player from afar, **when** his sight runs,
   **then** "!" shows with its sound, his eye music plays, he walks up
   after 54 frames.
+- **Given** the player stepping right before him, **when** he sees it,
+  **then** "!" shows with its sound all the same.
 - **Given** the player speaking to him next to him, **when** his sight
-  runs, **then** he turns, with no surprise and no step.
+  runs, **then** he turns, with no surprise and no step; a page the action
+  key starts neither.
 
 Tests: `tests/battle/trainer_sight_test.gd::test_from_afar_it_is_surprised_plays_its_eye_music_walks_up_and_speaks`,
+`tests/battle/trainer_sight_test.gd::test_seen_right_before_it_it_is_surprised_all_the_same`,
 `tests/battle/trainer_sight_test.gd::test_spoken_to_next_to_it_it_turns_with_no_surprise_its_own_music`,
+`tests/battle/trainer_sight_test.gd::test_a_page_the_action_key_starts_has_no_surprise`,
 `tests/battle/trainer_sight_test.gd::test_an_unknown_trainer_s_eye_music_is_the_sound_s`,
 `tests/audio/audio_test.gd::test_a_music_over_another_lets_it_come_back_after_until_another_is_asked`
 

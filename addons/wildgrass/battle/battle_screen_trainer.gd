@@ -32,8 +32,8 @@ const ASIDE_END := 0.8
 const LEAVE := 0.4
 const GONE := 480.0
 const FADE := 8.0 / 60.0
-## At the end: after `WAIT`, from where they went to `BACK` left of their
-## place in `RETURN`, showing, then to it in `RETURN`.
+## At the end: after `WAIT`, from where they went straight to their place
+## in `RETURN`, showing.
 const WAIT := 0.3
 const RETURN := 0.4
 ## A trainer's `picture` in place of its artworks: its middle on the VS's
@@ -207,8 +207,7 @@ static func move(screen: WgBattleScreen, what: StringName) -> void:
 					if bigs[index] != null:
 						bigs[index].position.y = back[index].y
 			await screen._wait(WAIT)
-			await _move(screen, bigs, places, RETURN, GONE, -BACK, 0.0, 1.0)
-			await _move(screen, bigs, places, RETURN, -BACK, 0.0, 1.0, 1.0)
+			await _move(screen, bigs, places, RETURN, GONE, 0.0, 0.0, 1.0)
 
 
 ## `move` as the first games': `in`, the trainers' pictures and the

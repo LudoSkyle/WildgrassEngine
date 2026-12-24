@@ -834,17 +834,24 @@ Never further aside than its reach.
 Tests: `tests/events/conditions_test.gd::test_a_band_sees_on_the_player_s_line_the_way_across_clear`,
 `tests/events/conditions_test.gd::test_a_band_sees_the_player_aside_and_starts_its_common_event`
 
-### EVT-147 A running player a watcher sees walks the rest of its step
-
-Its walking look and pace, as the reference's player a trainer spots;
-running out of sight, it runs on.
+### EVT-147 A running player a watcher sees ends its step at its pace, then stops
 
 - **Given** a watcher of reach 4 facing down, **when** the player runs
-  down beside its line, **then** it runs on; **when** it runs down on its
-  line within its reach, **then** it is seen and walks the rest of its
-  step, at the walking pace.
+  down on its line within its reach, **then** it is seen, and its step
+  goes on running, as fast.
 
-Tests: `tests/events/conditions_test.gd::test_a_running_player_seen_walks_the_rest_of_its_step`
+Tests: `tests/events/conditions_test.gd::test_a_running_player_seen_ends_its_step_running`
+
+Why: the reference walks the rest of the step; slowed in the middle of a
+step, the player seems to stumble before it stops.
+
+### EVT-203 An autorun page a parallel list shows starts in the same frame
+
+- **Given** a trainer's page watching and its autorun page, **when** the
+  player steps into its sight, **then** the autorun page runs in the frame
+  it is seen, and the player is held from that frame.
+
+Tests: `tests/battle/trainer_sight_test.gd::test_seen_the_player_is_held_from_that_frame`
 
 ### EVT-062 The action key, pressed facing the watcher, is seen from any side
 

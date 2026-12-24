@@ -234,6 +234,7 @@ func advance(delta: float) -> void:
 			_run_parallel(event, delta)
 	_run_common_parallel(delta)
 	if not main.is_running():
+		_start_wanted()
 		_start_next()
 	if main.is_running():
 		lists.hold_player()
@@ -247,6 +248,16 @@ func advance(delta: float) -> void:
 		# again before it can step.
 		if main.is_running():
 			lists.hold_player()
+
+
+## The story changed by a parallel list (a trainer's watch): an autorun page
+## it shows starts in this frame, the player never stepping on meanwhile.
+func _start_wanted() -> void:
+	if not _refresh_wanted:
+		return
+	_refresh_if_wanted()
+	for event in events_of(maps.current):
+		_check_auto(event)
 
 
 func _refresh_if_wanted() -> void:

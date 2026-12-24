@@ -54,6 +54,7 @@ const OPTIONS: Array[String] = [
 	"font",
 	"money",
 	"skip",
+	"narration",
 ]
 ## Properties a message may set in its own words, each language its own:
 ## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`,
@@ -428,8 +429,10 @@ func _next() -> void:
 		for answer: Dictionary in request.answers:
 			answer["text"] = _texts.format(_translated(answer["text"]), false, values)
 		text = str(_hooks.filter(&"message_text", text, [request.options]))
-		if _narrates(text):
+		if _narrates(text) or request.options.get("narration", false):
 			request.options["speaker"] = ""
+		if request.options.get("narration", false):
+			text = "[i]%s[/i]" % text
 		box.show_message(text, request.options, request.answers, request.number)
 
 

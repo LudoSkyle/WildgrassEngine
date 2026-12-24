@@ -4,6 +4,9 @@
 extends RefCounted
 
 var _service: WeakRef
+## The watcher the player last spoke to as it was seen (the action key), its
+## instance id; 0: none, or that watcher saw the player ahead since.
+var _spoken_to := 0
 
 
 func _init(service: WgEventsService) -> void:
@@ -17,11 +20,10 @@ func _init(service: WgEventsService) -> void:
 ## player. Walls and characters stop it, the watcher's going through or
 ## not (step 7d). The action key, pressed by the player facing it, is seen
 ## too. Mid-step, each counts on the cell it steps to: seen as its step onto
-## the line starts, the player stops there. A player with no Pokémon able to
-## fight is seen, as the reference's (an event may stop one that has none),
-## unless `able_to_fight`: a trainer's sight, no battle could start. Seen, a
-## running player walks the rest of its step (`WgPlayerInput.walk_on()`), as
-## the reference's.
+## the line starts, the player ends that step at its pace and stops there. A
+## player with no Pokémon able to fight is seen, as the reference's (an
+## event may stop one that has none), unless `able_to_fight`: a trainer's
+## sight, no battle could start.
 func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := false) -> bool:
 	var events := _events()
 	var player := events.maps.traveller as WgWalker
@@ -36,7 +38,7 @@ func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := fals
 	):
 		return false
 	if Input.is_action_just_pressed(&"ui_accept") and off == -player.facing:
-		WgPlayerInput.walk_on(player)
+		_spoken_to = watcher.get_instance_id()
 		return true
 	var ahead := watcher.facing
 	var across := Vector2i(ahead.y, ahead.x)
@@ -57,8 +59,15 @@ func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := fals
 		if not tiles.can_step(at, path[index], watcher.destination_level, watcher):
 			return false
 		at += path[index]
-	WgPlayerInput.walk_on(player)
+	if _spoken_to == watcher.get_instance_id():
+		_spoken_to = 0
 	return true
+
+
+## True if `watcher` last saw the player by the player speaking to it (the
+## action key), not by its own sight: no surprise then.
+func was_spoken_to(watcher: WgWalker) -> bool:
+	return watcher != null and _spoken_to == watcher.get_instance_id()
 
 
 ## True if the player is on the line `direction` from `watcher`, at most
