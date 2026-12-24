@@ -173,7 +173,7 @@ The `encounters` config holds the rest, Platinum's by default:
 |---|---|---|
 | `honey_tree_count` | `21` | how many trees |
 | `honey_tree_pokemon` | Platinum's | the columns of species: 0 none, 1 and 2 the trees', 3 the Munchlax trees' |
-| `honey_tree_levels` | `(5, 15)` | their levels |
+| `honey_tree_levels` | `{"x": 5, "y": 15}` | their lowest and highest levels |
 | `honey_tree_wait`, `honey_tree_leave` | `21540`, `86340` | seconds before the Pokémon can be fought, and before it leaves |
 | `honey_item` | `"honey"` | the item slathered |
 
