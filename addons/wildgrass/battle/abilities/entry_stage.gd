@@ -6,7 +6,8 @@
 ##   {pokemon}!" (66:1750), then the evasion of each foe next to it -1.
 ##
 ## Why: Better than the reference: once a battle for the first two too, the
-## main games' since Generation IX (the reference: each time it comes in);
+## main games' since Generation IX (the reference: each time it comes in, as with
+## the `rules` config's `entry_stage_each_time`);
 ## the syrup has its line and reaches the foes next to it alone.
 extends WgAbilityEffect
 
@@ -21,7 +22,10 @@ const RAISED: Dictionary[StringName, StringName] = {
 
 
 func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
-	if with != holder or name in holder.abilities_used:
+	if with != holder:
+		return
+	var each_time := battle.rules.entry_stage_each_time and RAISED.has(name)
+	if name in holder.abilities_used and not each_time:
 		return
 	if RAISED.has(name):
 		_use(battle)

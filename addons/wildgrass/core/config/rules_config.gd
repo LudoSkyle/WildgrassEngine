@@ -60,6 +60,54 @@ const _Generations := preload("res://addons/wildgrass/core/config/generations.gd
 @export var hidden_ability_with_ditto := true
 @export var egg_ball: EggBall = EggBall.EITHER
 
+@export_group("Types and weather")
+## Electric types can't be paralysed.
+@export var electric_paralysis_immunity := true
+## Powder moves, Effect Spore and Rage Powder do nothing to Grass types.
+@export var grass_powder_immunity := true
+## Nothing holds a Ghost type in, and it always runs away.
+@export var ghosts_escape := true
+## The weather an ability brings ends, as a move's; false: it never does.
+@export var ability_weather_ends := true
+
+@export_group("Held items")
+## A gem's move, times this.
+@export var gem_factor := 1.3
+## Soul Dew: both special stats of Latios and Latias ×1.5; false: Latios's
+## Dragon and Psychic moves ×1.2.
+@export var soul_dew_stats := false
+## Figy Berry and its kind: the part of the max HP given (3: a third), at
+## this share of the max HP or less.
+@export var flavor_berry_part := 3
+@export_range(0.0, 1.0) var flavor_berry_at := 0.25
+
+@export_group("Abilities")
+## Snow Warning brings snow; false: hail.
+@export var snow_warning_snow := false
+## Protean and Libero act once each time their holder comes in.
+@export var protean_once := false
+## Battle Bond raises Attack, Special Attack and Speed, once a battle; false:
+## it changes its holder's form.
+@export var battle_bond_stats := false
+## Intrepid Sword and Dauntless Shield act each time their holder comes in;
+## false: once a battle.
+@export var entry_stage_each_time := false
+@export var transistor_factor := 1.3
+## Disguise, broken, takes an eighth of the max HP.
+@export var disguise_hurts := true
+## Moody draws accuracy and evasion too.
+@export var moody_accuracy := true
+## Inner Focus, Oblivious, Own Tempo and Scrappy keep Intimidate out.
+@export var intimidate_kept_out := true
+## Rattled acts when Intimidate lowers its holder's Attack.
+@export var rattled_by_intimidate := true
+## Gale Wings acts at full HP only.
+@export var gale_wings_full_hp := true
+## Prankster's status moves do nothing to Dark types.
+@export var prankster_dark_immunity := true
+## Parental Bond's second blow, times this.
+@export var parental_bond_factor := 0.25
+
 
 ## The fields the generation gives the config `config_name`; none at 0.
 func fields_of(config_name: StringName) -> Dictionary:
@@ -85,4 +133,7 @@ func _validate() -> PackedStringArray:
 	if destiny_knot_values < 0 or destiny_knot_values > 6:
 		problems.append("destiny_knot_values must be 0 to 6, got %d; using 5" % destiny_knot_values)
 		destiny_knot_values = 5
+	if flavor_berry_part < 1:
+		problems.append("flavor_berry_part must be 1 or more, got %d; using 3" % flavor_berry_part)
+		flavor_berry_part = 3
 	return problems

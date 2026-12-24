@@ -4,7 +4,7 @@
 ## `move_procedure.gd`), then "Hit 2 time(s)!". Not a multi-hit move, nor
 ## one of `ONE_BLOW`; one of `SECOND_ONLY` does its own effect at the
 ## second blow only. The second blow hits a quarter as hard
-## (`SECOND_FACTOR`, the main games), a fixed damage in full.
+## (the `rules` config's `parental_bond_factor`), a fixed damage in full.
 extends WgAbilityEffect
 
 ## The moves (their `effect`) that strike once: charged, used up, or
@@ -48,8 +48,6 @@ const SECOND_ONLY: Array[StringName] = [
 	&"present",
 	&"pledge",
 ]
-## The second blow's damage, its last modifier.
-const SECOND_FACTOR := 0.25
 
 ## The blow being struck: 0 the first, 1 the second.
 var blow := 0
@@ -69,9 +67,9 @@ func blows_of(move: WgMove, targets: Array[WgBattler], many: bool) -> int:
 	return 2
 
 
-## A quarter at the second blow: `blow` is above 0 only while its holder
+## Weaker at the second blow: `blow` is above 0 only while its holder
 ## strikes, its move's the only blows then.
 func mod3_multiplier(
 	_user: WgBattler, _target: WgBattler, _move: WgMove, _effectiveness: float
 ) -> float:
-	return SECOND_FACTOR if blow > 0 else 1.0
+	return current_battle.rules.parental_bond_factor if blow > 0 else 1.0

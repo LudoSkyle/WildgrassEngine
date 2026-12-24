@@ -32,6 +32,26 @@ const RULES := {
 	"destiny_knot_values": [0, 0, 5, 5, 5, 5],
 	"everstone_chance": [50, 100, 100, 100, 100, 100],
 	"hidden_ability_with_ditto": [true, false, true, true, true, true],
+	"electric_paralysis_immunity": [false, false, true, true, true, true],
+	"grass_powder_immunity": [false, false, true, true, true, true],
+	"ghosts_escape": [false, false, true, true, true, true],
+	"ability_weather_ends": [false, false, true, true, true, true],
+	"gem_factor": [1.3, 1.5, 1.3, 1.3, 1.3, 1.3],
+	"soul_dew_stats": [true, true, true, false, false, false],
+	"flavor_berry_part": [8, 8, 8, 2, 3, 3],
+	"flavor_berry_at": [0.5, 0.5, 0.5, 0.25, 0.25, 0.25],
+	"snow_warning_snow": [false, false, false, false, false, true],
+	"protean_once": [false, false, false, false, false, true],
+	"battle_bond_stats": [false, false, false, false, false, true],
+	"entry_stage_each_time": [false, false, false, false, true, false],
+	"transistor_factor": [1.3, 1.3, 1.3, 1.3, 1.5, 1.3],
+	"disguise_hurts": [true, true, true, false, true, true],
+	"moody_accuracy": [true, true, true, true, false, false],
+	"intimidate_kept_out": [false, false, false, false, true, true],
+	"rattled_by_intimidate": [false, false, false, false, true, true],
+	"gale_wings_full_hp": [true, true, false, true, true, true],
+	"prankster_dark_immunity": [false, false, false, true, true, true],
+	"parental_bond_factor": [0.25, 0.25, 0.5, 0.25, 0.25, 0.25],
 	"experience_sharing":
 	[
 		WgRulesConfig.Sharing.SPLIT,
@@ -186,8 +206,9 @@ func test_another_generation_is_told_once_and_taken_as_none() -> void:
 
 func test_a_rule_out_of_its_bounds_is_told_and_put_back() -> void:
 	var rules := WgRulesConfig.new()
-	var wrong := {"shiny_rate": 0, "destiny_knot_values": 7}
-	assert_int(rules.load_data(wrong, "rules.json").size()).is_equal(2)
+	var wrong := {"shiny_rate": 0, "destiny_knot_values": 7, "flavor_berry_part": 0}
+	assert_int(rules.load_data(wrong, "rules.json").size()).is_equal(3)
 	assert_array([rules.shiny_rate, rules.destiny_knot_values]).is_equal([4096, 5])
+	assert_int(rules.flavor_berry_part).is_equal(3)
 	assert_int(rules.load_data({"destiny_knot_values": -1}, "rules.json").size()).is_equal(1)
 	assert_int(rules.destiny_knot_values).is_equal(5)

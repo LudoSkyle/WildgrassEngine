@@ -30,7 +30,7 @@ func draws(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	return not (
 		_powder
 		and (
-			user.has_type(&"grass")
+			(user.has_type(&"grass") and battle.rules.grass_powder_immunity)
 			or user.ability == &"overcoat"
 			or user.active_item(battle) == &"safety_goggles"
 		)

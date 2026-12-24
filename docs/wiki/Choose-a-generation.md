@@ -12,7 +12,7 @@ This page covers the `rules` config: one setting that gives your game the rules 
 
 **What it does not change:** your data. Types, powers, PP, base stats and learnsets are your own files: a fifth-generation game removes the Fairy type there. Nor does it add or remove a mechanic: Mega Evolution stays on if your game has its stones.
 
-**Not yet by generation:** the abilities, the held items, the types' immunities, the weather an ability brings, and each ball's rate.
+**Not yet by generation:** each ball's rate.
 
 ## Where things go
 
@@ -90,6 +90,31 @@ This page covers the `rules` config: one setting that gives your game the rules 
 | `hidden_ability_with_ditto` | `true` | a hidden ability is passed with Ditto too | 5: `false`; 6+: `true` |
 | `egg_ball` | `"either"` | `"either"` the mother's, or in one species either parent's; `"mother"` a mother's only; `"poke_ball"` | ≤5: `"poke_ball"`; 6: `"mother"`; 7+: `"either"` |
 
+**The `rules` config, in battle.** A generation before an ability or an item appeared keeps the engine's own value.
+
+| Field | Default | Meaning | By generation |
+|---|---|---|---|
+| `electric_paralysis_immunity` | `true` | Electric types can't be paralysed | ≤5: `false`; 6+: `true` |
+| `grass_powder_immunity` | `true` | powder moves, Effect Spore and Rage Powder do nothing to Grass types | ≤5: `false`; 6+: `true` |
+| `ghosts_escape` | `true` | nothing holds a Ghost type in, and it always runs away | ≤5: `false`; 6+: `true` |
+| `ability_weather_ends` | `true` | the weather an ability brings ends, as a move's; `false`: it never does | ≤5: `false`; 6+: `true` |
+| `gem_factor` | `1.3` | a gem's move, times this | 5: `1.5`; 6+: `1.3` |
+| `soul_dew_stats` | `false` | Soul Dew: Latios's and Latias's special stats ×1.5; `false`: Latios's Dragon and Psychic moves ×1.2 | ≤6: `true`; 7+: `false` |
+| `flavor_berry_part` | `3` | Figy, Wiki, Mago, Aguav and Iapapa Berry give the max HP over this | ≤6: `8`; 7: `2`; 8+: `3` |
+| `flavor_berry_at` | `0.25` | they are eaten at this share of the max HP | ≤6: `0.5`; 7+: `0.25` |
+| `snow_warning_snow` | `false` | Snow Warning brings snow; `false`: hail | ≤8: `false`; 9: `true` |
+| `protean_once` | `false` | Protean and Libero act once each time their Pokémon comes in | ≤8: `false`; 9: `true` |
+| `battle_bond_stats` | `false` | Battle Bond gives Attack, Special Attack and Speed +1, once a battle; `false`: the form | ≤8: `false`; 9: `true` |
+| `entry_stage_each_time` | `false` | Intrepid Sword and Dauntless Shield act each time; `false`: once a battle | 8: `true`; 9: `false` |
+| `transistor_factor` | `1.3` | Transistor's Electric moves, times this | 8: `1.5`; 9: `1.3` |
+| `disguise_hurts` | `true` | a Disguise broken takes 1/8 of the max HP | 7: `false`; 8+: `true` |
+| `moody_accuracy` | `true` | Moody draws accuracy and evasion too | ≤7: `true`; 8+: `false` |
+| `intimidate_kept_out` | `true` | Inner Focus, Oblivious, Own Tempo and Scrappy keep Intimidate out | ≤7: `false`; 8+: `true` |
+| `rattled_by_intimidate` | `true` | Rattled gains Speed from Intimidate | ≤7: `false`; 8+: `true` |
+| `gale_wings_full_hp` | `true` | Gale Wings acts at full HP only | 6: `false`; 7+: `true` |
+| `prankster_dark_immunity` | `true` | Prankster's status moves do nothing to Dark types | ≤6: `false`; 7+: `true` |
+| `parental_bond_factor` | `0.25` | Parental Bond's second blow, times this | 6: `0.5`; 7+: `0.25` |
+
 **Who gains experience** (`experience_sharing`):
 
 | Value | Who |
@@ -97,7 +122,7 @@ This page covers the `rules` config: one setting that gives your game the rules 
 | `"party"` | the engine's own: the whole party, less without the Exp. Share in the bag |
 | `"split"` | those that met the foe share it, half of it going to the holders of an Exp. Share |
 | `"with_item"` | each that met the foe, all of it; the others half, with the Exp. Share in the bag |
-| `"always"` | the same, without the item |
+| `"always"` | the same, without the item; the message is `wg.battle.gained.team`, which names no Exp. Share: give it your words ([Translate your game](Translate-your-game)), as Studio has no line for it |
 
 While the `battle` config's `hard_experience_flag` is on, it wins over this field.
 

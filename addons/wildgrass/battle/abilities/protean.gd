@@ -4,12 +4,21 @@
 ## type, unless it already has that one alone: its banner, then
 ## "{pokemon} transformed into the {type} type!" (19:899-901). A typeless
 ## move changes nothing. Leaving the field, its types are its form's again
-## (`enter()` of `battle_field.gd`).
+## (`enter()` of `battle_field.gd`). Once each time it comes in with the
+## `rules` config's `protean_once`.
 extends WgAbilityEffect
 
 ## The procedures whose moves leave its type: a move calling another (that
 ## one changes it). Struggle, typeless, changes nothing.
 const UNCHANGED: Array[StringName] = [&"mirror_move"]
+
+## True once it acted since its holder came in.
+var _acted := false
+
+
+func on_switch_event(_battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
+	if with == holder:
+		_acted = false
 
 
 func on_pre_accuracy_check(
@@ -19,6 +28,9 @@ func on_pre_accuracy_check(
 		return
 	if holder.types.size() == 1 and holder.types[0] == move.type:
 		return
+	if _acted and battle.rules.protean_once:
+		return
+	_acted = true
 	show_banner(battle)
 	holder.set_types([move.type])
 	var found := battle.types.find(move.type) if battle.types != null else null

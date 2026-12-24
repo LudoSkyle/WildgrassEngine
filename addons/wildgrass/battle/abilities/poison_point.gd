@@ -33,7 +33,7 @@ func on_post_damage(
 	var status: StringName = STATUSES.get(name, &"poison")
 	if (
 		not _BattleField.makes_contact(launcher, move)
-		or not _BattleStatuses.can_have(launcher, status)
+		or not _BattleStatuses.can_have(battle, launcher, status)
 	):
 		return
 	if battle.random.randi_range(0, 99) >= 30:

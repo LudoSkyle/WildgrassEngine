@@ -37,7 +37,7 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 	elif name == &"hadron_engine":
 		_Terrain.start(battle, &"electric_terrain", holder, key)
 	else:
-		_Weather.start(battle, &"sunny", holder, key)
+		_Weather.start(battle, &"sunny", holder, key, true)
 
 
 func attack_multiplier(

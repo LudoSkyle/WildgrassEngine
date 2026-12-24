@@ -49,7 +49,7 @@ static func give_status(
 	if not WgBattle.STATUS_EFFECTS.has(status):
 		battle.log.warn(&"battle", "unknown status '%s', not given" % status)
 		return false
-	var refused := _refusal(target, status, move, launcher)
+	var refused := _refusal(battle, target, status, move, launcher)
 	if not refused.is_empty():
 		if told or status == &"sleep":
 			battle.say(refused, {"pokemon": target.name()}, target)
@@ -78,8 +78,12 @@ static func give_status(
 
 ## True if `target` could have `status` (`poison`…): alive, without one,
 ## not of a type it never reaches. Nothing said.
-static func can_have(target: WgBattler, status: StringName) -> bool:
-	return target.is_alive() and _REFUSALS.has(status) and _refusal(target, status, null).is_empty()
+static func can_have(battle: WgBattle, target: WgBattler, status: StringName) -> bool:
+	return (
+		target.is_alive()
+		and _REFUSALS.has(status)
+		and _refusal(battle, target, status, null).is_empty()
+	)
 
 
 ## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words:
@@ -191,7 +195,7 @@ static func status_works(
 			kept = true
 			break
 	battle.events.resize(said)
-	return not kept and _refusal(target, status, move, launcher).is_empty()
+	return not kept and _refusal(battle, target, status, move, launcher).is_empty()
 
 
 ## Sets `target`'s `stat` stage to `value`, bounded to ±6, as the
@@ -321,20 +325,30 @@ static func _after(
 ## Why `target` cannot have `status`: a message key, or "" if it can. A
 ## `launcher` with Corrosion poisons Poison and Steel types (step 6e).
 static func _refusal(
-	target: WgBattler, status: StringName, move: WgMove, launcher: WgBattler = null
+	battle: WgBattle,
+	target: WgBattler,
+	status: StringName,
+	move: WgMove,
+	launcher: WgBattler = null
 ) -> String:
-	if move != null and move.has_flag(&"powder") and target.has_type(&"grass"):
+	if (
+		move != null
+		and move.has_flag(&"powder")
+		and battle.rules.grass_powder_immunity
+		and target.has_type(&"grass")
+	):
 		return "wg.battle.unaffected"
 	if not _REFUSALS.has(status):
 		return ""
 	var refusal: Array = _REFUSALS[status]
 	var key: String = refusal[0]
+	var spared: Array = refusal[1]
+	if status == &"paralysis" and not battle.rules.electric_paralysis_immunity:
+		spared = []
 	var corroded := (
 		launcher != null and launcher.ability == &"corrosion" and status in [&"poison", &"toxic"]
 	)
-	var kept_out := (
-		not target.status.is_empty() or (_has_any_type(target, refusal[1]) and not corroded)
-	)
+	var kept_out := not target.status.is_empty() or (_has_any_type(target, spared) and not corroded)
 	if (
 		status == &"paralysis"
 		and move != null

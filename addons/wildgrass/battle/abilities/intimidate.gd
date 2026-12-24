@@ -4,7 +4,8 @@
 ## `IMMUNE` shows its own banner and keeps its Attack, with no words (the
 ## reference's generation 8 rule). A foe with Rattled whose Attack fell
 ## gains a stage of Speed, its banner first (`rattled.gd`); then one with
-## an Adrenaline Orb too (`items/adrenaline_orb.gd`).
+## an Adrenaline Orb too (`items/adrenaline_orb.gd`). The `rules` config's
+## `intimidate_kept_out` and `rattled_by_intimidate` turn the first two off.
 extends WgAbilityEffect
 
 const _AdrenalineOrb := preload("res://addons/wildgrass/battle/items/adrenaline_orb.gd")
@@ -25,7 +26,8 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 		return
 	show_banner(battle)
 	for foe in foes:
-		if foe.ability in IMMUNE or foe.ability == GUARD_DOG:
+		var immune := foe.ability in IMMUNE and battle.rules.intimidate_kept_out
+		if immune or foe.ability == GUARD_DOG:
 			var banner := WgBattleEvent.of(&"ability", foe)
 			banner.what = foe.ability
 			battle.events.append(banner)
@@ -33,7 +35,7 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 				_BattleStatuses.change_stage(battle, foe, &"attack", 1, with)
 		elif _BattleStatuses.change_stage(battle, foe, &"attack", -1, with):
 			var rattled := _BattleField.ability_of(battle, foe) as _Rattled
-			if rattled != null:
+			if rattled != null and battle.rules.rattled_by_intimidate:
 				rattled.rattle(battle)
 			var orb := _BattleField.item_of(battle, foe) as _AdrenalineOrb
 			if orb != null:

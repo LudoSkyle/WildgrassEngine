@@ -1,48 +1,16 @@
 # Feature 54 — A generation's rules: what is left
 
 The `rules` config's `generation` is built: its table, the rules that were
-fields already, the experience, the eggs, the shiny odds and Studio's six
-moves. The whole proposal, approved on 2026-12-24, is in `archive/`. Left:
-rules fixed in the code today, each to become a field of `rules`, its default
-being today's value, with a test at each generation where it changes.
+fields already, the experience, the eggs, the shiny odds, Studio's six
+moves, the types, the held items, the weather and the abilities. The whole
+proposal, approved on 2026-12-24, is in `archive/`. Left: rules fixed in the
+code today, each to become a field of `rules`, its default being today's
+value, with a test at each generation where it changes.
 
 "≤6" means from the fourth to the sixth. Within a generation, its last main
 pair decides.
 
-## Next: types, items, weather and abilities
-
-| Rule | Today | By generation |
-|---|---|---|
-| Paralysis: Electric types | immune | ≤5: not · 6+: immune |
-| Weather from an ability | 5 turns | ≤5: no end · 6+: 5 turns |
-| Powder moves on Grass types | no effect | ≤5: effect · 6+: none |
-| Ghost types held in (Mean Look…) | never | ≤5: held · 6+: never |
-| Gems | ×1.3 | 5: ×1.5 · 6+: ×1.3 |
-| Soul Dew | Latios's Dragon and Psychic moves ×1.2 | ≤6: both special stats ×1.5 · 7+: those moves ×1.2 |
-| Figy Berry and its kind | 1/3, at 1/4 of its HP | ≤6: 1/8, at 1/2 · 7: 1/2, at 1/4 · 8+: today's |
-
-### Abilities
-
-All *new*: each is fixed in its ability's script today.
-
-| Ability | Today | By generation |
-|---|---|---|
-| Snow Warning | hail | ≤8: hail · 9: snow |
-| Protean, Libero | each move | ≤8: each move · 9: once each time it comes in |
-| Battle Bond | Ash-Greninja | ≤8: Ash-Greninja · 9: Attack, Sp. Atk and Speed +1, once a battle |
-| Intrepid Sword, Dauntless Shield | once a battle | 8: each time it comes in · 9: once a battle |
-| Transistor | ×1.3 | 8: ×1.5 · 9: ×1.3 |
-| Disguise, once broken | loses 1/8 | 7: nothing · 8+: loses 1/8 |
-| Moody | accuracy and evasion too | ≤7: too · 8+: never them |
-| Inner Focus, Oblivious, Own Tempo, Scrappy | not intimidated | ≤7: intimidated · 8+: not |
-| Rattled, when intimidated | Speed +1 | ≤7: nothing · 8+: Speed +1 |
-| Gale Wings | at full HP | 6: always · 7+: at full HP |
-| Prankster on Dark types | no effect | ≤6: effect · 7+: none |
-| Parental Bond, second blow | 25 % | 6: 50 % · 7+: 25 % |
-
-## Then: the balls
-
-After the Safari's battle is merged.
+## The balls
 
 | Rule | Today | By generation |
 |---|---|---|

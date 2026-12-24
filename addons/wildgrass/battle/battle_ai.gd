@@ -270,7 +270,9 @@ static func _runs_away(battle: WgBattle, battler: WgBattler) -> bool:
 static func held_unsaid(
 	battle: WgBattle, battler: WgBattler, running := false, passed := &""
 ) -> bool:
-	if battler.has_type(&"ghost") or _BattleChoosing.free_to_switch(battle, battler, running):
+	if battle.rules.ghosts_escape and battler.has_type(&"ghost"):
+		return false
+	if _BattleChoosing.free_to_switch(battle, battler, running):
 		return false
 	var said := battle.events.size()
 	var held := false

@@ -97,6 +97,10 @@ func test_whole_to_each_that_met_it_half_to_the_others_with_the_exp_share_in_the
 		assert_array(_shares(battle)).is_equal(
 			[[&"plainmon", 142], [&"aquamon", 142], [&"leafmon", 71]]
 		)
+		# The item's words, from the item.
+		var said := _knock_out(battle)
+		assert_int(said.count("wg.battle.gained.shared")).is_equal(1)
+		assert_array(said).not_contains(["wg.battle.gained.team"])
 
 
 func test_half_to_the_others_with_no_item_told_in_one_line() -> void:
@@ -106,7 +110,8 @@ func test_half_to_the_others_with_no_item_told_in_one_line() -> void:
 		assert_array(_shares(battle)).is_equal([[&"plainmon", 142], [&"aquamon", 71]])
 		var said := _knock_out(battle)
 		assert_int(said.count("wg.battle.gained")).is_equal(1)
-		assert_int(said.count("wg.battle.gained.shared")).is_equal(1)
+		assert_int(said.count("wg.battle.gained.team")).is_equal(1)
+		assert_array(said).not_contains(["wg.battle.gained.shared"])
 		assert_int(bench.evs[&"attack"]).is_equal(2)
 
 
