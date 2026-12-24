@@ -101,7 +101,7 @@ Tests: `tests/save/save_test.gd::test_a_part_no_one_added_is_kept_and_one_the_fi
 
 Parts are restored in the order added, each awaited. The engine's parts:
 `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
-`party`, `boxes`, `daycare`, `clock`, `daytime`, `weather`, `pokedex`,
+`party`, `boxes`, `daycare`, `safari`, `clock`, `daytime`, `weather`, `pokedex`,
 `encounters`, `zones`, `nuzlocke`, `hall_of_fame`, `mining`, `followers`, `ride`,
 `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`,
 `messages`. A name added twice is refused, logged.

@@ -88,7 +88,7 @@ The result:
 | `can_flee` | the player may run away | `true` |
 | `can_lose` | losing does not send the player back | `false` |
 | `foe_flees` | the foe runs away as soon as nothing holds it in (Mean Look, Wrap), after the moves of priority −7 and up, by speed against those of −7; held, it thinks as a trainer's AI of level 3 | `false` |
-| `safari` | a Safari battle ([below](#a-safari-battle)): one against one, whatever is beside the foe | `false` |
+| `safari` | a Safari battle ([below](#a-safari-battle)): one against one, whatever is beside the foe | `false`; `true` during a visit (see [Set up a Safari Zone](Set-up-a-Safari-Zone)) |
 | `tool` | a rod (`old_rod`…): the Lure and Dive Balls read it | empty |
 
 The `battle` config's `no_escape_flag`, a story flag, also keeps the player from running away; the battle clears it once over.
@@ -117,7 +117,7 @@ The foe picks a usable move at random, leaving aside a status move that can no l
 
 After each throw that does not catch, the Pokémon flees (`foe_fled`) or watches; the lower its species' catch rate and the faster it is, the sooner it flees. The effects add up, six times at most either way. The keys of the last item and of the bars say how many balls are left.
 
-The ball, the chance of the second effect and the pictures thrown are the `safari` config's (see [Tune battles](Tune-battles#the-safari-config)).
+The ball, the chance of the second effect and the pictures thrown are the `safari` config's (see [Tune battles](Tune-battles#the-safari-config)). For a zone where every wild battle is one, with balls given and steps counted: [Set up a Safari Zone](Set-up-a-Safari-Zone).
 
 ## After the battle
 

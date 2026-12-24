@@ -113,7 +113,7 @@ Add yours under one of these names to replace the engine's.
 | `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
 | `map_loaded` | `wildgrass_tall_grass` |
 | `map_leaving` | `wildgrass_tiles`, `wildgrass_followers` |
-| `blacked_out` | `wildgrass_ride` (off the bike) |
+| `blacked_out` | `wildgrass_ride` (off the bike), `wildgrass_safari` (the visit over) |
 | `roamer_move` | `wildgrass_roaming` (the reference's rule, see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 | `text_value` | `wildgrass_story` (story values as `{name}`) |
 

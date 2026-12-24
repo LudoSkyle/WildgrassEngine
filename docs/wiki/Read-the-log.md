@@ -65,7 +65,7 @@ The engine never stops on a problem it can get past: a file it cannot read, a ke
 
 ## The channels
 
-`abilities`, `audio`, `bag`, `battle`, `berries`, `boxes`, `config`, `data`, `daycare`, `daytime`, `debug`, `dialogue`, `encounters`, `engine`, `events`, `followers`, `items`, `maps`, `menu`, `moves`, `natures`, `options`, `particles`, `party`, `paths`, `pokedex`, `quests`, `ribbons`, `save`, `screen`, `screens`, `species`, `story`, `studio`, `texts`, `tiles`, `title`, `types`, `walking`, `weather`, `zones`.
+`abilities`, `audio`, `bag`, `battle`, `berries`, `boxes`, `config`, `data`, `daycare`, `daytime`, `debug`, `dialogue`, `encounters`, `engine`, `events`, `followers`, `items`, `maps`, `menu`, `moves`, `natures`, `options`, `particles`, `party`, `paths`, `pokedex`, `quests`, `ribbons`, `safari`, `save`, `screen`, `screens`, `species`, `story`, `studio`, `texts`, `tiles`, `title`, `types`, `walking`, `weather`, `zones`.
 
 Some messages worth knowing:
 

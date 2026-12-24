@@ -59,6 +59,7 @@ var field_moves: WgFieldMoves
 var boxes: WgBoxesService
 ## The day care: Pokémon left to grow and breed.
 var daycare: WgDaycareService
+var safari: WgSafariService
 ## What each step on the map does to the party: poison, friendship.
 var field_steps: WgFieldSteps
 ## The engine's ways an item works on a Pokémon (feature 8).
@@ -185,6 +186,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	hall_of_fame.maker = pokemon
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	walkers.traveller_stepped.connect(daycare.step)
+	safari = make(&"safari", WgSafariService, [log, config, hooks, bag, maps])
 	walkers.traveller_stepped.connect(party.egg_step)
 	field_steps = WgFieldSteps.new(party, config)
 	field_steps.nuzlocke = nuzlocke
@@ -366,6 +368,12 @@ func build(parent: Node, screen_layer: Node) -> void:
 	mining.audio = audio
 	hall_of_fame.screens = screens
 	encounters.start = battles.start_wild
+	safari.dialogue = dialogue
+	safari.events = events
+	walkers.traveller_stepped.connect(safari.step)
+	walkers.safari = safari
+	battles.safari = safari
+	events.safari = safari
 	encounters.allied = battles.wild_allies
 	events.encounters = encounters
 	events.battles = battles
@@ -540,6 +548,7 @@ func _add_parts() -> void:
 	save.add_part(&"pokerus", pokerus.state, pokerus.restore, pokerus.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
+	save.add_part(&"safari", safari.state, safari.restore, safari.reset)
 	save.add_part(&"field_steps", field_steps.state, field_steps.restore, field_steps.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)

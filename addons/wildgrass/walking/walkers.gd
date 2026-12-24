@@ -70,6 +70,8 @@ var encounters: WgEncountersService
 var party: WgPartyService
 ## Plays what poison did on a step (`Wildgrass.field_steps`); null: nothing.
 var field_steps: WgFieldSteps
+## Plays a Safari visit's end at its last step; null: nothing.
+var safari: WgSafariService
 ## The player runs as it walks, the run action not held (the `auto_run`
 ## option, feature 10).
 var auto_run := false
@@ -376,7 +378,8 @@ func trigger_at(walker: WgWalker) -> void:
 ## no countdown down (feature 31). The Repel worn off on this step is said
 ## first, then what poison did (`play()` of the field steps), then the eggs
 ## hatched play (`play_hatched()` of the party), as the reference's. The
-## player blacked out by poison, no battle starts.
+## player blacked out by poison, no battle starts; nor at a Safari visit's
+## last step, its end then playing.
 func encounter_at(walker: WgWalker, counted := true) -> void:
 	if (
 		walker != maps.traveller
@@ -390,7 +393,8 @@ func encounter_at(walker: WgWalker, counted := true) -> void:
 	var repel_ended: bool = encounters != null and encounters.repel_ended()
 	var hatched := party != null and party.has_hatched()
 	var poisoned := field_steps != null and field_steps.has_news()
-	if pokemon.is_empty() and not repel_ended and not hatched and not poisoned:
+	var over := safari != null and safari.has_ended()
+	if pokemon.is_empty() and not (repel_ended or hatched or poisoned or over):
 		return
 	walker.is_sliding = false
 	_interactions += 1
@@ -404,8 +408,10 @@ func encounter_at(walker: WgWalker, counted := true) -> void:
 		blacked_out = await field_steps.play()
 	if hatched:
 		await party.play_hatched()
+	if over:
+		await safari.play()
 	# Blacked out by poison and sent back: no battle on that step.
-	if not pokemon.is_empty() and not blacked_out:
+	elif not pokemon.is_empty() and not blacked_out:
 		await encounters.meet(pokemon)
 	if _busy.has(walker) and _busy[walker][1] == number:
 		_busy.erase(walker)
