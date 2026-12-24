@@ -48,6 +48,13 @@ const SUBSTITUTE := {
 	"substitute_back": "pokedex/pokeback/substitute.png",
 }
 
+## The Bait's and the Mud's pictures in a Safari battle (feature 53), there
+## too.
+const SAFARI := {
+	"bait_picture": "ball/ball_s1.png",
+	"mud_picture": "ball/ball_s2.png",
+}
+
 ## The reference's Nuzlocke mode (feature 33): on while switch 16 is, a
 ## defeat allowed while switch 46 is.
 const NUZLOCKE := {"on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}
@@ -57,6 +64,18 @@ const NUZLOCKE := {"on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}
 ## graphics folder (`paths`).
 static func battle(paths: WgPathsService) -> Dictionary:
 	var given := BATTLE.duplicate(true)
-	for field: String in SUBSTITUTE:
-		given[field] = paths.resolve(&"graphics", str(SUBSTITUTE[field]))
+	given.merge(_pictures(paths, SUBSTITUTE))
+	return given
+
+
+## The `safari` config's source: `SAFARI`, there too.
+static func safari(paths: WgPathsService) -> Dictionary:
+	return _pictures(paths, SAFARI)
+
+
+## `pictures`, by field, in the project's graphics folder.
+static func _pictures(paths: WgPathsService, pictures: Dictionary) -> Dictionary:
+	var given := {}
+	for field: String in pictures:
+		given[field] = paths.resolve(&"graphics", str(pictures[field]))
 	return given

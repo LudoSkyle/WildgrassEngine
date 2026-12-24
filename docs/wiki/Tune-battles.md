@@ -218,6 +218,16 @@ The graveyard keeps the first buried first, each battle's in the party's order. 
 
 In a Studio project they are switch 16 and switch 46.
 
+## The `safari` config
+
+`res://config/safari.json` or `.tres`, a `WgSafariConfig`: the Safari battles (see [Start a wild battle](Start-a-wild-battle#a-safari-battle)).
+
+| Field | Default | Meaning |
+|---|---|---|
+| `ball` | `safari_ball` | the item thrown, from the bag |
+| `side_effect_chance` | `0.9` | how often Bait also makes the Pokémon readier to flee, and Mud also makes it harder to catch: 0 to 1 |
+| `bait_picture`, `mud_picture` | empty | what flies, its frames one under the other, each as wide as high: a texture's path or a picture's file; empty: a plain round shape. The battle's own (`setup.bait_picture`, `mud_picture`) come first |
+
 ## The sounds
 
 The `audio` config's roles a battle plays:
@@ -251,6 +261,7 @@ Its fields, in the Inspector:
 |---|---|---|
 | Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `player_sprite` (a `Sprite2D`: the player's picture from behind), `fade` (a `ColorRect`: the black the screen opens from, over all), `message`, `speaker` and `speaker_name` (a window and its `Label`: a line's speaker, `[speaker=Name]`, over the box), `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer), `last_item` (the last item used: an `Icon` and `Name`, `Count` and `Text` labels; none: X on the menu gives the buzzer), `mega_button` (a `Label` on the moves, shown when the Pokémon may Mega Evolve, dimmed until asked), `rotation_row` and `rotation_labels` (a rotation battle's names above the moves, the left one's, the front's and the right one's `Label`; a click on one shows its moves) | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
+| | `safari_menu_texts` | a Safari battle's: `wg.battle.safari.menu.ball`, `.bait`, `.mud`, `wg.battle.menu.run` |
 | | `what_will_text`, `pp_text`, `mega_text` | `wg.battle.what_will`, `wg.battle.pp`, `wg.battle.mega.button` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
 | | `grew_text`, `dex_added_text`, `nickname_text`, `naming_text`, `box_sent_text` | `wg.party.grew`, `wg.battle.dex_added`, `wg.battle.nickname`, `wg.naming.nickname`, `wg.box.sent` |

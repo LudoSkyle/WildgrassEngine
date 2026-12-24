@@ -88,6 +88,7 @@ The result:
 | `can_flee` | the player may run away | `true` |
 | `can_lose` | losing does not send the player back | `false` |
 | `foe_flees` | the foe runs away as soon as nothing holds it in (Mean Look, Wrap), after the moves of priority −7 and up, by speed against those of −7; held, it thinks as a trainer's AI of level 3 | `false` |
+| `safari` | a Safari battle ([below](#a-safari-battle)): one against one, whatever is beside the foe | `false` |
 | `tool` | a rod (`old_rod`…): the Lure and Dive Balls read it | empty |
 
 The `battle` config's `no_escape_flag`, a story flag, also keeps the player from running away; the battle clears it once over.
@@ -104,6 +105,19 @@ A trainer may walk with the player: while the story value the `battle` config's 
 The Pokémon choosing bounces while its menu, its moves or its target show, its bar the other way.
 
 The foe picks a usable move at random, leaving aside a status move that can no longer work (its AI is level 0; see [Add a trainer](Add-a-trainer)). Hold the `battle` config's `fast_action` key to play the screen faster.
+
+## A Safari battle
+
+`await Wildgrass.battles.start_wild({"species": &"chansey", "level": 25, "safari": true})`: the wild Pokémon is not fought. The party stays out of it, and the menu has four choices:
+
+- **BALL**: throws a `safari_ball` from the bag. With none left, the Pokémon flees.
+- **BAIT**: easier to catch, and nine times in ten readier to flee.
+- **MUD**: less ready to flee, and nine times in ten harder to catch.
+- **RUN**: always works.
+
+After each throw that does not catch, the Pokémon flees (`foe_fled`) or watches; the lower its species' catch rate and the faster it is, the sooner it flees. The effects add up, six times at most either way. The keys of the last item and of the bars say how many balls are left.
+
+The ball, the chance of the second effect and the pictures thrown are the `safari` config's (see [Tune battles](Tune-battles#the-safari-config)).
 
 ## After the battle
 

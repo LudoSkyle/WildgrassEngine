@@ -12,6 +12,7 @@ const _ScreenHits := preload("res://addons/wildgrass/battle/battle_screen_hits.g
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
 const _ScreenRotation := preload("res://addons/wildgrass/battle/battle_screen_rotation.gd")
+const _ScreenSafari := preload("res://addons/wildgrass/battle/battle_screen_safari.gd")
 const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
 const _ScreenSwap := preload("res://addons/wildgrass/battle/battle_screen_swap.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
@@ -86,6 +87,8 @@ static func play(screen: WgBattleScreen, events: Array[WgBattleEvent]) -> void:
 				await screen._learn(event)
 			&"throw":
 				await _ScreenBall.throw(screen, event)
+			&"lure":
+				await _ScreenSafari.throw(screen, event)
 			&"caught":
 				screen._sound(&"caught")
 				_ScreenTrainer.victory_music(screen)

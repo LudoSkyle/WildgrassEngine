@@ -362,10 +362,16 @@ static func balls(screen: WgBattleScreen, shown: bool) -> void:
 
 
 ## What each of the six balls of `side` shows: `none` (no Pokémon, or an
-## egg), `fainted`, `status`, `fine`.
+## egg), `fainted`, `status`, `fine`; the party's in a Safari battle too,
+## though it stays out of it.
 static func ball_states(battle: WgBattle, side: int) -> Array[StringName]:
 	var states: Array[StringName] = []
-	for battler: WgBattler in battle.sides[side]:
+	var battlers := battle.sides[side]
+	if side == 0 and battle.setup.safari:
+		battlers = battle.setup.sides[0].map(
+			func(pokemon: WgPokemon) -> WgBattler: return WgBattler.of(pokemon, 0, 0)
+		)
+	for battler: WgBattler in battlers:
 		if states.size() == 6:
 			break
 		# The player's own, not the ally's (step 8).

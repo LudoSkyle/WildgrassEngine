@@ -55,7 +55,8 @@ const BARS: Array[Vector2] = [Vector2(2, 198), Vector2(184, 9)]
 ## foe's at the right (a double's: `double_banners`, the reference's too).
 const BANNERS: Array[Vector2] = [Vector2(2, 59), Vector2(177, 145)]
 ## The four buttons, FIGHT, BAG, POKÉMON, RUN, the cells of
-## `battle/actions_`; all but the chosen one at 179 of 255.
+## `battle/actions_`, a Safari battle's of `battle/actions_safari_`; all but
+## the chosen one at 179 of 255.
 const BUTTONS: Array[Vector2] = [
 	Vector2(172, 172), Vector2(246, 182), Vector2(162, 201), Vector2(236, 211)
 ]
@@ -79,6 +80,7 @@ const ARROW_SWAY_SECONDS := 0.5
 ## The pictures the battle screen draws, read as the game starts.
 const PICTURES: Array[String] = [
 	"battle/actions_",
+	"battle/actions_safari_",
 	"battle/arrow",
 	"battle/battlebar_actor",
 	"battle/battlebar_ally",
@@ -202,6 +204,7 @@ func _on_open(args: Dictionary) -> void:
 	tint_lows = {&"freeze": 1.0}
 	theme = _Look.text_theme(look)
 	_frame = _Frame.new(look, services.texts)
+	battle = args.get("battle") as WgBattle
 	_build()
 	var shown := args.duplicate()
 	var found := _Background.find(
@@ -249,9 +252,10 @@ func advance(delta: float) -> void:
 
 ## Studio's box goes between every two messages, the player's bar under it
 ## seen; as the reference's, it stays through the opening, until the
-## player's first Pokémon are out, and through the words of a battle lost.
+## player's first Pokémon are out (in a Safari battle, the wild one), and
+## through the words of a battle lost.
 func _box_goes() -> bool:
-	_opened = _opened or _shown[0] != null
+	_opened = _opened or _shown[1 if battle != null and battle.setup.safari else 0] != null
 	return battle != null and _opened and not (_ending and battle.result == &"lost")
 
 
@@ -370,7 +374,8 @@ func _build() -> void:
 	shown_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shown_box.add_child(shown_menu)
 	_buttons.clear()
-	var sheet := _frame.picture("battle/actions_")
+	var in_safari := battle != null and battle.setup.safari
+	var sheet := _frame.picture("battle/actions_safari_" if in_safari else "battle/actions_")
 	for index in BUTTONS.size():
 		var button := _frame.sprite(shown_menu, "", BUTTONS[index] - shown_box.position)
 		button.texture = _Frame.cell(sheet, index, 4, 1)

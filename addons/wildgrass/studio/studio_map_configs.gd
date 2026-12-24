@@ -65,6 +65,8 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/battle/ability_bar_enemy": "battle/ability_bar_enemy",
 	"interface/battle/actions_en": "battle/actions_en",
 	"interface/battle/actions_fr": "battle/actions_fr",
+	"interface/battle/actions_safari_en": "battle/actions_safari_en",
+	"interface/battle/actions_safari_fr": "battle/actions_safari_fr",
 	"interface/battle/arrow": "battle/arrow",
 	"interface/battle/background": "battle/background",
 	"interface/battle/ball": "battle/ball",

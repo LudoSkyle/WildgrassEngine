@@ -233,6 +233,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"daytime", _daytime)
 	_config.add_source(&"weather", _StudioData.weather_config)
 	_config.add_source(&"battle", _StudioBattleConfig.battle.bind(_paths))
+	_config.add_source(&"safari", _StudioBattleConfig.safari.bind(_paths))
 	_config.add_source(
 		&"nuzlocke", func() -> Dictionary: return _StudioBattleConfig.NUZLOCKE.duplicate(true)
 	)

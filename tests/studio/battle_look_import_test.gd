@@ -36,6 +36,8 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 				"ability_bar_enemy.png",
 				"actions_en.png",
 				"actions_fr.png",
+				"actions_safari_en.png",
+				"actions_safari_fr.png",
 				"arrow.png",
 				"background.png",
 				"ball.png",

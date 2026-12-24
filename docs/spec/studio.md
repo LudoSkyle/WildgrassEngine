@@ -4744,6 +4744,26 @@ Ogg Theora alone, so a Studio project's videos are converted to `.ogv`
 or read by an addon of the game.
 
 
+### STU-435 A Studio project's Bait and Mud are its `ball_s1` and `ball_s2`
+
+The `safari` config's `bait_picture` and `mud_picture` (BTL-329) are the
+project's `graphics/ball/ball_s1.png` and `ball_s2.png`; the data import
+copies them into the game and names them in `safari.json`, a field the game
+set kept.
+
+- **Given** a project with both, **when** imported, **then** both copied and
+  named; without them, nothing written.
+
+Tests: `tests/studio/safari_look_test.gd::test_a_studio_project_s_pictures_are_the_config_s`,
+`tests/studio/data_import_test.gd::test_the_safari_s_bait_and_mud_copied_into_the_game_named_in_its_safari_config`
+
+### STU-436 The Safari's words are Studio's lines, a wild Pokémon's
+
+- **Given** the line of the balls left, **when** imported, **then** its
+  number is `{count}`.
+
+Tests: `tests/studio/safari_look_test.gd::test_the_balls_left_line_takes_the_count`
+
 ## Words of the reference's scripts left out
 
 Said here so that nobody looks for them; a script using one is reported

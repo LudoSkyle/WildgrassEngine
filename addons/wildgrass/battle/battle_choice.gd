@@ -6,7 +6,8 @@ extends RefCounted
 ## `move`, `switch`, `run` or `item`; `mega`, a Mega Evolution the battle
 ## plays (step 11); `shift`, a triple's end to the middle; `rotate`, a
 ## rotation the battle plays (feature 46); `none`, nothing, an effect's
-## (Commander).
+## (Commander); in a Safari battle (feature 53), `item` its ball, `run`,
+## `bait` and `mud`.
 var kind: StringName = &"move"
 ## The move's index among its moves; -1: Struggle. An item's: the move it
 ## gives PP to, -1 if none.
@@ -59,6 +60,20 @@ static func shift() -> WgBattleChoice:
 static func nothing() -> WgBattleChoice:
 	var choice := WgBattleChoice.new()
 	choice.kind = &"none"
+	return choice
+
+
+## Throw bait at a Safari battle's Pokémon (feature 53).
+static func bait() -> WgBattleChoice:
+	var choice := WgBattleChoice.new()
+	choice.kind = &"bait"
+	return choice
+
+
+## Throw mud at a Safari battle's Pokémon (feature 53).
+static func mud() -> WgBattleChoice:
+	var choice := WgBattleChoice.new()
+	choice.kind = &"mud"
 	return choice
 
 

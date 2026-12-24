@@ -40,6 +40,7 @@ const _BattleGrowth := preload("res://addons/wildgrass/battle/battle_growth.gd")
 const _BattleMoveUse := preload("res://addons/wildgrass/battle/battle_move_use.gd")
 const _BattleComingAndGoing := preload("res://addons/wildgrass/battle/battle_coming_and_going.gd")
 const _BattleTurnEnd := preload("res://addons/wildgrass/battle/battle_turn_end.gd")
+const _BattleSafari := preload("res://addons/wildgrass/battle/battle_safari.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -142,6 +143,9 @@ var terrain: WgBattleEffect
 var switch_requests: Array[Dictionary] = []
 ## True while the player chooses whom `_leaving` revives, staying itself.
 var reviving := false
+## A Safari battle's two stages and its rules (feature 53,
+## `battle_safari.gd`); null in any other.
+var safari: _BattleSafari
 ## The services the battle reads, for its helpers (`battle_*.gd`): the
 ## types' chart, the moves, the battles' procedures and item uses.
 var types: _Types
@@ -196,7 +200,10 @@ func _init(
 	moves = battle_moves
 	procedures = battle_procedures
 	log = logger
-	for side in 2:
+	if setup.safari:
+		safari = _BattleSafari.new()
+	# A Safari battle's party stays out of it.
+	for side: int in [1] if setup.safari else [0, 1]:
 		for index in setup.sides[side].size():
 			var pokemon: WgPokemon = setup.sides[side][index]
 			var battler := WgBattler.of(pokemon, side, index)
@@ -220,6 +227,9 @@ func seed_all(value: int) -> void:
 ## The battle starts: the foe appears, the player's first Pokémon is sent
 ## out; in a double (step 8), the first two of each side able to fight.
 func start() -> Array[WgBattleEvent]:
+	if setup.safari:
+		_BattleSafari.start(self)
+		return _take_events()
 	scripted(&"prepare")
 	if _first_able(1) != null:
 		_BattleTrainer.challenge(self)
@@ -277,17 +287,7 @@ func places() -> int:
 ## Sends out the first of `side` able to fight in each place; those sent.
 ## Two trainers (step 8): each its first in its place; a rotation's back.
 func _send_first(side: int) -> Array[WgBattler]:
-	var sent: Array[WgBattler] = []
-	for position in places():
-		var next := _BattleTrainer.first_able(self, side, position)
-		if next != null:
-			# Placed before any is sent: each sees the others out (Illusion).
-			next.position = position
-			sent.append(next)
-	for next in sent:
-		_send_out(next, next.position)
-	sent.append_array(_BattleRotation.stand_back(self, side))
-	return sent
+	return _BattleComingAndGoing.send_first(self, side)
 
 
 ## What the logic waits for: `{kind: none}` once over; `{kind: offer,
@@ -398,8 +398,12 @@ func _refusal(battler: WgBattler, index: int) -> Array[WgBattleEvent]:
 
 ## The choice of the player's next Pokémon to choose (`needs()`'s
 ## `battler`), as `battle_choosing.gd` says: running away and a ball act
-## at once; a refused choice is said and asked again.
+## at once; a refused choice is said and asked again. In a Safari battle
+## (`battle_safari.gd`), its own: none is the one choosing.
 func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
+	if setup.safari and not is_over() and not _turn_lost:
+		_BattleSafari.choose(self, choice)
+		return _take_events()
 	var own := _next_to_choose()
 	if is_over() or _leaving != null or own == null:
 		return []
@@ -461,6 +465,9 @@ func play_turn() -> Array[WgBattleEvent]:
 	if is_over() or _leaving != null or offered != null or not has_chosen():
 		return _take_events()
 	turn += 1
+	if setup.safari:
+		_BattleSafari.play_turn(self)
+		return _take_events()
 	_mid_turn = true
 	for side: Array in sides:
 		for battler: WgBattler in side:
@@ -524,38 +531,7 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 ## of the one leaving in the middle of a turn (U-turn): the turn goes on.
 ## Asked to switch (`needs()`'s `offer`), -1 answers no; `revive`: whom.
 func replace(party_index: int) -> Array[WgBattleEvent]:
-	if offered != null:
-		return _BattleTrainer.answer(self, party_index)
-	if reviving:
-		return _BattleTurnEnd.revive(self, party_index)
-	var next: WgBattler = (
-		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
-	)
-	var gone := _leaving if _leaving != null else _fainted_own()
-	if (
-		gone == null
-		or next == null
-		or next.trainer_index != 0
-		or not next.is_alive()
-		or not next.in_ball()
-		or next.pokemon.is_egg()
-	):
-		return []
-	if _leaving != null:
-		_leaving = null
-		_switch(gone, next)
-		_BattleTurnEnd.go_on(self)
-		return _take_events()
-	var position := gone.position
-	gone.position = -1
-	_send_out(next, position)
-	_BattleGo.say_go(self, [next])
-	_BattleField.enter(self, gone, next)
-	_switch_as_asked()
-	_BattleRotation.fill_fronts(self)
-	if _fainted_own() == null:
-		_BattleShift.center(self)
-	return _take_events()
+	return _BattleComingAndGoing.replace(self, party_index)
 
 
 # --- What effects and procedures use -------------------------------------

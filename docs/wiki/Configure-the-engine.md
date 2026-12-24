@@ -111,6 +111,7 @@ screens/title="res://screens/title_screen.tscn"
 | `encounters` | `WgEncountersConfig` | [Add wild Pokémon](Add-wild-Pokemon) |
 | `rules` | `WgRulesConfig` | [Choose a generation's rules](Choose-a-generation) |
 | `battle` | `WgBattleConfig` | [Tune battles](Tune-battles) |
+| `safari` | `WgSafariConfig` | [Tune battles](Tune-battles#the-safari-config) |
 | `studio` | `WgStudioConfig` | [Studio: import a project](Studio-Import-a-project) |
 | `look` | `WgStudioLookConfig` | [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio) |
 

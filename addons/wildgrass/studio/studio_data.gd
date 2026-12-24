@@ -403,15 +403,25 @@ func write_boxes_config() -> String:
 ## (`battle.json`), a field the game set kept; one Studio has not is left
 ## out. Returns its path, or "" if nothing was written.
 func write_battle_pictures() -> String:
+	return _write_pictures(_StudioBattleConfig.SUBSTITUTE, "battle.json")
+
+
+## The Bait's and the Mud's pictures (`_StudioBattleConfig.SAFARI`), the
+## same, named in the game's Safari config (`safari.json`).
+func write_safari_pictures() -> String:
+	return _write_pictures(_StudioBattleConfig.SAFARI, "safari.json")
+
+
+func _write_pictures(pictures: Dictionary, file_name: String) -> String:
 	var given := {}
-	for field: String in _StudioBattleConfig.SUBSTITUTE:
-		var picture := str(_StudioBattleConfig.SUBSTITUTE[field])
+	for field: String in pictures:
+		var picture := str(pictures[field])
 		var copied_to := _into_graphics(_paths.resolve(&"graphics", picture))
 		if not copied_to.is_empty():
 			given[field] = copied_to
 	if given.is_empty():
 		return ""
-	return _write_or_add(_paths.resolve(&"config", "battle.json"), given)
+	return _write_or_add(_paths.resolve(&"config", file_name), given)
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing or broken.

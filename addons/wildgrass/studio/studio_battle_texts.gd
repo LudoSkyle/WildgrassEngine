@@ -374,6 +374,15 @@ const OTHERS: Dictionary[String, String] = {
 	# the same words.
 	"wg.battle.rotate.left": "100018:39",
 	"wg.battle.rotate.right": "100018:41",
+	# A Safari battle's (feature 53): a wild Pokémon's lines.
+	"wg.battle.safari.bait": "100071:1",
+	"wg.battle.safari.mud": "100071:4",
+	"wg.battle.safari.eating": "100071:7",
+	"wg.battle.safari.angry": "100071:10",
+	"wg.battle.safari.flees": "100071:13",
+	"wg.battle.safari.watches": "100071:16",
+	"wg.battle.safari.no_balls": "100071:18",
+	"wg.battle.safari.balls_left": "100071:19",
 	"wg.battle.come_back.switch": "100018:26",
 	"wg.battle.come_back": "100018:27",
 	"wg.battle.come_back.enough": "100018:28",
@@ -671,6 +680,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key in ["wg.battle.trainer.paid", "wg.battle.pay_day.picked_up"]
 		):
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
+		elif key == "wg.battle.safari.balls_left":
+			all[key] = {"BALLS": "count"}
 		elif key.begins_with("wg.battle.rotate."):
 			all[key] = {"TRNAME(0000)": "trainer"}
 		elif key == "wg.battle.player.sent_out":

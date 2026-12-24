@@ -2412,10 +2412,20 @@ again; the chosen button is lit as the arrow arrives. "What will
   the window gone; the arrow at (162, 178), at 159 0.3 s later; right,
   at (198, 183) 0.05 s later, then (236, 188), BAG lit.
 - **Given** French, **when** the player chooses, **then** `actions_fr`.
+- **Given** a Safari battle (BTL-327), **when** the player chooses,
+  **then** the cells of `battle/actions_safari_<language>`, the X button
+  saying the Safari Ball's name; the box goes between its messages once the
+  wild Pokémon is there; the party's balls show, though it stays out.
 
 Tests: `tests/studio/battle_look_test.gd::test_the_four_buttons_slide_in_the_arrow_goes_to_the_chosen_and_sways`,
 `tests/studio/battle_look_test.gd::test_the_buttons_are_in_the_game_s_language`,
-`tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`
+`tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`,
+`tests/studio/safari_look_test.gd::test_the_buttons_are_the_safari_s_in_the_game_s_language`,
+`tests/studio/safari_look_test.gd::test_any_other_battle_keeps_its_own`,
+`tests/studio/safari_look_test.gd::test_the_x_button_says_the_ball_s_name`,
+`tests/studio/safari_look_test.gd::test_the_box_goes_between_its_messages_once_the_wild_pokemon_is_there`,
+`tests/studio/safari_look_test.gd::test_the_party_s_balls_show_as_it_chooses_and_go_once_it_has`,
+`tests/studio/safari_look_test.gd::test_the_bait_is_thrown_and_the_pokemon_answers`
 
 ### SSC-192 The mouse reaches the battle's buttons, moves and targets through their pictures
 

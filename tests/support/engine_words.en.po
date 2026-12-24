@@ -1500,6 +1500,39 @@ msgstr "Good job, {pokemon}! Come back!"
 msgid "wg.battle.what_will"
 msgstr "What will {pokemon} do?"
 
+msgid "wg.battle.safari.bait"
+msgstr "You throw a bait at the wild {pokemon}!"
+
+msgid "wg.battle.safari.mud"
+msgstr "You throw mud at the wild {pokemon}!"
+
+msgid "wg.battle.safari.eating"
+msgstr "The wild {pokemon} is busy eating!"
+
+msgid "wg.battle.safari.angry"
+msgstr "The wild {pokemon} is beside itself with anger!"
+
+msgid "wg.battle.safari.flees"
+msgstr "The wild {pokemon} flees!"
+
+msgid "wg.battle.safari.watches"
+msgstr "The wild {pokemon} watches you carefully…"
+
+msgid "wg.battle.safari.no_balls"
+msgstr "You have no Safari Balls left!"
+
+msgid "wg.battle.safari.balls_left"
+msgstr "You have {count} Safari Balls left!"
+
+msgid "wg.battle.safari.menu.ball"
+msgstr "BALL"
+
+msgid "wg.battle.safari.menu.bait"
+msgstr "BAIT"
+
+msgid "wg.battle.safari.menu.mud"
+msgstr "MUD"
+
 msgid "wg.battle.already_chosen"
 msgstr "{pokemon} has already been selected."
 

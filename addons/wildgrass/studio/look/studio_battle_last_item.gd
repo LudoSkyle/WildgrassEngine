@@ -14,6 +14,7 @@ const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
+const _ScreenSafari := preload("res://addons/wildgrass/battle/battle_screen_safari.gd")
 
 ## The X button on the menu, under the Y button.
 const BUTTON := Vector2(12, 214)
@@ -63,7 +64,8 @@ static func build(screen: WgStudioBattleScreen) -> void:
 
 
 ## The X button says the last item's name, "None" without one; in a
-## triple, "Shift", but for the middle's Pokémon.
+## triple, "Shift", but for the middle's Pokémon; in a Safari battle, its
+## ball's, whose key says how many are left.
 static func show_button(screen: WgStudioBattleScreen) -> void:
 	var word := screen.get_node(screen.menu).get_node(^"ButtonX/Word")
 	if screen.battle.places() == 3:
@@ -75,7 +77,9 @@ static func show_button(screen: WgStudioBattleScreen) -> void:
 		return
 	var bag := screen.battle.procedures.bag
 	var id := bag.last_battle_item() if bag != null else &""
-	var item := bag.item(id) if not id.is_empty() else null
+	if screen.battle.setup.safari:
+		id = _ScreenSafari.ball_of(screen.battle)
+	var item := bag.item(id) if bag != null and not id.is_empty() else null
 	_write(word, screen._label(item.name if item != null else screen.no_item_text))
 
 

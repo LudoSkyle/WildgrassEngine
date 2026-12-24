@@ -453,6 +453,7 @@ func _register_configs() -> void:
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"battle", WgBattleConfig, "battle")
 	config.register(&"battle_animations", WgBattleAnimationsConfig, "battle_animations")
+	config.register(&"safari", WgSafariConfig, "safari")
 	config.register(&"nuzlocke", WgNuzlockeConfig, "nuzlocke")
 	config.register(&"mining", WgMiningConfig, "mining")
 	config.register(&"audio", WgAudioConfig, "audio")

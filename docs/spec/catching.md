@@ -301,6 +301,21 @@ focused!".
 Tests: `tests/battle/double_battle_test.gd::test_a_ball_is_refused_while_two_foes_stand_and_after_the_other_chose`,
 `tests/battle/double_screen_test.gd::test_a_ball_at_the_foe_left_in_the_second_place_goes_there`
 
+### CAT-033 In a Safari battle, each throw starts from the species' own catch rate at the catch stage
+
+The rate times the stage (BTL-323), between 1 and 255, then the ball's own;
+nothing kept from a throw to the next. A species of rate 0 stays never
+caught.
+
+- **Given** a rate of 45 at stage 2, **when** two balls are thrown, **then**
+  90 each time; at stage −2, 22.5.
+
+Tests: `tests/battle/safari_battle_test.gd::test_each_throw_starts_from_the_species_own_catch_rate`,
+`tests/battle/safari_battle_test.gd::test_a_species_never_caught_stays_so_whatever_the_bait`
+
+Why: The reference writes the changed rate over the Pokémon's own, so the
+next throw multiplies it again. Chosen by Ludovic, 2026-12-24.
+
 ## Caught
 
 ### CAT-026 Caught: "Gotcha!", the experience, then the battle ends `caught`

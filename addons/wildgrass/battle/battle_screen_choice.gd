@@ -35,7 +35,7 @@ static func choose(screen: WgBattleScreen) -> void:
 		# It bounces while its menu, its moves or its target show.
 		var bounce := _ScreenBounce.new(screen, own)
 		bounce.start()
-		var chosen: int = await _menu(screen, own)
+		var chosen: int = await _menu(screen, own.name())
 		if chosen != 0:
 			bounce.stop()
 		if chosen == -1:
@@ -88,13 +88,13 @@ static func _fight(screen: WgBattleScreen, own: WgBattler, bounce: _ScreenBounce
 		await screen._play(screen.battle.choose(choice))
 
 
-## The menu beside "What will {pokemon} do?"; the entry chosen, -1 if
-## cancelled.
-static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
+## The menu beside "What will {pokemon} do?", `who` its name; the entry
+## chosen, -1 if cancelled.
+static func _menu(screen: WgBattleScreen, who: String) -> int:
 	screen._node(screen.moves_panel).visible = false
 	screen._node(screen.targets_panel).visible = false
 	screen._node(screen.message).visible = false
-	screen._set_text(screen.prompt, screen._label(screen.what_will_text, {"pokemon": own.name()}))
+	screen._set_text(screen.prompt, screen._label(screen.what_will_text, {"pokemon": who}))
 	screen._node(screen.prompt).visible = true
 	screen._node(screen.menu).visible = true
 	screen._show_box(true)

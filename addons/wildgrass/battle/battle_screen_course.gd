@@ -9,6 +9,7 @@ const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_wel
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
+const _ScreenSafari := preload("res://addons/wildgrass/battle/battle_screen_safari.gd")
 
 
 ## Plays `screen`'s battle to its end; its result (`won`, `lost`, `fled`,
@@ -30,7 +31,9 @@ static func run(screen: WgBattleScreen) -> StringName:
 			await _ScreenTrainer.offer(screen)
 		else:
 			# Nothing to choose: the ally fights on alone (`ally_can_win`).
-			if not battle.has_chosen():
+			if battle.setup.safari:
+				await _ScreenSafari.choose(screen)
+			elif not battle.has_chosen():
 				await _ScreenChoice.choose(screen)
 			if not battle.is_over() and battle.has_chosen():
 				await screen._play(battle.play_turn())
