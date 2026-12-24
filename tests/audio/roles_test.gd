@@ -123,6 +123,29 @@ func test_a_role_prepared_is_read_then_played_as_read() -> void:
 	assert_array(_world.audio._streams.values()).is_equal(prepared)
 
 
+func test_a_door_drawn_opening_sounds_as_it_opens_and_shuts_not_as_it_is_used() -> void:
+	var door := WgDoor.new()
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "Sprite"
+	sprite.sprite_frames = SpriteFrames.new()
+	sprite.sprite_frames.add_animation(&"open")
+	door.add_child(sprite)
+	_world.maps.door_moved.emit(door, true)
+	assert_array(_played()).is_equal(["door"])
+	_stop_all()
+	_world.maps.door_moved.emit(door, false)
+	_world.maps.door_used.emit(door)
+	assert_array(_played()).is_empty()
+	door.open_sound = &"bell"
+	door.close_sound = &"jump"
+	_world.maps.door_moved.emit(door, true)
+	assert_array(_played()).is_equal(["bell"])
+	_stop_all()
+	_world.maps.door_moved.emit(door, false)
+	assert_array(_played()).is_equal(["jump"])
+	door.free()
+
+
 func test_a_door_and_a_save_sound() -> void:
 	var build := MapBuilder.new(_world.sandbox)
 	var town := build.map(&"", Vector2i(4, 4))

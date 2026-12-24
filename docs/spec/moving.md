@@ -649,6 +649,37 @@ Tests: `tests/walking/player_test.gd::test_the_way_back_is_ignored_while_its_key
 
 Tests: `tests/walking/player_test.gd::test_an_exit_door_is_used_by_stepping_its_way_even_toward_a_wall`
 
+### MVE-148 A door drawn opening opens before the player's step onto it, and shuts behind it before the warp
+
+A contact door with a child `AnimatedSprite2D` named `Sprite` that has an
+`open` animation (`WgDoor.opens()`), when the player's keys lead onto it;
+the player, held, walks in and is hidden. Shutting is `open` backwards. A
+step by a script or a slide opens nothing.
+
+- **Given** the player below such a door, **when** it walks up, **then**
+  the door opens, the player standing; then the player steps onto it;
+  then it is hidden and the door shuts; then it is in the house, shown.
+- **Given** a warp, or someone come onto the door's cell, while it opens,
+  **then** the player does not step in and is free.
+- **Given** a door leading to a missing map, **then** the player is shown
+  again on the door, free.
+
+Tests: `tests/walking/doorways_test.gd::test_the_door_opens_the_player_goes_in_it_shuts_then_warps`,
+`tests/walking/doorways_test.gd::test_a_warp_meanwhile_ends_it_the_player_shown_and_free`,
+`tests/walking/doorways_test.gd::test_someone_come_in_the_way_meanwhile_the_door_shuts_the_player_free`,
+`tests/walking/doorways_test.gd::test_a_door_leading_nowhere_shows_the_player_again_free`
+
+### MVE-149 Arriving at a door drawn opening, the player comes out of it once the map shows
+
+- **Given** the player leaving the house by its mat, **when** the town
+  shows, **then** the door opens, the player comes out of it, one cell
+  along its `direction`, and is free as the door shuts.
+- **Given** an autorun event in the town, or a list running, **then** the
+  player arrives one cell out, the door shut (MAP-006).
+
+Tests: `tests/walking/doorways_test.gd::test_arriving_at_it_the_player_comes_out_once_the_map_shows_and_it_shuts`,
+`tests/walking/doorways_test.gd::test_a_scene_that_starts_on_arrival_finds_the_player_out_the_door_shut`
+
 ### MVE-035 A warp or a reload during a step ends it
 
 A warp puts the walker on its new cell and gives the old one back; a
