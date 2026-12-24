@@ -242,6 +242,13 @@ var daycare: WgDaycareService:
 	set(_value):
 		_refuse_replace(&"daycare")
 
+## The Safari Zone's visits (feature 53).
+var safari: WgSafariService:
+	get:
+		return services.safari
+	set(_value):
+		_refuse_replace(&"safari")
+
 ## What each step on the map does to the party: poison, friendship.
 var field_steps: WgFieldSteps:
 	get:

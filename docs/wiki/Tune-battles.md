@@ -220,13 +220,17 @@ In a Studio project they are switch 16 and switch 46.
 
 ## The `safari` config
 
-`res://config/safari.json` or `.tres`, a `WgSafariConfig`: the Safari battles (see [Start a wild battle](Start-a-wild-battle#a-safari-battle)).
+`res://config/safari.json` or `.tres`, a `WgSafariConfig`: the Safari battles (see [Start a wild battle](Start-a-wild-battle#a-safari-battle)) and the visits (see [Set up a Safari Zone](Set-up-a-Safari-Zone)).
 
 | Field | Default | Meaning |
 |---|---|---|
 | `ball` | `safari_ball` | the item thrown, from the bag |
 | `side_effect_chance` | `0.9` | how often Bait also makes the Pokémon readier to flee, and Mud also makes it harder to catch: 0 to 1 |
 | `bait_picture`, `mud_picture` | empty | what flies, its frames one under the other, each as wide as high: a texture's path or a picture's file; empty: a plain round shape. The battle's own (`setup.bait_picture`, `mud_picture`) come first |
+| `balls` | `30` | the Safari Balls a visit gives |
+| `steps` | `500` | the steps it lasts; `0`: no limit |
+| `exit_map`, `exit_cell` | empty, `(0, 0)` | where its end sends the player: a map's id and a cell of it; empty: they stay |
+| `end_text` | `wg.safari.over` | what is said as it ends: a text or a translation key; empty: nothing |
 
 ## The sounds
 

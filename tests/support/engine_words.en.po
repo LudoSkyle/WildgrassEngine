@@ -5744,3 +5744,6 @@ msgstr "Congratulations on becoming Pokémon League Champion!"
 
 msgid "wg.hall_of_fame.champion_girl"
 msgstr "Congratulations on becoming Pokémon League Champion!"
+
+msgid "wg.safari.over"
+msgstr "Your Safari Game is over!"

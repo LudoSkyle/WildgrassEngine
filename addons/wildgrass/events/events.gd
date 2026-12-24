@@ -88,6 +88,8 @@ var clock: _Clock
 var texts: WgTextsService
 ## Berry trees (feature 28), for the words of scripts.
 var berries: WgBerriesService
+## The Safari's visits (feature 53), for `WgEventSafari`.
+var safari: WgSafariService
 ## The shops (feature 34), opened by `WgEventShop` and scripts.
 var shops: WgShopsService
 ## The quests (feature 7), for the words of scripts.

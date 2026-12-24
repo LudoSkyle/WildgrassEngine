@@ -964,6 +964,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.safari.menu.ball` | BALL (a Safari battle's menu) | — |
 | `wg.battle.safari.menu.bait` | BAIT (a Safari battle's menu) | — |
 | `wg.battle.safari.menu.mud` | MUD (a Safari battle's menu) | — |
+| `wg.safari.over` | Your Safari Game is over! (a visit's end) | — |
 | `wg.battle.pp` | PP {pp}/{max} | — |
 | `wg.battle.target.super_effective` | Super effective (a target's line, by the move's efficiency on it) | `8999:23` |
 | `wg.battle.target.no_effect` | No effect (a target's line, by the move's efficiency on it) | `8999:24` |

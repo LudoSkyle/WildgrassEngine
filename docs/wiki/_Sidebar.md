@@ -59,6 +59,7 @@
 - [Set up the mining game](Set-up-the-mining-game)
 - [Set up a picture puzzle](Set-up-a-picture-puzzle)
 - [Set up a slot machine](Set-up-a-slot-machine)
+- [Set up a Safari Zone](Set-up-a-Safari-Zone)
 - [Set up Voltorb Flip](Set-up-Voltorb-Flip)
 - [Open a shop](Open-a-shop)
 

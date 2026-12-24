@@ -3971,7 +3971,8 @@ Tests: `tests/battle/lasting_moves_test.gd::test_revival_blessing_waits_for_the_
 ## The Safari
 
 A wild battle with `WgBattleSetup.safari` on (feature 53): the wild
-Pokémon is not fought, but baited, muddied and caught.
+Pokémon is not fought, but baited, muddied and caught. A visit
+(`Wildgrass.safari`, from BTL-331) makes every wild battle one.
 
 ### BTL-320 A Safari battle has the wild Pokémon alone on the field, the party out of it
 
@@ -4117,3 +4118,95 @@ One against one: its `others` and the player's allies stay out of it.
   without `safari`, a wild battle as ever.
 
 Tests: `tests/battle/safari_screen_test.gd::test_a_wild_battle_is_a_safari_one_only_if_asked_and_one_against_one`
+
+### BTL-331 `Wildgrass.safari.enter()` begins a visit: its Safari Balls in the bag, its steps to walk
+
+30 balls and 500 steps (the `safari` config's `balls` and `steps`) unless
+told; 0 steps, no limit. Refused, logged, during a visit or if the bag
+cannot take the balls. `WgEventSafari` enters or leaves from an event's
+list, which goes on at once.
+
+- **Given** no visit, **when** `enter(12, 40)`, **then** 12 balls in the
+  bag, 12 balls and 40 steps left, `entered` told; `enter()`, 30 and 500.
+- **Given** a bag holding 20 of an item at most, **when** 21 are to be
+  given, **then** no visit and none given.
+
+Tests: `tests/safari/safari_test.gd::test_entering_gives_the_balls_and_steps_asked_or_the_config_s`,
+`tests/safari/safari_test.gd::test_a_second_visit_or_balls_the_bag_cannot_take_are_refused`,
+`tests/safari/safari_test.gd::test_the_command_enters_with_what_it_says_then_leaves`
+
+Why: The reference leaves the visit to each game's events. 30 balls are
+every main game's; 500 steps most of theirs (600 in FireRed and
+LeafGreen). Chosen by Ludovic, 2026-12-24.
+
+### BTL-332 A visit's end takes back the balls left of those it gave
+
+By `leave()`, at once, unsaid, the player where they stand; or by its own
+end (BTL-334, BTL-335). Then `ended` tells why: `left`, `steps` or
+`balls`.
+
+- **Given** 3 balls of the player's and 10 given, **when** 4 are thrown
+  and the player leaves, **then** 3 in the bag; 2 found in the zone, kept
+  too.
+
+Tests: `tests/safari/safari_test.gd::test_leaving_takes_back_the_balls_left_of_those_given_only`
+
+### BTL-333 Every wild battle of a visit is a Safari one
+
+- **Given** a visit, **when** `start_wild()`, **then** a Safari battle,
+  unless found with `safari` false; the visit over, a wild battle as ever.
+
+Tests: `tests/safari/safari_test.gd::test_a_wild_battle_of_a_visit_is_a_safari_one`
+
+### BTL-334 A visit ends at its last step
+
+The steps counted are the player's own walk's (`traveller_stepped`): not a
+jump, a slide, nor one while a script runs. At the last, after what else
+the step plays (the Repel, poison, a hatching), no wild battle starts: the
+config's `end_text` is said, then the player goes through a fade to its
+`exit_map` and `exit_cell`, facing down. No exit, or one with no map
+(logged): they stay.
+
+- **Given** a visit of one step and an exit, **when** the player walks it,
+  **then** the balls taken back, "Your Safari Game is over!", the exit,
+  `ended` told `steps`.
+- **Given** the message up, **when** the game quits, **then** no transfer
+  starts.
+
+Tests: `tests/safari/safari_test.gd::test_the_message_closed_as_the_game_quits_sends_the_player_nowhere_at_once`,
+`tests/safari/safari_test.gd::test_only_counted_steps_of_a_visit_with_a_limit_count`,
+`tests/safari/safari_test.gd::test_the_last_step_s_end_is_said_the_balls_back_the_player_at_the_exit`,
+`tests/safari/safari_test.gd::test_no_wild_battle_starts_on_the_last_step`,
+`tests/safari/safari_test.gd::test_an_exit_with_no_map_is_said_the_player_staying`
+
+### BTL-335 A visit ends once the battle of its last ball is over
+
+The same end, `ended` told `balls`. Sent to the exit, the player leaves the
+event list under way, which stops, as after a defeat.
+
+- **Given** one ball left of those given, **when** it catches, **then** the
+  end as the battle is over; the player ran away instead, the visit goes on.
+
+Tests: `tests/safari/safari_test.gd::test_the_battle_of_the_last_ball_over_the_visit_ends`,
+`tests/safari/safari_test.gd::test_the_end_stops_the_event_list_the_player_sent_away`
+
+Why: As the main games; the reference lets the player go on and only says
+so at the next throw. Chosen by Ludovic, 2026-12-24.
+
+### BTL-336 Blacking out ends the visit, unsaid
+
+On the `blacked_out` hook (BTL-106): the balls taken back, `ended` told
+`left`, the player going where a defeat sends them.
+
+- **Given** a visit, **when** the player blacks out, **then** no visit, no
+  ball given left, nothing said.
+
+Tests: `tests/safari/safari_test.gd::test_a_black_out_ends_the_visit_unsaid`
+
+### BTL-337 A visit is saved with the game
+
+- **Given** a visit with 1 step left, **when** saved and loaded, **then**
+  the same steps and balls; its end still to play if it was; a new game or
+  an older file, none.
+
+Tests: `tests/safari/safari_test.gd::test_the_save_keeps_the_visit_and_a_new_game_has_none`

@@ -65,6 +65,8 @@ var hooks: WgHooksService
 var weather: WgWeatherService
 ## The Nuzlocke mode, its rules on each battle played; null: none.
 var nuzlocke: WgNuzlockeService
+## The visit a wild battle belongs to; null: none.
+var safari: WgSafariService
 
 ## Whether the player is asked to switch when a trainer's Pokémon fainted
 ## (step 7c): the `battle_style` option sets it.
@@ -176,9 +178,10 @@ func seed(value: int) -> void:
 ## against it and the first of its `others` (step 8), a triple against it
 ## and the first two; a horde, its first three on the field and the others
 ## each coming as one falls; the trainers `wild_allies()` names beside the
-## player in it, as many as the foes leave places for; `safari`, false, a
-## Safari battle (feature 53), one against one, its `others` and the allies
-## out of it; played on the battle screen; its result (`won`, `lost`,
+## player in it, as many as the foes leave places for; `safari`, true
+## during a visit (`Wildgrass.safari`), a Safari battle (feature 53), one
+## against one, its `others` and the allies out of it, a visit with no ball
+## left ending after it; played on the battle screen; its result (`won`, `lost`,
 ## `fled`, `foe_fled`…), or &"" if it could not be played.
 ## The engine's `Wildgrass.encounters.start`. The `battle` config's
 ## `no_escape_flag` keeps the player from running away; the battle clears it.
@@ -191,14 +194,15 @@ func start_wild(found: Dictionary) -> StringName:
 		)
 		return &""
 	var foes: Array[WgPokemon] = [made]
-	var safari := bool(found.get("safari", false))
-	var others: Array = [] if safari else found.get("others", [])
+	var visiting := safari != null and safari.is_on()
+	var in_safari := bool(found.get("safari", visiting))
+	var others: Array = [] if in_safari else found.get("others", [])
 	for each: Variant in others:
 		var other := _wild_pokemon(each) if each is Dictionary else null
 		if other != null:
 			foes.append(other)
 	var setup := WgBattleSetup.wild(party.all(), foes)
-	setup.safari = safari
+	setup.safari = in_safari
 	setup.double = foes.size() > 1
 	setup.triple = foes.size() > 2
 	for ally: StringName in wild_allies():
@@ -228,6 +232,8 @@ func start_wild(found: Dictionary) -> StringName:
 	for battler: WgBattler in battle.sides[1]:
 		if battler.pokemon in ready:
 			battler.write_back()
+	if visiting and not result.is_empty():
+		await safari.battled()
 	return result
 
 

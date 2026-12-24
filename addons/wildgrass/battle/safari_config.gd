@@ -1,5 +1,6 @@
 ## The `safari` config (feature 53): the ball a Safari battle throws, how
-## often the Bait and the Mud do their other effect, the pictures thrown.
+## often the Bait and the Mud do their other effect, the pictures thrown;
+## what a visit gives and where it ends (`Wildgrass.safari`).
 class_name WgSafariConfig
 extends WgConfig
 
@@ -12,3 +13,13 @@ extends WgConfig
 ## the other, each as wide as high; empty: a plain round shape.
 @export var bait_picture := ""
 @export var mud_picture := ""
+## What a visit gives when it is told nothing: Safari Balls, and steps (0:
+## no limit).
+@export_range(0, 999) var balls := 30
+@export_range(0, 99999) var steps := 500
+## Where the end of a visit sends the player: a map's id and a cell of it;
+## empty: they stay.
+@export var exit_map := ""
+@export var exit_cell := Vector2i.ZERO
+## What is said as it ends; empty: nothing.
+@export var end_text := "wg.safari.over"
