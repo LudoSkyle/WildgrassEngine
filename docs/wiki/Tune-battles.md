@@ -4,7 +4,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 
 ## Principle
 
-- The **`battle` config** (`WgBattleConfig`) holds every number of the formulas and the rules around a battle. Where the main games use another value, the tables give it as "newer".
+- The **`battle` config** (`WgBattleConfig`) holds every number of the formulas and the rules around a battle. Where the main games use another value, the tables give it as "newer". To take all the numbers of a generation at once, see [Choose a generation's rules](Choose-a-generation).
 - The **sounds** are roles of the `audio` config, silent until named.
 - The **screens** are `battle` (`WgBattleScreen`) and `battle_transition` (`WgBattleTransition`); a game points their settings to its own scenes.
 

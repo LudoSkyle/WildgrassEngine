@@ -1071,6 +1071,19 @@ fandom wiki saying so for the last game each move is in, none saying
 otherwise; a fandom infobox giving an earlier generation's value with no
 generation, the change dated by the other two, is behind, not against).
 
+### STU-445 A game of a generation before the ninth keeps Studio's older values of six moves
+
+Recover, Soft-Boiled, Milk Drink and Slack Off at 10 PP, Luster Purge and Mist
+Ball at a power of 70, read in place or imported; the other fixes of STU-190
+stay. A project gives no generation: the game says it (FND-060), before it
+imports.
+
+- **Given** generation 8, **when** Studio's Recover is read, **then** 10 PP;
+  in the ninth, or none said, 5.
+
+Tests: `tests/studio/moves_abilities_natures_test.gd::test_a_game_before_the_ninth_generation_keeps_studio_s_older_pp_and_powers`,
+`tests/studio/data_import_test.gd::test_a_move_imported_has_the_values_of_the_game_s_generation`
+
 ## Moves' animations
 
 ### STU-209 Each move plays the animations the reference's two tables name; the generic hit is the default of a damaging move they leave out

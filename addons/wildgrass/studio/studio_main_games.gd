@@ -75,12 +75,19 @@ const MOVES: Dictionary[String, Dictionary] = {
 	"mist_ball": {"power": [70, 95]},
 }
 
+## The moves whose fix is the ninth generation's: a game of an earlier one
+## (the `rules` config) keeps Studio's value, the older one.
+const FROM_NINTH: Array[String] = [
+	"recover", "soft_boiled", "milk_drink", "slack_off", "luster_purge", "mist_ball"
+]
+
 
 ## `data`, a Studio move's, with the main games' values of `MOVES` where it
-## still holds Studio's.
-static func fixed_move(data: Dictionary) -> Dictionary:
-	var fixes: Dictionary = MOVES.get(str(data.get("dbSymbol", "")), {})
-	if fixes.is_empty():
+## still holds Studio's, for a game of `generation` (0: none said).
+static func fixed_move(data: Dictionary, generation := 0) -> Dictionary:
+	var move := str(data.get("dbSymbol", ""))
+	var fixes: Dictionary = MOVES.get(move, {})
+	if fixes.is_empty() or (move in FROM_NINTH and generation > 0 and generation < 9):
 		return data
 	var fixed := data.duplicate(true)
 	for key: String in fixes:

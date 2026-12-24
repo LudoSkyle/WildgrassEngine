@@ -1,0 +1,123 @@
+This page covers the `rules` config: one setting that gives your game the rules of a generation of the main games, from the fourth to the ninth, and the rules it holds, to set one by one.
+
+> **Example:** your game wants to play as the fifth generation did: critical hits that double the damage, confusion that hurts one time in two, experience shared among those that fought, a shiny Pokémon once in 8192. One line of `res://config/rules.json` does it.
+
+## Principle
+
+- **`generation`** is 4 to 9. The fields that changed from a generation to the next take its values, in the `battle`, `party`, `encounters` and `rules` configs.
+- **Left out, or `0`**, nothing changes: the engine keeps its own mix of rules.
+- **A generation's last main games decide**: HeartGold and SoulSilver, Black 2 and White 2, Omega Ruby and Alpha Sapphire, Ultra Sun and Ultra Moon, Sword and Shield, Scarlet and Violet.
+- **What wins, field by field**: the defaults, the generation, what a Studio project gives, then your own file. A field you set always beats the generation.
+- The setting is read once, as the game starts. It is not saved.
+
+**What it does not change:** your data. Types, powers, PP, base stats and learnsets are your own files: a fifth-generation game removes the Fairy type there. Nor does it add or remove a mechanic: Mega Evolution stays on if your game has its stones.
+
+**Not yet by generation:** the abilities, the held items, the types' immunities, the weather an ability brings, and each ball's rate.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The generation and the rules below | `res://config/rules.json` or `.tres` | `WgRulesConfig` |
+| A battle's numbers | `res://config/battle.json` or `.tres` | `WgBattleConfig`, see [Tune battles](Tune-battles) |
+
+## Steps
+
+1. **Choose the generation.** Create `res://config/rules.json`:
+
+   ```json
+   {"generation": 5}
+   ```
+
+   Another number is logged on the `config` channel, and read as `0`.
+2. **Change one rule.** Set its field, in the config that holds it. For critical hits at ×1.75, in `res://config/battle.json`:
+
+   ```json
+   {"critical_factor": 1.75}
+   ```
+
+3. **Keep one of the engine's rules.** A `.tres` does not hold a field left at its default, so it can't ask for it over the generation. Name the field in `keep`, as `config.field`:
+
+   ```json
+   {"generation": 5, "keep": ["battle.critical_factor"]}
+   ```
+
+## What each generation gives
+
+"≤5" means the fourth and the fifth. A generation not listed keeps the engine's own value.
+
+**The `battle` config**
+
+| Field | Engine's own | By generation |
+|---|---|---|
+| `critical_rates` | 1/24, 1/8, 1/2, always | ≤5: 1/16, 1/8, 1/4, 1/3, 1/2; 6: 1/16, 1/8, 1/2, always; 7+: the engine's |
+| `critical_factor` | `1.5` | ≤5: `2.0`; 6+: `1.5` |
+| `paralysis_speed` | `0.25` | ≤6: `0.25`; 7+: `0.5` |
+| `burn_fraction` | `8` | ≤6: `8`; 7+: `16` |
+| `sleep_min`, `sleep_max` | `2`, `4` | 4: `2`, `5`; 5+: `2`, `4` |
+| `confusion_chance` | `33` | ≤6: `50`; 7+: `33` |
+| `multi_hit_counts` | 35, 35, 15, 15 % | 4: 37.5, 37.5, 12.5, 12.5 %; 5+: the engine's |
+| `bind_part` | `8` | ≤5: `16`; 6+: `8` |
+| `binding_band_part` | `6` | 5: `8`; 6+: `6` |
+| `bind_turns` | `[4, 5]` | 4: `[2, 3, 4, 5]`; 5+: `[4, 5]` |
+| `grip_claw_turns` | `7` | 4: `5`; 5+: `7` |
+| `terrain_boost` | `1.3` | ≤7: `1.5`; 8+: `1.3` |
+| `kings_shield_attack` | `-1` | ≤7: `-2`; 8+: `-1` |
+| `catch_status_rates` | asleep or frozen ×2.5 | 4: ×2; 5+: ×2.5 |
+| `critical_capture_counts`, `critical_capture_factors` | from 31 species caught | 4: none; 5+: the engine's |
+| `ev_item_bonus` | `4` | ≤6: `4`; 7+: `8` |
+
+**The other configs**
+
+| Field | Engine's own | By generation |
+|---|---|---|
+| `party`: `poison_steps` | `4` | 4: `4`; 5+: `0`, no poison on the map |
+| `encounters`: `shiny_rate` | `4096` | ≤5: `8192`; 6+: `4096` |
+
+**The `rules` config**
+
+| Field | Default | Meaning | By generation |
+|---|---|---|---|
+| `scaled_experience` | `false` | experience scaled by both levels; the `battle` config's `scaled_experience_flag` turns it on too | 5, 7+: `true`; 4, 6: `false` |
+| `trainer_experience` | `1.5` | times this for a trainer's Pokémon | ≤6: `1.5`; 7+: `1.0` |
+| `experience_sharing` | `"party"` | who gains (below) | ≤5: `"split"`; 6, 7: `"with_item"`; 8+: `"always"` |
+| `caught_experience` | `true` | a Pokémon caught gives experience and EVs | ≤5: `false`; 6+: `true` |
+| `friendship_experience` | `1.2` | times this over 200 of friendship | ≤5: `1.0`; 6+: `1.2` |
+| `evolution_experience` | `1.2` | times this past the level it evolves at | ≤5: `1.0`; 6+: `1.2` |
+| `shiny_rate` | `4096` | shiny once in this many, but in the wild | ≤5: `8192`; 6+: `4096` |
+| `destiny_knot_values` | `5` | the values a Destiny Knot passes; `0`: it changes nothing | ≤5: `0`; 6+: `5` |
+| `everstone_chance` | `100` | the chance in 100 an Everstone passes its nature | 4: `50`; 5+: `100` |
+| `hidden_ability_with_ditto` | `true` | a hidden ability is passed with Ditto too | 5: `false`; 6+: `true` |
+| `egg_ball` | `"either"` | `"either"` the mother's, or in one species either parent's; `"mother"` a mother's only; `"poke_ball"` | ≤5: `"poke_ball"`; 6: `"mother"`; 7+: `"either"` |
+
+**Who gains experience** (`experience_sharing`):
+
+| Value | Who |
+|---|---|
+| `"party"` | the engine's own: the whole party, less without the Exp. Share in the bag |
+| `"split"` | those that met the foe share it, half of it going to the holders of an Exp. Share |
+| `"with_item"` | each that met the foe, all of it; the others half, with the Exp. Share in the bag |
+| `"always"` | the same, without the item |
+
+While the `battle` config's `hard_experience_flag` is on, it wins over this field.
+
+## A Studio project
+
+Studio says no generation, so an import leaves it empty: add `res://config/rules.json` yourself. Studio's switches 50 (scaled experience) and 40 (strict sharing) still work in any generation.
+
+The engine gives six of Studio's moves their ninth-generation values: Recover, Soft-Boiled, Milk Drink and Slack Off (5 PP), Luster Purge and Mist Ball (power 95). In a game of an earlier generation, they keep Studio's (10 PP, power 70). **Set the generation before you import**: an import writes the values into `res://moves/`. If you already imported, import the data again or change those six files.
+
+## In code
+
+`Wildgrass.battles.rules()` is the `WgRulesConfig`; in a battle, `battle.rules`. Read the field, not the generation, so that a game may set each rule alone:
+
+```gdscript
+if Wildgrass.battles.rules().caught_experience:
+	print("a catch gives experience")
+```
+
+## See also
+
+- [Tune battles](Tune-battles): every field of the `battle` config.
+- [Run a day care](Run-a-day-care): the eggs.
+- [Configure the engine](Configure-the-engine): the config files and which one wins.
