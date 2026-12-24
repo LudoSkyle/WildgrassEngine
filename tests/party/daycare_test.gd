@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # passed down, the save, and the player's steps that count.
 
 const World := preload("res://tests/support/battle_world.gd")
+const Generation := preload("res://tests/support/generation.gd")
 const FEMALE := WgPokemon.Gender.FEMALE
 const MALE := WgPokemon.Gender.MALE
 const NONE := WgPokemon.Gender.NONE
@@ -608,3 +609,62 @@ func test_a_day_care_pokemon_named_by_a_text_its_species_gender_and_level() -> v
 	assert_str(texts.format("{daycare:5,0}")).is_equal("Blob Lv. 30")
 	for nothing: String in ["variable_46,2", "variable_47,0", "5", "5,x", "9,0"]:
 		assert_str(texts.format("{daycare:%s}" % nothing)).is_empty()
+
+
+func test_the_ball_passed_by_generation() -> void:
+	var mother := _parent(&"mama", FEMALE, [&"tackle"], {"ball": &"ultra_ball"})
+	var father := _parent(&"mama", MALE, [&"tackle"], {"ball": &"great_ball"})
+	var ditto := _parent(&"ditto", NONE, [&"tackle"], {"ball": &"quick_ball"})
+	var both: Array[StringName] = [&"great_ball", &"ultra_ball"]
+	# Of one species; a female with Ditto; a male with Ditto.
+	for case: Array in [
+		[5, [&"poke_ball"], &"poke_ball", &"poke_ball"],
+		[6, [&"ultra_ball"], &"ultra_ball", &"poke_ball"],
+		[7, both, &"ultra_ball", &"great_ball"],
+	]:
+		Generation.follow(_world, case[0])
+		var balls := {}
+		for egg in _eggs(mother, father, 30):
+			balls[egg.ball] = true
+		assert_array(balls.keys()).contains_exactly_in_any_order(case[1])
+		assert_str(_egg(mother, ditto).ball).is_equal(case[2])
+		assert_str(_egg(father, ditto).ball).is_equal(case[3])
+
+
+func test_an_everstone_passes_one_time_in_two_in_the_fourth_generation() -> void:
+	var mother := _parent(&"mama", FEMALE, [&"tackle"], {"held_item": &"everstone"})
+	mother.nature = 3
+	var father := _parent(&"papa", MALE)
+	var passed := func(egg: WgPokemon) -> bool: return egg.nature == 3
+	Generation.follow(_world, 4)
+	assert_int(_eggs(mother, father, 200).filter(passed).size()).is_between(75, 125)
+	Generation.follow(_world, 5)
+	assert_int(_eggs(mother, father, 50).filter(passed).size()).is_equal(50)
+
+
+func test_a_hidden_ability_is_not_passed_with_ditto_in_the_fifth_generation() -> void:
+	var ditto := _parent(&"ditto", NONE)
+	var hidden := func(egg: WgPokemon) -> bool: return egg.ability_index == 2
+	var mother := _parent(&"mama", FEMALE)
+	mother.ability = &"hidden"
+	var ordinary := _parent(&"mama", FEMALE)
+	ordinary.ability = &"two"
+	Generation.follow(_world, 5)
+	assert_int(_eggs(mother, ditto, 200).filter(hidden).size()).is_less(20)
+	assert_int(_eggs(mother, _parent(&"papa", MALE), 200).filter(hidden).size()).is_greater(90)
+	# Another slot still is.
+	var second := func(egg: WgPokemon) -> bool: return egg.ability_index == 1
+	assert_int(_eggs(ordinary, ditto, 200).filter(second).size()).is_greater(140)
+	Generation.follow(_world, 6)
+	assert_int(_eggs(mother, ditto, 200).filter(hidden).size()).is_greater(90)
+
+
+func test_a_destiny_knot_does_nothing_before_the_sixth_generation() -> void:
+	var mother := _valued(&"mama", FEMALE, 100)
+	var plain := _valued(&"papa", MALE, 200)
+	var knot := _valued(&"papa", MALE, 200, {"held_item": &"destiny_knot"})
+	var values := func(egg: WgPokemon) -> Dictionary: return egg.ivs
+	Generation.follow(_world, 5)
+	assert_array(_eggs(mother, knot, 20).map(values)).is_equal(_eggs(mother, plain, 20).map(values))
+	Generation.follow(_world, 6)
+	assert_int(_passed(_eggs(mother, knot, 20))["most"]).is_equal(5)

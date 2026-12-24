@@ -429,6 +429,7 @@ func make(service_name: StringName, default: GDScript, args: Array = []) -> Obje
 
 
 func _register_configs() -> void:
+	config.register(&"rules", WgRulesConfig, "rules")
 	config.register(&"log", WgLogConfig, "log")
 	config.register(&"summary", WgSummaryConfig, "summary")
 	config.register(&"display", WgDisplayConfig, "display")

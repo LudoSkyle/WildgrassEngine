@@ -10,7 +10,9 @@ extends RefCounted
 ## turn.
 static func give_experience(battle: WgBattle) -> void:
 	for foe: WgBattler in battle.sides[1]:
-		if (foe.is_alive() and foe != battle.caught) or foe.experience_given:
+		if foe.experience_given:
+			continue
+		if foe.is_alive() and (foe != battle.caught or not battle.rules.caught_experience):
 			continue
 		foe.experience_given = true
 		if not battle.setup.experience:
@@ -23,7 +25,7 @@ static func give_experience(battle: WgBattle) -> void:
 			var amount: int = share[1]
 			if amount <= 0:
 				continue
-			if battle.setup.exp_share and receiver.last_battle_turn != battle.turn:
+			if _to_all(battle) and not _fought(battle, receiver, foe):
 				shared.append(receiver)
 				continue
 			battle.say(
@@ -41,28 +43,31 @@ static func give_experience(battle: WgBattle) -> void:
 ## Who gains what from `foe`: `[receiver, experience, boosted]` in party
 ## order, by the reference's formula and its three ways of sharing (the
 ## Exp. Share in the bag; without it the whole party; only those that met
-## the foe or hold the Exp. Share when `hard_experience`).
+## the foe or hold the Exp. Share when `hard_experience`), or a generation's
+## (the `rules` config's `experience_sharing`).
 static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 	var setup := battle.setup
 	var config := battle.config
-	var turn := battle.turn
 	var receivers := _receivers(battle, foe, true)
 	var d := 5 if setup.scaled_experience else 7
 	var form := foe.pokemon.form_data()
 	var base := (
 		float(form.base_experience if form != null else 0)
 		* foe.level
-		* (1.5 if setup.kind == &"trainer" else 1.0)
+		* (battle.rules.trainer_experience if setup.kind == &"trainer" else 1.0)
 	)
+	var split := _sharing(battle) == WgRulesConfig.Sharing.SPLIT
+	# Split among those that fought, one at the level limit takes its part.
+	var counted := _receivers(battle, foe, false) if split else receivers
 	var holders := (
-		receivers
+		counted
 		. filter(func(receiver: WgBattler) -> bool: return _holds_exp_share(battle, receiver))
 		. size()
 	)
 	var fought := clampi(
 		(
-			receivers
-			. filter(func(receiver: WgBattler) -> bool: return receiver.last_battle_turn == turn)
+			counted
+			. filter(func(receiver: WgBattler) -> bool: return _fought(battle, receiver, foe))
 			. size()
 		),
 		1,
@@ -80,9 +85,15 @@ static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 			or not receiver.pokemon.caught_by_player
 		)
 		var exp := floori(base * level_factor * _experience_factor(battle, receiver))
-		var did_fight := receiver.last_battle_turn == turn
+		var did_fight := _fought(battle, receiver, foe)
 		var amount := 0
-		if setup.exp_share:
+		if split:
+			if did_fight:
+				amount += int(exp / fought_factor)
+			if _holds_exp_share(battle, receiver):
+				@warning_ignore("integer_division")
+				amount += exp / (2 * d * holders)
+		elif _to_all(battle) or _sharing(battle) == WgRulesConfig.Sharing.WITH_ITEM:
 			@warning_ignore("integer_division")
 			amount = exp / ((1 if did_fight else 2) * d)
 		elif not did_fight:
@@ -121,16 +132,44 @@ static func _experience_factor(battle: WgBattle, receiver: WgBattler) -> float:
 	if not receiver.pokemon.caught_by_player:
 		factor *= 1.5
 	if receiver.pokemon.friendship > 200:
-		factor *= 1.2
+		factor *= battle.rules.friendship_experience
 	if battle.setup.evolves.is_valid() and bool(battle.setup.evolves.call(receiver.pokemon)):
-		factor *= 1.2
+		factor *= battle.rules.evolution_experience
 	return factor
+
+
+## How a foe's experience is shared: the strict sharing's flag, on, wins over
+## the generation's.
+static func _sharing(battle: WgBattle) -> WgRulesConfig.Sharing:
+	if battle.setup.hard_experience:
+		return WgRulesConfig.Sharing.PARTY
+	return battle.rules.experience_sharing
+
+
+## The whole party gains, those that did not fight half: with the Exp. Share
+## in the bag, or without it from the eighth generation.
+static func _to_all(battle: WgBattle) -> bool:
+	match _sharing(battle):
+		WgRulesConfig.Sharing.SPLIT:
+			return false
+		WgRulesConfig.Sharing.ALWAYS:
+			return true
+	return battle.setup.exp_share
+
+
+## `receiver` fought `foe`: in this turn, as the reference; as a generation,
+## once they met.
+static func _fought(battle: WgBattle, receiver: WgBattler, foe: WgBattler) -> bool:
+	if _sharing(battle) == WgRulesConfig.Sharing.PARTY:
+		return receiver.last_battle_turn == battle.turn
+	return foe in receiver.met
 
 
 ## The player's Pokémon that gain from `foe`: alive, not eggs; for
 ## experience (`for_experience`) not at the level limit; when
 ## `hard_experience` without the Exp. Share in the bag, only those that met
-## it or hold the Exp. Share.
+## it or hold the Exp. Share; by a generation's sharing, only those it gives
+## to.
 static func _receivers(battle: WgBattle, foe: WgBattler, for_experience: bool) -> Array[WgBattler]:
 	var found: Array[WgBattler] = []
 	for receiver: WgBattler in battle.sides[0]:
@@ -147,6 +186,14 @@ static func _receivers(battle: WgBattle, foe: WgBattler, for_experience: bool) -
 			battle.setup.hard_experience
 			and not battle.setup.exp_share
 			and not (foe in receiver.met or _holds_exp_share(battle, receiver))
+		):
+			continue
+		var sharing := _sharing(battle)
+		if (
+			sharing != WgRulesConfig.Sharing.PARTY
+			and not _to_all(battle)
+			and not foe in receiver.met
+			and not (sharing == WgRulesConfig.Sharing.SPLIT and _holds_exp_share(battle, receiver))
 		):
 			continue
 		found.append(receiver)

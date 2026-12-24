@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Generation := preload("res://tests/support/generation.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
@@ -949,3 +950,13 @@ func test_the_summary_s_config_as_studio_s_settings_unless_the_game_has_its_own(
 	assert_dict(StudioData.summary_config({}, {})).is_equal(
 		{"contest_page": false, "ribbons_page": false, "max_condition": 255}
 	)
+
+
+func test_a_move_imported_has_the_values_of_the_game_s_generation() -> void:
+	_world.sandbox.write_json(
+		"Data/Studio/moves/recover.json",
+		{"klass": "Move", "id": 105, "dbSymbol": "recover", "pp": 10}
+	)
+	Generation.follow(_world, 6)
+	assert_int(_importer.write_moves()).is_equal(1)
+	assert_int((load(_world.sandbox.root + "moves/recover.tres") as WgMove).pp).is_equal(10)

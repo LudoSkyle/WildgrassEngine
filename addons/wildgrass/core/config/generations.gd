@@ -1,0 +1,101 @@
+## The main games' rules by generation (feature 54): config, field, then its
+## value from a generation on, up to the next one listed. A generation's last
+## main games decide. A generation before the first listed keeps the engine's
+## own value, as one whose sources disagree does. Values are written as in a
+## config's JSON file.
+extends RefCounted
+
+const FIRST := 4
+const LAST := 9
+
+const VALUES: Dictionary[StringName, Dictionary] = {
+	&"battle":
+	{
+		"critical_rates":
+		{
+			4: [0, 6250, 12500, 25000, 33333, 50000],
+			6: [0, 6250, 12500, 50000, 100000],
+			7: [0, 4167, 12500, 50000, 100000],
+		},
+		"critical_factor": {4: 2.0, 6: 1.5},
+		"paralysis_speed": {4: 0.25, 7: 0.5},
+		"burn_fraction": {4: 8, 7: 16},
+		"sleep_min": {4: 2},
+		"sleep_max": {4: 5, 5: 4},
+		"confusion_chance": {4: 50, 7: 33},
+		"multi_hit_counts":
+		{
+			4: [2, 2, 2, 3, 3, 3, 4, 5],
+			5: [2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5],
+		},
+		"bind_part": {4: 16, 6: 8},
+		"binding_band_part": {5: 8, 6: 6},
+		"bind_turns": {4: [2, 3, 4, 5], 5: [4, 5]},
+		"grip_claw_turns": {4: 5, 5: 7},
+		"terrain_boost": {4: 1.5, 8: 1.3},
+		"kings_shield_attack": {4: -2, 8: -1},
+		"catch_status_rates":
+		{
+			4:
+			{
+				"sleep": 2.0,
+				"freeze": 2.0,
+				"poison": 1.5,
+				"toxic": 1.5,
+				"burn": 1.5,
+				"paralysis": 1.5
+			},
+			5:
+			{
+				"sleep": 2.5,
+				"freeze": 2.5,
+				"poison": 1.5,
+				"toxic": 1.5,
+				"burn": 1.5,
+				"paralysis": 1.5
+			},
+		},
+		"critical_capture_counts": {4: [], 5: [31, 151, 301, 451, 601]},
+		"critical_capture_factors": {4: [], 5: [0.5, 1.0, 1.5, 2.0, 2.5]},
+		"ev_item_bonus": {4: 4, 7: 8},
+	},
+	&"party": {"poison_steps": {4: 4, 5: 0}},
+	&"encounters": {"shiny_rate": {4: 8192, 6: 4096}},
+	&"rules":
+	{
+		"shiny_rate": {4: 8192, 6: 4096},
+		"scaled_experience": {4: false, 5: true, 6: false, 7: true},
+		"trainer_experience": {4: 1.5, 7: 1.0},
+		"experience_sharing": {4: "split", 6: "with_item", 8: "always"},
+		"caught_experience": {4: false, 6: true},
+		"friendship_experience": {4: 1.0, 6: 1.2},
+		"evolution_experience": {4: 1.0, 6: 1.2},
+		"destiny_knot_values": {4: 0, 6: 5},
+		"everstone_chance": {4: 50, 5: 100},
+		"hidden_ability_with_ditto": {5: false, 6: true},
+		"egg_ball": {4: "poke_ball", 6: "mother", 7: "either"},
+	},
+}
+
+
+## Whether the table has `path`, a config's field (`battle.critical_factor`).
+static func has(path: String) -> bool:
+	var fields: Dictionary = VALUES.get(StringName(path.get_slice(".", 0)), {})
+	return path.get_slice_count(".") == 2 and fields.has(path.get_slice(".", 1))
+
+
+## The fields `generation` gives the config `config_name`, but those named in
+## `keep` (`battle.critical_factor`).
+static func fields_of(
+	config_name: StringName, generation: int, keep: Array[String] = []
+) -> Dictionary:
+	var found := {}
+	var fields: Dictionary = VALUES.get(config_name, {})
+	for field: String in fields:
+		if "%s.%s" % [config_name, field] in keep:
+			continue
+		var by_generation: Dictionary = fields[field]
+		for from: int in by_generation:
+			if from <= generation:
+				found[field] = by_generation[from]
+	return found

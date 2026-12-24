@@ -8,6 +8,7 @@ extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _StudioMainGames := preload("res://addons/wildgrass/studio/studio_main_games.gd")
 const _StudioTileData := preload("res://addons/wildgrass/studio/studio_tile_data.gd")
 
@@ -180,6 +181,8 @@ const NATURE_STATS: Dictionary[String, StringName] = {
 const NONE: Array[String] = ["__undef__", "none", ""]
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
+## The game's configs, for its generation; none: none said.
+var config: _ConfigRegistry
 
 var _paths: _Paths
 ## Files that are not what they should be, logged once.
@@ -246,9 +249,10 @@ func read_dex(id: StringName) -> WgDex:
 
 
 ## The move of `id`, or null if the project has none; with the main games'
-## values where Studio's data differs (`studio_main_games.gd`).
+## values where Studio's data differs (`studio_main_games.gd`), those of the
+## game's generation.
 func read_move(id: StringName) -> WgMove:
-	var data := _StudioMainGames.fixed_move(_file(MOVES, id, "move"))
+	var data := _StudioMainGames.fixed_move(_file(MOVES, id, "move"), _generation())
 	if data.is_empty():
 		return null
 	var move := WgMove.new()
@@ -482,6 +486,11 @@ func _egg_file(folder: String, number: int, form: int, symbol: StringName) -> St
 		if FileAccess.file_exists(_paths.resolve(&"graphics", folder + named + ".png")):
 			return named
 	return "egg"
+
+
+## The generation the game follows (the `rules` config); 0: none said.
+func _generation() -> int:
+	return (config.get_config(&"rules") as WgRulesConfig).generation if config != null else 0
 
 
 func _file(folder: String, id: StringName, what: String) -> Dictionary:

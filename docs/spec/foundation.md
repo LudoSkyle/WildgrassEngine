@@ -192,6 +192,46 @@ Tests: `tests/core/config_registry_test.gd::test_a_game_extends_an_engine_config
 `tests/core/config_registry_test.gd::test_a_script_must_extend_wg_config`,
 `tests/core/config_registry_test.gd::test_a_resource_of_another_class_is_ignored_and_logged`
 
+### FND-060 One setting gives a generation's rules to every config
+
+The `rules` config's `generation`, 4 to 9: the fields of the `battle`,
+`party`, `encounters` and `rules` configs that changed between generations
+take its last main games' values. At 0, the default, the engine's own rules;
+another number is said, and read as 0.
+
+- **Given** `{"generation": 5}` in `config/rules.json`, **when** the configs
+  are read, **then** a critical hit doubles the damage, confusion hurts one
+  time in two and a Pokémon is shiny once in 8192.
+- **Given** no generation, **when** they are read, **then** each field has
+  its default.
+- **Given** a generation of 3, **when** the config is read, **then** 0, and
+  the problem logged once.
+
+Tests: `tests/core/generations_test.gd::test_each_generation_gives_its_values`,
+`tests/core/generations_test.gd::test_each_generation_gives_its_lists`,
+`tests/core/generations_test.gd::test_no_generation_changes_nothing`,
+`tests/core/generations_test.gd::test_a_resource_names_the_generation_too`,
+`tests/core/generations_test.gd::test_another_generation_is_told_once_and_taken_as_none`,
+`tests/core/generations_test.gd::test_a_rule_out_of_its_bounds_is_told_and_put_back`
+
+Why: the reference has one set of rules. A value on which fewer than two of
+Bulbapedia, Poképédia and the Pokémon fandom wiki agree stays the engine's.
+Chosen 2026-12-24.
+
+### FND-061 A generation comes over the defaults, under the sources and the game's files; a field in `keep` stays the engine's
+
+- **Given** generation 5, a source giving `burn_fraction` 5 and a
+  `battle.json` giving 4, **when** the config is read, **then** 4; the
+  fields neither gives are the generation's.
+- **Given** `battle.critical_factor` in `keep`, **when** it is read,
+  **then** 1.5; a name no generation changes is said.
+
+Tests: `tests/core/generations_test.gd::test_a_source_wins_over_the_generation_the_game_s_file_over_both`,
+`tests/core/generations_test.gd::test_a_field_kept_stays_the_engine_s_an_unknown_one_told`
+
+Why: a `.tres` does not hold a field left at its default, so it can't say it
+wants it; `keep` does.
+
 ## The display and the log at start
 
 ### FND-014 With no display config, the game is 320 × 240 in a window twice as large

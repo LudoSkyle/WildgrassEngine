@@ -259,10 +259,15 @@ func config() -> WgPokemonConfig:
 	return _config.get_config(&"pokemon") as WgPokemonConfig
 
 
+## The rules that change with the generation.
+func rules() -> WgRulesConfig:
+	return _config.get_config(&"rules") as WgRulesConfig
+
+
 ## A Pokémon of `species` at `level`, made as the reference makes it, bound.
 ## `options` gives what is not to be drawn: `shiny` (bool), `shiny_rate`
-## (shiny once in so many tries, -1 never; the reference's 4096 by
-## default; a wild entry's or its config's), `shiny_tries` (tries added to
+## (shiny once in so many tries, -1 never; the `rules` config's by
+## default, 4096; a wild entry's or its config's), `shiny_tries` (tries added to
 ## the Shiny Charm's: a fishing chain's), `shiny_chance` (from 0 to 1: one
 ## more draw after the code's, shiny if below it, as a Studio group's
 ## rate; `shiny` false still wins), `form`, `nickname`, `ball`,
@@ -284,7 +289,7 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	# 1. Its code, its shininess.
 	_draw_code(
 		pokemon,
-		int(options.get("shiny_rate", 0x10000 / WgPokemon.SHINY_RATE)),
+		int(options.get("shiny_rate", rules().shiny_rate)),
 		int(options.get("shiny_tries", 0))
 	)
 	# Drawn only when given: the other draws stay as they were.

@@ -333,6 +333,16 @@ Tests: `tests/party/pokemon_test.gd::test_a_code_whose_low_16_bits_are_below_16_
 Tests: `tests/party/pokemon_test.gd::test_the_shiny_charm_gives_two_more_tries`,
 `tests/party/pokemon_test.gd::test_the_shiny_charm_gives_its_tries_at_any_rate`
 
+### PKM-164 With no rate said, a Pokémon is shiny once in the `rules` config's `shiny_rate`
+
+4096, or 8192 up to the fifth generation (FND-060). A wild one's is the
+`encounters` config's.
+
+- **Given** generation 5, **when** a code ending in `0008` is drawn,
+  **then** not shiny; in `0007`, shiny.
+
+Tests: `tests/party/pokemon_test.gd::test_the_shiny_rate_unsaid_is_the_generation_s`
+
 ### PKM-024 A shiny rate is drawn once, by the code
 
 One chance in `n`; -1 never. The code is rewritten only when it says
@@ -1775,6 +1785,23 @@ reference passed both.
 
 Tests: `tests/party/daycare_test.gd::test_three_values_pass_hp_only_first_defense_not_last_five_with_a_destiny_knot`,
 `tests/party/daycare_test.gd::test_a_power_item_passes_its_stat_one_of_two_when_both_hold_one`
+
+### PKM-163 An egg follows the generation: its ball, its nature, its hidden ability, its values
+
+The `rules` config (FND-060). Up to the fifth, a Poké Ball; in the sixth, a
+mother's only, a male with Ditto giving a Poké Ball. In the fourth, an
+Everstone passes one time in two. In the fifth, a hidden ability is not passed
+with Ditto. Before the sixth, a Destiny Knot changes nothing.
+
+- **Given** generation 6, a male in a Great Ball and Ditto, **when** they
+  lay, **then** a Poké Ball; in the seventh, a Great Ball.
+- **Given** generation 5 and a parent holding a Destiny Knot, **when** they
+  lay, **then** three values pass, as without it.
+
+Tests: `tests/party/daycare_test.gd::test_the_ball_passed_by_generation`,
+`tests/party/daycare_test.gd::test_an_everstone_passes_one_time_in_two_in_the_fourth_generation`,
+`tests/party/daycare_test.gd::test_a_hidden_ability_is_not_passed_with_ditto_in_the_fifth_generation`,
+`tests/party/daycare_test.gd::test_a_destiny_knot_does_nothing_before_the_sixth_generation`
 
 ### PKM-117 The save keeps each day care, its egg and the steps
 
