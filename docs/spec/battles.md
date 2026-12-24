@@ -312,6 +312,23 @@ its first is sent out. A trainer without artworks shows its picture, in
 the middle of the band, rather than nothing, as the reference would; a
 small picture standing on the box was under the band.
 
+### BTL-380 The `battle` config's `trainer_return` is where a beaten trainer's picture comes back
+
+Its feet's middle on the 320×240 screen; two trainers' stand at (−40, −5)
+and (20, 5) from it, three's at (−82, −5) and each 60 right and 10 down of
+the one before. It comes with the timings of BTL-100, or of BTL-103 as the
+first games'; where it challenges is unchanged. (0, 0), the default: where
+it challenged.
+
+- **Given** `[250, 100]` and two trainers on the VS, **when** the battle
+  ends, **then** they come from x 480 to (210, 95) and (270, 105); they
+  challenged at the screen's thirds.
+- **Given** `[200, 90]` and a battle as the first games', **then** its
+  trainer comes from (360, 90) to (200, 90).
+
+Tests: `tests/battle/vs_screen_test.gd::test_the_config_s_trainer_return_is_where_it_comes_back_not_where_it_challenges`,
+`tests/battle/first_games_trainer_screen_test.gd::test_the_config_s_trainer_return_is_where_it_comes_back`
+
 ### BTL-103 A trainer's battle of another transition opens as the first games'
 
 As the reference's trainer transitions other than 0 (BTL-097), the ones
