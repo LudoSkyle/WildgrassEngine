@@ -209,7 +209,7 @@ func test_an_event_s_picture_the_extras_name_stays_the_game_s() -> void:
 	for name: String in ["ann", "bob"]:
 		_world.sandbox.write("game/graphics/battlers/%s.png" % name, "the game's")
 	# Studio's files newer than the game's: copied, but for the game's own.
-	await await_millis(1100)
+	OS.delay_msec(1100)
 	for name: String in ["ann", "bob"]:
 		_world.sandbox.write("graphics/battlers/%s.png" % name, "Studio's")
 	_world.importer.extras = StudioExtras.new(_extras_path)
@@ -235,7 +235,7 @@ func test_the_character_sheets_the_extras_name_stay_the_game_s() -> void:
 	for name: String in names.slice(0, 2):
 		_world.sandbox.write("game/characters/%s.png" % name, "the game's")
 	# Studio's files newer than the game's.
-	await await_millis(1100)
+	OS.delay_msec(1100)
 	for name: String in names:
 		_world.sandbox.write("graphics/characters/%s.png" % name, "Studio's")
 	_world.importer.extras = StudioExtras.new(_extras_path)
