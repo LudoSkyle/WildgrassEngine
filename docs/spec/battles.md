@@ -1418,6 +1418,48 @@ Tests: `tests/battle/battle_screen_test.gd::test_the_experience_gauge_goes_1_poi
 Tests: `tests/battle/battle_screen_test.gd::test_won_its_experience_said_the_level_shown_its_move_learnt_over_the_battle`,
 `tests/battle/battle_screen_test.gd::test_a_move_to_learn_with_four_known_given_up_over_the_battle`
 
+### BTL-350 A generation shares a foe's experience its own way
+
+The `rules` config's `experience_sharing` (FND-060). Up to the fifth, those
+that met the foe split it, half of it going to the Exp. Share's holders, one
+at the level limit still taking its part. In the sixth and seventh, each that
+met it gains it whole, and the others half with the Exp. Share in the bag.
+From the eighth, the others always do. The EVs go to those that gain. The
+strict sharing's flag (BTL-065), on, wins over it.
+
+- **Given** generation 5, a Pokémon that fought and one holding the Exp.
+  Share, **when** the foe is knocked out, **then** half each.
+- **Given** generation 8 and no Exp. Share, **when** it is, **then** whole to
+  the one that fought, half to the others, said in one line.
+
+Tests: `tests/battle/generation_experience_test.gd::test_split_among_those_that_met_the_foe_half_to_the_exp_share_s_holders`,
+`tests/battle/generation_experience_test.gd::test_split_one_at_the_level_limit_takes_its_part`,
+`tests/battle/generation_experience_test.gd::test_whole_to_each_that_met_it_half_to_the_others_with_the_exp_share_in_the_bag`,
+`tests/battle/generation_experience_test.gd::test_half_to_the_others_with_no_item_told_in_one_line`,
+`tests/battle/generation_experience_test.gd::test_the_evs_go_to_those_that_gain`,
+`tests/battle/generation_experience_test.gd::test_the_strict_sharing_s_flag_wins_over_the_generation`
+
+### BTL-351 A generation sets the experience's formula and what multiplies it
+
+Scaled by the levels in the fifth and from the seventh, and under the scaled
+flag (BTL-065) in any. A trainer's Pokémon gives half more up to the sixth; a
+fond one and one past its evolving level gain more from the sixth.
+
+- **Given** generation 7, **when** a trainer's Pokémon is knocked out,
+  **then** as much as a wild one gives.
+
+Tests: `tests/battle/generation_experience_test.gd::test_the_scaled_formula_by_generation_the_flag_turning_it_on_too`,
+`tests/battle/generation_experience_test.gd::test_scaled_each_sharing_divides_by_5`,
+`tests/battle/generation_experience_test.gd::test_a_trainer_s_foe_gives_half_more_up_to_the_sixth`,
+`tests/battle/generation_experience_test.gd::test_a_fond_one_and_one_late_to_evolve_gain_more_from_the_sixth`
+
+### BTL-352 A Pokémon caught gives its experience and EVs from the sixth generation
+
+- **Given** generation 5, **when** a Pokémon is caught, **then** nothing is
+  gained; with none said, or from the sixth, it gives as one knocked out.
+
+Tests: `tests/battle/generation_experience_test.gd::test_one_caught_gives_from_the_sixth_only`
+
 ### BTL-070 EVs: the foe's, doubled by a Macho Brace and Pokérus, plus a power item's bonus
 
 Capped at 252 a stat and 510 in all, stat after stat.

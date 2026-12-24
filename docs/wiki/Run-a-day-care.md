@@ -18,6 +18,7 @@ This page covers the day care: Pokémon left to grow as the player walks, the eg
   - The mother's ability slot, 8 in 10; her hidden ability, 6 in 10.
   - The level moves of its species both parents know, then its egg moves either knows; Volt Tackle for Pichu when a parent holds a Light Ball.
   - Three values from the parents, five with a Destiny Knot; a power item passes its stat (both holding one: either's).
+- The ball, the Everstone, the hidden ability with Ditto and the Destiny Knot change with the generation your game follows: see [Choose a generation's rules](Choose-a-generation).
 - **Taking one back** costs 100 by level gained there, plus 100. The other moves up.
 - The day cares and the steps are saved with the game (part `daycare`).
 

@@ -23,9 +23,8 @@ const STEPS_PER_TRY := 256
 ## says the same species breeds quicker); the reference gave two species of
 ## one group the rates of one species.
 const RATES := [[[50, 80], [20, 40]], [[70, 88], [50, 80]]]
-## The values passed without a Destiny Knot, with one.
+## The values passed without a Destiny Knot (with one: the `rules` config).
 const VALUES_PASSED := 3
-const VALUES_KNOTTED := 5
 ## The stats in the order the reference draws their values: the second draw
 ## skips the first stat, the third the first two.
 const VALUE_ORDER: Array[StringName] = [
@@ -413,7 +412,7 @@ func _egg(daycare: Dictionary) -> WgPokemon:
 		return null
 	made.ball = _ball(father, mother)
 	_pass_nature(made, father, mother)
-	_pass_ability(made, mother)
+	_pass_ability(made, father, mother)
 	_pass_moves(made, father, mother)
 	_pass_values(made, father, mother)
 	_maker.make_egg(made)
@@ -424,15 +423,35 @@ func _egg(daycare: Dictionary) -> WgPokemon:
 ## parent's, one in two. A Master, Cherish or Strange Ball: a Poké Ball.
 ## Why: Better than the reference: of one species, the father's ball may be
 ## passed too (Bulbapedia's and Poképédia's breeding pages); the reference
-## always took the mother's.
+## always took the mother's. The `rules` config's `egg_ball` may give a
+## mother's only, or always a Poké Ball.
 func _ball(father: WgPokemon, mother: WgPokemon) -> StringName:
+	var rule := _maker.rules().egg_ball
+	if (
+		rule == WgRulesConfig.EggBall.POKE_BALL
+		or (rule == WgRulesConfig.EggBall.MOTHER and mother.gender != WgPokemon.Gender.FEMALE)
+	):
+		return egg_ball
 	var passed := mother.ball
-	if father.species == mother.species and _maker.draw(0, 1) == 0:
+	if (
+		rule == WgRulesConfig.EggBall.EITHER
+		and father.species == mother.species
+		and _maker.draw(0, 1) == 0
+	):
 		passed = father.ball
 	return egg_ball if passed in unpassed_balls else passed
 
 
+## The nature of the one holding an Everstone, at the `rules` config's
+## `everstone_chance`; at 100, nothing is drawn for it.
 func _pass_nature(made: WgPokemon, father: WgPokemon, mother: WgPokemon) -> void:
+	var chance := _maker.rules().everstone_chance
+	if (
+		everstone in [father.held_item, mother.held_item]
+		and chance < 100
+		and _maker.draw(0, 99) >= chance
+	):
+		return
 	if father.held_item == everstone and mother.held_item == everstone:
 		made.nature = father.nature if _maker.draw(0, 99) < 50 else mother.nature
 	elif father.held_item == everstone:
@@ -442,11 +461,17 @@ func _pass_nature(made: WgPokemon, father: WgPokemon, mother: WgPokemon) -> void
 
 
 ## The mother's ability slot: 60 in 100 for its hidden ability, 80 for the
-## others.
-func _pass_ability(made: WgPokemon, mother: WgPokemon) -> void:
+## others. With Ditto, the hidden one only if the `rules` config says so.
+func _pass_ability(made: WgPokemon, father: WgPokemon, mother: WgPokemon) -> void:
 	var mother_data := mother.form_data()
 	var slot := mother_data.abilities.find(mother.ability) if mother_data != null else -1
 	if slot == -1:
+		return
+	if (
+		slot == 2
+		and ditto in [father.species, mother.species]
+		and not _maker.rules().hidden_ability_with_ditto
+	):
 		return
 	var chance := hidden_ability_chance if slot == 2 else ability_chance
 	if _maker.draw(0, 99) >= chance:
@@ -479,13 +504,15 @@ func _pass_moves(made: WgPokemon, father: WgPokemon, mother: WgPokemon) -> void:
 		made.learn(volt_tackle)
 
 
-## The values passed: five stats drawn apart with a Destiny Knot, else the
+## The values passed: as many stats as the `rules` config says, five, drawn
+## apart with a Destiny Knot, else the
 ## reference's three draws, each from a parent drawn; then a power item's.
 func _pass_values(made: WgPokemon, father: WgPokemon, mother: WgPokemon) -> void:
 	var parents: Array[WgPokemon] = [father, mother]
-	if destiny_knot in [father.held_item, mother.held_item]:
+	var knotted := _maker.rules().destiny_knot_values
+	if knotted > 0 and destiny_knot in [father.held_item, mother.held_item]:
 		var stats := VALUE_ORDER.duplicate()
-		for count in VALUES_KNOTTED:
+		for count in knotted:
 			var stat: StringName = stats.pop_at(_maker.draw(0, stats.size() - 1))
 			made.ivs[stat] = int(parents[_maker.draw(0, 1)].ivs.get(stat, 0))
 	else:

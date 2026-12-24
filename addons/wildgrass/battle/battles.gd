@@ -124,9 +124,14 @@ func safari_config() -> WgSafariConfig:
 	return _config.get_config(&"safari") as WgSafariConfig
 
 
+## The rules that change with the generation.
+func rules() -> WgRulesConfig:
+	return _config.get_config(&"rules") as WgRulesConfig
+
+
 ## A new battle of `setup`.
 func create(setup: WgBattleSetup) -> WgBattle:
-	return WgBattle.new(setup, config(), _types, _moves, self, log)
+	return WgBattle.new(setup, config(), _types, _moves, self, log, rules())
 
 
 ## Makes `use` the battle use of the items of `kind` (step 4): `refusal`,
@@ -396,18 +401,19 @@ func _wild_pokemon(found: Dictionary) -> WgPokemon:
 	return maker.make(species, int(found.get("level", 1)), options)
 
 
-## Sets `setup`'s experience rules (step 3): the `battle` config's flags,
+## Sets `setup`'s experience rules (step 3): the `battle` config's flags, the
+## formula of the `rules` config,
 ## the Exp. Share in the bag, the EV limits of the `pokemon` config, and
 ## whether a Pokémon would evolve now (the party's `evolution_of`).
 func experience_rules(setup: WgBattleSetup) -> void:
-	var rules := config()
-	setup.experience = not _flag(rules.no_experience_flag)
-	setup.scaled_experience = _flag(rules.scaled_experience_flag)
-	setup.hard_experience = _flag(rules.hard_experience_flag)
+	var settings := config()
+	setup.experience = not _flag(settings.no_experience_flag)
+	setup.scaled_experience = (rules().scaled_experience or _flag(settings.scaled_experience_flag))
+	setup.hard_experience = _flag(settings.hard_experience_flag)
 	setup.exp_share = (
 		bag != null
-		and not rules.exp_share_item.is_empty()
-		and bool(bag.has(StringName(rules.exp_share_item)))
+		and not settings.exp_share_item.is_empty()
+		and bool(bag.has(StringName(settings.exp_share_item)))
 	)
 	if party != null:
 		var found := party
