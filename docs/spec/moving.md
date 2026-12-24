@@ -670,22 +670,30 @@ Tests: `tests/walking/player_test.gd::test_crossing_a_seam_keeps_facing_cell_and
 
 ## The camera
 
-### MVE-037 In a map without links the camera stays in the map, centring it where it is narrow
+### MVE-037 In a map outside without links the camera stays in the map, centring it where it is narrow
 
 Its limits change on arrival, under the transition.
 
-- **Given** a room half as wide as the view, **when** the player arrives,
+- **Given** a map outside, half as wide as the view, **when** the player arrives,
   **then** the camera stops at its top and bottom and centres it across.
 
-Tests: `tests/walking/camera_test.gd::test_the_camera_stays_in_a_room_and_centres_it_where_it_is_narrow`,
+Tests: `tests/walking/camera_test.gd::test_outside_the_camera_stays_in_the_map_and_centres_it_where_it_is_narrow`,
 `tests/walking/camera_test.gd::test_the_limits_change_on_arrival_under_the_transition`
 
-### MVE-038 On linked maps, or a map without a size, the camera has no limits
+### MVE-038 Inside, on linked maps, or on a map without a size, the camera has no limits
 
 - **Given** a map linked to another, **when** the player is on it, **then**
   the camera follows anywhere.
+- **Given** a room (`WgMap.outside` off) without links, smaller than the
+  view, **when** the player is in it, **then** the camera follows anywhere,
+  the clear colour around the room.
 
-Tests: `tests/walking/camera_test.gd::test_the_camera_is_free_on_linked_maps_and_maps_without_a_size`
+Why: the reference's camera follows the player on every map but one whose
+links are off (MAP-067). Outside, a map without links ends as the view
+reaches its edge.
+
+Tests: `tests/walking/camera_test.gd::test_the_camera_is_free_on_linked_maps_and_maps_without_a_size`,
+`tests/walking/camera_test.gd::test_inside_the_camera_always_follows_the_player`
 
 ## Characters moving by themselves
 

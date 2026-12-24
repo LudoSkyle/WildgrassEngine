@@ -152,7 +152,7 @@ func _init(
 	_hooks = hook_registry
 	_screens = screen_registry
 	_maps = maps_service
-	_maps.map_changed.connect(_on_map_changed)
+	_maps.covered.connect(_on_covered)
 	_screens.input_taken.connect(_on_input_taken)
 	_screens.screen_opened.connect(_on_screen_opened)
 
@@ -543,9 +543,10 @@ func _on_screen_opened(screen_name: StringName, _screen: WgScreen) -> void:
 		_next_options = {}
 
 
-## A warp or a reload closes the box; crossing a seam does not.
-func _on_map_changed(_map: WgMap) -> void:
-	if not _maps.is_crossing and (is_open() or _current != null):
+## A warp or a reload closes the box once the screen is covered: what is said
+## from then on is the next map's. Crossing a seam does not.
+func _on_covered() -> void:
+	if is_open() or _current != null:
 		close()
 
 
