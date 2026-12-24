@@ -533,6 +533,20 @@ See MSG-074.
 
 See MSG-075.
 
+### EVT-202 A scene started under a transition places its characters, and speaks once the map shows
+
+A list's message, choice or number, a script's `say()` and `ask()` and
+Studio's `message` wait for the map to show; every other command runs under
+the transition.
+
+- **Given** an autorun event of the next map turning a switch on, then
+  speaking, **when** the player arrives through a transition, **then** the
+  switch is on while the screen is covered, no box open; **when** the map
+  shows, **then** the box opens and stays.
+
+Tests: `tests/events/transfers_test.gd::test_a_scene_started_under_the_transition_places_then_speaks_once_the_map_shows`,
+`tests/studio/message_words_test.gd::test_a_message_waits_for_the_map_to_show`
+
 ## Moving
 
 ### EVT-141 A command's player is the one the `command_player` hook names
@@ -788,6 +802,26 @@ sees as any other; a reach may differ by facing.
 Tests: `tests/events/conditions_test.gd::test_a_watcher_sees_the_player_ahead_within_its_reach_nothing_between`,
 `tests/events/conditions_test.gd::test_a_watcher_through_sees_as_any_other_walls_stopping_it`,
 `tests/events/conditions_test.gd::test_a_watcher_s_reach_follows_its_facing`
+
+### EVT-201 Mid-step, the player and the watcher count on the cell they step to
+
+For a watcher's sight, and for the player in a line, a rectangle or a
+circle: seen as the step onto the watcher's line starts, the player ends it
+there, held by the scene that follows.
+
+- **Given** a watcher of reach 4 facing down, **when** the player starts a
+  step onto its line, **then** it is seen, and in the line, before the step
+  ends; **when** it starts one off the line, **then** no more.
+- **Given** the player walking away on the line, **when** its step ends
+  within the reach, **then** it is seen; beyond, not.
+- **Given** a watcher stepping toward the player, **when** the cell it steps
+  to is within its reach, **then** it sees the player.
+
+Why: the reference's characters are on their next cell as a step starts;
+seen from the cell being left, a running player had passed the line.
+
+Tests: `tests/events/conditions_test.gd::test_a_player_is_seen_as_its_step_onto_the_line_starts_and_no_more_once_it_leaves`,
+`tests/events/conditions_test.gd::test_a_watcher_mid_step_sees_from_the_cell_it_steps_to`
 
 ### EVT-061 A band sees the player aside, the way across clear, and may start a common event
 

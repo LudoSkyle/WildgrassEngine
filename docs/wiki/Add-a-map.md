@@ -29,7 +29,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 2. **Add the entities node.** Add a `Node2D` child named `Entities`. In the Inspector, *Ordering → Y Sort Enabled* on: whoever stands lower is drawn in front.
 3. **Draw the map.** Add `TileMapLayer` children for the ground, the walls, the roofs (see [Set up tiles](Set-up-tiles)). Give the ground layers a negative *Z Index* (`-1`): walkers stand at `z_index` 0.
 4. **Add an arrival point.** Add a `WgSpawnPoint` named `Spawn` inside the cell where the player appears; set its `direction`, the way the player faces on arrival. Doors are arrival points too ([Connect maps with doors](Connect-maps-with-doors)).
-5. **Set the map's fields.** Select the root: set `size` (in tiles) if the map is linked or the camera must stop at its edges, its `music`, and `outside` for a map under the sky (see the table below).
+5. **Set the map's fields.** Select the root: set `size` (in tiles) if the map is linked, or is outside and the camera must stop at its edges, its `music`, and `outside` for a map under the sky (see the table below).
 6. **Put the player on it.** A new game starts on the title config's `start_map` and `start_point` ([Set up the title screen](Set-up-the-title-screen)). In code:
 
    ```gdscript
@@ -45,7 +45,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 |---|---|---|
 | `entities` | `Entities` | the node the traveller is put in; the map itself if missing |
 | `zone` | empty | the id of its zone: its place name and banner ([Name places](Name-places)) |
-| `size` | `(0, 0)` | width and height in tiles; needed by `links` and by the camera's limits. Zero: no edges |
+| `size` | `(0, 0)` | width and height in tiles; needed by `links` and by the camera's limits (a map `outside` without links, [Make the player walk](Make-the-player-walk)). Zero: no edges |
 | `links` | none | the maps shown against its sides ([Link two maps](Link-two-maps)) |
 | `music` | empty | the music played when it shows; empty: silence, unless `keep_music` ([Play music and sounds](Play-music-and-sounds)) |
 | `keep_music` | off | with no `music`, the music playing goes on |

@@ -193,6 +193,7 @@ func run_script(source: String) -> void:
 			break
 		var options: Dictionary = events.message_options()
 		options.merge(said[1], true)
+		await events.messages.map_shown()
 		await dialogue.say(said[0], options)
 	# Then what it asked to do; none once the list ended (a battle lost that
 	# sent the player back).
@@ -307,6 +308,12 @@ func _place() -> String:
 func message_busy() -> bool:
 	var dialogue: WgDialogueService = events.dialogue
 	return dialogue != null and bool(dialogue.is_busy())
+
+
+## True once a message may show: none under way, the map shown (a scene
+## started as the player arrives, the screen still covered, waits to speak).
+func may_speak() -> bool:
+	return not message_busy() and not events.maps.is_changing
 
 
 ## Says `text`; the list waits until it is read.

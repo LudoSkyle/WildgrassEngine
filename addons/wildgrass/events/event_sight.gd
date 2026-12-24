@@ -16,24 +16,26 @@ func _init(service: WgEventsService) -> void:
 ## player's line clear, then nothing in the way ahead on it before the
 ## player. Walls and characters stop it, the watcher's going through or
 ## not (step 7d). The action key, pressed by the player facing it, is seen
-## too. A player with no Pokémon able to fight is seen, as the reference's
-## (an event may stop one that has none), unless `able_to_fight`: a
-## trainer's sight, no battle could start. Seen, a running player walks the
-## rest of its step (`WgPlayerInput.walk_on()`), as the reference's.
+## too. Mid-step, each counts on the cell it steps to: seen as its step onto
+## the line starts, the player stops there. A player with no Pokémon able to
+## fight is seen, as the reference's (an event may stop one that has none),
+## unless `able_to_fight`: a trainer's sight, no battle could start. Seen, a
+## running player walks the rest of its step (`WgPlayerInput.walk_on()`), as
+## the reference's.
 func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := false) -> bool:
 	var events := _events()
 	var player := events.maps.traveller as WgWalker
 	if player == null or watcher == null or player == watcher:
 		return false
-	var off := player.cell - watcher.cell
+	var off := player.destination - watcher.destination
 	if (
 		absi(off.x) > reach
 		or absi(off.y) > reach
-		or watcher.level != player.level
+		or watcher.destination_level != player.destination_level
 		or (able_to_fight and not _able(events.party))
 	):
 		return false
-	if Input.is_action_just_pressed(&"ui_accept") and player.cell + player.facing == watcher.cell:
+	if Input.is_action_just_pressed(&"ui_accept") and off == -player.facing:
 		WgPlayerInput.walk_on(player)
 		return true
 	var ahead := watcher.facing
@@ -42,7 +44,7 @@ func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := fals
 	var aside := off.x * across.x + off.y * across.y
 	if along < 0 or absi(aside) > side:
 		return false
-	var at := watcher.cell
+	var at := watcher.destination
 	# Across to the player's line, then ahead on it: every step clear but
 	# the last, into the player's cell.
 	var path: Array[Vector2i] = []
@@ -52,7 +54,7 @@ func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := fals
 		path.append(ahead)
 	var tiles := events.tiles
 	for index in path.size() - 1:
-		if not tiles.can_step(at, path[index], watcher.level, watcher):
+		if not tiles.can_step(at, path[index], watcher.destination_level, watcher):
 			return false
 		at += path[index]
 	WgPlayerInput.walk_on(player)
@@ -88,12 +90,13 @@ static func _able(party: WgPartyService) -> bool:
 	return party == null or party.first_alive() != null
 
 
-## The player's cell less `watcher`'s, or null if either is missing.
+## The player's cell less `watcher`'s (the one each steps to, mid-step), or
+## null if either is missing.
 func _player_offset(watcher: WgWalker) -> Variant:
 	var player := _events().maps.traveller as WgWalker
 	if player == null or watcher == null:
 		return null
-	return player.cell - watcher.cell
+	return player.destination - watcher.destination
 
 
 func _events() -> WgEventsService:

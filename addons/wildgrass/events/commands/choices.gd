@@ -9,7 +9,7 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	if running.message_busy():
+	if not running.may_speak():
 		return false
 	ask(running, "")
 	return true
