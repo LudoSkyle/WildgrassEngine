@@ -52,7 +52,7 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 | Option | Value | When not given |
 |---|---|---|
 | `shiny` | `true` or `false` | drawn |
-| `shiny_rate` | shiny once in so many tries; `-1`: never | `4096`; three tries with a `shiny_charm` in the bag |
+| `shiny_rate` | shiny once in so many tries; `-1`: never | the `rules` config's, `4096`; three tries with a `shiny_charm` in the bag |
 | `shiny_tries` | tries at the code added to the Shiny Charm's (a fishing chain's) | `0` |
 | `shiny_chance` | from 0 to 1: one more draw after the code's, shiny below it (`shiny: false` still wins) | none, nothing more drawn |
 | `form` | a form number | 0, or the species' rule (below); a form it has not: 0 |

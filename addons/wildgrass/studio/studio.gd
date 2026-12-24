@@ -182,6 +182,7 @@ func _init(
 	_items = _StudioItems.new(paths, logger)
 	_quests = _StudioQuests.new(paths, logger)
 	_species = _StudioSpecies.new(paths, logger)
+	_species.config = config_registry
 	_encounters = _StudioEncounters.new(paths, logger)
 	_zones = _StudioZones.new(paths, logger)
 	_ribbons = _StudioRibbons.new(paths, texts.says)

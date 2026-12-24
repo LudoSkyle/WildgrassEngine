@@ -1,5 +1,6 @@
-## Configurations by name: the defaults, then what sources give (a plugin
-## reading another tool's files), then the project's own file in the
+## Configurations by name: the defaults, then the values of the generation the
+## `rules` config names, then what sources give (a plugin reading another
+## tool's files), then the project's own file in the
 ## `config` folder, `<file>.tres` (a resource edited in the inspector) or
 ## `<file>.json`, field by field.
 class_name WgConfigService
@@ -7,6 +8,8 @@ extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+## The config that names a generation (`WgRulesConfig`).
+const RULES := &"rules"
 
 var _paths: _Paths
 var _log: _Log
@@ -86,13 +89,37 @@ func get_config(config_name: StringName) -> WgConfig:
 	if not _entries.has(config_name):
 		_log.error(&"config", "unknown config '%s'" % config_name)
 		return null
+	var given := []
+	for source: Callable in _sources.get(config_name, []):
+		given.append(source.call())
+	var config := _read(config_name, given, _generation_fields(config_name, given), true)
+	_loaded[config_name] = config
+	return config
+
+
+## What the generation the `rules` config names gives `config_name`. That
+## config is read without it first, for its generation.
+func _generation_fields(config_name: StringName, given: Array) -> Dictionary:
+	if not _entries.has(RULES):
+		return {}
+	var rules := (
+		(_read(RULES, given, {}, false) if config_name == RULES else get_config(RULES))
+		as WgRulesConfig
+	)
+	return rules.fields_of(config_name) if rules != null else {}
+
+
+## The config `config_name` over its defaults: `fields`, a generation's, then
+## each of `given`, its sources', then the project's own file. Its problems are
+## logged if `told`.
+func _read(config_name: StringName, given: Array, fields: Dictionary, told: bool) -> WgConfig:
 	var script: GDScript = _entries[config_name]["script"]
 	var config: WgConfig = script.new()
-	for source: Callable in _sources.get(config_name, []):
-		var given: Variant = source.call()
-		if given is Dictionary:
-			for problem in config.load_data(given, "%s (source)" % config_name):
-				_log.warn(&"config", problem)
+	var warnings := config.load_data(fields, "%s (generation)" % config_name)
+	for one: Variant in given:
+		if one is Dictionary:
+			warnings.append_array(config.load_data(one, "%s (source)" % config_name))
+	var error := ""
 	var path := file_path(config_name)
 	if path.ends_with(".tres"):
 		var own := load(path) as WgConfig
@@ -102,18 +129,20 @@ func get_config(config_name: StringName) -> WgConfig:
 				if not str(script.get_global_name()).is_empty()
 				else script.resource_path.get_file()
 			)
-			_log.error(&"config", "%s: not a %s, ignored" % [path.get_file(), kind])
+			error = "%s: not a %s, ignored" % [path.get_file(), kind]
 		else:
-			for problem in config.take_from(own, script.new()):
-				_log.warn(&"config", problem)
+			warnings.append_array(config.take_from(own, script.new()))
 	elif _paths.exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary:
-			for problem in config.load_data(data, path.get_file()):
-				_log.warn(&"config", problem)
+			warnings.append_array(config.load_data(data, path.get_file()))
 		else:
-			_log.error(&"config", "%s: not a JSON object, using defaults" % path.get_file())
-	_loaded[config_name] = config
+			error = "%s: not a JSON object, using defaults" % path.get_file()
+	if told:
+		for problem in warnings:
+			_log.warn(&"config", problem)
+		if not error.is_empty():
+			_log.error(&"config", error)
 	return config
 
 

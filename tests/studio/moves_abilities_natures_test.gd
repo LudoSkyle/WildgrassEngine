@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Generation := preload("res://tests/support/generation.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 
 var _world: World
@@ -307,6 +308,27 @@ func test_a_move_takes_the_main_games_values_where_studio_ships_others() -> void
 	assert_int(_world.moves.find(&"mist_ball").power).is_equal(95)
 	# A power Studio doesn't ship: the project's own, kept.
 	assert_int(_world.moves.find(&"luster_purge").power).is_equal(80)
+
+
+func test_a_game_before_the_ninth_generation_keeps_studio_s_older_pp_and_powers() -> void:
+	var healing := ["recover", "soft_boiled", "milk_drink", "slack_off"]
+	for case: Array in [[8, 10, 70], [9, 5, 95]]:
+		for id: String in healing:
+			_move(id, 105, {"pp": 10})
+		for id: String in ["luster_purge", "mist_ball"]:
+			_move(id, 296, {"power": 70})
+		_move("sonic_boom", 49, {"category": "physical"})
+		Generation.follow(_world, case[0])
+		_studio = StudioProject.install(_world)
+		for id: String in healing:
+			assert_int(_world.moves.find(StringName(id)).pp).is_equal(case[1])
+		for id: StringName in [&"luster_purge", &"mist_ball"]:
+			assert_int(_world.moves.find(id).power).is_equal(case[2])
+		# The other fixes stay.
+		assert_int(_world.moves.find(&"sonic_boom").category).is_equal(WgMove.Category.SPECIAL)
+		after_test()
+		_studio = null
+		before_test()
 
 
 func test_a_project_s_own_value_is_kept() -> void:

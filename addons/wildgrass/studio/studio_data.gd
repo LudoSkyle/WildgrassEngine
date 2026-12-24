@@ -13,6 +13,7 @@ extends RefCounted
 
 const _StudioDevices := preload("res://addons/wildgrass/studio/studio_devices.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
@@ -150,6 +151,8 @@ func _init(data: String) -> void:
 			found.append(message)
 	)
 	_reader = _StudioSpecies.new(_paths, logger)
+	_reader.config = _ConfigRegistry.new(_paths, logger)
+	_reader.config.register(&"rules", WgRulesConfig, "rules")
 	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
 	_zones = _StudioZones.new(_paths, logger)
