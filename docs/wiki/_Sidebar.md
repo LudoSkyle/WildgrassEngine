@@ -88,6 +88,7 @@
 - [Make a Pokémon roam](Make-a-Pokemon-roam)
 - [Start a wild battle](Start-a-wild-battle)
 - [Add a trainer](Add-a-trainer)
+- [Choose a generation's rules](Choose-a-generation)
 - [Tune battles](Tune-battles)
 - [Animate moves in battle](Animate-moves-in-battle)
 - [Make an item work in battle](Make-an-item-work-in-battle)

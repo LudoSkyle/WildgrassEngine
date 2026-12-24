@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Generation := preload("res://tests/support/generation.gd")
 const PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 const G := WgPokemon.Gender
 
@@ -225,6 +226,13 @@ func test_a_shiny_rate_decides_from_the_code_rewritten_only_when_it_disagrees() 
 		_maker.rolls = _rolls(case[1])
 		var made := _maker.make(&"pichu", 5, {"shiny_rate": case[0]})
 		assert_array([case[0], made.is_shiny(), made.code]).is_equal([case[0], case[2], case[3]])
+
+
+func test_the_shiny_rate_unsaid_is_the_generation_s() -> void:
+	for case: Array in [[5, 0x0008, false], [5, 0x0007, true], [6, 0x000F, true]]:
+		Generation.follow(_world, case[0])
+		_maker.rolls = _rolls(case[1])
+		assert_bool(_maker.make(&"pichu", 5).is_shiny()).is_equal(case[2])
 
 
 func test_the_shiny_charm_gives_its_tries_at_any_rate() -> void:

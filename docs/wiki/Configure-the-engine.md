@@ -7,7 +7,7 @@ This page covers the engine's settings: the config files (JSON or `.tres`) and w
 A **config** is a set of fields the engine reads once, the first time a service asks for it. Each one has a name (`display`), a class (`WgDisplayConfig`, a `WgConfig`), and a file in the config folder. Its fields are the class's `@export` variables.
 
 - **Only write what you change.** A field you leave out keeps its default.
-- **What wins, field by field:** the class's defaults, then what a source gives (a Studio project's files), then your own file.
+- **What wins, field by field:** the class's defaults, then the values of the generation your game follows, if it names one (see [Choose a generation's rules](Choose-a-generation)), then what a source gives (a Studio project's files), then your own file.
 - **Your file is a `.tres` or a `.json`**, never both: a `<name>.tres` hides the `<name>.json` beside it.
 - A mistake (an unknown key, a wrong type, an impossible value) is logged on the `config` channel; the field keeps its value or goes back to its default.
 
@@ -51,8 +51,8 @@ The config folder is the project setting *wildgrass/paths/config*.
 5. **Add a config of your own.**
 
    ```gdscript
-   # res://game/rules_config.gd
-   class_name RulesConfig
+   # res://game/challenge_config.gd
+   class_name ChallengeConfig
    extends WgConfig
 
    @export var hard_mode := false
@@ -62,11 +62,11 @@ The config folder is the project setting *wildgrass/paths/config*.
    Register it once, before reading it (in an `engine_ready` hook, see [Hook into the engine](Hook-into-the-engine)), then read it anywhere:
 
    ```gdscript
-   Wildgrass.config.register(&"rules", RulesConfig, "rules")
-   var rules := Wildgrass.config.get_config(&"rules") as RulesConfig
+   Wildgrass.config.register(&"challenge", ChallengeConfig, "challenge")
+   var challenge := Wildgrass.config.get_config(&"challenge") as ChallengeConfig
    ```
 
-   `res://config/rules.json` then sets it. Registering a subclass of an engine config under the engine's name (`&"save"`) adds fields to it; a script that does not extend the registered class is refused.
+   `res://config/challenge.json` then sets it. Take a name the engine does not use (the list below). Registering a subclass of an engine config under the engine's name (`&"save"`) adds fields to it; a script that does not extend the registered class is refused.
 
 The project settings end up in `project.godot`:
 
@@ -109,6 +109,7 @@ screens/title="res://screens/title_screen.tscn"
 | `summary` | `WgSummaryConfig` | [Show the party and summary](Show-the-party-and-summary) |
 | `pokedex` | `WgPokedexConfig` | [Set up the Pokédex](Set-up-the-Pokedex) |
 | `encounters` | `WgEncountersConfig` | [Add wild Pokémon](Add-wild-Pokemon) |
+| `rules` | `WgRulesConfig` | [Choose a generation's rules](Choose-a-generation) |
 | `battle` | `WgBattleConfig` | [Tune battles](Tune-battles) |
 | `safari` | `WgSafariConfig` | [Tune battles](Tune-battles#the-safari-config) |
 | `studio` | `WgStudioConfig` | [Studio: import a project](Studio-Import-a-project) |

@@ -81,6 +81,8 @@ const SLEEPING_MOVES: Array[StringName] = [&"snore", &"sleep_talk"]
 
 var setup: WgBattleSetup
 var config: WgBattleConfig
+## The rules that change with the generation; the engine's own if none given.
+var rules: WgRulesConfig
 ## The four draws, as the reference's: damage, critical hits, accuracy,
 ## the rest. `seed_all()` seeds them.
 var damage_random := RandomNumberGenerator.new()
@@ -188,8 +190,10 @@ func _init(
 	battle_types: _Types,
 	battle_moves: WgMovesService,
 	battle_procedures: WgBattlesService,
-	logger: _Log
+	logger: _Log,
+	battle_rules: WgRulesConfig = null
 ) -> void:
+	rules = battle_rules if battle_rules != null else WgRulesConfig.new()
 	setup = battle_setup
 	config = battle_config
 	types = battle_types
