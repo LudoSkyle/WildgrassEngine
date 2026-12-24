@@ -204,6 +204,45 @@ func test_a_wild_battle_of_a_visit_is_a_safari_one() -> void:
 	assert_array(seen).is_equal([true, false, false])
 
 
+func test_a_mode_set_by_the_game_has_safari_battles_no_step_counted_no_end() -> void:
+	await _on_the_zone()
+	var seen := []
+	_world.opened = func(screen: WgBattleScreen) -> void: seen.append(screen.battle.setup.safari)
+	var run := ["ui_down", "ui_right", "ui_accept"]
+	_world.story.set_value(&"variable_50", 5)
+	# No variable named: nothing read.
+	assert_bool(_safari.in_zone()).is_false()
+	_config.mode_variable = "variable_50"
+	assert_array([_safari.in_zone(), _safari.is_on()]).is_equal([true, false])
+	await _battle(run)
+	_walk(600)
+	assert_array([_ends, _world.maps.current_id, _safari.has_ended()]).is_equal(
+		[[], &"zone", false]
+	)
+	assert_int(_world.story.value(&"variable_50")).is_equal(5)
+	_world.story.set_value(&"variable_50", 1)
+	assert_bool(_safari.in_zone()).is_false()
+	await _battle(run)
+	assert_array(seen).is_equal([true, false])
+
+
+func test_a_visit_holds_the_mode_then_puts_it_back_to_0() -> void:
+	_safari.enter(1, 1)
+	_safari.leave()
+	assert_bool(_world.story.has_value(&"variable_50")).is_false()
+	assert_bool(_world.story.has_value(&"")).is_false()
+	_config.mode_variable = "variable_50"
+	_safari.enter(1, 1)
+	assert_array([_world.story.value(&"variable_50"), _safari.in_zone()]).is_equal([5, true])
+	_walk(1)
+	await _safari.play()
+	assert_array([_world.story.value(&"variable_50"), _safari.in_zone()]).is_equal([0, false])
+	# A game loaded: the variable is the story's to bring back.
+	_world.story.set_value(&"variable_50", 5)
+	_safari.restore({})
+	assert_int(_world.story.value(&"variable_50")).is_equal(5)
+
+
 func test_the_battle_of_the_last_ball_over_the_visit_ends() -> void:
 	await _on_the_zone()
 	_world.bag.add(BALL, 1)

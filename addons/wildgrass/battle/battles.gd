@@ -174,7 +174,7 @@ func seed(value: int) -> void:
 ## and the first two; a horde, its first three on the field and the others
 ## each coming as one falls; the trainers `wild_allies()` names beside the
 ## player in it, as many as the foes leave places for; `safari`, true
-## during a visit (`Wildgrass.safari`), a Safari battle (feature 53), one
+## in its zone (`Wildgrass.safari.in_zone()`), a Safari battle (feature 53), one
 ## against one, its `others` and the allies out of it, a visit with no ball
 ## left ending after it; played on the battle screen; its result (`won`, `lost`,
 ## `fled`, `foe_fled`…), or &"" if it could not be played.
@@ -189,8 +189,8 @@ func start_wild(found: Dictionary) -> StringName:
 		)
 		return &""
 	var foes: Array[WgPokemon] = [made]
-	var visiting := safari != null and safari.is_on()
-	var in_safari := bool(found.get("safari", visiting))
+	var in_zone := safari != null and safari.in_zone()
+	var in_safari := bool(found.get("safari", in_zone))
 	var others: Array = [] if in_safari else found.get("others", [])
 	for each: Variant in others:
 		var other := _wild_pokemon(each) if each is Dictionary else null
@@ -227,7 +227,7 @@ func start_wild(found: Dictionary) -> StringName:
 	for battler: WgBattler in battle.sides[1]:
 		if battler.pokemon in ready:
 			battler.write_back()
-	if visiting and not result.is_empty():
+	if in_zone and not result.is_empty():
 		await safari.battled()
 	return result
 

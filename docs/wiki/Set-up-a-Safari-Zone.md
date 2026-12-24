@@ -48,6 +48,12 @@ A game that never calls `enter()` has no visit: nothing changes for it.
 
 4. **Write the end's words**: the text `wg.safari.over` in your translation file, or another key in the config's `end_text`; empty, nothing is said.
 
+## Run the visit yourself
+
+To count and end the visit in your own events, name a story value in the config, `{"mode_variable": "in_safari"}`, and set it to 5 (`mode_number`) at the gate. While it is there, every wild battle is a Safari one; no ball is given, no step counted, and nothing ends until you set it back. A visit of `enter()` sets it to 5 too, and to 0 as it ends.
+
+A Studio project does this with variable 50: events that set it to 5 work as they are, and no trainer's sight spots the player there. Such a project can use `Wildgrass.safari.enter()` instead to get the balls, the steps and the exit.
+
 ## The visit in code
 
 | Call | Does |
@@ -55,6 +61,7 @@ A game that never calls `enter()` has no visit: nothing changes for it.
 | `enter(balls, steps)` | begins a visit; `steps` 0: no limit; either left out: the config's. False, logged, during a visit or if the bag cannot take the balls: take the money after |
 | `leave()` | ends it at once, the balls left taken back; false with no visit |
 | `is_on()` | a visit is under way |
+| `in_zone()` | every wild battle is a Safari one: a visit is under way, or your events set the config's `mode_variable` |
 | `steps_left()` | the steps left; -1 with no limit, 0 with no visit |
 | `balls_left()` | the balls left of those given; 0 with no visit |
 | `config()` | the `WgSafariConfig` |

@@ -369,6 +369,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	hall_of_fame.screens = screens
 	encounters.start = battles.start_wild
 	safari.dialogue = dialogue
+	safari.story = story
 	safari.events = events
 	walkers.traveller_stepped.connect(safari.step)
 	walkers.safari = safari

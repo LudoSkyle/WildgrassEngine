@@ -117,6 +117,7 @@ Rules:
 | `studio/actors.json` | the character sheet of each of Studio's actors (`Actors.rxdata`), for those variable 18 has follow the player; their sheets copied with the others |
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
 | `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
+| `config/safari.json` | the Safari while variable 50 is at 5 ([Set up a Safari Zone](Set-up-a-Safari-Zone#run-the-visit-yourself)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `config/particles.json` | the set of particles named by variable 9, `terrain_N` ([Show an emotion](Show-an-emotion)) |
 | `config/reflections.json` | the reflections drawn under the tiles, off on the maps entered while switch 51 is on ([Add life to a map](Add-life-to-a-map)) |
@@ -208,6 +209,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `no_ball_flag` | `switch_45` (a trainer's first Pokémon comes without a ball, as a follower) |
 | `battle` | `wild_ally_variable`, `wild_second_ally_variable`, `wild_ally_format` | `variable_36`, `variable_38`, `trainer_%d` (Studio's trainers fighting beside the player in the wild) |
 | `nuzlocke` | `on_flag`, `defeat_allowed_flag` | `switch_16` (the Nuzlocke mode on), `switch_46` (a defeat allowed in it) |
+| `safari` | `mode_variable`, `mode_number` | `variable_50`, 5: every wild battle a Safari one; set by a visit too, 0 after it |
 | `pokedex` | `condition` | `switch_100` |
 | `lights` | `flash_flag` | `switch_55` (set by Flash's common event 27) |
 | `boxes` | `current_value` | `variable_4` |
@@ -226,7 +228,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `dialogs.csv`, with only some maps named | the other maps' words kept, the maps named written over; `events.txt` still counts every map |
 | the TileSet | keeps the tiles of every map, adds the new ones |
 | pictures, sounds, fonts copied | copied again only when Studio's file is newer; the look's (fonts, windowskins, interface, battle backgrounds) whenever they differ; the pictures `extras.json` names stay yours |
-| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
+| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `safari.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `credits.json`, from `import_data.gd` | written over, the credits `extras.json` gives before Studio's |
@@ -266,7 +268,7 @@ Content your game adds of its own to what Studio has, such as a zone's fly point
 - **`zones`**: a zone's fields, each value written as Godot writes one in a `.tres` (`var_to_str`). `import_data.gd` sets them on the zone it writes.
 - **`events`**: for each map (its dbSymbol), event scenes, each a `WgEvent` saved as a scene of its own. `import_maps.gd` puts them among the map's events, a single map's import too, as the map's own nodes. Give each one a number (`event_id`) none of the map's events has, such as 1000: its local switches are kept by that number.
 - **`pages`**: for each map, an event of Studio's by its number, and the event scene whose pages it runs instead of its own. Its place, name and number stay Studio's.
-- **`configs`**: for each config the import adds Studio's values to (`movement`, `battle`, `nuzlocke`, `ride`, `particles`, `reflections`, `lights`, `pokedex`, `options`, `dialogue`, `look`), the fields your game sets itself, such as how much stairs slow a step, or its own message frames and [message kits](Studio-Draw-screens-as-Studio#message-kits); for `battle_animations`, the rows of each of its tables ([Animate moves in battle](Animate-moves-in-battle)).
+- **`configs`**: for each config the import adds Studio's values to (`movement`, `battle`, `nuzlocke`, `safari`, `ride`, `particles`, `reflections`, `lights`, `pokedex`, `options`, `dialogue`, `look`), the fields your game sets itself, such as how much stairs slow a step, or its own message frames and [message kits](Studio-Draw-screens-as-Studio#message-kits); for `battle_animations`, the rows of each of its tables ([Animate moves in battle](Animate-moves-in-battle)).
 - **`pictures`**: the pictures of your own that `import_maps.gd` would copy Studio's over: windowskins, interface, battle backgrounds, characters, the events' pictures, panoramas and fogs. Each is a path, `*` standing for any characters. A file you have there stays as it is; one you do not have is copied from Studio.
 - **`credits`**: your game's credits, written as [Studio's are](Set-up-the-title-screen#the-credits-config), which roll before Studio's. `import_data.gd` writes them.
 - Each event added carries the metadata `import_extra`, so a tool comparing your game with Studio's data can leave it out.

@@ -230,6 +230,7 @@ In a Studio project they are switch 16 and switch 46.
 | `steps` | `500` | the steps it lasts; `0`: no limit |
 | `exit_map`, `exit_cell` | empty, `(0, 0)` | where its end sends the player: a map's id and a cell of it; empty: they stay |
 | `end_text` | `wg.safari.over` | what is said as it ends: a text or a translation key; empty: nothing |
+| `mode_variable`, `mode_number` | empty, `5` | a story value at that number during a visit, 0 after it. Set there by your own events with no visit, every wild battle is a Safari one, nothing given, counted nor ended. In a Studio project, `variable_50` |
 
 ## The sounds
 
