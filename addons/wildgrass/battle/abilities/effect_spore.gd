@@ -19,7 +19,7 @@ func on_post_damage(
 	if not launcher.is_alive() or not _BattleField.makes_contact(launcher, move):
 		return
 	if (
-		launcher.has_type(&"grass")
+		(launcher.has_type(&"grass") and battle.rules.grass_powder_immunity)
 		or launcher.ability == &"overcoat"
 		or launcher.active_item(battle) == &"safety_goggles"
 	):
@@ -28,7 +28,7 @@ func on_post_damage(
 	if drawn >= STATUSES.size():
 		return
 	var status := STATUSES[drawn]
-	if not _BattleStatuses.can_have(launcher, status):
+	if not _BattleStatuses.can_have(battle, launcher, status):
 		return
 	show_banner(battle)
 	_BattleStatuses.give_status(battle, launcher, status, holder)

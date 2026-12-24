@@ -531,14 +531,14 @@ func test_can_have_says_whether_a_status_could_be_given() -> void:
 	var battle := _battle([_mon()], [_mon(&"toximon")])
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
-	assert_bool(Statuses.can_have(own, &"poison")).is_true()
-	assert_bool(Statuses.can_have(foe, &"poison")).is_false()
-	assert_bool(Statuses.can_have(own, &"flinch")).is_false()
+	assert_bool(Statuses.can_have(battle, own, &"poison")).is_true()
+	assert_bool(Statuses.can_have(battle, foe, &"poison")).is_false()
+	assert_bool(Statuses.can_have(battle, own, &"flinch")).is_false()
 	own.status = &"sleep"
-	assert_bool(Statuses.can_have(own, &"burn")).is_false()
+	assert_bool(Statuses.can_have(battle, own, &"burn")).is_false()
 	own.status = &""
 	own.hp = 0
-	assert_bool(Statuses.can_have(own, &"burn")).is_false()
+	assert_bool(Statuses.can_have(battle, own, &"burn")).is_false()
 
 
 func test_an_egg_doesn_t_let_a_battle_go_on() -> void:

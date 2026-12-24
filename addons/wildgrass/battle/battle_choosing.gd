@@ -188,7 +188,7 @@ static func flee(battle: WgBattle, own: WgBattler) -> void:
 	var foe := battle.active(1, own.position)
 	if foe == null:
 		foe = battle.active(1)
-	var fled := own.has_type(&"ghost")
+	var fled := battle.rules.ghosts_escape and own.has_type(&"ghost")
 	if not fled:
 		var config := battle.config
 		var speed := own.basis(&"speed")
@@ -222,10 +222,13 @@ static func _got_away(battle: WgBattle) -> void:
 ## True if an effect of a battler on the field keeps `battler` from
 ## running away (`running`) or switching out (Wrap, Mean Look, a foe's
 ## Arena Trap), its words said; the player then chooses again. A Ghost is
-## never held, as the main games', nor one switching out holding one of
-## the `battle` config's `free_switch_items` (Shed Shell).
+## never held (the `rules` config's `ghosts_escape`), as the main games', nor
+## one switching out holding one of the `battle` config's
+## `free_switch_items` (Shed Shell).
 static func held(battle: WgBattle, battler: WgBattler, running: bool) -> bool:
-	if battler.has_type(&"ghost") or free_to_switch(battle, battler, running):
+	if battle.rules.ghosts_escape and battler.has_type(&"ghost"):
+		return false
+	if free_to_switch(battle, battler, running):
 		return false
 	for effect in battle.each_effects(battle.fighting()):
 		if effect.escape_refusal(battle, battler, running):

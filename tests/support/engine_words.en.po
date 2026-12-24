@@ -1617,6 +1617,9 @@ msgstr "{pokemon} gained a boosted {exp} Exp. Points!"
 msgid "wg.battle.gained.shared"
 msgstr "The rest of your team gained Exp. Points thanks to the Exp. Share!"
 
+msgid "wg.battle.gained.team"
+msgstr "The rest of your team gained Exp. Points!"
+
 msgid "wg.battle.lost.blacked_out"
 msgstr "{player} blacked out!"
 

@@ -274,13 +274,22 @@ func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -
 ## Grass type, as the reference's (the whole move: Cotton Spore lowers
 ## nothing); one of its types does nothing to it (not a status move, nor
 ## on its user); or a status move of a Prankster on a Dark type of the
-## other side (step 6e).
+## other side (step 6e). The `rules` config may turn the first and the last
+## off.
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
-	if move.has_flag(&"powder") and target.has_type(&"grass") and target != user:
+	if (
+		move.has_flag(&"powder")
+		and battle.rules.grass_powder_immunity
+		and target.has_type(&"grass")
+		and target != user
+	):
 		return true
 	if move.category == WgMove.Category.STATUS:
 		return (
-			user.ability == &"prankster" and target.side != user.side and target.has_type(&"dark")
+			user.ability == &"prankster"
+			and battle.rules.prankster_dark_immunity
+			and target.side != user.side
+			and target.has_type(&"dark")
 		)
 	return (
 		target != user

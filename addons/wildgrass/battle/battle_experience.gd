@@ -34,7 +34,8 @@ static func give_experience(battle: WgBattle) -> void:
 			)
 			_grant(battle, receiver, amount)
 		if not shared.is_empty():
-			battle.say("wg.battle.gained.shared")
+			var always := _sharing(battle) == WgRulesConfig.Sharing.ALWAYS
+			battle.say("wg.battle.gained.team" if always else "wg.battle.gained.shared")
 			for share: Array in shares:
 				if share[0] in shared:
 					_grant(battle, share[0], share[1])

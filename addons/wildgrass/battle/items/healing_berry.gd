@@ -18,20 +18,17 @@ const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 
 ## The HP each gives: a number, or a part of its holder's max HP
-## (`part`: 4, a quarter).
+## (`part`: 4, a quarter). Those of `FLAVORS`: the `rules` config's
+## `flavor_berry_part`.
 const HEALS: Dictionary[StringName, Dictionary] = {
 	&"oran_berry": {"hp": 10},
 	&"berry_juice": {"hp": 20},
 	&"sitrus_berry": {"part": 4},
-	&"figy_berry": {"part": 3},
-	&"wiki_berry": {"part": 3},
-	&"mago_berry": {"part": 3},
-	&"aguav_berry": {"part": 3},
-	&"iapapa_berry": {"part": 3},
 	&"enigma_berry": {"part": 4},
 }
 ## The berries confusing a holder that dislikes their flavor: eaten at a
-## quarter of its HP (a half with Gluttony), as the reference's.
+## quarter of its HP (the `rules` config's `flavor_berry_at`; a half with
+## Gluttony), as the reference's.
 const FLAVORS: Dictionary[StringName, StringName] = {
 	&"figy_berry": &"spicy",
 	&"wiki_berry": &"dry",
@@ -60,7 +57,8 @@ func harvested(battle: WgBattle) -> void:
 ## The HP rate at or below which it is eaten.
 func trigger() -> float:
 	if name in FLAVORS:
-		return 0.5 if holder.ability == &"gluttony" else 0.25
+		var at := current_battle.rules.flavor_berry_at
+		return maxf(at, 0.5) if holder.ability == &"gluttony" else at
 	return 0.5
 
 
@@ -69,6 +67,8 @@ func trigger() -> float:
 func healed() -> int:
 	var heal: Dictionary = HEALS.get(name, {})
 	var times := 2 if holder.ability == &"ripen" else 1
+	if name in FLAVORS:
+		heal = {"part": current_battle.rules.flavor_berry_part}
 	if not heal.has("part"):
 		return int(heal.get("hp", 0)) * times
 	@warning_ignore("integer_division")

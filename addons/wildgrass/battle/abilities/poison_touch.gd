@@ -20,7 +20,7 @@ func on_post_damage(
 	if not holder.is_alive():
 		return
 	var status := &"poison" if name == &"poison_touch" else &"toxic"
-	if not _BattleStatuses.can_have(target, status):
+	if not _BattleStatuses.can_have(battle, target, status):
 		return
 	if battle.random.randi_range(0, 99) >= 30:
 		return

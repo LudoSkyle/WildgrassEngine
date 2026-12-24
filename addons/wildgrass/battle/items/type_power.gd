@@ -64,6 +64,12 @@ const PUNCHING := &"punching_glove"
 const FACTOR := 1.2
 ## The power, times this for a category.
 const CATEGORY_FACTOR := 1.1
+## With the `rules` config's `soul_dew_stats`: its species, their stats,
+## times `SOUL_DEW_FACTOR`.
+const SOUL_DEW := &"soul_dew"
+const SOUL_DEW_SPECIES: Array[StringName] = [&"latios", &"latias"]
+const SOUL_DEW_STATS: Array[StringName] = [&"special_attack", &"special_defense"]
+const SOUL_DEW_FACTOR := 1.5
 
 
 func base_power_multiplier(user: WgBattler, _target: WgBattler, move: WgMove, _power: int) -> float:
@@ -78,9 +84,18 @@ func base_power_multiplier(user: WgBattler, _target: WgBattler, move: WgMove, _p
 	if name in ORBS:
 		var orb := ORBS[name]
 		var strengthened: bool = user.pokemon.species == orb[0] and move.type in orb.slice(1)
+		if name == SOUL_DEW and current_battle.rules.soul_dew_stats:
+			strengthened = false
 		return FACTOR if strengthened else 1.0
 	var type := _type()
 	return FACTOR if not type.is_empty() and type == move.type else 1.0
+
+
+func stat_modifier(stat: StringName) -> float:
+	if name != SOUL_DEW or not current_battle.rules.soul_dew_stats:
+		return 1.0
+	var raised := stat in SOUL_DEW_STATS and holder.pokemon.species in SOUL_DEW_SPECIES
+	return SOUL_DEW_FACTOR if raised else 1.0
 
 
 ## The item's type: its own, else the one the config gives the plate

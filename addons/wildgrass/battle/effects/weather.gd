@@ -127,10 +127,13 @@ func _init(weather: StringName, weather_turns: int) -> void:
 ## (8 when `user` holds its rock), a primal one for good (Rain Dance,
 ## Drizzle, Desolate Land…), then the effects on the field are told
 ## (`tell()`). `words`, a line about `user`, replaces its words (Orichalcum
-## Pulse). False, with nothing done, if it is already on. Refused by a
+## Pulse). Brought `by_ability`, it never ends when the `rules` config's
+## `ability_weather_ends` is off. False, with nothing done, if it is already on. Refused by a
 ## primal weather (`refusal()`), nothing starts and its words are said:
 ## true, as the reference's move, which does not fail.
-static func start(battle: WgBattle, weather: StringName, user: WgBattler, words := "") -> bool:
+static func start(
+	battle: WgBattle, weather: StringName, user: WgBattler, words := "", by_ability := false
+) -> bool:
 	if battle.weather != null and battle.weather.name == weather:
 		return false
 	var refused := refusal(battle, weather)
@@ -139,7 +142,7 @@ static func start(battle: WgBattle, weather: StringName, user: WgBattler, words 
 		return true
 	var turns_on := (
 		-1
-		if PRIMAL.has(weather)
+		if PRIMAL.has(weather) or (by_ability and not battle.rules.ability_weather_ends)
 		else (
 			battle.config.weather_rock_turns
 			if user != null and user.active_item(battle) == ROCKS.get(weather, &"")

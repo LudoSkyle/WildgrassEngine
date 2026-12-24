@@ -43,7 +43,7 @@ class Burn:
 			or launcher == heated
 			or move == null
 			or not _BattleField.makes_contact(launcher, move)
-			or not _BattleStatuses.can_have(launcher, &"burn")
+			or not _BattleStatuses.can_have(battle, launcher, &"burn")
 			or heated.history.any(
 				func(used: Dictionary) -> bool: return used["turn"] == battle.turn
 			)

@@ -20,5 +20,5 @@ func on_post_damage(
 		_Terrain.start(battle, &"grassy_terrain", holder)
 	elif name == &"sand_spit" and _Weather.appliable(battle, &"sandstorm"):
 		show_banner(battle)
-		_Weather.start(battle, &"sandstorm", holder)
+		_Weather.start(battle, &"sandstorm", holder, "", true)
 		_BattleAnimate.play(battle, holder, &"effects", &"sand_spit")

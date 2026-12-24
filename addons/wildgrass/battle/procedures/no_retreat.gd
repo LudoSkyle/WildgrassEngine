@@ -13,8 +13,9 @@ func usable(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 
 
 func deal_effect(
-	_battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
+	battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
-	if not user.has_type(&"ghost") and user.effect(&"cant_escape") == null:
+	var escapes := battle.rules.ghosts_escape and user.has_type(&"ghost")
+	if not escapes and user.effect(&"cant_escape") == null:
 		user.add_effect(_NoRetreat.new(user))
 	return true

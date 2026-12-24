@@ -20,7 +20,7 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	return (
-		not _BattleStatuses.can_have(target, user.status)
+		not _BattleStatuses.can_have(battle, target, user.status)
 		or target.ability == &"comatose"
 		or super(battle, user, target, move)
 	)

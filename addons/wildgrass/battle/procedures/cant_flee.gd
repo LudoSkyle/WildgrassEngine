@@ -26,7 +26,11 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	return (
-		(move.category == WgMove.Category.STATUS and target.has_type(&"ghost"))
+		(
+			move.category == WgMove.Category.STATUS
+			and battle.rules.ghosts_escape
+			and target.has_type(&"ghost")
+		)
 		or super(battle, user, target, move)
 	)
 

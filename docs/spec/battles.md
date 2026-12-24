@@ -1447,7 +1447,8 @@ strict sharing's flag (BTL-065), on, wins over it.
 - **Given** generation 5, a Pokémon that fought and one holding the Exp.
   Share, **when** the foe is knocked out, **then** half each.
 - **Given** generation 8 and no Exp. Share, **when** it is, **then** whole to
-  the one that fought, half to the others, said in one line.
+  the one that fought, half to the others, said in one line that names no
+  Exp. Share.
 
 Tests: `tests/battle/generation_experience_test.gd::test_split_among_those_that_met_the_foe_half_to_the_exp_share_s_holders`,
 `tests/battle/generation_experience_test.gd::test_split_one_at_the_level_limit_takes_its_part`,
@@ -3967,6 +3968,185 @@ Tests: `tests/battle/lasting_moves_test.gd::test_revival_blessing_waits_for_the_
 `tests/battle/revive_screen_test.gd::test_the_party_screen_notes_who_can_be`,
 `tests/battle/revive_screen_test.gd::test_with_no_party_screen_the_first_fainted_is_revived`,
 `tests/battle/revive_screen_test.gd::test_a_screen_freed_as_it_asks_lets_its_battle_go`
+
+## A generation's types, items, weather and abilities
+
+What the `rules` config's `generation` (FND-060) changes in a battle, each
+rule a field of its own; "the engine's" is what a game without a generation
+has.
+
+### BTL-353 An Electric type is paralysed up to the fifth generation
+
+`electric_paralysis_immunity`. Thunder Wave still does nothing to a Ground type.
+
+- **Given** generation 5, **when** a Spark hits an Electric type, **then** it
+  may be paralysed; from the sixth, never.
+
+Tests: `tests/battle/generation_rules_test.gd::test_an_electric_type_is_paralysed_up_to_the_fifth`
+
+### BTL-354 A powder reaches a Grass type up to the fifth generation
+
+`grass_powder_immunity`: the powder moves, Effect Spore, and Rage Powder, which
+draws a Grass type's move.
+
+- **Given** generation 5, **when** Sleep Powder is used on a Grass type,
+  **then** it sleeps; from the sixth, no effect.
+
+Tests: `tests/battle/generation_rules_test.gd::test_a_powder_reaches_a_grass_type_up_to_the_fifth`,
+`tests/battle/generation_rules_test.gd::test_effect_spore_and_rage_powder_follow_the_powders`
+
+### BTL-355 A Ghost type is held in, and may fail to run away, up to the fifth generation
+
+`ghosts_escape`: by Mean Look and its kind, No Retreat, a binding move or an
+ability; its running away goes by its Speed, as another's. The AI knows it.
+
+- **Given** generation 5 and Mean Look on a Ghost type, **when** it is switched,
+  **then** it can't escape; from the sixth, it leaves.
+
+Tests: `tests/battle/generation_rules_test.gd::test_a_ghost_is_held_in_up_to_the_fifth`,
+`tests/battle/generation_rules_test.gd::test_a_ghost_runs_away_by_its_speed_up_to_the_fifth`,
+`tests/battle/generation_rules_test.gd::test_no_retreat_holds_a_ghost_up_to_the_fifth`
+
+### BTL-356 An ability's weather has no end up to the fifth generation
+
+`ability_weather_ends`; a move's still ends, and another weather replaces it.
+
+- **Given** generation 5, **when** a Pokémon with Drizzle comes in, **then** it
+  rains until another weather comes; from the sixth, 5 turns, 8 with a Damp Rock.
+
+Tests: `tests/battle/generation_rules_test.gd::test_an_ability_s_weather_has_no_end_up_to_the_fifth`,
+`tests/battle/generation_rules_test.gd::test_orichalcum_pulse_and_sand_spit_s_weather_follow_the_rule`
+
+### BTL-357 A gem strengthens its move by half in the fifth generation
+
+`gem_factor`.
+
+- **Given** generation 5, **when** a Normal Gem's holder uses Tackle, **then**
+  ×1.5; from the sixth, ×1.3.
+
+Tests: `tests/battle/generation_rules_test.gd::test_a_gem_is_stronger_in_the_fifth`
+
+### BTL-358 Soul Dew raises the special stats of Latios and Latias by half up to the sixth generation
+
+`soul_dew_stats`; their moves then keep their power. From the seventh, the
+engine's (HLD-080).
+
+- **Given** generation 6, **when** a Latias holds it, **then** its Special
+  Attack and Special Defense ×1.5.
+
+Tests: `tests/battle/generation_rules_test.gd::test_soul_dew_raises_both_special_stats_of_the_two_up_to_the_sixth`
+
+### BTL-359 Figy Berry and its kind give an eighth at half the HP, then a half, then a third at a quarter
+
+`flavor_berry_part` and `flavor_berry_at`. Gluttony has them eaten at half the
+HP in any.
+
+- **Given** generation 6, **when** its holder falls to half its HP, **then** an
+  eighth back; in the seventh, at a quarter, a half; from the eighth, a third.
+
+Tests: `tests/battle/generation_rules_test.gd::test_figy_berry_gives_and_is_eaten_by_generation`
+
+### BTL-360 Snow Warning brings snow in the ninth generation
+
+`snow_warning_snow`; hail before.
+
+- **Given** generation 9, **when** its holder comes in, **then** snow.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_snow_warning_brings_snow_in_the_ninth`
+
+### BTL-361 Protean and Libero act once each time their holder comes in, in the ninth generation
+
+`protean_once`; before, at each move. A move of its type alone already is not
+counted.
+
+- **Given** generation 9, **when** its holder uses Water Gun then Ember, **then**
+  it stays Water; back after it left, it changes again.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_protean_and_libero_act_once_each_time_they_come_in_in_the_ninth`
+
+### BTL-362 Battle Bond raises three stats once a battle in the ninth generation
+
+`battle_bond_stats`: its banner, then Attack, Special Attack and Speed +1, no
+form, whatever the species; before, the form (ABL-062).
+
+- **Given** generation 9, **when** its holder knocks a foe out, the battle
+  going on, **then** the three rise; at the next, nothing.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_battle_bond_raises_three_stats_once_a_battle_in_the_ninth`,
+`tests/battle/generation_abilities_test.gd::test_battle_bond_in_the_ninth_needs_its_own_knock_out_and_a_battle_going_on`
+
+### BTL-363 Intrepid Sword and Dauntless Shield act each time their holder comes in, in the eighth generation
+
+`entry_stage_each_time`; once a battle in the ninth (ABL-205). Supersweet Syrup
+stays once a battle.
+
+- **Given** generation 8, **when** its holder leaves and comes back, **then**
+  its Attack rises again.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_the_sword_and_the_shield_act_each_time_in_the_eighth`
+
+### BTL-364 Transistor strengthens Electric moves by half in the eighth generation
+
+`transistor_factor`; ×1.3 in the ninth (ABL-191).
+
+- **Given** generation 8, **when** its holder uses Thunder Shock, **then** ×1.5.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_transistor_is_stronger_in_the_eighth`
+
+### BTL-365 A Disguise broken costs no HP in the seventh generation
+
+`disguise_hurts`; an eighth of the max HP from the eighth (ABL-121).
+
+- **Given** generation 7, **when** a blow breaks it, **then** its holder keeps
+  its HP and changes its form.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_disguise_costs_nothing_in_the_seventh`
+
+### BTL-366 Moody draws accuracy and evasion up to the seventh generation
+
+`moody_accuracy`; from the eighth, the five other stats only.
+
+- **Given** generation 8, **when** the turns end, **then** neither ever moves.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_moody_leaves_accuracy_and_evasion_out_from_the_eighth`
+
+### BTL-367 Intimidate frightens Inner Focus, Oblivious, Own Tempo and Scrappy, and leaves Rattled still, up to the seventh generation
+
+`intimidate_kept_out` and `rattled_by_intimidate`. From the eighth, the four
+keep their Attack (ABL-013) and Rattled gains Speed. Guard Dog is the same in any.
+
+- **Given** generation 7, **when** Intimidate comes in on Own Tempo, **then**
+  its Attack falls; on Rattled, its Attack falls and its Speed stays.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_intimidate_frightens_four_abilities_up_to_the_seventh`,
+`tests/battle/generation_abilities_test.gd::test_rattled_gains_speed_from_intimidate_from_the_eighth`
+
+### BTL-368 Gale Wings acts at any HP in the sixth generation
+
+`gale_wings_full_hp`; at full HP only from the seventh (ABL-049).
+
+- **Given** generation 6 and its holder at 1 HP, **when** it uses Wing Attack,
+  **then** priority +1.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_gale_wings_acts_at_any_hp_in_the_sixth`
+
+### BTL-369 Prankster's status moves reach a Dark type up to the sixth generation
+
+`prankster_dark_immunity`; not from the seventh (ABL-050).
+
+- **Given** generation 6, **when** its holder uses Growl on a Dark type,
+  **then** its Attack falls.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_prankster_reaches_a_dark_type_up_to_the_sixth`
+
+### BTL-370 Parental Bond's second blow hits half as hard in the sixth generation
+
+`parental_bond_factor`; a quarter from the seventh (ABL-172).
+
+- **Given** generation 6, **when** its holder uses Tackle, **then** the second
+  blow does half of the first.
+
+Tests: `tests/battle/generation_abilities_test.gd::test_parental_bond_s_second_blow_is_half_as_hard_in_the_sixth`
 
 ## The Safari
 

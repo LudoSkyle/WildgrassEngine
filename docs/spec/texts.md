@@ -993,6 +993,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.gained` | {pokemon} gained {exp} Exp. Points! | `100018:43` |
 | `wg.battle.gained.boosted` | {pokemon} gained a boosted {exp} Exp. Points! | `100018:44` |
 | `wg.battle.gained.shared` | The rest of your team gained Exp. Points thanks to the Exp. Share! | `100018:45` |
+| `wg.battle.gained.team` | The rest of your team gained Exp. Points! (with no Exp. Share, from the eighth generation) | — |
 | `wg.battle.failed` | But it failed! | `100018:74` |
 | `wg.battle.substitute.weak` | But it does not have enough HP left to make a substitute! | `100018:129` |
 | `wg.battle.got_away` | You got away safely! | `100018:75` |
