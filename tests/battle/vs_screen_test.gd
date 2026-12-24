@@ -178,6 +178,21 @@ func test_it_comes_back_at_the_end_from_where_it_went() -> void:
 	assert_bool(done[0]).is_true()
 
 
+func test_the_config_s_trainer_return_is_where_it_comes_back_not_where_it_challenges() -> void:
+	var screen := _screen([_joey(), _joey()])
+	screen.battle.config.trainer_return = Vector2(250, 100)
+	var big := screen.get_node(screen.trainer_pictures[0]) as Sprite2D
+	var second := screen.get_node(screen.trainer_pictures[1]) as Sprite2D
+	assert_float(big.position.x).is_equal(106.0)
+	big.position.x = ScreenTrainer.GONE
+	var seen := _run(screen, 22, func() -> void: ScreenTrainer.move(screen, &"back"))
+	_near(seen[6], "big", [480, 0])
+	_near(seen[14], "big", [170, 1])
+	assert_vector(big.position).is_equal_approx(Vector2(210, 95), Vector2.ONE * 0.001)
+	assert_vector(second.position).is_equal_approx(Vector2(270, 105), Vector2.ONE * 0.001)
+	assert_array(ScreenTrainer.return_places(screen, 1)).is_equal([Vector2(250, 100)])
+
+
 func test_two_trainers_at_the_screen_s_thirds_a_picture_for_an_artwork_on_the_band() -> void:
 	assert_array([ScreenTrainer.positions(1), ScreenTrainer.positions(2)]).is_equal(
 		[[160.0], [106.0, 212.0]]

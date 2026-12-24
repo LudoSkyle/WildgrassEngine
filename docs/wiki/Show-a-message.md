@@ -7,7 +7,7 @@ This page covers messages: saying, asking a question or a number, the options of
 `Wildgrass.dialogue` writes messages letter by letter in the message box, page by page, and returns once the player has read them.
 
 - **Await it.** `say()` returns when the last page is read; `ask()` returns the index of the choice taken.
-- **One box for the game.** It stays open between messages said one after another and closes at the end of the frame in which the last one ended. A warp or a reload closes it; crossing a seam into a linked map does not.
+- **One box for the game.** It stays open between messages said one after another and closes at the end of the frame in which the last one ended. A warp or a reload closes it once the screen is covered; crossing a seam into a linked map does not.
 - **A message is a text or a translation key.** It is translated, then its placeholders are filled (`{player}`, see [Translate your game](Translate-your-game)), then the filter hook `message_text(text, options)` runs, then its tags are read.
 - **Godot's BBCode works** (`[color=red]`, `[b]`, `[wave]`…), letter by letter too.
 - The player answers with the config's actions: `ui_accept` goes on, `ui_cancel` cancels, arrows move.

@@ -582,7 +582,7 @@ Tests: `tests/maps/linked_maps_test.gd::test_overlapping_neighbours_are_shown_wi
 The `map` config's `links_off_flag`, a story flag, read as the player
 arrives on a map, crosses into one, or a game is loaded: on, the map shows
 none of the maps it links to, none is walked into, and the camera stays
-within the map as on a map without links. Turned on or off on a map, it
+within the map as on a map outside without links. Turned on or off on a map, it
 changes nothing until the next arrival or crossing; a warp within the map
 is no arrival. Empty: links always shown.
 

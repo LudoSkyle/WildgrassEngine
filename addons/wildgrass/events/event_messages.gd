@@ -37,6 +37,18 @@ func restore(saved: Dictionary) -> void:
 	events.message_style = str(saved.get("style", ""))
 
 
+## Waits, while the map changes, until the next one shows: a script's
+## messages wait for it. `_script`, the one that waits, is kept until then:
+## one that does not await its message may have ended.
+func map_shown(_script: RefCounted = null) -> void:
+	var events: WgEventsService = _service.get_ref()
+	if events == null:
+		return
+	var maps := events.maps
+	while maps.is_changing:
+		await maps.map_changed
+
+
 ## A new game's: at the bottom, with their frame, the player's.
 func reset() -> void:
 	restore({})

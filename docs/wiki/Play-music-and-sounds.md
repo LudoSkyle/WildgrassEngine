@@ -84,7 +84,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `buzzer` | effect | a screen refuses what was asked |
 | `bump` | effect | the player walks into something, again every `bump_seconds` while pushing |
 | `jump` | effect | a ledge jump starts |
-| `door` | effect | a door is used |
+| `door` | effect | a door is used; one that opens ([Connect maps with doors](Connect-maps-with-doors)), as it opens |
 | `buy` | effect | something is bought in a shop (see [Open a shop](Open-a-shop)) |
 | `pc_on`, `pc_off` | effect | the PC's box screen opens; it closes (see [Use the PC](Use-the-PC)) |
 | `save` | jingle | the game is written |

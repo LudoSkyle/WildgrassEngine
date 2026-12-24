@@ -319,6 +319,11 @@ const _SKY_REACHING: Array[String] = [
 ## The story value holding the id of the transition into a battle (step 9),
 ## a wild one's or a trainer's. Empty: 0, the default.
 @export var transition_variable := ""
+## Where a trainer's picture comes back at the end of its battle, its feet's
+## middle on the 320×240 screen (`[242, 108]`, over the foe's place); two or
+## three stand side by side around it, as the first games'. (0, 0): where
+## it stood for its challenge.
+@export var trainer_return := Vector2.ZERO
 ## The story condition keeping the background an event chose
 ## (`WgBattlesService.background`) across a warp. Empty: a warp forgets it.
 @export var background_kept_condition := ""

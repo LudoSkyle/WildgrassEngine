@@ -571,7 +571,7 @@ func _finish_step() -> void:
 		var door := walkers.door_at(_cell)
 		if door != null and door.kind == WgDoor.Kind.CONTACT:
 			is_sliding = false
-			walkers.maps.use(door)
+			walkers.doorways.go_through(self, door)
 		elif walkers.events != null and walkers.events.triggers.touch_here(self):
 			is_sliding = false
 		else:

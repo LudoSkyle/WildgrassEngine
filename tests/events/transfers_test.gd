@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
 const Events := preload("res://tests/events/events_test.gd")
+const Held := preload("res://tests/support/held_transition.gd")
 const RecordingTransition := preload("res://tests/support/recording_transition.gd")
 
 var _world: World
@@ -365,3 +366,64 @@ func test_a_local_switch_of_another_event_or_map_shows_its_page() -> void:
 	await _run(60)
 	var arrived := _world.maps.current.entities_node().get_node("Event3") as WgEvent
 	assert_object(arrived.page).is_same(arrived.pages[1])
+
+
+func test_a_scene_started_under_the_transition_places_then_speaks_once_the_map_shows() -> void:
+	var said := WgEventSay.new()
+	said.text = "Welcome."
+	var choices := WgEventChoices.new()
+	choices.choices = ["Yes", "No"] as Array[String]
+	var number := WgEventInputNumber.new()
+	var speaks := WgEventScript.new()
+	speaks.source = 'await say("Welcome.")'
+	var asks := WgEventScript.new()
+	asks.source = 'await ask("Welcome?", ["Yes", "No"])'
+	_world.screens.register(&"transition_held", _world.sandbox.scene("held.tscn", Held))
+	for speaking: WgEventCommand in [said, choices, number, speaks, asks] as Array[WgEventCommand]:
+		var what := (speaking.get_script() as GDScript).get_global_name()
+		_world.story.clear_flag(&"switch_1")
+		var scene := _event(
+			Vector2i(5, 5),
+			(
+				[
+					Events.page(
+						[Events.switch_on(1), speaking] as Array[WgEventCommand],
+						{"trigger": WgEventPage.Trigger.AUTORUN}
+					)
+				]
+				as Array[WgEventPage]
+			)
+		)
+		await _start([scene] as Array[WgEvent])
+		_world.maps.warp(&"town", &"Spawn", &"held")
+		await _run(5)
+		assert_bool(_world.maps.is_changing).is_true()
+		assert_bool(_world.story.has(&"switch_1")).override_failure_message(what).is_true()
+		assert_bool(_world.dialogue.is_busy()).override_failure_message(what).is_false()
+		(_world.screens.top() as Held).release.emit()
+		await _run(5)
+		assert_bool(_world.maps.is_changing).is_false()
+		assert_bool(_world.dialogue.is_busy()).override_failure_message(what).is_true()
+		_world.events.main.finish()
+		_world.dialogue.close()
+
+
+func test_a_warp_closes_what_was_said_once_covered_not_what_is_said_after() -> void:
+	await _start()
+	_world.screens.register(&"transition_held", _world.sandbox.scene("held.tscn", Held))
+	var before := [false]
+	var saying := func() -> void:
+		await _world.dialogue.say("Before.")
+		before[0] = true
+	saying.call()
+	_world.maps.warp(&"town", &"Spawn", &"held")
+	await get_tree().process_frame
+	assert_bool(_world.maps.is_changing).is_true()
+	assert_bool(before[0]).is_true()
+	assert_bool(_world.dialogue.is_busy()).is_false()
+	var held := _world.screens.top() as Held
+	_world.dialogue.say("After.")
+	held.release.emit()
+	await get_tree().process_frame
+	assert_bool(_world.maps.is_changing).is_false()
+	assert_bool(_world.dialogue.is_busy()).is_true()

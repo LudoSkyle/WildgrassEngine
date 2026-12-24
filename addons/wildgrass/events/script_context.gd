@@ -117,6 +117,7 @@ func say(text: String) -> void:
 	if dialogue == null:
 		_unsupported("messages (no dialogue)")
 		return
+	await _events().messages.map_shown(self)
 	await dialogue.say(text, _events().message_options())
 
 
@@ -126,6 +127,7 @@ func ask(question: String, choices: Array) -> int:
 	if dialogue == null:
 		_unsupported("messages (no dialogue)")
 		return -1
+	await _events().messages.map_shown(self)
 	return int(await dialogue.ask(question, choices, _events().message_options()))
 
 

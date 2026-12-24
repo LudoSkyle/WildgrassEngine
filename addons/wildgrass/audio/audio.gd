@@ -140,6 +140,7 @@ func follow_game(
 	screens.screen_opened.connect(_on_screen_opened)
 	_dialogue.opened.connect(_on_message_opened)
 	_maps.door_used.connect(_on_door_used)
+	_maps.door_moved.connect(_on_door_moved)
 	_maps.traveller_arrived.connect(_on_traveller_arrived)
 	save.written.connect(_on_written)
 	bag.given.connect(_on_given)
@@ -267,8 +268,18 @@ func _on_screen_opened(screen_name: StringName, _screen: WgScreen) -> void:
 		play(&"menu")
 
 
-func _on_door_used(_door: WgDoor) -> void:
-	play(&"door")
+## A door drawn opening sounded as it opened.
+func _on_door_used(door: WgDoor) -> void:
+	if not door.opens():
+		play(&"door")
+
+
+func _on_door_moved(door: WgDoor, opening: bool) -> void:
+	var sound := door.open_sound if opening else door.close_sound
+	if not sound.is_empty():
+		effect(sound)
+	elif opening:
+		play(&"door")
 
 
 func _on_written(_slot: int) -> void:

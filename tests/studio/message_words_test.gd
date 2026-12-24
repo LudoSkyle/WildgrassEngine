@@ -45,6 +45,20 @@ func test_a_message_waits_until_read_the_player_turned_to_the_event() -> void:
 	assert_object(_world.player.facing).is_equal(Vector2i.UP)
 
 
+func test_a_message_waits_for_the_map_to_show() -> void:
+	var event := _world.event_at(Vector2i(3, 6))
+	_world.player.facing = Vector2i.UP
+	_world.maps.is_changing = true
+	_world.run_script('message("Hello")', event)
+	assert_bool(_world.dialogue.is_busy()).is_false()
+	assert_object(_world.player.facing).is_equal(Vector2i.UP)
+	_world.maps.is_changing = false
+	_world.maps.map_changed.emit(_world.maps.current)
+	assert_bool(_world.dialogue.is_busy()).is_true()
+	assert_object(_world.player.facing).is_equal(Vector2i.LEFT)
+	_world.dialogue.close()
+
+
 func test_a_message_s_choices_return_the_one_taken_and_cancel_takes_cancel_type_s() -> void:
 	var event := _world.event_at(Vector2i(3, 6))
 	var source := 'set_gv(4, await message("Pick", %d, "A", "B", "C"))'
