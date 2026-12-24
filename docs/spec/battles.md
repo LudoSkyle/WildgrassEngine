@@ -4153,8 +4153,11 @@ config's `end_text` is said, then the player goes through a fade to its
 - **Given** a visit of one step and an exit, **when** the player walks it,
   **then** the balls taken back, "Your Safari Game is over!", the exit,
   `ended` told `steps`.
+- **Given** the message up, **when** the game quits, **then** no transfer
+  starts.
 
-Tests: `tests/safari/safari_test.gd::test_only_counted_steps_of_a_visit_with_a_limit_count`,
+Tests: `tests/safari/safari_test.gd::test_the_message_closed_as_the_game_quits_sends_the_player_nowhere_at_once`,
+`tests/safari/safari_test.gd::test_only_counted_steps_of_a_visit_with_a_limit_count`,
 `tests/safari/safari_test.gd::test_the_last_step_s_end_is_said_the_balls_back_the_player_at_the_exit`,
 `tests/safari/safari_test.gd::test_no_wild_battle_starts_on_the_last_step`,
 `tests/safari/safari_test.gd::test_an_exit_with_no_map_is_said_the_player_staying`
