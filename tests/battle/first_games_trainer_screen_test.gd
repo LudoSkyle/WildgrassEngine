@@ -164,6 +164,17 @@ func test_it_comes_back_from_the_right_at_the_end_a_pixel_at_a_time() -> void:
 	assert_array([shown.position.x, done[0]]).is_equal([242.0, true])
 
 
+func test_the_config_s_trainer_return_is_where_it_comes_back() -> void:
+	var screen := _screen([_trainer("Joey", _picture(64, 80))])
+	screen.battle.config.trainer_return = Vector2(200, 90)
+	var shown := screen.get_node(screen.trainer_pictures[0]) as Sprite2D
+	ScreenTrainer.move(screen, &"back")
+	assert_vector(shown.position).is_equal(Vector2(360, 90))
+	for _tick in 11:
+		screen.advance(TICK)
+	assert_vector(shown.position).is_equal(Vector2(200, 90))
+
+
 func test_two_trainers_side_by_side() -> void:
 	var screen := _screen([_trainer("Amy", _picture(64, 64)), _trainer("May", _picture(48, 64))])
 	var places: Array[Vector2] = []
