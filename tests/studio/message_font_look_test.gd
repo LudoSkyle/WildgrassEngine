@@ -67,8 +67,15 @@ func test_each_font_is_a_text_variation_its_file_at_font_0_s_size_its_lines_as_f
 	var seven := _plant_font(look, "B.ttf", 13, 12.0, 3.0)
 	var theme := Look.message_theme(look)
 	assert_str(theme.get_type_variation_base(&"MessageText_7")).is_equal("RichTextLabel")
-	for kind: StringName in [&"normal_font", &"bold_font", &"italics_font", &"bold_italics_font"]:
+	for kind: StringName in [&"normal_font", &"bold_font"]:
 		assert_object(theme.get_font(kind, &"MessageText_7")).is_same(seven)
+	# Italics: the same letters, leaning right as they go up.
+	for kind: StringName in [&"italics_font", &"bold_italics_font"]:
+		for type: StringName in [&"MessageText_7", &"RichTextLabel"]:
+			var leaning := theme.get_font(kind, type) as FontVariation
+			assert_float(leaning.variation_transform.x.y).is_equal(0.25)
+		var base := theme.get_font(kind, &"MessageText_7") as FontVariation
+		assert_object(base.base_font).is_same(seven)
 	# 15 high: 1 between its lines, 16 apart; font 0's, 10 high, 6, the
 	# message's own too (step 24); a Label's lines kept 16 - 13 apart.
 	assert_int(theme.get_constant(&"line_separation", &"MessageText_7")).is_equal(1)

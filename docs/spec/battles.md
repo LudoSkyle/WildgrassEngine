@@ -271,8 +271,8 @@ the small ones slide to their places in 0.6 s, stay 0.3 s, and fade in
 their first out, their words said meanwhile, the big ones go 40 left in
 0.6 s, stay till 0.8 s, then go to x 480 in 0.4 s, fading; the VS fades
 in 8 frames; then their Pokémon come out of their balls. At the end,
-after 0.3 s, they come from where they went to 40 left of their places
-in 0.4 s, showing, then to their places in 0.4 s. The engine's VS is a
+after 0.3 s, they come from where they went straight to their places in
+0.4 s, showing (the reference's go 40 past them and back). The engine's VS is a
 plain backdrop and band; Studio's, the reference's pictures (SSC-103).
 
 - **Given** Joey's artworks of 200 × 100 and 120 × 60, **when** the
@@ -282,8 +282,8 @@ plain backdrop and band; Studio's, the reference's pictures (SSC-103).
 - **Given** "Youngster Joey sent out Flamon!" said, **then** the big one
   at 140 0.3 s later, 120 0.8 s, 300 and half seen 1 s, at 480 unseen
   1.2 s; the VS gone 1.35 s; `ball_open` 1.55 s.
-- **Given** the end, **then** still 0.3 s, at 300 half seen 0.5 s, 120
-  0.7 s, 160 1.1 s.
+- **Given** the end, **then** still 0.3 s, at 320 half seen 0.5 s, 160
+  0.7 s.
 - **Given** a trainer with no picture, **then** the VS, nothing on it,
   the same timings; **given** a wild battle, **then** no VS.
 - **Given** the VS held again, **then** the small artworks held before
@@ -1879,6 +1879,28 @@ The reference plays none on the first turn; the engine writes the part
 
 Tests: `tests/battle/move_animation_event_test.gd::test_a_two_turn_move_charges_then_strikes`,
 `tests/battle/move_animation_event_test.gd::test_sky_drop_lifting_plays_its_charge_on_the_one_lifted`
+
+### BTL-381 A move whose blow comes later plays its animation with its blow
+
+Bide's two turns storing, and Future Sight or Doom Desire as foreseen,
+write the part `charge`; their animation comes as the energy is unleashed,
+and as the attack falls, before its damage.
+
+- **Given** Bide used while hit by Tackle, **then** `charge` on its first
+  two turns, its animation on the third.
+- **Given** Future Sight, **when** used, **then** `charge`; used again,
+  "But it failed!" and none; **when** it falls, **then** its animation
+  before the foe's HP.
+
+Tests: `tests/battle/move_animation_event_test.gd::test_bide_plays_it_only_as_it_is_unleashed`,
+`tests/battle/move_animation_event_test.gd::test_a_foreseen_attack_plays_it_as_it_falls`
+
+### BTL-382 A move that does nothing but fail plays no animation
+
+- **Given** Octolock, **when** used on a foe, **then** its animation;
+  again on that foe, "But it failed!" and no animation.
+
+Tests: `tests/battle/move_animation_event_test.gd::test_a_move_that_only_fails_has_none`
 
 ### BTL-224 The screen plays the file the `battle_animations` table names for the move, the bars gone; nothing named, nothing and no wait
 

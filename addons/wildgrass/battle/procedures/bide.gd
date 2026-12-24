@@ -5,7 +5,8 @@
 ## its energy!" (19:748), it deals twice the HP its user lost to moves
 ## since its first ("But it failed!" if none) to the last Pokémon that hit
 ## its user this turn, else to a foe drawn. Typeless, it ignores types,
-## Protect and accuracy.
+## Protect and accuracy. Storing, it plays the table's `charge`; its
+## animation, only as it is unleashed.
 extends "res://addons/wildgrass/battle/procedures/fixed_damage.gd"
 
 const _Bide := preload("res://addons/wildgrass/battle/effects/bide.gd")
@@ -42,6 +43,17 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		return super(battle, user, move, targets)
 	var chosen: Array[WgBattler] = [aimed]
 	return super(battle, user, move, chosen)
+
+
+func on_reached(battle: WgBattle, user: WgBattler, move: WgMove, reached: Array[WgBattler]) -> void:
+	if not _unleashes(user):
+		animate(battle, user, move, reached, &"charge")
+
+
+func animation_plays(
+	_battle: WgBattle, user: WgBattler, _move: WgMove, _reached: Array[WgBattler]
+) -> bool:
+	return _unleashes(user)
 
 
 func reach(_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove) -> StringName:
@@ -83,6 +95,11 @@ func _aimed(battle: WgBattle, user: WgBattler) -> WgBattler:
 	if foes.is_empty():
 		return null
 	return foes[battle.random.randi_range(0, foes.size() - 1)]
+
+
+static func _unleashes(user: WgBattler) -> bool:
+	var bide := _bide(user)
+	return bide != null and bide.unleashing()
 
 
 static func _bide(user: WgBattler) -> _Bide:

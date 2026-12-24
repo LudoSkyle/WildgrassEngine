@@ -4,7 +4,7 @@ This page covers the animations in battle: a move's, a status's, a stat's, a wea
 
 ## Principle
 
-- A move plays its animation as its user's move goes through: after the accuracy, before the damage. A move that strikes several times plays it again before each blow; a two-turn move can play a `charge` animation on its first turn.
+- A move plays its animation as its user's move goes through: after the accuracy, before the damage. A move that strikes several times plays it again before each blow; a two-turn move can play a `charge` animation on its first turn. So can Bide while it stores energy, and Future Sight and Doom Desire as they are foreseen: their own animation plays with the blow. A move that does nothing but fail plays none.
 - The **`battle_animations` config** (`WgBattleAnimationsConfig`) is the table: by move id, the file played on the user, then the one played on each target at once.
 - A move the table does not name plays the **default** of its type and category, if you set one ([below](#defaults-the-moves-the-table-does-not-name)); with none, it plays nothing, and the battle does not wait for it. A file that is missing plays nothing either, and is reported once in the log.
 - The animations play on the battle screen's clock: the fast key speeds them up. Every bar goes during an animation; the bars of its user and targets come back after it.
@@ -44,7 +44,7 @@ This page covers the animations in battle: a move's, a status's, a stat's, a wea
 |---|---|
 | `user` | on the move's user, first |
 | `target` | then on each target, all at once |
-| `charge` | on the user, on a two-turn move's first turn (Fly, Skull Bash…) |
+| `charge` | on the user, on a two-turn move's first turn (Fly, Skull Bash…), Bide's turns storing, Future Sight and Doom Desire as foreseen |
 | `sound` | an effect of the `audio` config, as the animation starts |
 
 ## Defaults: the moves the table does not name

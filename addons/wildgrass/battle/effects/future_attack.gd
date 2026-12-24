@@ -26,4 +26,5 @@ func on_delete(battle: WgBattle) -> void:
 	battle.say("wg.battle.took_attack", {"pokemon": target.name(), "move": move.name}, target)
 	var procedure := battle.procedures.procedure_for(move)
 	if procedure.reach(battle, user, target, move).is_empty():
+		procedure.animate(battle, user, move, [target] as Array[WgBattler])
 		procedure.hit(battle, user, move, target)

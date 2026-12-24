@@ -28,7 +28,7 @@ const NAMED_DIRECTIONS: Dictionary[StringName, int] = {
 ## between them (`player_spotted?`). As every detection word here, as the
 ## reference's: never while switch 75 (`Env_Detection`) is on. As every
 ## sight here: never in the Safari, and spotted, the player stops running
-## (switch 52 off, its step walked on, EVT-147).
+## (switch 52 off, its step ending at its pace, EVT-147).
 func player_spotted(reach: int) -> bool:
 	return _may_spot() and _spotted(sees_player(reach))
 

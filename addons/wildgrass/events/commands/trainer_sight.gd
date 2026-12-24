@@ -1,7 +1,7 @@
 ## A trainer that spotted the player walks up to it (feature 33, step 7d),
-## its event's list waiting: it turns to the player; unless it already
-## stands next to it (the player spoke to it), its `sound` (the
-## `exclamation` sound by default) and emotion over it, 54 frames; its eye
+## its event's list waiting: it turns to the player; unless the player spoke
+## to it (the action key), its `sound` (the `exclamation` sound by default)
+## and emotion over it, 54 frames, next to the player too; its eye
 ## music over the map's, which comes back after the battle; it walks up a
 ## step at a time, the longer way first, the other when blocked, and stops
 ## where it is when both are; both face each other and its `text` is said.
@@ -33,7 +33,7 @@ func run(running: _Run) -> bool:
 	if watcher == null or player == null:
 		return true
 	var steps: Array[WgEventCommand] = [_Turn.new()]
-	if _apart(watcher, player) > 1:
+	if not _spoken_to(running, watcher):
 		var surprise := WgEventWait.new()
 		surprise.seconds = SURPRISE_SECONDS
 		var seen := _Surprise.new()
@@ -61,10 +61,18 @@ func _eye_music(running: _Run) -> StringName:
 	return found.eye_music if found != null else &""
 
 
-## Cells apart, along both axes.
-static func _apart(one: WgWalker, other: WgWalker) -> int:
-	var off := one.destination - other.destination
-	return absi(off.x) + absi(off.y)
+## True if the player started this with the action key: seen so by the
+## event's watch, or its page started by it.
+static func _spoken_to(running: _Run, watcher: WgWalker) -> bool:
+	if running.events.sight.was_spoken_to(watcher):
+		return true
+	var event := running.event
+	return (
+		event != null
+		and event.page != null
+		and event.page.trigger == WgEventPage.Trigger.ACTION
+		and event.is_locked()
+	)
 
 
 ## The trainer turns to the player; `both`: the player to it too.

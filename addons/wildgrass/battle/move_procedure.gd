@@ -88,7 +88,9 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		effect.on_post_accuracy_check(battle, user, reached, move)
 	on_reached(battle, user, move, reached)
 	reached_several = reached.size() > 1
+	var played := -1
 	if animation_plays(battle, user, move, reached):
+		played = battle.events.size()
 		animate(battle, user, move, targets)
 	var bond := _bond(battle, user)
 	strikes = bond.blows_of(move, targets, strikes_many) if bond != null else 1
@@ -109,7 +111,19 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	strikes = 1
 	if bond != null:
 		bond.blow = 0
+	_leave_out_failed(battle, played)
 	return true
+
+
+## A move that did nothing but fail ("But it failed!") plays nothing: its
+## animation, at `at` in the turn's events (-1: none), taken out.
+static func _leave_out_failed(battle: WgBattle, at: int) -> void:
+	if at < 0 or battle.events.size() <= at + 1:
+		return
+	for index in range(at + 1, battle.events.size()):
+		if battle.events[index].key != "wg.battle.failed":
+			return
+	battle.events.remove_at(at)
 
 
 ## One blow of the move on `reached`: its damage, sent back (Magic Coat),

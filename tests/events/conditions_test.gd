@@ -129,24 +129,15 @@ func test_a_band_sees_on_the_player_s_line_the_way_across_clear() -> void:
 	assert_bool(_holds(wide, watcher)).override_failure_message("beyond its reach").is_false()
 
 
-func test_a_running_player_seen_walks_the_rest_of_its_step() -> void:
+func test_a_running_player_seen_ends_its_step_running() -> void:
 	var watcher := _watcher(Vector2i(5, 2))
-	var seen := _if(K.PLAYER_SEEN, {"reach": 4})
-	var walk_seconds := 1.0 / _world.walkers.movement().walk_pace
-	# Running beside its line: it runs on.
-	_at(Vector2i(4, 5))
-	_player.step(Vector2i.DOWN, true)
-	assert_bool(_holds(seen, watcher)).is_false()
-	assert_bool(_player.is_running).is_true()
-	assert_float(_player.step_seconds).is_less(walk_seconds)
-	_player.advance(1.0)
-	# Running on its line, within its reach: seen, it walks the rest of the
-	# step.
 	_at(Vector2i(5, 5))
 	_player.step(Vector2i.DOWN, true)
-	assert_bool(_holds(seen, watcher)).is_true()
-	assert_bool(_player.is_running).is_false()
-	assert_float(_player.step_seconds).is_equal_approx(walk_seconds, 0.0001)
+	var pace := _player.step_seconds
+	assert_float(pace).is_less(1.0 / _world.walkers.movement().walk_pace)
+	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), watcher)).is_true()
+	assert_bool(_player.is_running).is_true()
+	assert_float(_player.step_seconds).is_equal(pace)
 
 
 func test_a_player_is_seen_as_its_step_onto_the_line_starts_and_no_more_once_it_leaves() -> void:
@@ -240,6 +231,13 @@ func test_the_action_key_facing_the_watcher_is_seen_from_any_side() -> void:
 	assert_bool(_holds(seen, watcher)).is_false()
 	Input.action_press("ui_accept")
 	assert_bool(_holds(seen, watcher)).is_true()
+	assert_bool(_world.events.sight.was_spoken_to(watcher)).is_true()
+	# Ahead of it since: its own sight again.
+	_at(Vector2i(5, 3))
+	_player.turn(Vector2i.DOWN)
+	assert_bool(_holds(seen, watcher)).is_true()
+	assert_bool(_world.events.sight.was_spoken_to(watcher)).is_false()
+	_at(Vector2i(5, 1))
 	watcher.level = 1
 	assert_bool(_holds(seen, watcher)).override_failure_message("another level").is_false()
 

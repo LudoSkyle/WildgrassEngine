@@ -168,13 +168,11 @@ func test_it_comes_back_at_the_end_from_where_it_went() -> void:
 	var coming := func() -> void:
 		await ScreenTrainer.move(screen, &"back")
 		done[0] = true
-	var seen := _run(screen, 22, coming)
-	# Still 0.3 s, to 40 left of its place in 0.4 s, showing, then to it.
+	var seen := _run(screen, 14, coming)
+	# Still 0.3 s, then straight to its place in 0.4 s, showing.
 	_near(seen[6], "big", [480, 0])
-	_near(seen[10], "big", [300, 0.5])
-	_near(seen[14], "big", [120, 1])
-	_near(seen[18], "big", [140, 1])
-	_near(seen[22], "big", [160, 1])
+	_near(seen[10], "big", [320, 0.5])
+	_near(seen[14], "big", [160, 1])
 	assert_bool(done[0]).is_true()
 
 
@@ -185,9 +183,9 @@ func test_the_config_s_trainer_return_is_where_it_comes_back_not_where_it_challe
 	var second := screen.get_node(screen.trainer_pictures[1]) as Sprite2D
 	assert_float(big.position.x).is_equal(106.0)
 	big.position.x = ScreenTrainer.GONE
-	var seen := _run(screen, 22, func() -> void: ScreenTrainer.move(screen, &"back"))
+	var seen := _run(screen, 14, func() -> void: ScreenTrainer.move(screen, &"back"))
 	_near(seen[6], "big", [480, 0])
-	_near(seen[14], "big", [170, 1])
+	_near(seen[14], "big", [210, 1])
 	assert_vector(big.position).is_equal_approx(Vector2(210, 95), Vector2.ONE * 0.001)
 	assert_vector(second.position).is_equal_approx(Vector2(270, 105), Vector2.ONE * 0.001)
 	assert_array(ScreenTrainer.return_places(screen, 1)).is_equal([Vector2(250, 100)])

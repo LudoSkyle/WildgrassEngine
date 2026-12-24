@@ -170,9 +170,50 @@ func test_its_own_sound_and_music_at_their_volume_and_pitch() -> void:
 	)
 
 
+func test_seen_right_before_it_it_is_surprised_all_the_same() -> void:
+	_map([], Vector2i(5, 7), Vector2i.LEFT)
+	var watcher := _trainer(Vector2i(5, 6))
+	var said := await _run(_sight(), watcher)
+	assert_array(said).is_equal(["Hey!"])
+	assert_array(_world.fake_audio.played).is_equal(
+		["play exclamation", "over trainer_eye joey_eye"]
+	)
+	assert_int(_world.particles.shown.size()).is_equal(1)
+	assert_array(_steps).is_empty()
+
+
+func test_a_page_the_action_key_starts_has_no_surprise() -> void:
+	_map([], Vector2i(5, 7), Vector2i.UP)
+	var watcher := _trainer(Vector2i(5, 6), Vector2i.LEFT)
+	watcher.lock(_player)
+	await _run(_sight(), watcher)
+	assert_array(_world.fake_audio.played).is_equal(["over trainer_eye joey_eye"])
+	assert_array(_world.particles.shown).is_empty()
+
+
+func test_seen_the_player_is_held_from_that_frame() -> void:
+	_map([], Vector2i(4, 5), Vector2i.RIGHT)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var watcher := _trainer_event(Vector2i(5, 2))
+	_world.events.advance(FRAME)
+	assert_bool(_world.walkers.is_busy(_player)).is_false()
+	_player.step(Vector2i.RIGHT, true)
+	_world.events.advance(FRAME)
+	assert_object(watcher.page).is_same(watcher.pages[1])
+	assert_bool(_world.walkers.is_busy(_player)).is_true()
+	# Its "!" only once the player's step has ended.
+	assert_array(_world.fake_audio.played).is_empty()
+	_player.advance(_player.step_seconds)
+	_world.events.advance(FRAME)
+	assert_array(_world.fake_audio.played).contains(["play exclamation"])
+
+
 func test_spoken_to_next_to_it_it_turns_with_no_surprise_its_own_music() -> void:
 	_map([], Vector2i(5, 7), Vector2i.UP)
 	var watcher := _trainer(Vector2i(5, 6), Vector2i.LEFT)
+	Input.action_press("ui_accept")
+	assert_bool(_world.events.sight.sees_player(watcher, 4)).is_true()
+	Input.action_release("ui_accept")
 	var said := await _run(_sight(&"duel_eye"), watcher)
 	assert_array(said).is_equal(["Hey!"])
 	assert_array([watcher.cell, watcher.facing, _player.facing]).is_equal(
@@ -207,7 +248,7 @@ func test_an_unknown_trainer_s_eye_music_is_the_sound_s() -> void:
 	var command := _sight()
 	command.trainer = &"nobody"
 	await _run(command, _trainer(Vector2i(5, 6)))
-	assert_array(_world.fake_audio.played).is_equal(["over trainer_eye "])
+	assert_array(_world.fake_audio.played).contains(["over trainer_eye "])
 
 
 func test_it_walks_the_longer_way_first_the_other_once_level() -> void:
