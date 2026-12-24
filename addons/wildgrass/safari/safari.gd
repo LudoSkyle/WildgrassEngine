@@ -147,6 +147,9 @@ func play() -> bool:
 	_close()
 	if dialogue != null and not config().end_text.is_empty():
 		await dialogue.say(config().end_text)
+		# The game quitting closes the message too: no frame comes, and no
+		# transfer starts on what is being freed.
+		await (Engine.get_main_loop() as SceneTree).process_frame
 	if _maps.has_map(StringName(config().exit_map)):
 		_stop_events()
 		await _maps.transfer(

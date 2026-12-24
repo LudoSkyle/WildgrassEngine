@@ -30,10 +30,11 @@ func _camera_on(map: WgMap, map_id: String) -> WgCamera:
 	return camera
 
 
-func test_the_camera_stays_in_a_room_and_centres_it_where_it_is_narrow() -> void:
+func test_outside_the_camera_stays_in_the_map_and_centres_it_where_it_is_narrow() -> void:
 	# A room half as wide as the view and twice as tall.
 	var view := get_viewport().get_visible_rect().size * 4.0
 	var room := _build.map()
+	room.outside = true
 	room.size = Vector2i(floori(view.x / 32.0), ceili(view.y / 8.0))
 	var pixels := Vector2(room.size * 16)
 	var camera := _camera_on(room, "room")
@@ -46,12 +47,21 @@ func test_the_camera_stays_in_a_room_and_centres_it_where_it_is_narrow() -> void
 func test_the_camera_is_free_on_linked_maps_and_maps_without_a_size() -> void:
 	var linked := _build.map()
 	linked.size = Vector2i(5, 5)
+	linked.outside = true
 	MapBuilder.link(linked, WgMapLink.Side.NORTH, &"nowhere")
 	var camera := _camera_on(linked, "linked")
 	assert_int(camera.limit_left).is_equal(-WgCamera.FAR)
 	assert_int(camera.limit_bottom).is_equal(WgCamera.FAR)
 	_camera_on(_build.map(), "open")
 	assert_int((_world.maps.traveller.get_child(0) as WgCamera).limit_right).is_equal(WgCamera.FAR)
+
+
+func test_inside_the_camera_always_follows_the_player() -> void:
+	var room := _build.map()
+	room.size = Vector2i(5, 5)
+	var camera := _camera_on(room, "room")
+	assert_int(camera.limit_left).is_equal(-WgCamera.FAR)
+	assert_int(camera.limit_bottom).is_equal(WgCamera.FAR)
 
 
 func test_the_limits_change_on_arrival_under_the_transition() -> void:
@@ -61,10 +71,12 @@ func test_the_limits_change_on_arrival_under_the_transition() -> void:
 	var hall := _build.map()
 	var hall_size := Vector2i(ceili(view.x / 8.0), ceili(view.y / 8.0))
 	hall.size = hall_size
+	hall.outside = true
 	var camera := _camera_on(hall, "hall")
 	var room := _build.map()
 	var room_size := hall_size * 2
 	room.size = room_size
+	room.outside = true
 	MapBuilder.spawn(room, "Spawn", Vector2.ZERO)
 	_build.save("room", room)
 	_world.maps.warp(&"room", &"Spawn", &"held")

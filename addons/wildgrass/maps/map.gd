@@ -27,7 +27,8 @@ extends Node2D
 @export var music_pitch := 1.0
 @export var ambience_volume := 1.0
 @export var ambience_pitch := 1.0
-## Outside: tinted by the moment of the day (feature 16).
+## Outside: tinted by the moment of the day (feature 16); without links, the
+## camera stays within it. Inside, the camera always follows the player.
 @export var outside := false
 ## Flying, digging or an Escape Rope may take the player out of it (the
 ## `map` config's `fly_flag` and `dig_flag`, feature 36).

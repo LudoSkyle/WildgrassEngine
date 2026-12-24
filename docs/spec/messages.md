@@ -181,6 +181,17 @@ Tests: `tests/dialogue/message_test.gd::test_unknown_options_and_places_are_logg
 `tests/dialogue/message_test.gd::test_config_errors_are_logged_and_reset`,
 `tests/dialogue/message_test.gd::test_a_missing_confirm_action_is_logged_once`
 
+### MSG-100 A warp or a reload closes the box once the screen is covered
+
+What was being said returns; what is said from then on stays. Crossing a
+seam closes nothing.
+
+- **Given** a message under way, **when** a warp covers the screen,
+  **then** it returns and the box closes; **given** another said while the
+  screen is covered, **when** the map shows, **then** it is still open.
+
+Tests: `tests/events/transfers_test.gd::test_a_warp_closes_what_was_said_once_covered_not_what_is_said_after`
+
 ## A message's options
 
 ### MSG-013 The speaker's name shows beside the box in its colour, and hides without one

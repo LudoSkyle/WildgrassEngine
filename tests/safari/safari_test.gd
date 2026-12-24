@@ -166,6 +166,20 @@ func _arrived() -> void:
 		await await_idle_frame()
 
 
+func test_the_message_closed_as_the_game_quits_sends_the_player_nowhere_at_once() -> void:
+	await _on_the_zone()
+	_config.end_text = "wg.safari.over"
+	_safari.enter(5, 1)
+	_walk(1)
+	_safari.play()
+	await await_idle_frame()
+	assert_bool(_world.dialogue.is_open()).is_true()
+	_world.dialogue.box.free()
+	# Read as the box is freed: a game quitting has no other frame.
+	assert_array([_world.maps.is_changing, _ends]).is_equal([false, []])
+	await _arrived()
+
+
 func test_no_wild_battle_starts_on_the_last_step() -> void:
 	var player := await _on_the_zone()
 	_config.exit_map = ""

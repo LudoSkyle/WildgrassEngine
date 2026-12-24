@@ -149,6 +149,40 @@ func test_a_running_player_seen_walks_the_rest_of_its_step() -> void:
 	assert_float(_player.step_seconds).is_equal_approx(walk_seconds, 0.0001)
 
 
+func test_a_player_is_seen_as_its_step_onto_the_line_starts_and_no_more_once_it_leaves() -> void:
+	var watcher := _watcher(Vector2i(5, 2))
+	var seen := _if(K.PLAYER_SEEN, {"reach": 4})
+	var line := _if(K.PLAYER_IN_LINE, {"reach": 4, "direction": Vector2i.DOWN})
+	var rect := _if(K.PLAYER_IN_RECT, {"size": Vector2i(0, 4)})
+	_at(Vector2i(4, 5))
+	assert_bool(_holds(seen, watcher)).is_false()
+	_player.step(Vector2i.RIGHT)
+	for condition: WgEventIf in [seen, line, rect] as Array[WgEventIf]:
+		assert_bool(_holds(condition, watcher)).is_true()
+	_player.advance(1.0)
+	assert_that(_player.cell).is_equal(Vector2i(5, 5))
+	_player.step(Vector2i.RIGHT)
+	for condition: WgEventIf in [seen, line, rect] as Array[WgEventIf]:
+		assert_bool(_holds(condition, watcher)).is_false()
+	_player.advance(1.0)
+	# Walking away on the line: its own cell, being left, hides nothing.
+	_at(Vector2i(5, 5))
+	_player.step(Vector2i.DOWN)
+	assert_bool(_holds(seen, watcher)).is_true()
+	_player.advance(1.0)
+	_player.step(Vector2i.DOWN)
+	assert_bool(_holds(seen, watcher)).override_failure_message("out of reach").is_false()
+
+
+func test_a_watcher_mid_step_sees_from_the_cell_it_steps_to() -> void:
+	var watcher := _watcher(Vector2i(4, 2), Vector2i.RIGHT)
+	var seen := _if(K.PLAYER_SEEN, {"reach": 1})
+	_at(Vector2i(6, 2))
+	assert_bool(_holds(seen, watcher)).is_false()
+	watcher.step(Vector2i.RIGHT)
+	assert_bool(_holds(seen, watcher)).is_true()
+
+
 func test_a_watcher_s_reach_follows_its_facing() -> void:
 	var watcher := _watcher(Vector2i(5, 2))
 	var seen := _if(K.PLAYER_SEEN, {"reaches": [2, 9, 9, 9] as Array[int]})

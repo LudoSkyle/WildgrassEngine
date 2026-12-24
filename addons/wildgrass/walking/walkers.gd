@@ -36,6 +36,7 @@ const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Menu := preload("res://addons/wildgrass/menu/menu.gd")
 const _WalkerFollowing := preload("res://addons/wildgrass/walking/walker_following.gd")
 const _WalkerPaths := preload("res://addons/wildgrass/walking/walker_paths.gd")
+const _Doorways := preload("res://addons/wildgrass/walking/doorways.gd")
 const _MapSavePart := preload("res://addons/wildgrass/walking/map_save_part.gd")
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
@@ -49,6 +50,8 @@ var hooks: _Hooks
 var screens: _ScreenRegistry
 var maps: _Maps
 var tiles: _Tiles
+## The traveller going through the doors that open.
+var doorways: _Doorways
 ## Says the tile messages; set once the dialogue service exists.
 var dialogue: _Dialogue
 ## What characters say follows it; set once the story service exists.
@@ -152,6 +155,7 @@ func _init(
 	hooks.add(&"map_built", &"wildgrass_walkers", _on_map_built)
 	maps.map_changed.connect(_on_map_changed)
 	maps.cleared.connect(_end_all)
+	doorways = _Doorways.new(self)
 
 
 ## `faces:<data>` in a story condition: the cell the player faces has that
@@ -768,6 +772,7 @@ func map_summary(summary: Dictionary, _slot: int) -> Dictionary:
 func _on_map_changed(_map: WgMap) -> void:
 	if not maps.is_crossing:
 		_end_all()
+		doorways.come_out()
 
 
 ## Every interaction and scripted walk ends: a warp, back to the title.

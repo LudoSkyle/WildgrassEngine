@@ -111,6 +111,7 @@ func _message(shown: String, cancel_type: int, choices: Array, values := {}) -> 
 	if dialogue == null:
 		_unsupported("messages (no dialogue)")
 		return -1
+	await _events().messages.map_shown(self)
 	_turn_to_speaker()
 	var options := _events().message_options()
 	if not values.is_empty():
