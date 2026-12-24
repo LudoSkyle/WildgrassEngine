@@ -66,6 +66,9 @@ func _initialize() -> void:
 	var nuzlocke := importer.configs.write_nuzlocke(importer.config_folder)
 	if not nuzlocke.is_empty():
 		print("the Nuzlocke mode's switches 16 and 46: %s" % nuzlocke)
+	var safari := importer.configs.write_safari(importer.config_folder)
+	if not safari.is_empty():
+		print("the Safari's variable 50: %s" % safari)
 	var ride := importer.configs.write_ride(importer.config_folder)
 	if not ride.is_empty():
 		print("the surfing events, waterfall and whirlpool, switch 4: %s" % ride)

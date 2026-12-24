@@ -466,6 +466,15 @@ func write_nuzlocke(config_folder: String) -> String:
 	)
 
 
+## Writes the reference's battle mode (`_StudioBattleConfig.SAFARI_MODE`:
+## variable 50, the Safari at 5) into the game's `safari.json`, its other
+## fields kept. Returns its path, or "".
+func write_safari(config_folder: String) -> String:
+	return _merge_config(
+		config_folder, "safari.json", _StudioBattleConfig.SAFARI_MODE, "the Safari's variable"
+	)
+
+
 ## Writes the reference's surfing (`_Studio.RIDE`: its common events 9,
 ## 10, 26 and 28, switch 4) into the game's `ride` config, its other fields
 ## kept: an imported game runs without the Studio layer. Returns its path,

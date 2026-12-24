@@ -55,6 +55,9 @@ const SAFARI := {
 	"mud_picture": "ball/ball_s2.png",
 }
 
+## The reference's battle mode, variable 50, the Safari at 5.
+const SAFARI_MODE := {"mode_variable": "variable_50", "mode_number": 5}
+
 ## The reference's Nuzlocke mode (feature 33): on while switch 16 is, a
 ## defeat allowed while switch 46 is.
 const NUZLOCKE := {"on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}
@@ -68,9 +71,9 @@ static func battle(paths: WgPathsService) -> Dictionary:
 	return given
 
 
-## The `safari` config's source: `SAFARI`, there too.
+## The `safari` config's source: `SAFARI_MODE`, and `SAFARI` there too.
 static func safari(paths: WgPathsService) -> Dictionary:
-	return _pictures(paths, SAFARI)
+	return _pictures(paths, SAFARI).merged(SAFARI_MODE)
 
 
 ## `pictures`, by field, in the project's graphics folder.

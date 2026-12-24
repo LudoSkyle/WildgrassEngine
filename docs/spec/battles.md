@@ -4210,3 +4210,18 @@ Tests: `tests/safari/safari_test.gd::test_a_black_out_ends_the_visit_unsaid`
   an older file, none.
 
 Tests: `tests/safari/safari_test.gd::test_the_save_keeps_the_visit_and_a_new_game_has_none`
+
+### BTL-338 The `safari` config's `mode_variable` at `mode_number` makes every wild battle a Safari one
+
+A story value the game may set itself; no visit then: no ball given, no
+step counted, no end. A visit holds it at `mode_number`, and its end puts it
+back to 0. Without a `mode_variable`, nothing is read nor written.
+`in_zone()` tells either.
+
+- **Given** the variable at 5 and no visit, **when** a wild battle starts,
+  **then** a Safari one; 600 steps later, nothing ended; the variable at 1,
+  a wild battle as ever.
+- **Given** a visit, **when** it begins, then ends, **then** 5, then 0.
+
+Tests: `tests/safari/safari_test.gd::test_a_mode_set_by_the_game_has_safari_battles_no_step_counted_no_end`,
+`tests/safari/safari_test.gd::test_a_visit_holds_the_mode_then_puts_it_back_to_0`

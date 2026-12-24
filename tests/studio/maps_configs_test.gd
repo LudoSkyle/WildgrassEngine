@@ -145,6 +145,24 @@ func test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept() -> vo
 	)
 
 
+# An imported game's Safari is the reference's variable 50 at 5.
+func test_the_safari_s_variable_goes_into_its_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/safari.json", {"balls": 20, "bait_picture": "mine.png"})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_safari(configs)).is_equal(configs + "/safari.json")
+	var written: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(configs + "/safari.json")
+	)
+	assert_dict(written).is_equal(
+		{
+			"balls": 20.0,
+			"bait_picture": "mine.png",
+			"mode_variable": "variable_50",
+			"mode_number": 5.0
+		}
+	)
+
+
 # An imported game's particles take their set from variable 9, and its
 # reflections are the reference's, as the Studio layer gives them.
 func test_the_particles_set_and_the_reflections_go_into_their_configs_other_fields_kept() -> void:

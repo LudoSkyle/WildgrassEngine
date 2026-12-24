@@ -21,6 +21,8 @@ const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
+## Holds the config's `mode_variable`; null: none.
+var story: WgStoryService
 ## Says the end; null: unsaid.
 var dialogue: WgDialogueService
 ## The events a visit's end stops. Held weakly: they lead back here.
@@ -75,6 +77,7 @@ func enter(balls := -1, steps := -1) -> bool:
 	_steps = limit if limit > 0 else -1
 	_ending = &""
 	_on = true
+	_write_mode(config().mode_number)
 	entered.emit()
 	return true
 
@@ -91,6 +94,15 @@ func leave() -> bool:
 
 func is_on() -> bool:
 	return _on
+
+
+## True while every wild battle is a Safari one: during a visit, or while
+## the config's `mode_variable`, set by the game, is at its `mode_number`.
+func in_zone() -> bool:
+	var named := StringName(config().mode_variable)
+	if _on or story == null or named.is_empty():
+		return _on
+	return int(story.value(named)) == config().mode_number
 
 
 ## The steps left; -1 for no limit, 0 with no visit.
@@ -171,11 +183,18 @@ func _ball() -> StringName:
 	return StringName(config().ball)
 
 
+## The config's `mode_variable`, if it has one, at `number`.
+func _write_mode(number: int) -> void:
+	if story != null and not config().mode_variable.is_empty():
+		story.set_value(StringName(config().mode_variable), number)
+
+
 ## The visit off, its balls taken back.
 func _close() -> void:
 	var left := balls_left()
 	if left > 0:
 		_bag.remove(_ball(), left)
+	_write_mode(0)
 	reset()
 
 

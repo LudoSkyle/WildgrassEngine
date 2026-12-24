@@ -125,12 +125,14 @@ func test_the_bait_is_thrown_and_the_pokemon_answers() -> void:
 	assert_str(_world.heard[0]).is_equal("You throw a bait at the wild Flamon!")
 
 
-func test_a_studio_project_s_pictures_are_the_config_s() -> void:
+func test_a_studio_project_s_pictures_and_battle_mode_are_the_config_s() -> void:
 	var graphics := _world.paths.resolve(&"graphics", "")
 	assert_dict(StudioBattleConfig.safari(_world.paths)).is_equal(
 		{
 			"bait_picture": graphics + "ball/ball_s1.png",
-			"mud_picture": graphics + "ball/ball_s2.png"
+			"mud_picture": graphics + "ball/ball_s2.png",
+			"mode_variable": "variable_50",
+			"mode_number": 5
 		}
 	)
 
