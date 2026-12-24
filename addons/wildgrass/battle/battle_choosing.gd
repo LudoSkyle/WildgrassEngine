@@ -114,7 +114,7 @@ static func _choose_item(battle: WgBattle, own: WgBattler, choice: WgBattleChoic
 			_throw(battle, item)
 		&"fleeing":
 			battle.procedures.bag.set_last_battle_item(item.id)
-			battle.say("wg.battle.item.fled", {"item": item.name})
+			battle.say("wg.battle.item.fled", {"player": battle.setup.player, "item": item.name})
 			_got_away(battle)
 		_:
 			battle._choices[own] = choice

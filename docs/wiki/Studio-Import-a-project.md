@@ -306,7 +306,7 @@ The setting *wildgrass/studio/enabled* decides when the layer installs:
 { "columns": { "ja": "kana" } }
 ```
 
-The import reads it too: with this config, the translation files it writes (`maps/dialogs.csv`, `locale/data.csv`) have a `ja` column with Studio's `kana` words. Without it, Studio's `kana` column is left out, since Godot knows no language by that code.
+The import reads it too: with this config, the translation files it writes (`maps/dialogs.csv`, `locale/data.csv`) have a `ja` column with Studio's `kana` words. Without it, Studio's `kana` column is left out, since Godot knows no language by that code. A kanji Studio writes with its reading, `{相手|あいて}`, is said by the reading: あいて.
 
 ## The layer in code
 

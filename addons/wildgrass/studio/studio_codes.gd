@@ -20,6 +20,8 @@ const GENDER_BRANCH := "\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^
 const SILENT := "(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]"
 ## Studio's pause in frames, `[WAIT 20]`.
 const WAIT := "\\[WAIT ([0-9]+)\\]"
+## The space French writes before its marks.
+const NO_BREAK_SPACE := "\u00a0"
 ## Studio's French article codes, 1400 to 1408 (STU-106), as the engine's
 ## article forms (`{article:<form>:<value>}`, TXT-021): the even ones
 ## inside a sentence, the odd ones opening it; 1408, "de" alone, whatever
@@ -100,16 +102,39 @@ static func genders(text: String) -> String:
 
 
 ## Every `[VAR …]` left as the value it reads, `{name_n}`; a format code (an
-## article, a particle) and the silent codes show nothing.
+## article, a particle) and the silent codes show nothing, as `say()` does.
 static func values(text: String) -> String:
-	text = _silent.sub(text, "", true)
-	return _replace(
+	return say(
 		_code,
 		text,
 		func(found: RegExMatch) -> String:
+			if _silent.search(found.get_string()) != null:
+				return ""
 			var named := value_name(found.get_string(1), found.get_string(2))
 			return "{%s}" % named if not named.is_empty() else ""
 	)
+
+
+## Each code of `text` that `pattern` finds, as `fill(found)` says it. One
+## said nothing leaves one space where it stood between two, none at a line's
+## start (STU-451); the spaces the line writes itself stay.
+static func say(pattern: RegEx, text: String, fill: Callable) -> String:
+	var result := ""
+	var from := 0
+	for found: RegExMatch in pattern.search_all(text):
+		result += text.substr(from, found.get_start() - from)
+		from = found.get_end()
+		var said := str(fill.call(found))
+		result += said
+		if not said.is_empty():
+			continue
+		var next := text.substr(from, 1)
+		if next == " " and (result.is_empty() or result.right(1) in [" ", "\n"]):
+			from += 1
+		elif next == NO_BREAK_SPACE:
+			# The space before French's marks is the one kept.
+			result = result.trim_suffix(" ")
+	return result + text.substr(from)
 
 
 ## Every `[WAIT n]` as the engine's pause.

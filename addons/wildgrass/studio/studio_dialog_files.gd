@@ -11,6 +11,9 @@ const FOLDER := "Text/Dialogs/"
 static var _untranslated := RegEx.create_from_string("^\\[~ ?\\d+\\]$")
 ## The `\r` written in full after a word, a space before it with it.
 static var _return_mark := RegEx.create_from_string(" ?\\\\r(?=\\s|$)")
+## A kanji and its reading, `{相手|あいて}`; a reading is kana alone, which no
+## placeholder nor branch is.
+static var _reading := RegEx.create_from_string("\\{[^{}|?:]+\\|([\\x{3041}-\\x{30ff}]+)\\}")
 
 ## Path -> `{"header": its language codes, "rows": its lines}`; empty if missing.
 var _files: Dictionary[String, Dictionary] = {}
@@ -42,8 +45,10 @@ static func pick(data: Dictionary, at: int, locale: String, columns := {}) -> St
 
 
 ## A cell's text: `\nl` is a line break; the `\r` Studio's lines keep after a
-## word shows nothing (STU-425).
+## word shows nothing (STU-425); a kanji is said by its reading (STU-450).
 static func plain(cell: String) -> String:
+	if cell.contains("|"):
+		cell = _reading.sub(cell, "$1", true)
 	return _return_mark.sub(cell, "", true).replace("\\nl", "\n")
 
 
