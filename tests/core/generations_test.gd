@@ -52,6 +52,12 @@ const RULES := {
 	"gale_wings_full_hp": [true, true, false, true, true, true],
 	"prankster_dark_immunity": [false, false, false, true, true, true],
 	"parental_bond_factor": [0.25, 0.25, 0.5, 0.25, 0.25, 0.25],
+	"net_ball_rate": [3.0, 3.0, 3.0, 3.5, 3.5, 3.5],
+	"repeat_ball_rate": [3.0, 3.0, 3.0, 3.5, 3.5, 3.5],
+	"dusk_ball_rate": [3.5, 3.5, 3.5, 3.0, 3.0, 3.0],
+	"lure_ball_rate": [3.0, 3.0, 3.0, 5.0, 3.0, 3.0],
+	"quick_ball_rate": [4.0, 5.0, 5.0, 5.0, 5.0, 5.0],
+	"dream_ball_rate": [4.0, 1.0, 1.0, 1.0, 4.0, 4.0],
 	"experience_sharing":
 	[
 		WgRulesConfig.Sharing.SPLIT,
@@ -210,5 +216,8 @@ func test_a_rule_out_of_its_bounds_is_told_and_put_back() -> void:
 	assert_int(rules.load_data(wrong, "rules.json").size()).is_equal(3)
 	assert_array([rules.shiny_rate, rules.destiny_knot_values]).is_equal([4096, 5])
 	assert_int(rules.flavor_berry_part).is_equal(3)
+	assert_int(rules.load_data({"heavy_ball_weights": [0]}, "rules.json").size()).is_equal(1)
+	assert_array(rules.heavy_ball_weights).is_equal([0.0, 204.8, 307.2, 409.6])
+	assert_array(rules.heavy_ball_added).is_equal([-20, 20, 30, 40])
 	assert_int(rules.load_data({"destiny_knot_values": -1}, "rules.json").size()).is_equal(1)
 	assert_int(rules.destiny_knot_values).is_equal(5)

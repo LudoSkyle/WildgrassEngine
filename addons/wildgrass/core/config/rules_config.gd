@@ -108,6 +108,21 @@ const _Generations := preload("res://addons/wildgrass/core/config/generations.gd
 ## Parental Bond's second blow, times this.
 @export var parental_bond_factor := 0.25
 
+@export_group("Balls")
+## Each ball's rate when its rule is met: a Water or Bug type, a species
+## caught, a cave or the night, fishing, the first turn, asleep.
+@export var net_ball_rate := 3.0
+@export var repeat_ball_rate := 3.0
+@export var dusk_ball_rate := 3.5
+@export var lure_ball_rate := 3.0
+@export var quick_ball_rate := 5.0
+@export var dream_ball_rate := 4.0
+## The Timer Ball's, more each turn, up to ×4.
+@export var timer_ball_step := 1229.0 / 4096.0
+## The Heavy Ball: what it adds to the species' rate from each weight, in kg.
+@export var heavy_ball_weights: Array[float] = [0.0, 204.8, 307.2, 409.6]
+@export var heavy_ball_added: Array[int] = [-20, 20, 30, 40]
+
 
 ## The fields the generation gives the config `config_name`; none at 0.
 func fields_of(config_name: StringName) -> Dictionary:
@@ -136,4 +151,10 @@ func _validate() -> PackedStringArray:
 	if flavor_berry_part < 1:
 		problems.append("flavor_berry_part must be 1 or more, got %d; using 3" % flavor_berry_part)
 		flavor_berry_part = 3
+	if heavy_ball_weights.size() != heavy_ball_added.size():
+		problems.append(
+			"heavy_ball_weights and heavy_ball_added must be as long; using the engine's"
+		)
+		heavy_ball_weights.assign([0.0, 204.8, 307.2, 409.6])
+		heavy_ball_added.assign([-20, 20, 30, 40])
 	return problems

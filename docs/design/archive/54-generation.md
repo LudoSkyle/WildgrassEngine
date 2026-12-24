@@ -2,8 +2,7 @@
 
 A game says "Generation 7", and its battles, catches, experience and eggs
 follow that generation's rules. Left empty, nothing changes. Approved on
-2026-12-24; the first part of the work is
-built. What is left is in `docs/design/54-generation.md`.
+2026-12-24 and built in three parts, but for what "Doubtful" lists.
 
 ## Today
 
