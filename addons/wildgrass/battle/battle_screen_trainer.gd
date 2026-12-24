@@ -129,6 +129,18 @@ static func first_places(count: int) -> Array[Vector2]:
 	return places
 
 
+## Where the trainers' pictures stand once back at the end: around the
+## `battle` config's `trainer_return`, side by side as the
+## first games'; empty when it sets none.
+static func return_places(screen: WgBattleScreen, count: int) -> Array[Vector2]:
+	var at := screen.battle.config.trainer_return
+	var places: Array[Vector2] = []
+	if at != Vector2.ZERO:
+		for place in first_places(count):
+			places.append(place - FIRST_AT + at)
+	return places
+
+
 ## Draws the VS at the screen's clock while it shows.
 static func update(screen: WgBattleScreen) -> void:
 	var vs := screen.get_node_or_null(screen.vs) as WgBattleVs
@@ -188,6 +200,12 @@ static func move(screen: WgBattleScreen, what: StringName) -> void:
 			_off_band(bigs, trainers)
 		&"back":
 			_off_band(bigs, trainers)
+			var back := return_places(screen, trainers.size())
+			if not back.is_empty():
+				for index in bigs.size():
+					places[index] = back[index].x
+					if bigs[index] != null:
+						bigs[index].position.y = back[index].y
 			await screen._wait(WAIT)
 			await _move(screen, bigs, places, RETURN, GONE, -BACK, 0.0, 1.0)
 			await _move(screen, bigs, places, RETURN, -BACK, 0.0, 1.0, 1.0)
@@ -220,6 +238,11 @@ static func _move_first_games(screen: WgBattleScreen, what: StringName) -> void:
 						shown[index].position.x = lerpf(from[index], SCREEN.x + width, t)
 			)
 		&"back":
+			var back := return_places(screen, places.size())
+			if not back.is_empty():
+				at = back
+				for index in shown.size():
+					shown[index].position.y = at[index].y
 			await screen._animate(
 				FIRST_RETURN,
 				func(t: float) -> void:
