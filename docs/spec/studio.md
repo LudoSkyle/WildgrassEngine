@@ -4754,7 +4754,7 @@ set kept.
 - **Given** a project with both, **when** imported, **then** both copied and
   named; without them, nothing written.
 
-Tests: `tests/studio/safari_look_test.gd::test_a_studio_project_s_pictures_are_the_config_s`,
+Tests: `tests/studio/safari_look_test.gd::test_a_studio_project_s_pictures_and_battle_mode_are_the_config_s`,
 `tests/studio/data_import_test.gd::test_the_safari_s_bait_and_mud_copied_into_the_game_named_in_its_safari_config`
 
 ### STU-436 The Safari's words are Studio's lines, a wild Pokémon's
@@ -4763,6 +4763,22 @@ Tests: `tests/studio/safari_look_test.gd::test_a_studio_project_s_pictures_are_t
   number is `{count}`.
 
 Tests: `tests/studio/safari_look_test.gd::test_the_balls_left_line_takes_the_count`
+
+### STU-437 Studio's Safari is variable 50 at 5
+
+The `safari` config's `mode_variable` and `mode_number` (BTL-338), with the
+Studio layer or written into the game's `safari.json` by the maps' import,
+its other fields kept. No trainer's sight spots the player there (SCR-046).
+
+- **Given** a game's `safari.json` giving 20 balls, **when** the maps are
+  imported, **then** `variable_50` and 5 added, the 20 balls kept.
+
+Tests: `tests/studio/maps_configs_test.gd::test_the_safari_s_variable_goes_into_its_config_its_other_fields_kept`,
+`tests/studio/safari_look_test.gd::test_a_studio_project_s_pictures_and_battle_mode_are_the_config_s`,
+`tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`
+
+Why: The reference's battle mode, set by each game's events, with no steps
+counted and no exit.
 
 ## Words of the reference's scripts left out
 

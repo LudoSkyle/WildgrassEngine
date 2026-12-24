@@ -23,3 +23,8 @@ extends WgConfig
 @export var exit_cell := Vector2i.ZERO
 ## What is said as it ends; empty: nothing.
 @export var end_text := "wg.safari.over"
+## A story value at `mode_number` during a visit, 0 after it. Set there by
+## the game with no visit: every wild battle is a Safari one, no ball given,
+## no step counted, no end; empty: none.
+@export var mode_variable := ""
+@export var mode_number := 5

@@ -917,6 +917,7 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 	)
 	# What a Safari battle throws (feature 53).
 	assert_str(_world.battles.safari_config().mud_picture).ends_with("graphics/ball/ball_s2.png")
+	assert_str(_world.services.safari.config().mode_variable).is_equal("variable_50")
 	(
 		assert_array(
 			[
