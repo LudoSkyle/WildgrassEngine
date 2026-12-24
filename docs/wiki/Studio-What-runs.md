@@ -123,7 +123,7 @@ Conditions read: a weapon or an armor (never held, as in Studio), a switch, a va
 | `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`, the cache's folder of the graphics (`picture`, the default, `pictures/`; `icon` `icons/`; `autotile`, `tileset`; `foot_print`, `b_icon`, `poke_front`, `poke_back` the Pokédex's `footprints/`, `pokeicon/`, `pokefront/`, `pokeback/`…); the picture copied: `\img[713,icon]` is `[picture=icons/713]` |
 | `\^` | `[font_size=26]` to the end of the message: Studio's big text, its font 1's size; the Studio box draws it where the reference does, its letters a line's box 4 pixels down, its line as high as the others: the next line one line height lower |
 | `\spd[n]` | `[speed=n×60/s]`, Studio's speed whatever the player's: `\spd[1]` is `[speed=60/s]`; `\spd[0]` is `[speed]` |
-| `[VAR PKNICK(0001)]`, `[VAR NAME(0001)]` and the other `[VAR …]` codes | `{pknick_1}`, `{name_1}`: values the scripts give |
+| `[VAR PKNICK(0001)]`, `[VAR NAME(0001)]` and the other `[VAR …]` codes | `{pknick_1}`, `{name_1}`: values the scripts give; an article, a particle or an item's mark says nothing, and one space is left where it stood |
 | `[VAR NUMBRNCH(…)]`, `[VAR GENDBR(…)]` | `{plural_n?more\|one}`, `{flag:switch_1?girl\|boy}` |
 | a text variable a script sets (`[TEAM]`) | `{team}` |
 | `...`, ` $` | `…`, a space that does not break |

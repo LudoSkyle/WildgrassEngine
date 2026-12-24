@@ -622,13 +622,15 @@ func _label_codes(label: String, line: String) -> String:
 	if label in LABEL_ARTICLES:
 		said = _article.sub(said, ARTICLE, true)
 	said = _StudioCodes.articles(said, func(code: String) -> Variant: return _named(named, code))
-	for found: RegExMatch in _codes.search_all(line):
-		var value: Variant = _named(named, found.get_string(1))
-		# Several names: each one's placeholder, spaced (a trainer's class and
-		# name, one code in French).
-		said = said.replace(
-			found.get_string(), "{%s}" % str(value).replace(" ", "} {") if value != null else ""
-		)
+	said = _StudioCodes.say(
+		_codes,
+		said,
+		func(found: RegExMatch) -> String:
+			var value: Variant = _named(named, found.get_string(1))
+			# Several names: each one's placeholder, spaced (a trainer's class
+			# and name, one code in French).
+			return "{%s}" % str(value).replace(" ", "} {") if value != null else ""
+	)
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said
