@@ -258,14 +258,14 @@ func test_a_foreseen_attack_plays_it_as_it_falls() -> void:
 
 func test_a_move_that_only_fails_has_none() -> void:
 	_world._move(
-		&"encore", &"normal", WgMove.Category.STATUS, 0, {"accuracy": 0, "effect": &"encore"}
+		&"octolock", &"fighting", WgMove.Category.STATUS, 0, {"accuracy": 0, "effect": &"octolock"}
 	)
 	var battle := _battle(
-		[_world.make(&"plainmon", [&"encore"], 100)], [_world.make(&"flamon", [&"splash"], 5)]
+		[_world.make(&"plainmon", [&"octolock"], 100)], [_world.make(&"flamon", [&"splash"], 5)]
 	)
 	var own: WgBattler = battle.sides[0][0]
-	# The foe has used no move yet.
+	assert_int(_animations(_use(battle), own).size()).is_equal(1)
+	# Held already.
 	var events := _use(battle)
 	assert_array(World.keys(events)).contains(["wg.battle.failed"])
 	assert_array(_animations(events, own)).is_empty()
-	assert_int(_animations(_use(battle), own).size()).is_equal(1)

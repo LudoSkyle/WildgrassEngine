@@ -1897,9 +1897,8 @@ Tests: `tests/battle/move_animation_event_test.gd::test_bide_plays_it_only_as_it
 
 ### BTL-382 A move that does nothing but fail plays no animation
 
-- **Given** Encore on a foe that has used no move, **when** used, **then**
-  "But it failed!" and no animation; once the foe has used one, its
-  animation.
+- **Given** Octolock, **when** used on a foe, **then** its animation;
+  again on that foe, "But it failed!" and no animation.
 
 Tests: `tests/battle/move_animation_event_test.gd::test_a_move_that_only_fails_has_none`
 
