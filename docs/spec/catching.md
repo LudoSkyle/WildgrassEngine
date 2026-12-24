@@ -373,6 +373,40 @@ The quests record a catch, a Pokémon seen and one beaten; the Pokédex's
 
 Tests: `tests/battle/battle_screen_test.gd::test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_the_party`
 
+### CAT-034 A generation gives seven balls their rate
+
+The `rules` config's `net_ball_rate`, `repeat_ball_rate`, `dusk_ball_rate`,
+`lure_ball_rate`, `quick_ball_rate`, `dream_ball_rate` and `timer_ball_step`,
+given by its `generation` (FND-060):
+
+- Net, Repeat: ×3 up to the sixth, ×3.5 from the seventh;
+- Dusk: ×3.5 up to the sixth, ×3 from the seventh;
+- Lure: ×5 in the seventh, ×3 in the others;
+- Quick: ×4 in the fourth, ×5 from the fifth;
+- Dream, asleep: ×1 from the fifth to the seventh, ×4 from the eighth;
+- Timer: +0.1 a turn in the fourth, +0.3 from the fifth, up to ×4.
+
+- **Given** generation 7, **when** a Net Ball is thrown at a Water type, **then**
+  its rate ×3.5; at a Fire type, ×1.
+
+Tests: `tests/battle/generation_balls_test.gd::test_each_ball_s_rate_by_generation`,
+`tests/battle/generation_balls_test.gd::test_the_timer_ball_rises_slower_in_the_fourth`
+
+Why: Lure Ball from the eighth: the sources disagree (×4, ×5), so the engine's.
+
+### CAT-035 The Heavy Ball adds by other weights from the seventh generation
+
+`heavy_ball_weights` and `heavy_ball_added`: −20 under 100 kg, then 0, +20, +30
+from 100, 200 and 300 kg; up to the sixth, the engine's.
+
+- **Given** generation 7, **when** it is thrown at a Pokémon of 300 kg, **then**
+  its species' rate +30; without a generation, +20.
+- **Given** a Safari battle's catch stage at 2, **when** it is thrown, **then**
+  the species' rate is doubled first, then the ball adds.
+
+Tests: `tests/battle/generation_balls_test.gd::test_the_heavy_ball_adds_by_other_weights_from_the_seventh`,
+`tests/battle/generation_balls_test.gd::test_a_safari_stage_changes_the_rate_before_the_ball_s_rule`
+
 ### CAT-030 A throw plays the ball's sounds, then the catch's music
 
 - **Given** a Master Ball, **when** it catches, **then** the ball sent,

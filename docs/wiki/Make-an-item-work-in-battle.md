@@ -69,7 +69,7 @@ The caught Pokémon keeps its ball (`WgPokemon.ball`).
 - Else `a` of 255 or more catches; below, four shake tests, the first failure frees the Pokémon. The messages say how many shakes it held (`wg.battle.ball.shake_0` to `shake_3`).
 - Caught: "Gotcha! … was caught!", the experience, then the welcome (see [Start a wild battle](Start-a-wild-battle)). Not caught: the foe's turn.
 
-The rules (`catch_rule`):
+The rules (`catch_rule`), whose numbers a generation may change ([Choose a generation's rules](Choose-a-generation)):
 
 | Rule | The species' rate, times |
 |---|---|

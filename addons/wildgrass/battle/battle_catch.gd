@@ -7,7 +7,8 @@ extends RefCounted
 
 ## The balls' rules, by the ball data's `catch_rule`: the species' rate
 ## through the ball, `func(battle, target, ball, rate) -> float`.
-## `Wildgrass.battles.add_catch_rule()` registers them.
+## `Wildgrass.battles.add_catch_rule()` registers them. The rates a generation
+## changes are the `rules` config's.
 static func register(battles: WgBattlesService) -> void:
 	battles.add_catch_rule(
 		&"dive",
@@ -17,7 +18,14 @@ static func register(battles: WgBattlesService) -> void:
 	battles.add_catch_rule(
 		&"dusk",
 		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-			return rate * (3.5 if battle.setup.in_cave or battle.setup.night else 1.0)
+			return (
+				rate
+				* (
+					battle.rules.dusk_ball_rate
+					if battle.setup.in_cave or battle.setup.night
+					else 1.0
+				)
+			)
 	)
 	battles.add_catch_rule(
 		&"fast",
@@ -34,7 +42,7 @@ static func register(battles: WgBattlesService) -> void:
 	battles.add_catch_rule(
 		&"lure",
 		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-			return rate * (3.0 if battle.setup.fishing else 1.0)
+			return rate * (battle.rules.lure_ball_rate if battle.setup.fishing else 1.0)
 	)
 	battles.add_catch_rule(&"moon", _moon)
 	battles.add_catch_rule(
@@ -47,47 +55,44 @@ static func register(battles: WgBattlesService) -> void:
 	)
 	battles.add_catch_rule(
 		&"net",
-		func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-			return rate * (3.0 if target.has_type(&"water") or target.has_type(&"bug") else 1.0)
+		func(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			var met := target.has_type(&"water") or target.has_type(&"bug")
+			return rate * (battle.rules.net_ball_rate if met else 1.0)
 	)
 	battles.add_catch_rule(
 		&"quick",
 		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-			return rate * (5.0 if battle.turn == 0 else 1.0)
+			return rate * (battle.rules.quick_ball_rate if battle.turn == 0 else 1.0)
 	)
 	battles.add_catch_rule(
 		&"repeat",
 		func(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
 			var caught := battle.setup.caught
-			return (
-				rate
-				* (3.0 if caught.is_valid() and bool(caught.call(target.pokemon.species)) else 1.0)
-			)
+			var met := caught.is_valid() and bool(caught.call(target.pokemon.species))
+			return rate * (battle.rules.repeat_ball_rate if met else 1.0)
 	)
 	battles.add_catch_rule(
 		&"timer",
 		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-			return rate * minf(1.0 + battle.turn * 1229.0 / 4096.0, 4.0)
+			return rate * minf(1.0 + battle.turn * battle.rules.timer_ball_step, 4.0)
 	)
 	battles.add_catch_rule(
 		&"dream",
-		func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-			return rate * (4.0 if target.status == &"sleep" else 1.0)
+		func(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (battle.rules.dream_ball_rate if target.status == &"sleep" else 1.0)
 	)
 
 
-## Added, not multiplied: −20 up to 204.7 kg, then +20, +30, +40; kept in
-## 1–255.
-static func _heavy(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+## Added, not multiplied, by weight: the `rules` config's `heavy_ball_added`
+## (−20 up to 204.7 kg, then +20, +30, +40); kept in 1–255.
+static func _heavy(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
 	var form := target.pokemon.form_data()
 	var weight := form.weight if form != null else 0.0
-	var added := -20.0
-	if weight >= 409.6:
-		added = 40.0
-	elif weight >= 307.2:
-		added = 30.0
-	elif weight >= 204.8:
-		added = 20.0
+	var added := 0
+	var weights := battle.rules.heavy_ball_weights
+	for index in weights.size():
+		if weight >= weights[index]:
+			added = battle.rules.heavy_ball_added[index]
 	return clampf(rate + added, 1.0, 255.0)
 
 

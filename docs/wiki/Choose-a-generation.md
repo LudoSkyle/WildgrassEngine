@@ -12,8 +12,6 @@ This page covers the `rules` config: one setting that gives your game the rules 
 
 **What it does not change:** your data. Types, powers, PP, base stats and learnsets are your own files: a fifth-generation game removes the Fairy type there. Nor does it add or remove a mechanic: Mega Evolution stays on if your game has its stones.
 
-**Not yet by generation:** each ball's rate.
-
 ## Where things go
 
 | What | Where | Format |
@@ -114,6 +112,18 @@ This page covers the `rules` config: one setting that gives your game the rules 
 | `gale_wings_full_hp` | `true` | Gale Wings acts at full HP only | 6: `false`; 7+: `true` |
 | `prankster_dark_immunity` | `true` | Prankster's status moves do nothing to Dark types | ≤6: `false`; 7+: `true` |
 | `parental_bond_factor` | `0.25` | Parental Bond's second blow, times this | 6: `0.5`; 7+: `0.25` |
+
+**The `rules` config, the balls** (what each needs: [Make an item work in battle](Make-an-item-work-in-battle)).
+
+| Field | Default | Meaning | By generation |
+|---|---|---|---|
+| `net_ball_rate`, `repeat_ball_rate` | `3.0` | the Net Ball's rate, the Repeat Ball's | ≤6: `3.0`; 7+: `3.5` |
+| `dusk_ball_rate` | `3.5` | the Dusk Ball's | ≤6: `3.5`; 7+: `3.0` |
+| `lure_ball_rate` | `3.0` | the Lure Ball's | 7: `5.0`; others: `3.0` |
+| `quick_ball_rate` | `5.0` | the Quick Ball's | 4: `4.0`; 5+: `5.0` |
+| `dream_ball_rate` | `4.0` | the Dream Ball's on one asleep | 5 to 7: `1.0`; 8+: `4.0` |
+| `timer_ball_step` | 1229/4096, about `0.3` | the Timer Ball's, more each turn, up to ×4 | 4: `0.1`; 5+: the engine's |
+| `heavy_ball_weights`, `heavy_ball_added` | `[0, 204.8, 307.2, 409.6]`, `[-20, 20, 30, 40]` | from each weight in kg, what the Heavy Ball adds to the species' rate | ≤6: the engine's; 7+: `[0, 100, 200, 300]`, `[-20, 0, 20, 30]` |
 
 **Who gains experience** (`experience_sharing`):
 

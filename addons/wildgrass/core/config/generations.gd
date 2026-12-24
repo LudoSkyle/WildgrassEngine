@@ -94,6 +94,15 @@ const VALUES: Dictionary[StringName, Dictionary] = {
 		"gale_wings_full_hp": {6: false, 7: true},
 		"prankster_dark_immunity": {4: false, 7: true},
 		"parental_bond_factor": {6: 0.5, 7: 0.25},
+		"net_ball_rate": {4: 3.0, 7: 3.5},
+		"repeat_ball_rate": {4: 3.0, 7: 3.5},
+		"dusk_ball_rate": {4: 3.5, 7: 3.0},
+		"lure_ball_rate": {4: 3.0, 7: 5.0, 8: 3.0},
+		"quick_ball_rate": {4: 4.0, 5: 5.0},
+		"dream_ball_rate": {5: 1.0, 8: 4.0},
+		"timer_ball_step": {4: 0.1, 5: 1229.0 / 4096.0},
+		"heavy_ball_weights": {4: [0.0, 204.8, 307.2, 409.6], 7: [0.0, 100.0, 200.0, 300.0]},
+		"heavy_ball_added": {4: [-20, 20, 30, 40], 7: [-20, 0, 20, 30]},
 	},
 }
 
