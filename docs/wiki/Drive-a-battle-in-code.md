@@ -97,6 +97,8 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `can_flee`, `can_lose` | the player may run; losing sends nobody back | `true`, `false` |
 | `ally_can_win` | beside an ally, the battle goes on once the player's own are down, the ally fighting alone | `false` |
 | `foe_flees` | the wild foe runs away as soon as it may (see [Start a wild battle](Start-a-wild-battle)) | `false` |
+| `safari` | a Safari battle: the foe alone on the field, the player's side unread; choose `use_item(&"safari_ball")`, `bait()`, `mud()` or `run()`, then `play_turn()` (see [Start a wild battle](Start-a-wild-battle#a-safari-battle)) | `false` |
+| `bait_picture`, `mud_picture` | the pictures thrown in it | the `safari` config's in `play()` |
 | `offers_switch` | in a trainer's battle, the player is asked to switch before its next Pokémon comes (`start_trainer` puts the `battle_style` option's) | `true` |
 | `experience`, `scaled_experience`, `hard_experience`, `exp_share` | the experience rules | `true`, `false`, `false`, `false` |
 | `evolves` | `func(pokemon) -> bool`: it would evolve now (the experience bonus) | none |
@@ -124,9 +126,10 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `WgBattleChoice.run()` | tries to run away, at once |
 | `WgBattleChoice.shift()` | in a triple, an end's Pokémon to the middle, the middle's to that end |
 | `WgBattleChoice.use_item(id, index, move_index)` | an item from the bag on the party's Pokémon `index` (-1: none, a ball), a move's PP `move_index` |
+| `WgBattleChoice.bait()`, `mud()` | in a Safari battle, throws it at the wild Pokémon, at once |
 | `WgBattleChoice.force(move, side, position)` | a move an effect forces, no PP spent |
 
-Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`, `mega` (with a move: Mega Evolve first; left out if it may not, or with a rotation), `rotate` (in a rotation battle, `left` or `right`: the one at the back that way comes in first and uses the move; refused if it may not). A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
+Its fields: `kind` (`move`, `switch`, `run`, `item`, `shift`, `bait`, `mud`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`, `mega` (with a move: Mega Evolve first; left out if it may not, or with a rotation), `rotate` (in a rotation battle, `left` or `right`: the one at the back that way comes in first and uses the move; refused if it may not). A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
 
 ## `WgBattle`
 

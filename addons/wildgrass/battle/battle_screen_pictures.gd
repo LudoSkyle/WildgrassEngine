@@ -137,3 +137,19 @@ static func swap(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 			bar.show_battler(shown, hps[shown], screen._looks.get(shown, {}))
 		elif bar != null:
 			bar.shown = false
+
+
+## Shows `texture` in `slot`, its bottom's middle on the slot's anchor.
+static func set_picture(screen: WgBattleScreen, slot: int, texture: Texture2D) -> void:
+	var sprite := screen._picture(slot)
+	if sprite == null:
+		return
+	sprite.texture = texture
+	sprite.centered = false
+	var size := texture.get_size() if texture != null else Vector2.ZERO
+	var lift := 0
+	var shown := screen._shown[slot]
+	if slot % 2 == 1 and shown != null:
+		var form := shown.form_data()
+		lift = form.front_offset_y if form != null else 0
+	sprite.offset = Vector2(-size.x / 2.0, -size.y - lift)

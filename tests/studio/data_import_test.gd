@@ -439,6 +439,20 @@ func test_the_doll_s_pictures_copied_into_the_game_named_in_its_battle_config() 
 	assert_str(_importer.write_battle_pictures()).is_empty()
 
 
+func test_the_safari_s_bait_and_mud_copied_into_the_game_named_in_its_safari_config() -> void:
+	assert_str(_importer.write_safari_pictures()).is_empty()
+	_world.sandbox.write("graphics/ball/ball_s1.png", "bait")
+	_world.sandbox.write("graphics/ball/ball_s2.png", "mud")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/graphics/")
+	var path := _importer.write_safari_pictures()
+	assert_str(path).is_equal(_world.sandbox.root + "config/safari.json")
+	var game := _world.sandbox.root + "game/graphics/ball/"
+	assert_dict(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
+		{"bait_picture": game + "ball_s1.png", "mud_picture": game + "ball_s2.png"}
+	)
+	assert_str(FileAccess.get_file_as_string(game + "ball_s2.png")).is_equal("mud")
+
+
 func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() -> void:
 	_world.sandbox.set_setting("wildgrass/paths/audio", _world.sandbox.root + "game/audio/")
 	_world.sandbox.write_json(

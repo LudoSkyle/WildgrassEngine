@@ -33,6 +33,10 @@ var trainer_bags: Array[Dictionary] = []
 ## `ally_bags`; none, the player alone.
 var allies: Array[WgTrainer] = []
 var ally_bags: Array[Dictionary] = []
+## A Safari battle (feature 53): the first wild Pokémon against the player
+## alone, its party out of it, who throws Safari Balls, bait or mud, or
+## runs away (`battle_safari.gd`).
+var safari := false
 ## The player may run away.
 var can_flee := true
 ## The wild foe runs away as soon as it may, as the reference's roaming
@@ -108,6 +112,10 @@ var player_picture: Texture2D
 ## keeps its own.
 var substitute_front: Texture2D
 var substitute_back: Texture2D
+## The Bait's and the Mud's pictures in a Safari battle, their frames one
+## under the other; null: `play()` takes the `safari` config's.
+var bait_picture: Texture2D
+var mud_picture: Texture2D
 ## Its own script (step 11), called at its moments; null: none.
 var battle_script: WgBattleScript
 

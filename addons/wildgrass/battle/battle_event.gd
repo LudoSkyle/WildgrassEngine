@@ -30,6 +30,7 @@ extends RefCounted
 ## `part`, `charge` on a two-turn move's first turn). `rotate` (a rotation
 ## battle's three turned, feature 46: the one come to the front, `what` the
 ## side it came from, `left` or `right`, `values`' `gone` the front before).
+## `lure` (feature 53: `what`, `bait` or `mud`, flies at the Pokémon).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

@@ -11,6 +11,9 @@ const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 const _BattleTransform := preload("res://addons/wildgrass/battle/battle_transform.gd")
 const _BattleIllusion := preload("res://addons/wildgrass/battle/battle_illusion.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
+const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
+const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
+const _BattleTurnEnd := preload("res://addons/wildgrass/battle/battle_turn_end.gd")
 
 
 ## `gone` leaves the field for `next`, at its place: each called back and
@@ -33,6 +36,62 @@ static func switch(battle: WgBattle, gone: WgBattler, next: WgBattler) -> void:
 		_BattleTrainer.came(battle, next)
 	_BatonPass.given(battle, passing, next)
 	_BattleField.enter(battle, gone, next)
+
+
+## Sends out the first of `side` able to fight in each place, a rotation's
+## back with them (`WgBattle._send_first()`); those sent.
+static func send_first(battle: WgBattle, side: int) -> Array[WgBattler]:
+	var sent: Array[WgBattler] = []
+	for position in battle.places():
+		var next := _BattleTrainer.first_able(battle, side, position)
+		if next != null:
+			# Placed before any is sent: each sees the others out (Illusion).
+			next.position = position
+			sent.append(next)
+	for next in sent:
+		battle._send_out(next, next.position)
+	sent.append_array(_BattleRotation.stand_back(battle, side))
+	return sent
+
+
+## The player's answer to what the battle waits for (`WgBattle.replace()`):
+## `party_index` comes in place of its fainted Pokémon, or of the one
+## leaving in the middle of a turn.
+static func replace(battle: WgBattle, party_index: int) -> Array[WgBattleEvent]:
+	if battle.offered != null:
+		return _BattleTrainer.answer(battle, party_index)
+	if battle.reviving:
+		return _BattleTurnEnd.revive(battle, party_index)
+	var next: WgBattler = (
+		battle.sides[0][party_index]
+		if party_index >= 0 and party_index < battle.sides[0].size()
+		else null
+	)
+	var gone := battle._leaving if battle._leaving != null else battle._fainted_own()
+	if (
+		gone == null
+		or next == null
+		or next.trainer_index != 0
+		or not next.is_alive()
+		or not next.in_ball()
+		or next.pokemon.is_egg()
+	):
+		return []
+	if battle._leaving != null:
+		battle._leaving = null
+		battle._switch(gone, next)
+		_BattleTurnEnd.go_on(battle)
+		return battle._take_events()
+	var position := gone.position
+	gone.position = -1
+	battle._send_out(next, position)
+	_BattleGo.say_go(battle, [next])
+	_BattleField.enter(battle, gone, next)
+	battle._switch_as_asked()
+	_BattleRotation.fill_fronts(battle)
+	if battle._fainted_own() == null:
+		_BattleShift.center(battle)
+	return battle._take_events()
 
 
 ## `battler` comes on the field at `position`. A foe is seen in the

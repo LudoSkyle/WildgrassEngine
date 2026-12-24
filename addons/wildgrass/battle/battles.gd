@@ -117,6 +117,11 @@ func config() -> WgBattleConfig:
 	return _config.get_config(&"battle") as WgBattleConfig
 
 
+## The Safari battles' rules (feature 53).
+func safari_config() -> WgSafariConfig:
+	return _config.get_config(&"safari") as WgSafariConfig
+
+
 ## A new battle of `setup`.
 func create(setup: WgBattleSetup) -> WgBattle:
 	return WgBattle.new(setup, config(), _types, _moves, self, log)
@@ -166,12 +171,12 @@ func seed(value: int) -> void:
 ## against it and the first of its `others` (step 8), a triple against it
 ## and the first two; a horde, its first three on the field and the others
 ## each coming as one falls; the trainers `wild_allies()` names beside the
-## player in it, as many as the foes leave places for; played
-## on the battle
-## screen; its result (`won`, `lost`, `fled`, `foe_fled`…), or &"" if it
-## could not be played. The engine's `Wildgrass.encounters.start`.
-## The `battle` config's `no_escape_flag` keeps the player from running
-## away; the battle clears it.
+## player in it, as many as the foes leave places for; `safari`, false, a
+## Safari battle (feature 53), one against one, its `others` and the allies
+## out of it; played on the battle screen; its result (`won`, `lost`,
+## `fled`, `foe_fled`…), or &"" if it could not be played.
+## The engine's `Wildgrass.encounters.start`. The `battle` config's
+## `no_escape_flag` keeps the player from running away; the battle clears it.
 func start_wild(found: Dictionary) -> StringName:
 	var made := _wild_pokemon(found)
 	if made == null or party == null:
@@ -181,12 +186,14 @@ func start_wild(found: Dictionary) -> StringName:
 		)
 		return &""
 	var foes: Array[WgPokemon] = [made]
-	var others: Array = found.get("others", [])
+	var safari := bool(found.get("safari", false))
+	var others: Array = [] if safari else found.get("others", [])
 	for each: Variant in others:
 		var other := _wild_pokemon(each) if each is Dictionary else null
 		if other != null:
 			foes.append(other)
 	var setup := WgBattleSetup.wild(party.all(), foes)
+	setup.safari = safari
 	setup.double = foes.size() > 1
 	setup.triple = foes.size() > 2
 	for ally: StringName in wild_allies():
@@ -515,6 +522,10 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		battle.setup.substitute_front = _paths.texture(config().substitute_front)
 	if battle.setup.substitute_back == null:
 		battle.setup.substitute_back = _paths.texture(config().substitute_back)
+	if battle.setup.safari and battle.setup.bait_picture == null:
+		battle.setup.bait_picture = _paths.texture(safari_config().bait_picture)
+	if battle.setup.safari and battle.setup.mud_picture == null:
+		battle.setup.mud_picture = _paths.texture(safari_config().mud_picture)
 	var transition: WgBattleTransition = null
 	if not str(screens.scene_path(&"battle_transition")).is_empty():
 		transition = screens.open(&"battle_transition", {"battle": battle}) as WgBattleTransition

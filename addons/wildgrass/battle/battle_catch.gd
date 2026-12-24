@@ -140,6 +140,8 @@ static func species_rate(
 	battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]
 ) -> float:
 	var rate := float(target.pokemon.catch_rate())
+	if battle.safari != null:
+		rate = battle.safari.catch_rate(rate)
 	var rule := StringName(str(ball.data.get("catch_rule", "")))
 	if String(target.pokemon.species) in battle.config.ultra_beasts:
 		return rate * (5.0 if rule == &"beast" else 0.1)

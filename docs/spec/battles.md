@@ -3908,3 +3908,153 @@ Tests: `tests/battle/lasting_moves_test.gd::test_revival_blessing_waits_for_the_
 `tests/battle/revive_screen_test.gd::test_the_party_screen_notes_who_can_be`,
 `tests/battle/revive_screen_test.gd::test_with_no_party_screen_the_first_fainted_is_revived`,
 `tests/battle/revive_screen_test.gd::test_a_screen_freed_as_it_asks_lets_its_battle_go`
+
+## The Safari
+
+A wild battle with `WgBattleSetup.safari` on (feature 53): the wild
+Pokémon is not fought, but baited, muddied and caught.
+
+### BTL-320 A Safari battle has the wild Pokémon alone on the field, the party out of it
+
+"A wild {name} appeared!", then the player chooses; nothing of theirs is
+sent out: no ability, no weather, no experience, no HP or PP changed.
+
+- **Given** a Safari battle, **when** it starts, **then** the Flamon comes
+  out, the player's side empty; one whose party has fainted is played all
+  the same.
+- **Given** a party's Pokémon poisoned at 7 HP, **when** the battle is
+  over, **then** it is as it was.
+
+Tests: `tests/battle/safari_battle_test.gd::test_the_wild_pokemon_appears_alone_and_the_party_stays_out`,
+`tests/battle/safari_battle_test.gd::test_any_other_battle_has_no_safari_stages`,
+`tests/battle/safari_battle_test.gd::test_a_party_with_none_able_to_fight_plays_it_all_the_same`,
+`tests/battle/safari_screen_test.gd::test_run_ends_it_and_the_party_leaves_as_it_entered`
+
+### BTL-321 Bait makes the Pokémon easier to catch, and nine times in ten readier to flee
+
+`WgBattleChoice.bait()`: the catch stage up by 1, and by the `safari`
+config's `side_effect_chance` (0.9) the flee stage up by 1; else "The wild
+{pokemon} is busy eating!".
+
+- **Given** the other effect, **when** bait is thrown, **then** "You throw
+  a bait at the wild Flamon!", both stages at 1; without it, the flee stage
+  at 0 and the Pokémon eats.
+
+Tests: `tests/battle/safari_battle_test.gd::test_the_bait_makes_it_easier_to_catch_and_readier_to_flee_most_times`,
+`tests/battle/safari_battle_test.gd::test_the_bait_without_its_other_effect_the_pokemon_eats`,
+`tests/battle/safari_battle_test.gd::test_the_other_effect_comes_nine_times_in_ten`
+
+### BTL-322 Mud makes the Pokémon less ready to flee, and nine times in ten harder to catch
+
+`WgBattleChoice.mud()`: the flee stage down by 1, and by the same chance the
+catch stage down by 1; else "The wild {pokemon} is beside itself with
+anger!".
+
+- **Given** the other effect, **when** mud is thrown, **then** "You throw
+  mud at the wild Flamon!", both stages at −1; without it, the catch stage
+  at 0 and the Pokémon is angry.
+
+Tests: `tests/battle/safari_battle_test.gd::test_the_mud_makes_it_less_ready_to_flee_and_harder_to_catch_most_times`,
+`tests/battle/safari_battle_test.gd::test_the_mud_without_its_other_effect_the_pokemon_is_angry`
+
+### BTL-323 The two stages stop at −6 and +6
+
+A stage multiplies its rate by `(2 + s) / 2`, or `2 / (2 − s)` below 0.
+
+- **Given** eight baits, **when** thrown, **then** both stages at 6; mud
+  fourteen times after, at −6.
+
+Tests: `tests/battle/safari_battle_test.gd::test_the_stages_stop_at_six_either_way`,
+`tests/battle/safari_battle_test.gd::test_a_stage_multiplies_by_halves_up_and_divides_down`
+
+Why: Better than the reference, whose limit is thrown away. Chosen by
+Ludovic, 2026-12-24.
+
+### BTL-324 After each throw that does not catch, the Pokémon flees or watches
+
+Its flee rate is `(255 − catch rate + base Speed) / 2`, rounded down,
+between 1 and 255, times its stage, between them again; it flees when a
+draw from 0 to 254 is at most that: "The wild {pokemon} flees!", the battle
+over, `foe_fled`. Else "The wild {pokemon} watches you carefully…" and the
+player chooses again.
+
+- **Given** a catch rate of 45 and a Speed of 100, **when** asked, **then**
+  155; 77.5 at stage −2, 255 at stage 6.
+
+Tests: `tests/battle/safari_battle_test.gd::test_it_flees_by_its_catch_rate_and_its_speed_at_the_flee_stage`,
+`tests/battle/safari_battle_test.gd::test_after_a_throw_it_flees_and_the_battle_ends`,
+`tests/battle/safari_battle_test.gd::test_or_watches_and_the_player_chooses_again`,
+`tests/battle/safari_battle_test.gd::test_nothing_more_is_thrown_before_the_pokemon_answers`
+
+### BTL-325 The `safari` config's ball is thrown from the bag, no other item; none left, the Pokémon flees
+
+`ball` (`safari_ball`), thrown and refused as in any battle (CAT-012 and
+on). With none left, "You have no Safari Balls left!", then the Pokémon
+flees.
+
+- **Given** five balls, **when** one is thrown and broken out of, **then**
+  four left and the Pokémon answers; caught, the battle is over.
+- **Given** none, **when** thrown, **then** said, and `foe_fled`.
+- **Given** a Poké Ball or a move chosen, **then** nothing is used.
+
+Tests: `tests/battle/safari_battle_test.gd::test_a_ball_leaves_the_bag_and_the_pokemon_answers_if_it_breaks_free`,
+`tests/battle/safari_battle_test.gd::test_a_ball_that_holds_ends_the_battle`,
+`tests/battle/safari_battle_test.gd::test_with_no_ball_left_it_is_said_and_the_pokemon_flees`,
+`tests/battle/safari_battle_test.gd::test_no_other_item_nor_a_move_is_used`,
+`tests/battle/safari_battle_test.gd::test_a_ball_refused_as_anywhere_stays_and_the_player_chooses_again`,
+`tests/battle/safari_battle_test.gd::test_the_game_s_config_names_another_ball`,
+`tests/battle/safari_screen_test.gd::test_the_ball_catches_and_the_pokemon_joins_the_party`
+
+### BTL-326 Running away from a Safari battle always works
+
+- **Given** the `no_escape_flag` on, or `can_flee` off, **when** the player
+  runs, **then** "You got away safely!", `fled`.
+
+Tests: `tests/battle/safari_battle_test.gd::test_running_away_always_works`,
+`tests/battle/safari_screen_test.gd::test_run_works_in_a_place_nobody_flees_from`
+
+### BTL-327 The menu offers BALL, BAIT, MUD and RUN, "What will {player} do?" beside it
+
+The battle screen's `safari_menu_texts`; the player's picture stays.
+
+- **Given** a Safari battle of Red, **when** they choose, **then** the four
+  words, "What will Red do?", no bar of the player's. Cancel does nothing.
+
+Tests: `tests/battle/safari_screen_test.gd::test_the_menu_offers_ball_bait_mud_and_run_to_the_player`,
+`tests/battle/safari_screen_test.gd::test_cancel_on_the_menu_changes_nothing`
+
+### BTL-328 The last item's key and the bars' key say how many Safari Balls are left
+
+- **Given** five balls, **when** either key is pressed on the menu, **then**
+  "You have 5 Safari Balls left!" and the menu again; none, "You have no
+  Safari Balls left!".
+
+Tests: `tests/battle/safari_screen_test.gd::test_the_last_item_s_key_and_the_bars_key_say_how_many_balls_are_left`
+
+Why: The reference says it on the bars' key only, the other buzzing.
+
+### BTL-329 The bait and the mud fly in an arc from the player's hand
+
+In 0.5 s, 64 high, the picture's frames (one under the other, each as wide
+as high) in turn, then still 0.4 s; the player's picture plays its throw, a
+frame each 0.1 s, then stands again. The pictures are the setup's
+`bait_picture` and `mud_picture`, else the `safari` config's; none, a plain
+round shape.
+
+- **Given** a bait's picture of seven frames, **when** thrown, **then** it
+  ends on the Pokémon at its seventh, higher on its way, and is gone.
+
+Tests: `tests/battle/safari_screen_test.gd::test_the_bait_flies_in_an_arc_from_the_player_to_the_pokemon`,
+`tests/battle/safari_screen_test.gd::test_the_mud_without_a_picture_is_a_plain_round_shape`,
+`tests/battle/safari_screen_test.gd::test_the_player_s_picture_plays_its_throw_then_stands_again`,
+`tests/battle/safari_screen_test.gd::test_the_pictures_thrown_are_the_config_s_unless_the_battle_gives_its_own`
+
+### BTL-330 `start_wild()` plays a Safari battle for a Pokémon found with `safari`
+
+One against one: its `others` and the player's allies stay out of it.
+
+- **Given** `{species: flamon, safari: true}` with another beside it,
+  **when** started, **then** a Safari battle against the Flamon alone;
+  without `safari`, a wild battle as ever.
+
+Tests: `tests/battle/safari_screen_test.gd::test_a_wild_battle_is_a_safari_one_only_if_asked_and_one_against_one`

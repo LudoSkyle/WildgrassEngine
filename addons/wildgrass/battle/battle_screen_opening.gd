@@ -50,7 +50,8 @@ static func open(screen: WgBattleScreen, args: Dictionary) -> void:
 	screen._node(screen.targets_panel).visible = false
 	screen._node(screen.prompt).visible = false
 	screen._set_text(screen.message, "")
-	var texts := screen.menu_texts
+	var in_safari := screen.battle.setup.safari
+	var texts := screen.safari_menu_texts if in_safari else screen.menu_texts
 	for at in 4:
 		screen._set_text(
 			screen.menu_labels[at], screen._label(texts[at]) if at < texts.size() else ""

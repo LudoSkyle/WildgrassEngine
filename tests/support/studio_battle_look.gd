@@ -13,6 +13,8 @@ static func prepare(world: World) -> void:
 	for picture: Array in [
 		["battle/actions_en", 288, 27],
 		["battle/actions_fr", 288, 27],
+		["battle/actions_safari_en", 288, 27],
+		["battle/actions_safari_fr", 288, 27],
 		["battle/arrow", 16, 14],
 		["battle/battlebar_actor", 134, 40],
 		["battle/battlebar_ally", 134, 40],

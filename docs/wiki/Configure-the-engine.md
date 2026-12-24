@@ -110,6 +110,7 @@ screens/title="res://screens/title_screen.tscn"
 | `pokedex` | `WgPokedexConfig` | [Set up the Pokédex](Set-up-the-Pokedex) |
 | `encounters` | `WgEncountersConfig` | [Add wild Pokémon](Add-wild-Pokemon) |
 | `battle` | `WgBattleConfig` | [Tune battles](Tune-battles) |
+| `safari` | `WgSafariConfig` | [Tune battles](Tune-battles#the-safari-config) |
 | `studio` | `WgStudioConfig` | [Studio: import a project](Studio-Import-a-project) |
 | `look` | `WgStudioLookConfig` | [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio) |
 

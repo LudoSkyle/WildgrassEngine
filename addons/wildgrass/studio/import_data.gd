@@ -63,6 +63,9 @@ func _initialize() -> void:
 	var dolls := importer.write_battle_pictures()
 	if not dolls.is_empty():
 		print("the doll's pictures (Substitute): %s" % dolls)
+	var lures := importer.write_safari_pictures()
+	if not lures.is_empty():
+		print("the Safari's Bait and Mud: %s" % lures)
 	print("%d pictures, cries and icons copied; Godot imports them and the words" % importer.copied)
 	var audio := importer.write_audio_config()
 	var title := _StudioTitle.write_title(

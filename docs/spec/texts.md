@@ -953,6 +953,17 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.menu.bag` | BAG | `100032:1` |
 | `wg.battle.menu.pokemon` | POKÉMON | `100032:2` |
 | `wg.battle.menu.run` | RUN | `100032:3` |
+| `wg.battle.safari.bait` | You throw a bait at the wild {pokemon}! | `100071:1` |
+| `wg.battle.safari.mud` | You throw mud at the wild {pokemon}! | `100071:4` |
+| `wg.battle.safari.eating` | The wild {pokemon} is busy eating! | `100071:7` |
+| `wg.battle.safari.angry` | The wild {pokemon} is beside itself with anger! | `100071:10` |
+| `wg.battle.safari.flees` | The wild {pokemon} flees! | `100071:13` |
+| `wg.battle.safari.watches` | The wild {pokemon} watches you carefully… | `100071:16` |
+| `wg.battle.safari.no_balls` | You have no Safari Balls left! | `100071:18` |
+| `wg.battle.safari.balls_left` | You have {count} Safari Balls left! | `100071:19` |
+| `wg.battle.safari.menu.ball` | BALL (a Safari battle's menu) | — |
+| `wg.battle.safari.menu.bait` | BAIT (a Safari battle's menu) | — |
+| `wg.battle.safari.menu.mud` | MUD (a Safari battle's menu) | — |
 | `wg.battle.pp` | PP {pp}/{max} | — |
 | `wg.battle.target.super_effective` | Super effective (a target's line, by the move's efficiency on it) | `8999:23` |
 | `wg.battle.target.no_effect` | No effect (a target's line, by the move's efficiency on it) | `8999:24` |

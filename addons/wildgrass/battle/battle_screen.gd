@@ -35,6 +35,7 @@ const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen
 const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
+const _ScreenSafari := preload("res://addons/wildgrass/battle/battle_screen_safari.gd")
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
 const _ScreenGrowth := preload("res://addons/wildgrass/battle/battle_screen_growth.gd")
 const _ScreenMessage := preload("res://addons/wildgrass/battle/battle_screen_message.gd")
@@ -172,7 +173,14 @@ var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2", ^"Own
 @export var menu_texts: Array[String] = [
 	"wg.battle.menu.fight", "wg.battle.menu.bag", "wg.battle.menu.pokemon", "wg.battle.menu.run"
 ]
-## `{pokemon}`.
+## A Safari battle's (feature 53).
+@export var safari_menu_texts: Array[String] = [
+	"wg.battle.safari.menu.ball",
+	"wg.battle.safari.menu.bait",
+	"wg.battle.safari.menu.mud",
+	"wg.battle.menu.run",
+]
+## `{pokemon}`; in a Safari battle, the player's name.
 @export var what_will_text := "wg.battle.what_will"
 ## The Mega button's word (step 11).
 @export var mega_text := "wg.battle.mega.button"
@@ -565,7 +573,8 @@ func _on_input(event: InputEvent) -> bool:
 			if dialogue.is_action(event, "confirm"):
 				_confirmed = true
 		&"menu", &"moves", &"targets", &"description", &"last_item":
-			_ScreenChoice.input(self, event)
+			if not _ScreenSafari.input(self, event):
+				_ScreenChoice.input(self, event)
 	return true
 
 
@@ -608,17 +617,7 @@ func _slot_of(battler: WgBattler) -> int:
 
 ## Shows `texture` in a slot, its bottom's middle on the slot's anchor.
 func _set_picture(slot: int, texture: Texture2D) -> void:
-	var sprite := _picture(slot)
-	if sprite == null:
-		return
-	sprite.texture = texture
-	sprite.centered = false
-	var size := texture.get_size() if texture != null else Vector2.ZERO
-	var lift := 0
-	if slot % 2 == 1 and _shown[slot] != null:
-		var form := _shown[slot].form_data()
-		lift = form.front_offset_y if form != null else 0
-	sprite.offset = Vector2(-size.x / 2.0, -size.y - lift)
+	_ScreenPictures.set_picture(self, slot, texture)
 
 
 ## The chosen move's cursor, PP and type.
@@ -626,8 +625,7 @@ func _show_move(own: WgBattler) -> void:
 	_ScreenChoice.show_move(self, own)
 
 
-## A rotation battle's three above the moves (feature 46), the one whose
-## moves show lit; a look draws them its own way.
+## A rotation battle's three above the moves (feature 46), a look's its own.
 func _show_ring(own: WgBattler) -> void:
 	_ScreenRotationChoice.show_names(self, own)
 
