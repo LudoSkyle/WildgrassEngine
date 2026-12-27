@@ -165,13 +165,18 @@ func character(number: int) -> WgWalker:
 
 
 ## Takes the player to `cell` of `map` (empty: the map shown), facing
-## `direction` (zero: as it faces), through `transition` for `seconds`; the
-## list waits until it has arrived.
+## `direction` (zero: as it faces), through `transition` for `seconds`, to
+## stand on `level`; the list waits until it has arrived.
 func transfer(
-	map: StringName, cell: Vector2i, direction: Vector2i, transition: StringName, seconds: float
+	map: StringName,
+	cell: Vector2i,
+	direction: Vector2i,
+	transition: StringName,
+	seconds: float,
+	level := WgMapsService.KEEP_LEVEL
 ) -> void:
 	var mine := _start_wait()
-	await events.maps.transfer(map, cell, direction, transition, seconds)
+	await events.maps.transfer(map, cell, direction, transition, seconds, level)
 	_end_wait(mine)
 
 

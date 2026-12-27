@@ -2,6 +2,10 @@
 class_name WgMapsService
 extends RefCounted
 
+## The traveller was put on its place of the new map, to stand on `level`
+## (`KEEP_LEVEL`: its own): the walkers set it before `traveller_arrived`,
+## for what reads it there.
+signal traveller_placed(level: int)
 ## The traveller was put on the new map, facing `direction`. `point` is the
 ## door or spawn point it arrived at, or null.
 signal traveller_arrived(direction: Vector2i, point: Node2D)
@@ -29,6 +33,10 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _MapOverlap := preload("res://addons/wildgrass/maps/map_overlap.gd")
 const _MapPanorama := preload("res://addons/wildgrass/maps/map_panorama.gd")
+
+## The level of a transfer that gives none: the traveller's own where a deck
+## of that level is under it, else the ground.
+const KEEP_LEVEL := -1
 
 ## The map on screen, or null.
 var current: WgMap
@@ -109,7 +117,8 @@ func _notification(what: int) -> void:
 
 ## Moves the traveller to `point` of map `map_id` (empty: this map), plus
 ## `offset` tiles, facing `direction` if not zero. An empty `point` is the
-## map's first spawn point. Returns false if refused.
+## map's first spawn point. It stands on the point's `level`. Returns false
+## if refused.
 func warp(
 	map_id: StringName,
 	point: StringName,
@@ -120,8 +129,8 @@ func warp(
 	return await _warp(map_id, point, transition, offset, direction, false)
 
 
-## Moves the traveller to `cell` of map `map_id`, with no transition, facing
-## `direction` (down if zero): a loaded game. The map is built again from
+## Moves the traveller to `cell` of map `map_id`, on the ground, with no
+## transition, facing `direction` (down if zero): a loaded game. The map is built again from
 ## its scene, with its neighbours, even when it is the one shown.
 func go_to_cell(map_id: StringName, cell: Vector2i, direction := Vector2i.ZERO) -> bool:
 	return await _warp(map_id, &"", &"none", cell, direction, true, -1.0, true)
@@ -129,19 +138,21 @@ func go_to_cell(map_id: StringName, cell: Vector2i, direction := Vector2i.ZERO) 
 
 ## Moves the traveller to `cell` of map `map_id` (empty: this map, not built
 ## again), counted from its origin, facing `direction` (zero: as it faces),
-## through `transition` for `seconds` (negative: the map config's fade). An
-## event's transfer. Returns false if refused: a warp under way, no map.
+## through `transition` for `seconds` (negative: the map config's fade), to
+## stand on `level` (`KEEP_LEVEL`: its own). An event's transfer. Returns
+## false if refused: a warp under way, no map.
 func transfer(
 	map_id: StringName,
 	cell: Vector2i,
 	direction := Vector2i.ZERO,
 	transition := &"dissolve",
-	seconds := -1.0
+	seconds := -1.0,
+	level := KEEP_LEVEL
 ) -> bool:
 	var facing := direction
 	if facing == Vector2i.ZERO and traveller != null:
 		facing = traveller.get(&"facing")
-	return await _warp(map_id, &"", transition, cell, facing, true, seconds, false, true)
+	return await _warp(map_id, &"", transition, cell, facing, true, seconds, false, true, level)
 
 
 ## `map:<id>` in a story condition: the map on screen is map `id`
@@ -172,7 +183,8 @@ func _warp(
 	at_cell: bool,
 	seconds := -1.0,
 	rebuild := false,
-	by_event := false
+	by_event := false,
+	level := 0
 ) -> bool:
 	if is_changing:
 		return false
@@ -196,11 +208,17 @@ func _warp(
 		_replace(next, target_id, Vector2.ZERO)
 	var half := Vector2(_tile_size(), _tile_size()) * 0.5
 	var arrival := (
-		{"position": current.global_position + half, "direction": Vector2i.DOWN, "point": null}
+		{
+			"position": current.global_position + half,
+			"direction": Vector2i.DOWN,
+			"point": null,
+			"level": level
+		}
 		if at_cell
 		else _arrival(current, point)
 	)
 	_place(arrival["position"] + Vector2(offset * _tile_size()))
+	traveller_placed.emit(arrival["level"])
 	_set_warp_flags()
 	if not way_back.is_empty() and _can_dig():
 		var names := _map_config().way_back_values
@@ -655,7 +673,8 @@ func _host_alive() -> bool:
 	return is_instance_valid(host) and host.is_inside_tree()
 
 
-## {"position": global position, "direction": facing, "point": node or null}
+## {"position": global position, "direction": facing, "point": node or null,
+## "level": the level to stand on}
 func _arrival(map: WgMap, point_name: StringName) -> Dictionary:
 	var point := map.find_point(point_name) if not point_name.is_empty() else null
 	if point == null:
@@ -663,11 +682,18 @@ func _arrival(map: WgMap, point_name: StringName) -> Dictionary:
 			_log.warn(&"maps", "%s: no door or spawn point '%s'" % [current_id, point_name])
 		point = map.first_spawn_point()
 	if point == null:
-		return {"position": map.global_position, "direction": Vector2i.DOWN, "point": null}
+		return {
+			"position": map.global_position, "direction": Vector2i.DOWN, "point": null, "level": 0
+		}
 	if point is WgDoor:
 		var door := point as WgDoor
 		if door.kind == WgDoor.Kind.EXIT:
-			return {"position": door.global_position, "direction": -door.direction, "point": door}
+			return {
+				"position": door.global_position,
+				"direction": -door.direction,
+				"point": door,
+				"level": door.level
+			}
 		var way := door.direction
 		if way == Vector2i.ZERO:
 			_log.warn(
@@ -678,12 +704,14 @@ func _arrival(map: WgMap, point_name: StringName) -> Dictionary:
 		return {
 			"position": door.global_position + Vector2(way * _tile_size()),
 			"direction": way,
-			"point": door
+			"point": door,
+			"level": door.level
 		}
 	return {
 		"position": point.global_position,
 		"direction": (point as WgSpawnPoint).direction,
-		"point": point
+		"point": point,
+		"level": (point as WgSpawnPoint).level
 	}
 
 

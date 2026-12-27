@@ -711,11 +711,25 @@ Its limits change on arrival, under the transition.
 Tests: `tests/walking/camera_test.gd::test_outside_the_camera_stays_in_the_map_and_centres_it_where_it_is_narrow`,
 `tests/walking/camera_test.gd::test_the_limits_change_on_arrival_under_the_transition`
 
+### MVE-150 A map whose `camera_held` is on holds the camera inside too
+
+As outside: stopped at its edges, centred where it is narrower than the
+view. It needs a size, and no links.
+
+- **Given** a room with `camera_held`, wider than the view and less tall,
+  **when** the player arrives, **then** the camera stops at its left and
+  right edges and centres it down; one linked to another leaves the
+  camera free.
+
+Why: ours, off by default; the reference's camera follows the player.
+
+Tests: `tests/walking/camera_test.gd::test_a_room_that_holds_the_camera_stops_it_at_its_edges_and_a_linked_one_does_not`
+
 ### MVE-038 Inside, on linked maps, or on a map without a size, the camera has no limits
 
 - **Given** a map linked to another, **when** the player is on it, **then**
   the camera follows anywhere.
-- **Given** a room (`WgMap.outside` off) without links, smaller than the
+- **Given** a room (`WgMap.outside` and `camera_held` off) without links, smaller than the
   view, **when** the player is in it, **then** the camera follows anywhere,
   the clear colour around the room.
 

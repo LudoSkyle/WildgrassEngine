@@ -67,10 +67,13 @@ The maps service emits `door_moved(door, opening)` as it starts opening or shutt
 | `kind` | `Contact` | `Contact`: used by stepping onto it; `Exit`: by stepping off it in `direction` |
 | `direction` | down | contact: where you arrive and face on arriving at it; exit: the way out |
 | `transition` | `fade` | the transition's name, without its `transition_` prefix |
+| `level` | `0` | the level the player stands on arriving at it: `0` the ground, `1` a bridge's deck |
 | `open_sound` | empty | a door that opens: the effect as it opens; empty: the `door` role |
 | `close_sound` | empty | a door that opens: the effect as it shuts; empty: none |
 
-A contact door with no direction is logged and taken as down. `WgSpawnPoint` has one field, `direction` (down).
+A contact door with no direction is logged and taken as down. `WgSpawnPoint` has two fields, `direction` (down) and `level` (`0`).
+
+**A door on a deck** (a house on a raised walkway, [Set up tiles](Set-up-tiles)): set `level` to `1` on the door outside. Leaving the house, the player stands on the deck; the door inside keeps `0`, the house's ground. Where no deck of that level is, the player stands on the ground and the log says so.
 
 A door used in code goes the same way: `await Wildgrass.maps.use(door)`. The maps service emits `door_used(door)` before the warp. On any map, `map.find_point(&"Mat")` returns the door or spawn point of that name; `map.first_spawn_point()` the first spawn point.
 

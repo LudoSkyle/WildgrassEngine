@@ -28,8 +28,12 @@ extends Node2D
 @export var ambience_volume := 1.0
 @export var ambience_pitch := 1.0
 ## Outside: tinted by the moment of the day (feature 16); without links, the
-## camera stays within it. Inside, the camera always follows the player.
+## camera stays within it. Inside, the camera always follows the player,
+## unless `camera_held`.
 @export var outside := false
+## Inside too, the camera stays within it: a room larger than the screen, or
+## one shown centred. It needs a `size` and no `links`.
+@export var camera_held := false
 ## Flying, digging or an Escape Rope may take the player out of it (the
 ## `map` config's `fly_flag` and `dig_flag`, feature 36).
 @export var warp_out := true

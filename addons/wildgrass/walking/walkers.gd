@@ -154,6 +154,7 @@ func _init(
 	hooks.add(&"story_term", &"wildgrass_walkers", _story_term)
 	hooks.add(&"map_built", &"wildgrass_walkers", _on_map_built)
 	maps.map_changed.connect(_on_map_changed)
+	maps.traveller_placed.connect(_on_traveller_placed)
 	maps.cleared.connect(_end_all)
 	doorways = _Doorways.new(self)
 
@@ -765,6 +766,28 @@ func reset_map() -> void:
 ## The `save_summary` hook: a game's card shows where it was left.
 func map_summary(summary: Dictionary, _slot: int) -> Dictionary:
 	return _MapSavePart.summary(self, summary)
+
+
+## The traveller stands on `level` where a warp put it, its own if
+## `KEEP_LEVEL`; on the ground where no deck of that level is, said if the
+## warp asked for it.
+func _on_traveller_placed(level: int) -> void:
+	var walker := maps.traveller as WgWalker
+	if walker == null:
+		return
+	var wanted := walker.level if level == WgMapsService.KEEP_LEVEL else level
+	var cell := tiles.cell_of(walker.global_position)
+	if wanted != 0 and tiles.data(cell, &"floor") != wanted:
+		if level != WgMapsService.KEEP_LEVEL:
+			log.warn(
+				&"walking",
+				(
+					"%s: no deck of level %d at %s to arrive on: on the ground"
+					% [maps.current_id, wanted, cell]
+				)
+			)
+		wanted = 0
+	walker.level = wanted
 
 
 ## A warp or a reload ends every interaction and scripted walk; crossing a
