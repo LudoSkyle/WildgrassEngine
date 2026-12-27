@@ -264,10 +264,11 @@ func advance(delta: float) -> void:
 	if _since_look < LOOK_SECONDS:
 		return
 	_since_look = 0.0
-	for shown: Array in _shown:
-		var event: WgEvent = shown[0]
-		if is_instance_valid(event) and stage(shown[1], shown[2]) != shown[3]:
-			_show(event, shown[1], shown[2])
+	# A copy: _show() moves the entry of a tree that changed.
+	for shown: Array in _shown.duplicate():
+		# Checked before it is typed: freed with its map, it cannot be.
+		if is_instance_valid(shown[0]) and stage(shown[1], shown[2]) != shown[3]:
+			_show(shown[0], shown[1], shown[2])
 
 
 ## The watering can's use from the bag: waters the tree the player faces,
