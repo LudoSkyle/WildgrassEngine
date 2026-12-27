@@ -213,10 +213,13 @@ func wait(seconds: float) -> void:
 
 
 ## Takes the player to `cell` of `map` (empty: the map shown), facing
-## `facing` (zero: as it faces), through RPG Maker's fade; waits until it
-## has arrived.
-func transfer(map: StringName, cell: Vector2i, facing := Vector2i.ZERO) -> void:
-	await _events().maps.transfer(map, cell, facing, &"dissolve", DISSOLVE_SECONDS)
+## `facing` (zero: as it faces), through RPG Maker's fade, to stand on
+## `level` (-1: its own where a deck of that level is, else the ground);
+## waits until it has arrived.
+func transfer(
+	map: StringName, cell: Vector2i, facing := Vector2i.ZERO, level := WgMapsService.KEEP_LEVEL
+) -> void:
+	await _events().maps.transfer(map, cell, facing, &"dissolve", DISSOLVE_SECONDS, level)
 
 
 ## Removes this event (or `event`) until its map is built again.

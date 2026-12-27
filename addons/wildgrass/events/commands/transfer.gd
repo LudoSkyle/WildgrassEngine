@@ -2,7 +2,7 @@
 ## shown), or, `by_variables`, the map numbered by variable `map_variable`
 ## (the `map` config's `numbers`) and the cell of variables `x_variable` and
 ## `y_variable`; cells counted from the map's origin. It faces `direction`
-## (zero: as it faces). Waits while a message is under way or a warp runs;
+## (zero: as it faces) and stands on `level`. Waits while a message is under way or a warp runs;
 ## the list goes on once the player has arrived.
 class_name WgEventTransfer
 extends WgEventCommand
@@ -20,6 +20,9 @@ const DISSOLVE_SECONDS := 20.0 / 60.0
 ## `dissolve` (RPG Maker's fade: the last picture dissolves into the new
 ## one) or `none`.
 @export var transition: StringName = &"dissolve"
+## The level it stands on: 0 the ground, 1 a bridge's deck; -1: its own where
+## a deck of that level is, else the ground.
+@export var level := WgMapsService.KEEP_LEVEL
 
 
 func run(running: _Run) -> bool:
@@ -37,9 +40,8 @@ func run(running: _Run) -> bool:
 			)
 			return true
 		at = Vector2i(_variable(running, x_variable), _variable(running, y_variable))
-	running.transfer(
-		target, at, direction, transition, DISSOLVE_SECONDS if transition == &"dissolve" else 0.0
-	)
+	var seconds := DISSOLVE_SECONDS if transition == &"dissolve" else 0.0
+	running.transfer(target, at, direction, transition, seconds, level)
 	return true
 
 

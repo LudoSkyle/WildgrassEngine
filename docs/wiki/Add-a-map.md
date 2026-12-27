@@ -53,6 +53,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 | `keep_ambience` | off | with no `ambience`, the ambience playing goes on |
 | `music_volume`, `music_pitch`, `ambience_volume`, `ambience_pitch` | `1.0` | the volume and the pitch its music and its ambience play at: 0.5 half as loud, a pitch of 1.5 half again as fast and high |
 | `outside` | off | tinted by the moment of the day, and shows the weather ([Set up day and night](Set-up-day-and-night)) |
+| `camera_held` | off | inside too, the camera stops at the map's edges, and centres it where it is narrower than the screen; needs `size` and no `links` ([Make the player walk](Make-the-player-walk)) |
 | `warp_out` | on | flying, digging or an Escape Rope may take the player out of it (the config's `fly_flag` and `dig_flag`) |
 | `shade` | white | multiplies the day's tint outside: a dark wood |
 | `weather` | empty | its own weather, whatever is on elsewhere ([Add weather](Add-weather)) |
@@ -93,7 +94,7 @@ A tile size below 1, a negative length or a negative `kept_maps` is logged and r
 | `go_to(map_id, point)` | warps with no transition: a new game |
 | `warp(map_id, point, transition, offset, direction)` | warps to a point of a map (empty id: this map), `offset` tiles away, through a transition (`&"fade"`), facing `direction` if not zero |
 | `go_to_cell(map_id, cell, direction)` | warps to a cell, with no transition, the map built again from its scene even when shown: a loaded game |
-| `transfer(map_id, cell, direction, transition, seconds)` | warps to a cell counted from the map's origin, through `&"dissolve"` by default, keeping the facing if `direction` is zero: an event's transfer |
+| `transfer(map_id, cell, direction, transition, seconds, level)` | warps to a cell counted from the map's origin, through `&"dissolve"` by default, keeping the facing if `direction` is zero, to stand on `level` (`0` the ground, `1` a bridge's deck; `-1`, by default: the traveller's own where a deck of that level is, else the ground): an event's transfer |
 | `use(door)` | warps through a door ([Connect maps with doors](Connect-maps-with-doors)) |
 | `reload(transition)` | builds the current map and its neighbours again, in place; the traveller keeps its place |
 | `clear()` | drops every map: back to the title |

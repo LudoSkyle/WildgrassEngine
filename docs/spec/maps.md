@@ -124,6 +124,39 @@ Tests: `tests/maps/maps_test.gd::test_a_contact_door_without_direction_sends_you
 
 Tests: `tests/maps/maps_test.gd::test_warp_adds_its_offset_in_tiles_and_may_force_the_direction`
 
+### MAP-091 The traveller stands on the `level` of the door or spawn point it arrives at
+
+0, the ground, unless set: 1 is a bridge's deck. It is on it before
+`traveller_arrived`. Where no deck of that level is, it stands on the
+ground and a warning says it.
+
+- **Given** a house on a deck, its door outside at level 1, **when** the
+  player leaves the house, **then** it stands on the deck, at level 1,
+  drawn over it; going back in, it stands on the house's ground.
+- **Given** a spawn point at level 1 with no deck there, **when** the
+  player goes to it, **then** it is on the ground and the log says so.
+- **Given** the player on a deck, **when** a game starts on a cell of that
+  map, **then** it stands on the ground.
+
+Tests: `tests/walking/arrival_level_test.gd::test_a_house_on_a_deck_is_left_onto_the_deck_and_entered_onto_the_ground`,
+`tests/walking/arrival_level_test.gd::test_a_spawn_point_and_an_exit_door_give_their_level_known_to_all_who_hear_of_the_arrival`,
+`tests/walking/arrival_level_test.gd::test_a_level_with_no_deck_there_is_logged_and_the_ground_taken`,
+`tests/walking/arrival_level_test.gd::test_a_game_started_on_a_cell_starts_on_the_ground`
+
+### MAP-092 A transfer keeps the traveller's level where a deck of that level is, unless it gives one
+
+- **Given** the player on a deck, **when** a transfer that gives no level
+  takes it to another cell of the deck, **then** it stays on it; to a
+  house with no deck, it stands on the ground.
+- **Given** a transfer that gives a level, 0 or 1, **when** it takes the
+  player to a cell of the deck, **then** it stands under it, or on it.
+
+Why: the reference keeps the player's height through a transfer. Here a
+walker on a level with no deck under it could not take a step.
+
+Tests: `tests/walking/arrival_level_test.gd::test_a_transfer_keeps_the_level_on_a_deck_only_unless_it_gives_one`,
+`tests/walking/arrival_level_test.gd::test_the_transfer_command_and_a_script_s_transfer_give_their_level`
+
 ### MAP-010 An unknown point is logged and the map's first spawn point is used, else its origin
 
 An empty point is the first spawn point too, not logged.

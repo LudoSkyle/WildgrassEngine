@@ -20,6 +20,8 @@ const OPEN := &"open"
 @export var kind := Kind.CONTACT
 ## Contact: where you arrive and face. Exit: the way out.
 @export var direction := Vector2i.DOWN
+## The level one stands on arriving at it: 0 the ground, 1 a bridge's deck.
+@export var level := 0
 ## Name of the transition screen, without its `transition_` prefix.
 @export var transition: StringName = &"fade"
 ## The effects played as it opens (empty: the `door` role) and as it shuts

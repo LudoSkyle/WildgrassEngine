@@ -91,8 +91,8 @@ The walk goes on from step to step, so the feet alternate. It is drawn for the w
 `WgCamera` goes inside the walker it follows.
 
 - On a map **with links**: no limits; beyond the maps, the game's clear colour.
-- **Inside** (the map's `outside` off: a room, a cave): no limits either; the camera always follows the player.
-- On a map **`outside`, without links and with a `size`**: held within the map; on an axis where the map is narrower than the screen, centred on it.
+- **Inside** (the map's `outside` off: a room, a cave): no limits either; the camera always follows the player, unless the map's `camera_held` is on.
+- On a map **`outside` or `camera_held`, without links and with a `size`**: held within the map; on an axis where the map is narrower than the screen, centred on it.
 - On a map with no `size`: no limits.
 
 Limits change under a warp's transition, never during a crossing. `apply_limits()` sets them again for the current map.

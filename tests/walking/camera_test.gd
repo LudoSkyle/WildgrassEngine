@@ -64,6 +64,23 @@ func test_inside_the_camera_always_follows_the_player() -> void:
 	assert_int(camera.limit_bottom).is_equal(WgCamera.FAR)
 
 
+func test_a_room_that_holds_the_camera_stops_it_at_its_edges_and_a_linked_one_does_not() -> void:
+	var view := get_viewport().get_visible_rect().size * 4.0
+	var room := _build.map()
+	room.camera_held = true
+	room.size = Vector2i(ceili(view.x / 8.0), 5)
+	var pixels := Vector2(room.size * 16)
+	var camera := _camera_on(room, "room")
+	assert_int(camera.limit_left).is_equal(0)
+	assert_int(camera.limit_right).is_equal(int(pixels.x))
+	assert_int(camera.limit_top).is_equal(floori(pixels.y / 2.0 - view.y / 2.0))
+	var linked := _build.map()
+	linked.camera_held = true
+	linked.size = Vector2i(5, 5)
+	MapBuilder.link(linked, WgMapLink.Side.NORTH, &"nowhere")
+	assert_int(_camera_on(linked, "linked").limit_left).is_equal(-WgCamera.FAR)
+
+
 func test_the_limits_change_on_arrival_under_the_transition() -> void:
 	const Held := preload("res://tests/support/held_transition.gd")
 	_world.screens.register(&"transition_held", _world.sandbox.scene("held.tscn", Held))

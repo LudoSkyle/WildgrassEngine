@@ -1,7 +1,7 @@
 ## Follows its walker, its parent. Free inside (`WgMap.outside` off) and on
-## linked maps; held within a map outside without links, or one whose links
-## are off (`WgMapsService.links_off`), and centred on it where the map is
-## narrower than the screen.
+## linked maps; held within a map outside or `camera_held` without links, or
+## one whose links are off (`WgMapsService.links_off`), and centred on it
+## where the map is narrower than the screen.
 class_name WgCamera
 extends Camera2D
 
@@ -35,7 +35,10 @@ func _listen() -> void:
 func apply_limits() -> void:
 	var maps := _walker.walkers.maps
 	var map := maps.current
-	var held := maps.links_off or (map != null and map.outside and map.links.is_empty())
+	var held := (
+		maps.links_off
+		or (map != null and (map.outside or map.camera_held) and map.links.is_empty())
+	)
 	if map == null or map.size == Vector2i.ZERO or not held:
 		_set_limits(Rect2(-FAR, -FAR, 2 * FAR, 2 * FAR))
 		return
