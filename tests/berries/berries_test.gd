@@ -376,6 +376,29 @@ func test_the_trees_shown_are_looked_at_once_a_second() -> void:
 	assert_object(_shown(event)[0]).is_same(_sheet("res://berry_155_oran_berry.png"))
 
 
+func test_trees_that_grow_in_the_same_second_all_change_their_look() -> void:
+	var events: Array[WgEvent] = []
+	for number: int in [1, 2, 3]:
+		events.append(_tree_event(Vector2i(3 + 2 * number, 5), number))
+		_berries.plant(MAP, "Event%d" % number, &"oran_berry")
+	_later(240.0)
+	_berries.advance(1.0)
+	var grown := _sheet("res://berry_155_oran_berry.png")
+	for event: WgEvent in events:
+		assert_object(_shown(event)[0]).is_same(grown)
+
+
+func test_a_tree_gone_with_its_map_is_passed_over_and_the_others_still_grow() -> void:
+	var gone := _tree_event(Vector2i(5, 5))
+	var kept := _tree_event(Vector2i(7, 5), 2)
+	_berries.plant(MAP, "Event1", &"oran_berry")
+	_berries.plant(MAP, "Event2", &"oran_berry")
+	gone.free()
+	_later(240.0)
+	_berries.advance(1.0)
+	assert_object(_shown(kept)[0]).is_same(_sheet("res://berry_155_oran_berry.png"))
+
+
 func test_a_map_shown_shows_its_trees_set_meanwhile_and_a_sheet_missing_is_said_once() -> void:
 	var event := _tree_event(Vector2i(5, 5))
 	var other := _tree_event(Vector2i(7, 5), 2)

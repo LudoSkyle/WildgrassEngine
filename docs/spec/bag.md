@@ -1063,17 +1063,23 @@ Tests: `tests/berries/berries_test.gd::test_every_tree_is_saved_restored_and_a_n
 
 The `berries` config's `planted_sheet` at stage 0, then the berry's sheet,
 its row by stage (down, left, right, up). The trees shown are looked at
-once a second; a map shown shows the trees set meanwhile. A sheet missing
-is logged once.
+once a second, all of them, a tree gone with its map passed over; a map
+shown shows the trees set meanwhile. A sheet missing is logged once.
 
 - **Given** an Oran Berry planted on an event, **when** it grows, **then**
   the planted sheet, then its sheet facing down, left, right, up.
 - **Given** that tree taken, **when** its event is read, **then** nothing
   shows and it is not stepped on.
+- **Given** three trees planted together, **when** they reach a stage in the
+  same second, **then** the three change their look at once.
+- **Given** a tree whose event is gone, **when** the others grow, **then**
+  they change their look and nothing fails.
 
 Tests: `tests/berries/berries_test.gd::test_a_tree_on_the_map_shows_its_stage_and_the_soil_its_page`,
 `tests/berries/berries_test.gd::test_a_tree_set_before_its_map_is_shown_shows_as_the_map_comes`,
 `tests/berries/berries_test.gd::test_the_trees_shown_are_looked_at_once_a_second`,
+`tests/berries/berries_test.gd::test_trees_that_grow_in_the_same_second_all_change_their_look`,
+`tests/berries/berries_test.gd::test_a_tree_gone_with_its_map_is_passed_over_and_the_others_still_grow`,
 `tests/berries/berries_test.gd::test_a_map_shown_shows_its_trees_set_meanwhile_and_a_sheet_missing_is_said_once`
 
 ### BAG-055 A watering can used from the bag waters the tree faced, asking first
