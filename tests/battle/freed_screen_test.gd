@@ -228,6 +228,12 @@ func test_a_screen_freed_as_a_message_is_written_plays_nothing_more() -> void:
 	await _freed_saying(making, [], "A wild Flamon appeared")
 
 
+func test_a_screen_freed_as_a_pokemon_is_sent_out_hears_no_cry() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+	var making := func() -> WgBattle: return _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	await _freed_saying(making, [], "Go! Plainmon")
+
+
 func test_a_screen_freed_as_the_player_runs_away_lets_its_battle_go() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
 	var making := func() -> WgBattle: return _world.wild(_world.make(&"flamon", [&"tackle"], 5))

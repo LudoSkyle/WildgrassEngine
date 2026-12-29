@@ -159,7 +159,7 @@ A Studio project draws many of these screens as Studio does, through ready-made 
 
 | Call | Does |
 |---|---|
-| `open(id, args = {})` | opens the screen on top; null, logged, for an unknown id, a missing scene, or a root that is no `WgScreen` |
+| `open(id, args = {})` | opens the screen on top; null, logged, for an unknown id, a missing scene, or a root that is no `WgScreen`; null too, nothing logged, once the game quits (`is_ending`) |
 | `register(id, path)` | declares a screen and its default scene |
 | `set_scene(id, path)` | the scene used from now on; `""` removes it |
 | `scene_path(id)` | the scene `open()` would use |

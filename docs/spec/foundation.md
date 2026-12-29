@@ -489,6 +489,17 @@ Tests: `tests/core/screens_test.gd::test_close_runs_once_and_announces_it`,
 `tests/core/screens_test.gd::test_a_screen_freed_without_close_still_closes`,
 `tests/core/screens_test.gd::test_a_screen_closing_itself_on_open_comes_back_closed_and_unannounced`
 
+### FND-062 No screen opens as the game quits
+
+`Wildgrass.screens.is_ending` is true from then on, until the engine is in
+a tree again; `open()` gives null and logs nothing.
+
+- **Given** a screen that opens another once it closes, **when** the
+  game's tree goes with it, **then** null is given, nothing is open and
+  nothing logged; the tree back, a screen opens again.
+
+Tests: `tests/core/screens_test.gd::test_no_screen_opens_as_the_game_quits_and_one_does_once_the_tree_is_back`
+
 ### FND-033 A screen kept on close is hidden and stopped, and opens again on top
 
 - **Given** the bag with `keep_on_close`, **when** it closes and is

@@ -47,7 +47,7 @@ var map_role: StringName = &"":
 		if value == map_role:
 			return
 		var was_playing := not _role_sound().is_empty()
-		if not was_playing and _maps != null and music != null:
+		if not was_playing and _maps != null and _has_players():
 			var now: Dictionary = (
 				_pending_music
 				if not _jingle.is_empty() and not _pending_music.is_empty()
@@ -115,6 +115,13 @@ func setup() -> void:
 	cry_player = _Channel.player_on(_host, StringName(buses.get("cries", "Master")))
 	for voice in VOICES:
 		voices.append(_Channel.player_on(_host, StringName(buses.get("effects", "Master"))))
+
+
+## False before `setup()`, and once the players are freed with the game's
+## tree, the game quitting: what still asks for a sound then gets silence.
+## The last player made is freed first (Godot frees the last child first).
+func _has_players() -> bool:
+	return not voices.is_empty() and is_instance_valid(voices.back())
 
 
 ## Plays each map's music and ambience once it shows: a warp, a reload,
@@ -332,7 +339,7 @@ func _hold_for(role: StringName) -> void:
 
 ## Moves the crossfades on: the engine calls it each frame.
 func advance(delta: float) -> void:
-	if music == null:
+	if not _has_players():
 		return
 	var seconds := config().fade_seconds
 	music.advance(delta, seconds)
@@ -347,6 +354,8 @@ func advance(delta: float) -> void:
 ## Empty: the music fades out.
 func play_music(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	setup()
+	if not _has_players():
+		return
 	_under = {}
 	if not _jingle.is_empty():
 		_pending_music = {"name": sound_name, "volume": volume, "pitch": pitch}
@@ -371,6 +380,8 @@ func play_over(role: StringName, sound_name := &"", volume := 1.0, pitch := 1.0)
 	if sound_name.is_empty():
 		return
 	setup()
+	if not _has_players():
+		return
 	var kept := _under if not _under.is_empty() else music.playing()
 	play_music(sound_name, volume, pitch)
 	_under = kept
@@ -389,6 +400,8 @@ func music_name() -> StringName:
 ## Fades the music out over `seconds` (0: at once); nothing plays after.
 func fade_music(seconds: float) -> void:
 	setup()
+	if not _has_players():
+		return
 	_pending_music = {}
 	_under = {}
 	music.fade_out(seconds)
@@ -396,12 +409,16 @@ func fade_music(seconds: float) -> void:
 
 func fade_ambience(seconds: float) -> void:
 	setup()
+	if not _has_players():
+		return
 	ambience.fade_out(seconds)
 
 
 ## Stops every effect playing.
 func stop_effects() -> void:
 	setup()
+	if not _has_players():
+		return
 	for voice in voices:
 		voice.stop()
 
@@ -416,6 +433,8 @@ func memorize() -> void:
 ## else the one playing.
 func _playing_now() -> Dictionary:
 	setup()
+	if not _has_players():
+		return {}
 	var now := {"music": music.playing(), "ambience": ambience.playing()}
 	if not _jingle.is_empty() and not _pending_music.is_empty():
 		now["music"] = _pending_music.duplicate()
@@ -442,6 +461,8 @@ func restore() -> void:
 
 func play_ambience(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	setup()
+	if not _has_players():
+		return
 	ambience.change(sound_name, _stream(&"ambience", sound_name, true), volume, pitch)
 
 
@@ -453,6 +474,8 @@ func stop_ambience() -> void:
 ## and returns once it ends; the music goes on where it was.
 func jingle(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	setup()
+	if not _has_players():
+		return
 	var stream := _stream(&"jingles", sound_name, false)
 	if stream == null:
 		return
@@ -568,6 +591,8 @@ func reset_state() -> void:
 ## Plays effect `sound_name` over everything, on a free voice, else the first.
 func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	setup()
+	if not _has_players():
+		return
 	var stream := _stream(&"effects", sound_name, false)
 	if stream == null:
 		return
@@ -586,7 +611,7 @@ func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 ## plays and `force` is false, or it has none.
 func cry(species: StringName, form := 0, volume := 1.0, force := false) -> bool:
 	setup()
-	if cry_player.playing and not force:
+	if not _has_players() or cry_player.playing and not force:
 		return false
 	var found := _species.form(species, form)
 	var stream := found.cry() if found != null else null

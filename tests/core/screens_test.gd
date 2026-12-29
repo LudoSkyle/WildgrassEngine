@@ -184,6 +184,26 @@ func test_a_screen_freed_without_close_still_closes() -> void:
 	assert_array(bottom.inputs).has_size(1)
 
 
+func test_no_screen_opens_as_the_game_quits_and_one_does_once_the_tree_is_back() -> void:
+	var game := Node.new()
+	add_child(game)
+	remove_child(_layer)
+	game.add_child(_layer)
+	_screens.watch_end(game)
+	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
+	var first := _screens.open(&"bag")
+	var after: Array = []
+	first.closed.connect(func() -> void: after.append(_screens.open(&"bag")))
+	# Its tree goes, the screen with it, closed by nobody.
+	remove_child(game)
+	assert_array(after).is_equal([null])
+	assert_array(_screens.stack()).is_empty()
+	assert_array(_errors).is_empty()
+	add_child(game)
+	assert_object(_screens.open(&"bag")).is_not_null()
+	game.free()
+
+
 func test_a_screen_closing_itself_on_open_comes_back_closed_and_unannounced() -> void:
 	_screens.register(&"empty", _sandbox.scene("empty.tscn", SelfClosingScreen))
 	var opened: Array[StringName] = []

@@ -97,7 +97,7 @@ func config() -> WgTitleConfig:
 ## Shows the splashes, asks the language at first launch, plays the
 ## introduction map, then shows the title. Awaited; a second call while it
 ## runs does nothing. A game begun meanwhile (`new_game()` from a script)
-## ends it there, the title not shown.
+## ends it there, the title not shown; the game quitting too.
 func start() -> void:
 	if _starting:
 		return
@@ -107,16 +107,22 @@ func start() -> void:
 		var texture := load_image(path, "title splash")
 		if texture != null:
 			await _until_closed(_screens.open(&"splash", {"texture": texture}))
-		if _games_begun != begun:
+		if _start_ended(begun):
 			_starting = false
 			return
 	if must_choose_language():
 		await choose_language()
-	if _games_begun == begun:
+	if not _start_ended(begun):
 		await play_intro()
 	_starting = false
-	if _games_begun == begun:
+	if not _start_ended(begun):
 		show_title()
+
+
+## True if a game began since `begun`, or if the game quits: the splash or
+## the language choice then closed by leaving the tree.
+func _start_ended(begun: int) -> bool:
+	return _games_begun != begun or _screens.is_ending
 
 
 ## Starts the title over, as the game began: the title screen closes, its
