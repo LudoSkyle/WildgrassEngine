@@ -810,6 +810,66 @@ func test_call_party_menu_s_item_and_hold_use_or_give_an_item_by_id_or_number() 
 	assert_int(_world.story.value(&"variable_45")).is_equal(-1)
 
 
+func test_call_party_menu_shows_another_party_given_to_choose_a_team_use_and_give() -> void:
+	_party_data()
+	_world.party.add(_world.pokemon.make(&"pikachu", 5))
+	_world.party.add(_world.pokemon.make(&"eevee", 5))
+	var ended := []
+	await _world.run_script("set_gv(6, 1)")
+	var modes := {
+		'&"map"': &"choose",
+		'&"select"': &"team",
+		'&"item", &"potion"': &"use",
+		'&"hold", &"potion"': &"give",
+	}
+	var potion := WgItem.new()
+	potion.id = &"potion"
+	potion.kind = &"heal"
+	potion.usable = true
+	potion.data = {"hp": 20}
+	_world.items.register(potion)
+	for mode: String in modes:
+		_running("await call_party_menu(43, [actors.at(1)], %s)" % mode, ended)
+		await _settle()
+		var screen := _world.screens.top() as WgPartyScreen
+		assert_array([screen.mode, screen.shown()]).is_equal([modes[mode], [_world.party.at(1)]])
+		_world.press("ui_cancel")
+		await _settle()
+	assert_int(ended.size()).is_equal(4)
+	assert_array(_world.logged_lines("showing another party")).is_empty()
+	# One chosen: its index in the array, not in the party.
+	_running('await call_party_menu(43, [actors.at(1)], &"map")', ended)
+	await _settle()
+	await _take_choice(0)
+	await _settle()
+	assert_int(_world.story.value(&"variable_43")).is_equal(0)
+
+
+func test_call_party_menu_shows_the_player_s_party_logged_where_it_takes_no_other() -> void:
+	_party_data()
+	_world.party.add(_world.pokemon.make(&"pikachu", 5))
+	_world.party.add(_world.pokemon.make(&"eevee", 5))
+	var ended := []
+	for source: String in [
+		'[actors.at(1)], &"menu"',
+		'[actors.at(1)], &"absofusion", [25, [133]]',
+		'[actors.at(1)], &"separate", 25',
+		'[], &"map"',
+		'[actors.at(1), null], &"map"',
+		'3, &"map"',
+		"actors.all() + actors.all() + actors.all() + actors.all()",
+	]:
+		_world.logged.clear()
+		_world.events._reported.clear()
+		_running("await call_party_menu(43, %s)" % source, ended)
+		await _settle()
+		assert_array((_world.screens.top() as WgPartyScreen).shown()).is_equal(_world.party.all())
+		assert_int(_world.logged_lines("showing another party").size()).is_equal(1)
+		_world.press("ui_cancel")
+		await _settle()
+	assert_int(ended.size()).is_equal(7)
+
+
 func test_call_party_menu_s_other_modes_open_it_as_the_menu() -> void:
 	_party_data()
 	_world.party.add(_world.pokemon.make(&"pikachu", 5))

@@ -19,18 +19,19 @@ const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 ## and `separate` modes, -1 into `id_var`; `:item` to use the item
 ## `extend_data` (its id or Studio's number) on a Pokémon, `:hold` to give
 ## it one to hold, the Pokémon's index into `id_var` (-1: none); any other
-## mode as `:menu`, as the reference's. Another party than the player's
-## shows the player's. Then two ticks' wait, as the reference.
+## mode as `:menu`, as the reference's. `shown`, an array of 1 to 6 Pokémon,
+## is shown in place of the player's party by `:map`, `:select`, `:item` and
+## `:hold`, the index among them; any other mode shows the player's,
+## logged. Then two ticks' wait, as the reference.
 func call_party_menu(
 	id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null
 ) -> void:
-	if shown != null and not shown is _StudioActors:
-		_unsupported("the party screen showing another party than the player's")
 	var asked := StringName(str(mode)) if mode != null else &"map"
+	var others := _others(shown, asked)
 	var chosen := -1
 	match asked:
 		&"map":
-			var given := {"mode": &"choose"}
+			var given := {"mode": &"choose"}.merged(others)
 			if extend_data is Dictionary:
 				given.merge(extend_data as Dictionary)
 			chosen = await party.choose(given)
@@ -38,11 +39,12 @@ func call_party_menu(
 			var events := _events()
 			var item := _StudioBag.new(events.bag, events.items, events.story).item_id(extend_data)
 			var given := {"mode": &"use" if asked == &"item" else &"give", "item": item}
-			chosen = await party.choose(given)
+			chosen = await party.choose(given.merged(others))
 		&"select":
-			await party.choose(
-				{"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)}
-			)
+			var given := {
+				"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)
+			}
+			await party.choose(given.merged(others))
 		&"absofusion":
 			var given: Array = extend_data if extend_data is Array else []
 			var options := {
@@ -137,6 +139,22 @@ func give_level(index: int, amount: int, options := {}) -> void:
 func give_level_all(amount: int, options := {}) -> void:
 	for index in party.size() if party != null else 0:
 		await give_level(index, amount, options)
+
+
+## `shown`, the Pokémon `call_party_menu` is given, as `choose()`'s option;
+## none for the player's party. Logged, none too, in a mode that changes the
+## party shown, and for anything else than 1 to 6 Pokémon.
+func _others(shown: Variant, asked: StringName) -> Dictionary:
+	if shown == null or shown is _StudioActors:
+		return {}
+	var listed: Array[WgPokemon] = []
+	for each: Variant in shown if shown is Array else []:
+		listed.append(_ready(each))
+	var size := listed.size()
+	if asked not in [&"map", &"select", &"item", &"hold"] or size < 1 or size > 6 or null in listed:
+		_unsupported("the party screen showing another party than the player's")
+		return {}
+	return {"pokemon": listed}
 
 
 ## `listed` (species ids or Studio's numbers) as species ids.

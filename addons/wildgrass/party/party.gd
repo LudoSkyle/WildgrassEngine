@@ -135,7 +135,10 @@ func _choice_entries() -> _Entries:
 ## `chosen_team()`; -1 returned), `fuse` (a Pokémon of species `base`
 ## fused with one of the `partners` species, `fuse()`; -1 returned) or
 ## `separate` (a Pokémon of species `base` separated, `separate()`; -1
-## returned); `leave`, false: cancel does not close.
+## returned); `leave`, false: cancel does not close; `pokemon`, 1 to 6
+## Pokémon shown in place of the party's (a box's, a trainer's), the index
+## among them returned: with `choose`, `team`, and the screen's `use` and
+## `give` of an `item`; refused, logged, with any other mode.
 func choose(options := {}) -> int:
 	_team.clear()
 	var given := options.duplicate()

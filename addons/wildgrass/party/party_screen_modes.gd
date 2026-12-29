@@ -1,8 +1,31 @@
 ## The party screen's modes that pick more than one Pokémon or change one
 ## (feature 25): the `team` mode's entries, its notes and its count, and
-## the `fuse` and `separate` modes, as the reference's. Each takes the
+## the `fuse` and `separate` modes, as the reference's; and the Pokémon
+## shown in place of the party's (`pokemon`). Each takes the
 ## screen; it holds nothing.
 extends RefCounted
+
+## The modes that take a list of Pokémon instead of the party
+## (`pokemon`): the others move Pokémon in the party itself.
+const LISTED: Array[StringName] = [&"choose", &"team", &"use", &"give"]
+
+
+## Shows `given`, 1 to 6 Pokémon, in place of the party's; false, logged,
+## for anything else or in a mode that takes none.
+static func show_list(screen: WgPartyScreen, given: Variant) -> bool:
+	var log := screen.party.log
+	if screen.mode not in LISTED:
+		log.error(&"party", "the party screen's mode '%s' takes no other Pokémon" % screen.mode)
+		return false
+	var listed: Array = given if given is Array else []
+	if listed.is_empty() or listed.size() > 6:
+		log.error(&"party", "the party screen given %d Pokémon: from 1 to 6" % listed.size())
+		return false
+	if not listed.all(func(each: Variant) -> bool: return each is WgPokemon):
+		log.error(&"party", "the party screen given something else than a Pokémon")
+		return false
+	screen.fighting.assign(listed)
+	return true
 
 
 ## Enters the Pokémon under the cursor in the team, unless it is full.
@@ -11,13 +34,13 @@ static func enter(screen: WgPartyScreen) -> void:
 		if screen.count - 1 < screen.no_more_texts.size():
 			await screen.dialogue.say(screen.no_more_texts[screen.count - 1])
 		return
-	screen.team.append(screen.party.at(screen.index))
+	screen.team.append(screen.pokemon_at(screen.index))
 	show_team(screen)
 
 
 ## Takes the Pokémon under the cursor out of the team.
 static func withdraw(screen: WgPartyScreen) -> void:
-	screen.team.erase(screen.party.at(screen.index))
+	screen.team.erase(screen.pokemon_at(screen.index))
 	show_team(screen)
 
 
@@ -35,7 +58,7 @@ static func show_team(screen: WgPartyScreen) -> void:
 		return
 	var places := screen._places
 	for at in places.size():
-		var pokemon := screen.party.at(at)
+		var pokemon := screen.pokemon_at(at)
 		var note := screen.not_entered_text
 		var kind := &"none"
 		if pokemon in screen.team:
@@ -52,7 +75,7 @@ static func show_team(screen: WgPartyScreen) -> void:
 ## `base`, not fused, fainted nor an egg; then one of the `partners`
 ## species, not fainted nor an egg, fused into it.
 static func fuse(screen: WgPartyScreen) -> void:
-	var pokemon := screen.party.at(screen.index)
+	var pokemon := screen.pokemon_at(screen.index)
 	var dialogue := screen.dialogue
 	if screen.fusing == null:
 		if (
@@ -81,7 +104,7 @@ static func fuse(screen: WgPartyScreen) -> void:
 ## The `separate` mode, as the reference's: a fused Pokémon of species
 ## `base`, not fainted nor an egg, separated while the party has room.
 static func separate(screen: WgPartyScreen) -> void:
-	var pokemon := screen.party.at(screen.index)
+	var pokemon := screen.pokemon_at(screen.index)
 	if (
 		pokemon.species != screen.base
 		or not pokemon.is_fused()
