@@ -294,6 +294,19 @@ Tests: `tests/options/options_test.gd::test_each_change_applies_and_is_kept_then
 Why: Better than the reference: it saves the options with each game; here
 they are the player's, one set for every game.
 
+### MNU-151 An option added before the engine has started keeps the player's value
+
+The file is read at the first need of it, not as the engine starts: an
+autoload placed before `Wildgrass` may add its options.
+
+- **Given** `mine` kept as 3, its default 1, **when** an autoload before
+  `Wildgrass` adds it, **then** it is 3, applied once, and the next
+  `write()` keeps 3 and every other value of the file.
+
+Tests: `tests/options/options_test.gd::test_an_option_added_before_the_file_is_read_takes_its_kept_value_at_once`,
+`tests/options/options_test.gd::test_each_first_need_of_the_kept_values_reads_them`,
+`tests/core/wildgrass_test.gd::test_an_option_added_before_the_engine_is_ready_keeps_the_player_s_value`
+
 ### MNU-017 A wrong option or value is refused, logged; a kept value no longer allowed takes the default
 
 An option with no values, or whose default is not among them, is not
