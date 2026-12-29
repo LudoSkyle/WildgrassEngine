@@ -113,6 +113,9 @@ const MOST_FRIENDSHIP := 255
 ## until separated (`fuse()` and `separate()` of `WgPartyService`); null:
 ## none.
 @export var fusion: WgPokemon = null
+## The game's own values, by a key of its choice: saved with it, each back
+## in its type. Any value but an object.
+@export var extra: Dictionary = {}
 
 ## The service it is bound to; null until bound.
 var maker: WgPokemonService = null
@@ -554,6 +557,10 @@ func to_data() -> Dictionary:
 			)
 		elif field == "fusion":
 			data[field] = fusion.to_data() if fusion != null else null
+		elif field == "extra":
+			# Left out when empty: most saves hold none.
+			if not extra.is_empty():
+				data[field] = JSON.from_native(extra)
 		else:
 			data[field] = _plain(get(field))
 	return data
@@ -568,6 +575,10 @@ static func from_data(data: Dictionary) -> WgPokemon:
 		if not data.has(field):
 			continue
 		var value: Variant = data[field]
+		if field == "extra":
+			var native: Variant = JSON.to_native(value)
+			pokemon.extra = native if native is Dictionary else {}
+			continue
 		match int(property["type"]):
 			TYPE_INT:
 				pokemon.set(field, int(value) if value is float or value is int else 0)

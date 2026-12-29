@@ -824,3 +824,30 @@ func test_a_pokemon_keeps_its_friendship_within_its_bounds_whoever_sets_it() -> 
 	assert_int(pokemon.friendship).is_equal(0)
 	# A save written by hand, or by an older game, is kept within too.
 	assert_int(WgPokemon.from_data({"friendship": 999}).friendship).is_equal(255)
+
+
+func test_a_game_s_own_values_come_back_from_the_save_in_their_types() -> void:
+	var pokemon := WgPokemon.new()
+	pokemon.extra = {
+		&"language": &"fr", "count": 3, "share": 2.0, "cell": Vector2i(1, 2), 7: [1, {"a": true}]
+	}
+	var saved: Variant = JSON.parse_string(JSON.stringify(pokemon.to_data()))
+	var back := WgPokemon.from_data(saved)
+	assert_str(var_to_str(back.extra)).is_equal(var_to_str(pokemon.extra))
+
+
+func test_a_pokemon_with_none_of_the_game_s_values_saves_none_an_older_or_wrong_save_reads_none(
+) -> void:
+	assert_bool(WgPokemon.new().to_data().has("extra")).is_false()
+	for data: Dictionary in [{}, {"extra": null}, {"extra": 3}, {"extra": {}}]:
+		assert_dict(WgPokemon.from_data(data).extra).is_empty()
+
+
+func test_a_copy_of_a_pokemon_has_its_own_game_s_values() -> void:
+	var pokemon := WgPokemon.new()
+	pokemon.extra = {"parents": ["fr"]}
+	var copy := WgPokemon.from_data(pokemon.to_data())
+	(copy.extra["parents"] as Array).append("de")
+	copy.extra["new"] = 1
+	assert_dict(pokemon.extra).is_equal({"parents": ["fr"]})
+	assert_dict(WgPokemon.new().extra).is_empty()
