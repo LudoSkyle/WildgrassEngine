@@ -35,30 +35,54 @@ static func pockets_of(screen: WgBagScreen, wanted: Array) -> Array[StringName]:
 	return kept
 
 
-## What confirm offers for the item `id` in the `menu` mode, Cancel last:
-## `{"choices": [its texts], "acts": [what each does]}`.
+## What confirm offers for the item `id` in the `menu` mode, those a game adds
+## (`bag.add_choice()`) among them, Cancel last: `{"choices": [its texts],
+## "acts": [what each does]}`.
 static func choices_of(screen: WgBagScreen, id: StringName) -> Dictionary:
 	var bag := screen.bag
 	var item := bag.item(id)
 	var choices: Array = []
 	var acts: Array[Callable] = []
+	# Each one's id, for those a game puts before it.
+	var ids: Array[StringName] = []
 	if bag.can_use(id):
 		choices.append(screen.use_choice)
-		acts.append(screen._use.bind(id))
+		acts.append(screen._run.bind(bag.use.bind(id)))
+		ids.append(&"use")
 	if item.holdable and screen._can_give():
 		choices.append(screen.give_choice)
 		acts.append(screen._give.bind(id))
+		ids.append(&"give")
 	if bag.is_registered(id):
 		choices.append(screen.unregister_choice)
 		acts.append(bag.unregister.bind(id))
+		ids.append(&"unregister")
 	elif bag.config().register and item.usable:
 		choices.append(screen.register_choice)
 		acts.append(screen._register.bind(id, item))
+		ids.append(&"register")
 	if item.consumed:
 		choices.append(screen.toss_choice)
 		acts.append(screen._toss.bind(id, item))
+		ids.append(&"toss")
+	for added: Dictionary in bag.choices(item):
+		var at := _place_before(added["before"], ids)
+		choices.insert(at, added["text"])
+		acts.insert(at, screen._run.bind((added["callable"] as Callable).bind(item)))
+		ids.insert(at, added["id"])
 	choices.append(screen.cancel_choice)
 	return {"choices": choices, "acts": acts}
+
+
+## Where a game's choice put before `before` goes among `ids`: the end if it
+## is not there. Register and Unregister are one place.
+static func _place_before(before: StringName, ids: Array[StringName]) -> int:
+	var at := ids.find(before)
+	if at < 0 and before == &"register":
+		at = ids.find(&"unregister")
+	elif at < 0 and before == &"unregister":
+		at = ids.find(&"register")
+	return at if at >= 0 else ids.size()
 
 
 ## True if a Pokémon of the party, not an egg, could hold an item, and the

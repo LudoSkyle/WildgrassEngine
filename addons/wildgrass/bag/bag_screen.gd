@@ -533,17 +533,17 @@ func _act() -> void:
 	var acts: Array = menu["acts"]
 	if picked >= 0 and picked < acts.size():
 		await (acts[picked] as Callable).call()
-		if left_for_map:
+		if left_for_map or is_closed():
 			return
 	_show_details(true)
 	_busy = false
 
 
-## Uses the item; one that started a common event closes the bag, for the
-## map to run it.
-func _use(id: StringName) -> void:
-	await bag.use(id)
-	if events != null and events.commons.is_common_wanted():
+## Runs `act`, the item's use or a game's choice, waiting for it; one that
+## started a common event closes the bag, for the map to run it.
+func _run(act: Callable) -> void:
+	await act.call()
+	if not is_closed() and events != null and events.commons.is_common_wanted():
 		left_for_map = true
 		close()
 
