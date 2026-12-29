@@ -684,7 +684,8 @@ func _build_number(digits: int) -> void:
 func _show_cost() -> void:
 	if _cost_amount != null:
 		var amount: int = _entry.value * int(_options["cost"])
-		_cost_amount.text = services.texts.label(money_amount_text, {"money": amount})
+		var words := str(_options.get("cost_text", money_amount_text))
+		_cost_amount.text = services.texts.label(words, {"money": amount})
 		_Look.follow_shadow(_cost_amount)
 	if arrange:
 		_place_number()

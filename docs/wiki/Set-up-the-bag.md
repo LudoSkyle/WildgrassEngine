@@ -94,7 +94,7 @@ The arguments of `Wildgrass.screens.open(&"bag", args)`:
 
 | Argument | Meaning |
 |---|---|
-| `mode` | `menu` (the default): every choice above; `hold`: confirm on a `holdable` item closes with it; `plant`: confirm on a berry (`data.berry`) closes with it; `battle`: the `battle_pockets`, only `battle_usable` items; `sell`: the `sell_pockets`, each item's selling price shown, confirm sells it (see [Open a shop](Open-a-shop)) |
+| `mode` | `menu` (the default): every choice above; `hold`: confirm on a `holdable` item closes with it; `plant`: confirm on a berry (`data.berry`) closes with it; `battle`: the `battle_pockets`, only `battle_usable` items; `sell`: the `sell_pockets`, each item's selling price shown, confirm sells it, in the `currency` given if any (see [Open a shop](Open-a-shop)) |
 | `pocket` | the pocket shown first; else where the mode was left, else the first |
 | `pockets` | the ids of the pockets shown, in order; empty: all |
 | `refusal` | in the `battle` mode, `func(id: StringName) -> String`: a text key saying why not, or `""` |

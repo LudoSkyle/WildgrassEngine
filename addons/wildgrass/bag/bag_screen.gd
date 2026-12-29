@@ -131,6 +131,9 @@ var result: StringName = &""
 var pockets: Array[StringName] = []
 ## The id of the pocket shown.
 var pocket: StringName = &""
+## What a sale is paid in (the `sell` mode, `WgShopsService.currency`);
+## empty: money.
+var currency := &""
 
 ## The cursor's line in the pocket shown.
 var _cursor := 0
@@ -165,6 +168,7 @@ func _on_open(args: Dictionary) -> void:
 	events = services.events
 	shops = services.shops
 	mode = StringName(args.get("mode", &"menu"))
+	currency = StringName(str(args.get("currency", "")))
 	if mode == &"sell" and shops == null:
 		bag.log.error(&"bag", "no shops service to sell to")
 		close()
@@ -501,7 +505,9 @@ func _show_selected() -> void:
 	if shown_price != null:
 		shown_price.visible = mode == &"sell" and item != null
 		if shown_price.visible:
-			shown_price.text = texts.label(price_text, {"money": shops.sell_price(id)})
+			shown_price.text = texts.label(
+				shops.money_text(price_text), {"money": shops.sell_price(id)}
+			)
 	_show_info()
 
 
@@ -795,25 +801,17 @@ func _sell(id: StringName, item: WgItem) -> void:
 			audio.play(&"buzzer")
 		return
 	var vowel := WgShopScreen.begins_with_vowel(texts.label(item.name))
-	var asked: Variant = await (
-		dialogue
-		. ask_number(
-			sell_count_text,
-			{
-				"min": 1,
-				"max": most,
-				"default": 1,
-				"cost": paid,
-				"values": {"item": item.name_for(2), "vowel": vowel},
-			}
-		)
-	)
+	var options := shops.cost_options(paid)
+	options.merge({"min": 1, "max": most, "default": 1})
+	options["values"] = {"item": item.name_for(2), "vowel": vowel}
+	var asked: Variant = await dialogue.ask_number(sell_count_text, options)
 	if asked == null:
 		return
 	var count := int(asked)
 	var values := {"count": count, "item": item.name_for(count), "money": count * paid}
-	if await dialogue.confirm(sell_confirm_text, {"values": values}) and shops.sell(id, count):
-		await dialogue.say(sold_text, {"values": values})
+	var confirmed := shops.money_text(sell_confirm_text)
+	if await dialogue.confirm(confirmed, {"values": values}) and shops.sell(id, count):
+		await dialogue.say(shops.money_text(sold_text), {"values": values})
 
 
 func _on_bag_changed(_id: StringName, _count: int) -> void:

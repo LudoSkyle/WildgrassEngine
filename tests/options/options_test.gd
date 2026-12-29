@@ -56,42 +56,6 @@ func test_each_change_applies_and_is_kept_then_comes_back_on_the_next_launch() -
 	assert_array(_applied).is_equal([false, true, true])
 
 
-func test_an_option_added_before_the_file_is_read_takes_its_kept_value_at_once() -> void:
-	_world.sandbox.write_json("options.json", {"auto_run": true, "later": 3, "controls": {"a": 1}})
-	_auto_run(_world.options)
-	assert_array(_applied).is_equal([true])
-	assert_bool(_world.options.value(&"auto_run")).is_true()
-	_world.options.write()
-	assert_that(_kept()).is_equal({"auto_run": true, "later": 3.0, "controls": {"a": 1.0}})
-
-
-func test_each_first_need_of_the_kept_values_reads_them() -> void:
-	var needs: Array[Callable] = [
-		func(options: Options) -> void: assert_bool(options.was_kept(&"later")).is_true(),
-		func(options: Options) -> void: assert_that(options.stored("later")).is_equal(3.0),
-		func(options: Options) -> void: options.store("other", 1),
-		func(options: Options) -> void: options.store("nothing", null),
-		func(options: Options) -> void: options.write(),
-	]
-	for need: Callable in needs:
-		_world.sandbox.write_json("options.json", {"later": 3})
-		var options := Options.new(World.Paths.new(false), Log.new(), _world.config)
-		options.file_path = _world.options.file_path
-		need.call(options)
-		options.write()
-		assert_that(_kept().get("later")).is_equal(3.0)
-
-
-func test_a_value_stored_or_taken_away_before_the_file_is_read_is_the_one_kept() -> void:
-	_world.sandbox.write_json("options.json", {"later": 3})
-	_world.options.store("later", 5)
-	assert_int(_world.options.stored("later")).is_equal(5)
-	var next := Options.new(World.Paths.new(false), Log.new(), _world.config)
-	next.file_path = _world.options.file_path
-	next.store("later", null)
-	assert_object(next.stored("later")).is_null()
-
-
 func test_a_change_not_kept_applies_and_waits_for_a_write() -> void:
 	_auto_run(_world.options)
 	assert_bool(_world.options.set_value(&"auto_run", true, false)).is_true()

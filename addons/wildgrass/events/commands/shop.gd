@@ -7,6 +7,8 @@ extends WgEventCommand
 
 @export var goods: Array[StringName] = []
 @export var prices: Dictionary = {}
+## What it is paid in (`WgShopsService.currency`); empty: money.
+@export var currency := &""
 
 
 func run(running: _Run) -> bool:
@@ -14,7 +16,7 @@ func run(running: _Run) -> bool:
 	if shops == null:
 		running.events.report_unsupported("a shop (no shops service)")
 		return true
-	var screen := shops.open(goods, {"prices": prices})
+	var screen := shops.open(goods, {"prices": prices, "currency": currency})
 	if screen != null:
 		# Held weakly: the screen is freed once closed.
 		var shown: WeakRef = weakref(screen)

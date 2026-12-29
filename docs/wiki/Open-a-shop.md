@@ -1,10 +1,10 @@
-This page covers shops: opening one from an event or a script, the prices, limited shops and their stocks, what the screen asks, what the player bought, selling from the bag, and Pokémon shops.
+This page covers shops: opening one from an event or a script, the prices, limited shops and their stocks, what the screen asks, what the player bought, selling from the bag, Pokémon shops, and shops paid in tokens or points.
 
 > **Example:** the Viridian Mart's clerk sells Poké Balls, Potions and Antidotes at their prices. On the second floor of a department store, a collector sells one Choice Scarf and three Life Orbs: once sold, they are gone, even after a save.
 
 ## Principle
 
-`Wildgrass.shops` (a `WgShopsService`) works out what a shop shows and how many the player may buy; the `shop` screen (`WgShopScreen`) asks and buys. The money is the bag's (`Wildgrass.bag.money`).
+`Wildgrass.shops` (a `WgShopsService`) works out what a shop shows and how many the player may buy; the `shop` screen (`WgShopScreen`) asks and buys. The money is the bag's (`Wildgrass.bag.money`), unless the shop has a [currency of its own](#a-shop-in-another-currency).
 
 - **A shop's goods** are item ids, or the id of a **limited shop** you stocked. Each shows at its item's `price`, or the one you give.
 - **Not shown:** an unknown item (logged), one at a price of 0 or less, and one not `consumed` the bag already holds (a TM, a key item). A shop with nothing to show does not open.
@@ -30,7 +30,7 @@ This page covers shops: opening one from an event or a script, the prices, limit
 ## Steps
 
 1. **Price your items.** Give each item sold a `price` above 0.
-2. **Open a shop from an event.** Add the command `WgEventShop` to the clerk's page: `goods` (item ids), `prices` (item id → price, to sell some cheaper or dearer). The event waits until the shop closes (see [Event commands](Event-commands)).
+2. **Open a shop from an event.** Add the command `WgEventShop` to the clerk's page: `goods` (item ids), `prices` (item id → price, to sell some cheaper or dearer), `currency` (empty: money). The event waits until the shop closes (see [Event commands](Event-commands)).
 3. **Or from a script**, to know what was bought:
 
    ```gdscript
@@ -89,6 +89,85 @@ This page covers shops: opening one from an event or a script, the prices, limit
 
    A value `{money}` is written as your language writes money (see [Translate your game](Translate-your-game)).
 
+## A shop in another currency
+
+A prize counter takes tokens, a tower's clerk takes points. Two things: a service of yours that knows the currency, and the shop opened with its name. Your ordinary shops do not change.
+
+1. Create `res://scripts/game_shops.gd`. Here the tokens are a story value, so they are saved with the game:
+
+   ```gdscript
+   extends WgShopsService
+
+   const WORDS := {
+   	"wg.money.amount": "shop.tokens",
+   	"wg.money.title": "shop.tokens_title",
+   	"wg.shop.no_money": "shop.no_tokens",
+   	"wg.shop.confirm": "shop.confirm_tokens",
+   	"wg.shop.one": "shop.one_tokens",
+   }
+
+
+   func money() -> int:
+   	return int(Wildgrass.story.value(&"tokens")) if currency == &"tokens" else super()
+
+
+   func pay(amount: int) -> bool:
+   	if currency != &"tokens":
+   		return super(amount)
+   	if amount > money():
+   		return false
+   	Wildgrass.story.set_value(&"tokens", money() - amount)
+   	return true
+
+
+   func money_text(key: String) -> String:
+   	return WORDS.get(key, key) if currency == &"tokens" else key
+   ```
+
+2. In *Project Settings*, set `wildgrass/services/shops` to `res://scripts/game_shops.gd` (see [Configure the engine](Configure-the-engine)).
+3. Write the words in your translations: `shop.tokens` "{money} tokens", `shop.no_tokens` "You don't have enough tokens.", `shop.confirm_tokens` "{count} {item} for {money} tokens?"…
+4. Open the shop with its `currency`, and its prices in it:
+
+   ```gdscript
+   Wildgrass.shops.open([&"rare_candy"], {"currency": &"tokens", "prices": {&"rare_candy": 30}})
+   ```
+
+   `open_pokemon()` takes it too, and the command `WgEventShop` has the field.
+
+`currency` is the one of the shop open. The engine reads it from the screens each time: a message or a screen over the shop changes nothing, and once the shop is closed, or gone in any other way, it is empty again. There is nothing to put back.
+
+**To sell in it too**, open the bag with it, and answer three more methods:
+
+```gdscript
+Wildgrass.screens.open(&"bag", {"mode": &"sell", "currency": &"tokens"})
+```
+
+```gdscript
+func earn(amount: int) -> void:
+	if currency == &"tokens":
+		Wildgrass.story.set_value(&"tokens", money() + amount)
+	else:
+		super(amount)
+
+
+func max_money() -> int:
+	return 9999 if currency == &"tokens" else super()
+
+
+func sell_price(id: StringName) -> int:
+	return super(id) / 100 if currency == &"tokens" else super(id)
+```
+
+| Method to override | Answers | By default |
+|---|---|---|
+| `money()` | what the player has | the bag's money |
+| `pay(amount)` | takes it; false, nothing taken, if it cannot: "not enough" is said, nothing is given | `bag.spend()` |
+| `earn(amount)` | gives it, for a sale | `bag.add_money()` |
+| `max_money()` | the most the player may have: a sale stops there | the `bag` config's `max_money` |
+| `money_text(key)` | the words for `key`: `wg.money.amount`, `wg.money.title` (Studio's look), `wg.shop.no_money`, `confirm`, `one`, `tm`, `sell_confirm`, `sold` | `key` |
+
+A currency your service does not know is paid in money: `super()` answers for it. With no service of yours at all, the log says so once.
+
 ## The `shops` config
 
 | Field | Default | Meaning |
@@ -100,7 +179,7 @@ This page covers shops: opening one from an event or a script, the prices, limit
 
 | Call on `Wildgrass.shops` | Does |
 |---|---|
-| `open(goods, options)` | opens the `shop` screen and returns it, or null; options `prices`, `background` (true) |
+| `open(goods, options)` | opens the `shop` screen and returns it, or null; options `prices`, `currency`, `background` (true) |
 | `lines(goods, prices)` | what it would show: `{id, price, count}`, `count` -1 outside a limited shop |
 | `most(line)` | how many of a line the player may buy now |
 | `stock(shop, counts, replace)` | makes a limited shop or adds to it: `{id: count}`, or `[ids]` for one each; one for an item not consumed |
@@ -108,6 +187,9 @@ This page covers shops: opening one from an event or a script, the prices, limit
 | `stock_of(shop)`, `has(shop)` | its items and counts left; whether it was made |
 | `sell_price(id)` | what the bag is paid for one; 0: it cannot be sold |
 | `most_sold(id)` | how many the player may sell now: what the bag holds, no more than the money still takes |
+| `currency` | what the shop open is paid in, or the bag open to sell; empty: money |
+| `money()`, `pay(amount)`, `earn(amount)`, `max_money()`, `money_text(key)` | the money, in the `currency`; a game overrides them ([above](#a-shop-in-another-currency)) |
+| `cost_options(price)` | a number asked's options showing what it comes to, in the `currency`: for a shop screen of yours |
 | `sell(id, count)` | sells them: the items leave the bag, the money comes; false, nothing done, above `most_sold()` |
 | `open_pokemon(goods, options)` | opens the `shop` screen on Pokémon: entries, or a limited Pokémon shop's id; `prices` by species |
 | `pokemon_lines(goods, prices)` | what it would show: copies of the entries, `count` -1 outside a limited shop |

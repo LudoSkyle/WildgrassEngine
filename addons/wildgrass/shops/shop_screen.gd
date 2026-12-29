@@ -6,7 +6,8 @@
 ## points `wildgrass/screens/shop` to its own.
 ##
 ## `Wildgrass.shops.open(goods, options)` opens it; arguments: `goods` (item
-## ids, or a limited shop's id), `prices` (item id -> price), `background`
+## ids, or a limited shop's id), `prices` (item id -> price), `currency`
+## (what it is paid in, `WgShopsService.currency`), `background`
 ## (false hides the backdrop), and the services (the engine's).
 ## `Wildgrass.shops.open_pokemon()` opens it on Pokémon (`pokemon` true):
 ## each one's icon, name and price; below, its name, level and genus. One
@@ -82,6 +83,8 @@ var maker: WgPokemonService
 var species: WgSpeciesService
 ## The items bought, each once, in the order first bought.
 var bought: Array[StringName] = []
+## What the shop is paid in, as it was opened; empty: money.
+var currency := &""
 ## True for Pokémon; `bought` then holds species.
 var pokemon := false
 ## True if the shop closed itself, nothing left to show.
@@ -108,6 +111,7 @@ func _on_open(args: Dictionary) -> void:
 	maker = services.pokemon
 	species = services.species
 	pokemon = args.get("pokemon", false)
+	currency = StringName(str(args.get("currency", "")))
 	if (
 		shops == null
 		or bag == null
@@ -123,8 +127,8 @@ func _on_open(args: Dictionary) -> void:
 	var backdrop := get_node_or_null(background) as CanvasItem
 	if backdrop != null:
 		backdrop.visible = args.get("background", true)
-	bag.money_changed.connect(_show_money)
-	_show_money(bag.money)
+	bag.money_changed.connect(_on_money_changed)
+	_show_money(shops.money())
 	var tree := get_node_or_null(list) as Tree
 	if tree != null:
 		_Pointer.listen_rows(tree, _point_slot, _click_slot)
@@ -134,8 +138,8 @@ func _on_open(args: Dictionary) -> void:
 
 
 func _on_close() -> void:
-	if bag != null and bag.money_changed.is_connected(_show_money):
-		bag.money_changed.disconnect(_show_money)
+	if bag != null and bag.money_changed.is_connected(_on_money_changed):
+		bag.money_changed.disconnect(_on_money_changed)
 
 
 func _repeats(key: String) -> bool:
@@ -193,7 +197,9 @@ func lines() -> Array[Dictionary]:
 func shown_lines() -> Array[Array]:
 	var shown: Array[Array] = []
 	for line in _lines:
-		shown.append([_name_of(line), texts.label(price_text, {"money": line["price"]})])
+		shown.append(
+			[_name_of(line), texts.label(shops.money_text(price_text), {"money": line["price"]})]
+		)
 	return shown
 
 
@@ -309,7 +315,21 @@ func _show_pokemon(line: Dictionary) -> void:
 func _show_money(amount: int) -> void:
 	var label := get_node_or_null(money) as Label
 	if label != null:
-		label.text = texts.label(money_text, {"money": amount})
+		label.text = texts.label(shops.money_text(money_text), {"money": amount})
+
+
+func _on_money_changed(_amount: int) -> void:
+	_show_money(shops.money())
+
+
+## Takes `cost`, the money left shown; false, "not enough" said, if the
+## player no longer has it.
+func _take(cost: int) -> bool:
+	if not shops.pay(cost):
+		await dialogue.say(shops.money_text(no_money_text))
+		return false
+	_show_money(shops.money())
+	return true
 
 
 ## Buys the good under the cursor as the reference: the money checked; an
@@ -340,47 +360,42 @@ func _asked(line: Dictionary) -> Variant:
 	var id: StringName = line["id"]
 	var item := bag.item(id)
 	var price: int = line["price"]
-	if bag.money < price:
-		await dialogue.say(no_money_text)
+	if shops.money() < price:
+		await dialogue.say(shops.money_text(no_money_text))
 		return null
 	if not item.consumed and item.kind == &"tech":
 		var taught := {"number": _figures(texts.label(item.name)), "move": _move_of(item)}
 		taught["money"] = price
-		return 1 if await dialogue.confirm(tm_text, {"values": taught}) else null
+		return 1 if await dialogue.confirm(shops.money_text(tm_text), {"values": taught}) else null
 	if not item.consumed:
 		var one := {"count": 1, "item": item.name, "money": price}
-		return 1 if await dialogue.confirm(one_text, {"values": one}) else null
+		return 1 if await dialogue.confirm(shops.money_text(one_text), {"values": one}) else null
 	var most := shops.most(line)
 	if most <= 0:
 		await dialogue.say(full_text)
 		return null
 	var plural := item.name_for(2)
-	var count: Variant = await (
-		dialogue
-		. ask_number(
-			how_many_text,
-			{
-				"min": 1,
-				"max": most,
-				"default": 1,
-				"cost": price,
-				"values": {"item": plural, "vowel": begins_with_vowel(texts.label(item.name))},
-			}
-		)
-	)
+	var asked := shops.cost_options(price)
+	asked.merge({"min": 1, "max": most, "default": 1})
+	asked["values"] = {"item": plural, "vowel": begins_with_vowel(texts.label(item.name))}
+	var count: Variant = await dialogue.ask_number(how_many_text, asked)
 	if count == null or is_closed():
 		return null
 	var values := {"count": count, "item": item.name_for(count), "money": count * price}
-	return count if await dialogue.confirm(confirm_text, {"values": values}) else null
+	return (
+		count
+		if await dialogue.confirm(shops.money_text(confirm_text), {"values": values})
+		else null
+	)
 
 
 func _pay(line: Dictionary, count: int) -> void:
 	var id: StringName = line["id"]
 	var cost := count * int(line["price"])
-	if not bag.can_add(id, count) or bag.money < cost:
+	if not bag.can_add(id, count) or shops.money() < cost:
 		return
 	await dialogue.say(thanks_text)
-	if is_closed() or not bag.spend(cost):
+	if is_closed() or not await _take(cost):
 		return
 	if audio != null:
 		audio.play(&"buy")
@@ -399,14 +414,14 @@ func _pay(line: Dictionary, count: int) -> void:
 ## Whether the player buys the Pokémon: the money checked, then room for
 ## it in the party or the boxes; Yes or No.
 func _asked_pokemon(line: Dictionary) -> bool:
-	if bag.money < int(line["price"]):
-		await dialogue.say(no_money_text)
+	if shops.money() < int(line["price"]):
+		await dialogue.say(shops.money_text(no_money_text))
 		return false
 	if not party.can_receive():
 		await dialogue.say(no_room_text)
 		return false
 	var one := {"count": 1, "item": species.find(line["species"]).name, "money": line["price"]}
-	return await dialogue.confirm(one_text, {"values": one})
+	return await dialogue.confirm(shops.money_text(one_text), {"values": one})
 
 
 ## The Pokémon made from its line, its options too; "thank you", then, if there is still
@@ -417,7 +432,7 @@ func _pay_pokemon(line: Dictionary) -> void:
 	if made == null:
 		return
 	await dialogue.say(thanks_text)
-	if is_closed() or not party.can_receive() or not bag.spend(int(line["price"])):
+	if is_closed() or not party.can_receive() or not await _take(int(line["price"])):
 		return
 	party.receive(made)
 	if line["species"] not in bought:
