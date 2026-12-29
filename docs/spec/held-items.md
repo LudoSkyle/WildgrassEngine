@@ -33,7 +33,7 @@ Tests: `tests/battle/abilities_items_test.gd::test_an_ability_and_an_item_are_th
   holder's item is asked, **then** the game's effect.
 
 Tests: `tests/battle/abilities_items_test.gd::test_one_the_engine_has_no_effect_for_does_nothing`,
-`tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_ignored`
+`tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_logged`
 
 ### HLD-003 An item's banner shows the item's name over its holder
 
