@@ -181,6 +181,76 @@ func test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own() -
 	assert_that(_node(screen, "Bag").position).is_equal(Vector2(43, 74))
 
 
+## The bag open on `crafts`, a pocket of the game's between Items and
+## Favourites, the look's `pocket_icons` as `icons`.
+func _open_crafts(icons: Dictionary) -> WgStudioBagScreen:
+	_world.config.add_source(&"look", func() -> Dictionary: return {"pocket_icons": icons})
+	(
+		_world
+		. sandbox
+		. write_json(
+			"config/bag.json",
+			{
+				"pockets":
+				[
+					{"id": "items", "name": "Items"},
+					{"id": "crafts", "name": "Crafts"},
+					{"id": "favourites", "name": "Favourites", "registered": true},
+				]
+			}
+		)
+	)
+	# Read again, had the bag read it already.
+	_world.config.add_source(&"bag", func() -> Dictionary: return {})
+	return _open({"pocket": &"crafts"})
+
+
+func _pocket_regions(screen: WgStudioBagScreen) -> Array:
+	return _node(screen, "Pockets").get_children().map(
+		func(cell: TextureRect) -> Rect2: return (cell.texture as AtlasTexture).region
+	)
+
+
+func test_a_pocket_of_the_game_s_shows_the_cell_the_look_names() -> void:
+	var screen := _open_crafts({"crafts": 3, "items": 1})
+	assert_array(_pocket_regions(screen)).is_equal(
+		[Rect2(20, 0, 20, 23), Rect2(60, 0, 20, 23), Rect2(140, 0, 20, 23)]
+	)
+	assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 174, 56, 58))
+
+
+func test_a_pocket_of_the_game_s_with_no_cell_or_a_wrong_one_shows_the_items() -> void:
+	for icons: Dictionary in [{}, {"crafts": -1}, {"crafts": 8}]:
+		var screen := _open_crafts(icons)
+		assert_array(_pocket_regions(screen)).is_equal(
+			[Rect2(0, 0, 20, 23), Rect2(0, 0, 20, 23), Rect2(140, 0, 20, 23)]
+		)
+		assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 0, 56, 58))
+		screen.close()
+
+
+func test_sheets_of_another_size_keep_eight_cells_while_none_is_named_after_them() -> void:
+	for picture: String in ["bag/pockets_active", "bag/pockets_inactive"]:
+		Image.create(320, 46, false, Image.FORMAT_RGBA8).save_png(_folder + "%s.png" % picture)
+	assert_array(_pocket_regions(_open_crafts({"crafts": 7}))).is_equal(
+		[Rect2(0, 0, 40, 46), Rect2(280, 0, 40, 46), Rect2(280, 0, 40, 46)]
+	)
+
+
+func test_the_sheets_hold_the_game_s_cells_after_studio_s() -> void:
+	for picture: Array in [
+		["bag/pockets_active", 200, 23], ["bag/pockets_inactive", 200, 23], ["bag/bag", 56, 522]
+	]:
+		Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8).save_png(
+			_folder + "%s.png" % picture[0]
+		)
+	var screen := _open_crafts({"crafts": 8})
+	assert_array(_pocket_regions(screen)).is_equal(
+		[Rect2(0, 0, 20, 23), Rect2(160, 0, 20, 23), Rect2(140, 0, 20, 23)]
+	)
+	assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 464, 56, 58))
+
+
 func test_the_mouse_reaches_the_buttons_and_the_pockets_through_their_pictures() -> void:
 	var screen := _open()
 	_world.screens.advance(1.0)

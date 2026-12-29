@@ -538,3 +538,22 @@ in it would not look right. Chosen 2026-12-22.
 Tests: `tests/studio/message_kit_look_test.gd::test_the_kits_are_read_as_the_game_starts_and_freed_with_the_look`,
 `tests/studio/message_kit_look_test.gd::test_the_box_prepared_has_read_its_kits`,
 `tests/studio/message_kit_look_test.gd::test_a_kit_that_is_no_object_is_left_out_a_missing_picture_or_field_does_without`
+
+### SLK-043 A pocket of the game's shows the cell the look names, in the bar and as the bag's drawing
+
+`pocket_icons` gives a pocket's cell, from 0, in the pockets' two sheets and
+the bags' two. A pocket not named shows Studio's own cell; one of the
+game's, or one whose cell a sheet has not, the items'. Studio's sheets hold
+eight cells; a game adds its own after them, of the same size (20 wide in
+the pockets', 58 high in the bags'), and a sheet left as Studio's shows the
+items' cell.
+
+- **Given** `crafts` 3 and `items` 1, **when** the bag opens on `crafts`,
+  **then** the cells at 60 and 20, the bag's fourth drawing.
+- **Given** `crafts` 8, **then** the items' in Studio's sheets; the ninth in
+  sheets 200 wide and 522 high, the others where they were.
+
+Tests: `tests/studio/bag_look_test.gd::test_a_pocket_of_the_game_s_shows_the_cell_the_look_names`,
+`tests/studio/bag_look_test.gd::test_a_pocket_of_the_game_s_with_no_cell_or_a_wrong_one_shows_the_items`,
+`tests/studio/bag_look_test.gd::test_the_sheets_hold_the_game_s_cells_after_studio_s`,
+`tests/studio/bag_look_test.gd::test_sheets_of_another_size_keep_eight_cells_while_none_is_named_after_them`

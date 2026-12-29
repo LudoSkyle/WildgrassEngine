@@ -20,8 +20,10 @@ var _config: _ConfigRegistry
 var _options: Dictionary[StringName, Dictionary] = {}
 ## id -> its value, kept or not yet.
 var _values: Dictionary[StringName, Variant] = {}
-## Values read from the file for options not added yet.
+## What the file kept, read at the first need of it (`_kept_values()`): an
+## option may be added before the engine has started.
 var _read: Dictionary = {}
+var _was_read := false
 var _dialogue: _Dialogue
 var _texts: _Texts
 
@@ -59,7 +61,7 @@ func add_option(id: StringName, option: Dictionary) -> bool:
 		_options.erase(id)
 		return false
 	var key := str(id)
-	var kept: Variant = _read.get(key, option.get("default"))
+	var kept: Variant = _kept_values().get(key, option.get("default"))
 	if _read.has(key) and not values.is_empty() and _index(values, kept) < 0:
 		log.warn(
 			&"options",
@@ -92,7 +94,7 @@ func values_of(id: StringName) -> Array:
 
 ## True if the player's machine kept a value for `id`.
 func was_kept(id: StringName) -> bool:
-	return _read.has(str(id))
+	return _kept_values().has(str(id))
 
 
 func value(id: StringName) -> Variant:
@@ -152,8 +154,10 @@ func text_of(id: StringName) -> String:
 	return str(value(id))
 
 
-## Reads the kept options; each option added since takes its value from them.
+## Reads the kept options again; each option added since takes its value from
+## them. The first need of them reads them too.
 func read() -> void:
+	_was_read = true
 	_read = {}
 	if not FileAccess.file_exists(file_path):
 		return
@@ -170,21 +174,21 @@ func read() -> void:
 ## What the player's machine keeps under `key`, beside the options (the
 ## controls' bindings); null if nothing.
 func stored(key: String) -> Variant:
-	return _read.get(key)
+	return _kept_values().get(key)
 
 
 ## Keeps `value` under `key`, beside the options, written by the next
 ## `write()`; null takes it away.
 func store(key: String, value: Variant) -> void:
 	if value == null:
-		_read.erase(key)
+		_kept_values().erase(key)
 	else:
-		_read[key] = value
+		_kept_values()[key] = value
 
 
 ## Keeps every option's value, and those read for options not added.
 func write() -> void:
-	var kept := _read.duplicate()
+	var kept := _kept_values().duplicate()
 	for id: StringName in _values:
 		kept[str(id)] = _values[id]
 	DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())
@@ -336,6 +340,12 @@ func add_battle_style_option(battles: WgBattlesService) -> void:
 			"apply": _apply_battle_style.bind(battles),
 		}
 	)
+
+
+func _kept_values() -> Dictionary:
+	if not _was_read:
+		read()
+	return _read
 
 
 func _apply(id: StringName) -> void:

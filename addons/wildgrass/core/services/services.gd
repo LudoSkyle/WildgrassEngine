@@ -106,6 +106,8 @@ var autosave: WgAutosave
 var debug: WgDebugService
 ## The engine's debug tools, on the `engine` page.
 var debug_tools: WgDebugToolsService
+## The names of the services made (`make()`): those a setting can replace.
+var _made: Array[StringName] = []
 
 
 ## Makes every service not set yet and links them. `parent` gets the nodes
@@ -422,6 +424,7 @@ func is_map_still() -> bool:
 
 
 func make(service_name: StringName, default: GDScript, args: Array = []) -> Object:
+	_made.append(service_name)
 	var script := default
 	var path := str(ProjectSettings.get_setting(SETTING_PREFIX + service_name, ""))
 	if not path.is_empty():
@@ -436,6 +439,26 @@ func make(service_name: StringName, default: GDScript, args: Array = []) -> Obje
 				)
 			)
 	return script.callv(&"new", args)
+
+
+## Warns of each `wildgrass/services/<name>` setting that replaces nothing:
+## no service is made under that name (misspelled, or not replaceable). For
+## the engine, once its modules have started: they make services too.
+func warn_unused_settings() -> void:
+	for property: Dictionary in ProjectSettings.get_property_list():
+		var setting := str(property["name"])
+		if (
+			setting.begins_with(SETTING_PREFIX)
+			and not StringName(setting.trim_prefix(SETTING_PREFIX)) in _made
+			and not str(ProjectSettings.get_setting(setting)).is_empty()
+		):
+			log.warn(
+				&"engine",
+				(
+					"project setting %s replaces nothing: no replaceable service has that name"
+					% setting
+				)
+			)
 
 
 func _register_configs() -> void:
