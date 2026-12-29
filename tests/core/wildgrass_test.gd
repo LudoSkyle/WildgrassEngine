@@ -202,6 +202,22 @@ func test_the_autoload_provides_every_service() -> void:
 	)
 
 
+func test_an_option_added_before_the_engine_is_ready_keeps_the_player_s_value() -> void:
+	var engine := _start_engine()
+	_sandbox.write_json("options.json", {"mine": 3})
+	engine.options.file_path = _sandbox.root + "options.json"
+	engine.options.add_option(&"mine", {"values": [1, 2, 3], "default": 1})
+	add_child(engine)
+	assert_int(engine.options.value(&"mine")).is_equal(3)
+	engine.options.write()
+	var kept: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(engine.options.file_path)
+	)
+	assert_float(kept["mine"]).is_equal(3.0)
+	await engine.ready_for_game
+	remove_child(engine)
+
+
 func test_engine_ready_hooks_run_once_after_the_scene_is_ready_then_the_signal() -> void:
 	var engine := _start_engine()
 	var order: Array[String] = []
