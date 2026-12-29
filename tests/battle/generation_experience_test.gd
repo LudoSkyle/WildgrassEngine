@@ -176,7 +176,7 @@ func test_scaled_each_sharing_divides_by_5() -> void:
 		assert_array(_shares(battle)).is_equal(expected)
 
 
-func test_one_caught_gives_from_the_sixth_only() -> void:
+func _give_master_balls() -> void:
 	var ball := WgItem.new()
 	ball.id = &"master_ball"
 	ball.kind = &"ball"
@@ -184,6 +184,10 @@ func test_one_caught_gives_from_the_sixth_only() -> void:
 	ball.data = {"catch_rate": 255.0, "always": true}
 	_world.items.register(ball)
 	_world.bag.add(&"master_ball", 5)
+
+
+func test_one_caught_gives_from_the_sixth_only() -> void:
+	_give_master_balls()
 	for case: Array in [[5, 0, 0], [6, 142, 2]]:
 		var own := _world.make(&"plainmon")
 		var before := own.experience
@@ -193,3 +197,21 @@ func test_one_caught_gives_from_the_sixth_only() -> void:
 		assert_array([own.experience - before, int(own.evs.get(&"attack", 0))]).is_equal(
 			[case[1], case[2]]
 		)
+
+
+## The `battle_experience` hook, for the foe caught only: 50 to each.
+func _fifty_if_caught(shares: Array, battle: WgBattle, foe: WgBattler) -> Array:
+	if foe != battle.caught:
+		return shares
+	return shares.map(func(share: Array) -> Array: return [share[0], 50, false])
+
+
+func test_the_battle_experience_hook_is_asked_for_one_caught() -> void:
+	_give_master_balls()
+	_world.hooks.add(&"battle_experience", &"test", _fifty_if_caught)
+	var own := _world.make(&"plainmon")
+	var before := own.experience
+	var battle := _battle(6, [own])
+	battle.choose(WgBattleChoice.use_item(&"master_ball"))
+	assert_str(battle.result).is_equal("caught")
+	assert_int(own.experience - before).is_equal(50)

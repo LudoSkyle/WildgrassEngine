@@ -88,6 +88,7 @@ The result:
 | `can_flee` | the player may run away | `true` |
 | `can_lose` | losing does not send the player back | `false` |
 | `foe_flees` | the foe runs away as soon as nothing holds it in (Mean Look, Wrap), after the moves of priority −7 and up, by speed against those of −7; held, it thinks as a trainer's AI of level 3 | `false` |
+| `battle_script` | the battle's own `WgBattleScript`, a new one each battle: its rules, its lines (see [Change a battle's rules](Change-battle-rules)); the `wild_encounter` hook may add it | none |
 | `safari` | a Safari battle ([below](#a-safari-battle)): one against one, whatever is beside the foe | `false`; `true` during a visit (see [Set up a Safari Zone](Set-up-a-Safari-Zone)) |
 | `tool` | a rod (`old_rod`…): the Lure and Dive Balls read it | empty |
 

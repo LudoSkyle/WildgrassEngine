@@ -548,7 +548,6 @@ func _ready() -> void:
 		display.apply(config.get_config(&"display") as WgDisplayConfig, get_window())
 	display.show_pointer(config.get_config(&"display") as WgDisplayConfig, get_tree().root)
 	texts.apply_default()
-	options.read()
 	options.add_engine_options(dialogue, texts)
 	audio.setup()
 	options.add_volume_options(audio.config().buses)

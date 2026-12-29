@@ -7,7 +7,7 @@ This page covers the player's options: the engine's own, adding one of yours, th
 `Wildgrass.options` (a `WgOptionsService`) keeps the options. An option is an **id** and a dictionary: its `values`, its `default`, and `apply`, a callable given the value.
 
 - **Kept on the player's machine**, in `user://options.json`, apart from any saved game: one set for every game.
-- A value is **applied at once** when it changes, and when the option is added (the value kept, else the default).
+- A value is **applied at once** when it changes, and when the option is added (the value kept, else the default), whenever that is: an autoload before or after `Wildgrass`, or a scene.
 - The options screen shows the ids of the `options` config's `order` that an option has, **with two values or more**.
 - Every name, description and value text is a key of your translations, or plain text.
 
