@@ -222,6 +222,21 @@ func test_start_trainer_gives_the_battle_its_script() -> void:
 	assert_bool(said.begun).is_true()
 
 
+func test_start_wild_gives_the_battle_its_script() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var scripts := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		scripts.append(screen.battle.setup.battle_script)
+	var said := Said.new()
+	for more: Dictionary in [{"battle_script": said}, {}]:
+		var found := {"species": &"flamon", "level": 2}.merged(more)
+		_world.inputs.assign(["ui_accept", "ui_accept"])
+		var start := func() -> StringName: return await _world.battles.start_wild(found)
+		assert_str(await _world.run(start)).is_equal("won")
+	assert_array(scripts).is_equal([said, null])
+	assert_bool(said.begun).is_true()
+
+
 func test_a_trainer_s_own_script_is_its_battles_unless_start_trainer_gives_one() -> void:
 	var joey := WgTrainer.new()
 	joey.id = &"joey"

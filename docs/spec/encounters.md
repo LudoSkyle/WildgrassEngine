@@ -290,6 +290,20 @@ A cancelled one is not counted.
 
 Tests: `tests/wild/step_test.gd::test_the_hook_may_change_or_cancel_and_start_may_be_replaced`
 
+### ENC-077 A wild battle takes a script of its own
+
+`start_wild()`'s `battle_script`, as `start_trainer()`'s (BTL-119). The
+`wild_encounter` hook may add it to the Pokémon found.
+
+- **Given** a wild Pokémon found with a `battle_script`, **when** its battle
+  is played, **then** the script's moments are called; with none, nothing
+  is.
+
+Tests: `tests/battle/battle_script_screen_test.gd::test_start_wild_gives_the_battle_its_script`
+
+Why: a rule for some wild battles alone made a game write `start_wild()`
+again. Chosen 2026-12-29.
+
 ### ENC-023 A wild Pokémon met starts its wild battle; a game may replace what follows
 
 - **Given** the engine's services, **when** a wild Pokémon is met,

@@ -174,7 +174,8 @@ func seed(value: int) -> void:
 ## `pokemon`, a Pokémon ready, fought instead, as a script's: it keeps
 ## what the battle did to it (HP, status, PP), as the reference's;
 ## `can_flee`, true, and `can_lose`, false, from the event that starts it;
-## `foe_flees`, false, a foe running away as soon as it may); a double
+## `foe_flees`, false, a foe running away as soon as it may;
+## `battle_script`, none, the battle's own `WgBattleScript`); a double
 ## against it and the first of its `others` (step 8), a triple against it
 ## and the first two; a horde, its first three on the field and the others
 ## each coming as one falls; the trainers `wild_allies()` names beside the
@@ -218,6 +219,7 @@ func start_wild(found: Dictionary) -> StringName:
 	)
 	setup.can_lose = bool(found.get("can_lose", false))
 	setup.foe_flees = bool(found.get("foe_flees", false))
+	setup.battle_script = found.get("battle_script") as WgBattleScript
 	experience_rules(setup)
 	catch_rules_of(setup, found)
 	var battle := create(setup)
