@@ -512,8 +512,8 @@ func picture(kind: StringName) -> Texture2D:
 	return found
 
 
-## Asks `fetcher` (`Wildgrass.data.fetch()`) for its picture of `kind` in
-## Godot's threads, so that it is there when it shows; an egg's, its form's
+## Asks `fetcher` (`Wildgrass.data.fetch()`) for its picture of `kind`, read in
+## a thread, so that it is there when it shows; an egg's, its form's
 ## own egg picture only.
 func fetch_picture(kind: StringName, fetcher: Callable) -> void:
 	var form := form_data()
@@ -525,7 +525,7 @@ func fetch_picture(kind: StringName, fetcher: Callable) -> void:
 		form.fetch_picture(kind, is_shiny(), gender == Gender.FEMALE, fetcher)
 
 
-## True while its picture of `kind` is read in Godot's threads
+## True while its picture of `kind` is read in a thread
 ## (`fetch_picture()`).
 func is_fetching_picture(kind: StringName) -> bool:
 	var form := form_data()

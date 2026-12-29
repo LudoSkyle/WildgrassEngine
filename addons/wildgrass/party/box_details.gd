@@ -4,8 +4,8 @@
 ## Pokérus or cured), nature, ability and item; an egg shows its picture
 ## and its name only; an empty place, nothing. The box screen shows it and
 ## hides it (`WgBoxesScreen.details`, `show_panel()`); a look may slide it
-## or cycle its last lines (`_show_details()`). Its front picture is read in Godot's threads
-## and shown once read.
+## or cycle its last lines (`_show_details()`). Its front picture is read in
+## a thread and shown once read.
 class_name WgBoxDetails
 extends Panel
 
@@ -58,7 +58,7 @@ func show_panel(shown: bool) -> void:
 	visible = shown
 
 
-## Its front picture, once Godot's threads have read it.
+## Its front picture, once read in a thread.
 func _process(_delta: float) -> void:
 	_show_front()
 
