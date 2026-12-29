@@ -349,7 +349,7 @@ static func _foes_have(battle: WgBattle, user: WgBattler, category: int) -> bool
 ## Rain Dance, Sunny Day…: 0.8, low when its weather would not start (on
 ## already, or refused by a primal weather).
 static func _weather(battle: WgBattle, move: WgMove, _user: WgBattler, _target: WgBattler) -> float:
-	var weather: StringName = _WeatherMove.WEATHERS.get(move.id, &"")
+	var weather := _Weather.of_move(battle, move, _WeatherMove.WEATHERS)
 	var futile := not _Weather.appliable(battle, weather)
 	return 0.8 * (low_odd(battle) if futile else 1.0)
 

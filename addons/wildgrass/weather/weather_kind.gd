@@ -8,7 +8,8 @@ extends Resource
 @export var name := ""
 ## `none`, `rain`, `hail`, `snow`, `sandstorm`, `sun`, `fog`: what battles
 ## read. `hail` hurts, `snow` shields Ice types: a map drawn in snow may be
-## either.
+## either. Or a weather the game registered
+## (`Wildgrass.battles.register_effect()`).
 @export var category: StringName = &"none"
 
 @export_group("Particles")

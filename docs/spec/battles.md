@@ -921,6 +921,60 @@ Tests: `tests/battle/own_status_test.gd::test_a_game_s_burn_takes_the_place_of_t
 
 Tests: `tests/battle/own_status_test.gd::test_the_config_gives_it_a_catch_rate`
 
+## A game's own weather
+
+### BTL-389 A game's own weather, registered, is started by the move of its name, for the turns of any weather
+
+`register_effect(&"weather", id, script)`, the script a `WgBattleEffect`.
+
+- **Given** `ash` registered and a move `ash` of the `weather` procedure,
+  **when** it is used, **then** `wg.battle.ash` is said and its effect acts
+  at the turn's end; on its fifth turn, `wg.battle.ash.ended` is said, and
+  its effect does no more. The same move while it is on fails.
+- **Given** its user holding a rock, or nothing, **when** it starts,
+  **then** it lasts no longer.
+- **Given** it on already, **when** the AI weighs the move, **then** low.
+
+Tests: `tests/battle/own_weather_test.gd::test_a_move_of_its_name_starts_it_for_five_turns_its_effect_acting_but_on_the_last`,
+`tests/battle/own_weather_test.gd::test_no_rock_lengthens_it_nor_an_empty_hand`,
+`tests/battle/own_weather_test.gd::test_the_ai_weighs_its_move_low_once_it_is_on`
+
+### BTL-390 A map weather's `category` may be a game's own weather, on for the whole battle
+
+- **Given** a map whose weather is of category `ash`, **when** a battle
+  starts, **then** `ash` is on, unsaid, and never ends; a category no one
+  knows gives none.
+
+Tests: `tests/battle/own_weather_test.gd::test_a_map_weather_s_category_may_be_its_name`,
+`tests/battle/own_weather_test.gd::test_the_map_s_lasts_the_whole_battle_unsaid`
+
+### BTL-391 A game's own weather is not felt under Air Lock, its turns going on
+
+- **Given** Air Lock on the field, **when** the turns end, **then** its
+  effect does nothing, and it ends in its time.
+
+Tests: `tests/battle/own_weather_test.gd::test_its_factor_counts_but_not_under_air_lock_its_turns_going_on`
+
+### BTL-392 `battle.start_weather()` starts a weather by the rules of a move
+
+- **Given** no weather, **when** it is called for `ash`, **then** it starts;
+  again, false; for `rain`, rain takes its place.
+- **Given** a primal weather, **when** it is called, **then** its words of
+  refusal are said and nothing starts.
+- **Given** a name no one knows, **when** it is called, **then** it is
+  logged: false.
+
+Tests: `tests/battle/own_weather_test.gd::test_start_weather_follows_the_rules_of_a_move`,
+`tests/battle/own_weather_test.gd::test_start_weather_logs_one_no_one_knows`
+
+### BTL-393 A game's script for one of the engine's weathers takes its place
+
+- **Given** a script registered for `sandstorm`, **when** the turn ends,
+  **then** the script alone acts; for `rain`, Water moves are not
+  strengthened, and Swift Swim still doubles the Speed.
+
+Tests: `tests/battle/own_weather_test.gd::test_a_game_s_sandstorm_takes_the_place_of_the_engine_s_its_readers_going_on`
+
 ## Running away
 
 ### BTL-048 The faster always gets away; its stages do not count

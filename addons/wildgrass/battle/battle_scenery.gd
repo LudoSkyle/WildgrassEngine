@@ -33,15 +33,18 @@ static func fill(battles: WgBattlesService, setup: WgBattleSetup) -> Texture2D:
 
 
 ## The battle's name of the weather shown on the current map: `rain`,
-## `sunny`, `sandstorm`, `hail`, `snow`, `fog`; empty for none. A map inside shows
-## none, unless the `weather` config's `outside_only` is off.
+## `sunny`, `sandstorm`, `hail`, `snow`, `fog`, or the
+## category itself, a weather the game registered; empty for none. A map
+## inside shows none, unless the `weather` config's `outside_only` is off.
 static func map_weather(battles: WgBattlesService) -> StringName:
 	var map: WgMap = battles.maps.current if battles.maps != null else null
 	if battles.weather == null or map == null:
 		return &""
 	if not map.outside and battles.weather.config().outside_only:
 		return &""
-	return BATTLE_WEATHERS.get(battles.weather.weather().category, &"")
+	var category := battles.weather.weather().category
+	var own := battles.effect_script(&"weather", category) != null
+	return BATTLE_WEATHERS.get(category, category if own else &"")
 
 
 ## The battle's place under the player (design 41, batch 12): its tile's

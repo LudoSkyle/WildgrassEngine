@@ -41,6 +41,7 @@ const _BattleMoveUse := preload("res://addons/wildgrass/battle/battle_move_use.g
 const _BattleComingAndGoing := preload("res://addons/wildgrass/battle/battle_coming_and_going.gd")
 const _BattleTurnEnd := preload("res://addons/wildgrass/battle/battle_turn_end.gd")
 const _BattleSafari := preload("res://addons/wildgrass/battle/battle_safari.gd")
+const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _BattleSides := preload("res://addons/wildgrass/battle/battle_sides.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
@@ -751,6 +752,12 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 		if forced != null:
 			return forced
 	return null
+
+
+## Starts `weather`, the engine's or the game's, as a move of `launcher`
+## would (`start()` of `effects/weather.gd`); false if it is on already.
+func start_weather(weather: StringName, launcher: WgBattler = null) -> bool:
+	return _Weather.start(self, weather, launcher)
 
 
 ## The end of turn (`battle_turn_end.gd`).
