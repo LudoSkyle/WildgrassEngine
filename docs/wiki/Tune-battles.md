@@ -103,6 +103,22 @@ An event's list can then branch on how its battle ended:
 | `ev_doubling_items` | `["macho_brace"]` | held, EVs ×2 |
 | `ev_items`, `ev_item_bonus` | the Power items → their stat; `4` | held, this many EVs more in that stat |
 
+A formula of your own goes in the filter hook `battle_experience(shares, battle, foe)`, run once for each foe knocked out, or caught (then `battle.caught` is `foe`). `shares` holds a `[receiver, amount, boosted]` for each Pokémon that gains: a `WgBattler`, its experience by the engine's formula, and whether its line says "a boosted amount". Return them changed, fewer or more; an amount of 0 gives nothing and says nothing. The lines, the gauges, the levels and the moves learnt follow. The EVs do not change.
+
+```gdscript
+Wildgrass.hooks.add(&"battle_experience", &"my_game", _half_at_30)
+
+
+## Half as much from level 30.
+func _half_at_30(shares: Array, _battle: WgBattle, _foe: WgBattler) -> Array:
+	for share: Array in shares:
+		if share[0].level >= 30:
+			share[1] = share[1] / 2
+	return shares
+```
+
+With `no_experience_flag` on, the hook is not run.
+
 **Losing**
 
 | Field | Default | Meaning |

@@ -31,9 +31,9 @@ Tests: `tests/battle/abilities_items_test.gd::test_one_the_engine_has_no_effect_
 
 - **Given** a game registering its own effect under an engine's symbol,
   **when** a battler's effect is made, **then** it is the game's; a kind
-  the battle doesn't know is ignored.
+  the battle doesn't know is logged and registers nothing.
 
-Tests: `tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_ignored`
+Tests: `tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_logged`
 
 ### ABL-004 The effects are asked in order: each battler's own, the weather, the field's, the abilities, the items
 

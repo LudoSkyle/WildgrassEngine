@@ -96,6 +96,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `roamer_move` | `map: StringName`, `roamer: WgRoamer`, `here: StringName` | the map a roaming Pokémon goes to, the player on `here`; the engine's `wildgrass_roaming` is the reference's rule (see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 | `quest_match` | `matches: bool`, `objective: WgQuestObjective`, `target: Variant` | whether what was recorded counts toward the objective (see [Set up a quest](Set-up-a-quest)) |
 | `battle_player_picture` | `picture: Texture2D`, `battle: WgBattle` | the player's picture from behind as a battle plays, the `battle` config's `player_picture` or null; another for a hero whose look changed (see [Tune battles](Tune-battles)) |
+| `battle_experience` | `shares: Array`, `battle: WgBattle`, `foe: WgBattler` | who gains what from `foe`, knocked out or caught: `[receiver: WgBattler, amount: int, boosted: bool]` each (see [Tune battles](Tune-battles)) |
 | `evolution_check` | `value: Variant` (null), `pokemon: WgPokemon`, `condition: Dictionary` | true or false for an evolution condition the engine does not know; the value unchanged otherwise (see [Make Pokémon grow](Make-Pokemon-grow)) |
 
 ## The engine's own handlers

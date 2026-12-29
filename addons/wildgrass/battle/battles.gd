@@ -742,10 +742,16 @@ func ai_weighing_of(procedure: StringName, level: int) -> Dictionary:
 
 ## Makes `script` the effect of an ability (`kind` `ability`, a
 ## `WgAbilityEffect`) or a held item (`item`, a `WgItemEffect`) of that
-## symbol; a game's wins over the engine's.
+## symbol; a game's wins over the engine's. Another `kind` is logged, and
+## does nothing.
 func register_effect(kind: StringName, symbol: StringName, script: GDScript) -> void:
-	if _effects.has(kind):
-		_effects[kind][symbol] = script
+	if not _effects.has(kind):
+		log.warn(
+			&"battle",
+			"no effects of kind '%s' (%s): '%s' not registered" % [kind, _effects.keys(), symbol]
+		)
+		return
+	_effects[kind][symbol] = script
 
 
 ## The effect of an ability or a held item (`kind` `ability` or `item`);

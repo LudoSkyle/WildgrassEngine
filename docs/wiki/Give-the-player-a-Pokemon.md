@@ -109,6 +109,15 @@ Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: s
 | `pokerus`, `conditions` | Pokérus (see [Make Pokémon grow](Make-Pokemon-grow#the-pokérus)); contest conditions |
 | `evolution_count` | what its counting evolution counted in battle (see [Make Pokémon grow](Make-Pokemon-grow#evolution-conditions)) |
 | `ribbons`, `title_ribbon` | see [Add a ribbon](Add-a-ribbon) |
+| `extra` | your game's own values, empty by default: see below |
+
+**Values of your own** go in `extra`, a Dictionary: the language it was caught in, a mark, a count. They are saved with the Pokémon, wherever it is kept (party, boxes, day care), and come back in their type (`int`, `StringName`, `Vector2i`…); an object is not kept. Start your keys with your game's or your plugin's name if others may add theirs.
+
+```gdscript
+pokemon.extra[&"language"] = &"fr"
+if pokemon.extra.get(&"language", &"en") != &"en":
+	print("From abroad")
+```
 
 Its stats, each division rounded down: HP is `(IV + 2 × base + EV / 4) × level / 100 + 10 + level` (Shedinja: 1); the others `((2 × base + EV / 4 + IV) × level / 100 + 5) × nature / 100`.
 
