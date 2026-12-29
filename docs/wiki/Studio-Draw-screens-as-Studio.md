@@ -129,6 +129,7 @@ The quests' banner: the import writes `config/quest_banner.json` from the look (
 | `foe_platform_shift`, `player_platform_shift` | `{"x": 0, "y": 0}` | how far each platform is from its place, in game pixels; a positive `y` is lower |
 | `menu_icons` | `pokedex` 0, `pokemon` 1, `bag` 2, `trainer_card` 3, `options` 4, `save` 5, `exit` 6 | a menu entry's row in `menu_icons.png`; an entry with none shows no icon |
 | `menu_girl_bag` | `7` | the Bag's row when a girl is played |
+| `pocket_icons` | none | a pocket → its cell, from 0, in the bag's sheets ([a pocket of your own](#a-pocket-of-your-own)); one not named shows Studio's own cell, a pocket of yours the Items' |
 | `type_rows` | `normal` 1 … `fairy` 18 | a type's row in the types' sheet (`types_<language>.png`) |
 
 ```json
@@ -227,6 +228,15 @@ In a kit's frame the speaker's name is centred on its plate (unless the `dialogu
 The money and number windows stay Studio's in every frame. A kit's fields can be changed without code; to draw something else, extend `WgStudioMessageBox` in a scene of your own ([below](#a-screen-of-your-own-over-studios)).
 
 A menu entry of your own (see [Add a menu entry](Add-a-menu-entry)) gets a button like the others, with an icon once you give its row in `menu_icons`. Nine buttons fit; more need a menu scene of your own.
+
+### A pocket of your own
+
+A pocket you add to the bag (see [Set up the bag](Set-up-the-bag)) shows the Items' picture until `pocket_icons` gives its cell. Studio's sheets hold eight, side by side in `bag/pockets_active.png` and `bag/pockets_inactive.png`, one under the other in `bag/bag.png` and `bag/bag_girl.png`: Items 0, Balls 1, Medicine 2, TMs 3, Key Items 4, Berries 5, letters 6, Favourites 7.
+
+- **Use one of them**: `"pocket_icons": {"crafts": 6}`.
+- **Draw yours**: add a ninth cell, number 8, at the end of the two pockets' sheets, 20 pixels wide (180 in all), and of the bags' if you want a drawing of its own, 58 high (522 in all); then `"pocket_icons": {"crafts": 8}`. A sheet you leave as it is shows the Items' cell.
+
+In a game made from a Studio project, write the field in the extras under `configs`, `look`, and name the sheets you changed under `pictures` ([Your own content](Studio-Import-a-project#your-own-content-the-extras)), so that the next import keeps them.
 
 ## A screen of your own over Studio's
 
