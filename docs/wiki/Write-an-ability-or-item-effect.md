@@ -109,7 +109,7 @@ It is saved with its Pokémon, and acts again at the next battle. It ends only w
 | `wg.battle.status.fear` | it is given (`{pokemon}`) |
 | `wg.battle.cannot.fear` | a status move cannot give it: its target has a status already |
 | `wg.battle.cured.fear` | it is cured in battle |
-| `wg.use.cured_fear` | an item cured it out of battle |
+| `wg.use.cured.fear` | an item cured it out of battle |
 | `wg.status.fear` | its short name: the battle's bar, the party, the summary |
 
 A message without words shows its key; a short name without words shows `fear`. Either is logged once.

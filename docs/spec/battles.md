@@ -894,7 +894,7 @@ Tests: `tests/battle/own_status_test.gd::test_a_change_of_form_keeps_it_and_its_
 ### BTL-386 A game's own status has words of its own
 
 `wg.battle.status.<id>`, `wg.battle.cannot.<id>`, `wg.battle.cured.<id>`,
-`wg.use.cured_<id>`; its short name `wg.status.<id>`.
+`wg.use.cured.<id>`; its short name `wg.status.<id>`.
 
 - **Given** an item whose `statuses` name `fear`, **when** it is used in
   battle or out of it, **then** `fear` is cured, in its own words.

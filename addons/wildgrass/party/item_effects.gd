@@ -23,7 +23,7 @@ const STAT_WORDS: Dictionary[StringName, String] = {
 	&"speed": "wg.summary.speed",
 }
 ## What a status cured says; toxic as poison, as the reference. A game's
-## own: `wg.use.cured_<status>`.
+## own: `wg.use.cured.<status>`.
 const CURED: Dictionary[StringName, String] = {
 	&"poison": "wg.use.cured_poison",
 	&"toxic": "wg.use.cured_poison",
@@ -443,7 +443,7 @@ func _heal_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	if not status.is_empty() and status in _ItemRules.statuses(fields):
 		pokemon.status = &""
 		pokemon.status_count = 0
-		await _say(CURED.get(status, "wg.use.cured_" + status), {"pokemon": pokemon.display_name()})
+		await _say(CURED.get(status, "wg.use.cured." + status), {"pokemon": pokemon.display_name()})
 	return 1
 
 
