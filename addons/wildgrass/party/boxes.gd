@@ -38,7 +38,7 @@ var current := 0:
 		current = value
 		_write_current()
 		_prepare_shown()
-## Asks for a file in Godot's threads (`Wildgrass.data.fetch()`): the
+## Asks for a file, read in a thread (`Wildgrass.data.fetch()`): the
 ## icons of the Pokémon stored and of the boxes about to show. None: they
 ## are read as they show, and nothing is made before.
 var fetch := Callable()

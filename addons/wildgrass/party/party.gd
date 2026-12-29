@@ -27,7 +27,7 @@ var evolutions: _EvolutionConditions
 var screens: WgScreensService
 ## Gets the index chosen (`choose`): the story.
 var story: WgStoryService
-## Asks for a file in Godot's threads (`Wildgrass.data.fetch()`): the
+## Asks for a file, read in a thread (`Wildgrass.data.fetch()`): the
 ## icons of a saved party and of a Pokémon added, read before they show.
 ## None: read as they show.
 var fetch := Callable()

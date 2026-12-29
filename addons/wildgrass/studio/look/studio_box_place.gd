@@ -3,7 +3,7 @@
 ## puts them; picked (moved or marked), the icon raised 4 pixels over its
 ## shadow and the frame `pc/select` around it. In the item view, the icon
 ## half faded, grey when it holds nothing, its item's icon over it: read in
-## Godot's threads the first time, shown once read.
+## a thread the first time, shown once read.
 class_name WgStudioBoxPlace
 extends WgBoxPlace
 
@@ -21,14 +21,14 @@ const SHADOW_COLOR := Color8(57, 59, 67)
 
 static var _grey: ShaderMaterial
 static var _shadow_look: ShaderMaterial
-## The item icons asked of Godot's threads, by path: the places waiting.
+## The item icons being read in a thread, by path: the places waiting.
 static var _asked: Dictionary[String, Array] = {}
-## The item icons Godot's threads have read (or failed to), by path.
+## The item icons read there (or that could not be), by path.
 static var _read: Dictionary[String, bool] = {}
 
 ## The items read for their icons (the screen's).
 var items: WgItemsService
-## Reads a picture in Godot's threads (`Wildgrass.boxes.fetch`); none: at
+## Reads a picture in a thread (`Wildgrass.boxes.fetch`); none: at
 ## once.
 var fetch := Callable()
 
@@ -122,7 +122,7 @@ func _dim() -> void:
 			_item_icon.size = _item_icon.texture.get_size()
 
 
-## `item`'s icon: read already, or read in Godot's threads and null till
+## `item`'s icon: read already, or read in a thread and null till
 ## then (each place waiting shown again once read).
 func _item_picture(item: WgItem) -> Texture2D:
 	if item == null:

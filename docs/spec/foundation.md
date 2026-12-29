@@ -331,35 +331,61 @@ Tests: `tests/core/data_loader_test.gd::test_a_file_that_cannot_be_read_is_told_
 
 ### FND-022 A game that ends while its data is read ends cleanly
 
-Every file still in Godot's threads is taken back; no source is read
-after.
+The file being read is waited for; no other is read, nor any source.
 
 - **Given** forty item files being read, **when** the engine is freed at
-  once, **then** none of them is left in Godot's threads.
+  once, **then** no file is left to read and the thread has ended.
 
-Tests: `tests/core/data_loader_test.gd::test_stopped_every_file_still_read_is_taken_back_and_nothing_more_read`,
-`tests/core/wildgrass_test.gd::test_an_engine_ended_at_once_leaves_no_file_in_godot_s_threads`
+Tests: `tests/core/data_loader_test.gd::test_stopped_the_file_being_read_is_waited_for_and_nothing_more_read`,
+`tests/core/data_loader_test.gd::test_a_reader_stopped_or_freed_waits_for_the_file_being_read_and_reads_no_other`,
+`tests/core/wildgrass_test.gd::test_an_engine_ended_at_once_reads_no_file_more`
 
 Why: Godot cannot end with a file being read: it reports broken files and
 leaks, and may hang.
 
-### FND-058 A file wanted soon is read in Godot's threads, given once read, taken back at the end
+### FND-063 The data is read in a thread of the engine's own, never asked of Godot's threads
 
-`Wildgrass.data.fetch(path, done)` asks Godot's threads for a file, apart
-from the catalogs: `done` gets it the frame it is taken. A file that cannot
-be read is taken all the same, given as null.
+One thread reads the files with `load()`, one after the other; each frame
+takes what it read for 4 ms, one at least. Without threads (some web
+exports), the frame reads them itself, 4 ms, one at least.
+
+- **Given** forty item files and one fetched, **when** they are read,
+  **then** none is ever in Godot's thread queue.
+- **Given** three files read and no time to spare, **when** frames come,
+  **then** one is taken each frame.
+- **Given** no threads, **when** the data is read, **then** it all is.
+- **Given** files asked once the thread has ended, **when** they are read,
+  **then** they are given in the order asked, null for a missing one.
+
+Tests: `tests/core/data_loader_test.gd::test_no_file_is_asked_of_godot_s_threads`,
+`tests/core/data_loader_test.gd::test_files_read_are_taken_for_a_frame_s_budget_one_at_least_each_its_own`,
+`tests/core/data_loader_test.gd::test_without_threads_the_files_are_read_a_few_each_frame`,
+`tests/core/data_loader_test.gd::test_files_asked_once_the_thread_ended_are_read_in_the_order_asked`
+
+Why: taken as soon as Godot says it is read, a file can leave its load
+record behind (a few times in a thousand), leaked as the game ends.
+Without a window, textures made in several threads at once leak too. One
+thread takes no longer than Godot's: 0.45 s against 0.60 s for the
+2062 files of the sample game.
+
+### FND-058 A file wanted soon is read in a thread, given once read, to nobody after the end
+
+`Wildgrass.data.fetch(path, done)` reads a file in a thread, apart from
+the catalogs, whose files it does not wait for: `done` gets it the frame it
+is taken, null if it cannot be read.
 
 - **Given** the data read, **when** a potion's file is fetched, **then**
-  it is given once, and no longer in Godot's threads.
-- **Given** a broken file fetched, **when** it is taken, **then** null is
-  given and it is no longer in Godot's threads.
+  it is given once.
+- **Given** a broken file fetched, then a potion's, **when** they are taken,
+  **then** null is given for the first, the potion for the second.
 - **Given** no file, or the loader stopped, **when** a file is fetched,
-  **then** nothing is asked; a file fetched before the stop is taken back,
-  given to nobody.
+  **then** nothing is asked; a file fetched before the stop is
+  given to nobody, even stopped by the one given before it.
 
-Tests: `tests/core/data_loader_test.gd::test_a_file_fetched_is_given_once_read_after_the_catalogs_and_taken_back`,
-`tests/core/data_loader_test.gd::test_a_file_fetched_that_cannot_be_read_is_taken_back_and_given_as_null`,
-`tests/core/data_loader_test.gd::test_no_file_or_a_stopped_loader_fetches_nothing_and_a_stop_takes_back_what_was`
+Tests: `tests/core/data_loader_test.gd::test_a_file_fetched_is_given_once_read_after_the_catalogs`,
+`tests/core/data_loader_test.gd::test_a_file_fetched_that_cannot_be_read_is_given_as_null_the_next_as_itself`,
+`tests/core/data_loader_test.gd::test_no_file_or_a_stopped_loader_fetches_nothing_and_a_stop_gives_nobody_what_was`,
+`tests/core/data_loader_test.gd::test_a_file_given_that_stops_the_loader_is_the_last_given`
 
 ## Screens
 

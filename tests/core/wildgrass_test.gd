@@ -786,25 +786,18 @@ func test_a_traveller_left_out_of_the_tree_goes_with_the_engine() -> void:
 	standing.free()
 
 
-func test_an_engine_ended_at_once_leaves_no_file_in_godot_s_threads() -> void:
+func test_an_engine_ended_at_once_reads_no_file_more() -> void:
 	var folder := _sandbox.root + "items/"
 	DirAccess.make_dir_recursive_absolute(folder)
 	_sandbox.set_setting("wildgrass/paths/items", folder)
-	var paths: Array[String] = []
 	for index in 40:
-		paths.append(folder + "item_%d.tres" % index)
-		ResourceSaver.save(WgItem.new(), paths[-1])
+		ResourceSaver.save(WgItem.new(), folder + "item_%d.tres" % index)
 	var engine := _Engine.new()
 	engine.log.echo = false
+	var reader := engine.data._files
+	var reading := reader._thread != null
 	engine.free()
-	var still := paths.filter(
-		func(path: String) -> bool:
-			return (
-				ResourceLoader.load_threaded_get_status(path)
-				!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-			)
-	)
-	assert_array(still).is_empty()
+	assert_array([reading, reader._thread, reader._queue.has_more()]).is_equal([true, null, false])
 
 
 func test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_godot_s_threads(

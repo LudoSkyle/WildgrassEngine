@@ -23,8 +23,8 @@ func _initialize() -> void:
 		printerr("Usage: -- <Studio Data folder>")
 		quit(1)
 		return
-	# The engine reads the game's data in Godot's threads as it starts: the
-	# import would write the very files being read, some read half written.
+	# The engine reads the game's data in a thread as it starts: the import
+	# would write the very files being read, some read half written.
 	# Every read ends first. (The engine's node, not its name: a `-s` script
 	# is compiled before the engine is made.)
 	var engine := root.get_node_or_null(^"Wildgrass")
