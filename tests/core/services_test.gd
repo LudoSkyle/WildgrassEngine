@@ -29,11 +29,14 @@ func _build() -> WgServices:
 	return services
 
 
-## The names of the fields of `object` its script declares.
+## The names of the public fields of `object` its script declares.
 static func _fields(object: Object) -> Array[String]:
 	var names: Array[String] = []
 	for property: Dictionary in object.get_property_list():
-		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		if (
+			int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE
+			and not str(property["name"]).begins_with("_")
+		):
 			names.append(str(property["name"]))
 	return names
 
