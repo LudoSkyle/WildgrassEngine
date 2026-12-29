@@ -701,7 +701,7 @@ func _show_cursor(cursor: NodePath, labels: Array[NodePath], at: int) -> void:
 ## `battler`'s cry: its own, or the look its last `form` event gave it (a
 ## copy's, Transform), as its picture shows.
 func _cry(battler: WgBattler) -> void:
-	if audio != null:
+	if audio != null and not _freed:
 		var look: Dictionary = _looks.get(battler, {})
 		var shown := look.get("look", battler.pokemon) as WgPokemon
 		audio.cry(shown.species, int(look.get("form", battler.form)), 1.0, true)

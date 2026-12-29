@@ -130,6 +130,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	map_host.name = "Map"
 	map_host.y_sort_enabled = true
 	parent.add_child(map_host)
+	screens.watch_end(parent)
 	maps = make(&"maps", WgMapsService, [paths, log, config, hooks, screens, map_host])
 	daytime.follow(maps)
 	zones = make(&"zones", WgZonesService, [paths, log, maps, screens, texts, screen_layer])

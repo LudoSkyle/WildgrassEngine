@@ -131,6 +131,55 @@ func test_start_shows_each_splash_then_the_title_and_skips_a_missing_one_reporte
 	assert_object(_world.title.screen).is_same(_world.screens.top())
 
 
+## Frees the game's tree there and then, as the game quits: no screen opened
+## after, no map shown, no node left over, the title not said shown.
+func _quit() -> void:
+	var opened: Array[StringName] = []
+	_world.screens.screen_opened.connect(
+		func(screen_name: StringName, _screen: WgScreen) -> void: opened.append(screen_name)
+	)
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	_world.root.free()
+	assert_array(opened).is_empty()
+	assert_array(_open_names()).is_empty()
+	assert_bool(_world.maps.is_changing).is_false()
+	assert_array(_events).is_empty()
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)
+
+
+func test_quitting_over_a_splash_opens_neither_the_next_one_nor_the_title() -> void:
+	var missing: Array[String] = []
+	_world.paths.asset_missing.connect(
+		func(path: String, _requester: String) -> void: missing.append(path.get_file())
+	)
+	_settings(
+		{"splashes": [_image("studio.png"), _world.sandbox.root + "gone.png", _image("engine.png")]}
+	)
+	_world.title.start()
+	assert_array(_open_names()).is_equal([&"splash"])
+	_quit()
+	# The next ones are not even read.
+	assert_array(missing).is_empty()
+
+
+func test_quitting_over_the_last_splash_plays_no_introduction_and_shows_no_title() -> void:
+	_settings({"splashes": [_image("studio.png")], "intro_map": "home"})
+	_world.title.start()
+	assert_array(_open_names()).is_equal([&"splash"])
+	_quit()
+
+
+func test_quitting_as_the_language_is_asked_plays_no_introduction_and_shows_no_title() -> void:
+	_settings({"choose_language": true, "intro_map": "home"})
+	_languages()
+	_world.title.start()
+	assert_array(_open_names()).is_equal([&"language_choice"])
+	_quit()
+
+
 func test_the_intro_map_plays_after_the_splashes_until_one_of_its_events_goes_back_to_the_title(
 ) -> void:
 	_settings({"intro_map": "home", "splashes": [_image("studio.png")], "fade_seconds": 0.25})

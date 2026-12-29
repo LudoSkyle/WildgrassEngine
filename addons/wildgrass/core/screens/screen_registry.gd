@@ -24,6 +24,9 @@ var services: WgServices:
 	set(value):
 		_services = weakref(value) if value != null else null
 
+## True while the tree the screens show in is torn down, the game quitting:
+## no screen opens any more (`watch_end()`).
+var is_ending := false
 ## The picture shown now, which a crossfade fades away; by default read
 ## from the screens' viewport (`picture_shown()`). A test may give its own.
 var capture := Callable()
@@ -66,6 +69,22 @@ var _opening: WgScreen
 func _init(logger: _Log, layer: Node) -> void:
 	_log = logger
 	_layer = layer
+
+
+## Knows when the game quits: a node of its own under `parent`, added after
+## the screens' layer. Godot takes a node's children out of the tree last
+## added first, so it leaves before any screen does: whoever waits for a
+## screen closed that way finds `is_ending` true.
+func watch_end(parent: Node) -> void:
+	var witness := Node.new()
+	witness.name = "ScreensEnd"
+	witness.tree_entered.connect(_set_ending.bind(false))
+	witness.tree_exiting.connect(_set_ending.bind(true))
+	parent.add_child(witness)
+
+
+func _set_ending(ending: bool) -> void:
+	is_ending = ending
 
 
 ## Declares a screen and its default scene.
@@ -258,9 +277,11 @@ static func _root_script(scene: PackedScene) -> Script:
 
 
 ## Opens a screen on top of the others. Null, with an error logged, if it
-## cannot be opened. A screen that closes itself in `_on_open` is returned
-## already closed and never announced.
+## cannot be opened; null, nothing said, as the game quits. A screen that
+## closes itself in `_on_open` is returned already closed and never announced.
 func open(screen_name: StringName, args: Dictionary = {}) -> WgScreen:
+	if is_ending:
+		return null
 	var path := scene_path(screen_name)
 	if path.is_empty():
 		_log.error(&"screens", "unknown screen '%s'" % screen_name)

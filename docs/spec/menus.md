@@ -593,6 +593,20 @@ Tests: `tests/title/title_test.gd::test_start_shows_each_splash_then_the_title_a
 `tests/title/splash_and_language_test.gd::test_a_splash_fades_in_stays_fades_out_then_closes`,
 `tests/title/splash_and_language_test.gd::test_confirm_skips_a_splash_and_it_takes_every_other_key`
 
+### MNU-104 The game quitting while the title starts ends that start, nothing opened after
+
+- **Given** two splashes, **when** the game quits over the first, **then**
+  neither the second nor the title opens; over the last splash or the
+  language choice, no introduction map plays and no title shows; no node
+  is left over.
+
+Tests: `tests/title/title_test.gd::test_quitting_over_a_splash_opens_neither_the_next_one_nor_the_title`,
+`tests/title/title_test.gd::test_quitting_over_the_last_splash_plays_no_introduction_and_shows_no_title`,
+`tests/title/title_test.gd::test_quitting_as_the_language_is_asked_plays_no_introduction_and_shows_no_title`
+
+Why: a screen leaving the tree closes (FND-032), so the start went on in a
+tree torn down: errors in the log, and every service kept past the end.
+
 ### MNU-035 The language is asked at first launch only, and kept as the option
 
 When the config's `choose_language`, two languages or more to choose, none

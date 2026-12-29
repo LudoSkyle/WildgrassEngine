@@ -271,6 +271,14 @@ Tests: `tests/audio/audio_test.gd::test_effects_take_a_free_voice_else_the_first
 
 Tests: `tests/audio/audio_test.gd::test_a_cry_is_its_form_s_one_at_a_time_unless_forced`
 
+### SND-057 A sound asked once the game's tree is freed is silent
+
+- **Given** a music, an ambience, an effect and a cry playing, **when** the
+  game's tree is freed and any sound is asked, faded, stopped or kept,
+  **then** nothing plays, a cry says false, and no error is raised.
+
+Tests: `tests/audio/audio_test.gd::test_a_sound_asked_once_the_players_are_freed_is_silent`
+
 ## Named sounds
 
 ### SND-018 A role plays its sound as its kind, with its volume and pitch

@@ -550,3 +550,38 @@ func test_a_music_over_another_lets_it_come_back_after_until_another_is_asked() 
 	audio.config().sounds.erase("trainer_eye")
 	audio.play_over(&"trainer_eye")
 	assert_str(audio.music.name).is_equal("eye_role")
+
+
+func test_a_sound_asked_once_the_players_are_freed_is_silent() -> void:
+	_wav("cries/pikachu.wav", 0.5)
+	var pikachu := WgSpecies.new()
+	pikachu.id = &"pikachu"
+	pikachu.forms.append(WgSpeciesForm.new())
+	pikachu.forms[0].pictures[&"cry"] = _world.sandbox.root + "cries/pikachu.wav"
+	_world.species.register(pikachu)
+	var audio := _world.audio
+	audio.play_music(&"a")
+	audio.play_ambience(&"a")
+	audio.effect(&"a")
+	assert_bool(audio.cry(&"pikachu")).is_true()
+	# The game quits: its tree is freed, the service still held.
+	_world.root.free()
+	assert_bool(audio.cry(&"pikachu")).is_false()
+	assert_bool(audio.cry(&"pikachu", 0, 1.0, true)).is_false()
+	audio.effect(&"b")
+	audio.stop_effects()
+	audio.play_music(&"b")
+	audio.play_ambience(&"b")
+	audio.play_over(&"", &"b")
+	audio.fade_music(1.0)
+	audio.fade_ambience(1.0)
+	audio.jingle(&"a")
+	assert_bool(audio.is_jingle_playing()).is_false()
+	audio.memorize()
+	audio.restore()
+	audio.map_role = &"surf"
+	audio.advance(0.1)
+	assert_str(audio.music_name()).is_equal("a")
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)

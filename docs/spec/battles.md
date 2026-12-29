@@ -1206,7 +1206,7 @@ screen back a tick later, so it opens nothing more in a tree torn down.
 
 - **Given** a wild battle as "A wild Flamon appeared!" is written,
   **when** the screen is freed, **then** no Pokémon sent out after it,
-  no node left over.
+  no node left over; freed as "Go! Plainmon!" is written, no cry heard.
 - **Given** a wild battle as the player runs away, **when** the screen
   is freed, **then** the battle is gone, nothing more heard nor said,
   the party and the boxes unchanged, no node left over; the same as a
@@ -1215,6 +1215,7 @@ screen back a tick later, so it opens nothing more in a tree torn down.
   and as a trainer's switch is offered.
 
 Tests: `tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_message_is_written_plays_nothing_more`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_pokemon_is_sent_out_hears_no_cry`,
 `tests/battle/freed_screen_test.gd::test_a_screen_freed_as_the_player_runs_away_lets_its_battle_go`,
 `tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_ball_flies_lets_its_battle_go`,
 `tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_pokemon_is_caught_lets_its_battle_go`,
