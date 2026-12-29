@@ -663,6 +663,26 @@ A Pokémon of a species the game no longer has is kept, logged.
 Tests: `tests/party/party_test.gd::test_kept_by_the_save_through_json_and_not_told_to_the_pokedex_again`,
 `tests/party/party_test.gd::test_a_saved_pokemon_of_a_species_gone_is_kept_and_logged`
 
+### PKM-165 A Pokémon keeps the game's own values, saved with it
+
+`extra`, a Dictionary: each value comes back in its type; an object is not
+kept. Empty, the save holds nothing of it.
+
+- **Given** a Pokémon with a StringName, a whole number and a cell in
+  `extra`, **when** the game is saved and loaded, **then** the same values,
+  in the same types.
+- **Given** a save from before it, **when** loaded, **then** `extra` is
+  empty.
+- **Given** a copy of a Pokémon, **when** its values change, **then** the
+  first one's do not.
+
+Tests: `tests/party/pokemon_test.gd::test_a_game_s_own_values_come_back_from_the_save_in_their_types`,
+`tests/party/pokemon_test.gd::test_a_pokemon_with_none_of_the_game_s_values_saves_none_an_older_or_wrong_save_reads_none`,
+`tests/party/pokemon_test.gd::test_a_copy_of_a_pokemon_has_its_own_game_s_values`
+
+Why: a game had nowhere to keep a value on a Pokémon: what it wrote in the
+resource's metadata was lost by the save. Chosen 2026-12-29.
+
 ### PKM-047 `{party:N}` says the Nth Pokémon's name, empty without one
 
 - **Given** Zap and an Eevee, **when** "{party:1}, {party:2}; [{party:3}]"
