@@ -428,6 +428,67 @@ func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> 
 	assert_int(int(_world.story.value(&"variable_1"))).is_equal(4)
 
 
+## Two characters imposed a route at once: 7 goes one cell, 8 three.
+func _two_routes() -> void:
+	for moved: Array in [[Vector2i(2, 4), 7, 1], [Vector2i(2, 8), 8, 3]]:
+		var steps := []
+		steps.resize(moved[2])
+		steps.fill(WgMoveStep.Kind.MOVE_RIGHT)
+		var event := _event(moved[0], [Events.page()] as Array[WgEventPage], moved[1])
+		_world.events.routes.force_route(event, Moves.route(steps))
+
+
+func test_a_script_waits_in_its_middle_for_every_move_imposed() -> void:
+	_two_routes()
+	var source := (
+		'set_flag(&"switch_3")\nawait moves_ended()\n'
+		+ 'set_value(&"variable_1", character(7).cell.x)\n'
+		+ 'set_value(&"variable_2", character(8).cell.x)'
+	)
+	_autorun([_script(source), Events.switch_on()] as Array[WgEventCommand])
+	await _run(5)
+	assert_bool(_world.story.has(&"switch_3")).is_true()
+	assert_bool(_world.story.has_value(&"variable_1")).is_false()
+	assert_bool(_world.story.has(&"switch_1")).is_false()
+	await _run(150)
+	assert_int(int(_world.story.value(&"variable_1"))).is_equal(3)
+	assert_int(int(_world.story.value(&"variable_2"))).is_equal(5)
+	assert_bool(_world.story.has(&"switch_1")).is_true()
+
+
+func test_a_script_waits_in_its_middle_for_one_character_s_moves_the_others_going_on() -> void:
+	_two_routes()
+	_autorun(
+		(
+			[_script('await moves_ended(7)\nset_value(&"variable_2", character(8).cell.x)')]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(150)
+	assert_int(int(_world.story.value(&"variable_2"))).is_between(3, 4)
+
+
+func test_with_no_move_to_wait_for_a_script_goes_on_at_once() -> void:
+	_autorun(
+		(
+			[_script('await moves_ended()\nawait moves_ended(99)\nset_flag(&"switch_3")')]
+			as Array[WgEventCommand]
+		)
+	)
+	_world.events.advance(1.0 / 60.0)
+	assert_bool(_world.story.has(&"switch_3")).is_true()
+
+
+func test_a_route_s_step_never_waits_for_its_own_route() -> void:
+	var event := _event(Vector2i(2, 4), [Events.page()] as Array[WgEventPage], 7)
+	var moves := Moves.route([WgMoveStep.Kind.CALL, WgMoveStep.Kind.MOVE_RIGHT])
+	moves.steps[0].call = 'await moves_ended()\nset_flag(&"switch_6")'
+	_world.events.routes.force_route(event, moves)
+	_world.events.advance(1.0 / 60.0)
+	assert_bool(_world.story.has(&"switch_6")).is_true()
+	assert_bool(_world.events.routes.any_forced_route()).is_true()
+
+
 func test_a_script_that_does_not_compile_is_logged_once_with_its_place_and_skipped() -> void:
 	_autorun([_script("func broken(:"), Events.switch_on()] as Array[WgEventCommand])
 	await (

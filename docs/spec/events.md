@@ -580,6 +580,28 @@ Tests: `tests/events/moves_test.gd::test_a_route_imposed_moves_its_character_the
 
 Tests: `tests/events/led_and_animated_test.gd::test_waiting_for_one_character_s_moves_lets_another_s_go_on`
 
+### EVT-204 A script waits in its middle for the moves imposed to end
+
+`await moves_ended()`: every one's, or one character's, paths included. A
+route's step does not wait: it would wait for its own route.
+
+- **Given** two characters imposed one step and three, **when** a script
+  waits for every move, **then** its next line sees both arrived, and its
+  list goes on after it.
+- **Given** the same routes, **when** it waits for the first character's,
+  **then** its next line runs while the second still moves.
+- **Given** no route under way, or a route's step asking, **then** the
+  script goes on at once.
+
+Tests: `tests/events/scripts_test.gd::test_a_script_waits_in_its_middle_for_every_move_imposed`,
+`tests/events/scripts_test.gd::test_a_script_waits_in_its_middle_for_one_character_s_moves_the_others_going_on`,
+`tests/events/scripts_test.gd::test_with_no_move_to_wait_for_a_script_goes_on_at_once`,
+`tests/events/scripts_test.gd::test_a_route_s_step_never_waits_for_its_own_route`
+
+Why: `wait_for_moves()` holds the list only once its script ends, as the
+reference's interpreter; a scene written in one script had to be cut into
+several commands. Chosen 2026-12-29.
+
 ### EVT-040 A blocked step is tried again, unless the route is skippable
 
 - **Given** two routes blocked on their first step, one skippable,
