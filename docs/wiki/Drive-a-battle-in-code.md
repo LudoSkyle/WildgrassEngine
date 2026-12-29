@@ -156,7 +156,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`, `shift`, `bait`, `mud`), `m
 | `place_effects_at(side, position)` | the effects of a place: whoever stands there feels them, through a switch (Future Sight's attack) |
 | `blows` | the blows of the move being played: `{target, critical, effectiveness}` each (what a battle's script reads after an attack) |
 | `scripted(moment, values)` | calls the battle's script's `moment`, given the battle then `values`; nothing once it is over |
-| `say(key, values, about)`, `hurt(battler, amount)`, `damage(…)`, `cure(battler, told)`, `struggle()`, `use_move(…)`, `each_effects(battlers)` | what procedures and effects use |
+| `say(key, values, about)`, `hurt(battler, amount)`, `cure(battler, told)`, `struggle()`, `use_move(…)`, `each_effects(battlers)` | what procedures and effects use |
 | `write_back_party()` | writes the battle's HP, status, PP and items back now |
 | `setup`, `config`, `events`, `switch_requests` | its setup, the `battle` config, the events not yet taken, switches asked |
 | `types`, `moves`, `procedures`, `log` | the services it reads: the type chart, the moves, `Wildgrass.battles` |
@@ -190,7 +190,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`, `shift`, `bait`, `mud`), `m
 
 ## A battle's own script
 
-A trainer who talks while it fights, the crowd cheering the player: extend `WgBattleScript` and give it to the battle, `start_trainer(id, {"battle_script": MyScript.new()})` or `setup.battle_script`. The battle calls its moments; each is empty unless you write it:
+A trainer who talks while it fights, the crowd cheering the player: extend `WgBattleScript` and give it to the battle, `start_trainer(id, {"battle_script": MyScript.new()})`, `start_wild({…, "battle_script": MyScript.new()})` or `setup.battle_script`. The battle calls its moments; each is empty unless you write it:
 
 | Moment | When |
 |---|---|
