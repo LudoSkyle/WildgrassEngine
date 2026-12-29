@@ -82,6 +82,16 @@ func test_each_first_need_of_the_kept_values_reads_them() -> void:
 		assert_that(_kept().get("later")).is_equal(3.0)
 
 
+func test_a_value_stored_or_taken_away_before_the_file_is_read_is_the_one_kept() -> void:
+	_world.sandbox.write_json("options.json", {"later": 3})
+	_world.options.store("later", 5)
+	assert_int(_world.options.stored("later")).is_equal(5)
+	var next := Options.new(World.Paths.new(false), Log.new(), _world.config)
+	next.file_path = _world.options.file_path
+	next.store("later", null)
+	assert_object(next.stored("later")).is_null()
+
+
 func test_a_change_not_kept_applies_and_waits_for_a_write() -> void:
 	_auto_run(_world.options)
 	assert_bool(_world.options.set_value(&"auto_run", true, false)).is_true()

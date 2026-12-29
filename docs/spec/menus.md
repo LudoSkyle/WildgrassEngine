@@ -305,6 +305,7 @@ autoload placed before `Wildgrass` may add its options.
 
 Tests: `tests/options/options_test.gd::test_an_option_added_before_the_file_is_read_takes_its_kept_value_at_once`,
 `tests/options/options_test.gd::test_each_first_need_of_the_kept_values_reads_them`,
+`tests/options/options_test.gd::test_a_value_stored_or_taken_away_before_the_file_is_read_is_the_one_kept`,
 `tests/core/wildgrass_test.gd::test_an_option_added_before_the_engine_is_ready_keeps_the_player_s_value`
 
 ### MNU-017 A wrong option or value is refused, logged; a kept value no longer allowed takes the default
