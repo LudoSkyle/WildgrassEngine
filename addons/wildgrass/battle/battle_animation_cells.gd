@@ -10,7 +10,7 @@ const HUE_SHADER := """shader_type canvas_item;
 render_mode %s;
 uniform float hue = 0.0;
 void fragment() {
-	vec4 colour = texture(TEXTURE, UV);
+	vec4 colour = COLOR; // The texture's already, times the node's.
 	float y = dot(colour.rgb, vec3(0.299, 0.587, 0.114));
 	float i = dot(colour.rgb, vec3(0.596, -0.275, -0.321));
 	float q = dot(colour.rgb, vec3(0.212, -0.523, 0.311));
@@ -22,7 +22,7 @@ void fragment() {
 		dot(vec3(y, i, q), vec3(1.0, 0.956, 0.621)),
 		dot(vec3(y, i, q), vec3(1.0, -0.272, -0.647)),
 		dot(vec3(y, i, q), vec3(1.0, -1.107, 1.704)));
-	COLOR = colour * COLOR;
+	COLOR = colour;
 }
 """
 const _MODES: Array[String] = ["blend_mix", "blend_add", "blend_sub"]

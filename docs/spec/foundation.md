@@ -736,3 +736,21 @@ Tests: `tests/core/clock_test.gd::test_speed_is_the_engine_time_scale_and_never_
   `game_time` is the clock's seconds.
 
 Tests: `tests/core/clock_test.gd::test_the_shader_global_follows_game_time_once_enabled`
+
+### FND-068 A shader of the engine keeps its picture's own colours
+
+A shader starts from `COLOR`, the texture's colour already times the
+node's: with nothing to change (no tone, no glow, no white, no fill, no
+hue turned), the picture shows exactly as without the shader, its half
+clear pixels included.
+
+- **Given** the engine's shaders, **when** each one's fragment is read,
+  **then** none reads both its texture at `UV` and `COLOR`; one reading
+  it elsewhere, for a mosaic, may.
+
+Tests: `tests/core/shaders_test.gd::test_no_shader_counts_its_texture_twice`,
+`tests/core/shaders_test.gd::test_a_shader_that_counts_its_texture_twice_is_seen`
+
+Why: reading both multiplied each colour by itself: pictures, an egg
+hatching, a Pokémon evolving, greyed icons and hue-turned battle
+animations showed too dark, and half clear pixels too clear.
