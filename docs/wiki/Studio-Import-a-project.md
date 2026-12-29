@@ -273,7 +273,7 @@ Content your game adds of its own to what Studio has, such as a zone's fly point
 - **`credits`**: your game's credits, written as [Studio's are](Set-up-the-title-screen#the-credits-config), which roll before Studio's. `import_data.gd` writes them.
 - Each event added carries the metadata `import_extra`, so a tool comparing your game with Studio's data can leave it out.
 
-The import notes what it leaves out among its problems: a zone the project has not, a field a zone has not or a value of another type, an event scene that is none, a number already taken, another `version`.
+The import notes what it leaves out among its problems: a zone the project has not, a field a zone has not or a value of another type, an event scene that is none, a number already taken, another `version`, a section it does not know (`extras: no section species; left out`), a config it lays nothing over (`bag`, `title`…: only those listed above).
 
 ## A Studio project read in place
 
