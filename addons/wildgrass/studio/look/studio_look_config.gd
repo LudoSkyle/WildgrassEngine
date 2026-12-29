@@ -40,6 +40,12 @@ var builders: Dictionary = {"generic": [16, 16, 8, 8, 16, 8], "message_box": [14
 	"pokedex": 0, "pokemon": 1, "bag": 2, "trainer_card": 3, "options": 4, "save": 5, "exit": 6
 }
 @export var menu_girl_bag := 7
+## The bag's pockets: a pocket's cell, from 0, in `bag/pockets_active.png` and
+## `bag/pockets_inactive.png`, and its drawing in `bag/bag.png` and
+## `bag/bag_girl.png`. A pocket not named shows Studio's own, one of the
+## game's the items'. Studio's sheets hold eight, 0 to 7; a game adds cells of
+## the same size after them, 20 wide in the pockets', 58 high in the bags'.
+@export var pocket_icons: Dictionary = {}
 ## A type's row in the types' sheet (`types_<language>.png`, 14 high a
 ## row), as Studio numbers its types; row 0 is empty.
 @export var type_rows: Dictionary = {
