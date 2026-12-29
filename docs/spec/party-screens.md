@@ -494,6 +494,30 @@ Tests: `tests/party/party_screen_test.gd::test_a_full_team_refuses_one_more_and_
 
 Tests: `tests/party/party_screen_test.gd::test_a_team_of_no_pokemon_or_more_than_six_is_refused`
 
+### PTY-111 `choose()` shows the Pokémon given (`pokemon`) in place of the party's
+
+1 to 6 Pokémon, a box's or a trainer's, for the `choose`, `team`, `use` and
+`give` modes. The party is neither shown nor changed, and may be empty; the
+index is among those given. The modes that change the party itself (`menu`,
+`fuse`, `separate`) take none.
+
+- **Given** an empty party and Eevee then Ralts given, **when** the player
+  selects the second, **then** the script gets 1.
+- **Given** a team of 1 and three given, one banned, **when** the third is
+  entered, **then** `chosen_team()` is that one, the party as it was.
+- **Given** a Potion to use or to give, **when** one of those given is
+  chosen, **then** it is that one healed, or holding it.
+- **Given** none, seven, something else than a Pokémon, or the `menu`,
+  `fuse` or `separate` mode, **then** -1, no screen, and the log says why.
+
+Tests: `tests/party/party_screen_given_test.gd::test_choose_shows_the_pokemon_given_and_answers_the_index_among_them`,
+`tests/party/party_screen_given_test.gd::test_a_team_is_made_of_the_pokemon_given_the_party_untouched`,
+`tests/party/party_screen_given_test.gd::test_an_item_is_given_to_one_of_the_pokemon_given`,
+`tests/party/party_screen_given_test.gd::test_an_item_is_used_on_one_of_the_pokemon_given`,
+`tests/party/party_screen_given_test.gd::test_no_pokemon_more_than_six_something_else_or_a_mode_of_the_party_s_is_refused`
+
+Why: the reference opens its party screen on any array of Pokémon.
+
 ### PTY-031 In a Studio project, `call_party_menu` chooses into its variable, or a team into `temp_team`
 
 The script waits for the screen, then 2 ticks, as the reference. `:select` makes a team of variable 6's
@@ -503,14 +527,21 @@ the `separate` mode, `extend_data` the species, by ids or Studio's numbers,
 the variable -1 (PTY-061 to PTY-066); `:item` opens the `use` mode and
 `:hold` the `give` mode, `extend_data` the item by id or Studio's number,
 the chosen index into the variable; any other mode opens the `menu` mode.
+The second argument, an array of 1 to 6 Pokémon, is shown in place of the
+party by `:map`, `:select`, `:item` and `:hold` (PTY-111); in any other mode,
+or anything else given, the player's party is shown, logged.
 
 - **Given** `call_party_menu(45)`, **when** the second Pokémon is
   selected, **then** variable 45 is 1 and the script goes on.
+- **Given** an array of the party's second alone, **when** it is selected,
+  **then** the variable is 0.
 
 Tests: `tests/studio/script_context_party_test.gd::test_call_party_menu_chooses_into_its_variable_and_the_list_waits`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_item_and_hold_use_or_give_an_item_by_id_or_number`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_open_it_as_the_menu`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_shows_another_party_given_to_choose_a_team_use_and_give`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_shows_the_player_s_party_logged_where_it_takes_no_other`,
 `tests/studio/script_context_party_test.gd::test_call_party_menu_s_absofusion_and_separate_open_the_fuse_and_separate_modes`
 
 ## Fusions

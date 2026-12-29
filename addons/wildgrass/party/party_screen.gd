@@ -29,7 +29,9 @@
 ## species to fuse into it, `fuse()` of the party; closes once fused) or
 ## `separate` (Confirm on a fused Pokémon of species `base` separates it,
 ## `separate()` of the party; closes once separated); `leave` (true): false,
-## cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
+## cancel does not close; `pokemon` (the `choose`, `team`, `use` and
+## `give` modes): 1 to 6 Pokémon shown in place of the party's, `chosen`
+## the index among them; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index;
 ## on a move whose work runs on the map (`WgFieldMoves`, feature 42),
@@ -223,9 +225,9 @@ var out := -1
 var outs: Array[int] = []
 ## The `battle` mode's Pokémon held in (Wrap), -1 if none: none is sent.
 var trapped := -1
-## In the `battle` and `battle_item` modes: the battle's own Pokémon, in
-## its order (a team chosen, a level cap's copies), shown instead of the
-## party's; empty: the party's.
+## The Pokémon shown instead of the party's: in the `battle` and
+## `battle_item` modes the battle's own, in its order (a team chosen, a
+## level cap's copies); else those given (`pokemon`). Empty: the party's.
 var fighting: Array[WgPokemon] = []
 
 var _places: Array[WgPartyPlace] = []
@@ -271,6 +273,9 @@ func _on_open(args: Dictionary) -> void:
 			party.log.error(&"party", "a team of %d Pokémon: from 1 to 6" % count)
 			close()
 			return
+	if args.get("pokemon") != null and not _Modes.show_list(self, args["pokemon"]):
+		close()
+		return
 	if shown().is_empty():
 		party.log.warn(&"party", "the party screen opened with no Pokémon")
 		close()
@@ -324,16 +329,16 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
-## The Pokémon shown, in order: the battle's (`fighting`), else the party's.
+## The Pokémon shown, in order: the battle's or those given (`fighting`),
+## else the party's. Every mode reads them here or by `pokemon_at()`.
 func shown() -> Array[WgPokemon]:
 	return party.all() if fighting.is_empty() else fighting.duplicate()
 
 
 ## The Pokémon shown at `at`, null past them.
 func pokemon_at(at: int) -> WgPokemon:
-	if fighting.is_empty():
-		return party.at(at)
-	return fighting[at] if at >= 0 and at < fighting.size() else null
+	var listed := shown()
+	return listed[at] if at >= 0 and at < listed.size() else null
 
 
 ## The places, a Pokémon each.
@@ -368,7 +373,7 @@ func _made(_place: WgPartyPlace) -> void:
 ## The party changed while open (a Pokémon added, moved or gone): the
 ## places shown again, the cursor kept within them.
 func _on_party_changed() -> void:
-	if party.is_empty():
+	if shown().is_empty():
 		close()
 		return
 	_build()

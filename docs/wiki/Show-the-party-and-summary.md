@@ -59,6 +59,15 @@ The party screen (`party`) shows a place per Pokémon of the party, two columns,
 
    Add `"leave": false` to either to keep cancel from closing the screen.
 
+   **From other Pokémon than the party's** (a box's, three offered by a professor): `pokemon`, 1 to 6 of them. The index is among those given, the party is not touched. It works with `choose`, `team`, and `use` or `give` with an `item` (`use` leaves the item in the bag: take it out yourself); the modes that change the party (`menu`, `fuse`, `separate`) refuse it, logged.
+
+   ```gdscript
+   var offered: Array[WgPokemon] = [Wildgrass.pokemon.make(&"eevee", 5), Wildgrass.pokemon.make(&"ralts", 5)]
+   var picked := await Wildgrass.party.choose({"pokemon": offered})
+   if picked >= 0:
+   	Wildgrass.party.add(offered[picked])
+   ```
+
    **Fuse or separate**, as Kyurem with Zekrom or Reshiram: the player picks a Pokémon of species `base`, then one of the `partners` species, which leaves the party and gives the first its form (`fusion_forms` of `Wildgrass.pokemon`: Kyurem, Necrozma and Calyrex, as the reference). `separate` puts it back at the party's end, the first back to form 0, while the party has room. Fused, Kyurem's Scary Face and Glaciate become Fusion Bolt and Freeze Shock (with Zekrom) or Fusion Flare and Ice Burn (with Reshiram), and come back as it is separated, as the main games (`fusion_moves`); better than the reference, whose Kyurem keeps its moves. Both answer -1; the save keeps the Pokémon fused in (`fusion`).
 
    ```gdscript
