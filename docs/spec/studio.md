@@ -4130,8 +4130,8 @@ The first opening draws the box, the party, the panel's background and the
 hand; the frames after make the key bar, then the panel's texts with the
 bottom line and the choices, then the places' item icons, each made at
 once if needed sooner (a question, the details). An item's icon not read
-yet is asked once of Godot's threads (`Wildgrass.boxes.fetch`), shown on
-every place waiting for it once read; one the threads cannot read is read
+yet is asked once, read in a thread (`Wildgrass.boxes.fetch`), shown on
+every place waiting for it once read; one the thread cannot read is read
 at once, reported if missing, never asked again.
 
 - **Given** the PC opened the first time, **then** no key bar; a frame

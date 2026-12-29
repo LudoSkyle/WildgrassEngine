@@ -157,9 +157,10 @@ checks. A pull request that changes only `docs/` runs the checks alone.
 - Godot 4.7.2 can leak a load record (`ResourceLoader::LoadToken`, a
   `RefCounted` at count 0 at exit) when a resource is collected between
   "loaded" and the loader thread's `unreference()`; scenes whose scripts
-  compile in Godot's threads almost always do. The engine reads its
-  screens with `load()` in a thread of its own
-  (`core/screens/screen_registry.gd`).
+  compile in Godot's threads almost always do, a data file a few times in
+  a thousand. The engine reads its screens and its data with `load()` in
+  threads of its own (`core/screens/screen_registry.gd`,
+  `core/data/file_reader.gd`).
 - `JSON.stringify` sorts the keys unless told not to; the order of a
   Studio file matters (`save/save.gd` keeps it).
 - A `Button` draws no text shadow: choices with a shadow write their text

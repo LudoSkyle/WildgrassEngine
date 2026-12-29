@@ -463,7 +463,7 @@ func _init() -> void:
 	)
 	title.data = data
 	# The icons of the party and of the boxes about to show: read in
-	# Godot's threads before they show.
+	# a thread before they show.
 	party.fetch = data.fetch
 	boxes.fetch = data.fetch
 	menu.add_entry(
@@ -574,7 +574,7 @@ func _open_debug() -> bool:
 
 ## A traveller out of the tree, back at the title, has no one else to free it:
 ## it would keep every service alive past the end. The data and the screens'
-## scenes still read in Godot's threads are taken back, and a quiet save
+## scenes are read no more, the file being read waited for, and a quiet save
 ## under way finished: Godot cannot end with a file being read or written.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:

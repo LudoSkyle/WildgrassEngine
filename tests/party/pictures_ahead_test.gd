@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 # The icons read ahead (feature 37, step 2c): the party's and those of the
-# boxes about to show are asked of Godot's threads, so that the PC's screen
+# boxes about to show are read in a thread, so that the PC's screen
 # opens and changes box in a frame.
 
 const World := preload("res://tests/support/battle_world.gd")
@@ -205,7 +205,7 @@ func test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none() -> 
 	assert_array(_asked_paths()).is_equal(["egg.png", "shiny_female.png"])
 
 
-func test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read() -> void:
+func test_an_icon_read_in_a_thread_is_the_one_shown_once_read() -> void:
 	var path := _world.sandbox.root + "aquamon_icon.tres"
 	var image := Image.create(6, 6, false, Image.FORMAT_RGBA8)
 	ResourceSaver.save(ImageTexture.create_from_image(image), path)
@@ -223,9 +223,6 @@ func test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read() -> void:
 	assert_object(form.pictures[&"icon"]).is_instanceof(Texture2D)
 	assert_object(added.picture(&"icon")).is_same(form.pictures[&"icon"])
 	assert_int(added.picture(&"icon").get_width()).is_equal(6)
-	assert_int(ResourceLoader.load_threaded_get_status(path)).is_equal(
-		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-	)
 
 
 func test_the_battle_box_shown_and_those_beside_it_are_made_after_the_boxes() -> void:

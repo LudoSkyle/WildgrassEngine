@@ -62,7 +62,7 @@ const KEPT: Array[Array] = [
 	],
 	[
 		"core/data/data_loader.gd",
-		'catalog.call(&"adopt", entry[1], ResourceLoader.load_threaded_get(entry[2]))',
+		'catalog.call(&"adopt", entry[1], _given[taken])',
 		"the items service or a catalog"
 	],
 	[

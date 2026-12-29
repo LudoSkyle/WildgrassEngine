@@ -68,7 +68,7 @@ Tests: `tests/party/boxes_screen_test.gd::test_a_box_place_s_icon_moves_unless_i
 Why: Better than the reference, whose icons never move (their update is
 never called).
 
-### PCS-033 The icons of the party and of the boxes about to show are read ahead, in Godot's threads
+### PCS-033 The icons of the party and of the boxes about to show are read ahead, in a thread
 
 The party's icons are asked for as a game is loaded and as a Pokémon joins
 it; a Pokémon stored has its own asked for. The Pokémon of the current box
@@ -89,10 +89,10 @@ the one the Pokémon shows: shiny, female, or an egg's.
   4 are made; battle box 3 shown, those of 3, 4 and 2 are listed.
 - **Given** a Pokémon stored, one added to the party, or a party loaded,
   **then** its icon is asked for.
-- **Given** an icon asked of Godot's threads, **when** it is read,
+- **Given** an icon being read in a thread, **when** it is read,
   **then** the Pokémon shows that one.
 
-Tests: `tests/party/pictures_ahead_test.gd::test_the_current_box_and_those_beside_it_are_made_after_a_frame_s_budget_at_a_time`, `tests/party/pictures_ahead_test.gd::test_a_box_changed_lists_its_places_in_place_of_the_others_an_empty_one_skipped`, `tests/party/pictures_ahead_test.gd::test_one_box_or_two_are_listed_once_each`, `tests/party/pictures_ahead_test.gd::test_without_a_fetcher_nothing_is_made_ahead`, `tests/party/pictures_ahead_test.gd::test_a_pokemon_stored_added_to_the_party_or_restored_with_it_has_its_icon_asked_for`, `tests/party/pictures_ahead_test.gd::test_a_form_s_picture_is_asked_once_as_picture_would_show_it_and_kept_once_given`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_fetcher_refuses_is_asked_again_next_time`, `tests/party/pictures_ahead_test.gd::test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none`, `tests/party/pictures_ahead_test.gd::test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read`, `tests/party/pictures_ahead_test.gd::test_the_battle_box_shown_and_those_beside_it_are_made_after_the_boxes`, `tests/core/wildgrass_test.gd::test_the_party_and_the_boxes_ask_the_data_for_icons_and_the_boxes_prepare_each_frame`
+Tests: `tests/party/pictures_ahead_test.gd::test_the_current_box_and_those_beside_it_are_made_after_a_frame_s_budget_at_a_time`, `tests/party/pictures_ahead_test.gd::test_a_box_changed_lists_its_places_in_place_of_the_others_an_empty_one_skipped`, `tests/party/pictures_ahead_test.gd::test_one_box_or_two_are_listed_once_each`, `tests/party/pictures_ahead_test.gd::test_without_a_fetcher_nothing_is_made_ahead`, `tests/party/pictures_ahead_test.gd::test_a_pokemon_stored_added_to_the_party_or_restored_with_it_has_its_icon_asked_for`, `tests/party/pictures_ahead_test.gd::test_a_form_s_picture_is_asked_once_as_picture_would_show_it_and_kept_once_given`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_fetcher_refuses_is_asked_again_next_time`, `tests/party/pictures_ahead_test.gd::test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none`, `tests/party/pictures_ahead_test.gd::test_an_icon_read_in_a_thread_is_the_one_shown_once_read`, `tests/party/pictures_ahead_test.gd::test_the_battle_box_shown_and_those_beside_it_are_made_after_the_boxes`, `tests/core/wildgrass_test.gd::test_the_party_and_the_boxes_ask_the_data_for_icons_and_the_boxes_prepare_each_frame`
 
 Why: read as they showed, the icons of a box and a party never seen made
 the first opening after a load take 76 to 100 ms, five frames or six lost. Making
@@ -572,14 +572,14 @@ a battle box, the buzzer; with no `details` key, nothing.
 
 Tests: `tests/party/boxes_screen_details_test.gd::test_the_panel_follows_the_cursor_an_empty_place_showing_nothing`, `tests/party/boxes_screen_details_test.gd::test_leaving_the_box_hides_the_panel_and_coming_back_does_not_show_it`, `tests/party/boxes_screen_details_test.gd::test_the_key_buzzes_outside_the_box`, `tests/party/boxes_screen_details_test.gd::test_the_screen_opens_with_the_panel_hidden_each_time`, `tests/party/boxes_screen_details_test.gd::test_the_panel_shows_a_change_under_the_cursor`, `tests/party/boxes_screen_details_test.gd::test_without_its_key_the_panel_stays_hidden`
 
-### PCS-040 The panel's front picture is read in Godot's threads, shown once read
+### PCS-040 The panel's front picture is read in a thread, shown once read
 
 **Why:** read at once, a front held the frame 3 to 19 ms on the sample
-game; asked of Godot's threads (`Wildgrass.boxes.fetch`), a step of the
+game; read in a thread (`Wildgrass.boxes.fetch`), a step of the
 cursor costs under 2 ms and the front shows a frame or two later.
 
 A front not read yet is asked once; the panel waits for it, then shows
-it. One the threads could not read is read at once, reported and
+it. One the thread could not read is read at once, reported and
 forgotten, never asked again.
 
 - **Given** Pichu's front not read, **when** the panel shows Pichu,
