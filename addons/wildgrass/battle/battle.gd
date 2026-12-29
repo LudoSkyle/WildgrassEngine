@@ -65,7 +65,8 @@ const STAT_KEY := "wg.battle.stat."
 const STAT_CHANGES: Array[StringName] = [
 	&"rose", &"rose_sharply", &"rose_drastically", &"fell", &"fell_harshly", &"fell_severely"
 ]
-## The words of a status cured by an item (step 4).
+## The words of a status cured by an item (step 4); a game's own:
+## `wg.battle.cured.<status>`.
 const CURED_WORDS: Dictionary[StringName, String] = {
 	&"poison": "wg.battle.cured.poison",
 	&"toxic": "wg.battle.cured.poison",
@@ -600,7 +601,7 @@ func cure(battler: WgBattler, told := false) -> void:
 		return
 	if told:
 		say(
-			CURED_WORDS.get(battler.status, "wg.battle.cured.poison"),
+			CURED_WORDS.get(battler.status, "wg.battle.cured." + battler.status),
 			{"pokemon": battler.name()},
 			battler
 		)

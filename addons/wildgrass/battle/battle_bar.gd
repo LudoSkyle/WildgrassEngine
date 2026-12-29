@@ -6,6 +6,7 @@
 class_name WgBattleBar
 extends Control
 
+const _StatusWords := preload("res://addons/wildgrass/party/status_words.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The gauge's width in pixels.
@@ -145,11 +146,7 @@ func refresh() -> void:
 	_set_text(level_label, _label(level_text, {"level": level}))
 	_set_text(
 		status_label,
-		(
-			""
-			if battler.status.is_empty()
-			else _label(status_texts.get(battler.status, String(battler.status)))
-		)
+		"" if battler.status.is_empty() else _StatusWords.short(texts, battler.status, status_texts)
 	)
 	show_hp(hp)
 	show_experience(experience)

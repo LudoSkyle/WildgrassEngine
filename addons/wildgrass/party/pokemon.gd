@@ -48,7 +48,8 @@ const MOST_FRIENDSHIP := 255
 ## `{stat: points}`, the stats of `STATS`.
 @export var evs: Dictionary[StringName, int] = {}
 @export var hp := 0
-## Empty, or among `STATUSES`.
+## Empty, among `STATUSES`, or one the game registered
+## (`Wildgrass.battles.register_effect()`).
 @export var status: StringName = &""
 ## How long its status lasts (sleep), or has (toxic).
 @export var status_count := 0

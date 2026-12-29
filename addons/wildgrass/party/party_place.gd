@@ -6,6 +6,7 @@
 class_name WgPartyPlace
 extends Panel
 
+const _StatusWords := preload("res://addons/wildgrass/party/status_words.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Items := preload("res://addons/wildgrass/bag/items.gd")
 
@@ -49,7 +50,7 @@ var bar_colors: Array[Color] = [Color(0.85, 0.2, 0.2), Color(0.9, 0.75, 0.2), Co
 @export var hp_text := "wg.party.hp"
 @export var male_text := "wg.party.male"
 @export var female_text := "wg.party.female"
-## Each status's short name.
+## Each status's short name; one not named here: `wg.status.<status>`.
 @export var status_texts: Dictionary[StringName, String] = {
 	&"poison": "wg.status.poison",
 	&"toxic": "wg.status.toxic",
@@ -101,7 +102,7 @@ func refresh() -> void:
 		(
 			""
 			if egg or pokemon.status.is_empty()
-			else _label(status_texts.get(pokemon.status, String(pokemon.status)))
+			else _StatusWords.short(texts, pokemon.status, status_texts)
 		)
 	)
 	var bar_node := get_node_or_null(bar) as Control

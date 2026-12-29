@@ -11,7 +11,8 @@ const _Confusion := preload("res://addons/wildgrass/battle/effects/confusion.gd"
 const _Flinch := preload("res://addons/wildgrass/battle/effects/flinch.gd")
 
 ## What keeps each status out but another one: its refusal's key, then the
-## types it never reaches.
+## types it never reaches. A game's own: `wg.battle.cannot.<status>`, no
+## type.
 const _REFUSALS: Dictionary[StringName, Array] = {
 	&"sleep": ["wg.battle.stays_awake", []],
 	&"freeze": ["wg.battle.cannot.freeze", [&"ice"]],
@@ -20,6 +21,25 @@ const _REFUSALS: Dictionary[StringName, Array] = {
 	&"paralysis": ["wg.battle.cannot.paralysis", [&"electric"]],
 	&"burn": ["wg.battle.cannot.burn", [&"fire"]],
 }
+
+
+## The effect of `status` on `target`: the game's (`register_effect()`),
+## else the engine's; null for a status neither knows.
+static func make_status(battle: WgBattle, target: WgBattler, status: StringName) -> WgBattleEffect:
+	var own := _BattleField.make_effect(battle, &"status", status, target)
+	if own != null or not WgBattle.STATUS_EFFECTS.has(status):
+		return own
+	return WgBattle.STATUS_EFFECTS[status].new(battle, target)
+
+
+## True if `status` is one the engine or the game has an effect for.
+static func is_known(battle: WgBattle, status: StringName) -> bool:
+	return (
+		WgBattle.STATUS_EFFECTS.has(status)
+		or (
+			battle.procedures != null and battle.procedures.effect_script(&"status", status) != null
+		)
+	)
 
 
 ## Gives `status` to `target` (a status, `confusion` or `flinch`), unless
@@ -46,7 +66,7 @@ static func give_status(
 			return false
 		_after(battle, status, target, launcher, move)
 		return true
-	if not WgBattle.STATUS_EFFECTS.has(status):
+	if not is_known(battle, status):
 		battle.log.warn(&"battle", "unknown status '%s', not given" % status)
 		return false
 	var refused := _refusal(battle, target, status, move, launcher)
@@ -64,7 +84,7 @@ static func give_status(
 	if target.ability == &"early_bird":
 		@warning_ignore("integer_division")
 		target.status_count /= 2
-	target.status_effect = WgBattle.STATUS_EFFECTS[status].new(battle, target)
+	target.status_effect = make_status(battle, target, status)
 	var event := WgBattleEvent.of(&"status", target)
 	event.what = status
 	battle.events.append(event)
@@ -81,7 +101,7 @@ static func give_status(
 static func can_have(battle: WgBattle, target: WgBattler, status: StringName) -> bool:
 	return (
 		target.is_alive()
-		and _REFUSALS.has(status)
+		and is_known(battle, status)
 		and _refusal(battle, target, status, null).is_empty()
 	)
 
@@ -338,9 +358,9 @@ static func _refusal(
 		and target.has_type(&"grass")
 	):
 		return "wg.battle.unaffected"
-	if not _REFUSALS.has(status):
+	if not is_known(battle, status):
 		return ""
-	var refusal: Array = _REFUSALS[status]
+	var refusal: Array = _REFUSALS.get(status, ["wg.battle.cannot." + status, []])
 	var key: String = refusal[0]
 	var spared: Array = refusal[1]
 	if status == &"paralysis" and not battle.rules.electric_paralysis_immunity:

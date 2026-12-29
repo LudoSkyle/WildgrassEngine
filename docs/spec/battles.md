@@ -860,6 +860,67 @@ Tests: `tests/battle/status_test.gd::test_a_flinch_stops_only_one_who_has_not_ac
 Tests: `tests/battle/status_test.gd::test_an_added_effect_happens_by_its_chance`,
 `tests/battle/status_test.gd::test_one_status_among_several_picked_by_their_chances`
 
+### BTL-384 A game's own status, registered, is given, protected and cured as the engine's
+
+`register_effect(&"status", id, script)`, the script a `WgBattleEffect`.
+
+- **Given** `fear` registered and a move whose `statuses` name it, **when**
+  the move is used, **then** the target has it, its words are said, and its
+  effect acts at the turn's end.
+- **Given** its holder saved, **when** its next battle starts, **then** its
+  effect acts again; no longer registered, it does nothing.
+- **Given** Safeguard, or a target with a status already, **when** the move
+  is used, **then** it is kept off.
+- **Given** Sheer Force, **when** a damaging move that gives it is used,
+  **then** it is not given and the move is stronger.
+
+Tests: `tests/battle/own_status_test.gd::test_a_move_s_data_gives_it_with_its_words_and_its_effect_acts`,
+`tests/battle/own_status_test.gd::test_its_pokemon_saved_has_its_effect_back_at_the_next_battle`,
+`tests/battle/own_status_test.gd::test_one_saved_the_game_no_longer_registers_does_nothing`,
+`tests/battle/own_status_test.gd::test_safeguard_keeps_it_off`,
+`tests/battle/own_status_test.gd::test_one_status_at_a_time_its_own_words_saying_no`,
+`tests/battle/own_status_test.gd::test_sheer_force_takes_it_off_a_damaging_move`
+
+### BTL-385 A game's own status stays with its Pokémon
+
+- **Given** a holder of `fear`, **when** it changes form, **then** it keeps
+  it; by Psycho Shift, the target has it and suffers it; by Baton Pass, it
+  stays on the one going, and acts once that one is back.
+
+Tests: `tests/battle/own_status_test.gd::test_a_change_of_form_keeps_it_and_its_holder`,
+`tests/battle/own_status_test.gd::test_psycho_shift_moves_it_its_holder_the_target`,
+`tests/battle/own_status_test.gd::test_baton_pass_leaves_it_on_the_one_going`
+
+### BTL-386 A game's own status has words of its own
+
+`wg.battle.status.<id>`, `wg.battle.cannot.<id>`, `wg.battle.cured.<id>`,
+`wg.use.cured_<id>`; its short name `wg.status.<id>`.
+
+- **Given** an item whose `statuses` name `fear`, **when** it is used in
+  battle or out of it, **then** `fear` is cured, in its own words.
+- **Given** no word for `wg.status.fear`, **when** its short name is shown,
+  **then** it is "fear", the missing word logged once.
+
+Tests: `tests/battle/own_status_test.gd::test_an_item_cures_it_in_battle_with_its_own_words`,
+`tests/battle/own_status_test.gd::test_its_short_name_is_its_key_s_else_the_one_given_else_as_written`,
+`tests/party/item_use_test.gd::test_heal_restores_hp_and_cures_its_statuses_and_says_so`
+
+### BTL-387 A game's script for one of the engine's statuses takes its place
+
+- **Given** a script registered for `burn`, **when** a Pokémon is burnt,
+  **then** the script alone acts: no burn damage, its attack not halved;
+  the words of a burn are said. One for `sleep` acts after Rest too.
+
+Tests: `tests/battle/own_status_test.gd::test_a_game_s_burn_takes_the_place_of_the_engine_s_its_words_kept`,
+`tests/battle/own_status_test.gd::test_rest_gives_a_game_s_sleep`
+
+### BTL-388 `catch_status_rates` takes a game's own status, 1 by default
+
+- **Given** a foe with `fear`, **when** a ball is thrown, **then** its rate
+  is unchanged; with `fear` at 2 in the config, doubled.
+
+Tests: `tests/battle/own_status_test.gd::test_the_config_gives_it_a_catch_rate`
+
 ## Running away
 
 ### BTL-048 The faster always gets away; its stages do not count

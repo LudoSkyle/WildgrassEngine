@@ -36,6 +36,7 @@ const _SummaryPointer := preload("res://addons/wildgrass/party/summary_pointer.g
 const _SummaryPages := preload("res://addons/wildgrass/party/summary_pages.gd")
 const _SummaryPicking := preload("res://addons/wildgrass/party/summary_picking.gd")
 const _SummaryMemo := preload("res://addons/wildgrass/party/summary_memo.gd")
+const _StatusWords := preload("res://addons/wildgrass/party/status_words.gd")
 
 ## Every page, in order; `pages` are those shown.
 const ALL_PAGES: Array[StringName] = [&"memo", &"stats", &"moves", &"contest", &"ribbons"]
@@ -428,7 +429,7 @@ func _show_pokemon() -> void:
 		if pokemon.pokerus > 0:
 			shown_marks.append(_word("pokerus") if pokemon.pokerus & 0x0F > 0 else _word("cured"))
 		if not pokemon.status.is_empty():
-			shown_marks.append(_label(status_texts.get(pokemon.status, String(pokemon.status))))
+			shown_marks.append(_StatusWords.short(texts, pokemon.status, status_texts))
 	_put(marks, "  ".join(shown_marks))
 	_show_page()
 

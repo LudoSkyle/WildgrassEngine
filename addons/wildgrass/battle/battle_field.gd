@@ -271,7 +271,7 @@ static func ordered(
 static func ability_of(battle: WgBattle, battler: WgBattler) -> WgAbilityEffect:
 	if battler.ability_effect == null or battler.ability_effect.name != battler.ability:
 		battler.ability_effect = (
-			_made(battle, &"ability", battler.ability, battler) as WgAbilityEffect
+			make_effect(battle, &"ability", battler.ability, battler) as WgAbilityEffect
 		)
 	return battler.ability_effect
 
@@ -280,7 +280,7 @@ static func ability_of(battle: WgBattle, battler: WgBattler) -> WgAbilityEffect:
 static func item_of(battle: WgBattle, battler: WgBattler) -> WgItemEffect:
 	if battler.item_effect == null or battler.item_effect.name != battler.active_item(battle):
 		battler.item_effect = (
-			_made(battle, &"item", battler.active_item(battle), battler) as WgItemEffect
+			make_effect(battle, &"item", battler.active_item(battle), battler) as WgItemEffect
 		)
 	return battler.item_effect
 
@@ -290,10 +290,12 @@ static func item_of(battle: WgBattle, battler: WgBattler) -> WgItemEffect:
 static func item_effect_for(
 	battle: WgBattle, symbol: StringName, battler: WgBattler
 ) -> WgItemEffect:
-	return _made(battle, &"item", symbol, battler) as WgItemEffect
+	return make_effect(battle, &"item", symbol, battler) as WgItemEffect
 
 
-static func _made(
+## A new effect of `symbol` for `battler`, of the script registered for its
+## `kind` (`ability`, `item`, `status`); null if none is.
+static func make_effect(
 	battle: WgBattle, kind: StringName, symbol: StringName, battler: WgBattler
 ) -> WgBattleEffect:
 	if symbol.is_empty() or battle.procedures == null:

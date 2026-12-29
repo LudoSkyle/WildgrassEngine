@@ -88,9 +88,9 @@ var _catch_rules: Dictionary[StringName, Callable] = {}
 ## The AI's weighings by procedure: `[{level, weighing}]`, the highest
 ## level first (step 7b).
 var _ai_weighings: Dictionary[StringName, Array] = {}
-## The effects of abilities and held items, by kind (`ability`, `item`)
-## then symbol.
-var _effects: Dictionary[StringName, Dictionary] = {&"ability": {}, &"item": {}}
+## The effects of abilities, held items and a game's statuses, by kind
+## (`ability`, `item`, `status`) then symbol.
+var _effects: Dictionary[StringName, Dictionary] = {&"ability": {}, &"item": {}, &"status": {}}
 ## Draws each battle's seed.
 var _rng := RandomNumberGenerator.new()
 ## Where the player's picture is read from.
@@ -741,9 +741,9 @@ func ai_weighing_of(procedure: StringName, level: int) -> Dictionary:
 
 
 ## Makes `script` the effect of an ability (`kind` `ability`, a
-## `WgAbilityEffect`) or a held item (`item`, a `WgItemEffect`) of that
-## symbol; a game's wins over the engine's. Another `kind` is logged, and
-## does nothing.
+## `WgAbilityEffect`), a held item (`item`, a `WgItemEffect`) or a status
+## (`status`, a `WgBattleEffect`) of that symbol; a game's wins over the
+## engine's. Another `kind` is logged, and does nothing.
 func register_effect(kind: StringName, symbol: StringName, script: GDScript) -> void:
 	if not _effects.has(kind):
 		log.warn(
@@ -755,7 +755,8 @@ func register_effect(kind: StringName, symbol: StringName, script: GDScript) -> 
 
 
 ## The effect of an ability or a held item (`kind` `ability` or `item`);
-## null if none: it does nothing in battle, as the reference's.
+## null if none: it does nothing in battle, as the reference's. That of a
+## `status`: a game's only, null for the engine's own.
 func effect_script(kind: StringName, symbol: StringName) -> GDScript:
 	var known: Dictionary = _effects.get(kind, {})
 	return known.get(symbol) as GDScript
@@ -781,4 +782,5 @@ func procedure_for(move: WgMove) -> WgMoveProcedure:
 			_made[name] = _Failing.new()
 	if not _made.has(name):
 		_made[name] = _scripts[name].new()
+	_made[name].own_statuses = _effects[&"status"]
 	return _made[name]

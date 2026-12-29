@@ -64,7 +64,7 @@ func deal_effect(
 ) -> bool:
 	user.status = &"sleep"
 	user.status_count = TURNS - 1 if user.ability == &"early_bird" else TURNS
-	user.status_effect = WgBattle.STATUS_EFFECTS[&"sleep"].new(battle, user)
+	user.status_effect = _BattleStatuses.make_status(battle, user, &"sleep")
 	var event := WgBattleEvent.of(&"status", user)
 	event.what = &"sleep"
 	battle.events.append(event)

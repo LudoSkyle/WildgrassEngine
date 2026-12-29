@@ -39,6 +39,8 @@ const ADDED_STATUSES: Array[StringName] = [
 ## True if the type `played_move()` gives is final, no effect changing it
 ## (Hidden Power's, as the reference's).
 var type_kept := false
+## The statuses the game registered (`register_effect()`), by name.
+var own_statuses: Dictionary = {}
 
 ## Plays the move on `targets`; true if it reached one (the reference's
 ## successful use, kept in its user's `history`).
@@ -242,14 +244,15 @@ func played_move(_battle: WgBattle, _user: WgBattler, move: WgMove) -> WgMove:
 
 ## True if `move` of `user` has an added effect Sheer Force takes off, as
 ## the reference's `can_be_boosted?`: a damaging move whose statuses go to
-## its target, all in `ADDED_STATUSES`; or whose stages all lower its
-## target's, or all raise its user's.
+## its target, all in `ADDED_STATUSES` or the game's own; or whose stages
+## all lower its target's, or all raise its user's.
 func has_added_effect(user: WgBattler, move: WgMove) -> bool:
 	if move.category == WgMove.Category.STATUS:
 		return false
 	if not move.statuses.is_empty() and user not in status_targets(user, []):
 		for given: Dictionary in move.statuses:
-			if StringName(str(given.get("status", ""))) not in ADDED_STATUSES:
+			var status := StringName(str(given.get("status", "")))
+			if status not in ADDED_STATUSES and not own_statuses.has(status):
 				return false
 		return true
 	if move.stat_changes.is_empty():

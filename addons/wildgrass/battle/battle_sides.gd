@@ -4,6 +4,7 @@
 extends RefCounted
 
 const _BattleForms := preload("res://addons/wildgrass/battle/battle_forms.gd")
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 
 ## Fills the battle's sides from its setup, in party order. A Safari
@@ -17,7 +18,6 @@ static func fill(battle: WgBattle) -> void:
 			var owners: Array = setup.trainer_indexes[side]
 			battler.trainer_index = int(owners[index]) if index < owners.size() else 0
 			battler.wild = side == 1 and setup.kind == &"wild"
-			if not battler.status.is_empty() and WgBattle.STATUS_EFFECTS.has(battler.status):
-				battler.status_effect = WgBattle.STATUS_EFFECTS[battler.status].new(battle, battler)
+			battler.status_effect = _BattleStatuses.make_status(battle, battler, battler.status)
 			_BattleForms.by_held_item(battle, battler)
 			battle.sides[side].append(battler)
