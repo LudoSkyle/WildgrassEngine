@@ -383,7 +383,7 @@ Tests: `tests/events/event_followers_test.gd::test_an_event_follows_the_event_of
 
 ### EVT-023 A command the engine has no class for is told once and the list goes on
 
-One that says what it is (a script to write) is told by that, not by
+Unless the game does it (EVT-205). One that says what it is (a script to write) is told by that, not by
 its code.
 
 - **Given** a list with command 999 twice, then a raw script, **when** it
@@ -391,6 +391,42 @@ its code.
   once, and the list ends.
 
 Tests: `tests/events/events_test.gd::test_a_command_with_no_class_yet_is_told_once_and_the_list_goes_on`
+
+### EVT-205 The game does a command the engine has no class for, the list waiting until it ends
+
+`Wildgrass.events.add_command(code, run)`: in every list, a common event's
+too. `run` is given the list and a copy of the command's parameters; the
+last given for a code is the one. A script to write is never one.
+
+- **Given** command 999 with parameters, done by the game, **when** its
+  list runs, **then** the game gets them, nothing is logged, and the next
+  command runs; what the game changes in them leaves the command as it was.
+- **Given** one that waits, in a common event called by another list,
+  **then** both lists wait until it ends.
+- **Given** a raw script to write, of the same code, **then** the game's
+  is not called and its file is told.
+
+Tests: `tests/events/raw_commands_test.gd::test_the_game_does_a_command_with_no_class_given_its_list_and_parameters`,
+`tests/events/raw_commands_test.gd::test_what_the_game_does_never_changes_the_command`,
+`tests/events/raw_commands_test.gd::test_the_list_waits_until_the_game_s_command_ends`,
+`tests/events/raw_commands_test.gd::test_a_common_event_s_command_is_the_game_s_too_its_caller_waiting`,
+`tests/events/raw_commands_test.gd::test_a_script_to_write_is_never_the_game_s_command`
+
+Why: a Studio project's commands with no class were dropped at play, and
+the only way to do them was to replace them map by map, common events left
+out. Chosen 2026-12-29.
+
+### EVT-206 A list stopped as the game's command waits never goes on; its object freed, the list goes on
+
+- **Given** a list waiting for the game's command, **when** every list is
+  stopped, or, for a parallel one, its map is left, and the command then
+  ends, **then** what follows it never runs.
+- **Given** the object doing it freed as the list waits, **then** the list
+  goes on, and the next such command is told as one with no class.
+
+Tests: `tests/events/raw_commands_test.gd::test_a_list_stopped_as_the_game_s_command_waits_never_goes_on`,
+`tests/events/raw_commands_test.gd::test_a_parallel_list_whose_map_is_left_as_the_game_s_command_waits_never_goes_on`,
+`tests/events/raw_commands_test.gd::test_a_game_s_object_freed_no_longer_holds_the_list_then_its_command_is_told`
 
 ## Common events
 

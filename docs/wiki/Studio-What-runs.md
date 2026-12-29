@@ -1,12 +1,12 @@
 This page covers what the engine runs of an imported Studio project, and how it tells you what it does not run yet: the events report, the warnings while playing, and the scripts left to write.
 
-> **Example:** after importing your project, an event that should end the game goes on. `maps/events.txt` lists `1 Game Over`, and the log said `not handled yet: command 353` when it ran: the engine has no class for that command, so you write what it does yourself.
+> **Example:** after importing your project, an event that should end the game goes on. `maps/events.txt` lists `1 Game Over`, and the log said `not handled yet: command 353` when it ran: the engine has no class for that command, so you say what it does yourself, once for every map ([Event commands](Event-commands#a-command-an-import-kept)).
 
 ## Principle
 
 The import writes **every** event, page and command of the Studio project, one to one; nothing is left out. What the engine has a class for runs. Everything else is **kept as it is and reported**, never guessed:
 
-- a command with no engine class is a `WgEventRaw` holding its command code and parameters; running it does nothing but log once;
+- a command with no engine class is a `WgEventRaw` holding its command code and parameters; running it does nothing but log once, unless your game says what that code does (`Wildgrass.events.add_command()`, see [Event commands](Event-commands#a-command-an-import-kept));
 - a condition the engine cannot read is false; a value it cannot read is 0;
 - a message code it cannot show is taken out of the words;
 - a Ruby script is kept until you write it in GDScript ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
@@ -152,7 +152,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Change Party Member (129: the engine has no party of actors; use Change Actor Graphic for the player's look), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Change Party Member (129: the engine has no party of actors; use Change Actor Graphic for the player's look), Game Over (353: on purpose, the engine has no game over screen) | its name (`Game Over`) | nothing until your game does it (`add_command()`); a `WgEventRaw`, logged as `command <code>` |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |
