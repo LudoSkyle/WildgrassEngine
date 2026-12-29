@@ -73,6 +73,20 @@ Tests: `tests/core/wildgrass_test.gd::test_a_project_setting_replaces_a_service`
 `tests/core/services_test.gd::test_a_game_s_replacement_is_the_one_every_service_links_to`,
 `tests/core/services_test.gd::test_a_service_given_before_the_build_is_kept`
 
+### FND-064 A setting that replaces no service is warned of as the engine starts
+
+A `wildgrass/services/<name>` whose name no service is made under: it is
+misspelled, or that service cannot be replaced. One warning each on the
+`engine` channel, once the import modules have started, for the services
+they make; an empty setting says nothing.
+
+- **Given** `honey_trees`, `pary` and `hooks` each naming a script, **when**
+  the engine starts, **then** the first two are warned of, `hooks` is not.
+- **Given** `studio` and `data`, made after the others, **then** nothing.
+
+Tests: `tests/core/wildgrass_test.gd::test_a_service_setting_that_replaces_nothing_is_warned_of_once`,
+`tests/core/wildgrass_test.gd::test_a_service_a_module_makes_is_replaceable_and_not_warned_of`
+
 ### FND-005 A service assigned once the engine is built is refused and said
 
 - **Given** the engine built, **when** a game sets `Wildgrass.party = …`,
