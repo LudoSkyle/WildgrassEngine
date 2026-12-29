@@ -122,10 +122,17 @@ func test_one_the_engine_has_no_effect_for_does_nothing() -> void:
 	assert_array(battle.each_effects([own])).is_empty()
 
 
-func test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_ignored() -> void:
+func test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_logged() -> void:
 	var battle := _battle([_mon({"held_item": &"leftovers"})], [_mon()])
+	var warned: Array[String] = []
+	battle.log.logged.connect(
+		func(_level: int, _channel: StringName, message: String) -> void: warned.append(message)
+	)
 	battle.procedures.register_effect(&"item", &"leftovers", _Plain)
+	assert_array(warned).is_empty()
 	battle.procedures.register_effect(&"badge", &"leftovers", Leftovers)
+	assert_int(warned.size()).is_equal(1)
+	assert_str(warned[0]).contains("'badge'").contains("'leftovers'")
 	assert_object(BattleField.item_of(battle, battle.sides[0][0])).is_instanceof(_Plain)
 	assert_object(battle.procedures.effect_script(&"badge", &"leftovers")).is_null()
 	assert_object(battle.procedures.effect_script(&"ability", &"intimidate")).is_same(Intimidate)

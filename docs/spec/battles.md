@@ -1479,6 +1479,27 @@ Tests: `tests/battle/generation_experience_test.gd::test_the_scaled_formula_by_g
 
 Tests: `tests/battle/generation_experience_test.gd::test_one_caught_gives_from_the_sixth_only`
 
+### BTL-383 A game changes who gains what with the `battle_experience` hook
+
+A filter hook on the shares of each foe knocked out or caught:
+`[receiver, amount, boosted]` each, then the battle and the foe. The words,
+the levels and the moves learnt follow what it returns; the EVs stay the
+engine's. Not run when the battle gives no experience (BTL-065).
+
+- **Given** a handler giving 50 to the first alone, **when** a foe is
+  knocked out, by a move or by its poison at the end of the turn, or
+  caught, **then** the first gains 50, told in one line, and the others
+  nothing.
+
+Tests: `tests/battle/experience_test.gd::test_the_battle_experience_hook_changes_who_gains_what_and_its_words`,
+`tests/battle/experience_test.gd::test_the_battle_experience_hook_is_asked_for_one_knocked_out_by_its_poison`,
+`tests/battle/experience_test.gd::test_the_battle_experience_hook_is_not_asked_without_experience`,
+`tests/battle/generation_experience_test.gd::test_the_battle_experience_hook_is_asked_for_one_caught`
+
+Why: a game had to turn the engine's experience off and write its levels,
+its words and its moves learnt again, and nothing told it of a capture.
+Chosen 2026-12-29.
+
 ### BTL-070 EVs: the foe's, doubled by a Macho Brace and Pokérus, plus a power item's bonus
 
 Capped at 252 a stat and 510 in all, stat after stat.

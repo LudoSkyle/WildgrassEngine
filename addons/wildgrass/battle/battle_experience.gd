@@ -7,7 +7,7 @@ extends RefCounted
 
 ## Each foe knocked out that has not given yet gives its experience and its
 ## EVs, as the reference's: right after the action, else at the end of the
-## turn.
+## turn. The `battle_experience` hook may change who gains what.
 static func give_experience(battle: WgBattle) -> void:
 	for foe: WgBattler in battle.sides[1]:
 		if foe.experience_given:
@@ -19,7 +19,9 @@ static func give_experience(battle: WgBattle) -> void:
 			continue
 		_give_evs(battle, foe)
 		var shared: Array[WgBattler] = []
-		var shares := experience_shares(battle, foe)
+		var shares: Array = experience_shares(battle, foe)
+		if battle.procedures.hooks != null:
+			shares = battle.procedures.hooks.filter(&"battle_experience", shares, [battle, foe])
 		for share: Array in shares:
 			var receiver: WgBattler = share[0]
 			var amount: int = share[1]

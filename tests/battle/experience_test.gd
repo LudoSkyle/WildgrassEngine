@@ -8,9 +8,11 @@ const World := preload("res://tests/support/battle_world.gd")
 const BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 
 var _world: World
+var _asked: Array = []
 
 
 func before_test() -> void:
+	_asked.clear()
 	_world = World.new(self)
 	# The foe gives 100 experience per level, 2 attack and 1 speed EV.
 	var form := _form(&"flamon")
@@ -477,3 +479,51 @@ func test_a_foe_knocked_out_at_the_end_of_the_turn_gives_before_its_trainer_send
 	var gained := shown.find("wg.battle.gained")
 	assert_int(gained).is_greater(shown.find("faint flamon"))
 	assert_int(gained).is_less(shown.rfind("send_out flamon"))
+
+
+## The `battle_experience` hook: 50 to the first alone, what it was given
+## kept in `_asked`.
+func _fifty(shares: Array, battle: WgBattle, foe: WgBattler) -> Array:
+	_asked.append(
+		[shares.map(func(share: Array) -> int: return share[1]), battle.result, foe.pokemon.species]
+	)
+	return [[shares[0][0], 50, false]]
+
+
+func test_the_battle_experience_hook_changes_who_gains_what_and_its_words() -> void:
+	var own := [_world.make(&"plainmon"), _world.make(&"aquamon")]
+	var before: Array = own.map(func(one: WgPokemon) -> int: return one.experience)
+	_world.hooks.add(&"battle_experience", &"test", _fifty)
+	var events := _knock_out(_battle(own))
+	assert_array(_asked).is_equal([[[142, 71], &"", &"flamon"]])
+	assert_array([own[0].experience - before[0], own[1].experience - before[1]]).is_equal([50, 0])
+	var told := events.filter(
+		func(event: WgBattleEvent) -> bool: return event.key.begins_with("wg.battle.gained")
+	)
+	assert_int(told.size()).is_equal(1)
+	assert_int(told[0].values["exp"]).is_equal(50)
+	# Its EVs stay the engine's.
+	assert_dict(_evs(own[1])).is_equal({&"attack": 2, &"speed": 1})
+
+
+func test_the_battle_experience_hook_is_asked_for_one_knocked_out_by_its_poison() -> void:
+	var own := _world.make(&"plainmon", [&"splash"])
+	var before := own.experience
+	_world.hooks.add(&"battle_experience", &"test", _fifty)
+	var battle := _battle([own])
+	battle.start()
+	var foe := battle.active(1)
+	foe.status = &"poison"
+	foe.status_effect = WgBattle.STATUS_EFFECTS[&"poison"].new(battle, foe)
+	foe.hp = 1
+	battle.choose(WgBattleChoice.use(0))
+	battle.play_turn()
+	assert_int(own.experience - before).is_equal(50)
+
+
+func test_the_battle_experience_hook_is_not_asked_without_experience() -> void:
+	_world.hooks.add(&"battle_experience", &"test", _fifty)
+	var battle := _battle([_world.make(&"plainmon")])
+	battle.setup.experience = false
+	_knock_out(battle)
+	assert_array(_asked).is_empty()
