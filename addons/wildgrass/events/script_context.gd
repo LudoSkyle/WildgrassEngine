@@ -244,20 +244,25 @@ func start_common(number: int) -> void:
 
 ## The list waits, once this script ends, until the routes imposed have
 ## ended, paths included: every one's (-2), or character `number`'s (as
-## `character()` names it). Nothing in a route's step.
+## `character()` names it). Nothing in a route's step. In the middle of a
+## script: `moves_ended()`.
 func wait_for_moves(number := -2) -> void:
 	var run := _run()
-	if run == null:
+	if run != null:
+		run.hold(_moves_of(number))
+
+
+## Waits here, in the middle of the script, until the routes imposed have
+## ended, paths included: every one's (-2), or character `number`'s, as
+## `wait_for_moves()`. Returns at once when none runs, and in a route's
+## step: it would wait for its own route.
+func moves_ended(number := -2) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if _run() == null or tree == null:
 		return
-	var events := _events()
-	if number == -2:
-		run.hold(func() -> bool: return bool(events.routes.any_forced_route()))
-		return
-	var moved := character(number)
-	if moved != null:
-		run.hold(
-			func() -> bool: return is_instance_valid(moved) and bool(events.routes.is_forced(moved))
-		)
+	var under_way := _moves_of(number)
+	while under_way.call():
+		await tree.process_frame
 
 
 ## The list waits, once this script ends, until character `number`'s sheet
@@ -359,6 +364,16 @@ func _story() -> WgStoryService:
 
 func _run() -> _Run:
 	return _run_ref.get_ref() as _Run if _run_ref != null else null
+
+
+## Answers true while a route imposed or a path runs: any (-2), or that of
+## the character `number` names now.
+func _moves_of(number: int) -> Callable:
+	var events := _events()
+	if number == -2:
+		return func() -> bool: return bool(events.routes.any_forced_route())
+	var moved := character(number)
+	return func() -> bool: return is_instance_valid(moved) and bool(events.routes.is_forced(moved))
 
 
 func _watcher(watcher: WgWalker) -> WgWalker:

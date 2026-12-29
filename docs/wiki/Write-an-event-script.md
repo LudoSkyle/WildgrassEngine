@@ -79,6 +79,7 @@ What commands cannot say, a script says. A script is GDScript written in the Ins
 | `transfer(map, cell, facing := Vector2i.ZERO, level := -1)` | takes the player to `cell` of `map` (empty: this map), with a dissolve, to stand on `level` (`-1`: as it was where a deck of that level is, else the ground); `await` it |
 | `erase(event = this)`, `erase_forever(event = this)` | removes an event until its map is built again, or for good |
 | `start_common(number)` | runs a common event as soon as no list holds the player |
+| `moves_ended(number := -2)` | waits here, in the middle of the script, until the routes and paths imposed have ended: every one (-2), or character `number`'s; `await` it. In a route step it does not wait |
 | `wait_for_moves(number := -2)` | the list waits, once the script ends, until the routes and paths imposed have ended: every one (-2), or character `number`'s |
 | `wait_for_sheet(number := 0)` | the list waits, once the script ends, until character `number`'s sheet animation ends (-2: every one's); in a route step, the walker moving waits for its own |
 | `show_particle(number, particle, options := {})` | shows a particle over character `number` (see [Show an emotion](Show-an-emotion)) |
@@ -90,6 +91,15 @@ memory["asked"] = true
 next_message_asks(["Rock", "Paper"], func(index: int) -> void: set_value(&"hand", index))
 Wildgrass.events.walk_path(character(4), player.cell + Vector2i.LEFT)
 wait_for_moves(4)
+```
+
+A scene in one script, each line after the walk it needs:
+
+```gdscript
+Wildgrass.events.walk_path(character(4), player.cell + Vector2i.LEFT)
+Wildgrass.events.walk_path(character(5), player.cell + Vector2i.RIGHT)
+await moves_ended()
+await say("We were looking for you!")
 ```
 
 ## Words of your own
