@@ -21,6 +21,7 @@ const _Quests := preload("res://addons/wildgrass/story/quests.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 
 ## The keys an item can be registered on, in the order offered.
 const KEYS: Array[StringName] = [&"up", &"left", &"down", &"right"]
@@ -64,6 +65,8 @@ var _names_locale := ""
 var _dialogue: _Dialogue
 var _screens: _ScreenRegistry
 var _reveal: WgScreen
+## The choices a game adds to an item's, made once asked.
+var _choices: _Entries
 
 
 func _init(logger: _Log, hook_registry: _Hooks, items_service: _Items, quests: _Quests) -> void:
@@ -88,6 +91,39 @@ func add_tags(dialogue: _Dialogue, screens: _ScreenRegistry) -> void:
 	dialogue.add_tag(&"reveal", _reveal_tag)
 	dialogue.message_finished.connect(_close_reveal)
 	dialogue.closed.connect(_close_reveal)
+
+
+## Adds a choice to those the bag opened from the pause menu (its `menu`
+## mode) offers on an item: `text` (a text key), `callable(item: WgItem)`
+## awaited once taken, shown while the story `condition` holds and
+## `test(item)`, if given, is true; before the engine's choice `before`
+## (`use`, `give`, `register`, `unregister`, `toss`), else after them, before
+## Cancel. An id taken again replaces that choice.
+func add_choice(
+	id: StringName,
+	text: String,
+	callable: Callable,
+	condition := "",
+	before: StringName = &"",
+	test := Callable()
+) -> void:
+	_choice_entries().add(id, text, callable, condition, before, test)
+
+
+func remove_choice(id: StringName) -> bool:
+	return _choice_entries().remove(id)
+
+
+## The choices added that show on `item` now, in order: each {"id", "text",
+## "callable", "before"}.
+func choices(item: WgItem) -> Array[Dictionary]:
+	return _choice_entries().shown(item)
+
+
+func _choice_entries() -> _Entries:
+	if _choices == null:
+		_choices = _Entries.new(story)
+	return _choices
 
 
 ## True while the story's `bag_locked` is set: the bag reads empty

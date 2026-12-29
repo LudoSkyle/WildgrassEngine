@@ -1,6 +1,7 @@
 ## Entries in order, each an id, a text, a callable awaited, a story
 ## condition and a test of what it is shown for: the pause menu's, the
-## title's choices, the party screen's choices of a Pokémon.
+## title's choices, the party screen's choices of a Pokémon, the bag's of an
+## item.
 extends RefCounted
 
 const _Story := preload("res://addons/wildgrass/story/story.gd")

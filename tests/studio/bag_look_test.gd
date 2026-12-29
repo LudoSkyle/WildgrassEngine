@@ -415,6 +415,39 @@ func test_the_scroll_bar_s_thumb_follows_the_line() -> void:
 	assert_that(_node(screen, "Thumb").position).is_equal(Vector2(308, 196))
 
 
+func test_a_game_s_choice_is_asked_too_and_may_take_the_item_away() -> void:
+	_world.bag.add_choice(
+		&"eat",
+		"Eat",
+		func(item: WgItem) -> void: _world.bag.remove(item.id, _world.bag.count(item.id)),
+		"",
+		&"toss"
+	)
+	var screen := _open()
+	_press("ui_down")
+	for left: Array in [
+		[["Potion 0", "Potion 2", "Potion 3", "Potion 4", "Cancel"], &"potion_2"],
+		[["Potion 0", "Potion 3", "Potion 4", "Cancel"], &"potion_3"],
+	]:
+		_press("ui_accept")
+		_waited(screen)
+		_press("ui_accept")
+		await get_tree().process_frame
+		assert_array(screen.shown_lines()).is_equal(left[0])
+		assert_str(screen.selected()).is_equal(left[1])
+		assert_int(screen.choice).is_equal(-1)
+	assert_str((_node(screen, "Compact/Name") as Label).text).is_equal("Potion 3")
+	# An item the engine offers nothing for.
+	_press("ui_right")
+	_press("ui_accept")
+	_waited(screen)
+	_press("ui_accept")
+	await get_tree().process_frame
+	assert_bool(_world.bag.has(&"bell")).is_false()
+	assert_array(screen.shown_lines()).is_equal(["Cancel"])
+	assert_str(screen.selected()).is_empty()
+
+
 func test_while_asking_the_screen_is_shaded_as_its_info_is() -> void:
 	var screen := _open()
 	_press("ui_accept")
