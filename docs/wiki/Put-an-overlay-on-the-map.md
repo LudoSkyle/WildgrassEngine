@@ -113,6 +113,43 @@ Wildgrass.overlays.set_map_fog(fog)
 Wildgrass.overlays.fade_map_fog(0.6, 2.0)
 ```
 
+## A tone a map keeps
+
+A map always dark or tinted (a night scene, a cave, the depths) needs no code at each arrival: its own fog can tone the screen. `Wildgrass.screen.tone_to()` would not hold there: with the day and night on, a tone goes as the player reaches a map ([Control the screen](Control-the-screen)).
+
+1. Create `res://shaders/map_tone.gdshader`:
+
+   ```glsl
+   shader_type canvas_item;
+   #include "res://addons/wildgrass/overlays/overlay_common.gdshaderinc"
+
+   void fragment() {
+       COLOR = vec4(toned(under_at(SCREEN_UV).rgb), 1.0);
+   }
+   ```
+
+2. In the map's scene, select the root (the `WgMap`); in its `fog`, *New WgOverlay*. Give it this `shader`, and the `tone` you want: `Vector4(-110, -100, -50, 60)` is a dark blue.
+
+The map and its characters show exactly as under the same tone of the screen; the next map has its own fog, or none. Two differences: the day's tint adds to it instead of giving way, and a map has one fog, so a map toned this way shows no fog picture.
+
+For a tone only while a story flag is on, leave the scene's `fog` empty and give it as the map is built:
+
+```gdscript
+# An autoload, listed after Wildgrass.
+extends Node
+
+const NIGHT := preload("res://overlays/night.tres")  # the WgOverlay above, saved
+
+
+func _ready() -> void:
+	Wildgrass.hooks.add(&"map_built", &"my_night", _on_map_built)
+
+
+func _on_map_built(map: WgMap, id: StringName) -> void:
+	if id == &"home_town" and not Wildgrass.story.has(&"first_morning"):
+		map.fog = NIGHT
+```
+
 ## In an event's list
 
 | Command | Does |

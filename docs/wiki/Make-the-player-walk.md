@@ -97,6 +97,34 @@ The walk goes on from step to step, so the feet alternate. It is drawn for the w
 
 Limits change under a warp's transition, never during a crossing. `apply_limits()` sets them again for the current map.
 
+**A camera of your own.** The engine calls `apply_limits()` as the player arrives and as it crosses to a linked map: extend `WgCamera` and override it, then set the `Camera2D`'s own limits. This one stops at the sides of a linked map that lead nowhere:
+
+```gdscript
+class_name LinkedCamera
+extends WgCamera
+
+
+func apply_limits() -> void:
+	super()
+	var maps := Wildgrass.maps
+	var map := maps.current
+	if map == null or not map.outside or map.links.is_empty() or maps.links_off:
+		return
+	var area := maps.rect(map)
+	var sides := map.links.map(func(link: WgMapLink) -> int: return link.side)
+	if WgMapLink.Side.WEST not in sides:
+		limit_left = floori(area.position.x)
+	if WgMapLink.Side.NORTH not in sides:
+		limit_top = floori(area.position.y)
+	if WgMapLink.Side.EAST not in sides:
+		limit_right = ceili(area.end.x)
+	if WgMapLink.Side.SOUTH not in sides:
+		limit_bottom = ceili(area.end.y)
+	force_update_scroll()
+```
+
+In the player's scene, put this script on the `Camera` node in place of `WgCamera`. Any other `Camera2D` works too: the engine only shakes and scrolls the one in use.
+
 ## The `movement` config
 
 | Field | Default | Meaning |
