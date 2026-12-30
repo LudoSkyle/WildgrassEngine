@@ -38,10 +38,13 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-## The parts of the game file of `slot`.
+## The game file of `slot`.
+func _game(slot: int) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(slot)))
+
+
 func _parts(slot: int) -> Dictionary:
-	var text := FileAccess.get_file_as_string(_world.save.path_of(slot))
-	return (JSON.parse_string(text) as Dictionary)["parts"]
+	return _game(slot)["parts"]
 
 
 func test_a_code_s_gift_is_saved_and_the_game_loaded_refuses_it_again() -> void:
@@ -114,6 +117,49 @@ func test_saving_forbidden_the_gift_is_given_and_said_not_saved() -> void:
 	)
 	assert_int(_world.bag.count(&"potion")).is_equal(2)
 	assert_bool(_world.save.has(1)).is_false()
+
+
+func test_a_gift_is_saved_without_the_save_s_sound() -> void:
+	var said: Array[String] = []
+	_world.save.written.connect(func(slot: int) -> void: said.append("written %d" % slot))
+	_world.save.written_quietly.connect(func(slot: int) -> void: said.append("quiet %d" % slot))
+	_world.save.new_game(1)
+	assert_bool(_gifts.receive(&"spring").is_saved).is_true()
+	assert_array(said).is_equal(["quiet 1"])
+	# The player's own save keeps its sound.
+	_world.save.write(1)
+	assert_array(said).is_equal(["quiet 1", "written 1"])
+
+
+func test_two_gifts_in_a_new_game_never_saved_are_both_saved() -> void:
+	_world.give([World.gift("one"), World.gift("two")])
+	_world.save.new_game(1)
+	assert_bool(_world.services.autosave.may_write()).is_false()
+	assert_bool(_gifts.receive(&"one").is_saved).is_true()
+	# The slot is this game's: the autosave may write it too.
+	assert_bool(_world.services.autosave.may_write()).is_true()
+	assert_bool(_gifts.receive(&"two").is_saved).is_true()
+	assert_array((_parts(1)["mystery_gifts"] as Dictionary)["received"]).has_size(2)
+
+
+func test_a_gift_writes_the_file_and_the_card_a_save_does() -> void:
+	_world.save.new_game(1)
+	_world.save.write(1)
+	# Read once, kept: the gift's write must drop it.
+	_world.save.summary(1)
+	_gifts.receive(&"spring")
+	var game := _game(1)
+	var card := _world.save.summary(1)
+	assert_int(_world.save.writes).is_equal(2)
+	_world.save.write(1)
+	var saved := _game(1)
+	assert_dict(card).is_equal(_world.save.summary(1))
+	assert_array(card["party"]).has_size(2)
+	assert_int(int(saved["writes"])).is_equal(3)
+	for of_a_moment: String in ["saved_at", "writes"]:
+		game.erase(of_a_moment)
+		saved.erase(of_a_moment)
+	assert_dict(game).is_equal(saved)
 
 
 func test_another_game_s_file_is_never_written_over() -> void:

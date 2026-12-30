@@ -24,8 +24,8 @@ var _story: WgStoryService
 var _options: WgOptionsService
 ## The map the player was last on; empty after the title.
 var _last_map: StringName = &""
-## True once the game played is in its file: saved by the player, or
-## loaded. A new game in a slot holding another game's file is not.
+## True once the game played is in its file: saved by the player or
+## with a gift, or loaded. A new game in a slot holding another game's file is not.
 var _in_file := false
 
 
@@ -73,13 +73,17 @@ func may_write() -> bool:
 
 
 ## Writes the game at once in its slot, whatever the autosave's settings, for
-## what must be neither lost nor had twice (a mystery gift). False, nothing
+## what must be neither lost nor had twice (a mystery gift). No sound; the slot
+## is this game's from then on, as if the player had saved. False, nothing
 ## written: `save_disabled` is set, the slot holds another game's file, a
 ## battle is open, or the file cannot be written.
 func write_now() -> bool:
 	if _story.has(&"save_disabled") or (_save.has(_save.slot) and not _in_file):
 		return false
-	return _save.write(_save.slot)
+	if not _save.write(_save.slot, true):
+		return false
+	_in_file = true
+	return true
 
 
 ## Called each frame (by the engine's node): while waiting, writes once the

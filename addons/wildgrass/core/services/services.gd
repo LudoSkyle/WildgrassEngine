@@ -196,7 +196,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 			_GiftReader.new(log, items, species, moves, abilities, natures, pokemon),
 			bag,
 			party,
-			pokemon
+			pokemon,
+			parent
 		]
 	)
 	pokerus = WgPokerus.new(party, daytime)
