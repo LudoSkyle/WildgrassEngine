@@ -2284,6 +2284,21 @@ Why: a game made from a Studio project adds content of its own (the
 Sample's fly points and honey tree) that a fresh import must not lose;
 kept in the engine's shapes, not a second format.
 
+### STU-465 The import notes each section and config of the extras it ignores
+
+`extras.json` may name a section the import does not know, one of another
+type, or under `configs` a config it writes whole or adds nothing of the
+game's to (`bag`, `title`…): each is left out and noted, once an import. A
+field named there would otherwise be lost without a word.
+
+- **Given** `species`, `zones` a list, and the configs `bag`, `ride` (2)
+  and `movement`, **when** two maps are imported, **then** the first four
+  are noted once each, `movement` is not.
+
+Tests: `tests/studio/extras_test.gd::test_each_section_and_config_the_import_ignores_is_noted_once`,
+`tests/studio/extras_test.gd::test_extras_of_another_type_keep_no_picture_and_add_no_credits`,
+`tests/studio/extras_test.gd::test_the_configs_listed_are_those_the_import_lays_fields_over`
+
 ### STU-145 `gp.system_tag` and `gp.terrain_tag` read the character's cell
 
 `gp.system_tag` and `gp.terrain_tag` give the tags of the cell the

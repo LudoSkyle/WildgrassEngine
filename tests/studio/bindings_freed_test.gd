@@ -30,7 +30,10 @@ func test_the_services_bound_are_all_freed_as_the_game_quits() -> void:
 	assert_bool(services.trainer.girl).is_true()
 	var held: Dictionary[String, WeakRef] = {}
 	for property: Dictionary in services.get_property_list():
-		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		if (
+			int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE
+			and int(property["type"]) == TYPE_OBJECT
+		):
 			var field := str(property["name"])
 			held[field] = weakref(services.get(field) as Object)
 	bindings = null

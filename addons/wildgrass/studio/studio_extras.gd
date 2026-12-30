@@ -19,7 +19,8 @@
 ## extra on a zone
 ## Studio has not, a field a zone has not or a value of another type, an event
 ## whose number an event of the map has, or pages for a number none has, is
-## left out, noted. No file: nothing added.
+## left out, noted; so is a section the import does not know, or of another
+## type, and a config it lays no field over. No file: nothing added.
 extends RefCounted
 
 const PATH := "res://studio/extras/extras.json"
@@ -27,6 +28,27 @@ const VERSION := 1
 ## Set on each event added, so a tool comparing the game with Studio's data
 ## can leave it out.
 const META := &"import_extra"
+## Each section, and an empty value of its type.
+const SECTIONS := {
+	"zones": {}, "events": {}, "pages": {}, "configs": {}, "pictures": [], "credits": ""
+}
+## The configs the import lays the extras' fields over: those it adds
+## Studio's to (`_merge_config`), the look and the moves' animations.
+const CONFIGS: Array[String] = [
+	"battle",
+	"battle_animations",
+	"dialogue",
+	"lights",
+	"look",
+	"movement",
+	"nuzlocke",
+	"options",
+	"particles",
+	"pokedex",
+	"reflections",
+	"ride",
+	"safari",
+]
 
 ## What went wrong, to show: each noted once, taken by the importer.
 var problems: Array[String] = []
@@ -52,18 +74,30 @@ func _init(path := PATH) -> void:
 		problems.append("%s: version %s, the import reads %d; left out" % [path, shown, VERSION])
 		return
 	var read: Dictionary = parsed
-	var zones: Variant = read.get("zones", {})
-	_zones = zones if zones is Dictionary else {}
-	var events: Variant = read.get("events", {})
-	_events = events if events is Dictionary else {}
-	var pages: Variant = read.get("pages", {})
-	_pages = pages if pages is Dictionary else {}
-	var configs: Variant = read.get("configs", {})
-	_configs = configs if configs is Dictionary else {}
-	var pictures: Variant = read.get("pictures", [])
-	_pictures = pictures if pictures is Array else []
-	var credits: Variant = read.get("credits", "")
-	_credits = credits if credits is String else ""
+	for section: String in read:
+		if section != "version" and not SECTIONS.has(section):
+			problems.append("extras: no section %s; left out" % section)
+	_zones = _section(read, "zones")
+	_events = _section(read, "events")
+	_pages = _section(read, "pages")
+	_configs = _section(read, "configs")
+	_pictures = _section(read, "pictures")
+	_credits = _section(read, "credits")
+	for named: String in _configs:
+		if not named in CONFIGS:
+			problems.append("extras: the import lays nothing over config %s; left out" % named)
+		elif not _configs[named] is Dictionary:
+			problems.append("extras: config %s is no object; left out" % named)
+
+
+## What `read` has under `section`; empty, noted, if of another type.
+func _section(read: Dictionary, section: String) -> Variant:
+	var empty: Variant = SECTIONS[section]
+	var found: Variant = read.get(section, empty)
+	if typeof(found) == typeof(empty):
+		return found
+	problems.append("extras: %s is no %s; left out" % [section, type_string(typeof(empty))])
+	return empty
 
 
 ## The zones the extras name.

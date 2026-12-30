@@ -31,6 +31,7 @@ extends WgScreen
 
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Menu := preload("res://addons/wildgrass/bag/bag_screen_menu.gd")
 const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
@@ -174,28 +175,7 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	refusal = args.get("refusal", Callable())
-	var registering := bag.config().register and mode == &"menu"
-	var wanted: Array = args.get("pockets", [])
-	# Selling, unless pockets are given: no pocket that reveals, the key items.
-	var hidden := mode == &"sell" and wanted.is_empty() and bag.config().sell_pockets.is_empty()
-	for entry: Dictionary in bag.config().pockets:
-		if (
-			(registering or not entry.get("registered", false))
-			and not (hidden and entry.get("reveal", false))
-		):
-			pockets.append(StringName(str(entry["id"])))
-	if wanted.is_empty() and mode == &"battle":
-		wanted = bag.config().battle_pockets
-	if wanted.is_empty() and mode == &"sell":
-		wanted = bag.config().sell_pockets
-	if not wanted.is_empty():
-		var kept: Array[StringName] = []
-		for id: Variant in wanted:
-			if StringName(str(id)) in pockets:
-				kept.append(StringName(str(id)))
-			else:
-				bag.log.warn(&"bag", "no pocket '%s' to show" % id)
-		pockets = kept
+	pockets = _Menu.pockets_of(self, args.get("pockets", []))
 	if pockets.is_empty():
 		bag.log.warn(&"bag", "the bag has no pocket to show")
 		close()
@@ -552,45 +532,26 @@ func _act() -> void:
 		_show_details(true)
 		_busy = false
 		return
-	var choices: Array = []
-	var answers: Array[StringName] = []
-	if bag.can_use(id):
-		choices.append(use_choice)
-		answers.append(&"use")
-	if item.holdable and _can_give():
-		choices.append(give_choice)
-		answers.append(&"give")
-	if bag.is_registered(id):
-		choices.append(unregister_choice)
-		answers.append(&"unregister")
-	elif bag.config().register and item.usable:
-		choices.append(register_choice)
-		answers.append(&"register")
-	if item.consumed:
-		choices.append(toss_choice)
-		answers.append(&"toss")
-	choices.append(cancel_choice)
-	answers.append(&"cancel")
+	var menu := _Menu.choices_of(self, id)
 	_busy = true
 	_show_details(false)
-	var picked := await _choose(selected_text, choices, {"item": item.name})
-	match answers[picked] if picked >= 0 else &"cancel":
-		&"use":
-			await bag.use(id)
-			if events != null and events.commons.is_common_wanted():
-				left_for_map = true
-				close()
-				return
-		&"give":
-			await _give(id)
-		&"register":
-			await _register(id, item)
-		&"unregister":
-			bag.unregister(id)
-		&"toss":
-			await _toss(id, item)
+	var picked := await _choose(selected_text, menu["choices"], {"item": item.name})
+	var acts: Array = menu["acts"]
+	if picked >= 0 and picked < acts.size():
+		await (acts[picked] as Callable).call()
+		if left_for_map or is_closed():
+			return
 	_show_details(true)
 	_busy = false
+
+
+## Runs `act`, the item's use or a game's choice, waiting for it; one that
+## started a common event closes the bag, for the map to run it.
+func _run(act: Callable) -> void:
+	await act.call()
+	if not is_closed() and events != null and events.commons.is_common_wanted():
+		left_for_map = true
+		close()
 
 
 ## The player's name, for a refusal's words.
@@ -599,15 +560,8 @@ func _player_name() -> String:
 	return str(player.name) if player != null else ""
 
 
-## True if a Pokémon of the party, not an egg, could hold an item, and the
-## party screen can open.
 func _can_give() -> bool:
-	if party == null or screens == null or screens.scene_path(&"party").is_empty():
-		return false
-	for pokemon: WgPokemon in party.all():
-		if not pokemon.is_egg():
-			return true
-	return false
+	return _Menu.can_give(self)
 
 
 ## Opens the party screen to choose who holds the item, and waits for it.
@@ -635,17 +589,9 @@ func _register(id: StringName, item: WgItem) -> void:
 ## first says nothing), or searches; the sorts need two items, the search
 ## one in the pockets shown; with neither, refused with the `buzzer` sound.
 func _sort() -> void:
-	var choices: Array = []
-	var ways: Array[StringName] = []
-	if _shown.size() >= 2:
-		choices.append_array([by_name_choice, by_number_choice])
-		ways.append_array([&"name", &"number"])
-		if bag.config().register and not bag.config().pocket(pocket).get("registered", false):
-			choices.append(favourites_first_choice)
-			ways.append(&"favourites")
-	if not bag.find(PackedStringArray([""]), pockets).is_empty():
-		choices.append(search_choice)
-		ways.append(&"search")
+	var offered := _Menu.sorts_of(self, _shown.size())
+	var choices: Array = offered["choices"]
+	var ways: Array = offered["ways"]
 	if choices.is_empty():
 		# The buzzer alone: the key refused is taken without its own sound.
 		take_quietly()

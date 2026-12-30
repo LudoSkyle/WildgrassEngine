@@ -226,6 +226,53 @@ func test_extras_of_another_type_keep_no_picture_and_add_no_credits() -> void:
 	var extras := StudioExtras.new(_extras_path)
 	assert_bool(extras.keeps_picture(own)).is_false()
 	assert_str(extras.credits_before("Studio's")).is_equal("Studio's")
+	assert_array(extras.problems).is_equal(
+		["extras: pictures is no Array; left out", "extras: credits is no String; left out"]
+	)
+
+
+func test_each_section_and_config_the_import_ignores_is_noted_once() -> void:
+	_write_extras(
+		{
+			"version": 1,
+			"species": {"pidgey": {"catch_rate": 7}},
+			"zones": [1],
+			"events": {},
+			"configs": {"bag": {"pockets": []}, "ride": 2, "movement": {"stairs_factor": 0.8}},
+		}
+	)
+	_world.importer.extras = StudioExtras.new(_extras_path)
+	for import in 2:
+		_world.import_map()
+	var noted := _world.importer.problems.filter(
+		func(line: String) -> bool: return line.begins_with("extras")
+	)
+	(
+		assert_array(noted)
+		. is_equal(
+			[
+				"extras: no section species; left out",
+				"extras: zones is no Dictionary; left out",
+				"extras: the import lays nothing over config bag; left out",
+				"extras: config ride is no object; left out",
+			]
+		)
+	)
+
+
+# A config the import comes to merge joins the list, or its fields in the
+# extras would be laid over it and noted as left out.
+func test_the_configs_listed_are_those_the_import_lays_fields_over() -> void:
+	var laid := RegEx.create_from_string(
+		'_merge_config\\(\\s*config_folder,\\s*"(\\w+)\\.json"|extras\\.config\\("(\\w+)"\\)'
+	)
+	var found: Array[String] = []
+	for file: String in ["studio_map_configs.gd", "import_data.gd"]:
+		var source := FileAccess.get_file_as_string("res://addons/wildgrass/studio/" + file)
+		for hit in laid.search_all(source):
+			found.append(hit.get_string(1) + hit.get_string(2))
+	found.sort()
+	assert_array(found).is_equal(StudioExtras.CONFIGS)
 
 
 func test_the_character_sheets_the_extras_name_stay_the_game_s() -> void:
