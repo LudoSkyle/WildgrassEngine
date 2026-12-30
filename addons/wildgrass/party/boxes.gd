@@ -22,6 +22,8 @@ const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 ## How long a frame makes Pokémon of the boxes about to show (`advance()`):
 ## thirty of them took 2 to 10 ms, too much for the frame a box changes.
 const PREPARE_BUDGET_USEC := 2_000
+## The room of boxes that grow.
+const UNLIMITED := 1 << 30
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Gets the current box's index (the `boxes` config's `current_value`).
@@ -340,6 +342,16 @@ func can_store() -> bool:
 		if filled(box) < size():
 			return true
 	return false
+
+
+## How many Pokémon `store()` would take in now.
+func room() -> int:
+	if config().grows:
+		return UNLIMITED
+	var free := 0
+	for box in count():
+		free += maxi(size() - filled(box), 0)
+	return free
 
 
 ## Stores `pokemon`, as the reference's: the current box, else the first

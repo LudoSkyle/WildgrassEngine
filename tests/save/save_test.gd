@@ -230,6 +230,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 			&"pokerus",
 			&"boxes",
 			&"pc",
+			&"mystery_gifts",
 			&"daycare",
 			&"safari",
 			&"field_steps",

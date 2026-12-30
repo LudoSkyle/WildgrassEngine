@@ -13,6 +13,7 @@ extends RefCounted
 const SETTING_PREFIX := "wildgrass/services/"
 
 const _QuestInformer := preload("res://addons/wildgrass/story/quest_informer.gd")
+const _GiftReader := preload("res://addons/wildgrass/mystery_gift/gift_reader.gd")
 
 var paths: WgPathsService
 @warning_ignore("shadowed_global_identifier") var log: WgLogService
@@ -33,6 +34,8 @@ var items: WgItemsService
 var bag: WgBagService
 ## The items kept at the PC.
 var pc: WgPcService
+## The gifts received by a code or a list, each once.
+var mystery_gifts: WgMysteryGiftsService
 var dialogue: WgDialogueService
 var save: WgSaveService
 var menu: WgMenuService
@@ -183,6 +186,19 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party = make(&"party", WgPartyService, [log, config, pokemon, pokedex, hooks])
 	boxes = make(&"boxes", WgBoxesService, [log, config, pokemon])
 	party.boxes = boxes
+	mystery_gifts = make(
+		&"mystery_gifts",
+		WgMysteryGiftsService,
+		[
+			log,
+			config,
+			hooks,
+			_GiftReader.new(log, items, species, moves, abilities, natures, pokemon),
+			bag,
+			party,
+			pokemon
+		]
+	)
 	pokerus = WgPokerus.new(party, daytime)
 	daytime.clock_minute_changed.connect(pokerus.tell_minute)
 	temporary_forms = WgTemporaryForms.new(party, daytime)
@@ -306,6 +322,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	options = make(&"options", WgOptionsService, [paths, log, config])
 	controls = make(&"controls", WgControlsService, [log, config, options])
 	autosave = WgAutosave.new(save, maps, events, screens, story, options)
+	mystery_gifts.autosave = autosave
 	_add_entries()
 	title = make(
 		&"title",
@@ -491,6 +508,7 @@ func _register_configs() -> void:
 	config.register(&"party", WgPartyConfig, "party")
 	config.register(&"boxes", WgBoxesConfig, "boxes")
 	config.register(&"pc", WgPcConfig, "pc")
+	config.register(&"mystery_gifts", WgMysteryGiftsConfig, "mystery_gifts")
 	config.register(&"quest_banner", WgQuestBannerConfig, "quest_banner")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"trainer", WgTrainerConfig, "trainer")
@@ -585,6 +603,9 @@ func _add_parts() -> void:
 	save.add_part(&"pokerus", pokerus.state, pokerus.restore, pokerus.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"pc", pc.saved_state, pc.restore, pc.reset)
+	save.add_part(
+		&"mystery_gifts", mystery_gifts.saved_state, mystery_gifts.restore, mystery_gifts.reset
+	)
 	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
 	save.add_part(&"safari", safari.state, safari.restore, safari.reset)
 	save.add_part(&"field_steps", field_steps.state, field_steps.restore, field_steps.reset)

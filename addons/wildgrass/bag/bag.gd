@@ -189,7 +189,13 @@ func receive(id: StringName, count := 1) -> bool:
 
 ## Removes `count` of `id`; false, removing nothing, if there are fewer.
 func remove(id: StringName, count := 1) -> bool:
-	if count <= 0 or self.count(id) < count:
+	return not is_locked() and take_back(id, count)
+
+
+## Removes `count` of `id` just given, from a locked bag too: what gave them
+## could not be done whole. False, removing nothing, if there are fewer.
+func take_back(id: StringName, count := 1) -> bool:
+	if count <= 0 or _counts.get(id, 0) < count:
 		return false
 	_counts[id] -= count
 	if _counts[id] == 0:

@@ -73,6 +73,7 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 |---|---|
 | `store(pokemon)` | stores it as above; its box, or -1 if none had room |
 | `can_store()` | a box has room, or a new one can be made |
+| `room()` | how many more Pokémon the boxes take |
 | `take(box, slot)` | takes it out; null if empty |
 | `put(box, slot, pokemon)` | into an empty place, healed as `store`; false if taken or no place |
 | `swap(box, slot, other_box, other_slot)` | the two places exchange what they hold, empty or not |

@@ -76,6 +76,7 @@ Domains with a page:
 | [Party screens](party-screens.md) | PTY | the party screen and the summary |
 | [Boxes](boxes.md) | BOX | the PC's boxes |
 | [The PC](pc.md) | PCS | the PC's box screen, the items kept at the PC |
+| [Mystery gifts](mystery-gifts.md) | GFT | gifts of items, Pokémon and eggs received once, by a code or from a source |
 | [Mining](mining.md) | MIN | the mining game: the wall, its items and irons, the tools, a game and its record |
 | [Hall of Fame](hall-of-fame.md) | HOF | the victories registered and saved, the scene that shows one |
 | [Games](games.md) | GAM | the small games: the picture puzzle, the slot machine |

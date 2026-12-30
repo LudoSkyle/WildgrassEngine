@@ -72,6 +72,16 @@ func may_write() -> bool:
 	)
 
 
+## Writes the game at once in its slot, whatever the autosave's settings, for
+## what must be neither lost nor had twice (a mystery gift). False, nothing
+## written: `save_disabled` is set, the slot holds another game's file, a
+## battle is open, or the file cannot be written.
+func write_now() -> bool:
+	if _story.has(&"save_disabled") or (_save.has(_save.slot) and not _in_file):
+		return false
+	return _save.write(_save.slot)
+
+
 ## Called each frame (by the engine's node): while waiting, writes once the
 ## player is free, if it still may.
 func advance() -> void:

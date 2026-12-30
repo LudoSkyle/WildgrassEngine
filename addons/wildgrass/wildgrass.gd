@@ -243,6 +243,13 @@ var pc: WgPcService:
 	set(_value):
 		_refuse_replace(&"pc")
 
+## The gifts received by a code or a list, each once.
+var mystery_gifts: WgMysteryGiftsService:
+	get:
+		return services.mystery_gifts
+	set(_value):
+		_refuse_replace(&"mystery_gifts")
+
 var daycare: WgDaycareService:
 	get:
 		return services.daycare
@@ -581,8 +588,9 @@ func _open_debug() -> bool:
 
 ## A traveller out of the tree, back at the title, has no one else to free it:
 ## it would keep every service alive past the end. The data and the screens'
-## scenes are read no more, the file being read waited for, and a quiet save
-## under way finished: Godot cannot end with a file being read or written.
+## scenes are read no more, the file being read waited for, a quiet save under
+## way finished, a mystery gift asked for given up: Godot cannot end with a
+## file being read or written.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
@@ -590,6 +598,8 @@ func _notification(what: int) -> void:
 		data.stop()
 	if save != null:
 		save.finish_writing()
+	if mystery_gifts != null:
+		mystery_gifts.cancel()
 	if screens != null:
 		screens.stop()
 	if maps != null and is_instance_valid(maps.traveller) and maps.traveller.get_parent() == null:
