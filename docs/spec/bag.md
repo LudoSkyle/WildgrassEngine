@@ -728,7 +728,7 @@ Tests: `tests/bag/bag_screen_pc_test.gd::test_storing_asks_how_many_moves_them_a
 `tests/bag/bag_screen_pc_test.gd::test_the_bag_full_nothing_moves_and_it_is_said`,
 `tests/bag/bag_screen_pc_test.gd::test_tossing_what_is_stored_asks_how_many_then_yes_or_no`,
 `tests/bag/bag_screen_pc_test.gd::test_a_click_on_a_line_moves_its_item`,
-`tests/bag/bag_screen_pc_test.gd::test_closed_or_freed_while_it_asks_nothing_moves_and_no_error`,
+`tests/bag/bag_screen_pc_test.gd::test_gone_while_it_asks_how_many_nothing_moves_and_no_error`,
 `tests/bag/bag_screen_pc_test.gd::test_stored_saved_loaded_then_taken_out_nothing_is_lost`
 
 ### BAG-081 The PC's modes list the pockets and items they can act on

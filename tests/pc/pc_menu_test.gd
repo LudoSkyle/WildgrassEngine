@@ -200,17 +200,17 @@ func test_the_map_changing_ends_it_wherever_the_player_is(
 		"boxes":
 			_world.take("Pokémon Boxes")
 	_world.maps.covered.emit()
-	# The map changing closes no screen but the box: the player leaves it.
-	if step in ["bag", "boxes"]:
-		assert_bool(_world.is_left).is_false()
-		_world.press("ui_cancel")
+	# The PC ends at once; a screen opened from it stays until it is left.
 	assert_bool(_world.is_left).is_true()
+	if step in ["bag", "boxes"]:
+		assert_array(_names()).is_equal([StringName(step)])
+		_world.press("ui_cancel")
 	await _world.settle()
 	assert_array(_names()).is_empty()
 	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off"])
 
 
-func test_every_map_dropped_for_the_title_ends_it_once_its_screen_is_left(
+func test_every_map_dropped_for_the_title_ends_it_wherever_the_player_is(
 	step: String, _test_parameters := [["bag"], ["boxes"]]
 ) -> void:
 	_world.turn_on()
@@ -221,12 +221,93 @@ func test_every_map_dropped_for_the_title_ends_it_once_its_screen_is_left(
 	else:
 		_world.take("Pokémon Boxes")
 	_world.maps.clear()
-	assert_bool(_world.is_left).is_false()
-	_world.press("ui_cancel")
 	assert_bool(_world.is_left).is_true()
+	_world.press("ui_cancel")
 	await _world.settle()
 	assert_array(_names()).is_empty()
 	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off"])
+
+
+func test_a_question_left_over_once_it_ended_opens_nothing() -> void:
+	_world.turn_on()
+	# The maps dropped alone leave the box: only the way to the title closes it.
+	_world.maps.clear()
+	assert_bool(_world.is_left).is_true()
+	_world.take("Pokémon Boxes")
+	await _world.settle()
+	assert_array(_names()).is_empty()
+
+
+func test_the_map_changing_with_no_pc_on_plays_nothing_of_it() -> void:
+	_world.maps.covered.emit()
+	_world.maps.clear()
+	assert_array(_world.pc_sounds()).is_empty()
+
+
+## A line of a game's on a node of the map, that waits.
+class MapLine:
+	extends Node
+	signal answered
+	var dialogue: WgDialogueService
+
+	func speak() -> void:
+		await dialogue.say("Hello")
+
+	func wait() -> bool:
+		await answered
+		return true
+
+
+func _line() -> MapLine:
+	var line := MapLine.new()
+	line.dialogue = _world.dialogue
+	_world.root.add_child(line)
+	return line
+
+
+func test_a_line_whose_node_is_freed_as_it_waits_holds_the_pc_no_longer(
+	first: String, _test_parameters := [["freed"], ["covered"]]
+) -> void:
+	var line := _line()
+	_world.pc.add_choice(&"mail", "Mail", line.speak)
+	_world.turn_on()
+	_world.take("Mail")
+	if first == "freed":
+		line.free()
+		_world.maps.covered.emit()
+	else:
+		_world.maps.covered.emit()
+		line.free()
+	assert_bool(_world.is_left).is_true()
+	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off"])
+	await _world.settle()
+	_world.pc.remove_choice(&"mail")
+	_world.turn_on()
+	assert_array(_world.asked()).is_equal([WHAT, ALL])
+	_world.cancel()
+	assert_bool(_world.is_left).is_true()
+	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off", &"pc_on", &"pc_off"])
+
+
+func test_a_line_of_an_ended_opening_changes_nothing_of_the_next() -> void:
+	var line := _line()
+	_world.pc.add_choice(&"mail", "Mail", line.wait)
+	_world.turn_on()
+	_world.take("Mail")
+	_world.maps.covered.emit()
+	assert_bool(_world.is_left).is_true()
+	await _world.settle()
+	_world.pc.remove_choice(&"mail")
+	_world.turn_on()
+	# It answers true, which leaves the PC, but the one it was opened from.
+	line.answered.emit()
+	assert_bool(_world.is_left).is_false()
+	assert_array(_world.asked()).is_equal([WHAT, ALL])
+	_world.cancel()
+	assert_bool(_world.is_left).is_true()
+	await _world.settle()
+	assert_array(_names()).is_empty()
+	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off", &"pc_on", &"pc_off"])
 
 
 func test_the_box_closed_under_it_ends_it(

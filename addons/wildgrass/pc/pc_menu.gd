@@ -5,6 +5,9 @@
 ## under it ends it.
 extends RefCounted
 
+## The PC opened was left, or ended from outside.
+signal _left
+
 const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 const _Lists := preload("res://addons/wildgrass/pc/pc_lists.gd")
 
@@ -32,8 +35,10 @@ var _pc: WeakRef
 var _bag: WgBagService
 var _entries: _Entries
 var _is_open := false
-## True once what is open was ended from outside: nothing more is asked.
-var _cut := false
+## The number of the last opening: what an ended one still waits for (a game's
+## line, never taken up again if its node was freed) changes nothing of the
+## next.
+var _opening := 0
 
 
 func _init(pc: WgPcService, bag: WgBagService) -> void:
@@ -43,8 +48,8 @@ func _init(pc: WgPcService, bag: WgBagService) -> void:
 
 ## Ends with the map: changed, or dropped as the game goes back to its title.
 func follow(maps: WgMapsService, story: WgStoryService) -> void:
-	maps.covered.connect(_end)
-	maps.cleared.connect(_end)
+	maps.covered.connect(_leave)
+	maps.cleared.connect(_leave)
 	_entries = _Entries.new(story)
 	_entries.add(&"pokemon", POKEMON_CHOICE, _open_boxes, "", &"")
 	_entries.add(&"items", ITEMS_CHOICE, _ask_items, "!bag_locked", &"", _stores_items)
@@ -64,9 +69,10 @@ func ids() -> Array[StringName]:
 	return _entries.ids()
 
 
-## Opens the PC and waits until the player leaves it. Asking, it plays its
-## sounds once each, whatever is opened from it; opened again meanwhile,
-## nothing. Asking nothing, the boxes play their own.
+## Opens the PC and waits until the player leaves it, or it is ended from
+## outside, whatever it was waiting for. Asking, it plays its sounds once each,
+## whatever is opened from it; opened again meanwhile, nothing. Asking nothing,
+## the boxes play their own.
 func open() -> void:
 	if not _asks():
 		await _show(&"boxes")
@@ -74,11 +80,11 @@ func open() -> void:
 	if _is_open:
 		return
 	_is_open = true
-	_cut = false
+	_opening += 1
 	_play(&"pc_on")
-	await _ask_what()
-	_play(&"pc_off")
-	_is_open = false
+	_ask_what()
+	if _is_open:
+		await _left
 
 
 ## False with the boxes alone to open.
@@ -89,28 +95,35 @@ func _asks() -> bool:
 	return shown.size() != 1 or shown[0]["callable"] != _open_boxes
 
 
+## Asks until the player logs off, then leaves the PC.
 func _ask_what() -> void:
+	var opening := _opening
 	var at := 0
-	while not _cut:
+	while _is_on(opening):
 		var shown := _entries.shown()
 		var choices: Array = shown.map(func(entry: Dictionary) -> String: return entry["text"])
 		choices.append(LOG_OFF_CHOICE)
 		at = await _ask(WHAT_TEXT, choices, at)
-		if _cut or at >= shown.size():
+		if not _is_on(opening):
 			return
+		if at >= shown.size():
+			break
 		var act: Callable = shown[at]["callable"]
 		var leaves: Variant = await act.call() if act.is_valid() else false
 		if leaves is bool and leaves:
-			return
+			break
+	if _is_on(opening):
+		_leave()
 
 
 func _ask_items() -> void:
 	var choices: Array = ITEM_CHOICES.map(func(choice: Dictionary) -> String: return choice["text"])
 	choices.append(BACK_CHOICE)
+	var opening := _opening
 	var at := 0
-	while not _cut:
+	while _is_on(opening):
 		at = await _ask(ITEMS_TEXT, choices, at)
-		if _cut or at >= ITEM_CHOICES.size():
+		if not _is_on(opening) or at >= ITEM_CHOICES.size():
 			return
 		var mode: StringName = ITEM_CHOICES[at]["mode"]
 		var pc := _pc.get_ref() as WgPcService
@@ -118,7 +131,7 @@ func _ask_items() -> void:
 			await _show(&"bag", {"mode": mode})
 		else:
 			await dialogue.say(ITEM_CHOICES[at]["nothing"])
-			_cut = _cut or not dialogue.is_open()
+			_leave_if_closed()
 
 
 func _open_boxes() -> void:
@@ -129,8 +142,7 @@ func _open_boxes() -> void:
 func _ask(text: String, choices: Array, at: int) -> int:
 	var last := choices.size() - 1
 	var picked := await dialogue.ask(text, choices, {"cancel": last, "default": mini(at, last)})
-	# Answered, the box is still there; closed under the question, it is not.
-	_cut = _cut or not dialogue.is_open()
+	_leave_if_closed()
 	return picked
 
 
@@ -144,8 +156,23 @@ func _stores_items(_subject: Variant = null) -> bool:
 	return (_pc.get_ref() as WgPcService).config().item_storage
 
 
-func _end() -> void:
-	_cut = true
+func _is_on(opening: int) -> bool:
+	return _is_open and opening == _opening
+
+
+## Answered, the box is still there; closed under the question, it is not.
+func _leave_if_closed() -> void:
+	if not dialogue.is_open():
+		_leave()
+
+
+## Ends the PC open now, if any.
+func _leave() -> void:
+	if not _is_open:
+		return
+	_is_open = false
+	_play(&"pc_off")
+	_left.emit()
 
 
 func _play(role: StringName) -> void:

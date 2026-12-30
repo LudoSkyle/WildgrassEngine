@@ -230,13 +230,41 @@ func test_a_click_on_a_line_moves_its_item() -> void:
 	assert_str(_said()).is_equal("Took out 1 Antidote.")
 
 
-func test_closed_or_freed_while_it_asks_nothing_moves_and_no_error() -> void:
+func test_gone_while_it_asks_how_many_nothing_moves_and_no_error(
+	mode: StringName,
+	way: String,
+	_test_parameters := [
+		[&"deposit", "closed"],
+		[&"deposit", "freed"],
+		[&"deposit", "title"],
+		[&"withdraw", "closed"],
+		[&"withdraw", "freed"],
+		[&"withdraw", "title"],
+		[&"toss_stored", "closed"],
+		[&"toss_stored", "freed"],
+		[&"toss_stored", "title"],
+	]
+) -> void:
+	_world.bag.add(&"potion", 5)
 	_world.pc.add(&"potion", 5)
-	var screen := _world.open_in(&"withdraw")
+	var screen := _world.open_in(mode)
 	_world.press("ui_accept")
-	screen.close()
-	_world.dialogue.close()
-	assert_array(_held(&"potion")).is_equal([0, 5])
+	assert_str(_said()).contains("how many")
+	var gone := func() -> void:
+		match way:
+			"closed":
+				screen.close()
+			"freed":
+				screen.free()
+			"title":
+				_world.title.back()
+		_world.dialogue.close()
+		await _world.settle()
+	await assert_error(gone).is_success()
+	assert_bool(is_instance_valid(screen) and not screen.is_closed()).is_false()
+	# Back to the title, every part of the game is reset.
+	assert_array(_held(&"potion")).is_equal([0, 0] if way == "title" else [5, 5])
+	assert_bool(_world.dialogue.is_open()).is_false()
 
 
 func test_without_its_service_it_closes_at_once() -> void:

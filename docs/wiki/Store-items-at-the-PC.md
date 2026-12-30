@@ -14,7 +14,6 @@ Once on, the PC no longer opens the boxes at once: it asks, in the message box.
 - `pc_on` plays as it first asks, `pc_off` as the player leaves it, once each.
 - If the map changes, or your code closes the message box, the PC ends and the event that opened it goes on.
 
-
 - **A move is all or nothing:** `deposit()` and `withdraw()` answer false and move nothing if the count is not held or does not fit on the other side.
 - **Taking an item out is not receiving it:** no jingle, no `given` signal, and no quest counts it again.
 - **Key items** (a pocket that `reveal`s, see [Set up the bag](Set-up-the-bag)) are neither stored nor tossed. An item that is not `consumed` is never tossed, and is stored once unless it `stacks`, as in the bag.

@@ -881,18 +881,27 @@ Tests: `tests/pc/pc_menu_test.gd::test_a_game_s_line_shows_where_it_puts_it_even
 ### PCS-064 A map changing, the title or the message box closed under the PC ends it
 
 Nothing more is asked, on the next map or the title, and the event that
-turned it on goes on. A screen opened from it stays until it closes.
+turned it on goes on at once, whatever the PC was waiting for. A screen
+opened from it stays until it closes. What an ended opening still waits for,
+a game's line, changes nothing of the next.
 
 - **Given** the PC asking, saying something, or with the bag or the boxes
   open, **when** the map changes, **then** it asks nothing more, `pc_off`
   played once.
 - **Given** the bag or the boxes open from the PC, **when** every map is
-  dropped for the title, then the screen closes, **then** nothing is asked,
-  `pc_off` played once.
+  dropped for the title, **then** the PC is left, `pc_off` played once, and
+  nothing is asked as the screen closes.
+- **Given** a game's line waiting on a node of the map, **when** the map
+  changes and frees it, **then** the PC is left, and turned on again it asks.
 - **Given** an event's PC, **when** its message box is closed by the game,
   **then** the event's list goes on.
 
 Tests: `tests/pc/pc_menu_test.gd::test_the_map_changing_ends_it_wherever_the_player_is`,
+`tests/pc/pc_menu_test.gd::test_every_map_dropped_for_the_title_ends_it_wherever_the_player_is`,
+`tests/pc/pc_menu_test.gd::test_a_line_whose_node_is_freed_as_it_waits_holds_the_pc_no_longer`,
+`tests/pc/pc_menu_test.gd::test_a_line_of_an_ended_opening_changes_nothing_of_the_next`,
+`tests/pc/pc_menu_test.gd::test_a_question_left_over_once_it_ended_opens_nothing`,
+`tests/pc/pc_menu_test.gd::test_the_map_changing_with_no_pc_on_plays_nothing_of_it`,
 `tests/pc/pc_menu_test.gd::test_the_box_closed_under_it_ends_it`,
 `tests/pc/pc_menu_test.gd::test_back_to_the_title_from_it_leaves_nothing_of_it`,
 `tests/pc/pc_menu_test.gd::test_an_event_s_list_goes_on_once_the_box_is_closed_under_the_pc`
