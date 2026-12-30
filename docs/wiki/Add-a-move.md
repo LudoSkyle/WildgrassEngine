@@ -54,7 +54,7 @@ The folder is the project setting *wildgrass/paths/moves*.
 | `effect` | its battle procedure; empty: `basic` | `""` |
 | `effect_chance` | percent chance of its added effect, one draw for its statuses and stages; 0: always | `0` |
 | `stat_changes` | `[{"stat": "attack", "stages": -1}]`; `stat`: `attack`, `defense`, `speed`, `special_attack`, `special_defense`, `evasion`, `accuracy` | `[]` |
-| `statuses` | `[{"status": "burn", "chance": 100}]`; `status`: `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze`, `confusion`, `flinch`; `chance` picks one among several (percent) | `[]` |
+| `statuses` | `[{"status": "burn", "chance": 100}]`; `status`: `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze`, `confusion`, `flinch`, or [one of your own](Write-an-ability-or-item-effect#a-status-of-your-own); `chance` picks one among several (percent) | `[]` |
 | `map_use` | the common event it runs used on the map; 0: none | `0` |
 | `contest_description` | label, shown on the summary's contest page | `""` |
 | `contest_condition` | `cool`, `beautiful`, `cute`, `clever` or `tough` | `""` |

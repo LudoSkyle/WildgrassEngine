@@ -1,4 +1,4 @@
-This page covers what abilities and held items do in battle: the effects the engine has, and how to write and register your own.
+This page covers what abilities, held items and statuses do in battle: the effects the engine has, and how to write and register your own.
 
 > **Example:** your game gives Mr. Mime the ability Filter, which softens super-effective hits, and sells a Black Belt that powers up Fighting moves. Neither is in the engine: each is a short script registered under the ability's or the item's id.
 
@@ -8,7 +8,7 @@ Everything that changes a battle is an **effect** (`WgBattleEffect`): a status, 
 
 - An ability's effect is a `WgAbilityEffect`; a held item's, a `WgItemEffect`. Both extend `WgBattleEffect`.
 - A held item works through `battler.active_item(battle)`: none while one of the field's effects (Magic Room) or of the battler's (Embargo) prevents it, or under Klutz (or a suppressed Klutz's ability back), else the item held. Read `held_item` only for what is held (stealing, trading, Mega Evolution, experience).
-- They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's. Any other kind is logged, and registers nothing.
+- They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's. A status of your own is a plain `WgBattleEffect`, registered as `&"status"` ([below](#a-status-of-your-own)). Any other kind is logged, and registers nothing.
 - The battle makes one for a battler when first asked, and again when its ability or item changes. It never counts down. Its `name` is the id, its `holder` the battler, its `current_battle` the battle.
 - An ability or an item with neither an effect nor a rule below does nothing in battle.
 - The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `quick_feet`, `sticky_hold`, `heavy_metal`, `light_metal`, `no_guard`, `unaware`, `rock_head`, `scrappy`, `guts`, `stalwart`, `propeller_tail`, `klutz`, `gluttony`, `ripen`, `sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`, `illusion`, `skill_link`, `stall`.
@@ -73,6 +73,55 @@ func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void
 ```
 
 `battle.say(key, values, about)` adds `.wild` or `.foe` to the key when `about` is on the foe's side: give your translations `ability.pressure.said`, `ability.pressure.said.wild` and `ability.pressure.said.foe`.
+
+## A status of your own
+
+A status beside poison, burn, paralysis, sleep and freeze: Fear, whose holder loses a sixteenth of its HP at each turn's end. A Pokémon has one status at a time, yours or the engine's.
+
+1. **Write it.** Save as `res://battle/statuses/fear.gd`. It extends `WgBattleEffect`; an `_init()`, if you write one, takes no argument: the engine sets `name`, `holder` and `current_battle`.
+
+   ```gdscript
+   ## Fear: its holder loses a sixteenth of its HP at each turn's end.
+   extends WgBattleEffect
+
+
+   func on_end_turn_event(battle: WgBattle) -> void:
+   	if holder.is_alive():
+   		battle.say("status.fear.hurt", {"pokemon": holder.name()}, holder)
+   		battle.hurt(holder, maxi(holder.max_hp / 16, 1))
+   ```
+
+2. **Register it** as the game starts:
+
+   ```gdscript
+   Wildgrass.battles.register_effect(&"status", &"fear", preload("res://battle/statuses/fear.gd"))
+   ```
+
+3. **Give it.** In a move's data, `statuses`: `[{"status": "fear", "chance": 100}]`, with the `status` effect for a status move, or with `effect_chance` for a damaging one ([Add a move](Add-a-move)). Safeguard, Misty Terrain, a doll and the abilities that keep any status off keep yours off too.
+4. **Cure it.** Name it in an item's `statuses` ([Make an item work in battle](Make-an-item-work-in-battle)). Resting at a Pokémon Center cures it as any other.
+
+It is saved with its Pokémon, and acts again at the next battle. It ends only when cured: to end it yourself, call `battle.cure(holder, true)` from one of its hooks (`true` says so). A status saved that your game no longer registers does nothing.
+
+**Its words**, in your translations; the ones said in battle also exist with `.wild` and `.foe`:
+
+| Key | Said or shown |
+|---|---|
+| `wg.battle.status.fear` | it is given (`{pokemon}`) |
+| `wg.battle.cannot.fear` | a status move cannot give it: its target has a status already |
+| `wg.battle.cured.fear` | it is cured in battle |
+| `wg.use.cured.fear` | an item cured it out of battle |
+| `wg.status.fear` | its short name: the battle's bar, the party, the summary |
+
+A message without words shows its key; a short name without words shows `fear`. Either is logged once.
+
+**What stays yours to do:**
+
+- A type it never reaches: the engine keeps none off. Give it by a move effect of your own that checks the target's types first ([Write a move effect](Write-a-move-effect)).
+- Its chance to be caught with: `catch_status_rates` of the `battle` config, 1 by default ([Tune battles](Tune-battles)).
+- Its animation: a `fear` row in `statuses` of the animations' table plays as it is given ([Animate moves in battle](Animate-moves-in-battle)). Its tint: `tints` of the battle screen.
+- The Studio look has a picture for the engine's statuses only: it shows no mark for yours in the party.
+
+**Replacing one of the engine's.** Registered under `burn`, your script takes the place of the whole of the engine's effect: the damage at each turn's end, the physical damage halved, "already has a burn". What reads the status by its name goes on: Facade, Guts, Flare Boost, Water Veil, Sparkling Aria, its words, its tint, its catch rate, and the types it never reaches (Fire).
 
 ## The hooks
 
@@ -162,7 +211,7 @@ Replacing one of these ids with your own script replaces the engine's effect.
 
 ## Check it
 
-Play a battle made in code and look for the `ability` and `item` events (the banners) and your words (see [Drive a battle in code](Drive-a-battle-in-code)). `Wildgrass.battles.effect_script(&"ability", &"filter")` returns the script registered, or null.
+Play a battle made in code and look for the `ability` and `item` events (the banners) and your words (see [Drive a battle in code](Drive-a-battle-in-code)). `Wildgrass.battles.effect_script(&"ability", &"filter")` returns the script registered, or null; for a `&"status"`, only your game's own.
 
 ## See also
 

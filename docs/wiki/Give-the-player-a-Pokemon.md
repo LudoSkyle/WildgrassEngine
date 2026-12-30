@@ -95,7 +95,7 @@ Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: s
 | `code` | 32 bits: the low 16 make it shiny (below 16), the high 16 draw its nature |
 | `nature` | its nature's **number** |
 | `ivs`, `evs` | `{hp, attack, defense, speed, special_attack, special_defense}` |
-| `hp`, `status`, `status_count` | its HP; `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze` or empty; how long |
+| `hp`, `status`, `status_count` | its HP; `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze`, [one of your own](Write-an-ability-or-item-effect#a-status-of-your-own) or empty; how long |
 | `friendship` | 0 to 255 |
 | `ability`, `ability_index` | its ability; which of its form's (0, 1, 2; -1: given) |
 | `gender` | `WgPokemon.Gender`: `NONE`, `MALE`, `FEMALE` |

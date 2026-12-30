@@ -41,6 +41,7 @@ const _BattleMoveUse := preload("res://addons/wildgrass/battle/battle_move_use.g
 const _BattleComingAndGoing := preload("res://addons/wildgrass/battle/battle_coming_and_going.gd")
 const _BattleTurnEnd := preload("res://addons/wildgrass/battle/battle_turn_end.gd")
 const _BattleSafari := preload("res://addons/wildgrass/battle/battle_safari.gd")
+const _BattleSides := preload("res://addons/wildgrass/battle/battle_sides.gd")
 
 ## The moves that ignore their targets' abilities, as Mold Breaker
 ## (Moongeist Beam, Sunsteel Strike), as the main games.
@@ -64,7 +65,8 @@ const STAT_KEY := "wg.battle.stat."
 const STAT_CHANGES: Array[StringName] = [
 	&"rose", &"rose_sharply", &"rose_drastically", &"fell", &"fell_harshly", &"fell_severely"
 ]
-## The words of a status cured by an item (step 4).
+## The words of a status cured by an item (step 4); a game's own:
+## `wg.battle.cured.<status>`.
 const CURED_WORDS: Dictionary[StringName, String] = {
 	&"poison": "wg.battle.cured.poison",
 	&"toxic": "wg.battle.cured.poison",
@@ -202,18 +204,7 @@ func _init(
 	log = logger
 	if setup.safari:
 		safari = _BattleSafari.new()
-	# A Safari battle's party stays out of it.
-	for side: int in [1] if setup.safari else [0, 1]:
-		for index in setup.sides[side].size():
-			var pokemon: WgPokemon = setup.sides[side][index]
-			var battler := WgBattler.of(pokemon, side, index)
-			var owners: Array = setup.trainer_indexes[side]
-			battler.trainer_index = int(owners[index]) if index < owners.size() else 0
-			battler.wild = side == 1 and setup.kind == &"wild"
-			if not battler.status.is_empty() and STATUS_EFFECTS.has(battler.status):
-				battler.status_effect = STATUS_EFFECTS[battler.status].new(self, battler)
-			_BattleForms.by_held_item(self, battler)
-			sides[side].append(battler)
+	_BattleSides.fill(self)
 
 
 ## Seeds the four draws from one number.
@@ -610,7 +601,7 @@ func cure(battler: WgBattler, told := false) -> void:
 		return
 	if told:
 		say(
-			CURED_WORDS.get(battler.status, "wg.battle.cured.poison"),
+			CURED_WORDS.get(battler.status, "wg.battle.cured." + battler.status),
 			{"pokemon": battler.name()},
 			battler
 		)

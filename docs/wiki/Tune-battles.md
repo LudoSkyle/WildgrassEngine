@@ -145,7 +145,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 
 | Field | Default | Meaning |
 |---|---|---|
-| `catch_status_rates` | sleep, freeze 2.5; poison, toxic, paralysis, burn 1.5 | the status factor |
+| `catch_status_rates` | sleep, freeze 2.5; poison, toxic, paralysis, burn 1.5 | the status factor; a status of your own: add its id, else 1 |
 | `ultra_beasts` | the eleven Ultra Beasts | caught at 0.1, at 5 by a `beast` ball |
 | `critical_capture_counts`, `critical_capture_factors` | `[31, 151, 301, 451, 601]`, `[0.5, 1.0, 1.5, 2.0, 2.5]` | the critical capture's factor by species caught |
 | `no_catch_flag` | empty | a story flag that blocks every ball |

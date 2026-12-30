@@ -201,7 +201,10 @@ func test_heal_restores_hp_and_cures_its_statuses_and_says_so() -> void:
 		)
 		. is_false()
 	)
-	pichu.status = &""
+	# A status of the game's own: its own words.
+	pichu.status = &"fear"
+	_item(&"tonic", "Tonic", &"heal", {"statuses": [&"fear"]})
+	assert_array(await _apply(&"tonic", pichu)).is_equal([true, 1, ["wg.use.cured.fear"]])
 	# A rate too small still gives 1.
 	pichu.hp = most - 5
 	assert_array(await _apply(&"drop", pichu)).is_equal([true, 1, ["Pichu recovered 1 HP."]])
