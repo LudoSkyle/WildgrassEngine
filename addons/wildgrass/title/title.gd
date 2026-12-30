@@ -12,6 +12,8 @@ signal game_started(slot: int, new: bool)
 signal _game_chosen
 ## The introduction map is left: back to the title, or a game begun.
 signal _intro_left
+## A game asked for has begun, or could not.
+signal _begin_ended
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -46,6 +48,8 @@ var _choices: _Entries
 var _starting := false
 ## The games begun so far: one begun while the title starts ends that start.
 var _games_begun := 0
+## The games beginning now, waiting for the data or on their way.
+var _beginning := 0
 ## The title's pictures kept for the game, by path: the title shown again
 ## (back from the menu) reads them no more, as the reference keeps them.
 var _kept_images: Dictionary[String, Texture2D] = {}
@@ -114,9 +118,25 @@ func start() -> void:
 		await choose_language()
 	if not _start_ended(begun):
 		await play_intro()
+	await _until_begun()
 	_starting = false
 	if not _start_ended(begun):
 		show_title()
+
+
+## Begins a game by `start`, awaited; true if it began.
+func _begin(start: Callable) -> bool:
+	_beginning += 1
+	var began: bool = await start.call()
+	_beginning -= 1
+	_begin_ended.emit()
+	return began
+
+
+## Waits for the games beginning, if any: whether one began is known then.
+func _until_begun() -> void:
+	while _beginning > 0:
+		await _begin_ended
 
 
 ## True if a game began since `begun`, or if the game quits: the splash or
@@ -148,8 +168,12 @@ func play_intro() -> bool:
 	if _maps.traveller == null or not _maps.has_map(map_id):
 		log.error(&"title", "the introduction map '%s' cannot be played" % map_id)
 		return false
+	var begun := _games_begun
 	if data != null:
 		await data.wait()
+	await _until_begun()
+	if _start_ended(begun):
+		return false
 	var veil := await _cover()
 	_save.reset()
 	if not await _maps.go_to_cell(map_id, Vector2i.ZERO, Vector2i.DOWN):
@@ -254,6 +278,10 @@ func shown() -> Array[Dictionary]:
 ## title closes. False, logged, the title staying, with no start map, no
 ## traveller, or a start map that cannot be reached.
 func new_game(slot := 1) -> bool:
+	return await _begin(_new_game.bind(slot))
+
+
+func _new_game(slot: int) -> bool:
 	if data != null:
 		await data.wait()
 	var settings := config()
@@ -291,6 +319,10 @@ func new_game(slot := 1) -> bool:
 ## Continues the game of `slot`, leaving the title as a new game does. False,
 ## the title staying, if it cannot be loaded.
 func continue_game(slot: int) -> bool:
+	return await _begin(_continue_game.bind(slot))
+
+
+func _continue_game(slot: int) -> bool:
 	if data != null:
 		await data.wait()
 	var veil := await _cover()
