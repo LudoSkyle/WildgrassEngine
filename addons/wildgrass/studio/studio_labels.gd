@@ -10,6 +10,7 @@ const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle
 const _StudioPcTexts := preload("res://addons/wildgrass/studio/studio_pc_texts.gd")
 const _StudioWorldMapTexts := preload("res://addons/wildgrass/studio/studio_world_map_texts.gd")
 const _StudioMiningTexts := preload("res://addons/wildgrass/studio/studio_mining_texts.gd")
+const _StudioGiftTexts := preload("res://addons/wildgrass/studio/studio_mystery_gift_texts.gd")
 
 ## The line of Studio's money, whose code says how each language groups its
 ## digits: `[VAR NUM7(0000,002C)]` a comma, `E07F` its fonts' narrow space.
@@ -558,6 +559,7 @@ func translations(texts: _StudioTexts, columns: Dictionary[String, String]) -> A
 	labels.merge(_StudioPcTexts.LABELS)
 	labels.merge(_StudioWorldMapTexts.LABELS)
 	labels.merge(_StudioMiningTexts.LABELS)
+	labels.merge(_StudioGiftTexts.LABELS)
 	for label: String in labels:
 		var place := labels[label].split(":")
 		var cells := texts.cells(int(place[0]), int(place[1]))
@@ -595,7 +597,9 @@ func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(
 		label, _battle_values.get(label, _StudioPcTexts.VALUES.get(label, {}))
 	)
-	var said := _StudioCodes.genders(_StudioMiningTexts.said(label, line))
+	var said := _StudioCodes.genders(
+		_StudioGiftTexts.said(label, _StudioMiningTexts.said(label, line))
+	)
 	# A plural branch on a value the label names: that value's choice.
 	said = _StudioCodes.plurals(
 		said,

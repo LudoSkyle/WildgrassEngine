@@ -4034,6 +4034,27 @@ As the reference's storage screen alone (PCS-043).
 
 Tests: `tests/studio/script_context_pc_test.gd::test_the_storage_system_opens_the_box_screen_without_its_start_sound`
 
+### STU-467 `open_mystery_gift` and `mystery_gift` open the mystery gifts' menu, the script waiting until it closes
+
+By `Wildgrass.mystery_gifts.open()` (GFT-033). Without screens, reported
+unsupported.
+
+- **Given** a script `await mystery_gift()`, **when** it runs, **then** the
+  menu is open and the script waits; closed, the script ends.
+
+Tests: `tests/studio/mystery_gift_words_test.gd::test_the_words_open_the_menu_and_the_list_waits_until_it_is_left`,
+`tests/studio/mystery_gift_words_test.gd::test_without_screens_the_words_are_reported_and_the_list_goes_on`
+
+### STU-468 The mystery gifts' screens speak the project's lines
+
+Files 55, 9000, 9006 and 9010, as [Texts](texts.md) lists them; `[GIFT]` is
+the gift's title, the spaces round a line left out.
+
+- **Given** line 6 of file 9010 "Vous avez reçu [GIFT] !", **when** the gift
+  Fleur is received, **then** "Vous avez reçu Fleur !".
+
+Tests: `tests/studio/mystery_gift_words_test.gd::test_the_screens_speak_the_project_s_lines_and_the_title_takes_its_place`
+
 ### STU-104 `storage.any_pokemon_alive()` says whether the PC holds a Pokémon able to fight
 
 Its boxes and its battle boxes: a Pokémon with HP, not an egg.
@@ -4818,4 +4839,3 @@ as any unknown word:
 - `launch_scene_skip_event_with_save`: it keeps an event from being
   played again once loaded a save made in the screen it opens; a game
   file of the engine keeps no running list (SAV-065).
-- `mystery_gift` and its screens: the engine has no such feature.

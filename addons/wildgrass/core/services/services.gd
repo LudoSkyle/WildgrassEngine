@@ -247,6 +247,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.honey_trees = honey_trees
 	events.bag = bag
 	events.pc = pc
+	events.mystery_gifts = mystery_gifts
+	mystery_gifts.screens = screens
 	pc.menu.screens = screens
 	pc.menu.dialogue = dialogue
 	events.items = items
@@ -547,6 +549,11 @@ func _register_screens() -> void:
 	)
 	screens.register(&"boxes", "res://addons/wildgrass/party/boxes_screen.tscn")
 	screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
+	for part: String in ["", "_online", "_received", "_opening"]:
+		screens.register(
+			StringName("mystery_gift" + part),
+			"res://addons/wildgrass/mystery_gift/mystery_gift%s_screen.tscn" % part
+		)
 	screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")

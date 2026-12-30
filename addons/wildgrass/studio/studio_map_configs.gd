@@ -623,6 +623,12 @@ func write_look(
 			interface_folder.path_join("mining_game/irons"),
 			".png"
 		],
+		# The mystery gifts' screens.
+		[
+			root.path_join("graphics/interface/mystery_gift"),
+			interface_folder.path_join("mystery_gift"),
+			".png"
+		],
 		# The picture puzzles' every picture: their pictures, frame and cursors.
 		[root.path_join("graphics/interface"), interface_folder, ".png", "puzzle_ruines "],
 		# The Mega Evolution's animation (feature 33, step 11).

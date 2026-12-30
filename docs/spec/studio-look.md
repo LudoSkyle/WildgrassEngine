@@ -567,3 +567,73 @@ PC holds.
   **then** 1 to store, 7 to take out or toss.
 
 Tests: `tests/studio/bag_look_test.gd::test_with_the_pc_its_keys_say_what_confirm_does_and_the_counts_are_the_pc_s`
+
+### SLK-045 The mystery gifts' menu draws `mystery_gift/win_main`, its cursor round the line
+
+The lines at (43, 77), 31 apart; the cursor's two drawings half a second
+each, 4 pixels up and left of the line; the title is the picture
+`overlay_<language>`; the background drifts.
+
+- **Given** no address, **when** the menu opens, **then** two lines, at 77 and
+  108; with one, a third at 139.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_the_menu_draws_its_lines_at_the_reference_s_first_places`,
+`tests/studio/mystery_gift_look_test.gd::test_the_cursor_shows_its_second_drawing_first`,
+`tests/studio/mystery_gift_look_test.gd::test_the_title_s_picture_is_the_language_s`
+
+### SLK-046 The code looked for shows in `mystery_gift/win_code`, in place of the lines
+
+- **Given** `spring` typed, **when** it is looked for, **then** SPRING in the
+  window at (43, 108), the lines hidden; the gift opened, they are back.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_a_code_looked_for_shows_in_its_window_then_its_gift_opens`
+
+### SLK-047 The list of gifts draws six lines, the arrow swinging at the one chosen
+
+In `win_result` at (21, 50), the lines 19 apart; the arrow goes 2 pixels
+aside and back in half a second; the bar's thumb goes down 96 pixels.
+
+- **Given** 8 gifts, **when** the last is chosen, **then** the arrow is at
+  the sixth line and the thumb at its lowest.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_the_list_draws_its_lines_its_arrow_and_its_bar`
+
+### SLK-048 The gifts received slide a line in a quarter of a second, keys waiting
+
+Faster while the key is held. The bar shows with two gifts or more. Without
+any, the message is in a line's window, no arrow.
+
+- **Given** two gifts, **when** down is pressed, **then** the second goes from
+  69 to 41 in 0.25 s, up doing nothing meanwhile.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_the_gifts_received_slide_a_line_no_key_taken_meanwhile`,
+`tests/studio/mystery_gift_look_test.gd::test_no_gift_received_says_so_in_a_line_s_window`
+
+### SLK-049 A gift received unfolds in half a second, the others pushed down
+
+Its window goes from 20 to 107 high; what it held shows in four places
+`win_gift`; cancel folds it back.
+
+- **Given** two gifts, **when** the first is opened, **then** its window is 64
+  high at 0.25 s, 107 at 0.5 s, the other at 156.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_a_gift_unfolds_in_half_a_second_and_pushes_the_others_down`
+
+### SLK-050 A gift opens through `anim_gift`'s five drawings on `anim_ground`
+
+Then its window with the title and what it held, the quit key shown.
+
+- **Given** a gift, **when** it opens, **then** the first drawing until 3 s,
+  the last at 3.39 s.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_a_gift_opens_through_its_five_drawings_then_shows_what_it_held`
+
+### SLK-051 The import copies the mystery gifts' pictures; the screens open without them
+
+`graphics/interface/mystery_gift/`, every PNG.
+
+- **Given** a project without that folder, **when** the screens open, **then**
+  they work, their pictures left out.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_the_importer_copies_the_pictures`,
+`tests/studio/mystery_gift_look_test.gd::test_the_screens_open_without_a_picture_of_studio_s`
