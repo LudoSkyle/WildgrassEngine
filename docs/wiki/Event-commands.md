@@ -73,7 +73,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventWait` | `seconds` (0) | waits; the player stays held |
 | `WgEventScript` | `source` | runs GDScript lines; the list waits until they end (see [Write an event script](Write-an-event-script)) |
 | `WgEventComment` | `text` | a note; does nothing |
-| `WgEventRaw` | `code`, `parameters`, `about` | a command the engine has no class for: logs "not handled yet" once and goes on |
+| `WgEventRaw` | `code`, `parameters`, `about` | a command the engine has no class for: does what your game gave for its `code` ([below](#a-command-an-import-kept)), else logs "not handled yet" once and goes on |
 
 ## Conditions
 
@@ -228,9 +228,33 @@ func run(_running: _Run) -> bool:
 	return true
 ```
 
+## A command an import kept
+
+A Studio project's command with no engine class is a `WgEventRaw`, with its code and its parameters as the project has them. Say once what that code does, and it does so in every map and every common event, with nothing to import again:
+
+```gdscript
+# An autoload, listed after Wildgrass.
+extends Node
+
+
+func _ready() -> void:
+	Wildgrass.events.add_command(353, _game_over)
+
+
+func _game_over(running: WgEventCommand._Run, _parameters: Array) -> void:
+	await running.events.dialogue.say("It is all over…")
+	running.story.set_flag(&"game_over")
+```
+
+- Your method gets the list running, as a command's `run()` does (`running.character(number)`, `running.event`, `running.story`), and a copy of the parameters. The list waits until it ends (`await` allowed); what it returns is ignored.
+- One method for a code: the last given.
+- It answers only for the commands the engine left as they are. A code the engine knows runs as always; one it could not import (a sound's file missing, a map not in the project) is left too, and comes to your method.
+- A script to write is not one: write its file ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
+- Give a method of a node that stays, as here, not a lambda that uses a service it keeps in a variable: the lambda would hold the service, and the service the lambda, past the end of the game.
+
 ## Check it
 
-A command the engine cannot run (a `WgEventRaw`, a missing common event, a condition `UNSUPPORTED`) logs one warning on the `events` channel, "not handled yet: …" (see [Read the log](Read-the-log)).
+A command the engine cannot run (a `WgEventRaw` your game does nothing of, a missing common event, a condition `UNSUPPORTED`) logs one warning on the `events` channel, "not handled yet: …" (see [Read the log](Read-the-log)).
 
 ## See also
 

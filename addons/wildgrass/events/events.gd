@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# The service a game's scripts and its own commands call into.
 ## Runs the maps' events (feature 21): chooses each event's page as the
 ## story changes, starts events (the action key, a step onto or into one, by
 ## themselves), and runs their lists: one at a time holding the player, the
@@ -166,6 +168,8 @@ var _refresh_wanted := false
 var _parallel: Dictionary[WgEvent, _Run] = {}
 var _common_parallel: Dictionary[int, _Run] = {}
 var _reported: Dictionary[String, bool] = {}
+## What the game does of commands with no class, by their code.
+var _commands: Dictionary[int, Callable] = {}
 var _battles: WeakRef
 var _title: WeakRef
 ## [source, condition] of the maps' scripts not yet compiled.
@@ -348,6 +352,20 @@ func walk_path(walker: WgWalker, target: Variant, options := {}) -> void:
 ## screen is open (back on the map), before any event starting.
 func start_common(number: int) -> void:
 	commons.wanted = number
+
+
+## Has `run` do what commands of `code` with no class of the engine's
+## (`WgEventRaw`, an import's) do, in every list: called with the list
+## running and a copy of the command's parameters, awaited, the list waiting
+## until it ends. One code, one callable: the last given.
+func add_command(code: int, run: Callable) -> void:
+	_commands[code] = run
+
+
+## What `add_command()` gave for `code`; invalid if nothing, or if its
+## object is gone.
+func command_of(code: int) -> Callable:
+	return _commands.get(code, Callable())
 
 
 ## Called by a mover as `walker` could not step toward `direction`: an
