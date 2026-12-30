@@ -167,6 +167,10 @@ var boxes: WgBoxesService:
 	get:
 		return services.boxes
 
+var pc: WgPcService:
+	get:
+		return services.pc
+
 var item_effects: WgItemEffectsService:
 	get:
 		return services.item_effects

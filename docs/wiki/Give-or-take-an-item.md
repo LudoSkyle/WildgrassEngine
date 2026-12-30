@@ -62,7 +62,8 @@ This page covers putting items in the bag and taking them out, items lying on a 
 |---|---|
 | `receive(id, count)` | adds all or nothing, then `given`: its jingle; false if unknown or it does not fit |
 | `add(id, count)` | adds all or nothing, silently |
-| `can_add(id, count)` | true if it would fit |
+| `can_add(id, count)`, `room(id)` | true if it would fit; how many more fit |
+| `put(id, count)` | adds as `add()`, not counted for quests: items already the player's, coming back |
 | `remove(id, count)` | takes all or nothing; false if there are fewer |
 | `count(id)`, `has(id, at_least)` | how many are held |
 | `items(pocket)` | the ids held in a pocket, in the bag's order |

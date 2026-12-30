@@ -514,6 +514,23 @@ map another than the one saved.
 
 Tests: `tests/party/protagonists_test.gd::test_kept_by_the_save_through_json`
 
+### SAV-091 The items stored at the PC are saved once there is one; a game without them loads an empty PC
+
+A part whose state is null is not written: a game that stores nothing is
+saved as before. Items stored stay, saved, with the storage turned off.
+
+- **Given** nothing stored, **when** the game is written, **then** it has no
+  `pc` part; loaded over a game with 3 Potions stored, the PC is empty.
+- **Given** 4 of 5 Potions stored, **when** the game is written, loaded and
+  the 4 taken out, **then** the bag holds 5.
+- **Given** a part with an item twice, a count of 0 or a broken entry,
+  **when** it is loaded, **then** each item once, at its first count, the
+  others left out.
+
+Tests: `tests/pc/pc_test.gd::test_an_empty_pc_writes_no_part_and_a_game_without_one_empties_it`,
+`tests/pc/pc_test.gd::test_items_deposited_saved_and_loaded_come_out_with_the_storage_off_too`,
+`tests/pc/pc_test.gd::test_the_items_stored_go_through_json_a_broken_entry_left_out`
+
 ## The save screen
 
 ### SAV-038 The save screen shows the game's place and play time

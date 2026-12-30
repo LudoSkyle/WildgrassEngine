@@ -236,6 +236,13 @@ var boxes: WgBoxesService:
 	set(_value):
 		_refuse_replace(&"boxes")
 
+## The items kept at the PC.
+var pc: WgPcService:
+	get:
+		return services.pc
+	set(_value):
+		_refuse_replace(&"pc")
+
 var daycare: WgDaycareService:
 	get:
 		return services.daycare

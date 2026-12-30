@@ -153,6 +153,19 @@ func item_count(id: StringName) -> int:
 	return int(_events().item_count(id))
 
 
+## Puts `count` of item `id` in the PC, the bag not read nor changed; false,
+## nothing stored, if the PC cannot take them (`WgPcService.add()`).
+func store_item(id: StringName, count := 1) -> bool:
+	var pc: WgPcService = _events().pc
+	return pc != null and pc.add(id, count)
+
+
+## How many of item `id` the PC holds.
+func stored_count(id: StringName) -> int:
+	var pc: WgPcService = _events().pc
+	return pc.count(id) if pc != null else 0
+
+
 ## Makes a Pokémon of `species` at `level` (`options` as
 ## `Wildgrass.pokemon.make()`'s) and gives it to the party, else a box
 ## (`Wildgrass.party.receive`, feature 33), the Pokédex told; false if it

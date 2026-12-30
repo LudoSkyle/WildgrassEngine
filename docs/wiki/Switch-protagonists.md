@@ -7,7 +7,7 @@ This page covers games with two heroes or more played in turn: switching from on
 `Wildgrass.protagonists` (`WgProtagonistsService`) keeps each protagonist's parts while another is played. A switch sets each part of the one played aside under their name, then takes back what was set aside under the other's. A protagonist never played starts new: an empty bag, no money, no Pokémon, a new trainer (default names, a new id, no badge), the player's own sheet, an empty Pokédex.
 
 - **What switches**: six parts, `bag` (the items, the registered keys and favourites), `money`, `party`, `trainer` (names, gender, id, badges, start date), `look` (the player's sheets, see [Change the player's look](Change-the-player-look)) and `pokedex`; and any part your game adds.
-- **What stays shared**: the PC's boxes, the day care, the story's flags and values, the quests, the clock and its play time, the map. Pokémon left in the PC are there for everyone, as in the reference.
+- **What stays shared**: the PC's boxes and [items](Store-items-at-the-PC), the day care, the story's flags and values, the quests, the clock and its play time, the map. Pokémon left in the PC are there for everyone, as in the reference.
 - **The one played** is a story value, `protagonist` by default: unset, the one played is named `""`. Conditions read it like any value: `protagonist = may` (see [Set story flags](Set-story-flags)).
 - **Saved** with the game, in its `protagonists` part (what is set aside) and its `story` part (the one played).
 

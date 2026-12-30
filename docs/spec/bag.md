@@ -232,6 +232,16 @@ the reference plays nothing for a role left empty.
 
 Tests: `tests/bag/bag_test.gd::test_items_count_for_quests_and_quest_earnings_come_through_the_bag`
 
+### BAG-079 An item put back in the bag is not counted for quests
+
+`Wildgrass.bag.put()`, for items already the player's (the PC's): it fits
+as one added, all or nothing.
+
+- **Given** a quest asking a Potion, **when** 98 are put back, **then** the
+  bag holds them and the quest goes on; 2 more of 99 are refused.
+
+Tests: `tests/bag/bag_test.gd::test_an_item_put_back_is_counted_for_no_quest_and_fits_as_one_added`
+
 ## In a message
 
 ### BAG-013 `[give]` puts items in the bag where writing reaches it, in the game's voice

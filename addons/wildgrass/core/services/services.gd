@@ -31,6 +31,8 @@ var story: WgStoryService
 var quests: WgQuestsService
 var items: WgItemsService
 var bag: WgBagService
+## The items kept at the PC.
+var pc: WgPcService
 var dialogue: WgDialogueService
 var save: WgSaveService
 var menu: WgMenuService
@@ -173,6 +175,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	mining = make(&"mining", WgMiningService, [log, config])
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
+	pc = make(&"pc", WgPcService, [log, config, hooks, items, bag])
 	trainer = make(&"trainer", WgTrainerService, [log, texts, config, hooks])
 	pokemon = make(
 		&"pokemon", WgPokemonService, [log, config, species, natures, moves, bag, trainer, zones]
@@ -223,6 +226,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	honey_trees.trainer = trainer
 	events.honey_trees = honey_trees
 	events.bag = bag
+	events.pc = pc
 	events.items = items
 	events.moves = moves
 	events.dialogue = dialogue
@@ -480,6 +484,7 @@ func _register_configs() -> void:
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")
 	config.register(&"boxes", WgBoxesConfig, "boxes")
+	config.register(&"pc", WgPcConfig, "pc")
 	config.register(&"quest_banner", WgQuestBannerConfig, "quest_banner")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"trainer", WgTrainerConfig, "trainer")
@@ -573,6 +578,7 @@ func _add_parts() -> void:
 	save.add_part(&"party", party.state, party.restore, party.reset)
 	save.add_part(&"pokerus", pokerus.state, pokerus.restore, pokerus.reset)
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
+	save.add_part(&"pc", pc.saved_state, pc.restore, pc.reset)
 	save.add_part(&"daycare", daycare.state, daycare.restore, daycare.reset)
 	save.add_part(&"safari", safari.state, safari.restore, safari.reset)
 	save.add_part(&"field_steps", field_steps.state, field_steps.restore, field_steps.reset)

@@ -1,8 +1,9 @@
 # The PC
 
-This page states what the engine does for the PC's box screen today, and
-why where it differs from the reference. How to use it: the wiki's
-[Use the PC](../wiki/Use-the-PC.md). The boxes themselves, their places,
+This page states what the engine does for the PC's box screen and the
+items kept at the PC today, and why where it differs from the reference.
+How to use them: the wiki's [Use the PC](../wiki/Use-the-PC.md) and
+[Store items at the PC](../wiki/Store-items-at-the-PC.md). The boxes themselves, their places,
 names and wallpapers, are on the [Boxes](boxes.md) page.
 
 ## Opening it
@@ -670,3 +671,148 @@ Tests: `tests/party/boxes_screen_pointer_test.gd::test_hover_puts_the_cursor_on_
 Why: the reference changes box with the wheel and moves the marked
 Pokémon with the right button; the owner chose (20/12) its wheel and, for
 the right button, cancel, as on every other screen.
+
+## Items stored
+
+### PCS-046 The PC keeps the player's items, off by default
+
+`Wildgrass.pc` moves items between the bag and the PC. The `pc` config's
+`item_storage` turns it on; off, a new game puts nothing there.
+
+- **Given** no `pc` config, **when** it is read, **then** `item_storage` is
+  off, any number of different items fit, 999 of each.
+- **Given** the storage off and starting items, **when** a new game starts,
+  **then** the PC is empty.
+
+Tests: `tests/pc/pc_test.gd::test_the_pc_holds_999_of_an_item_and_any_number_of_items_by_default`,
+`tests/pc/pc_test.gd::test_the_storage_off_a_new_game_s_pc_is_empty`
+
+Why: the reference keeps no items at the PC; the main games'
+first three generations do. Chosen by Ludovic, 2026-12-30.
+
+### PCS-047 An item moves between the bag and the PC all or nothing, never lost nor doubled
+
+A move of none, of more than is held, or of more than fits is refused,
+nothing moved. Whoever hears of the move finds it done on both sides.
+
+- **Given** 5 Potions in the bag, **when** 3 are stored, **then** the bag
+  holds 2 and the PC 3; 3 more are refused.
+- **Given** 120 Potions stored and 90 in a bag that takes 99, **when** 10
+  are taken out, **then** nothing moves; 9 are taken.
+- **Given** a game's bag that refuses, **when** a Potion is stored or taken
+  out, **then** both sides keep their counts.
+
+Tests: `tests/pc/pc_test.gd::test_a_deposit_moves_items_from_the_bag_all_or_nothing`,
+`tests/pc/pc_test.gd::test_a_withdrawal_moves_items_to_the_bag_all_or_nothing`,
+`tests/pc/pc_test.gd::test_whoever_hears_of_a_move_finds_each_item_in_one_place`,
+`tests/pc/pc_test.gd::test_a_move_the_bag_refuses_loses_and_doubles_nothing`
+
+### PCS-048 An item taken out of the PC is not received again
+
+No jingle, no `given`, and no quest counts it: it was counted as it came.
+
+- **Given** a quest asking 3 Potions and 2 received, **when** they are
+  stored and taken out, **then** the quest goes on; one more received
+  finishes it.
+
+Tests: `tests/pc/pc_test.gd::test_items_withdrawn_are_neither_announced_nor_counted_for_quests`
+
+### PCS-049 A key item is neither stored nor tossed; one stored before its pocket revealed comes out
+
+A key item is one of a pocket that reveals (`reveal`, BAG-003). An item not
+consumed is stored once unless it stacks, and never tossed, as in the bag.
+
+- **Given** a Bell of Key Items, **when** it is stored, or one already
+  stored is tossed, **then** it is refused; taken out, it is in the bag.
+- **Given** a TM stored and another in the bag, **when** that one is stored,
+  or the first taken out, **then** both stay.
+
+Tests: `tests/pc/pc_test.gd::test_a_key_item_is_neither_stored_nor_tossed_but_one_stored_before_comes_out`,
+`tests/pc/pc_test.gd::test_an_item_not_consumed_is_stored_once_and_never_tossed_unless_it_stacks`
+
+Why: a key item stored could stop the story. Chosen by Ludovic, 2026-12-30.
+
+### PCS-050 Items stored are tossed all or nothing
+
+- **Given** 3 Potions stored, **when** 4 are tossed, **then** none is; 2
+  tossed leave 1.
+
+Tests: `tests/pc/pc_test.gd::test_items_stored_are_tossed_all_or_nothing`
+
+### PCS-051 The config limits how many different items are stored, and how many of each
+
+`max_items` (0: no limit) and `max_count` (0: no limit). A limit lowered
+since cuts nothing already stored: it refuses more.
+
+- **Given** `max_items` 2 and two items stored, **when** a third is stored,
+  **then** it is refused; more of the two are taken.
+- **Given** 50 Potions stored and `max_count` lowered to 10, **when** the
+  game is loaded, **then** the 50 are there and no more fit.
+
+Tests: `tests/pc/pc_test.gd::test_the_config_limits_the_different_items_and_each_one_s_count`,
+`tests/pc/pc_test.gd::test_limits_lowered_since_cut_nothing_and_only_refuse_more`,
+`tests/pc/pc_test.gd::test_a_negative_limit_is_logged_and_the_default_kept`
+
+### PCS-052 A new game's PC holds the config's starting items; a game loaded gets none
+
+`starting_items`, item id -> count. One unknown, of Key Items or past the
+limits is logged and left out.
+
+- **Given** the storage on and 2 Potions to start with, **when** a new game
+  starts, **then** the PC holds 2 Potions; a game saved without any, loaded,
+  holds none.
+- **Given** an unknown item, a key item, 1,000 Antidotes and a Potion to
+  start with, **when** a new game starts, **then** the Potion alone is
+  stored and the others are logged.
+
+Tests: `tests/pc/pc_test.gd::test_a_new_game_s_pc_holds_the_starting_items_a_loaded_one_none`,
+`tests/pc/pc_test.gd::test_a_starting_item_that_cannot_be_stored_is_logged_and_left_out`
+
+### PCS-053 The items stored are listed by pocket, in the order stored
+
+- **Given** a Potion, a Poké Ball and an Antidote stored, **when** Medicine
+  is listed, **then** Potion, Antidote.
+
+Tests: `tests/pc/pc_test.gd::test_a_pocket_s_items_stored_are_listed_in_the_order_stored`
+
+### PCS-054 An item stored that the game no longer has is kept, unseen, taking no place
+
+- **Given** `max_items` 1 and an item stored that the data no longer has,
+  **when** a Potion is stored, **then** it is; the lost item is not listed,
+  not logged, and still in the saved game.
+
+Tests: `tests/pc/pc_test.gd::test_an_item_the_game_no_longer_has_is_kept_unseen_taking_no_place`
+
+### PCS-055 A locked bag neither stores nor takes out
+
+- **Given** `bag_locked` (BAG-060), **when** a Potion is stored or taken
+  out, **then** nothing moves; unlocked, the counts are as before.
+
+Tests: `tests/pc/pc_test.gd::test_a_locked_bag_gives_and_takes_nothing`
+
+### PCS-056 An item registered keeps its key while stored
+
+- **Given** the last Potion registered on left, **when** it is stored then
+  taken out, **then** it is still on left.
+
+Tests: `tests/pc/pc_test.gd::test_an_item_registered_keeps_its_key_while_stored`
+
+### PCS-057 Protagonists share the PC's items, unless a game parts them
+
+As the boxes. `protagonists.add_part()` with `pc.state`, `pc.restore` and
+`pc.reset` gives each their own.
+
+- **Given** 3 Potions stored, **when** another protagonist is played,
+  **then** they are there; the part added, each finds their own, or none.
+
+Tests: `tests/pc/pc_test.gd::test_protagonists_share_the_pc_unless_a_game_parts_it`
+
+### PCS-058 A condition reads the items stored: `stored:potion`, `stored:potion*3`
+
+`has:` reads the bag alone.
+
+- **Given** 2 Potions stored and none in the bag, **when** conditions are
+  read, **then** `stored:potion*2` holds, `stored:potion*3` and
+  `has:potion` do not.
+
+Tests: `tests/pc/pc_test.gd::test_conditions_read_the_pc_and_has_the_bag_alone`

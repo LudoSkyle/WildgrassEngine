@@ -75,7 +75,7 @@ Domains with a page:
 | [Pokédex](pokedex.md) | DEX | seen and caught, the Pokédexes, the list and the entry |
 | [Party screens](party-screens.md) | PTY | the party screen and the summary |
 | [Boxes](boxes.md) | BOX | the PC's boxes |
-| [The PC](pc.md) | PCS | the PC's box screen |
+| [The PC](pc.md) | PCS | the PC's box screen, the items kept at the PC |
 | [Mining](mining.md) | MIN | the mining game: the wall, its items and irons, the tools, a game and its record |
 | [Hall of Fame](hall-of-fame.md) | HOF | the victories registered and saved, the scene that shows one |
 | [Games](games.md) | GAM | the small games: the picture puzzle, the slot machine |

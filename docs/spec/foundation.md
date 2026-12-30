@@ -48,7 +48,7 @@ class.
   **then** each service is there by its `…Service` name (`WgAudioService`,
   `WgBagService`…), and no name is one of Godot's.
 
-Tests: `tests/core/wildgrass_test.gd::test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones`
+Tests: `tests/core/class_names_test.gd::test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones`
 
 Why: the links between services had no type, so a method renamed was found
 only by a test or in the game; a class name gives Godot's checks and the

@@ -60,6 +60,7 @@ A condition is terms joined by `,`: **all** must hold. A term joined by `|` hold
 | `local:taken` | the local flag `taken` of the node the condition is on (an event's `local:A`) | the story |
 | `quest:bell`, `quest_active:bell`, `quest_failed:bell` | the quest is finished, started and not finished, failed | [Set up a quest](Set-up-a-quest) |
 | `has:potion`, `has:potion*3` | the bag holds one, or three | [Give or take an item](Give-or-take-an-item) |
+| `stored:potion`, `stored:potion*3` | the PC holds one, or three | [Store items at the PC](Store-items-at-the-PC) |
 | `money:500` | the money is at least 500 | [Give or take an item](Give-or-take-an-item) |
 | `badge:boulder`, `badges:3` | the badge was won; at least 3 were | [Give badges](Give-badges) |
 | `party:any` | the party has a Pokémon | [Give the player a Pokémon](Give-the-player-a-Pokemon) |

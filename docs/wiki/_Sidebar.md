@@ -80,6 +80,7 @@
 - [Store Pokémon in boxes](Store-Pokemon-in-boxes)
 - [Run a day care](Run-a-day-care)
 - [Use the PC](Use-the-PC)
+- [Store items at the PC](Store-items-at-the-PC)
 - [Make Pokémon grow](Make-Pokemon-grow)
 - [Show the party and summary](Show-the-party-and-summary)
 - [Set up the Pokédex](Set-up-the-Pokedex)
