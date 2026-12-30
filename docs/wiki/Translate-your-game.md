@@ -16,14 +16,14 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | What | Where | Format |
 |---|---|---|
 | Your translations | `res://locale/` (any path) | a `.po` per language, added in *Project Settings → Localization → Translations* |
-| The engine's words | the same files | keys `wg.*`: the [list of keys](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/docs/spec/texts.md#every-key-the-engine-writes); every one in English in [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po) |
+| The engine's words | the same files | keys `wg.*`: the [list of keys](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/docs/spec/texts.md#every-key-the-engine-writes); the engine's in English in [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po). Those the Studio module alone writes, mostly its screens' key buttons (`wg.bag.key_quit`, `wg.summary.button_next`…), are only in the list, with their English |
 | The languages offered | `res://config/language.json` or `.tres` | `WgLanguageConfig` |
 | The language the texts are written in | *Project Settings → Internationalization → Locale → Fallback* | a code (`en`) |
 
 ## Steps
 
 1. **Start from the engine's English.** Copy [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po) to `res://locale/en.po`; add your own keys below them. Translate it into `res://locale/fr.po` (same `msgid`, French `msgstr`): `msgid "rival.hello"`, `msgstr "Salut, {player} !"`.
-2. **Add them to the project:** *Project Settings → Localization → Translations → Add…*, pick each `.po`.
+2. **Add them to the project:** *Project Settings → Localization → Translations → Add…*, pick each `.po`. When two files of a language give the same key, the first in the list wins.
 3. **List the languages offered.** `res://config/language.json`:
 
    ```json

@@ -130,7 +130,7 @@ await Wildgrass.dialogue.say("[speed=60/s]How much lunch could a Munchlax munch?
 
 Godot's `[img]` works too, but makes its line as tall as the picture: `[picture]` leaves the lines where the text puts them, so a tall icon can hang over a line the text leaves room on.
 
-**Your own tag:** `Wildgrass.dialogue.add_tag(&"shake", _on_shake)`. The callable gets the value as a `String` (`[shake=2]` gives `"2"`); if it returns a signal, writing waits for it. `add_tag(name, callable, true)` makes it narrate: the message shows no speaker. A name of BBCode or one already taken is refused. An unknown tag is shown as text and logged.
+**Your own tag:** `Wildgrass.dialogue.add_tag(&"quake", _on_quake)`. The callable gets the value as a `String` (`[quake=2]` gives `"2"`); if it returns a signal, writing waits for it. `add_tag(name, callable, true)` makes it narrate: the message shows no speaker. A name of Godot's BBCode (`shake`, `wave`, `color`…) or one already taken is refused, logged. An unknown tag is shown as text and logged.
 
 A text a hook puts into a message goes through `WgDialogueService.escape()` first, so a `[` in a nickname stays text.
 

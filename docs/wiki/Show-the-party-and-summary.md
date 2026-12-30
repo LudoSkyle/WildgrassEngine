@@ -157,6 +157,43 @@ A `WgPartyPlace` shows a Pokémon's icon (its drawings played faster the more HP
 
 On the summary (a scene inheriting `summary_screen.tscn`): override `_show_pokemon()`, `_show_page()` and `_show_keys()`, and read what to show from `memo()`, `dex_number()`, `to_next_level()`, `level_progress()`, `pages`, `page_shown`, `neighbour_page(step)`, `can_select()`, `picking`, `move_cursor`, `move_held`, `picking_ribbon`, `ribbon_cursor`, `picked_ribbon()`, `title_line(ribbon)`.
 
+### Add a page to the summary
+
+A page of yours is an id added to `pages`: left and right then reach it. Inherit the summary's scene (*New Inherited Scene*), add a `Label` named `Notes` where the page is to be written, and extend the script:
+
+```gdscript
+# res://screens/my_summary.gd
+extends WgSummaryScreen
+
+const NOTES := &"notes"
+
+
+func _show_pokemon() -> void:
+	texts_used["page_notes"] = "my_game.notes"    # its name, on the pages beside it
+	if not battle and not choosing_move and not NOTES in pages:
+		pages.append(NOTES)
+	super._show_pokemon()
+
+
+func _show_page() -> void:
+	var notes := $Notes as Label
+	notes.visible = page_shown == NOTES
+	notes.text = "Friendship: %d" % pokemon.friendship
+	notes.move_to_front()
+	super._show_page()
+```
+
+Point *wildgrass/screens/summary* to your scene, and give `my_game.notes` its words. An egg stays on Memo.
+
+Over Studio's summary, inherit `res://addons/wildgrass/studio/look/studio_summary_screen.tscn` and extend `WgStudioSummaryScreen`. Its key buttons take a page's name from `_page_word()`, not from `texts_used`:
+
+```gdscript
+func _page_word(id: StringName) -> String:
+	return "my_game.notes" if id == NOTES else super._page_word(id)
+```
+
+### Change the words
+
 Every word on both is an export holding a key (`selected_text`, `level_text`…): change it in the Inspector, or give the key your words (see [Translate your game](Translate-your-game)).
 
 ## See also

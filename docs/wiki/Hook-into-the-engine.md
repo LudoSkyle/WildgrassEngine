@@ -21,7 +21,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 
 ## Steps
 
-1. **Add the handlers early.** In the `_ready()` of your main scene or of an autoload of yours: they run before the engine starts, so `engine_ready` reaches them.
+1. **Add the handlers early.** In the `_ready()` of your main scene or of an autoload of yours: they run before the engine starts, so `engine_ready` reaches them. List your autoload after `Wildgrass` in *Project Settings → Globals → Autoload*: its `_ready()` then finds the engine's options and keys in place.
 
    ```gdscript
    func _ready() -> void:
@@ -57,7 +57,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 
 | Hook | Arguments | When |
 |---|---|---|
-| `engine_ready` | none | once, when the engine has started: after every autoload and the main scene are ready, before the title shows |
+| `engine_ready` | none | once, when the engine has started: after every autoload and the main scene are ready. The title shows after it when the `title` config's `show_at_start` opens it, before it when your main scene's `_ready()` calls `Wildgrass.title.start()`: add a choice to the title before that call |
 | `new_game` | `slot: int` | a new game: every part of the game reset, before the player reaches the first map |
 | `game_loaded` | `slot: int` | a saved game is back, every part restored, the map shown |
 | `map_built` | `map: WgMap`, `map_id: StringName` | a map's scene was made, before it enters the tree |
@@ -87,6 +87,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `bump` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's step was refused, once a push: return true to take it, a moment of yours instead of the bump (no sound, no `bumped`) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `map_move_usable` | `usable: bool`, `pokemon: WgPokemon`, `common_event: int` | whether a move used from the party may run its common event; false: "It won't have any effect.", the party screen stays (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `followers_shown` | `shown: bool`, `map: WgMap` | whether the followers show on this map (see [Add a follower](Add-a-follower)) |
+| `followers_placed` | `how: StringName`, `map: WgMap`, `why: StringName` | where the followers stand: `behind`, `kept` or `waiting`; `why` is `arrived` (after a warp) or `shown` (the line turned on again) (see [Add a follower](Add-a-follower)) |
 | `command_player` | `player: WgWalker`, `event: WgEvent` | the character an event's command means by the player (-1): a route, a place, an animation on it; Studio's variable 21 names a follower |
 | `slide_facing` | `facing: Vector2i`, `walker: WgWalker` | where a walker pushed by a current faces as it slides on (the current's way by default) |
 | `slope_holds` | `holds: bool`, `walker: WgWalker`, `slope: Vector2i` | true holds a walker on a slope instead of sliding down it (the ride holds the player on the bike pressing up) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
@@ -101,24 +102,38 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 
 ## The engine's own handlers
 
-Add yours under one of these names to replace the engine's.
+Add yours under one of these names to replace the engine's. Each hook's are in the order they run.
 
 | Hook | Handlers |
 |---|---|
-| `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_pokedex`, `wildgrass_look` |
-| `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party`, `wildgrass_ride` |
-| `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_ride_rails` (the rails), `wildgrass_debug_walls` (priority 1000) |
-| `interact`, `bump`, `map_move_usable` | `wildgrass_ride` (surfing and landing) |
-| `step_pace`, `hold_seconds`, `can_run`, `followers_shown`, `slide_facing`, `step_taken`, `walker_facing` | `wildgrass_ride` (the ride's paces, no running, the line hidden, the player turning on rapids, the Acro Bike hopping, the player facing along a rail) |
-| `step_pace` | `wildgrass_debug_speed` (priority 1000) |
-| `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
-| `map_loaded` | `wildgrass_tall_grass` |
+| `new_game`, `game_loaded` | `wildgrass_menu` (the pause menu may open again) |
+| `map_built` | `wildgrass_tiles`, `wildgrass_story`, `wildgrass_walkers`, `wildgrass_events` |
+| `map_loaded` | `wildgrass_events` (where its events start), `wildgrass_ground_particles` (the grass under its walkers) |
 | `map_leaving` | `wildgrass_tiles`, `wildgrass_followers` |
-| `blacked_out` | `wildgrass_ride` (off the bike), `wildgrass_safari` (the visit over) |
-| `roamer_move` | `wildgrass_roaming` (the reference's rule, see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
+| `blacked_out` | `wildgrass_safari` (the visit over), `wildgrass_ride` (off the bike) |
 | `text_value` | `wildgrass_story` (story values as `{name}`) |
+| `story_term` | `wildgrass_daytime`, `wildgrass_maps`, `wildgrass_quests`, `wildgrass_bag`, `wildgrass_trainer` (`badge:…`, `badges:…`), `wildgrass_walkers`, `wildgrass_ride`, `wildgrass_party` |
+| `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_pokedex`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_look` |
+| `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_ride_rails` (the rails), `wildgrass_debug_walls` (priority 1000), `wildgrass_debug_held_walls` (priority 1001) |
+| `step_pace` | `wildgrass_ride` (the ride's paces), `wildgrass_player_look` (priority 1), `wildgrass_debug_speed` (priority 1000) |
+| `step_taken` | `wildgrass_doorways` (a door opening before the step onto it), `wildgrass_ride` (the Acro Bike hopping) |
+| `interact`, `bump`, `map_move_usable` | `wildgrass_ride` (surfing and landing) |
+| `hold_seconds`, `can_run`, `followers_shown`, `slide_facing`, `slope_holds`, `walker_facing` | `wildgrass_ride` (no running, the line hidden, the player turning on rapids, the bike held on a slope, the player facing along a rail) |
+| `wild_encounter` | `wildgrass_debug_held_walls` (none while the debug tools' key is held) |
+| `roamer_move` | `wildgrass_roaming` (the reference's rule, see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 
-A Studio project adds `wildgrass_studio` to `text_tokens`, `path_cost` and `battle_player_picture`.
+### The Studio module's handlers
+
+The first two are there only in a Studio project read in place; the others also in a game made from one, whose script context is Studio's.
+
+| Hook | Handlers |
+|---|---|
+| `text_tokens` | `wildgrass_studio` (Studio's codes in a text) |
+| `battle_player_picture` | `wildgrass_studio` |
+| `path_cost` | `wildgrass_studio_bindings` (what Studio's paths cost) |
+| `interact` | `wildgrass_studio_dive` (priority -1: diving, Headbutt), `wildgrass_studio` (talking to the follower) |
+| `command_player`, `followers_placed` | `wildgrass_studio_followers` (variable 21; switches 18 and 22) |
+| `save_upgrade` | `wildgrass_studio_look` (the player's look in an older save) |
 
 ## The hooks in code
 

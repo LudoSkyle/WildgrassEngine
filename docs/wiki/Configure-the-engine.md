@@ -86,23 +86,29 @@ screens/title="res://screens/title_screen.tscn"
 | `log` | `WgLogConfig` | [Read the log](Read-the-log) |
 | `language` | `WgLanguageConfig` | [Translate your game](Translate-your-game) |
 | `title` | `WgTitleConfig` | [Set up the title screen](Set-up-the-title-screen) |
+| `credits` | `WgCreditsConfig` | [Set up the title screen](Set-up-the-title-screen#the-credits-config) |
 | `save` | `WgSaveConfig` | [Save the game](Save-the-game) |
 | `menu` | `WgMenuConfig` | [Add a menu entry](Add-a-menu-entry) |
 | `trainer` | `WgTrainerConfig` | [Give badges](Give-badges), [Show the trainer card](Show-the-trainer-card) |
 | `options` | `WgOptionsConfig` | [Add an option](Add-an-option) |
+| `controls` | `WgControlsConfig` | [Change the controls](Change-the-controls) |
 | `debug` | `WgDebugConfig` | [Add a debug option](Add-a-debug-option) |
 | `map` | `WgMapConfig` | [Add a map](Add-a-map) |
 | `movement` | `WgMovementConfig` | [Make the player walk](Make-the-player-walk), [Change the controls](Change-the-controls) |
 | `dialogue` | `WgDialogueConfig` | [Show a message](Show-a-message), [Change the controls](Change-the-controls) |
 | `quest_banner` | `WgQuestBannerConfig` | [Set up a quest](Set-up-a-quest) |
 | `bag` | `WgBagConfig` | [Set up the bag](Set-up-the-bag) |
+| `shops` | `WgShopsConfig` | [Open a shop](Open-a-shop) |
 | `berries` | `WgBerriesConfig` | [Plant berries](Plant-berries) |
+| `mining` | `WgMiningConfig` | [Set up the mining game](Set-up-the-mining-game) |
 | `audio` | `WgAudioConfig` | [Play music and sounds](Play-music-and-sounds) |
 | `daytime` | `WgDaytimeConfig` | [Set up day and night](Set-up-day-and-night) |
 | `weather` | `WgWeatherConfig` | [Add weather](Add-weather) |
 | `reflections` | `WgReflectionsConfig` | [Add life to a map](Add-life-to-a-map) |
 | `particles` | `WgParticlesConfig` | [Show an emotion](Show-an-emotion) |
 | `lights` | `WgLightsConfig` | [Light a dark map](Light-a-dark-map) |
+| `overlays` | `WgOverlaysConfig` | [Put an overlay on the map](Put-an-overlay-on-the-map) |
+| `ride` | `WgRideConfig` | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `pokemon` | `WgPokemonConfig` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `party` | `WgPartyConfig` | [Give the player a Pokémon](Give-the-player-a-Pokemon) |
 | `boxes` | `WgBoxesConfig` | [Store Pokémon in boxes](Store-Pokemon-in-boxes) |
@@ -111,6 +117,8 @@ screens/title="res://screens/title_screen.tscn"
 | `encounters` | `WgEncountersConfig` | [Add wild Pokémon](Add-wild-Pokemon) |
 | `rules` | `WgRulesConfig` | [Choose a generation's rules](Choose-a-generation) |
 | `battle` | `WgBattleConfig` | [Tune battles](Tune-battles) |
+| `battle_animations` | `WgBattleAnimationsConfig` | [Animate moves in battle](Animate-moves-in-battle) |
+| `nuzlocke` | `WgNuzlockeConfig` | [Tune battles](Tune-battles#the-nuzlocke-mode) |
 | `safari` | `WgSafariConfig` | [Tune battles](Tune-battles#the-safari-config) |
 | `studio` | `WgStudioConfig` | [Studio: import a project](Studio-Import-a-project) |
 | `look` | `WgStudioLookConfig` | [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio) |
@@ -127,6 +135,7 @@ The last two exist only with the Studio module. A Studio project gets most confi
 | *wildgrass/events/script_context* | the class event scripts run in | [Write an event script](Write-an-event-script) |
 | *wildgrass/followers/pokemon_scene* | the scene of the Pokémon that follows | [Add a follower](Add-a-follower) |
 | *wildgrass/studio/enabled* | `auto`, `on`, `off` | [Studio: import a project](Studio-Import-a-project) |
+| *wildgrass/studio/battle_scripts* | the folder of a Studio project's battle scripts, `res://studio/battle_scripts` by default | [Studio: write scripts by hand](Studio-Write-scripts-by-hand) |
 | *shader_globals/game_time* | the game clock in shaders, added by the plugin | below |
 
 ## The folders
@@ -150,6 +159,7 @@ The last two exist only with the Studio module. A Studio project gets most confi
 | `encounters` | `res://encounters/` | encounter tables: [Add wild Pokémon](Add-wild-Pokemon) |
 | `weather` | `res://weather/` | [Add weather](Add-weather) |
 | `zones` | `res://zones/` | [Name places](Name-places) |
+| `world_maps` | `res://world_maps/` | the world maps: [Name places](Name-places) |
 | `common_events` | `res://common_events/` | [Add a common event](Add-a-common-event) |
 | `particles` | `res://particles/` | [Show an emotion](Show-an-emotion) |
 | `trainers` | `res://trainers/` | [Add a trainer](Add-a-trainer) |
@@ -159,9 +169,22 @@ An import module adds its own kinds: the Studio module adds `data` (`res://Data/
 
 ## Every service
 
-Each is `Wildgrass.<name>`, typed (`Wildgrass.party` is a `WgPartyService`). These are replaceable through *wildgrass/services/&lt;name&gt;*:
+Each is `Wildgrass.<name>`, typed (`Wildgrass.party` is a `WgPartyService`). The whole set is a `WgServices`, `Wildgrass.services`; a screen reads it as `services`.
 
-`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `safari`, `walkers`, `dialogue`, `encounters`, `events`, `berries`, `followers`, `particles`, `lights`, `player_look`, `protagonists`, `reflections`, `audio`, `save`, `menu`, `options`, `title`, `debug`, and `data` (`WgDataService`, which reads every resource at start). `item_effects` and `debug_tools` are not replaceable. A setting for a name that is not replaceable, or misspelled, is warned of as the engine starts, on the `engine` channel. The whole set is a `WgServices`; a screen reads it as `services`.
+### Replaceable services
+
+Through *wildgrass/services/&lt;name&gt;*:
+
+`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `nuzlocke`, `mining`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `hall_of_fame`, `walkers`, `safari`, `dialogue`, `encounters`, `events`, `berries`, `shops`, `followers`, `particles`, `lights`, `overlays`, `player_look`, `protagonists`, `ride`, `reflections`, `audio`, `save`, `menu`, `options`, `controls`, `title`, `debug`, `data`, `studio`
+
+- The service `data` (`WgDataService`) reads every resource at start.
+- The service `studio` (`WgStudioService`) is the Studio module's: it is no `Wildgrass.<name>`, but `Wildgrass.module(&"studio")` gives it (see [Studio: import a project](Studio-Import-a-project#the-layer-in-code)).
+
+### Services not replaceable
+
+`item_effects`, `field_steps`, `pokerus`, `temporary_forms`, `honey_trees`, `debug_tools`, `field_moves`, `autosave`, `quest_informer`
+
+The last three are reached through `Wildgrass.services` only (`Wildgrass.services.autosave`). A setting for one of these names, or for a name misspelled, is warned of as the engine starts, on the `engine` channel.
 
 ## The window
 

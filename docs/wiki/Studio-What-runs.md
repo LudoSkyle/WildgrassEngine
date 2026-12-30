@@ -146,7 +146,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **Switches and variables the engine keeps**: switch 1 is the gender played, both ways; variable 1 the player's id; variables 2 and 3 the species seen and caught, in any Pokédex; switch 24 (Strength in use) turns off at each warp; switch 53 lets the player run (its running shoes); the clock's switches 7 and 8 and variables 10 to 16 (the clock in [Studio: import a project](Studio-Import-a-project)). A game made of an imported Studio project (its script context Studio's, or made from it) gets all of these and the followers, the dive and Headbutt too, without being a Studio project itself.
 
-**Screens**: fifteen drawn as Studio's ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+**Screens**: those Studio draws, drawn as it does ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## What waits
 

@@ -61,9 +61,9 @@ Rules:
 
    Godot imports the pictures and sounds it copied on the way. It ends with code 1 unless every map named was imported.
 4. **List the translations** in *Project Settings → Localization → Translations*: the `data.<lang>.translation` files of `res://locale/` and the `dialogs.<lang>.translation` files of `res://maps/`. Both commands say so when they wrote them.
-5. **Give the engine's own words**: the menus' `wg.*` keys are your translations' (see [Translate your game](Translate-your-game)). An imported game does not take them from Studio.
+5. **Give the engine's own words**: the menus' `wg.*` keys are your translations' (see [Translate your game](Translate-your-game)). An imported game does not take them from Studio; only a [Studio project read in place](#a-studio-project-read-in-place) does.
 6. **Name Studio's script context**: in *Project Settings*, set *wildgrass/events/script_context* to `res://addons/wildgrass/studio/studio_script_context.gd`. The maps command reminds you while it is empty.
-7. **Draw the screens as Studio**, if you want: point the fifteen *wildgrass/screens/** settings the maps command prints to the module's scenes ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+7. **Draw the screens as Studio**, if you want: point the *wildgrass/screens/** settings the maps command prints to the module's scenes ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 8. **Write the scripts** the maps command left in `res://studio/scripts/to_translate/`, then import the maps again ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
 9. **Start the game.** The first scene sets the player and starts the title, as any game ([Install the engine](Install-the-engine)). The maps command wrote Studio's start into `config/title.json`: *Play* starts a new game there.
 
@@ -228,7 +228,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | `dialogs.csv`, with only some maps named | the other maps' words kept, the maps named written over; `events.txt` still counts every map |
 | the TileSet | keeps the tiles of every map, adds the new ones |
 | pictures, sounds, fonts copied | copied again only when Studio's file is newer; the look's (fonts, windowskins, interface, battle backgrounds) whenever they differ; the pictures `extras.json` names stay yours |
-| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `safari.json`, `ride.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
+| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `safari.json`, `ride.json`, `particles.json`, `reflections.json`, `pokedex.json`, `lights.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `credits.json`, from `import_data.gd` | written over, the credits `extras.json` gives before Studio's |
@@ -239,7 +239,25 @@ Run a command again after changing the Studio project or a script. What it does 
 | a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |
 | `res://studio/extras/` (the extras, below) | never touched; read at each import |
 
-So: change a map, a resource or a look in Godot only if you will not import it again, or keep your changes in files of your own (a config field the importer does not set, a screen of your own, the extras).
+### Keep a change of yours
+
+A map, a resource or a word changed in the file an import wrote is lost at the next import, and nothing says so. Make the change elsewhere, in this order of preference:
+
+1. **In Studio**, whenever Studio can hold it: a price, a catch rate, a line, an event. The next import brings it.
+2. **In the extras** ([below](#your-own-content-the-extras)), for what they take: a zone's fields, events added to a map, an event's pages, the fields of the configs listed there, pictures, credits.
+3. **In a resource of your own**, for one species, item or move. In the FileSystem dock, duplicate the imported file into a folder no import writes to, change the copy, and register it as the game starts. It replaces the imported one of the same id as a whole: what Studio changes in that one later does not show.
+
+   ```gdscript
+   # An autoload of the game, listed after Wildgrass.
+   func _ready() -> void:
+   	Wildgrass.species.register(load("res://game/species/pikachu.tres") as WgSpecies)
+   	Wildgrass.items.register(load("res://game/items/potion.tres") as WgItem)
+   ```
+
+   `types`, `moves`, `abilities`, `natures` and `ribbons` have the same `register()`.
+4. **In a translation of your own**, for a word: a `.po` with the same key (`msgid "item.potion.name"`), listed in *Project Settings → Localization → Translations* **before** `data.<lang>.translation` and `dialogs.<lang>.translation`: the first file that gives a key wins.
+
+A common event of your own takes a number the project does not use: the import leaves its file. A node put by hand in an imported map is not kept: make it an event scene of the extras.
 
 ### Your own content: the extras
 
@@ -284,7 +302,7 @@ When the Godot project is itself a Studio project (Studio's folders and `project
 - **Texts** from `Data/Text/Dialogs/*.csv`, in the language shown; `{text:file:line}` in any text says line `line` of file `file`; Studio's text codes (`[VAR PKNICK(0000)]`, `[WAIT n]`…) become the engine's. Most of the engine's `wg.*` keys are said with Studio's own lines; the others are the game's to give. In those lines, Studio's French article codes before a name (`[VAR 1401(0002)][VAR ITEM2(0002)]`) become the name's article: give the `wg.article.*` words and your items' genders (see [Articles](Translate-your-game#articles)); a name with no gender says none, as Studio does. The game's own dialogs say none either. Studio's French lines write the article before a Pokémon's name by hand ("Le [VAR PKNICK(0000)] sauvage"): it is said as written.
 - **Keys** added to the input map, as above. Studio's gender switch (switch 1) is the trainer's gender.
 - **The script context**: *wildgrass/events/script_context* is set to Studio's, unless the game set its own.
-- **Three hooks** (owner `wildgrass_studio`, see [Hook into the engine](Hook-into-the-engine)): `text_tokens` turns Studio's codes in any text into the engine's; `path_cost` makes a path found by an event cost what Studio's paths cost through a cell, by its `system_tag` (`road` 2, `sand` 4, `swamp_border` 20, `deep_swamp` 30, `grass` 20, `mach_bike` 1000); `battle_player_picture` gives the player's picture in battle as Studio's, read as each battle plays: actor 1's battler in `Data/Actors.rxdata`, else the appearance set a script last gave the player, else the config's, else `dp_back_03`, each in `graphics/battlers/`.
+- **Hooks** ([every one](Hook-into-the-engine#the-studio-modules-handlers)), among them: `text_tokens` turns Studio's codes in any text into the engine's; `path_cost` makes a path found by an event cost what Studio's paths cost through a cell, by its `system_tag` (`road` 2, `sand` 4, `swamp_border` 20, `deep_swamp` 30, `grass` 20, `mach_bike` 1000); `battle_player_picture` gives the player's picture in battle as Studio's, read as each battle plays: actor 1's battler in `Data/Actors.rxdata`, else the appearance set a script last gave the player, else the config's, else `dp_back_03`, each in `graphics/battlers/`.
 
 The maps are imported all the same, with `import_maps.gd`, and the screens pointed to by hand. In the editor, the module keeps `Data/Text/Dialogs/*.csv` as files (*Keep File*), not as Godot translations.
 

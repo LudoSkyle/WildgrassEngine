@@ -8,9 +8,16 @@ Usage: python3 tools/check_wiki.py   (from anywhere; exits 1 on a problem)
 - Each link to another page names a page that exists.
 - Each `Wg…` class named is a class of the engine, and each
   `Wildgrass.<service>.<member>` and `Wg<Class>.<member>` a member of it.
-- Every class of the engine, every service, hook, screen and `wildgrass/…`
-  project setting is named on at least one page: a feature that adds one
-  adds its page in the same pull request.
+- Every class of the engine, every service and `wildgrass/…` project setting
+  is named on at least one page: a feature that adds one adds its page in
+  the same pull request.
+- The lists that say they are whole are the code's, entry for entry, both
+  ways: the services (replaceable or not), configs, folders and project
+  settings of "Configure the engine", the screens of "Replace a screen", the
+  hooks and the engine's own handlers of "Hook into the engine". They are
+  read from the calls that register them (`make()`, `register()`,
+  `hooks.add()`…); a name one of these calls gives in a way this script
+  cannot read is a problem too, never skipped.
 """
 
 import pathlib
@@ -30,14 +37,19 @@ MEMBER_RE = re.compile(
     r"|^signal (\w+)|^const (\w+)|^enum (\w+)",
     re.M,
 )
-SERVICE_RE = re.compile(r"^var (\w+): (Wg\w+)", re.M)
-HOOK_RE = re.compile(r"hooks\.(?:run|filter)\(\s*&\"(\w+)\"", re.S)
-SCREEN_RE = re.compile(r"screens\.register\(\s*&\"(\w+)\"")
+SERVICE_RE = re.compile(r"^(?:@\w+\([^)]*\) )?var ([a-z]\w*): (_?[A-Z]\w+)", re.M)
 SETTING_RE = re.compile(r"\"(wildgrass/[a-z_]+/[a-z_]+)\"")
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 API_RE = re.compile(r"\bWildgrass\.(\w+)(?:\.(\w+))?")
 CLASS_USE_RE = re.compile(r"\b(Wg[A-Z]\w*)(?:\.(\w+))?(?:\.([A-Z][A-Z0-9_]*)\b)?")
 ENUM_RE = re.compile(r"^enum (\w+) \{([^}]*)\}", re.M)
+# The calls that register what the wiki lists.
+MADE_RE = re.compile(r"(?<!func )\bmake\((?=\s*&\")")
+HOOK_CALL_RE = re.compile(r"\b\w*hooks\.(run|filter|add)\(")
+SCREEN_CALL_RE = re.compile(r"\b\w*screens\.register\(")
+REGISTER_RE = re.compile(r"\.register\(")
+FOLDER_RE = re.compile(r"^\t&\"(\w+)\": \"([^\"]+)\",$", re.M)
+STRING_RE = re.compile(r"&?\"([^\"]*)\"")
 
 
 def scripts() -> dict[str, str]:
@@ -85,16 +97,186 @@ def members_of(name: str, known: dict[str, tuple[str, set[str]]], own=False) -> 
     return found if own or name in ("", "RefCounted", "Object") else None
 
 
+class Calls:
+    """The calls of the engine's code, and the names they give."""
+
+    def __init__(self, sources: dict[str, str]) -> None:
+        # Without the comment lines, which name calls too.
+        self.sources = {
+            path: re.sub(r"^\s*#[^\n]*", "", source, flags=re.M) for path, source in sources.items()
+        }
+        self.named = {
+            found.group(1): path
+            for path, source in self.sources.items()
+            if (found := CLASS_RE.search(source))
+        }
+        self.problems: list[str] = []
+
+    def of(self, call_re: re.Pattern) -> list[tuple[str, re.Match, list[str]]]:
+        """Each call `call_re` finds, up to its "(": its file, the match, its arguments."""
+        return [
+            (path, call, arguments(source, call.end()))
+            for path, source in self.sources.items()
+            for call in call_re.finditer(source)
+        ]
+
+    def names(self, path: str, call: re.Match, word: str) -> list[str]:
+        """What `word`, an argument of `call`, names: a string, a constant's
+        value, or one string for each turn of the loop the call is in."""
+        found = self._value(path, word)
+        if found is not None:
+            return [found]
+        built = re.fullmatch(r"(?:StringName\()?\"(\w*)\" \+ (\w+)\)?", word)
+        built = built or re.fullmatch(r"\"([^\"%]*%s[^\"%]*)\" % (\w+)", word)
+        if built is not None:
+            turns = re.findall(
+                rf"\bfor {built.group(2)}(?:: \w+)? in \[([^\]]*)\]:", self.sources[path][: call.start()]
+            )
+            if turns:
+                shape = built.group(1) if "%s" in built.group(1) else built.group(1) + "%s"
+                return [shape % turn for turn in STRING_RE.findall(turns[-1])]
+        line = self.sources[path].count("\n", 0, call.start()) + 1
+        self.problems.append(f"{path}:{line}: cannot read the name {word}")
+        return []
+
+    def _value(self, path: str, word: str) -> str | None:
+        """The string `word` is in the script at `path`, through constants."""
+        text = STRING_RE.fullmatch(word)
+        if text is not None:
+            return text.group(1)
+        owner, _, constant = word.rpartition(".")
+        if owner:
+            loaded = re.search(
+                rf"^const {re.escape(owner)} := preload\(\"res://addons/wildgrass/([^\"]+)\"\)",
+                self.sources[path],
+                re.M,
+            )
+            path = loaded.group(1) if loaded else self.named.get(owner, "")
+        given = re.search(
+            rf"^const {re.escape(constant)}(?:: \w+)? :?= (.+)$", self.sources.get(path, ""), re.M
+        )
+        return self._value(path, given.group(1)) if given else None
+
+
+def arguments(source: str, start: int) -> list[str]:
+    """The arguments of the call whose "(" ends at `start`."""
+    found, depth, quoted, last = [], 0, False, start
+    for at in range(start, len(source)):
+        char = source[at]
+        if char == '"' and source[at - 1] != "\\":
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}" and depth:
+            depth -= 1
+        elif char == ")" or (char == "," and not depth):
+            found.append(source[last:at].strip())
+            last = at + 1
+            if char == ")":
+                break
+    return [word for word in found if word]
+
+
+def lists_in_code(sources: dict[str, str], settings: set[str]) -> tuple[dict, list[str]]:
+    """What the engine registers: (page, heading) -> its entries; and what
+    could not be read. An entry is a name, or a name and what it is."""
+    calls = Calls(sources)
+    made = {name for path, call, args in calls.of(MADE_RE) for name in calls.names(path, call, args[0])}
+    services = {name for name, _type in SERVICE_RE.findall(sources["core/services/services.gd"])}
+    hooks: dict[str, set] = {"run": set(), "filter": set()}
+    handlers: dict[bool, set] = {False: set(), True: set()}
+    for path, call, args in calls.of(HOOK_CALL_RE):
+        named = calls.names(path, call, args[0])
+        if call.group(1) == "add":
+            own = calls.names(path, call, args[1])
+            handlers[path.startswith("studio/")] |= {(hook, name) for hook in named for name in own}
+        else:
+            hooks[call.group(1)] |= set(named)
+    configs = {
+        (name, args[1])
+        for path, call, args in calls.of(REGISTER_RE)
+        # The only `register()` of a name, a class and a file.
+        if len(args) == 3 and STRING_RE.fullmatch(args[2])
+        for name in calls.names(path, call, args[0])
+    }
+    screens = {
+        (name, scene.removeprefix("res://addons/wildgrass/"))
+        for path, call, args in calls.of(SCREEN_CALL_RE)
+        for name, scene in zip(calls.names(path, call, args[0]), calls.names(path, call, args[1]))
+    }
+    folders = sources["core/paths/paths.gd"].split("const DEFAULTS", 1)[1].split("\n}", 1)[0]
+    kept = {"paths/<kind>", "services/<name>", "screens/<id>"}
+    kept |= {
+        name.removeprefix("wildgrass/")
+        for name in settings
+        if name.split("/")[1] not in ("paths", "services", "screens")
+    }
+    return {
+        ("Configure-the-engine", "Replaceable services"): made,
+        ("Configure-the-engine", "Services not replaceable"): services - made,
+        ("Configure-the-engine", "Every config"): configs,
+        ("Configure-the-engine", "The folders"): set(FOLDER_RE.findall(folders)),
+        ("Configure-the-engine", "Every project setting"): kept,
+        ("Replace-a-screen", "Every screen"): screens,
+        ("Hook-into-the-engine", "Run hooks"): hooks["run"],
+        ("Hook-into-the-engine", "Filter hooks"): hooks["filter"],
+        ("Hook-into-the-engine", "The engine's own handlers"): handlers[False],
+        ("Hook-into-the-engine", "The Studio module's handlers"): handlers[True],
+    }, calls.problems
+
+
+def list_in_wiki(text: str, heading: str) -> set | None:
+    """The entries `text` lists under `heading`, as `lists_in_code` gives
+    them: a table's rows, or the words of a line that starts with one."""
+    section = re.search(rf"^##+ {re.escape(heading)}\n(.*?)(?=^#|\Z)", text, re.M | re.S)
+    if section is None:
+        return None
+    lines = section.group(1).split("\n")
+    rows = [re.split(r"(?<!\\)\|", line)[1:-1] for line in lines if line.startswith("|")][2:]
+    if not rows:
+        return {word for line in lines if line.startswith("`") for word in re.findall(r"`(\w+)`", line)}
+    if heading == "Every project setting":
+        cells = [row[0].strip().strip("*").replace("&lt;", "<").replace("&gt;", ">") for row in rows]
+        return {cell.removeprefix("wildgrass/") for cell in cells if cell.startswith("wildgrass/")}
+    words = [[re.findall(r"`([^`]+)`", cell) for cell in row] for row in rows]
+    if heading.endswith("hooks"):
+        return {name for row in words for name in row[0]}
+    if heading.endswith("handlers"):
+        return {
+            (hook, name)
+            for row in words
+            for hook in row[0]
+            for name in row[1]
+            if name.startswith("wildgrass_")
+        }
+    return {(name, (row[1] or [""])[0]) for row in words for name in row[0]}
+
+
+def check_lists(sources: dict[str, str], settings: set[str], pages: dict[str, str]) -> list[str]:
+    """The wiki's whole lists against the code's, both ways."""
+    lists, problems = lists_in_code(sources, settings)
+    for (page, heading), code in lists.items():
+        wiki = list_in_wiki(pages.get(page, ""), heading)
+        if wiki is None:
+            problems.append(f"{page}: no list '{heading}'")
+            continue
+        for entries, wrong in ((code - wiki, "lacks"), (wiki - code, "has, not in the engine:")):
+            for entry in sorted(entries):
+                said = entry if isinstance(entry, str) else ", ".join(entry)
+                problems.append(f"{page}: the list '{heading}' {wrong} {said}")
+    return problems
+
+
 def main() -> int:
     sources = scripts()
     known = classes(sources)
     values = enums(sources)
     main_script = sources["wildgrass.gd"]
-    services = dict(SERVICE_RE.findall(main_script))
+    services = {name: kind for name, kind in SERVICE_RE.findall(main_script) if kind.startswith("Wg")}
     autoload = {next(g for g in m.groups() if g) for m in MEMBER_RE.finditer(main_script)}
     code = "\n".join(sources.values())
-    hooks = set(HOOK_RE.findall(code))
-    screens = set(SCREEN_RE.findall(code))
     settings = set(SETTING_RE.findall(code))
 
     pages = {path.stem: path.read_text(encoding="utf-8") for path in sorted(WIKI.glob("*.md"))}
@@ -137,11 +319,11 @@ def main() -> int:
         if not re.search(rf"\bWildgrass\.{service}\b", everything)
     ]
     problems += [
-        f"no page names the {kind} '{word}'"
-        for kind, words in (("hook", hooks), ("screen", screens), ("setting", settings))
-        for word in sorted(words)
+        f"no page names the setting '{word}'"
+        for word in sorted(settings)
         if not re.search(rf"(?<![\w/]){re.escape(word)}(?![\w/])", everything)
     ]
+    problems += check_lists(sources, settings, pages)
     for problem in problems:
         print(problem)
     print(f"{len(pages)} pages, {len(problems)} problems")
