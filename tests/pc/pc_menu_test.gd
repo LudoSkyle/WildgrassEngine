@@ -210,6 +210,25 @@ func test_the_map_changing_ends_it_wherever_the_player_is(
 	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off"])
 
 
+func test_every_map_dropped_for_the_title_ends_it_once_its_screen_is_left(
+	step: String, _test_parameters := [["bag"], ["boxes"]]
+) -> void:
+	_world.turn_on()
+	if step == "bag":
+		_world.bag.add(&"potion")
+		_world.take("Items")
+		_world.take("Store")
+	else:
+		_world.take("Pokémon Boxes")
+	_world.maps.clear()
+	assert_bool(_world.is_left).is_false()
+	_world.press("ui_cancel")
+	assert_bool(_world.is_left).is_true()
+	await _world.settle()
+	assert_array(_names()).is_empty()
+	assert_array(_world.pc_sounds()).is_equal([&"pc_on", &"pc_off"])
+
+
 func test_the_box_closed_under_it_ends_it(
 	step: String, _test_parameters := [["asked"], ["items"], ["nothing"]]
 ) -> void:

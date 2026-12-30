@@ -886,6 +886,9 @@ turned it on goes on. A screen opened from it stays until it closes.
 - **Given** the PC asking, saying something, or with the bag or the boxes
   open, **when** the map changes, **then** it asks nothing more, `pc_off`
   played once.
+- **Given** the bag or the boxes open from the PC, **when** every map is
+  dropped for the title, then the screen closes, **then** nothing is asked,
+  `pc_off` played once.
 - **Given** an event's PC, **when** its message box is closed by the game,
   **then** the event's list goes on.
 
