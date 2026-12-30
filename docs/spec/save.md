@@ -554,14 +554,22 @@ The gift and its id are in the same file: never one without the other. The
 game is not written while `save_disabled` is set, in a battle, over another
 game's file, or with no slot free: the player has the gift, the result says
 it is not saved, and their next save keeps it. A gift refused writes nothing.
+The write is without the `save` sound (`written_quietly`), its file and card
+those of the player's own save; the slot is this game's from then on.
 
 - **Given** `save_disabled`, a battle, every slot taken, a file that cannot be
   written, or a new game in a slot holding another's, **when** a gift is
   received, **then** it is given, said not saved, and no file changes.
 - **Given** a new game its player saved over an older one, **when** a gift is
   received, **then** it is saved.
+- **Given** a new game never saved, **when** two gifts are received, **then**
+  both are saved, `written_quietly` said, not `written`, and the autosave may
+  write.
 
-Tests: `tests/mystery_gift/mystery_gifts_save_test.gd::test_saving_forbidden_the_gift_is_given_and_said_not_saved`,
+Tests: `tests/mystery_gift/mystery_gifts_save_test.gd::test_a_gift_is_saved_without_the_save_s_sound`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_two_gifts_in_a_new_game_never_saved_are_both_saved`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_a_gift_writes_the_file_and_the_card_a_save_does`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_saving_forbidden_the_gift_is_given_and_said_not_saved`,
 `tests/mystery_gift/mystery_gifts_save_test.gd::test_a_battle_open_the_gift_is_given_and_said_not_saved`,
 `tests/mystery_gift/mystery_gifts_save_test.gd::test_another_game_s_file_is_never_written_over`,
 `tests/mystery_gift/mystery_gifts_save_test.gd::test_every_slot_taken_the_gift_is_given_and_said_not_saved`,

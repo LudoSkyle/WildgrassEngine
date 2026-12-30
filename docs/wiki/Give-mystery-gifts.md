@@ -1,4 +1,4 @@
-This page covers mystery gifts: Pokémon, eggs and items the player receives once, by a code, from a script, or from a source of your own.
+This page covers mystery gifts: Pokémon, eggs and items the player receives once: by a code, from a list on the Internet, or from a script.
 
 > **Example:** at a convention you hand out cards with the code `SPRING26`. The player gives it to the deliveryman of any Pokémon Center: a shiny Pikachu and three Rare Candies, once, and the game is saved.
 
@@ -8,17 +8,19 @@ This page covers mystery gifts: Pokémon, eggs and items the player receives onc
 
 - **All or nothing:** a gift is received whole, or not at all. Without room for its items in the bag, or for its Pokémon in the party and the boxes, nothing comes and the gift can be asked for later.
 - **Once a game:** a gift received is refused from then on, by its code or its id. A new game may receive it again. Never use an id again for another gift: those who received the first would not get the second.
-- **The game is saved** as the gift comes, in its slot. Where it cannot be (the story flag `save_disabled`, a battle, a slot holding another game, every slot taken, a disk that is full), the player has the gift all the same: tell them to save (`is_saved` is false).
+- **The game is saved** as the gift comes, in its slot, without the `save` sound. Where it cannot be (the story flag `save_disabled`, a battle, a slot holding another game, every slot taken, a disk that is full), the player has the gift all the same: tell them to save (`is_saved` is false).
 - **A gift with a mistake is left out**, whole, with a line in the log that says what is wrong; the others are kept.
 - The items count for quests, the Pokémon for the Pokédex. No jingle plays for each.
 - The protagonists share the gifts received (see [Switch protagonists](Switch-protagonists)).
+- **Offline unless you say otherwise:** without an address nor a source of your own, the game never connects.
 - The engine has no screen for them yet: your game asks for the code and says what came, as below.
 
 ## Where things go
 
 | What | Where | Format |
 |---|---|---|
-| The gifts | `res://config/mystery_gifts.json` or `.tres` | `WgMysteryGiftsConfig` |
+| The gifts, the list's address | `res://config/mystery_gifts.json` or `.tres` | `WgMysteryGiftsConfig` |
+| Gifts published later | a JSON file on any web host | the same `gifts` |
 
 ## Steps
 
@@ -102,11 +104,42 @@ Anything else is drawn, as for any Pokémon (see [Give the player a Pokémon](Gi
 
 ## What a code hides
 
-The fingerprint does not show the code to whoever opens your game's files. But it hides no more than that: a short or common word can be found by trying many, and **the gift's title and contents can be read**. For a real surprise, publish the gift with a later version of the game, or plug a source of your own.
+The fingerprint does not show the code to whoever opens your game's files. But it hides no more than that: a short or common word can be found by trying many, and **the gift's title and contents can be read**. For a real surprise, publish the gift when the day comes, in a list on the Internet or a later version of the game, or plug a source of your own. The list on the Internet can be read by anyone too.
+
+## Publish gifts on the Internet
+
+1. **Put a JSON file on a web host**, any that serves plain files. It holds gifts in the format above, as an array or as `{"gifts": […]}`:
+
+   ```json
+   [
+   	{"giftId": "summer26", "title": "Summer gift", "items": [{"id": "potion", "count": 5}]}
+   ]
+   ```
+2. **Set its address** in `res://config/mystery_gifts.json`:
+
+   ```json
+   {"url": "https://example.com/gifts.json"}
+   ```
+3. To publish a gift, add it to the file; to end it, take it out. Players need no new version of the game.
+
+| Key | Meaning | By default |
+|---|---|---|
+| `url` | the list's address; empty, the game never connects | empty |
+| `timeout` | how many seconds the game waits for it, 1 to 60 | 10 |
+
+`online_gifts()` lists its gifts, without those received, those with a `code` and those whose id is one of your files'; `take()` gives one. A gift with a `code` is given by its code only: `receive_code()` looks at your files first, then at the list.
+
+- **When it connects:** only when the list is asked for, or a code your files do not have. The list is read again each time.
+- **What is sent:** a plain read of the address. Nothing about the player, their game or their system, nor the code they gave. The host still sees the player's IP address, as for any page: say so in your game's privacy notice if you need one.
+- **The address** must be `https://`; `http://` works for `localhost`, `127.0.0.1` and `[::1]` only, to try a list on your computer. A wrong one is logged and the game stays offline.
+- **Give the final address:** one that redirects is refused, and so are links that a file-sharing site turns into another.
+- **Limits:** 256 KB, and the first 200 gifts. A list too heavy, broken or out of reach is no answer; one gift with a mistake is left out alone.
+- **Android:** tick the `INTERNET` permission in the export preset, or no list is ever reached.
+- **Web:** the browser reads the list only if its host allows your game's site (the `Access-Control-Allow-Origin` header), and sends its own `User-Agent`.
 
 ## A source of your own
 
-Extend `WgMysteryGiftSource` to get gifts from elsewhere, a server of yours for instance; the engine provides none. Its methods may be coroutines. The engine checks what they answer as it checks your files, looks at your files first, and gives, counts and saves the gifts itself.
+Extend `WgMysteryGiftSource` to get gifts from elsewhere, a server of yours for instance; the engine provides none. It takes the place of the `url`. Its methods may be coroutines. The engine checks what they answer as it checks your files, looks at your files first, and gives, counts and saves the gifts itself.
 
 ```gdscript
 extends WgMysteryGiftSource
@@ -124,7 +157,7 @@ func cancel() -> void:
 	my_server.stop()
 ```
 
-Set it as the engine is ready: `Wildgrass.mystery_gifts.source = preload("res://my_source.gd").new()`. `online_gifts()` then lists its gifts, without those received, those with a `code` and those whose id is one of your files'; `take()` gives one. A question given up, or asked in a game the player has left, gives nothing even if its answer comes later.
+Set it as the engine is ready: `Wildgrass.mystery_gifts.source = preload("res://my_source.gd").new()`. `online_gifts()` and `receive_code()` then ask it. A question given up, or asked in a game the player has left, gives nothing even if its answer comes later.
 
 ## In code
 
@@ -134,8 +167,9 @@ Set it as the engine is ready: `Wildgrass.mystery_gifts.source = preload("res://
 | `receive(id)` | gives one of your files' gifts |
 | `take(gift)` | gives a `WgMysteryGift`, one of `gifts()` or `online_gifts()` |
 | `gifts()`, `gift(id)` | your files' gifts, each a `WgMysteryGift` (`id`, `title_text()`, `items`, `pokemon`) |
-| `online_gifts()` | the source's gifts the player may take: await it; null without an answer |
-| `cancel()` | gives up the question asked to the source |
+| `online_gifts()` | the list's gifts, or your source's, that the player may take: await it; null without an answer |
+| `is_online()` | true with a `url` or a source |
+| `cancel()` | gives up the question asked to the list or the source |
 | `has_received(id)`, `received()` | what was received, in order: each `{id, title, pokemon, items}`; `WgMysteryGift.title_in(title)` gives a title's text |
 | `fingerprint(id, code)` | what `make_code.gd` prints |
 | `source` | your `WgMysteryGiftSource`; none at first |
@@ -150,7 +184,7 @@ Set it as the engine is ready: `Wildgrass.mystery_gifts.source = preload("res://
 | `ALREADY` | received before |
 | `NO_BAG_ROOM`, `NO_POKEMON_ROOM` | no room for its items, or for its Pokémon: nothing received |
 | `FAILED` | it could not be given: nothing received, the log says why |
-| `NO_ANSWER` | the source did not answer |
+| `NO_ANSWER` | the list or the source did not answer |
 | `CANCELLED` | the question was given up |
 
 Signal `gift_received(gift)`: a gift came, just before the game is saved. What your handler changes, a flag for instance, is saved with it. If your handler fills the bag or the boxes while the gift is being given, all of the gift is taken back (`FAILED`); what the quests and the Pokédex counted stays counted.
@@ -158,6 +192,8 @@ Signal `gift_received(gift)`: a gift came, just before the game is saved. What y
 ## Check it
 
 Write a gift without a code and call `Wildgrass.mystery_gifts.receive(&"spring26").is_received()` twice from a script: true, then false. Load the game: the gift is there, and it is still refused.
+
+For a list, serve a folder of your computer (`python3 -m http.server 8000`), set `"url": "http://localhost:8000/gifts.json"` and call `online_gifts()`: the log says why if it is null. Set the real address before you publish the game.
 
 ## See also
 

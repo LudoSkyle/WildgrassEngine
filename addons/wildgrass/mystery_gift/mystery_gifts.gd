@@ -3,7 +3,8 @@
 ## The mystery gifts: Pokémon, eggs and items received by a code, from a
 ## list, or by a script, each once a game. A gift is received whole or not at
 ## all, then the game is saved. The gifts are the game's own (the
-## `mystery_gifts` config) and those of `source`, if the game sets one.
+## `mystery_gifts` config) and those of the list at its `url`, or of `source`,
+## if the game sets one.
 class_name WgMysteryGiftsService
 extends RefCounted
 
@@ -16,6 +17,7 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Reader := preload("res://addons/wildgrass/mystery_gift/gift_reader.gd")
 const _Codes := preload("res://addons/wildgrass/mystery_gift/gift_codes.gd")
+const _OnlineList := preload("res://addons/wildgrass/mystery_gift/online_list.gd")
 
 const CHANNEL := &"mystery_gift"
 
@@ -38,8 +40,8 @@ class Question:
 
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
-## Where gifts come from besides the game's files; null: nowhere, and
-## nothing is ever asked outside the game.
+## Where gifts come from besides the game's files, in place of the list at
+## the config's `url`. Neither: nothing is ever asked outside the game.
 var source: WgMysteryGiftSource
 ## Writes the game once a gift is received: the engine gives it. Held
 ## weakly: it holds the save, which holds this service's part.
@@ -55,6 +57,9 @@ var _reader: _Reader
 var _bag: WgBagService
 var _party: WgPartyService
 var _maker: WgPokemonService
+var _online_list: _OnlineList
+## The source of the question asked.
+var _asked: WgMysteryGiftSource
 ## The game's gifts, read from `_read_from`.
 var _gifts: Array[WgMysteryGift] = []
 var _read_from: WgMysteryGiftsConfig
@@ -70,7 +75,8 @@ func _init(
 	reader: _Reader,
 	bag: WgBagService,
 	party: WgPartyService,
-	maker: WgPokemonService
+	maker: WgPokemonService,
+	parent: Node
 ) -> void:
 	log = logger
 	_config = config_registry
@@ -78,11 +84,18 @@ func _init(
 	_bag = bag
 	_party = party
 	_maker = maker
+	_online_list = _OnlineList.new(logger, reader, parent)
 	hooks.add(&"story_term", &"wildgrass_mystery_gifts", _read_term)
 
 
 func config() -> WgMysteryGiftsConfig:
 	return _config.get_config(&"mystery_gifts") as WgMysteryGiftsConfig
+
+
+## True if gifts may come from outside the game: a `source`, or the config's
+## `url`.
+func is_online() -> bool:
+	return _source() != null
 
 
 ## The game's own gifts, received or not, checked the first time.
@@ -112,7 +125,7 @@ func receive(id: StringName) -> WgMysteryGiftResult:
 
 
 ## Gives the gift `code` opens, a coroutine: one of the game's, asking
-## nothing outside; else the one `source` finds. Capitals do not matter.
+## nothing outside; else one of the list or the `source`. Capitals do not matter.
 func receive_code(code: String) -> WgMysteryGiftResult:
 	var cleaned := _Codes.clean(code)
 	if cleaned.is_empty():
@@ -120,21 +133,23 @@ func receive_code(code: String) -> WgMysteryGiftResult:
 	for found in gifts():
 		if not found.code.is_empty() and found.code == fingerprint(found.id, cleaned):
 			return take(found)
-	if source == null:
+	var asked := _source()
+	if asked == null:
 		return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.UNKNOWN)
-	return _take_found(await _ask(source.find_by_code.bind(cleaned)))
+	return _take_found(await _ask(asked, asked.find_by_code.bind(cleaned)))
 
 
-## The gifts of `source` the player may take (`take()`), a coroutine: not
-## received yet, without a code, none of the game's own. Null if there is no
-## source, if it did not answer, or if the question was given up.
+## The gifts of the list at `url`, or of `source`, that the player may take
+## (`take()`), a coroutine: not received yet, without a code, none of the
+## game's own. Null if there is neither, if there was no answer, or if the question was given up.
 func online_gifts() -> Variant:
-	if source == null:
+	var asked := _source()
+	if asked == null:
 		return null
-	var question := await _ask(source.list_gifts)
+	var question := await _ask(asked, asked.list_gifts)
 	if not question.answer is Array:
 		return null
-	return _reader.read_list(question.answer, "the source").filter(
+	return _reader.read_list(question.answer, "the online list").filter(
 		func(found: WgMysteryGift) -> bool:
 			return found.code.is_empty() and not has_received(found.id) and gift(found.id) == null
 	)
@@ -147,8 +162,7 @@ func cancel() -> void:
 		return
 	var given_up := _question
 	_question = null
-	if source != null:
-		source.cancel()
+	_asked.cancel()
 	given_up.finish(null, true)
 
 
@@ -232,13 +246,25 @@ func reset() -> void:
 	_received.clear()
 
 
-## Asks `asked` of the source, one question at a time: one asked before is
+## The game's source, else the list at the config's `url`; null if neither.
+func _source() -> WgMysteryGiftSource:
+	if source != null:
+		return source
+	if config().url.is_empty():
+		return null
+	_online_list.url = config().url
+	_online_list.timeout = config().timeout
+	return _online_list
+
+
+## Asks `question_asked` of `from`, one question at a time: one asked before is
 ## given up.
-func _ask(asked: Callable) -> Question:
+func _ask(from: WgMysteryGiftSource, question_asked: Callable) -> Question:
 	cancel()
+	_asked = from
 	var question := Question.new()
 	_question = question
-	_answer(question, asked)
+	_answer(question, question_asked)
 	if not question.is_finished:
 		await question.finished
 	return question
@@ -257,15 +283,17 @@ func _answer(question: Question, asked: Callable) -> void:
 func _take_found(question: Question) -> WgMysteryGiftResult:
 	if question.is_cancelled:
 		return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.CANCELLED)
-	if not question.answer is Dictionary:
-		return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.NO_ANSWER)
-	if (question.answer as Dictionary).is_empty():
-		return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.UNKNOWN)
-	var read := _reader.read(question.answer, "the source's gift")
+	var read := question.answer as WgMysteryGift if question.answer is WgMysteryGift else null
+	if read == null:
+		if not question.answer is Dictionary:
+			return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.NO_ANSWER)
+		if (question.answer as Dictionary).is_empty():
+			return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.UNKNOWN)
+		read = _reader.read(question.answer, "the source's gift")
 	if read == null:
 		return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.FAILED)
 	if gift(read.id) != null:
-		log.warn(CHANNEL, "the source's gift '%s' left out: the game has its own" % read.id)
+		log.warn(CHANNEL, "the online gift '%s' left out: the game has its own" % read.id)
 		return WgMysteryGiftResult.of(WgMysteryGiftResult.Status.UNKNOWN)
 	return take(read)
 

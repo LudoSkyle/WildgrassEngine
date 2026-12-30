@@ -323,3 +323,103 @@ Tests: `tests/mystery_gift/mystery_gifts_test.gd::test_a_question_given_up_is_an
 `tests/mystery_gift/mystery_gifts_test.gd::test_a_question_gives_up_the_one_before`,
 `tests/mystery_gift/mystery_gifts_test.gd::test_a_new_game_never_gets_the_gift_asked_for_before`,
 `tests/mystery_gift/mystery_gifts_test.gd::test_a_game_loaded_never_gets_the_gift_asked_for_before`
+
+## A list on the Internet
+
+### GFT-025 A game that sets no address never connects
+
+The address is the `url` of the `mystery_gifts` config, empty by default.
+With one, nothing is asked before the player asks for the list, or gives a
+code the game's own gifts do not have.
+
+- **Given** no address, **when** the list is asked for and a code given,
+  **then** no request is made: null, and an unknown code.
+- **Given** an address, **when** the game's gifts are read, or a code of
+  theirs is given, **then** no request is made.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_a_game_without_an_address_never_connects`,
+`tests/mystery_gift/online_list_test.gd::test_an_address_alone_asks_nothing_until_the_player_does`,
+`tests/mystery_gift/online_list_test.gd::test_a_code_of_the_game_s_files_connects_nowhere`
+
+### GFT-026 The list is a plain JSON file, of the format of the game's own gifts
+
+An array of gifts, or the `{"gifts": […]}` of a config file. It is read each
+time it is asked for, checked as the game's gifts are.
+
+- **Given** two gifts at the address, **when** the list is asked for, **then**
+  both; one taken, the other alone.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_the_list_at_the_address_is_read_and_a_gift_taken`,
+`tests/mystery_gift/online_list_test.gd::test_a_game_s_config_file_put_online_is_read_too`
+
+Why: the reference needs a server of its own; any web host serves a file.
+Chosen 2026-12-30.
+
+### GFT-027 A request says nothing of the player, their system nor the code given
+
+It is a read of the address, with `User-Agent: Wildgrass` and
+`Accept: application/json`, nothing else.
+
+- **Given** a player's name and a code, **when** the list is read for either,
+  **then** the server gets those two lines and the host's name only.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_a_request_says_nothing_of_the_player_nor_of_their_system`
+
+Why: the reference sends the player's id and the code to its server. The
+name Godot sends by default tells the system. Chosen 2026-12-30.
+
+### GFT-028 A code is looked for in the list, its gift never shown there
+
+- **Given** a gift with a code in the list, **when** the list is asked for,
+  **then** it is not there; its code gives it, once.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_a_code_is_found_in_the_list_and_its_gift_never_listed`
+
+### GFT-029 The address is `https://`, or this computer's
+
+`http://` is for `localhost`, `127.0.0.1` and `[::1]` alone. A name or a
+password in it, a space, a backslash or a letter outside plain ones is
+refused: logged, and the game stays offline.
+
+- **Given** `http://example.com`, `http://localhost.example.com` or
+  `http://localhost@example.com`, **when** the config is read, **then** the
+  address is refused, the game's gifts kept.
+- **Given** a `timeout` out of 1 to 60 seconds, **when** it is read, **then**
+  10 is used, and the log says so.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_an_address_is_https_or_this_computer_s`,
+`tests/mystery_gift/online_list_test.gd::test_a_wrong_address_or_timeout_is_logged_and_the_default_kept`
+
+### GFT-030 An answer that is not the list is no answer
+
+Another status than 200, a redirection, a list past 256 KB, what is not a
+JSON list, a server not there or silent past `timeout` seconds: null, or
+`NO_ANSWER` for a code, one line in the log. A redirection is not followed.
+
+- **Given** an answer that sends to another address, **when** the list is
+  asked for, **then** null, and the other address is asked nothing.
+- **Given** a list of 256 KB, **when** it is asked for, **then** it is read;
+  one byte more, null.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_an_answer_that_is_not_a_list_is_no_answer`,
+`tests/mystery_gift/online_list_test.gd::test_a_page_not_found_is_no_answer`,
+`tests/mystery_gift/online_list_test.gd::test_an_address_that_sends_elsewhere_is_not_followed`,
+`tests/mystery_gift/online_list_test.gd::test_a_list_past_256_kilobytes_is_refused`,
+`tests/mystery_gift/online_list_test.gd::test_no_server_or_a_silent_one_is_no_answer`
+
+Why: a redirection would lead the player to an address the game did not
+choose. Chosen 2026-12-30.
+
+### GFT-031 Given up, the request ends
+
+- **Given** a silent server, **when** the question is given up, **then** null
+  at once and the request is closed; asked again, the list comes.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_given_up_the_request_ends_and_another_may_be_made`
+
+### GFT-032 A game's source takes the address's place
+
+- **Given** a source and an address, **when** the list is asked for, **then**
+  the source's, and the address is asked nothing.
+
+Tests: `tests/mystery_gift/online_list_test.gd::test_the_game_s_source_takes_the_address_s_place`

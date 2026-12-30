@@ -3,8 +3,8 @@ class_name WgSaveService
 extends RefCounted
 
 signal written(slot: int)
-## A quiet write's (`write_quietly`, the autosave's), its file in place: no
-## sound follows it.
+## A quiet write's (`write_quietly`, the autosave's; a mystery gift's), its
+## file in place: no sound follows it.
 signal written_quietly(slot: int)
 signal loaded(slot: int)
 signal new_game_started(slot: int)
@@ -156,8 +156,9 @@ func summary_now(game_slot := slot) -> Variant:
 ## Writes the game in `game_slot`, else in `slot`, else in the first empty
 ## one. False, logged, leaving the old file as it was, if it cannot, or
 ## while a battle is open (`refused_now`). A quiet write under way is
-## finished first: never two writers at once.
-func write(game_slot := 0) -> bool:
+## finished first: never two writers at once. `quiet`: no sound,
+## `written_quietly` in place of `written`, the answer still the file's.
+func write(game_slot := 0, quiet := false) -> bool:
 	finish_writing()
 	var target := _target(game_slot)
 	if target == 0:
@@ -169,7 +170,10 @@ func write(game_slot := 0) -> bool:
 	_summaries.erase(target)
 	slot = target
 	writes += 1
-	written.emit(target)
+	if quiet:
+		written_quietly.emit(target)
+	else:
+		written.emit(target)
 	return true
 
 

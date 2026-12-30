@@ -169,7 +169,7 @@ The option is listed last in the options' default `order`. A game with its own `
 |---|---|
 | `slot` | the slot of the game played; 0: none yet |
 | `writes` | how many times the game played was written (RPG Maker's save count): each file holds its own write; a load reads it back, a new game starts at 0 |
-| `write(slot = 0)` | writes the game; false, logged, if it cannot |
+| `write(slot = 0, quiet = false)` | writes the game; false, logged, if it cannot. `quiet`: no `save` sound, `written_quietly(slot)` in place of `written(slot)` |
 | `write_quietly(slot = 0)` | the autosave's write: the parts read now, the file made on a thread (at once where `threaded` is false, as on a web export without threads); `written_quietly(slot)` once in place, no `save` sound |
 | `is_writing()`, `finish_writing()` | whether a quiet write runs; waits for it (a save, a load, a new game, the title and the engine's end do) |
 | `load_game(slot)` | awaited: plays that game; false, logged, restoring nothing, if it cannot |
