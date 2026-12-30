@@ -33,6 +33,8 @@ const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Menu := preload("res://addons/wildgrass/bag/bag_screen_menu.gd")
 const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
+const _Rows := preload("res://addons/wildgrass/bag/bag_screen_rows.gd")
+const _Search := preload("res://addons/wildgrass/bag/bag_screen_search.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The most letters a search takes.
@@ -138,19 +140,13 @@ var currency := &""
 
 ## The cursor's line in the pocket shown.
 var _cursor := 0
-## While searching: the letters as typed, the letters looked for (a letter
-## forgiven is empty: any), and the cursor in what is found.
-var _searching := false
-var _typed := PackedStringArray()
-var _letters := PackedStringArray()
-var _found_line := 0
+## The search, its own cursor in what is found.
+var _finder := _Search.new(self)
 var _shown: Array[StringName] = []
 ## The line in the list's first row.
 var _first := 0
 ## True once the list changed: its rows to fill again.
 var _rows_stale := true
-## True while `_shown` holds what a letter typed just found.
-var _found_ready := false
 var _busy := false
 var _missing_actions: Array[String] = []
 
@@ -193,14 +189,7 @@ func _on_open(args: Dictionary) -> void:
 		tree.set_column_expand(1, false)
 	var bar := get_node_or_null(scroll_bar) as Control
 	if tree != null and bar != null and bar.get_parent() == tree:
-		# The rows stop short of the bar drawn over the list's right edge.
-		var panel := tree.get_theme_stylebox(&"panel").duplicate() as StyleBox
-		panel.content_margin_right = (
-			maxf(panel.content_margin_right, 0.0)
-			+ maxf(bar.size.x, bar.get_combined_minimum_size().x)
-			+ 2
-		)
-		tree.add_theme_stylebox_override(&"panel", panel)
+		_Rows.clear_bar(tree, bar)
 	bag.changed.connect(_on_bag_changed)
 	bag.sorted.connect(_on_bag_sorted)
 	bag.registered_changed.connect(refresh)
@@ -227,8 +216,8 @@ func _repeats(key: String) -> bool:
 func _on_input(event: InputEvent) -> bool:
 	if _busy:
 		return true
-	if _searching:
-		_search_input(event)
+	if _finder.is_on:
+		_finder.input(event)
 		return true
 	if dialogue.is_action(event, "cancel"):
 		close()
@@ -298,30 +287,19 @@ func shown_lines() -> Array[String]:
 ## The pocket's name as shown, or what a search shows in its place.
 func shown_pocket_name() -> String:
 	return texts.label(
-		searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket))
+		searching_text if _finder.is_on else bag.config().pocket(pocket).get("name", String(pocket))
 	)
 
 
 ## True while letters are typed to search the bag.
 func is_searching() -> bool:
-	return _searching
+	return _finder.is_on
 
 
 ## Shows the pocket, or what is found, again: called whenever the bag
 ## changes.
 func refresh() -> void:
-	if _searching:
-		# A letter typed found already: not found again.
-		if not _found_ready:
-			_shown = (
-				_kept(bag.find(_letters, pockets))
-				if not _letters.is_empty()
-				else ([] as Array[StringName])
-			)
-		_found_ready = false
-		_draw_list()
-		return
-	_shown = _kept(bag.items(pocket))
+	_shown = _finder.found() if _finder.is_on else _kept(bag.items(pocket))
 	_draw_list()
 
 
@@ -344,53 +322,17 @@ func shown() -> Array[StringName]:
 
 ## Shows `_shown`, then the Cancel line: the pocket, or what is found.
 func _draw_list() -> void:
-	if _searching:
-		_found_line = clampi(_found_line, 0, _shown.size())
-	else:
-		_cursor = clampi(_cursor, 0, _shown.size())
+	_set_line(clampi(_line(), 0, _shown.size()))
 	var name_label := get_node_or_null(pocket_name) as Label
 	if name_label != null:
-		name_label.text = texts.label(
-			(
-				searching_text
-				if _searching
-				else bag.config().pocket(pocket).get("name", String(pocket))
-			)
-		)
+		name_label.text = shown_pocket_name()
 	var typed := get_node_or_null(search) as Label
 	if typed != null:
-		typed.visible = _searching
-		typed.text = "".join(_typed)
+		typed.visible = _finder.is_on
+		typed.text = "".join(_finder.typed)
 	var tree := get_node_or_null(list) as Tree
 	if tree != null:
-		var root := tree.get_root() if tree.get_root() != null else tree.create_item()
-		# Only the rows in view: the reference fills nine buttons.
-		var rows := mini(_shown.size() + 1, maxi(shown_rows, 1))
-		while root.get_child_count() < rows:
-			var row := tree.create_item(root)
-			if tree.columns > 1:
-				row.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
-		while root.get_child_count() > rows:
-			root.get_child(root.get_child_count() - 1).free()
-		if tree.columns > 1:
-			# The column as wide as the longest count of the list, each
-			# measured once: a pocket holds few different ones.
-			var font := tree.get_theme_font(&"font")
-			var font_size := tree.get_theme_font_size(&"font_size")
-			var widest := float(count_width)
-			var measured: Dictionary[String, bool] = {}
-			for id in _shown:
-				var count := _count_text(id)
-				if not measured.has(count):
-					measured[count] = true
-					widest = maxf(
-						widest,
-						(
-							font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-							+ 2 * tree.get_theme_constant(&"h_separation")
-						)
-					)
-			tree.set_column_custom_minimum_width(1, ceili(widest))
+		_Rows.fit(self, tree)
 	_rows_stale = true
 	_show_selected()
 
@@ -418,25 +360,12 @@ func _show_rows() -> void:
 	elif line >= first + rows:
 		first = line - rows + 1
 	if (_rows_stale or first != _first) and tree != null:
-		for slot in rows:
-			var at := first + slot
-			var row := tree.get_root().get_child(slot)
-			if at < _shown.size():
-				row.set_text(0, texts.label(bag.item(_shown[at]).name))
-				if tree.columns > 1:
-					row.set_text(1, _count_text(_shown[at]))
-			else:
-				row.set_text(0, texts.label(cancel_line))
-				if tree.columns > 1:
-					row.set_text(1, "")
+		_Rows.fill(self, tree, first)
 	_first = first
 	_rows_stale = false
 	var bar := get_node_or_null(scroll_bar) as ScrollBar
 	if bar != null:
-		bar.max_value = lines
-		bar.page = rows
-		bar.value = first
-		bar.visible = lines > rows
+		_Rows.show_bar(bar, lines, rows, first)
 
 
 ## Moves the cursor, round the items and the Cancel line.
@@ -447,12 +376,12 @@ func _move(step: int) -> void:
 
 ## The cursor's line in the list shown: the pocket's, or what is found.
 func _line() -> int:
-	return _found_line if _searching else _cursor
+	return _finder.line if _finder.is_on else _cursor
 
 
 func _set_line(line: int) -> void:
-	if _searching:
-		_found_line = line
+	if _finder.is_on:
+		_finder.line = line
 	else:
 		_cursor = line
 
@@ -616,10 +545,7 @@ func _sort() -> void:
 
 
 func _start_search() -> void:
-	_searching = true
-	_typed.clear()
-	_letters.clear()
-	_found_line = 0
+	_finder.start()
 	_first = 0
 	refresh()
 
@@ -627,7 +553,7 @@ func _start_search() -> void:
 ## Leaves the search: on `id`, in its pocket, the cursor on it; with none,
 ## where the bag was.
 func _end_search(id: StringName) -> void:
-	_searching = false
+	_finder.stop()
 	_first = 0
 	if not id.is_empty():
 		pocket = bag.item(id).pocket
@@ -635,53 +561,11 @@ func _end_search(id: StringName) -> void:
 	refresh()
 
 
-## A key while searching: a letter typed (a space too, before it confirms),
-## Backspace; confirm (Enter), cancel, up and down; the others do nothing.
-func _search_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	# A modifier alone types nothing, and a game may give it a key's role
-	# (Studio's left Shift cancels): an upper case letter is typed with it.
-	if key != null and key.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]:
-		return
-	if key != null and key.pressed:
-		if key.keycode == KEY_BACKSPACE:
-			if not _typed.is_empty():
-				_typed.remove_at(_typed.size() - 1)
-				_letters.remove_at(_letters.size() - 1)
-				refresh()
-			return
-		if key.unicode >= 32 and not key.ctrl_pressed and not key.meta_pressed:
-			if not key.echo:
-				_type(char(key.unicode))
-			return
-	if dialogue.is_action(event, "cancel"):
-		_end_search(&"")
-	elif dialogue.is_action(event, "confirm"):
-		_end_search(selected())
-	elif dialogue.is_action(event, "up"):
-		_move(-1)
-	elif dialogue.is_action(event, "down"):
-		_move(1)
-
-
 ## Types `letter`; one that would leave nothing found stands for any.
 func _type(letter: String) -> void:
-	if _typed.size() >= SEARCH_LENGTH:
-		return
-	var letters := _letters.duplicate()
-	letters.append(letter)
-	var found := _kept(bag.find(letters, pockets))
-	if found.is_empty():
-		letters[letters.size() - 1] = ""
-		found = _kept(bag.find(letters, pockets))
-	_typed.append(letter)
-	_letters = letters
-	_found_line = 0
-	_first = 0
-	# Found once, not again to show it.
-	_shown = found
-	_found_ready = true
-	refresh()
+	if _finder.type(letter):
+		_first = 0
+		refresh()
 
 
 ## Asks `text` (its placeholders `values`) with `choices`, returning the
@@ -788,7 +672,9 @@ func _click_slot(slot: int) -> void:
 ## The pointer is read on a line of the list, nothing running, not while
 ## letters are typed.
 func _pointable(line: int) -> bool:
-	return not _busy and not _searching and not is_closed() and line >= 0 and line <= _shown.size()
+	return (
+		not _busy and not _finder.is_on and not is_closed() and line >= 0 and line <= _shown.size()
+	)
 
 
 func _play(role: StringName) -> void:
