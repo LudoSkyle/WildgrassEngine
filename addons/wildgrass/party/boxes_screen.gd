@@ -35,8 +35,8 @@
 ## or all, remove it while it is empty and not the last.
 ##
 ## `Wildgrass.screens.open(&"boxes")`. The audio roles `pc_on` and `pc_off`
-## play as it opens and closes; opened with `{"start_sound": false}`, only
-## `pc_off`. The engine's scene uses Godot's default
+## play as it opens and closes, unless opened with `{"start_sound": false}`,
+## `{"end_sound": false}`. The engine's scene uses Godot's default
 ## theme; a game points `wildgrass/screens/boxes` to its own.
 class_name WgBoxesScreen
 extends WgScreen
@@ -201,6 +201,7 @@ var _row_end := 0
 ## The column the cursor left the box's top row from, for the box's name.
 var _name_column := 0
 var _busy := false
+var _end_sound := true
 var _moves: _BoxMoves
 var _box_items: _BoxItems
 var _box_menu: _BoxMenu
@@ -227,6 +228,7 @@ func _on_open(args: Dictionary) -> void:
 		push_error("boxes screen: no party, boxes, dialogue or texts service")
 		close()
 		return
+	_end_sound = args.get("end_sound", true)
 	_moves = _BoxMoves.new(party, boxes)
 	_box_items = _BoxItems.new(self, _fill)
 	_box_menu = _BoxMenu.new(self)
@@ -256,7 +258,7 @@ func _on_close() -> void:
 		party.changed.disconnect(_fill)
 	if boxes != null and boxes.changed.is_connected(_fill):
 		boxes.changed.disconnect(_fill)
-	if audio != null and boxes != null:
+	if audio != null and boxes != null and _end_sound:
 		audio.play(&"pc_off")
 
 

@@ -816,3 +816,88 @@ Tests: `tests/pc/pc_test.gd::test_protagonists_share_the_pc_unless_a_game_parts_
   `has:potion` do not.
 
 Tests: `tests/pc/pc_test.gd::test_conditions_read_the_pc_and_has_the_bag_alone`
+
+### PCS-059 The PC asks what to open, the boxes or the items; with the items off, it opens the boxes at once
+
+`Wildgrass.pc.open()`, which `WgEventBoxes` and the scripts' words go
+through. In the message box: Pokémon Boxes, Items, Log off; then Store,
+Take out, Toss, Back. What is opened closed, it asks again, the cursor on
+the line taken; cancel goes back a step. The PC on already, it does nothing.
+
+- **Given** the storage off, **when** the PC is turned on, **then** the boxes
+  open in the same frame, nothing asked, their sounds their own.
+- **Given** the storage on, **when** cancel is pressed or Log off taken,
+  **then** the player leaves the PC.
+
+Tests: `tests/pc/pc_menu_test.gd::test_off_it_opens_the_boxes_at_once_with_their_own_sounds`,
+`tests/pc/pc_menu_test.gd::test_on_it_asks_what_to_open_and_cancel_or_log_off_leaves`,
+`tests/pc/pc_menu_test.gd::test_the_items_are_asked_what_to_do_with_cancel_going_back_a_step`,
+`tests/pc/pc_menu_test.gd::test_each_choice_opens_the_bag_in_its_mode_then_asks_again`,
+`tests/pc/pc_menu_test.gd::test_opened_again_meanwhile_it_does_nothing`
+
+Why: the reference opens its boxes at once. Chosen by Ludovic, 2026-12-30.
+
+### PCS-060 The PC's sounds play once, whatever is opened from it
+
+`pc_on` as it asks first, `pc_off` as the player leaves it. The box screen
+takes `{"end_sound": false}`, beside `start_sound` (PCS-043).
+
+- **Given** the storage on, **when** the boxes are opened, left, then the PC
+  logged off, **then** `pc_on` and `pc_off` played once each.
+
+Tests: `tests/pc/pc_menu_test.gd::test_the_sounds_play_once_through_the_boxes_and_back`,
+`tests/party/boxes_screen_test.gd::test_opened_without_its_end_sound_it_closes_silently_then_with_it_again`
+
+### PCS-061 With nothing to store, take out or toss, it says so and asks again
+
+- **Given** a key item alone in the bag and nothing stored, **when** each of
+  the three is taken, **then** its own message, then the question again.
+
+Tests: `tests/pc/pc_menu_test.gd::test_with_nothing_to_list_it_says_so_and_asks_again`
+
+### PCS-062 A locked bag hides the PC's Items
+
+- **Given** `bag_locked` set, **when** the PC is turned on, **then** it asks
+  Pokémon Boxes or Log off.
+
+Tests: `tests/pc/pc_menu_test.gd::test_a_locked_bag_hides_the_items`
+
+### PCS-063 A game adds its lines to the PC, the items off too
+
+`pc.add_choice(id, text, callable, condition, before)`, as the pause menu's
+entries: shown while its story condition holds, before the line it names,
+else after them, before Log off. Its callable is waited for, then the PC
+asks again; one that returns true leaves the PC. An id taken again replaces
+that line, the engine's `pokemon` and `items` too.
+
+- **Given** the storage off and a line whose condition does not hold,
+  **when** the PC is turned on, **then** the boxes open at once; once it
+  holds, the PC asks.
+
+Tests: `tests/pc/pc_menu_test.gd::test_a_game_s_line_shows_where_it_puts_it_even_with_the_storage_off`,
+`tests/pc/pc_menu_test.gd::test_a_line_is_waited_for_and_leaves_the_pc_if_it_answers_true`,
+`tests/pc/pc_menu_test.gd::test_a_line_of_the_engine_s_id_replaces_it`
+
+### PCS-064 A map changing, the title or the message box closed under the PC ends it
+
+Nothing more is asked, on the next map or the title, and the event that
+turned it on goes on. A screen opened from it stays until it closes.
+
+- **Given** the PC asking, saying something, or with the bag or the boxes
+  open, **when** the map changes, **then** it asks nothing more, `pc_off`
+  played once.
+- **Given** an event's PC, **when** its message box is closed by the game,
+  **then** the event's list goes on.
+
+Tests: `tests/pc/pc_menu_test.gd::test_the_map_changing_ends_it_wherever_the_player_is`,
+`tests/pc/pc_menu_test.gd::test_the_box_closed_under_it_ends_it`,
+`tests/pc/pc_menu_test.gd::test_back_to_the_title_from_it_leaves_nothing_of_it`,
+`tests/pc/pc_menu_test.gd::test_an_event_s_list_goes_on_once_the_box_is_closed_under_the_pc`
+
+### PCS-065 An event's list waits until the player leaves the PC
+
+- **Given** `WgEventBoxes`, then a switch, the storage on, **when** the boxes
+  are opened then left, **then** the switch is still off; the PC logged off,
+  it is set.
+
+Tests: `tests/pc/pc_menu_test.gd::test_an_event_s_list_waits_until_the_player_logs_off`

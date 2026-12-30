@@ -44,30 +44,32 @@ var mining: _StudioMining:
 		return _StudioMining.new(found) if found != null else null
 
 
-## Opens the PC's box screen (`start_pc`), its sounds its own (`pc_on`,
-## `pc_off`, Studio's `pcStart` and `pcShutdown`), and waits until it
-## closes. Without screens, reported.
+## Turns the PC on (`start_pc`, `Wildgrass.pc.open()`): its boxes, or what
+## the player picks when it asks; its sounds its own (`pc_on`, `pc_off`,
+## Studio's `pcStart` and `pcShutdown`); waits until the player leaves it.
+## Without screens, reported.
 func start_pc() -> void:
-	await _open_boxes({})
+	var pc: WgPcService = _events().pc
+	if pc == null or pc.menu.screens == null:
+		_unsupported("the PC's boxes (no screens)")
+		return
+	await pc.open()
 
 
 func demarrer_pc() -> void:
 	await start_pc()
 
 
-## Opens the box screen as `GamePlay.open_pokemon_storage_system` does: only
-## its closing sound (`pc_off`); waits until it closes.
+## Opens the box screen alone, whatever else the PC has, as
+## `GamePlay.open_pokemon_storage_system` does: only its closing sound
+## (`pc_off`); waits until it closes.
 func open_pokemon_storage_system() -> void:
-	await _open_boxes({"start_sound": false})
-
-
-func _open_boxes(args: Dictionary) -> void:
 	var events := _events()
 	var screens := events.walkers.screens if events.walkers != null else null
 	if screens == null:
 		_unsupported("the PC's boxes (no screens)")
 		return
-	var screen := screens.open(&"boxes", args)
+	var screen := screens.open(&"boxes", {"start_sound": false})
 	if screen != null and not screen.is_closed():
 		await screen.closed
 

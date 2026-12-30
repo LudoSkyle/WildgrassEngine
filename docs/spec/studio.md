@@ -4014,6 +4014,16 @@ The box screen plays its own sounds (`pc_on`, `pc_off`): the reference's
 
 Tests: `tests/studio/script_context_pc_test.gd::test_start_pc_opens_the_box_screen_and_the_list_waits_until_it_closes`
 
+### STU-466 With items kept at the PC, `start_pc` asks; the storage system still opens the boxes alone
+
+`demarrer_pc` too, both by `Wildgrass.pc.open()` (PCS-059).
+`open_pokemon_storage_system` opens the box screen whatever the PC has.
+
+- **Given** the storage on, **when** a script runs `await start_pc()`,
+  **then** the PC asks, the script waiting until the player leaves it.
+
+Tests: `tests/studio/script_context_pc_test.gd::test_the_items_kept_at_the_pc_start_pc_asks_and_the_storage_system_opens_the_boxes_alone`
+
 ### STU-103 `open_pokemon_storage_system` opens the box screen without its start sound, the script waiting until it closes
 
 As the reference's storage screen alone (PCS-043).

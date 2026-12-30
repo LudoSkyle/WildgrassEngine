@@ -707,6 +707,57 @@ Tests: `tests/bag/bag_choices_test.gd::test_a_choice_that_takes_the_item_away_le
 `tests/bag/bag_choices_test.gd::test_a_choice_that_starts_a_common_event_leaves_the_bag_for_the_map`,
 `tests/bag/bag_choices_test.gd::test_the_bag_closed_or_freed_while_the_choice_runs_goes_no_further`
 
+### BAG-080 The bag screen stores an item at the PC, takes one out, or tosses one stored
+
+Its modes `deposit`, `withdraw` and `toss_stored` (`Wildgrass.pc`, PCS-059).
+How many, unless there is one, no more than the other side takes; moved, it
+is said. Tossing asks how many, then Yes or No, as from the bag. A side with
+no room says so and nothing moves; cancel moves nothing.
+
+- **Given** 5 Potions, **when** 2 are stored, **then** 3 in the bag, 2 at the
+  PC, "Stored 2 Potions."
+- **Given** 7 stored of 10 at most, **when** more are stored, **then** 3 at
+  most.
+
+Tests: `tests/bag/bag_screen_pc_test.gd::test_storing_asks_how_many_moves_them_and_says_so`,
+`tests/bag/bag_screen_pc_test.gd::test_taking_out_asks_how_many_moves_them_and_says_so`,
+`tests/bag/bag_screen_pc_test.gd::test_one_alone_moves_without_asking_how_many`,
+`tests/bag/bag_screen_pc_test.gd::test_cancelled_at_how_many_nothing_moves`,
+`tests/bag/bag_screen_pc_test.gd::test_no_more_is_offered_than_the_other_side_takes`,
+`tests/bag/bag_screen_pc_test.gd::test_the_pc_full_nothing_moves_and_it_is_said`,
+`tests/bag/bag_screen_pc_test.gd::test_the_bag_full_nothing_moves_and_it_is_said`,
+`tests/bag/bag_screen_pc_test.gd::test_tossing_what_is_stored_asks_how_many_then_yes_or_no`,
+`tests/bag/bag_screen_pc_test.gd::test_a_click_on_a_line_moves_its_item`,
+`tests/bag/bag_screen_pc_test.gd::test_closed_or_freed_while_it_asks_nothing_moves_and_no_error`,
+`tests/bag/bag_screen_pc_test.gd::test_stored_saved_loaded_then_taken_out_nothing_is_lost`
+
+### BAG-081 The PC's modes list the pockets and items they can act on
+
+`deposit`: every pocket but one that reveals and the Favourites. The two
+others: the pockets with an item listed, in the bag's order, neither sorted
+nor searched (the buzzer); `toss_stored` leaves out what may not be tossed.
+A pocket emptied stays until the screen closes; nothing left to list, it
+closes.
+
+- **Given** an Oran Berry stored alone, **when** `withdraw` opens, **then**
+  the Berries pocket alone.
+
+Tests: `tests/bag/bag_screen_pc_test.gd::test_storing_asks_how_many_moves_them_and_says_so`,
+`tests/bag/bag_screen_pc_test.gd::test_the_pc_shows_only_the_pockets_with_an_item_in_the_bag_s_order`,
+`tests/bag/bag_screen_pc_test.gd::test_what_may_not_be_tossed_is_not_listed_to_toss`,
+`tests/bag/bag_screen_pc_test.gd::test_what_the_pc_holds_is_neither_sorted_nor_searched`,
+`tests/bag/bag_screen_pc_test.gd::test_it_closes_once_nothing_is_left_to_list`,
+`tests/bag/bag_screen_pc_test.gd::test_the_pc_changing_shows_at_once_until_the_screen_closes`,
+`tests/bag/bag_screen_pc_test.gd::test_without_its_service_it_closes_at_once`
+
+### BAG-082 Each of the PC's modes keeps its own place, the other modes' left as they were
+
+- **Given** the bag left on Berries, **when** the three modes are opened,
+  moved in and closed, **then** each opens again where it was left, the bag
+  still on Berries.
+
+Tests: `tests/bag/bag_screen_pc_test.gd::test_each_mode_keeps_its_own_place_the_others_left_as_they_were`
+
 ### BAG-031 Toss asks how many only when there are more than one, then yes or no
 
 The number cancelled, nothing is taken and nothing more asked.

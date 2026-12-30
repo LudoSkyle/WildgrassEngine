@@ -4,6 +4,8 @@
 ## wait, so that a wait ends with it; it holds nothing.
 extends RefCounted
 
+const _PcLists := preload("res://addons/wildgrass/pc/pc_lists.gd")
+
 
 ## The pockets the screen shows in its mode, in order: those `wanted`, else
 ## the config's for that mode; one the bag has not is logged.
@@ -14,9 +16,13 @@ static func pockets_of(screen: WgBagScreen, wanted: Array) -> Array[StringName]:
 	var registering := bag.config().register and mode == &"menu"
 	# Selling, unless pockets are given: no pocket that reveals, the key items.
 	var hidden := mode == &"sell" and wanted.is_empty() and bag.config().sell_pockets.is_empty()
+	var at_pc := mode in _PcLists.MODES
+	if at_pc:
+		pockets.assign(_PcLists.pockets(mode, screen.pc, bag))
 	for entry: Dictionary in bag.config().pockets:
 		if (
-			(registering or not entry.get("registered", false))
+			not at_pc
+			and (registering or not entry.get("registered", false))
 			and not (hidden and entry.get("reveal", false))
 		):
 			pockets.append(StringName(str(entry["id"])))
@@ -99,11 +105,14 @@ static func can_give(screen: WgBagScreen) -> bool:
 
 ## The ways the sort key offers, in order: `{"choices": [their texts],
 ## "ways": [each of `name`, `number`, `favourites`, `search`]}`. The sorts
-## need two items `shown`, the search one in the pockets shown.
+## need two items `shown`, the search one in the pockets shown; none on what
+## the PC holds.
 static func sorts_of(screen: WgBagScreen, shown: int) -> Dictionary:
 	var bag := screen.bag
 	var choices: Array = []
 	var ways: Array[StringName] = []
+	if _PcLists.reads_pc(screen.mode):
+		return {"choices": choices, "ways": ways}
 	if shown >= 2:
 		choices.append_array([screen.by_name_choice, screen.by_number_choice])
 		ways.append_array([&"name", &"number"])

@@ -227,6 +227,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.honey_trees = honey_trees
 	events.bag = bag
 	events.pc = pc
+	pc.menu.screens = screens
+	pc.menu.dialogue = dialogue
+	pc.menu.follow(maps, story)
 	events.items = items
 	events.moves = moves
 	events.dialogue = dialogue
@@ -288,6 +291,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	audio = make(&"audio", WgAudioService, [paths, log, config, species, audio_host])
 	events.audio = audio
 	particles.audio = audio
+	pc.menu.audio = audio
 	audio.follow(maps)
 	ride.audio = audio
 	story.add_tags(dialogue)

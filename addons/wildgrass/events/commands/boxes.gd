@@ -1,23 +1,23 @@
-## Opens the PC's box screen (screen `boxes`, feature 37): the reference's
-## `start_pc`. Its sounds are the screen's own (`pc_on`, `pc_off`). The list
-## waits until it closes.
+## Turns the PC on (`Wildgrass.pc.open()`, feature 37): its boxes, or what the
+## player picks when it asks; the reference's `start_pc`. It plays its own
+## sounds (`pc_on`, `pc_off`). The list waits until the player leaves it.
 class_name WgEventBoxes
 extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
 	var events := running.events
-	var screens := events.walkers.screens if events.walkers != null else null
-	if screens == null:
+	if events.pc == null or events.pc.menu.screens == null:
 		events.report_unsupported("the PC's boxes (no screens)")
 		return true
-	var screen := screens.open(&"boxes")
-	if screen != null:
-		# Held weakly: the screen is freed once closed.
-		var shown: WeakRef = weakref(screen)
-		running.hold(
-			func() -> bool:
-				var open := shown.get_ref() as WgScreen
-				return open != null and not open.is_closed()
-		)
+	# Shared with the opening, which may end after this command.
+	var ended := [false]
+	_open(events.pc, ended)
+	if not ended[0]:
+		running.hold(func() -> bool: return not ended[0])
 	return true
+
+
+func _open(pc: WgPcService, ended: Array) -> void:
+	await pc.open()
+	ended[0] = true

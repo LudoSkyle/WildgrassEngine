@@ -544,6 +544,26 @@ func test_selling_its_price_ends_at_140_of_the_compact_info_and_its_key_says_sel
 	assert_bool(_node(shown, "Compact/Price").visible).is_false()
 
 
+func test_with_the_pc_its_keys_say_what_confirm_does_and_the_counts_are_the_pc_s() -> void:
+	_world.pc.add(&"potion_0", 7)
+	var expected := {
+		&"deposit": [": store", ": info", ": sort", ": cancel"],
+		&"withdraw": [": take out", ": info", ": cancel"],
+		&"toss_stored": [": toss", ": info", ": cancel"],
+	}
+	for mode: StringName in expected:
+		var screen := _open({"mode": mode})
+		var words := []
+		for at in 4:
+			var key := screen.get_node("Keys/Key%d" % at) as Control
+			if key.visible:
+				words.append((key.get_child(1) as Label).text)
+		assert_array(words).is_equal(expected[mode])
+		var count := (_node(screen, "Compact/Count") as Label).text
+		assert_str(count).is_equal(_Frame.figures(1 if mode == &"deposit" else 7))
+		screen.close()
+
+
 func _bitmap_font() -> FontFile:
 	var font := FontFile.new()
 	font.fixed_size = 13

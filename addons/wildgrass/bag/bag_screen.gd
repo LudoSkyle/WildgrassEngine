@@ -19,7 +19,11 @@
 ## `refusal` (`func(id) -> String`, the battle's) gives a key, said in the
 ## message box, the bag left open; or `sell` (feature 34): the bag config's
 ## `sell_pockets`, each item's selling price shown, confirm on one sells it
-## (`Wildgrass.shops`); `pockets`, the ids of the pockets shown,
+## (`Wildgrass.shops`); or the PC's (`Wildgrass.pc`, `pc/pc_lists.gd`):
+## `deposit`, the bag's items but the key items, confirm stores one;
+## `withdraw`, the items stored, confirm takes one out; `toss_stored`, those
+## stored that may be tossed, confirm tosses one; each closes once nothing is
+## left to list, the last two without sort nor search; `pockets`, the ids of the pockets shown,
 ## in order (all of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`,
 ## `events`, the services (the engine's), and what the party screen is given
 ## for Give. An item used that starts a common event (feature 32) closes it.
@@ -32,6 +36,8 @@ extends WgScreen
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Menu := preload("res://addons/wildgrass/bag/bag_screen_menu.gd")
+const _PcLists := preload("res://addons/wildgrass/pc/pc_lists.gd")
+const _PcMoves := preload("res://addons/wildgrass/bag/bag_screen_pc.gd")
 const _Pointer := preload("res://addons/wildgrass/core/screens/pointer.gd")
 const _Rows := preload("res://addons/wildgrass/bag/bag_screen_rows.gd")
 const _Search := preload("res://addons/wildgrass/bag/bag_screen_search.gd")
@@ -108,6 +114,15 @@ const SEARCH_LENGTH := 25
 @export_multiline var sold_text := "wg.shop.sold"
 ## An item at a selling price of 0; values `{item}`, `{count}` (1).
 @export_multiline var cannot_sell_text := "wg.shop.cannot_sell"
+## Storing at the PC, taking out: how many; values `{item}` (its plural).
+@export_multiline var deposit_count_text := "wg.pc.deposit_count"
+@export_multiline var withdraw_count_text := "wg.pc.withdraw_count"
+## Stored, taken out; values `{count}`, `{item}`, its name for that count.
+@export_multiline var deposited_text := "wg.pc.deposited"
+@export_multiline var withdrawn_text := "wg.pc.withdrawn"
+## The PC, the bag has no room for one more; values `{item}`.
+@export_multiline var pc_full_text := "wg.pc.full"
+@export_multiline var bag_full_text := "wg.pc.bag_full"
 
 var bag: _Bag
 var dialogue: _Dialogue
@@ -120,7 +135,10 @@ var screens: WgScreensService
 var events: WgEventsService
 ## In the `sell` mode, what pays for the items.
 var shops: WgShopsService
-## `menu`, `hold` or `plant`.
+## In the PC's modes, what keeps the items.
+var pc: WgPcService
+## `menu`, `hold`, `plant`, `battle`, `sell`, `deposit`, `withdraw` or
+## `toss_stored`.
 var mode: StringName = &"menu"
 ## True once closed after a use that starts a common event: back to the
 ## map (feature 32).
@@ -142,6 +160,7 @@ var currency := &""
 var _cursor := 0
 ## The search, its own cursor in what is found.
 var _finder := _Search.new(self)
+var _moves := _PcMoves.new(self)
 var _shown: Array[StringName] = []
 ## The line in the list's first row.
 var _first := 0
@@ -164,10 +183,15 @@ func _on_open(args: Dictionary) -> void:
 	screens = services.screens
 	events = services.events
 	shops = services.shops
+	pc = services.pc
 	mode = StringName(args.get("mode", &"menu"))
 	currency = StringName(str(args.get("currency", "")))
 	if mode == &"sell" and shops == null:
 		bag.log.error(&"bag", "no shops service to sell to")
+		close()
+		return
+	if mode in _PcLists.MODES and pc == null:
+		bag.log.error(&"bag", "no pc service to keep the items")
 		close()
 		return
 	refusal = args.get("refusal", Callable())
@@ -193,6 +217,8 @@ func _on_open(args: Dictionary) -> void:
 	bag.changed.connect(_on_bag_changed)
 	bag.sorted.connect(_on_bag_sorted)
 	bag.registered_changed.connect(refresh)
+	if mode in _PcLists.MODES:
+		pc.changed.connect(_on_bag_changed)
 	refresh()
 
 
@@ -203,6 +229,8 @@ func _on_close() -> void:
 		bag.changed.disconnect(_on_bag_changed)
 		bag.sorted.disconnect(_on_bag_sorted)
 		bag.registered_changed.disconnect(refresh)
+	if pc != null and pc.changed.is_connected(_on_bag_changed):
+		pc.changed.disconnect(_on_bag_changed)
 	# Closed before showing a pocket: nothing to keep.
 	if not pocket.is_empty() and bag.config().remember_place:
 		bag.set_place(mode, pocket, _cursor)
@@ -299,8 +327,18 @@ func is_searching() -> bool:
 ## Shows the pocket, or what is found, again: called whenever the bag
 ## changes.
 func refresh() -> void:
-	_shown = _finder.found() if _finder.is_on else _kept(bag.items(pocket))
+	_shown = _finder.found() if _finder.is_on else _listed(pocket)
 	_draw_list()
+
+
+## The items of pocket `id` listed in the screen's mode.
+func _listed(id: StringName) -> Array[StringName]:
+	return _PcLists.items(mode, id, pc, bag) if mode in _PcLists.MODES else _kept(bag.items(id))
+
+
+## How many of `id` there are where the items listed are.
+func _count(id: StringName) -> int:
+	return pc.count(id) if _PcLists.reads_pc(mode) else bag.count(id)
 
 
 ## In the `battle` mode, only the items usable in a battle.
@@ -340,7 +378,7 @@ func _draw_list() -> void:
 ## `×N`, or nothing for an item one holds once.
 func _count_text(id: StringName) -> String:
 	var item := bag.item(id)
-	return "×%d" % bag.count(id) if item.consumed or item.stacks else ""
+	return "×%d" % _count(id) if item.consumed or item.stacks else ""
 
 
 ## Moves the view to keep the cursor in it, as little as it can; fills the
@@ -454,12 +492,8 @@ func _act() -> void:
 			if audio != null:
 				audio.play(&"buzzer")
 		return
-	if mode == &"sell":
-		_busy = true
-		_show_details(false)
-		await _sell(id, item)
-		_show_details(true)
-		_busy = false
+	if mode == &"sell" or mode in _PcLists.MODES:
+		await _move_out(id, item)
 		return
 	var menu := _Menu.choices_of(self, id)
 	_busy = true
@@ -472,6 +506,25 @@ func _act() -> void:
 			return
 	_show_details(true)
 	_busy = false
+
+
+## Sells the item, or moves or tosses it in the PC's modes, which close once
+## nothing is left to list.
+func _move_out(id: StringName, item: WgItem) -> void:
+	_busy = true
+	_show_details(false)
+	if mode == &"sell":
+		await _sell(id, item)
+	elif mode == _PcLists.TOSS:
+		await _toss(id, item)
+	else:
+		await _moves.move(id, item)
+	if is_closed():
+		return
+	_show_details(true)
+	_busy = false
+	if mode in _PcLists.MODES and not _PcLists.any(mode, pockets, pc, bag):
+		close()
 
 
 ## Runs `act`, the item's use or a game's choice, waiting for it; one that
@@ -599,13 +652,14 @@ func _show_details(shown: bool) -> void:
 		node.visible = shown
 
 
-## How many, unless there is one, then Yes or No.
+## How many, unless there is one, then Yes or No: from the bag, or the PC
+## in its mode.
 func _toss(id: StringName, item: WgItem) -> void:
 	var count := 1
-	if bag.count(id) > 1:
+	if _count(id) > 1:
 		var asked: Variant = await dialogue.ask_number(
 			toss_count_text,
-			{"min": 1, "max": bag.count(id), "default": 1, "values": {"item": item.name_for(2)}}
+			{"min": 1, "max": _count(id), "default": 1, "values": {"item": item.name_for(2)}}
 		)
 		if asked == null:
 			return
@@ -613,7 +667,10 @@ func _toss(id: StringName, item: WgItem) -> void:
 	if await dialogue.confirm(
 		toss_confirm_text, {"values": {"item": item.name_for(count), "count": count}}
 	):
-		bag.remove(id, count)
+		if mode == _PcLists.TOSS:
+			pc.toss(id, count)
+		else:
+			bag.remove(id, count)
 
 
 ## Sells `id`, as the reference: refused at a selling price of 0; else how

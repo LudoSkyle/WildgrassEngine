@@ -557,3 +557,13 @@ Tests: `tests/studio/bag_look_test.gd::test_a_pocket_of_the_game_s_shows_the_cel
 `tests/studio/bag_look_test.gd::test_a_pocket_of_the_game_s_with_no_cell_or_a_wrong_one_shows_the_items`,
 `tests/studio/bag_look_test.gd::test_the_sheets_hold_the_game_s_cells_after_studio_s`,
 `tests/studio/bag_look_test.gd::test_sheets_of_another_size_keep_eight_cells_while_none_is_named_after_them`
+
+### SLK-044 The bag drawn as Studio's names the PC's modes on its keys, and counts what the PC holds
+
+`: store`, `: take out`, `: toss` on the first key; no sort key on what the
+PC holds.
+
+- **Given** 1 Potion in the bag and 7 stored, **when** each mode opens,
+  **then** 1 to store, 7 to take out or toss.
+
+Tests: `tests/studio/bag_look_test.gd::test_with_the_pc_its_keys_say_what_confirm_does_and_the_counts_are_the_pc_s`

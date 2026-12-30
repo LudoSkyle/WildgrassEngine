@@ -61,3 +61,30 @@ func test_the_storage_system_opens_the_box_screen_without_its_start_sound() -> v
 		await get_tree().process_frame
 	assert_array(ended).is_equal([true])
 	assert_array(sounds.played).is_equal([&"pc_off"])
+
+
+func test_the_items_kept_at_the_pc_start_pc_asks_and_the_storage_system_opens_the_boxes_alone(
+	word: String,
+	asks: bool,
+	_test_parameters := [
+		["start_pc", true], ["demarrer_pc", true], ["open_pokemon_storage_system", false]
+	]
+) -> void:
+	_world.pc.config().item_storage = true
+	var ended := []
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], null)
+	var running := func() -> void:
+		await run.run_script("await %s()" % word)
+		ended.append(true)
+	running.call()
+	await get_tree().process_frame
+	var opened := &"message_box" if asks else &"boxes"
+	assert_str(_world.screens.top().screen_name).is_equal(opened)
+	if asks:
+		_world.dialogue.box.advance(10.0)
+	assert_array(ended).is_empty()
+	_world.press("ui_cancel")
+	for _frame in 3:
+		await get_tree().process_frame
+	assert_array(ended).is_equal([true])

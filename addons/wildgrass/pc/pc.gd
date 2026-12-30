@@ -4,7 +4,7 @@
 ## between the bag and the PC all or nothing: never lost, never doubled. It
 ## is not received again as it comes back, nor used up as it leaves. A
 ## pocket that reveals (the key items) is neither stored nor tossed. The
-## PC's Pokémon are `Wildgrass.boxes`.
+## PC's Pokémon are `Wildgrass.boxes`. `open()` turns the PC on.
 class_name WgPcService
 extends RefCounted
 
@@ -16,8 +16,11 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Items := preload("res://addons/wildgrass/bag/items.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
+const _Menu := preload("res://addons/wildgrass/pc/pc_menu.gd")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
+## What the PC asks as it opens: the engine gives it its services.
+var menu: _Menu
 
 var _config: _ConfigRegistry
 var _items: _Items
@@ -33,12 +36,40 @@ func _init(
 	_config = config_registry
 	_items = items_service
 	_bag = bag
+	menu = _Menu.new(self, bag)
 	hooks.add(&"story_term", &"wildgrass_pc", _read_term)
 	hooks.add(&"new_game", &"wildgrass_pc", _put_starting_items.unbind(1))
 
 
 func config() -> WgPcConfig:
 	return _config.get_config(&"pc") as WgPcConfig
+
+
+## Turns the PC on, and waits until the player leaves it: it asks what to
+## open, the Pokémon's boxes, the items (with `item_storage`) or a line of the
+## game's (`add_choice()`); with the boxes alone, opens them at once.
+func open() -> void:
+	await menu.open()
+
+
+## Adds a line to those the PC asks, before `before` (`pokemon`, `items`, a
+## game's), else after them, before Log off: `text` (a text key), shown while
+## the story `condition` holds; `callable` is awaited once taken, then the PC
+## asks again, unless it returns true: the player leaves it. An id taken again
+## replaces that line, the engine's too.
+func add_choice(
+	id: StringName, text: String, callable: Callable, condition := "", before: StringName = &""
+) -> void:
+	menu.add(id, text, callable, condition, before)
+
+
+func remove_choice(id: StringName) -> bool:
+	return menu.remove(id)
+
+
+## Every line's id, in order, Log off aside.
+func choices() -> Array[StringName]:
+	return menu.ids()
 
 
 ## How many of `id` are stored.
