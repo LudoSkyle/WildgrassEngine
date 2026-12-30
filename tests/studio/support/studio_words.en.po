@@ -52,6 +52,15 @@ msgstr ": plant"
 msgid "wg.bag.key_sell"
 msgstr ": sell"
 
+msgid "wg.bag.key_deposit"
+msgstr ": store"
+
+msgid "wg.bag.key_withdraw"
+msgstr ": take out"
+
+msgid "wg.bag.key_toss"
+msgstr ": toss"
+
 msgid "wg.bag.key_info"
 msgstr ": info"
 

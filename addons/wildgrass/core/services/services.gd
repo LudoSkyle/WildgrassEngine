@@ -200,6 +200,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	walkers.traveller_stepped.connect(field_steps.step)
 	walkers.field_steps = field_steps
 	walkers.party = party
+	# Before the message box, which a map changing closes: what the box then ends
+	# must find the PC left already.
+	pc.menu.follow(maps, story)
 	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
@@ -227,6 +230,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.honey_trees = honey_trees
 	events.bag = bag
 	events.pc = pc
+	pc.menu.screens = screens
+	pc.menu.dialogue = dialogue
 	events.items = items
 	events.moves = moves
 	events.dialogue = dialogue
@@ -288,6 +293,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	audio = make(&"audio", WgAudioService, [paths, log, config, species, audio_host])
 	events.audio = audio
 	particles.audio = audio
+	pc.menu.audio = audio
 	audio.follow(maps)
 	ride.audio = audio
 	story.add_tags(dialogue)

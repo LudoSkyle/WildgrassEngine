@@ -33,7 +33,7 @@ In a Studio project (see [Studio: import a project](Studio-Import-a-project)), t
 
 ## Steps
 
-1. Give an event on the computer the command `WgEventBoxes`: the list waits until the screen closes (see [Event commands](Event-commands)). From a script: `Wildgrass.screens.open(&"boxes")`; with `{"start_sound": false}`, `pc_on` does not play.
+1. Give an event on the computer the command `WgEventBoxes`: the list waits until the player leaves the PC (see [Event commands](Event-commands)). From a script: `await Wildgrass.pc.open()`. Both open the boxes at once, unless your game keeps items at the PC or adds a line to it: then it asks first (see [Store items at the PC](Store-items-at-the-PC)). `Wildgrass.screens.open(&"boxes")` always opens the boxes alone; with `{"start_sound": false}`, `pc_on` does not play, with `{"end_sound": false}`, `pc_off` does not.
 2. Name the sounds `pc_on` and `pc_off` in `res://config/audio.json`.
 3. Give the screen its keys, actions of the Input Map, in `res://config/boxes.json`, here the reference's R2, L2, X, L, R and Y, with its 16 battle boxes:
 

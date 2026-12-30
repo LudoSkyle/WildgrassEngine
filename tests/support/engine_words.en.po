@@ -1770,6 +1770,54 @@ msgstr "Quick"
 msgid "wg.pc.mode_grouped"
 msgstr "Grouped"
 
+msgid "wg.pc.what"
+msgstr "What would you like to open?"
+
+msgid "wg.pc.boxes"
+msgstr "Pokémon Boxes"
+
+msgid "wg.pc.items"
+msgstr "Items"
+
+msgid "wg.pc.log_off"
+msgstr "Log off"
+
+msgid "wg.pc.items_what"
+msgstr "What would you like to do with your items?"
+
+msgid "wg.pc.deposit"
+msgstr "Store"
+
+msgid "wg.pc.withdraw"
+msgstr "Take out"
+
+msgid "wg.pc.nothing_to_deposit"
+msgstr "You have nothing to store."
+
+msgid "wg.pc.nothing_stored"
+msgstr "No item is stored."
+
+msgid "wg.pc.nothing_to_toss"
+msgstr "No item stored can be tossed."
+
+msgid "wg.pc.deposit_count"
+msgstr "Store how many {item}?"
+
+msgid "wg.pc.withdraw_count"
+msgstr "Take out how many {item}?"
+
+msgid "wg.pc.deposited"
+msgstr "Stored {count} {item}."
+
+msgid "wg.pc.withdrawn"
+msgstr "Took out {count} {item}."
+
+msgid "wg.pc.full"
+msgstr "The PC has no room for more of it."
+
+msgid "wg.pc.bag_full"
+msgstr "The bag has no room for more of it."
+
 msgid "wg.battle.failed"
 msgstr "But it failed!"
 

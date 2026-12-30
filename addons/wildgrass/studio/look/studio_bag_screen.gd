@@ -92,13 +92,16 @@ const PICTURES: Array[String] = [
 
 @export_group("Texts")
 ## The key buttons' words: the confirm key's in the `menu` mode and in the
-## `hold`, `battle`, `plant` and `sell` modes, the info key's, the sort
+## `hold`, `battle`, `plant`, `sell` and PC's modes, the info key's, the sort
 ## key's, the cancel key's in each.
 @export var key_action_text := "wg.bag.key_action"
 @export var key_give_text := "wg.bag.key_give"
 @export var key_use_text := "wg.bag.key_use"
 @export var key_plant_text := "wg.bag.key_plant"
 @export var key_sell_text := "wg.bag.key_sell"
+@export var key_deposit_text := "wg.bag.key_deposit"
+@export var key_withdraw_text := "wg.bag.key_withdraw"
+@export var key_toss_text := "wg.bag.key_toss"
 @export var key_info_text := "wg.bag.key_info"
 @export var key_sort_text := "wg.bag.key_sort"
 @export var key_quit_text := "wg.bag.key_quit"
@@ -249,7 +252,7 @@ func _show_selected() -> void:
 		)
 		var counted := item != null and item.consumed
 		(window.get_node(^"Times") as CanvasItem).visible = counted
-		(window.get_node(^"Count") as Label).text = _Frame.figures(bag.count(id)) if counted else ""
+		(window.get_node(^"Count") as Label).text = _Frame.figures(_count(id)) if counted else ""
 		(window.get_node(^"Name") as Label).text = texts.label(item.name) if item != null else ""
 		_Look.follow_shadow(window.get_node(^"Count"))
 		_Look.follow_shadow(window.get_node(^"Name"))
@@ -415,23 +418,10 @@ func _build(shown_mode: StringName) -> void:
 	# `overlay_<language>`, else `overlay_en`, as every picture is found.
 	var overlay := _sprite(self, "bag/overlay_", Vector2.ZERO)
 	overlay.name = "Overlay"
-	_frame.add_keys(
-		self,
-		[
-			(
-				{
-					&"hold": key_give_text,
-					&"battle": key_use_text,
-					&"plant": key_plant_text,
-					&"sell": key_sell_text
-				}
-				. get(shown_mode, key_action_text)
-			),
-			key_info_text,
-			key_sort_text,
-			key_quit_text if shown_mode == &"menu" else key_cancel_text
-		]
-	)
+	# No sort key on what the PC holds.
+	var sort_word := "" if _PcLists.reads_pc(shown_mode) else key_sort_text
+	var leave_word := key_quit_text if shown_mode == &"menu" else key_cancel_text
+	_frame.add_keys(self, [_confirm_word(shown_mode), key_info_text, sort_word, leave_word])
 	_search_bar = _sprite(self, "bag/search_bar", Vector2(3, 220))
 	_search_bar.name = "SearchBar"
 	_search_bar.visible = false
@@ -446,6 +436,20 @@ func _build(shown_mode: StringName) -> void:
 	list = ^"None"
 	icon = ^"None"
 	details = ^"None"
+
+
+## The confirm key's word in `shown_mode`.
+func _confirm_word(shown_mode: StringName) -> String:
+	var words: Dictionary[StringName, String] = {
+		&"hold": key_give_text,
+		&"battle": key_use_text,
+		&"plant": key_plant_text,
+		&"sell": key_sell_text,
+		_PcLists.DEPOSIT: key_deposit_text,
+		_PcLists.WITHDRAW: key_withdraw_text,
+		_PcLists.TOSS: key_toss_text,
+	}
+	return words.get(shown_mode, key_action_text)
 
 
 func _info_window(

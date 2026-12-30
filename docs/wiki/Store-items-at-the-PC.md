@@ -1,10 +1,18 @@
-This page covers the items kept at the PC: the `pc` config, moving items between the bag and the PC, the items a new game starts with, and `Wildgrass.pc` in code.
+This page covers the items kept at the PC: what the PC asks, the `pc` config, moving items between the bag and the PC, the items a new game starts with, and `Wildgrass.pc` in code.
 
 > **Example:** the player's room has a PC with a Potion in it, left there by their mother. Later, their bag full of Repels, they leave fifty at the PC and take them back before the desert.
 
 ## Principle
 
-`Wildgrass.pc` (a `WgPcService`) holds items besides the bag. It is **off by default** (`item_storage`); what is already stored stays, saved with the game, if you turn it off again. The PC's box screen does not show the items: your game moves them with the calls below.
+`Wildgrass.pc` (a `WgPcService`) holds items besides the bag. It is **off by default** (`item_storage`); what is already stored stays, saved with the game, if you turn it off again.
+
+Once on, the PC no longer opens the boxes at once: it asks, in the message box.
+
+- **Pokémon Boxes** opens the box screen (see [Use the PC](Use-the-PC)), **Items** asks what to do with them, **Log off** leaves. What was opened closed, it asks again; cancel goes back a step. With `bag_locked` set, Items is not shown.
+- **Store** opens the bag without its key items: confirm on an item, then how many. **Take out** and **Toss** open the same screen on what is stored, the pockets with an item only. Each closes once nothing is left; with nothing to list, a message says so.
+- The PC or the bag full, a message says so and nothing moves.
+- `pc_on` plays as it first asks, `pc_off` as the player leaves it, once each.
+- If the map changes, or your code closes the message box, the PC ends and the event that opened it goes on.
 
 - **A move is all or nothing:** `deposit()` and `withdraw()` answer false and move nothing if the count is not held or does not fit on the other side.
 - **Taking an item out is not receiving it:** no jingle, no `given` signal, and no quest counts it again.
@@ -19,6 +27,8 @@ This page covers the items kept at the PC: the `pc` config, moving items between
 | What | Where | Format |
 |---|---|---|
 | The storage, its limits, a new game's items | `res://config/pc.json` or `.tres` | `WgPcConfig` |
+| The screen of the items | `wildgrass/screens/bag` (see [Replace a screen](Replace-a-screen)) | the bag's, in the modes `deposit`, `withdraw`, `toss_stored` (see [Set up the bag](Set-up-the-bag)) |
+| The words | your translations | keys `wg.pc.what`, `boxes`, `items`, `log_off`, `items_what`, `deposit`, `withdraw`, `nothing_to_deposit`, `nothing_stored`, `nothing_to_toss`, `deposit_count`, `withdraw_count`, `deposited`, `withdrawn`, `full`, `bag_full`; `wg.back`, `wg.bag.toss`, `toss_count`, `toss_confirm`; in Studio's look, `wg.bag.key_deposit`, `key_withdraw`, `key_toss` |
 
 ## Steps
 
@@ -32,7 +42,18 @@ This page covers the items kept at the PC: the `pc` config, moving items between
    ```
 
    A starting item that is unknown, a key item or past the limits is left out, with a warning in the log. A game already saved gets none.
-2. **Move items** from your own code:
+2. **Turn the PC on** from an event with the command `WgEventBoxes` (see [Event commands](Event-commands)), or from code with `await Wildgrass.pc.open()`, which waits until the player leaves it.
+3. **Add a line of yours** to what it asks, here before Log off:
+
+   ```gdscript
+   Wildgrass.pc.add_choice(&"mail", "MAIL", _read_mail, "has_mail")
+
+   func _read_mail() -> void:
+   	await Wildgrass.dialogue.say("NO_NEW_MAIL")
+   ```
+
+   The callable is awaited, then the PC asks again; return true to leave the PC. The line shows while the story condition holds; a fifth argument puts it before a line, `&"pokemon"`, `&"items"` or one of yours. An id taken again replaces that line, the engine's too. The PC asks as soon as a line of yours shows, even with `item_storage` off.
+4. **Move items** from your own code:
 
    ```gdscript
    var most := Wildgrass.pc.most_deposited(&"repel")   # what the bag holds, no more than the PC takes
@@ -41,9 +62,9 @@ This page covers the items kept at the PC: the `pc` config, moving items between
    if not Wildgrass.pc.withdraw(&"repel", 10):
    	print("not ten stored, or no room in the bag")
    ```
-3. **Leave a present at the PC** from an event's script (see [Write an event script](Write-an-event-script)): `store_item(&"rare_candy", 2)`; false if the PC cannot take them.
-4. **Test what is stored** in any condition (see [Set story flags](Set-story-flags)): `stored:potion`, at least one; `stored:potion*3`, at least three. `has:potion` reads the bag alone.
-5. **Give each protagonist their own**, if you want it, as the engine is ready:
+5. **Leave a present at the PC** from an event's script (see [Write an event script](Write-an-event-script)): `store_item(&"rare_candy", 2)`; false if the PC cannot take them.
+6. **Test what is stored** in any condition (see [Set story flags](Set-story-flags)): `stored:potion`, at least one; `stored:potion*3`, at least three. `has:potion` reads the bag alone.
+7. **Give each protagonist their own**, if you want it, as the engine is ready:
 
    ```gdscript
    var pc := Wildgrass.pc
@@ -65,6 +86,8 @@ A limit lowered later cuts nothing already stored: it only refuses more.
 
 | Call on `Wildgrass.pc` | Does |
 |---|---|
+| `open()` | turns the PC on; await it to wait until the player leaves it |
+| `add_choice(id, text, callable, condition, before)`, `remove_choice(id)`, `choices()` | the lines it asks, Log off aside |
 | `deposit(id, count)` | from the bag to the PC, all or nothing |
 | `withdraw(id, count)` | from the PC to the bag, all or nothing |
 | `toss(id, count)` | throws items stored away, all or nothing; false for one that may not be |
@@ -81,7 +104,7 @@ Signal `changed(id, count)`: the count of an item stored changed.
 
 ## Check it
 
-Turn the storage on with a starting Potion and start a new game: `Wildgrass.pc.count(&"potion")` is 1. Withdraw it: the bag has it, without its jingle. Save, load: it is still in the bag, and the PC is empty.
+Turn the storage on with a starting Potion, start a new game and turn the PC on: Items, Take out shows the Potion. Take it out: the bag has it, without its jingle, and the PC says it holds nothing. Save, load: it is still in the bag.
 
 ## See also
 

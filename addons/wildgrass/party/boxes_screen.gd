@@ -35,8 +35,8 @@
 ## or all, remove it while it is empty and not the last.
 ##
 ## `Wildgrass.screens.open(&"boxes")`. The audio roles `pc_on` and `pc_off`
-## play as it opens and closes; opened with `{"start_sound": false}`, only
-## `pc_off`. The engine's scene uses Godot's default
+## play as it opens and closes, unless opened with `{"start_sound": false}`,
+## `{"end_sound": false}`. The engine's scene uses Godot's default
 ## theme; a game points `wildgrass/screens/boxes` to its own.
 class_name WgBoxesScreen
 extends WgScreen
@@ -58,6 +58,7 @@ const _BoxMoves := preload("res://addons/wildgrass/party/box_moves.gd")
 const _BoxItems := preload("res://addons/wildgrass/party/box_items.gd")
 const _BoxMenu := preload("res://addons/wildgrass/party/box_menu.gd")
 const _BoxGroup := preload("res://addons/wildgrass/party/box_group.gd")
+const _BoxesCursor := preload("res://addons/wildgrass/party/boxes_cursor.gd")
 const _BoxesPointer := preload("res://addons/wildgrass/party/boxes_pointer.gd")
 
 @export_group("Nodes")
@@ -200,6 +201,7 @@ var _row_end := 0
 ## The column the cursor left the box's top row from, for the box's name.
 var _name_column := 0
 var _busy := false
+var _end_sound := true
 var _moves: _BoxMoves
 var _box_items: _BoxItems
 var _box_menu: _BoxMenu
@@ -226,6 +228,7 @@ func _on_open(args: Dictionary) -> void:
 		push_error("boxes screen: no party, boxes, dialogue or texts service")
 		close()
 		return
+	_end_sound = args.get("end_sound", true)
 	_moves = _BoxMoves.new(party, boxes)
 	_box_items = _BoxItems.new(self, _fill)
 	_box_menu = _BoxMenu.new(self)
@@ -255,7 +258,7 @@ func _on_close() -> void:
 		party.changed.disconnect(_fill)
 	if boxes != null and boxes.changed.is_connected(_fill):
 		boxes.changed.disconnect(_fill)
-	if audio != null and boxes != null:
+	if audio != null and boxes != null and _end_sound:
 		audio.play(&"pc_off")
 
 
@@ -280,13 +283,13 @@ func _on_key(event: InputEvent) -> bool:
 	elif dialogue.is_action(event, "confirm"):
 		_confirm()
 	elif dialogue.is_action(event, "up"):
-		_up()
+		_BoxesCursor.up(self)
 	elif dialogue.is_action(event, "down"):
-		_down()
+		_BoxesCursor.down(self)
 	elif dialogue.is_action(event, "left"):
-		_left()
+		_BoxesCursor.left(self)
 	elif dialogue.is_action(event, "right"):
-		_right()
+		_BoxesCursor.right(self)
 	elif _is_key(event, "switch_view"):
 		_switch_view()
 	elif _is_key(event, "switch_mode"):
@@ -403,81 +406,6 @@ func _slots_in(where: Zone) -> int:
 ## How many places the right shows: the party's, or a battle box's.
 func _side_size() -> int:
 	return boxes.battle_size() if view == View.BATTLE else party.config().size
-
-
-func _up() -> void:
-	match zone:
-		Zone.BOX:
-			if index < columns:
-				_name_column = index
-				zone = Zone.NAME
-			else:
-				index -= columns
-		Zone.NAME:
-			zone = Zone.BOX
-			index = _name_column + (_rows() - 1) * columns
-		_:
-			index = wrapi(index - 2, 0, _side_size())
-
-
-func _down() -> void:
-	match zone:
-		Zone.BOX:
-			index = index + columns if index + columns < boxes.size() else index % columns
-		Zone.NAME:
-			zone = Zone.BOX
-			index = _name_column
-		_:
-			index = wrapi(index + 2, 0, _side_size())
-
-
-func _left() -> void:
-	match zone:
-		Zone.BOX:
-			if index % columns == 0:
-				_row_end = index + columns - 1
-				zone = _side()
-				index = mini(_party_row(index) * 2 + 1, _side_size() - 1)
-			else:
-				index -= 1
-		Zone.NAME:
-			_show_box(box - 1)
-		_:
-			if index % 2 == 0:
-				zone = Zone.BOX
-				index = _row_end
-			else:
-				index -= 1
-
-
-func _right() -> void:
-	match zone:
-		Zone.BOX:
-			if index % columns == columns - 1:
-				_row_end = index
-				zone = _side()
-				index = _party_row(index) * 2
-			else:
-				index += 1
-		Zone.NAME:
-			_show_box(box + 1)
-		_:
-			if index % 2 == 1 or index + 1 >= _side_size():
-				zone = Zone.BOX
-				index = _row_end - (columns - 1)
-			else:
-				index += 1
-
-
-func _rows() -> int:
-	return ceili(float(boxes.size()) / columns)
-
-
-## The party's row facing the box's place `slot`: its row's middle over
-## the party's rows, as the reference's; a battle box's the same.
-func _party_row(slot: int) -> int:
-	var party_rows := ceili(_side_size() / 2.0)
-	return floori((slot / columns + 0.5) * party_rows / _rows())
 
 
 ## Shows box `shown`, wrapping: the current box now.
