@@ -129,9 +129,11 @@ checks. A pull request that changes only `docs/` runs the checks alone.
   and the reference tables. Links to other pages are their file names
   without `.md`. Every example is checked against the code and run.
 - `python3 tools/check_wiki.py` checks the pages: their first lines, their
-  links, every `Wg…` class and `Wildgrass.…` call they name, and that each
-  class, service, hook, screen and `wildgrass/…` setting of the engine is on
-  a page. The CI runs it on every pull request.
+  links, every `Wg…` class and `Wildgrass.…` call they name, that each
+  class, service and `wildgrass/…` setting of the engine is on a page, and
+  that the whole lists (services, configs, folders, settings, screens, hooks,
+  the engine's own handlers) are the code's, entry for entry. The CI runs it
+  on every pull request.
 - The README says what the engine is, its status and how to install it,
   and sends to the wiki. It teaches nothing the wiki does not: a feature
   updates its wiki pages, and the README's status once it is done.

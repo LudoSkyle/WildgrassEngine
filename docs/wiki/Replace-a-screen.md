@@ -99,6 +99,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `save_slots` | `save/save_slots_screen.tscn` | `WgSaveSlotsScreen` | [Save the game](Save-the-game) |
 | `menu` | `menu/menu_screen.tscn` | `WgMenuScreen` | [Add a menu entry](Add-a-menu-entry) |
 | `options` | `options/options_screen.tscn` | `WgOptionsScreen` | [Add an option](Add-an-option) |
+| `controls` | `controls/controls_screen.tscn` | `WgControlsScreen` | [Change the controls](Change-the-controls#the-controls-screen) |
 | `naming` | `naming/naming_screen.tscn` | `WgNamingScreen` | [Set up the introduction](Set-up-the-introduction) |
 | `debug` | `debug/debug_screen.tscn` | `WgDebugScreen` | [Add a debug option](Add-a-debug-option) |
 | `species_view` | `debug/species_view_screen.tscn` | `WgSpeciesViewScreen` | [Add a debug option](Add-a-debug-option) |
@@ -106,6 +107,7 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `item_reveal` | `bag/item_reveal.tscn` | `WgItemReveal` | [Give or take an item](Give-or-take-an-item) |
 | `bag` | `bag/bag_screen.tscn` | `WgBagScreen` | [Set up the bag](Set-up-the-bag) |
 | `shortcuts` | `bag/shortcuts_screen.tscn` | `WgShortcutsScreen` | [Set up the bag](Set-up-the-bag) |
+| `shop` | `shops/shop_screen.tscn` | `WgShopScreen` | [Open a shop](Open-a-shop) |
 | `party` | `party/party_screen.tscn` | `WgPartyScreen` | [Show the party and summary](Show-the-party-and-summary) |
 | `summary` | `party/summary_screen.tscn` | `WgSummaryScreen` | [Show the party and summary](Show-the-party-and-summary) |
 | `trainer_card` | `party/trainer_card_screen.tscn` | `WgTrainerCardScreen` | [Show the trainer card](Show-the-trainer-card) |
@@ -118,13 +120,20 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `boxes` | `party/boxes_screen.tscn` | `WgBoxesScreen` | [Use the PC](Use-the-PC) |
 | `pokedex` | `pokedex/pokedex_screen.tscn` | `WgPokedexScreen` | [Set up the Pokédex](Set-up-the-Pokedex) |
 | `pokedex_entry` | `pokedex/pokedex_entry_screen.tscn` | `WgPokedexEntryScreen` | [Set up the Pokédex](Set-up-the-Pokedex) |
+| `world_map` | `maps/world_map_screen.tscn` | `WgWorldMapScreen` | [Name places](Name-places) |
+| `quests` | `story/quest_book_screen.tscn` | `WgQuestBookScreen` | [Set up a quest](Set-up-a-quest) |
 | `battle` | `battle/battle_screen.tscn` | `WgBattleScreen` | [Tune battles](Tune-battles) |
 | `battle_transition` | `battle/battle_transition.tscn` | `WgBattleTransition` | [Tune battles](Tune-battles) |
+| `graveyard` | `battle/graveyard_screen.tscn` | `WgGraveyardScreen` | [Tune battles](Tune-battles#the-nuzlocke-mode) |
+| `hall_of_fame` | `hall_of_fame/hall_of_fame_screen.tscn` | `WgHallOfFameScreen` | [Enter the Hall of Fame](Enter-the-Hall-of-Fame) |
 | `transition_none` | `maps/transitions/none.tscn` | `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `transition_fade` | `maps/transitions/fade.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `transition_dissolve` | `maps/transitions/dissolve.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
-| `transition_circle`, `transition_sweep`, `transition_zoom` | `maps/transitions/circle.tscn`, `sweep.tscn`, `zoom.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
+| `transition_circle` | `maps/transitions/circle.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
+| `transition_sweep` | `maps/transitions/sweep.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
+| `transition_zoom` | `maps/transitions/zoom.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `location_banner` | `maps/location_banner.tscn` | `WgLocationBanner` | [Name places](Name-places) |
+| `mining` | `mining/mining_screen.tscn` | `WgMiningScreen` | [Set up the mining game](Set-up-the-mining-game) |
 | `picture_puzzle` | `games/picture_puzzle_screen.tscn` | `WgPicturePuzzleScreen` | [Set up a picture puzzle](Set-up-a-picture-puzzle) |
 | `slot_machine` | `games/slot_machine_screen.tscn` | `WgSlotMachineScreen` | [Set up a slot machine](Set-up-a-slot-machine) |
 | `voltorb_flip` | `games/voltorb_flip_screen.tscn` | `WgVoltorbFlipScreen` | [Set up Voltorb Flip](Set-up-Voltorb-Flip) |

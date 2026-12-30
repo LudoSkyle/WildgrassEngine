@@ -4,7 +4,7 @@ This page covers the Studio module's screens: the message box, the pause menu an
 
 ## Principle
 
-The engine's screens are plain and replaceable ([Replace a screen](Replace-a-screen)). The Studio module gives twenty-six of them drawn as Studio draws them, on 320 × 240: each a scene that **inherits the engine's screen**, so what the screen shows and does stays the engine's (the bag's pockets, the menu's entries and conditions, the save slots…); only how it is drawn changes.
+The engine's screens are plain and replaceable ([Replace a screen](Replace-a-screen)). The Studio module gives most of them ([the list](#the-screens)) drawn as Studio draws them, on 320 × 240: each a scene that **inherits the engine's screen**, so what the screen shows and does stays the engine's (the bag's pockets, the menu's entries and conditions, the save slots…); only how it is drawn changes.
 
 - A screen is used once its setting *wildgrass/screens/<id>* names its scene. Nothing changes until you set it; you may set some and not others.
 - They are drawn with the **`look` config** (a `WgStudioLookConfig`): Studio's fonts, its windowskins cut in nine, and the pictures of `graphics/interface/`. The maps import writes it and copies the files; a Studio project read in place gets it from its `Data/` folder.
@@ -241,6 +241,20 @@ In a game made from a Studio project, write the field in the extras under `confi
 ## A screen of your own over Studio's
 
 To change one screen beyond its words, inherit the module's scene (*New Inherited Scene*), or extend its class in a script, and point the setting to yours, as for any screen ([Replace a screen](Replace-a-screen)). The look config is the module's: `WgStudioLookConfig` is read by every Studio screen from the `look` config, so one change there (a font, a frame) reaches them all.
+
+To move one node without a scene of your own, wait for the screen to open:
+
+```gdscript
+func _ready() -> void:
+	Wildgrass.screens.screen_opened.connect(_on_screen_opened)
+
+
+func _on_screen_opened(id: StringName, screen: WgScreen) -> void:
+	if id == &"summary":
+		(screen.get_node(^"Top/Name") as Control).position.x += 50
+```
+
+It holds for a node the screen places once, such as the summary's name. One it places again as it runs (the bag's pockets) goes back: override what places it, in a class of your own.
 
 ## See also
 
