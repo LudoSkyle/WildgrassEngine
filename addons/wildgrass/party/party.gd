@@ -562,6 +562,12 @@ func can_receive() -> bool:
 	return not is_full() or (boxes != null and boxes.can_store())
 
 
+## How many Pokémon `receive()` would take in now: the party's places left
+## and the boxes'.
+func room() -> int:
+	return maxi(config().size - size(), 0) + (boxes.room() if boxes != null else 0)
+
+
 ## Takes `pokemon` in, as the reference's: the party if it has room, else a
 ## box; the `party` config's `stored_flag` set if it was boxed, cleared if
 ## not. `{where: party, box: -1}`, `{where: box, box}`, or `{where: none}`

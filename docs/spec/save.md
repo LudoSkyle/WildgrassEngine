@@ -531,6 +531,46 @@ Tests: `tests/pc/pc_test.gd::test_an_empty_pc_writes_no_part_and_a_game_without_
 `tests/pc/pc_test.gd::test_items_deposited_saved_and_loaded_come_out_with_the_storage_off_too`,
 `tests/pc/pc_test.gd::test_the_items_stored_go_through_json_a_broken_entry_left_out`
 
+### SAV-092 The mystery gifts received are saved once there is one
+
+Each one's id, title and what it held, in the order received. A game that
+received none is saved as before.
+
+- **Given** no gift received, **when** the game is written, **then** it has no
+  `mystery_gifts` part; loaded over a game with one, there is none.
+- **Given** a gift received by its code, **when** the game is loaded, **then**
+  its items and Pokémon are there, and the code is refused as used; a new
+  game may use it.
+- **Given** a part with a broken entry or an id twice, **when** it is loaded,
+  **then** what can be read is kept, each id once.
+
+Tests: `tests/mystery_gift/mystery_gifts_save_test.gd::test_a_game_that_received_nothing_has_no_part`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_a_code_s_gift_is_saved_and_the_game_loaded_refuses_it_again`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_a_broken_part_keeps_what_can_be_read`
+
+### SAV-093 A mystery gift received saves the game at once; where it cannot, the gift is kept and said not saved
+
+The gift and its id are in the same file: never one without the other. The
+game is not written while `save_disabled` is set, in a battle, over another
+game's file, or with no slot free: the player has the gift, the result says
+it is not saved, and their next save keeps it. A gift refused writes nothing.
+
+- **Given** `save_disabled`, a battle, every slot taken, a file that cannot be
+  written, or a new game in a slot holding another's, **when** a gift is
+  received, **then** it is given, said not saved, and no file changes.
+- **Given** a new game its player saved over an older one, **when** a gift is
+  received, **then** it is saved.
+
+Tests: `tests/mystery_gift/mystery_gifts_save_test.gd::test_saving_forbidden_the_gift_is_given_and_said_not_saved`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_a_battle_open_the_gift_is_given_and_said_not_saved`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_another_game_s_file_is_never_written_over`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_every_slot_taken_the_gift_is_given_and_said_not_saved`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_a_file_that_cannot_be_written_the_gift_is_given_and_kept_by_the_next_save`,
+`tests/mystery_gift/mystery_gifts_save_test.gd::test_a_refused_gift_writes_nothing`
+
+Why: the reference saves whatever the game says and hides a failed write.
+Chosen 2026-12-30.
+
 ## The save screen
 
 ### SAV-038 The save screen shows the game's place and play time

@@ -126,6 +126,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"pokerus",
 			&"boxes",
 			&"pc",
+			&"mystery_gifts",
 			&"daycare",
 			&"safari",
 			&"field_steps",
@@ -629,12 +630,12 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 			and property["name"] != "data"
 		):
 			names.append(property["name"])
-	assert_int(names.size()).is_equal(59)
+	assert_int(names.size()).is_equal(60)
 	for service_name in names:
 		var kept: Object = engine.get(service_name)
 		engine.set(service_name, null)
 		assert_object(engine.get(service_name)).is_same(kept)
-	assert_int(errors.size()).is_equal(60)
+	assert_int(errors.size()).is_equal(61)
 
 
 func test_a_missing_asset_is_logged_once() -> void:

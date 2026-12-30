@@ -171,6 +171,10 @@ var pc: WgPcService:
 	get:
 		return services.pc
 
+var mystery_gifts: WgMysteryGiftsService:
+	get:
+		return services.mystery_gifts
+
 var item_effects: WgItemEffectsService:
 	get:
 		return services.item_effects
