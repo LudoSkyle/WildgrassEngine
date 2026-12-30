@@ -504,6 +504,22 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.pc.key_options` | : Options (Studio's PC) | `9007:21` |
 | `wg.pc.key_cancel` | : Cancel (Studio's PC) | `9007:22` |
 | `wg.pc.key_move` | : Move (Studio's PC) | `9007:23` |
+| `wg.pc.what` | What would you like to open? | — |
+| `wg.pc.boxes` | Pokémon Boxes | — |
+| `wg.pc.items` | Items | — |
+| `wg.pc.log_off` | Log off | — |
+| `wg.pc.items_what` | What would you like to do with your items? | — |
+| `wg.pc.deposit` | Store | — |
+| `wg.pc.withdraw` | Take out | — |
+| `wg.pc.nothing_to_deposit` | You have nothing to store. | — |
+| `wg.pc.nothing_stored` | No item is stored. | — |
+| `wg.pc.nothing_to_toss` | No item stored can be tossed. | — |
+| `wg.pc.deposit_count` | Store how many {item}? | — |
+| `wg.pc.withdraw_count` | Take out how many {item}? | — |
+| `wg.pc.deposited` | Stored {count} {item}. | — |
+| `wg.pc.withdrawn` | Took out {count} {item}. | — |
+| `wg.pc.full` | The PC has no room for more of it. | — |
+| `wg.pc.bag_full` | The bag has no room for more of it. | — |
 
 **Title**
 
@@ -714,6 +730,9 @@ The quest book: its categories, its keys' hints, its parts, an earning's and a g
 | `wg.bag.key_use` | : use (in a battle) | `9000:159` |
 | `wg.bag.key_plant` | : plant | `9000:156` |
 | `wg.bag.key_sell` | : sell | `9000:155` |
+| `wg.bag.key_deposit` | : store | — |
+| `wg.bag.key_withdraw` | : take out | — |
+| `wg.bag.key_toss` | : toss | — |
 | `wg.bag.key_info` | : info | `9000:153` |
 | `wg.bag.key_sort` | : sort | `9000:154` |
 | `wg.bag.key_quit` | : quit | `9000:115` |
