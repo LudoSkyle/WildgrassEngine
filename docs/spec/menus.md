@@ -702,7 +702,9 @@ Tests: `tests/title/title_screen_test.gd::test_once_its_music_has_played_restart
 A script may begin a game (`new_game()`, `continue_game()`) while
 `start()` runs: the splash or the language choice open closes, no other
 splash follows, the introduction map is left or never played, and the
-title does not show. `back()` later shows it, once.
+title does not show. `back()` later shows it, once. A game asked for while
+the data is still read counts from then: the start waits to know whether it
+began.
 
 - **Given** two splashes and an introduction map, **when** a new game
   begins over the first splash, **then** the game is on its start map, no
@@ -712,10 +714,17 @@ title does not show. `back()` later shows it, once.
   goes back to the title, **then** the title shows once.
 - **Given** the language asked, **when** a new game begins, **then** no
   introduction plays.
+- **Given** the data still read, **when** a new game is asked for, **then**
+  once all is read the game is on its start map, with neither introduction
+  nor title; **when** that game could not begin, **then** the introduction
+  plays, then the title shows.
 
 Tests: `tests/title/title_test.gd::test_a_game_begun_while_the_title_starts_ends_that_start_the_title_never_shown`,
 `tests/title/title_test.gd::test_a_game_begun_during_the_introduction_leaves_it_the_title_never_shown`,
-`tests/title/title_test.gd::test_a_game_begun_while_the_language_is_asked_plays_no_introduction`
+`tests/title/title_test.gd::test_a_game_begun_while_the_language_is_asked_plays_no_introduction`,
+`tests/title/title_test.gd::test_a_game_asked_for_while_the_data_is_read_plays_no_introduction`,
+`tests/title/title_test.gd::test_a_game_asked_for_with_no_introduction_shows_no_title_over_it`,
+`tests/title/title_test.gd::test_a_game_that_could_not_begin_while_the_data_is_read_leaves_the_introduction`
 
 ## The title screen
 

@@ -753,3 +753,78 @@ func test_a_game_begun_while_the_language_is_asked_plays_no_introduction() -> vo
 		[&"home", Vector2i(4, 2), 1]
 	)
 	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+
+
+func test_a_game_asked_for_while_the_data_is_read_plays_no_introduction() -> void:
+	# With the engine's fade, both are on their way at once.
+	_world.screens.set_scene(
+		&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn"
+	)
+	_settings(
+		{"start_map": "home", "start_point": "Bed", "intro_map": "home", "fade_seconds": 0.05}
+	)
+	var loader := _loading()
+	var ended := []
+	var starting := func() -> void:
+		await _world.title.start()
+		ended.append("start")
+	var beginning := func() -> void: ended.append(await _world.title.new_game(1))
+	beginning.call()
+	starting.call()
+	await _read_all(loader)
+	assert_array(ended).contains_exactly_in_any_order([true, "start"])
+	assert_array(_open_names()).is_empty()
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i(4, 2), 1]
+	)
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+
+
+func test_a_game_asked_for_with_no_introduction_shows_no_title_over_it() -> void:
+	_settings({"start_map": "home", "start_point": "Bed"})
+	var loader := _loading()
+	var beginning := func() -> void: await _world.title.new_game(1)
+	beginning.call()
+	_world.title.start()
+	await _read_all(loader)
+	assert_array(_open_names()).is_empty()
+	assert_array(_events).is_equal(["new game hook 1", "started 1 new=true"])
+
+
+func test_a_game_that_could_not_begin_while_the_data_is_read_leaves_the_introduction() -> void:
+	_settings({"start_map": "nowhere", "intro_map": "home"})
+	var loader := _loading()
+	var began := []
+	var beginning := func() -> void: began.append(await _world.title.new_game(1))
+	beginning.call()
+	_world.title.start()
+	await _read_all(loader)
+	assert_array(began).is_equal([false])
+	assert_array([_world.maps.current_id, _player.cell, _world.save.slot]).is_equal(
+		[&"home", Vector2i.ZERO, 0]
+	)
+	_world.title.back()
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_array(_open_names()).is_equal([&"title"])
+
+
+## A loader with a file to read, which the title waits for.
+func _loading() -> WgDataService:
+	var loader := WgDataService.new(_world.logger)
+	_world.sandbox.set_setting("wildgrass/paths/items", _world.sandbox.root + "items/")
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "items/")
+	ResourceSaver.save(WgItem.new(), _world.sandbox.root + "items/potion.tres")
+	loader.start([_world.items])
+	_world.title.data = loader
+	return loader
+
+
+## Has `loader` read everything, then leaves the title its time.
+func _read_all(loader: WgDataService) -> void:
+	while not loader.is_loaded():
+		loader.advance()
+		await get_tree().process_frame
+	for _frame in 30:
+		await get_tree().process_frame
+	_world.title.data = null
