@@ -112,6 +112,7 @@ screens/title="res://screens/title_screen.tscn"
 | `pokemon` | `WgPokemonConfig` | [Make Pokémon grow](Make-Pokemon-grow) |
 | `party` | `WgPartyConfig` | [Give the player a Pokémon](Give-the-player-a-Pokemon) |
 | `boxes` | `WgBoxesConfig` | [Store Pokémon in boxes](Store-Pokemon-in-boxes) |
+| `pc` | `WgPcConfig` | [Store items at the PC](Store-items-at-the-PC) |
 | `summary` | `WgSummaryConfig` | [Show the party and summary](Show-the-party-and-summary) |
 | `pokedex` | `WgPokedexConfig` | [Set up the Pokédex](Set-up-the-Pokedex) |
 | `encounters` | `WgEncountersConfig` | [Add wild Pokémon](Add-wild-Pokemon) |
@@ -175,7 +176,7 @@ Each is `Wildgrass.<name>`, typed (`Wildgrass.party` is a `WgPartyService`). The
 
 Through *wildgrass/services/&lt;name&gt;*:
 
-`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `nuzlocke`, `mining`, `pokedex`, `bag`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `hall_of_fame`, `walkers`, `safari`, `dialogue`, `encounters`, `events`, `berries`, `shops`, `followers`, `particles`, `lights`, `overlays`, `player_look`, `protagonists`, `ride`, `reflections`, `audio`, `save`, `menu`, `options`, `controls`, `title`, `debug`, `data`, `studio`
+`paths`, `log`, `config`, `display`, `hooks`, `clock`, `daytime`, `texts`, `screens`, `maps`, `zones`, `weather`, `screen`, `tiles`, `story`, `quests`, `items`, `species`, `types`, `moves`, `abilities`, `natures`, `ribbons`, `battles`, `nuzlocke`, `mining`, `pokedex`, `bag`, `pc`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `hall_of_fame`, `walkers`, `safari`, `dialogue`, `encounters`, `events`, `berries`, `shops`, `followers`, `particles`, `lights`, `overlays`, `player_look`, `protagonists`, `ride`, `reflections`, `audio`, `save`, `menu`, `options`, `controls`, `title`, `debug`, `data`, `studio`
 
 - The service `data` (`WgDataService`) reads every resource at start.
 - The service `studio` (`WgStudioService`) is the Studio module's: it is no `Wildgrass.<name>`, but `Wildgrass.module(&"studio")` gives it (see [Studio: import a project](Studio-Import-a-project#the-layer-in-code)).

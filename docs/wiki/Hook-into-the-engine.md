@@ -106,13 +106,14 @@ Add yours under one of these names to replace the engine's. Each hook's are in t
 
 | Hook | Handlers |
 |---|---|
-| `new_game`, `game_loaded` | `wildgrass_menu` (the pause menu may open again) |
+| `new_game` | `wildgrass_pc` (the items a new game's PC holds), `wildgrass_menu` (the pause menu may open again) |
+| `game_loaded` | `wildgrass_menu` |
 | `map_built` | `wildgrass_tiles`, `wildgrass_story`, `wildgrass_walkers`, `wildgrass_events` |
 | `map_loaded` | `wildgrass_events` (where its events start), `wildgrass_ground_particles` (the grass under its walkers) |
 | `map_leaving` | `wildgrass_tiles`, `wildgrass_followers` |
 | `blacked_out` | `wildgrass_safari` (the visit over), `wildgrass_ride` (off the bike) |
 | `text_value` | `wildgrass_story` (story values as `{name}`) |
-| `story_term` | `wildgrass_daytime`, `wildgrass_maps`, `wildgrass_quests`, `wildgrass_bag`, `wildgrass_trainer` (`badge:…`, `badges:…`), `wildgrass_walkers`, `wildgrass_ride`, `wildgrass_party` |
+| `story_term` | `wildgrass_daytime`, `wildgrass_maps`, `wildgrass_quests`, `wildgrass_bag`, `wildgrass_pc` (`stored:…`), `wildgrass_trainer` (`badge:…`, `badges:…`), `wildgrass_walkers`, `wildgrass_ride`, `wildgrass_party` |
 | `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_pokedex`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_look` |
 | `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_ride_rails` (the rails), `wildgrass_debug_walls` (priority 1000), `wildgrass_debug_held_walls` (priority 1001) |
 | `step_pace` | `wildgrass_ride` (the ride's paces), `wildgrass_player_look` (priority 1), `wildgrass_debug_speed` (priority 1000) |

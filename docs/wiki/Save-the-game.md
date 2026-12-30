@@ -13,7 +13,7 @@ This page covers saved games: slots and their files, what is saved, saving and l
 - The game is not written while a battle is open: `write()` answers false (a game's own code asking to save during a battle; the map's lists stand still then).
 - Options are not saved with a game: they are the player's, for every game (see [Add an option](Add-an-option)).
 
-The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `daycare`, `safari`, `clock`, `daytime`, `weather`, `pokedex`, `encounters`, `zones`, `nuzlocke`, `hall_of_fame`, `mining`, `followers`, `ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
+The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `pc` (once an item is stored), `daycare`, `safari`, `clock`, `daytime`, `weather`, `pokedex`, `encounters`, `zones`, `nuzlocke`, `hall_of_fame`, `mining`, `followers`, `ride`, `map`, `lights`, `screen`, `look`, `protagonists`, `audio`, `lists`, `timer`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
 
 ## Where things go
 
@@ -178,7 +178,7 @@ The option is listed last in the options' default `order`. A game with its own `
 | `erase(slot)` | removes that game's file |
 | `has(slot)`, `slots()`, `first_empty()` | whether a slot holds a game; the slots to show; the first free slot, 0 if none |
 | `summary(slot)`, `summary_now()` | a slot's summary (`{}` if free, `{"damaged": true}` if unreadable); the game played's, now |
-| `add_part(name, state, restore, reset, check)`, `has_part(name)`, `part_names()` | the parts |
+| `add_part(name, state, restore, reset, check)`, `has_part(name)`, `part_names()` | the parts; a `state` returning null writes none, and loading then calls `reset` |
 | `path_of(slot)`, `config()` | a slot's file; the `save` config |
 | signals `written(slot)`, `written_quietly(slot)`, `loaded(slot)`, `new_game_started(slot)`, `erased(slot)` | what happened |
 

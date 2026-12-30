@@ -27,6 +27,8 @@ const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 const KEYS: Array[StringName] = [&"up", &"left", &"down", &"right"]
 ## The story flag that locks the bag (feature 10): see `is_locked()`.
 const LOCKED_FLAG := &"bag_locked"
+## The room for an item without a limit.
+const UNLIMITED := 1 << 30
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The items' names as shown, to sort by name; their labels as written
@@ -137,18 +139,33 @@ func is_locked() -> bool:
 ## True if `count` of `id` would fit: a known item, not past `maxCount`, nor
 ## past 1 for an item not consumed that does not stack.
 func can_add(id: StringName, count := 1) -> bool:
+	return count <= room(id) and count > 0
+
+
+## How many more of `id` fit, a locked bag's too; 0 for an unknown item.
+func room(id: StringName) -> int:
 	var found := _items.item(id)
-	if found == null or count <= 0:
-		return false
-	var after: int = _counts.get(id, 0) + count
+	if found == null:
+		return 0
+	var kept: int = _counts.get(id, 0)
 	if not found.consumed and not found.stacks:
-		return after <= 1
+		return maxi(1 - kept, 0)
 	var limit := _items.bag_config().max_count
-	return limit == 0 or after <= limit
+	return UNLIMITED if limit == 0 else maxi(limit - kept, 0)
 
 
-## Adds `count` of `id`, all or nothing; false if it would not fit.
+## Adds `count` of `id`, all or nothing, counted for quests; false if it
+## would not fit.
 func add(id: StringName, count := 1) -> bool:
+	if not put(id, count):
+		return false
+	_quests.record(&"obtain_item", id, count)
+	return true
+
+
+## Puts back `count` of `id`, the player's already (stored at the PC): as
+## `add()`, not counted for quests.
+func put(id: StringName, count := 1) -> bool:
 	if not can_add(id, count):
 		return false
 	if not _counts.has(id):
@@ -156,7 +173,6 @@ func add(id: StringName, count := 1) -> bool:
 		_by_pocket.clear()
 	_counts[id] = _counts.get(id, 0) + count
 	changed.emit(id, _counts[id])
-	_quests.record(&"obtain_item", id, count)
 	return true
 
 

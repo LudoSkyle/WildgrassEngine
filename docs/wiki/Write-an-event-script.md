@@ -70,6 +70,7 @@ What commands cannot say, a script says. A script is GDScript written in the Ins
 | `say_after(text, options := {})` | says `text` once the script ends, the list waiting until it is read; the script goes on meanwhile |
 | `give_item(id, count := 1)` | gives an item as any gift (its jingle); false if the bag cannot take it |
 | `take_item(id, count := 1)`, `has_item(id, at_least := 1)`, `item_count(id)` | the bag |
+| `store_item(id, count := 1)`, `stored_count(id)` | puts an item in the PC, false if it cannot take it; how many it holds (see [Store items at the PC](Store-items-at-the-PC)) |
 | `give_pokemon(species, level, options := {})` | makes a Pokémon (`options` as `Wildgrass.pokemon.make()`) into the party, else a box; false if it cannot |
 | `sees_player(reach, side := 0, watcher = this, able_to_fight := false)` | the watcher sees the player within `reach` cells ahead, nothing between; `able_to_fight`: only a player with a Pokémon able to fight |
 | `player_in_line(reach, direction, watcher = this)`, `player_in_rect(size, watcher = this)`, `player_in_circle(distance_squared, watcher = this)` | where the player stands from the watcher |

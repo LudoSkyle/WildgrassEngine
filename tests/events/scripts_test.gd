@@ -609,6 +609,32 @@ func test_the_bag_s_words_give_an_item_as_any_gift_its_jingle_with_it() -> void:
 	)
 
 
+func test_the_pc_s_words_store_an_item_and_count_it_the_bag_left_as_it_is() -> void:
+	var potion := WgItem.new()
+	potion.id = &"potion"
+	_world.items.register(potion)
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'set_flag(&"switch_1", store_item(&"potion", 3))\n'
+						+ 'set_flag(&"switch_2", store_item(&"nope"))\n'
+						+ 'set_value(&"variable_1", stored_count(&"potion"))'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(3)
+	assert_array([_world.story.has(&"switch_1"), _world.story.has(&"switch_2")]).is_equal(
+		[true, false]
+	)
+	assert_int(_world.story.value(&"variable_1")).is_equal(3)
+	assert_array([_world.pc.count(&"potion"), _world.bag.count(&"potion")]).is_equal([3, 0])
+
+
 func test_a_pokemon_given_to_a_full_party_goes_to_a_box() -> void:
 	var pichu := WgSpecies.new()
 	pichu.id = &"pichu"

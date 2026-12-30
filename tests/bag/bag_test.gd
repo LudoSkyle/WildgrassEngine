@@ -189,6 +189,28 @@ func test_items_count_for_quests_and_quest_earnings_come_through_the_bag() -> vo
 	assert_array(gifts).is_equal(["poke_ball 10"])
 
 
+func test_an_item_put_back_is_counted_for_no_quest_and_fits_as_one_added() -> void:
+	var quest := WgQuest.new()
+	quest.id = &"heal"
+	var objective := WgQuestObjective.new()
+	objective.kind = &"obtain_item"
+	objective.target = "potion"
+	quest.objectives = [objective]
+	_world.quests.register(quest)
+	_world.quests.start(&"heal")
+	var bag := _world.bag
+	assert_bool(bag.put(&"potion", 98)).is_true()
+	assert_bool(_world.quests.is_finished(&"heal")).is_false()
+	assert_array(_changes).is_equal(["potion 98"])
+	assert_int(bag.room(&"potion")).is_equal(1)
+	for refused: int in [2, 0, -1]:
+		assert_bool(bag.put(&"potion", refused)).is_false()
+	assert_int(bag.room(&"nope")).is_equal(0)
+	assert_int(bag.room(&"bell")).is_equal(1)
+	bag.put(&"bell")
+	assert_int(bag.room(&"bell")).is_equal(0)
+
+
 func test_conditions_read_the_bag() -> void:
 	var story := _world.story
 	_world.bag.add(&"potion", 2)

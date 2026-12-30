@@ -428,6 +428,16 @@ Tests: `tests/events/raw_commands_test.gd::test_a_list_stopped_as_the_game_s_com
 `tests/events/raw_commands_test.gd::test_a_parallel_list_whose_map_is_left_as_the_game_s_command_waits_never_goes_on`,
 `tests/events/raw_commands_test.gd::test_a_game_s_object_freed_no_longer_holds_the_list_then_its_command_is_told`
 
+### EVT-207 A script stores an item at the PC and counts those stored
+
+`store_item(id, count)` leaves the bag as it is, false if the PC cannot take
+them; `stored_count(id)`.
+
+- **Given** a script storing 3 Potions, then an unknown item, **when** it
+  runs, **then** true, then false, 3 Potions stored and none in the bag.
+
+Tests: `tests/events/scripts_test.gd::test_the_pc_s_words_store_an_item_and_count_it_the_bag_left_as_it_is`
+
 ## Common events
 
 ### EVT-024 A common event is called by number, and runs by itself while its switch is on

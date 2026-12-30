@@ -66,7 +66,8 @@ func config() -> WgSaveConfig:
 	return _config.get_config(&"save") as WgSaveConfig
 
 
-## Adds a part of the game: `state()` returns a dictionary JSON holds, `restore(state)`
+## Adds a part of the game: `state()` returns a dictionary JSON holds, or null to
+## write no part (loaded, `reset()` is called), `restore(state)`
 ## puts it back (it may be a coroutine), `reset()` is a new game; `check(state)`,
 ## if given, may refuse a load before anything is restored. False, logged, for
 ## a name already taken.
@@ -358,7 +359,9 @@ func _target(game_slot: int) -> int:
 func _game(target: int) -> Dictionary:
 	var parts := _kept.duplicate(true)
 	for part: Dictionary in _parts:
-		parts[str(part["name"])] = (part["state"] as Callable).call()
+		var state: Variant = (part["state"] as Callable).call()
+		if state != null:
+			parts[str(part["name"])] = state
 	return {
 		"format": FORMAT,
 		"game_version": str(ProjectSettings.get_setting("application/config/version", "")),
