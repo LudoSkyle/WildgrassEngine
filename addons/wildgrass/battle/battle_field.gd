@@ -50,10 +50,13 @@ static func each_effects(
 					found.append(effect)
 	if battle.weather != null and not battle.weather.is_dead():
 		var raw := battle.weather as _Weather
+		var is_felt := weather_effect(battle) != null
 		if raw != null:
-			raw.felt = weather_effect(battle) != null
+			raw.felt = is_felt and raw.own == null
 			raw.current_battle = battle
 		found.append(battle.weather)
+		if raw != null and raw.own != null and is_felt:
+			found.append(raw.own)
 	if battle.terrain != null and not battle.terrain.is_dead():
 		found.append(battle.terrain)
 	for effect in battle.field_effects:
@@ -294,7 +297,7 @@ static func item_effect_for(
 
 
 ## A new effect of `symbol` for `battler`, of the script registered for its
-## `kind` (`ability`, `item`, `status`); null if none is.
+## `kind` (`ability`, `item`, `status`, `weather`); null if none is.
 static func make_effect(
 	battle: WgBattle, kind: StringName, symbol: StringName, battler: WgBattler
 ) -> WgBattleEffect:
@@ -480,7 +483,7 @@ static func on_terrain(battle: WgBattle, battler: WgBattler) -> bool:
 ## enters, fastest first by its speed in battle (a tie drawn).
 static func start(battle: WgBattle) -> void:
 	if not battle.setup.weather.is_empty() and battle.weather == null:
-		battle.weather = _Weather.new(battle.setup.weather, -1)
+		battle.weather = _Weather.make(battle, battle.setup.weather, -1)
 	var order := battle.fighting()
 	var speeds: Array[int] = []
 	for battler in order:

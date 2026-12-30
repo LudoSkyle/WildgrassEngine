@@ -413,7 +413,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `safe_guard` | Safeguard on the user's side for 5 turns: no status given to it but by oneself |
 | `brick_break` | breaks the target's walls, then hits |
 | `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |
-| `weather` | starts its weather (`weather_turns`) |
+| `weather` | starts its weather (`weather_turns`); a move whose id is [a weather of your own](Write-an-ability-or-item-effect#a-weather-of-your-own) starts that one |
 | `chilly_reception` | starts snow, then its user leaves |
 | `heal_weather` | heals by the weather (`heal_weather_*_part`) |
 | `terrain` | starts its terrain (`terrain_turns`) |

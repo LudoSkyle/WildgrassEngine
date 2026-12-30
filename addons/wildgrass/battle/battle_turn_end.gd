@@ -12,6 +12,7 @@ const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
 const _BattleRotation := preload("res://addons/wildgrass/battle/battle_rotation.gd")
 const _Commander := preload("res://addons/wildgrass/battle/abilities/commander.gd")
+const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
 const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd")
 
 
@@ -23,8 +24,13 @@ const _BatonPass := preload("res://addons/wildgrass/battle/effects/baton_pass.gd
 ## counter goes down; then the foe's fainted Pokémon are replaced, place by
 ## place.
 static func end_turn(battle: WgBattle) -> void:
+	var weather := battle.weather as _Weather
+	var own := weather.own if weather != null else null
 	for effect in battle.each_effects(battle.fighting()):
 		if effect.holder != null and not effect.holder.is_alive():
+			continue
+		# A game's weather that has just ended does no more.
+		if effect == own and own.is_dead():
 			continue
 		effect.on_end_turn_event(battle)
 	_BattleEnd.check_over(battle, false)

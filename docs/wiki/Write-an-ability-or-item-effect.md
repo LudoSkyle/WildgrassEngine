@@ -1,4 +1,4 @@
-This page covers what abilities, held items and statuses do in battle: the effects the engine has, and how to write and register your own.
+This page covers what abilities, held items, statuses and weathers do in battle: the effects the engine has, and how to write and register your own.
 
 > **Example:** your game gives Mr. Mime the ability Filter, which softens super-effective hits, and sells a Black Belt that powers up Fighting moves. Neither is in the engine: each is a short script registered under the ability's or the item's id.
 
@@ -8,7 +8,7 @@ Everything that changes a battle is an **effect** (`WgBattleEffect`): a status, 
 
 - An ability's effect is a `WgAbilityEffect`; a held item's, a `WgItemEffect`. Both extend `WgBattleEffect`.
 - A held item works through `battler.active_item(battle)`: none while one of the field's effects (Magic Room) or of the battler's (Embargo) prevents it, or under Klutz (or a suppressed Klutz's ability back), else the item held. Read `held_item` only for what is held (stealing, trading, Mega Evolution, experience).
-- They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's. A status of your own is a plain `WgBattleEffect`, registered as `&"status"` ([below](#a-status-of-your-own)). Any other kind is logged, and registers nothing.
+- They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's. A status or a weather of your own is a plain `WgBattleEffect`, registered as `&"status"` ([below](#a-status-of-your-own)) or `&"weather"` ([below](#a-weather-of-your-own)). Any other kind is logged, and registers nothing.
 - The battle makes one for a battler when first asked, and again when its ability or item changes. It never counts down. Its `name` is the id, its `holder` the battler, its `current_battle` the battle.
 - An ability or an item with neither an effect nor a rule below does nothing in battle.
 - The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `quick_feet`, `sticky_hold`, `heavy_metal`, `light_metal`, `no_guard`, `unaware`, `rock_head`, `scrappy`, `guts`, `stalwart`, `propeller_tail`, `klutz`, `gluttony`, `ripen`, `sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`, `illusion`, `skill_link`, `stall`.
@@ -123,6 +123,49 @@ A message without words shows its key; a short name without words shows `fear`. 
 
 **Replacing one of the engine's.** Registered under `burn`, your script takes the place of the whole of the engine's effect: the damage at each turn's end, the physical damage halved, "already has a burn". What reads the status by its name goes on: Facade, Guts, Flare Boost, Water Veil, Sparkling Aria, its words, its tint, its catch rate, and the types it never reaches (Fire).
 
+## A weather of your own
+
+A weather beside rain, harsh sunlight, a sandstorm, hail, snow and fog: Ash, which hurts all but Fire types at each turn's end and strengthens Fire moves.
+
+1. **Write it.** Save as `res://battle/weathers/ash.gd`. As a status, an `_init()` takes no argument; here `holder` is null, the weather being everyone's.
+
+   ```gdscript
+   ## Ash: Fire moves at 1.2 times their damage; all but Fire types lose a
+   ## sixteenth of their HP at each turn's end.
+   extends WgBattleEffect
+
+
+   func mod1_multiplier(
+   	_user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool
+   ) -> float:
+   	return 1.2 if move.type == &"fire" else 1.0
+
+
+   func on_end_turn_event(battle: WgBattle) -> void:
+   	for battler in battle.fighting():
+   		if not battler.has_type(&"fire") and not battle.is_over():
+   			battle.hurt(battler, maxi(battler.max_hp / 16, 1))
+   ```
+
+2. **Register it** as the game starts:
+
+   ```gdscript
+   Wildgrass.battles.register_effect(&"weather", &"ash", preload("res://battle/weathers/ash.gd"))
+   ```
+
+3. **Start it**, any of these ways:
+   - **A move**: its id the weather's name (`ash`), its `effect` `weather` ([Add a move](Add-a-move)). The trainers' AI weighs it as Rain Dance.
+   - **The map**: `category` `ash` on its weather ([Add weather](Add-weather)). It is then on from the start, unsaid, and lasts the whole battle.
+   - **Your code**: `battle.start_weather(&"ash", holder)`, from an ability's `on_switch_event()` for example. It works for the engine's weathers too, and follows the rules of a move: false if that weather is on already; a primal weather refuses it, saying so; the Pokémon given, which may be left out, lengthens the engine's with its rock.
+
+The engine keeps the count: it lasts `weather_turns` of the `battle` config (5), the turn it starts counted; its effect does nothing on the last. No rock lengthens yours. One weather is on at a time; while Air Lock or Cloud Nine is on the field, your effect is not asked, and the turns go on.
+
+**Its words**, in your translations: `wg.battle.ash` as it starts, `wg.battle.ash.ended` as it ends. Its animation: an `ash` row in `weathers` of the animations' table ([Animate moves in battle](Animate-moves-in-battle)).
+
+What reads any weather reads yours: Moonlight heals less, Weather Ball is stronger (it stays Normal).
+
+**Replacing one of the engine's.** Registered under `rain`, your script takes the place of all that the engine's rain does itself: Water moves strengthened and Fire moves weakened; under `sandstorm`, its damage and the Rock types' defense. Its words as it starts and ends, its turns and its rock stay, and so does what reads the weather by its name: Swift Swim, Thunder, Hydration, Solar Beam…
+
 ## The hooks
 
 Asked of every effect concerned, in this order: the battlers' own effects (confusion…), their statuses, their sides' effects (walls, Mist), the weather, the terrain, the field's effects, the battlers' abilities, their allies' abilities that reach allies, then their held items; battlers fastest first.
@@ -211,7 +254,7 @@ Replacing one of these ids with your own script replaces the engine's effect.
 
 ## Check it
 
-Play a battle made in code and look for the `ability` and `item` events (the banners) and your words (see [Drive a battle in code](Drive-a-battle-in-code)). `Wildgrass.battles.effect_script(&"ability", &"filter")` returns the script registered, or null; for a `&"status"`, only your game's own.
+Play a battle made in code and look for the `ability` and `item` events (the banners) and your words (see [Drive a battle in code](Drive-a-battle-in-code)). `Wildgrass.battles.effect_script(&"ability", &"filter")` returns the script registered, or null; for a `&"status"` or a `&"weather"`, only your game's own.
 
 ## See also
 

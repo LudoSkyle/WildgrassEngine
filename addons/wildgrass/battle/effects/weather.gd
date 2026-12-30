@@ -21,6 +21,11 @@
 ## winds end at an end of turn with no Delta Stream on the field. Their
 ## readers count extremely harsh sunlight as sun, heavy rain as rain
 ## (`COUNTS_AS`), as the reference's.
+##
+## A game's own (`register_effect(&"weather", …)`) is the same, counting its
+## turns and saying `wg.battle.<weather>` as it starts, `.ended` as it ends,
+## and carries the game's effect (`own`), asked with it while it is felt.
+## Registered under one of the engine's, all that one does falls.
 extends WgBattleEffect
 
 const _OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach.gd")
@@ -114,13 +119,31 @@ const SPARED_ITEM := &"safety_goggles"
 ## Turns left, this one counted; below 0, it never ends (the map's).
 var turns := 0
 ## False while Air Lock or Cloud Nine is on the field: it does nothing but
-## count its turns. Set each time the effects are asked.
+## count its turns; false too with a game's own effect. Set each time the
+## effects are asked.
 var felt := true
+## The game's effect of this weather; null for the engine's.
+var own: WgBattleEffect
 
 
 func _init(weather: StringName, weather_turns: int) -> void:
 	name = weather
 	turns = weather_turns
+
+
+## `weather` for `weather_turns` in `battle`, with the game's effect if it
+## registered one.
+static func make(battle: WgBattle, weather: StringName, weather_turns: int) -> WgBattleEffect:
+	var made := new(weather, weather_turns)
+	made.current_battle = battle
+	made.own = _BattleField.make_effect(battle, &"weather", weather, null)
+	return made
+
+
+## The weather `move` starts: the engine's moves' (`moves`), else the
+## game's own of the move's id; empty if none.
+static func of_move(battle: WgBattle, move: WgMove, moves: Dictionary) -> StringName:
+	return moves.get(move.id, move.id if _is_own(battle, move.id) else &"")
 
 
 ## `weather` starts in place of the weather on, with its words: for 5 turns
@@ -130,10 +153,14 @@ func _init(weather: StringName, weather_turns: int) -> void:
 ## Pulse). Brought `by_ability`, it never ends when the `rules` config's
 ## `ability_weather_ends` is off. False, with nothing done, if it is already on. Refused by a
 ## primal weather (`refusal()`), nothing starts and its words are said:
-## true, as the reference's move, which does not fail.
+## true, as the reference's move, which does not fail. A weather neither the
+## engine nor the game knows is logged: false.
 static func start(
 	battle: WgBattle, weather: StringName, user: WgBattler, words := "", by_ability := false
 ) -> bool:
+	if not STARTED.has(weather) and not _is_own(battle, weather):
+		battle.log.warn(&"battle", "unknown weather '%s', not started" % weather)
+		return false
 	if battle.weather != null and battle.weather.name == weather:
 		return false
 	var refused := refusal(battle, weather)
@@ -145,17 +172,16 @@ static func start(
 		if PRIMAL.has(weather) or (by_ability and not battle.rules.ability_weather_ends)
 		else (
 			battle.config.weather_rock_turns
-			if user != null and user.active_item(battle) == ROCKS.get(weather, &"")
+			if (user != null and ROCKS.has(weather) and user.active_item(battle) == ROCKS[weather])
 			else battle.config.weather_turns
 		)
 	)
 	if battle.weather != null:
 		battle.weather.kill()
-	battle.weather = new(weather, turns_on)
-	battle.weather.current_battle = battle
+	battle.weather = make(battle, weather, turns_on)
 	_BattleAnimate.play(battle, null, &"weathers", weather)
 	if words.is_empty():
-		battle.say(STARTED[weather])
+		battle.say(_words(battle, weather))
 	else:
 		battle.say(words, {"pokemon": user.name()}, user)
 	_BattleField.tell_weather(battle)
@@ -187,8 +213,7 @@ static func end(battle: WgBattle) -> void:
 		return
 	battle.weather = null
 	gone.kill()
-	if STARTED.has(gone.name):
-		battle.say(STARTED[gone.name] + ".ended")
+	_say_ended(battle, gone.name)
 	_BattleField.tell_weather(battle)
 
 
@@ -197,6 +222,13 @@ static func end(battle: WgBattle) -> void:
 ## The item has no effect of its own.
 static func sheltered(battle: WgBattle, battler: WgBattler, weather: StringName) -> bool:
 	return FACTORS.has(weather) and battler.active_item(battle) == &"utility_umbrella"
+
+
+## The game's effect goes with it.
+func kill() -> void:
+	super()
+	if own != null:
+		own.kill()
 
 
 func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
@@ -269,8 +301,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 				end(battle)
 			else:
 				kill()
-				if STARTED.has(name):
-					battle.say(STARTED[name] + ".ended")
+				_say_ended(battle, name)
 			return
 	if name in TURN_EFFECTS:
 		var fighting := battle.fighting()
@@ -282,6 +313,24 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if felt and RAGING.has(name):
 		battle.say(RAGING[name])
 		_hurt_all(battle)
+
+
+## True if the game registered an effect for `weather`.
+static func _is_own(battle: WgBattle, weather: StringName) -> bool:
+	return (
+		battle.procedures != null and battle.procedures.effect_script(&"weather", weather) != null
+	)
+
+
+## The key said as `weather` starts; empty for one no one knows.
+static func _words(battle: WgBattle, weather: StringName) -> String:
+	return STARTED.get(weather, "wg.battle." + weather if _is_own(battle, weather) else "")
+
+
+static func _say_ended(battle: WgBattle, weather: StringName) -> void:
+	var words := _words(battle, weather)
+	if not words.is_empty():
+		battle.say(words + ".ended")
 
 
 ## True if a sandstorm or hail spares `battler`.

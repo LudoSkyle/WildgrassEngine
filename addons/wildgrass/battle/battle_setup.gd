@@ -75,8 +75,8 @@ var surfing := false
 var in_cave := false
 var night := false
 ## The weather on at the start, for the whole battle, unsaid (step 6b):
-## `rain`, `sunny`, `sandstorm`, `hail`, `snow`, `fog`; empty, none. `play()` sets
-## the map's.
+## `rain`, `sunny`, `sandstorm`, `hail`, `snow`, `fog`, or one the game
+## registered; empty, none. `play()` sets the map's.
 var weather: StringName = &""
 ## Where the battle is fought (design 41, batch 12), as the reference's
 ## location: `grass`, `cave`, `water`… (Secret Power's effect); empty,
