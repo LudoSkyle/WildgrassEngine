@@ -59,6 +59,30 @@ func _until(reached: Callable) -> void:
 	assert_bool(reached.call()).is_true()
 
 
+func _until_said(text: String) -> void:
+	await _until(
+		func() -> bool:
+			return _world.dialogue.is_open() and _world.dialogue.box.shown_text() == text
+	)
+	for _frame in 2:
+		await get_tree().process_frame
+
+
+## Types the gift's code from the menu's first line.
+func _type_code() -> void:
+	_press("ui_accept")
+	assert_object(_world.screens.top()).is_instanceof(WgNamingScreen)
+	for letter in "spring":
+		var key := InputEventKey.new()
+		key.unicode = letter.unicode_at(0)
+		key.pressed = true
+		_world.screens.handle_input(key)
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	_world.screens.handle_input(enter)
+
+
 func _commands() -> Array[WgEventCommand]:
 	return [WgEventMysteryGift.new(), EventTests.switch_on()] as Array[WgEventCommand]
 
@@ -98,17 +122,7 @@ func test_a_game_saved_by_a_gift_under_an_event_loads_with_it_the_menu_closed_an
 	_world.save.new_game(1)
 	_world.events.start(_giver())
 	await _until(func() -> bool: return _world.screens.top() is WgMysteryGiftScreen)
-	_press("ui_accept")
-	assert_object(_world.screens.top()).is_instanceof(WgNamingScreen)
-	for letter in "spring":
-		var key := InputEventKey.new()
-		key.unicode = letter.unicode_at(0)
-		key.pressed = true
-		_world.screens.handle_input(key)
-	var enter := InputEventKey.new()
-	enter.keycode = KEY_ENTER
-	enter.pressed = true
-	_world.screens.handle_input(enter)
+	_type_code()
 	await _until(func() -> bool: return _world.screens.top() is WgMysteryGiftOpeningScreen)
 	assert_bool(_world.save.has(1)).is_true()
 	# The game is quit as the gift opens, started again, then loaded.
@@ -127,9 +141,16 @@ func test_a_game_saved_by_a_gift_under_an_event_loads_with_it_the_menu_closed_an
 	assert_bool(_has_gone_on()).is_false()
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
 	assert_bool(_world.services.mystery_gifts.has_received(&"spring")).is_true()
-	# The event is free to start again.
+	# The event is free to start again; the same code gives nothing more.
 	_world.events.start(_giver())
 	await _until(func() -> bool: return _world.screens.top() is WgMysteryGiftScreen)
+	_type_code()
+	await _until_said("You have received this gift already.")
+	_press("ui_accept")
+	await _until_said("Do you want to enter a code again?")
+	_press("ui_cancel")
+	await _until(func() -> bool: return not _world.dialogue.is_open())
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
 	_press("ui_cancel")
 	await _until(_has_gone_on)
 

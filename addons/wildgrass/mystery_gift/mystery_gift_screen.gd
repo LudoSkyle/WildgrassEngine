@@ -148,7 +148,7 @@ func _on_input(event: InputEvent) -> bool:
 ## Closed while it looks for a gift: the answer gives nothing.
 func _on_close() -> void:
 	if _teller != null:
-		_teller.give_up()
+		_teller.stop()
 
 
 ## Asks for a code until its gift is received, or the player gives up; an

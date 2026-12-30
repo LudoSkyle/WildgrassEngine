@@ -43,16 +43,21 @@ func wait_for(text: String, work: Callable) -> Variant:
 	gave_up = false
 	await _dialogue.say(text, {"hold": true})
 	if gave_up or is_over():
-		is_waiting = false
+		_end_wait()
 		return null
 	var start := Time.get_ticks_msec()
 	var found: Variant = await work.call()
 	while not gave_up and not is_over() and Time.get_ticks_msec() - start < seconds * 1000.0:
 		await (_screen.get_ref() as WgScreen).get_tree().process_frame
-	is_waiting = false
-	if not is_over():
-		_dialogue.close()
+	_end_wait()
 	return found
+
+
+## Takes the wait's message away; one said since by something else stays.
+func _end_wait() -> void:
+	is_waiting = false
+	if not _dialogue.is_busy():
+		_dialogue.close()
 
 
 ## Gives up what `wait_for()` waits for.
@@ -61,6 +66,16 @@ func give_up() -> void:
 		return
 	gave_up = true
 	_gifts.cancel()
+
+
+## Called as the screen closes: gives up, the wait's message with it. The
+## screen freed, nothing would take it away.
+func stop() -> void:
+	if not is_waiting:
+		return
+	give_up()
+	if is_waiting:
+		_dialogue.close()
 
 
 ## True once the screen is closed or gone: nothing more is said.

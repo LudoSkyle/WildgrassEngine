@@ -145,6 +145,27 @@ func test_a_code_looked_for_shows_in_its_window_then_its_gift_opens() -> void:
 	assert_bool((screen.get_node(^"List") as Control).visible).is_true()
 
 
+func test_the_code_s_naming_screen_shows_gift_char_if_the_project_has_it() -> void:
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	_world.turn_on()
+	_world.press("ui_accept")
+	var naming := _world.screens.top() as WgNamingScreen
+	assert_bool((naming.get_node(naming.character) as Control).visible).is_false()
+	assert_array(_world.warnings()).is_empty()
+	_world.type("")
+	await _world.until_top(&"mystery_gift")
+	await _world.frames_pass(2)
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/characters")
+	Image.create(128, 192, false, Image.FORMAT_RGBA8).save_png(
+		_world.sandbox.root + "graphics/characters/gift_char.png"
+	)
+	_world.press("ui_accept")
+	naming = _world.screens.top() as WgNamingScreen
+	var shown := naming.get_node(naming.character) as TextureRect
+	assert_bool(shown.visible).is_true()
+	assert_vector(shown.texture.get_size()).is_equal(Vector2(32, 48))
+
+
 func test_the_list_draws_its_lines_its_arrow_and_its_bar() -> void:
 	for number in 8:
 		(_source.gifts as Array).append(World.gift("g%d" % number, {"title": "G%d" % number}))

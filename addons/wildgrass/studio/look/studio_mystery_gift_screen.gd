@@ -7,6 +7,7 @@ extends WgMysteryGiftScreen
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _Parts := preload("res://addons/wildgrass/studio/look/studio_mystery_gift_parts.gd")
 
 const LINES_AT: Array[Vector2] = [Vector2(43, 77), Vector2(43, 108), Vector2(43, 139)]
@@ -89,6 +90,12 @@ func _make_line(at: int, text: String) -> Control:
 	written.text = text
 	_Look.follow_shadow(written)
 	return line
+
+
+## The project's sheet `gift_char`; none without it.
+func _code_picture() -> Texture2D:
+	var folder := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/"))
+	return _Look.read_picture(folder.path_join("characters/%s.png" % _StudioEvents.GIFT_SHEET))
 
 
 func _show_cursor() -> void:

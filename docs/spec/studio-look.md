@@ -637,3 +637,14 @@ Tests: `tests/studio/mystery_gift_look_test.gd::test_a_gift_opens_through_its_fi
 
 Tests: `tests/studio/mystery_gift_look_test.gd::test_the_importer_copies_the_pictures`,
 `tests/studio/mystery_gift_look_test.gd::test_the_screens_open_without_a_picture_of_studio_s`
+
+### SLK-052 The code's naming screen shows the project's character `gift_char`
+
+Its sheet, copied by the import if the project has it.
+
+- **Given** `characters/gift_char.png`, **when** the code is asked for,
+  **then** its first cell stands on the naming screen; without it, no
+  character and nothing logged.
+
+Tests: `tests/studio/mystery_gift_look_test.gd::test_the_code_s_naming_screen_shows_gift_char_if_the_project_has_it`,
+`tests/studio/maps_data_test.gd::test_the_mystery_gifts_character_is_copied_if_the_project_has_it`

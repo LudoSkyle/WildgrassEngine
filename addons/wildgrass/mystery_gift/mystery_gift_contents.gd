@@ -5,6 +5,8 @@ class_name WgMysteryGiftContents
 extends Control
 
 const SHOWN := 4
+## A line's height in the engine's look.
+const LINE := 34
 const EGG_TEXT := "wg.pokemon.egg"
 
 ## Everything the gift held, each `{icon, name, count}`.
@@ -103,12 +105,12 @@ func _make_slot(slot: int) -> Control:
 	var made := HBoxContainer.new()
 	made.name = "Slot%d" % slot
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	made.position = Vector2(0, slot * 26)
+	made.position = Vector2(0, slot * LINE)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
-	icon.custom_minimum_size = Vector2(24, 24)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# Its own size, a pixel for a pixel.
+	icon.custom_minimum_size = Vector2(32, 32)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	made.add_child(icon)
 	for part: String in ["Count", "Name"]:
 		var written := Label.new()

@@ -101,6 +101,10 @@ func test_a_gift_opens_on_its_pokemon_its_eggs_then_its_items_four_a_page() -> v
 	var icon: Texture2D = held.things[0]["icon"]
 	assert_vector(icon.get_size()).is_equal(Vector2(16, 16))
 	assert_object(held.things[2]["icon"]).is_same(_world.potion_icon)
+	# Drawn a pixel for a pixel, whatever its size.
+	var drawn := held.get_node(^"Slot0/Icon") as TextureRect
+	assert_int(drawn.stretch_mode).is_equal(TextureRect.STRETCH_KEEP_CENTERED)
+	assert_vector(drawn.custom_minimum_size).is_equal(Vector2(32, 32))
 	_world.press("ui_cancel")
 	assert_array([screen.is_unfolded, screen.is_closed()]).is_equal([false, false])
 	_world.press("ui_accept")
@@ -132,8 +136,16 @@ func test_the_pointer_opens_a_gift_and_turns_its_pages() -> void:
 	Mouse.press_on(screen.get_node("Panel/Rows/List").get_child(1) as Control)
 	assert_array([screen.cursor, screen.is_unfolded]).is_equal([1, true])
 	var held := screen.get_node(screen.contents) as WgMysteryGiftContents
-	assert_str(screen._pointer_key("down")).is_equal("right")
-	assert_int(held.pages()).is_equal(2)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(held.page).is_equal(1)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_UP)
+	assert_int(held.page).is_equal(0)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_RIGHT)
+	assert_array([screen.is_unfolded, screen.is_closed()]).is_equal([false, false])
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_UP)
+	assert_int(screen.cursor).is_equal(0)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_RIGHT)
+	assert_bool(screen.is_closed()).is_true()
 
 
 func test_a_gift_opens_step_by_step_no_key_taken() -> void:
@@ -166,9 +178,9 @@ func test_a_gift_opens_step_by_step_no_key_taken() -> void:
 	_world.press("ui_accept")
 	await _world.until_top(&"mystery_gift_opening")
 	var held := screen.get_node(screen.contents) as WgMysteryGiftContents
-	_world.press("ui_right")
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_DOWN)
 	assert_int(held.page).is_equal(1)
-	_world.press("ui_cancel")
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_RIGHT)
 	assert_bool(screen.is_closed()).is_true()
 
 

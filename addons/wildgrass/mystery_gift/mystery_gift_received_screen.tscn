@@ -51,7 +51,7 @@ layout_mode = 2
 
 [node name="Contents" type="Control" parent="Panel/Rows"]
 visible = false
-custom_minimum_size = Vector2(0, 104)
+custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2")

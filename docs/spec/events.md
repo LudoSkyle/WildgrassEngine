@@ -457,7 +457,8 @@ running list (SAV-065).
 - **Given** an event that opens the menu then turns a switch on, a code
   typed, **when** the game is quit as the gift opens, started again and
   loaded, **then** no screen, the switch off, the gift there once; the event
-  started again opens the menu.
+  started again opens the menu, where the same code is refused as received
+  already and gives nothing more.
 
 Tests: `tests/events/mystery_gift_command_test.gd::test_a_game_saved_by_a_gift_under_an_event_loads_with_it_the_menu_closed_and_the_event_free`
 

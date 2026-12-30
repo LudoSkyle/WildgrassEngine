@@ -428,7 +428,7 @@ Tests: `tests/mystery_gift/online_list_test.gd::test_the_game_s_source_takes_the
 
 Four, each replaceable: `mystery_gift` (the menu and the code),
 `mystery_gift_online`, `mystery_gift_received`, `mystery_gift_opening`. Their
-look in a Studio project: SLK-045 to SLK-051.
+look in a Studio project: SLK-045 to SLK-052.
 
 ### GFT-033 `open()` opens the menu, and waits until the player leaves it
 
@@ -512,10 +512,23 @@ list is being received, cancel does nothing.
 
 Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_cancel_gives_up_a_code_looked_for_its_late_answer_gives_nothing`,
 `tests/mystery_gift/mystery_gift_screens_test.gd::test_the_menu_closed_as_a_code_is_looked_for_receives_nothing`,
-`tests/mystery_gift/mystery_gift_screens_test.gd::test_cancel_gives_up_the_list_looked_for`
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_menu_closed_as_the_wait_is_still_being_written_leaves_no_message`,
+`tests/mystery_gift/mystery_gift_online_screen_test.gd::test_cancel_gives_up_the_list_looked_for`
 
 Why: the reference waits for its server with no way out; an address may be
 slow for up to a minute. Chosen 2026-12-30.
+
+### GFT-048 Closed or freed at any moment, nothing is stuck
+
+While a gift is looked for, a message is written or read, or a gift opens: a
+wait's message goes with its screen, any other is read as usual, `open()`
+ends, and the menu can be opened again.
+
+- **Given** the menu and the opening freed as the gift opens, **when** the
+  message under way is read, **then** no screen is left, the gift is the
+  player's, and the menu opens again.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_closed_or_freed_at_any_moment_nothing_is_stuck_and_the_menu_opens_again`
 
 ### GFT-040 The list shows six gifts at a time; one taken is received and the list closes
 
@@ -528,23 +541,23 @@ first gift and down on the last do nothing.
 - **Given** 8 gifts, **when** down is pressed 6 times, **then** the second to
   the seventh show, the seventh under the cursor.
 
-Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_a_gift_of_the_list_is_received_then_no_longer_there`,
-`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_list_shows_six_gifts_and_follows_the_cursor`,
-`tests/mystery_gift/mystery_gift_screens_test.gd::test_a_gift_of_the_list_refused_says_why_and_the_list_closes`
+Tests: `tests/mystery_gift/mystery_gift_online_screen_test.gd::test_a_gift_of_the_list_is_received_then_no_longer_there`,
+`tests/mystery_gift/mystery_gift_online_screen_test.gd::test_the_list_shows_six_gifts_and_follows_the_cursor`,
+`tests/mystery_gift/mystery_gift_online_screen_test.gd::test_a_gift_of_the_list_refused_says_why_and_the_list_closes`
 
 ### GFT-041 No gift to choose from, or no answer, is said; an empty list never shows
 
 - **Given** a source of no gift, **when** the list is opened, **then** "No
   gift was found."; one that does not answer, "No answer…"; read, the menu.
 
-Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_no_gift_left_or_no_answer_is_said_never_an_empty_list`
+Tests: `tests/mystery_gift/mystery_gift_online_screen_test.gd::test_no_gift_left_or_no_answer_is_said_never_an_empty_list`
 
 ### GFT-042 Leaving the list is asked, "No" under the cursor
 
 - **Given** the list, **when** cancel then confirm are pressed, **then** the
   list is still there; yes chosen, the menu.
 
-Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_leaving_the_list_is_asked_no_under_the_cursor`
+Tests: `tests/mystery_gift/mystery_gift_online_screen_test.gd::test_leaving_the_list_is_asked_no_under_the_cursor`
 
 ### GFT-043 The gifts received show the newest first, without a date
 
@@ -561,7 +574,8 @@ Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_the_gifts_receive
 
 Confirm opens it, cancel closes it, then the screen. Left and right turn its
 pages, from the last to the first. An egg shows as "Egg", not its species.
-What the game has no more shows its id, without a picture.
+What the game has no more shows its id, without a picture. A picture is
+drawn a pixel for a pixel.
 
 - **Given** an Aquamon, a Leafmon's egg, 3 Potions and 2 other items,
   **when** the gift is opened, **then** Aquamon, Egg, x3 Potion and one more; right, the last; right, the
@@ -594,6 +608,7 @@ its pages; elsewhere it is up and down.
   opens.
 
 Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_the_pointer_moves_the_cursor_and_takes_a_line`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_right_button_cancels_and_the_wheel_steps`,
 `tests/mystery_gift/mystery_gift_received_test.gd::test_the_pointer_opens_a_gift_and_turns_its_pages`
 
 ### GFT-047 A title is shown as written, never read as a tag

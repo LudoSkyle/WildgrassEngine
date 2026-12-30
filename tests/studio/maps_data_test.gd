@@ -195,6 +195,16 @@ func test_a_berry_tree_s_place_is_solid_and_faced_planted_or_not() -> void:
 		event.free()
 
 
+func test_the_mystery_gifts_character_is_copied_if_the_project_has_it() -> void:
+	_importer._events_reader().sheets_folder = _world.sandbox.root + "graphics/game_characters"
+	_world.sandbox.write("graphics/characters/gift_char.png", "sheet")
+	var none: Array[String] = []
+	assert_array(_importer.media.write_sheets(_importer._events_reader(), [], none)).is_equal(
+		[_world.sandbox.root + "graphics/game_characters/gift_char.png"]
+	)
+	assert_array(_importer.media.problems).is_empty()
+
+
 func test_studio_s_characters_shadow_is_copied_if_the_project_has_it() -> void:
 	_importer._events_reader().sheets_folder = _world.sandbox.root + "graphics/game_characters"
 	var none: Array[String] = []

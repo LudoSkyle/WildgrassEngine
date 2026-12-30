@@ -176,7 +176,7 @@ func _on_input(event: InputEvent) -> bool:
 ## Closed while it looks for them: the answer is ignored.
 func _on_close() -> void:
 	if _teller != null:
-		_teller.give_up()
+		_teller.stop()
 
 
 func _step(direction: int) -> void:

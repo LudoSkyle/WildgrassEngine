@@ -1,15 +1,13 @@
 extends GdUnitTestSuite
 
-# The mystery gifts' screens: the menu and its codes, the list on the
-# Internet, what is said when a gift cannot be received or the game saved,
-# and what closes under a question.
+# The mystery gifts' menu and its codes: what is said when a gift cannot be
+# received or the game saved, and the screens closed at any moment.
 
 const World := preload("res://tests/support/gift_screens_world.gd")
 const Mouse := preload("res://tests/support/mouse.gd")
 
 const SEARCHING := "Looking for gifts…"
 const AGAIN := "Do you want to enter a code again?"
-const NONE := "No gift was found."
 
 var _world: World
 var _gifts: WgMysteryGiftsService
@@ -95,7 +93,12 @@ func test_the_menu_s_cursor_goes_round_and_opens_the_line() -> void:
 
 func test_opened_again_meanwhile_the_menu_does_nothing() -> void:
 	_world.turn_on()
-	await _gifts.open()
+	var ended := []
+	var again := func() -> void:
+		await _gifts.open()
+		ended.append(true)
+	again.call()
+	assert_array(ended).is_equal([true])
 	assert_array(_world.names()).is_equal([&"mystery_gift"])
 
 
@@ -182,6 +185,12 @@ func test_a_gift_the_game_cannot_save_is_said_received_then_not_saved() -> void:
 	_world.story.set_flag(&"save_disabled")
 	_type("spring")
 	await _world.until_said(SEARCHING)
+	var said := []
+	var opened := func() -> bool:
+		said.append(_world.box_said())
+		return _world.top() == &"mystery_gift_opening"
+	await _world.until(opened)
+	assert_array(said).not_contains(["Saving…"])
 	await _world.pass_opening()
 	await _world.until_said("The game could not be saved.")
 	assert_bool(_gifts.has_received(&"spring")).is_true()
@@ -216,94 +225,102 @@ func test_the_menu_closed_as_a_code_is_looked_for_receives_nothing() -> void:
 	_source.answer()
 	await _world.frames_pass(3)
 	assert_array(_gifts.received()).is_empty()
-	assert_array(_world.names()).not_contains([&"mystery_gift_opening"])
+	assert_array(_world.names()).is_empty()
 
 
-func test_a_gift_of_the_list_is_received_then_no_longer_there() -> void:
-	await _open_list([World.gift("one", {"title": "One"}), World.gift("two", {"title": "Two"})])
-	assert_array(_lines(_online())).is_equal(["One", "Two"])
-	_world.press("ui_down")
-	_world.press("ui_accept")
-	await _world.until_said("Receiving your gift…")
-	await _world.pass_opening()
-	await _world.until_top(&"mystery_gift")
-	assert_bool(_gifts.has_received(&"two")).is_true()
-	_world.press("ui_accept")
-	await _world.until_said("Choose the gift you want.")
-	assert_array(_lines(_online())).is_equal(["One"])
-
-
-func test_a_gift_of_the_list_refused_says_why_and_the_list_closes() -> void:
-	await _open_list([World.gift("two", {"creatures": [{"id": "aquamon"}]})])
-	_world.leave_room(0)
-	_world.press("ui_accept")
-	await _world.until_said(_world.texts.label("wg.shop.no_room"))
-	_world.press("ui_accept")
-	await _world.until_top(&"mystery_gift")
+func test_the_menu_closed_as_the_wait_is_still_being_written_leaves_no_message() -> void:
+	_world.dialogue.config().letters_per_second = 200.0
+	_source.by_code = {"SUMMER": World.gift("summer")}
+	_gifts.source = _source
+	_type("summer")
+	await _world.until(func() -> bool: return _world.dialogue.is_open())
+	_menu().close()
+	await _world.until(func() -> bool: return _world.names().is_empty())
+	assert_array(_source.asked).is_empty()
 	assert_array(_gifts.received()).is_empty()
 
 
-func test_no_gift_left_or_no_answer_is_said_never_an_empty_list() -> void:
+func test_closed_or_freed_at_any_moment_nothing_is_stuck_and_the_menu_opens_again(
+	stage: String,
+	is_freed: bool,
+	_test_parameters := [
+		["wait", false],
+		["wait", true],
+		["writing", true],
+		["refusal", false],
+		["refusal", true],
+		["opening", false],
+		["opening", true],
+		["received", true],
+		["list wait", false],
+		["list wait", true],
+		["list", true]
+	]
+) -> void:
 	_gifts.source = _source
-	for answer: Array in [
-		[[], NONE],
-		[null, "No answer. Check your Internet connection and try again."],
-	]:
-		_source.gifts = answer[0]
+	_source.gifts = [World.gift("one")]
+	_source.is_slow = stage in ["wait", "list wait"]
+	if stage == "writing":
+		_world.dialogue.config().letters_per_second = 200.0
+	if stage.begins_with("list"):
 		_world.turn_on()
 		_world.press("ui_down")
 		_world.press("ui_accept")
-		await _world.until_said(SEARCHING)
-		assert_bool((_online().get_node("Panel") as Control).visible).is_false()
-		await _world.until_said(answer[1])
-		_world.press("ui_accept")
-		await _world.until_top(&"mystery_gift")
-		_world.press("ui_cancel")
+	else:
+		_type("spring" if stage in ["opening", "received"] else "nope")
+	match stage:
+		"wait", "list wait":
+			await _world.until(func() -> bool: return not _source.asked.is_empty())
+		"writing":
+			await _world.until(func() -> bool: return _world.dialogue.is_open())
+		"refusal":
+			await _world.until_said("This code opens nothing. Check it and try again.")
+		"opening", "received":
+			await _world.until_top(&"mystery_gift_opening")
+		"list":
+			await _world.until_said("Choose the gift you want.")
+	if stage == "received":
+		(_world.screens.top() as WgMysteryGiftOpeningScreen)._process(10.0)
+		await _world.until_said("You received the gift Spring!")
+	for screen in _world.screens.stack():
+		if String(screen.screen_name).begins_with("mystery_gift"):
+			if is_freed:
+				screen.free()
+			else:
+				screen.close()
+	_source.answer()
+	# A message under way is read as any other.
+	var free := func() -> bool:
+		if _world.dialogue.is_busy():
+			_world.press("ui_accept")
+		return _world.names().is_empty() and not _world.dialogue.is_busy()
+	await _world.until(free)
+	await _world.frames_pass(3)
+	assert_array(_world.names()).is_empty()
+	assert_bool(_world.is_left).is_true()
+	assert_int(_gifts.received().size()).is_equal(1 if stage in ["opening", "received"] else 0)
+	_source.is_slow = false
+	_world.dialogue.config().letters_per_second = 0.0
+	_type("nope")
+	await _world.until_said("This code opens nothing. Check it and try again.")
 
 
-func test_cancel_gives_up_the_list_looked_for() -> void:
-	_source.is_slow = true
-	_gifts.source = _source
-	_world.turn_on()
-	_world.press("ui_down")
-	_world.press("ui_accept")
-	await _world.until(func() -> bool: return not _source.asked.is_empty())
-	_world.press("ui_cancel")
-	await _world.until_top(&"mystery_gift")
-	assert_array(_source.asked).is_equal(["list", "cancel"])
-
-
-func test_leaving_the_list_is_asked_no_under_the_cursor() -> void:
-	await _open_list([World.gift("one")])
-	_world.press("ui_cancel")
+func test_the_right_button_cancels_and_the_wheel_steps() -> void:
+	var gifts := [World.gift("one"), World.gift("two")]
+	await _open_list(gifts)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(_online().cursor).is_equal(1)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_UP)
+	assert_int(_online().cursor).is_equal(0)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_RIGHT)
 	await _world.until_said("Do you want to stop here?")
-	_world.press("ui_accept")
-	await _world.until_top(&"mystery_gift_online")
-	_world.press("ui_cancel")
-	await _world.until_said("Do you want to stop here?")
 	_world.press("ui_up")
 	_world.press("ui_accept")
 	await _world.until_top(&"mystery_gift")
-	assert_array(_gifts.received()).is_empty()
-
-
-func test_the_list_shows_six_gifts_and_follows_the_cursor() -> void:
-	var many := []
-	for number in 8:
-		many.append(World.gift("g%d" % number, {"title": "G%d" % number}))
-	await _open_list(many)
-	var screen := _online()
-	_world.press("ui_up")
-	assert_int(screen.cursor).is_equal(0)
-	for _step in 6:
-		_world.press("ui_down")
-	assert_array([screen.cursor, screen.offset]).is_equal([6, 1])
-	assert_array(_lines(screen)).is_equal(["G1", "G2", "G3", "G4", "G5", "G6"])
-	for _step in 3:
-		_world.press("ui_down")
-	assert_array([screen.cursor, screen.offset]).is_equal([7, 2])
-	_world.press("ui_up")
-	assert_array([screen.cursor, screen.offset]).is_equal([6, 2])
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_WHEEL_DOWN)
+	assert_int(_menu().cursor).is_equal(2)
+	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_RIGHT)
+	assert_bool(_world.is_left).is_true()
 
 
 func test_the_pointer_moves_the_cursor_and_takes_a_line() -> void:
