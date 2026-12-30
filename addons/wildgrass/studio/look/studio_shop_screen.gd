@@ -232,6 +232,9 @@ func _show_good() -> void:
 
 func _show_money(amount: int) -> void:
 	super._show_money(amount)
+	var title := get_node_or_null(^"Money/Title") as Label
+	if title != null:
+		title.text = "%s :" % texts.label(shops.money_text(money_title_text))
 	var amount_label := get_node_or_null(money) as Label
 	if amount_label != null and look != null:
 		amount_label.position.x = (MONEY_AMOUNT_BOX.end.x - _Text.width_of(look, amount_label.text))
@@ -294,7 +297,6 @@ func _build(for_pokemon: bool) -> void:
 	window.name = "Money"
 	var title := _plain(window, MONEY_TITLE_BOX, -1)
 	title.name = "Title"
-	title.text = "%s :" % services.texts.label(money_title_text)
 	var amount := _plain(window, MONEY_AMOUNT_BOX, -1)
 	amount.name = "Amount"
 	money = get_path_to(amount)

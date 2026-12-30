@@ -17,6 +17,17 @@ const GOODS: Array[StringName] = [&"poke_ball", &"potion", &"bell", &"tm06"]
 var _world: World
 
 
+## A game's service: 7 tickets.
+class TicketShops:
+	extends WgShopsService
+
+	func money() -> int:
+		return 7
+
+	func money_text(key: String) -> String:
+		return {"wg.money.title": "Tickets", "wg.money.amount": "{money} T"}.get(key, key)
+
+
 func before_test() -> void:
 	StudioWords.add()
 	_world = World.new(self)
@@ -333,6 +344,15 @@ func test_the_money_window_its_title_and_the_amount_against_the_right_in_white()
 	_world.bag.spend(500)
 	assert_str(amount.text).is_equal("$500")
 	assert_float(amount.position.x).is_equal(118.0 - 23)
+
+
+func test_the_money_window_says_the_shop_s_currency_its_words_the_game_s() -> void:
+	_world.services.shops = TicketShops.new(
+		_world.logger, _world.config, _world.items, _world.bag, _world.screens, _world.species
+	)
+	var screen := _world.shop([&"poke_ball"], {"currency": &"tickets"}) as WgShopScreen
+	assert_str((_node(screen, "Money/Title") as Label).text).is_equal("Tickets :")
+	assert_str((_node(screen, "Money/Amount") as Label).text).is_equal("7 T")
 
 
 func test_the_reference_s_unshadowed_texts_have_no_shadow_its_names_theirs() -> void:

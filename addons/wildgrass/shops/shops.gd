@@ -1,7 +1,11 @@
+# gdlint: disable=max-public-methods
+# The service a game's scripts call into, and the money it may answer for.
 ## Shops (feature 34): the goods a shop shows and at what price, how many
 ## the player may buy, and the stocks of limited shops, saved with the game.
 ## The `shop` screen (`WgShopScreen`) asks and buys; the money is the bag's
-## (`Wildgrass.bag.money`, `spend()`).
+## (`Wildgrass.bag.money`, `spend()`), unless a game replaces the service
+## and answers otherwise for a `currency` (`money()`, `pay()`, `earn()`,
+## `max_money()`, `money_text()`).
 ##
 ## A shop's goods are item ids, or the id of a limited shop made by
 ## `stock()`: its items and how many of each are left. A Pokémon shop's
@@ -18,8 +22,16 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 
 ## A good's count in a shop with no stock.
 const UNLIMITED := -1
+## The words of an amount of money, as the message box writes a cost.
+const _AMOUNT := "wg.money.amount"
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
+## What the shop open now is paid in, or the bag open to sell, the one on
+## top: the `currency` it was opened with; empty: the bag's money, and with
+## none open. Read from the screens open, so never left from a shop gone.
+var currency: StringName:
+	get:
+		return _currency_shown()
 
 var _config: _ConfigRegistry
 var _items: WgItemsService
@@ -30,6 +42,8 @@ var _species: WgSpeciesService
 var _stocks: Dictionary[StringName, Dictionary] = {}
 ## Pokémon shop id -> its entries, `count` what is left, sorted.
 var _pokemon_stocks: Dictionary[StringName, Array] = {}
+## The currencies told as paid in money.
+var _told: Dictionary[StringName, bool] = {}
 
 
 func _init(
@@ -52,10 +66,59 @@ func config() -> WgShopsConfig:
 	return _config.get_config(&"shops") as WgShopsConfig
 
 
+## What the player has to pay with, in the `currency` of the shop open: the
+## bag's money. A game's service answers for its own currencies.
+func money() -> int:
+	if not currency.is_empty() and get_script() == WgShopsService and not _told.has(currency):
+		_told[currency] = true
+		log.warn(
+			&"shops",
+			"currency '%s' is paid in money: wildgrass/services/shops names no service" % currency
+		)
+	return _bag.money
+
+
+## Takes `amount` from the player, in the `currency` of the shop open;
+## false, nothing taken, if there is not enough. A game's service answers
+## for its own currencies.
+func pay(amount: int) -> bool:
+	return _bag.spend(amount)
+
+
+## Gives `amount` to the player for what is sold, in the `currency` of the
+## bag open to sell. A game's service answers for its own currencies.
+func earn(amount: int) -> void:
+	_bag.add_money(amount)
+
+
+## The most the player may have, in the `currency` of the bag open to sell:
+## the bag config's `max_money`. A game's service answers for its own.
+func max_money() -> int:
+	return _items.bag_config().max_money
+
+
+## The words shown for `key`, those of an amount or of a sentence naming
+## the money (`wg.money.amount`, `wg.shop.confirm`…): `key` itself. A game's
+## service answers another key for its own currencies.
+func money_text(key: String) -> String:
+	return key
+
+
+## A number asked's options showing what `price` each comes to, in the words
+## of the `currency` (`cost`, and `cost_text` if not the message box's own).
+func cost_options(price: int) -> Dictionary:
+	var options := {"cost": price}
+	var words := money_text(_AMOUNT)
+	if words != _AMOUNT:
+		options["cost_text"] = words
+	return options
+
+
 ## Opens the `shop` screen on `goods` (item ids, or a limited shop's id) and
 ## returns it; null, the screen not opened, when it would show nothing (an
 ## unknown shop logged). Options: `prices` (item id -> price, over the
-## items' own), `background` (true), passed to the screen. Its `bought`,
+## items' own), `currency` (empty: money), `background` (true), passed to
+## the screen. Its `bought`,
 ## once closed: the items bought, each once, in order; `sold_out`: true if
 ## it closed itself, nothing left to show.
 func open(goods: Variant, options := {}) -> WgShopScreen:
@@ -105,7 +168,7 @@ func most(line: Dictionary) -> int:
 	var item := _items.item(id)
 	if item == null or _bag.is_locked() or not _bag.can_add(id):
 		return 0
-	var counted := _bag.money / maxi(int(line["price"]), 1)
+	var counted := money() / maxi(int(line["price"]), 1)
 	if not item.consumed:
 		return mini(counted, 1)
 	var limit := _items.bag_config().max_count
@@ -132,7 +195,7 @@ func most_sold(id: StringName) -> int:
 	var price := sell_price(id)
 	if price <= 0:
 		return 0
-	return mini(_bag.count(id), (_items.bag_config().max_money - _bag.money) / price)
+	return mini(_bag.count(id), (max_money() - money()) / price)
 
 
 ## Sells `count` of `id`: the items leave the bag, the money comes. False,
@@ -141,7 +204,7 @@ func sell(id: StringName, count: int) -> bool:
 	if count < 1 or count > most_sold(id):
 		return false
 	_bag.remove(id, count)
-	_bag.add_money(count * sell_price(id))
+	earn(count * sell_price(id))
 	return true
 
 
@@ -320,6 +383,19 @@ func restore(saved: Dictionary) -> void:
 func reset() -> void:
 	_stocks.clear()
 	_pokemon_stocks.clear()
+
+
+## The `currency` of the shop, or of the bag open to sell, nearest the top
+## of the screens open; empty with none.
+func _currency_shown() -> StringName:
+	var open_screens := _screens.stack()
+	open_screens.reverse()
+	for screen in open_screens:
+		if screen is WgShopScreen:
+			return (screen as WgShopScreen).currency
+		if screen is WgBagScreen and (screen as WgBagScreen).mode == &"sell":
+			return (screen as WgBagScreen).currency
+	return &""
 
 
 ## `found` as a Pokémon shop's entry, a copy: its `species` (or `id`) a
