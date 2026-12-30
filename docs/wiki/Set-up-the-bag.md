@@ -87,6 +87,16 @@ The `bag` config lists the pockets in the order shown. Each item names its pocke
 
 On an item, confirm asks in the message box, in this order: **Use** (it can be used now), **Give** (`holdable`, and a Pokémon not an egg in the party: the party screen opens to choose who holds it), **Register** or **Unregister**, **Toss** (a `consumed` item: how many, then yes or no), **Cancel**. The list ends with a Cancel line that closes the bag. Left and right turn the pockets; up and down move round the list.
 
+**Add a choice of yours** with `Wildgrass.bag.add_choice(id, text, callable, condition, before, test)`, as on the party screen ([Show the party and summary](Show-the-party-and-summary)): `text` a text key; `callable(item)` awaited once taken, given the `WgItem`; shown while the story `condition` holds and `test(item)`, if given, is true; before the engine's choice `before` (`&"use"`, `&"give"`, `&"register"`, `&"unregister"`, `&"toss"`), else after them, before Cancel. It shows in the `menu` mode only, in the engine's bag and in Studio's. The bag stays open and follows the items your callable gives or takes; it closes if the callable starts a common event, for the map to run it. `remove_choice(id)` takes the choice back, `choices(item)` lists those shown on an item.
+
+```gdscript
+Wildgrass.bag.add_choice(
+	&"examine", "my_game.examine",
+	func(item: WgItem) -> void: await Wildgrass.dialogue.say(item.description),
+	"", &"toss", func(item: WgItem) -> bool: return not item.description.is_empty()
+)
+```
+
 - **The `sort` key** asks *By Name*, *By Number*, *Favourites first* (with `register`) or *Search*. A sort is kept in the bag's order and saved. *Search* lists the items whose names hold the letters typed (25 at most); a letter that would leave nothing found counts as any letter.
 - **The `info` key** turns `wide` into `compact` and back; the bag keeps the choice, saved.
 
@@ -94,7 +104,7 @@ The arguments of `Wildgrass.screens.open(&"bag", args)`:
 
 | Argument | Meaning |
 |---|---|
-| `mode` | `menu` (the default): every choice above; `hold`: confirm on a `holdable` item closes with it; `plant`: confirm on a berry (`data.berry`) closes with it; `battle`: the `battle_pockets`, only `battle_usable` items; `sell`: the `sell_pockets`, each item's selling price shown, confirm sells it (see [Open a shop](Open-a-shop)) |
+| `mode` | `menu` (the default): every choice above; `hold`: confirm on a `holdable` item closes with it; `plant`: confirm on a berry (`data.berry`) closes with it; `battle`: the `battle_pockets`, only `battle_usable` items; `sell`: the `sell_pockets`, each item's selling price shown, confirm sells it, in the `currency` given if any (see [Open a shop](Open-a-shop)) |
 | `pocket` | the pocket shown first; else where the mode was left, else the first |
 | `pockets` | the ids of the pockets shown, in order; empty: all |
 | `refusal` | in the `battle` mode, `func(id: StringName) -> String`: a text key saying why not, or `""` |

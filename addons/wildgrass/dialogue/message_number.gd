@@ -62,7 +62,7 @@ static func show_cost(box: WgMessageBox) -> void:
 		if cost.visible and box._cost_amount != null and box.services != null:
 			var amount: int = box._entry.value * int(box._options["cost"])
 			box._cost_amount.text = box.services.texts.label(
-				box.money_amount_text, {"money": amount}
+				str(box._options.get("cost_text", box.money_amount_text)), {"money": amount}
 			)
 	if box.arrange:
 		box._place_number()

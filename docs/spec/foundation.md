@@ -73,6 +73,20 @@ Tests: `tests/core/wildgrass_test.gd::test_a_project_setting_replaces_a_service`
 `tests/core/services_test.gd::test_a_game_s_replacement_is_the_one_every_service_links_to`,
 `tests/core/services_test.gd::test_a_service_given_before_the_build_is_kept`
 
+### FND-064 A setting that replaces no service is warned of as the engine starts
+
+A `wildgrass/services/<name>` whose name no service is made under: it is
+misspelled, or that service cannot be replaced. One warning each on the
+`engine` channel, once the import modules have started, for the services
+they make; an empty setting says nothing.
+
+- **Given** `honey_trees`, `pary` and `hooks` each naming a script, **when**
+  the engine starts, **then** the first two are warned of, `hooks` is not.
+- **Given** `studio` and `data`, made after the others, **then** nothing.
+
+Tests: `tests/core/wildgrass_test.gd::test_a_service_setting_that_replaces_nothing_is_warned_of_once`,
+`tests/core/wildgrass_test.gd::test_a_service_a_module_makes_is_replaceable_and_not_warned_of`
+
 ### FND-005 A service assigned once the engine is built is refused and said
 
 - **Given** the engine built, **when** a game sets `Wildgrass.party = …`,
@@ -736,3 +750,21 @@ Tests: `tests/core/clock_test.gd::test_speed_is_the_engine_time_scale_and_never_
   `game_time` is the clock's seconds.
 
 Tests: `tests/core/clock_test.gd::test_the_shader_global_follows_game_time_once_enabled`
+
+### FND-068 A shader of the engine keeps its picture's own colours
+
+A shader starts from `COLOR`, the texture's colour already times the
+node's: with nothing to change (no tone, no glow, no white, no fill, no
+hue turned), the picture shows exactly as without the shader, its half
+clear pixels included.
+
+- **Given** the engine's shaders, **when** each one's fragment is read,
+  **then** none reads both its texture at `UV` and `COLOR`; one reading
+  it elsewhere, for a mosaic, may.
+
+Tests: `tests/core/shaders_test.gd::test_no_shader_counts_its_texture_twice`,
+`tests/core/shaders_test.gd::test_a_shader_that_counts_its_texture_twice_is_seen`
+
+Why: reading both multiplied each colour by itself: pictures, an egg
+hatching, a Pokémon evolving, greyed icons and hue-turned battle
+animations showed too dark, and half clear pixels too clear.

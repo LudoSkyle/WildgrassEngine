@@ -82,7 +82,7 @@ await Wildgrass.walkers.walk(guard, [Vector2i.RIGHT], {"run": true, "skip_blocke
 
 `walk_to(walker, cell, options)` searches a way to the world cell `cell` first, over a few frames, at most `path_cells` cells (400); none: `false`. Characters in the way do not block the search.
 
-**A path that adapts**: `Wildgrass.events.walk_path(walker, target, options)` walks to a world cell or to another walker, searched again when its way is blocked or the walker it goes to moves. It returns at once; a `WgEventWaitForMoves` (or the script word `wait_for_moves()`) waits for it.
+**A path that adapts**: `Wildgrass.events.walk_path(walker, target, options)` walks to a world cell or to another walker, searched again when its way is blocked or the walker it goes to moves. It returns at once; a `WgEventWaitForMoves` (or the script word `wait_for_moves()`, once the script ends; `await moves_ended()` in the middle of one) waits for it.
 
 | Option | Default | |
 |---|---|---|

@@ -894,6 +894,11 @@ func test_a_number_s_cost_is_numin_bg_s_money_part_its_amount_2_pixels_in() -> v
 		Rect2(box.get_global_rect().end.x - 165, number.get_global_rect().position.y, 165, 44)
 	)
 	_press("ui_accept")
+	# In the words asked, a shop's in another currency.
+	_world.dialogue.ask_number("How many?", {"max": 15, "cost": 300, "cost_text": "{money} T"})
+	box.advance(10.0)
+	assert_str((number.get_child(8) as Label).text).is_equal("0 T")
+	_press("ui_accept")
 	_world.dialogue.ask_number("How many?", {"max": 15})
 	box.advance(10.0)
 	assert_int(number.get_child_count()).is_equal(7)

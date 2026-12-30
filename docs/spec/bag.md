@@ -652,6 +652,51 @@ Tests: `tests/bag/bag_screen_actions_test.gd::test_an_item_offers_use_with_a_use
 
 Why: the reference shows Give, greyed, for an item no Pokémon can hold.
 
+### BAG-077 A game's choices show where it puts them, on the items they suit, in the `menu` mode only
+
+`bag.add_choice()`, as the party's (PTY-060): shown while its story
+condition holds and its test is true of the item, before the engine's
+choice it names (`use`, `give`, `register` or `unregister`, one place,
+`toss`), else after them, before Cancel; taken, its callable gets the item.
+An id added again replaces that choice. The bag of Studio's look asks them
+too.
+
+- **Given** a choice before Toss for the Potion alone and another put
+  nowhere, **when** the Potion is confirmed, **then** Use, Register, the
+  first, Toss, the second, Cancel; on the Antidote, the first is not shown.
+- **Given** the Bell, which the engine offers nothing for, **when** it is
+  confirmed, **then** the game's choice and Cancel; with none added, Cancel
+  alone.
+- **Given** the `hold` mode, **then** confirm chooses the item, asking
+  nothing.
+
+Tests: `tests/bag/bag_choices_test.gd::test_a_game_s_choices_show_where_it_puts_them_on_the_items_they_suit`,
+`tests/bag/bag_choices_test.gd::test_register_and_unregister_are_one_place`,
+`tests/bag/bag_choices_test.gd::test_a_choice_goes_before_give`,
+`tests/bag/bag_choices_test.gd::test_an_item_the_engine_offers_nothing_for_gets_the_game_s_choice`,
+`tests/bag/bag_choices_test.gd::test_no_other_mode_offers_them`,
+`tests/bag/bag_choices_test.gd::test_a_game_s_screen_that_asks_its_own_way_goes_on_working`,
+`tests/studio/bag_look_test.gd::test_a_game_s_choice_is_asked_too_and_may_take_the_item_away`
+
+### BAG-078 The bag waits for a game's choice, then goes on where it is
+
+The keys wait while it runs. The list follows the items it gives or takes,
+the cursor on the line that takes the place of one gone. One that starts a
+common event closes the bag, for the map to run it, as Use does; a bag
+closed or freed meanwhile goes no further.
+
+- **Given** Potion, Elixir and Antidote, **when** a choice takes the Elixir
+  away, **then** Potion and Antidote, the cursor on the Antidote; the last
+  one gone, on Cancel.
+- **Given** a choice still running, **when** the bag is closed or freed and
+  the choice ends, **then** nothing more, no error.
+
+Tests: `tests/bag/bag_choices_test.gd::test_a_choice_that_takes_the_item_away_leaves_the_cursor_on_the_next`,
+`tests/studio/bag_look_test.gd::test_a_game_s_choice_is_asked_too_and_may_take_the_item_away`,
+`tests/bag/bag_choices_test.gd::test_the_bag_waits_for_the_choice_then_takes_keys_again`,
+`tests/bag/bag_choices_test.gd::test_a_choice_that_starts_a_common_event_leaves_the_bag_for_the_map`,
+`tests/bag/bag_choices_test.gd::test_the_bag_closed_or_freed_while_the_choice_runs_goes_no_further`
+
 ### BAG-031 Toss asks how many only when there are more than one, then yes or no
 
 The number cancelled, nothing is taken and nothing more asked.

@@ -90,6 +90,7 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 | `min`, `max` | 0, 99 | `ask_number()`: the range; up and down by one, left and right by ten, wrapping |
 | `can_cancel` | true | `ask_number()`: false, cancel does nothing |
 | `cost` | none | `ask_number()`: the price of one; the number × it shown at the number's right, as money (a shop's count) |
+| `cost_text` | `money_amount_text` | `ask_number()`: the words of the `cost`, a text or a key with `{money}` |
 
 `next_message(options)` gives options to the next message only, over its own (a frame for one message, `skip` for a gift's line). They wait for it through a warp; a battle drops them.
 

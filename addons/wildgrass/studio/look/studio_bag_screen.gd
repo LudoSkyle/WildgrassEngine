@@ -28,6 +28,11 @@ const POCKET_CELLS: Dictionary[StringName, int] = {
 	&"letters": 6,
 	&"favourites": 7,
 }
+## Studio's sheets hold these many pockets; a game's hold more, of these
+## sizes, once `look.pocket_icons` names one after them.
+const POCKET_COUNT := 8
+const POCKET_WIDTH := 20
+const BAG_HEIGHT := 58
 const POCKET_STEP := 20
 const POCKET_Y := 198
 const POCKET_SHOWN_Y := 192
@@ -217,16 +222,11 @@ func refresh() -> void:
 	for at in _pockets.get_child_count():
 		var cell := _pockets.get_child(at) as TextureRect
 		var shown := pockets[at] == pocket
-		cell.texture = _cell(
-			_picture("bag/pockets_active" if shown else "bag/pockets_inactive"),
-			POCKET_CELLS.get(pockets[at], 0),
-			8,
-			1
+		cell.texture = _pocket_cell(
+			"bag/pockets_active" if shown else "bag/pockets_inactive", pockets[at]
 		)
 		cell.position = Vector2(POCKET_STEP * at, POCKET_SHOWN_Y if shown else POCKET_Y)
-	_bag.texture = _cell(
-		_picture("bag/bag_girl" if _is_girl() else "bag/bag"), POCKET_CELLS.get(pocket, 0), 1, 8
-	)
+	_bag.texture = _pocket_cell("bag/bag_girl" if _is_girl() else "bag/bag", pocket, true)
 	if _bag.texture != null:
 		_bag.size = _bag.texture.get_size()
 		_bag.position = BAG_AT - _bag.size / 2
@@ -486,6 +486,22 @@ func _text(
 
 func _picture(picture: String) -> Texture2D:
 	return _frame.picture(picture)
+
+
+## Pocket `id`'s cell in the sheet `picture`, its cells side by side, or one
+## under the other if `down`: the look's `pocket_icons`, else Studio's own; a
+## cell the sheet has not is the items'.
+func _pocket_cell(picture: String, id: StringName, down := false) -> Texture2D:
+	var sheet := _picture(picture)
+	var count := POCKET_COUNT
+	var asked := look.pocket_icons.values()
+	if sheet != null and not asked.is_empty() and int(asked.max()) >= POCKET_COUNT:
+		var held := sheet.get_height() / BAG_HEIGHT if down else sheet.get_width() / POCKET_WIDTH
+		count = maxi(count, held)
+	var cell := int(look.pocket_icons.get(String(id), POCKET_CELLS.get(id, 0)))
+	if cell < 0 or cell >= count:
+		cell = 0
+	return _cell(sheet, cell, 1 if down else count, count if down else 1)
 
 
 static func _cell(sheet: Texture2D, index: int, columns: int, rows: int) -> Texture2D:

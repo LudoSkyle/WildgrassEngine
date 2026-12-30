@@ -15,6 +15,7 @@ vec4 toned(vec4 color) {
 }
 
 void fragment() {
-	vec4 color = use_screen ? texture(screen, SCREEN_UV) : texture(TEXTURE, UV) * COLOR;
+	// `COLOR` is the texture's already, times the node's.
+	vec4 color = use_screen ? texture(screen, SCREEN_UV) : COLOR;
 	COLOR = toned(color);
 }

@@ -274,6 +274,73 @@ Tests: `tests/shops/sell_test.gd::test_an_item_at_0_cannot_be_sold_the_money_ful
 Why: the reference adds the money past any most; the bag's money stops at
 its `max_money`, so selling would lose it.
 
+## Another currency
+
+A shop, or the bag open to sell, may be opened with a `currency` (points,
+tokens): the game's own shops service then answers what the player has,
+pays, earns and may have at most, and the words that name the money
+(`money()`, `pay()`, `earn()`, `max_money()`, `money_text()`). Without
+one, all is the bag's money.
+
+### SHP-039 A shop is paid in the currency it is opened with, the money untouched
+
+- **Given** 10 tokens and $1,000, **when** a Poké Ball at 3 tokens is
+  chosen, **then** "10 tokens", "3 tokens" in the list and beside the
+  number, 3 the most; bought, 1 token and $1,000; again, the game's "not
+  enough".
+- **Given** Eevee at 6 tokens, **then** the same with a Pokémon.
+- **Given** an event's shop command with the currency, **then** its shop
+  is in it.
+
+Tests: `tests/shops/currency_test.gd::test_a_shop_s_currency_is_shown_asked_and_taken_the_money_untouched`,
+`tests/shops/currency_test.gd::test_a_pokemon_is_paid_in_the_shop_s_currency_or_refused`,
+`tests/shops/currency_test.gd::test_an_event_s_shop_opens_in_its_currency`
+
+### SHP-040 The currency is that of the shop open, whatever shows over it, and goes with it
+
+`Wildgrass.shops.currency` is read from the screens open, never kept.
+
+- **Given** a shop in tokens closed, or freed, **when** another opens
+  with no currency, **then** it is paid in money; as `closed` is emitted,
+  it is money already.
+- **Given** a message over the shop, or a screen the purchase opens,
+  **then** the currency is still the shop's, until it closes.
+- **Given** a shop in money over one in tokens, **then** money, and tokens
+  again once it closes.
+- **Given** the money changing under a shop in tokens, **then** the
+  tokens still show.
+
+Tests: `tests/shops/currency_test.gd::test_once_the_shop_is_closed_or_freed_the_next_one_is_in_money`,
+`tests/shops/currency_test.gd::test_the_currency_holds_under_a_message_and_a_screen_the_purchase_opens`,
+`tests/shops/currency_test.gd::test_a_shop_over_another_has_its_own_currency_then_the_first_s_is_back`,
+`tests/shops/currency_test.gd::test_the_money_changing_under_a_shop_in_tokens_still_shows_the_tokens`
+
+### SHP-041 The bag sells in the currency it is opened with, up to its most
+
+- **Given** 10 tokens, 17 at most, and Potions selling at 3, **when** one
+  is chosen, **then** 2 is the most; sold, 16 tokens and the money as it
+  was; chosen again, the buzzer.
+
+Tests: `tests/shops/currency_test.gd::test_the_bag_sells_in_its_currency_up_to_its_most`
+
+### SHP-042 A payment refused at the last moment gives nothing, and says so
+
+- **Given** a limited shop, **when** the payment is refused after "thank
+  you", **then** "not enough" is said, nothing is given, and its stock is
+  as it was.
+
+Tests: `tests/shops/currency_test.gd::test_a_payment_refused_at_the_last_moment_gives_nothing_and_keeps_the_stock`
+
+### SHP-043 A currency with the engine's own service is paid in money, told once
+
+- **Given** no service of the game's, **when** two shops open in tokens,
+  **then** they take money, and the log says so once.
+
+Tests: `tests/shops/currency_test.gd::test_the_engine_s_own_service_takes_money_for_a_currency_told_once`
+
+Why: a game may forget to name its service, and its shop would take the
+money without a word. Chosen 2026-12-29.
+
 ## Pokémon shops
 
 ### SHP-020 A Pokémon shop shows its known species at their prices, or those given; not one at 0
@@ -380,6 +447,17 @@ Tests: `tests/shops/pokemon_shop_test.gd::test_a_pokemon_shop_unknown_or_with_no
 Why: the reference stops the game on a limited Pokémon shop never made.
 
 ## In a Studio project
+
+### SHP-044 Studio's shop and message box name the currency of the shop in the game's words
+
+- **Given** the game's service saying "Tickets" and "{money} T", **when**
+  a shop opens in tickets in Studio's look, **then** its money window says
+  "Tickets :" and "7 T".
+- **Given** a number asked with `cost` 300 and its `cost_text` "{money}
+  T", **when** it shows 0, **then** "0 T" in the number's money part.
+
+Tests: `tests/studio/shop_look_test.gd::test_the_money_window_says_the_shop_s_currency_its_words_the_game_s`,
+`tests/studio/look_test.gd::test_a_number_s_cost_is_numin_bg_s_money_part_its_amount_2_pixels_in`
 
 ### SHP-029 The shops' words are Studio's lines, their codes the engine's placeholders
 
