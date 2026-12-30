@@ -219,6 +219,7 @@ func test_an_address_is_https_or_this_computer_s() -> void:
 		"http://127.0.0.1.example.com/",
 		"http://localhost@example.com/",
 		"https://user:word@example.com/",
+		"https://user@example.com/",
 		"http://127.0.0.2/",
 		"https://",
 		"https:///gifts.json",
