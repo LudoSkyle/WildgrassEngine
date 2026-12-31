@@ -50,7 +50,8 @@ func _lines(screen: WgScreen) -> Array:
 ## What the page of `held` shows.
 func _things(held: WgMysteryGiftContents) -> Array:
 	var shown := []
-	for slot: Control in held.get_children():
+	for at in WgMysteryGiftContents.SHOWN:
+		var slot := held.get_node("Slot%d" % at)
 		var name_shown := (slot.get_node("Name") as Label).text
 		if not name_shown.is_empty():
 			shown.append([(slot.get_node("Count") as Label).text, name_shown])
@@ -111,6 +112,36 @@ func test_a_gift_opens_on_its_pokemon_its_eggs_then_its_items_four_a_page() -> v
 	assert_int(held.page).is_equal(0)
 
 
+func test_the_page_s_number_shows_with_several_pages_only() -> void:
+	_receive([World.gift("many", MANY), World.gift("b")])
+	var screen := _open()
+	var mark := (screen.get_node(screen.contents) as WgMysteryGiftContents).page_mark()
+	_world.press("ui_accept")
+	assert_bool(mark.is_visible_in_tree()).is_false()
+	_world.press("ui_cancel")
+	_world.press("ui_down")
+	_world.press("ui_accept")
+	assert_array([mark.is_visible_in_tree(), mark.text]).is_equal([true, "1/2"])
+	_world.press("ui_right")
+	assert_str(mark.text).is_equal("2/2")
+	_world.press("ui_right")
+	assert_str(mark.text).is_equal("1/2")
+
+
+func test_the_longest_name_stops_before_the_page_s_number() -> void:
+	_world.items.item(&"potion").name = "W".repeat(40)
+	_receive([World.gift("many", MANY)])
+	var screen := _open()
+	_world.press("ui_accept")
+	await _world.frames_pass(2)
+	var held := screen.get_node(screen.contents) as WgMysteryGiftContents
+	var mark := held.page_mark().get_global_rect()
+	assert_bool(Rect2(0, 0, 320, 240).encloses(mark)).is_true()
+	for at in WgMysteryGiftContents.SHOWN:
+		var written := (held.get_node("Slot%d/Name" % at) as Control).get_global_rect()
+		assert_float(written.end.x).is_less_equal(mark.position.x)
+
+
 func test_what_the_game_has_no_more_shows_its_id() -> void:
 	var entry := {
 		"pokemon":
@@ -146,6 +177,40 @@ func test_the_pointer_opens_a_gift_and_turns_its_pages() -> void:
 	assert_int(screen.cursor).is_equal(0)
 	Mouse.key(_world.screens, _world.dialogue, MOUSE_BUTTON_RIGHT)
 	assert_bool(screen.is_closed()).is_true()
+
+
+func test_a_click_on_the_page_s_number_turns_the_page_on_both_screens() -> void:
+	_receive([World.gift("many", MANY)])
+	var screen := _open()
+	_world.press("ui_accept")
+	await _world.frames_pass(2)
+	var held := screen.get_node(screen.contents) as WgMysteryGiftContents
+	Mouse.press_on(held.page_mark())
+	assert_int(held.page).is_equal(1)
+	Mouse.press_on(held.page_mark())
+	assert_int(held.page).is_equal(0)
+	screen.close()
+	_world.screens.advance(1.0)
+	var opening := (
+		_world.screens.open(&"mystery_gift_opening", {"gift": _world.mystery_gifts.received()[0]})
+		as WgMysteryGiftOpeningScreen
+	)
+	_world.screens.advance(1.0)
+	opening._process(10.0)
+	await _world.until_said("You received the gift Many!")
+	var shown := opening.get_node(opening.contents) as WgMysteryGiftContents
+	assert_str(shown.page_mark().text).is_equal("1/2")
+	# The message first: it is read, then the number takes a click.
+	Mouse.press_on(shown.page_mark())
+	assert_int(shown.page).is_equal(0)
+	_world.press("ui_accept")
+	await _world.until_top(&"mystery_gift_opening")
+	await _world.frames_pass(2)
+	assert_int(shown.page).is_equal(0)
+	Mouse.press_on(shown.page_mark())
+	assert_array([shown.page, opening.is_closed()]).is_equal([1, false])
+	Mouse.press_on(opening, Vector2(20, 20))
+	assert_bool(opening.is_closed()).is_true()
 
 
 func test_a_gift_opens_step_by_step_no_key_taken() -> void:

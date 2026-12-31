@@ -1,5 +1,6 @@
 ## What a gift held, drawn as Studio draws it: four places on two rows, each
-## `mystery_gift/win_gift` with the picture, how many and the name.
+## `mystery_gift/win_gift` with the picture, how many and the name. The page's
+## number, which the reference does not show, is under them on the right.
 extends WgMysteryGiftContents
 
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
@@ -12,9 +13,20 @@ const COUNT_BOX := Rect2i(35, 3, 92, 10)
 const NAME_BOX := Rect2i(34, 17, 92, 10)
 const COUNT_COLOR := 10
 const NAME_COLOR := 24
+const MARK_BOX := Rect2i(205, 68, 62, 14)
+const MARK_COLOR := 9
 
 ## Given before `show_gift()`.
 var frame: _Frame
+
+
+func refresh() -> void:
+	super.refresh()
+	_Frame.follow_shadow_of(_mark)
+
+
+func _make_mark() -> Label:
+	return _words(self, MARK_BOX, MARK_COLOR, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _make_slot(slot: int) -> Control:
@@ -35,7 +47,5 @@ func _fill(slot: Control, thing: Dictionary) -> void:
 		_Frame.follow_shadow_of(slot.get_node(part))
 
 
-func _words(slot: Control, box: Rect2i, color: int) -> Label:
-	return frame.label(
-		slot, box.position, box.size.x, HORIZONTAL_ALIGNMENT_LEFT, color, "0", false, box.size.y
-	)
+func _words(parent: Control, box: Rect2i, color: int, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	return frame.label(parent, box.position, box.size.x, align, color, "0", false, box.size.y)

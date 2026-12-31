@@ -71,7 +71,7 @@ This page covers mystery gifts: Pokémon, eggs and items the player receives onc
 - A gift received is saved, then opens. Where the game cannot be saved, a message says so after it opened.
 - A code refused says why, then asks whether to type one again. An empty code goes back to the menu.
 - Cancel gives up while the game looks for a gift.
-- What a gift held shows four things a page: its Pokémon, its eggs, its items; left and right, or the wheel, turn the pages.
+- What a gift held shows four things a page: its Pokémon, its eggs, its items; left and right, the wheel, or a click or a tap on the page's number ("2/3") turn the pages.
 - To show a gift you gave from a script: `Wildgrass.screens.open(&"mystery_gift_opening", {"gift": result.gift})`.
 
 Replace one as any other (see [Replace a screen](Replace-a-screen)). `WgMysteryGiftContents` draws what a gift held in the last two. Their words are the keys `wg.gift.…`, fields of the classes in the Inspector (see [Translate your game](Translate-your-game)); in French, for instance, `wg.gift.title` is "Cadeau Mystère". In a Studio project they take the project's own lines, and [Studio's look](Studio-Draw-screens-as-Studio) its pictures.

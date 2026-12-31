@@ -612,7 +612,8 @@ Tests: `tests/studio/mystery_gift_look_test.gd::test_the_gifts_received_slide_a_
 ### SLK-049 A gift received unfolds in half a second, the others pushed down
 
 Its window goes from 20 to 107 high; what it held shows in four places
-`win_gift`; cancel folds it back.
+`win_gift`; cancel folds it back. The page's number, not the reference's, is
+under them on the right (GFT-044).
 
 - **Given** two gifts, **when** the first is opened, **then** its window is 64
   high at 0.25 s, 107 at 0.5 s, the other at 156.

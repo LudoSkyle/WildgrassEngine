@@ -239,6 +239,13 @@ func test_a_gift_unfolds_in_half_a_second_and_pushes_the_others_down() -> void:
 	assert_str(said.text).is_equal("x1")
 	_world.press("ui_right")
 	assert_str(said.text).is_equal("x3")
+	var mark := (screen.get_node(screen.contents) as WgMysteryGiftContents).page_mark()
+	assert_array([mark.is_visible_in_tree(), mark.text]).is_equal([true, "2/2"])
+	# Under the four places, which end at 68, in the window; its text's top.
+	assert_vector(_place(screen, ^"Clip/Contents/Page")).is_equal(Vector2(205, 66))
+	await _world.frames_pass(2)
+	Mouse.press_on(mark)
+	assert_str(mark.text).is_equal("1/2")
 	_world.press("ui_cancel")
 	screen._process(0.5)
 	assert_float((screen.get_node(^"List/Line0/Window") as Control).size.y).is_equal(20.0)

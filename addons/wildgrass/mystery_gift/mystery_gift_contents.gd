@@ -1,12 +1,15 @@
 ## What a gift held, four things at a time: its Pokémon, its eggs, then its
-## items, each with its picture and how many. Used by the screen of a gift
-## opening and by the one of the gifts received.
+## items, each with its picture and how many, and with more than one page the
+## page shown ("2/3"). Used by the screen of a gift opening and by the one of
+## the gifts received.
 class_name WgMysteryGiftContents
 extends Control
 
 const SHOWN := 4
 ## A line's height in the engine's look.
 const LINE := 34
+## The page's mark in the engine's look, at the end of the last line.
+const MARK_WIDTH := 48
 const EGG_TEXT := "wg.pokemon.egg"
 
 ## Everything the gift held, each `{icon, name, count}`.
@@ -14,6 +17,7 @@ var things: Array[Dictionary] = []
 var page := 0
 
 var _slots: Array[Control] = []
+var _mark: Label
 
 
 ## What `entry`, one of `Wildgrass.mystery_gifts.received()`, held. What the
@@ -73,12 +77,17 @@ static func _first(sheet: Texture2D) -> Texture2D:
 
 ## Shows what `entry` held, from its first page.
 func show_gift(entry: Dictionary, services: WgServices) -> void:
-	if _slots.is_empty():
-		for slot in SHOWN:
-			_slots.append(_make_slot(slot))
+	_build()
 	things = things_of(entry, services)
 	page = 0
 	refresh()
+
+
+## The page shown among all of them, hidden with one: a click or a tap on it
+## turns the page, by the screen that shows this.
+func page_mark() -> Label:
+	_build()
+	return _mark
 
 
 func pages() -> int:
@@ -98,6 +107,33 @@ func refresh() -> void:
 	for slot in _slots.size():
 		var at := page * SHOWN + slot
 		_fill(_slots[slot], things[at] if at < things.size() else {})
+	_mark.visible = pages() > 1
+	_mark.text = "%d/%d" % [page + 1, pages()]
+
+
+func _build() -> void:
+	if not _slots.is_empty():
+		return
+	for slot in SHOWN:
+		_slots.append(_make_slot(slot))
+	_mark = _make_mark()
+	_mark.name = "Page"
+	_mark.visible = false
+
+
+func _make_mark() -> Label:
+	var made := Label.new()
+	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	made.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	made.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(made)
+	made.anchor_left = 1.0
+	made.anchor_right = 1.0
+	made.offset_left = -MARK_WIDTH
+	made.offset_right = 0.0
+	made.offset_top = (SHOWN - 1) * LINE
+	made.offset_bottom = SHOWN * LINE
+	return made
 
 
 ## One thing's place: its `Icon`, `Count` and `Name`.
@@ -105,7 +141,11 @@ func _make_slot(slot: int) -> Control:
 	var made := HBoxContainer.new()
 	made.name = "Slot%d" % slot
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	made.position = Vector2(0, slot * LINE)
+	# Up to the page's mark.
+	made.anchor_right = 1.0
+	made.offset_right = -MARK_WIDTH
+	made.offset_top = slot * LINE
+	made.offset_bottom = (slot + 1) * LINE
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	# Its own size, a pixel for a pixel.
@@ -117,6 +157,9 @@ func _make_slot(slot: int) -> Control:
 		written.name = part
 		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		made.add_child(written)
+		if part == "Name":
+			written.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			written.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(made)
 	return made
 

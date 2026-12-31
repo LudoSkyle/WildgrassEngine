@@ -575,13 +575,20 @@ Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_the_gifts_receive
 Confirm opens it, cancel closes it, then the screen. Left and right turn its
 pages, from the last to the first. An egg shows as "Egg", not its species.
 What the game has no more shows its id, without a picture. A picture is
-drawn a pixel for a pixel.
+drawn a pixel for a pixel. With more than one page, the one shown is written
+at the bottom right, "2/3"; a name too long stops before it.
 
 - **Given** an Aquamon, a Leafmon's egg, 3 Potions and 2 other items,
   **when** the gift is opened, **then** Aquamon, Egg, x3 Potion and one more; right, the last; right, the
-  first page.
+  first page. Its number goes "1/2", "2/2", "1/2".
+- **Given** a gift of one thing, **when** it is opened, **then** no number.
+
+Why: the reference turns its pages without saying there are any. Chosen
+2026-12-30.
 
 Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_a_gift_opens_on_its_pokemon_its_eggs_then_its_items_four_a_page`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_the_page_s_number_shows_with_several_pages_only`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_the_longest_name_stops_before_the_page_s_number`,
 `tests/mystery_gift/mystery_gift_received_test.gd::test_what_the_game_has_no_more_shows_its_id`
 
 ### GFT-045 A gift opening falls, opens in a white flash, then shows what it held
@@ -600,14 +607,18 @@ Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_a_gift_opens_step
 ### GFT-046 The pointer moves the cursor and takes a line
 
 A left click confirms, a right one cancels. On a gift open, the wheel turns
-its pages; elsewhere it is up and down.
+its pages, and a click or a tap on the page's number the next one; elsewhere
+the wheel is up and down.
 
 - **Given** the menu, **when** the pointer goes over the third line, **then**
   the cursor is there; a click on the second opens it.
 - **Given** two gifts received, **when** the second is clicked, **then** it
   opens.
+- **Given** a gift opening, its message read, **when** the page's number is
+  tapped, **then** the next page; elsewhere, it closes.
 
-Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_the_pointer_moves_the_cursor_and_takes_a_line`,
+Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_a_click_on_the_page_s_number_turns_the_page_on_both_screens`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_pointer_moves_the_cursor_and_takes_a_line`,
 `tests/mystery_gift/mystery_gift_screens_test.gd::test_the_right_button_cancels_and_the_wheel_steps`,
 `tests/mystery_gift/mystery_gift_received_test.gd::test_the_pointer_opens_a_gift_and_turns_its_pages`
 

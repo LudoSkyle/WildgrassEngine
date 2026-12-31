@@ -1,6 +1,7 @@
 ## The gifts the player received, the newest first, seven shown from the one
 ## under the cursor. Confirm opens it on what it held, left and right turning
-## its pages; cancel closes it, then the screen. The engine's scene uses
+## its pages, as a click on the page's number; cancel closes it, then the
+## screen. The engine's scene uses
 ## Godot's default theme; a game points
 ## `wildgrass/screens/mystery_gift_received` to its own.
 class_name WgMysteryGiftReceivedScreen
@@ -41,6 +42,7 @@ func _on_open(_args: Dictionary) -> void:
 		var row := _make_line(slot)
 		_rows.append(row)
 		_Pointer.listen(row, _nothing, click_on.bind(slot))
+	_Pointer.listen(_contents().page_mark(), _nothing, _Pointer.press.bind(self, "right"))
 	_Pointer.scroll_at_edges(self, _rows, _can_step)
 	refresh()
 

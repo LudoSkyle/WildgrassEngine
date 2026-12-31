@@ -1,9 +1,9 @@
 ## A gift received, opening: it falls, stays a moment, opens in a white flash,
 ## then its title and what it held show, with the `item` jingle and "You have
-## received the gift …!". Left and right turn its pages; confirm or cancel
-## closes it. The gift is the player's before it opens. The engine's scene uses
-## Godot's default theme; a game points `wildgrass/screens/mystery_gift_opening`
-## to its own.
+## received the gift …!". Left and right turn its pages, as a click on the
+## page's number; confirm, cancel or a click elsewhere closes it. The gift is
+## the player's before it opens. The engine's scene uses Godot's default
+## theme; a game points `wildgrass/screens/mystery_gift_opening` to its own.
 ##
 ## `Wildgrass.screens.open(&"mystery_gift_opening", {gift})`: the gift, one of
 ## `Wildgrass.mystery_gifts.received()`.
@@ -57,7 +57,7 @@ func _on_open(args: Dictionary) -> void:
 	_write(get_node(title) as Label, WgMysteryGift.title_in(gift["title"]))
 	(get_node(contents) as WgMysteryGiftContents).show_gift(gift, services)
 	(get_node(summary) as CanvasItem).visible = false
-	_Pointer.confirm_anywhere(self)
+	_Pointer.listen_at(_Pointer.cover(self), func(_at: Vector2) -> void: pass, _click_at)
 	draw_at(0.0)
 
 
@@ -100,6 +100,17 @@ func _show_summary() -> void:
 		received_text, {"values": {"gift": WgMysteryGift.title_in(gift["title"])}}
 	)
 	_is_saying = false
+
+
+## A click on the page's number turns the page; elsewhere it confirms.
+func _click_at(at: Vector2) -> void:
+	var mark := (get_node(contents) as WgMysteryGiftContents).page_mark()
+	var is_on_mark := (
+		is_done()
+		and mark.is_visible_in_tree()
+		and mark.get_global_rect().has_point(get_global_transform() * at)
+	)
+	_Pointer.press(self, "right" if is_on_mark else "confirm")
 
 
 ## The gift's drawing `drawing`, 0 closed to 4 open: its lid higher.
