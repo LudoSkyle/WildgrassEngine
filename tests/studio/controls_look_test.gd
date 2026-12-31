@@ -186,6 +186,19 @@ func test_the_selectors_follow_the_cursor_and_the_list_scrolls_round_without_res
 	assert_int(screen.row).is_equal(0)
 
 
+func test_the_selectors_are_under_every_row_s_words_and_keys() -> void:
+	var screen := _open()
+	var under := func() -> Array:
+		var names: Array = []
+		for at in 3:
+			names.append(str(_node(screen, "Frame/Rows/List").get_child(at).name))
+		return names
+	assert_array(under.call()).is_equal(["RowSelector", "CellSelector", "Row0"])
+	# The rows made again: still under them.
+	screen._show_rows()
+	assert_array(under.call()).is_equal(["RowSelector", "CellSelector", "Row0"])
+
+
 func test_the_key_buttons_show_the_actions_keys_as_bound_now() -> void:
 	var screen := _open()
 	var words := []

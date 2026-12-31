@@ -324,6 +324,15 @@ Tests: `tests/studio/controls_look_test.gd::test_the_selectors_follow_the_cursor
 Why: the reference's frame holds eight rows; a Studio project has
 fourteen actions (the owner's choice, 20/12: a list that scrolls).
 
+### CTL-038 The selectors are drawn under the rows' names and keys
+
+The blue selector is a filled picture: over the row, it would hide its name.
+
+- **Given** the screen open, **then** both selectors come before the first
+  row in the list; **when** the rows are made again, **then** they still do.
+
+Tests: `tests/studio/controls_look_test.gd::test_the_selectors_are_under_every_row_s_words_and_keys`
+
 ### CTL-032 The mouse reaches a key's picture; a row scrolled away, none
 
 The pointer moves the cursor only where the list stays; resting at its
