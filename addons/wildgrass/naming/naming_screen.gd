@@ -22,6 +22,8 @@ const NO_CHAR := "_"
 ## The next slot shows this many ticks, then hides as long.
 const BLINK_TICKS := 30
 const TICK := 1.0 / 60.0
+## Slots wider than this narrow, down to it, for a long name to fit `slots`.
+const LEAST_WIDTH := 8.0
 
 @export_group("Nodes")
 @export var character: NodePath = ^"Window/Character"
@@ -80,6 +82,9 @@ func _on_open(args: Dictionary) -> void:
 			_show_icon(args.get("icon") as Texture2D, 0.0)
 	var holder := get_node_or_null(slots) as Control
 	if holder != null:
+		var fitting := maxf(holder.size.x / max_length, LEAST_WIDTH)
+		if slot_width > fitting:
+			slot_width = fitting
 		for index in max_length:
 			var label := _make_slot(index, holder)
 			label.name = "Slot%d" % index

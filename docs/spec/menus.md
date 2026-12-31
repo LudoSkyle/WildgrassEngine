@@ -1216,6 +1216,19 @@ Still while asleep; an icon given alone stays still.
 Tests: `tests/naming/naming_screen_test.gd::test_a_pokemon_s_icon_its_first_drawing_in_the_character_s_place`,
 `tests/naming/naming_screen_test.gd::test_a_pokemon_s_icon_moves_as_on_the_party_screen_still_asleep`
 
+### MNU-152 In the engine's look, no letter goes out of its slot
+
+Slots 16 wide. More than 16 letters narrow them to fit the window, never
+under 8, where wide letters may touch. A game's own scene keeps its
+`slot_width`; Studio's look keeps the reference's 8, for its font.
+
+- **Given** at most 15 letters, **when** M and W are typed in turn to the
+  end, **then** each is in its slot, and the last one in the window.
+- **Given** at most 24, **then** the 24 slots are in the window.
+
+Tests: `tests/naming/naming_screen_test.gd::test_no_letter_goes_out_of_its_slot_fifteen_wide_ones_on_the_screen`,
+`tests/naming/naming_screen_test.gd::test_a_name_of_many_letters_narrows_the_slots_to_fit`
+
 ### MNU-060 An event's name input asks the player's name, and waits
 
 The player's sheet, "What is your name?"; the name confirmed is the

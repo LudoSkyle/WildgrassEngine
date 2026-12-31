@@ -66,7 +66,32 @@ func test_it_starts_with_the_name_given_its_phrase_hint_and_character() -> void:
 	var places := screen.get_node("Window/Slots").get_children().map(
 		func(label: Label) -> float: return label.position.x
 	)
-	assert_array(places).is_equal([0.0, 8.0, 16.0, 24.0, 32.0, 40.0, 48.0])
+	assert_array(places).is_equal([0.0, 16.0, 32.0, 48.0, 64.0, 80.0, 96.0])
+
+
+func test_no_letter_goes_out_of_its_slot_fifteen_wide_ones_on_the_screen() -> void:
+	var screen := _open({"max": 15})
+	_type("MWMWMWMWMWMWMWM")
+	assert_str(_slots(screen)).is_equal("MWMWMWMWMWMWMWM")
+	await get_tree().process_frame
+	var window := (screen.get_node("Window") as Control).get_global_rect()
+	var end := 0.0
+	for label: Label in screen.get_node("Window/Slots").get_children():
+		var area := label.get_global_rect()
+		# A label grows to hold its text: none has, nor starts before the last ends.
+		assert_float(label.get_minimum_size().x).is_less_equal(screen.slot_width)
+		assert_float(area.size.x).is_equal(screen.slot_width)
+		assert_float(area.position.x).is_greater_equal(end)
+		end = area.end.x
+	assert_float(end).is_less_equal(window.end.x)
+
+
+func test_a_name_of_many_letters_narrows_the_slots_to_fit() -> void:
+	var screen := _open({"max": 24})
+	var slots := screen.get_node("Window/Slots") as Control
+	var last := slots.get_child(23) as Label
+	assert_float(last.position.x + screen.slot_width).is_less_equal(slots.size.x + 0.01)
+	assert_float(screen.slot_width).is_greater(8.0)
 
 
 func test_a_pokemon_s_icon_its_first_drawing_in_the_character_s_place() -> void:
