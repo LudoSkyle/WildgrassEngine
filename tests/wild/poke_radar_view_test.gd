@@ -123,6 +123,15 @@ func test_the_bag_stays_open_if_no_patch_can_rustle() -> void:
 	assert_int(_particles().size()).is_equal(2)
 
 
+func test_the_item_refused_the_grass_moving_later_does_not_wait() -> void:
+	_radar.use()
+	assert_array(await _use_item()).is_equal(["Battery: 0. Walk to charge it!", false])
+	_radar.steps_left = 0
+	_radar.use()
+	assert_int(_particles().size()).is_equal(8)
+	assert_that(_particles()[0].cell).is_equal(_radar.patches[0].cell)
+
+
 func test_patches_gone_before_the_bag_shuts_hold_back_none_after() -> void:
 	await _use_item()
 	_radar.stop()

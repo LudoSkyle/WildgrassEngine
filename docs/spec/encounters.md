@@ -932,6 +932,7 @@ Tests: `tests/wild/poke_radar_view_test.gd::test_the_item_shuts_the_bag_then_the
 `tests/wild/poke_radar_view_test.gd::test_the_item_says_its_charge_while_the_battery_fills`,
 `tests/wild/poke_radar_view_test.gd::test_the_item_says_nothing_is_here_off_the_grass`,
 `tests/wild/poke_radar_view_test.gd::test_the_bag_stays_open_if_no_patch_can_rustle`,
+`tests/wild/poke_radar_view_test.gd::test_the_item_refused_the_grass_moving_later_does_not_wait`,
 `tests/wild/poke_radar_view_test.gd::test_patches_gone_before_the_bag_shuts_hold_back_none_after`,
 `tests/wild/poke_radar_view_test.gd::test_the_item_is_refused_on_a_bike`
 
