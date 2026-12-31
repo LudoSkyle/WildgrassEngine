@@ -58,6 +58,8 @@ var tiles: WgTilesService
 var bag: WgBagService
 ## The items kept at the PC, for the words of scripts.
 var pc: WgPcService
+## The mystery gifts, for the command that opens their menu.
+var mystery_gifts: WgMysteryGiftsService
 ## The items service: what an item is (set by the engine).
 var items: WgItemsService
 ## The moves service: a TM's move (set by the engine).

@@ -521,6 +521,35 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.pc.full` | The PC has no room for more of it. | — |
 | `wg.pc.bag_full` | The bag has no room for more of it. | — |
 
+**Mystery gifts**
+
+`{gift}` is the gift's title.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.gift.title` | Mystery Gift | — (Studio's title is a picture) |
+| `wg.gift.code` | Get with a code | `100055:64` |
+| `wg.gift.internet` | Get via the Internet | `100055:63` |
+| `wg.gift.received` | See your gifts | `100055:65` |
+| `wg.gift.enter_code` | Enter the gift's code | `9010:5` |
+| `wg.gift.searching` | Looking for gifts… | `100055:9` |
+| `wg.gift.receiving` | Receiving your gift… | `9010:11` |
+| `wg.gift.found` | Gifts found | `9010:2` |
+| `wg.gift.choose` | Choose the gift you want. | `100055:13` |
+| `wg.gift.give_up` | Do you want to stop here? | `100055:14` |
+| `wg.gift.again` | Do you want to enter a code again? | `100055:8` |
+| `wg.gift.none` | No gift was found. | `100055:11` |
+| `wg.gift.invalid_code` | This code opens nothing. Check it and try again. | `9010:1` |
+| `wg.gift.already` | You have received this gift already. | `100055:15` |
+| `wg.gift.no_bag_room` | Your bag has not enough room for this gift. Make some room, then try again. | — |
+| `wg.gift.no_answer` | No answer. Check your Internet connection and try again. | `9010:10` |
+| `wg.gift.failed` | The gift could not be received. Try again later. | `9010:9` |
+| `wg.gift.saving` | Saving… | `100055:22` |
+| `wg.gift.got` | You received the gift {gift}! | `9010:6` (`[GIFT]` read as `{gift}`) |
+| `wg.gift.key_select` | Select (Studio's look) | `9006:0` |
+| `wg.gift.key_quit` | : Quit (Studio's look) | `9000:115` |
+| `wg.gift.key_cancel` | Cancel (Studio's look) | `9006:4` |
+
 **Title**
 
 | Key | English | Studio line |

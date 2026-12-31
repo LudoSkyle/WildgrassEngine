@@ -199,6 +199,8 @@ const SUP := "¤"
 const SUP_UNITS := 2.0
 ## The sheet of the reference's characters' shadow, among the characters'.
 const SHADOW_SHEET := "0 ombre translucide"
+## The sheet shown as a mystery gift's code is typed.
+const GIFT_SHEET := "gift_char"
 ## An event drawn moved from its cell, in Studio's screen units (32 a
 ## cell), its cell unchanged: `[offset_x=N]`, `[offset_y=N]` in its name.
 const OFFSET_UNITS := 32.0

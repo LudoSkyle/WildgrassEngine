@@ -126,6 +126,10 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `battle_transition` | `battle/battle_transition.tscn` | `WgBattleTransition` | [Tune battles](Tune-battles) |
 | `graveyard` | `battle/graveyard_screen.tscn` | `WgGraveyardScreen` | [Tune battles](Tune-battles#the-nuzlocke-mode) |
 | `hall_of_fame` | `hall_of_fame/hall_of_fame_screen.tscn` | `WgHallOfFameScreen` | [Enter the Hall of Fame](Enter-the-Hall-of-Fame) |
+| `mystery_gift` | `mystery_gift/mystery_gift_screen.tscn` | `WgMysteryGiftScreen` | [Give mystery gifts](Give-mystery-gifts) |
+| `mystery_gift_online` | `mystery_gift/mystery_gift_online_screen.tscn` | `WgMysteryGiftOnlineScreen` | [Give mystery gifts](Give-mystery-gifts) |
+| `mystery_gift_received` | `mystery_gift/mystery_gift_received_screen.tscn` | `WgMysteryGiftReceivedScreen` | [Give mystery gifts](Give-mystery-gifts) |
+| `mystery_gift_opening` | `mystery_gift/mystery_gift_opening_screen.tscn` | `WgMysteryGiftOpeningScreen` | [Give mystery gifts](Give-mystery-gifts) |
 | `transition_none` | `maps/transitions/none.tscn` | `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `transition_fade` | `maps/transitions/fade.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |
 | `transition_dissolve` | `maps/transitions/dissolve.tscn` | a `WgTransition` | [Connect maps with doors](Connect-maps-with-doors) |

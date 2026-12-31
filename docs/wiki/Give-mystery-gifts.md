@@ -13,7 +13,8 @@ This page covers mystery gifts: Pokémon, eggs and items the player receives onc
 - The items count for quests, the Pokémon for the Pokédex. No jingle plays for each.
 - The protagonists share the gifts received (see [Switch protagonists](Switch-protagonists)).
 - **Offline unless you say otherwise:** without an address nor a source of your own, the game never connects.
-- The engine has no screen for them yet: your game asks for the code and says what came, as below.
+- **A menu** asks for the code, lists the gifts of the Internet and those received; you choose who opens it (step 3).
+- **A code is typed on a keyboard:** with a joypad alone, or on a phone, a player cannot type one yet. Give such a gift another way, by the list on the Internet or a script.
 
 ## Where things go
 
@@ -21,6 +22,7 @@ This page covers mystery gifts: Pokémon, eggs and items the player receives onc
 |---|---|---|
 | The gifts, the list's address | `res://config/mystery_gifts.json` or `.tres` | `WgMysteryGiftsConfig` |
 | Gifts published later | a JSON file on any web host | the same `gifts` |
+| Your own screens | *Project Settings*: *wildgrass/screens/mystery_gift*, `…_online`, `…_received`, `…_opening` | the scene's path |
 
 ## Steps
 
@@ -47,27 +49,32 @@ This page covers mystery gifts: Pokémon, eggs and items the player receives onc
    ```
 
    Never write the code itself: such a gift is left out. A gift without a `code` is one only your scripts give.
-3. **Ask for the code** and give the gift. With the naming screen, from your own code:
+3. **Open the menu** from an event, with the command `WgEventMysteryGift`, or from your own code:
 
    ```gdscript
-   var asked := Wildgrass.screens.open(&"naming", {"max": 15}) as WgNamingScreen
-   if not asked.is_closed():
-   	await asked.closed
-   var result := await Wildgrass.mystery_gifts.receive_code(asked.result)
-   match result.status:
-   	WgMysteryGiftResult.Status.RECEIVED when result.is_saved:
-   		await Wildgrass.dialogue.say("You received a gift!")
-   	WgMysteryGiftResult.Status.RECEIVED:
-   		await Wildgrass.dialogue.say("You received a gift! Remember to save.")
-   	WgMysteryGiftResult.Status.ALREADY:
-   		await Wildgrass.dialogue.say("You had that one already.")
-   	WgMysteryGiftResult.Status.NO_BAG_ROOM, WgMysteryGiftResult.Status.NO_POKEMON_ROOM:
-   		await Wildgrass.dialogue.say("Make some room, then come back.")
-   	_:
-   		await Wildgrass.dialogue.say("That code opens nothing.")
+   await Wildgrass.mystery_gifts.open()
    ```
+
+   The player types a code or looks at the gifts received; with an address or a source, they also choose one on the Internet. Nothing opens it by itself. For a line in the pause menu, see [Add a menu entry](Add-a-menu-entry).
 4. **Or give one from a script**, by its id, with a code or not: `Wildgrass.mystery_gifts.receive(&"spring26")`. The same checks, once only.
 5. **Test it was received** in any condition (see [Set story flags](Set-story-flags)): `mystery_gift:spring26`.
+
+## The screens
+
+| Screen | Class | Shows |
+|---|---|---|
+| `mystery_gift` | `WgMysteryGiftScreen` | the menu, and the code being looked for |
+| `mystery_gift_online` | `WgMysteryGiftOnlineScreen` | the gifts of the list, six at a time |
+| `mystery_gift_received` | `WgMysteryGiftReceivedScreen` | the gifts received, the newest first; confirm opens one on what it held |
+| `mystery_gift_opening` | `WgMysteryGiftOpeningScreen` | a gift opening, then what it held, with the `item` jingle |
+
+- A gift received is saved, then opens. Where the game cannot be saved, a message says so after it opened.
+- A code refused says why, then asks whether to type one again. An empty code goes back to the menu.
+- Cancel gives up while the game looks for a gift.
+- What a gift held shows four things a page: its Pokémon, its eggs, its items; left and right, the wheel, or a click or a tap on the page's number ("2/3") turn the pages.
+- To show a gift you gave from a script: `Wildgrass.screens.open(&"mystery_gift_opening", {"gift": result.gift})`.
+
+Replace one as any other (see [Replace a screen](Replace-a-screen)). `WgMysteryGiftContents` draws what a gift held in the last two. Their words are the keys `wg.gift.…`, fields of the classes in the Inspector (see [Translate your game](Translate-your-game)); in French, for instance, `wg.gift.title` is "Cadeau Mystère". In a Studio project they take the project's own lines, and [Studio's look](Studio-Draw-screens-as-Studio) its pictures.
 
 ## What a gift holds
 
@@ -163,6 +170,7 @@ Set it as the engine is ready: `Wildgrass.mystery_gifts.source = preload("res://
 
 | Call on `Wildgrass.mystery_gifts` | Does |
 |---|---|
+| `open()` | opens the menu: await it, it ends when the player leaves |
 | `receive_code(code)` | gives the gift a code opens: await it |
 | `receive(id)` | gives one of your files' gifts |
 | `take(gift)` | gives a `WgMysteryGift`, one of `gifts()` or `online_gifts()` |

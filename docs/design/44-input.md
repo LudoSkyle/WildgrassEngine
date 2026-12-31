@@ -392,6 +392,14 @@ pages and, where texts or configs change, a sample branch.
     a key awaited, the wheel goes through the rows. The engine's `Tree` is
     read cell by cell (`listen_cells()`). Done: CTL-031, CTL-032.
 
+## Left to do
+
+- **Typing without a keyboard.** The naming screen takes letters from the
+  keyboard only, as the reference's, and does not open a phone's: a player with
+  a joypad alone, or on a phone, cannot type a mystery gift's code (a name can
+  be accepted as shown). It needs a grid of letters on
+  the screen, for `naming` as a whole.
+
 ## Not here
 
 - **A mouse switch and a cursor picture.** The reference has both as

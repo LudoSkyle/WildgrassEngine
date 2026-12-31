@@ -225,9 +225,9 @@ func write_message_pictures(pictures: Array) -> Array[String]:
 
 ## Copies the character sheets the command `lists` and the events of the
 ## maps `symbols` show into the game, once each, the project's actors'
-## (`studio_line_people.gd`) and the characters' shadow
-## (`_StudioEvents.SHADOW_SHEET`) if the project has it. Returns the files
-## written.
+## (`studio_line_people.gd`), and the characters' shadow and the mystery
+## gifts' character (`SHADOW_SHEET`, `GIFT_SHEET`) if the project has them.
+## Returns the files written.
 func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -> Array[String]:
 	var written: Array[String] = []
 	var names: Array[String] = []
@@ -246,11 +246,11 @@ func write_sheets(events: _StudioEvents, lists: Array, symbols: Array[String]) -
 			for name in events.sheets_of(events.events_of(int(record.get("id", 0)))):
 				if not name in names:
 					names.append(name)
-	# The characters' shadow (the movement config's), shown by no event: if
-	# the project has it.
-	var shadow := _StudioEvents.SHADOW_SHEET
-	if not shadow in names and FileAccess.file_exists(folder.path_join(shadow + ".png")):
-		names.append(shadow)
+	# The characters' shadow (the movement config's) and the mystery gifts'
+	# character, shown by no event: if the project has them.
+	for own: String in [_StudioEvents.SHADOW_SHEET, _StudioEvents.GIFT_SHEET]:
+		if not own in names and FileAccess.file_exists(folder.path_join(own + ".png")):
+			names.append(own)
 	for name in names:
 		var source := folder.path_join(name + ".png")
 		var target := events.sheet_path(name)

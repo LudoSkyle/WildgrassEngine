@@ -55,7 +55,7 @@ The **naming screen** (`naming`, a `WgNamingScreen`) asks a name: the map stays 
 
    With `intro.welcome` translated as "Welcome, {player}!".
 3. **Or do it in an event.** The event command `WgEventNameInput` (`letters`, 8 by default) opens the naming screen with the player's own sheet and the phrase `wg.naming.player`, and gives the name to the one played (see [Event commands](Event-commands)).
-4. **Restyle the naming screen** if needed: inherit `res://addons/wildgrass/naming/naming_screen.tscn` and point *wildgrass/screens/naming* to it (see [Replace a screen](Replace-a-screen)). Its nodes: `Window/Character`, `Window/Phrase`, `Window/Slots` (a `Label` per letter, `slot_width` 8 apart; override `_make_slot()` to draw your own), `Hint/Text`.
+4. **Restyle the naming screen** if needed: inherit `res://addons/wildgrass/naming/naming_screen.tscn` and point *wildgrass/screens/naming* to it (see [Replace a screen](Replace-a-screen)). Its nodes: `Window/Character`, `Window/Phrase`, `Window/Slots` (a `Label` per letter, `slot_width` apart: 16, less for a name of more than 16 letters; override `_make_slot()` to draw your own), `Hint/Text`.
 
 ## The naming screen's arguments
 

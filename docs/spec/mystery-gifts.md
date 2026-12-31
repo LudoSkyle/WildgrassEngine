@@ -423,3 +423,211 @@ Tests: `tests/mystery_gift/online_list_test.gd::test_given_up_the_request_ends_a
   the source's, and the address is asked nothing.
 
 Tests: `tests/mystery_gift/online_list_test.gd::test_the_game_s_source_takes_the_address_s_place`
+
+## The screens
+
+Four, each replaceable: `mystery_gift` (the menu and the code),
+`mystery_gift_online`, `mystery_gift_received`, `mystery_gift_opening`. Their
+look in a Studio project: SLK-045 to SLK-052.
+
+### GFT-033 `open()` opens the menu, and waits until the player leaves it
+
+Nothing in the engine opens it by itself. Open already, nothing.
+
+- **Given** the menu open, **when** a script calls `open()` again, **then**
+  no second one opens and the call ends at once.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_opened_again_meanwhile_the_menu_does_nothing`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_menu_s_cursor_goes_round_and_opens_the_line`
+
+### GFT-034 The menu has an Internet line with an address or a source only
+
+A code, the Internet, the gifts received, in this order; the cursor goes
+from the last line to the first. Opening the menu asks the source nothing.
+
+- **Given** neither, **when** the menu opens, **then** two lines, the code
+  and the gifts received; with a source, three.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_without_an_address_the_menu_has_no_internet_line`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_menu_s_cursor_goes_round_and_opens_the_line`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_pointer_moves_the_cursor_and_takes_a_line`
+
+### GFT-035 A code typed is looked for, its gift received, the game saved, the gift opens
+
+The naming screen asks for 15 letters at most; the code shows in capitals
+while it is looked for, a second at least; "Saving…" stays a second; the gift
+opens; then the menu is back.
+
+- **Given** the code of a gift, **when** `spring` is typed, **then** SPRING
+  shows, the gift is the player's and the game is written before it opens.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_a_code_s_gift_is_received_saved_and_opens_then_the_menu_is_back`
+
+### GFT-036 An empty code goes back to the menu
+
+Spaces alone too: nothing is asked nor said.
+
+- **Given** the naming screen, **when** it is confirmed empty, **then** the
+  menu's lines.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_an_empty_code_goes_back_to_the_menu`
+
+Why: the reference looks for the empty code and says it is wrong. Chosen
+2026-12-30.
+
+### GFT-037 A code refused says why, then asks for another
+
+Whatever the reason: it opens nothing, it was used, no room in the bag, no
+room for its Pokémon, no answer, a gift that fails. Yes opens the naming
+screen on the code typed; no, or cancel, goes back to the menu.
+
+- **Given** a code that opens nothing, **when** the player says yes, **then**
+  the naming screen holds it.
+- **Given** a full bag, **then** "Your bag has not enough room for this
+  gift…", nothing received.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_a_code_that_opens_nothing_is_said_and_may_be_typed_again`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_why_a_code_s_gift_cannot_be_received_is_said`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_no_room_for_its_pokemon_is_said_and_nothing_received`
+
+### GFT-038 A gift the game cannot save is received, opens, then is said not saved
+
+See SAV-093: "Saving…" does not show, and once the gift is open and its
+message read, "The game could not be saved."
+
+- **Given** the flag `save_disabled`, **when** a code gives its gift,
+  **then** it is the player's, it opens, then the message.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_a_gift_the_game_cannot_save_is_said_received_then_not_saved`
+
+### GFT-039 The cancel key gives up what is looked for
+
+A code goes back to the menu, the list closes; a screen closed meanwhile
+gives up too. The late answer gives nothing (GFT-023). While a gift of the
+list is being received, cancel does nothing.
+
+- **Given** a source that has not answered, **when** cancel is pressed,
+  **then** the menu, `cancel()` called; its answer come later, nothing is
+  received.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_cancel_gives_up_a_code_looked_for_its_late_answer_gives_nothing`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_menu_closed_as_a_code_is_looked_for_receives_nothing`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_menu_closed_as_the_wait_is_still_being_written_leaves_no_message`,
+`tests/mystery_gift/mystery_gift_online_screen_test.gd::test_cancel_gives_up_the_list_looked_for`
+
+Why: the reference waits for its server with no way out; an address may be
+slow for up to a minute. Chosen 2026-12-30.
+
+### GFT-048 Closed or freed at any moment, nothing is stuck
+
+While a gift is looked for, a message is written or read, or a gift opens: a
+wait's message goes with its screen, any other is read as usual, `open()`
+ends, and the menu can be opened again.
+
+- **Given** the menu and the opening freed as the gift opens, **when** the
+  message under way is read, **then** no screen is left, the gift is the
+  player's, and the menu opens again.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_closed_or_freed_at_any_moment_nothing_is_stuck_and_the_menu_opens_again`
+
+### GFT-040 The list shows six gifts at a time; one taken is received and the list closes
+
+Its opening shows as a code's does. A gift received is no longer in the list
+when it opens again. One refused says why, then the list closes. Up on the
+first gift and down on the last do nothing.
+
+- **Given** two gifts, **when** the second is taken, **then** it opens, the
+  menu is back, and the list opened again shows the first alone.
+- **Given** 8 gifts, **when** down is pressed 6 times, **then** the second to
+  the seventh show, the seventh under the cursor.
+
+Tests: `tests/mystery_gift/mystery_gift_online_screen_test.gd::test_a_gift_of_the_list_is_received_then_no_longer_there`,
+`tests/mystery_gift/mystery_gift_online_screen_test.gd::test_the_list_shows_six_gifts_and_follows_the_cursor`,
+`tests/mystery_gift/mystery_gift_online_screen_test.gd::test_a_gift_of_the_list_refused_says_why_and_the_list_closes`
+
+### GFT-041 No gift to choose from, or no answer, is said; an empty list never shows
+
+- **Given** a source of no gift, **when** the list is opened, **then** "No
+  gift was found."; one that does not answer, "No answer…"; read, the menu.
+
+Tests: `tests/mystery_gift/mystery_gift_online_screen_test.gd::test_no_gift_left_or_no_answer_is_said_never_an_empty_list`
+
+### GFT-042 Leaving the list is asked, "No" under the cursor
+
+- **Given** the list, **when** cancel then confirm are pressed, **then** the
+  list is still there; yes chosen, the menu.
+
+Tests: `tests/mystery_gift/mystery_gift_online_screen_test.gd::test_leaving_the_list_is_asked_no_under_the_cursor`
+
+### GFT-043 The gifts received show the newest first, without a date
+
+From the one under the cursor, seven at a time. Without any, "No gift was
+found."
+
+- **Given** A received then B, **when** the screen opens, **then** B, A;
+  down, A alone.
+
+Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_the_gifts_received_show_the_newest_first`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_with_none_received_it_says_so_and_opens_nothing`
+
+### GFT-044 A gift received opens on its Pokémon, its eggs, then its items, four a page
+
+Confirm opens it, cancel closes it, then the screen. Left and right turn its
+pages, from the last to the first. An egg shows as "Egg", not its species.
+What the game has no more shows its id, without a picture. A picture is
+drawn a pixel for a pixel. With more than one page, the one shown is written
+at the bottom right, "2/3"; a name too long stops before it.
+
+- **Given** an Aquamon, a Leafmon's egg, 3 Potions and 2 other items,
+  **when** the gift is opened, **then** Aquamon, Egg, x3 Potion and one more; right, the last; right, the
+  first page. Its number goes "1/2", "2/2", "1/2".
+- **Given** a gift of one thing, **when** it is opened, **then** no number.
+
+Why: the reference turns its pages without saying there are any. Chosen
+2026-12-30.
+
+Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_a_gift_opens_on_its_pokemon_its_eggs_then_its_items_four_a_page`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_the_page_s_number_shows_with_several_pages_only`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_the_longest_name_stops_before_the_page_s_number`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_what_the_game_has_no_more_shows_its_id`
+
+### GFT-045 A gift opening falls, opens in a white flash, then shows what it held
+
+3.9 seconds, no key taken; then the jingle `item`, the title, what it held,
+and "You received the gift …!". The message read, left and right turn the
+pages, confirm or cancel closes it.
+
+- **Given** a gift, **when** it opens, **then** it is not there before 1 s, on the
+  ground at 2 s, all is white at 3.5 s, and cancel does nothing meanwhile.
+- **Given** no gift, **when** the screen is opened, **then** it closes.
+
+Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_a_gift_opens_step_by_step_no_key_taken`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_opened_without_a_gift_it_closes`
+
+### GFT-046 The pointer moves the cursor and takes a line
+
+A left click confirms, a right one cancels. On a gift open, the wheel turns
+its pages, and a click or a tap on the page's number the next one; elsewhere
+the wheel is up and down.
+
+- **Given** the menu, **when** the pointer goes over the third line, **then**
+  the cursor is there; a click on the second opens it.
+- **Given** two gifts received, **when** the second is clicked, **then** it
+  opens.
+- **Given** a gift opening, its message read, **when** the page's number is
+  tapped, **then** the next page; elsewhere, it closes.
+
+Tests: `tests/mystery_gift/mystery_gift_received_test.gd::test_a_click_on_the_page_s_number_turns_the_page_on_both_screens`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_pointer_moves_the_cursor_and_takes_a_line`,
+`tests/mystery_gift/mystery_gift_screens_test.gd::test_the_right_button_cancels_and_the_wheel_steps`,
+`tests/mystery_gift/mystery_gift_received_test.gd::test_the_pointer_opens_a_gift_and_turns_its_pages`
+
+### GFT-047 A title is shown as written, never read as a tag
+
+Even one a changed save brings (a gift's own is refused as it is read,
+GFT-024).
+
+- **Given** a gift received titled `[give=potion*5]`, **when** the screens
+  show it, **then** those very signs, and no Potion is given.
+
+Tests: `tests/mystery_gift/mystery_gift_screens_test.gd::test_a_title_is_shown_as_written`

@@ -438,6 +438,30 @@ them; `stored_count(id)`.
 
 Tests: `tests/events/scripts_test.gd::test_the_pc_s_words_store_an_item_and_count_it_the_bag_left_as_it_is`
 
+### EVT-208 A command opens the mystery gifts' menu, the list waiting until the player leaves it
+
+`WgEventMysteryGift`. Without screens, it is reported unsupported and the
+list goes on.
+
+- **Given** the command then a switch, **when** the list runs, **then** the
+  menu is open and the switch off; cancel, the switch is on.
+
+Tests: `tests/events/mystery_gift_command_test.gd::test_the_list_waits_until_the_player_leaves_the_menu`,
+`tests/events/mystery_gift_command_test.gd::test_without_screens_it_is_reported_and_the_list_goes_on`
+
+### EVT-209 A game saved by a gift under an event loads without the menu, the event free to start again
+
+A gift saves the game while the event's list runs; a game file keeps no
+running list (SAV-065).
+
+- **Given** an event that opens the menu then turns a switch on, a code
+  typed, **when** the game is quit as the gift opens, started again and
+  loaded, **then** no screen, the switch off, the gift there once; the event
+  started again opens the menu, where the same code is refused as received
+  already and gives nothing more.
+
+Tests: `tests/events/mystery_gift_command_test.gd::test_a_game_saved_by_a_gift_under_an_event_loads_with_it_the_menu_closed_and_the_event_free`
+
 ## Common events
 
 ### EVT-024 A common event is called by number, and runs by itself while its switch is on

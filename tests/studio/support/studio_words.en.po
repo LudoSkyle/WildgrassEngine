@@ -246,3 +246,12 @@ msgstr "The bark is slathered with Honey..."
 
 msgid "wg.honey_tree.slather"
 msgstr "Do you want to slather this tree with honey?"
+
+msgid "wg.gift.key_select"
+msgstr "Select"
+
+msgid "wg.gift.key_quit"
+msgstr ": Quit"
+
+msgid "wg.gift.key_cancel"
+msgstr "Cancel"

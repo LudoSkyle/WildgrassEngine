@@ -51,6 +51,9 @@ var autosave: WgAutosave:
 	set(value):
 		_autosave = weakref(value) if value != null else null
 
+## Opens the menu's screen: the engine gives it.
+var screens: WgScreensService
+
 var _autosave: WeakRef
 var _config: _ConfigRegistry
 var _reader: _Reader
@@ -90,6 +93,20 @@ func _init(
 
 func config() -> WgMysteryGiftsConfig:
 	return _config.get_config(&"mystery_gifts") as WgMysteryGiftsConfig
+
+
+## Opens the mystery gifts' menu (the `mystery_gift` screen) and waits until
+## the player leaves it. Open already, nothing.
+func open() -> void:
+	if screens == null or screens.stack().any(_is_menu):
+		return
+	var menu := screens.open(&"mystery_gift")
+	if menu != null and not menu.is_closed():
+		await menu.closed
+
+
+func _is_menu(screen: WgScreen) -> bool:
+	return screen.screen_name == &"mystery_gift"
 
 
 ## True if gifts may come from outside the game: a `source`, or the config's

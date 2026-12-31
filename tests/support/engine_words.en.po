@@ -5798,3 +5798,60 @@ msgstr "Congratulations on becoming Pokémon League Champion!"
 
 msgid "wg.safari.over"
 msgstr "Your Safari Game is over!"
+
+msgid "wg.gift.title"
+msgstr "Mystery Gift"
+
+msgid "wg.gift.code"
+msgstr "Get with a code"
+
+msgid "wg.gift.internet"
+msgstr "Get via the Internet"
+
+msgid "wg.gift.received"
+msgstr "See your gifts"
+
+msgid "wg.gift.enter_code"
+msgstr "Enter the gift's code"
+
+msgid "wg.gift.searching"
+msgstr "Looking for gifts…"
+
+msgid "wg.gift.receiving"
+msgstr "Receiving your gift…"
+
+msgid "wg.gift.found"
+msgstr "Gifts found"
+
+msgid "wg.gift.choose"
+msgstr "Choose the gift you want."
+
+msgid "wg.gift.give_up"
+msgstr "Do you want to stop here?"
+
+msgid "wg.gift.again"
+msgstr "Do you want to enter a code again?"
+
+msgid "wg.gift.none"
+msgstr "No gift was found."
+
+msgid "wg.gift.invalid_code"
+msgstr "This code opens nothing. Check it and try again."
+
+msgid "wg.gift.already"
+msgstr "You have received this gift already."
+
+msgid "wg.gift.no_bag_room"
+msgstr "Your bag has not enough room for this gift. Make some room, then try again."
+
+msgid "wg.gift.no_answer"
+msgstr "No answer. Check your Internet connection and try again."
+
+msgid "wg.gift.failed"
+msgstr "The gift could not be received. Try again later."
+
+msgid "wg.gift.saving"
+msgstr "Saving…"
+
+msgid "wg.gift.got"
+msgstr "You received the gift {gift}!"
