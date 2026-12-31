@@ -13,7 +13,7 @@ const SHINY := &"radar_shiny"
 ## Said by the item used: its battery not full, nothing rustling here, not
 ## the moment.
 var charging_text := "wg.radar.charging"
-var nothing_text := "wg.radar.nothing"
+var nothing_text := "wg.field_moves.nothing_here"
 var not_now_text := "wg.bag.not_now"
 ## The counter's words.
 var chain_text := "wg.radar.chain"

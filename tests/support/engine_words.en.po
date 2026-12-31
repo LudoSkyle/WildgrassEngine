@@ -1446,9 +1446,6 @@ msgstr "Since a repellent's effects still linger, you can't use this now."
 msgid "wg.radar.charging"
 msgstr "Battery: {steps}. Walk to charge it!"
 
-msgid "wg.radar.nothing"
-msgstr "There doesn't seem to be anything here..."
-
 msgid "wg.radar.chain"
 msgstr "Chain: {count}"
 

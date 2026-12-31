@@ -918,7 +918,7 @@ Tests: `tests/wild/poke_radar_test.gd::test_a_game_without_it_draws_as_before`
 
 An item of kind `poke_radar`, or of that id. Its battery not full, it says
 its charge (`wg.radar.charging`); off the grass, or no patch able to rustle,
-that nothing is here (`wg.radar.nothing`); on a bike, surfing or walked by a
+that nothing is here (`wg.field_moves.nothing_here`); on a bike, surfing or walked by a
 script, that it is not the time (`wg.bag.not_now`).
 
 - **Given** the player in the grass, **when** the item is used, **then** the
@@ -980,6 +980,18 @@ Why: the main games also play a music of the Radar's own: not done.
   shows on each, stays until the patch calms, then leaves its own way.
 
 Tests: `tests/wild/poke_radar_view_test.gd::test_a_game_s_own_particles_take_the_engine_s_place`
+
+### ENC-101 A particle may stand on a cell of the map, no character's
+
+`Wildgrass.particles.show_at(cell, …)`: it enters, then stays until
+`let_go()`, or its map leaves; it leaves by its `leave`, ended at once with
+none. `has_own(id, cell)` says whether the game has one, reporting nothing.
+
+- **Given** a particle shown on a cell, **when** 200 ticks go by, **then** it
+  is still there; let go, it plays its `leave` of 5 ticks, then ends.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_a_game_s_own_particles_take_the_engine_s_place`,
+`tests/wild/poke_radar_view_test.gd::test_the_patches_calm_nothing_is_left_on_the_map_nor_counted`
 
 ### ENC-100 The chain shows on the map only for a game that turns it on
 

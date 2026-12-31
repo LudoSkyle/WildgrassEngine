@@ -67,6 +67,6 @@ func test_the_poke_radar_s_words_are_studio_s_lines() -> void:
 	_studio = StudioProject.install(_world)
 	var said := [
 		_world.texts.label("wg.radar.charging", {"steps": "12"}),
-		_world.texts.label("wg.radar.nothing"),
+		_world.texts.label("wg.field_moves.nothing_here"),
 	]
 	assert_array(said).is_equal(["Energy: 12 Walk!", "Nothing around."])

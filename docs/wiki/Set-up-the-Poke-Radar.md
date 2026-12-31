@@ -21,7 +21,7 @@ A game that gives no such item has nothing of it: the same draws, the same save.
 | The item | `res://items/poke_radar.tres` | `WgItem`, kind `poke_radar` |
 | Its numbers | `res://config/encounters.json` or `.tres` | `WgEncountersConfig` |
 | The Pokémon met only with it | an encounter table of the map | `tool` `poke_radar` ([Add wild Pokémon](Add-wild-Pokemon)) |
-| Its words | your translations | keys `wg.radar.charging` (`{steps}`), `wg.radar.nothing`, `wg.radar.chain` (`{count}`), `wg.bag.not_now` |
+| Its words | your translations | keys `wg.radar.charging` (`{steps}`), `wg.radar.chain` (`{count}`), `wg.field_moves.nothing_here`, `wg.bag.not_now` |
 | Its sounds | `res://config/audio.json` | roles `radar_grass`, `radar_shiny` |
 | Its look, if you change it | `res://particles/radar_grass.tres`, `radar_shiny.tres` | `WgParticle` |
 

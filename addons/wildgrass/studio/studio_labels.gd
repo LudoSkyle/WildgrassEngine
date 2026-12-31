@@ -342,7 +342,6 @@ const LABELS: Dictionary[String, String] = {
 	"wg.repel.off": "100039:0",
 	"wg.repel.again": "100039:1",
 	"wg.radar.charging": "100039:6",
-	"wg.radar.nothing": "100039:7",
 	"wg.evolution.evolving": "100031:0",
 	"wg.evolution.stopped": "100031:1",
 	"wg.evolution.evolved": "100031:2",
