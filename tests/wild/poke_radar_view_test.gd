@@ -85,14 +85,17 @@ func _use_item() -> Array:
 
 func test_the_item_shuts_the_bag_then_the_grass_rustles() -> void:
 	assert_array(await _use_item()).is_equal(["", true])
-	# Nothing yet: it waits for the screens to be shut.
-	assert_array(_radar.patches).is_empty()
+	# Found, but neither seen nor heard: they wait for the screens to be shut.
+	assert_int(_radar.patches.size()).is_equal(4)
+	assert_array(_particles()).is_empty()
+	assert_array(_audio.played).not_contains([&"radar_grass"])
 	var commons := _meadow.world.events.commons
 	assert_bool(commons.is_common_wanted()).is_true()
 	var waiting: WgEventCall = commons.wanted_list[0]
 	commons.wanted_list = []
 	await waiting.callable.call()
-	assert_int(_radar.patches.size()).is_equal(4)
+	assert_int(_particles().size()).is_equal(8)
+	assert_array(_audio.played).contains([&"radar_grass"])
 	assert_int(_radar.steps_left).is_equal(50)
 
 
@@ -108,20 +111,24 @@ func test_the_item_says_nothing_is_here_off_the_grass() -> void:
 	assert_array(await _use_item()).is_equal(["There doesn't seem to be anything here...", false])
 
 
-func test_the_item_says_nothing_is_here_once_the_bag_shut_if_no_patch_rustles() -> void:
+func test_the_bag_stays_open_if_no_patch_can_rustle() -> void:
 	_meadow.config({"radar_rates": []})
 	_meadow.chained(3)
-	assert_array(await _use_item()).is_equal(["", true])
-	var commons := _meadow.world.events.commons
-	var waiting: WgEventCall = commons.wanted_list[0]
-	commons.wanted_list = []
-	waiting.callable.call()
-	_meadow.world.dialogue.box.advance(10.0)
-	assert_str(_meadow.world.dialogue.box.shown_text()).is_equal(
-		"There doesn't seem to be anything here..."
-	)
-	_meadow.world.dialogue.close()
+	assert_array(await _use_item()).is_equal(["There doesn't seem to be anything here...", false])
+	assert_bool(_meadow.world.events.commons.is_common_wanted()).is_false()
 	assert_array([_radar.steps_left, _radar.chain]).is_equal([0, 0])
+	# The next patches do not wait.
+	_meadow.config({"radar_rates": [28.0]})
+	_radar.use()
+	assert_int(_particles().size()).is_equal(2)
+
+
+func test_patches_gone_before_the_bag_shuts_hold_back_none_after() -> void:
+	await _use_item()
+	_radar.stop()
+	_radar.steps_left = 0
+	_radar.use()
+	assert_int(_particles().size()).is_equal(8)
 
 
 func test_the_item_is_refused_on_a_bike() -> void:

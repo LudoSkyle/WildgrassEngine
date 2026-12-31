@@ -922,14 +922,17 @@ that nothing is here (`wg.field_moves.nothing_here`); on a bike, surfing or walk
 script, that it is not the time (`wg.bag.not_now`).
 
 - **Given** the player in the grass, **when** the item is used, **then** the
-  bag and the menu shut, then patches rustle.
+  bag and the menu shut, then patches rustle, seen and heard from then on.
+- **Given** the player in the grass and no cell drawn fit, **when** it is
+  used, **then** it says nothing is here and the bag stays open.
 - **Given** 12 steps walked since the last use, **when** it is used, **then**
   the message says 12 and the bag stays open.
 
 Tests: `tests/wild/poke_radar_view_test.gd::test_the_item_shuts_the_bag_then_the_grass_rustles`,
 `tests/wild/poke_radar_view_test.gd::test_the_item_says_its_charge_while_the_battery_fills`,
 `tests/wild/poke_radar_view_test.gd::test_the_item_says_nothing_is_here_off_the_grass`,
-`tests/wild/poke_radar_view_test.gd::test_the_item_says_nothing_is_here_once_the_bag_shut_if_no_patch_rustles`,
+`tests/wild/poke_radar_view_test.gd::test_the_bag_stays_open_if_no_patch_can_rustle`,
+`tests/wild/poke_radar_view_test.gd::test_patches_gone_before_the_bag_shuts_hold_back_none_after`,
 `tests/wild/poke_radar_view_test.gd::test_the_item_is_refused_on_a_bike`
 
 ### ENC-096 A patch moves by jolts until it calms, its own tile and blades of grass, just above its layer

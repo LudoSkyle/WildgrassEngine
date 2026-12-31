@@ -33,6 +33,8 @@ var counter: WgRadarCounter
 
 var _radar: WgPokeRadar
 var _shown: Array[WgParticlesService.Shown] = []
+## True from the patches found to the bag shut.
+var _waiting := false
 ## The engine's own particles, by name, made once.
 var _own: Dictionary[StringName, Array] = {}
 
@@ -43,12 +45,16 @@ func _init(radar: WgPokeRadar) -> void:
 	radar.chain_changed.connect(show_chain)
 
 
-## The item used from the bag: it says why it cannot be, else shuts the bag
-## and the menu, and the grass rustles once the map shows. False if not used.
+## The item used from the bag: it says why it cannot be, the bag still open;
+## else, patches found, it shuts the bag and the menu, and they rustle once
+## the map shows. False if not used.
 func use_item(_id: StringName) -> bool:
-	match _radar.check():
+	_waiting = true
+	var answer := _radar.use()
+	_waiting = answer == WgPokeRadar.USED
+	match answer:
 		WgPokeRadar.USED:
-			events.commons.start_call(_use)
+			events.commons.start_call(_start)
 			return true
 		WgPokeRadar.CHARGING:
 			await dialogue.say(charging_text, {"values": {"steps": str(_radar.charge())}})
@@ -59,8 +65,12 @@ func use_item(_id: StringName) -> bool:
 	return false
 
 
-## The patches as they are now, in place of those shown.
+## The patches as they are now, in place of those shown; those just found from
+## the bag wait for it to shut.
 func show_patches() -> void:
+	if _waiting and not _radar.patches.is_empty():
+		return
+	_waiting = false
 	for item in _shown:
 		particles.let_go(item)
 	_shown.clear()
@@ -92,9 +102,9 @@ func show_chain(count: int) -> void:
 	)
 
 
-func _use() -> void:
-	if _radar.use() == WgPokeRadar.NOTHING:
-		await dialogue.say(nothing_text)
+func _start() -> void:
+	_waiting = false
+	show_patches()
 
 
 func _show(patch: WgPokeRadar.Patch, id: StringName) -> void:
