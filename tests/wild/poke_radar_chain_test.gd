@@ -113,6 +113,15 @@ func test_any_other_result_ends_it() -> void:
 		_meadow.player.place_at(Meadow.CENTRE)
 
 
+func test_won_with_no_patch_to_rustle_after_it_the_chain_ends() -> void:
+	_alone()
+	_radar.use()
+	_meadow.chained(4, &"rattata")
+	_meadow.config({"radar_rates": []})
+	_meadow.walk_into()
+	assert_array([_meadow.met.size(), _radar.chain, _radar.species]).is_equal([1, 0, &""])
+
+
 func test_another_species_ends_it_another_form_does_not() -> void:
 	_radar.use()
 	_meadow.chained(4, &"pichu")

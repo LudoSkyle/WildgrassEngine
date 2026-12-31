@@ -681,6 +681,7 @@ and it holds nothing solid, no one, no event, no door and no trigger.
   goes on rustling; the player cannot walk in until they are gone.
 
 Tests: `tests/wild/poke_radar_test.gd::test_nothing_solid_no_one_no_door_and_no_trigger_where_it_rustles`,
+`tests/wild/poke_radar_test.gd::test_only_the_terrains_of_the_config_rustle`,
 `tests/wild/poke_radar_test.gd::test_past_the_map_s_side_nothing_rustles_on_a_neighbour`,
 `tests/wild/poke_radar_chain_test.gd::test_someone_come_onto_a_patch_since_leaves_it_rustling`
 
@@ -796,6 +797,7 @@ evolution or an egg hatching does not. The patches go with the chain.
 
 Tests: `tests/wild/poke_radar_chain_test.gd::test_any_other_result_ends_it`,
 `tests/wild/poke_radar_chain_test.gd::test_another_species_ends_it_another_form_does_not`,
+`tests/wild/poke_radar_chain_test.gd::test_won_with_no_patch_to_rustle_after_it_the_chain_ends`,
 `tests/wild/poke_radar_chain_test.gd::test_a_battle_out_of_the_patches_ends_it_the_same_species_too`,
 `tests/wild/poke_radar_chain_test.gd::test_a_bike_surfing_a_map_change_and_the_title_end_it`,
 `tests/wild/poke_radar_chain_test.gd::test_a_map_changed_during_the_battle_leaves_no_patch_after_it`

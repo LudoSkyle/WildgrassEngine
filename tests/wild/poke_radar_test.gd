@@ -141,6 +141,18 @@ func test_off_the_grass_with_no_table_or_forbidden_nothing_rustles_the_battery_k
 	assert_array([_radar.steps_left, _radar.chain]).is_equal([0, 3])
 
 
+func test_only_the_terrains_of_the_config_rustle() -> void:
+	var ground := {}
+	for x in 25:
+		for y in 25:
+			ground[Vector2i(x, y)] = T.GROUND
+	_new_meadow(ground)
+	_meadow.table.terrain = WgEncounterTable.GROUND
+	assert_str(_radar.use()).is_equal("nothing")
+	_meadow.config({"radar_terrains": ["regular_ground"]})
+	assert_str(_radar.use()).is_equal("used")
+
+
 func test_in_the_grass_with_no_patch_the_battery_is_kept_and_the_chain_ends() -> void:
 	var bare := {}
 	for x in 25:
