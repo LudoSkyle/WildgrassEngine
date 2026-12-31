@@ -184,7 +184,7 @@ Through *wildgrass/services/&lt;name&gt;*:
 
 ### Services not replaceable
 
-`item_effects`, `field_steps`, `pokerus`, `temporary_forms`, `honey_trees`, `debug_tools`, `field_moves`, `autosave`, `quest_informer`
+`item_effects`, `field_steps`, `pokerus`, `temporary_forms`, `honey_trees`, `debug_tools`, `field_moves`, `autosave`, `quest_informer`, `radar_view`
 
 The last three are reached through `Wildgrass.services` only (`Wildgrass.services.autosave`). A setting for one of these names, or for a name misspelled, is warned of as the engine starts, on the `engine` channel.
 

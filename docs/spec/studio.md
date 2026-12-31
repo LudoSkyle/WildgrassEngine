@@ -4055,6 +4055,20 @@ the gift's title, the spaces round a line left out.
 
 Tests: `tests/studio/mystery_gift_words_test.gd::test_the_screens_speak_the_project_s_lines_and_the_title_takes_its_place`
 
+### STU-469 The Poké Radar speaks the project's lines and plays its sounds
+
+`poke_radar` is known by its id. Its charge is line 6 of file 100039,
+nothing here line 7; `radar_grass` is the reference's `audio/se/se_step_grass`,
+`radar_shiny` its `audio/se/se_shiny`.
+
+- **Given** the project's two lines, **when** the Radar says its charge or
+  that nothing is here, **then** it says them, the charge in its place.
+- **Given** the project's files, **when** its sounds are read, **then** both
+  roles are theirs; a file not found, the role is left out.
+
+Tests: `tests/studio/wild_words_test.gd::test_the_poke_radar_s_words_are_studio_s_lines`,
+`tests/studio/sounds_test.gd::test_the_poke_radar_s_sounds_are_the_reference_s_own_files`
+
 ### STU-104 `storage.any_pokemon_alive()` says whether the PC holds a Pokémon able to fight
 
 Its boxes and its battle boxes: a Pokémon with HP, not an egg.

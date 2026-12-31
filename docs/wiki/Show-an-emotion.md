@@ -109,6 +109,8 @@ Each action is a Dictionary of these keys, done in this order:
 
 | Call or field | Does |
 |---|---|
+| `show_at(cell, particle, options)`, `let_go(shown)` | the same on a cell of the map, no character's: it stays until let go |
+| `has_own(id, cell)` | true if the game has that particle, nothing reported |
 | `show(walker, particle, options)` | shows `particle` (a `WgParticle`, or its id) over `walker`, its first tick at once; returns it, or null |
 | `particle(id, set_name)` | the particle of `res://particles/<set_name>/<id>.tres`, else of `default_set()`'s, else of `res://particles/<id>.tres`, read once; null, logged, if none |
 | `default_set()` | the set read when a cell names none, or lacks the particle; empty: none |

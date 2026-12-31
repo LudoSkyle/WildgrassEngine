@@ -963,6 +963,9 @@ Its title, its questions and its messages; Studio's `%d` is the value named.
 | `wg.wild.appeared.three` | A wild {name}, {other} and {third} appeared! (a triple) | `100073:3` |
 | `wg.field_moves.nothing_here` | There doesn't seem to be anything here... (Sweet Scent, no wild Pokémon) | `100039:7` |
 | `wg.field_moves.scent_faded` | The sweet scent faded for some reason... (Sweet Scent, under a weather) | `100039:8` |
+| `wg.radar.charging` | Battery: {steps}. Walk to charge it! (the Poké Radar, `{steps}` walked since its last use) | `100039:6` |
+| `wg.radar.nothing` | There doesn't seem to be anything here... (the Poké Radar, nothing rustling) | `100039:7` |
+| `wg.radar.chain` | Chain: {count} (the Poké Radar's chain on the map, if the game shows it) | — |
 | `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
 | `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
 | `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |

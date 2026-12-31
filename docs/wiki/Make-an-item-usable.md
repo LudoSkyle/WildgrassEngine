@@ -88,6 +88,7 @@ On the map:
 | `kind` | `data` | Does |
 |---|---|---|
 | `repel` | `steps` | no wild Pokémon for that many steps, then "`{player}` used the `{item}`." (`wg.bag.used`); one still working says so and none is used (see [Add wild Pokémon](Add-wild-Pokemon)) |
+| `poke_radar` | none | in the grass, shuts the bag and the menu, then patches rustle; else says why not (see [Set up the Poké Radar](Set-up-the-Poke-Radar)) |
 | `honey` | none | under a weather, or on ordinary ground (no `encounter` tile data): `wg.bag.not_now`, nothing used. Else `wg.bag.used`, used up, then a wild Pokémon of the ground the player stands on comes out once the bag and menu shut, as by Sweet Scent; no table for that ground: `wg.field_moves.nothing_here` |
 | `revive_all` | `pp` (`true`: their PP too) | no Pokémon chosen: `wg.bag.used`, then every fainted Pokémon of the party, eggs aside, gets all its HP back and its status cured, `wg.use.revived` said for each; none fainted: `wg.bag.not_now`, nothing used |
 | `event` | `common_event` (a number), `condition` (a story condition; empty: always) | says "`{player}` used the `{item}`." (`wg.bag.used`), the bag and menu close, then the common event runs; the condition failing says `wg.bag.not_now` and uses nothing |

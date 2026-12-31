@@ -97,6 +97,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `trainer_eye` | music | a trainer that saw the player walks up, when it has no `eye_music`; over the map's music |
 | `surf`, `bike`, `acro_bike` | music | while the player surfs or rides, instead of each map's music; with no sound the engine plays, the map's goes on (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `hall_of_fame`, `hall_of_fame_sound` | music, effect | the Hall of Fame's music, and the sound as each Pokémon comes on (see [Enter the Hall of Fame](Enter-the-Hall-of-Fame)) |
+| `radar_grass`, `radar_shiny` | effect | the Poké Radar makes the grass rustle; a patch of it shines (see [Set up the Poké Radar](Set-up-the-Poke-Radar)) |
 | `exclamation` | effect | a trainer sees the player |
 | `caught` | jingle | a Pokémon is caught |
 | `battle_start`, `send_out`, `ball_open`, `shiny` (a shiny Pokémon comes in), `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `critical_capture` (its ball is thrown), `mega_evolve` | effect | in a battle, as their names say |

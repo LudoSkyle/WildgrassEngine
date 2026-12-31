@@ -8,7 +8,8 @@
 ## puddles; the ground's particles show by themselves (`ground_particles.gd`).
 ## A particle the game lacks may be one of the engine's own, drawn in code
 ## (`prints.gd`): its prints in sand.
-## A particle whose character is gone leaves, then ends.
+## A particle whose character is gone leaves, then ends. `show_at()` shows one
+## on a cell, no character's: it stays until `let_go()`.
 class_name WgParticlesService
 extends RefCounted
 
@@ -49,8 +50,10 @@ const ROWS: Array[String] = ["down", "left", "right", "up"]
 ## One particle shown.
 class Shown:
 	extends RefCounted
-	## Its character; null once gone.
+	## Its character; null once gone, or if `rooted`.
 	var walker: WgWalker
+	## On a cell, no character's: it stays until let go.
+	var rooted := false
 	var particle: WgParticle
 	## The tile layer whose tile named it, and that tile's cell in it; null:
 	## none.
@@ -178,15 +181,58 @@ func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
 	):
 		return null
 	var map := _Walkers.map_of(walker)
-	var holder: Node = map.entities_node() if map != null else walker.get_parent()
 	var item := Shown.new()
 	item.walker = walker
-	item.particle = made
 	item.id = StringName(str(what)) if not what is WgParticle else &""
-	item.options = options
 	item.cell = walker.destination
-	item.state = StringName(str(options.get("state", &"enter")))
 	item.walker_z = walker.z_index
+	return _start(item, made, options, map.entities_node() if map != null else walker.get_parent())
+
+
+## Shows `what` as `show()`, on `cell` of the current map and no character's:
+## it enters, then stays until `let_go()`, or its map leaves. Null with no
+## map, a particle missing.
+func show_at(cell: Vector2i, what: Variant, options := {}) -> Shown:
+	var made := (
+		what as WgParticle
+		if what is WgParticle
+		else (particle(StringName(str(what)), _set_at(cell)) if what != null else null)
+	)
+	var map := _walkers.maps.current
+	if made == null or map == null:
+		return null
+	var item := Shown.new()
+	item.rooted = true
+	item.id = StringName(str(what)) if not what is WgParticle else &""
+	item.cell = cell
+	return _start(item, made, options, map.entities_node())
+
+
+## A particle `show_at()` showed leaves; ended at once if it has no `leave`.
+func let_go(item: Shown) -> void:
+	if item == null or item.ended:
+		return
+	if item.particle.leave == null:
+		_end(item)
+		return
+	item.state = &"leave"
+	item.counter = 0
+	item.wait = 0
+
+
+## True if the game has the particle `id`: its own `.tres`, plain or in the
+## set of the ground at `cell` or the default one. Nothing reported.
+func has_own(id: StringName, cell: Vector2i) -> bool:
+	for named: String in [_set_at(cell), default_set()]:
+		if not named.is_empty() and _load("%s/%s" % [named, id]) != null:
+			return true
+	return _load(String(id)) != null
+
+
+func _start(item: Shown, made: WgParticle, options: Dictionary, holder: Node) -> Shown:
+	item.particle = made
+	item.options = options
+	item.state = StringName(str(options.get("state", &"enter")))
 	var layer: Variant = options.get("layer")
 	if layer is TileMapLayer and is_instance_valid(layer):
 		item.layer = layer
@@ -233,7 +279,7 @@ func _tick(item: Shown) -> void:
 	if not is_instance_valid(item.node):
 		_end(item)
 		return
-	if not is_instance_valid(item.walker):
+	if not item.rooted and not is_instance_valid(item.walker):
 		# Its character gone: it leaves where it was, unless it followed it.
 		item.walker = null
 		if item.place == &"character":
@@ -274,7 +320,10 @@ func _flow(item: Shown) -> bool:
 		&"enter":
 			item.state = &"stay"
 		&"stay":
-			if not is_instance_valid(item.walker) or item.walker.destination != item.cell:
+			if (
+				not item.rooted
+				and (not is_instance_valid(item.walker) or item.walker.destination != item.cell)
+			):
 				item.state = &"leave"
 		_:
 			return false
@@ -353,7 +402,7 @@ func _own_prints() -> void:
 ## Its picture as a character sheet: the cell its character shows.
 func _show_chara(item: Shown) -> void:
 	var texture := item.sprite.texture
-	if texture == null:
+	if texture == null or item.walker == null:
 		return
 	var size := Vector2i(floori(texture.get_width() / 4.0), floori(texture.get_height() / 4.0))
 	var column := (item.walker as WgEvent).pattern if item.walker is WgEvent else 0

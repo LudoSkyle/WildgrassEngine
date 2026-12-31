@@ -53,6 +53,8 @@ const FILE_SOUNDS: Dictionary[String, Dictionary] = {
 	"ball_break": {"name": "audio/se/pokeopenbreak", "pitch": 100.0},
 	"ball_deflect": {"name": "audio/se/pokerebond", "pitch": 100.0},
 	"dowsing": {"name": "audio/se/nintendo", "pitch": 100.0},
+	"radar_grass": {"name": "audio/se/se_step_grass", "pitch": 100.0},
+	"radar_shiny": {"name": "audio/se/se_shiny", "pitch": 100.0},
 	"poison": {"name": "audio/se/psn", "pitch": 100.0},
 	"mining": {"name": "audio/bgm/mining_game", "pitch": 100.0, "kind": "music"},
 	"hall_of_fame": {"name": "audio/bgm/Hall-of-Fame", "pitch": 100.0, "kind": "music"},

@@ -914,6 +914,86 @@ Its draws come from a chance of its own.
 
 Tests: `tests/wild/poke_radar_test.gd::test_a_game_without_it_draws_as_before`
 
+### ENC-095 The Poké Radar used from the bag shuts it and the grass rustles, or says why not
+
+An item of kind `poke_radar`, or of that id. Its battery not full, it says
+its charge (`wg.radar.charging`); off the grass, or no patch able to rustle,
+that nothing is here (`wg.radar.nothing`); on a bike, surfing or walked by a
+script, that it is not the time (`wg.bag.not_now`).
+
+- **Given** the player in the grass, **when** the item is used, **then** the
+  bag and the menu shut, then patches rustle.
+- **Given** 12 steps walked since the last use, **when** it is used, **then**
+  the message says 12 and the bag stays open.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_the_item_shuts_the_bag_then_the_grass_rustles`,
+`tests/wild/poke_radar_view_test.gd::test_the_item_says_its_charge_while_the_battery_fills`,
+`tests/wild/poke_radar_view_test.gd::test_the_item_says_nothing_is_here_off_the_grass`,
+`tests/wild/poke_radar_view_test.gd::test_the_item_says_nothing_is_here_once_the_bag_shut_if_no_patch_rustles`,
+`tests/wild/poke_radar_view_test.gd::test_the_item_is_refused_on_a_bike`
+
+### ENC-096 A patch moves by jolts until it calms, its own tile and blades of grass, just above its layer
+
+The tile is the map's, whatever the tileset: the layer that names the terrain
+or, that one hidden, the highest one seen under the player. Drawn there, a
+patch never passes over a character nor under one it was not under.
+
+- **Given** patches rustling, **when** time goes by, **then** each jolts from
+  side to side, rests, and jolts again, right above its tile's layer.
+- **Given** the terrain named by a hidden layer, **when** patches rustle,
+  **then** the tile seen moves, not the hidden one nor one over the player.
+- **Given** patches rustling, **when** they calm or the map is left, **then**
+  nothing of them is left on the map, and nothing is counted each frame.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_each_patch_jolts_with_the_grass_s_own_tile_on_its_own_layer`,
+`tests/wild/poke_radar_view_test.gd::test_a_hidden_layer_naming_the_grass_lends_its_place_to_the_tile_seen`,
+`tests/wild/poke_radar_view_test.gd::test_the_patches_calm_nothing_is_left_on_the_map_nor_counted`,
+`tests/wild/poke_radar_view_test.gd::test_a_map_left_takes_its_patches_away`
+
+Why: in the main games a patch moves once and its place is to be
+remembered; moving on, it can be read.
+
+### ENC-097 A patch that shines sparkles over its grass
+
+- **Given** a patch shining, **when** it rustles, **then** sparkles show over
+  its blades, on it alone.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_a_patch_that_shines_sparkles_over_its_grass`
+
+### ENC-098 The grass sounds once as it starts to move, and once more if a patch shines
+
+The `audio` config's `radar_grass` and `radar_shiny`; not at each jolt.
+
+- **Given** patches rustling for seconds, **when** the sounds are listened to,
+  **then** `radar_grass` played once; with a patch shining, `radar_shiny`
+  too; none as they calm.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_the_sounds_play_once_as_the_grass_starts_to_move`
+
+Why: the main games also play a music of the Radar's own: not done.
+
+### ENC-099 A game's own particles take the place of the engine's
+
+`radar_grass` and `radar_shiny`, in `res://particles/`.
+
+- **Given** a game's `radar_grass`, **when** patches rustle, **then** it alone
+  shows on each, stays until the patch calms, then leaves its own way.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_a_game_s_own_particles_take_the_engine_s_place`
+
+### ENC-100 The chain shows on the map only for a game that turns it on
+
+The `encounters` config's `show_radar_chain`, off; the screen `radar_counter`.
+
+- **Given** the config left as it is, **when** the chain grows, **then**
+  nothing shows; turned on, its count shows at the top left, under every
+  screen, and goes with the chain.
+- **Given** a scene that is no `WgRadarCounter`, **when** the chain grows,
+  **then** it is logged and nothing shows.
+
+Tests: `tests/wild/poke_radar_view_test.gd::test_the_counter_shows_the_chain_only_for_a_game_that_wants_it`,
+`tests/wild/poke_radar_view_test.gd::test_a_scene_that_is_no_counter_is_said_and_none_shows`
+
 ## A Studio project
 
 ### ENC-041 Studio's groups become tables found by id, every field read

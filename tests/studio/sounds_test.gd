@@ -764,6 +764,17 @@ func test_the_dowsing_machine_s_sound_is_the_reference_s_own_file() -> void:
 	assert_bool(StudioSounds.named_sounds({}, none).has("dowsing")).is_false()
 
 
+func test_the_poke_radar_s_sounds_are_the_reference_s_own_files() -> void:
+	var played := func(_kind: String, design_name: String) -> String: return design_name
+	var sounds := StudioSounds.named_sounds({}, played)
+	assert_that([sounds["radar_grass"]["name"], sounds["radar_shiny"]["name"]]).is_equal(
+		["audio/se/se_step_grass", "audio/se/se_shiny"]
+	)
+	var none := func(_kind: String, design_name: String) -> String:
+		return "" if design_name.contains("/se_") else design_name
+	assert_bool(StudioSounds.named_sounds({}, none).has("radar_grass")).is_false()
+
+
 func test_the_mining_game_s_music_and_sounds_are_the_reference_s_own_files() -> void:
 	var asked: Array = []
 	var played := func(kind: String, design_name: String) -> String:
