@@ -71,6 +71,8 @@ This page covers the `rules` config: one setting that gives your game the rules 
 |---|---|---|
 | `party`: `poison_steps` | `4` | 4: `4`; 5+: `0`, no poison on the map |
 | `encounters`: `shiny_rate` | `4096` | ≤5: `8192`; 6+: `4096` |
+| `encounters`: `radar_rates` | `[28, 48, 68, 88]` | ≤5: `[28, 48, 68, 88]`; 6 and 7: `[23, 43, 63, 83]`; 8+: `[53, 63, 73, 83]` |
+| `encounters`: `radar_shiny_from` | `8200` | ≤5: `8200`, 1 in 200 at a chain of 40; 6+: `8100`, 1 in 100. From 8, right at 40 only: the chance before is not published, the sixth's stands for it |
 
 **The `rules` config**
 

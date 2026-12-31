@@ -60,7 +60,19 @@ const VALUES: Dictionary[StringName, Dictionary] = {
 		"ev_item_bonus": {4: 4, 7: 8},
 	},
 	&"party": {"poison_steps": {4: 4, 5: 0}},
-	&"encounters": {"shiny_rate": {4: 8192, 6: 4096}},
+	&"encounters":
+	{
+		"shiny_rate": {4: 8192, 6: 4096},
+		"radar_rates":
+		{
+			4: [28.0, 48.0, 68.0, 88.0],
+			6: [23.0, 43.0, 63.0, 83.0],
+			8: [53.0, 63.0, 73.0, 83.0],
+		},
+		# The eighth's own table is not known whole: the sixth's stands for it,
+		# as good at a chain of 40, less generous before.
+		"radar_shiny_from": {4: 8200, 6: 8100},
+	},
 	&"rules":
 	{
 		"shiny_rate": {4: 8192, 6: 4096},

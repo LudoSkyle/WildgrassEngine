@@ -123,6 +123,9 @@ func test_each_generation_gives_its_values() -> void:
 		assert_int((_config(&"encounters") as WgEncountersConfig).shiny_rate).is_equal(
 			8192 if generation < 6 else 4096
 		)
+		assert_int((_config(&"encounters") as WgEncountersConfig).radar_shiny_from).is_equal(
+			8200 if generation < 6 else 8100
+		)
 	assert_array(_world.logged).is_empty()
 
 
