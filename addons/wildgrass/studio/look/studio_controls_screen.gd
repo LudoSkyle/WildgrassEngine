@@ -292,8 +292,6 @@ func _show_rows() -> void:
 			picture.name = "Cell%d" % at_cell
 			_Pointer.listen(picture, _point_cell.bind(at, at_cell), click_on.bind(at, at_cell))
 			_show_cell(at, at_cell)
-	_list.move_child(_row_selector, -1)
-	_list.move_child(_cell_selector, -1)
 
 
 func _show_cell(at: int, at_cell: int) -> void:
