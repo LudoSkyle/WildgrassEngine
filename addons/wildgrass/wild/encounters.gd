@@ -89,6 +89,8 @@ var repel_steps := 0
 var repel_item: StringName = &""
 ## The roaming Pokémon: one comes out instead of a wild Pokémon where it is.
 var roaming: WgRoaming
+## The Poké Radar: its patches, its chain, its battery.
+var radar: WgPokeRadar
 ## The Pokémon met in a row with a rod, as the reference's fishing chain:
 ## each one met is made with `CHAIN_TRIES` more tries at a shiny code for
 ## each before it (`CHAIN_MAX` at most). A bite missed, one met otherwise,
@@ -141,6 +143,7 @@ func _init(
 	_species = species
 	roaming = WgRoaming.new(hooks, maps, _rng)
 	_draw = _EncounterDraw.new(logger, config_registry, species, _rng)
+	radar = WgPokeRadar.new(self, logger, config_registry, maps, tiles, species)
 	_catalog = _Catalog.new(
 		paths, logger, &"encounters", WgEncounterTable, &"encounters", "encounter table"
 	)
@@ -177,6 +180,7 @@ func ids() -> Array[StringName]:
 @warning_ignore("shadowed_global_identifier")
 func seed(value: int) -> void:
 	_rng.seed = value
+	radar.seed(value)
 
 
 ## The current map's `WgEncounters` node, or null.
@@ -416,7 +420,9 @@ func frequency_factor() -> float:
 ## its countdown; every step `counted` (not a jump, nor a slide) counts all
 ## of them down, wherever the walker is. On the step one reaches zero, a
 ## Pokémon of that terrain comes out if the walker stands on it; otherwise
-## that chance is lost. A countdown at zero is drawn again.
+## that chance is lost. A countdown at zero is drawn again. A patch the
+## Poké Radar made rustle comes before them all: its Pokémon comes out, no
+## countdown counted.
 func roll(walker: WgWalker, counted := true) -> Dictionary:
 	if not counted:
 		return {}
@@ -425,6 +431,9 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 		_repel_ended = repel_steps == 0
 	if forced == 0 or disabled:
 		return {}
+	var rustling := radar.take(walker.cell, walker.level)
+	if not rustling.is_empty():
+		return rustling
 	var at := terrain_at(walker.cell)
 	var here := "%s %d" % at
 	var hit := false
@@ -572,15 +581,23 @@ func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
 ## awaited. Met with a rod, each is made with the fishing chain's tries
 ## (`shiny_tries`), then counted in it, a shiny one ending it; met
 ## otherwise, the chain ends. A roaming one's battle over, the roaming
-## Pokémon are told (`WgRoaming.ended`). False if cancelled, or if the
+## Pokémon are told (`WgRoaming.ended`). One out of a patch of the Poké
+## Radar goes on with its chain (`WgPokeRadar.ended`), any other ends it; the
+## patch shining, it stays shiny unless the hook says. False if cancelled, or if the
 ## party has no Pokémon able to fight, as the reference.
 func meet(pokemon: Dictionary) -> bool:
 	if party != null and lead() == null:
 		return false
+	var rustling := radar.is_taken(pokemon)
+	var shining: bool = rustling and pokemon.get("shiny") == true
 	var filtered: Variant = _hooks.filter(&"wild_encounter", pokemon)
 	var met: Dictionary = filtered if filtered is Dictionary else {}
 	if met.is_empty():
 		return false
+	if shining and not met.has("shiny"):
+		met["shiny"] = true
+	if not rustling:
+		radar.stop()
 	count += 1
 	last = met
 	redraw()
@@ -605,6 +622,8 @@ func meet(pokemon: Dictionary) -> bool:
 		maker.pokemon_made.disconnect(on_made)
 	if fishing:
 		fishing_chain = 0 if shiny[0] else fishing_chain + met_all.size()
+	if rustling:
+		radar.ended(met, StringName(str(result)) if result != null else &"")
 	var roamer: Variant = met.get("roamer")
 	if roamer is WgRoamer:
 		roaming.ended(roamer, StringName(str(result)) if result != null else &"")

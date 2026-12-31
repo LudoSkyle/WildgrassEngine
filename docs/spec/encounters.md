@@ -650,6 +650,268 @@ Tests: `tests/wild/roaming_test.gd::test_saved_and_loaded_the_first_arrival_movi
 
 Why: as the reference's, whose loaded game does not warp.
 
+## The Poké Radar
+
+### ENC-078 Used in the grass, the Poké Radar makes a patch rustle in each ring around the player
+
+`Wildgrass.encounters.radar.use()`: in each square ring one to four cells
+from the player, one cell is drawn, each as likely; it rustles if it is fit,
+else its ring has no patch. The answer is `used`.
+
+- **Given** a wide meadow, **when** the Radar is used, **then** one patch
+  rustles in each of the four rings.
+- **Given** many uses, **when** the cells are gathered, **then** every cell of
+  the four rings rustled, the player's own never.
+
+Tests: `tests/wild/poke_radar_test.gd::test_used_in_the_grass_one_patch_rustles_in_each_ring_and_the_battery_empties`,
+`tests/wild/poke_radar_test.gd::test_every_cell_of_the_four_rings_may_rustle_the_player_s_never`,
+`tests/wild/poke_radar_test.gd::test_a_ring_whose_cell_is_not_fit_has_no_patch`
+
+### ENC-079 Only grass where wild Pokémon live rustles, free, on the player's level, in the current map
+
+A cell is fit if its terrain is one of the config's `radar_terrains`
+(`grass` and `tall_grass`), a table of steps or of the Radar lives there,
+and it holds nothing solid, no one, no event, no door and no trigger.
+
+- **Given** a wall, someone, a door and a trigger in the grass, **when** the
+  Radar is used many times, **then** none of their cells rustles.
+- **Given** the player beside a neighbouring map's grass, **when** the Radar
+  is used, **then** nothing rustles there.
+- **Given** a patch rustling, **when** someone comes onto its cell, **then** it
+  goes on rustling; the player cannot walk in until they are gone.
+
+Tests: `tests/wild/poke_radar_test.gd::test_nothing_solid_no_one_no_door_and_no_trigger_where_it_rustles`,
+`tests/wild/poke_radar_test.gd::test_past_the_map_s_side_nothing_rustles_on_a_neighbour`,
+`tests/wild/poke_radar_chain_test.gd::test_someone_come_onto_a_patch_since_leaves_it_rustling`
+
+### ENC-080 It answers why nothing rustles, and says the same without being used
+
+`check()` gives the answer of `use()` and changes nothing, but for whether
+a fit cell is drawn. `not_now`: walked by a script, on a bike, surfing, the
+map changing. `charging`: the battery is not full. `nothing`: the player is
+not in grass where wild Pokémon live, or they are forbidden (`disabled`,
+`forced` 0), or no cell drawn is fit.
+
+- **Given** the player off the grass, or in it with no table, or wild Pokémon
+  forbidden, **when** the Radar is used, **then** it answers `nothing`, the
+  battery still full.
+- **Given** a chain and no fit cell around, **when** it is used in the grass,
+  **then** it answers `nothing`, the battery still full, the chain ended.
+- **Given** patches rustling and the battery not full, **when** it is used,
+  **then** it answers `charging` and the patches stay.
+
+Tests: `tests/wild/poke_radar_test.gd::test_off_the_grass_with_no_table_or_forbidden_nothing_rustles_the_battery_kept`,
+`tests/wild/poke_radar_test.gd::test_in_the_grass_with_no_patch_the_battery_is_kept_and_the_chain_ends`,
+`tests/wild/poke_radar_test.gd::test_on_a_bike_walked_by_a_script_or_the_map_changing_is_not_the_moment`,
+`tests/wild/poke_radar_test.gd::test_the_battery_not_full_it_says_so_and_the_patches_stay`
+
+### ENC-081 Its battery takes 50 of the player's steps to fill
+
+The config's `radar_steps`; at 0 it is always full. A slide or a jump
+charges nothing. Patches that rustle again after a battle take nothing.
+
+- **Given** the Radar just used, **when** the player walks 50 steps, slides
+  aside, **then** it may be used again, not before.
+
+Tests: `tests/wild/poke_radar_test.gd::test_fifty_steps_of_the_player_fill_the_battery_a_slide_none`
+
+### ENC-082 The Pokémon of a patch is drawn as the patch rustles, from the grass's tables and the Radar's own
+
+The map's tables of steps and those of the tool `poke_radar` for the cell's
+terrain and area, each entry by its weight, all as one: the entries of a
+`poke_radar` table are never met by a step. One Pokémon a patch, whatever
+the table's `count`; more with trainers beside the player.
+
+- **Given** a grass table and a `poke_radar` one, **when** patches rustle,
+  **then** both tables' Pokémon are in them, each at its weight.
+- **Given** a table of a count above 1, **when** a patch is walked into,
+  **then** one comes out; with a trainer beside the player, two.
+
+Tests: `tests/wild/poke_radar_test.gd::test_the_radar_s_own_tables_join_the_grass_s_each_entry_at_its_weight`,
+`tests/wild/poke_radar_test.gd::test_who_is_in_a_patch_is_drawn_as_it_rustles`,
+`tests/wild/poke_radar_test.gd::test_one_comes_out_of_a_horde_s_table_two_with_a_trainer_beside`
+
+### ENC-083 A Repel and a lead that scares keep none out of a patch; the lead's other effects hold
+
+- **Given** a Repel and a lead of level 100 with Keen Eye, **when** the Radar
+  is used, **then** every patch still holds its Pokémon.
+- **Given** a lead with Synchronize, **when** patches rustle, **then** its
+  nature is given as in the grass.
+
+Tests: `tests/wild/poke_radar_test.gd::test_a_repel_keeps_none_away_and_keen_eye_scares_none_off`,
+`tests/wild/poke_radar_test.gd::test_the_lead_s_synchronize_works_on_a_patch`
+
+### ENC-084 Walked into, a patch brings its Pokémon out, before a roaming one and the countdowns; the others go still
+
+The patch is first: no countdown is counted down on that step, and a
+roaming Pokémon of the map waits for another. The Repel's step is counted.
+Wild Pokémon forbidden, or a step not counted (a slide), leave the patch
+as it is.
+
+- **Given** four patches, **when** the player steps into one, **then** its
+  Pokémon is fought, with the `tool` `poke_radar`, and no patch is left.
+- **Given** a roaming Pokémon here and a countdown at 1, **when** the player
+  steps into a patch, **then** the patch's Pokémon comes out, the countdown
+  still at 1 until the encounter draws it again.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_a_patch_walked_into_brings_its_pokemon_out_and_the_others_go_still`,
+`tests/wild/poke_radar_chain_test.gd::test_a_patch_comes_before_a_roaming_pokemon_and_the_countdowns`,
+`tests/wild/poke_radar_chain_test.gd::test_a_step_forbidden_or_not_counted_leaves_the_patch`
+
+### ENC-085 Won or caught, a patch's battle makes the chain grow, and the grass rustles again around the player
+
+`chain` counts them, `species` and `form` say who. The battery is left as it
+was. Another form of the species goes on with the chain, which is then of
+that form. A shiny one does not end it.
+
+- **Given** a chain, **when** one more of its species is beaten or caught,
+  **then** the chain is one longer, new patches rustle and the battery is
+  as it was.
+- **Given** a chain, **when** a shiny one is beaten or caught, **then** the
+  chain goes on.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_won_or_caught_the_chain_grows_and_the_grass_rustles_again_the_battery_as_it_was`,
+`tests/wild/poke_radar_chain_test.gd::test_a_shiny_one_beaten_or_caught_keeps_the_chain`,
+`tests/wild/poke_radar_chain_test.gd::test_another_species_ends_it_another_form_does_not`
+
+Why: after a shiny one, sources differ on Platinum: the chain is kept, the
+player's gain.
+
+### ENC-086 Anything else ends the chain
+
+Any other result of the battle (fled, lost, the Pokémon gone…), another
+species in a patch, a wild battle out of the patches, even the same species
+(a step in still grass, a rod, a script), no patch rustling after a battle or
+a use, a bike, surfing, another map, the title. A trainer's battle, an
+evolution or an egg hatching does not. The patches go with the chain.
+
+- **Given** a chain, **when** the battle ends otherwise than won or caught,
+  or another species is met in a patch, **then** the chain is 0 and nothing
+  rustles.
+- **Given** a chain, **when** the chained species comes out of still grass,
+  **then** the chain is 0.
+- **Given** a chain, **when** the player gets on a bike, surfs, changes map or
+  goes back to the title, during the battle too, **then** the chain is 0
+  and nothing rustles.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_any_other_result_ends_it`,
+`tests/wild/poke_radar_chain_test.gd::test_another_species_ends_it_another_form_does_not`,
+`tests/wild/poke_radar_chain_test.gd::test_a_battle_out_of_the_patches_ends_it_the_same_species_too`,
+`tests/wild/poke_radar_chain_test.gd::test_a_bike_surfing_a_map_change_and_the_title_end_it`,
+`tests/wild/poke_radar_chain_test.gd::test_a_map_changed_during_the_battle_leaves_no_patch_after_it`
+
+### ENC-087 Every patch more than 10 columns or 7 rows away, the patches go still and the chain ends
+
+The config's `radar_reach`. Read as the player comes to a cell, walking or
+put there: a teleport within the map counts at once. One patch within reach
+keeps them all.
+
+- **Given** patches rustling, **when** the player is put or walks out of reach
+  of every one, **then** none rustles and the chain is 0.
+- **Given** one patch still within reach, or another walker far away, **when**
+  they move, **then** every patch rustles on.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_every_patch_left_out_of_reach_ends_it_put_there_or_walking`,
+`tests/wild/poke_radar_chain_test.gd::test_one_patch_in_reach_keeps_them_all_another_walker_far_away_too`
+
+### ENC-088 In a chain, a patch keeps it by how far it is: 28, 48, 68 and 88 in 100
+
+The config's `radar_rates`, from the nearest ring; `radar_catch_bonus`, 10,
+is added for the patches that rustle after a catch, until the Radar is used
+again. A patch that keeps the chain holds the species and form chained: among
+their entries of the tables or, none left there, at the last one's level. Any
+other patch holds whoever lives there, the species chained too.
+
+- **Given** a chain, **when** patches rustle thousands of times, **then** each
+  ring keeps it at its rate; after a catch, 10 in 100 more.
+- **Given** the chained species gone from the tables, **when** a patch keeps
+  the chain, **then** it holds that species, at its last level.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_a_patch_farther_away_keeps_the_chain_more_often_ten_in_a_hundred_more_after_a_catch`,
+`tests/wild/poke_radar_chain_test.gd::test_a_catch_helps_the_patches_after_it_until_the_radar_is_used_again`,
+`tests/wild/poke_radar_chain_test.gd::test_the_chain_goes_on_with_its_species_gone_from_the_tables`
+
+### ENC-089 A patch that keeps a chain may shine, once in 200 at a chain of 40
+
+The chance is `ceil(65535 / (8200 − 200 × chain)) / 65536`, the chain
+counted up to 40 (`radar_shiny_from`, `radar_shiny_step`,
+`radar_chain_max`); the lead, the Shiny Charm and `shiny_rate` change
+nothing to it. With no chain, or for a patch that does not keep it, none
+shines. An entry never shiny never shines.
+
+- **Given** chains of 1, 20, 40 and 41, **when** their chance is asked,
+  **then** it grows to the fortieth and is the same after.
+- **Given** no chain, **when** patches rustle, **then** none is kept nor
+  shines.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_the_chance_to_shine_grows_to_a_chain_of_forty`,
+`tests/wild/poke_radar_chain_test.gd::test_only_a_patch_that_keeps_the_chain_shines_at_its_chance`,
+`tests/wild/poke_radar_chain_test.gd::test_without_a_chain_no_patch_is_kept_nor_shines`,
+`tests/wild/poke_radar_chain_test.gd::test_an_entry_never_shiny_does_not_shine_one_given_shiny_does`
+
+Why: the sum of 65536ths is the main games' own.
+
+### ENC-090 The Pokémon of a shining patch is shiny, whatever its other draws
+
+A patch not shining may still hold a shiny one, by the usual chance, found
+out in the battle.
+
+- **Given** a patch shining, **when** it is walked into, **then** its Pokémon
+  is shiny, its nature, gender and others drawn as usual.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_a_shining_patch_s_pokemon_is_shiny_its_other_draws_unchanged`
+
+### ENC-091 The `wild_encounter` hook sees a patch's Pokémon; a shining one stays shiny unless the hook says
+
+The species the hook gives decides the chain. A key `shiny` it sets, true or
+false, wins; a Pokémon it makes anew, without the key, out of a patch that
+shone, is shiny. Cancelled, the chain is kept and the patches are gone.
+
+- **Given** a shining patch, **when** a hook changes its species, **then** the
+  one met is shiny, and the chain goes on only if it is of its species.
+- **Given** a hook that sets `shiny` to false, **when** the patch is walked
+  into, **then** the one met is not.
+- **Given** a hook that cancels it, **when** a patch is walked into, **then**
+  no battle is fought, the chain is as it was and nothing rustles.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_a_hook_that_changes_the_species_decides_the_chain_the_patch_still_shiny`,
+`tests/wild/poke_radar_chain_test.gd::test_a_hook_may_say_a_shining_one_is_not_shiny`,
+`tests/wild/poke_radar_chain_test.gd::test_a_hook_that_cancels_it_leaves_the_chain_and_no_patch`
+
+### ENC-092 A generation gives its chances to the Radar
+
+The fourth and fifth: the numbers above. The sixth and seventh: 23, 43, 63
+and 83 in 100, a patch shining once in 100 at a chain of 40. From the eighth:
+53, 63, 73 and 83, shining as the sixth's.
+
+- **Given** each generation, **when** the config is read, **then** the rates
+  and the chance at a chain of 40 are its own.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_the_generations_give_their_chances`,
+`tests/core/generations_test.gd::test_each_generation_gives_its_values`
+
+Why: the eighth's chance to shine is only known at a chain of 40, 1 in
+100 (1 in 99 as some count it); before, its real curve is not published and
+the sixth's stands for it, an approximation. What else the sixth and the
+eighth added to the Radar is not done.
+
+### ENC-093 Wrong numbers in the config are told and put back
+
+- **Given** `radar_steps` below 0, or numbers that make no chance at the
+  longest chain, **when** the config is read, **then** it is logged and the
+  defaults are used.
+
+Tests: `tests/wild/poke_radar_chain_test.gd::test_numbers_that_make_no_chance_are_told_and_put_back`
+
+### ENC-094 A game that never uses the Radar draws as before
+
+Its draws come from a chance of its own.
+
+- **Given** the same seed, **when** the Radar is used or not, **then** the
+  steps bring the same Pokémon.
+
+Tests: `tests/wild/poke_radar_test.gd::test_a_game_without_it_draws_as_before`
+
 ## A Studio project
 
 ### ENC-041 Studio's groups become tables found by id, every field read

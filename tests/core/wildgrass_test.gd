@@ -136,6 +136,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"weather",
 			&"pokedex",
 			&"encounters",
+			&"radar",
 			&"honey_trees",
 			&"zones",
 			&"nuzlocke",

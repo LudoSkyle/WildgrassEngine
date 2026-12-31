@@ -59,6 +59,26 @@ extends WgConfig
 @export var bite_abilities: Array[String] = ["sticky_hold", "suction_cups"]
 @export var bite_favour := 1.5
 
+## The Poké Radar (`Wildgrass.encounters.radar`), as Platinum's.
+@export_group("Poké Radar")
+## The steps that charge its battery once used; 0: it is always full.
+@export var radar_steps := 50
+## The terrains whose cells rustle: a tile's `encounter`.
+@export var radar_terrains: Array[String] = ["grass", "tall_grass"]
+## In a chain, the chance in 100 that a patch keeps it, by how far it is:
+## one cell, two… As many patches at most.
+@export var radar_rates: Array[float] = [28.0, 48.0, 68.0, 88.0]
+## What a catch adds to them for the patches that rustle after it.
+@export var radar_catch_bonus := 10.0
+## A patch keeping a chain shines once in `radar_shiny_from`, less
+## `radar_shiny_step` for each Pokémon chained, `radar_chain_max` at most.
+@export var radar_shiny_from := 8200
+@export var radar_shiny_step := 200
+@export var radar_chain_max := 40
+## Farther than this from every patch, in columns or rows, they are left
+## behind: the chain ends.
+@export var radar_reach := Vector2i(10, 7)
+
 ## The honey trees (feature 42, `Wildgrass.honey_trees`), as the reference's.
 @export_group("Honey trees")
 ## How many trees, numbered from 0.
@@ -89,4 +109,17 @@ func _validate() -> PackedStringArray:
 	if honey_tree_levels.x < 1 or honey_tree_levels.y < honey_tree_levels.x:
 		problems.append("honey_tree_levels must be 1 or more, low to high; using 5 to 15")
 		honey_tree_levels = Vector2i(5, 15)
+	if radar_steps < 0:
+		problems.append("radar_steps must be 0 or more, got %d; using 50" % radar_steps)
+		radar_steps = 50
+	if radar_chain_max < 0 or radar_shiny_from - radar_shiny_step * radar_chain_max < 1:
+		problems.append(
+			(
+				"radar_shiny_from less radar_shiny_step × radar_chain_max must be 1 or more; "
+				+ "using 8200, 200 and 40"
+			)
+		)
+		radar_shiny_from = 8200
+		radar_shiny_step = 200
+		radar_chain_max = 40
 	return problems

@@ -240,6 +240,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 			&"weather",
 			&"pokedex",
 			&"encounters",
+			&"radar",
 			&"honey_trees",
 			&"zones",
 			&"nuzlocke",

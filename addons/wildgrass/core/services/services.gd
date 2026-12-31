@@ -239,6 +239,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 		[paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue]
 	)
 	walkers.encounters = encounters
+	encounters.radar.walkers = walkers
+	walkers.traveller_stepped.connect(encounters.radar.step)
+	walkers.walker_moved.connect(encounters.radar.follow_walker)
 	pokemon.where = encounters.player_place
 	zones.encounters = encounters
 	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
@@ -302,6 +305,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.ride = ride
 	events.mining = mining
 	ride.changed.connect(followers.put_back.unbind(1))
+	encounters.radar.ride = ride
+	ride.changed.connect(encounters.radar.follow_ride)
 	player_look.ride = ride
 	hooks.add(&"step_pace", &"wildgrass_player_look", player_look.held_pace, 1)
 	reflections = make(&"reflections", WgReflectionsService, [config, walkers, tiles])
@@ -625,6 +630,8 @@ func _add_parts() -> void:
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
+	var radar := encounters.radar
+	save.add_part(&"radar", radar.saved_state, radar.restore, radar.reset)
 	save.add_part(&"honey_trees", honey_trees.state, honey_trees.restore, honey_trees.reset)
 	save.add_part(&"zones", zones.state, zones.restore, zones.reset)
 	save.add_part(&"nuzlocke", nuzlocke.state, nuzlocke.restore, nuzlocke.reset)

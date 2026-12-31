@@ -579,6 +579,27 @@ Tests: `tests/mystery_gift/mystery_gifts_save_test.gd::test_a_gift_is_saved_with
 Why: the reference saves whatever the game says and hides a failed write.
 Chosen 2026-12-30.
 
+### SAV-094 The Poké Radar's battery is saved while it is not full; a part it cannot read is a full one
+
+The `radar` part, `steps_left`. A game whose battery is full is saved as
+before. The chain and the patches are not saved.
+
+- **Given** the battery full, **when** the game is written, **then** it has no
+  `radar` part; used and one step walked, the part gives 1 step back.
+- **Given** a part whose steps are no number, or below 0, **when** it is
+  loaded, **then** the battery is full; above the config's, it is empty.
+
+Tests: `tests/wild/poke_radar_test.gd::test_a_full_battery_writes_no_part_one_emptied_is_kept`,
+`tests/wild/poke_radar_chain_test.gd::test_a_whole_outing_a_chain_broken_recharged_saved_and_loaded`
+
+### SAV-095 A game loaded or begun has its own battery, no chain and no patch
+
+- **Given** a chain and patches, **when** a game is loaded without quitting,
+  **then** the battery is that game's, the chain 0 and nothing rustles; a new
+  game has a full battery.
+
+Tests: `tests/wild/poke_radar_test.gd::test_a_game_loaded_or_begun_has_its_own_battery_no_chain_and_no_patch`
+
 ## The save screen
 
 ### SAV-038 The save screen shows the game's place and play time

@@ -31,9 +31,13 @@ func _init(
 ## A wild Pokémon of `tables`, as `draw()` of the encounters service gives
 ## it, its `terrain` and `tool` aside; {} if none can come out or `leader`
 ## scared it off. `repelled`: none below the lead's level. `amount` says how
-## many come out at once from a table.
+## many come out at once from a table; `scares` false, `leader` scares none off.
 func draw(
-	tables: Array[WgEncounterTable], leader: WgPokemon, repelled: bool, amount: Callable
+	tables: Array[WgEncounterTable],
+	leader: WgPokemon,
+	repelled: bool,
+	amount: Callable,
+	scares := true
 ) -> Dictionary:
 	var rules := _rules()
 	var ability := String(leader.ability) if leader != null else ""
@@ -57,7 +61,7 @@ func draw(
 	all.append_array(others)
 	# One weak among them scares them all off, half the time.
 	var weak := false
-	if leader != null and ability in rules.scare_abilities:
+	if scares and leader != null and ability in rules.scare_abilities:
 		for made in all:
 			weak = weak or int(made["level"]) <= leader.level - rules.scare_levels
 	if weak and _rng.randi_range(0, 99) < 50:
