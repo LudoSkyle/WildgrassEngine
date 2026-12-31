@@ -20,7 +20,7 @@ var result: Variant = &"won"
 var met: Array[Dictionary] = []
 
 
-func _init(parent: Node, cells := {}) -> void:
+func _init(parent: Node, cells := {}, seen := false) -> void:
 	world = World.new(parent)
 	for id: StringName in [&"rattata", &"pidgey", &"pichu"]:
 		var species := WgSpecies.new()
@@ -48,6 +48,9 @@ func _init(parent: Node, cells := {}) -> void:
 	world.maps.current.add_child(node)
 	world.party.add(world.pokemon.make(&"rattata", 20))
 	radar = world.encounters.radar
+	# The rules alone, used thousands of times: what is seen has its tests.
+	if not seen:
+		radar.patches_changed.disconnect(world.services.radar_view.show_patches)
 	world.encounters.start = _fight
 	world.encounters.seed(7)
 

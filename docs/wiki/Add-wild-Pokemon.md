@@ -134,44 +134,7 @@ if Wildgrass.encounters.can_draw_facing(player, &"old_rod"):
 
 ## The Poké Radar
 
-Used in the grass, the Poké Radar makes up to four patches rustle around the player, one a ring; walking into one brings its Pokémon out. The same species beaten or caught from patch to patch makes a **chain**: the longer it is, the likelier a patch **shines**, its Pokémon shiny for sure. `Wildgrass.encounters.radar` (`WgPokeRadar`) holds the rules:
-
-| Member | Does |
-|---|---|
-| `use()` | makes the grass rustle around the player; says `used`, `charging` (the battery is not full), `nothing` (nothing rustles here) or `not_now` (on a bike, surfing, walked by a script, the map changing) |
-| `check()` | the same answer, nothing done |
-| `patches`, `patch_at(cell, level)` | the patches rustling: `cell`, `level`, `ring` (1 to 4), `shiny`, `pokemon` |
-| `chain`, `species`, `form` | how many in a row, and of whom |
-| `charge()`, `steps_left` | the steps walked since the last use; those left to walk (saved: the `radar` part) |
-| `shiny_chance(count)` | the chance, 0 to 1, that a patch keeping a chain of `count` shines |
-| `stop()` | every patch still, the chain ended |
-| `patches_changed`, `chain_changed(count)` | signals: the patches changed; the chain grew or ended |
-
-To use it from a script:
-
-```gdscript
-if Wildgrass.encounters.radar.use() == WgPokeRadar.NOTHING:
-	print("The grass is still.")
-```
-
-- **Who is there**: the cell's step tables, joined by the tables whose `tool` is `poke_radar`, entry by weight. Put there the Pokémon met only with the Radar. No Repel, nor a lead that scares, keeps one away.
-- **The chain goes on** when the battle is won or the Pokémon caught: patches rustle again by themselves, the battery untouched. A shiny one does not end it, nor a trainer's battle, an evolution or an egg.
-- **The chain ends** with any other result, another species, a wild battle out of the patches, no patch rustling, every patch left behind, a bike, surfing, another map, a game loaded.
-- **An event that comes onto a patch** leaves it rustling; the player walks in once it is gone.
-- **A hook** `wild_encounter` that changes the species of a shining patch still gives a shiny one, unless it sets `shiny` to `false`.
-
-The `encounters` config holds its numbers, Platinum's by default:
-
-| Field | Default | Is |
-|---|---|---|
-| `radar_steps` | `50` | the steps that fill the battery; `0`: always full |
-| `radar_terrains` | `["grass", "tall_grass"]` | the terrains that rustle |
-| `radar_rates` | `[28, 48, 68, 88]` | in a chain, each ring's chance in 100 to keep it; as many patches as numbers |
-| `radar_catch_bonus` | `10` | added to them after a catch |
-| `radar_shiny_from`, `radar_shiny_step`, `radar_chain_max` | `8200`, `200`, `40` | a patch keeping the chain shines about once in `from − step × chain`, the chain counted up to `max`: 1 in 4096 at 20, 1 in 200 at 40 |
-| `radar_reach` | `{"x": 10, "y": 7}` | every patch farther than this many columns or rows: the chain ends |
-
-A [generation](Choose-a-generation) changes `radar_rates` and `radar_shiny_from`.
+A table whose `tool` is `poke_radar` joins the cell's step tables in the patches the Poké Radar makes rustle: put there the Pokémon met only with it. See [Set up the Poké Radar](Set-up-the-Poke-Radar).
 
 ## Repels
 
@@ -242,7 +205,7 @@ The `encounters` config holds the rest, Platinum's by default:
 | `lead()`, `frequency_factor()` | the lead, and the factor it gives the countdowns |
 | `use_repel(id)`, `repel_steps`, `repel_item`, `repel_ended()`, `end_repel()` | the Repel: use one; steps left and its item; true once after the step it wore off; say so or offer another |
 | `repel_linger_text`, `repel_off_text`, `repel_again_text` | the Repel's three text keys |
-| `radar` | the Poké Radar, a `WgPokeRadar` (above) |
+| `radar` | the Poké Radar, a `WgPokeRadar` ([Set up the Poké Radar](Set-up-the-Poke-Radar)) |
 | `roaming`, `roamer_of(roamer, terrain)` | the roaming Pokémon (`WgRoaming`), and the wild Pokémon one comes out as (see [Make a Pokémon roam](Make-a-Pokemon-roam)) |
 | `state()`, `restore(saved)`, `reset()` | the Repel and the roaming Pokémon as the save keeps them (the engine's `encounters` save part) |
 

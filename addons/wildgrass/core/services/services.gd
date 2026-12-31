@@ -13,6 +13,7 @@ extends RefCounted
 const SETTING_PREFIX := "wildgrass/services/"
 
 const _QuestInformer := preload("res://addons/wildgrass/story/quest_informer.gd")
+const _PokeRadarView := preload("res://addons/wildgrass/wild/poke_radar_view.gd")
 const _GiftReader := preload("res://addons/wildgrass/mystery_gift/gift_reader.gd")
 
 var paths: WgPathsService
@@ -105,6 +106,8 @@ var reflections: WgReflectionsService
 var zones: WgZonesService
 ## Tells over the map each quest started, finished or failed (feature 7).
 var quest_informer: _QuestInformer
+## What is seen, heard and said of the Poké Radar.
+var radar_view: _PokeRadarView
 ## Saves the game at each change of map, when the game and the player want it.
 var autosave: WgAutosave
 ## The debug tools.
@@ -446,6 +449,17 @@ func build(parent: Node, screen_layer: Node) -> void:
 	field_moves.ride = ride
 	party.field_moves = field_moves
 	items.add_use(&"honey", field_moves.use_honey)
+	radar_view = _PokeRadarView.new(encounters.radar)
+	radar_view.dialogue = dialogue
+	radar_view.events = events
+	radar_view.particles = particles
+	radar_view.audio = audio
+	radar_view.texts = texts
+	radar_view.screens = screens
+	radar_view.tiles = tiles
+	radar_view.config = config
+	radar_view.layer = events.values.layer
+	items.add_use(&"poke_radar", radar_view.use_item)
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug_tools = WgDebugToolsService.new(debug, self)
 
@@ -597,6 +611,7 @@ func _register_screens() -> void:
 	screens.register(&"voltorb_flip", "res://addons/wildgrass/games/voltorb_flip_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
 	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
+	screens.register(&"radar_counter", "res://addons/wildgrass/wild/radar_counter.tscn")
 	screens.register(&"timer", "res://addons/wildgrass/events/timer_display.tscn")
 	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")
 	screens.register(&"species_view", "res://addons/wildgrass/debug/species_view_screen.tscn")

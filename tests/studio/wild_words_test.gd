@@ -59,3 +59,14 @@ func test_the_wild_one_s_and_the_repel_s_words_are_studio_s_lines() -> void:
 			]
 		)
 	)
+
+
+func test_the_poke_radar_s_words_are_studio_s_lines() -> void:
+	_dialog(100039, 8, {6: "Energy: [VAR NUM2(0000)] Walk!", 7: "Nothing around."})
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var said := [
+		_world.texts.label("wg.radar.charging", {"steps": "12"}),
+		_world.texts.label("wg.field_moves.nothing_here"),
+	]
+	assert_array(said).is_equal(["Energy: 12 Walk!", "Nothing around."])

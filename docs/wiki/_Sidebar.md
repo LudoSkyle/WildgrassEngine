@@ -88,6 +88,7 @@
 
 **Battles**
 - [Add wild Pokémon](Add-wild-Pokemon)
+- [Set up the Poké Radar](Set-up-the-Poke-Radar)
 - [Make a Pokémon roam](Make-a-Pokemon-roam)
 - [Start a wild battle](Start-a-wild-battle)
 - [Add a trainer](Add-a-trainer)

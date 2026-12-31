@@ -142,9 +142,10 @@ The engine's scenes are in `res://addons/wildgrass/`.
 | `slot_machine` | `games/slot_machine_screen.tscn` | `WgSlotMachineScreen` | [Set up a slot machine](Set-up-a-slot-machine) |
 | `voltorb_flip` | `games/voltorb_flip_screen.tscn` | `WgVoltorbFlipScreen` | [Set up Voltorb Flip](Set-up-Voltorb-Flip) |
 | `quest_banner` | `story/quest_banner.tscn` | `WgQuestBanner` | [Set up a quest](Set-up-a-quest) |
+| `radar_counter` | `wild/radar_counter.tscn` | `WgRadarCounter` | [Set up the Poké Radar](Set-up-the-Poke-Radar) |
 | `timer` | `events/timer_display.tscn` | `WgTimerDisplay` | [Event commands](Event-commands#the-timer) |
 
-The two banners and the timer are not screens: they show over the map without taking a key or stopping anyone, and their scene's root must be a `WgLocationBanner`, a `WgQuestBanner` or a `WgTimerDisplay`. They are replaced the same way, through *wildgrass/screens/location_banner*, *wildgrass/screens/quest_banner* and *wildgrass/screens/timer*.
+The two banners, the timer and the Poké Radar's counter are not screens: they show over the map without taking a key or stopping anyone, and their scene's root must be a `WgLocationBanner`, a `WgQuestBanner`, a `WgTimerDisplay` or a `WgRadarCounter`. They are replaced the same way, through *wildgrass/screens/location_banner*, *wildgrass/screens/quest_banner*, *wildgrass/screens/timer* and *wildgrass/screens/radar_counter*.
 
 A Studio project draws many of these screens as Studio does, through ready-made scenes the settings point to (see [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 

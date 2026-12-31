@@ -78,6 +78,8 @@ extends WgConfig
 ## Farther than this from every patch, in columns or rows, they are left
 ## behind: the chain ends.
 @export var radar_reach := Vector2i(10, 7)
+## True: the chain is shown at the top left of the map.
+@export var show_radar_chain := false
 
 ## The honey trees (feature 42, `Wildgrass.honey_trees`), as the reference's.
 @export_group("Honey trees")
